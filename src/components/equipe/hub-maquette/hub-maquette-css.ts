@@ -1505,12 +1505,6 @@ export const CSS_HUB = `.hubm {
   line-height: 1.5;
   max-width: 52ch;
 }
-.hubm .dir .siege {
-  margin-top: 0.5rem;
-  font-size: 1rem;
-  line-height: 1.5;
-  max-width: 52ch;
-}
 .hubm .dir .btns {
   margin-top: 1.75rem;
 }
@@ -4225,5 +4219,51 @@ export const CSS_HUB = `.hubm {
   font-size: 0.875rem;
   font-weight: 800;
   color: var(--color-pep-framboise-vif);
+}
+
+/* ===== Siège (Grenoble) et rôles ouverts : ajouts du code, jetons de la charte seulement ===== */
+.hubm .pt.siege {
+  z-index: 1;
+}
+.hubm .siege-halo {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px dashed var(--color-terracotta);
+  pointer-events: none;
+}
+.hubm .siege-vl {
+  font-weight: 800;
+}
+.hubm .leg .r-siege {
+  --rc: var(--color-terracotta);
+}
+.hubm .siege-m {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px dashed var(--rc);
+  flex: none;
+}
+.hubm .siege-dot {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  text-decoration: none;
+}
+.hubm .siege-dot .mk {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 2px 3px rgba(40, 20, 0, 0.45));
+}
+.hubm .siege-dot:focus-visible {
+  outline: 3px solid var(--color-paper);
+  outline-offset: 3px;
 }
 `;

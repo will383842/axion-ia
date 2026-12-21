@@ -3,6 +3,8 @@
 import { QrCode } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { LIBELLE_ROLE } from "@/server/auth/garde-page";
 import {
   AdminPageShell,
   AdminPageHeader,
@@ -55,12 +57,25 @@ export default async function Page({
   params: Promise<{ locale: string; adminPrefix: string }>;
   searchParams?: Promise<{ erreur?: string | string[] }>;
 }) {
-  const { adminPrefix } = await params;
-  const erreur = messageErreurQr((await searchParams)?.erreur);
+  const { locale, adminPrefix } = await params;
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
   const role = (session.user as { role?: string }).role;
-  if (role !== "super_admin" && role !== "admin" && role !== "editor") notFound();
+  if (role !== "super_admin" && role !== "admin" && role !== "editor") {
+    // Un rôle de la console sans accès à cet écran : un refus NOMMÉ, avec un titre lisible,
+    // plutôt qu'une page sans titre. Les droits ne changent pas. Tout autre rôle : 404 comme avant.
+    if (role === "responsable_qualite" || role === "secretaire" || role === "reader") {
+      return (
+        <AccesRefuse
+          motif={`Les cartes de visite des apporteurs sont réservées aux administrateurs et aux rédacteurs ; votre rôle (${LIBELLE_ROLE[role]}) n'y a pas accès.`}
+          retourHref={`/${locale}/${adminPrefix}`}
+        />
+      );
+    }
+    notFound();
+  }
+  // Le message d'erreur n'est lu qu'APRÈS le contrôle des droits : un compte sans droit ne voit que AccesRefuse.
+  const erreur = messageErreurQr((await searchParams)?.erreur);
   const lignes = await listerCartesApporteurs();
 
   return (

@@ -39,8 +39,7 @@ import { SITE_URL } from "@/lib/seo";
 // dans la fenêtre 48h glissante n'apparaissaient PAS dans sitemap-news → Google
 // News + Top Stories les ignoraient (perte signal lancement / annonce produit).
 import { PRESS_RELEASES } from "@/content/press";
-import { REFONTE } from "@/lib/refonte/pages";
-import { communiqueRetire } from "@/app/[locale]/presse/_v2027/communique-2027";
+import { communiqueRetire } from "@/lib/presse/communiques-retires";
 
 // Cap dur imposé par Google News (pas par sitemaps.org 50K) — cap GLOBAL
 // (DB Article isNews + PRESS_RELEASES additionnés). Si l'un des deux flux
@@ -130,11 +129,8 @@ function getRecentPressReleases(): NewsEntry[] {
     const ts = Date.parse(`${release.publishedAt}T00:00:00.000Z`);
     if (!Number.isFinite(ts)) continue;
     if (ts < cutoff) continue;
-    if (
-      (REFONTE.pages["presse-communique"] as string) === "nouvelle" &&
-      communiqueRetire({ slug: release.slug, ...release.fr })
-    )
-      continue;
+    // Retiré : l'adresse redirige (301), jamais citée, quelle que soit la version de la page.
+    if (communiqueRetire({ slug: release.slug, ...release.fr })) continue;
     out.push({
       loc: `${SITE_URL}/fr/presse/${release.slug}`,
       pubDate: new Date(ts).toISOString(),

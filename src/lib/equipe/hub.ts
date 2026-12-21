@@ -12,6 +12,7 @@ import { ficheDepuisMembre, villePublique, type MembrePublic } from "./depuis-me
 import { categoriesOrdonnees } from "./categories";
 import { fichePublique, SLUG_DIRIGEANT_PRINCIPAL } from "./regles";
 import type { PointCarteMembre } from "./collaborateurs";
+import type { RoleOuvert } from "./role-ouvert";
 import type { Categorie, FichePublique } from "./types";
 
 /** Slugs de pages techniques qui ne sont jamais une fiche (jamais au sitemap). */
@@ -47,7 +48,12 @@ export function fichesCarteDepuisPoints(
   points: ReadonlyArray<PointCarteMembre>,
   membres: ReadonlyArray<MembrePublic> = [],
   logoPhoto: boolean = false,
+  roles: ReadonlyMap<string, RoleOuvert> = new Map(),
 ): FichePublique[] {
+  const avecRole = (fiche: FichePublique, categorieBase: string): FichePublique => {
+    const role = roles.get(categorieBase);
+    return role ? { ...fiche, roleOuvert: role } : fiche;
+  };
   const parSlug = new Map(membres.map((m) => [m.slug, m]));
   const out: FichePublique[] = [];
   for (const p of points) {
@@ -62,7 +68,7 @@ export function fichesCarteDepuisPoints(
       if (complete && complete.slug === p.slug) {
         // Un collaborateur : jamais l'intitulé libre (libelleRole le remplace).
         const ligne = complete.categorie === "apporteur" ? undefined : contenu.v2?.intitule?.trim();
-        out.push(ligne ? { ...complete, ligneCarte: ligne } : complete);
+        out.push(avecRole(ligne ? { ...complete, ligneCarte: ligne } : complete, p.category));
         continue;
       }
     }
@@ -79,7 +85,7 @@ export function fichesCarteDepuisPoints(
       ...(ville ? { ville } : {}),
       departement,
     });
-    if (f && f.slug === p.slug) out.push(f);
+    if (f && f.slug === p.slug) out.push(avecRole(f, p.category));
   }
   return out;
 }
@@ -88,6 +94,7 @@ export function construireHubEquipe(
   membres: ReadonlyArray<MembrePublic>,
   points: ReadonlyArray<PointCarteMembre>,
   logoPhoto: boolean = false,
+  roles: ReadonlyMap<string, RoleOuvert> = new Map(),
 ): HubEquipe {
   const statiques = fichesStatiques();
   const deLaBase: Array<{ fiche: FichePublique; indexable: boolean }> = [];
@@ -109,7 +116,7 @@ export function construireHubEquipe(
       fiches: toutes.filter((f) => f.categorie === (categorie.id as Categorie)),
     }))
     .filter((s) => s.fiches.length > 0);
-  const fichesCarte = fichesCarteDepuisPoints(points, membres, logoPhoto);
+  const fichesCarte = fichesCarteDepuisPoints(points, membres, logoPhoto, roles);
   return {
     sections,
     fichesCarte,

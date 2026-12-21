@@ -104,6 +104,8 @@ export const REFONTE = {
     "landing-tour": "ancienne",
     "landing-qr": "ancienne",
     "porte-formateur": "ancienne",
+    // Espace formateur connecté (coquille : menu, en-tête, onglets ; éteinte) :
+    "espace-formateur": "ancienne",
     "porte-apporteur": "ancienne",
     // Formulaires et pages isolées (B2, toutes éteintes) :
     diagnostic: "ancienne",

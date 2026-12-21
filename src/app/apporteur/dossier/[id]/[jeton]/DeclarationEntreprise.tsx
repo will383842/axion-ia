@@ -330,7 +330,10 @@ export function DeclarationEntreprise({
             max={aujourdhui}
           />
         </fieldset>
-        <label className="flex items-start gap-3 text-[18px]">
+        <label
+          className="flex min-h-[44px] cursor-pointer items-start gap-3 py-2 text-[18px]"
+          data-case-prevenue=""
+        >
           <input
             type="checkbox"
             name="prevenue"
@@ -341,7 +344,7 @@ export function DeclarationEntreprise({
             onChange={(e) => {
               if (e.target.checked) setCaseManquante(false);
             }}
-            className="mt-1 h-5 w-5 shrink-0"
+            className="mt-0.5 h-6 w-6 shrink-0"
           />
           <span>{T.prevenue}</span>
         </label>
