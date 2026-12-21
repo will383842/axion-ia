@@ -68,6 +68,8 @@ export function detecterConstats(entrees: EntreesSuivi): ReadonlyArray<Constat> 
   }
 
   for (const l of entrees.liensCasses ?? []) {
+    // Un code illisible (NaN) ou inférieur à 400 n'est pas une erreur de lecture.
+    if (!Number.isFinite(l.codeHttp) || l.codeHttp < 400) continue;
     out.push({
       type: "lien_casse",
       url: l.urlCible,

@@ -79,4 +79,19 @@ describe("detecterConstats", () => {
       }),
     ).toEqual([]);
   });
+
+  it("ne traite pas un code HTTP NaN ou inférieur à 400 comme une erreur", () => {
+    const base = { urlSource: "https://source.test/x", urlCible: "https://exemple.test/ok" };
+    expect(
+      detecterConstats({
+        liensCasses: [
+          { ...base, codeHttp: Number.NaN },
+          { ...base, codeHttp: 200 },
+          { ...base, codeHttp: 301 },
+          { ...base, codeHttp: 399 },
+        ],
+      }),
+    ).toEqual([]);
+    expect(detecterConstats({ liensCasses: [{ ...base, codeHttp: 400 }] })).toHaveLength(1);
+  });
 });
