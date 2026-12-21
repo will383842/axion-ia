@@ -2,7 +2,7 @@
  * Hub « La Journée IA partout en France » v2027 (`/fr/implantations`) : composant SERVEUR, aucun JavaScript client.
  * Source : maquette 37-implantations/maquette-implantations-hub.html. Une seule carte de France : `CarteFranceUnique`
  * (usage « régions »), grande carte claire (style apporteurs) sous le titre, treize régions et cinq encarts d'outre-mer. Régions d'outre-mer : pages inchangées, non
- * citées sur le hub (décision proposée au pilote, voir PR). Grenoble : jamais citée (hors maillage).
+ * citées sur le hub (décision proposée au pilote, voir PR). Grenoble (siège) n'est plus cachée (lot S4) ; aucun lien de ville n'est cité sur ce hub.
  */
 import Link from "next/link";
 

@@ -4,7 +4,8 @@
  * Audit blog/RAG du 24/10/2026 : des articles sortaient sur des sujets qui ne
  * visent pas la cible d'Axion-IA (décideur d'une organisation, de la TPE à
  * l'administration, qui entend parler d'IA sans savoir par où commencer) : luxe,
- * « devenir formateur », sujets sans rapport avec l'IA. Les ETI, les grands groupes
+ * « devenir formateur », sujets sans rapport avec l'IA. Grenoble (siège) n'est plus
+ * écartée depuis le lot S4 (20/12/2026) : le texte doit aussi parler à toute la France. Les ETI, les grands groupes
  * et le secteur public ne sont PAS écartés : le public est toutes les organisations.
  *
  * Module PUR (aucun import, aucune base, aucun réseau) : il ne fait que rendre un
@@ -15,7 +16,7 @@
  * (`quality/dedup-guard`, `dedup/`, `paires-similaires`, `anti-duplicate-check`).
  */
 
-export type RaisonSujetEcarte = "luxe" | "devenir_formateur" | "grenoble" | "sans_lien_ia";
+export type RaisonSujetEcarte = "luxe" | "devenir_formateur" | "sans_lien_ia";
 
 export type VerdictSujet =
   { readonly accepte: true } | { readonly accepte: false; readonly raison: RaisonSujetEcarte };
@@ -49,8 +50,6 @@ const DEVENIR_FORMATEUR = mots(
     "reconversion (?:en )?(?:formateur|formatrice)",
 );
 
-const GRENOBLE = mots("grenoble");
-
 /**
  * Lien avec l'IA ou l'automatisation. Volontairement large : le vivier contient
  * légitimement des sujets de la verticale « site web augmenté » (SEO, AEO,
@@ -74,7 +73,6 @@ export function evaluerSujetCible(mot: string): VerdictSujet {
   const t = normaliser(mot);
   if (t.length === 0) return { accepte: false, raison: "sans_lien_ia" };
 
-  if (GRENOBLE.test(t)) return { accepte: false, raison: "grenoble" };
   if (DEVENIR_FORMATEUR.test(t)) return { accepte: false, raison: "devenir_formateur" };
   if (LUXE.test(t)) return { accepte: false, raison: "luxe" };
 
