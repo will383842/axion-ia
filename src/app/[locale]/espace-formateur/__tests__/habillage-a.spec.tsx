@@ -26,7 +26,7 @@ describe("HabillageA", () => {
     );
     expect(html).toContain('<div class="efa"><h1>Mon dossier</h1></div>');
     expect(html).toContain("espace-formateur-a.css");
-    expect(html).not.toMatch(/<main[\s>]/);
+    expect(html).not.toMatch(new RegExp("<" + "main[\\s>]"));
   });
 });
 
