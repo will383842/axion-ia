@@ -264,7 +264,7 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
         <p className="mb-8 text-sm">
           <Link
             href={`/equipe/${slug}` as never}
-            className="text-terracotta-deep underline underline-offset-2"
+            className="text-terracotta-deep inline-flex min-h-11 items-center underline underline-offset-2"
           >
             Revenir à la page de {c.prenom}
           </Link>

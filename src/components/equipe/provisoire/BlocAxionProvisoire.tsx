@@ -48,12 +48,14 @@ export function BlocAxionProvisoire() {
           </li>
         ))}
       </ol>
-      <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+      <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {prestations.map((p) => (
-          <li key={p.id}>
+          <li key={p.id} className="min-w-0">
             <div className="border-border text-fg flex h-full min-h-11 flex-col justify-center gap-1 rounded-xl border p-4">
-              <span className="text-lg font-medium">{p.labelFr}</span>
-              <span className="text-fg-soft text-base leading-snug">{p.descriptionFr}</span>
+              <span className="text-lg font-medium [overflow-wrap:anywhere]">{p.labelFr}</span>
+              <span className="text-fg-soft text-base leading-snug [overflow-wrap:anywhere]">
+                {p.descriptionFr}
+              </span>
             </div>
           </li>
         ))}
