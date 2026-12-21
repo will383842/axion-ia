@@ -2,7 +2,7 @@
 //
 // Reprise de la maquette v4 validée par Will le 28/11
 // (`docs/design/gabarits-articles/maquettes-v2/hub-categorie.html`) :
-// photo 16/10 en tête, étiquette discrète, titre serif, résumé en deux lignes,
+// photo 16/9 en tête, étiquette discrète, titre serif, résumé en deux lignes,
 // méta sobre. Le terracotta ne sert QUE d'accent (étiquette douce, survol) —
 // jamais d'aplat de surface.
 //
