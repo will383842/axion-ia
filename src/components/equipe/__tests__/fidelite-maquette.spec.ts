@@ -131,7 +131,7 @@ describe("feuille de la fiche : valeurs des maquettes", () => {
     );
     expect(A).not.toContain("padding-bottom:calc(88px + env(safe-area-inset-bottom))");
     expect(A).toContain(
-      "@media(min-width:600px){.fv4 .arche.plein{height:auto;aspect-ratio:9/10}.fv4 .arche.plein img{object-position:50% 0}}",
+      "@media(min-width:600px){.fv4 .arche.plein{height:auto;aspect-ratio:4/5}.fv4 .arche.plein img{object-position:50% 100%}}",
     );
     expect(A).toContain("@media(max-width:599px){.fv4 .arche.plein{height:auto;aspect-ratio:4/5;");
     expect(A).toContain("grid-template-columns:minmax(0,1fr);gap:8px;");

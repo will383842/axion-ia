@@ -62,8 +62,9 @@ describe("ficheDepuisMembre : adresse lisible de la photo", () => {
     expect(photo?.variantes).toEqual({
       webp: `${nom(640, "webp")} 640w, ${nom(1024, "webp")} 1024w`,
       avif: `${nom(640, "avif")} 640w, ${nom(1024, "avif")} 1024w`,
-      carre256: nom(256, "webp"),
-      carre256Avif: nom(256, "avif"),
+      // La vignette carrée n'a jamais de logo (affichée en 28, 64 et 200 px, ou recadrée).
+      carre256: nom(256, "webp").replace("-l2-", "-"),
+      carre256Avif: nom(256, "avif").replace("-l2-", "-"),
     });
   });
 
