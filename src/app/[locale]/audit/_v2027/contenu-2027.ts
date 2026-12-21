@@ -191,6 +191,10 @@ export interface Niveau {
   fin: { avant: string; accent: string; apres?: string };
   serviceType: string;
   serviceDescription: string;
+  /** V3b : formats de l'ancienne page, un bouton chacun vers `/audit/demande?objet=…` (objet de la configuration d'origine). */
+  formats: { nom: string; libelle: string; objet: string }[];
+  /** Famille de termes du glossaire (`termesPourOffre("audit", …)`). */
+  glossaire: "cible" | "strategique-pme" | "strategique-eti";
 }
 
 const FICHE_NIVEAU = {
@@ -204,12 +208,18 @@ export { FICHE_NIVEAU };
 export const NIVEAUX: Record<CleNiveau, Niveau> = {
   cible: {
     cle: "cible",
+    glossaire: "cible",
+    formats: [
+      { nom: "Ciblé Solo", libelle: "Écrire un message", objet: "audit-cible-solo" },
+      { nom: "Ciblé Standard", libelle: "Écrire un message", objet: "audit-cible-standard" },
+      { nom: "Ciblé Avancé", libelle: "Écrire un message", objet: "audit-cible-avance" },
+    ],
     chemin: "/audit/cible",
     hrefDemande: "/fr/audit/demande?objet=audit-cible",
     nomCourt: "Audit ciblé",
-    titreMeta: "Audit IA d’un service : plan chiffré en main",
+    titreMeta: "Audit IA d’un service : plan chiffré en main · Axion-IA.com",
     descriptionMeta:
-      "Un service croule sous les tâches répétitives ? L’audit IA repère ce que l’IA peut prendre, compare et chiffre le plan pour votre budget. Sur devis écrit.",
+      "Un service perd des heures ? L’audit IA repère les tâches que l’IA peut prendre, les compare et chiffre le plan pour votre budget. Sur devis écrit.",
     ogAlt: "Audit IA d’un service : un plan chiffré en main, sur devis.",
     h1: { avant: "Audit IA d’un service : un plan ", accent: "chiffré", apres: " en main." },
     appui: "Un service passé au crible, un plan chiffré à la clé.",
@@ -293,12 +303,17 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
   },
   "strategique-pme": {
     cle: "strategique-pme",
+    glossaire: "strategique-pme",
+    formats: [
+      { nom: "De 20 à 50 salariés", libelle: "Écrire un message", objet: "audit-strategique-pme-20-50" },
+      { nom: "De 50 à 250 salariés", libelle: "Écrire un message", objet: "audit-strategique-pme-50-250" },
+    ],
     chemin: "/audit/strategique-pme",
     hrefDemande: "/fr/audit/demande?objet=audit-strategique-pme",
     nomCourt: "Audit stratégique",
-    titreMeta: "Audit stratégique IA : plusieurs services",
+    titreMeta: "Audit stratégique IA : décidez sur chiffres · Axion-IA.com",
     descriptionMeta:
-      "Plusieurs services pourraient gagner du temps avec l’IA : par où commencer ? Nous les auditons et chiffrons un plan pour votre direction. Sur devis.",
+      "Plusieurs services pourraient gagner du temps avec l’IA : par où commencer ? Nous les auditons et chiffrons un plan d’action pour votre direction. Sur devis.",
     ogAlt: "Audit stratégique IA : un plan chiffré pour la direction, sur devis.",
     h1: {
       avant: "Audit stratégique IA : un plan ",
@@ -381,10 +396,15 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
   },
   "strategique-eti": {
     cle: "strategique-eti",
+    glossaire: "strategique-eti",
+    formats: [
+      { nom: "ETI · 1-2 BU · 1-2 sites", libelle: "Écrire un message", objet: "audit-strategique-eti-base" },
+      { nom: "Multi-BU · multinational", libelle: "Demander un cadrage", objet: "audit-strategique-eti-bespoke" },
+    ],
     chemin: "/audit/strategique-eti",
     hrefDemande: "/fr/audit/demande?objet=audit-strategique-eti",
     nomCourt: "Audit ETI et grands groupes",
-    titreMeta: "Audit IA ETI et grands groupes : décider",
+    titreMeta: "Audit IA ETI et grand groupe : plan et règles · Axion-IA.com",
     descriptionMeta:
       "Plusieurs métiers, plusieurs sites : où lancer l’IA ? Un audit chiffré par activité, un plan d’investissement et une charte d’usage. Sur devis écrit.",
     ogAlt: "Audit IA pour ETI et grands groupes : décider avec un plan chiffré, sur devis.",
