@@ -11,7 +11,9 @@ export type EtatAppel =
   | "deja_prise"
   | "pause"
   | "inconnu"
-  | "non_prenable";
+  | "non_prenable"
+  | "plus_disponible"
+  | "attribuee";
 
 export const ETATS_APPEL: readonly EtatAppel[] = [
   "offre",
@@ -24,6 +26,8 @@ export const ETATS_APPEL: readonly EtatAppel[] = [
   "pause",
   "inconnu",
   "non_prenable",
+  "plus_disponible",
+  "attribuee",
 ];
 
 export interface FaitsAppel {
@@ -67,6 +71,8 @@ export interface AppelEspace {
   contact: ContactAppel | null;
   /** Un contact est déjà noté sans que le journal ait pu le dire : la carte reste neutre (« C'est noté »). */
   contactNote?: boolean;
+  /** Accord de l'entreprise pour être rappelée par téléphone. Absent ou faux : traité comme refusé. */
+  rappelSouhaite?: boolean;
 }
 
 /** Natures lues dans le journal `TeamMemberDemandeAppel` (colonne `nature`, valeur fermée tenue par le code : les deux gestes). */

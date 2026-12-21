@@ -5,6 +5,7 @@
  */
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
+import { demandeTerminee } from "@/lib/equipe/demande-terminee";
 import type { MotifReprise } from "@/lib/equipe/etat-rappel";
 import {
   coordonneesMasquees,
@@ -13,11 +14,16 @@ import {
   REGIME_OFFRE_LECTURE,
 } from "@/lib/equipe/masque-coordonnees";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { avenantAppelFini } from "@/server/equipe/demandes/avenant-appel-fini";
 import { libelleLimite } from "@/server/equipe/demandes/garde-libelles";
 import { soumissionsDeTest } from "@/server/equipe/demandes/garde-test";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
 
-import { construireAppel, faitsDepuisEntreprise } from "./appel/construire-appel";
+import {
+  besoinDepuisDetails,
+  construireAppel,
+  faitsDepuisEntreprise,
+} from "./appel/construire-appel";
 import { NATURES_JOURNAL, type FaitsAppel } from "./appel/contrat-appel";
 import { journalParDemande, type JournalDemande } from "./appel/journal-appel";
 
@@ -43,6 +49,74 @@ type LigneAppelLue = {
   siren: string | null;
   siretOrigine: string | null;
 };
+
+/**
+ * Pages en pause parmi celles des demandes lues : UNE requête. Même règle que `lireInformation` : aucune ligne ou table
+ * absente = active ; toute autre erreur = pause (jamais de coordonnées dans le doute).
+ */
+async function lirePausesAppel(
+  lignes: Array<{ memberId: string | null }>,
+): Promise<Set<string> | "toutes"> {
+  const ids = [...new Set(lignes.map((l) => l.memberId).filter((m): m is string => m !== null))];
+  if (ids.length === 0) return new Set();
+  try {
+    const rows = await prisma.teamMemberReglage.findMany({
+      where: { memberId: { in: ids }, information: "pause" },
+      select: { memberId: true },
+    });
+    return new Set(rows.map((r) => r.memberId));
+  } catch (e) {
+    const code = (e as { code?: unknown } | null)?.code;
+    return code === "P2021" || code === "P2022" ? new Set() : "toutes";
+  }
+}
+
+type LigneReservation = {
+  id: string;
+  presentationId: string | null;
+  appelContactId: string | null;
+};
+
+/**
+ * Fin réelle de la réservation après un contact noté : la ligne de réservation de la présentation liée à la demande, lue en
+ * UN lot pour toutes les demandes (jamais une requête par carte). Seule la présentation de cet apporteur compte, et seulement
+ * une réservation encore vivante. Rien de lisible, ou erreur de lecture : table vide, la carte garde son texte prudent.
+ */
+async function lireReservationsAppel(
+  lignes: LigneReservation[],
+  apporteurId: string,
+  maintenant: Date,
+): Promise<Map<string, Date>> {
+  const fins = new Map<string, Date>();
+  const candidates = lignes.filter((l) => l.appelContactId !== null && l.presentationId !== null);
+  if (candidates.length === 0) return fins;
+  try {
+    const ids = [...new Set(candidates.map((l) => l.presentationId as string))];
+    const [siennes, reservations] = await Promise.all([
+      prisma.presentationEntreprise.findMany({
+        where: { id: { in: ids }, apporteurId, statut: { in: ["reservee", "confirmee"] } },
+        select: { id: true },
+      }),
+      prisma.presentationReservation.findMany({
+        where: { presentationId: { in: ids }, echueAt: null },
+        select: { presentationId: true, reserveeJusquAt: true },
+      }),
+    ]);
+    const ok = new Set(siennes.map((p) => p.id));
+    const parPresentation = new Map<string, Date>();
+    for (const r of reservations) {
+      if (ok.has(r.presentationId) && r.reserveeJusquAt.getTime() > maintenant.getTime())
+        parPresentation.set(r.presentationId, r.reserveeJusquAt);
+    }
+    for (const l of candidates) {
+      const fin = parPresentation.get(l.presentationId as string);
+      if (fin) fins.set(l.id, fin);
+    }
+    return fins;
+  } catch {
+    return new Map();
+  }
+}
 
 /** Faits d'avant la prise (secteur, taille, département), par le SIREN. Doute ou erreur : aucun fait, jamais d'exception. */
 async function lireFaitsAppel(lignes: LigneAppelLue[]): Promise<Map<string, FaitsAppel>> {
@@ -76,6 +150,33 @@ async function lireFaitsAppel(lignes: LigneAppelLue[]): Promise<Map<string, Fait
     faits.clear();
   }
   return faits;
+}
+
+/**
+ * Sujet choisi par le client (`details.unifiedType`, valeur fermée), pour les demandes pas encore prises : UNE requête.
+ * Seule cette valeur sort de `details` (`besoinDepuisDetails`) : jamais le message ni un autre champ. Le besoin vient du
+ * client : il ne dépend ni de l'origine du SIRET ni des faits de l'entreprise. Erreur de lecture : aucun besoin.
+ */
+async function lireBesoinsAppel(
+  lignes: Array<{ id: string; submissionId: string; appelPrisAt: Date | null }>,
+): Promise<Map<string, string>> {
+  const besoins = new Map<string, string>();
+  const candidates = lignes.filter((l) => l.appelPrisAt === null);
+  if (candidates.length === 0) return besoins;
+  try {
+    const rows = await prisma.submission.findMany({
+      where: { id: { in: [...new Set(candidates.map((l) => l.submissionId))] } },
+      select: { id: true, details: true },
+    });
+    const parSubmission = new Map(rows.map((r) => [r.id, besoinDepuisDetails(r.details)]));
+    for (const l of candidates) {
+      const b = parSubmission.get(l.submissionId) ?? null;
+      if (b) besoins.set(l.id, b);
+    }
+  } catch {
+    besoins.clear();
+  }
+  return besoins;
 }
 
 /** Soumissions qui ressemblent à un essai (aucun client réel). Erreur : aucune. */
@@ -116,6 +217,18 @@ async function lireJournalAppel(lignes: LigneAppelLue[]): Promise<Map<string, Jo
     return journalParDemande(rows);
   } catch {
     return new Map();
+  }
+}
+
+/**
+ * Fin de l'avenant d'appel ou du contrat, pour masquer « Je prends » (le serveur refuse de toute façon la prise, sous
+ * verrou). Une lecture en échec laisse la carte comme elle est : la décision reste celle du serveur.
+ */
+async function avenantAppelFiniLecture(apporteurId: string, maintenant: Date): Promise<boolean> {
+  try {
+    return await avenantAppelFini(apporteurId, maintenant, prisma);
+  } catch {
+    return false;
   }
 }
 
@@ -224,6 +337,7 @@ export async function lireDemandesPourEspace(
       appelProlongations: true,
       siretOrigine: true,
       siren: true,
+      presentationId: true,
       gardeJusquAt: true,
       promesseClientAt: true,
     },
@@ -231,8 +345,13 @@ export async function lireDemandesPourEspace(
   if (lignes.length === 0) return [];
   const appels = lignes.filter((l) => l.regime === REGIME_APPEL_LECTURE);
   const faitsAppel = await lireFaitsAppel(appels);
+  const besoinsAppel = await lireBesoinsAppel(appels);
   const essaisAppel = await lireTestsAppel(appels);
   const journalAppel = await lireJournalAppel(appels);
+  const pausesAppel = await lirePausesAppel(appels);
+  const reservationsAppel = await lireReservationsAppel(appels, apporteurId, maintenant);
+  const offreEteinte =
+    appels.length > 0 && (await avenantAppelFiniLecture(apporteurId, maintenant));
 
   const avec = lignes.filter((l) => l.informe === "avec_coordonnees");
   const submissions = avec.length
@@ -309,19 +428,25 @@ export async function lireDemandesPourEspace(
     const avecCoordonnees = l.informe === "avec_coordonnees";
     const s = avecCoordonnees ? parSubmission.get(l.submissionId) : undefined;
     const d = (s?.details ?? {}) as Record<string, unknown>;
+    // Demande terminée : même calcul que la carte (`etatRappel`). Le masque est posé ICI, côté serveur : la page ne reçoit rien.
+    const terminee = demandeTerminee(l, maintenant);
+    const preuve = {
+      appelPrisAt: l.appelPrisAt,
+      appelJusquAt: l.appelJusquAt,
+      appelContactId: l.appelContactId,
+    };
     const masque = coordonneesMasquees(
       l.regime,
       l.rappelPersonneIssue,
-      {
-        appelPrisAt: l.appelPrisAt,
-        repriseAt: l.repriseAt,
-        appelJusquAt: l.appelJusquAt,
-        appelContactId: l.appelContactId,
-      },
+      { ...preuve, repriseAt: l.repriseAt, terminee },
       maintenant,
     );
+    // Le nom de l'entreprise reste après une reprise ou la fin de la demande : seul le régime de l'offre le retient.
+    // Autre règle : `acces-collaborateur.ts` (export) masque le nom dès la reprise. Écart voulu (décision de Will) : à garder en tête des deux côtés.
+    const nomMasque = coordonneesMasquees(l.regime, l.rappelPersonneIssue, preuve, maintenant);
+    const reprise = l.repriseAt !== null || terminee;
     const brut = {
-      entreprise: masque || !s ? null : chaine(s.companyName),
+      entreprise: nomMasque || !s ? null : chaine(s.companyName),
       contactNom: masque || !s ? null : chaine(decryptPii(s.contactName)),
       telephone: masque || !s?.contactPhone ? null : chaine(decryptPii(s.contactPhone)),
       email: masque || !s ? null : chaine(decryptPii(s.contactEmail)),
@@ -337,6 +462,7 @@ export async function lireDemandesPourEspace(
         appelProlongations: l.appelProlongations,
         appelContactId: l.appelContactId,
         repriseAt: l.repriseAt,
+        terminee,
         test: essaisAppel.has(l.submissionId),
         coordonnees: {
           entreprise: brut.entreprise,
@@ -347,16 +473,22 @@ export async function lireDemandesPourEspace(
           message: brut.message,
         },
         faits: faitsAppel.get(l.id) ?? null,
+        besoin: besoinsAppel.get(l.id) ?? null,
         creeAt: l.creeAt,
         gardeJusquAt: l.gardeJusquAt,
         promesseClientAt: l.promesseClientAt,
         journal: journalAppel.get(l.id) ?? null,
+        reserveeJusqua: reservationsAppel.get(l.id) ?? null,
+        rappelSouhaite: avecCoordonnees && l.rappelSouhaite === true,
+        pause: pausesAppel === "toutes" ? true : l.memberId !== null && pausesAppel.has(l.memberId),
+        offreEteinte,
       },
       maintenant,
     );
     // Les champs à plat suivent EXACTEMENT la carte : quand elle ne montre pas les coordonnées, eux non plus.
     if (appel && !appel.coordonnees) {
-      brut.entreprise = brut.contactNom = brut.telephone = brut.email = null;
+      if (!reprise) brut.entreprise = null;
+      brut.contactNom = brut.telephone = brut.email = null;
       brut.ville = brut.message = null;
     }
     return {

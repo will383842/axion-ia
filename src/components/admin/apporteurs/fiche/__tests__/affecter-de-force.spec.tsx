@@ -25,6 +25,7 @@ describe("formulaire « Attribuer à un collaborateur »", () => {
       "Son e-mail",
       "Attribuer l&#x27;entreprise",
       "0 / 15",
+      "Assurez-vous que le client a été appelé, ou qu&#x27;il le sera.",
     ])
       expect(sansDemande).toContain(t);
   });
@@ -78,5 +79,30 @@ describe("formulaire « Attribuer à un collaborateur »", () => {
   it("aucun prix, « Axion-IA » seul n'apparaît pas", () => {
     expect(sansDemande).not.toMatch(/€|euros?/i);
     expect(sansDemande).not.toMatch(/Axion-IA(?!\.com)/);
+  });
+  it("le bouton fait au moins 44 px de haut, par un style en ligne (la classe .admin-* pose 36 px dans une couche qui bat l'utilitaire)", () => {
+    expect(sansDemande).toMatch(/<button[^>]*class="admin-button-cta"[^>]*style="min-height:44px"/);
+    expect(sansDemande).not.toContain("min-h-11");
+  });
+  it("fiche rafraîchie après une attribution : sans résultat à lire, la section ne montre rien", () => {
+    const h = renderToStaticMarkup(
+      <AffecterDeForce
+        collaborateurs={COLLAB}
+        demandeId="22222222-2222-4222-8222-222222222222"
+        enTete="Attribuer cette entreprise"
+        dejaAttribuee
+      />,
+    );
+    expect(h).toBe("");
+  });
+  it("avec un titre de section : le titre précède le formulaire", () => {
+    const h = renderToStaticMarkup(
+      <AffecterDeForce
+        collaborateurs={COLLAB}
+        demandeId="22222222-2222-4222-8222-222222222222"
+        enTete="Attribuer cette entreprise"
+      />,
+    );
+    expect(h).toMatch(/<section[^>]*><h2[^>]*>Attribuer cette entreprise<\/h2><details/);
   });
 });

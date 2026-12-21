@@ -21,7 +21,8 @@
  *    processus qui meurt au milieu consomme un essai, il n'en envoie pas deux. La mise en file, elle, vient après.
  *  - Avant toute mise en file, la règle de retenue partagée avec le worker d'e-mails (`motifRetenueAppel`) est appliquée
  *    à la ligne : on ne remet pas en file un e-mail que le worker clorait « annulé ».
- *  - Interrupteur `equipe.garde_demandes` éteint : aucun rattrapage (comme le worker, qui retiendrait l'envoi).
+ *  - Réception hors service (`equipe.garde_demandes` ou `equipe.appel_reception` éteint) : seules les demandes qui portent
+ *    une offre réellement posée sont rattrapées (règle `emissionAppelPermise`, la même que celle des envois).
  *  - Coût borné par ce qui reste à faire : les candidats sont lus par pages de `LOT` (le plus récent d'abord, jusqu'à
  *    `PAGES_MAX` pages par gabarit, fenêtre de 2 jours) ; pour chaque page, le journal et la corbeille sont lus EN UN
  *    SEUL LOT pour tous les identifiants, et seules les demandes dont l'e-mail est absent ouvrent une transaction. Un
@@ -35,6 +36,7 @@
  *    Dans le cas rarissime de deux passages simultanés, un abandon peut être signalé deux fois (jamais zéro).
  *  - Erreurs : nom seulement (jamais de message, d'adresse ni d'identifiant).
  */
+import { alerterUrgent } from "@/features/apporteurs-reseau/alerte-telegram";
 import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { REGIME_APPEL_V4, verrouillerDemande } from "@/features/apporteurs-reseau/option-appel";
 import {
@@ -45,7 +47,9 @@ import {
   NOM_APPEL_CLIENT_ESSAI,
   NOMS_APPEL_APPORTEUR,
 } from "@/lib/email/templates/demande-appel-noms";
+import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
+import { SITE_URL } from "@/lib/site-url";
 import { EmailLogStatus } from "../../../../prisma/generated/client";
 import { MOTIF_MISE_EN_FILE } from "@/server/email/email-log";
 import { jobIdSansDeuxPoints } from "@/server/email/envoi-monde";
@@ -53,16 +57,20 @@ import { motifRetenueAppel, type LigneRegleAppel } from "@/server/email/motif-re
 import {
   emettreCoordonnees,
   emettreDelaiFini,
+  emettreOffre,
   enfilerMessageClient,
   jobIdClientEssai,
   jobIdCoordonnees,
   jobIdDelaiFini,
+  jobIdOffre,
 } from "@/server/equipe/demandes/emetteurs-appel";
-import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { offreDejaPosee, receptionAppelEnService } from "./reception-en-service";
 
 export const ACTION_EMAIL_RATTRAPE = "demande.email_rattrape";
 /** Colonne `action` : VARCHAR(40). */
 export const ACTION_EMAIL_ABANDONNE = "demande.email_rattrape_abandon";
+/** Trace de l'alerte « la proposition n'est pas partie avant l'heure limite » (une seule fois par demande). Colonne `action` : VARCHAR(40). */
+export const ACTION_OFFRE_NON_PARTIE = "demande.offre_non_partie";
 
 export const DELAI_RATTRAPAGE_MS = 10 * 60_000;
 export const ESSAIS_RATTRAPAGE_MAX = 3;
@@ -76,7 +84,7 @@ export const BUDGET_PASSAGE_MS = 60_000;
 /** Abandons signalés par passage (plafond propre, distinct de celui des échecs ordinaires). */
 export const ABANDONS_MAX_PAR_PASSAGE = 10;
 
-type Colonne = "appelPrisAt" | "repriseAt" | "c2DemandeAt";
+type Colonne = "appelPrisAt" | "repriseAt" | "c2DemandeAt" | "creeAt";
 
 export interface Cible {
   gabarit: string;
@@ -87,7 +95,30 @@ export interface Cible {
   jobId: (demandeId: string) => string;
 }
 
+/** Les états d'« information » d'où une proposition peut encore partir : jamais « opposition » (rien ne doit partir). */
+const INFORME_OFFRE_RATTRAPABLE = [
+  "avec_coordonnees",
+  "sans_coordonnees_deja_suivie",
+  "sans_coordonnees_sans_siret",
+  "non_envoye_erreur",
+];
+
 export const CIBLES: readonly Cible[] = [
+  {
+    // A1, la proposition. Datée par la création de la ligne ; l'heure limite (colonne `gardeJusquAt`) la borne : passée,
+    // la règle partagée la retient et `decider` rend « alerte_limite » (une alerte, aucun courrier).
+    gabarit: NOMS_APPEL_APPORTEUR.offre,
+    colonne: "creeAt",
+    filtre: {
+      transmiseAt: null,
+      gardeJusquAt: { not: null },
+      appelEtat: null,
+      appelPrisAt: null,
+      repriseAt: null,
+      informe: { in: INFORME_OFFRE_RATTRAPABLE },
+    },
+    jobId: jobIdOffre,
+  },
   {
     gabarit: NOMS_APPEL_APPORTEUR.coordonnees,
     colonne: "appelPrisAt",
@@ -123,6 +154,7 @@ const SELECTION = {
   repriseAt: true,
   affectation: true,
   c2DemandeAt: true,
+  creeAt: true,
 } as const;
 
 type Db = Pick<
@@ -147,6 +179,8 @@ type LigneLue = {
 export interface ResultatRattrapageAppel {
   /** E-mails remis en file (ou tentés : l'essai est compté dès qu'il est écrit). */
   rattrapes: number;
+  /** Propositions non parties avant leur heure limite, alertées (une fois chacune). */
+  alertes: number;
   /** Demandes dont le 4e constat vient d'être signalé puis tracé (une seule fois chacune). */
   abandons: number;
   /** Noms d'erreurs seulement, à signaler par l'appelant (Sentry), une fois chacune. */
@@ -208,12 +242,18 @@ function filtreEvenement(action: string, l: { id: string; memberId: string }, ga
   };
 }
 
-type Decision = { quoi: "rien" } | { quoi: "abandon" } | { quoi: "rattrape"; ligne: LigneLue };
+type Decision =
+  | { quoi: "rien" }
+  | { quoi: "abandon" }
+  | { quoi: "alerte_limite" }
+  | { quoi: "rattrape"; ligne: LigneLue };
 
 /** Passage : réglages pour les tests et signalement des abandons. */
 export interface OptionsPassage {
   /** Appelé pour chaque abandon AVANT que sa trace soit écrite ; s'il échoue, la trace n'est pas écrite. */
   signaler?: (erreur: Error) => void | Promise<void>;
+  /** Alerte à l'équipe (proposition non partie avant son heure limite) ; par défaut `alerterUrgent`. */
+  alerter?: typeof alerterUrgent;
   /** Horloge de la borne de durée. */
   horloge?: () => number;
   budgetMs?: number;
@@ -242,6 +282,23 @@ export async function decider(
         return { quoi: "rien" };
       }
       if (motifRetenueAppel(cible.gabarit, ligneRegle(l), maintenant) !== null) {
+        // La proposition dont l'heure limite est passée sans courrier : une seule alerte (le courrier, lui, ne part plus).
+        if (
+          cible.gabarit === NOMS_APPEL_APPORTEUR.offre &&
+          l.apporteurId &&
+          l.gardeJusquAt &&
+          l.gardeJusquAt.getTime() <= maintenant.getTime() &&
+          l.appelEtat === null &&
+          l.appelPrisAt === null &&
+          l.repriseAt === null &&
+          !(await dejaPresent(tx, cible.jobId(l.id), cible.gabarit)) &&
+          !(await tx.teamMemberEvent.findFirst({
+            where: filtreEvenement(ACTION_OFFRE_NON_PARTIE, l, cible.gabarit),
+            select: { id: true },
+          }))
+        ) {
+          return { quoi: "alerte_limite" };
+        }
         return { quoi: "rien" };
       }
       if (cible.gabarit === NOMS_APPEL_APPORTEUR.delaiFini && l.apporteurId) {
@@ -314,6 +371,44 @@ export async function tracerAbandon(
   );
 }
 
+/** Écrit la trace de l'alerte de proposition non partie (une seule fois : relue sous verrou). Appelée après l'alerte. */
+export async function tracerAlerteOffre(
+  cible: Cible,
+  pre: { id: string; siren: string | null },
+  db: Pick<typeof prisma, "$transaction">,
+): Promise<void> {
+  await avecRelanceSerialisation(() =>
+    db.$transaction(async (raw) => {
+      const tx = raw as unknown as Tx;
+      await verrouillerDemande(tx, { siren: pre.siren, demandeId: pre.id, avecDemande: true });
+      const l = (await tx.teamMemberDemande.findUnique({
+        where: { id: pre.id },
+        select: { id: true, memberId: true },
+      })) as { id: string; memberId: string } | null;
+      if (!l) return;
+      const deja = await tx.teamMemberEvent.findFirst({
+        where: filtreEvenement(ACTION_OFFRE_NON_PARTIE, l, cible.gabarit),
+        select: { id: true },
+      });
+      if (deja) return;
+      await tx.teamMemberEvent.create({
+        data: {
+          memberId: l.memberId,
+          action: ACTION_OFFRE_NON_PARTIE,
+          actor: "systeme",
+          details: { demandeId: l.id, gabarit: cible.gabarit },
+        },
+      });
+    }, OPTIONS_SERIALIZABLE),
+  );
+}
+
+/** Texte sans donnée personnelle : le fait et le lien console. */
+export function texteAlerteOffreNonPartie(id: string): string {
+  const lien = `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `collaborateurs/demandes/${id}`)}`;
+  return `⚠️ Une proposition d'appel n'est pas partie avant son heure limite : aucun courrier ne partira plus. ${lien}`;
+}
+
 /**
  * Les demandes de la page dont l'e-mail existe déjà (journal vivant ou corbeille de validation), lues en UN lot.
  * Lecture d'orientation seulement : `decider` refait la vérification complète dans la transaction.
@@ -352,8 +447,17 @@ async function dejaPresentes(
   return presentes;
 }
 
-async function remettreEnFile(cible: Cible, l: LigneLue): Promise<void> {
-  if (cible.gabarit === NOMS_APPEL_APPORTEUR.coordonnees) {
+async function remettreEnFile(cible: Cible, l: LigneLue, maintenant: Date): Promise<void> {
+  if (cible.gabarit === NOMS_APPEL_APPORTEUR.offre) {
+    const r = await emettreOffre(l.id, undefined, maintenant);
+    // Comme à l'envoi d'origine : l'opposition ferme la voie (plus de rattrapage), la mise en file date la transmission.
+    if (r === "retenu" || r === "mis-en-file") {
+      await prisma.teamMemberDemande.updateMany({
+        where: { id: l.id, transmiseAt: null },
+        data: r === "retenu" ? { informe: "non_envoye_opposition" } : { transmiseAt: maintenant },
+      });
+    }
+  } else if (cible.gabarit === NOMS_APPEL_APPORTEUR.coordonnees) {
     await emettreCoordonnees(l.id);
   } else if (cible.gabarit === NOMS_APPEL_APPORTEUR.delaiFini) {
     await emettreDelaiFini(l.id);
@@ -371,8 +475,16 @@ export async function passerRattrapageEmailsAppel(
   > = prisma,
   options: OptionsPassage = {},
 ): Promise<ResultatRattrapageAppel> {
-  const res: ResultatRattrapageAppel = { rattrapes: 0, abandons: 0, echecs: [], interrompu: false };
-  if (!(await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes))) return res;
+  const res: ResultatRattrapageAppel = {
+    rattrapes: 0,
+    abandons: 0,
+    alertes: 0,
+    echecs: [],
+    interrompu: false,
+  };
+  // Même règle que les envois (`emissionAppelPermise`) : réception en service (deux interrupteurs) OU offre déjà posée
+  // sur la demande. Réception éteinte, seules les demandes qui portent une offre sont rattrapées.
+  const enService = await receptionAppelEnService(db as never);
 
   const horloge = options.horloge ?? Date.now;
   const debut = horloge();
@@ -389,7 +501,12 @@ export async function passerRattrapageEmailsAppel(
         res.interrompu = true;
         return res;
       }
-      let candidates: { id: string; siren: string | null }[];
+      let candidates: {
+        id: string;
+        siren: string | null;
+        appelEtat: string | null;
+        gardeJusquAt: Date | null;
+      }[];
       let presentes: Set<string>;
       try {
         candidates = await db.teamMemberDemande.findMany({
@@ -401,7 +518,7 @@ export async function passerRattrapageEmailsAppel(
               gte: new Date(maintenant.getTime() - FENETRE_MS),
             },
           },
-          select: { id: true, siren: true },
+          select: { id: true, siren: true, appelEtat: true, gardeJusquAt: true },
           orderBy: [{ [cible.colonne]: "desc" }, { id: "desc" }],
           take: taille,
           ...(curseur ? { cursor: { id: curseur }, skip: 1 } : {}),
@@ -418,6 +535,7 @@ export async function passerRattrapageEmailsAppel(
       }
       for (const pre of candidates) {
         if (presentes.has(pre.id)) continue; // en bonne santé : aucune transaction
+        if (!enService && !offreDejaPosee(pre)) continue; // pas d'offre posée, réception éteinte : rien ne part
         if (tropLong()) {
           res.interrompu = true;
           return res;
@@ -435,10 +553,21 @@ export async function passerRattrapageEmailsAppel(
             await signaler(abandon);
             await tracerAbandon(cible, pre, db);
             res.abandons += 1;
+          } else if (d.quoi === "alerte_limite") {
+            const statut = await (options.alerter ?? alerterUrgent)({
+              cle: `offre-non-partie:${pre.id}`,
+              texte: texteAlerteOffreNonPartie(pre.id),
+              etape: "offre-non-partie",
+            });
+            // Parti (ou déjà parti) : la trace ferme la voie. Sinon le passage suivant recommence.
+            if (statut === "envoye" || statut === "deja_envoye") {
+              await tracerAlerteOffre(cible, pre, db);
+              res.alertes += 1;
+            }
           } else if (d.quoi === "rattrape") {
             res.rattrapes += 1;
             try {
-              await remettreEnFile(cible, d.ligne);
+              await remettreEnFile(cible, d.ligne, maintenant);
             } catch (e) {
               res.echecs.push(neutre(e, "remise en file"));
             }

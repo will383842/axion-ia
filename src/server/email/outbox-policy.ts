@@ -280,6 +280,8 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "apporteur-presentation-recue": "Apporteur : entreprise bien reçue",
   "apporteur-presentation-refusee": "Apporteur : entreprise non réservée",
   "apporteur-presentation-non-retenue": "Apporteur : entreprise non retenue",
+  "apporteur-examen-appel-non-retenu":
+    "Apporteur : examen d'appel clos « non retenu » (faits et droit de contester)",
   "entreprise-prise-de-contact-apporteur": "Prise de contact avec une entreprise présentée",
   "apporteur-presentation-recue-rendez-vous": "Apporteur : entreprise bien reçue (rendez-vous)",
   "apporteur-vigilance": "Apporteur : attestation URSSAF demandée",
@@ -293,10 +295,13 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
     "Apporteur : une entreprise qu'il avait déclarée est de nouveau disponible (file d'attente, art. 3.5)",
   "apporteur-virement-fait": "Apporteur : virement de commission confirmé",
   "apporteur-avenant-propose":
-    "Apporteur : une mise à jour de son contrat lui est proposée (avenant 2.8)",
+    "Apporteur : une mise à jour de son contrat lui est proposée (avenant au contrat)",
   "apporteur-avenant-relance":
-    "Apporteur : rappel unique de la mise à jour de son contrat (avenant 2.8)",
-  "apporteur-avenant-enregistre": "Apporteur : son acceptation de l'avenant 2.8 est enregistrée",
+    "Apporteur : rappel unique de la mise à jour de son contrat (avenant au contrat)",
+  "apporteur-avenant-enregistre":
+    "Apporteur : son acceptation d'un avenant au contrat est enregistrée",
+  "apporteur-avenant-appel-enregistre":
+    "Apporteur : son acceptation de l'avenant « option d'appel » est enregistrée, avec la copie de l'avenant",
   "apporteur-challenge-annonce": "Annonce d'une prime exceptionnelle",
   "apporteur-declaration-accuse":
     "Apporteur : accusé de déclaration (entreprise réservée jusqu'au…)",

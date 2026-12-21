@@ -100,9 +100,15 @@ const fiche = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-// D2 : image de partage + six adresses de la photo (jeton « a »×32, accord neutre).
+// D2 : image de partage + douze adresses de la photo (jeton « a »×32, accord neutre).
 const MEDIAS = [
   "/api/og/equipe/manon-lyon",
+  ...[1024, 640, 256].flatMap((l) =>
+    ["avif", "webp"].map(
+      (f) => `/equipe/photo/manon-lyon-collaborateur-axion-ia-aaaaaaaa-l2-${l}.${f}`,
+    ),
+  ),
+  // puis les six adresses anciennes (sans marqueur de logo)
   ...[1024, 640, 256].flatMap((l) =>
     ["avif", "webp"].map(
       (f) => `/equipe/photo/manon-lyon-collaborateur-axion-ia-aaaaaaaa-${l}.${f}`,

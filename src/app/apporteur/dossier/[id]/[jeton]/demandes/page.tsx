@@ -7,6 +7,7 @@
 //     ces demandes-là s'affichent ;
 //   · le lien d'EXEMPLE de l'aperçu de la console → l'écran d'exemple, jamais un 404.
 
+import { messagesAppelAllumes } from "@/server/equipe/demandes/messages-gestes-appel";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -16,6 +17,10 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { rappelGardeActif } from "@/server/equipe/demandes/rappel-garde";
 
+import {
+  EncartAvenantAppel,
+  lireEtatEncartAvenantAppel,
+} from "../avenant-appel/EncartAvenantAppel";
 import { VueDemandesV10 } from "../_v10/VueDemandesV10";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
@@ -84,6 +89,9 @@ export default async function DemandesPage({
     demandes = demandes === null ? null : duRegime;
   }
 
+  // Même règle que les envois : réception en service OU une offre « appel » déjà posée sur l'une des demandes.
+  const messageDisponible =
+    (await messagesAppelAllumes()) || (demandes?.some((d) => d.appel) ?? false);
   const avecOffres = demandes?.some((d) => d.garde) ?? false;
   // La case de rappel suit l'interrupteur : éteint, aucun rappel ne part.
   const rappelCoche = avecOffres && gardeEstAllumee ? await rappelGardeActif(dossier.id) : false;
@@ -99,9 +107,11 @@ export default async function DemandesPage({
         avecCaseRappel={gardeEstAllumee}
         refus={refus}
         resultat={resultat}
+        messageDisponible={messageDisponible}
       />
     ); // V10 : interrupteur éteint = ce fichier tel quel
 
+  const encartAppel = await lireEtatEncartAvenantAppel(dossier.id);
   return (
     <EspaceCadre
       actif="mapage"
@@ -111,6 +121,7 @@ export default async function DemandesPage({
       prenom={dossier.prenom}
       titre={TEXTES_DEMANDES.titre}
     >
+      <EncartAvenantAppel etat={encartAppel} base={base} />
       <div className="mt-4">
         {demandes === null ? (
           <p className="bg-paper border-border rounded-2xl border p-4 text-[17px]">
@@ -124,6 +135,7 @@ export default async function DemandesPage({
             jeton={jeton}
             base={base}
             resultat={resultat}
+            messageDisponible={messageDisponible}
           />
         )}
         {avecOffres && gardeEstAllumee ? (

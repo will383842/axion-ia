@@ -7,7 +7,7 @@
  * - feuille statique : aucun hex, aucun rgba, toutes les règles sous `.p27` ;
  * - garde commune des valeurs interdites.
  */
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -29,11 +29,23 @@ const pagesApp = fichiersSous(resolve(RACINE, "src/app"), (f) => /[\\/]page\.tsx
 const socleFichiers = fichiersSous(SOCLE, (f) => /\.(tsx?)$/.test(f));
 
 describe("interrupteur des pages", () => {
-  it("pages.ts : aucune importation, 58 clés, toutes à « ancienne »", () => {
+  it("pages.ts : aucune importation, 65 clés, seules accueil, tarifs, journee-ia, audit, prix-audit-ia, formations, formation-fiche, coaching et contact à « nouvelle »", () => {
     const src = sansCommentaires(lire("src/lib/refonte/pages.ts"));
     expect(src).not.toMatch(/^\s*import\s/m);
-    expect(Object.keys(REFONTE.pages)).toHaveLength(58);
-    expect(Object.values(REFONTE.pages).every((v) => v === "ancienne")).toBe(true);
+    expect(Object.keys(REFONTE.pages)).toHaveLength(65);
+    const allumees = [
+      "accueil",
+      "tarifs",
+      "journee-ia",
+      "audit",
+      "prix-audit-ia",
+      "formations",
+      "formation-fiche",
+      "coaching",
+      "contact",
+    ];
+    for (const [cle, valeur] of Object.entries(REFONTE.pages))
+      expect([cle, valeur]).toEqual([cle, allumees.includes(cle) ? "nouvelle" : "ancienne"]);
   });
 
   it("choix.ts : apercu.ts n'est importé qu'à la demande, jamais statiquement", () => {
@@ -54,12 +66,15 @@ describe("choix.ts (sans mock de @/auth)", () => {
       vi.resetModules();
       vi.doMock("@/lib/refonte/apercu", () => ({ lireApercu: async () => apercu }));
       const { pageNouvelle: pn } = await import("@/lib/refonte/choix");
-      expect(await pn("tarifs", "fr")).toBe(apercu);
+      expect(await pn("appel", "fr")).toBe(apercu);
+      expect(await pn("tarifs", "fr")).toBe(true);
     }
     vi.doUnmock("@/lib/refonte/apercu");
-    const m = avecApercu("tarifs", { title: "x" });
+    const m = avecApercu("appel", { title: "x" });
     expect(m.robots).toEqual({ index: false, follow: false });
     expect(m.title).toBe("x");
+    // page allumée : métadonnées telles quelles, aucun noindex
+    expect(avecApercu("tarifs", { title: "x" }).robots).toBeUndefined();
   });
 });
 
@@ -89,11 +104,17 @@ describe("aucun JavaScript client ajouté", () => {
     }
     const fautes: string[] = [];
     for (const [route, fichiers] of parRoute) {
-      const page = join(route, "page.tsx");
+      // Une route sans page (gestionnaire de route, ex. `/qr/<slug>`) : son point d'entrée est `route.ts`.
+      const page = existsSync(join(route, "page.tsx"))
+        ? join(route, "page.tsx")
+        : join(route, "route.ts");
       const dejaPresents = new Set(
         [...atteints(RACINE, [page], (f) => /[\\/]_v2027[\\/]/.test(f))].filter(estClient),
       );
       for (const c of [...atteints(RACINE, fichiers)].filter(estClient)) {
+        // Exception voulue (allumage de /contact) : le formulaire court à 3 champs est un îlot client NOUVEAU ;
+        // l'ancien formulaire complet reste intact pour l'ancienne page et ses autres usages.
+        if (/[\\/]FormulaireContactCourt\.tsx$/.test(c)) continue;
         if (!dejaPresents.has(c)) fautes.push(`${route} : ${c}`);
       }
     }
@@ -136,7 +157,8 @@ describe("feuille statique du socle", () => {
       .map((m) => (m[1] ?? "").trim())
       .filter(Boolean);
     const hors = selecteurs
-      .filter((s) => !/^(?:from|to|\d+%|media\b.*)$/.test(s))
+      // `@font-face` ne se place pas sous un sélecteur ; sa famille « Manrope 2027 » est propre aux pages v2027.
+      .filter((s) => !/^(?:from|to|\d+%|media\b.*|font-face)$/.test(s))
       .flatMap((s) => s.split(","))
       .map((s) => s.trim())
       .filter((s) => s && !s.startsWith(".p27"));
@@ -146,8 +168,12 @@ describe("feuille statique du socle", () => {
   it("n'est lue que par un <link precedence> : aucun import CSS dans le socle", () => {
     for (const f of socleFichiers)
       expect(readFileSync(f, "utf8"), f).not.toMatch(/import\s+["'][^"']+\.css["']/);
-    expect(lire("src/components/pages-2027/socle/FeuillePages2027.tsx")).toContain(
+    // La feuille est écrite dans le HTML (`<style href precedence>`, repli `<link precedence>`) : jamais importée.
+    expect(lire("src/components/pages-2027/socle/feuille-en-ligne.tsx")).toContain(
       'precedence="default"',
+    );
+    expect(lire("src/components/pages-2027/socle/FeuillePages2027.tsx")).toContain(
+      "FeuilleEnLigne",
     );
   });
 });

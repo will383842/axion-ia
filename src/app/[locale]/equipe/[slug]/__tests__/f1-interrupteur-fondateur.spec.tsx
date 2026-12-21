@@ -163,7 +163,7 @@ describe("interrupteur ALLUMÉ : page fondateur sur le gabarit collaborateur", (
     etat.actif = true;
     const meta = await generateMetadata({ params });
     expect(meta.title).toEqual({ absolute: "Williams Jullin, fondateur d’Axion-IA.com" });
-    expect(String(meta.description)).toMatch(/^Axion-IA\.com : des équipes/);
+    expect(String(meta.description)).toMatch(/^Williams Jullin, fondateur d’Axion-IA\.com/);
     expect(String(meta.alternates?.canonical)).toMatch(/\/fr\/equipe\/williams$/);
     expect(JSON.stringify(meta.robots ?? {})).not.toMatch(/noindex|"index":false/);
   });

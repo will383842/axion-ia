@@ -114,6 +114,11 @@ import {
 } from "./etablissement-presentation";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { reprendreApresAvoirsClients } from "./avoir-client";
+import {
+  etatExamenDansTransaction,
+  examenDisponible,
+  verrouillerDemandes,
+} from "./examen-commission";
 import { regenererAvoirsSansPiece } from "./manquement";
 import { alerterHorsGrille } from "./hors-grille";
 import { controlerRegistreApporteurs } from "./controle-registre";
@@ -155,6 +160,7 @@ import {
   type CalculCommission,
   type RegleAppliquee,
   commandeCouverte,
+  debutDeLIntervalle,
   CONFIRMATION_TACITE_JOURS,
   dateConfirmationTaciteAvecContact,
   dateConfirmationTaciteSansContact,
@@ -168,6 +174,7 @@ import {
   type ActiviteCommission,
 } from "./regles";
 import { nomErreurNeutre } from "./nom-erreur-neutre";
+import { lireReceptionsAppel } from "./reception-appel";
 import { PREFIXE_JOB_RAPPEL_DOSSIER, dernierJourDuLien, jjmmParis } from "./expiration-lien";
 
 /** Renouvellement de l'attestation de vigilance : tant de jours avant son échéance. */
@@ -193,6 +200,68 @@ export const SIREN_PAR_SIRET_COMMISSIONNE_DEPUIS = new Date("2026-12-18T23:00:00
 
 /** Transaction de la commission contrôlée : le verrou d'abord, puis des lectures fraîches. */
 const OPTIONS_READ_COMMITTED = { isolationLevel: "ReadCommitted" } as const;
+
+/**
+ * Naissance d'une commission SOUS VERROU : verrou du SIREN d'abord, puis verrou partagé des demandes qui portent la
+ * présentation (`verrouillerDemandes`), PUIS relecture de l'état de l'appel et de la présentation, puis écriture, dans
+ * la même transaction. Une clôture « ne pas retenir » qui prend le verrou exclusif de la demande attend la fin de cette
+ * transaction, ou est déjà visible ici : rien ne naît sur une présentation non retenue ou démentie. Ordre constant
+ * (SIREN, puis demandes) : jamais de croisement avec l'autofacturation (série, puis demandes) ni avec la clôture.
+ * Rend `"ecartee"` quand rien n'a été écrit.
+ */
+export async function ecrireSousVerrouDeLAppel(
+  presentation: { id: string; siren: string },
+  examen: boolean,
+  ecrire: (tx: Pick<typeof prisma, "commissionApporteur">) => Promise<unknown>,
+): Promise<"ecrite" | "ecartee"> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${presentation.siren}`}))`;
+    if (await presentationEcarteeSousVerrou(tx, presentation.id, examen)) return "ecartee" as const;
+    await ecrire(tx);
+    return "ecrite" as const;
+  }, OPTIONS_READ_COMMITTED);
+}
+
+/**
+ * La lecture de l'état de l'examen d'un appel est impossible (panne autre qu'une table ou colonne absente). Ne concerne
+ * que la présentation lue : l'étape des commissions la met en attente (rien n'est versé ni créé pour elle) et continue.
+ */
+export class LectureExamenImpossible extends Error {
+  constructor(cause: unknown) {
+    super("lecture de l'examen impossible", { cause });
+    this.name = "LectureExamenImpossible";
+  }
+}
+
+/** Sous le verrou du SIREN : verrou des demandes, puis l'appel est-il non retenu, ou la présentation démentie ? */
+async function presentationEcarteeSousVerrou(
+  tx: Pick<
+    typeof prisma,
+    | "$queryRaw"
+    | "presentationEntreprise"
+    | "teamMemberDemande"
+    | "teamMemberDemandeAppel"
+    | "apporteurAffectationForcee"
+  >,
+  presentationId: string,
+  examen: boolean,
+): Promise<boolean> {
+  if (examen) {
+    let e: Awaited<ReturnType<typeof etatExamenDansTransaction>>;
+    try {
+      await verrouillerDemandes(tx, [presentationId]);
+      e = await etatExamenDansTransaction(tx, [presentationId]);
+    } catch (err) {
+      throw new LectureExamenImpossible(err);
+    }
+    if (e.nonRetenues.has(presentationId)) return true;
+  }
+  const rel = await tx.presentationEntreprise.findUnique({
+    where: { id: presentationId },
+    select: { statut: true },
+  });
+  return !rel || rel.statut === "dementie";
+}
 
 /** « Commande signée » : on ne regarde que les devis acceptés dans cette fenêtre. */
 export const FENETRE_COMMANDE_SIGNEE_JOURS = 30;
@@ -306,6 +375,11 @@ export interface PresentationProtegee {
    * ou déjà validée (elle est alors jugée sur sa seule protection).
    */
   reservation?: { reserveeJusquAt: Date; statut: string; echueAt?: Date | null } | null;
+  /**
+   * Réception de la demande `appel_v4` d'où la présentation est née par un contact déclaré à temps
+   * (`lireReceptionsAppel`) : une commande signée entre la réception et la déclaration est couverte. Absente : aucune.
+   */
+  receptionDemandeAppel?: Date | null;
 }
 
 /** La présentation qui couvre une commande : la plus ancienne reçue, s'il y en a plusieurs. */
@@ -326,6 +400,7 @@ export function presentationQuiCouvre<T extends PresentationProtegee>(
       protegeeJusquAt: p.protegeeJusquAt,
       reservation: p.reservation ?? null,
       devisEmisAt: devisEmisAt ?? null,
+      receptionDemandeAppel: p.receptionDemandeAppel ?? null,
     }),
   );
   couvrantes.sort((a, b) => a.recueAt.getTime() - b.recueAt.getTime());
@@ -359,6 +434,7 @@ export function presentationPourEtablissement<T extends PresentationProtegee>(
         protegeeJusquAt: p.protegeeJusquAt,
         reservation: p.reservation ?? null,
         devisEmisAt: devisInopposablePour?.has(p.id) ? null : (devisEmisAt ?? null),
+        receptionDemandeAppel: p.receptionDemandeAppel ?? null,
       }),
     )
     .map((p) => ({ p, recueAt: p.recueAt, etablissement: etablissements.get(p.id) ?? AVANT_2_6 }));
@@ -394,6 +470,7 @@ type NomEtape =
   | "commissions"
   | "constat-primes"
   | "avoirs-clients"
+  | "appels-non-retenus"
   | "autofacturation"
   | "vigilance"
   | "alerte-pieces-vigilance"
@@ -558,6 +635,15 @@ async function passer(
     // Art. 4.5 (essai réel du 09/10) : une facture client annulée ou réduite par un avoir réduit,
     // annule, retient ou reprend la commission, AVANT que l'autofacturation ne la facture.
     ["avoirs-clients", async () => void (await reprendreApresAvoirsClients(maintenant))],
+    // Suites d'un appel non retenu : rejouées AVANT l'autofacturation, pour toute ligne non retenue qui porte encore une
+    // commission vivante (la clôture les applique déjà ; ceci rattrape une panne ou une ligne née entre-temps).
+    [
+      "appels-non-retenus",
+      async () => {
+        const { rejouerAppelsNonRetenus } = await import("./appel-non-retenu");
+        await rejouerAppelsNonRetenus(maintenant);
+      },
+    ],
     ["autofacturation", () => etapeAutofacturation(maintenant, bilan)],
     ["vigilance", () => etapeVigilance(maintenant, bilan)],
     [
@@ -619,7 +705,7 @@ async function passer(
     ["commandes-a-attribuer", async () => void (await relancerAAttribuer(maintenant))],
     // Point 12 : le lundi, l'empreinte des contrats contresignés est revérifiée sur R2.
     ["integrite-contrats", async () => void (await verifierIntegriteContrats(maintenant))],
-    // PR N : purge RGPD, le 1er du mois, ÉTEINTE par défaut (APPORTEURS_PURGE_RGPD).
+    // PR N : purge RGPD, le 1er du mois : neutralisée, l'étape ne fait rien (APPORTEURS_PURGE_RGPD sans effet).
     ["purge-rgpd", async () => void (await etapePurgeRgpd(maintenant))],
     // Point 20 : relecture du registre public pour les apporteurs sous contrat (alerte interne seule).
     ["controle-registre", async () => void (await controlerRegistreApporteurs(maintenant))],
@@ -1330,6 +1416,19 @@ async function alerterPropreEntreprise(factureId: string, maintenant: Date) {
   });
 }
 
+/** Une seule alerte par jour : des commissions attendent parce que l'état de l'examen n'a pas pu être lu. Aucune donnée de personne. */
+async function alerterLectureExamen(nombre: number, maintenant: Date) {
+  await alerteInterne({
+    jobId: `apporteur-commissions-examen-illisible-${maintenant.toISOString().slice(0, 10)}`,
+    code: "apporteur_commissions_examen_illisible",
+    titre: "Commissions en attente : l'état de l'examen des appels n'a pas pu être lu",
+    message: `${nombre} présentation(s) née(s) d'un appel attendent : l'état de l'examen est illisible, aucune commission n'a été créée ni versée pour elles. Les autres commissions ont suivi leur cours. Le prochain passage réessaie.`,
+    cibleType: "PresentationEntreprise",
+    cibleId: "examen",
+    maintenant,
+  });
+}
+
 async function alerterDeuxApporteurs(factureId: string, siren: string, maintenant: Date) {
   await alerteInterne({
     jobId: `apporteur-commande-deux-apporteurs-${factureId}`,
@@ -1397,18 +1496,27 @@ export async function lirePresentationsProtegees(): Promise<
           },
           select: SELECT_PRESENTATION_PROTEGEE,
         });
+  // `appel_v4` : la réception de la demande d'où chaque présentation est née par un contact déclaré à temps (source
+  // unique de la commande signée, du paiement et de l'avoir). Table absente : aucune (`lireReceptionsAppel`).
+  const receptions = await lireReceptionsAppel([...protegees, ...reservees].map((p) => p.id));
+  const avecReception = <T extends { id: string }>(p: T) => {
+    const r = receptions.get(p.id);
+    return r ? { ...p, receptionDemandeAppel: r } : p;
+  };
   return [
-    ...protegees.map((p) => ({ ...p, reservation: null })),
-    ...reservees.map((p) => ({
-      ...p,
-      // `statut: "reservee"` pour `commandeCouverte`, que la présentation soit encore réservée,
-      // échue ou résiliée : c'est la FIN de la réservation (ramenée par la résiliation) qui borne.
-      reservation: {
-        reserveeJusquAt: reservations.get(p.id)!.reserveeJusquAt,
-        echueAt: reservations.get(p.id)!.echueAt,
-        statut: "reservee",
-      },
-    })),
+    ...protegees.map((p) => avecReception({ ...p, reservation: null })),
+    ...reservees.map((p) =>
+      avecReception({
+        ...p,
+        // `statut: "reservee"` pour `commandeCouverte`, que la présentation soit encore réservée,
+        // échue ou résiliée : c'est la FIN de la réservation (ramenée par la résiliation) qui borne.
+        reservation: {
+          reserveeJusquAt: reservations.get(p.id)!.reserveeJusquAt,
+          echueAt: reservations.get(p.id)!.echueAt,
+          statut: "reservee",
+        },
+      }),
+    ),
   ];
 }
 
@@ -1455,9 +1563,25 @@ function estDoublon(err: unknown): boolean {
 async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Promise<void> {
   const presentations = await lirePresentationsProtegees();
   if (presentations.length === 0) return;
+  // Les tables de l'examen sont-elles en base ? Sondé UNE fois, hors transaction (une erreur SQL annulerait la
+  // transaction d'écriture). Une panne autre qu'une absence arrête l'étape : rien ne naît sur une lecture impossible.
+  // Une panne de lecture n'arrête PLUS toute l'étape : seules les présentations nées d'un appel (les seules dont un examen
+  // peut retenir la commission) attendent, rien n'est créé pour elles, une alerte part ; les autres suivent leur cours.
+  let examenOk = false;
+  let examenEnPanne = false;
+  try {
+    examenOk = await examenDisponible();
+  } catch (err) {
+    examenEnPanne = true;
+    signalerErreurReseau("sonde de l'examen (commissions)", err);
+  }
+  const enAttenteExamen = new Set<string>();
   const index = parSiren(presentations);
   // Une commande signée avant la plus ancienne déclaration ne peut être couverte par aucune.
-  const plusAncienneRecue = new Date(Math.min(...presentations.map((p) => p.recueAt.getTime())));
+  // `appel_v4` : la borne descend à la réception de la demande d'où une présentation est née (`debutDeLIntervalle`).
+  const plusAncienneRecue = new Date(
+    Math.min(...presentations.map((p) => debutDeLIntervalle(p.recueAt, p.receptionDemandeAppel))),
+  );
   // Avenant 2.8 ENREGISTRÉ de chaque apporteur : sa date d'effet bascule la grille (art. 13.5).
   const avenants = await lireAvenantsEnregistres([
     ...new Set(presentations.map((p) => p.apporteurId)),
@@ -1708,6 +1832,7 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
               confirmee: c.confirmeeAt !== null,
               protegeeJusquAt: c.protegeeJusquAt,
               reservation: c.reservation ?? null,
+              receptionDemandeAppel: c.receptionDemandeAppel ?? null,
             }),
           )
           .map((c) => c.id),
@@ -2029,6 +2154,11 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
         maintenant,
       });
     }
+    // Lecture de l'examen en panne : la commission d'une présentation née d'un appel attend (ni créée ni versée par défaut).
+    if (examenEnPanne && p.receptionDemandeAppel) {
+      enAttenteExamen.add(p.id);
+      continue;
+    }
     if (!deja.has(f.id, p.apporteurId, false, commande)) {
       // Dernier contrôle JUSTE avant l'écriture, sur le chemin direct comme sous le verrou (relu là avec `tx`).
       if (!controles) {
@@ -2083,10 +2213,13 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
           // unique de la commission reste le dernier rempart (P2002, absorbé plus bas).
           const factureIds = commande.factureIds;
           const presentation = p;
-          let verdict: "cree" | "societe" | "ligne" | "propre";
+          let verdict: "cree" | "societe" | "ligne" | "propre" | "ecartee";
           try {
             verdict = await prisma.$transaction(async (tx) => {
               await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${presentation.siren}`}))`;
+              // Appel non retenu ou présentation démentie depuis la lecture du passage : rien ne naît.
+              if (await presentationEcarteeSousVerrou(tx, presentation.id, examenOk))
+                return "ecartee" as const;
               // SIREN de l'apporteur relu APRÈS le verrou : il a pu être renseigné pendant l'attente.
               if (
                 memeEntrepriseQueLApporteur(
@@ -2113,9 +2246,11 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
             }, OPTIONS_READ_COMMITTED);
           } catch (err) {
             if (estDoublon(err)) throw err;
+            if (err instanceof LectureExamenImpossible) enAttenteExamen.add(presentation.id);
             signalerErreurReseau("contrôle Société première de la commission (lecture)", err);
             continue;
           }
+          if (verdict === "ecartee") continue;
           if (verdict === "propre") {
             await alerterPropreEntreprise(commande.factureCleId, maintenant);
             continue;
@@ -2133,7 +2268,8 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
             continue;
           }
         } else {
-          await ecrire(prisma);
+          // Chemin direct : même verrou, même relecture, même transaction que l'écriture.
+          if ((await ecrireSousVerrouDeLAppel(p, examenOk, ecrire)) === "ecartee") continue;
         }
         if (v?.demander && (await demanderVigilance(p.apporteurId, "premiere")) !== "deja") {
           bilan.vigilancesDemandees += 1;
@@ -2141,6 +2277,12 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
         bilan.commissionsCreees += 1;
         filleulCreeCeTour = true;
       } catch (err) {
+        if (err instanceof LectureExamenImpossible) {
+          // Chemin direct : la lecture de l'examen a échoué sous le verrou, rien n'est écrit pour cette présentation.
+          enAttenteExamen.add(p.id);
+          signalerErreurReseau("lecture de l'examen avant la commission", err);
+          continue;
+        }
         if (!estDoublon(err)) throw err;
       }
     }
@@ -2180,32 +2322,49 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
           where: { id: parrainId },
           select: { signatureApporteur: true },
         });
-        await prisma.commissionApporteur.create({
-          data: {
-            ...base,
-            apporteurId: parrainId,
-            parrainage: true,
-            montantCents: part,
-            statut: v.statut,
-            regleAppliquee: "parrainage_10",
-            versionContrat: versionContratSignee(parrain?.signatureApporteur),
-          },
-          select: { id: true },
-        });
+        // Même transaction, même verrou que la commission du filleul : un appel devenu non retenu entre-temps l'écarte.
+        const sortie = await ecrireSousVerrouDeLAppel(p, examenOk, (tx) =>
+          tx.commissionApporteur
+            .create({
+              data: {
+                ...base,
+                apporteurId: parrainId,
+                parrainage: true,
+                montantCents: part,
+                statut: v.statut,
+                regleAppliquee: "parrainage_10",
+                versionContrat: versionContratSignee(parrain?.signatureApporteur),
+              },
+              select: { id: true },
+            })
+            .then(() => undefined),
+        );
+        if (sortie === "ecartee") continue;
         if (v.demander && (await demanderVigilance(parrainId, "premiere")) !== "deja") {
           bilan.vigilancesDemandees += 1;
         }
       } else {
-        await prisma.commissionApporteur.create({
-          data: { ...base, apporteurId: parrainId, parrainage: true, statut: "a_qualifier" },
-          select: { id: true },
-        });
+        const sortie = await ecrireSousVerrouDeLAppel(p, examenOk, (tx) =>
+          tx.commissionApporteur
+            .create({
+              data: { ...base, apporteurId: parrainId, parrainage: true, statut: "a_qualifier" },
+              select: { id: true },
+            })
+            .then(() => undefined),
+        );
+        if (sortie === "ecartee") continue;
       }
       bilan.partsParrainage += 1;
     } catch (err) {
+      if (err instanceof LectureExamenImpossible) {
+        enAttenteExamen.add(p.id);
+        signalerErreurReseau("lecture de l'examen avant la part du parrain", err);
+        continue;
+      }
       if (!estDoublon(err)) throw err;
     }
   }
+  if (enAttenteExamen.size > 0) await alerterLectureExamen(enAttenteExamen.size, maintenant);
 }
 
 // (d) ─────────────────────────────────────────────────────────────────────
@@ -2254,9 +2413,11 @@ async function etapeCommandeSignee(maintenant: Date, bilan: BilanPassageReseau):
   // plus haut (un devis signé pendant la réservation peut être saisi tard). Une présentation SANS
   // réservation garde la limite de 30 jours (filtrée plus bas, par présentation).
   const limite30 = ajouterJours(maintenant, -FENETRE_COMMANDE_SIGNEE_JOURS);
+  // `appel_v4` : une commande signée entre la réception de la demande et la déclaration compte ; la borne descend à la
+  // réception (`debutDeLIntervalle`, jamais plus tard que la saisie).
   const recuesReservations = presentations
     .filter((p) => p.reservation)
-    .map((p) => p.recueAt.getTime());
+    .map((p) => debutDeLIntervalle(p.recueAt, p.receptionDemandeAppel));
   const borneBasse = new Date(Math.min(limite30.getTime(), ...recuesReservations));
   const devis = await prisma.devis.findMany({
     where: {

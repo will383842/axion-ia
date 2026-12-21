@@ -16,6 +16,17 @@ let K1 = "";
 let K2 = "";
 let n = 0;
 
+// Le plafond de coût par job lit la base : hors sujet ici (testés dans plafond-cout-job.spec.ts).
+vi.mock("../plafond-job", async (orig) => ({
+  ...(await orig<typeof import("../plafond-job")>()),
+  exigerReservationSiPlafonne: vi.fn(async () => undefined),
+  avecReservationJob: async (
+    _j: unknown,
+    _p: unknown,
+    _e: unknown,
+    appel: () => Promise<unknown>,
+  ) => appel(),
+}));
 vi.mock("@anthropic-ai/sdk", () => {
   class APIError extends Error {
     status?: number;
@@ -647,5 +658,20 @@ describe("contrôle de santé", () => {
     vi.stubEnv("ANTHROPIC_API_KEY_2", K2);
     await expect(anthropicProvider.healthCheck()).resolves.toBe(true);
     expect(clesVues).toEqual([K2]);
+  });
+});
+
+describe("job plafonné sans réservation (jobs de campagne : 3 $)", () => {
+  it("refusé avant tout appel : le client HTTP n'est jamais appelé, la porte reçoit la réservation", async () => {
+    const porte = vi.mocked((await import("../plafond-job")).exigerReservationSiPlafonne);
+    porte.mockRejectedValueOnce(
+      new ProviderError("Le job porte un plafond de coût", "cost_cap_reached", "anthropic", false),
+    );
+    await expect(anthropicProvider.generate(req)).rejects.toMatchObject({
+      code: "cost_cap_reached",
+      retryable: false,
+    });
+    expect(create).not.toHaveBeenCalled();
+    expect(porte).toHaveBeenCalledWith(base.jobId, undefined, "anthropic");
   });
 });

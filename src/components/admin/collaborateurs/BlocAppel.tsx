@@ -92,6 +92,7 @@ export function BlocAppel({ donnees, role }: { donnees: Donnees; role: string })
           derniereLigneId={d.derniereLigneId}
           action={enregistrerAppelEquipe}
           reessayer={reessayerOppositionAppel}
+          principal={!d.peutReprendre}
         />
       </div>
 
@@ -124,6 +125,7 @@ export function BlocAppel({ donnees, role }: { donnees: Donnees; role: string })
         action={reprendreDemande}
         disponible={d.peutReprendre}
         titre="Reprendre la demande"
+        principal={d.peutReprendre}
       />
       <GesteSiret
         demandeId={d.demandeId}

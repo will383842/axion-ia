@@ -17,6 +17,7 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 import {
   AppelFinal2027,
   Feuille2027,
+  Fleche,
   GrilleArticles,
   ImageRubrique,
   dateLongue,
@@ -26,6 +27,26 @@ import {
   type CarteArticle2027,
 } from "./commun";
 import { itemListBlog2027 } from "./jsonld-2027";
+
+function Coche() {
+  return (
+    <svg
+      className="bl-ico"
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="m5 12 5 5 9-10" />
+    </svg>
+  );
+}
 
 export interface PropsArticle2027 {
   readonly titre: string;
@@ -51,6 +72,9 @@ export interface PropsArticle2027 {
     /** Photographe Unsplash (F122) : requis pour afficher une photo Unsplash, sinon illustration. */
     photographerName?: string | null;
     photographerUrl?: string | null;
+    /** F148 (D5) : dimensions d'origine MESURÉES de la photo ; sans elles, `fill` dans le cadre 16/9. */
+    largeur?: number | null;
+    hauteur?: number | null;
   } | null;
   readonly jsonLd: ReadonlyArray<Record<string, unknown>>;
   readonly fil: ReadonlyArray<{ nom: string; href: string }>;
@@ -64,9 +88,9 @@ export interface PropsArticle2027 {
   readonly lies: ReadonlyArray<CarteArticle2027>;
   /** Alternative markdown pour les moteurs (articles indexables seulement), comme l'ancien rendu. */
   readonly markdown: { href: string; title: string } | null;
-  /** Modules existants de la page, repris tels quels : infographies reçues, questions associées. */
+  /** Non affiché en v2027 (absent de la maquette : infographies, questions associées). Conservé pour la page. */
   readonly complements: ReactNode;
-  /** Modules existants de fin de page : encart vidéo, inscription à la lettre, liens commerciaux. */
+  /** Non affiché en v2027 (absent de la maquette : vidéo, lettre, liens commerciaux). Conservé pour la page. */
   readonly fin: ReactNode;
 }
 
@@ -77,10 +101,19 @@ export interface PropsArticle2027 {
 export function CorpsArticle2027(p: PropsArticle2027) {
   const jPub = jourIso(p.publieLe);
   const jMaj = jourIso(p.majLe);
+  // « Mis à jour » dès que la mise à jour est postérieure à la publication (à l'heure près, même jour).
+  const majPosterieure = !!p.majLe && (!p.publieLe || Date.parse(p.majLe) > Date.parse(p.publieLe));
   // Fil : Accueil, Blog, [rubrique], article : la rubrique n'est liée que si elle est rendable.
   const rubriqueLiee = p.fil.length > 3;
   const rubriqueNom = libelleRubrique(p.categorySlug, p.categorie || "Blog");
   const aUnSommaire = p.sommaire.length >= 3;
+  // « L'essentiel » en trois puces : les phrases du résumé, sans rien ajouter ni retirer (au plus trois).
+  const puces = (p.essentiel ?? "")
+    .split(/(?<=[.!?])\s+/)
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .slice(0, 3);
+
   // F122 : une photo Unsplash n'est montrée qu'avec le crédit complet du photographe ; sinon
   // l'illustration de rubrique. Une image locale garde son comportement.
   const photoUnsplash = p.photo !== null && estUrlPhotoUnsplash(p.photo.src);
@@ -89,6 +122,20 @@ export function CorpsArticle2027(p: PropsArticle2027) {
     (!photoUnsplash ||
       photoAffichable(p.photo.src, { nom: p.photo.photographerName, url: p.photo.photographerUrl }))
       ? p.photo
+      : null;
+
+  const dimensionsPhoto =
+    photoRetenue &&
+    typeof photoRetenue.largeur === "number" &&
+    typeof photoRetenue.hauteur === "number" &&
+    photoRetenue.largeur > 0 &&
+    photoRetenue.hauteur > 0
+      ? photoUnsplash
+        ? {
+            width: 1200,
+            height: Math.round((1200 * photoRetenue.hauteur) / photoRetenue.largeur),
+          }
+        : { width: photoRetenue.largeur, height: photoRetenue.hauteur }
       : null;
 
   return (
@@ -165,7 +212,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                     Publié le <time dateTime={jPub}>{dateLongue(jPub)}</time>
                   </span>
                 ) : null}
-                {jMaj && jMaj !== jPub ? (
+                {jMaj && majPosterieure ? (
                   <span>
                     Mis à jour le <time dateTime={jMaj}>{dateLongue(jMaj)}</time>
                   </span>
@@ -185,7 +232,11 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                           : photoRetenue.src
                       }
                       alt={photoRetenue.alt}
-                      fill
+                      {...(dimensionsPhoto ?? { fill: true })}
+                      // Cadre 16/9 réservé quelle que soit la photo : recadrage `cover`, aucun CLS.
+                      {...(dimensionsPhoto
+                        ? { style: { aspectRatio: "16 / 9", objectFit: "cover" as const } }
+                        : {})}
                       priority
                       unoptimized={photoUnsplash}
                       sizes="(max-width: 1100px) 100vw, 1100px"
@@ -236,12 +287,30 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                 {p.essentiel ? (
                   <section className="bl-ess" aria-labelledby="t-ess">
                     <h2 id="t-ess">L’essentiel</h2>
-                    <p className="tldr-answer" data-aeo="tldr">
-                      {p.essentiel}
-                    </p>
+                    {puces.length >= 2 ? (
+                      <ul className="tldr-answer bl-ess-l" data-aeo="tldr">
+                        {puces.map((t) => (
+                          <li key={t}>
+                            <Coche />
+                            <span>{t}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="tldr-answer" data-aeo="tldr">
+                        {p.essentiel}
+                      </p>
+                    )}
+                    <a className="bl-lien" href="#corps-article">
+                      Tout lire <Fleche />
+                    </a>
                   </section>
                 ) : null}
-                <div className="bl-prose" dangerouslySetInnerHTML={{ __html: p.html }} />
+                <div
+                  className="bl-prose"
+                  id="corps-article"
+                  dangerouslySetInnerHTML={{ __html: p.html }}
+                />
                 <p className="bl-ia">
                   <strong>Rédaction.</strong> Article rédigé avec l’aide d’une IA générative, sous
                   la direction de{" "}
@@ -293,16 +362,12 @@ export function CorpsArticle2027(p: PropsArticle2027) {
         />
       </div>
 
-      {p.complements}
-
       {p.lies.length > 0 ? (
         <Section fond="sable" id="lire-aussi" etiquette="t-la">
           <Titre niveau={2} texte={{ avant: "À lire ", accent: "aussi" }} id="t-la" />
           <GrilleArticles articles={p.lies} />
         </Section>
       ) : null}
-
-      {p.fin}
 
       <AppelFinal2027 depuis="blog-article" />
     </CadrePage2027>

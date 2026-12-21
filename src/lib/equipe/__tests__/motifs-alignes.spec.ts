@@ -13,6 +13,8 @@ describe("motifs : une seule liste de référence", () => {
     expect(Object.keys(LIBELLES_MOTIF_ARRET).sort()).toEqual(
       [
         "archivee",
+        "attribuee",
+        "autre_apporteur",
         "close",
         "joint",
         "opposition",
@@ -42,6 +44,14 @@ describe("motifs de reprise du régime appel", () => {
       MOTIF_APPEL_SANS_OFFRE as "appel_sans_offre",
     ];
     expect(motifs).toEqual(["appel_echu", "appel_sans_offre"]);
+  });
+  it("autre_declaration est un MotifReprise et tient dans la colonne (20 caractères)", async () => {
+    const { MOTIF_REPRISE_AUTRE_DECLARATION } =
+      await import("@/features/apporteurs-reseau/cloture-autre-declaration");
+    const m: import("@/lib/equipe/etat-rappel").MotifReprise =
+      MOTIF_REPRISE_AUTRE_DECLARATION as "autre_declaration";
+    expect(m).toBe("autre_declaration");
+    expect(m.length).toBeLessThanOrEqual(20);
   });
 });
 

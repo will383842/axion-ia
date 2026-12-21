@@ -227,7 +227,9 @@ export function gabaritProvisoire(
   const ou = lieuAvecPreposition(lieu);
   const arrivee = moisEtAnnee(contexte.signeAt);
   const titre = ou ? `${prenom}, ${ou} · Axion-IA.com` : `${prenom} · Axion-IA.com`;
-  const blocs: BlocProvisoire[] = [{ id: "arrivee", texte: `Arrivé(e) en ${arrivee}.` }];
+  const blocs: BlocProvisoire[] = [
+    { id: "arrivee", texte: `Dans l'équipe Axion-IA.com depuis ${arrivee}.` },
+  ];
   if (contexte.urlDepartement) {
     const dep = duDepartement(lieu.codeDepartement);
     blocs.push({
@@ -248,8 +250,8 @@ export function gabaritProvisoire(
     titre,
     h1: ou ? `${prenom}, ${ou}` : prenom,
     description: ou
-      ? `${prenom}, ${ou}, a rejoint Axion-IA.com en ${arrivee}. Écrivez : l'équipe Axion-IA.com vous répond.`
-      : `${prenom} a rejoint Axion-IA.com en ${arrivee}. Écrivez : l'équipe Axion-IA.com vous répond.`,
+      ? `${prenom}, ${ou}, a rejoint Axion-IA.com en ${arrivee}. Écrivez à ${prenom} depuis cette page : l'équipe Axion-IA.com vous répond.`
+      : `${prenom} a rejoint Axion-IA.com en ${arrivee}. Écrivez à ${prenom} depuis cette page : l'équipe Axion-IA.com vous répond.`,
     robots: "noindex, follow",
     blocs,
   };

@@ -10,6 +10,7 @@
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { aAccordPublicationPourInformer } from "@/features/apporteurs-reseau/page-equipe-regles";
+import { VERSION_AVENANT_PAGE } from "@/features/apporteurs-reseau/avenant-page/texte";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { decisionInformation, type Informe } from "./decision";
 import { entrepriseLibre } from "./entreprise-libre";
@@ -59,7 +60,9 @@ async function avenantAccepte(apporteurId: string | null): Promise<string | null
   if (!apporteurId) return null;
   try {
     const a = await prisma.teamPageAvenant.findFirst({
-      where: { apporteurId, statut: "accepte" },
+      // Version filtrée : seul `demandes-page-v1` ouvre la fenêtre de dix jours et la transmission directe des
+      // coordonnées. Un signataire de l'avenant d'appel (`option-appel-v1`) ne l'active jamais.
+      where: { apporteurId, version: VERSION_AVENANT_PAGE, statut: "accepte" },
       select: { id: true },
     });
     return a?.id ?? null;

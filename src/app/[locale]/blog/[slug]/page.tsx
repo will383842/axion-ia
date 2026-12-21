@@ -12,7 +12,7 @@ import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage
 import Image from "next/image";
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
-import { altImagePourLocale } from "@/lib/image-alt-fr";
+import { altImageArticle } from "@/lib/image-alt-fr";
 import {
   altIllustrationParCategorie,
   imagesJsonLdIllustration,
@@ -46,7 +46,7 @@ import {
   loadBlogArticleForView,
   loadAdjacentArticles,
   loadPeopleAlsoAsk,
-  chargerTypeContenu,
+  chargerJobGabarit,
 } from "@/server/content-gen/blog/loader";
 import { casAMasquer } from "@/server/content-gen/quality/controle-cas-io";
 import { isRenderableBlogCategorySlug } from "@/server/content-gen/blog/category-loader";
@@ -54,7 +54,7 @@ import { ArticlePrevNext } from "@/components/content-gen/ArticlePrevNext";
 import { ArticlePeopleAlsoAsk } from "@/components/content-gen/ArticlePeopleAlsoAsk";
 import { ArticleNewsletterInline } from "@/components/content-gen/ArticleNewsletterInline";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
-import { gabaritPourType } from "@/server/content-gen/blog/gabarits";
+import { gabaritPourJob } from "@/server/content-gen/blog/gabarits";
 import { ArticleGabarit } from "@/components/article-v2/ArticleGabarit";
 import { findArticleTombstone } from "@/server/content-gen/tombstone";
 import { Tombstone } from "@/components/content-gen/Tombstone";
@@ -663,9 +663,11 @@ export default async function BlogArticle({ params }: Props) {
           view.featuredImage
             ? {
                 src: view.featuredImage,
-                alt: altImagePourLocale(view.featuredImageAlt, view.title, loc),
+                alt: altImageArticle(view.featuredImageAlt, view.title, loc),
                 photographerName: view.photographerName,
                 photographerUrl: view.photographerUrl,
+                largeur: view.featuredImageWidth,
+                hauteur: view.featuredImageHeight,
               }
             : null
         }
@@ -683,7 +685,17 @@ export default async function BlogArticle({ params }: Props) {
           chapo: r.excerpt,
           publieLe: r.publishedAt,
           lecture: r.readingTime,
-          categorySlug: null,
+          categorySlug: r.categorySlug ?? null,
+          // F148 (D3) : photo PROPRE à l'article lié (crédit complet exigé), sinon l'illustration de sa rubrique.
+          photo:
+            r.imageUrl &&
+            photoAffichable(r.imageUrl, { nom: r.photographerName, url: r.photographerUrl })
+              ? {
+                  src: r.imageUrl,
+                  alt: altImageArticle(r.imageAlt, r.title, "fr"),
+                  credit: (r.photographerName ?? "").trim(),
+                }
+              : undefined,
           route: segmentForArticleType(r.type ?? "blog") as "blog" | "actualites" | "guides",
         }))}
         markdown={
@@ -723,16 +735,16 @@ export default async function BlogArticle({ params }: Props) {
   // n'est jamais exécuté (aucune requête ; les modules V2, sans effet de bord, restent importés) et le JSX
   // ci-dessous reste celui d'avant, à l'octet près.
   if (gabaritsV2Actifs()) {
-    const type = await chargerTypeContenu(view);
+    const jobGabarit = await chargerJobGabarit(view);
     return (
       <ArticleGabarit
-        gabarit={gabaritPourType(type, dbBodyHtml ?? view.body)}
+        gabarit={gabaritPourJob(jobGabarit, dbBodyHtml ?? view.body)}
         view={{
           ...view,
           faqItems: faqItemsAffiches,
           // Sans photo (tous les nouveaux articles) : illustration de rubrique, alt en français.
           ...(view.featuredImage
-            ? { featuredImageAlt: altImagePourLocale(view.featuredImageAlt, view.title, loc) }
+            ? { featuredImageAlt: altImageArticle(view.featuredImageAlt, view.title, loc) }
             : {
                 featuredImage: urlIllustrationArticle(view.categorySlug),
                 featuredImageAlt: altIllustrationParCategorie(view.categorySlug),
@@ -764,6 +776,10 @@ export default async function BlogArticle({ params }: Props) {
           publishedAt: r.publishedAt,
           readingTime: r.readingTime,
           ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
+          ...(r.imageAlt ? { imageAlt: r.imageAlt } : {}),
+          ...(r.photographerName ? { photographerName: r.photographerName } : {}),
+          ...(r.photographerUrl ? { photographerUrl: r.photographerUrl } : {}),
+          ...(r.categorySlug ? { categorySlug: r.categorySlug } : {}),
         }))}
         themeEncart={themeEncart}
         infographies={<InfographiesDeLaPage chemin={`/fr/blog/${slug}`} locale={loc} />}
@@ -804,7 +820,7 @@ export default async function BlogArticle({ params }: Props) {
           !photoHeroOk ? (
             // Nouvel article : illustration de rubrique (PNG 1200 × 675 déjà dimensionné, en cache).
             <figure className="m-0">
-              <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
+              <div className="border-border/60 shadow-card relative aspect-[16/9] w-full overflow-hidden rounded-2xl border">
                 <Image
                   src={urlIllustrationArticle(view.categorySlug)}
                   alt={altIllustrationParCategorie(view.categorySlug)}
@@ -818,14 +834,14 @@ export default async function BlogArticle({ params }: Props) {
             </figure>
           ) : view.featuredImage ? (
             <figure className="m-0">
-              <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
+              <div className="border-border/60 shadow-card relative aspect-[16/9] w-full overflow-hidden rounded-2xl border">
                 <Image
                   src={
                     estUrlPhotoUnsplash(view.featuredImage)
                       ? urlUnsplashLargeur(view.featuredImage as string, 1200)
                       : (view.featuredImage as string)
                   }
-                  alt={altImagePourLocale(view.featuredImageAlt, view.title, loc)}
+                  alt={altImageArticle(view.featuredImageAlt, view.title, loc)}
                   fill
                   priority
                   unoptimized={estUrlPhotoUnsplash(view.featuredImage)}
@@ -1066,6 +1082,10 @@ export default async function BlogArticle({ params }: Props) {
           publishedAt: r.publishedAt,
           readingTime: r.readingTime,
           ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
+          ...(r.imageAlt ? { imageAlt: r.imageAlt } : {}),
+          ...(r.photographerName ? { photographerName: r.photographerName } : {}),
+          ...(r.photographerUrl ? { photographerUrl: r.photographerUrl } : {}),
+          ...(r.categorySlug ? { categorySlug: r.categorySlug } : {}),
         }))}
         eyebrow={isFr ? "Articles connexes" : "Related articles"}
         title={isFr ? "À lire aussi" : "Read next"}

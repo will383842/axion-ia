@@ -318,12 +318,12 @@ describe("retirerPageEquipeDeLApporteur", () => {
     expect(cheminsPublicsFiche("camille")).toContain("/sitemap/pages.xml");
   });
 
-  it("C1a : le retrait par le worker supprime les 14 fichiers de la photo (variantes, logo, hérités)", async () => {
+  it("C1a : le retrait par le worker supprime les 20 noms de fichiers de la photo (variantes, logo, hérités)", async () => {
     const f = fiche();
     db.membres.push(f);
     const jeton = "a".repeat(32);
     const noms = tousLesNomsDisque(jeton);
-    expect(noms).toHaveLength(14);
+    expect(noms).toHaveLength(20);
     for (const n of noms) writeFileSync(join(racine, "public", n), "x");
     await retirerPageEquipeDeLApporteur("APP1", "fin_contrat", {
       dateEffet: MAINT,

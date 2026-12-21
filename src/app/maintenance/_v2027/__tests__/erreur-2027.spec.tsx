@@ -105,7 +105,7 @@ describe("maintenance", () => {
   });
 
   it("« Réessayer » est un lien (aucun JavaScript), l'urgence reste contact@axion-ia.com", () => {
-    expect(html).toMatch(/<a [^>]*href="\/fr"[^>]*>Réessayer<\/a>/);
+    expect(html).toMatch(/<a [^>]*href="\/fr"[^>]*>Réessayer(?:<svg[\s\S]*?<\/svg>)?<\/a>/);
     expect(html).not.toMatch(/onclick|<button/);
     expect(html).toContain("mailto:contact@axion-ia.com");
   });

@@ -20,6 +20,7 @@ const ADMIN = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const SIMPLE = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const LIGNE = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
 const MOTIF_OUVERTURE = "Le client ne reconnaît pas l'appel";
+const FAITS = "Le client dit ne pas avoir été appelé ce jour-là.";
 const MOTIF_CLOTURE = "Vérifié auprès de l'équipe, appel réel";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
@@ -48,10 +49,24 @@ describe.skipIf(!URL_BASE)("examen d'un appel : envois simultanés (Postgres)", 
     await db.$executeRawUnsafe(`CREATE TABLE team_member_events (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(), member_id UUID, action VARCHAR(40) NOT NULL,
       actor VARCHAR(64) NOT NULL, details JSONB, created_at TIMESTAMPTZ(3) NOT NULL DEFAULT now())`);
+    // Les colonnes que l'examen assemblé relit sous verrou (régime, présentation née de l'appel, périmètre, reprise).
     await db.$executeRawUnsafe(
-      `CREATE TABLE team_member_demandes (id UUID PRIMARY KEY, member_id UUID NOT NULL)`,
+      `CREATE TABLE team_member_demandes (id UUID PRIMARY KEY, member_id UUID NOT NULL, regime VARCHAR(16),
+        presentation_id UUID, appel_contact_id UUID, siren CHAR(9), siret CHAR(14), apporteur_id UUID,
+        submission_id UUID, reprise_at TIMESTAMPTZ(3))`,
     );
-    await db.$executeRawUnsafe(`INSERT INTO team_member_demandes VALUES ('${D}', '${M}')`);
+    // La fiche du membre : la trace du courrier (« ne pas retenir ») s'y rattache si elle existe encore.
+    await db.$executeRawUnsafe(`CREATE TABLE team_members (id UUID PRIMARY KEY)`);
+    await db.$executeRawUnsafe(`INSERT INTO team_members (id) VALUES ('${M}')`);
+    await db.$executeRawUnsafe(
+      `CREATE TABLE presentation_entreprises (id UUID PRIMARY KEY, recue_at TIMESTAMPTZ(3) NOT NULL DEFAULT now(), statut VARCHAR(20))`,
+    );
+    await db.$executeRawUnsafe(
+      `CREATE TABLE apporteur_affectations_forcees (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), presentation_id UUID NOT NULL)`,
+    );
+    await db.$executeRawUnsafe(
+      `INSERT INTO team_member_demandes (id, member_id, submission_id) VALUES ('${D}', '${M}', '33333333-3333-4333-8333-333333333333')`,
+    );
     const sql = readFileSync(
       new URL(
         "../../../prisma/migrations/20261218100000_demandes_appel_reel/migration.sql",
@@ -139,7 +154,10 @@ describe.skipIf(!URL_BASE)("examen d'un appel : envois simultanés (Postgres)", 
     const { m, deps } = await modules();
     const c = (extra: Record<string, unknown>) =>
       m.cloreExamen(entree(1, LIGNE(3), { motif: MOTIF_CLOTURE, ...extra }), deps, (s) => s);
-    const r = await Promise.all([c({ decision: "maintenir" }), c({ decision: "ne_pas_retenir" })]);
+    const r = await Promise.all([
+      c({ decision: "maintenir" }),
+      c({ decision: "ne_pas_retenir", faits: FAITS }),
+    ]);
     expect(r.filter((x) => x.ok)).toHaveLength(1);
     expect(r.find((x) => !x.ok)).toMatchObject({ code: "deja_clos" });
     const l = await ligneBase(1);
@@ -177,7 +195,9 @@ describe.skipIf(!URL_BASE)("examen d'un appel : envois simultanés (Postgres)", 
   it("un appel noté par l'apporteur (« a_controler », date vide) s'ouvre ; une fois ouvert, il ne se rouvre pas", async () => {
     const D2 = "11111111-1111-4111-8111-1111111111d2";
     const L = "00000000-0000-4000-8000-0000000000a1";
-    await db.$executeRawUnsafe(`INSERT INTO team_member_demandes VALUES ('${D2}', '${M}')`);
+    await db.$executeRawUnsafe(
+      `INSERT INTO team_member_demandes (id, member_id, submission_id) VALUES ('${D2}', '${M}', '44444444-4444-4444-8444-444444444444')`,
+    );
     await db.$executeRawUnsafe(
       `INSERT INTO team_member_demande_appels (id, demande_id, auteur, nature, fait_at, moyen, controle)
        VALUES ('${L}', '${D2}', 'apporteur', 'contact', now(), 'telephone', 'a_controler')`,

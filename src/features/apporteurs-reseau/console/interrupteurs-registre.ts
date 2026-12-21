@@ -89,6 +89,7 @@ export const THEME_EQUIPE: Readonly<Record<CleEquipe, ThemeEquipe>> = {
   [C.suiviDemandePage]: "demandes",
   [C.gardeDemandes]: "demandes",
   [C.appelReception]: "demandes",
+  [C.avenantAppel]: "demandes",
   [C.accesDemandesContact]: "demandes",
   [C.fenetreRappel]: "demandes",
   [C.consoleAppels]: "demandes",

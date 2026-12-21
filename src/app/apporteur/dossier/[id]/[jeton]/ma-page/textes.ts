@@ -3,6 +3,7 @@ export const TEXTES_PAGE = {
   titre: "Ma page web",
   intro:
     "Présentez-vous en quelques lignes : votre page apparaît dans l'équipe de notre site, rubrique « Apporteurs d'affaires ». Seul votre prénom y figure, jamais votre nom de famille. Vous la relisez avec nous avant sa mise en ligne.",
+  seulContact: "Sur votre page, l'entreprise ne peut écrire qu'à vous.",
   accueilLigne: "Votre page dans l'équipe du site : photo, prénom et quelques lignes sur vous.",
   accueilBouton: "Ma page web →",
   accueilRetrait: "Retirer ma page du site",

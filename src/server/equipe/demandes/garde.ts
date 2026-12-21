@@ -16,7 +16,7 @@
  *  3. `regimeDemande` : la demande suit-elle un régime ? « garde_v3 » : jamais rendu aujourd'hui (le régime ne vaut
  *     qu'après l'acceptation du nouvel avenant, lot L8). « appel_v4 » : seulement si l'interrupteur
  *     `equipe.appel_reception` est ALLUMÉ (éteint par défaut), l'apporteur est actif et son avenant de l'option d'appel
- *     est en vigueur à la réception ; en erreur, jamais « appel_v4 ».
+ *     est en vigueur à la réception (`avenantAppelEnVigueur`) ; en erreur, jamais « appel_v4 ».
  *
  * Aucun nouveau type de tâche ni nouvelle forme de charge de tâche (deux conteneurs, app et worker, ne servent pas la
  * même version pendant une heure). Idempotent : chaque écriture est conditionnée par l'état de la ligne ; une ligne est
@@ -25,7 +25,15 @@
  * Aucune coordonnée du client ni nom dans les journaux, les alertes ou les jobId.
  * Sans `server-only` : tourne dans le worker.
  */
-import { alerterDemandeNonRappelee } from "@/features/apporteurs-reseau/alerte-telegram";
+import {
+  alerterDemandeNonRappelee,
+  alerterRegistreApporteurInconnu,
+} from "@/features/apporteurs-reseau/alerte-telegram";
+import {
+  envoiReussiDansLeJournal,
+  lireNotifieAt,
+} from "@/features/apporteurs-reseau/avenant-page/notification-appel";
+import { VERSION_AVENANT_APPEL } from "@/features/apporteurs-reseau/avenant-page/texte-option-appel";
 import {
   APPEL_ETATS_OCCUPANT,
   memeEntrepriseQueLApporteur,
@@ -46,7 +54,8 @@ import { heureLimiteGarde, heureRappelAvant, promesseClient } from "@/lib/equipe
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
-import { CLES_EQUIPE, interrupteurEquipeActif, lireValeur } from "@/server/equipe/interrupteurs";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { receptionAppelEnService } from "./reception-en-service";
 
 import { envoyerEmailApporteurGarde } from "./emails-garde";
 import { occupeeParUnAutre } from "./garde-occupation";
@@ -73,7 +82,9 @@ type Db = Pick<
   | "teamMember"
   | "apporteurReseau"
   | "siteSetting"
->;
+> &
+  // Optionnel : une copie réduite du client (tests) sans ce délégué lit « état inconnu ».
+  Partial<Pick<typeof prisma, "apporteurControleRegistre">>;
 
 export interface ResultatGardes {
   rappels: number;
@@ -121,9 +132,14 @@ function suitLaGarde(r: unknown): boolean {
   return r === "garde_v3" || r === true;
 }
 
-/** Le client dont `regimeDemande` a besoin (global ou transaction). */
+/**
+ * Le client dont `regimeDemande` a besoin (global ou transaction). `teamPageAvenant` et `emailLog` servent à
+ * `avenantAppelEnVigueur` : facultatifs pour les doublures, leur absence rend « pas en vigueur » (fermé).
+ */
 type DbRegime = Pick<typeof prisma, "apporteurReseau" | "apporteurAvenant" | "siteSetting"> &
-  Partial<Pick<typeof prisma, "apporteurReseauRetrait">>;
+  Partial<
+    Pick<typeof prisma, "apporteurReseauRetrait" | "teamPageAvenant" | "emailLog" | "emailOutbox">
+  >;
 
 /** Lecture de l'avenant de l'option d'appel : injectable dans les tests pour éprouver la réception. */
 export type AvenantAppelEnVigueur = (
@@ -133,25 +149,66 @@ export type AvenantAppelEnVigueur = (
 ) => Promise<boolean>;
 
 /**
- * L'avenant de l'option d'appel est-il en vigueur pour cet apporteur à cette date ? UNE seule fonction, FERMÉE par
- * défaut : elle rend toujours `false` pour l'instant. Le marquage réel viendra avec le lot de l'avenant.
- * Ne JAMAIS lire `apporteur_avenants.version_cible` pour cela : cette colonne ne porte qu'un numéro de version du
- * contrat (« 2.8 », « 2.11 »), la règle d'attribution et l'acceptation la comparent à des numéros ; aucune valeur non
- * numérique n'y est admise.
+ * L'avenant de l'option d'appel (`team_page_avenants`, version `option-appel-v1`) est-il en vigueur pour cet
+ * apporteur à `date` ? Vrai SEULEMENT si une ligne de cette version :
+ *  · a été acceptée (`accepte_at` posé) ;
+ *  · a été NOTIFIÉE strictement avant `date` (article 15.1 : `preuve.notifieAt`, ou à défaut le premier envoi
+ *    réussi du journal des e-mails, cf. `notification-appel.ts`) ;
+ *  · n'est pas finie à `date` (statut `retire` avec `retire_at` <= `date`, article 15.4).
+ * Le contrat terminé (`resilie_at` <= `date`) l'arrête aussi ; pendant le préavis, il reste en vigueur
+ * (article 15.5). Toute erreur de lecture, tout délégué absent : faux. Lit UNIQUEMENT par `db` (transaction).
+ * Ne JAMAIS lire `apporteur_avenants.version_cible` pour cela : cette colonne ne porte qu'un numéro de version
+ * du contrat. Ne lit jamais `demandes-page-v1` : les deux avenants sont étanches.
  */
 export async function avenantAppelEnVigueur(
-  _apporteurId: string,
-  _date: Date,
-  _db: DbRegime,
+  apporteurId: string,
+  date: Date,
+  db: DbRegime,
 ): Promise<boolean> {
-  return false;
+  try {
+    if (!(date instanceof Date) || !Number.isFinite(date.getTime())) return false;
+    const avenants = db.teamPageAvenant;
+    if (typeof avenants?.findMany !== "function") return false;
+    const lignes = await avenants.findMany({
+      where: {
+        apporteurId,
+        version: VERSION_AVENANT_APPEL,
+        statut: { in: ["accepte", "retire"] },
+        accepteAt: { not: null, lt: date },
+      },
+      select: { id: true, statut: true, preuve: true, retireAt: true },
+      orderBy: { accepteAt: "asc" },
+    });
+    if (lignes.length === 0) return false;
+    const a = await db.apporteurReseau.findUnique({
+      where: { id: apporteurId },
+      select: { resilieAt: true },
+    });
+    if (!a) return false;
+    if (a.resilieAt && a.resilieAt.getTime() <= date.getTime()) return false;
+    for (const l of lignes) {
+      if (l.statut === "retire" && (!l.retireAt || l.retireAt.getTime() <= date.getTime()))
+        continue;
+      let notifieAt = lireNotifieAt(l.preuve);
+      if (!notifieAt && db.emailLog && typeof db.emailLog.findFirst === "function") {
+        notifieAt = await envoiReussiDansLeJournal(l.id, {
+          emailLog: db.emailLog,
+          ...(db.emailOutbox ? { emailOutbox: db.emailOutbox } : {}),
+        });
+      }
+      if (notifieAt && notifieAt.getTime() < date.getTime()) return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
 }
 
 /**
  * Le régime d'une demande reçue à `recueAt`. « appel_v4 » seulement si, ensemble :
- *  · l'interrupteur `equipe.appel_reception` est allumé (clé absente, mal formée ou illisible = éteint = `null`) ;
+ *  · la réception est en service : `equipe.appel_reception` ET `equipe.garde_demandes` allumés (clé absente, mal formée ou illisible = éteint = `null`) ;
  *  · l'apporteur est actif : contrat signé et pas retiré du réseau ;
- *  · son avenant de l'option d'appel est en vigueur à la réception (`avenantAppelEnVigueur`, fermée par défaut).
+ *  · son avenant de l'option d'appel est en vigueur à la réception (`avenantAppelEnVigueur`).
  * Toute erreur de lecture rend `null` : fermé, jamais « appel_v4 ».
  * « garde_v3 » n'est jamais rendu ici (aucun écrivain de ce régime n'existe encore).
  */
@@ -176,7 +233,12 @@ async function lireRegimeAppel(
   db: DbRegime,
   avenantEnVigueur: AvenantAppelEnVigueur,
 ): Promise<RegimeDemande> {
-  if (!(await interrupteurEquipeActif(CLES_EQUIPE.appelReception, db as typeof prisma)))
+  // Une seule règle « réception réellement en service » (les deux interrupteurs), la même que le contrôle au départ.
+  if (
+    !(await receptionAppelEnService(db as never, (cle) =>
+      interrupteurEquipeActif(cle as never, db as typeof prisma),
+    ))
+  )
     return null;
   const a = await db.apporteurReseau.findUnique({
     where: { id: apporteurId },
@@ -522,29 +584,40 @@ async function poserAppel(
       const siren = row.siren;
 
       let aLEquipe = false;
+      let motifReprise = MOTIF_OCCUPEE_A_LA_RECEPTION;
       try {
         // Relu SANS cache, dans la transaction : un interrupteur éteint est vu tout de suite (le cache dure 30 s).
-        const reglage = await t.siteSetting.findUnique({
-          where: { key: CLES_EQUIPE.appelReception },
-          select: { value: true },
-        });
-        aLEquipe = !lireValeur(reglage?.value).actif;
+        aLEquipe = !(await receptionAppelEnService(t as never));
       } catch {
         aLEquipe = true;
       }
-      let motifReprise = MOTIF_OCCUPEE_A_LA_RECEPTION;
+      // Réception hors service (ou illisible) à la pose : aucune entreprise n'est suivie, donc « sans offre », jamais
+      // « entreprise déjà suivie ».
+      if (aLEquipe) motifReprise = MOTIF_APPEL_SANS_OFFRE;
       let sirenApporteur: string | null | undefined;
+      let registreInconnu = false;
       if (!aLEquipe) {
         const a = await t.apporteurReseau.findUnique({
           where: { id: apporteurId },
           select: { siren: true },
         });
         sirenApporteur = a?.siren;
-        // Aucun champ d'activité n'est stocké sur l'apporteur (« active » vient d'une lecture du registre public, faite à
-        // l'admission) : seule la présence d'un SIREN est vérifiable ici. Sans SIREN : aucune offre, sans nommer personne.
+        // Sans SIREN : aucune offre, sans nommer personne.
         if (!/^\d{9}$/.test((sirenApporteur ?? "").trim())) {
           aLEquipe = true;
           motifReprise = MOTIF_APPEL_SANS_OFFRE;
+        }
+      }
+      if (!aLEquipe) {
+        // Activité de l'entreprise de l'apporteur : l'état DÉJÀ ENREGISTRÉ par le contrôle périodique du registre public
+        // (`controle-registre.ts`), lu dans la transaction ; aucun appel réseau ici. Fermée : aucune offre, sans nommer
+        // personne. Inconnu (aucun contrôle, ou « introuvable ») : l'offre est posée et l'équipe est alertée après.
+        const etat = await etatRegistreApporteur(t, apporteurId);
+        if (etat === "fermee") {
+          aLEquipe = true;
+          motifReprise = MOTIF_APPEL_SANS_OFFRE;
+        } else if (etat === "inconnu") {
+          registreInconnu = true;
         }
       }
       if (!aLEquipe && siren) {
@@ -593,6 +666,7 @@ async function poserAppel(
             ? { statut: "doublon" }
             : { statut: "non_ecrit" }) as IssuePoseGarde,
           tracer: null,
+          alerteRegistre: n.count === 1 && registreInconnu ? apporteurId : null,
         };
       }
 
@@ -607,6 +681,7 @@ async function poserAppel(
           ? { statut: "garde", gardeJusquAt, promesseClientAt }
           : { statut: "non_ecrit" }) as IssuePoseGarde,
         tracer: null,
+        alerteRegistre: n.count === 1 && registreInconnu ? apporteurId : null,
       };
     }, OPTIONS_SERIALIZABLE),
   ).catch((e: unknown) => {
@@ -615,7 +690,38 @@ async function poserAppel(
   });
   if (!r) return { statut: "non_ecrit" };
   if (r.tracer) await tracerReprise(db, ligne, r.tracer);
+  // APRÈS la transaction : l'offre est posée, l'état au registre de l'apporteur n'est pas connu. Jamais bloquant.
+  const aAlerter = "alerteRegistre" in r ? r.alerteRegistre : null;
+  if (aAlerter) {
+    try {
+      await alerterRegistreApporteurInconnu({
+        apporteurId: aAlerter,
+        lienConsole: `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `apporteurs/${aAlerter}`)}`,
+      });
+    } catch {
+      // L'alerte se perd, l'offre reste : la console montre le registre en défaut.
+    }
+  }
   return r.issue;
+}
+
+/**
+ * L'état de l'entreprise de l'apporteur au registre public, tel que le dernier contrôle périodique l'a ENREGISTRÉ
+ * (`apporteur_controles_registre`). « fermee » : inactive connue. « active » : active connue. Tout le reste (aucune
+ * ligne, « introuvable », valeur inattendue, délégué absent) : « inconnu ». Lu avec le client de la transaction.
+ */
+export async function etatRegistreApporteur(
+  t: Pick<Db, "apporteurControleRegistre">,
+  apporteurId: string,
+): Promise<"active" | "fermee" | "inconnu"> {
+  if (!t.apporteurControleRegistre) return "inconnu";
+  const l = await t.apporteurControleRegistre.findUnique({
+    where: { apporteurId },
+    select: { etat: true },
+  });
+  if (l?.etat === "fermee") return "fermee";
+  if (l?.etat === "active") return "active";
+  return "inconnu";
 }
 
 // ── Passage planifié ────────────────────────────────────────────────────────────────────────────────────────────

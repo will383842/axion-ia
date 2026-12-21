@@ -39,6 +39,7 @@ import { construireHubEquipe } from "@/lib/equipe/hub";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { lireHubsIndexables } from "@/lib/equipe/hubs-type-lecture";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import {
   HUB_APPORTEURS_LIEN,
   HUB_STATUT_LIGNE,
@@ -62,6 +63,11 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale) || locale !== "fr") return {};
+  // Refonte 2027 : métadonnées de la nouvelle version si la clé vaut « nouvelle » ou en aperçu admin (noindex).
+  if (await pageNouvelle("equipe-hub", locale)) {
+    const { metaEquipe2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("equipe-hub", await metaEquipe2027());
+  }
   return buildProductMetadata({
     locale,
     path: "/equipe",
@@ -87,10 +93,11 @@ export default async function HubEquipePage({ params }: Props) {
     // F2 : hubs par type INDEXABLES (N ≥ 2) ; interrupteur `equipe.hubs_par_type` éteint → `[]`, page inchangée.
     lireHubsIndexables(),
   ]);
+  const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
   // Section → hub de son type, seulement quand le type de la base correspond exactement à la catégorie.
   const hubDeSection = (id: string): string | null =>
     hubsType.find((h) => h.type.slug.replaceAll("_", "-") === id)?.hubSlug ?? null;
-  const hub = construireHubEquipe(membres, []);
+  const hub = construireHubEquipe(membres, [], logoPhoto);
   const { sections, indexables } = hub;
   const fichesCarte = laCarte.fiches;
   // Le titre de la carte n'est rendu que si au moins un point est réellement placé.
@@ -108,6 +115,39 @@ export default async function HubEquipePage({ params }: Props) {
       lienHub: hubSection ? `/${locale}/equipe/${hubSection}` : null,
     };
   });
+
+  // Refonte 2027 : nouveau corps (serveur seulement) derrière la clé « equipe-hub », mêmes lectures que l'ancien.
+  // L'ancien code suit, inchangé. Clé « ancienne » et hors aperçu admin = page actuelle.
+  if (await pageNouvelle("equipe-hub", locale)) {
+    const { CorpsEquipe2027 } = await import("./_v2027/Corps");
+    return (
+      <CorpsEquipe2027
+        donnees={{
+          // Le dirigeant a son bloc « Qui dirige » : il n'est pas répété dans la grille.
+          groupes: groupes
+            .map((g) => ({
+              id: g.categorie.id,
+              libellePluriel: g.categorie.libellePluriel,
+              fiches: g.fiches.filter((f) => !f.estDirigeantPrincipal),
+            }))
+            .filter((g) => g.fiches.length > 0),
+          nbCollaborateurs,
+          nbVilles,
+          carte:
+            pointsCarte > 0 ? (
+              <CarteHub
+                fiches={fichesCarte}
+                miniFiches={miniFiches}
+                hrefFiche={(slug) => `/${locale}/equipe/${slug}`}
+                taille="grande"
+                avecListe
+              />
+            ) : null,
+          indexables,
+        }}
+      />
+    );
+  }
 
   return (
     <HubShell>

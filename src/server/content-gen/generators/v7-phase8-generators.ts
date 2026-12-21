@@ -37,6 +37,22 @@ Cabinet IA opérationnel français. Doctrine v2.5 stricte :
 - metaDescription OBLIGATOIREMENT 140 à 160 chars (jamais sous 140 : développe jusqu'à la fourchette), phrase complète bénéfice clair
 - directAnswer (quand demandé) OBLIGATOIREMENT 40 à 60 mots, jamais sous 40`;
 
+/**
+ * F147 — portée de la consigne « contenu utile » des 7 types qui n'en portaient pas, appliquée
+ * seulement guide allumé. Comparatifs, classements, pas-à-pas et cas : « corps » (tableau + calcul
+ * en heures). Définition de glossaire et calculateur : « questions » (format court, sans tableau
+ * ni calcul obligatoires).
+ */
+export const PORTEE_CONTENU_UTILE_GUIDE: Readonly<Record<string, "corps" | "questions">> = {
+  vs_comparator: "corps",
+  alternative_to: "corps",
+  top_x_in_y: "corps",
+  best_for_x_in_y: "corps",
+  calculator_roi: "questions",
+  glossary_term: "questions",
+  case_study_local: "corps",
+};
+
 function buildConfig(
   slug: string,
   label: string,
@@ -54,6 +70,9 @@ function buildConfig(
     recommendedCtaHref: ctaHref,
     recommendedCtaLabel: ctaLabel,
     ...(consigneContenuUtile ? { consigneContenuUtile } : {}),
+    ...(!consigneContenuUtile && PORTEE_CONTENU_UTILE_GUIDE[slug]
+      ? { consigneContenuUtileGuide: PORTEE_CONTENU_UTILE_GUIDE[slug] }
+      : {}),
   };
 }
 

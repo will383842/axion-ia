@@ -7,6 +7,9 @@ import { Section, type FondSection } from "@/components/pages-2027/socle/Section
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 
+/** Clé de la feuille propre au glossaire (pictogrammes, recherche, visuel) : `public/refonte/pages/glossaire.css`. */
+export const FEUILLE_GLOSSAIRE = "glossaire";
+
 /** Clé de la feuille de la famille : `public/refonte/pages/glossaire-ressources.css`. */
 export const FEUILLE_FAMILLE = "glossaire-ressources";
 
@@ -23,6 +26,16 @@ export function Feuille2027() {
   return <FeuillePage2027 cle={FEUILLE_FAMILLE} />;
 }
 
+/** Les deux feuilles du glossaire (hub et fiche) : la feuille de la famille, puis celle du glossaire. */
+export function FeuillesGlossaire2027() {
+  return (
+    <>
+      <FeuillePage2027 cle={FEUILLE_FAMILLE} />
+      <FeuillePage2027 cle={FEUILLE_GLOSSAIRE} />
+    </>
+  );
+}
+
 /**
  * Héros commun : fil d'Ariane visible (+ BreadcrumbList), lien de retour de 44 px au téléphone, H1 unique,
  * « En bref » toujours visible (citation pour les IA, norme N10), date.
@@ -34,7 +47,9 @@ export function Heros2027({
   titre,
   bref,
   brefAttrs,
+  etiquetteBref = "En bref",
   haut,
+  apresTitre,
   bas,
   droite,
   maj,
@@ -45,7 +60,11 @@ export function Heros2027({
   titre: TexteAccent;
   bref: ReactNode;
   brefAttrs?: Record<string, string>;
+  /** Étiquette au-dessus du texte court (« En bref » par défaut ; la fiche pose la question du mot). */
+  etiquetteBref?: string;
   haut?: ReactNode;
+  /** Entre le titre et le texte court (champ de recherche du hub). */
+  apresTitre?: ReactNode;
   bas?: ReactNode;
   droite?: ReactNode;
   maj: ReactNode;
@@ -60,8 +79,9 @@ export function Heros2027({
           </Link>
           {haut}
           <Titre niveau={1} texte={titre} id="hero-heading" large />
+          {apresTitre}
           <div className="gr-bref" {...brefAttrs}>
-            <b>En bref</b>
+            <b>{etiquetteBref}</b>
             {bref}
           </div>
           {bas}

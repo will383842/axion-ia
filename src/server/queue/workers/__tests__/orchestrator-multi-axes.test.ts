@@ -56,6 +56,12 @@ vi.mock("@/server/content-gen/scheduler/anti-burst", async () => {
     msSinceStartOfDay: vi.fn(() => 43_200_000),
   };
 });
+// Le plafond quotidien global lit, lui, l'heure de PARIS : sans ce mock, « plus d'un article » était
+// faux chaque nuit de minuit à 8 h (plafond 3 étalé sur 24 h → un seul article permis).
+vi.mock("@/server/content-gen/plan-365/jour", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/content-gen/plan-365/jour")>()),
+  msDepuisDebutJourParis: vi.fn(() => 43_200_000),
+}));
 
 // Reprise du retard (2026-08-15) — hors sujet ici : neutralisée.
 vi.mock("@/server/content-gen/recovery/backlog-recovery", async (importOriginal) => ({
@@ -377,6 +383,16 @@ describe("multi-axes — sans ville choisie : plus de top-200 automatique", () =
       (c) => (c[0] as any)?.data?.targetSearchIntent ?? null,
     );
   }
+
+  it("chaque job de campagne porte plafondJobUsd = 3 $ (au plus N × 3 $)", async () => {
+    campaignFindManyMock.mockResolvedValue([makeCampaign({})]);
+    await getProcessor()(MOCK_JOB);
+    expect(contentGenJobCreateMock).toHaveBeenCalled();
+    for (const c of contentGenJobCreateMock.mock.calls) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect((c[0] as any).data.inputPayload.plafondJobUsd).toBe(3);
+    }
+  });
 
   it("sans ville et mix { local: 100 } → jamais l'intention local", async () => {
     campaignFindManyMock.mockResolvedValue([

@@ -143,7 +143,6 @@ export async function CorpsJourneeIA2027() {
 
   return (
     <CadrePage2027 cle={CLE_PAGE}>
-      <FeuillePage2027 cle={CLE_PAGE} />
       <JsonLd graphe={jsonLdJourneeIa2027()} />
 
       {/* 1. Premier écran : titre, quatre piliers, prix, tampon, bouton, « En bref » */}
@@ -194,6 +193,32 @@ export async function CorpsJourneeIA2027() {
               </p>
             </details>
           </div>
+        </div>
+      </section>
+
+      {/* 1 bis. Le Bras droit IA, remonté sous le héros : la phrase validée, aucune fonction, un outil qui s'enrichit */}
+      <section className="band encre bras" id="bras-droit" aria-labelledby="t-bras">
+        <div className="in">
+          <h2 className="h2" id="t-bras">
+            <Accent t={BRAS_DROIT.titre} />
+          </h2>
+          <p className="st">{BRAS_DROIT.appui}</p>
+          <div className="bd-vis" aria-hidden="true">
+            <Image
+              src={`${BASE}/bras-droit.svg`}
+              width={420}
+              height={300}
+              alt=""
+              unoptimized
+              loading="lazy"
+            />
+          </div>
+          <p className="evol">{BRAS_DROIT.evolutif}</p>
+          <p className="evol-l">
+            <Link className="lien-fl" href={BRAS_DROIT.lien.href} prefetch={false}>
+              {BRAS_DROIT.lien.libelle} <Fleche />
+            </Link>
+          </p>
         </div>
       </section>
 
@@ -458,32 +483,6 @@ export async function CorpsJourneeIA2027() {
         </div>
       </section>
 
-      {/* 6. Le Bras droit IA : la phrase validée, aucune fonction, un outil qui s'enrichit */}
-      <section className="band encre bras" id="bras-droit" aria-labelledby="t-bras">
-        <div className="in">
-          <h2 className="h2" id="t-bras">
-            <Accent t={BRAS_DROIT.titre} />
-          </h2>
-          <p className="st">{BRAS_DROIT.appui}</p>
-          <div className="bd-vis" aria-hidden="true">
-            <Image
-              src={`${BASE}/bras-droit.svg`}
-              width={420}
-              height={300}
-              alt=""
-              unoptimized
-              loading="lazy"
-            />
-          </div>
-          <p className="evol">{BRAS_DROIT.evolutif}</p>
-          <p className="evol-l">
-            <Link className="lien-fl" href={BRAS_DROIT.lien.href} prefetch={false}>
-              {BRAS_DROIT.lien.libelle} <Fleche />
-            </Link>
-          </p>
-        </div>
-      </section>
-
       {/* 7. Qui vient chez vous : la carte du site (membres publiés), aucune personne écrite ici */}
       <section className="band vient" id="qui-vient" aria-labelledby="t-vient">
         <div className="in">
@@ -586,6 +585,7 @@ export async function CorpsJourneeIA2027() {
         />
         {/* eslint-enable @next/next/no-img-element */}
       </section>
+      <FeuillePage2027 cle={CLE_PAGE} />
     </CadrePage2027>
   );
 }

@@ -31,6 +31,16 @@ import {
   resumeCeQuiChange,
   VERSIONS_TEXTE_COMPLET_AFFICHABLE,
 } from "@/features/apporteurs-reseau/avenant/resume-changements";
+import { CASES_AVENANT_2_11 } from "@/features/apporteurs-reseau/avenant/texte-avenant-2-11";
+import {
+  lireAvenantUnEnVigueur,
+  remplirAvenantAccepte,
+} from "@/features/apporteurs-reseau/avenant/acceptation";
+import {
+  CONTRAT_V2_11_MARKDOWN,
+  CONTRAT_VERSION_2_11,
+} from "@/features/apporteurs-reseau/contrat-v2-11";
+import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
 import { AcceptationAvenant } from "./AcceptationAvenant";
 
 export const dynamic = "force-dynamic";
@@ -54,6 +64,8 @@ const AVENANT = {
   versionActuelle: "Votre version actuelle",
   proposeeLe: "Proposée le",
   empreinte: "Empreinte SHA-256 du texte de l'avenant",
+  /** Avenant n° 2 : le même code, sans mot technique. */
+  empreinteSimple: "Code qui identifie ce texte",
   changements: "Les changements",
   contratComplet: (v: string) => `Le contrat version ${v} (texte complet)`,
 } as const;
@@ -113,9 +125,21 @@ export default async function AvenantPage({ params }: PageProps) {
 
   // Avenant « propose » : l'avenant personnalisé, les changements, le texte de la version cible, les cases.
   // Le texte complet de la version de l'avenant (P0-9), jamais celui d'une autre : sans gabarit fidèle, on le tait.
-  const texteContrat = VERSIONS_TEXTE_COMPLET_AFFICHABLE.includes(avenant.versionCible)
-    ? texteDuContrat(valeursDuContrat(dossier, new Date()), avenant.versionCible)
-    : null;
+  // Avenant n° 2 (2.11) : son texte complet (contrat 2.11), SEULEMENT interrupteur du contrat 2.11 allumé ; éteint,
+  // rien ne s'accepte (« bientôt disponible »).
+  const deux = avenant.versionCible === CONTRAT_VERSION_2_11;
+  const texteContrat = deux
+    ? contrat2_11Actif()
+      ? texteDuContrat(
+          // Même règle que l'avenant : la date de la grille est celle de l'acceptation, pas celle du jour de lecture.
+          { ...valeursDuContrat(dossier, new Date()), grilleDate: DATE_ACCEPTATION_AVANT_CLIC },
+          avenant.versionCible,
+          CONTRAT_V2_11_MARKDOWN,
+        )
+      : null
+    : VERSIONS_TEXTE_COMPLET_AFFICHABLE.includes(avenant.versionCible)
+      ? texteDuContrat(valeursDuContrat(dossier, new Date()), avenant.versionCible)
+      : null;
   // Sans texte complet affichable, rien ne s'accepte : l'article 5 exige la lecture du texte intégral.
   if (texteContrat === null) {
     return (
@@ -131,6 +155,16 @@ export default async function AvenantPage({ params }: PageProps) {
   const resume = resumeCeQuiChange(avenant.versionCible);
   const titreContrat = AVENANT.contratComplet(avenant.versionCible);
   const empreinteLue = empreinte(avenant.texteAvenant);
+  // Avenant n° 2 : l'avenant se lit REMPLI au nom de l'apporteur ; la date d'acceptation n'est pas encore connue
+  // (page ouverte un jour, acceptée le lendemain) : elle se lit « date de votre acceptation » jusqu'au clic, puis le
+  // texte figé dans la preuve porte la vraie date. Le modèle reste celui dont l'empreinte est vérifiée à
+  // l'acceptation. Un champ du dossier manquant : le modèle seul.
+  const texteAvenantLu = deux
+    ? avenantRempliOuModele(dossier, {
+        ...avenant,
+        avenantUn: await lireAvenantUnEnVigueur(dossier.id),
+      })
+    : avenant.texteAvenant;
 
   return (
     <Coquille titre={titre}>
@@ -155,7 +189,9 @@ export default async function AvenantPage({ params }: PageProps) {
             <dd className="text-fg">{dateFrancaise(avenant.proposeAt)}</dd>
           </div>
           <div>
-            <dt className="text-fg-soft font-semibold">{AVENANT.empreinte}</dt>
+            <dt className="text-fg-soft font-semibold">
+              {deux ? AVENANT.empreinteSimple : AVENANT.empreinte}
+            </dt>
             <dd className="text-fg mt-1 font-mono text-[13px] break-all">
               {avenant.texteAvenantSha256}
             </dd>
@@ -182,7 +218,7 @@ export default async function AvenantPage({ params }: PageProps) {
           {AVENANT.changements}
         </h2>
         <div className="bg-paper border-border mt-3 rounded-2xl border p-4">
-          <ContratLisible texte={avenant.texteAvenant} />
+          <ContratLisible texte={texteAvenantLu} tableauxAuClavier={deux} />
         </div>
       </section>
 
@@ -197,7 +233,7 @@ export default async function AvenantPage({ params }: PageProps) {
             aria-label={titreContrat}
             className="bg-paper border-border focus-visible:outline-terracotta mt-3 max-h-[55vh] overflow-y-auto rounded-2xl border p-4 focus-visible:outline-2"
           >
-            <ContratLisible texte={texteContrat} />
+            <ContratLisible texte={texteContrat} tableauxAuClavier={deux} />
           </div>
         </section>
       ) : null}
@@ -208,8 +244,24 @@ export default async function AvenantPage({ params }: PageProps) {
           jeton={jeton}
           empreinteLue={empreinteLue}
           version={avenant.versionCible}
+          {...(deux ? { cases: CASES_AVENANT_2_11 } : {})}
         />
       </div>
     </Coquille>
   );
+}
+
+/** Le texte de l'avenant n° 2 rempli pour la lecture ; le modèle si un champ du dossier manque (rien n'est inventé). */
+/** Ce qui tient lieu de date d'acceptation à l'écran tant que le clic n'est pas fait. */
+const DATE_ACCEPTATION_AVANT_CLIC = "date de votre acceptation";
+
+function avenantRempliOuModele(
+  dossier: Parameters<typeof remplirAvenantAccepte>[0],
+  avenant: Parameters<typeof remplirAvenantAccepte>[1],
+): string {
+  try {
+    return remplirAvenantAccepte(dossier, avenant, new Date(), DATE_ACCEPTATION_AVANT_CLIC).texte;
+  } catch {
+    return avenant.texteAvenant;
+  }
 }

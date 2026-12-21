@@ -16,7 +16,7 @@ const h = vi.hoisted(() => {
     presentationEntreprise: { findMany: vi.fn(), create: vi.fn(), findFirst: vi.fn() },
     presentationReservation: { create: vi.fn(), findMany: vi.fn(async () => [] as unknown[]) },
     apporteurAffectationForcee: { create: vi.fn(), findFirst: vi.fn() },
-    teamMemberDemande: { findFirst: vi.fn(), updateMany: vi.fn() },
+    teamMemberDemande: { findFirst: vi.fn(), updateMany: vi.fn(), findMany: vi.fn() },
     submission: { findUnique: vi.fn() },
     declarationEnAttente: { findMany: vi.fn() },
     activityLog: { create: vi.fn() },
@@ -160,6 +160,7 @@ beforeEach(() => {
   h.tx.presentationReservation.create.mockResolvedValue({});
   h.tx.apporteurAffectationForcee.create.mockResolvedValue({});
   h.tx.teamMemberDemande.findFirst.mockResolvedValue(null);
+  h.tx.teamMemberDemande.findMany.mockResolvedValue([]);
   h.tx.teamMemberDemande.updateMany.mockResolvedValue({ count: 1 });
   // Une seule lecture « fiche » : le contrôle du collaborateur (select.statut) ou le prénom d'un occupant.
   h.tx.apporteurReseau.findUnique.mockImplementation(async (a: { select?: { statut?: true } }) => {
@@ -677,35 +678,39 @@ describe("commande signée après une affectation : jamais deux commissions", ()
   });
 });
 
-describe("affecterDeForce : même entreprise que l'apporteur (confirmation)", () => {
-  it("même SIREN, sans la case : refus confirmation_meme_entreprise, AUCUNE écriture", async () => {
+describe("affecterDeForce : propre entreprise du collaborateur (refus net)", () => {
+  it("même SIREN : refus neutre sans code, aucune présentation, aucune commission, aucune écriture", async () => {
     h.sirenApporteur.valeur = SIREN;
     const r = await affecterDeForce(BASE);
-    expect(r).toMatchObject({ ok: false, code: "confirmation_meme_entreprise" });
+    expect(r).toEqual({
+      ok: false,
+      message: "Cette entreprise ne peut pas être attribuée à ce collaborateur.",
+    });
     expect(ecritures()).toBe(0);
+    expect(h.tx.presentationEntreprise.create).not.toHaveBeenCalled();
+    expect(h.activityLogCreate).not.toHaveBeenCalled();
   });
 
-  it("même SIREN, avec la case : accepté, confirmation tracée par son code seul", async () => {
+  it("même SIREN, MÊME avec la case de confirmation : refus identique, aucune écriture", async () => {
     h.sirenApporteur.valeur = SIREN;
-    const r = await affecterDeForce({ ...BASE, confirmeMemeEntreprise: true });
-    expect(r.ok).toBe(true);
-    const journal = h.activityLogCreate.mock.calls[0]![0].data;
-    expect(journal.changes).toMatchObject({ confirmation: "confirmation_meme_entreprise" });
-    expect(JSON.stringify(journal)).not.toContain(SIRET);
+    const r = await affecterDeForce({ ...BASE });
+    expect(r).toEqual({
+      ok: false,
+      message: "Cette entreprise ne peut pas être attribuée à ce collaborateur.",
+    });
+    expect(ecritures()).toBe(0);
+    expect(h.tx.presentationEntreprise.create).not.toHaveBeenCalled();
   });
 
   it("SIREN de la fiche écrit comme un SIRET : même entreprise quand même", async () => {
     h.sirenApporteur.valeur = "73282932000099";
-    expect(await affecterDeForce(BASE)).toMatchObject({
-      ok: false,
-      code: "confirmation_meme_entreprise",
-    });
+    expect(await affecterDeForce(BASE)).toMatchObject({ ok: false });
+    expect(ecritures()).toBe(0);
   });
 
-  it("deux SIREN vides ne sont JAMAIS égaux : aucune confirmation demandée", async () => {
+  it("deux SIREN vides ne sont JAMAIS égaux : le geste passe", async () => {
     h.sirenApporteur.valeur = "";
     expect((await affecterDeForce(BASE)).ok).toBe(true);
-    expect(h.activityLogCreate.mock.calls[0]![0].data.changes).not.toHaveProperty("confirmation");
   });
 
   it("autre SIREN : passe sans case", async () => {
@@ -728,7 +733,7 @@ describe("affecterDeForce : même entreprise que l'apporteur (confirmation)", ()
       ],
       reservations: new Map(),
     });
-    const r = await affecterDeForce({ ...BASE, confirmeMemeEntreprise: true });
+    const r = await affecterDeForce({ ...BASE });
     expect(r).toEqual({
       ok: false,
       message: "Entreprise déjà suivie par Éloïse : la commande lui revient",
@@ -794,7 +799,7 @@ describe("affecterDeForce : le collaborateur est relu dans la transaction", () =
     expect(verrous).toEqual(["apporteurs-siren:123456782", `apporteurs-siren:${SIREN}`]);
     h.tx.$executeRaw.mockClear();
     h.sirenApporteur.valeur = SIREN;
-    await affecterDeForce({ ...BASE, confirmeMemeEntreprise: true });
+    await affecterDeForce(BASE);
     expect(h.tx.$executeRaw).toHaveBeenCalledTimes(1);
   });
 });

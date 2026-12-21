@@ -42,6 +42,7 @@ import {
   replierEnRelectureHumaine,
 } from "@/server/content-gen/chaine/branchement/repli-depot-io";
 import { PREFIXE_INTERROMPU_FIGE } from "@/server/content-gen/plan-365/reprise";
+import { modeleDuPayload } from "@/server/content-gen/plan-365/type-du-titre";
 import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
 import {
   consigneEstDemandeHumaine,
@@ -62,6 +63,10 @@ import {
   statutSortieSelonFiche,
 } from "@/server/content-gen/quality/demande-humaine-io";
 import { chaineDoitTraiter } from "@/server/content-gen/chaine/branchement/selection";
+import {
+  chercherDoublonActualite,
+  motifDoublonActualite,
+} from "@/server/content-gen/rss/sujet-actualite-io";
 import {
   chaineTraiteCeJob,
   produireParChaine,
@@ -191,6 +196,13 @@ import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
 // (readContentGenConfig avale l'erreur et rend {active:false}).
 import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
 import { observerJobPorte } from "@/server/content-gen/porte-qualite-io";
+import {
+  bornerReponseDirecte,
+  estArticleDeBlog,
+  garantirLiensInternes,
+  reponseDirecteTropLongue,
+} from "@/server/content-gen/porte-qualite/preparer-sortie";
+import { getCatalogue } from "@/server/content-gen/links/internal-link-catalog";
 // Fix 2026-08-15 (audit e2e, C2) — politique de retries partagée pour les files
 // créées à la volée (sans elle : attempts=1, un throw kill-switch tuait le job).
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
@@ -936,6 +948,39 @@ async function processJobInterne(
           return;
         }
       }
+
+      // F143 — Actualité RSS : seconde garde de SUJET avant la rédaction payante. Une autre source
+      // peut avoir repris la même annonce entre la veille et ce traitement. On ne compare qu'aux jobs
+      // créés AVANT celui-ci (tous statuts) ; une réécriture qualité garde son sujet.
+      if (
+        contentType === "blog_from_rss" &&
+        typeof (dbJob.outputJsonRaw as Record<string, unknown> | null)?.["judgeIssues"] !== "string"
+      ) {
+        const jumeau = await chercherDoublonActualite(
+          inputPayload,
+          { id: contentGenJobId, creeLe: dbJob.createdAt },
+          { plafondVecteurs: 5 },
+        );
+        if (jumeau) {
+          const motif = motifDoublonActualite(jumeau);
+          await logStep(contentGenJobId, "dedup_check", motif, {
+            regle: jumeau.regle,
+            score: jumeau.score,
+            avecJobId: jumeau.avec.id,
+            degrade: jumeau.degrade,
+          });
+          leverSiDelaiDepasse(contentGenJobId);
+          await leverSiAnnule(contentGenJobId, jeton);
+          // Aucun coût à inscrire : rien n'a été dépensé, donc le quota d'actualités n'est pas consommé.
+          await ecrireSiProprietaire(contentGenJobId, jeton, {
+            status: "cancelled",
+            errorMessage: motif,
+            completedAt: new Date(),
+          });
+          await rendreFicheSansEchec(contentGenJobId);
+          return;
+        }
+      }
     }
 
     // 4. Resolve generator + generate
@@ -1624,11 +1669,13 @@ async function processJobInterne(
       }
       return avecVersions(await generateArticleInitial(feedbackRenvoi));
     };
+    const modeleTitre = modeleDuPayload(inputPayload);
     const generateArticleInitial = async (feedbackRenvoi?: string) => {
       return generator.generate({
         jobId: contentGenJobId,
         contentType,
         targetSearchIntent,
+        ...(modeleTitre ? { modeleTitre } : {}),
         ...(dossierPreuves ? { dossierPreuves } : {}),
         ...(templateOverride ? { templateOverride } : {}),
         ...(dbJob.anchorVilleSlug ? { anchorVilleSlug: dbJob.anchorVilleSlug } : {}),
@@ -1992,9 +2039,28 @@ async function processJobInterne(
       // ré-génère UNIQUEMENT le directAnswer sous plancher via un appel LLM court.
       // Fail-open & non-régressif (cf. ensure-direct-answer.ts) : aucune altération
       // si déjà conforme, jamais plus court que l'original.
+      // Trop longue pour la porte qualité : on retire d'abord la dernière phrase ; si cela ne suffit
+      // pas, on la fait réécrire (le texte d'origine est gardé si la réécriture n'est pas conforme).
+      // Texte corrigé à la demande d'un relecteur : jamais de réécriture, la coupe est journalisée.
+      const corrigeParHumain = output.correctionHumaine !== undefined;
+      if (estArticleDeBlog(contentType) && output.directAnswer) {
+        const bornee = bornerReponseDirecte(output.directAnswer);
+        if (bornee !== output.directAnswer) {
+          output = { ...output, directAnswer: bornee };
+          await logStep(
+            contentGenJobId,
+            "direct_answer_repair",
+            "Réponse directe ramenée à 60 mots au plus (dernières phrases retirées)",
+          );
+        }
+      }
+      const aRaccourcir =
+        estArticleDeBlog(contentType) &&
+        !corrigeParHumain &&
+        reponseDirecteTropLongue(output.directAnswer ?? "");
       try {
         const daRepair = await ensureDirectAnswer({
-          current: output.directAnswer,
+          current: aRaccourcir ? "" : output.directAnswer,
           title: output.title || resolvedKeyword || rssItemTitle || "",
           bodyText: output.bodyText,
           generate: async (req) => {
@@ -2011,7 +2077,9 @@ async function processJobInterne(
             return { output: r.output, costUsd: r.costUsd };
           },
         });
-        if (daRepair.repaired) {
+        if (aRaccourcir && reponseDirecteTropLongue(daRepair.directAnswer)) {
+          output = { ...output, totalCostUsd: output.totalCostUsd + daRepair.costUsd };
+        } else if (daRepair.repaired) {
           output = {
             ...output,
             directAnswer: daRepair.directAnswer,
@@ -2067,6 +2135,18 @@ async function processJobInterne(
         await logStep(contentGenJobId, "intent_enforcement", "Enforcement skipped (fail-open)", {
           error: err instanceof Error ? err.message : String(err),
         });
+      }
+      // Trois pages internes liées au moins (exigence de la porte qualité).
+      if (estArticleDeBlog(contentType)) {
+        const avecLiens = garantirLiensInternes(output.bodyHtml, getCatalogue());
+        if (avecLiens !== output.bodyHtml) {
+          output = { ...output, bodyHtml: avecLiens };
+          await logStep(
+            contentGenJobId,
+            "intent_enforcement",
+            "Liens internes complétés (3 pages)",
+          );
+        }
       }
       return output;
     };

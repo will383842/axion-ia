@@ -24,10 +24,6 @@ import {
   REGIME_APPEL_V4,
   verrouillerDemande,
 } from "@/features/apporteurs-reseau/option-appel";
-import {
-  lireEtablissements,
-  memePerimetre,
-} from "@/features/apporteurs-reseau/etablissement-presentation";
 import { perimetreOccupe } from "@/features/apporteurs-reseau/occupation";
 import {
   ConflitSerialisationError,
@@ -38,9 +34,18 @@ import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { prolongationApresEssai } from "@/lib/equipe/garde-demande";
 import { prisma } from "@/lib/prisma";
 
+import { avenantAppelFini } from "./avenant-appel-fini";
 import { occupeeParUnAutre } from "./garde-occupation";
 import { preparerParoleAppel } from "./parole-appel";
-import { reserverPresentation } from "./appel-reservation";
+import { apporteurAutorise, controlerEtReserverContact } from "./controles-contact";
+import {
+  apresContact,
+  apresEssai,
+  apresPrise,
+  envoyerMessageClientReserve,
+  messagesAppelAllumes,
+  reserverMessageClient,
+} from "./messages-gestes-appel";
 
 // ───────────────────────── types (conformes à `GestesAppel`, contrat-appel) ─────────────────────────
 
@@ -106,10 +111,16 @@ export interface EntreeContact extends Interne {
   certifie: true;
 }
 
+export interface EntreeMessage {
+  demandeId: string;
+  apporteurId: string;
+}
+
 export interface MoteurGestesAppel {
   prendre(e: EntreePrise): Promise<ResultatGesteAppel>;
   noterEssai(e: EntreeEssai): Promise<ResultatGesteAppel>;
   noterContact(e: EntreeContact): Promise<ResultatGesteAppel>;
+  demanderMessage(e: EntreeMessage): Promise<ResultatGesteAppel>;
 }
 
 // ───────────────────────── constantes ─────────────────────────
@@ -215,33 +226,6 @@ async function lireSirenHorsTx(demandeId: string): Promise<string | null | undef
 type Apres = () => Promise<void>;
 
 /**
- * Contrôle d'apporteur commun à la prise, à l'essai et au contact : signé, non refusé, non résilié, non effacé, sans retrait
- * ouvert, et SIREN différent de celui de la demande (deux SIREN vides ne sont JAMAIS « le même »).
- * `sirenExige` : la PRISE exige un SIREN exploitable (pas de contrat actif sans lui) ; l'essai et le contact d'un client
- * déjà pris, non : un SIREN seulement devenu inactif bloque les nouvelles prises, pas la suite d'une prise déjà faite.
- */
-async function apporteurAutorise(
-  tx: Tx,
-  apporteurId: string,
-  sirenDemande: string | null,
-  sirenExige: boolean,
-): Promise<boolean> {
-  const a = await tx.apporteurReseau.findUnique({
-    where: { id: apporteurId },
-    select: { statut: true, siren: true, refuseAt: true, resilieAt: true, effaceLe: true },
-  });
-  if (!a || a.statut !== "signe" || a.refuseAt || a.resilieAt || a.effaceLe) return false;
-  const retrait = await tx.apporteurReseauRetrait.findUnique({
-    where: { apporteurId },
-    select: { remisLe: true },
-  });
-  if (retrait && !retrait.remisLe) return false;
-  const sirenApporteur = sirenNet(a.siren);
-  if (!sirenApporteur) return !sirenExige;
-  return !(sirenDemande !== null && sirenDemande === sirenApporteur);
-}
-
-/**
  * Cadre commun : verrou en première requête (il sérialise ; la relance rattrape l'instantané ancien), relecture du SIREN, `maintenant` relu à chaque relance, traduction des
  * erreurs. Rend le résultat ; les effets « après transaction » (traces, alertes) sont lancés ici une fois la transaction close.
  */
@@ -312,6 +296,8 @@ const SELECT_DEMANDE = {
   appelJusquAt: true,
   appelProlongations: true,
   appelContactId: true,
+  c2DemandeAt: true,
+  c2EnvoyeAt: true,
 } as const;
 
 async function lireDemande(tx: Tx, demandeId: string, apporteurId: string) {
@@ -344,6 +330,28 @@ export async function prendreAppel(
       if (!d.gardeJusquAt || d.gardeJusquAt.getTime() <= maintenant.getTime())
         return refus("trop_tard");
       if (!d.promesseClientAt) return refus("non_prenable");
+      // Pause posée après l'arrivée de l'offre : la prise est refusée (relue ici, sous verrou, avec `tx`). Rien n'est écrit.
+      // Une demande déjà prise avant la pause est sortie plus haut (rejeu) et continue normalement. Une erreur de lecture
+      // fait échouer la transaction : dans le doute, pas de prise.
+      if (d.memberId) {
+        const reglage = await tx.teamMemberReglage.findUnique({
+          where: { memberId: d.memberId },
+          select: { information: true },
+        });
+        if (reglage?.information === "pause") return refus("non_prenable");
+      }
+
+      // Article 15.4 : l'avenant de l'option d'appel a pris fin. Une offre ouverte mais NON prise ne peut plus l'être ;
+      // elle revient à l'équipe par le chemin existant (l'échéance reprend l'offre à son heure limite). Une option
+      // déjà prise est sortie plus haut (rejeu) et se poursuit. Relu ici, sous verrou, avec `tx`.
+      if (await avenantAppelFini(e.apporteurId, maintenant, tx))
+        return refuserAvecTrace(
+          apres,
+          d.memberId,
+          d.id,
+          "demande.appel_prise_refusee",
+          "non_prenable",
+        );
 
       const sirenDemande = sirenNet(d.siren);
       if (!(await apporteurAutorise(tx, e.apporteurId, sirenDemande, true)))
@@ -397,6 +405,16 @@ export async function prendreAppel(
       });
       if (n.count !== 1) throw new RefusGeste("conflit");
       apres.push(() => tracer(d.memberId, d.id, "demande.appel_prise"));
+      // Les messages partent APRÈS la transaction ; un rejeu (« déjà prise ») n'arrive jamais jusqu'ici.
+      apres.push(() =>
+        apresPrise({
+          demandeId: d.id,
+          apporteurId: e.apporteurId,
+          submissionId: d.submissionId,
+          limite: d.gardeJusquAt as Date,
+          maintenant,
+        }),
+      );
       return fait("pris", false);
     },
     { traduireOption: true },
@@ -477,12 +495,14 @@ export async function noterEssaiAppel(
 
     const dejaFaits = d.appelProlongations ?? 0;
     if (dejaFaits >= ESSAIS_MAX) return refus("essais_epuises");
-    if (dejaFaits !== e.prolongationsVues) return refus("conflit"); // l'écran n'est plus à jour
     // 2e essai : strictement APRÈS l'heure limite de départ, comparée À LA MINUTE (l'heure déclarée est saisie sans secondes).
+    // Contrôlé AVANT la comparaison d'écran : un formulaire resté ouvert (écran plus à jour) apprend ainsi à partir de quand
+    // un autre essai sera possible, au lieu d'un « réessayez » inutile. Rien n'est écrit.
     if (dejaFaits === 1) {
       if (!d.gardeJusquAt) return refus("refus");
       if (minute(e.faitAt) <= minute(d.gardeJusquAt)) return refus("essai_trop_tot");
     }
+    if (dejaFaits !== e.prolongationsVues) return refus("conflit"); // l'écran n'est plus à jour
     // Apporteur toujours habilité (signé, sans retrait ni même SIREN) : avant toute prolongation.
     if (
       auteur === "apporteur" &&
@@ -523,36 +543,26 @@ export async function noterEssaiAppel(
         prolongations: auteur === "apporteur" ? dejaFaits + 1 : dejaFaits,
       }),
     );
+    if (auteur === "apporteur" && nouvelleFin) {
+      // Aucun message au client ici : il ne part que sur le clic de l'apporteur (`demanderMessageAppel`).
+      const numero = dejaFaits + 1;
+      const limite = nouvelleFin;
+      apres.push(() =>
+        apresEssai({
+          demandeId: d.id,
+          apporteurId: e.apporteurId,
+          submissionId: d.submissionId,
+          numero,
+          limite,
+          maintenant,
+        }),
+      );
+    }
     return fait("essai", false);
   });
 }
 
 // ───────────────────────── CONTACT ─────────────────────────
-
-/** Présentation de cet apporteur sur le même périmètre, déjà réservée ou suivie : on la lie, on n'en crée pas. */
-async function presentationExistante(
-  tx: Tx,
-  apporteurId: string,
-  siren: string,
-  siret: string,
-): Promise<string | null> {
-  const ps = await tx.presentationEntreprise.findMany({
-    where: { apporteurId, siren, statut: { in: ["reservee", "confirmee"] } },
-    select: { id: true },
-    orderBy: { recueAt: "asc" },
-  });
-  if (ps.length === 0) return null;
-  const etabs = await lireEtablissements(
-    ps.map((p) => p.id),
-    tx as never,
-  );
-  const moi = { siret, entreprise: false, exclus: [] as string[] };
-  for (const p of ps) {
-    const e = etabs.get(p.id);
-    if (e && memePerimetre(moi, e)) return p.id;
-  }
-  return null;
-}
 
 export async function noterContactAppel(
   e: EntreeContact,
@@ -645,41 +655,19 @@ export async function noterContactAppel(
     const siret = net(d.siret);
     // Une saisie de la Société ne réserve pas ; sans SIRET, aucune présentation (la Société cherche le SIRET).
     if (auteur === "apporteur" && siren && siret && !presentationId) {
-      // L'apporteur peut avoir changé depuis la prise (résilié, retrait…) : journal gardé, aucune présentation, l'équipe tranche.
-      const habilite = await apporteurAutorise(tx, e.apporteurId, siren, false);
-      const existante = habilite
-        ? await presentationExistante(tx, e.apporteurId, siren, siret)
-        : null;
-      if (!habilite) {
-        affectation = "a_trancher";
-        apporteurNonHabilite = true;
-      } else if (existante) {
-        presentationId = existante; // liée telle quelle : ses dates ne bougent pas
-        affectation = "gardee";
-      } else if (
-        (await perimetreOccupe(tx as never, { siren, siret, entreprise: false }, maintenant, {
-          saufApporteurId: e.apporteurId,
-          saufDemandeId: d.id,
-        })) ||
-        (await occupeeParUnAutre(tx as never, {
-          siren,
-          siret,
-          apporteurId: e.apporteurId,
-          maintenant,
-        }))
-      ) {
-        occupeeEntreTemps = true; // journal gardé, pas de réservation
-        affectation = "a_trancher";
-      } else {
-        presentationId = await reserverPresentation(
-          tx,
-          { submissionId: d.submissionId, siret },
-          siren,
-          e.apporteurId,
-          maintenant,
-        );
-        affectation = "gardee";
-      }
+      const issue = await controlerEtReserverContact(tx, {
+        apporteurId: e.apporteurId,
+        demandeId: d.id,
+        submissionId: d.submissionId,
+        siren,
+        siret,
+        declareAt: maintenant,
+        maintenant,
+      });
+      presentationId = issue.presentationId;
+      affectation = issue.affectation;
+      apporteurNonHabilite = issue.motif === "non_habilite";
+      occupeeEntreTemps = issue.motif === "occupee"; // journal gardé, pas de réservation
     }
 
     const n = await tx.teamMemberDemande.updateMany({
@@ -707,6 +695,21 @@ export async function noterContactAppel(
     if (apporteurNonHabilite) {
       apres.push(() => tracer(d.memberId, d.id, "demande.appel_contact_apporteur_refuse"));
     }
+    if (auteur === "apporteur") {
+      const lieeAt = affectation === "gardee" ? presentationId : null;
+      apres.push(() =>
+        apresContact({
+          demandeId: d.id,
+          apporteurId: e.apporteurId,
+          submissionId: d.submissionId,
+          faitAt: e.faitAt,
+          moyen: e.moyen,
+          suite: e.suite,
+          presentationId: lieeAt,
+          aControler: apporteurNonHabilite,
+        }),
+      );
+    }
     if (occupeeEntreTemps) {
       apres.push(async () => {
         await tracer(d.memberId, d.id, "demande.appel_contact_occupe");
@@ -717,11 +720,40 @@ export async function noterContactAppel(
   });
 }
 
-/** Les trois gestes, avec une horloge injectable (les tests la figent ; la production garde `new Date()`). */
+// ───────────────────────── MESSAGE AU CLIENT (« demander le message ») ─────────────────────────
+
+/**
+ * « Nous avons essayé de vous joindre », demandé par l'apporteur après un essai. Une seule fois par demande : la
+ * réservation (`c2DemandeAt`) s'écrit dans la transaction, la mise en file vient après. Déjà réservé ou envoyé : « déjà ».
+ */
+export async function demanderMessageAppel(
+  e: EntreeMessage,
+  horloge: () => Date = () => new Date(),
+): Promise<ResultatGesteAppel> {
+  return executer(horloge, e.demandeId, async (tx, maintenant, apres) => {
+    const d = await lireDemande(tx, e.demandeId, e.apporteurId);
+    if (d.repriseAt) return refus("reprise_equipe");
+    if (d.c2DemandeAt || d.c2EnvoyeAt) return fait("deja", true);
+    // Le message ne se demande qu'après un essai, tant que l'option court.
+    if (d.appelEtat !== "essai") return refus("non_prenable");
+    if (!d.appelJusquAt || d.appelJusquAt.getTime() <= maintenant.getTime())
+      return refus("trop_tard");
+    // Apporteur toujours habilité : avant la réservation du message (comme la prise, l'essai et le contact).
+    if (!(await apporteurAutorise(tx, e.apporteurId, sirenNet(d.siren), false)))
+      return refus("non_prenable");
+    if (!(await messagesAppelAllumes(tx))) return refus("indisponible");
+    if (!(await reserverMessageClient(tx, d.id, maintenant))) return fait("deja", true);
+    apres.push(() => envoyerMessageClientReserve(d.id, maintenant));
+    return fait("message", false);
+  });
+}
+
+/** Les gestes, avec une horloge injectable (les tests la figent ; la production garde `new Date()`). */
 export function creerGestesAppel(horloge: () => Date = () => new Date()): MoteurGestesAppel {
   return {
     prendre: (e) => prendreAppel(e, horloge),
     noterEssai: (e) => noterEssaiAppel(e, horloge),
     noterContact: (e) => noterContactAppel(e, horloge),
+    demanderMessage: (e) => demanderMessageAppel(e, horloge),
   };
 }
