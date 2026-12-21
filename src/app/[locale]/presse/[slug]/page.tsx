@@ -27,7 +27,7 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowLeft, Calendar, Download, Mail } from "lucide-react";
 
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
@@ -52,6 +52,11 @@ import { formatPressReleaseBody } from "@/server/press/format-body";
 import { communiqueIndexable, countWords, MIN_BODY_WORDS } from "@/server/press/indexabilite";
 import { fmtDate } from "@/lib/intl";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import {
+  SLUGS_RETIRES,
+  cheminSallePresse,
+  communiqueRetire,
+} from "@/lib/presse/communiques-retires";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -92,7 +97,7 @@ export async function generateStaticParams() {
   const params: Array<{ locale: string; slug: string }> = [];
   for (const locale of STATIC_LOCALES) {
     const slugs = await getAllPublishedPressReleaseSlugs(locale);
-    for (const slug of slugs) params.push({ locale, slug });
+    for (const slug of slugs) if (!SLUGS_RETIRES.has(slug)) params.push({ locale, slug });
   }
   return params;
 }
@@ -101,8 +106,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const loc = locale as Locale;
+  if (SLUGS_RETIRES.has(slug)) return {}; // la page redirige (jamais de 404)
   const release = await getPressReleaseBySlug(loc, slug);
   if (!release) return {};
+  if (communiqueRetire(release)) return {}; // idem : redirection vers la salle de presse
   // Refonte 2027 : mêmes URL et hreflang ; titre, description et robots de la fiche SEO.
   if (await pageNouvelle("presse-communique", locale)) {
     const { metaCommunique2027 } = await import("../_v2027/meta-communique-2027");
@@ -158,13 +165,16 @@ export default async function PressReleaseDetailPage({ params }: Props) {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const loc = locale as Locale;
+  // Communiqué retiré (slug connu ou formes interdites) : redirection permanente vers la salle de presse de la
+  // même langue, jamais de 404 — que l'interrupteur `presse-communique` soit sur ancienne ou sur nouvelle.
+  // Une adresse qui n'a jamais existé reste en 404 (`release` nul ci-dessous).
+  if (SLUGS_RETIRES.has(slug)) permanentRedirect(cheminSallePresse(loc));
   const release = await getPressReleaseBySlug(loc, slug);
   if (!release) notFound();
+  if (communiqueRetire(release)) permanentRedirect(cheminSallePresse(loc));
   setRequestLocale(locale);
-  // Refonte 2027 : nouveau corps, MÊMES données. Un communiqué retiré (formes interdites) n'existe plus : 404.
+  // Refonte 2027 : nouveau corps, MÊMES données.
   if (await pageNouvelle("presse-communique", locale)) {
-    const { communiqueRetire } = await import("../_v2027/communique-2027");
-    if (communiqueRetire(release)) notFound();
     const { CorpsCommunique2027 } = await import("../_v2027/CorpsCommunique");
     return <CorpsCommunique2027 release={release} />;
   }
