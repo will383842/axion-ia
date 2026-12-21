@@ -1,6 +1,6 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-## This is NOT the Next.js you know
+# This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
@@ -564,11 +564,3 @@ Le VPS (150 Go, aussi hôte du Studio) sature par PICS (mises en ligne rapproch�
 - Surveillance et ménage versionnés dans `scripts/vps/` (`surveiller-disque.sh` toutes les 10 min → Telegram « 🔧 Technique » ; `menage-tmp.sh` quotidien ; journald limité à 500 Mo) : voir `scripts/vps/README.md`, « Garde-fous disque ». Ils sont installés à la main par `installer-garde-fous-disque.sh` ; rien ne s'applique tout seul depuis le dépôt.
 - **Anciennes images du site (D8)** : le job `deploy` attend d'abord que Coolify soit au repos : **tout** déploiement `in_progress` ou `queued` (toutes applications, le serveur porte aussi le Studio) compte comme occupé ; réponse API muette, vide, non-tableau ou illisible = occupé ; sortie 0 seulement si l'API a répondu un tableau JSON dont le compte vaut 0 (20 min max, échec avant tout POST). Après un déploiement `finished` et la purge Cloudflare, l'étape de retrait (best-effort, checkout `scripts/vps` lui aussi best-effort ; ignorée si le script est absent) refait ce même contrôle juste avant la connexion SSH, en boucle (relevé toutes les 30 s, jusqu'à 10 min : le worker n'est lancé qu'après ce job (D8b) ; la boucle protège des autres déploiements (Studio, workflows manuels) ; si plus aucun déploiement n'est actif dans ce délai le retrait a lieu, sinon il est ignoré avec un avertissement, sans rien retirer), puis lance `scripts/vps/retirer-anciennes-images-site.sh --appliquer`. Le script ne retire que les images `<APP_UUID>:*` dont la création est **antérieure** à celle de l'image du conteneur sain (une image en cours de déploiement n'est jamais candidate), garde l'image servie **+ la plus récente des précédentes non servies** (retour arrière Coolify, N=1), jamais `latest` ni l'image d'un conteneur, `rmi` sans `-f`, liste noire, verrou ; un retrait par référence dont l'image existe encore est journalisé « étiquette retirée, image gardée » et non compté. Verrouillé par `tests/unit/ci/deploiement-repos-et-retrait-image.spec.ts`. Essai à blanc serveur (`--essai`) obligatoire avant la première fusion.
 - Les nettoyages Docker de Coolify (`force_docker_cleanup`) et le crontab Studio relèvent de la session Studio ; ClickHouse/Plausible (journaux, TTL) : lot à part.
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->
