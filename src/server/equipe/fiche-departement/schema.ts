@@ -43,6 +43,141 @@ export const CLES_SECTEURS: readonly [string, ...string[]] = (() => {
   return cles as [string, ...string[]];
 })();
 
+/**
+ * Mots-clés par secteur (table fermée, écrite par nous ; sans accents, minuscules) : UN au moins doit figurer
+ * dans l'extrait, sinon la preuve ne parle pas du secteur. Même principe que `REGLES_CHIFFRES.mots`.
+ */
+export const MOTS_SECTEURS: Readonly<Record<string, readonly string[]>> = {
+  "banque-finance-et-assurance": [
+    "banque",
+    "bancaire",
+    "finance",
+    "financier",
+    "assurance",
+    "credit",
+  ],
+  "conseil-et-services-aux-entreprises": [
+    "conseil",
+    "services aux entreprises",
+    "service aux entreprises",
+    "ingenierie",
+    "audit",
+  ],
+  "tech-et-edition-logicielle": [
+    "numerique",
+    "logiciel",
+    "informatique",
+    "tech",
+    "digital",
+    "programmation",
+  ],
+  "industrie-et-equipementiers": [
+    "industrie",
+    "industriel",
+    "equipementier",
+    "usine",
+    "fabrication",
+    "metallurgie",
+    "mecanique",
+  ],
+  "sante-et-biotech": ["sante", "biotech", "hospitalier", "medical", "clinique", "soin", "hopital"],
+  "edition-medias-et-communication": [
+    "edition",
+    "media",
+    "presse",
+    "communication",
+    "audiovisuel",
+    "journal",
+  ],
+  "mode-luxe-et-cosmetique": [
+    "mode",
+    "luxe",
+    "cosmetique",
+    "textile",
+    "habillement",
+    "parfum",
+    "maroquinerie",
+  ],
+  "tourisme-et-hotellerie": [
+    "tourisme",
+    "touristique",
+    "hotellerie",
+    "hotel",
+    "hebergement",
+    "restauration",
+  ],
+  "commerce-et-distribution": [
+    "commerce",
+    "commercial",
+    "distribution",
+    "magasin",
+    "vente",
+    "detail",
+  ],
+  "logistique-et-transport": [
+    "logistique",
+    "transport",
+    "entrepot",
+    "routier",
+    "fret",
+    "livraison",
+  ],
+  agroalimentaire: [
+    "agroalimentaire",
+    "agricole",
+    "agriculture",
+    "alimentaire",
+    "viticole",
+    "elevage",
+    "viande",
+    "laitier",
+  ],
+  "btp-et-construction": [
+    "btp",
+    "construction",
+    "batiment",
+    "travaux publics",
+    "chantier",
+    "gros oeuvre",
+  ],
+  "energie-et-environnement": [
+    "energie",
+    "environnement",
+    "renouvelable",
+    "electricite",
+    "hydroelectrique",
+    "dechet",
+    "photovoltaique",
+  ],
+  "chimie-et-pharmacie": [
+    "chimie",
+    "chimique",
+    "pharmacie",
+    "pharmaceutique",
+    "plasturgie",
+    "medicament",
+  ],
+  "education-formation-et-recherche": [
+    "education",
+    "formation",
+    "recherche",
+    "universite",
+    "enseignement",
+    "ecole",
+    "apprentissage",
+  ],
+  "juridique-et-comptabilite": [
+    "juridique",
+    "comptabilite",
+    "comptable",
+    "droit",
+    "avocat",
+    "notaire",
+    "expertise-comptable",
+    "expert-comptable",
+  ],
+};
+
 export function secteurConnu(cle: string): boolean {
   return CLES_SECTEURS.includes(cle);
 }

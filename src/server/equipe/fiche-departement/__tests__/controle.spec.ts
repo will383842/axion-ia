@@ -29,13 +29,20 @@ const E_ENT = "Nombre d'entreprises dans l'Ain en 2023 : 52 300";
 const E_METIER =
   "Métiers en tension dans l'Ain : aide-soignant, soudeur, conducteur de poids lourd";
 
+// Un extrait par secteur : chacun nomme son secteur (LOCAL-1F).
+const E_SECT = [
+  "Dans l'Ain, la banque et l'assurance emploient de nombreux salariés",
+  "Dans l'Ain, le conseil aux entreprises progresse chaque année",
+  "Dans l'Ain, le numérique et l'édition de logiciels se développent",
+];
+
 function pages(surcharge: Partial<Record<string, string | null>> = {}): PageLue[] {
   return [
     {
       url: URL1,
       texte: `Ain. ${E_POP}. ${E_ENT}. Chiffres de 2024, 2023, 2019 et 2027.${REMPLISSAGE}`,
     },
-    { url: URL2, texte: `Emploi dans l'Ain. ${E_METIER}.${REMPLISSAGE}` },
+    { url: URL2, texte: `Emploi dans l'Ain. ${E_METIER}. ${E_SECT.join(". ")}.${REMPLISSAGE}` },
   ].map((p) => (p.url in surcharge ? { ...p, texte: surcharge[p.url] ?? null } : p));
 }
 
@@ -44,9 +51,9 @@ const p = (url: string, extrait: string) => ({ url, organisme: "Insee", extrait 
 function brutOk(): Record<string, unknown> {
   return {
     secteurs: [
-      { cle: CLES_SECTEURS[0], preuve: p(URL2, E_METIER) },
-      { cle: CLES_SECTEURS[1], preuve: p(URL2, E_METIER) },
-      { cle: CLES_SECTEURS[2], preuve: p(URL2, E_METIER) },
+      { cle: CLES_SECTEURS[0], preuve: p(URL2, E_SECT[0]!) },
+      { cle: CLES_SECTEURS[1], preuve: p(URL2, E_SECT[1]!) },
+      { cle: CLES_SECTEURS[2], preuve: p(URL2, E_SECT[2]!) },
     ],
     metiers: [
       { libelle: "aide-soignant", preuve: p(URL2, E_METIER) },
@@ -632,14 +639,19 @@ describe("point 15 : un contrôle strict mais utilisable (extraits réalistes ty
       "Métiers en tension dans l'Isère : aide-soignant, soudeur, conducteur de poids lourd";
     const eC = "Taux de chômage en 2025 : 6,2 %";
     const eP = "Population de l'Isère en 2022 : 1 280 000 habitants";
+    const eS = [
+      "Dans l'Isère, la banque et l'assurance emploient de nombreux salariés",
+      "Dans l'Isère, le conseil aux entreprises progresse chaque année",
+      "Dans l'Isère, le numérique et l'édition de logiciels se développent",
+    ];
     const u1 = url38("2011101");
     const u2 = "https://www.francetravail.org/statistiques/isere";
     const pl: PageLue[] = [
       { url: u1, texte: `Isère. ${eC}. ${eP}.${FILL}` },
-      { url: u2, texte: `Emploi en Isère. ${eM}.${FILL}` },
+      { url: u2, texte: `Emploi en Isère. ${eM}. ${eS.join(". ")}.${FILL}` },
     ];
     const brut = {
-      secteurs: [0, 1, 2].map((i) => ({ cle: CLES_SECTEURS[i], preuve: p(u2, eM) })),
+      secteurs: [0, 1, 2].map((i) => ({ cle: CLES_SECTEURS[i], preuve: p(u2, eS[i]!) })),
       metiers: ["aide-soignant", "soudeur", "conducteur de poids lourd"].map((l) => ({
         libelle: l,
         preuve: p(u2, eM),
@@ -692,5 +704,23 @@ describe("controlerFiche : plafonds du schéma (LOCAL-1F)", () => {
     const r = run(brutOk(), pages(), { ...CTX, essais: 5000 });
     expect(r.fiche.controle.essais).toBe(100);
     expect(FicheDepartementSchema.safeParse(r.fiche).success).toBe(true);
+  });
+});
+
+describe("controlerFiche : secteur prouvé (LOCAL-1F)", () => {
+  it("secteur refusé si l'extrait ne le cite pas (extrait de métier pour « Santé & Biotech »)", () => {
+    const b = brutOk();
+    (b.secteurs as unknown[]).push({ cle: "sante-et-biotech", preuve: p(URL2, E_METIER) });
+    const r = run(b);
+    expect(r.motifs).toContain("secteur_absent_de_l_extrait");
+    expect(r.fiche.secteurs.map((s) => s.cle)).not.toContain("sante-et-biotech");
+    expect(r.fiche.secteurs).toHaveLength(3);
+  });
+  it("trois secteurs sur un même extrait qui n'en cite qu'un : un seul retenu", () => {
+    const b = brutOk();
+    b.secteurs = [0, 1, 2].map((i) => ({ cle: CLES_SECTEURS[i], preuve: p(URL2, E_SECT[0]!) }));
+    const r = run(b);
+    expect(r.fiche.secteurs.map((s) => s.cle)).toEqual([CLES_SECTEURS[0]]);
+    expect(r.publiable).toBe(false);
   });
 });

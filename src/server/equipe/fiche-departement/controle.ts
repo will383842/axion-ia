@@ -31,6 +31,7 @@ import {
   MAX_METIERS,
   MAX_SECTEURS,
   MAX_VILLES,
+  MOTS_SECTEURS,
   SecteurSchema,
   SEUILS_PUBLICATION,
   VERSION_FICHE,
@@ -400,6 +401,12 @@ export function controlerFiche(
     const v = verifierPreuve(o.preuve, pages, ctx);
     if (!v.ok || !v.preuve) {
       refuser(`secteur_${v.motif}`);
+      continue;
+    }
+    // Le secteur doit être nommé dans l'extrait (sinon n'importe quel passage sur le département suffirait).
+    const sansAcc = normaliser(sansAccents(v.preuve.extrait));
+    if (!(MOTS_SECTEURS[o.cle] ?? []).some((mot) => sansAcc.includes(mot))) {
+      refuser("secteur_absent_de_l_extrait");
       continue;
     }
     const r = SecteurSchema.safeParse({ cle: o.cle, preuve: v.preuve });
