@@ -81,8 +81,10 @@ describe("T-7 — mots interdits", () => {
     });
   }
 
-  it("le bouton de l'appel s'appelle « Diagnostic IA »", () => {
-    expect(textes.ECRANS.sorties.appel.titre).toBe("Diagnostic IA");
+  // « Diagnostic IA » est interdit en public (registre du 16/12/2026) : le bouton porte le libellé du bouton d'appel.
+  it("le bouton de l'appel s'appelle « Réserver un appel », sans durée", () => {
+    expect(textes.ECRANS.sorties.appel.titre).toBe("Réserver un appel");
+    expect(textes.ECRANS.sorties.appel.texte).not.toMatch(/\d+\s?min/i);
   });
 
   it("le nom public est « Score IA TPE-PME » (H1, titre, définition)", () => {

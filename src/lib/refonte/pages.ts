@@ -99,6 +99,14 @@ export const REFONTE = {
     "landing-qr": "ancienne",
     "porte-formateur": "ancienne",
     "porte-apporteur": "ancienne",
+    // Formulaires et pages isolées (B2, toutes éteintes) :
+    diagnostic: "ancienne",
+    "demande-devis": "ancienne",
+    podcast: "ancienne",
+    "memo-isere": "ancienne",
+    "visibilite-entreprise": "ancienne",
+    "confirmation-newsletter": "ancienne",
+    "questionnaire-barometre": "ancienne",
     // Espaces connectés et données personnelles (B4, toutes éteintes ; pages privées, noindex) :
     portail: "ancienne",
     "espace-ressources": "ancienne",
