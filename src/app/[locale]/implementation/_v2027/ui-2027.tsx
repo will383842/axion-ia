@@ -85,7 +85,7 @@ export function Bande({
   );
 }
 
-/** Bouton « Réserver un appel » : adresse et libellé du registre ; micro-ligne de la maquette. */
+/** Bouton « Réserver un appel » : adresse et libellé du registre ; micro-ligne de la maquette. */
 export function BoutonAppelMp({
   depuis,
   clair = false,
@@ -98,7 +98,7 @@ export function BoutonAppelMp({
   return (
     <>
       <Link
-        className={`btn-p${clair ? "clair" : ""}`}
+        className={clair ? "btn-p clair" : "btn-p"}
         href={`/fr${RDV.href}?depuis=${encodeURIComponent(depuis)}`}
         prefetch={false}
       >
@@ -128,7 +128,7 @@ export function VisuelHero({ children }: { children?: ReactNode }) {
   );
 }
 
-/** Appel final illustré : titre, phrase, bouton, « Nous écrire », illustration de nuit. */
+/** Appel final illustré : titre, phrase, bouton, « Nous écrire », illustration de nuit. */
 export function AppelFinal({
   titre,
   depuis,
@@ -146,7 +146,7 @@ export function AppelFinal({
         <div className="actions">
           <BoutonAppelMp depuis={depuis} clair />
           <Link className="l lien-f" href="/fr/contact" prefetch={false}>
-            Une question ? Nous écrire
+            Une question ? Nous écrire
           </Link>
         </div>
         {liens ? (
@@ -188,7 +188,7 @@ export function Maj() {
   );
 }
 
-/** Bulle « ? » décorative à gauche de la FAQ. */
+/** Bulle « ? » décorative à gauche de la FAQ. */
 export function BulleQuestion() {
   return (
     <div className="mp-qv" aria-hidden="true">
@@ -212,7 +212,7 @@ export function BulleQuestion() {
 
 /**
  * FAQ visible = FAQPage (même liste). `<details name>` natif. `lienDevis` : dans la dernière réponse, les mots
- * « demande de devis » deviennent un lien (le JSON-LD garde le texte seul).
+ * « demande de devis » deviennent un lien (le JSON-LD garde le texte seul).
  */
 export function FaqMp({
   id,

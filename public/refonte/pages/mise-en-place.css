@@ -596,3 +596,43 @@
     border: 0;
   }
 }
+/* FAQ : le repliable téléphone ne porte pas la carte des questions (≥ 600 px) ; ses questions gardent l'écart de la maquette */
+@media (min-width: 600px) {@supports selector(::details-content) {.p27 .mp-faq details.tel-pli {background: none;border: 0;border-radius: 0;margin-top: 0;}.p27 .mp-faq details.tel-pli::details-content {display: grid;gap: 12px;}}}
+.p27 .h1 .soul{padding-bottom:.2em}
+/* Appel final au téléphone (maquette du 19/12) : écran plein, bouton pleine largeur, liens secondaires repliés */
+@media (max-width: 767px) {.p27 .nuit .liens {display: none;}.p27 .nuit img.fen {aspect-ratio: 390/200;}.p27 .nuit .actions {width: 100%;}.p27 .nuit .btn-p {width: 100%;justify-content: center;}}
+@media (max-width: 430px) {.p27 #appel-final {min-height: 100svh;display: flex;flex-direction: column;justify-content: center;}.p27 .nuit .actions a.lien-f {display: none !important;}}
+
+.p27 svg .ac { fill: var(--ac, var(--color-pep-safran)); stroke: none; }
+
+/* Pastilles des carrousels mobiles (la maquette les pose en JavaScript) : marqueurs de défilement CSS, là où le navigateur les connaît. */
+@media (max-width: 599px) {
+  /* Navigateur sans marqueurs de défilement : règles ignorées, pas de pastilles. */
+  .p27 .tel-c:not(.mp-voisines) {
+    scroll-marker-group: after;
+  }
+  .p27 .tel-c:not(.mp-voisines)::scroll-marker-group {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding-bottom: 6px;
+  }
+  .p27 .tel-c:not(.mp-voisines) > *::scroll-marker {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-terracotta-deep);
+    opacity: 0.3;
+  }
+  .p27 .tel-c:not(.mp-voisines) > *::scroll-marker:target-current {
+    opacity: 1;
+    width: 22px;
+    border-radius: 4px;
+  }
+}
+
+/* Trait ondulé du h1 (héros) : plus épais, au plus près de la maquette. */
+.p27 .mp-hero .h1 .soul svg path {
+  stroke-width: 4px;
+}

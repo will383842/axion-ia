@@ -115,7 +115,9 @@ test.describe("Simulateur de gains v2027, aperçu allumé", () => {
       );
       expect(deborde).toBe(false);
 
-      const petits = await page.evaluate(() => {
+      // Plancher : 16 px au téléphone (≤ 767 px, la feuille impose 1 rem) ; au-delà, légendes et mentions de la charte (14 px au moins).
+      const plancher = t.width <= 767 ? 16 : 14;
+      const petits = await page.evaluate((plancher) => {
         const trop: string[] = [];
         for (const el of document.querySelectorAll<HTMLElement>(
           ".p27 :is(p,li,a,span,b,summary,small,label,button,dt,dd,figcaption)",
@@ -127,10 +129,10 @@ test.describe("Simulateur de gains v2027, aperçu allumé", () => {
           );
           if (!aTexte) continue;
           const px = parseFloat(getComputedStyle(el).fontSize);
-          if (px < 16) trop.push(`${el.tagName}.${el.className} ${px}px`);
+          if (px < plancher) trop.push(`${el.tagName}.${el.className} ${px}px`);
         }
         return trop.slice(0, 5);
-      });
+      }, plancher);
       expect(petits).toEqual([]);
 
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -168,13 +170,21 @@ test.describe("Simulateur de gains v2027, aperçu allumé", () => {
     });
   }
 
-  test("l'outil réel est dans le premier écran du téléphone et répond (première question visible)", async ({
+  test("premier écran du téléphone : l'aperçu de la maquette (1re question) puis, au premier choix, l'outil réel s'ouvre et répond", async ({
     page,
   }) => {
     await servirFeuillesRefonte(page);
     await activerApercu(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fr/roi");
+    // Maquette : le premier écran montre l'aperçu des questions ; l'outil réel reste replié (display:none) jusqu'au premier choix.
+    const demo = page.locator("#simulateur ~ .s-demo");
+    await expect(demo).toBeVisible();
+    const bd = await demo.boundingBox();
+    expect(bd && bd.y < 844, "l'aperçu commence dans le premier écran").toBe(true);
+    await expect(page.locator("#simulateur .sim-scope")).toBeHidden();
+    // Le premier choix de l'aperçu (lien vers #simulateur) ouvre l'outil réel, déjà dans l'écran.
+    await demo.locator(".s-choix a").first().click();
     const outil = page.locator("#simulateur .sim-scope");
     await expect(outil).toBeVisible();
     const b = await outil.boundingBox();
