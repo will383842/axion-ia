@@ -57,6 +57,8 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
       "src/server/content-gen/providers/blog-claude-ledger.ts",
       "src/server/content-gen/plan-365/plan-365-io.ts",
       "src/server/seo-pilotage/alertes/tache.ts",
+      // F159 : plafond de coût PAR JOB (cumul d'un seul job avant un appel payant), pas un chiffre affiché.
+      "src/server/content-gen/providers/plafond-job.ts",
     ],
   },
   {

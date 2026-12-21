@@ -90,7 +90,7 @@ describe("réponse courte", () => {
   it("ordre du discours : Journée IA, puis solutions concrètes, formation en dernier ; aucun remboursement", () => {
     const t = reponseCourte(f, { secteurs: [] });
     expect(t).toMatch(
-      /^Camille accompagne les dirigeants de TPE et de PME de Lyon et du Rhône : tout commence par la Journée IA/,
+      /^Camille aide les dirigeants de Lyon et du Rhône à mettre l'IA au travail.*Tout commence par la Journée IA/,
     );
     const dernierExemple = Math.max(
       ...listeExemples(f.slug, 3)
@@ -100,7 +100,8 @@ describe("réponse courte", () => {
     expect(t.indexOf("Journée IA")).toBeLessThan(
       t.indexOf(listeExemples(f.slug, 3).split(/, | et /)[0]!),
     );
-    expect(t.indexOf("formation")).toBeGreaterThan(dernierExemple);
+    // la phrase sur la formation, quand les bornes la permettent, vient après le dernier exemple
+    if (t.includes("formation")) expect(t.indexOf("formation")).toBeGreaterThan(dernierExemple);
     expect(t.length).toBeGreaterThanOrEqual(280);
     expect(t.length).toBeLessThanOrEqual(450);
     expect(t).not.toMatch(/rembours|seuil/i);
@@ -122,14 +123,14 @@ describe("réponse courte", () => {
         { ...f, ville: villeLongue, departement: "78", slug },
         {
           secteurs: [
-            { nom: "Artisans du bâtiment" },
-            { nom: "Négoce de matériaux" },
-            { nom: "Transport routier" },
+            { nom: "Artisanat du bâtiment (plomberie, électricité, menuiserie)" },
+            { nom: "Commerce de gros et négoce" },
+            { nom: "Transport et logistique" },
           ] as never,
         },
       );
       expect(t.length).toBeLessThanOrEqual(450);
-      expect(t).toMatch(/artisans du bâtiment/);
+      expect(t).toMatch(/connaît notamment l'artisanat du bâtiment/);
       const sans = reponseCourte(
         { ...f, ville: villeLongue, departement: "78", slug },
         { secteurs: [] },

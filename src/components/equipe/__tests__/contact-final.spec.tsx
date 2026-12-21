@@ -73,7 +73,7 @@ function rendre() {
 const LEGALE = "Les collaborateurs d'Axion-IA.com exercent sous leur propre statut professionnel.";
 
 describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => {
-  it("un bouton (haut, bas) au même href ; la barre fixe du téléphone est celle du haut", () => {
+  it("un bouton (haut, bas) au même href ; la barre collante du téléphone porte le même bouton", () => {
     const { container } = rendre();
     const bouton = (zone: string) =>
       container.querySelector(`a[data-cta$="${zone}-contact"]`)?.getAttribute("href");
@@ -81,12 +81,14 @@ describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => 
     expect(haut).toBe("/equipe/camille-lyon/contact");
     expect(bouton("cta")).toBe(haut);
     expect(container.querySelector('a[data-cta$="-appel"]')).toBeNull();
-    // Maquettes : sous 600 px, les boutons du héros deviennent la barre fixe en bas de l'écran (CSS seul) ;
-    // il n'y a plus de troisième paire de boutons.
-    expect(container.querySelector('a[data-cta*="-barre-"]')).toBeNull();
+    // Sous 600 px, le bouton du héros reste DANS le flux (il ne recouvre plus le texte) ; la barre collante
+    // « Écrire à X » n'apparaît qu'après le héros et s'efface sur le bandeau final (CSS seule).
+    const barre = container.querySelector('nav[aria-label="Écrire à Camille"]');
+    expect(barre).not.toBeNull();
+    expect(barre?.querySelector("a")?.getAttribute("href")).toBe(haut);
     expect(container.querySelector('nav[aria-label="Contacter Axion-IA.com"]')).toBeNull();
     const css = container.querySelector("style")?.textContent ?? "";
-    expect(css).toMatch(/@media\(max-width:599px\)\{\.fv4 \.hero \.actions\{position:fixed;/);
+    expect(css).not.toMatch(/\.fv4 \.hero \.actions\{position:fixed/);
   });
 
   it("bandeau final : « Écrire à X », encart citation de la fiche", () => {

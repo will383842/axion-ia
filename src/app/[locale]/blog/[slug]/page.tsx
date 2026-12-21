@@ -815,7 +815,7 @@ export default async function BlogArticle({ params }: Props) {
           !photoHeroOk ? (
             // Nouvel article : illustration de rubrique (PNG 1200 × 675 déjà dimensionné, en cache).
             <figure className="m-0">
-              <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
+              <div className="border-border/60 shadow-card relative aspect-[16/9] w-full overflow-hidden rounded-2xl border">
                 <Image
                   src={urlIllustrationArticle(view.categorySlug)}
                   alt={altIllustrationParCategorie(view.categorySlug)}
@@ -829,7 +829,7 @@ export default async function BlogArticle({ params }: Props) {
             </figure>
           ) : view.featuredImage ? (
             <figure className="m-0">
-              <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
+              <div className="border-border/60 shadow-card relative aspect-[16/9] w-full overflow-hidden rounded-2xl border">
                 <Image
                   src={
                     estUrlPhotoUnsplash(view.featuredImage)

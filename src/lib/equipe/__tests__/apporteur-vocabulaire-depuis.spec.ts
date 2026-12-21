@@ -17,7 +17,6 @@ import {
   META_V3_MIN,
   titreSeoV3,
 } from "../titre-meta-v3";
-import { libelleRole } from "../libelle-role";
 
 const D = new Date("2026-11-01T10:00:00Z");
 const INTERDITS_PUBLIC =
@@ -84,7 +83,7 @@ describe("fiche d'un apporteur : le jobTitle n'est jamais public", () => {
   });
 
   it("sous-titre : la mention « depuis », accordée", () => {
-    expect(contenu.sousTitre).toBe("Collaboratrice d'Axion-IA.com depuis décembre 2026");
+    expect(contenu.sousTitre).toBe("Dans l'équipe depuis décembre 2026");
     // Accord neutre : les deux formes, jamais « du réseau ».
     const neutre = ficheDepuisMembre(
       membre({
@@ -95,9 +94,8 @@ describe("fiche d'un apporteur : le jobTitle n'est jamais public", () => {
       }),
       { arriveeLe: CONTRESIGNE },
     );
-    expect(neutre.contenu.sousTitre).toBe(
-      "Collaboratrice ou collaborateur d'Axion-IA.com depuis décembre 2026",
-    );
+    // Même texte aux trois accords : aucun accord à rater.
+    expect(neutre.contenu.sousTitre).toBe("Dans l'équipe depuis décembre 2026");
   });
 
   it("aucun mot interdit dans le titre, la méta, le sous-titre, l'identité ni le JSON-LD", () => {
@@ -138,8 +136,8 @@ describe("mention « depuis » : seulement si contresigné", () => {
   it("sans contresignature : rien (ni sous-titre daté, ni startDate, ni mois dans la méta)", () => {
     const { fiche, contenu } = ficheDepuisMembre(membre());
     expect(contenu.v2?.arrivee).toBeUndefined();
-    expect(contenu.sousTitre).toBe(libelleRole(fichePublique(fiche)!));
-    expect(contenu.metaDescription).not.toMatch(/depuis/);
+    expect(contenu.sousTitre).toBe("");
+    expect(contenu.metaDescription).not.toMatch(/depuis [a-zéû]+ \d{4}/);
     const jsonld = JSON.stringify(buildGrapheCollaborateur(fichePublique(fiche)!, contenu));
     expect(jsonld).not.toContain("startDate");
   });
@@ -154,7 +152,7 @@ describe("mention « depuis » : seulement si contresigné", () => {
       citySlug: THOMAS_V2.ville.toLowerCase(),
     });
     const { contenu } = ficheDepuisMembre(m, { arriveeLe: CONTRESIGNE });
-    expect(contenu.sousTitre).toBe("Collaborateur d'Axion-IA.com depuis décembre 2026");
+    expect(contenu.sousTitre).toBe("Dans l'équipe depuis décembre 2026");
   });
 
   it("bord de mois : le 1er à 00 h 30 Paris reste le mois suivant", () => {

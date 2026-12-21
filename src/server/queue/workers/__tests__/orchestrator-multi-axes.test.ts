@@ -384,6 +384,16 @@ describe("multi-axes — sans ville choisie : plus de top-200 automatique", () =
     );
   }
 
+  it("chaque job de campagne porte plafondJobUsd = 3 $ (au plus N × 3 $)", async () => {
+    campaignFindManyMock.mockResolvedValue([makeCampaign({})]);
+    await getProcessor()(MOCK_JOB);
+    expect(contentGenJobCreateMock).toHaveBeenCalled();
+    for (const c of contentGenJobCreateMock.mock.calls) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect((c[0] as any).data.inputPayload.plafondJobUsd).toBe(3);
+    }
+  });
+
   it("sans ville et mix { local: 100 } → jamais l'intention local", async () => {
     campaignFindManyMock.mockResolvedValue([
       makeCampaign({

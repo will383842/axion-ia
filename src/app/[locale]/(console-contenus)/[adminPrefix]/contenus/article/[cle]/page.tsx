@@ -215,7 +215,7 @@ export default async function PageFiche({
   const ecrit = peutEcrire(session?.user?.role ?? null);
   // Gabarits éteints : pas de <h1> de gabarit, la fiche pose le sien.
   const h1 = !gabaritsV2Actifs();
-  const peutDecider = fiche.genre === "j" && ecrit && fiche.statutRelecture === "pending";
+  const peutDecider = fiche.genre === "j" && ecrit && fiche.aRelire;
 
   return (
     <Cadre adminPrefix={adminPrefix} actif={fiche.genre === "a" ? "publies" : "relire"}>
@@ -238,7 +238,7 @@ export default async function PageFiche({
         {peutDecider && fiche.genre === "j" ? (
           <Actions adminPrefix={adminPrefix} cle={cleLue} empreinte={fiche.empreinte} />
         ) : null}
-        {fiche.genre === "j" && fiche.statutRelecture !== "pending" ? (
+        {fiche.genre === "j" && !fiche.aRelire ? (
           <p className="cc-meta">{libelleRelecture(fiche.statutRelecture)}</p>
         ) : null}
         <ApercuSite
