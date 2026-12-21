@@ -1,0 +1,18 @@
+/*
+ * Espace apporteur : en-tête du téléphone, texte agrandi à 200 % (WCAG 1.4.4).
+ * La barre du haut a une hauteur fixe (h-14) et ses deux groupes ne peuvent pas rétrécir : à 390 px et texte à
+ * 200 %, la marque et « Quitter » ne tiennent plus sur une ligne et « Quitter » sortait de l'écran. Ici, la barre
+ * peut passer sur deux lignes (la marque d'abord, le groupe de droite dessous) : rien n'est rogné ni hors écran.
+ * Posé en feuille de style, SANS toucher au HTML de `EspaceCadre` (instantané `espace-cadre-avant-ds2.html`).
+ * Cette feuille n'est chargée que par la coquille `/apporteur` : elle ne touche ni le site ni la console.
+ * À taille de texte normale la barre garde exactement 56 px.
+ */
+header.h-14[class*="bg-mocha"] {
+  height: auto;
+  min-height: 3.5rem;
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+}
+header.h-14[class*="bg-mocha"] > :last-child {
+  margin-left: auto;
+}
