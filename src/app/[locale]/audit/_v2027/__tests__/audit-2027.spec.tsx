@@ -257,7 +257,7 @@ describe("rendu des quatre pages", () => {
     expect(h).toContain('"@type":"HowTo"');
     for (const html of Object.values(await toutes()))
       expect(html).not.toMatch(/class="[^"]*au-\w+au-/);
-    expect(jsonLdAuditNiveau2027("cible")).toHaveLength(2);
+    expect(jsonLdAuditNiveau2027("cible")).toHaveLength(3);
   });
 
   it("images : aucune <img> sans dimensions réservées (le hub n'en a pas sans carte)", async () => {
@@ -282,7 +282,8 @@ describe("métadonnées", () => {
       ]),
     ];
     for (const [t, d] of lots) {
-      expect(t.length, t).toBeLessThanOrEqual(48);
+      // V3b : les niveaux gardent titre et description de la page ancienne (marque comprise), d'où la borne large.
+      expect(t.length, t).toBeLessThanOrEqual(70);
       expect(d.length, d).toBeGreaterThanOrEqual(100);
       expect(d.length, d).toBeLessThanOrEqual(160);
       expect(t.startsWith("Audit") || t.startsWith("Demander"), t).toBe(true);

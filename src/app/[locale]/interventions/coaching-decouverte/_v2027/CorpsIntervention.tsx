@@ -7,6 +7,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Maillage2027 } from "@/components/pages-2027/maillage/Maillage2027";
+import { getIndexableRegions } from "@/content/regions";
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
@@ -34,6 +36,22 @@ const IMAGES = {
 
 /** Remplace `{prix}` par le prix public de la Journée IA (aucun montant écrit dans les textes). */
 export const avecPrix = (t: string): string => t.replaceAll("{prix}", PRIX_JOURNEE_IA);
+
+/** Pages d'intervention voisines (liens de l'ancienne page, gardés) ; l'audit en dernier. */
+const VOISINES: ReadonlyArray<{ slug: ConfigIntervention["slug"]; href: string; nom: string }> = [
+  {
+    slug: "coaching-decouverte",
+    href: "/fr/interventions/coaching-decouverte",
+    nom: "Coaching découverte",
+  },
+  { slug: "individuel", href: "/fr/interventions/individuel", nom: "Coaching individuel" },
+  { slug: "dirigeants", href: "/fr/interventions/dirigeants", nom: "Coaching pour dirigeants" },
+  {
+    slug: "dirigeant-vision-strategique",
+    href: "/fr/interventions/dirigeant-vision-strategique",
+    nom: "Vision IA stratégique",
+  },
+];
 
 export function CorpsIntervention2027({ config: c }: { config: ConfigIntervention }): ReactNode {
   const faq = c.faq.map((x) => ({ q: x.q, r: avecPrix(x.r) }));
@@ -174,6 +192,15 @@ export function CorpsIntervention2027({ config: c }: { config: ConfigInterventio
           <time dateTime={DATE_MAJ_INTERVENTIONS_ISO}>{DATE_MAJ_INTERVENTIONS_LISIBLE}</time>
         </p>
       </Section>
+
+      <Maillage2027
+        titreLiens="Les autres interventions"
+        liens={[
+          ...VOISINES.filter((v) => v.slug !== c.slug),
+          { href: "/fr/audit", nom: "Commencer par un audit IA" },
+        ]}
+        regions={getIndexableRegions()}
+      />
 
       <BandeauNuit titre={FIN_INTERVENTION.titre} appui={FIN_INTERVENTION.appui}>
         <BoutonAppel depuis={`${c.depuis}-fin`} />

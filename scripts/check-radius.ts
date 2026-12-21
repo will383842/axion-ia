@@ -58,6 +58,8 @@ for (const root of ROOTS) {
     // En-tête et pied v2027 : rayons des maquettes validées par Williams (décision de Will du 08/12/2026).
     if (file.endsWith("nav-2027.css")) continue;
     if (file.endsWith("hub-maquette.css") || file.endsWith("hub-maquette-css.ts")) continue;
+    // Points et petites fiches de la carte de personnes hors du hub : mêmes arrondis que ceux du hub (CARTE-1).
+    if (file.endsWith("carte-personnes-css.ts")) continue;
     // Aperçu « Ma page » de l'espace apporteur : cadre de téléphone (coque 44 px, écran 32 px)
     // dessiné autour de l'iframe mobile. Ce n'est pas un composant du site public mais la
     // silhouette d'un appareil ; la charte Axion-IA.com (cartes 24 à 56 px) prime sur Design.md §5.

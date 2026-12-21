@@ -189,11 +189,11 @@ describe("SEO", () => {
     expect(new Set(titres).size).toBe(titres.length);
   });
 
-  it("index : title ≤ 60, méta 80-160", () => {
+  it("index : title ≤ 60, méta 80-170 (V3b : celles de l’ancienne page)", () => {
     for (const m of [INDEX_FONCTIONS, INDEX_TECHNO]) {
       expect(m.title.length).toBeLessThanOrEqual(60);
       expect(m.description.length).toBeGreaterThanOrEqual(80);
-      expect(m.description.length).toBeLessThanOrEqual(160);
+      expect(m.description.length).toBeLessThanOrEqual(170);
     }
   });
 });

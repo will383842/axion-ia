@@ -51,6 +51,8 @@ import {
   type SourceLue,
 } from "../roles/commun";
 
+/** Reprises au plus d'un tour en pause (`pause_turn`) par appel. */
+export const MAX_REPRISES_PAUSE = 2;
 export const OUTIL_RECHERCHE_CHAINE = "web_search_20260318";
 export const OUTIL_LECTURE_CHAINE = "web_fetch_20260318";
 /** Borne du texte d'une page lue (jetons) : alignée sur la réserve de `estimerCoutMax` (8 000). */
@@ -175,66 +177,86 @@ export function creerAppelModeleChaine(
     // Annulation / plafond du job : la chaîne contourne le routeur, la garde du job est attendue ici.
     await verifierPlafondJob(jobId);
 
-    // 2. Réservation AVANT l'appel : une réservation refusée lève, l'API n'est pas atteinte.
-    const accord = await reserver(
-      {
-        jobId,
-        contentType,
-        role: "text",
-        systemPrompt: requete.system,
-        userPrompt: requete.user,
-        maxTokens: requete.maxTokens,
-        model: modele,
-      } as GenerationRequest,
-      roleBlogDeChaine(role),
-      new Date(),
-      outils.length > 0 ? fraisFixesOutilsUsd(modele, requete) : 0,
-      role,
-    );
-
-    // 3. Appel. Échec : réservation laissée au maximum, sauf clé absente (aucune requête partie).
-    let reponse: ReponseMessages;
-    try {
-      reponse = await appeler({
-        model: modele,
-        max_tokens: requete.maxTokens,
-        // Effort bas : la réflexion adaptative compte dans max_tokens (même réglage que le blog).
-        output_config: { effort: "low" },
-        system: requete.system,
-        messages: [{ role: "user", content: requete.user }],
-        ...(outils.length > 0 ? { tools: outils } : {}),
-      });
-    } catch (err) {
-      if (err instanceof FactCheckClaudeError && err.code === "cle_absente") {
-        await solder(accord.reservation.id, 0, { input: 0, output: 0 });
-      }
-      throw err;
-    }
-
-    // 4. Solde au coût RÉEL. Usage absent : coût non établi, réservation maximale conservée.
-    const usage = reponse.usage;
-    if (
-      !usage ||
-      typeof usage.input_tokens !== "number" ||
-      typeof usage.output_tokens !== "number"
-    ) {
-      throw new FactCheckClaudeError(
-        "Usage absent de la réponse : coût non établi, réservation maximale conservée",
-        "reponse_invalide",
-        undefined,
-        undefined,
-        "usage_absent",
+    // 2-4. Une passe = réservation AVANT l'appel, appel, solde au coût RÉEL. Un tour en pause
+    // (`pause_turn`, outils web) est repris : la réponse partielle est renvoyée au modèle, au plus
+    // MAX_REPRISES_PAUSE fois, chaque reprise réservée et soldée à part.
+    const passe = async (
+      messages: Array<Record<string, unknown>>,
+    ): Promise<{ reponse: ReponseMessages; coutUsd: number }> => {
+      const accord = await reserver(
+        {
+          jobId,
+          contentType,
+          role: "text",
+          systemPrompt: requete.system,
+          userPrompt: requete.user,
+          maxTokens: requete.maxTokens,
+          model: modele,
+        } as GenerationRequest,
+        roleBlogDeChaine(role),
+        new Date(),
+        outils.length > 0 ? fraisFixesOutilsUsd(modele, requete) : 0,
+        role,
       );
+
+      // Appel. Échec : réservation laissée au maximum, sauf clé absente (aucune requête partie).
+      let rep: ReponseMessages;
+      try {
+        rep = await appeler({
+          model: modele,
+          max_tokens: requete.maxTokens,
+          // Effort bas : la réflexion adaptative compte dans max_tokens (même réglage que le blog).
+          output_config: { effort: "low" },
+          system: requete.system,
+          messages,
+          ...(outils.length > 0 ? { tools: outils } : {}),
+        });
+      } catch (err) {
+        if (err instanceof FactCheckClaudeError && err.code === "cle_absente") {
+          await solder(accord.reservation.id, 0, { input: 0, output: 0 });
+        }
+        throw err;
+      }
+
+      // Solde au coût RÉEL. Usage absent : coût non établi, réservation maximale conservée.
+      const usage = rep.usage;
+      if (
+        !usage ||
+        typeof usage.input_tokens !== "number" ||
+        typeof usage.output_tokens !== "number"
+      ) {
+        throw new FactCheckClaudeError(
+          "Usage absent de la réponse : coût non établi, réservation maximale conservée",
+          "reponse_invalide",
+          undefined,
+          undefined,
+          "usage_absent",
+        );
+      }
+      const lecture = usage.cache_read_input_tokens ?? 0;
+      const ecriture = usage.cache_creation_input_tokens ?? 0;
+      const cout =
+        computeCost(modele, usage.input_tokens, usage.output_tokens, lecture, ecriture) +
+        recherchesFacturees(rep) * PRIX_RECHERCHE_USD;
+      await solder(accord.reservation.id, cout, {
+        input: usage.input_tokens + lecture + ecriture,
+        output: usage.output_tokens,
+      });
+      return { reponse: rep, coutUsd: cout };
+    };
+
+    const messages: Array<Record<string, unknown>> = [{ role: "user", content: requete.user }];
+    let { reponse, coutUsd } = await passe(messages);
+    const blocs: Array<ReponseMessages["content"][number]> = [...reponse.content];
+    for (let n = 0; n < MAX_REPRISES_PAUSE && reponse.stop_reason === "pause_turn"; n++) {
+      messages.push({ role: "assistant", content: reponse.content });
+      const suite = await passe(messages);
+      reponse = suite.reponse;
+      coutUsd += suite.coutUsd;
+      blocs.push(...reponse.content);
     }
-    const lecture = usage.cache_read_input_tokens ?? 0;
-    const ecriture = usage.cache_creation_input_tokens ?? 0;
-    const coutUsd =
-      computeCost(modele, usage.input_tokens, usage.output_tokens, lecture, ecriture) +
-      recherchesFacturees(reponse) * PRIX_RECHERCHE_USD;
-    await solder(accord.reservation.id, coutUsd, {
-      input: usage.input_tokens + lecture + ecriture,
-      output: usage.output_tokens,
-    });
+    // Les pages lues et le texte de TOUTES les passes comptent ; l'arrêt est celui de la dernière.
+    reponse = { ...reponse, content: blocs };
 
     const texte = reponse.content
       .filter((b) => b.type === "text" && typeof b.text === "string")

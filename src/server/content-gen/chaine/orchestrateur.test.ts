@@ -258,7 +258,7 @@ describe("lancerContenu : abandons", () => {
     expect(deposes).toHaveLength(0);
   });
 
-  it("correction globale de l'expert : abandon immédiat sans réécriture", async () => {
+  it("correction globale non grave de l'expert : relecture avec avertissement, sans réécriture ni abandon", async () => {
     vi.mocked(critiquerArticle).mockResolvedValue({
       verdict: "reecrire",
       notes: {},
@@ -266,11 +266,17 @@ describe("lancerContenu : abandons", () => {
       corrections: [{ section: "global", probleme: "ordre", attendu: "x" }],
     } as never);
     const { p } = ports(async () => porteOk);
-    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "abandonne", code: "autre" });
+    const r = await lancerContenu(besoin, p);
+    expect(r).toMatchObject({ issue: "a_relire" });
+    expect(r.issue === "a_relire" && r.contenu.correctionsARelire?.[0]).toMatchObject({
+      section: "global",
+      probleme: "ordre",
+      demandeePar: "expert",
+    });
     expect(reecrireSections).not.toHaveBeenCalled();
   });
 
-  it("l'expert demande toujours une réécriture : 2 réécritures puis abandon plafond_atteint", async () => {
+  it("l'expert demande toujours une réécriture : 2 réécritures puis relecture avec ses corrections", async () => {
     vi.mocked(critiquerArticle).mockResolvedValue({
       verdict: "reecrire",
       notes: {},
@@ -283,10 +289,7 @@ describe("lancerContenu : abandons", () => {
       problemes: [],
     } as never);
     const { p } = ports(async () => porteOk);
-    expect(await lancerContenu(besoin, p)).toMatchObject({
-      issue: "abandonne",
-      code: "plafond_atteint",
-    });
+    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "a_relire" });
     expect(reecrireSections).toHaveBeenCalledTimes(2);
   });
 
@@ -598,7 +601,7 @@ describe("lancerContenu : défauts relevés en relecture", () => {
     expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "a_trancher" });
   });
 
-  it("l'abandon pour plafond de réécritures est imputé au rôle demandeur (expert)", async () => {
+  it("le plafond de réécritures atteint sur une demande de l'expert : aucun refus écrit, relecture", async () => {
     vi.mocked(critiquerArticle).mockResolvedValue({
       verdict: "reecrire",
       notes: {},
@@ -612,7 +615,7 @@ describe("lancerContenu : défauts relevés en relecture", () => {
     } as never);
     const { p, refus } = ports(async () => porteOk);
     await lancerContenu(besoin, p);
-    expect(refus).toEqual([{ role: "expert", code: "plafond_atteint" }]);
+    expect(refus).toEqual([]);
   });
 });
 
@@ -922,8 +925,25 @@ describe("lancerRelecture : réécriture par R4 (Q5 : oui par défaut)", () => {
     ]);
   });
 
-  it("deux réécritures au plus : au troisième besoin, abandon plafond_atteint imputé à l'expert", async () => {
+  it("deux réécritures au plus : au troisième besoin (défaut non grave), a_relire, jamais d'abandon (C37d)", async () => {
     vi.mocked(critiquerArticle).mockResolvedValue(critiqueReecrire as never);
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [],
+    } as never);
+    const { p, refus, deposes } = ports(async () => porteOk);
+    expect(await lancerRelecture(depose, p)).toMatchObject({ issue: "a_relire" });
+    expect(reecrireSections).toHaveBeenCalledTimes(2);
+    expect(refus).toEqual([]);
+    expect(deposes).toHaveLength(1);
+  });
+
+  it("deux réécritures au plus : au troisième besoin d'un défaut GRAVE, abandon plafond_atteint imputé à l'expert", async () => {
+    vi.mocked(critiquerArticle).mockResolvedValue({
+      ...critiqueReecrire,
+      corrections: [{ section: 0, probleme: "chiffre_sans_source", attendu: "Retirer" }],
+    } as never);
     vi.mocked(reecrireSections).mockResolvedValue({
       verdict: "redige",
       article,
@@ -938,10 +958,20 @@ describe("lancerRelecture : réécriture par R4 (Q5 : oui par défaut)", () => {
     expect(refus).toEqual([{ role: "expert", code: "plafond_atteint" }]);
   });
 
-  it("correction globale : abandon, jamais de réécriture à l'aveugle", async () => {
+  it("correction globale non grave : a_relire, jamais de réécriture à l'aveugle (C37d)", async () => {
     vi.mocked(critiquerArticle).mockResolvedValue({
       ...critiqueReecrire,
       corrections: [{ section: "global", probleme: "ordre", attendu: "x" }],
+    } as never);
+    const { p } = ports(async () => porteOk);
+    expect(await lancerRelecture(depose, p)).toMatchObject({ issue: "a_relire" });
+    expect(reecrireSections).not.toHaveBeenCalled();
+  });
+
+  it("correction globale GRAVE : abandon, jamais de réécriture à l'aveugle", async () => {
+    vi.mocked(critiquerArticle).mockResolvedValue({
+      ...critiqueReecrire,
+      corrections: [{ section: "global", probleme: "html_interdit", attendu: "x" }],
     } as never);
     const { p } = ports(async () => porteOk);
     expect(await lancerRelecture(depose, p)).toMatchObject({ issue: "abandonne", code: "autre" });
@@ -1518,7 +1548,7 @@ describe("lancerContenu : diagnostic gardé à l'abandon (colonne preuve)", () =
       ...p,
       enregistrerRefus: async (l) => void lignes.push({ preuve: l.preuve }),
     });
-    expect(lignes[0]!.preuve!.length).toBeLessThanOrEqual(4500);
+    expect(lignes[0]!.preuve!.length).toBeLessThanOrEqual(10500);
   });
 
   it("sans diagnostic : aucune preuve inventée", async () => {
@@ -1534,5 +1564,77 @@ describe("lancerContenu : diagnostic gardé à l'abandon (colonne preuve)", () =
       enregistrerRefus: async (l) => void lignes.push(l as never),
     });
     expect(lignes[0]).not.toHaveProperty("preuve");
+  });
+});
+
+describe("lancerRelecture : voie de reprise, défauts non graves (C37d)", () => {
+  const longueur = {
+    section: "global" as const,
+    probleme: "longueur_hors_fourchette",
+    attendu: "Entre 400 et 1200 mots (actuel : 1300)",
+  };
+
+  it("longueur toujours hors fourchette après 2 réécritures : a_relire, jamais plafond_atteint", async () => {
+    vi.mocked(critiquerArticle).mockResolvedValue({
+      verdict: "reecrire",
+      notes: {},
+      codeRefus: null,
+      corrections: [longueur],
+    } as never);
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [longueur],
+    } as never);
+    const { p, deposes } = ports(async () => porteOk);
+    const r = await lancerRelecture(depose, p);
+    expect(r.issue).toBe("a_relire");
+    expect(deposes[0]).toMatchObject({
+      correctionsARelire: [expect.objectContaining({ probleme: "longueur_hors_fourchette" })],
+    });
+  });
+
+  it("repli (article d'avant gardé) sur les corrections de l'expert : critique sautée une fois, a_relire", async () => {
+    const corr = { section: 0, probleme: "trop vague", attendu: "précis" };
+    vi.mocked(critiquerArticle).mockResolvedValue({
+      verdict: "reecrire",
+      notes: {},
+      codeRefus: null,
+      corrections: [corr],
+    } as never);
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "illisible",
+      raison: "Réécriture illisible",
+    } as never);
+    const { p, deposes } = ports(async () => porteOk);
+    const r = await lancerRelecture(depose, p);
+    expect(r.issue).toBe("a_relire");
+    expect(critiquerArticle).toHaveBeenCalledTimes(1);
+    expect(deposes[0]).toMatchObject({
+      correctionsARelire: [expect.objectContaining({ probleme: "trop vague" })],
+    });
+  });
+
+  it("repli quand le demandeur est l'éditeur : va droit à la porte, a_relire", async () => {
+    vi.mocked(editerForme).mockResolvedValue({
+      verdict: "inchange",
+      article,
+      motifRejet: null,
+      renvoiR4: [{ section: 1, probleme: "liste trop longue", attendu: "couper" }],
+      problemesResiduels: [],
+      avertissements: [],
+    } as never);
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "illisible",
+      raison: "Réécriture illisible",
+    } as never);
+    const { p, deposes } = ports(async () => porteOk);
+    const r = await lancerRelecture(depose, p);
+    expect(r.issue).toBe("a_relire");
+    expect(critiquerArticle).toHaveBeenCalledTimes(1);
+    expect(editerForme).toHaveBeenCalledTimes(1);
+    expect(deposes[0]).toMatchObject({
+      correctionsARelire: [expect.objectContaining({ probleme: "liste trop longue" })],
+    });
   });
 });
