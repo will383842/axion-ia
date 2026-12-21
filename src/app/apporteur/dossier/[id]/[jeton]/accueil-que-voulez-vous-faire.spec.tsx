@@ -117,6 +117,7 @@ vi.mock("./DossierEnLigne", () => ({ DossierEnLigne: () => null }));
 vi.mock("./ContratLisible", () => ({ ContratLisible: () => null }));
 
 import Page from "./page";
+import { TEXTES } from "./textes";
 
 const rendre = async (): Promise<string> =>
   renderToStaticMarkup(await Page({ params: Promise.resolve({ id: ID, jeton: "jeton-valide" }) }));
@@ -267,11 +268,12 @@ describe("accueil simplifié (fiches allumées)", () => {
     h.vigilance = true;
     const html = await rendre();
     const encart = html.indexOf('data-encart="sur-le-site"');
-    const alerte = html.indexOf("data-a-faire");
+    const alerte = html.indexOf(TEXTES.signeLigneVigilance);
     const heros = html.indexOf("Une entreprise à nous présenter ?");
     expect(encart).toBeGreaterThan(-1);
     expect(heros).toBeGreaterThan(-1);
-    if (alerte > -1) expect(encart).toBeGreaterThan(alerte);
+    expect(alerte).toBeGreaterThan(-1);
+    expect(encart).toBeGreaterThan(alerte);
     expect(encart).toBeLessThan(heros);
     expect(html.split('data-encart="sur-le-site"')).toHaveLength(2);
   });
