@@ -35,6 +35,7 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 import { fmtDate } from "@/lib/intl";
 import { getPublishedPressReleases } from "@/server/press/queries";
 
+import { PhotosFondateur2027 } from "./PhotosFondateur";
 import {
   ACTIONS_HERO_SALLE,
   ACTIONS_PORTE_PAROLE,
@@ -185,6 +186,8 @@ export async function CorpsPresse2027() {
           ))}
         </ul>
       </Section>
+
+      <PhotosFondateur2027 />
 
       {/* 4. Communiqués : ceux publiés en console, du plus récent au plus ancien */}
       <Section fond="sable" id="communiques" etiquette="t-com">
