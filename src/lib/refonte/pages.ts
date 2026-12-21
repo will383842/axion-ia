@@ -87,6 +87,11 @@ export const REFONTE = {
     "landing-qr": "ancienne",
     "porte-formateur": "ancienne",
     "porte-apporteur": "ancienne",
+    // Lot C4 : écrans à jeton du rendez-vous, communiqué, préférences cookies (toutes éteintes) :
+    "appel-annuler": "ancienne",
+    "appel-reporter": "ancienne",
+    "presse-communique": "ancienne",
+    "preferences-cookies": "ancienne",
   },
 } as const;
 
