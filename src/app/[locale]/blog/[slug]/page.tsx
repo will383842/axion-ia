@@ -736,7 +736,7 @@ export default async function BlogArticle({ params }: Props) {
     const jobGabarit = await chargerJobGabarit(view);
     return (
       <ArticleGabarit
-        gabarit={gabaritPourJob(jobGabarit, dbBodyHtml ?? view.body)}
+        gabarit={gabaritPourJob(jobGabarit, dbBodyHtml ?? view.body, view.title)}
         view={{
           ...view,
           faqItems: faqItemsAffiches,
