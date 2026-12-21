@@ -11,7 +11,15 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { prefixeAdminAttendu } from "@/lib/prefixe-admin";
 import { peutEcrire } from "@/server/auth/habilitations";
-import { approveReview, requestEdits } from "@/server/actions/content-gen/review";
+import {
+  approveReview,
+  approveReviewFormeSeule,
+  requestEdits,
+} from "@/server/actions/content-gen/review";
+import {
+  MOTIF_FORME_MAX,
+  MOTIF_FORME_MIN,
+} from "@/server/content-gen/porte-qualite/derogation-forme";
 import { rafraichirCompteurs } from "../contrat-serveur";
 import { lienFiche, lireCleFiche } from "../liens";
 
@@ -84,6 +92,20 @@ export async function approuverDepuisFiche(formData: FormData): Promise<void> {
   const c = await contexte(formData);
   const empreinte = String(formData.get("empreinteTexte") ?? "");
   await executer(c, (id) => approveReview(id, undefined, empreinte || undefined), "approuve");
+}
+
+/** « Publier quand même » (retenue de forme seule) : motif de 30 à 1 000 caractères, refus lisible. */
+export async function publierQuandMemeDepuisFiche(formData: FormData): Promise<void> {
+  const c = await contexte(formData);
+  const motif = String(formData.get("motif") ?? "").trim();
+  if (motif.length < MOTIF_FORME_MIN || motif.length > MOTIF_FORME_MAX) {
+    versErreur(
+      c.retour,
+      `Le motif est obligatoire : entre ${MOTIF_FORME_MIN} et ${MOTIF_FORME_MAX} caractères.`,
+    );
+  }
+  const empreinte = String(formData.get("empreinteTexte") ?? "");
+  await executer(c, (id) => approveReviewFormeSeule(id, motif, empreinte || undefined), "approuve");
 }
 
 export async function demanderModificationsDepuisFiche(formData: FormData): Promise<void> {

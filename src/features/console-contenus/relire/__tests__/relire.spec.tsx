@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("../actions", () => ({
   approuverDepuisConsole: vi.fn(),
   demanderModifsDepuisConsole: vi.fn(),
+  publierQuandMemeDepuisConsole: vi.fn(),
   ecarterDepuisConsole: vi.fn(),
 }));
 vi.mock("@/components/admin/content-gen/SubmitButton", () => ({
@@ -268,5 +269,42 @@ describe("refus visible sous la fiche concernée (C39)", () => {
       />,
     );
     expect(h).not.toContain('role="alert"');
+  });
+});
+
+describe("« Publier quand même » (retenue de forme seule)", () => {
+  const retenue = (code: string) => ({
+    ...ligne("9", "blog_from_rss", 90),
+    errorMessage: code,
+  });
+  const html = (code: string, peutEcrire = true) =>
+    renderToStaticMarkup(
+      <Liste
+        adminPrefix="adm"
+        fiches={[ficheDepuisLigne(retenue(code))]}
+        seuil={75}
+        maintenant={MAINTENANT}
+        peutEcrire={peutEcrire}
+      />,
+    );
+
+  it("retenue B07 + B11 : un <details> avec motif obligatoire et explication en mots simples", () => {
+    const h = html("porte_a_corriger:B07,B11");
+    expect(h).toContain("Publier quand même");
+    expect(h).toContain("<details");
+    expect(h).toMatch(/name="motif"[^>]*required|required[^>]*name="motif"/);
+    expect(h).toContain("n&#x27;apporte pas assez d&#x27;éléments originaux");
+    expect(h).toContain("pas pour un fait ni un prix");
+  });
+  it("retenue qui touche un autre critère : pas de bouton", () => {
+    expect(html("porte_a_corriger:B03,B11")).not.toContain("Publier quand même");
+  });
+  it("fiche sans retenue ou sans droit d'écrire : pas de bouton", () => {
+    expect(html("porte_a_corriger:B11", false)).not.toContain("Publier quand même");
+    expect(
+      renderToStaticMarkup(
+        <Liste adminPrefix="adm" fiches={FICHES} seuil={75} maintenant={MAINTENANT} peutEcrire />,
+      ),
+    ).not.toContain("Publier quand même");
   });
 });

@@ -1,6 +1,7 @@
 // Lecture et calculs purs de la page « À relire » (lot L2 de F156).
 
-import { libelleRetenuePorte } from "@/server/content-gen/porte-qualite/libelles";
+import { CRITERES_FORME_DEROGEABLES } from "@/server/content-gen/porte-qualite/derogation-forme";
+import { lireCodePorte, libelleRetenuePorte } from "@/server/content-gen/porte-qualite/libelles";
 import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 import { extractJobTitle } from "@/server/content-gen/shared/admin-labels";
 import { familleDe, type Famille } from "../famille";
@@ -40,6 +41,20 @@ export interface FicheARelire {
   readonly empreinte: string | null;
   /** « Retenu par la porte qualité : … » ; `null` si la porte n'a rien retenu. */
   readonly retenuePorte: string | null;
+  /**
+   * Critères de la retenue quand ils sont TOUS dans la liste dérogeable (forme seule possible) ;
+   * l'action tranche pour de bon (B11 peut venir d'un manque de fond). Absent : « Publier quand même » masqué.
+   */
+  readonly retenueForme?: ReadonlyArray<string>;
+}
+
+/** Critères d'une retenue « de forme seule possible », ou `undefined`. */
+export function criteresRetenueForme(
+  errorMessage: string | null | undefined,
+): string[] | undefined {
+  const lu = lireCodePorte(errorMessage);
+  if (!lu || lu.origine !== "publication" || lu.ids.length === 0) return undefined;
+  return lu.ids.every((i) => CRITERES_FORME_DEROGEABLES.includes(i)) ? [...lu.ids] : undefined;
 }
 
 /** Un job `needs_review` tel que la page le lit (voir `filtreARelire()`). */
@@ -68,6 +83,9 @@ export function ficheDepuisLigne(l: LigneBrute): FicheARelire {
     creeLe: l.completedAt ?? l.createdAt,
     empreinte: empreinteSortie(l.outputJsonRaw),
     retenuePorte: libelleRetenuePorte(l.errorMessage),
+    ...(criteresRetenueForme(l.errorMessage)
+      ? { retenueForme: criteresRetenueForme(l.errorMessage)! }
+      : {}),
   };
 }
 

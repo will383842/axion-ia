@@ -18,6 +18,7 @@ import { chargerTypeContenu, loadBlogArticleForView } from "@/server/content-gen
 import type { BlogArticleView } from "@/server/content-gen/blog/loader";
 import { resolveArticleRoute } from "@/server/content-gen/blog/resolve-article-route";
 import { gabaritPourJob, type GabaritArticle } from "@/server/content-gen/blog/gabarits";
+import { criteresRetenueForme } from "../relire/donnees";
 import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 import { chapoDeRepli } from "@/server/content-gen/shared/sources-et-chapo";
 import type { TocItem } from "@/components/seo/ArticleTOC";
@@ -53,6 +54,8 @@ export interface FicheARelire extends ApercuCommun {
   readonly aRelire: boolean;
   /** Empreinte du texte affiché, renvoyée telle quelle à `approveReview`. */
   readonly empreinte: string | null;
+  /** Critères de la retenue de la porte si tous dérogeables (forme seule possible) ; sinon absent. */
+  readonly retenueForme?: ReadonlyArray<string>;
 }
 
 export interface FichePrevue {
@@ -176,10 +179,12 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
       inputPayload: true,
       createdAt: true,
       outputJsonRaw: true,
+      errorMessage: true,
       reviewQueue: { select: { id: true, status: true } },
     },
   });
   if (!job) return null;
+  const retenueForme = criteresRetenueForme(job.errorMessage);
   const vue = vueDepuisJob(job.outputJsonRaw, job);
   return {
     genre: "j",
@@ -195,5 +200,6 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
     statutRelecture: job.reviewQueue?.status ?? null,
     aRelire: estARelire({ jobStatus: job.status, reviewStatus: job.reviewQueue?.status ?? null }),
     empreinte: empreinteSortie(job.outputJsonRaw),
+    ...(retenueForme ? { retenueForme } : {}),
   };
 }

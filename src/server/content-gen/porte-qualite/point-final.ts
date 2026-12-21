@@ -19,6 +19,11 @@ import { factCheckClaudePasse } from "../fact-check/fact-check-claude-drapeau";
 import { derogationReservesValide, resumeDerogation } from "../fact-check/derogation-reserves";
 import { CLE_COUPE_CIRCUIT } from "./coupe-circuit";
 import {
+  analyserFormeSeule,
+  derogationFormeValide,
+  resumeDerogationForme,
+} from "./derogation-forme";
+import {
   contenuDepuisSortie,
   contexteDepuisEnv,
   ligneDepuisVerdict,
@@ -145,6 +150,8 @@ export function evaluerDerogationHumaine(
   verdict: VerdictPorte,
   sortie: unknown,
   validePar?: string | null,
+  /** Texte et contexte jugés : permet d'honorer « Publier quand même » (retenue de forme seule). */
+  forme?: { readonly contenu: ContenuPorte; readonly contexte: ContextePorte },
 ): ResultatDerogation {
   const refus = (r: string): ResultatDerogation => ({ accordee: false, refus: r });
   if (verdict.verdict === "publiable") return refus("verdict déjà publiable : pas de dérogation");
@@ -155,11 +162,31 @@ export function evaluerDerogationHumaine(
     return refus("vérification des faits absente ou non réussie");
   }
   const echecs = verdict.criteres.filter((c) => c.statut === "echec").map((c) => c.id);
-  if (echecs.length > 0) return refus(`critère(s) en échec : ${echecs.join(", ")}`);
+  // « Publier quand même » : le marqueur est valide (auteur, motif, texte inchangé) ET l'analyse,
+  // REJOUÉE ici sur le texte actuel, dit encore « forme seule » avec des critères que la personne a vus.
+  let formeOk: ReturnType<typeof derogationFormeValide> = null;
+  let criteresForme: ReadonlyArray<string> = [];
+  if (echecs.length > 0) {
+    const marque = forme ? derogationFormeValide(sortie, validePar) : null;
+    const analyse =
+      marque && forme ? analyserFormeSeule(verdict, forme.contenu, forme.contexte) : null;
+    if (
+      !marque ||
+      !analyse ||
+      !analyse.seule ||
+      analyse.criteres.some((c) => !marque.criteres.includes(c))
+    ) {
+      return refus(`critère(s) en échec : ${echecs.join(", ")}`);
+    }
+    formeOk = marque;
+    criteresForme = analyse.criteres;
+  }
   const absents = new Set(verdict.criteresAbsents);
   const ecrits = new Set(verdict.criteres.map((c) => c.id));
   const autres = verdict.motifs.filter(
-    (m) => m.statut !== "non_evalue" || !absents.has(m.id) || ecrits.has(m.id),
+    (m) =>
+      !criteresForme.includes(m.id) &&
+      (m.statut !== "non_evalue" || !absents.has(m.id) || ecrits.has(m.id)),
   );
   if (autres.length > 0) {
     return refus(`motif(s) non dérogeables : ${autres.map((m) => m.id).join(", ")}`);
@@ -169,14 +196,16 @@ export function evaluerDerogationHumaine(
     return refus("seuil de blocage ou note illisible");
   }
   if (verdict.note < seuil) return refus(`note ${verdict.note} sous le seuil de blocage ${seuil}`);
-  const tolerees = verdict.motifs.map((m) => m.id);
+  const tolerees = verdict.motifs.map((m) => m.id).filter((id) => !criteresForme.includes(id));
   return {
     accordee: true,
-    criteresTolerees: tolerees,
+    criteresTolerees: [...criteresForme, ...tolerees],
     motif:
-      (reserves
-        ? `${resumeDerogation(reserves)}. Aucun critère en échec, note ${verdict.note} ≥ ${seuil}`
-        : `Validé par un humain, faits vérifiés, aucun critère en échec, note ${verdict.note} ≥ ${seuil}`) +
+      (formeOk
+        ? `${resumeDerogationForme(formeOk)}. Faits vérifiés, retenue de forme seule, note ${verdict.note} ≥ ${seuil}`
+        : reserves
+          ? `${resumeDerogation(reserves)}. Aucun critère en échec, note ${verdict.note} ≥ ${seuil}`
+          : `Validé par un humain, faits vérifiés, aucun critère en échec, note ${verdict.note} ≥ ${seuil}`) +
       (tolerees.length > 0
         ? `. Critères jamais écrits au registre : ${tolerees.join(", ")}.`
         : ". Aucun critère manquant ; note sous le seuil de publication seulement."),
@@ -297,7 +326,7 @@ export async function appliquerPointFinal(
     const validePar = typeof entree.validePar === "string" ? entree.validePar.trim() : "";
     const derogation =
       validePar !== "" && reglagesLisibles && verdict.verdict !== "publiable"
-        ? evaluerDerogationHumaine(verdict, entree.sortie, validePar)
+        ? evaluerDerogationHumaine(verdict, entree.sortie, validePar, { contenu, contexte })
         : null;
     const accordee = derogation !== null && derogation.accordee ? derogation : null;
     // Dérogation « malgré les réserves » : consignée au verdict même quand la porte dit « publiable »
