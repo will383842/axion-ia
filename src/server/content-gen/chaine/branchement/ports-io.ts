@@ -39,6 +39,7 @@ import type {
 } from "../orchestrateur";
 import type { EntreePorte, ResultatAppelPorte, SortiePorte } from "../contrat-porte";
 import type { ArticleRedige } from "../roles/redacteur";
+import { leverBlocageJour, signalerBlocageJour } from "../../alertes-budget";
 import {
   depenseDuJourParisUsd,
   plafondJourUsdEffectif,
@@ -351,12 +352,17 @@ async function relireReprise(jobId: string): Promise<RepriseApresEcriture | null
 
 /** R4 — plafonds testés avant la première écriture : motif d'un report, sinon `null`. */
 async function verifierAvantEcriture(): Promise<string | null> {
-  const jour = await verifierPlafondJour(
-    () => depenseDuJourParisUsd(),
-    await plafondJourUsdEffectif(process.env),
-    false,
-  );
-  if (jour.retenu) return jour.message;
+  const plafondJour = await plafondJourUsdEffectif(process.env);
+  const jour = await verifierPlafondJour(() => depenseDuJourParisUsd(), plafondJour, false);
+  if (jour.retenu) {
+    // C33 — dit qu'un budget bloque (une alerte par jour et par budget) ; ne change pas le report.
+    await signalerBlocageJour(jour.motif, plafondJour, () => depenseDuJourParisUsd()).catch(
+      () => undefined,
+    );
+    return jour.message;
+  }
+  // C33 — le plafond du jour laisse passer : efface la bannière « bloqué » (sans écriture si absente).
+  await leverBlocageJour().catch(() => undefined);
   try {
     const vue = await lireVueCoupeCircuitIo();
     if (vue.interrupteurActif && vue.etat.etat === "ok" && vue.etat.valeur.actif) {

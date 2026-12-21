@@ -75,7 +75,9 @@ async function ouvrir(page: Page, chemin: string): Promise<void> {
   await refuserCookies(page);
   const r = await page.goto(ap.lien + chemin, { waitUntil: "domcontentloaded" });
   expect(r?.status(), chemin || "/").toBe(200);
-  await expect(page.locator("main, body").first()).toContainText("AXION", { timeout: 60_000 });
+  await expect(page.locator("main, body").first()).toContainText(/AXION|Axion-IA\.com/i, {
+    timeout: 60_000,
+  });
 }
 
 /** Largeur de défilement du document moins sa largeur visible : 0 = aucun défilement horizontal. */

@@ -25,6 +25,7 @@ const input = {
   targetSearchIntent: "informational",
   targetAudienceSize: "PME",
   rssItemTitle: "Nouvelle règle européenne sur l'IA",
+  rssItemLink: "https://www.example.org/actualite/regle-europeenne-ia",
 } as unknown as GeneratorBaseInput;
 
 const META_DESC =
@@ -38,7 +39,7 @@ function corps(premier: string, apports: string): string {
     premier,
     `<h2>Ce que dit la règle</h2><p>${mots(110)}</p>`,
     `<h2>Ce que ça change pour vous</h2><p>${mots(110)}</p>${apports}`,
-    `<h2>Notre recommandation</h2><p>${mots(110)}</p>`,
+    `<h2>Notre recommandation</h2><p>${mots(110)} <a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006900000">Légifrance</a></p>`,
     `<h2>Ce que ça change pour votre organisation</h2><p>${mots(60)}</p>`,
   ].join("\n");
 }

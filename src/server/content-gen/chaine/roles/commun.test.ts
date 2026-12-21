@@ -139,7 +139,14 @@ describe("lireJson", () => {
   it("refuse un JSON invalide ou hors schéma, sans lever", () => {
     expect(lireJson("pas du json", schema).ok).toBe(false);
     expect(lireJson('{"a":"x"}', schema).ok).toBe(false);
-    expect(lireJson('{"a":1,"b":2}', schema).ok).toBe(false);
+    expect(lireJson('{"a":1}x{', schema).ok).toBe(true);
+  });
+  it("retire une clé en trop (forme) et la note, sans refuser", () => {
+    expect(lireJson('{"a":1,"b":2}', schema)).toEqual({
+      ok: true,
+      valeur: { a: 1 },
+      formeCorrigee: ["b : clé en trop retirée"],
+    });
   });
 });
 

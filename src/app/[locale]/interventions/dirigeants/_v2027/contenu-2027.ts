@@ -11,7 +11,7 @@ export const CONFIG_DIRIGEANTS: ConfigIntervention = {
   chemin: "/interventions/dirigeants",
   doublonDeUnAUn: true,
   depuis: "interventions-dirigeants",
-  objet: "dirigeant-vision-strategique",
+  objet: "dirigeants",
   nomFil: "Dirigeants",
   chip: "Coaching IA · Dirigeants",
   h1: { avant: "Coaching IA pour dirigeants : ", accent: "pilotez", apres: ", ne subissez plus" },
@@ -55,7 +55,7 @@ export const CONFIG_DIRIGEANTS: ConfigIntervention = {
       r: "Le coaching est sur devis. Un échange gratuit et sans engagement permet de cadrer votre besoin avant tout devis.",
     },
   ],
-  titreMeta: "Coaching IA pour dirigeants, en tête-à-tête · Axion-IA.com",
+  titreMeta: "Interventions dirigeants · 1-to-1 stratégique · Axion-IA.com",
   description:
-    "Coaching IA pour dirigeants : une journée en tête-à-tête pour classer les leviers IA de votre secteur et repartir avec une note de cadrage. Sur devis.",
+    "Une journée 1-to-1 dédiée au dirigeant : Vision IA stratégique — panorama de votre secteur, leviers hiérarchisés, note de cadrage. Pour un seul dirigeant, pas un comité.",
 };

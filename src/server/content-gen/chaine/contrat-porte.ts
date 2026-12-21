@@ -113,6 +113,11 @@ export interface EntreePorte {
   readonly metaTitreImpose?: string;
   readonly metaTitreBrief?: string;
   readonly metaDescription: string;
+  /**
+   * Point clé de la page (B11 : 5 mots au moins). La chaîne n'en rédige pas à part : il est tiré de
+   * la réponse directe (`pointCleDepuis`), jamais inventé.
+   */
+  readonly pointCle?: string;
   readonly corps: string;
   readonly dossierPreuves: readonly FaitPreuve[];
   readonly brief: BriefPorte;
@@ -121,6 +126,21 @@ export interface EntreePorte {
    * porte, § 5.1). La tentative en cours vaut `reecrituresFaites + 1`.
    */
   readonly reecrituresFaites: number;
+}
+
+/**
+ * Point clé tiré de la réponse directe : sa première phrase si elle compte 5 mots ou plus, sinon la
+ * réponse entière. Aucun mot ajouté ; `undefined` si la réponse directe est vide.
+ */
+export function pointCleDepuis(directAnswer: string): string | undefined {
+  const texte = directAnswer
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (texte === "") return undefined;
+  const premiere = /^.+?[.!?](?=\s|$)/.exec(texte)?.[0]?.trim();
+  const mots = (t: string) => t.split(/\s+/).filter(Boolean).length;
+  return premiere !== undefined && mots(premiere) >= 5 ? premiere : texte;
 }
 
 // ─── Réponse de la porte (porte → chaîne) ────────────────────────────────────
@@ -519,4 +539,20 @@ export function actionApresVerdict(sortie: SortiePorte, etat: EtatCycle): Action
       })),
     ),
   };
+}
+
+/**
+ * Lot porte : les échecs bloquants du verdict, SEULEMENT s'ils sont tous « corrigeables » (réponse
+ * directe, complétude, maillage, appels à l'action…) et qu'aucun critère n'est non évalué. Un dur ou
+ * un dérogeable (sources, faits, doctrine, marque…) rend `null` : le refus reste strict.
+ */
+export function defautsCorrigeablesSeuls(sortie: SortiePorte): ResultatCritere[] | null {
+  const defauts = defautsPourDecider(sortie);
+  if (defauts.some((d) => d.etat === "non_evalue")) return null;
+  const echecs = defauts.filter((d) => d.etat === "echec");
+  if (echecs.length === 0) return null;
+  if (echecs.some((d) => d.resultat === undefined || CLASSE_CRITERE[d.id] !== "corrigeable")) {
+    return null;
+  }
+  return echecs.map((d) => d.resultat as ResultatCritere);
 }

@@ -28,7 +28,7 @@ const FORMATION_JOUR_CTA_PRICE = formatPricePublic(
 
 // Doctrine commune partagée par les 12 (rappel doctrine Manon brand-voice
 // + AI Act art. 50 disclosure + interdiction superlatifs marketing creux).
-const DOCTRINE_COMMUNE = `Tu es Manon, la plume IA d'Axion-IA (société française ; assistance IA générative supervisée par l'équipe).
+const DOCTRINE_COMMUNE = `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte).
 Cabinet IA opérationnel français. Doctrine v2.5 stricte :
 - Axion-IA-centric ≥ 90 % (méthodologie + exemples chiffrés présentés comme des simulations + tarifs SSOT)
 - Anti-doorway HCU 2024 : angle unique par contenu

@@ -84,13 +84,13 @@ export const REFONTE = {
     "cas-usage-hub": "ancienne",
     "cas-usage": "ancienne",
     // Galerie, guides, outils IA et cartographie (lot B3, toutes éteintes) :
-    galerie: "ancienne",
-    "galerie-fiche": "ancienne",
-    guides: "ancienne",
-    guide: "ancienne",
-    "stack-ia": "ancienne",
-    "stack-ia-outil": "ancienne",
-    cartographie: "ancienne",
+    galerie: "nouvelle",
+    "galerie-fiche": "nouvelle",
+    guides: "nouvelle",
+    guide: "nouvelle",
+    "stack-ia": "nouvelle",
+    "stack-ia-outil": "nouvelle",
+    cartographie: "nouvelle",
     // Équipe et carrières (éteintes) :
     "equipe-hub": "ancienne",
     // Qualité F (pages de confiance et de texte, toutes éteintes) :
@@ -104,6 +104,8 @@ export const REFONTE = {
     "landing-tour": "ancienne",
     "landing-qr": "ancienne",
     "porte-formateur": "ancienne",
+    // Espace formateur connecté (coquille : menu, en-tête, onglets ; éteinte) :
+    "espace-formateur": "ancienne",
     "porte-apporteur": "ancienne",
     // Formulaires et pages isolées (B2, toutes éteintes) :
     diagnostic: "ancienne",
@@ -114,26 +116,30 @@ export const REFONTE = {
     "confirmation-newsletter": "ancienne",
     "questionnaire-barometre": "ancienne",
     // Espaces connectés et données personnelles (B4, toutes éteintes ; pages privées, noindex) :
+    // Allumage des pages à jeton ou à données personnelles (PR dédiée, noindex et contrôles de jeton inchangés) :
+    //   espace-ressources, verifier-attestation, questionnaire-client, desabonnement, mes-donnees,
+    //   vivier-opposition, appel-annuler, appel-reporter. Restent « ancienne » : portail et presse-communique
+    //   (404 des communiqués retirés, décision de Will).
     portail: "ancienne",
-    "espace-ressources": "ancienne",
-    "verifier-attestation": "ancienne",
-    "questionnaire-client": "ancienne",
-    desabonnement: "ancienne",
-    "mes-donnees": "ancienne",
-    "vivier-opposition": "ancienne",
+    "espace-ressources": "nouvelle",
+    "verifier-attestation": "nouvelle",
+    "questionnaire-client": "nouvelle",
+    desabonnement: "nouvelle",
+    "mes-donnees": "nouvelle",
+    "vivier-opposition": "nouvelle",
     // Pages « L'IA pour <public> » (/fr/pour/<public>), éteintes (une clé par page) :
-    "pour-tpe": "ancienne",
-    "pour-pme": "ancienne",
-    "pour-eti": "ancienne",
-    "pour-grands-groupes": "ancienne",
-    "pour-associations": "ancienne",
-    "pour-administrations": "ancienne",
-    "pour-federations": "ancienne",
+    "pour-tpe": "nouvelle",
+    "pour-pme": "nouvelle",
+    "pour-eti": "nouvelle",
+    "pour-grands-groupes": "nouvelle",
+    "pour-associations": "nouvelle",
+    "pour-administrations": "nouvelle",
+    "pour-federations": "nouvelle",
     // Lot C4 : écrans à jeton du rendez-vous, communiqué, préférences cookies (toutes éteintes) :
-    "appel-annuler": "ancienne",
-    "appel-reporter": "ancienne",
+    "appel-annuler": "nouvelle",
+    "appel-reporter": "nouvelle",
     "presse-communique": "ancienne",
-    "preferences-cookies": "ancienne",
+    "preferences-cookies": "nouvelle",
   },
 } as const;
 

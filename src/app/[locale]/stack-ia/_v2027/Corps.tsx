@@ -12,14 +12,17 @@ import {
   Scene2027,
 } from "@/components/pages-2027/ressources/commun";
 import { ToolLogo } from "@/components/sections/ToolLogo";
-import { STACK_CATEGORIES, STACK_TOOLS } from "@/content/stack-ia";
+import { STACK_CATEGORIES, STACK_FAQS, STACK_TOOLS } from "@/content/stack-ia";
 import { buildCollectionPageJsonLd, buildItemListJsonLd, SITE_URL } from "@/lib/seo";
 import {
   BREF_STACK_2027,
   DATE_MAJ_STACK_2027,
   DESCRIPTION_STACK_2027,
   ECARTES_STACK_2027,
+  DOCTRINE_STACK_2027,
   FAQ_STACK_2027,
+  MENTION_STACK_2027,
+  PILIERS_STACK_2027,
   PATH_STACK_2027,
   USAGE_OUTIL,
   VERBE_FAMILLE,
@@ -136,6 +139,44 @@ export function CorpsStack2027() {
           id="t-faq"
         />
         <Faq id="faq-stack" questions={FAQ_STACK_2027} premiereOuverte />
+      </Section>
+
+      <Section id="doctrine" etiquette="t-doctrine">
+        <Titre
+          niveau={2}
+          texte={{ avant: "Notre doctrine, en ", accent: "détail" }}
+          id="t-doctrine"
+        />
+        <details className="gg-det" name="stack-plus">
+          <summary>Une doctrine, pas un comparatif</summary>
+          <p>{DOCTRINE_STACK_2027}</p>
+          <ol>
+            {PILIERS_STACK_2027.map((x) => (
+              <li key={x.titre}>
+                <strong>{x.titre}.</strong> {x.texte}
+              </li>
+            ))}
+          </ol>
+        </details>
+        {STACK_FAQS.map((f) => (
+          <details className="gg-det" name="stack-plus" key={f.id}>
+            <summary>{f.fr.question}</summary>
+            <p>{f.fr.answer}</p>
+          </details>
+        ))}
+        <details className="gg-det" name="stack-plus">
+          <summary>Transparence sur les éditeurs cités</summary>
+          <p>{MENTION_STACK_2027}</p>
+        </details>
+        <p className="ac-plus">
+          <Link className="ac-lien" href="/fr/formations" prefetch={false}>
+            Voir nos formations
+          </Link>{" "}
+          ·{" "}
+          <Link className="ac-lien" href="/fr/journee-ia" prefetch={false}>
+            Voir la Journée IA
+          </Link>
+        </p>
       </Section>
 
       <FinNuit2027

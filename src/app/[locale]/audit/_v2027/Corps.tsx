@@ -15,6 +15,10 @@ import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
+import { Actions2027, Maillage2027 } from "@/components/pages-2027/maillage/Maillage2027";
+import { CLIENT_SECTORS } from "@/content/sectors";
+import { termesPourOffre } from "@/content/maillage-glossaire";
+import { getVillesCitablesMaillage } from "@/content/villes/core";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 
 import {
@@ -885,6 +889,16 @@ export function CorpsAuditNiveau2027({ cle }: { cle: CleNiveau }) {
         </div>
       </section>
 
+      <Actions2027
+        id="t-formats"
+        titre={{ avant: "Choisir un ", accent: "format" }}
+        actions={n.formats.map((f) => ({
+          nom: f.nom,
+          libelle: f.libelle,
+          href: `/fr/audit/demande?objet=${encodeURIComponent(f.objet)}`,
+        }))}
+      />
+
       <section className="band" id="questions" aria-labelledby="t-faq">
         <div className="in">
           <div className="tete">
@@ -938,6 +952,12 @@ export function CorpsAuditNiveau2027({ cle }: { cle: CleNiveau }) {
           </nav>
         </div>
       </section>
+
+      <Maillage2027
+        termes={termesPourOffre("audit", n.glossaire)}
+        secteurs={CLIENT_SECTORS}
+        villes={getVillesCitablesMaillage().slice(0, 48)}
+      />
 
       <Nuit
         titre={

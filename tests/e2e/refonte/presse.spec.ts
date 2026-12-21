@@ -139,3 +139,30 @@ for (const p of PAGES) {
     });
   });
 }
+
+/**
+ * Communiqués retirés (16/12, « aucun 404 ») : redirection permanente vers la salle de presse de la même langue,
+ * sans cookie d'aperçu, que `presse-communique` soit sur ancienne ou sur nouvelle. Une adresse jamais existée : 404.
+ */
+test.describe("communiqués retirés : redirection permanente", () => {
+  for (const slug of ["methode-axionia-quatre-etapes", "souverainete-ue-hebergement-axionia"]) {
+    test(`/fr/presse/${slug} → 301 /fr/presse`, async ({ request }) => {
+      const r = await request.get(`/fr/presse/${slug}`, { maxRedirects: 0 });
+      expect([301, 308]).toContain(r.status());
+      expect(new URL(r.headers()["location"]!, "http://x").pathname).toBe("/fr/presse");
+    });
+    test(`/en/press/${slug} → redirection permanente vers la salle de presse`, async ({
+      request,
+    }) => {
+      const r = await request.get(`/en/press/${slug}`, { maxRedirects: 0 });
+      expect([301, 308]).toContain(r.status());
+      expect(new URL(r.headers()["location"]!, "http://x").pathname).toMatch(
+        /^\/(fr\/presse|en\/press)$/,
+      );
+    });
+  }
+  test("une adresse qui n'a jamais existé reste en 404", async ({ request }) => {
+    const r = await request.get("/fr/presse/jamais-existe-xyz", { maxRedirects: 0 });
+    expect(r.status()).toBe(404);
+  });
+});

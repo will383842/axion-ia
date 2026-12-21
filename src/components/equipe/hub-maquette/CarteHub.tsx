@@ -19,6 +19,9 @@ import {
 } from "../outre-mer-donnees";
 import { libelleRole, libelleRoleAccorde } from "../libelle-role";
 import { Fleche, Marque, ROLE_DE, ROLES_ORDRE, Visage, type RoleCle } from "./roles";
+import { couleurRoleOuvert } from "@/lib/equipe/role-ouvert";
+import { SIEGE, libelleSiege, positionSiege, siegeDansZone } from "@/lib/equipe/siege";
+import type { Categorie, FormePoint } from "@/lib/equipe";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { filtrerFichesCarte, type FiltreCarte } from "@/lib/equipe/carte-filtre";
 import { buildCarteItemListJsonLd } from "@/lib/seo/equipe-hub-jsonld";
@@ -33,6 +36,73 @@ const LIBELLE_ROLE_PLURIEL: Readonly<Record<RoleCle, string>> = {
   dir: CATEGORIES["direction"].libellePluriel,
 };
 
+/** Rôle ouvert : le symbole du sprite qui a la même forme (la forme porte l'information, la couleur la redouble). */
+const ROLE_DE_FORME: Readonly<Record<FormePoint, RoleCle>> = {
+  rond: "dir",
+  carre: "spec",
+  triangle: "dev",
+  losange: "rel",
+  hexagone: "part",
+};
+
+/** Rôle du sprite + couleur propre d'une fiche : un rôle ouvert prend la couleur de son type. */
+function styleRole(f: FichePublique): { role: RoleCle; couleur?: string } {
+  if (f.roleOuvert) {
+    return { role: ROLE_DE_FORME[f.roleOuvert.forme], couleur: couleurRoleOuvert(f.roleOuvert) };
+  }
+  return { role: ROLE_DE[f.categorie] };
+}
+
+interface RoleOuvertLegende {
+  slug: string;
+  libellePluriel: string;
+  forme: FormePoint;
+  couleur: string;
+  nombre: number;
+}
+
+/** Légende des rôles ouverts présents sur la carte, dans l'ordre d'apparition. */
+function rolesOuvertsDe(fiches: ReadonlyArray<FichePublique>): RoleOuvertLegende[] {
+  const m = new Map<string, RoleOuvertLegende>();
+  for (const f of fiches) {
+    const r = f.roleOuvert;
+    if (!r) continue;
+    const dej = m.get(r.slug);
+    if (dej) dej.nombre += 1;
+    else
+      m.set(r.slug, {
+        slug: r.slug,
+        libellePluriel: r.libellePluriel,
+        forme: r.forme,
+        couleur: couleurRoleOuvert(r),
+        nombre: 1,
+      });
+  }
+  return [...m.values()];
+}
+
+/** Le siège : un point distinct (anneau + forme de la direction), lien vers la page de Williams. */
+function PointSiege({ href }: { href: string }) {
+  const pos = positionSiege();
+  if (!pos) return null;
+  return (
+    <div
+      className="pt siege up d"
+      data-role="all"
+      data-siege=""
+      style={{ left: pct(pos.x, LARGEUR_CARTE), top: pct(pos.y, HAUTEUR_CARTE) }}
+    >
+      <a className="siege-dot c-dir" href={href} aria-label={libelleSiege()}>
+        <span className="siege-halo" aria-hidden="true" />
+        <Marque role="dir" />
+      </a>
+      <span className="vl siege-vl" aria-hidden="true">
+        {SIEGE.libelle}
+      </span>
+    </div>
+  );
+}
+
 const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(2)}%`;
 
 function Fiche({
@@ -46,7 +116,7 @@ function Fiche({
   rang: number;
   href: string;
 }) {
-  const role = ROLE_DE[f.categorie];
+  const { role, couleur } = styleRole(f);
   const feminin = f.accord === "f";
   const reseau = f.categorie === "apporteur";
   return (
@@ -60,9 +130,13 @@ function Fiche({
           {reseau || !lieu ? null : <span className="fi-v">{lieu}</span>}
         </div>
       </div>
-      <span className={`rl c-${role}`}>
+      <span
+        className={`rl c-${role}`}
+        style={couleur ? { color: couleur } : undefined}
+        data-role-ouvert={f.roleOuvert ? f.roleOuvert.slug : undefined}
+      >
         <Marque role={role} />
-        <span>{libelleRole(f)}</span>
+        <span>{f.roleOuvert ? f.roleOuvert.libelle : libelleRole(f)}</span>
       </span>
       {f.nouvelArrivant ? (
         <p className="nv-txt">
@@ -101,9 +175,9 @@ function Point({
   miniFiches: boolean;
   dansEncart: boolean;
 }) {
-  const role = ROLE_DE[f.categorie];
+  const { role, couleur } = styleRole(f);
   const lieu = amas.lieux[f.slug] ?? amas.libelle;
-  const nom = `${f.nom}, ${libelleRoleAccorde(f)}, ${lieu}${
+  const nom = `${f.nom}, ${f.roleOuvert ? f.roleOuvert.libelle : libelleRoleAccorde(f)}, ${lieu}${
     f.nouvelArrivant ? `. ${MENTION_NOUVEL_ARRIVANT}` : ""
   }`;
   const px = (x / LARGEUR_CARTE) * 100;
@@ -117,7 +191,7 @@ function Point({
   return (
     <div
       className={classe}
-      data-role={role}
+      data-role={f.roleOuvert ? "ouvert" : role}
       style={
         dansEncart
           ? undefined
@@ -126,6 +200,7 @@ function Point({
     >
       <a
         className={`dot souris c-${role}`}
+        style={couleur ? { color: couleur } : undefined}
         href={href(f.slug)}
         aria-label={nom}
         aria-describedby={miniFiches ? `mf-${f.slug}` : undefined}
@@ -136,7 +211,11 @@ function Point({
       {miniFiches ? (
         <>
           <input type="radio" name="hm-point" id={`mf-r-${f.slug}`} className="tact-r" />
-          <label htmlFor={`mf-r-${f.slug}`} className={`dot tact c-${role}`}>
+          <label
+            htmlFor={`mf-r-${f.slug}`}
+            className={`dot tact c-${role}`}
+            style={couleur ? { color: couleur } : undefined}
+          >
             <span className="sr-only">{nom}</span>
             <Marque role={role} />
             {f.nouvelArrivant ? <span className="nv-pt" aria-hidden="true" /> : null}
@@ -227,6 +306,8 @@ export function CarteHub({
         appelHref={reste.appelHref ?? "/fr/appel"}
         taille={taille}
         afficherOutreMer={afficherOutreMer}
+        avecSiege={siegeDansZone(filtre)}
+        rolesOuverts={rolesOuvertsDe(placees)}
       />
       <ListeParRegion fiches={fiches} donnees={d} hrefFiche={hrefFiche} visible={avecListe} />
     </div>
@@ -249,7 +330,11 @@ function CarteTracee({
   appelHref,
   taille,
   afficherOutreMer,
+  avecSiege,
+  rolesOuverts,
 }: {
+  avecSiege: boolean;
+  rolesOuverts: ReadonlyArray<RoleOuvertLegende>;
   donnees: DonneesCarte;
   afficherOutreMer: boolean;
   idListe: string;
@@ -261,11 +346,15 @@ function CarteTracee({
 }) {
   const nomRadio = `${idListe}-role`;
   const idLegende = `${idListe}-leg`;
-  const rolesPresents = ROLES_ORDRE.filter((r) =>
-    d.parCategorie.some((c) => ROLE_DE[c.categorie] === r),
-  );
+  const nbOuverts = new Map<Categorie, number>();
+  for (const f of d.amas.flatMap((a) => a.personnes))
+    if (f.roleOuvert) nbOuverts.set(f.categorie, (nbOuverts.get(f.categorie) ?? 0) + 1);
+  // Un rôle ouvert est compté dans SA légende, jamais dans celle de la catégorie du code qui le porte en repli.
   const compteRole = (r: RoleCle) =>
-    d.parCategorie.filter((c) => ROLE_DE[c.categorie] === r).reduce((s, c) => s + c.nombre, 0);
+    d.parCategorie
+      .filter((c) => ROLE_DE[c.categorie] === r)
+      .reduce((s, c) => s + c.nombre - (nbOuverts.get(c.categorie) ?? 0), 0);
+  const rolesPresents = ROLES_ORDRE.filter((r) => compteRole(r) > 0);
   const metropole = d.amas.filter((a) => a.outreMer === null);
   const outreMer = d.amas.filter((a) => a.outreMer !== null);
   const initial =
@@ -311,6 +400,7 @@ function CarteTracee({
           <div className="cmap">
             <div className="carte">
               <FondFranceSombre className="fr" />
+              {avecSiege ? <PointSiege href={hrefFiche(SIEGE.responsable.slug)} /> : null}
               {metropole.map((a) => {
                 const multi = a.personnes.length > 1;
                 const cx = pct(a.centre.x, LARGEUR_CARTE);
@@ -408,6 +498,21 @@ function CarteTracee({
                   <span className="nb2">{compteRole(r)}</span>
                 </li>
               ))}
+              {rolesOuverts.map((r) => (
+                <li key={r.slug} className="r-ouvert" style={{ ["--rc" as string]: r.couleur }}>
+                  <Marque role={ROLE_DE_FORME[r.forme]} />
+                  <span className="lb">{r.libellePluriel}</span>
+                  <span className="nb2">{r.nombre}</span>
+                </li>
+              ))}
+              {avecSiege ? (
+                <li className="r-siege">
+                  <span className="siege-m" aria-hidden="true" />
+                  <span className="lb">
+                    {SIEGE.libelle} · {SIEGE.ville}
+                  </span>
+                </li>
+              ) : null}
               {nbNouveaux > 0 ? (
                 <li className="nv-leg">
                   <span className="nv-m" aria-hidden="true" />

@@ -198,8 +198,8 @@ export function SignatureDocument({
   }
 
   return (
-    <section className="border-border rounded-lg border p-4">
-      <h3 className="text-mocha text-sm font-semibold">
+    <section className="border-border efb-carte rounded-lg border p-4">
+      <h3 className="text-mocha efb-t text-sm font-semibold">
         {titrePiece} <span className="text-fg-muted font-normal">n° {numero}</span>
       </h3>
 
@@ -212,7 +212,7 @@ export function SignatureDocument({
             href={urlPiece}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-mocha text-xs font-medium underline underline-offset-2"
+            className="text-mocha efb-tp efb-lien efb-lhaut text-xs font-medium underline underline-offset-2"
           >
             Lire la pièce avant de signer (PDF)
           </a>
@@ -222,14 +222,14 @@ export function SignatureDocument({
         // pas ouvrir est un problème que le signataire doit connaître avant
         // d'attester l'avoir lue — pas une absence de lien qu'il ne remarquera
         // pas.
-        <p className="text-fg-muted mt-2 text-xs">
+        <p className="text-fg-muted efb-tp mt-2 text-xs">
           Cette pièce n&apos;est pas consultable en ligne. Demandez-en une copie avant de signer.
         </p>
       )}
 
-      <ul className="mt-3 space-y-2">
+      <ul className="efb-liste mt-3 space-y-2">
         {parties.map((p) => (
-          <li key={p.partie} className="border-border rounded border px-3 py-2 text-xs">
+          <li key={p.partie} className="border-border efb-tp rounded border px-3 py-2 text-xs">
             <span className="font-medium">{p.libelle}</span>
             {p.signee ? (
               <span className="text-fg-muted block">
@@ -252,21 +252,21 @@ export function SignatureDocument({
           déjà signée : un écran qui n'offre rien sans expliquer pourquoi se lit
           comme une panne, et on réessaie au lieu de faire corriger la cause. */}
       {!peutAgir && typeof motifBlocage === "string" && motifBlocage !== "" ? (
-        <p role="status" className="text-fg-muted mt-3 text-xs">
+        <p role="status" className="text-fg-muted efb-tp mt-3 text-xs">
           {motifBlocage}
         </p>
       ) : null}
 
       {peutAgir ? (
         <div className="mt-4 space-y-3">
-          <div className="text-fg-muted space-y-1 text-xs">
+          <div className="text-fg-muted efb-tp space-y-1 text-xs">
             {mentions.map((m, i) => (
               <p key={i}>{m}</p>
             ))}
             <p className="italic">{plafondProbant}</p>
           </div>
 
-          <fieldset className="flex flex-wrap gap-3 text-xs">
+          <fieldset className="efb-tp flex flex-wrap gap-3 text-xs">
             <legend className="sr-only">Modalité de signature</legend>
             {(
               [
@@ -303,26 +303,26 @@ export function SignatureDocument({
             <input
               type="file"
               accept="image/png,image/jpeg"
-              className="text-xs"
+              className="efb-champ efb-tp text-xs"
               disabled={enCours}
               onChange={(e) => chargerPhoto(e.target.files?.[0])}
             />
           ) : null}
 
           {mode === "accessible" ? (
-            <p className="text-fg-muted text-xs">
+            <p className="text-fg-muted efb-tp text-xs">
               Aucun tracé ne sera enregistré. Votre confirmation nominative a la même valeur
               qu&apos;une signature manuscrite.
             </p>
           ) : null}
 
-          <label className="flex items-start gap-2 text-xs">
+          <label className="efb-tp flex items-start gap-2 text-xs">
             <input type="checkbox" checked={lu} onChange={(e) => setLu(e.target.checked)} />
             <span>J&apos;ai lu les mentions ci-dessus et je les accepte.</span>
           </label>
 
           {erreur !== null ? (
-            <p role="alert" className="text-terracotta text-xs">
+            <p role="alert" className="text-terracotta efb-tp text-xs">
               {erreur}
             </p>
           ) : null}
@@ -332,11 +332,16 @@ export function SignatureDocument({
             disabled={!pretASigner}
             aria-describedby="sig-motif"
             onClick={soumettre}
-            className="bg-mocha rounded px-3 py-1.5 text-xs text-white disabled:opacity-50"
+            className="bg-mocha efb-tp rounded px-3 py-1.5 text-xs text-white disabled:opacity-50"
           >
             {enCours ? "Enregistrement…" : libelleBouton}
           </button>
-          <p id="sig-motif" role="status" aria-live="polite" className="text-xs opacity-70">
+          <p
+            id="sig-motif"
+            role="status"
+            aria-live="polite"
+            className="efb-tp efb-att text-xs opacity-70"
+          >
             {motifNonPret ?? ""}
           </p>
         </div>

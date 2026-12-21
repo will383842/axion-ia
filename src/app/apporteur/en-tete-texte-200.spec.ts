@@ -29,6 +29,17 @@ describe("espace apporteur : en-tête du téléphone à 200 %", () => {
     expect(css).not.toMatch(/text-overflow/);
   });
 
+  it("écran de 195 px (zoom 200 % sur 390 px) : barre du bas à deux colonnes, rien de rogné, place sous le contenu", () => {
+    const bloc = /@media\s*\(max-width:\s*239px\)\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
+    expect(bloc).toMatch(
+      /nav\.grid\[class\*="bottom-0"\]\s*\{[^}]*repeat\(2,\s*minmax\(0,\s*1fr\)\)/,
+    );
+    expect(bloc).toMatch(/nav\.grid\[class\*="bottom-0"\]\s*\{[^}]*height:\s*auto/);
+    expect(bloc).toMatch(/main#contenu\s*\{[^}]*padding-bottom/);
+    expect(bloc).toMatch(/:last-child\s*\{[^}]*flex-wrap:\s*wrap/);
+    expect(bloc).not.toMatch(/overflow\s*:\s*hidden|white-space|font-size/);
+  });
+
   it("la feuille n'est chargée que par la coquille de l'espace apporteur", () => {
     expect(layout).toContain('import "./espace-apporteur.css";');
   });

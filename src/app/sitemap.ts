@@ -88,7 +88,13 @@ import { CLIENT_SECTORS } from "@/content/sectors";
 import { barometreEstPublic } from "@/content/barometre-2027/donnees";
 import { communiqueIndexable } from "@/server/press/indexabilite";
 import { REFONTE } from "@/lib/refonte/pages";
-import { communiqueRetire } from "@/app/[locale]/presse/_v2027/communique-2027";
+import { clePourOuNull } from "@/app/[locale]/pour/[public]/cles";
+import {
+  CHEMIN_POUR,
+  DATE_MAJ_ISO as DATE_MAJ_POUR,
+  PAGES_POUR,
+} from "@/app/[locale]/pour/[public]/_v2027/contenu-2027";
+import { communiqueRetire } from "@/lib/presse/communiques-retires";
 import { WILLIAMS_REVISION_DATE } from "@/content/equipe/williams";
 import { lastmodPageFondateur } from "@/lib/equipe/fondateur/page-v2";
 import { hubGuidesEstIndexable } from "@/server/content-gen/guides/hub-indexable";
@@ -886,6 +892,26 @@ async function dateDernierArticleBlog(): Promise<Date | null> {
   return tous.length > 0 ? new Date(Math.max(...tous)) : null;
 }
 
+/**
+ * Pages « L'IA pour <public> » (refonte 2027) : une adresse FR par page dont la clé `pour-<public>` vaut « nouvelle »
+ * (éteinte, la page répond 404 : jamais au plan). Jamais d'URL EN (langue désactivée). Liste lue de
+ * `contenu-2027.ts` (données seules, aucun composant). `lastModified` = la date que la page montre (`<time>`).
+ */
+export function pourEntries(): MetadataRoute.Sitemap {
+  return PAGES_POUR.flatMap((p) => {
+    const cle = clePourOuNull(p.slug);
+    if (!cle || (REFONTE.pages[cle] as string) !== "nouvelle") return [];
+    return [
+      {
+        url: `${SITE_URL}/fr${CHEMIN_POUR}/${p.slug}`,
+        lastModified: new Date(DATE_MAJ_POUR),
+        changeFrequency: "monthly" as const,
+        priority: 0.6,
+      },
+    ];
+  });
+}
+
 function buildPagesSitemap(
   now: Date,
   hubGuidesIndexable = true,
@@ -978,6 +1004,7 @@ function buildPagesSitemap(
     changeFrequency: "monthly",
     priority: 0.8,
   });
+  entries.push(...pourEntries());
   // L'auteur des articles est Williams Jullin : la cible du `@id` d'auteur est sa fiche, déjà
   // déclarée plus haut (`/fr/equipe/williams`).
   // Fiches des collaborateurs publiés : toutes (jamais cachées des moteurs). Base stub : liste vide.
@@ -1562,9 +1589,9 @@ async function buildPresseSitemap(_now: Date, strict = false): Promise<MetadataR
     // teste `pdfUrl`, dérivé de `pdfStoragePath` (src/server/press/queries.ts).
     const pdfUrl = row.pdfStoragePath;
     if (!communiqueIndexable({ pdfUrl, body: fr.body })) continue;
-    // Refonte 2027 : un communiqué retiré (formes interdites) répond 404 → hors plan du site.
+    // Communiqué retiré (formes interdites) : l'adresse redirige (301) → hors plan du site, quelle que
+    // soit la version de la page (ancienne ou nouvelle).
     if (
-      (REFONTE.pages["presse-communique"] as string) === "nouvelle" &&
       communiqueRetire({
         slug: fr.slug,
         title: fr.title,

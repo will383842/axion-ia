@@ -8,9 +8,18 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import type { Locator, Page } from "@playwright/test";
-import sharp from "sharp";
 
 const ICI = dirname(fileURLToPath(import.meta.url));
+
+export {
+  atteindre,
+  LONG,
+  photoFictive,
+  PRESENTATION_EN_TROIS_PARAGRAPHES,
+  remplirChamp,
+  remplirFormulaire,
+  type Reponses,
+} from "../apporteurs-ui/outillage/formulaire-ma-page";
 
 export const DOSSIER_CAPTURES = join(ICI, "captures");
 mkdirSync(DOSSIER_CAPTURES, { recursive: true });
@@ -81,81 +90,6 @@ export function semerVillesEssai(): void {
       ),
     ].join(",")} on conflict do nothing`,
   );
-}
-
-export async function photoFictive(chemin: string): Promise<string> {
-  await sharp({
-    create: { width: 1200, height: 1500, channels: 3, background: { r: 200, g: 190, b: 180 } },
-  })
-    .composite([
-      {
-        input: Buffer.from(
-          '<svg width="1200" height="1500"><circle cx="600" cy="560" r="260" fill="#d9a98a"/><rect x="300" y="850" width="600" height="650" rx="200" fill="#2a2520"/><circle cx="510" cy="520" r="28" fill="#222"/><circle cx="690" cy="520" r="28" fill="#222"/></svg>',
-        ),
-      },
-    ])
-    .jpeg({ quality: 90 })
-    .toFile(chemin);
-  return chemin;
-}
-
-export const LONG = (n: number, base: string): string =>
-  (base + " ").repeat(Math.ceil(n / (base.length + 1))).slice(0, n);
-
-export interface Reponses {
-  prenom: string;
-  genre: "Collaboratrice" | "Collaborateur";
-  lieu: string;
-  afficherVille: boolean;
-  secteurs: number;
-}
-
-/** Remplit le formulaire « Ma page » v2 (champs `q_*`). */
-export async function remplirFormulaire(page: Page, r: Reponses, photo: string): Promise<void> {
-  await page.locator('input[name="photo"]').setInputFiles(photo);
-  await page.locator("#q-prenom").fill(r.prenom);
-  await page.getByLabel(r.genre, { exact: true }).check();
-  await page.locator("#q-lieu").fill(r.lieu);
-  const ville = page.locator('input[name="afficherVille"]');
-  if (r.afficherVille) await ville.check();
-  else await ville.uncheck();
-  await page.locator("#q-intitule").fill("Je connais les artisans de ma région depuis vingt ans.");
-  await page
-    .locator("#q-presentation")
-    .fill(
-      LONG(
-        420,
-        "J'ai travaillé vingt ans auprès de dirigeants de petites entreprises, j'aime écouter et expliquer simplement.",
-      ),
-    );
-  await page.locator("#q-etape_1_periode").fill("2004 à 2014");
-  await page
-    .locator("#q-etape_1_texte")
-    .fill("Commerciale dans une entreprise de matériel, à Lyon.");
-  const secteurs = ["Bâtiment", "Santé", "Commerce"];
-  for (let i = 1; i <= r.secteurs; i++) {
-    await page.locator(`#q-secteur_${i}_nom`).fill(secteurs[i - 1]!);
-    await page
-      .locator(`#q-secteur_${i}_phrase`)
-      .fill("Des journées bien remplies, des devis à faire et peu de temps pour la paperasse.");
-  }
-  await page
-    .locator("#q-chemin_ia")
-    .fill(
-      LONG(
-        200,
-        "Un client m'a montré comment il gagnait deux heures par jour grâce à l'IA, et cela m'a donné envie de comprendre.",
-      ),
-    );
-  await page
-    .locator("#q-pourquoi_axion")
-    .fill(
-      LONG(
-        120,
-        "Parce que l'on m'a expliqué les choses simplement et sans promesse excessive, avec des exemples concrets.",
-      ),
-    );
-  await page.locator('input[name="accord"]').check();
 }
 
 export async function capturer(page: Page, nom: string, zone?: Locator): Promise<string> {

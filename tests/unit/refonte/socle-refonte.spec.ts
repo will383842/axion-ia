@@ -111,10 +111,42 @@ describe("interrupteur", () => {
       "glossaire",
       "glossaire-fiche",
       "ressources",
+      "galerie",
+      "galerie-fiche",
+      "guides",
+      "guide",
+      "stack-ia",
+      "stack-ia-outil",
+      "cartographie",
+      "pour-tpe",
+      "pour-pme",
+      "pour-eti",
+      "pour-grands-groupes",
+      "pour-associations",
+      "pour-administrations",
+      "pour-federations",
+      "preferences-cookies",
+      "espace-ressources",
+      "verifier-attestation",
+      "questionnaire-client",
+      "desabonnement",
+      "mes-donnees",
+      "vivier-opposition",
+      "appel-annuler",
+      "appel-reporter",
     ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");
     expect(Object.keys(REFONTE.pages).length).toBeGreaterThanOrEqual(65);
+    // Les clés « ancienne » ne sont pas figées ici : elles se dérivent de pages.ts (toute clé hors liste).
+    const cles = Object.keys(REFONTE.pages);
+    expect(
+      cles.filter(
+        (c) =>
+          !allumes.includes(c) && REFONTE.pages[c as keyof typeof REFONTE.pages] !== "ancienne",
+      ),
+    ).toEqual([]);
+    expect(allumes.filter((c) => !cles.includes(c))).toEqual([]);
     for (const [cle, valeur] of Object.entries(REFONTE.pages))
       expect([cle, valeur]).toEqual([cle, allumes.includes(cle) ? "nouvelle" : "ancienne"]);
   });

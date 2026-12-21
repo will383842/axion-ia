@@ -4,10 +4,10 @@ import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027"
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { BRIQUES, CHEMIN_FONCTION, CHEMIN_HUB, FONCTIONS, HUB } from "./contenu-2027";
-import { CHEMIN_TECHNO, INDEX_FONCTIONS, INDEX_TECHNO } from "./contenu-briques-2027";
+import { CHEMIN_TECHNO, FAQ_TECHNO, INDEX_FONCTIONS, INDEX_TECHNO } from "./contenu-briques-2027";
 import { grapheIndex } from "./jsonld-briques-2027";
 import { Picto } from "./pictos";
-import { AppelFinal, Bande, BoutonAppelMp, Maj, TitreMp, VisuelHero } from "./ui-2027";
+import { AppelFinal, Bande, BoutonAppelMp, FaqMp, Maj, TitreMp, VisuelHero } from "./ui-2027";
 
 /**
  * Pages d'index (v2027) : `par-fonction` (8 fonctions) et `par-techno` (9 briques). Elles reprennent la grille du
@@ -111,6 +111,20 @@ export function CorpsIndex2027({ quel }: { quel: "fonction" | "techno" }) {
               </Link>
             ))}
           </nav>
+        </Bande>
+      )}
+
+      {fonction ? null : (
+        <Bande id="questions" etiquette="t-faq" classeIn="mp-faq-g">
+          <div className="t">
+            <TitreMp
+              niveau={2}
+              large
+              id="t-faq"
+              texte={{ avant: "Réponses ", accent: "directes", apres: "" }}
+            />
+          </div>
+          <FaqMp id="faq-par-techno" questions={FAQ_TECHNO} />
         </Bande>
       )}
 

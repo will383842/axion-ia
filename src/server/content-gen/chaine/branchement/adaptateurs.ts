@@ -27,6 +27,7 @@ import { situationsActives } from "../../prompt-augmentation";
 import { REALISATIONS } from "../../../realisations-concretes/donnees.generated";
 import { serialiserSituations } from "../../../realisations-concretes/selection";
 import type { Besoin, ContenuARelire } from "../orchestrateur";
+import { pointCleDepuis } from "../contrat-porte";
 import { hrefInterdit, type RoleChaine } from "../roles/commun";
 import { PREFIXE_REFERENCE_PLAN365, type ContextePlan365 } from "../roles/strateg-brief";
 import {
@@ -243,10 +244,11 @@ export function sortieDepuisContenu(
     vus.add(f.url);
     sources.push({ url: f.url, title: echapperHtml(f.editeur ?? hoteDe(f.url)) });
   }
-  const bodyHtml = appendSourcesSection(sansInterdits.html, sources);
+  const bodyHtml = appendSourcesSection(sansInterdits.html, sources, null, { toutesLues: true });
   const bodyText = texteBrut(bodyHtml);
   const wordCount = bodyText.split(/\s+/).filter(Boolean).length;
 
+  const pointCle = pointCleDepuis(contenu.article.directAnswer);
   const faq = contenu.article.faq.map((f) => ({ question: f.question, answer: f.answer }));
   const internalLinkCount = (bodyHtml.match(/<a\b[^>]*href="\/[^"]*"/gi) ?? []).length;
   const citationCount = (bodyHtml.match(/<a\b[^>]*href="https?:\/\//gi) ?? []).length;
@@ -259,7 +261,7 @@ export function sortieDepuisContenu(
     auxBodyText: buildAuxBodyText({
       directAnswer: contenu.article.directAnswer,
       faq: faq.map((f) => ({ q: f.question, a: f.answer })),
-      keyTakeaway: undefined,
+      keyTakeaway: pointCle,
     }),
     directAnswer: contenu.article.directAnswer,
     faqCount: faq.length,
@@ -278,6 +280,8 @@ export function sortieDepuisContenu(
     metaDescription: contenu.metaDescription,
     slug,
     directAnswer: contenu.article.directAnswer,
+    // B11 exige un point clé de 5 mots ; il est tiré de la réponse directe (aucun mot ajouté).
+    ...(pointCle !== undefined ? { keyTakeaway: pointCle } : {}),
     bodyHtml,
     bodyText,
     faq,
