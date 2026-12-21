@@ -23,7 +23,7 @@ export const TUNNEL = {
   h1: {
     avant: "Quelles tâches votre entreprise ",
     accent: "doit automatiser",
-    apres: " en premier ?",
+    apres: " en premier ?",
   },
   intro: "Une dizaine de questions sur vos volumes réels. Trois minutes, sans inscription.",
   modele: `Modèle ouvert : ${AUTOMATABLE_TASKS.length} tâches de référence, chacune avec son temps et la justification de son taux. Rien n’est transmis tant que vous ne le demandez pas.`,

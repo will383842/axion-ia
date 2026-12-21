@@ -96,7 +96,7 @@ export const FICHES_BRIQUES: ReadonlyArray<FicheBrique> = [
       },
       {
         q: "Que fait le chatbot quand il ne sait pas répondre ?",
-        r: "Le chatbot passe la main selon les règles fixées avec vous au cadrage : passage à une personne, ouverture d’un ticket ou collecte du contact pour rappel. L’objectif est de traiter les demandes simples et d’orienter le reste vers la bonne personne, sans jamais laisser un client sans réponse.",
+        r: "Le chatbot passe la main selon les règles fixées avec vous au cadrage : passage à une personne, ouverture d’un ticket ou collecte du contact pour rappel. L’objectif est de traiter les demandes simples et d’orienter le reste vers la bonne personne, pour qu’un client ne reste pas sans réponse.",
       },
       {
         q: "Comment mettre à jour ce que le chatbot sait ?",
@@ -546,8 +546,8 @@ export const FICHES_BRIQUES: ReadonlyArray<FicheBrique> = [
     coches: ["Étapes", "Validation", "Journal"],
     benefices: [
       {
-        titre: "Rien n’est oublié",
-        texte: "Chaque échéance part au bon moment.",
+        titre: "Les échéances suivies",
+        texte: "Un suivi des échéances, étape par étape.",
         public: "Équipes",
         icone: "t-bell",
       },
@@ -629,8 +629,8 @@ export const FICHES_BRIQUES: ReadonlyArray<FicheBrique> = [
         icone: "t-pen",
       },
       {
-        titre: "Une équipe dédiée",
-        texte: "Les mêmes personnes, de la conception à l’exploitation.",
+        titre: "Un interlocuteur identifié",
+        texte: "Un point de contact, de la conception à l’exploitation.",
         public: "Tous",
         icone: "t-people",
       },
