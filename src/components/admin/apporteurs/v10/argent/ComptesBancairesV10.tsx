@@ -83,7 +83,10 @@ export function ComptesBancairesV10({
               </thead>
               <tbody>
                 {lignes.map((d) => (
-                  <tr key={d.id} className="border-t border-[color:var(--color-admin-border)]">
+                  <tr
+                    key={d.id}
+                    className="relative border-t border-[color:var(--color-admin-border)] hover:bg-[color:var(--color-admin-bg)]"
+                  >
                     <td className="py-2 pr-4">{jourParis(d.demandeeAt)}</td>
                     <td className="pr-4">compte se terminant par {d.fin4}</td>
                     <td className="pr-4">
@@ -95,7 +98,8 @@ export function ComptesBancairesV10({
                     <td>
                       <Link
                         href={`${base}/${d.id}`}
-                        className="inline-flex min-h-[44px] items-center underline"
+                        data-ligne-lien
+                        className="inline-flex min-h-[44px] items-center underline after:absolute after:inset-0 after:content-[''] focus-visible:after:outline focus-visible:after:outline-2"
                       >
                         Ouvrir la demande du {jourParis(d.demandeeAt)}
                       </Link>

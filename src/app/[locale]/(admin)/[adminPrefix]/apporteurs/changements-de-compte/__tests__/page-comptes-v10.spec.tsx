@@ -73,4 +73,15 @@ describe("comptes bancaires, interrupteur console allumé", () => {
     expect(allume).toContain("Reprise des empreintes");
     expect(allume).not.toMatch(/FR\d{2}\s?\d/);
   });
+
+  it("chaque ligne du tableau mène à sa demande par un vrai lien (clavier compris), sans donnée de plus", async () => {
+    const allume = await rendre(true);
+    const lignes = allume.match(/<tr[^>]*>(?:(?!<\/tr>)[\s\S])*<\/tr>/g) ?? [];
+    const corps = lignes.filter((l) => l.includes("<td"));
+    expect(corps.length).toBeGreaterThanOrEqual(2);
+    for (const l of corps) {
+      expect(l).toMatch(/<a [^>]*href="[^"]*\/changements-de-compte\/d\d"/);
+      expect(l).toContain("relative");
+    }
+  });
 });

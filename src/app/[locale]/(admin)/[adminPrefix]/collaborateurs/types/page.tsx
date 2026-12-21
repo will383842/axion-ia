@@ -75,7 +75,13 @@ export default async function TypesCollaborateurPage({
       ) : null}
 
       {/* Le tableau défile dans son propre cadre : la page ne défile jamais à l'horizontale (390 px). */}
-      <div className="mb-8 max-w-full overflow-x-auto" data-cadre-liste-types>
+      <div
+        className="mb-8 max-w-full overflow-x-auto"
+        data-cadre-liste-types
+        tabIndex={0}
+        role="region"
+        aria-label="Liste des types de collaborateur"
+      >
         <table className="w-full text-left text-sm" data-liste-types>
           <thead>
             <tr>

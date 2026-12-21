@@ -92,6 +92,12 @@ describe("écran « À relancer »", () => {
     expect(interrupteur).not.toHaveBeenCalled();
   });
 
+  it("un seul h1, « Clients à relancer »", async () => {
+    const h = await rendre();
+    expect(h.match(/<h1[^>]*>[^<]*<\/h1>/g)).toHaveLength(1);
+    expect(h).toMatch(/<h1[^>]*>Clients à relancer<\/h1>/);
+  });
+
   it("écran vide sans filtre", async () => {
     const h = await rendre();
     expect(h).toContain("Aucun client à relancer.");

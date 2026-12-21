@@ -65,6 +65,21 @@ async function remplir(
 ) {
   await page.locator('input[name="siret"]').fill(siret);
   await page.locator('input[name="denomination"]').fill(denomination);
+  if (denomination === "") {
+    // Depuis la vérification du SIRET, un nom vide est complété par le registre (DeclarationEntreprise.tsx,
+    // `completerNom`). Pour éprouver le refus serveur d'un nom vide, on attend ce complément puis on
+    // efface le nom : la vérification reste la même (aucune ligne créée, message « nom de l'entreprise »).
+    await page
+      .waitForFunction(
+        () =>
+          (document.querySelector('input[name="denomination"]') as HTMLInputElement | null)
+            ?.value !== "",
+        null,
+        { timeout: 8_000 },
+      )
+      .catch(() => undefined);
+    await page.locator('input[name="denomination"]').fill("");
+  }
   const [prenom = "", ...reste] = (extra.nom ?? PERSONNE).split(" ");
   await remplirPersonneEtAdresse(page, { prenom, nom: reste.join(" ") });
   await page.locator('input[name="personneFonction"]').fill(extra.fonction ?? "Gérante");
