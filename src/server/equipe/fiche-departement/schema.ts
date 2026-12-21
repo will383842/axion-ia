@@ -20,6 +20,12 @@ export const PREFIXE_SLUG_FICHE = "fiche-departement-";
 export const MAX_EXTRAIT = 300;
 export const MAX_LIBELLE_METIER = 60;
 
+/** Nombre maximal d'éléments par liste : `FicheDepartementSchema` et `controlerFiche` lisent les mêmes. */
+export const MAX_SECTEURS = 8;
+export const MAX_METIERS = 12;
+export const MAX_VILLES = 12;
+export const MAX_CHIFFRES = 10;
+
 /** Clé stable d'un secteur : le libellé de `SECTOR_IA_OPPORTUNITIES`, sans accents, en minuscules, tirets. */
 export function cleSecteurDepuisLibelle(libelle: string): string {
   return libelle
@@ -202,10 +208,10 @@ export const FicheDepartementSchema = z
   .object({
     version: z.literal(VERSION_FICHE),
     code: z.string().refine(codeValide, "code de département inconnu"),
-    secteurs: z.array(SecteurSchema).max(8),
-    metiers: z.array(MetierSchema).max(12),
-    villes: z.array(VilleSchema).max(12),
-    chiffres: z.array(ChiffreSchema).max(10),
+    secteurs: z.array(SecteurSchema).max(MAX_SECTEURS),
+    metiers: z.array(MetierSchema).max(MAX_METIERS),
+    villes: z.array(VilleSchema).max(MAX_VILLES),
+    chiffres: z.array(ChiffreSchema).max(MAX_CHIFFRES),
     controle: ControleSchema,
   })
   .strict();

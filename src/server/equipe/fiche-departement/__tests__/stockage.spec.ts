@@ -108,6 +108,17 @@ beforeEach(() => {
 });
 
 describe("stockage de la fiche", () => {
+  it("refuse une fiche que le schéma rejette (forme_invalide), sans rien écrire", async () => {
+    const f = fiche();
+    f.villes = Array.from({ length: 13 }, (_, i) => ({
+      nom: `Ville ${i}`,
+      slug: null,
+      preuve: null,
+    })) as FicheDepartement["villes"];
+    const r = await enregistrerFiche(f, "published");
+    expect(r).toEqual({ ecrit: false, raison: "forme_invalide" });
+    expect(h.entrees.size).toBe(0);
+  });
   it("crée l'entrée interne (dept_brief, team, internal), sans expiresAt, relecture à 12 mois", async () => {
     const r = await enregistrerFiche(fiche(), "published", new Date("2026-12-21T10:00:00Z"));
     expect(r).toEqual({ ecrit: true, statut: "published" });

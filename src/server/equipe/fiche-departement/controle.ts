@@ -27,6 +27,10 @@ import {
   MAX_LIBELLE_METIER,
   MetierSchema,
   REGLES_CHIFFRES,
+  MAX_CHIFFRES,
+  MAX_METIERS,
+  MAX_SECTEURS,
+  MAX_VILLES,
   SecteurSchema,
   SEUILS_PUBLICATION,
   VERSION_FICHE,
@@ -544,6 +548,12 @@ export function controlerFiche(
     else refuser("chiffre_forme_invalide");
   }
 
+  // Plafonds du schéma : une liste plus longue rendrait la fiche illisible (`lireFicheJson` → null).
+  secteurs.length = Math.min(secteurs.length, MAX_SECTEURS);
+  metiers.length = Math.min(metiers.length, MAX_METIERS);
+  villes.length = Math.min(villes.length, MAX_VILLES);
+  chiffres.length = Math.min(chiffres.length, MAX_CHIFFRES);
+
   const publiable =
     secteurs.length >= SEUILS_PUBLICATION.secteurs &&
     metiers.length >= SEUILS_PUBLICATION.metiers &&
@@ -564,7 +574,7 @@ export function controlerFiche(
       chiffres,
       controle: {
         le: ctx.maintenant.toISOString(),
-        essais: ctx.essais,
+        essais: Math.min(Math.max(0, Math.trunc(ctx.essais)), 100),
         prochainEssaiLe: null,
         motifs: liste,
       },

@@ -13,6 +13,7 @@
 
 import { prisma } from "@/lib/prisma";
 import {
+  FicheDepartementSchema,
   PREFIXE_SLUG_FICHE,
   codeDepuisSlugFiche,
   codeValide,
@@ -32,7 +33,10 @@ export interface EtatFiche {
 
 export type ResultatEnregistrement =
   | { ecrit: true; statut: "published" | "draft" }
-  | { ecrit: false; raison: "archivee" | "publiee_existante" | "code_invalide" | "stub" };
+  | {
+      ecrit: false;
+      raison: "archivee" | "publiee_existante" | "code_invalide" | "forme_invalide" | "stub";
+    };
 
 /** Relecture de la fiche prévue 12 mois après l'écriture. */
 export const MOIS_AVANT_RELECTURE = 12;
@@ -126,6 +130,10 @@ export async function enregistrerFiche(
   maintenant: Date = new Date(),
 ): Promise<ResultatEnregistrement> {
   if (!codeValide(fiche.code)) return { ecrit: false, raison: "code_invalide" };
+  // Une fiche que le schéma rejette serait écrite puis illisible, et « publiée jamais remplacée » la figerait.
+  if (!FicheDepartementSchema.safeParse(fiche).success) {
+    return { ecrit: false, raison: "forme_invalide" };
+  }
   if (isStubBuild()) return { ecrit: false, raison: "stub" };
   const slug = slugFicheDepartement(fiche.code);
   const titre = `Fiche locale du département ${fiche.code}`;

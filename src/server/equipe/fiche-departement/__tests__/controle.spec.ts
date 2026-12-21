@@ -5,7 +5,7 @@ import {
   type ContexteControle,
   type PageLue,
 } from "../controle";
-import { CLES_SECTEURS } from "../schema";
+import { CLES_SECTEURS, FicheDepartementSchema } from "../schema";
 
 const MAINTENANT = new Date("2026-12-21T10:00:00.000Z");
 const CTX: ContexteControle = {
@@ -674,5 +674,23 @@ describe("point 15 : un contrôle strict mais utilisable (extraits réalistes ty
       "Conducteur de poids lourd / conductrice de poids lourd",
     ]);
     expect(r.fiche.secteurs[0]!.preuve.organisme).toBe("France Travail");
+  });
+});
+
+describe("controlerFiche : plafonds du schéma (LOCAL-1F)", () => {
+  it("13 villes du référentiel : coupé à 12, la fiche reste relisible", () => {
+    const villes = Array.from({ length: 13 }, (_, i) => ({
+      nom: `Commune Numero${"abcdefghijklm"[i]}`,
+    }));
+    const ctx = { ...CTX, villesDuDepartement: villes };
+    const brut = { ...brutOk(), villes: villes.map((v) => ({ nom: v.nom, preuve: null })) };
+    const r = run(brut, pages(), ctx);
+    expect(r.fiche.villes).toHaveLength(12);
+    expect(FicheDepartementSchema.safeParse(r.fiche).success).toBe(true);
+  });
+  it("essais borné à 100", () => {
+    const r = run(brutOk(), pages(), { ...CTX, essais: 5000 });
+    expect(r.fiche.controle.essais).toBe(100);
+    expect(FicheDepartementSchema.safeParse(r.fiche).success).toBe(true);
   });
 });
