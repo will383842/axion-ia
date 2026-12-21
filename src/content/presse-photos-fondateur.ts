@@ -1,8 +1,8 @@
 /**
  * Photos du fondateur proposées à la presse (décision du propriétaire, 21/12/2026) : téléchargeables ET
  * trouvables dans Google Images. Ce sont des COPIES sous `public/images/presse/`, à noms descriptifs qui ne
- * commencent ni par `williams-jullin-` ni par `axion-ia-williams-jullin-` : les fiches galerie restent hors
- * Google (`photos-fondateur-hors-google.ts`), ces fichiers n'ont donc pas de `noindex`.
+ * commencent ni par `williams-jullin-` ni par `axion-ia-williams-jullin-`. Aucun `noindex` : toutes les
+ * photos du fondateur sont visibles sur Google (décision du 21/12/2026 au soir).
  * Le portrait officiel (veste beige) reste dans sa section propre ; il n'est pas répété ici.
  * Consommé par la page presse (refonte allumée et éteinte) et par le plan d'images `images-equipe.xml`.
  */
@@ -28,7 +28,8 @@ export const PHOTOS_PRESSE_FONDATEUR: ReadonlyArray<PhotoPressFondateur> = [
     largeur: 800,
     hauteur: 800,
     alt: "Williams Jullin, fondateur d'Axion-IA.com, en chemise bleu clair, accoudé à un muret de pierre",
-    legende: "Chemise bleu clair, muret de pierre",
+    legende:
+      "Williams Jullin, fondateur d'Axion-IA.com, chemise bleu clair, accoudé à un muret de pierre",
   },
   {
     src: "/images/presse/portrait-fondateur-axion-ia-chemise-noire.webp",
@@ -36,7 +37,7 @@ export const PHOTOS_PRESSE_FONDATEUR: ReadonlyArray<PhotoPressFondateur> = [
     largeur: 800,
     hauteur: 800,
     alt: "Williams Jullin, fondateur d'Axion-IA.com, en chemise sombre, collines en arrière-plan",
-    legende: "Chemise sombre, collines",
+    legende: "Williams Jullin, fondateur d'Axion-IA.com, chemise sombre, collines en arrière-plan",
   },
   {
     src: "/images/presse/portrait-fondateur-axion-ia-bureau.webp",
@@ -44,7 +45,7 @@ export const PHOTOS_PRESSE_FONDATEUR: ReadonlyArray<PhotoPressFondateur> = [
     largeur: 800,
     hauteur: 800,
     alt: "Williams Jullin, fondateur d'Axion-IA.com, en chemise blanche, assis à son bureau",
-    legende: "Au bureau, chemise blanche",
+    legende: "Williams Jullin, fondateur d'Axion-IA.com, chemise blanche, assis à son bureau",
   },
   {
     src: "/images/presse/portrait-fondateur-axion-ia-bord-de-mer.webp",
@@ -52,6 +53,6 @@ export const PHOTOS_PRESSE_FONDATEUR: ReadonlyArray<PhotoPressFondateur> = [
     largeur: 800,
     hauteur: 800,
     alt: "Williams Jullin, fondateur d'Axion-IA.com, en chemise bleu clair, au bord de la mer",
-    legende: "Bord de mer",
+    legende: "Williams Jullin, fondateur d'Axion-IA.com, chemise bleu clair, au bord de la mer",
   },
 ];
