@@ -159,8 +159,12 @@ export function blocGuideConviction(input: Ph3AugmentationInput): string[] {
  * le secteur, la taille, l'organisation et le sujet. `""` si `CONTENU_SITUATIONS_V1` n'est pas
  * « true » ou si le type de contenu n'en reçoit pas. Appelé depuis `blocGuideConviction` seulement.
  */
+export function situationsActives(): boolean {
+  return process.env.CONTENU_SITUATIONS_V1 === "true";
+}
+
 export function blocSituations(input: Ph3AugmentationInput): string {
-  if (process.env.CONTENU_SITUATIONS_V1 !== "true") return "";
+  if (!situationsActives()) return "";
   if (!MATRICE[input.contentType]?.situations) return "";
   const sujet = [input.primaryKeyword, ...(input.secondaryKeywords ?? [])]
     .filter(Boolean)

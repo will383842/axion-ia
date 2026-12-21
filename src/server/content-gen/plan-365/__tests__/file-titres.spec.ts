@@ -59,9 +59,9 @@ describe("file des titres (lecture seule)", () => {
     expect(JSON.stringify(titres)).toBe(copie);
     expect(compterParEtat(l).publie).toBe(1);
   });
-  it("la liste prioritaire compte 202 titres et commence par C492", () => {
-    expect(TITRES_2027_PRIORITE).toHaveLength(202);
-    expect(TITRES_2027_PRIORITE[0]!.id).toBe("C492");
+  it("la liste prioritaire compte 200 titres et commence par C496", () => {
+    expect(TITRES_2027_PRIORITE).toHaveLength(200);
+    expect(TITRES_2027_PRIORITE[0]!.id).toBe("C496");
   });
 });
 

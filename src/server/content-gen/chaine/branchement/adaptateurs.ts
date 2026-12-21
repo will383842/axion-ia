@@ -23,6 +23,9 @@ import { computeReadabilityFr } from "../../quality/readability";
 import { buildAuxBodyText, computeSeoScore } from "../../quality/seo-score";
 import { sanitizeContentGenHtml, sanitizeContentGenHtmlSansH1 } from "../../shared/html-sanitizer";
 import { apportsAConserver } from "../../porte-qualite/apports";
+import { situationsActives } from "../../prompt-augmentation";
+import { REALISATIONS } from "../../../realisations-concretes/donnees.generated";
+import { serialiserSituations } from "../../../realisations-concretes/selection";
 import type { Besoin, ContenuARelire } from "../orchestrateur";
 import { hrefInterdit, type RoleChaine } from "../roles/commun";
 import { PREFIXE_REFERENCE_PLAN365, type ContextePlan365 } from "../roles/strateg-brief";
@@ -71,6 +74,11 @@ export function liensInternesDuPlan(sujet: SujetPlan365): string[] {
 }
 
 export function contextePlanDepuisSujet(sujet: SujetPlan365): ContextePlan365 {
+  const ids = sujet.realisationIds ?? [];
+  const situations =
+    situationsActives() && ids.length > 0
+      ? serialiserSituations(REALISATIONS.filter((r) => ids.includes(r.id)))
+      : "";
   return {
     angle: sujet.angle?.trim() ? sujet.angle.trim() : null,
     longueurCible: typeof sujet.longueurCible === "number" ? sujet.longueurCible : null,
@@ -78,6 +86,7 @@ export function contextePlanDepuisSujet(sujet: SujetPlan365): ContextePlan365 {
     sourcesOfficielles: [...(sujet.sourcesOfficielles ?? [])],
     ...(sujet.motCle?.trim() ? { motCle: sujet.motCle.trim() } : {}),
     ...(sujet.metaTitre?.trim() ? { metaTitreImpose: sujet.metaTitre.trim() } : {}),
+    ...(situations ? { situations } : {}),
   };
 }
 

@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { REALISATIONS } from "../../../realisations-concretes/donnees.generated";
 import { PLAN_365 } from "../../plan-365/donnees";
 import type { SujetPlan365 } from "../../plan-365/types";
 import type { ContenuARelire } from "../orchestrateur";
@@ -368,5 +369,30 @@ describe("sortieDepuisContenu", () => {
       // Aucune clé de ce nom, à aucun niveau (le texte d'un journal fourni par l'appelant n'en est pas une).
       expect(aplati).not.toMatch(/"factCheckClaudePasse"\s*:/);
     }
+  });
+});
+
+describe("contextePlanDepuisSujet : situations du catalogue (CONTENU_SITUATIONS_V1)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const fiche = REALISATIONS.find((r) => r.pourQui.trim() !== "" && r.ligneDevis.trim() !== "")!;
+  const avecIds = () => sujet({ realisationIds: [fiche.id] });
+
+  it("allumé avec des identifiants : le titre de la fiche, jamais « Pour qui » ni la ligne de devis", () => {
+    vi.stubEnv("CONTENU_SITUATIONS_V1", "true");
+    const c = contextePlanDepuisSujet(avecIds());
+    expect(c.situations).toContain(fiche.titre.slice(0, 40));
+    expect(c.situations).not.toContain(fiche.pourQui);
+    expect(c.situations).not.toContain(fiche.ligneDevis);
+    expect(c.situations!.length).toBeLessThanOrEqual(3000);
+  });
+
+  it("éteint : pas de champ", () => {
+    vi.stubEnv("CONTENU_SITUATIONS_V1", "false");
+    expect(contextePlanDepuisSujet(avecIds())).not.toHaveProperty("situations");
+  });
+
+  it("allumé sans identifiant : pas de champ", () => {
+    vi.stubEnv("CONTENU_SITUATIONS_V1", "true");
+    expect(contextePlanDepuisSujet(sujet())).not.toHaveProperty("situations");
   });
 });
