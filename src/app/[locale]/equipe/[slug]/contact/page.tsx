@@ -232,7 +232,7 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
       </Container>
       <Container className="max-w-2xl py-10 sm:py-14">
         <h1
-          className={`text-fg text-3xl leading-tight font-medium tracking-tight sm:text-4xl ${c.provisoire ? "mb-8" : ""}`}
+          className={`text-fg text-3xl leading-tight font-medium tracking-tight [overflow-wrap:anywhere] sm:text-4xl ${c.provisoire ? "mb-8" : ""}`}
           style={{ fontFamily: "var(--font-serif)" }}
         >
           Écrire à {c.prenom}
@@ -247,11 +247,11 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
           data-palette={paletteCarte(c.fiche)}
           className="bg-sand mb-6 grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2 rounded-3xl p-4 text-center text-sm leading-snug font-medium data-[palette=collaborateur]:bg-[var(--color-pep-mandarine-soft)] data-[palette=collaboratrice]:bg-[var(--color-pep-framboise-soft)]"
         >
-          <li>Vous</li>
+          <li className="min-w-0">Vous</li>
           <li aria-hidden="true">→</li>
           <li className="whitespace-nowrap">Axion-IA.com</li>
           <li aria-hidden="true">→</li>
-          <li className="flex flex-col items-center gap-1">
+          <li className="flex min-w-0 flex-col items-center gap-1 [overflow-wrap:anywhere]">
             <span className="bg-paper block h-14 w-14 overflow-hidden rounded-t-[999px] rounded-b-xl">
               <PortraitRappel fiche={c.fiche} />
             </span>
@@ -264,7 +264,7 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
         <p className="mb-8 text-sm">
           <Link
             href={`/equipe/${slug}` as never}
-            className="text-terracotta-deep underline underline-offset-2"
+            className="text-terracotta-deep inline-flex min-h-11 items-center underline underline-offset-2"
           >
             Revenir à la page de {c.prenom}
           </Link>

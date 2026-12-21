@@ -27,6 +27,17 @@ describe("ProfilProvisoire : bloc Axion-IA.com", () => {
     expect(bloc?.compareDocumentPosition(bouton as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
+  it("texte à 200 % : la ligne avatar + titre passe à la ligne et coupe les mots longs (recette lot 6, défaut 2)", () => {
+    const { container } = render(
+      <ProfilProvisoire slug="zoe-lyon" prenom="Zoé" initiales="Z" gabarit={gabarit} />,
+    );
+    const ligne = container.querySelector("h1")!.parentElement!;
+    expect(ligne.className).toContain("flex-wrap");
+    const h1 = container.querySelector("h1")!;
+    expect(h1.className).toContain("min-w-0");
+    expect(h1.className).toContain("[overflow-wrap:anywhere]");
+  });
+
   it("page de contact éteinte : aucun bouton ni lien vers la sous-page (404)", () => {
     const { container } = render(
       <ProfilProvisoire

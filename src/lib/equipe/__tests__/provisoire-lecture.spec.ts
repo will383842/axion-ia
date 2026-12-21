@@ -230,6 +230,8 @@ describe("listPointsProvisoires (carte)", () => {
         departmentCode: "38",
         latitude: 45.19,
         longitude: 5.72,
+        // 16/12 09:00 + 90 jours.
+        provisoireJusquau: "2027-03-16T09:00:00.000Z",
       },
     ]);
   });

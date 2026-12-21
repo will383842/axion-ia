@@ -250,7 +250,7 @@ export function FormulaireEcrireA({
           aria-describedby={lienErreur("ecrire-telephone", erreurs.telephone)}
         />
       </Champ>
-      <label className="flex items-start gap-3 text-sm" htmlFor="ecrire-rappel">
+      <label className="flex min-h-11 items-start gap-3 text-sm" htmlFor="ecrire-rappel">
         <input
           id="ecrire-rappel"
           type="checkbox"
@@ -330,7 +330,7 @@ export function FormulaireEcrireA({
         <Cta
           href="/appel"
           variant="outline"
-          size="sm"
+          size="md"
           className={classeEvenementAppel(depuisAppel)}
         >
           Réserver un appel
