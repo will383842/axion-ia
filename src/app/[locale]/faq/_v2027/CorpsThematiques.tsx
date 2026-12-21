@@ -118,9 +118,7 @@ export function CorpsThematiques2027() {
                   prefetch={false}
                   className={`fq-t-${TEINTE_THEME[t.slug] ?? "sable"}`}
                 >
-                  <span className="fq-n" aria-hidden="true">
-                    {n}
-                  </span>
+                  <span className="fq-n" aria-hidden="true" data-n={n} />
                   <span className="fq-ic">
                     <Pic nom={ICONE_THEME[t.slug] ?? "help"} />
                   </span>

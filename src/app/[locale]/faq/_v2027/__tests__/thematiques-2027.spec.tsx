@@ -28,6 +28,11 @@ describe("FAQ par sujet v2027", () => {
     expect(html).toContain(`<b>${QUESTIONS.length}</b>`);
   });
 
+  it("le gros chiffre décoratif n'est pas du texte (pas de contrôle de contraste)", () => {
+    expect(html).toContain('class="fq-n" aria-hidden="true" data-n="26"');
+    expect(html).not.toMatch(/<span class="fq-n"[^>]*>\d/);
+  });
+
   it("aucun FAQPage (les réponses ne sont pas visibles ici), un CollectionPage avec ItemList", () => {
     expect(html).not.toContain("FAQPage");
     const graphe = JSON.stringify(jsonLdThematiques());
