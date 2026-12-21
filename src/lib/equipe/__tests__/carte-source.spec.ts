@@ -203,4 +203,11 @@ describe("lireCarteCollaborateurs : source unique de la carte", () => {
     const { fiches } = await lireCarteCollaborateurs();
     expect(fiches.map((f) => f.slug)).toEqual(expect.arrayContaining(["alice", "bruno", "chloe"]));
   });
+
+  it("remplacement : la page finale publiée et la générique de la même fiche ne font qu'UN point", async () => {
+    lecture.points = [point({ slug: "marie" })];
+    lecture.provisoires = [point({ slug: "marie" })];
+    const carte = await lireCarteCollaborateurs();
+    expect(carte.fiches.filter((f) => f.slug === "marie")).toHaveLength(1);
+  });
 });

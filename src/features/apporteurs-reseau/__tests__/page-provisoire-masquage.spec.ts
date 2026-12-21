@@ -49,9 +49,9 @@ beforeEach(() => {
 });
 
 describe("masquerPagesProvisoiresInvisibles", () => {
-  it("retire le point de carte et expire le cache pour 90 jours, préavis et accord retiré — pas pour une page visible", async () => {
+  it("retire le point de carte et expire le cache pour préavis et accord retiré (plus de limite de 90 jours) — pas pour une page visible", async () => {
     h.membres.mockResolvedValue([
-      fiche("vieille", "a1", jours(91)),
+      fiche("vieille", "a1", jours(400)),
       fiche("preavis", "a2", jours(5)),
       fiche("retiree", "a3", jours(5)),
       fiche("visible", "a4", jours(5)),
@@ -62,6 +62,8 @@ describe("masquerPagesProvisoiresInvisibles", () => {
         statut: "signe",
         resilieAt: id === "a2" ? jours(1) : null,
         effaceLe: null,
+        contratSigneCle: "c",
+        siren: "000000000",
       })),
     );
     h.accords.mockResolvedValue(
@@ -72,17 +74,32 @@ describe("masquerPagesProvisoiresInvisibles", () => {
     );
     const revalider = vi.fn(async () => undefined);
     const r = await masquerPagesProvisoiresInvisibles(T, revalider);
-    expect(r).toEqual({ examines: 4, masquees: 3 });
+    expect(r).toEqual({ examines: 4, masquees: 2 });
     expect(h.maj.mock.calls.map((c) => c[0])).toEqual([
-      { where: { id: "vieille" }, data: { showOnMap: false } },
       { where: { id: "preavis" }, data: { showOnMap: false } },
       { where: { id: "retiree" }, data: { showOnMap: false } },
     ]);
     expect(revalider.mock.calls.map((c) => (c as unknown[])[0])).toEqual([
-      "marie-vieille",
       "marie-preavis",
       "marie-retiree",
     ]);
+  });
+  it("une page de 400 jours sans accord reste sur la carte : pas d'accord n'est pas un retrait", async () => {
+    h.membres.mockResolvedValue([fiche("ancienne", "a9", jours(400))]);
+    h.dossiers.mockResolvedValue([
+      {
+        id: "a9",
+        statut: "signe",
+        resilieAt: null,
+        effaceLe: null,
+        contratSigneCle: "c",
+        siren: "000000000",
+      },
+    ]);
+    h.accords.mockResolvedValue([]);
+    const r = await masquerPagesProvisoiresInvisibles(T, vi.fn());
+    expect(r).toEqual({ examines: 1, masquees: 0 });
+    expect(h.maj).not.toHaveBeenCalled();
   });
   it("aucune page en ligne sur la carte : aucune écriture", async () => {
     h.membres.mockResolvedValue([]);
@@ -97,7 +114,16 @@ describe("masquerPagesProvisoiresInvisibles", () => {
 describe("masquerPagesProvisoiresInvisibles : démission notifiée", () => {
   it("retire le point d'une démission notifiée non exécutée, même dossier encore signé (retrait immédiat en échec)", async () => {
     h.membres.mockResolvedValue([fiche("demiss", "a1", jours(5))]);
-    h.dossiers.mockResolvedValue([{ id: "a1", statut: "signe", resilieAt: null, effaceLe: null }]);
+    h.dossiers.mockResolvedValue([
+      {
+        id: "a1",
+        statut: "signe",
+        resilieAt: null,
+        effaceLe: null,
+        contratSigneCle: "c",
+        siren: "000000000",
+      },
+    ]);
     h.accords.mockResolvedValue([{ apporteurId: "a1", retireAt: null }]);
     h.resiliations.mockResolvedValue([
       { apporteurId: "a1", initiative: "apporteur", executeeAt: null },

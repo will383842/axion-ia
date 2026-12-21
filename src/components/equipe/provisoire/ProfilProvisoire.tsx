@@ -40,6 +40,7 @@ export function ProfilProvisoire({
           {gabarit.h1}
         </h1>
       </div>
+      <p className="text-fg-soft mt-4 text-base">{gabarit.role}</p>
       <ul className="text-fg-soft mt-8 grid gap-3 text-base leading-relaxed">
         {gabarit.blocs.map((b) => (
           <li key={b.id}>

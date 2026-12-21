@@ -18,12 +18,20 @@ const h = vi.hoisted(() => ({
   tmFind: vi.fn(),
   evenement: vi.fn(),
   revalider: vi.fn(),
+  accordEcrit: vi.fn(),
+  evenementHorsTx: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => {
   const prisma = {
     apporteurReseau: { findUnique: h.dossier },
-    apporteurPageProvisoireAccord: { findUnique: h.accord, findMany: vi.fn(async () => []) },
+    apporteurPageProvisoireAccord: {
+      findUnique: h.accord,
+      findMany: vi.fn(async () => []),
+      upsert: h.accordEcrit,
+      create: h.accordEcrit,
+    },
+    teamMemberEvent: { create: h.evenementHorsTx },
     teamMember: { findUnique: h.fiche },
     communeGeo: { findUnique: h.commune },
     city: { findFirst: h.ville },
@@ -67,6 +75,11 @@ beforeEach(() => {
     nom: "Dupont",
     email: "marie@example.invalid",
     resilieAt: null,
+    effaceLe: null,
+    signeParSocieteAt: new Date("2026-12-10T09:00:00Z"),
+    contratSigneCle: "contrats/x.pdf",
+    siren: "000000000",
+    adresse: null,
   });
   h.accord.mockResolvedValue({
     accordAt: new Date("2026-12-10T10:00:00Z"),
@@ -99,13 +112,230 @@ describe("creerPageProvisoire", () => {
     expect(h.tmCreate).not.toHaveBeenCalled();
   });
 
-  it("D19 : sans case acceptée à la signature, aucune page", async () => {
+  it("sans accord : la page est créée avec le département déduit du code postal, jamais la ville", async () => {
     h.accord.mockResolvedValue(null);
+    h.dossier.mockResolvedValue({
+      id: ID,
+      statut: "signe",
+      prenom: "Marie",
+      nom: "Dupont",
+      email: "marie@example.invalid",
+      resilieAt: null,
+      effaceLe: null,
+      signeParSocieteAt: new Date("2026-12-10T09:00:00Z"),
+      contratSigneCle: "contrats/x.pdf",
+      siren: "000000000",
+      adresse: "12 rue des Lilas, 74000 Annecy",
+    });
+    const r = await creerPageProvisoire(ID, MAINTENANT);
+    expect(r).toMatchObject({ cree: true, slug: "marie-haute-savoie" });
+    const data = h.tmCreate.mock.calls[0]![0].data;
+    expect(data).toMatchObject({
+      departmentCode: "74",
+      afficherVille: false,
+      citySlug: null,
+      consentSource: "contrat_contresigne",
+    });
+    const brut = JSON.stringify(data);
+    for (const interdit of ["Annecy", "74000", "Lilas", "Dupont"])
+      expect(brut).not.toContain(interdit);
+    expect(h.evenement.mock.calls[0]![0].data.details).toEqual({
+      gabarit: "provisoire-v1",
+      source: "contresignature",
+    });
+  });
+
+  it("sans accord et sans département déduisible : aucune page (sans_departement), rien d'inventé", async () => {
+    h.accord.mockResolvedValue(null);
+    for (const adresse of [
+      null,
+      "rue sans code postal",
+      "1 place X, 98000 Monaco",
+      "12 rue Z, 00000 V",
+    ]) {
+      h.dossier.mockResolvedValue({
+        id: ID,
+        statut: "signe",
+        prenom: "Marie",
+        nom: "Dupont",
+        email: "m@x.invalid",
+        resilieAt: null,
+        effaceLe: null,
+        signeParSocieteAt: new Date(),
+        contratSigneCle: "contrats/x.pdf",
+        siren: "000000000",
+        adresse,
+      });
+      expect(await creerPageProvisoire(ID, MAINTENANT)).toEqual({
+        cree: false,
+        motif: "sans_departement",
+      });
+    }
+    expect(h.tmCreate).not.toHaveBeenCalled();
+  });
+
+  it("signé mais NON contresigné : aucune page", async () => {
+    h.accord.mockResolvedValue(null);
+    h.dossier.mockResolvedValue({
+      id: ID,
+      statut: "signe",
+      prenom: "Marie",
+      nom: "Dupont",
+      email: "m@x.invalid",
+      resilieAt: null,
+      effaceLe: null,
+      signeParSocieteAt: null,
+      adresse: "1 rue A, 38000 Grenoble",
+    });
     expect(await creerPageProvisoire(ID, MAINTENANT)).toEqual({
       cree: false,
-      motif: "sans_accord",
+      motif: "contrat_non_signe",
     });
     expect(h.tmCreate).not.toHaveBeenCalled();
+  });
+
+  it("dossier résilié, même contresigné : aucune page", async () => {
+    h.accord.mockResolvedValue(null);
+    h.dossier.mockResolvedValue({
+      id: ID,
+      statut: "signe",
+      prenom: "Marie",
+      nom: "Dupont",
+      email: "m@x.invalid",
+      resilieAt: new Date(),
+      effaceLe: null,
+      signeParSocieteAt: new Date(),
+      contratSigneCle: "contrats/x.pdf",
+      siren: "000000000",
+      adresse: "1 rue A, 38000 Grenoble",
+    });
+    expect((await creerPageProvisoire(ID, MAINTENANT)).cree).toBe(false);
+    expect(h.tmCreate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["sans SIREN", { siren: null }],
+    ["sans contrat signé enregistré", { contratSigneCle: null }],
+  ])("dossier d'essai « signé » %s : ni page, ni fiche, rien n'est modifié", async (_n, manque) => {
+    h.accord.mockResolvedValue(null);
+    h.dossier.mockResolvedValue({
+      id: ID,
+      statut: "signe",
+      prenom: "Prénom Inventé",
+      nom: "Nom Inventé",
+      email: "essai@example.invalid",
+      resilieAt: null,
+      effaceLe: null,
+      signeParSocieteAt: new Date("2026-12-10T09:00:00Z"),
+      contratSigneCle: "contrats/x.pdf",
+      siren: "000000000",
+      adresse: "1 rue A, 38000 Grenoble",
+      ...manque,
+    });
+    expect(await creerPageProvisoire(ID, MAINTENANT)).toEqual({
+      cree: false,
+      motif: "contrat_non_signe",
+    });
+    expect(h.tmCreate).not.toHaveBeenCalled();
+  });
+
+  it("prénom seul partout : ni nom de famille ni initiale, majuscule sur une saisie en minuscules", async () => {
+    h.dossier.mockResolvedValue({
+      id: ID,
+      statut: "signe",
+      prenom: "enc:pierre",
+      nom: "enc:Zorglub",
+      email: "enc:p@x.invalid",
+      resilieAt: null,
+      effaceLe: null,
+      signeParSocieteAt: new Date(),
+      contratSigneCle: "c",
+      siren: "000000000",
+      adresse: "1 rue A, 38000 Grenoble",
+    });
+    await creerPageProvisoire(ID, MAINTENANT);
+    const data = h.tmCreate.mock.calls[0]![0].data;
+    expect(data.firstName).toBe("Pierre");
+    expect(data.slug).toBe("pierre-isere");
+    const brut = JSON.stringify(data);
+    expect(brut).not.toMatch(/Zorglub|zorglub/);
+  });
+
+  it("dossier effacé : aucune page", async () => {
+    h.accord.mockResolvedValue(null);
+    h.dossier.mockResolvedValue({
+      id: ID,
+      statut: "signe",
+      prenom: "Marie",
+      nom: "Dupont",
+      email: "m@x.invalid",
+      resilieAt: null,
+      effaceLe: new Date(),
+      signeParSocieteAt: new Date(),
+      contratSigneCle: "contrats/x.pdf",
+      siren: "000000000",
+      adresse: "1 rue A, 38000 Grenoble",
+    });
+    expect(await creerPageProvisoire(ID, MAINTENANT)).toEqual({
+      cree: false,
+      motif: "dossier_efface",
+    });
+  });
+
+  it("page retirée ou refusée par la personne (exclusion commune), sans accord : aucune page", async () => {
+    h.accord.mockResolvedValue(null);
+    for (const e of ["retire", "refus", "preavis", "non_signe"]) {
+      h.exclusion.mockResolvedValue(e);
+      expect((await creerPageProvisoire(ID, MAINTENANT)).cree).toBe(false);
+    }
+    expect(h.tmCreate).not.toHaveBeenCalled();
+  });
+
+  it("fiche existante (page retirée, essai, brouillon) sans accord : jamais recréée", async () => {
+    h.accord.mockResolvedValue(null);
+    h.fiche.mockResolvedValue({ id: "retiree" });
+    expect(await creerPageProvisoire(ID, MAINTENANT)).toEqual({
+      cree: false,
+      motif: "fiche_existante",
+    });
+  });
+
+  it("aucune ligne d'accord n'est jamais écrite par la création", async () => {
+    h.accord.mockResolvedValue(null);
+    h.dossier.mockResolvedValue({
+      id: ID,
+      statut: "signe",
+      prenom: "Marie",
+      nom: "Dupont",
+      email: "m@x.invalid",
+      resilieAt: null,
+      effaceLe: null,
+      signeParSocieteAt: new Date(),
+      contratSigneCle: "contrats/x.pdf",
+      siren: "000000000",
+      adresse: "1 rue A, 20000 Ajaccio",
+    });
+    await creerPageProvisoire(ID, MAINTENANT);
+    expect(h.accordEcrit).not.toHaveBeenCalled();
+    expect(h.tmCreate.mock.calls[0]![0].data.departmentCode).toBe("2A");
+  });
+
+  it("revalidation en échec : trace sans donnée personnelle pour le filet, la page reste créée", async () => {
+    const revalider = vi.fn(async () => {
+      throw new Error("cache");
+    });
+    const r = await creerPageProvisoire(ID, MAINTENANT, revalider);
+    expect(r.cree).toBe(true);
+    const actions = h.evenement.mock.calls.map((c) => c[0].data.action);
+    expect(actions).toEqual(["provisoire.creee"]);
+    expect(h.evenementHorsTx).toHaveBeenCalledWith({
+      data: {
+        memberId: "m1",
+        action: "provisoire.revalidation_a_faire",
+        actor: "systeme",
+        details: {},
+      },
+    });
   });
 
   it("accord retiré : aucune page", async () => {
@@ -128,6 +358,11 @@ describe("creerPageProvisoire", () => {
       nom: "Dupont",
       email: "m@x.invalid",
       resilieAt: null,
+      effaceLe: null,
+      signeParSocieteAt: new Date("2026-12-10T09:00:00Z"),
+      contratSigneCle: "contrats/x.pdf",
+      siren: "000000000",
+      adresse: null,
     });
     expect(await creerPageProvisoire(ID, MAINTENANT)).toEqual({
       cree: false,
@@ -157,6 +392,11 @@ describe("creerPageProvisoire", () => {
       nom: "Dupont",
       email: "m@x.invalid",
       resilieAt: null,
+      effaceLe: null,
+      signeParSocieteAt: new Date("2026-12-10T09:00:00Z"),
+      contratSigneCle: "contrats/x.pdf",
+      siren: "000000000",
+      adresse: null,
     });
     expect(await creerPageProvisoire(ID, MAINTENANT)).toEqual({
       cree: false,
@@ -172,6 +412,11 @@ describe("creerPageProvisoire", () => {
       nom: "enc:Dupont",
       email: "enc:marie@example.invalid",
       resilieAt: null,
+      effaceLe: null,
+      signeParSocieteAt: new Date("2026-12-10T09:00:00Z"),
+      contratSigneCle: "contrats/x.pdf",
+      siren: "000000000",
+      adresse: null,
     });
     const r = await creerPageProvisoire(ID, MAINTENANT);
     expect(r).toEqual({ cree: true, slug: "marie-isere", memberId: "m1" });
@@ -189,6 +434,11 @@ describe("creerPageProvisoire", () => {
       nom: "enc:Dupont",
       email: "enc:m@x.invalid",
       resilieAt: null,
+      effaceLe: null,
+      signeParSocieteAt: new Date("2026-12-10T09:00:00Z"),
+      contratSigneCle: "contrats/x.pdf",
+      siren: "000000000",
+      adresse: null,
     });
     expect(await creerPageProvisoire(ID, MAINTENANT)).toEqual({
       cree: false,

@@ -5,12 +5,14 @@
  * (`rattraperPagesProvisoires`). Elle ne fait RIEN sans :
  *   · l'interrupteur `equipe.page_provisoire` (éteint par défaut) ;
  *   · le contrat contresigné (`statut = signe`), sans préavis, retrait ni refus ;
- *   · l'accord FACULTATIF donné à la signature (`apporteur_page_provisoire_accords`, non retiré) : D19, une personne
- *     sans case acceptée n'a jamais de page ;
+ *   · aucun accord préalable (décision de Will du 21/12/2026, intérêt légitime) : l'absence d'accord n'est PAS un
+ *     retrait. Un refus ou un retrait EXPLICITE (accord retiré, page retirée, refus de page) l'emporte toujours ;
+ *     on ne fabrique JAMAIS de ligne d'accord ;
  *   · aucune fiche équipe déjà liée à ce dossier.
  *
- * La fiche créée porte `status = "provisoire"`, un avatar (jamais de photo), le lieu choisi à la signature
- * (département par défaut, ville seulement si choisie) et `provisoireEnLigneAt`. Elle n'a PAS
+ * La fiche créée porte `status = "provisoire"`, un avatar (jamais de photo), le lieu (le choix de l'accord s'il existe,
+ * sinon le DÉPARTEMENT seul, déduit de l'adresse professionnelle du dossier ; jamais la ville ni le code postal) et
+ * `provisoireEnLigneAt`. Elle n'a PAS
  * `publicationConsentAt` : la publication définitive reste réservée à `publierFicheEquipe` et à son accord v2.
  * Le slug est figé dès cette création (D4) : « Ma page » ne le recalcule plus.
  *
@@ -22,6 +24,7 @@ import { createHash, randomBytes } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
 import { decryptPii, encryptPii } from "@/lib/pii-crypto";
+import { departementDepuisAdresse } from "@/lib/equipe/departement-depuis-adresse";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { coordonneesDe } from "@/lib/equipe/geo";
 import { nomDepartementSansArticle } from "@/lib/equipe/departements";
@@ -36,11 +39,14 @@ import { exclusionsCommunesPage } from "./page-equipe-eligibilite";
 import { prenomPourLaPage } from "./page-equipe-regles";
 import {
   GABARIT_PROVISOIRE,
+  SOURCE_ACCORD_SIGNATURE,
+  SOURCE_CONTRE_SIGNATURE,
   STATUT_PROVISOIRE,
   STATUTS_PARCOURS_PROVISOIRE,
   demissionNotifiee,
   etatPublic,
   peutCreerProvisoire,
+  prenomAvecMajuscule,
   type MotifNonCreation,
 } from "./page-provisoire-regles";
 import { signalerErreurReseau } from "./signaler";
@@ -82,6 +88,21 @@ async function premiereAdresseLibre(tx: ClientSlug, base: string): Promise<strin
   return null;
 }
 
+/** L'adresse du dossier, en clair si elle est chiffrée ; illisible : `null` (pas de page, motif `sans_departement`). */
+function lireAdresse(brut: string | null): string | null {
+  if (!brut) return null;
+  try {
+    return decryptPii(brut) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Dossiers examinés par passage du filet quotidien. */
+const LOT_FILET = 50;
+/** Tentatives par passage du filet quotidien. */
+const TENTATIVES_FILET = 300;
+
 const arrondi2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Jeu d'avatar : stable, jamais dérivé d'une donnée du dossier (le slug est public, l'identifiant ne l'est pas). */
@@ -104,7 +125,19 @@ export async function creerPageProvisoire(
 
   const dossier = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
-    select: { id: true, statut: true, prenom: true, nom: true, email: true, resilieAt: true },
+    select: {
+      id: true,
+      statut: true,
+      prenom: true,
+      nom: true,
+      email: true,
+      resilieAt: true,
+      effaceLe: true,
+      signeParSocieteAt: true,
+      contratSigneCle: true,
+      siren: true,
+      adresse: true,
+    },
   });
   if (!dossier) return { cree: false, motif: "dossier_introuvable" };
 
@@ -126,8 +159,19 @@ export async function creerPageProvisoire(
     exclusionsCommunesPage(apporteurId),
   ]);
 
+  // Département : jamais lu quand un accord le porte. Déduit du code postal de l'adresse professionnelle sinon ;
+  // l'adresse elle-même n'est ni gardée ni journalisée.
+  const departementDeduit = accord?.departementCode
+    ? null
+    : departementDepuisAdresse(lireAdresse(dossier.adresse));
+
   const verdict = peutCreerProvisoire({
     statut: dossier.statut,
+    // Preuve d'une vraie contresignature : date, contrat signé enregistré ET SIREN (le statut seul ne suffit pas :
+    // des dossiers d'essai sont « signés » sans l'un ni l'autre).
+    contresigne: dossier.signeParSocieteAt !== null && !!dossier.contratSigneCle && !!dossier.siren,
+    dossierEfface: dossier.effaceLe !== null,
+    departementDeduit,
     preavisOuvert: exclusion === "preavis" || dossier.resilieAt !== null,
     ficheExistante: fiche !== null,
     interrupteurAllume,
@@ -142,7 +186,6 @@ export async function creerPageProvisoire(
   if (!verdict.ok) return { cree: false, motif: verdict.motif };
   // Retrait, refus, résiliation : jamais de page (la règle de préavis est déjà dans le verdict).
   if (exclusion !== null) return { cree: false, motif: "exclu" };
-  if (!accord) return { cree: false, motif: "sans_accord" };
 
   // Prénom et nom sont chiffrés au repos (`enc:v…`) : sans déchiffrement, le chiffré échoue toujours à la règle
   // « lettres seulement » et aucune page n'est jamais créée (recette 3823, D1).
@@ -153,14 +196,14 @@ export async function creerPageProvisoire(
 
   // Lieu : la commune seulement si choisie ET retrouvée par son code INSEE ; sinon le département.
   let commune: { nom: string; latitude: number; longitude: number } | null = null;
-  if (accord.afficherVille && accord.communeInsee) {
+  if (accord?.afficherVille && accord.communeInsee) {
     commune = await prisma.communeGeo.findUnique({
       where: { codeInsee: accord.communeInsee },
       select: { nom: true, latitude: true, longitude: true },
     });
   }
   const afficherVille = commune !== null;
-  const dep = accord.departementCode;
+  const dep = (accord?.departementCode || departementDeduit) as string;
   const nomDep = nomDepartementSansArticle(dep);
   const coord = afficherVille
     ? { lat: arrondi2(commune!.latitude), lon: arrondi2(commune!.longitude) }
@@ -188,7 +231,7 @@ export async function creerPageProvisoire(
       });
       if (deja) return null;
       const racine =
-        racineSlugPage(prenom.prenom, {
+        racineSlugPage(prenomAvecMajuscule(prenom.prenom), {
           ville: commune?.nom ?? null,
           codeDepartement: dep,
           afficherVille,
@@ -200,7 +243,7 @@ export async function creerPageProvisoire(
           slug,
           category: "apporteur",
           status: STATUT_PROVISOIRE,
-          firstName: prenom.prenom,
+          firstName: prenomAvecMajuscule(prenom.prenom),
           // Champ obligatoire, jamais affiché par le gabarit de la page provisoire.
           jobTitle: "Collaborateur Axion-IA.com",
           departmentCode: dep,
@@ -217,7 +260,8 @@ export async function creerPageProvisoire(
           contactEmailHash: emailHash,
           // Jetons de retrait : la personne retire sa page depuis son espace ou par la console, jamais par un lien public.
           withdrawTokenHash: createHash("sha256").update(randomBytes(32)).digest("hex"),
-          consentSource: "provisoire_signature",
+          // Vraie source : un accord enregistré, sinon la contresignature elle-même (jamais un accord inventé).
+          consentSource: accord?.accordAt ? SOURCE_ACCORD_SIGNATURE : SOURCE_CONTRE_SIGNATURE,
           provisoireEnLigneAt: maintenant,
           provisoireGabarit: GABARIT_PROVISOIRE,
         },
@@ -228,7 +272,10 @@ export async function creerPageProvisoire(
           memberId: cree.id,
           action: "provisoire.creee",
           actor: "systeme",
-          details: { gabarit: GABARIT_PROVISOIRE },
+          details: {
+            gabarit: GABARIT_PROVISOIRE,
+            source: accord?.accordAt ? "accord" : "contresignature",
+          },
         },
       });
       return cree;
@@ -247,6 +294,7 @@ export async function creerPageProvisoire(
       );
     } catch (err) {
       signalerErreurReseau("page provisoire : cache non revalidé", err);
+      await noterRevalidationAFaire(resultat.id);
     }
     return { cree: true, slug: resultat.slug, memberId: resultat.id };
   } catch (err) {
@@ -257,9 +305,86 @@ export async function creerPageProvisoire(
   }
 }
 
+const ACTION_REVALIDATION_A_FAIRE = "provisoire.revalidation_a_faire";
+const ACTION_REVALIDATION_FAITE = "provisoire.revalidation_faite";
+
+/** Trace sans donnée personnelle : le filet quotidien reprend la revalidation. Jamais bloquant. */
+async function noterRevalidationAFaire(memberId: string): Promise<void> {
+  try {
+    await prisma.teamMemberEvent.create({
+      data: { memberId, action: ACTION_REVALIDATION_A_FAIRE, actor: "systeme", details: {} },
+    });
+  } catch (err) {
+    signalerErreurReseau("page provisoire : trace de revalidation", err);
+  }
+}
+
+/** Motifs qui sont une PANNE ou une anomalie (journal) : un refus de règle normal reste silencieux. */
+const MOTIFS_A_JOURNALISER: ReadonlySet<string> = new Set([
+  "conflit",
+  "prenom_refuse",
+  "sans_departement",
+  "dossier_introuvable",
+]);
+
+/** Journal sans donnée personnelle : seulement le motif. Appelé par la contresignature et le filet. */
+export function journaliserNonCreation(r: ResultatCreationProvisoire, contexte: string): void {
+  if (!r.cree && MOTIFS_A_JOURNALISER.has(r.motif))
+    signalerErreurReseau(`${contexte} : page non créée (${r.motif})`, new Error(r.motif));
+}
+
+/** Reprend les revalidations restées à faire (la page est créée, le cache public n'a pas été expiré). */
+async function reprendreRevalidations(revalider: Revalidateur): Promise<void> {
+  const aFaire = await prisma.teamMemberEvent.findMany({
+    where: { action: ACTION_REVALIDATION_A_FAIRE },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, memberId: true, createdAt: true },
+    take: 50,
+  });
+  for (const e of aFaire) {
+    try {
+      const fait = await prisma.teamMemberEvent.findFirst({
+        where: {
+          memberId: e.memberId,
+          action: ACTION_REVALIDATION_FAITE,
+          createdAt: { gte: e.createdAt },
+        },
+        select: { id: true },
+      });
+      if (fait) continue;
+      const m = await prisma.teamMember.findUnique({
+        where: { id: e.memberId },
+        select: { slug: true, departmentCode: true, citySlug: true, afficherVille: true },
+      });
+      if (!m) continue;
+      await revalider(
+        m.slug,
+        cheminsZoneCollaborateur({
+          departmentCode: m.departmentCode,
+          citySlug: m.citySlug,
+          afficherVille: m.afficherVille,
+        }),
+      );
+      await prisma.teamMemberEvent.create({
+        data: {
+          memberId: e.memberId,
+          action: ACTION_REVALIDATION_FAITE,
+          actor: "systeme",
+          details: {},
+        },
+      });
+    } catch (err) {
+      signalerErreurReseau("page provisoire : revalidation reprise", err);
+    }
+  }
+}
+
 /**
- * Filet quotidien : crée les pages provisoires manquées (la contresignature a réussi, la création a échoué).
- * Borné : 50 dossiers par passage ; chaque dossier dans son `try/catch`. Éteint = aucun appel à la base.
+ * Filet quotidien : crée les pages manquées (la contresignature a réussi, la création a échoué) ET celles des
+ * personnes DÉJÀ contresignées avant ce régime. Part des dossiers `signe` contresignés sans fiche liée : un accord
+ * n'est plus nécessaire. Une page retirée garde sa fiche (statut `retire`) : elle n'est jamais recréée.
+ * Borné : 300 tentatives et 50 créations par passage (les plus anciennes contresignatures d'abord) ; chaque dossier dans son
+ * `try/catch`. Éteint = aucun appel à la base.
  */
 export async function rattraperPagesProvisoires(
   maintenant: Date = new Date(),
@@ -267,34 +392,48 @@ export async function rattraperPagesProvisoires(
 ): Promise<{ examines: number; crees: number }> {
   if (!(await interrupteurEquipeActif(CLES_EQUIPE.pageProvisoire)))
     return { examines: 0, crees: 0 };
-  const accords = await prisma.apporteurPageProvisoireAccord.findMany({
-    where: { retireAt: null },
-    select: { apporteurId: true },
-    orderBy: { accordAt: "asc" },
-    take: 500,
+  try {
+    await reprendreRevalidations(revalider);
+  } catch (err) {
+    signalerErreurReseau("page provisoire : revalidations à reprendre", err);
+  }
+  // Pas de relation Prisma dossier → fiche : on écarte à part les dossiers qui ont déjà une fiche (même retirée).
+  const candidats = await prisma.apporteurReseau.findMany({
+    where: {
+      statut: "signe",
+      signeParSocieteAt: { not: null },
+      contratSigneCle: { not: null },
+      siren: { not: null },
+      resilieAt: null,
+      effaceLe: null,
+    },
+    select: { id: true },
+    orderBy: { signeParSocieteAt: "asc" },
+    take: 5000,
   });
-  if (accords.length === 0) return { examines: 0, crees: 0 };
-  const ids = accords.map((a) => a.apporteurId);
+  if (candidats.length === 0) return { examines: 0, crees: 0 };
   const liees = await prisma.teamMember.findMany({
-    where: { apporteurReseauId: { in: ids } },
+    where: { apporteurReseauId: { in: candidats.map((c) => c.id) } },
     select: { apporteurReseauId: true },
   });
   const dejaFaits = new Set(liees.map((l) => l.apporteurReseauId));
-  const signes = await prisma.apporteurReseau.findMany({
-    where: { id: { in: ids.filter((i) => !dejaFaits.has(i)) }, statut: "signe" },
-    select: { id: true },
-    take: 50,
-  });
+  // Un dossier qui ne peut pas avoir de page (sans département, exclu) reste en tête chaque jour : on borne donc les
+  // TENTATIVES (300) et les CRÉATIONS (50), pour qu'il ne bloque jamais les suivants.
+  const signes = candidats.filter((c) => !dejaFaits.has(c.id)).slice(0, TENTATIVES_FILET);
   let crees = 0;
+  let examines = 0;
   for (const s of signes) {
+    if (crees >= LOT_FILET) break;
+    examines += 1;
     try {
       const r = await creerPageProvisoire(s.id, maintenant, revalider);
       if (r.cree) crees += 1;
+      else journaliserNonCreation(r, "page provisoire : filet quotidien");
     } catch (err) {
       signalerErreurReseau("page provisoire : filet quotidien", err);
     }
   }
-  return { examines: signes.length, crees };
+  return { examines, crees };
 }
 
 /** Démissions notifiées et non exécutées (la page est masquée même si le retrait immédiat a échoué). */
@@ -312,7 +451,7 @@ async function demissionsNotifieesDe(ids: string[]): Promise<Set<string>> {
 }
 
 /**
- * Pages provisoires MASQUÉES par `etatPublic` (90 jours écoulés, préavis ouvert, accord retiré, dossier plus signé) :
+ * Pages provisoires MASQUÉES par `etatPublic` (préavis ouvert, accord retiré, dossier plus signé) :
  * le point de carte est retiré (`showOnMap = false`) et le cache de la carte (`carte-collaborateurs`) est expiré par
  * la revalidation injectée. La fiche et l'accord restent (rien n'est effacé). Idempotent : seules les fiches encore
  * placées sur la carte sont reprises. Sans effet si aucune page provisoire n'est en ligne.
@@ -348,7 +487,14 @@ export async function masquerPagesProvisoiresInvisibles(
     (
       await prisma.apporteurReseau.findMany({
         where: { id: { in: ids } },
-        select: { id: true, statut: true, resilieAt: true, effaceLe: true },
+        select: {
+          id: true,
+          statut: true,
+          resilieAt: true,
+          effaceLe: true,
+          contratSigneCle: true,
+          siren: true,
+        },
       })
     ).map((d) => [d.id, d] as const),
   );
@@ -371,11 +517,10 @@ export async function masquerPagesProvisoiresInvisibles(
         erasureRequestedAt: m.erasureRequestedAt,
       },
       {
-        dossierSigne: d?.statut === "signe" && !d.effaceLe,
+        dossierSigne: d?.statut === "signe" && !d.effaceLe && !!d.contratSigneCle && !!d.siren,
         maintenant,
-        accordRetireAt: accords.has(m.apporteurReseauId!)
-          ? accords.get(m.apporteurReseauId!)!
-          : maintenant,
+        // Pas d'accord n'est pas un retrait : seul un `retireAt` posé masque la page.
+        accordRetireAt: accords.get(m.apporteurReseauId!) ?? null,
         preavisOuvert: (d?.resilieAt ?? null) !== null || demissions.has(m.apporteurReseauId!),
       },
     );

@@ -18,6 +18,7 @@ const m = vi.hoisted(() => ({
   sub: { findMany: vi.fn(), deleteMany: vi.fn() },
   red: { findUnique: vi.fn(), createMany: vi.fn() },
   accord: { updateMany: vi.fn() },
+  refus: { upsert: vi.fn() },
   signaler: vi.fn(),
   dejaSignalee: vi.fn(),
   vider: vi.fn(),
@@ -39,6 +40,7 @@ vi.mock("@/lib/prisma", () => {
     teamQuestionnaireSubmission: m.sub,
     teamMemberRedirection: m.red,
     apporteurPageProvisoireAccord: m.accord,
+    teamPageRefus: m.refus,
     $transaction: async (cb: (tx: unknown) => unknown) => cb(prisma),
   };
   return { prisma };
@@ -504,6 +506,15 @@ describe("D9 : l'adresse retirée n'est jamais redonnée (empreinte, jamais le s
       where: { apporteurId: APPORTEUR, retireAt: null },
       data: { retireAt: expect.any(Date) },
     });
+  });
+
+  it("l'effacement vaut refus de page : sans accord enregistré, le filet quotidien ne recrée pas la page", async () => {
+    const APPORTEUR = "33333333-3333-4333-8333-333333333333";
+    m.tm.findUnique.mockResolvedValue(fiche({ apporteurReseauId: APPORTEUR }));
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(m.refus.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { apporteurId: APPORTEUR } }),
+    );
   });
 
   it("B2 : fiche sans apporteur lié : aucun brouillon à vider", async () => {

@@ -58,6 +58,8 @@ beforeEach(() => {
   h.app.mockResolvedValue({
     statut: "signe",
     signeParSocieteAt: new Date("2026-12-16T08:00:00Z"),
+    contratSigneCle: "contrats/x.pdf",
+    siren: "000000000",
     resilieAt: null,
     effaceLe: null,
   });
@@ -68,14 +70,38 @@ describe("lireFicheProvisoire : accord retiré, préavis (D9)", () => {
     h.accord.mockResolvedValue({ retireAt: new Date("2026-12-18T10:00:00Z") });
     expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toBeNull();
   });
-  it("aucun accord enregistré : la page n'est pas en ligne", async () => {
+  it("aucun accord enregistré : la page est en ligne (pas d'accord n'est pas un retrait)", async () => {
     h.accord.mockResolvedValue(null);
-    expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toBeNull();
+    expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toMatchObject({
+      slug: "marie-isere",
+      departementCode: "38",
+      ville: null,
+    });
   });
+  it.each([
+    ["siren", { siren: null }],
+    ["contratSigneCle", { contratSigneCle: null }],
+  ])(
+    "dossier « signé » sans %s (essai) : ni page, même avec une fiche showOnMap",
+    async (_n, manque) => {
+      h.app.mockResolvedValue({
+        statut: "signe",
+        signeParSocieteAt: new Date("2026-12-16T08:00:00Z"),
+        contratSigneCle: "c",
+        siren: "000000000",
+        resilieAt: null,
+        effaceLe: null,
+        ...manque,
+      });
+      expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toBeNull();
+    },
+  );
   it("préavis ouvert : la page n'est plus en ligne", async () => {
     h.app.mockResolvedValue({
       statut: "signe",
       signeParSocieteAt: new Date("2026-12-16T08:00:00Z"),
+      contratSigneCle: "contrats/x.pdf",
+      siren: "000000000",
       resilieAt: new Date("2026-12-19T08:00:00Z"),
       effaceLe: null,
     });
@@ -153,6 +179,8 @@ describe("lireFicheProvisoire", () => {
         h.app.mockResolvedValue({
           statut: "resilie",
           signeParSocieteAt: EN_LIGNE,
+          contratSigneCle: "contrats/x.pdf",
+          siren: "000000000",
           resilieAt: null,
           effaceLe: null,
         }),
@@ -163,6 +191,8 @@ describe("lireFicheProvisoire", () => {
         h.app.mockResolvedValue({
           statut: "signe",
           signeParSocieteAt: EN_LIGNE,
+          contratSigneCle: "contrats/x.pdf",
+          siren: "000000000",
           resilieAt: null,
           effaceLe: new Date(),
         }),
@@ -181,19 +211,15 @@ describe("lireFicheProvisoire", () => {
       "effacement demandé",
       () => h.tmFind.mockResolvedValue({ ...LIGNE, erasureRequestedAt: new Date() }),
     ],
-    [
-      "plus de 90 jours",
-      () =>
-        h.tmFind.mockResolvedValue({
-          ...LIGNE,
-          provisoireEnLigneAt: new Date("2026-08-01T00:00:00Z"),
-        }),
-    ],
     ["statut retiré", () => h.tmFind.mockResolvedValue({ ...LIGNE, status: "retire" })],
     ["aucune fiche", () => h.tmFind.mockResolvedValue(null)],
   ])("%s : invisible", async (_n, regler) => {
     regler();
     expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toBeNull();
+  });
+  it("plus de limite de 90 jours : une page en ligne depuis août reste visible", async () => {
+    h.tmFind.mockResolvedValue({ ...LIGNE, provisoireEnLigneAt: new Date("2026-08-01T00:00:00Z") });
+    expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).not.toBeNull();
   });
   it("la page reste visible pendant que « Ma page » se remplit (en_apercu, a_valider)", async () => {
     for (const status of ["en_apercu", "en_preparation", "a_valider"]) {
@@ -230,8 +256,6 @@ describe("listPointsProvisoires (carte)", () => {
         departmentCode: "38",
         latitude: 45.19,
         longitude: 5.72,
-        // 16/12 09:00 + 90 jours.
-        provisoireJusquau: "2027-03-16T09:00:00.000Z",
       },
     ]);
   });

@@ -4,13 +4,12 @@
  * Même contrat que `collaborateurs.ts` : base stub ⇒ `null` sans appeler Prisma, table absente ⇒ vide. Ne lit que
  * ce qui s'affiche (prénom, lieu, date d'arrivée) : jamais de contact, de photo, de nom de famille ni de lien vers le
  * dossier. La visibilité est décidée par `etatPublic` (règle unique, testée) : mise en ligne posée, statut de
- * parcours, aucun effacement demandé, dossier toujours signé, moins de 90 jours.
+ * parcours, aucun effacement demandé, dossier toujours signé, accord non retiré (pas d'accord n'est pas un retrait). Aucune limite de durée.
  */
 import { prisma } from "@/lib/prisma";
 import {
   demissionNotifiee,
   etatPublic,
-  finMaxProvisoire,
   STATUTS_PARCOURS_PROVISOIRE,
 } from "@/features/apporteurs-reseau/page-provisoire-regles";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
@@ -91,7 +90,14 @@ export async function lireFicheProvisoire(
     if (!m || !m.provisoireEnLigneAt || !m.apporteurReseauId || !m.departmentCode) return null;
     const dossier = await prisma.apporteurReseau.findUnique({
       where: { id: m.apporteurReseauId },
-      select: { statut: true, signeParSocieteAt: true, resilieAt: true, effaceLe: true },
+      select: {
+        statut: true,
+        signeParSocieteAt: true,
+        resilieAt: true,
+        effaceLe: true,
+        contratSigneCle: true,
+        siren: true,
+      },
     });
     if (!dossier?.signeParSocieteAt) return null;
     const accord = await prisma.apporteurPageProvisoireAccord.findUnique({
@@ -106,10 +112,14 @@ export async function lireFicheProvisoire(
         erasureRequestedAt: m.erasureRequestedAt,
       },
       {
-        dossierSigne: dossier.statut === "signe" && !dossier.effaceLe,
+        dossierSigne:
+          dossier.statut === "signe" &&
+          !dossier.effaceLe &&
+          !!dossier.contratSigneCle &&
+          !!dossier.siren,
         maintenant,
-        // D9 : accord retiré ou préavis ouvert = retrait immédiat. Pas d'accord du tout : invisible.
-        accordRetireAt: accord ? accord.retireAt : maintenant,
+        // D9 : accord retiré ou préavis ouvert = retrait immédiat. Pas d'accord du tout n'est PAS un retrait.
+        accordRetireAt: accord ? accord.retireAt : null,
         preavisOuvert: dossier.resilieAt !== null || demission,
       },
     );
@@ -134,7 +144,7 @@ export async function lireFicheProvisoire(
 /**
  * Points de la carte de France des pages provisoires visibles. Seulement si `equipe.page_provisoire` ET
  * `equipe.provisoire_sur_carte` sont allumés ; sinon `[]`. Même règle de visibilité que la page (`etatPublic`) :
- * dossier signé, moins de 90 jours, aucun effacement demandé. Le point est au département, ou à la ville si choisie.
+ * dossier signé, aucun effacement demandé, aucune limite de durée. Le point est au département, ou à la ville si choisie.
  */
 export async function listPointsProvisoires(
   maintenant: Date = new Date(),
@@ -179,7 +189,13 @@ export async function listPointsProvisoires(
     const signes = new Map(
       (
         await prisma.apporteurReseau.findMany({
-          where: { id: { in: ids }, statut: "signe", effaceLe: null },
+          where: {
+            id: { in: ids },
+            statut: "signe",
+            effaceLe: null,
+            contratSigneCle: { not: null },
+            siren: { not: null },
+          },
           select: { id: true, resilieAt: true },
         })
       ).map((a) => [a.id, a.resilieAt] as const),
@@ -205,9 +221,7 @@ export async function listPointsProvisoires(
             {
               dossierSigne: signes.has(m.apporteurReseauId!),
               maintenant,
-              accordRetireAt: accords.has(m.apporteurReseauId!)
-                ? accords.get(m.apporteurReseauId!)!.retireAt
-                : maintenant,
+              accordRetireAt: accords.get(m.apporteurReseauId!)?.retireAt ?? null,
               preavisOuvert:
                 (signes.get(m.apporteurReseauId!) ?? null) !== null ||
                 demissions.has(m.apporteurReseauId!),
@@ -230,7 +244,6 @@ export async function listPointsProvisoires(
           departmentCode: accord?.departementCode ?? m.departmentCode,
           latitude: villeEcartee ? null : m.latitude,
           longitude: villeEcartee ? null : m.longitude,
-          provisoireJusquau: finMaxProvisoire(m.provisoireEnLigneAt!).toISOString(),
         };
       });
   } catch (e) {
