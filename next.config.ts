@@ -7,6 +7,7 @@ import { etendreRedirections } from "./src/lib/redirections/etendre";
 import { redirectionsAnciensVisuels } from "./src/lib/redirections/anciens-visuels";
 import { REDIRECTION_SECTEURS_PRESTATIONS_VIDES } from "./src/lib/redirections/secteurs-prestations-vides";
 import { CAS_CONCRETS_AFFICHES } from "./src/content/preuves-sociales";
+import { PREFIXES_PHOTOS_FONDATEUR } from "./src/content/galerie/photos-fondateur-hors-google";
 
 // next-intl plugin wires `src/i18n/request.ts` so Server Components can
 // call `getMessages()` / `getTranslations()` without explicit context.
@@ -1162,7 +1163,8 @@ const nextConfig: NextConfig = {
       // (moteurs d'images, intégrations CC BY), que la règle globale `same-origin` bloquerait.
       // PAS de `Cache-Control` ici : la route le pose elle-même, et long seulement sur `?v=`.
       {
-        source: "/image-bank/:id/:fichier([^/]+\\.(?:webp|avif|jpg|jpeg|png))",
+        // Hors photos du fondateur (même liste de préfixes que leur `noindex`).
+        source: `/image-bank/:id/:fichier((?!${PREFIXES_PHOTOS_FONDATEUR.join("|")})[^/]+\\.(?:webp|avif|jpg|jpeg|png))`,
         headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
       },
       // Films des pages d'atterrissage (`public/videos/`, ex. VSL apporteurs) : nom de

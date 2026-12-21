@@ -168,35 +168,61 @@ export class ImageSeoEnrichmentService {
   async enrichAndSave(input: EnrichInput): Promise<void> {
     const enriched = await this.enrich(input);
 
-    // IMG-01 : hors régénération demandée, un alt, une légende ou un titre de page déjà posés
-    // (à la main, ou par l'import) ne sont jamais remplacés ; seuls les champs vides sont remplis.
+    // IMG-01 : hors régénération demandée, tout champ déjà posé (à la main, ou par l'import) n'est
+    // jamais remplacé, ni par une autre valeur ni par du vide ; seuls les champs vides sont remplis.
+    // L'existant est lu dans la MÊME transaction que l'écriture.
     const garder = input.mode !== "regenerate";
-    const actuelle = garder
-      ? await prisma.imageAssetTranslation.findUnique({
-          where: { imageId_languageCode: { imageId: input.imageId, languageCode: input.lang } },
-          select: { alt: true, caption: true, metaTitle: true },
-        })
-      : null;
-    const vide = (v: string | null | undefined): boolean => !v || v.trim() === "";
+    const vide = (v: unknown): boolean =>
+      v === null ||
+      v === undefined ||
+      (Array.isArray(v) && v.length === 0) ||
+      (typeof v === "string" && v.trim() === "");
 
     await prisma.$transaction(async (tx) => {
+      const actuelle = garder
+        ? await tx.imageAssetTranslation.findUnique({
+            where: { imageId_languageCode: { imageId: input.imageId, languageCode: input.lang } },
+            select: {
+              alt: true,
+              caption: true,
+              description: true,
+              aiSummary: true,
+              embedTitle: true,
+              metaTitle: true,
+              metaDescription: true,
+              embeddedText: true,
+            },
+          })
+        : null;
+      const motsCles = garder
+        ? await tx.imageAsset.findUnique({
+            where: { id: input.imageId },
+            select: { keywordsPrimary: true, keywordsSecondary: true },
+          })
+        : null;
+      const remplir = (v: unknown): boolean => !actuelle || vide(v);
+
       await tx.imageAssetTranslation.upsert({
         where: {
           imageId_languageCode: { imageId: input.imageId, languageCode: input.lang },
         },
         update: {
-          ...(!actuelle || vide(actuelle.alt) ? { alt: enriched.alt } : {}),
-          ...(!actuelle || vide(actuelle.caption) ? { caption: enriched.caption } : {}),
-          description: enriched.description,
-          aiSummary: enriched.aiSummary,
-          embedTitle: enriched.embedTitle,
-          ...(!actuelle || vide(actuelle.metaTitle) ? { metaTitle: enriched.metaTitle } : {}),
-          metaDescription: enriched.metaDescription,
-          ...(enriched.embeddedTextCaption
-            ? { embeddedText: enriched.embeddedTextCaption }
-            : enriched.embeddedTextRejetee
-              ? { embeddedText: null }
-              : {}),
+          ...(remplir(actuelle?.alt) ? { alt: enriched.alt } : {}),
+          ...(remplir(actuelle?.caption) ? { caption: enriched.caption } : {}),
+          ...(remplir(actuelle?.description) ? { description: enriched.description } : {}),
+          ...(remplir(actuelle?.aiSummary) ? { aiSummary: enriched.aiSummary } : {}),
+          ...(remplir(actuelle?.embedTitle) ? { embedTitle: enriched.embedTitle } : {}),
+          ...(remplir(actuelle?.metaTitle) ? { metaTitle: enriched.metaTitle } : {}),
+          ...(remplir(actuelle?.metaDescription)
+            ? { metaDescription: enriched.metaDescription }
+            : {}),
+          ...(remplir(actuelle?.embeddedText)
+            ? enriched.embeddedTextCaption
+              ? { embeddedText: enriched.embeddedTextCaption }
+              : enriched.embeddedTextRejetee
+                ? { embeddedText: null }
+                : {}
+            : {}),
         },
         create: {
           imageId: input.imageId,
@@ -218,8 +244,12 @@ export class ImageSeoEnrichmentService {
       await tx.imageAsset.update({
         where: { id: input.imageId },
         data: {
-          keywordsPrimary: enriched.keywordsPrimary,
-          keywordsSecondary: enriched.keywordsSecondary,
+          ...(!motsCles || vide(motsCles.keywordsPrimary)
+            ? { keywordsPrimary: enriched.keywordsPrimary }
+            : {}),
+          ...(!motsCles || vide(motsCles.keywordsSecondary)
+            ? { keywordsSecondary: enriched.keywordsSecondary }
+            : {}),
           ...(enriched.geoPlacename ? { geoPlacename: enriched.geoPlacename } : {}),
           ...(enriched.geoRegion ? { geoRegion: enriched.geoRegion } : {}),
           ...(enriched.geoPosition ? { geoPosition: enriched.geoPosition } : {}),

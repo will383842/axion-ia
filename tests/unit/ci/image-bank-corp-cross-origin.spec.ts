@@ -48,6 +48,25 @@ describe("IMG-03 : CORP des images de la banque", () => {
     );
   });
 
+  it("une photo du fondateur (nom parlant) n'a pas l'en-tête cross-origin", async () => {
+    const regles = (await config.headers?.()) as Regle[];
+    for (const f of [
+      "williams-jullin-portrait-0b7e1234-lg.webp",
+      "axion-ia-williams-jullin-bureau-0b7e1234-og.webp",
+    ]) {
+      expect(
+        valeurFinale(regles, `/image-bank/0b7e/${f}`, "cross-origin-resource-policy"),
+      ).not.toBe("cross-origin");
+    }
+    expect(
+      valeurFinale(
+        regles,
+        "/image-bank/0b7e/atelier-equipe-0b7e1234-lg.webp",
+        "cross-origin-resource-policy",
+      ),
+    ).toBe("cross-origin");
+  });
+
   it("aucune règle de next.config ne pose de Cache-Control sur /image-bank (la route le fait)", async () => {
     const regles = (await config.headers?.()) as Regle[];
     expect(valeurFinale(regles, "/image-bank/0b7e/image-lg.webp", "cache-control")).toBeUndefined();

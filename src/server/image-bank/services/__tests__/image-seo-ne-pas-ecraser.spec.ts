@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   update: vi.fn(),
   findMany: vi.fn(),
   findTrad: vi.fn(),
+  findAsset: vi.fn(),
 }));
 
 vi.mock("@anthropic-ai/sdk", () => ({
@@ -88,13 +89,14 @@ describe("IMG-01 : l'enrichissement automatique n'écrase pas l'existant", () =>
     vi.clearAllMocks();
     mocks.findUnique.mockResolvedValue(fiche());
     mocks.findMany.mockResolvedValue([]);
+    mocks.findAsset.mockResolvedValue({ keywordsPrimary: null, keywordsSecondary: null });
     mocks.findTrad.mockImplementation(async () => (await mocks.findUnique()).translations[0]);
     vi.stubEnv("ANTHROPIC_API_KEY", "test");
     mocks.create.mockResolvedValue(reponse);
     mocks.transaction.mockImplementation(async (fn: (tx: unknown) => unknown) =>
       fn({
-        imageAssetTranslation: { upsert: mocks.upsert },
-        imageAsset: { update: mocks.update },
+        imageAssetTranslation: { upsert: mocks.upsert, findUnique: mocks.findTrad },
+        imageAsset: { update: mocks.update, findUnique: mocks.findAsset },
       }),
     );
   });
@@ -122,6 +124,68 @@ describe("IMG-01 : l'enrichissement automatique n'écrase pas l'existant", () =>
     const { update } = argsUpsert();
     expect(update.alt).toContain("tableau de bord");
     expect(update).not.toHaveProperty("caption");
+  });
+
+  it("mode auto : description, résumé, titre d'embed, méta et texte intégré écrits à la main survivent", async () => {
+    mocks.findUnique.mockResolvedValue(
+      fiche({
+        description: "Description écrite à la main",
+        aiSummary: "Résumé écrit à la main",
+        embedTitle: "Titre d'embed écrit à la main",
+        metaDescription: "Méta-description écrite à la main",
+        embeddedText: "Texte intégré écrit à la main",
+      }),
+    );
+    mocks.findAsset.mockResolvedValue({
+      keywordsPrimary: "mot-clé écrit à la main",
+      keywordsSecondary: ["un", "deux"],
+    });
+    await new ImageSeoEnrichmentService().enrichAndSave({
+      imageId: "img1",
+      lang: "fr",
+      mode: "auto",
+    });
+    const { update } = argsUpsert();
+    for (const k of ["description", "aiSummary", "embedTitle", "metaDescription", "embeddedText"]) {
+      expect(update).not.toHaveProperty(k);
+    }
+    const data = (mocks.update.mock.calls[0]?.[0] as { data: Record<string, unknown> }).data;
+    expect(data).not.toHaveProperty("keywordsPrimary");
+    expect(data).not.toHaveProperty("keywordsSecondary");
+  });
+
+  it("mode auto : un champ vide est rempli", async () => {
+    mocks.findUnique.mockResolvedValue(
+      fiche({ description: "", aiSummary: null, embedTitle: " ", metaDescription: null }),
+    );
+    mocks.findAsset.mockResolvedValue({ keywordsPrimary: "", keywordsSecondary: [] });
+    await new ImageSeoEnrichmentService().enrichAndSave({
+      imageId: "img1",
+      lang: "fr",
+      mode: "auto",
+    });
+    const { update } = argsUpsert();
+    expect(update.description).toContain("tableau de bord");
+    expect(update.aiSummary).toContain("TPE");
+    expect(update.embedTitle).toContain("Tableau de bord");
+    expect(update.metaDescription).toContain("TPE");
+    const data = (mocks.update.mock.calls[0]?.[0] as { data: Record<string, unknown> }).data;
+    expect(data.keywordsPrimary).toBe("tableau de bord pme");
+    expect(data.keywordsSecondary).toHaveLength(5);
+  });
+
+  it("l'existant est lu dans la même transaction que l'écriture", async () => {
+    await new ImageSeoEnrichmentService().enrichAndSave({
+      imageId: "img1",
+      lang: "fr",
+      mode: "auto",
+    });
+    // 1 lecture avant la transaction (enrich), 1 seule dans la transaction ; pas de lecture hors tx.
+    const lecturesAvantTx = mocks.findTrad.mock.invocationCallOrder.filter(
+      (o) => o < (mocks.transaction.mock.invocationCallOrder[0] ?? 0),
+    );
+    expect(lecturesAvantTx).toHaveLength(0);
+    expect(mocks.findTrad).toHaveBeenCalledTimes(1);
   });
 
   it("mode regenerate : la régénération demandée remplace bien alt et légende", async () => {
