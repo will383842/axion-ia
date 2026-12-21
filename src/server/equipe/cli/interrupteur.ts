@@ -19,6 +19,7 @@ import {
   CLES_EQUIPE,
   ecrireInterrupteurEquipe,
   lireInterrupteursEquipe,
+  PREREQUIS_ALLUMAGE,
   REGLAGES_EQUIPE,
   type CleEquipe,
   type CleReglageEquipe,
@@ -43,6 +44,8 @@ const MESSAGE_BASCULE_HUBS =
 const CLES_PROVISOIRES: readonly string[] = [
   CLES_EQUIPE.pageProvisoire,
   CLES_EQUIPE.provisoireSurCarte,
+  CLES_EQUIPE.fichesDepartementAffichage,
+  CLES_EQUIPE.pagesGeneriquesIndexees,
 ];
 
 /**
@@ -172,6 +175,17 @@ export async function lancer(
     return 0;
   }
   const cleEquipe = cle as CleEquipe | CleReglageEquipe;
+  const prerequis = actif
+    ? (PREREQUIS_ALLUMAGE as Record<string, readonly CleEquipe[]>)[cleEquipe]
+    : undefined;
+  if (prerequis && prerequis.length > 0) {
+    const etats = await lireInterrupteursEquipe(prerequis);
+    const manquants = prerequis.filter((p) => !etats[p].actif);
+    if (manquants.length > 0) {
+      sortie(`Refusé : ${cle} demande d'abord ${manquants.join(", ")} allumé(s).`);
+      return 1;
+    }
+  }
   const avant = (await lireInterrupteursEquipe([cleEquipe]))[cleEquipe];
   sortie(`${cle} : actuellement ${avant.actif ? "allumé" : "éteint"}.`);
   if (!appliquer) {
