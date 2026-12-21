@@ -737,10 +737,21 @@ export async function notifierResiliation(e: {
       });
       if (provisoire?.provisoireEnLigneAt) {
         const { retirerPageEtCouperLesDemandes } = await import("./page-provisoire-retrait");
-        await retirerPageEtCouperLesDemandes(e.apporteurId, e.adminId, "demission", maintenant);
+        const retrait = await retirerPageEtCouperLesDemandes(
+          e.apporteurId,
+          e.adminId,
+          "demission",
+          maintenant,
+        );
+        // `{ ok: false }` ne lève pas : le retrait n'a pas abouti, mais la fiche ne doit pas rester en cache.
+        if (!retrait.ok) {
+          signalerErreurReseau("résiliation : retrait de la page provisoire refusé", retrait);
+          await revaliderFicheApresResiliation(e.apporteurId);
+        }
       }
     } catch (err) {
       signalerErreurReseau("résiliation : retrait de la page provisoire", err);
+      await revaliderFicheApresResiliation(e.apporteurId);
     }
   }
 
