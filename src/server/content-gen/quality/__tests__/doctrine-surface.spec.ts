@@ -3,7 +3,17 @@
  * clé, avis d'expert, slug, alt/title, corps) et liste des fautes dures.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    bannedPhrase: {
+      findMany: vi.fn().mockRejectedValue(Object.assign(new Error("down"), { code: "P2021" })),
+    },
+  },
+}));
+
+import { checkDoctrine } from "../doctrine-check";
 import { detecterInterditsSurface } from "@/lib/contenu/interdits-publication";
 import { fautesDures, surfaceDepuisSortie, type SortiePourSurface } from "../doctrine-surface";
 
@@ -176,5 +186,15 @@ describe("fautesDures", () => {
       { code: "qualiopi", champ: "titre", extrait: "certifie qualiopi" },
     ]);
     expect(f).toEqual([{ code: "qualiopi", champ: "titre", extrait: "certifie qualiopi" }]);
+  });
+});
+
+describe("Grenoble (siège) n'est plus un interdit", () => {
+  it("passe doctrine-check", async () => {
+    const r = await checkDoctrine(
+      "Notre siège est à Grenoble, nous intervenons partout en France.",
+    );
+    expect(r.blockingViolations).toEqual([]);
+    expect(r.passed).toBe(true);
   });
 });

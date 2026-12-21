@@ -160,7 +160,7 @@ export async function checkDoctrine(
   }
 
   // 2bis. Interdits de publication (stats fabriquées, Qualiopi, CPF, financement,
-  // partenariats, Grenoble, « garanti »…). Un seul module pur, texte normalisé.
+  // partenariats, « garanti »…). Un seul module pur, texte normalisé.
   for (const d of detecterInterdits(text, optsInterdits)) {
     const reason = raisonInterdit(d.code);
     blocking.push({
