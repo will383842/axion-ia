@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { aujourdhuiParis, bornesMois, debutSemaineLundi } from "../dates-paris";
+import {
+  aujourdhuiParis,
+  ajouteJours,
+  bornesMois,
+  debutSemaineLundi,
+  ecartJours,
+  minuitParisEnUtc,
+} from "../dates-paris";
 
 describe("aujourdhuiParis", () => {
   it("bascule au jour suivant à minuit de Paris, pas de UTC", () => {
@@ -48,5 +55,33 @@ describe("debutSemaineLundi", () => {
 
   it("entrée invalide : renvoyée telle quelle", () => {
     expect(debutSemaineLundi("n'importe quoi")).toBe("n'importe quoi");
+  });
+});
+
+describe("minuitParisEnUtc", () => {
+  it("hiver : 00:00 à Paris = 23:00 UTC la veille", () => {
+    expect(minuitParisEnUtc("2026-12-28").toISOString()).toBe("2026-12-27T23:00:00.000Z");
+  });
+  it("été : 00:00 à Paris = 22:00 UTC la veille", () => {
+    expect(minuitParisEnUtc("2027-07-05").toISOString()).toBe("2027-07-04T22:00:00.000Z");
+  });
+  it("jours de bascule d'heure (mars et octobre 2027)", () => {
+    expect(minuitParisEnUtc("2027-03-28").toISOString()).toBe("2027-03-27T23:00:00.000Z");
+    expect(minuitParisEnUtc("2027-03-29").toISOString()).toBe("2027-03-28T22:00:00.000Z");
+    expect(minuitParisEnUtc("2027-10-31").toISOString()).toBe("2027-10-30T22:00:00.000Z");
+    expect(minuitParisEnUtc("2027-11-01").toISOString()).toBe("2027-10-31T23:00:00.000Z");
+  });
+  it("jour invalide : erreur", () => {
+    expect(() => minuitParisEnUtc("pas-un-jour")).toThrow();
+  });
+});
+
+describe("ajouteJours / ecartJours", () => {
+  it("passe les fins de mois et d'année", () => {
+    expect(ajouteJours("2026-12-31", 1)).toBe("2027-01-01");
+    expect(ajouteJours("2027-03-01", -1)).toBe("2027-02-28");
+  });
+  it("mesure un écart en jours", () => {
+    expect(ecartJours("2026-12-20", "2027-12-20")).toBe(365);
   });
 });

@@ -30,6 +30,7 @@ import {
   reserveCostCap,
   trackCost,
 } from "../lib/cost-tracker";
+import { ESTIMATION_APPEL_JOB_USD, avecReservationJob } from "./plafond-job";
 import { readProviderConfig } from "../lib/config-reader";
 import { isOpenAiQuotaError } from "@/server/notifications/openai-quota-error";
 
@@ -179,7 +180,7 @@ function getClient(): OpenAI {
   return new OpenAI({ apiKey, timeout: DEFAULT_TIMEOUT_MS, fetch: globalThis.fetch });
 }
 
-export const openaiProvider: IProvider = {
+const openaiBase: IProvider = {
   key: "openai",
   supportedRoles: ["text", "image", "rerank"],
 
@@ -402,4 +403,16 @@ export const openaiProvider: IProvider = {
       return false;
     }
   },
+};
+
+/**
+ * Fournisseur exposé : chaque appel payant d'un job qui porte un plafond (`plafondJobUsd`) passe par
+ * une réservation atomique (`avecReservationJob`) ; un job sans plafond passe tel quel.
+ */
+export const openaiProvider: IProvider = {
+  ...openaiBase,
+  generate: (req) =>
+    avecReservationJob(req.jobId, "openai", ESTIMATION_APPEL_JOB_USD["openai"] ?? 0.5, () =>
+      openaiBase.generate(req),
+    ),
 };

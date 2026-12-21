@@ -46,6 +46,7 @@ function fichesStatiques(): FichePublique[] {
 export function fichesCarteDepuisPoints(
   points: ReadonlyArray<PointCarteMembre>,
   membres: ReadonlyArray<MembrePublic> = [],
+  logoPhoto: boolean = false,
 ): FichePublique[] {
   const parSlug = new Map(membres.map((m) => [m.slug, m]));
   const out: FichePublique[] = [];
@@ -56,7 +57,7 @@ export function fichesCarteDepuisPoints(
     if (p.slug === SLUG_DIRIGEANT_PRINCIPAL) continue;
     const membre = parSlug.get(p.slug);
     if (membre) {
-      const { fiche, contenu } = ficheDepuisMembre(membre);
+      const { fiche, contenu } = ficheDepuisMembre(membre, { logoPhoto });
       const complete = fichePublique({ ...fiche, afficherSurCarte: true });
       if (complete && complete.slug === p.slug) {
         // Un collaborateur : jamais l'intitulé libre (libelleRole le remplace).
@@ -86,12 +87,13 @@ export function fichesCarteDepuisPoints(
 export function construireHubEquipe(
   membres: ReadonlyArray<MembrePublic>,
   points: ReadonlyArray<PointCarteMembre>,
+  logoPhoto: boolean = false,
 ): HubEquipe {
   const statiques = fichesStatiques();
   const deLaBase: Array<{ fiche: FichePublique; indexable: boolean }> = [];
   const vus = new Set(statiques.map((f) => f.slug));
   for (const m of membres) {
-    const { fiche, contenu } = ficheDepuisMembre(m);
+    const { fiche, contenu } = ficheDepuisMembre(m, { logoPhoto });
     const base = fichePublique(fiche);
     if (!base || base.slug !== m.slug || vus.has(base.slug)) continue;
     vus.add(base.slug);
@@ -107,7 +109,7 @@ export function construireHubEquipe(
       fiches: toutes.filter((f) => f.categorie === (categorie.id as Categorie)),
     }))
     .filter((s) => s.fiches.length > 0);
-  const fichesCarte = fichesCarteDepuisPoints(points, membres);
+  const fichesCarte = fichesCarteDepuisPoints(points, membres, logoPhoto);
   return {
     sections,
     fichesCarte,

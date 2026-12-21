@@ -231,7 +231,7 @@ describe("forme", () => {
     expect(f.secteurs).toEqual(["Artisans du bâtiment", "Négoce"]);
     expect(f.publieLe).toBe("2026-02-03T04:05:06.000Z");
     expect(f.urlPhoto).toMatch(
-      /\/equipe\/photo\/camille-11111111-aaaa-collaboratrice-axion-ia-a1b2c3d4-1024\.webp$/,
+      /\/equipe\/photo\/camille-11111111-aaaa-collaboratrice-axion-ia-a1b2c3d4-l2-1024\.webp$/,
     );
     const brut = JSON.stringify(j);
     for (const interdit of ["email", "nom", "linkedin", '11111111-aaaa"', "app-11111111"]) {
