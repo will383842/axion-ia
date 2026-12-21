@@ -7,7 +7,7 @@
 // jamais d'aplat de surface.
 //
 // Web Vitals :
-//   • `width` / `height` sont toujours fournis + cadre `aspect-[16/10]` → CLS = 0 ;
+//   • `width` / `height` sont toujours fournis + cadre `aspect-video` → CLS = 0 ;
 //   • seule la carte « À la une » passe `priority` (LCP), toutes les autres
 //     restent en `loading="lazy"` (cf. NOTE-SEO-GEO-HUB §5).
 import Image from "next/image";
@@ -98,18 +98,21 @@ export function CategoryArticleCard({
       )}
     >
       {src ? (
-        <figure className="bg-sand m-0 aspect-[16/10] overflow-hidden">
+        <figure className="bg-sand m-0 aspect-video overflow-hidden">
           <Image
             src={src}
             alt={illustration ? altIllustrationParCategorie(null) : (imageAlt ?? "")}
             unoptimized={unsplash || illustration}
             width={featured ? 1024 : 640}
-            height={featured ? 640 : 400}
+            height={featured ? 576 : 360}
             sizes={sizes}
             priority={priority}
             loading={priority ? undefined : "lazy"}
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            className={cn(
+              "h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100",
+              illustration ? "object-contain" : "object-cover",
+            )}
           />
         </figure>
       ) : null}
