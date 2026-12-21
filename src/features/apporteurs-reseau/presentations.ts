@@ -296,15 +296,15 @@ export type MotifRefusApporteur =
 export const MESSAGE_DOUBLON_CONSOLE =
   "Cet apporteur a déjà présenté cette entreprise : elle est encore en cours.";
 export const MESSAGE_DATE_NOUVEAU_CONTACT = "Indiquez la date du nouveau contact.";
-/**
- * Refus NEUTRE (coordonnées de l'apporteur ou entreprise de l'apporteur) : il ne dit pas lequel des deux, et il
- * n'invite pas à retaper : il renvoie vers Axion-IA.com (recette lot 2, D6).
- */
 /** Console : l'équipe sait lequel des deux refus s'est produit (l'apporteur, lui, ne reçoit que le message neutre). */
 export const MESSAGE_EQUIPE_COORDONNEES_APPORTEUR =
   "Refusée : l'e-mail ou le téléphone de la personne est celui de l'apporteur lui-même.";
 export const MESSAGE_EQUIPE_ENTREPRISE_APPORTEUR =
   "Refusée : cette entreprise est celle de l'apporteur (SIREN de sa fiche, ou un autre de ses établissements).";
+/**
+ * Refus NEUTRE (coordonnées de l'apporteur ou entreprise de l'apporteur) : il ne dit pas lequel des deux, et il
+ * n'invite pas à retaper : il renvoie vers Axion-IA.com (recette lot 2, D6).
+ */
 export const MESSAGE_COORDONNEES_APPORTEUR =
   "Nous ne pouvons pas enregistrer cette déclaration telle quelle. Inutile de la retaper : écrivez-nous à contact@axion-ia.com (Axion-IA.com), nous la regarderons avec vous.";
 

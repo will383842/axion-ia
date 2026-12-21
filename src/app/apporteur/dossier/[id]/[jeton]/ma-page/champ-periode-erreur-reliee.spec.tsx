@@ -40,5 +40,24 @@ describe("ChampPeriode : erreur reliée au champ", () => {
     expect(champ.getAttribute("aria-invalid")).toBe("true");
     expect(champ.getAttribute("aria-describedby")).toBe(alerte.id);
     expect(alerte.textContent).toBe(T.finAvantDebut);
+    // E3 B : cet identifiant ne doit jamais être celui du message d'erreur du serveur du formulaire.
+    expect(alerte.id).toBe("p-fin-erreur");
+  });
+  it("erreur du serveur : la liste « année » du début est reliée au message du formulaire", () => {
+    render(
+      <ChampPeriode
+        nom="q"
+        id="p"
+        valeur="2010 – 2012"
+        anneeCourante={2026}
+        max={30}
+        textes={T}
+        idErreurServeur="p-erreur"
+      />,
+    );
+    const debut = document.getElementById("p")!;
+    expect(debut.getAttribute("aria-describedby")).toBe("p-erreur");
+    expect(debut.getAttribute("aria-invalid")).toBe("true");
+    expect(document.getElementById("p-fin-annee")!.getAttribute("aria-describedby")).toBeNull();
   });
 });

@@ -184,6 +184,15 @@ describe("Ma page v2", () => {
     expect(html).toContain(TEXTES_MA_PAGE_V2.manque);
   });
 
+  it("(e1) ?e=etape : un seul élément par identifiant, la liste « année » du début est reliée au message", async () => {
+    const html = await rendre({ e: "etape" });
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]!);
+    const doublons = ids.filter((x, i) => ids.indexOf(x) !== i);
+    expect(doublons).toEqual([]);
+    expect(ids.filter((x) => x === "q-etape_1_periode-erreur")).toHaveLength(1);
+    expect(html).toMatch(/id="q-etape_1_periode"[^>]*aria-describedby="q-etape_1_periode-erreur"/);
+  });
+
   it("(e2) ?e=presentation,accord : encadré #erreurs, 2 champs avec ancres, message sous le champ", async () => {
     h.vueV2 = {
       ...base,

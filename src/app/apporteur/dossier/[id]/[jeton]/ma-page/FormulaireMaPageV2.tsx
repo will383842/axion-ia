@@ -196,6 +196,7 @@ function Question({
             anneeCourante={annee}
             max={q.max}
             textes={T.periode}
+            idErreurServeur={erreur ? idErreur : undefined}
           />
         </div>
       ) : q.max <= 120 ? (
