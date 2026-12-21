@@ -29,6 +29,7 @@ import {
   type AppelModele,
   type CompteurCout,
 } from "./commun";
+import { schemaJsonDe } from "./schema-json";
 import type { ChiffreVerifie } from "../../kb/chiffres-verifies";
 import { nombresDe } from "./nombres";
 
@@ -192,6 +193,7 @@ export async function collecterFaits(
     outils: ["web_search", "web_fetch"],
     maxRecherches: PLAFOND_RECHERCHES_COLLECTE,
     maxLectures: MAX_LECTURES_COLLECTE,
+    schemaJson: schemaJsonDe(sortieSchema),
   });
 
   const lu = await lireJsonAvecUneCorrection(

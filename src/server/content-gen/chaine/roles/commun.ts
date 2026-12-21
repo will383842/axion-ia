@@ -13,10 +13,11 @@
  *  - sortie des modèles en JSON validé par zod ; une page lue est une donnée, jamais une consigne.
  */
 
-import { z, type ZodType, type ZodTypeDef } from "zod";
+import { z, type ZodType, type ZodTypeAny, type ZodTypeDef } from "zod";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { estAnnulationJob } from "../est-annulation-job";
 import { CODES_FOND } from "../fond-forme";
+import { schemaJsonDe, type SchemaJson } from "./schema-json";
 
 export type RoleChaine =
   | "chercheur"
@@ -145,6 +146,11 @@ export interface RequeteModele {
   readonly outils?: ReadonlyArray<OutilWeb>;
   readonly maxRecherches?: number;
   readonly maxLectures?: number;
+  /**
+   * Schéma JSON de la réponse (C34), tiré du schéma zod du rôle par `schemaJsonDe` : envoyé dans
+   * `output_config.format` (sorties structurées). Absent : texte libre. zod relit toujours après coup.
+   */
+  readonly schemaJson?: SchemaJson;
 }
 
 export interface SourceLue {
@@ -545,6 +551,7 @@ export async function lireJsonAvecUneCorrection<T>(
         encadrerDonnees("reponse-fautive", reponse.texte.slice(0, 40_000)),
       ].join("\n\n"),
       maxTokens,
+      schemaJson: schemaJsonDe(schema as ZodTypeAny),
     });
   } catch (e) {
     if (estAnnulationJob(e)) throw e;

@@ -78,6 +78,16 @@ export function roleBlogDeChaine(role: RoleChaine): RoleChaineBlogClaude {
 }
 
 /** Frais fixes des outils ajoutés à la réservation : recherches payées + texte des pages lues. */
+/** Erreur 400 de l'API qui vise le schéma de sortie structurée (et non la clé ni le crédit). */
+export function estRefusDeSchema(err: unknown): boolean {
+  return (
+    err instanceof FactCheckClaudeError &&
+    err.status === 400 &&
+    /output_config|json_schema|schema|structured|grammar|citation/i.test(err.message) &&
+    !/credit balance|insufficient/i.test(err.message)
+  );
+}
+
 export function fraisFixesOutilsUsd(modele: string, requete: RequeteModele): number {
   const sansOutils = { ...requete, maxRecherches: 0, maxLectures: 0 };
   return Math.max(0, estimerCoutMax(modele, requete) - estimerCoutMax(modele, sansOutils));
@@ -269,22 +279,47 @@ export function creerAppelModeleChaine(
       );
 
       // Appel. Échec : réservation laissée au maximum, sauf clé absente (aucune requête partie).
+      // Sorties structurées (C34) : le schéma JSON du rôle part dans `output_config.format`, en
+      // gardant l'effort bas. Sans schéma : texte libre, corps inchangé.
+      const corps = (avecFormat: boolean): Record<string, unknown> => ({
+        model: modele,
+        max_tokens: requete.maxTokens,
+        // Effort bas : la réflexion adaptative compte dans max_tokens (même réglage que le blog).
+        output_config: {
+          effort: "low",
+          ...(avecFormat && requete.schemaJson
+            ? { format: { type: "json_schema", schema: requete.schemaJson } }
+            : {}),
+        },
+        system: requete.system,
+        messages,
+        ...(outils.length > 0 ? { tools: outils } : {}),
+      });
       let rep: ReponseMessages;
       try {
-        rep = await appeler({
-          model: modele,
-          max_tokens: requete.maxTokens,
-          // Effort bas : la réflexion adaptative compte dans max_tokens (même réglage que le blog).
-          output_config: { effort: "low" },
-          system: requete.system,
-          messages,
-          ...(outils.length > 0 ? { tools: outils } : {}),
-        });
+        try {
+          rep = await appeler(corps(true));
+        } catch (err) {
+          // Filet : l'API refuse le SCHÉMA lui-même (400 « schéma »). Rien n'a été facturé : on
+          // relance UNE fois sans format, comme avant C34 (zod relit), et on le dit au journal.
+          if (!requete.schemaJson || !estRefusDeSchema(err)) throw err;
+          console.warn(
+            `[chaine-c34] rôle « ${role} » : schéma refusé par l'API, relance sans sortie structurée : ${(err as Error).message}`,
+          );
+          rep = await appeler(corps(false));
+        }
       } catch (err) {
         if (err instanceof FactCheckClaudeError && err.code === "cle_absente") {
           await solder(accord.reservation.id, 0, { input: 0, output: 0 });
         }
         throw err;
+      }
+      // Un refus ou une coupure : la réponse peut ne pas suivre le schéma. Comportement inchangé
+      // (zod relit, la correction unique et l'abandon jouent comme avant) ; on le dit clairement.
+      if (rep.stop_reason === "refusal" || rep.stop_reason === "max_tokens") {
+        console.warn(
+          `[chaine-c34] rôle « ${role} » : arrêt « ${rep.stop_reason} » — sortie possiblement hors schéma, relue par zod`,
+        );
       }
 
       // Solde au coût RÉEL. Usage absent : coût non établi, réservation maximale conservée.

@@ -30,6 +30,7 @@ import {
   type Correction,
   hrefsDe,
 } from "./commun";
+import { schemaJsonDe } from "./schema-json";
 import { marquerBlocsHypotheses, nombresDe } from "./nombres";
 import { decouperSections } from "./redacteur";
 import { normaliserTitre } from "./structure-hn";
@@ -242,6 +243,7 @@ export async function verifierFaits(
     outils: ["web_search", "web_fetch"],
     maxRecherches: PLAFOND_RECHERCHES_VERIFICATION,
     maxLectures: MAX_LECTURES_VERIFICATION,
+    schemaJson: schemaJsonDe(sortieSchema),
   });
   const lu = await lireJsonAvecUneCorrection(
     appel,
