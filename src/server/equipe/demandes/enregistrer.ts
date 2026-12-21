@@ -185,7 +185,12 @@ async function effacerRegime(id: string): Promise<IssuePoseGarde> {
 export async function enregistrerDemandePage(
   args: ArgsEnregistrerDemandePage,
   maintenant: Date = new Date(),
-): Promise<{ informe: boolean; avecCoordonnees: boolean }> {
+): Promise<{
+  informe: boolean;
+  avecCoordonnees: boolean;
+  /** Présent seulement sous le régime « garde + appel » (D10). */
+  regimeAppel?: { promesseClientAt: Date | null };
+}> {
   const { membre, submissionId, siret } = args;
 
   const [interrupteurInformer, etat, opposeCollaborateur, dossier] = await Promise.all([
@@ -291,6 +296,23 @@ export async function enregistrerDemandePage(
     if (suitLeRegime && garde.statut === "hors_regime") {
       garde = await effacerRegime(ligne.id);
     }
+    // [D10] Régime « garde + appel » : l'heure annoncée au client, pour le jour dit au public. `null` = non connue.
+    let regimeAppel: { promesseClientAt: Date | null } | undefined;
+    if (appelV4) {
+      let promesseClientAt: Date | null = garde.statut === "garde" ? garde.promesseClientAt : null;
+      if (!promesseClientAt) {
+        try {
+          const l = await prisma.teamMemberDemande.findUnique({
+            where: { id: ligne.id },
+            select: { promesseClientAt: true },
+          });
+          promesseClientAt = l?.promesseClientAt ?? null;
+        } catch {
+          promesseClientAt = null; // inconnue : le public n'aura aucun jour
+        }
+      }
+      regimeAppel = { promesseClientAt };
+    }
     return {
       informe: await informer(
         ligne.id,
@@ -303,17 +325,21 @@ export async function enregistrerDemandePage(
         appelV4 ? REGIME_APPEL_V4 : null,
       ),
       avecCoordonnees,
+      ...(regimeAppel ? { regimeAppel } : {}),
     };
   } catch (err) {
     if (codeErreur(err) !== "P2002") throw err;
     // Deuxième appel pour la même demande : aucune seconde ligne.
     const existante = await prisma.teamMemberDemande.findUnique({
       where: { submissionId },
-      select: { transmiseAt: true, informe: true },
+      select: { transmiseAt: true, informe: true, regime: true, promesseClientAt: true },
     });
     return {
       informe: existante?.transmiseAt != null,
       avecCoordonnees: existante?.informe === "avec_coordonnees",
+      ...(existante?.regime === REGIME_APPEL_V4
+        ? { regimeAppel: { promesseClientAt: existante.promesseClientAt ?? null } }
+        : {}),
     };
   }
 }

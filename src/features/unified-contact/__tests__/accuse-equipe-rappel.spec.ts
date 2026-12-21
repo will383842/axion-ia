@@ -221,3 +221,47 @@ describe("jour du rappel [DEM-1h]", () => {
     expect(h.enqueueEmail.mock.calls[0]![3].equipe).not.toHaveProperty("rappelLe");
   });
 });
+
+describe("jour du rappel sous le régime garde + appel [D10]", () => {
+  const LUNDI_21_15H30 = new Date(Date.UTC(2026, 11, 21, 14, 30));
+  const regime = (promesseClientAt: Date | null) => ({
+    informe: true,
+    avecCoordonnees: true,
+    regimeAppel: { promesseClientAt },
+  });
+
+  it("lundi 21/12 15 h 30, client rappelé vers 19 h : mardi 22 décembre, jamais « aujourd'hui »", async () => {
+    h.submissionCreate.mockResolvedValue({ id: "sub-1", submittedAt: LUNDI_21_15H30 });
+    h.enregistrer.mockResolvedValue(regime(new Date(Date.UTC(2026, 11, 21, 18, 0))));
+    const r = await submitContactEquipeAction(
+      "marie-lyon",
+      ETAT,
+      formulaire({ rappelSouhaite: "on" }),
+    );
+    expect(r.ok && r.equipe?.rappelJour).toBe("demain");
+    expect(h.enqueueEmail.mock.calls[0]![3].equipe.rappelLe).toBe("mardi 22 décembre");
+  });
+
+  it("rappel annoncé le jour même avant 18 h : aujourd'hui / lundi 21 décembre", async () => {
+    h.submissionCreate.mockResolvedValue({ id: "sub-1", submittedAt: LUNDI_21_15H30 });
+    h.enregistrer.mockResolvedValue(regime(new Date(Date.UTC(2026, 11, 21, 11, 0))));
+    const r = await submitContactEquipeAction(
+      "marie-lyon",
+      ETAT,
+      formulaire({ rappelSouhaite: "on" }),
+    );
+    expect(r.ok && r.equipe?.rappelJour).toBe("aujourd'hui");
+    expect(h.enqueueEmail.mock.calls[0]![3].equipe.rappelLe).toBe("lundi 21 décembre");
+  });
+
+  it("régime inconnu à cet instant (heure non écrite) : phrase sans jour", async () => {
+    h.enregistrer.mockResolvedValue(regime(null));
+    const r = await submitContactEquipeAction(
+      "marie-lyon",
+      ETAT,
+      formulaire({ rappelSouhaite: "on" }),
+    );
+    expect(r.ok && r.equipe).not.toHaveProperty("rappelJour");
+    expect(h.enqueueEmail.mock.calls[0]![3].equipe).not.toHaveProperty("rappelLe");
+  });
+});

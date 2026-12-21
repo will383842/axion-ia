@@ -22,7 +22,11 @@ vi.mock("@/server/equipe/interrupteurs", async (importOriginal) => {
   };
 });
 
-import { NON_BRANCHES } from "@/features/apporteurs-reseau/console/interrupteurs-registre";
+import {
+  MENTION_NON_BRANCHE,
+  NON_BRANCHES,
+  VARIABLES_NON_BRANCHEES,
+} from "@/features/apporteurs-reseau/console/interrupteurs-registre";
 import { CLES_EQUIPE } from "@/server/equipe/interrupteurs";
 import Page from "../page";
 
@@ -74,8 +78,33 @@ describe("Interrupteurs du réseau (console)", () => {
     expect(html).toContain("equipe.publication_forcee.autorises");
     for (const cle of NON_BRANCHES) {
       const ligne = html.split(`data-cle="${cle}"`)[1]?.split("<li")[0] ?? "";
-      expect(ligne).toContain("Non branché");
+      expect(ligne).toContain(MENTION_NON_BRANCHE);
     }
     for (const cle of Object.values(CLES_EQUIPE)) expect(html).toContain(`data-cle="${cle}"`);
+  });
+
+  it("D8 et D9 : « Pas encore branché : sans effet » sur les trois clés et les trois variables sans lecteur", async () => {
+    expect(MENTION_NON_BRANCHE).toBe("Pas encore branché : sans effet");
+    const html = await rendre();
+    for (const cle of [
+      "equipe.anti_doublon_actif",
+      "equipe.accord_v3",
+      "equipe.modification_page",
+    ]) {
+      const ligne = html.split(`data-cle="${cle}"`)[1]?.split("<li")[0] ?? "";
+      expect(ligne).toContain(MENTION_NON_BRANCHE);
+    }
+    expect([...VARIABLES_NON_BRANCHEES].sort()).toEqual([
+      "APPORTEUR_ESPACE_DEMARRAGE_ENABLED",
+      "APPORTEUR_PILOTAGE_CONSOLE_ENABLED",
+      "APPORTEUR_RETOURS_ENABLED",
+    ]);
+    for (const nom of VARIABLES_NON_BRANCHEES) {
+      const ligne = html.split(`data-nom="${nom}"`)[1]?.split("<li")[0] ?? "";
+      expect(ligne).toContain(MENTION_NON_BRANCHE);
+    }
+    // Une variable qui agit n'est pas marquée.
+    const agit = html.split('data-nom="APPORTEUR_ESPACE_V10_ENABLED"')[1]?.split("<li")[0] ?? "";
+    expect(agit).not.toContain(MENTION_NON_BRANCHE);
   });
 });

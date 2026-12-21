@@ -76,7 +76,12 @@ import {
   type EquipeAccuse,
 } from "@/server/contact/accuse-contact";
 import { depuisEmailEquipe } from "@/server/equipe/demandes/depuis";
-import { instantRappelAxion, jourRappelEcran, jourRappelEmail } from "@/lib/equipe/jour-rappel";
+import {
+  instantRappelAxion,
+  instantRappelRegimeAppel,
+  jourRappelEcran,
+  jourRappelEmail,
+} from "@/lib/equipe/jour-rappel";
 import type { IssueEquipe } from "@/lib/equipe/reussite-client";
 
 /** Rattachement à la page d'un collaborateur, décidé côté serveur (jamais lu du navigateur). */
@@ -444,8 +449,9 @@ export async function traiterContactUnifie(
       // [DEM-1h] La fenêtre de 4 h de la personne s'ouvre pour une demande AVEC coordonnées (#7) ;
       // à la réception, rien n'est encore transmis : `informe` ne peut pas en tenir lieu.
       let avecCoordonnees = false;
+      let regimeAppel: { promesseClientAt: Date | null } | undefined;
       try {
-        ({ informe, avecCoordonnees } = await enregistrerDemandePage({
+        ({ informe, avecCoordonnees, regimeAppel } = await enregistrerDemandePage({
           submissionId: submission.id,
           membre: {
             id: equipe.memberId,
@@ -500,9 +506,19 @@ export async function traiterContactUnifie(
       };
       // [DEM-1h] Interrupteur éteint (ou illisible) : textes actuels, aucun jour promis.
       if (rappelSouhaite && (await fenetreRappelAllumee())) {
-        const quand = instantRappelAxion(submission.submittedAt, avecCoordonnees);
-        issueEquipe.rappelJour = jourRappelEcran(quand, submission.submittedAt);
-        rappelLe = jourRappelEmail(quand);
+        // [D10] Régime « garde + appel » : le jour vient de l'heure annoncée au client (`garde-demande.ts`), écrite sur
+        // la ligne ; si elle n'est pas connue, phrase sans jour. Régime ancien : fenêtre de rappel, texte inchangé.
+        if (regimeAppel) {
+          if (regimeAppel.promesseClientAt) {
+            const quand = instantRappelRegimeAppel(regimeAppel.promesseClientAt);
+            issueEquipe.rappelJour = jourRappelEcran(quand, submission.submittedAt);
+            rappelLe = jourRappelEmail(quand);
+          }
+        } else {
+          const quand = instantRappelAxion(submission.submittedAt, avecCoordonnees);
+          issueEquipe.rappelJour = jourRappelEcran(quand, submission.submittedAt);
+          rappelLe = jourRappelEmail(quand);
+        }
       }
     }
 
