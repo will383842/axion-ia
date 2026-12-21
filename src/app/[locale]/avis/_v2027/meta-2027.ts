@@ -78,7 +78,8 @@ export async function metaStatique2027(
  * (`routes-privees.ts`).
  */
 export const META_PAGE_A_JETON = (titre: string): Metadata => ({
-  title: titre,
+  // `absolute` : le titre porte déjà « · Axion-IA.com », le gabarit ne le répète pas.
+  title: { absolute: titre },
   robots: { index: false, follow: false, nocache: true },
   referrer: "no-referrer",
 });

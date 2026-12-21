@@ -304,11 +304,12 @@ export function ChampsAvisClient({
         </div>
         {replie ? (
           /* 2027 : champs facultatifs repliés (téléphone d'abord) ; ils restent dans le formulaire et sont envoyés même fermés. */
-          <details className="border-border-strong rounded-lg border px-3.5 py-2.5">
-            <summary className="text-fg cursor-pointer text-sm font-medium">
+          <details className="border-border-strong rounded-lg border">
+            {/* Le remplissage est sur le résumé : toute la ligne (et pas seulement le texte) ouvre le repli. */}
+            <summary className="text-fg min-h-11 cursor-pointer px-3.5 py-3 text-sm font-medium">
               Précisions facultatives (entreprise, fonction, ville…)
             </summary>
-            <div className="mt-4 grid gap-4 md:grid-cols-2">{facultatifs}</div>
+            <div className="grid gap-4 px-3.5 pt-1 pb-4 md:grid-cols-2">{facultatifs}</div>
           </details>
         ) : null}
       </fieldset>

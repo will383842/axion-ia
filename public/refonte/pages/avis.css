@@ -44,6 +44,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
   background: var(--color-paper);
+  color: var(--color-terracotta-deep);
   font-size: 1rem;
   font-weight: 600;
 }
@@ -424,4 +425,12 @@
 .p27 .av-formulaire,
 .p27 .av-jeton {
   min-width: 0;
+}
+
+/* Aides du formulaire (composants partagés, 12 px d'origine) : 14 px au minimum sur les pages 2027 seulement. */
+.p27 .av-formulaire .text-xs,
+.p27 .av-aide .text-xs,
+.p27 .av-jeton .text-xs {
+  font-size: 0.875rem;
+  line-height: 1.45;
 }
