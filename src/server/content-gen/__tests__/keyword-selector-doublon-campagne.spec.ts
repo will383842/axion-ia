@@ -30,7 +30,7 @@ vi.mock("../plan-365/titres-2027-donnees", () => ({
 vi.mock("@/content/keywords/master", () => ({ ALL_KEYWORD_SEEDS: [] }));
 
 import { selectKeywordRich, __resetInMemoryCounters } from "../keyword-selector";
-import { __reinitialiserCorpusCampagne } from "../lib/garde-doublon-campagne";
+import { __reinitialiserCorpusCampagne, doublonDeCampagne } from "../lib/garde-doublon-campagne";
 
 const ligne = (term: string) => [{ term, search_intent: null, cluster_id: null }];
 
@@ -101,5 +101,40 @@ describe("selectKeywordRich — anti-doublon de campagne (C31)", () => {
     queryRawMock.mockResolvedValueOnce(ligne("audit IA pour TPE"));
     const r = await selectKeywordRich({ vertical: "audits" });
     expect(r?.term).toBe("audit IA pour TPE");
+  });
+});
+
+describe("doublonDeCampagne — règle 3 non appliquée aux mots-clés de campagne", () => {
+  const publie = [
+    {
+      titre: "Comment mener un audit complet en PME",
+      slug: "audit-ia-pme",
+      source: "publie" as const,
+    },
+  ];
+
+  it("n'écarte pas « audit IA » contenu dans le slug publié « audit-ia-pme »", () => {
+    expect(doublonDeCampagne("audit IA", publie)).toBeNull();
+  });
+
+  it("écarte toujours un vrai doublon de titre (règle 1)", () => {
+    const d = doublonDeCampagne("Comment mener un audit complet en PME", publie);
+    expect(d?.regle).toBe("titre_proche");
+  });
+
+  it("écarte toujours des mots communs (règle 2)", () => {
+    const corpus = [
+      {
+        titre: "Automatiser le suivi des devis clients dans une PME de services",
+        slug: "suivi-devis",
+        source: "publie" as const,
+      },
+    ];
+    const d = doublonDeCampagne(
+      "Automatiser le suivi des devis clients d'une PME de services",
+      corpus,
+    );
+    expect(d?.regle).not.toBe("mot_cle_dans_slug");
+    expect(d).not.toBeNull();
   });
 });

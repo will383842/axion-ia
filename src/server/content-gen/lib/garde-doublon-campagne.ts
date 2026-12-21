@@ -77,5 +77,8 @@ export function doublonDeCampagne(
   corpus: ReadonlyArray<ContenuExistant>,
 ): DoublonDetecte | null {
   if (corpus.length === 0) return null;
-  return detecterDoublonSujet({ titre: sujet, motCle: sujet }, corpus);
+  // Pas de `motCle` : la règle 3 (mot-clé contenu dans un slug publié) écarterait tout mot-clé
+  // court (« audit IA » vs `audit-ia-pme`) et viderait le vivier. Seules les règles 1 et 2
+  // (titre proche, mots communs) s'appliquent aux mots-clés de campagne.
+  return detecterDoublonSujet({ titre: sujet }, corpus);
 }
