@@ -38,6 +38,11 @@ vi.mock("@/lib/i18n/en-to-fr-redirect", () => ({ isEnLocaleDisabled: () => true 
 
 import ImageDetailPublicPage from "../page";
 
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
+
 const PARAMS = Promise.resolve({ locale: "fr" as const, slug: "audit-ia-pme" });
 
 function traduction() {

@@ -13,8 +13,9 @@
  *  - sortie des modèles en JSON validé par zod ; une page lue est une donnée, jamais une consigne.
  */
 
-import type { ZodType } from "zod";
+import { z, type ZodType, type ZodTypeDef } from "zod";
 import { PREMIER_CONTACT } from "@/content/offre";
+import { estAnnulationJob } from "../est-annulation-job";
 
 export type RoleChaine =
   | "chercheur"
@@ -214,28 +215,218 @@ export interface Correction {
   readonly attendu: string;
 }
 
+/**
+ * Diagnostic d'une lecture JSON ratée à la 1re passe : l'erreur de schéma et un extrait BORNÉ de la
+ * réponse brute du rôle. Gardé à l'abandon (colonne `preuve` de `contenu_refus`) pour savoir POURQUOI
+ * un refus a eu lieu quand la réponse brute n'est pas conservée.
+ */
+export interface DiagnosticLecture {
+  readonly erreurSchema: string;
+  readonly extrait: string;
+}
+
 export type LectureJson<T> =
-  { readonly ok: true; readonly valeur: T } | { readonly ok: false; readonly raison: string };
+  | {
+      readonly ok: true;
+      readonly valeur: T;
+      /** Présent seulement quand la 1re lecture a échoué et qu'une correction a rendu la valeur. */
+      readonly diagnostic?: DiagnosticLecture;
+    }
+  | { readonly ok: false; readonly raison: string; readonly diagnostic?: DiagnosticLecture };
+
+/** `{ diagnostic }` à étaler dans un résultat « illisible » : texte prêt pour `preuve`, ou rien. */
+export function diagnosticDe(lu: { readonly diagnostic?: DiagnosticLecture }): {
+  diagnostic?: string;
+} {
+  return lu.diagnostic ? { diagnostic: formaterDiagnostic(lu.diagnostic) } : {};
+}
+
+/** Taille maximale de l'extrait de réponse brute gardé à l'abandon. */
+export const EXTRAIT_BRUT_MAX = 2000;
+
+// Jamais de clé ni de secret dans un extrait : motifs usuels masqués AVANT de tronquer.
+const MOTIFS_SECRETS: ReadonlyArray<RegExp> = [
+  /\bsk-[A-Za-z0-9_-]{8,}/g,
+  /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi,
+  /\b(?:api[_-]?key|secret|token|password|mot[_-]?de[_-]?passe)\b["']?\s*[:=]\s*["']?[^\s"',}]{4,}/gi,
+  /\b(?:ghp|gho|ghs|github_pat|xox[abprs])[_-][A-Za-z0-9_-]{8,}/g,
+  /\bAKIA[0-9A-Z]{12,}\b/g,
+];
+
+/** Extrait borné et expurgé de la réponse brute d'un rôle (jamais plus de `EXTRAIT_BRUT_MAX`). */
+export function extraitBorne(texte: string, max: number = EXTRAIT_BRUT_MAX): string {
+  let t = texte;
+  for (const m of MOTIFS_SECRETS) t = t.replace(m, "[masqué]");
+  return t.slice(0, Math.max(0, max));
+}
+
+/** Texte enregistré dans `preuve` : erreur de schéma de la 1re lecture + extrait brut borné. */
+export function formaterDiagnostic(d: DiagnosticLecture): string {
+  return `erreur de schéma (1re lecture) : ${d.erreurSchema}\nextrait brut du rôle (${EXTRAIT_BRUT_MAX} caractères au plus) :\n${d.extrait}`;
+}
+
+/** Erreurs de schéma transmises à la correction : 10 au plus, 1 500 caractères au plus. */
+const MAX_ERREURS_SCHEMA = 10;
+const MAX_CARACTERES_RAISON = 1500;
 
 /** Extrait le premier objet JSON équilibré d'un texte (clôture ``` tolérée) et le valide. */
-export function lireJson<T>(texte: string, schema: ZodType<T>): LectureJson<T> {
+export function lireJson<T>(
+  texte: string,
+  schema: ZodType<T, ZodTypeDef, unknown>,
+): LectureJson<T> {
   const brut = extraireObjet(texte);
-  if (brut === null) return { ok: false, raison: "aucun objet JSON dans la réponse" };
+  const diag = (erreurSchema: string): DiagnosticLecture => ({
+    erreurSchema: erreurSchema.slice(0, MAX_CARACTERES_RAISON),
+    extrait: extraitBorne(texte),
+  });
+  if (brut === null) {
+    const raison = "aucun objet JSON dans la réponse";
+    return { ok: false, raison, diagnostic: diag(raison) };
+  }
   let analyse: unknown;
   try {
     analyse = JSON.parse(brut);
   } catch {
-    return { ok: false, raison: "JSON illisible" };
+    return { ok: false, raison: "JSON illisible", diagnostic: diag("JSON illisible") };
   }
   const r = schema.safeParse(analyse);
   if (!r.success) {
-    const premier = r.error.issues[0];
-    return {
-      ok: false,
-      raison: `JSON hors schéma : ${premier ? `${premier.path.join(".")} ${premier.message}` : "?"}`,
-    };
+    const erreurs = r.error.issues
+      .slice(0, MAX_ERREURS_SCHEMA)
+      .map((i) => `${i.path.join(".") || "(racine)"} ${i.message}`)
+      .join(" ; ");
+    const raison = `JSON hors schéma : ${erreurs || "?"}`.slice(0, MAX_CARACTERES_RAISON);
+    return { ok: false, raison, diagnostic: diag(raison) };
   }
   return { ok: true, valeur: r.data };
+}
+
+/**
+ * Champs « de verdict » lus dans la 1re réponse BRUTE (avant tout schéma), forme normalisée.
+ * Absent, non textuel ou JSON illisible : `undefined` (rien à protéger).
+ */
+function champsBruts(texte: string, champs: ReadonlyArray<string>): Map<string, string> {
+  const sortie = new Map<string, string>();
+  const brut = extraireObjet(texte);
+  if (brut === null) return sortie;
+  try {
+    const o: unknown = JSON.parse(brut);
+    if (o === null || typeof o !== "object" || Array.isArray(o)) return sortie;
+    for (const c of champs) {
+      const v = (o as Record<string, unknown>)[c];
+      if (typeof v === "string" && v.trim() !== "")
+        sortie.set(c, formeNormalisee(v).replace(/ /g, ""));
+    }
+  } catch {
+    /* illisible : rien à protéger */
+  }
+  return sortie;
+}
+
+export interface OptionsCorrectionJson {
+  /**
+   * Champs textuels (ex. `verdict`) que la correction n'a PAS le droit de changer : si la 1re réponse
+   * en porte un de lisible, la valeur corrigée doit porter le même, sinon la correction est REJETÉE
+   * (contrôle par le code, pas par le prompt) et la lecture d'origine est rendue.
+   */
+  readonly champsIntangibles?: ReadonlyArray<string>;
+}
+
+/**
+ * Lit la réponse d'un rôle ; si le JSON est illisible ou hors schéma, fait UN SEUL appel de
+ * correction (sans outil ni recherche web) qui renvoie la réponse fautive et l'erreur, puis relit.
+ * `maxTokens` est celui de l'appel d'origine : une correction ne doit pas couper l'article.
+ * L'appel passe par `appelerRole` : coût compté, plafonds respectés. Réponse sans objet JSON
+ * (vide, tronquée avant l'accolade) : pas de correction payée. Plafond atteint ou erreur de l'appel
+ * de correction : on rend la lecture d'origine, donc le même abandon qu'avant ; seule l'annulation
+ * du job traverse. Aucun contrôle de fond n'est touché : la valeur corrigée repasse par le même schéma.
+ */
+export async function lireJsonAvecUneCorrection<T>(
+  appel: AppelModele,
+  compteur: CompteurCout,
+  role: RoleChaine,
+  reponse: ReponseModele,
+  schema: ZodType<T, ZodTypeDef, unknown>,
+  maxTokens: number,
+  options: OptionsCorrectionJson = {},
+): Promise<LectureJson<T>> {
+  const premiere = lireJson(reponse.texte, schema);
+  if (premiere.ok) return premiere;
+  if (extraireObjet(reponse.texte) === null) return premiere;
+  let correction: ReponseModele;
+  try {
+    correction = await appelerRole(appel, compteur, role, {
+      system:
+        "Tu corriges la sortie JSON d'un rôle d'une chaîne éditoriale. Tu ne changes pas le fond : tu corriges seulement ce qui est signalé pour que le JSON soit valide et respecte les valeurs admises. Tu ne changes JAMAIS la valeur du champ « verdict » ni aucune décision de la réponse fautive ; un champ obligatoire manquant se complète avec ce que la réponse dit déjà. Réponds uniquement par l'objet JSON corrigé, sans commentaire.",
+      user: [
+        encadrerDonnees("erreur", premiere.raison),
+        encadrerDonnees("reponse-fautive", reponse.texte.slice(0, 40_000)),
+      ].join("\n\n"),
+      maxTokens,
+    });
+  } catch (e) {
+    if (estAnnulationJob(e)) throw e;
+    return premiere;
+  }
+  const seconde = lireJson(correction.texte, schema);
+  if (!seconde.ok) return premiere;
+  // Garde-fou par le code : la correction ne change pas un verdict déjà lisible dans la 1re réponse.
+  const intangibles = options.champsIntangibles ?? [];
+  if (intangibles.length > 0) {
+    const avant = champsBruts(reponse.texte, intangibles);
+    const apres = champsBruts(correction.texte, intangibles);
+    for (const [champ, valeur] of avant) {
+      if (apres.get(champ) !== valeur) {
+        return {
+          ok: false,
+          raison:
+            `correction rejetée : le champ « ${champ} » a changé (${valeur} → ${apres.get(champ) ?? "absent"}) ; ${premiere.raison}`.slice(
+              0,
+              MAX_CARACTERES_RAISON,
+            ),
+          ...(premiere.diagnostic ? { diagnostic: premiere.diagnostic } : {}),
+        };
+      }
+    }
+  }
+  return premiere.diagnostic
+    ? { ok: true, valeur: seconde.valeur, diagnostic: premiere.diagnostic }
+    : seconde;
+}
+
+/** Forme de comparaison : minuscules, sans accents, « _ », « - » et espaces unifiés en une espace. */
+export function formeNormalisee(v: string): string {
+  return v
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[\s_-]+/g, " ")
+    .trim();
+}
+
+/**
+ * Ramène une valeur reçue sur la valeur admise équivalente d'une liste (formes normalisées des deux
+ * côtés). Aucune équivalence : valeur rendue telle quelle, pour que zod la refuse.
+ */
+export function normaliserSurListe(v: unknown, admises: ReadonlyArray<string>): unknown {
+  if (typeof v !== "string") return v;
+  const cle = formeNormalisee(v).replace(/ /g, "");
+  return admises.find((a) => formeNormalisee(a).replace(/ /g, "") === cle) ?? v;
+}
+
+/** Liste fermée tolérante à la casse, aux accents et aux séparateurs ; la sortie reste la valeur admise. */
+export function listeFermee<const T extends readonly [string, ...string[]]>(
+  admises: T,
+): z.ZodType<T[number]> {
+  return z.preprocess((v) => normaliserSurListe(v, admises), z.enum(admises)) as z.ZodType<
+    T[number]
+  >;
+}
+
+/** Section de correction : entier (aussi reçu en texte « 2 ») ou section spéciale d'une liste fermée. */
+export function normaliserSection(v: unknown, speciales: ReadonlyArray<string>): unknown {
+  if (typeof v === "string" && /^\s*\d+\s*$/.test(v)) return Number(v);
+  return normaliserSurListe(v, speciales);
 }
 
 function extraireObjet(texte: string): string | null {

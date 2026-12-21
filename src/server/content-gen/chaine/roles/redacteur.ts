@@ -26,7 +26,8 @@ import {
   encadrerDonnees,
   hrefInterdit,
   hrefsDe,
-  lireJson,
+  diagnosticDe,
+  lireJsonAvecUneCorrection,
   verifierReglesMarque,
   type AppelModele,
   type CompteurCout,
@@ -71,7 +72,7 @@ export type ResultatRedaction =
       /** Vide = conforme. Sinon : corrections localisées pour la réécriture ciblée. */
       readonly problemes: ReadonlyArray<Correction>;
     }
-  | { readonly verdict: "illisible"; readonly raison: string };
+  | { readonly verdict: "illisible"; readonly raison: string; readonly diagnostic?: string };
 
 export const PROMPT_REDACTEUR_SYSTEME = [
   "Tu es le rédacteur d'une équipe éditoriale. Tu écris pour le décideur du public visé (toute organisation : TPE, PME, ETI, grand groupe, administration ou service de l'État), sans pourcentage ni priorité, avec les mots de son secteur : phrases courtes, voix active, vocabulaire d'un dirigeant, zéro jargon, zéro remplissage.",
@@ -85,6 +86,10 @@ export const PROMPT_REDACTEUR_SYSTEME = [
   CONSIGNE_DONNEES,
   'Réponds uniquement par un objet JSON : {"directAnswer": "...", "bodyHtml": "...", "faq": [{"question": "...", "answer": "..."}]}.',
 ].join("\n\n");
+
+/** Plafonds de sortie des appels du rédacteur, repris tels quels par la correction JSON. */
+const MAX_TOKENS_REDACTION = 9000;
+const MAX_TOKENS_REECRITURE = 6000;
 
 const sortieSchema = z
   .object({
@@ -434,10 +439,22 @@ export async function redigerArticle(
   const reponse = await appelerRole(appel, compteur, "redacteur", {
     system: avecConsignes(PROMPT_REDACTEUR_SYSTEME, e.consignes),
     user: userRedaction(e),
-    maxTokens: 9000,
+    maxTokens: MAX_TOKENS_REDACTION,
   });
-  const lu = lireJson(reponse.texte, sortieSchema);
-  if (!lu.ok) return { verdict: "illisible", raison: `Article illisible (${lu.raison})` };
+  const lu = await lireJsonAvecUneCorrection(
+    appel,
+    compteur,
+    "redacteur",
+    reponse,
+    sortieSchema,
+    MAX_TOKENS_REDACTION,
+  );
+  if (!lu.ok)
+    return {
+      verdict: "illisible",
+      raison: `Article illisible (${lu.raison})`,
+      ...diagnosticDe(lu),
+    };
 
   const h1DansSortieBrute = /<h1[\s>]/i.test(lu.valeur.bodyHtml);
   const bodyHtml = lu.valeur.bodyHtml.replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, "<p>$1</p>");
@@ -498,10 +515,22 @@ export async function reecrireSections(
       encadrerDonnees("sections-a-reecrire", aReecrire),
       encadrerDonnees("autres-corrections", autres),
     ].join("\n\n"),
-    maxTokens: 6000,
+    maxTokens: MAX_TOKENS_REECRITURE,
   });
-  const lu = lireJson(reponse.texte, sortieReecritureSchema);
-  if (!lu.ok) return { verdict: "illisible", raison: `Réécriture illisible (${lu.raison})` };
+  const lu = await lireJsonAvecUneCorrection(
+    appel,
+    compteur,
+    "redacteur",
+    reponse,
+    sortieReecritureSchema,
+    MAX_TOKENS_REECRITURE,
+  );
+  if (!lu.ok)
+    return {
+      verdict: "illisible",
+      raison: `Réécriture illisible (${lu.raison})`,
+      ...diagnosticDe(lu),
+    };
 
   const nouvelles = [...sections];
   let h1 = false;

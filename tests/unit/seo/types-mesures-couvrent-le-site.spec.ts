@@ -31,6 +31,7 @@ const EXCLUS: Readonly<Record<string, string>> = {
   "questionnaire-barometre-ia-2027": "questionnaire (noindex)",
   "plan-du-site":
     "refonte 2027 : page fermée (404) tant que la clé est éteinte ; type à poser à l'allumage",
+  pour: "refonte 2027 : pages « IA pour… » fermées (404) tant que leurs clés sont éteintes ; type à poser à l'allumage",
   // Sitemaps techniques : ce ne sont pas des sections du site.
   index: "sitemap d'index",
   "images-blog": "sitemap d'images",

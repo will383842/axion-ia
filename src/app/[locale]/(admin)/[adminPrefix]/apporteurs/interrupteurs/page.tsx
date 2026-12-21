@@ -9,6 +9,7 @@ import { dateFr } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { lireInterrupteursConsole } from "@/features/apporteurs-reseau/console/interrupteurs-lecture";
 import {
   CLE_LISTE_FORCAGE,
+  MENTION_NON_BRANCHE,
   MESSAGE_RISQUE,
 } from "@/features/apporteurs-reseau/console/interrupteurs-registre";
 import { basculerInterrupteurEquipeAction } from "@/server/actions/apporteurs/interrupteurs";
@@ -60,7 +61,9 @@ export default async function InterrupteursApporteursPage({
                   <AdminBadge tone={i.actif ? "success" : "neutral"} dot>
                     {i.actif ? "Allumé" : "Éteint"}
                   </AdminBadge>
-                  {i.nonBranche ? <AdminBadge tone="warning">Non branché</AdminBadge> : null}
+                  {i.nonBranche ? (
+                    <AdminBadge tone="warning">{MENTION_NON_BRANCHE}</AdminBadge>
+                  ) : null}
                   {i.risque ? (
                     <AdminBadge tone="warning">
                       {i.risque === "argent" ? "Touche à l'argent" : "Fait partir des envois"}
@@ -139,6 +142,9 @@ export default async function InterrupteursApporteursPage({
                 <AdminBadge tone={v.actif ? "success" : "neutral"} dot>
                   {v.actif ? "Allumé" : "Éteint"}
                 </AdminBadge>
+                {v.nonBranche ? (
+                  <AdminBadge tone="warning">{MENTION_NON_BRANCHE}</AdminBadge>
+                ) : null}
                 {v.risque ? (
                   <AdminBadge tone="warning">
                     {v.risque === "argent" ? "Touche à l'argent" : "Fait partir des envois"}

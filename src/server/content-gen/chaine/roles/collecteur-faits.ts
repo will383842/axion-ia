@@ -21,7 +21,9 @@ import {
   CONSIGNE_DONNEES,
   appelerRole,
   encadrerDonnees,
-  lireJson,
+  diagnosticDe,
+  lireJsonAvecUneCorrection,
+  listeFermee,
   type AppelModele,
   type CompteurCout,
 } from "./commun";
@@ -61,6 +63,8 @@ export const RAISONS_ECART_FAIT = [
 ] as const;
 export type RaisonEcartFait = (typeof RAISONS_ECART_FAIT)[number];
 
+export const CONFIANCES_FAIT = ["haute", "moyenne", "basse"] as const;
+
 const faitBrutSchema = z
   .object({
     enonce: z.string().trim().min(1).max(1000),
@@ -69,10 +73,13 @@ const faitBrutSchema = z
     url: z.string().trim().min(1).max(1000),
     editeur: z.string().trim().min(1).max(200).nullish(),
     datePublication: z.string().trim().nullish(),
-    confiance: z.enum(["haute", "moyenne", "basse"]),
+    confiance: listeFermee(CONFIANCES_FAIT),
     texteReference: z.boolean().optional(),
   })
   .strict();
+
+/** Plafond de sortie de l'appel du rôle, repris tel quel par son éventuelle correction JSON. */
+const MAX_TOKENS_COLLECTEUR = 6000;
 
 const sortieSchema = z.object({ faits: z.array(faitBrutSchema).max(MAX_FAITS) }).strict();
 
@@ -102,13 +109,16 @@ export interface ResultatCollecte {
   readonly ecartes: ReadonlyArray<{ readonly enonce: string; readonly raison: RaisonEcartFait }>;
   /** Raison en français simple quand le dossier est insuffisant. */
   readonly raison: string | null;
+  /** Réponse illisible : erreur de schéma + extrait borné de la réponse brute (colonne `preuve`). */
+  readonly diagnostic?: string;
 }
 
-const SYSTEM = [
+export const SYSTEM_COLLECTEUR = [
   "Tu es le collecteur de faits d'une équipe éditoriale pour le décideur du public visé (toute organisation, sans priorité).",
   "Tu réponds aux questions factuelles avec des sources PRIMAIRES : statistiques publiques, textes officiels, études, documentation d'éditeurs. Cherche avec web_search, lis avec web_fetch.",
   "Pour chaque fait, donne : enonce (une phrase), valeur (le chiffre tel qu'écrit, sinon null), extrait (copie EXACTE, mot pour mot, d'une phrase de la page lue), url (la page lue), editeur, datePublication (AAAA-MM-JJ, date de la source), confiance (haute, moyenne ou basse), texteReference (true seulement pour un texte de loi ou une norme de référence).",
   "Aucun fait sans extrait exact. En cas de doute, n'écris pas le fait. Jamais de résultat chiffré attribué à Axion-IA.com.",
+  `Valeurs admises de confiance (copie-les exactement) : ${CONFIANCES_FAIT.join(", ")}.`,
   CONSIGNE_DONNEES,
   'Réponds uniquement par un objet JSON : {"faits":[...]}.',
 ].join("\n");
@@ -152,21 +162,29 @@ export async function collecterFaits(
   compteur: CompteurCout,
 ): Promise<ResultatCollecte> {
   const reponse = await appelerRole(appel, compteur, "collecteur", {
-    system: SYSTEM,
+    system: SYSTEM_COLLECTEUR,
     user: construireUser(entree),
-    maxTokens: 6000,
+    maxTokens: MAX_TOKENS_COLLECTEUR,
     outils: ["web_search", "web_fetch"],
     maxRecherches: PLAFOND_RECHERCHES_COLLECTE,
     maxLectures: MAX_LECTURES_COLLECTE,
   });
 
-  const lu = lireJson(reponse.texte, sortieSchema);
+  const lu = await lireJsonAvecUneCorrection(
+    appel,
+    compteur,
+    "collecteur",
+    reponse,
+    sortieSchema,
+    MAX_TOKENS_COLLECTEUR,
+  );
   if (!lu.ok) {
     return {
       verdict: "dossier_insuffisant",
       faits: [],
       ecartes: [],
       raison: `Réponse du collecteur illisible (${lu.raison})`,
+      ...diagnosticDe(lu),
     };
   }
 
@@ -333,3 +351,6 @@ export function chiffresVerifiesDepuisFaits(faits: ReadonlyArray<FaitRelu>): Chi
   }
   return sortie;
 }
+
+/** Schéma de lecture de la sortie du rôle (exporté pour les tests de valeurs admises). */
+export { sortieSchema as schemaSortieCollecteur };

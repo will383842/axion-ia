@@ -1,0 +1,73 @@
+/**
+ * Textes de la galerie v2027 (maquettes `40-actualites-connaissances/maquette-galerie.html` et
+ * `50-images-partage/maquette-galerie-fiche.html`). Les images, leurs crédits et leurs licences viennent de la base ;
+ * ici : le cadre éditorial. Aucun prix, aucune durée.
+ */
+export const TITRE_GALERIE_2027 = "Banque d’images sur l’IA : libres de droits · Axion-IA.com";
+
+export const DESCRIPTION_GALERIE_2027 =
+  "Illustrations sur l’IA en entreprise, réutilisables sous licence Creative Commons CC BY. Citez le crédit affiché sur la page de l’image.";
+
+export const BREF_GALERIE_2027 =
+  "La banque d’images d’Axion-IA.com propose des illustrations pour parler de l’IA en entreprise. Elles sont réutilisables sous licence Creative Commons CC BY, à condition de citer le crédit de l’auteur affiché sur chaque image.";
+
+export const PASTILLE_GALERIE_2027 = "Libres de droits · licence CC BY";
+
+export const OG_ALT_GALERIE_2027 = "Banque d’images sur l’IA, Axion-IA.com";
+
+/** Les trois gestes de la licence (maquette) : réutiliser, créditer, adapter. */
+export const LICENCE_2027 = [
+  {
+    titre: "Réutiliser",
+    texte: "Pour une réunion, un article ou votre site, même à titre commercial.",
+  },
+  {
+    titre: "Créditer",
+    texte: "Copiez le crédit affiché sur la page de l’image, avec le lien.",
+  },
+  {
+    titre: "Adapter",
+    texte:
+      "Vous pouvez modifier une image, en le signalant. Logos et images à droits réservés exceptés.",
+  },
+] as const;
+
+export const FAQ_GALERIE_2027 = [
+  {
+    q: "Puis-je utiliser ces images pour mon entreprise ?",
+    r: "Oui, y compris pour un usage commercial, sauf les logos d’Axion-IA.com et les images à droits réservés. La licence demande de citer l’auteur : reprenez simplement le crédit affiché sur la page de l’image, accompagné d’un lien vers cette page, et vous êtes en règle.",
+  },
+  {
+    q: "Puis-je modifier une image ?",
+    r: "Oui, sauf image à droits réservés. Citez l’auteur et indiquez que vous l’avez modifiée.",
+  },
+  {
+    q: "Où trouver le crédit à citer ?",
+    r: "Sur la page de chaque image, sous le visuel. Copiez-le tel quel, avec le lien vers la page de l’image, et ne le modifiez pas.",
+  },
+  {
+    q: "Les logos sont-ils libres ?",
+    r: "Non. Les logos d’Axion-IA.com et les images à droits réservés sont exclus de la licence. Ils sont signalés sur la page de l’image concernée.",
+  },
+] as const;
+
+/** Rubriques proposées en pastilles (même liste que l'ancienne page). */
+export const RUBRIQUES_2027 = [
+  "audits",
+  "implementations",
+  "interventions",
+  "un-a-un",
+  "graphique",
+  "logo",
+  "proposition",
+] as const;
+
+export const FIN_GALERIE_2027 = { avant: "Des images, puis ", accent: "des actes" } as const;
+export const FIN_FICHE_2027 = {
+  avant: "Une image pour ",
+  accent: "votre",
+  apres: " présentation ?",
+} as const;
+
+export const SCENE_GALERIE_2027 = "/refonte/pages/ressources/scene-coaching.svg";
+export const SCENE_ALT_2027 = "Illustration : deux personnes qui échangent à un bureau";
