@@ -58,7 +58,7 @@ export const CONFIG_DECOUVERTE: ConfigIntervention = {
     },
     {
       q: "Combien ça coûte ?",
-      r: "Le coaching est sur devis : le montant dépend du profil, du format et du lieu. Le seul prix public d’Axion-IA.com est celui de la Journée IA, {prix}.",
+      r: "Le coaching est sur devis : le montant dépend du profil, du format et du lieu. Seule la Journée IA a un prix affiché sur Axion-IA.com : {prix}.",
     },
   ],
   titreMeta: "Coaching IA : optimiser son poste · Axion-IA.com",

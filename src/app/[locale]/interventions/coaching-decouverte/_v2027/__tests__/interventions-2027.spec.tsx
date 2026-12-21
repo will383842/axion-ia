@@ -139,10 +139,7 @@ describe("pages de coaching", () => {
     for (const d of ["individuel", "dirigeants", "dirigeant-vision-strategique"]) {
       expect(cfg).not.toMatch(new RegExp(`source:\\s*["'\`](?:/fr)?/interventions/${d}["'\`]`));
     }
-    const doc = readFileSync(
-      resolve(RACINE, "src/app/[locale]/interventions/PROPOSITION-REDIRECTION.md"),
-      "utf8",
-    );
+    const doc = readFileSync(resolve(RACINE, "docs/refonte/PROPOSITION-REDIRECTION.md"), "utf8");
     expect(doc).toContain("/fr/un-a-un");
   });
 });

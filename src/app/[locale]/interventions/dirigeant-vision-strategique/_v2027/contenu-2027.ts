@@ -76,7 +76,7 @@ export const CONFIG_VISION: ConfigIntervention = {
     },
     {
       q: "Combien coûte la Vision IA stratégique ?",
-      r: "Elle est sur devis : le montant dépend du format et du lieu. Le seul prix public d’Axion-IA.com est celui de la Journée IA, {prix}. Un échange gratuit et sans engagement permet de cadrer votre besoin avant tout devis.",
+      r: "Elle est sur devis : le montant dépend du format et du lieu. Seule la Journée IA a un prix affiché sur Axion-IA.com : {prix}. Un échange gratuit et sans engagement permet de cadrer votre besoin avant tout devis.",
     },
   ],
   titreMeta: "Vision IA stratégique, une journée · Axion-IA.com",
