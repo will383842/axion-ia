@@ -28,6 +28,7 @@
 .p27 .sc-k.k-f{background:var(--color-pep-mandarine-soft)}
 .p27 .sc-k .gf{font:600 1rem/1.4 var(--font-sans);color:var(--color-fg-soft);margin:0;display:flex;gap:8px;align-items:flex-start}
 .p27 .sc-k .gf svg{width:20px;height:20px;flex:none;margin-top:1px;color:var(--color-terracotta-deep)}
+/* FAQ sur fond mocha, bouton `sc-btn-p`, bandeau `sc-nuit` : règles passées dans `secteurs.css` (feuille commune, une seule fois). */
 .p27 .pub-enj{display:grid;gap:14px;margin-top:var(--s-6);list-style:none;padding:0}
 @media(min-width:900px){.p27 .pub-enj{grid-template-columns:repeat(3,1fr)}}
 .p27 .pub-enj li{background:var(--color-paper);border-radius:22px;padding:22px;border-top:6px solid var(--color-terracotta);box-shadow:var(--shadow-card);min-width:0}
@@ -53,5 +54,7 @@
 @media(max-width:767px){
 .p27 .pc-seul{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:0!important;padding:0!important}
 .p27 .pub-gains.sc-car li{min-height:0}
+/* Les carrousels défilent : leurs textes cachés (position absolue) doivent rester DANS le défilement, sinon ils élargissent la page entière (débordement horizontal de 1100 px au téléphone). */
+.p27 .sc-car{position:relative}
 .p27 .pub-jr .vis{max-width:160px}
 }

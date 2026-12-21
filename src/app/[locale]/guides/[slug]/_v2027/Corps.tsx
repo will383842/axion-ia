@@ -8,6 +8,7 @@ import { Faq } from "@/components/pages-2027/socle/Faq";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
+import { PartageArticle } from "@/components/pages-2027/socle/PartageArticle";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { Feuilles2027, FinNuit2027 } from "@/components/pages-2027/ressources/commun";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
@@ -283,6 +284,12 @@ export async function CorpsGuide2027({ guide, slug }: { guide: GuideArticleView;
                   </Link>
                   .
                 </p>
+                <PartageArticle
+                  url={`${SITE_URL}/fr/guides/${slug}`}
+                  titre={guide.title}
+                  auteurNom={byline.nom}
+                  auteurLinkedin={byline.linkedinUrl}
+                />
               </div>
               <aside className="ac-aside" aria-label="Sommaire et sources">
                 {toc.length >= 2 ? (

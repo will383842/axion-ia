@@ -463,6 +463,11 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         }
         attribution={attribution}
         licence={logo || reservee ? "Tous droits réservés" : `${licenseLabel}, avec crédit`}
+        licenceHref={
+          logo || reservee || horsGoogle
+            ? undefined
+            : "https://creativecommons.org/licenses/by/4.0/"
+        }
         sansTelechargement={horsGoogle}
         telechargerJpeg={dlJpeg}
         telechargerWebp={dlWebp}
