@@ -187,3 +187,5 @@
 @keyframes hb-var1{0%{display:flex}33.3%,100%{display:none}}
 @keyframes hb-var2{0%,33.3%{display:none}33.4%{display:flex}66.6%,100%{display:none}}
 @keyframes hb-var3{0%,66.6%{display:none}66.7%,100%{display:flex}}
+/* Lien de la mention de production : souligné (le reset des liens du site retire le soulignement du navigateur ; axe link-in-text-block). */
+.p27 .hb-src a{text-decoration:underline}

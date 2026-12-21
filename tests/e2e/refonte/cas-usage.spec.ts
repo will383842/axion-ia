@@ -122,6 +122,8 @@ for (const p of PAGES) {
         const feuille = await feuilleAppliquee(page, p.feuille);
         expect(feuille).toBe(true);
 
+        // Animations coupées pour axe : le fondu à 55 % de la démonstration de la veille donne un faux contraste, au hasard du timing.
+        await page.emulateMedia({ reducedMotion: "reduce" });
         await axeSansErreur(page);
 
         if (t.nom === "390") {

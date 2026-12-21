@@ -112,7 +112,7 @@ export function CorpsCasUsageHub2027() {
           </h2>
           <figure
             className="hb-dm"
-            role="img"
+            role="group"
             aria-label={
               "Démonstration animée sur données fictives\u00a0: un e-mail, un appel d’offres ou un fichier de chiffres arrive, l’IA prépare une réponse, une fiche ou un tableau, puis vous validez."
             }

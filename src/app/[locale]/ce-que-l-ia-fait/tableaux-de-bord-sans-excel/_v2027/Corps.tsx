@@ -310,7 +310,7 @@ export function CorpsTableauDeBord2027() {
               <div className="cu-tb-demo__zone">
                 <ul
                   className="cu-tb-fs"
-                  role="img"
+                  role="list"
                   aria-label={"Trois fichiers fictifs\u00a0: commandes, encaissements, clients"}
                 >
                   <li className="cu-tb-f" style={{ "--n": 0 } as CSSProperties}>

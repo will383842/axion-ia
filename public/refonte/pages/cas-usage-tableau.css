@@ -325,3 +325,5 @@
 .p27 .cu-pause:has(.cu-pause-in:focus-visible){outline:3px solid var(--color-ink);outline-offset:2px}
 /* À l'ordinateur, les repliables marqués `data-ouvert-ordi` sont ouverts d'office (la maquette les ouvre par script). */
 @media (min-width:768px){.p27 .cu-plus[data-ouvert-ordi]::details-content{content-visibility:visible;display:block;height:auto}}
+/* Lien de la mention de production : souligné (le reset des liens du site retire le soulignement du navigateur ; axe link-in-text-block). */
+.p27 .cu-src a{text-decoration:underline}
