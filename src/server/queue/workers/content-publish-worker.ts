@@ -29,6 +29,7 @@
 // tentait de COMPLÉTER un job dont il avait rendu le lock → erreurs « job not
 // in active state » (cf. bullmq/dist/esm/classes/worker.js : DelayedError est
 // intercepté et n'émet PAS l'event `failed`).
+import { estEssaiPlan2027 } from "@/server/content-gen/plan-365/marqueur-essai";
 import type { ContentGenJobStatus } from "../../../../prisma/generated/client";
 import { motCleDuJob } from "@/server/content-gen/queue/mot-cle-du-job";
 import { CLE_FORCAGE_SOUS_SEUIL } from "@/server/content-gen/quality/forcage-sous-seuil";
@@ -567,6 +568,31 @@ async function executePublishPipeline(
   // gardes de relecture ci-dessous ; la porte qualité, rendue plus bas, a le dernier mot.
   // Plan éteint (variable ET console) : pas de publication automatique, retour en relecture.
   // Une approbation humaine (reviewedBy) publie toujours : on ne lit alors rien.
+  // Article test du plan 2027 (C24) : sans approbation HUMAINE (`reviewedBy`), jamais publié, quel
+  // que soit le score ou le drapeau. Il retourne en relecture.
+  if (!existingArticle && !review.reviewedBy && estEssaiPlan2027(cgJob.inputPayload)) {
+    await logStepError(
+      cgJob.id,
+      "validation",
+      "Publication refusée : article test du plan 2027, brouillon sans approbation humaine",
+      { essai_plan_2027: true },
+    );
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+        status: "needs_review",
+        errorMessage: "essai_plan_2027",
+      }))
+    )
+      return;
+    await prisma.reviewQueue.update({
+      where: { id: reviewQueueId },
+      data: {
+        status: "pending",
+        reviewNotes: "[essai plan 2027] brouillon : jamais publié sans décision humaine",
+      },
+    });
+    return;
+  }
   const origineExigeRelecture =
     !existingArticle && !review.reviewedBy && relectureExigeeParOrigine(cgJob.inputPayload);
   const planAllume = origineExigeRelecture ? await planAllumePourPublicationIo(process.env) : false;

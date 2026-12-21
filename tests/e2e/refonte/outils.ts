@@ -121,3 +121,41 @@ export const robotsAttendu = (cle: string, opts: { dependDesDonnees?: boolean } 
       ? /^(?:no)?index, follow/
       : /^index, follow/
     : /noindex/;
+
+/**
+ * Attend que la page soit STABLE avant toute mesure de mise en page : (1) la feuille v2027 `feuille` appliquée
+ * (si donnée), (2) les polices chargées (`document.fonts.ready`), (3) les images différées chargées : chaque `<img>`
+ * passe en `loading="eager"`, la page est parcourue jusqu'en bas (le navigateur déclenche le chargement), puis on
+ * attend `complete === true` et `naturalWidth > 0` pour chacune (15 s max), avant de revenir en haut.
+ * Sans cela, une mesure faite à 768/1440 px part avant le chargement des images lazy ou de la feuille.
+ */
+export async function pageStable(page: Page, feuille?: string): Promise<void> {
+  if (feuille) {
+    await expect.poll(() => feuilleAppliquee(page, feuille), { timeout: 15_000 }).toBe(true);
+  }
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    document.querySelectorAll<HTMLImageElement>("img[loading='lazy']").forEach((i) => {
+      i.loading = "eager";
+    });
+    const pas = Math.max(window.innerHeight / 2, 200);
+    for (let y = 0; y < document.documentElement.scrollHeight; y += pas) {
+      window.scrollTo(0, y);
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+    }
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  });
+  await page.waitForFunction(
+    () =>
+      [...document.images]
+        .filter((i) => i.currentSrc !== "" && getComputedStyle(i).display !== "none")
+        .every((i) => i.complete && i.naturalWidth > 0),
+    undefined,
+    { timeout: 15_000 },
+  );
+  await page.evaluate(async () => {
+    window.scrollTo(0, 0);
+    await document.fonts.ready;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null))));
+  });
+}

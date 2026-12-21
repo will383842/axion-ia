@@ -233,6 +233,7 @@ vi.mock("@/lib/prisma", () => {
     activityLog: { create: vi.fn(async () => ({})) },
     // Étape « relances-apres-echange » : aucun premier envoi dans la fenêtre.
     emailLog: { findMany: vi.fn(async () => []) },
+    apporteurControleRegistre: { findUnique: vi.fn(async () => null) },
     pieceApporteur: { findMany: vi.fn(async () => []) },
     apporteurChangementIban: {
       updateMany: vi.fn(async () => ({ count: 0 })),

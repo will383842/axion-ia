@@ -20,6 +20,8 @@ import { envoyer, type EnvoiApporteur } from "../envois";
 
 type PieceJointe = NonNullable<EnvoiApporteur["attachments"]>[number];
 import { urlDossier } from "../jeton";
+import { entrepriseApporteurBloquee } from "../registre-apporteur-actif";
+import { signalerErreurReseau } from "../signaler";
 import { contrat2_11Actif } from "../interrupteur-contrat-2-11";
 import { versionAuMoins, versionNormalisee } from "../regle-attribution";
 import {
@@ -791,6 +793,22 @@ export async function enregistrerAcceptationAvenant(
   }
   if (ligne.statut !== "accepte") {
     return { ok: false, message: "Aucune acceptation à enregistrer." };
+  }
+
+  // Aucun contrat ni commission sans SIREN actif : entreprise fermée au registre (sans justificatif récent)
+  // ou lecture en panne : rien n'est réservé, rien ne part.
+  let entrepriseBloquee = true;
+  try {
+    entrepriseBloquee = await entrepriseApporteurBloquee(prisma, a.id, maintenant);
+  } catch (err) {
+    signalerErreurReseau("avenant : lecture du registre de l'entreprise (console)", err);
+  }
+  if (entrepriseBloquee) {
+    return {
+      ok: false,
+      message:
+        "Acceptation non enregistrée : l'entreprise de l'apporteur n'est plus active au registre public (ou le registre n'a pas pu être lu).",
+    };
   }
 
   // L'e-mail annonce « ci-joint l'avenant, le contrat 2.8 et la preuve » : les trois pièces sont
