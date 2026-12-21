@@ -204,6 +204,36 @@ export function estimerCoutMax(
   );
 }
 
+/** Vrai si le rôle fait DEUX appels : des outils web ET un schéma (voir `sortie-structuree.ts`). */
+export function faitDeuxAppels(requete: Pick<RequeteModele, "outils" | "schemaJson">): boolean {
+  return (requete.outils?.length ?? 0) > 0 && requete.schemaJson !== undefined;
+}
+
+/** Marge (caractères) de la consigne de mise en forme et de la liste des URL de l'appel 2. */
+const MARGE_CONSIGNE_APPEL_2 = 3000;
+
+/**
+ * Coût MAXIMAL du 2e appel (mise en forme, SANS outil) : l'entrée reprend la consigne du rôle, le texte
+ * final de l'appel 1 (au plus `maxTokens` jetons) et les URL de ses sources ; la sortie est bornée par
+ * le MÊME `maxTokens`. Aucun frais fixe d'outil : recherches et lectures ne sont comptées qu'UNE fois,
+ * dans `estimerCoutMax` de l'appel 1. Rôle sans second appel : 0.
+ */
+export function estimerCoutSecondAppel(
+  modele: string,
+  requete: Pick<RequeteModele, "system" | "user" | "maxTokens" | "outils" | "schemaJson">,
+): number {
+  if (!faitDeuxAppels(requete)) return 0;
+  const t = TARIFS[modele] ?? { entree: 15, sortie: 75 };
+  const jetonsEntree =
+    (requete.system.length + requete.user.length + MARGE_CONSIGNE_APPEL_2) / 3 + requete.maxTokens;
+  return (jetonsEntree * t.entree + requete.maxTokens * t.sortie) / 1_000_000;
+}
+
+/** Coût maximal total d'un rôle : appel 1 (outils compris) + éventuel appel 2 (sans frais fixes). */
+export function estimerCoutMaxRole(modele: string, requete: RequeteModele): number {
+  return estimerCoutMax(modele, requete) + estimerCoutSecondAppel(modele, requete);
+}
+
 /** Appelle le modèle du rôle : modèle imposé, plafonds relus avant ET après l'appel. */
 export async function appelerRole(
   appel: AppelModele,
@@ -213,7 +243,8 @@ export async function appelerRole(
 ): Promise<ReponseModele> {
   const modele = MODELES_ROLES[role];
   if (!modeleAutorise(modele)) throw new Error(`Modèle non autorisé pour ${role}`);
-  const maxi = estimerCoutMax(modele, requete);
+  // Les deux appels d'un rôle à outils + schéma sont réservés d'avance (frais d'outils comptés une fois).
+  const maxi = estimerCoutMaxRole(modele, requete);
   if (
     compteur.epuise ||
     compteur.totalUsd + maxi > PLAFOND_COUT_CONTENU_USD ||

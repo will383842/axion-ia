@@ -207,7 +207,20 @@ export function schemaJsonDe(schemaZod: ZodTypeAny): SchemaJson {
   if (racine["type"] !== "object") {
     throw new Error("schemaJsonDe : la sortie d'un rôle est un objet JSON");
   }
-  return budgeter(racine);
+  const schema = budgeter(racine);
+  ZOD_DU_SCHEMA_JSON.set(schema, schemaZod);
+  return schema;
+}
+
+/** Schéma zod d'origine de chaque schéma JSON émis (clé = l'objet rendu, par identité). */
+const ZOD_DU_SCHEMA_JSON = new WeakMap<object, ZodTypeAny>();
+
+/**
+ * Schéma zod dont ce schéma JSON est tiré, s'il vient de `schemaJsonDe` (sinon `undefined`).
+ * Sert à savoir, sans second appel, si un texte est DÉJÀ valide pour le rôle.
+ */
+export function schemaZodDe(schemaJson: SchemaJson): ZodTypeAny | undefined {
+  return ZOD_DU_SCHEMA_JSON.get(schemaJson);
 }
 
 /**
