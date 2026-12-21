@@ -15,6 +15,7 @@ export function Coquille2027({ children }: { children: ReactNode }) {
     <Chassis
       cle="questionnaire-client"
       libelle="Questionnaire"
+      courrierSeulement={ADRESSE_CONTACT}
       feuillesEnPlus={["ressources-attestation"]}
     >
       {children}

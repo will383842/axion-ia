@@ -29,6 +29,7 @@ export function Chassis({
   large = false,
   pied = "court",
   feuillesEnPlus = [],
+  courrierSeulement,
   children,
 }: {
   cle: PageRefonte;
@@ -40,6 +41,11 @@ export function Chassis({
   large?: boolean;
   pied?: "court" | "long";
   feuillesEnPlus?: string[];
+  /**
+   * Adresse e-mail : le pied n'offre alors que `mailto:`, aucun lien vers le site. Obligatoire pour les pages dont
+   * l'adresse porte un jeton (questionnaire client) : un lien sortant enverrait le jeton dans `document.referrer`.
+   */
+  courrierSeulement?: string;
   children: ReactNode;
 }) {
   const avecNav = courant !== null;
@@ -98,35 +104,43 @@ export function Chassis({
           </main>
           <footer className="ft">
             <div className="ft-in">
-              <p className="ft-q">
-                Une question ?{" "}
-                <Link prefetch={false} href="/fr/contact">
-                  Nous écrire.
-                </Link>
-              </p>
-              <nav className="ft-l" aria-label="Informations légales">
-                <Link prefetch={false} href="/fr/contact">
-                  Nous écrire
-                </Link>
-                {pied === "long" ? (
-                  <Link prefetch={false} href="/fr/mentions-legales">
-                    Mentions légales
-                  </Link>
-                ) : null}
-                <Link prefetch={false} href="/fr/politique-confidentialite">
-                  Confidentialité
-                </Link>
-                {pied === "long" ? (
-                  <Link prefetch={false} href="/fr/mes-donnees">
-                    Mes données
-                  </Link>
-                ) : null}
-                {pied === "long" ? (
-                  <Link prefetch={false} href="/fr/accessibilite">
-                    Accessibilité
-                  </Link>
-                ) : null}
-              </nav>
+              {courrierSeulement ? (
+                <p className="ft-q">
+                  Une question ? <a href={`mailto:${courrierSeulement}`}>Nous écrire.</a>
+                </p>
+              ) : (
+                <>
+                  <p className="ft-q">
+                    Une question ?{" "}
+                    <Link prefetch={false} href="/fr/contact">
+                      Nous écrire.
+                    </Link>
+                  </p>
+                  <nav className="ft-l" aria-label="Informations légales">
+                    <Link prefetch={false} href="/fr/contact">
+                      Nous écrire
+                    </Link>
+                    {pied === "long" ? (
+                      <Link prefetch={false} href="/fr/mentions-legales">
+                        Mentions légales
+                      </Link>
+                    ) : null}
+                    <Link prefetch={false} href="/fr/politique-confidentialite">
+                      Confidentialité
+                    </Link>
+                    {pied === "long" ? (
+                      <Link prefetch={false} href="/fr/mes-donnees">
+                        Mes données
+                      </Link>
+                    ) : null}
+                    {pied === "long" ? (
+                      <Link prefetch={false} href="/fr/accessibilite">
+                        Accessibilité
+                      </Link>
+                    ) : null}
+                  </nav>
+                </>
+              )}
               <p className="ft-c">
                 © <span className="nw">Axion-IA.com</span> · Espace privé, non référencé
               </p>

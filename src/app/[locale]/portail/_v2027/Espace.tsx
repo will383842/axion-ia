@@ -12,9 +12,19 @@ import type { EspaceStagiaire } from "@/server/qualiopi/portail/portail-service"
 import { EnTete, Etat, Ico } from "./pieces";
 
 const date = (d: Date) =>
-  new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(d);
+  new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/Paris",
+  }).format(d);
 const dateCourte = (d: Date) =>
-  new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" }).format(d);
+  new Intl.DateTimeFormat("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "Europe/Paris",
+  }).format(d);
 
 export function plage(debut: Date, fin: Date | null): string {
   if (!fin || debut.getTime() === fin.getTime()) return date(debut);
