@@ -99,5 +99,13 @@ export function jsonLdAuditNiveau2027(cle: CleNiveau) {
     areasServed: [...ZONE],
     providerId: ORGANIZATION_ID,
   });
-  return [webPage, service] as const;
+  // HowTo de l'ancienne page, gardé : les étapes sont VISIBLES (section « Trois étapes vers… »), sans durée ni délai.
+  const howTo = buildHowToJsonLd({
+    locale: "fr",
+    path: n.chemin,
+    name: n.etapes.titre.avant + n.etapes.titre.accent,
+    description: n.descriptionMeta,
+    steps: n.etapes.liste.map((t) => ({ name: t, text: t })),
+  });
+  return [webPage, service, howTo] as const;
 }

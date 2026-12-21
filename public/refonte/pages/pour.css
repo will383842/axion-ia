@@ -10,6 +10,7 @@
 .p27 .pub-ill img{display:block;width:100%;height:auto;aspect-ratio:3/2;border-radius:18px}
 @media(min-width:900px){.p27 .pub-ill{transform:rotate(1.5deg)}}
 .p27 .pub-intro{font:500 clamp(1.0625rem,1rem + .35vw,1.25rem)/1.5 var(--font-sans);max-width:62ch;margin-top:var(--s-3)}
+.p27 .sc-pg .pub-intro{margin-top:var(--s-3)}
 .p27 .sc-micro{font:600 1rem/1.4 var(--font-sans);margin-top:var(--s-3);opacity:.9}
 .p27 .pub-gains{display:grid;gap:14px;margin-top:var(--s-6);list-style:none;padding:0}
 @media(min-width:768px){.p27 .pub-gains{grid-template-columns:repeat(2,1fr)}}
@@ -28,28 +29,7 @@
 .p27 .sc-k.k-f{background:var(--color-pep-mandarine-soft)}
 .p27 .sc-k .gf{font:600 1rem/1.4 var(--font-sans);color:var(--color-fg-soft);margin:0;display:flex;gap:8px;align-items:flex-start}
 .p27 .sc-k .gf svg{width:20px;height:20px;flex:none;margin-top:1px;color:var(--color-terracotta-deep)}
-/* FAQ sur fond mocha : les cartes sont blanches, leur texte hérite de l'ivoire du bandeau (contraste 1,1:1). Texte sombre dans les cartes, ivoire gardé pour le groupe « Plus de questions ». */
-.p27 .sc-faq .p27-faq details:not(.p27-faq-autres){color:var(--color-fg)}
-/* Bouton « Réserver un appel » : la règle générale `.sc-pg a` (couleur héritée, souligné) lui donnait un texte sombre sur la brique (contraste 3,05:1). */
-.p27 .sc-pg a.p27-btn{color:var(--color-paper);text-decoration:none}
-/* Dernier écran « nuit » (classe `sc-nuit`, sans règle jusque-là : la scène de nuit tombait sur un fond clair). Mêmes réglages que le bandeau `.nuit` du socle. */
-.p27 .sc-nuit{position:relative;overflow:hidden;background:var(--color-ink);color:var(--color-mocha-fg);padding-top:var(--sec-v);text-align:center}
-.p27 .sc-nuit :focus-visible{outline-color:var(--color-pep-safran)}
-.p27 .sc-nuit .p27-in{display:flex;flex-direction:column;align-items:center;gap:var(--s-5);position:relative;z-index:2}
-.p27 .sc-nuit .p27-h{color:var(--color-pep-safran);margin:0;max-width:20ch}
-.p27 .sc-nuit .p27-acc{color:var(--color-pep-jaune-clair)}
-.p27 .sc-nuit .st{margin:0;color:var(--color-hm-ivoire-doux)}
-.p27 .sc-nuit .sc-act{display:flex;flex-direction:column;align-items:center;gap:var(--s-3)}
-.p27 .sc-nuit .sc-lien{color:var(--color-mocha-fg);min-height:44px;display:inline-flex;align-items:center;font:600 1rem/1.3 var(--font-sans)}
-.p27 .sc-nuit picture{display:block;margin-top:var(--s-7);position:relative;z-index:1}
-.p27 .sc-nuit img.fen{display:block;width:100%;height:auto;aspect-ratio:1440/300}
-@media(max-width:767px){.p27 .sc-nuit img.fen{aspect-ratio:390/180}.p27 .sc-nuit .sc-act{width:100%}.p27 .sc-nuit .p27-btn{width:100%}}
-/* Bouton principal de la maquette : la page pose `sc-btn-p`, la feuille des secteurs ne connaît que `btn-p` (flèche en taille libre, bouton sans fond). Mêmes réglages. */
-.p27 .sc-pg .sc-btn-p{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:999px;background:var(--color-terracotta);color:var(--color-paper);font:800 1.0625rem/1 var(--font-sans);text-decoration:none}
-.p27 .sc-pg .sc-btn-p svg{width:20px;height:20px;flex:none;fill:none;stroke:currentcolor}
-.p27 .sc-pg .sc-btn-p:hover{background:var(--color-terracotta-deep)}
-.p27 .sc-pg .sc-act .sc-lien{display:inline-flex;align-items:center;min-height:44px}
-@media(max-width:767px){.p27 .sc-pg .sc-act .sc-btn-p{width:100%}}
+/* FAQ sur fond mocha, bouton `sc-btn-p`, bandeau `sc-nuit` : règles passées dans `secteurs.css` (feuille commune, une seule fois). */
 .p27 .pub-enj{display:grid;gap:14px;margin-top:var(--s-6);list-style:none;padding:0}
 @media(min-width:900px){.p27 .pub-enj{grid-template-columns:repeat(3,1fr)}}
 .p27 .pub-enj li{background:var(--color-paper);border-radius:22px;padding:22px;border-top:6px solid var(--color-terracotta);box-shadow:var(--shadow-card);min-width:0}
@@ -79,3 +59,14 @@
 .p27 .sc-car{position:relative}
 .p27 .pub-jr .vis{max-width:160px}
 }
+
+/* Marges : `.p27 .sc-pg ul{margin:0}` (secteurs.css) l'emportait sur les règles `.pub-*` ci-dessus. */
+.p27 .sc-pg .pub-gains,
+.p27 .sc-pg .pub-enj,
+.p27 .sc-pg .pub-jr{margin-top:var(--s-6)}
+.p27 .sc-pg .p27-h{margin-bottom:var(--s-3)}
+/* Héros posé DANS le conteneur de Section (sans enfant .in) : deux colonnes dès 900 px, une seule dessous. */
+.p27 .sc-pg .p27-sec:has(.sc-hero){padding-block:clamp(16px,2vw,40px) clamp(48px,6vw,96px)}
+.p27 .sc-pg .p27-in>.sc-hero{padding-block:0;overflow:visible}
+.p27 .sc-pg .p27-in>.sc-hero .p27-h{margin-block:var(--s-4)}
+@media(min-width:900px){.p27 .sc-pg .p27-in>.sc-hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s-6);align-items:center}}
