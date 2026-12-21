@@ -34,7 +34,6 @@ test.skip(
 );
 
 const MASQUE = "Réservé aux rôles autorisés";
-const REFUS_ENGAGER = "Réservé aux administrateurs.";
 
 interface Cas {
   role: RoleAdmin;
@@ -87,12 +86,20 @@ test.describe.serial("@apporteur parcours 14 — rôles devant une fiche", () =>
         if (c.lit) {
           await expect(main).toContainText(ap.email);
           await expect(main).not.toContainText(MASQUE);
-          expect(await liensPieces.count()).toBeGreaterThan(0);
+          // Le lien d'une pièce n'est plus dans la page : il vit dans la visionneuse (`dialog`), qu'ouvre
+          // le bouton « Agrandir ». On l'ouvre, on lit le lien, on referme (Échap).
+          const agrandir = page.getByRole("button", { name: "Agrandir", exact: true });
+          // La visionneuse est chargée côté client (`dynamic`, `ssr: false`) : on attend le bouton.
+          await expect(agrandir.first()).toBeVisible({ timeout: 60_000 });
+          await agrandir.first().click();
+          await expect(page.locator('dialog[open] a[href*="/pieces/"]').first()).toBeVisible();
+          await page.keyboard.press("Escape");
         } else {
           // Ni l'e-mail, ni le téléphone, ni l'adresse postale : le masque à leur place.
           await expect(main).not.toContainText(ap.email);
           expect((await main.innerText()).split(MASQUE).length - 1).toBeGreaterThanOrEqual(3);
           await expect(liensPieces).toHaveCount(0);
+          await expect(page.getByRole("button", { name: "Agrandir", exact: true })).toHaveCount(0);
         }
         await capturer(page, `14-${c.role}-lecture`);
         // Les deux liens du contrat vivent dans l'onglet « Contrat » de la fiche, pas dans l'onglet
@@ -129,27 +136,16 @@ test.describe.serial("@apporteur parcours 14 — rôles devant une fiche", () =>
       });
 
       if (c.lit && !c.engage) {
-        await test.step("refus d'écriture : décision, jugement de pièce et dépôt, rien ne change", async () => {
+        await test.step("pas de geste d'engagement : aucun bouton de décision, de jugement ni de dépôt", async () => {
+          // Depuis la refonte, la fiche ne MONTRE plus ces boutons à qui ne peut pas engager (avant, ils
+          // étaient visibles et refusés au clic par le serveur). Le refus serveur reste couvert par les
+          // tests d'actions ; ici on vérifie ce que voit la personne, et que rien n'a bougé.
           const avant = etatApporteur(ap.id);
-          // 1. Décision « À compléter » : refusée dès l'aperçu, aucun e-mail préparé.
-          await page.getByRole("button", { name: "À compléter", exact: true }).click();
-          await expect(page.getByText(REFUS_ENGAGER).first()).toBeVisible();
-          // 2. Jugement d'une pièce : « Conforme » refusé, la pièce reste « à vérifier ».
-          await page
-            .getByRole("button", { name: /^Marquer conforme/ })
-            .first()
-            .click();
-          await expect(page.getByText(REFUS_ENGAGER).first()).toBeVisible();
-          // 3. Dépôt d'une pièce : refusé, aucune pièce ajoutée.
-          await page
-            .locator("label", { hasText: "Choisir un fichier" })
-            .locator("input[type=file]")
-            .setInputFiles({
-              name: "intrus.pdf",
-              mimeType: "application/pdf",
-              buffer: Buffer.from("%PDF-1.4\n% intrus e2e\n%%EOF\n"),
-            });
-          await expect(page.getByText(REFUS_ENGAGER).first()).toBeVisible();
+          await expect(page.getByRole("button", { name: "À compléter", exact: true })).toHaveCount(
+            0,
+          );
+          await expect(page.getByRole("button", { name: /^Marquer conforme/ })).toHaveCount(0);
+          await expect(page.locator("label", { hasText: "Choisir un fichier" })).toHaveCount(0);
           const apres = etatApporteur(ap.id);
           expect(apres.statut).toBe(avant.statut);
           expect(apres.pieces).toEqual(avant.pieces);
