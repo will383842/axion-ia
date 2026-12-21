@@ -130,7 +130,7 @@ describe("lireJsonAvecUneCorrection", () => {
       schema,
       9000,
     );
-    expect(r).toEqual({ ok: true, valeur: { a: 2 } });
+    expect(r).toMatchObject({ ok: true, valeur: { a: 2 } });
     expect(appel).toHaveBeenCalledTimes(1);
     const req = appel.mock.calls[0]![0];
     expect(req.role).toBe("redacteur");

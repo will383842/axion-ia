@@ -21,6 +21,7 @@ import {
   CONSIGNE_DONNEES,
   appelerRole,
   encadrerDonnees,
+  diagnosticDe,
   lireJsonAvecUneCorrection,
   listeFermee,
   normaliserSection,
@@ -81,7 +82,7 @@ export type ResultatVerification =
       readonly liensMorts: ReadonlyArray<string>;
       readonly codeRefus: CodeRefusVerif | null;
     }
-  | { readonly verdict: "illisible"; readonly raison: string };
+  | { readonly verdict: "illisible"; readonly raison: string; readonly diagnostic?: string };
 
 export const VERDICTS_AFFIRMATION = ["confirme", "a_retirer", "a_nuancer"] as const;
 export const SECTIONS_SPECIALES_VERIF = ["directAnswer", "faq", "global"] as const;
@@ -222,7 +223,12 @@ export async function verifierFaits(
     sortieSchema,
     MAX_TOKENS_VERIFICATEUR,
   );
-  if (!lu.ok) return { verdict: "illisible", raison: `Vérification illisible (${lu.raison})` };
+  if (!lu.ok)
+    return {
+      verdict: "illisible",
+      raison: `Vérification illisible (${lu.raison})`,
+      ...diagnosticDe(lu),
+    };
 
   const pages = new Map<string, string>([
     ...e.faits.map((f) => [f.url, f.extrait] as const),

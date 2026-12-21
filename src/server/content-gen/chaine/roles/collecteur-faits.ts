@@ -21,6 +21,7 @@ import {
   CONSIGNE_DONNEES,
   appelerRole,
   encadrerDonnees,
+  diagnosticDe,
   lireJsonAvecUneCorrection,
   listeFermee,
   type AppelModele,
@@ -108,6 +109,8 @@ export interface ResultatCollecte {
   readonly ecartes: ReadonlyArray<{ readonly enonce: string; readonly raison: RaisonEcartFait }>;
   /** Raison en français simple quand le dossier est insuffisant. */
   readonly raison: string | null;
+  /** Réponse illisible : erreur de schéma + extrait borné de la réponse brute (colonne `preuve`). */
+  readonly diagnostic?: string;
 }
 
 export const SYSTEM_COLLECTEUR = [
@@ -181,6 +184,7 @@ export async function collecterFaits(
       faits: [],
       ecartes: [],
       raison: `Réponse du collecteur illisible (${lu.raison})`,
+      ...diagnosticDe(lu),
     };
   }
 

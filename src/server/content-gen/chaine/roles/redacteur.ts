@@ -26,6 +26,7 @@ import {
   encadrerDonnees,
   hrefInterdit,
   hrefsDe,
+  diagnosticDe,
   lireJsonAvecUneCorrection,
   verifierReglesMarque,
   type AppelModele,
@@ -71,7 +72,7 @@ export type ResultatRedaction =
       /** Vide = conforme. Sinon : corrections localisées pour la réécriture ciblée. */
       readonly problemes: ReadonlyArray<Correction>;
     }
-  | { readonly verdict: "illisible"; readonly raison: string };
+  | { readonly verdict: "illisible"; readonly raison: string; readonly diagnostic?: string };
 
 export const PROMPT_REDACTEUR_SYSTEME = [
   "Tu es le rédacteur d'une équipe éditoriale. Tu écris pour le décideur du public visé (toute organisation : TPE, PME, ETI, grand groupe, administration ou service de l'État), sans pourcentage ni priorité, avec les mots de son secteur : phrases courtes, voix active, vocabulaire d'un dirigeant, zéro jargon, zéro remplissage.",
@@ -448,7 +449,12 @@ export async function redigerArticle(
     sortieSchema,
     MAX_TOKENS_REDACTION,
   );
-  if (!lu.ok) return { verdict: "illisible", raison: `Article illisible (${lu.raison})` };
+  if (!lu.ok)
+    return {
+      verdict: "illisible",
+      raison: `Article illisible (${lu.raison})`,
+      ...diagnosticDe(lu),
+    };
 
   const h1DansSortieBrute = /<h1[\s>]/i.test(lu.valeur.bodyHtml);
   const bodyHtml = lu.valeur.bodyHtml.replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, "<p>$1</p>");
@@ -519,7 +525,12 @@ export async function reecrireSections(
     sortieReecritureSchema,
     MAX_TOKENS_REECRITURE,
   );
-  if (!lu.ok) return { verdict: "illisible", raison: `Réécriture illisible (${lu.raison})` };
+  if (!lu.ok)
+    return {
+      verdict: "illisible",
+      raison: `Réécriture illisible (${lu.raison})`,
+      ...diagnosticDe(lu),
+    };
 
   const nouvelles = [...sections];
   let h1 = false;
