@@ -83,6 +83,12 @@ export async function lireSignalements(
    * inchangé). Absent : comportement inchangé.
    */
   receptionAppel?: { recueAt: Date },
+  /**
+   * Affichage console seulement : ajoute l'indication « déjà cliente » (client actif sans facture récente). ÉTEINT
+   * par défaut, car les décisions (`entrepriseLibre`, contact automatique) testent `signalements.length > 0` :
+   * cette indication ne doit changer aucune décision.
+   */
+  options: { avecDejaCliente?: boolean } = {},
 ): Promise<Signalement[]> {
   const out: Signalement[] = [];
   const enGrace = await lireIdsEnGrace(maintenant);
@@ -229,6 +235,7 @@ export async function lireSignalements(
   // Recette lot 2, D2 : un client actif sans facture récente est signalé à part (une facture récente porte déjà
   // « Déjà cliente »). Rien n'est dit à l'apporteur ni à l'entreprise : ce signalement ne vit qu'en console.
   if (
+    options.avecDejaCliente === true &&
     clients.some((c) => c.statut === "client_actif") &&
     !out.some((x) => x.type === "facture_recente")
   )

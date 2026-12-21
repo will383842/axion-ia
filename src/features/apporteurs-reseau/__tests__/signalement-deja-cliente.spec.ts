@@ -37,11 +37,26 @@ beforeEach(() => {
 describe("signalement « déjà cliente »", () => {
   it("un client actif sans facture ni devis est signalé, sans changer la règle d'attribution", async () => {
     clientFindMany.mockResolvedValue([{ id: "c1", siret: null, statut: "client_actif" }]);
-    const s = await lireSignalements("649690104", MAINT);
+    const s = await lireSignalements(
+      "649690104",
+      MAINT,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      {
+        avecDejaCliente: true,
+      },
+    );
     expect(s).toEqual([{ type: "deja_cliente" }]);
     expect(libelleSignalement(s[0]!)).toBe("Déjà cliente : à examiner avant de valider");
     // Contrat 3.3 : « connue » = facture 24 mois, devis < 6 mois, devis signé non facturé. Rien de tel ici.
     expect(s.some(signalementDejaConnue)).toBe(false);
+  });
+
+  it("par défaut (décisions : entrepriseLibre, contact automatique), ce signalement n'existe pas", async () => {
+    clientFindMany.mockResolvedValue([{ id: "c1", siret: null, statut: "client_actif" }]);
+    expect(await lireSignalements("649690104", MAINT)).toEqual([]);
   });
 
   it("un simple prospect ou un client inactif n'est pas signalé", async () => {
@@ -56,11 +71,15 @@ describe("signalement « déjà cliente »", () => {
     clientFindMany.mockResolvedValue([
       { id: "c1", siret: "64969010400017", statut: "client_actif" },
     ]);
-    const s = await lireSignalements("649690104", MAINT, undefined, {
-      siret: "64969010400009",
-      entreprise: false,
-      exclus: [],
-    });
+    const s = await lireSignalements(
+      "649690104",
+      MAINT,
+      undefined,
+      { siret: "64969010400009", entreprise: false, exclus: [] },
+      undefined,
+      undefined,
+      { avecDejaCliente: true },
+    );
     expect(s).toEqual([]);
   });
 });
