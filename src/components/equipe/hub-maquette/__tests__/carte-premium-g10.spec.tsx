@@ -254,7 +254,8 @@ describe("CarteHub G10 : carte premium et outre-mer", () => {
     const { container } = render(<CarteHub fiches={f} jsonLd={false} />);
     const point = container.querySelector("a.dot.souris")!;
     expect(point.className).toMatch(/c-/);
-    expect(point.querySelector("svg.mk use")?.getAttribute("href")).toMatch(/^#hm-m-/);
+    // La marque de rôle est dessinée dans le SVG lui-même (aucun sprite requis sur la page).
+    expect(point.querySelector("svg.mk path, svg.mk rect, svg.mk circle")).not.toBeNull();
     expect(point.getAttribute("aria-label")).toContain("Alice");
   });
 

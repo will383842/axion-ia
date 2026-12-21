@@ -21,6 +21,7 @@ import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
+import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 
 import {
   APPEL_FINAL,
@@ -137,6 +138,7 @@ function QuestionFaq({ q, ouverte = false }: { q: QuestionJournee; ouverte?: boo
 
 export async function CorpsJourneeIA2027() {
   const { fiches } = await lireCarteCollaborateurs();
+  const miniFiches = await lireMiniFichesCarte();
   const premieres = FAQ_VISIBLES.slice(0, FAQ_VISIBLES_D_EMBLEE);
   const autres = FAQ_VISIBLES.slice(FAQ_VISIBLES_D_EMBLEE);
 
@@ -499,7 +501,7 @@ export async function CorpsJourneeIA2027() {
             </div>
             {fiches.length > 0 ? (
               <div className="carte-j">
-                <CarteFranceUnique usage="collaborateurs" fiches={fiches} />
+                <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
               </div>
             ) : null}
           </div>

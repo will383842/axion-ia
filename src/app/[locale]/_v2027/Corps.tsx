@@ -15,6 +15,7 @@ import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027"
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { DATE_MISE_A_JOUR_JOURNEE_IA } from "@/content/journee-ia-commun";
 import { lireEquipeAccueil } from "@/lib/equipe/carte-source";
+import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 import { CHEMIN_APPEL, classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import { DerniersArticlesBlog } from "@/components/home/DerniersArticlesBlog";
 import { BLOG_ACCUEIL, FAQ, resoudre } from "./contenu-2027";
@@ -55,9 +56,12 @@ export async function CorpsAccueil2027() {
   preload(HERO_ORDINATEUR, { as: "image", fetchPriority: "high", media: "(min-width:768px)" });
   // Équipe publiée, même lecture que l'ancienne page (base absente ou stub : liste vide).
   const fiches = await lireEquipeAccueil();
+  const miniFiches = await lireMiniFichesCarte();
   // Une seule carte : `CarteFranceUnique`. Aucune fiche publiée (base absente ou vide) : pas de carte.
   const carte =
-    fiches.length > 0 ? <CarteFranceUnique usage="collaborateurs" fiches={fiches} /> : null;
+    fiches.length > 0 ? (
+      <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
+    ) : null;
   return (
     <CadrePage2027 cle="accueil">
       <FeuillePage2027 cle="accueil" />

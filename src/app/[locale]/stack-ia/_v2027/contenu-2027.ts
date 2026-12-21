@@ -64,3 +64,28 @@ export const FAQ_STACK_2027 = [
     r: "Oui, vite. Chaque fiche porte sa date de mise à jour, et la sélection est revue quand un outil évolue de façon notable. Ce qui compte pour vous reste la tâche à alléger, pas la version du moment.",
   },
 ] as const;
+
+/** Textes d'origine de l'ancienne page, repris tels quels sous la partie visuelle (aucun chiffre ni prix nouveau). */
+export const DOCTRINE_STACK_2027 =
+  "Le marché ne demande plus « quel outil choisir » — il existe 200 sites qui répondent à ça. Il demande comment les faire travailler ensemble. Cette page est notre réponse, en 11 outils et 5 fonctions.";
+
+export const PILIERS_STACK_2027 = [
+  {
+    titre: "On choisit pour vous",
+    texte:
+      "Pas une liste neutre des « 50 meilleures IA ». Onze outils qu'on connaît à fond et qu'on déploie nous-mêmes — vous gagnez les heures qu'on a passées à les comparer.",
+  },
+  {
+    titre: "On vous dit aussi quand l'éviter",
+    texte:
+      "Chaque fiche outil a son « Quand on l'évite ». Un outil qui marche partout n'existe pas. Connaître ses angles morts vaut autant que connaître ses forces.",
+  },
+  {
+    titre: "On montre les combos qui marchent",
+    texte:
+      "La valeur n'est jamais dans un outil isolé : elle est dans deux outils qui se parlent. Chaque fiche mentionne avec quoi on l'utilise pour livrer un résultat client.",
+  },
+] as const;
+
+export const MENTION_STACK_2027 =
+  "Axion-IA.com n'est partenaire commercial, affilié, ni rémunéré par aucun des éditeurs cités sur cette page. Les marques sont la propriété de leurs détenteurs respectifs. Les choix présentés reflètent l'usage terrain quotidien du cabinet et sont susceptibles d'évoluer à chaque revue trimestrielle.";

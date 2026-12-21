@@ -90,6 +90,11 @@ export type FichePublique = Omit<FicheCollaborateur, "nomComplet" | "prenom"> & 
    */
   nouvelArrivant?: boolean;
   /**
+   * Page PROVISOIRE (noindex) : point de carte seulement. Posé par la source de la carte ; une page provisoire
+   * n'entre JAMAIS dans un `ItemList` JSON-LD ni dans le plan du site. Absent = faux.
+   */
+  provisoire?: boolean;
+  /**
    * Rôle créé en console (type de collaborateur hors des cinq catégories du code) : couleur, forme et légende
    * propres sur la carte. Absent = la catégorie du code décide. Aucune donnée personnelle.
    */

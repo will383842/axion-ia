@@ -98,8 +98,20 @@ const sortieSchema = z
             question: z.string().trim().min(1).max(300),
             source: listeFermee(SOURCES_BESOIN),
             sourceRef: z.string().trim().min(1).max(500),
-            intention: listeFermee(INTENTIONS_BESOIN),
-            profil: listeFermee(PROFILS_BESOIN),
+            intention: listeFermee(INTENTIONS_BESOIN, {
+              informationnelle: "information",
+              informationnel: "information",
+              informational: "information",
+              decisionnelle: "decision",
+              decisionnel: "decision",
+              comparatif: "comparaison",
+            }),
+            profil: listeFermee(PROFILS_BESOIN, {
+              "grand groupe": "grand_groupe",
+              "grands groupes": "grand_groupe",
+              administration: "public",
+              "secteur public": "public",
+            }),
             force: z.number().min(1).max(5),
           })
           .strict(),

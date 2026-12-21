@@ -10,8 +10,9 @@ import {
 } from "@/lib/images/photo-unsplash";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
-import { FOUNDER_PERSON_ID } from "@/lib/brand";
-import { buildFaqJsonLd } from "@/lib/seo";
+import { PartageArticle } from "@/components/pages-2027/socle/PartageArticle";
+import { FOUNDER, FOUNDER_PERSON_ID } from "@/lib/brand";
+import { buildFaqJsonLd, SITE_URL } from "@/lib/seo";
 import {
   Feuille2027,
   dateLongue,
@@ -387,6 +388,14 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                     </Link>
                     .
                   </p>
+                  {p.slug ? (
+                    <PartageArticle
+                      url={`${SITE_URL}/fr/blog/${p.slug}`}
+                      titre={p.titre}
+                      auteurNom={p.auteur.nom}
+                      auteurLinkedin={FOUNDER.linkedin}
+                    />
+                  ) : null}
                   {p.voisins.prev || p.voisins.next ? (
                     <nav className="a-pn" aria-label="Articles précédent et suivant">
                       {p.voisins.prev ? (
