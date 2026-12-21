@@ -31,6 +31,7 @@
  * Prisma TS local — on utilise des string casts via `as ContentType`.
  */
 
+import { REGLE_TITRES_PROMPT, decrireDefautsTitres } from "../shared/titre-unique";
 import { hashPrompt } from "../provenance/provenance-logger";
 import { buildPh3PromptAugmentation } from "../prompt-augmentation";
 import { consigneJourneeIA } from "../knowledge/journee-ia-fiche";
@@ -301,7 +302,7 @@ ${config.userPromptFocusSection}
 - ≥ 4 liens externes <a> vers sources d'autorité (INSEE, DARES, BPI, EU AI Act…)
 - ≥ 3 liens internes vers /audit, /formations, /implementation, /un-a-un
 - Le primary keyword DOIT apparaître textuellement dans le <h1> ET début du metaTitle.
-- metaTitle : OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute). NE JAMAIS descendre sous 40 : si trop court, ajoute une précision utile (bénéfice, secteur). NE PAS dépasser 49.
+${REGLE_TITRES_PROMPT}
 - metaDescription : OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète. NE JAMAIS descendre sous 140 : développe jusqu'à la fourchette. NE PAS dépasser 160.
 - INTERDIT (marketing-hype, doctrine §21 — chaque mot fait baisser la note qualité ; « garanti » et « sans risque » promettant un résultat bloquent la publication) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Écris factuel et sobre.
 - FINANCEMENT : ne mentionne AUCUN financement ni aide publique (ni CPF, Mon Compte Formation, RNCP, OPCO, France Travail, ni financement « à 100 % », « intégral » ou « gratuit »). Axion-IA n'a pas cette habilitation : mention illégale.
@@ -386,7 +387,7 @@ ${sectionChiffresVerifies()}${blocContenuUtile}## Output attendu (JSON strict, s
     // on rejette et on re-génère (au lieu d'un simple soft-score non bloquant).
     if (input.primaryKeyword) {
       // Matching robuste par tokens (IA⇄intelligence artificielle) — un titre SEO
-      // de 50-60 car ne peut pas contenir verbatim un mot-clé long ; l'ancien
+      // de longueur raisonnable ne peut pas contenir verbatim un mot-clé long ; l'ancien
       // `.includes(kw)` faisait échouer le gate à CHAQUE passe pour les mots-clés
       // longs (« aucun output valide après 3 itérations »). 2026-06-25.
       if (!keywordPresentInText(input.primaryKeyword, parsed.title ?? "")) {
@@ -398,7 +399,18 @@ ${sectionChiffresVerifies()}${blocContenuUtile}## Output attendu (JSON strict, s
       // couvrir le mot-clé (snippet SERP/AEO). Matching par tokens.
       const mt = (parsed.metaTitle ?? "").trim();
       if (mt.length < 15 || !keywordPresentInText(input.primaryKeyword, mt)) {
-        prevFeedback = `Le metaTitle "${mt || "(vide)"}" doit couvrir le mot-clé "${input.primaryKeyword}" (40-49 caractères, sans « Axion-IA », mot-clé au début).`;
+        prevFeedback = `Le metaTitle "${mt || "(vide)"}" doit couvrir le mot-clé "${input.primaryKeyword}" (38-45 caractères, sans « Axion-IA », mot-clé dans les 3 premiers mots).`;
+        if (accumulatedCostUsd >= BUDGET_CAP_USD) break;
+        continue;
+      }
+    }
+
+    // Règle de titre unique : H1 45-70 et metaTitle 38-45, jamais coupés. Un défaut qui reste
+    // après la correction part tel quel ; la porte qualité (B11) le retient avec un motif lisible.
+    {
+      const defautsTitres = decrireDefautsTitres(parsed, { motCle: input.primaryKeyword });
+      if (defautsTitres.length > 0) {
+        prevFeedback = `Titres à corriger, sans rien couper (phrases entières) : ${defautsTitres.join(" ; ")}.`;
         if (accumulatedCostUsd >= BUDGET_CAP_USD) break;
         continue;
       }

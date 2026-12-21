@@ -37,6 +37,7 @@
  * repéré par le détecteur de texte d'administration).
  */
 
+import { REGLE_TITRES_PROMPT } from "../shared/titre-unique";
 import { generate as routerGenerate } from "../providers/provider-router";
 import { maxTokensChemin } from "../providers/blog-claude-budgets";
 import { hashPrompt } from "../provenance/provenance-logger";
@@ -86,10 +87,12 @@ distinct, avec progression logique débutant→intermédiaire→avancé.
 - "keyTakeaway": 1 à 2 phrases = LE point clé à retenir (synthèse autonome, citable telle quelle par une IA).
 - "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé dans le prompt utilisateur.
 
+${REGLE_TITRES_PROMPT}
+
 Output STRICT JSON (zéro prose hors JSON) :
 {
-  "title": "string (60-90 chars)",
-  "metaTitle": "string (OBLIGATOIREMENT 40 à 49 chars, sans « Axion-IA » (la page l'ajoute), jamais sous 40 : si trop court ajoute une précision utile ; mot-clé au début)",
+  "title": "string (H1 : voir la règle des titres ci-dessus)",
+  "metaTitle": "string (voir la règle des titres ci-dessus)",
   "metaDescription": "string (OBLIGATOIREMENT 140 à 160 chars, jamais sous 140 : développe jusqu'à la fourchette)",
   "slug": "guide-...",
   "directAnswer": "string (OBLIGATOIREMENT 40 à 60 mots, jamais sous 40, AEO réponse directe)",

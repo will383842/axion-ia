@@ -125,3 +125,49 @@ export function partDeQuestions(titres: readonly string[]): number {
   const q = titres.filter((t) => /\?\s*$/.test(t.trim())).length;
   return q / titres.length;
 }
+
+const LIBELLE_DEFAUT_META: Record<DefautMetaTitre, string> = {
+  vide: "metaTitle vide",
+  longueur: `metaTitle hors de ${LONGUEUR_TITRE.metaTitle.min}-${LONGUEUR_TITRE.metaTitle.max} caractères`,
+  marque: "metaTitle avec la marque (la page l'ajoute)",
+  points_suspension: "metaTitle terminé par des points de suspension",
+  fin_mot_outil: "metaTitle terminé par un mot-outil",
+  mot_cle_loin: "mot-clé absent des 3 premiers mots du metaTitle",
+};
+
+/**
+ * Défauts lisibles d'un plan (H1 + metaTitle), pour la boucle de correction des générateurs.
+ * Liste vide = rien à corriger. `h1Impose` : le H1 est fourni par l'utilisateur, on ne le contrôle pas.
+ * Aucun appel au modèle ici : la boucle de correction existante reçoit seulement une condition de plus.
+ */
+export function decrireDefautsTitres(
+  plan: { title?: string | null; metaTitle?: string | null },
+  opts?: { motCle?: string | null; h1Impose?: boolean },
+): string[] {
+  const out: string[] = [];
+  if (!opts?.h1Impose) {
+    for (const d of verifierH1(plan.title)) {
+      out.push(
+        d === "vide"
+          ? "title (H1) vide"
+          : d === "longueur"
+            ? `title (H1) hors de ${LONGUEUR_TITRE.h1.min}-${LONGUEUR_TITRE.h1.max} caractères (${(plan.title ?? "").trim().length} actuellement)`
+            : "title (H1) terminé par des points de suspension",
+      );
+    }
+  }
+  for (const d of verifierMetaTitre(plan.metaTitle, { motCle: opts?.motCle })) {
+    const base = LIBELLE_DEFAUT_META[d];
+    out.push(
+      d === "longueur" ? `${base} (${(plan.metaTitle ?? "").trim().length} actuellement)` : base,
+    );
+  }
+  return out;
+}
+
+/** Phrase de correction à ajouter au second essai ; vide si aucun défaut. */
+export function consigneCorrectionTitres(defauts: readonly string[]): string {
+  return defauts.length
+    ? ` Défauts relevés à corriger sans rien couper : ${defauts.join(" ; ")}. Reformule des phrases entières.`
+    : "";
+}
