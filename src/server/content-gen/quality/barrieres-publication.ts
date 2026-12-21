@@ -23,6 +23,9 @@ import {
   detecterInterditsSurface,
   type OptionsInterdits,
 } from "@/lib/contenu/interdits-publication";
+import { evaluerTexteABlanc, messageRetenue } from "../porte-qualite/a-blanc";
+import type { EntreeLien } from "../porte-qualite/preparer-sortie";
+import type { ReglagesPorte } from "../porte-qualite/reglages";
 import type { GeneratorOutput } from "../generators/types";
 import { verifierAccrocheTropProche } from "./anti-redite-accroche";
 import {
@@ -76,7 +79,8 @@ export type CodeBarriere =
   | "journee-ia"
   | "equipe-editoriale"
   | "lisibilite-v2"
-  | "image-hero";
+  | "image-hero"
+  | "porte-qualite";
 
 export interface BarriereRelecture {
   readonly code: CodeBarriere;
@@ -95,7 +99,9 @@ export type SortiePourBarrieres = Pick<
   | "kbEntryIds"
   | "plannedH2Count"
   | "sortieTronquee"
->;
+> &
+  // Lus seulement par la barrière « porte-qualite » : optionnels, les autres appelants n'en fournissent pas.
+  Partial<Pick<GeneratorOutput, "title" | "metaTitle" | "metaDescription">>;
 
 export interface EntreeBarrieres {
   readonly contentType: string;
@@ -103,7 +109,14 @@ export interface EntreeBarrieres {
   /** Articles déjà publiés (slug → texte), tel que chargé par `loadPlagiarismCorpus`. */
   readonly corpus: ReadonlyMap<string, string>;
   /** Le job est ancré sur une ville (cas local), ce qui abaisse le seuil soft-404. */
-  readonly ancreVille: boolean;
+  readonly ancreVille: boolean; /** Porte qualité allumée (`CONTENT_PORTE_QUALITE === "true"`) et ses réglages. Absent = pas de contrôle. */
+  readonly porte?: {
+    readonly reglages: ReglagesPorte;
+    readonly entreeJob: Record<string, unknown> | null;
+    readonly catalogue: ReadonlyArray<EntreeLien>;
+    readonly maintenant: Date;
+    readonly env: Readonly<Record<string, string | undefined>>;
+  };
 }
 
 /** Nombre de `<h2>` ouvrants dans un HTML. */
@@ -160,6 +173,24 @@ export function evaluerBarrieresRelecture(entree: EntreeBarrieres): BarriereRele
       libelle: `Texte trop court pour une page utile (${output.wordCount} mots, seuil ${soft404.threshold})`,
       detail: { mots: output.wordCount, seuil: soft404.threshold },
     });
+  }
+
+  // Porte qualité jouée À BLANC sur le texte final : un défaut que le worker de publication
+  // retiendrait de toute façon est annoncé à la génération, avec sa cause. Actualités seulement
+  // dans ce lot ; les autres types : à décider par Will. N'écrit rien.
+  if (entree.porte && contentType === "blog_from_rss") {
+    const { echecs } = evaluerTexteABlanc({
+      contentType,
+      sortie: output as unknown as Record<string, unknown>,
+      ...entree.porte,
+    });
+    if (echecs.length > 0) {
+      barrieres.push({
+        code: "porte-qualite",
+        libelle: messageRetenue(echecs),
+        detail: { ids: echecs.map((e) => e.id) },
+      });
+    }
   }
 
   // Décision Will « tout indexable » : ce plancher n'envoie qu'en RELECTURE.

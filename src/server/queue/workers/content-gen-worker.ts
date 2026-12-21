@@ -194,7 +194,18 @@ import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
 // Fix 2026-08-15 (audit e2e, C8) — lecture du kill switch en fail-SAFE : une
 // erreur DB transitoire « dé-gelait » silencieusement un arrêt d'urgence
 // (readContentGenConfig avale l'erreur et rend {active:false}).
-import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
+import {
+  CLE_CONFIG_PORTE,
+  reglagesDepuisConfig,
+} from "@/server/content-gen/porte-qualite/observation";
+import {
+  codePorteControleGeneration,
+  purgerMessagePorteObsolete,
+} from "@/server/content-gen/porte-qualite-generation-io";
+import {
+  readContentGenConfigDirect,
+  readKillSwitchFailSafe,
+} from "@/server/content-gen/config-store";
 import { observerJobPorte } from "@/server/content-gen/porte-qualite-io";
 import {
   bornerReponseDirecte,
@@ -2473,11 +2484,28 @@ async function processJobInterne(
     // aucun fait de la base, accroche trop proche d'un article publié. Elles
     // envoient en `needs_review` (via `blockingFail`) et ne touchent JAMAIS au
     // niveau d'indexation (décision Will « tout indexable »).
+    // Porte qualité allumée : le texte final (après les retouches de ce worker) est aussi jugé à
+    // blanc ; une retenue certaine est annoncée ici, avec sa cause, au lieu d'attendre l'approbation.
+    const porteBarriere =
+      process.env.CONTENT_PORTE_QUALITE === "true"
+        ? {
+            porte: {
+              reglages: reglagesDepuisConfig(
+                await readContentGenConfigDirect<unknown>(CLE_CONFIG_PORTE, null).catch(() => null),
+              ),
+              entreeJob: (dbJob.inputPayload ?? null) as Record<string, unknown> | null,
+              catalogue: getCatalogue(),
+              maintenant: new Date(),
+              env: process.env,
+            },
+          }
+        : {};
     const barrieresRelecture = evaluerBarrieresRelecture({
       contentType,
       output,
       corpus,
       ancreVille: Boolean(dbJob.anchorVilleSlug),
+      ...porteBarriere,
     });
     barrieresRelecture.push(...barrieresEquipe);
 
@@ -3074,6 +3102,10 @@ async function processJobInterne(
       suiviEquipe && journalEquipe
         ? Math.max(depenseDeclareeUsd, await suiviEquipe.depenseExecutionUsd(debutRegistreEquipe))
         : depenseDeclareeUsd;
+    // Cause de la retenue à la génération (barrière « porte-qualite »), ou effacement d'une cause
+    // `porte_…` périmée (régénération conforme après « Demander des modifications »).
+    const codePorteGeneration = codePorteControleGeneration(barrieresRelecture);
+    if (!codePorteGeneration) await purgerMessagePorteObsolete(contentGenJobId);
     await ecrireSiProprietaire(contentGenJobId, jeton, {
       status: nextStatus,
       completedAt: nextStatus === "quality_improving" ? null : new Date(),
@@ -3087,6 +3119,7 @@ async function processJobInterne(
       tokensOutput: output.totalTokens,
       costUsd: depenseExecutionUsd,
       outputJsonRaw: persistedOutput as never,
+      ...(codePorteGeneration ? { errorMessage: codePorteGeneration } : {}),
     });
     await logStep(contentGenJobId, "validation", `Job persisted to ${nextStatus}`, {
       blocking_fail: blockingFail,
