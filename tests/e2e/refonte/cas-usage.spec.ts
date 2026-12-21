@@ -2,7 +2,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test, expect, type Page } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  feuilleAppliquee,
+  verifierLiensDuMain,
+} from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé.
 test.describe.configure({ timeout: 90_000 });
@@ -113,13 +119,7 @@ for (const p of PAGES) {
         );
         expect(deborde).toBe(false);
 
-        const feuille = await page.evaluate(
-          (f) =>
-            [...document.styleSheets].some(
-              (s) => (s.href ?? "").includes(f) && s.cssRules.length > 0,
-            ),
-          p.feuille,
-        );
+        const feuille = await feuilleAppliquee(page, p.feuille);
         expect(feuille).toBe(true);
 
         await axeSansErreur(page);
