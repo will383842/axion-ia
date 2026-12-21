@@ -213,8 +213,9 @@ export default async function Plan2027Page({ params }: PageProps): Promise<React
           relecture. Il ne prend ni place du plan ni place de la voie API. Réservé au super
           administrateur. Tant que l&apos;essai est en attente de relecture, {ID_ARTICLE_TEST_2027}{" "}
           est retiré du plan (il n&apos;y sera pas écrit une seconde fois). L&apos;essai passe par
-          l&apos;ancien générateur : il ne teste PAS la chaîne éditoriale. Un essai échoué ou annulé
-          peut être relancé.
+          la chaîne éditoriale 2027 quand elle est allumée (interrupteurs du serveur et de la
+          console), sinon par l&apos;ancien générateur ; dans les deux cas il reste un brouillon et
+          n&apos;est jamais publié. Un essai échoué ou annulé peut être relancé.
           {e.essai.statut ? ` Dernier état : ${e.essai.statut}.` : ""}
         </p>
         <BoutonArticleTest peutEcrire={peutEcrire} enCours={e.essai.enCours} />

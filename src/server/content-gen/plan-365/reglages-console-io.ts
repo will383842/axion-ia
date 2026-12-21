@@ -9,7 +9,7 @@
  */
 
 import { Queue } from "bullmq";
-import type { ContentGenJobStatus } from "../../../../prisma/generated/client";
+import { Prisma, type ContentGenJobStatus } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import {
   persistContentGenConfig,
@@ -745,7 +745,9 @@ export async function genererArticleTest2027(
         createdBy: CREE_PAR_ESSAI_PLAN_2027,
         status: aRelancer.status as ContentGenJobStatus,
       },
-      data: { status: "queued", errorMessage: null },
+      // outputJsonRaw remis à vide : la chaîne y a écrit chaine.issue='abandonne' ; sans cela le
+      // passage suivant lit « déjà traité » et remet l'essai en annulé sans rien refaire.
+      data: { status: "queued", errorMessage: null, outputJsonRaw: Prisma.DbNull },
     });
     if (maj.count !== 1) {
       return { ok: false, message: `${sujet.id} vient d'être pris par un autre lancement.` };
