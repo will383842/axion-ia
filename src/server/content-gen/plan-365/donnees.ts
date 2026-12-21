@@ -4303,7 +4303,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     angle:
       "Classer les dix secteurs mesurés par France Num 2026 (numérique 72 %, agriculture 18 %) et signaler l'écart page/rapport sur les activités financières.",
     longueurCible: 1200,
-    liensInternes: ["/observatoire-ia", "/formations/secteurs", "/cas-concrets"],
+    liensInternes: ["/observatoire-ia", "/formations/secteurs"],
     sourcesOfficielles: [
       "Baromètre France Num 2026 (Crédoc et CRC pour la DGE, 9 655 entreprises, publié le 28/09/2026)",
     ],
