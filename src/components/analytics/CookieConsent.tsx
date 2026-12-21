@@ -542,6 +542,9 @@ export function CookieConsent({ refonte = false }: { refonte?: boolean } = {}) {
     <>
       <div
         id={BANNER_ID}
+        // Le script en ligne (l. ~340) retire la bannière AVANT l'hydratation quand un choix existe :
+        // le DOM diffère alors volontairement du HTML serveur, sur cet élément seulement.
+        suppressHydrationWarning
         data-cookies-2027={refonte ? "" : undefined}
         role="dialog"
         aria-labelledby="cookie-consent-title"

@@ -98,6 +98,9 @@ test.describe.serial("@apporteur parcours 14 — rôles devant une fiche", () =>
           // Ni l'e-mail, ni le téléphone, ni l'adresse postale : le masque à leur place.
           await expect(main).not.toContainText(ap.email);
           expect((await main.innerText()).split(MASQUE).length - 1).toBeGreaterThanOrEqual(3);
+          // Preuve que la fiche est chargée avant de compter zéro : les masques sont déjà comptés
+          // ci-dessus (≥ 3), et l'onglet des pièces nomme les types de pièce.
+          await expect(main).toContainText(MASQUE);
           await expect(liensPieces).toHaveCount(0);
           await expect(page.getByRole("button", { name: "Agrandir", exact: true })).toHaveCount(0);
         }
@@ -131,6 +134,8 @@ test.describe.serial("@apporteur parcours 14 — rôles devant une fiche", () =>
 
       await test.step("« Corriger les coordonnées » : super_admin seul", async () => {
         const lien = page.getByText("Corriger les coordonnées");
+        // La fiche doit être chargée avant de compter zéro (sinon 0 par absence de rendu).
+        await expect(main).toContainText(/E-mail/);
         if (c.corrige) await expect(lien).toHaveCount(1);
         else await expect(lien).toHaveCount(0);
       });
@@ -141,6 +146,13 @@ test.describe.serial("@apporteur parcours 14 — rôles devant une fiche", () =>
           // étaient visibles et refusés au clic par le serveur). Le refus serveur reste couvert par les
           // tests d'actions ; ici on vérifie ce que voit la personne, et que rien n'a bougé.
           const avant = etatApporteur(ap.id);
+          // La fiche est chargée (la visionneuse des pièces, côté client, a son bouton) : sans cette
+          // preuve, « 0 bouton » serait vrai d'une page encore vide.
+          await expect(
+            page.getByRole("button", { name: "Agrandir", exact: true }).first(),
+          ).toBeVisible({
+            timeout: 60_000,
+          });
           await expect(page.getByRole("button", { name: "À compléter", exact: true })).toHaveCount(
             0,
           );
