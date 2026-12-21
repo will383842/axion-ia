@@ -150,6 +150,10 @@ export interface ReponseModele {
   readonly coutUsd: number;
   /** Pages réellement renvoyées par les outils web : seules URL admises comme sources. */
   readonly sources?: ReadonlyArray<SourceLue>;
+  /** `stop_reason` de l'API (`end_turn`, `max_tokens`, `pause_turn`…), pour le diagnostic. */
+  readonly arret?: string | null;
+  /** Codes d'erreur des lectures `web_fetch` échouées (jamais ignorées en silence), pour le diagnostic. */
+  readonly erreursLecture?: ReadonlyArray<string>;
 }
 
 /** Appel injecté : l'implémentation réelle (réservation de coût, API) vient avec l'orchestration. */
@@ -223,6 +227,18 @@ export interface Correction {
 export interface DiagnosticLecture {
   readonly erreurSchema: string;
   readonly extrait: string;
+  /** `stop_reason` de la réponse du modèle (absent = non fourni par l'appel). */
+  readonly arret?: string | null;
+  /** Bilan des lectures de pages (rôles avec outil web) : pages lues, sans texte, codes d'erreur. */
+  readonly lectures?: string;
+}
+
+/** Ligne de diagnostic du `stop_reason` : `max_tokens` = réponse TRONQUÉE, signalée en toutes lettres. */
+export function libelleArret(arret: string | null | undefined): string | null {
+  if (arret === undefined || arret === null || arret === "") return null;
+  if (arret === "max_tokens") return "max_tokens (réponse TRONQUÉE par la limite de sortie)";
+  if (arret === "pause_turn") return "pause_turn (tour en pause, réponse incomplète)";
+  return arret;
 }
 
 export type LectureJson<T> =
@@ -262,11 +278,14 @@ export function extraitBorne(texte: string, max: number = EXTRAIT_BRUT_MAX): str
 
 /** Texte enregistré dans `preuve` : erreur de schéma de la 1re lecture + extrait brut borné. */
 export function formaterDiagnostic(d: DiagnosticLecture): string {
-  return `erreur de schéma (1re lecture) : ${d.erreurSchema}\nextrait brut du rôle (${EXTRAIT_BRUT_MAX} caractères au plus) :\n${d.extrait}`;
+  const arret = libelleArret(d.arret);
+  return `erreur de schéma (1re lecture) : ${d.erreurSchema}${
+    arret ? `\narrêt du modèle (stop_reason) : ${arret}` : ""
+  }${d.lectures ? `\nlectures de pages : ${d.lectures}` : ""}\nextrait brut du rôle (${EXTRAIT_BRUT_MAX} caractères au plus) :\n${d.extrait}`;
 }
 
-/** Erreurs de schéma transmises à la correction : 10 au plus, 1 500 caractères au plus. */
-const MAX_ERREURS_SCHEMA = 10;
+/** Erreurs de schéma transmises à la correction : 30 au plus, 1 500 caractères au plus (borne inchangée). */
+export const MAX_ERREURS_SCHEMA = 30;
 const MAX_CARACTERES_RAISON = 1500;
 
 /** Extrait le premier objet JSON équilibré d'un texte (clôture ``` tolérée) et le valide. */
@@ -350,8 +369,18 @@ export async function lireJsonAvecUneCorrection<T>(
   maxTokens: number,
   options: OptionsCorrectionJson = {},
 ): Promise<LectureJson<T>> {
-  const premiere = lireJson(reponse.texte, schema);
-  if (premiere.ok) return premiere;
+  const lecture = lireJson(reponse.texte, schema);
+  if (lecture.ok) return lecture;
+  // Le stop_reason de la 1re réponse entre au diagnostic (max_tokens = réponse tronquée).
+  const premiere: LectureJson<T> & { ok: false } = lecture.diagnostic
+    ? {
+        ...lecture,
+        diagnostic: {
+          ...lecture.diagnostic,
+          ...(reponse.arret !== undefined ? { arret: reponse.arret } : {}),
+        },
+      }
+    : lecture;
   if (extraireObjet(reponse.texte) === null) return premiere;
   let correction: ReponseModele;
   try {
@@ -392,6 +421,23 @@ export async function lireJsonAvecUneCorrection<T>(
   return premiere.diagnostic
     ? { ok: true, valeur: seconde.valeur, diagnostic: premiere.diagnostic }
     : seconde;
+}
+
+/**
+ * Tronque PROPREMENT un texte trop long (bornes de FORME seulement) : coupe à la dernière fin de phrase
+ * ou, à défaut, au dernier mot entier, puis ajoute « … » ; jamais au milieu d'un mot, jamais au-delà de
+ * `max`. Un texte déjà court est rendu inchangé (espaces de bord retirés).
+ */
+export function tronquerProprement(texte: string, max: number): string {
+  const t = texte.trim();
+  if (t.length <= max) return t;
+  const coupe = t.slice(0, Math.max(0, max - 1));
+  const seuil = max * 0.6;
+  const phrase = Math.max(coupe.lastIndexOf(". "), coupe.lastIndexOf("; "));
+  if (phrase >= seuil) return coupe.slice(0, phrase + 1).trim();
+  const espace = coupe.lastIndexOf(" ");
+  const base = espace >= seuil ? coupe.slice(0, espace) : coupe;
+  return `${base.replace(/[\s,;:(–—-]+$/, "")}…`;
 }
 
 /** Forme de comparaison : minuscules, sans accents, « _ », « - » et espaces unifiés en une espace. */

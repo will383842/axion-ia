@@ -3,7 +3,15 @@ import { briefSchema } from "../../equipe/brief";
 import { CONSIGNE_EXEMPLES_RECENTS } from "./exemples-recents";
 import { CompteurCout, type AppelModele, type SourceLue } from "./commun";
 import { META_TITLE_RULE } from "../../shared/titre-unique";
-import { estBesoinPlan365, strategeBrief, type EntreeStrateg } from "./strateg-brief";
+import {
+  EXEMPLE_JSON_STRATEG,
+  SYSTEM_STRATEG,
+  estBesoinPlan365,
+  normaliserFormeSortie,
+  schemaSortieStrateg,
+  strategeBrief,
+  type EntreeStrateg,
+} from "./strateg-brief";
 
 const texte = (n: number) => Array.from({ length: n }, (_, i) => `mot${i}`).join(" ");
 const sources: SourceLue[] = [
@@ -800,10 +808,55 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     expect(r2).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
   });
 
-  it("refuse toujours si le brief ne prévoit aucun fait à collecter", async () => {
-    const { appel } = espion({ faitsACollecter: [] });
+  it("faits vides : signalé dans l'UNIQUE correction, puis repris des questions du brief (aucun appel de plus)", async () => {
+    const { appel, vus } = espion({ faitsACollecter: [] });
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    // 1 appel du rôle + 1 seule correction JSON.
+    expect(vus).toHaveLength(2);
+    expect(vus[1]!.user).toContain("faitsACollecter obligatoire");
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.faitsACollecter).toEqual([
+        "Quels justificatifs faut-il conserver ?",
+        "Combien de temps faut-il pour déployer ?",
+      ]);
+    }
+  });
+
+  it("faits vides et aucune question factuelle : pas_de_matiere, diagnostic séparé", async () => {
+    const q = [
+      { question: QUESTION, origine: "plan-editorial", reference: "plan n° 12", principale: true },
+    ];
+    const { appel } = espion({ faitsACollecter: [], questions: q, planHn: [] });
     const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
     expect(r).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
+    if (r.verdict === "pas_de_matiere") {
+      expect(r.raison).toContain("pages lues avec texte : 3");
+      expect(r.raison).toContain("faits à collecter : 0");
+    }
+  });
+
+  it("pas_de_matiere : pages avec texte, sans texte et codes d'erreur web_fetch comptés à part", async () => {
+    const appel: AppelModele = async () => ({
+      texte: JSON.stringify(sortie()),
+      coutUsd: 0.3,
+      sources: [
+        { url: "https://a.fr/1", titre: "A", texte: "  " },
+        { url: "https://b.fr/2", titre: "B" },
+      ],
+      erreursLecture: ["url_not_accessible", "url_not_accessible", "too_many_requests"],
+      arret: "end_turn",
+    });
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(r.verdict).toBe("pas_de_matiere");
+    if (r.verdict === "pas_de_matiere") {
+      expect(r.raison).toContain("pages lues avec texte : 0");
+      expect(r.raison).toContain("pages lues sans texte : 1");
+      expect(r.raison).toContain("résultats de recherche non lus : 1");
+      expect(r.raison).toContain("erreurs web_fetch : 3 (url_not_accessible, too_many_requests)");
+      expect(r.raison).toContain("faits à collecter : 1");
+      expect(r.diagnostic).toContain("lectures de pages : pages lues avec texte : 0");
+    }
   });
 
   it("garde les apports B07 : pas de chiffre sourcé ni d'angle PME, pas de brief", async () => {
@@ -1186,7 +1239,7 @@ describe("strategeBrief : situations du catalogue (plan-situations)", () => {
 });
 
 // ── C27ter : diagnostic, verdict intangible, angle construit pour les titres du plan ─────────────
-import { schemaSortieStrateg, SYSTEM_STRATEG, CONSIGNE_ANGLE_PLAN } from "./strateg-brief";
+import { CONSIGNE_ANGLE_PLAN } from "./strateg-brief";
 import { EXTRAIT_BRUT_MAX, lireJsonAvecUneCorrection } from "./commun";
 import { z } from "zod";
 
@@ -1428,5 +1481,90 @@ describe("défauts de forme corrigés dans valider", () => {
     const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
     expect(r.verdict).toBe("brief_pret");
     if (r.verdict === "brief_pret") expect(r.structure.h1).toBe(QUESTION);
+  });
+});
+
+describe("C27quater : réponse de la forme réelle vue en production", () => {
+  it("brief valide malgré lecteur.secteur, angle trop long, 7 pages lues, blocAttendu long, faqPrevue en chaînes", async () => {
+    const reponse = sortie({
+      lecteur: { profil: "pme", secteur: "services", description: "dirigeant de PME de services" },
+      angleUnique: `${"Les pages concurrentes oublient la formation des référents internes. ".repeat(10)}`,
+      pagesLues: Array.from({ length: 7 }, (_, i) => ({
+        url: i < 3 ? sources[i]!.url : `https://a.fr/extra${i}`,
+        format: "analyse",
+      })),
+      planHn: [
+        {
+          type: "informatif",
+          intitule: "Quels frais peut-on automatiser en premier ?",
+          question: null,
+          blocAttendu: "liste ".repeat(40),
+        },
+        {
+          type: "informatif",
+          intitule: "Quels justificatifs faut-il conserver ?",
+          question: 1,
+          blocAttendu: "liste",
+        },
+        {
+          type: "informatif",
+          intitule: "Combien de temps faut-il pour déployer ?",
+          question: 2,
+          blocAttendu: "liste",
+        },
+        {
+          type: "informatif",
+          intitule: "Comment former deux référents internes ?",
+          question: null,
+          blocAttendu: null,
+        },
+      ],
+      faqPrevue: [
+        "Quels justificatifs faut-il conserver ?",
+        "Une question inconnue du brief entier",
+      ],
+    });
+    const appel = vi.fn<AppelModele>(async () => ({
+      texte: JSON.stringify(reponse),
+      coutUsd: 0.3,
+      sources,
+    }));
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    // Aucune correction payée : la forme est normalisée par le code.
+    expect(appel).toHaveBeenCalledTimes(1);
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.lecteur.metier).toBe("services");
+      expect(r.structure.angleUnique.length).toBeLessThanOrEqual(500);
+      expect(r.structure.planHn[0]!.blocAttendu!.length).toBeLessThanOrEqual(100);
+      expect(r.structure.faqPrevue).toEqual([1]);
+    }
+  });
+
+  it("l'exemple JSON de la consigne passe le schéma et la consigne le contient", () => {
+    expect(schemaSortieStrateg.safeParse(EXEMPLE_JSON_STRATEG).success).toBe(true);
+    expect(SYSTEM_STRATEG).toContain(JSON.stringify(EXEMPLE_JSON_STRATEG));
+    expect(SYSTEM_STRATEG).toContain("faitsACollecter : OBLIGATOIRE et NON VIDE");
+  });
+
+  it("normaliserFormeSortie : metier présent gardé, faqPrevue numérique inchangé", () => {
+    const o = normaliserFormeSortie({
+      lecteur: { profil: "pme", metier: "dirigeant" },
+      faqPrevue: [2, "3", 2],
+    }) as { lecteur: unknown; faqPrevue: unknown };
+    expect(o.lecteur).toEqual({ profil: "pme", metier: "dirigeant" });
+    expect(o.faqPrevue).toEqual([2, 3]);
+  });
+
+  it("réponse tronquée (max_tokens) : signalée dans le diagnostic d'abandon", async () => {
+    const appel: AppelModele = async () => ({
+      texte: '{"verdict":"brief","angleUnique":"abc',
+      coutUsd: 0.3,
+      sources,
+      arret: "max_tokens",
+    });
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(r.verdict).toBe("illisible");
+    if (r.verdict === "illisible") expect(r.diagnostic).toContain("max_tokens (réponse TRONQUÉE");
   });
 });

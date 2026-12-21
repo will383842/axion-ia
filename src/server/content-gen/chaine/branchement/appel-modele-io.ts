@@ -105,6 +105,21 @@ export function sourcesDeLaReponse(reponse: ReponseMessages): SourceLue[] {
   return [...parUrl.values()];
 }
 
+/**
+ * Codes d'erreur des lectures `web_fetch` qui ont ÉCHOUÉ (`web_fetch_tool_error`) : jamais ignorés en
+ * silence, ils entrent au diagnostic d'un abandon « pas de matière ». Bloc sans code lisible : « inconnu ».
+ */
+export function erreursLectureDeLaReponse(reponse: ReponseMessages): string[] {
+  const codes: string[] = [];
+  for (const bloc of reponse.content) {
+    if (bloc.type !== "web_fetch_tool_result") continue;
+    const c = bloc.content as { type?: unknown; error_code?: unknown } | undefined;
+    if (!c || c.type === "web_fetch_result") continue;
+    codes.push(typeof c.error_code === "string" && c.error_code !== "" ? c.error_code : "inconnu");
+  }
+  return codes;
+}
+
 function enOutils(requete: RequeteModele): Array<Record<string, unknown>> {
   const outils: Array<Record<string, unknown>> = [];
   const veutRecherche = requete.outils?.includes("web_search") === true;
@@ -225,6 +240,12 @@ export function creerAppelModeleChaine(
       .filter((b) => b.type === "text" && typeof b.text === "string")
       .map((b) => b.text as string)
       .join("\n");
-    return { texte, coutUsd, sources: sourcesDeLaReponse(reponse) };
+    return {
+      texte,
+      coutUsd,
+      sources: sourcesDeLaReponse(reponse),
+      arret: reponse.stop_reason ?? null,
+      erreursLecture: erreursLectureDeLaReponse(reponse),
+    };
   };
 }

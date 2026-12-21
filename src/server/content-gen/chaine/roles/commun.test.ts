@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { PREMIER_CONTACT } from "@/content/offre";
 import {
@@ -14,6 +14,9 @@ import {
   hrefInterdit,
   peutSeReecrire,
   lireJson,
+  lireJsonAvecUneCorrection,
+  formaterDiagnostic,
+  tronquerProprement,
   modeleAutorise,
   verifierReglesMarque,
   type AppelModele,
@@ -300,5 +303,33 @@ describe("règle de marque cta_multiple : un seul appel à l'action", () => {
     expect(
       verifierReglesMarque("Écrivez via la page contact ou la page contact, ou /contact /contact"),
     ).not.toContain("cta_multiple");
+  });
+});
+
+describe("C27quater : troncature propre, stop_reason", () => {
+  it("tronquerProprement : au mot entier, jamais au-delà du maximum, texte court inchangé", () => {
+    expect(tronquerProprement("  court  ", 50)).toBe("court");
+    const long = "mot ".repeat(200);
+    const t = tronquerProprement(long, 100);
+    expect(t.length).toBeLessThanOrEqual(100);
+    expect(t.endsWith("…")).toBe(true);
+    expect(t).not.toMatch(/mo…$/);
+    expect(tronquerProprement(`${"a".repeat(70)}. ${"b".repeat(60)}`, 100)).toBe(
+      `${"a".repeat(70)}.`,
+    );
+  });
+
+  it("le stop_reason entre au diagnostic ; max_tokens est signalé tronqué", async () => {
+    const appel = vi.fn<AppelModele>(async () => ({ texte: "{}", coutUsd: 0 }));
+    const r = await lireJsonAvecUneCorrection(
+      appel,
+      new CompteurCout(),
+      "redacteur",
+      { texte: '{"a": 1', coutUsd: 0, arret: "max_tokens" },
+      z.object({ a: z.number() }),
+      9000,
+    );
+    expect(r.ok).toBe(false);
+    expect(formaterDiagnostic(r.diagnostic!)).toContain("max_tokens (réponse TRONQUÉE");
   });
 });

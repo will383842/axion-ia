@@ -35,6 +35,7 @@ import {
   hrefInterdit,
   lireJsonAvecUneCorrection,
   lireJson,
+  tronquerProprement,
   extraitBorne,
   formaterDiagnostic,
   formeNormalisee,
@@ -132,7 +133,7 @@ const MAX_TOKENS_STRATEG = 6000;
 /** Un champ facultatif reçu à `null` vaut « absent » : le type de sortie reste `T | undefined`. */
 const versUndefined = <T>(v: T | null | undefined): T | undefined => v ?? undefined;
 
-const sortieSchema = z
+const sortieObjet = z
   .object({
     verdict: listeFermee(["brief", "pas_d_angle", "intention_hors_article"] as const),
     /** OBLIGATOIRE pour `pas_d_angle` et `intention_hors_article` (vérifié plus bas). */
@@ -205,18 +206,114 @@ const sortieSchema = z
     champSemantique: z.array(texte(100)).max(40).nullish().transform(versUndefined),
     entites: z.array(texte(100)).max(30).nullish().transform(versUndefined),
   })
-  .strict()
-  .superRefine((o, ctx) => {
-    // Schéma et prompt alignés : un verdict d'abandon sans raison est une réponse incomplète
-    // (la correction JSON la complète ; sinon la lecture est refusée, jamais un texte par défaut).
-    if ((o.verdict === "pas_d_angle" || o.verdict === "intention_hors_article") && !o.raison) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["raison"],
-        message: `raison obligatoire pour le verdict ${o.verdict}`,
-      });
+  .strict();
+
+const estObjet = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+/**
+ * Tolérance sur la FORME seulement (C27quater), avant le schéma : rien de ce qui touche au fond
+ * (verdict, intention, faits, plan, apports) n'est assoupli.
+ *  - `pagesLues` coupé aux 5 premières ; textes trop longs tronqués proprement (angle, bloc attendu…) ;
+ *  - `lecteur.secteur` / `lecteur.description` reçus à la place de `lecteur.metier` ;
+ *  - `faqPrevue` écrit en questions (texte) : converti en index des questions correspondantes
+ *    (une question introuvable est ignorée).
+ */
+export function normaliserFormeSortie(v: unknown): unknown {
+  if (!estObjet(v)) return v;
+  const o: Record<string, unknown> = { ...v };
+  const couper = (cle: string, max: number) => {
+    if (typeof o[cle] === "string") o[cle] = tronquerProprement(o[cle], max);
+  };
+  couper("angleUnique", 500);
+  couper("raison", 500);
+  couper("ecartFormat", 300);
+  if (Array.isArray(o["lacunesConcurrents"])) {
+    o["lacunesConcurrents"] = o["lacunesConcurrents"].map((x) =>
+      typeof x === "string" ? tronquerProprement(x, 300) : x,
+    );
+  }
+  if (Array.isArray(o["pagesLues"])) o["pagesLues"] = o["pagesLues"].slice(0, 5);
+  const lecteur = o["lecteur"];
+  if (estObjet(lecteur)) {
+    const { secteur, description, ...reste } = lecteur;
+    const metier = [lecteur["metier"], secteur, description].find(
+      (x): x is string => typeof x === "string" && x.trim() !== "",
+    );
+    if (metier !== undefined) o["lecteur"] = { ...reste, metier: tronquerProprement(metier, 200) };
+  }
+  if (Array.isArray(o["planHn"])) {
+    o["planHn"] = o["planHn"].map((p) =>
+      estObjet(p) && typeof p["blocAttendu"] === "string"
+        ? { ...p, blocAttendu: tronquerProprement(p["blocAttendu"], 100) }
+        : p,
+    );
+  }
+  if (Array.isArray(o["apportsReserves"])) {
+    o["apportsReserves"] = o["apportsReserves"].map((a) =>
+      estObjet(a) && typeof a["description"] === "string"
+        ? { ...a, description: tronquerProprement(a["description"], 300) }
+        : a,
+    );
+  }
+  if (Array.isArray(o["faqPrevue"])) {
+    const questions = Array.isArray(o["questions"])
+      ? o["questions"].map((q) =>
+          estObjet(q) && typeof q["question"] === "string" ? formeNormalisee(q["question"]) : "",
+        )
+      : [];
+    const index: unknown[] = [];
+    for (const el of o["faqPrevue"]) {
+      if (typeof el !== "string") {
+        index.push(el);
+        continue;
+      }
+      const n = formeNormalisee(el);
+      const i = /^\d+$/.test(n)
+        ? Number(n)
+        : questions.findIndex(
+            (q) => q !== "" && (q === n || (n.length >= 15 && (q.includes(n) || n.includes(q)))),
+          );
+      if (i >= 0) index.push(i);
     }
-  });
+    o["faqPrevue"] = [...new Set(index)];
+  }
+  return o;
+}
+
+/**
+ * Schéma de lecture. `exigerFaits` : pour un titre du plan SANS note, `faitsACollecter` doit être non
+ * vide sur un brief ; l'absence est alors une erreur de schéma, signalée dans l'UNIQUE correction JSON
+ * déjà prévue (aucun appel payé en plus).
+ */
+function creerSortieSchema(exigerFaits: boolean) {
+  return z.preprocess(
+    normaliserFormeSortie,
+    sortieObjet.superRefine((o, ctx) => {
+      // Schéma et prompt alignés : un verdict d'abandon sans raison est une réponse incomplète
+      // (la correction JSON la complète ; sinon la lecture est refusée, jamais un texte par défaut).
+      if ((o.verdict === "pas_d_angle" || o.verdict === "intention_hors_article") && !o.raison) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["raison"],
+          message: `raison obligatoire pour le verdict ${o.verdict}`,
+        });
+      }
+      if (exigerFaits && o.verdict === "brief" && (o.faitsACollecter ?? []).length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["faitsACollecter"],
+          message:
+            "faitsACollecter obligatoire et non vide : au moins une question factuelle (« Quel est… ? », « Combien… ? ») dont la réponse figure dans une source officielle",
+        });
+      }
+    }),
+  );
+}
+
+const sortieSchema = creerSortieSchema(false);
+/** Titre du plan sans note : `faitsACollecter` vide devient une erreur de schéma. */
+const sortieSchemaFaitsRequis = creerSortieSchema(true);
 
 type Sortie = z.infer<typeof sortieSchema>;
 
@@ -391,7 +488,7 @@ const CONSIGNE_SANS_NOTE = [
   "AUCUNE note de terrain n'existe pour ce sujet, et personne n'en fournira. Ta matière est UNIQUEMENT ce que tu lis dans des pages publiques et officielles (textes de loi, administrations, statistiques publiques, éditeurs).",
   "N'invente JAMAIS une expérience vécue, un client, un témoignage, un cas réel, ni un chiffre : un apport de type A est un exemple type étiqueté comme tel, un apport de type B cite une page que tu as lue.",
   "L'angle et les sources du bloc plan-* sont une HYPOTHÈSE éditoriale à vérifier dans les pages lues, jamais un constat. Si les pages lues n'étayent pas cette hypothèse, construis l'angle avec ce que tu as lu (voir la consigne du sujet du plan) ; ne réponds « pas_d_angle » (avec aucuneSourcePublique à true) que si tu ne trouves AUCUNE source publique exploitable.",
-  "Remplis faitsACollecter avec les questions factuelles dont la réponse figure dans des sources officielles.",
+  "Remplis faitsACollecter (OBLIGATOIRE, jamais vide) avec les questions factuelles dont la réponse figure dans des sources officielles.",
 ].join("\n");
 
 /** Ajout au prompt pour tout besoin du plan 365 (titre déjà validé par le propriétaire). */
@@ -421,6 +518,79 @@ export const CONSIGNE_VALEURS_ADMISES = [
   `- appelAction : ${APPELS_ACTION.join(", ")}`,
 ].join("\n");
 
+/** Exemple COMPLET de la réponse attendue : clés exactes du schéma (testé contre `schemaSortieStrateg`). */
+export const EXEMPLE_JSON_STRATEG = {
+  verdict: "brief",
+  raison: null,
+  aucuneSourcePublique: null,
+  intention: "informational",
+  sousIntention: null,
+  gabaritCible: "guide",
+  ecartFormat: null,
+  motCle: "délai de paiement facture entreprise",
+  h1: "Quel est le délai de paiement légal d'une facture entre entreprises ?",
+  metaTitre: "Délai de paiement d'une facture : les règles",
+  lecteur: { profil: "pme", metier: "dirigeant de PME de services" },
+  angleUnique:
+    "Le calcul des pénalités sur un exemple type, et l'erreur courante du point de départ.",
+  lacunesConcurrents: ["Aucun exemple chiffré des pénalités."],
+  pagesLues: [{ url: "https://exemple.gouv.fr/delais-de-paiement", format: "guide-etapes" }],
+  questions: [
+    {
+      question: "Quel est le délai de paiement légal d'une facture entre entreprises ?",
+      origine: "plan-editorial",
+      reference: "plan365:v1:123",
+      principale: true,
+    },
+    {
+      question: "Comment calculer les pénalités de retard ?",
+      origine: "autre-source",
+      reference: "https://exemple.gouv.fr/delais-de-paiement",
+    },
+  ],
+  faitsACollecter: [
+    "Quel est le délai maximal légal de paiement entre professionnels ?",
+    "Quel est le taux minimal des pénalités de retard ?",
+  ],
+  planHn: [
+    {
+      type: "informatif",
+      intitule: "Quel est le délai de paiement légal entre entreprises ?",
+      question: 0,
+      blocAttendu: "Réponse directe puis texte de loi",
+    },
+    {
+      type: "etape",
+      intitule: "Comment calculer les pénalités de retard ?",
+      question: 1,
+      blocAttendu: "Exemple type étiqueté",
+    },
+  ],
+  faqPrevue: [1],
+  apportsReserves: [
+    { type: "A", description: "Exemple type de calcul de pénalités, étiqueté comme exemple." },
+    { type: "B", description: "Taux de pénalité lu dans la page officielle." },
+  ],
+  appelAction: "diagnostic",
+  liensInternes: [],
+  cluster: "gestion-administrative",
+  requetesSecondaires: ["pénalités de retard facture", "délai paiement 60 jours"],
+  champSemantique: ["facture", "échéance"],
+  entites: ["Code de commerce"],
+} as const;
+
+/** Longueurs maximales et formes que le schéma impose (la consigne les écrit pour que le brief les tienne). */
+export const CONSIGNE_FORMES_STRATEG = [
+  "Formes imposées (une réponse qui les dépasse est coupée ou refusée) :",
+  '- lecteur = {"profil":…, "metier":…} : la clé s\'appelle « metier » (200 caractères au plus), jamais « secteur » ni « description » ;',
+  "- angleUnique 500 caractères au plus ; raison 500 ; ecartFormat 300 ; lacunesConcurrents 10 éléments de 300 ; pagesLues 5 éléments au plus ;",
+  "- questions 20 au plus (question 300 caractères) ; planHn 20 au plus (intitule 200 ; blocAttendu 100 caractères au plus, ou null ; question = INDEX numérique dans questions, ou null) ;",
+  "- faqPrevue = liste d'INDEX numériques (entiers à partir de 0) dans questions, jamais le texte des questions ;",
+  "- faitsACollecter : OBLIGATOIRE et NON VIDE pour un brief (1 à 20 questions factuelles de 300 caractères au plus, dont la réponse figure dans une source officielle).",
+  "Exemple COMPLET d'une réponse valide (mêmes clés, mêmes types) :",
+  JSON.stringify(EXEMPLE_JSON_STRATEG),
+].join("\n");
+
 export const SYSTEM_STRATEG = [
   "Tu es le stratège de brief d'une équipe éditoriale qui écrit pour les décideurs de toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans ordre de priorité ; chaque brief vise un public et un secteur précis (profil du lecteur : tpe, pme, eti, grand_groupe ou public). Ce sont de vraies questions de décideurs : concrètes, décisionnelles, sans jargon.",
   "Lis avec web_search puis web_fetch les 5 premières pages de résultats pour la question. Note pour chacune son format : " +
@@ -434,6 +604,7 @@ export const SYSTEM_STRATEG = [
   "Titres : le H1 est imposé par le plan ; tu rédiges seulement metaTitre.\n" + META_TITLE_RULE,
   "Mot-clé SEO : quand le bloc plan-mot-cle est fourni, il est IMPOSÉ (recopie-le tel quel dans motCle). Le plan doit le faire apparaître dans au moins un H2, et le H1 le porte ; la réponse directe qui ouvre l'article le contiendra, ce que le rédacteur recevra comme consigne. Fournis 3 à 7 requetesSecondaires (jamais plus de 7), distinctes du mot-clé, proches de l'intention.",
   CONSIGNE_VALEURS_ADMISES,
+  CONSIGNE_FORMES_STRATEG,
   'Réponds uniquement par un objet JSON (verdict "brief", "pas_d_angle" ou "intention_hors_article" ; raison : OBLIGATOIRE pour pas_d_angle et intention_hors_article, une phrase de 500 caractères au plus ; aucuneSourcePublique : booléen, true seulement pour pas_d_angle faute de toute source publique exploitable ; champs intention, sousIntention, gabaritCible, motCle, h1, metaTitre, lecteur, angleUnique, lacunesConcurrents, pagesLues[{url,format}], questions[{question,origine,reference,principale}], faitsACollecter, planHn[{type,intitule,question,blocAttendu}], faqPrevue, apportsReserves[{type,description}], appelAction "diagnostic" ou "journee-ia" (identifiants internes : ne les écris jamais dans le texte, aucun titre, aucune phrase ne les reprend), liensInternes, cluster, requetesSecondaires, champSemantique, entites).',
 ].join("\n\n");
 
@@ -562,23 +733,38 @@ export async function strategeBrief(
     maxRecherches: 5,
     maxLectures: 5,
   });
-  const lu = await lireJsonAvecUneCorrection(
+  let lu = await lireJsonAvecUneCorrection(
     appel,
     compteur,
     "strateg",
     reponse,
-    sortieSchema,
+    // Titre du plan sans note : `faitsACollecter` vide est signalé à l'UNIQUE correction JSON.
+    sansNotePlan ? sortieSchemaFaitsRequis : sortieSchema,
     MAX_TOKENS_STRATEG,
     // La correction JSON ne change jamais un verdict déjà lisible dans la 1re réponse.
     { champsIntangibles: ["verdict"] },
   );
-  // Diagnostic de tout abandon : erreur de schéma de la 1re lecture + extrait borné de la réponse brute.
-  let diagnostic = formaterDiagnostic(
-    lu.diagnostic ?? {
+  // Dernier recours (aucun appel de plus) : si seul `faitsACollecter` vide a fait échouer la lecture,
+  // le brief est relu sans cette exigence ; les faits sont alors repris des questions du brief (plus bas).
+  if (!lu.ok && sansNotePlan) {
+    const repli = lireJson(reponse.texte, sortieSchema);
+    if (repli.ok) {
+      lu = lu.diagnostic
+        ? { ok: true, valeur: repli.valeur, diagnostic: lu.diagnostic }
+        : { ok: true, valeur: repli.valeur };
+    }
+  }
+  // Diagnostic de tout abandon : erreur de schéma de la 1re lecture + extrait borné de la réponse brute,
+  // arrêt du modèle (max_tokens = tronquée) et bilan des lectures de pages (erreurs web_fetch comptées).
+  const bilan = bilanLectures(reponse);
+  let diagnostic = formaterDiagnostic({
+    ...(lu.diagnostic ?? {
       erreurSchema: "aucune (1re lecture conforme au schéma)",
       extrait: extraitBorne(reponse.texte),
-    },
-  );
+      ...(reponse.arret !== undefined ? { arret: reponse.arret } : {}),
+    }),
+    lectures: libelleBilan(bilan),
+  });
   const avec = <R extends ResultatStrateg>(r: R): R =>
     r.verdict === "brief_pret" ? r : { ...r, diagnostic };
   if (!lu.ok) return avec({ verdict: "illisible", raison: `Brief illisible (${lu.raison})` });
@@ -633,17 +819,74 @@ export async function strategeBrief(
   if (sansNotePlan) {
     // Sans note, la matière doit être réelle : au moins une page lue par le code (texte non vide)
     // et au moins un fait à collecter. Sinon rien n'étaie le sujet : refus, sans réécrire l'angle.
-    const lues = (reponse.sources ?? []).filter((p) => (p.texte ?? "").trim().length > 0);
-    if (lues.length === 0 || (s.faitsACollecter ?? []).length === 0) {
+    if ((s.faitsACollecter ?? []).length === 0 && bilan.avecTexte > 0) {
+      const repris = faitsDepuisQuestions(s);
+      if (repris.length > 0) {
+        s = { ...s, faitsACollecter: repris };
+        diagnostic += `\nfaitsACollecter vide : ${repris.length} question(s) du brief reprise(s) comme faits à collecter`;
+      }
+    }
+    if (bilan.avecTexte === 0 || (s.faitsACollecter ?? []).length === 0) {
       return avec({
         verdict: "pas_de_matiere",
-        raison:
-          "Aucune note de terrain et aucune source publique exploitable lue pour ce sujet du plan.",
+        raison: `Aucune note de terrain et aucune source publique exploitable lue pour ce sujet du plan. ${libelleBilan(bilan, (s.faitsACollecter ?? []).length)}`,
         codeRefus: "pas_de_matiere",
       });
     }
   }
   return avec(valider(e, s, intention, reponse.sources ?? []));
+}
+
+/** Bilan séparé des lectures de pages d'une réponse : jamais une seule raison fourre-tout. */
+interface BilanLectures {
+  readonly avecTexte: number;
+  readonly sansTexte: number;
+  readonly nonLues: number;
+  readonly codesErreur: ReadonlyArray<string>;
+}
+
+function bilanLectures(reponse: {
+  readonly sources?: ReadonlyArray<{ url: string; texte?: string }>;
+  readonly erreursLecture?: ReadonlyArray<string>;
+}): BilanLectures {
+  const sources = reponse.sources ?? [];
+  const lue = (p: { texte?: string }) => p.texte !== undefined;
+  return {
+    avecTexte: sources.filter((p) => lue(p) && (p.texte ?? "").trim().length > 0).length,
+    sansTexte: sources.filter((p) => lue(p) && (p.texte ?? "").trim().length === 0).length,
+    nonLues: sources.filter((p) => !lue(p)).length,
+    codesErreur: reponse.erreursLecture ?? [],
+  };
+}
+
+function libelleBilan(b: BilanLectures, faits?: number): string {
+  const codes = [...new Set(b.codesErreur)];
+  return [
+    `pages lues avec texte : ${b.avecTexte}`,
+    `pages lues sans texte : ${b.sansTexte}`,
+    `résultats de recherche non lus : ${b.nonLues}`,
+    `erreurs web_fetch : ${b.codesErreur.length}${codes.length > 0 ? ` (${codes.join(", ")})` : ""}`,
+    ...(faits === undefined ? [] : [`faits à collecter : ${faits}`]),
+  ].join(" ; ");
+}
+
+const DEBUT_QUESTION_FACTUELLE =
+  /^(quel|quelle|quels|quelles|combien|quand|a quel|a quelle|ou |qui |que dit|que prevoit|que prevoient|quelle est|quel est|depuis quand|jusqu a quand)/;
+
+/**
+ * Dernier recours quand `faitsACollecter` est vide : les questions du brief qui demandent un fait
+ * (« Quel… », « Combien… », « Quand… »), 20 au plus, 300 caractères au plus chacune.
+ */
+function faitsDepuisQuestions(s: Sortie): string[] {
+  const vus = new Set<string>();
+  const faits: string[] = [];
+  for (const q of s.questions ?? []) {
+    const n = formeNormalisee(q.question);
+    if (!DEBUT_QUESTION_FACTUELLE.test(n) || vus.has(n)) continue;
+    vus.add(n);
+    faits.push(q.question);
+  }
+  return faits.slice(0, 20);
 }
 
 /**
