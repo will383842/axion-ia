@@ -250,11 +250,17 @@
   margin: 0;
   padding: 0;
   font-size: var(--fs-small);
+  align-items: center;
+}
+.p27 .p27-fil li {
+  display: inline-flex;
+  align-items: center;
 }
 .p27 .p27-fil li + li::before {
   content: "›";
   margin-right: 0.5rem;
-  color: var(--color-fg-muted);
+  color: currentcolor;
+  opacity: 0.7;
 }
 .p27 .p27-fil a {
   color: var(--color-fg);
@@ -397,7 +403,7 @@
   margin: var(--s-6) 0 0;
   padding-top: var(--s-4);
   border-top: 1px solid var(--color-border);
-  font: 600 0.9375rem/1.4 var(--font-sans);
+  font: 600 1rem/1.4 var(--font-sans);
   color: var(--color-fg-soft);
 }
 .p27 .p27-partage-t {

@@ -10,6 +10,7 @@
 .p27 .pub-ill img{display:block;width:100%;height:auto;aspect-ratio:3/2;border-radius:18px}
 @media(min-width:900px){.p27 .pub-ill{transform:rotate(1.5deg)}}
 .p27 .pub-intro{font:500 clamp(1.0625rem,1rem + .35vw,1.25rem)/1.5 var(--font-sans);max-width:62ch;margin-top:var(--s-3)}
+.p27 .sc-pg .pub-intro{margin-top:var(--s-3)}
 .p27 .sc-micro{font:600 1rem/1.4 var(--font-sans);margin-top:var(--s-3);opacity:.9}
 .p27 .pub-gains{display:grid;gap:14px;margin-top:var(--s-6);list-style:none;padding:0}
 @media(min-width:768px){.p27 .pub-gains{grid-template-columns:repeat(2,1fr)}}
@@ -58,3 +59,14 @@
 .p27 .sc-car{position:relative}
 .p27 .pub-jr .vis{max-width:160px}
 }
+
+/* Marges : `.p27 .sc-pg ul{margin:0}` (secteurs.css) l'emportait sur les règles `.pub-*` ci-dessus. */
+.p27 .sc-pg .pub-gains,
+.p27 .sc-pg .pub-enj,
+.p27 .sc-pg .pub-jr{margin-top:var(--s-6)}
+.p27 .sc-pg .p27-h{margin-bottom:var(--s-3)}
+/* Héros posé DANS le conteneur de Section (sans enfant .in) : deux colonnes dès 900 px, une seule dessous. */
+.p27 .sc-pg .p27-sec:has(.sc-hero){padding-block:clamp(16px,2vw,40px) clamp(48px,6vw,96px)}
+.p27 .sc-pg .p27-in>.sc-hero{padding-block:0;overflow:visible}
+.p27 .sc-pg .p27-in>.sc-hero .p27-h{margin-block:var(--s-4)}
+@media(min-width:900px){.p27 .sc-pg .p27-in>.sc-hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s-6);align-items:center}}
