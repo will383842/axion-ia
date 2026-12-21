@@ -26,4 +26,4 @@ Interrupteur `equipe.page_provisoire` allumé (CLI `src/server/equipe/cli/interr
 - Autres promesses affichées à revoir par CARTE-3 : `src/app/apporteur/dossier/[id]/[jeton]/ma-page/sur-le-site/textes.ts`, `CasePageProvisoire.tsx`, `src/features/apporteurs-reseau/page-provisoire-textes.ts`.
 
 ## Contrôles
-Vitest : 870 fichiers (apporteurs-reseau, lib/equipe, server/equipe, components/equipe, pages équipe et implantations) verts. ESLint et Prettier verts. tsc : voir la PR.
+Vitest : 870 fichiers (apporteurs-reseau, lib/equipe, server/equipe, components/equipe, pages équipe et implantations) verts. ESLint et Prettier verts. tsc : 0 erreur après fusion de origin/main (une erreur de type trouvée avant la fusion, corrigée dans le commit suivant). La branche a été fusionnée avec origin/main (un conflit de test, réglé en gardant les tests des deux côtés).
