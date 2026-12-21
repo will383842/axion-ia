@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CAMPAIGN_EXCLUDED_CONTENT_TYPES } from "@/server/content-gen/generators/registered-types";
 import { buildWeightedSequence } from "@/server/content-gen/scheduler/type-sequence";
+import { coutAfficheUsd } from "@/server/content-gen/shared/cout-affiche";
 import { RESERVATION_PAR_CONTENU_USD } from "@/server/content-gen/chaine/journee";
 import { WIZARD_CONTENT_TYPES } from "@/server/actions/content-gen/campaign-wizard-constants";
 import {
@@ -89,7 +90,7 @@ describe("thèmes", () => {
         if (m) expect(Object.keys(m)).toHaveLength(1);
       }
     }
-    expect(THEMES.filter((t) => t.groupe === "activite")).toHaveLength(5);
+    expect(THEMES.filter((t) => t.groupe === "activite")).toHaveLength(6);
     expect(THEMES.filter((t) => t.groupe === "secteur")).toHaveLength(10);
     expect(THEMES.filter((t) => t.groupe === "public")).toHaveLength(5);
   });
@@ -116,11 +117,11 @@ describe("lireEntrees", () => {
     expect(debutParDefaut(new Date("2026-12-20T17:30:00Z"))).toBe("2026-12-21");
     expect(debutParDefaut(new Date("2026-12-21T09:00:00Z"))).toBe("2026-12-28");
   });
-  it("bornes du nombre : 1 à 60", () => {
+  it("bornes du nombre : 1 à 450", () => {
     const base = { theme: "activite:audits", famille: ["guides"] };
     expect(lireEntrees({ ...base, nombre: "1" }, MAINTENANT).ok).toBe(true);
-    expect(lireEntrees({ ...base, nombre: "60" }, MAINTENANT).ok).toBe(true);
-    for (const n of ["0", "61", "-3", "abc", "1.5"]) {
+    expect(lireEntrees({ ...base, nombre: "450" }, MAINTENANT).ok).toBe(true);
+    for (const n of ["0", "451", "-3", "abc", "1.5"]) {
       expect(lireEntrees({ ...base, nombre: n }, MAINTENANT).ok).toBe(false);
     }
   });
@@ -510,5 +511,102 @@ describe("F159 — budget : une formule pour le blocage et l'alerte", () => {
     const b = planifierNouvelle(entrees(), c);
     if (!b.ok) throw new Error();
     expect(b.recap.alertes.join(" ")).toContain("déjà épuisé");
+  });
+});
+
+describe("C32 — jusqu'à 15 articles par jour", () => {
+  const lire = (sur: Record<string, string>) =>
+    lireEntrees(
+      { theme: "activite:audits", famille: ["guides"], debut: "2026-12-28", ...sur },
+      MAINTENANT,
+    );
+
+  it("rythme 15 accepté, 16 refusé, défaut inchangé", () => {
+    expect(lire({ rythme: "15" }).ok).toBe(true);
+    expect(lire({ rythme: "16" }).ok).toBe(false);
+    for (const r of ["1", "2", "3", "5", "10"]) expect(lire({ rythme: r }).ok).toBe(true);
+    const defaut = lire({});
+    expect(defaut.ok && defaut.entrees.rythme).toBe(1);
+  });
+
+  it("nombre 450 accepté, 451 refusé", () => {
+    expect(lire({ nombre: "450" }).ok).toBe(true);
+    expect(lire({ nombre: "451" }).ok).toBe(false);
+  });
+
+  it("l'URL de retour garde les rythmes 5, 10 et 15", () => {
+    for (const r of ["5", "10", "15"]) {
+      expect(assainirChamps({ rythme: r, nombre: "450" }).rythme).toBe(r);
+    }
+    expect(assainirChamps({ rythme: "16" }).rythme).toBeUndefined();
+  });
+
+  it("coût du récapitulatif = 15 × coût affiché par jour (30 jours)", () => {
+    const p = planifierNouvelle(
+      entrees({ nombre: 450, rythme: 15 }),
+      ctx({ plafondGenerationJour: 20 }),
+    );
+    expect(p.ok).toBe(true);
+    if (!p.ok) return;
+    expect(p.recap.rythmeReel).toBe(15);
+    expect(p.recap.coutEstimeUsd).toBeCloseTo(30 * 15 * coutAfficheUsd(1));
+    expect(p.recap.coutMaxUsd).toBe(450 * COUT_MAX_PAR_CONTENU_USD);
+    expect(p.recap.finEstimeeJour).toBe("2027-01-26");
+    expect(p.recap.alertes.join(" ")).not.toContain("daily_generation_cap");
+  });
+
+  it("Guides + Villes à 15 par jour : 11 + 4, en parallèle, part des villes inchangée", () => {
+    const villes: VilleCandidate[] = Array.from({ length: 200 }, (_, i) => ({
+      slug: `v${i}`,
+      region: "bretagne",
+      population: 1000 - i,
+      articles: 0,
+    }));
+    const p = planifierNouvelle(
+      entrees({ familles: ["guides", "villes"], nombre: 400, rythme: 15 }),
+      ctx({ villes, plafondGenerationJour: 20 }),
+    );
+    expect(p.ok).toBe(true);
+    if (!p.ok) return;
+    const [g, v] = p.campagnes;
+    expect(g!.rythme + v!.rythme).toBe(15);
+    expect([g!.rythme, v!.rythme]).toEqual([11, 4]);
+    expect(g!.nombre + v!.nombre).toBe(400);
+    expect(v!.nombre).toBe(Math.round(400 * 0.25));
+    expect(g!.debutJour).toBe(v!.debutJour);
+    expect(rythmeSimultaneDuPlan(p.campagnes)).toBe(15);
+  });
+
+  it("5 et 10 par jour en deux familles : la somme des rythmes vaut le rythme", () => {
+    for (const r of [5, 10] as const) {
+      const p = planifierNouvelle(
+        entrees({ familles: ["guides", "villes"], nombre: 12, rythme: r }),
+        ctx({ plafondGenerationJour: 20 }),
+      );
+      expect(p.ok).toBe(true);
+      if (p.ok) expect(p.campagnes[0]!.rythme + p.campagnes[1]!.rythme).toBe(r);
+    }
+  });
+
+  it("avertit quand le rythme dépasse le plafond global lu", () => {
+    const p = planifierNouvelle(
+      entrees({ nombre: 45, rythme: 15 }),
+      ctx({ plafondGenerationJour: 10 }),
+    );
+    expect(p.ok).toBe(true);
+    if (p.ok) {
+      expect(p.recap.alertes.join(" ")).toContain("daily_generation_cap");
+      expect(p.recap.rythmeReel).toBe(10);
+    }
+  });
+
+  it("« Toutes les activités » : cinq activités à poids égal", () => {
+    const t = THEMES.find((x) => x.id === "activite:toutes");
+    expect(t).toBeDefined();
+    const w = t!.champs.serviceSectorWeights as Record<string, number>;
+    expect(Object.keys(w)).toHaveLength(5);
+    expect(new Set(Object.values(w)).size).toBe(1);
+    const p = planifierNouvelle(entrees({ theme: "activite:toutes" }), ctx());
+    expect(p.ok && p.campagnes[0]!.input.serviceSectorWeights).toEqual(w);
   });
 });

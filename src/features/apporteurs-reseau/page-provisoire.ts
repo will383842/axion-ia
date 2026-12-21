@@ -38,6 +38,7 @@ import {
   GABARIT_PROVISOIRE,
   STATUT_PROVISOIRE,
   STATUTS_PARCOURS_PROVISOIRE,
+  demissionNotifiee,
   etatPublic,
   peutCreerProvisoire,
   type MotifNonCreation,
@@ -296,6 +297,20 @@ export async function rattraperPagesProvisoires(
   return { examines: signes.length, crees };
 }
 
+/** Démissions notifiées et non exécutées (la page est masquée même si le retrait immédiat a échoué). */
+async function demissionsNotifieesDe(ids: string[]): Promise<Set<string>> {
+  try {
+    const l = await prisma.apporteurResiliation.findMany({
+      where: { apporteurId: { in: ids }, initiative: "apporteur", executeeAt: null },
+      select: { apporteurId: true, initiative: true, executeeAt: true },
+    });
+    return new Set(l.filter((r) => demissionNotifiee(r)).map((r) => r.apporteurId));
+  } catch (e) {
+    if ((e as { code?: unknown } | null)?.code === "P2021") return new Set();
+    throw e;
+  }
+}
+
 /**
  * Pages provisoires MASQUÉES par `etatPublic` (90 jours écoulés, préavis ouvert, accord retiré, dossier plus signé) :
  * le point de carte est retiré (`showOnMap = false`) et le cache de la carte (`carte-collaborateurs`) est expiré par
@@ -345,6 +360,7 @@ export async function masquerPagesProvisoiresInvisibles(
       })
     ).map((a) => [a.apporteurId, a.retireAt] as const),
   );
+  const demissions = await demissionsNotifieesDe(ids);
   let masquees = 0;
   for (const m of l) {
     const d = dossiers.get(m.apporteurReseauId!);
@@ -360,7 +376,7 @@ export async function masquerPagesProvisoiresInvisibles(
         accordRetireAt: accords.has(m.apporteurReseauId!)
           ? accords.get(m.apporteurReseauId!)!
           : maintenant,
-        preavisOuvert: (d?.resilieAt ?? null) !== null,
+        preavisOuvert: (d?.resilieAt ?? null) !== null || demissions.has(m.apporteurReseauId!),
       },
     );
     if (etat !== "invisible") continue;

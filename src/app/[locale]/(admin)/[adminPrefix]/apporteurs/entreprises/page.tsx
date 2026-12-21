@@ -176,6 +176,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
                 p.etablissement,
                 fenetre ?? undefined,
                 reception ? { recueAt: reception } : undefined,
+                { avecDejaCliente: true },
               )
             ).map(libelleSignalement),
           ] as const;

@@ -105,9 +105,13 @@ describe("cohérence des demandes", () => {
     ).toBe(false);
   });
 
-  it("le message du refus est inchangé", () => {
-    expect(MESSAGE_COORDONNEES_APPORTEUR).toBe(
-      "Indiquez les coordonnées de la personne de l'entreprise.",
+  it("le message du refus reste neutre, ne pousse pas à retaper et propose d'écrire à Axion-IA.com", () => {
+    expect(MESSAGE_COORDONNEES_APPORTEUR).toContain("contact@axion-ia.com");
+    expect(MESSAGE_COORDONNEES_APPORTEUR).toContain("Inutile de la retaper");
+    expect(MESSAGE_COORDONNEES_APPORTEUR).not.toMatch(/Indiquez les coordonn/);
+    // Neutre : aucun motif (ni « votre entreprise », ni « vos coordonnées », ni « apporteur »).
+    expect(MESSAGE_COORDONNEES_APPORTEUR).not.toMatch(
+      /votre entreprise|vos coordonn|apporteur|SIREN/i,
     );
   });
 

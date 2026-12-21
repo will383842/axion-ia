@@ -31,6 +31,8 @@ export function webPageApporteurs(input: {
   speakable: readonly string[];
   /** Vrai si la page porte un fil d'Ariane (le composant `Breadcrumbs` émet le BreadcrumbList). */
   ariane?: boolean;
+  /** Date de mise à jour propre à la page (ISO), si elle diffère de `DATE_MISE_A_JOUR_APPORTEURS`. */
+  dateModified?: string;
 }) {
   return buildWebPageJsonLd({
     locale: input.locale,
@@ -38,7 +40,7 @@ export function webPageApporteurs(input: {
     name: input.name,
     description: input.description,
     datePublished: "2026-06-08",
-    dateModified: DATE_MISE_A_JOUR_APPORTEURS,
+    dateModified: input.dateModified ?? DATE_MISE_A_JOUR_APPORTEURS,
     about: { "@id": JOURNEE_IA_SERVICE_ID },
     mentions: { "@id": `${SITE_URL}/#organization` },
     ...(input.ariane
@@ -49,11 +51,11 @@ export function webPageApporteurs(input: {
 }
 
 /** FAQPage signée par Williams (jamais par la persona IA) ; le même texte que la liste visible. */
-export function faqApporteurs(items: readonly QuestionReponse[]) {
+export function faqApporteurs(items: readonly QuestionReponse[], dateModified?: string) {
   return buildFaqJsonLd({
     items: items.map((f) => ({ question: f.question, answer: f.reponse })),
     authorId: FOUNDER_PERSON_ID,
-    dateModified: DATE_MISE_A_JOUR_APPORTEURS,
+    dateModified: dateModified ?? DATE_MISE_A_JOUR_APPORTEURS,
     speakable: false,
   });
 }

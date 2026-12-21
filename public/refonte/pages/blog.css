@@ -997,3 +997,39 @@
 .p27 .bgp .a-som a {
   font-size: 1rem;
 }
+
+.p27 .bl-pages ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1);
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .bl-pg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--s-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.p27 a.bl-pg:hover {
+  border-color: var(--color-terracotta);
+  color: var(--color-terracotta-deep);
+}
+.p27 .bl-pg--cur {
+  background: var(--color-mocha);
+  border-color: var(--color-mocha);
+  color: var(--color-bg);
+}
+.p27 .bl-pg-sep {
+  padding: 0 var(--s-1);
+}

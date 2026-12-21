@@ -1051,7 +1051,7 @@
 }
 .p27 .fm-hero .p27-fil a,
 .p27 .fm-fiche .p27-fil a {
-  min-height: 0;
+  min-height: 44px;
   color: inherit;
 }
 

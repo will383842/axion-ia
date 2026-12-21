@@ -34,6 +34,9 @@ export const TEXTES_DECLARATION = {
   envoi: "Envoi…",
   confirmationTitre: "Déclaration reçue",
   confirmationLigne: "Merci. Elle apparaît ci-dessous.",
+  // Quand « Vos déclarations » est au-dessus du formulaire : même promesse, bon sens.
+  confirmationLigneListeDessus:
+    "Merci. Elle apparaît dans « Vos déclarations », plus haut, avec son état.",
   // Lot 4 : seulement quand l'envoi automatique est programmé (interrupteur allumé).
   contactAuto: (prenom: string) =>
     `Nous écrirons à ${prenom} dans les prochaines heures, de votre part.`,

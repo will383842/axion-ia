@@ -14,6 +14,7 @@ import {
   schemaSortieStrateg,
   strategeBrief,
   type EntreeStrateg,
+  type ResultatStrateg,
 } from "./strateg-brief";
 
 const texte = (n: number) => Array.from({ length: n }, (_, i) => `mot${i}`).join(" ");
@@ -1589,7 +1590,7 @@ describe("C27quater : réponse de la forme réelle vue en production", () => {
       strategeBrief(entree(), repondre("Question ignorée AAAAAAAAAA ?"), new CompteurCout()),
       strategeBrief(entree(), repondre("Question ignorée BBBBBBBBBB ?"), new CompteurCout()),
     ]);
-    const diag = (r: { diagnostic?: string }) => r.diagnostic ?? "";
+    const diag = (r: ResultatStrateg) => ("diagnostic" in r ? (r.diagnostic ?? "") : "");
     expect(diag(a)).toContain("AAAAAAAAAA");
     expect(diag(a)).not.toContain("BBBBBBBBBB");
     expect(diag(b)).toContain("BBBBBBBBBB");

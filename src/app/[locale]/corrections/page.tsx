@@ -29,6 +29,7 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Link } from "@/i18n/navigation";
 import { buildProductMetadata, buildWebPageJsonLd } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -42,6 +43,11 @@ const CORRECTIONS_EMAIL = "corrections@axion-ia.com";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("corrections", locale)) {
+    const { metaCorrections2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("corrections", await metaCorrections2027());
+  }
   const isFr = locale === "fr";
   return buildProductMetadata({
     locale,
@@ -60,6 +66,11 @@ export default async function CorrectionsPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("corrections", locale)) {
+    const { CorpsCorrections2027 } = await import("./_v2027/Corps");
+    return <CorpsCorrections2027 />;
+  }
   const isFr = locale === "fr";
 
   // isPartOf #website + publisher #organization : défauts de la factory.

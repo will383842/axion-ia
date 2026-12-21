@@ -93,12 +93,26 @@ export const REFONTE = {
     cartographie: "ancienne",
     // Équipe et carrières (éteintes) :
     "equipe-hub": "ancienne",
+    // Qualité F (pages de confiance et de texte, toutes éteintes) :
+    "equipe-williams": "ancienne",
+    "charte-editoriale": "ancienne",
+    corrections: "ancienne",
+    accessibilite: "ancienne",
+    "sous-processeurs": "ancienne",
     // Landings d'annonce, du Tour et des QR ; portes des espaces formateur et apporteur (toutes éteintes) :
     "landing-annonce": "ancienne",
     "landing-tour": "ancienne",
     "landing-qr": "ancienne",
     "porte-formateur": "ancienne",
     "porte-apporteur": "ancienne",
+    // Formulaires et pages isolées (B2, toutes éteintes) :
+    diagnostic: "ancienne",
+    "demande-devis": "ancienne",
+    podcast: "ancienne",
+    "memo-isere": "ancienne",
+    "visibilite-entreprise": "ancienne",
+    "confirmation-newsletter": "ancienne",
+    "questionnaire-barometre": "ancienne",
     // Espaces connectés et données personnelles (B4, toutes éteintes ; pages privées, noindex) :
     portail: "ancienne",
     "espace-ressources": "ancienne",

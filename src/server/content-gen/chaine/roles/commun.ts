@@ -584,6 +584,23 @@ export function tronquerProprement(texte: string, max: number): string {
   return `${base.replace(/[\s,;:(–—-]+$/, "")}…`;
 }
 
+/**
+ * Tronque PROPREMENT un texte trop long (bornes de FORME seulement) : coupe à la dernière fin de phrase
+ * ou, à défaut, au dernier mot entier, puis ajoute « … » ; jamais au milieu d'un mot, jamais au-delà de
+ * `max`. Un texte déjà court est rendu inchangé (espaces de bord retirés).
+ */
+export function tronquerProprement(texte: string, max: number): string {
+  const t = texte.trim();
+  if (t.length <= max) return t;
+  const coupe = t.slice(0, Math.max(0, max - 1));
+  const seuil = max * 0.6;
+  const phrase = Math.max(coupe.lastIndexOf(". "), coupe.lastIndexOf("; "));
+  if (phrase >= seuil) return coupe.slice(0, phrase + 1).trim();
+  const espace = coupe.lastIndexOf(" ");
+  const base = espace >= seuil ? coupe.slice(0, espace) : coupe;
+  return `${base.replace(/[\s,;:(–—-]+$/, "")}…`;
+}
+
 /** Forme de comparaison : minuscules, sans accents, « _ », « - » et espaces unifiés en une espace. */
 export function formeNormalisee(v: string): string {
   return v

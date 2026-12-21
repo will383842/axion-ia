@@ -12,12 +12,21 @@ const etat = vi.hoisted(() => ({
   tableAbsente: false,
   journalEnPanne: false,
   envois: [] as Array<{ gabarit: string; payload: Record<string, unknown> }>,
+  retrait: "ok" as "ok" | "refuse" | "leve",
 }));
 
 vi.mock("@/lib/prisma", () => {
   const absente = () => Object.assign(new Error("absente"), { code: "P2021" });
   const prisma = {
-    teamMember: { findUnique: vi.fn(async () => ({ slug: "marie-lyon" })) },
+    teamMember: {
+      findUnique: vi.fn(async () => ({
+        slug: "marie-lyon",
+        departmentCode: "69",
+        citySlug: "lyon",
+        afficherVille: true,
+        provisoireEnLigneAt: new Date("2026-12-01T00:00:00Z"),
+      })),
+    },
     apporteurReseau: {
       findUnique: vi.fn(async () => ({
         id: "APP1",
@@ -103,11 +112,18 @@ vi.mock("../jeton", () => ({
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
 const reval = vi.hoisted(() => vi.fn(async (_c: string[]) => true));
 vi.mock("@/lib/equipe/revalider-distant", () => ({ revaliderCheminsDepuisLeWorker: reval }));
+vi.mock("../page-provisoire-retrait", () => ({
+  retirerPageEtCouperLesDemandes: vi.fn(async () => {
+    if (etat.retrait === "leve") throw new Error("retrait en panne");
+    return etat.retrait === "refuse" ? { ok: false, message: "refus" } : { ok: true };
+  }),
+}));
 vi.mock("../page-equipe-retrait", () => ({
   retirerPageEquipeDeLApporteur: vi.fn(async () => ({})),
 }));
 
-import { executerResiliation } from "../resiliation";
+import { executerResiliation, notifierResiliation } from "../resiliation";
+import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 
 describe("résiliation : revalidation de la fiche", () => {
   beforeEach(() => {
@@ -117,11 +133,18 @@ describe("résiliation : revalidation de la fiche", () => {
     reval.mockClear();
   });
 
-  it("après la transaction : /fr/equipe/<slug> et /fr/equipe", async () => {
+  it("après la transaction : /fr/equipe/<slug>, /fr/equipe, /fr et les pages de zone", async () => {
     const maintenant = new Date("2026-12-20T10:00:00Z");
     const r = await executerResiliation("APP1", maintenant, maintenant);
     expect(r.ok).toBe(true);
-    expect(reval).toHaveBeenCalledWith(["/fr/equipe/marie-lyon", "/fr/equipe"]);
+    const chemins = reval.mock.calls[0]![0];
+    expect(chemins.slice(0, 3)).toEqual(["/fr/equipe/marie-lyon", "/fr/equipe", "/fr"]);
+    expect(chemins).toEqual(
+      expect.arrayContaining(
+        cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
+      ),
+    );
+    expect(chemins.length).toBeGreaterThan(3);
   });
 
   it("résiliation déjà faite : aucune revalidation", async () => {
@@ -130,5 +153,38 @@ describe("résiliation : revalidation de la fiche", () => {
     const r = await executerResiliation("APP1", maintenant, maintenant);
     expect(r.ok).toBe(false);
     expect(reval).not.toHaveBeenCalled();
+  });
+
+  describe("démission : retrait immédiat de la page provisoire", () => {
+    const notifier = () =>
+      notifierResiliation({
+        apporteurId: "APP1",
+        adminId: "ADM1",
+        initiative: "apporteur",
+        fondement: "11.1",
+        notifieeLe: new Date("2026-12-20T10:00:00Z"),
+        maintenant: new Date("2026-12-20T10:00:00Z"),
+      });
+
+    it.each([
+      ["le retrait lève", "leve"],
+      ["le retrait rend { ok: false } sans lever", "refuse"],
+    ] as const)("%s : la fiche est quand même revalidée", async (_t, mode) => {
+      etat.retrait = mode;
+      const r = await notifier();
+      expect(r.ok).toBe(true);
+      expect(reval).toHaveBeenCalledTimes(1);
+      expect(reval.mock.calls[0]![0].slice(0, 3)).toEqual([
+        "/fr/equipe/marie-lyon",
+        "/fr/equipe",
+        "/fr",
+      ]);
+    });
+
+    it("retrait réussi : pas de revalidation en double ici (le retrait revalide lui-même)", async () => {
+      etat.retrait = "ok";
+      await notifier();
+      expect(reval).not.toHaveBeenCalled();
+    });
   });
 });

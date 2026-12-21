@@ -180,6 +180,8 @@ export const SURCOUCHE_FICHES: Readonly<
       avant?: string;
       apres?: string;
       titreAccent?: string;
+      /** H1 court de la fiche (≤ 45 caractères) quand celui du catalogue, écrit pour `<title>`, est trop long. */
+      h1Court?: string;
       titreSituations?: { avant: string; accent: string };
       titreAvantApres?: { avant: string; accent: string };
       titreFaq?: { avant: string; accent: string };
@@ -188,18 +190,32 @@ export const SURCOUCHE_FICHES: Readonly<
   >
 > = {
   // « Une journée » dans un titre est une durée implicite (jury registre 16/12) : titre et description réécrits ici.
+  "ia-pour-bien-commencer": {
+    h1Court: "Formation IA pour bien commencer",
+    titreAccent: "bien commencer",
+  },
+  "ia-pour-les-equipes": {
+    h1Court: "Formation IA pour les équipes : gagner du temps",
+    titreAccent: "gagner du temps",
+  },
   "ia-pour-bien-commencer-journee": {
+    h1Court: "IA pour bien commencer : pratiquer davantage",
+    titreAccent: "pratiquer davantage",
     metaTitre: "Formation IA en pratique, après la Journée IA · Axion-IA.com",
     metaDescription:
       "Formation IA pour pratiquer davantage sur ses tâches, après La Journée IA. Sur site ou à distance, par groupe, sur devis.",
   },
   [SEMINAIRE_SLUG]: {
+    h1Court: "Séminaire IA : fédérer toutes vos équipes",
+    titreAccent: "toutes vos équipes",
     enBref: `Axion-IA.com réunit toute l’entreprise en présentiel, jusqu’à ${EFFECTIF_SEMINAIRE_MAX} personnes : cadrer les usages et partager la méthode AXION. Sur devis.`,
     pastilles: ["En présentiel", `Jusqu’à ${EFFECTIF_SEMINAIRE_MAX} personnes`, "Sur devis"],
     format: `En présentiel, dans vos locaux. Jusqu’à ${EFFECTIF_SEMINAIRE_MAX} participants, en tables de 6 à 8.`,
     metaDescription: `Séminaire IA en présentiel, jusqu’à ${EFFECTIF_SEMINAIRE_MAX} personnes : cadrer les usages, partager la méthode AXION et fédérer toutes vos équipes. Sur devis.`,
   },
   "ia-pour-l-automatisation": {
+    h1Court: "Formation IA pour l'automatisation",
+    titreAccent: "automatisation",
     metaDescription:
       "Formation IA pour l’automatisation : repérer les tâches répétitives et bâtir une première automatisation sur un cas réel. Sur devis, par groupe.",
   },

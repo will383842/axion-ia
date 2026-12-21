@@ -117,6 +117,17 @@ export type EtatPublic = "publie" | "provisoire" | "invisible";
  *    pas de préavis ouvert, moins de 90 jours ;
  *  · sinon `invisible` (404, comme aujourd'hui).
  */
+/**
+ * Démission NOTIFIÉE (initiative `apporteur`, pas encore exécutée) : la page provisoire est masquée tout de suite,
+ * même si le retrait immédiat a échoué (D9). Une résiliation par la SOCIÉTÉ avec préavis, elle, garde la page
+ * jusqu'à la prise d'effet (décision D9) : seule `resilieAt` la masque alors.
+ */
+export function demissionNotifiee(
+  r: { initiative: string; executeeAt: Date | null } | null | undefined,
+): boolean {
+  return r != null && r.initiative === "apporteur" && r.executeeAt === null;
+}
+
 export function etatPublic(
   fiche: FichePourEtatPublic,
   contexte: {

@@ -402,3 +402,8 @@ export const SLUGS_2027: ReadonlyArray<string> = COMPARISONS.map((c) => c.slug);
 export function titreFiche(slug: string): string {
   return COMPARISONS.find((c) => c.slug === slug)?.fr.title ?? "";
 }
+
+/** Insécable avant « : », « ? » et « ! » : jamais de ponctuation seule en début de ligne dans une carte. */
+export function insecable(texte: string): string {
+  return texte.replace(/ ([:?!])/g, "\u00a0$1");
+}
