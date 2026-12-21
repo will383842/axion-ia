@@ -219,6 +219,15 @@ const estObjet = (v: unknown): v is Record<string, unknown> =>
  *  - `faqPrevue` écrit en questions (texte) : converti en index des questions correspondantes
  *    (une question introuvable est ignorée).
  */
+/**
+ * Trace (diagnostic) des questions de `faqPrevue` ignorées faute de correspondance. Alimentée pendant
+ * la lecture (synchrone) ; `strategeBrief` la vide avant de lire et la verse au diagnostic.
+ */
+const traceFaqIgnorees: string[] = [];
+export function faqIgnoreesRelevees(): string[] {
+  return [...traceFaqIgnorees];
+}
+
 export function normaliserFormeSortie(v: unknown): unknown {
   if (!estObjet(v)) return v;
   const o: Record<string, unknown> = { ...v };
@@ -232,6 +241,12 @@ export function normaliserFormeSortie(v: unknown): unknown {
     o["lacunesConcurrents"] = o["lacunesConcurrents"].map((x) =>
       typeof x === "string" ? tronquerProprement(x, 300) : x,
     );
+  }
+  // Bornes de forme (comme le schéma : 20 faits, 300 caractères) : pas de correction payée pour cela.
+  if (Array.isArray(o["faitsACollecter"])) {
+    o["faitsACollecter"] = o["faitsACollecter"]
+      .map((x) => (typeof x === "string" ? tronquerProprement(x, 300) : x))
+      .slice(0, 20);
   }
   if (Array.isArray(o["pagesLues"])) o["pagesLues"] = o["pagesLues"].slice(0, 5);
   const lecteur = o["lecteur"];
@@ -263,6 +278,7 @@ export function normaliserFormeSortie(v: unknown): unknown {
         )
       : [];
     const index: unknown[] = [];
+    const ignorees: string[] = [];
     for (const el of o["faqPrevue"]) {
       if (typeof el !== "string") {
         index.push(el);
@@ -272,10 +288,14 @@ export function normaliserFormeSortie(v: unknown): unknown {
       const i = /^\d+$/.test(n)
         ? Number(n)
         : questions.findIndex(
-            (q) => q !== "" && (q === n || (n.length >= 15 && (q.includes(n) || n.includes(q)))),
+            (q) =>
+              q !== "" &&
+              (q === n || (n.length >= 15 && q.includes(n)) || (q.length >= 15 && n.includes(q))),
           );
       if (i >= 0) index.push(i);
+      else ignorees.push(el);
     }
+    traceFaqIgnorees.push(...ignorees);
     o["faqPrevue"] = [...new Set(index)];
   }
   return o;
@@ -288,7 +308,7 @@ export function normaliserFormeSortie(v: unknown): unknown {
  */
 function creerSortieSchema(exigerFaits: boolean) {
   return z.preprocess(
-    normaliserFormeSortie,
+    (v) => normaliserFormeSortie(v),
     sortieObjet.superRefine((o, ctx) => {
       // Schéma et prompt alignés : un verdict d'abandon sans raison est une réponse incomplète
       // (la correction JSON la complète ; sinon la lecture est refusée, jamais un texte par défaut).
@@ -733,6 +753,7 @@ export async function strategeBrief(
     maxRecherches: 5,
     maxLectures: 5,
   });
+  traceFaqIgnorees.length = 0;
   let lu = await lireJsonAvecUneCorrection(
     appel,
     compteur,
@@ -745,13 +766,21 @@ export async function strategeBrief(
     { champsIntangibles: ["verdict"] },
   );
   // Dernier recours (aucun appel de plus) : si seul `faitsACollecter` vide a fait échouer la lecture,
-  // le brief est relu sans cette exigence ; les faits sont alors repris des questions du brief (plus bas).
+  // le brief est relu sans cette exigence, d'abord dans la 1re réponse puis dans la réponse de la
+  // correction (qui peut réparer la forme et laisser les faits vides). Les faits vides aboutissent alors
+  // à pas_de_matiere (diagnostic clair), jamais à « illisible » ; aucun fait n'est inventé.
   if (!lu.ok && sansNotePlan) {
-    const repli = lireJson(reponse.texte, sortieSchema);
-    if (repli.ok) {
+    const textes = [
+      reponse.texte,
+      ...(lu.texteCorrection !== undefined ? [lu.texteCorrection] : []),
+    ];
+    for (const texteRelu of textes) {
+      const repli = lireJson(texteRelu, sortieSchema);
+      if (!repli.ok) continue;
       lu = lu.diagnostic
         ? { ok: true, valeur: repli.valeur, diagnostic: lu.diagnostic }
         : { ok: true, valeur: repli.valeur };
+      break;
     }
   }
   // Diagnostic de tout abandon : erreur de schéma de la 1re lecture + extrait borné de la réponse brute,
@@ -765,6 +794,12 @@ export async function strategeBrief(
     }),
     lectures: libelleBilan(bilan),
   });
+  const faqIgnoreesLues = faqIgnoreesRelevees();
+  if (faqIgnoreesLues.length > 0) {
+    diagnostic += `\nfaqPrevue : ${faqIgnoreesLues.length} question(s) ignorée(s) faute de correspondance : ${faqIgnoreesLues
+      .map((q) => q.slice(0, 80))
+      .join(" | ")}`;
+  }
   const avec = <R extends ResultatStrateg>(r: R): R =>
     r.verdict === "brief_pret" ? r : { ...r, diagnostic };
   if (!lu.ok) return avec({ verdict: "illisible", raison: `Brief illisible (${lu.raison})` });
@@ -818,14 +853,8 @@ export async function strategeBrief(
   }
   if (sansNotePlan) {
     // Sans note, la matière doit être réelle : au moins une page lue par le code (texte non vide)
-    // et au moins un fait à collecter. Sinon rien n'étaie le sujet : refus, sans réécrire l'angle.
-    if ((s.faitsACollecter ?? []).length === 0 && bilan.avecTexte > 0) {
-      const repris = faitsDepuisQuestions(s);
-      if (repris.length > 0) {
-        s = { ...s, faitsACollecter: repris };
-        diagnostic += `\nfaitsACollecter vide : ${repris.length} question(s) du brief reprise(s) comme faits à collecter`;
-      }
-    }
+    // et au moins un fait à collecter. Sinon rien n'étaie le sujet : refus, sans réécrire l'angle
+    // (jamais de fait tiré des questions du brief : cela masquerait un vrai refus).
     if (bilan.avecTexte === 0 || (s.faitsACollecter ?? []).length === 0) {
       return avec({
         verdict: "pas_de_matiere",
@@ -868,25 +897,6 @@ function libelleBilan(b: BilanLectures, faits?: number): string {
     `erreurs web_fetch : ${b.codesErreur.length}${codes.length > 0 ? ` (${codes.join(", ")})` : ""}`,
     ...(faits === undefined ? [] : [`faits à collecter : ${faits}`]),
   ].join(" ; ");
-}
-
-const DEBUT_QUESTION_FACTUELLE =
-  /^(quel|quelle|quels|quelles|combien|quand|a quel|a quelle|ou |qui |que dit|que prevoit|que prevoient|quelle est|quel est|depuis quand|jusqu a quand)/;
-
-/**
- * Dernier recours quand `faitsACollecter` est vide : les questions du brief qui demandent un fait
- * (« Quel… », « Combien… », « Quand… »), 20 au plus, 300 caractères au plus chacune.
- */
-function faitsDepuisQuestions(s: Sortie): string[] {
-  const vus = new Set<string>();
-  const faits: string[] = [];
-  for (const q of s.questions ?? []) {
-    const n = formeNormalisee(q.question);
-    if (!DEBUT_QUESTION_FACTUELLE.test(n) || vus.has(n)) continue;
-    vus.add(n);
-    faits.push(q.question);
-  }
-  return faits.slice(0, 20);
 }
 
 /**

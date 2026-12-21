@@ -248,7 +248,13 @@ export type LectureJson<T> =
       /** Présent seulement quand la 1re lecture a échoué et qu'une correction a rendu la valeur. */
       readonly diagnostic?: DiagnosticLecture;
     }
-  | { readonly ok: false; readonly raison: string; readonly diagnostic?: DiagnosticLecture };
+  | {
+      readonly ok: false;
+      readonly raison: string;
+      readonly diagnostic?: DiagnosticLecture;
+      /** Texte de la réponse de correction, quand une correction a eu lieu mais n'a pas été acceptée. */
+      readonly texteCorrection?: string;
+    };
 
 /** `{ diagnostic }` à étaler dans un résultat « illisible » : texte prêt pour `preuve`, ou rien. */
 export function diagnosticDe(lu: { readonly diagnostic?: DiagnosticLecture }): {
@@ -398,7 +404,7 @@ export async function lireJsonAvecUneCorrection<T>(
     return premiere;
   }
   const seconde = lireJson(correction.texte, schema);
-  if (!seconde.ok) return premiere;
+  if (!seconde.ok) return { ...premiere, texteCorrection: correction.texte };
   // Garde-fou par le code : la correction ne change pas un verdict déjà lisible dans la 1re réponse.
   const intangibles = options.champsIntangibles ?? [];
   if (intangibles.length > 0) {

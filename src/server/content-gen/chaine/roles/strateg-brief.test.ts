@@ -2,6 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { briefSchema } from "../../equipe/brief";
 import { CONSIGNE_EXEMPLES_RECENTS } from "./exemples-recents";
 import { CompteurCout, type AppelModele, type SourceLue } from "./commun";
+import { SYSTEM_COLLECTEUR, schemaSortieCollecteur } from "./collecteur-faits";
+import { SYSTEM_VERIFICATEUR, schemaSortieVerificateur } from "./verificateur-faits";
+import { SYSTEM_EXPERT, schemaSortieExpert } from "./expert-critique";
 import { META_TITLE_RULE } from "../../shared/titre-unique";
 import {
   EXEMPLE_JSON_STRATEG,
@@ -808,19 +811,57 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     expect(r2).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
   });
 
-  it("faits vides : signalé dans l'UNIQUE correction, puis repris des questions du brief (aucun appel de plus)", async () => {
+  it("faits vides : signalé dans l'UNIQUE correction, jamais repris des questions (pas_de_matiere)", async () => {
     const { appel, vus } = espion({ faitsACollecter: [] });
     const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
-    // 1 appel du rôle + 1 seule correction JSON.
+    // 1 appel du rôle + 1 seule correction JSON, aucun appel de plus.
     expect(vus).toHaveLength(2);
     expect(vus[1]!.user).toContain("faitsACollecter obligatoire");
+    expect(r).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
+    expect(r.verdict).not.toBe("brief_pret");
+  });
+
+  it("correction qui répare la forme mais garde les faits vides : pas_de_matiere, pas illisible", async () => {
+    let n = 0;
+    const appel: AppelModele = async () => {
+      n += 1;
+      // 1re réponse : hors forme ET faits vides ; correction : forme réparée, faits toujours vides.
+      const corps =
+        n === 1
+          ? { ...sortie({ faitsACollecter: [] }), champInconnu: 1 }
+          : sortie({ faitsACollecter: [] });
+      return { texte: JSON.stringify(corps), coutUsd: 0.3, sources };
+    };
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(n).toBe(2);
+    expect(r).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
+  });
+
+  it("faitsACollecter de 25 éléments dont un de 400 caractères : normalisé sans correction", async () => {
+    const faits = Array.from({ length: 25 }, (_, i) => `Fait n° ${i} à collecter`);
+    faits[0] = `${"mot ".repeat(100)}fin.`;
+    const { appel, vus } = espion({ faitsACollecter: faits });
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(vus).toHaveLength(1);
     expect(r.verdict).toBe("brief_pret");
     if (r.verdict === "brief_pret") {
-      expect(r.structure.faitsACollecter).toEqual([
-        "Quels justificatifs faut-il conserver ?",
-        "Combien de temps faut-il pour déployer ?",
-      ]);
+      expect(r.structure.faitsACollecter).toHaveLength(20);
+      expect(r.structure.faitsACollecter.every((f) => f.length <= 300)).toBe(true);
     }
+  });
+
+  it("normaliserFormeSortie : faqPrevue, question courte (< 15 car.) non appariée par sous-chaîne", () => {
+    const o = normaliserFormeSortie({
+      questions: [{ question: "Quel délai de paiement maximal ?" }, { question: "Quand ?" }],
+      // « délai » est contenu dans la 1re question mais fait moins de 15 caractères ;
+      // « quand » (question courte) est contenu dans le texte long : pas d'appariement non plus.
+      faqPrevue: [
+        "délai",
+        "Quand faut-il payer la facture du client ?",
+        "Quel délai de paiement maximal ?",
+      ],
+    }) as { faqPrevue: unknown };
+    expect(o.faqPrevue).toEqual([0]);
   });
 
   it("faits vides et aucune question factuelle : pas_de_matiere, diagnostic séparé", async () => {
@@ -1566,5 +1607,25 @@ describe("C27quater : réponse de la forme réelle vue en production", () => {
     const r = await strategeBrief(entree(), appel, new CompteurCout());
     expect(r.verdict).toBe("illisible");
     if (r.verdict === "illisible") expect(r.diagnostic).toContain("max_tokens (réponse TRONQUÉE");
+  });
+});
+
+describe("exemples JSON des prompts des autres rôles", () => {
+  const exempleDe = (system: string): unknown => {
+    const debut = system.indexOf("Exemple : ");
+    expect(debut).toBeGreaterThanOrEqual(0);
+    const fin = system.lastIndexOf("}");
+    return JSON.parse(system.slice(debut + "Exemple : ".length, fin + 1));
+  };
+  it("collecteur-faits, verificateur-faits et expert-critique : l'exemple respecte le schéma Zod", () => {
+    const cas: Array<[string, string, { safeParse: (v: unknown) => { success: boolean } }]> = [
+      ["collecteur", SYSTEM_COLLECTEUR, schemaSortieCollecteur],
+      ["verificateur", SYSTEM_VERIFICATEUR, schemaSortieVerificateur],
+      ["expert", SYSTEM_EXPERT, schemaSortieExpert],
+    ];
+    for (const [nom, system, schema] of cas) {
+      const r = schema.safeParse(exempleDe(system));
+      expect(r.success, nom).toBe(true);
+    }
   });
 });
