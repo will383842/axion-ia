@@ -17,6 +17,8 @@ import { FOUNDER } from "@/lib/brand";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 vi.mock("@/server/press/queries", () => ({
+  getPressGalleryImages: async () => [],
+  getPublishedPressMedia: async () => [],
   getPublishedPressReleases: async () => [
     {
       slug: "lancement-plateforme-axion-ia-2026",
@@ -31,6 +33,27 @@ vi.mock("@/server/press/queries", () => ({
       audience: "GENERAL",
     },
   ],
+}));
+vi.mock("next-intl/server", () => ({
+  getTranslations: async () => (cle: string) =>
+    ({
+      "press.sectionTitle": "Les statistiques de l'IA dans les entreprises",
+      "press.seeAll": "Voir tous les résultats",
+      "press.downloadData": "Télécharger les données (CSV)",
+      "press.sampleLabel": "réponses",
+    })[cle] ?? cle,
+}));
+vi.mock("@/lib/legal-identity", () => ({
+  resolveLegalIdentity: async () => ({
+    legalName: "AXION IA SAS",
+    rcsVille: "",
+    siren: "",
+    addressCity: "",
+  }),
+}));
+vi.mock("@/server/observatoire/snapshot", () => ({ readLatestSnapshot: async () => null }));
+vi.mock("@/server/press/media-coverage-queries", () => ({
+  getPublishedMediaCoverage: async () => [],
 }));
 vi.mock("@/components/forms/UnifiedContactForm", () => ({
   UnifiedContactForm: () => <form data-formulaire-presse />,
@@ -58,7 +81,7 @@ describe("Corps : classe du fait clé", () => {
 
 async function kit(): Promise<string> {
   const { CorpsKitMedia2027 } = await import("../CorpsKit");
-  return renderToStaticMarkup(CorpsKitMedia2027());
+  return renderToStaticMarkup(await CorpsKitMedia2027());
 }
 const texteDe = (html: string) =>
   html
@@ -334,5 +357,43 @@ describe("interrupteur et poids", () => {
     expect(src).toContain('pageNouvelle("presse", locale)');
     expect(src).toContain("notFound()");
     expect(src).not.toMatch(/^import[^;]*_v2027/m);
+  });
+});
+
+describe("allumage : tout ce que montrait l'ancienne salle est dans la nouvelle", () => {
+  it("portraits du fondateur téléchargeables (#4365), portrait officiel, bio, LinkedIn, mention", async () => {
+    const { PHOTOS_PRESSE_FONDATEUR } = await import("@/content/presse-photos-fondateur");
+    for (const html of [await salle(), await kit()]) {
+      for (const ph of PHOTOS_PRESSE_FONDATEUR) {
+        expect(html).toContain(`href="${ph.telechargement}"`);
+        expect(html).toContain(encodeURIComponent(ph.src));
+      }
+    }
+    const h = await salle();
+    expect(h).toContain(`href="${contenu.PORTE_PAROLE_PLUS.portraitFichier}"`);
+    expect(h).toContain(contenu.PORTE_PAROLE_PLUS.linkedinUrl);
+    expect(h).toContain("Après plus de trente ans");
+  });
+
+  it("formulaire de demande presse (provenance presse), ancre #presse-form, e-mail visible, filtres des communiqués", async () => {
+    const h = await salle();
+    expect(h).toContain("data-formulaire-presse");
+    expect(h).toContain('id="presse-form"');
+    expect(h).toContain("presse@axion-ia.com");
+    expect(h).toContain('name="region"');
+    expect(h).toContain('name="sector"');
+    expect(h).toContain('name="audience"');
+    expect(h).toContain('action="/fr/presse#communiques"');
+  });
+
+  it("étude, banque d'images, identité légale ; aucun délai de réponse ; jamais « Axion-IA » sans .com", async () => {
+    const h = await salle();
+    const t = texteDe(h).replace(/\s+/g, " ");
+    expect(h).toContain('id="observatoire"');
+    expect(h).toContain('id="banque-images"');
+    expect(t).toContain("Raison sociale");
+    expect(t).not.toMatch(/sous \d+\s?(h|heures?|jours?)|24\s?h|48\s?h|72\s?h|délai de réponse/i);
+    expect(t).not.toMatch(/Axion-IA(?!\.com)/);
+    expect(h).toContain("application/ld+json");
   });
 });

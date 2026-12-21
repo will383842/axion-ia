@@ -99,6 +99,7 @@ describe("interrupteur", () => {
       "sites-web",
       "sites-web-gabarit",
       "contact",
+      "presse",
       "appel",
       "faq",
       "faq-thematique",

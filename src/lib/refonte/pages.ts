@@ -63,7 +63,7 @@ export const REFONTE = {
     // Lots 4-5 (toutes éteintes) :
     methodologie: "ancienne",
     transparence: "ancienne",
-    presse: "ancienne",
+    presse: "nouvelle",
     comparatifs: "ancienne",
     "comparatif-fiche": "ancienne",
     observatoire: "ancienne",

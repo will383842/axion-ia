@@ -98,7 +98,8 @@ export default async function PressePage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   if (await pageNouvelle("presse", locale)) {
     const { CorpsPresse2027 } = await import("./_v2027/Corps");
-    return <CorpsPresse2027 />;
+    const { lireFiltres } = await import("./_v2027/SectionsPlus");
+    return <CorpsPresse2027 filtres={lireFiltres((await searchParams) ?? {})} />;
   }
   const loc = locale as Locale;
   const isFr = loc === "fr";

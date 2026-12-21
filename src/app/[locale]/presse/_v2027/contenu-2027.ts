@@ -415,3 +415,80 @@ export const APPEL_FINAL_KIT = {
   titre: { avant: "Besoin des faits ", accent: "à citer", apres: " ?" },
   appui: "La salle de presse réunit les faits, les communiqués datés et le porte-parole.",
 } as const;
+
+// ── Reprises de l'ancienne salle de presse (allumage, 21/12/2026) ────────────────────────────────────────────────────
+// Tout ce que montrait l'ancienne page et que la maquette n'avait pas : filtres des communiqués, PDF, identité légale,
+// bio et coordonnées du porte-parole, étude, retombées, banque d'images, formulaire. Aucun délai de réponse affiché.
+
+export const FILTRES = {
+  titre: "Filtrer les communiqués",
+  region: "Région",
+  secteur: "Secteur",
+  audience: "Audience",
+  toutesRegions: "Toutes les régions",
+  tousSecteurs: "Tous les secteurs",
+  toutesAudiences: "Toutes",
+  audienceGenerale: "Grand public",
+  audienceFondateur: "Fondateur",
+  appliquer: "Appliquer",
+  reinitialiser: "Réinitialiser",
+  aucunResultat: "Aucun communiqué ne correspond à ce filtre.",
+} as const;
+export const TELECHARGER_PDF = "Télécharger le PDF";
+
+export const FAITS_LEGAUX = {
+  titre: "Identité légale",
+  raisonSociale: "Raison sociale",
+  immatriculation: "Immatriculation",
+  siren: "SIREN",
+  siege: "Siège social",
+} as const;
+
+export const PORTE_PAROLE_PLUS = {
+  bioTitre: "Biographie courte",
+  langues: "Langues d’interview",
+  expertise: "Domaines d’expertise",
+  linkedin: "LinkedIn",
+  linkedinUrl: "https://www.linkedin.com/in/williamsjullin/",
+  telecharger: "Télécharger le portrait",
+  portraitFichier: "/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg",
+  mention: "Portrait en haute résolution, libre pour un usage éditorial de presse.",
+  langueCodes: ["FR", "EN"],
+  expertises: [
+    "IA opérationnelle",
+    "Mise en place de l’IA en entreprise",
+    "Méthode d’audit IA",
+    "Chiffrage des coûts de l’IA",
+    "Souveraineté des données en Europe",
+  ],
+} as const;
+
+export const ETUDE = {
+  surtitre: "Étude Axion-IA.com",
+  description:
+    "Axion-IA.com mène l’Observatoire de l’IA dans les entreprises en France, une étude indépendante en données ouvertes (CC BY 4.0) sur la maturité, les usages, les budgets et les freins à l’IA. Les résultats chiffrés sont publiés au fil de l’enquête, une fois l’échantillon significatif.",
+  echantillon: "Sur un échantillon de",
+} as const;
+
+export const COUVERTURE = {
+  titre: { avant: "Retombées ", accent: "presse", apres: " récentes" },
+  lire: "Lire l’article",
+} as const;
+
+export const BANQUE = {
+  titre: { avant: "La banque d’", accent: "images", apres: " Axion-IA.com" },
+  texte:
+    "Visuels sous licence CC BY 4.0, avec la mention « © Axion-IA.com — axion-ia.com ». Hors logos et images à droits réservés.",
+  bouton: "Voir la galerie",
+} as const;
+
+export const DOCUMENTS_KIT = {
+  titre: { avant: "Documents du ", accent: "kit", apres: " média" },
+} as const;
+
+export const FORMULAIRE_SALLE = {
+  titre: { avant: "Envoyer une ", accent: "demande presse" },
+  appui:
+    "Interview, kit média, citation, podcast, vérification d’un fait : décrivez votre demande, nous vous répondons par e-mail.",
+  objet: "Demande presse — Axion-IA.com",
+} as const;
