@@ -1028,7 +1028,7 @@
 .p27 .bl-pg--cur {
   background: var(--color-mocha);
   border-color: var(--color-mocha);
-  color: var(--color-ivoire, #faf8f3);
+  color: var(--color-bg);
 }
 .p27 .bl-pg-sep {
   padding: 0 var(--s-1);
