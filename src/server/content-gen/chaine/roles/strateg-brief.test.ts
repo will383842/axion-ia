@@ -1140,8 +1140,7 @@ describe("strategeBrief : situations du catalogue (plan-situations)", () => {
     const user = await promptDe(plan({ situations: "Un cabinet relance ses devis chaque lundi." }));
     expect(user).toContain("plan-situations");
     expect(user).toContain("Un cabinet relance ses devis chaque lundi.");
-    expect(user).toContain("illustrer le gain dans l'angle et le plan");
-    expect(user).not.toContain("nommer le gain dans le metaTitre");
+    expect(user).toContain("nommer le gain dans le metaTitre");
   });
 
   it("sans situations : aucun bloc plan-situations", async () => {

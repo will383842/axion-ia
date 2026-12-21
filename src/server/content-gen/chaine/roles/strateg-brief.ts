@@ -334,7 +334,7 @@ function blocsPlan(c: ContextePlan365): string[] {
   }
   if (c.situations?.trim()) {
     blocs.push(
-      "Situations concrètes liées au sujet : à utiliser pour illustrer le gain dans l'angle et le plan (au plus une) ; jamais de chiffre inventé.",
+      "Situations concrètes liées au sujet : à utiliser pour nommer le gain dans le metaTitre ; jamais de chiffre inventé.",
       encadrerDonnees("plan-situations", c.situations.trim()),
     );
   }
