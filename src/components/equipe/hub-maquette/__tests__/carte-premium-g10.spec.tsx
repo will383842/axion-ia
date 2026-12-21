@@ -293,6 +293,8 @@ describe("CarteHub G10 : carte premium et outre-mer", () => {
       container.querySelector(`.om .reu[data-code="${code}"]`)!.className.split(" ");
     expect(classes("974")).toEqual(["reu", "avec"]);
     expect(classes("971")).toEqual(["reu"]);
-    expect(container.querySelectorAll(".carte > svg.fr path")).toHaveLength(1);
+    // Un seul dessin de fond (celui de la carte unique : contour + trame de la même silhouette).
+    expect(container.querySelectorAll(".carte > svg.fr")).toHaveLength(1);
+    expect(container.querySelectorAll(".carte > svg.fr path")).toHaveLength(2);
   });
 });
