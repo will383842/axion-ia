@@ -130,10 +130,6 @@ export async function correctRefutedClaimsInPlace(args: {
   }
 }
 
-/** Raison lisible posée sur le job quand la vérification des faits ne peut pas tourner. */
-export const RAISON_FACT_CHECK_INDISPONIBLE =
-  "Vérification des faits indisponible (clé Perplexity absente) : validation humaine requise, contenu non vérifié.";
-
 function perplexityCleDisponible(): boolean {
   return (process.env["PERPLEXITY_API_KEY"] ?? "").trim() !== "";
 }
@@ -253,20 +249,15 @@ async function processJob(job: Job<FactCheckJobPayload>): Promise<void> {
     return;
   }
 
-  // Clé Perplexity absente : aucun appel réseau, aucun échec en boucle. Le contenu n'est JAMAIS
-  // marqué vérifié (`factCheckScore` reste null, aucune ligne `FactCheckClaim`) ; le job passe en
-  // `quarantined_factcheck` avec une raison lisible, donc il reste à valider par un humain. Rien
-  // n'est désindexé (décision « corriger plutôt que désindexer » inchangée). Ni migration, ni
-  // nouvelle variable : statut et champ existants.
+  // Clé Perplexity absente : aucun appel réseau, aucune erreur levée (donc aucune relance).
+  // Le contenu n'est JAMAIS marqué vérifié (`factCheckScore` reste null, aucune ligne
+  // `FactCheckClaim`). Ce worker tourne APRÈS publication : le job est déjà `published` et
+  // l'article reste en ligne ; on ne touche donc ni à son statut ni à aucun autre champ, sinon
+  // badge d'échecs, rapport hebdo, anti-redite par secteur et mesures le verraient « bloqué ».
+  // Seul le journal garde la trace.
   if (!perplexityCleDisponible()) {
-    await prisma.contentGenJob
-      .update({
-        where: { id: contentGenJobId },
-        data: { status: "quarantined_factcheck", errorMessage: RAISON_FACT_CHECK_INDISPONIBLE },
-      })
-      .catch(() => undefined);
     console.warn(
-      `[fact-check] article=${articleId} : ${claims.length} claim(s) NON vérifié(s), clé Perplexity absente → validation humaine requise (aucun appel, aucune relance)`,
+      `[fact-check] article=${articleId} : ${claims.length} claim(s) NON vérifié(s), clé Perplexity absente → aucun appel, aucune relance, statut du job inchangé`,
     );
     return;
   }

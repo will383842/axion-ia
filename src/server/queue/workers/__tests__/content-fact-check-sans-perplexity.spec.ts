@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * Ancien fact-check sans clé Perplexity : aucun appel réseau, aucune relance,
- * contenu jamais marqué vérifié, raison lisible posée sur le job.
+ * contenu jamais marqué vérifié, statut du job (déjà publié) inchangé.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -72,10 +72,11 @@ describe("fact-check sans clé Perplexity", () => {
   });
 
   it.each([undefined, "", "   "])(
-    "clé %j : aucun appel, non vérifié, raison posée, pas d'échec",
+    "clé %j : aucun appel, non vérifié, statut du job inchangé, pas d'échec",
     async (v) => {
       if (v === undefined) delete process.env["PERPLEXITY_API_KEY"];
       else process.env["PERPLEXITY_API_KEY"] = v;
+      const avertissement = vi.spyOn(console, "warn").mockImplementation(() => undefined);
       const m = await import("../content-fact-check-worker");
       m.startFactCheckWorker();
       await expect(
@@ -86,15 +87,10 @@ describe("fact-check sans clé Perplexity", () => {
       // jamais marqué vérifié : aucun score écrit, aucun claim persisté
       expect(h.articleUpdate).not.toHaveBeenCalled();
       expect(h.claimCreate).not.toHaveBeenCalled();
-      expect(h.jobUpdate).toHaveBeenCalledTimes(1);
-      expect(h.jobUpdate).toHaveBeenCalledWith({
-        where: { id: "j1" },
-        data: {
-          status: "quarantined_factcheck",
-          errorMessage: m.RAISON_FACT_CHECK_INDISPONIBLE,
-        },
-      });
-      expect(m.RAISON_FACT_CHECK_INDISPONIBLE).toMatch(/Vérification des faits indisponible/);
+      // le job est déjà publié : aucun update, donc ni statut ni errorMessage modifiés
+      expect(h.jobUpdate).not.toHaveBeenCalled();
+      expect(avertissement).toHaveBeenCalledTimes(1);
+      expect(String(avertissement.mock.calls[0]?.[0])).toMatch(/clé Perplexity absente/);
     },
   );
 
