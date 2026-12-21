@@ -29,6 +29,9 @@ const LIBELLE_TYPE: Readonly<Record<string, string>> = {
   faq: "Question",
 };
 
+/** Densité de la maquette 29 : six cartes ; les autres publications restent en liens dans un repli. */
+const NB_CARTES_RECENTES = 6;
+
 /** Hub des ressources v2027 : corps serveur ; la liste des publications est celle de la base (ISR 1 h). */
 export async function CorpsRessources2027() {
   const entries = await listPublicEntriesForFeed("fr");
@@ -169,7 +172,7 @@ export async function CorpsRessources2027() {
 
             aria-label="Les dernières publications"
           >
-            {entries.map((e) => (
+            {entries.slice(0, NB_CARTES_RECENTES).map((e) => (
               <li key={e.entryId}>
                 <span className="gr-meta">
                   <span className="gr-typ">
@@ -191,6 +194,20 @@ export async function CorpsRessources2027() {
             ))}
           </ul>
         )}
+        {entries.length > NB_CARTES_RECENTES ? (
+          <details className="gr-suite">
+            <summary>Toutes les publications ({entries.length})</summary>
+            <ul className="gr-suite-liste">
+              {entries.slice(NB_CARTES_RECENTES).map((e) => (
+                <li key={e.entryId}>
+                  <Link href={`/fr${e.url}`} prefetch={false}>
+                    {e.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
         <p className="gr-rss">
           <Link className="gr-lf" href="/fr/ressources/feed.json" prefetch={false}>
             <Picto2027 nom="rss" /> Flux JSON

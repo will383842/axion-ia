@@ -761,3 +761,29 @@ body:has(.p27[data-page="contact"]) .pd-pied {
   content-visibility: visible;
   contain: none;
 }
+
+/* FAQ : signe « + » (« − » ouverte), comme la maquette 30 ; le groupe « Plus de questions » n'en porte pas. */
+.p27 .cr-faq-g .p27-faq details:not(.p27-faq-autres) > summary {
+  list-style: none;
+  gap: var(--s-2);
+  justify-content: space-between;
+}
+.p27 .cr-faq-g .p27-faq details:not(.p27-faq-autres) > summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .cr-faq-g .p27-faq details:not(.p27-faq-autres) > summary::after {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--color-terracotta-deep);
+  border-radius: 50%;
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+  line-height: 1;
+}
+.p27 .cr-faq-g .p27-faq details[open]:not(.p27-faq-autres) > summary::after {
+  content: "\2212";
+}
