@@ -63,10 +63,11 @@ beforeEach(() => {
 });
 
 describe("page de contact : avatar selon l'interrupteur du logo", () => {
-  it("allumé : l'avatar porte l'adresse avec le marqueur l2", async () => {
+  it("allumé : l'avatar est la vignette 256, toujours sans logo ni marqueur l2", async () => {
     etat.logo = true;
     const html = await rendre();
-    expect(html).toMatch(/\/equipe\/photo\/camille-lyon-[a-z]+-axion-ia-[a-f0-9]{8}-l2-256\.webp/);
+    expect(html).toMatch(/\/equipe\/photo\/camille-lyon-[a-z]+-axion-ia-[a-f0-9]{8}-256\.webp/);
+    expect(html).not.toContain("-l2-256");
   });
 
   it("éteint : l'avatar garde l'adresse d'avant, sans marqueur", async () => {

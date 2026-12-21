@@ -53,6 +53,15 @@ import { checkRssSimilarity } from "../quality/plagiarism";
 import { sanitizeContentGenHtmlSansH1 } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import { generateAvecRelance } from "../shared/relance-sortie";
+import {
+  CONSIGNE_APPORTS_ACTUALITE,
+  bilanApports,
+  garantirReponseSousH1,
+  normaliserMetaTitreActualite,
+  porteQualiteActive,
+  retirerMarkdownTitre,
+  retirerResidusMarkdownCorps,
+} from "./blog-from-rss-porte";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
 import { consigneDePasse, regleTitreActuel } from "./consigne-passe";
@@ -267,6 +276,10 @@ export const blogFromRssGenerator: Generator = {
         ? `\n\n## Retour qualité passe précédente\n${retourDePasse}\nCorrige impérativement ces points.${regleTitreActuel(input)}`
         : "";
 
+      // Drapeau éteint : le générateur reste ce qu'il était (aucune consigne, aucune retouche, aucune exigence d'apports).
+      const consignePorte = porteQualiteActive()
+        ? `\n${CONSIGNE_APPORTS_ACTUALITE}\nLe corps commence par un paragraphe <p> de 25 à 50 mots qui répond directement au titre (jamais une accroche de 2 ou 3 mots). Aucun Markdown (\`**\`, \`#\`) : uniquement du HTML.`
+        : "";
       const userPrompt = `Génère un article d'actualité Axion-IA sur le sujet : "${safeTopic}".
 Intent : ${safeIntent}.
 Audience cible : ${safeAudienceSize}.
@@ -278,7 +291,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
 Pour le paragraphe final sur l'impact uniquement, ${consigneAngle(input.jobId)}
 L'introduction reste centrée sur l'information elle-même.
 ${consigneJourneeIA(topic, input.primaryKeyword, ...(input.secondaryKeywords ?? []), input.rssItemTitle, input.rssItemSummary)}
-${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)}${blocContenuUtileGuide("questions")}
+${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)}${blocContenuUtileGuide("questions")}${consignePorte}
 ## Avis d'expert
 "expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
 ## Output attendu (JSON)
@@ -330,6 +343,17 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
       }
 
       if (!parsed) continue;
+
+      // Porte qualité à la source : metaTitle 40-49 sans Markdown, réponse directe en texte brut,
+      // aucun résidu Markdown dans le corps. Le contrôle metaTitle ci-dessous juge la valeur normalisée.
+      if (porteQualiteActive()) {
+        parsed = {
+          ...parsed,
+          metaTitle: normaliserMetaTitreActualite(parsed.metaTitle ?? "", parsed.title ?? ""),
+          directAnswer: retirerMarkdownTitre(parsed.directAnswer ?? ""),
+          bodyHtml: retirerResidusMarkdownCorps(parsed.bodyHtml ?? ""),
+        };
+      }
 
       // P1-2 — Gate keyword dans H1 (articles actualité : topic = rssItemTitle ?? primaryKeyword).
       if (input.primaryKeyword) {
@@ -406,12 +430,18 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
       const h2Manquants = h2ObligatoiresManquants(parsed.bodyHtml ?? "");
 
       const sourceNommee = sourceNommeeDansTexte(bodyText, input.rssSourceName);
+      // B07 à la source : deux apports détectables (dont un chiffre sourcé ou un angle français).
+      // Drapeau éteint : exigence d'apports non posée (conforme d'office).
+      const apports = porteQualiteActive()
+        ? bilanApports(parsed.bodyHtml ?? "")
+        : { types: [] as ReadonlyArray<"A" | "B" | "C">, conforme: true };
 
       if (
         qualityScore >= QUALITY_THRESHOLD &&
         rssSim.passed &&
         h2Manquants.length === 0 &&
-        !sourceNommee
+        !sourceNommee &&
+        apports.conforme
       ) {
         await logStep(
           input.jobId,
@@ -452,6 +482,11 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
           `sous-titres <h2> obligatoires absents : ${h2Manquants.map((h) => `« ${h} »`).join(", ")} (intitulés exacts, en fin d'article)`,
         );
       }
+      if (!apports.conforme) {
+        issues.push(
+          `apports originaux insuffisants (détectés : ${apports.types.join(", ") || "aucun"}) : il faut un « Exemple type : » avec l'effectif ET un paragraphe d'au moins 30 mots qui cite AI Act / droit du travail / CSE / code du travail`,
+        );
+      }
       if (wordCount < 400) issues.push(`contenu trop court (${wordCount} mots, minimum 400)`);
       // Longueur titre/meta hors cible = points SEO perdus (scoreTitle,
       // scoreMetaDescription 140-160). Feedback pour correction à l'itération suivante.
@@ -488,7 +523,12 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
       throw new Error("blog-from-rss: aucun output valide après quality loop");
     }
 
-    parsed = { ...parsed, bodyHtml: sanitizeContentGenHtmlSansH1(parsed.bodyHtml ?? "") };
+    const bodySanitise = sanitizeContentGenHtmlSansH1(parsed.bodyHtml ?? "");
+    parsed = {
+      ...parsed,
+      // Le modèle peut remettre du Markdown à la 2e passe : retiré après la sanitisation.
+      bodyHtml: porteQualiteActive() ? retirerResidusMarkdownCorps(bodySanitise) : bodySanitise,
+    };
     // Mesuré AVANT l'ajout des sources d'autorité et des liens internes : leurs libellés peuvent
     // porter le nom du flux (« Google », « OpenAI ») sans que l'article cite sa source.
     const sourceNommeeFinale = sourceNommeeDansTexte(
@@ -506,6 +546,15 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
       parsed = {
         ...parsed,
         bodyHtml: injectInternalLinks(parsed.bodyHtml, input.primaryKeyword ?? topic),
+      };
+    }
+
+    // B11c à la source : en DERNIER, pour que la réponse reste le premier bloc du corps.
+    if (porteQualiteActive()) {
+      parsed = {
+        ...parsed,
+        bodyHtml: garantirReponseSousH1(parsed.bodyHtml, parsed.directAnswer ?? ""),
+        metaTitle: normaliserMetaTitreActualite(parsed.metaTitle ?? "", parsed.title ?? ""),
       };
     }
 

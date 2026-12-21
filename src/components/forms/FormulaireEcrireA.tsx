@@ -24,7 +24,6 @@ import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import type { IssueEquipe } from "@/lib/equipe/reussite-client";
 import {
   mentionTransmission,
-  motRappele,
   scinderNom,
   validerEcrireA,
   type Erreurs,
@@ -248,7 +247,8 @@ export function FormulaireEcrireA({
           className="accent-terracotta mt-1 h-5 w-5 shrink-0"
         />
         <span>
-          Je souhaite, si possible, être {motRappele(accord)} par {prenom}
+          J&apos;accepte d&apos;être rappelé(e) par {prenom} ou par Axion-IA.com au sujet de cette
+          demande.
         </span>
       </label>
       <Champ id="ecrire-message" label="Votre message" requis erreur={erreurs.message}>

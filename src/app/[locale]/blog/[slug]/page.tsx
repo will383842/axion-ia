@@ -28,6 +28,7 @@ import { LiensCommerciaux } from "@/components/sections/LiensCommerciaux";
 import { QualiopiContentBadge } from "@/components/qualiopi/QualiopiContentBadge";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
 import { AnswerCard } from "@/components/marketing/AnswerCard";
+import { reponseDejaDansCorps } from "@/lib/blog/reponse-directe-doublon";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { AuthorByline } from "@/components/knowledge/public/AuthorByline";
 import { resoudreImagePartageArticle } from "@/lib/seo/og-image-article";
@@ -586,6 +587,9 @@ export default async function BlogArticle({ params }: Props) {
     view.directAnswer ??
     deriveTldr(view.excerpt === view.metaDescription ? null : view.excerpt, view.body);
   const tldrText = rawTldr ? collapsePriceProseDuplicates(resolvePriceTokens(rawTldr, loc)) : null;
+  // La réponse directe est déjà le premier <p> du corps (garantirReponseSousH1) : pas de doublon.
+  // essentiel / tldr restent alimentés par tldrText ; seul AnswerCard est masqué.
+  const reponseDansCorps = isDbHtml && reponseDejaDansCorps(view.body, view.directAnswer, tldrText);
 
   // V-14 sprint UX 2026-05-22 — Articles connexes : DB+FS merge via helper.
   // Auparavant FS uniquement (3 articles hardcodés) → maintenant inclut articles
@@ -923,7 +927,7 @@ export default async function BlogArticle({ params }: Props) {
         </div>
 
         <div className="min-w-0 lg:col-start-2 lg:row-start-1">
-          {tldrText ? (
+          {tldrText && !reponseDansCorps ? (
             <Section spacing="compact">
               <Container className="max-w-3xl">
                 <AnswerCard locale={loc}>{tldrText}</AnswerCard>

@@ -99,7 +99,7 @@ function CarteOffre({
         className={cx("pa-btn", perso && "contour", classeEvenementPartenaire(o.id, place))}
         href={o.lien}
         target="_blank"
-        rel="sponsored noopener"
+        rel="sponsored nofollow noopener"
         aria-label={`${libelle}, ${o.nom} (nouvel onglet, lien de parrainage)`}
       >
         {libelle}

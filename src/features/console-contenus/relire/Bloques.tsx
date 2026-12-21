@@ -52,6 +52,7 @@ export function Bloques({
                   bloque
                   motif={`note sous le seuil de ${seuil}/100`}
                 />
+                {f.retenuePorte ? <p className="cc-relire-porte">{f.retenuePorte}</p> : null}
               </div>
               <div className="cc-act">
                 <Link

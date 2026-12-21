@@ -16,6 +16,7 @@ import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
 import { WILLIAMS_PARCOURS } from "@/content/equipe/williams";
 import { PICTOS_PRESTATIONS_HUB, PRESTATIONS_HUB } from "./prestations-hub";
 import { PHRASE_CONFIANCE_DIRIGEANT } from "../BlocQuiDirige";
+import { altPortrait } from "@/lib/equipe/reponse-courte";
 import { libelleRole, paletteCarte } from "../libelle-role";
 import { TravailEquipe } from "../TravailEquipe";
 import { Fleche, Marque, Picto, ROLE_DE, Visage, decouperTitre } from "./roles";
@@ -316,7 +317,11 @@ export function CartePersonne({
         <Visage
           fiche={fiche}
           rang={rang}
-          alt={[fiche.nom, fiche.fonction, fiche.ville].filter(Boolean).join(", ")}
+          alt={
+            fiche.categorie === "apporteur"
+              ? altPortrait(fiche)
+              : [fiche.nom, fiche.fonction, fiche.ville].filter(Boolean).join(", ")
+          }
         />
       </div>
       <Titre className="pn">{fiche.nom}</Titre>
@@ -380,7 +385,9 @@ export function SectionPersonnes({
   );
   const joindre = (
     <aside className="pc-join" key="join">
-      <p className="ct">Vous connaissez des dirigeants de TPE ou de PME ?</p>
+      <p className="ct">
+        Vous connaissez des dirigeants de TPE, PME, ETI, associations ou fédérations ?
+      </p>
       <LienHub className="btn" href={lienJoindre.href}>
         {lienJoindre.libelle} <Fleche />
       </LienHub>
@@ -460,7 +467,10 @@ export function SectionPersonnes({
 
 /* ───────────── 4. Direction ───────────── */
 
-export function SectionDirection() {
+/** Ligne neutre du bloc « Qui dirige » du hub (jamais sur les fiches de villes). */
+export const LIGNE_SIEGE_HUB = "Siège à Grenoble, interventions partout en France";
+
+export function SectionDirection({ avecSiege = false }: { avecSiege?: boolean } = {}) {
   const [b1, b2] = WILLIAMS_PARCOURS.blocs;
   return (
     <section className="dir" aria-labelledby="t-dir">
@@ -491,6 +501,7 @@ export function SectionDirection() {
             {b1.titre} {b2.titre}
           </p>
           <p className="l2">{PHRASE_CONFIANCE_DIRIGEANT}</p>
+          {avecSiege ? <p className="siege">{LIGNE_SIEGE_HUB}</p> : null}
           <div className="btns dk">
             <Link
               className="btn btn-p"
