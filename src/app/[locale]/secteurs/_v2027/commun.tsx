@@ -147,10 +147,12 @@ export function CarteTache({
       <h3>{titre}</h3>
       <p className="av">
         <b>Avant</b>
+        {" "}
         <span>{avant}</span>
       </p>
       <p className="ap">
         <b>Avec l’IA</b>
+        {" "}
         <span>{apres}</span>
       </p>
       {lien ? (

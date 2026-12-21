@@ -150,6 +150,7 @@ export function CarteTache({
       </details>
       <p className="ap">
         <b>Avec l’IA</b>
+        {" "}
         <span>
           <T>{apres}</T>
         </span>

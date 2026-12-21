@@ -237,10 +237,12 @@ function CorpsPage({ p }: { p: PagePour }) {
                 <h3>{t.titre}</h3>
                 <p className="av">
                   <b>Avant</b>
+                  {" "}
                   <span>{t.avant}</span>
                 </p>
                 <p className="ap">
                   <b>Avec l’IA</b>
+                  {" "}
                   <span>{t.apres}</span>
                 </p>
                 <p className="gf pc-seul">
