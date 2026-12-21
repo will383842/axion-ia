@@ -30,9 +30,9 @@ describe("promesse de recontact : une phrase VRAIE, sans délai chiffré", () =>
     }
   });
 
-  it("la visio est une possibilité, plus une étape", () => {
+  it("aucune visio n'est proposée", () => {
     const e = etapesMiseEnRelation("Camille", "f", true);
-    expect(e[0].texte).toContain("Vous pouvez aussi réserver une visio");
+    expect(e[0].texte).not.toMatch(/visio/);
     expect(e.map((x) => x.titre).join(" ")).not.toMatch(/visio/);
   });
 

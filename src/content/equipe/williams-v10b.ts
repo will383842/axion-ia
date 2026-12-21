@@ -7,14 +7,14 @@ export const RUBAN_OFFRES = [
   "Formation",
   "Intégration",
   "Coaching",
-  "Diagnostic IA",
+  "Audit IA",
   "Automatisation",
 ] as const;
 export const RUBAN_LIEUX = [
   "Partout en France",
   "Données dans l’UE",
   "Start-up française",
-  "TPE et PME",
+  "TPE, PME, ETI, associations",
   "Tous métiers",
 ] as const;
 

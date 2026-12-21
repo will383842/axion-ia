@@ -20,6 +20,7 @@ const BASE = {
   departement: "Rhône",
   besoin: "gagner du temps sur les devis",
   limite: "jeudi 17 décembre, 18 h",
+  rappelSouhaite: true,
   dateFin: "14 février 2027",
   appelLe: "17 décembre à 14 h 20",
   dateDeclaration: "17 décembre",
@@ -81,6 +82,16 @@ describe("textes exacts : l'apporteur", () => {
     expect(t).not.toContain("Il vous reste");
   });
 
+  it("A1 sans accord de rappel : la phrase « a accepté d'être rappelée » est absente", async () => {
+    for (const extra of [{ rappelSouhaite: false }, { rappelSouhaite: undefined }]) {
+      const t = plat((await rendre(A.a1, extra)).text);
+      expect(t).not.toContain("a accepté d'être rappelée");
+      expect(t).toContain(
+        "Atelier Démo (menuiserie, Rhône) n'a pas demandé à être rappelée par téléphone.",
+      );
+    }
+  });
+
   it("A2", async () => {
     const r = await rendre(A.a2);
     expect(r.subject).toBe("L'offre pour Atelier Démo se termine jeudi 17 décembre, 18 h");
@@ -111,11 +122,11 @@ describe("textes exacts : l'apporteur", () => {
     );
   });
 
-  it("A6 : élision dans l'objet, phrase des 7 jours", async () => {
+  it("A6 : élision dans l'objet, aucun délai posé", async () => {
     const r = await rendre(A.a6);
     expect(r.subject).toBe("Axion-IA.com s'occupe d'Atelier Démo");
     expect(plat(r.text)).toContain(
-      "Le délai pour Atelier Démo est terminé. Axion-IA.com s'occupe de la demande. Ce n'est pas une sanction, et vos autres entreprises ne sont pas touchées. Vous aviez parlé au client ? Répondez à cet e-mail dans les 7 jours.",
+      "Le délai pour Atelier Démo est terminé. Axion-IA.com s'occupe de la demande. Ce n'est pas une sanction, et vos autres entreprises ne sont pas touchées. Vous aviez parlé au client à temps ? Répondez à cet e-mail.",
     );
     expect((await rendre(A.a6, { entreprise: "Maison Démo" })).subject).toBe(
       "Axion-IA.com s'occupe de Maison Démo",

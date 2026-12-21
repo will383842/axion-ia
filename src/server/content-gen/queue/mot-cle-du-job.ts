@@ -14,7 +14,7 @@ import { contexteDuBrouillon } from "./contexte-brouillon";
  * Types dont la sortie porte un VRAI mot-clé. Ailleurs `output.primaryKeyword` est le titre imposé
  * (blog_from_title), la question (qa_derived) ou le sujet (actualités, comparatifs…) : jamais jugé.
  */
-const TYPES_MOT_CLE_EN_SORTIE: ReadonlySet<string> = new Set([
+export const TYPES_MOT_CLE_EN_SORTIE: ReadonlySet<string> = new Set([
   "blog_article",
   "blog_from_keywords",
   "guide_pilier",

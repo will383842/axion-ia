@@ -1069,6 +1069,20 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: [...securityHeaders, ...cdnHeaders] },
+      // Photos du fondateur cachées de Google (décision du 21/12/2026, règle par préfixe dans
+      // `src/content/galerie/photos-fondateur-hors-google.ts`) : `noindex` sur leurs fichiers
+      // statiques, SANS `Disallow` dans robots.txt (Google doit lire l'en-tête). Placées
+      // APRÈS `/:path*` : même clé, la dernière règle gagne pour `X-Robots-Tag`.
+      {
+        source: "/images/:fichier(axion-ia-williams-jullin-.*)",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+      // Le même fichier re-servi par l'optimiseur : `/_next/image?url=/images/axion-ia-williams-jullin-…`.
+      {
+        source: "/_next/image",
+        has: [{ type: "query", key: "url", value: ".*axion-ia-williams-jullin-.*" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
       // X-Frame-Options: DENY partout SAUF la route d'embed widget
       // `/[locale]/carrieres/widget` (qui doit être framable sur sites tiers).
       // Le lookahead négatif `(?:/|$)` après `widget` n'exclut PAS

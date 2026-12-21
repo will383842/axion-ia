@@ -8,6 +8,8 @@ const lecture = vi.hoisted(() => ({
   echecRecents: false,
   nouvelArrivantAllume: true,
   lus: 0,
+  provisoires: [] as unknown[],
+  echecProvisoires: false,
 }));
 
 vi.mock("next/cache", () => ({
@@ -26,6 +28,12 @@ vi.mock("../collaborateurs", () => ({
   },
 }));
 
+vi.mock("../provisoire-lecture", () => ({
+  listPointsProvisoires: async () => {
+    if (lecture.echecProvisoires) throw new Error("base indisponible");
+    return lecture.provisoires;
+  },
+}));
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: { nouvelArrivant: "equipe.nouvel_arrivant" },
   // Seul `equipe.nouvel_arrivant` est piloté ici ; tout autre interrupteur reste éteint.
@@ -55,6 +63,8 @@ describe("lireCarteCollaborateurs : source unique de la carte", () => {
     lecture.echecRecents = false;
     lecture.nouvelArrivantAllume = true;
     lecture.lus = 0;
+    lecture.provisoires = [];
+    lecture.echecProvisoires = false;
     lecture.points = [
       point({
         slug: "alice",
@@ -133,5 +143,34 @@ describe("lireCarteCollaborateurs : source unique de la carte", () => {
     const { fiches } = await lireCarteCollaborateurs();
     expect(fiches.length).toBeGreaterThan(0);
     expect(fiches.some((f) => f.nouvelArrivant)).toBe(false);
+  });
+
+  it("page provisoire visible : son point est sur la France et sur son département, au département sans ville", async () => {
+    lecture.provisoires = [
+      point({
+        slug: "lea-lyon",
+        firstName: "Léa",
+        departmentCode: "69",
+        afficherVille: false,
+        citySlug: null,
+        locationLabel: null,
+      }),
+    ];
+    const france = await lireCarteCollaborateurs();
+    const dep = await lireCarteCollaborateurs({ departement: "69" });
+    expect(france.fiches.map((f) => f.slug)).toContain("lea-lyon");
+    expect(dep.fiches.map((f) => f.slug)).toContain("lea-lyon");
+    expect(dep.fiches.find((f) => f.slug === "lea-lyon")?.ville ?? "").toBe("");
+  });
+
+  it("interrupteurs éteints (lecture []) : la carte est celle d'aujourd'hui", async () => {
+    const { fiches } = await lireCarteCollaborateurs();
+    expect(fiches.map((f) => f.slug)).not.toContain("lea-lyon");
+  });
+
+  it("lecture des provisoires en échec : les fiches publiées restent sur la carte", async () => {
+    lecture.echecProvisoires = true;
+    const { fiches } = await lireCarteCollaborateurs();
+    expect(fiches.map((f) => f.slug)).toEqual(expect.arrayContaining(["alice", "bruno", "chloe"]));
   });
 });

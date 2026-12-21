@@ -16,6 +16,7 @@ import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { lienDiagnostic, remplacerJetons } from "@/content/journee-ia-commun";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { buildProductMetadata } from "@/lib/seo";
 
 import {
@@ -39,6 +40,12 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("cartographie", locale)) {
+    return avecApercu(
+      "cartographie",
+      await (await import("./_v2027/meta-2027")).metaCartographie2027(),
+    );
+  }
   return buildProductMetadata({
     locale,
     path: PATH,
@@ -59,6 +66,10 @@ export default async function CartographiePage({ params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
   if (locale !== "fr") permanentRedirect(`/fr${PATH}`);
   setRequestLocale(locale);
+  if (await pageNouvelle("cartographie", locale)) {
+    const { CorpsCartographie2027 } = await import("./_v2027/Corps");
+    return <CorpsCartographie2027 />;
+  }
 
   const [serviceJsonLd, webPageJsonLd, faqJsonLd] = jsonLdCartographie();
   const dateMaj = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" }).format(

@@ -21,6 +21,7 @@ import { familleDePersonne } from "@/lib/equipe/familles";
 import { photoAffichable } from "@/lib/equipe/photo-publique";
 import { SLUG_DIRIGEANT_PRINCIPAL } from "@/lib/equipe/regles";
 import { fichePublique } from "@/lib/equipe/regles";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { racinePublique } from "@/server/equipe/photo-collaborateur";
 import { jetonDeUrl, nomDisque } from "@/server/equipe/photo-variantes";
 
@@ -77,7 +78,8 @@ export async function GET(
   try {
     const membre = await getPublishedMember(slug);
     if (!membre || membre.slug !== slug) return NON_TROUVE();
-    const publique = fichePublique(ficheDepuisMembre(membre).fiche);
+    const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
+    const publique = fichePublique(ficheDepuisMembre(membre, { logoPhoto }).fiche);
     if (!publique) return NON_TROUVE();
 
     const famille = familleDePersonne(publique.accord);

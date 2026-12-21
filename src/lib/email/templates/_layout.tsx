@@ -1255,7 +1255,7 @@ function EmailLayoutActuel({
                   </Link>
                 </>
               )}
-              <br />© {new Date().getFullYear()} {EMAIL_LEGAL.legalName} — {t.rights}
+              <br />© {new Date().getFullYear()} {BRAND} — {t.rights}
               {/* Désabonnement : jamais en famille A (§2.5). Ailleurs, dès qu'un
                   jeton est fourni — et LISIBLE, pas caché : un désabonnement
                   facile vaut infiniment mieux qu'une plainte, qui elle abîme le

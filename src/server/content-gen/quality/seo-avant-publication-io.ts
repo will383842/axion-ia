@@ -16,6 +16,7 @@ export async function appliquerSeoAvantPublication(args: {
   readonly metaDescription: string;
   readonly bodyHtml: string;
   readonly motCle: string | null;
+  readonly miseAJour?: boolean | undefined;
   readonly reviewNotes: string | null;
 }): Promise<boolean> {
   const ecarts = controlerSeoAvantPublication(args);

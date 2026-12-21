@@ -105,6 +105,13 @@ export interface BriefPorte {
 export interface EntreePorte {
   readonly contenuId: string;
   readonly titre: string;
+  /**
+   * Candidats au titre de la page (SERP, sans la marque) : celui du plan (CSV), puis celui du
+   * stratège. L'adaptateur de la porte choisit (`choisirMetaTitre`) ; aucun candidat valide =
+   * `""` et B11 retient. L'orchestrateur reste pur : il ne fait que transmettre.
+   */
+  readonly metaTitreImpose?: string;
+  readonly metaTitreBrief?: string;
   readonly metaDescription: string;
   readonly corps: string;
   readonly dossierPreuves: readonly FaitPreuve[];

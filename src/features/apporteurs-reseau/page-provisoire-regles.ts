@@ -117,6 +117,17 @@ export type EtatPublic = "publie" | "provisoire" | "invisible";
  *    pas de préavis ouvert, moins de 90 jours ;
  *  · sinon `invisible` (404, comme aujourd'hui).
  */
+/**
+ * Démission NOTIFIÉE (initiative `apporteur`, pas encore exécutée) : la page provisoire est masquée tout de suite,
+ * même si le retrait immédiat a échoué (D9). Une résiliation par la SOCIÉTÉ avec préavis, elle, garde la page
+ * jusqu'à la prise d'effet (décision D9) : seule `resilieAt` la masque alors.
+ */
+export function demissionNotifiee(
+  r: { initiative: string; executeeAt: Date | null } | null | undefined,
+): boolean {
+  return r != null && r.initiative === "apporteur" && r.executeeAt === null;
+}
+
 export function etatPublic(
   fiche: FichePourEtatPublic,
   contexte: {
@@ -227,7 +238,9 @@ export function gabaritProvisoire(
   const ou = lieuAvecPreposition(lieu);
   const arrivee = moisEtAnnee(contexte.signeAt);
   const titre = ou ? `${prenom}, ${ou} · Axion-IA.com` : `${prenom} · Axion-IA.com`;
-  const blocs: BlocProvisoire[] = [{ id: "arrivee", texte: `Arrivé(e) en ${arrivee}.` }];
+  const blocs: BlocProvisoire[] = [
+    { id: "arrivee", texte: `Dans l'équipe Axion-IA.com depuis ${arrivee}.` },
+  ];
   if (contexte.urlDepartement) {
     const dep = duDepartement(lieu.codeDepartement);
     blocs.push({
@@ -248,8 +261,8 @@ export function gabaritProvisoire(
     titre,
     h1: ou ? `${prenom}, ${ou}` : prenom,
     description: ou
-      ? `${prenom}, ${ou}, a rejoint Axion-IA.com en ${arrivee}. Écrivez : l'équipe Axion-IA.com vous répond.`
-      : `${prenom} a rejoint Axion-IA.com en ${arrivee}. Écrivez : l'équipe Axion-IA.com vous répond.`,
+      ? `${prenom}, ${ou}, a rejoint Axion-IA.com en ${arrivee}. Écrivez à ${prenom} depuis cette page : l'équipe Axion-IA.com vous répond.`
+      : `${prenom} a rejoint Axion-IA.com en ${arrivee}. Écrivez à ${prenom} depuis cette page : l'équipe Axion-IA.com vous répond.`,
     robots: "noindex, follow",
     blocs,
   };

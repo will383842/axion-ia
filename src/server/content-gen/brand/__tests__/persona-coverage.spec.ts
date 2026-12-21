@@ -123,10 +123,10 @@ describe("V-13 persona Manon — résolution par contentType", () => {
     expect(block).toMatch(/ne pas commencer par "Chez Axion-IA"/);
   });
 
-  it("qa_derived utilise persona Manon directe (réponse 50-80 mots MAX)", () => {
+  it("qa_derived utilise persona Manon directe (réponse 40-60 mots MAX)", () => {
     const block = getBrandVoiceForContentType("qa_derived");
     expect(block).toMatch(/Manon/);
-    expect(block).toMatch(/50-80 mots MAX/);
+    expect(block).toMatch(/40-60 mots MAX/);
   });
 });
 
@@ -162,6 +162,8 @@ describe("V-13 persona Manon — contraintes AI Act art. 50", () => {
       const hasAttribution =
         block.includes("L'équipe Axion-IA") ||
         block.includes("Axion-IA accompagne") ||
+        // Actualités (F151) : plus de phrase commerciale ; l'attribution est l'identité de la plume.
+        block.includes("la plume IA d'Axion-IA") ||
         block.includes("Axion-IA est incluse") ||
         block.includes("cabinet de conseil en IA");
       expect(hasAttribution, `${t} → attribution Axion-IA manquante`).toBe(true);

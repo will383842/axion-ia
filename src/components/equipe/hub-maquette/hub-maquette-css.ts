@@ -1505,6 +1505,12 @@ export const CSS_HUB = `.hubm {
   line-height: 1.5;
   max-width: 52ch;
 }
+.hubm .dir .siege {
+  margin-top: 0.5rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  max-width: 52ch;
+}
 .hubm .dir .btns {
   margin-top: 1.75rem;
 }

@@ -32,8 +32,8 @@ export const VILLEPARISIS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Villeparisis : diagnostic pour TPE (artisans BTP, commerces, restauration) et PME logistique/transport proches CDG. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 7 jours.",
-      en: "Audit IA à Villeparisis : diagnostic pour TPE (artisans BTP, commerces, restauration) et PME logistique/transport proches CDG. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 7 jours.",
+      fr: "Audit IA à Villeparisis : diagnostic pour TPE (artisans BTP, commerces, restauration) et PME logistique/transport proches CDG. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Villeparisis : diagnostic pour TPE (artisans BTP, commerces, restauration) et PME logistique/transport proches CDG. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Villeparisis : ateliers adaptés TPE (commerce ZAC, artisan, restaurant) ou PME logistique. Vos équipes repartent autonomes. Formation 4 h dès {{price:intervention-4h|flat}}.",
@@ -232,7 +232,7 @@ export const VILLEPARISIS_COPY: VilleCopy = {
     },
     {
       q: "Quels sont vos tarifs pour une intervention IA à Villeparisis ?",
-      a: "Audit sur place {{price:audit-flash|flat}} (diagnostic et plan d'action sous 7 jours), Formation 4 h {{price:intervention-4h|flat}} (atelier sur site), Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Tarifs publics affichés, pas de devis opaque.",
+      a: "Audit sur place {{price:audit-flash|flat}} (diagnostic et plan d'action), Formation 4 h {{price:intervention-4h|flat}} (atelier sur site), Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Tarifs publics affichés, pas de devis opaque.",
     },
     {
       q: "Quels délais pour une intervention sur site à Villeparisis ?",

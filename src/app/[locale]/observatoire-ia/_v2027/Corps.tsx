@@ -42,6 +42,8 @@ import {
 import { chargerObservatoire } from "./donnees";
 import { jsonLdObservatoire2027 } from "./jsonld-2027";
 
+const PICTOS_METHODE = ["bulle", "personnes", "cadenas", "carte48"] as const;
+
 const CSV_URL = `${SITE_URL}/api/observatoire/export-csv`;
 const JSON_URL = `${SITE_URL}/api/observatoire/export-json`;
 
@@ -168,7 +170,7 @@ export async function CorpsObservatoire2027({
         />
         {aDesDonnees && phares.length > 0 ? (
           <>
-            <ul className="cx-phares">
+            <ul className="cx-phares" tabIndex={0} aria-label="Les constats phares">
               {phares.map((f) => (
                 <li key={f.k} className="cx-phare">
                   <p className="cx-val">
@@ -186,36 +188,14 @@ export async function CorpsObservatoire2027({
             <p className="cx-n">{t("results.basedOn", { count: total })}</p>
           </>
         ) : (
-          <p className="cx-appui">{t("results.pending")}</p>
+          <p className="cx-st">{t("results.pending")}</p>
         )}
       </Section>
-
-      {d.analyse ? (
-        <Section id="decryptage" etiquette="t-decr">
-          <Titre
-            niveau={2}
-            texte={{ avant: "Ce que révèlent les ", accent: "chiffres" }}
-            id="t-decr"
-          />
-          <p className="cx-lecture">{d.analyse.payload.overview}</p>
-          {d.analyse.payload.takeaways.length > 0 ? (
-            <ul className="cx-puces">
-              {d.analyse.payload.takeaways.map((x) => (
-                <li key={x}>{x}</li>
-              ))}
-            </ul>
-          ) : null}
-          <p className="cx-n">
-            Synthèse établie à partir des seules données vérifiées de l’Observatoire, mise à jour au
-            fil des réponses.
-          </p>
-        </Section>
-      ) : null}
 
       {seg ? (
         <Section id="segments" etiquette="t-seg">
           <Titre niveau={2} texte={{ avant: "Résultats par ", accent: "segment" }} id="t-seg" />
-          <p className="cx-appui">
+          <p className="cx-st">
             Indice de maturité de 0 à 100 : plus la barre est longue, plus les répondants du segment
             sont avancés.
           </p>
@@ -223,7 +203,7 @@ export async function CorpsObservatoire2027({
             <article className="cx-seg">
               <h3>
                 <span className="cx-pic t">
-                  <Picto nom="graphe" />
+                  <Picto nom="personnes" />
                 </span>{" "}
                 Par taille
               </h3>
@@ -233,7 +213,7 @@ export async function CorpsObservatoire2027({
             <article className="cx-seg">
               <h3>
                 <span className="cx-pic j">
-                  <Picto nom="usine" />
+                  <Picto nom="graph" />
                 </span>{" "}
                 Par secteur
               </h3>
@@ -251,11 +231,21 @@ export async function CorpsObservatoire2027({
             <article className="cx-seg">
               <h3>
                 <span className="cx-pic e">
-                  <Picto nom="carte" />
+                  <Picto nom="carte48" />
                 </span>{" "}
                 Par région
               </h3>
               <p className="cx-n">{`n = ${effectif(seg["region"]).toLocaleString("fr-FR")} réponses`}</p>
+              <img
+                className="cx-carte"
+                src="/refonte/pages/accueil/visuels/carte-france-fond.svg"
+                alt=""
+                width="260"
+                height="316"
+                loading="lazy"
+                decoding="async"
+              />
+              <p className="cx-st">Une part par région, avec le nombre de réponses.</p>
               <Barres lignes={barresSeg(seg["region"], regionLabel, 99)} />
             </article>
           </div>
@@ -266,7 +256,7 @@ export async function CorpsObservatoire2027({
       {d.historique.length >= 2 ? (
         <Section fond="sable" id="evolution" etiquette="t-ev">
           <Titre niveau={2} texte={{ avant: "Ce qui ", accent: "évolue" }} id="t-ev" />
-          <p className="cx-appui">
+          <p className="cx-st">
             Collecte continue depuis le{" "}
             <time dateTime={STUDY_PERIOD_START}>{dateLisible(STUDY_PERIOD_START)}</time> : chaque
             relevé est daté.
@@ -278,10 +268,10 @@ export async function CorpsObservatoire2027({
       <Section fond="mocha" id="methode" etiquette="t-m">
         <Titre niveau={2} texte={{ avant: "Méthode et ", accent: "limites" }} id="t-m" />
         <ul className="cx-method">
-          {METHODE_2027.map((m) => (
+          {METHODE_2027.map((m, i) => (
             <li key={m}>
               <span className="cx-pic t">
-                <Picto nom="regle" />
+                <Picto nom={PICTOS_METHODE[i] ?? "bulle"} />
               </span>
               <span>{m}</span>
             </li>
@@ -376,7 +366,7 @@ export async function CorpsObservatoire2027({
             </div>
           </>
         ) : (
-          <p className="cx-appui">{t("results.pending")}</p>
+          <p className="cx-st">{t("results.pending")}</p>
         )}
       </Section>
 
@@ -384,7 +374,14 @@ export async function CorpsObservatoire2027({
         <div className="cx-part">
           <div>
             <Titre niveau={2} texte={{ avant: "Répondez à ", accent: "l’étude" }} id="t-p" />
-            <p>Votre réponse rejoint des résultats ouverts à tous.</p>
+            <ul className="cx-part-liste">
+              <li>
+                <span className="cx-pic t" aria-hidden="true">
+                  <Picto nom="licence" />
+                </span>
+                Votre réponse rejoint des résultats ouverts à tous
+              </li>
+            </ul>
             <div className="cx-act">
               <Link className="p27-btn" href="/fr/observatoire-ia/participer" prefetch={false}>
                 Répondre à l’étude
@@ -400,13 +397,15 @@ export async function CorpsObservatoire2027({
       </Section>
 
       <Section id="faq" etiquette="t-faq">
-        <Titre
-          niveau={2}
-          texte={{ avant: "Questions sur l’", accent: "Observatoire" }}
-          id="t-faq"
-          large
-        />
-        <Faq id="faq-observatoire" questions={FAQ_OBSERVATOIRE_2027} />
+        <div className="cx-faq-g">
+          <Titre
+            niveau={2}
+            texte={{ avant: "Questions sur l’", accent: "Observatoire" }}
+            id="t-faq"
+            large
+          />
+          <Faq id="faq-observatoire" questions={FAQ_OBSERVATOIRE_2027} premiereOuverte />
+        </div>
       </Section>
 
       <AppelFinal2027

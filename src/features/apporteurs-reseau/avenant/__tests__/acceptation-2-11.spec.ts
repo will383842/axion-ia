@@ -12,6 +12,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   allume: true,
   lireDossierParLien: vi.fn(),
+  bloquee: vi.fn(),
   findFirst: vi.fn(),
   findUnique: vi.fn(),
   changerStatut: vi.fn(),
@@ -31,6 +32,9 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("../../registre-apporteur-actif", () => ({
+  entrepriseApporteurBloquee: (...a: unknown[]) => h.bloquee(...a),
+}));
 vi.mock("../../donnees", () => ({
   lireDossierParLien: (...a: unknown[]) => h.lireDossierParLien(...a),
 }));
@@ -59,7 +63,7 @@ vi.mock("@/lib/r2-storage", () => ({
 }));
 
 import { deciderAvenant } from "../acceptation";
-import type { PreuveAvenant } from "../acceptation-regles";
+import { LIBELLE_REFUS_AVENANT, type PreuveAvenant } from "../acceptation-regles";
 import {
   CASES_AVENANT_2_11,
   TEXTE_AVENANT_2_11,
@@ -101,6 +105,7 @@ const dossier = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  h.bloquee.mockResolvedValue(false);
   h.allume = true;
   h.lireDossierParLien.mockResolvedValue(dossier);
   h.findFirst.mockResolvedValue(ligne());
@@ -329,5 +334,48 @@ describe("avenant n° 2 : le contrat 2.11 rempli est figé au clic", () => {
       "2.11",
       expect.objectContaining({ texte: p.contratRempli, sha256: p.contratRempliSha256 }),
     );
+  });
+});
+
+const refuserSansCase = () =>
+  deciderAvenant({
+    apporteurId: A,
+    jeton: JETON,
+    decision: "decline",
+    cases: [],
+    ipHash: null,
+    userAgent: null,
+    empreinteLue: "",
+    maintenant: MAINTENANT,
+  });
+
+describe("entreprise fermée au registre public", () => {
+  it("fermée : « accepte » refusé avec le libellé, aucune écriture", async () => {
+    h.bloquee.mockResolvedValue(true);
+    const r = await accepter(OBLIGATOIRES);
+    expect(r).toEqual({
+      ok: false,
+      raison: "refus",
+      message: LIBELLE_REFUS_AVENANT.entreprise_inactive,
+    });
+    expect(h.changerStatut).not.toHaveBeenCalled();
+    expect(h.rendreAvenantPdf).not.toHaveBeenCalled();
+    expect(h.uploadToR2).not.toHaveBeenCalled();
+  });
+  it("lecture en panne : refus, rien n'est écrit", async () => {
+    h.bloquee.mockRejectedValue(new Error("base indisponible"));
+    const r = await accepter(OBLIGATOIRES);
+    expect(r).toMatchObject({
+      ok: false,
+      raison: "panne",
+      message: LIBELLE_REFUS_AVENANT.entreprise_inactive,
+    });
+    expect(h.changerStatut).not.toHaveBeenCalled();
+  });
+  it("fermée : « decline » passe toujours", async () => {
+    h.bloquee.mockResolvedValue(true);
+    h.changerStatut.mockResolvedValue(ligne({ statut: "decline" }));
+    expect(await refuserSansCase()).toEqual({ ok: true, statut: "decline" });
+    expect(h.bloquee).not.toHaveBeenCalled();
   });
 });

@@ -104,7 +104,7 @@ describe("CategoryArticleCard — photo et priorité", () => {
     expect(container.textContent).toContain("Photo : Jane Doe sur Unsplash");
     expect(img).toHaveAttribute("alt", article.featuredImageAlt);
     expect(img).toHaveAttribute("width", "640");
-    expect(img).toHaveAttribute("height", "400");
+    expect(img).toHaveAttribute("height", "360");
     expect(img).toHaveAttribute("loading", "lazy");
     expect(img?.getAttribute("data-priority")).toBe("false");
   });
@@ -123,7 +123,7 @@ describe("CategoryArticleCard — photo et priorité", () => {
     );
     const img = container.querySelector("img");
     expect(img).toHaveAttribute("width", "1024");
-    expect(img).toHaveAttribute("height", "640");
+    expect(img).toHaveAttribute("height", "576");
     expect(img).toHaveAttribute("loading", "eager");
     expect(img).toHaveAttribute("fetchpriority", "high");
     expect(img?.getAttribute("data-priority")).toBe("true");

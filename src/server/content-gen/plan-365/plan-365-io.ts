@@ -44,6 +44,7 @@ import { enregistrerDerniereIssuePlan365 } from "./derniere-issue-io";
 import { lireArticlesPublies, lireAutresPages, lireContenusEnFile } from "./controle-doublon-io";
 import { enrichirPagesCitees } from "./pages-citees-io";
 import { suffixePage } from "../quality/garde-doublon-sujet";
+import { lireJoursDeplacesBase } from "./jours-deplaces-io";
 import type { SujetPlan365 } from "./types";
 
 export async function prendreVerrouJourPlan365(
@@ -217,6 +218,20 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
       });
       return new Set(lignes.map((l) => l.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length)));
     },
+    volumesMotsCles: async () => {
+      try {
+        const { lireCarte } = await import("@/server/seo-pilotage/volumes-mots-cles/stockage");
+        const carte = await lireCarte(prisma, true);
+        const m = new Map<string, number>();
+        for (const [cle, e] of Object.entries(carte)) {
+          if (typeof e?.v === "number") m.set(cle, e.v);
+        }
+        return m;
+      } catch {
+        console.error("[plan365] volumes des mots-clés indisponibles");
+        return new Map<string, number>();
+      }
+    },
     prendreVerrouJour: prendreVerrouJourPlan365,
     rendreVerrouJour: rendreVerrouJourPlan365,
     jobsPlanTermines: async () => {
@@ -293,6 +308,7 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
       });
     },
     reglagesConsole: lireReglagesPlan2027Io,
+    joursDeplaces: lireJoursDeplacesBase,
     articlesPublies: lireArticlesPublies,
     autresPages: lireAutresPages,
     contenusEnFile: () => lireContenusEnFile({}),

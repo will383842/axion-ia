@@ -245,6 +245,25 @@ describe("preparerMaPageAction", () => {
     expect(TEXTES_MA_PAGE_V2.erreurs["secteurs_nombre"]).toBe("Cochez de 2 à 5 secteurs.");
     expect(ANCRE_ERREUR_V2["secteurs_nombre"]).toBe("#q-secteurs_choix");
   });
+  it("texte d'étape trop court (moins de 20 caractères) : code etape_courte, qui dit la longueur attendue", async () => {
+    const d = await destination(
+      preparerMaPageAction(fd({ ...COMPLET, q_etape_1_texte: "Agence" })),
+    );
+    const codes = d.split("?e=")[1]!.split("#")[0]!.split(",");
+    expect(codes).toContain("etape_courte");
+    expect(codes).not.toContain("etape");
+    expect(TEXTES_MA_PAGE_V2.erreurs["etape_courte"]).toMatch(/au moins 20 caractères/);
+    expect(TEXTES_MA_PAGE_V2.erreurs["etape_courte"]).not.toMatch(/au moins une étape/);
+    expect(ANCRE_ERREUR_V2["etape_courte"]).toBe("#q-etape_1_texte");
+  });
+  it("étape absente : le message reste « indiquez au moins une étape »", async () => {
+    const d = await destination(
+      preparerMaPageAction(fd({ ...COMPLET, q_etape_1_texte: "", q_etape_1_periode: "" })),
+    );
+    const codes = d.split("?e=")[1]!.split("#")[0]!.split(",");
+    expect(codes).toContain("etape");
+    expect(codes).not.toContain("etape_courte");
+  });
   it("sans accord ni photo : accord et photo_manque", async () => {
     m.lirePhoto.mockResolvedValue(null);
     const d = await destination(preparerMaPageAction(fd(COMPLET, false)));

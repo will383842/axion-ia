@@ -10,6 +10,7 @@ import {
 import type { AvenantPageConsoleVue } from "@/features/apporteurs-reseau/avenant-page/proposition";
 
 import { BlocAvenantAppel } from "./BlocAvenantAppel";
+import { FormulaireGesteAppel, ZoneGestesAppel } from "./FormulaireGesteAppel";
 
 const BOUTON =
   "border-border-strong bg-paper text-fg inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:text-fg-muted";
@@ -66,22 +67,22 @@ export function BlocAvenantPage({
           rendez-vous).
         </p>
       ) : null}
-      <div className="flex flex-wrap gap-3">
-        <form action={proposerAvenantPageAction}>
+      <ZoneGestesAppel className="flex flex-wrap gap-3">
+        <FormulaireGesteAppel action={proposerAvenantPageAction}>
           <input type="hidden" name="apporteurId" value={apporteurId} />
           <button type="submit" className={BOUTON} disabled={!peutProposer}>
             Proposer
           </button>
-        </form>
+        </FormulaireGesteAppel>
         {ligne?.statut === "propose" ? (
-          <form action={retirerPropositionAvenantPageAction}>
+          <FormulaireGesteAppel action={retirerPropositionAvenantPageAction}>
             <input type="hidden" name="apporteurId" value={apporteurId} />
             <button type="submit" className={BOUTON}>
               Retirer la proposition
             </button>
-          </form>
+          </FormulaireGesteAppel>
         ) : null}
-      </div>
+      </ZoneGestesAppel>
       {/* `equipe.avenant_appel` éteint : `vue.appel` est absent, rien de neuf n'est rendu. */}
       {vue.appel ? <BlocAvenantAppel apporteurId={apporteurId} vue={vue.appel} /> : null}
     </div>

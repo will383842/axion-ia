@@ -141,6 +141,18 @@ const PHRASES_JOURNEE_IA: RegExp[] = [
   /45 semaines × 35 €\/h = 15 750 € HT par an, avant d(?:é|\\+u00e9|&eacute;)duction des abonnements/g,
 ];
 
+/**
+ * EXCEPTION ÉTROITE (maquette validée, page Mise en place, groupe 2) — la CONDITION de la déduction des 1 490 € HT
+ * (devis d'automatisation ou d'intégration d'au moins 5 000 € HT, `SEUIL_DEVIS_DEDUCTION_EUR`, CGV art. 47.7),
+ * sous sa forme « recommandée dans le rapport, signé sous 60 jours ». C'est un seuil de condition, pas un tarif.
+ * Tolérée dans sa phrase exacte et seulement sur `/fr/implementation` ; aucun autre montant n'y est exempté.
+ */
+const URL_MISE_EN_PLACE = "/fr/implementation";
+const PHRASE_MISE_EN_PLACE = new RegExp(
+  `devis de mise en place d${APOS}une automatisation ou d${APOS}une int(?:é|\\\\+u00e9|&eacute;)gration recommand(?:é|\\\\+u00e9|&eacute;)e dans le rapport, sign(?:é|\\\\+u00e9|&eacute;) sous 60 jours, d${APOS}au moins 5 000 € HT \\(hors abonnements, h(?:é|\\\\+u00e9|&eacute;)bergement, maintenance\\)`,
+  "g",
+);
+
 function retirerPhrasesJourneeIa(t: string): string {
   let out = t;
   for (const r of PHRASES_JOURNEE_IA) out = out.replace(r, "");
@@ -150,6 +162,7 @@ function retirerPhrasesJourneeIa(t: string): string {
 function montantsInterdits(corps: string, url?: string): string[] {
   let t = normaliser(corps);
   if (url === URL_JOURNEE_IA) t = retirerPhrasesJourneeIa(t);
+  if (url === URL_MISE_EN_PLACE) t = t.replace(PHRASE_MISE_EN_PLACE, "");
   t = t.replace(JOURNEE, "");
   for (const r of HORS_SUJET) t = t.replace(r, "");
   t = retirerConditionsNonTarifaires(t);
@@ -200,6 +213,14 @@ test.describe("R7 — les exemptions de la Journée IA sont ancrées sur leur ph
     for (const p of [P1, P2, P3, P4]) {
       expect(montantsInterdits(p, URL_JOURNEE_IA), p).toEqual([]);
     }
+  });
+
+  test("la condition de déduction de la Mise en place est tolérée sur /fr/implementation seulement", () => {
+    const P5 =
+      "Déduction (CGV art. 47.7) : devis de mise en place d'une automatisation ou d'une intégration recommandée dans le rapport, signé sous 60 jours, d'au moins 5 000 € HT (hors abonnements, hébergement, maintenance)";
+    expect(montantsInterdits(P5, URL_MISE_EN_PLACE)).toEqual([]);
+    expect(montantsInterdits(P5, "/fr/audit").length).toBeGreaterThan(0);
+    expect(montantsInterdits(`${P5} puis 790 € HT`, URL_MISE_EN_PLACE).length).toBeGreaterThan(0);
   });
 
   test("les mêmes phrases restent interdites sur toute autre page", () => {

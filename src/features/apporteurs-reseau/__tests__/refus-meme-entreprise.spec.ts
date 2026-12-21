@@ -55,7 +55,12 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { creerPresentation, MESSAGE_COORDONNEES_APPORTEUR } from "../presentations";
+import {
+  creerPresentation,
+  MESSAGE_COORDONNEES_APPORTEUR,
+  MESSAGE_EQUIPE_COORDONNEES_APPORTEUR,
+  MESSAGE_EQUIPE_ENTREPRISE_APPORTEUR,
+} from "../presentations";
 
 const MAINTENANT = new Date("2026-12-10T09:00:00Z");
 const SAISIE = {
@@ -115,7 +120,14 @@ describe("refus d'une entreprise qui est celle de l'apporteur", () => {
     };
     const parCoordonnees = await creerPresentation(SAISIE, MAINTENANT);
     expect(parCoordonnees.ok).toBe(false);
-    expect(memeSiren).toEqual(parCoordonnees);
+    // Côté apporteur : rien ne distingue les deux refus (le motif précis n'est que pour l'équipe).
+    const { messageEquipe: eqSiren, ...visibleSiren } = memeSiren as Record<string, unknown>;
+    const { messageEquipe: eqCoord, ...visibleCoord } = parCoordonnees as Record<string, unknown>;
+    expect(visibleSiren).toEqual(visibleCoord);
+    // Côté console : l'équipe, elle, sait lequel des deux.
+    expect(eqSiren).toBe(MESSAGE_EQUIPE_ENTREPRISE_APPORTEUR);
+    expect(eqCoord).toBe(MESSAGE_EQUIPE_COORDONNEES_APPORTEUR);
+    expect(eqSiren).not.toBe(eqCoord);
   });
 
   it("apporteur sans SIREN : la déclaration passe", async () => {

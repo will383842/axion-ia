@@ -29,3 +29,17 @@ describe("format-clients : ligne « Page de » [E2]", () => {
     expect(l.some((x) => x.startsWith("Source"))).toBe(true);
   });
 });
+
+describe("format-clients : rappel souhaité [ALLUMAGE-2]", () => {
+  it("avec `rappelSouhaite` : une ligne « Rappel » sous le téléphone", () => {
+    const l = lignes({ contactPhone: "+33612345678", rappelSouhaite: true });
+    const i = l.findIndex((x) => x.startsWith("Téléphone"));
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(l[i + 1]).toMatch(/^Rappel : souhaité/);
+  });
+  it("sans `rappelSouhaite` : aucune ligne « Rappel »", () => {
+    expect(lignes({ contactPhone: "+33612345678" }).some((x) => x.startsWith("Rappel"))).toBe(
+      false,
+    );
+  });
+});

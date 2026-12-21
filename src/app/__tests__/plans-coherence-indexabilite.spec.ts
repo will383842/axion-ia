@@ -32,6 +32,7 @@ import { GET as imagesBlog } from "../sitemap-images-blog.xml/route";
 import { GET as carrieres } from "../sitemap-carrieres.xml/route";
 import { SITE_URL } from "@/lib/seo";
 import { routing } from "@/i18n/routing";
+import { REFONTE } from "@/lib/refonte/pages";
 import {
   INDEXABILITE_PAGES_STATIQUES,
   articleEstAuPlanBlog,
@@ -116,6 +117,13 @@ describe("pages.xml : aucune page noindex (règle générale)", () => {
       const present = pages.some((u) => u.endsWith(`/fr${cle}`));
       expect(present).toBe(pageStatiqueAuPlan(cle));
     }
+  });
+
+  it("/fr/plan-du-site est absent du plan tant que la clé REFONTE est éteinte", async () => {
+    const pages = (await sitemap({ id: Promise.resolve("pages") })).map((e) => e.url);
+    expect(REFONTE.pages["plan-du-site"] as string).toBe("ancienne");
+    expect(pageStatiqueAuPlan("/plan-du-site")).toBe(false);
+    expect(pages.some((u) => u.includes("/plan-du-site"))).toBe(false);
   });
 
   it("/fr/livres est absent du plan tant qu'aucun livre n'est en vente", async () => {

@@ -56,6 +56,11 @@ import { regleTitreActuel } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { ECONOMIC_DATA_BY_SLUG } from "@/content/villes/economic-data";
 import { injectBrandVoice } from "../brand/brand-voice";
+import {
+  REGLE_TITRES_PROMPT,
+  consigneCorrectionTitres,
+  decrireDefautsTitres,
+} from "../shared/titre-unique";
 import { consigneAngle } from "../brand/positionnement";
 import { appliquerEchecsSections } from "./echecs-sections";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
@@ -73,7 +78,7 @@ const QUALITY_THRESHOLD = 60;
 const SYSTEM_PROMPT_OUTLINE = injectBrandVoice(
   `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe).
 Cabinet IA opérationnel français. Doctrine v2.5 stricte :
-- Axion-IA-centric ≥ 95 % (méthodologie + cas concrets + tarifs SSOT)
+- Axion-IA-centric ≥ 95 % (méthodologie + exemples chiffrés présentés comme des simulations + tarifs SSOT)
 - SIREN : [SIREN à compléter] · FR uniquement
 
 Mission STEP 1 : tu produis UNIQUEMENT le PLAN (outline) d'un guide pilier
@@ -86,10 +91,12 @@ distinct, avec progression logique débutant→intermédiaire→avancé.
 - "keyTakeaway": 1 à 2 phrases = LE point clé à retenir (synthèse autonome, citable telle quelle par une IA).
 - "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé dans le prompt utilisateur.
 
+${REGLE_TITRES_PROMPT}
+
 Output STRICT JSON (zéro prose hors JSON) :
 {
-  "title": "string (60-90 chars)",
-  "metaTitle": "string (OBLIGATOIREMENT 40 à 49 chars, sans « Axion-IA » (la page l'ajoute), jamais sous 40 : si trop court ajoute une précision utile ; mot-clé au début)",
+  "title": "string (H1 : voir la règle des titres ci-dessus)",
+  "metaTitle": "string (voir la règle des titres ci-dessus)",
   "metaDescription": "string (OBLIGATOIREMENT 140 à 160 chars, jamais sous 140 : développe jusqu'à la fourchette)",
   "slug": "guide-...",
   "directAnswer": "string (OBLIGATOIREMENT 40 à 60 mots, jamais sous 40, AEO réponse directe)",
@@ -290,11 +297,52 @@ Rappel : 8-15 sections, output JSON strict (cf. system prompt) incluant keyTakea
       throw new Error(`guide-pilier STEP 1 outline parse failed: ${String(err)}`);
     }
 
+    // Règle de titre unique : une seule passe de correction du plan si le H1 ou le metaTitle a un
+    // défaut. Jamais d'exception ni de coupe : si la passe échoue, le plan d'origine part tel quel
+    // et la porte qualité (B11) le retient avec un motif lisible.
+    const defautsTitres = decrireDefautsTitres(outline, {
+      motCle: input.primaryKeyword,
+      h1Impose: false,
+    });
+    let correctionTokens = 0;
+    let correctionCost = 0;
+    if (defautsTitres.length > 0) {
+      try {
+        const correction = await routerGenerate({
+          jobId: input.jobId,
+          contentType: "guide_pilier",
+          role: "text",
+          blogClaudeRole: "ecriture",
+          systemPrompt: avecConsigneContenuUtile(
+            SYSTEM_PROMPT_OUTLINE + getIntentPromptAddendum(input.targetSearchIntent),
+            "plan",
+          ),
+          userPrompt: `${outlineUserPrompt}${consigneCorrectionTitres(defautsTitres)}`,
+          maxTokens: maxTokensChemin("guide_pilier", 2048, 6_000),
+          temperature: 0.4,
+          responseFormatJson: true,
+        });
+        correctionTokens = correction.tokensInput + correction.tokensOutput;
+        correctionCost = correction.costUsd;
+        const corrige = parseLlmJson<ParsedOutline>(correction.output);
+        if (
+          (corrige.sections ?? []).length > 0 &&
+          decrireDefautsTitres(corrige, { motCle: input.primaryKeyword }).length <
+            defautsTitres.length
+        ) {
+          outline = corrige;
+        }
+      } catch {
+        // Plan d'origine conservé.
+      }
+    }
+
     const sections = clampSections(outline.sections ?? []);
 
     // ─── STEP 2 : Per-section LLM calls (séquentiel V1) ──────────────────
-    let cumulativeTokens = outlineResult.tokensInput + outlineResult.tokensOutput;
-    let cumulativeCost = outlineResult.costUsd;
+    let cumulativeTokens =
+      outlineResult.tokensInput + outlineResult.tokensOutput + correctionTokens;
+    let cumulativeCost = outlineResult.costUsd + correctionCost;
     let sectionFailures = 0;
     const sectionBodies: string[] = [];
 

@@ -151,11 +151,9 @@ describe("appel du cœur E10a", () => {
       message: "C'est déjà fait.",
     });
   });
-  it("la confirmation « même entreprise » : transmise seulement si la case est cochée", async () => {
-    await affecterDeForceAction(initial, formulaire());
-    expect(h.affecterDeForce.mock.calls[0]![0]).toMatchObject({ confirmeMemeEntreprise: false });
+  it("aucune confirmation « même entreprise » n'est transmise", async () => {
     await affecterDeForceAction(initial, formulaire({ confirmeMemeEntreprise: "oui" }));
-    expect(h.affecterDeForce.mock.calls[1]![0]).toMatchObject({ confirmeMemeEntreprise: true });
+    expect(h.affecterDeForce.mock.calls[0]![0]).not.toHaveProperty("confirmeMemeEntreprise");
   });
   it("l'option d'un autre ne se confirme pas : un champ « confirmeAutreOption » n'est jamais transmis", async () => {
     await affecterDeForceAction(initial, formulaire({ confirmeAutreOption: "oui" }));

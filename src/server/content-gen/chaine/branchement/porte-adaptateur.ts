@@ -11,6 +11,7 @@
  * simplement écarté (la chaîne exige B01 à B17 présents et « ok » pour autoriser quoi que ce soit).
  */
 
+import { choisirMetaTitre } from "../../shared/titre-unique";
 import { contenuDepuisSortie } from "../../porte-qualite/observation";
 import type { ContenuPorte, VerdictPorte as VerdictReel } from "../../porte-qualite/types";
 import {
@@ -54,11 +55,20 @@ export function contenuPorteDepuisEntree(
   contentType: string,
   maintenant: Date,
 ): ContenuPorte | null {
+  const choix = choisirMetaTitre({
+    impose: entree.metaTitreImpose,
+    brief: entree.metaTitreBrief,
+    question: entree.titre,
+    motCle: entree.brief.requetePrincipale,
+  });
   return contenuDepuisSortie(
     contentType,
     {
       title: entree.titre,
       metaDescription: entree.metaDescription,
+      // Aucun candidat valide : `""`, B11 retient avec le vrai motif du refus. Jamais de coupe.
+      metaTitle: choix.metaTitle ?? "",
+      ...(choix.metaTitle === null && choix.motifRejet ? { metaTitleRejet: choix.motifRejet } : {}),
       bodyHtml: entree.corps,
       directAnswer: reponseDirecteDe(entree.corps),
       primaryKeyword: entree.brief.requetePrincipale,

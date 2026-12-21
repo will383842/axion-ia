@@ -251,7 +251,13 @@ export const dependancesReelles: DependancesFacade = {
  * BullMQ retente, et les points de reprise évitent de repayer le brief et les faits.
  */
 export async function produireParChaine(
-  e: { readonly jobId: string; readonly contentType: string; readonly sujet: SujetPlan365 },
+  e: {
+    readonly jobId: string;
+    readonly contentType: string;
+    readonly sujet: SujetPlan365;
+    /** Article test de la console (C24) : ne prend AUCUNE place du jour de la voie API. */
+    readonly essai?: boolean;
+  },
   deps: DependancesFacade = dependancesReelles,
 ): Promise<IssueChaineJob> {
   if (deps.estStub()) {
@@ -262,7 +268,9 @@ export async function produireParChaine(
 
   // 2 par jour, place prise AVANT le premier appel payant et de façon atomique (plusieurs jobs en
   // parallèle ne passent jamais ensemble). Un job qui a déjà sa place du jour la garde (reprise).
-  if (!(await deps.prendrePlaceDuJour(e.jobId))) {
+  // L'article test (marque `essaiPlan2027`) ne prend pas de place : il ne doit ni retarder un
+  // contenu du plan ni être reporté par le plafond du jour (sa dépense reste comptée en dollars).
+  if (e.essai !== true && !(await deps.prendrePlaceDuJour(e.jobId))) {
     return {
       issue: "reporte",
       detail: "limite de contenus par jour par la voie API atteinte",

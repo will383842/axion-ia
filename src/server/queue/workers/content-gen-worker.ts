@@ -62,6 +62,7 @@ import {
   rendreFicheSansEchec,
   statutSortieSelonFiche,
 } from "@/server/content-gen/quality/demande-humaine-io";
+import { estEssaiPlan2027 } from "@/server/content-gen/plan-365/marqueur-essai";
 import { chaineDoitTraiter } from "@/server/content-gen/chaine/branchement/selection";
 import {
   chercherDoublonActualite,
@@ -194,7 +195,18 @@ import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
 // Fix 2026-08-15 (audit e2e, C8) — lecture du kill switch en fail-SAFE : une
 // erreur DB transitoire « dé-gelait » silencieusement un arrêt d'urgence
 // (readContentGenConfig avale l'erreur et rend {active:false}).
-import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
+import {
+  CLE_CONFIG_PORTE,
+  reglagesDepuisConfig,
+} from "@/server/content-gen/porte-qualite/observation";
+import {
+  codePorteControleGeneration,
+  purgerMessagePorteObsolete,
+} from "@/server/content-gen/porte-qualite-generation-io";
+import {
+  readContentGenConfigDirect,
+  readKillSwitchFailSafe,
+} from "@/server/content-gen/config-store";
 import { observerJobPorte } from "@/server/content-gen/porte-qualite-io";
 import {
   bornerReponseDirecte,
@@ -1739,6 +1751,7 @@ async function processJobInterne(
         jobId: contentGenJobId,
         contentType,
         sujet: sujetChaine,
+        essai: estEssaiPlan2027(inputPayload),
       });
       // La chaîne peut avaler l'erreur d'annulation (porte « en attente », abandon « autre ») :
       // on relit l'état avant d'agir sur son issue.
@@ -2473,11 +2486,28 @@ async function processJobInterne(
     // aucun fait de la base, accroche trop proche d'un article publié. Elles
     // envoient en `needs_review` (via `blockingFail`) et ne touchent JAMAIS au
     // niveau d'indexation (décision Will « tout indexable »).
+    // Porte qualité allumée : le texte final (après les retouches de ce worker) est aussi jugé à
+    // blanc ; une retenue certaine est annoncée ici, avec sa cause, au lieu d'attendre l'approbation.
+    const porteBarriere =
+      process.env.CONTENT_PORTE_QUALITE === "true"
+        ? {
+            porte: {
+              reglages: reglagesDepuisConfig(
+                await readContentGenConfigDirect<unknown>(CLE_CONFIG_PORTE, null).catch(() => null),
+              ),
+              entreeJob: (dbJob.inputPayload ?? null) as Record<string, unknown> | null,
+              catalogue: getCatalogue(),
+              maintenant: new Date(),
+              env: process.env,
+            },
+          }
+        : {};
     const barrieresRelecture = evaluerBarrieresRelecture({
       contentType,
       output,
       corpus,
       ancreVille: Boolean(dbJob.anchorVilleSlug),
+      ...porteBarriere,
     });
     barrieresRelecture.push(...barrieresEquipe);
 
@@ -3060,6 +3090,11 @@ async function processJobInterne(
     // Annulé par un humain puis relancé sans fiche : la marque est lue en BASE (jamais dans
     // `job.data`, que la relance ne porte pas toujours) et impose la relecture humaine.
     if (relectureHumaineExigee(dbJob.inputPayload)) nextStatus = "needs_review";
+    // Article test du plan 2027 (C24) : brouillon, jamais approuvé ni publié par un score ou un
+    // interrupteur, même par la chaîne. Lu en BASE comme la marque ci-dessus.
+    if (estEssaiPlan2027(dbJob.inputPayload) || estEssaiPlan2027(inputPayload)) {
+      nextStatus = "needs_review";
+    }
 
     // Dépense de CETTE exécution (coût du job + boucle qualité). Équipe allumée, le registre est
     // cumulatif sur toutes les passes du job : on prend max(somme déclarée par cette exécution,
@@ -3074,6 +3109,10 @@ async function processJobInterne(
       suiviEquipe && journalEquipe
         ? Math.max(depenseDeclareeUsd, await suiviEquipe.depenseExecutionUsd(debutRegistreEquipe))
         : depenseDeclareeUsd;
+    // Cause de la retenue à la génération (barrière « porte-qualite »), ou effacement d'une cause
+    // `porte_…` périmée (régénération conforme après « Demander des modifications »).
+    const codePorteGeneration = codePorteControleGeneration(barrieresRelecture);
+    if (!codePorteGeneration) await purgerMessagePorteObsolete(contentGenJobId);
     await ecrireSiProprietaire(contentGenJobId, jeton, {
       status: nextStatus,
       completedAt: nextStatus === "quality_improving" ? null : new Date(),
@@ -3087,6 +3126,7 @@ async function processJobInterne(
       tokensOutput: output.totalTokens,
       costUsd: depenseExecutionUsd,
       outputJsonRaw: persistedOutput as never,
+      ...(codePorteGeneration ? { errorMessage: codePorteGeneration } : {}),
     });
     await logStep(contentGenJobId, "validation", `Job persisted to ${nextStatus}`, {
       blocking_fail: blockingFail,

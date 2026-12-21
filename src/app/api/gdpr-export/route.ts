@@ -41,6 +41,7 @@ import { exportKbDataForEmail } from "@/lib/knowledge/rgpd-export";
 import { exportChatDataForEmail } from "@/lib/rgpd-export-chat";
 import {
   exporterArriveesRendezVousPour,
+  exporterDemandesRendezVousPour,
   exporterDossierClientPour,
   NOTICE_EXCLUSIONS_DOSSIER,
 } from "@/lib/rgpd-dossier-client";
@@ -295,6 +296,15 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     );
   }
   const arriveesRendezVous = arriveesLues ?? [];
+
+  // Ce qu'elle a écrit dans le formulaire de rendez-vous (entreprise, « un mot », porte), déchiffré.
+  const demandesLues = await exporterDemandesRendezVousPour(email);
+  if (demandesLues === null) {
+    avertissements.push(
+      "demandesRendezVous : lecture impossible au moment de l'export — cette rubrique peut être incomplète.",
+    );
+  }
+  const demandesRendezVous = demandesLues ?? [];
 
   // Page « Recevoir le guide » (lot S2) : le contact laissé depuis un réseau, prénom déchiffré.
   const guideReseau = await exporterGuideReseauPour(email);
@@ -726,6 +736,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     dossierClient,
     /** Page et canal d'arrivée de vos rendez-vous, si vous avez accepté le cookie de provenance. */
     arriveesRendezVous,
+    /** Ce que vous avez écrit dans le formulaire de rendez-vous : entreprise, « un mot », porte. */
+    demandesRendezVous,
     guideReseau: { contacts: guideReseau.contacts, origines: guideReseau.origines },
     reseauApporteurs,
     /** Le suivi de vos demandes écrites depuis la page d'un collaborateur (dates d'appel, créneau, réponses). */

@@ -13,6 +13,7 @@ export const FORMULES_DE_GAIN: readonly string[] = [
   "répondre plus vite à vos clients",
   "une marge qui respire",
   "plus de chiffre d'affaires avec la même équipe",
+  "un chiffre d'affaires qui progresse avec la même équipe",
   "des charges mieux maîtrisées",
   "moins d'erreurs à corriger après coup",
   "des équipes plus productives",
@@ -27,6 +28,10 @@ export const FORMULES_DE_GAIN: readonly string[] = [
   "des dossiers qui avancent sans attendre quelqu'un de disponible",
   "des équipes qui se concentrent sur leur vrai métier",
 ];
+
+function pgcd(a: number, b: number): number {
+  return b === 0 ? a : pgcd(b, a % b);
+}
 
 /** Hachage simple et stable (FNV-1a, 32 bits) d'une graine. */
 function hacher(graine: string): number {
@@ -46,7 +51,10 @@ export function formulesDuJour(graine: string, n = 4): string[] {
   const total = FORMULES_DE_GAIN.length;
   const k = Math.max(0, Math.min(n, total));
   const h = hacher(graine);
-  const pas = [1, 3, 7, 9, 11, 13, 17, 19].filter((p) => total % p !== 0)[h % 5] ?? 1;
+  // Pas premiers avec `total` : le parcours visite chaque formule une seule fois, quel que soit
+  // le nombre de formules (un pas qui partage un diviseur avec `total` reboucle trop tôt).
+  const pasPossibles = [1, 3, 7, 9, 11, 13, 17, 19].filter((p) => pgcd(p, total) === 1);
+  const pas = pasPossibles[h % Math.max(1, pasPossibles.length)] ?? 1;
   const debut = h % total;
   return Array.from({ length: k }, (_, i) => FORMULES_DE_GAIN[(debut + i * pas) % total]!);
 }

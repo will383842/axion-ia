@@ -6,7 +6,7 @@
  */
 import { COMPARISONS } from "@/content/comparaisons";
 
-export const MAJ_COMPARATIFS_2027 = "2026-12-16";
+export const MAJ_COMPARATIFS_2027 = "2026-12-19";
 
 /**
  * Date de consultation des sources (AAAA-MM-JJ). `null` tant qu'un humain n'a pas ouvert chaque lien : la mention
@@ -401,4 +401,9 @@ export const SLUGS_2027: ReadonlyArray<string> = COMPARISONS.map((c) => c.slug);
 /** Le texte du H1 de la fiche vient de l'existant (`fr.title`) : « …que choisir ? ». */
 export function titreFiche(slug: string): string {
   return COMPARISONS.find((c) => c.slug === slug)?.fr.title ?? "";
+}
+
+/** Insécable avant « : », « ? » et « ! » : jamais de ponctuation seule en début de ligne dans une carte. */
+export function insecable(texte: string): string {
+  return texte.replace(/ ([:?!])/g, "\u00a0$1");
 }

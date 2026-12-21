@@ -6,10 +6,13 @@
 
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisWilliams } from "@/lib/equipe/adaptateurs";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { membresIndexablesEquipe } from "@/lib/equipe/hub";
-import { roleCollaborateur } from "@/lib/equipe/depuis-arrivee";
-import { accordPourPhoto } from "@/lib/equipe/photo-adresse";
+import { FONDATEUR_V8_REVISION_DATE } from "@/content/equipe/fondateur-v8";
+import { WILLIAMS_REVISION_DATE } from "@/content/equipe/williams";
+import { fichePublique } from "@/lib/equipe/regles";
+import { altPortrait } from "@/lib/equipe/reponse-courte";
 import { SITE_URL } from "@/lib/seo";
 import {
   SitemapDbIndisponibleError,
@@ -35,20 +38,28 @@ export async function GET(): Promise<Response> {
     return reponseSitemap503();
   }
 
+  // État du logo lu une fois : la même adresse que le héros et le JSON-LD de chaque page.
+  const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
   const entrees: string[] = [];
   // Williams est statique (aucune base) : son portrait, à nom de fichier propre, figure toujours au plan.
   const williams = ficheDepuisWilliams().fiche;
+  // `lastmod` du fondateur : la même date que `equipe.xml` (dernière révision réelle de ses textes).
+  const lastmodFondateur = new Date(
+    Math.max(Date.parse(WILLIAMS_REVISION_DATE), Date.parse(FONDATEUR_V8_REVISION_DATE)),
+  ).toISOString();
   if (williams.photo) {
     entrees.push(
-      `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${williams.slug}`)}</loc>\n    <image:image>\n      <image:loc>${escapeXml(`${SITE_URL}${williams.photo.src}`)}</image:loc>\n      <image:caption>${escapeXml(williams.photo.alt)}</image:caption>\n      <image:title>${escapeXml(williams.photo.alt)}</image:title>\n    </image:image>\n  </url>`,
+      `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${williams.slug}`)}</loc>\n    <lastmod>${escapeXml(lastmodFondateur)}</lastmod>\n    <image:image>\n      <image:loc>${escapeXml(`${SITE_URL}${williams.photo.src}`)}</image:loc>\n      <image:caption>${escapeXml(williams.photo.alt)}</image:caption>\n      <image:title>${escapeXml(williams.photo.alt)}</image:title>\n    </image:image>\n  </url>`,
     );
   }
   for (const m of membres) {
     // Une photo non validée a déjà été retirée par `sansChampsDeValidation` : pas de photo, pas d'entrée.
-    const photo = ficheDepuisMembre(m).fiche.photo;
+    const fiche = ficheDepuisMembre(m, { logoPhoto }).fiche;
+    const photo = fiche.photo;
     if (!photo?.src.startsWith("/equipe/photo/")) continue;
-    const accord = accordPourPhoto(m.categoryAnswers);
-    const libelle = `${m.firstName}, ${roleCollaborateur(accord)}`;
+    // La MÊME chaîne que le `alt` de la page et du hub (`altPortrait`, posée par `ficheDepuisMembre`).
+    const publique = fichePublique(fiche);
+    const libelle = publique ? altPortrait(publique) : photo.alt;
     entrees.push(
       `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${m.slug}`)}</loc>\n    <lastmod>${m.updatedAt.toISOString()}</lastmod>\n    <image:image>\n      <image:loc>${escapeXml(`${SITE_URL}${photo.src}`)}</image:loc>\n      <image:caption>${escapeXml(libelle)}</image:caption>\n      <image:title>${escapeXml(libelle)}</image:title>\n    </image:image>\n  </url>`,
     );

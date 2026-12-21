@@ -72,10 +72,10 @@ describe("verifierRegles", () => {
     expect(verifierRegles(bon(), BRIEF)).toEqual([]);
   });
   it.each([
-    [39, true],
-    [40, false],
-    [49, false],
-    [50, true],
+    [37, true],
+    [38, false],
+    [45, false],
+    [46, true],
     [55, true],
   ])("méta-titre de %i caractères → problème=%s", (n, probleme) => {
     const codes = verifierRegles({ ...bon(), metaTitre: caracteres(n) }, BRIEF).map((p) => p.code);
@@ -235,7 +235,7 @@ describe("editerSeo", () => {
     expect(generer).not.toHaveBeenCalled();
   });
   it("demande Sonnet par la porte existante et applique les remplacements", async () => {
-    const a = { ...bon(), metaTitre: "audit ia " + "mot ".repeat(9) + "court" };
+    const a = { ...bon(), metaTitre: "audit ia " + "mot ".repeat(8) + "court" };
     const generer = vi.fn(async (_req: unknown, _role: string) =>
       reponse(
         JSON.stringify({
@@ -248,7 +248,7 @@ describe("editerSeo", () => {
     expect(generer.mock.calls[0]?.[1]).toBe("ecriture");
     expect(r.statut).toBe("corrige");
     if (r.statut === "corrige") {
-      expect(r.article.metaTitre).toBe("audit ia " + "mot ".repeat(9) + "net");
+      expect(r.article.metaTitre).toBe("audit ia " + "mot ".repeat(8) + "net");
       expect(r.problemesRestants.map((p) => p.code)).not.toContain("meta_titre_longueur");
       expect(r.coutUsd).toBe(0.01);
     }

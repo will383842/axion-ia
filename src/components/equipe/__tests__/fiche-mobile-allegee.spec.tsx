@@ -179,9 +179,15 @@ describe("PC-MOBILE-2 · fiche allégée sur téléphone", () => {
     const pastilles = racine.querySelector("#secteurs .mt-6");
     expect(pastilles?.classList.contains("sup")).toBe(true);
     expect(pastilles?.querySelectorAll("li").length).toBeGreaterThan(20);
-    expect(norm(racine.querySelector("#secteurs details.bsc .bo")?.textContent ?? "")).toMatch(
-      /^Voir les \d+ secteurs$/,
+    expect(norm(racine.querySelector("#secteurs details.bsc .bo")?.textContent ?? "")).toBe(
+      "Voir les autres exemples",
     );
+    // Les secteurs sont des exemples : la phrase qui dit « tous les secteurs » est visible partout.
+    const tous = Array.from(racine.querySelectorAll("#secteurs > div > p, #secteurs p")).find((p) =>
+      norm(p.textContent ?? "").includes("accompagne tous les secteurs"),
+    );
+    expect(tous).toBeTruthy();
+    expect(tous?.classList.contains("sup")).toBe(false);
     // Cartes détaillées : trois visibles, les suivantes repliées.
     const cartes = Array.from(racine.querySelectorAll("#secteurs .sg > li"));
     expect(cartes.length).toBe(4);
@@ -208,8 +214,10 @@ describe("PC-MOBILE-2 · fiche allégée sur téléphone", () => {
   });
 
   it("carte de France : chiffres et légende restent visibles sur téléphone, étiquette gardée à 8 px des bords", () => {
-    expect(racine.querySelector("#partout-en-france .rn")?.classList.contains("dbl")).toBe(false);
-    for (const l of racine.querySelectorAll("#partout-en-france ul.leg"))
+    expect(racine.querySelector("#partout-en-france dl")?.classList.contains("dbl")).toBe(false);
+    for (const l of racine.querySelectorAll(
+      '#partout-en-france ul[aria-label="Légende de la carte"]',
+    ))
       expect(l.classList.contains("dbl")).toBe(false);
     const css = CSS_FICHE_V4_MOBILE;
     expect(css).toContain("--xn");
