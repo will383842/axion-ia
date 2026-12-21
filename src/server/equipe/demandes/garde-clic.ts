@@ -295,6 +295,8 @@ async function reserver(
   const signature = moi?.signatureApporteur;
   const avenant = await lireAvenantEnregistre(apporteurId).catch(() => null);
   const regle = regleDe(signature, validationParRendezVousActive(), avenant, maintenant);
+  // `regleDe` sans `reservationSuffit` : jamais « reservation » ici (voir appel-reservation.ts) : choix de
+  // produit à trancher par le dirigeant avant d'allumer l'interrupteur, pas un oubli de lecteur.
   if (regle === "rendez_vous") {
     await tx.presentationReservation.create({
       data: {

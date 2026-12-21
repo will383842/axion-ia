@@ -69,6 +69,9 @@ async function reportAutomatique(cle: string): Promise<string | null> {
 export async function constaterAnnulations(maintenant: Date): Promise<number> {
   let reservations;
   try {
+    // Volontairement « rendez_vous » seul : sous la 2.11 (« reservation »), la validation est acquise à la
+    // RÉSERVATION du rendez-vous « même s'il est ensuite reporté, annulé ou n'a pas lieu » (contrat-v2-11.ts),
+    // donc un rendez-vous non tenu n'y retient ni n'éteint rien.
     reservations = await prisma.presentationReservation.findMany({
       where: { regle: "rendez_vous", echueAt: null, valideeAt: null },
       select: {

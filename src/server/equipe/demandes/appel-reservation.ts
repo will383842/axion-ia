@@ -56,6 +56,8 @@ export async function reserverPresentation(
   // Une erreur de lecture n'est jamais avalée : la transaction échoue (fermé, rien d'écrit), comme `garde-clic.ts`.
   const avenant = await lireAvenantEnregistre(apporteurId, tx as never);
   const regle = regleDe(signature, validationParRendezVousActive(), avenant, declareAt);
+  // `regleDe` sans `reservationSuffit` : jamais « reservation » ici (la 2.11 s'écrit par `presentations.ts`,
+  // interrupteur 5b allumé). Écrire « reservation » sur ce chemin est un choix de produit, pas un oubli de lecteur.
   if (regle === "rendez_vous") {
     await tx.presentationReservation.create({
       data: {
