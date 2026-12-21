@@ -17,7 +17,7 @@ export function MessageApresAccord({ ok, slug }: { ok: string; slug: string | nu
     <div role="status" className="mt-5">
       <p className="text-[17px] font-bold">{enLigne ? T.ok : T.okSansPage}</p>
       {enLigne ? (
-        <a href={`/fr/equipe/${encodeURIComponent(slug)}`} className={LIEN}>
+        <a href={`/fr/equipe/${encodeURIComponent(slug)}`} rel="noreferrer" className={LIEN}>
           {T.voirMaPage}
         </a>
       ) : null}
