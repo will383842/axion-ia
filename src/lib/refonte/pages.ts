@@ -99,6 +99,14 @@ export const REFONTE = {
     "landing-qr": "ancienne",
     "porte-formateur": "ancienne",
     "porte-apporteur": "ancienne",
+    // Espaces connectés et données personnelles (B4, toutes éteintes ; pages privées, noindex) :
+    portail: "ancienne",
+    "espace-ressources": "ancienne",
+    "verifier-attestation": "ancienne",
+    "questionnaire-client": "ancienne",
+    desabonnement: "ancienne",
+    "mes-donnees": "ancienne",
+    "vivier-opposition": "ancienne",
     // Pages « L'IA pour <public> » (/fr/pour/<public>), éteintes (une clé par page) :
     "pour-tpe": "ancienne",
     "pour-pme": "ancienne",

@@ -1,0 +1,16 @@
+/*
+ * Portail v2027 : compléments à `espaces-connectes.css`. Sous `.esp`, aucun hex (jetons de globals.css).
+ * Le bouton de sortie et les formulaires existants (composants réutilisés tels quels) prennent la tenue des maquettes.
+ */
+.esp .quit-w button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px;border:0;border-radius:var(--r-s);background:transparent;color:var(--mocha);font:700 .9375rem var(--font-sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.esp .quit-w button:hover{background:var(--sand)}
+.esp .quit-w button:focus-visible{outline:3px solid var(--mocha);outline-offset:2px}
+.esp .pastille{font-weight:800}
+.esp .card .formu{margin-top:14px}
+.esp .card :is(label,legend){color:var(--mocha)}
+.esp .card button[type=submit]{min-height:56px;border-radius:var(--r);background:var(--tc);border:2px solid var(--tc);color:var(--color-paper);font:800 1.0625rem var(--font-sans);padding:0 24px;cursor:pointer}
+.esp .card button[type=submit]:disabled{background:var(--sand-deep);border-color:var(--sand-deep);color:var(--color-border-on-mocha);cursor:not-allowed}
+.esp .card :is(input,select,textarea):not([type=radio],[type=checkbox]){width:100%;min-height:52px;border:2px solid var(--color-chart-6);border-radius:var(--r-s);background:var(--color-paper);color:var(--fg);font:500 1rem var(--font-sans);padding:12px 14px}
+.esp .card :is(input,select,textarea):focus-visible,.esp .card button:focus-visible{outline:3px solid var(--mocha);outline-offset:2px}
+.esp .sh-jeton .mn>.card{margin-top:0}
+.esp .etat .et-a .btn{width:100%;max-width:340px}
