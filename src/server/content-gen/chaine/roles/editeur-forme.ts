@@ -20,7 +20,7 @@ import {
   REGLES_MARQUE_PROMPT,
   appelerRole,
   encadrerDonnees,
-  lireJson,
+  lireJsonAvecUneCorrection,
   verifierReglesMarque,
   type AppelModele,
   type CompteurCout,
@@ -143,7 +143,7 @@ export async function editerForme(
     ].join("\n\n"),
     maxTokens: 9000,
   });
-  const lu = lireJson(reponse.texte, sortieSchema);
+  const lu = await lireJsonAvecUneCorrection(appel, compteur, "editeur", reponse, sortieSchema);
   if (!lu.ok) return { verdict: "illisible", raison: `Édition illisible (${lu.raison})` };
 
   const h1 = /<h1[\s>]/i.test(lu.valeur.bodyHtml);

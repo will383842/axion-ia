@@ -23,7 +23,7 @@ import {
   REGLES_MARQUE_PROMPT,
   appelerRole,
   encadrerDonnees,
-  lireJson,
+  lireJsonAvecUneCorrection,
   type AppelModele,
   type CompteurCout,
   type Correction,
@@ -89,10 +89,13 @@ const LIBELLE_LECTEUR: Readonly<Record<ProfilBesoin, string>> = {
   public: "responsable d'une administration ou d'un service de l'État",
 };
 
+export const VERDICTS_EXPERT = ["ok", "reecrire", "abandonner"] as const;
+export const SECTIONS_SPECIALES = ["directAnswer", "faq", "global"] as const;
+
 const note = z.number().int().min(1).max(5);
 const sortieSchema = z
   .object({
-    verdict: z.enum(["ok", "reecrire", "abandonner"]),
+    verdict: z.enum(VERDICTS_EXPERT),
     notes: z
       .object({ q1: note, q2: note, q3: note, q4: note, q5: note, q6: note, q7: note.optional() })
       .strict(),
@@ -142,11 +145,12 @@ const sansBalises = (h: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-const SYSTEM = [
+export const SYSTEM_EXPERT = [
   "Tu es un décideur du secteur indiqué, au profil du lecteur indiqué (dirigeant de TPE, de PME ou d'ETI, direction d'un grand groupe, responsable d'une administration ou d'un service de l'État), exigeant et sans indulgence. Tu lis un article qu'on te soumet. Tu ne connais pas le raisonnement de son auteur : tu juges le texte seul.",
   "Note de 1 à 5 chaque question : q1 apprends-tu quelque chose que tu ne savais pas ? q2 sais-tu quoi décider ou quoi demander cette semaine ? (Axion-IA.com s'occupe de la mise en place : un texte qui suggère de la faire seul est mauvais) q3 tout ordre de grandeur cité est-il crédible et sourcé ? (jamais un résultat chiffré attribué à Axion-IA.com) q4 un conseiller sensé dirait-il la même chose ? q5 y a-t-il du remplissage ? (5 = aucun) q6 que manque-t-il pour décider ? (5 = rien).",
   "Verdict : ok, reecrire (corrections localisées : section = index du H2 en partant de 0, ou directAnswer, faq, global ; probleme ; attendu) ou abandonner (texte irrécupérable). Une note inférieure à 3 sur q1 ou q3 refuse l'article.",
   "Règles de marque à faire respecter :\n- " + REGLES_MARQUE_PROMPT,
+  `Valeurs admises (copie-les exactement) : verdict = ${VERDICTS_EXPERT.join(", ")} ; section = un index de H2 (entier à partir de 0) ou ${SECTIONS_SPECIALES.join(", ")}.`,
   CONSIGNE_DONNEES,
   'Réponds uniquement par un objet JSON : {"verdict":"...","notes":{"q1":n,...,"q6":n},"corrections":[...]}.',
 ].join("\n\n");
@@ -174,11 +178,14 @@ export async function critiquerArticle(
   const mesures = mesurerEquilibre(e.bodyHtml, e.types, e.gabarit);
   const conviction = e.consignes?.conviction === true;
   const reponse = await appelerRole(appel, compteur, "expert", {
-    system: avecConsignes(conviction ? `${SYSTEM}\n\n${CONSIGNE_Q7}` : SYSTEM, e.consignes),
+    system: avecConsignes(
+      conviction ? `${SYSTEM_EXPERT}\n\n${CONSIGNE_Q7}` : SYSTEM_EXPERT,
+      e.consignes,
+    ),
     user: userExpert(e, mesures),
     maxTokens: 3000,
   });
-  const lu = lireJson(reponse.texte, sortieSchema);
+  const lu = await lireJsonAvecUneCorrection(appel, compteur, "expert", reponse, sortieSchema);
   if (!lu.ok) return { verdict: "illisible", raison: `Critique illisible (${lu.raison})` };
 
   const { q7: q7Brute, ...notesBase } = lu.valeur.notes;

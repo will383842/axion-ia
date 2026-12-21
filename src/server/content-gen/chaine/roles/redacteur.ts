@@ -26,7 +26,7 @@ import {
   encadrerDonnees,
   hrefInterdit,
   hrefsDe,
-  lireJson,
+  lireJsonAvecUneCorrection,
   verifierReglesMarque,
   type AppelModele,
   type CompteurCout,
@@ -436,7 +436,7 @@ export async function redigerArticle(
     user: userRedaction(e),
     maxTokens: 9000,
   });
-  const lu = lireJson(reponse.texte, sortieSchema);
+  const lu = await lireJsonAvecUneCorrection(appel, compteur, "redacteur", reponse, sortieSchema);
   if (!lu.ok) return { verdict: "illisible", raison: `Article illisible (${lu.raison})` };
 
   const h1DansSortieBrute = /<h1[\s>]/i.test(lu.valeur.bodyHtml);
@@ -500,7 +500,13 @@ export async function reecrireSections(
     ].join("\n\n"),
     maxTokens: 6000,
   });
-  const lu = lireJson(reponse.texte, sortieReecritureSchema);
+  const lu = await lireJsonAvecUneCorrection(
+    appel,
+    compteur,
+    "redacteur",
+    reponse,
+    sortieReecritureSchema,
+  );
   if (!lu.ok) return { verdict: "illisible", raison: `Réécriture illisible (${lu.raison})` };
 
   const nouvelles = [...sections];

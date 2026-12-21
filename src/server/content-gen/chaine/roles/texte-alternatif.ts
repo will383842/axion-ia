@@ -14,7 +14,7 @@ import {
   CONSIGNE_DONNEES,
   appelerRole,
   encadrerDonnees,
-  lireJson,
+  lireJsonAvecUneCorrection,
   verifierReglesMarque,
   type AppelModele,
   type CompteurCout,
@@ -80,7 +80,7 @@ export async function reformulerAlt(
     ].join("\n\n"),
     maxTokens: 500,
   });
-  const lu = lireJson(reponse.texte, sortieSchema);
+  const lu = await lireJsonAvecUneCorrection(appel, compteur, "alt", reponse, sortieSchema);
   if (!lu.ok) return { alt: null, erreur: `réponse illisible (${lu.raison})` };
 
   const alt = normaliser(lu.valeur.alt);

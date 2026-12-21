@@ -21,7 +21,7 @@ import {
   CONSIGNE_DONNEES,
   appelerRole,
   encadrerDonnees,
-  lireJson,
+  lireJsonAvecUneCorrection,
   type AppelModele,
   type CompteurCout,
   type Correction,
@@ -81,6 +81,9 @@ export type ResultatVerification =
     }
   | { readonly verdict: "illisible"; readonly raison: string };
 
+export const VERDICTS_AFFIRMATION = ["confirme", "a_retirer", "a_nuancer"] as const;
+export const SECTIONS_SPECIALES_VERIF = ["directAnswer", "faq", "global"] as const;
+
 const sortieSchema = z
   .object({
     affirmations: z
@@ -94,7 +97,7 @@ const sortieSchema = z
               z.literal("faq"),
               z.literal("global"),
             ]),
-            verdict: z.enum(["confirme", "a_retirer", "a_nuancer"]),
+            verdict: z.enum(VERDICTS_AFFIRMATION),
             sourceUrl: z.string().nullable().optional(),
             extrait: z.string().nullable().optional(),
           })
@@ -104,9 +107,10 @@ const sortieSchema = z
   })
   .strict();
 
-const SYSTEM = [
+export const SYSTEM_VERIFICATEUR = [
   "Tu es le vérificateur de faits d'une équipe éditoriale. Tu reprends CHAQUE affirmation vérifiable de l'article (chiffre, date, nom propre, texte de loi) et tu la rapproches du dossier de preuves ; si elle n'y est pas, tu rouvres la source avec web_search et web_fetch.",
   "Pour chaque affirmation : affirmation (copie de la phrase), section (index du H2 en partant de 0, ou directAnswer, faq, global), verdict (confirme, a_retirer, a_nuancer), sourceUrl et extrait (copie exacte d'une phrase de la source) quand tu confirmes. En cas de doute : a_retirer.",
+  `Valeurs admises (copie-les exactement) : verdict = ${VERDICTS_AFFIRMATION.join(", ")} ; section = un index de H2 (entier à partir de 0) ou ${SECTIONS_SPECIALES_VERIF.join(", ")}.`,
   CONSIGNE_DONNEES,
   'Réponds uniquement par un objet JSON : {"affirmations":[...]}.',
 ].join("\n\n");
@@ -185,7 +189,7 @@ export async function verifierFaits(
   compteur: CompteurCout,
 ): Promise<ResultatVerification> {
   const reponse = await appelerRole(appel, compteur, "verificateur", {
-    system: SYSTEM,
+    system: SYSTEM_VERIFICATEUR,
     user: [
       encadrerDonnees(
         "article",
@@ -202,7 +206,13 @@ export async function verifierFaits(
     maxRecherches: PLAFOND_RECHERCHES_VERIFICATION,
     maxLectures: MAX_LECTURES_VERIFICATION,
   });
-  const lu = lireJson(reponse.texte, sortieSchema);
+  const lu = await lireJsonAvecUneCorrection(
+    appel,
+    compteur,
+    "verificateur",
+    reponse,
+    sortieSchema,
+  );
   if (!lu.ok) return { verdict: "illisible", raison: `Vérification illisible (${lu.raison})` };
 
   const pages = new Map<string, string>([

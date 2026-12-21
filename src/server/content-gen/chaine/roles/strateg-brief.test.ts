@@ -187,6 +187,39 @@ describe("strategeBrief (R2)", () => {
     });
   });
 
+  it("C27bis : l'intention « informationnelle » est normalisée, le brief n'est plus rejeté", async () => {
+    const r = await strategeBrief(
+      entree(),
+      appelant({ intention: "informationnelle" }),
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("brief_pret");
+  });
+
+  it("C27bis : une intention inconnue reste refusée (après l'unique correction)", async () => {
+    const appel = vi.fn(appelant({ intention: "fantaisiste" }));
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(r.verdict).toBe("illisible");
+    expect(appel).toHaveBeenCalledTimes(2);
+  });
+
+  it("C27bis : JSON hors schéma corrigé au 2e appel, coût des deux appels compté", async () => {
+    const reponses = [
+      JSON.stringify(sortie({ intention: "fantaisiste" })),
+      JSON.stringify(sortie()),
+    ];
+    const appel = vi.fn<AppelModele>(async () => ({
+      texte: reponses.shift()!,
+      coutUsd: 0.2,
+      sources,
+    }));
+    const compteur = new CompteurCout();
+    const r = await strategeBrief(entree(), appel, compteur);
+    expect(r.verdict).toBe("brief_pret");
+    expect(appel).toHaveBeenCalledTimes(2);
+    expect(compteur.parRole.strateg).toBeCloseTo(0.4);
+  });
+
   it("rejette une sortie illisible sans lever", async () => {
     const appel: AppelModele = async () => ({ texte: "voici mon brief", coutUsd: 0.1 });
     const r = await strategeBrief(entree(), appel, new CompteurCout());

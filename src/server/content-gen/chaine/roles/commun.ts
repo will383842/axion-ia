@@ -238,6 +238,44 @@ export function lireJson<T>(texte: string, schema: ZodType<T>): LectureJson<T> {
   return { ok: true, valeur: r.data };
 }
 
+/** Plafond de sortie de l'unique appel de correction JSON. */
+const MAX_TOKENS_CORRECTION_JSON = 6000;
+
+/**
+ * Lit la réponse d'un rôle ; si le JSON est illisible ou hors schéma, fait UN SEUL appel de
+ * correction (sans outil ni recherche web) qui renvoie la réponse fautive et l'erreur, puis relit.
+ * L'appel passe par `appelerRole` : coût compté, plafonds respectés. Plafond atteint ou appel
+ * en échec : on rend la lecture d'origine, donc le même abandon qu'avant. Aucun contrôle de fond
+ * n'est touché : la valeur corrigée repasse par le même schéma.
+ */
+export async function lireJsonAvecUneCorrection<T>(
+  appel: AppelModele,
+  compteur: CompteurCout,
+  role: RoleChaine,
+  reponse: ReponseModele,
+  schema: ZodType<T>,
+): Promise<LectureJson<T>> {
+  const premiere = lireJson(reponse.texte, schema);
+  if (premiere.ok) return premiere;
+  let correction: ReponseModele;
+  try {
+    correction = await appelerRole(appel, compteur, role, {
+      system:
+        "Tu corriges la sortie JSON d'un rôle d'une chaîne éditoriale. Tu ne changes pas le fond : tu corriges seulement ce qui est signalé pour que le JSON soit valide et respecte les valeurs admises. Réponds uniquement par l'objet JSON corrigé, sans commentaire.",
+      user: [
+        encadrerDonnees("erreur", premiere.raison),
+        encadrerDonnees("reponse-fautive", reponse.texte.slice(0, 40_000)),
+      ].join("\n\n"),
+      maxTokens: MAX_TOKENS_CORRECTION_JSON,
+    });
+  } catch (e) {
+    if (e instanceof PlafondAtteintError) return premiere;
+    throw e;
+  }
+  const seconde = lireJson(correction.texte, schema);
+  return seconde.ok ? seconde : premiere;
+}
+
 function extraireObjet(texte: string): string | null {
   const debut = texte.indexOf("{");
   if (debut < 0) return null;
