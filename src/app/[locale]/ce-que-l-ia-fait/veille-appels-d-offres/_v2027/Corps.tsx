@@ -319,7 +319,7 @@ export function CorpsVeilleAppelsOffres2027() {
                 {
                   " Les marchés de travaux de votre zone. L’IA lit les avis de consultation (travaux, lots, délais d’exécution) et écarte ceux qui demandent des qualifications que vous n’avez pas. Un même avis peut contenir un lot pour vous et plusieurs lots hors métier\u00a0: il demande une lecture attentive. "
                 }
-                <Link className="cu-lien" href="/fr/secteurs/btp-immobilier" prefetch={false}>
+                <Link className="cu-lien" href="/fr/secteurs/btp_immobilier" prefetch={false}>
                   Voir le secteur bâtiment et immobilier
                 </Link>
               </p>

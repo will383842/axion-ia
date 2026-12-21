@@ -506,7 +506,7 @@ export function CorpsCasUsageHub2027() {
           </h2>
           <ul className="hb-chips">
             <li>
-              <Link className="hb-ch" href="/fr/secteurs/comptabilite-finance" prefetch={false}>
+              <Link className="hb-ch" href="/fr/secteurs/comptabilite_finance" prefetch={false}>
                 <span className="hb-pic" aria-hidden="true">
                   <svg
                     className=""
@@ -523,7 +523,7 @@ export function CorpsCasUsageHub2027() {
               </Link>
             </li>
             <li>
-              <Link className="hb-ch" href="/fr/secteurs/btp-immobilier" prefetch={false}>
+              <Link className="hb-ch" href="/fr/secteurs/btp_immobilier" prefetch={false}>
                 <span className="hb-pic" aria-hidden="true">
                   <svg
                     className=""
@@ -540,7 +540,7 @@ export function CorpsCasUsageHub2027() {
               </Link>
             </li>
             <li>
-              <Link className="hb-ch" href="/fr/secteurs/restauration-hotellerie" prefetch={false}>
+              <Link className="hb-ch" href="/fr/secteurs/restauration_hotellerie" prefetch={false}>
                 <span className="hb-pic" aria-hidden="true">
                   <svg
                     className=""
@@ -557,7 +557,7 @@ export function CorpsCasUsageHub2027() {
               </Link>
             </li>
             <li>
-              <Link className="hb-ch" href="/fr/secteurs/sante-medecine" prefetch={false}>
+              <Link className="hb-ch" href="/fr/secteurs/sante_medecine" prefetch={false}>
                 <span className="hb-pic" aria-hidden="true">
                   <svg
                     className=""
@@ -591,7 +591,7 @@ export function CorpsCasUsageHub2027() {
               </Link>
             </li>
             <li>
-              <Link className="hb-ch" href="/fr/secteurs/commerce-retail" prefetch={false}>
+              <Link className="hb-ch" href="/fr/secteurs/commerce_retail" prefetch={false}>
                 <span className="hb-pic" aria-hidden="true">
                   <svg
                     className=""
@@ -608,7 +608,7 @@ export function CorpsCasUsageHub2027() {
               </Link>
             </li>
             <li>
-              <Link className="hb-ch" href="/fr/secteurs/industrie-logistique" prefetch={false}>
+              <Link className="hb-ch" href="/fr/secteurs/industrie_logistique" prefetch={false}>
                 <span className="hb-pic" aria-hidden="true">
                   <svg
                     className=""
@@ -625,7 +625,7 @@ export function CorpsCasUsageHub2027() {
               </Link>
             </li>
             <li>
-              <Link className="hb-ch" href="/fr/secteurs/artisanat-services" prefetch={false}>
+              <Link className="hb-ch" href="/fr/secteurs/artisanat_services" prefetch={false}>
                 <span className="hb-pic" aria-hidden="true">
                   <svg
                     className=""
@@ -642,7 +642,7 @@ export function CorpsCasUsageHub2027() {
               </Link>
             </li>
             <li>
-              <Link className="hb-ch" href="/fr/secteurs/rh-recrutement" prefetch={false}>
+              <Link className="hb-ch" href="/fr/secteurs/rh_recrutement" prefetch={false}>
                 <span className="hb-pic" aria-hidden="true">
                   <svg
                     className=""
@@ -659,7 +659,7 @@ export function CorpsCasUsageHub2027() {
               </Link>
             </li>
             <li>
-              <Link className="hb-ch" href="/fr/secteurs/collectivites-public" prefetch={false}>
+              <Link className="hb-ch" href="/fr/secteurs/collectivites_public" prefetch={false}>
                 <span className="hb-pic" aria-hidden="true">
                   <svg
                     className=""

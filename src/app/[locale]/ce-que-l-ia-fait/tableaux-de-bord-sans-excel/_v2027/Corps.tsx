@@ -646,7 +646,7 @@ export function CorpsTableauDeBord2027() {
           <div className="cu-tb-sc">
             <article>
               <h3 className="cu-h3">
-                <Link className="cu-tb-hl" href="/fr/secteurs/commerce-retail" prefetch={false}>
+                <Link className="cu-tb-hl" href="/fr/secteurs/commerce_retail" prefetch={false}>
                   Commerce
                 </Link>
               </h3>
@@ -663,7 +663,7 @@ export function CorpsTableauDeBord2027() {
             </article>
             <article>
               <h3 className="cu-h3">
-                <Link className="cu-tb-hl" href="/fr/secteurs/btp-immobilier" prefetch={false}>
+                <Link className="cu-tb-hl" href="/fr/secteurs/btp_immobilier" prefetch={false}>
                   BTP et immobilier
                 </Link>
               </h3>

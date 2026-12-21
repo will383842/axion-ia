@@ -583,7 +583,7 @@ export function CorpsTriEmails2027() {
           <div className="cu-em-sc">
             <article>
               <h3 className="cu-h3">
-                <Link className="cu-em-hl" href="/fr/secteurs/artisanat-services" prefetch={false}>
+                <Link className="cu-em-hl" href="/fr/secteurs/artisanat_services" prefetch={false}>
                   Artisans et services
                 </Link>
               </h3>
@@ -605,7 +605,7 @@ export function CorpsTriEmails2027() {
               <h3 className="cu-h3">
                 <Link
                   className="cu-em-hl"
-                  href="/fr/secteurs/collectivites-public"
+                  href="/fr/secteurs/collectivites_public"
                   prefetch={false}
                 >
                   Collectivités publiques

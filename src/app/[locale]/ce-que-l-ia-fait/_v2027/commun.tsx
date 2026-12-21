@@ -6,6 +6,7 @@
 import Link from "next/link";
 
 import { REGLE_REMBOURSEMENT, SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
+import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatAmount, formatTierPrice } from "@/content/pricing";
 
 /** Prix de la Journée IA, formaté par `pricing.ts`. */
@@ -21,7 +22,7 @@ export const REGLE_COURTE = `Au moins ${SEUIL}\u00a0HT de gains identifiés par 
 export const CONDITION: string = REGLE_REMBOURSEMENT.condition;
 
 /** Micro-ligne sous le bouton principal (A13). */
-export const MICRO_APPEL = "Un échange, en visio ou par téléphone, gratuit et sans engagement.";
+export const MICRO_APPEL = `${PREMIER_CONTACT[0]?.toUpperCase()}${PREMIER_CONTACT.slice(1).replace(", sans engagement", " et sans engagement")}.`;
 
 /** Dates de la fiche (`dateModified` = date visible). */
 export const DATE_PUBLICATION_ISO = "2026-12-17";
