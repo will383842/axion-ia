@@ -378,8 +378,11 @@ export function EspaceCadre(p: {
               )
         }
       >
-        <Marque />
-        <div className="flex items-center gap-1 max-[359px]:gap-0">
+        {/* Texte à 200 % : la marque rétrécit (min-w-0, rognée) au lieu de pousser « Quitter » hors de l'écran. */}
+        <div className="min-w-0 overflow-hidden">
+          <Marque />
+        </div>
+        <div className="flex shrink-0 items-center gap-1 max-[359px]:gap-0">
           {avecMapageEnTete ? (
             <a
               href={lien("mapage") ?? undefined}
