@@ -309,7 +309,8 @@ export function valeurDansExtrait(valeur: number, extrait: string): boolean {
   // « 1 234 567 » et « 1.234.567 » deviennent « 1234567 » ; une virgule décimale devient un point.
   const compact = base.replace(/(?<=\d)[ .](?=\d{3}(?!\d))/g, "").replace(/(?<=\d),(?=\d)/g, ".");
   const candidats = new Set<string>([String(valeur)]);
-  if (!Number.isInteger(valeur)) candidats.add(valeur.toFixed(1));
+  // « 7,0 % » : une valeur entière peut s'écrire avec une décimale nulle.
+  candidats.add(valeur.toFixed(1));
   for (const c of candidats) {
     const re = new RegExp(`(?<![\\d.])${motsDeNom(c)}(?![\\d]|\\.\\d)`);
     if (re.test(compact)) return true;

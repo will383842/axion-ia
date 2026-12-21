@@ -724,3 +724,11 @@ describe("controlerFiche : secteur prouvé (LOCAL-1F)", () => {
     expect(r.publiable).toBe(false);
   });
 });
+
+describe("valeurDansExtrait : décimale nulle (LOCAL-1F)", () => {
+  it("7 est trouvé dans « 7,0 % », mais pas 70 ni 7,5", () => {
+    expect(valeurDansExtrait(7, "Taux de chômage : 7,0 %")).toBe(true);
+    expect(valeurDansExtrait(7, "Taux de chômage : 70,0 %")).toBe(false);
+    expect(valeurDansExtrait(7, "Taux de chômage : 7,5 %")).toBe(false);
+  });
+});
