@@ -193,6 +193,8 @@ export function libelleSignalement(s: Signalement): string {
       if (s.demandeRecueLe)
         return `${s.nombre} devis signé(s) pas encore entièrement facturé(s)${suffixeReception(s.demandeRecueLe)}`;
       return `${s.nombre} devis signé(s) pas encore entièrement facturé(s)`;
+    case "deja_cliente":
+      return "Déjà cliente : à examiner avant de valider";
   }
 }
 
@@ -294,8 +296,12 @@ export type MotifRefusApporteur =
 export const MESSAGE_DOUBLON_CONSOLE =
   "Cet apporteur a déjà présenté cette entreprise : elle est encore en cours.";
 export const MESSAGE_DATE_NOUVEAU_CONTACT = "Indiquez la date du nouveau contact.";
+/**
+ * Refus NEUTRE (coordonnées de l'apporteur ou entreprise de l'apporteur) : il ne dit pas lequel des deux, et il
+ * n'invite pas à retaper : il renvoie vers Axion-IA.com (recette lot 2, D6).
+ */
 export const MESSAGE_COORDONNEES_APPORTEUR =
-  "Indiquez les coordonnées de la personne de l'entreprise.";
+  "Nous ne pouvons pas enregistrer cette déclaration telle quelle. Inutile de la retaper : écrivez-nous à contact@axion-ia.com (Axion-IA.com), nous la regarderons avec vous.";
 
 const FORMAT_JOUR = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "Europe/Paris",
