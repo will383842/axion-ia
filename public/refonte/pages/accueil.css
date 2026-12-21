@@ -585,3 +585,13 @@
 .p27 .bv-l{display:grid;gap:12px;margin-top:var(--s-5);padding:0;list-style:none}
 .p27 .bv-l li{background:color-mix(in srgb,var(--color-mocha-fg) 10%,transparent);border-radius:16px;padding:16px 20px;font:700 1rem/1.4 var(--font-sans)}
 @media(min-width:900px){.p27 .bv-l{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.p27 .bv-l li{padding:20px 24px}}
+/* Section « Chez vous, partout en France » : moins haute. Avec carte seulement ; .sans-carte ne change pas. */
+@media(min-width:1000px){
+.p27 .fr-grid:not(.sans-carte){grid-template-columns:1fr;gap:var(--s-5)}
+.p27 .fr-grid:not(.sans-carte) .fr-tx{order:-1;min-height:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;width:100%;max-width:72rem;margin-inline:auto}
+.p27 .fr-grid:not(.sans-carte) .fr-tx h2 br{display:none}
+.p27 .fr-grid:not(.sans-carte) .regs-d{display:none}
+.p27 .fr-grid:not(.sans-carte) .carte-w{width:100%}
+.p27 .fr-grid:not(.sans-carte) .carte-w figure svg.block.w-full{max-width:400px;margin-inline:auto}}
+/* Mobile : version allégée, sans les pastilles de régions de la carte (la liste repliée « Les régions » reste). */
+@media(max-width:999px){.p27 .fr-grid:not(.sans-carte) .carte-w ul[aria-label="Régions"]{display:none}}
