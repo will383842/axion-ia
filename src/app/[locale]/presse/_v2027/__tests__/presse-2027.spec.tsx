@@ -361,7 +361,7 @@ describe("interrupteur et poids", () => {
 });
 
 describe("allumage : tout ce que montrait l'ancienne salle est dans la nouvelle", () => {
-  it("portraits du fondateur téléchargeables (#4365), portrait officiel, bio, LinkedIn, mention", async () => {
+  it("portraits du fondateur téléchargeables (PR 4365), portrait officiel, bio, LinkedIn, mention", async () => {
     const { PHOTOS_PRESSE_FONDATEUR } = await import("@/content/presse-photos-fondateur");
     for (const html of [await salle(), await kit()]) {
       for (const ph of PHOTOS_PRESSE_FONDATEUR) {
