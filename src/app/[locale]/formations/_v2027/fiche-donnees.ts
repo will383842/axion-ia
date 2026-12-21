@@ -174,6 +174,12 @@ export function listeSlugsFiches(): string[] {
   return FORMATIONS_V2.map((f) => f.slugFr);
 }
 
+/** Accent d'un titre sans accent écrit : le dernier mot (au moins 4 lettres), jamais un mot-outil. */
+function accentParDefaut(h1: string): string | null {
+  const dernier = h1.trim().split(/\s+/).pop() ?? "";
+  return /^[\p{L}-]{4,}$/u.test(dernier) ? dernier : null;
+}
+
 export function preparerFiche(slug: string): FicheDonnees | null {
   const f = getFormationV2(slug);
   if (!f) return null;
@@ -181,8 +187,10 @@ export function preparerFiche(slug: string): FicheDonnees | null {
   const categorie = f.seminaire ? "seminaire" : (f.categorie ?? "generale");
   const nomCourt =
     METIERS[f.slugFr]?.nom ?? SECTEURS[f.slugFr]?.nom ?? f.axeLabelFr ?? nomPublic(f);
-  const h1Texte = sansDuree(f.h1Fr);
-  const accent = sur.titreAccent ?? null;
+  // H1 court (≤ 45 caractères visés) et apostrophes typographiques ; le titre long du catalogue reste celui de `<title>`.
+  const h1Texte = (sur.h1Court ?? sansDuree(f.h1Fr)).replace(/'/g, "\u2019");
+  // Mot en italique orange : celui de la surcouche, sinon la fin du titre (après « : » s'il y en a un, sinon le dernier mot).
+  const accent = sur.titreAccent ?? accentParDefaut(h1Texte);
   const h1 =
     accent && h1Texte.endsWith(accent)
       ? { avant: h1Texte.slice(0, -accent.length), accent }
