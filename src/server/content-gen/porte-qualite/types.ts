@@ -43,6 +43,8 @@ export interface ContenuPorte {
   /** ContentGenJob.contentType (ex. "blog_article", "blog_from_rss"). */
   readonly contentType: string;
   readonly titre: string;
+  /** Mot-clé fourni par le générateur (`primaryKeyword`) ; absent quand il n'en a pas. */
+  readonly motCle?: string | undefined;
   readonly metaDescription: string | null;
   /**
    * HTML du corps tel que le générateur le produit (et tel que la base le stocke). Il ne porte

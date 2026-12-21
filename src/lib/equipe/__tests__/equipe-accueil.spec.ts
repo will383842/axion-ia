@@ -7,6 +7,8 @@ const lecture = vi.hoisted(() => ({
   membres: [] as unknown[],
   points: [] as unknown[],
   echec: false,
+  provisoires: [] as unknown[],
+  echecProvisoires: false,
 }));
 
 vi.mock("next/cache", () => ({
@@ -21,6 +23,12 @@ vi.mock("../collaborateurs", () => ({
   },
   listMapPoints: async () => lecture.points,
   lireNouveauxArrivants: async () => new Set<string>(),
+}));
+vi.mock("../provisoire-lecture", () => ({
+  listPointsProvisoires: async () => {
+    if (lecture.echecProvisoires) throw new Error("base indisponible");
+    return lecture.provisoires;
+  },
 }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: { nouvelArrivant: "equipe.nouvel_arrivant" },
@@ -77,6 +85,8 @@ describe("lireEquipeAccueil : équipe publiée de l'accueil", () => {
     lecture.echec = false;
     lecture.membres = [];
     lecture.points = [];
+    lecture.provisoires = [];
+    lecture.echecProvisoires = false;
   });
 
   it("base stub ou vide : aucune fiche", async () => {
@@ -132,5 +142,66 @@ describe("lireEquipeAccueil : équipe publiée de l'accueil", () => {
     ];
     const slugs = (await lireEquipeAccueil()).map((f) => f.slug).sort();
     expect(slugs).toEqual(["alice", "bruno", "chloe"]);
+  });
+});
+
+describe("lireEquipeAccueil : pages provisoires sur la carte de l'accueil", () => {
+  beforeEach(() => {
+    lecture.echec = false;
+    lecture.membres = [membre({ slug: "alice" })];
+    lecture.points = [point({ slug: "alice" })];
+    lecture.provisoires = [];
+    lecture.echecProvisoires = false;
+  });
+
+  it("interrupteurs éteints (lecture rend []) : résultat identique à aujourd'hui", async () => {
+    expect((await lireEquipeAccueil()).map((f) => f.slug)).toEqual(["alice"]);
+  });
+
+  it("allumés : le point provisoire apparaît, prénom seul, au département sans ville choisie", async () => {
+    lecture.provisoires = [
+      point({
+        slug: "lea-lyon",
+        firstName: "Léa",
+        afficherVille: false,
+        locationLabel: null,
+        citySlug: null,
+        departmentCode: "69",
+      }),
+    ];
+    const fiches = await lireEquipeAccueil();
+    expect(fiches.map((f) => f.slug).sort()).toEqual(["alice", "lea-lyon"]);
+    const lea = fiches.find((f) => f.slug === "lea-lyon")!;
+    expect(lea.nom).toBe("Léa");
+    expect(lea.departement).toBe("69");
+    expect(lea.ville ?? "").toBe("");
+  });
+
+  it("ville affichée seulement si choisie", async () => {
+    lecture.provisoires = [
+      point({
+        slug: "gisele-grenoble",
+        firstName: "Gisèle",
+        locationLabel: "Grenoble (38)",
+        departmentCode: "38",
+      }),
+    ];
+    const g = (await lireEquipeAccueil()).find((f) => f.slug === "gisele-grenoble")!;
+    expect(g.ville).toBe("Grenoble");
+  });
+
+  it("sans doublon avec une fiche publiée du même slug", async () => {
+    lecture.provisoires = [point({ slug: "alice" })];
+    expect((await lireEquipeAccueil()).filter((f) => f.slug === "alice")).toHaveLength(1);
+  });
+
+  it("lecture des provisoires en échec : les fiches publiées restent", async () => {
+    lecture.echecProvisoires = true;
+    expect((await lireEquipeAccueil()).map((f) => f.slug)).toEqual(["alice"]);
+  });
+
+  it("le filtre des fiches publiées ne change pas : un slug sans membre publié reste absent", async () => {
+    lecture.points = [point({ slug: "alice" }), point({ slug: "inconnu" })];
+    expect((await lireEquipeAccueil()).map((f) => f.slug)).toEqual(["alice"]);
   });
 });

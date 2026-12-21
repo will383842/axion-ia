@@ -1,0 +1,7 @@
+/*
+ * Compléments des pages « espace ressources », « vérification d'attestation » et « questionnaire client » v2027
+ * (maquettes 45-espaces-connectes). Sous `.esp`, aucun hex : jetons de globals.css. Chargée en plus de espaces-connectes.css.
+ */
+.esp .logo-img{display:block;width:88px;height:37px;flex:none}
+.esp .sh .mn:focus{outline:none}
+.esp .quit{background:none;border:0;cursor:pointer;font-family:inherit}

@@ -100,7 +100,7 @@ describe("CorpsArticle2027 (page d'article servie)", () => {
     const html = renderToStaticMarkup(
       <CorpsArticle2027 {...ARTICLE} photo={{ src: PHOTO, alt: "x", photographerName: null }} />,
     );
-    expect(html).toContain("/api/og/article/");
+    expect(html).toContain("/refonte/pages/blog/scene-");
     expect(html).not.toContain("images.unsplash.com");
   });
   it("image non Unsplash : comportement inchangé (pas d'unoptimized, pas de crédit)", () => {

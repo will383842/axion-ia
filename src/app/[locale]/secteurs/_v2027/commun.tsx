@@ -20,6 +20,7 @@ import { Fleche, Icone } from "./icones";
 
 export const CLE_FEUILLE = "secteurs";
 const IMG = "/refonte/secteurs";
+const ILLU = "/illustrations/secteurs";
 
 export const adresse = (href: string): string => `/fr${href === "/" ? "" : href}`;
 
@@ -29,7 +30,10 @@ export function Feuille() {
 
 export const majuscule = (t: string): string => `${t.charAt(0).toUpperCase()}${t.slice(1)}`;
 
-/** Photo d'un secteur (WebP, trois tailles) : dimensions fixes, jamais déformée (`object-fit`), CLS 0. */
+/**
+ * Illustration d'un secteur (SVG de public/illustrations/secteurs, ratio 16:10) : dimensions fixes, jamais déformée
+ * (`object-fit`), CLS 0. `taille` 96 = vignette ; 640 et 1200 = scène (la 1200 a une version téléphone sous 900 px).
+ */
 export function Photo({
   slug,
   taille,
@@ -46,21 +50,23 @@ export function Photo({
   lazy?: boolean;
 }) {
   const hauteur = taille === 96 ? 96 : Math.round(taille * 0.625);
-  const jeu =
-    taille === 96 ? undefined : `${IMG}/${slug}-640.webp 640w, ${IMG}/${slug}-1200.webp 1200w`;
-  return (
+  const commun = {
+    width: taille,
+    height: hauteur,
+    decoding: "async" as const,
+    ...(sizes ? { sizes } : {}),
+    ...(priorite ? { fetchPriority: "high" as const } : {}),
+    ...(lazy ? { loading: "lazy" as const } : {}),
+  };
+  if (taille === 96) {
     // eslint-disable-next-line @next/next/no-img-element -- fichiers statiques de public/, dimensions fixes
-    <img
-      src={`${IMG}/${slug}-${taille}.webp`}
-      {...(jeu ? { srcSet: jeu } : {})}
-      {...(sizes ? { sizes } : {})}
-      width={taille}
-      height={hauteur}
-      alt={alt}
-      decoding="async"
-      {...(priorite ? { fetchPriority: "high" as const } : {})}
-      {...(lazy ? { loading: "lazy" as const } : {})}
-    />
+    return <img src={`${ILLU}/${slug}-vignette.svg`} alt={alt} {...commun} />;
+  }
+  return (
+    <picture>
+      <source media="(max-width:899px)" srcSet={`${ILLU}/${slug}-hero-mobile.svg`} />
+      <img src={`${ILLU}/${slug}-hero.svg`} alt={alt} {...commun} />
+    </picture>
   );
 }
 
@@ -361,7 +367,11 @@ export function AppelFinal({ depuis }: { depuis: string }) {
         <Titre
           niveau={2}
           id="t-final"
-          texte={{ avant: "Votre secteur, votre ", accent: "journée" }}
+          texte={{
+            avant: "Des heures rendues dans votre ",
+            accent: "métier",
+            apres: " ? Parlons-en.",
+          }}
         />
         <p className="st">{majuscule(PREMIER_CONTACT)}.</p>
         <div className="sc-act">
@@ -387,37 +397,24 @@ export function AppelFinal({ depuis }: { depuis: string }) {
   );
 }
 
-export function MiseAJour() {
+/** Signature de production (maquette) : rédaction, responsabilité, date, lien « Qui est derrière ». */
+export function MiseAJour({ avecStatut = false }: { avecStatut?: boolean }) {
   return (
     <p className="sc-maj">
-      Mis à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>
+      Rédigé par l’équipe <span className="nw">Axion-IA.com</span> avec l’aide d’une IA, sous la
+      responsabilité de Williams Jullin, fondateur. Mis à jour le{" "}
+      <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>.{" "}
+      <Link href="/fr/equipe/williams" prefetch={false} className="sc-lien">
+        Qui est derrière
+      </Link>
+      {avecStatut ? (
+        <>
+          {" "}
+          Les collaborateurs d’<span className="nw">Axion-IA.com</span> exercent sous leur propre
+          statut professionnel.
+        </>
+      ) : null}
     </p>
-  );
-}
-
-/** Crédits des photos (CGU Unsplash : attribution visible) : un repliable, pas une ligne en pied de grille. */
-export function Credits({
-  secteurs,
-  titre = "Crédits photos (Unsplash)",
-}: {
-  secteurs: readonly Secteur2027[];
-  titre?: string;
-}) {
-  return (
-    <div className="p27-in">
-      <details className="sc-cred">
-        <summary>{titre}</summary>
-        <ul>
-          {secteurs.map((s) => (
-            <li key={s.slug}>
-              <a href={s.credit.href} rel="nofollow noopener" target="_blank">
-                {s.credit.nom}, {s.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </details>
-    </div>
   );
 }
 

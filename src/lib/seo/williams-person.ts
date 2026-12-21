@@ -39,10 +39,10 @@ export const WILLIAMS_LINKEDIN = FOUNDER.linkedin;
  * Portrait canonique. Dimensions MESURÉES (2048 × 2048, `sharp`, 2026-08-19) —
  * la doctrine OG du dépôt interdit de déclarer une taille qu'on n'a pas
  * mesurée, et un `ImageObject` sans dimensions vaut mieux qu'un `ImageObject`
- * qui en invente. Même fichier que la home et que `Organization.founder` :
+ * qui en invente. Source UNIQUE du portrait du fondateur : page, plan des images, JSON-LD et mini-fiche d'un collaborateur :
  * une entité, une photo, un `contentUrl`.
  */
-export const WILLIAMS_PHOTO = "/illustrations/home-founder-william.avif";
+export const WILLIAMS_PHOTO = "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif";
 const WILLIAMS_PHOTO_LARGEUR = 2048;
 const WILLIAMS_PHOTO_HAUTEUR = 2048;
 

@@ -89,7 +89,9 @@ export default async function DemandesPage({
     demandes = demandes === null ? null : duRegime;
   }
 
-  const messageDisponible = await messagesAppelAllumes();
+  // Même règle que les envois : réception en service OU une offre « appel » déjà posée sur l'une des demandes.
+  const messageDisponible =
+    (await messagesAppelAllumes()) || (demandes?.some((d) => d.appel) ?? false);
   const avecOffres = demandes?.some((d) => d.garde) ?? false;
   // La case de rappel suit l'interrupteur : éteint, aucun rappel ne part.
   const rappelCoche = avecOffres && gardeEstAllumee ? await rappelGardeActif(dossier.id) : false;

@@ -71,13 +71,13 @@ const SPECIFIQUE: Readonly<Record<string, string>> = {
   blog_from_title:
     "Type article à partir d'un titre : tenez la promesse du titre dans les 2 premières phrases ; un encadré « En bref » en tête, un « À retenir » en fin.",
   blog_from_rss:
-    "Type actualité : COURTE et FACTUELLE. Dites en 2 phrases ce qui s'est passé et ce que cela change pour l'organisation visée ; rapportez les faits de la source seulement ; une section « Ce que cela change pour vous » ; encadré « En bref » en tête. Pas de promotion en dehors d'une ligne finale sobre vers le Diagnostic IA gratuit, SANS Journée IA ni encadré « Exemple » obligatoire (par exception au point 9 du bloc commun). 1 à 3 pistes suffisent comme actions.",
+    "Type actualité : COURTE et FACTUELLE. Dites en 2 phrases ce qui s'est passé et ce que cela change pour l'organisation visée ; rapportez les faits de la source seulement ; une section « Ce que cela change pour vous » ; encadré « En bref » en tête. Aucune promotion, aucun appel à l'action ni nom d'entreprise en fin d'article, SANS encadré « Exemple » obligatoire (par exception aux points 8 et 9 du bloc commun) ; la fin est le paragraphe « Ce que ça change pour votre organisation ». 1 à 3 pistes suffisent comme actions.",
   comparison:
     "Type comparatif : un TABLEAU récapitulatif (<table>) en tête de comparaison ; critères en intertitres-questions (« Quelle option coûte le moins à prendre en main ? ») sans citer de prix ; verdict par profil d'organisation (« Si vous êtes… choisissez… ») ; équité entre options, mêmes mots pour Axion-IA que pour les autres, sans superlatif ni gagnant ; remplacez toute colonne « Coût » par « Effort de mise en place ».",
   guide_pilier:
     "Type guide de référence : des ÉTAPES numérotées (<ol>), chacune avec le résultat attendu et l'erreur à éviter ; un encadré « À retenir » à la fin de chaque grande partie ; un fil conducteur (« À l'étape suivante… »).",
   qa_derived:
-    "Type réponse à une question : la réponse tient dans les 2 premières phrases (50 à 80 mots au plus pour la réponse directe) ; puis un exemple de l'organisation visée et 3 pistes. Pas de tableau.",
+    "Type réponse à une question : la réponse tient dans les 2 premières phrases (40 à 60 mots au plus pour la réponse directe) ; puis un exemple de l'organisation visée et 3 pistes. Pas de tableau.",
   faq_standalone:
     "Type FAQ : chaque question est celle d'un dirigeant ; chaque réponse commence par la réponse en une phrase (oui, non, ou le fait), puis une explication de 1 à 2 phrases ; pas de jargon.",
   long_tail_keyword:

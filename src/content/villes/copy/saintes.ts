@@ -236,7 +236,7 @@ export const SAINTES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA à Saintes ?",
-      a: "Williams intervient à Saintes dans les 5 à 7 jours ouvrés après signature du devis. L'Audit sur place débouche sur un rendu écrit sous 7 jours ouvrés post-intervention.",
+      a: "Williams intervient à Saintes dans les 5 à 7 jours ouvrés après signature du devis. L'Audit sur place débouche sur un rendu écrit.",
     },
     {
       q: "Comment Axion-IA.com assure-t-elle la conformité RGPD à Saintes ?",

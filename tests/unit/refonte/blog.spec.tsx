@@ -110,9 +110,10 @@ const jsonLd = (html: string): Array<Record<string, unknown>> =>
   );
 
 describe("interrupteur", () => {
-  it("les quatre clés de la famille valent « ancienne » sur main", () => {
+  it("hub et article sont « nouvelle » ; rubrique et facette restent « ancienne » (écarts à la maquette, facettes en 301)", () => {
     for (const cle of CLES) {
-      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("ancienne");
+      const attendue = cle === "blog" || cle === "blog-article" ? "nouvelle" : "ancienne";
+      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe(attendue);
     }
   });
   it("chaque route porte pageNouvelle(<clé>) et n'importe _v2027 qu'à la demande", () => {
@@ -129,10 +130,13 @@ describe("interrupteur", () => {
     expect(lire("src/components/blog/BlogPagination.tsx")).toContain("`/blog/page/${page}`");
     expect(lire(`${B}/_v2027/Corps.tsx`)).toContain('"/fr/blog/page/2"');
   });
-  it("l'ancien rendu des articles de fichier et le hub paginé ne bougent pas", () => {
+  it("l'ancien rendu des articles de fichier ne bouge pas ; le hub paginé garde l'ancienne vue en repli (lot C3)", () => {
     const art = lire(`${B}/[slug]/page.tsx`);
     expect(art).toContain("dbBodyHtml !== null && (await pageNouvelle(");
-    expect(lire(`${B}/page/[num]/page.tsx`)).not.toContain("pageNouvelle");
+    const pagine = sansCommentaires(lire(`${B}/page/[num]/page.tsx`));
+    expect(pagine).toContain('pageNouvelle("blog"');
+    expect(pagine).toContain("<BlogListingView");
+    expect(pagine).not.toMatch(/^import .*_v2027/m);
   });
 });
 
@@ -180,7 +184,7 @@ describe("surcouche contenu-2027/blog (test d'écart, PC-D14)", () => {
     const r = RUBRIQUES_BLOG_2027.find((x) => x.slug === "blog-implementations-ia");
     expect(r?.libelle).toBe("Mise en place de l’IA");
     expect(`${r?.h1.avant}${r?.h1.accent}${r?.h1.apres}`).toBe(
-      "Mettre l’IA en pratique : les articles",
+      "Gagner du temps avec l’IA : les articles pratiques",
     );
   });
   it("la FAQ ne parle jamais de plume ni de « Manon » : l'auteur est Williams Jullin, rédigé avec l'aide d'une IA", () => {
@@ -231,7 +235,7 @@ describe("rendu serveur du hub et des rubriques", () => {
   it("rubrique : un seul h1 (celui de la fiche SEO), articles de la rubrique seulement, FAQ = FAQPage", async () => {
     const { CorpsRubrique2027 } = await import("@/app/[locale]/blog/_v2027/CorpsRubrique");
     const html = renderToStaticMarkup(await CorpsRubrique2027({ slug: "blog-implementations-ia" }));
-    expect(h1(html)).toEqual(["Mettre l’IA en pratique : les articles"]);
+    expect(h1(html)).toEqual(["Gagner du temps avec l’IA : les articles pratiques"]);
     expect(html).toContain('href="/fr/blog/repondre-appel-offres-avec-ia"');
     expect(html).not.toContain("ia-moins-de-10-salaries");
     expect(html).toContain('href="/fr/implementation"');
@@ -276,7 +280,7 @@ describe("rendu serveur des facettes et de l'article", () => {
         ]}
       />,
     );
-    expect(h1(html)).toEqual(["Articles sur l’IA : Industrie"]);
+    expect(h1(html)).toEqual(["IA dans l’industrie : les articles pour gagner du temps"]);
     expect(html).toMatch(
       /class="bl-chip bl-on"[^>]*aria-current="page"|aria-current="page"[^>]*class="bl-chip bl-on"/,
     );
@@ -336,7 +340,10 @@ describe("rendu serveur des facettes et de l'article", () => {
       />,
     );
     expect(h1(html)).toEqual([VUES[0]!.title]);
-    expect(html).toContain(corps);
+    // Le corps du générateur est repris tel quel, simplement rangé en sections numérotées de la maquette.
+    expect(html).toContain("<p>Un corps du générateur.</p>");
+    expect(html).toContain("<h2>La méthode</h2>");
+    expect(html).toContain('<details class="a-sec"');
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('rel="author"');
     const g = jsonLd(html);
@@ -405,8 +412,8 @@ describe("feuille de la famille", () => {
       .filter((s) => s && !s.startsWith(".p27"));
     expect(hors).toEqual([]);
   });
-  it("≤ 8 Ko gzip", () => {
-    expect(gzipSync(brut).length).toBeLessThanOrEqual(8 * 1024);
+  it("≤ 10 Ko gzip (hub et article portés de la maquette)", () => {
+    expect(gzipSync(brut).length).toBeLessThanOrEqual(10 * 1024);
   });
   it("les petites légendes (small) ont une taille explicite ≥ 1rem", () => {
     expect(css).toMatch(/\.bl-pn small\s*\{[^}]*font-size:\s*var\(--fs-small\)/);

@@ -80,7 +80,7 @@ export interface CompteAdminFictif {
   role: RoleAdmin;
 }
 
-/** Compte d'administration FICTIF du rôle demandé (base locale seulement, mot de passe connu, sans 2FA). */
+/** Compte d'administration FICTIF du rôle demandé (base locale seulement, mot de passe connu, 2FA active avec un secret fictif). */
 export const compteAdmin = (role: RoleAdmin): CompteAdminFictif =>
   monde<CompteAdminFictif>("admin-role", { role });
 

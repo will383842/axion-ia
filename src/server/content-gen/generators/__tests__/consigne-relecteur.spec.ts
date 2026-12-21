@@ -36,11 +36,11 @@ const CONSIGNE = "CONSIGNE-RELECTEUR-F132 : raccourcis l'introduction";
 const RETOUR_PASSE_PRECEDENTE = /insuffisant/i;
 
 const reponse = {
-  title: "Automatisation comptable pour PME",
-  // Métadonnées CONFORMES (metaTitle 40-49 car. avec le mot-clé, metaDescription 140-160) : sinon
+  title: "Automatisation comptable : gagnez du temps chaque mois",
+  // Métadonnées CONFORMES (metaTitle 38-45 car., title 45-70 car. avec le mot-clé, metaDescription 140-160) : sinon
   // `generateAvecRelance` relance l'appel pour des métadonnées trop courtes, et compter les appels
   // ne prouverait pas une 2e passe de la boucle qualité.
-  metaTitle: "automatisation comptable : guide pratique PME",
+  metaTitle: "Automatisation comptable : gagner du temps",
   metaDescription:
     "Automatisation comptable pour PME : étapes, outils et pièges à éviter pour gagner du temps chaque mois, sans perdre le contrôle de vos écritures ni de vos justificatifs.",
   slug: "automatisation-comptable",

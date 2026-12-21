@@ -53,8 +53,12 @@ const FICHES: FichePublique[] = [
 
 describe("CarteFrance · petite fiche (équipe.mini_fiche_carte)", () => {
   it("éteinte (ou prop absente) : HTML identique à l'actuel, aucune petite fiche", () => {
-    const avant = render(<CarteFrance fiches={FICHES} />).container.innerHTML;
-    const eteinte = render(<CarteFrance fiches={FICHES} miniFiches={false} />).container.innerHTML;
+    // Les identifiants SVG (`useId`) changent d'un rendu à l'autre : on les neutralise avant de comparer.
+    const sansId = (h: string) => h.replace(/_r_[0-9a-z]+_/g, "ID");
+    const avant = sansId(render(<CarteFrance fiches={FICHES} />).container.innerHTML);
+    const eteinte = sansId(
+      render(<CarteFrance fiches={FICHES} miniFiches={false} />).container.innerHTML,
+    );
     expect(eteinte).toBe(avant);
     expect(avant).not.toContain('role="tooltip"');
     expect(avant).not.toContain("carte-mini-fiche");

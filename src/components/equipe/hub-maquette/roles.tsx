@@ -74,11 +74,14 @@ export function Visage({
   rang,
   carre = false,
   alignement = "xMidYMax",
+  alt = "",
 }: {
   fiche: Pick<FichePublique, "photo" | "accord">;
   rang: number;
   carre?: boolean;
   alignement?: "xMidYMax" | "xMidYMid";
+  /** Texte alternatif du grand portrait ; vide pour une pastille décorative. */
+  alt?: string;
 }) {
   const photo = photoConsentie(fiche);
   const v = photo?.variantes;
@@ -92,7 +95,7 @@ export function Visage({
           src={png}
           width={carre ? 256 : photo.largeur}
           height={carre ? 256 : photo.hauteur}
-          alt=""
+          alt={alt}
           loading="lazy"
           decoding="async"
           className="photo"
@@ -102,7 +105,7 @@ export function Visage({
   }
   if (photo) {
     // eslint-disable-next-line @next/next/no-img-element -- route de photo servie par nos routes
-    return <img src={photo.src} alt="" loading="lazy" decoding="async" className="photo" />;
+    return <img src={photo.src} alt={alt} loading="lazy" decoding="async" className="photo" />;
   }
   return (
     <svg

@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Lot « supports 4 » : S08 (dirigeants) = fiche CLIENT, S09 (sites web) fusionnée dans S07 le 11/12/2026 ; S11 = aide-mémoire de l'APPORTEUR SEUL
 // (bureau uniquement, jamais dans le pack imprimeur). Ces tests rougissent si on casse le code : textes fidèles à
-// `TEXTES-CLIENTS-CLARTE.md`, géométrie (MediaBox, 8 mm du bord), mots interdits, QR, valeurs lues dans le code.
+// `TEXTES-CLIENTS-CLARTE.md`, géométrie (MediaBox, 5,5 mm du bord), mots interdits, QR, valeurs lues dans le code.
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -135,7 +135,7 @@ describe("S08 : fidèle à la maquette validée par Will (S08-dirigeants)", () =
       "Conférence",
     ]);
     expect(f.cartes[0]?.texte).toBe(
-      "Une journée, parfois deux, rien que pour vous. Vous repartez avec une note de cadrage écrite sous 7 jours.",
+      "Une journée, parfois deux, rien que pour vous. Vous repartez avec une note de cadrage écrite.",
     );
     expect(MAQUETTE_DIRIGEANTS.titreTuiles).toEqual({
       avant: "Quatre façons de ",
@@ -147,7 +147,7 @@ describe("S08 : fidèle à la maquette validée par Will (S08-dirigeants)", () =
       "Préparation sur votre poste",
       "Diagnostic IA gratuit de 45 min",
       "Journée de 7 à 8 h",
-      "Livrable écrit sous 7 jours",
+      "Livrable écrit",
     ]);
     expect(MAQUETTE_DIRIGEANTS.pastilles).toEqual([
       "Sur site, à distance ou mixte",

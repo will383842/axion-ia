@@ -150,10 +150,10 @@ function revue(opts: { reviewedBy?: string | null; contentType?: string; marqueu
       contentType: opts.contentType ?? "blog_from_title",
       factCheckScore: null,
       outputJsonRaw: {
-        title: "Titre",
+        title: "Le coût d'une formation IA expliqué aux dirigeants",
         slug: "titre",
         body: "x",
-        metaTitle: "Le coût d'une formation IA expliqué aux dirigeants",
+        metaTitle: "Coût d'une formation IA : le vrai budget",
         metaDescription:
           "Combien coûte une formation à l'IA pour une entreprise, ce qui change le prix et comment comparer les offres avant de décider pour votre équipe.",
         // Trois H2 : l'écran SEO avant publication (audit § 6) exige 3 à 8 sections.

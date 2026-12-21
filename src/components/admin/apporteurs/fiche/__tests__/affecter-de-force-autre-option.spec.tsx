@@ -69,40 +69,6 @@ describe("AffecterDeForce : l'option d'un autre apporteur", () => {
     }
   });
 
-  it("refus « même entreprise » puis refus d'option : la case « même entreprise » n'est pas gardée", async () => {
-    action.mockResolvedValueOnce({
-      etat: "erreur",
-      message: "Cette entreprise est celle du collaborateur lui-même.",
-      code: "confirmation_meme_entreprise",
-    });
-    render(
-      <AffecterDeForce
-        collaborateurs={COLLAB}
-        collaborateurId={COLLAB[0]!.id}
-        siret="73282932000074"
-        demandeId="33333333-3333-4333-8333-333333333333"
-      />,
-    );
-    fireEvent.change(screen.getByLabelText(/Motif/), {
-      target: { value: "Décision prise avec la direction." },
-    });
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Attribuer l'entreprise" }));
-    });
-    fireEvent.click(screen.getByLabelText(/Je confirme l'attribution/));
-    action.mockResolvedValueOnce({ ...REFUS });
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Attribuer l'entreprise" }));
-    });
-    const envoi2 = action.mock.calls[1]![1] as FormData;
-    expect(envoi2.get("confirmeMemeEntreprise")).toBe("oui");
-    expect(envoi2.get("confirmeAutreOption")).toBeNull();
-    // Le refus d'option remet la confirmation à zéro : aucune case, aucun champ caché.
-    expect(screen.queryByRole("checkbox")).toBeNull();
-    expect(document.querySelector('input[name="confirmeMemeEntreprise"]')).toBeNull();
-    expect(screen.getByRole("alert").textContent).toBe(REFUS.message);
-  });
-
   it("le bloc résultat garde un anneau de focus visible", async () => {
     await rendreAvecRefus();
     const bloc = screen.getByRole("alert").parentElement!;

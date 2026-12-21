@@ -89,7 +89,7 @@ describe("FAQ v2 (GAB-8)", () => {
       "commun",
     ]);
     expect(contenu.faq.filter((q) => q.origine !== "client")[6]!.answer).toBe(
-      "Écrivez à Axion-IA.com depuis cette page ou réservez un appel avec Axion-IA.com. Axion-IA.com vous répond et organise la suite.",
+      "Écrivez à Camille depuis cette page : votre message arrive aussi chez Axion-IA.com, qui vous répond.",
     );
   });
 
@@ -108,6 +108,45 @@ describe("FAQ v2 (GAB-8)", () => {
       .map((x) => x.question);
     expect(q[0]).toBe("Pourquoi Camille a choisi de travailler avec Axion-IA.com ?");
     expect(q.join(" ")).not.toMatch(/-elle|-il|venue|venu /);
+  });
+
+  it("secteurs de la liste : « La santé : … », jamais deux « : » par ligne, finit par « tous les secteurs. », 80 mots au plus", () => {
+    const f: FicheV2Fixture = {
+      ...CAMILLE_V2,
+      categoryAnswers: {
+        ...CAMILLE_V2.categoryAnswers,
+        categorie: {
+          ...CAMILLE_V2.categoryAnswers.categorie,
+          secteur_1_nom: "Santé : cabinets médicaux et paramédicaux",
+          secteur_1_phrase: "Je connais les cabinets : les journées sont longues.".replace(
+            ":",
+            ",",
+          ),
+          secteur_2_nom: "Droit : avocats, notaires, huissiers",
+          secteur_3_nom: "Bâtiment et travaux publics",
+          secteur_3_phrase: "Je connais les chantiers, leurs devis et leurs plannings serrés.",
+          secteur_4_nom: "Autre",
+        },
+      },
+    };
+    const r = ficheDepuisMembre(membre(f)).contenu.faq.find((q) => q.id === "faq-secteurs")!;
+    expect(r.answer).toContain("La santé : ");
+    expect(r.answer).toContain("Le droit : ");
+    expect(
+      r.answer.endsWith("Ce sont des exemples. Axion-IA.com accompagne tous les secteurs."),
+    ).toBe(true);
+    for (const phrase of r.answer.split(/(?<=\.) (?=\p{Lu})/u)) {
+      expect((phrase.match(/ : /g) ?? []).length, phrase).toBeLessThanOrEqual(1);
+    }
+    expect(r.answer.split(/\s+/).length).toBeLessThanOrEqual(80);
+  });
+
+  it("« Comment joindre » : le bouton de la page, jamais « réservez » ni « Écrivez à Axion-IA.com »", () => {
+    const joindre = ficheDepuisMembre(membre(CAMILLE_V2)).contenu.faq.find(
+      (q) => q.id === "faq-joindre",
+    )!;
+    expect(joindre.answer).toContain("Écrivez à Camille depuis cette page");
+    expect(joindre.answer).not.toMatch(/réservez|Écrivez à Axion-IA\.com/);
   });
 
   it("réponses = réponses de la personne ; secteurs « nom : phrase » ; question sans réponse retirée", () => {

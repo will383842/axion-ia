@@ -21,7 +21,12 @@ import { hashPassword } from "../src/lib/auth-password";
 import { seedAuthorProfile } from "./seeds/content-gen/author-profile";
 import { seedKbFacts } from "./seeds/content-gen/seed-kb-facts";
 import { seedChatbotTenant } from "./seeds/chatbot";
-import { ADMIN_DEV_EMAIL, ADMIN_DEV_PASSWORD } from "./seeds/identifiants-admin-dev";
+import { chiffrerSecret2FA } from "../src/lib/auth-2fa-secret";
+import {
+  ADMIN_DEV_EMAIL,
+  ADMIN_DEV_PASSWORD,
+  ADMIN_DEV_TOTP_SECRET,
+} from "./seeds/identifiants-admin-dev";
 
 const prisma = new PrismaClient();
 
@@ -38,7 +43,7 @@ async function seedAdmin() {
   const passwordHash = await hashPassword(ADMIN_DEV_PASSWORD);
 
   const email = ADMIN_DEV_EMAIL;
-  await prisma.adminUser.upsert({
+  const admin = await prisma.adminUser.upsert({
     where: { email },
     update: {},
     create: {
@@ -48,6 +53,15 @@ async function seedAdmin() {
       role: "super_admin",
       status: "active",
       twoFactorEnabled: false,
+    },
+  });
+  // Compte de test : 2FA active, avec un secret fictif (le fixture e2e en calcule le code).
+  await prisma.adminUser.update({
+    where: { id: admin.id },
+    data: {
+      twoFactorEnabled: true,
+      twoFactorVerified: true,
+      twoFactorSecret: chiffrerSecret2FA(admin.id, ADMIN_DEV_TOTP_SECRET),
     },
   });
   console.log(`✓ Admin user seeded (${ADMIN_DEV_EMAIL} / ${ADMIN_DEV_PASSWORD})`);

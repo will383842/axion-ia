@@ -57,11 +57,20 @@ test.describe("SEO/AEO JSON-LD", () => {
   test("FAQ page exposes FAQPage schema", async ({ page }) => {
     await page.goto("/fr/faq");
     const jsonLd = await getJsonLd(page);
-    const hasFaqPage = jsonLd.some((n) => {
-      const t = Array.isArray(n["@type"]) ? n["@type"] : [n["@type"]];
-      return t.includes("FAQPage");
-    });
-    expect(hasFaqPage).toBe(true);
+    const types = jsonLd.flatMap((n) => (Array.isArray(n["@type"]) ? n["@type"] : [n["@type"]]));
+    if (await page.locator('[data-refonte="2027"]').count()) {
+      // Hub v2027 : règle de Williams (16/12), pas de FAQPage là où les réponses ne sont pas visibles ;
+      // le FAQPage est porté par la thématique et la fiche, qui montrent leurs réponses.
+      expect(types).toContain("CollectionPage");
+      expect(types).not.toContain("FAQPage");
+      await page.goto("/fr/faq/securite-donnees-ia");
+      const fiche = (await getJsonLd(page)).flatMap((n) =>
+        Array.isArray(n["@type"]) ? n["@type"] : [n["@type"]],
+      );
+      expect(fiche).toContain("FAQPage");
+    } else {
+      expect(types).toContain("FAQPage");
+    }
   });
 
   test("intervention essentielle page has Service or Product schema", async ({ page }) => {

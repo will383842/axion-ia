@@ -59,6 +59,11 @@ import {
   type ContenuHub,
 } from "../hub-contenu";
 
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
+
 const VUES: Array<[string, ContenuHub]> = [
   ["general", HUB_GENERAL_FR],
   ...Object.entries(HUB_PAR_MODULE_FR),
