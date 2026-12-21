@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { EN_TETE_ORGANISATION } from "../cle-compte-a";
+import { creerEtatCles } from "@/server/content-gen/providers/anthropic-keys";
 import {
   CONSIGNE_SYSTEME,
   ErreurRecherche,
@@ -14,15 +14,19 @@ import {
 } from "../appel-recherche";
 import { DOMAINES_AUTORISES } from "../domaines";
 import { METIERS } from "../metiers";
+import { reserverCoutFiche } from "../plafonds";
 
-const PREFIXE = "aaaaaaaa-1111";
-const ENV = { ANTHROPIC_ORG_COMPTE_A: PREFIXE };
+const ENV = { ANTHROPIC_API_KEY: "cle-a" };
+const ENV3 = {
+  ANTHROPIC_API_KEY: "cle-1",
+  ANTHROPIC_API_KEY_2: "cle-2",
+  ANTHROPIC_API_KEY_3: "cle-3",
+};
 const URLS = ["https://www.insee.fr/fr/statistiques/1?geo=DEP-01"];
 const SORTIE = { secteurs: [], metiers: [], villes: [], chiffres: [] };
 
-function reponse(corps: unknown, { statut = 200, org = `${PREFIXE}-x` as string | null } = {}) {
+function reponse(corps: unknown, { statut = 200 } = {}) {
   const h = new Headers({ "content-type": "application/json" });
-  if (org) h.set(EN_TETE_ORGANISATION, org);
   return new Response(typeof corps === "string" ? corps : JSON.stringify(corps), {
     status: statut,
     headers: h,
@@ -39,17 +43,26 @@ const fin = (extra: Record<string, unknown> = {}) => ({
 const lancer = (
   f: typeof fetch,
   maintenant?: () => number,
-  extra: { plafondParAppelUsd?: number; coutReel?: (u: UsageCumule) => number } = {},
+  extra: {
+    plafondParAppelUsd?: number;
+    coutReel?: (u: UsageCumule) => number;
+    env?: Record<string, string>;
+  } = {},
 ) =>
   rechercherFicheDepartement(
     {
       code: "01",
       nomDepartement: "Ain",
-      cle: "cle-a",
       urls: URLS,
       plafondParAppelUsd: extra.plafondParAppelUsd ?? 1,
     },
-    { fetch: f, env: ENV, maintenant, coutReel: extra.coutReel ?? (() => 0) },
+    {
+      fetch: f,
+      env: extra.env ?? ENV,
+      etat: creerEtatCles({ journal: () => undefined }),
+      maintenant,
+      coutReel: extra.coutReel ?? (() => 0),
+    },
   );
 
 describe("charge envoyée", () => {
@@ -154,28 +167,6 @@ describe("rechercherFicheDepartement", () => {
       },
     };
     expect(pagesDeLaReponse([pdf])).toEqual([{ url: "https://insee.fr/a.pdf", texte: null }]);
-  });
-  it("en-tête d'une autre organisation = erreur compte_inattendu, résultat jeté", async () => {
-    const f = vi.fn(async () =>
-      reponse(fin(), { org: "bbbbbbbb-2222" }),
-    ) as unknown as typeof fetch;
-    await expect(lancer(f)).rejects.toMatchObject({ code: "compte_inattendu" });
-  });
-  it("en-tête absent = compte_inattendu, y compris sur une erreur HTTP", async () => {
-    await expect(
-      lancer((async () => reponse(fin(), { org: null })) as unknown as typeof fetch),
-    ).rejects.toMatchObject({ code: "compte_inattendu" });
-    await expect(
-      lancer((async () => reponse("{}", { statut: 500, org: null })) as unknown as typeof fetch),
-    ).rejects.toMatchObject({ code: "compte_inattendu" });
-  });
-  it("compte changé en cours de reprise : arrêt", async () => {
-    const reponses = [
-      reponse(fin({ stop_reason: "pause_turn" })),
-      reponse(fin(), { org: "bbbbbbbb-2222" }),
-    ];
-    const f = vi.fn(async () => reponses.shift()!) as unknown as typeof fetch;
-    await expect(lancer(f)).rejects.toMatchObject({ code: "compte_inattendu" });
   });
   it("pause_turn : reprise, pages et usage conservés de toutes les reprises", async () => {
     const page = (url: string) => ({
@@ -313,10 +304,6 @@ describe("dépense : une demande coupée reste facturable (point 1)", () => {
     }) as unknown as typeof fetch;
     await expect(lancer(f)).rejects.toMatchObject({ code: "inconnue", facturable: true });
   });
-  it("compte inattendu = facturable (la demande est partie)", async () => {
-    const f = (async () => reponse(fin(), { org: "bbbbbbbb-2222" })) as unknown as typeof fetch;
-    await expect(lancer(f)).rejects.toMatchObject({ code: "compte_inattendu", facturable: true });
-  });
   it("5xx = facturable ; 4xx = refus de l'API, non facturable", async () => {
     await expect(
       lancer((async () => reponse({}, { statut: 500 })) as unknown as typeof fetch),
@@ -451,5 +438,138 @@ describe("demande adaptée aux règles du contrôle (point 15)", () => {
     ]) {
       expect(CONSIGNE_SYSTEME).toContain(mot);
     }
+  });
+});
+
+describe("rotation commune des clés", () => {
+  const cles = (f: typeof fetch) =>
+    (f as unknown as ReturnType<typeof vi.fn>).mock.calls.map(
+      ([, init]) => (init.headers as Record<string, string>)["x-api-key"],
+    );
+  /** Une réponse par clé : le statut du compte qui répond avec la clé reçue. */
+  const parCle =
+    (statuts: Record<string, number>, suite: () => Response = () => reponse(fin())) =>
+    async (_u: unknown, init?: RequestInit) => {
+      const cle = (init!.headers as Record<string, string>)["x-api-key"]!;
+      const s = statuts[cle];
+      return s ? reponse({ error: { type: "x" } }, { statut: s }) : suite();
+    };
+
+  it("première clé épuisée : la deuxième est utilisée", async () => {
+    const f = vi.fn(parCle({ "cle-1": 402 })) as unknown as typeof fetch;
+    const r = await lancer(f, undefined, { env: ENV3 });
+    expect(r.brut).toEqual(SORTIE);
+    expect(cles(f)).toEqual(["cle-1", "cle-2"]);
+  });
+  it("crédit épuisé signalé par un 400 : clé suivante aussi", async () => {
+    let n = 0;
+    const f = vi.fn(async () =>
+      n++ === 0
+        ? reponse({ error: { message: "Your credit balance is too low" } }, { statut: 400 })
+        : reponse(fin()),
+    ) as unknown as typeof fetch;
+    await lancer(f, undefined, { env: ENV3 });
+    expect(cles(f)).toEqual(["cle-1", "cle-2"]);
+  });
+  it("clé refusée (401) : clé suivante", async () => {
+    const f = vi.fn(parCle({ "cle-1": 401 })) as unknown as typeof fetch;
+    await lancer(f, undefined, { env: ENV3 });
+    expect(cles(f)).toEqual(["cle-1", "cle-2"]);
+  });
+  it("deux clés épuisées : la troisième", async () => {
+    const f = vi.fn(parCle({ "cle-1": 402, "cle-2": 402 })) as unknown as typeof fetch;
+    await lancer(f, undefined, { env: ENV3 });
+    expect(cles(f)).toEqual(["cle-1", "cle-2", "cle-3"]);
+  });
+  it("les trois indisponibles : cles_indisponibles, non facturable, sans coupure, sans clé dans l'erreur", async () => {
+    const f = vi.fn(
+      parCle({ "cle-1": 402, "cle-2": 401, "cle-3": 402 }),
+    ) as unknown as typeof fetch;
+    const e: unknown = await lancer(f, undefined, { env: ENV3 }).catch((x: unknown) => x);
+    expect(e).toBeInstanceOf(ErreurRecherche);
+    expect(e).toMatchObject({ code: "cles_indisponibles", facturable: false, coupure: false });
+    expect(cles(f)).toEqual(["cle-1", "cle-2", "cle-3"]);
+    expect(JSON.stringify([(e as Error).message, (e as ErreurRecherche).code])).not.toMatch(
+      /cle-\d|sk-ant/,
+    );
+  });
+  it("aucune clé configurée : cles_indisponibles, aucun appel", async () => {
+    const f = vi.fn() as unknown as typeof fetch;
+    await expect(lancer(f, undefined, { env: {} })).rejects.toMatchObject({
+      code: "cles_indisponibles",
+      facturable: false,
+    });
+    expect(f).not.toHaveBeenCalled();
+  });
+  it("429 : aucun changement de clé", async () => {
+    const f = vi.fn(parCle({ "cle-1": 429 })) as unknown as typeof fetch;
+    await expect(lancer(f, undefined, { env: ENV3 })).rejects.toMatchObject({
+      code: "http_429",
+      facturable: false,
+    });
+    expect(cles(f)).toEqual(["cle-1"]);
+  });
+  it("5xx, délai, coupure : aucun changement de clé", async () => {
+    const f5 = vi.fn(parCle({ "cle-1": 503 })) as unknown as typeof fetch;
+    await expect(lancer(f5, undefined, { env: ENV3 })).rejects.toMatchObject({
+      code: "http_503",
+      facturable: true,
+    });
+    expect(cles(f5)).toEqual(["cle-1"]);
+    const fc = vi.fn(async () => {
+      throw new Error("réseau");
+    }) as unknown as typeof fetch;
+    await expect(lancer(fc, undefined, { env: ENV3 })).rejects.toMatchObject({ code: "inconnue" });
+    expect(fc).toHaveBeenCalledTimes(1);
+  });
+  it("épuisement pendant une reprise : arrêt propre, même clé, coût compté, aucune autre clé", async () => {
+    const reponses = [
+      reponse(fin({ stop_reason: "pause_turn" })),
+      reponse({ error: { type: "x" } }, { statut: 402 }),
+    ];
+    const f = vi.fn(async () => reponses.shift()!) as unknown as typeof fetch;
+    const e: unknown = await lancer(f, undefined, { env: ENV3 }).catch((x: unknown) => x);
+    expect(e).toMatchObject({ code: "credit_epuise", facturable: true, coupure: false });
+    expect((e as ErreurRecherche).usage).toEqual({
+      jetonsEntree: 1000,
+      jetonsSortie: 200,
+      recherches: 2,
+      lectures: 0,
+    });
+    expect(cles(f)).toEqual(["cle-1", "cle-1"]);
+  });
+  it("après un premier succès, la clé qui a répondu est gardée à chaque reprise (même après un changement)", async () => {
+    const reponses = [
+      reponse({ error: { type: "x" } }, { statut: 402 }),
+      reponse(fin({ stop_reason: "pause_turn" })),
+      reponse(fin({ stop_reason: "pause_turn" })),
+      reponse(fin()),
+    ];
+    const f = vi.fn(async () => reponses.shift()!) as unknown as typeof fetch;
+    await lancer(f, undefined, { env: ENV3 });
+    expect(cles(f)).toEqual(["cle-1", "cle-2", "cle-2", "cle-2"]);
+  });
+  it("une seule réservation, malgré le changement de clé", async () => {
+    const creations: unknown[] = [];
+    const tx = {
+      $executeRaw: async () => 0,
+      siteSetting: {
+        findUnique: async () => ({ value: { jourUsd: 3, moisUsd: 10, parAppelUsd: 2 } }),
+      },
+      costLedger: {
+        aggregate: async () => ({ _sum: { costUsd: 0 } }),
+        create: async ({ data }: { data: unknown }) => {
+          creations.push(data);
+          return { id: "r1" };
+        },
+      },
+    };
+    const db = { $transaction: async <T>(fn: (t: typeof tx) => Promise<T>) => fn(tx) };
+    const r = await reserverCoutFiche("01", new Date("2026-12-21T10:00:00Z"), db as never);
+    expect(r.ok).toBe(true);
+    const f = vi.fn(parCle({ "cle-1": 402, "cle-2": 402 })) as unknown as typeof fetch;
+    await lancer(f, undefined, { env: ENV3 });
+    expect(cles(f)).toHaveLength(3);
+    expect(creations).toHaveLength(1);
   });
 });

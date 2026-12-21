@@ -4,23 +4,26 @@
 // corps de la réponse) et `chaine/branchement/appel-modele-io.ts` (pages réellement lues).
 //
 // Garanties tenues ici :
-//  - UNE seule clé, celle du compte A, passée par l'appelant. Aucune rotation, aucun repli sur une autre clé :
-//    401, 429, crédit épuisé = échec propre ;
+//  - rotation COMMUNE des clés (`anthropic-rotation-partagee.ts`, usage `content_gen`, même état partagé) :
+//    crédit épuisé ou clé refusée (400/402, 401/403) → clé suivante ; 429, 5xx, délai, coupure : aucun changement.
+//    Le changement de clé n'a lieu qu'AVANT la première réponse réussie : ensuite toutes les reprises gardent la
+//    même clé ; si elle s'épuise en route, arrêt propre (coût déjà atteint soldé), jamais de relance avec une autre ;
+//  - aucune clé disponible : erreur `cles_indisponibles`, non facturable. Ni clé ni identifiant dans une erreur ;
 //  - la demande ne contient que le nom et le code du département (et des adresses officielles de départ) :
 //    jamais un nom de personne, un e-mail ou un identifiant ;
-//  - l'en-tête `anthropic-organization-id` est relu sur CHAQUE réponse : s'il n'est pas celui du compte A,
-//    l'appel s'arrête, le résultat est jeté, erreur `compte_inattendu` ;
 //  - les pages lues sont conservées sur TOUTES les reprises (`pause_turn`, 3 au plus), délai total 240 s ;
 //  - le budget de recherches et de lectures vaut pour l'appel ENTIER, reprises comprises (un outil épuisé n'est
 //    plus proposé) ; le coût réel déjà atteint est comparé au plafond par appel avant chaque reprise ;
 //  - dépense : `facturable` vaut vrai dès qu'une demande est partie et n'a pas été refusée par l'API (4xx).
 //    Seul un refus 4xx, ou rien d'envoyé, permet de libérer la réservation ; une demande coupée (délai, erreur
-//    inconnue, compte inattendu, 5xx) laisse la réservation AU MAXIMUM (`coupure` = vrai : ne pas solder).
+//    inconnue, 5xx) laisse la réservation AU MAXIMUM (`coupure` = vrai : ne pas solder).
 //
 // Sans `temperature` (Sonnet 5.5 la refuse). Pas de `server-only`, pas de `next/*`.
 
 import { DOMAINES_AUTORISES } from "./domaines";
-import { organisationEstCompteA, EN_TETE_ORGANISATION } from "./cle-compte-a";
+import { ProviderError } from "@/server/content-gen/providers/IProvider";
+import type { EnvCles, EtatCles } from "@/server/content-gen/providers/anthropic-keys";
+import { appelerAnthropicAvecCles } from "@/server/content-gen/providers/anthropic-rotation-partagee";
 import type { PageLue } from "./controle";
 import { METIERS } from "./metiers";
 import { CLES_SECTEURS, IDS_CHIFFRES } from "./schema";
@@ -50,6 +53,8 @@ export class ErreurRecherche extends Error {
      * la réservation reste au maximum et ne doit pas être soldée sur cet usage.
      */
     readonly coupure: boolean = false,
+    /** Statut HTTP d'origine (remis à la rotation des clés), s'il y en a un. */
+    readonly statut?: number,
   ) {
     super(code);
     this.name = "ErreurRecherche";
@@ -295,7 +300,10 @@ function lectures(r: ReponseApi): number {
 
 export interface DependancesAppel {
   fetch?: typeof fetch | undefined;
-  env?: Readonly<Record<string, string | undefined>> | undefined;
+  /** Clés Anthropic (ANTHROPIC_API_KEY, _2, _3, ordre). Défaut : `process.env`. */
+  env?: EnvCles | undefined;
+  /** État partagé des clés (épuisées / invalides). Défaut : celui de la rotation commune (Redis). */
+  etat?: EtatCles | undefined;
   maintenant?: (() => number) | undefined;
   /** Coût réel (USD) d'un usage cumulé. Défaut : `coutReelUsd` de `plafonds.ts` (chargé à l'usage). */
   coutReel?: ((u: UsageCumule) => number) | undefined;
@@ -308,9 +316,9 @@ function corpsErreurCredit(texte: string): boolean {
 async function appelerUneFois(
   cle: string,
   corps: Record<string, unknown>,
-  deps: { fetch: typeof fetch; env: Readonly<Record<string, string | undefined>> },
+  deps: { fetch: typeof fetch },
   restantMs: number,
-): Promise<{ json: ReponseApi; org: string | null }> {
+): Promise<{ json: ReponseApi }> {
   const controleur = new AbortController();
   const minuteur = setTimeout(() => controleur.abort(), Math.max(1, restantMs));
   try {
@@ -324,12 +332,6 @@ async function appelerUneFois(
       body: JSON.stringify(corps),
       signal: controleur.signal,
     });
-    const org = rep.headers.get(EN_TETE_ORGANISATION);
-    // Le compte est contrôlé AVANT de lire le corps, y compris sur une erreur.
-    // Une réponse est revenue : la demande est partie, donc facturable dans le doute.
-    if (!organisationEstCompteA(org, deps.env)) {
-      throw new ErreurRecherche("compte_inattendu", true, undefined, true);
-    }
     if (!rep.ok) {
       let code = `http_${rep.status}`;
       if (rep.status === 402) code = "credit_epuise";
@@ -339,9 +341,9 @@ async function appelerUneFois(
         code = corpsErreurCredit(t) ? "credit_epuise" : "http_400";
       }
       // 4xx : l'API a refusé la demande, rien n'est facturé. 5xx : on ne sait pas, donc facturable.
-      throw new ErreurRecherche(code, rep.status >= 500, undefined, rep.status >= 500);
+      throw new ErreurRecherche(code, rep.status >= 500, undefined, rep.status >= 500, rep.status);
     }
-    return { json: (await rep.json()) as ReponseApi, org };
+    return { json: (await rep.json()) as ReponseApi };
   } catch (e) {
     if (e instanceof ErreurRecherche) throw e;
     // Coupée (délai) ou panne inconnue APRÈS l'envoi : on ne sait pas ce qui a été consommé.
@@ -389,20 +391,65 @@ async function coutParDefaut(): Promise<(u: UsageCumule) => number> {
 }
 
 /**
- * Lance la recherche. `cle` doit être celle du compte A (voir `cle-compte-a.ts`). Ne tente JAMAIS une autre clé.
+ * Une demande, avec la rotation commune des clés TANT QU'AUCUNE réponse n'a réussi (`fixe.cle` vide) ; ensuite
+ * la clé qui a répondu est la seule utilisée. L'erreur remise à la rotation porte le statut HTTP d'origine ;
+ * un refus de facturation y est reconnaissable (code `credit_epuise`). Jamais le corps de la réponse.
+ */
+async function demande(
+  corps: Record<string, unknown>,
+  deps: { fetch: typeof fetch; env: EnvCles; etat: EtatCles | undefined },
+  restantMs: number,
+  fixe: { cle: string | null },
+): Promise<{ json: ReponseApi }> {
+  if (fixe.cle !== null) return appelerUneFois(fixe.cle, corps, deps, restantMs);
+  try {
+    return await appelerAnthropicAvecCles(
+      async (cle) => {
+        try {
+          const r = await appelerUneFois(cle, corps, deps, restantMs);
+          fixe.cle = cle;
+          return r;
+        } catch (e) {
+          if (!(e instanceof ErreurRecherche) || e.statut === undefined) throw e;
+          throw Object.assign(
+            new Error(e.code === "credit_epuise" ? "credit balance is too low" : e.code),
+            { status: e.statut, origine: e },
+          );
+        }
+      },
+      deps.env,
+      deps.etat,
+    );
+  } catch (e) {
+    const origine = (e as { origine?: unknown } | null)?.origine;
+    if (origine instanceof ErreurRecherche) throw origine;
+    // Plus aucune clé utilisable (ou aucune configurée) : rien n'a été dépensé.
+    if (e instanceof ProviderError) throw new ErreurRecherche("cles_indisponibles", false);
+    throw e;
+  }
+}
+
+/**
+ * Lance la recherche avec la rotation commune des clés (voir `demande`). Les plafonds par appel, par jour et par
+ * mois sont tenus par l'appelant : un seul compteur pour l'ensemble des clés.
  */
 export async function rechercherFicheDepartement(
   p: {
     code: string;
     nomDepartement: string;
-    cle: string;
     urls?: readonly string[];
     /** Plafond par appel (USD), celui de `lirePlafondsFiches` : atteint avant une reprise = arrêt propre. */
     plafondParAppelUsd: number;
   },
   deps: DependancesAppel = {},
 ): Promise<ResultatRecherche> {
-  const d = { fetch: deps.fetch ?? fetch, env: deps.env ?? process.env };
+  const d = {
+    fetch: deps.fetch ?? fetch,
+    env: deps.env ?? (process.env as EnvCles),
+    etat: deps.etat,
+  };
+  /** Clé qui a rendu la première réponse réussie ; toutes les reprises la gardent. */
+  const fixe: { cle: string | null } = { cle: null };
   const maintenant = deps.maintenant ?? Date.now;
   const debut = maintenant();
   const urls = p.urls ?? urlsDepart(p.code);
@@ -425,8 +472,7 @@ export async function rechercherFicheDepartement(
     }
     let json: ReponseApi;
     try {
-      ({ json } = await appelerUneFois(
-        p.cle,
+      ({ json } = await demande(
         construireCorps({
           code: p.code,
           nomDepartement: p.nomDepartement,
@@ -440,6 +486,7 @@ export async function rechercherFicheDepartement(
         }),
         d,
         restant,
+        fixe,
       ));
     } catch (e) {
       // Format de sortie refusé avec les outils : refus avant facturation, on passe par l'outil client.
