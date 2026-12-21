@@ -11,7 +11,7 @@ export const CONFIG_INDIVIDUEL: ConfigIntervention = {
   chemin: "/interventions/individuel",
   doublonDeUnAUn: true,
   depuis: "interventions-individuel",
-  objet: "individuel",
+  objet: "coaching-individuel-ia",
   nomFil: "Individuel",
   chip: "Coaching IA · Individuel",
   h1: { avant: "Coaching IA individuel : ", accent: "plus productif", apres: " à votre poste" },
@@ -61,7 +61,7 @@ export const CONFIG_INDIVIDUEL: ConfigIntervention = {
       r: "Le coaching est sur devis. Un échange gratuit et sans engagement permet de cadrer votre besoin avant tout devis.",
     },
   ],
-  titreMeta: "Coaching IA individuel, sur votre poste · Axion-IA.com",
+  titreMeta: "Coaching IA 1-to-1 · managers, indépendants · Axion-IA.com",
   description:
-    "Coaching IA individuel : une journée avec un expert d’Axion-IA.com sur vos tâches, pour un collaborateur, un indépendant ou un dirigeant. Sur devis.",
+    "Coaching IA personnel 1-to-1 pour managers et indépendants. Format adapté à votre besoin, sur devis. Diagnostic IA de 45 min, devis sous 48 h.",
 };

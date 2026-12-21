@@ -22,6 +22,9 @@ interface Props {
   /** Id du titre de la section (unique dans la page). */
   id?: string;
   termes?: readonly TermeGlossaire2027[];
+  /** Pages voisines (liens visibles) sous le titre `titreLiens`. */
+  liens?: readonly { href: string; nom: string }[];
+  titreLiens?: string;
   /** Secteurs d'activité (`/secteurs/<slug>`), liens visibles. */
   secteurs?: readonly { slug: string; labelFr: string }[];
   /** Régions (`/implantations/<slug>`), repliées dans un `<details>` fermé avec « Toutes les implantations ». */
@@ -40,13 +43,21 @@ export function Maillage2027({
   id = "t-maillage",
   termes = [],
   villes = [],
+  liens = [],
+  titreLiens = "Pages voisines",
   secteurs = [],
   regions = [],
   prefixeVille = "Audit IA",
   resumeVilles = "Cet audit, près de chez vous",
   cheminVilles = "/audit/par-ville",
 }: Props) {
-  if (termes.length === 0 && villes.length === 0 && secteurs.length === 0 && regions.length === 0) return null;
+  if (
+    termes.length === 0 &&
+    villes.length === 0 &&
+    secteurs.length === 0 &&
+    regions.length === 0 &&
+    liens.length === 0
+  ) return null;
   return (
     <>
       <FeuillePage2027 cle="maillage" />
@@ -69,6 +80,20 @@ export function Maillage2027({
                     Voir tout le glossaire
                   </Link>
                 </li>
+              </ul>
+            </nav>
+          ) : null}
+          {liens.length > 0 ? (
+            <nav className="p27-mail-mots" aria-label={titreLiens}>
+              <p className="p27-mail-k">{titreLiens}</p>
+              <ul>
+                {liens.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} prefetch={false}>
+                      {l.nom}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </nav>
           ) : null}

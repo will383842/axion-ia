@@ -79,7 +79,7 @@ export const CONFIG_VISION: ConfigIntervention = {
       r: "Elle est sur devis : le montant dépend du format et du lieu. Seule la Journée IA a un prix affiché sur Axion-IA.com : {prix}. Un échange gratuit et sans engagement permet de cadrer votre besoin avant tout devis.",
     },
   ],
-  titreMeta: "Vision IA stratégique, une journée · Axion-IA.com",
+  titreMeta: "Vision IA stratégique · 1 jour 1-to-1 · Axion-IA.com",
   description:
-    "Vision IA stratégique : une journée à deux pour voir où gagner en rentabilité et en chiffre d’affaires, avec une note de cadrage écrite. Sur devis.",
+    "Une journée 1-to-1 pour ouvrir les yeux du dirigeant sur ce que l'IA change DANS SON SECTEUR. Panorama des opportunités stratégiques, ce que font vraiment vos concurrents, comment penser différemment votre entreprise, quels leviers stratégiques activer. Pas un audit — un déclic stratégique.",
 };
