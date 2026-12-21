@@ -27,11 +27,13 @@ const MOTS_MAX = 60;
 const MOTS_MIN = 40;
 const NBSP = "\u00a0";
 
+const borne = (pct: number) => Math.min(100, Math.max(0, Number.isFinite(pct) ? pct : 0));
 const pourcent = (pct: number) => `${pct}${NBSP}%`;
 
 /** « 1er octobre 2026 » : UTC, la date du relevé est un jour calendaire. */
 function dateLisible(dateIso: string): string {
   const d = new Date(`${dateIso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return dateIso;
   return new Intl.DateTimeFormat("fr-FR", {
     day: "numeric",
     month: "long",
@@ -47,7 +49,7 @@ const locale = (pageUrl: string) =>
 
 /** Phrase-réponse de 40 à 60 mots, tirée du seul relevé : date, effectif, puis les constats qui tiennent. */
 function phraseReponse(r: Releve, lisible: string): string {
-  const debut = `Relevé de l’Observatoire Axion-IA arrêté au ${lisible}, sur ${r.total} répondants.`;
+  const debut = `Relevé de l’Observatoire Axion-IA 2026 arrêté au ${lisible}, sur ${r.total} répondants.`;
   const fin =
     "Ces valeurs décrivent les entreprises françaises ayant répondu à cette date, pas toutes les entreprises : chaque chiffre se lit avec son champ, sa période et son échantillon, détaillés plus bas dans cette page.";
   const constats = r.constats.map((k) => {
@@ -78,8 +80,8 @@ function essentiel(r: Releve, lisible: string): string {
     .map((k) => `<li>${pourcent(k.pct)} ${LIBELLES_CONSTATS[k.cle]}.</li>`)
     .join("");
   return (
-    `<section class="g-ess" aria-labelledby="releve-ess"><h2 id="releve-ess">L’essentiel</h2>` +
-    `<p data-en-bref>${phraseReponse(r, lisible)}</p>${puces ? `<ul>${puces}</ul>` : ""}</section>`
+    `<section class="g-ess" aria-labelledby="releve-ess"><h2 id="releve-ess">Le relevé en bref</h2>` +
+    `<p>${phraseReponse(r, lisible)}</p>${puces ? `<ul>${puces}</ul>` : ""}</section>`
   );
 }
 
@@ -105,7 +107,7 @@ function barres(r: Releve): string | null {
     .map(
       (m) =>
         `<li><div class="l"><span>${LIBELLES_MATURITE[m.valeur]}</span><span>${pourcent(m.pct)}</span></div>` +
-        `<div class="p" aria-hidden="true"><i style="width:${m.pct}%"></i></div></li>`,
+        `<div class="p" aria-hidden="true"><i style="width:${borne(m.pct)}%"></i></div></li>`,
     )
     .join("");
   return (
@@ -120,7 +122,8 @@ function lecture(r: Releve, lisible: string): string {
     `<section class="g-lire" aria-labelledby="releve-lecture"><h2 id="releve-lecture">Comment lire ces chiffres</h2><dl>` +
     `<div><dt>Champ</dt><dd>Les entreprises françaises ayant répondu à l’Observatoire.</dd></div>` +
     `<div><dt>Période</dt><dd>Relevé arrêté au ${lisible}.</dd></div>` +
-    `<div><dt>Échantillon</dt><dd>${r.total} répondants.</dd></div></dl></section>`
+    `<div><dt>Échantillon</dt><dd>${r.total} répondants.</dd></div>` +
+    `<div><dt>Limites</dt><dd>Ces valeurs décrivent les entreprises françaises ayant répondu à cette date, pas toutes les entreprises.</dd></div></dl></section>`
   );
 }
 
@@ -139,7 +142,7 @@ function datasetDuReleve(r: Releve, pageUrl: string): Record<string, unknown> | 
   return {
     "@type": "Dataset",
     "@id": `${pageUrl}#releve`,
-    name: "Relevé de l’Observatoire Axion-IA",
+    name: "Relevé de l’Observatoire Axion-IA 2026",
     dateModified: r.dateIso,
     distribution: distribution.map((d) => ({
       "@type": "DataDownload",
@@ -155,12 +158,12 @@ function datasetDuReleve(r: Releve, pageUrl: string): Record<string, unknown> | 
  */
 export const preparerChiffres2027: PreparerGabarit2027 = (e: EntreeGabarit2027) => {
   const r = e.releve;
-  if (!r) return preparerAnalyse2027(e);
+  if (!r || !(r.total > 0)) return preparerAnalyse2027(e);
   const base = preparerAnalyse2027(e);
   const lisible = dateLisible(r.dateIso);
 
   const tete: BlocCorps2027[] = [
-    { type: "html", html: bandeau(r, lisible) + essentiel(r, lisible) },
+    { type: "html", html: essentiel(r, lisible) + bandeau(r, lisible) },
   ];
   const geants = chiffresGeants(r);
   if (geants) tete.push({ type: "html", html: geants });

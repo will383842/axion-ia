@@ -74,13 +74,29 @@ describe("gabarit v2027 Sélection", () => {
 
   it("sans tableau : pas de pointEncart ; sous 2 options : ni liste ni compteur", () => {
     const s = preparerSelection2027(entree(h2("a", "Seule")));
-    expect(s.pointEncart).toBeUndefined();
+    expect(s.pointEncart).toBe(s.blocs.length);
     expect(s.jsonLdEnPlus).toEqual([]);
     expect(tout(s.blocs)).not.toContain("data-option");
   });
 
-  it("pas de phrase de neutralité si le corps présente Axion-IA.com", () => {
+  it("phrase de neutralité de la maquette, même si le corps cite Axion-IA.com", () => {
     const t = tout(preparerSelection2027(entree(h2("a", "Axion-IA.com") + h2("b", "Autre"))).blocs);
-    expect(t).not.toContain("neutrality");
+    expect(t).toContain("Nous décrivons des familles d’outils et nous ne notons aucun produit.");
+    expect(t).toContain("Aucune offre d’Axion-IA.com n’est classée dans cette liste.");
+    expect(t).not.toContain("financée par aucun éditeur");
+  });
+
+  it("pas de seconde phrase de neutralité si le corps porte déjà la sienne", () => {
+    const t = tout(
+      preparerSelection2027(
+        entree('<p data-aeo="neutrality">Déjà dite.</p>' + h2("a", "A") + h2("b", "B")),
+      ).blocs,
+    );
+    expect(t.match(/data-aeo="neutrality"/g)).toHaveLength(1);
+  });
+
+  it("sans tableau de synthèse : l’encart vient après TOUTES les options, jamais entre deux", () => {
+    const s = preparerSelection2027(entree(h2("a", "A") + h2("b", "B") + h2("c", "C")));
+    expect(s.pointEncart).toBe(s.blocs.length);
   });
 });

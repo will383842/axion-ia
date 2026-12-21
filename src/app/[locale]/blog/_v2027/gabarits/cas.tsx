@@ -66,7 +66,7 @@ export const preparerCas2027: PreparerGabarit2027 = ({ html, villeNom, pageUrl }
     `<h2 id="t-ctx">Contexte</h2><dl>${lignes}</dl></aside>${note}`;
 
   const tete = habille.match(RE_EN_BREF)?.[0] ?? "";
-  const corps = tete ? habille.replace(tete, tete + fiche) : fiche + habille;
+  const corps = tete ? habille.replace(tete, () => tete + fiche) : fiche + habille;
 
   // Lieu : seulement la ville affichée dans la fiche, jamais de lieu par défaut.
   const principal = { "@type": "BlogPosting", "@id": `${pageUrl}#article` };

@@ -85,7 +85,8 @@ export const preparerComparatif2027: PreparerGabarit2027 = ({ html, titre, pageU
       cle: "neutralite",
       noeud: (
         <p className="cmp-neutre" data-aeo="neutrality">
-          <strong>Notre méthode.</strong> Mêmes critères pour les deux, aucun gagnant désigné.
+          <strong>Notre méthode.</strong> Mêmes critères pour les deux, aucun gagnant désigné,
+          aucune note, aucun prix.
         </p>
       ),
     });

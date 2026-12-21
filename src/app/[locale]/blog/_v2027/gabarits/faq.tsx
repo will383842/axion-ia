@@ -42,12 +42,17 @@ export const preparerFaq2027: PreparerGabarit2027 = (entree) => {
   const questions = rendues.length === items.length ? rendues : items.map((i) => i.question);
   const n = questions.length;
 
+  // Le HTML d'origine de chaque réponse (liens, listes) : `items[i].answer` est du texte aplati.
+  const reponseHtml = (i: number) => {
+    const b = bornes[i]!;
+    const debut = (b.index ?? 0) + b[0].length;
+    const fin = bornes[i + 1]?.index ?? section.length;
+    return abaisserH1(section.slice(debut, fin));
+  };
   const carte = (i: number) => (
     <details key={`q-${i + 1}`} id={`q-${i + 1}`} {...(i === 0 ? { open: true } : {})}>
       <summary data-n={i + 1}>{questions[i]}</summary>
-      <div className="r">
-        <p>{items[i]!.answer}</p>
-      </div>
+      <div className="r" dangerouslySetInnerHTML={{ __html: reponseHtml(i) }} />
     </details>
   );
   const rang = Math.min(RANG_ENCART, n);

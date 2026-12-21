@@ -108,4 +108,15 @@ describe("gabarit v2027 FAQ", () => {
     }
     expect(h).not.toContain("use client");
   });
+
+  it("les réponses gardent leurs liens et leurs listes", () => {
+    const html =
+      "<h2>Questions fréquentes</h2>" +
+      '<h3>Combien de temps ?</h3><p>Voir la <a href="/fr/journee-ia">Journée IA</a>.</p><ul><li>Une puce</li></ul>' +
+      '<h3>Et le coût ?</h3><p>Voir <a href="/fr/appel">l’appel</a>.</p>';
+    const h = rendre(preparerFaq2027(entree(html)));
+    expect(h).toContain('<a href="/fr/journee-ia">Journée IA</a>');
+    expect(h).toContain("<ul><li>Une puce</li></ul>");
+    expect(h).toContain('<a href="/fr/appel">l’appel</a>');
+  });
 });

@@ -100,4 +100,34 @@ describe("gabarit v2027 Guide", () => {
     expect(src).not.toContain("use client");
     expect(src).not.toContain("article-v2");
   });
+
+  it("un H2 « Les étapes » précède le premier H3 d’étape", () => {
+    const sortie = tout(preparerGuide2027(entree(guide4)));
+    const iH2 = sortie.indexOf('<h2 id="les-etapes">Les étapes</h2>');
+    expect(iH2).toBeGreaterThan(-1);
+    expect(iH2).toBeLessThan(sortie.indexOf('<h3 id="etape-1">'));
+    expect(sortie.match(/<h2 id="les-etapes"/g)).toHaveLength(1);
+  });
+
+  it("« À vérifier » en 4e position : chaque bloc garde ses <section> équilibrées", () => {
+    const html =
+      h2("a", "Pourquoi") +
+      h2("b", "Avant de commencer") +
+      etape(1, "un") +
+      h2("verif", "À vérifier avant d’envoyer") +
+      etape(2, "deux") +
+      etape(3, "trois") +
+      h2("fin", "Pour finir");
+    const s = preparerGuide2027(entree(html));
+    for (const b of s.blocs) {
+      if (b.type !== "html") continue;
+      expect((b.html.match(/<section\b/g) ?? []).length).toBe(
+        (b.html.match(/<\/section>/g) ?? []).length,
+      );
+    }
+    // le numéro de section est DANS l'encadré, avec le titre
+    expect(tout(s)).toMatch(
+      /<section class="g-ver"[^>]*><div class="num-section">[\s\S]*?<h2 id="verif"/,
+    );
+  });
 });

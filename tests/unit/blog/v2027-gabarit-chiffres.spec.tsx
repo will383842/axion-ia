@@ -60,7 +60,7 @@ describe("gabarit Chiffres v2027", () => {
     expect(h).not.toMatch(/\b00\b|\bxx\b|<h1/i);
   });
 
-  it("[data-en-bref] compte de 40 à 60 mots, quel que soit le relevé", () => {
+  it("le résumé du relevé compte de 40 à 60 mots, quel que soit le relevé", () => {
     const variantes: Releve[] = [
       releve,
       { ...releve, constats: [] },
@@ -69,7 +69,7 @@ describe("gabarit Chiffres v2027", () => {
     ];
     for (const r of variantes) {
       const h = tout(preparerChiffres2027(entree(corps, r)));
-      const m = /<p data-en-bref>([^<]*)<\/p>/.exec(h);
+      const m = /<section class="g-ess"[^>]*><h2[^>]*>[^<]*<\/h2><p>([^<]*)<\/p>/.exec(h);
       const n = (m?.[1] ?? "").split(/\s+/).filter(Boolean).length;
       expect(n).toBeGreaterThanOrEqual(40);
       expect(n).toBeLessThanOrEqual(60);
@@ -102,5 +102,54 @@ describe("gabarit Chiffres v2027", () => {
     } as Releve;
     const s = preparerChiffres2027(entree(corps, r));
     expect(s.jsonLdEnPlus.filter((n) => n["@type"] === "Dataset")).toHaveLength(1);
+  });
+
+  it("pas de second « L’essentiel » ni de [data-en-bref] ; le bloc passe avant le bandeau", () => {
+    const h = tout(preparerChiffres2027(entree(corps, releve)));
+    expect(h).not.toContain("L’essentiel");
+    expect(h).not.toContain("data-en-bref");
+    expect(h).toContain("Le relevé en bref");
+    expect(h.indexOf("g-ess")).toBeLessThan(h.indexOf("g-band"));
+  });
+
+  it("« Comment lire ces chiffres » : Champ, Période, Échantillon, Limites", () => {
+    const h = tout(preparerChiffres2027(entree(corps, releve)));
+    for (const dt of ["Champ", "Période", "Échantillon", "Limites"])
+      expect(h).toContain(`<dt>${dt}</dt>`);
+  });
+
+  it("nom de la marque : « Observatoire Axion-IA 2026 », jamais « Axion-IA » seul", () => {
+    const r = { ...releve, distribution: [{ contentUrl: "https://axion-ia.com/d.csv" }] };
+    const s = preparerChiffres2027(entree(corps, r as Releve));
+    const json = JSON.stringify(s.jsonLdEnPlus) + tout(s);
+    expect(json).toContain("Observatoire Axion-IA 2026");
+    expect(json).not.toMatch(/Observatoire Axion-IA(?! 2026)/);
+  });
+
+  it("date mal formée : repli sur la date brute, aucune exception", () => {
+    const h = tout(preparerChiffres2027(entree(corps, { ...releve, dateIso: "n’importe quoi" })));
+    expect(h).toContain("n’importe quoi");
+  });
+
+  it("barres bornées entre 0 et 100 %, total nul : repli sur Analyse", () => {
+    const r: Releve = {
+      ...releve,
+      maturite: [
+        { valeur: "poc", pct: 250 },
+        { valeur: "none", pct: -10 },
+      ],
+    };
+    const h = tout(preparerChiffres2027(entree(corps, r)));
+    expect(h).toContain('style="width:100%"');
+    expect(h).toContain('style="width:0%"');
+    const s = preparerChiffres2027(entree(corps, { ...releve, total: 0 }));
+    expect(s).toEqual(preparerAnalyse2027(entree(corps)));
+  });
+
+  it("le nœud BlogPosting en plus est un fragment fusionnable par @id (pas d’article complet)", () => {
+    const [n] = preparerChiffres2027(entree(corps, releve)).jsonLdEnPlus;
+    expect(n?.["@type"]).toBe("BlogPosting");
+    expect(n?.["@id"]).toBe("https://axion-ia.com/fr/blog/x#article");
+    expect(n).not.toHaveProperty("headline");
   });
 });

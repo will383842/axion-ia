@@ -7,10 +7,10 @@ import type { BlocCorps2027, PreparerGabarit2027 } from "./types";
 export const FEUILLE_SELECTION_2027 = "blog-gabarit-selection";
 
 const TITRE_SYNTHESE = "Tableau de synthèse";
-const METHODE = "Notre méthode, en une phrase :";
+const METHODE = "Notre méthode.";
 const NEUTRALITE =
-  "cette sélection ne classe aucune offre d’Axion-IA.com et n’est financée par aucun éditeur.";
-const RE_AXION = /axion[-\s\u00a0]?ia/i;
+  "Nous décrivons des familles d’outils et nous ne notons aucun produit. Aucune offre d’Axion-IA.com n’est classée dans cette liste.";
+const RE_NEUTRALITE = /data-aeo=["']neutrality["']/i;
 
 /**
  * Gabarit « Sélection » : le texte du générateur n'est jamais réécrit, seulement découpé et
@@ -30,13 +30,14 @@ export const preparerSelection2027: PreparerGabarit2027 = ({ html, titre, pageUr
   const synthese = extrairePremierTableau(options.html);
   const reste = abaisserH1(synthese ? synthese.reste : options.html);
 
-  // La phrase promet « aucune offre d'Axion-IA.com classée » : absente si le corps en parle.
-  const neutralite = RE_AXION.test(html)
+  // Phrase de la maquette, toujours montrée, sauf si le corps porte déjà la sienne.
+  const neutralite = RE_NEUTRALITE.test(html)
     ? ""
     : `<p class="g-neutre" data-aeo="neutrality"><span><strong>${echapper(METHODE)}</strong> ${echapper(NEUTRALITE)}</span></p>`;
 
   const blocs: BlocCorps2027[] = [{ type: "html", html: neutralite + reste }];
-  let pointEncart: number | undefined;
+  // Sans tableau : après TOUTES les options, jamais entre deux options.
+  let pointEncart: number | undefined = blocs.length;
   if (synthese) {
     const ancre = ancreLibre("tableau-de-synthese", html, []);
     pointEncart = blocs.length;
@@ -69,7 +70,7 @@ export const preparerSelection2027: PreparerGabarit2027 = ({ html, titre, pageUr
     blocs,
     jsonLdEnPlus: liste ? [liste] : [],
     feuille: FEUILLE_SELECTION_2027,
-    ...(pointEncart === undefined ? {} : { pointEncart }),
+    pointEncart,
     systemeInterdit: true,
   };
 };

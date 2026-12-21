@@ -215,7 +215,7 @@ describe.each([false, true])("règles communes (duo = %s)", (duo) => {
     const h = formes();
     for (const nom of ["encart", "fin", "systeme"]) {
       const rels = [
-        ...(h[nom] ?? "").matchAll(/<a [^>]*href="https:\/\/(?:app\.finom|systeme)[^>]*>/g),
+        ...(h[nom] ?? "").matchAll(/<a [^>]*href="https:\/\/(?:app\.finom|systeme|exemple)[^>]*>/g),
       ].map((m) => m[0].match(/\brel="([^"]*)"/)?.[1]);
       expect(rels.length, nom).toBeGreaterThan(0);
       for (const r of rels) expect(r, nom).toBe("sponsored nofollow noopener");

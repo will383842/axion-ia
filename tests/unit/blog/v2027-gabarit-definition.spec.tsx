@@ -74,7 +74,10 @@ describe("gabarit Définition v2027", () => {
     expect(jsonLdEnPlus).toHaveLength(2);
     for (const n of jsonLdEnPlus) {
       expect(n["@type"]).toBe("DefinedTerm");
-      expect(n["inDefinedTermSet"]).toBe("https://axion-ia.com/fr/glossaire#termset");
+      expect(n["inDefinedTermSet"]).toEqual({
+        "@id": "https://axion-ia.com/fr/glossaire#glossaire",
+      });
+      expect(n).not.toHaveProperty("description");
     }
     expect(sortie("<p>Seul.</p>").jsonLdEnPlus).toEqual([]);
   });
@@ -102,5 +105,18 @@ describe("gabarit Définition v2027", () => {
     expect(readFileSync("public/refonte/pages/blog-gabarit-definition.css").length).toBeLessThan(
       4096,
     );
+  });
+
+  it("pageUrl relatif : aucune exception", () => {
+    const s = preparerDefinition2027({ ...entree(CORPS), pageUrl: "/fr/blog/x" });
+    expect(s.jsonLdEnPlus).toHaveLength(2);
+  });
+
+  it("Termes liés sans terme connu : la liste part, le texte d’introduction reste", () => {
+    const h = tout(
+      '<p>Def.</p><h2 id="l">Termes liés</h2><p>Voyez aussi nos guides.</p><ul><li>Inconnu</li></ul>',
+    );
+    expect(h).toContain("Voyez aussi nos guides.");
+    expect(h).not.toContain("Inconnu");
   });
 });

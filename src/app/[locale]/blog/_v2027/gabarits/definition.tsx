@@ -69,9 +69,10 @@ export const preparerDefinition2027: PreparerGabarit2027 = ({ html, pageUrl }) =
         lies.push(t);
         items.push(`<li><a href="/fr/glossaire/${t.slug}">${echapper(nom)}</a></li>`);
       }
-      if (items.length === 0) return "";
-      const id = attrs.match(/\bid="([^"]+)"/)?.[1] ?? "termes-lies";
       const reste = s.replace(m[0], "").replace(/<(ul|ol)\b[\s\S]*?<\/\1>/, "");
+      // Aucun terme connu : seule la liste disparaît, le texte du générateur reste.
+      if (items.length === 0) return texte(reste) === "" ? "" : m[0] + reste;
+      const id = attrs.match(/\bid="([^"]+)"/)?.[1] ?? "termes-lies";
       return (
         `<nav class="g-lies" aria-label="${echapper(titre)}"><h2 class="g-sect-t" id="${echapper(id)}">${m[2]}</h2>` +
         `<ul>${items.join("")}</ul></nav>${reste}`
@@ -88,11 +89,12 @@ export const preparerDefinition2027: PreparerGabarit2027 = ({ html, pageUrl }) =
     ? `<section class="g-def" aria-labelledby="t-def"><small id="t-def">${echapper(etiquette)}</small>${definition}</section>`
     : "";
   const corps = tete + intro + sortie.join("");
-  const origine = new URL(pageUrl).origin;
-  const jsonLdEnPlus = termesDefinis(pageUrl, "fr", lies).map((n, i) => ({
+  const origine = /^https?:\/\/[^/]+/.exec(pageUrl)?.[0] ?? "https://axion-ia.com";
+  // Même @id que le DefinedTermSet du glossaire (`glossaire/page.tsx`). Aucune `description` :
+  // la définition du glossaire n'est pas visible sur l'article.
+  const jsonLdEnPlus = termesDefinis(pageUrl, "fr", lies).map((n) => ({
     ...n,
-    description: lies[i]?.fr,
-    inDefinedTermSet: `${origine}/fr/glossaire#termset`,
+    inDefinedTermSet: { "@id": `${origine}/fr/glossaire#glossaire` },
   }));
 
   return {
