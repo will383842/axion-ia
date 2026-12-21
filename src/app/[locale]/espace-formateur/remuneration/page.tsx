@@ -63,6 +63,7 @@ import { SEUIL_VIGILANCE_LIBELLE } from "@/server/qualiopi/formateurs-independan
 import { listRelevesDuFormateur } from "@/server/qualiopi/remuneration/queries";
 import { lireRemunerationDuFormateur } from "@/server/qualiopi/remuneration/pilotage-formateurs";
 import { CoquilleFormateur } from "../_coquille";
+import { HabillageFormateurB } from "../_habillage-b";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -170,6 +171,7 @@ export default async function RemunerationFormateurPage({
 
   return (
     <CoquilleFormateur section="remuneration">
+      <HabillageFormateurB />
       <h1 className="text-2xl font-semibold">{surPaie ? "Ma rémunération" : "Mes honoraires"}</h1>
       <p className="mt-2 text-sm opacity-80">
         {surPaie
