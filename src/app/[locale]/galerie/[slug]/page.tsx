@@ -15,6 +15,7 @@ import { ficheSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { sansGrenobleHorsSaFiche } from "@/lib/galerie/sans-grenoble";
 import { FOUNDER } from "@/lib/brand";
 import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
+import { imageEstPhotoFondateurHorsGoogle } from "@/content/galerie/photos-fondateur-hors-google";
 import { estSousDroitsReserves, mentionDroitsReserves } from "@/server/image-bank/droits-reserves";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
@@ -196,6 +197,8 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
           include: {
             category: { include: { translations: true } },
             tags: { include: { tag: { include: { translations: true } } } },
+            // Slugs de toutes les langues : la règle « photo du fondateur » les lit tous.
+            translations: { where: { isPublished: true }, select: { slug: true } },
           },
         },
       },
@@ -356,7 +359,15 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   const copyrightYear = (image.publishedAt ?? image.updatedAt ?? image.createdAt).getFullYear();
   // Logo d'Axion IA : tous droits réservés, ni licence ni crédit à reprendre.
   const logo = imageEstUnLogo({ slug: tr.slug, module: image.module });
-  const reservee = estSousDroitsReserves(image);
+  // Photo du fondateur cachée de Google (règle par préfixe, toutes langues) : ni téléchargement,
+  // ni invitation à la réutiliser ; la fiche se présente comme une image à droits réservés.
+  const horsGoogle = imageEstPhotoFondateurHorsGoogle({
+    slug: tr.slug,
+    slugCanonique: image.slug,
+    filePath: image.filePath,
+    translations: image.translations,
+  });
+  const reservee = estSousDroitsReserves(image) || horsGoogle;
   const attribution = logo
     ? MENTION_LOGO_DROITS_RESERVES
     : reservee
@@ -581,24 +592,28 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
               chemin. Les trois sont volontaires : un seul suffirait à un robot
               respectueux, les trois couvrent les autres. */}
           <div className="mt-4 flex flex-wrap gap-3">
-            <a
-              href={dlJpeg}
-              download
-              rel="nofollow"
-              className={`${bouton} bg-mocha text-mocha-fg border-mocha-fg hover:bg-mocha-soft`}
-            >
-              <DownloadIcon className="h-4 w-4" />
-              {isFr ? "Télécharger JPG" : "Download JPG"}
-            </a>
-            <a
-              href={dlWebp}
-              download
-              rel="nofollow"
-              className={`${bouton} bg-paper text-fg border-fg-muted hover:bg-sand`}
-            >
-              <DownloadIcon className="h-4 w-4" />
-              {isFr ? "Télécharger WebP" : "Download WebP"}
-            </a>
+            {!horsGoogle && (
+              <>
+                <a
+                  href={dlJpeg}
+                  download
+                  rel="nofollow"
+                  className={`${bouton} bg-mocha text-mocha-fg border-mocha-fg hover:bg-mocha-soft`}
+                >
+                  <DownloadIcon className="h-4 w-4" />
+                  {isFr ? "Télécharger JPG" : "Download JPG"}
+                </a>
+                <a
+                  href={dlWebp}
+                  download
+                  rel="nofollow"
+                  className={`${bouton} bg-paper text-fg border-fg-muted hover:bg-sand`}
+                >
+                  <DownloadIcon className="h-4 w-4" />
+                  {isFr ? "Télécharger WebP" : "Download WebP"}
+                </a>
+              </>
+            )}
             {!logo && (
               <a
                 href="#licence"
@@ -727,13 +742,17 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         {/* Licence, détails, sujets, attribution. */}
         <section id="licence" aria-labelledby="lic" className="mx-auto max-w-6xl px-4 py-10">
           <h2 id="lic" className={intituleBloc}>
-            {logo
+            {horsGoogle
               ? isFr
-                ? "Droits et téléchargement"
-                : "Rights and download"
-              : isFr
-                ? "Licence et téléchargement"
-                : "License and download"}
+                ? "Droits"
+                : "Rights"
+              : logo
+                ? isFr
+                  ? "Droits et téléchargement"
+                  : "Rights and download"
+                : isFr
+                  ? "Licence et téléchargement"
+                  : "License and download"}
           </h2>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[2fr_1fr] lg:gap-14">
             {/* Attribution CC BY 4.0 — utilité réelle pour la réutilisation. */}

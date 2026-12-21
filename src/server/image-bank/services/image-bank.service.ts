@@ -29,6 +29,7 @@ import {
 import { ensureAsciiSlug } from "../utils/slug";
 import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
+import { SANS_PHOTOS_FONDATEUR_HORS_GOOGLE } from "@/lib/galerie/sans-masquees";
 import { LICENCE_TOUS_DROITS_RESERVES } from "../droits-reserves";
 
 export interface CreateImageInput {
@@ -282,7 +283,7 @@ export class ImageBankService {
       deletedAt: null,
       publishedAt: { not: null },
       translations: { some: { languageCode: lang, isPublished: true } },
-      AND: [SANS_IMAGES_RETIREES],
+      AND: [SANS_IMAGES_RETIREES, SANS_PHOTOS_FONDATEUR_HORS_GOOGLE],
     };
     const orderBy: Prisma.ImageAssetOrderByWithRelationInput[] = [
       { isFeatured: "desc" },
@@ -328,7 +329,7 @@ export class ImageBankService {
       deletedAt: null,
       publishedAt: { not: null },
       translations: { some: { languageCode: lang, isPublished: true } },
-      AND: [SANS_IMAGES_RETIREES],
+      AND: [SANS_IMAGES_RETIREES, SANS_PHOTOS_FONDATEUR_HORS_GOOGLE],
       ...(categorySlug && {
         category: {
           translations: { some: { languageCode: lang, slug: categorySlug } },
