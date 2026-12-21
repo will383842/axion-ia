@@ -23,6 +23,7 @@ import {
   REGLES_MARQUE_PROMPT,
   appelerRole,
   encadrerDonnees,
+  diagnosticDe,
   lireJsonAvecUneCorrection,
   listeFermee,
   normaliserSection,
@@ -80,7 +81,7 @@ export type ResultatExpert =
       /** Vrai quand q7 basse est la SEULE cause de la demande de réécriture. */
       readonly q7Seule?: boolean;
     }
-  | { readonly verdict: "illisible"; readonly raison: string };
+  | { readonly verdict: "illisible"; readonly raison: string; readonly diagnostic?: string };
 
 /** Libellé du lecteur critique selon le public visé. */
 const LIBELLE_LECTEUR: Readonly<Record<ProfilBesoin, string>> = {
@@ -200,8 +201,15 @@ export async function critiquerArticle(
     reponse,
     sortieSchema,
     MAX_TOKENS_EXPERT,
+    // La correction JSON ne change jamais le verdict de l'expert (ok / réécrire / abandonner).
+    { champsIntangibles: ["verdict"] },
   );
-  if (!lu.ok) return { verdict: "illisible", raison: `Critique illisible (${lu.raison})` };
+  if (!lu.ok)
+    return {
+      verdict: "illisible",
+      raison: `Critique illisible (${lu.raison})`,
+      ...diagnosticDe(lu),
+    };
 
   const { q7: q7Brute, ...notesBase } = lu.valeur.notes;
   // q7 ignorée sans conviction ; absente = 3 (jamais de refus pour une note non demandée).

@@ -20,6 +20,7 @@ import {
   REGLES_MARQUE_PROMPT,
   appelerRole,
   encadrerDonnees,
+  diagnosticDe,
   lireJsonAvecUneCorrection,
   verifierReglesMarque,
   type AppelModele,
@@ -59,7 +60,7 @@ export type ResultatEdition =
       readonly problemesResiduels: ReadonlyArray<Correction>;
       readonly avertissements: ReadonlyArray<string>;
     }
-  | { readonly verdict: "illisible"; readonly raison: string };
+  | { readonly verdict: "illisible"; readonly raison: string; readonly diagnostic?: string };
 
 /** Plafond de sortie de l'appel du rôle, repris tel quel par son éventuelle correction JSON. */
 const MAX_TOKENS_EDITEUR = 9000;
@@ -154,7 +155,12 @@ export async function editerForme(
     sortieSchema,
     MAX_TOKENS_EDITEUR,
   );
-  if (!lu.ok) return { verdict: "illisible", raison: `Édition illisible (${lu.raison})` };
+  if (!lu.ok)
+    return {
+      verdict: "illisible",
+      raison: `Édition illisible (${lu.raison})`,
+      ...diagnosticDe(lu),
+    };
 
   const h1 = /<h1[\s>]/i.test(lu.valeur.bodyHtml);
   const propose: ArticleRedige = {
