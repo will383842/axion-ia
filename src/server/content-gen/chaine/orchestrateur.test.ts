@@ -1337,6 +1337,17 @@ describe("lancerContenu : exemples récents du secteur (LOT 7)", () => {
     expect(vi.mocked(redigerArticle).mock.calls[0]![0]).toMatchObject({ exemples });
   });
 
+  it("la critique reçoit le secteur du sujet, jamais le métier du lecteur", async () => {
+    const { p } = ports(async () => porteOk);
+    await lancerContenu(besoinSecteur, p);
+    const vu = vi.mocked(critiquerArticle).mock.calls[0]![0] as unknown as { secteur: string };
+    expect(vu.secteur).toBe("btp immobilier");
+    vi.mocked(critiquerArticle).mockClear();
+    await lancerContenu(besoin, p);
+    const sans = vi.mocked(critiquerArticle).mock.calls[0]![0] as unknown as { secteur: string };
+    expect(sans.secteur).toBe("tous secteurs (sujet transversal)");
+  });
+
   it("la tâche imposée par le titre n'est jamais « déjà utilisée »", async () => {
     const { p } = ports(async () => porteOk);
     const deux = { ...exemples, tachesDejaUtilisees: ["Tâche", "Autre tâche"] };

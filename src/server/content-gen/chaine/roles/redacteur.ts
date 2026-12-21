@@ -36,7 +36,7 @@ import {
   type CompteurCout,
   type Correction,
 } from "./commun";
-import { nombresDe } from "./nombres";
+import { marquerBlocsHypotheses, nombresDe } from "./nombres";
 import {
   compterMotsContenu,
   motsSignificatifs,
@@ -269,10 +269,15 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
   verifierSegment(a.directAnswer, null, "directAnswer");
   for (const f of a.faq) verifierSegment(`${f.question} ${f.answer}`, null, "faq");
   const segmenter = (html: string) => html.split(/(?=<(?:p|li|td|h2|h3)[\s>])/i);
-  sections.forEach((s, i) =>
-    segmenter(s).forEach((seg) => verifierSegment(sansBalises(seg), seg, i)),
-  );
-  segmenter(avant).forEach((seg) => verifierSegment(sansBalises(seg), seg, "global"));
+  // Un exemple de calcul étiqueté « hypothèses » pose ses propres chiffres : seul ce bloc est exempté.
+  const verifierSegments = (segs: string[], section: Correction["section"]) => {
+    const hypotheses = marquerBlocsHypotheses(segs);
+    segs.forEach((seg, k) => {
+      if (!hypotheses[k]) verifierSegment(sansBalises(seg), seg, section);
+    });
+  };
+  sections.forEach((s, i) => verifierSegments(segmenter(s), i));
+  verifierSegments(segmenter(avant), "global");
 
   // FAQ : réponses de 25 à 200 mots.
   for (const f of a.faq) {

@@ -11,7 +11,7 @@
  *   pas dans la liste autorisée, sans jamais abandonner le contenu.
  */
 
-import { hrefInterdit } from "./commun";
+import { estLienAppelAction, hrefInterdit } from "./commun";
 
 export const PAGES_REELLES_MAX = 40;
 
@@ -156,4 +156,35 @@ export function retirerLiensHorsListe(
     if (c !== null && permis.has(c)) vus.add(c);
   }
   return [...vus];
+}
+
+/** B13 exige 3 liens internes distincts (réglage `liensInternesMin` de la porte, 3 par défaut). */
+export const LIENS_INTERNES_MIN = 3;
+
+/**
+ * Complète la liste de liens du brief jusqu'à `min` liens utilisables, sans jamais en retirer.
+ * Candidats pris dans l'ordre donné (liens du plan, puis pages réelles du site proches du titre) :
+ * jamais un lien interdit (/appel…) ni une page d'invitation à agir (journée IA, contact…), qui
+ * relève de l'appel à l'action unique et ne compte pas dans le maillage. Sans doublon, chemins `/fr/…`.
+ */
+export function completerLiensInternes(
+  liens: ReadonlyArray<string>,
+  candidats: ReadonlyArray<string>,
+  hotes: ReadonlyArray<string> = HOTES_DEFAUT,
+  min: number = LIENS_INTERNES_MIN,
+): string[] {
+  const sortie = [...liens];
+  const vus = new Set(sortie.map((l) => normaliserLienInterne(l, hotes) ?? l));
+  const utilisables = (): number =>
+    sortie.filter((l) => !hrefInterdit(l) && !estLienAppelAction(l)).length;
+  for (const brut of candidats) {
+    if (utilisables() >= min) break;
+    const chemin = normaliserLienInterne(brut, hotes);
+    if (chemin === null || vus.has(chemin) || hrefInterdit(chemin) || estLienAppelAction(chemin)) {
+      continue;
+    }
+    vus.add(chemin);
+    sortie.push(chemin);
+  }
+  return sortie;
 }

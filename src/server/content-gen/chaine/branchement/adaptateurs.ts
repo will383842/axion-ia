@@ -35,6 +35,7 @@ import {
   extraireUniteEntiere,
   type SourceMetaTitre,
 } from "../../shared/titre-unique";
+import { GABARITS, type Gabarit } from "../roles/structure-hn";
 import { slugSeo } from "./slug-seo";
 
 /** Marqueur du fact-check Claude en aval : la chaîne ne le pose JAMAIS (conception § 3.5). */
@@ -74,6 +75,13 @@ export function liensInternesDuPlan(sujet: SujetPlan365): string[] {
   return sortie;
 }
 
+/** Gabarit du type du titre (`modele`), seulement s'il figure dans le catalogue des gabarits. */
+export function gabaritDuSujet(sujet: SujetPlan365): Gabarit | null {
+  return (GABARITS as ReadonlyArray<string>).includes(sujet.modele)
+    ? (sujet.modele as Gabarit)
+    : null;
+}
+
 export function contextePlanDepuisSujet(sujet: SujetPlan365): ContextePlan365 {
   const ids = sujet.realisationIds ?? [];
   const situations =
@@ -83,6 +91,7 @@ export function contextePlanDepuisSujet(sujet: SujetPlan365): ContextePlan365 {
   return {
     angle: sujet.angle?.trim() ? sujet.angle.trim() : null,
     longueurCible: typeof sujet.longueurCible === "number" ? sujet.longueurCible : null,
+    ...(gabaritDuSujet(sujet) ? { gabaritImpose: gabaritDuSujet(sujet)! } : {}),
     liensInternes: liensInternesDuPlan(sujet),
     sourcesOfficielles: [...(sujet.sourcesOfficielles ?? [])],
     ...(sujet.motCle?.trim() ? { motCle: sujet.motCle.trim() } : {}),

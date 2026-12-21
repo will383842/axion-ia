@@ -8,6 +8,7 @@ import {
   feuilleAppliquee,
   pageAllumee,
   robotsAttendu,
+  exigerForme,
 } from "./outils";
 
 /**
@@ -40,27 +41,7 @@ const PAGES = [
 const APPEL_ALLUME = pageAllumee("appel");
 
 async function controles(page: Page) {
-  const deborde = await page.evaluate(
-    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-  );
-  expect(deborde).toBe(false);
-
-  const petits = await page.evaluate(() => {
-    const trop: string[] = [];
-    for (const el of document.querySelectorAll<HTMLElement>(
-      ".p27 :is(p,li,a,span,b,strong,summary,small,label,legend,button)",
-    )) {
-      if (!el.offsetParent) continue;
-      const aTexte = [...el.childNodes].some(
-        (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0,
-      );
-      if (!aTexte) continue;
-      const px = parseFloat(getComputedStyle(el).fontSize);
-      if (px < 16) trop.push(`${el.tagName}.${el.className} ${px}px`);
-    }
-    return trop.slice(0, 5);
-  });
-  expect(petits).toEqual([]);
+  await exigerForme(page);
 
   // Cibles tactiles : chaque lien et bouton visible du corps fait au moins 44 px de haut.
   const basses = await page.evaluate(() =>

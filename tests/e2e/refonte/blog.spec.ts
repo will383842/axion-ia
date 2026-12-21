@@ -7,6 +7,7 @@ import {
   pageAllumee,
   pageStable,
   robotsAttendu,
+  exigerForme,
 } from "./outils";
 
 /**
@@ -45,39 +46,7 @@ async function controlesCommuns(
     robotsAttendu(cle, { dependDesDonnees: cle !== "blog" }),
   );
 
-  const debord = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(debord).toBeLessThanOrEqual(0);
-
-  // Texte ≥ 16 px (hors icônes).
-  const petits = await page.evaluate(() =>
-    [...document.querySelectorAll(".p27 *")]
-      .filter((el) =>
-        [...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? "").trim()),
-      )
-      .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 15.99)
-      .map((el) => el.tagName + "." + el.className)
-      .slice(0, 5),
-  );
-  expect(petits).toEqual([]);
-
-  // Images : affichées à leur proportion (jamais déformées). Une image en
-  // `object-fit: cover` est recadrée, pas étirée : la maquette recadre la
-  // photo d'article en 2/1 dès 768 px (cadre ≠ proportion du fichier 16/9).
-  const deformees = await page.evaluate(() =>
-    [...document.querySelectorAll(".p27 img")]
-      .filter((i) => {
-        const im = i as HTMLImageElement;
-        const b = im.getBoundingClientRect();
-        if (!im.complete || !im.naturalWidth || b.width === 0) return false;
-        if (getComputedStyle(im).objectFit === "cover") return false;
-        return Math.abs(b.width / b.height - im.naturalWidth / im.naturalHeight) > 0.12;
-      })
-      .map((i) => (i as HTMLImageElement).src)
-      .slice(0, 5),
-  );
-  expect(deformees).toEqual([]);
+  await exigerForme(page);
 
   if (largeur === 390) {
     const basses = await page.evaluate(() =>

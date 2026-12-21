@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import {
   activerApercu,
   axeSansErreur,
@@ -6,6 +6,7 @@ import {
   liensDuMain,
   pageAllumee,
   robotsAttendu,
+  exigerForme,
 } from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
@@ -24,52 +25,6 @@ const TAILLES = [
   { nom: "iPhone SE", width: 375, height: 667 },
   { nom: "Galaxy S", width: 360, height: 800 },
 ] as const;
-
-async function aucunDebordement(page: Page) {
-  const ecart = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(ecart).toBeLessThanOrEqual(0);
-}
-
-async function imagesNonDeformees(page: Page) {
-  const deformees = await page.locator("main img").evaluateAll((imgs) =>
-    (imgs as HTMLImageElement[])
-      .filter((i) => i.naturalWidth > 0 && i.clientWidth > 0)
-      .filter((i) => {
-        const nat = i.naturalWidth / i.naturalHeight;
-        const aff = i.clientWidth / i.clientHeight;
-        return Math.abs(nat - aff) / nat > 0.02 && getComputedStyle(i).objectFit === "fill";
-      })
-      .map((i) => i.currentSrc),
-  );
-  expect(deformees).toEqual([]);
-}
-
-async function texteAssezGrand(page: Page, minimum: number) {
-  const trop_petits = await page.locator("main").evaluate((main, min) => {
-    const sortie: string[] = [];
-    const visible = (el: Element) => {
-      const r = el.getBoundingClientRect();
-      const s = getComputedStyle(el);
-      return r.width > 1 && r.height > 1 && s.visibility !== "hidden" && s.display !== "none";
-    };
-    const marcheur = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
-    let n: Node | null;
-    while ((n = marcheur.nextNode())) {
-      const el = n.parentElement;
-      if (!el || !(n.textContent ?? "").trim() || !visible(el) || el.closest("svg, script"))
-        continue;
-      const px = parseFloat(getComputedStyle(el).fontSize);
-      if (px < min)
-        sortie.push(
-          `${el.tagName}.${el.className} ${px}px « ${(n.textContent ?? "").trim().slice(0, 30)} »`,
-        );
-    }
-    return sortie;
-  }, minimum);
-  expect(trop_petits).toEqual([]);
-}
 
 test.describe("aperçu éteint", () => {
   for (const [url, cle] of [
@@ -127,9 +82,7 @@ test.describe("aperçu allumé", () => {
         );
         await expect(page.locator("[data-refonte='2027']")).toHaveCount(1);
         await expect(page.locator("main h1")).toHaveCount(1);
-        await aucunDebordement(page);
-        await imagesNonDeformees(page);
-        if (t.width <= 768) await texteAssezGrand(page, 16);
+        await exigerForme(page, { racine: "main" });
       });
     }
   }

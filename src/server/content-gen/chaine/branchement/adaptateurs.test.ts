@@ -54,6 +54,7 @@ describe("besoinDepuisSujetPlan365", () => {
     expect(b.strateg.contextePlan).toEqual({
       angle: "Hypothèse éditoriale : le temps de relecture, pas la saisie, est le vrai coût.",
       longueurCible: 1500,
+      gabaritImpose: "guide",
       liensInternes: ["/fr/implementation/processus", "/fr/glossaire/assistant-ia"],
       sourcesOfficielles: ["Baromètre France Num 2026 (DGE)"],
       motCle: sujet().motCle,
@@ -65,6 +66,13 @@ describe("besoinDepuisSujetPlan365", () => {
       sujet({ metaTitre: "Automatiser vos notes de frais sans saisie" }),
     );
     expect(c.metaTitreImpose).toBe("Automatiser vos notes de frais sans saisie");
+  });
+
+  it("type du titre : le modèle du plan devient le gabarit imposé (comparatif), un modèle inconnu n'impose rien", () => {
+    expect(contextePlanDepuisSujet(sujet({ modele: "comparatif" })).gabaritImpose).toBe(
+      "comparatif",
+    );
+    expect("gabaritImpose" in contextePlanDepuisSujet(sujet({ modele: "inconnu" }))).toBe(false);
   });
 
   it("metaTitre du CSV absent : metaTitreImpose est omis (clé absente)", () => {
@@ -80,6 +88,7 @@ describe("besoinDepuisSujetPlan365", () => {
     expect(besoinDepuisSujetPlan365(nu, "j").strateg.contextePlan).toEqual({
       angle: null,
       longueurCible: null,
+      gabaritImpose: "guide",
       liensInternes: [],
       sourcesOfficielles: [],
       motCle: sujet().motCle,
