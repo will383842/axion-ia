@@ -59,7 +59,7 @@ export const IDS_CHIFFRES = Object.keys(LIBELLES_CHIFFRES) as [IdChiffre, ...IdC
 export function codeValide(code: unknown): code is string {
   if (typeof code !== "string") return false;
   const n = codeDepartementNormal(code);
-  return n !== null && n === code.trim().toUpperCase() && tousLesCodesDepartement().includes(n);
+  return n !== null && n === code && tousLesCodesDepartement().includes(n);
 }
 
 /** `fiche-departement-<code en minuscules>` ; lève si le code n'est pas un département connu. */

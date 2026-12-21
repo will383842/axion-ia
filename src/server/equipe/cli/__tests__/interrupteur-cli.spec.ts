@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   role: "super_admin" as string | null,
+  allumes: [] as string[],
   ecrire: vi.fn(),
   autoriser: vi.fn(async () => ["cible-1"]),
   revaliderDistant: vi.fn(async (_c: readonly string[]) => true),
@@ -38,7 +39,9 @@ vi.mock("../../interrupteurs", async (orig) => {
     ecrireInterrupteurEquipe: h.ecrire,
     autoriserForcage: h.autoriser,
     lireInterrupteursEquipe: async (cles: readonly string[]) =>
-      Object.fromEntries(cles.map((c) => [c, m.ETEINT])),
+      Object.fromEntries(
+        cles.map((c) => [c, h.allumes.includes(c) ? { ...m.ETEINT, actif: true } : m.ETEINT]),
+      ),
   };
 });
 
@@ -54,7 +57,38 @@ beforeEach(() => {
   h.autoriser.mockClear();
   h.revaliderDistant.mockClear();
   h.provisoires = [];
+  h.allumes = [];
   sortie.length = 0;
+});
+
+describe("fiche locale par département : interrupteurs", () => {
+  const PAR = ["--par", "a@exemple.test", "--appliquer"];
+  it("l'indexation des pages génériques exige l'affichage et la page provisoire", async () => {
+    expect(await run("equipe.pages_generiques_indexees", "allumer", ...PAR)).toBe(1);
+    expect(h.ecrire).not.toHaveBeenCalled();
+    expect(sortie.join(" ")).toContain("equipe.fiches_departement_affichage");
+    h.allumes = ["equipe.fiches_departement_affichage"];
+    expect(await run("equipe.pages_generiques_indexees", "allumer", ...PAR)).toBe(1);
+    expect(h.ecrire).not.toHaveBeenCalled();
+    h.allumes = ["equipe.fiches_departement_affichage", "equipe.page_provisoire"];
+    expect(await run("equipe.pages_generiques_indexees", "allumer", ...PAR)).toBe(0);
+    expect(h.ecrire).toHaveBeenCalledTimes(1);
+  });
+  it("éteindre n'est jamais refusé, même sans prérequis", async () => {
+    expect(await run("equipe.pages_generiques_indexees", "eteindre", ...PAR)).toBe(0);
+    expect(h.ecrire).toHaveBeenCalledTimes(1);
+  });
+  it("l'affichage et l'indexation rafraîchissent les pages, la recherche non", async () => {
+    for (const cle of ["equipe.fiches_departement_affichage", "equipe.pages_generiques_indexees"]) {
+      h.revaliderDistant.mockClear();
+      h.allumes = ["equipe.fiches_departement_affichage", "equipe.page_provisoire"];
+      expect(await run(cle, "eteindre", ...PAR)).toBe(0);
+      expect(h.revaliderDistant).toHaveBeenCalledTimes(1);
+    }
+    h.revaliderDistant.mockClear();
+    expect(await run("equipe.fiches_departement", "allumer", ...PAR)).toBe(0);
+    expect(h.revaliderDistant).not.toHaveBeenCalled();
+  });
 });
 
 describe("commande interrupteur", () => {
