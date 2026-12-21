@@ -262,3 +262,16 @@ describe("e-mails de réservation à l'apporteur", () => {
     expect(new Set(dates)).toEqual(new Set(["24 janvier 2027"]));
   });
 });
+
+describe("e-mail de fin de réservation : trente jours de repos, dits une seule fois", () => {
+  it("le texte dit les 30 jours une fois, sans « Si elle n'est pas validée »", async () => {
+    const { COPY_RESERVATION: C } = await import("@/lib/email/templates/apporteur-reservation");
+    const t = C.terminee.corps("Société X", "24 janvier 2027");
+    expect(t).not.toContain("Si elle n'est pas validée");
+    expect(t.match(/30 jours/g)).toHaveLength(1);
+    expect(t).not.toMatch(/trente jours/);
+    expect(t).toContain("personne d'autre ne peut la déclarer");
+    expect(t).toContain("daté après le 24 janvier 2027");
+    expect(C.terminee).not.toHaveProperty("repos");
+  });
+});
