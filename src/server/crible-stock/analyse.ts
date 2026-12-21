@@ -29,7 +29,7 @@ import { raisonExclusion, type RaisonExclusion } from "./exclusions";
 
 /** Signature d'un avis d'expert écrit par un modèle (même valeur que `SIGNATURE_AVIS`, vérifiée par un test). */
 export const SIGNATURE_NOM = "Axion-IA";
-export const SIGNATURE_TITRE = "Point de vue d'Axion-IA";
+export const SIGNATURE_TITRE = "Point de vue d'Axion-IA.com";
 
 export type CodeConstat =
   | "chiffre-sans-source"

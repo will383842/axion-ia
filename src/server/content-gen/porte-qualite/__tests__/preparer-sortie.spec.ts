@@ -157,9 +157,26 @@ describe("bornerMetaDescription", () => {
     );
   });
 
-  it("laisse le texte conforme, et le texte sans coupe propre, inchangés", () => {
+  it("une méta de 170 caractères sort à 160 au plus et passe la porte (110 à 160)", () => {
+    const m = `${"mot ".repeat(42)}fin`.slice(0, 170);
+    expect(m.length).toBe(170);
+    const r = bornerMetaDescription(m);
+    expect(r.length).toBeLessThanOrEqual(160);
+    expect(r.length).toBeGreaterThanOrEqual(110);
+    expect(r.endsWith("…")).toBe(true);
+    expect(r.slice(0, -1).endsWith("mot")).toBe(true);
+  });
+
+  it("une méta de 100 caractères reste inchangée (la porte la refuse)", () => {
+    const m = `${"a".repeat(99)}.`;
+    expect(bornerMetaDescription(m)).toBe(m);
+  });
+
+  it("laisse le texte conforme inchangé, et ramène à 160 le texte sans coupe propre", () => {
     expect(bornerMetaDescription(`${debut}.`)).toBe(`${debut}.`);
     const sansCoupe = "mot ".repeat(50).trim();
-    expect(bornerMetaDescription(sansCoupe)).toBe(sansCoupe);
+    const r = bornerMetaDescription(sansCoupe);
+    expect(r.length).toBeLessThanOrEqual(160);
+    expect(r.endsWith("mot…")).toBe(true);
   });
 });
