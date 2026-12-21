@@ -18,7 +18,7 @@ import { LEGAL_PAGES } from "../legal";
 
 const PHRASES_FR = [
   "Nous pouvons proposer votre demande au collaborateur indépendant dont vous avez utilisé la page. Avant de la prendre, il connaît seulement le nom de votre entreprise tel que vous l'avez écrit et, quand nous les connaissons, son secteur, sa tranche d'effectif, son département et votre besoin. Il ne reçoit ni votre nom, ni vos coordonnées, ni votre message.",
-  "S'il prend votre demande, nous lui transmettons votre message, votre nom, votre adresse e-mail, votre téléphone si vous l'avez donné, ainsi que le nom et la ville de votre entreprise. Il peut alors, s'il le souhaite, vous contacter au sujet de votre demande, lui-même ou par une personne qu'il nous a déclarée.",
+  "S'il prend votre demande, nous lui transmettons votre message, votre nom, votre adresse e-mail, votre téléphone si vous l'avez donné, ainsi que le nom de votre entreprise et la ville indiquée dans votre demande. Il peut alors, s'il le souhaite, vous contacter au sujet de votre demande, lui-même ou par une personne qu'il nous a déclarée.",
   "S'il ne la prend pas, il ne reçoit pas vos coordonnées. Axion-IA.com vous répond directement.",
   "Le collaborateur peut nous indiquer s'il a pu vous joindre, quand et par quel moyen, la suite que vous souhaitez et, si vous ne souhaitez pas de suite, la raison que vous lui avez donnée. Il peut ajouter une courte note. Vous pouvez demander à lire ces informations.",
   "Nous utilisons ces informations pour répondre à votre demande, vous adresser des messages adaptés à votre situation et calculer la commission du collaborateur. Vous pouvez vous opposer à nos messages à tout moment, sans donner de raison.",
@@ -91,6 +91,27 @@ describe("la notice dit vrai sur les demandes des pages de collaborateurs", () =
     expect(
       section("en")!.body.slice(0, section("en")!.body.indexOf("When they take it.")),
     ).not.toMatch(/\b(city|town)\b/i);
+  });
+
+  it("« votre besoin » avant la prise est vrai : le sujet choisi par le client sort de `details`, et la ville de la prise est celle qu'il a saisie", () => {
+    const base = join(process.cwd(), "src/app/apporteur/dossier/[id]/[jeton]/demandes");
+    const construire = readFileSync(join(base, "appel/construire-appel.ts"), "utf8");
+    const lecture = readFileSync(join(base, "lecture.ts"), "utf8");
+    expect(construire).toContain("export function besoinDepuisDetails");
+    expect(construire).toContain("Sujet choisi par le client");
+    expect(lecture).toContain("besoin: besoinsAppel.get(l.id) ?? null");
+    // la ville montrée à la prise vient de `details`, saisi par le client
+    expect(lecture).toContain("ville: masque ? null : chaine(d.ville)");
+    expect(section("fr")!.body).toContain("et votre besoin");
+    expect(section("fr")!.body).toContain(
+      "le nom de votre entreprise et la ville indiquée dans votre demande",
+    );
+    expect(section("en")!.body).toContain("the city given in your request");
+  });
+
+  it("aucune promesse de délai chiffré dans la rubrique", () => {
+    expect(section("fr")!.body).not.toMatch(/\b4 heures\b/);
+    expect(section("en")!.body).not.toMatch(/\b4 hours\b/);
   });
 
   it("la conservation est de trois ans, mise à l'écart, sans suppression automatique annoncée (FR et EN)", () => {
