@@ -230,6 +230,8 @@ vi.mock("@/lib/prisma", () => {
         ),
       },
       apporteurAvenant: { findMany: vi.fn(async () => []) },
+      // Aucun relevé du registre : la règle « SIREN actif » ne bloque pas (testée à part).
+      apporteurControleRegistre: { findUnique: vi.fn(async () => null) },
       pieceApporteur: { findMany: vi.fn(async () => []) },
       devis: {
         findMany: vi.fn(async () => []),

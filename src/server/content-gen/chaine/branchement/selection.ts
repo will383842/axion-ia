@@ -18,7 +18,6 @@
 import { relectureExigeeParOrigine } from "../../quality/relecture-obligatoire";
 import type { RoleChaine } from "../roles/commun";
 import { chaineAllumee, roleAllume } from "../roles/interrupteur";
-import { estEssaiPlan2027 } from "../../plan-365/marqueur-essai";
 
 /** Réexportés pour la console du plan 2027 (le contrat des rôles interdit de les importer hors de la chaîne). */
 export { PLAFOND_COUT_CONTENU_USD } from "../roles/commun";
@@ -58,8 +57,10 @@ function tousAllumes(roles: ReadonlyArray<RoleChaine>, env: EnvChaine): boolean 
  */
 export function chaineDoitTraiter(inputPayload: unknown, env: EnvChaine): boolean {
   if (!chaineAllumee(env)) return false;
-  // L'article test de la console ne prend jamais de place de la voie API : ancien générateur, brouillon.
-  if (estEssaiPlan2027(inputPayload)) return false;
+  // C24 : l'article test de la console (marque `essaiPlan2027`) passe par la chaîne quand elle est
+  // allumée, comme un article du plan. Il ne prend aucune place de la voie API (`produireParChaine`,
+  // option `essai`) et reste un brouillon de bout en bout (gardes dans le worker de génération, la
+  // boucle qualité, `plan-365/publication-auto.ts`, `chaine/publication-auto.ts` et le worker de publication).
   if (!relectureExigeeParOrigine(inputPayload)) return false;
   return tousAllumes(ROLES_VOIE_API, env);
 }

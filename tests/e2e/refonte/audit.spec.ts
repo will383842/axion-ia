@@ -7,6 +7,7 @@ import {
   verifierLiensDuMain,
   feuilleAppliquee,
   pageAllumee,
+  pageStable,
   robotsAttendu,
 } from "./outils";
 
@@ -146,6 +147,7 @@ test.describe("Audit IA v2027, aperçu allumé", () => {
           "href",
           new RegExp(`${p.chemin}$`),
         );
+        await pageStable(page, "/audit.css");
         await controles(page);
 
         // La feuille de la page est réellement chargée (une 404 sur le CSS passerait sinon inaperçue).

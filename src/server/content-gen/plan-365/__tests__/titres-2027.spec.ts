@@ -23,7 +23,7 @@ import type { SujetPlan365 } from "../types";
 
 /** Promesses de résultat refusées par la charte (angle, titre et meta_titre). « garantie » au sens juridique (retenue de garantie, sous garantie) reste permis. */
 const PROMESSE =
-  /\b(garanti(?:t|r|ssons|ssez)?|résultats? garantis?|sans risque|doubl\w+ (?:votre|vos)|multipli\w+|x ?\d|\d+ ?%|taux de réussite|en quelques secondes|vendre plus|et les gagner)\b|(?<!retenue de |sous )\bgarantie\b|\d+ ?(?:€|euros?|k€)/i;
+  /\b(garanti(?:t|r|ssons|ssez)?|résultats? garantis?|sans risque|doubl\w+ (?:votre|vos)|multipli\w+|x ?\d|\d+ ?%|taux de réussite|en quelques secondes|vendre plus|et les gagner|gagner en marge|gagner de l'argent|gagner plus)\b|(?<!retenue de |sous )\bgarantie\b|\d+ ?(?:€|euros?|k€)/i;
 
 const racine = join(__dirname, "../../../../..");
 const csv = readFileSync(join(racine, "docs/contenu/titres-2027-priorite.csv"), "utf8");
@@ -213,7 +213,7 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     expect(sujets.map((s) => s.question)).toEqual(construire(csv).map((s) => s.question));
     const idTitre = sujets.map((s) => `${s.id};${s.question}`).join("\n");
     expect(createHash("sha256").update(idTitre, "utf8").digest("hex")).toBe(
-      "c749a50636a03bccf96df91cfa6707ab4d6c29d7865fb0f14e7af6434756b80d",
+      "b1b83c0e51ad2ffabc730c45f9d14a892d24f3fd78a7a57454678c01a25af7bb",
     );
   });
 });

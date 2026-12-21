@@ -5,6 +5,7 @@ import {
   eteindreApercu,
   liensDuMain,
   pageAllumee,
+  pageStable,
   robotsAttendu,
 } from "./outils";
 
@@ -134,6 +135,7 @@ test.describe("aperçu allumé", () => {
         const r = await page.goto(p.chemin);
         expect(r?.ok()).toBe(true);
         await expect(page.locator("h1")).toHaveText(p.h1);
+        await pageStable(page, "blog.css");
         await controlesCommuns(page, largeur, p.cle);
         expect(erreurs).toEqual([]);
       });
@@ -161,6 +163,7 @@ test.describe("aperçu allumé", () => {
       const r = await page.goto(href);
       expect(r?.ok()).toBe(true);
       await expect(page.locator("[data-page='blog-article']")).toHaveCount(1);
+      await pageStable(page, "blog.css");
       await controlesCommuns(page, largeur, "blog-article");
       expect(erreurs).toEqual([]);
     });
