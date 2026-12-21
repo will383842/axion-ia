@@ -178,7 +178,11 @@ vi.mock("../contrat-v2", async (orig) => ({
   CONTRAT_VERSION: "2.11",
 }));
 
-import { validerParRendezVous } from "../validation-rendez-vous";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { lireIdsEnGrace } from "../reservation-presentation";
+import { MESSAGE_AUTRE_APPORTEUR, validerParRendezVous } from "../validation-rendez-vous";
 
 const SAISIE = new Date("2026-11-01T10:00:00Z");
 const MAINTENANT = new Date("2026-11-20T10:00:00Z");
@@ -406,5 +410,88 @@ describe("interrupteur 5b ÉTEINT = comportement actuel", () => {
     entreprise();
     rendezVous();
     expect((await validerParRendezVous(saisie(), MAINTENANT)).ok).toBe(false);
+  });
+});
+
+// Lot J (argent) : la règle « reservation » (2.11) occupe l'entreprise 30 jours après son échéance,
+// exactement comme « rendez_vous » (2.8). Interrupteur allumé ici, éteint en production.
+describe("lot J · grâce de 30 jours après une réservation 2.11 échue", () => {
+  const A2 = "00000000-0000-4000-8000-0000000000a2";
+  const depuis = (jours: number) => new Date(MAINTENANT.getTime() - jours * 86_400_000);
+
+  function occupante(id: string, regle: string, o: Ligne = {}) {
+    bd.presentations.push({
+      id,
+      apporteurId: A2,
+      siren: "732829320",
+      statut: "terminee",
+      recueAt: new Date("2026-08-01T10:00:00Z"),
+      protegeeJusquAt: null,
+      confirmeeAt: null,
+      apporteur: { statut: "signe", signatureApporteur: { version: "2.11" } },
+    });
+    bd.reservations.push({
+      presentationId: id,
+      regle,
+      reserveeJusquAt: new Date("2026-10-01T10:00:00Z"),
+      echueAt: depuis(10),
+      valideeAt: null,
+      rendezVousPrisAt: null,
+      ...o,
+    });
+  }
+
+  it("lireIdsEnGrace : échue depuis 10 jours → rendue ; depuis 32 jours → non ; validée → non", async () => {
+    occupante("g10", "reservation");
+    occupante("g32", "reservation", { echueAt: depuis(32) });
+    occupante("gval", "reservation", { valideeAt: depuis(12) });
+    const ids = await lireIdsEnGrace(MAINTENANT, tx as any);
+    expect(ids).toEqual(["g10"]);
+  });
+
+  it("lireIdsEnGrace : contrat 2.8 inchangé (« rendez_vous » échue depuis 10 jours → rendue ; 32 jours → non)", async () => {
+    occupante("r10", "rendez_vous");
+    occupante("r32", "rendez_vous", { echueAt: depuis(32) });
+    expect(await lireIdsEnGrace(MAINTENANT, tx as any)).toEqual(["r10"]);
+  });
+
+  for (const regle of ["reservation", "rendez_vous"]) {
+    it(`lireIdsEnGrace « ${regle} » : échue depuis 30 jours → rendue (jour 30) ; depuis 31 jours → non (jour 31)`, async () => {
+      occupante("j30", regle, { echueAt: depuis(30) });
+      occupante("j31", regle, { echueAt: depuis(31) });
+      expect(await lireIdsEnGrace(MAINTENANT, tx as any)).toEqual(["j30"]);
+    });
+  }
+
+  it("conflit-rattrapage et signalements-presentation lisent la grâce par lireIdsEnGrace (donc « reservation » aussi)", () => {
+    for (const f of ["conflit-rattrapage.ts", "signalements-presentation.ts"]) {
+      const src = readFileSync(join(__dirname, "..", f), "utf8");
+      expect(src, f).toMatch(/lireIdsEnGrace\(/);
+      expect(src, f).not.toMatch(/regle:\s*"rendez_vous"/);
+    }
+  });
+
+  it("lireIdsEnGrace : une autre règle (contrat 2.6) n'est jamais en grâce", async () => {
+    occupante("s10", "silence");
+    expect(await lireIdsEnGrace(MAINTENANT, tx as any)).toEqual([]);
+  });
+
+  for (const regle of ["reservation", "rendez_vous"]) {
+    it(`second apporteur refusé pendant les 30 jours d'une réservation « ${regle} » échue`, async () => {
+      occupante("p2", regle);
+      entreprise({}, "reservation");
+      rendezVous();
+      const r = await validerParRendezVous(saisie(), MAINTENANT);
+      expect(r).toEqual({ ok: false, message: MESSAGE_AUTRE_APPORTEUR });
+      expect(bd.presentations.find((p) => p["id"] === "p1")!["statut"]).toBe("reservee");
+    });
+  }
+
+  it("après les 30 jours : le second apporteur est validé", async () => {
+    occupante("p2", "reservation", { echueAt: depuis(32) });
+    entreprise({}, "reservation");
+    rendezVous();
+    const r = await validerParRendezVous(saisie(), MAINTENANT);
+    expect(r.ok).toBe(true);
   });
 });
