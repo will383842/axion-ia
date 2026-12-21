@@ -680,7 +680,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
     faq: [
       {
         q: "Pouvez-vous intervenir pour un seul service ?",
-        r: "Oui, c’est même le format conseillé. La Journée IA se tient par site, par service ou par équipe, avec jusqu’à 15 personnes formées. Le responsable du périmètre réserve l’appel, l’audit porte sur vos tâches réelles et le rapport lui donne de quoi décider de la suite en interne.",
+        r: "Oui, c’est même le format conseillé. La Journée IA se tient par site, par service ou par équipe, et la formation de l’après-midi réunit jusqu’à 15 personnes. Le responsable du périmètre réserve l’appel, l’audit porte sur vos tâches réelles et le rapport lui donne de quoi décider de la suite en interne.",
       },
       {
         q: "Comment respectez-vous notre politique de sécurité ?",
