@@ -10,11 +10,14 @@ const h = vi.hoisted(() => ({
   del: vi.fn(),
   rafraichir: vi.fn(),
   revalidatePath: vi.fn(),
+  redirect: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({
   cookies: async () => ({ set: h.set, delete: h.del }),
 }));
+vi.mock("next/navigation", () => ({ redirect: h.redirect }));
+vi.mock("@/lib/prefixe-admin", () => ({ prefixeAdminAttendu: () => "px" }));
 vi.mock("next/cache", () => ({ revalidatePath: h.revalidatePath }));
 vi.mock("@/auth", () => ({ auth: (...a: unknown[]) => h.auth(...a) }));
 vi.mock("../../contrat-serveur", () => ({ rafraichirCompteurs: h.rafraichir }));
@@ -128,5 +131,16 @@ describe("enveloppes de la page « À relire »", () => {
     await publierQuandMemeDepuisConsole(form({ id: "r1", motif, empreinteTexte: "abc" }));
     expect(h.formeSeule).toHaveBeenCalledWith("r1", motif, "abc");
     expect(dernierMessage()).toEqual({ ok: false, message: "Ce qui bloque : B03.", id: "r1" });
+  });
+
+  it("un refus redirige vers l'ancre de la fiche ; un succès non", async () => {
+    h.approve.mockResolvedValueOnce({ ok: false, message: "refus" });
+    await approuverDepuisConsole(form({ id: "r1" }));
+    expect(h.redirect).toHaveBeenCalledTimes(1);
+    expect(String(h.redirect.mock.calls[0]?.[0])).toMatch(/#fiche-r1$/);
+    h.redirect.mockClear();
+    h.approve.mockResolvedValueOnce({ ok: true });
+    await approuverDepuisConsole(form({ id: "r1" }));
+    expect(h.redirect).not.toHaveBeenCalled();
   });
 });

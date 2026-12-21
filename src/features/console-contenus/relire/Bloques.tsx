@@ -10,7 +10,8 @@ import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
 import { cleFiche, lienFiche } from "../liens";
 import { ecarterDepuisConsole } from "./actions";
 import type { FicheARelire } from "./donnees";
-import { Meta, Note } from "./Liste";
+import { Meta, Note, RefusFiche } from "./Liste";
+import { retenueLisible, type MessageRelire } from "./message";
 
 export function Bloques({
   adminPrefix,
@@ -18,12 +19,15 @@ export function Bloques({
   seuil,
   maintenant,
   peutEcrire,
+  message = null,
 }: {
   adminPrefix: string;
   fiches: ReadonlyArray<FicheARelire>;
   seuil: number;
   maintenant: Date;
   peutEcrire: boolean;
+  /** Retour de la dernière décision : affiché sous la fiche concernée si son id y correspond. */
+  message?: MessageRelire | null;
 }) {
   return (
     <section id="bloques" aria-labelledby="titre-bloques">
@@ -40,7 +44,11 @@ export function Bloques({
       ) : (
         <ul className="cc-liste cc-relire-liste">
           {fiches.map((f) => (
-            <li key={f.jobId} className="cc-ligne">
+            <li
+              key={f.jobId}
+              id={f.reviewId ? `fiche-${f.reviewId}` : undefined}
+              className="cc-ligne"
+            >
               <Note note={f.note} seuil={seuil} />
               <div>
                 <h3 className="cc-une-ligne" title={f.titre}>
@@ -52,7 +60,9 @@ export function Bloques({
                   bloque
                   motif={`note sous le seuil de ${seuil}/100`}
                 />
-                {f.retenuePorte ? <p className="cc-relire-porte">{f.retenuePorte}</p> : null}
+                {f.retenuePorte ? (
+                  <p className="cc-relire-porte">{retenueLisible(f.retenuePorte)}</p>
+                ) : null}
               </div>
               <div className="cc-act">
                 <Link
@@ -89,6 +99,7 @@ export function Bloques({
                     </form>
                   </details>
                 ) : null}
+                <RefusFiche message={message} reviewId={f.reviewId} />
               </div>
             </li>
           ))}

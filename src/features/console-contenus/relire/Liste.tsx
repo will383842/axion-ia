@@ -11,7 +11,13 @@ import {
   demanderModifsDepuisConsole,
   publierQuandMemeDepuisConsole,
 } from "./actions";
-import { MOTIFS_LISIBLES, motifLisible, type MessageRelire } from "./message";
+import {
+  MOTIFS_LISIBLES,
+  detailRefus,
+  motifLisible,
+  retenueLisible,
+  type MessageRelire,
+} from "./message";
 import { LIBELLE_NIVEAU, ecritIlYa, niveauNote, type FicheARelire } from "./donnees";
 
 export const CLASSE_NIVEAU = {
@@ -100,7 +106,9 @@ export function Liste({
               {f.titre}
             </h3>
             <Meta fiche={f} maintenant={maintenant} />
-            {f.retenuePorte ? <p className="cc-relire-porte">{f.retenuePorte}</p> : null}
+            {f.retenuePorte ? (
+              <p className="cc-relire-porte">{retenueLisible(f.retenuePorte)}</p>
+            ) : null}
           </div>
           <div className="cc-act">
             <Link
@@ -155,11 +163,7 @@ export function Liste({
               </details>
             ) : null}
             {peutEcrire ? <PublierQuandMeme fiche={f} /> : null}
-            {message && !message.ok && f.reviewId && message.id === f.reviewId ? (
-              <p role="alert" className="cc-relire-refus">
-                ! {motifLisible(message.message)}
-              </p>
-            ) : null}
+            <RefusFiche message={message} reviewId={f.reviewId} />
           </div>
         </li>
       ))}
@@ -211,6 +215,29 @@ export function PublierQuandMeme({ fiche }: { fiche: FicheARelire }) {
         </SubmitButton>
       </form>
     </details>
+  );
+}
+
+/** Refus affiché sous la fiche concernée : phrase simple en tête, raison détaillée repliée. */
+export function RefusFiche({
+  message,
+  reviewId,
+}: {
+  message: MessageRelire | null | undefined;
+  reviewId: string | null;
+}) {
+  if (!message || message.ok || !reviewId || message.id !== reviewId) return null;
+  const detail = detailRefus(message.message);
+  return (
+    <div role="alert" tabIndex={-1} className="cc-relire-refus">
+      <p>! {motifLisible(message.message)}</p>
+      {detail ? (
+        <details className="cc-relire-refus-detail">
+          <summary>Détail</summary>
+          <p>{detail}</p>
+        </details>
+      ) : null}
+    </div>
   );
 }
 

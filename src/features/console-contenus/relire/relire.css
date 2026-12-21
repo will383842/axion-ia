@@ -86,3 +86,22 @@
   margin: 6px 0 0;
   max-width: 34em;
 }
+.cc-app .cc-relire-refus:focus {
+  outline: 2px solid var(--cc-brique-f);
+  outline-offset: 2px;
+}
+.cc-app .cc-relire-refus > p {
+  margin: 0;
+}
+.cc-app .cc-relire-refus-detail {
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 400;
+}
+.cc-app .cc-relire-refus-detail summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.cc-app .cc-relire-refus-detail p {
+  margin: 4px 0 0;
+}

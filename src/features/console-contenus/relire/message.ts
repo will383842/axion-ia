@@ -35,6 +35,21 @@ export const MOTIFS_LISIBLES: Readonly<Record<string, string>> = {
 };
 
 const RE_PORTE = /^Retenue par la porte qualité : ([^.]*)\./;
+const RE_PORTE_FICHE = /^Retenu par la porte qualité : (.*)$/;
+const RE_CODE = /^[A-Z]+\d*[a-z]?/;
+const RE_FIN_CONSEIL = /\s*Corrigez le texte \(bouton[^)]*\) puis approuvez de nouveau\.\s*$/;
+
+/** « B07 : libellé » pour un code connu ; un code inconnu reste tel quel (jamais perdu). */
+function phrasesDeCodes(codes: ReadonlyArray<string>): string[] {
+  return codes
+    .map((i) => i.trim())
+    .filter((i) => i !== "")
+    .map((i) => {
+      const code = RE_CODE.exec(i)?.[0] ?? i;
+      const libelle = MOTIFS_LISIBLES[code];
+      return libelle ? `${code} : ${libelle}` : code;
+    });
+}
 
 /**
  * Message d'un refus de la porte qualité réécrit en français simple ; tout autre message est rendu
@@ -43,13 +58,41 @@ const RE_PORTE = /^Retenue par la porte qualité : ([^.]*)\./;
 export function motifLisible(message: string): string {
   const m = RE_PORTE.exec(message);
   if (!m) return message;
-  const phrases = (m[1] ?? "")
-    .split(",")
-    .map((i) => i.trim())
-    .filter((i) => MOTIFS_LISIBLES[i])
-    .map((i) => `${i} : ${MOTIFS_LISIBLES[i]}`);
+  const phrases = phrasesDeCodes((m[1] ?? "").split(","));
   if (phrases.length === 0) return message;
-  return `Approbation refusée par la porte qualité. ${phrases.join(" ; ")}. Corrigez le texte (bouton « … » : Demander des modifications) puis approuvez de nouveau.`;
+  return `Approbation refusée par la porte qualité. ${phrases.join(" ; ")}. Corrigez le texte (ouvrez le menu « … » de la fiche, puis choisissez « Demander des modifications »), puis approuvez de nouveau.`;
+}
+
+/**
+ * Ligne permanente de la fiche (`retenuePorte`, qui survit au cookie de 20 s) en français simple.
+ * Autre forme de texte : rendue telle quelle.
+ */
+export function retenueLisible(texte: string): string {
+  const m = RE_PORTE_FICHE.exec(texte);
+  if (!m) return texte;
+  const phrases = phrasesDeCodes((m[1] ?? "").split(","));
+  if (phrases.length === 0 || /^\(motif/.test(m[1] ?? "")) return texte;
+  return `Retenue par la porte qualité. ${phrases.join(" ; ")}.`;
+}
+
+/** Raison détaillée d'un refus de la porte (ce qui suit l'en-tête), sans la consigne finale ; `null` si absente. */
+export function detailRefus(message: string): string | null {
+  const m = RE_PORTE.exec(message);
+  if (!m) return null;
+  const detail = message.slice(m[0].length).replace(RE_FIN_CONSEIL, "").trim();
+  return detail === "" ? null : detail;
+}
+
+/**
+ * Vrai quand le refus est affiché sous une fiche présente dans la page : le bandeau du haut
+ * ne doit alors pas le répéter (un seul `role="alert"`).
+ */
+export function refusAfficheSousFiche(
+  message: MessageRelire | null,
+  ...listes: ReadonlyArray<ReadonlyArray<{ readonly reviewId: string | null }>>
+): boolean {
+  if (!message || message.ok || !message.id) return false;
+  return listes.some((l) => l.some((f) => f.reviewId === message.id));
 }
 
 /** Lit le cookie ; `null` si absent ou de forme inattendue. */

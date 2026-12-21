@@ -11,6 +11,7 @@
 // ⚠️ "use server" : seuls des exports `async` sont permis ici. Les constantes sont dans `message.ts`.
 
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prefixeAdminAttendu } from "@/lib/prefixe-admin";
@@ -56,6 +57,21 @@ async function effacerMessage(): Promise<void> {
   (await cookies()).set(COOKIE_MESSAGE, "", { maxAge: 0, path: "/" });
 }
 
+/**
+ * Après un refus : amène l'utilisateur sur la fiche concernée (ancre `#fiche-<id>`), où le message
+ * est affiché et prend le focus. Sans JavaScript client. Un succès ne redirige pas (la fiche part).
+ */
+function aller(m: MessageRelire): void {
+  const prefixe = prefixeAdminAttendu();
+  if (m.ok || !m.id || !prefixe) return;
+  redirect(lienConsole(prefixe, "relire", undefined, `fiche-${m.id}`));
+}
+
+async function refuser(m: MessageRelire): Promise<void> {
+  await poserMessage(m);
+  aller(m);
+}
+
 function rafraichir(): void {
   const prefixe = prefixeAdminAttendu();
   if (prefixe) revalidatePath(lienConsole(prefixe, "relire"));
@@ -87,13 +103,14 @@ async function decider(
   }
   await poserMessage(m);
   rafraichir();
+  aller(m);
 }
 
 /** « Approuver » : l'empreinte du texte affiché part avec le formulaire (champ caché). */
 export async function approuverDepuisConsole(formData: FormData): Promise<void> {
   await effacerMessage();
   const id = texte(formData, "id");
-  if (!(await roleEcrit())) return poserMessage({ ok: false, message: MESSAGE_ROLE_LECTURE, id });
+  if (!(await roleEcrit())) return refuser({ ok: false, message: MESSAGE_ROLE_LECTURE, id });
   const empreinte = texte(formData, "empreinteTexte");
   await decider(id, () => approveReview(id, undefined, empreinte || undefined), "Fiche approuvée.");
 }
@@ -102,10 +119,10 @@ export async function approuverDepuisConsole(formData: FormData): Promise<void> 
 export async function ecarterDepuisConsole(formData: FormData): Promise<void> {
   await effacerMessage();
   const id = texte(formData, "id");
-  if (!(await roleEcrit())) return poserMessage({ ok: false, message: MESSAGE_ROLE_LECTURE, id });
+  if (!(await roleEcrit())) return refuser({ ok: false, message: MESSAGE_ROLE_LECTURE, id });
   const motif = texte(formData, "motif").trim();
   if (motif.length < 5) {
-    return poserMessage({ ok: false, message: "Indiquez le motif (5 caractères au moins).", id });
+    return refuser({ ok: false, message: "Indiquez le motif (5 caractères au moins).", id });
   }
   await decider(id, () => rejectReview(id, motif), "Fiche écartée.");
 }
@@ -114,10 +131,10 @@ export async function ecarterDepuisConsole(formData: FormData): Promise<void> {
 export async function demanderModifsDepuisConsole(formData: FormData): Promise<void> {
   await effacerMessage();
   const id = texte(formData, "id");
-  if (!(await roleEcrit())) return poserMessage({ ok: false, message: MESSAGE_ROLE_LECTURE, id });
+  if (!(await roleEcrit())) return refuser({ ok: false, message: MESSAGE_ROLE_LECTURE, id });
   const consigne = texte(formData, "consigne").trim();
   if (consigne.length < CONSIGNE_MIN || consigne.length > CONSIGNE_MAX) {
-    return poserMessage({
+    return refuser({
       ok: false,
       message: `La consigne doit faire entre ${CONSIGNE_MIN} et ${CONSIGNE_MAX} caractères.`,
       id,
