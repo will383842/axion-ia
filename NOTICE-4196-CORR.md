@@ -1,0 +1,16 @@
+# Consigne S3 : corrections de la notice #4196 après relecture (routine 534)
+
+Dépôt PUBLIC. Branche `claude/notice-demandes-appel` (PR #4196, en BROUILLON) : travaille et pousse SUR cette branche. Commence par `git fetch origin && git checkout claude/notice-demandes-appel && git merge origin/main` s'il y a du retard. Ne modifie que des TEXTES et des TESTS, aucune logique.
+Le code de référence est celui de la branche `origin/allumage/appel` (PR #4287), qui sera en ligne AVANT la notice : lis-le avec `git show origin/allumage/appel:<fichier>`.
+
+1. **Avant la prise, le nom de l'entreprise n'est PAS transmis.** Dans `lecture.ts` (~l.449 et ~l.491), `brut.entreprise` vaut `null` tant que la demande n'est pas reprise. La carte « offre » (`appel-vue.ts`, ~l.155-162) ne montre que le secteur, l'effectif, le département et le besoin. Dans `src/content/legal.ts`, blocs FR (~l.716) et EN (~l.877), remplace « il connaît seulement le nom de votre entreprise tel que vous l'avez écrit et, quand nous les connaissons, … » par « il connaît seulement, quand nous les connaissons, le secteur de votre entreprise, sa tranche d'effectif, son département et votre besoin. Il ne reçoit ni le nom de votre entreprise, ni votre nom, ni vos coordonnées, ni votre message. » Écris l'équivalent exact en anglais.
+2. **Phrase d'ouverture (page pas encore complétée), « il peut seulement être informé du nom de votre entreprise ».** Vérifie dans le code de `origin/allumage/appel` ce que reçoit réellement le collaborateur dans ce cas, puis écris exactement cela en FR et en EN. N'invente rien.
+3. **Téléphone après la prise.** `coordonneesSelonAccord` (`appel-vue.ts:127`) retire le numéro si la case n'est pas cochée. Écris donc « votre téléphone si vous l'avez donné et avez coché la case de rappel », en FR et en EN.
+4. **Conservation : une seule clause, identique partout.** Dans la section « demandes » de `legal.ts` (FR et EN) et dans `src/lib/email/templates/entreprise-information-coordonnees.tsx` (~l.82), reprends la même clause de plafond que dans la section « personnes présentées » : cinq ans au plus, avec le même point de départ, aligné sur l'article 7.2. Mets-la dans une constante partagée si c'est simple ; sinon, ajoute un test qui vérifie que les trois copies sont égales.
+5. **Tests.**
+   - Mets à jour `PHRASES_FR` et `PHRASES_EN` dans `la-notice-dit-vrai-sur-les-demandes-des-pages.spec.ts`.
+   - Ajoute un contrôle de la source de `lecture.ts` sur `origin/allumage/appel` : le nom de l'entreprise est retiré avant la reprise. Si le fichier n'est pas encore sur main, contrôle l'absence du nom dans la phrase de la notice.
+   - Ajoute un contrôle que le téléphone dépend de l'accord.
+   - Ajoute un test d'égalité de la clause de conservation.
+6. Lance `pnpm exec tsc --noEmit`, `pnpm exec vitest related --run <fichiers touchés>` et `pnpm exec vitest run tests/unit/ci`, puis Prettier et ESLint sur les fichiers touchés. Jamais `--no-verify`.
+7. Écris un rapport court, `RAPPORT.md`, sur une NOUVELLE branche `verdict/notice-4196-corr` partie de main (tête finale, texte final FR des phrases changées, tests lancés). Si le push d'une branche `verdict/` échoue, mets le rapport dans le corps d'un commentaire de la PR #4196 avec `gh pr comment` ; si ce n'est pas possible non plus, laisse le rapport dans le message du commit.
