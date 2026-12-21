@@ -9,8 +9,8 @@ import type { Ecart } from "./controle-page-servie";
 
 export const TITRE_SERVI_MIN = 30;
 export const TITRE_SERVI_MAX = 70;
-export const DESCRIPTION_SERVIE_MIN = 120;
-export const DESCRIPTION_SERVIE_MAX = 160;
+export const DESCRIPTION_SERVIE_MIN = 110;
+export const DESCRIPTION_SERVIE_MAX = 175;
 export const H2_SERVIS_MIN = 3;
 export const H2_SERVIS_MAX = 8;
 

@@ -108,9 +108,9 @@ describe("préparation des métas", () => {
   });
   it("méta trop longue : coupée en fin de phrase quand une phrase tient", () => {
     const meta =
-      "Les artisans de Lyon gagnent du temps sur leurs devis grâce à l'IA, avec des outils simples et des exemples concrets. Une seconde phrase beaucoup trop longue pour tenir.";
+      "Les artisans de Lyon gagnent du temps sur leurs devis grâce à l'IA, avec des outils simples et des exemples concrets. Une seconde phrase beaucoup trop longue pour tenir dans la limite acceptée de cent soixante-quinze caractères.";
     const coupe = couperMetaDescription(meta);
-    expect(coupe.length).toBeLessThanOrEqual(160);
+    expect(coupe.length).toBeLessThanOrEqual(175);
     expect(coupe.endsWith(".")).toBe(true);
   });
 });

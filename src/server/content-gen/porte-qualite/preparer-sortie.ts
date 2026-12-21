@@ -12,7 +12,6 @@ import { contexteDuBrouillon } from "../queue/contexte-brouillon";
 import { linkPhraseOutsideAnchors } from "../links/anchor-safe-link";
 import type { ApportMarque, TypeApport } from "./apports";
 import { verifierApport } from "./criteres/apport";
-import { META_MAX, META_MIN } from "./criteres/habillage";
 import { cheminInterne, compterMots, liens, nettoyer, texteDe, titres } from "./html";
 import { REGLAGES_PAR_DEFAUT } from "./reglages";
 
@@ -194,6 +193,10 @@ export function bornerReponseDirecte(reponse: string): string {
  * (fin de phrase, sinon virgule suivie d'un mot de liaison). Aucune coupe propre : texte inchangé, la
  * porte le retient comme avant.
  */
+/** Bornes de la coupe propre (cible du générateur, plus étroite que la fourchette acceptée par la porte). */
+const META_MIN = 120;
+const META_MAX = 160;
+
 export function bornerMetaDescription(meta: string): string {
   const entier = meta.trim();
   if (entier.length <= META_MAX) return meta;
