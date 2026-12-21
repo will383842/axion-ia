@@ -1,9 +1,33 @@
-import { test, expect } from "@playwright/test";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { test, expect, type Page } from "@playwright/test";
 
 import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé.
 test.describe.configure({ timeout: 90_000 });
+
+/**
+ * `src/proxy.ts` (zone interdite à cette PR) renvoie une 301 sur `/refonte/*.css` : les tests servent donc les feuilles
+ * statiques depuis `public/` (même contournement que les autres specs de la refonte). À retirer avec le correctif du proxy.
+ */
+async function servirFeuillesRefonte(page: Page): Promise<void> {
+  await page.route(/\/refonte\/.+\.(css|js|svg)(\?.*)?$/, async (route) => {
+    const u = new URL(route.request().url());
+    const f = resolve(
+      process.cwd(),
+      "public",
+      u.pathname.replace(/^\/fr(?=\/refonte)/, "").slice(1),
+    );
+    if (!existsSync(f)) return route.continue();
+    const type = f.endsWith(".css")
+      ? "text/css"
+      : f.endsWith(".js")
+        ? "text/javascript"
+        : "image/svg+xml";
+    return route.fulfill({ status: 200, contentType: type, body: readFileSync(f) });
+  });
+}
 
 /**
  * « Ce que l'IA fait pour vous » (page d'ensemble) et ses trois cas pilotes, v2027 : aperçu admin (cookie d'aperçu, projet
@@ -69,6 +93,7 @@ for (const p of PAGES) {
             erreurs.push(m.text());
         });
 
+        await servirFeuillesRefonte(page);
         await activerApercu(page);
         await page.setViewportSize({ width: t.width, height: t.height });
         const r = await page.goto(p.chemin);
