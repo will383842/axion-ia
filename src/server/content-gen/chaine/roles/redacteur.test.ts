@@ -468,8 +468,8 @@ describe("réécriture ciblée", () => {
     expect(r.verdict).toBe("redige");
     for (const i of [0, 1, 2, 3])
       expect(user).toContain(`Section ${i}\nProblème(s) : longueur_hors_fourchette`);
-    // C37c : objectif à la mesure de la section (écart 100 mots / 4 sections), jamais la fourchette entière.
-    expect(user).toContain("ajouter environ 25 mots à cette section");
+    // C37d : objectif = MILIEU de la fourchette (800), écart 500 mots / 4 sections, jamais la fourchette entière.
+    expect(user).toContain("ajouter environ 125 mots à cette section");
     expect(user).not.toContain("Entre 400 et 1200 mots");
   });
 
@@ -494,7 +494,7 @@ describe("réécriture ciblée", () => {
       appel,
       new CompteurCout(),
     );
-    expect(user).toContain("retirer environ 20 mots de cette section");
+    expect(user).toContain("retirer environ 120 mots de cette section");
     expect(plafond).toBe(9000);
   });
 
@@ -548,6 +548,102 @@ describe("réécriture ciblée", () => {
           section: "global",
           probleme: "regle_de_marque",
           attendu: "Retirer : cta_multiple (un seul appel à l'action dans tout le contenu)",
+        },
+      ],
+      appel,
+      new CompteurCout(),
+    );
+    expect(appels).toBe(0);
+    expect(r.verdict).toBe("illisible");
+  });
+
+  it("C37d : appel à l'action dans la réponse directe ET dans la FAQ : les deux sont visés", async () => {
+    let user = "";
+    const appel: AppelModele = async (r) => {
+      user = r.user;
+      return {
+        texte: JSON.stringify({
+          sections: [],
+          directAnswer: direct,
+          faq: [{ question: planHn[0]!.intitule, answer: "Réponse sans lien." }],
+        }),
+        coutUsd: 0.1,
+      };
+    };
+    await reecrireSections(
+      entree(),
+      {
+        directAnswer: `${direct} <a href="/fr/contact">Contact</a>`,
+        bodyHtml: corpsValide(),
+        faq: [{ question: planHn[0]!.intitule, answer: 'Voir <a href="/fr/contact">contact</a>.' }],
+        h1DansSortieBrute: false,
+      },
+      [
+        {
+          section: "global",
+          probleme: "regle_de_marque",
+          attendu: "Retirer : cta_multiple (un seul appel à l'action dans tout le contenu)",
+        },
+      ],
+      appel,
+      new CompteurCout(),
+    );
+    expect(user).toContain("directAnswer : regle_de_marque");
+    expect(user).toContain("faq : regle_de_marque");
+  });
+
+  it("C37d : appel dans l'introduction mêlé à une autre correction : listé en nonReecrites, jamais perdu", async () => {
+    const appel: AppelModele = async () => ({
+      texte: JSON.stringify({ sections: [{ index: 2, html: section(planHn[2]!.intitule) }] }),
+      coutUsd: 0.1,
+    });
+    const r = await reecrireSections(
+      entree(),
+      {
+        directAnswer: direct,
+        bodyHtml: `<p><a href="/fr/contact">Contact</a></p>${corpsValide()}`,
+        faq: [],
+        h1DansSortieBrute: false,
+      },
+      [
+        {
+          section: "global",
+          probleme: "regle_de_marque",
+          attendu: "Retirer : cta_multiple (un seul appel à l'action dans tout le contenu)",
+        },
+        { section: 2, probleme: "x", attendu: "y" },
+      ],
+      appel,
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("redige");
+    expect(r.verdict === "redige" && r.nonReecrites).toEqual([
+      expect.objectContaining({ probleme: "regle_de_marque" }),
+    ]);
+    expect(
+      r.verdict === "redige" && r.problemes.some((p) => p.probleme === "regle_de_marque"),
+    ).toBe(false);
+  });
+
+  it("C37d : aucune section dans le corps : illisible tout de suite, sans appel au modèle", async () => {
+    let appels = 0;
+    const appel: AppelModele = async () => {
+      appels += 1;
+      return { texte: "{}", coutUsd: 0.1 };
+    };
+    const r = await reecrireSections(
+      entree(),
+      {
+        directAnswer: direct,
+        bodyHtml: "<p>Texte sans titre</p>",
+        faq: [],
+        h1DansSortieBrute: false,
+      },
+      [
+        {
+          section: "global",
+          probleme: "longueur_hors_fourchette",
+          attendu: "Entre 400 et 1200 mots (actuel : 300)",
         },
       ],
       appel,

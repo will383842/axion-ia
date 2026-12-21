@@ -230,16 +230,15 @@ describe.each(voies)("q7 et plafond de réécritures (%s)", (voie) => {
     expect(details.some((d) => d.includes("q7_basse"))).toBe(true);
   });
 
-  it("autre cause + q7 basse après le plafond : a_relire avec les corrections listées (voie API ; dépôt inchangé)", async () => {
+  it("autre cause + q7 basse après le plafond : a_relire avec les corrections listées (les deux voies)", async () => {
     const { r } = lancer(() => ({
       verdict: "reecrire",
       notes: { ...notesBonnes, q2: 1, q7: 1 },
       corrections: [correctionLocale],
     }));
     // Lot porte : voie API = relecture avec avertissements ; voie dépôt inchangée.
-    expect(await r).toMatchObject(
-      voie === "contenu" ? { issue: "a_relire" } : { issue: "abandonne", code: "plafond_atteint" },
-    );
+    // C37d : la voie de reprise suit la voie principale, jamais d'abandon pour un défaut non grave.
+    expect(await r).toMatchObject({ issue: "a_relire" });
     expect(reecrireSections).toHaveBeenCalledTimes(2);
   });
 
@@ -249,8 +248,7 @@ describe.each(voies)("q7 et plafond de réécritures (%s)", (voie) => {
       notes: { ...notesBonnes, q7: 1 },
       corrections: [correctionLocale],
     }));
-    expect(await r).toMatchObject(
-      voie === "contenu" ? { issue: "a_relire" } : { issue: "abandonne", code: "plafond_atteint" },
-    );
+    // C37d : la voie de reprise suit la voie principale, jamais d'abandon pour un défaut non grave.
+    expect(await r).toMatchObject({ issue: "a_relire" });
   });
 });

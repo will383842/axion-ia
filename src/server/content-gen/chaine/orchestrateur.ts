@@ -721,6 +721,11 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           }
           throw new Abandon("autre", r.raison, "redacteur", false, r.diagnostic);
         }
+        for (const c of r.nonReecrites ?? []) {
+          if (!avertissements.some((a) => a.section === c.section && a.probleme === c.probleme)) {
+            avertissements.push({ ...c, demandeePar: demandeur });
+          }
+        }
         article = r.article;
         articleCourant = article;
         aCorriger = r.problemes;
@@ -1359,8 +1364,41 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       return false;
     };
 
+    /** Après un tri ou un repli : critique sautée une fois (expert) / droit à la porte (autres). */
+    let sautCritique = false;
+    let auPorte = false;
+    const enAvertissement = (corrections: ReadonlyArray<Correction>) => {
+      for (const c of corrections) {
+        if (!signalees.some((x) => x.section === c.section && x.probleme === c.probleme)) {
+          signalees.push({ ...c, demandeePar: demandeur });
+        }
+      }
+    };
+    const apresAbsenceDeCorrection = () => {
+      if (demandeur === "expert") sautCritique = true;
+      else if (demandeur !== "redacteur") auPorte = true;
+    };
+
     for (;;) {
       if (aCorriger.length > 0) {
+        // Un défaut non grave (global, ou plafond atteint) n'abandonne jamais l'article : il est
+        // listé pour la relecture humaine. Les défauts graves gardent le refus.
+        const tri = trierCorrections(aCorriger, {
+          plafondAtteint: reecritures >= MAX_REECRITURES,
+          demandeur,
+        });
+        if (tri.aRelire.length > 0) {
+          enAvertissement(tri.aRelire);
+          await journal(
+            etat,
+            `avertissement (relecture humaine) : ${tri.aRelire.map((c) => c.probleme).join(", ")}`,
+          );
+          aCorriger = tri.aAppliquer;
+          if (aCorriger.length === 0) {
+            apresAbsenceDeCorrection();
+            continue;
+          }
+        }
         exigerReecriture(aCorriger);
         reecritures += 1;
         await aller("redige", `réécriture ${reecritures}`);
@@ -1373,15 +1411,13 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         );
         if (reecritureSansGraveEnEchec(r, aCorriger, demandeur)) {
           // C37c : article d'avant gardé, défauts non graves listés pour la relecture humaine.
-          for (const c of aCorriger) {
-            if (!signalees.some((x) => x.section === c.section && x.probleme === c.probleme)) {
-              signalees.push({ ...c, demandeePar: demandeur });
-            }
-          }
+          enAvertissement(aCorriger);
           aCorriger = [];
+          apresAbsenceDeCorrection();
         } else {
           if (r.verdict !== "redige")
             throw new Abandon("autre", r.raison, "redacteur", false, r.diagnostic);
+          enAvertissement(r.nonReecrites ?? []);
           article = r.article;
           aCorriger = r.problemes;
           demandeur = "redacteur";
@@ -1389,114 +1425,121 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         }
       }
 
-      // critique (R5)
-      await aller("critique");
-      const critique = await critiquerArticle(
-        {
-          titre: d.titre,
-          lecteur: structure.lecteur,
-          secteur: structure.lecteur.metier,
-          directAnswer: article.directAnswer,
-          bodyHtml: article.bodyHtml,
-          faq: article.faq,
-          types: structure.planHn.map((p) => p.type),
-          gabarit: structure.gabaritCible,
-          ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
-        },
-        ports.appel,
-        compteur,
-      );
-      if (critique.verdict !== "illisible" && critique.notes.q7 !== undefined) {
-        await journal("critique", `verdict ${critique.verdict}, q7 ${critique.notes.q7}`);
-      }
-      if (critique.verdict === "illisible")
-        throw new Abandon("autre", critique.raison, "expert", false, critique.diagnostic);
-      if (critique.verdict === "abandonner") {
-        throw new Abandon(
-          critique.codeRefus ?? "autre",
-          "L'expert juge le contenu non sauvable",
-          "expert",
-        );
-      }
-      if (
-        critique.verdict === "reecrire" &&
-        critique.q7Seule === true &&
-        reecritures >= MAX_REECRITURES
-      ) {
-        // q7 seule cause et plafond atteint : jamais d'abandon pour elle, on continue.
-        await journal("critique", "avertissement q7_basse : plafond de réécritures atteint");
-      } else if (critique.verdict === "reecrire") {
-        if (critique.corrections.length === 0) {
-          throw new Abandon("autre", "Réécriture demandée sans correction localisée", "expert");
-        }
-        if (demander(critique.corrections, "expert")) continue;
-      }
-
-      // vérification des faits (R6)
-      await aller("verifie");
-      const verif = await verifierFaits(
-        {
-          directAnswer: article.directAnswer,
-          bodyHtml: article.bodyHtml,
-          faq: article.faq,
-          faits,
-          testerLien: ports.testerLien,
-        },
-        ports.appel,
-        compteur,
-      );
-      if (verif.verdict === "illisible")
-        throw new Abandon("autre", verif.raison, "verificateur", false, verif.diagnostic);
-      if (verif.verdict === "a_corriger") {
-        if (verif.corrections.length === 0) {
-          throw new Abandon(
-            verif.codeRefus ?? "autre",
-            "Vérification en défaut sans correction localisée",
-            "verificateur",
+      if (!auPorte) {
+        // critique (R5), sautée une fois quand ses corrections non graves sont déjà notées
+        const sauterCritique = sautCritique;
+        sautCritique = false;
+        if (!sauterCritique) {
+          await aller("critique");
+          const critique = await critiquerArticle(
+            {
+              titre: d.titre,
+              lecteur: structure.lecteur,
+              secteur: structure.lecteur.metier,
+              directAnswer: article.directAnswer,
+              bodyHtml: article.bodyHtml,
+              faq: article.faq,
+              types: structure.planHn.map((p) => p.type),
+              gabarit: structure.gabaritCible,
+              ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
+            },
+            ports.appel,
+            compteur,
           );
+          if (critique.verdict !== "illisible" && critique.notes.q7 !== undefined) {
+            await journal("critique", `verdict ${critique.verdict}, q7 ${critique.notes.q7}`);
+          }
+          if (critique.verdict === "illisible")
+            throw new Abandon("autre", critique.raison, "expert", false, critique.diagnostic);
+          if (critique.verdict === "abandonner") {
+            throw new Abandon(
+              critique.codeRefus ?? "autre",
+              "L'expert juge le contenu non sauvable",
+              "expert",
+            );
+          }
+          if (
+            critique.verdict === "reecrire" &&
+            critique.q7Seule === true &&
+            reecritures >= MAX_REECRITURES
+          ) {
+            // q7 seule cause et plafond atteint : jamais d'abandon pour elle, on continue.
+            await journal("critique", "avertissement q7_basse : plafond de réécritures atteint");
+          } else if (critique.verdict === "reecrire") {
+            if (critique.corrections.length === 0) {
+              throw new Abandon("autre", "Réécriture demandée sans correction localisée", "expert");
+            }
+            if (demander(critique.corrections, "expert")) continue;
+          }
         }
-        if (demander(verif.corrections, "verificateur")) continue;
-      }
 
-      // édition de forme (R7)
-      await aller("edite");
-      const edition = await editerForme({ ...entreeRedaction, article }, ports.appel, compteur);
-      if (edition.verdict === "illisible")
-        throw new Abandon("autre", edition.raison, "editeur", false, edition.diagnostic);
-      // Le texte de l'auteur n'est jamais modifié en silence : l'écart de marque est signalé.
-      article = edition.article;
-      const renvoi = [...edition.renvoiR4, ...edition.problemesResiduels];
-      if (JSON.stringify(articleMarqueNormalisee(article)) !== JSON.stringify(article)) {
-        const marque: CorrectionARelire = {
-          section: "global",
-          probleme: "marque_non_normalisee",
-          attendu:
-            "Écrire « Axion-IA.com » à la place de « Axion IA » / « Axion-IA » (texte non modifié)",
-          demandeePar: "editeur",
-        };
-        if (!signalees.some((s) => s.probleme === marque.probleme)) signalees.push(marque);
-      }
-      // SEO (voie dépôt) : rien n'est appliqué, tout est signalé à la relecture humaine.
-      const constatsSeo = controlerSeo({
-        article,
-        motCle: brief.motCle,
-        requetesSecondaires: brief.requetesSecondaires,
-        planH2: structure.planHn.map((p) => p.intitule),
-        faits,
-      });
-      // Constats recalculés à chaque passage : ceux qui ont disparu sont retirés.
-      const presents = new Set(constatsSeo.map((c) => `${c.code}:${String(c.section)}`));
-      seoJournalises = new Set([...seoJournalises].filter((k) => presents.has(k)));
-      for (const c of constatsSeo) {
-        const cle = `${c.code}:${String(c.section)}`;
-        if (seoJournalises.has(cle)) continue;
-        seoJournalises.add(cle);
-        if (c.niveau === "avertir") {
-          await journal("edite", detailSeo(c));
+        // vérification des faits (R6)
+        await aller("verifie");
+        const verif = await verifierFaits(
+          {
+            directAnswer: article.directAnswer,
+            bodyHtml: article.bodyHtml,
+            faq: article.faq,
+            faits,
+            testerLien: ports.testerLien,
+          },
+          ports.appel,
+          compteur,
+        );
+        if (verif.verdict === "illisible")
+          throw new Abandon("autre", verif.raison, "verificateur", false, verif.diagnostic);
+        if (verif.verdict === "a_corriger") {
+          if (verif.corrections.length === 0) {
+            throw new Abandon(
+              verif.codeRefus ?? "autre",
+              "Vérification en défaut sans correction localisée",
+              "verificateur",
+            );
+          }
+          if (demander(verif.corrections, "verificateur")) continue;
         }
+
+        // édition de forme (R7)
+        await aller("edite");
+        const edition = await editerForme({ ...entreeRedaction, article }, ports.appel, compteur);
+        if (edition.verdict === "illisible")
+          throw new Abandon("autre", edition.raison, "editeur", false, edition.diagnostic);
+        // Le texte de l'auteur n'est jamais modifié en silence : l'écart de marque est signalé.
+        article = edition.article;
+        const renvoi = [...edition.renvoiR4, ...edition.problemesResiduels];
+        if (JSON.stringify(articleMarqueNormalisee(article)) !== JSON.stringify(article)) {
+          const marque: CorrectionARelire = {
+            section: "global",
+            probleme: "marque_non_normalisee",
+            attendu:
+              "Écrire « Axion-IA.com » à la place de « Axion IA » / « Axion-IA » (texte non modifié)",
+            demandeePar: "editeur",
+          };
+          if (!signalees.some((s) => s.probleme === marque.probleme)) signalees.push(marque);
+        }
+        // SEO (voie dépôt) : rien n'est appliqué, tout est signalé à la relecture humaine.
+        const constatsSeo = controlerSeo({
+          article,
+          motCle: brief.motCle,
+          requetesSecondaires: brief.requetesSecondaires,
+          planH2: structure.planHn.map((p) => p.intitule),
+          faits,
+        });
+        // Constats recalculés à chaque passage : ceux qui ont disparu sont retirés.
+        const presents = new Set(constatsSeo.map((c) => `${c.code}:${String(c.section)}`));
+        seoJournalises = new Set([...seoJournalises].filter((k) => presents.has(k)));
+        for (const c of constatsSeo) {
+          const cle = `${c.code}:${String(c.section)}`;
+          if (seoJournalises.has(cle)) continue;
+          seoJournalises.add(cle);
+          if (c.niveau === "avertir") {
+            await journal("edite", detailSeo(c));
+          }
+        }
+        seoSignalees = versCorrections(constatsSeo).map((c) => ({ ...c, demandeePar: "editeur" }));
+        if (renvoi.length > 0 && demander(renvoi, "editeur")) continue;
       }
-      seoSignalees = versCorrections(constatsSeo).map((c) => ({ ...c, demandeePar: "editeur" }));
-      if (renvoi.length > 0 && demander(renvoi, "editeur")) continue;
+      auPorte = false;
 
       // ── porte (échec fermé) ───────────────────────────────────────────
       await aller("porte");
@@ -1694,8 +1737,5 @@ function reecritureSansGraveEnEchec(
 ): boolean {
   if (avant.length === 0 || avant.some((c) => estCorrectionGrave(c, demandeur))) return false;
   if (r.verdict !== "redige") return true;
-  const existants = new Set(avant.map((c) => `${String(c.section)}:${c.probleme}`));
-  return r.problemes.some(
-    (c) => estCorrectionGrave(c) && !existants.has(`${String(c.section)}:${c.probleme}`),
-  );
+  return r.problemes.some((c) => estCorrectionGrave(c));
 }

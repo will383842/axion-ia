@@ -888,9 +888,12 @@ export function trierCorrections(
 ): { aAppliquer: Correction[]; aRelire: Correction[] } {
   const aAppliquer: Correction[] = [];
   const aRelire: Correction[] = [];
+  const unGrave = corrections.some((c) => estCorrectionGrave(c, options.demandeur));
   for (const c of corrections) {
     if (estCorrectionGrave(c, options.demandeur)) aAppliquer.push(c);
-    else if (!peutSeReecrire(c) || options.plafondAtteint) aRelire.push(c);
+    // Avec un défaut grave, on ne réécrit que lui : longueur et appel multiple vont à la relecture.
+    else if (!peutSeReecrire(c) || options.plafondAtteint || (unGrave && estGlobaleReecrivable(c)))
+      aRelire.push(c);
     else aAppliquer.push(c);
   }
   return { aAppliquer, aRelire };

@@ -262,6 +262,59 @@ describe("lot porte : un bon article n'est plus abandonné", () => {
     } as never);
     const { p } = ports();
     expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "abandonne", code: "autre" });
+    // C37d : seul le défaut grave est envoyé en réécriture ; la longueur n'y est pas.
+    const envoyees = vi.mocked(reecrireSections).mock.calls[0]![2];
+    expect(envoyees.map((c) => c.probleme)).toEqual(["chiffre_sans_source"]);
+  });
+
+  it("C37d : chiffre_sans_source + longueur : seule la section fautive est réécrite, la longueur part en a_relire", async () => {
+    vi.mocked(redigerArticle).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [
+        longueurHors,
+        { section: 0, probleme: "chiffre_sans_source", attendu: "Retirer" },
+      ],
+    } as never);
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [],
+    } as never);
+    const { p, refus } = ports();
+    const r = await lancerContenu(besoin, p);
+    expect(r).toMatchObject({ issue: "a_relire" });
+    expect(vi.mocked(reecrireSections).mock.calls[0]![2].map((c) => c.probleme)).toEqual([
+      "chiffre_sans_source",
+    ]);
+    expect(r.issue === "a_relire" && r.contenu.correctionsARelire).toEqual([
+      expect.objectContaining({ probleme: "longueur_hors_fourchette" }),
+    ]);
+    expect(refus).toEqual([]);
+  });
+
+  it("C37d : collision de clé section:probleme (cta non grave avant, règle grave après) : défaut grave nouveau détecté, article d'avant gardé", async () => {
+    vi.mocked(redigerArticle).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [
+        {
+          section: 0,
+          probleme: "regle_de_marque",
+          attendu: "Retirer : cta_multiple (un seul appel à l'action)",
+        },
+      ],
+    } as never);
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article: { ...article, bodyHtml: "<h2>Autre</h2><p>Prix barré.</p>" },
+      problemes: [{ section: 0, probleme: "regle_de_marque", attendu: "Retirer : prix_barre" }],
+    } as never);
+    const { p, refus } = ports();
+    const r = await lancerContenu(besoin, p);
+    expect(r).toMatchObject({ issue: "a_relire" });
+    expect(r.issue === "a_relire" && r.contenu.article.bodyHtml).toBe(bodyHtml);
+    expect(refus).toEqual([]);
   });
 
   it("C37b : une règle de marque GRAVE (autre que cta_multiple) reste un défaut grave, jamais relâché", async () => {

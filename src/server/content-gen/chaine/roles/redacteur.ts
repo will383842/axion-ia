@@ -73,6 +73,8 @@ export type ResultatRedaction =
       readonly article: ArticleRedige;
       /** Vide = conforme. Sinon : corrections localisées pour la réécriture ciblée. */
       readonly problemes: ReadonlyArray<Correction>;
+      /** Corrections que la réécriture ciblée ne sait pas viser (ex. appel à l'action dans l'introduction) : à relire par un humain. */
+      readonly nonReecrites?: ReadonlyArray<Correction>;
     }
   | { readonly verdict: "illisible"; readonly raison: string; readonly diagnostic?: string };
 
@@ -501,18 +503,23 @@ export async function reecrireSections(
   // sections du corps concernées : toutes pour la longueur ; celles qui portent un appel à l'action
   // (à défaut toutes) pour l'appel multiple. Le code reste juge : le texte réécrit repasse l'analyse.
   let toutesVisees = false;
-  let reecritureImpossible = false;
+  const nonReecrites: Correction[] = [];
   const corrections = correctionsDemandees.flatMap((c): Correction[] => {
     if (!estGlobaleReecrivable(c)) return [c];
     const toutes = sections.map((_, i) => i);
     if (c.probleme === "longueur_hors_fourchette") {
       // Objectif à la mesure de chaque section : l'écart de l'article divisé par le nombre de sections.
       const m = /Entre (\d+) et (\d+) mots \(actuel : (\d+)\)/.exec(c.attendu);
-      if (!m || toutes.length === 0) return [c];
+      if (toutes.length === 0) {
+        nonReecrites.push(c);
+        return [];
+      }
+      if (!m) return [c];
       const min = Number(m[1]);
       const max = Number(m[2]);
       const actuel = Number(m[3]);
-      const ecart = actuel < min ? min - actuel : actuel - max;
+      // On vise le MILIEU de la fourchette, pas son bord.
+      const ecart = Math.abs(Math.round((min + max) / 2) - actuel);
       const parSection = Math.max(1, Math.round(ecart / toutes.length));
       toutesVisees = true;
       return toutes.map((i) => ({
@@ -529,16 +536,22 @@ export async function reecrireSections(
     if (avecAppel.length > 0) return avecAppel.map((i) => ({ ...c, section: i }));
     // L'appel est dans la réponse directe, l'introduction ou la FAQ : on vise directAnswer ou la FAQ,
     // sinon rien n'est réécrit (relecture humaine).
-    if (compterAppelsAction(article.directAnswer) > 0) return [{ ...c, section: "directAnswer" }];
+    const visees: Correction[] = [];
+    if (compterAppelsAction(article.directAnswer) > 0)
+      visees.push({ ...c, section: "directAnswer" });
     if (article.faq.some((f) => compterAppelsAction(f.answer) > 0))
-      return [{ ...c, section: "faq" }];
-    reecritureImpossible = true;
+      visees.push({ ...c, section: "faq" });
+    if (visees.length > 0) return visees;
+    nonReecrites.push(c);
     return [];
   });
-  if (reecritureImpossible && corrections.length === 0)
+  if (corrections.length === 0 && nonReecrites.length > 0)
     return {
       verdict: "illisible",
-      raison: "Appel à l'action hors des sections du corps : relecture humaine",
+      raison:
+        sections.length === 0
+          ? "Aucune section dans le corps : relecture humaine"
+          : "Appel à l'action hors des sections du corps : relecture humaine",
     };
   const cibles = new Set(
     corrections.map((c) => c.section).filter((s): s is number => typeof s === "number"),
@@ -612,7 +625,9 @@ export async function reecrireSections(
     h1DansSortieBrute: article.h1DansSortieBrute || h1,
     bodyHtml: avant + nouvelles.join(""),
   };
-  const problemes = analyserArticle(e, suivant);
+  const problemes = analyserArticle(e, suivant).filter(
+    (p) => !nonReecrites.some((n) => n.section === p.section && n.probleme === p.probleme),
+  );
   if (refaq?.inventee) {
     problemes.push({
       section: "faq",
@@ -620,5 +635,10 @@ export async function reecrireSections(
       attendu: "N'utiliser que les questions du brief",
     });
   }
-  return { verdict: "redige", article: suivant, problemes };
+  return {
+    verdict: "redige",
+    article: suivant,
+    problemes,
+    ...(nonReecrites.length > 0 ? { nonReecrites } : {}),
+  };
 }
