@@ -34,6 +34,8 @@ export interface PropsFicheGalerie2027 {
   /** Mention complète à copier (licence, source) ou mention de droits réservés. */
   attribution: string;
   licence: string;
+  /** Adresse du texte de la licence (CC BY) : lien conservé comme sur l'ancienne fiche ; absente pour logo, droits réservés, photo hors Google. */
+  licenceHref?: string | undefined;
   /** Photo du fondateur hors Google : aucun bouton ni lien de téléchargement ni d'intégration. */
   sansTelechargement?: boolean;
   telechargerJpeg: string;
@@ -148,7 +150,15 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
               ))}
               <div>
                 <dt>Utilisation</dt>
-                <dd>{p.licence}</dd>
+                <dd>
+                  {p.licenceHref ? (
+                    <a href={p.licenceHref} target="_blank" rel="noopener noreferrer">
+                      {p.licence}
+                    </a>
+                  ) : (
+                    p.licence
+                  )}
+                </dd>
               </div>
             </dl>
             <div className="gg-actions">
