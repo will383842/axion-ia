@@ -1,5 +1,5 @@
 /**
- * Suite de la PR #4362 : la vue `?mission=` est habillée comme les autres pages, et les feuilles ne mettent en
+ * Suite de la PR 4362 : la vue `?mission=` est habillée comme les autres pages, et les feuilles ne mettent en
  * bloc de 44 px que les liens isolés (jamais un lien au milieu d'une phrase).
  */
 import { readFileSync } from "node:fs";
