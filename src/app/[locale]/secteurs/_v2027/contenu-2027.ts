@@ -100,7 +100,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
     ],
     faq: [
       {
-        q: "Nos clients envoient leurs pièces dans tous les formats : l’IA peut-elle suivre ?",
+        q: "Les pièces arrivent dans tous les formats : l’IA peut-elle suivre ?",
         r: "La Journée IA examine avec vous les formats de pièces : lesquels se lisent déjà bien, lesquels demandent un contrôle, et par lesquels commencer. On part de vos vraies pièces, celles de vos clients, pas d’exemples théoriques, pour que le résultat se mesure en heures gagnées dans votre cabinet.",
       },
       {

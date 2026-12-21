@@ -4,6 +4,7 @@
  * + ItemList (5 tâches) + FAQPage + BreadcrumbList. Le FAQPage est construit depuis les MÊMES chaînes que le texte
  * affiché. Aucun ImageObject : les photos de banque attendent la décision D-A0 de Williams (FICHE-SEO).
  */
+import { buildBreadcrumbNode } from "@/lib/seo/breadcrumb-node";
 import { SITE_URL } from "@/lib/seo";
 
 import {
@@ -31,19 +32,8 @@ const faqPage = (id: string, questions: readonly Question[]) => ({
   })),
 });
 
-const fil = (items: ReadonlyArray<{ name: string; url: string }>) => {
-  const tous = [{ name: "Accueil", url: `${SITE_URL}/fr` }, ...items];
-  return {
-    "@type": "BreadcrumbList",
-    "@id": `${items[items.length - 1]!.url}#breadcrumb`,
-    itemListElement: tous.map((it, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      name: it.name,
-      item: it.url,
-    })),
-  };
-};
+const fil = (items: ReadonlyArray<{ name: string; url: string }>) =>
+  buildBreadcrumbNode([{ name: "Accueil", url: `${SITE_URL}/fr` }, ...items]);
 
 const sansTitreSite = (t: string) => t.replace(/ · Axion-IA\.com$/, "");
 
