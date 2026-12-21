@@ -115,7 +115,7 @@ describe("/fr/accessibilite v2027", () => {
     const meta = await generateMetadata({ params: Promise.resolve({ locale: "fr" }) });
     expect(JSON.stringify(meta.title)).toContain("Déclaration d'accessibilité");
     expect(meta.description).toBe(
-      "Déclaration de conformité WCAG 2.2 AA, audits, voies de recours.",
+      "Déclaration d'accessibilité d'Axion-IA.com : objectif WCAG 2.2 AA et RGAA 4.1, audit de conformité à venir, contenus connus et voies de recours.",
     );
     expect(meta.robots).toEqual({ index: false, follow: false });
   });

@@ -108,6 +108,7 @@ for (const [nom, v2] of [
       expect(ancien).not.toContain('data-refonte="2027"');
       const texte = (h: string) =>
         h
+          .replace(/<style[\s\S]*?<\/style>/g, " ")
           .replace(/<script[\s\S]*?<\/script>/g, " ")
           .replace(/<link[^>]*>/g, "")
           .replace(/<nav[^>]*>[\s\S]*?<\/nav>/g, " ")

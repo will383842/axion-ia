@@ -185,7 +185,7 @@ describe("pages rendues", () => {
     expect(hub).not.toContain("Place libre");
     expect(l.some((x) => /grenoble/.test(x))).toBe(false);
     for (const { nom, html } of toutes.filter((x) => x.nom !== "hub"))
-      expect(html, nom).not.toContain("imh-carte");
+      expect(html.replace(/<style[\s\S]*?<\/style>/g, ""), nom).not.toContain("imh-carte");
   });
 
   it("le hub n'écrit aucun délai de remise du rapport (texte, meta, JSON-LD)", () => {

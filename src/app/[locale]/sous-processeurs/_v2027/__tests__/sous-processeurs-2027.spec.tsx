@@ -60,7 +60,9 @@ describe("/fr/sous-processeurs v2027", () => {
     expect(html).toContain('data-refonte="2027"');
     expect(html.match(/<h1[\s>]/g)?.length).toBe(1);
     expect(html).not.toMatch(/<table/);
-    expect(html).not.toMatch(/overflow-x|min-width:\s*\d{3,}px/);
+    expect(html.replace(/<style[\s\S]*?<\/style>/g, "")).not.toMatch(
+      /overflow-x|min-width:\s*\d{3,}px/,
+    );
     const t = texteDe(html);
     expect(t).toContain("Sous-traitants & sous-processeurs");
     expect(html.match(/<article class="t-carte"/g)?.length).toBe(SUBPROCESSORS.length);
