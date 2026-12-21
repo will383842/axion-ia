@@ -20,12 +20,9 @@ describe("generators/ : Manon est une plume IA déclarée", () => {
     expect(lire(f)).not.toMatch(/experte IA chez Axion-IA/i);
   });
 
-  it.each(FICHIERS.filter((f) => /Tu es Manon/.test(lire(f))))(
-    "%s déclare la plume IA quand il présente Manon",
-    (f) => {
-      expect(lire(f)).toMatch(/Tu es Manon, (?:la )?plume IA d'Axion-IA/);
-    },
-  );
+  it.each(FICHIERS)("%s ne présente plus de persona prénommée (C28)", (f) => {
+    expect(lire(f)).not.toMatch(/Tu es Manon/);
+  });
 });
 
 describe("generators/ : toutes les organisations, sans étiquette collée", () => {

@@ -34,3 +34,12 @@ function pageDeReference(url: string): string | null {
     return null;
   }
 }
+
+/** Source comptée pour la porte : 0 pour une actualité sans lien source, sinon le comptage réel. */
+export function compterSourcesPourPorte(
+  sourceActualiteAbsente: boolean,
+  bodyHtml: string,
+  approuveParUnHumain: boolean,
+): number {
+  return sourceActualiteAbsente ? 0 : compterSourcesCitees(bodyHtml, approuveParUnHumain);
+}
