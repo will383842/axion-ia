@@ -122,6 +122,7 @@ import {
 import { regenererAvoirsSansPiece } from "./manquement";
 import { alerterHorsGrille } from "./hors-grille";
 import { controlerRegistreApporteurs } from "./controle-registre";
+import { entrepriseApporteurBloquee } from "./registre-apporteur-actif";
 import { completerRegistresManquants } from "./registre-presentation";
 import { commissionJourneeIaSelonGrille } from "./journee-ia-grille";
 import { chiffrerPiecesEnClair } from "./pieces-chiffrement";
@@ -2160,6 +2161,28 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       continue;
     }
     if (!deja.has(f.id, p.apporteurId, false, commande)) {
+      // Aucune commission sans SIREN actif (les deux chemins). Rien n'est marqué ni supprimé : la
+      // commission naîtra au passage suivant, quand l'entreprise redevient active ou qu'un justificatif
+      // conforme arrive. Le relevé a jusqu'à 7 jours de retard, rattrapé par l'autofacture.
+      try {
+        if (await entrepriseApporteurBloquee(prisma, p.apporteurId, maintenant)) {
+          await alerteInterne({
+            jobId: `apporteur-commission-registre-ferme-${commande.factureCleId}-${p.apporteurId}`,
+            code: "apporteur_commission_registre_ferme",
+            titre:
+              "Commission en attente : l'entreprise de l'apporteur n'est plus active au registre",
+            message:
+              "Une commande payée porte une commission dont l'apporteur a une entreprise fermée au registre public, sans justificatif d'immatriculation récent. Aucune commission n'a été créée. Elle naîtra au prochain passage si l'entreprise redevient active ou si un justificatif conforme est jugé.",
+            cibleType: "FactureFormation",
+            cibleId: commande.factureCleId,
+            maintenant,
+          });
+          continue;
+        }
+      } catch (err) {
+        signalerErreurReseau("contrôle du registre de l'apporteur avant écriture (lecture)", err);
+        continue;
+      }
       // Dernier contrôle JUSTE avant l'écriture, sur le chemin direct comme sous le verrou (relu là avec `tx`).
       if (!controles) {
         try {

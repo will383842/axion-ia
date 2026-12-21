@@ -36,6 +36,7 @@ import { lireDossierParLien } from "../donnees";
 import { JETON_EMPRUNT } from "../emprunt/jeton-emprunt";
 import { MESSAGE_SIGNATURE_EMPRUNT } from "../emprunt/message-signature";
 import { dateFrancaise, etatDeLaPage, valeursDuContrat } from "../signature-regles";
+import { entrepriseApporteurBloquee } from "../registre-apporteur-actif";
 import { AvenantErreur, changerStatut } from "./depot";
 import { rendreAvenantPdf } from "./acceptation-pdf";
 import { signalerErreurReseau } from "../signaler";
@@ -258,6 +259,17 @@ export async function deciderAvenant(e: {
         raison: "refus",
         message: deux ? LIBELLE_REFUS_AVENANT.cases_2_11 : LIBELLE_REFUS_AVENANT.cases,
       };
+    }
+    // Aucun contrat ni commission sans SIREN actif : entreprise fermée au registre (sans justificatif récent)
+    // ou lecture en panne : refus, rien n'est écrit. « Refuser » reste toujours permis.
+    let entrepriseBloquee = true;
+    try {
+      entrepriseBloquee = await entrepriseApporteurBloquee(prisma, dossier.id, maintenant);
+    } catch (err) {
+      signalerErreurReseau("avenant : lecture du registre de l'entreprise", err);
+    }
+    if (entrepriseBloquee) {
+      return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT.entreprise_inactive };
     }
     // Le texte stocké doit être intègre, et la personne doit avoir LU ce texte exact.
     if (!empreintesEgales(avenant.texteAvenantSha256, empreinte(avenant.texteAvenant))) {
