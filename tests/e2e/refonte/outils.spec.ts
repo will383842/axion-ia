@@ -134,6 +134,25 @@ test.describe("contrôle de forme unique", () => {
     expect((await mesurerForme(page)).petits).toEqual([]);
   });
 
+  test("débordement : une carte rognée dans un rail à défilement voulu passe, hors du rail elle rougit", async ({
+    page,
+  }) => {
+    const carte =
+      '<div style="width:300px;flex:none;overflow:hidden"><p style="font-size:16px;margin:0">carte</p></div>';
+    await poser(
+      page,
+      390,
+      `<div style="overflow-x:auto;display:flex;gap:10px;width:390px">${carte}${carte}${carte}</div>`,
+    );
+    expect((await mesurerForme(page)).debordants).toEqual([]);
+    await poser(
+      page,
+      390,
+      '<div style="position:absolute;left:350px;width:300px;overflow:hidden"><p style="font-size:16px;margin:0">carte</p></div>',
+    );
+    expect((await mesurerForme(page)).debordants.length).toBeGreaterThan(0);
+  });
+
   test("débordement : l'exclusion ciblée ne vaut que pour le contrôle hors écran", async ({
     page,
   }) => {

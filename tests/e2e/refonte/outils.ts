@@ -271,7 +271,9 @@ export async function mesurerForme(page: Page, options: OptionsForme = {}): Prom
           // défilement voulu (auto, scroll) ou rognage (hidden, clip) d'un conteneur INTERNE à la page
           if (ox !== "auto" && ox !== "scroll" && ox !== "hidden" && ox !== "clip") continue;
           const r = a.getBoundingClientRect();
-          return r.right <= l + 1 && r.left >= -1; // le conteneur doit tenir dans l'écran
+          // Un conteneur qui tient dans l'écran contient le débordement. Sinon (lui-même dans un rail, ex. `.fig` d'une
+          // carte du rail `.sw-briques`), on remonte : c'est le rail qui doit tenir dans l'écran.
+          if (r.right <= l + 1 && r.left >= -1) return true;
         }
         return false;
       };
