@@ -40,6 +40,7 @@ import {
   CorpsArticle2027,
   type PropsArticle2027,
 } from "../../../src/app/[locale]/blog/_v2027/CorpsArticle";
+import { hrefVilleComplement } from "../../../src/app/[locale]/blog/_v2027/href-ville";
 
 const BASE: PropsArticle2027 = {
   titre: "Un titre",
@@ -105,13 +106,22 @@ describe("CorpsArticle2027 : compléments", () => {
   it("sans compléments : aucun bloc vide", () => {
     const h = renderToStaticMarkup(<CorpsArticle2027 {...BASE} />);
     expect(h).not.toContain("key-point");
-    expect(h).not.toContain("bl-ville");
+    expect(h).not.toContain("implantations/");
     expect(h).not.toContain("liens-commerciaux");
     expect(h).not.toContain("Point clé");
     const vide = renderToStaticMarkup(
       <CorpsArticle2027 {...BASE} complements={{ keyTakeaway: "  ", ville: null }} />,
     );
     expect(vide).not.toContain("key-point");
-    expect(vide).not.toContain("bl-ville");
+    expect(vide).not.toContain("implantations/");
+  });
+  it("le lien ville porte le préfixe de langue (next/link ne le pose pas)", () => {
+    const href = hrefVilleComplement("auvergne-rhone-alpes", "lyon");
+    expect(href.startsWith("/fr/implantations/")).toBe(true);
+    const h = renderToStaticMarkup(
+      <CorpsArticle2027 {...BASE} complements={{ ville: { href, nom: "Lyon" } }} />,
+    );
+    expect(h).toContain('href="/fr/implantations/auvergne-rhone-alpes/lyon"');
+    expect(h).not.toContain("bl-ville");
   });
 });

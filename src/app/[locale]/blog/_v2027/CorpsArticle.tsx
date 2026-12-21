@@ -366,7 +366,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                   />
                   {p.complements?.citation}
                   {p.complements?.ville ? (
-                    <p className="bl-ville">
+                    <p className="a-ia">
                       Cet article concerne{" "}
                       <Link href={p.complements.ville.href} prefetch={false}>
                         l’IA à {p.complements.ville.nom}
