@@ -46,6 +46,7 @@ import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
 import type { ConsignesRedaction } from "./roles/consignes-editoriales";
 import type { ExemplesRecents } from "./roles/exemples-recents";
 import { critiquerArticle } from "./roles/expert-critique";
+import { secteurPourCritique } from "./roles/secteur-critique";
 import { editerForme } from "./roles/editeur-forme";
 import {
   controlerSeo,
@@ -758,7 +759,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             {
               titre: structure.h1,
               lecteur: structure.lecteur,
-              secteur: structure.lecteur.metier,
+              secteur: secteurPourCritique(besoin.secteurSlug),
               directAnswer: article.directAnswer,
               bodyHtml: article.bodyHtml,
               faq: article.faq,
