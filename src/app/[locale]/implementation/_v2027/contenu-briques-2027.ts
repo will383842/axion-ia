@@ -685,9 +685,10 @@ export const descriptionBrique = (f: FicheBrique): string => f.meta;
 export const CHEMIN_TECHNO = "/implementation/par-techno";
 
 export const INDEX_FONCTIONS = {
-  title: "Mise en place de l’IA par fonction · Axion-IA.com",
+  // V3b : titre et description EXACTS de la page ancienne (clé éteinte).
+  title: "Automatisation IA : RH, ventes et clients · Axion-IA.com",
   description:
-    "Service client, ventes, marketing, administratif, RH, données, métier, communication interne : choisissez la fonction que l’IA allège. Sur devis écrit.",
+    "Service client, ventes, marketing, administratif, RH, pilotage. Voici ce que l’IA peut faire à votre place, fonction par fonction. Sur devis écrit.",
   nomFil: "Par fonction",
   h1: { avant: "L’IA mise en place ", accent: "fonction", apres: " par fonction." },
   appui: "Choisissez la vôtre.",
@@ -698,9 +699,10 @@ export const INDEX_FONCTIONS = {
 } as const;
 
 export const INDEX_TECHNO = {
-  title: "Mise en place de l’IA par technologie · Axion-IA.com",
+  // V3b : titre et description EXACTS de la page ancienne (clé éteinte).
+  title: "Implémentation IA par technologie · 9 offres · Axion-IA.com",
   description:
-    "Chatbot, assistants qui agissent, documents, CRM et ERP, outils du quotidien, no-code, processus, IA sur mesure : neuf façons de brancher l’IA. Sur devis écrit.",
+    "9 prestations d'implémentation IA par brique technologique : chatbot, agents autonomes, structuration, CRM/ERP, documents, intégrations, no-code, IA Custom premium.",
   nomFil: "Par technologie",
   h1: { avant: "Neuf façons de brancher l’", accent: "IA", apres: "." },
   appui: "Choisissez la vôtre.",
@@ -709,3 +711,23 @@ export const INDEX_TECHNO = {
   h2Liste: { avant: "L’IA branchée là où ", accent: "vous gagnez", apres: "" },
   fin: { avant: "Une brique à ", accent: "choisir", apres: " ?" },
 } as const;
+
+/** FAQ de `par-techno`, reprise de l'ancienne page : visible ET déclarée (FAQPage), jamais l'un sans l'autre. */
+export const FAQ_TECHNO: ReadonlyArray<{ q: string; r: string }> = [
+  {
+    q: "Quelle différence entre un chatbot et un agent IA ?",
+    r: "Un chatbot répond à des questions sur une base documentaire (RAG). Un agent IA agit de manière autonome : il prend des décisions, exécute des tâches, appelle des APIs. Pour une FAQ ou un support client, optez pour le chatbot. Pour automatiser un process métier, optez pour les agents.",
+  },
+  {
+    q: "Quand a-t-on besoin de structurer ses données avant une implémentation IA ?",
+    r: "Quand vos données sont non structurées (PDF, emails, notes libres) ou dispersées dans plusieurs systèmes sans API commune. La structuration préalable réduit le coût des modèles IA de 40-60 % et améliore la qualité des résultats. Si vos données sont déjà en base SQL ou exposent une API, on peut aller directement à l'implémentation.",
+  },
+  {
+    q: "Vaut-il mieux partir sur du no-code ou du code custom pour une IA ?",
+    r: "No-code (Make, n8n, Zapier) si le besoin est simple et qu'une petite équipe doit maintenir en autonomie. Code custom si vous avez des règles métier complexes, des volumes élevés, ou des exigences de performance et de sécurité spécifiques. On vous aide à choisir lors du cadrage.",
+  },
+  {
+    q: "Avec quelle stack travaillez-vous ?",
+    r: "Next.js, Laravel, Django, Rails, FastAPI, Node.js pour le backend. OpenAI, Anthropic, Mistral pour les LLMs. Pinecone, pgvector pour les bases vectorielles. Make, n8n pour le no-code. On s'adapte à votre stack existante.",
+  },
+];
