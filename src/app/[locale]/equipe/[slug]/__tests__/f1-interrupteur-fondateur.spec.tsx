@@ -62,6 +62,12 @@ vi.mock("@/i18n/navigation", () => ({
   usePathname: () => "/equipe/williams",
 }));
 
+// Refonte 2027 : la clé « equipe-williams » reste éteinte ; la route ne charge pas l'aperçu admin (auth) ici.
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
+
 import Page, { generateMetadata } from "../page";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { Container } from "@/components/layout/Container";
