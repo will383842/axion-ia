@@ -44,7 +44,6 @@ import {
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import {
   loadBlogArticleForView,
-  loadBlogIndexForView,
   loadAdjacentArticles,
   loadPeopleAlsoAsk,
   chargerJobGabarit,
