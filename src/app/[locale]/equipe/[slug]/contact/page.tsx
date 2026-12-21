@@ -249,7 +249,7 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
         >
           <li>Vous</li>
           <li aria-hidden="true">→</li>
-          <li>Axion-IA.com</li>
+          <li className="whitespace-nowrap">Axion-IA.com</li>
           <li aria-hidden="true">→</li>
           <li className="flex flex-col items-center gap-1">
             <span className="bg-paper block h-14 w-14 overflow-hidden rounded-t-[999px] rounded-b-xl">

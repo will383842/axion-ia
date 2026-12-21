@@ -49,3 +49,11 @@ describe("débordement à 390 px (cause : un enfant de grille garde sa largeur m
     );
   });
 });
+
+describe("page de contact d'un apporteur à 390 px", () => {
+  it("le nom « Axion-IA.com » du schéma ne se coupe jamais (white-space: nowrap ciblé)", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("src/app/[locale]/equipe/[slug]/contact/page.tsx", "utf8");
+    expect(src).toContain('<li className="whitespace-nowrap">Axion-IA.com</li>');
+  });
+});
