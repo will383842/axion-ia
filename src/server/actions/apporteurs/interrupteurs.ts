@@ -16,18 +16,16 @@
 
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { adminPath } from "@/lib/admin-path";
-import { ETIQUETTE_CARTE_COLLABORATEURS } from "@/lib/equipe/carte-etiquette";
 import { prisma } from "@/lib/prisma";
 import { CLES_EQUIPE_ECRAN } from "@/features/apporteurs-reseau/console/interrupteurs-lecture";
 import {
   RISQUES_EQUIPE,
   type EtatBasculeInterrupteur,
 } from "@/features/apporteurs-reseau/console/interrupteurs-registre";
-import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
 import { requireAdminRead } from "@/server/actions/knowledge/_guards";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 import {
@@ -37,6 +35,7 @@ import {
   refusPrerequisAllumage,
   viderCacheInterrupteursEquipe,
 } from "@/server/equipe/interrupteurs";
+import { revaliderPagesProvisoiresDansNext } from "@/server/equipe/revalider-pages-provisoires";
 import { journaliser } from "@/server/journal/journaliser";
 
 // Même garde que `requireHabilitation` du domaine qualiopi, recopiée ici pour ne pas importer ce domaine
@@ -59,16 +58,15 @@ const schema = z.object({
 });
 
 /**
- * Ces deux interrupteurs décident si une page provisoire figure sur la carte (accueil, hub, départements) : on
- * expire l'étiquette de la carte et les pages qui la lisent tout de suite, sans attendre l'heure du cache.
- * Un échec ici ne défait jamais la bascule déjà écrite et tracée.
+ * Ces deux interrupteurs décident si une page provisoire figure sur la carte (accueil, hub, départements) et si
+ * sa page existe : carte, accueil, `/fr/equipe`, pages provisoires et zones sont revalidés et purgés de
+ * Cloudflare tout de suite (module partagé avec la commande du pilote). Un échec ne défait jamais la bascule
+ * déjà écrite et tracée ; il est journalisé.
  */
-function expirerCarteSiProvisoire(cle: string): void {
+async function expirerCarteSiProvisoire(cle: string): Promise<void> {
   if (cle !== CLES_EQUIPE.pageProvisoire && cle !== CLES_EQUIPE.provisoireSurCarte) return;
   try {
-    revalidateTag(ETIQUETTE_CARTE_COLLABORATEURS, EXPIRATION_IMMEDIATE);
-    revalidatePath("/fr");
-    revalidatePath("/fr/equipe");
+    await revaliderPagesProvisoiresDansNext();
   } catch {
     // Le filet est l'expiration horaire de la carte.
   }
@@ -125,7 +123,7 @@ export async function basculerInterrupteurEquipeAction(input: {
     );
     await ecrireInterrupteurEquipe(cle, actif, session.userId, new Date(), { tracer: false });
     revalidatePath(adminPath("fr", "apporteurs/interrupteurs"));
-    expirerCarteSiProvisoire(cle);
+    await expirerCarteSiProvisoire(cle);
     return {
       ok: true,
       actif,
