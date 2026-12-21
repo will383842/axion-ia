@@ -14,7 +14,12 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { ADMIN_LIENS_EPINGLES, ADMIN_ROUTES_EPINGLEES, buildAdminNav } from "../src/lib/admin-nav";
+import {
+  ADMIN_ENTREE_GENERATEUR,
+  ADMIN_LIENS_EPINGLES,
+  ADMIN_ROUTES_EPINGLEES,
+  buildAdminNav,
+} from "../src/lib/admin-nav";
 
 const ADMIN_ROOT = resolve(process.cwd(), "src/app/[locale]/(admin)/[adminPrefix]");
 const PREFIX = "test-prefix";
@@ -187,9 +192,23 @@ for (const item of externes) {
 // par la porte que la troisième venait d'ouvrir. Une destination n'est pas moins une
 // destination parce qu'elle est écrite dans un composant plutôt que dans le menu.
 for (const chemin of ADMIN_ROUTES_EPINGLEES) {
-  if (!routeExists(ADMIN_ROOT, segmentsEpingles(chemin))) {
+  // « Générateur de contenus » (/contenus) vit dans le groupe `(console-contenus)`, pas sous `(admin)`.
+  const racine = ROUTES_CONSOLE_CONTENUS.includes(chemin)
+    ? resolve(CONSOLE_CONTENUS_ROOT, "[adminPrefix]")
+    : ADMIN_ROOT;
+  if (!routeExists(racine, segmentsEpingles(chemin))) {
     missing.push(`(épinglé en pied de barre latérale) → ${chemin}`);
   }
+}
+
+// « Générateur de contenus » : entrée épinglée hors `(admin)`, sa page doit exister dans `(console-contenus)`.
+if (
+  !routeExists(
+    resolve(CONSOLE_CONTENUS_ROOT, "[adminPrefix]"),
+    segmentsEpingles(ADMIN_ENTREE_GENERATEUR.href),
+  )
+) {
+  missing.push(`(entrée épinglée en tête de menu) → ${ADMIN_ENTREE_GENERATEUR.href}`);
 }
 
 /**

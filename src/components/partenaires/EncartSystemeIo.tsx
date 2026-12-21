@@ -122,7 +122,7 @@ export function EncartSystemeIo({ maintenant }: { maintenant: Date }) {
           .join(" ")}
         href={o.lien}
         target="_blank"
-        rel="sponsored noopener"
+        rel="sponsored nofollow noopener"
         aria-label="Essayer gratuitement Systeme.io (nouvel onglet, lien d’affiliation)"
       >
         {o.bouton}
