@@ -3,12 +3,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => {
   const entrees = new Map<string, Record<string, unknown>>();
   const traductions = new Map<string, Record<string, unknown>>();
-  return { entrees, traductions };
+  const verrous: string[] = [];
+  const journal: string[] = [];
+  return { entrees, traductions, verrous, journal };
 });
 
 vi.mock("@/lib/prisma", () => {
   const knowledgeEntry = {
     findUnique: vi.fn(async ({ where }: { where: { slug: string } }) => {
+      h.journal.push("lecture");
       const e = h.entrees.get(where.slug);
       if (!e) return null;
       return {
@@ -55,7 +58,12 @@ vi.mock("@/lib/prisma", () => {
       },
     ),
   };
-  const tx = { knowledgeEntry, knowledgeTranslation };
+  const executeRaw = vi.fn(async (_s: TemplateStringsArray, ...v: unknown[]) => {
+    h.verrous.push(String(v[0]));
+    h.journal.push("verrou");
+    return 0;
+  });
+  const tx = { knowledgeEntry, knowledgeTranslation, $executeRaw: executeRaw };
   return {
     prisma: {
       knowledgeEntry,
@@ -94,6 +102,8 @@ function fiche(code = "01"): FicheDepartement {
 beforeEach(() => {
   h.entrees.clear();
   h.traductions.clear();
+  h.verrous.length = 0;
+  h.journal.length = 0;
   delete process.env.DATABASE_URL;
 });
 
@@ -138,6 +148,33 @@ describe("stockage de la fiche", () => {
     await enregistrerFiche(fiche(), "published");
     h.traductions.get("fiche-departement-01")!.bodyJson = fiche("69");
     expect(await lireFichePubliee("01")).toBeNull();
+  });
+  it("verrou consultatif par slug, posé AVANT la lecture de l'état (point 5)", async () => {
+    await enregistrerFiche(fiche("69"), "draft");
+    expect(h.verrous).toEqual(["fiche_departement_ecriture:fiche-departement-69"]);
+    expect(h.journal.slice(0, 2)).toEqual(["verrou", "lecture"]);
+  });
+  it("entrée supprimée (deletedAt) = retirée à la main : écriture refusée, lue comme archivée (point 6)", async () => {
+    await enregistrerFiche(fiche(), "draft");
+    h.entrees.get("fiche-departement-01")!.deletedAt = new Date();
+    const avant = JSON.stringify(h.traductions.get("fiche-departement-01"));
+    expect(await enregistrerFiche(fiche(), "draft")).toEqual({ ecrit: false, raison: "archivee" });
+    expect(await enregistrerFiche(fiche(), "published")).toEqual({
+      ecrit: false,
+      raison: "archivee",
+    });
+    expect(JSON.stringify(h.traductions.get("fiche-departement-01"))).toBe(avant);
+    expect(await lireEtatFiche("01")).toMatchObject({ statut: "archived" });
+    expect(await lireFichePubliee("01")).toBeNull();
+  });
+  it("une fiche publiée n'est jamais remplacée par une autre publiée (point 7)", async () => {
+    await enregistrerFiche(fiche(), "published", new Date("2026-01-01T00:00:00Z"));
+    const r = await enregistrerFiche({ ...fiche(), secteurs: [] }, "published");
+    expect(r).toEqual({ ecrit: false, raison: "publiee_existante" });
+    expect((await lireFichePubliee("01"))?.secteurs).toHaveLength(1);
+    expect((h.entrees.get("fiche-departement-01")!.publishedAt as Date).toISOString()).toBe(
+      "2026-01-01T00:00:00.000Z",
+    );
   });
   it("une fiche publiée n'est jamais remplacée par un brouillon", async () => {
     await enregistrerFiche(fiche(), "published");

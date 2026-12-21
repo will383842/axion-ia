@@ -6,8 +6,9 @@
 //
 // Règles tenues ici :
 //  - toute lecture est validée par Zod : un JSON invalide rend `null` ;
-//  - une fiche publiée n'est jamais remplacée par un brouillon ;
-//  - une fiche archivée (retirée à la main) n'est jamais réécrite ;
+//  - une fiche publiée n'est JAMAIS remplacée, ni par un brouillon ni par une autre fiche publiée ;
+//  - une fiche archivée, ou supprimée (`deletedAt`), est une fiche retirée à la main : jamais réécrite ;
+//  - l'écriture se fait sous un verrou consultatif par slug, posé AVANT de lire l'état ;
 //  - `expiresAt` n'est JAMAIS posé (la politique de rétention archiverait la fiche) : seul `reviewDueAt` l'est.
 
 import { prisma } from "@/lib/prisma";
@@ -60,7 +61,10 @@ export async function lireEtatFiche(code: string): Promise<EtatFiche | null> {
       where: { slug: slugFicheDepartement(code) },
       select: { ...SELECTION, deletedAt: true },
     });
-    if (!e || e.deletedAt) return null;
+    if (!e) return null;
+    // Une entrée supprimée est une fiche retirée à la main : rendue « archivée », pour qu'aucune recherche
+    // payante ne soit relancée dessus.
+    if (e.deletedAt) return { statut: "archived", fiche: null };
     const statut = statutDepuisBase(e.status);
     if (statut === null) return null;
     return { statut, fiche: lireFicheJson(e.translations[0]?.bodyJson) };
@@ -128,12 +132,17 @@ export async function enregistrerFiche(
   const corps = resumeTexteFiche(fiche);
 
   return prisma.$transaction(async (tx) => {
+    // Verrou consultatif par slug (même procédé que `plafonds.ts`), AVANT de lire l'état : deux écritures
+    // simultanées, ou une mise à l'écart à la main entre la lecture et l'écriture, ne se croisent plus.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`fiche_departement_ecriture:${slug}`}))`;
     const existante = await tx.knowledgeEntry.findUnique({
       where: { slug },
-      select: { id: true, status: true },
+      select: { id: true, status: true, deletedAt: true },
     });
-    if (existante?.status === "archived") return { ecrit: false, raison: "archivee" } as const;
-    if (existante?.status === "published" && statut === "draft") {
+    if (existante?.deletedAt || existante?.status === "archived") {
+      return { ecrit: false, raison: "archivee" } as const;
+    }
+    if (existante?.status === "published") {
       return { ecrit: false, raison: "publiee_existante" } as const;
     }
     const commun = {
