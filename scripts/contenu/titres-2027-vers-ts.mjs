@@ -3,6 +3,9 @@
 // Liste PRIORITAIRE lue par le générateur comme le plan 365, consommée avant lui. Dix colonnes :
 // identifiant, titre, intention, type, ordre, motCle, secteur, angle, liens, registre (lot 5 de la chaîne ;
 // aucune note interne, aucun montant). `liens` : chemins « /fr/… » séparés par « | », vérifiés ici contre le code.
+// Colonnes facultatives, après les dix premières et dans n'importe quel ordre : `meta_titre` (38-45 caractères,
+// sans la marque ni « … » ; écrit dans `metaTitre`), `realisation_ids` (acceptée puis IGNORÉE : lue en PR-2) et
+// `statut` (colonne de travail de la Tour, acceptée puis ignorée, jamais publiée). Toute autre colonne est une erreur.
 // Usage : pnpm contenu:titres-2027   (le test titres-2027.spec.ts rougit si le module est périmé).
 import fs from "node:fs";
 import path from "node:path";
@@ -27,6 +30,10 @@ const COLONNES = [
   "liens",
   "registre",
 ];
+
+const COLONNES_FACULTATIVES = ["meta_titre", "realisation_ids", "statut"];
+const META_TITRE_MIN = 38;
+const META_TITRE_MAX = 45;
 
 /** Sources officielles à rechercher (libellés) pour les deux sujets d'appels d'offres : information, jamais promesse. */
 export const SOURCES_OFFICIELLES_PAR_ID = {
@@ -93,15 +100,26 @@ export function verifierLien(id, lien) {
 
 export function construire(texteCsv) {
   const lignes = lireCsv(texteCsv.replace(/^﻿/, ""));
-  if (lignes.length === 0 || lignes[0].join(";") !== COLONNES.join(";")) {
+  const entete = lignes[0] ?? [];
+  const obligatoires = entete.slice(0, COLONNES.length);
+  if (lignes.length === 0 || obligatoires.join(";") !== COLONNES.join(";")) {
     throw new Error(`en-tête attendu : ${COLONNES.join(";")}`);
   }
+  const facultatives = entete.slice(COLONNES.length);
+  for (const nom of facultatives) {
+    if (!COLONNES_FACULTATIVES.includes(nom))
+      throw new Error(
+        `colonne inconnue « ${nom} » (facultatives acceptées : ${COLONNES_FACULTATIVES.join(", ")})`,
+      );
+  }
+  if (new Set(facultatives).size !== facultatives.length)
+    throw new Error("colonne facultative en double dans l'en-tête");
   const ids = new Set();
   const ordres = new Set();
   const secteurs = slugsSecteurs();
   return lignes.slice(1).map((c, i) => {
-    if (c.length !== COLONNES.length)
-      throw new Error(`ligne ${i + 2} : ${c.length} colonnes (${COLONNES.length} attendues)`);
+    if (c.length !== entete.length)
+      throw new Error(`ligne ${i + 2} : ${c.length} colonnes (${entete.length} attendues)`);
     const [id, titre, intention, type, ordre, motCle, secteur, angle, liens, registre] = c;
     if (!/^C\d{3}$/.test(id)) throw new Error(`ligne ${i + 2} : identifiant invalide « ${id} »`);
     if (ids.has(id)) throw new Error(`identifiant en double : ${id}`);
@@ -125,6 +143,15 @@ export function construire(texteCsv) {
     const liensInternes = listeDe(liens, "|");
     for (const l of liensInternes) verifierLien(id, l);
     const sourcesOfficielles = SOURCES_OFFICIELLES_PAR_ID[id];
+    const metaTitre = (c[entete.indexOf("meta_titre")] ?? "").trim();
+    if (
+      metaTitre &&
+      (metaTitre.length < META_TITRE_MIN ||
+        metaTitre.length > META_TITRE_MAX ||
+        /Axion[-\s\u00a0\u202f]?IA/i.test(metaTitre) ||
+        /(…|\.\.\.)/.test(metaTitre))
+    )
+      throw new Error(`${id} : meta_titre hors règle`);
     return {
       n,
       jourCible: JOUR_CIBLE_PRIORITE,
@@ -142,6 +169,7 @@ export function construire(texteCsv) {
       angle: angle.trim(),
       ...(liensInternes.length > 0 ? { liensInternes } : {}),
       ...(sourcesOfficielles ? { sourcesOfficielles } : {}),
+      ...(metaTitre ? { metaTitre } : {}),
     };
   });
 }

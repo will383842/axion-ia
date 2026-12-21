@@ -17,6 +17,7 @@
  */
 
 import { z } from "zod";
+import { META_TITLE_RULE } from "../../shared/titre-unique";
 import { slugify } from "@/lib/slug";
 import { ORIGINES_QUESTION, briefSchema, type Brief, type Question } from "../../equipe/brief";
 import type { CodeRefus } from "../codes-refus";
@@ -81,6 +82,7 @@ const sortieSchema = z
     ecartFormat: texte(300).optional(),
     motCle: texte(200).optional(),
     h1: texte(200).optional(),
+    metaTitre: texte(80).optional(),
     lecteur: z
       .object({ profil: z.enum(PROFILS_BESOIN), metier: texte(200) })
       .strict()
@@ -151,6 +153,11 @@ export interface ContextePlan365 {
    * modèle ne l'invente plus). Absent = ancien comportement.
    */
   readonly motCle?: string;
+  /**
+   * metaTitre fixé par le plan (colonne `meta_titre` du CSV) : DONNÉE, le modèle le recopie tel quel
+   * dans `metaTitre`. Absent = le stratège le rédige.
+   */
+  readonly metaTitreImpose?: string;
 }
 
 /**
@@ -202,6 +209,8 @@ export interface StructureBrief {
   readonly intention: (typeof INTENTIONS_RECHERCHE)[number];
   readonly gabaritCible: Gabarit;
   readonly h1: string;
+  /** Titre de la page dans Google (38-45, sans la marque), rédigé par le stratège ; jamais coupé. */
+  readonly metaTitre?: string;
   readonly lecteur: { readonly profil: ProfilBesoin; readonly metier: string };
   readonly angleUnique: string;
   readonly lacunesConcurrents: ReadonlyArray<string>;
@@ -301,8 +310,9 @@ const SYSTEM = [
   "Réserve dès le brief au moins 2 apports originaux distincts parmi : A exemple type étiqueté (jamais un client réel), B chiffre sourcé, C angle PME française (droit, obligations, calendrier), D donnée propre Axion-IA.com (seulement si fournie).",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
   CONSIGNE_DONNEES,
+  "Titres : le H1 est imposé par le plan ; tu rédiges seulement metaTitre.\n" + META_TITLE_RULE,
   "Mot-clé SEO : quand le bloc plan-mot-cle est fourni, il est IMPOSÉ (recopie-le tel quel dans motCle). Le plan doit le faire apparaître dans au moins un H2, et le H1 le porte ; la réponse directe qui ouvre l'article le contiendra, ce que le rédacteur recevra comme consigne. Fournis 3 à 7 requetesSecondaires (jamais plus de 7), distinctes du mot-clé, proches de l'intention.",
-  'Réponds uniquement par un objet JSON (verdict "brief", "pas_d_angle" ou "intention_hors_article" ; champs intention, sousIntention, gabaritCible, motCle, h1, lecteur, angleUnique, lacunesConcurrents, pagesLues[{url,format}], questions[{question,origine,reference,principale}], faitsACollecter, planHn[{type,intitule,question,blocAttendu}], faqPrevue, apportsReserves[{type,description}], appelAction "diagnostic" ou "journee-ia" (identifiants internes : ne les écris jamais dans le texte, aucun titre, aucune phrase ne les reprend), liensInternes, cluster, requetesSecondaires, champSemantique, entites).',
+  'Réponds uniquement par un objet JSON (verdict "brief", "pas_d_angle" ou "intention_hors_article" ; champs intention, sousIntention, gabaritCible, motCle, h1, metaTitre, lecteur, angleUnique, lacunesConcurrents, pagesLues[{url,format}], questions[{question,origine,reference,principale}], faitsACollecter, planHn[{type,intitule,question,blocAttendu}], faqPrevue, apportsReserves[{type,description}], appelAction "diagnostic" ou "journee-ia" (identifiants internes : ne les écris jamais dans le texte, aucun titre, aucune phrase ne les reprend), liensInternes, cluster, requetesSecondaires, champSemantique, entites).',
 ].join("\n\n");
 
 const norme = (s: string) =>
@@ -314,6 +324,12 @@ const norme = (s: string) =>
 function blocsPlan(c: ContextePlan365): string[] {
   const blocs: string[] = [];
   if (c.motCle?.trim()) blocs.push(encadrerDonnees("plan-mot-cle", c.motCle.trim()));
+  if (c.metaTitreImpose?.trim()) {
+    blocs.push(
+      encadrerDonnees("plan-meta-titre-impose", c.metaTitreImpose.trim()),
+      "Recopie le bloc plan-meta-titre-impose tel quel dans metaTitre.",
+    );
+  }
   if (c.angle) blocs.push(encadrerDonnees("plan-angle-propose", c.angle));
   if (c.longueurCible !== null) {
     blocs.push(encadrerDonnees("plan-longueur-cible-mots", String(c.longueurCible)));
@@ -686,11 +702,15 @@ function valider(
     return invalide("Le brief ne passe pas le schéma de brief existant.");
   }
 
+  // metaTitre du CSV : repris tel quel (jamais coupé, contrôlé en aval par titre-unique).
+  const metaTitreRetenu = e.contextePlan?.metaTitreImpose?.trim() || s.metaTitre?.trim() || null;
+
   const structure: StructureBrief = {
     versionStructure: 1,
     intention,
     gabaritCible: gabarit,
     h1,
+    ...(metaTitreRetenu ? { metaTitre: metaTitreRetenu } : {}),
     lecteur: s.lecteur!,
     angleUnique: s.angleUnique!,
     lacunesConcurrents: s.lacunesConcurrents ?? [],

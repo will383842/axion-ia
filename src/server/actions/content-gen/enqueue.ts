@@ -13,6 +13,7 @@
 
 "use server";
 
+import { refuserH1Impose } from "@/server/content-gen/shared/titre-longueurs";
 import * as Sentry from "@sentry/nextjs";
 import crypto from "node:crypto";
 import { revalidatePath } from "next/cache";
@@ -91,6 +92,8 @@ export async function enqueueDirectGen(input: EnqueueDirectGenInput): Promise<Re
     const session = await requireAdmin();
     // Sprint Final P1-3 — Zod runtime validation.
     EnqueueDirectGenInputSchema.parse(input);
+    const refus = refuserH1Impose(input.contentType, input.primaryKeyword ?? input.title);
+    if (refus) return { ok: false, message: refus };
 
     // Anti-doublon clic : slot 60s sur (type + ville + région + département + gabarit + mot-clé +
     // titre + intention). Avant : tester deux gabarits dans la même minute rendait le job du premier.
