@@ -54,6 +54,15 @@ afterEach(() => {
 });
 
 describe("DeclarationEntreprise", () => {
+  it("la case « prévenue » : une zone tactile d'au moins 44 px (la ligne entière est cliquable)", () => {
+    const { container } = render(<DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} />);
+    const etiquette = container.querySelector("label[data-case-prevenue]") as HTMLElement;
+    expect(etiquette).not.toBeNull();
+    expect(etiquette.className).toContain("min-h-[44px]");
+    const caseCochee = etiquette.querySelector('input[name="prevenue"]') as HTMLInputElement;
+    expect(caseCochee.className).toMatch(/\bh-6 w-6\b/);
+  });
+
   it("« Comment ça se passe » : contact de notre part, durée reçue de la page, commission due quand la prestation est réalisée ET entièrement payée", () => {
     const { container } = render(<DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} />);
     const t = container.textContent ?? "";
