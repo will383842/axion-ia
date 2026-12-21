@@ -35,7 +35,8 @@ vi.mock("node:fs/promises", () => ({
 import { GET } from "../telecharger/route";
 import { xmpBanque } from "@/server/image-bank/xmp-banque";
 
-const SLUG = "williams-jullin-portrait";
+// Slug sans préfixe « williams-jullin- » : ces fiches n'ont plus de téléchargement (21/12/2026).
+const SLUG = "portrait-presse-droits-reserves";
 
 function image(licenseType: string) {
   return {

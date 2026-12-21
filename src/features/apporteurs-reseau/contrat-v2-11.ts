@@ -6,49 +6,21 @@
  * exister UNE fois, sinon la construction lève une erreur (comme `inserer` dans `contrat-v2-9.ts`).
  * `CONTRAT_V2_MARKDOWN` (2.8) reste FIGÉ : son empreinte sert aux avenants.
  *
- * ⛔ Rien n'est proposé aux apporteurs : aucun chemin d'envoi ni de signature ne lit ce texte. Il est
- * derrière l'interrupteur ÉTEINT `APPORTEURS_CONTRAT_2_11` (valeur exacte « true ») et non branché
- * à `gabaritDuContrat`. Articles 2.2 et « aucune obligation… ni d'accomplir aucune démarche » (3.2) : mot
+ * ⛔ Derrière l'interrupteur ÉTEINT `APPORTEURS_CONTRAT_2_11` (valeur exacte « true »), non branché à
+ * `gabaritDuContrat`. Allumé seulement : l'avenant n° 2 le cite, et un NOUVEL apporteur le signe directement
+ * (`version-a-signer.ts`, seule règle du choix de version). Articles 2.2 et « aucune obligation… ni d'accomplir aucune démarche » (3.2) : mot
  * pour mot inchangés (verrouillé par test).
  */
-import { LEGAL_PAGES } from "@/content/legal";
-
 import { CONTRAT_V2_9_MARKDOWN } from "./contrat-v2-9";
+import {
+  contrat2_11Actif,
+  corpsRubriquePersonnesPresentees,
+  noticePorteTroisAns,
+} from "./interrupteur-contrat-2-11";
+
+export { contrat2_11Actif, corpsRubriquePersonnesPresentees, noticePorteTroisAns };
 
 export const CONTRAT_VERSION_2_11 = "2.11";
-
-const ANCRE_RUBRIQUE_PERSONNES_PRESENTEES = "personnes-presentees-par-un-apporteur";
-const DUREE_ECRITE_DANS_LA_RUBRIQUE = "trois ans à compter de";
-
-/** Corps de la rubrique publique « personnes présentées par un apporteur » (la première rencontrée est la française). */
-export function corpsRubriquePersonnesPresentees(): string {
-  const trouves: string[] = [];
-  const parcourir = (n: unknown): void => {
-    if (Array.isArray(n)) n.forEach(parcourir);
-    else if (n && typeof n === "object") {
-      const o = n as Record<string, unknown>;
-      if (o.anchor === ANCRE_RUBRIQUE_PERSONNES_PRESENTEES && typeof o.body === "string")
-        trouves.push(o.body);
-      Object.values(o).forEach(parcourir);
-    }
-  };
-  parcourir(LEGAL_PAGES);
-  return trouves[0] ?? "";
-}
-
-/** Vrai si la rubrique publique des personnes présentées annonce la durée de la 2.11 (article 7.2). */
-export function noticePorteTroisAns(): boolean {
-  return corpsRubriquePersonnesPresentees().includes(DUREE_ECRITE_DANS_LA_RUBRIQUE);
-}
-
-/**
- * Interrupteur du contrat 2.11 : allumé SEULEMENT par la valeur exacte « true » ET si la notice publique des
- * personnes présentées annonce déjà la durée de trois ans (la garde est dans le code : en production la variable
- * se pose hors dépôt, aucun test de fichier ne la voit).
- */
-export function contrat2_11Actif(env: Record<string, string | undefined> = process.env): boolean {
-  return env.APPORTEURS_CONTRAT_2_11 === "true" && noticePorteTroisAns();
-}
 
 /** Remplace `ancre` (présente UNE fois) par `nouveau` ; lève une erreur sinon. */
 function remplacer(base: string, ancre: string, nouveau: string): string {

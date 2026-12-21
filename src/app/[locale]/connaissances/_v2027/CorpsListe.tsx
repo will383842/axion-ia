@@ -4,6 +4,7 @@ import { Faq } from "@/components/pages-2027/socle/Faq";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
+import { CHIFFRES_PUBLICS } from "@/content/chiffres-publics";
 import { buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
 import { extractKeyFact, type KeyFact } from "@/lib/knowledge/article-enrich";
 import { AppelFinal2027, Feuille2027, Heros2027 } from "../../actualites/_v2027/commun";
@@ -90,6 +91,7 @@ export function CorpsConnaissances2027({
   const aSuivant = page < totalPages;
   const nom =
     page > 1 ? `${TITRE_CONNAISSANCES_PAGE_2027} (page ${page})` : TITRE_CONNAISSANCES_PAGE_2027;
+  const chiffreHero = CHIFFRES_PUBLICS.find((c) => c.id === "insee-ia-hausse-1-an");
   const maj = items.find((f) => f.publishedAt)?.publishedAt ?? null;
 
   return (
@@ -141,22 +143,51 @@ export function CorpsConnaissances2027({
         retour={
           page > 1 ? { nom: "Connaissances", href: "/connaissances" } : { nom: "Accueil", href: "" }
         }
-        titre={{ avant: "Base de connaissances ", accent: "IA" }}
+        titre={{ avant: "Base de connaissances IA : ", accent: "des repères pour décider" }}
         bref={BREF_CONNAISSANCES_2027}
         bas={
           <>
             <p className="ac-pastille">Une fiche, un chiffre, une source</p>
-            <p className="ac-act">
-              <Link className="ac-lien" href="/fr/recherche" prefetch={false}>
-                Rechercher dans la base
-              </Link>
-            </p>
+            <form className="ac-rech" role="search" action="/fr/recherche" method="get">
+              <label className="ac-sr" htmlFor="ac-q">
+                Rechercher une fiche
+              </label>
+              <input
+                id="ac-q"
+                name="q"
+                type="search"
+                placeholder="Un mot, un chiffre"
+                autoComplete="off"
+              />
+              <button className="p27-btn" type="submit">
+                Chercher
+              </button>
+            </form>
           </>
+        }
+        droite={
+          premier && chiffreHero ? (
+            <div
+              className="ac-chiffre"
+              role="img"
+              aria-label={`Exemple de fiche : ${chiffreHero.valeur} ${chiffreHero.unite} de hausse du taux d’usage de l’IA en un an, entreprises de 10 salariés ou plus, Insee ${chiffreHero.annee}`}
+            >
+              <p className="ac-nb" aria-hidden="true">
+                {chiffreHero.valeur} pts
+              </p>
+              <div aria-hidden="true">
+                <p>
+                  de hausse du taux d’usage de l’IA en un an (entreprises de 10 salariés ou plus).
+                </p>
+                <p className="ac-meta">Insee, {chiffreHero.annee}</p>
+              </div>
+            </div>
+          ) : undefined
         }
         maj={
           maj ? (
             <>
-              Dernière fiche publiée le{" "}
+              Mis à jour le{" "}
               <time dateTime={maj.toISOString().slice(0, 10)}>
                 {maj.toLocaleDateString("fr-FR", {
                   day: "numeric",
@@ -196,6 +227,11 @@ export function CorpsConnaissances2027({
               </li>
             ))}
           </ul>
+          <p className="ac-plus-fiches">
+            <a className="p27-btn" href="#liste">
+              Voir toutes les fiches
+            </a>
+          </p>
         </Section>
       ) : null}
 

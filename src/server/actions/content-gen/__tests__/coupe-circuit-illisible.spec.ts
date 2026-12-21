@@ -49,7 +49,7 @@ describe("coupe-circuit illisible (vraie lecture fail-safe)", () => {
     const r = await enqueueDirectGen({
       contentType: "blog_from_title",
       targetSearchIntent: "informational",
-      title: "Sujet",
+      title: "Réduire vos délais de paiement clients grâce à l’automatisation",
     });
     expect(findConfigMock).toHaveBeenCalledWith({ where: { key: "kill_switch" } });
     expect(r.ok).toBe(false);

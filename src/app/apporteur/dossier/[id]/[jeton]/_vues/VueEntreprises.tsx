@@ -4,8 +4,12 @@
 // formulaire de déclaration est remplacé par l'encart inerte `ActionReservee` ; la liste,
 // elle, est identique (du texte seulement).
 
-import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-entreprise";
+import {
+  lireDeclarationsDe,
+  type DeclarationVue,
+} from "@/features/apporteurs-reseau/declaration-entreprise";
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
+import { reservationSuffitActive } from "@/features/apporteurs-reseau/interrupteur-reservation-suffit";
 import { RESERVATION_PROVISOIRE_JOURS } from "@/features/apporteurs-reseau/regle-attribution";
 import { PROTECTION_MOIS } from "@/features/apporteurs-reseau/regles";
 
@@ -22,17 +26,46 @@ export async function VueEntreprises({
   dossier,
   contexte,
   declaration,
+  liensReservation,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
   /**
    * Le formulaire de déclaration (composant client), construit par la PAGE de l'apporteur à
-   * partir des lignes « comment ça marche » : cette vue n'importe aucun composant client, donc
-   * la page console (lecture seule) n'en embarque aucun. Ignoré en console.
+   * partir des lignes « comment ça marche » : cette vue n'importe pas ce composant, donc la page
+   * console (lecture seule) n'embarque pas le formulaire. Ignoré en console. (Elle importe en revanche
+   * `ListeDeclarations`, composant serveur : dans le bloc du lien de réservation, seul le bouton
+   * « Copier » est un composant client.)
    */
   declaration?: (lignes: ReturnType<typeof lignesComment>) => React.ReactNode;
+  /**
+   * Lien personnel de réservation par déclaration (id → adresse), calculé côté serveur par la PAGE de l'apporteur,
+   * seulement si `lienReservationActif()`. Absent = rendu identique à celui d'avant ; jamais passé en console.
+   */
+  liensReservation?: (
+    declarations: readonly DeclarationVue[],
+  ) => Promise<ReadonlyMap<string, string>>;
 }): Promise<React.JSX.Element> {
   const declarations = await lireDeclarationsDe(dossier.id);
+  const liens = liensReservation ? await liensReservation(declarations) : undefined;
+  // Contrat signé en 2.11 ET « la réservation suffit » en service (et règle en vigueur) : textes de la 2.11.
+  // `regleAttribution` est lu par `lireDossier` SANS l'option « la réservation suffit » : il vaut « rendez_vous » (ou
+  // null), jamais « reservation ». On ne teste donc que sa présence (règle par rendez-vous en vigueur) ; c'est le
+  // contrat signé en 2.11 et l'interrupteur qui décident du texte.
+  const reservation2_11 =
+    dossier.contratSigne2_11 === true &&
+    dossier.regleAttribution != null &&
+    reservationSuffitActive();
+  const liste = (
+    <ListeDeclarations
+      declarations={declarations.map((d) => {
+        const lien = liens?.get(d.id);
+        return lien ? { ...d, lienReservation: lien } : d;
+      })}
+      contratDepuis2_8={dossier.contratDepuis2_8 ?? false}
+      prenomApporteur={dossier.prenom}
+    />
+  );
 
   return (
     <EspaceCadre
@@ -50,6 +83,7 @@ export async function VueEntreprises({
               dossier.regleAttribution ?? null,
               PROTECTION_MOIS,
               RESERVATION_PROVISOIRE_JOURS,
+              reservation2_11,
             ),
           )
         ) : (
@@ -57,10 +91,7 @@ export async function VueEntreprises({
         )}
       </section>
 
-      <ListeDeclarations
-        declarations={declarations}
-        contratDepuis2_8={dossier.contratDepuis2_8 ?? false}
-      />
+      {liste}
     </EspaceCadre>
   );
 }

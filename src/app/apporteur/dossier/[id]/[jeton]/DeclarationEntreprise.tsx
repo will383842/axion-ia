@@ -9,7 +9,7 @@
 // préremplis depuis le registre par le SIRET ; si le registre ne répond pas, l'apporteur les écrit :
 // la déclaration n'est jamais bloquée. Rien n'est envoyé à l'entreprise.
 
-import { useId, useState, useTransition } from "react";
+import { useId, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { validerDeclaration } from "@/features/apporteurs-reseau/declaration-champs";
@@ -93,6 +93,14 @@ export function DeclarationEntreprise({
   const [enCours, demarrer] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
   const [recue, setRecue] = useState(false);
+  // Avant l'hydratation, le bouton est déjà dans le HTML du serveur : un clic à ce moment ferait une navigation
+  // native GET (saisie dans l'adresse, aucune déclaration). Il ne s'active qu'une fois ce formulaire prêt.
+  // (Instantané serveur faux, instantané navigateur vrai : faux dans le HTML du serveur, vrai dès l'hydratation.)
+  const pret = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const [caseManquante, setCaseManquante] = useState(false);
   // Lot 4 : le prénom de la personne, si l'e-mail automatique est programmé.
   const [prenomContact, setPrenomContact] = useState<string | null>(null);
@@ -334,7 +342,7 @@ export function DeclarationEntreprise({
             {erreur}
           </p>
         ) : null}
-        <button type="submit" className={bouton} disabled={enCours}>
+        <button type="submit" className={bouton} disabled={enCours || !pret}>
           {enCours ? T.envoi : T.envoyer}
         </button>
       </form>

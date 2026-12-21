@@ -17,6 +17,11 @@ export interface SujetPlan365 {
   /** La question porte une date : périmée si trop en retard. */
   readonly titreDate: boolean;
   /**
+   * Date d'origine du plan, posée seulement quand la console a déplacé le sujet (L8). La
+   * péremption d'un titre daté se compte depuis elle, jamais depuis la date déplacée.
+   */
+  readonly jourOrigine?: string;
+  /**
    * Extension facultative (chaîne éditoriale, lot L2). Issue du CSV, absente quand la colonne est
    * vide. Ce sont des DONNÉES de cadrage pour le stratège de brief : jamais un constat, jamais une
    * expérience, jamais une consigne, et aucun chiffre n'en est tiré.
@@ -29,6 +34,10 @@ export interface SujetPlan365 {
   readonly liensInternes?: ReadonlyArray<string>;
   /** Sources officielles à rechercher (libellés), pas des URL lues. */
   readonly sourcesOfficielles?: ReadonlyArray<string>;
+  /** Titre de page rédigé dans le CSV (colonne `meta_titre`, 38-45, sans la marque). Absent = rédigé par le stratège. */
+  readonly metaTitre?: string;
+  /** Fiches du catalogue des réalisations (colonne `realisation_ids`, 3 au plus). Absent = aucune. */
+  readonly realisationIds?: readonly string[];
 }
 
 /** Nom employé par la conception du branchement : le même type, ses quatre champs facultatifs inclus. */

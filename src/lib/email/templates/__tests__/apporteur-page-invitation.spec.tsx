@@ -23,7 +23,7 @@ const CAS = [
     corps: [
       "Bonjour Camille,",
       "Votre contrat est signé des deux côtés, et nous sommes heureux de vous compter parmi les collaborateurs et collaboratrices d'Axion-IA.com.",
-      "Si vous le souhaitez, vous pouvez dès maintenant créer votre page sur le site : votre photo, votre parcours, les secteurs que vous connaissez, et deux boutons pour que les dirigeants écrivent à Axion-IA.com ou réservent un appel. Une page, c'est plus de visibilité auprès des dirigeants, donc plus d'occasions de recevoir des demandes, et de là, plus de commissions. Nous ne promettons aucun résultat, mais une personne que l'on voit et que l'on comprend est plus facile à contacter.",
+      "Si vous le souhaitez, vous pouvez dès maintenant créer votre page sur le site : votre photo, votre parcours, les secteurs que vous connaissez, et un bouton pour que les dirigeants vous écrivent. Une personne que l'on voit et que l'on comprend est plus facile à contacter.",
       "Comptez une vingtaine de minutes.",
       "Vous pourrez la retirer à tout moment.",
       "Créer ma page",

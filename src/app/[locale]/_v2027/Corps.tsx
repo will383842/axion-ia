@@ -3,15 +3,16 @@
  * quand `REFONTE.pages.accueil` vaut « nouvelle ». Issu de la maquette `14-accueil/v4/maquette-accueil.html`
  * (corps converti en JSX, puis tenu à la main). Style : `public/refonte/pages/accueil.css`, tout sous `.p27`.
  * Images : fichiers statiques `public/refonte/pages/accueil/`. Prix, seuil et délai : jetons de `contenu-2027.ts`.
- * Une seule carte de France : le composant existant `CarteFrance` de l'équipe, non modifié (D2).
+ * Une seule carte de France : la carte partagée `CarteFranceUnique` (style apporteurs).
  */
 /* eslint-disable @next/next/no-img-element -- images SVG statiques de dimensions fixes (CLS = 0), servies telles quelles */
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { preload } from "react-dom";
+import { BlocBrasDroit } from "@/components/pages-2027/socle/BlocBrasDroit";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
-import { CarteFrance } from "@/components/equipe/CarteFrance";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { DATE_MISE_A_JOUR_JOURNEE_IA } from "@/content/journee-ia-commun";
 import { lireEquipeAccueil } from "@/lib/equipe/carte-source";
 import { CHEMIN_APPEL, classeEvenementAppel } from "@/lib/appel/evenement-appel";
@@ -23,7 +24,6 @@ import { SpriteAccueil } from "./visuels/Sprite";
 
 const PRIX = resoudre("{{PRIX}}");
 const SEUIL = resoudre("{{SEUIL}}");
-const DELAI = resoudre("{{DELAI}}");
 const CHEMIN_APPEL_FR = `/fr${CHEMIN_APPEL}`;
 const DATE_LONGUE = new Intl.DateTimeFormat("fr-FR", {
   day: "numeric",
@@ -55,9 +55,9 @@ export async function CorpsAccueil2027() {
   preload(HERO_ORDINATEUR, { as: "image", fetchPriority: "high", media: "(min-width:768px)" });
   // Équipe publiée, même lecture que l'ancienne page (base absente ou stub : liste vide).
   const fiches = await lireEquipeAccueil();
-  // Une seule carte : le composant existant, non modifié. Aucune fiche publiée (base absente ou vide) : pas de carte.
+  // Une seule carte : `CarteFranceUnique`. Aucune fiche publiée (base absente ou vide) : pas de carte.
   const carte =
-    fiches.length > 0 ? <CarteFrance fiches={fiches} idTitre="t-france" pointsEnLiens /> : null;
+    fiches.length > 0 ? <CarteFranceUnique usage="collaborateurs" fiches={fiches} /> : null;
   return (
     <CadrePage2027 cle="accueil">
       <FeuillePage2027 cle="accueil" />
@@ -288,6 +288,7 @@ export async function CorpsAccueil2027() {
           </ul>
         </div>
       </section>
+      <BlocBrasDroit />
       <section className="band peche" id="journee" aria-labelledby="t-journee">
         <div className="in">
           <div className="tete">
@@ -363,7 +364,7 @@ export async function CorpsAccueil2027() {
                 />
               </div>
               <h3>Vos priorités</h3>
-              <p>Le rapport chiffré suit sous {DELAI}&nbsp;jours ouvrés.</p>
+              <p>Un rapport chiffré, en heures et en euros.</p>
             </article>
           </div>
           <div className="remb-b rembourse">
@@ -391,7 +392,7 @@ export async function CorpsAccueil2027() {
                 Sinon, la journée est remboursée{" "}
                 <span className="nw">
                   <b>intégralement</b>.
-                  <Link className="ast" href="/fr/journee-ia#prix" prefetch={false}>
+                  <Link className="ast" href="/fr/journee-ia#conditions" prefetch={false}>
                     *<span className="sr"> : conditions de remboursement</span>
                   </Link>
                 </span>
@@ -522,20 +523,6 @@ export async function CorpsAccueil2027() {
                 <b>vous aide à être en règle</b>
               </div>
             </article>
-          </div>
-          <div className="bras-c" id="bras-droit">
-            <p className="h3" id="t-bras">
-              Le Bras droit IA, votre assistant <em className="acc">intelligent</em>
-            </p>
-            <p>
-              Mis à votre disposition dès que vous êtes client, il vous fait gagner des heures
-              chaque semaine. <b>Plus de productivité, plus de rentabilité.</b>
-            </p>
-            <ul className="bc-ex">
-              <li>Une base à votre disposition</li>
-              <li>De nouveaux outils s’ajoutent au fil du temps</li>
-              <li>Un outil qui évolue avec vous</li>
-            </ul>
           </div>
           <div className="bloc-prix">
             <p className="st">

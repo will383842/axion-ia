@@ -711,7 +711,7 @@ export const config = {
     // `formateur/dossier/` exclu (lot L5, formateurs indépendants) : même raison, même
     // en-têtes (`next.config.ts`). `/fr/formateurs` et `/fr/espace-formateur/…` restent
     // couverts (le motif exige `formateur/dossier/` en tête).
-    "/((?!api/|refonte/|widget/|qr/|c(?:/|$)|rdv(?:/|$)|videos/|medias/|questionnaire/|guide-reseau(?:/|$)|document/|apporteur/dossier/|formateur/dossier/|maintenance|_next/static|_next/image|favicon\\.ico|sitemap|opengraph-image|twitter-image|manifest\\.webmanifest|\\.well-known/|^icon$|^apple-icon$|(?!(?:fr|en)/).*\\.txt$|(?!(?:fr|en|tour-france-ia)/).*\\.(?:png|jpg|jpeg|svg|webp|avif|ico|woff2|woff|pdf|html|vcf)$).*)",
+    "/((?!api/|refonte/|widget/|qr/|c(?:/|$)|rdv(?:/|$)|videos/|medias/|questionnaire/|guide-reseau(?:/|$)|document/|apporteur/dossier/|formateur/dossier/|maintenance|_next/static|_next/image|favicon\\.ico|sitemap|opengraph-image|twitter-image|manifest\\.webmanifest|ai-policy\\.json$|\\.well-known/|^icon$|^apple-icon$|(?!(?:fr|en)/).*\\.txt$|(?!(?:fr|en|tour-france-ia)/).*\\.(?:png|jpg|jpeg|svg|webp|avif|ico|woff2|woff|pdf|html|vcf)$).*)",
     // « Voir en tant que » (B1, 2026-12-11) : SEULE partie de `apporteur/dossier/` que le proxy
     // voit, pour attester la méthode HTTP (branche de tête de `proxy`, qui rend la main aussitôt).
     // Le lien personnel d'un apporteur reste exclu par le motif ci-dessus.

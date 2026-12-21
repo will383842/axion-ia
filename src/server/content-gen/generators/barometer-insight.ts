@@ -14,6 +14,11 @@
  * pour que les chiffres viennent toujours des données fournies, jamais inventés.
  */
 
+import {
+  REGLE_TITRES_PROMPT,
+  consigneCorrectionTitres,
+  decrireDefautsTitres,
+} from "../shared/titre-unique";
 import { generate as routerGenerate } from "../providers/provider-router";
 import { coutErreurTronquee, estSortieJsonTronquee } from "../providers/IProvider";
 import { UnrecoverableError } from "bullmq";
@@ -23,7 +28,6 @@ import {
   articlePageSeoDefaults,
   qualityFromScores,
   appendSourcesSection,
-  clampTitle,
 } from "../quality/article-quality";
 import { computeSeoScore, buildAuxBodyText } from "../quality/seo-score";
 import { checkDoctrine } from "../quality/doctrine-check";
@@ -47,6 +51,7 @@ import { consigneDePasse, sectionConsignePlan } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
 import { consigneAngle } from "../brand/positionnement";
+import { blocContenuUtileGuide, blocFichesGuide, blocGlossaireGuide } from "./branchement-guide";
 import { sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { injectInternalLinks } from "../links/internal-link-catalog";
@@ -97,8 +102,7 @@ const SYSTEM_PROMPT_PLAN = injectBrandVoice(
 - Si un angle n'est pas couvert par les données, tu restes qualitatif (pas de chiffre inventé).
 - Angle opérationnel : ce que ces chiffres impliquent concrètement pour le décideur du public visé (organisation française de son secteur).
 - 0 délai chiffré, 0 prix en dur, 0 numéro de téléphone (contact@axion-ia.com uniquement).
-- "title" (le H1 affiché) : **50 à 60 caractères**, mot-clé/angle au tout début, cliquable. NE JAMAIS dépasser 60 caractères.
-- "metaTitle" : OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute), mot-clé au tout début. NE JAMAIS descendre sous 40 caractères : si trop court, ajoute une précision utile (bénéfice, secteur, métier visé…). NE PAS dépasser 49.
+${REGLE_TITRES_PROMPT}
 - "metaDescription" : OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + mot-clé naturel. NE JAMAIS descendre sous 140 caractères : développe jusqu'à atteindre la fourchette. NE PAS dépasser 160.
 - "directAnswer" : OBLIGATOIREMENT **40 à 60 mots** (ni moins, ni plus), réponse autonome et complète à l'angle, citable seule par une IA (AI Overview / vocal). NE JAMAIS répondre en moins de 40 mots : ajoute le « comment » / « pourquoi » concret jusqu'au plancher.
 - "faq" : 8 questions People-Also-Ask réelles — chaque réponse answer-first : 1ʳᵉ phrase = réponse directe ≤ 25 mots, puis 1-2 phrases ; 40-55 mots au total.
@@ -218,6 +222,9 @@ export const barometerInsightGenerator: Generator = {
     let lastCitations: ReadonlyArray<{ url: string; title: string; publishedAt?: string }> = [];
     let lastPromptHash = ""; // P0-3 AI Act art. 50
 
+    // F147 — glossaire (guide allumé seulement ; éteint : chaîne vide, prompt inchangé).
+    const glossaireGuide = blocGlossaireGuide([safeTopic]);
+
     // ── APPEL 1 — PLAN (une seule fois) ──────────────────────────────────────
     const planSystem = SYSTEM_PROMPT_PLAN + getIntentPromptAddendum(input.targetSearchIntent);
     const planUserPrompt = `Prépare le PLAN d'un article d'analyse Axion-IA commentant l'Observatoire de l'IA 2026 — angle : "${safeTopic}".
@@ -227,12 +234,13 @@ ${externalLinksCtx.markdownSection}
 ## Angle d'entrée
 ${consigneAngle(input.jobId)}
 ## Avis d'expert
-"expertTake" = le point de vue d'Axion-IA (voix collective de l'entreprise, jamais celle d'une personne nommée, ni « je » d'un témoin) : perspective concise et utile sur le sujet, sans chiffre inventé.
+"expertTake" = le point de vue d'Axion-IA (voix collective de l'entreprise, jamais celle d'une personne nommée, ni « je » d'un témoin) : perspective concise et utile sur le sujet, sans chiffre inventé.${blocFichesGuide(input)}${blocContenuUtileGuide("plan")}${glossaireGuide}
 ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON)
 { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
 
     let plan: PlanParsed | null = null;
     let dernierPlanTronque = false;
+    let defautsTitres: string[] = [];
     for (let planAttempt = 0; planAttempt < 2 && !plan; planAttempt++) {
       let planResult: Awaited<ReturnType<typeof routerGenerate>>;
       try {
@@ -248,7 +256,7 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON
             userPrompt:
               planAttempt === 0
                 ? planUserPrompt
-                : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir l'angle "${safeTopic}" (title ≤ 60 caractères ; metaTitle de 40 à 49 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).`,
+                : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir l'angle "${safeTopic}" (title de 45 à 70 caractères ; metaTitle de 38 à 45 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).${consigneCorrectionTitres(defautsTitres)}`,
             maxTokens: jetonsDuSecondEssai(
               maxTokensChemin("barometer_insight", 2600, MAX_TOKENS_PLAN_CLAUDE),
               planAttempt > 0 && dernierPlanTronque,
@@ -282,12 +290,11 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON
       }
       // Gate title/metaTitle keyword (une réparation max — sinon on accepte tel
       // quel, le seoScore pénalisera). Matching robuste IA⇄intelligence artif.
-      const titleLen = (candidate.title ?? "").length;
-      const titleOk =
-        titleLen >= 30 && titleLen <= 64 && keywordPresentInText(topic, candidate.title ?? "");
+      const titleOk = keywordPresentInText(topic, candidate.title ?? "");
       const mt = (candidate.metaTitle ?? "").trim();
       const mtOk = mt.length >= 15 && keywordPresentInText(topic, mt);
-      if ((titleOk && mtOk) || planAttempt === 1) plan = candidate;
+      defautsTitres = decrireDefautsTitres(candidate, { motCle: topic });
+      if ((titleOk && mtOk && defautsTitres.length === 0) || planAttempt === 1) plan = candidate;
     }
     if (!plan) {
       // Chemin Claude : deux plans coupés et payés — un rejeu BullMQ en repayerait deux de plus.
@@ -298,8 +305,6 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON
       }
       throw new Error("barometer-insight: plan invalide après 2 tentatives");
     }
-    // Consigne ignorée au 2e essai : on borne quand même le méta-titre.
-    if (plan.metaTitle) plan.metaTitle = clampTitle(plan.metaTitle, 49);
     await logStep(
       input.jobId,
       "plan_generated",
@@ -351,7 +356,7 @@ ${isFirst ? "Ce sont les PREMIÈRES sections de l'article." : "Suite de l'articl
 ${chunkText}
 
 ${verifiedData}
-${externalLinksCtx.markdownSection}${feedbackSection}
+${externalLinksCtx.markdownSection}${feedbackSection}${glossaireGuide}${blocContenuUtileGuide("corps")}
 ## Output attendu (JSON)
 { bodyHtml }  (UNIQUEMENT les <h2> de CES sections, rien d'autre — chiffres issus UNIQUEMENT du bloc « DONNÉES VÉRIFIÉES »)`,
       });

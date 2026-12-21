@@ -12,12 +12,12 @@
  * PUR (ports injectés) : l'accès base est dans `depot-io.ts`.
  */
 
+import { extraireUniteEntiere } from "../shared/titre-unique";
 import { computeReadabilityFr } from "../quality/readability";
 import { buildAuxBodyText, computeSeoScore } from "../quality/seo-score";
 import {
   appendSourcesSection,
   articlePageSeoDefaults,
-  clampTitle,
   qualityFromScores,
 } from "../quality/article-quality";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
@@ -237,7 +237,8 @@ export async function preparerDepot(
   const bodyHtml = retirerMarqueursApport(bodyHtmlPorte);
   const bodyText = texteBrut(bodyHtml);
   const wordCount = bodyText.split(/\s+/).filter(Boolean).length;
-  const metaTitre = clampTitle(article.metaTitre ?? titre, 49);
+  // Jamais coupé : le metaTitre de l'auteur, sinon l'unité entière du titre, sinon vide (B11 retient).
+  const metaTitre = article.metaTitre ?? extraireUniteEntiere(titre) ?? "";
 
   // Avis d'expert : signature de la marque posée par la banque, jamais une personne.
   const expertQuote = buildExpertQuote(

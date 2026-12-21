@@ -69,7 +69,8 @@ function requeteIdDe(details: unknown): number | null {
 
 async function opportunites(deps: Deps, fin: string | null): Promise<OpportuniteRapport[]> {
   const lignes = await deps.seoOpportunite.findMany({
-    where: { etat: "ouverte" },
+    // K10 : le détecteur `m` (corrections d'indexation « À valider ») n'est pas une piste du rapport.
+    where: { etat: "ouverte", detecteur: { not: "m" } },
     orderBy: [{ semaine: "desc" }, { priorite: "desc" }],
     take: 5,
     select: { semaine: true, detecteur: true, cible: true, priorite: true, details: true },

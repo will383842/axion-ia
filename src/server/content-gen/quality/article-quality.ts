@@ -63,6 +63,9 @@ export function articlePageSeoDefaults(
  * (« Aix-en-Provence », « Saint-Étienne ») doivent garder leurs majuscules ; la
  * sentence case et l'absence d'année en dur sont pilotées par le prompt PLAN.
  * SOURCE UNIQUE, à appeler après le parse du plan dans chaque générateur.
+ *
+ * Interdit pour un metaTitle ou un H1 neuf (règle titre unique, 21/12) : il sert
+ * au contenu ancien et aux pages ville. Un titre neuf n'est jamais coupé.
  */
 export function clampTitle(title: string, max = 60): string {
   const t = (title ?? "").trim();
@@ -76,7 +79,7 @@ export function clampTitle(title: string, max = 60): string {
 }
 
 /** Mots-outils qu'on ne laisse jamais pendre en fin de début de titre. */
-const MOTS_OUTILS = new Set([
+export const MOTS_OUTILS: ReadonlySet<string> = new Set([
   "de",
   "du",
   "des",

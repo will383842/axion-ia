@@ -15,8 +15,6 @@
 import { BORNES } from "../plafonds-console";
 
 export const CLE_PLAN_2027_REGLAGES = "plan_2027_reglages";
-/** Le seul article de test autorisé (premier titre de la liste prioritaire 2027). */
-export const ID_ARTICLE_TEST_2027 = "C492";
 export { estEssaiPlan2027, MARQUEUR_ESSAI_PLAN_2027 } from "./marqueur-essai";
 export const CREE_PAR_ESSAI_PLAN_2027 = "plan-2027-essai";
 /**

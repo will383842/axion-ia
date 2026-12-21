@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -42,6 +43,12 @@ const CONTACT_OBJECT = "coaching-individuel-ia";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("interventions", locale)) {
+    return avecApercu(
+      "interventions",
+      await (await import("./_v2027/meta-2027")).metaIndividuel2027(),
+    );
+  }
   const loc: "fr" | "en" = locale === "fr" ? "fr" : "en";
   const meta = await buildProductMetadata({
     locale,
@@ -63,6 +70,10 @@ export default async function IndividuelFamilyPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("interventions", locale)) {
+    const { CorpsIndividuel2027 } = await import("./_v2027/Corps");
+    return <CorpsIndividuel2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
   const family = getFamily("individuel");
@@ -331,7 +342,7 @@ export default async function IndividuelFamilyPage({ params }: Props) {
                       id: "format",
                       question: "Comment se passe un coaching individuel ?",
                       answer:
-                        "Un coaching IA individuel se déroule en tête-à-tête, sur un parcours construit avec vous : nous passons votre poste en revue, puis nous prenons en main les bons outils sur vos vrais cas. Vous repartez avec des méthodes applicables tout de suite et avec un plan d'action priorisé, remis sous 7 jours.",
+                        "Un coaching IA individuel se déroule en tête-à-tête, sur un parcours construit avec vous : nous passons votre poste en revue, puis nous prenons en main les bons outils sur vos vrais cas. Vous repartez avec des méthodes applicables tout de suite et avec un plan d'action priorisé.",
                     },
                     {
                       id: "donnees",

@@ -21,7 +21,7 @@
  * (`relecture-au-depart.ts`) relisent l'état au moment de l'envoi.
  */
 import { prisma } from "@/lib/prisma";
-import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { emissionAppelPermise } from "./reception-en-service";
 import { decryptPii } from "@/lib/pii-crypto";
 import { envoyer } from "@/features/apporteurs-reseau/envois";
 import { jobIdSansDeuxPoints, resultatDeLEnfilage } from "@/server/email/envoi-monde";
@@ -82,6 +82,7 @@ const SELECTION = {
   affectation: true,
   c2DemandeAt: true,
   c2EnvoyeAt: true,
+  rappelSouhaite: true,
 } as const;
 
 async function lireLigne(demandeId: string) {
@@ -159,6 +160,7 @@ export async function emettreOffre(
     payload: charge(l.id, l.gardeJusquAt, {
       entreprise: nom,
       limite: libelleLimiteAppel(l.gardeJusquAt),
+      rappelSouhaite: l.rappelSouhaite,
     }),
     entityType: "ApporteurReseau",
     entityId: l.apporteurId,
@@ -329,10 +331,10 @@ export const jobIdClientEssai = (demandeId: string): string =>
 
 // ── A7 — l'entreprise est réservée ───────────────────────────────────────────────────────────────────────────────
 
-/** Vrai seulement si la réception du régime appel est allumée : clé absente, mal formée ou illisible = éteint. Ne lève jamais. */
-async function receptionAppelAllumee(): Promise<boolean> {
+/** Règle partagée (`emissionAppelPermise`) : réception en service OU offre posée. Illisible = refusé. Ne lève jamais. */
+async function emissionPermise(demandeId: string): Promise<boolean> {
   try {
-    return await interrupteurEquipeActif(CLES_EQUIPE.appelReception);
+    return await emissionAppelPermise(prisma as never, demandeId);
   } catch {
     return false;
   }
@@ -373,8 +375,8 @@ export async function emettreAttribuee(
   apporteurId: string,
 ): Promise<ResultatEmission> {
   if (!UUID.test(apporteurId)) return "ignore";
-  // Même interrupteur que les autres envois du régime appel (`equipe.appel_reception`) : éteint, rien ne part.
-  if (!(await receptionAppelAllumee())) return "ignore";
+  // Même règle que les autres envois du régime appel : réception en service OU offre déjà posée, sinon rien ne part.
+  if (!UUID.test(demandeId) || !(await emissionPermise(demandeId))) return "ignore";
   const l = await lireLigne(demandeId);
   if (!l) return "ignore";
   const destinataire = await adresseApporteur(apporteurId);

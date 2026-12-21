@@ -4,6 +4,7 @@
  */
 import { prisma } from "@/lib/prisma";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { composerHubType, type EtatHubType } from "@/lib/equipe/hub-type";
 import {
   depuisLigne,
@@ -26,9 +27,10 @@ export async function lireTypesConsole(): Promise<TypeConsole[]> {
       prisma.teamMemberType.findMany({ orderBy: [{ ordre: "asc" }, { slug: "asc" }] }),
       listPublishedMembers(),
     ]);
+    const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
     return (lignes as LigneType[]).map((l) => {
       const type = depuisLigne(l);
-      const hub = composerHubType(type, membres);
+      const hub = composerHubType(type, membres, [], logoPhoto);
       return {
         type,
         etat: hub.etat,

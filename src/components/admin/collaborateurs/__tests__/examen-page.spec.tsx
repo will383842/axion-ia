@@ -167,7 +167,7 @@ describe("ExamenPage : phrases mot pour mot", () => {
       ],
     });
     const p = raisonsAffichees(x, "Camille").map((r) => r.phrase);
-    expect(p[0]).toMatch(/^Les secteurs que Camille connaît : /);
+    expect(p[0]).toMatch(/^Des exemples de secteurs que Camille connaît : /);
     expect(p[1]).toMatch(/^Une section : /);
   });
   it("bloquée : raisons de l'étage 0, aucun forçage", () => {
@@ -309,12 +309,14 @@ describe("ExamenPage : garde-fous", () => {
     expect(nomSection("inconnue", "Camille")).toBeUndefined();
     expect(nomSection(null, "Camille")).toBeUndefined();
     // Sections et clés de questions (questionnaire v2) se résolvent toutes.
-    expect(nomSection("secteurs", "Camille")).toBe("Les secteurs que Camille connaît");
+    expect(nomSection("secteurs", "Camille")).toBe("Des exemples de secteurs que Camille connaît");
     expect(nomSection("region_aime", "Camille")).toBe("Ce que Camille aime dans sa région");
     expect(nomSection("terrain", "Camille")).toBe("Ce que Camille entend sur le terrain");
     expect(nomSection("parcours", "Camille")).toBe("Le parcours de Camille");
     expect(nomSection("etape_2_texte", "Camille")).toBe("Le parcours de Camille");
-    expect(nomSection("secteur_1_phrase", "Camille")).toBe("Les secteurs que Camille connaît");
+    expect(nomSection("secteur_1_phrase", "Camille")).toBe(
+      "Des exemples de secteurs que Camille connaît",
+    );
   });
   it("codes inconnus ignorés", () => {
     expect(raisonsAffichees(examen({ raisons: [{ code: "zzz" }] }), "Camille")).toEqual([]);

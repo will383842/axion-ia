@@ -118,11 +118,7 @@ export function ChoiceScreen({ step, selected, onSelect, onContinue }: ChoiceScr
                 className="sr-only"
               />
 
-              {option.emoji ? (
-                <span aria-hidden="true" className="shrink-0 text-xl leading-none">
-                  {option.emoji}
-                </span>
-              ) : null}
+              {/* Pas d'émoji : la charte (§ 11) n'en admet aucun comme visuel. */}
 
               <span className={cn("min-w-0", !compact && "flex-1")}>
                 <span

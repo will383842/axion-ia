@@ -252,6 +252,31 @@ async function main() {
         // Mesure d'effet J+21 / J+28 (P15, lot 4) : retour arrière seulement si `retour_auto`.
         mesureEffets: async (d) =>
           (await import("@/server/seo-pilotage/actions/mesure-tache")).tacheMesureEffets(d),
+        // F158 : volumes de recherche (étape de `bing-releve`), éteints par `BING_VOLUMES_ENABLED`.
+        volumesMotsCles: async ({ prisma }) => {
+          const [{ tacheVolumesMotsCles }, bing] = await Promise.all([
+            import("@/server/seo-pilotage/volumes-mots-cles/tache"),
+            import("@/server/content-gen/seo/bing-wmt-client"),
+          ]);
+          const r = await tacheVolumesMotsCles({
+            prisma,
+            lireKw: bing.bingWmtGetKeywordStats,
+            lireRequetesBing: async () => {
+              const l = await bing.bingWmtGetQueryStats();
+              return l === null ? null : l.map((x) => ({ cle: x.cle, impressions: x.impressions }));
+            },
+            pause: (ms) => new Promise((ok) => setTimeout(ok, ms)),
+            horloge: () => new Date(),
+          });
+          // Des nombres et des motifs fixes seulement.
+          if (r.issue === "fait") {
+            console.log(
+              `[seo-pilotage-worker] volumes-mots-cles : ${r.mesures} mesure(s), ${r.restants} restant(s), arrêt ${r.arret}`,
+            );
+            return { issue: "fait" };
+          }
+          return r;
+        },
         // R9 : maillage par lots tournants de 300 pages (plan complet, page lue avec son statut réel,
         // état dans ContentGenConfig), importé paresseusement. Éteint par `LIENS_PILOTAGE_ENABLED`.
         liensRotation: {

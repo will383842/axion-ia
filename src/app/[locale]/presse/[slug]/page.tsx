@@ -51,6 +51,7 @@ import {
 import { formatPressReleaseBody } from "@/server/press/format-body";
 import { communiqueIndexable, countWords, MIN_BODY_WORDS } from "@/server/press/indexabilite";
 import { fmtDate } from "@/lib/intl";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -102,6 +103,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const loc = locale as Locale;
   const release = await getPressReleaseBySlug(loc, slug);
   if (!release) return {};
+  // Refonte 2027 : mêmes URL et hreflang ; titre, description et robots de la fiche SEO.
+  if (await pageNouvelle("presse-communique", locale)) {
+    const { metaCommunique2027 } = await import("../_v2027/meta-communique-2027");
+    return avecApercu("presse-communique", await metaCommunique2027(release));
+  }
   const isFr = loc === "fr";
   // Communiqué déjà résolu dans la locale (plat) — plus de release.fr/.en.
   const copy = release;
@@ -155,6 +161,13 @@ export default async function PressReleaseDetailPage({ params }: Props) {
   const release = await getPressReleaseBySlug(loc, slug);
   if (!release) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps, MÊMES données. Un communiqué retiré (formes interdites) n'existe plus : 404.
+  if (await pageNouvelle("presse-communique", locale)) {
+    const { communiqueRetire } = await import("../_v2027/communique-2027");
+    if (communiqueRetire(release)) notFound();
+    const { CorpsCommunique2027 } = await import("../_v2027/CorpsCommunique");
+    return <CorpsCommunique2027 release={release} />;
+  }
   const isFr = loc === "fr";
   // Communiqué déjà résolu dans la locale (plat) — plus de release.fr/.en.
   const copy = release;

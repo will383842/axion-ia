@@ -11,12 +11,14 @@ const h = vi.hoisted(() => ({
   appMany: vi.fn(),
   accord: vi.fn(),
   accordMany: vi.fn(),
+  resMany: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     teamMember: { findFirst: h.tmFind, findMany: h.tmMany },
     apporteurReseau: { findUnique: h.app, findMany: h.appMany },
     apporteurPageProvisoireAccord: { findUnique: h.accord, findMany: h.accordMany },
+    apporteurResiliation: { findMany: h.resMany },
   },
 }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
@@ -51,6 +53,7 @@ beforeEach(() => {
   h.accordMany.mockResolvedValue([
     { apporteurId: "a1", retireAt: null, departementCode: "38", afficherVille: false },
   ]);
+  h.resMany.mockResolvedValue([]);
   h.tmFind.mockResolvedValue(LIGNE);
   h.app.mockResolvedValue({
     statut: "signe",
@@ -77,6 +80,31 @@ describe("lireFicheProvisoire : accord retiré, préavis (D9)", () => {
       effaceLe: null,
     });
     expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toBeNull();
+  });
+});
+
+describe("démission notifiée (D9) : la page est masquée même si le retrait immédiat a échoué", () => {
+  const DEMISSION = [{ apporteurId: "a1", initiative: "apporteur", executeeAt: null }];
+  it("lireFicheProvisoire : démission notifiée, dossier encore signé (resilieAt nul) → null", async () => {
+    h.resMany.mockResolvedValue(DEMISSION);
+    expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toBeNull();
+  });
+  it("listPointsProvisoires : démission notifiée → aucun point", async () => {
+    h.resMany.mockResolvedValue(DEMISSION);
+    h.tmMany.mockResolvedValue([
+      { ...LIGNE, category: "apporteur", citySlug: null, latitude: null, longitude: null },
+    ]);
+    h.appMany.mockResolvedValue([{ id: "a1", resilieAt: null }]);
+    expect(await listPointsProvisoires(MAINTENANT)).toEqual([]);
+  });
+  it("résiliation par la SOCIÉTÉ avec préavis : la page reste jusqu'à l'effet", async () => {
+    // La requête ne ramène que les démissions (initiative apporteur) : la société n'y figure pas.
+    h.resMany.mockResolvedValue([]);
+    expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).not.toBeNull();
+    expect(h.resMany.mock.calls[0]![0].where).toMatchObject({
+      initiative: "apporteur",
+      executeeAt: null,
+    });
   });
 });
 

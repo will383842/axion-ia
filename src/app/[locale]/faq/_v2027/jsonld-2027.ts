@@ -11,6 +11,7 @@ import { AI_ACT, CHEMIN_FAQ, DATE_MAJ_ISO, HUB, SLUG_AI_ACT } from "./contenu-20
 import {
   THEMES,
   questionsDuTheme,
+  resumeReponse,
   texteReponse,
   themeParSlug,
   type QuestionFaq2027,
@@ -57,7 +58,7 @@ export function jsonLdThematique(slug: string) {
       speakable: { selectors: SELECTEURS },
     }),
     buildFaqJsonLd({
-      items: questionsDuTheme(slug).map((q) => ({ question: q.q, answer: texteReponse(q) })),
+      items: questionsDuTheme(slug).map((q) => ({ question: q.q, answer: resumeReponse(q) })),
       dateModified: DATE_MAJ_ISO,
       speakable: false,
     }),
@@ -94,6 +95,7 @@ export function jsonLdAiAct() {
       name: AI_ACT.h1Texte,
       description: AI_ACT.descriptionMeta,
       dateModified: DATE_MAJ_ISO,
+      extra: { author: { "@id": `${SITE_URL}/#organization` } },
       breadcrumb: { "@id": `${url(chemin)}#breadcrumb` },
       speakable: { selectors: SELECTEURS },
       about: { "@type": "Legislation", name: AI_ACT.sourceNom, url: AI_ACT.sourceUrl },
@@ -101,7 +103,7 @@ export function jsonLdAiAct() {
     buildFaqJsonLd({
       items: AI_ACT.faq.map((f) => ({ question: f.q, answer: f.r })),
       authorId: `${SITE_URL}/#organization`,
-      dateModified: DATE_MAJ_ISO,
+      dateModified: AI_ACT.majIso,
       speakable: false,
     }),
   ];

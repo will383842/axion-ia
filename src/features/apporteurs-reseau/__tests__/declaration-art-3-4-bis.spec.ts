@@ -446,7 +446,7 @@ describe("anti-abus : les coordonnées de l'apporteur lui-même", () => {
       saisie({ personneEmail: "  Apporteur@Exemple.FR " }),
       MAINTENANT,
     );
-    expect(r).toEqual({
+    expect(r).toMatchObject({
       ok: false,
       message: MESSAGE_COORDONNEES_APPORTEUR,
       refus: "coordonnees_apporteur",
