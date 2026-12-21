@@ -392,7 +392,7 @@ export async function CorpsAccueil2027() {
                 Sinon, la journée est remboursée{" "}
                 <span className="nw">
                   <b>intégralement</b>.
-                  <Link className="ast" href="/fr/journee-ia#prix" prefetch={false}>
+                  <Link className="ast" href="/fr/journee-ia#conditions" prefetch={false}>
                     *<span className="sr"> : conditions de remboursement</span>
                   </Link>
                 </span>
