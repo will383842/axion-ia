@@ -19,7 +19,7 @@ describe("plafonds figés", () => {
     expect(FILE_RELECTURE_MAX).toBe(10);
     expect(PLAFOND_ROLE_USD).toEqual({
       chercheur: 0.15,
-      strateg: 0.6,
+      strateg: 0.9,
       collecteur: 1.0,
       redacteur: 0.9,
       expert: 0.6,

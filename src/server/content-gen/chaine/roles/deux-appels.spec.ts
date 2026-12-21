@@ -198,14 +198,15 @@ describe("rôle à outils + schéma : deux appels", () => {
 
   it("appel 1 hors end_turn : pas de second appel, avertissement, texte rendu tel quel", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    for (const arret of ["refusal", "max_tokens", "pause_turn"]) {
+    // `pause_turn` est repris (jusqu'à MAX_REPRISES_PAUSE) avant la mise en forme : cas à part.
+    for (const arret of ["refusal", "max_tokens"]) {
       const m = montage([recherche('{"faits":', [FAIT.url], { stop_reason: arret })]);
       const r = await m.appel(requete("collecteur", AVEC_OUTILS));
       expect(m.appeler).toHaveBeenCalledTimes(1);
       expect(r.arret).toBe(arret);
       expect(r.texte).toBe('{"faits":');
     }
-    expect(warn.mock.calls.map((c) => String(c[0])).join("\n")).toMatch(/pause_turn/);
+    expect(warn.mock.calls.map((c) => String(c[0])).join("\n")).toMatch(/max_tokens/);
     warn.mockRestore();
   });
 

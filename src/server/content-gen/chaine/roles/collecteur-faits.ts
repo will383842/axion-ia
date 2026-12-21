@@ -268,6 +268,7 @@ export async function collecterFaits(
         outils: ["web_search", "web_fetch"],
         maxRecherches: PLAFOND_RECHERCHES_COLLECTE,
         maxLectures: MAX_LECTURES_COLLECTE,
+        schemaJson: schemaJsonDe(sortieSchema),
       });
       noterPages(relance);
       // C44 : la relance n'a pas de seconde correction de JSON (une relance au plus).

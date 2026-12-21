@@ -68,7 +68,8 @@ export const MAX_REECRITURES_FORME = 0;
  */
 export const PLAFOND_ROLE_USD: Readonly<Record<RoleChaine, number>> = {
   chercheur: 0.15,
-  strateg: 0.6,
+  /** 0.9 : Opus, 12 000 jetons, outils + DEUX appels (C34) ≈ 0,77 $ au maximum ; 0,6 ne laissait passer aucun appel. */
+  strateg: 0.9,
   collecteur: 1.0,
   redacteur: 0.9,
   expert: 0.6,

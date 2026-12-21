@@ -281,29 +281,43 @@ export function creerAppelModeleChaine(
         );
       }
     };
-    const passe = async (p: {
-      messages: Array<Record<string, unknown>>;
-      avecOutils: boolean;
-      avecFormat: boolean;
-      system: string;
-      user: string;
-      frais: number;
-    }): Promise<{ reponse: ReponseMessages; coutUsd: number }> => {
-      const accord = await reserver(
-        {
-          jobId,
-          contentType,
-          role: "text",
-          systemPrompt: p.system,
-          userPrompt: p.user,
-          maxTokens: requete.maxTokens,
-          model: modele,
-        } as GenerationRequest,
-        roleBlogDeChaine(role),
-        new Date(),
-        p.frais,
-        role,
-      );
+    type Passe = {
+      reponse: ReponseMessages;
+      coutUsd: number;
+      entree: number;
+      sortie: number;
+    };
+    // `partage` : réservation DÉJÀ prise (deux appels d'un rôle à outils + schéma, réservés d'un bloc,
+    // frais d'outils comptés une fois). La passe n'en prend alors pas d'autre et ne solde pas : le
+    // solde du bloc est fait une fois, à la somme des passes.
+    const passe = async (
+      p: {
+        messages: Array<Record<string, unknown>>;
+        avecOutils: boolean;
+        avecFormat: boolean;
+        system: string;
+        user: string;
+        frais: number;
+      },
+      partage?: AccordBlogClaude,
+    ): Promise<Passe> => {
+      const accord =
+        partage ??
+        (await reserver(
+          {
+            jobId,
+            contentType,
+            role: "text",
+            systemPrompt: p.system,
+            userPrompt: p.user,
+            maxTokens: requete.maxTokens,
+            model: modele,
+          } as GenerationRequest,
+          roleBlogDeChaine(role),
+          new Date(),
+          p.frais,
+          role,
+        ));
 
       // Appel. Échec : réservation laissée au maximum, sauf clé absente (aucune requête partie).
       const corps = (avecFormat: boolean): Record<string, unknown> => ({
@@ -362,25 +376,29 @@ export function creerAppelModeleChaine(
       const cout =
         computeCost(modele, usage.input_tokens, usage.output_tokens, lecture, ecriture) +
         recherchesFacturees(rep) * PRIX_RECHERCHE_USD;
-      await solder(accord.reservation.id, cout, {
-        input: usage.input_tokens + lecture + ecriture,
-        output: usage.output_tokens,
-      });
-      return { reponse: rep, coutUsd: cout };
+      const entree = usage.input_tokens + lecture + ecriture;
+      if (partage === undefined) {
+        await solder(accord.reservation.id, cout, { input: entree, output: usage.output_tokens });
+      }
+      return { reponse: rep, coutUsd: cout, entree, sortie: usage.output_tokens };
     };
 
     // Un appel complet : un tour en pause (`pause_turn`, outils web) est repris, la réponse partielle
     // étant renvoyée au modèle, au plus MAX_REPRISES_PAUSE fois. Les pages lues et le texte de TOUTES
     // les passes comptent ; l'arrêt est celui de la dernière.
-    const appelComplet = async (p: {
-      avecOutils: boolean;
-      avecFormat: boolean;
-      system: string;
-      user: string;
-    }): Promise<{ reponse: ReponseMessages; coutUsd: number }> => {
+    const appelComplet = async (
+      p: {
+        avecOutils: boolean;
+        avecFormat: boolean;
+        system: string;
+        user: string;
+      },
+      partage?: AccordBlogClaude,
+    ): Promise<{ reponse: ReponseMessages; coutUsd: number; premiere: Passe }> => {
       const frais = p.avecOutils && outils.length > 0 ? fraisFixesOutilsUsd(modele, requete) : 0;
       const messages: Array<Record<string, unknown>> = [{ role: "user", content: p.user }];
-      let { reponse, coutUsd } = await passe({ ...p, messages, frais });
+      const premiere = await passe({ ...p, messages, frais }, partage);
+      let { reponse, coutUsd } = premiere;
       const blocs: Array<ReponseMessages["content"][number]> = [...reponse.content];
       for (
         let n = 0;
@@ -393,7 +411,7 @@ export function creerAppelModeleChaine(
         coutUsd += suite.coutUsd;
         blocs.push(...reponse.content);
       }
-      return { reponse: { ...reponse, content: blocs }, coutUsd };
+      return { reponse: { ...reponse, content: blocs }, coutUsd, premiere };
     };
 
     const deuxAppels = faitDeuxAppels(requete) && outils.length > 0;
@@ -402,42 +420,91 @@ export function creerAppelModeleChaine(
     let coutUsd = 0;
     let texteFinal: string | null = null; // texte déjà corrigé (appel 2 filtré), sinon texte de la réponse
     if (deuxAppels) {
-      // APPEL 1 : outils, SANS format.
-      const a1 = await appelComplet({
-        avecOutils: true,
-        avecFormat: false,
-        system: requete.system,
-        user: requete.user,
-      });
-      premiere = reponse = a1.reponse;
-      coutUsd = a1.coutUsd;
-      if (premiere.stop_reason === "end_turn") {
-        const texte1 = texteDe(premiere);
-        const urls = new Set(sourcesDeLaReponse(premiere).map((x) => normaliserUrl(x.url)));
-        const dejaValide = jsonValideDuRole(texte1, requete.schemaJson);
-        if (dejaValide !== null) {
-          // Le texte de l'appel 1 est DÉJÀ un JSON valide : pas de second appel (pas de double paiement).
-          texteFinal = JSON.stringify(garantirSources(role, dejaValide, urls));
-        } else {
-          // APPEL 2 : sans outil, AVEC format ; il met en forme, il n'invente rien.
-          const a2 = await appelComplet({
-            avecOutils: false,
-            avecFormat: true,
-            system: CONSIGNE_MISE_EN_FORME,
-            user: construireUserMiseEnForme(requete.system, texte1, sourcesDeLaReponse(premiere)),
-          });
-          reponse = a2.reponse;
-          coutUsd += a2.coutUsd;
-          if (reponse.stop_reason === "end_turn") {
-            const lu = jsonDuTexte(texteDe(reponse));
-            if (lu !== null) {
-              texteFinal = JSON.stringify(
-                garantirSources(role, normaliserEnums(lu, requete.schemaJson), urls),
-              );
+      // Les DEUX appels sont réservés d'avance, d'un bloc : frais fixes des outils comptés UNE fois,
+      // plus le coût maximal du 2e appel (même formule que `appelerRole`, `estimerCoutSecondAppel`).
+      const groupe = await reserver(
+        {
+          jobId,
+          contentType,
+          role: "text",
+          systemPrompt: requete.system,
+          userPrompt: requete.user,
+          maxTokens: requete.maxTokens,
+          model: modele,
+        } as GenerationRequest,
+        roleBlogDeChaine(role),
+        new Date(),
+        fraisFixesOutilsUsd(modele, requete) + estimerCoutSecondAppel(modele, requete),
+        role,
+      );
+      let coutGroupe = 0;
+      let entreeGroupe = 0;
+      let sortieGroupe = 0;
+      try {
+        // APPEL 1 : outils, SANS format.
+        const a1 = await appelComplet(
+          {
+            avecOutils: true,
+            avecFormat: false,
+            system: requete.system,
+            user: requete.user,
+          },
+          groupe,
+        );
+        coutGroupe = a1.premiere.coutUsd;
+        entreeGroupe = a1.premiere.entree;
+        sortieGroupe = a1.premiere.sortie;
+        premiere = reponse = a1.reponse;
+        coutUsd = a1.coutUsd;
+        if (premiere.stop_reason === "end_turn") {
+          const texte1 = texteDe(premiere);
+          const urls = new Set(sourcesDeLaReponse(premiere).map((x) => normaliserUrl(x.url)));
+          const dejaValide = jsonValideDuRole(texte1, requete.schemaJson);
+          if (dejaValide !== null) {
+            // Le texte de l'appel 1 est DÉJÀ un JSON valide : pas de second appel (pas de double paiement).
+            texteFinal = JSON.stringify(garantirSources(role, dejaValide, urls));
+          } else {
+            // APPEL 2 : sans outil, AVEC format ; il met en forme, il n'invente rien.
+            const a2 = await appelComplet(
+              {
+                avecOutils: false,
+                avecFormat: true,
+                system: CONSIGNE_MISE_EN_FORME,
+                user: construireUserMiseEnForme(
+                  requete.system,
+                  texte1,
+                  sourcesDeLaReponse(premiere),
+                ),
+              },
+              groupe,
+            );
+            coutGroupe += a2.premiere.coutUsd;
+            entreeGroupe += a2.premiere.entree;
+            sortieGroupe += a2.premiere.sortie;
+            reponse = a2.reponse;
+            coutUsd += a2.coutUsd;
+            if (reponse.stop_reason === "end_turn") {
+              const lu = jsonDuTexte(texteDe(reponse));
+              if (lu !== null) {
+                texteFinal = JSON.stringify(
+                  garantirSources(role, normaliserEnums(lu, requete.schemaJson), urls),
+                );
+              }
             }
           }
         }
+      } catch (err) {
+        // Clé absente : aucune requête partie, réservation soldée à 0. Autre échec : réservation
+        // laissée au maximum (on compte trop, jamais trop peu).
+        if (err instanceof FactCheckClaudeError && err.code === "cle_absente") {
+          await solder(groupe.reservation.id, 0, { input: 0, output: 0 });
+        }
+        throw err;
       }
+      await solder(groupe.reservation.id, coutGroupe, {
+        input: entreeGroupe,
+        output: sortieGroupe,
+      });
     } else {
       // Un seul appel : avec format s'il n'y a pas d'outil (relance sans format sur 400 de schéma).
       const a = await appelComplet({
