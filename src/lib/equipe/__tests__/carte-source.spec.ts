@@ -43,7 +43,7 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
 
 import { preparerCarte } from "@/components/equipe/carte-donnees";
 
-import { lireCarteCollaborateurs } from "../carte-source";
+import { lireCarteCollaborateurs, lireProvisoiresDuDepartement } from "../carte-source";
 
 const point = (p: Partial<PointCarteMembre> & { slug: string }): PointCarteMembre => ({
   firstName: p.slug.charAt(0).toUpperCase() + p.slug.slice(1),
@@ -104,6 +104,22 @@ describe("lireCarteCollaborateurs : source unique de la carte", () => {
       expect((await lireCarteCollaborateurs()).fiches.map((f) => f.slug)).toContain("prov");
       vi.setSystemTime(new Date(echeance.getTime() + 1000));
       expect((await lireCarteCollaborateurs()).fiches.map((f) => f.slug)).not.toContain("prov");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("lireProvisoiresDuDepartement : présente une seconde avant l'échéance, absente une seconde après", async () => {
+    const echeance = new Date("2027-03-16T09:00:00.000Z");
+    lecture.provisoires = [
+      point({ slug: "prov", departmentCode: "38", provisoireJusquau: echeance.toISOString() }),
+    ];
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(echeance.getTime() - 1000));
+      expect((await lireProvisoiresDuDepartement("38")).map((p) => p.slug)).toEqual(["prov"]);
+      vi.setSystemTime(new Date(echeance.getTime() + 1000));
+      expect(await lireProvisoiresDuDepartement("38")).toEqual([]);
     } finally {
       vi.useRealTimers();
     }

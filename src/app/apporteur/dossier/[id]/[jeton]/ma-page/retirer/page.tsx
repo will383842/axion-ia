@@ -66,7 +66,14 @@ export default async function RetirerMaPage({ params }: PageProps) {
   }
   const R = T.retrait;
   // Page provisoire seule (pas de vraie page en ligne) : pas de photo effacée, pas de demandes dans l'espace.
-  const texte = provisoire && vue.etat !== "en_ligne" ? R.texteProvisoire : R.texte;
+  const demandeEnCours =
+    vue.etat === "apercu_pret" || vue.etat === "apercu_repli" || vue.etat === "en_relecture";
+  const texte =
+    provisoire && vue.etat !== "en_ligne"
+      ? demandeEnCours
+        ? `${R.texteProvisoire} ${R.demandeAnnulee}`
+        : R.texteProvisoire
+      : R.texte;
   const demande = !provisoire && vue.etat !== "en_ligne";
   return (
     <EspaceCadre

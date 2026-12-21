@@ -190,6 +190,23 @@ describe("lireEquipeAccueil : pages provisoires sur la carte de l'accueil", () =
     expect(g.ville).toBe("Grenoble");
   });
 
+  it("la fin des 90 jours est relue à la lecture : présente avant l'échéance, absente après, jamais d'échéance dans la fiche", async () => {
+    const echeance = new Date("2027-03-16T09:00:00.000Z");
+    lecture.provisoires = [point({ slug: "prov", provisoireJusquau: echeance.toISOString() })];
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(echeance.getTime() - 1000));
+      const avant = await lireEquipeAccueil();
+      expect(avant.map((f) => f.slug)).toContain("prov");
+      expect(JSON.stringify(avant)).not.toContain("provisoireJusquau");
+      expect(JSON.stringify(avant)).not.toContain(echeance.toISOString());
+      vi.setSystemTime(new Date(echeance.getTime() + 1000));
+      expect((await lireEquipeAccueil()).map((f) => f.slug)).not.toContain("prov");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("sans doublon avec une fiche publiée du même slug", async () => {
     lecture.provisoires = [point({ slug: "alice" })];
     expect((await lireEquipeAccueil()).filter((f) => f.slug === "alice")).toHaveLength(1);
