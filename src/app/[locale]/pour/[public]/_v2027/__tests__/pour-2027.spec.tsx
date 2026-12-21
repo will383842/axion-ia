@@ -29,6 +29,7 @@ const lire = (f: string) => readFileSync(resolve(DOSSIER, f), "utf8");
 const texteDe = (html: string) =>
   html
     .replace(/<script[\s\S]*?<\/script>/g, " ")
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<svg[\s\S]*?<\/svg>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
