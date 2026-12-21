@@ -247,12 +247,19 @@ export function budgetPermetUnArticle(
   cout: number = COUT_ARTICLE_ESTIME_USD,
 ):
   | { readonly ok: true }
-  | { readonly ok: false; readonly raison: string; readonly illisible?: true } {
+  | {
+      readonly ok: false;
+      readonly raison: string;
+      readonly illisible?: true;
+      /** Quel plafond bloque (alerte C33) : le jour, le mois du blog, ou illisible. */
+      readonly cause: "jour" | "mois" | "illisible";
+    } {
   if (b === "non_applicable") return { ok: true };
   if (b === null || !Number.isFinite(b.resteJourUsd) || !Number.isFinite(b.resteMoisUsd)) {
     return {
       ok: false,
       illisible: true,
+      cause: "illisible",
       raison:
         "budget illisible : plafonds du jour, du mois ou de la réserve absents, base illisible ou fournisseur désactivé",
     };
@@ -260,12 +267,14 @@ export function budgetPermetUnArticle(
   if (b.resteJourUsd < cout) {
     return {
       ok: false,
+      cause: "jour",
       raison: `plafond du jour : ${Math.max(0, b.resteJourUsd).toFixed(2)} $ restants pour ${cout.toFixed(2)} $ estimés`,
     };
   }
   if (b.resteMoisUsd < cout) {
     return {
       ok: false,
+      cause: "mois",
       raison: `plafond du mois : ${Math.max(0, b.resteMoisUsd).toFixed(2)} $ restants pour ${cout.toFixed(2)} $ estimés`,
     };
   }

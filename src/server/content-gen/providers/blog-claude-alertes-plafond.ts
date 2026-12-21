@@ -53,6 +53,15 @@ function texte(
   return `Générateur : plafond Claude ${nom} atteint ${chiffres}, la génération reprend ${suite}`;
 }
 
+/** Clé Redis du marqueur d'un seuil (partagée avec les alertes C33 : un seul message par seuil). */
+export function clePlafondAlerte(
+  periode: PeriodePlafond,
+  seuil: SeuilPlafond,
+  maintenant: Date,
+): string {
+  return `blog-claude:plafond-alerte:${periode}:${seuil}:${clePeriode(periode, maintenant)}`;
+}
+
 /** @returns true si un message vient d'être envoyé. Ne lève jamais. */
 export async function alerterSeuilPlafond(p: {
   readonly periode: PeriodePlafond;
@@ -65,7 +74,7 @@ export async function alerterSeuilPlafond(p: {
     if (!(Number.isFinite(p.depenseUsd) && Number.isFinite(p.plafondUsd) && p.plafondUsd > 0)) {
       return false;
     }
-    const cle = `blog-claude:plafond-alerte:${p.periode}:${p.seuil}:${clePeriode(p.periode, p.maintenant ?? new Date())}`;
+    const cle = clePlafondAlerte(p.periode, p.seuil, p.maintenant ?? new Date());
     if (memoire.get(cle) === true) return false;
 
     try {

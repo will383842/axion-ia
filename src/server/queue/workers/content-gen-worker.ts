@@ -159,7 +159,11 @@ import {
   depenseDuJourParisUsd,
   plafondJourUsdEffectif,
 } from "@/server/content-gen/queue/plafond-jour";
-import { signalerBlocageJour, signalerSeuilJour } from "@/server/content-gen/alertes-budget";
+import {
+  leverBlocageJour,
+  signalerBlocageJour,
+  signalerSeuilJour,
+} from "@/server/content-gen/alertes-budget";
 import { reserverPlafondJour } from "@/server/content-gen/queue/reports-et-reservation";
 import { portReservationJourReel } from "@/server/content-gen/queue/reservation-jour-io";
 import { sweepNeedsReviewSansFiche } from "@/server/content-gen/recovery/backlog-recovery";
@@ -818,8 +822,11 @@ async function processJobInterne(
     );
     if (verdictJour.reserve) {
       reservationJourPosee = true;
-      // C33 — avertissement à 80 % (une fois par jour) ; ne change jamais la décision.
-      void signalerSeuilJour(plafondJourEffectif, () => depenseDuJourParisUsd());
+      // C33 — efface la bannière « bloqué » (si elle était affichée), puis avertit à 80 % (une fois
+      // par jour) ; ne change jamais la décision.
+      void leverBlocageJour()
+        .then(() => signalerSeuilJour(plafondJourEffectif, () => depenseDuJourParisUsd()))
+        .catch(() => undefined);
     } else {
       // C33 — dit tout de suite qu'un budget bloque (une alerte par jour et par budget).
       await signalerBlocageJour(verdictJour.motif, plafondJourEffectif, () =>

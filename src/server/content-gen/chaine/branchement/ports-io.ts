@@ -39,7 +39,7 @@ import type {
 } from "../orchestrateur";
 import type { EntreePorte, ResultatAppelPorte, SortiePorte } from "../contrat-porte";
 import type { ArticleRedige } from "../roles/redacteur";
-import { signalerBlocageJour } from "../../alertes-budget";
+import { leverBlocageJour, signalerBlocageJour } from "../../alertes-budget";
 import {
   depenseDuJourParisUsd,
   plafondJourUsdEffectif,
@@ -361,6 +361,8 @@ async function verifierAvantEcriture(): Promise<string | null> {
     );
     return jour.message;
   }
+  // C33 — le plafond du jour laisse passer : efface la bannière « bloqué » (sans écriture si absente).
+  await leverBlocageJour().catch(() => undefined);
   try {
     const vue = await lireVueCoupeCircuitIo();
     if (vue.interrupteurActif && vue.etat.etat === "ok" && vue.etat.valeur.actif) {

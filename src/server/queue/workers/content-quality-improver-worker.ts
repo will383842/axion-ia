@@ -12,7 +12,7 @@
  * pour identifier patterns de re-prompt utiles.
  */
 
-import { signalerBudget } from "@/server/content-gen/alertes-budget";
+import { leverBudget, signalerBudget } from "@/server/content-gen/alertes-budget";
 import { estEssaiPlan2027 } from "@/server/content-gen/plan-365/marqueur-essai";
 import { QUALITY_LOOP_DEFAUTS } from "@/server/content-gen/quality/reglages-boucle-defauts";
 import {
@@ -400,6 +400,8 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
     return;
   }
 
+  // C33 — sous le plafond : la bannière « bloqué » du mois s'efface (sans écriture si absente).
+  await leverBudget("boucle_qualite_mois").catch(() => undefined);
   if (monthSpentUsd >= settings.monthlyBudgetCapUsd * 0.8) {
     // C33 — avertissement à 80 % du plafond mensuel de la boucle (une fois par jour).
     await signalerBudget({

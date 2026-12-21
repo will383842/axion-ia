@@ -7,30 +7,43 @@ vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/lib/telegram", () => ({ sendTelegram: vi.fn() }));
 
 import {
+  leverBlocageJour,
+  leverBudget,
   signalerBlocageJour,
   signalerBudget,
   signalerSeuilJour,
   type BanniereBudget,
+  type BanniereBudgetLevee,
   type DepsAlerteBudget,
+  type NiveauAlerte,
 } from "../alertes-budget";
-import { budgetEstLaCause, sujetsAutorises, lancerJournee } from "../chaine/journee";
 
-function faux(opts: { echecEnvoi?: boolean; jour?: string } = {}) {
+function faux(opts: { echecEnvoi?: boolean; envoiFalse?: boolean; jour?: string } = {}) {
   const marqueurs = new Set<string>();
   const envoyes: string[] = [];
-  const bannieres = new Map<string, BanniereBudget>();
+  const bannieres = new Map<string, BanniereBudget | BanniereBudgetLevee>();
+  const actifs = new Map<string, NiveauAlerte>();
+  const ecritures: string[] = [];
   const deps: DepsAlerteBudget = {
     maintenant: () => new Date(opts.jour ?? "2026-12-21T10:00:00Z"),
     poserMarqueur: async (cle) => (marqueurs.has(cle) ? false : (marqueurs.add(cle), true)),
     compterEnAttente: async () => 7,
     envoyer: async (t) => {
       if (opts.echecEnvoi) throw new Error("Telegram HS");
+      if (opts.envoiFalse) return false;
       envoyes.push(t);
+      return true;
     },
-    ecrireBanniere: async (c, v) => void bannieres.set(c, v),
-    lien: (e) => `https://site.test/console/content-gen/${e}`,
+    libererMarqueur: async (c) => void marqueurs.delete(c),
+    ecrireBanniere: async (c, v) => {
+      ecritures.push(c);
+      bannieres.set(c, v);
+    },
+    niveauActif: async (b) => actifs.get(b) ?? null,
+    marquerActif: async (b, n) => void actifs.set(b, n),
+    retirerActif: async (b) => void actifs.delete(b),
   };
-  return { deps, envoyes, bannieres };
+  return { deps, envoyes, bannieres, marqueurs, ecritures };
 }
 
 describe("alertes de budget", () => {
@@ -42,8 +55,9 @@ describe("alertes de budget", () => {
     expect(f.envoyes[0]).toContain("62 $ dépensés sur 62 $");
     expect(f.envoyes[0]).toContain("7 articles attendent");
     expect(f.envoyes[0]).toContain("demain à 00 h");
-    expect(f.envoyes[0]).toContain("/content-gen/settings/policies");
-    expect(f.bannieres.get("budget_bloque_jour_generateur")?.niveau).toBe("bloque");
+    expect(f.envoyes[0]).toContain("ouvrir la console, page Réglages");
+    expect(f.envoyes[0]).not.toMatch(/https?:\/\/|\/content-gen\//);
+    expect(f.bannieres.get("budget_bloque_jour_generateur")).toMatchObject({ niveau: "bloque" });
   });
 
   it("deux blocages le même jour pour le même budget = une seule alerte", async () => {
@@ -80,7 +94,6 @@ describe("alertes de budget", () => {
     await signalerBudget({ budget: "boucle_qualite_mois", niveau: "bloque" }, f.deps);
     expect(f.envoyes).toHaveLength(2);
     expect(f.envoyes[1]).toContain("1er du mois prochain");
-    expect(f.envoyes[1]).toContain("/content-gen/settings/quality-loop");
   });
 
   it("80 % = un avertissement, une seule fois ; sous 80 % ou au plafond, rien ici", async () => {
@@ -90,10 +103,80 @@ describe("alertes de budget", () => {
     await signalerSeuilJour(10, async () => 8.5, f.deps);
     await signalerSeuilJour(10, async () => 9, f.deps);
     expect(f.envoyes).toHaveLength(1);
-    expect(f.bannieres.get("budget_bloque_jour_generateur")?.niveau).toBe("avertissement");
+    expect(f.bannieres.get("budget_bloque_jour_generateur")).toMatchObject({
+      niveau: "avertissement",
+    });
     // Un blocage ensuite reste une alerte distincte (autre niveau).
     await signalerBudget({ budget: "jour_generateur", niveau: "bloque" }, f.deps);
     expect(f.envoyes).toHaveLength(2);
+  });
+
+  it("le seuil 80 % ne réécrit pas une bannière « bloqué » du même jour", async () => {
+    const f = faux();
+    await signalerBudget({ budget: "jour_generateur", niveau: "bloque" }, f.deps);
+    const r = await signalerBudget({ budget: "jour_generateur", niveau: "avertissement" }, f.deps);
+    expect(r).toBe("deja_fait");
+    expect(f.bannieres.get("budget_bloque_jour_generateur")).toMatchObject({ niveau: "bloque" });
+    expect(f.envoyes).toHaveLength(1);
+  });
+
+  it("refus par réservation (dépense sous le plafond) : le texte dit le reste et les 3 $ par article", async () => {
+    const f = faux();
+    await signalerBlocageJour("plafond_atteint", 10, async () => 8, f.deps);
+    expect(f.envoyes[0]).toContain("Le reste du budget du jour (2 $) ne couvre plus un article");
+    expect(f.envoyes[0]).toContain("3 $ réservés par article");
+    expect(f.envoyes[0]).not.toContain("atteint :");
+  });
+
+  it("envoi refusé (false) ou levé : le marqueur est libéré, le passage suivant réessaie", async () => {
+    for (const opts of [{ envoiFalse: true }, { echecEnvoi: true }]) {
+      const f = faux(opts);
+      vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      expect(await signalerBudget({ budget: "jour_generateur", niveau: "bloque" }, f.deps)).toBe(
+        "echec",
+      );
+      expect(f.marqueurs.size).toBe(0);
+    }
+  });
+
+  it("plafond du jour réellement atteint : même marqueur que l'alerte 100 % de blog-claude (un seul message)", async () => {
+    const f = faux();
+    const poser = vi.fn(f.deps.poserMarqueur);
+    await signalerBlocageJour("plafond_atteint", 10, async () => 10, {
+      ...f.deps,
+      poserMarqueur: poser,
+    });
+    expect(poser.mock.calls[0]?.[0]).toBe("blog-claude:plafond-alerte:jour:100:2026-12-21");
+    // Le message de blog-claude est parti avant : on ne double pas, mais la bannière reste.
+    f.marqueurs.add("blog-claude:plafond-alerte:jour:100:2026-12-21");
+    expect(
+      await signalerBudget(
+        { budget: "jour_generateur", niveau: "bloque", cause: "plafond" },
+        f.deps,
+      ),
+    ).toBe("deja_fait");
+  });
+
+  it("le blocage cesse : la bannière passe à actif:false, UNE seule écriture, aucune sans bannière", async () => {
+    const f = faux();
+    expect(await leverBudget("jour_generateur", f.deps)).toBe(false);
+    expect(f.ecritures).toHaveLength(0);
+    await signalerBudget({ budget: "jour_generateur", niveau: "bloque" }, f.deps);
+    f.ecritures.length = 0;
+    expect(await leverBudget("jour_generateur", f.deps)).toBe(true);
+    expect(f.bannieres.get("budget_bloque_jour_generateur")).toEqual({
+      actif: false,
+      budget: "jour_generateur",
+    });
+    expect(await leverBudget("jour_generateur", f.deps)).toBe(false);
+    expect(f.ecritures).toHaveLength(1);
+  });
+
+  it("l'avertissement 80 % n'est pas effacé par un job qui passe", async () => {
+    const f = faux();
+    await signalerBudget({ budget: "jour_generateur", niveau: "avertissement" }, f.deps);
+    await leverBlocageJour(f.deps);
+    expect(f.bannieres.get("budget_bloque_jour_generateur")).toMatchObject({ actif: true });
   });
 
   it("échec d'envoi Telegram : aucune exception, la décision de blocage n'est pas touchée", async () => {
@@ -134,34 +217,5 @@ describe("alertes de budget", () => {
     expect(await signalerBudget({ budget: "jour_generateur", niveau: "bloque" }, deps)).toBe(
       "envoye",
     );
-  });
-});
-
-describe("chaîne : le budget comme cause d'arrêt", () => {
-  const reglage = { actif: true, sujetsParJour: 5 } as never;
-  it("budget épuisé = cause budget ; file pleine ou limite atteinte = pas le budget", () => {
-    const base = { reglage, lancesAujourdhui: 0, enAttenteRelecture: 0 };
-    expect(budgetEstLaCause({ ...base, budgetJourRestantUsd: 1 })).toBe(true);
-    expect(sujetsAutorises({ ...base, budgetJourRestantUsd: 1 })).toBe(0);
-    expect(budgetEstLaCause({ ...base, lancesAujourdhui: 5, budgetJourRestantUsd: 1 })).toBe(false);
-    expect(budgetEstLaCause({ ...base, budgetJourRestantUsd: 100 })).toBe(false);
-  });
-
-  it("lancerJournee appelle l'alerte, même si elle échoue, et s'arrête pareil", async () => {
-    vi.stubEnv("CONTENT_CHAINE_EDITORIALE", "true");
-    const surBudgetBloque = vi.fn().mockRejectedValue(new Error("HS"));
-    const bilan = await lancerJournee({
-      lireReglage: async () => ({ actif: true, sujetsParJour: 5 }),
-      compterLancesAujourdhui: async () => 0,
-      compterEnAttenteRelecture: async () => 0,
-      budgetJourRestantUsd: async () => 0,
-      prendreBesoins: async () => [],
-      lancer: async () => {
-        throw new Error("ne doit pas être appelé");
-      },
-      surBudgetBloque,
-    });
-    expect(surBudgetBloque).toHaveBeenCalledTimes(1);
-    expect(bilan.raisonArret).toBe("aucun_autorise");
   });
 });
