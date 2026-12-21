@@ -7,6 +7,7 @@ import { strategeBrief } from "../roles/strateg-brief";
 import {
   MARQUEUR_FACT_CHECK_CLAUDE,
   besoinDepuisSujetPlan365,
+  contextePlanDepuisSujet,
   liensInternesDuPlan,
   sortieDepuisContenu,
   sujetPlan365Sensible,
@@ -56,6 +57,18 @@ describe("besoinDepuisSujetPlan365", () => {
       sourcesOfficielles: ["Baromètre France Num 2026 (DGE)"],
       motCle: sujet().motCle,
     });
+  });
+
+  it("metaTitre du CSV présent : metaTitreImpose passe au contexte, tel quel", () => {
+    const c = contextePlanDepuisSujet(
+      sujet({ metaTitre: "Automatiser vos notes de frais sans saisie" }),
+    );
+    expect(c.metaTitreImpose).toBe("Automatiser vos notes de frais sans saisie");
+  });
+
+  it("metaTitre du CSV absent : metaTitreImpose est omis (clé absente)", () => {
+    const c = contextePlanDepuisSujet(sujet());
+    expect("metaTitreImpose" in c).toBe(false);
   });
 
   it("les quatre champs facultatifs absents donnent un contexte vide, jamais une erreur", () => {

@@ -702,12 +702,15 @@ function valider(
     return invalide("Le brief ne passe pas le schéma de brief existant.");
   }
 
+  // metaTitre du CSV : repris tel quel (jamais coupé, contrôlé en aval par titre-unique).
+  const metaTitreRetenu = e.contextePlan?.metaTitreImpose?.trim() || s.metaTitre?.trim() || null;
+
   const structure: StructureBrief = {
     versionStructure: 1,
     intention,
     gabaritCible: gabarit,
     h1,
-    ...(s.metaTitre?.trim() ? { metaTitre: s.metaTitre.trim() } : {}),
+    ...(metaTitreRetenu ? { metaTitre: metaTitreRetenu } : {}),
     lecteur: s.lecteur!,
     angleUnique: s.angleUnique!,
     lacunesConcurrents: s.lacunesConcurrents ?? [],

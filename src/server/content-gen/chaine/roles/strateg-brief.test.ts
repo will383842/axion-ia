@@ -1084,4 +1084,29 @@ describe("strategeBrief : metaTitre (règle de titre unique)", () => {
     expect(vus[0]).toContain("Automatiser vos notes de frais sans saisie");
     expect(vus[0]).toContain("tel quel dans metaTitre");
   });
+
+  it("metaTitreImpose du plan : repris tel quel dans la structure, même si le modèle en rend un autre", async () => {
+    const appel: AppelModele = async () => ({
+      texte: JSON.stringify(sortie({ metaTitre: "Un autre titre rédigé par le modèle" })),
+      coutUsd: 0.3,
+      sources,
+    });
+    const r = await strategeBrief(
+      entree({
+        besoin: { question: QUESTION, origine: "plan-editorial", reference: "plan365:v1:C001" },
+        contextePlan: {
+          angle: null,
+          longueurCible: null,
+          liensInternes: [],
+          sourcesOfficielles: [],
+          metaTitreImpose: "Automatiser vos notes de frais sans saisie",
+        },
+      }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret")
+      expect(r.structure.metaTitre).toBe("Automatiser vos notes de frais sans saisie");
+  });
 });
