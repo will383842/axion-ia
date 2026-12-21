@@ -100,7 +100,7 @@ export const REFONTE = {
     "porte-formateur": "ancienne",
     "porte-apporteur": "ancienne",
     // Espaces connectés et données personnelles (B4, toutes éteintes ; pages privées, noindex) :
-    portail: "nouvelle",
+    portail: "ancienne",
     "espace-ressources": "nouvelle",
     "verifier-attestation": "nouvelle",
     "questionnaire-client": "nouvelle",

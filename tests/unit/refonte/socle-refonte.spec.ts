@@ -118,7 +118,6 @@ describe("interrupteur", () => {
       "stack-ia",
       "stack-ia-outil",
       "cartographie",
-      "portail",
       "espace-ressources",
       "verifier-attestation",
       "questionnaire-client",

@@ -270,8 +270,8 @@ function ecrans(): Array<[string, string]> {
 }
 
 describe("interrupteur", () => {
-  it("la clé « portail » est posée et allumée", () => {
-    expect(REFONTE.pages.portail).toBe("nouvelle");
+  it("la clé « portail » est posée et éteinte", () => {
+    expect(REFONTE.pages.portail).toBe("ancienne");
   });
 
   it("chaque page branche le nouveau corps APRÈS pageNouvelle (ancien code gardé)", () => {
