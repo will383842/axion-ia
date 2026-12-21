@@ -3,7 +3,8 @@ import type { ApportMarque } from "../apports";
 import { verifierApport } from "../criteres/apport";
 
 const ap = (type: "A" | "C", html: string): ApportMarque => ({ type, html }) as ApportMarque;
-const ok = (type: "A" | "C", html: string) => verifierApport(ap(type, html), false, ["axion-ia.com"]);
+const ok = (type: "A" | "C", html: string) =>
+  verifierApport(ap(type, html), false, ["axion-ia.com"]);
 
 describe("B07 C : angle français", () => {
   it.each([
