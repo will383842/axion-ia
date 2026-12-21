@@ -28,10 +28,18 @@ describe("lireFicheDepartementAffichee", () => {
     lire.mockResolvedValue({ code: "38" });
     expect(await lireFicheDepartementAffichee("38")).toEqual({ code: "38" });
   });
+  it("normalise le code brut avant de lire la fiche", async () => {
+    actif.mockResolvedValue(true);
+    lire.mockImplementation(async (c: string) => ({ code: c }));
+    expect(await lireFicheDepartementAffichee("1")).toEqual({ code: "01" });
+    expect(await lireFicheDepartementAffichee("2a")).toEqual({ code: "2A" });
+    expect(await lireFicheDepartementAffichee(" 38")).toEqual({ code: "38" });
+  });
   it("code invalide, vide ou absent : null", async () => {
     actif.mockResolvedValue(true);
     expect(await lireFicheDepartementAffichee("99")).toBeNull();
     expect(await lireFicheDepartementAffichee("../x")).toBeNull();
+    expect(await lireFicheDepartementAffichee("")).toBeNull();
     expect(await lireFicheDepartementAffichee(null)).toBeNull();
   });
   it("panne : null, jamais d'exception", async () => {

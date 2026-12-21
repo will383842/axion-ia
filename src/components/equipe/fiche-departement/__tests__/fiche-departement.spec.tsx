@@ -85,6 +85,34 @@ describe("FicheDepartement", () => {
   });
 });
 
+describe("clés uniques", () => {
+  it("deux chiffres de même id et deux métiers de même libellé : tout est affiché, aucun avertissement", () => {
+    const erreur = vi.spyOn(console, "error").mockImplementation(() => {});
+    const c = fiche.chiffres[0]!;
+    const m = fiche.metiers[0]!;
+    const { container } = render(
+      <FicheDepartement
+        fiche={{
+          ...fiche,
+          chiffres: [c, { ...c, valeur: 5 }],
+          metiers: [m, { ...m }],
+          villes: [fiche.villes[0]!, { ...fiche.villes[0]! }],
+        }}
+      />,
+    );
+    expect(container.querySelectorAll("[data-fiche-chiffres] > li")).toHaveLength(2);
+    expect(container.querySelectorAll("[data-fiche-metiers] > li")).toHaveLength(2);
+    expect(container.querySelectorAll("[data-fiche-villes] > li")).toHaveLength(2);
+    expect(erreur).not.toHaveBeenCalled();
+    erreur.mockRestore();
+  });
+  it("l'intertitre des métiers ne promet pas de recrutement", () => {
+    const { container } = render(<FicheDepartement fiche={fiche} />);
+    expect(container.textContent).toContain("Les métiers du département");
+    expect(container.textContent).not.toContain("recrutent");
+  });
+});
+
 describe("FicheDepartementResume", () => {
   it("affiche 3 secteurs au plus, un lien, aucun chiffre ni source", () => {
     const { container } = render(<FicheDepartementResume fiche={fiche} nomDepartement="Isère" />);

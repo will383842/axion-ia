@@ -5,16 +5,18 @@
 
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { lireFichePubliee } from "@/server/equipe/fiche-departement/stockage";
+import { codeDepartementNormal } from "@/lib/equipe/departements-limitrophes";
 import { codeValide, type FicheDepartement } from "@/server/equipe/fiche-departement/schema";
 
 export async function lireFicheDepartementAffichee(
   code: string | null | undefined,
 ): Promise<FicheDepartement | null> {
-  if (!code || !codeValide(code)) return null;
+  const normal = codeDepartementNormal(code);
+  if (!normal || !codeValide(normal)) return null;
   if (process.env.DATABASE_URL?.includes("stub.invalid")) return null;
   try {
     if (!(await interrupteurEquipeActif(CLES_EQUIPE.fichesDepartementAffichage))) return null;
-    return await lireFichePubliee(code);
+    return await lireFichePubliee(normal);
   } catch {
     return null;
   }

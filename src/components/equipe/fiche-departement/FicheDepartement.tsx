@@ -72,8 +72,8 @@ export function FicheDepartement({ fiche }: { fiche: Fiche }) {
 
         {chiffres.length > 0 ? (
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-fiche-chiffres>
-            {chiffres.map((c) => (
-              <li key={c.id} className="bg-paper border-sand-deep rounded-2xl border p-5">
+            {chiffres.map((c, i) => (
+              <li key={`${c.id}-${i}`} className="bg-paper border-sand-deep rounded-2xl border p-5">
                 <p className="text-terracotta text-[clamp(2.25rem,8vw,3.5rem)] leading-[0.9] font-extrabold tracking-[-0.05em]">
                   {formatNombre.format(c.valeur)}
                   <span className="text-fg ml-1 text-base font-bold tracking-normal">
@@ -115,11 +115,11 @@ export function FicheDepartement({ fiche }: { fiche: Fiche }) {
 
         {metiers.length > 0 ? (
           <div className="mt-8">
-            <h3 className="text-fg text-lg font-bold">Les métiers qui recrutent</h3>
+            <h3 className="text-fg text-lg font-bold">Les métiers du département</h3>
             <ul className="mt-3 flex flex-wrap gap-2" data-fiche-metiers>
-              {metiers.map((m) => (
+              {metiers.map((m, i) => (
                 <li
-                  key={m.libelle}
+                  key={`${m.libelle}-${i}`}
                   className="bg-terracotta-soft text-fg inline-flex rounded-full px-4 py-2 text-sm font-semibold"
                 >
                   {m.libelle}
@@ -133,8 +133,8 @@ export function FicheDepartement({ fiche }: { fiche: Fiche }) {
           <div className="mt-8">
             <h3 className="text-fg text-lg font-bold">Les villes</h3>
             <ul className="mt-3 flex flex-wrap gap-2" data-fiche-villes>
-              {villes.map(({ nom, ville }) => (
-                <li key={nom}>
+              {villes.map(({ nom, ville }, i) => (
+                <li key={`${nom}-${i}`}>
                   {ville ? (
                     <Link
                       href={{
