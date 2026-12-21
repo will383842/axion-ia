@@ -490,13 +490,13 @@ function TranslationFields({
         </div>
         <div className="admin-field">
           <label htmlFor={`${prefix}_metaDescription`} className="admin-label">
-            Méta-description (max 160)
+            Méta-description (≤ 175)
           </label>
           <input
             id={`${prefix}_metaDescription`}
             name={`${prefix}_metaDescription`}
             type="text"
-            maxLength={160}
+            maxLength={175}
             defaultValue={initial?.metaDescription ?? ""}
             className="admin-input"
             disabled={disabled}

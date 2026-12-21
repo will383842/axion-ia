@@ -152,14 +152,14 @@ export function PublicationEditV2({ adminPrefix, article }: Props): React.ReactE
 
           <div className="admin-field">
             <label htmlFor="metaDescription" className="admin-label">
-              Meta description (≤ 160)
+              Meta description (≤ 175)
             </label>
             <textarea
               id="metaDescription"
               name="metaDescription"
               rows={2}
               defaultValue={t.metaDescription ?? ""}
-              maxLength={160}
+              maxLength={175}
               className="admin-input"
             />
           </div>

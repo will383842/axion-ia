@@ -145,16 +145,25 @@ describe("bornerMetaDescription", () => {
   const debut =
     "Vous tapez vos devis le soir après les visites ? Découvrez comment l'IA prépare un premier jet à partir de vos notes vocales";
 
-  it("coupe à la virgule de liaison quand la suite dépasse 160 caractères", () => {
-    const longue = `${debut}, et pourquoi l'usage passe avant l'outil.`;
-    expect(longue.length).toBeGreaterThan(160);
+  it("coupe à la virgule de liaison quand la suite dépasse 175 caractères", () => {
+    const longue = `${debut}, et pourquoi l'usage passe avant l'outil dans une petite entreprise du bâtiment.`;
+    expect(longue.length).toBeGreaterThan(175);
     expect(bornerMetaDescription(longue)).toBe(`${debut}.`);
   });
 
   it("préfère la dernière fin de phrase qui tient", () => {
-    expect(bornerMetaDescription(`${debut}. Un guide concret pour les artisans du bâtiment.`)).toBe(
-      `${debut}.`,
-    );
+    expect(
+      bornerMetaDescription(
+        `${debut}. Un guide concret pour les artisans du bâtiment et leurs équipes au quotidien.`,
+      ),
+    ).toBe(`${debut}.`);
+  });
+
+  it("ne raccourcit pas une méta déjà acceptée de 161 à 175 caractères", () => {
+    const m = `${debut}. Un guide concret pour les artisans du bâtiment.`;
+    expect(m.length).toBeGreaterThan(160);
+    expect(m.length).toBeLessThanOrEqual(175);
+    expect(bornerMetaDescription(m)).toBe(m);
   });
 
   it("laisse le texte conforme, et le texte sans coupe propre, inchangés", () => {

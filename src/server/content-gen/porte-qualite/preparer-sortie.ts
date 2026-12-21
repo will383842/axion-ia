@@ -193,9 +193,9 @@ export function bornerReponseDirecte(reponse: string): string {
  * (fin de phrase, sinon virgule suivie d'un mot de liaison). Aucune coupe propre : texte inchangé, la
  * porte le retient comme avant.
  */
-/** Bornes de la coupe propre (cible du générateur, plus étroite que la fourchette acceptée par la porte). */
+/** Bornes de la coupe propre (alignée sur la borne haute de la porte (110 à 175) : une méta déjà acceptée n’est jamais raccourcie). */
 const META_MIN = 120;
-const META_MAX = 160;
+const META_MAX = 175;
 
 export function bornerMetaDescription(meta: string): string {
   const entier = meta.trim();

@@ -278,6 +278,13 @@ function resolveLocalizedPath(path: string, locale: Locale): string {
 export const META_DESCRIPTION_MAX = 158;
 
 /**
+ * Plafond de la méta-description d'un ARTICLE DE BLOG (`/blog/<slug>`, `ogType: "article"`).
+ * La porte qualité accepte 110 à 175 caractères ; le rendu doit donc servir ces textes
+ * INTACTS. Les autres pages gardent `META_DESCRIPTION_MAX`.
+ */
+export const META_DESCRIPTION_ARTICLE_MAX = 175;
+
+/**
  * Borne une meta description à 158 caractères (anti-troncature SERP Google).
  * Coupe au dernier mot complet sous la limite + ellipse. Perfection 2026 :
  * démontre un contrôle éditorial et évite les « … » imposés par le moteur.
@@ -367,7 +374,7 @@ export function ensureArticleMetaDescription(
   const candidates = [md, (fallbacks.excerpt ?? "").trim(), (fallbacks.directAnswer ?? "").trim()];
   const acceptable = candidates.find((c) => c.length >= META_DESCRIPTION_MIN);
   const best = acceptable ?? candidates.reduce((a, b) => (b.length > a.length ? b : a), "");
-  return best ? truncateMetaDescription(best) : md;
+  return best ? truncateMetaDescription(best, META_DESCRIPTION_ARTICLE_MAX) : md;
 }
 
 /**
@@ -507,11 +514,16 @@ export async function buildProductMetadata({
   const enNorm = normalizePath(en);
   const pathNorm = normalizePath(path);
   // Perfection 2026 — description bornée 158 car (SERP/OG/Twitter cohérents).
-  const metaDescription = truncateMetaDescription(description);
+  // Articles de blog seulement : plafond 175 (méta acceptée par la porte, servie intacte).
+  const plafondDescription =
+    ogType === "article" && /^\/blog\/[^/]+$/.test(path)
+      ? META_DESCRIPTION_ARTICLE_MAX
+      : META_DESCRIPTION_MAX;
+  const metaDescription = truncateMetaDescription(description, plafondDescription);
   // Description de l'APERÇU. Bornée elle aussi : une surcharge trop longue
   // serait tronquée par les réseaux, autant le faire proprement chez nous.
   const ogDescriptionEffective = surcharge?.ogDescription?.trim()
-    ? truncateMetaDescription(surcharge.ogDescription.trim())
+    ? truncateMetaDescription(surcharge.ogDescription.trim(), plafondDescription)
     : metaDescription;
   const languages: Record<string, string> = {
     fr: `/fr${frNorm}`,

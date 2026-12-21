@@ -169,7 +169,7 @@ const translationSchema = z.object({
   bodyJson: tiptapJsonString,
   bodyText: z.string().optional(),
   metaTitle: z.string().max(70).optional(),
-  metaDescription: z.string().max(160).optional(),
+  metaDescription: z.string().max(175).optional(),
   ogImage: z.string().url().optional().or(z.literal("")),
 });
 
