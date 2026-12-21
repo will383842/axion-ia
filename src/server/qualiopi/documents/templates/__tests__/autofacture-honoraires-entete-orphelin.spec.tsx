@@ -7,7 +7,6 @@
  * Aucun montant ne change : le test relit aussi le total.
  */
 
-import React from "react";
 import { pdf } from "@react-pdf/renderer";
 import { describe, expect, it, vi } from "vitest";
 
@@ -39,9 +38,7 @@ const base: AutofactureData = {
 };
 
 async function pages(d: Partial<AutofactureData>): Promise<string[]> {
-  const stream = await pdf(
-    React.createElement(AutofactureHonorairesPdf, { data: { ...base, ...d } }),
-  ).toBuffer();
+  const stream = await pdf(<AutofactureHonorairesPdf data={{ ...base, ...d }} />).toBuffer();
   const morceaux: Buffer[] = [];
   await new Promise<void>((ok, ko) => {
     stream.on("data", (m: Buffer | Uint8Array) =>
