@@ -57,7 +57,8 @@ describe("photo-adresse", () => {
             version: "1a2b3c4d",
             largeur,
             format,
-            logo: true,
+            // La vignette carrée 256 n'a jamais de logo.
+            logo: largeur !== 256,
           });
         }
       }

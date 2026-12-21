@@ -36,6 +36,15 @@ export function accordPourPhoto(categoryAnswers: unknown): Accord {
 export const MARQUEUR_LOGO_ADRESSE = "l2";
 
 /**
+ * Le logo n'est incrusté que dans les grandes variantes 4/5 (1024 et 640), lues par Google Images et Bing
+ * Images. La vignette carrée 256 est affichée à 28, 64 et 200 px, ou recadrée dans une arche : le logo y
+ * serait coupé ou illisible, elle est donc toujours servie SANS logo.
+ */
+export function logoPourLargeur(largeur: LargeurAdressePhoto, avecLogo: boolean): boolean {
+  return avecLogo && largeur !== 256;
+}
+
+/**
  * Adresse publique de la photo. `avecLogo` = état de l'interrupteur `equipe.logo_photo`, lu UNE fois côté
  * serveur par l'appelant : allumé, l'adresse porte `l2` ; éteint (ou état inconnu), c'est l'adresse d'avant.
  */
@@ -45,7 +54,7 @@ export function adressePhoto(
   format: FormatAdressePhoto,
   avecLogo: boolean = false,
 ): string {
-  return avecLogo
+  return logoPourLargeur(largeur, avecLogo)
     ? `/equipe/photo/${e.slug}-${motPhoto(e.accord)}-axion-ia-${versionPhoto(e.jeton)}-${MARQUEUR_LOGO_ADRESSE}-${largeur}.${format}`
     : adressePhotoAncienne(e, largeur, format);
 }

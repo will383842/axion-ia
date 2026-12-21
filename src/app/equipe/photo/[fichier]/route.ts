@@ -11,6 +11,7 @@ import {
   accordPourPhoto,
   adressePhoto,
   analyserNomPhoto,
+  logoPourLargeur,
   motPhoto,
   versionPhoto,
 } from "@/lib/equipe/photo-adresse";
@@ -77,13 +78,14 @@ export async function GET(
       const accordM = accordPourPhoto(m.categoryAnswers);
       if (nom.mot !== motPhoto(accordM)) return NON_TROUVE();
       // État du logo lu UNE fois pour toute la requête (adresse, redirection, ETag, fichier servi).
-      const logoActif = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto);
+      const interrupteur = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto);
+      const logoActif = logoPourLargeur(nom.largeur, interrupteur);
       // Une seule adresse est servie selon l'état : allumé = `l2`, éteint = l'adresse d'avant. L'autre forme
       // redirige vers elle (mêmes largeur et format) : 301 vers `l2` (adresse durable), 302 vers l'ancienne
       // (provisoire, tant que l'interrupteur est éteint). Chaque cible est servie, jamais redirigée : aucune boucle.
       if (nom.logo !== logoActif) {
         return new Response(null, {
-          status: logoActif ? 301 : 302,
+          status: interrupteur ? 301 : 302,
           headers: {
             Location: adressePhoto(
               { slug: m.slug, accord: accordM, jeton },
@@ -132,7 +134,10 @@ export async function GET(
     if (!jeton || versionPhoto(jeton) !== nom.version) return NON_TROUVE();
     const accord = accordPourPhoto(apres.categoryAnswers);
     if (nom.mot !== motPhoto(accord)) return NON_TROUVE();
-    const logoApres = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto);
+    const logoApres = logoPourLargeur(
+      nom.largeur,
+      await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto),
+    );
     return new Response(null, {
       status: 301,
       headers: {
