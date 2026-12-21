@@ -239,3 +239,36 @@
   .p27 .pr-faits { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
   .p27 .pr-faits > li { flex: 0 0 80%; scroll-snap-align: start; }
 }
+
+/* Reprises de l'ancienne salle (allumage) : filtres, PDF, identité légale, porte-parole, étude, banque d'images, formulaire */
+.p27 .pr-filtres { display: grid; gap: var(--s-2); margin: 0 0 var(--s-3); padding: clamp(16px, 3vw, 24px); background: var(--color-paper); border: 1px solid var(--color-sand-deep); border-radius: var(--radius-card); }
+@media (min-width: 768px) { .p27 .pr-filtres { grid-template-columns: repeat(3, minmax(0, 1fr)); } .p27 .pr-filtres .pr-act { grid-column: 1 / -1; margin-top: 0; } }
+.p27 .pr-filtres label { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-weight: 700; font-size: var(--fs-small); }
+.p27 .pr-filtres select { min-height: 48px; width: 100%; padding: 0 12px; font: inherit; font-weight: 500; color: var(--color-fg); background: var(--color-paper); border: 2px solid var(--color-sand-deep); border-radius: 14px; }
+.p27 .pr-filtres button.p27-btn { cursor: pointer; border: 0; }
+.p27 .pr-com .pr-btn2 { min-height: 44px; }
+.p27 .pr-legal { display: grid; gap: 10px; margin: var(--s-3) 0 0; }
+@media (min-width: 768px) { .p27 .pr-legal { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.p27 .pr-legal > div { background: var(--color-paper); border: 1px solid var(--color-sand-deep); border-radius: 18px; padding: 14px 18px; min-width: 0; }
+.p27 .pr-legal dt { font-size: var(--fs-small); color: var(--color-fg-muted); font-weight: 700; }
+.p27 .pr-legal dd { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.p27 .pr-bio { margin: 0 0 var(--s-2); max-width: 62ch; }
+.p27 .pr-meta { margin: var(--s-2) 0 0; font-size: var(--fs-small); }
+.p27 .pr-meta b { display: block; margin-bottom: 6px; }
+.p27 .pr-lien-ext { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; color: var(--color-pep-safran); }
+.p27 .pr-chiffres { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: grid; gap: 14px; }
+@media (min-width: 768px) { .p27 .pr-chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .p27 .pr-chiffres { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.p27 .pr-chiffres li { display: flex; flex-direction: column; gap: 6px; background: var(--color-paper); border: 1px solid var(--color-sand-deep); border-top: 4px solid var(--color-terracotta); border-radius: 22px; padding: 20px; }
+.p27 .pr-chiffres b { font-size: clamp(2rem, 1.6rem + 2vw, 3rem); line-height: 1; color: var(--color-terracotta-deep); }
+.p27 .pr-carrousel { margin-top: var(--s-3); max-width: 100%; overflow: hidden; }
+.p27 .pr-docs { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.p27 .pr-docs li { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--color-paper); border: 1px solid var(--color-sand-deep); border-radius: 18px; padding: 14px 18px; }
+.p27 .pr-docs li > svg { width: 28px; height: 28px; flex: none; color: var(--color-terracotta); }
+.p27 .pr-docs li > span { flex: 1 1 200px; min-width: 0; }
+.p27 .pr-docs small { display: block; color: var(--color-fg-muted); font-size: var(--fs-small); }
+.p27 .pr-contact--clair .pr-mail { color: var(--color-terracotta-deep); }
+.p27 .pr-contact--clair .pr-puces li { border-color: var(--color-sand-deep); background: var(--color-paper); }
+.p27 .pr-contact--clair .pr-formulaire { border: 1px solid var(--color-sand-deep); }
+.p27 .p27-sec--mocha .pr-cond { color: var(--color-mocha-fg-muted); }
+.p27 .p27-sec--mocha .pr-formulaire .pr-cond { color: var(--color-fg-muted); }

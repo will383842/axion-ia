@@ -47,6 +47,7 @@ describe("interrupteur des pages", () => {
       "sites-web",
       "sites-web-gabarit",
       "contact",
+      "presse",
       "appel",
       "faq",
       "faq-thematique",

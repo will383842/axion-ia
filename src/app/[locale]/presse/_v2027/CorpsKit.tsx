@@ -27,6 +27,7 @@ import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
 import { PhotosFondateur2027 } from "./PhotosFondateur";
+import { DocumentsKit } from "./SectionsPlus";
 import {
   ACTIONS_HERO_KIT,
   APPEL_FINAL_KIT,
@@ -70,7 +71,7 @@ function Fleche() {
   return <ArrowRight className="pr-chev" aria-hidden="true" focusable="false" />;
 }
 
-export function CorpsKitMedia2027() {
+export async function CorpsKitMedia2027() {
   return (
     <CadrePage2027 cle={CLE_PAGE}>
       <FeuillePage2027 cle={CLE_PAGE} />
@@ -259,6 +260,8 @@ export function CorpsKitMedia2027() {
           })}
         </div>
       </Section>
+
+      {await DocumentsKit()}
 
       {/* 6. Banque d'images et retour à la salle de presse */}
       <Section fond="sable" id="banque-images" etiquette="t-img">
