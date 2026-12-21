@@ -93,6 +93,7 @@ export function Liste({
               {f.titre}
             </h3>
             <Meta fiche={f} maintenant={maintenant} />
+            {f.retenuePorte ? <p className="cc-relire-porte">{f.retenuePorte}</p> : null}
           </div>
           <div className="cc-act">
             <Link

@@ -34,6 +34,10 @@ export interface SujetPlan365 {
   readonly liensInternes?: ReadonlyArray<string>;
   /** Sources officielles à rechercher (libellés), pas des URL lues. */
   readonly sourcesOfficielles?: ReadonlyArray<string>;
+  /** Titre de page rédigé dans le CSV (colonne `meta_titre`, 38-45, sans la marque). Absent = rédigé par le stratège. */
+  readonly metaTitre?: string;
+  /** Fiches du catalogue des réalisations (colonne `realisation_ids`, 3 au plus). Absent = aucune. */
+  readonly realisationIds?: readonly string[];
 }
 
 /** Nom employé par la conception du branchement : le même type, ses quatre champs facultatifs inclus. */

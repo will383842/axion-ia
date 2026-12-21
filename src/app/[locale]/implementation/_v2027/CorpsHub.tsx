@@ -25,7 +25,7 @@ import {
   VisuelHero,
 } from "./ui-2027";
 
-/** Hub « Mise en place de l'IA » (v2027), ordre de la maquette du 19/12. Serveur seulement, sans JavaScript client. */
+/** Hub « Mise en place de l'IA » (v2027), ordre de la maquette du 19/12. Serveur seulement, sans JavaScript client. */
 export function CorpsHub2027() {
   const ded = deductionHub();
   return (

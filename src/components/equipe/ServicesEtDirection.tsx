@@ -10,9 +10,9 @@ import type { ContenuV2 } from "@/lib/equipe/contenu";
 import { BasculeMobile, Fleche, Ill, SectionPersonne } from "./SectionPersonne";
 import { avecMarque } from "./marque";
 
-/** Phrase de la carte « La Journée IA » : le résultat d'abord. */
+/** Phrase de la carte « La Journée IA » : le résultat d'abord (court : le détail est sur la page de l'offre). */
 const PHRASE_JOURNEE =
-  "Une journée dans votre entreprise pour repérer, avec vous, les tâches que l'IA peut alléger, et repartir avec un plan d'action.";
+  "Une journée chez vous pour repérer les tâches que l'IA peut alléger, et repartir avec un plan d'action.";
 
 /** Les quatre temps de la Journée IA, sans heure affichée (le rapport chiffré vient après la journée). */
 const PASTILLES_JOURNEE: ReadonlyArray<{ moment: string; texte: string }> = [
@@ -27,10 +27,11 @@ const ATTESTATION_JOURNEE = "Une attestation de formation nominative par personn
 
 /**
  * Le Bras droit IA, en dur : `src/content/bras-droit-ia.ts` parle encore de gratuité et de durée,
- * ce que les pages publiques n'affichent pas. Ne pas importer ce texte ici.
+ * ce que les pages publiques n'affichent pas. Ne pas importer ce texte ici. Court : le détail est sur la page
+ * de la Journée IA (lien du bloc).
  */
 const LIGNE_BRAS_DROIT =
-  "Le Bras droit IA, votre assistant intelligent, est mis à votre disposition dès que vous êtes client : des heures gagnées chaque semaine, plus de productivité, plus de rentabilité.";
+  "Le Bras droit IA, votre assistant intelligent, est à votre disposition dès que vous êtes client.";
 
 /**
  * Cartes de service, dans l'ordre d'affichage : intégrer, transformer, coacher, et la formation en

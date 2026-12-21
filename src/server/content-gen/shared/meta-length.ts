@@ -1,7 +1,8 @@
 /**
  * SSOT des contraintes de longueur SEO/AEO des métadonnées générées (P0 qualité
  * 2026-06-25). L'audit a constaté un pattern « metaTitle/metaDescription/
- * directAnswer chroniquement trop courts » : metaTitle 33-50 car (cible 50-60),
+ * directAnswer chroniquement trop courts » : metaTitle 33-50 car, metaTitle
+ * désormais de 38 à 45 car (règle titre unique, 21/12 : source `titre-unique.ts`),
  * metaDescription 107-144 car (cible 140-160), directAnswer 24-31 mots (cible
  * 40-80).
  *
@@ -19,22 +20,20 @@
  * Ne change AUCUN schéma de sortie : c'est purement éditorial + garde-fou.
  */
 
+import { LONGUEUR_TITRE } from "./titre-unique";
+
 /** Seuils canoniques (caractères pour les titres/descriptions, mots pour les réponses). */
 export const META_LENGTH = {
   /** metaTitle, sans la marque (la page l'ajoute : 60 car. au total en SERP). */
-  metaTitle: { min: 40, max: 49 },
+  metaTitle: LONGUEUR_TITRE.metaTitle,
   /** metaDescription : fourchette anti-troncature SERP. */
   metaDescription: { min: 140, max: 160 },
   /** directAnswer (réponse directe AEO citable) : en MOTS. */
   directAnswerWords: { min: 40, max: 60 },
 } as const;
 
-/**
- * Bloc de directive metaTitle prêt à interpoler dans un prompt generator.
- * Insiste sur le PLANCHER (40 car) autant que sur le plafond (49 car) — c'est le
- * plancher qui manquait et produisait des titres trop courts.
- */
-export const META_TITLE_RULE = `"metaTitle" : OBLIGATOIREMENT entre ${META_LENGTH.metaTitle.min} et ${META_LENGTH.metaTitle.max} caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute). NE JAMAIS descendre sous ${META_LENGTH.metaTitle.min} caractères : si trop court, ajoute une précision utile (bénéfice, secteur, « pour TPE/PME »…), JAMAIS de remplissage creux. Mot-clé principal au tout début. NE PAS dépasser ${META_LENGTH.metaTitle.max} caractères.`;
+/** Consigne metaTitle : définie dans `titre-unique.ts` (source unique), réexportée ici. */
+export { META_TITLE_RULE } from "./titre-unique";
 
 /**
  * Bloc de directive metaDescription prêt à interpoler. Plancher 140 car explicite.

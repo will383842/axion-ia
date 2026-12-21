@@ -482,7 +482,7 @@ AUTORISÉ — ces formulations factuelles sans lien implicite :
 Règle simple : tu PEUX nommer ces entités UNIQUEMENT comme contexte géographique/sectoriel, JAMAIS comme partenaires/clients d'Axion-IA. Si tu ne sais pas comment formuler sans ambiguïté, NE LES MENTIONNE PAS.
 
 Doctrine v2.5 stricte :
-- Axion-IA-centric ≥ 95 % (méthodologie + cas concrets + 5 services)
+- Axion-IA-centric ≥ 95 % (méthodologie + exemples chiffrés présentés comme des simulations + 5 services)
 - ≤ 5 % données INSEE (mention contextuelle, pas exhaustive)
 - Anti-doorway HCU 2024 : angle UNIQUE par ville (utiliser ≥ 2 noms propres du KB dans chaque champ texte long)
 - Positionnement : "cabinet IA opérationnel" ("agence" / "organisme de formation" autorisés — décision 2026-07-12)

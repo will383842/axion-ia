@@ -40,6 +40,7 @@ import { depenseDuMois, refusDemande } from "@/server/content-gen/quality/demand
 import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
 import type { ResultatAction } from "./_roles";
+import { porteABlancPourFiche } from "@/server/content-gen/porte-qualite-a-blanc-io";
 import {
   compterPubliesAujourdhuiBrut,
   lirePlafondSecuriteJour,
@@ -404,6 +405,9 @@ export async function approveReview(
   if (sousSeuil) return { ok: false, message: sousSeuil };
   const enReecriture = await refusReecriture(id);
   if (enReecriture) return { ok: false, message: enReecriture };
+  // Porte qualité jouée à blanc : une approbation que le worker retiendrait d'avance est refusée ici.
+  const porte = await porteABlancPourFiche(id);
+  if (porte.retenue) return { ok: false, message: porte.message };
   const seuilBoucle = await lireSeuilBoucle();
   // P1-C fix audit 2026-05-15 — `updateMany` atomique avec status='pending'
   // évite l'override d'une review déjà-approuvée par un autre admin (race).
@@ -559,6 +563,9 @@ export async function approveReviewMalgreReserves(
     if (review.status !== "pending") return ficheDejaTraitee();
     const enReecriture = await refusReecriture(id);
     if (enReecriture) return { ok: false, message: enReecriture };
+    // Le worker rejoue la porte même après une dérogation : refus ici, avant toute écriture.
+    const porte = await porteABlancPourFiche(id);
+    if (porte.retenue) return { ok: false, message: porte.message };
     const maintenant = new Date();
     // Tout est relu et décidé DANS la transaction, sur la sortie fraîche du job : une vérification
     // terminée entre l'affichage et l'envoi annule la demande, et seule la clé du marqueur est ajoutée.
@@ -728,6 +735,9 @@ export async function approveReviewMalgreScore(
     if (review.status !== "pending") return ficheDejaTraitee();
     const enReecriture = await refusReecriture(id);
     if (enReecriture) return { ok: false, message: enReecriture };
+    // Le worker rejoue la porte même après un forçage de la note : refus ici, avant toute écriture.
+    const porte = await porteABlancPourFiche(id);
+    if (porte.retenue) return { ok: false, message: porte.message };
 
     // Lectures hors transaction (réglages, dernier verdict de la porte, plafond du jour). Illisible = refus.
     let seuilMin: number;
@@ -974,7 +984,8 @@ export async function bulkApproveReviews(
               inputPayload: r.job.inputPayload,
               campaignName: r.job.campaign?.name ?? null,
             }));
-        if (ecarte) ecartees++;
+        // Porte qualité à blanc : une fiche que le worker retiendrait n'est jamais approuvée en masse.
+        if (ecarte || (await porteABlancPourFiche(r.id)).retenue) ecartees++;
         else candidates.push(r);
       }
       if (page.length < limit) break;
@@ -1537,6 +1548,9 @@ export async function promoteToTier1(id: string): Promise<ResultatAction> {
     if (sousSeuil) return { ok: false, message: sousSeuil };
     const enReecriture = await refusReecriture(id);
     if (enReecriture) return { ok: false, message: enReecriture };
+    // Le worker de publication rejoue la porte : une promotion qu'il retiendrait est refusée ici.
+    const porte = await porteABlancPourFiche(id);
+    if (porte.retenue) return { ok: false, message: porte.message };
     const seuilBoucle = await lireSeuilBoucle();
     const reviewedAt = new Date();
     // Fiche ET job dans UNE transaction : pas de fiche « promue » au job resté en relecture.

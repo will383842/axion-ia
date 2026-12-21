@@ -17,6 +17,11 @@
  * - slug dérivé du titre fourni si le LLM diverge
  */
 
+import {
+  REGLE_TITRES_PROMPT,
+  consigneCorrectionTitres,
+  decrireDefautsTitres,
+} from "../shared/titre-unique";
 import { taillePourPrompt } from "@/server/content-gen/brand/positionnement";
 import { generate as routerGenerate } from "../providers/provider-router";
 import { coutErreurTronquee, estSortieJsonTronquee } from "../providers/IProvider";
@@ -35,7 +40,6 @@ import {
   articlePageSeoDefaults,
   qualityFromScores,
   appendSourcesSection,
-  clampTitle,
 } from "../quality/article-quality";
 import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
@@ -117,8 +121,8 @@ Tu prépares le PLAN d'un article de blog FR optimisé SEO/AEO 2026 (le corps se
 - 100 % centré Axion-IA, ancré sur les « Sources internes Axion-IA » fournies (faits KB). Rien d'inventé : ni cas client fictif, ni chiffre non sourcé. ${EXCEPTION_EXEMPLE_HEURES}
 - INTERDIT : angle purement définitionnel. L'angle est TOUJOURS ce qu'Axion-IA fait concrètement.
 - 0 prix en dur, 0 délai chiffré, 0 numéro de téléphone (uniquement contact@axion-ia.com). ${EXCEPTION_EXEMPLE_HEURES}
-- "title" (le H1 affiché) : reproduis EXACTEMENT le titre fourni, sans le modifier ni le tronquer.
-- "metaTitle" : OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute), keyword principal au tout début. NE JAMAIS descendre sous 40 caractères : si trop court, ajoute une précision utile (bénéfice, secteur, métier visé…). NE PAS dépasser 49.
+${REGLE_TITRES_PROMPT}
+- Exception : le "title" est IMPOSÉ par l'utilisateur. Reproduis-le EXACTEMENT, sans le modifier ni le tronquer : il prime sur la longueur du H1 ci-dessus ; seul le metaTitle est rédigé.
 - "metaDescription" : OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + keyword naturel. NE JAMAIS descendre sous 140 caractères : développe jusqu'à atteindre la fourchette. NE PAS dépasser 160.
 - "directAnswer" : OBLIGATOIREMENT **40 à 60 mots** (ni moins, ni plus), réponse autonome et complète au mot-clé, citable seule par une IA (AI Overview / vocal). NE JAMAIS répondre en moins de 40 mots : ajoute le « comment » / « pourquoi » concret jusqu'au plancher.
 - "faq" : 8 questions People-Also-Ask réelles — chaque réponse answer-first : 1ʳᵉ phrase = réponse directe ≤ 25 mots, puis 1-2 phrases ; 40-55 mots au total.
@@ -257,6 +261,7 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}${equipeEditorialeActiv
 
     let plan: PlanParsed | null = null;
     let dernierPlanTronque = false;
+    let defautsTitres: string[] = [];
     for (let planAttempt = 0; planAttempt < 2 && !plan; planAttempt++) {
       let planResult: Awaited<ReturnType<typeof routerGenerate>>;
       try {
@@ -272,7 +277,7 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}${equipeEditorialeActiv
             userPrompt:
               planAttempt === 0
                 ? planUserPrompt
-                : `${planUserPrompt}\n\n## Correction\nLe "metaTitle" DOIT couvrir le mot-clé du titre "${safeTitle}" (40 à 49 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).`,
+                : `${planUserPrompt}\n\n## Correction\nLe "metaTitle" DOIT couvrir le mot-clé du titre "${safeTitle}" (38 à 45 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).${consigneCorrectionTitres(defautsTitres)}`,
             maxTokens: jetonsDuSecondEssai(
               interrupteurBlogClaude() ? MAX_TOKENS_PLAN_CLAUDE : 2600,
               planAttempt > 0 && dernierPlanTronque,
@@ -317,7 +322,8 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}${equipeEditorialeActiv
       // via keywordPresentInText (remplace les sous-chaînes fragiles `.includes`).
       const mt = (candidate.metaTitle ?? "").trim();
       const mtOk = mt.length >= 15 && keywordPresentInText(mandatoryTitle, mt);
-      if (mtOk || planAttempt === 1) plan = candidate;
+      defautsTitres = decrireDefautsTitres(candidate, { motCle: mandatoryTitle, h1Impose: true });
+      if ((mtOk && defautsTitres.length === 0) || planAttempt === 1) plan = candidate;
     }
     if (!plan) {
       // Chemin Claude : deux plans tronqués payés — un rejeu BullMQ en repayerait deux de plus.
@@ -336,8 +342,6 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}${equipeEditorialeActiv
     const titreRetenu = reecritureAvecConsigne
       ? (plan.title ?? "").trim() || ancienTitreRedige
       : mandatoryTitle;
-    // Consigne ignorée au 2e essai : on borne quand même le méta-titre.
-    if (plan.metaTitle) plan.metaTitle = clampTitle(plan.metaTitle, 49);
     await logStep(
       input.jobId,
       "plan_generated",

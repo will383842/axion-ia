@@ -18,7 +18,7 @@ export const ENTREES_2027 = [
     appui: "Le vocabulaire de l’IA, en clair",
     n: String(ALL_GLOSSARY_TERMS_EXTENDED.length),
     unite: "mots expliqués",
-    teinte: "gr-t-safran",
+    teinte: "gr-tt-safran",
     picto: "abc",
   },
   {
@@ -27,7 +27,7 @@ export const ENTREES_2027 = [
     appui: "Les questions que posent les dirigeants",
     n: String(FAQ_GLOBAL.length),
     unite: "réponses courtes",
-    teinte: "gr-t-brique",
+    teinte: "gr-tt-brique",
     picto: "aide",
   },
   {
@@ -36,7 +36,7 @@ export const ENTREES_2027 = [
     appui: "Le Baromètre de l’IA, avec ses sources",
     n: String(SOURCES.length),
     unite: "sources publiques",
-    teinte: "gr-t-mocha",
+    teinte: "gr-tt-mocha",
     picto: "courbe",
   },
 ] as const;
@@ -47,7 +47,10 @@ export function chiffresBande() {
   const an0 = EVOLUTION.entetes[1] ?? "";
   const an1 = EVOLUTION.entetes[EVOLUTION.entetes.length - 1] ?? "";
   const derniere = (l: readonly string[] | undefined) => l?.[l.length - 1] ?? "";
-  const nom = (l: readonly string[] | undefined) => (l?.[0] ?? "").replace(/^(PME|TPE)\s*/, "");
+  const nom = (l: readonly string[] | undefined) => {
+    const m = /\(([^)]*)\)/.exec(l?.[0] ?? "");
+    return m ? `de ${m[1]}` : "";
+  };
   return [
     {
       valeur: CHIFFRES_CLES[0]?.valeur ?? "",
@@ -66,31 +69,31 @@ export const TOUTES_2027: ReadonlyArray<{
   picto: NomPicto2027;
   nb?: string;
 }> = [
-  { href: "/fr/guide-ia", titre: "Guide IA entreprise", teinte: "gr-t-safran", picto: "livre" },
-  { href: "/fr/roi", titre: "Simulateur de gains", teinte: "gr-t-peche", picto: "calcul" },
-  { href: "/fr/secteurs", titre: "L’IA par secteur", teinte: "gr-t-sable", picto: "grille" },
+  { href: "/fr/guide-ia", titre: "Guide IA entreprise", teinte: "gr-tt-safran", picto: "livre" },
+  { href: "/fr/roi", titre: "Simulateur de gains", teinte: "gr-tt-peche", picto: "calcul" },
+  { href: "/fr/secteurs", titre: "L’IA par secteur", teinte: "gr-tt-sable", picto: "grille" },
   {
     href: "/fr/faq",
     titre: "Questions fréquentes",
-    teinte: "gr-t-brique",
+    teinte: "gr-tt-brique",
     picto: "aide",
     nb: `${FAQ_GLOBAL.length} réponses`,
   },
   {
     href: "/fr/faq/ai-act-2026",
     titre: "AI Act : former vos équipes (article 4)",
-    teinte: "gr-t-mocha",
+    teinte: "gr-tt-mocha",
     picto: "balance",
   },
-  { href: "/fr/blog", titre: "Blog", teinte: "gr-t-peche", picto: "plume" },
+  { href: "/fr/blog", titre: "Blog", teinte: "gr-tt-peche", picto: "plume" },
   {
     href: "/fr/glossaire",
     titre: "Glossaire",
-    teinte: "gr-t-safran",
+    teinte: "gr-tt-safran",
     picto: "abc",
     nb: `${ALL_GLOSSARY_TERMS_EXTENDED.length} mots`,
   },
-  { href: "/fr/comparaisons", titre: "Comparatifs", teinte: "gr-t-sable", picto: "courbe" },
-  { href: "/fr/observatoire-ia", titre: "Observatoire IA", teinte: "gr-t-encre", picto: "globe" },
-  { href: "/fr/presse", titre: "Presse", teinte: "gr-t-prune", picto: "courrier" },
+  { href: "/fr/comparaisons", titre: "Comparatifs", teinte: "gr-tt-sable", picto: "courbe" },
+  { href: "/fr/observatoire-ia", titre: "Observatoire IA", teinte: "gr-tt-encre", picto: "globe" },
+  { href: "/fr/presse", titre: "Presse", teinte: "gr-tt-prune", picto: "courrier" },
 ];

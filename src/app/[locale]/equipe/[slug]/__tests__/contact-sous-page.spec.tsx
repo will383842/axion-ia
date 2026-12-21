@@ -180,7 +180,7 @@ describe("sous-page de contact [E1b]", () => {
       "Pas de SIRET ? Le nom de l&#x27;entreprise suffit.",
       "E-mail",
       "Téléphone (facultatif)",
-      "Je souhaite, si possible, être rappelée par Marie",
+      "J&#x27;accepte d&#x27;être rappelé(e) par Marie ou par Axion-IA.com au sujet de cette demande.",
       "Votre message",
       "politique de confidentialité",
       "Envoyer à Axion-IA.com",
@@ -211,7 +211,7 @@ describe("sous-page de contact [E1b]", () => {
     });
     const m = renderToStaticMarkup(await SousPage({ params: params() }));
     expect(m).toContain("Quelques lignes suffisent. Votre message arrive");
-    expect(m).toContain("être rappelé par Marie");
+    expect(m).toContain("être rappelé(e) par Marie");
     resoudre.mockResolvedValue({ type: "membre", membre: membre({ categoryAnswers: null }) });
     const n = renderToStaticMarkup(await SousPage({ params: params() }));
     expect(n).toContain("Quelques lignes suffisent. Votre message arrive");

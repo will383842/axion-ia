@@ -264,12 +264,6 @@
       "group": "content"
     },
     {
-      "href": "/fr/p/contenus",
-      "label": "Console contenus",
-      "icon": "Rocket",
-      "group": "content"
-    },
-    {
       "href": "/fr/p/barometre-questionnaire",
       "label": "Questionnaire Baromètre 2027",
       "icon": "ClipboardCheck",
@@ -1405,12 +1399,6 @@
       "href": "/fr/p/connaissances",
       "label": "Connaissances",
       "icon": "BookOpenText",
-      "group": "content"
-    },
-    {
-      "href": "/fr/p/contenus",
-      "label": "Console contenus",
-      "icon": "Rocket",
       "group": "content"
     },
     {

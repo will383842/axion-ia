@@ -28,6 +28,7 @@ import { LiensCommerciaux } from "@/components/sections/LiensCommerciaux";
 import { QualiopiContentBadge } from "@/components/qualiopi/QualiopiContentBadge";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
 import { AnswerCard } from "@/components/marketing/AnswerCard";
+import { reponseDejaDansCorps } from "@/lib/blog/reponse-directe-doublon";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { AuthorByline } from "@/components/knowledge/public/AuthorByline";
 import { resoudreImagePartageArticle } from "@/lib/seo/og-image-article";
@@ -66,7 +67,7 @@ import {
   photoAffichable,
   urlUnsplashLargeur,
 } from "@/lib/images/photo-unsplash";
-import { ArticleFaq } from "@/components/content-gen/ArticleFaq";
+import { ArticleFaq, itemsPourJsonLd } from "@/components/content-gen/ArticleFaq";
 import { ArticleSources, aDesSourcesAffichables } from "@/components/content-gen/ArticleSources";
 import { ArticleKeyTakeaway } from "@/components/content-gen/ArticleKeyTakeaway";
 import { ArticleExpertQuote } from "@/components/content-gen/ArticleExpertQuote";
@@ -586,6 +587,9 @@ export default async function BlogArticle({ params }: Props) {
     view.directAnswer ??
     deriveTldr(view.excerpt === view.metaDescription ? null : view.excerpt, view.body);
   const tldrText = rawTldr ? collapsePriceProseDuplicates(resolvePriceTokens(rawTldr, loc)) : null;
+  // La réponse directe est déjà le premier <p> du corps (garantirReponseSousH1) : pas de doublon.
+  // essentiel / tldr restent alimentés par tldrText ; seul AnswerCard est masqué.
+  const reponseDansCorps = isDbHtml && reponseDejaDansCorps(view.body, view.directAnswer, tldrText);
 
   // V-14 sprint UX 2026-05-22 — Articles connexes : DB+FS merge via helper.
   // Auparavant FS uniquement (3 articles hardcodés) → maintenant inclut articles
@@ -645,20 +649,15 @@ export default async function BlogArticle({ params }: Props) {
         auteur={{
           nom: byline.nom,
           href: byline.href,
-          role: byline.bio,
+          role: "Fondateur d’Axion-IA.com",
           avatarUrl: byline.avatarUrl,
         }}
         html={dbBodyHtml}
         sommaire={tocItems.map((t) => ({ anchor: t.anchor, title: t.title }))}
         essentiel={tldrText}
-        faqNode={
-          <ArticleFaq
-            items={faqItemsAffiches}
-            sansJsonLd={faqJsonLdParLaPage}
-            locale={loc}
-            dateModified={view.updatedAt ?? view.publishedAt}
-          />
-        }
+        slug={slug}
+        faqItems={itemsPourJsonLd(faqItemsAffiches)}
+        faqSansJsonLd={faqJsonLdParLaPage}
         photo={
           view.featuredImage
             ? {
@@ -679,7 +678,7 @@ export default async function BlogArticle({ params }: Props) {
         sources={view.citations}
         sourcesVerifiees={sourcesVerifiees}
         voisins={{ prev: adjacent.prev, next: adjacent.next }}
-        lies={related.map((r) => ({
+        lies={related.slice(0, 3).map((r) => ({
           slug: r.slug,
           titre: r.title,
           chapo: r.excerpt,
@@ -923,7 +922,7 @@ export default async function BlogArticle({ params }: Props) {
         </div>
 
         <div className="min-w-0 lg:col-start-2 lg:row-start-1">
-          {tldrText ? (
+          {tldrText && !reponseDansCorps ? (
             <Section spacing="compact">
               <Container className="max-w-3xl">
                 <AnswerCard locale={loc}>{tldrText}</AnswerCard>

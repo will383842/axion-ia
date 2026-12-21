@@ -57,6 +57,9 @@ const TRACES: Record<string, ReactNode> = {
     </>
   ),
   check: <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />,
+  pen: (
+    <path d="M4 20l1-4L16 5l3 3L8 19l-4 1ZM14 7l3 3" strokeLinecap="round" strokeLinejoin="round" />
+  ),
   rss: (
     <>
       <path d="M5 5a14 14 0 0 1 14 14M5 11a8 8 0 0 1 8 8" strokeLinecap="round" />
@@ -136,6 +139,76 @@ export function Medaillon({ nom }: { nom: string }) {
       >
         Réponse
       </text>
+    </svg>
+  );
+}
+
+/** Pictos « geste » de la maquette 26-aiact (traits fins, pastille braise). */
+const GESTES: Record<string, ReactNode> = {
+  clip: (
+    <>
+      <rect x="5" y="4" width="14" height="17" rx="2" />
+      <path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6" />
+      <path d="M15 15l5.5 5.5M8.5 10.5h4" />
+    </>
+  ),
+  people: (
+    <>
+      <circle cx="9" cy="8" r="3" />
+      <path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6" />
+      <path d="M16.5 5.5a3 3 0 0 1 0 5.5M18 14.5c1.8.8 3 2.5 3 5.5" />
+    </>
+  ),
+  contract: (
+    <>
+      <path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 15h4" />
+      <circle cx="16" cy="17.5" r="1.8" />
+    </>
+  ),
+};
+const POINT_GESTE: Record<string, [number, number]> = {
+  clip: [15, 17],
+  search: [10.5, 10.5],
+  people: [9, 8],
+  contract: [16, 17.5],
+};
+
+export function PicGeste({ nom }: { nom: string }) {
+  const [cx, cy] = POINT_GESTE[nom] ?? [12, 12];
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <g
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {GESTES[nom]}
+      </g>
+      <circle cx={cx} cy={cy} r="2" fill="var(--color-pep-braise)" />
+    </svg>
+  );
+}
+
+/** Coche et croix pleines de la maquette (colonnes « Nous faisons » / « Nous ne faisons pas »). */
+export function PicOuiNon({ oui }: { oui: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="10" fill="currentColor" opacity=".14" />
+      <path
+        d={oui ? "m7 12.5 3.2 3.2L17 8.8" : "m8.5 8.5 7 7m0-7-7 7"}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

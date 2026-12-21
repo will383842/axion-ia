@@ -221,3 +221,14 @@ describe("guide de conviction : l'IA est un moyen, des mots variés (20/12)", ()
     expect(avec).toContain("Pistes pour ce texte : ");
   });
 });
+
+describe("guide de conviction : règle de titre unique", () => {
+  it("ne demande plus de titres « à la troisième personne » ; le vouvoiement reste", () => {
+    expect(CONSIGNE_CONVICTION).not.toContain("troisième personne");
+    expect(CONSIGNE_CONVICTION).not.toContain("Titres courts");
+    expect(CONSIGNE_CONVICTION).toContain("VOUVOIEMENT");
+    expect(CONSIGNE_CONVICTION.toLowerCase()).toContain("vous");
+    // Le reste de la règle 11 est intact.
+    expect(CONSIGNE_CONVICTION).toContain("Axion-IA.com est une entreprise avec des équipes.");
+  });
+});

@@ -60,4 +60,17 @@ describe("page « À relire »", () => {
     expect(h.findMany.mock.calls[0]?.[0].where).toEqual(filtreARelire());
     expect(html).toContain("Tous · 612");
   });
+
+  it("lit errorMessage du job : la carte dit pourquoi la porte a retenu la fiche", async () => {
+    h.findMany.mockResolvedValue([{ ...job("1"), errorMessage: "porte_a_corriger:B07,B11,B11c" }]);
+    h.compter.mockResolvedValue(1);
+    const html = renderToStaticMarkup(
+      await PageARelire({
+        params: Promise.resolve({ adminPrefix: "px" }),
+        searchParams: Promise.resolve({}),
+      }),
+    );
+    expect(h.findMany.mock.calls[0]?.[0].select.errorMessage).toBe(true);
+    expect(html).toContain("Retenu par la porte qualité : B07 (apport original)");
+  });
 });

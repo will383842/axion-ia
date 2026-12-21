@@ -31,7 +31,8 @@ import { promesseInformation } from "@/server/equipe/demandes/promesse";
 import { depuisDeLaFiche } from "@/lib/equipe/contact-fiche";
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { fichePublique } from "@/lib/equipe/regles";
-import { titreFiche } from "@/lib/equipe/reponse-courte";
+import { altPortrait, titreFiche } from "@/lib/equipe/reponse-courte";
+import { metaContactEquipe } from "@/lib/equipe/image-partage";
 import { etapesApres, sousTitreEcrireA } from "@/lib/equipe/ecrire-a";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { submitContactEquipeAction } from "@/features/unified-contact/actions-equipe";
@@ -152,7 +153,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: `Écrivez à ${c.prenom} : votre message arrive chez Axion-IA.com, qui vous répond.`,
     alternates: { fr: `/equipe/${slug}` },
   });
-  return { ...meta, title: { absolute: titreDe(c) }, robots: { index: false, follow: true } };
+  // Canonical et og:url vers /contact elle-même, image de partage = celle de la fiche (cf. `metaContactEquipe`).
+  return {
+    ...metaContactEquipe(meta, {
+      slug,
+      photoSrc: c.fiche.photo?.src,
+      alt: altPortrait(c.fiche),
+    }),
+    title: { absolute: titreDe(c) },
+    robots: { index: false, follow: true },
+  };
 }
 
 /**
