@@ -160,9 +160,9 @@ describe("répétition de la chaîne : rapport en mode simulé", () => {
   });
 
   it("plafond en mémoire : arrêt propre avec rapport partiel (mode normal)", async () => {
-    const r = await executerRepetition({ ...OPTIONS, plafondUsd: 0.4 }, deps());
+    const r = await executerRepetition({ ...OPTIONS, plafondUsd: 0.6 }, deps());
     expect(r.total.plafond_atteint).toBe(true);
-    expect(r.total.cout_usd).toBeLessThanOrEqual(0.4);
+    expect(r.total.cout_usd).toBeLessThanOrEqual(0.6);
     expect(r.issue["issue"]).toBe("abandonne");
     expect(r.issue["code"]).toBe("plafond_atteint");
     expect(r.roles.some((x) => x.statut === "non_joue")).toBe(true);
@@ -444,9 +444,9 @@ describe("réservation du pire cas et garde-fous de sortie", () => {
     expect(enr.appels[0]!.erreur).toMatch(/compté au maximum/);
   });
 
-  it("rapport complet : faux modèle qui lève, plafond 0,4 → coût compté et refus suivant", async () => {
+  it("rapport complet : faux modèle qui lève, plafond 0,6 → coût compté et refus suivant", async () => {
     const r = await executerRepetition(
-      { ...OPTIONS, tousLesRoles: true, plafondUsd: 0.4 },
+      { ...OPTIONS, tousLesRoles: true, plafondUsd: 0.6 },
       {
         ...deps(),
         appelBase: async () => {
@@ -455,7 +455,7 @@ describe("réservation du pire cas et garde-fous de sortie", () => {
       },
     );
     expect(r.total.cout_usd).toBeGreaterThan(0);
-    expect(r.total.cout_usd).toBeLessThanOrEqual(0.4);
+    expect(r.total.cout_usd).toBeLessThanOrEqual(0.6);
     expect(r.total.plafond_atteint).toBe(true);
     expect(r.total.appels).toBe(1); // le 2e appel est refusé avant envoi
     expect(r.roles.find((x) => x.joue)!.cout_usd).toBeGreaterThan(0);
