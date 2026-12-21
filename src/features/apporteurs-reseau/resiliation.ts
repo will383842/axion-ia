@@ -37,6 +37,7 @@ import { envoyer } from "./envois";
 import { euros, ajouterMois } from "./regles";
 import { retirerPageEquipeDeLApporteur } from "./page-equipe-retrait";
 import { revaliderCheminsDepuisLeWorker } from "@/lib/equipe/revalider-distant";
+import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { lireReservations, tableAbsente } from "./reservation-presentation";
 import { argentEnJeu } from "./retrait";
 import { signalerErreurReseau } from "./signaler";
@@ -940,15 +941,23 @@ export async function enregistrerReprise(e: {
   };
 }
 
-/** Revalide `/fr/equipe/<slug>` et `/fr/equipe` après la transaction de résiliation. Ne lève jamais. */
+/**
+ * Revalide `/fr/equipe/<slug>`, `/fr/equipe`, l'accueil (`/fr`, où figure la carte) et les pages de zone de la
+ * personne après la transaction de résiliation. Ne lève jamais.
+ */
 async function revaliderFicheApresResiliation(apporteurId: string): Promise<void> {
   try {
     const m = await prisma.teamMember.findUnique({
       where: { apporteurReseauId: apporteurId },
-      select: { slug: true },
+      select: { slug: true, departmentCode: true, citySlug: true, afficherVille: true },
     });
     if (!m?.slug) return;
-    await revaliderCheminsDepuisLeWorker([`/fr/equipe/${m.slug}`, "/fr/equipe"]);
+    await revaliderCheminsDepuisLeWorker([
+      `/fr/equipe/${m.slug}`,
+      "/fr/equipe",
+      "/fr",
+      ...cheminsZoneCollaborateur(m),
+    ]);
   } catch (err) {
     signalerErreurReseau("résiliation : revalidation de la fiche", err);
   }

@@ -17,7 +17,14 @@ const etat = vi.hoisted(() => ({
 vi.mock("@/lib/prisma", () => {
   const absente = () => Object.assign(new Error("absente"), { code: "P2021" });
   const prisma = {
-    teamMember: { findUnique: vi.fn(async () => ({ slug: "marie-lyon" })) },
+    teamMember: {
+      findUnique: vi.fn(async () => ({
+        slug: "marie-lyon",
+        departmentCode: "69",
+        citySlug: "lyon",
+        afficherVille: true,
+      })),
+    },
     apporteurReseau: {
       findUnique: vi.fn(async () => ({
         id: "APP1",
@@ -108,6 +115,7 @@ vi.mock("../page-equipe-retrait", () => ({
 }));
 
 import { executerResiliation } from "../resiliation";
+import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 
 describe("résiliation : revalidation de la fiche", () => {
   beforeEach(() => {
@@ -117,11 +125,18 @@ describe("résiliation : revalidation de la fiche", () => {
     reval.mockClear();
   });
 
-  it("après la transaction : /fr/equipe/<slug> et /fr/equipe", async () => {
+  it("après la transaction : /fr/equipe/<slug>, /fr/equipe, /fr et les pages de zone", async () => {
     const maintenant = new Date("2026-12-20T10:00:00Z");
     const r = await executerResiliation("APP1", maintenant, maintenant);
     expect(r.ok).toBe(true);
-    expect(reval).toHaveBeenCalledWith(["/fr/equipe/marie-lyon", "/fr/equipe"]);
+    const chemins = reval.mock.calls[0]![0];
+    expect(chemins.slice(0, 3)).toEqual(["/fr/equipe/marie-lyon", "/fr/equipe", "/fr"]);
+    expect(chemins).toEqual(
+      expect.arrayContaining(
+        cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
+      ),
+    );
+    expect(chemins.length).toBeGreaterThan(3);
   });
 
   it("résiliation déjà faite : aucune revalidation", async () => {
