@@ -9,7 +9,9 @@
  *         → a_relire | abandonne (ou reporte / en_attente / a_trancher : le contenu attend).
  *
  * Règles :
- *  - un seul compteur de réécritures (2 au plus), partagé avec la porte (`reecrituresFaites`) ;
+ *  - réécritures de fond : 2 au plus ; réécritures de forme seule (aucun défaut grave) : 2 au plus,
+ *    compteur distinct, le plafond de forme envoie en relecture, jamais d'abandon. La porte reçoit
+ *    le TOTAL (`reecrituresFaites` = fond + forme) ;
  *  - plafond de 3 $ par contenu : l'atteindre, ou être sur le point de le dépasser = abandon ;
  *  - porte fail-closed : appel en erreur ou sortie illisible = le contenu attend, jamais publié ;
  *  - interrupteur général relu avant tout appel (éteint par défaut).
@@ -33,6 +35,8 @@ import {
 import {
   CompteurCout,
   MAX_REECRITURES,
+  MAX_REECRITURES_FORME,
+  estLotDeForme,
   PlafondAtteintError,
   peutSeReecrire,
   trierCorrections,
@@ -420,6 +424,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   const compteur = new CompteurCout();
   const total = () => compteur.totalUsd;
   let reecritures = 0;
+  /** Réécritures de FORME seule (corrections non graves) : plafond distinct, jamais un abandon. */
+  let reecrituresForme = 0;
   /** Qui a demandé la réécriture en cours : les abandons lui sont imputés. */
   let demandeur: LigneRefusChaine["role"] = "redacteur";
   let etat: EtatContenu = "besoin";
@@ -470,7 +476,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         code,
         raison,
         ...(preuve !== undefined && preuve !== "" ? { preuve: preuve.slice(0, PREUVE_MAX) } : {}),
-        tentative: reecritures + 1,
+        tentative: reecritures + reecrituresForme + 1,
         coutUsd: total(),
       }),
     );
@@ -479,7 +485,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     if (corrections.some((c) => !peutSeReecrire(c))) {
       throw new Abandon("autre", "Correction globale : non réécrivable par section", demandeur);
     }
-    if (reecritures >= MAX_REECRITURES) {
+    // Un lot purement de forme n'abandonne jamais : le plafond de forme l'envoie en relecture
+    // (trierCorrections). Seul un lot portant un défaut grave est borné par le plafond de fond.
+    if (!estLotDeForme(corrections, demandeur) && reecritures >= MAX_REECRITURES) {
       throw new Abandon("plafond_atteint", "Plafond de réécritures atteint", demandeur);
     }
   };
@@ -629,8 +637,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       await journal("redige", "article relu (reprise)");
       if (
         reprise.verdict !== undefined &&
-        actionApresVerdict(reprise.verdict, { reecrituresFaites: reecritures, coutUsd: total() })
-          .action !== "reporter"
+        actionApresVerdict(reprise.verdict, {
+          reecrituresFaites: reecritures + reecrituresForme,
+          coutUsd: total(),
+        }).action !== "reporter"
       ) {
         verdictRepris = reprise.verdict;
       }
@@ -679,7 +689,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         if (
           seoRepli !== null &&
           !seoPasseEnCours &&
-          reecritures >= MAX_REECRITURES &&
+          (estLotDeForme(aCorriger, demandeur)
+            ? reecrituresForme >= MAX_REECRITURES_FORME
+            : reecritures >= MAX_REECRITURES) &&
           aCorriger.every(peutSeReecrire)
         ) {
           await reculerSeo("plafond de réécritures atteint");
@@ -689,6 +701,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         // il est listé pour la relecture humaine. Les défauts graves gardent le refus.
         const tri = trierCorrections(aCorriger, {
           plafondAtteint: reecritures >= MAX_REECRITURES,
+          plafondFormeAtteint: reecrituresForme >= MAX_REECRITURES_FORME,
           demandeur,
           ctaSeulementIntro: ctaSeulementDansIntroduction(article),
         });
@@ -711,8 +724,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           }
         }
         exigerReecriture(aCorriger);
-        reecritures += 1;
-        await aller("redige", `réécriture ${reecritures}`);
+        if (estLotDeForme(aCorriger, demandeur)) reecrituresForme += 1;
+        else reecritures += 1;
+        await aller("redige", `réécriture ${reecritures + reecrituresForme}`);
         const r = await reecrireSections(
           entreeRedaction,
           article,
@@ -808,7 +822,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           if (
             critique.verdict === "reecrire" &&
             critique.q7Seule === true &&
-            reecritures >= MAX_REECRITURES
+            (reecritures >= MAX_REECRITURES || reecrituresForme >= MAX_REECRITURES_FORME)
           ) {
             // q7 seule cause et plafond atteint : jamais d'abandon pour elle, on continue.
             await journal("critique", "avertissement q7_basse : plafond de réécritures atteint");
@@ -965,7 +979,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           datePublication: f.datePublication,
         })),
         brief: { requetePrincipale: brief.brief.motCle, intention: brief.brief.intention },
-        reecrituresFaites: reecritures,
+        reecrituresFaites: reecritures + reecrituresForme,
       };
       // La porte a un coût (juge, sources) : il compte dans le plafond du contenu, et l'appel
       // n'est pas lancé si le plafond est déjà atteint.
@@ -1008,7 +1022,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       }
       const ctx = {
         contenuId: besoin.contenuId,
-        reecrituresFaites: reecritures,
+        reecrituresFaites: reecritures + reecrituresForme,
         coutUsd: total(),
       };
       const lignesPorte = refusDepuisVerdict(sortie, ctx);
@@ -1029,7 +1043,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         );
       }
       const action = actionApresVerdict(sortie, {
-        reecrituresFaites: reecritures,
+        reecrituresFaites: reecritures + reecrituresForme,
         coutUsd: total(),
       });
       /** Dépose en relecture humaine (seule issue favorable), avertissements non appliqués joints. */
@@ -1048,7 +1062,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           faits,
           note: sortie.note,
           versionPorte: sortie.versionPorte,
-          reecrituresFaites: reecritures,
+          reecrituresFaites: reecritures + reecrituresForme,
           coutUsd: total(),
           relectureObligatoire:
             brief.relectureHumaineObligatoire ||
@@ -1088,7 +1102,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         tolerables !== null &&
         action.action === "abandonner" &&
         action.code === "plafond_atteint" &&
-        reecritures >= MAX_REECRITURES
+        reecritures + reecrituresForme >= MAX_REECRITURES
       ) {
         noterAvertissements(tolerables);
         await journal("porte", "avertissement : plafond de réécritures atteint, à relire");
@@ -1309,6 +1323,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
   const total = () => compteur.totalUsd;
   const reecritureAutorisee = d.reecritureAutorisee ?? REECRITURE_DEPOT_AUTORISEE_DEFAUT;
   let reecritures = 0;
+  /** Réécritures de FORME seule (corrections non graves) : plafond distinct, jamais un abandon. */
+  let reecrituresForme = 0;
   let demandeur: LigneRefusChaine["role"] = "redacteur";
   let etat: EtatContenu = "besoin";
   const signalees: CorrectionARelire[] = [];
@@ -1348,7 +1364,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         code,
         raison,
         ...(preuve !== undefined && preuve !== "" ? { preuve: preuve.slice(0, PREUVE_MAX) } : {}),
-        tentative: reecritures + 1,
+        tentative: reecritures + reecrituresForme + 1,
         coutUsd: total(),
       }),
     );
@@ -1356,7 +1372,9 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
     if (corrections.some((c) => !peutSeReecrire(c))) {
       throw new Abandon("autre", "Correction globale : non réécrivable par section", demandeur);
     }
-    if (reecritures >= MAX_REECRITURES) {
+    // Un lot purement de forme n'abandonne jamais : le plafond de forme l'envoie en relecture
+    // (trierCorrections). Seul un lot portant un défaut grave est borné par le plafond de fond.
+    if (!estLotDeForme(corrections, demandeur) && reecritures >= MAX_REECRITURES) {
       throw new Abandon("plafond_atteint", "Plafond de réécritures atteint", demandeur);
     }
   };
@@ -1452,6 +1470,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         // listé pour la relecture humaine. Les défauts graves gardent le refus.
         const tri = trierCorrections(aCorriger, {
           plafondAtteint: reecritures >= MAX_REECRITURES,
+          plafondFormeAtteint: reecrituresForme >= MAX_REECRITURES_FORME,
           demandeur,
           ctaSeulementIntro: ctaSeulementDansIntroduction(article),
         });
@@ -1468,8 +1487,9 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           }
         }
         exigerReecriture(aCorriger);
-        reecritures += 1;
-        await aller("redige", `réécriture ${reecritures}`);
+        if (estLotDeForme(aCorriger, demandeur)) reecrituresForme += 1;
+        else reecritures += 1;
+        await aller("redige", `réécriture ${reecritures + reecrituresForme}`);
         const r = await reecrireSections(
           entreeRedaction,
           article,
@@ -1531,7 +1551,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           if (
             critique.verdict === "reecrire" &&
             critique.q7Seule === true &&
-            reecritures >= MAX_REECRITURES
+            (reecritures >= MAX_REECRITURES || reecrituresForme >= MAX_REECRITURES_FORME)
           ) {
             // q7 seule cause et plafond atteint : jamais d'abandon pour elle, on continue.
             await journal("critique", "avertissement q7_basse : plafond de réécritures atteint");
@@ -1626,7 +1646,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           datePublication: f.datePublication,
         })),
         brief: { requetePrincipale: brief.motCle, intention: brief.intention },
-        reecrituresFaites: reecritures,
+        reecrituresFaites: reecritures + reecrituresForme,
       };
       const reservePorte =
         typeof ports.coutMaxPorteUsd === "number" &&
@@ -1655,7 +1675,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       const sortie: SortiePorte = appelPorte.sortie;
       const lignesPorte = refusDepuisVerdict(sortie, {
         contenuId: d.contenuId,
-        reecrituresFaites: reecritures,
+        reecrituresFaites: reecritures + reecrituresForme,
         coutUsd: total(),
       });
       for (const refus of lignesPorte) {
@@ -1675,7 +1695,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         );
       }
       const action = actionApresVerdict(sortie, {
-        reecrituresFaites: reecritures,
+        reecrituresFaites: reecritures + reecrituresForme,
         coutUsd: total(),
       });
 
@@ -1692,7 +1712,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           faits,
           note: sortie.note,
           versionPorte: sortie.versionPorte,
-          reecrituresFaites: reecritures,
+          reecrituresFaites: reecritures + reecrituresForme,
           coutUsd: total(),
           // Un article déposé est relu par un humain, quoi que dise la porte.
           relectureObligatoire: true,
@@ -1741,7 +1761,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         tolerables !== null &&
         action.action === "abandonner" &&
         action.code === "plafond_atteint" &&
-        reecritures >= MAX_REECRITURES
+        reecritures + reecrituresForme >= MAX_REECRITURES
       ) {
         noterAvertissements(tolerables);
         await journal("porte", "avertissement : plafond de réécritures atteint, à relire");
