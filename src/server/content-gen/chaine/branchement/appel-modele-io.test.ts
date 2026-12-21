@@ -12,6 +12,7 @@ import {
   fraisFixesOutilsUsd,
   roleBlogDeChaine,
   type DependancesAppelChaine,
+  erreursLectureDeLaReponse,
 } from "./appel-modele-io";
 
 const ENV_OK = { DATABASE_URL: "postgresql://u:p@db.interne:5432/axion" };
@@ -261,5 +262,24 @@ describe("L1 test 12 : sous stub.invalid, éteint sans requête", () => {
     expect(m.reserver).not.toHaveBeenCalled();
     expect(m.appeler).not.toHaveBeenCalled();
     expect(m.solder).not.toHaveBeenCalled();
+  });
+});
+
+describe("C27quater : erreurs de lecture web_fetch comptées", () => {
+  it("rend les codes d'erreur des web_fetch_tool_result en échec, jamais en silence", () => {
+    const reponse = {
+      content: [
+        {
+          type: "web_fetch_tool_result",
+          content: { type: "web_fetch_tool_error", error_code: "url_not_accessible" },
+        },
+        { type: "web_fetch_tool_result", content: { type: "web_fetch_tool_error" } },
+        {
+          type: "web_fetch_tool_result",
+          content: { type: "web_fetch_result", url: "https://a.fr/1" },
+        },
+      ],
+    } as unknown as Parameters<typeof erreursLectureDeLaReponse>[0];
+    expect(erreursLectureDeLaReponse(reponse)).toEqual(["url_not_accessible", "inconnu"]);
   });
 });
