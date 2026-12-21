@@ -178,6 +178,9 @@ vi.mock("../contrat-v2", async (orig) => ({
   CONTRAT_VERSION: "2.11",
 }));
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { lireIdsEnGrace } from "../reservation-presentation";
 import { MESSAGE_AUTRE_APPORTEUR, validerParRendezVous } from "../validation-rendez-vous";
 
@@ -450,6 +453,22 @@ describe("lot J · grâce de 30 jours après une réservation 2.11 échue", () =
     occupante("r10", "rendez_vous");
     occupante("r32", "rendez_vous", { echueAt: depuis(32) });
     expect(await lireIdsEnGrace(MAINTENANT, tx as any)).toEqual(["r10"]);
+  });
+
+  for (const regle of ["reservation", "rendez_vous"]) {
+    it(`lireIdsEnGrace « ${regle} » : échue depuis 30 jours → rendue (jour 30) ; depuis 31 jours → non (jour 31)`, async () => {
+      occupante("j30", regle, { echueAt: depuis(30) });
+      occupante("j31", regle, { echueAt: depuis(31) });
+      expect(await lireIdsEnGrace(MAINTENANT, tx as any)).toEqual(["j30"]);
+    });
+  }
+
+  it("conflit-rattrapage et signalements-presentation lisent la grâce par lireIdsEnGrace (donc « reservation » aussi)", () => {
+    for (const f of ["conflit-rattrapage.ts", "signalements-presentation.ts"]) {
+      const src = readFileSync(join(__dirname, "..", f), "utf8");
+      expect(src, f).toMatch(/lireIdsEnGrace\(/);
+      expect(src, f).not.toMatch(/regle:\s*"rendez_vous"/);
+    }
   });
 
   it("lireIdsEnGrace : une autre règle (contrat 2.6) n'est jamais en grâce", async () => {

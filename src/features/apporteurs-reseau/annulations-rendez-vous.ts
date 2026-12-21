@@ -16,6 +16,9 @@ import { prisma } from "@/lib/prisma";
 import { alerteInterne } from "./alerte-interne";
 import { alerterAnnulationAQualifier } from "./alerte-telegram-annulation";
 import { clesSansRetenue, echeanceQualification } from "./annulation-rendez-vous-regles";
+import { lireAvenantsEnregistres } from "./avenant/depot";
+import { reservationSuffitActive } from "./interrupteur-reservation-suffit";
+import { modeDeValidation } from "./regle-attribution";
 import { tableAbsente } from "./reservation-presentation";
 import {
   type EtatSourceRendezVous,
@@ -69,9 +72,9 @@ async function reportAutomatique(cle: string): Promise<string | null> {
 export async function constaterAnnulations(maintenant: Date): Promise<number> {
   let reservations;
   try {
-    // Volontairement « rendez_vous » seul : sous la 2.11 (« reservation »), la validation est acquise à la
-    // RÉSERVATION du rendez-vous « même s'il est ensuite reporté, annulé ou n'a pas lieu » (contrat-v2-11.ts),
-    // donc un rendez-vous non tenu n'y retient ni n'éteint rien.
+    // Lignes « rendez_vous » seules : une ligne « reservation » est déjà acquise à la RÉSERVATION. Mais
+    // une ligne « rendez_vous » peut appartenir à un contrat 2.11 (écrite interrupteur éteint) : le tri par
+    // contrat se fait plus bas (`modeDeValidation`), comme `validation-rendez-vous.ts`.
     reservations = await prisma.presentationReservation.findMany({
       where: { regle: "rendez_vous", echueAt: null, valideeAt: null },
       select: {
@@ -88,6 +91,42 @@ export async function constaterAnnulations(maintenant: Date): Promise<number> {
   }
   if (reservations.length === 0) return 0;
   const ids = reservations.map((r) => r.presentationId);
+  // Contrat 2.11 (art. 3.2) : l'attribution est définitive dès la réservation, même si le rendez-vous est
+  // ensuite annulé. Jugé sur le CONTRAT (`modeDeValidation` : signature, avenant, date de prise), comme
+  // `validation-rendez-vous.ts`, et non sur la ligne écrite à la saisie. Interrupteur éteint : jamais lu,
+  // `modeDeValidation` rendrait « tenu », rien ne change.
+  const suffit = reservationSuffitActive();
+  const contrats = new Map<string, { apporteurId: string; signature: unknown }>();
+  let avenants = new Map<string, unknown[]>();
+  if (suffit) {
+    const presentations = await prisma.presentationEntreprise.findMany({
+      where: { id: { in: ids } },
+      select: {
+        id: true,
+        apporteurId: true,
+        apporteur: { select: { signatureApporteur: true } },
+      },
+    });
+    for (const p of presentations)
+      contrats.set(p.id, {
+        apporteurId: p.apporteurId,
+        signature: p.apporteur.signatureApporteur,
+      });
+    avenants = await lireAvenantsEnregistres([...new Set(presentations.map((p) => p.apporteurId))]);
+  }
+  const reservationSuffitPour = (presentationId: string, prisAt: Date): boolean => {
+    const k = contrats.get(presentationId);
+    if (!suffit || !k) return false;
+    return (
+      modeDeValidation({
+        regleLigne: "rendez_vous",
+        signature: k.signature,
+        avenant: avenants.get(k.apporteurId) ?? null,
+        prisAt,
+        reservationSuffit: true,
+      }) === "reservation"
+    );
+  };
   const candidats = new Map<string, Candidat>();
   const clef = (p: string, c: string) => `${p}|${c}`;
   try {
@@ -135,6 +174,8 @@ export async function constaterAnnulations(maintenant: Date): Promise<number> {
   let creees = 0;
   for (const c of candidats.values()) {
     if (dejaLa.has(clef(c.presentationId, c.cle))) continue;
+    // 2.11 : un rendez-vous annulé ne retient ni n'éteint rien, la réservation a déjà validé.
+    if (reservationSuffitPour(c.presentationId, c.prisAt)) continue;
     const source = await lireSourceRendezVous(prisma, c.cle);
     if (!source || !rendezVousNonTenu(source)) continue;
     const r = await prisma.annulationRendezVousPresentation.createMany({
