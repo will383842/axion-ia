@@ -37,6 +37,11 @@ vi.mock("@/lib/i18n/en-to-fr-redirect", () => ({ isEnLocaleDisabled: () => true 
 import ImageDetailPublicPage from "../page";
 import { MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
 
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
+
 let SLUG = "axion-ia-logo-horizontal-fond-blanc";
 let PARAMS = Promise.resolve({ locale: "fr" as const, slug: SLUG });
 

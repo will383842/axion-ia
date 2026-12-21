@@ -331,7 +331,7 @@ export const BRAS_DROIT = {
   alt: "Un espace de travail auquel s’ajoutent des briques, au fil du temps.",
   evolutif:
     "Une base mise à disposition de tous nos clients : de nouveaux outils s’y ajoutent au fil du temps.",
-  lien: { href: "/fr", libelle: "Voir le Bras droit IA" },
+  lien: { href: "/fr#bras-droit", libelle: "Voir le Bras droit IA" },
 } as const;
 
 // ── Qui vient chez vous (la carte est celle du site : membres publiés seulement) ────────────────────────────────────

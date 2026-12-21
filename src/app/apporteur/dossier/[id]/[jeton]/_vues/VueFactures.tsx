@@ -60,11 +60,11 @@ export function VueFactures({
         {vue.pieces.length === 0 ? (
           <p className="text-fg-soft mt-2 text-[16px]">{TEXTES_COMMISSIONS.aucuneFacture}</p>
         ) : (
-          <ul className="mt-2 grid gap-3">
+          <ul className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-3">
             {vue.pieces.map((p) => (
               <li
                 key={p.numero}
-                className="bg-paper border-border flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4"
+                className="bg-paper border-border flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-2xl border p-4"
               >
                 <div className="min-w-0">
                   <span
@@ -77,7 +77,7 @@ export function VueFactures({
                     {p.genre === "facture" ? "Facture" : "Avoir"}
                   </span>
                   {/* Un avoir peut ne pas porter de date : on n'affiche alors que son numéro. */}
-                  <p className="mt-1 truncate text-[17px] font-bold">
+                  <p className="mt-1 text-[17px] font-bold break-words">
                     {p.genre === "facture"
                       ? `Facture n° ${p.numero}${p.le ? ` du ${date(p.le)}` : ""}`
                       : `Avoir n° ${p.numero}`}

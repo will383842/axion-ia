@@ -24,6 +24,7 @@ import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import type { IssueEquipe } from "@/lib/equipe/reussite-client";
 import {
   mentionTransmission,
+  rappelAnnonce,
   scinderNom,
   validerEcrireA,
   type Erreurs,
@@ -99,6 +100,7 @@ export function FormulaireEcrireA({
   const [erreurServeur, setErreurServeur] = React.useState<string | null>(null);
   const [issue, setIssue] = React.useState<IssueEquipe | null>(null);
   const [envoye, setEnvoye] = React.useState(false);
+  const [rappel, setRappel] = React.useState(false);
   const { token, widget, reset } = useTurnstileToken("unified-contact");
   // Seuls les id réellement rendus : un `aria-describedby` vers un id absent est une faute d'a11y.
   const lienErreur = (id: string, e?: string, aide = false) =>
@@ -150,6 +152,7 @@ export function FormulaireEcrireA({
         return;
       }
       setIssue(r.equipe ?? null);
+      setRappel(rappelAnnonce(donnees.get("rappel") === "on", valeurs.telephone));
       setEnvoye(true);
     } catch (err) {
       reset();
@@ -164,7 +167,15 @@ export function FormulaireEcrireA({
   }
 
   if (envoye) {
-    return <EcranEnvoye prenom={prenom} accord={accord} issue={issue} depuisAppel={depuisAppel} />;
+    return (
+      <EcranEnvoye
+        prenom={prenom}
+        accord={accord}
+        issue={issue}
+        depuisAppel={depuisAppel}
+        rappelSouhaite={rappel}
+      />
+    );
   }
 
   return (

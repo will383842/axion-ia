@@ -6,6 +6,7 @@ import {
   motInforme,
   mentionTransmission,
   motRappele,
+  rappelAnnonce,
   scinderNom,
   sousTitreEcrireA,
   validerEcrireA,
@@ -20,6 +21,14 @@ const bon = {
   message: "Bonjour, j'aimerais en savoir plus sur vos formations.",
   consent: true,
 };
+
+describe("rappel annoncé après l'envoi", () => {
+  it("seulement si la case est cochée et qu'un numéro est saisi", () => {
+    expect(rappelAnnonce(true, "06 12 34 56 78")).toBe(true);
+    expect(rappelAnnonce(true, "  ")).toBe(false);
+    expect(rappelAnnonce(false, "06 12 34 56 78")).toBe(false);
+  });
+});
 
 describe("validation du formulaire « Écrire à »", () => {
   it("accepte le minimum : SIRET et téléphone facultatifs", () => {

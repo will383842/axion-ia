@@ -16,6 +16,8 @@ const m = vi.hoisted(() => ({
   signer: vi.fn(),
   identite: vi.fn(),
 }));
+// Refonte 2027 : l'interrupteur « portail » est éteint dans ces specs (page actuelle).
+vi.mock("@/lib/refonte/choix", () => ({ pageNouvelle: vi.fn(async () => false) }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NOT_FOUND");

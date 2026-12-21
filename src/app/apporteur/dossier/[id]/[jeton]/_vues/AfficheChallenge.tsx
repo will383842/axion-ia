@@ -22,7 +22,7 @@ export interface LiensAffiche {
 }
 
 const LIEN =
-  "text-terracotta-deep inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4";
+  "text-terracotta-on-mocha inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4";
 
 const BOUTON =
   "bg-terracotta inline-flex min-h-[48px] items-center rounded-full px-6 font-bold text-white";

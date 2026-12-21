@@ -233,3 +233,8 @@
 .p27[data-page="ressources"] .gr-flux p {
   font-size: 1rem;
 }
+.p27[data-page="ressources"] .gr-suite{margin-top:20px}
+.p27[data-page="ressources"] .gr-suite summary{cursor:pointer;display:inline-flex;align-items:center;min-height:48px;font:800 1rem/1.2 var(--font-sans);color:var(--color-terracotta-deep)}
+.p27[data-page="ressources"] .gr-suite-liste{display:grid;gap:4px 24px;margin-top:8px;padding:0;list-style:none}
+.p27[data-page="ressources"] .gr-suite-liste a{display:inline-flex;align-items:center;min-height:44px;color:inherit}
+@media (min-width:900px){.p27[data-page="ressources"] .gr-suite-liste{grid-template-columns:repeat(2,1fr)}}

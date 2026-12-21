@@ -116,11 +116,16 @@ describe("textes du compte à rebours et du lot", () => {
   });
 });
 
+// Jour où le terme (24/01/2027 23 h 59 Paris) passe à 10 jours ; fin = lendemain du terme.
+const J10 = new Date("2027-01-14T23:30:00Z");
+const APRES_TERME = new Date("2027-01-25T06:00:00Z");
+
 // ── E-mails de réservation ────────────────────────────────────────────────────────────────────────
 const h = vi.hoisted(() => ({
   envois: [] as Array<Record<string, unknown>>,
   journal: new Set<string>(),
   statut: "reservee",
+  echueAt: new Date("2027-01-24T23:00:00Z") as Date | null,
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -140,7 +145,10 @@ vi.mock("@/lib/prisma", () => ({
       }),
     },
     presentationReservation: {
-      findUnique: async () => ({ reserveeJusquAt: new Date("2027-01-24T22:59:59.999Z") }),
+      findUnique: async () => ({
+        reserveeJusquAt: new Date("2027-01-24T22:59:59.999Z"),
+        echueAt: h.echueAt,
+      }),
     },
   },
 }));
@@ -164,6 +172,7 @@ describe("e-mails de réservation à l'apporteur", () => {
     h.envois.length = 0;
     h.journal.clear();
     h.statut = "reservee";
+    h.echueAt = new Date("2027-01-24T23:00:00Z");
   });
   afterEach(() => {
     delete process.env.APPORTEURS_DECLARATION_EMAILS_ENABLED;
@@ -177,7 +186,7 @@ describe("e-mails de réservation à l'apporteur", () => {
       const m = await import("../emails-reservation");
       expect(m.emailsReservationActifs()).toBe(false);
       expect(await m.envoyerAccuseDeclaration("p1")).toBe(false);
-      expect(await m.envoyerRappelDixJours("p1")).toBe(false);
+      expect(await m.envoyerRappelDixJours("p1", J10)).toBe(false);
       expect(h.envois).toEqual([]);
     },
   );
@@ -197,19 +206,48 @@ describe("e-mails de réservation à l'apporteur", () => {
   it("un seul rappel des 10 jours sur deux passages", async () => {
     process.env.APPORTEURS_DECLARATION_EMAILS_ENABLED = "true";
     const m = await import("../emails-reservation");
-    expect(await m.envoyerRappelDixJours("p1")).toBe(true);
-    expect(await m.envoyerRappelDixJours("p1")).toBe(false);
+    expect(await m.envoyerRappelDixJours("p1", J10)).toBe(true);
+    expect(await m.envoyerRappelDixJours("p1", J10)).toBe(false);
     expect(h.envois).toHaveLength(1);
     expect(h.envois[0]!["gabarit"]).toBe("apporteur-reservation-j10");
+  });
+
+  it("D1 : le point des 10 jours ne part que le jour où le terme passe à 10 jours (rattrapage 2 jours)", async () => {
+    process.env.APPORTEURS_DECLARATION_EMAILS_ENABLED = "true";
+    const m = await import("../emails-reservation");
+    // Terme à 4 jours (allumage tardif) : rien. À 11 jours (trop tôt) : rien.
+    expect(await m.envoyerRappelDixJours("p1", new Date("2027-01-20T23:30:00Z"))).toBe(false);
+    expect(await m.envoyerRappelDixJours("p1", new Date("2027-01-13T22:00:00Z"))).toBe(false);
+    // À 7 j 23 h : au-delà du rattrapage de 2 jours : rien.
+    expect(await m.envoyerRappelDixJours("p1", new Date("2027-01-16T23:30:00Z"))).toBe(false);
+    expect(h.envois).toEqual([]);
+    // Rattrapage : à 8 j 1 h du terme, un envoi.
+    expect(await m.envoyerRappelDixJours("p1", new Date("2027-01-16T22:00:00Z"))).toBe(true);
+    expect(h.envois).toHaveLength(1);
+  });
+
+  it("D2 : la fin n'est pas envoyée pour une réservation terminée depuis plus de 2 jours, ni sans date de fin", async () => {
+    process.env.APPORTEURS_DECLARATION_EMAILS_ENABLED = "true";
+    const m = await import("../emails-reservation");
+    h.statut = "terminee";
+    h.echueAt = new Date("2027-01-25T00:00:00Z");
+    expect(await m.envoyerFinReservation("p1", new Date("2027-01-28T00:00:00Z"))).toBe(false);
+    h.echueAt = null;
+    expect(await m.envoyerFinReservation("p1", APRES_TERME)).toBe(false);
+    expect(h.envois).toEqual([]);
+    h.echueAt = new Date("2027-01-25T00:00:00Z");
+    expect(await m.envoyerFinReservation("p1", new Date("2027-01-26T23:00:00Z"))).toBe(true);
+    expect(await m.envoyerFinReservation("p1", new Date("2027-01-26T23:30:00Z"))).toBe(false);
+    expect(h.envois).toHaveLength(1);
   });
 
   it("la fin de réservation ne part que pour une présentation terminée, une seule fois", async () => {
     process.env.APPORTEURS_DECLARATION_EMAILS_ENABLED = "true";
     const m = await import("../emails-reservation");
-    expect(await m.envoyerFinReservation("p1")).toBe(false); // encore « reservee »
+    expect(await m.envoyerFinReservation("p1", APRES_TERME)).toBe(false); // encore « reservee »
     h.statut = "terminee";
-    expect(await m.envoyerFinReservation("p1")).toBe(true);
-    expect(await m.envoyerFinReservation("p1")).toBe(false);
+    expect(await m.envoyerFinReservation("p1", APRES_TERME)).toBe(true);
+    expect(await m.envoyerFinReservation("p1", APRES_TERME)).toBe(false);
     expect(h.envois).toHaveLength(1);
   });
 
@@ -217,10 +255,23 @@ describe("e-mails de réservation à l'apporteur", () => {
     process.env.APPORTEURS_DECLARATION_EMAILS_ENABLED = "true";
     const m = await import("../emails-reservation");
     await m.envoyerAccuseDeclaration("p1");
-    await m.envoyerRappelDixJours("p1");
+    await m.envoyerRappelDixJours("p1", J10);
     h.statut = "terminee";
-    await m.envoyerFinReservation("p1");
+    await m.envoyerFinReservation("p1", APRES_TERME);
     const dates = h.envois.map((e) => (e["payload"] as Record<string, unknown>)["dateFin"]);
     expect(new Set(dates)).toEqual(new Set(["24 janvier 2027"]));
+  });
+});
+
+describe("e-mail de fin de réservation : trente jours de repos, dits une seule fois", () => {
+  it("le texte dit les 30 jours une fois, sans « Si elle n'est pas validée »", async () => {
+    const { COPY_RESERVATION: C } = await import("@/lib/email/templates/apporteur-reservation");
+    const t = C.terminee.corps("Société X", "24 janvier 2027");
+    expect(t).not.toContain("Si elle n'est pas validée");
+    expect(t.match(/30 jours/g)).toHaveLength(1);
+    expect(t).not.toMatch(/trente jours/);
+    expect(t).toContain("personne d'autre ne peut la déclarer");
+    expect(t).toContain("daté après le 24 janvier 2027");
+    expect(C.terminee).not.toHaveProperty("repos");
   });
 });

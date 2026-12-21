@@ -19,12 +19,19 @@
 
 import type { Metadata } from "next";
 
+import { pageNouvelle } from "@/lib/refonte/choix";
+
 export const metadata: Metadata = {
   title: "Lien non reconnu",
   robots: { index: false, follow: false },
 };
 
-export default function EnqueteLienNonReconnu() {
+export default async function EnqueteLienNonReconnu() {
+  // Refonte 2027 : clé « portail » (éteinte = page actuelle, inchangée).
+  if (await pageNouvelle("portail", "fr")) {
+    const { EnqueteNonReconnue2027 } = await import("../../_v2027/Ecrans");
+    return <EnqueteNonReconnue2027 />;
+  }
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
       <div className="max-w-md text-center">

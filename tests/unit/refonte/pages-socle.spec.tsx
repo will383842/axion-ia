@@ -121,11 +121,16 @@ describe("aucun JavaScript client ajouté", () => {
     const fautes: string[] = [];
     for (const [route, fichiers] of parRoute) {
       // Une route sans page (gestionnaire de route, ex. `/qr/<slug>`) : son point d'entrée est `route.ts`.
-      const page = existsSync(join(route, "page.tsx"))
-        ? join(route, "page.tsx")
-        : join(route, "route.ts");
+      // Un `_v2027/` partagé par tout un segment (ex. `/portail`) : points d'entrée = toutes les pages et routes dessous.
+      const entrees = existsSync(join(route, "page.tsx"))
+        ? [join(route, "page.tsx")]
+        : existsSync(join(route, "route.ts"))
+          ? [join(route, "route.ts")]
+          : fichiersSous(route, (f) => /[\\/](page\.tsx|route\.ts)$/.test(f));
+      // Le `layout.tsx` du segment est déjà servi avec l'ancienne page : ses modules client sont « déjà présents ».
+      if (existsSync(join(route, "layout.tsx"))) entrees.push(join(route, "layout.tsx"));
       const dejaPresents = new Set(
-        [...atteints(RACINE, [page], (f) => /[\\/]_v2027[\\/]/.test(f))].filter(estClient),
+        [...atteints(RACINE, entrees, (f) => /[\\/]_v2027[\\/]/.test(f))].filter(estClient),
       );
       for (const c of [...atteints(RACINE, fichiers)].filter(estClient)) {
         // Exception voulue (allumage de /contact) : le formulaire court à 3 champs est un îlot client NOUVEAU ;
