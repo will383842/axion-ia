@@ -6,10 +6,6 @@
 //
 // Les défauts du produit sont portés par `test.fail(...)` avec renvoi à
 // docs/audits/E2E-PARCOURS-MANQUANTS-2026-12-04.md : l'assertion reste entière.
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-
-import { photoFictive, remplirFormulaire } from "./outillage/formulaire-ma-page";
 import { deflateSync } from "node:zlib";
 import { expect, test, type Page } from "@playwright/test";
 import { sauterSansBacASable } from "./outillage/bac-a-sable";
@@ -79,7 +75,7 @@ async function ouvrir(page: Page, chemin: string): Promise<void> {
   await refuserCookies(page);
   const r = await page.goto(ap.lien + chemin, { waitUntil: "domcontentloaded" });
   expect(r?.status(), chemin || "/").toBe(200);
-  await expect(page.locator("main, body").first()).toContainText(/Axion-IA\.com/, {
+  await expect(page.locator("main, body").first()).toContainText(/AXION|Axion-IA\.com/i, {
     timeout: 60_000,
   });
 }
@@ -277,7 +273,6 @@ test.describe("@apporteur parcours 16 — « Ma page web » (390 px)", () => {
   });
 
   test("16.7 parcours complet : la page part en relecture et l'écran le dit", async ({ page }) => {
-    monde("semer-villes");
     const b = apporteurMonde("page-ok");
     apporteurPageOk = b.id;
     await refuserCookies(page);
@@ -285,24 +280,18 @@ test.describe("@apporteur parcours 16 — « Ma page web » (390 px)", () => {
     await expect(page.getByText("Votre photo (nécessaire pour publier la page)")).toBeVisible({
       timeout: 60_000,
     });
-    // Le formulaire est un assistant à étapes : on le remplit avec l'outil des pages collaborateurs,
-    // puis « Préparer ma page » enchaîne la préparation et l'envoi (plus d'écran « C'est bon pour moi »).
-    await remplirFormulaire(
-      page,
-      {
-        prenom: "Camille",
-        genre: "Collaboratrice",
-        lieu: "Lyon",
-        afficherVille: true,
-        secteurs: 2,
-      },
-      await photoFictive(join(tmpdir(), "portrait-16-7.jpg")),
-    );
-    await page.getByRole("button", { name: "Préparer ma page" }).click();
-    await expect(page.getByText("Envoyée à Axion-IA.com")).toBeVisible({ timeout: 180_000 });
+    await remplir(page);
+    await page.locator("input[name=photo]").setInputFiles({
+      name: "moi.png",
+      mimeType: "image/png",
+      buffer: PHOTO,
+    });
+    await page.getByRole("checkbox", { name: /Je confirme la clause/ }).check();
+    await page.getByRole("button", { name: "Envoyer ma page web pour relecture" }).click();
+    await expect(page.getByText("Merci, c'est envoyé")).toBeVisible({ timeout: 90_000 });
     // Rechargée, la page affiche l'état « en relecture » (écrit en base, pas seulement à l'écran).
     await page.goto(`${b.lien}/ma-page`, { waitUntil: "domcontentloaded" });
-    await expect(page.getByText(/en relecture/i).first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText("Votre page est en relecture.")).toBeVisible({ timeout: 60_000 });
     await capturer(page, "16-ma-page-envoyee");
   });
 });

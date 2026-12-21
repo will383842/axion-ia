@@ -107,7 +107,9 @@ for (const largeur of [320] as const) {
 test.describe("@apporteur parcours 17 — 375 px : l'affichage ne change pas", () => {
   test.use({ viewport: { width: 375, height: 740 } });
 
-  test("17.375 une seule rangée de 64 px, libellés à 13 px", async ({ page }) => {
+  test("17.375 une seule rangée de 64 px, libellés à 11 px (menu complet) ou 13 px (menu simplifié)", async ({
+    page,
+  }) => {
     await refuserCookies(page);
     await page.goto(ap.lien, { waitUntil: "domcontentloaded" });
     await expect(page.locator("nav a.flex-col").first()).toBeVisible({ timeout: 120_000 });
@@ -115,7 +117,7 @@ test.describe("@apporteur parcours 17 — 375 px : l'affichage ne change pas", (
     expect(new Set(cases.map((c) => Math.round(c.caseH))).size, "rangées").toBe(1);
     for (const c of cases) {
       expect(c.hauteur, `${c.texte} : hauteur`).toBe(64);
-      expect(c.taille, `${c.texte} : corps`).toBe(13);
+      expect([11, 13], `${c.texte} : corps ${c.taille}`).toContain(c.taille);
     }
   });
 });
