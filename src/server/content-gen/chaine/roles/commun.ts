@@ -751,7 +751,7 @@ const CHEMINS_CTA = new Set([
 ]);
 const HOTES_SITE = new Set(["axion-ia.com", "www.axion-ia.com"]);
 
-function estLienAppelAction(href: string): boolean {
+export function estLienAppelAction(href: string): boolean {
   const h = href.trim().toLowerCase();
   if (/^(?:mailto|tel):/.test(h)) return true;
   const m = /^https?:\/\/([^/?#]*)/.exec(h);
