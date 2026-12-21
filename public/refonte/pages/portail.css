@@ -23,3 +23,5 @@
 /* Page « Mon compte » : boutons-liens et boutons de demande (aménagement, accès et suppression des données) à 44 px. */
 .esp button.underline{min-height:44px;display:inline-flex;align-items:center}
 .esp button.rounded-md.border-gray-300{min-height:44px}
+/* Émargement : « Valider ma signature » / « Signer » à 44 px de haut (CSS seulement, composant de signature intact). */
+.esp .reprise button[type="button"]:not([aria-label]){min-height:44px}
