@@ -85,7 +85,8 @@ export async function GET(
       // (provisoire, tant que l'interrupteur est éteint). Chaque cible est servie, jamais redirigée : aucune boucle.
       if (nom.logo !== logoActif) {
         return new Response(null, {
-          status: interrupteur ? 301 : 302,
+          // La vignette 256 n'a JAMAIS de logo : sa cible sans logo est durable, que l'interrupteur soit allumé ou non.
+          status: interrupteur || nom.largeur === 256 ? 301 : 302,
           headers: {
             Location: adressePhoto(
               { slug: m.slug, accord: accordM, jeton },

@@ -13,8 +13,8 @@ import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
 import {
   contientInterditV3,
   metaSeoV3,
-  META_V3_MAX,
-  META_V3_MIN,
+  META_BESOIN_MAX,
+  META_BESOIN_MIN,
   titreSeoV3,
 } from "../titre-meta-v3";
 
@@ -72,12 +72,13 @@ describe("fiche d'un apporteur : le jobTitle n'est jamais public", () => {
     expect(contenu.titreSeo.length).toBeLessThanOrEqual(60);
   });
 
-  it("méta de 140 à 155 signes, avec la mention d'arrivée en mois", () => {
-    expect(contenu.metaDescription.length).toBeGreaterThanOrEqual(META_V3_MIN);
-    expect(contenu.metaDescription.length).toBeLessThanOrEqual(META_V3_MAX);
+  it("méta de 140 à 158 signes, avec la mention d'arrivée en mois", () => {
+    expect(contenu.metaDescription.length).toBeGreaterThanOrEqual(META_BESOIN_MIN);
+    expect(contenu.metaDescription.length).toBeLessThanOrEqual(META_BESOIN_MAX);
     expect(contenu.metaDescription).toContain("depuis décembre 2026");
-    // La marque garde sa casse dans la méta indexée (sensible à la casse).
-    expect(contenu.metaDescription).toContain("collaboratrice d'Axion-IA.com depuis décembre 2026");
+    // Forme courte (la méta tient en 158 signes) ; la marque garde sa casse dans la méta indexée.
+    expect(contenu.metaDescription).toContain("Collaboratrice depuis décembre 2026");
+    expect(contenu.metaDescription).toContain("Axion-IA.com");
     expect(contenu.metaDescription).not.toMatch(/axion-ia\.com/);
     expect(contenu.titreSeo).not.toMatch(/depuis/);
   });

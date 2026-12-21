@@ -62,6 +62,7 @@ import { preparerPageProvisoire } from "@/lib/equipe/provisoire-page";
 import { paletteDe } from "@/lib/equipe/palette";
 import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
 import { altPortrait } from "@/lib/equipe/reponse-courte";
+import { urlImagePartageEquipe } from "@/lib/equipe/image-partage";
 import { TransparenceIaAuteur } from "@/components/equipe/TransparenceIaAuteur";
 import { LIBELLE_PLUME_IA, SLUG_PLUME_IA } from "@/lib/seo/plume-ia";
 import { cache } from "react";
@@ -178,19 +179,6 @@ export const dynamicParams = true;
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
-}
-
-/**
- * Adresse de l'image de partage d'une fiche. `?v=` = version de la photo (8 premiers caractères du jeton,
- * lus dans l'adresse lisible de la photo) : elle change à chaque nouvelle photo. `photoValideeAt` n'est pas
- * exposé à cet endroit (retiré par `sansChampsDeValidation`) ; sans photo lisible, pas de `?v=`.
- */
-function urlImagePartageEquipe(slug: string, srcPhoto: string | undefined): string {
-  const base = `${SITE_URL}/api/og/equipe/${slug}`;
-  const version = srcPhoto
-    ? /-([a-f0-9]{8})-(?:1024|640|256)\.(?:webp|avif)$/.exec(srcPhoto)?.[1]
-    : null;
-  return version ? `${base}?v=${version}` : base;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
