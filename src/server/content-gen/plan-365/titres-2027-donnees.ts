@@ -1609,7 +1609,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     n: 77,
     jourCible: "2026-12-01",
     id: "C555",
-    question: "Réduire les retours à vide des camions et gagner en marge",
+    question: "Réduire les retours à vide des camions et mieux remplir les trajets",
     motCle: "retours à vide",
     intention: "information",
     modele: "guide",
@@ -1626,7 +1626,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
       "/fr/implementation/par-fonction/donnees-pilotage",
       "/fr/secteurs/industrie_logistique",
     ],
-    metaTitre: "Retours à vide des camions : gagner en marge",
+    metaTitre: "Retours à vide des camions : mieux remplir",
     realisationIds: ["SP-33"],
   },
   {

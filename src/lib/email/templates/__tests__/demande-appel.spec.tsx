@@ -20,6 +20,7 @@ const BASE = {
   departement: "Rhône",
   besoin: "gagner du temps sur les devis",
   limite: "jeudi 17 décembre, 18 h",
+  rappelSouhaite: true,
   dateFin: "14 février 2027",
   appelLe: "17 décembre à 14 h 20",
   dateDeclaration: "17 décembre",
@@ -79,6 +80,16 @@ describe("textes exacts : l'apporteur", () => {
     expect(t).toContain(PIED);
     expect(r.html).toContain(`${ESPACE}#demande-${DEMANDE}`);
     expect(t).not.toContain("Il vous reste");
+  });
+
+  it("A1 sans accord de rappel : la phrase « a accepté d'être rappelée » est absente", async () => {
+    for (const extra of [{ rappelSouhaite: false }, { rappelSouhaite: undefined }]) {
+      const t = plat((await rendre(A.a1, extra)).text);
+      expect(t).not.toContain("a accepté d'être rappelée");
+      expect(t).toContain(
+        "Atelier Démo (menuiserie, Rhône) n'a pas demandé à être rappelée par téléphone.",
+      );
+    }
   });
 
   it("A2", async () => {
