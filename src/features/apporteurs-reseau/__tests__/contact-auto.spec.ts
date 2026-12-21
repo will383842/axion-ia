@@ -234,6 +234,11 @@ describe("envoi automatique « m'a parlé de vous »", () => {
     expect(m.signalements.mock.calls[0]![5]).toBeUndefined();
   });
 
+  it("la décision ne demande jamais l'indication « déjà cliente » de la console (aucune option)", async () => {
+    await passerContactAuto("p1", MAINTENANT);
+    expect(m.signalements.mock.calls[0]![6]).toBeUndefined();
+  });
+
   it("adresse au registre d'opposition : rien ne part", async () => {
     m.opposition.mockResolvedValue(true);
     expect(await passerContactAuto("p1", MAINTENANT)).toBe("opposition");
