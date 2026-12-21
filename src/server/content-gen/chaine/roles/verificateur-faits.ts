@@ -284,39 +284,31 @@ export async function verifierFaits(
   const tableau: LigneVerification[] = lu.valeur.affirmations
     .filter((a) => !estHypothese(a.affirmation))
     .map((a) => {
-    let verdict: VerdictAffirmation = a.verdict;
-    let motif: MotifVerif | null = a.verdict === "confirme" ? null : "jugement_modele";
-    if (a.verdict === "confirme") {
-      const url = a.sourceUrl ?? "";
-      if (!url || !pages.has(url)) {
-        verdict = "a_retirer";
-        motif = "source_non_reconnue";
-      } else if (
-        !a.extrait ||
-        normaliserTitre(a.extrait).length < 15 ||
-        !textePage(url).includes(normaliserTitre(a.extrait))
-      ) {
-        verdict = "a_retirer";
-        motif = "extrait_introuvable";
-      } else {
-        // Chaque chiffre et chaque année de l'affirmation doit figurer dans l'extrait confirmé.
-        const dansExtrait = new Set(nombresDe(a.extrait).map((n) => n.cle));
-        const anneePub = anneesDePublication([url]);
-        if (
-          nombresDe(a.affirmation).some(
-            (n) =>
-              (n.notable || n.annee) &&
-              !dansExtrait.has(n.cle) &&
-              !(n.annee && anneePub.has(n.valeur)),
-          )
+      let verdict: VerdictAffirmation = a.verdict;
+      let motif: MotifVerif | null = a.verdict === "confirme" ? null : "jugement_modele";
+      if (a.verdict === "confirme") {
+        const url = a.sourceUrl ?? "";
+        if (!url || !pages.has(url)) {
+          verdict = "a_retirer";
+          motif = "source_non_reconnue";
+        } else if (
+          !a.extrait ||
+          normaliserTitre(a.extrait).length < 15 ||
+          !textePage(url).includes(normaliserTitre(a.extrait))
         ) {
           verdict = "a_retirer";
           motif = "extrait_introuvable";
         } else {
           // Chaque chiffre et chaque année de l'affirmation doit figurer dans l'extrait confirmé.
           const dansExtrait = new Set(nombresDe(a.extrait).map((n) => n.cle));
+          const anneePub = anneesDePublication([url]);
           if (
-            nombresDe(a.affirmation).some((n) => (n.notable || n.annee) && !dansExtrait.has(n.cle))
+            nombresDe(a.affirmation).some(
+              (n) =>
+                (n.notable || n.annee) &&
+                !dansExtrait.has(n.cle) &&
+                !(n.annee && anneePub.has(n.valeur)),
+            )
           ) {
             verdict = "a_retirer";
             motif = "extrait_introuvable";
