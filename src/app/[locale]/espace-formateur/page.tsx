@@ -55,6 +55,7 @@ import { VueMission } from "@/components/espace-formateur/VueMission";
 import { pageNouvelle } from "@/lib/refonte/choix";
 
 import { CoquilleFormateur } from "./_coquille";
+import { HabillageFormateurB } from "./_habillage-b";
 import { HabillageC } from "./_habillage-c";
 
 const reponseAvant = new Intl.DateTimeFormat("fr-FR", {
@@ -100,6 +101,7 @@ export default async function EspaceFormateurAccueilPage({
   ) {
     return (
       <CoquilleFormateur section="accueil">
+        <HabillageFormateurB />
         <VueMission trainerId={trainerId} id={sp.mission} sp={sp} />
       </CoquilleFormateur>
     );

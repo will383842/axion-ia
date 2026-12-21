@@ -40,7 +40,7 @@ export function HabillageC({
       <FeuillePage2027 cle="espace-formateur-c" />
       <div className="efc">
         {children}
-        <div className="efc-chiffres" role="group" aria-label="Résumé">
+        <div className="efc-chiffres" role="group" aria-label="Résumé de vos tâches">
           <Chiffre n={missions} un="mission" plusieurs="missions" />
           <Chiffre n={aSigner} un="à signer" plusieurs="à signer" />
           <Chiffre n={aTraiter} un="à traiter" plusieurs="à traiter" />

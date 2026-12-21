@@ -87,7 +87,7 @@ export default async function Page({
           </p>
           <Link
             href={FORMATEUR_CONNEXION_PATH}
-            className="text-terracotta mt-3 inline-block text-sm hover:underline"
+            className="efa-lien text-terracotta mt-3 inline-block text-sm hover:underline"
           >
             Me connecter à mon espace
           </Link>
@@ -205,7 +205,7 @@ export default async function Page({
                   </p>
                   <Link
                     href={FORMATEUR_CONNEXION_PATH}
-                    className="text-terracotta mt-3 inline-block text-sm hover:underline"
+                    className="efa-lien text-terracotta mt-3 inline-block text-sm hover:underline"
                   >
                     Me connecter à mon espace
                   </Link>

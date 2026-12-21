@@ -233,15 +233,18 @@
 .p27 .efa-m button {
   max-width: 100%;
 }
-/* lien « Me connecter à mon espace » : cible de 44 px */
+/* liens : visibles, soulignés, en ligne dans une phrase */
 .p27 .efa a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
   color: var(--color-terracotta-deep);
   font-weight: 800;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+/* lien isolé (« Me connecter à mon espace ») : cible de 44 px */
+.p27 .efa a.efa-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .p27 .efa fieldset {
   border: 0;

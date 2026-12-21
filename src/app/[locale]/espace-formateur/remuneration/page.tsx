@@ -389,12 +389,15 @@ export default async function RemunerationFormateurPage({
                           required
                           maxLength={LONGUEUR_MAX_DESACCORD}
                           rows={4}
-                          className="rounded border p-2"
+                          className="efb-zone rounded border p-2"
                         />
                         <p className="efb-att opacity-80">
                           Le règlement de cette facture attendra notre réponse écrite.
                         </p>
-                        <button type="submit" className="self-start rounded border px-3 py-2">
+                        <button
+                          type="submit"
+                          className="efb-envoi self-start rounded border px-3 py-2"
+                        >
                           Envoyer mon désaccord
                         </button>
                       </form>

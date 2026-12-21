@@ -113,10 +113,13 @@ export default async function MonDossierPage({
                   inputMode="numeric"
                   autoComplete="off"
                   maxLength={20}
-                  className="rounded-md border px-2 py-1"
+                  className="efb-zone rounded-md border px-2 py-1"
                 />
               </label>
-              <button type="submit" className="w-fit rounded-md border px-3 py-1.5 font-medium">
+              <button
+                type="submit"
+                className="efb-envoi w-fit rounded-md border px-3 py-1.5 font-medium"
+              >
                 Transmettre mon numéro
               </button>
             </form>
@@ -148,7 +151,10 @@ export default async function MonDossierPage({
                       <input type="date" name="dateEmission" required className="w-fit" />
                     </label>
                   )}
-                  <button type="submit" className="w-fit rounded-md border px-3 py-1.5 font-medium">
+                  <button
+                    type="submit"
+                    className="efb-envoi w-fit rounded-md border px-3 py-1.5 font-medium"
+                  >
                     {p.geste ? "Déposer la nouvelle pièce" : "Déposer une pièce plus récente"}
                   </button>
                 </form>
@@ -188,7 +194,7 @@ export default async function MonDossierPage({
                         maxLength={50}
                         autoComplete="off"
                         spellCheck={false}
-                        className="rounded-md border px-2 py-1"
+                        className="efb-zone rounded-md border px-2 py-1"
                       />
                     </label>
                     <label className="flex flex-col gap-1">
@@ -202,7 +208,7 @@ export default async function MonDossierPage({
                     </label>
                     <button
                       type="submit"
-                      className="w-fit rounded-md border px-3 py-1.5 font-medium"
+                      className="efb-envoi w-fit rounded-md border px-3 py-1.5 font-medium"
                     >
                       Demander le changement
                     </button>
@@ -228,12 +234,12 @@ export default async function MonDossierPage({
                         required
                         maxLength={500}
                         rows={2}
-                        className="rounded-md border px-2 py-1"
+                        className="efb-zone rounded-md border px-2 py-1"
                       />
                     </label>
                     <button
                       type="submit"
-                      className="w-fit rounded-md border px-3 py-1.5 font-medium"
+                      className="efb-envoi w-fit rounded-md border px-3 py-1.5 font-medium"
                     >
                       Demander le changement
                     </button>

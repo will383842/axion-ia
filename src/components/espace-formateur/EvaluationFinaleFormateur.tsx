@@ -124,7 +124,7 @@ export function EvaluationFinaleFormateur({
                         minLength={OBSERVATION_MIN}
                         maxLength={OBSERVATION_MAX}
                         rows={2}
-                        className={CHAMP}
+                        className={`efb-zone ${CHAMP}`}
                       />
                     </fieldset>
                   ))}
@@ -140,10 +140,10 @@ export function EvaluationFinaleFormateur({
                       name="recommandations"
                       maxLength={RECOMMANDATIONS_MAX}
                       rows={2}
-                      className={CHAMP}
+                      className={`efb-zone ${CHAMP}`}
                     />
                   </div>
-                  <button type="submit" className={BOUTON}>
+                  <button type="submit" className={`efb-envoi ${BOUTON}`}>
                     Enregistrer l&apos;évaluation
                   </button>
                 </form>

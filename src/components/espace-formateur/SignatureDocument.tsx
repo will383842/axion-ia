@@ -303,7 +303,7 @@ export function SignatureDocument({
             <input
               type="file"
               accept="image/png,image/jpeg"
-              className="efb-tp text-xs"
+              className="efb-champ efb-tp text-xs"
               disabled={enCours}
               onChange={(e) => chargerPhoto(e.target.files?.[0])}
             />

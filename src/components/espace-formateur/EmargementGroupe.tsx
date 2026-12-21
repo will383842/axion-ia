@@ -340,7 +340,7 @@ export function EmargementGroupe({
                 value={nom}
                 onChange={(e) => setNom(e.target.value)}
                 autoComplete="off"
-                className="rounded-md border border-neutral-400 px-3 py-2"
+                className="efb-champ rounded-md border border-neutral-400 px-3 py-2"
               />
             </label>
           )}
@@ -354,7 +354,7 @@ export function EmargementGroupe({
                   accept="image/png,image/jpeg"
                   capture="environment"
                   onChange={(e) => void chargerPhoto(e.target.files?.[0] ?? null)}
-                  className="efb-t text-sm"
+                  className="efb-champ efb-t text-sm"
                 />
               </label>
               <p className="efb-tp text-xs text-neutral-600">

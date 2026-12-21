@@ -105,7 +105,7 @@ function Field({
 }
 
 function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>): React.ReactElement {
-  return <textarea rows={3} {...props} className={inputCls} />;
+  return <textarea rows={3} {...props} className={`efb-zone ${inputCls}`} />;
 }
 
 /** Éditeur générique de lignes répétables (JSON). */
