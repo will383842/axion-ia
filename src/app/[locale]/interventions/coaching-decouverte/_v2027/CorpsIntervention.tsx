@@ -39,7 +39,11 @@ export const avecPrix = (t: string): string => t.replaceAll("{prix}", PRIX_JOURN
 
 /** Pages d'intervention voisines (liens de l'ancienne page, gardés) ; l'audit en dernier. */
 const VOISINES: ReadonlyArray<{ slug: ConfigIntervention["slug"]; href: string; nom: string }> = [
-  { slug: "coaching-decouverte", href: "/fr/interventions/coaching-decouverte", nom: "Coaching découverte" },
+  {
+    slug: "coaching-decouverte",
+    href: "/fr/interventions/coaching-decouverte",
+    nom: "Coaching découverte",
+  },
   { slug: "individuel", href: "/fr/interventions/individuel", nom: "Coaching individuel" },
   { slug: "dirigeants", href: "/fr/interventions/dirigeants", nom: "Coaching pour dirigeants" },
   {

@@ -5,12 +5,14 @@
 import type { ReactNode } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import {
   allumer,
   liensDe,
   manquants,
   nombre,
   rendu,
+  texteVisible,
   titreEtDescription,
   typesJsonLd,
 } from "../outils/eteint-allume";
@@ -32,10 +34,22 @@ vi.mock("@/components/motion/FadeInOnView", () => ({
 vi.mock("@/components/epingles/InfographiesDeLaPage", () => ({ InfographiesDeLaPage: () => null }));
 vi.mock("@/components/services/RelatedKnowledge", () => ({ RelatedKnowledge: () => null }));
 vi.mock("@/components/nav/Breadcrumbs", () => ({ Breadcrumbs: () => null }));
-vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined, getTranslations: async () => (k: string) => k }));
-vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("404"); } }));
+vi.mock("next-intl/server", () => ({
+  setRequestLocale: () => undefined,
+  getTranslations: async () => (k: string) => k,
+}));
+vi.mock("next/navigation", () => ({
+  notFound: () => {
+    throw new Error("404");
+  },
+}));
 
-const SLUGS = ["coaching-decouverte", "dirigeant-vision-strategique", "dirigeants", "individuel"] as const;
+const SLUGS = [
+  "coaching-decouverte",
+  "dirigeant-vision-strategique",
+  "dirigeants",
+  "individuel",
+] as const;
 const params = { params: Promise.resolve({ locale: "fr" }) };
 
 async function lirePage(nom: string, allumee: boolean) {
@@ -72,5 +86,12 @@ describe.each(SLUGS)("interventions/%s : éteinte / allumée", (nom) => {
     expect(nombre(t, "FAQPage")).toBeLessThanOrEqual(1);
     expect(nombre(t, "FAQPage") === 1).toBe(visible > 0);
     expect((nouveau.html.match(/<main[\s>]/g) ?? []).length).toBe(0);
+  });
+
+  it("prix : le seul montant visible est celui de pricing.ts (Journée IA)", () => {
+    const prix = formatTierPrice(JOURNEE_IA_TIER, "fr");
+    const montants = texteVisible(nouveau.html).match(/\d[\d\s\u00a0\u202f.,]*\s?k?€/g) ?? [];
+    const attendu = prix.replace(/\s+HT$/, "").replace(/[\s\u00a0\u202f]/g, "");
+    for (const m of montants) expect(m.replace(/[\s\u00a0\u202f]/g, "")).toBe(attendu);
   });
 });

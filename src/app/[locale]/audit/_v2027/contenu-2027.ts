@@ -305,8 +305,16 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
     cle: "strategique-pme",
     glossaire: "strategique-pme",
     formats: [
-      { nom: "De 20 à 50 salariés", libelle: "Écrire un message", objet: "audit-strategique-pme-20-50" },
-      { nom: "De 50 à 250 salariés", libelle: "Écrire un message", objet: "audit-strategique-pme-50-250" },
+      {
+        nom: "De 20 à 50 salariés",
+        libelle: "Écrire un message",
+        objet: "audit-strategique-pme-20-50",
+      },
+      {
+        nom: "De 50 à 250 salariés",
+        libelle: "Écrire un message",
+        objet: "audit-strategique-pme-50-250",
+      },
     ],
     chemin: "/audit/strategique-pme",
     hrefDemande: "/fr/audit/demande?objet=audit-strategique-pme",
@@ -398,8 +406,16 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
     cle: "strategique-eti",
     glossaire: "strategique-eti",
     formats: [
-      { nom: "ETI · 1-2 BU · 1-2 sites", libelle: "Écrire un message", objet: "audit-strategique-eti-base" },
-      { nom: "Multi-BU · multinational", libelle: "Demander un cadrage", objet: "audit-strategique-eti-bespoke" },
+      {
+        nom: "ETI · 1-2 BU · 1-2 sites",
+        libelle: "Écrire un message",
+        objet: "audit-strategique-eti-base",
+      },
+      {
+        nom: "Multi-BU · multinational",
+        libelle: "Demander un cadrage",
+        objet: "audit-strategique-eti-bespoke",
+      },
     ],
     chemin: "/audit/strategique-eti",
     hrefDemande: "/fr/audit/demande?objet=audit-strategique-eti",

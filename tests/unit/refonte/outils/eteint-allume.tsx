@@ -86,10 +86,10 @@ export function texteVisible(html: string): string {
 
 export const rendu = (n: ReactNode): string => renderToStaticMarkup(<>{n}</>);
 
-export function titreEtDescription(meta: {
-  title?: unknown;
-  description?: unknown;
-}): { titre: string; description: string } {
+export function titreEtDescription(meta: { title?: unknown; description?: unknown }): {
+  titre: string;
+  description: string;
+} {
   const t = meta.title;
   const titre =
     typeof t === "string"

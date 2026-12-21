@@ -39,8 +39,15 @@ vi.mock("@/components/motion/FadeInOnView", () => ({
   FadeInOnView: ({ children }: { children?: ReactNode }) => <>{children}</>,
 }));
 vi.mock("@/components/nav/Breadcrumbs", () => ({ Breadcrumbs: () => null }));
-vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined, getTranslations: async () => (k: string) => k }));
-vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("404"); } }));
+vi.mock("next-intl/server", () => ({
+  setRequestLocale: () => undefined,
+  getTranslations: async () => (k: string) => k,
+}));
+vi.mock("next/navigation", () => ({
+  notFound: () => {
+    throw new Error("404");
+  },
+}));
 
 const PAGES = ["cible", "strategique-pme", "strategique-eti"] as const;
 const params = { params: Promise.resolve({ locale: "fr" }) };
@@ -74,7 +81,9 @@ describe.each(PAGES)("audit/%s : éteinte / allumée", (nom) => {
   });
 
   it("les liens par ville sont dans un <details> fermé, dans le HTML du serveur", () => {
-    const m = nouveau.html.match(/<details(?![^>]*\sopen)[^>]*data-maillage="par-ville"[\s\S]*?<\/details>/);
+    const m = nouveau.html.match(
+      /<details(?![^>]*\sopen)[^>]*data-maillage="par-ville"[\s\S]*?<\/details>/,
+    );
     expect(m, "details par-ville").not.toBeNull();
     expect((m![0].match(/\/audit\/par-ville\//g) ?? []).length).toBeGreaterThanOrEqual(40);
   });

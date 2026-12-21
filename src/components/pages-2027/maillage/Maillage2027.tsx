@@ -57,15 +57,23 @@ export function Maillage2027({
     secteurs.length === 0 &&
     regions.length === 0 &&
     liens.length === 0
-  ) return null;
+  )
+    return null;
   return (
     <>
       <FeuillePage2027 cle="maillage" />
-      <section className="p27-sec p27-sec--sable p27-mail" aria-labelledby={id} data-maillage="2027">
+      <section
+        className="p27-sec p27-sec--sable p27-mail"
+        aria-labelledby={id}
+        data-maillage="2027"
+      >
         <div className="p27-in">
           <Titre niveau={2} texte={{ avant: "Pour aller ", accent: "plus loin" }} id={id} />
           {termes.length > 0 ? (
-            <nav className="p27-mail-mots" aria-label="Les mots clés de cette page, expliqués simplement">
+            <nav
+              className="p27-mail-mots"
+              aria-label="Les mots clés de cette page, expliqués simplement"
+            >
               <p className="p27-mail-k">Les mots clés de cette page, expliqués simplement</p>
               <ul>
                 {termes.map((t) => (
