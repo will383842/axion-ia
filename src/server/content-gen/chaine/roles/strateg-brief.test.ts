@@ -1043,6 +1043,40 @@ describe("strategeBrief (R2) : vraies pages du site (lot 6)", () => {
     }
   });
 
+  it("B13 : complète jusqu'à 3 liens utilisables depuis les pages réelles, sans lien interdit ni page d'offre", async () => {
+    const { appel } = espion({ liensInternes: ["/fr/glossaire/hallucination", "/fr/journee-ia"] });
+    const r = await strategeBrief(
+      entree({
+        pagesReelles: [
+          "/appel",
+          "/fr/journee-ia",
+          "/fr/contact",
+          "/fr/glossaire/hallucination",
+          "/fr/notes-de-frais",
+          "/fr/glossaire/ia-generative",
+          "/fr/formations",
+        ],
+        contextePlan: {
+          angle: null,
+          longueurCible: null,
+          liensInternes: ["/fr/glossaire/hallucination", "/fr/journee-ia"],
+          sourcesOfficielles: [],
+        },
+      }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.liensInternes).toEqual([
+        "/fr/glossaire/hallucination",
+        "/fr/journee-ia",
+        "/fr/notes-de-frais",
+        "/fr/glossaire/ia-generative",
+      ]);
+    }
+  });
+
   it("une URL absolue du site est gardée en /fr/… (brief_pret) ; un autre domaine est retiré", async () => {
     const { appel } = espion({
       liensInternes: ["https://axion-ia.com/fr/notes-de-frais/?a=1", "https://autre.com/fr/x"],

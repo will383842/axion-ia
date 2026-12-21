@@ -24,7 +24,11 @@ import type { CodeRefus } from "../codes-refus";
 import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
 import { blocsExemplesRecents, type ExemplesRecents } from "./exemples-recents";
 import { PROFILS_BESOIN, type ProfilBesoin } from "./chercheur-besoins";
-import { normaliserLienInterne, retirerLiensHorsListe } from "./pages-reelles";
+import {
+  completerLiensInternes,
+  normaliserLienInterne,
+  retirerLiensHorsListe,
+} from "./pages-reelles";
 import { estAnnulationJob } from "../est-annulation-job";
 import {
   CONSIGNE_DONNEES,
@@ -994,7 +998,14 @@ function valider(
         }),
       );
     }
-    s = { ...sortieBrute, liensInternes: gardes };
+    // B13 en exige 3 : le plan en donne parfois moins (dont la page d'offre, qui est un appel à
+    // l'action). On complète depuis les pages réelles autorisées, jamais depuis un lien interdit.
+    const complets = completerLiensInternes(
+      gardes,
+      [...(e.contextePlan?.liensInternes ?? []), ...e.pagesReelles!],
+      e.hotesSite,
+    );
+    s = { ...sortieBrute, liensInternes: complets };
   } else if (sortieBrute.liensInternes !== undefined) {
     // Sans liste : un lien absolu du MÊME site est ramené à « /fr/… » au lieu de rendre le brief
     // invalide ; tout autre lien est laissé tel quel (refusé plus bas, comme avant).
