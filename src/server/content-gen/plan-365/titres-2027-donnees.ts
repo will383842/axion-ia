@@ -754,7 +754,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     n: 38,
     jourCible: "2026-12-01",
     id: "N23",
-    question: "Retrouver un document en entreprise en quelques secondes",
+    question: "Retrouver un document en quelques secondes : classement et recherche",
     motCle: "retrouver un document",
     intention: "décision",
     modele: "guide",
