@@ -8,6 +8,7 @@ import {
   AdminPageHeader,
   AdminTable,
   AdminEmptyState,
+  AdminFormError,
 } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui/AdminTable";
 import { basculerCarteApporteurAction } from "@/features/admin-qr-codes/actions";
@@ -15,6 +16,7 @@ import {
   listerCartesApporteurs,
   type LigneCarteApporteur,
 } from "@/features/admin-qr-codes/cartes-apporteurs";
+import { messageErreurQr } from "@/features/admin-qr-codes/erreurs";
 import { qrCategoryByRoute } from "@/features/admin-qr-codes/categories";
 
 export const dynamic = "force-dynamic";
@@ -48,10 +50,13 @@ const COLONNES: ReadonlyArray<AdminTableColumn<LigneCarteApporteur>> = [
 
 export default async function Page({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; adminPrefix: string }>;
+  searchParams?: Promise<{ erreur?: string | string[] }>;
 }) {
   const { adminPrefix } = await params;
+  const erreur = messageErreurQr((await searchParams)?.erreur);
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
   const role = (session.user as { role?: string }).role;
@@ -61,6 +66,7 @@ export default async function Page({
   return (
     <AdminPageShell>
       <AdminPageHeader title={CAT.label} description={CAT.description} />
+      {erreur ? <AdminFormError message={erreur} className="mb-4" /> : null}
       {lignes.length === 0 ? (
         <AdminEmptyState
           icon={<QrCode size={28} aria-hidden="true" />}
