@@ -155,7 +155,7 @@ export function MissionReponseForm({
             // 2 000 au plus côté serveur, choix et « : » compris.
             maxLength={1960}
             disabled={isPending}
-            className="border-border efb-t w-full rounded-md border px-3 py-2 text-sm"
+            className="border-border efb-zone efb-champ efb-t w-full rounded-md border px-3 py-2 text-sm"
           />
           <div className="flex flex-wrap gap-3">
             <button
@@ -194,7 +194,7 @@ export function MissionReponseForm({
             rows={3}
             maxLength={2000}
             disabled={isPending}
-            className="border-border efb-t w-full rounded-md border px-3 py-2 text-sm"
+            className="border-border efb-zone efb-champ efb-t w-full rounded-md border px-3 py-2 text-sm"
             placeholder="Ex. : indisponible ces dates, déjà engagé ailleurs, formation hors de mon périmètre…"
           />
           <div className="flex flex-wrap gap-3">

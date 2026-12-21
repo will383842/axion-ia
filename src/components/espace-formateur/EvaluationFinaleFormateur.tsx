@@ -33,7 +33,7 @@ const BOUTON =
   "bg-terracotta inline-flex min-h-12 w-full items-center justify-center rounded-lg px-5 text-base font-semibold text-white hover:opacity-90 sm:w-auto";
 const CHOIX =
   "border-border text-mocha peer-checked:bg-terracotta peer-checked:border-terracotta peer-focus-visible:ring-terracotta flex min-h-12 items-center justify-center rounded-lg border px-3 text-center text-sm font-medium peer-checked:text-white peer-focus-visible:ring-2";
-const CHAMP = "border-border text-mocha w-full rounded-lg border p-3 text-sm efb-t";
+const CHAMP = "border-border text-mocha w-full rounded-lg border p-3 text-sm efb-t efb-champ";
 
 export function EvaluationFinaleFormateur({
   sessionId,

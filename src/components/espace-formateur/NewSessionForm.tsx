@@ -60,7 +60,7 @@ export function NewSessionForm(): React.ReactElement {
           <select
             value={slug}
             onChange={(e) => setSlug(e.target.value)}
-            className="border-border efb-t mt-1 block w-full rounded border px-2 py-1.5 text-sm"
+            className="border-border efb-champ efb-t mt-1 block w-full rounded border px-2 py-1.5 text-sm"
           >
             {COACHING_INTERVENTIONS.map((i) => (
               <option key={i.slug} value={i.slug}>
@@ -75,7 +75,7 @@ export function NewSessionForm(): React.ReactElement {
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="border-border efb-t mt-1 block w-full rounded border px-2 py-1.5 text-sm"
+            className="border-border efb-champ efb-t mt-1 block w-full rounded border px-2 py-1.5 text-sm"
           />
         </label>
         <label className="text-mocha efb-tp text-xs font-medium">
@@ -84,7 +84,7 @@ export function NewSessionForm(): React.ReactElement {
             type="text"
             value={nom}
             onChange={(e) => setNom(e.target.value)}
-            className="border-border efb-t mt-1 block w-full rounded border px-2 py-1.5 text-sm"
+            className="border-border efb-champ efb-t mt-1 block w-full rounded border px-2 py-1.5 text-sm"
           />
         </label>
         <label className="text-mocha efb-tp text-xs font-medium">
@@ -93,7 +93,7 @@ export function NewSessionForm(): React.ReactElement {
             type="text"
             value={entreprise}
             onChange={(e) => setEntreprise(e.target.value)}
-            className="border-border efb-t mt-1 block w-full rounded border px-2 py-1.5 text-sm"
+            className="border-border efb-champ efb-t mt-1 block w-full rounded border px-2 py-1.5 text-sm"
           />
         </label>
         <label className="text-mocha efb-tp text-xs font-medium sm:col-span-2">
@@ -102,7 +102,7 @@ export function NewSessionForm(): React.ReactElement {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="border-border efb-t mt-1 block w-full rounded border px-2 py-1.5 text-sm"
+            className="border-border efb-champ efb-t mt-1 block w-full rounded border px-2 py-1.5 text-sm"
           />
         </label>
       </div>

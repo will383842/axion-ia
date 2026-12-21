@@ -583,7 +583,7 @@ function ContresignatureControl({
             value={nom}
             onChange={(e) => setNom(e.target.value)}
             autoComplete="off"
-            className="rounded-md border border-neutral-400 px-3 py-2"
+            className="efb-champ rounded-md border border-neutral-400 px-3 py-2"
           />
         </label>
       )}

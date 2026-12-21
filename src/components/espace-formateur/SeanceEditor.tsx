@@ -86,7 +86,7 @@ const TABS = [
 type TabKey = (typeof TABS)[number]["key"];
 
 // ── Primitives UI ────────────────────────────────────────────────────────────
-const inputCls = "border-border block w-full rounded border px-2 py-1.5 text-sm efb-t";
+const inputCls = "border-border block w-full rounded border px-2 py-1.5 text-sm efb-t efb-champ";
 const labelCls = "text-mocha block text-xs font-medium efb-tp";
 
 function Field({
@@ -136,7 +136,7 @@ function RepeatableRows({
                   };
                   onChange(next);
                 }}
-                className="border-border efb-t mt-0.5 block w-32 rounded border px-2 py-1 text-sm"
+                className="border-border efb-champ efb-t mt-0.5 block w-32 rounded border px-2 py-1 text-sm"
               />
             </label>
           ))}
@@ -257,7 +257,7 @@ function StatutSelector({
             router.refresh();
           });
         }}
-        className="border-border efb-t rounded border px-2 py-1 text-sm"
+        className="border-border efb-champ efb-t rounded border px-2 py-1 text-sm"
       >
         {SESSION_STATUTS.map((s) => (
           <option key={s.value} value={s.value}>

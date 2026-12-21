@@ -89,7 +89,7 @@
   align-items: center;
   min-height: 44px;
 }
-/* Bouton principal (kit imprimé, envoi) : 48 px, plein brique. */
+/* Bouton principal (kit imprimé, envoi d'un formulaire) : 48 px, plein terracotta de la charte, texte contrasté (AA). */
 .p27 .ef-mn a.efb-bouton,
 .p27 .ef-mn button.efb-envoi {
   display: inline-flex;
@@ -97,22 +97,22 @@
   justify-content: center;
   min-height: 48px;
   padding: 0 18px;
+  border: 2px solid var(--color-terracotta-deep);
   border-radius: var(--radius-lg);
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
   font-weight: 800;
   font-size: 1rem;
   text-decoration: none;
-}
-.p27 .ef-mn a.efb-bouton {
-  background: var(--color-terracotta-deep);
-  color: var(--color-paper);
-}
-.p27 .ef-mn button.efb-envoi {
-  background: var(--color-paper);
-  color: var(--color-mocha);
-  border: 2px solid var(--color-mocha);
   cursor: pointer;
 }
-.p27 .ef-mn button.efb-envoi:hover {
+/* Bouton de refus ou secondaire : reste en contour. */
+.p27 .ef-mn button.efb-envoi.efb-contour {
+  background: var(--color-paper);
+  color: var(--color-mocha);
+  border-color: var(--color-mocha);
+}
+.p27 .ef-mn button.efb-envoi.efb-contour:hover {
   background: var(--color-sand);
 }
 /* Champs de saisie. */

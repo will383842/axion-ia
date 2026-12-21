@@ -125,7 +125,7 @@ export async function VueMission({
               <button
                 type="submit"
                 form={`mission-refus-${mission.id}`}
-                className="efb-envoi border-border text-mocha hover:bg-sand inline-flex min-h-[48px] w-full items-center justify-center rounded-md border px-4 text-sm font-semibold"
+                className="efb-envoi efb-contour border-border text-mocha hover:bg-sand inline-flex min-h-[48px] w-full items-center justify-center rounded-md border px-4 text-sm font-semibold"
               >
                 Je ne suis pas disponible
               </button>

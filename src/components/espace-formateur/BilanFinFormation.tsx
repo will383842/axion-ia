@@ -186,7 +186,7 @@ export function BilanFinFormation({
                             </div>
                           </fieldset>
                         ))}
-                        <button type="submit" className={BOUTON}>
+                        <button type="submit" className={`efb-envoi ${BOUTON}`}>
                           Enregistrer
                         </button>
                       </form>
@@ -236,7 +236,7 @@ export function BilanFinFormation({
               <button
                 type="submit"
                 disabled={!vue.etat.peutTerminer}
-                className={`${BOUTON} disabled:cursor-not-allowed disabled:opacity-40`}
+                className={`efb-envoi ${BOUTON} disabled:cursor-not-allowed disabled:opacity-40`}
               >
                 Terminer
               </button>
