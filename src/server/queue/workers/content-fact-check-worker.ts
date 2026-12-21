@@ -130,6 +130,14 @@ export async function correctRefutedClaimsInPlace(args: {
   }
 }
 
+/** Raison lisible posée sur le job quand la vérification des faits ne peut pas tourner. */
+export const RAISON_FACT_CHECK_INDISPONIBLE =
+  "Vérification des faits indisponible (clé Perplexity absente) : validation humaine requise, contenu non vérifié.";
+
+function perplexityCleDisponible(): boolean {
+  return (process.env["PERPLEXITY_API_KEY"] ?? "").trim() !== "";
+}
+
 export interface FactCheckJobPayload {
   readonly articleId: string;
   readonly contentGenJobId: string;
@@ -242,6 +250,24 @@ async function processJob(job: Job<FactCheckJobPayload>): Promise<void> {
       .update({ where: { id: contentGenJobId }, data: { factCheckScore: 100 } })
       .catch(() => undefined);
     console.log(`[fact-check] article=${articleId} no_claims → score=100`);
+    return;
+  }
+
+  // Clé Perplexity absente : aucun appel réseau, aucun échec en boucle. Le contenu n'est JAMAIS
+  // marqué vérifié (`factCheckScore` reste null, aucune ligne `FactCheckClaim`) ; le job passe en
+  // `quarantined_factcheck` avec une raison lisible, donc il reste à valider par un humain. Rien
+  // n'est désindexé (décision « corriger plutôt que désindexer » inchangée). Ni migration, ni
+  // nouvelle variable : statut et champ existants.
+  if (!perplexityCleDisponible()) {
+    await prisma.contentGenJob
+      .update({
+        where: { id: contentGenJobId },
+        data: { status: "quarantined_factcheck", errorMessage: RAISON_FACT_CHECK_INDISPONIBLE },
+      })
+      .catch(() => undefined);
+    console.warn(
+      `[fact-check] article=${articleId} : ${claims.length} claim(s) NON vérifié(s), clé Perplexity absente → validation humaine requise (aucun appel, aucune relance)`,
+    );
     return;
   }
 
