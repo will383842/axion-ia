@@ -219,9 +219,11 @@ describe("basculerInterrupteurEquipeAction : carte des pages provisoires (recett
     });
     expect(r.ok).toBe(true);
     expect(ecrire).toHaveBeenCalled();
+    // Un `try` par lot : la panne d'un lot est comptée dans le journal « partiel » (compteurs seulement).
     expect(err).toHaveBeenCalledWith(
-      expect.stringContaining("equipe_provisoire_bascule_cache_echec"),
+      expect.stringContaining('"event":"equipe_provisoire_bascule_cache_partiel"'),
     );
+    expect(err).toHaveBeenCalledWith(expect.stringContaining('"lotsEnEchec":1'));
     err.mockRestore();
   });
 
