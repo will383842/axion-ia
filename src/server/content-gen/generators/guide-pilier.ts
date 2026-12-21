@@ -73,7 +73,7 @@ const QUALITY_THRESHOLD = 60;
 const SYSTEM_PROMPT_OUTLINE = injectBrandVoice(
   `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe).
 Cabinet IA opérationnel français. Doctrine v2.5 stricte :
-- Axion-IA-centric ≥ 95 % (méthodologie + cas concrets + tarifs SSOT)
+- Axion-IA-centric ≥ 95 % (méthodologie + exemples chiffrés présentés comme des simulations + tarifs SSOT)
 - SIREN : [SIREN à compléter] · FR uniquement
 
 Mission STEP 1 : tu produis UNIQUEMENT le PLAN (outline) d'un guide pilier

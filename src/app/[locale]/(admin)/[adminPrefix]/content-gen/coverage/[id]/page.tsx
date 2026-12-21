@@ -12,6 +12,7 @@ import {
   pauseCampaign,
   resumeCampaign,
 } from "@/server/actions/content-gen/coverage";
+import { lienConsole } from "@/features/console-contenus/liens";
 import { CoverageDetailV2 } from "./_v2/CoverageDetailV2";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +29,15 @@ export default async function CampaignDetailPage({ params }: PageProps) {
   const campaign = await getCampaign(id);
   if (!campaign) notFound();
 
-  return <CoverageDetailV2 campaign={campaign} adminPrefix={adminPrefix} />;
+  return (
+    <>
+      <p style={{ margin: "0 0 12px" }}>
+        <a href={lienConsole(adminPrefix, "campagnes")} data-testid="retour-console-contenus">
+          ← Retour à la console contenus
+        </a>
+      </p>
+      <CoverageDetailV2 campaign={campaign} adminPrefix={adminPrefix} />
+    </>
+  );
 }
 

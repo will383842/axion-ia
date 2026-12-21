@@ -4,10 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { cn } from "@/lib/utils";
 import { dateLisible } from "@/lib/date-lisible";
 import { UnsplashCreditTexte } from "@/components/media/UnsplashCredit";
-import {
-  altIllustrationParCategorie,
-  urlIllustrationArticle,
-} from "@/lib/seo/illustration-article";
+import { altImageArticle } from "@/lib/image-alt-fr";
+import { urlIllustrationArticle } from "@/lib/seo/illustration-article";
 import {
   estUrlPhotoUnsplash,
   photoAffichable,
@@ -34,6 +32,8 @@ interface ArticleCardProps {
   photographerName?: string | null;
   /** Lien de la page du photographe sur Unsplash : exigé avec le nom pour afficher la photo. */
   photographerUrl?: string | null;
+  /** F148 (D3) : rubrique de l'article, pour que l'illustration de repli soit la sienne. */
+  categorySlug?: string | null;
   /**
    * Variante dense pour les grilles de hub (jusqu'à 4 colonnes) — réduit padding,
    * taille du titre/extrait et marges. Demande Will 2026-06-24 (« blocs trop gros »).
@@ -54,6 +54,7 @@ export function ArticleCard({
   imageAlt,
   photographerName,
   photographerUrl,
+  categorySlug,
   compact = false,
   className,
 }: ArticleCardProps) {
@@ -69,7 +70,7 @@ export function ArticleCard({
   // Photo Unsplash sans crédit : illustration de rubrique. Autre image : comportement inchangé.
   const illustration = unsplash && !creditOk;
   const src = illustration
-    ? urlIllustrationArticle(null)
+    ? urlIllustrationArticle(categorySlug)
     : imageUrl && unsplash
       ? urlUnsplashLargeur(imageUrl, 800)
       : imageUrl;
@@ -89,7 +90,9 @@ export function ArticleCard({
           <div className="bg-halo-warm relative aspect-[16/9] w-full overflow-hidden">
             <Image
               src={src}
-              alt={illustration ? altIllustrationParCategorie(null) : (imageAlt ?? title)}
+              alt={
+                illustration ? `Illustration : ${title}` : altImageArticle(imageAlt, title, "fr")
+              }
               unoptimized={unsplash || illustration}
               fill
               loading="lazy"

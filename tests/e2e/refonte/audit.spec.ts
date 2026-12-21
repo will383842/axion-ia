@@ -1,6 +1,14 @@
 import { test, expect, type Page } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  verifierLiensDuMain,
+  feuilleAppliquee,
+  pageAllumee,
+  robotsAttendu,
+} from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
 test.describe.configure({ timeout: 90_000 });
@@ -14,7 +22,7 @@ const PAGES = [
   { chemin: "/fr/audit/cible", cle: "audit-niveau", h1: "Audit IA d’un service" },
   { chemin: "/fr/audit/strategique-pme", cle: "audit-niveau", h1: "Audit stratégique IA" },
   { chemin: "/fr/audit/strategique-eti", cle: "audit-niveau", h1: "ETI et grands groupes" },
-  { chemin: "/fr/audit/demande", cle: "audit-demande", h1: "Demander un audit IA" },
+  { chemin: "/fr/audit/demande", cle: "audit-demande", h1: "dites-nous ce que vous voulez gagner" },
   { chemin: "/fr/prix-audit-ia", cle: "prix-audit-ia", h1: "Combien coûte un audit IA" },
 ] as const;
 
@@ -38,15 +46,16 @@ async function controles(page: Page) {
     for (const el of document.querySelectorAll<HTMLElement>(
       ".p27 :is(p,li,a,span,b,summary,small,dd,dt,i)",
     )) {
+      // Maquette du 19/12 : étiquettes à 14-15 px à l'ordinateur (le téléphone passe à 16 px).
       // Le formulaire de demande est le composant EXISTANT (non modifié par cette PR) : ses aides à 12-15 px sont
       // un écart connu, noté dans la PR, hors de ce contrôle.
-      if (!el.offsetParent || el.closest(".au-formulaire")) continue;
+      if (!el.offsetParent || el.closest("form, .au-carte")) continue;
       const aTexte = [...el.childNodes].some(
         (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0,
       );
       if (!aTexte) continue;
       const px = parseFloat(getComputedStyle(el).fontSize);
-      if (px < 16) trop.push(`${el.tagName}.${el.className} ${px}px`);
+      if (px < 14) trop.push(`${el.tagName}.${el.className} ${px}px`);
     }
     return trop.slice(0, 5);
   });
@@ -54,7 +63,12 @@ async function controles(page: Page) {
 
   const deformees = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLImageElement>(".p27 img")]
-      .filter((i) => i.naturalWidth > 0 && getComputedStyle(i).objectFit !== "cover")
+      .filter(
+        (i) =>
+          i.naturalWidth > 0 &&
+          getComputedStyle(i).objectFit !== "cover" &&
+          !i.classList.contains("fen"),
+      )
       .filter((i) => {
         const r = i.getBoundingClientRect();
         return (
@@ -68,15 +82,30 @@ async function controles(page: Page) {
 
 test.describe("Audit IA v2027, aperçu éteint", () => {
   for (const p of PAGES) {
-    test(`${p.chemin} : le public reçoit l'ancienne page`, async ({ page }) => {
-      const r = await page.goto(p.chemin);
-      expect(r?.ok()).toBe(true);
-      const html = await page.content();
-      expect(html).not.toContain('data-refonte="2027"');
-      expect(html).not.toContain("/refonte/pages/audit.css");
-      // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
-      expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
-    });
+    test(
+      pageAllumee(p.cle)
+        ? `${p.chemin} : le public reçoit la nouvelle page : marqueur, feuille, index,follow`
+        : `${p.chemin} : le public reçoit l'ancienne page`,
+      async ({ page }) => {
+        const r = await page.goto(p.chemin);
+        expect(r?.ok()).toBe(true);
+        const html = await page.content();
+        if (pageAllumee(p.cle)) {
+          expect(html).toContain(`data-page="${p.cle}"`);
+          expect(html).toContain("/refonte/pages/audit.css");
+          await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+            "content",
+            robotsAttendu(p.cle),
+          );
+        } else {
+          expect(html).not.toContain('data-refonte="2027"');
+          expect(html).not.toContain("/refonte/pages/audit.css");
+          // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+          expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+          expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
+        }
+      },
+    );
   }
 
   test("/fr/audit/tpe-1-jour renvoie toujours vers /fr/journee-ia", async ({ page }) => {
@@ -91,7 +120,7 @@ test.describe("Audit IA v2027, aperçu allumé", () => {
 
   for (const p of PAGES) {
     for (const { l, h } of LARGEURS) {
-      test(`${p.chemin} à ${l} px : H1, noindex, 0 erreur console, pas de débordement, texte ≥ 16 px`, async ({
+      test(`${p.chemin} à ${l} px : H1, robots, 0 erreur console, pas de débordement, texte ≥ 14 px`, async ({
         page,
       }) => {
         const erreurs: string[] = [];
@@ -109,7 +138,10 @@ test.describe("Audit IA v2027, aperçu allumé", () => {
         await expect(page.locator(`[data-refonte="2027"][data-page="${p.cle}"]`)).toHaveCount(1);
         await expect(page.locator("h1")).toHaveCount(1);
         await expect(page.locator("h1")).toContainText(p.h1);
-        await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+          "content",
+          robotsAttendu(p.cle),
+        );
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
           "href",
           new RegExp(`${p.chemin}$`),
@@ -117,11 +149,7 @@ test.describe("Audit IA v2027, aperçu allumé", () => {
         await controles(page);
 
         // La feuille de la page est réellement chargée (une 404 sur le CSS passerait sinon inaperçue).
-        const feuille = await page.evaluate(() =>
-          [...document.styleSheets].some(
-            (s) => (s.href ?? "").includes("/audit.css") && s.cssRules.length > 0,
-          ),
-        );
+        const feuille = await feuilleAppliquee(page, "/audit.css");
         expect(feuille).toBe(true);
 
         if (l === 390 || l === 1440) {
@@ -149,7 +177,7 @@ test.describe("Audit IA v2027, aperçu allumé", () => {
   }) => {
     await activerApercu(page);
     await page.goto("/fr/audit");
-    const href = await page.locator("a.p27-btn").first().getAttribute("href");
+    const href = await page.locator("main a.btn-p").first().getAttribute("href");
     expect(href).toBe("/fr/appel?depuis=audit-hero");
     await eteindreApercu(page);
   });

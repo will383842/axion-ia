@@ -33,6 +33,7 @@ const FAQ = resolve(DOSSIER, "..");
 const lire = (f: string) => readFileSync(resolve(DOSSIER, f), "utf8");
 const texteDe = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
@@ -201,7 +202,7 @@ describe("thématiques", () => {
       expect(visibles).toEqual(qs.map((q) => norm(q.q)));
       const reponses = [
         ...html.matchAll(/<div class="fq-rep" data-faq-a="[^"]*">([\s\S]*?)<\/div>/g),
-      ].map((m) => norm(texteDe(m[1]!).replace("Fiche détaillée", "")));
+      ].map((m) => norm(texteDe(m[1]!).replace("Lire la réponse", "")));
       const faq = lesFaqPage(html)[0] as {
         mainEntity: { name: string; acceptedAnswer: { text: string } }[];
       };

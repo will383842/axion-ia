@@ -244,7 +244,7 @@ test.describe.serial("@apporteur parcours 31 — attribution d'une demande par l
     });
   });
 
-  test("(d) propre entreprise de l'apporteur : confirmation demandée, puis attribution sans commission automatique", async ({
+  test("(d) propre entreprise du collaborateur : refus net, sans confirmation, sans commission", async ({
     page,
   }) => {
     const s = siretFictif();
@@ -254,26 +254,16 @@ test.describe.serial("@apporteur parcours 31 — attribution d'une demande par l
     await section.getByLabel(/^Motif/).fill(MOTIF);
     await section.getByRole("button", { name: ENVOYER }).click();
     await expect(section.getByRole("alert")).toContainText(
-      "Cette entreprise est celle du collaborateur lui-même.",
+      "Cette entreprise ne peut pas être attribuée à ce collaborateur.",
     );
+    // Aucune case de confirmation n'est proposée.
+    await expect(section.getByRole("checkbox")).toHaveCount(0);
+    await capture(admin, "31d-refus-net");
     expect(etatAttribution({ demandeId: id, apporteurId: c.id, siren: s.siren })).toMatchObject({
       affectations: 0,
       presentations: 0,
     });
-    await capture(admin, "31d-confirmation-demandee");
-
-    // La case de confirmation apparaît ; une fois cochée, l'attribution passe.
-    await section.getByRole("checkbox", { name: /Je confirme l'attribution malgré cela/ }).check();
-    await section.getByRole("button", { name: ENVOYER }).click();
-    await expect(admin.locator("body")).toContainText(/Attribuée par affectation le \d{2}\/\d{2}/, {
-      timeout: 30_000,
-    });
-    await capture(admin, "31d-attribuee");
-    expect(etatAttribution({ demandeId: id, apporteurId: c.id, siren: s.siren })).toMatchObject({
-      affectations: 1,
-      presentations: 1,
-    });
-    // Aucune commission n'est créée par ce geste.
+    // Aucune commission n'est créée.
     const commissions = mondeDemandes<{ n: number }>("commissions", { apporteurId: c.id });
     expect(commissions.n).toBe(0);
   });

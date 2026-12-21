@@ -33,6 +33,7 @@ import {
 } from "@/lib/schemas/unified-contact-schema";
 import { unifiedContactSchemaHerite } from "./schema-herite";
 import { unifiedContactSchemaEquipe } from "./schema-equipe";
+import { unifiedContactSchemaCourt } from "./schema-court";
 import { siretNet, siretValide } from "@/features/apporteurs-reseau/etablissement-presentation";
 import { enregistrerDemandePage } from "@/server/equipe/demandes/enregistrer";
 import { lireQuiAppelleDeLaDemande } from "@/server/equipe/demandes/qui-appelle-ligne";
@@ -108,7 +109,12 @@ export type UnifiedContactState =
       /** Présent seulement quand la demande vient de la page d'un collaborateur. */
       equipe?: IssueEquipe;
     }
-  | { ok: false; error: string };
+  | {
+      ok: false;
+      error: string;
+      /** Champ fautif (nom du champ du formulaire), quand le refus en désigne un. */
+      champ?: "nom" | "email" | "message" | "telephone";
+    };
 
 const CONSENT_VERSION = "v1-2026-05-24";
 
@@ -204,7 +210,15 @@ function safeHashIp(ip: string | null | undefined): string | null {
 
 export async function traiterContactUnifie(
   formData: FormData,
-  options?: { equipe?: EquipeResolue },
+  options?: {
+    equipe?: EquipeResolue;
+    /**
+     * Demande arrivée par la page d'un collaborateur qui n'est plus actif : mêmes champs que le formulaire de la
+     * page, mais AUCUN rattachement à une personne (ni ligne de demande, ni e-mail, ni commission). Elle arrive à
+     * Axion-IA.com seule, avec l'accusé de réception neutre.
+     */
+    repliAxion?: boolean;
+  },
 ): Promise<UnifiedContactState> {
   const equipe = options?.equipe;
   const ip = await getClientIp();
@@ -251,16 +265,42 @@ export async function traiterContactUnifie(
     subType: formData.get("subType") || undefined,
     consent: formData.get("consent") === "true" || formData.get("consent") === "on",
   };
-  const parsed = nouveau
-    ? (equipe ? unifiedContactSchemaEquipe : unifiedContactSchema).safeParse({
-        ...communs,
-        civilite: formData.get("civilite") || undefined,
-        prenom: formData.get("prenom"),
-        nomFamille: formData.get("nomFamille"),
-      })
-    : unifiedContactSchemaHerite.safeParse({ ...communs, nom: formData.get("nom") });
+  // Formulaire court de /contact (3 champs) : il se déclare par `forme=court` et envoie `nom` (jamais prénom/nom de famille).
+  const court = !nouveau && formData.get("forme") === "court";
+  const schema = equipe || options?.repliAxion ? unifiedContactSchemaEquipe : unifiedContactSchema;
+  const parsed = court
+    ? unifiedContactSchemaCourt.safeParse({ ...communs, nom: formData.get("nom") })
+    : nouveau
+      ? schema.safeParse({
+          ...communs,
+          civilite: formData.get("civilite") || undefined,
+          prenom: formData.get("prenom"),
+          nomFamille: formData.get("nomFamille"),
+        })
+      : unifiedContactSchemaHerite.safeParse({ ...communs, nom: formData.get("nom") });
   if (!parsed.success) {
-    return { ok: false, error: "Champs invalides." };
+    // Autres formulaires : réponse inchangée. Formulaire court : le refus désigne le champ fautif.
+    if (!court) return { ok: false, error: "Champs invalides." };
+    const premier = parsed.error.issues[0];
+    const cle = premier?.path[0];
+    const champ =
+      cle === "nom" || cle === "email" || cle === "message" || cle === "telephone"
+        ? cle
+        : undefined;
+    return {
+      ok: false,
+      error: premier?.message || "Champs invalides.",
+      ...(champ ? { champ } : {}),
+    };
+  }
+  // Formulaire court : « Je préfère être rappelé(e) » sans numéro n'a pas de sens (personne à rappeler).
+  const rappelCoche = court && ["on", "true", "oui"].includes(String(formData.get("rappel") ?? ""));
+  if (rappelCoche && !parsed.data.telephone) {
+    return {
+      ok: false,
+      error: "Indiquez votre téléphone pour être rappelé(e).",
+      champ: "telephone",
+    };
   }
   const data = parsed.data;
   // `contactName` reste « Prénom Nom » (plus de trente consommateurs le lisent) ;
@@ -345,6 +385,8 @@ export async function traiterContactUnifie(
           timingWeeks: data.timingWeeks,
           source: data.source,
           consentVersion: CONSENT_VERSION,
+          // Formulaire court : la case « Je préfère être rappelé(e) » n'a pas de colonne ; elle voyage dans `details`.
+          ...(rappelCoche ? { rappelSouhaite: true } : {}),
           ...(identite ? { [CLE_IDENTITE]: identitePourDetails(identite) } : {}),
           // Turnstile soft-fail : trace si le captcha n'a pas validé (audit abus).
           ...(turnstilePassed ? {} : { turnstilePassed: false }),
@@ -555,6 +597,8 @@ export async function traiterContactUnifie(
       ...(data.timingWeeks ? { timingWeeks: data.timingWeeks } : {}),
       ...(data.subType ? { subType: data.subType } : {}),
       ...(data.source ? { source: data.source } : {}),
+      // Rappel souhaité : visible de l'équipe dans l'alerte (salon « Clients »).
+      ...(rappelCoche || rappelSouhaite ? { rappelSouhaite: true } : {}),
       // Demande venue d'une page de collaborateur : la ligne « Page de » du salon « Clients ».
       // Prénom seul (le libellé « Page de » est ajouté par le format) + nom complet et identifiant réseau.
       ...(equipe
@@ -659,9 +703,13 @@ export async function traiterContactUnifie(
     console.error(
       `[unified-contact] échec persistance Submission (${typeof code === "string" ? code.slice(0, 16) : "sans-code"})`,
     );
-    Sentry.captureException(err, {
-      tags: { action: "submitUnifiedContactAction", step: "persist", type: data.type, locale },
-    });
+    // Jamais l'erreur brute : elle peut reprendre les valeurs écrites (message, ville, entreprise).
+    Sentry.captureException(
+      new Error(
+        `persistance Submission : ${err instanceof Error ? err.name : "erreur"} (${typeof code === "string" ? code.slice(0, 16) : "sans-code"})`,
+      ),
+      { tags: { action: "submitUnifiedContactAction", step: "persist", type: data.type, locale } },
+    );
     return {
       ok: false,
       error: "Une erreur est survenue. Réessayez ou écrivez à contact@axion-ia.com.",

@@ -85,7 +85,11 @@ async function geste(
   if (!s) return { etat: "refus", message: TEXTES_GESTE_APPEL.droit };
   try {
     const r = await faire(id);
-    if (!r.ok) return { etat: "refus", message: messagePourEcran(r.message) };
+    if (!r.ok) {
+      // Un refus laisse aussi une ligne au journal d'activité : le geste et « refuse », jamais le texte ni un nom.
+      await tracer(s.adminId, id, nom, { issue: "refuse" });
+      return { etat: "refus", message: messagePourEcran(r.message) };
+    }
     await tracer(s.adminId, id, nom, r.initiative ? { initiative: r.initiative } : {});
     rafraichir(id);
     return { etat: "ok", message: messagePourEcran(r.message) };

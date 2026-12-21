@@ -46,17 +46,23 @@ function membre(sur: Partial<MembrePublic> = {}): MembrePublic {
   };
 }
 
-function personne(m: MembrePublic) {
-  const { fiche, contenu } = ficheDepuisMembre(m);
+function personne(m: MembrePublic, logoPhoto = false) {
+  const { fiche, contenu } = ficheDepuisMembre(m, { logoPhoto });
   const publique = fichePublique(fiche);
   if (!publique) throw new Error("fiche refusée");
   return buildPersonCollaborateurJsonLd(publique, contenu) as Record<string, unknown>;
 }
 
 describe("ImageObject du portrait (fiche v2)", () => {
-  it("propriétés exactes", () => {
+  it("interrupteur éteint : l'adresse d'avant, sans `l2`", () => {
+    const image = personne(membre()).image as { url: string; contentUrl: string };
     const adresse = `${BRAND.url}/equipe/photo/camille-collaboratrice-axion-ia-1a2b3c4d-1024.webp`;
-    expect(personne(membre()).image).toEqual({
+    expect([image.url, image.contentUrl]).toEqual([adresse, adresse]);
+  });
+
+  it("propriétés exactes (interrupteur allumé)", () => {
+    const adresse = `${BRAND.url}/equipe/photo/camille-collaboratrice-axion-ia-1a2b3c4d-l2-1024.webp`;
+    expect(personne(membre(), true).image).toEqual({
       "@type": "ImageObject",
       "@id": `${BRAND.url}/fr/equipe/camille#portrait`,
       url: adresse,

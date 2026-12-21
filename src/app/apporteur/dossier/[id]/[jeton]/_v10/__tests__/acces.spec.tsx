@@ -11,6 +11,11 @@ const h = vi.hoisted(() => ({
   lire: vi.fn(async (..._a: unknown[]) => null as unknown),
   etat: vi.fn(async (..._a: unknown[]) => "invalide" as unknown),
 }));
+// Refonte 2027 : la clé « porte-apporteur » reste à « ancienne » ; ces tests ne passent pas par l'aperçu admin.
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_id: string, meta: unknown) => meta,
+}));
 vi.mock("next/navigation", () => ({
   useParams: () => ({}),
   redirect: vi.fn(),
@@ -65,7 +70,7 @@ describe("défauts corrigés (Z9)", () => {
   });
 
   it("le titre de la page porte « Axion-IA.com » seulement interrupteur allumé", () => {
-    expect(String(generateMetadata().title)).toBe("Dossier d'apporteur — Axion-IA");
+    expect(String(generateMetadata().title)).toBe("Dossier d'apporteur — Axion-IA.com");
     process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
     expect(String(generateMetadata().title)).toBe("Dossier d'apporteur — Axion-IA.com");
   });

@@ -486,3 +486,28 @@ describe("visuels « certifié » hors de public/", () => {
     expect(citations).toEqual([]);
   });
 });
+
+/**
+ * 🔴 Logos co-marqués « Qualiopi + Axion-IA.com » hors de public/ (20/12/2026).
+ *
+ * Quatre logos recomposés affichaient « Qualiopi processus certifié » à côté
+ * d'Axion-IA.com. Les pages ne les montrent que derrière le drapeau, mais
+ * `public/` les servait quand même : Google Images les avait indexés. Ils
+ * vivent donc dans `private/qualiopi-attente-certificat/`. Les composants qui
+ * les citent restent gardés par `isQualiopiCertificationObtenue()` : au
+ * certificat, y mettre le logo officiel du kit (voir public/qualiopi/README.md).
+ */
+describe("logos co-marqués Qualiopi hors de public/", () => {
+  const RACINE = process.cwd();
+  const LOGOS = [
+    "qualiopi/axion-ia-qualiopi.png",
+    "qualiopi/qualiopi-actions-de-formation-axion-ia.webp",
+    "logos/qualiopi-axion-ia.png",
+    "email/axion-qualiopi-lockup.png",
+  ];
+
+  it.each(LOGOS)("public/%s n'existe plus, son fichier est conservé hors de public/", (rel) => {
+    expect(existsSync(path.join(RACINE, "public", rel))).toBe(false);
+    expect(existsSync(path.join(RACINE, "private/qualiopi-attente-certificat", rel))).toBe(true);
+  });
+});

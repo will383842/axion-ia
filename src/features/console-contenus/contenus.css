@@ -713,3 +713,145 @@
 .cc-app .cc-plein {
   grid-column: 1 / -1;
 }
+
+/* ===== F161 : conformité visuelle aux maquettes v2 (apparence seule) ===== */
+.cc-app .cc-marque,
+.cc-app .cc-sous {
+  display: block;
+}
+.cc-app .cc-une-ligne {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.cc-app .cc-ligne > div {
+  min-width: 0;
+}
+.cc-app .cc-etat-txt {
+  font-weight: 700;
+}
+.cc-app .cc-etat-txt.cc-pause {
+  color: var(--cc-framboise);
+}
+.cc-app .cc-vide-carte {
+  background: transparent;
+  border: 2px dashed var(--cc-sable-f);
+  border-radius: 16px;
+  padding: 22px 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  color: var(--cc-fg2);
+  font-weight: 600;
+}
+.cc-app .cc-vide-carte .cc-vide-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--cc-sable);
+  font-size: 17px;
+}
+.cc-app .cc-vide-carte span.cc-vide-txt {
+  flex: 1 1 200px;
+}
+/* Pastilles d'un jour : courtes, une ligne, au plus 3 puis « +N ». */
+.cc-app .cc-semaine .cc-jour,
+.cc-app .cc-mois .cc-jour {
+  position: relative;
+  min-width: 0;
+  height: 148px;
+  min-height: 0;
+}
+.cc-app .cc-mois .cc-jour.cc-vide {
+  height: 148px;
+}
+.cc-app .cc-jour .cc-art {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 3px 8px;
+  margin-bottom: 4px;
+  text-decoration: none;
+  min-height: 24px;
+}
+.cc-app .cc-jour a.cc-art:hover {
+  text-decoration: underline;
+}
+.cc-app .cc-plus summary {
+  list-style: none;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--cc-brique-f);
+  padding: 1px 4px;
+  min-height: 24px;
+}
+.cc-app .cc-plus summary::-webkit-details-marker {
+  display: none;
+}
+.cc-app .cc-plus[open] .cc-plus-liste {
+  position: absolute;
+  z-index: 5;
+  left: -2px;
+  right: -2px;
+  top: 100%;
+  background: #fff;
+  border: 2px solid var(--cc-brique);
+  border-radius: 12px;
+  padding: 8px;
+  box-shadow: 0 8px 20px rgba(20, 16, 14, 0.18);
+}
+.cc-app .cc-plus-liste .cc-art {
+  margin-bottom: 4px;
+}
+/* Cartes vides, boutons de ligne et menus « … » */
+.cc-app .cc-menu-plus {
+  position: relative;
+}
+.cc-app .cc-menu-plus > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.cc-app .cc-menu-plus > summary::-webkit-details-marker {
+  display: none;
+}
+.cc-app .cc-menu-plus > form,
+.cc-app .cc-menu-plus > .cc-fenetre {
+  position: absolute;
+  z-index: 6;
+  right: 0;
+  top: calc(100% + 6px);
+  width: min(360px, 80vw);
+  background: #fff;
+  border: 2px solid var(--cc-sable-f);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 8px 20px rgba(20, 16, 14, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+.cc-app .cc-lien-voir {
+  font-weight: 700;
+}
+@media (max-width: 900px) {
+  .cc-app .cc-semaine .cc-jour {
+    height: auto;
+    min-height: 56px;
+  }
+  .cc-app .cc-mois .cc-jour,
+  .cc-app .cc-mois .cc-jour.cc-vide {
+    height: 148px;
+  }
+}
+
+.cc-app .cc-etat-leg {
+  margin: 10px 0 14px;
+}

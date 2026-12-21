@@ -1,0 +1,151 @@
+/*
+ * Ressources et baromètre (v2027) : compléments de la maquette du 19/12, FICHIER STATIQUE (liée en plus de
+ * glossaire-ressources.css). Jetons de globals.css, aucun hex. Texte ≥ 16 px ; cibles ≥ 44 px.
+ */
+.p27 .rs-vis {
+  width: 100%;
+  max-width: 180px;
+  justify-self: start;
+}
+@media (min-width: 900px) {
+  .p27 .rs-vis {
+    max-width: 480px;
+    justify-self: center;
+  }
+}
+.p27 .rs-vis svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.p27 .rs-disque {
+  fill: var(--color-ink);
+}
+.p27 .rs-pointilles {
+  fill: none;
+  stroke: var(--color-pep-safran);
+  stroke-width: 6;
+  stroke-dasharray: 2 18;
+  stroke-linecap: round;
+}
+.p27 .rs-papier {
+  fill: var(--color-paper);
+}
+.p27 .rs-brique {
+  fill: var(--color-terracotta);
+}
+.p27 .rs-encre {
+  fill: var(--color-ink);
+}
+.p27 .rs-safran {
+  fill: var(--color-pep-safran);
+}
+.p27 .rs-rose {
+  fill: var(--color-pep-framboise-soft);
+}
+.p27 .rs-peche {
+  fill: var(--color-pep-peche);
+}
+.p27 .rs-appui {
+  max-width: 62ch;
+  margin: var(--s-2) 0 0;
+}
+.p27 .rs-picto {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.p27 .rs-picto svg {
+  width: 24px;
+  height: 24px;
+}
+.p27 .rs-entree {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--s-2);
+  align-items: center;
+}
+.p27 .rs-entree .rs-picto {
+  grid-row: span 2;
+  width: 56px;
+  height: 56px;
+}
+.p27 .rs-entree .rs-picto svg {
+  width: 32px;
+  height: 32px;
+}
+.p27 .rs-entree .gr-n,
+.p27 .rs-entree .rs-unite {
+  grid-column: 1 / -1;
+}
+.p27 .rs-porte {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+.p27 .rs-porte b {
+  font-size: 1rem;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  flex: 1 1 8rem;
+}
+.p27 .rs-porte small {
+  flex-basis: 100%;
+}
+.p27 .rs-lien-rss {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.p27 .rs-lien-rss svg,
+.p27 .rs-fleche {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.p27 .rs-valeur-label {
+  display: block;
+  font-weight: 700;
+}
+.p27 .rs-grand-nombre {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 2.5rem;
+  line-height: 1.1;
+  color: var(--color-terracotta);
+}
+.p27 .rs-plus {
+  margin-top: var(--s-3);
+}
+.p27 .rs-plus a {
+  color: var(--color-pep-safran);
+}
+.p27 .p27-sec--mocha .gr-note {
+  color: inherit;
+}
+.p27 .gr-ens h3 {
+  margin: 0;
+  font-size: var(--fs-h3);
+}
+.p27 .gr-ens p {
+  margin: var(--s-1) 0 0;
+}
+.p27 .gr-t-encre {
+  background: var(--color-ink);
+  color: var(--color-mocha-fg);
+}
+.p27 .gr-t-prune {
+  background: var(--color-pep-prune-soft);
+  color: var(--color-ink);
+}
+.p27 .gr-t-encre .rs-picto,
+.p27 .gr-t-mocha .rs-picto,
+.p27 .gr-t-brique .rs-picto {
+  background: var(--color-paper);
+}

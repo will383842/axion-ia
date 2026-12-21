@@ -147,6 +147,7 @@ export async function lireAccesDemandesContact(
       recueLe: l.creeAt.toISOString(),
       avecCoordonnees,
       masquee: masque,
+      // Autre règle : `demandes/lecture.ts` (écran) garde le nom de l'entreprise après la reprise. Écart voulu (décision de Will).
       entreprise: s && !masque ? txt(s.companyName) : null,
       contact: s && !masque ? txt(lireChampLisible(s.contactName)) : null,
       // Régime appel : le numéro n'est montré que si le client a accepté d'être rappelé (même règle que la carte d'appel).

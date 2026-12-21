@@ -91,6 +91,7 @@ export { aujourdhuiParis, bornesMois, debutSemaineLundi } from "./dates-paris";
 export {
   COMPTEURS_MENU_VIDES,
   ETIQUETTE_COMPTEURS,
+  estARelire,
   filtreARelire,
   type CompteursMenu,
 } from "./compteurs-donnees";

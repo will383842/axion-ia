@@ -705,7 +705,7 @@ async function passer(
     ["commandes-a-attribuer", async () => void (await relancerAAttribuer(maintenant))],
     // Point 12 : le lundi, l'empreinte des contrats contresignés est revérifiée sur R2.
     ["integrite-contrats", async () => void (await verifierIntegriteContrats(maintenant))],
-    // PR N : purge RGPD, le 1er du mois, ÉTEINTE par défaut (APPORTEURS_PURGE_RGPD).
+    // PR N : purge RGPD, le 1er du mois : neutralisée, l'étape ne fait rien (APPORTEURS_PURGE_RGPD sans effet).
     ["purge-rgpd", async () => void (await etapePurgeRgpd(maintenant))],
     // Point 20 : relecture du registre public pour les apporteurs sous contrat (alerte interne seule).
     ["controle-registre", async () => void (await controlerRegistreApporteurs(maintenant))],

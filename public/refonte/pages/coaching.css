@@ -93,19 +93,6 @@
   height: auto;
   aspect-ratio: 560 / 400;
 }
-.p27 .cch-pastille {
-  position: absolute;
-  right: 2%;
-  bottom: 6%;
-  margin: 0;
-  transform: rotate(-2.5deg);
-  background: var(--color-pep-safran);
-  color: var(--color-ink);
-  font-weight: 800;
-  line-height: 1;
-  padding: 10px 16px;
-  border-radius: var(--radius-pill);
-}
 @media (min-width: 900px) {
   .p27 .cch-hero-in {
     grid-template-columns: 1.08fr 0.92fr;
@@ -340,8 +327,7 @@
 @media (prefers-reduced-motion: reduce) {
   .p27 .cch-d1,
   .p27 .cch-d2,
-  .p27 .cch-taches,
-  .p27 .cch-pastille {
+  .p27 .cch-taches {
     transform: none;
   }
 }
@@ -537,19 +523,6 @@
 .p27 .cch-reg .cch-appui {
   color: var(--color-mocha-fg);
 }
-.p27 .cch-btn-c {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 56px;
-  padding: 0 28px;
-  border-radius: var(--radius-pill);
-  background: var(--color-mocha-fg);
-  color: var(--color-terracotta-deep);
-  font-size: 1.0625rem;
-  font-weight: 800;
-  text-decoration: none;
-}
 .p27 .cch-calw {
   justify-self: center;
   width: 100%;
@@ -690,6 +663,18 @@
     grid-template-columns: 0.8fr 1.2fr;
     gap: var(--s-6);
   }
+  /* Maquette ordinateur : les 8 questions, toutes fermées ; le groupe « Plus de questions » est ouvert et sans titre. */
+  .p27 .cch-autres > summary {
+    display: none;
+  }
+  .p27 .cch-autres::details-content {
+    content-visibility: visible;
+    display: grid;
+    gap: var(--s-1);
+  }
+  .p27 .cch-autres > details {
+    margin-top: 0;
+  }
 }
 
 /* 9. Appel final */
@@ -767,4 +752,244 @@
   .p27 .cch-fin {
     grid-template-columns: 1.1fr 0.9fr;
   }
+}
+
+/* ===== Alignement sur la maquette du 19/12 : héros avec illustration, scène de nuit, cartes qui défilent ===== */
+.p27 .btn-p {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 28px;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--color-terracotta) 55%, transparent);
+  transition: background 0.18s ease;
+}
+.p27 .btn-p svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.18s ease;
+}
+.p27 .btn-p:hover {
+  background: var(--color-terracotta-deep);
+}
+.p27 .btn-p:hover svg {
+  transform: translateX(4px);
+}
+.p27 .btn-p.clair {
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--color-ink) 50%, transparent);
+}
+.p27 .btn-p.clair:hover {
+  background: var(--color-paper);
+}
+.p27 .cch-act {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+.p27 .cch-act .p27-micro {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-fg);
+}
+.p27 .cch-hero .p27-h--1 {
+  font-size: clamp(2.5rem, 1rem + 4.4vw, 4.75rem);
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.p27 .cch-hero .p27-acc {
+  text-decoration: none;
+}
+.p27 .cch-soul {
+  position: relative;
+  display: inline-block;
+}
+.p27 .cch-soul svg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.12em;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 200 / 14;
+  overflow: visible;
+  color: var(--color-pep-braise);
+}
+.p27 .cch-vis {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  max-width: 580px;
+  justify-self: end;
+  align-self: center;
+}
+.p27 .cch-vis img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 28px;
+  background: var(--color-sand);
+  box-shadow: var(--shadow-card);
+}
+@media (max-width: 1023px) {
+  .p27 .cch-vis {
+    justify-self: center;
+  }
+}
+/* « En bref » : toujours ouvert et sans titre dès 768 px, absent du téléphone (comme la maquette). */
+@media (min-width: 768px) {
+  .p27 .cch-bref > summary {
+    display: none;
+  }
+  .p27 .cch-bref::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+  .p27 .cch-bref {
+    padding-top: 12px;
+  }
+}
+@media (max-width: 767px) {
+  .p27 .cch-bref,
+  .p27 p.cch-pf-l,
+  .p27 p.cch-lg {
+    display: none;
+  }
+  .p27 .cch-vis {
+    max-width: 440px;
+    margin-inline: auto;
+  }
+  .p27 .cch-vis img {
+    border-radius: 22px;
+  }
+  .p27 .cch-act {
+    width: 100%;
+  }
+  .p27 .cch-act .btn-p {
+    width: 100%;
+    justify-content: center;
+  }
+  .p27 .cch-act .p27-micro {
+    text-align: center;
+  }
+}
+.p27 .cch-pf-d {
+  background: linear-gradient(
+    135deg,
+    var(--color-terracotta-deep),
+    var(--color-terracotta) 60%,
+    color-mix(in srgb, var(--color-terracotta) 85%, var(--color-pep-braise))
+  );
+}
+.p27 .cch-ici-c {
+  background: linear-gradient(
+    135deg,
+    var(--color-terracotta-deep),
+    var(--color-terracotta) 60%,
+    color-mix(in srgb, var(--color-terracotta) 85%, var(--color-pep-braise))
+  );
+}
+.p27 .p27-sec--peche {
+  background: var(--color-terracotta-soft);
+}
+.p27 .cch-bars li {
+  background: linear-gradient(
+    90deg,
+    var(--color-terracotta-deep),
+    var(--color-terracotta) 70%,
+    var(--color-pep-braise)
+  );
+}
+.p27 .p27-in > .p27-h--2 {
+  font-size: clamp(1.85rem, 1rem + 4vw, 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  margin-bottom: var(--s-6);
+  overflow-wrap: anywhere;
+}
+.p27 .cch-reg .p27-h--2,
+.p27 .cch-par-t .p27-h--2 {
+  max-width: 14ch;
+}
+/* Téléphone : quatre temps et trois offres défilent (scroll-snap, CSS seul), comme les cartes de la maquette. */
+@media (max-width: 599px) {
+  .p27 .cch-tel {
+    display: flex;
+    gap: 12px;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 6px var(--gutter) 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .p27 .cch-tel::-webkit-scrollbar {
+    display: none;
+  }
+  .p27 .cch-tel > * {
+    flex: 0 0 80%;
+    min-width: 0;
+    scroll-snap-align: center;
+  }
+}
+/* Scène de nuit finale : liste de tâches à cocher à droite (ordinateur), tout à gauche */
+.p27 .cch-nuit .p27-nuit-in {
+  justify-items: start;
+  text-align: left;
+}
+.p27 .cch-nuit .p27-h {
+  font-size: clamp(1.85rem, 1rem + 4vw, 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  max-width: 14ch;
+}
+.p27 .cch-nuit .p27-nuit-act {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.p27 .cch-nuit .p27-nuit-vis {
+  width: min(100%, 460px);
+}
+@media (max-width: 767px) {
+  .p27 .cch-nuit .btn-p {
+    width: 100%;
+    justify-content: center;
+  }
+}
+.p27 .cch-nuit .cch-taches {
+  background: var(--color-mocha-fg);
+}
+.p27 .cch-nuit picture {
+  margin-top: var(--s-6);
+}
+.p27 .p27-sec--brique {
+  background: var(--color-terracotta);
+  color: var(--color-mocha-fg);
+}
+.p27 .cch-nuit .p27-nuit-vis {
+  display: block;
+  justify-self: center;
+}
+@media (min-width: 900px) {
+  .p27 .cch-nuit .p27-nuit-in--vis {
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: var(--s-6);
+  }
+}
+.p27 .p27-sec--mocha .p27-acc {
+  color: var(--color-pep-safran);
+}
+.p27 .p27-sec--safran .p27-acc {
+  color: var(--color-terracotta-deep);
 }
