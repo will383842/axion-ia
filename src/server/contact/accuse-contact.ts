@@ -28,11 +28,8 @@ import type { EmailJobName } from "@/server/queue/types";
 import { accordDe } from "@/lib/equipe/depuis-membre";
 import { depuisEmailEquipe } from "@/server/equipe/demandes/depuis";
 import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
-import {
-  instantRappelAxion,
-  instantRappelRegimeAppel,
-  jourRappelEmail,
-} from "@/lib/equipe/jour-rappel";
+import { instantRappelAxion, jourRappelEmail } from "@/lib/equipe/jour-rappel";
+import { instantRappelRegimeAppel } from "./jour-rappel-regime-appel";
 import { REGIME_APPEL_V4 } from "@/features/apporteurs-reseau/option-appel";
 
 /** Clé de `Submission.details` qui porte le gabarit d'un accusé différé. */

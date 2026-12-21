@@ -66,7 +66,10 @@ vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "emailha
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.7" }));
 vi.mock("@/lib/security/honeypot-observable", () => ({ signalerHoneypot: vi.fn() }));
 
-vi.mock("@/server/equipe/interrupteurs", () => ({ interrupteurEquipeActif: h.interrupteur }));
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  interrupteurEquipeActif: h.interrupteur,
+  CLES_EQUIPE: { gardeDemandes: "equipe.garde_demandes", appelReception: "equipe.appel_reception" },
+}));
 vi.mock("@/lib/equipe/collaborateurs", () => ({ resoudreFicheEquipe: h.resoudre }));
 vi.mock("@/lib/equipe/depuis-membre", () => ({
   ficheDepuisMembre: () => ({ fiche: { slug: "marie-lyon" } }),
@@ -243,7 +246,11 @@ describe("jour du rappel sous le régime garde + appel [D10]", () => {
   });
 
   it("rappel annoncé le jour même avant 18 h : aujourd'hui / lundi 21 décembre", async () => {
-    h.submissionCreate.mockResolvedValue({ id: "sub-1", submittedAt: LUNDI_21_15H30 });
+    // Demande reçue à 8 h (7 h UTC) : à 15 h 30 un rappel « avant 18 h » ne serait plus tenable.
+    h.submissionCreate.mockResolvedValue({
+      id: "sub-1",
+      submittedAt: new Date(Date.UTC(2026, 11, 21, 7, 0)),
+    });
     h.enregistrer.mockResolvedValue(regime(new Date(Date.UTC(2026, 11, 21, 11, 0))));
     const r = await submitContactEquipeAction(
       "marie-lyon",
@@ -263,5 +270,30 @@ describe("jour du rappel sous le régime garde + appel [D10]", () => {
     );
     expect(r.ok && r.equipe).not.toHaveProperty("rappelJour");
     expect(h.enqueueEmail.mock.calls[0]![3].equipe).not.toHaveProperty("rappelLe");
+  });
+  it("enregistrement en échec, réception « appel » en service, lundi 15 h 30 : phrase SANS jour", async () => {
+    h.submissionCreate.mockResolvedValue({ id: "sub-1", submittedAt: LUNDI_21_15H30 });
+    h.enregistrer.mockRejectedValue(new Error("base indisponible"));
+    const r = await submitContactEquipeAction(
+      "marie-lyon",
+      ETAT,
+      formulaire({ rappelSouhaite: "on" }),
+    );
+    expect(r.ok).toBe(true);
+    expect(r.ok && r.equipe).not.toHaveProperty("rappelJour");
+    expect(h.enqueueEmail.mock.calls[0]![3].equipe).not.toHaveProperty("rappelLe");
+  });
+
+  it("enregistrement en échec, réception « appel » éteinte : comportement inchangé (jour de l'ancien régime)", async () => {
+    h.submissionCreate.mockResolvedValue({ id: "sub-1", submittedAt: LUNDI_21_15H30 });
+    h.enregistrer.mockRejectedValue(new Error("base indisponible"));
+    h.interrupteur.mockImplementation(async (cle: string) => cle !== "equipe.appel_reception");
+    const r = await submitContactEquipeAction(
+      "marie-lyon",
+      ETAT,
+      formulaire({ rappelSouhaite: "on" }),
+    );
+    expect(r.ok && r.equipe?.rappelJour).toBeDefined();
+    expect(h.enqueueEmail.mock.calls[0]![3].equipe.rappelLe).toBeDefined();
   });
 });

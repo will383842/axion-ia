@@ -9,9 +9,6 @@
  */
 import { finFenetreRappel, limiteRappelAxion } from "@/lib/equipe/fenetre-rappel";
 import { PLAGE_OUVREE } from "@/lib/heures-ouvrees";
-import { fromParisLocalInput } from "@/lib/calendar-grid";
-import { LIMITE_MEME_JOUR } from "@/lib/equipe/garde-demande";
-import { estJourOuvreDemandes, jourOuvreApresDemandes } from "@/lib/equipe/jours-ouvres-demandes";
 
 const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"] as const;
 const MOIS = [
@@ -61,33 +58,6 @@ function jourComplet(j: JourCivil): string {
 /** Instant où Axion-IA.com a rappelé au plus tard (le jour de cet instant est celui qu'on promet). */
 export function instantRappelAxion(maintenant: Date, avecFenetre: boolean): Date {
   return limiteRappelAxion(avecFenetre ? finFenetreRappel(maintenant) : maintenant);
-}
-
-const PARIS_HEURE = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Europe/Paris",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
-/**
- * [D10] Instant dont le jour est promis au public sous le régime « garde + appel » : l'heure annoncée au client
- * (`promesseClient(heureLimiteGarde(…))`, lue sur la ligne de la demande). Si cette heure tombe après 18 h, un week-end
- * ou un jour férié, le jour promis est le jour ouvré suivant : jamais plus tôt que ce qui est tenu.
- */
-export function instantRappelRegimeAppel(promesseClientAt: Date): Date {
-  const p = Object.fromEntries(
-    PARIS_HEURE.formatToParts(promesseClientAt).map((x) => [x.type, x.value]),
-  );
-  const jour = `${p.year}-${p.month}-${p.day}`;
-  const minutes = Number(p.hour) * 60 + Number(p.minute);
-  if (estJourOuvreDemandes(jour) && minutes <= LIMITE_MEME_JOUR * 60) return promesseClientAt;
-  const suivant = fromParisLocalInput(`${jourOuvreApresDemandes(jour)}T12:00`);
-  if (!suivant) throw new Error(`jour ouvré invalide : ${jour}`);
-  return suivant;
 }
 
 /** Écran : « aujourd'hui », « demain » ou « lundi 14 décembre » (jours de Paris). */

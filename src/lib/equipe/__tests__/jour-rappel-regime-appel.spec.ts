@@ -7,7 +7,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { heureLimiteGarde, promesseClient } from "../garde-demande";
-import { instantRappelRegimeAppel, jourRappelEmail } from "../jour-rappel";
+import { jourRappelEmail } from "../jour-rappel";
+import { instantRappelRegimeAppel } from "@/server/contact/jour-rappel-regime-appel";
 
 const paris = (j: number, h: number, m = 0) => new Date(Date.UTC(2026, 11, j, h - 1, m)); // décembre : UTC+1
 
