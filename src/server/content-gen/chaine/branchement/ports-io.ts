@@ -56,6 +56,7 @@ import { pagesProchesDuTitre } from "../roles/pages-reelles";
 import { hotesSiteChaine, pagesReellesActif } from "./pages-reelles-env";
 // Copie TS du `pageExiste` du lot 5 (le worker n'embarque pas `scripts/`), gardée en parité par test.
 import { pageExiste } from "./page-existe";
+import { reparerFormeAvantPorte } from "./reparation-forme";
 import { creerAppelModeleChaine } from "./appel-modele-io";
 import { lireExemplesRecentsSecteur } from "./exemples-io";
 import { contenuPorteDepuisEntree, sortiePorteDepuisVerdict } from "./porte-adaptateur";
@@ -608,6 +609,7 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
     pagesReelles: (titre) =>
       pagesProchesDuTitre(carteOuLever().carte, titre, undefined, existe, hotesSite),
     testerLien: (url) => testerLienExterne(url),
+    reparerAvantPorte: (entree) => reparerFormeAvantPorte(entree, contentType),
     appelerPorte: (entree) => appelerPorteReelle(jobId, contentType, entree),
     enregistrerRefus: (l) => enregistrerRefus(jobId, l),
     journaliser: (e) => journaliser(jobId, e),
