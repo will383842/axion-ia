@@ -43,7 +43,7 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
 
 import { preparerCarte } from "@/components/equipe/carte-donnees";
 
-import { lireCarteCollaborateurs } from "../carte-source";
+import { lireCarteCollaborateurs, lireProvisoiresDuDepartement } from "../carte-source";
 
 const point = (p: Partial<PointCarteMembre> & { slug: string }): PointCarteMembre => ({
   firstName: p.slug.charAt(0).toUpperCase() + p.slug.slice(1),
@@ -93,6 +93,36 @@ describe("lireCarteCollaborateurs : source unique de la carte", () => {
     expect(region.fiches.map((f) => f.slug).sort()).toEqual(["alice", "bruno"]);
     expect(dep.fiches.map((f) => f.slug)).toEqual(["alice"]);
     expect(preparerCarte(dep.fiches).total).toBe(1);
+  });
+
+  it("une page provisoire dont les 90 jours passent pendant que la carte est en cache disparaît à la lecture", async () => {
+    const echeance = new Date("2027-03-16T09:00:00.000Z");
+    lecture.provisoires = [point({ slug: "prov", provisoireJusquau: echeance.toISOString() })];
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(echeance.getTime() - 1000));
+      expect((await lireCarteCollaborateurs()).fiches.map((f) => f.slug)).toContain("prov");
+      vi.setSystemTime(new Date(echeance.getTime() + 1000));
+      expect((await lireCarteCollaborateurs()).fiches.map((f) => f.slug)).not.toContain("prov");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("lireProvisoiresDuDepartement : présente une seconde avant l'échéance, absente une seconde après", async () => {
+    const echeance = new Date("2027-03-16T09:00:00.000Z");
+    lecture.provisoires = [
+      point({ slug: "prov", departmentCode: "38", provisoireJusquau: echeance.toISOString() }),
+    ];
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(echeance.getTime() - 1000));
+      expect((await lireProvisoiresDuDepartement("38")).map((p) => p.slug)).toEqual(["prov"]);
+      vi.setSystemTime(new Date(echeance.getTime() + 1000));
+      expect(await lireProvisoiresDuDepartement("38")).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("une fiche sans département est absente de toutes les variantes", async () => {
@@ -172,5 +202,13 @@ describe("lireCarteCollaborateurs : source unique de la carte", () => {
     lecture.echecProvisoires = true;
     const { fiches } = await lireCarteCollaborateurs();
     expect(fiches.map((f) => f.slug)).toEqual(expect.arrayContaining(["alice", "bruno", "chloe"]));
+  });
+
+  it("page provisoire : marquée `provisoire` même sans date de fin, une page publiée ne l'est jamais", async () => {
+    lecture.points = [point({ slug: "pub" })];
+    lecture.provisoires = [point({ slug: "prov" })];
+    const { fiches } = await lireCarteCollaborateurs();
+    expect(fiches.find((f) => f.slug === "prov")?.provisoire).toBe(true);
+    expect(fiches.find((f) => f.slug === "pub")?.provisoire).toBeUndefined();
   });
 });

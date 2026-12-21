@@ -10,7 +10,7 @@ export const CONFIG_DECOUVERTE: ConfigIntervention = {
   chemin: "/interventions/coaching-decouverte",
   doublonDeUnAUn: false,
   depuis: "interventions-decouverte",
-  objet: "coaching-decouverte",
+  objet: "coaching-decouverte-1j",
   nomFil: "Collaborateurs",
   chip: "Coaching IA · Collaborateurs",
   h1: { avant: "Coaching IA : du temps ", accent: "retrouvé", apres: " sur votre poste" },
@@ -61,7 +61,7 @@ export const CONFIG_DECOUVERTE: ConfigIntervention = {
       r: "Le coaching est sur devis : le montant dépend du profil, du format et du lieu. Seule la Journée IA a un prix affiché sur Axion-IA.com : {prix}.",
     },
   ],
-  titreMeta: "Coaching IA : optimiser son poste · Axion-IA.com",
+  titreMeta: "Coaching IA · Découverte personnelle · 1 jour · Axion-IA.com",
   description:
-    "Coaching IA en tête-à-tête sur votre poste : tâches chronophages cartographiées, outils installés, automatismes testés, plan chiffré. Sur devis, partout en France.",
+    "Coaching IA individuel 1-to-1 sur votre poste de travail (1 jour). Audit chronophages, installation des outils essentiels, 3 à 5 automatismes opérationnels, plan d'implémentation chiffré. Pour managers, indépendants, dirigeants solo.",
 };

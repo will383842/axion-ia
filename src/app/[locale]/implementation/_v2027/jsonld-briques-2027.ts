@@ -4,6 +4,7 @@
  */
 import {
   buildCollectionPageJsonLd,
+  buildHowToJsonLd,
   buildItemListJsonLd,
   buildServiceJsonLd,
   buildWebPageJsonLd,
@@ -62,6 +63,14 @@ export function grapheBrique(f: FicheBrique): Array<Record<string, unknown>> {
         })),
       },
     },
+    // HowTo de l'ancienne page, gardé : les quatre étapes sont VISIBLES (section « Quatre étapes »), sans durée ni délai.
+    buildHowToJsonLd({
+      locale: "fr",
+      path: chemin,
+      name: `Comment se passe : ${nom}`,
+      description: descriptionBrique(f),
+      steps: f.etapes.map((e) => ({ name: e.titre, text: e.texte })),
+    }),
     {
       "@context": "https://schema.org",
       "@type": "ItemList",

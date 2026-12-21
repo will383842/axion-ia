@@ -81,7 +81,10 @@ export function DeclarationEntreprise({
   jeton,
   lignesComment,
   prerempli,
+  replie = false,
 }: {
+  /** Liste des déclarations au-dessus : « Comment ça se passe » passe sous le formulaire, repliée (<details>). */
+  replie?: boolean;
   id: string;
   jeton: string;
   /** Lignes de « Comment ça se passe », calculées par la page (jamais écrites ici). */
@@ -193,11 +196,35 @@ export function DeclarationEntreprise({
     });
   }
 
+  const aide = replie ? (
+    <details className="bg-sand mt-4 rounded-xl p-3 text-[18px] leading-relaxed">
+      <summary className="focus-visible:outline-terracotta min-h-[44px] cursor-pointer font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid">
+        {T.commentTitre}
+      </summary>
+      <ul className="mt-1 grid gap-1">
+        {lignesComment.map((l) => (
+          <li key={l}>• {l}</li>
+        ))}
+      </ul>
+    </details>
+  ) : (
+    <div className="bg-sand mt-3 rounded-xl p-3 text-[18px] leading-relaxed">
+      <p className="font-bold">{T.commentTitre}</p>
+      <ul className="mt-1 grid gap-1">
+        {lignesComment.map((l) => (
+          <li key={l}>• {l}</li>
+        ))}
+      </ul>
+    </div>
+  );
+
   if (recue) {
     return (
       <section className="bg-paper shadow-card mt-5 rounded-2xl p-4 sm:p-5" aria-live="polite">
         <p className="font-serif text-[22px] font-medium">{T.confirmationTitre}</p>
-        <p className="text-fg-soft mt-1 text-[18px]">{T.confirmationLigne}</p>
+        <p className="text-fg-soft mt-1 text-[18px]">
+          {replie ? T.confirmationLigneListeDessus : T.confirmationLigne}
+        </p>
         {prenomContact ? (
           <p className="text-fg-soft mt-1 text-[18px]">{T.contactAuto(prenomContact)}</p>
         ) : null}
@@ -211,14 +238,7 @@ export function DeclarationEntreprise({
   return (
     <section className="bg-paper shadow-card mt-5 rounded-2xl p-4 sm:p-5" aria-busy={enCours}>
       <h2 className="font-serif text-[24px] leading-tight font-medium">{T.titre}</h2>
-      <div className="bg-sand mt-3 rounded-xl p-3 text-[18px] leading-relaxed">
-        <p className="font-bold">{T.commentTitre}</p>
-        <ul className="mt-1 grid gap-1">
-          {lignesComment.map((l) => (
-            <li key={l}>• {l}</li>
-          ))}
-        </ul>
-      </div>
+      {replie ? null : aide}
       <p className="text-fg-soft mt-3 text-[18px]">{T.ligne}</p>
       <form noValidate onSubmit={envoyer} className="mt-4 grid gap-4">
         <fieldset className="grid gap-3">
@@ -310,7 +330,10 @@ export function DeclarationEntreprise({
             max={aujourdhui}
           />
         </fieldset>
-        <label className="flex items-start gap-3 text-[18px]">
+        <label
+          className="flex min-h-[44px] cursor-pointer items-start gap-3 py-2 text-[18px]"
+          data-case-prevenue=""
+        >
           <input
             type="checkbox"
             name="prevenue"
@@ -321,7 +344,7 @@ export function DeclarationEntreprise({
             onChange={(e) => {
               if (e.target.checked) setCaseManquante(false);
             }}
-            className="mt-1 h-5 w-5 shrink-0"
+            className="mt-0.5 h-6 w-6 shrink-0"
           />
           <span>{T.prevenue}</span>
         </label>
@@ -346,6 +369,7 @@ export function DeclarationEntreprise({
           {enCours ? T.envoi : T.envoyer}
         </button>
       </form>
+      {replie ? aide : null}
     </section>
   );
 }

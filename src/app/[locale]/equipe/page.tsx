@@ -151,6 +151,8 @@ export default async function HubEquipePage({ params }: Props) {
                 hrefFiche={(slug) => `/${locale}/equipe/${slug}`}
                 taille="grande"
                 avecListe
+                // Le hub émet déjà son ItemList (indexables seulement) : jamais deux sur la même page.
+                jsonLd={false}
               />
             ) : null,
           indexables,

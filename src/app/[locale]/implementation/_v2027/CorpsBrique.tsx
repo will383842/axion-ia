@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Actions2027, Maillage2027 } from "@/components/pages-2027/maillage/Maillage2027";
+import { getIndexableRegions } from "@/content/regions";
+import { termesPourOffre } from "@/content/maillage-glossaire";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { PliTel } from "@/components/pages-2027/offres/PliTel";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -176,6 +179,27 @@ export function CorpsBrique2027({ slug }: { slug: string }) {
           </Link>
         </nav>
       </Bande>
+
+      <Actions2027
+        id="t-actions"
+        titre={{ avant: "Passer à ", accent: "l’action" }}
+        actions={[
+          {
+            nom: "Un échange sur votre besoin",
+            libelle: "Décrire mon besoin",
+            href: `/fr/contact?type=implementation&subType=${encodeURIComponent(f.slug)}`,
+          },
+          {
+            nom: "Cadrer avant de construire",
+            libelle: "Commencer par un audit IA",
+            href: "/fr/audit",
+          },
+        ]}
+      />
+      <Maillage2027
+        termes={termesPourOffre("implementation", f.slug)}
+        regions={getIndexableRegions()}
+      />
 
       <AppelFinal titre={f.fin} depuis={`mise-en-place-${f.slug}-fin`} />
       <Maj />

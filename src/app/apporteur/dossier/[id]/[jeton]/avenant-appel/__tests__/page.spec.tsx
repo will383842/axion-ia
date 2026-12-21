@@ -162,6 +162,29 @@ describe("page de l'avenant d'appel (espace)", () => {
     expect(await rendre()).toContain("En vigueur depuis le 11 décembre 2026");
   });
 
+  it("acceptée sans date en base : aucune date inventée, ni tiret", async () => {
+    m.lireAvenantPage.mockResolvedValue({
+      ...LIGNE,
+      statut: "accepte",
+      accepteAt: null,
+      preuve: {},
+    });
+    const html = await rendre();
+    expect(html).not.toContain("Accepté le");
+    expect(html).not.toContain("—");
+    expect(html).toContain("Il prendra effet quand nous vous aurons envoyé");
+  });
+
+  it("acceptée avec date : date et heure de Paris", async () => {
+    m.lireAvenantPage.mockResolvedValue({
+      ...LIGNE,
+      statut: "accepte",
+      accepteAt: new Date("2026-12-11T10:00:00Z"),
+      preuve: {},
+    });
+    expect(await rendre()).toContain("Accepté le 11 décembre 2026 à 11 h 00");
+  });
+
   it("non éligible : texte non signable", async () => {
     m.nonEligible.mockResolvedValue("version");
     const html = await rendre();

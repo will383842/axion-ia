@@ -68,7 +68,11 @@ const OMBRE_PANNEAU =
  * quatre cases (Accueil, Entreprises, Commissions, Plus) ; « Journée » (Mes supports) passe dans la feuille « Plus ».
  */
 const TEXTE_BARRE = "font-sans text-[1.125rem] font-semibold tracking-normal whitespace-nowrap";
-const CASE_BARRE = `flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 ${TEXTE_BARRE}`;
+/**
+ * Sous 240 px (zoom de 200 % sur un téléphone de 390 px), « Commissions » à 18 px (~118 px) ne tient plus
+ * dans une case, même à deux colonnes : la barre passe en une colonne, icône à gauche du libellé.
+ */
+const CASE_BARRE = `flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 max-[239px]:min-h-[48px] max-[239px]:flex-row max-[239px]:justify-start max-[239px]:gap-3 max-[239px]:px-3 ${TEXTE_BARRE}`;
 
 function libelle(o: Onglet, court: boolean): string {
   if (!menuSimplifie()) return ONGLETS[o];
@@ -165,7 +169,7 @@ function LienBarre({ c }: { c: CaseBarre }) {
   const contenu = (
     <>
       <span
-        className={`flex h-7 w-14 items-center justify-center rounded-full ${c.actif ? "bg-terracotta text-white" : ""}`}
+        className={`flex h-7 w-14 items-center justify-center rounded-full max-[239px]:w-10 ${c.actif ? "bg-terracotta text-white" : ""}`}
       >
         <Icone nom={c.icone} taille={24} />
       </span>
@@ -335,16 +339,18 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
 
       {/* Téléphone : l'en-tête, de hauteur fixe. */}
       <header
-        className={`bg-mocha text-mocha-fg ${enConsole ? "relative" : "sticky top-0"} z-20 flex h-14 items-center justify-between px-4 min-[900px]:hidden`}
+        className={`bg-mocha text-mocha-fg ${enConsole ? "relative" : "sticky top-0"} z-20 flex h-[56px] items-center justify-between px-[16px] max-[399px]:px-[12px] max-[299px]:h-auto max-[299px]:min-h-[56px] max-[299px]:flex-wrap min-[900px]:hidden`}
       >
+        {/* Unités en pixels, pas en rem : avec un texte agrandi (200 %), les cases de 3rem doublaient
+            et la marque passait sur deux lignes à 320 et 360 px. Le titre garde ses 18 px. */}
         <p className="text-[18px] font-bold">{T.marque}</p>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-[4px] max-[399px]:gap-0">
           {simplifie && visibles.includes("mapage") && lien("mapage") !== null ? (
             <a
               href={lien("mapage") ?? undefined}
               aria-label={libelle("mapage", false)}
               aria-current={actifMenu === "mapage" ? "page" : undefined}
-              className={`flex size-12 items-center justify-center rounded-xl ${actifMenu === "mapage" ? "bg-terracotta text-white" : ""}`}
+              className={`flex size-[48px] items-center justify-center rounded-xl ${actifMenu === "mapage" ? "bg-terracotta text-white" : ""}`}
             >
               <Icone nom={ICONE.mapage} taille={24} />
             </a>
@@ -352,7 +358,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
           {visibles.includes("aide") && lien("aide") !== null ? (
             <a
               href={lien("aide") ?? undefined}
-              className="flex min-h-[48px] items-center px-3 text-[18px] font-semibold"
+              className="flex min-h-[48px] items-center px-[12px] text-[18px] font-semibold max-[399px]:px-[8px]"
             >
               {T.aide}
             </a>
@@ -362,9 +368,9 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
               href={lien("documents") ?? undefined}
               aria-label={changementEmailActif() ? MENU_DOCUMENTS_RENOMME.long : T.monCompte}
               aria-current={actifMenu === "documents" ? "page" : undefined}
-              className="flex size-12 items-center justify-center"
+              className="flex size-[48px] items-center justify-center"
             >
-              <PhotoCadre nom={prenom} dossier={dossierPhoto} />
+              <PhotoCadre nom={prenom} dossier={dossierPhoto} className="size-[40px] text-[18px]" />
             </a>
           ) : null}
         </div>
@@ -372,7 +378,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
 
       <main
         id="contenu"
-        className="mx-auto w-full max-w-5xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] text-[clamp(1.125rem,1.05rem+0.3vw,1.25rem)] min-[900px]:px-10 min-[900px]:pb-12"
+        className="mx-auto w-full max-w-5xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] text-[clamp(1.125rem,1.05rem+0.3vw,1.25rem)] max-[239px]:pb-[calc(15rem+env(safe-area-inset-bottom))] min-[900px]:px-10 min-[900px]:pb-12"
       >
         <h1 className="text-[clamp(2.25rem,1.6rem+2vw,3.5rem)] leading-tight font-extrabold">
           {titre}
@@ -394,7 +400,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
       {/* Téléphone : la barre du bas, quatre cases. « Plus » ouvre la feuille des autres rubriques. */}
       <nav
         aria-label={T.menu}
-        className={`bg-mocha ${enConsole ? "sticky" : "fixed"} inset-x-0 bottom-0 z-20 flex h-[calc(64px+env(safe-area-inset-bottom))] items-stretch justify-around pb-[env(safe-area-inset-bottom)] max-[379px]:grid max-[379px]:h-[calc(112px+env(safe-area-inset-bottom))] max-[379px]:grid-cols-2 min-[900px]:hidden`}
+        className={`bg-mocha ${enConsole ? "sticky" : "fixed"} inset-x-0 bottom-0 z-20 flex h-[calc(64px+env(safe-area-inset-bottom))] items-stretch justify-around pb-[env(safe-area-inset-bottom)] max-[379px]:grid max-[379px]:h-[calc(112px+env(safe-area-inset-bottom))] max-[379px]:grid-cols-2 max-[239px]:h-auto max-[239px]:grid-cols-1 min-[900px]:hidden`}
       >
         {casesBarre.map((c) => (
           <LienBarre key={c.cle} c={c} />
@@ -406,7 +412,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
               className={`${CASE_BARRE} text-mocha-fg-muted h-full cursor-pointer list-none [&::-webkit-details-marker]:hidden`}
             >
               <span
-                className={`flex h-7 w-14 items-center justify-center rounded-full ${plusActif ? "bg-terracotta text-white" : ""}`}
+                className={`flex h-7 w-14 items-center justify-center rounded-full max-[239px]:w-10 ${plusActif ? "bg-terracotta text-white" : ""}`}
               >
                 <Icone nom="plus" taille={24} />
               </span>

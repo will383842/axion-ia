@@ -84,10 +84,14 @@ describe.each(TOUTES)("page $nom", ({ html }) => {
     );
     expect(t.replace(/1[\s\u00a0\u202f]490[\s\u00a0\u202f]€/g, "")).not.toMatch(/€/);
   });
-  it("JSON-LD sans Offer, HowTo ni AggregateRating ; fil d'Ariane et FAQ", () => {
+  it("JSON-LD sans Offer ni AggregateRating ; HowTo seulement si le déroulé est visible (V3b) ; fil d'Ariane et FAQ", () => {
     expect(html).toContain('"@type":"BreadcrumbList"');
     expect(html).toContain('"@type":"FAQPage"');
-    expect(html).not.toMatch(/"@type":"(?:Offer|HowTo|AggregateRating)"/);
+    expect(html).not.toMatch(/"@type":"(?:Offer|AggregateRating)"/);
+    if (/"@type":"HowTo"/.test(html)) expect(html).toContain('class="iv-tl"');
+  });
+  it("aucun ImageObject : la page n'affiche pas ces photos", () => {
+    expect(html).not.toContain('"@type":"ImageObject"');
   });
   it("tous les liens du corps existent", () => {
     for (const h of new Set(hrefs(html))) {

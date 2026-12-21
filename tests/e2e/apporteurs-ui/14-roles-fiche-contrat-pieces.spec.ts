@@ -87,16 +87,22 @@ test.describe.serial("@apporteur parcours 14 — rôles devant une fiche", () =>
         if (c.lit) {
           await expect(main).toContainText(ap.email);
           await expect(main).not.toContainText(MASQUE);
-          await expect(liensContrat).toHaveCount(2);
           expect(await liensPieces.count()).toBeGreaterThan(0);
         } else {
           // Ni l'e-mail, ni le téléphone, ni l'adresse postale : le masque à leur place.
           await expect(main).not.toContainText(ap.email);
           expect((await main.innerText()).split(MASQUE).length - 1).toBeGreaterThanOrEqual(3);
-          await expect(liensContrat).toHaveCount(0);
           await expect(liensPieces).toHaveCount(0);
         }
         await capturer(page, `14-${c.role}-lecture`);
+        // Les deux liens du contrat vivent dans l'onglet « Contrat » de la fiche, pas dans l'onglet
+        // ouvert par défaut : on l'ouvre (`?onglet=contrat`), puis on revient à la fiche pour la suite.
+        await page.goto(`${fiche()}?onglet=contrat`, { waitUntil: "domcontentloaded" });
+        await expect(main).toContainText(/Contrat/, { timeout: 120_000 });
+        if (c.lit) await expect(liensContrat).toHaveCount(2);
+        else await expect(liensContrat).toHaveCount(0);
+        await page.goto(fiche(), { waitUntil: "domcontentloaded" });
+        await expect(main).toContainText(/E-mail/, { timeout: 120_000 });
       });
 
       await test.step("routes du contrat et de la pièce", async () => {

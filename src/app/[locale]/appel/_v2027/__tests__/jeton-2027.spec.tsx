@@ -205,10 +205,10 @@ describe("récapitulatif", () => {
   });
 });
 
-describe("branchement : logique inchangée, interrupteur éteint", () => {
-  it("les deux clés sont à « ancienne »", () => {
-    expect(REFONTE.pages["appel-annuler"]).toBe("ancienne");
-    expect(REFONTE.pages["appel-reporter"]).toBe("ancienne");
+describe("branchement : logique inchangée, interrupteur allumé", () => {
+  it("les deux clés sont à « nouvelle »", () => {
+    expect(REFONTE.pages["appel-annuler"]).toBe("nouvelle");
+    expect(REFONTE.pages["appel-reporter"]).toBe("nouvelle");
   });
 
   it("annuler/page.tsx garde son jeton, ses états et son action ; l'ancien rendu reste", () => {

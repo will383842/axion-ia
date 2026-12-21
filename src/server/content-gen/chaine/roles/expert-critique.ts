@@ -27,6 +27,7 @@ import {
   lireJsonAvecUneCorrection,
   listeFermee,
   normaliserSection,
+  tronquerProprement,
   type AppelModele,
   type CompteurCout,
   type Correction,
@@ -96,12 +97,26 @@ export const VERDICTS_EXPERT = ["ok", "reecrire", "abandonner"] as const;
 export const SECTIONS_SPECIALES = ["directAnswer", "faq", "global"] as const;
 
 const note = z.number().int().min(1).max(5);
+const tronque300 = z.preprocess(
+  (v) => (typeof v === "string" ? tronquerProprement(v, 300) : v),
+  z.string(),
+);
 /** Plafond de sortie de l'appel du rôle, repris tel quel par son éventuelle correction JSON. */
 const MAX_TOKENS_EXPERT = 3000;
 
 const sortieSchema = z
   .object({
-    verdict: listeFermee(VERDICTS_EXPERT),
+    verdict: listeFermee(VERDICTS_EXPERT, {
+      approuve: "ok",
+      valide: "ok",
+      accepte: "ok",
+      reecriture: "reecrire",
+      "a reecrire": "reecrire",
+      corriger: "reecrire",
+      "a corriger": "reecrire",
+      abandon: "abandonner",
+      abandonne: "abandonner",
+    }),
     notes: z
       .object({ q1: note, q2: note, q3: note, q4: note, q5: note, q6: note, q7: note.optional() })
       .strict(),
@@ -118,8 +133,9 @@ const sortieSchema = z
                 z.literal("global"),
               ]),
             ) as z.ZodType<number | (typeof SECTIONS_SPECIALES)[number]>,
-            probleme: z.string().trim().min(1).max(300),
-            attendu: z.string().trim().min(1).max(300),
+            // Forme seulement : un texte de plus de 300 caractères est tronqué proprement, pas refusé.
+            probleme: tronque300.pipe(z.string().min(1).max(300)),
+            attendu: tronque300.pipe(z.string().min(1).max(300)),
           })
           .strict(),
       )
@@ -161,7 +177,10 @@ export const SYSTEM_EXPERT = [
   "Règles de marque à faire respecter :\n- " + REGLES_MARQUE_PROMPT,
   `Valeurs admises (copie-les exactement) : verdict = ${VERDICTS_EXPERT.join(", ")} ; section = un index de H2 (entier à partir de 0) ou ${SECTIONS_SPECIALES.join(", ")}.`,
   CONSIGNE_DONNEES,
-  'Réponds uniquement par un objet JSON : {"verdict":"...","notes":{"q1":n,...,"q6":n},"corrections":[...]}.',
+  "Chaque correction : section, probleme (300 caractères au plus), attendu (300 caractères au plus) ; au plus " +
+    MAX_CORRECTIONS +
+    " corrections ; notes = entiers de 1 à 5.",
+  'Réponds uniquement par un objet JSON : {"verdict":"...","notes":{"q1":n,...,"q6":n},"corrections":[...]}. Exemple : {"verdict":"reecrire","notes":{"q1":4,"q2":3,"q3":4,"q4":4,"q5":3,"q6":3},"corrections":[{"section":2,"probleme":"Chiffre sans source.","attendu":"Citer la source ou retirer le chiffre."}]}.',
 ].join("\n\n");
 
 function userExpert(e: EntreeExpert, mesures: ReadonlyArray<Correction>): string {
@@ -202,7 +221,7 @@ export async function critiquerArticle(
     sortieSchema,
     MAX_TOKENS_EXPERT,
     // La correction JSON ne change jamais le verdict de l'expert (ok / réécrire / abandonner).
-    { champsIntangibles: ["verdict"] },
+    { champsIntangibles: ["verdict"], tableauxIntacts: ["corrections"] },
   );
   if (!lu.ok)
     return {

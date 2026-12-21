@@ -2,8 +2,20 @@ import { describe, expect, it, vi } from "vitest";
 import { briefSchema } from "../../equipe/brief";
 import { CONSIGNE_EXEMPLES_RECENTS } from "./exemples-recents";
 import { CompteurCout, type AppelModele, type SourceLue } from "./commun";
+import { SYSTEM_COLLECTEUR, schemaSortieCollecteur } from "./collecteur-faits";
+import { SYSTEM_VERIFICATEUR, schemaSortieVerificateur } from "./verificateur-faits";
+import { SYSTEM_EXPERT, schemaSortieExpert } from "./expert-critique";
 import { META_TITLE_RULE } from "../../shared/titre-unique";
-import { estBesoinPlan365, strategeBrief, type EntreeStrateg } from "./strateg-brief";
+import {
+  EXEMPLE_JSON_STRATEG,
+  SYSTEM_STRATEG,
+  estBesoinPlan365,
+  normaliserFormeSortie,
+  schemaSortieStrateg,
+  strategeBrief,
+  type EntreeStrateg,
+  type ResultatStrateg,
+} from "./strateg-brief";
 
 const texte = (n: number) => Array.from({ length: n }, (_, i) => `mot${i}`).join(" ");
 const sources: SourceLue[] = [
@@ -800,10 +812,93 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     expect(r2).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
   });
 
-  it("refuse toujours si le brief ne prévoit aucun fait à collecter", async () => {
-    const { appel } = espion({ faitsACollecter: [] });
+  it("faits vides : signalé dans l'UNIQUE correction, jamais repris des questions (pas_de_matiere)", async () => {
+    const { appel, vus } = espion({ faitsACollecter: [] });
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    // 1 appel du rôle + 1 seule correction JSON, aucun appel de plus.
+    expect(vus).toHaveLength(2);
+    expect(vus[1]!.user).toContain("faitsACollecter obligatoire");
+    expect(r).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
+    expect(r.verdict).not.toBe("brief_pret");
+  });
+
+  it("correction qui répare la forme mais garde les faits vides : pas_de_matiere, pas illisible", async () => {
+    let n = 0;
+    const appel: AppelModele = async () => {
+      n += 1;
+      // 1re réponse : hors forme ET faits vides ; correction : forme réparée, faits toujours vides.
+      const corps =
+        n === 1
+          ? { ...sortie({ faitsACollecter: [] }), champInconnu: 1 }
+          : sortie({ faitsACollecter: [] });
+      return { texte: JSON.stringify(corps), coutUsd: 0.3, sources };
+    };
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(n).toBe(2);
+    expect(r).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
+  });
+
+  it("faitsACollecter de 25 éléments dont un de 400 caractères : normalisé sans correction", async () => {
+    const faits = Array.from({ length: 25 }, (_, i) => `Fait n° ${i} à collecter`);
+    faits[0] = `${"mot ".repeat(100)}fin.`;
+    const { appel, vus } = espion({ faitsACollecter: faits });
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(vus).toHaveLength(1);
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.faitsACollecter).toHaveLength(20);
+      expect(r.structure.faitsACollecter.every((f) => f.length <= 300)).toBe(true);
+    }
+  });
+
+  it("normaliserFormeSortie : faqPrevue, question courte (< 15 car.) non appariée par sous-chaîne", () => {
+    const o = normaliserFormeSortie({
+      questions: [{ question: "Quel délai de paiement maximal ?" }, { question: "Quand ?" }],
+      // « délai » est contenu dans la 1re question mais fait moins de 15 caractères ;
+      // « quand » (question courte) est contenu dans le texte long : pas d'appariement non plus.
+      faqPrevue: [
+        "délai",
+        "Quand faut-il payer la facture du client ?",
+        "Quel délai de paiement maximal ?",
+      ],
+    }) as { faqPrevue: unknown };
+    expect(o.faqPrevue).toEqual([0]);
+  });
+
+  it("faits vides et aucune question factuelle : pas_de_matiere, diagnostic séparé", async () => {
+    const q = [
+      { question: QUESTION, origine: "plan-editorial", reference: "plan n° 12", principale: true },
+    ];
+    const { appel } = espion({ faitsACollecter: [], questions: q, planHn: [] });
     const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
     expect(r).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
+    if (r.verdict === "pas_de_matiere") {
+      expect(r.raison).toContain("pages lues avec texte : 3");
+      expect(r.raison).toContain("faits à collecter : 0");
+    }
+  });
+
+  it("pas_de_matiere : pages avec texte, sans texte et codes d'erreur web_fetch comptés à part", async () => {
+    const appel: AppelModele = async () => ({
+      texte: JSON.stringify(sortie()),
+      coutUsd: 0.3,
+      sources: [
+        { url: "https://a.fr/1", titre: "A", texte: "  " },
+        { url: "https://b.fr/2", titre: "B" },
+      ],
+      erreursLecture: ["url_not_accessible", "url_not_accessible", "too_many_requests"],
+      arret: "end_turn",
+    });
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(r.verdict).toBe("pas_de_matiere");
+    if (r.verdict === "pas_de_matiere") {
+      expect(r.raison).toContain("pages lues avec texte : 0");
+      expect(r.raison).toContain("pages lues sans texte : 1");
+      expect(r.raison).toContain("résultats de recherche non lus : 1");
+      expect(r.raison).toContain("erreurs web_fetch : 3 (url_not_accessible, too_many_requests)");
+      expect(r.raison).toContain("faits à collecter : 1");
+      expect(r.diagnostic).toContain("lectures de pages : pages lues avec texte : 0");
+    }
   });
 
   it("garde les apports B07 : pas de chiffre sourcé ni d'angle PME, pas de brief", async () => {
@@ -1186,7 +1281,7 @@ describe("strategeBrief : situations du catalogue (plan-situations)", () => {
 });
 
 // ── C27ter : diagnostic, verdict intangible, angle construit pour les titres du plan ─────────────
-import { schemaSortieStrateg, SYSTEM_STRATEG, CONSIGNE_ANGLE_PLAN } from "./strateg-brief";
+import { CONSIGNE_ANGLE_PLAN } from "./strateg-brief";
 import { EXTRAIT_BRUT_MAX, lireJsonAvecUneCorrection } from "./commun";
 import { z } from "zod";
 
@@ -1386,7 +1481,7 @@ describe("pas_d_angle sur un titre du plan : angle construit, une seule relance"
 });
 
 describe("diagnostic des abandons : extrait borné et sans secret", () => {
-  it("garde l'erreur de schéma et un extrait de 2 000 caractères au plus, secret masqué", async () => {
+  it("garde l'erreur de schéma et un extrait de 8 000 caractères au plus, secret masqué", async () => {
     const secret = "sk-ant-api03-ABCDEFGHIJKLMNOP";
     const long = `{"verdict":"brief","intention":"inconnue-xyz","angleUnique":"${secret} ${"a".repeat(8000)}"}`;
     const { appel } = sequence([long, long]);
@@ -1428,5 +1523,220 @@ describe("défauts de forme corrigés dans valider", () => {
     const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
     expect(r.verdict).toBe("brief_pret");
     if (r.verdict === "brief_pret") expect(r.structure.h1).toBe(QUESTION);
+  });
+});
+
+describe("C27quater : réponse de la forme réelle vue en production", () => {
+  it("brief valide malgré lecteur.secteur, angle trop long, 7 pages lues, blocAttendu long, faqPrevue en chaînes", async () => {
+    const reponse = sortie({
+      lecteur: { profil: "pme", secteur: "services", description: "dirigeant de PME de services" },
+      angleUnique: `${"Les pages concurrentes oublient la formation des référents internes. ".repeat(10)}`,
+      pagesLues: Array.from({ length: 7 }, (_, i) => ({
+        url: i < 3 ? sources[i]!.url : `https://a.fr/extra${i}`,
+        format: "analyse",
+      })),
+      planHn: [
+        {
+          type: "informatif",
+          intitule: "Quels frais peut-on automatiser en premier ?",
+          question: null,
+          blocAttendu: "liste ".repeat(40),
+        },
+        {
+          type: "informatif",
+          intitule: "Quels justificatifs faut-il conserver ?",
+          question: 1,
+          blocAttendu: "liste",
+        },
+        {
+          type: "informatif",
+          intitule: "Combien de temps faut-il pour déployer ?",
+          question: 2,
+          blocAttendu: "liste",
+        },
+        {
+          type: "informatif",
+          intitule: "Comment former deux référents internes ?",
+          question: null,
+          blocAttendu: null,
+        },
+      ],
+      faqPrevue: [
+        "Quels justificatifs faut-il conserver ?",
+        "Une question inconnue du brief entier",
+      ],
+    });
+    const appel = vi.fn<AppelModele>(async () => ({
+      texte: JSON.stringify(reponse),
+      coutUsd: 0.3,
+      sources,
+    }));
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    // Aucune correction payée : la forme est normalisée par le code.
+    expect(appel).toHaveBeenCalledTimes(1);
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.lecteur.metier).toBe("services");
+      expect(r.structure.angleUnique.length).toBeLessThanOrEqual(500);
+      expect(r.structure.planHn[0]!.blocAttendu!.length).toBeLessThanOrEqual(100);
+      expect(r.structure.faqPrevue).toEqual([1]);
+    }
+  });
+
+  it("trace des questions ignorées : deux strategeBrief en parallèle ne se mélangent pas", async () => {
+    const repondre = (ignoree: string) =>
+      sequence([sortie({ verdict: "pas_d_angle", raison: "r", faqPrevue: [ignoree] })]).appel;
+    const [a, b] = await Promise.all([
+      strategeBrief(entree(), repondre("Question ignorée AAAAAAAAAA ?"), new CompteurCout()),
+      strategeBrief(entree(), repondre("Question ignorée BBBBBBBBBB ?"), new CompteurCout()),
+    ]);
+    const diag = (r: ResultatStrateg) => ("diagnostic" in r ? (r.diagnostic ?? "") : "");
+    expect(diag(a)).toContain("AAAAAAAAAA");
+    expect(diag(a)).not.toContain("BBBBBBBBBB");
+    expect(diag(b)).toContain("BBBBBBBBBB");
+    expect(diag(b)).not.toContain("AAAAAAAAAA");
+  });
+
+  it("trace des questions ignorées : une question n'apparaît qu'une fois même si la lecture est rejouée", async () => {
+    // Titre du plan sans note, faits vides : lecture, correction puis repli rejouent la normalisation.
+    const { appel } = sequence([
+      sortie({ faitsACollecter: [], faqPrevue: ["Question ignorée CCCCCCCCCC ?"] }),
+    ]);
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    const diag = (r as { diagnostic?: string }).diagnostic ?? "";
+    // L'extrait brut de la réponse peut citer la question : on ne compte que la ligne de trace.
+    const ligne = diag.split("\n").find((l) => l.startsWith("faqPrevue :")) ?? "";
+    expect(ligne).toContain("1 question(s) ignorée(s)");
+    expect(ligne.split("CCCCCCCCCC")).toHaveLength(2);
+  });
+
+  it("l'exemple JSON de la consigne passe le schéma et la consigne le contient", () => {
+    expect(schemaSortieStrateg.safeParse(EXEMPLE_JSON_STRATEG).success).toBe(true);
+    expect(SYSTEM_STRATEG).toContain(JSON.stringify(EXEMPLE_JSON_STRATEG));
+    expect(SYSTEM_STRATEG).toContain("faitsACollecter : OBLIGATOIRE et NON VIDE");
+  });
+
+  it("normaliserFormeSortie : metier présent gardé, faqPrevue numérique inchangé", () => {
+    const o = normaliserFormeSortie({
+      lecteur: { profil: "pme", metier: "dirigeant" },
+      faqPrevue: [2, "3", 2],
+    }) as { lecteur: unknown; faqPrevue: unknown };
+    expect(o.lecteur).toEqual({ profil: "pme", metier: "dirigeant" });
+    expect(o.faqPrevue).toEqual([2, 3]);
+  });
+
+  it("réponse tronquée (max_tokens) : signalée dans le diagnostic d'abandon", async () => {
+    const appel: AppelModele = async () => ({
+      texte: '{"verdict":"brief","angleUnique":"abc',
+      coutUsd: 0.3,
+      sources,
+      arret: "max_tokens",
+    });
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(r.verdict).toBe("illisible");
+    if (r.verdict === "illisible") expect(r.diagnostic).toContain("max_tokens (réponse TRONQUÉE");
+  });
+});
+
+describe("exemples JSON des prompts des autres rôles", () => {
+  const exempleDe = (system: string): unknown => {
+    const debut = system.indexOf("Exemple : ");
+    expect(debut).toBeGreaterThanOrEqual(0);
+    const fin = system.lastIndexOf("}");
+    return JSON.parse(system.slice(debut + "Exemple : ".length, fin + 1));
+  };
+  it("collecteur-faits, verificateur-faits et expert-critique : l'exemple respecte le schéma Zod", () => {
+    const cas: Array<[string, string, { safeParse: (v: unknown) => { success: boolean } }]> = [
+      ["collecteur", SYSTEM_COLLECTEUR, schemaSortieCollecteur],
+      ["verificateur", SYSTEM_VERIFICATEUR, schemaSortieVerificateur],
+      ["expert", SYSTEM_EXPERT, schemaSortieExpert],
+    ];
+    for (const [nom, system, schema] of cas) {
+      const r = schema.safeParse(exempleDe(system));
+      expect(r.success, nom).toBe(true);
+    }
+  });
+});
+
+describe("C27sexies : les 3 refus vus en production sur le stratège", () => {
+  const longAngle = "Les pages concurrentes oublient la formation des référents internes. ".repeat(
+    12,
+  );
+
+  it("(1) intention « informationnelle » (et casse) : brief prêt, un seul appel", async () => {
+    const appel = vi.fn<AppelModele>(async () => ({
+      texte: JSON.stringify(sortie({ intention: "Informationnelle" })),
+      coutUsd: 0.3,
+      sources,
+    }));
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(appel).toHaveBeenCalledTimes(1);
+    expect(r.verdict).toBe("brief_pret");
+  });
+
+  it("(3) metier manquant + clés en trop + angle > 500 + 7 pages lues : UNE seule correction, puis brief prêt", async () => {
+    const fautive = sortie({
+      commentaire: "clé en trop",
+      lecteur: { profil: "pme", poste: "dirigeant", extra: 1 },
+      angleUnique: longAngle,
+      pagesLues: Array.from({ length: 7 }, (_, i) => ({
+        url: i < 3 ? sources[i]!.url : `https://a.fr/extra${i}`,
+        format: "analyse",
+        note: "en trop",
+      })),
+    });
+    const { appel, requetes } = sequence([fautive, sortie({ angleUnique: longAngle })]);
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    // metier OBLIGATOIRE manquant : redemandé UNE fois, dans l'unique correction existante.
+    expect(requetes).toHaveLength(2);
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") expect(r.structure.angleUnique.length).toBeLessThanOrEqual(500);
+  });
+
+  it("clés en trop seules (racine, lecteur, pages, questions) : retirées et notées, aucun appel de plus", async () => {
+    const reponse = sortie({
+      commentaire: "en trop",
+      lecteur: { profil: "pme", metier: "dirigeant de PME", secteur2: "x" },
+      pagesLues: sources.map((src) => ({ url: src.url, format: "analyse", note: "x" })),
+    });
+    const { appel, requetes } = sequence([reponse]);
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(requetes).toHaveLength(1);
+    expect(r.verdict).toBe("brief_pret");
+  });
+
+  it("(2) pas_d_angle : ne vient que d'un verdict explicite ; un brief mal formé n'y mène jamais", async () => {
+    // Forme fautive (angle de 900 caractères, clé en trop) mais verdict « brief » : jamais pas_d_angle.
+    const { appel } = sequence([sortie({ angleUnique: longAngle, zzz: 1 })]);
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(r.verdict).toBe("brief_pret");
+    // Verdict explicite du modèle : conservé tel quel, avec sa raison.
+    const { appel: appel2 } = sequence([
+      { verdict: "pas_d_angle", raison: "rien de nouveau à dire" },
+    ]);
+    const r2 = await strategeBrief(entree(), appel2, new CompteurCout());
+    expect(r2).toMatchObject({ verdict: "pas_d_angle", raison: "rien de nouveau à dire" });
+  });
+
+  it("RESTE STRICT : un vrai pas_de_matiere (titre du plan, aucune page lue ni fait) n'est jamais masqué", async () => {
+    const { appel } = sequence([sortie({ faitsACollecter: [] })], []);
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(r.verdict).toBe("pas_de_matiere");
+    const r2 = await strategeBrief(entree({ noteTerrain: null }), appelant(), new CompteurCout());
+    expect(r2.verdict).toBe("pas_de_matiere");
+  });
+});
+
+describe("normaliserFormeSortie : trace du métier du lecteur rempli", () => {
+  it("note la correction quand metier vient de secteur ou description, et pas sinon", () => {
+    const trace: string[] = [];
+    const sortie = normaliserFormeSortie({ lecteur: { secteur: "BTP" } }, undefined, trace) as {
+      lecteur: { metier: string };
+    };
+    expect(sortie.lecteur.metier).toBe("BTP");
+    expect(trace).toHaveLength(1);
+    const autre: string[] = [];
+    normaliserFormeSortie({ lecteur: { metier: "Dirigeant", secteur: "BTP" } }, undefined, autre);
+    expect(autre).toHaveLength(0);
   });
 });

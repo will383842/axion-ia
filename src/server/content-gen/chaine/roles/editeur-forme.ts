@@ -154,6 +154,8 @@ export async function editerForme(
     reponse,
     sortieSchema,
     MAX_TOKENS_EDITEUR,
+    // Jamais de FAQ rédigée coupée en silence : au-delà de 20, zod refuse et la correction JSON relance.
+    { tableauxIntacts: ["faq"] },
   );
   if (!lu.ok)
     return {

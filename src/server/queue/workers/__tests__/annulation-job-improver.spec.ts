@@ -55,6 +55,10 @@ const h = vi.hoisted(() => {
   };
 });
 
+vi.mock("@/server/content-gen/alertes-budget", () => ({
+  signalerBudget: vi.fn(async () => "envoye"),
+  leverBudget: vi.fn(async () => false),
+}));
 vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
 vi.mock("bullmq", () => {
   class Worker {

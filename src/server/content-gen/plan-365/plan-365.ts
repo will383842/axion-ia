@@ -413,11 +413,26 @@ export interface PortsPlan365 {
   ) => Promise<void>;
   readonly journal: (evenement: string, detail: Record<string, unknown>) => void;
   /**
+   * C33 — dit qu'un budget arrête la journée du plan (Telegram + bannière). Facultatif ; l'alerte ne
+   * décide jamais : un échec ou une exception est avalé, l'issue `budget_insuffisant` reste la même.
+   */
+  readonly signalerBudget?: (b: {
+    readonly budget: "jour_generateur" | "blog_mois" | "registre_depenses";
+    readonly niveau: "bloque" | "illisible";
+  }) => Promise<void>;
+  /** C33 — le budget permet de nouveau un article : efface les bannières « bloqué ». */
+  readonly leverBudget?: () => Promise<void>;
+  /**
    * Réglages de la console (interrupteur, sujets par jour). Absent = comportement d'avant
    * (environnement seul). Présent : le plan exige l'interrupteur de la console EN PLUS du
    * coupe-circuit d'environnement ; une lecture qui échoue le laisse éteint.
    */
   readonly reglagesConsole?: () => Promise<ReglagesPlan2027>;
+  /**
+   * Taille de la file de relecture réglée dans `chaine_editoriale.fileRelectureMax` (C31).
+   * Absent, ou lecture qui échoue = `FILE_RELECTURE_MAX_PLAN` (10).
+   */
+  readonly fileRelectureMax?: () => Promise<number>;
   /**
    * Jours déplacés depuis la console (F156 L8) : `id → AAAA-MM-JJ`. Absent = plan tel quel.
    * Une lecture qui échoue lève : issue « erreur », rien n'est enfilé (échec fermé).
@@ -558,7 +573,15 @@ async function tickInterne(
   }
   if (!(placesDuJour >= 1)) return { issue: "pas_de_place", placesConsommees: 0 };
 
-  if ((await ports.compterEnAttenteRelecture()) >= FILE_RELECTURE_MAX_PLAN) {
+  let fileMax = FILE_RELECTURE_MAX_PLAN;
+  if (ports.fileRelectureMax) {
+    try {
+      fileMax = await ports.fileRelectureMax();
+    } catch {
+      fileMax = FILE_RELECTURE_MAX_PLAN;
+    }
+  }
+  if ((await ports.compterEnAttenteRelecture()) >= fileMax) {
     return { issue: "file_relecture_pleine", placesConsommees: 0 };
   }
   const cadence = cadencePlan365(ports.env);
@@ -656,8 +679,25 @@ async function tickInterne(
   // n'est pas entamée par ce reste. La chaîne, elle, déduit la réserve d'un budget global.
   // Pas d'enfilement (ni de reprise) si le budget restant ne permet pas un article : le sujet
   // reste dû, rien n'est consommé, aucun job ne naît pour mourir au premier appel.
-  const budget = budgetPermetUnArticle(await ports.budget());
+  const vueBudget = await ports.budget();
+  const budget = budgetPermetUnArticle(vueBudget);
   if (!budget.ok) {
+    // C33 — le plafond du jour, celui du mois du blog ou un budget illisible arrête la journée.
+    if (ports.signalerBudget) {
+      try {
+        await ports
+          .signalerBudget(
+            budget.cause === "illisible"
+              ? { budget: "registre_depenses", niveau: "illisible" }
+              : budget.cause === "mois"
+                ? { budget: "blog_mois", niveau: "bloque" }
+                : { budget: "jour_generateur", niveau: "bloque" },
+          )
+          .catch(() => undefined);
+      } catch {
+        // l'alerte ne décide jamais
+      }
+    }
     ports.journal("plan365_budget_insuffisant", {
       raison: budget.raison,
       repris: aReprendre.length,
@@ -669,6 +709,15 @@ async function tickInterne(
       // La raison (illisible ou insuffisant) est toujours donnée à l'écran.
       detail: budget.raison,
     };
+  }
+
+  // C33 — le budget passe : les bannières « bloqué » du plan s'effacent (sans écriture si rien n'était affiché).
+  if (ports.leverBudget) {
+    try {
+      await ports.leverBudget().catch(() => undefined);
+    } catch {
+      // best-effort
+    }
   }
 
   // Lecture fermée AVANT le verrou : une erreur passagère ici fait lever le tick sans

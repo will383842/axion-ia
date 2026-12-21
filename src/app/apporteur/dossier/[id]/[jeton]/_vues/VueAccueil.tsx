@@ -1052,6 +1052,7 @@ export async function VueAccueil({
         }
         empreinteLue={empreinteLue}
         {...(choix.gabarit ? { versionContrat: choix.version } : {})}
+        versionAffichee={choix.version}
         urlPdf={`/apporteur/dossier/${dossier.id}/${jeton}/contrat`}
       />
     </Coquille>

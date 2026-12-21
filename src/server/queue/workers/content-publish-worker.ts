@@ -104,7 +104,8 @@ import { trackExternalLinksUsage, detectHallucinations } from "@/data/external-l
 import { persistArticleCitations } from "@/server/content-gen/links/persist-citations";
 // Chantier perfection 2026-06-22 — gate de complétude qualité avant publication.
 import { validateDataQuality } from "@/server/content-gen/quality/data-quality-gate";
-import { compterSourcesCitees } from "@/server/content-gen/quality/compter-sources";
+import { compterSourcesPourPorte } from "@/server/content-gen/quality/compter-sources";
+import { nettoyerChampsGeneres } from "@/server/content-gen/shared/signature-et-marque";
 // Audit 24/10/2026 (lot L2) — doctrine de surface rejouée à la publication +
 // garde fact-check à trois états (passer / non vérifié / quarantaine).
 import {
@@ -960,6 +961,10 @@ async function executePublishPipeline(
   // ligne de défense couvrant TOUS les content types, quel que soit le prompt.
   // Audit SEO/GEO P5 : coupe à la limite de mot, mot-clé du metaTitle et unicité (corrections sûres
   // seulement, le reste est journalisé). Lecture seule des autres articles ; jamais bloquant.
+  // C28 — nettoyeur final du texte généré : aucun prénom de persona, pas de « L'équipe Axion-IA »,
+  // marque écrite « Axion-IA.com » (URL et e-mails intacts). Avant les métas et toute porte, pour
+  // que les contrôles (longueurs comprises) voient le texte tel qu'il sera publié.
+  nettoyerChampsGeneres(output);
   const inputPayloadMetas = cgJob.inputPayload as Record<string, unknown> | null;
   // Campagne : pas de primaryKeyword en entrée ; repli sur le mot-clé recopié dans la sortie.
   const motCleMetas = motCleDuJob(cgJob.contentType, inputPayloadMetas, output);
@@ -1109,7 +1114,12 @@ async function executePublishPipeline(
   // citationCount : liens du catalogue, plus les sites officiels quand une personne a approuvé
   // (fonction pure, voir compter-sources.ts).
   {
-    const gateCitationCount = compterSourcesCitees(bodyHtml, !!review.reviewedBy);
+    // Actualité sans lien source (blog-from-rss) : 0 source (la porte la retient si elle est active).
+    const gateCitationCount = compterSourcesPourPorte(
+      output.sourceActualiteAbsente === true,
+      bodyHtml,
+      !!review.reviewedBy,
+    );
     const gate = validateDataQuality({
       contentType: cgJob.contentType,
       keyTakeaway,

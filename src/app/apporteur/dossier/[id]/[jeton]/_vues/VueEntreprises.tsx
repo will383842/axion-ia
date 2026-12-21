@@ -18,6 +18,7 @@ import { ListeDeclarations } from "../ListeDeclarations";
 import { lignesComment } from "../textes-comment";
 import { ActionReservee } from "./ActionReservee";
 import type { ContexteEspace } from "./contexte";
+import { TEXTES_DECLARATION } from "../textes-declaration";
 import { TEXTES_VUES_CONSOLE } from "./textes-vues-console";
 
 const TITRE = "Mes entreprises";
@@ -37,7 +38,10 @@ export async function VueEntreprises({
    * `ListeDeclarations`, composant serveur : dans le bloc du lien de réservation, seul le bouton
    * « Copier » est un composant client.)
    */
-  declaration?: (lignes: ReturnType<typeof lignesComment>) => React.ReactNode;
+  declaration?: (
+    lignes: ReturnType<typeof lignesComment>,
+    options: { replie: boolean },
+  ) => React.ReactNode;
   /**
    * Lien personnel de réservation par déclaration (id → adresse), calculé côté serveur par la PAGE de l'apporteur,
    * seulement si `lienReservationActif()`. Absent = rendu identique à celui d'avant ; jamais passé en console.
@@ -67,6 +71,10 @@ export async function VueEntreprises({
     />
   );
 
+  // Dès qu'il y a au moins une déclaration : bouton vers le formulaire, la liste, le formulaire, puis
+  // l'explication repliée. Sans déclaration : page strictement identique à celle d'avant.
+  const listeEnHaut = declarations.length > 0;
+
   return (
     <EspaceCadre
       actif="entreprises"
@@ -76,7 +84,21 @@ export async function VueEntreprises({
       prenom={dossier.prenom}
       titre={TITRE}
     >
-      <section id="declarer" className="mt-4">
+      {listeEnHaut ? (
+        <p className="mt-4">
+          <a
+            href="#declarer"
+            className="bg-terracotta hover:bg-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] w-full items-center justify-center rounded-2xl px-6 text-[18px] font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid sm:w-auto"
+          >
+            {TEXTES_DECLARATION.titre}
+          </a>
+        </p>
+      ) : null}
+      {listeEnHaut ? liste : null}
+      <section
+        id="declarer"
+        className={listeEnHaut ? "mt-4 scroll-mt-[72px] min-[900px]:scroll-mt-4" : "mt-4"}
+      >
         {contexte.mode === "apporteur" && declaration ? (
           declaration(
             lignesComment(
@@ -85,13 +107,14 @@ export async function VueEntreprises({
               RESERVATION_PROVISOIRE_JOURS,
               reservation2_11,
             ),
+            { replie: listeEnHaut },
           )
         ) : (
           <ActionReservee libelle={TEXTES_VUES_CONSOLE.declarer} />
         )}
       </section>
 
-      {liste}
+      {listeEnHaut ? null : liste}
     </EspaceCadre>
   );
 }

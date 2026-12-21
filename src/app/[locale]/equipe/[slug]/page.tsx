@@ -85,6 +85,7 @@ import { PageFondateur } from "@/components/equipe/fondateur/PageFondateur";
 import { chargerPageFondateurV2 as chargerFondateurSansCache } from "@/lib/equipe/fondateur/page-v2";
 import { buildGrapheFondateur } from "@/lib/seo/fondateur-jsonld";
 import { FONDATEUR_V8 } from "@/content/equipe/fondateur-v8";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 // Doctrine financement : les Q/R OPCO / France Travail ne sont émises que si la
 // certification Qualiopi est RÉELLEMENT obtenue. Le drapeau est la garde
 // primaire — cf. `server/qualiopi/config/flag.ts`.
@@ -209,12 +210,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       height: 630,
       alt: `Portrait de ${FOUNDER.fullName}, fondateur d'Axion-IA.com`,
     };
-    return {
+    const metaWilliams: Metadata = {
       ...meta,
       title: { absolute: titre },
       openGraph: { ...meta.openGraph, type: "profile", images: [imageWilliams] },
       twitter: { ...meta.twitter, images: [imageWilliams] } as Metadata["twitter"],
     };
+    // Refonte 2027 : mêmes métadonnées ; noindex seulement en aperçu admin.
+    return (await pageNouvelle("equipe-williams", locale))
+      ? avecApercu("equipe-williams", metaWilliams)
+      : metaWilliams;
   }
 
   // F2 : hub par type (interrupteur éteint → `null`, rien ne change).
@@ -381,33 +386,45 @@ export default async function PublicAuthorPage({ params }: Props) {
     // F1 (`equipe.page_fondateur_v2`) : allumé, gabarit collaborateur (données de Williams) ; éteint, rien ne change.
     const v2 = await chargerPageFondateurV2();
     const equipe = await chargerSectionEquipe();
+    // Refonte 2027 : même contenu, même JSON-LD, mêmes composants, dans le cadre du socle (voir `CadreWilliams`).
+    const nouvelle = await pageNouvelle("equipe-williams", locale);
+    const { CadreWilliams2027 } = nouvelle
+      ? await import("./_v2027/CadreWilliams")
+      : { CadreWilliams2027: null };
     if (v2) {
-      return (
+      const ficheV2 = (
         <>
           {/* Deux `<script>` JSON-LD : le `@graph` (Person, ProfilePage, Organization (référence), BreadcrumbList, FAQPage) et, dans la section de l'équipe, l'`ItemList`. */}
           <JsonLdGraph schemas={buildGrapheFondateur(v2)} />
           {/* Même fil d'Ariane qu'une fiche de collaborateur (le JSON-LD est dans le @graph ci-dessus). */}
-          <Container className="border-border border-b py-3">
-            <Breadcrumbs
-              emitJsonLd={false}
-              items={[
-                { href: "/equipe", label: "Équipe" },
-                { href: `/equipe/williams`, label: FOUNDER.fullName },
-              ]}
-            />
-          </Container>
+          {CadreWilliams2027 ? null : (
+            <Container className="border-border border-b py-3">
+              <Breadcrumbs
+                emitJsonLd={false}
+                items={[
+                  { href: "/equipe", label: "Équipe" },
+                  { href: `/equipe/williams`, label: FOUNDER.fullName },
+                ]}
+              />
+            </Container>
+          )}
           <PageFondateur contenu={v2.contenu} faq={v2.faq} dateModified={v2.dateModified} />
           <SectionEquipeWilliams elements={equipe} />
           <TransparenceIaAuteur />
           {infographies}
         </>
       );
+      return CadreWilliams2027 ? (
+        <CadreWilliams2027 nom={FOUNDER.fullName}>{ficheV2}</CadreWilliams2027>
+      ) : (
+        ficheV2
+      );
     }
     const { fiche, contenu } = ficheDepuisWilliams({ financementPublic });
     const publique = fichePublique(fiche);
     if (!publique) redirect(CIBLE_REPLI);
 
-    return (
+    const ficheRendue = (
       <>
         {/*
           Deux `<script>` JSON-LD : le `@graph` (Person, déléguée à
@@ -418,21 +435,28 @@ export default async function PublicAuthorPage({ params }: Props) {
           n'exécutent pas tous le JS, et c'est eux qu'on vise.
         */}
         <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu)} />
-        <Container className="border-border border-b py-3">
-          <Breadcrumbs
-            emitJsonLd={false}
-            items={[
-              { href: "/equipe", label: "Équipe" },
-              { href: `/equipe/williams`, label: publique.nom },
-            ]}
-          />
-        </Container>
+        {CadreWilliams2027 ? null : (
+          <Container className="border-border border-b py-3">
+            <Breadcrumbs
+              emitJsonLd={false}
+              items={[
+                { href: "/equipe", label: "Équipe" },
+                { href: `/equipe/williams`, label: publique.nom },
+              ]}
+            />
+          </Container>
+        )}
         <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={estIndexable(fiche)} />
         <SectionEquipeWilliams elements={equipe} />
         {/* AI Act art. 50 : la charte éditoriale promet cette divulgation sur la page de l'auteur. */}
         <TransparenceIaAuteur />
         {infographies}
       </>
+    );
+    return CadreWilliams2027 ? (
+      <CadreWilliams2027 nom={publique.nom}>{ficheRendue}</CadreWilliams2027>
+    ) : (
+      ficheRendue
     );
   }
 

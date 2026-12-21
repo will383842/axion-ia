@@ -28,3 +28,29 @@ header.h-14[class*="bg-mocha"] > :last-child {
     padding-inline: 8px;
   }
 }
+
+/*
+ * Zoom de 200 % sur un téléphone de 390 px (écran de 195 px), lot H points 8 et 9. Posé en feuille de style, sans
+ * toucher au HTML de `EspaceCadre` (instantané protégé).
+ * - La barre du bas passe à DEUX colonnes (les libellés « Commissions » et « Entreprises » ne tiennent pas à
+ *   trois ou quatre), sur autant de rangées de 44 px qu'il le faut ; la page laisse la place sous le contenu.
+ * - Le groupe de droite de la barre du haut peut passer à la ligne : « Quitter » ne sort plus de l'écran.
+ * Au-dessus de 239 px, rien ne change.
+ */
+@media (max-width: 239px) {
+  nav.grid[class*="bottom-0"] {
+    height: auto;
+    min-height: calc(88px + env(safe-area-inset-bottom));
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-auto-rows: minmax(44px, auto);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  main#contenu {
+    padding-bottom: calc(10rem + env(safe-area-inset-bottom));
+  }
+  header.h-14[class*="bg-mocha"] > :last-child {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}

@@ -17,7 +17,7 @@ export function AccesInvalide2027() {
         ton="att"
         icone="clock"
         titre="Ce lien ne fonctionne plus"
-        phrase="Il a dépassé sa durée de validité. Demandez-en un nouveau."
+        phrase="Ce lien n’est plus valide : il expire au bout de 90 jours. Demandez-en un nouveau, ou contactez l’organisme de formation."
       >
         <Link className="btn" href="/fr/portail/demander-acces" prefetch={false}>
           <Ico n="mail" />

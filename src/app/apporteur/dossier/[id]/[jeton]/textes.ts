@@ -93,6 +93,7 @@ export const TEXTES = {
   // Étape 4
   contratTitre: "Votre contrat, rempli",
   telecharger: "Télécharger en PDF",
+  versionContrat: (v: string) => `Version ${v}`,
   apercuDe: (piece: string) => `Aperçu : ${piece}`,
   voirLePdf: "Voir le fichier envoyé (PDF)",
   caseCertifie: "Je certifie que :",
@@ -133,7 +134,7 @@ export const TEXTES = {
   // Écran juste après la signature (2026-11-27) : trois points simples.
   ensuiteTitre: "Et ensuite ?",
   ensuite: [
-    "Axion IA contresigne votre contrat, vous recevez un e-mail.",
+    "Axion-IA.com contresigne votre contrat, vous recevez un e-mail.",
     "Vous retrouvez tous vos documents dans « Mes documents ».",
     "Vous pouvez présenter vos premières entreprises.",
   ],

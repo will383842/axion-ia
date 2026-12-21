@@ -17,7 +17,7 @@ import type { SujetPlan365 } from "@/server/content-gen/plan-365/types";
 import { chargerTypeContenu, loadBlogArticleForView } from "@/server/content-gen/blog/loader";
 import type { BlogArticleView } from "@/server/content-gen/blog/loader";
 import { resolveArticleRoute } from "@/server/content-gen/blog/resolve-article-route";
-import { gabaritPourType, type GabaritArticle } from "@/server/content-gen/blog/gabarits";
+import { gabaritPourJob, type GabaritArticle } from "@/server/content-gen/blog/gabarits";
 import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 import { chapoDeRepli } from "@/server/content-gen/shared/sources-et-chapo";
 import type { TocItem } from "@/components/seo/ArticleTOC";
@@ -135,7 +135,7 @@ async function lireArticlePublie(id: string): Promise<FichePubliee | null> {
   const jobLie = article.generatedByJobId
     ? await prisma.contentGenJob.findUnique({
         where: { id: article.generatedByJobId },
-        select: { contentType: true, anchorVilleSlug: true },
+        select: { contentType: true, anchorVilleSlug: true, inputPayload: true },
       })
     : null;
   const route = resolveArticleRoute({
@@ -156,7 +156,11 @@ async function lireArticlePublie(id: string): Promise<FichePubliee | null> {
     tocItems,
     chapo: chapoDeRepli(view.excerpt, view.metaDescription) || null,
     tldr: view.directAnswer ? preparerTexte(view.directAnswer) : null,
-    gabarit: gabaritPourType(type, html),
+    // Même choix que la page publique : le modèle du titre (inputPayload) d'abord, puis le type.
+    gabarit: gabaritPourJob(
+      { contentType: jobLie?.contentType ?? type, inputPayload: jobLie?.inputPayload },
+      html,
+    ),
     lienSite: `/fr/${route}/${slug}`,
   };
 }
@@ -169,6 +173,7 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
       status: true,
       contentType: true,
       anchorVilleSlug: true,
+      inputPayload: true,
       createdAt: true,
       outputJsonRaw: true,
       reviewQueue: { select: { id: true, status: true } },
@@ -186,7 +191,7 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
     tocItems: vue.tocItems,
     chapo: vue.chapo,
     tldr: vue.tldr,
-    gabarit: gabaritPourType(job.contentType, vue.html),
+    gabarit: gabaritPourJob(job, vue.html),
     statutRelecture: job.reviewQueue?.status ?? null,
     aRelire: estARelire({ jobStatus: job.status, reviewStatus: job.reviewQueue?.status ?? null }),
     empreinte: empreinteSortie(job.outputJsonRaw),

@@ -720,3 +720,69 @@ describe("console x voie API : l'ordre des bornes", () => {
     expect(verrou).toHaveBeenCalledWith("2026-12-10", 2);
   });
 });
+
+describe("C33 — le lanceur du plan alerte quand un budget arrête la journée", () => {
+  it("la cause du refus est donnée : jour, mois, illisible", () => {
+    expect(budgetPermetUnArticle({ resteJourUsd: 1, resteMoisUsd: 99 })).toMatchObject({
+      ok: false,
+      cause: "jour",
+    });
+    expect(budgetPermetUnArticle({ resteJourUsd: 99, resteMoisUsd: 1 })).toMatchObject({
+      ok: false,
+      cause: "mois",
+    });
+    expect(budgetPermetUnArticle(null)).toMatchObject({ ok: false, cause: "illisible" });
+  });
+
+  it.each([
+    [{ resteJourUsd: 1, resteMoisUsd: 99 }, "jour_generateur", "bloque"],
+    [{ resteJourUsd: 99, resteMoisUsd: 1 }, "blog_mois", "bloque"],
+    [null, "registre_depenses", "illisible"],
+  ] as const)("budget %j : alerte %s/%s, issue inchangée", async (vue, budget, niveau) => {
+    const signalerBudget = vi.fn(async () => undefined);
+    const a = await tickPlan365(
+      ports({ budget: async () => vue as never, signalerBudget }).p,
+      PLAN,
+      3,
+    );
+    expect(a.issue).toBe("budget_insuffisant");
+    expect(signalerBudget).toHaveBeenCalledWith({ budget, niveau });
+  });
+
+  it("une alerte qui lève ou rejette ne change pas l'issue", async () => {
+    for (const signalerBudget of [
+      vi.fn(async () => {
+        throw new Error("HS");
+      }),
+      vi.fn(() => {
+        throw new Error("HS synchrone");
+      }),
+    ]) {
+      const a = await tickPlan365(
+        ports({
+          budget: async () => ({ resteJourUsd: 1, resteMoisUsd: 99 }),
+          signalerBudget: signalerBudget as never,
+        }).p,
+        PLAN,
+        3,
+      );
+      expect(a.issue).toBe("budget_insuffisant");
+    }
+  });
+
+  it("budget qui passe : bannières levées, rien n'est signalé", async () => {
+    const signalerBudget = vi.fn(async () => undefined);
+    const leverBudget = vi.fn(async () => undefined);
+    await tickPlan365(
+      ports({
+        budget: async () => ({ resteJourUsd: 99, resteMoisUsd: 99 }),
+        signalerBudget,
+        leverBudget,
+      }).p,
+      PLAN,
+      3,
+    );
+    expect(signalerBudget).not.toHaveBeenCalled();
+    expect(leverBudget).toHaveBeenCalledTimes(1);
+  });
+});

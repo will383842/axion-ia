@@ -4,7 +4,7 @@
  * Article d'analyse ANCRÉ sur les chiffres RÉELS du `BarometerSnapshot`. Le
  * snapshot est injecté comme bloc « DONNÉES VÉRIFIÉES — NE PAS MODIFIER »
  * (même doctrine que `local-anchor`) : le modèle ne cite QUE ces chiffres et
- * attribue « Observatoire Axion-IA 2026 ». Aucune invention de statistique.
+ * attribue « Observatoire Axion-IA.com 2026 ». Aucune invention de statistique.
  *
  * Si le snapshot est vide (aucune réponse réelle), la génération échoue
  * explicitement — on ne produit JAMAIS d'article à partir de chiffres absents.
@@ -96,9 +96,9 @@ const INSIGHT_SENTENCE: Record<string, string> = {
 // PAS de bodyHtml ici. Le bloc « DONNÉES VÉRIFIÉES » est fourni dans le user
 // prompt → le plan ne s'appuie que sur les chiffres réels du baromètre.
 const SYSTEM_PROMPT_PLAN = injectBrandVoice(
-  `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe). Tu prépares le PLAN d'un article d'ANALYSE en français, optimisé SEO/AEO 2026, qui commente les résultats de « ${STUDY_NAME_FR} » (le corps sera rédigé séparément). Règles absolues :
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte). Tu prépares le PLAN d'un article d'ANALYSE en français, optimisé SEO/AEO 2026, qui commente les résultats de « ${STUDY_NAME_FR} » (le corps sera rédigé séparément). Règles absolues :
 - Tu ne cites QUE les chiffres présents dans le bloc « DONNÉES VÉRIFIÉES » fourni. Tu n'inventes AUCUN pourcentage, AUCUN effectif, AUCUNE donnée.
-- Chaque chiffre cité est attribué à « Observatoire Axion-IA 2026 ».
+- Chaque chiffre cité est attribué à « Observatoire Axion-IA.com 2026 ».
 - Si un angle n'est pas couvert par les données, tu restes qualitatif (pas de chiffre inventé).
 - Angle opérationnel : ce que ces chiffres impliquent concrètement pour le décideur du public visé (organisation française de son secteur).
 - 0 délai chiffré, 0 prix en dur, 0 numéro de téléphone (contact@axion-ia.com uniquement).
@@ -119,14 +119,14 @@ ${REGLE_TITRES_PROMPT}
 // Le bloc « DONNÉES VÉRIFIÉES » est ré-injecté dans le user prompt de chaque
 // tranche → tous les chiffres rédigés proviennent du snapshot.
 const SYSTEM_PROMPT_EXPAND = injectBrandVoice(
-  `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe). Tu RÉDIGES le corps HTML d'un article d'ANALYSE FR commentant « ${STUDY_NAME_FR} », à partir d'un plan déjà validé. Règles absolues :
-- Tu ne cites QUE les chiffres présents dans le bloc « DONNÉES VÉRIFIÉES » fourni. Tu n'inventes AUCUN pourcentage, AUCUN effectif, AUCUNE donnée. Chaque chiffre est attribué à « Observatoire Axion-IA 2026 ». Si un angle n'est pas couvert, reste qualitatif (pas de chiffre inventé).
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte). Tu RÉDIGES le corps HTML d'un article d'ANALYSE FR commentant « ${STUDY_NAME_FR} », à partir d'un plan déjà validé. Règles absolues :
+- Tu ne cites QUE les chiffres présents dans le bloc « DONNÉES VÉRIFIÉES » fourni. Tu n'inventes AUCUN pourcentage, AUCUN effectif, AUCUNE donnée. Chaque chiffre est attribué à « Observatoire Axion-IA.com 2026 ». Si un angle n'est pas couvert, reste qualitatif (pas de chiffre inventé).
 - Angle opérationnel : ce que ces chiffres impliquent concrètement pour le décideur du public visé (organisation française de son secteur). 0 prix en dur, 0 délai chiffré, 0 numéro de téléphone (contact@axion-ia.com uniquement).
 - LONGUEUR DÉTERMINANTE POUR LE RANG : développe EXACTEMENT les sections de l'outline fourni (une <h2> par entrée, dans l'ordre), **chacune de 130 à 190 mots** (2-3 paragraphes pleins). Corps total visé : **1000 à 1800 mots**. JAMAIS une section de 2 phrases. Développe pleinement l'analyse, ne résume pas.
 - Chaque <h2> d'un constat chiffré commence par le chiffre, en phrase autoportante (ex. « [chiffre du bloc] % des entreprises… »).
 - NE PAS inclure de <h1> dans le corps (le titre est rendu séparément par la page).
 - Sous CHAQUE <h2>, commence par une réponse autonome de 40-60 mots citable hors contexte, enveloppée dans <p data-aeo="answer">…</p>. Le développement suit.
-- ANTI-MONOTONIE : alterne les formats — chaque constat chiffré majeur en bloc chiffre-clé <aside class="ax-stat" data-aeo="stat"><span class="ax-stat-num">[chiffre du bloc] %</span><span class="ax-stat-label">…</span></aside> (chiffre RÉEL « Observatoire Axion-IA 2026 »), + 1 à 2 encadrés <aside class="callout callout-note"><p class="callout-label">…</p><p>…</p></aside>. Jamais plus de 3 paragraphes consécutifs sans élément visuel.
+- ANTI-MONOTONIE : alterne les formats — chaque constat chiffré majeur en bloc chiffre-clé <aside class="ax-stat" data-aeo="stat"><span class="ax-stat-num">[chiffre du bloc] %</span><span class="ax-stat-label">…</span></aside> (chiffre RÉEL « Observatoire Axion-IA.com 2026 »), + 1 à 2 encadrés <aside class="callout callout-note"><p class="callout-label">…</p><p>…</p></aside>. Jamais plus de 3 paragraphes consécutifs sans élément visuel.
 - Inclure ≥ 2 liens externes <a href="https://…" rel="noopener noreferrer"> vers des sources d'autorité FR fournies (INSEE, France Num, BPI France, etc.).
 - À la première occurrence d'un terme technique, encadre-le avec <dfn> ou <span class="glossary-term" title="définition courte">terme</span>.
 - INTERDIT (marketing-hype, doctrine § 21 — un seul de ces mots fait REJETER l'article) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Écris factuel et sobre, sans superlatif.
@@ -157,7 +157,7 @@ function buildVerifiedDataBlock(s: BarometerSnapshotPayload): string {
   addDist("annualBudget", "budget IA annuel");
   addDist("barriers", "principaux freins");
   return [
-    "=== DONNÉES VÉRIFIÉES — Observatoire Axion-IA 2026 (NE PAS MODIFIER, citer la source) ===",
+    "=== DONNÉES VÉRIFIÉES — Observatoire Axion-IA.com 2026 (NE PAS MODIFIER, citer la source) ===",
     ...lines,
     `Attribution obligatoire : « ${STUDY_ATTRIBUTION} ».`,
     "=== FIN DONNÉES VÉRIFIÉES ===",

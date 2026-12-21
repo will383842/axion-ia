@@ -81,26 +81,8 @@ export function descriptionMeta(dek: string): string {
   return fenetre.slice(0, espace > 0 ? espace : 155).trim();
 }
 
-/**
- * Communiqués RETIRÉS de la version v2027 (décision du 16/12, `34-presse` et `51-pages-isolees-2`) : celui de la
- * « méthode en quatre étapes » (durée d'un premier échange, formule interdite) et celui de la « souveraineté UE »
- * (hébergeur cité, hors registre). Un communiqué dont le texte porte l'une de ces formes est retiré aussi, quel que
- * soit son slug : un communiqué saisi en console ne doit pas rouvrir la porte.
- */
-export const SLUGS_RETIRES: ReadonlySet<string> = new Set([
-  "methode-axionia-quatre-etapes",
-  "souverainete-ue-hebergement-axionia",
-]);
-const FORMES_RETIREES = /diagnostic\s+ia|45\s?min|hetzner/i;
-
-export function communiqueRetire(c: {
-  slug: string;
-  title: string;
-  dek: string;
-  body: string;
-}): boolean {
-  return SLUGS_RETIRES.has(c.slug) || FORMES_RETIREES.test(`${c.title} ${c.dek} ${c.body}`);
-}
+/** Communiqués retirés (décision du 16/12) : règle et slugs vivent dans un module pur, partagé avec `proxy.ts`. */
+export { SLUGS_RETIRES, communiqueRetire } from "@/lib/presse/communiques-retires";
 
 /**
  * Paragraphes du corps : les sauts de ligne de la source, rien d'autre. Le texte n'est JAMAIS recoupé par phrases (le

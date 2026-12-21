@@ -26,6 +26,11 @@ vi.mock("@/lib/prisma", () => ({
   prisma: { submission: { findMany: (...a: unknown[]) => findMany(...a) } },
 }));
 
+const compter = vi.fn(async () => ({ parStatut: {} as Record<string, number> }));
+vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
+  compterApporteurs: () => compter(),
+}));
+
 import { apporteursEnAttente } from "../apporteurs-en-attente";
 
 const MAINTENANT = new Date("2026-09-21T12:00:00Z");
@@ -35,6 +40,15 @@ function ligne(id: string, hash: string | null, quand: string) {
 }
 
 beforeEach(() => vi.clearAllMocks());
+
+describe("dossiers à vérifier", () => {
+  it("compte les dossiers « À vérifier » de la liste des apporteurs, même sans formulaire en attente", async () => {
+    findMany.mockResolvedValue([]);
+    compter.mockResolvedValueOnce({ parStatut: { a_verifier: 3 } });
+    const r = await apporteursEnAttente(MAINTENANT);
+    expect(r).toMatchObject({ personnes: 0, dossiersAVerifier: 3 });
+  });
+});
 
 describe("le compte", () => {
   it("trois formulaires de la même personne = UNE personne en attente", async () => {
@@ -62,6 +76,7 @@ describe("le compte", () => {
     expect(await apporteursEnAttente(MAINTENANT)).toEqual({
       personnes: 0,
       plusAncienJours: null,
+      dossiersAVerifier: 0,
     });
   });
 });
@@ -117,6 +132,7 @@ describe("une panne ne casse pas l'accueil", () => {
     await expect(apporteursEnAttente(MAINTENANT)).resolves.toEqual({
       personnes: 0,
       plusAncienJours: null,
+      dossiersAVerifier: 0,
     });
   });
 });

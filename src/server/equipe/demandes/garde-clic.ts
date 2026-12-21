@@ -43,6 +43,7 @@ import {
 } from "@/features/apporteurs-reseau/etablissement-presentation";
 import { lireAvenantEnregistre } from "@/features/apporteurs-reseau/avenant/depot";
 import { validationParRendezVousActive } from "@/features/apporteurs-reseau/interrupteur-rendez-vous";
+import { reservationSuffitActive } from "@/features/apporteurs-reseau/interrupteur-reservation-suffit";
 import { estEntrepriseDeLApporteur } from "@/features/apporteurs-reseau/presentations";
 import {
   finReservation,
@@ -294,12 +295,14 @@ async function reserver(
 
   const signature = moi?.signatureApporteur;
   const avenant = await lireAvenantEnregistre(apporteurId).catch(() => null);
-  const regle = regleDe(signature, validationParRendezVousActive(), avenant, maintenant);
-  if (regle === "rendez_vous") {
+  const regle = regleDe(signature, validationParRendezVousActive(), avenant, maintenant, {
+    reservationSuffit: reservationSuffitActive(),
+  });
+  if (regle === "rendez_vous" || regle === "reservation") {
     await tx.presentationReservation.create({
       data: {
         presentationId: c.id,
-        regle: "rendez_vous",
+        regle,
         // Avenant [X].4 : la réservation court depuis l'ACCEPTATION, pas depuis la réception.
         reserveeJusquAt: finReservation(maintenant),
       },
