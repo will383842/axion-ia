@@ -68,6 +68,12 @@ export type IssueChaineJob =
       readonly code: CodeRefus;
       readonly raison: string;
       readonly coutUsd: number;
+      /** Dernier texte payé, gardé dans le résultat du job (aucune migration). */
+      readonly texteConserve?: {
+        directAnswer: string;
+        bodyHtml: string;
+        faq: ReadonlyArray<{ question: string; answer: string }>;
+      };
     }
   | {
       readonly issue: "reporte" | "en_attente" | "a_trancher";
@@ -320,6 +326,7 @@ export async function produireParChaine(
         code: issue.code,
         raison: issue.raison,
         coutUsd: issue.coutUsd,
+        ...(issue.texteConserve !== undefined ? { texteConserve: issue.texteConserve } : {}),
       };
     case "reporte":
       return {
@@ -395,7 +402,19 @@ export async function terminerJobChaine(
         ...commun,
         status: "cancelled",
         errorMessage: `chaine_abandon_${r.code}`,
-        outputJsonRaw: { chaine } as never,
+        // Le texte déjà payé n'est pas jeté : il reste lisible dans le résultat du job.
+        outputJsonRaw: {
+          chaine,
+          ...(r.texteConserve !== undefined
+            ? {
+                texteConserve: {
+                  directAnswer: r.texteConserve.directAnswer.slice(0, 5_000),
+                  bodyHtml: r.texteConserve.bodyHtml.slice(0, 80_000),
+                  faq: r.texteConserve.faq.slice(0, 20),
+                },
+              }
+            : {}),
+        } as never,
       },
     });
   } else {

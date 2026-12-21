@@ -36,7 +36,8 @@ describe("sortiePorteDepuisVerdict (conception § 6, test 15)", () => {
     expect(s.verdict).toBe("a_corriger");
     expect(s.criteres).toEqual([
       { id: "B01", etat: "ok", preuve: "", raison: "" },
-      { id: "B11a", etat: "echec", preuve: "a | b", raison: "H1 absent" },
+      // Lot porte : la porte ne localise rien, l'adaptateur transmet la section (B11 = page entière).
+      { id: "B11a", etat: "echec", preuve: "a | b", raison: "H1 absent", section: "global" },
       { id: "B11c", etat: "non_evalue", preuve: "", raison: "" },
     ]);
   });

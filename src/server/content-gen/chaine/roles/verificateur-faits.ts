@@ -88,7 +88,7 @@ export const VERDICTS_AFFIRMATION = ["confirme", "a_retirer", "a_nuancer"] as co
 export const SECTIONS_SPECIALES_VERIF = ["directAnswer", "faq", "global"] as const;
 
 /** Plafond de sortie de l'appel du rôle, repris tel quel par son éventuelle correction JSON. */
-const MAX_TOKENS_VERIFICATEUR = 6000;
+const MAX_TOKENS_VERIFICATEUR = 12000;
 
 const sortieSchema = z
   .object({
@@ -247,6 +247,14 @@ export async function verifierFaits(
     ...e.faits.map((f) => [f.url, f.extrait] as const),
     ...(reponse.sources ?? []).map((s) => [s.url, s.texte ?? ""] as const),
   ]);
+  /** Années de publication des sources citées (datePublication du dossier) : une année tirée de là est admise. */
+  const anneesDePublication = (urls: ReadonlyArray<string>) =>
+    new Set(
+      e.faits
+        .filter((f) => urls.includes(f.url))
+        .map((f) => Number(f.datePublication.slice(0, 4)))
+        .filter((n) => Number.isInteger(n)),
+    );
   const textePage = (url: string) =>
     normaliserTitre(
       [pages.get(url) ?? "", ...e.faits.filter((f) => f.url === url).map((f) => f.extrait)].join(
@@ -272,8 +280,14 @@ export async function verifierFaits(
       } else {
         // Chaque chiffre et chaque année de l'affirmation doit figurer dans l'extrait confirmé.
         const dansExtrait = new Set(nombresDe(a.extrait).map((n) => n.cle));
+        const anneePub = anneesDePublication([url]);
         if (
-          nombresDe(a.affirmation).some((n) => (n.notable || n.annee) && !dansExtrait.has(n.cle))
+          nombresDe(a.affirmation).some(
+            (n) =>
+              (n.notable || n.annee) &&
+              !dansExtrait.has(n.cle) &&
+              !(n.annee && anneePub.has(n.valeur)),
+          )
         ) {
           verdict = "a_retirer";
           motif = "extrait_introuvable";
@@ -318,7 +332,14 @@ export async function verifierFaits(
         )
         .map((n) => n.cle),
     );
-    if (nombresDe(p.texte).some((n) => (n.notable || n.annee) && !cles.has(n.cle))) {
+    const anneesPub = anneesDePublication(
+      couvrantes.map((l) => l.sourceUrl).filter((u): u is string => u !== null),
+    );
+    if (
+      nombresDe(p.texte).some(
+        (n) => (n.notable || n.annee) && !cles.has(n.cle) && !(n.annee && anneesPub.has(n.valeur)),
+      )
+    ) {
       tableau.push({
         affirmation: p.texte,
         section: p.section,

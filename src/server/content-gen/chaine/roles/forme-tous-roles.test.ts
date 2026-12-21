@@ -128,7 +128,8 @@ describe("forme tolérée : collecteur de faits (R3)", () => {
       { sources: pages },
     );
     const r = await collecterFaits(entreeCollecte, appel, new CompteurCout());
-    expect(appel).toHaveBeenCalledTimes(1);
+    // 1 passe + 1 relance bornée (dossier de moins de 3 hôtes) ; aucune correction JSON payée.
+    expect(appel).toHaveBeenCalledTimes(2);
     expect(r.faits).toHaveLength(1);
     expect(r.faits[0]!.confiance).toBe("haute");
     expect(r.faits[0]!.enonce.length).toBeLessThanOrEqual(1000);

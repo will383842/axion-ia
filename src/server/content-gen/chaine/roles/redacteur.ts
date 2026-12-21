@@ -81,6 +81,8 @@ export const PROMPT_REDACTEUR_SYSTEME = [
   'CONTRAT DE FAITS : tu n\'énonces aucun chiffre hors du dossier de preuves. Un chiffre du dossier se cite avec son année et un lien <a href="URL du dossier">éditeur</a> dans le même paragraphe. Sinon, écris sans chiffre. Les petits décomptes (3 étapes) restent permis.',
   "FAQ : seulement des questions du brief marquées pour la FAQ, avec une réponse de 25 à 200 mots. Si le brief n'en fournit pas 4, laisse la FAQ vide : n'invente jamais une question.",
   "Longueur : vise le milieu de la fourchette du brief ; écris moins si les questions sont couvertes. Définis les termes, utilise une liste ou un tableau quand c'est le bon format.",
+  "Apports originaux (critère B07) : marque au moins deux apports distincts avec EXACTEMENT ces commentaires HTML, seuls commentaires permis : <!--apport:A-->…<!--/apport--> (A = exemple concret, B = chiffre sourcé du dossier, C = angle propre aux organisations françaises, D = donnée propre). Aucun autre commentaire HTML.",
+  'Liens internes : place dans le corps les liens internes de la liste « liens-internes » fournie (au moins trois s\'il y en a trois ou plus), avec <a href="/chemin"> exactement tel quel ; aucun autre lien interne.',
   "Honnêteté : n'écris jamais « relu par » ni aucun nom d'auteur. Aucune persona.",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
   CONSIGNE_DONNEES,
@@ -278,12 +280,15 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
 
   // Texte caché, HTML interdit, « relu par », marque : localisés à la section fautive.
   const CACHE =
-    /<details|\shidden[\s>=]|display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0|opacity\s*:\s*0|sr-only|aria-hidden|<!--/i;
+    /<details|\shidden[\s>=]|display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0|opacity\s*:\s*0|sr-only|aria-hidden/i;
+  // Liste blanche STRICTE : seuls les marqueurs d'apport de la porte (B07) sont permis ; tout autre
+  // commentaire HTML reste du texte caché.
+  const SANS_MARQUEURS = /<!--apport:[A-D]-->|<!--\/apport-->/g;
   const INTERDIT =
     /<(script|iframe|style|object|embed|form|input|base|img|svg|link|meta|math)\b|&#|&frac\d|&(?!nbsp;|amp;|lt;|gt;|quot;|apos;)[a-z][a-z0-9]*;|[\s"'/](?:on\w+|style|class|title|alt|background|poster|data-(?!aeo\b)[\w-]*|srcset|src)\s*=/i;
   const RELU = /\brelu(?:e|s|es)?\s+par\b/i;
   const controlerForme = (html: string, texte: string, section: Correction["section"]) => {
-    if (CACHE.test(html)) {
+    if (CACHE.test(html) || html.replace(SANS_MARQUEURS, "").includes("<!--")) {
       pb.push({
         section,
         probleme: "texte_cache",
@@ -333,7 +338,6 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
   };
   controlerLiens(a.directAnswer, "directAnswer");
   controlerLiens(avant, "global");
-  controlerLiens(`${avant}${sections.join("")}`, "global");
   sections.forEach((s, i) => controlerLiens(s, i));
   for (const f of a.faq) controlerLiens(f.answer, "faq");
   // Titres H2 écrits (H-7, H-8, H-11) : longueur, générique, doublon, identique au H1.
@@ -426,6 +430,7 @@ function userRedaction(e: EntreeRedaction): string {
     encadrerDonnees("plan", plan),
     encadrerDonnees("dossier-de-preuves", faits || "(aucun fait)"),
     encadrerDonnees("questions-faq", faq || "(aucune : FAQ vide)"),
+    encadrerDonnees("liens-internes", (e.structure.liensInternes ?? []).join("\n") || "(aucun)"),
     ...blocsExemplesRecents(e.exemples),
     `Fourchette de longueur : ${min} à ${max} mots. Date du jour : ${e.maintenant.toISOString().slice(0, 10)}.`,
   ].join("\n\n");

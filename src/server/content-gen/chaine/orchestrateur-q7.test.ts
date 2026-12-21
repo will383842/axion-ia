@@ -230,22 +230,27 @@ describe.each(voies)("q7 et plafond de réécritures (%s)", (voie) => {
     expect(details.some((d) => d.includes("q7_basse"))).toBe(true);
   });
 
-  it("autre cause + q7 basse après le plafond : abandon plafond_atteint inchangé", async () => {
+  it("autre cause + q7 basse après le plafond : a_relire avec les corrections listées (voie API ; dépôt inchangé)", async () => {
     const { r } = lancer(() => ({
       verdict: "reecrire",
       notes: { ...notesBonnes, q2: 1, q7: 1 },
       corrections: [correctionLocale],
     }));
-    expect(await r).toMatchObject({ issue: "abandonne", code: "plafond_atteint" });
+    // Lot porte : voie API = relecture avec avertissements ; voie dépôt inchangée.
+    expect(await r).toMatchObject(
+      voie === "contenu" ? { issue: "a_relire" } : { issue: "abandonne", code: "plafond_atteint" },
+    );
     expect(reecrireSections).toHaveBeenCalledTimes(2);
   });
 
-  it("correction du modèle + q7 basse seule note faible : le plafond abandonne encore", async () => {
+  it("correction du modèle + q7 basse seule note faible : le plafond envoie en relecture, sans abandon", async () => {
     const { r } = lancer(() => ({
       verdict: "reecrire",
       notes: { ...notesBonnes, q7: 1 },
       corrections: [correctionLocale],
     }));
-    expect(await r).toMatchObject({ issue: "abandonne", code: "plafond_atteint" });
+    expect(await r).toMatchObject(
+      voie === "contenu" ? { issue: "a_relire" } : { issue: "abandonne", code: "plafond_atteint" },
+    );
   });
 });

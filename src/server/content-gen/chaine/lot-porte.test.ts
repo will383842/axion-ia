@@ -1,0 +1,202 @@
+/**
+ * Lot porte, de bout en bout : faux modèle (rôles simulés) + VRAIE porte qualité + ports en mémoire.
+ * Zéro appel payant, zéro base. Un article conforme n'est plus abandonné par la porte.
+ */
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("./roles/strateg-brief", () => ({ strategeBrief: vi.fn() }));
+vi.mock("./roles/collecteur-faits", () => ({ collecterFaits: vi.fn() }));
+vi.mock("./roles/redacteur", () => ({ redigerArticle: vi.fn(), reecrireSections: vi.fn() }));
+vi.mock("./roles/expert-critique", () => ({ critiquerArticle: vi.fn() }));
+vi.mock("./roles/verificateur-faits", () => ({ verifierFaits: vi.fn() }));
+vi.mock("./roles/editeur-forme", () => ({ editerForme: vi.fn() }));
+
+import { lancerContenu, type Besoin, type PortsChaine } from "./orchestrateur";
+import { strategeBrief } from "./roles/strateg-brief";
+import { collecterFaits } from "./roles/collecteur-faits";
+import { redigerArticle, reecrireSections } from "./roles/redacteur";
+import { critiquerArticle } from "./roles/expert-critique";
+import { verifierFaits } from "./roles/verificateur-faits";
+import { editerForme } from "./roles/editeur-forme";
+import { evaluerPorte } from "../porte-qualite/porte";
+import { contenuPorteDepuisEntree, sortiePorteDepuisVerdict } from "./branchement/porte-adaptateur";
+import { contexteValide, corpsValide, REPONSE_DIRECTE } from "../porte-qualite/__tests__/fixtures";
+import { PLAN_COMPLET } from "../plan-365/plan-complet";
+
+const C492 = PLAN_COMPLET.find((s) => s.id === "C492")!;
+const MAINTENANT = new Date("2026-11-27T10:00:00Z");
+
+// Corps de la page : les mêmes pièces que la porte juge valides, sans le H1 ni la réponse directe
+// (l'orchestrateur les assemble lui-même).
+const bodyHtml = corpsValide()
+  .replace(/<h1>.*<\/h1>\n/, "")
+  .replace(`<p>${REPONSE_DIRECTE}</p>\n`, "");
+const article = {
+  directAnswer: REPONSE_DIRECTE,
+  bodyHtml,
+  faq: [],
+  h1DansSortieBrute: false,
+};
+const structure = {
+  h1: C492.question,
+  metaTitre: C492.metaTitre,
+  lecteur: { profil: "pme", metier: "dirigeant" },
+  faitsACollecter: [],
+  planHn: [{ type: "informatif", intitule: "Question 1 du dirigeant ?" }],
+  gabaritCible: "guide",
+};
+const besoin = {
+  contenuId: "c492",
+  sujetSensible: false,
+  strateg: { contextePlan: { metaTitreImpose: C492.metaTitre } },
+} as unknown as Besoin;
+
+/** La vraie porte, branchée comme le fait la chaîne, avec un contexte en mémoire. */
+const appelerPorteReelle: PortsChaine["appelerPorte"] = async (entree) => {
+  const contenu = contenuPorteDepuisEntree(entree, "blog_article", MAINTENANT);
+  if (contenu === null) return { etat: "erreur", message: "contenu inexploitable" };
+  return { etat: "ok", sortie: sortiePorteDepuisVerdict(evaluerPorte(contenu, contexteValide())) };
+};
+
+function ports(porte: PortsChaine["appelerPorte"] = appelerPorteReelle) {
+  const refus: Array<{ role: string; code: string }> = [];
+  const deposes: unknown[] = [];
+  const p: PortsChaine = {
+    appel: vi.fn(),
+    maintenant: () => MAINTENANT,
+    urlSite: "https://axion-ia.com",
+    urlCouvrante: () => null,
+    pageProprietaire: () => null,
+    testerLien: vi.fn(),
+    appelerPorte: porte,
+    enregistrerRefus: async (l) => void refus.push({ role: l.role, code: l.code }),
+    journaliser: async () => undefined,
+    deposerEnRelecture: async (c) => void deposes.push(c),
+  };
+  return { p, refus, deposes };
+}
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.stubEnv("CONTENT_CHAINE_EDITORIALE", "true");
+  for (const r of ["STRATEG", "COLLECTEUR", "REDACTEUR", "EXPERT", "VERIFICATEUR", "EDITEUR"]) {
+    vi.stubEnv(`CONTENT_CHAINE_ROLE_${r}`, "true");
+  }
+  vi.mocked(strategeBrief).mockResolvedValue({
+    verdict: "brief_pret",
+    brief: { motCle: C492.motCle, intention: "decision" },
+    structure,
+    relectureHumaineObligatoire: false,
+  } as never);
+  vi.mocked(collecterFaits).mockResolvedValue({
+    verdict: "dossier_complet",
+    faits: [],
+    ecartes: [],
+    raison: null,
+  } as never);
+  vi.mocked(redigerArticle).mockResolvedValue({
+    verdict: "redige",
+    article,
+    problemes: [],
+  } as never);
+  vi.mocked(critiquerArticle).mockResolvedValue({
+    verdict: "ok",
+    notes: {},
+    corrections: [],
+  } as never);
+  vi.mocked(verifierFaits).mockResolvedValue({
+    verdict: "verifie",
+    tableau: [],
+    corrections: [],
+    liensMorts: [],
+    codeRefus: null,
+  } as never);
+  vi.mocked(editerForme).mockResolvedValue({
+    verdict: "inchange",
+    article,
+    motifRejet: null,
+    renvoiR4: [],
+    problemesResiduels: [],
+    avertissements: [],
+  } as never);
+});
+afterEach(() => vi.unstubAllEnvs());
+
+describe("lot porte : un bon article n'est plus abandonné", () => {
+  it("titre C492 conforme, vraie porte : a_relire (pas abandon), point clé transmis", async () => {
+    const { p, refus, deposes } = ports();
+    const r = await lancerContenu(besoin, p);
+    expect(r).toMatchObject({ issue: "a_relire" });
+    expect(refus).toEqual([]);
+    expect(deposes).toHaveLength(1);
+  });
+
+  it("1 mot de trop (longueur hors fourchette) : avertissement, a_relire avec la correction listée", async () => {
+    vi.mocked(redigerArticle).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [
+        {
+          section: "global",
+          probleme: "longueur_hors_fourchette",
+          attendu: "Entre 400 et 1200 mots (actuel : 1201)",
+        },
+      ],
+    } as never);
+    const { p, refus } = ports();
+    const r = await lancerContenu(besoin, p);
+    expect(r).toMatchObject({ issue: "a_relire" });
+    expect(r.issue === "a_relire" && r.contenu.correctionsARelire).toEqual([
+      expect.objectContaining({
+        section: "global",
+        probleme: "longueur_hors_fourchette",
+        demandeePar: "redacteur",
+      }),
+    ]);
+    expect(reecrireSections).not.toHaveBeenCalled();
+    expect(refus).toEqual([]);
+  });
+
+  it("défaut GRAVE du rédacteur (HTML interdit) dans l'intro : le refus reste", async () => {
+    vi.mocked(redigerArticle).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [{ section: "global", probleme: "html_interdit", attendu: "x" }],
+    } as never);
+    const { p } = ports();
+    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "abandonne", code: "autre" });
+  });
+
+  it("chiffre non sourcé relevé par le vérificateur : réécritures puis abandon, jamais a_relire", async () => {
+    vi.mocked(verifierFaits).mockResolvedValue({
+      verdict: "a_corriger",
+      tableau: [],
+      corrections: [{ section: 0, probleme: "chiffre_sans_source", attendu: "Retirer" }],
+      liensMorts: [],
+      codeRefus: null,
+    } as never);
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [],
+    } as never);
+    const { p } = ports();
+    expect(await lancerContenu(besoin, p)).toMatchObject({
+      issue: "abandonne",
+      code: "plafond_atteint",
+    });
+  });
+
+  it("texte payé conservé à l'abandon", async () => {
+    vi.mocked(critiquerArticle).mockResolvedValue({
+      verdict: "abandonner",
+      notes: {},
+      codeRefus: null,
+      corrections: [],
+    } as never);
+    const { p } = ports();
+    const r = await lancerContenu(besoin, p);
+    expect(r).toMatchObject({ issue: "abandonne" });
+    expect(r.issue === "abandonne" && r.texteConserve).toEqual(article);
+  });
+});

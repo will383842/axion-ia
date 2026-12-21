@@ -584,23 +584,6 @@ export function tronquerProprement(texte: string, max: number): string {
   return `${base.replace(/[\s,;:(–—-]+$/, "")}…`;
 }
 
-/**
- * Tronque PROPREMENT un texte trop long (bornes de FORME seulement) : coupe à la dernière fin de phrase
- * ou, à défaut, au dernier mot entier, puis ajoute « … » ; jamais au milieu d'un mot, jamais au-delà de
- * `max`. Un texte déjà court est rendu inchangé (espaces de bord retirés).
- */
-export function tronquerProprement(texte: string, max: number): string {
-  const t = texte.trim();
-  if (t.length <= max) return t;
-  const coupe = t.slice(0, Math.max(0, max - 1));
-  const seuil = max * 0.6;
-  const phrase = Math.max(coupe.lastIndexOf(". "), coupe.lastIndexOf("; "));
-  if (phrase >= seuil) return coupe.slice(0, phrase + 1).trim();
-  const espace = coupe.lastIndexOf(" ");
-  const base = espace >= seuil ? coupe.slice(0, espace) : coupe;
-  return `${base.replace(/[\s,;:(–—-]+$/, "")}…`;
-}
-
 /** Forme de comparaison : minuscules, sans accents, « _ », « - » et espaces unifiés en une espace. */
 export function formeNormalisee(v: string): string {
   return v
@@ -830,4 +813,51 @@ export function hrefsDe(html: string): string[] {
  */
 export function peutSeReecrire(c: Correction): boolean {
   return c.section !== "global";
+}
+
+/**
+ * Défauts GRAVES : jamais relâchés (chiffre ou fait non sourcé, prix ou promesse inventés, HTML interdit,
+ * texte caché, lien inventé, « relu par » sans relecture, question inventée). Ils gardent le refus.
+ */
+const PROBLEMES_GRAVES: ReadonlySet<string> = new Set([
+  "texte_cache",
+  "html_interdit",
+  "relu_sans_relecture",
+  "etiquette_diagnostic",
+  "chiffre_hors_dossier",
+  "chiffre_sans_source",
+  "lien_non_autorise",
+  "faq_question_inventee",
+]);
+
+/** `regle_de_marque` : seul « cta_multiple » (un appel à l'action en trop) est un défaut de style non grave. */
+function estCtaSeul(c: Correction): boolean {
+  return /^Retirer : cta_multiple(?![\w,])/.test(c.attendu);
+}
+
+export function estCorrectionGrave(c: Correction, demandeur?: string): boolean {
+  if (demandeur === "verificateur") return true;
+  if (c.probleme === "regle_de_marque") return !estCtaSeul(c);
+  return PROBLEMES_GRAVES.has(c.probleme);
+}
+
+/**
+ * Tri des corrections avant une réécriture ciblée (lot porte) :
+ *  - une correction grave reste « à appliquer » (inchangé : refus si globale ou plafond atteint) ;
+ *  - une correction non grave GLOBALE (longueur hors fourchette, ordre du plan, appel à l'action…)
+ *    n'est pas réécrivable par section : elle devient un avertissement, listé pour la relecture ;
+ *  - une correction non grave, plafond de réécritures atteint : idem, jamais un abandon.
+ */
+export function trierCorrections(
+  corrections: ReadonlyArray<Correction>,
+  options: { readonly plafondAtteint: boolean; readonly demandeur?: string },
+): { aAppliquer: Correction[]; aRelire: Correction[] } {
+  const aAppliquer: Correction[] = [];
+  const aRelire: Correction[] = [];
+  for (const c of corrections) {
+    if (estCorrectionGrave(c, options.demandeur)) aAppliquer.push(c);
+    else if (!peutSeReecrire(c) || options.plafondAtteint) aRelire.push(c);
+    else aAppliquer.push(c);
+  }
+  return { aAppliquer, aRelire };
 }

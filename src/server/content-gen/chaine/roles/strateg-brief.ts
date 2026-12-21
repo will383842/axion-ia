@@ -128,7 +128,7 @@ const sousIntentionSchema = z.preprocess(
 const texte = (max: number) => z.string().trim().min(1).max(max);
 
 /** Plafond de sortie de l'appel du rôle, repris tel quel par son éventuelle correction JSON. */
-const MAX_TOKENS_STRATEG = 6000;
+const MAX_TOKENS_STRATEG = 12000;
 
 /** Un champ facultatif reçu à `null` vaut « absent » : le type de sortie reste `T | undefined`. */
 const versUndefined = <T>(v: T | null | undefined): T | undefined => v ?? undefined;

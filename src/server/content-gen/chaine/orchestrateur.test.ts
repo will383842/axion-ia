@@ -258,7 +258,7 @@ describe("lancerContenu : abandons", () => {
     expect(deposes).toHaveLength(0);
   });
 
-  it("correction globale de l'expert : abandon immédiat sans réécriture", async () => {
+  it("correction globale non grave de l'expert : relecture avec avertissement, sans réécriture ni abandon", async () => {
     vi.mocked(critiquerArticle).mockResolvedValue({
       verdict: "reecrire",
       notes: {},
@@ -266,11 +266,17 @@ describe("lancerContenu : abandons", () => {
       corrections: [{ section: "global", probleme: "ordre", attendu: "x" }],
     } as never);
     const { p } = ports(async () => porteOk);
-    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "abandonne", code: "autre" });
+    const r = await lancerContenu(besoin, p);
+    expect(r).toMatchObject({ issue: "a_relire" });
+    expect(r.issue === "a_relire" && r.contenu.correctionsARelire?.[0]).toMatchObject({
+      section: "global",
+      probleme: "ordre",
+      demandeePar: "expert",
+    });
     expect(reecrireSections).not.toHaveBeenCalled();
   });
 
-  it("l'expert demande toujours une réécriture : 2 réécritures puis abandon plafond_atteint", async () => {
+  it("l'expert demande toujours une réécriture : 2 réécritures puis relecture avec ses corrections", async () => {
     vi.mocked(critiquerArticle).mockResolvedValue({
       verdict: "reecrire",
       notes: {},
@@ -283,10 +289,7 @@ describe("lancerContenu : abandons", () => {
       problemes: [],
     } as never);
     const { p } = ports(async () => porteOk);
-    expect(await lancerContenu(besoin, p)).toMatchObject({
-      issue: "abandonne",
-      code: "plafond_atteint",
-    });
+    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "a_relire" });
     expect(reecrireSections).toHaveBeenCalledTimes(2);
   });
 
@@ -598,7 +601,7 @@ describe("lancerContenu : défauts relevés en relecture", () => {
     expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "a_trancher" });
   });
 
-  it("l'abandon pour plafond de réécritures est imputé au rôle demandeur (expert)", async () => {
+  it("le plafond de réécritures atteint sur une demande de l'expert : aucun refus écrit, relecture", async () => {
     vi.mocked(critiquerArticle).mockResolvedValue({
       verdict: "reecrire",
       notes: {},
@@ -612,7 +615,7 @@ describe("lancerContenu : défauts relevés en relecture", () => {
     } as never);
     const { p, refus } = ports(async () => porteOk);
     await lancerContenu(besoin, p);
-    expect(refus).toEqual([{ role: "expert", code: "plafond_atteint" }]);
+    expect(refus).toEqual([]);
   });
 });
 
