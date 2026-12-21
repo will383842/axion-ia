@@ -82,7 +82,8 @@ export function PortraitCollaborateur({
         <Image
           src={photo.src}
           alt={decoratif ? "" : photo.alt}
-          fill
+          width={photo.largeur}
+          height={photo.hauteur}
           sizes={sizes}
           priority={priority}
           // Photos servies par nos routes (`/api/equipe/photo/…`, `/equipe/photo/…`) : jamais via
@@ -93,7 +94,7 @@ export function PortraitCollaborateur({
             photo.src.startsWith("/equipe/photo/") ||
             photo.src.startsWith("/apporteur/dossier/")
           }
-          className="object-cover"
+          className="absolute inset-0 h-full w-full object-cover"
         />
       ) : (
         <AvatarInitiales
