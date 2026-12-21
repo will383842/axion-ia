@@ -9,6 +9,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: { teamMember: { findMany: base.findMany }, siteSetting: { findMany: base.reglages } },
 }));
 
+import { PHOTOS_PRESSE_FONDATEUR } from "@/content/presse-photos-fondateur";
 import { SITE_URL } from "@/lib/seo";
 import { GET } from "../route";
 import { viderCacheInterrupteursEquipe } from "@/server/equipe/interrupteurs";
@@ -158,6 +159,15 @@ describe("GET /sitemaps/images-equipe.xml", () => {
     expect(xml).toMatch(
       /\/fr\/equipe\/williams<\/loc>\s*<lastmod>\d{4}-\d{2}-\d{2}T[\d:.]+Z<\/lastmod>/,
     );
+  });
+
+  it("les portraits de presse sont rattachés à une page qui répond", async () => {
+    base.findMany.mockResolvedValue([]);
+    const xml = await (await GET()).text();
+    expect(xml).toMatch(/\/fr\/presse(\/kit-media)?<\/loc>/);
+    for (const p of PHOTOS_PRESSE_FONDATEUR) {
+      expect(xml).toContain(`<image:loc>${SITE_URL}${p.src}</image:loc>`);
+    }
   });
 
   it("une fiche pauvre (aucun élément propre) reste dans le plan, jamais cachée", async () => {

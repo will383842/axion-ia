@@ -27,7 +27,7 @@ describe("Plan du site v2027", () => {
   it("n'a qu'un seul H1 et 7 rubriques ouvertes", () => {
     expect(html.match(/<h1[ >]/g)).toHaveLength(1);
     expect(html.match(/<details[^>]*pd-gr[^>]*open/g)).toHaveLength(7);
-    expect(contenu.NB_LIENS).toBe(40);
+    expect(contenu.NB_LIENS).toBe(47);
   });
 
   it("ne contient aucune valeur interdite", () => {
@@ -57,12 +57,26 @@ describe("Plan du site v2027", () => {
     expect(new Set(hrefs).size).toBe(hrefs.length);
   });
 
-  it("l'ItemList liste les 36 pages indexables, sans accès ni réglage", () => {
+  it("l'ItemList liste les 43 pages indexables, sans accès ni réglage", () => {
     const liste = jsonLdPlan2027()[1];
-    expect(liste.numberOfItems).toBe(36);
+    expect(liste.numberOfItems).toBe(43);
     expect(pagesIndexables().map((p) => p.href)).not.toContain("/fr/espace-formateur");
     expect(pagesIndexables().map((p) => p.href)).not.toContain("/fr/recherche");
     for (const it of liste.itemListElement) expect(it.url).toMatch(/^https?:\/\/[^/]+\/fr\//);
+  });
+
+  it("les 7 pages « pour » sont liées, clés allumées (rubrique Prestations)", () => {
+    const hrefs = contenu.RUBRIQUES.flatMap((r) => r.liens.map((l) => l.href));
+    for (const s of [
+      "tpe",
+      "pme",
+      "eti",
+      "grands-groupes",
+      "associations",
+      "administrations",
+      "federations",
+    ])
+      expect(hrefs).toContain(`/fr/pour/${s}`);
   });
 
   it("recherche en formulaire GET, sans script", () => {

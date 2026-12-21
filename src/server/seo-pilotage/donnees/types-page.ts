@@ -79,6 +79,7 @@ const PAR_SEGMENT: Readonly<Record<string, TypePage>> = {
   formations: "offre",
   catalogue: "offre",
   secteurs: "offre",
+  pour: "offre",
   "certification-qualiopi": "offre",
   "prix-audit-ia": "offre",
   // Contenu et institutionnel

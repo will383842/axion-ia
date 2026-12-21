@@ -365,6 +365,7 @@ export function construireEnvoisReponse(
         ...commun,
         jobId: `entreprise-contact-apporteur-${d.presentation.id}`,
       },
+      // `d.regle` : « reservation » (2.11) y est déjà ramenée à « rendez_vous » (`chargerDonneesEnvoi`).
       d.regle === "rendez_vous"
         ? {
             // Validation par rendez-vous (contrat ≥ 2.8, interrupteur allumé) : l'accusé « 60 jours ».
@@ -443,6 +444,7 @@ export async function chargerDonneesEnvoi(id: string): Promise<
   // (déclaration après l'effet de l'avenant, ou présentation basculée) vaut pour un apporteur
   // dont la signature seule est 2.6. Sans ligne : la règle de l'apporteur, inchangée.
   const reservations = await lireReservations([p.id]);
+  // Voulu : « reservation » (2.11) est ramenée à « rendez_vous » ici ; l'accusé des 60 jours est le même.
   const regle: RegleAttribution = suitLaRegleRendezVous(reservations.get(p.id))
     ? "rendez_vous"
     : regleDe(p.apporteur.signatureApporteur, validationParRendezVousActive());

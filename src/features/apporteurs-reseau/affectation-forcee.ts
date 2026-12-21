@@ -521,6 +521,8 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
         select: { id: true },
       });
       await enregistrerEtablissement(c.id, siret, false, tx);
+      // `regle` est calculée par `regleDe` SANS `reservationSuffit` : jamais « reservation ». Voulu : une
+      // attribution forcée écrit une ligne déjà validée (valideeAt), la règle qui y valide ne change rien.
       if (regle === "rendez_vous") {
         // Réservation déjà validée : la présentation confirmée est couverte, aucune commande ne la revalide.
         await tx.presentationReservation.create({

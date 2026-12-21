@@ -63,7 +63,7 @@ const pages = PAGES_POUR.map((p) => ({
 }));
 
 describe("pages Pour v2027", () => {
-  it("sept pages, sept clés d'interrupteur, toutes éteintes", () => {
+  it("sept pages, sept clés d'interrupteur, toutes allumées", () => {
     expect(SLUGS_POUR).toEqual(PAGES_POUR.map((p) => p.slug));
     expect(PAGES_POUR.map((p) => p.slug)).toEqual([
       "tpe",
@@ -74,7 +74,7 @@ describe("pages Pour v2027", () => {
       "administrations",
       "federations",
     ]);
-    for (const p of PAGES_POUR) expect(REFONTE.pages[clePour(p.slug)]).toBe("ancienne");
+    for (const p of PAGES_POUR) expect(REFONTE.pages[clePour(p.slug)]).toBe("nouvelle");
   });
 
   it("aucune valeur interdite dans le texte rendu, les données ni les sources", () => {
