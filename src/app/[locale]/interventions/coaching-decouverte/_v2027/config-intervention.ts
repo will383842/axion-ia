@@ -54,5 +54,4 @@ export interface ConfigIntervention {
   faq: ReadonlyArray<{ q: string; r: string }>;
   titreMeta: string;
   description: string;
-  nomService: string;
 }

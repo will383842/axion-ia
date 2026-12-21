@@ -50,7 +50,7 @@ export const CONFIG_INDIVIDUEL: ConfigIntervention = {
   faq: [
     {
       q: "Quelle différence avec la Journée IA ?",
-      r: "Le coaching individuel porte sur une seule personne et son poste. La Journée IA audite vos tâches le matin, dans vos locaux, puis forme jusqu’à 15 personnes l’après-midi, pour {prix}.",
+      r: "Le coaching individuel porte sur une seule personne et son poste. La Journée IA audite vos tâches le matin, dans vos locaux, puis forme vos équipes l’après-midi, pour {prix}.",
     },
     {
       q: "Où a lieu la journée ?",
@@ -64,5 +64,4 @@ export const CONFIG_INDIVIDUEL: ConfigIntervention = {
   titreMeta: "Coaching IA individuel, sur votre poste · Axion-IA.com",
   description:
     "Coaching IA individuel : une journée avec un expert d’Axion-IA.com sur vos tâches, pour un collaborateur, un indépendant ou un dirigeant. Sur devis.",
-  nomService: "Coaching IA individuel",
 };

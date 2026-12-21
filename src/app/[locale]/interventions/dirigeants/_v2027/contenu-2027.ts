@@ -58,5 +58,4 @@ export const CONFIG_DIRIGEANTS: ConfigIntervention = {
   titreMeta: "Coaching IA pour dirigeants, en tête-à-tête · Axion-IA.com",
   description:
     "Coaching IA pour dirigeants : une journée en tête-à-tête pour classer les leviers IA de votre secteur et repartir avec une note de cadrage. Sur devis.",
-  nomService: "Coaching IA pour dirigeants",
 };

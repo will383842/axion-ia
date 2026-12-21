@@ -97,19 +97,16 @@ describe.each(TOUTES)("page $nom", ({ html }) => {
 });
 
 describe("pages de coaching", () => {
-  it.each(COACHINGS)(
-    "$config.slug : Service sans Offer, H1 de la maquette, boutons",
-    ({ config, html }) => {
-      expect(html).toContain('"@type":"Service"');
-      expect(html).toContain('"@type":"WebPage"');
-      expect(html).toContain(config.appui);
-      expect(html).toContain('href="/fr/appel?depuis=' + config.depuis + '"');
-      expect(html).toContain(`href="/fr/interventions/demande?objet=${config.objet}"`);
-      expect(html).toContain("Demander cette journée");
-      expect(html).toContain("/refonte/pages/");
-      for (const x of config.faq) expect(html).toContain(`"name":"${x.q}"`);
-    },
-  );
+  it.each(COACHINGS)("$config.slug : WebPage sans Service (V2-08), boutons", ({ config, html }) => {
+    expect(html).not.toContain('"@type":"Service"');
+    expect(html).toContain('"@type":"WebPage"');
+    expect(html).toContain(config.appui);
+    expect(html).toContain('href="/fr/appel?depuis=' + config.depuis + '"');
+    expect(html).toContain(`href="/fr/interventions/demande?objet=${config.objet}"`);
+    expect(html).toContain("Demander cette journée");
+    expect(html).toContain("/refonte/pages/");
+    for (const x of config.faq) expect(html).toContain(`"name":"${x.q}"`);
+  });
 
   it("le prix de la Journée IA vient de pricing.ts, jamais écrit dans les textes", () => {
     const html = COACHINGS[1]?.html ?? "";

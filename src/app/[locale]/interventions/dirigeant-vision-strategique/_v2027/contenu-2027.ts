@@ -82,5 +82,4 @@ export const CONFIG_VISION: ConfigIntervention = {
   titreMeta: "Vision IA stratégique, une journée · Axion-IA.com",
   description:
     "Vision IA stratégique : une journée à deux pour voir où gagner en rentabilité et en chiffre d’affaires, avec une note de cadrage écrite. Sur devis.",
-  nomService: "Vision IA stratégique",
 };

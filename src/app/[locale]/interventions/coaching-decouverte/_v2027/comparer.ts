@@ -1,4 +1,3 @@
-import { EFFECTIF_MAX } from "@/content/formations/effectif";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 /** Prix public de la Journée IA : seul montant affiché, lu dans pricing.ts. */
@@ -14,7 +13,7 @@ export const COMPARER = {
     {
       ici: false,
       titre: "La Journée IA",
-      nombre: `Jusqu’à ${EFFECTIF_MAX}`,
+      nombre: "Une équipe",
       texte: PRIX_JOURNEE_IA,
       lien: { href: "/fr/journee-ia", libelle: "Voir la Journée IA" },
     },

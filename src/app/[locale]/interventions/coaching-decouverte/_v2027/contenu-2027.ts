@@ -64,5 +64,4 @@ export const CONFIG_DECOUVERTE: ConfigIntervention = {
   titreMeta: "Coaching IA : optimiser son poste · Axion-IA.com",
   description:
     "Coaching IA en tête-à-tête sur votre poste : tâches chronophages cartographiées, outils installés, automatismes testés, plan chiffré. Sur devis, partout en France.",
-  nomService: "Coaching IA : optimiser son poste",
 };
