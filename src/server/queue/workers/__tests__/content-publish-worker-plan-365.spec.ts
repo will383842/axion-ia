@@ -24,6 +24,7 @@ const {
   cgUpdateMock,
   rqUpdateMock,
   planAllumeMock,
+  revalidateMock,
 } = vi.hoisted(() => {
   const captured: { fn: ((job: Job) => Promise<void>) | null } = { fn: null };
   return {
@@ -46,6 +47,7 @@ const {
     cgUpdateMock: vi.fn().mockResolvedValue(undefined),
     rqUpdateMock: vi.fn().mockResolvedValue(undefined),
     planAllumeMock: vi.fn().mockResolvedValue(true),
+    revalidateMock: vi.fn().mockResolvedValue({ ok: true }),
   };
 });
 
@@ -123,7 +125,7 @@ vi.mock("@/server/content-gen/indexing/enqueue", () => ({
 
 // Fix 2026-08-15 (D1) — revalidateContent retourne désormais { ok, reason }.
 vi.mock("@/server/content-gen/shared/revalidate-content", () => ({
-  revalidateContent: vi.fn().mockResolvedValue({ ok: true }),
+  revalidateContent: revalidateMock,
 }));
 
 vi.mock("@/server/content-gen/generators/blog-from-rss", () => ({
@@ -455,5 +457,46 @@ describe("content-publish-worker — texte publié = texte jugé", () => {
     const publiee = r.job.outputJsonRaw as unknown as { bodyHtml: string };
     expect(jugee.bodyHtml).toContain("Pour aller plus loin");
     expect(publiee.bodyHtml).toBe(jugee.bodyHtml);
+  });
+
+  async function lancerAvec(issue: unknown) {
+    const r = review("will");
+    r.job.contentType = "blog_from_rss";
+    r.job.outputJsonRaw = {
+      title: "Titre",
+      slug: "titre",
+      bodyHtml: "<p>Un texte.</p>",
+    } as never;
+    reviewFindMock.mockResolvedValue(r);
+    appliquerMock.mockResolvedValue(issue);
+    revalidateMock.mockClear();
+    vi.resetModules();
+    vi.doMock("@/server/content-gen/porte-qualite-point-final-io", () => ({
+      appliquerPointFinalPorte: appliquerMock,
+    }));
+    await (await getProcessor())(JOB).catch(() => undefined);
+  }
+  const appelsPastille = () =>
+    revalidateMock.mock.calls.filter((c) =>
+      ((c[0] as { tags?: string[] }).tags ?? []).includes("console-contenus:compteurs"),
+    );
+
+  it("fiche retenue par la porte : la pastille « À relire » est rafraîchie APRÈS l'écriture de la fiche", async () => {
+    await lancerAvec({ action: "retenir", code: "porte_a_corriger:B07", raison: "B07 : x" });
+    const pending = rqUpdateMock.mock.calls.findIndex(
+      (c) => (c[0] as { data: { status?: string } }).data.status === "pending",
+    );
+    expect(pending).toBeGreaterThanOrEqual(0);
+    const appels = appelsPastille();
+    expect(appels).toHaveLength(1);
+    expect(appels[0]![0]).toEqual({ tags: ["console-contenus:compteurs"], purgeEdge: false });
+    expect(revalidateMock.mock.invocationCallOrder[0]!).toBeGreaterThan(
+      rqUpdateMock.mock.invocationCallOrder[pending]!,
+    );
+  });
+
+  it("publication qui passe la porte : aucune invalidation de la pastille", async () => {
+    await lancerAvec({ action: "inerte" });
+    expect(appelsPastille()).toHaveLength(0);
   });
 });

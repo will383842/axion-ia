@@ -68,6 +68,7 @@ import { JobAnnuleError } from "@/server/queue/lib/annulation-job";
 import { redis } from "@/lib/redis";
 import { slugify } from "@/lib/slug";
 import { enrichOutputWithNewsArticleJsonLd } from "@/server/content-gen/generators/blog-from-rss";
+import { ETIQUETTE_COMPTEURS } from "@/features/console-contenus/compteurs-donnees";
 import { revalidateContent } from "@/server/content-gen/shared/revalidate-content";
 import { refreshCityCoverageForSlug } from "@/server/content-gen/cities/city-universe-sync";
 import { enqueueIndexingForTier1 } from "@/server/content-gen/indexing/enqueue";
@@ -553,6 +554,7 @@ async function executePublishPipeline(
         reviewNotes: "[fact-check Claude] non passé : relecture humaine requise",
       },
     });
+    rafraichirPastillesConsole();
     return;
   }
   // C2 (2026-11, « arrêter la publication faible ») : filet de dernière minute. Sans
@@ -598,6 +600,7 @@ async function executePublishPipeline(
         reviewNotes: "[plan 365] plan éteint : publication automatique arrêtée, relecture humaine",
       },
     });
+    rafraichirPastillesConsole();
     return;
   }
   if (!existingArticle && !review.reviewedBy && !autoPlan365) {
@@ -624,6 +627,7 @@ async function executePublishPipeline(
             "[relecture obligatoire] contenu généré : validation humaine avant publication",
         },
       });
+      rafraichirPastillesConsole();
       return;
     }
   }
@@ -655,6 +659,7 @@ async function executePublishPipeline(
         reviewNotes: "[plan 365] relecture humaine obligatoire avant publication",
       },
     });
+    rafraichirPastillesConsole();
     return;
   }
   // Offre « Journée IA » : filet de dernière minute pour tout chemin d'auto-approbation
@@ -693,6 +698,7 @@ async function executePublishPipeline(
           reviewNotes: "[Journée IA] relecture humaine obligatoire avant publication",
         },
       });
+      rafraichirPastillesConsole();
       return;
     }
   }
@@ -732,6 +738,7 @@ async function executePublishPipeline(
             .slice(0, 1000),
         },
       });
+      rafraichirPastillesConsole();
       return;
     }
   }
@@ -772,6 +779,7 @@ async function executePublishPipeline(
           .slice(0, 1000),
       },
     });
+    rafraichirPastillesConsole();
     console.log(
       JSON.stringify({ event: "publish_doctrine_hold", jobId: cgJob.id, faults: resume }),
     );
@@ -875,6 +883,7 @@ async function executePublishPipeline(
               "[plan 365] publication automatique refusée : la porte qualité n'a pas tout validé, relecture humaine",
           },
         });
+        rafraichirPastillesConsole();
         return;
       }
     }
@@ -912,6 +921,7 @@ async function executePublishPipeline(
             .slice(0, 1000),
         },
       });
+      rafraichirPastillesConsole();
       return;
     }
   }
@@ -2331,6 +2341,11 @@ async function retenirJobSiInchange(
  * remet « pending » (ou « rejected » pour un doublon) avec la cause en note.
  * Garde `status: "approved"` : on n'écrase jamais une décision humaine plus récente.
  */
+/** Une fiche repasse « à relire » : les pastilles de la console se recalculent (jamais bloquant). */
+function rafraichirPastillesConsole(): void {
+  void revalidateContent({ tags: [ETIQUETTE_COMPTEURS], purgeEdge: false }).catch(() => undefined);
+}
+
 async function retirerFicheApprouvee(
   reviewQueueId: string,
   statut: "pending" | "rejected",
@@ -2343,7 +2358,10 @@ async function retirerFicheApprouvee(
       data: { status: statut, reviewNotes: cause.slice(0, 500) },
     });
     // « Publier malgré le score » : la fiche n'est pas publiée, la marque ne doit pas dire « forcé ».
-    if (remise?.count > 0) await retirerMarqueForcageSousSeuil(reviewQueueId);
+    if (remise?.count > 0) {
+      await retirerMarqueForcageSousSeuil(reviewQueueId);
+      if (statut === "pending") rafraichirPastillesConsole();
+    }
   } catch (e) {
     console.warn(
       `[publish] could not reset review ${reviewQueueId}:`,
