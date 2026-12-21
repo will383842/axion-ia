@@ -70,6 +70,21 @@ test.describe("contrôle de forme unique", () => {
     expect((await mesurerForme(page)).deformees).toHaveLength(1);
     await expect(exigerForme(page)).rejects.toThrow();
 
+    // Un fichier .svg dans un cadre d'un autre ratio est ajusté (preserveAspectRatio « meet »), pas étiré.
+    await page.route("https://exemple.invalid/dessin.svg", (route) =>
+      route.fulfill({
+        contentType: "image/svg+xml",
+        body: decodeURIComponent(PIXEL.split(",")[1]!),
+      }),
+    );
+    await poser(
+      page,
+      1440,
+      '<img src="https://exemple.invalid/dessin.svg" alt="" style="width:200px;height:200px">',
+    );
+    await page.waitForFunction(() => document.images[0]?.complete);
+    expect((await mesurerForme(page)).deformees).toEqual([]);
+
     await poser(page, 1440, img("width:200px;height:200px;object-fit:cover"));
     expect((await mesurerForme(page)).deformees).toEqual([]);
     await poser(page, 1440, img("width:200px;height:200px;object-fit:contain"));

@@ -167,7 +167,7 @@ export async function pageStable(page: Page, feuille?: string): Promise<void> {
  * rouges sur 18 venaient de là). Ils sont réunis ici. Règles :
  *   - texte courant : 16 px au téléphone (largeur < 768 px), 14 px sur ordinateur ;
  *   - image déformée : seulement `object-fit: fill` (le défaut) dont le ratio affiché s'écarte de plus de 2 % du ratio
- *     du fichier. `cover`, `contain`, `none`, `scale-down` ne déforment pas : exclues ;
+ *     du fichier. `cover`, `contain`, `none`, `scale-down` ne déforment pas : exclues ; une image `.svg` aussi (le dessin est ajusté, pas étiré) ;
  *   - débordement : la page ne défile pas en largeur, et aucun élément visible ne dépasse l'écran, sauf le contenu d'une
  *     zone à défilement voulu ou rognée (`overflow-x: auto|scroll|hidden|clip`) dont le conteneur, lui, tient dans l'écran ;
  *   - texte comparé : espaces insécables (U+00A0, U+202F) normalisées avant comparaison.
@@ -255,6 +255,8 @@ export async function mesurerForme(page: Page, options: OptionsForme = {}): Prom
         if (hors(i) || !i.complete || i.naturalWidth === 0 || i.naturalHeight === 0) continue;
         // Taille de mise en page (offset*) : insensible aux rotations décoratives.
         if (i.offsetWidth <= 2 || i.offsetHeight <= 2) continue;
+        // SVG : `preserveAspectRatio` par défaut = « meet », le dessin est ajusté dans le cadre, jamais étiré.
+        if (/\.svg(?:[?#]|$)/i.test(i.currentSrc || i.getAttribute("src") || "")) continue;
         if (getComputedStyle(i).objectFit !== "fill") continue; // cover, contain, none, scale-down : pas d'étirement
         const ecart = Math.abs(
           i.offsetWidth / i.offsetHeight / (i.naturalWidth / i.naturalHeight) - 1,
