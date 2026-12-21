@@ -14,14 +14,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 
-import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
-import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
+import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 
 import {
   APPEL_FINAL,
@@ -107,7 +107,7 @@ function Fleche() {
 function Reponse({ q }: { q: QuestionJournee }) {
   let morceaux: ReactNode[] = [q.r];
   for (const l of q.liens ?? []) {
-    morceaux = morceaux.flatMap<ReactNode>((m, i) => {
+    morceaux = morceaux.flatMap((m, i): ReactNode[] => {
       if (typeof m !== "string" || !m.includes(l.texte)) return [m];
       const [avant, ...reste] = m.split(l.texte);
       const lien = l.externe ? (
@@ -138,12 +138,12 @@ function QuestionFaq({ q, ouverte = false }: { q: QuestionJournee; ouverte?: boo
 
 export async function CorpsJourneeIA2027() {
   const { fiches } = await lireCarteCollaborateurs();
+  const miniFiches = await lireMiniFichesCarte();
   const premieres = FAQ_VISIBLES.slice(0, FAQ_VISIBLES_D_EMBLEE);
   const autres = FAQ_VISIBLES.slice(FAQ_VISIBLES_D_EMBLEE);
 
   return (
     <CadrePage2027 cle={CLE_PAGE}>
-      <FeuillePage2027 cle={CLE_PAGE} />
       <JsonLd graphe={jsonLdJourneeIa2027()} />
 
       {/* 1. Premier écran : titre, quatre piliers, prix, tampon, bouton, « En bref » */}
@@ -194,6 +194,32 @@ export async function CorpsJourneeIA2027() {
               </p>
             </details>
           </div>
+        </div>
+      </section>
+
+      {/* 1 bis. Le Bras droit IA, remonté sous le héros : la phrase validée, aucune fonction, un outil qui s'enrichit */}
+      <section className="band encre bras" id="bras-droit" aria-labelledby="t-bras">
+        <div className="in">
+          <h2 className="h2" id="t-bras">
+            <Accent t={BRAS_DROIT.titre} />
+          </h2>
+          <p className="st">{BRAS_DROIT.appui}</p>
+          <div className="bd-vis" aria-hidden="true">
+            <Image
+              src={`${BASE}/bras-droit.svg`}
+              width={420}
+              height={300}
+              alt=""
+              unoptimized
+              loading="lazy"
+            />
+          </div>
+          <p className="evol">{BRAS_DROIT.evolutif}</p>
+          <p className="evol-l">
+            <Link className="lien-fl" href={BRAS_DROIT.lien.href} prefetch={false}>
+              {BRAS_DROIT.lien.libelle} <Fleche />
+            </Link>
+          </p>
         </div>
       </section>
 
@@ -458,32 +484,6 @@ export async function CorpsJourneeIA2027() {
         </div>
       </section>
 
-      {/* 6. Le Bras droit IA : la phrase validée, aucune fonction, un outil qui s'enrichit */}
-      <section className="band encre bras" id="bras-droit" aria-labelledby="t-bras">
-        <div className="in">
-          <h2 className="h2" id="t-bras">
-            <Accent t={BRAS_DROIT.titre} />
-          </h2>
-          <p className="st">{BRAS_DROIT.appui}</p>
-          <div className="bd-vis" aria-hidden="true">
-            <Image
-              src={`${BASE}/bras-droit.svg`}
-              width={420}
-              height={300}
-              alt=""
-              unoptimized
-              loading="lazy"
-            />
-          </div>
-          <p className="evol">{BRAS_DROIT.evolutif}</p>
-          <p className="evol-l">
-            <Link className="lien-fl" href={BRAS_DROIT.lien.href} prefetch={false}>
-              {BRAS_DROIT.lien.libelle} <Fleche />
-            </Link>
-          </p>
-        </div>
-      </section>
-
       {/* 7. Qui vient chez vous : la carte du site (membres publiés), aucune personne écrite ici */}
       <section className="band vient" id="qui-vient" aria-labelledby="t-vient">
         <div className="in">
@@ -501,17 +501,7 @@ export async function CorpsJourneeIA2027() {
             </div>
             {fiches.length > 0 ? (
               <div className="carte-j">
-                <HubShell>
-                  <CarteHub
-                    fiches={fiches}
-                    taille="moyenne"
-                    avecListe={false}
-                    jsonLd={false}
-                    idListe="carte-journee-ia"
-                    outreMer={false}
-                    appelHref="/fr/appel?depuis=journee-ia-carte"
-                  />
-                </HubShell>
+                <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
               </div>
             ) : null}
           </div>
@@ -586,6 +576,7 @@ export async function CorpsJourneeIA2027() {
         />
         {/* eslint-enable @next/next/no-img-element */}
       </section>
+      <FeuillePage2027 cle={CLE_PAGE} />
     </CadrePage2027>
   );
 }

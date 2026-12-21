@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { REALISATIONS } from "../../../realisations-concretes/donnees.generated";
 import { PLAN_365 } from "../../plan-365/donnees";
 import type { SujetPlan365 } from "../../plan-365/types";
 import type { ContenuARelire } from "../orchestrateur";
@@ -7,6 +8,7 @@ import { strategeBrief } from "../roles/strateg-brief";
 import {
   MARQUEUR_FACT_CHECK_CLAUDE,
   besoinDepuisSujetPlan365,
+  contextePlanDepuisSujet,
   liensInternesDuPlan,
   sortieDepuisContenu,
   sujetPlan365Sensible,
@@ -56,6 +58,18 @@ describe("besoinDepuisSujetPlan365", () => {
       sourcesOfficielles: ["Baromètre France Num 2026 (DGE)"],
       motCle: sujet().motCle,
     });
+  });
+
+  it("metaTitre du CSV présent : metaTitreImpose passe au contexte, tel quel", () => {
+    const c = contextePlanDepuisSujet(
+      sujet({ metaTitre: "Automatiser vos notes de frais sans saisie" }),
+    );
+    expect(c.metaTitreImpose).toBe("Automatiser vos notes de frais sans saisie");
+  });
+
+  it("metaTitre du CSV absent : metaTitreImpose est omis (clé absente)", () => {
+    const c = contextePlanDepuisSujet(sujet());
+    expect("metaTitreImpose" in c).toBe(false);
   });
 
   it("les quatre champs facultatifs absents donnent un contexte vide, jamais une erreur", () => {
@@ -250,10 +264,11 @@ describe("sortieDepuisContenu", () => {
     expect(egal.chaine.journal).not.toContain("titre_du_brief_remplace_par_la_question_du_plan");
   });
 
-  it("slug = slugSeo(motCle) ; metaTitle d'au plus 49 caractères", () => {
+  it("slug = slugSeo(motCle) ; metaTitle : jamais coupé (null → vide, ou unité entière de 38 à 45)", () => {
     const r = sortieDepuisContenu(contenu(), sujet());
     expect(r.slug).toBe("automatiser-notes-frais");
-    expect(r.metaTitle.length).toBeLessThanOrEqual(49);
+    // La question de 61 caractères n'a ni unité entière ni séparateur : rien n'est coupé.
+    expect(r.metaTitle).toBe("");
     const long = sortieDepuisContenu(
       contenu(),
       sujet({
@@ -261,8 +276,38 @@ describe("sortieDepuisContenu", () => {
           "Un titre imposé par le plan, beaucoup trop long pour tenir dans la balise title ?",
       }),
     );
-    expect(long.metaTitle.length).toBeLessThanOrEqual(49);
+    expect(long.metaTitle).toBe("");
     expect(long.title.length).toBeGreaterThan(49);
+    const entiere = "Automatiser vos notes de frais sans erreur";
+    const unite = sortieDepuisContenu(
+      contenu(),
+      sujet({ question: `${entiere} : le guide complet du dirigeant de PME` }),
+    );
+    expect(unite.metaTitle).toBe(entiere);
+  });
+
+  it("un metaTitre valide du brief est retenu", () => {
+    const mt = "Automatiser vos notes de frais sans saisie";
+    const r = sortieDepuisContenu(contenu({ metaTitre: mt }), sujet());
+    expect(r.metaTitle).toBe(mt);
+    expect(r.chaine.journal.some((l) => l.startsWith("meta_titre_ecarte"))).toBe(false);
+  });
+
+  it("un metaTitre de 47 caractères est écarté et journalisé, sans coupe", () => {
+    const trop = "Automatiser vos notes de frais sans saisie manu";
+    expect(trop).toHaveLength(47);
+    const r = sortieDepuisContenu(contenu({ metaTitre: trop }), sujet());
+    expect(r.metaTitle).toBe("");
+    expect(r.chaine.journal.some((l) => l.startsWith("meta_titre_ecarte:brief"))).toBe(true);
+  });
+
+  it("le metaTitre du CSV prime sur celui du brief", () => {
+    const csv = "Automatiser les notes de frais en 3 étapes";
+    const r = sortieDepuisContenu(
+      contenu({ metaTitre: "Automatiser vos notes de frais sans saisie" }),
+      sujet({ metaTitre: csv }),
+    );
+    expect(r.metaTitle).toBe(csv);
   });
 
   it("HTML assaini, aucun lien /appel ni Calendly, texte des liens retirés conservé", () => {
@@ -324,5 +369,45 @@ describe("sortieDepuisContenu", () => {
       // Aucune clé de ce nom, à aucun niveau (le texte d'un journal fourni par l'appelant n'en est pas une).
       expect(aplati).not.toMatch(/"factCheckClaudePasse"\s*:/);
     }
+  });
+});
+
+describe("sortieDepuisContenu : sources réellement lues (C28)", () => {
+  it("garde dans « Sources » un fait lu même si le corps ne le cite pas par href", () => {
+    const c = contenu();
+    const lu = {
+      ...c.faits[0]!,
+      url: "https://www.legifrance.gouv.fr/loi-lue",
+      editeur: "Légifrance",
+    };
+    const r = sortieDepuisContenu({ ...c, faits: [...c.faits, lu] }, sujet());
+    expect(r.bodyHtml).toContain('<section id="sources-axion">');
+    expect(r.bodyHtml).toContain("https://www.legifrance.gouv.fr/loi-lue");
+    expect(r.bodyHtml).toContain("https://www.insee.fr/a");
+  });
+});
+
+describe("contextePlanDepuisSujet : situations du catalogue (CONTENU_SITUATIONS_V1)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const fiche = REALISATIONS.find((r) => r.pourQui.trim() !== "" && r.ligneDevis.trim() !== "")!;
+  const avecIds = () => sujet({ realisationIds: [fiche.id] });
+
+  it("allumé avec des identifiants : le titre de la fiche, jamais « Pour qui » ni la ligne de devis", () => {
+    vi.stubEnv("CONTENU_SITUATIONS_V1", "true");
+    const c = contextePlanDepuisSujet(avecIds());
+    expect(c.situations).toContain(fiche.titre.slice(0, 40));
+    expect(c.situations).not.toContain(fiche.pourQui);
+    expect(c.situations).not.toContain(fiche.ligneDevis);
+    expect(c.situations!.length).toBeLessThanOrEqual(3000);
+  });
+
+  it("éteint : pas de champ", () => {
+    vi.stubEnv("CONTENU_SITUATIONS_V1", "false");
+    expect(contextePlanDepuisSujet(avecIds())).not.toHaveProperty("situations");
+  });
+
+  it("allumé sans identifiant : pas de champ", () => {
+    vi.stubEnv("CONTENU_SITUATIONS_V1", "true");
+    expect(contextePlanDepuisSujet(sujet())).not.toHaveProperty("situations");
   });
 });

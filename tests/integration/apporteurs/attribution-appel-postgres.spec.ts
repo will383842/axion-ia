@@ -234,6 +234,15 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
     mises.length = 0;
     alertes.length = 0;
     await interrupteur(true);
+    // Réception « appel » en service : les deux interrupteurs ensemble (sinon « attribuée » ne part pas sans offre).
+    for (const key of ["equipe.garde_demandes", "equipe.appel_reception"]) {
+      const value = { actif: true, depuis: "2026-12-01T00:00:00.000Z" };
+      await prisma.siteSetting.upsert({
+        where: { key },
+        create: { key, value },
+        update: { value },
+      });
+    }
   });
 
   afterAll(async () => {
@@ -252,7 +261,9 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
     await prisma.teamMemberDemande.deleteMany({ where: { id: { in: ids.demandes } } });
     await prisma.submission.deleteMany({ where: { id: { in: ids.submissions } } });
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: ids.apporteurs } } });
-    await prisma.siteSetting.deleteMany({ where: { key: CLE } });
+    await prisma.siteSetting.deleteMany({
+      where: { key: { in: [CLE, "equipe.garde_demandes", "equipe.appel_reception"] } },
+    });
     await prisma.adminUser.deleteMany({ where: { id: ADMIN } });
     await prisma.$disconnect();
   });
@@ -483,7 +494,6 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
         apporteurId: cible,
         siret,
         demandeId: d,
-        confirmeMemeEntreprise: true,
       });
       expect(r).toMatchObject({ ok: false, code: "deja_suivie" });
       expect((await ligne(d)).appelEtat).toBe("contact");
@@ -665,7 +675,7 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
       expect((await ligne(d)).appelEtat).toBe("option");
     });
 
-    it("propre entreprise de l'apporteur (même SIREN) : confirmation exigée, jamais de commission", async () => {
+    it("propre entreprise de l'apporteur (même SIREN) : refus neutre, jamais de commission", async () => {
       const { siren, siret } = nouveauSiret();
       const a = await apporteur({ siren });
       const d = await demande({
@@ -675,23 +685,13 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
         appelEtat: "option",
         appelJusquAt: DANS_2H(),
       });
-      const sans = await attribuer({ apporteurId: a, siret, demandeId: d });
-      expect(sans).toMatchObject({ ok: false, code: "confirmation_meme_entreprise" });
+      const refus = await attribuer({ apporteurId: a, siret, demandeId: d });
+      expect(refus).toMatchObject({ ok: false });
+      expect(refus).not.toHaveProperty("code");
       expect((await ligne(d)).appelEtat).toBe("option");
       expect(mises).toHaveLength(0);
-      const avec = await attribuer({
-        apporteurId: a,
-        siret,
-        demandeId: d,
-        confirmeMemeEntreprise: true,
-      });
-      expect(avec).toMatchObject({ ok: true, appel: { etat: "attribuee" } });
-      const trace = await prisma.activityLog.findFirstOrThrow({
-        where: { adminUserId: ADMIN, action: "presentation.affectation_forcee" },
-        orderBy: { createdAt: "desc" },
-      });
-      expect(trace.changes).toMatchObject({ confirmation: "confirmation_meme_entreprise" });
-      expect(await prisma.apporteurAffectationForcee.count({ where: { siren } })).toBe(1);
+      expect(await presentations(siren)).toHaveLength(0);
+      expect(await prisma.apporteurAffectationForcee.count({ where: { siren } })).toBe(0);
     });
 
     it("SIRET d'un AUTRE SIREN que la demande : `siret_different` ; demande sans SIREN : permis", async () => {
@@ -1069,7 +1069,6 @@ describe.skipIf(!jetable)("attribution d'une demande appel_v4 sur Postgres réel
           apporteurId: a,
           siret,
           demandeId: d,
-          confirmeMemeEntreprise: true,
         }).then((r) => {
           fini = true;
           return r;

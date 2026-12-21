@@ -42,6 +42,7 @@ import {
   replierEnRelectureHumaine,
 } from "@/server/content-gen/chaine/branchement/repli-depot-io";
 import { PREFIXE_INTERROMPU_FIGE } from "@/server/content-gen/plan-365/reprise";
+import { modeleDuPayload } from "@/server/content-gen/plan-365/type-du-titre";
 import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
 import {
   consigneEstDemandeHumaine,
@@ -61,7 +62,12 @@ import {
   rendreFicheSansEchec,
   statutSortieSelonFiche,
 } from "@/server/content-gen/quality/demande-humaine-io";
+import { estEssaiPlan2027 } from "@/server/content-gen/plan-365/marqueur-essai";
 import { chaineDoitTraiter } from "@/server/content-gen/chaine/branchement/selection";
+import {
+  chercherDoublonActualite,
+  motifDoublonActualite,
+} from "@/server/content-gen/rss/sujet-actualite-io";
 import {
   chaineTraiteCeJob,
   produireParChaine,
@@ -149,7 +155,15 @@ import { PLAFOND_COUT_ARTICLE_USD } from "@/server/content-gen/equipe/redacteur-
 import { enqueuePublish } from "@/server/content-gen/publication/enfiler-publication";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
 import { reporterBorne } from "./lib-report-borne";
-import { plafondJourUsdEffectif } from "@/server/content-gen/queue/plafond-jour";
+import {
+  depenseDuJourParisUsd,
+  plafondJourUsdEffectif,
+} from "@/server/content-gen/queue/plafond-jour";
+import {
+  leverBlocageJour,
+  signalerBlocageJour,
+  signalerSeuilJour,
+} from "@/server/content-gen/alertes-budget";
 import { reserverPlafondJour } from "@/server/content-gen/queue/reports-et-reservation";
 import { portReservationJourReel } from "@/server/content-gen/queue/reservation-jour-io";
 import { sweepNeedsReviewSansFiche } from "@/server/content-gen/recovery/backlog-recovery";
@@ -189,7 +203,18 @@ import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
 // Fix 2026-08-15 (audit e2e, C8) — lecture du kill switch en fail-SAFE : une
 // erreur DB transitoire « dé-gelait » silencieusement un arrêt d'urgence
 // (readContentGenConfig avale l'erreur et rend {active:false}).
-import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
+import {
+  CLE_CONFIG_PORTE,
+  reglagesDepuisConfig,
+} from "@/server/content-gen/porte-qualite/observation";
+import {
+  codePorteControleGeneration,
+  purgerMessagePorteObsolete,
+} from "@/server/content-gen/porte-qualite-generation-io";
+import {
+  readContentGenConfigDirect,
+  readKillSwitchFailSafe,
+} from "@/server/content-gen/config-store";
 import { observerJobPorte } from "@/server/content-gen/porte-qualite-io";
 import {
   bornerReponseDirecte,
@@ -788,15 +813,25 @@ async function processJobInterne(
   const portReservation = portReservationJourReel();
   let reservationJourPosee = false;
   if (!brouillonDejaPaye) {
+    const plafondJourEffectif = await plafondJourUsdEffectif(process.env);
     const verdictJour = await reserverPlafondJour(
       portReservation,
       contentGenJobId,
       PLAFOND_COUT_ARTICLE_USD,
-      await plafondJourUsdEffectif(process.env),
+      plafondJourEffectif,
     );
     if (verdictJour.reserve) {
       reservationJourPosee = true;
+      // C33 — efface la bannière « bloqué » (si elle était affichée), puis avertit à 80 % (une fois
+      // par jour) ; ne change jamais la décision.
+      void leverBlocageJour()
+        .then(() => signalerSeuilJour(plafondJourEffectif, () => depenseDuJourParisUsd()))
+        .catch(() => undefined);
     } else {
+      // C33 — dit tout de suite qu'un budget bloque (une alerte par jour et par budget).
+      await signalerBlocageJour(verdictJour.motif, plafondJourEffectif, () =>
+        depenseDuJourParisUsd(),
+      ).catch(() => undefined);
       await logStep(contentGenJobId, "validation", verdictJour.message, {
         issue: "plafond_jour",
         motif: verdictJour.motif,
@@ -943,6 +978,39 @@ async function processJobInterne(
           return;
         }
       }
+
+      // F143 — Actualité RSS : seconde garde de SUJET avant la rédaction payante. Une autre source
+      // peut avoir repris la même annonce entre la veille et ce traitement. On ne compare qu'aux jobs
+      // créés AVANT celui-ci (tous statuts) ; une réécriture qualité garde son sujet.
+      if (
+        contentType === "blog_from_rss" &&
+        typeof (dbJob.outputJsonRaw as Record<string, unknown> | null)?.["judgeIssues"] !== "string"
+      ) {
+        const jumeau = await chercherDoublonActualite(
+          inputPayload,
+          { id: contentGenJobId, creeLe: dbJob.createdAt },
+          { plafondVecteurs: 5 },
+        );
+        if (jumeau) {
+          const motif = motifDoublonActualite(jumeau);
+          await logStep(contentGenJobId, "dedup_check", motif, {
+            regle: jumeau.regle,
+            score: jumeau.score,
+            avecJobId: jumeau.avec.id,
+            degrade: jumeau.degrade,
+          });
+          leverSiDelaiDepasse(contentGenJobId);
+          await leverSiAnnule(contentGenJobId, jeton);
+          // Aucun coût à inscrire : rien n'a été dépensé, donc le quota d'actualités n'est pas consommé.
+          await ecrireSiProprietaire(contentGenJobId, jeton, {
+            status: "cancelled",
+            errorMessage: motif,
+            completedAt: new Date(),
+          });
+          await rendreFicheSansEchec(contentGenJobId);
+          return;
+        }
+      }
     }
 
     // 4. Resolve generator + generate
@@ -975,6 +1043,8 @@ async function processJobInterne(
     // F117b — erreur de base avalée par le sélecteur, gardée pour la sonde ci-dessous.
     let erreurBaseSelecteur: unknown;
     let erreurBaseSignalee = false;
+    // C31 — sujets de campagne sautés par l'anti-doublon pendant ce tirage (diagnostic).
+    let sujetsSautesDoublon = 0;
     // F129 — sujet résolu dans un module sans file ni base (`resoudreSujet`) : réécriture, reprise et
     // refresh ne tirent jamais de mot-clé ; seul un job sans sujet à sa première génération sélectionne.
     const sujet = await resoudreSujet({
@@ -1032,6 +1102,9 @@ async function processJobInterne(
           },
           vertical: campaignSector,
           contentType,
+          surSujetsSautes: (n) => {
+            sujetsSautesDoublon = n;
+          },
           jobId: dbJob.id,
           ...(cityRef ? { city: cityRef } : {}),
           ...(dbJob.campaignId ? { campaignId: dbJob.campaignId } : {}),
@@ -1081,6 +1154,7 @@ async function processJobInterne(
           ...(selected.clusterId ? { clusterId: selected.clusterId } : {}),
           ...(selected.searchIntent ? { keywordIntent: selected.searchIntent } : {}),
           ...(intentOverridden ? { intentOverriddenTo: effectiveIntent } : {}),
+          ...(sujetsSautesDoublon > 0 ? { sujetsSautesDoublon } : {}),
         });
       }
       // F117 — vivier épuisé : plus aucun mot-clé et aucun sujet fourni. On arrête AVANT
@@ -1631,11 +1705,13 @@ async function processJobInterne(
       }
       return avecVersions(await generateArticleInitial(feedbackRenvoi));
     };
+    const modeleTitre = modeleDuPayload(inputPayload);
     const generateArticleInitial = async (feedbackRenvoi?: string) => {
       return generator.generate({
         jobId: contentGenJobId,
         contentType,
         targetSearchIntent,
+        ...(modeleTitre ? { modeleTitre } : {}),
         ...(dossierPreuves ? { dossierPreuves } : {}),
         ...(templateOverride ? { templateOverride } : {}),
         ...(dbJob.anchorVilleSlug ? { anchorVilleSlug: dbJob.anchorVilleSlug } : {}),
@@ -1699,6 +1775,7 @@ async function processJobInterne(
         jobId: contentGenJobId,
         contentType,
         sujet: sujetChaine,
+        essai: estEssaiPlan2027(inputPayload),
       });
       // La chaîne peut avaler l'erreur d'annulation (porte « en attente », abandon « autre ») :
       // on relit l'état avant d'agir sur son issue.
@@ -2433,11 +2510,28 @@ async function processJobInterne(
     // aucun fait de la base, accroche trop proche d'un article publié. Elles
     // envoient en `needs_review` (via `blockingFail`) et ne touchent JAMAIS au
     // niveau d'indexation (décision Will « tout indexable »).
+    // Porte qualité allumée : le texte final (après les retouches de ce worker) est aussi jugé à
+    // blanc ; une retenue certaine est annoncée ici, avec sa cause, au lieu d'attendre l'approbation.
+    const porteBarriere =
+      process.env.CONTENT_PORTE_QUALITE === "true"
+        ? {
+            porte: {
+              reglages: reglagesDepuisConfig(
+                await readContentGenConfigDirect<unknown>(CLE_CONFIG_PORTE, null).catch(() => null),
+              ),
+              entreeJob: (dbJob.inputPayload ?? null) as Record<string, unknown> | null,
+              catalogue: getCatalogue(),
+              maintenant: new Date(),
+              env: process.env,
+            },
+          }
+        : {};
     const barrieresRelecture = evaluerBarrieresRelecture({
       contentType,
       output,
       corpus,
       ancreVille: Boolean(dbJob.anchorVilleSlug),
+      ...porteBarriere,
     });
     barrieresRelecture.push(...barrieresEquipe);
 
@@ -3020,6 +3114,11 @@ async function processJobInterne(
     // Annulé par un humain puis relancé sans fiche : la marque est lue en BASE (jamais dans
     // `job.data`, que la relance ne porte pas toujours) et impose la relecture humaine.
     if (relectureHumaineExigee(dbJob.inputPayload)) nextStatus = "needs_review";
+    // Article test du plan 2027 (C24) : brouillon, jamais approuvé ni publié par un score ou un
+    // interrupteur, même par la chaîne. Lu en BASE comme la marque ci-dessus.
+    if (estEssaiPlan2027(dbJob.inputPayload) || estEssaiPlan2027(inputPayload)) {
+      nextStatus = "needs_review";
+    }
 
     // Dépense de CETTE exécution (coût du job + boucle qualité). Équipe allumée, le registre est
     // cumulatif sur toutes les passes du job : on prend max(somme déclarée par cette exécution,
@@ -3034,6 +3133,10 @@ async function processJobInterne(
       suiviEquipe && journalEquipe
         ? Math.max(depenseDeclareeUsd, await suiviEquipe.depenseExecutionUsd(debutRegistreEquipe))
         : depenseDeclareeUsd;
+    // Cause de la retenue à la génération (barrière « porte-qualite »), ou effacement d'une cause
+    // `porte_…` périmée (régénération conforme après « Demander des modifications »).
+    const codePorteGeneration = codePorteControleGeneration(barrieresRelecture);
+    if (!codePorteGeneration) await purgerMessagePorteObsolete(contentGenJobId);
     await ecrireSiProprietaire(contentGenJobId, jeton, {
       status: nextStatus,
       completedAt: nextStatus === "quality_improving" ? null : new Date(),
@@ -3047,6 +3150,7 @@ async function processJobInterne(
       tokensOutput: output.totalTokens,
       costUsd: depenseExecutionUsd,
       outputJsonRaw: persistedOutput as never,
+      ...(codePorteGeneration ? { errorMessage: codePorteGeneration } : {}),
     });
     await logStep(contentGenJobId, "validation", `Job persisted to ${nextStatus}`, {
       blocking_fail: blockingFail,

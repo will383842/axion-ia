@@ -246,9 +246,9 @@ export const SUBPROCESSORS: ReadonlyArray<Subprocessor> = [
     location: "Hébergement Hetzner Allemagne (UE)",
     serversLocation: "Frankfurt, Allemagne (UE)",
     purposeFr:
-      "Signature électronique des contrats d'apporteurs : usage actif. Devis : usage historique, un seul devis a été signé par ce procédé (avant le 30/07/2026), conservé ; les nouveaux devis se signent par le procédé interne d'Axion-IA. Auto-hébergé sur notre infrastructure en Allemagne — pas de SaaS tiers.",
+      "Signature électronique des contrats d'apporteurs : usage actif. Devis : usage historique, un seul devis a été signé par ce procédé (avant le 30/07/2026), conservé ; les nouveaux devis se signent par le procédé interne d'Axion-IA.com. Auto-hébergé sur notre infrastructure en Allemagne — pas de SaaS tiers.",
     purposeEn:
-      "Electronic signature of referral-partner contracts: active use. Quotes: historical use only — a single quote was signed with this tool (before 30 July 2026) and is kept; new quotes are signed through Axion-IA's in-house process. Self-hosted on our infrastructure in Germany — no third-party SaaS.",
+      "Electronic signature of referral-partner contracts: active use. Quotes: historical use only — a single quote was signed with this tool (before 30 July 2026) and is kept; new quotes are signed through Axion-IA.com's in-house process. Self-hosted on our infrastructure in Germany — no third-party SaaS.",
     dataCategoriesFr:
       "Contrats d'apporteurs : nom, e-mail et signature des signataires, contenu signé, journal d'audit (horodatage, adresse IP, navigateur), empreinte du PDF. Devis historique (un seul) : nom et e-mail du signataire, contenu signé, horodatage, empreinte du PDF.",
     dataCategoriesEn:
@@ -261,13 +261,13 @@ export const SUBPROCESSORS: ReadonlyArray<Subprocessor> = [
     documentationUrl: "https://www.docuseal.com",
   },
   {
-    name: "Signature maison Axion-IA (procédé de signature électronique interne)",
-    location: "Axion-IA (France) — procédé interne, sans sous-traitant",
+    name: "Signature maison Axion-IA.com (procédé de signature électronique interne)",
+    location: "Axion-IA.com (France) — procédé interne, sans sous-traitant",
     serversLocation: "Base de données sur Hetzner (Allemagne, UE) ; pièces sur Cloudflare R2 (UE)",
     purposeFr:
-      "Signature électronique des devis et documents contractuels par un procédé développé par Axion-IA, sans prestataire de signature tiers. Le contrat est formé lorsqu'Axion-IA a contresigné.",
+      "Signature électronique des devis et documents contractuels par un procédé développé par Axion-IA.com, sans prestataire de signature tiers. Le contrat est formé lorsqu'Axion-IA.com a contresigné.",
     purposeEn:
-      "Electronic signature of quotes and contractual documents through a process built by Axion-IA, with no third-party signature provider. The contract is formed once Axion-IA has countersigned.",
+      "Electronic signature of quotes and contractual documents through a process built by Axion-IA.com, with no third-party signature provider. The contract is formed once Axion-IA.com has countersigned.",
     dataCategoriesFr:
       "Adresse IP hachée, image de signature, identité du signataire (nom et fonction saisis, adresse électronique à laquelle est envoyé le code à usage unique), empreintes du document signé et du texte des CGV acceptées. Le code à usage unique est conservé haché et n'est jamais lisible après son envoi.",
     dataCategoriesEn:
@@ -638,9 +638,9 @@ export const SUBPROCESSORS: ReadonlyArray<Subprocessor> = [
     // fait : on déclare le cas par défaut, le plus large.
     serversLocation: "Union européenne et États-Unis",
     purposeFr:
-      "Tenue des sessions de formation à distance en visioconférence, et relevé de connexion des stagiaires. Le lien de réunion est créé par Axion-IA et transmis au stagiaire ; le « rapport des participants » (heures d'entrée et de sortie, durée) est exporté de Zoom puis importé dans la console comme preuve d'assiduité. Aucune API ne relie la console à Zoom.",
+      "Tenue des sessions de formation à distance en visioconférence, et relevé de connexion des stagiaires. Le lien de réunion est créé par Axion-IA.com et transmis au stagiaire ; le « rapport des participants » (heures d'entrée et de sortie, durée) est exporté de Zoom puis importé dans la console comme preuve d'assiduité. Aucune API ne relie la console à Zoom.",
     purposeEn:
-      "Running remote training sessions by video conference, and recording trainee attendance times. The meeting link is created by Axion-IA and sent to the trainee; the participant report (join and leave times, duration) is exported from Zoom and imported into the console as proof of attendance. No API connects the console to Zoom.",
+      "Running remote training sessions by video conference, and recording trainee attendance times. The meeting link is created by Axion-IA.com and sent to the trainee; the participant report (join and leave times, duration) is exported from Zoom and imported into the console as proof of attendance. No API connects the console to Zoom.",
     // 🔴 Rédigé une première fois « seule donnée que nous conservons : les heures
     // d'entrée et de sortie ». FAUX, relevé par la lentille sécurité AVANT la
     // fusion : le rapport importé est archivé TEL QUEL cinq ans
@@ -868,13 +868,13 @@ export const SUBPROCESSORS: ReadonlyArray<Subprocessor> = [
     location: "San Francisco, USA",
     serversLocation: "USA",
     purposeFr:
-      "Transcription du son des rendez-vous en visioconférence enregistrés avec l'accord oral des participants (consentement, art. 6.1.a), puis aide à la rédaction du compte rendu interne relu et validé par Williams. Également : transcription et analyse du résumé que Williams dicte seul après un rendez-vous téléphonique (l'appel lui-même n'est jamais enregistré), sur l'intérêt légitime d'Axion-IA à tenir un dossier fidèle de ses échanges (art. 6.1.f), avec droit d'opposition. Aucune donnée n'est utilisée pour entraîner les modèles. Le son envoyé pour la transcription n'est pas conservé par OpenAI ; le texte analysé pour la rédaction est gardé au plus 30 jours dans les journaux de surveillance des abus d'OpenAI, puis supprimé (aucune autre conservation : option « store: false »).",
+      "Transcription du son des rendez-vous en visioconférence enregistrés avec l'accord oral des participants (consentement, art. 6.1.a), puis aide à la rédaction du compte rendu interne relu et validé par Williams. Également : transcription et analyse du résumé que Williams dicte seul après un rendez-vous téléphonique (l'appel lui-même n'est jamais enregistré), sur l'intérêt légitime d'Axion-IA.com à tenir un dossier fidèle de ses échanges (art. 6.1.f), avec droit d'opposition. Aucune donnée n'est utilisée pour entraîner les modèles. Le son envoyé pour la transcription n'est pas conservé par OpenAI ; le texte analysé pour la rédaction est gardé au plus 30 jours dans les journaux de surveillance des abus d'OpenAI, puis supprimé (aucune autre conservation : option « store: false »).",
     purposeEn:
-      "Transcription of the audio of video-conference meetings recorded with the participants' oral consent (consent, art. 6.1.a), then help drafting the internal meeting summary reviewed and approved by Williams. Also: transcription and analysis of the summary Williams dictates alone after a phone appointment (the call itself is never recorded), on Axion-IA's legitimate interest in keeping an accurate record of its exchanges (art. 6.1.f), with a right to object. No data is used to train models. Audio sent for transcription is not retained by OpenAI; the text analysed for drafting is kept for at most 30 days in OpenAI's abuse-monitoring logs, then deleted (no other retention: \u201cstore: false\u201d).",
+      "Transcription of the audio of video-conference meetings recorded with the participants' oral consent (consent, art. 6.1.a), then help drafting the internal meeting summary reviewed and approved by Williams. Also: transcription and analysis of the summary Williams dictates alone after a phone appointment (the call itself is never recorded), on Axion-IA.com's legitimate interest in keeping an accurate record of its exchanges (art. 6.1.f), with a right to object. No data is used to train models. Audio sent for transcription is not retained by OpenAI; the text analysed for drafting is kept for at most 30 days in OpenAI's abuse-monitoring logs, then deleted (no other retention: \u201cstore: false\u201d).",
     dataCategoriesFr:
-      "Son des visioconférences (piste du client et piste d'Axion-IA), son de la dictée de Williams, texte transcrit, informations professionnelles dites pendant le rendez-vous (besoins, projet, budget, calendrier).",
+      "Son des visioconférences (piste du client et piste d'Axion-IA.com), son de la dictée de Williams, texte transcrit, informations professionnelles dites pendant le rendez-vous (besoins, projet, budget, calendrier).",
     dataCategoriesEn:
-      "Video-conference audio (client and Axion-IA tracks), audio of Williams's dictation, transcribed text, business information said during the meeting (needs, project, budget, schedule).",
+      "Video-conference audio (client and Axion-IA.com tracks), audio of Williams's dictation, transcribed text, business information said during the meeting (needs, project, budget, schedule).",
     legalBasis: "6.1.a_consent",
     dpaStatus: "pending",
     transferFramework: "scc",
@@ -940,9 +940,9 @@ export const SUBPROCESSORS: ReadonlyArray<Subprocessor> = [
     location: "Palo Alto, USA",
     serversLocation: "USA",
     purposeFr:
-      "Embeddings vectoriels (`voyage-3-lite`, 1024 dim) pour la base de connaissances éditoriale Axion-IA (recherche hybride dedup factory). Hard gate code : seules les entrées `public` sont envoyées — refus dur sur `confidential`/`secret`.",
+      "Embeddings vectoriels (`voyage-3-lite`, 1024 dim) pour la base de connaissances éditoriale Axion-IA.com (recherche hybride dedup factory). Hard gate code : seules les entrées `public` sont envoyées — refus dur sur `confidential`/`secret`.",
     purposeEn:
-      "Vector embeddings (`voyage-3-lite`, 1024 dim) for the Axion-IA editorial knowledge base (hybrid dedup factory search). Code hard gate: only `public` entries are sent — hard refusal on `confidential`/`secret`.",
+      "Vector embeddings (`voyage-3-lite`, 1024 dim) for the Axion-IA.com editorial knowledge base (hybrid dedup factory search). Code hard gate: only `public` entries are sent — hard refusal on `confidential`/`secret`.",
     dataCategoriesFr: "Texte éditorial public à embedder (jamais de PII client, hard gate).",
     dataCategoriesEn: "Public editorial text to embed (never client PII, hard gate).",
     legalBasis: "6.1.f_legitimate_interest",

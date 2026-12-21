@@ -62,6 +62,12 @@ vi.mock("@/i18n/navigation", () => ({
   usePathname: () => "/equipe/williams",
 }));
 
+// Refonte 2027 : la clé « equipe-williams » reste éteinte ; la route ne charge pas l'aperçu admin (auth) ici.
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
+
 import Page, { generateMetadata } from "../page";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { Container } from "@/components/layout/Container";
@@ -163,7 +169,7 @@ describe("interrupteur ALLUMÉ : page fondateur sur le gabarit collaborateur", (
     etat.actif = true;
     const meta = await generateMetadata({ params });
     expect(meta.title).toEqual({ absolute: "Williams Jullin, fondateur d’Axion-IA.com" });
-    expect(String(meta.description)).toMatch(/^Axion-IA\.com : des équipes/);
+    expect(String(meta.description)).toMatch(/^Williams Jullin, fondateur d’Axion-IA\.com/);
     expect(String(meta.alternates?.canonical)).toMatch(/\/fr\/equipe\/williams$/);
     expect(JSON.stringify(meta.robots ?? {})).not.toMatch(/noindex|"index":false/);
   });

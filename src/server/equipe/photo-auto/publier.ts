@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 
 import { alerterPhotoApporteur } from "@/features/apporteurs-reseau/alerte-telegram";
 import { TEAM_CONSENT_VERSION_COURANTE } from "@/lib/equipe/donnees";
-import { adressePhoto, accordPourPhoto } from "@/lib/equipe/photo-adresse";
+import { adressePhoto, adressePhotoAncienne, accordPourPhoto } from "@/lib/equipe/photo-adresse";
 import { revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
 
 import { jetonDeUrl } from "../photo-variantes";
@@ -189,16 +189,17 @@ export async function publierDansTransaction(
   return { ok: true, ancienJeton: actuelle?.jeton ?? null, ancienPhotoId: actuelle?.id ?? null };
 }
 
-/** Adresses d'une ancienne photo à purger : API historique et six adresses lisibles. */
+/** Adresses d'une ancienne photo à purger : API historique et douze adresses lisibles (actuelles et anciennes). */
 export function anciennesAdresses(
   slug: string,
   accord: ReturnType<typeof accordPourPhoto>,
   ancienJeton: string,
 ): string[] {
   const lisibles = ([1024, 640, 256] as const).flatMap((l) =>
-    (["avif", "webp"] as const).map((f) =>
-      adressePhoto({ slug, accord, jeton: ancienJeton }, l, f),
-    ),
+    (["avif", "webp"] as const).flatMap((f) => [
+      adressePhoto({ slug, accord, jeton: ancienJeton }, l, f, true),
+      adressePhotoAncienne({ slug, accord, jeton: ancienJeton }, l, f),
+    ]),
   );
   return [
     `/api/equipe/photo/${ancienJeton}/256`,

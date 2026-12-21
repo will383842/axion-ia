@@ -9,7 +9,7 @@ import {
 } from "@/content/observatoire/study";
 import { BAROMETER_QUESTIONS } from "@/content/observatoire/questions";
 
-export const MAJ_OBSERVATOIRE_2027 = "2026-12-16";
+export const MAJ_OBSERVATOIRE_2027 = "2026-12-19";
 export const NB_QUESTIONS = BAROMETER_QUESTIONS.length;
 
 export const TITRE_OBSERVATOIRE_2027 = "Observatoire de l’IA en entreprise · Axion-IA.com";
@@ -79,7 +79,7 @@ export const FAQ_OBSERVATOIRE_2027: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Puis-je citer ou réutiliser les données de l’Observatoire\u00a0?",
-    r: "Oui. Les données sont publiées sous licence CC BY 4.0 : vous pouvez les citer et les réutiliser, à condition d’indiquer la source, « Observatoire Axion-IA 2026 — axion-ia.com ». Les résultats sont téléchargeables en CSV et en JSON depuis la page.",
+    r: "Oui. Les données sont publiées sous licence CC BY 4.0 : vous pouvez les citer et les réutiliser, à condition d’indiquer la source, « Observatoire Axion-IA.com 2026 — axion-ia.com ». Les résultats sont téléchargeables en CSV et en JSON depuis la page.",
   },
   {
     q: "Qui peut répondre à l’étude\u00a0?",

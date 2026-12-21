@@ -242,7 +242,7 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention à Châtenay-Malabry ?",
-      a: "Audit sur place livré sous 5 jours ouvrés. Interventions sur site planifiables sous 2 semaines. Implémentations selon périmètre, généralement 4 à 8 semaines.",
+      a: "L'audit sur place donne lieu à un rapport écrit. Interventions sur site planifiables sous 2 semaines. Implémentations selon périmètre, généralement 4 à 8 semaines.",
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Châtenay-Malabry ?",

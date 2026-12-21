@@ -42,18 +42,29 @@ function membre(sur: Partial<MembrePublic> = {}): MembrePublic {
 }
 
 describe("ficheDepuisMembre : adresse lisible de la photo", () => {
-  it("collaboratrice : adresse hors /api/, 1024 × 1280, variantes remplies", () => {
+  it("éteint (par défaut) : l'adresse d'avant, sans `l2`, pour la photo et toutes les variantes", () => {
     const photo = ficheDepuisMembre(membre()).fiche.photo;
     const nom = (l: 640 | 1024 | 256, f: "webp" | "avif") =>
       `/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-${l}.${f}`;
+    expect(photo?.src).toBe(nom(1024, "webp"));
+    expect(photo?.variantes?.carre256).toBe(nom(256, "webp"));
+    expect(JSON.stringify(photo)).not.toContain("-l2-");
+    expect(ficheDepuisMembre(membre(), { logoPhoto: false }).fiche.photo).toEqual(photo);
+  });
+
+  it("allumé : adresse hors /api/, 1024 × 1280, variantes remplies, avec `l2`", () => {
+    const photo = ficheDepuisMembre(membre(), { logoPhoto: true }).fiche.photo;
+    const nom = (l: 640 | 1024 | 256, f: "webp" | "avif") =>
+      `/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-l2-${l}.${f}`;
     expect(photo?.src).toBe(nom(1024, "webp"));
     expect(photo?.largeur).toBe(1024);
     expect(photo?.hauteur).toBe(1280);
     expect(photo?.variantes).toEqual({
       webp: `${nom(640, "webp")} 640w, ${nom(1024, "webp")} 1024w`,
       avif: `${nom(640, "avif")} 640w, ${nom(1024, "avif")} 1024w`,
-      carre256: nom(256, "webp"),
-      carre256Avif: nom(256, "avif"),
+      // La vignette carrée n'a jamais de logo (affichée en 28, 64 et 200 px, ou recadrée).
+      carre256: nom(256, "webp").replace("-l2-", "-"),
+      carre256Avif: nom(256, "avif").replace("-l2-", "-"),
     });
   });
 
@@ -68,8 +79,9 @@ describe("ficheDepuisMembre : adresse lisible de la photo", () => {
         { slug: m.slug, accord: accordPourPhoto(m.categoryAnswers), jeton: JETON },
         1024,
         "webp",
+        true,
       );
-      expect(ficheDepuisMembre(m).fiche.photo?.src).toBe(attendu);
+      expect(ficheDepuisMembre(m, { logoPhoto: true }).fiche.photo?.src).toBe(attendu);
       expect(attendu).toContain(`-${mot}-axion-ia-`);
     }
   });

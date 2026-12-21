@@ -8,7 +8,9 @@
  */
 import { prisma } from "@/lib/prisma";
 import {
+  demissionNotifiee,
   etatPublic,
+  finMaxProvisoire,
   STATUTS_PARCOURS_PROVISOIRE,
 } from "@/features/apporteurs-reseau/page-provisoire-regles";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
@@ -32,6 +34,20 @@ function isStubDatabase(): boolean {
 
 function estTableAbsente(e: unknown): boolean {
   return typeof e === "object" && e !== null && (e as { code?: unknown }).code === "P2021";
+}
+
+/** Apporteurs dont la démission est notifiée et non exécutée. Table absente : aucun. */
+async function demissionsNotifiees(ids: string[]): Promise<Set<string>> {
+  try {
+    const l = await prisma.apporteurResiliation.findMany({
+      where: { apporteurId: { in: ids }, initiative: "apporteur", executeeAt: null },
+      select: { apporteurId: true, initiative: true, executeeAt: true },
+    });
+    return new Set(l.filter((r) => demissionNotifiee(r)).map((r) => r.apporteurId));
+  } catch (e) {
+    if (estTableAbsente(e)) return new Set();
+    throw e;
+  }
 }
 
 /** « Grenoble (38) » → « Grenoble ». */
@@ -82,6 +98,7 @@ export async function lireFicheProvisoire(
       where: { apporteurId: m.apporteurReseauId },
       select: { retireAt: true, departementCode: true, afficherVille: true },
     });
+    const demission = (await demissionsNotifiees([m.apporteurReseauId])).has(m.apporteurReseauId);
     const etat = etatPublic(
       {
         status: m.status,
@@ -93,7 +110,7 @@ export async function lireFicheProvisoire(
         maintenant,
         // D9 : accord retiré ou préavis ouvert = retrait immédiat. Pas d'accord du tout : invisible.
         accordRetireAt: accord ? accord.retireAt : maintenant,
-        preavisOuvert: dossier.resilieAt !== null,
+        preavisOuvert: dossier.resilieAt !== null || demission,
       },
     );
     if (etat !== "provisoire") return null;
@@ -175,6 +192,7 @@ export async function listPointsProvisoires(
         })
       ).map((a) => [a.apporteurId, a] as const),
     );
+    const demissions = await demissionsNotifiees(ids);
     return l
       .filter(
         (m) =>
@@ -190,7 +208,9 @@ export async function listPointsProvisoires(
               accordRetireAt: accords.has(m.apporteurReseauId!)
                 ? accords.get(m.apporteurReseauId!)!.retireAt
                 : maintenant,
-              preavisOuvert: (signes.get(m.apporteurReseauId!) ?? null) !== null,
+              preavisOuvert:
+                (signes.get(m.apporteurReseauId!) ?? null) !== null ||
+                demissions.has(m.apporteurReseauId!),
             },
           ) === "provisoire",
       )
@@ -210,6 +230,7 @@ export async function listPointsProvisoires(
           departmentCode: accord?.departementCode ?? m.departmentCode,
           latitude: villeEcartee ? null : m.latitude,
           longitude: villeEcartee ? null : m.longitude,
+          provisoireJusquau: finMaxProvisoire(m.provisoireEnLigneAt!).toISOString(),
         };
       });
   } catch (e) {

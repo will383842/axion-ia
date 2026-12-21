@@ -71,7 +71,14 @@ vi.mock("@/features/apporteurs-reseau/reponse-presentation", () => ({
 vi.mock("@/features/apporteurs-reseau/regle-attribution", async (orig) => ({
   ...(await orig<object>()),
   finReservation: (d: Date) => new Date(d.getTime() + 60 * 86_400_000),
-  regleDe: () => "rendez_vous",
+  // Double de `regleDe` : transmet-il bien `reservationSuffit` ? Interrupteur 5b allumé : « reservation » (2.11).
+  regleDe: (
+    _signature: unknown,
+    _actif: boolean,
+    _avenant: unknown,
+    _recueAt: Date,
+    options?: { reservationSuffit?: boolean },
+  ) => (options?.reservationSuffit === true ? "reservation" : "rendez_vous"),
 }));
 
 vi.mock("@/lib/prisma", () => {
@@ -189,6 +196,21 @@ describe("« Je prends cette demande » (acceptation de l'offre)", () => {
     expect((etat.ecritures[2]!.data.reserveeJusquAt as Date).getTime()).not.toBe(
       RECUE.getTime() + 60 * 86_400_000,
     );
+  });
+
+  it("5b ÉTEINT : la ligne écrite dit « rendez_vous » (comportement actuel)", async () => {
+    vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", "false");
+    await enregistrerClicGarde(entree(new Date("2026-12-16T10:00:00.000Z")));
+    const res = etat.ecritures.find((e) => e.table === "reservation")!;
+    expect(res.data.regle).toBe("rendez_vous");
+  });
+
+  it("5b ALLUMÉ, contrat 2.11 : la ligne écrite dit « reservation » (le rendez-vous annulé garde ses droits)", async () => {
+    vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", "true");
+    await enregistrerClicGarde(entree(new Date("2026-12-16T10:00:00.000Z")));
+    const res = etat.ecritures.find((e) => e.table === "reservation")!;
+    expect(res.data.regle).toBe("reservation");
+    vi.unstubAllEnvs();
   });
 
   it("un clic tardif dans la journée ne raccourcit pas la réservation : elle part de l'acceptation, jamais de la réception", async () => {

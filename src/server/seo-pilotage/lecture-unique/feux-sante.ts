@@ -26,6 +26,7 @@ export type EtatFeu = "ok" | "attention" | "alerte" | "perime" | "indisponible";
 
 export type CleDomaine =
   | "indexation"
+  | "motifs"
   | "exploration"
   | "ia-bing"
   | "prospects"
@@ -62,6 +63,8 @@ export const DOMAINES: ReadonlyArray<DomaineDef> = [
     onglet: "google",
     taches: ["ingestion-gsc", "inspection", "tendances-indexation"],
   },
+  // K5 : relevé quotidien des raisons de non-présence dans Google ; alerte si l'une est nouvelle ou si une page est sortie.
+  { cle: "motifs", titre: "Motifs", onglet: "google", taches: ["motifs-jour"] },
   {
     cle: "exploration",
     titre: "Exploration",
@@ -171,6 +174,8 @@ function problemesDuDomaine(
     } else if (cle === "indexation" && p.id === "donnees-en-retard") {
       sorties.push({ etat: "perime", constat: p.titre });
     } else if (cle === "indexation" && p.id === "donnees-absentes") {
+      sorties.push({ etat: "alerte", constat: p.titre });
+    } else if (cle === "motifs" && p.id === "motifs-changement") {
       sorties.push({ etat: "alerte", constat: p.titre });
     } else if (cle === "valeurs" && p.id.startsWith(PREFIXE_PROBLEME_VALEUR)) {
       sorties.push({ etat: "alerte", constat: p.titre });

@@ -68,6 +68,19 @@ describe("alt du portrait", () => {
     expect(publique.photo?.alt).not.toMatch(/membre|indépendant|depuis 2023|Grenoble/i);
   });
 
+  it("l'alt du héros cite le prénom, le métier, la ville et Axion-IA.com", () => {
+    for (const [accord, mot] of [
+      ["f", "collaboratrice"],
+      ["m", "collaborateur"],
+    ] as const) {
+      const alt = altPortrait({ nom: "Camille", accord, ville: "Lyon" } as never);
+      expect(alt).toContain("Camille");
+      expect(alt).toContain(mot);
+      expect(alt).toContain("Lyon");
+      expect(alt).toContain("Axion-IA.com");
+    }
+  });
+
   it("le portrait rendu utilise cet alt", () => {
     const { publique } = tout(m());
     const html = renderToStaticMarkup(

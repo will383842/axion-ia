@@ -63,6 +63,7 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
 
   const TAG = "test-appel-emetteurs";
   const CLE_GARDE = "equipe.garde_demandes";
+  const CLE_APPEL = "equipe.appel_reception";
   const CLIENT_EMAIL = "client-secret@societe-demo.test";
   const CLIENT_TEL = "0600000000";
   const CLIENT_NOM = "Camille Secrète";
@@ -70,14 +71,16 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
   const DANS_2H = () => new Date(Date.now() + 2 * 3_600_000);
   const IL_Y_A_1H = () => new Date(Date.now() - 3_600_000);
 
-  async function interrupteurGarde(actif: boolean) {
+  async function interrupteur(cle: string, actif: boolean) {
     const value = { actif, depuis: actif ? "2026-12-01T00:00:00.000Z" : null };
     await prisma.siteSetting.upsert({
-      where: { key: CLE_GARDE },
-      create: { key: CLE_GARDE, value },
+      where: { key: cle },
+      create: { key: cle, value },
       update: { value },
     });
   }
+  const interrupteurGarde = (actif: boolean) => interrupteur(CLE_GARDE, actif);
+  const interrupteurAppel = (actif: boolean) => interrupteur(CLE_APPEL, actif);
 
   async function apporteur() {
     const id = randomUUID();
@@ -153,6 +156,7 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
     mises.length = 0;
     file.mode = "ok";
     await interrupteurGarde(true);
+    await interrupteurAppel(true);
   });
 
   afterAll(async () => {
@@ -161,8 +165,54 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
     await prisma.teamMemberDemande.deleteMany({ where: { id: { in: ids.demandes } } });
     await prisma.submission.deleteMany({ where: { id: { in: ids.submissions } } });
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: ids.apporteurs } } });
-    await prisma.siteSetting.deleteMany({ where: { key: CLE_GARDE } });
+    await prisma.siteSetting.deleteMany({ where: { key: { in: [CLE_GARDE, CLE_APPEL] } } });
     await prisma.$disconnect();
+  });
+
+  describe("règle partagée : réception en service OU offre posée", () => {
+    it("réception éteinte APRÈS la pose : tous les envois de l'offre partent encore", async () => {
+      const a = await apporteur();
+      const fin = DANS_2H();
+      const d = await demande({
+        apporteurId: a,
+        appelEtat: "essai",
+        appelJusquAt: fin,
+        appelPrisAt: IL_Y_A_1H(),
+      });
+      for (const eteindre of [() => interrupteurAppel(false), () => interrupteurGarde(false)]) {
+        mises.length = 0;
+        await interrupteurGarde(true);
+        await interrupteurAppel(true);
+        await eteindre();
+        expect(await e.emettreCoordonnees(d.id)).toBe("mis-en-file");
+        expect(await e.emettreRappeler(d.id, 1)).toBe("mis-en-file");
+        expect(await e.emettreReservee(d.id, fin, new Date("2026-12-17T11:00:00Z"))).toBe(
+          "mis-en-file",
+        );
+        expect(await e.emettreAttribuee(d.id, a)).toBe("mis-en-file");
+      }
+    });
+
+    it("reprise sans offre, réception éteinte, attribution par l'équipe : aucun e-mail « attribuée »", async () => {
+      const a = await apporteur();
+      // Demande reprise sans offre ; l'attribution de la console écrit seulement l'état `attribuee` ou `forcee`.
+      for (const etat of ["attribuee", "forcee"]) {
+        mises.length = 0;
+        const d = await demande({ apporteurId: a, repriseAt: new Date(), appelEtat: etat });
+        await interrupteurAppel(false);
+        expect(await e.emettreAttribuee(d.id, a), etat).toBe("ignore");
+        expect(mises, etat).toHaveLength(0);
+      }
+    });
+
+    it("tout éteint depuis toujours, aucune offre posée : rien ne part", async () => {
+      await interrupteurGarde(false);
+      await interrupteurAppel(false);
+      const a = await apporteur();
+      const d = await demande({ apporteurId: a, gardeJusquAt: null });
+      expect(await e.emettreAttribuee(d.id, a)).toBe("ignore");
+      expect(mises).toHaveLength(0);
+    });
   });
 
   describe("message au client : une seule fois", () => {
@@ -558,10 +608,17 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
       expect(await lire("demande-appel-offre", job("demande-appel-offre", autre, d.id))).toBeNull();
     });
 
-    it("interrupteur éteint : « attribuée » part, toutes les autres sont retenues", async () => {
+    it("interrupteur éteint et offre déjà posée : elle garde ses e-mails (offre, rappel de l'offre)", async () => {
       await interrupteurGarde(false);
       const a = await apporteur();
       const d = await demande({ apporteurId: a, gardeJusquAt: DANS_2H() });
+      expect(await lire("demande-appel-offre", job("demande-appel-offre", a, d.id))).toBeNull();
+    });
+
+    it("interrupteur éteint et AUCUNE offre posée : « attribuée » part, toutes les autres sont retenues", async () => {
+      await interrupteurGarde(false);
+      const a = await apporteur();
+      const d = await demande({ apporteurId: a, gardeJusquAt: null });
       expect(
         await lire("demande-appel-attribuee", job("demande-appel-attribuee", a, d.id)),
       ).toBeNull();
@@ -574,7 +631,7 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
         "demande-appel-reponse",
       ]) {
         expect(await lire(t, job(t, a, d.id)), t).toMatch(
-          /interrupteur « equipe\.garde_demandes » éteint/,
+          /interrupteur « equipe\.garde_demandes » ou « equipe\.appel_reception » éteint/,
         );
       }
     });

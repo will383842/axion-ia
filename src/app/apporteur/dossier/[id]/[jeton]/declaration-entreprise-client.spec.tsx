@@ -54,6 +54,15 @@ afterEach(() => {
 });
 
 describe("DeclarationEntreprise", () => {
+  it("la case « prévenue » : une zone tactile d'au moins 44 px (la ligne entière est cliquable)", () => {
+    const { container } = render(<DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} />);
+    const etiquette = container.querySelector("label[data-case-prevenue]") as HTMLElement;
+    expect(etiquette).not.toBeNull();
+    expect(etiquette.className).toContain("min-h-[44px]");
+    const caseCochee = etiquette.querySelector('input[name="prevenue"]') as HTMLInputElement;
+    expect(caseCochee.className).toMatch(/\bh-6 w-6\b/);
+  });
+
   it("« Comment ça se passe » : contact de notre part, durée reçue de la page, commission due quand la prestation est réalisée ET entièrement payée", () => {
     const { container } = render(<DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} />);
     const t = container.textContent ?? "";
@@ -367,5 +376,35 @@ describe("IMP-12 : case obligatoire bloquante", () => {
     fireEvent.click(caseA);
     expect(caseA.getAttribute("aria-invalid")).toBe("false");
     expect(screen.queryByText(/Cochez la case/)).toBeNull();
+  });
+});
+
+describe("confirmation selon la place de la liste", () => {
+  async function envoyer(replie: boolean) {
+    h.declarer.mockResolvedValue({ ok: true });
+    const { container } = render(
+      <DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} replie={replie} />,
+    );
+    remplir(container);
+    fireEvent.submit(container.querySelector("form") as HTMLFormElement);
+    await waitFor(() => expect(h.declarer).toHaveBeenCalledTimes(1));
+    await screen.findByText(TEXTES_DECL.confirmationTitre);
+    return container.textContent ?? "";
+  }
+  it("liste au-dessus (replie) : « plus haut, avec son état »", async () => {
+    const t = await envoyer(true);
+    expect(t).toContain(TEXTES_DECL.confirmationLigneListeDessus);
+    expect(t).toContain("« Vos déclarations », plus haut");
+    expect(t).not.toContain(TEXTES_DECL.confirmationLigne);
+  });
+  it("liste en dessous (sans déclaration) : « ci-dessous », texte inchangé", async () => {
+    const t = await envoyer(false);
+    expect(t).toContain(TEXTES_DECL.confirmationLigne);
+    expect(t).not.toContain(TEXTES_DECL.confirmationLigneListeDessus);
+  });
+  it("sans déclaration : l'explication n'est pas repliée", () => {
+    const { container } = render(<DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} />);
+    expect(container.querySelector("details")).toBeNull();
+    expect(container.textContent).toContain("Comment ça se passe");
   });
 });

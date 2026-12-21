@@ -166,7 +166,7 @@ const TOUT: Resultat = { lourd: "true", e2e: "true" };
 
 describe("portee — contrôle allégé « pages seulement » : LISTE BLANCHE, fail-closed", () => {
   const PAGES = { pages: "true", tranches: "2 7" };
-  const COMPLET = { pages: "false", tranches: "1 2 3 4" };
+  const COMPLET = { pages: "false", tranches: "1 2 3 4 5" };
 
   it.each([
     "src/app/[locale]/a-propos/page.tsx",
@@ -468,7 +468,7 @@ describe("ci.yml — les quatre contextes exigés restent rendus sur toute PR", 
         "needs.portee",
       );
       expect(cond).not.toContain(BROUILLON);
-      expect(cond).toMatch(/^always\(\) && /);
+      expect(cond).toMatch(/^\$\{\{ !cancelled\(\) && /);
     }
   });
 

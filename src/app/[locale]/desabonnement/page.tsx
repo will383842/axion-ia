@@ -12,6 +12,7 @@ import { buildProductMetadata } from "@/lib/seo";
 // Module PUR (node:crypto seulement) : pas de Prisma, pas de files.
 import { COOKIE_DESINSCRIPTION } from "@/lib/unsubscribe-cookie";
 import { estJetonOpposition } from "@/server/email/opposition-jeton";
+import { pageNouvelle } from "@/lib/refonte/choix";
 
 // Unsubscribe landing — RFC 8058 (List-Unsubscribe) + RGPD compliance.
 // Public, no-index — accessed via signed token in email footers.
@@ -106,6 +107,19 @@ export default async function DesabonnementPage({ params, searchParams }: Props)
   // commerciales (depuis n'importe quel e-mail), pas un désabonnement de liste.
   // La page dit lequel des deux elle confirme.
   const estOpposition = hasToken && estJetonOpposition(token);
+
+  // Refonte 2027 : nouvelle présentation derrière la clé « desabonnement » (éteinte = page actuelle, inchangée).
+  if (await pageNouvelle("desabonnement", locale)) {
+    const { Desabonnement2027 } = await import("./_v2027/Desabonnement2027");
+    return (
+      <Desabonnement2027
+        bandeau={resultBanner}
+        hasToken={hasToken}
+        status={status}
+        estOpposition={estOpposition}
+      />
+    );
+  }
 
   return (
     <>

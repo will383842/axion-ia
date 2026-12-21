@@ -17,16 +17,24 @@ import type { SujetPlan365 } from "../../plan-365/types";
 import {
   appendSourcesSection,
   articlePageSeoDefaults,
-  clampTitle,
   qualityFromScores,
 } from "../../quality/article-quality";
 import { computeReadabilityFr } from "../../quality/readability";
 import { buildAuxBodyText, computeSeoScore } from "../../quality/seo-score";
 import { sanitizeContentGenHtml, sanitizeContentGenHtmlSansH1 } from "../../shared/html-sanitizer";
 import { apportsAConserver } from "../../porte-qualite/apports";
+import { situationsActives } from "../../prompt-augmentation";
+import { REALISATIONS } from "../../../realisations-concretes/donnees.generated";
+import { serialiserSituations } from "../../../realisations-concretes/selection";
 import type { Besoin, ContenuARelire } from "../orchestrateur";
+import { pointCleDepuis } from "../contrat-porte";
 import { hrefInterdit, type RoleChaine } from "../roles/commun";
 import { PREFIXE_REFERENCE_PLAN365, type ContextePlan365 } from "../roles/strateg-brief";
+import {
+  choisirMetaTitre,
+  extraireUniteEntiere,
+  type SourceMetaTitre,
+} from "../../shared/titre-unique";
 import { slugSeo } from "./slug-seo";
 
 /** Marqueur du fact-check Claude en aval : la chaîne ne le pose JAMAIS (conception § 3.5). */
@@ -67,12 +75,19 @@ export function liensInternesDuPlan(sujet: SujetPlan365): string[] {
 }
 
 export function contextePlanDepuisSujet(sujet: SujetPlan365): ContextePlan365 {
+  const ids = sujet.realisationIds ?? [];
+  const situations =
+    situationsActives() && ids.length > 0
+      ? serialiserSituations(REALISATIONS.filter((r) => ids.includes(r.id)))
+      : "";
   return {
     angle: sujet.angle?.trim() ? sujet.angle.trim() : null,
     longueurCible: typeof sujet.longueurCible === "number" ? sujet.longueurCible : null,
     liensInternes: liensInternesDuPlan(sujet),
     sourcesOfficielles: [...(sujet.sourcesOfficielles ?? [])],
     ...(sujet.motCle?.trim() ? { motCle: sujet.motCle.trim() } : {}),
+    ...(sujet.metaTitre?.trim() ? { metaTitreImpose: sujet.metaTitre.trim() } : {}),
+    ...(situations ? { situations } : {}),
   };
 }
 
@@ -122,6 +137,8 @@ export type SortieGeneratorChaine = GeneratorOutput & {
   readonly chaine: SortieChaine;
   /** Mot-clé principal : la porte (B04, B05) le relit à la publication. */
   readonly primaryKeyword: string;
+  /** Motif du refus des candidats au metaTitle (B11 l'affiche au lieu de « à rédiger »). */
+  readonly metaTitleRejet?: string;
   /** B07 : apports relevés avant l'assainissement (jamais dans le HTML publié). */
   readonly apportsMarques: ReadonlyArray<{ readonly type: string; readonly html: string }>;
 };
@@ -168,26 +185,21 @@ function hoteDe(url: string): string {
 }
 
 /**
- * `metaTitle` tiré de la question du plan : 40 à 49 caractères (`META_LENGTH.metaTitle`). `clampTitle`
- * coupe sur le dernier mot, ce qui peut tomber sous 40 ; on cherche alors la dernière coupure sur un
- * espace entre 40 et 49, et à défaut on coupe net à 49.
+ * `metaTitle` tiré de la question du plan : la question ENTIÈRE, ou le préfixe exact qui précède
+ * « : », « — » ou « – », s'il fait de 38 à 45 caractères et passe `verifierMetaTitre`. Sinon `null` :
+ * on ne coupe JAMAIS (règle titre unique), la porte B11 retient alors l'article avec un motif lisible.
  */
-export function metaTitleDepuisQuestion(question: string): string {
-  const MIN = 40;
-  const MAX = 49;
-  const court = clampTitle(question, MAX);
-  if (court.length >= MIN || question.trim().length <= MAX) return court;
-  const t = question.trim();
-  const espace = t.slice(0, MAX + 1).lastIndexOf(" ");
-  const base = espace >= MIN ? t.slice(0, espace) : t.slice(0, MAX);
-  // Pas de retrait des deux-points ni des tirets ici : c'est ce qui ferait retomber sous 40.
-  return base.replace(/[\s,;]+$/u, "").trim();
+export function metaTitleDepuisQuestion(question: string, motCle?: string | null): string | null {
+  return extraireUniteEntiere(question, motCle);
 }
+
+export { choisirMetaTitre };
+export type { SourceMetaTitre };
 
 /**
  * Sortie du worker de génération pour un contenu que la chaîne a relu.
  *  - `title` = la question du plan (titre imposé), même si le H1 du brief diffère : l'écart est écrit
- *    au journal ; `slug` = `slugSeo(motCle)` ; `metaTitle` borné à 49 caractères ;
+ *    au journal ; `slug` = `slugSeo(motCle)` ; `metaTitle` rédigé, de 38 à 45 caractères, jamais coupé (`""` si aucun candidat : B11 retient) ;
  *  - HTML assaini (`sanitizeContentGenHtmlSansH1`), liens interdits retirés, section Sources posée
  *    d'après les faits du dossier ; scores par les mêmes fonctions que le dépôt ;
  *  - ne pose JAMAIS `factCheckClaudePasse` : ce marqueur reste réservé au fact-check Claude, en
@@ -205,7 +217,15 @@ export function sortieDepuisContenu(
   }
 
   const slug = slugSeo(sujet.motCle);
-  const metaTitle = metaTitleDepuisQuestion(titre);
+  const choix = choisirMetaTitre({
+    impose: sujet.metaTitre,
+    brief: contenu.metaTitre,
+    question: titre,
+    motCle: sujet.motCle,
+  });
+  journal.push(...choix.ecartes);
+  // `null` : aucun candidat sans défaut. On ne coupe pas ; B11 retient (« metaTitle à rédiger »).
+  const metaTitle = choix.metaTitle ?? "";
 
   // B07 : l'assainissement retire les commentaires, donc les marqueurs d'apport. On relève les
   // apports AVANT, on les assainit un à un, et on les garde dans la sortie (jamais dans le HTML).
@@ -224,10 +244,11 @@ export function sortieDepuisContenu(
     vus.add(f.url);
     sources.push({ url: f.url, title: echapperHtml(f.editeur ?? hoteDe(f.url)) });
   }
-  const bodyHtml = appendSourcesSection(sansInterdits.html, sources);
+  const bodyHtml = appendSourcesSection(sansInterdits.html, sources, null, { toutesLues: true });
   const bodyText = texteBrut(bodyHtml);
   const wordCount = bodyText.split(/\s+/).filter(Boolean).length;
 
+  const pointCle = pointCleDepuis(contenu.article.directAnswer);
   const faq = contenu.article.faq.map((f) => ({ question: f.question, answer: f.answer }));
   const internalLinkCount = (bodyHtml.match(/<a\b[^>]*href="\/[^"]*"/gi) ?? []).length;
   const citationCount = (bodyHtml.match(/<a\b[^>]*href="https?:\/\//gi) ?? []).length;
@@ -240,7 +261,7 @@ export function sortieDepuisContenu(
     auxBodyText: buildAuxBodyText({
       directAnswer: contenu.article.directAnswer,
       faq: faq.map((f) => ({ q: f.question, a: f.answer })),
-      keyTakeaway: undefined,
+      keyTakeaway: pointCle,
     }),
     directAnswer: contenu.article.directAnswer,
     faqCount: faq.length,
@@ -255,9 +276,12 @@ export function sortieDepuisContenu(
   return {
     title: titre,
     metaTitle,
+    ...(!metaTitle && choix.motifRejet ? { metaTitleRejet: choix.motifRejet } : {}),
     metaDescription: contenu.metaDescription,
     slug,
     directAnswer: contenu.article.directAnswer,
+    // B11 exige un point clé de 5 mots ; il est tiré de la réponse directe (aucun mot ajouté).
+    ...(pointCle !== undefined ? { keyTakeaway: pointCle } : {}),
     bodyHtml,
     bodyText,
     faq,

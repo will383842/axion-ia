@@ -68,6 +68,11 @@ import { buildImageObjectJsonLd } from "@/server/image-bank/services/image-seo.s
 
 import ImageDetailPublicPage from "../page";
 
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
+
 function traduction() {
   return {
     slug: "tableau-de-bord-ia",

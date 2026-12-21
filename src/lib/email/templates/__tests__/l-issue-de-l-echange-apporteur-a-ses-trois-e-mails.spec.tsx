@@ -79,7 +79,7 @@ describe("Retenu — bienvenue dans le réseau", () => {
     expect(r.subject).toBe("Bienvenue parmi les apporteurs d'Axion-IA.com");
     const t = texte(r.html);
     expect(t).toContain(
-      "Merci pour notre échange. Nous sommes ravis de vous accueillir dans le réseau d'apporteurs d'affaires indépendants d'Axion-IA.",
+      "Merci pour notre échange. Nous sommes ravis de vous accueillir dans le réseau d'apporteurs d'affaires indépendants d'Axion-IA.com.",
     );
     expect(t).toContain("Vous nous mettez en relation avec une entreprise qui a un besoin");
     expect(t).toContain("Nous gérons tout le reste : rendez-vous, devis et réalisation.");

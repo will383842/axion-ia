@@ -2,7 +2,7 @@
  * Sites web IA, corps v2027 (hub + gabarit des 13 pages) : composants SERVEUR, aucun JavaScript client.
  * Rendus seulement si `pageNouvelle("sites-web" | "sites-web-gabarit", locale)` (aperçu admin, ou clé à « nouvelle »).
  *
- * Carte « Partout en France » : le composant existant `CarteHub` (non modifié), alimenté par `lireCarteCollaborateurs()`.
+ * Carte « Partout en France » : `CarteFranceUnique`, alimenté par `lireCarteCollaborateurs()`.
  * Formulaires : aucun (le lien « Nous écrire » mène au formulaire de contact existant, inchangé).
  * CSS : `public/refonte/pages/sites-web.css` (fichier statique, sous `.p27`), lié par `FeuillePage2027`.
  */
@@ -10,16 +10,15 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
-import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
-import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { SitesWebSlug } from "@/content/sites-web";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
+import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 
 import {
   CHAT_ARIA,
@@ -39,6 +38,7 @@ import {
   HUB_PAGE_BLANCHE,
   HUB_TRIO,
   HUB_VILLES,
+  MICRO_APPEL,
   PAGES,
   PLATEFORMES,
   faqHub,
@@ -62,7 +62,7 @@ function Pic({ id, className }: { id: string; className?: string }) {
 
 const Fleche = () => <Pic id="i-arrow" />;
 
-/** Bande de page : même mécanique que la `Section` du socle, avec la variante « serrée » du gabarit. */
+/** Bande de page : classes de la maquette (`band`, `in`), la feuille de la famille les range sous `.p27`. */
 function Bande({
   fond,
   id,
@@ -76,13 +76,22 @@ function Bande({
   serre?: boolean;
   children: ReactNode;
 }) {
-  const classes = ["p27-sec", fond ? `p27-sec--${fond}` : "", serre ? "serre" : ""]
-    .filter(Boolean)
-    .join(" ");
+  const classes = ["band", fond ?? "", serre ? "serre" : ""].filter(Boolean).join(" ");
   return (
     <section id={id} aria-labelledby={etiquette} className={classes}>
-      <div className="p27-in">{children}</div>
+      <div className="in">{children}</div>
     </section>
+  );
+}
+
+/** Titre : début, mot d'accent (Fraunces italique) et fin, comme la maquette. */
+function TexteAccent({ texte }: { texte: { avant?: string; accent: string; apres?: string } }) {
+  return (
+    <>
+      {texte.avant}
+      <em className="acc">{texte.accent}</em>
+      {texte.apres}
+    </>
   );
 }
 
@@ -96,21 +105,47 @@ function Tete({
   texte: { avant?: string; accent: string; apres?: string };
 }) {
   return (
-    <div className="sw-tete">
-      <Titre niveau={2} id={id} large={large} texte={texte} />
+    <div className="tete">
+      <h2 className={large ? "h2 large" : "h2"} id={id}>
+        <TexteAccent texte={texte} />
+      </h2>
     </div>
   );
 }
 
 function H1({ h1 }: { h1: { avant: string; accent: string; apres: string } }) {
   return (
-    <h1 className="p27-h p27-h--1 sw-h1" id="hero-heading">
+    <h1 className="h1" id="hero-heading">
       {h1.avant}
-      <span className="sw-soul">
-        <em className="p27-acc">{h1.accent}</em>
+      <span className="soul">
+        <em className="acc">{h1.accent}</em>
+        <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            d="M3 9C30 3 60 12 100 6S170 4 197 8"
+            fill="none"
+            strokeWidth="3"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
       </span>
       {h1.apres}
     </h1>
+  );
+}
+
+/** Fil d'Ariane de la maquette (`sw-fil`) ; `FilAriane` émet aussi le BreadcrumbList. */
+function Fil({ items }: { items: ReadonlyArray<{ nom: string; href: string }> }) {
+  return <FilAriane items={items} classe="sw-fil" />;
+}
+
+/** Bouton « Réserver un appel » de la maquette (flèche) et sa micro-ligne. */
+function Appel({ depuis }: { depuis: string }) {
+  return (
+    <>
+      <BoutonAppel depuis={depuis} classe="btn-p" fleche={<Fleche />} />
+      <p className="micro">{MICRO_APPEL}</p>
+    </>
   );
 }
 
@@ -123,7 +158,7 @@ function FenetreChat({
   return (
     <div className="sw-chat">
       <span className="sw-tag" aria-hidden="true">
-        Sans refonte
+        Sur votre site actuel
       </span>
       <div className="sw-phone" role="img" aria-label={CHAT_ARIA}>
         <div className="ecr">
@@ -168,17 +203,32 @@ function Reponse({ q }: { q: QuestionSw }) {
   );
 }
 
-function Questions({ questions }: { questions: ReadonlyArray<QuestionSw> }) {
+/** Questions : les 3 premières ouvertes à la demande, le reste sous « Toutes les questions » (repli natif sur téléphone, déplié dès 768 px). */
+function Questions({
+  questions,
+  apres,
+}: {
+  questions: ReadonlyArray<QuestionSw>;
+  apres?: ReactNode;
+}) {
+  const ligne = (q: QuestionSw, i: number) => (
+    <details key={q.q} name="faq-sites-web" data-ouvert-ordi={i === 0 ? "" : undefined}>
+      <summary data-faq-q>{q.q}</summary>
+      <div data-faq-a>
+        <Reponse q={q} />
+      </div>
+    </details>
+  );
   return (
     <div className="sw-faq">
-      {questions.map((q, i) => (
-        <details key={q.q} name="faq-sites-web" open={i === 0 || undefined}>
-          <summary data-faq-q>{q.q}</summary>
-          <div data-faq-a>
-            <Reponse q={q} />
-          </div>
+      {questions.slice(0, 3).map(ligne)}
+      {questions.length > 3 ? (
+        <details className="plie sw-detail sw-reste">
+          <summary className="s-bt">Toutes les questions</summary>
+          {questions.slice(3).map((q, i) => ligne(q, i + 3))}
         </details>
-      ))}
+      ) : null}
+      {apres}
     </div>
   );
 }
@@ -235,10 +285,12 @@ function BandeauFin({
   liens: ReadonlyArray<{ texte: string; href: string }>;
 }) {
   return (
-    <section className="p27-sec sw-fin" aria-labelledby="t-fin">
-      <div className="p27-in">
-        <Titre niveau={2} id="t-fin" texte={titre} />
-        <BoutonAppel depuis={depuis} micro />
+    <section className="band sw-fin" aria-labelledby="t-fin">
+      <div className="in">
+        <h2 className="h2" id="t-fin">
+          <TexteAccent texte={titre} />
+        </h2>
+        <Appel depuis={depuis} />
         <nav className="liens" aria-label="Pour aller plus loin">
           {liens.map((l) => (
             <Link key={l.href} href={l.href} prefetch={false}>
@@ -255,6 +307,7 @@ function BandeauFin({
 
 export async function CorpsHub2027() {
   const { fiches } = await lireCarteCollaborateurs();
+  const miniFiches = await lireMiniFichesCarte();
   const faq = faqHub();
 
   return (
@@ -263,21 +316,21 @@ export async function CorpsHub2027() {
       <JsonLd graphe={[...jsonLdHub2027()]} />
 
       {/* 1. Héros */}
-      <section className="p27-sec sw-hero" aria-labelledby="hero-heading">
-        <div className="p27-in">
+      <section className="sw-hero" aria-labelledby="hero-heading">
+        <div className="in">
           <div>
-            <FilAriane
+            <Fil
               items={[
                 { nom: "Accueil", href: "/" },
                 { nom: "Sites web IA", href: CHEMIN_HUB },
               ]}
             />
             <H1 h1={HUB_H1} />
-            <p className="sw-appui" data-en-bref>
+            <p className="appui" data-en-bref>
               {HUB_BREF}
             </p>
             <div className="sw-act">
-              <BoutonAppel depuis="sites-web-heros" micro />
+              <Appel depuis="sites-web-heros" />
             </div>
           </div>
           <FenetreChat chat={HUB_CHAT} />
@@ -320,7 +373,10 @@ export async function CorpsHub2027() {
 
       {/* 3. Quatre briques */}
       <Bande id="briques" etiquette="t-bri">
-        <Tete id="t-bri" texte={{ avant: "Quatre briques IA pour ", accent: "votre site" }} />
+        <Tete
+          id="t-bri"
+          texte={{ avant: "Quatre façons de faire rapporter ", accent: "votre site" }}
+        />
         <ul className="sw-briques">
           {HUB_BRIQUES.map((b) => (
             <li key={b.slug}>
@@ -342,7 +398,7 @@ export async function CorpsHub2027() {
                 </h3>
                 <p className="d">{b.texte}</p>
                 <span className="go" aria-hidden="true">
-                  Voir <Fleche />
+                  {b.voir} <Fleche />
                 </span>
               </div>
             </li>
@@ -380,7 +436,7 @@ export async function CorpsHub2027() {
               </h3>
               <p className="d">{z.texte}</p>
               <span className="go" aria-hidden="true">
-                Voir <Fleche />
+                {z.voir} <Fleche />
               </span>
             </li>
           ))}
@@ -421,42 +477,38 @@ export async function CorpsHub2027() {
       </Bande>
 
       {/* 8. Partout en France : la carte unique (composant existant), puis les villes */}
-      <Bande fond="brique" id="partout" etiquette="t-fr">
-        <div className="sw-fr">
+      <section className="band brique" id="partout" aria-labelledby="t-fr">
+        <div className={fiches.length > 0 ? "in sw-fr" : "in sw-fr sw-fr--seule"}>
           {fiches.length > 0 ? (
             <div className="sw-fr-carte">
-              <HubShell>
-                <CarteHub
-                  fiches={fiches}
-                  taille="moyenne"
-                  avecListe={false}
-                  jsonLd={false}
-                  idListe="carte-sites-web"
-                  outreMer={false}
-                  appelHref="/fr/appel?depuis=sites-web-carte"
-                />
-              </HubShell>
+              <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
             </div>
           ) : null}
           <div>
-            <Tete id="t-fr" large={false} texte={{ avant: "Partout en ", accent: "France" }} />
-            <p className="st">
+            <div className="tete sw-fr-tete">
+              <h2 className="h2" id="t-fr">
+                Partout en <em className="acc">France</em>
+              </h2>
+            </div>
+            <p className="st sw-fr-st">
               Vous décrivez votre site, où que vous soyez. Retrouvez votre ville.
             </p>
-            <p className="sw-villes-t">Les villes</p>
-            <div className="sw-villes">
-              {HUB_VILLES.map((v) => (
-                <Link key={v.slug} href={`/fr${CHEMIN_HUB}/par-ville/${v.slug}`} prefetch={false}>
-                  {v.nom}
+            <details className="plie sw-detail">
+              <summary className="s-bt">Les villes</summary>
+              <div className="sw-villes">
+                {HUB_VILLES.map((v) => (
+                  <Link key={v.slug} href={`/fr${CHEMIN_HUB}/par-ville/${v.slug}`} prefetch={false}>
+                    {v.nom}
+                  </Link>
+                ))}
+                <Link href="/fr/implantations" prefetch={false}>
+                  Toutes les implantations
                 </Link>
-              ))}
-              <Link href="/fr/implantations" prefetch={false}>
-                Toutes les implantations
-              </Link>
-            </div>
+              </div>
+            </details>
           </div>
         </div>
-      </Bande>
+      </section>
 
       {/* 9. Questions */}
       <Bande id="questions" etiquette="t-faq">
@@ -467,7 +519,7 @@ export async function CorpsHub2027() {
 
       <BandeauFin
         depuis="sites-web-fin"
-        titre={{ avant: "Votre site, avec un assistant ", accent: "en plus" }}
+        titre={{ avant: "Votre site répond, ", accent: "vos équipes avancent" }}
         liens={HUB_LIENS_FIN}
       />
     </CadrePage2027>
@@ -487,10 +539,10 @@ export function CorpsGabarit2027({ slug }: { slug: SitesWebSlug }) {
       <FeuillePage2027 cle={CLE_FEUILLE} />
       <JsonLd graphe={[...jsonLdPage2027(p)]} />
 
-      <section className="p27-sec sw-hero" aria-labelledby="hero-heading">
-        <div className="p27-in">
+      <section className="sw-hero" aria-labelledby="hero-heading">
+        <div className="in">
           <div>
-            <FilAriane
+            <Fil
               items={[
                 { nom: "Accueil", href: "/" },
                 { nom: "Sites web IA", href: CHEMIN_HUB },
@@ -498,11 +550,11 @@ export function CorpsGabarit2027({ slug }: { slug: SitesWebSlug }) {
               ]}
             />
             <H1 h1={p.h1} />
-            <p className="sw-appui" data-en-bref>
+            <p className="appui" data-en-bref>
               {p.bref}
             </p>
             <div className="sw-act">
-              <BoutonAppel depuis={`sites-web-${p.slug}-heros`} micro />
+              <Appel depuis={`sites-web-${p.slug}-heros`} />
             </div>
           </div>
           <div className="sw-hero-fig">
@@ -512,7 +564,7 @@ export function CorpsGabarit2027({ slug }: { slug: SitesWebSlug }) {
       </section>
 
       <Bande serre id="ce-que-ca-change" etiquette="t-ben">
-        <Tete id="t-ben" texte={{ avant: "Ce que ça ", accent: "change" }} />
+        <Tete id="t-ben" texte={{ avant: "Ce que vous y ", accent: "gagnez" }} />
         <ul className="sw-ben">
           {p.ben.map((b, i) => (
             <li key={b.titre} className={`sw-bn sw-bn--${i === 0 ? "a" : "b"}`}>
@@ -574,15 +626,26 @@ export function CorpsGabarit2027({ slug }: { slug: SitesWebSlug }) {
       </Bande>
 
       <Bande id="questions" etiquette="t-faq">
-        <Tete id="t-faq" texte={{ avant: "Questions sur ", accent: p.nom, apres: "" }} />
-        <Questions questions={p.faq} />
-        <p className="sw-renvoi">
-          Prix, données, démarrage :{" "}
-          <Link href={`/fr${CHEMIN_HUB}#questions`} prefetch={false}>
-            les questions du hub Sites web IA
-          </Link>
-          .
-        </p>
+        <Tete
+          id="t-faq"
+          texte={
+            p.variante === "plateforme"
+              ? { avant: "Questions sur l’assistant pour ", accent: p.nom }
+              : { avant: "Questions sur ", accent: p.nom }
+          }
+        />
+        <Questions
+          questions={p.faq}
+          apres={
+            <p className="sw-renvoi">
+              Prix, données, démarrage :{" "}
+              <Link href={`/fr${CHEMIN_HUB}#questions`} prefetch={false}>
+                les questions du hub Sites web IA
+              </Link>
+              .
+            </p>
+          }
+        />
       </Bande>
 
       <Bande fond="sable" serre id="voisines" etiquette="t-v">
@@ -603,11 +666,6 @@ export function CorpsGabarit2027({ slug }: { slug: SitesWebSlug }) {
             ))}
           </p>
         ) : null}
-        <p className="sw-renvoi">
-          <Link href={`/fr${CHEMIN_HUB}`} prefetch={false}>
-            Toutes les pages Sites web IA
-          </Link>
-        </p>
         <MiseAJour />
       </Bande>
 
@@ -616,7 +674,6 @@ export function CorpsGabarit2027({ slug }: { slug: SitesWebSlug }) {
         titre={p.fin}
         liens={[
           { texte: "La Journée IA", href: "/fr/journee-ia" },
-          { texte: "Audit IA", href: "/fr/audit" },
           { texte: "Nous écrire", href: `/fr/contact?type=sites-web&subType=${p.slug}` },
         ]}
       />

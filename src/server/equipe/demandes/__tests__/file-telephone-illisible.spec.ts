@@ -63,6 +63,7 @@ describe("téléphone illisible dans les files de la console", () => {
       },
       teamMember: { findMany: async () => [{ id: "m1", firstName: "Marie", locationLabel: null }] },
       emailLog: { findMany: async () => [] },
+      apporteurAffectationForcee: { findMany: async () => [] },
     } as never;
     const r = await lireFileRappel(maintenant, db);
     expect(r.cartes).toHaveLength(2);

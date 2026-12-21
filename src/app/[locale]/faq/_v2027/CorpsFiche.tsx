@@ -11,7 +11,9 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
-import { AppelFinal, DateMaj, Feuille, LienFleche, MentionIA, adresse } from "./commun";
+import { BarreAppel } from "./BarreAppel";
+import { PointsDefilement } from "./PointsDefilement";
+import { AppelFinal, DateMaj, Feuille, Fleche, MentionIA, adresse } from "./commun";
 import { DATE_MAJ_ISO, DATE_MAJ_LISIBLE, TEINTE_THEME } from "./contenu-2027";
 import {
   decouperReponse,
@@ -20,6 +22,7 @@ import {
   themeParSlug,
   type QuestionFaq2027,
 } from "./donnees-2027";
+import { ICONE_THEME, Medaillon, Pic } from "./icones";
 import { descriptionFiche } from "./meta-2027";
 import { jsonLdFiche } from "./jsonld-2027";
 
@@ -35,6 +38,8 @@ export function CorpsFiche2027({ id }: { id: string }) {
   const dansTheme = questionsDuTheme(q.cat);
   const rang = dansTheme.findIndex((x) => x.id === q.id);
   const suivante = dansTheme.length > 1 ? dansTheme[(rang + 1) % dansTheme.length] : undefined;
+  const precedente =
+    dansTheme.length > 1 ? dansTheme[(rang - 1 + dansTheme.length) % dansTheme.length] : undefined;
   const teinte = TEINTE_THEME[q.cat] ?? "sable";
 
   return (
@@ -52,18 +57,22 @@ export function CorpsFiche2027({ id }: { id: string }) {
               { nom: q.q, href: `/faq/${q.id}` },
             ]}
           />
-          <div className="fq-hero-t">
-            <p>
-              <Link
-                className={`fq-cap fq-t-${teinte}`}
-                href={adresse(`/faq/par-thematique/${q.cat}`)}
-                prefetch={false}
-              >
-                {theme?.label}
-              </Link>
-            </p>
-            <Titre niveau={1} texte={q.q} id="hero-heading" />
-            <DateMaj iso={DATE_MAJ_ISO} lisible={DATE_MAJ_LISIBLE} />
+          <div className="fq-hero-in fq-hero-in--deco">
+            <div className="fq-hero-t">
+              <p>
+                <Link
+                  className={`fq-cap fq-t-${teinte}`}
+                  href={adresse(`/faq/par-thematique/${q.cat}`)}
+                  prefetch={false}
+                >
+                  <Pic nom={ICONE_THEME[q.cat] ?? "help"} className="fq-cap-i" />
+                  {theme?.label}
+                </Link>
+              </p>
+              <Titre niveau={1} texte={q.q} id="hero-heading" />
+              <DateMaj iso={DATE_MAJ_ISO} lisible={DATE_MAJ_LISIBLE} />
+            </div>
+            <Medaillon nom={ICONE_THEME[q.cat] ?? "help"} />
           </div>
         </div>
       </section>
@@ -75,21 +84,30 @@ export function CorpsFiche2027({ id }: { id: string }) {
             <p className="fq-lead" data-en-bref data-faq-q>
               <span data-faq-a>{court}</span>
             </p>
-            <div className="fq-corps">
-              {suite.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-            <MentionIA />
+            {suite.length > 0 ? (
+              <details className="fq-repli fq-more">
+                <summary aria-label="La suite de la réponse" />
+                <div className="fq-corps">
+                  {suite.map((p) => (
+                    <p key={p}>{p}</p>
+                  ))}
+                </div>
+              </details>
+            ) : null}
+            <MentionIA repliable />
           </div>
           {q.points.length > 0 ? (
             <aside className="fq-kp" aria-labelledby="titre-points">
               <h2 id="titre-points">À retenir</h2>
-              <ul>
+              <ul className="fq-mcar" tabIndex={0} aria-label="À retenir">
                 {q.points.map((p) => (
-                  <li key={p}>{p}</li>
+                  <li key={p}>
+                    <Pic nom="check" className="fq-ok" />
+                    <span>{p}</span>
+                  </li>
                 ))}
               </ul>
+              <PointsDefilement n={q.points.length} />
             </aside>
           ) : null}
         </div>
@@ -97,10 +115,15 @@ export function CorpsFiche2027({ id }: { id: string }) {
 
       {q.chiffres.length > 0 ? (
         <Section fond="safran" id="chiffres" etiquette="titre-chiffres">
-          <h2 id="titre-chiffres" className="p27-h p27-h--2 p27-h--large">
+          <h2 id="titre-chiffres" className="fq-sr">
             Les chiffres à retenir
           </h2>
-          <dl className="fq-fait">
+          <dl
+            className="fq-fait fq-mcar"
+            tabIndex={0}
+
+            aria-label="Les chiffres à retenir"
+          >
             {q.chiffres.map((c) => (
               <div key={c.valeur + c.legende}>
                 <dt>{c.legende}</dt>
@@ -108,6 +131,7 @@ export function CorpsFiche2027({ id }: { id: string }) {
               </div>
             ))}
           </dl>
+          <PointsDefilement n={q.chiffres.length} />
         </Section>
       ) : null}
 
@@ -118,28 +142,38 @@ export function CorpsFiche2027({ id }: { id: string }) {
             texte={{ avant: "Comment ça se ", accent: "passe" }}
             id="titre-etapes"
           />
-          <ol className="fq-chem">
+          <ol className="fq-chem fq-mcar" tabIndex={0} aria-label="Les étapes">
             {q.etapes.map((e) => (
               <li key={e.titre}>
-                <h3>{e.titre}</h3>
-                <p>{e.detail}</p>
+                <details className="fq-repli fq-cd">
+                  <summary>
+                    <h3>{e.titre}</h3>
+                  </summary>
+                  <p>{e.detail}</p>
+                </details>
               </li>
             ))}
           </ol>
+          <PointsDefilement n={q.etapes.length} />
         </Section>
       ) : null}
 
       {q.nuances.length > 0 ? (
         <Section fond="mocha" id="nuances" etiquette="titre-nuances">
           <Titre niveau={2} texte={{ avant: "Ne pas ", accent: "confondre" }} id="titre-nuances" />
-          <ul className="fq-nu">
+          <ul className="fq-nu fq-mcar" tabIndex={0} aria-label="Ne pas confondre">
             {q.nuances.map((n) => (
               <li key={n.titre}>
-                <h3>{n.titre}</h3>
-                <p>{n.detail}</p>
+                <details className="fq-repli fq-cd">
+                  <summary>
+                    <h3>{n.titre}</h3>
+                  </summary>
+                  <p>{n.detail}</p>
+                </details>
               </li>
             ))}
           </ul>
+          <PointsDefilement n={q.nuances.length} />
         </Section>
       ) : null}
 
@@ -150,33 +184,25 @@ export function CorpsFiche2027({ id }: { id: string }) {
             <li key={l.id}>
               <Link href={adresse(`/faq/${l.id}`)} prefetch={false}>
                 <span>{l.q}</span>
+                <Fleche />
               </Link>
             </li>
           ))}
-          {suivante && suivante.id !== q.id && !liees.some((l) => l.id === suivante.id) ? (
-            <li key={suivante.id}>
-              <Link href={adresse(`/faq/${suivante.id}`)} prefetch={false}>
-                <span>
-                  <small>Question suivante</small>
-                  {suivante.q}
-                </span>
-              </Link>
-            </li>
-          ) : null}
         </ul>
-        <p className="fq-sv">
-          <LienFleche href={`/faq/par-thematique/${q.cat}`}>
-            Toutes les questions du thème
-          </LienFleche>
-          <LienFleche href="/faq">Toutes les questions</LienFleche>
-        </p>
+        {precedente && suivante ? (
+          <div className="fq-ps">
+            <Link href={adresse(`/faq/${precedente.id}`)} prefetch={false} rel="prev">
+              ← Question précédente
+            </Link>
+            <Link href={adresse(`/faq/${suivante.id}`)} prefetch={false} rel="next">
+              Question suivante →
+            </Link>
+          </div>
+        ) : null}
       </Section>
 
-      <AppelFinal
-        depuis={`faq-${q.cat}-fiche`}
-        titre={{ avant: "Une question sur votre ", accent: "cas", apres: " ?" }}
-        appui="Posez-la-nous directement."
-      />
+      <AppelFinal depuis={`faq-${q.cat}-fiche`} />
+      <BarreAppel depuis="faq-pouce" />
     </CadrePage2027>
   );
 }

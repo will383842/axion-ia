@@ -117,7 +117,7 @@ export async function VueMission({
                 <input type="hidden" name="reponse" value="acceptee" />
                 <button
                   type="submit"
-                  className="bg-terracotta inline-flex min-h-[48px] w-full items-center justify-center rounded-md px-4 text-sm font-semibold text-white hover:opacity-90"
+                  className="efb-envoi bg-terracotta inline-flex min-h-[48px] w-full items-center justify-center rounded-md px-4 text-sm font-semibold text-white hover:opacity-90"
                 >
                   J&apos;accepte
                 </button>
@@ -125,7 +125,7 @@ export async function VueMission({
               <button
                 type="submit"
                 form={`mission-refus-${mission.id}`}
-                className="border-border text-mocha hover:bg-sand inline-flex min-h-[48px] w-full items-center justify-center rounded-md border px-4 text-sm font-semibold"
+                className="efb-envoi efb-contour border-border text-mocha hover:bg-sand inline-flex min-h-[48px] w-full items-center justify-center rounded-md border px-4 text-sm font-semibold"
               >
                 Je ne suis pas disponible
               </button>
@@ -165,7 +165,7 @@ export async function VueMission({
                   name="motif"
                   rows={2}
                   maxLength={1960}
-                  className="border-border w-full rounded-md border px-3 py-2 text-sm"
+                  className="efb-zone efb-champ border-border w-full rounded-md border px-3 py-2 text-sm"
                 />
               </details>
             </form>
@@ -228,7 +228,7 @@ export async function VueMission({
                 name="motif"
                 rows={2}
                 maxLength={1400}
-                className="border-border w-full rounded-md border px-3 py-2 text-sm"
+                className="efb-zone efb-champ border-border w-full rounded-md border px-3 py-2 text-sm"
               />
               <label
                 htmlFor="desistement-remplacant"
@@ -241,11 +241,11 @@ export async function VueMission({
                 name="remplacant"
                 type="text"
                 maxLength={500}
-                className="border-border w-full rounded-md border px-3 py-2 text-sm"
+                className="efb-zone efb-champ border-border w-full rounded-md border px-3 py-2 text-sm"
               />
               <button
                 type="submit"
-                className="bg-terracotta inline-flex min-h-[48px] w-full items-center justify-center rounded-md px-5 text-sm font-semibold text-white hover:opacity-90"
+                className="efb-envoi bg-terracotta inline-flex min-h-[48px] w-full items-center justify-center rounded-md px-5 text-sm font-semibold text-white hover:opacity-90"
               >
                 {DESISTEMENT.envoyer}
               </button>

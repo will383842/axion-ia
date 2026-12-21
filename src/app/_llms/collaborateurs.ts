@@ -92,11 +92,12 @@ export async function collaborateursPourLlms(): Promise<CollaborateurLlms[]> {
     const membres = await listPublishedMembers();
     const retenus = new Set(fichesSitemapEquipe(membres).map((f) => f.slug));
     const lignes: CollaborateurLlms[] = [];
+    const logoPhoto = await interrupteurEquipeActif("equipe.logo_photo").catch(() => false);
     // Les dates de contresignature, lues une fois pour toutes les fiches retenues ; base muette : aucune mention.
     const arrivees = await lireArriveesParSlug([...retenus]).catch(() => new Map<string, Date>());
     for (const m of membres) {
       if (!retenus.has(m.slug)) continue;
-      const publique = fichePublique(ficheDepuisMembre(m).fiche);
+      const publique = fichePublique(ficheDepuisMembre(m, { logoPhoto }).fiche);
       if (!publique || publique.slug !== m.slug) continue;
       const arrivee = arrivees.get(m.slug);
       const depuis = arriveeDepuis(arrivee)?.moisAnnee;

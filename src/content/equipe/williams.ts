@@ -38,12 +38,7 @@ import type {
   LienFiche,
   ReponseDirecte,
 } from "@/lib/equipe/contenu";
-import {
-  CIBLE_PUBLIQUE,
-  CONDITION_GARANTIE,
-  DELAI_RAPPORT_JOURS_OUVRES,
-  GARANTIE_PHRASE,
-} from "@/content/journee-ia-commun";
+import { CIBLE_PUBLIQUE, CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 
 /**
  * Date de dernière révision ÉDITORIALE de la fiche — `dateModified` du
@@ -164,7 +159,7 @@ export const WILLIAMS_LIENS_INTERNES: ReadonlyArray<LienFiche> = [
   { href: "/formations/secteurs", libelle: "Les formations par secteur" },
   { href: "/un-a-un", libelle: "Le coaching individuel" },
   { href: "/equipe", libelle: "L'équipe d'Axion-IA.com" },
-  { href: "/appel", libelle: "Réserver un Diagnostic IA" },
+  { href: "/appel", libelle: "Réserver un Audit IA" },
   { href: "/contact", libelle: "Écrire à Axion-IA.com" },
 ];
 
@@ -249,10 +244,10 @@ export const WILLIAMS_JOURNEE_IA = {
     },
     {
       titre: "Ensuite : vous avez vos chiffres.",
-      // Le délai exact vient de l'art. 47.1 (c) des CGV, jamais retapé.
+      // Aucun délai de remise du rapport n'est annoncé (décision du dirigeant, 20/12/2026).
       texte: "",
       puces: [
-        `Rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée.`,
+        "Rapport complet, remis après la journée.",
         "Vos gains chiffrés.",
         "Les tâches à automatiser classées par rentabilité.",
         "Votre plan d'action sur 90 jours.",
@@ -412,7 +407,7 @@ export const WILLIAMS_APPEL_FINAL = {
   titre: "Parlons de votre entreprise",
   texte:
     "Dès le premier échange, vous savez où votre entreprise perd du temps et de l'argent, et ce que l'équipe d'Axion-IA.com peut prendre en charge. Sans engagement, en visio ou par téléphone.",
-  bouton: "Réserver mon Diagnostic IA",
+  bouton: "Réserver mon Audit IA",
   boutonSecondaire: "Écrire à Axion-IA.com",
 } as const;
 

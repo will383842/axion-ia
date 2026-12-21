@@ -38,6 +38,12 @@ vi.mock("@/i18n/routing", () => ({
   routing: { locales: ["fr", "en"], pathnames: {} },
 }));
 
+// Refonte 2027 : la clé « equipe-williams » reste éteinte ; la route ne charge pas l'aperçu admin (auth) ici.
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
+
 import { generateMetadata } from "../page";
 
 const params = (slug: string) => ({ params: Promise.resolve({ locale: "fr", slug }) });

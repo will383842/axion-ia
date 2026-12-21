@@ -180,7 +180,7 @@ describe("enregistrerDemandePage [E2]", () => {
     });
     expect(h.findUnique).toHaveBeenCalledWith({
       where: { submissionId: "11111111-1111-4111-8111-111111111111" },
-      select: { transmiseAt: true, informe: true },
+      select: { transmiseAt: true, informe: true, regime: true, promesseClientAt: true },
     });
     expect(h.evenement).not.toHaveBeenCalled();
   });

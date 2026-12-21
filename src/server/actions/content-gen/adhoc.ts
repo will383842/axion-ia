@@ -1,5 +1,6 @@
 "use server";
 
+import { refuserH1Impose } from "@/server/content-gen/shared/titre-longueurs";
 import * as Sentry from "@sentry/nextjs";
 import crypto from "node:crypto";
 import { z } from "zod";
@@ -56,6 +57,8 @@ export type AdHocJobInput = z.infer<typeof AdHocJobSchema>;
 export async function dispatchAdHocJob(input: AdHocJobInput): Promise<ResultatLancement> {
   const session = await requireAdminWriteRateLimited("dispatch-adhoc-job", { limit: 10 });
   const data = AdHocJobSchema.parse(input);
+  const refus = refuserH1Impose(data.contentType, data.title);
+  if (refus) return { ok: false, message: refus };
   const correlationId = crypto.randomUUID();
   const intention = data.searchIntent ?? "informational";
   // Anti-double-clic : même utilisateur, type, ville, titre, intention et campagne dans la même

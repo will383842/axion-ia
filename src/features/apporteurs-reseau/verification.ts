@@ -92,6 +92,8 @@ const dossierUrlSi = (url: string | null): { dossierUrl?: string } =>
  * vraiment à cet apporteur (`regleDe` : contrat 2.8 ET drapeau APPORTEURS_VALIDATION_RDV allumé).
  * Absent : le gabarit garde l'ancien texte (tolère la fenêtre app/worker dans les deux sens).
  */
+// `regleAttribution` (donnees.ts) est calculée sans `reservationSuffit` : elle vaut « rendez_vous » ou null,
+// jamais « reservation » ; l'e-mail annonce donc la même règle à un apporteur 2.8 et à un apporteur 2.11.
 const regleRendezVousSi = (regle: string | null | undefined): { regleRendezVous?: true } =>
   regle === "rendez_vous" ? { regleRendezVous: true } : {};
 

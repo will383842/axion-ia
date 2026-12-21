@@ -273,7 +273,10 @@ export default async function Contact({ params }: Props) {
           <p className="text-fg-soft mt-3 text-[15px] leading-relaxed sm:text-base">{t.subtitle}</p>
 
           {/* ---- Le formulaire, immédiatement ---- */}
-          <div className="border-border bg-paper shadow-card relative mt-5 overflow-hidden rounded-3xl border p-4 sm:mt-8 sm:p-7">
+          <div
+            id="formulaire"
+            className="border-border bg-paper shadow-card relative mt-5 scroll-mt-24 overflow-hidden rounded-3xl border p-4 sm:mt-8 sm:p-7"
+          >
             {/* Liseré des 5 accents Axion-IA.com — signe la carte et fait écho aux
                 5 couleurs d'intention des pastilles juste en dessous. */}
             <div aria-hidden="true" className="absolute inset-x-0 top-0 flex h-1.5">

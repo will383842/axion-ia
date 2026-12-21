@@ -638,7 +638,7 @@ export default async function NewsArticlePage({ params }: Props) {
         titleEm={titleParts.em}
         description={t.excerpt ?? undefined}
         // Photo hero À DROITE du titre (parité /blog 2026-06-24). LCP critique →
-        // priority. Ratio 16/10 réservé (CLS = 0), cadre premium (rounded-2xl +
+        // priority. Ratio 16/9 réservé (CLS = 0), cadre premium (rounded-2xl +
         // bordure + ombre). Rendue uniquement si Article.featuredImage existe.
         media={
           article.featuredImage &&
@@ -648,7 +648,7 @@ export default async function NewsArticlePage({ params }: Props) {
               url: article.featuredImagePhotographerUrl,
             })) ? (
             <figure className="m-0">
-              <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
+              <div className="border-border/60 shadow-card relative aspect-[16/9] w-full overflow-hidden rounded-2xl border">
                 <Image
                   src={
                     estUrlPhotoUnsplash(article.featuredImage)

@@ -13,6 +13,8 @@ const h = vi.hoisted(() => ({
   motifs: vi.fn(),
 }));
 
+// Habillage v2027 (composant asynchrone, hors sujet ici) : sans effet clé éteinte.
+vi.mock("../../_habillage-b", () => ({ HabillageFormateurB: () => null }));
 vi.mock("@/lib/prisma", () => ({ prisma: { marque: "prisma" } }));
 vi.mock("@/server/formateur/guard", () => ({
   requireFormateurLecture: async () => ({ trainerId: "t-moi" }),

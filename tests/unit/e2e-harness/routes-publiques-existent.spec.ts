@@ -117,6 +117,9 @@ const HORS_AUDIT = [
   // Refonte 2027 (famille presse) : route nouvelle derrière l'interrupteur « presse » ; tant que
   // la clé vaut « ancienne », elle répond 404 au public. L'auditer mesurerait le 404.
   "/presse/kit-media",
+  // Refonte 2027 : route fermée (404) tant que la clé « plan-du-site » vaut « ancienne » ; l'audit E2E exige un 200.
+  // À inscrire dans routes-publiques.json le jour de l'allumage.
+  "/plan-du-site",
   // Questionnaire du Baromètre 2027 : noindex, collecte temporaire.
   "/questionnaire-barometre-ia-2027",
 ];

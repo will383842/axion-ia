@@ -2,7 +2,8 @@
 // Trois regards sur chaque scénario : le client (formulaire de la page du collaborateur, écran après envoi),
 // l'apporteur (son espace, à 390 px) et l'équipe (console). Le moteur est le vrai ; seules les heures sont écrites en base
 // (jamais d'attente réelle) : `outillage/monde-parcours-appel.ts`. Les interrupteurs ne sont allumés QUE dans la base
-// du bac à sable, puis remis comme ils étaient. Aucun e-mail réel : la file reste dans le Redis local.
+// du bac à sable, puis remis comme ils étaient. La réception « appel » n'est en service que si DEUX interrupteurs sont
+// allumés ensemble (`garde_demandes` et `appel_reception`) : sans l'un des deux, la demande est reprise sans offre. Aucun e-mail réel : la file reste dans le Redis local.
 //
 // Limite connue du bac à sable : l'avenant de l'option d'appel n'est pas en vigueur dans le code actuel
 // (`src/server/equipe/demandes/garde.ts`, fonction `avenantAppelEnVigueur`), donc un envoi du formulaire ne crée
@@ -40,7 +41,7 @@ const INTERRUPTEURS = {
   contact_page: true,
   informer_collaborateur: true,
   fenetre_rappel: true,
-  garde_demandes: false,
+  garde_demandes: true,
   appel_reception: true,
   console_appels: true,
 } as const;
@@ -453,30 +454,24 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
     await capture(admin, "29-d-console");
   });
 
-  test("(e) collaborateur en pause ou désactivé : Axion-IA.com appelle", async ({ page }) => {
+  test("(e) collaborateur en pause (renvoi direct) ou désactivé : Axion-IA.com appelle", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    // En pause d'emblée
+    // En pause d'emblée : décision du 20/12, renvoi direct (307) vers le formulaire d'Axion-IA.com, sur la page et sa sous-page.
     const enPause = creerCollab({ court: "p29-e-pause", pause: true });
-    const dP = demandeNeuve({ siret: siretFictif().siret });
-    const lp = await envoyerEtLire(page, enPause.id, enPause.slug, dP);
-    await expect(page.getByText("C'est envoyé, merci.")).toBeVisible();
-    await capture(page, "29-e-client-pause");
-    const ep = await etat(lp.id);
-    expect(ep.informe).toBe("non_envoye_pause");
-    expect(ep.gardeJusquAt).toBeNull();
+    for (const chemin of [`/fr/equipe/${enPause.slug}`, `/fr/equipe/${enPause.slug}/contact`]) {
+      const r = await page.request.get(chemin, { maxRedirects: 0 });
+      expect(r.status(), chemin).toBe(307);
+      expect(r.headers()["location"] ?? "", chemin).toMatch(/\/fr\/contact\?depuis=relais-equipe/);
+    }
     await page.goto(`${enPause.lien}/demandes`, { waitUntil: "networkidle" });
     await refuserCookies(page);
-    const corpsP = await page.locator("body").innerText();
-    for (const interdit of [dP.email, dP.entreprise, "+33 6 12 34 56 78"])
-      expect(corpsP, interdit).not.toContain(interdit);
     await expect(
       page.getByRole("button", { name: /Je prends|J'ai essayé|J'ai parlé/ }),
     ).toHaveCount(0);
     await sansMotTechnique(page, "espace en pause");
     await capture(page, "29-e-espace-pause");
-    await admin.goto(CONSOLE, { waitUntil: "networkidle" });
-    await expect(admin.locator("body")).toContainText(dP.entreprise);
-    await capture(admin, "29-e-console-pause");
 
     // Désactivé (dossier résilié) : l'espace est un 404 neutre, la demande, déjà reçue, ne lui livre rien.
     const resilie = creerCollab({ court: "p29-e-resilie" });

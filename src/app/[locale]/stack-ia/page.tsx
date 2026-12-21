@@ -24,6 +24,7 @@ import {
   type StackTool,
 } from "@/content/stack-ia";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import {
   buildProductMetadata,
   buildFaqSpeakableJsonLd,
@@ -38,6 +39,9 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("stack-ia", locale)) {
+    return avecApercu("stack-ia", await (await import("./_v2027/meta-2027")).metaStack2027());
+  }
   return buildProductMetadata({
     locale,
     path: locale === "fr" ? "/stack-ia" : "/ai-stack",
@@ -132,6 +136,10 @@ export default async function StackIaPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("stack-ia", locale)) {
+    const { CorpsStack2027 } = await import("./_v2027/Corps");
+    return <CorpsStack2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 

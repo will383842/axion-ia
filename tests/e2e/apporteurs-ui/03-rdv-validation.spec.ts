@@ -155,8 +155,11 @@ test.describe.serial("@apporteur parcours 3 — réservation et validation par r
     await declarer(page, A["a"]!.lien, SIREN.expire, noms.expire);
     const p = monde<{ id: string }>("presentation-de", { apporteurId: A["a"]!.id });
     monde("reculer-reservation", { presentationId: p.id, jours: 61 });
-    const bilan = monde<{ reservationsEchues: number; erreurs: number }>("passage-quotidien");
-    expect(bilan.erreurs).toBe(0);
+    const bilan = monde<{ reservationsEchues: number; erreursSpec: number }>("passage-quotidien", {
+      presentationId: p.id,
+    });
+    // Seules les erreurs qui touchent la donnée de cette spec comptent : le passage traite toute la base.
+    expect(bilan.erreursSpec).toBe(0);
     await page.goto(urlCommissions(A["a"]!.lien), { waitUntil: "domcontentloaded" });
     await expect(page.getByText(noms.expire)).toBeVisible();
     await capturer(page, "p3-08-espace-reservation-echue");

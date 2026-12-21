@@ -184,6 +184,18 @@ describe("la page d'acceptation de l'avenant", () => {
     expect(html).not.toContain('data-testid="acceptation"');
   });
 
+  it("accepté : la date et l'heure (Paris) de l'acceptation sont dites ; absentes, rien n'est inventé", async () => {
+    h.avenant = avenantPropose({
+      statut: "accepte",
+      enregistreAt: null,
+      accepteAt: new Date("2026-12-21T10:15:00.000Z"),
+    });
+    const t = texte(renderToStaticMarkup(await Page(params())));
+    expect(t).toMatch(/Vous l\S{1,6}avez accepté le 21 décembre 2026 à 11 h 15 \(heure de Paris\)/);
+    h.avenant = avenantPropose({ statut: "accepte", enregistreAt: null, accepteAt: null });
+    expect(texte(renderToStaticMarkup(await Page(params())))).not.toContain("accepté le");
+  });
+
   it("enregistré : « acceptation enregistrée » et date d'effet, sans formulaire", async () => {
     h.avenant = avenantPropose({
       statut: "enregistre",

@@ -217,6 +217,10 @@ export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | n
       <h2 id="sante-sitemaps" className="text-base font-semibold">
         Plans du site envoyés à Google
       </h2>
+      <p className="admin-meta-block">
+        Le nombre d&apos;adresses réellement présentes dans Google se lit dans « Pages présentes
+        dans Google » (onglet Google), raison par raison.
+      </p>
       <AdminTable
         columns={colonnes}
         rows={donnees.sitemaps}

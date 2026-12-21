@@ -2,7 +2,15 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test, expect, type Page } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  verifierLiensDuMain,
+  feuilleAppliquee,
+  pageAllumee,
+  robotsAttendu,
+} from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
 test.describe.configure({ timeout: 90_000 });
@@ -38,16 +46,31 @@ async function servirFeuillesRefonte(page: Page): Promise<void> {
 const FEUILLE = "/refonte/pages/simulateur.css";
 
 test.describe("Simulateur de gains v2027, aperçu éteint", () => {
-  test("le public reçoit l'ancienne page : aucun marqueur ni feuille de la refonte", async ({
-    page,
-  }) => {
-    const r = await page.goto("/fr/roi");
-    expect(r?.ok()).toBe(true);
-    const html = await page.content();
-    expect(html).not.toContain('data-refonte="2027"');
-    expect(html).not.toContain(FEUILLE);
-    expect(html).not.toContain("/refonte/socle-2027.css");
-  });
+  test(
+    pageAllumee("simulateur")
+      ? "le public reçoit la nouvelle page : marqueur, feuille, index,follow"
+      : "le public reçoit l'ancienne page : aucun marqueur ni feuille de la refonte",
+    async ({ page }) => {
+      const r = await page.goto("/fr/roi");
+      expect(r?.ok()).toBe(true);
+      const html = await page.content();
+      if (pageAllumee("simulateur")) {
+        expect(html).toContain('data-refonte="2027"');
+        expect(html).toContain('data-page="simulateur"');
+        expect(html).toContain(FEUILLE);
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+          "content",
+          robotsAttendu("simulateur"),
+        );
+      } else {
+        expect(html).not.toContain('data-refonte="2027"');
+        expect(html).not.toContain(FEUILLE);
+        // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+        expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+        expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
+      }
+    },
+  );
 });
 
 test.describe("Simulateur de gains v2027, aperçu allumé", () => {
@@ -62,7 +85,7 @@ test.describe("Simulateur de gains v2027, aperçu allumé", () => {
   ] as const;
 
   for (const t of TAILLES) {
-    test(`${t.nom} : H1, noindex, 0 erreur console, axe, pas de débordement, texte ≥ 16 px, images sans déformation`, async ({
+    test(`${t.nom} : H1, robots, 0 erreur console, axe, pas de débordement, texte ≥ 16 px, images sans déformation`, async ({
       page,
     }) => {
       const erreurs: string[] = [];
@@ -80,8 +103,11 @@ test.describe("Simulateur de gains v2027, aperçu allumé", () => {
 
       await expect(page.locator('[data-refonte="2027"][data-page="simulateur"]')).toHaveCount(1);
       await expect(page.locator("h1")).toHaveCount(1);
-      await expect(page.locator("h1")).toContainText("Quelles tâches votre entreprise");
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      await expect(page.locator("h1")).toContainText("Quelles tâches confier à l’IA en premier");
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        "content",
+        robotsAttendu("simulateur"),
+      );
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/fr\/roi$/);
 
       const deborde = await page.evaluate(
@@ -89,7 +115,9 @@ test.describe("Simulateur de gains v2027, aperçu allumé", () => {
       );
       expect(deborde).toBe(false);
 
-      const petits = await page.evaluate(() => {
+      // Plancher : 16 px au téléphone (≤ 767 px, la feuille impose 1 rem) ; au-delà, légendes et mentions de la charte (14 px au moins).
+      const plancher = t.width <= 767 ? 16 : 14;
+      const petits = await page.evaluate((plancher) => {
         const trop: string[] = [];
         for (const el of document.querySelectorAll<HTMLElement>(
           ".p27 :is(p,li,a,span,b,summary,small,label,button,dt,dd,figcaption)",
@@ -101,10 +129,10 @@ test.describe("Simulateur de gains v2027, aperçu allumé", () => {
           );
           if (!aTexte) continue;
           const px = parseFloat(getComputedStyle(el).fontSize);
-          if (px < 16) trop.push(`${el.tagName}.${el.className} ${px}px`);
+          if (px < plancher) trop.push(`${el.tagName}.${el.className} ${px}px`);
         }
         return trop.slice(0, 5);
-      });
+      }, plancher);
       expect(petits).toEqual([]);
 
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -123,13 +151,7 @@ test.describe("Simulateur de gains v2027, aperçu allumé", () => {
       );
       expect(deformees).toEqual([]);
 
-      const feuille = await page.evaluate(
-        (f) =>
-          [...document.styleSheets].some(
-            (s) => (s.href ?? "").includes(f) && s.cssRules.length > 0,
-          ),
-        FEUILLE.split("/").pop()!.split("?")[0]!,
-      );
+      const feuille = await feuilleAppliquee(page, FEUILLE.split("/").pop()!.split("?")[0]!);
       expect(feuille).toBe(true);
 
       await axeSansErreur(page);
@@ -148,13 +170,21 @@ test.describe("Simulateur de gains v2027, aperçu allumé", () => {
     });
   }
 
-  test("l'outil réel est dans le premier écran du téléphone et répond (première question visible)", async ({
+  test("premier écran du téléphone : l'aperçu de la maquette (1re question) puis, au premier choix, l'outil réel s'ouvre et répond", async ({
     page,
   }) => {
     await servirFeuillesRefonte(page);
     await activerApercu(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fr/roi");
+    // Maquette : le premier écran montre l'aperçu des questions ; l'outil réel reste replié (display:none) jusqu'au premier choix.
+    const demo = page.locator("#simulateur ~ .s-demo");
+    await expect(demo).toBeVisible();
+    const bd = await demo.boundingBox();
+    expect(bd && bd.y < 844, "l'aperçu commence dans le premier écran").toBe(true);
+    await expect(page.locator("#simulateur .sim-scope")).toBeHidden();
+    // Le premier choix de l'aperçu (lien vers #simulateur) ouvre l'outil réel, déjà dans l'écran.
+    await demo.locator(".s-choix a").first().click();
     const outil = page.locator("#simulateur .sim-scope");
     await expect(outil).toBeVisible();
     const b = await outil.boundingBox();

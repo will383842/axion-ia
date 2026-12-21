@@ -49,6 +49,7 @@ import { AUTOMATISATION_SLUGS_FR } from "@/content/automatisations";
 import { listGlossaryTermSlugs } from "@/content/glossary-extension";
 import { getAllStackToolSlugs } from "@/content/stack-ia-details";
 import { PRESS_RELEASES } from "@/content/press";
+import { SLUGS_RETIRES } from "@/lib/presse/communiques-retires";
 import {
   buildKnowledgeSitemapChunk,
   countKnowledgePublicEntries,
@@ -56,6 +57,7 @@ import {
 
 import type { SiteRouteType } from "../../../prisma/generated/client";
 import type { ArticleIndexationTier } from "./indexability";
+import { imageEstPhotoFondateurHorsGoogle } from "@/content/galerie/photos-fondateur-hors-google";
 import { TRADUCTION_SANS_RETIREES } from "@/lib/galerie/images-retirees";
 
 const LOCALE = "fr";
@@ -217,14 +219,27 @@ async function enumCaseStudiesDb(): Promise<EnumeratedRoute[]> {
     );
 }
 
-async function enumGallery(): Promise<EnumeratedRoute[]> {
+export async function enumGallery(): Promise<EnumeratedRoute[]> {
   const items = await prisma.imageAssetTranslation.findMany({
     where: { languageCode: "fr", isPublished: true, AND: [TRADUCTION_SANS_RETIREES] },
-    select: { slug: true, imageId: true },
+    select: {
+      slug: true,
+      imageId: true,
+      image: {
+        select: { slug: true, filePath: true, translations: { select: { slug: true } } },
+      },
+    },
   });
   const out: EnumeratedRoute[] = [];
   for (const t of items) {
     if (!t.slug) continue;
+    // Photo du fondateur hors Google : la route /telecharger répond 404 (voulu), on ne l'énumère pas.
+    const horsGoogle = imageEstPhotoFondateurHorsGoogle({
+      slug: t.slug,
+      slugCanonique: t.image?.slug,
+      filePath: t.image?.filePath,
+      translations: t.image?.translations,
+    });
     out.push(
       dbRoute(`/fr/galerie/[slug]`, t.slug, {
         source: "prisma:image_assets",
@@ -232,6 +247,7 @@ async function enumGallery(): Promise<EnumeratedRoute[]> {
         sourceDbId: t.imageId,
       }),
     );
+    if (horsGoogle) continue;
     out.push(
       dbRoute(`/fr/galerie/[slug]/telecharger`, t.slug, {
         source: "prisma:image_assets",
@@ -472,7 +488,9 @@ function enumFixtureContent(): EnumeratedRoute[] {
   add(`/fr/stack-ia/[slug]`, getAllStackToolSlugs(), "content:stack-ia");
 
   // Presse
-  const pressSlugs = (PRESS_RELEASES as ReadonlyArray<{ slug: string }>).map((r) => r.slug);
+  const pressSlugs = (PRESS_RELEASES as ReadonlyArray<{ slug: string }>)
+    .map((r) => r.slug)
+    .filter((slug) => !SLUGS_RETIRES.has(slug));
   add(`/fr/presse/[slug]`, pressSlugs, "content:press");
 
   return out;

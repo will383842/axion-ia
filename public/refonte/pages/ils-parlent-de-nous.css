@@ -144,3 +144,8 @@
 .p27 .ip-transcription {
   white-space: pre-line;
 }
+
+/* À lire aussi (fiche) : deux liens vers d'autres passages réels */
+.p27 .ip-lire { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+@media (min-width: 768px) { .p27 .ip-lire { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.p27 .ip-lire .p27-btn { width: 100%; text-align: center; }

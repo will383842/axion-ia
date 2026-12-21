@@ -1,6 +1,8 @@
 import { render } from "@react-email/components";
 import { describe, expect, it } from "vitest";
 
+import { estGabaritConnu, sujetDuGabarit } from "../index";
+
 import {
   ApporteurPresentationNonRetenueEmail,
   apporteurPresentationNonRetenueSubject,
@@ -33,5 +35,19 @@ describe("apporteur-presentation-non-retenue, motif appel-non-retenu", () => {
     const h = await html({ entreprise: "Atelier Test", motif: "hors-champ" });
     expect(h).toContain("aucune démarche");
     expect(h).not.toContain("contester");
+  });
+});
+
+describe("gabarit propre « apporteur-examen-appel-non-retenu » (examen d'appel)", () => {
+  it("est connu du registre, comme l'ancien nom, qui garde son rendu d'avant", () => {
+    expect(estGabaritConnu("apporteur-examen-appel-non-retenu")).toBe(true);
+    expect(estGabaritConnu("apporteur-presentation-non-retenue")).toBe(true);
+  });
+
+  it("rend le même courrier (faits, droit de contester) que le motif appel-non-retenu", async () => {
+    const payload = { entreprise: "Atelier Test", motif: "appel-non-retenu", faits: FAITS };
+    const sujet = sujetDuGabarit("apporteur-examen-appel-non-retenu", "fr", payload);
+    expect(sujet).toContain("appel");
+    expect(await html(payload)).toContain("contester cette décision par écrit");
   });
 });

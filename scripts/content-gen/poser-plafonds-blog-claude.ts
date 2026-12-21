@@ -4,7 +4,7 @@
  * et, au besoin, lève le drapeau de suspension.
  *
  * Les valeurs sont passées en ARGUMENT : jamais écrites dans le dépôt. Seules les
- * bornes de GARDE ci-dessous (20 $/jour, 300 $/mois) y figurent ; ce ne sont pas
+ * bornes de GARDE ci-dessous (100 $/jour, 1 000 $/mois) y figurent ; ce ne sont pas
  * les plafonds réels, juste le maximum que ce script accepte de poser.
  *
  * Usage en production : DANS le conteneur worker, dont l'image ne contient PAS `scripts/` :

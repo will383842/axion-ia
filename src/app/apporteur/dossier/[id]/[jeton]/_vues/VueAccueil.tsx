@@ -47,7 +47,7 @@ import {
   pageProvisoireEnLigne,
   surLeSiteProposable,
 } from "@/features/apporteurs-reseau/page-provisoire-espace";
-import { EncartSurLeSite } from "../ma-page/sur-le-site/EncartSurLeSite";
+import { BlocSurLeSite } from "../ma-page/sur-le-site/EncartSurLeSite";
 import { TEXTES_PAGE } from "../ma-page/textes";
 import { lireAccueilDemandes } from "../demandes/lecture";
 import { TEXTES_DEMANDES } from "../demandes/textes-demandes";
@@ -243,6 +243,7 @@ function AccueilSimple({
   prochainVirement,
   declarations,
   pourDemarrer,
+  encartSurLeSite = null,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
@@ -258,6 +259,8 @@ function AccueilSimple({
   declarations: Awaited<ReturnType<typeof lireDeclarationsDe>>;
   /** « Pour démarrer » (DS-26) : les trois étapes, `null` en console (lecture seule, aucun lien). */
   pourDemarrer: readonly EtapeEtat[] | null;
+  /** « Votre page sur le site » : remonté juste après « À faire maintenant » (visible sans défiler à 390 px). */
+  encartSurLeSite?: React.ReactNode;
 }) {
   const base = contexte.base;
   const console_ = estConsole(contexte);
@@ -316,6 +319,8 @@ function AccueilSimple({
           </ul>
         </section>
       ) : null}
+
+      {encartSurLeSite}
 
       <section aria-labelledby="que-faire" className="mt-6">
         <h2 id="que-faire" className="font-serif text-[24px] font-medium">
@@ -593,6 +598,11 @@ export async function VueAccueil({
             prochainVirement={prochainVirement}
             declarations={declarations}
             pourDemarrer={pourDemarrer}
+            encartSurLeSite={
+              surLeSite && contexte.mode === "apporteur" ? (
+                <BlocSurLeSite base={base} niveau="h2" />
+              ) : null
+            }
           />
           {contexte.mode === "apporteur" ? (
             <EncartChallenge vue={encartChallenge} id={dossier.id} jeton={contexte.jeton} />
@@ -633,7 +643,7 @@ export async function VueAccueil({
               </ul>
             </section>
           ) : null}
-          {pagePossible || provisoireEnLigne || surLeSite ? (
+          {pagePossible || provisoireEnLigne ? (
             <section className="bg-paper border-border mt-6 rounded-2xl border p-4">
               <h2 className="font-serif text-[22px] font-medium">{TEXTES_PAGE.titre}</h2>
               {pagePossible ? (
@@ -650,7 +660,6 @@ export async function VueAccueil({
                   )}
                 </>
               ) : null}
-              {surLeSite && contexte.mode === "apporteur" ? <EncartSurLeSite base={base} /> : null}
               {provisoireEnLigne && contexte.mode === "apporteur" ? (
                 <p className="mt-2">
                   <a href={`${base}/ma-page/retirer`} className={LIEN}>
@@ -758,6 +767,11 @@ export async function VueAccueil({
               </>
             ) : null}
           </section>
+        ) : null}
+
+        {/* 1 bis. « Votre page sur le site » : juste après les alertes, seulement quand l'accord est proposable. */}
+        {surLeSite && contexte.mode === "apporteur" ? (
+          <BlocSurLeSite base={base} niveau="h2" />
         ) : null}
 
         {/* 2. Le héros : la seule action de l'accueil. */}
@@ -874,7 +888,7 @@ export async function VueAccueil({
         )}
 
         {/* 6 ter. Ma page web (lot 39) : un seul bloc, vers l'écran dédié. */}
-        {pagePossible || provisoireEnLigne || surLeSite ? (
+        {pagePossible || provisoireEnLigne ? (
           <section className="bg-paper border-border mt-6 rounded-2xl border p-4">
             <h2 className="font-serif text-[22px] font-medium">{TEXTES_PAGE.titre}</h2>
             {pagePossible ? (
@@ -891,7 +905,6 @@ export async function VueAccueil({
                 )}
               </>
             ) : null}
-            {surLeSite && contexte.mode === "apporteur" ? <EncartSurLeSite base={base} /> : null}
             {provisoireEnLigne && contexte.mode === "apporteur" ? (
               <p className="mt-2">
                 <a href={`${base}/ma-page/retirer`} className={LIEN}>
@@ -1030,9 +1043,16 @@ export async function VueAccueil({
         {...(departementsPageProvisoire ? { departementsPageProvisoire } : {})}
         dossier={publicDossier}
         etapeInitiale={etapeInitiale}
-        contrat={<ContratLisible texte={texte} />}
+        contrat={
+          choix.gabarit ? (
+            <ContratLisible texte={texte} tableauxAuClavier />
+          ) : (
+            <ContratLisible texte={texte} />
+          )
+        }
         empreinteLue={empreinteLue}
         {...(choix.gabarit ? { versionContrat: choix.version } : {})}
+        versionAffichee={choix.version}
         urlPdf={`/apporteur/dossier/${dossier.id}/${jeton}/contrat`}
       />
     </Coquille>

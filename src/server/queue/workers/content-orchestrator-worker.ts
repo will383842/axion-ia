@@ -59,6 +59,7 @@ import { creerPortsPlan365 } from "@/server/content-gen/plan-365/plan-365-io";
 import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { buildWeightedSequence } from "@/server/content-gen/scheduler/type-sequence";
+import { RESERVATION_PAR_CONTENU_USD } from "@/server/content-gen/chaine/journee";
 // Fix 2026-07-18 — resync des compteurs de campagne (failedCount/publishedCount).
 import { syncCampaignCounters } from "@/server/content-gen/campaigns/sync-counters";
 import {
@@ -377,6 +378,8 @@ async function createJobForSlot(opts: {
         inputPayload: {
           campaignName: campaign.name,
           slotIndex,
+          // Plafond de coût par contenu : garantit « au plus N × 3 $ » pour la campagne.
+          plafondJobUsd: RESERVATION_PAR_CONTENU_USD,
           // Pas de primaryKeyword forcé : le content-gen-worker sélectionne dans
           // le pool riche via selectKeyword (rotation atomique, filtré vertical).
           // `vertical` (= activité du slot) pilote KB + pain-matrix côté worker.

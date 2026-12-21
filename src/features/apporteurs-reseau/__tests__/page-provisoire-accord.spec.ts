@@ -9,15 +9,22 @@ const h = vi.hoisted(() => ({
   event: vi.fn(),
   app: vi.fn(),
   updMany: vi.fn(),
+  refusMaj: vi.fn(),
+  journal: vi.fn(),
+  transaction: vi.fn(),
 }));
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const prisma: Record<string, unknown> = {
     communeGeo: { findMany: h.communes },
     apporteurPageProvisoireAccord: { upsert: h.upsert, updateMany: h.updMany },
     consentEvent: { create: h.event },
     apporteurReseau: { findUnique: h.app },
-  },
-}));
+    teamPageRefus: { updateMany: h.refusMaj },
+    activityLog: { create: h.journal },
+    $transaction: (f: (tx: unknown) => Promise<unknown>) => h.transaction(f, prisma),
+  };
+  return { prisma };
+});
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: (e: string) => `hash:${e}` }));
 
@@ -37,6 +44,9 @@ beforeEach(() => {
   h.app.mockResolvedValue({ email: "marie@example.invalid" });
   h.upsert.mockResolvedValue({});
   h.event.mockResolvedValue({});
+  h.refusMaj.mockResolvedValue({ count: 0 });
+  h.journal.mockResolvedValue({});
+  h.transaction.mockImplementation((f: (tx: unknown) => Promise<unknown>, tx: unknown) => f(tx));
 });
 
 describe("lieu choisi à la signature", () => {
@@ -176,5 +186,57 @@ describe("preuve de l'accord", () => {
     await retirerAccordProvisoire("a1");
     expect(h.event).toHaveBeenCalledTimes(1);
     expect(h.event.mock.calls[0]![0].data.action).toBe("optout");
+  });
+});
+
+describe("un nouvel accord lève l'ancien refus de page", () => {
+  const lieu = {
+    ok: true as const,
+    departementCode: "38",
+    communeInsee: null,
+    afficherVille: false,
+  };
+  it("refus actif : l'accord le lève (annuleAt posée) et une ligne du journal le date", async () => {
+    h.refusMaj.mockResolvedValue({ count: 1 });
+    const t = new Date("2026-12-21T10:00:00Z");
+    await enregistrerAccordProvisoire({
+      apporteurId: "a1",
+      lieu,
+      ipHash: null,
+      userAgent: null,
+      maintenant: t,
+    });
+    expect(h.refusMaj).toHaveBeenCalledWith({
+      where: { apporteurId: "a1", annuleAt: null },
+      data: { annuleAt: t },
+    });
+    expect(h.journal).toHaveBeenCalledTimes(1);
+    expect(h.journal.mock.calls[0]![0].data).toMatchObject({
+      action: "apporteur.page_refus_leve_par_accord",
+      targetId: "a1",
+    });
+  });
+  it("aucun refus actif : aucune ligne de journal", async () => {
+    await enregistrerAccordProvisoire({ apporteurId: "a1", lieu, ipHash: null, userAgent: null });
+    expect(h.journal).not.toHaveBeenCalled();
+  });
+  it("accord, preuve, levée du refus et trace : une seule transaction", async () => {
+    h.refusMaj.mockResolvedValue({ count: 1 });
+    await enregistrerAccordProvisoire({ apporteurId: "a1", lieu, ipHash: null, userAgent: null });
+    expect(h.transaction).toHaveBeenCalledTimes(1);
+    expect(h.upsert).toHaveBeenCalledTimes(1);
+    expect(h.event).toHaveBeenCalledTimes(1);
+    expect(h.journal).toHaveBeenCalledTimes(1);
+  });
+  it("levée du refus en panne : l'erreur remonte (l'appelant la signale, l'écran ne promet rien)", async () => {
+    h.refusMaj.mockRejectedValue(Object.assign(new Error("x"), { code: "P2021" }));
+    await expect(
+      enregistrerAccordProvisoire({ apporteurId: "a1", lieu, ipHash: null, userAgent: null }),
+    ).rejects.toThrow();
+  });
+  it("retirer l'accord ne touche jamais au refus", async () => {
+    h.updMany.mockResolvedValue({ count: 1 });
+    await retirerAccordProvisoire("a1");
+    expect(h.refusMaj).not.toHaveBeenCalled();
   });
 });

@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 
 import { buildProductMetadata, truncateMetaDescription } from "@/lib/seo";
 
-import { AI_ACT, CHEMIN_FAQ, HUB, SLUG_AI_ACT } from "./contenu-2027";
+import { AI_ACT, CHEMIN_FAQ, HUB, SLUG_AI_ACT, THEMATIQUES } from "./contenu-2027";
 import { enBref, themeParSlug, type QuestionFaq2027 } from "./donnees-2027";
 
 const FLUX = "https://axion-ia.com/fr/faq/feed.xml";
@@ -57,5 +57,14 @@ export async function metaAiAct(): Promise<Metadata> {
     description: AI_ACT.descriptionMeta,
     ogImageAlt: AI_ACT.ogAlt,
     rssFeed: "/fr/faq/feed.xml",
+  });
+}
+
+export async function metaThematiques(): Promise<Metadata> {
+  return buildProductMetadata({
+    locale: "fr",
+    path: `${CHEMIN_FAQ}/par-thematique`,
+    title: THEMATIQUES.titreMeta,
+    description: THEMATIQUES.descriptionMeta,
   });
 }

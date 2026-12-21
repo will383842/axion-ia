@@ -242,3 +242,16 @@ export async function envoyerEtLire(
 export async function debordement(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 }
+
+export interface EtatAttribution {
+  affectations: number;
+  presentations: number;
+  presentationsToutes: number;
+  demandeLiee: boolean;
+}
+/** Ce que l'attribution a écrit pour une demande, un apporteur et un SIREN (comptes seulement). */
+export const etatAttribution = (arg: {
+  demandeId: string;
+  apporteurId: string;
+  siren: string;
+}): EtatAttribution => mondeDemandes<EtatAttribution>("attribution_etat", arg);

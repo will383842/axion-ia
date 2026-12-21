@@ -107,6 +107,12 @@ export const TACHES_SEO_PILOTAGE = [
   // P-gsc-5 : étalonnage de la part marque (classement officiel), À LA FIN (un ancien worker l'ignore).
   // Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`.
   "etalonnage-marque",
+  // V2-3 (K5) : motifs d'exclusion par jour et alertes, À LA FIN (un ancien worker l'ignore : tâche
+  // inconnue). Éteints par `SEO_MOTIFS_JOUR_ENABLED` ; l'alerte Telegram par `SEO_MOTIFS_ALERTE_ENABLED`.
+  "motifs-jour",
+  // V2-8 (K10) : propositions de correction par motif « À valider », À LA FIN (un ancien worker l'ignore :
+  // tâche inconnue). Éteintes par `SEO_PROPOSITIONS_MOTIFS_ENABLED`. N'écrivent que des lignes `m`.
+  "propositions-motifs",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -154,6 +160,8 @@ export type TacheInjectee = (deps: {
 export interface TachesInjectees {
   readonly propositions?: TacheInjectee;
   readonly mesureEffets?: TacheInjectee;
+  /** F158 : volumes de recherche, étape de `bing-releve` (éteinte par `BING_VOLUMES_ENABLED`). */
+  readonly volumesMotsCles?: TacheInjectee;
   /** Lot 22 : source « opportunités » de la file maj-articles (propositions seulement). */
   readonly propositionsMaj?: TacheInjectee;
   /** Maillage par lots tournants (R9) : plan, lecture de page, stockage d'état. Absent : « non branché ». */
@@ -334,8 +342,27 @@ export async function runSeoPilotageJob(
       // Deux interrupteurs : `CONTENT_PILOTAGE_SEO` (déjà vérifié) et `BING_RELEVE_ENABLED`, lu dans
       // la tâche AVANT la clé. Clé absente du conteneur worker : saut, motif fixe, sans appel.
       if (!lirePagesBing) return { issue: "saute", motif: "lecture_bing_non_branchee" };
-      const { tacheBingReleve } = await import("@/server/seo-pilotage/bing");
+      const { tacheBingReleve, MOTIF_CLE_ABSENTE } = await import("@/server/seo-pilotage/bing");
       const b = await tacheBingReleve({ prisma, lirePages: lirePagesBing });
+      // F158 : étape « volumes » après le relevé, sauf relevé éteint ou clé absente. Une erreur ici ne change pas
+      // l'issue du relevé ; motif fixe au journal, jamais l'erreur brute (la clé est dans l'URL).
+      // Deux interrupteurs : l'étape ne tourne pas si le relevé est éteint (ni si la clé manque).
+      if (
+        autres?.volumesMotsCles &&
+        !(
+          b.issue === "saute" &&
+          (b.motif === MOTIF_CLE_ABSENTE || b.motif === "bing_releve_eteint")
+        )
+      ) {
+        try {
+          const v = await autres.volumesMotsCles({ prisma });
+          if (v.issue === "saute") {
+            console.log(`[seo-pilotage-worker] volumes-mots-cles sauté : ${v.motif}`);
+          }
+        } catch {
+          console.error("[seo-pilotage-worker] volumes-mots-cles : échec de l'étape");
+        }
+      }
       // Des nombres et des motifs fixes seulement : jamais la clé, jamais une URL.
       if (b.issue === "saute") {
         console.log(`[seo-pilotage-worker] bing-releve sauté : ${b.motif}`);
@@ -675,6 +702,49 @@ export async function runSeoPilotageJob(
         return { issue: "saute", motif: b.motif };
       }
       console.log(`[seo-pilotage-worker] etalonnage-marque (${mode}) : ${b.etat}`);
+      return { issue: "fait", tache };
+    }
+    if (tache === "motifs-jour") {
+      // Interrupteur propre `SEO_MOTIFS_JOUR_ENABLED`, lu dans la tâche AVANT toute lecture.
+      const { motifsJourActif, tacheMotifsJour } =
+        await import("@/server/seo-pilotage/motifs/compte-jour");
+      if (!motifsJourActif()) return { issue: "saute", motif: "eteint" };
+      const { notify } = await import("@/server/notifications");
+      const b = await tacheMotifsJour({
+        prisma,
+        alerter: async (a) => {
+          const r = await notify({
+            category: "MONITORING_ALERT",
+            payload: { kind: "seo_motifs", details: { titre: a.titre, detail: a.detail } },
+            dedupKey: a.cle,
+          });
+          return Object.values(r.channels).includes("sent");
+        },
+      });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] motifs-jour sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse.
+      console.log(
+        `[seo-pilotage-worker] motifs-jour (${mode}) : ${b.codes} motif(s), ${b.adresses} adresse(s), alerte ${b.alerte}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "propositions-motifs") {
+      // Interrupteur propre `SEO_PROPOSITIONS_MOTIFS_ENABLED`, lu dans la tâche AVANT toute lecture.
+      const { propositionsMotifsActif, tachePropositionsMotifs } =
+        await import("@/server/seo-pilotage/propositions-motifs");
+      if (!propositionsMotifsActif()) return { issue: "saute", motif: "eteint" };
+      const b = await tachePropositionsMotifs({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] propositions-motifs sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse.
+      console.log(
+        `[seo-pilotage-worker] propositions-motifs (${mode}) : ${b.propositions} proposition(s), ${b.decisions} décision(s)`,
+      );
       return { issue: "fait", tache };
     }
     if (tache === "controle-images") {

@@ -7,13 +7,21 @@
  *   - le bloc d'ANCRAGE LOCAL (données économiques réelles de la ville) → dès qu'un
  *     `anchorVilleSlug` est présent (mode dégradé sans invention si pas de data).
  *
- * Rend `""` si le flag est OFF ⇒ les générateurs concaténent une chaîne vide ⇒
+ * Rend `""` si le flag est OFF (hors fiches du guide, qui suivent leur propre interrupteur) ⇒ les générateurs concaténent une chaîne vide ⇒
  * prompt (et hash) bit-à-bit identiques à l'actuel. À appendre APRÈS la persona/
  * brand-voice (jamais en remplacement — cf. plan, anti-perte directAnswer/Manon).
  */
 
-import type { ContentType, SearchIntent } from "../../../prisma/generated/client";
+import type {
+  CompanySize,
+  ContentType,
+  OrganisationType,
+  SearchIntent,
+} from "../../../prisma/generated/client";
+import { REALISATIONS } from "../realisations-concretes/donnees.generated";
+import { choisirSituations, serialiserSituations } from "../realisations-concretes/selection";
 import { guideConvictionActif } from "./brand/guide-conviction";
+import { MATRICE } from "./source-centrale";
 import { secteurDePage } from "./kb/correspondance-secteurs";
 import { escapeLlmInput } from "./shared/prompt-input-escape";
 import { getPublic, serialiserFichePublic } from "./kb/publics";
@@ -44,6 +52,12 @@ export interface Ph3AugmentationInput {
     readonly titre: string;
     readonly tache?: string;
   }>;
+  /** F149 — ciblage et sujet, pour choisir des situations types (interrupteur `CONTENU_SITUATIONS_V1`). */
+  readonly jobId?: string;
+  readonly targetAudienceSize?: CompanySize;
+  readonly targetAudienceOrganisation?: OrganisationType;
+  readonly primaryKeyword?: string;
+  readonly secondaryKeywords?: ReadonlyArray<string>;
 }
 
 const CONTENUS_RECENTS_MAX = 20;
@@ -53,8 +67,17 @@ const TITRE_RECENT_MAX = 160;
  * Construit le bloc d'augmentation à appendre au system prompt. Pur, déterministe,
  * 0 I/O réseau (lit des SSOT en mémoire). `""` si flag OFF ou rien à injecter.
  */
-export function buildPh3PromptAugmentation(input: Ph3AugmentationInput): string {
-  if (process.env.QUALITY_PROFILES_ENABLED !== "true") return "";
+export function buildPh3PromptAugmentation(
+  input: Ph3AugmentationInput,
+  options: { readonly inclureGuide?: boolean } = {},
+): string {
+  const inclureGuide = options.inclureGuide ?? true;
+  // F147 — les fiches public/secteur du guide ne dépendent que de `CONTENU_GUIDE_CONVICTION_V1`.
+  // `QUALITY_PROFILES_ENABLED` ne garde que son rôle d'origine : douleur sectorielle + ancrage local.
+  if (process.env.QUALITY_PROFILES_ENABLED !== "true") {
+    const seul = inclureGuide ? blocGuideConviction(input) : [];
+    return seul.length > 0 ? `\n\n${seul.join("\n\n")}` : "";
+  }
 
   const profile = resolveQualityProfile(input.contentType, input.targetSearchIntent);
   const parts: string[] = [];
@@ -83,7 +106,7 @@ export function buildPh3PromptAugmentation(input: Ph3AugmentationInput): string 
 
   // 3. Guide de conviction (derrière `CONTENU_GUIDE_CONVICTION_V1`, allumé en production) :
   //    voir `blocGuideConviction`. Interrupteur éteint : rien n'est ajouté.
-  parts.push(...blocGuideConviction(input));
+  if (inclureGuide) parts.push(...blocGuideConviction(input));
 
   return parts.length > 0 ? `\n\n${parts.join("\n\n")}` : "";
 }
@@ -111,6 +134,8 @@ export function blocGuideConviction(input: Ph3AugmentationInput): string[] {
     const ficheSecteur = serialiserFicheSecteur(secteur);
     if (ficheSecteur) parts.push(ficheSecteur);
   }
+  const situations = blocSituations(input);
+  if (situations) parts.push(situations);
   const recents = (input.contenusRecentsSecteur ?? []).slice(0, CONTENUS_RECENTS_MAX);
   if (recents.length > 0) {
     const lignes = recents.map((c) => {
@@ -127,4 +152,33 @@ export function blocGuideConviction(input: Ph3AugmentationInput): string[] {
     );
   }
   return parts;
+}
+
+/** Drapeau `CONTENU_SITUATIONS_V1` (lu à l'appel, éteint par défaut) : les situations concrètes sont-elles servies ? */
+export function situationsActives(): boolean {
+  return process.env.CONTENU_SITUATIONS_V1 === "true";
+}
+
+/**
+ * F149 — exemples types de situations concrètes (catalogue Axion-IA.com), choisis sans aléa selon
+ * le secteur, la taille, l'organisation et le sujet. `""` si `CONTENU_SITUATIONS_V1` n'est pas
+ * « true » ou si le type de contenu n'en reçoit pas. Appelé depuis `blocGuideConviction` seulement.
+ */
+export function blocSituations(input: Ph3AugmentationInput): string {
+  if (!situationsActives()) return "";
+  if (!MATRICE[input.contentType]?.situations) return "";
+  const sujet = [input.primaryKeyword, ...(input.secondaryKeywords ?? [])]
+    .filter(Boolean)
+    .join(" ");
+  return serialiserSituations(
+    choisirSituations(REALISATIONS, {
+      secteur: resoudreSecteurFiche(input.targetSecteur),
+      ...(input.targetAudienceSize ? { taille: input.targetAudienceSize } : {}),
+      ...(input.targetAudienceOrganisation
+        ? { organisation: input.targetAudienceOrganisation }
+        : {}),
+      sujet,
+      graine: input.jobId ?? "",
+    }),
+  );
 }
