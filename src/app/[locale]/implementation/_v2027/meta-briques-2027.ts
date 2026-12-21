@@ -23,7 +23,7 @@ export async function metaBrique2027(slug: ImplementationSlug): Promise<Metadata
     title: cat.fr.metaSeo.title,
     description: cat.fr.metaSeo.description,
     alternates: { fr: cat.pathFr, en: cat.pathEn },
-    ...partageCarte("implementation-ia", SITE_URL),
+    ...partageCarte("audit-ia", SITE_URL),
   });
 }
 

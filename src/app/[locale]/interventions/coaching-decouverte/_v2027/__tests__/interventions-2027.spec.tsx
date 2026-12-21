@@ -90,6 +90,9 @@ describe.each(TOUTES)("page $nom", ({ html }) => {
     expect(html).not.toMatch(/"@type":"(?:Offer|AggregateRating)"/);
     if (/"@type":"HowTo"/.test(html)) expect(html).toContain('class="iv-tl"');
   });
+  it("aucun ImageObject : la page n'affiche pas ces photos", () => {
+    expect(html).not.toContain('"@type":"ImageObject"');
+  });
   it("tous les liens du corps existent", () => {
     for (const h of new Set(hrefs(html))) {
       expect(lienResolu(h.replace(/^\/fr/, "") || "/"), h).toBe(true);

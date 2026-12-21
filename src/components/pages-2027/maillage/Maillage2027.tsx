@@ -189,7 +189,12 @@ export function Actions2027({
             {actions.map((a) => (
               <li key={a.href}>
                 <span className="p27-mail-nom">{a.nom}</span>
-                <Link className="p27-btn" href={a.href} prefetch={false}>
+                <Link
+                  className="p27-btn"
+                  href={a.href}
+                  prefetch={false}
+                  aria-label={`${a.libelle} : ${a.nom}`}
+                >
                   {a.libelle}
                 </Link>
               </li>

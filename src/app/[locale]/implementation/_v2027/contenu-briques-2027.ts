@@ -720,7 +720,7 @@ export const FAQ_TECHNO: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Quand a-t-on besoin de structurer ses données avant une implémentation IA ?",
-    r: "Quand vos données sont non structurées (PDF, emails, notes libres) ou dispersées dans plusieurs systèmes sans API commune. La structuration préalable réduit le coût des modèles IA de 40-60 % et améliore la qualité des résultats. Si vos données sont déjà en base SQL ou exposent une API, on peut aller directement à l'implémentation.",
+    r: "Quand vos données sont non structurées (PDF, emails, notes libres) ou dispersées dans plusieurs systèmes sans API commune. La structuration préalable améliore la qualité des résultats. Si vos données sont déjà en base SQL ou exposent une API, on peut aller directement à l'implémentation.",
   },
   {
     q: "Vaut-il mieux partir sur du no-code ou du code custom pour une IA ?",

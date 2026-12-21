@@ -173,8 +173,8 @@ export function CorpsStack2027() {
             Voir nos formations
           </Link>{" "}
           ·{" "}
-          <Link className="ac-lien" href="/fr/audit/tpe-1-jour" prefetch={false}>
-            Auditer les outils que vous utilisez déjà
+          <Link className="ac-lien" href="/fr/journee-ia" prefetch={false}>
+            Voir la Journée IA
           </Link>
         </p>
       </Section>
