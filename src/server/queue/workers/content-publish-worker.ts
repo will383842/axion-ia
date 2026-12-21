@@ -142,6 +142,7 @@ import {
   refreshRenommeLeSlug,
   resolveNewArticleSlug,
   slugAsciiArticle,
+  slugNouvelArticle,
 } from "@/server/content-gen/lib/new-article-slug";
 import { resolveCategoryIdForSector } from "@/server/content-gen/lib/category-mapper";
 // SSOT slug-history 2026-06-25 — toute mutation de slug (publish ET refresh)
@@ -1184,9 +1185,14 @@ async function executePublishPipeline(
   // celui préservé. Déterministe → calculé hors transaction pour que tout le
   // downstream (revalidate, IndexNow, logs) utilise le NOUVEAU slug.
   const refreshSlugChanged = refreshRenommeLeSlug(refreshPreservedSlug, regeneratedSlug);
-  const slugCandidate = refreshSlugChanged
-    ? regeneratedSlug
-    : (refreshPreservedSlug ?? regeneratedSlug);
+  // NOUVEL article seulement (ni refresh ni relance sur un article déjà créé) : slug du mot-clé
+  // (`slugSeo`), repli sur le slug du générateur. Le chemin refresh reste strictement inchangé.
+  const slugCandidate =
+    !refreshArticleId && !existingArticle
+      ? slugNouvelArticle(primaryKeyword, output.slug, title, `article-${cgJob.id.slice(0, 8)}`)
+      : refreshSlugChanged
+        ? regeneratedSlug
+        : (refreshPreservedSlug ?? regeneratedSlug);
   // Slug déjà pris (2026-09-26) — NOUVEL article uniquement : le sujet est déjà
   // couvert, on REFUSE de publier au lieu de suffixer -2, -3 (cf.
   // new-article-slug.ts : les suffixes publiaient de vrais doublons). Le chemin
