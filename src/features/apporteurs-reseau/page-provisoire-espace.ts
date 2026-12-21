@@ -25,6 +25,24 @@ export async function pageProvisoireEnLigne(apporteurId: string): Promise<boolea
 }
 
 /**
+ * L'adresse (slug) de la page provisoire de cette personne si elle est en ligne, sinon `null`. Même lecture que
+ * `pageProvisoireEnLigne` : sert à dire « votre page est en ligne » avec son lien, seulement quand c'est vrai.
+ */
+export async function slugPageProvisoireEnLigne(apporteurId: string): Promise<string | null> {
+  try {
+    const m = await prisma.teamMember.findUnique({
+      where: { apporteurReseauId: apporteurId },
+      select: { slug: true, status: true, provisoireEnLigneAt: true },
+    });
+    return m && STATUTS_PARCOURS_PROVISOIRE.has(m.status) && m.provisoireEnLigneAt !== null
+      ? m.slug
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * « Ma page sur le site » est-elle proposable depuis l'espace ? Oui seulement si `equipe.accord_provisoire_signature`
  * est allumé, si la personne n'a pas déjà un accord actif, si aucune fiche n'est liée à son dossier (une fiche
  * existante, en ligne ou retirée, ne se recrée pas) et si le dossier n'est pas en préavis, résilié, effacé ou retiré
