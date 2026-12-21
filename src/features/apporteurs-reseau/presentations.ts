@@ -300,6 +300,11 @@ export const MESSAGE_DATE_NOUVEAU_CONTACT = "Indiquez la date du nouveau contact
  * Refus NEUTRE (coordonnées de l'apporteur ou entreprise de l'apporteur) : il ne dit pas lequel des deux, et il
  * n'invite pas à retaper : il renvoie vers Axion-IA.com (recette lot 2, D6).
  */
+/** Console : l'équipe sait lequel des deux refus s'est produit (l'apporteur, lui, ne reçoit que le message neutre). */
+export const MESSAGE_EQUIPE_COORDONNEES_APPORTEUR =
+  "Refusée : l'e-mail ou le téléphone de la personne est celui de l'apporteur lui-même.";
+export const MESSAGE_EQUIPE_ENTREPRISE_APPORTEUR =
+  "Refusée : cette entreprise est celle de l'apporteur (SIREN de sa fiche, ou un autre de ses établissements).";
 export const MESSAGE_COORDONNEES_APPORTEUR =
   "Nous ne pouvons pas enregistrer cette déclaration telle quelle. Inutile de la retaper : écrivez-nous à contact@axion-ia.com (Axion-IA.com), nous la regarderons avec vous.";
 
@@ -461,7 +466,14 @@ export async function creerPresentation(
       /** Entreprise déjà prise en charge par la Société : la déclaration est en file, ou la file est pleine. */
       attente?: "en_attente" | "file_complete";
     }
-  | { ok: false; message: string; etatRegistre?: EtatRegistre; refus?: MotifRefusApporteur }
+  | {
+      ok: false;
+      message: string;
+      /** Console seulement : le motif précis d'un refus neutre (jamais rendu à l'apporteur ni à l'entreprise). */
+      messageEquipe?: string;
+      etatRegistre?: EtatRegistre;
+      refus?: MotifRefusApporteur;
+    }
 > {
   const maintenant = maintenantImpose ?? new Date();
   const siret = s.siret.replace(/\s+/g, "");
@@ -499,12 +511,22 @@ export async function creerPresentation(
   // Anti-abus (2026-12) : on ne présente pas l'apporteur lui-même. E-mail (minuscules) ou téléphone
   // (forme normalisée) de la personne identiques à ceux de l'apporteur : refus, avant toute écriture.
   if (estCoordonneeDeLApporteur(s, apporteur)) {
-    return { ok: false, message: MESSAGE_COORDONNEES_APPORTEUR, refus: "coordonnees_apporteur" };
+    return {
+      ok: false,
+      message: MESSAGE_COORDONNEES_APPORTEUR,
+      messageEquipe: MESSAGE_EQUIPE_COORDONNEES_APPORTEUR,
+      refus: "coordonnees_apporteur",
+    };
   }
   // Même sortie, même message neutre : l'entreprise présentée est celle de l'apporteur (SIREN de sa fiche,
   // SIRET d'un autre établissement compris). Avant toute écriture et toute lecture du registre.
   if (estEntrepriseDeLApporteur(apporteur, siret)) {
-    return { ok: false, message: MESSAGE_COORDONNEES_APPORTEUR, refus: "coordonnees_apporteur" };
+    return {
+      ok: false,
+      message: MESSAGE_COORDONNEES_APPORTEUR,
+      messageEquipe: MESSAGE_EQUIPE_ENTREPRISE_APPORTEUR,
+      refus: "coordonnees_apporteur",
+    };
   }
   // Une seule lecture du registre public par création (plan T2) : nom si champ vide, ville, état.
   let nomRegistre = "";

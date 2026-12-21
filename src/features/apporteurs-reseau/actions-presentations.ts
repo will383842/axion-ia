@@ -128,7 +128,7 @@ export async function creerPresentationAction(
       dateEchange: texte(fd, "dateEchange") || null,
       // Pas de date de réception : la déclaration est horodatée par le serveur (art. 3.4).
     });
-    if (!r.ok) return { etat: "erreur", message: r.message };
+    if (!r.ok) return { etat: "erreur", message: r.messageEquipe ?? r.message };
     rafraichir();
     if (r.attente === "file_complete")
       return {
