@@ -1,0 +1,68 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+import { avecTextesFondateur, TEXTES_PHOTOS_FONDATEUR } from "../textes-photos-fondateur";
+import { LIENS_FICHES_FONDATEUR, PORTRAITS_STABLES } from "../../photos-fondateur-pages";
+
+const entrees = Object.entries(TEXTES_PHOTOS_FONDATEUR);
+const pub = (rel: string) => path.join(process.cwd(), "public", rel);
+
+describe("textes des fiches photos du fondateur", () => {
+  it("couvre les 7 fiches historiques", () => expect(entrees).toHaveLength(7));
+
+  it.each(entrees)("%s : nommé et signé, sans mot interdit", (_slug, t) => {
+    for (const v of Object.values(t)) {
+      expect(v).not.toMatch(/!|générée? par IA|réseau|Grenoble|freelance/i);
+    }
+    for (const v of [
+      t.metaTitle,
+      t.metaDescription,
+      t.ogDescription,
+      t.alt,
+      t.caption,
+      t.description,
+    ])
+      expect(v).toContain("Williams Jullin");
+    for (const v of [t.metaTitle, t.metaDescription, t.description])
+      expect(v).toContain("Axion-IA.com");
+    expect(t.metaDescription.length).toBeLessThanOrEqual(200);
+  });
+
+  it("chaque champ est unique d'une photo à l'autre", () => {
+    for (const champ of [
+      "title",
+      "metaTitle",
+      "metaDescription",
+      "alt",
+      "caption",
+      "description",
+    ] as const) {
+      const vals = entrees.map(([, t]) => t[champ]);
+      expect(new Set(vals).size).toBe(vals.length);
+    }
+  });
+
+  it("remplace les textes d'une fiche connue, laisse les autres", () => {
+    const base = {
+      title: "a",
+      alt: "a",
+      caption: null,
+      description: null,
+      metaTitle: null,
+      metaDescription: null,
+      ogTitle: null,
+      ogDescription: null,
+    };
+    const [slug, t] = entrees[0]!;
+    expect(avecTextesFondateur({ ...base, slug }).alt).toBe(t.alt);
+    expect(avecTextesFondateur({ ...base, slug: "autre" }).alt).toBe("a");
+  });
+
+  it("les fichiers affichés existent", () => {
+    for (const l of LIENS_FICHES_FONDATEUR) expect(existsSync(pub(l.vignette))).toBe(true);
+    for (const p of PORTRAITS_STABLES) expect(existsSync(pub(p.src))).toBe(true);
+    expect(PORTRAITS_STABLES).toHaveLength(7);
+  });
+});

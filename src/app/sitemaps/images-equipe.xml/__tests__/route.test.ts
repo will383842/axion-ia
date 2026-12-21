@@ -192,7 +192,14 @@ describe("GET /sitemaps/images-equipe.xml", () => {
     expect(xml).toContain(
       `<image:loc>${SITE_URL}/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif</image:loc>`,
     );
-    expect(xml).not.toContain("home-founder-william");
+    // Décision du 22/12/2026 : le portrait « home » et les portraits 10 à 15 sont annoncés avec la fiche.
+    expect(xml).toContain(
+      `<image:loc>${SITE_URL}/illustrations/home-founder-william.avif</image:loc>`,
+    );
+    for (const n of [10, 11, 12, 13, 14, 15])
+      expect(xml).toContain(
+        `/illustrations/equipe-fondateur/williams-jullin-portrait-${n}-400.avif`,
+      );
   });
 
   it("base du build (stub) : Williams seul, sans appeler la base", async () => {

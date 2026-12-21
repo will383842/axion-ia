@@ -31,6 +31,7 @@ import {
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { cleanImageTitle } from "@/server/image-bank/utils/title";
+import { avecTextesFondateur } from "@/content/galerie/textes-photos-fondateur";
 import { ficheFinie } from "@/server/image-bank/utils/finitions";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { CONTEXTE_MODULE_FR } from "../hub-contenu";
@@ -81,7 +82,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const lue = filet && ligne ? { ...ligne, slug } : ligne;
   // Montants retirés à l'affichage (filet de lecture, rien n'est écrit en base).
   // G9-9 : textes coupés en base, finis à l'affichage (après le retrait des prix).
-  const tr = lue ? ficheFinie(ficheSansPrix(lue)) : lue;
+  const tr = lue ? ficheFinie(avecTextesFondateur(ficheSansPrix(lue))) : lue;
   if (!tr || !tr.image) return { robots: { index: false } };
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
@@ -207,7 +208,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   );
   // G9-3 : fiche trouvée par son ancien slug => les URL gardent le slug demandé.
   const lue = filet && ligne ? { ...ligne, slug } : ligne;
-  const tr = lue ? ficheFinie(ficheSansPrix(lue)) : lue;
+  const tr = lue ? ficheFinie(avecTextesFondateur(ficheSansPrix(lue))) : lue;
 
   if (!tr || !tr.image) notFound();
   const image = tr.image;
@@ -452,9 +453,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         }
         attribution={attribution}
         licence={logo || reservee ? "Tous droits réservés" : `${licenseLabel}, avec crédit`}
-        licenceHref={
-          logo || reservee ? undefined : "https://creativecommons.org/licenses/by/4.0/"
-        }
+        licenceHref={logo || reservee ? undefined : "https://creativecommons.org/licenses/by/4.0/"}
         telechargerJpeg={dlJpeg}
         telechargerWebp={dlWebp}
         details={details}
