@@ -4,7 +4,7 @@
 // Contraintes de la fiche HUB-1 :
 //   • composant SERVEUR (aucun état, aucune interaction, zéro JS client) ;
 //   • photo Unsplash créditée si l'article en a une (F122), sinon illustration de rubrique
-//     (verte), via next/image, largeur + hauteur FIXES (640×400, cadre `aspect-[16/10]`)
+//     (verte), via next/image, largeur + hauteur FIXES (640×360, cadre `aspect-video`)
 //     → CLS = 0 ;
 //   • la première carte de la page est rendue en `priority`, toutes les autres
 //     en `lazy` ;
@@ -127,12 +127,12 @@ export function BlogArticleCard({
         <div
           className={cn(
             "bg-sand relative w-full shrink-0 overflow-hidden",
-            isSide && "aspect-[16/10] lg:aspect-[4/3] lg:w-2/5",
-            !isSide && "aspect-[16/10]",
+            "aspect-video",
+            isSide && "lg:w-2/5",
           )}
         >
           {photo ? (
-            // Photo servie depuis l'URL Unsplash (largeur adaptée) : cadre 16/10 réservé, CLS = 0.
+            // Photo servie depuis l'URL Unsplash (largeur adaptée) : cadre 16/9 réservé, CLS = 0.
             <Image
               src={photoUnsplash ? urlUnsplashLargeur(photo, 800) : photo}
               alt={altImagePourLocale(
@@ -141,7 +141,7 @@ export function BlogArticleCard({
                 locale === "en" ? "en" : "fr",
               )}
               width={640}
-              height={400}
+              height={360}
               unoptimized={photoUnsplash}
               priority={priority}
               loading={priority ? "eager" : "lazy"}
@@ -154,12 +154,12 @@ export function BlogArticleCard({
               src={urlIllustrationArticle(post.categorySlug)}
               alt={altIllustrationArticle(categoryLabel)}
               width={640}
-              height={400}
+              height={360}
               unoptimized
               priority={priority}
               loading={priority ? "eager" : "lazy"}
               sizes={imageSizes}
-              className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+              className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
             />
           )}
         </div>
