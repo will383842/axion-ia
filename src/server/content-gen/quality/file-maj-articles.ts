@@ -13,6 +13,7 @@
  * Module PUR : toutes les dépendances sont injectées (aucune base, aucun réseau, aucun Claude).
  */
 
+import { LONGUEUR_TITRE } from "../shared/titre-unique";
 import { detecterInterdits, normaliserPourControle } from "@/lib/contenu/interdits-publication";
 import type { DossierPreuves } from "../fact-check/verificateur-deux-phases";
 import {
@@ -78,8 +79,8 @@ export const FAQ_MAX_MAJ = 8;
 export const MOTS_MIN_MAJ = 1100;
 /** Longueur demandée au rédacteur (la porte qualité garde MOTS_MIN_MAJ : aucun contrôle affaibli). */
 export const MOTS_MIN_CONSIGNE_MAJ = 1300;
-export const META_TITRE_MAX_SANS_MARQUE = 49;
-export const META_TITRE_MIN = 30;
+export const META_TITRE_MAX_SANS_MARQUE = LONGUEUR_TITRE.metaTitle.max;
+export const META_TITRE_MIN = LONGUEUR_TITRE.metaTitle.min;
 export const META_DESCRIPTION_MIN = 140;
 export const META_DESCRIPTION_MAX = 160;
 export const PLAFOND_CAMPAGNE_USD = 30;

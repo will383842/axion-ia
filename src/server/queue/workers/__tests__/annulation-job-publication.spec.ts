@@ -180,10 +180,10 @@ function revue(opts: {
       contentType: "blog_from_title",
       factCheckScore: null,
       outputJsonRaw: {
-        title: "Titre",
+        title: "Le coût d'une formation IA expliqué aux dirigeants",
         slug: "titre",
         body: "x",
-        metaTitle: "Le coût d'une formation IA expliqué aux dirigeants",
+        metaTitle: "Coût d'une formation IA : le vrai budget",
         metaDescription:
           "Combien coûte une formation à l'IA pour une entreprise, ce qui change le prix et comment comparer les offres avant de décider pour votre équipe.",
         bodyHtml:
@@ -415,7 +415,7 @@ describe("publication d'un job annulé", { timeout: 30_000 }, () => {
   });
 
   describe("porte qualité allumée : intention déclarée puis rendue", () => {
-    const CLE = "titre";
+    const CLE = "cout dirigeant explique formation ia";
     const RESERVATION = { requeteNormalisee: CLE, etat: "reservee", source: "porte:cg-1" };
     beforeEach(() => {
       vi.stubEnv("CONTENT_PORTE_QUALITE", "true");
@@ -442,7 +442,9 @@ describe("publication d'un job annulé", { timeout: 30_000 }, () => {
         .fn()
         .mockResolvedValue({ action: "retenir", code: "porte_b13", raison: "r" });
       await lancer(porte);
-      expect((porte.mock.calls[0] as unknown[])[2]).toMatchObject({ primaryKeyword: "Titre" });
+      expect((porte.mock.calls[0] as unknown[])[2]).toMatchObject({
+        primaryKeyword: "Le coût d'une formation IA expliqué aux dirigeants",
+      });
       expect(intentionMaj).toHaveBeenNthCalledWith(1, {
         where: { requeteNormalisee: CLE, etat: "libre" },
         data: { etat: "reservee", source: "porte:cg-1" },

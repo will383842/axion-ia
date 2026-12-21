@@ -138,6 +138,7 @@ import {
   refreshRenommeLeSlug,
   resolveNewArticleSlug,
   slugAsciiArticle,
+  slugNouvelArticle,
 } from "@/server/content-gen/lib/new-article-slug";
 import { resolveCategoryIdForSector } from "@/server/content-gen/lib/category-mapper";
 // SSOT slug-history 2026-06-25 — toute mutation de slug (publish ET refresh)
@@ -948,7 +949,9 @@ async function executePublishPipeline(
     : await lireMetasPrises(
         {
           titres: [metasBrutes.title],
-          metaTitres: [metasBrutes.metaTitle, titreEnMetaTitre(metasBrutes.title)],
+          metaTitres: [metasBrutes.metaTitle, titreEnMetaTitre(metasBrutes.title) ?? ""].filter(
+            (m) => m !== "",
+          ),
           metaDescriptions: [
             metasBrutes.metaDescription,
             couperMetaDescription(metasBrutes.directAnswer ?? "", 160),
@@ -961,7 +964,11 @@ async function executePublishPipeline(
     metasPrises ?? { titres: new Set(), metaTitres: new Set(), metaDescriptions: new Set() },
   );
   const { title, metaTitle, metaDescription } = metas;
-  if (metas.corrections.length > 0 || metas.restes.length > 0) {
+  if (
+    metas.corrections.length > 0 ||
+    metas.restes.length > 0 ||
+    metas.defautsMetaTitre.length > 0
+  ) {
     await logStep(
       cgJob.id,
       "validation",
@@ -969,6 +976,7 @@ async function executePublishPipeline(
       {
         metas_corrections: metas.corrections,
         metas_restes: metas.restes,
+        metas_defauts_meta_titre: metas.defautsMetaTitre,
       },
     );
   }
@@ -1184,9 +1192,14 @@ async function executePublishPipeline(
   // celui préservé. Déterministe → calculé hors transaction pour que tout le
   // downstream (revalidate, IndexNow, logs) utilise le NOUVEAU slug.
   const refreshSlugChanged = refreshRenommeLeSlug(refreshPreservedSlug, regeneratedSlug);
-  const slugCandidate = refreshSlugChanged
-    ? regeneratedSlug
-    : (refreshPreservedSlug ?? regeneratedSlug);
+  // NOUVEL article seulement (ni refresh ni relance sur un article déjà créé) : slug du mot-clé
+  // (`slugSeo`), repli sur le slug du générateur. Le chemin refresh reste strictement inchangé.
+  const slugCandidate =
+    !refreshArticleId && !existingArticle
+      ? slugNouvelArticle(primaryKeyword, output.slug, title, `article-${cgJob.id.slice(0, 8)}`)
+      : refreshSlugChanged
+        ? regeneratedSlug
+        : (refreshPreservedSlug ?? regeneratedSlug);
   // Slug déjà pris (2026-09-26) — NOUVEL article uniquement : le sujet est déjà
   // couvert, on REFUSE de publier au lieu de suffixer -2, -3 (cf.
   // new-article-slug.ts : les suffixes publiaient de vrais doublons). Le chemin
@@ -2024,7 +2037,7 @@ async function executePublishPipeline(
           // Rafraîchissement : un bodyText vide écrase l'ancien (sinon le rattrapage
           // vectoriserait l'ancien texte alors que la publication a vu le nouveau HTML).
           bodyText: bodyText || null,
-          metaTitle,
+          metaTitle: metaTitle || null,
           ...(metaDescription ? { metaDescription } : {}),
           // Chapô : rempli depuis la meta-description si vide (audit B, 2026-11-26).
           ...(metaDescription && !isNews && !refreshExcerptExistant
@@ -2041,7 +2054,7 @@ async function executePublishPipeline(
           slug: slugCandidate,
           body: bodyHtmlForPersist,
           ...(bodyText ? { bodyText } : {}),
-          metaTitle,
+          metaTitle: metaTitle || null,
           ...(metaDescription ? { metaDescription } : {}),
           // Chapô : sans lui la page n'affiche aucun résumé sous le titre. On part de la
           // meta-description (pas de la réponse directe, déjà dans « Réponse rapide »).

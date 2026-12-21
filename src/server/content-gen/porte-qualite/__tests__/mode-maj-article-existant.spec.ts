@@ -15,7 +15,7 @@ import type { MotifRefus, VerdictPorte } from "../types";
 import { corpsValide, mots, REPONSE_DIRECTE } from "./fixtures";
 
 const ON = { [DRAPEAU_POINT_FINAL]: "true" };
-const TITRE = "Comment démarrer avec l'IA dans une PME";
+const TITRE = "Démarrer avec l'IA dans une PME : les 4 premières étapes";
 const sansH1 = (h: string) => h.replace(/<h1\b[^>]*>[\s\S]*?<\/h1>\s*/i, "");
 const sansApports = (h: string) => h.replace(/<!--\/?apport[^>]*-->/g, "");
 

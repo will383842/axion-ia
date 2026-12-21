@@ -11,7 +11,8 @@ import { evaluerPorte } from "../porte";
 import { contexteValide, corpsValide, REPONSE_DIRECTE } from "./fixtures";
 
 const sortie = {
-  title: "Comment démarrer avec l'IA dans une PME",
+  title: "Démarrer avec l'IA dans une PME : les 4 premières étapes",
+  metaTitle: "Démarrer avec l'IA dans une PME en 4 étapes",
   // Chapô rendu sous le H1 (le gabarit le pose égal à la méta-description) : 20 mots au moins.
   metaDescription:
     "Les premières étapes concrètes pour un dirigeant de PME qui veut démarrer avec l'IA sans se tromper, choisir un premier usage utile et mesurer le gain.",

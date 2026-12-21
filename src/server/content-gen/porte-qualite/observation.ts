@@ -70,6 +70,7 @@ export function contenuDepuisSortie(
   return {
     contentType,
     titre,
+    motCle: texte(s.primaryKeyword) ?? undefined,
     metaDescription: texte(s.metaDescription),
     corpsHtml,
     // Le générateur interdit le H1 dans le corps : le gabarit de la page le rend (titre, chapô,
@@ -95,6 +96,7 @@ function champsSupplementaires(s: Record<string, unknown>): Record<string, strin
     if (t) out[k] = t;
   };
   poser("metaTitle", s.metaTitle);
+  poser("metaTitleRejet", s.metaTitleRejet);
   poser("slug", s.slug);
   poser("heroImageAlt", s.heroImageAlt);
   poser("faq", texteFaq(s.faq));

@@ -81,7 +81,7 @@ afterEach(() => {
 describe("blog_from_rss : drapeau éteint = générateur d'avant", () => {
   it("aucune consigne ajoutée, aucune retouche, pas de passe de plus faute d'apports", async () => {
     delete process.env.CONTENT_PORTE_QUALITE;
-    const metaTitle = "**IA générative : ce que change la nouvelle règle européenne**";
+    const metaTitle = "**IA en PME : ce que change la règle UE**";
     routerGenerate.mockResolvedValue(
       reponseModele({ metaTitle, bodyHtml: corps(`<p>${mots(30)}</p>`, "") }),
     );
@@ -95,18 +95,16 @@ describe("blog_from_rss : drapeau éteint = générateur d'avant", () => {
 });
 
 describe("blog_from_rss : sortie conforme à la porte à la source", () => {
-  it("metaTitle de 53 car. avec ** et corps qui commence par « En bref » : corrigés, ni B07, ni B11, ni B11c", async () => {
+  it("metaTitle valide avec ** et corps qui commence par « En bref » : corrigés, ni B07, ni B11, ni B11c", async () => {
     routerGenerate.mockResolvedValue(
       reponseModele({
-        metaTitle: "**IA générative : ce que change la nouvelle règle européenne**",
+        metaTitle: "**IA en PME : ce que change la règle de l'UE**",
         bodyHtml: corps("<p>En bref</p>", APPORT_A + APPORT_C),
       }),
     );
     const sortie = await blogFromRssGenerator.generate(input);
 
-    expect(sortie.metaTitle.length).toBeGreaterThanOrEqual(40);
-    expect(sortie.metaTitle.length).toBeLessThanOrEqual(49);
-    expect(sortie.metaTitle).not.toMatch(/\*|…/);
+    expect(sortie.metaTitle).toBe("IA en PME : ce que change la règle de l'UE");
     const premier = /<p\b[^>]*>([\s\S]*?)<\/p>/i.exec(sortie.bodyHtml);
     expect(sortie.bodyHtml.trimStart().startsWith("<p>")).toBe(true);
     expect((premier?.[1] ?? "").split(/\s+/).length).toBeGreaterThanOrEqual(20);
@@ -119,6 +117,23 @@ describe("blog_from_rss : sortie conforme à la porte à la source", () => {
     expect(ids).not.toContain("B07");
     expect(ids).not.toContain("B11");
     expect(ids).not.toContain("B11c");
+  });
+
+  it("metaTitle de 58 car. : jamais coupé, Markdown retiré ; B11 le retient avec un motif lisible", async () => {
+    const long = "IA générative : ce que change la nouvelle règle européenne";
+    routerGenerate.mockResolvedValue(
+      reponseModele({
+        metaTitle: `**${long}**`,
+        bodyHtml: corps("<p>En bref</p>", APPORT_A + APPORT_C),
+      }),
+    );
+    const sortie = await blogFromRssGenerator.generate(input);
+    expect(sortie.metaTitle).toBe(long);
+    const { echecs } = evaluerTexteABlanc({
+      ...base,
+      sortie: sortie as unknown as Record<string, unknown>,
+    });
+    expect(echecs.map((e) => e.id)).toContain("B11");
   });
 
   it("aucun apport aux deux passes : la 2e passe le demande, coût et nombre de passes inchangés", async () => {

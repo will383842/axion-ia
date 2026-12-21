@@ -29,6 +29,7 @@
  * publication via le helper exporté `enrichOutputWithNewsArticleJsonLd`.
  */
 
+import { REGLE_TITRES_PROMPT, decrireDefautsTitres, verifierH1 } from "../shared/titre-unique";
 import { taillePourPrompt } from "@/server/content-gen/brand/positionnement";
 import {
   buildNewsArticleJsonLd,
@@ -89,6 +90,15 @@ const MAX_QUALITY_ITERATIONS = 2;
 const BUDGET_CAP_USD = 0.1;
 
 /** Les deux H2 fixes de toute actualité (R1). Leur absence passe par la boucle qualité. */
+/**
+ * metaTitle d'une actualité, jamais coupé : le titre normalisé, ou à défaut celui du modèle sans
+ * Markdown, tel quel (B11 le retient avec un motif lisible).
+ */
+function metaTitreActualite(metaTitle: string | undefined, title: string | undefined): string {
+  const r = normaliserMetaTitreActualite(metaTitle ?? "", title ?? "");
+  return r.metaTitle ?? retirerMarkdownTitre(metaTitle ?? "");
+}
+
 export const H2_CE_QUE_CA_CHANGE = "Ce que ça change pour vous";
 export const H2_NOTRE_RECOMMANDATION = "Notre recommandation";
 /** Titre du court paragraphe neutre qui clôt l'actualité (F151) : ni vente, ni contact. */
@@ -150,7 +160,7 @@ Règles absolues :
 - ${REGLE_CHIFFRES_SOURCES}
 - À la première occurrence d'un terme technique, encadre-le avec <dfn> ou <span class="glossary-term" title="définition courte">terme</span>.
 - Quand c'est pertinent (1 à 2 max), utilise un encadré : <aside class="callout callout-warning"><p class="callout-label">Attention</p><p>…</p></aside>. Variantes de classe : callout-info, callout-note, callout-warning, callout-danger.
-- "metaTitle": "OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute), keyword principal au tout début. NE JAMAIS sous 40 caractères : si trop court, ajoute une précision utile (bénéfice, secteur). NE PAS dépasser 49."
+${REGLE_TITRES_PROMPT}
 - "metaDescription": "OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + keyword naturel. NE JAMAIS sous 140 caractères : développe jusqu'à la fourchette. NE PAS dépasser 160."
 - "directAnswer": "OBLIGATOIREMENT 40 à 60 mots (ni moins, ni plus), réponse directe autonome citable seule par une IA. NE JAMAIS sous 40 mots."
 - INTERDIT (marketing-hype, doctrine §21 — chaque mot fait baisser la note qualité ; « garanti » et « sans risque » promettant un résultat bloquent la publication) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Reste factuel et sobre.
@@ -348,7 +358,7 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
       if (porteQualiteActive()) {
         parsed = {
           ...parsed,
-          metaTitle: normaliserMetaTitreActualite(parsed.metaTitle ?? "", parsed.title ?? ""),
+          metaTitle: metaTitreActualite(parsed.metaTitle, parsed.title),
           directAnswer: retirerMarkdownTitre(parsed.directAnswer ?? ""),
           bodyHtml: retirerResidusMarkdownCorps(parsed.bodyHtml ?? ""),
         };
@@ -369,10 +379,14 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
       // Gate metaTitle LENIENT — uniquement si un keyword principal existe (les
       // articles RSS n'ont pas toujours de primaryKeyword garanti). Un metaTitle
       // vide ou sans le keyword = snippet SERP faible (cf. v7-phase8-shared.ts).
-      if (input.primaryKeyword) {
+      {
         const mt = (parsed.metaTitle ?? "").trim();
-        if (mt.length < 15 || !mt.toLowerCase().includes(input.primaryKeyword.toLowerCase())) {
-          prevFeedback = `Le metaTitle "${mt || "(vide)"}" doit contenir le mot-clé "${input.primaryKeyword}" (40-49 caractères, sans « Axion-IA », mot-clé au début).`;
+        const mtSansMotCle = input.primaryKeyword
+          ? mt.length < 15 || !mt.toLowerCase().includes(input.primaryKeyword.toLowerCase())
+          : false;
+        const defautsTitres = decrireDefautsTitres(parsed, { motCle: input.primaryKeyword });
+        if (mtSansMotCle || defautsTitres.length > 0) {
+          prevFeedback = `Titres à corriger, sans rien couper (phrases entières) : metaTitle "${mt || "(vide)"}"${input.primaryKeyword ? ` doit contenir le mot-clé "${input.primaryKeyword}"` : ""} ; ${defautsTitres.join(" ; ") || "aucun autre défaut"}.`;
           if (accumulatedCostUsd >= BUDGET_CAP_USD || iteration >= MAX_QUALITY_ITERATIONS) break;
           continue;
         }
@@ -483,11 +497,12 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
         );
       }
       if (wordCount < 400) issues.push(`contenu trop court (${wordCount} mots, minimum 400)`);
-      // Longueur titre/meta hors cible = points SEO perdus (scoreTitle 50-60,
+      // Longueur titre/meta hors cible = points SEO perdus (scoreTitle,
       // scoreMetaDescription 140-160). Feedback pour correction à l'itération suivante.
-      const titleLen = (parsed.title ?? "").length;
-      if (titleLen < 45 || titleLen > 70)
-        issues.push(`titre ${titleLen} caractères hors cible 50-60 (ajuste sans tronquer le sens)`);
+      if (verifierH1(parsed.title).length > 0)
+        issues.push(
+          `titre ${(parsed.title ?? "").trim().length} caractères hors de 45-70 (reformule sans couper)`,
+        );
       const metaDescLen = (parsed.metaDescription ?? "").length;
       if (metaDescLen < 120 || metaDescLen > 180)
         issues.push(`meta description ${metaDescLen} caractères hors cible 140-160`);
@@ -548,7 +563,7 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
       parsed = {
         ...parsed,
         bodyHtml: garantirReponseSousH1(parsed.bodyHtml, parsed.directAnswer ?? ""),
-        metaTitle: normaliserMetaTitreActualite(parsed.metaTitle ?? "", parsed.title ?? ""),
+        metaTitle: metaTitreActualite(parsed.metaTitle, parsed.title),
       };
     }
 
