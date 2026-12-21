@@ -817,18 +817,17 @@ describe("phase 2 structure — verrous", () => {
   it("« Générateur de contenus » : entrée épinglée en tête, hors groupe, vers /contenus, une seule fois", () => {
     expect(ADMIN_ENTREE_GENERATEUR.label).toBe("Générateur de contenus");
     expect(ADMIN_ENTREE_GENERATEUR.href).toBe("/contenus");
-    expect(ADMIN_LIENS_EPINGLES.generateurContenus).toBe("/contenus");
     // Hors groupes : absente de buildAdminNav, où aucune entrée ne porte ce libellé ni cette adresse.
     expect(items.filter((it) => it.label === "Générateur de contenus")).toHaveLength(0);
     expect(items.filter((it) => it.href.endsWith("/contenus"))).toHaveLength(0);
     // Première du menu : rendue avant « Aujourd'hui » et tous les groupes.
     const src = readFileSync("src/components/admin/ui/AdminSidebarNav.tsx", "utf8");
-    const iEntree = src.indexOf("ADMIN_LIENS_EPINGLES.generateurContenus");
+    const iEntree = src.indexOf("ADMIN_ENTREE_GENERATEUR.href");
     expect(iEntree).toBeGreaterThan(0);
     expect(iEntree).toBeLessThan(src.indexOf("Aujourd&apos;hui"));
     expect(iEntree).toBeLessThan(src.indexOf("ADMIN_LIENS_EPINGLES.commandes"));
     // Une seule fois dans tout le rendu de la barre.
-    expect(src.match(/ADMIN_LIENS_EPINGLES\.generateurContenus\}`\}/g)).toHaveLength(1);
+    expect(src.match(/ADMIN_ENTREE_GENERATEUR\.href\}`\}/g)).toHaveLength(1);
   });
 });
 

@@ -983,10 +983,10 @@ export function AdminSidebarNav({
           {/* Générateur de contenus : épinglé TOUT EN HAUT, hors groupes, toujours visible
               (groupes repliés compris). Fond terracotta de la charte, texte blanc (≥ 5:1). */}
           <Link
-            href={`${accountHref ?? ""}${ADMIN_LIENS_EPINGLES.generateurContenus}`}
+            href={`${accountHref ?? ""}${ADMIN_ENTREE_GENERATEUR.href}`}
             title="Ouvrir le générateur de contenus"
             aria-label={collapsed ? ADMIN_ENTREE_GENERATEUR.label : undefined}
-            {...(activeHref === `${accountHref ?? ""}${ADMIN_LIENS_EPINGLES.generateurContenus}`
+            {...(activeHref === `${accountHref ?? ""}${ADMIN_ENTREE_GENERATEUR.href}`
               ? { "aria-current": "page" as const }
               : {})}
             className={cn(
@@ -995,7 +995,7 @@ export function AdminSidebarNav({
               "bg-[color:var(--color-terracotta)] text-white",
               "ring-1 ring-[color:var(--color-terracotta-deep)]",
               "transition-colors hover:bg-[color:var(--color-terracotta-deep)]",
-              activeHref === `${accountHref ?? ""}${ADMIN_LIENS_EPINGLES.generateurContenus}` &&
+              activeHref === `${accountHref ?? ""}${ADMIN_ENTREE_GENERATEUR.href}` &&
                 "ring-2 ring-white",
               collapsed && "justify-center",
             )}
