@@ -70,7 +70,6 @@ import {
   cleIdempotenceEssaiPlan2027,
   CREE_PAR_ESSAI_PLAN_2027,
   etatPlan2027,
-  ID_ARTICLE_TEST_2027,
   CONTENUS_API_PAR_JOUR_BORNES,
   lireReglagesPlan2027,
   parJourEffectif,
@@ -104,6 +103,7 @@ import {
 } from "./voie-et-plafond";
 import { budgetPermetUnArticle } from "./reprise";
 import { PLAN_COMPLET } from "./plan-complet";
+import type { SujetPlan365 } from "./types";
 import { lirePlanEffectif } from "./jours-deplaces-io";
 
 /**
@@ -268,7 +268,7 @@ export async function lireEcranPlan2027(
   });
   const jobEssai = lignes.find(
     (l) =>
-      l.idempotencyKey === cleIdempotenceEssaiPlan2027(ID_ARTICLE_TEST_2027) &&
+      l.idempotencyKey.startsWith(PREFIXE_CLE_ESSAI_PLAN_2027) &&
       l.createdBy === CREE_PAR_ESSAI_PLAN_2027,
   );
   const cadence = cadencePlan365(env);
@@ -658,24 +658,70 @@ function estContrainteUnique(e: unknown): boolean {
 }
 
 /**
- * Article test : UN titre (C492), brouillon (jamais publié : la marque `essaiPlan2027` ferme la
- * publication automatique), refus si un test est déjà en cours ou si C492 a déjà un job. Passe par
+ * Sujet de l'article test, dans cet ordre : (a) le sujet d'un essai déjà créé (un nouveau clic
+ * retombe sur le même titre, le refus « déjà en cours » s'applique) ; (b) sinon le PREMIER titre
+ * prioritaire de la liste 2027 sans aucun job du plan ; (c) sinon refus.
+ */
+export async function choisirSujetArticleTest2027(): Promise<
+  { ok: true; sujet: SujetPlan365 } | { ok: false; message: string }
+> {
+  const essais = await prisma.contentGenJob.findMany({
+    where: {
+      createdBy: CREE_PAR_ESSAI_PLAN_2027,
+      idempotencyKey: { startsWith: PREFIXE_CLE_ESSAI_PLAN_2027 },
+    },
+    select: { idempotencyKey: true },
+    orderBy: { createdAt: "desc" },
+    take: 1,
+  });
+  const cleEssai = essais[0]?.idempotencyKey;
+  if (cleEssai) {
+    const idEssai = cleEssai.slice(PREFIXE_CLE_ESSAI_PLAN_2027.length);
+    const repris = PLAN_COMPLET.find((s) => s.id === idEssai);
+    if (!repris) {
+      return {
+        ok: false,
+        message: `Le titre ${idEssai} de l'essai existant est introuvable dans la liste 2027.`,
+      };
+    }
+    return { ok: true, sujet: repris };
+  }
+  const prioritaires = PLAN_COMPLET.filter((s) => s.prioritaire === true);
+  const jobs = await prisma.contentGenJob.findMany({
+    where: { idempotencyKey: { in: prioritaires.map((s) => cleIdempotencePlan365(s.id)) } },
+    select: { idempotencyKey: true },
+  });
+  const pris = new Set(jobs.map((j) => j.idempotencyKey));
+  const sujet = prioritaires.find((s) => !pris.has(cleIdempotencePlan365(s.id)));
+  if (!sujet) {
+    return {
+      ok: false,
+      message:
+        "Aucun titre prioritaire sans job : tous les titres prioritaires de la liste 2027 sont déjà dans le plan.",
+    };
+  }
+  return { ok: true, sujet };
+}
+
+/**
+ * Article test : UN titre (le premier titre prioritaire sans job, ou celui de l'essai existant),
+ * brouillon (jamais publié : la marque `essaiPlan2027` ferme la
+ * publication automatique), refus si un test est déjà en cours ou si le titre a déjà un job. Passe par
  * les garde-fous de la chaîne : arrêt d'urgence, budget, règles de marque et doublons ; puis le worker
  * applique les siens (plafond du jour, porte qualité, relecture). Les droits sont vérifiés par l'appelant.
  */
 export async function genererArticleTest2027(
   file: Queue | null = fileContentGen(),
 ): Promise<ResultatReglage> {
-  const sujet = PLAN_COMPLET.find((s) => s.id === ID_ARTICLE_TEST_2027 && s.prioritaire === true);
-  if (!sujet)
-    return { ok: false, message: `Titre ${ID_ARTICLE_TEST_2027} introuvable dans la liste 2027.` };
-
   if ((await readKillSwitchFailSafe()).active) {
     return {
       ok: false,
       message: "Arrêt d'urgence actif (ou état illisible) : aucun article n'est lancé.",
     };
   }
+  const choix = await choisirSujetArticleTest2027();
+  if (!choix.ok) return { ok: false, message: choix.message };
+  const sujet = choix.sujet;
   // Clé DISTINCTE de celle du plan : l'essai ne compte pas dans les places du jour du plan et ne
   // prend pas de place de la voie API (`chaineDoitTraiter` l'écarte par la marque `essaiPlan2027`).
   const cle = cleIdempotenceEssaiPlan2027(sujet.id);
