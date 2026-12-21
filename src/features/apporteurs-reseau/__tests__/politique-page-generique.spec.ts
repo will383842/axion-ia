@@ -44,6 +44,28 @@ describe("politique : section « Page des collaborateurs sur notre site »", () 
     expect(t).toMatch(/Page finale[^.]*remplace la page générique[^.]*seulement avec votre accord/);
   });
 
+  it("FR : la page peut être proposée aux moteurs de recherche, avec l'initiale du prénom seulement", () => {
+    const t = sectionFr?.body ?? "";
+    expect(t).not.toContain("Elle n'est pas proposée aux moteurs de recherche");
+    expect(t).not.toContain("sur la carte de l'équipe et sur la page de votre département");
+    expect(t).not.toContain("vos initiales");
+    expect(t).toContain(
+      "Elle apparaît aussi sur la page de l'équipe, sur la carte et sur la page de votre département. Elle peut être proposée aux moteurs de recherche.",
+    );
+    expect(t).toContain("l'initiale de votre prénom");
+  });
+
+  it("EN : la page peut être proposée aux moteurs de recherche, avec l'initiale du prénom seulement", () => {
+    const t = sectionEn?.body ?? "";
+    expect(t).not.toContain("It is not offered to search engines");
+    expect(t).not.toContain("on the team map and on the page of your département");
+    expect(t).not.toContain("your initials");
+    expect(t).toContain(
+      "It also appears on the team page, on the map and on the page of your département. It may be offered to search engines.",
+    );
+    expect(t).toContain("the initial of your first name");
+  });
+
   it("aucun mot « apporteur » dans le texte public", () => {
     expect(sectionFr?.body.toLowerCase()).not.toContain("apporteur");
     expect(sectionEn?.body.toLowerCase()).not.toMatch(/introducer|apporteur/);
