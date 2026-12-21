@@ -81,7 +81,8 @@ export const COPY_INFORMATION_COORDONNEES = {
     "Sur quelle base : notre intérêt légitime à présenter nos services aux professionnels (RGPD, art. 6.1.f), ce message portant sur votre activité professionnelle.",
   conservation:
     "Conservation : trois ans à compter de leur réception ou du dernier contact venu de vous, puis mise à l'écart : elles sont retirées des outils de prospection et conservées seulement le temps nécessaire à la preuve de la rémunération de la personne qui nous a présenté votre entreprise, " +
-    PLAFOND_CONSERVATION_FR +
+    // Même clause que la notice, mais « rémunération » : cet e-mail ne dit jamais « commission ».
+    PLAFOND_CONSERVATION_FR.replace("versement de commission", "versement de rémunération") +
     ". Elles sont mises à jour ou effacées dès que nous apprenons qu'elles ne sont plus exactes, ou sur votre demande.",
   droits: (adresse: string) =>
     `Vos droits : vous pouvez à tout moment demander à y accéder, à les faire rectifier ou effacer, ou vous opposer à leur utilisation. Il suffit de nous écrire à ${adresse}. Vous pouvez aussi introduire une réclamation auprès de la CNIL. Tout est détaillé dans notre `,
