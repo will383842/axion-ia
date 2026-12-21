@@ -184,6 +184,7 @@ export default async function AnnulerPage({ params, searchParams }: Props) {
           format === "visio" || format === "telephone" || format === "sur_place" ? format : null
         }
         libelleAutre={rdv.eventTypeName ?? undefined}
+        lieu={rdv.location?.trim() || undefined}
         echec={echec}
         jeton={jeton}
         locale={locale}

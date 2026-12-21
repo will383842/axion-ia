@@ -87,6 +87,8 @@ import { FORMATIONS_V2 } from "@/content/formations/catalog-v2";
 import { CLIENT_SECTORS } from "@/content/sectors";
 import { barometreEstPublic } from "@/content/barometre-2027/donnees";
 import { communiqueIndexable } from "@/server/press/indexabilite";
+import { REFONTE } from "@/lib/refonte/pages";
+import { communiqueRetire } from "@/app/[locale]/presse/_v2027/communique-2027";
 import { WILLIAMS_REVISION_DATE } from "@/content/equipe/williams";
 import { lastmodPageFondateur } from "@/lib/equipe/fondateur/page-v2";
 import { hubGuidesEstIndexable } from "@/server/content-gen/guides/hub-indexable";
@@ -1521,7 +1523,13 @@ async function buildPresseSitemap(_now: Date, strict = false): Promise<MetadataR
     publishedAt: Date | null;
     createdAt: Date;
     pdfStoragePath: string | null;
-    translations: Array<{ locale: string; slug: string; body: string | null }>;
+    translations: Array<{
+      locale: string;
+      slug: string;
+      title: string;
+      dek: string | null;
+      body: string | null;
+    }>;
   }> = [];
   try {
     rows = await prisma.pressRelease.findMany({
@@ -1531,7 +1539,9 @@ async function buildPresseSitemap(_now: Date, strict = false): Promise<MetadataR
         publishedAt: true,
         createdAt: true,
         pdfStoragePath: true,
-        translations: { select: { locale: true, slug: true, body: true } },
+        translations: {
+          select: { locale: true, slug: true, title: true, dek: true, body: true },
+        },
       },
     });
   } catch (err) {
@@ -1552,6 +1562,17 @@ async function buildPresseSitemap(_now: Date, strict = false): Promise<MetadataR
     // teste `pdfUrl`, dérivé de `pdfStoragePath` (src/server/press/queries.ts).
     const pdfUrl = row.pdfStoragePath;
     if (!communiqueIndexable({ pdfUrl, body: fr.body })) continue;
+    // Refonte 2027 : un communiqué retiré (formes interdites) répond 404 → hors plan du site.
+    if (
+      (REFONTE.pages["presse-communique"] as string) === "nouvelle" &&
+      communiqueRetire({
+        slug: fr.slug,
+        title: fr.title,
+        dek: fr.dek ?? "",
+        body: fr.body ?? "",
+      })
+    )
+      continue;
     const enRaw = row.translations.find((t) => t.locale === "en");
     const en = enRaw && communiqueIndexable({ pdfUrl, body: enRaw.body }) ? enRaw : undefined;
     // `publishedAt` peut être null (brouillon promu) → fallback createdAt.

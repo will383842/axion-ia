@@ -51,7 +51,7 @@ import {
 import { formatPressReleaseBody } from "@/server/press/format-body";
 import { communiqueIndexable, countWords, MIN_BODY_WORDS } from "@/server/press/indexabilite";
 import { fmtDate } from "@/lib/intl";
-import { pageNouvelle } from "@/lib/refonte/choix";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -106,7 +106,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Refonte 2027 : mêmes URL et hreflang ; titre, description et robots de la fiche SEO.
   if (await pageNouvelle("presse-communique", locale)) {
     const { metaCommunique2027 } = await import("../_v2027/meta-communique-2027");
-    return metaCommunique2027(release);
+    return avecApercu("presse-communique", await metaCommunique2027(release));
   }
   const isFr = loc === "fr";
   // Communiqué déjà résolu dans la locale (plat) — plus de release.fr/.en.

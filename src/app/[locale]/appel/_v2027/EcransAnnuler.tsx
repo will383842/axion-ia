@@ -49,6 +49,7 @@ export function EcranAnnulerConfirmer({
   debut,
   format,
   libelleAutre,
+  lieu,
   echec,
   jeton,
   locale,
@@ -58,6 +59,8 @@ export function EcranAnnulerConfirmer({
   debut: Date | null;
   format: Format;
   libelleAutre: string | undefined;
+  /** Adresse du rendez-vous sur place (déjà nettoyée), sinon absent. */
+  lieu?: string | undefined;
   echec: string;
   jeton: string;
   locale: string;
@@ -78,6 +81,7 @@ export function EcranAnnulerConfirmer({
         debut={debut}
         format={format}
         {...(libelleAutre !== undefined ? { libelleAutre } : {})}
+        {...(lieu ? { lieu } : {})}
       />
       {echec ? <MessageEchecAnnuler raison={echec} /> : null}
       {/* 🔑 LE GESTE PASSE PAR UN POST : un lien serait pré-chargé par les messageries. */}

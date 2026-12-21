@@ -255,6 +255,7 @@ export function RecapJeton({
   variante,
   titreJour,
   libelleAutre,
+  lieu,
 }: {
   debut: Date | null;
   format: Format;
@@ -262,6 +263,8 @@ export function RecapJeton({
   titreJour?: string;
   /** Libellé du format quand il n'est pas connu (nom du type de rendez-vous). */
   libelleAutre?: string;
+  /** Adresse d'un rendez-vous sur place : affichée « Sur place — {lieu} ». */
+  lieu?: string;
 }) {
   if (!debut) {
     return (
@@ -288,7 +291,11 @@ export function RecapJeton({
         </span>
         <span className="s">
           <PicFormat format={format} />
-          {format ? LIBELLE_FORMAT[format] : (libelleAutre ?? "Rendez-vous")}
+          {format
+            ? format === "sur_place" && lieu
+              ? `${LIBELLE_FORMAT[format]} — ${lieu}`
+              : LIBELLE_FORMAT[format]
+            : (libelleAutre ?? "Rendez-vous")}
         </span>
       </div>
     </div>
