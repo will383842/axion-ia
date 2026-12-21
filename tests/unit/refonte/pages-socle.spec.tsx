@@ -1,6 +1,6 @@
 /**
  * Socle des pages v2027 (PR 1) : le MÉCANISME ne change rien pour le visiteur.
- * - interrupteur : toutes les clés posées, toutes à « ancienne », fichier sans import ;
+ * - interrupteur : toutes les clés posées, seules les clés allumées à « nouvelle », fichier sans import ;
  * - `choix.ts` : faux hors « fr », ne charge `apercu.ts` (donc `@/auth`) qu'à la demande ;
  * - aucun `"use client"` dans le socle ni dans `_v2027/`, aucun import STATIQUE de `_v2027` dans un `page.tsx` ;
  * - tout module client importé par `_v2027/` l'est déjà par l'ancienne page de la même route ;
@@ -29,7 +29,7 @@ const pagesApp = fichiersSous(resolve(RACINE, "src/app"), (f) => /[\\/]page\.tsx
 const socleFichiers = fichiersSous(SOCLE, (f) => /\.(tsx?)$/.test(f));
 
 describe("interrupteur des pages", () => {
-  it("pages.ts : aucune importation, 65 clés, seules accueil, tarifs, journee-ia, audit, prix-audit-ia, formations, formation-fiche, coaching, mise en place, sites web, contact et appel à « nouvelle »", () => {
+  it("pages.ts : aucune importation, au moins 65 clés, seules les clés listées (groupes 1 à 3) à « nouvelle »", () => {
     const src = sansCommentaires(lire("src/lib/refonte/pages.ts"));
     expect(src).not.toMatch(/^\s*import\s/m);
     expect(Object.keys(REFONTE.pages).length).toBeGreaterThanOrEqual(65);
@@ -59,6 +59,31 @@ describe("interrupteur des pages", () => {
       "glossaire",
       "glossaire-fiche",
       "ressources",
+      "galerie",
+      "galerie-fiche",
+      "guides",
+      "guide",
+      "stack-ia",
+      "stack-ia-outil",
+      "cartographie",
+      "portail",
+      "espace-ressources",
+      "verifier-attestation",
+      "questionnaire-client",
+      "desabonnement",
+      "mes-donnees",
+      "vivier-opposition",
+      "pour-tpe",
+      "pour-pme",
+      "pour-eti",
+      "pour-grands-groupes",
+      "pour-associations",
+      "pour-administrations",
+      "pour-federations",
+      "appel-annuler",
+      "appel-reporter",
+      "presse-communique",
+      "preferences-cookies",
     ];
     for (const [cle, valeur] of Object.entries(REFONTE.pages))
       expect([cle, valeur]).toEqual([cle, allumees.includes(cle) ? "nouvelle" : "ancienne"]);

@@ -57,9 +57,9 @@ const GRAPHE = [
 ];
 
 describe("interrupteur", () => {
-  it("les deux clés valent « ancienne » sur main", () => {
+  it("les deux clés valent « nouvelle »", () => {
     for (const cle of ["galerie", "galerie-fiche"]) {
-      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("ancienne");
+      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("nouvelle");
     }
   });
   it("chaque page porte pageNouvelle(<clé>) et n'importe _v2027 qu'à la demande", () => {

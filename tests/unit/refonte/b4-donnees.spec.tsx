@@ -78,9 +78,9 @@ function pages(): Array<[string, string]> {
 }
 
 describe("interrupteurs", () => {
-  it("les trois clés sont posées et éteintes", () => {
+  it("les trois clés sont posées et allumées", () => {
     for (const k of ["desabonnement", "mes-donnees", "vivier-opposition"] as const)
-      expect(REFONTE.pages[k]).toBe("ancienne");
+      expect(REFONTE.pages[k]).toBe("nouvelle");
   });
 
   it("chaque page branche le nouveau corps APRÈS pageNouvelle (ancien code gardé)", () => {

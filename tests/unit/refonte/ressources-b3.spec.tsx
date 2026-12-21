@@ -109,9 +109,9 @@ const h1 = (html: string) =>
   );
 
 describe("interrupteur", () => {
-  it("les cinq clés du lot valent « ancienne » sur main", () => {
+  it("les cinq clés du lot valent « nouvelle »", () => {
     for (const cle of CLES) {
-      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("ancienne");
+      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("nouvelle");
     }
   });
   it("chaque page porte pageNouvelle(<clé>) et n'importe _v2027 qu'à la demande", () => {

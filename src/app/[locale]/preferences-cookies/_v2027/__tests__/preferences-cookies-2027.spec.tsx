@@ -110,7 +110,7 @@ describe("préférences cookies v2027", () => {
   });
 
   it("interrupteur : éteint, et la page garde l'ancien rendu", () => {
-    expect(REFONTE.pages["preferences-cookies"]).toBe("ancienne");
+    expect(REFONTE.pages["preferences-cookies"]).toBe("nouvelle");
     const page = readFileSync(resolve(DOSSIER, "../page.tsx"), "utf8");
     expect(page.match(/pageNouvelle\("preferences-cookies"/g)).toHaveLength(2);
     expect(page).toContain("<CookieConsentControl />");

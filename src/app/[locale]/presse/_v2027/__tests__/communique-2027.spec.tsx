@@ -152,8 +152,8 @@ describe("communiqués retirés et titre", () => {
 describe("branchement et interrupteur", () => {
   const page = readFileSync(resolve(DOSSIER, "../[slug]/page.tsx"), "utf8");
 
-  it("la clé « presse-communique » est éteinte (ancienne) : le public ne voit rien changer", () => {
-    expect(REFONTE.pages["presse-communique"]).toBe("ancienne");
+  it("la clé « presse-communique » est allumée (nouvelle)", () => {
+    expect(REFONTE.pages["presse-communique"]).toBe("nouvelle");
   });
 
   it("la page lit l'interrupteur pour les métadonnées ET le corps, et garde l'ancien rendu", () => {
