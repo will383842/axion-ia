@@ -26,7 +26,7 @@ export const IMAGE_PARTAGE = {
 export const FAQ: ReadonlyArray<{ q: string; r: string }> = [
   {
     q: "Quels sites la veille lit-elle ?",
-    r: `La veille lit les sites publics où les acheteurs publient leurs marchés, comme le BOAMP. Vos sources sont choisies avec vous, dans votre fiche d’activité. Un marché publié ailleurs n’est pas repéré. Vous validez cette liste avant la mise en place.`,
+    r: `La veille lit les sites publics où les acheteurs publient leurs marchés, comme le BOAMP. Les sources à suivre sont à définir avec vous, dans votre fiche d’activité. Un marché publié ailleurs n’est pas repéré. Vous validez cette liste avant la mise en place.`,
   },
   {
     q: "L’IA candidate-t-elle à ma place ?",
@@ -34,10 +34,10 @@ export const FAQ: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Quelles données dois-je partager ?",
-    r: `Les avis publics et votre fiche d’activité suffisent : pas de données personnelles. La fiche d’activité décrit votre métier, vos zones et vos mots-clés, pas des personnes ni des chiffres internes. Si vous souhaitez ajouter vos références, nous en parlons ensemble avant : elles ne sont jamais nécessaires.`,
+    r: `Les avis publics et votre fiche d’activité suffisent en principe : vous n’avez pas à nous confier de données personnelles. La fiche d’activité décrit votre métier, vos zones et vos mots-clés, pas des personnes ni des chiffres internes. Si vous souhaitez ajouter vos références, nous en parlons ensemble avant : elles ne sont jamais nécessaires.`,
   },
   {
     q: "Combien coûte la veille ?",
-    r: `La veille se met en place sur devis écrit, après la Journée IA, qui coûte ${PRIX_HT}. Ce prix ne comprend pas la veille : son devis dépend des sources suivies, des critères de tri et du rythme des notes. Le devis est écrit et fixé avant de commencer.`,
+    r: `La veille se met en place sur devis écrit, après la Journée IA, qui coûte ${PRIX_HT}. Ce prix ne comprend pas la veille : son devis dépend des sources suivies, des critères de tri et du rythme des notes. Le devis est écrit avant de commencer.`,
   },
 ];

@@ -9,6 +9,8 @@ import { REGLE_REMBOURSEMENT, SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-
 import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatAmount, formatTierPrice } from "@/content/pricing";
 
+import { CHEMIN_HUB, DATE_MAJ_ISO } from "./donnees";
+
 /** Prix de la Journée IA, formaté par `pricing.ts`. */
 export const PRIX_HT: string = formatTierPrice(JOURNEE_IA_TIER, "fr");
 
@@ -26,11 +28,11 @@ export const MICRO_APPEL = `${PREMIER_CONTACT[0]?.toUpperCase()}${PREMIER_CONTAC
 
 /** Dates de la fiche (`dateModified` = date visible). */
 export const DATE_PUBLICATION_ISO = "2026-12-17";
-export const DATE_MAJ_ISO = "2026-12-19";
+export { DATE_MAJ_ISO };
 export const DATE_MAJ_LISIBLE = "19 décembre 2026";
 
 /** Racine de l'adresse de la famille. */
-export const CHEMIN_HUB = "/ce-que-l-ia-fait";
+export { CHEMIN_HUB };
 export const URL_SITE = "https://axion-ia.com";
 
 /**

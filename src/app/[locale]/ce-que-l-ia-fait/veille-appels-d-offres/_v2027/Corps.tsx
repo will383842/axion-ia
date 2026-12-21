@@ -310,7 +310,7 @@ export function CorpsVeilleAppelsOffres2027() {
               <h3 className="cu-h3">{"Que ne fait pas la veille\u00a0?"}</h3>
               <p className="cu-txt">
                 {
-                  "Elle ne repère que ce qui est publié\u00a0: un marché absent de vos sources n’est pas repéré. Elle donne un avis, pas une décision\u00a0: le premier avis peut se tromper, lisez le dossier officiel. Elle n’a pas besoin de données personnelles. Le règlement européen sur l’IA (AI Act) sera examiné avec vous avant toute mise en place."
+                  "Elle ne repère que ce qui est publié\u00a0: un marché absent de vos sources n’est pas repéré. Elle donne un avis, pas une décision\u00a0: le premier avis peut se tromper, lisez le dossier officiel. Elle n’a pas besoin que vous lui confiiez de données personnelles. Le règlement européen sur l’IA (AI Act) sera examiné avec vous avant toute mise en place."
                 }
               </p>
               <h3 className="cu-h3">{"Et pour mon secteur\u00a0?"}</h3>
@@ -418,8 +418,9 @@ export function CorpsVeilleAppelsOffres2027() {
               <summary>{"Quels sites la veille lit-elle\u00a0?"}</summary>
               <p className="cu-q__r">
                 La veille lit les sites publics où les acheteurs publient leurs marchés, comme le
-                BOAMP. Vos sources sont choisies avec vous, dans votre fiche d’activité. Un marché
-                publié ailleurs n’est pas repéré. Vous validez cette liste avant la mise en place.
+                BOAMP. Les sources à suivre sont à définir avec vous, dans votre fiche d’activité.
+                Un marché publié ailleurs n’est pas repéré. Vous validez cette liste avant la mise
+                en place.
               </p>
             </details>
             <details className="cu-q" name="faq">
@@ -434,7 +435,7 @@ export function CorpsVeilleAppelsOffres2027() {
               <summary>{"Quelles données dois-je partager\u00a0?"}</summary>
               <p className="cu-q__r">
                 {
-                  "Les avis publics et votre fiche d’activité suffisent\u00a0: pas de données personnelles. La fiche d’activité décrit votre métier, vos zones et vos mots-clés, pas des personnes ni des chiffres internes. Si vous souhaitez ajouter vos références, nous en parlons ensemble avant\u00a0: elles ne sont jamais nécessaires."
+                  "Les avis publics et votre fiche d’activité suffisent en principe\u00a0: vous n’avez pas à nous confier de données personnelles. La fiche d’activité décrit votre métier, vos zones et vos mots-clés, pas des personnes ni des chiffres internes. Si vous souhaitez ajouter vos références, nous en parlons ensemble avant\u00a0: elles ne sont jamais nécessaires."
                 }
               </p>
             </details>
@@ -444,7 +445,7 @@ export function CorpsVeilleAppelsOffres2027() {
                 {"La veille se met en place sur devis écrit, après la Journée IA, qui coûte "}
                 {PRIX_HT}
                 {
-                  ". Ce prix ne comprend pas la veille\u00a0: son devis dépend des sources suivies, des critères de tri et du rythme des notes. Le devis est écrit et fixé avant de commencer."
+                  ". Ce prix ne comprend pas la veille\u00a0: son devis dépend des sources suivies, des critères de tri et du rythme des notes. Le devis est écrit avant de commencer."
                 }
               </p>
             </details>

@@ -13,7 +13,7 @@ export const DESCRIPTION_META =
   "Un tableau de bord relie vos fichiers Excel et vos logiciels, avec un commentaire en langage courant sous les chiffres. Vos fichiers restent en place.";
 export const H1 = "Vos chiffres à jour, sans recopier Excel";
 export const EN_BREF =
-  "Pour les entreprises, partout en France, Axion-IA.com relie vos fichiers Excel et affiche vos chiffres à jour sur une page. Vous validez au départ les règles de calcul et le modèle de commentaire ; ensuite, la page se met à jour seule.";
+  "Pour les entreprises, partout en France, Axion-IA.com relie vos fichiers Excel et affiche vos chiffres à jour sur une page. Vous validez au départ les règles de calcul et le modèle de commentaire ; ensuite, la page est mise à jour depuis vos fichiers.";
 export const IMAGE_PARTAGE = {
   url: "/images/cas/tableaux-de-bord-sans-excel-1200x630.png",
   type: "image/png",
@@ -30,14 +30,14 @@ export const FAQ: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Qui voit mes chiffres ?",
-    r: `Seules les personnes que vous désignez peuvent voir vos chiffres dans le tableau, avec un compte à elles et des droits réglés page par page. Un chiffre sensible, comme la paie, peut rester hors du tableau. Les accès sont décidés avec vous au départ, notés dans la liste des accès écrite au devis, puis modifiables à tout moment.`,
+    r: `Les personnes que vous désignez voient vos chiffres dans le tableau, chacune avec son propre compte ; l’étendue des droits se décide avec vous. Un chiffre sensible, comme la paie, peut rester hors du tableau. Les accès sont décidés avec vous au départ, notés dans la liste des accès écrite au devis, puis modifiables à tout moment.`,
   },
   {
     q: "Le commentaire écrit par l’IA est-il fiable ?",
-    r: `Le commentaire décrit ce que vos fichiers Excel montrent, sans deviner les causes. Vous validez au départ les règles de calcul et le modèle de commentaire ; ensuite, la page se met à jour seule. Si une donnée manque, il le dit au lieu de combler le vide. Il peut se tromper, et vous gardez le dernier mot.`,
+    r: `Le commentaire décrit ce que vos fichiers Excel montrent, sans deviner les causes. Vous validez au départ les règles de calcul et le modèle de commentaire ; ensuite, la page est mise à jour à partir de vos fichiers. Si une donnée manque, il le dit au lieu de combler le vide. Il peut se tromper, et vous gardez le dernier mot.`,
   },
   {
     q: "Combien coûte ce tableau de bord ?",
-    r: `Un tableau de bord se met en place sur devis écrit, après la Journée IA à ${PRIX_HT}. Cette journée sert à repérer vos gains ; sa règle de remboursement et sa condition figurent dans le bloc des prix de cette page. Le devis est fixé avant de commencer : le seul prix public est celui de la Journée IA.`,
+    r: `Un tableau de bord se met en place sur devis écrit, après la Journée IA à ${PRIX_HT}. Cette journée sert à repérer vos gains ; sa règle de remboursement et sa condition figurent dans le bloc des prix de cette page. Le devis est remis avant de commencer : le seul prix public est celui de la Journée IA.`,
   },
 ];

@@ -11,7 +11,7 @@ export const TITRE_META = "Ce que l’IA fait pour votre entreprise · Axion-IA.
 export const TITRE_PARTAGE = "Ce que l’IA fait pour votre entreprise";
 export const DESCRIPTION_META =
   "Des tâches précises de votre entreprise, association ou collectivité : ce que l’IA prépare, ce que vous validez. Exemples types, par fonction et secteur.";
-export const H1 = "Ce que l’IA fait pour vous, et ce que vous y gagnez";
+export const H1 = "Ce que l’IA fait pour vous, et ce que vous validez";
 export const EN_BREF =
   "Axion-IA.com montre, sur données fictives, ce que l’IA prépare pour les entreprises, associations et collectivités partout en France : e-mails, appels d’offres, chiffres. Vous validez avant tout envoi. Trois cas à lire, tâche par tâche.";
 export const IMAGE_PARTAGE = {

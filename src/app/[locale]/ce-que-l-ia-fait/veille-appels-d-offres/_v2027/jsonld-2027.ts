@@ -2,9 +2,10 @@
  * Données structurées de la page, reprises de la maquette (`@graph`) : les nœuds `Organization` et `WebSite` ne sont PAS
  * redéclarés (ils vivent dans le layout, référencés par `@id`). Le FAQPage est construit depuis la MÊME liste que le texte visible.
  */
+import { buildBreadcrumbNode } from "@/lib/seo/breadcrumb-node";
 import { DATE_MAJ_ISO, URL_SITE } from "../../_v2027/commun";
 
-import { CHEMIN, FAQ } from "./contenu-2027";
+import { CHEMIN, DESCRIPTION_META, FAQ, IMAGE_PARTAGE } from "./contenu-2027";
 
 const URL_PAGE = `${URL_SITE}/fr${CHEMIN}`;
 
@@ -15,10 +16,9 @@ export function jsonLdVeilleAppelsOffres2027(): ReadonlyArray<Record<string, unk
       "@id": "https://axion-ia.com/fr/ce-que-l-ia-fait/veille-appels-d-offres#webpage",
       url: "https://axion-ia.com/fr/ce-que-l-ia-fait/veille-appels-d-offres",
       name: "Veille des appels d’offres avec l’IA",
-      description:
-        "Une veille parcourt chaque jour les appels d’offres publiés et garde ceux de votre activité, avec un premier avis : à regarder ou à écarter. Vous décidez.",
+      description: DESCRIPTION_META,
       inLanguage: "fr-FR",
-      dateModified: "2026-12-19",
+      dateModified: DATE_MAJ_ISO,
       author: {
         "@id": "https://axion-ia.com/#organization",
       },
@@ -54,8 +54,7 @@ export function jsonLdVeilleAppelsOffres2027(): ReadonlyArray<Record<string, unk
       encodingFormat: "image/jpeg",
       width: 1200,
       height: 630,
-      caption:
-        "Schéma : des avis publiés passent par une veille et ressortent en une note, avec pour chacun un premier avis : à regarder ou à écarter.",
+      caption: IMAGE_PARTAGE.alt,
     },
     {
       "@type": "Service",
@@ -91,28 +90,10 @@ export function jsonLdVeilleAppelsOffres2027(): ReadonlyArray<Record<string, unk
         acceptedAnswer: { "@type": "Answer", text: x.r },
       })),
     },
-    {
-      "@type": "BreadcrumbList",
-      "@id": "https://axion-ia.com/fr/ce-que-l-ia-fait/veille-appels-d-offres#breadcrumb",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Accueil",
-          item: "https://axion-ia.com/fr",
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Ce que l’IA fait pour vous",
-          item: "https://axion-ia.com/fr/ce-que-l-ia-fait",
-        },
-        {
-          "@type": "ListItem",
-          position: 3,
-          name: "Veille des appels d’offres",
-        },
-      ],
-    },
+    buildBreadcrumbNode([
+      { name: "Accueil", url: "https://axion-ia.com/fr" },
+      { name: "Ce que l’IA fait pour vous", url: "https://axion-ia.com/fr/ce-que-l-ia-fait" },
+      { name: "Veille des appels d’offres", url: URL_PAGE },
+    ]),
   ];
 }

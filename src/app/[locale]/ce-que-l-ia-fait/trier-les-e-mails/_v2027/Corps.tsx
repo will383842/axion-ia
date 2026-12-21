@@ -683,7 +683,7 @@ export function CorpsTriEmails2027() {
             <div className="cu-voir__c">
               <p className="cu-txt">
                 {
-                  "La mise en place de ce cas se fait sur devis écrit, remis après la Journée IA et fixé avant de commencer. Le devis varie selon le nombre de boîtes lues, la messagerie utilisée et le nombre de règles à écrire avec vous. Délai précisé au devis. "
+                  "La mise en place de ce cas se fait sur devis écrit, remis après la Journée IA, avant de commencer. Le devis varie selon le nombre de boîtes lues, la messagerie utilisée et le nombre de règles à écrire avec vous. Délai précisé au devis. "
                 }
                 <Link
                   className="cu-lien"
@@ -784,7 +784,7 @@ export function CorpsTriEmails2027() {
               <summary>{"Où vont mes e-mails quand l’IA les trie\u00a0?"}</summary>
               <p className="cu-q__r">
                 {
-                  "Vos e-mails sont des données personnelles\u00a0: avant tout branchement, nous précisons par écrit quelles boîtes sont lues, quels services traitent les messages et ce qui est conservé. La liste des sous-traitants est publique. Vous pouvez exclure un dossier ou une adresse du tri, et vous gardez la main sur ce qui est lu."
+                  "Vos e-mails sont des données personnelles\u00a0: avant tout branchement, nous précisons par écrit quelles boîtes sont lues, quels services traitent les messages et ce qui est conservé. La liste des sous-traitants est publique. Les dossiers ou adresses à ne pas lire se décident avec vous avant la mise en place, et vous gardez la main sur ce qui est lu."
                 }
               </p>
             </details>
@@ -802,7 +802,7 @@ export function CorpsTriEmails2027() {
                 {"La Journée IA coûte "}
                 {PRIX_HT}
                 {
-                  " et sert à repérer vos gains\u00a0; sa règle de remboursement et sa condition figurent dans le bloc des prix de cette page. La mise en place du tri se fait ensuite sur devis écrit, fixé avant de commencer\u00a0: le seul prix public est celui de la Journée IA."
+                  " et sert à repérer vos gains\u00a0; sa règle de remboursement et sa condition figurent dans le bloc des prix de cette page. La mise en place du tri se fait ensuite sur devis écrit, remis avant de commencer\u00a0: le seul prix public est celui de la Journée IA."
                 }
               </p>
             </details>

@@ -16,7 +16,7 @@ const PAGES = [
     cle: "cas-usage-hub",
     feuille: "cas-usage-hub.css",
     chemin: "/fr/ce-que-l-ia-fait",
-    h1: "Ce que l’IA fait pour vous, et ce que vous y gagnez",
+    h1: "Ce que l’IA fait pour vous, et ce que vous validez",
   },
   {
     cle: "cas-usage",

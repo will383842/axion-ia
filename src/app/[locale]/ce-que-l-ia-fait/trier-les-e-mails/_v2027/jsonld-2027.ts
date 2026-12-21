@@ -2,9 +2,10 @@
  * Données structurées de la page, reprises de la maquette (`@graph`) : les nœuds `Organization` et `WebSite` ne sont PAS
  * redéclarés (ils vivent dans le layout, référencés par `@id`). Le FAQPage est construit depuis la MÊME liste que le texte visible.
  */
+import { buildBreadcrumbNode } from "@/lib/seo/breadcrumb-node";
 import { DATE_MAJ_ISO, URL_SITE } from "../../_v2027/commun";
 
-import { CHEMIN, FAQ } from "./contenu-2027";
+import { CHEMIN, DESCRIPTION_META, FAQ, IMAGE_PARTAGE } from "./contenu-2027";
 
 const URL_PAGE = `${URL_SITE}/fr${CHEMIN}`;
 
@@ -15,11 +16,10 @@ export function jsonLdTriEmails2027(): ReadonlyArray<Record<string, unknown>> {
       "@id": "https://axion-ia.com/fr/ce-que-l-ia-fait/trier-les-e-mails#webpage",
       url: "https://axion-ia.com/fr/ce-que-l-ia-fait/trier-les-e-mails",
       name: "Trier vos e-mails avec l’IA",
-      description:
-        "L’IA classe vos e-mails par sujet et par urgence, puis prépare des brouillons de réponse. Vous relisez et envoyez. Exemple type, sur données fictives.",
+      description: DESCRIPTION_META,
       inLanguage: "fr-FR",
       datePublished: "2026-12-17",
-      dateModified: "2026-12-19",
+      dateModified: DATE_MAJ_ISO,
       isPartOf: {
         "@id": "https://axion-ia.com/fr/ce-que-l-ia-fait#collectionpage",
       },
@@ -54,8 +54,7 @@ export function jsonLdTriEmails2027(): ReadonlyArray<Record<string, unknown>> {
       encodingFormat: "image/png",
       width: 1200,
       height: 630,
-      caption:
-        "Schéma : des e-mails en désordre passent par l’IA et ressortent classés en trois groupes, dont un groupe de brouillons à relire.",
+      caption: IMAGE_PARTAGE.alt,
     },
     {
       "@type": "Service",
@@ -84,28 +83,10 @@ export function jsonLdTriEmails2027(): ReadonlyArray<Record<string, unknown>> {
         acceptedAnswer: { "@type": "Answer", text: x.r },
       })),
     },
-    {
-      "@type": "BreadcrumbList",
-      "@id": "https://axion-ia.com/fr/ce-que-l-ia-fait/trier-les-e-mails#breadcrumb",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Accueil",
-          item: "https://axion-ia.com/fr",
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Ce que l’IA fait pour vous",
-          item: "https://axion-ia.com/fr/ce-que-l-ia-fait",
-        },
-        {
-          "@type": "ListItem",
-          position: 3,
-          name: "Trier vos e-mails",
-        },
-      ],
-    },
+    buildBreadcrumbNode([
+      { name: "Accueil", url: "https://axion-ia.com/fr" },
+      { name: "Ce que l’IA fait pour vous", url: "https://axion-ia.com/fr/ce-que-l-ia-fait" },
+      { name: "Trier vos e-mails", url: URL_PAGE },
+    ]),
   ];
 }

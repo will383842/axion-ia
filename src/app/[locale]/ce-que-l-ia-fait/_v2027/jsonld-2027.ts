@@ -2,9 +2,10 @@
  * Données structurées de la page, reprises de la maquette (`@graph`) : les nœuds `Organization` et `WebSite` ne sont PAS
  * redéclarés (ils vivent dans le layout, référencés par `@id`). Le FAQPage est construit depuis la MÊME liste que le texte visible.
  */
+import { buildBreadcrumbNode } from "@/lib/seo/breadcrumb-node";
 import { DATE_MAJ_ISO, URL_SITE } from "./commun";
 
-import { CHEMIN, FAQ } from "./contenu-2027";
+import { CHEMIN, DESCRIPTION_META, FAQ, IMAGE_PARTAGE } from "./contenu-2027";
 
 const URL_PAGE = `${URL_SITE}/fr${CHEMIN}`;
 
@@ -15,10 +16,9 @@ export function jsonLdCasUsageHub2027(): ReadonlyArray<Record<string, unknown>> 
       "@id": "https://axion-ia.com/fr/ce-que-l-ia-fait#collectionpage",
       url: "https://axion-ia.com/fr/ce-que-l-ia-fait",
       name: "Ce que l’IA fait pour vous",
-      description:
-        "Des tâches précises de votre entreprise, association ou collectivité : ce que l’IA prépare, ce que vous validez. Exemples types, par fonction et secteur.",
+      description: DESCRIPTION_META,
       inLanguage: "fr-FR",
-      dateModified: "2026-12-19",
+      dateModified: DATE_MAJ_ISO,
       isPartOf: {
         "@id": "https://axion-ia.com/#website",
       },
@@ -89,8 +89,7 @@ export function jsonLdCasUsageHub2027(): ReadonlyArray<Record<string, unknown>> 
       encodingFormat: "image/jpeg",
       width: 1200,
       height: 630,
-      caption:
-        "Schéma : quatre tâches préparées par l’IA (e-mails triés, appels d’offres repérés, chiffres à jour, réponses préparées), chacune à valider par vous.",
+      caption: IMAGE_PARTAGE.alt,
     },
     {
       "@type": "FAQPage",
@@ -103,23 +102,9 @@ export function jsonLdCasUsageHub2027(): ReadonlyArray<Record<string, unknown>> 
         acceptedAnswer: { "@type": "Answer", text: x.r },
       })),
     },
-    {
-      "@type": "BreadcrumbList",
-      "@id": "https://axion-ia.com/fr/ce-que-l-ia-fait#breadcrumb",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Accueil",
-          item: "https://axion-ia.com/fr",
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Ce que l’IA fait pour vous",
-          item: "https://axion-ia.com/fr/ce-que-l-ia-fait",
-        },
-      ],
-    },
+    buildBreadcrumbNode([
+      { name: "Accueil", url: "https://axion-ia.com/fr" },
+      { name: "Ce que l’IA fait pour vous", url: "https://axion-ia.com/fr/ce-que-l-ia-fait" },
+    ]),
   ];
 }

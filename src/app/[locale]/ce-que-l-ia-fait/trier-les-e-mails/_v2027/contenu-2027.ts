@@ -30,7 +30,7 @@ export const FAQ: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Où vont mes e-mails quand l’IA les trie ?",
-    r: `Vos e-mails sont des données personnelles : avant tout branchement, nous précisons par écrit quelles boîtes sont lues, quels services traitent les messages et ce qui est conservé. La liste des sous-traitants est publique. Vous pouvez exclure un dossier ou une adresse du tri, et vous gardez la main sur ce qui est lu.`,
+    r: `Vos e-mails sont des données personnelles : avant tout branchement, nous précisons par écrit quelles boîtes sont lues, quels services traitent les messages et ce qui est conservé. La liste des sous-traitants est publique. Les dossiers ou adresses à ne pas lire se décident avec vous avant la mise en place, et vous gardez la main sur ce qui est lu.`,
   },
   {
     q: "Comment l’IA traite-t-elle un message délicat ?",
@@ -38,6 +38,6 @@ export const FAQ: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Combien coûte le tri des e-mails par l’IA ?",
-    r: `La Journée IA coûte ${PRIX_HT} et sert à repérer vos gains ; sa règle de remboursement et sa condition figurent dans le bloc des prix de cette page. La mise en place du tri se fait ensuite sur devis écrit, fixé avant de commencer : le seul prix public est celui de la Journée IA.`,
+    r: `La Journée IA coûte ${PRIX_HT} et sert à repérer vos gains ; sa règle de remboursement et sa condition figurent dans le bloc des prix de cette page. La mise en place du tri se fait ensuite sur devis écrit, remis avant de commencer : le seul prix public est celui de la Journée IA.`,
   },
 ];

@@ -62,7 +62,7 @@ export function CorpsTableauDeBord2027() {
             <div className="cu-bref">
               <p data-en-bref>
                 {
-                  "Pour les entreprises, partout en France, Axion-IA.com relie vos fichiers Excel et affiche vos chiffres à jour sur une page. Vous validez au départ les règles de calcul et le modèle de commentaire\u00a0; ensuite, la page se met à jour seule."
+                  "Pour les entreprises, partout en France, Axion-IA.com relie vos fichiers Excel et affiche vos chiffres à jour sur une page. Vous validez au départ les règles de calcul et le modèle de commentaire\u00a0; ensuite, la page est mise à jour depuis vos fichiers."
                 }
               </p>
             </div>
@@ -531,7 +531,7 @@ export function CorpsTableauDeBord2027() {
                   </p>
                   <p className="cu-txt">
                     {
-                      "Vous validez au départ les règles de calcul et le modèle de commentaire\u00a0; ensuite, la page se met à jour seule."
+                      "Vous validez au départ les règles de calcul et le modèle de commentaire\u00a0; ensuite, la page est mise à jour à partir de vos fichiers."
                     }
                   </p>
                 </div>
@@ -734,7 +734,7 @@ export function CorpsTableauDeBord2027() {
             <div className="cu-voir__c">
               <p className="cu-txt">
                 {
-                  "La mise en place de ce cas se fait sur devis écrit, remis après la Journée IA et fixé avant de commencer. Le devis varie selon le nombre de fichiers à relier, le nombre d’indicateurs et les accès à prévoir. Délai précisé au devis. "
+                  "La mise en place de ce cas se fait sur devis écrit, remis après la Journée IA, avant de commencer. Le devis varie selon le nombre de fichiers à relier, le nombre d’indicateurs et les accès à prévoir. Délai précisé au devis. "
                 }
                 <Link className="cu-lien" href="/fr/implementation/structuration" prefetch={false}>
                   Voir la mise en place, structuration des données
@@ -830,8 +830,8 @@ export function CorpsTableauDeBord2027() {
             <details className="cu-q" name="faq">
               <summary>{"Qui voit mes chiffres\u00a0?"}</summary>
               <p className="cu-q__r">
-                Seules les personnes que vous désignez peuvent voir vos chiffres dans le tableau,
-                avec un compte à elles et des droits réglés page par page. Un chiffre sensible,
+                Les personnes que vous désignez voient vos chiffres dans le tableau, chacune avec
+                son propre compte ; l’étendue des droits se décide avec vous. Un chiffre sensible,
                 comme la paie, peut rester hors du tableau. Les accès sont décidés avec vous au
                 départ, notés dans la liste des accès écrite au devis, puis modifiables à tout
                 moment.
@@ -841,7 +841,7 @@ export function CorpsTableauDeBord2027() {
               <summary>{"Le commentaire écrit par l’IA est-il fiable\u00a0?"}</summary>
               <p className="cu-q__r">
                 {
-                  "Le commentaire décrit ce que vos fichiers Excel montrent, sans deviner les causes. Vous validez au départ les règles de calcul et le modèle de commentaire\u00a0; ensuite, la page se met à jour seule. Si une donnée manque, il le dit au lieu de combler le vide. Il peut se tromper, et vous gardez le dernier mot."
+                  "Le commentaire décrit ce que vos fichiers Excel montrent, sans deviner les causes. Vous validez au départ les règles de calcul et le modèle de commentaire\u00a0; ensuite, la page est mise à jour à partir de vos fichiers. Si une donnée manque, il le dit au lieu de combler le vide. Il peut se tromper, et vous gardez le dernier mot."
                 }
               </p>
             </details>
@@ -851,7 +851,7 @@ export function CorpsTableauDeBord2027() {
                 {"Un tableau de bord se met en place sur devis écrit, après la Journée IA à "}
                 {PRIX_HT}
                 {
-                  ". Cette journée sert à repérer vos gains\u00a0; sa règle de remboursement et sa condition figurent dans le bloc des prix de cette page. Le devis est fixé avant de commencer\u00a0: le seul prix public est celui de la Journée IA."
+                  ". Cette journée sert à repérer vos gains\u00a0; sa règle de remboursement et sa condition figurent dans le bloc des prix de cette page. Le devis est remis avant de commencer\u00a0: le seul prix public est celui de la Journée IA."
                 }
               </p>
             </details>

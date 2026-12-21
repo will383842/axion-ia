@@ -14,7 +14,23 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 
 import { CONDITION, MICRO_APPEL, MentionProduction, PRIX_HT, REGLE_COURTE } from "./commun";
 import { SpriteHub } from "./sprites";
+import { FAQ, IMAGE_PARTAGE } from "./contenu-2027";
 import { jsonLdCasUsageHub2027 } from "./jsonld-2027";
+
+/** Réponse de FAQ : le texte de `contenu-2027.ts`, dont le mot final « tarifs » devient un lien. */
+function reponseFaq(r: string) {
+  const fin = "tarifs.";
+  if (!r.endsWith(fin)) return r;
+  return (
+    <>
+      {r.slice(0, -fin.length)}
+      <Link href="/fr/tarifs" prefetch={false}>
+        tarifs
+      </Link>
+      .
+    </>
+  );
+}
 
 export function CorpsCasUsageHub2027() {
   return (
@@ -46,7 +62,7 @@ export function CorpsCasUsageHub2027() {
             </p>
             <h1 className="hb-h1" id="hero-heading">
               {"Ce que l’IA fait pour vous, "}
-              <em className="acc">et ce que vous y gagnez</em>
+              <em className="acc">et ce que vous validez</em>
             </h1>
             <div className="hb-bref-d">
               <p className="hb-bref" data-en-bref>
@@ -83,10 +99,8 @@ export function CorpsCasUsageHub2027() {
               className="hb-vis-d"
               src="/refonte/pages/cas-usage/hero-hub.svg"
               width="520"
-              height="330"
-              alt={
-                "Schéma\u00a0: quatre tâches préparées par l’IA (e-mails triés, appels d’offres repérés, chiffres à jour, réponses préparées), chacune à valider par vous."
-              }
+              height="266"
+              alt={IMAGE_PARTAGE.alt}
             />
           </div>
         </div>
@@ -793,65 +807,17 @@ export function CorpsCasUsageHub2027() {
             Questions sur les tâches confiées à l’IA
           </h2>
           <div className="qs">
-            <details name="faq-hub" open>
-              <summary>
-                <span className="hb-qn" aria-hidden="true"></span>
-                <span className="hb-qt">{"Que fait l’IA pour mon entreprise\u00a0?"}</span>
-              </summary>
-              <div className="reponse">
-                <p>
-                  {
-                    "Pour votre entreprise, l’IA prépare des tâches précises\u00a0: un brouillon de réponse, une fiche de synthèse ou un tableau à jour. Vous relisez, corrigez ou refusez, et rien ne part sans votre accord. Trois exemples types, sur données fictives, le montrent."
-                  }
-                </p>
-              </div>
-            </details>
-            <details name="faq-hub">
-              <summary>
-                <span className="hb-qn" aria-hidden="true"></span>
-                <span className="hb-qt">{"Ces exemples sont-ils réels\u00a0?"}</span>
-              </summary>
-              <div className="reponse">
-                <p>
-                  Non, ce sont des exemples types, écrits à partir de situations courantes, avec des
-                  données fictives annoncées comme telles. Les noms, comme la facture 2026-118 ou la
-                  mairie de Fictiville, sont inventés. Aucun témoignage n’est inventé, et un exemple
-                  n’est jamais une promesse de résultat chez vous.
-                </p>
-              </div>
-            </details>
-            <details name="faq-hub">
-              <summary>
-                <span className="hb-qn" aria-hidden="true"></span>
-                <span className="hb-qt">{"L’IA décide-t-elle à ma place\u00a0?"}</span>
-              </summary>
-              <div className="reponse">
-                <p>
-                  {
-                    "Non, l’IA ne décide pas à votre place\u00a0: elle prépare, vous validez. Un brouillon, une fiche ou un tableau vous est présenté, et rien ne part sans votre accord. Vous pouvez corriger, refuser ou demander une autre version. Les décisions, les envois et les engagements restent toujours les vôtres."
-                  }
-                </p>
-              </div>
-            </details>
-            <details name="faq-hub">
-              <summary>
-                <span className="hb-qn" aria-hidden="true"></span>
-                <span className="hb-qt">{"Combien coûte la mise en place\u00a0?"}</span>
-              </summary>
-              <div className="reponse">
-                <p>
-                  {"La mise en place de l’IA commence par la Journée IA, à "}
-                  {PRIX_HT}
-                  {
-                    ". Sa règle de remboursement et sa condition figurent dans le bloc «\u00a0Par où commencer\u00a0» de cette page. Chaque tâche est ensuite mise en place sur devis écrit, selon vos outils, le volume traité et vos règles de validation. Voir les "
-                  }
-                  <Link href="/fr/tarifs" prefetch={false}>
-                    tarifs
-                  </Link>
-                  .
-                </p>
-              </div>
-            </details>
+            {FAQ.map((x, i) => (
+              <details name="faq-hub" key={x.q} {...(i === 0 ? { open: true } : {})}>
+                <summary>
+                  <span className="hb-qn" aria-hidden="true"></span>
+                  <span className="hb-qt">{x.q}</span>
+                </summary>
+                <div className="reponse">
+                  <p>{reponseFaq(x.r)}</p>
+                </div>
+              </details>
+            ))}
           </div>
         </div>
       </section>
