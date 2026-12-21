@@ -49,6 +49,9 @@ function sansCode(html: string): string {
   return nettoyer(html).replace(/<(pre|code)\b[\s\S]*?<\/\1\s*>/gi, " ");
 }
 
+/** Fragment du motif « doctrine » du titre de page : B11 le classe en FOND (jamais dérogeable). */
+export const MARQUE_DOCTRINE_TITRE = "enfreint la doctrine";
+
 function motifMetaTitre(d: DefautMetaTitre, metaTitle: string): string {
   switch (d) {
     case "vide":
@@ -70,7 +73,7 @@ function motifMetaTitre(d: DefautMetaTitre, metaTitle: string): string {
     case "mot_cle_loin":
       return "Le mot-clé principal n'est pas dans les 3 premiers mots du titre de la page.";
     case "doctrine":
-      return "Le titre de la page enfreint la doctrine (promesse de résultat ou mot fort).";
+      return `Le titre de la page ${MARQUE_DOCTRINE_TITRE} (promesse de résultat ou mot fort).`;
   }
 }
 

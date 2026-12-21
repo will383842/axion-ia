@@ -9,6 +9,7 @@
 
 import { extraireApports, lireApportsConserves } from "./apports";
 import { LIBELLES_CRITERES } from "./libelles";
+import { analyserFormeSeule, type AnalyseForme } from "./derogation-forme";
 import { contenuDepuisSortie, contexteDepuisEnv } from "./observation";
 import { evaluerPorte } from "./porte";
 import {
@@ -82,7 +83,12 @@ export function evaluerTexteABlanc(entree: {
   readonly reglages: ReglagesPorte;
   readonly maintenant: Date;
   readonly env: Readonly<Record<string, string | undefined>>;
-}): { readonly echecs: EchecTexte[]; readonly inexploitable: boolean } {
+}): {
+  readonly echecs: EchecTexte[];
+  readonly inexploitable: boolean;
+  /** La retenue est-elle de forme seule ? Jugée sur les critères du texte, comme `echecs`. */
+  readonly forme?: AnalyseForme;
+} {
   const { jugee } = preparerSortiePourPorte(
     entree.contentType,
     entree.sortie,
@@ -92,14 +98,26 @@ export function evaluerTexteABlanc(entree: {
   const contenu = contenuDepuisSortie(entree.contentType, jugee, entree.maintenant);
   if (!contenu) return { echecs: [], inexploitable: true };
   const contexte = contexteDepuisEnv(entree.reglages, entree.maintenant, entree.env);
-  let echecs = echecsTexte(evaluerPorte(contenu, contexte));
+  const verdict = evaluerPorte(contenu, contexte);
+  let echecs = echecsTexte(verdict);
   // Apport D : la donnée propre n'est pas connue à blanc, B07 n'est pas concluant ; le worker tranchera.
   const corps = typeof jugee.bodyHtml === "string" ? jugee.bodyHtml : "";
   const aUnD = [...lireApportsConserves(jugee.apportsMarques), ...extraireApports(corps)].some(
     (a) => a.type === "D",
   );
   if (aUnD) echecs = echecs.filter((e) => e.id !== "B07");
-  return { echecs, inexploitable: false };
+  // Forme seule : sur les seuls critères du texte (les autres demandent des sources réelles, absentes
+  // ici) ; le point final du worker rejoue tout, sources réelles comprises.
+  const idsEchecs = new Set(echecs.map((e) => e.id));
+  const forme =
+    echecs.length === 0 || idsEchecs.has("REGLAGES")
+      ? null
+      : analyserFormeSeule(
+          { ...verdict, motifs: verdict.motifs.filter((m) => idsEchecs.has(m.id)) },
+          contenu,
+          contexte,
+        );
+  return { echecs, inexploitable: false, ...(forme ? { forme } : {}) };
 }
 
 const LIMITE = 600;

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("../actions", () => ({
   approuverDepuisConsole: vi.fn(),
   demanderModifsDepuisConsole: vi.fn(),
+  publierQuandMemeDepuisConsole: vi.fn(),
   ecarterDepuisConsole: vi.fn(),
 }));
 vi.mock("@/components/admin/content-gen/SubmitButton", () => ({
@@ -32,7 +33,13 @@ import {
   niveauNote,
   type LigneBrute,
 } from "../donnees";
-import { lireMessage } from "../message";
+import {
+  detailRefus,
+  lireMessage,
+  motifLisible,
+  refusAfficheSousFiche,
+  retenueLisible,
+} from "../message";
 
 const MAINTENANT = new Date("2026-12-20T12:00:00Z");
 
@@ -107,8 +114,9 @@ describe("ligne « Retenu par la porte qualité »", () => {
     const html = rendre(f);
     expect(html).toContain("cc-relire-porte");
     expect(html).toContain(
-      "Retenu par la porte qualité : B07 (apport original), B11 (complétude de la page), B11c (réponse sous le H1)",
+      "B07 : l&#x27;article n&#x27;apporte pas assez d&#x27;éléments originaux",
     );
+    expect(html).toContain("B11c : la réponse doit venir juste sous le titre");
   });
   it("n'affiche rien sans errorMessage ni pour un autre message", () => {
     for (const m of [null, "plan365_auto_x"]) {
@@ -213,5 +221,156 @@ describe("message de retour", () => {
   it("cookie illisible : ignoré", () => {
     expect(lireMessage("{pas du json")).toBeNull();
     expect(lireMessage(undefined)).toBeNull();
+  });
+});
+
+describe("refus visible sous la fiche concernée (C39)", () => {
+  const refus = {
+    ok: false,
+    id: "r1",
+    message: "Retenue par la porte qualité : B07, B11c. B07 (apport original) : détail. Corrigez.",
+  };
+  const f1 = ficheDepuisLigne(ligne("1", "pillar_page", 80));
+  const f2 = ficheDepuisLigne(ligne("2", "pillar_page", 80));
+  const html = renderToStaticMarkup(
+    <Liste
+      adminPrefix="px"
+      fiches={[f1, f2]}
+      seuil={60}
+      maintenant={MAINTENANT}
+      peutEcrire
+      message={refus}
+    />,
+  );
+
+  it("lireMessage garde l'id et reste compatible sans id", () => {
+    expect(lireMessage(JSON.stringify(refus))?.id).toBe("r1");
+    expect(lireMessage(JSON.stringify({ ok: false, message: "x" }))).toEqual({
+      ok: false,
+      message: "x",
+    });
+  });
+  it("le message apparaît une seule fois, dans la fiche r1, avec role=alert", () => {
+    expect(html.match(/role="alert"/g)).toHaveLength(1);
+    const [avant, apres] = html.split('id="fiche-r2"');
+    expect(avant).toContain('id="fiche-r1"');
+    expect(avant).toContain('role="alert"');
+    expect(apres).not.toContain('role="alert"');
+  });
+  it("le motif est en français simple", () => {
+    expect(html).toContain(
+      "B07 : l&#x27;article n&#x27;apporte pas assez d&#x27;éléments originaux",
+    );
+    expect(html).toContain("B11c : la réponse doit venir juste sous le titre");
+    expect(motifLisible("Autre refus")).toBe("Autre refus");
+  });
+  it("un succès ou un autre id n'affiche rien sous les fiches", () => {
+    const h = renderToStaticMarkup(
+      <Liste
+        adminPrefix="px"
+        fiches={[f1]}
+        seuil={60}
+        maintenant={MAINTENANT}
+        peutEcrire
+        message={{ ok: true, message: "ok", id: "r1" }}
+      />,
+    );
+    expect(h).not.toContain('role="alert"');
+  });
+});
+
+describe("« Publier quand même » (retenue de forme seule)", () => {
+  const retenue = (code: string) => ({
+    ...ligne("9", "blog_from_rss", 90),
+    errorMessage: code,
+  });
+  const html = (code: string, peutEcrire = true) =>
+    renderToStaticMarkup(
+      <Liste
+        adminPrefix="adm"
+        fiches={[ficheDepuisLigne(retenue(code))]}
+        seuil={75}
+        maintenant={MAINTENANT}
+        peutEcrire={peutEcrire}
+      />,
+    );
+
+  it("retenue B07 + B11 : un <details> avec motif obligatoire et explication en mots simples", () => {
+    const h = html("porte_a_corriger:B07,B11");
+    expect(h).toContain("Publier quand même");
+    expect(h).toContain("<details");
+    expect(h).toMatch(/name="motif"[^>]*required|required[^>]*name="motif"/);
+    expect(h).toContain("n&#x27;apporte pas assez d&#x27;éléments originaux");
+    expect(h).toContain("pas pour un fait ni un prix");
+  });
+  it("retenue qui touche un autre critère : pas de bouton", () => {
+    expect(html("porte_a_corriger:B03,B11")).not.toContain("Publier quand même");
+  });
+  it("fiche sans retenue ou sans droit d'écrire : pas de bouton", () => {
+    expect(html("porte_a_corriger:B11", false)).not.toContain("Publier quand même");
+    expect(
+      renderToStaticMarkup(
+        <Liste adminPrefix="adm" fiches={FICHES} seuil={75} maintenant={MAINTENANT} peutEcrire />,
+      ),
+    ).not.toContain("Publier quand même");
+  });
+});
+
+describe("refus lisible : codes inconnus, détail, un seul bandeau (C39r)", () => {
+  const brut =
+    "Retenue par la porte qualité : B07, B99. B07 (apport original) : trop court. Corrigez le texte (bouton « Demander des modifications ») puis approuvez de nouveau.";
+  const f1 = ficheDepuisLigne(ligne("1", "pillar_page", 80));
+  it("garde un code inconnu et le libellé du connu", () => {
+    const t = motifLisible(brut);
+    expect(t).toContain("B99");
+    expect(t).toContain("B07 : l'article n'apporte pas assez d'éléments originaux");
+    expect(t).not.toContain("menu «");
+    expect(t).toContain("Plus d'actions");
+  });
+  it("retenueLisible garde aussi les codes inconnus", () => {
+    const t = retenueLisible("Retenu par la porte qualité : B07 (apport original), B99");
+    expect(t).toContain("B99");
+    expect(t).toContain("B07 : l'article");
+  });
+  it("detailRefus rend la raison sans la consigne finale", () => {
+    expect(detailRefus(brut)).toBe("B07 (apport original) : trop court.");
+    expect(detailRefus("Autre")).toBeNull();
+  });
+  it("le détail est dans un <details> sous l'alerte de la fiche", () => {
+    const h = renderToStaticMarkup(
+      <Liste
+        adminPrefix="px"
+        fiches={[f1]}
+        seuil={60}
+        maintenant={MAINTENANT}
+        peutEcrire
+        message={{ ok: false, id: "r1", message: brut }}
+      />,
+    );
+    expect(h).toContain("<summary>Détail</summary>");
+    expect(h).toContain("trop court.");
+    expect(h).toContain('tabindex="-1"');
+  });
+  it("un seul role=alert : le bandeau du haut est omis si la fiche est affichée", () => {
+    const m = { ok: false, id: "r1", message: brut };
+    expect(refusAfficheSousFiche(m, [f1])).toBe(true);
+    expect(refusAfficheSousFiche(m, [])).toBe(false);
+    expect(refusAfficheSousFiche({ ...m, id: "zz" }, [f1])).toBe(false);
+    expect(refusAfficheSousFiche({ ok: true, message: "ok", id: "r1" }, [f1])).toBe(false);
+    expect(refusAfficheSousFiche({ ok: false, message: "x" }, [f1])).toBe(false);
+  });
+  it("Bloques affiche le refus de sa fiche", () => {
+    const h = renderToStaticMarkup(
+      <Bloques
+        adminPrefix="px"
+        fiches={[f1]}
+        seuil={90}
+        maintenant={MAINTENANT}
+        peutEcrire
+        message={{ ok: false, id: "r1", message: brut }}
+      />,
+    );
+    expect(h.match(/role="alert"/g)).toHaveLength(1);
+    expect(h).toContain('id="fiche-r1"');
   });
 });

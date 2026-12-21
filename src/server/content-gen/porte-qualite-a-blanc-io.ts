@@ -12,6 +12,10 @@ import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { getCatalogue } from "@/server/content-gen/links/internal-link-catalog";
 import { evaluerTexteABlanc, messageRetenue } from "@/server/content-gen/porte-qualite/a-blanc";
 import {
+  empreinteForme,
+  type AnalyseForme,
+} from "@/server/content-gen/porte-qualite/derogation-forme";
+import {
   CLE_CONFIG_PORTE,
   reglagesDepuisConfig,
   reglagesStockesValides,
@@ -19,7 +23,15 @@ import {
 
 export type IssuePorteABlanc =
   | { readonly retenue: false }
-  | { readonly retenue: true; readonly ids: ReadonlyArray<string>; readonly message: string };
+  | {
+      readonly retenue: true;
+      readonly ids: ReadonlyArray<string>;
+      readonly message: string;
+      /** Retenue de forme seule ? (`null` : non jugée : réglages, sortie illisible…). */
+      readonly forme?: AnalyseForme | null;
+      /** Empreinte du texte jugé : l'action la relit sous verrou avant d'écrire le marqueur. */
+      readonly empreinteJugee?: string;
+    };
 
 const MESSAGE_INEXPLOITABLE =
   "Retenue par la porte qualité : sortie du générateur inexploitable (aucun corps lisible), aucune publication possible. Rien n'est approuvé.";
@@ -62,7 +74,7 @@ export async function porteABlancPourFiche(reviewId: string): Promise<IssuePorte
       typeof job.inputPayload === "object" && job.inputPayload !== null
         ? (job.inputPayload as Record<string, unknown>)
         : null;
-    const { echecs, inexploitable } = evaluerTexteABlanc({
+    const { echecs, inexploitable, forme } = evaluerTexteABlanc({
       contentType: job.contentType,
       sortie: sortie as Record<string, unknown>,
       entreeJob,
@@ -79,6 +91,8 @@ export async function porteABlancPourFiche(reviewId: string): Promise<IssuePorte
       retenue: true,
       ids: echecs.map((e) => e.id),
       message: `${messageRetenue(echecs)} Rien n'est approuvé.`,
+      forme: forme ?? null,
+      empreinteJugee: empreinteForme(sortie),
     };
   } catch {
     console.warn(JSON.stringify({ event: "porte_a_blanc_erreur", reviewId }));
