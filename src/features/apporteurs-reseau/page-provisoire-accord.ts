@@ -158,6 +158,34 @@ export async function enregistrerAccordProvisoire(e: {
       userAgent: null,
     },
   });
+  await leverRefusAvecTrace(e.apporteurId, maintenant);
+}
+
+/**
+ * Un NOUVEL accord explicite (case cochée à la signature ou depuis l'espace) lève l'ancien « Je ne souhaite pas de
+ * page » : sans cela l'accord serait enregistré pour une page que `creerPageProvisoire` refuse (motif `exclu`), et
+ * l'écran promettrait une page qui ne vient jamais. La ligne du refus reste (`annuleAt` posée : preuve du « non »
+ * puis du changement d'avis) et une ligne du journal d'activité la date. Sans nouvel accord, le refus reste.
+ * Jamais bloquant pour l'accord déjà écrit ; table du refus absente (fenêtre app/worker) : rien à lever.
+ */
+async function leverRefusAvecTrace(apporteurId: string, maintenant: Date): Promise<void> {
+  try {
+    const l = await prisma.teamPageRefus.updateMany({
+      where: { apporteurId, annuleAt: null },
+      data: { annuleAt: maintenant },
+    });
+    if (l.count === 0) return;
+    await prisma.activityLog.create({
+      data: {
+        action: "apporteur.page_refus_leve_par_accord",
+        targetType: "apporteur_reseau",
+        targetId: apporteurId,
+        changes: { leveLe: maintenant.toISOString(), par: "nouvel_accord_provisoire" } as object,
+      },
+    });
+  } catch {
+    // Le refus resterait actif : la page ne serait pas créée, sans rien promettre de plus. L'accord reste écrit.
+  }
 }
 
 /** Retire l'accord (retrait de la page, fin de contrat, blocage) : la date du retrait est la preuve du retrait. */
