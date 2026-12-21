@@ -44,7 +44,28 @@ Classe : **F** = FOND (reste bloquant), **FO** = FORME (à assouplir). Coût : �
 - Classes de critères (`CLASSE_CRITERE`, `:66-82`) : durs B01, B02, B03, B04, B09, B12, B14, B15 ; dérogeables B05, B06, B07 (« à trancher » par un humain) ; corrigeables B08, B10, B11, B13, B16 ; report B17. Avertissements W01-W10.
 - `actionApresVerdict` (`:450-520`) : `publiable` + note ≥ 85 + aucun défaut → **`relecture_humaine`** (jamais publication directe) ; critère non évalué hors B04 → `mettre_en_attente` ; dérogeable seul → `derogation_ou_fusion` (attente humaine) ; corrigeable → `reecrire` (1 réécriture par critère jusqu'au plafond) ; plafond → `abandonner`.
 - Note < 70 : abandon, sans égard au fond.
-- **À vérifier** : le sens exact de chaque B01-B17 (lire `porte-qualite/criteres/*.ts`). Le classement FOND/FORME de la porte est à faire critère par critère en lot 1 ; je ne l'ai pas fait ligne à ligne.
+- **Classement FOND / FORME de B01-B17** (lot 1a ; code : `chaine/fond-forme.ts`, `CODES_FOND`). Dans le doute : FOND. B02, B04, B09, B10, B12 et B16 sont aujourd'hui « non branchés » (`porte-qualite/non-branches.ts`) ; le classement vaut pour le jour où ils le seront.
+
+| Critère | Objet                               | Classement | Raison                                                         |
+| ------- | ----------------------------------- | ---------- | -------------------------------------------------------------- |
+| B01     | Doctrine et communication           | FOND       | marque et interdits de publication (b, d)                      |
+| B02     | Faits chiffrés sourcés              | FOND       | fait ou chiffre sans source (c)                                |
+| B03     | Faits canoniques (prix)             | FOND       | prix contraire à `pricing.ts` (e)                              |
+| B04     | Exactitude réglementaire            | FOND       | risque juridique (d)                                           |
+| B05     | Intention déclarée et libre         | FORME      | doublon de sujet, pas une erreur de fond                       |
+| B06     | Unicité sémantique                  | FORME      | doublon, pas une erreur de fond                                |
+| B07     | Apport original                     | FOND       | matière réelle (a), classé par doute                           |
+| B08     | Réponse directe en tête             | FORME      | présentation                                                   |
+| B09     | Sources externes primaires          | FOND       | source manquante (c), classé par doute                         |
+| B10     | Un seul appel à l'action            | FORME      | style                                                          |
+| B11     | Complétude de la page               | FORME      | présentation ; causes « sources » et « titre interdit » = FOND |
+| B11a-c  | H1, sauts de titre, réponse sous H1 | FORME      | structure                                                      |
+| B12     | Métadonnées relues                  | FORME      | présentation ; les fautes de doctrine relèvent de B01          |
+| B13     | Maillage minimal                    | FORME      | présentation                                                   |
+| B14     | Auteur et dates honnêtes            | FOND       | honnêteté des mentions (c), classé par doute                   |
+| B15     | Texte caché, consigne aux modèles   | FOND       | contenu interdit (d)                                           |
+| B16     | Relecture adverse                   | FOND       | problèmes P0 et listes biaisées, classé par doute              |
+| B17     | Coupe-circuit                       | FORME      | report, pas un défaut du contenu                               |
 
 ### 1.3 Publication (`queue/workers/content-publish-worker.ts`, 2557 lignes)
 
