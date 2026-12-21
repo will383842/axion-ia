@@ -168,6 +168,20 @@ describe("accueil simplifié (fiches allumées)", () => {
     expect(texte(html)).not.toMatch(/apporteur/i);
   });
 
+  it("l'encart « Votre page sur le site » vient juste après « À faire maintenant » et avant « Que voulez-vous faire ? »", async () => {
+    h.surLeSite = true;
+    h.vigilance = true;
+    const html = await rendre();
+    const urgent = html.indexOf("data-a-faire");
+    const encart = html.indexOf('data-encart="sur-le-site"');
+    const actions = html.indexOf('id="que-faire"');
+    expect(urgent).toBeGreaterThan(-1);
+    expect(encart).toBeGreaterThan(urgent);
+    expect(encart).toBeLessThan(actions);
+    // Un seul encart, et plus dans « Ma page web » en bas de l'accueil.
+    expect(html.split('data-encart="sur-le-site"')).toHaveLength(2);
+  });
+
   it("accord non proposable : aucun encart, l'accueil d'avant", async () => {
     const html = await rendre();
     expect(html).not.toContain("ma-page/sur-le-site");

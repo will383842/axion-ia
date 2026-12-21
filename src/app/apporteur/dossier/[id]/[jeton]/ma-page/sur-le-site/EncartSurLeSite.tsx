@@ -19,3 +19,23 @@ export function EncartSurLeSite({ base }: { base: string }) {
     </div>
   );
 }
+
+/**
+ * L'encart dans sa propre carte, haut dans l'accueil (après les actions urgentes). Le titre porte le niveau
+ * de l'endroit où il est posé (h2 entre deux sections de l'accueil).
+ */
+export function BlocSurLeSite({ base, niveau = "h2" }: { base: string; niveau?: "h2" | "h3" }) {
+  const Titre = niveau;
+  return (
+    <section
+      data-encart="sur-le-site"
+      className="bg-paper border-border mt-5 rounded-2xl border p-4"
+    >
+      <Titre className="font-serif text-[22px] font-medium">{T.encartTitre}</Titre>
+      <p className="text-fg-soft mt-1 text-[16px]">{T.encartLigne}</p>
+      <a href={`${base}/ma-page/sur-le-site`} className={`${LIEN} mt-1`}>
+        {T.encartBouton}
+      </a>
+    </section>
+  );
+}
