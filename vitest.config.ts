@@ -87,6 +87,8 @@ export default defineConfig({
       "prisma/seeds/recrutement/**/*.spec.ts",
       // Scripts de sécurité (rotation de la clé PII, #2464 P) : sans cette ligne leurs tests seraient des fichiers morts.
       "scripts/securite/**/*.spec.ts",
+      // C36 — répétition de la chaîne éditoriale hors prod (mode --simuler, zéro appel payant).
+      "scripts/content-gen/**/*.spec.ts",
     ],
     exclude: ["node_modules", ".next", "tests/e2e/**", "tests/integration/**"],
     coverage: {

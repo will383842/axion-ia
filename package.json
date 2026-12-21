@@ -61,6 +61,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "qualiopi:retention-dry-run": "tsx scripts/qualiopi-retention-dry-run.ts",
     "barometer:seed": "tsx prisma/seeds/barometer/index.ts",
+    "content:repetition": "tsx scripts/content-gen/repetition-chaine.ts",
     "content-gen:seed": "tsx prisma/seeds/content-gen/index.ts",
     "content-gen:seed-templates": "tsx prisma/seeds/content-gen/seed-campaign-templates-standalone.ts",
     "content-gen:seed-cities": "tsx prisma/seeds/cities/seed-cities.ts",

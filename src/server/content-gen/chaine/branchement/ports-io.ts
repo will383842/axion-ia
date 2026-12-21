@@ -10,9 +10,7 @@
 
 import { estAnnulationJob } from "../est-annulation-job";
 import { existsSync } from "node:fs";
-import { lookup } from "node:dns/promises";
 import { join } from "node:path";
-import { isIP } from "node:net";
 import { prisma } from "@/lib/prisma";
 import { sendTelegram } from "@/lib/telegram";
 import { logStep } from "../../shared/generation-log";
@@ -47,7 +45,6 @@ import {
 } from "../../queue/plafond-jour";
 import { lireVueCoupeCircuitIo } from "../../porte-qualite-coupe-circuit-io";
 import type { FaitSource } from "../roles/collecteur-faits";
-import { hotePublic, type ResultatLien } from "../roles/verificateur-faits";
 import { guideConvictionActif } from "../../brand/guide-conviction";
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
 import { PlafondAtteintError, type AppelModele } from "../roles/commun";
@@ -65,8 +62,6 @@ import { contenuPorteDepuisEntree, sortiePorteDepuisVerdict } from "./porte-adap
 export const NOTE_RELECTURE_OBLIGATOIRE = "[C44] fond non corrigé, relecture humaine";
 
 const SITE_DEFAUT = "https://axion-ia.com";
-const DELAI_LIEN_MS = 5000;
-const REDIRECTIONS_MAX = 3;
 
 export function urlSiteChaine(): string {
   return process.env.NEXT_PUBLIC_SITE_URL?.trim() || SITE_DEFAUT;
@@ -75,97 +70,9 @@ export function urlSiteChaine(): string {
 export const estUrlStub = (env: Readonly<Record<string, string | undefined>> = process.env) =>
   env["DATABASE_URL"]?.includes("stub.invalid") === true;
 
-// ── Test d'un lien externe (R6) : redirections à la main, hôtes publics seulement ────────────────
-
-/** Adresse résolue privée, locale ou réservée : refusée à chaque saut (anti-SSRF). */
-export function adressePrivee(adresse: string): boolean {
-  const v = isIP(adresse);
-  if (v === 4) {
-    const [a = 0, b = 0] = adresse.split(".").map(Number);
-    return (
-      a === 0 ||
-      a === 10 ||
-      a === 127 ||
-      (a === 100 && b >= 64 && b <= 127) ||
-      (a === 169 && b === 254) ||
-      (a === 198 && (b === 18 || b === 19)) ||
-      (a === 192 && b === 0 && Number(adresse.split(".")[2]) === 0) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) ||
-      a >= 224
-    );
-  }
-  if (v === 6) {
-    const m = adresse.toLowerCase();
-    return (
-      m === "::1" ||
-      m === "::" ||
-      m.startsWith("fc") ||
-      m.startsWith("fd") ||
-      m.startsWith("fe8") ||
-      m.startsWith("fe9") ||
-      m.startsWith("fea") ||
-      m.startsWith("feb") ||
-      m.startsWith("::ffff:") ||
-      m.startsWith("64:ff9b:") ||
-      m.startsWith("2002:")
-    );
-  }
-  return true; // illisible : refusé
-}
-
-type Resolveur = (hote: string) => Promise<ReadonlyArray<string>>;
-type Requeteur = (
-  url: string,
-  methode: "HEAD" | "GET",
-) => Promise<{ status: number; location: string | null }>;
-
-/**
- * Suit les redirections À LA MAIN (3 au plus). À chaque saut : hôte public (`hotePublic`) ET toutes
- * les adresses résolues publiques. Lève en cas d'erreur réseau ou d'hôte refusé (jamais « ok »).
- */
-export async function testerLienExterne(
-  urlDepart: string,
-  deps: { readonly resoudre?: Resolveur; readonly requeter?: Requeteur } = {},
-): Promise<ResultatLien> {
-  const resoudre: Resolveur =
-    deps.resoudre ??
-    (async (h) => (await lookup(h, { all: true })).map((a: { address: string }) => a.address));
-  const requeter: Requeteur =
-    deps.requeter ??
-    (async (url, methode) => {
-      const r = await fetch(url, {
-        method: methode,
-        redirect: "manual",
-        signal: AbortSignal.timeout(DELAI_LIEN_MS),
-        headers: { "user-agent": "Axion-IA-verification-liens/1.0" },
-      });
-      // Le corps n'est jamais lu : la connexion est libérée.
-      await r.body?.cancel().catch(() => undefined);
-      return { status: r.status, location: r.headers.get("location") };
-    });
-
-  let url = urlDepart;
-  for (let saut = 0; saut <= REDIRECTIONS_MAX; saut++) {
-    const u = new URL(url);
-    if (u.protocol !== "https:" && u.protocol !== "http:") throw new Error("schéma refusé");
-    if (!hotePublic(url)) throw new Error("hôte non public");
-    const adresses = await resoudre(u.hostname);
-    if (adresses.length === 0 || adresses.some(adressePrivee)) {
-      throw new Error("adresse résolue non publique");
-    }
-    let r = await requeter(url, "HEAD");
-    // HEAD refusé ou en erreur côté serveur : le GET tranche.
-    if (r.status === 405 || r.status === 501 || r.status === 403) r = await requeter(url, "GET");
-    if (r.status >= 300 && r.status < 400) {
-      if (!r.location) return { statut: r.status, urlFinale: url };
-      url = new URL(r.location, url).toString();
-      continue;
-    }
-    return { statut: r.status, urlFinale: url };
-  }
-  return { statut: 310, urlFinale: url }; // trop de redirections : jamais « 200 »
-}
+// Test d'un lien externe (R6) : voir `tester-lien-externe.ts` (réexporté ici, mêmes noms).
+export { adressePrivee, testerLienExterne } from "./tester-lien-externe";
+import { testerLienExterne } from "./tester-lien-externe";
 
 // ── Porte réelle ────────────────────────────────────────────────────────────────────────────────
 

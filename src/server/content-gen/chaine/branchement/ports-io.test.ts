@@ -369,3 +369,11 @@ describe("lireCarteOuReporter : carte vide ou illisible = report, jamais « tout
     expect(await lireCarteOuReporter(async () => c, ctx)).toBe(c);
   });
 });
+
+describe("testerLienExterne : module extrait (C36)", () => {
+  it("ports-io réexporte les fonctions de tester-lien-externe, sans copie", async () => {
+    const mod = await import("./tester-lien-externe");
+    expect(testerLienExterne).toBe(mod.testerLienExterne);
+    expect(adressePrivee).toBe(mod.adressePrivee);
+  });
+});

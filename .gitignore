@@ -172,3 +172,4 @@ _PROSPECTION-BASE-ENTREPRISES/
 
 # sauvegarde Redis locale (tests : --save "" --dir <dossier temporaire>)
 dump.rdb
+repetition-*.json
