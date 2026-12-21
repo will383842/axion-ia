@@ -109,6 +109,8 @@ export function ChampPeriode({
         <select
           id={ids ?? `${id}-${prefixe}-annee`}
           ref={prefixe === "fin" ? finAnnee : undefined}
+          aria-invalid={prefixe === "fin" && erreur ? true : undefined}
+          aria-describedby={prefixe === "fin" && erreur ? `${id}-erreur` : undefined}
           value={annee}
           disabled={prefixe === "fin" && p.enCours}
           onChange={(e) => changer({ [`${prefixe}Annee`]: Number(e.target.value) })}
@@ -179,7 +181,7 @@ export function ChampPeriode({
         </fieldset>
         <p className="text-fg-soft text-[18px]">{T.exemple}</p>
         {erreur ? (
-          <p role="alert" className="text-error text-[18px] font-semibold">
+          <p id={`${id}-erreur`} role="alert" className="text-error text-[18px] font-semibold">
             {T.finAvantDebut}
           </p>
         ) : texte && !libre ? (

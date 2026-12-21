@@ -202,7 +202,9 @@ describe("Ma page v2", () => {
     expect(html).toContain('href="#q-presentation"');
     expect(html).toContain('href="#groupe-accord"');
     // Recette lot 5, D-11 : le message nomme le champ et la longueur attendue, à côté du champ.
-    expect(html).toMatch(/Votre présentation : au moins 300 caractères, il en manque \d+\./);
+    expect(html).toMatch(
+      /Présentez-vous en quelques lignes : au moins 300 caractères, il en manque \d+\./,
+    );
   });
 
   it("(d2) D-11 : le champ fautif est relié à son message (aria-invalid, aria-describedby) pour un lecteur d'écran", async () => {
