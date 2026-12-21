@@ -6,6 +6,7 @@ import {
   eteindreApercu,
   verifierLiensDuMain,
   feuilleAppliquee,
+  exigerForme,
 } from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
@@ -57,42 +58,7 @@ test.describe("Journée IA v2027, aperçu allumé", () => {
         /\/fr\/journee-ia$/,
       );
 
-      // Aucun débordement horizontal.
-      const deborde = await page.evaluate(
-        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-      );
-      expect(deborde).toBe(false);
-
-      // Texte courant : jamais sous 16 px (hors décors masqués).
-      const petits = await page.evaluate(() => {
-        const trop: string[] = [];
-        for (const el of document.querySelectorAll<HTMLElement>(
-          ".p27 :is(p,li,a,span,b,summary,small)",
-        )) {
-          if (!el.childNodes.length || !el.offsetParent) continue;
-          const aTexte = [...el.childNodes].some(
-            (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0,
-          );
-          if (!aTexte) continue;
-          const px = parseFloat(getComputedStyle(el).fontSize);
-          if (px < 16) trop.push(`${el.tagName}.${el.className} ${px}px`);
-        }
-        return trop.slice(0, 5);
-      });
-      expect(petits).toEqual([]);
-
-      // Images : aucune déformée (ratio affiché = ratio naturel, à 1 % près ; « cover » exclu par la hauteur fixe).
-      const deformees = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLImageElement>(".p27 img")]
-          .filter((i) => i.naturalWidth > 0 && getComputedStyle(i).objectFit !== "cover")
-          .filter((i) => {
-            const r = i.getBoundingClientRect();
-            if (r.width === 0) return false;
-            return Math.abs(r.width / r.height - i.naturalWidth / i.naturalHeight) > 0.02;
-          })
-          .map((i) => i.getAttribute("src")),
-      );
-      expect(deformees).toEqual([]);
+      await exigerForme(page);
 
       // La feuille de la page est réellement chargée (une 404 sur le CSS passerait sinon inaperçue).
       const feuille = await feuilleAppliquee(page, "journee-ia.css");

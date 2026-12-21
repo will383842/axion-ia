@@ -8,6 +8,8 @@ import {
   feuilleAppliquee,
   pageAllumee,
   robotsAttendu,
+  exigerForme,
+  texteDuMain,
 } from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
@@ -98,41 +100,7 @@ for (const p of PAGES) {
           new RegExp(`${p.url}$`),
         );
 
-        const deborde = await page.evaluate(
-          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-        );
-        expect(deborde).toBe(false);
-
-        // Texte courant : jamais sous 16 px.
-        const petits = await page.evaluate(() => {
-          const trop: string[] = [];
-          for (const el of document.querySelectorAll<HTMLElement>(
-            ".p27 :is(p,li,a,span,b,summary,small)",
-          )) {
-            if (!el.childNodes.length || !el.offsetParent) continue;
-            const aTexte = [...el.childNodes].some(
-              (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0,
-            );
-            if (!aTexte) continue;
-            const px = parseFloat(getComputedStyle(el).fontSize);
-            if (px < 16) trop.push(`${el.tagName}.${el.className} ${px}px`);
-          }
-          return trop.slice(0, 5);
-        });
-        expect(petits).toEqual([]);
-
-        // Images non déformées.
-        const deformees = await page.evaluate(() =>
-          [...document.querySelectorAll<HTMLImageElement>(".p27 img")]
-            .filter((i) => i.naturalWidth > 0 && getComputedStyle(i).objectFit !== "cover")
-            .filter((i) => {
-              const b = i.getBoundingClientRect();
-              if (b.width === 0) return false;
-              return Math.abs(b.width / b.height - i.naturalWidth / i.naturalHeight) > 0.02;
-            })
-            .map((i) => i.getAttribute("src")),
-        );
-        expect(deformees).toEqual([]);
+        await exigerForme(page);
 
         // La feuille de la page est réellement chargée.
         const feuille = await feuilleAppliquee(page, p.feuille);
@@ -162,7 +130,7 @@ for (const p of PAGES) {
     }) => {
       await activerApercu(page);
       await page.goto(p.url);
-      const texte = (await page.locator("main").innerText()).replace(/[\u00a0\u202f]/g, " ");
+      const texte = await texteDuMain(page);
       const montants = [...texte.matchAll(/\d[\d ]*\s?€/g)].map((m) => m[0].trim());
       for (const m of montants) expect(["1 490 €", "10 000 €"], m).toContain(m);
       expect(texte).not.toMatch(/TTC|1 788|1 690/);
