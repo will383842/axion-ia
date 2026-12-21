@@ -481,7 +481,12 @@ ${sectionChiffresVerifies()}
     // (≥3 citations) même si le LLM n'intègre aucun lien d'autorité. Idempotent.
     parsed = {
       ...parsed,
-      bodyHtml: appendSourcesSection(parsed.bodyHtml, externalLinksCtx.links),
+      bodyHtml: appendSourcesSection(
+        parsed.bodyHtml,
+        externalLinksCtx.links,
+        // L'actualité elle-même (page réellement lue) ouvre la liste « Sources ».
+        input.rssItemLink ? { url: input.rssItemLink, title: input.rssSourceName ?? null } : null,
+      ),
     };
     // P1-12 — Injection liens internes contextuels post-LLM.
     if (input.primaryKeyword ?? topic) {

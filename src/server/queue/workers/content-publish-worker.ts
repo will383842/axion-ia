@@ -108,6 +108,7 @@ import { persistArticleCitations } from "@/server/content-gen/links/persist-cita
 // Chantier perfection 2026-06-22 — gate de complétude qualité avant publication.
 import { validateDataQuality } from "@/server/content-gen/quality/data-quality-gate";
 import { compterSourcesCitees } from "@/server/content-gen/quality/compter-sources";
+import { nettoyerValeurGeneree } from "@/server/content-gen/shared/signature-et-marque";
 // Audit 24/10/2026 (lot L2) — doctrine de surface rejouée à la publication +
 // garde fact-check à trois états (passer / non vérifié / quarantaine).
 import {
@@ -964,6 +965,21 @@ async function executePublishPipeline(
         metas_restes: metas.restes,
       },
     );
+  }
+  // C28 — nettoyeur final du texte généré : aucun prénom de persona, pas de « L'équipe Axion-IA »,
+  // marque écrite « Axion-IA.com » (URL et e-mails intacts). Avant toute porte, pour que les
+  // contrôles voient le texte tel qu'il sera publié.
+  for (const champ of [
+    "bodyHtml",
+    "directAnswer",
+    "keyTakeaway",
+    "faqJson",
+    "faq",
+    "expertQuote",
+  ]) {
+    if (output[champ] !== undefined && output[champ] !== null) {
+      output[champ] = nettoyerValeurGeneree(output[champ]);
+    }
   }
   // Faits AVANT mise en ligne (audit G7, M6, M10) : lien hors catalogue, reprise de la source RSS,
   // chiffre sans source. Module à part ; remplace `output.bodyHtml` si des phrases sont retirées.

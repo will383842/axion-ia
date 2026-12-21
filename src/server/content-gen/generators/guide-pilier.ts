@@ -70,7 +70,7 @@ import { extractMentionedCitiesFromText } from "@/lib/geo/extract-mentioned-citi
 const QUALITY_THRESHOLD = 60;
 
 const SYSTEM_PROMPT_OUTLINE = injectBrandVoice(
-  `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe).
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte).
 Cabinet IA opérationnel français. Doctrine v2.5 stricte :
 - Axion-IA-centric ≥ 95 % (méthodologie + cas concrets + tarifs SSOT)
 - SIREN : [SIREN à compléter] · FR uniquement
@@ -104,7 +104,7 @@ Output STRICT JSON (zéro prose hors JSON) :
 );
 
 const SYSTEM_PROMPT_SECTION = injectBrandVoice(
-  `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe).
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte).
 Doctrine v2.5 stricte (FR · Axion-IA-centric ≥ 95 %).
 
 Mission STEP 2 : tu rédiges UNE seule section d'un guide pilier (la section

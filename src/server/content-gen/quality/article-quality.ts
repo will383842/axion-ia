@@ -171,21 +171,70 @@ export function qualityFromScores(
   return doctrinePassed ? base : Math.max(0, base - 30);
 }
 
+/** Adresse comparable : sans `www.`, ancre, paramètres, barre finale ni entité `&amp;`. */
+function cleUrl(url: string): string {
+  try {
+    const u = new URL(url.trim().replace(/&amp;/gi, "&"));
+    return `${u.hostname.replace(/^www\./i, "").toLowerCase()}${u.pathname.replace(/\/+$/, "")}`;
+  } catch {
+    return url.trim().toLowerCase();
+  }
+}
+
+/** Adresses http(s) citées dans le corps (attribut href), hors section « Sources » déjà posée. */
+function urlsCiteesDansLeCorps(bodyHtml: string): Set<string> {
+  const sansSources = bodyHtml.replace(
+    /<section\b[^>]*\bid=["']sources-axion["'][^>]*>[\s\S]*?<\/section>/gi,
+    "",
+  );
+  const cites = new Set<string>();
+  const re = /<a\b[^>]*\bhref=["'](https?:\/\/[^"']+)["']/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(sansSources)) !== null) cites.add(cleUrl(m[1]!));
+  return cites;
+}
+
 /**
- * Append une section « Sources » HTML avec les liens d'autorité sélectionnés
- * (INSEE/DARES/BPI/EU AI Act…). CORRECTIF CITATIONS round 4 2026-06-18 : le LLM
- * n'intégrait JAMAIS les liens externes fournis dans le prompt → citationCount=0
- * sur TOUS les articles (−6 pts SEO). On les pose donc déterministe, en fin de
- * body : vraies sources d'autorité (bon pour l'EEAT) + citationCount garanti.
- * Idempotent (no-op si déjà une section Sources ou si aucun lien).
+ * Liste « Sources » = ce qui est réellement lu ET cité, jamais du remplissage (relecture du
+ * 2026-12-21 : Cnam, France Compétences, DARES, AFNOR posés sur tous les articles, sans rapport
+ * avec le texte, pendant que la vraie source de l'actualité ou l'étude citée manquait).
+ * - la source principale (page de l'actualité lue) vient en premier ;
+ * - un lien du catalogue n'est gardé que si le corps le cite (href) ;
+ * - dédoublonné par page ; sans source retenue, aucune section n'est posée.
+ */
+export function sourcesReellementCitees(
+  bodyHtml: string,
+  links: ReadonlyArray<{ url: string; title: string }>,
+  sourcePrincipale?: { url: string; title?: string | null } | null,
+): Array<{ url: string; title: string }> {
+  const cites = urlsCiteesDansLeCorps(bodyHtml);
+  const vus = new Set<string>();
+  const out: Array<{ url: string; title: string }> = [];
+  const ajouter = (url: string, title: string | null | undefined) => {
+    if (!/^https?:\/\//i.test(url.trim())) return;
+    const cle = cleUrl(url);
+    if (vus.has(cle)) return;
+    vus.add(cle);
+    out.push({ url: url.trim(), title: title ?? "" });
+  };
+  if (sourcePrincipale) ajouter(sourcePrincipale.url, sourcePrincipale.title);
+  for (const l of links ?? []) if (cites.has(cleUrl(l.url))) ajouter(l.url, l.title);
+  return out;
+}
+
+/**
+ * Pose la section « Sources » : uniquement les sources réellement lues et citées (voir
+ * `sourcesReellementCitees`). Idempotent (no-op si déjà une section ou aucune source retenue).
  */
 export function appendSourcesSection(
   bodyHtml: string,
   links: ReadonlyArray<{ url: string; title: string }>,
+  sourcePrincipale?: { url: string; title?: string | null } | null,
 ): string {
-  if (!links || links.length === 0) return bodyHtml;
   if (/id="sources-axion"/.test(bodyHtml)) return bodyHtml; // déjà injecté
-  const items = links
+  const retenues = sourcesReellementCitees(bodyHtml, links, sourcePrincipale);
+  if (retenues.length === 0) return bodyHtml;
+  const items = retenues
     .slice(0, 6)
     .map(
       (l) =>

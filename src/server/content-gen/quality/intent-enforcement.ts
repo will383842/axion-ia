@@ -26,22 +26,9 @@
  */
 
 import type { SearchIntent } from "../../../../prisma/generated/client";
-import { selectExternalLinks } from "@/data/external-links/helpers";
-import { sujetPorteSurFormation } from "@/data/external-links/hors-sujet-formation";
-import { titreSourceLisible } from "../shared/sources-et-chapo";
 
 /** Host canonique — un lien interne n'est PAS une source externe d'autorité. */
 const SITE_HOST = "axion-ia.com";
-
-/** Plancher de sources externes exigé par le validateur pour ces intents. */
-const MIN_EXTERNAL_SOURCES = 3;
-
-/** Intents dont la garde dure exige ≥ 3 sources externes citables. */
-const SOURCE_INTENTS: ReadonlySet<SearchIntent> = new Set<SearchIntent>([
-  "informational",
-  "ai_overview",
-  "featured_snippet",
-]);
 
 /**
  * CTA reconnus — SSOT partagée avec le worker (`hasPrimaryCta`). Couvre les
@@ -67,7 +54,7 @@ export function hasRecognizedCta(bodyHtml: string): boolean {
  * dessus — il gaspillerait un saut de redirection sur chaque article généré.
  */
 const FALLBACK_CTA_HTML =
-  '\n<p class="cta-primary"><a href="/appel">Réserver un appel avec Axion-IA</a></p>';
+  '\n<p class="cta-primary"><a href="/appel">Réserver un appel avec Axion-IA.com</a></p>';
 
 /**
  * Compte les liens externes d'autorité (URL absolue http(s) hors axion-ia.com).
@@ -86,44 +73,6 @@ export function countExternalLinks(bodyHtml: string): number {
     }
   }
   return count;
-}
-
-/** Échappe le HTML d'un libellé de source (titres catalogue = données vettées). */
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-/**
- * Garantit ≥ `MIN_EXTERNAL_SOURCES` liens externes dans le body : étend la
- * section `sources-axion` existante (sinon en crée une). Markup identique à
- * `appendSourcesSection` pour cohérence de rendu.
- */
-function ensureMinExternalSources(
-  bodyHtml: string,
-  linksToAdd: ReadonlyArray<{ url: string; title: string }>,
-): string {
-  if (linksToAdd.length === 0) return bodyHtml;
-  const items = linksToAdd
-    .map(
-      (l) =>
-        `<li><a href="${l.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(titreSourceLisible(l.title, l.url))}</a></li>`,
-    )
-    .join("");
-  const sectionRe = /(<section id="sources-axion">[\s\S]*?<ul>)([\s\S]*?)(<\/ul>\s*<\/section>)/i;
-  if (sectionRe.test(bodyHtml)) {
-    return bodyHtml.replace(sectionRe, (_m, head: string, body: string, tail: string) => {
-      return `${head}${body}${items}${tail}`;
-    });
-  }
-  return `${bodyHtml}\n<section id="sources-axion"><h2>Sources</h2><ul>${items}</ul></section>`;
-}
-
-function normaliserUrlExclue(url: string): string {
-  return url.trim().replace(/&amp;/gi, "&").replace(/\/+$/, "");
 }
 
 export interface IntentEnforcementInput {
@@ -157,48 +106,14 @@ export interface IntentEnforcementResult {
  */
 export function enforceIntentRequirements(input: IntentEnforcementInput): IntentEnforcementResult {
   let bodyHtml = input.bodyHtml;
-  let citations = input.citations;
-  let sourcesInjected = 0;
+  const citations = input.citations;
+  const sourcesInjected = 0;
   let ctaInjected = false;
 
-  // 1. Plancher de sources externes (intents AEO/informationnels).
-  if (SOURCE_INTENTS.has(input.intent)) {
-    const present = countExternalLinks(bodyHtml);
-    if (present < MIN_EXTERNAL_SOURCES) {
-      const needed = MIN_EXTERNAL_SOURCES - present;
-      try {
-        // Sélection RELÂCHÉE (sans topic/vertical) pour GARANTIR le plancher sur
-        // le catalogue national haute-autorité (~2400 liens). +2 de marge pour la
-        // diversification par organisation.
-        const picked = selectExternalLinks({
-          count: needed + 2 + (input.excludeUrls?.length ?? 0),
-          minAuthority: 3,
-          language: "fr",
-          rotationMode: "round_robin",
-          excludeIds: [...(input.excludeLinkIds ?? [])],
-          ...(sujetPorteSurFormation(input.sujet) ? { autoriserFinancementFormation: true } : {}),
-          ...(input.anchorVilleSlug ? { cityId: input.anchorVilleSlug } : {}),
-          ...(input.anchorRegionSlug ? { regionSlug: input.anchorRegionSlug } : {}),
-        });
-        const urlsExclues = new Set((input.excludeUrls ?? []).map(normaliserUrlExclue));
-        const toAdd = picked
-          .filter((l) => !urlsExclues.has(normaliserUrlExclue(l.url)))
-          .slice(0, needed)
-          .map((l) => ({ url: l.url, title: l.title }));
-        if (toAdd.length > 0) {
-          bodyHtml = ensureMinExternalSources(bodyHtml, toAdd);
-          sourcesInjected = toAdd.length;
-          // Refléter dans citations (le validateur prend le max(citations, liens)).
-          const existingUrls = new Set(citations.map((c) => c.url));
-          const merged = [...citations];
-          for (const l of toAdd) if (!existingUrls.has(l.url)) merged.push(l);
-          citations = merged;
-        }
-      } catch {
-        // fail-open : pas de sources dispo → on n'altère rien.
-      }
-    }
-  }
+  // 1. Plus de plancher de sources (C28, 2026-12-21) : poser des liens génériques du catalogue
+  //    (Cnam, France Compétences, DARES, AFNOR…) sans rapport avec le texte fabriquait une liste
+  //    « Sources » fausse. Un article sans ≥ 2 sources réellement citées est retenu par la porte
+  //    de complétude (voir `validateDataQuality`), pas habillé.
 
   // 2. CTA reconnu (intent transactional).
   if (input.intent === "transactional" && !hasRecognizedCta(bodyHtml)) {
