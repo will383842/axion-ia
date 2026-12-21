@@ -369,8 +369,9 @@
 }
 @media(max-width:359px){.p27 .rdm .h1{font-size:2.1rem}
 .p27 .rdm .porte b{font-size:1.0625rem}
-/* Sous 360 px, avec la police web le texte des portes passe à une ligne de plus que sous la police de repli (194 px contre 175) : un plancher de hauteur évite que le contenu descende de 20 px au chargement de la police. */
-.p27 .rdm .porte{min-height:195px!important}
+}
+/* Sous 380 px, avec la police web le texte des portes passe à une ligne de plus que sous la police de repli (jusqu'à 198 px contre 177 au runner de CI) : un plancher de hauteur évite que le contenu descende de 20 px au chargement de la police. */
+@media(max-width:379px){.p27 .rdm .porte{min-height:199px!important}
 }
 .p27 .rdm .nb{white-space:nowrap}
 @media(max-width:599px){.p27 .rdm .conf .deco{display:none}
