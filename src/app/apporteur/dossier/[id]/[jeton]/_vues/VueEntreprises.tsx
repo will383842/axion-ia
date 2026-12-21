@@ -95,7 +95,7 @@ export async function VueEntreprises({
         </p>
       ) : null}
       {listeEnHaut ? liste : null}
-      <section id="declarer" className="mt-4 scroll-mt-4">
+      <section id="declarer" className={listeEnHaut ? "mt-4 scroll-mt-4" : "mt-4"}>
         {contexte.mode === "apporteur" && declaration ? (
           declaration(
             lignesComment(
