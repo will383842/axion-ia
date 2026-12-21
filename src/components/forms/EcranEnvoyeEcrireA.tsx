@@ -12,7 +12,10 @@ export function EcranEnvoyeEcrireA({
   accord,
   issue,
   depuisAppel,
+  rappelSouhaite = false,
 }: {
+  /** La case « Je souhaite être rappelé(e) » était cochée : l'écran le confirme, sans promettre de délai. */
+  rappelSouhaite?: boolean;
   prenom: string;
   accord: AccordPersonne;
   issue: IssueEquipe | null;
@@ -40,6 +43,11 @@ export function EcranEnvoyeEcrireA({
           ? corpsReussiteEquipe(prenom, issue, accord)
           : "Axion-IA.com a bien reçu votre message et vous répond."}
       </p>
+      {rappelSouhaite ? (
+        <p className="text-fg-soft mt-2 text-base leading-relaxed">
+          Vous avez demandé à être rappelé(e) : nous en avons bien pris note.
+        </p>
+      ) : null}
       <p className="text-fg-soft mt-2 text-base leading-relaxed">
         Une simple question ? Nous vous répondons par e-mail.
       </p>

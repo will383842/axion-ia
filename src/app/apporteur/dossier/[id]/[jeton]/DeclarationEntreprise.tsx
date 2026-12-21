@@ -81,7 +81,10 @@ export function DeclarationEntreprise({
   jeton,
   lignesComment,
   prerempli,
+  replie = false,
 }: {
+  /** Mobile : l'encadré « Comment ça se passe » est replié (<details>) quand des déclarations sont déjà listées. */
+  replie?: boolean;
   id: string;
   jeton: string;
   /** Lignes de « Comment ça se passe », calculées par la page (jamais écrites ici). */
@@ -189,7 +192,9 @@ export function DeclarationEntreprise({
     return (
       <section className="bg-paper shadow-card mt-5 rounded-2xl p-4 sm:p-5" aria-live="polite">
         <p className="font-serif text-[22px] font-medium">{T.confirmationTitre}</p>
-        <p className="text-fg-soft mt-1 text-[18px]">{T.confirmationLigne}</p>
+        <p className="text-fg-soft mt-1 text-[18px]">
+          {replie ? T.confirmationLigneListeDessus : T.confirmationLigne}
+        </p>
         {prenomContact ? (
           <p className="text-fg-soft mt-1 text-[18px]">{T.contactAuto(prenomContact)}</p>
         ) : null}
@@ -203,14 +208,25 @@ export function DeclarationEntreprise({
   return (
     <section className="bg-paper shadow-card mt-5 rounded-2xl p-4 sm:p-5" aria-busy={enCours}>
       <h2 className="font-serif text-[24px] leading-tight font-medium">{T.titre}</h2>
-      <div className="bg-sand mt-3 rounded-xl p-3 text-[18px] leading-relaxed">
-        <p className="font-bold">{T.commentTitre}</p>
-        <ul className="mt-1 grid gap-1">
-          {lignesComment.map((l) => (
-            <li key={l}>• {l}</li>
-          ))}
-        </ul>
-      </div>
+      {replie ? (
+        <details className="bg-sand mt-3 rounded-xl p-3 text-[18px] leading-relaxed">
+          <summary className="min-h-[44px] cursor-pointer font-bold">{T.commentTitre}</summary>
+          <ul className="mt-1 grid gap-1">
+            {lignesComment.map((l) => (
+              <li key={l}>• {l}</li>
+            ))}
+          </ul>
+        </details>
+      ) : (
+        <div className="bg-sand mt-3 rounded-xl p-3 text-[18px] leading-relaxed">
+          <p className="font-bold">{T.commentTitre}</p>
+          <ul className="mt-1 grid gap-1">
+            {lignesComment.map((l) => (
+              <li key={l}>• {l}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <p className="text-fg-soft mt-3 text-[18px]">{T.ligne}</p>
       <form noValidate onSubmit={envoyer} className="mt-4 grid gap-4">
         <fieldset className="grid gap-3">

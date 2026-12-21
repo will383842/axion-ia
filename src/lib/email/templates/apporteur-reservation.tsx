@@ -11,6 +11,7 @@
 
 import { Text } from "@react-email/components";
 
+import { PHRASE_REPOS_TRENTE_JOURS } from "../../../features/apporteurs-reseau/phrase-repos-trente-jours";
 import { objetCompose } from "../objet-email";
 import { salutation } from "../salutation";
 import { EmailLayout, emailStyles } from "./_layout";
@@ -66,6 +67,7 @@ export const COPY_RESERVATION = {
     title: "Réservation terminée",
     corps: (e: string, d: string | null) =>
       `${e} : la réservation est terminée. Ce n'est jamais un manquement. Vous pourrez la déclarer à nouveau après un nouveau contact${d ? ` daté après le ${d}` : " avec elle, daté après le terme"}.`,
+    repos: PHRASE_REPOS_TRENTE_JOURS,
   },
 } as const;
 
@@ -143,6 +145,8 @@ export function ApporteurReservationTermineeEmail(props: Props) {
       cle="terminee"
       paragraphes={(p) => [
         COPY_RESERVATION.terminee.corps(entrepriseDe(p), texteOuNull(p.dateTerme)),
+        // La même phrase que l'espace (« Comment ça se passe ») : trente jours de repos.
+        COPY_RESERVATION.terminee.repos,
       ]}
     />
   );

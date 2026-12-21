@@ -224,3 +224,15 @@ describe("e-mails de réservation à l'apporteur", () => {
     expect(new Set(dates)).toEqual(new Set(["24 janvier 2027"]));
   });
 });
+
+describe("e-mail de fin de réservation : trente jours de repos, phrase de l'espace", () => {
+  it("l'e-mail porte la même phrase que « Comment ça se passe »", async () => {
+    const { PHRASE_REPOS_TRENTE_JOURS } = await import("../phrase-repos-trente-jours");
+    const { commentRendezVous } =
+      await import("../../../app/apporteur/dossier/[id]/[jeton]/textes-comment");
+    const { COPY_RESERVATION: C } = await import("@/lib/email/templates/apporteur-reservation");
+    expect(C.terminee.repos).toBe(PHRASE_REPOS_TRENTE_JOURS);
+    expect(commentRendezVous(60, 6)).toContain(PHRASE_REPOS_TRENTE_JOURS);
+    expect(PHRASE_REPOS_TRENTE_JOURS).toContain("trente jours au repos");
+  });
+});
