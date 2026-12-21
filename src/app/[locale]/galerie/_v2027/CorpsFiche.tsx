@@ -43,6 +43,8 @@ export interface PropsFicheGalerie2027 {
   misAJourLe: Date | null;
   auteur: { nom: string; href: string | null };
   rubrique: { nom: string; blurb: string; href: string; cta: string } | null;
+  /** Niveau rubrique du fil (libellé du module et galerie filtrée, adresse SANS préfixe de langue), comme l'ancienne fiche. */
+  filRubrique?: { nom: string; href: string } | null;
   faq: ReadonlyArray<QuestionFaq>;
   liens: ReadonlyArray<{ href: string; label: string }>;
   voisines: ReadonlyArray<ImageGalerie>;
@@ -63,6 +65,7 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
               { nom: "Accueil", href: "/" },
               { nom: "Ressources", href: "/ressources" },
               { nom: "Banque d’images", href: "/galerie" },
+              ...(p.filRubrique ? [p.filRubrique] : []),
               { nom: p.titre, href: `/galerie/${p.slug}` },
             ]}
           />

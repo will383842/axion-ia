@@ -839,14 +839,18 @@ async function pageHubEnSections(locale: "fr" | "en") {
           nom: t.titre,
           href: urlVue({ module: t.module, theme: t.theme as string }),
         }))}
-        regions={regions.map((r) => ({
-          nom: r.nom,
-          href: urlVue({ module: "ville", region: r.region }),
-          villes: r.villes.map((v) => ({
-            nom: libelleVille(v),
-            href: `/${locale}/galerie/${v.ficheSlug}`,
-          })),
-        }))}
+        regions={regions.map((r) => {
+          const vignette = r.vignette ? villesParSlug.get(r.vignette) : undefined;
+          return {
+            nom: r.nom,
+            href: urlVue({ module: "ville", region: r.region }),
+            villes: r.villes.map((v) => ({
+              nom: libelleVille(v),
+              href: `/${locale}/galerie/${v.ficheSlug}`,
+            })),
+            ...(vignette ? { vignette } : {}),
+          };
+        })}
         introVilles={INTROS_SECTIONS_FR.villes}
         faq={[...FAQ_GALERIE_2027]}
         offres={offresTriees(undefined)}

@@ -27,6 +27,8 @@ export interface RegionGalerie {
   nom: string;
   href: string;
   villes: ReadonlyArray<LienGalerie>;
+  /** Vignette de la région : l'image déclarée dans le JSON-LD de la page est donc aussi affichée. */
+  vignette?: ImageGalerie;
 }
 
 export interface PaginationGalerie {
@@ -207,6 +209,7 @@ export function CorpsGalerie2027(p: PropsGalerie2027) {
                   </li>
                 ))}
               </ul>
+              {r.vignette ? <GrilleImages2027 images={[r.vignette]} prioritaire={false} /> : null}
             </div>
           ))}
         </Section>

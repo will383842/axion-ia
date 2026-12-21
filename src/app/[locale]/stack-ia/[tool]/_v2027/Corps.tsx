@@ -147,6 +147,11 @@ export function CorpsOutil2027({ tool, detail }: { tool: StackTool; detail: Stac
               </li>
             ))}
           </ul>
+          <p className="gg-plus">
+            <Link className="ac-lien" href="/fr/comparaisons" prefetch={false}>
+              Voir toutes les comparaisons d’outils IA
+            </Link>
+          </p>
         </Section>
       ) : null}
 
@@ -174,6 +179,10 @@ export function CorpsOutil2027({ tool, detail }: { tool: StackTool; detail: Stac
             <p>{fiche.axionVerdict}</p>
           </div>
         </div>
+        <p className="ac-src">
+          Ce verdict reflète l’usage terrain du cabinet. Aucun partenariat commercial ni
+          rémunération avec l’éditeur cité.
+        </p>
       </Section>
 
       <Section fond="sable" id="faq" etiquette="t-faq">

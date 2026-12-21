@@ -25,7 +25,11 @@ import { prefixerLiensInternes } from "@/lib/content/liens-internes";
 import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
 import { unSeulBlocSources } from "@/server/content-gen/shared/sources-et-chapo";
-import { loadAdjacentArticlesByType } from "@/server/content-gen/blog/loader";
+import { loadAdjacentArticlesByType, loadPeopleAlsoAsk } from "@/server/content-gen/blog/loader";
+import { termesPourTexte } from "@/content/maillage-glossaire";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
+import { LiensCommerciaux } from "@/components/sections/LiensCommerciaux";
+import { ArticleNewsletterInline } from "@/components/content-gen/ArticleNewsletterInline";
 import {
   findRelatedArticles,
   segmentForArticleType,
@@ -113,10 +117,13 @@ export async function CorpsGuide2027({ guide, slug }: { guide: GuideArticleView;
   const { restantes, jsonLd: faqCorps } = faqPageUnique(guide.faqItems, html, updatedIso);
   const questions = itemsPourJsonLd(restantes).map((i) => ({ q: i.question, r: i.answer }));
 
-  const [liees, adjacentes] = await Promise.all([
+  const [liees, adjacentes, questionsAssociees] = await Promise.all([
     findRelatedArticles({ currentSlug: slug, currentTitle: guide.title, locale: "fr", limit: 3 }),
     loadAdjacentArticlesByType(slug, "fr", "guides"),
+    // Mêmes chargeurs que l'ancienne page : vraies questions d'autres articles, termes lus dans le texte.
+    loadPeopleAlsoAsk(slug, "fr"),
   ]);
+  const termes = termesPourTexte(`${guide.title}\n${guide.body}`);
 
   const photoOk =
     !!guide.featuredImage &&
@@ -317,6 +324,27 @@ export async function CorpsGuide2027({ guide, slug }: { guide: GuideArticleView;
         </Section>
       ) : null}
 
+      {questionsAssociees.length > 0 ? (
+        <Section id="questions-liees" etiquette="t-questions-liees">
+          <Titre
+            niveau={2}
+            texte={{ avant: "Questions ", accent: "liées" }}
+            id="t-questions-liees"
+          />
+          <nav data-aeo="people-also-ask" aria-label="Questions liées">
+            <ul className="gg-chips">
+              {questionsAssociees.map((q) => (
+                <li key={q.href}>
+                  <a className="gg-chip" href={q.href}>
+                    {q.question}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </Section>
+      ) : null}
+
       <Section id="suite" etiquette="t-suite">
         <Titre niveau={2} texte={{ avant: "Pour aller plus ", accent: "loin" }} id="t-suite" />
         <ul className="gg-chips">
@@ -329,6 +357,32 @@ export async function CorpsGuide2027({ guide, slug }: { guide: GuideArticleView;
           ))}
         </ul>
       </Section>
+
+      {termes.length > 0 ? (
+        <Section fond="sable" id="glossaire" etiquette="t-glossaire">
+          <Titre
+            niveau={2}
+            texte={{ avant: "Les mots clés de ce guide, ", accent: "expliqués simplement" }}
+            id="t-glossaire"
+          />
+          <nav data-maillage="glossaire" aria-labelledby="t-glossaire">
+            <ul className="gg-chips">
+              {termes.map((t) => (
+                <li key={t.slug}>
+                  <Link className="gg-chip" href={`/fr/glossaire/${t.slug}`} prefetch={false}>
+                    {t.term} : définition simple et exemple
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="ac-plus">
+              <Link className="ac-lien" href="/fr/glossaire" prefetch={false}>
+                Voir tout le glossaire de l’IA en entreprise
+              </Link>
+            </p>
+          </nav>
+        </Section>
+      ) : null}
 
       {liees.length > 0 || adjacentes.prev || adjacentes.next ? (
         <Section fond="sable" id="lire-aussi" etiquette="t-lire-aussi">
@@ -385,6 +439,12 @@ export async function CorpsGuide2027({ guide, slug }: { guide: GuideArticleView;
           </p>
         </Section>
       ) : null}
+
+      <InfographiesDeLaPage chemin={`/fr/guides/${slug}`} locale="fr" />
+
+      <ArticleNewsletterInline locale="fr" source="guides-fin-article" />
+
+      <LiensCommerciaux contexte="guide" slug={slug} depuis="guide" />
 
       <FinNuit2027
         titre={{ avant: "Des étapes au ", accent: "premier gain" }}

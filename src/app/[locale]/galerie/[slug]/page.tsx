@@ -476,6 +476,14 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
               }
             : null
         }
+        filRubrique={
+          moduleCtx
+            ? {
+                nom: moduleCtx.label,
+                href: moduleUrl.slice(siteUrl.length).replace(/^\/fr(?=\/)/, ""),
+              }
+            : null
+        }
         faq={faqItems.map((f) => ({ q: f.question, r: f.answer }))}
         liens={liens}
         voisines={related.slice(0, 8)}

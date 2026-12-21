@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { gzipSync } from "node:zlib";
+import { createElement, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -18,6 +19,22 @@ import { getStackToolByDetailSlug } from "@/content/stack-ia-details";
 import { sansCommentaires, trouverInterdits } from "./outils/garde-valeurs";
 import { lienResolu } from "./outils/liens";
 
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({
+    href,
+    prefetch,
+    children,
+    className,
+  }: {
+    href: string;
+    prefetch?: boolean;
+    children: ReactNode;
+    className?: string;
+  }) => createElement("a", { href, className, "data-prefetch": String(prefetch) }, children),
+}));
+vi.mock("@/components/content-gen/ArticleNewsletterInline", () => ({
+  ArticleNewsletterInline: () => createElement("aside", { "data-aeo": "newsletter" }),
+}));
 vi.mock("@/server/content-gen/links/related-articles", () => ({
   findRelatedArticles: async () => [
     {
@@ -38,6 +55,11 @@ vi.mock("@/server/content-gen/blog/loader", () => ({
     prev: { title: "Guide précédent", href: "/fr/guides/precedent" },
     next: null,
   }),
+  loadPeopleAlsoAsk: async () => [],
+}));
+vi.mock("@/components/epingles/InfographiesDeLaPage", () => ({
+  InfographiesDeLaPage: ({ chemin }: { chemin: string }) =>
+    createElement("div", { "data-infographies": chemin }),
 }));
 
 const RACINE = resolve(__dirname, "../../..");
