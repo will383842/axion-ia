@@ -31,7 +31,10 @@ import {
   appelerRole,
   encadrerDonnees,
   hrefInterdit,
-  lireJson,
+  lireJsonAvecUneCorrection,
+  formeNormalisee,
+  listeFermee,
+  normaliserSurListe,
   verifierReglesMarque,
   type AppelModele,
   type CompteurCout,
@@ -68,50 +71,106 @@ export const BESOINS_SOUS_INTENTION = ["comparaison", "decision"] as const;
 export const TYPES_APPORT = ["A", "B", "C", "D"] as const;
 export const APPELS_ACTION = ["diagnostic", "journee-ia"] as const;
 
+const SYNONYMES_INTENTION: Readonly<Record<string, (typeof INTENTIONS_RECHERCHE)[number]>> = {
+  informationnelle: "informational",
+  informationnel: "informational",
+  information: "informational",
+  informational: "informational",
+  transactionnelle: "transactional",
+  transactionnel: "transactional",
+  transactional: "transactional",
+  navigationnelle: "navigational",
+  navigationnel: "navigational",
+  navigational: "navigational",
+  locale: "local",
+  local: "local",
+  "investigation commerciale": "commercial_investigation",
+  "commercial investigation": "commercial_investigation",
+};
+
+const SYNONYMES_SOUS_INTENTION: Readonly<Record<string, (typeof BESOINS_SOUS_INTENTION)[number]>> =
+  {
+    comparaison: "comparaison",
+    decision: "decision",
+    decisionnelle: "decision",
+  };
+
+/** Ramène un synonyme sûr de l'intention à sa valeur admise ; toute valeur inconnue reste inchangée (donc refusée). */
+export function normaliserIntention(v: unknown): unknown {
+  if (typeof v !== "string") return v;
+  return SYNONYMES_INTENTION[formeNormalisee(v)] ?? normaliserSurListe(v, INTENTIONS_RECHERCHE);
+}
+
+/** Idem pour la sous-intention (comparaison / decision). */
+export function normaliserSousIntention(v: unknown): unknown {
+  if (typeof v !== "string") return v;
+  return (
+    SYNONYMES_SOUS_INTENTION[formeNormalisee(v)] ?? normaliserSurListe(v, BESOINS_SOUS_INTENTION)
+  );
+}
+
+const intentionSchema = z.preprocess(
+  normaliserIntention,
+  z.enum(INTENTIONS_RECHERCHE),
+) as z.ZodType<(typeof INTENTIONS_RECHERCHE)[number]>;
+const sousIntentionSchema = z.preprocess(
+  normaliserSousIntention,
+  z.enum(BESOINS_SOUS_INTENTION),
+) as z.ZodType<(typeof BESOINS_SOUS_INTENTION)[number]>;
+
 const texte = (max: number) => z.string().trim().min(1).max(max);
+
+/** Plafond de sortie de l'appel du rôle, repris tel quel par son éventuelle correction JSON. */
+const MAX_TOKENS_STRATEG = 6000;
+
+/** Un champ facultatif reçu à `null` vaut « absent » : le type de sortie reste `T | undefined`. */
+const versUndefined = <T>(v: T | null | undefined): T | undefined => v ?? undefined;
 
 const sortieSchema = z
   .object({
-    verdict: z.enum(["brief", "pas_d_angle", "intention_hors_article"]),
-    raison: texte(500).optional(),
-    intention: z.enum(INTENTIONS_RECHERCHE).optional(),
-    sousIntention: z.enum(BESOINS_SOUS_INTENTION).optional(),
+    verdict: listeFermee(["brief", "pas_d_angle", "intention_hors_article"] as const),
+    raison: texte(500).nullish().transform(versUndefined),
+    intention: intentionSchema.nullish().transform(versUndefined),
+    sousIntention: sousIntentionSchema.nullish().transform(versUndefined),
     /** Toléré mais IGNORÉ : la page propriétaire est lue par le code, jamais saisie par le modèle. */
-    pageProprietaire: z.string().optional(),
-    gabaritCible: z.enum(GABARITS).optional(),
-    ecartFormat: texte(300).optional(),
-    motCle: texte(200).optional(),
-    h1: texte(200).optional(),
-    metaTitre: texte(80).optional(),
+    pageProprietaire: z.string().nullish().transform(versUndefined),
+    gabaritCible: listeFermee(GABARITS).nullish().transform(versUndefined),
+    ecartFormat: texte(300).nullish().transform(versUndefined),
+    motCle: texte(200).nullish().transform(versUndefined),
+    h1: texte(200).nullish().transform(versUndefined),
+    metaTitre: texte(80).nullish().transform(versUndefined),
     lecteur: z
-      .object({ profil: z.enum(PROFILS_BESOIN), metier: texte(200) })
+      .object({ profil: listeFermee(PROFILS_BESOIN), metier: texte(200) })
       .strict()
-      .optional(),
-    angleUnique: texte(500).optional(),
-    lacunesConcurrents: z.array(texte(300)).max(10).optional(),
+      .nullish()
+      .transform(versUndefined),
+    angleUnique: texte(500).nullish().transform(versUndefined),
+    lacunesConcurrents: z.array(texte(300)).max(10).nullish().transform(versUndefined),
     pagesLues: z
       .array(z.object({ url: texte(1000), format: z.string() }).strict())
       .max(5)
-      .optional(),
+      .nullish()
+      .transform(versUndefined),
     questions: z
       .array(
         z
           .object({
             question: texte(300),
-            origine: z.enum(ORIGINES_QUESTION),
+            origine: listeFermee(ORIGINES_QUESTION),
             reference: texte(300),
-            principale: z.boolean().optional(),
+            principale: z.boolean().nullish().transform(versUndefined),
           })
           .strict(),
       )
       .max(20)
-      .optional(),
-    faitsACollecter: z.array(texte(300)).max(20).optional(),
+      .nullish()
+      .transform(versUndefined),
+    faitsACollecter: z.array(texte(300)).max(20).nullish().transform(versUndefined),
     planHn: z
       .array(
         z
           .object({
-            type: z.enum(TYPES_SECTION),
+            type: listeFermee(TYPES_SECTION),
             intitule: texte(200),
             question: z.number().int().min(0).nullable(),
             blocAttendu: texte(100).nullable(),
@@ -119,18 +178,20 @@ const sortieSchema = z
           .strict(),
       )
       .max(20)
-      .optional(),
-    faqPrevue: z.array(z.number().int().min(0)).max(20).optional(),
+      .nullish()
+      .transform(versUndefined),
+    faqPrevue: z.array(z.number().int().min(0)).max(20).nullish().transform(versUndefined),
     apportsReserves: z
-      .array(z.object({ type: z.enum(TYPES_APPORT), description: texte(300) }).strict())
+      .array(z.object({ type: listeFermee(TYPES_APPORT), description: texte(300) }).strict())
       .max(8)
-      .optional(),
-    appelAction: z.enum(APPELS_ACTION).optional(),
-    liensInternes: z.array(texte(300)).max(10).optional(),
-    cluster: texte(200).optional(),
-    requetesSecondaires: z.array(texte(200)).max(20).optional(),
-    champSemantique: z.array(texte(100)).max(40).optional(),
-    entites: z.array(texte(100)).max(30).optional(),
+      .nullish()
+      .transform(versUndefined),
+    appelAction: listeFermee(APPELS_ACTION).nullish().transform(versUndefined),
+    liensInternes: z.array(texte(300)).max(10).nullish().transform(versUndefined),
+    cluster: texte(200).nullish().transform(versUndefined),
+    requetesSecondaires: z.array(texte(200)).max(20).nullish().transform(versUndefined),
+    champSemantique: z.array(texte(100)).max(40).nullish().transform(versUndefined),
+    entites: z.array(texte(100)).max(30).nullish().transform(versUndefined),
   })
   .strict();
 
@@ -302,7 +363,20 @@ const CONSIGNE_SANS_NOTE = [
 const CONSIGNE_PAGES_REELLES =
   "Liens internes : choisis UNIQUEMENT parmi les chemins des blocs pages-reelles-du-site et plan-liens-internes. N'invente jamais un chemin : le code retire tout lien hors de ces listes.";
 
-const SYSTEM = [
+/** Valeurs admises de chaque liste fermée, construites depuis les constantes (jamais recopiées). */
+export const CONSIGNE_VALEURS_ADMISES = [
+  "Valeurs admises (copie-les EXACTEMENT, rien d'autre) :",
+  `- intention : ${INTENTIONS_RECHERCHE.join(", ")} (en anglais, jamais « informationnelle » ni « commerciale »)`,
+  `- sousIntention : ${BESOINS_SOUS_INTENTION.join(", ")}`,
+  `- gabaritCible : ${GABARITS.join(", ")}`,
+  `- lecteur.profil : ${PROFILS_BESOIN.join(", ")}`,
+  `- questions[].origine : ${ORIGINES_QUESTION.join(", ")}`,
+  `- planHn[].type : ${TYPES_SECTION.join(", ")}`,
+  `- apportsReserves[].type : ${TYPES_APPORT.join(", ")}`,
+  `- appelAction : ${APPELS_ACTION.join(", ")}`,
+].join("\n");
+
+export const SYSTEM_STRATEG = [
   "Tu es le stratège de brief d'une équipe éditoriale qui écrit pour les décideurs de toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans ordre de priorité ; chaque brief vise un public et un secteur précis (profil du lecteur : tpe, pme, eti, grand_groupe ou public). Ce sont de vraies questions de décideurs : concrètes, décisionnelles, sans jargon.",
   "Lis avec web_search puis web_fetch les 5 premières pages de résultats pour la question. Note pour chacune son format : " +
     FORMATS_OBSERVES.join(", ") +
@@ -314,6 +388,7 @@ const SYSTEM = [
   CONSIGNE_DONNEES,
   "Titres : le H1 est imposé par le plan ; tu rédiges seulement metaTitre.\n" + META_TITLE_RULE,
   "Mot-clé SEO : quand le bloc plan-mot-cle est fourni, il est IMPOSÉ (recopie-le tel quel dans motCle). Le plan doit le faire apparaître dans au moins un H2, et le H1 le porte ; la réponse directe qui ouvre l'article le contiendra, ce que le rédacteur recevra comme consigne. Fournis 3 à 7 requetesSecondaires (jamais plus de 7), distinctes du mot-clé, proches de l'intention.",
+  CONSIGNE_VALEURS_ADMISES,
   'Réponds uniquement par un objet JSON (verdict "brief", "pas_d_angle" ou "intention_hors_article" ; champs intention, sousIntention, gabaritCible, motCle, h1, metaTitre, lecteur, angleUnique, lacunesConcurrents, pagesLues[{url,format}], questions[{question,origine,reference,principale}], faitsACollecter, planHn[{type,intitule,question,blocAttendu}], faqPrevue, apportsReserves[{type,description}], appelAction "diagnostic" ou "journee-ia" (identifiants internes : ne les écris jamais dans le texte, aucun titre, aucune phrase ne les reprend), liensInternes, cluster, requetesSecondaires, champSemantique, entites).',
 ].join("\n\n");
 
@@ -425,19 +500,26 @@ export async function strategeBrief(
     };
   }
 
-  const systemBase = sansNotePlan ? `${SYSTEM}\n\n${CONSIGNE_SANS_NOTE}` : SYSTEM;
+  const systemBase = sansNotePlan ? `${SYSTEM_STRATEG}\n\n${CONSIGNE_SANS_NOTE}` : SYSTEM_STRATEG;
   const reponse = await appelerRole(appel, compteur, "strateg", {
     system: avecConsignes(
       avecPagesReelles(e) ? `${systemBase}\n\n${CONSIGNE_PAGES_REELLES}` : systemBase,
       e.consignes,
     ),
     user: construireUser(e, sansNotePlan),
-    maxTokens: 6000,
+    maxTokens: MAX_TOKENS_STRATEG,
     outils: ["web_search", "web_fetch"],
     maxRecherches: 5,
     maxLectures: 5,
   });
-  const lu = lireJson(reponse.texte, sortieSchema);
+  const lu = await lireJsonAvecUneCorrection(
+    appel,
+    compteur,
+    "strateg",
+    reponse,
+    sortieSchema,
+    MAX_TOKENS_STRATEG,
+  );
   if (!lu.ok) return { verdict: "illisible", raison: `Brief illisible (${lu.raison})` };
   const s = lu.valeur;
 
@@ -749,3 +831,6 @@ function valider(
     ...(avertissements.length > 0 ? { avertissements: [...new Set(avertissements)] } : {}),
   };
 }
+
+/** Schéma de lecture de la sortie du rôle (exporté pour les tests de valeurs admises). */
+export { sortieSchema as schemaSortieStrateg };
