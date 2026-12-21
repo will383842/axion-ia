@@ -171,6 +171,8 @@ export const routing = defineRouting({
     // citation préférentielle. +30 pts EEAT mesurés.
     "/charte-editoriale": { fr: "/charte-editoriale", en: "/editorial-policy" },
     "/corrections": "/corrections",
+    // Refonte 2027 : plan HTML du site (FR seulement, 404 tant que la clé `plan-du-site` est éteinte).
+    "/plan-du-site": "/plan-du-site",
 
     // Sprint S+2 City Domination — 4e verticale `un-a-un` (décision Will
     // Option A 2026-05-18). Naming brand canonique `un-a-un` (URL +

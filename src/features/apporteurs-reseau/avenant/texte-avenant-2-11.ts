@@ -1,10 +1,10 @@
 /**
  * Avenant n° 2 (lot 5a) — passage au contrat d'apporteur d'affaires version 2.11.
  *
- * ⛔ PRÉPARÉ, PAS ACTIVÉ. `VERSION_AVENANT_CIBLE` (`console-texte.ts`) vaut toujours « 2.8 » : aucune
- * console, aucun envoi, aucune page ne lit ce modèle. L'activation (interrupteur
- * `APPORTEURS_CONTRAT_2_11` allumé et migration de l'index « une seule ligne active par apporteur »)
- * est un lot à part. Module PUR : `node:crypto`, `contrat-v2-11.ts`, aucun Prisma.
+ * Allumé par l'interrupteur `APPORTEURS_CONTRAT_2_11` (`interrupteur-contrat-2-11.ts` : valeur exacte « true » ET
+ * notice publique annonçant trois ans). `VERSION_AVENANT_CIBLE` (`console-texte.ts`, « 2.8 ») reste la cible de
+ * l'avenant n° 1 ; le choix du n° 1 ou du n° 2 pour un apporteur se fait dans `cible.ts`. Module PUR :
+ * `node:crypto`, `contrat-v2-11.ts`, aucun Prisma.
  *
  * Clause transitoire (article 3) : un rendez-vous RÉSERVÉ après la date d'effet de l'avenant est régi
  * par la règle « réservation » ; un rendez-vous réservé avant reste régi par l'ancienne règle (rendez-vous
@@ -19,7 +19,7 @@ import {
 } from "../contrat-v2-11";
 import { remplirTexteAvenant2_8, type ValeursAvenant2_8 } from "./texte-avenant-2-8";
 
-/** Version que l'avenant n° 2 met en place (non activée : `VERSION_AVENANT_CIBLE` reste « 2.8 »). */
+/** Version que l'avenant n° 2 met en place (proposée quand l'interrupteur est allumé ; `VERSION_AVENANT_CIBLE` reste « 2.8 », cible de l'avenant n° 1). */
 export const VERSION_AVENANT_CIBLE_2_11 = CONTRAT_VERSION_2_11;
 
 /** Marqueur de la clause transitoire de l'avenant n° 2 (lu par le test, pas par la bascule). */

@@ -77,7 +77,7 @@ const SPECIFIQUE: Readonly<Record<string, string>> = {
   guide_pilier:
     "Type guide de référence : des ÉTAPES numérotées (<ol>), chacune avec le résultat attendu et l'erreur à éviter ; un encadré « À retenir » à la fin de chaque grande partie ; un fil conducteur (« À l'étape suivante… »).",
   qa_derived:
-    "Type réponse à une question : la réponse tient dans les 2 premières phrases (50 à 80 mots au plus pour la réponse directe) ; puis un exemple de l'organisation visée et 3 pistes. Pas de tableau.",
+    "Type réponse à une question : la réponse tient dans les 2 premières phrases (40 à 60 mots au plus pour la réponse directe) ; puis un exemple de l'organisation visée et 3 pistes. Pas de tableau.",
   faq_standalone:
     "Type FAQ : chaque question est celle d'un dirigeant ; chaque réponse commence par la réponse en une phrase (oui, non, ou le fait), puis une explication de 1 à 2 phrases ; pas de jargon.",
   long_tail_keyword:
