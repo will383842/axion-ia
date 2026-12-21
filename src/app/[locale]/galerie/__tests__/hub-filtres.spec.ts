@@ -73,6 +73,12 @@ describe("G9-4 — titres, descriptions, H1", () => {
     }
   });
 
+  it("IMG-03 : le titre du hub nomme les publics et la marque, une seule fois", () => {
+    const t = buildHubTitle({}, 1, "fr");
+    expect(t).toMatch(/entreprises, associations,? (et )?collectivités/);
+    expect(t.endsWith("Axion-IA.com")).toBe(true);
+  });
+
   it("« — page N » dès la page 2, jamais en page 1", () => {
     expect(buildHubTitle({}, 1, "fr")).not.toContain("page");
     expect(buildHubTitle({}, 2, "fr")).toContain("— page 2");

@@ -29,12 +29,12 @@ export function ProfilProvisoire({
 }) {
   return (
     <Container className="max-w-2xl py-10 sm:py-14">
-      <div className="flex items-center gap-5">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <span className="bg-paper block h-24 w-24 shrink-0 overflow-hidden rounded-t-[999px] rounded-b-2xl">
           <AvatarInitiales initiales={initiales} nom={prenom} categorie="apporteur" decoratif />
         </span>
         <h1
-          className="text-fg text-3xl leading-tight font-medium tracking-tight sm:text-4xl"
+          className="text-fg max-w-full min-w-0 text-3xl leading-tight font-medium tracking-tight [overflow-wrap:anywhere] sm:text-4xl"
           style={{ fontFamily: "var(--font-serif)" }}
         >
           {gabarit.h1}

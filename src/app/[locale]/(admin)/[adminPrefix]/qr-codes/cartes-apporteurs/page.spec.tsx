@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const auth = vi.fn();
@@ -37,6 +38,16 @@ describe("console — cartes de visite des apporteurs : contrôle de rôle côt�
     async (role) => {
       auth.mockResolvedValue({ user: { id: "u", role } });
       await expect(Page({ params })).rejects.toThrow("NOT_FOUND");
+      expect(lister).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["responsable_qualite", "secretaire", "reader"])(
+    "rôle %s : un refus nommé avec un titre lisible, sans lire les cartes",
+    async (role) => {
+      auth.mockResolvedValue({ user: { id: "u", role } });
+      const html = renderToStaticMarkup(await Page({ params }));
+      expect(html).toMatch(/<h1[^>]*>\s*Cet écran ne vous est pas ouvert\s*<\/h1>/);
       expect(lister).not.toHaveBeenCalled();
     },
   );
