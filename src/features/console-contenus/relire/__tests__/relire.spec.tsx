@@ -32,7 +32,7 @@ import {
   niveauNote,
   type LigneBrute,
 } from "../donnees";
-import { lireMessage } from "../message";
+import { lireMessage, motifLisible } from "../message";
 
 const MAINTENANT = new Date("2026-12-20T12:00:00Z");
 
@@ -213,5 +213,60 @@ describe("message de retour", () => {
   it("cookie illisible : ignoré", () => {
     expect(lireMessage("{pas du json")).toBeNull();
     expect(lireMessage(undefined)).toBeNull();
+  });
+});
+
+describe("refus visible sous la fiche concernée (C39)", () => {
+  const refus = {
+    ok: false,
+    id: "r1",
+    message: "Retenue par la porte qualité : B07, B11c. B07 (apport original) : détail. Corrigez.",
+  };
+  const f1 = ficheDepuisLigne(ligne("1", "pillar_page", 80));
+  const f2 = ficheDepuisLigne(ligne("2", "pillar_page", 80));
+  const html = renderToStaticMarkup(
+    <Liste
+      adminPrefix="px"
+      fiches={[f1, f2]}
+      seuil={60}
+      maintenant={MAINTENANT}
+      peutEcrire
+      message={refus}
+    />,
+  );
+
+  it("lireMessage garde l'id et reste compatible sans id", () => {
+    expect(lireMessage(JSON.stringify(refus))?.id).toBe("r1");
+    expect(lireMessage(JSON.stringify({ ok: false, message: "x" }))).toEqual({
+      ok: false,
+      message: "x",
+    });
+  });
+  it("le message apparaît une seule fois, dans la fiche r1, avec role=alert", () => {
+    expect(html.match(/role="alert"/g)).toHaveLength(1);
+    const [avant, apres] = html.split('id="fiche-r2"');
+    expect(avant).toContain('id="fiche-r1"');
+    expect(avant).toContain('role="alert"');
+    expect(apres).not.toContain('role="alert"');
+  });
+  it("le motif est en français simple", () => {
+    expect(html).toContain(
+      "B07 : l&#x27;article n&#x27;apporte pas assez d&#x27;éléments originaux",
+    );
+    expect(html).toContain("B11c : la réponse doit venir juste sous le titre");
+    expect(motifLisible("Autre refus")).toBe("Autre refus");
+  });
+  it("un succès ou un autre id n'affiche rien sous les fiches", () => {
+    const h = renderToStaticMarkup(
+      <Liste
+        adminPrefix="px"
+        fiches={[f1]}
+        seuil={60}
+        maintenant={MAINTENANT}
+        peutEcrire
+        message={{ ok: true, message: "ok", id: "r1" }}
+      />,
+    );
+    expect(h).not.toContain('role="alert"');
   });
 });

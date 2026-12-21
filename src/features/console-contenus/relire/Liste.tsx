@@ -7,7 +7,7 @@ import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { LIBELLE_FAMILLE, TAG_FAMILLE } from "../famille";
 import { cleFiche, lienFiche } from "../liens";
 import { approuverDepuisConsole, demanderModifsDepuisConsole } from "./actions";
-import type { MessageRelire } from "./message";
+import { motifLisible, type MessageRelire } from "./message";
 import { LIBELLE_NIVEAU, ecritIlYa, niveauNote, type FicheARelire } from "./donnees";
 
 export const CLASSE_NIVEAU = {
@@ -66,12 +66,15 @@ export function Liste({
   seuil,
   maintenant,
   peutEcrire,
+  message = null,
 }: {
   adminPrefix: string;
   fiches: ReadonlyArray<FicheARelire>;
   seuil: number;
   maintenant: Date;
   peutEcrire: boolean;
+  /** Retour de la dernière décision : affiché sous la fiche concernée si son id y correspond. */
+  message?: MessageRelire | null;
 }) {
   if (fiches.length === 0) {
     return (
@@ -86,7 +89,7 @@ export function Liste({
   return (
     <ul className="cc-liste cc-relire-liste">
       {fiches.map((f) => (
-        <li key={f.jobId} className="cc-ligne">
+        <li key={f.jobId} id={f.reviewId ? `fiche-${f.reviewId}` : undefined} className="cc-ligne">
           <Note note={f.note} seuil={seuil} />
           <div>
             <h3 className="cc-une-ligne" title={f.titre}>
@@ -147,6 +150,11 @@ export function Liste({
                 </form>
               </details>
             ) : null}
+            {message && !message.ok && f.reviewId && message.id === f.reviewId ? (
+              <p role="alert" className="cc-relire-refus">
+                ! {motifLisible(message.message)}
+              </p>
+            ) : null}
           </div>
         </li>
       ))}
@@ -162,7 +170,7 @@ export function BandeauMessage({ message }: { message: MessageRelire }) {
       className={`cc-relire-message ${message.ok ? "cc-ok" : "cc-ko"}`}
     >
       {message.ok ? "✓ " : "! "}
-      {message.message}
+      {motifLisible(message.message)}
     </p>
   );
 }

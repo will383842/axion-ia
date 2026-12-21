@@ -117,6 +117,7 @@ export default async function PageARelire({
           seuil={seuil}
           maintenant={maintenant}
           peutEcrire={ecrit}
+          message={message}
         />
       </section>
 

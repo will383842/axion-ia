@@ -78,3 +78,11 @@
   font-weight: 600;
   margin: 4px 0 0;
 }
+/* Refus affiché juste sous les boutons de la fiche concernée (rouge lisible, jamais le bleu primaire). */
+.cc-app .cc-relire-refus {
+  color: var(--cc-brique-f);
+  font-size: 13.5px;
+  font-weight: 700;
+  margin: 6px 0 0;
+  max-width: 34em;
+}

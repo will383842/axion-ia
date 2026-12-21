@@ -63,15 +63,18 @@ async function roleEcrit(): Promise<boolean> {
  * ne s'affiche jamais brute : message propre, détail dans les journaux de l'action elle-même.
  */
 async function decider(
+  id: string,
   appel: () => Promise<{ ok: true; message?: string } | { ok: false; message: string }>,
   succes: string,
 ): Promise<void> {
   let m: MessageRelire;
   try {
     const r = await appel();
-    m = r.ok ? { ok: true, message: r.message ?? succes } : { ok: false, message: r.message };
+    m = r.ok
+      ? { ok: true, message: r.message ?? succes, id }
+      : { ok: false, message: r.message, id };
   } catch {
-    m = { ok: false, message: MESSAGE_ECHEC };
+    m = { ok: false, message: MESSAGE_ECHEC, id };
   }
   await poserMessage(m);
   rafraichir();
@@ -80,35 +83,36 @@ async function decider(
 /** « Approuver » : l'empreinte du texte affiché part avec le formulaire (champ caché). */
 export async function approuverDepuisConsole(formData: FormData): Promise<void> {
   await effacerMessage();
-  if (!(await roleEcrit())) return poserMessage({ ok: false, message: MESSAGE_ROLE_LECTURE });
   const id = texte(formData, "id");
+  if (!(await roleEcrit())) return poserMessage({ ok: false, message: MESSAGE_ROLE_LECTURE, id });
   const empreinte = texte(formData, "empreinteTexte");
-  await decider(() => approveReview(id, undefined, empreinte || undefined), "Fiche approuvée.");
+  await decider(id, () => approveReview(id, undefined, empreinte || undefined), "Fiche approuvée.");
 }
 
 /** « Écarter » : le motif est obligatoire (contrôlé aussi par `rejectReview`). */
 export async function ecarterDepuisConsole(formData: FormData): Promise<void> {
   await effacerMessage();
-  if (!(await roleEcrit())) return poserMessage({ ok: false, message: MESSAGE_ROLE_LECTURE });
+  const id = texte(formData, "id");
+  if (!(await roleEcrit())) return poserMessage({ ok: false, message: MESSAGE_ROLE_LECTURE, id });
   const motif = texte(formData, "motif").trim();
   if (motif.length < 5) {
-    return poserMessage({ ok: false, message: "Indiquez le motif (5 caractères au moins)." });
+    return poserMessage({ ok: false, message: "Indiquez le motif (5 caractères au moins).", id });
   }
-  const id = texte(formData, "id");
-  await decider(() => rejectReview(id, motif), "Fiche écartée.");
+  await decider(id, () => rejectReview(id, motif), "Fiche écartée.");
 }
 
 /** « Demander des modifications » : consigne de 10 à 5 000 caractères, contrôlée ici aussi. */
 export async function demanderModifsDepuisConsole(formData: FormData): Promise<void> {
   await effacerMessage();
-  if (!(await roleEcrit())) return poserMessage({ ok: false, message: MESSAGE_ROLE_LECTURE });
+  const id = texte(formData, "id");
+  if (!(await roleEcrit())) return poserMessage({ ok: false, message: MESSAGE_ROLE_LECTURE, id });
   const consigne = texte(formData, "consigne").trim();
   if (consigne.length < CONSIGNE_MIN || consigne.length > CONSIGNE_MAX) {
     return poserMessage({
       ok: false,
       message: `La consigne doit faire entre ${CONSIGNE_MIN} et ${CONSIGNE_MAX} caractères.`,
+      id,
     });
   }
-  const id = texte(formData, "id");
-  await decider(() => requestEdits(id, consigne), "Consigne envoyée : la fiche sera réécrite.");
+  await decider(id, () => requestEdits(id, consigne), "Consigne envoyée : la fiche sera réécrite.");
 }

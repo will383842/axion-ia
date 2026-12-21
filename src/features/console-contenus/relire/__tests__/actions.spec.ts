@@ -54,7 +54,7 @@ describe("enveloppes de la page « À relire »", () => {
     h.auth.mockResolvedValue({ user: { role: "lecteur" } });
     await approuverDepuisConsole(form({ id: "r1" }));
     expect(h.approve).not.toHaveBeenCalled();
-    expect(dernierMessage()).toEqual({ ok: false, message: MESSAGE_ROLE_LECTURE });
+    expect(dernierMessage()).toEqual({ ok: false, message: MESSAGE_ROLE_LECTURE, id: "r1" });
     expect(h.rafraichir).not.toHaveBeenCalled();
   });
 
@@ -70,14 +70,14 @@ describe("enveloppes de la page « À relire »", () => {
   it("approuver : refus rendu tel quel (fiche déjà traitée)", async () => {
     h.approve.mockResolvedValue({ ok: false, message: MESSAGE_FICHE_DEJA_TRAITEE });
     await approuverDepuisConsole(form({ id: "r1" }));
-    expect(dernierMessage()).toEqual({ ok: false, message: MESSAGE_FICHE_DEJA_TRAITEE });
+    expect(dernierMessage()).toEqual({ ok: false, message: MESSAGE_FICHE_DEJA_TRAITEE, id: "r1" });
     expect(h.approve).toHaveBeenCalledWith("r1", undefined, undefined);
   });
 
   it("exception de l'action : message propre, jamais le texte de l'erreur", async () => {
     h.approve.mockRejectedValue(new Error("secret interne"));
     await approuverDepuisConsole(form({ id: "r1" }));
-    expect(dernierMessage()).toEqual({ ok: false, message: MESSAGE_ECHEC });
+    expect(dernierMessage()).toEqual({ ok: false, message: MESSAGE_ECHEC, id: "r1" });
   });
 
   it("écarter : motif trop court refusé avant tout appel", async () => {
