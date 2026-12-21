@@ -23,6 +23,17 @@ const RETIREES = [
   "axion-ia-home-hero-equipe",
   "axion-ia-journee-ia-gains-identifies-banniere",
   "axion-ia-journee-ia-gains-identifies-carre",
+  // Retirées à la relecture : visages fabriqués et chiffres promis dans l'image (charte § 10, § 13.5),
+  "axion-ia-bilan-formation-ia-equipe-autonome",
+  "axion-ia-equipe-pme-formation-ia-atelier-pratique",
+  "axion-ia-salle-formation-ia-entreprise-sur-site",
+  // « A » dessiné à la place du logo (charte § 3),
+  "axion-ia-automatisation-prospection-commerciale-rendez-vous",
+  // mot « réseaux » dans l'image (charte § 13.5),
+  "axion-ia-creation-contenus-reseaux-sociaux-ia",
+  // logos noirs et rond : ni le logo officiel, ni un logo de marque (charte § 3).
+  "axion-ia-logo-pilule-noir-orange",
+  "axion-ia-logo-rond-noir-orange",
 ];
 
 process.env.SEED_FICHES_FILE = CHEMIN;
@@ -80,9 +91,9 @@ function fauxClient() {
 }
 
 describe("lot banque 2026-12 : données", () => {
-  it("lit le fichier du lot (SEED_FICHES_FILE), 35 fiches uniques", () => {
-    expect(FICHES).toHaveLength(35);
-    expect(new Set(FICHES.map((f) => f.slug)).size).toBe(35);
+  it("lit le fichier du lot (SEED_FICHES_FILE), 28 fiches uniques", () => {
+    expect(FICHES).toHaveLength(28);
+    expect(new Set(FICHES.map((f) => f.slug)).size).toBe(28);
   });
 
   it("toute fiche correspond à une image de la source et à un fichier présent", () => {
@@ -93,7 +104,7 @@ describe("lot banque 2026-12 : données", () => {
     }
   });
 
-  it("les 4 images retirées (portraits d'équipe, montant promis) n'ont pas de fiche", () => {
+  it("les 11 images retirées (portraits d'équipe, montant promis, visages fabriqués, logos non officiels) n'ont pas de fiche", () => {
     for (const s of RETIREES)
       expect(
         FICHES.some((f) => f.slug === s),
@@ -135,7 +146,7 @@ describe("lot banque 2026-12 : semis en création seule", () => {
   it("crée tout, pose metaTitle (aucune sélection par l'enrichissement payé) et dimensions réelles", async () => {
     const db = fauxClient();
     const bilan = await seed.semerFiches(db, FICHES, MUET);
-    expect(bilan).toEqual({ crees: 35, ignores: 0, erreurs: 0, attente: 0 });
+    expect(bilan).toEqual({ crees: 28, ignores: 0, erreurs: 0, attente: 0 });
     for (const f of FICHES) {
       const img = db.images.find((i) => i.slug === f.slug)!;
       const tr = db.traductions.find((t) => t.imageId === img.id)!;
@@ -153,7 +164,7 @@ describe("lot banque 2026-12 : semis en création seule", () => {
     db.traductions[0]!.title = "Titre retouché à la main";
     const avant = JSON.stringify([db.images, db.traductions]);
     const bilan = await seed.semerFiches(db, FICHES, MUET);
-    expect(bilan).toEqual({ crees: 0, ignores: 35, erreurs: 0, attente: 0 });
+    expect(bilan).toEqual({ crees: 0, ignores: 28, erreurs: 0, attente: 0 });
     expect(JSON.stringify([db.images, db.traductions])).toBe(avant);
   });
 });

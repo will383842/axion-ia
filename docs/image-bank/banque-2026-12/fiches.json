@@ -71,9 +71,9 @@
     "copyright": "Axion IA SAS",
     "fiche": {
       "title": "Audit IA : repérer où l'IA fait gagner du temps",
-      "alt": "Illustration Axion-IA.com : cinq disques dorés de plus en plus grands le long d'une courbe pointillée montante, titre « Repérez vos gains avec l'IA »",
+      "alt": "Illustration Axion-IA.com : quatre disques dorés de plus en plus grands le long d'une courbe pointillée montante, titre « Repérez vos gains avec l'IA »",
       "caption": "L'audit IA repère les endroits où l'IA peut vous faire gagner du temps et de la rentabilité.",
-      "description": "Savez-vous quelles tâches de votre entreprise l'IA pourrait alléger en premier ? Cinq disques dorés grossissent le long d'une courbe de points qui monte vers une flèche jaune, dans une arche orangée posée sur des collines. Deux autres arches, rose et jaune, l'encadrent. L'audit passe en revue vos tâches du quotidien, repère celles où l'IA apporte un vrai plus et les classe par ordre d'intérêt, pour savoir par où commencer. Parlez-nous de votre situation par la page de contact.",
+      "description": "Savez-vous quelles tâches de votre entreprise l'IA pourrait alléger en premier ? Quatre disques dorés grossissent le long d'une courbe de points qui monte vers une flèche jaune, dans une arche orangée posée sur des collines. Deux autres arches, rose et jaune, l'encadrent. L'audit passe en revue vos tâches du quotidien, repère celles où l'IA apporte un vrai plus et les classe par ordre d'intérêt, pour savoir par où commencer. Parlez-nous de votre situation par la page de contact.",
       "aiSummary": "L'audit IA d'Axion-IA.com repère et classe les tâches où l'IA peut apporter du temps et de la rentabilité à une entreprise.",
       "metaTitle": "Audit IA : repérer vos gains de productivité",
       "metaDescription": "Une courbe qui monte : l'audit IA d'Axion-IA.com repère les tâches où l'IA vous fait gagner du temps.",
@@ -122,62 +122,6 @@
     "height": 1024
   },
   {
-    "slug": "axion-ia-bilan-formation-ia-equipe-autonome",
-    "lot": "banque-2026-12",
-    "module": "interventions",
-    "villeSlug": null,
-    "texteImage": "texte de la diapositive : Knowledge + Automatisation = Service client augmenté (petits caractères, indications chiffrées non retranscrites)",
-    "credit": "Axion IA SAS",
-    "copyright": "Axion IA SAS",
-    "fiche": {
-      "title": "Bilan de formation IA : une équipe devenue autonome",
-      "alt": "Une personne debout désigne un schéma projeté sur un mur à un groupe assis dans un loft aux murs de briques, avec plantes, canapé en cuir et enseigne lumineuse",
-      "caption": "Un bilan de formation en salle : l'équipe a vu ses usages de l'IA et sait les refaire seule.",
-      "description": "À la fin d'une formation, votre équipe sait-elle refaire seule ce qu'elle a appris ? Dans un loft aux murs de briques, une formatrice en t-shirt bleu désigne un grand schéma projeté sur le mur : un parcours de demande client, de la base de connaissances à la réponse. Huit personnes l'écoutent, assises sur un canapé en cuir et des chaises, entourées de plantes. Le bilan de formation sert à vérifier que chacun sait reproduire seul les gestes vus, et à repérer ce qu'il reste à consolider. Parlez-nous de votre situation par la page de contact.",
-      "aiSummary": "Le bilan d'une formation IA d'Axion-IA.com vérifie que l'équipe sait refaire seule ce qu'elle a appris.",
-      "metaTitle": "Bilan de formation IA : une équipe autonome",
-      "metaDescription": "Un schéma projeté, une équipe attentive : le bilan d'une formation IA qui laisse l'équipe autonome.",
-      "ogTitle": "Une équipe devenue autonome",
-      "ogDescription": "Le bilan de formation IA.",
-      "embedTitle": "Bilan de formation IA : une équipe devenue autonome",
-      "keywordsPrimary": "bilan de formation IA",
-      "keywordsSecondary": [
-        "équipe autonome",
-        "formation IA en entreprise",
-        "atelier de formation"
-      ],
-      "liens": ["/fr/formations", "/fr/journee-ia", "/fr/contact"]
-    },
-    "width": 1536,
-    "height": 1024
-  },
-  {
-    "slug": "axion-ia-equipe-pme-formation-ia-atelier-pratique",
-    "lot": "banque-2026-12",
-    "module": "interventions",
-    "villeSlug": null,
-    "texteImage": "texte de la diapositive : Automatisation : un vrai gain de temps, cas concret (petits caractères, durées non retranscrites)",
-    "credit": "Axion IA SAS",
-    "copyright": "Axion IA SAS",
-    "fiche": {
-      "title": "Atelier pratique de formation IA pour une équipe",
-      "alt": "Un animateur debout désigne un écran avant et après automatisation devant une équipe assise autour d'une grande table en bois, ordinateurs portables ouverts",
-      "caption": "Un atelier pratique : chacun ouvre son ordinateur et applique l'IA à ses propres tâches.",
-      "description": "Une formation sert-elle à quelque chose si personne ne manipule pendant la séance ? Autour d'une longue table en bois, dix personnes ont leur ordinateur portable ouvert et regardent un écran où un animateur en t-shirt gris présente un cas concret, avant et après automatisation d'une demande reçue par e-mail. Des plantes et des murs de briques composent la salle. Un atelier pratique alterne exposé court et manipulation : l'équipe travaille sur des cas tirés de son quotidien, pas sur des exemples lointains. Parlez-nous de votre situation par la page de contact.",
-      "aiSummary": "Les formations d'Axion-IA.com alternent exposé et manipulation, sur des cas tirés du quotidien de l'équipe.",
-      "metaTitle": "Atelier pratique de formation IA en équipe",
-      "metaDescription": "Une table, des ordinateurs ouverts et un cas concret à l'écran : un atelier pratique de formation IA.",
-      "ogTitle": "Un atelier pratique d'IA",
-      "ogDescription": "Manipuler pendant la séance, sur ses propres tâches.",
-      "embedTitle": "Atelier pratique de formation IA pour une équipe",
-      "keywordsPrimary": "atelier pratique formation IA",
-      "keywordsSecondary": ["formation IA équipe", "cas concret", "formation en entreprise"],
-      "liens": ["/fr/formations", "/fr/journee-ia", "/fr/contact"]
-    },
-    "width": 1536,
-    "height": 1024
-  },
-  {
     "slug": "axion-ia-formation-intelligence-artificielle-equipes",
     "lot": "banque-2026-12",
     "module": "interventions",
@@ -202,32 +146,6 @@
         "équipes en entreprise",
         "usage au quotidien"
       ],
-      "liens": ["/fr/formations", "/fr/journee-ia", "/fr/contact"]
-    },
-    "width": 1536,
-    "height": 1024
-  },
-  {
-    "slug": "axion-ia-salle-formation-ia-entreprise-sur-site",
-    "lot": "banque-2026-12",
-    "module": "interventions",
-    "villeSlug": null,
-    "texteImage": "texte de l'écran : Automatisation complète, gestion intelligente des e-mails (schéma en petits caractères, non retranscrit en entier)",
-    "credit": "Axion IA SAS",
-    "copyright": "Axion IA SAS",
-    "fiche": {
-      "title": "Salle de formation IA installée dans l'entreprise",
-      "alt": "Une formatrice désigne un schéma sur un grand écran face à huit personnes assises autour d'une table claire, salle lumineuse avec baie vitrée et plante",
-      "caption": "La formation sur site : une salle de l'entreprise, un écran et l'équipe réunie.",
-      "description": "Et si la formation avait lieu chez vous, dans vos locaux, avec vos outils ? Dans une salle claire à baie vitrée, une formatrice aux cheveux longs désigne un schéma de traitement automatique des e-mails sur un grand écran fixé à un panneau de bois. Huit personnes l'écoutent autour d'une table, portables, carafes et tasses devant elles. La formation sur site évite les déplacements de l'équipe et permet de travailler sur les vrais outils et les vrais documents de l'entreprise. Parlez-nous de votre situation par la page de contact.",
-      "aiSummary": "Axion-IA.com peut animer ses formations IA dans les locaux de l'entreprise, avec ses outils et ses documents.",
-      "metaTitle": "Formation IA sur site, dans votre entreprise",
-      "metaDescription": "Une salle de réunion, un écran, une équipe : la formation IA d'Axion-IA.com se tient dans vos locaux.",
-      "ogTitle": "La formation IA chez vous",
-      "ogDescription": "Dans vos locaux, avec vos outils.",
-      "embedTitle": "Salle de formation IA installée dans l'entreprise",
-      "keywordsPrimary": "formation IA sur site",
-      "keywordsSecondary": ["formation dans l'entreprise", "salle de formation", "équipe réunie"],
       "liens": ["/fr/formations", "/fr/journee-ia", "/fr/contact"]
     },
     "width": 1536,
@@ -327,37 +245,6 @@
     "subModule": "devis-auto"
   },
   {
-    "slug": "axion-ia-automatisation-prospection-commerciale-rendez-vous",
-    "lot": "banque-2026-12",
-    "module": "implementations",
-    "villeSlug": null,
-    "texteImage": "De la prospection au rendez-vous",
-    "credit": "Axion IA SAS",
-    "copyright": "Axion IA SAS",
-    "fiche": {
-      "title": "Acquisition de clients : de la prospection au rendez-vous",
-      "alt": "Illustration Axion-IA.com : trois entonnoirs successifs dans des arches rose, orange et brique, une flèche vers des pièces dorées, titre « De la prospection au rendez-vous »",
-      "caption": "De la prospection au rendez-vous : trois entonnoirs successifs pour ne garder que les contacts utiles.",
-      "description": "Vos relances commerciales partent-elles encore à la main, au fil des disponibilités ? Trois entonnoirs de plus en plus petits sont posés dans trois arches rose, orange et brique. Une ligne de points les traverse jusqu'à une flèche qui mène à deux pièces dorées. Le logo en lettres brique figure en haut à gauche. L'IA aide à trier les contacts, à préparer les relances et à proposer un rendez-vous aux personnes intéressées, pendant que vous gardez la relation. Parlez-nous de votre situation par la page de contact.",
-      "aiSummary": "Axion-IA.com met en place un parcours qui trie les contacts, prépare les relances et mène jusqu'au rendez-vous.",
-      "metaTitle": "Prospection commerciale vers le rendez-vous",
-      "metaDescription": "Trois entonnoirs successifs : l'IA trie les contacts et prépare la prise de rendez-vous.",
-      "ogTitle": "De la prospection au rendez-vous",
-      "ogDescription": "Trier, relancer, proposer un rendez-vous.",
-      "embedTitle": "Acquisition de clients : de la prospection au rendez-vous",
-      "keywordsPrimary": "prospection commerciale IA",
-      "keywordsSecondary": [
-        "acquisition de clients",
-        "relances commerciales",
-        "prise de rendez-vous"
-      ],
-      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"]
-    },
-    "width": 1536,
-    "height": 1024,
-    "subModule": "lead-scoring"
-  },
-  {
     "slug": "axion-ia-automatisation-publication-contenus",
     "lot": "banque-2026-12",
     "module": "implementations",
@@ -410,37 +297,6 @@
     "width": 1536,
     "height": 1024,
     "subModule": "productivite"
-  },
-  {
-    "slug": "axion-ia-creation-contenus-reseaux-sociaux-ia",
-    "lot": "banque-2026-12",
-    "module": "implementations",
-    "villeSlug": null,
-    "texteImage": "Vos réseaux sociaux, préparés avec l'IA",
-    "credit": "Axion IA SAS",
-    "copyright": "Axion IA SAS",
-    "fiche": {
-      "title": "Contenus pour vos comptes en ligne, préparés avec l'IA",
-      "alt": "Illustration Axion-IA.com : trois cartes de publication avec vidéo, image et commentaires, une bulle avec un cœur et une bulle de message, texte du titre sur les publications à préparer avec l'IA",
-      "caption": "Des publications préparées avec l'IA : textes, images et vidéos adaptés à chaque support.",
-      "description": "Trouver chaque semaine quoi publier, et sous quelle forme, vous coûte-t-il du temps ? Trois cartes de publication sont inclinées dans des arches rose et jaune : l'une avec une vidéo, une autre avec un paysage et un cœur, la troisième avec une image. Une bulle orange à cœur et une bulle de message les accompagnent. L'IA propose des textes et des idées de visuels adaptés à chaque support ; vous choisissez, corrigez et publiez. Parlez-nous de votre situation par la page de contact.",
-      "aiSummary": "Axion-IA.com aide les entreprises à préparer leurs publications avec l'IA, validées par l'équipe avant mise en ligne.",
-      "metaTitle": "Publications préparées avec l'IA",
-      "metaDescription": "Trois cartes de publication et des bulles : l'IA prépare textes et idées de visuels, vous validez.",
-      "ogTitle": "Des publications préparées avec l'IA",
-      "ogDescription": "Textes et visuels à valider, prêts à publier.",
-      "embedTitle": "Contenus pour vos comptes en ligne, préparés avec l'IA",
-      "keywordsPrimary": "création de contenus avec l'IA",
-      "keywordsSecondary": [
-        "publications en ligne",
-        "textes et visuels",
-        "validation avant publication"
-      ],
-      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"]
-    },
-    "width": 1536,
-    "height": 1024,
-    "subModule": "generation-contenu"
   },
   {
     "slug": "axion-ia-crm-ia-suivi-clients-banniere",
@@ -599,9 +455,9 @@
     "copyright": "Axion IA SAS",
     "fiche": {
       "title": "Associations : alléger le travail des bénévoles (bannière)",
-      "alt": "Visuel Axion-IA.com format bannière : étiquette « Associations », titre « Alléger le travail des bénévoles », six galets de couleur disposés en cercle sur une carte ivoire, fond prune et mocha",
+      "alt": "Visuel Axion-IA.com format bannière : étiquette « Associations », titre « Alléger le travail des bénévoles », cinq galets de couleur disposés en cercle autour d'un disque crème sur une carte ivoire, fond prune et mocha",
       "caption": "Pour les associations : l'IA prend en charge les tâches répétitives des bénévoles.",
-      "description": "Vos bénévoles passent-ils plus de temps sur l'administratif que sur la mission de l'association ? Sur fond prune sombre, une étiquette jaune « Associations » surmonte le titre, suivi d'un sous-titre. À droite, une carte ivoire rassemble six galets, brique, ocre, beige, prune, pêche et crème, disposés en cercle autour d'un disque clair. L'IA peut préparer comptes rendus, courriers et relances, pour que les bénévoles gardent leur temps pour les adhérents et les actions de l'association. Parlez-nous de votre situation par la page de contact.",
+      "description": "Vos bénévoles passent-ils plus de temps sur l'administratif que sur la mission de l'association ? Sur fond prune sombre, une étiquette jaune « Associations » surmonte le titre, suivi d'un sous-titre. À droite, une carte ivoire rassemble cinq galets, brique, ocre, beige, prune et pêche, disposés en cercle autour d'un disque crème. L'IA peut préparer comptes rendus, courriers et relances, pour que les bénévoles gardent leur temps pour les adhérents et les actions de l'association. Parlez-nous de votre situation par la page de contact.",
       "aiSummary": "Axion-IA.com aide les associations à confier à l'IA leurs tâches administratives répétitives, pour libérer le temps des bénévoles.",
       "metaTitle": "IA pour associations : alléger les bénévoles",
       "metaDescription": "Les tâches répétitives confiées à l'IA, pour que les bénévoles gardent du temps pour la mission de l'association.",
@@ -625,9 +481,9 @@
     "copyright": "Axion IA SAS",
     "fiche": {
       "title": "Associations : alléger le travail des bénévoles (carré)",
-      "alt": "Visuel Axion-IA.com format carré : étiquette « Associations », titre « Alléger le travail des bénévoles », six galets de couleur disposés en cercle sur une carte ivoire, fond prune et mocha",
+      "alt": "Visuel Axion-IA.com format carré : étiquette « Associations », titre « Alléger le travail des bénévoles », cinq galets de couleur disposés en cercle autour d'un disque crème sur une carte ivoire, fond prune et mocha",
       "caption": "Pour les associations : l'IA prend en charge les tâches répétitives des bénévoles.",
-      "description": "Vos bénévoles passent-ils plus de temps sur l'administratif que sur la mission de l'association ? Sur fond prune sombre, le logo, l'étiquette « Associations », le titre et le sous-titre se lisent en haut. En bas, une large carte ivoire rassemble six galets de couleur disposés en cercle autour d'un disque clair. L'IA peut préparer comptes rendus, courriers et relances, pour que les bénévoles gardent leur temps pour les adhérents et les actions de l'association. Parlez-nous de votre situation par la page de contact.",
+      "description": "Vos bénévoles passent-ils plus de temps sur l'administratif que sur la mission de l'association ? Sur fond prune sombre, le logo, l'étiquette « Associations », le titre et le sous-titre se lisent en haut. En bas, une large carte ivoire rassemble cinq galets de couleur disposés en cercle autour d'un disque crème autour d'un disque clair. L'IA peut préparer comptes rendus, courriers et relances, pour que les bénévoles gardent leur temps pour les adhérents et les actions de l'association. Parlez-nous de votre situation par la page de contact.",
       "aiSummary": "Axion-IA.com aide les associations à confier à l'IA leurs tâches administratives répétitives, pour libérer le temps des bénévoles.",
       "metaTitle": "IA pour associations : alléger les bénévoles (carré)",
       "metaDescription": "Les tâches répétitives confiées à l'IA, pour que les bénévoles gardent du temps pour la mission de l'association.",
@@ -908,58 +764,6 @@
     },
     "width": 1080,
     "height": 1080
-  },
-  {
-    "slug": "axion-ia-logo-pilule-noir-orange",
-    "lot": "banque-2026-12",
-    "module": "logo",
-    "villeSlug": null,
-    "texteImage": "Axion-IA.com",
-    "credit": "Axion IA SAS",
-    "copyright": "Axion IA SAS",
-    "fiche": {
-      "title": "Logo d'Axion-IA.com en pilule, version noir et orange",
-      "alt": "Logo Axion-IA.com en forme de pilule : fond noir, « Axion » en blanc, « IA » et « .com » en orange vif, deux filets orange, cerclé d'orange, sur fond blanc",
-      "caption": "Le logo d'Axion-IA.com, version pilule.",
-      "description": "Reconnaissez-vous la signature d'Axion-IA.com au premier coup d'œil ? Une pilule noire cerclée d'orange vif porte « Axion » en lettres blanches à empattements, « IA » en orange, puis « .com » en orange entre deux filets, sur fond blanc. Cette version du logo sert sur fond clair, en en-tête de documents et de présentations. Il se pose tel quel : sans le déformer, sans le recolorer, sans ajouter d'ombre. Pour tout usage du logo, écrivez-nous par la page de contact.",
-      "aiSummary": "Logo d'Axion-IA.com en pilule, noir et orange, à utiliser tel quel sur fond clair.",
-      "metaTitle": "Logo d'Axion-IA.com, version pilule",
-      "metaDescription": "La pastille noire et orange d'Axion-IA.com, à utiliser telle quelle sur fond clair.",
-      "ogTitle": "Le logo d'Axion-IA.com",
-      "ogDescription": "Version pilule, noir et orange.",
-      "embedTitle": "Logo d'Axion-IA.com en pilule, version noir et orange",
-      "keywordsPrimary": "logo Axion-IA.com",
-      "keywordsSecondary": ["logo en pilule", "identité visuelle", "Axion-IA.com"],
-      "liens": ["/fr/contact"]
-    },
-    "width": 1254,
-    "height": 1254
-  },
-  {
-    "slug": "axion-ia-logo-rond-noir-orange",
-    "lot": "banque-2026-12",
-    "module": "logo",
-    "villeSlug": null,
-    "texteImage": "Axion-IA.com",
-    "credit": "Axion IA SAS",
-    "copyright": "Axion IA SAS",
-    "fiche": {
-      "title": "Logo rond d'Axion-IA.com, version noir et orange",
-      "alt": "Logo Axion-IA.com rond : disque noir cerclé d'orange vif, « Axion » en blanc, « IA » et « .com » en orange, deux filets orange, sur fond blanc",
-      "caption": "Le logo d'Axion-IA.com, version ronde.",
-      "description": "Besoin d'une version compacte du logo pour une photo de profil ou une pastille ? Un disque noir cerclé d'orange vif porte « Axion » en lettres blanches à empattements, « IA » en orange, puis « .com » en orange entre deux filets, sur fond blanc. La version ronde convient aux espaces carrés ou circulaires : photo de profil, icône, tampon. Elle se pose telle quelle, sans déformation ni changement de couleur. Pour tout usage du logo, écrivez-nous par la page de contact.",
-      "aiSummary": "Logo rond d'Axion-IA.com, noir et orange, pour les emplacements ronds ou carrés.",
-      "metaTitle": "Logo rond d'Axion-IA.com",
-      "metaDescription": "Le disque noir et orange d'Axion-IA.com, pour les emplacements ronds ou carrés.",
-      "ogTitle": "Le logo rond d'Axion-IA.com",
-      "ogDescription": "Version ronde, noir et orange.",
-      "embedTitle": "Logo rond d'Axion-IA.com, version noir et orange",
-      "keywordsPrimary": "logo rond Axion-IA.com",
-      "keywordsSecondary": ["logo en disque", "photo de profil", "identité visuelle"],
-      "liens": ["/fr/contact"]
-    },
-    "width": 1536,
-    "height": 1024
   },
   {
     "slug": "axion-ia-espace-travail-ia-tableau-de-bord-banniere",
