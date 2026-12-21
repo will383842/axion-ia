@@ -17,6 +17,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 
 import { CoquilleFormateur } from "../../_coquille";
+import { HabillageFormateurB } from "../../_habillage-b";
 import { requireFormateur } from "@/server/formateur/guard";
 import { lireFeuilleGroupe } from "@/server/qualiopi/emargement/feuille-groupe";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
@@ -148,6 +149,7 @@ export default async function Page({
 
   return (
     <CoquilleFormateur section="formations">
+      <HabillageFormateurB />
       <div className="space-y-6">
         <div>
           <Link href={FORMATEUR_SESSIONS_PATH} className="text-terracotta text-xs hover:underline">

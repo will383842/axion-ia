@@ -6,6 +6,7 @@
 import Link from "next/link";
 
 import { CoquilleFormateur } from "../_coquille";
+import { HabillageFormateurB } from "../_habillage-b";
 import { requireFormateur } from "@/server/formateur/guard";
 import { listMyTrainingSessions } from "@/server/formateur/collectif-queries";
 import {
@@ -31,6 +32,7 @@ export default async function SessionsPage(): Promise<React.ReactElement> {
 
   return (
     <CoquilleFormateur section="formations">
+      <HabillageFormateurB />
       <div className="space-y-6">
         <h1 className="text-mocha font-serif text-2xl font-semibold">Mes formations</h1>
 

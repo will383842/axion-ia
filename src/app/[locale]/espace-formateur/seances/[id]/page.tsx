@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 
 import { CoquilleFormateur } from "../../_coquille";
+import { HabillageFormateurB } from "../../_habillage-b";
 import { requireFormateur } from "@/server/formateur/guard";
 import { getSessionForFormateur } from "@/server/formateur/queries";
 import { SeanceEditor } from "@/components/espace-formateur/SeanceEditor";
@@ -98,6 +99,7 @@ export default async function SeancePage({
 
   return (
     <CoquilleFormateur section="accompagnements">
+      <HabillageFormateurB />
       <div className="space-y-5">
         <div>
           <Link href={FORMATEUR_BASE_PATH} className="text-terracotta text-xs hover:underline">

@@ -16,6 +16,7 @@ import { coachingInterventionLabel, sessionStatutLabel } from "@/server/formateu
 import { FORMATEUR_BASE_PATH } from "@/server/formateur/routes";
 
 import { CoquilleFormateur } from "../_coquille";
+import { HabillageFormateurB } from "../_habillage-b";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +34,7 @@ export default async function SeancesPage(): Promise<React.ReactElement> {
 
   return (
     <CoquilleFormateur section="accompagnements">
+      <HabillageFormateurB />
       <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-mocha font-serif text-2xl font-semibold sm:text-3xl">
