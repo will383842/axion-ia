@@ -326,3 +326,18 @@ describe("sortieDepuisContenu", () => {
     }
   });
 });
+
+describe("sortieDepuisContenu : sources réellement lues (C28)", () => {
+  it("garde dans « Sources » un fait lu même si le corps ne le cite pas par href", () => {
+    const c = contenu();
+    const lu = {
+      ...c.faits[0]!,
+      url: "https://www.legifrance.gouv.fr/loi-lue",
+      editeur: "Légifrance",
+    };
+    const r = sortieDepuisContenu({ ...c, faits: [...c.faits, lu] }, sujet());
+    expect(r.bodyHtml).toContain('<section id="sources-axion">');
+    expect(r.bodyHtml).toContain("https://www.legifrance.gouv.fr/loi-lue");
+    expect(r.bodyHtml).toContain("https://www.insee.fr/a");
+  });
+});

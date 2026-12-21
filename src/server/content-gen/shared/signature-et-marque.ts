@@ -22,6 +22,32 @@ const PREFIXE_PERSONA_RE =
 const PERSONA_ISOLEE_RE =
   /\bManon\s*,?\s*(?:la\s+)?plume\s+IA\s+d[’']Axion-IA(?:\.com)?(?:\s*\([^)]*\))?/gi;
 
+/**
+ * « Manon » isolé comme signature ou autrice, jamais un prénom dans une phrase :
+ *  - ligne ou paragraphe qui ne contient que « Manon » (éventuellement « par Manon », « — Manon ») ;
+ *  - « par Manon » en tête d'une ligne ou d'un paragraphe ;
+ *  - « Manon, plume … » (présentation de persona sans « d'Axion-IA ») jusqu'à la fin de la proposition ;
+ *  - « , par Manon » / « — par Manon » en fin de ligne ou de paragraphe.
+ */
+const MANON_PARAGRAPHE_SEUL_RE =
+  /<p\b[^>]*>\s*(?:<(?:strong|em|b|i)>\s*)*(?:[—–-]\s*)?(?:(?:par|by)\s+)?Manon\s*\.?\s*(?:<\/(?:strong|em|b|i)>\s*)*<\/p>/gi;
+const MANON_LIGNE_SEULE_RE = /^[ \t]*(?:[—–-]\s*)?(?:(?:par|by)\s+)?Manon[ \t]*\.?[ \t]*$/gim;
+const MANON_PAR_EN_TETE_RE = /(^|<p\b[^>]*>|\n)[ \t]*(?:par|by)\s+Manon\b\s*[,:–—-]?\s*/gi;
+const MANON_PLUME_RE = /\bManon\s*,\s*(?:la\s+)?plume\b[^.<\n]*[.:]?\s*/gi;
+const MANON_PAR_EN_FIN_RE = /\s*[,–—-]\s*(?:par|by)\s+Manon\s*\.?\s*(?=<\/p>|\n|$)/gi;
+
+/** Retire « Manon » signature/autrice isolée ; un prénom dans une phrase ordinaire reste. */
+function retirerManonIsole(texte: string): string {
+  return texte
+    .replace(MANON_PARAGRAPHE_SEUL_RE, "")
+    .replace(MANON_PAR_EN_TETE_RE, (_m, debut: string) => debut)
+    .replace(MANON_PLUME_RE, "")
+    .replace(MANON_PAR_EN_FIN_RE, "")
+    .replace(MANON_LIGNE_SEULE_RE, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 /** Paragraphe de signature de fin : « L'équipe Axion-IA » (seul dans son paragraphe ou en dernière ligne). */
 const SIGNATURE_EQUIPE_PARAGRAPHE_RE =
   /<p\b[^>]*>\s*(?:<(?:strong|em|b|i)>\s*)*(?:[—–-]\s*)?L[’']équipe\s+Axion-IA(?:\.com)?\s*\.?\s*(?:<\/(?:strong|em|b|i)>\s*)*<\/p>\s*$/i;
@@ -32,6 +58,7 @@ export function retirerPersonaEtSignature(texte: string): string {
   if (!texte) return texte;
   let out = texte.replace(PREFIXE_PERSONA_RE, (_m, debut: string) => debut);
   out = out.replace(PERSONA_ISOLEE_RE, "");
+  if (/Manon/i.test(out)) out = retirerManonIsole(out);
   // Une signature de fin peut précéder la section « Sources » : on traite le corps seul.
   const iSources = out.search(/<section\b[^>]*\bid=["']sources-axion["']/i);
   const corps = iSources >= 0 ? out.slice(0, iSources) : out;
@@ -94,4 +121,30 @@ export function nettoyerValeurGeneree<T>(valeur: T): T {
     return out as T;
   }
   return valeur;
+}
+
+/** Champs texte de la sortie d'un générateur nettoyés avant les métas et les portes. */
+export const CHAMPS_GENERES_A_NETTOYER: ReadonlyArray<string> = [
+  "title",
+  "metaTitle",
+  "metaDescription",
+  "excerpt",
+  "h1",
+  "h1Title",
+  "titleH1",
+  "bodyHtml",
+  "directAnswer",
+  "keyTakeaway",
+  "faqJson",
+  "faq",
+  "expertQuote",
+];
+
+/** Nettoie en place les champs de `CHAMPS_GENERES_A_NETTOYER` présents dans `sortie`. */
+export function nettoyerChampsGeneres(sortie: Record<string, unknown>): void {
+  for (const champ of CHAMPS_GENERES_A_NETTOYER) {
+    if (sortie[champ] !== undefined && sortie[champ] !== null) {
+      sortie[champ] = nettoyerValeurGeneree(sortie[champ]);
+    }
+  }
 }

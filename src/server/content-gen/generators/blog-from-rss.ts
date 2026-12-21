@@ -477,6 +477,20 @@ ${sectionChiffresVerifies()}
       parsed.bodyHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "),
       input.rssSourceName,
     );
+    // Actualité sans lien source : rien de réel à citer. On le trace et on marque la sortie pour
+    // que la porte de complétude la retienne (jamais d'actualité publiée sans lien source).
+    const sourceActualiteAbsente = !input.rssItemLink?.trim();
+    if (sourceActualiteAbsente) {
+      console.warn(
+        `[blog-from-rss] job ${input.jobId} : aucun lien source (rssItemLink) — actualité sans source`,
+      );
+      await logStep(
+        input.jobId,
+        "validation",
+        "Actualité sans lien source (rssItemLink absent) — retenue par la porte de complétude, tier_3 forcé",
+        { source_actualite_absente: true },
+      );
+    }
     // Citations déterministes (2026-06-25) : sécurise l'intent informational
     // (≥3 citations) même si le LLM n'intègre aucun lien d'autorité. Idempotent.
     parsed = {
@@ -576,7 +590,7 @@ ${sectionChiffresVerifies()}
     // pas par un plafond de tier ici. Reste tier_3 si soft-404, doctrine KO, ou
     // régurgitation de la source RSS non résolue (V-06 P0b) — anti-plagiat/HCU.
     const indexationTier: GeneratorOutput["indexationTier"] =
-      soft404.isSoft404 || defautEditorial
+      soft404.isSoft404 || defautEditorial || sourceActualiteAbsente
         ? "tier_3_noindex_nofollow"
         : doctrine.passed && qualityScore >= 55 && finalRssSim.passed
           ? "tier_1_indexable"
@@ -607,6 +621,7 @@ ${sectionChiffresVerifies()}
       readingTimeMinutes,
       totalTokens: lastTokensInput + lastTokensOutput,
       ...(sortieTronquee ? { sortieTronquee: true } : {}),
+      ...(sourceActualiteAbsente ? { sourceActualiteAbsente: true } : {}),
       totalCostUsd: accumulatedCostUsd,
       citations: lastCitations,
       promptHash: lastPromptHash,

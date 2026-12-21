@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { appendSourcesSection, sourcesReellementCitees } from "../article-quality";
+import { appendSourcesSection, cleUrl, sourcesReellementCitees } from "../article-quality";
 import { enforceIntentRequirements } from "../intent-enforcement";
 
 const GENERIQUES = [
@@ -68,5 +68,29 @@ describe("liste « Sources » = sources réellement citées (C28)", () => {
     });
     expect(r.sourcesInjected).toBe(0);
     expect(r.bodyHtml).toBe(corps);
+  });
+});
+
+describe("option toutesLues (sources réellement lues)", () => {
+  it("garde toutes les sources lues sans href dans le corps", () => {
+    const corps = "<p>Texte sans lien.</p>";
+    const out = appendSourcesSection(corps, GENERIQUES, null, { toutesLues: true });
+    expect(out).toContain("cnam.fr");
+    expect(out).toContain("afnor.org");
+  });
+
+  it("sans l'option, le filtre href du catalogue reste actif", () => {
+    expect(sourcesReellementCitees("<p>x</p>", GENERIQUES)).toEqual([]);
+  });
+});
+
+describe("cleUrl : la requête qui désigne la page est gardée", () => {
+  it("?p=1 et ?p=2 sont deux clés", () => {
+    expect(cleUrl("https://site.fr/?p=1")).not.toBe(cleUrl("https://site.fr/?p=2"));
+    expect(cleUrl("https://site.fr?p=1")).toBe(cleUrl("https://www.site.fr/?p=1#a"));
+  });
+  it("identifiant sur un chemin non vide : gardé ; suivi utm_* : perdu", () => {
+    expect(cleUrl("https://site.fr/a?id=1")).not.toBe(cleUrl("https://site.fr/a?id=2"));
+    expect(cleUrl("https://site.fr/a?utm_source=x")).toBe(cleUrl("https://site.fr/a/"));
   });
 });

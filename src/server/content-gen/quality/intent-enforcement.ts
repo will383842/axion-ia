@@ -112,8 +112,9 @@ export function enforceIntentRequirements(input: IntentEnforcementInput): Intent
 
   // 1. Plus de plancher de sources (C28, 2026-12-21) : poser des liens génériques du catalogue
   //    (Cnam, France Compétences, DARES, AFNOR…) sans rapport avec le texte fabriquait une liste
-  //    « Sources » fausse. Un article sans ≥ 2 sources réellement citées est retenu par la porte
-  //    de complétude (voir `validateDataQuality`), pas habillé.
+  //    « Sources » fausse. Un article sans ≥ 2 sources réellement citées n'est pas habillé : la
+  //    porte de complétude (`validateDataQuality`) ne le retient QUE si CONTENT_QUALITY_GATE_ENABLED
+  //    vaut « true » ; drapeau inactif, elle journalise seulement et l'article part quand même.
 
   // 2. CTA reconnu (intent transactional).
   if (input.intent === "transactional" && !hasRecognizedCta(bodyHtml)) {

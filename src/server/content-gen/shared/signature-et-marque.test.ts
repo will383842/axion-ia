@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   ecrireMarqueAxionIaCom,
+  nettoyerChampsGeneres,
   nettoyerTexteGenere,
   nettoyerValeurGeneree,
   retirerPersonaEtSignature,
@@ -77,5 +78,47 @@ describe("marque « Axion-IA.com » (C28)", () => {
     expect(
       nettoyerValeurGeneree({ faq: [{ q: "Axion-IA ?", a: "Oui, Axion-IA le fait." }], n: 3 }),
     ).toEqual({ faq: [{ q: "Axion-IA.com ?", a: "Oui, Axion-IA.com le fait." }], n: 3 });
+  });
+});
+
+describe("champs de métas et « Manon » isolé (C28)", () => {
+  it("nettoie title et metaDescription (marque) sans toucher e-mails", () => {
+    const sortie: Record<string, unknown> = {
+      title: "Axion-IA lance un audit",
+      metaDescription: "Axion-IA vous répond : contact@axion-ia.com",
+      excerpt: "L'offre Axion-IA.",
+      h1: "Chez Axion-IA",
+      bodyHtml: "<p>Texte Axion-IA.</p>",
+    };
+    nettoyerChampsGeneres(sortie);
+    expect(sortie.title).toBe("Axion-IA.com lance un audit");
+    expect(sortie.metaDescription).toBe("Axion-IA.com vous répond : contact@axion-ia.com");
+    expect(sortie.excerpt).toBe("L'offre Axion-IA.com.");
+    expect(sortie.h1).toBe("Chez Axion-IA.com");
+  });
+
+  it("retire la signature Manon dans title et metaDescription", () => {
+    const sortie: Record<string, unknown> = {
+      title: "Guide des notes de frais\nManon",
+      metaDescription: "Manon, plume IA d'Axion-IA (assistance IA) : tout sur les notes de frais.",
+    };
+    nettoyerChampsGeneres(sortie);
+    expect(sortie.title).toBe("Guide des notes de frais");
+    expect(sortie.metaDescription).toBe("tout sur les notes de frais.");
+  });
+
+  it("attrape « par Manon », « Manon, plume… » et la ligne « Manon » seule", () => {
+    expect(retirerPersonaEtSignature("par Manon\nUn texte.")).toBe("Un texte.");
+    expect(retirerPersonaEtSignature("<p>Texte.</p>\n<p>Manon</p>")).toBe("<p>Texte.</p>");
+    expect(retirerPersonaEtSignature("Texte.\nManon")).toBe("Texte.");
+    expect(retirerPersonaEtSignature("<p>Manon, plume IA : voici.</p>")).not.toMatch(/Manon/);
+    expect(retirerPersonaEtSignature("<p>Un point utile, par Manon</p>")).toBe(
+      "<p>Un point utile</p>",
+    );
+  });
+
+  it("ne touche pas un prénom dans une phrase ordinaire", () => {
+    const t = "<p>Manon est arrivée en réunion, puis Manon a présenté le budget.</p>";
+    expect(retirerPersonaEtSignature(t)).toBe(t);
   });
 });

@@ -171,14 +171,57 @@ export function qualityFromScores(
   return doctrinePassed ? base : Math.max(0, base - 30);
 }
 
-/** Adresse comparable : sans `www.`, ancre, paramètres, barre finale ni entité `&amp;`. */
-function cleUrl(url: string): string {
+/** Paramètres qui identifient la page elle-même (`?p=12`, `?id=3`, `?article=x`…). */
+const PARAMETRES_IDENTIFIANTS = new Set([
+  "p",
+  "id",
+  "article",
+  "page_id",
+  "post",
+  "pid",
+  "story",
+  "newsid",
+  "item",
+  "docid",
+  "doc",
+]);
+
+/**
+ * Adresse comparable : sans `www.`, ancre, barre finale ni entité `&amp;`. La requête est perdue
+ * (suivis `utm_*`…) SAUF quand elle désigne la page : chemin vide ou « / », ou paramètre identifiant
+ * (`p`, `id`, `article`…). `site.fr/?p=1` et `site.fr/?p=2` sont deux pages.
+ */
+export function cleUrl(url: string): string {
   try {
     const u = new URL(url.trim().replace(/&amp;/gi, "&"));
-    return `${u.hostname.replace(/^www\./i, "").toLowerCase()}${u.pathname.replace(/\/+$/, "")}`;
+    const chemin = u.pathname.replace(/\/+$/, "");
+    const base = `${u.hostname.replace(/^www\./i, "").toLowerCase()}${chemin}`;
+    const identifiants = [...u.searchParams.entries()]
+      .filter(([k]) => PARAMETRES_IDENTIFIANTS.has(k.toLowerCase()))
+      .map(([k, v]) => `${k.toLowerCase()}=${v}`)
+      .sort();
+    if (identifiants.length > 0) return `${base}?${identifiants.join("&")}`;
+    if (chemin === "" && u.search !== "") {
+      const toutes = [...u.searchParams.entries()]
+        .filter(([k]) => !/^(utm_|fbclid$|gclid$)/i.test(k))
+        .map(([k, v]) => `${k}=${v}`)
+        .sort();
+      if (toutes.length > 0) return `${base}?${toutes.join("&")}`;
+    }
+    return base;
   } catch {
     return url.trim().toLowerCase();
   }
+}
+
+/** Options de la liste « Sources ». */
+export interface OptionsSources {
+  /**
+   * Les `links` passés sont des sources RÉELLEMENT LUES (faits du collecteur, `article.sources`) :
+   * toutes sont gardées, même sans `href` dans le corps. Le filtre `href` ne vaut que pour le
+   * catalogue (liens posés par la plateforme, jamais lus).
+   */
+  readonly toutesLues?: boolean;
 }
 
 /** Adresses http(s) citées dans le corps (attribut href), hors section « Sources » déjà posée. */
@@ -199,13 +242,15 @@ function urlsCiteesDansLeCorps(bodyHtml: string): Set<string> {
  * 2026-12-21 : Cnam, France Compétences, DARES, AFNOR posés sur tous les articles, sans rapport
  * avec le texte, pendant que la vraie source de l'actualité ou l'étude citée manquait).
  * - la source principale (page de l'actualité lue) vient en premier ;
- * - un lien du catalogue n'est gardé que si le corps le cite (href) ;
+ * - un lien du catalogue n'est gardé que si le corps le cite (href) ; avec `toutesLues`, les liens
+ *   sont des sources réellement lues et sont tous gardés ;
  * - dédoublonné par page ; sans source retenue, aucune section n'est posée.
  */
 export function sourcesReellementCitees(
   bodyHtml: string,
   links: ReadonlyArray<{ url: string; title: string }>,
   sourcePrincipale?: { url: string; title?: string | null } | null,
+  options?: OptionsSources,
 ): Array<{ url: string; title: string }> {
   const cites = urlsCiteesDansLeCorps(bodyHtml);
   const vus = new Set<string>();
@@ -218,7 +263,9 @@ export function sourcesReellementCitees(
     out.push({ url: url.trim(), title: title ?? "" });
   };
   if (sourcePrincipale) ajouter(sourcePrincipale.url, sourcePrincipale.title);
-  for (const l of links ?? []) if (cites.has(cleUrl(l.url))) ajouter(l.url, l.title);
+  for (const l of links ?? []) {
+    if (options?.toutesLues || cites.has(cleUrl(l.url))) ajouter(l.url, l.title);
+  }
   return out;
 }
 
@@ -230,9 +277,10 @@ export function appendSourcesSection(
   bodyHtml: string,
   links: ReadonlyArray<{ url: string; title: string }>,
   sourcePrincipale?: { url: string; title?: string | null } | null,
+  options?: OptionsSources,
 ): string {
   if (/id="sources-axion"/.test(bodyHtml)) return bodyHtml; // déjà injecté
-  const retenues = sourcesReellementCitees(bodyHtml, links, sourcePrincipale);
+  const retenues = sourcesReellementCitees(bodyHtml, links, sourcePrincipale, options);
   if (retenues.length === 0) return bodyHtml;
   const items = retenues
     .slice(0, 6)

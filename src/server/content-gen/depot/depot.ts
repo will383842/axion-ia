@@ -231,6 +231,8 @@ export async function preparerDepot(
   const bodyHtmlPorte = appendSourcesSection(
     injectInternalLinks(corpsAssaini, titre),
     article.sources,
+    null,
+    { toutesLues: true },
   );
   const bodyHtml = retirerMarqueursApport(bodyHtmlPorte);
   const bodyText = texteBrut(bodyHtml);
