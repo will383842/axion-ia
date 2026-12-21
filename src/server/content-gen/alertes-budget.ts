@@ -22,8 +22,7 @@
 import { redis } from "@/lib/redis";
 import { prisma } from "@/lib/prisma";
 import { sendTelegram } from "@/lib/telegram";
-import { clePlafondAlerte } from "./providers/blog-claude-alertes-plafond";
-import { PLAFOND_COUT_ARTICLE_USD } from "./equipe/redacteur-en-chef";
+import { clePlafondAlerte } from "./providers/cle-alerte-plafond";
 import { debutJourParis, jourParis } from "./plan-365/jour";
 
 /** Les budgets qui peuvent bloquer des articles. */
@@ -88,6 +87,12 @@ export interface BanniereBudgetLevee {
   readonly actif: false;
   readonly budget: BudgetBloquant;
 }
+
+/**
+ * Réservation par article (même valeur que `PLAFOND_COUT_ARTICLE_USD` de `equipe/redacteur-en-chef`, non
+ * importée ici : ce module tire le juge, trop lourd pour un module d'alerte ; un test garde l'égalité).
+ */
+export const RESERVATION_ARTICLE_USD = 3;
 
 export const PREFIXE_CLE_BANNIERE = "budget_bloque_";
 
@@ -161,7 +166,7 @@ function phrases(
     const reste = Math.max(0, s.plafondUsd - s.depenseUsd);
     return {
       titre: `${NOM[s.budget]} : plus de place pour un article`,
-      message: `Le reste du budget du jour (${usd(reste)}) ne couvre plus un article (${usd(PLAFOND_COUT_ARTICLE_USD)} réservés par article).${attente} Ça repart ${repart}.`,
+      message: `Le reste du budget du jour (${usd(reste)}) ne couvre plus un article (${usd(RESERVATION_ARTICLE_USD)} réservés par article).${attente} Ça repart ${repart}.`,
     };
   }
   return {

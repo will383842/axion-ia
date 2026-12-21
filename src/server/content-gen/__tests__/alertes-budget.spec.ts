@@ -47,6 +47,12 @@ function faux(opts: { echecEnvoi?: boolean; envoiFalse?: boolean; jour?: string 
 }
 
 describe("alertes de budget", () => {
+  it("la réservation par article citée dans le texte est celle du rédacteur en chef", async () => {
+    const { PLAFOND_COUT_ARTICLE_USD } = await import("../equipe/redacteur-en-chef");
+    const { RESERVATION_ARTICLE_USD } = await import("../alertes-budget");
+    expect(RESERVATION_ARTICLE_USD).toBe(PLAFOND_COUT_ARTICLE_USD);
+  });
+
   it("un blocage = une alerte, avec chiffres, file d'attente, heure de reprise et lien", async () => {
     const f = faux();
     const r = await signalerBlocageJour("plafond_atteint", 62, async () => 62, f.deps);

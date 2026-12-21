@@ -11,10 +11,10 @@
 import { redis } from "@/lib/redis";
 import { sendTelegram } from "@/lib/telegram";
 import { safeTelegramContext } from "../lib/pii-safe";
-import { jourParis } from "./blog-claude-ledger";
+import { clePlafondAlerte, type PeriodePlafond, type SeuilPlafond } from "./cle-alerte-plafond";
 
-export type PeriodePlafond = "jour" | "mois";
-export type SeuilPlafond = 80 | 100;
+export { clePlafondAlerte };
+export type { PeriodePlafond, SeuilPlafond };
 
 /** Durée de vie des marqueurs : un peu plus que la période. */
 const TTL_SEC: Record<PeriodePlafond, number> = {
@@ -27,11 +27,6 @@ const memoire = new Map<string, boolean>();
 /** Test uniquement. */
 export function __resetAlertesPlafondMemoire(): void {
   memoire.clear();
-}
-
-function clePeriode(periode: PeriodePlafond, maintenant: Date): string {
-  const jour = jourParis(maintenant);
-  return periode === "jour" ? jour : jour.slice(0, 7);
 }
 
 function formater(v: number): string {
@@ -51,15 +46,6 @@ function texte(
   }
   const suite = periode === "jour" ? "demain" : "le 1er";
   return `Générateur : plafond Claude ${nom} atteint ${chiffres}, la génération reprend ${suite}`;
-}
-
-/** Clé Redis du marqueur d'un seuil (partagée avec les alertes C33 : un seul message par seuil). */
-export function clePlafondAlerte(
-  periode: PeriodePlafond,
-  seuil: SeuilPlafond,
-  maintenant: Date,
-): string {
-  return `blog-claude:plafond-alerte:${periode}:${seuil}:${clePeriode(periode, maintenant)}`;
 }
 
 /** @returns true si un message vient d'être envoyé. Ne lève jamais. */
