@@ -64,6 +64,12 @@ export async function GET(): Promise<Response> {
         `    <image:image>\n      <image:loc>${escapeXml(`${SITE_URL}${ph.src}`)}</image:loc>\n      <image:caption>${escapeXml(ph.alt)}</image:caption>\n      <image:title>${escapeXml(ph.alt)}</image:title>\n    </image:image>`,
     ).join("\n")}\n  </url>`,
   );
+  // Portrait professionnel (veste beige) : affiché en <img> sur /fr/appel, annoncé avec cette page.
+  const altAppel =
+    "Williams Jullin, fondateur d'Axion-IA.com, en veste beige et chemise blanche, devant un feuillage vert";
+  entrees.push(
+    `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/appel`)}</loc>\n    <lastmod>${escapeXml(lastmodFondateur)}</lastmod>\n    <image:image>\n      <image:loc>${escapeXml(`${SITE_URL}/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg`)}</image:loc>\n      <image:caption>${escapeXml(altAppel)}</image:caption>\n      <image:title>${escapeXml(altAppel)}</image:title>\n    </image:image>\n  </url>`,
+  );
   for (const m of membres) {
     // Une photo non validée a déjà été retirée par `sansChampsDeValidation` : pas de photo, pas d'entrée.
     const fiche = ficheDepuisMembre(m, { logoPhoto }).fiche;
