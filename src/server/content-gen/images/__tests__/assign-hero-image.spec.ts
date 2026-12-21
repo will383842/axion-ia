@@ -69,6 +69,15 @@ describe("assignHeroImage — selection", () => {
     });
   });
 
+  it("exclut les photos du fondateur hors Google de la requête", async () => {
+    findManyMock.mockResolvedValueOnce([]);
+    await assignHeroImage({ vertical: "audits", primaryKeyword: "audit IA" });
+    const callArgs = findManyMock.mock.calls[0]?.[0] as { where?: { AND?: unknown[] } };
+    const json = JSON.stringify(callArgs.where?.AND);
+    expect(json).toContain("williams-jullin-");
+    expect(json).toContain("axion-ia-williams-jullin-");
+  });
+
   it("returns null when DB throws (build SSG safe)", async () => {
     findManyMock.mockRejectedValueOnce(new Error("ECONNREFUSED"));
     const result = await assignHeroImage({ vertical: "audits", primaryKeyword: "audit IA" });
