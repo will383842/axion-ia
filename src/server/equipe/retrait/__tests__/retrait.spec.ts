@@ -18,7 +18,7 @@ const m = vi.hoisted(() => ({
   sub: { findMany: vi.fn(), deleteMany: vi.fn() },
   red: { findUnique: vi.fn(), createMany: vi.fn() },
   accord: { updateMany: vi.fn() },
-  refus: { upsert: vi.fn() },
+  refus: { upsert: vi.fn(), findFirst: vi.fn() },
   signaler: vi.fn(),
   dejaSignalee: vi.fn(),
   vider: vi.fn(),
@@ -515,6 +515,14 @@ describe("D9 : l'adresse retirée n'est jamais redonnée (empreinte, jamais le s
     expect(m.refus.upsert).toHaveBeenCalledWith(
       expect.objectContaining({ where: { apporteurId: APPORTEUR } }),
     );
+  });
+
+  it("10 : un refus déjà actif garde sa date et sa source : l'effacement ne l'écrase pas", async () => {
+    const APPORTEUR = "33333333-3333-4333-8333-333333333333";
+    m.tm.findUnique.mockResolvedValue(fiche({ apporteurReseauId: APPORTEUR }));
+    m.refus.findFirst.mockResolvedValue({ apporteurId: APPORTEUR });
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(m.refus.upsert).not.toHaveBeenCalled();
   });
 
   it("B2 : fiche sans apporteur lié : aucun brouillon à vider", async () => {

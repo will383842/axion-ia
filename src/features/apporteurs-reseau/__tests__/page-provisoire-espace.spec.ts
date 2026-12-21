@@ -31,6 +31,15 @@ describe("pageProvisoireEnLigne", () => {
     expect(await pageProvisoireEnLigne("A1")).toBe(true);
   });
 
+  it("D : renvoyée en brouillon par la console : la page générique reste en ligne, « Retirer ma page » reste proposé", async () => {
+    h.findUnique.mockResolvedValue({
+      status: "brouillon",
+      provisoireEnLigneAt: new Date(),
+      showOnMap: true,
+    });
+    expect(await pageProvisoireEnLigne("A1")).toBe(true);
+  });
+
   it.each([
     ["aucune fiche", null],
     ["page retirée", { status: "retire", provisoireEnLigneAt: null, showOnMap: false }],

@@ -20,15 +20,20 @@ const h = vi.hoisted(() => ({
   signaler: vi.fn(),
   refus: vi.fn(),
   dossierTx: vi.fn(),
+  membre: vi.fn(),
+  evenementCree: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurReseau: { findMany: h.candidats, findUnique: h.dossier },
     apporteurPageProvisoireAccord: { findUnique: h.accord, findMany: vi.fn(async () => []) },
-    teamMember: { findMany: h.fiches, findUnique: h.fiche },
+    teamMember: {
+      findMany: h.fiches,
+      findUnique: (a: { where: { id?: string } }) => (a.where.id ? h.membre(a) : h.fiche(a)),
+    },
     teamPageRefus: { findMany: h.refus },
-    teamMemberEvent: { findMany: h.evenementsAFaire, findFirst: vi.fn(), create: vi.fn() },
+    teamMemberEvent: { findMany: h.evenementsAFaire, findFirst: vi.fn(), create: h.evenementCree },
     communeGeo: { findUnique: vi.fn() },
     city: { findFirst: vi.fn(async () => null) },
     $transaction: async (fn: (tx: unknown) => unknown) =>
@@ -202,5 +207,130 @@ describe("rattraperPagesProvisoires", () => {
     );
     expect(r.crees).toBe(1);
     expect(h.signaler).toHaveBeenCalled();
+  });
+});
+
+describe("rattraperPagesProvisoires : rotation, journal agrégé, fiche en attente, revalidations (CARTE-2B, 6 à 8, A)", () => {
+  const sansDepartement = (id: string) => dossier(id, "adresse sans code");
+
+  it("7 : des dossiers sans solution en tête ne bloquent plus les suivants (rotation selon le jour)", async () => {
+    // 400 dossiers sans solution devant, puis 3 dossiers valides : sans rotation, 300 tentatives n'atteignent jamais les valides.
+    const sans = Array.from({ length: 400 }, (_, i) => ({ id: `s${i}` }));
+    const bons = ["b1", "b2", "b3"].map((id) => ({ id }));
+    h.candidats.mockResolvedValue([...sans, ...bons]);
+    h.dossier.mockImplementation(async (a: { where: { id: string } }) =>
+      a.where.id.startsWith("b")
+        ? dossier(a.where.id, "1 rue A, 38000 Grenoble")
+        : sansDepartement(a.where.id),
+    );
+    let total = 0;
+    // Sur quelques jours consécutifs, tous les valides finissent par être traités.
+    const vus = new Set<string>();
+    for (let jour = 0; jour < 4; jour += 1) {
+      h.tmCreate.mockClear();
+      const r = await rattraperPagesProvisoires(
+        new Date(T.getTime() + jour * 86_400_000),
+        vi.fn(async () => true),
+      );
+      total += r.crees;
+      for (const c of h.dossier.mock.calls)
+        if (c[0].where.id.startsWith("b")) vus.add(c[0].where.id);
+    }
+    expect(total).toBeGreaterThan(0);
+    expect(vus.size).toBe(3);
+  });
+
+  it("8 : UN signal agrégé par motif et par passage, jamais un par dossier ; « conflit » n'en est pas un", async () => {
+    h.candidats.mockResolvedValue(Array.from({ length: 12 }, (_, i) => ({ id: `a${i}` })));
+    h.dossier.mockImplementation(async (a: { where: { id: string } }) =>
+      sansDepartement(a.where.id),
+    );
+    await rattraperPagesProvisoires(
+      T,
+      vi.fn(async () => true),
+    );
+    const signaux = h.signaler.mock.calls.map((c) => String(c[0]));
+    expect(signaux.filter((x) => x.includes("sans_departement"))).toHaveLength(1);
+    expect(signaux.find((x) => x.includes("sans_departement"))).toContain("12 dossier(s)");
+  });
+
+  it("A : une fiche liée jamais publiée (a_valider) reste candidate : elle devient la page générique", async () => {
+    h.candidats.mockResolvedValue([{ id: "a1" }]);
+    h.fiches.mockResolvedValue([
+      {
+        apporteurReseauId: "a1",
+        status: "a_valider",
+        provisoireEnLigneAt: null,
+        publishedAt: null,
+        withdrawnAt: null,
+      },
+    ]);
+    h.dossier.mockResolvedValue(dossier("a1", "1 rue A, 38000 Grenoble"));
+    await rattraperPagesProvisoires(
+      T,
+      vi.fn(async () => true),
+    );
+    expect(h.dossier).toHaveBeenCalledTimes(1);
+  });
+
+  it("6 : les revalidations déjà faites ne bloquent plus les nouvelles (borne de 50 atteinte sur des « faites »)", async () => {
+    h.candidats.mockResolvedValue([]);
+    const anciens = Array.from({ length: 60 }, (_, i) => ({
+      id: `e${i}`,
+      memberId: `m${i}`,
+      createdAt: new Date(`2026-12-01T00:00:${String(i % 60).padStart(2, "0")}Z`),
+    }));
+    const nouveau = {
+      id: "enouveau",
+      memberId: "mnouveau",
+      createdAt: new Date("2026-12-20T00:00:00Z"),
+    };
+    // 1re page : 200 « à faire » dont les 60 anciens (tous faits) puis le nouveau ; 2e page vide.
+    h.evenementsAFaire.mockImplementation(
+      async (a: { where: { action: string }; cursor?: unknown }) =>
+        a.where.action === "provisoire.revalidation_a_faire"
+          ? a.cursor
+            ? []
+            : [...anciens, nouveau]
+          : anciens.map((e) => ({
+              memberId: e.memberId,
+              createdAt: new Date("2026-12-02T00:00:00Z"),
+            })),
+    );
+    h.membre.mockResolvedValue({
+      slug: "x",
+      departmentCode: "38",
+      citySlug: null,
+      afficherVille: false,
+    });
+    const revalider = vi.fn(async () => true);
+    await rattraperPagesProvisoires(T, revalider);
+    expect(revalider).toHaveBeenCalledTimes(1);
+    expect(h.evenementCree).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        memberId: "mnouveau",
+        action: "provisoire.revalidation_faite",
+      }),
+    });
+  });
+
+  it("4 : revalidation reprise qui rend false : « faite » n'est jamais écrite", async () => {
+    h.candidats.mockResolvedValue([]);
+    h.evenementsAFaire.mockImplementation(async (a: { where: { action: string } }) =>
+      a.where.action === "provisoire.revalidation_a_faire"
+        ? [{ id: "e1", memberId: "m1", createdAt: new Date("2026-12-20T00:00:00Z") }]
+        : [],
+    );
+    h.membre.mockResolvedValue({
+      slug: "x",
+      departmentCode: "38",
+      citySlug: null,
+      afficherVille: false,
+    });
+    await rattraperPagesProvisoires(
+      T,
+      vi.fn(async () => false),
+    );
+    expect(h.evenementCree).not.toHaveBeenCalled();
   });
 });
