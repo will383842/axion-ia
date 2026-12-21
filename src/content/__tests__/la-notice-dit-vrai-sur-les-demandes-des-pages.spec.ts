@@ -14,18 +14,27 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { PLAFOND_CONSERVATION_EN, PLAFOND_CONSERVATION_FR } from "../conservation-commissions";
 import { LEGAL_PAGES } from "../legal";
 
 const PHRASES_FR = [
-  "Nous pouvons proposer votre demande au collaborateur indépendant dont vous avez utilisé la page. Avant de la prendre, il connaît seulement le nom de votre entreprise tel que vous l'avez écrit et, quand nous les connaissons, son secteur, sa tranche d'effectif, son département et votre besoin. Il ne reçoit ni votre nom, ni vos coordonnées, ni votre message.",
-  "S'il prend votre demande, nous lui transmettons votre message, votre nom, votre adresse e-mail, votre téléphone si vous l'avez donné, ainsi que le nom de votre entreprise et la ville indiquée dans votre demande. Il peut alors, s'il le souhaite, vous contacter au sujet de votre demande, lui-même ou par une personne qu'il nous a déclarée.",
+  "Nous pouvons proposer votre demande au collaborateur indépendant dont vous avez utilisé la page. Avant de la prendre, il connaît seulement, quand nous les connaissons, le secteur de votre entreprise, sa tranche d'effectif, son département et votre besoin. Il ne reçoit ni le nom de votre entreprise, ni votre nom, ni vos coordonnées, ni votre message.",
+  "S'il prend votre demande, nous lui transmettons votre message, votre nom, votre adresse e-mail, votre téléphone si vous l'avez donné et avez coché la case de rappel, ainsi que le nom de votre entreprise et la ville indiquée dans votre demande. Il peut alors, s'il le souhaite, vous contacter au sujet de votre demande, lui-même ou par une personne qu'il nous a déclarée.",
   "S'il ne la prend pas, il ne reçoit pas vos coordonnées. Axion-IA.com vous répond directement.",
-  "Le collaborateur peut nous indiquer s'il a pu vous joindre, quand et par quel moyen, la suite que vous souhaitez et, si vous ne souhaitez pas de suite, la raison que vous lui avez donnée. Il peut ajouter une courte note. Vous pouvez demander à lire ces informations.",
+  "Le collaborateur peut nous indiquer s'il a pu vous joindre, le nom de la personne qu'il a eue, quand et par quel moyen, la suite que vous souhaitez et sa date et, si vous ne souhaitez pas de suite, la raison que vous lui avez donnée. Il peut ajouter une courte note. Vous pouvez demander à lire ces informations.",
   "Nous utilisons ces informations pour répondre à votre demande, vous adresser des messages adaptés à votre situation et calculer la commission du collaborateur. Vous pouvez vous opposer à nos messages à tout moment, sans donner de raison.",
   "Si le collaborateur n'a pas réussi à vous joindre, nous pouvons vous envoyer un court message pour vous le dire.",
   'Nous vous appelons, ou le collaborateur vous appelle, seulement si vous avez coché la case "être rappelé(e)" ou si vous le demandez ensuite. Cet accord vaut pour cette demande seulement.',
   "Le collaborateur est indépendant : il n'est pas salarié d'Axion-IA.com. AXION IA SAS et lui sont chacun responsables de l'usage qu'ils font de vos données.",
   "Nous traitons votre demande pour répondre aux démarches que vous avez faites avant un éventuel contrat (RGPD, article 6.1.b). La transmission au collaborateur, l'adaptation de nos messages et le calcul de sa commission reposent sur notre intérêt légitime (article 6.1.f).",
+];
+
+const PHRASES_EN = [
+  "Before taking it, they only know, when we know them, your company's sector, its headcount range, its département and your need. They receive neither your company's name, nor your name, nor your contact details, nor your message.",
+  "your telephone number if you gave one and ticked the call-back box",
+  "whether they reached you, the name of the person they spoke to, when and by what means, the follow-up you want and its date and, if you do not want any",
+  "they are not told about it in any way: Axion-IA.com replies to you alone",
+  "we write to you at most twice about it, in addition to the short reminder message described above",
 ];
 
 const ANCRE = "demandes-depuis-la-page-d-un-collaborateur";
@@ -84,6 +93,70 @@ describe("la notice dit vrai sur les demandes des pages de collaborateurs", () =
     }
   });
 
+  it("le texte EN reprend les phrases validées, mot pour mot", () => {
+    const t = section("en")!.body;
+    for (const p of PHRASES_EN) expect(t, p.slice(0, 40)).toContain(p);
+  });
+
+  it("page pas encore complétée : rien n'est transmis, le collaborateur n'est informé de rien (FR et EN)", () => {
+    const decision = readFileSync(
+      join(process.cwd(), "src/server/equipe/demandes/decision.ts"),
+      "utf8",
+    );
+    expect(decision).toContain('motif: "non_envoye_page_provisoire", avecCoordonnees: false');
+    expect(section("fr")!.body).toContain(
+      "il n'en est informé d'aucune façon : Axion-IA.com vous répond seule",
+    );
+    expect(section("fr")!.body).not.toContain("peut seulement être informé du nom");
+    expect(section("en")!.body).not.toContain("may only be told the name of your company");
+  });
+
+  it("avant la prise, le nom de l'entreprise est retiré par le code et n'est pas promis par la notice", () => {
+    const lecture = readFileSync(
+      join(process.cwd(), "src/app/apporteur/dossier/[id]/[jeton]/demandes/lecture.ts"),
+      "utf8",
+    );
+    expect(lecture).toMatch(
+      /if \(appel && !appel\.coordonnees\) \{\s*if \(!reprise\) brut\.entreprise = null;/,
+    );
+    const fr = section("fr")!.body;
+    const avantFr = fr.slice(fr.indexOf("Avant la prise."), fr.indexOf("À la prise."));
+    expect(avantFr).toContain("Il ne reçoit ni le nom de votre entreprise");
+    expect(avantFr).not.toContain("connaît seulement le nom de votre entreprise");
+    const en = section("en")!.body;
+    const avantEn = en.slice(en.indexOf("Before they take it."), en.indexOf("When they take it."));
+    expect(avantEn).toContain("neither your company's name");
+    expect(avantEn).not.toContain("only know your company's name");
+  });
+
+  it("le téléphone dépend de l'accord : sans la case de rappel, il n'est pas montré", () => {
+    const vue = readFileSync(
+      join(process.cwd(), "src/app/apporteur/dossier/[id]/[jeton]/demandes/appel/appel-vue.ts"),
+      "utf8",
+    );
+    expect(vue).toContain("function coordonneesSelonAccord");
+    expect(vue).toContain("if (!c || appel.rappelSouhaite === true) return c;");
+    expect(vue).toContain("return { ...c, telephone: null };");
+    expect(section("fr")!.body).toContain("et avez coché la case de rappel");
+    expect(section("en")!.body).toContain("and ticked the call-back box");
+  });
+
+  it("la clause de plafond de conservation est la même dans les trois copies (deux rubriques de la notice, e-mail)", () => {
+    const gabarit = readFileSync(
+      join(process.cwd(), "src/lib/email/templates/entreprise-information-coordonnees.tsx"),
+      "utf8",
+    );
+    expect(gabarit).toContain("PLAFOND_CONSERVATION_FR");
+    for (const l of ["fr", "en"] as const) {
+      const clause = l === "fr" ? PLAFOND_CONSERVATION_FR : PLAFOND_CONSERVATION_EN;
+      const ancres = page()!
+        [l].sections.filter((x) => x.body.includes(clause))
+        .map((x) => x.anchor);
+      expect(ancres).toContain(ANCRE);
+      expect(ancres).toContain("personnes-presentees-par-un-apporteur");
+    }
+  });
+
   it("avant la prise, la notice ne cite pas la ville", () => {
     const t = section("fr")!.body;
     const avant = t.slice(0, t.indexOf("À la prise."));
@@ -117,8 +190,9 @@ describe("la notice dit vrai sur les demandes des pages de collaborateurs", () =
   it("la conservation est de trois ans, mise à l'écart, sans suppression automatique annoncée (FR et EN)", () => {
     const fr = section("fr")!.body;
     expect(fr).toContain(
-      "trois ans à compter de leur réception ou du dernier contact venu de la personne, puis mise à l'écart : retirées des outils de prospection et conservées seulement le temps nécessaire à la preuve des commissions",
+      "trois ans à compter de leur réception ou du dernier contact venu de la personne, puis nous les retirons de nos outils de prospection et ne les conservons que le temps nécessaire à la preuve des commissions, dans la limite de cinq ans",
     );
+    expect(fr).not.toContain("puis mise à l'écart");
     expect(fr).toContain("Elles ne sont pas supprimées automatiquement");
     expect(section("en")!.body).toContain("three years from receipt or from the last contact");
     expect(section("en")!.body).toContain("not deleted automatically");

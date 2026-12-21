@@ -31,6 +31,7 @@
 
 import { Text } from "@react-email/components";
 
+import { PLAFOND_CONSERVATION_FR } from "@/content/conservation-commissions";
 import { EmailLayout, emailStyles } from "./_layout";
 import { EMAIL_LEGAL } from "../legal-footer";
 import { salutation } from "../salutation";
@@ -79,7 +80,9 @@ export const COPY_INFORMATION_COORDONNEES = {
   baseLegale:
     "Sur quelle base : notre intérêt légitime à présenter nos services aux professionnels (RGPD, art. 6.1.f), ce message portant sur votre activité professionnelle.",
   conservation:
-    "Conservation : trois ans à compter de leur réception ou du dernier contact venu de vous, puis mise à l'écart : elles sont retirées des outils de prospection et conservées seulement le temps nécessaire à la preuve de la rémunération de la personne qui nous a présenté votre entreprise. Elles sont mises à jour ou effacées dès que nous apprenons qu'elles ne sont plus exactes, ou sur votre demande.",
+    "Conservation : trois ans à compter de leur réception ou du dernier contact venu de vous, puis mise à l'écart : elles sont retirées des outils de prospection et conservées seulement le temps nécessaire à la preuve de la rémunération de la personne qui nous a présenté votre entreprise, " +
+    PLAFOND_CONSERVATION_FR +
+    ". Elles sont mises à jour ou effacées dès que nous apprenons qu'elles ne sont plus exactes, ou sur votre demande.",
   droits: (adresse: string) =>
     `Vos droits : vous pouvez à tout moment demander à y accéder, à les faire rectifier ou effacer, ou vous opposer à leur utilisation. Il suffit de nous écrire à ${adresse}. Vous pouvez aussi introduire une réclamation auprès de la CNIL. Tout est détaillé dans notre `,
   droitsLien: "politique de confidentialité",
