@@ -9,6 +9,8 @@ const fiche = (slug: string, nom: string, departement: string, ville?: string) =
     nom,
     departement,
     ville,
+    categorie: "apporteur",
+    accord: "f",
     afficherSurCarte: true,
     estDirigeantPrincipal: false,
   }) as never;
@@ -34,20 +36,22 @@ describe("CarteFranceUnique : usages « vitrine »", () => {
     expect(regions).not.toContain("pep-creme-abricot");
   });
 
-  it("collaborateurs : région présente en plein, pastille pleine ●, personne en pastille", () => {
+  it("collaborateurs : un point par personne (à sa ville), plus aucun rond régional, pastilles et liens conservés", () => {
     const html = renderToStaticMarkup(
       <CarteFranceUnique
         usage="collaborateurs"
         fiches={[fiche("ana", "Ana", "38", "Voiron"), fiche("li", "Li", "974")]}
       />,
     );
-    expect(compte(html, /data-etat="present"/g)).toBe(1);
-    expect(compte(html, /data-repere-etat="present"/g)).toBe(1);
-    expect(compte(html, /data-region="[^"]+" data-etat="lien"/g)).toBe(13); // 12 régions + la personne
+    expect(compte(html, /data-repere="/g)).toBe(0); // aucun rond au centre d'une région
+    expect(compte(html, /data-etat="present"/g)).toBe(1); // la région de la personne en métropole
+    expect(compte(html, /data-region="[^"]+" data-etat="lien"/g)).toBe(14); // 12 régions + les deux personnes (outre-mer compris)
     expect(html).not.toContain("Déjà présent");
     expect(html).not.toContain("Place libre");
     expect(html).toContain('href="/fr/equipe/ana"');
-    expect(html).not.toContain('href="/fr/equipe/li"');
+    expect(html).toContain('href="/fr/equipe/li"'); // la personne d'outre-mer a elle aussi son point et son lien
+    expect(html).toContain('href="/fr/equipe/li"'); // la personne d'outre-mer a elle aussi son point et son lien
+    expect(compte(html, /data-point="/g)).toBe(2); // Ana et Li : un point chacune
   });
 });
 
