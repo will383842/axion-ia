@@ -36,6 +36,7 @@ import { preparerCarte } from "@/components/equipe/carte-donnees";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 import type { Categorie } from "@/lib/equipe/types";
 import { construireHubEquipe } from "@/lib/equipe/hub";
+import { dateMajHub } from "@/lib/equipe/date-maj-hub";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { lireHubsIndexables } from "@/lib/equipe/hubs-type-lecture";
@@ -99,6 +100,11 @@ export default async function HubEquipePage({ params }: Props) {
     hubsType.find((h) => h.type.slug.replaceAll("_", "-") === id)?.hubSlug ?? null;
   const hub = construireHubEquipe(membres, [], logoPhoto);
   const { sections, indexables } = hub;
+  // Une seule date, visible ET JSON-LD : la plus récente des fiches listées (repli fixe si aucune).
+  const dateMaj = dateMajHub(
+    membres.filter((m) => sections.some((s) => s.fiches.some((f) => f.slug === m.slug))),
+    HUB_DATE_MAJ,
+  );
   const fichesCarte = laCarte.fiches;
   // Le titre de la carte n'est rendu que si au moins un point est réellement placé.
   const carte = preparerCarte(fichesCarte, [], { avecDirigeant: false });
@@ -144,6 +150,7 @@ export default async function HubEquipePage({ params }: Props) {
               />
             ) : null,
           indexables,
+          dateMaj,
         }}
       />
     );
@@ -151,7 +158,7 @@ export default async function HubEquipePage({ params }: Props) {
 
   return (
     <HubShell>
-      <JsonLdGraph schemas={buildEquipeHubJsonLd(indexables)} />
+      <JsonLdGraph schemas={buildEquipeHubJsonLd(indexables, dateMaj)} />
       <HeroHub
         ariane={
           // Le BreadcrumbList est déjà dans le `@graph` unique ci-dessus.
@@ -160,7 +167,7 @@ export default async function HubEquipePage({ params }: Props) {
         titre={HUB_TITRE}
         motAccent="équipe"
         reponse={HUB_REPONSE}
-        majIso={HUB_DATE_MAJ}
+        majIso={dateMaj}
         nbCollaborateurs={nbCollaborateurs}
         accordsCollaborateurs={fichesCompteur.map((f) => f.accord)}
         nbVilles={nbVilles}
@@ -195,7 +202,7 @@ export default async function HubEquipePage({ params }: Props) {
         lienJoindre={{ href: "/devenir-commercial-ia", libelle: HUB_APPORTEURS_LIEN }}
       />
 
-      <SectionDirection />
+      <SectionDirection avecSiege />
 
       <SectionPrestations />
 

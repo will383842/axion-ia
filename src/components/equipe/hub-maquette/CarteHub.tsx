@@ -17,7 +17,7 @@ import {
   cheminCollectivite,
   cheminRegionDrom,
 } from "../outre-mer-donnees";
-import { libelleRole } from "../libelle-role";
+import { libelleRole, libelleRoleAccorde } from "../libelle-role";
 import { Fleche, Marque, ROLE_DE, ROLES_ORDRE, Visage, type RoleCle } from "./roles";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { filtrerFichesCarte, type FiltreCarte } from "@/lib/equipe/carte-filtre";
@@ -103,7 +103,7 @@ function Point({
 }) {
   const role = ROLE_DE[f.categorie];
   const lieu = amas.lieux[f.slug] ?? amas.libelle;
-  const nom = `${f.nom}, ${CATEGORIES[f.categorie].libelleSingulier}, ${lieu}${
+  const nom = `${f.nom}, ${libelleRoleAccorde(f)}, ${lieu}${
     f.nouvelArrivant ? `. ${MENTION_NOUVEL_ARRIVANT}` : ""
   }`;
   const px = (x / LARGEUR_CARTE) * 100;
