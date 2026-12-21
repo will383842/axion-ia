@@ -75,8 +75,8 @@ describe("rendu", () => {
     const t = texteDe(rendu());
     expect(t).not.toMatch(/\d+\s?h\b|\d\s?min\b|minutes|Diagnostic IA/i);
     for (const m of t.matchAll(/jusqu.{1,3}à\s?15\b/gi)) {
-      const avant = t.slice(Math.max(0, (m.index ?? 0) - 90), m.index ?? 0);
-      expect(avant).toMatch(/formation/i);
+      const autour = t.slice(Math.max(0, (m.index ?? 0) - 160), (m.index ?? 0) + 60);
+      expect(autour).toMatch(/formation|Journée IA/i);
     }
   });
 
@@ -145,7 +145,7 @@ describe("métadonnées et interrupteur", () => {
     expect(html).toContain("/refonte/pages/audit/nuit-d.svg");
     expect(html).toContain("/refonte/pages/audit/nuit-m.svg");
     const t = texteDe(html);
-    expect(t).toContain("HT · formation comprise, jusqu’à 15 personnes");
+    expect(t).toContain("HT · jusqu’à 15 personnes");
     expect(t).toContain("Les autres prestations, chiffrées pour vous");
     expect(t).toContain("Savoir ce que l’IA vous rapporte");
     expect(t).toContain("Nous écrire");

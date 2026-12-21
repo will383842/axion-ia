@@ -93,10 +93,11 @@ export default async function HubEquipePage({ params }: Props) {
     // F2 : hubs par type INDEXABLES (N ≥ 2) ; interrupteur `equipe.hubs_par_type` éteint → `[]`, page inchangée.
     lireHubsIndexables(),
   ]);
+  const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
   // Section → hub de son type, seulement quand le type de la base correspond exactement à la catégorie.
   const hubDeSection = (id: string): string | null =>
     hubsType.find((h) => h.type.slug.replaceAll("_", "-") === id)?.hubSlug ?? null;
-  const hub = construireHubEquipe(membres, []);
+  const hub = construireHubEquipe(membres, [], logoPhoto);
   const { sections, indexables } = hub;
   const fichesCarte = laCarte.fiches;
   // Le titre de la carte n'est rendu que si au moins un point est réellement placé.

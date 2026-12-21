@@ -29,7 +29,11 @@ export function cheminsMediasFiche(
           FORMATS.map((fm) => f({ slug, accord: photo.accord, jeton: photo.jeton }, l, fm)),
         )
       : [];
-  const avecLogo: typeof adressePhotoAncienne = (e, l, fm) => adressePhoto(e, l, fm, true);
+  // La vignette 256 n'a plus de logo, mais l'ancienne adresse `l2-256` (désormais redirigée) est purgée aussi.
+  const avecLogo: typeof adressePhotoAncienne = (e, l, fm) =>
+    l === 256
+      ? adressePhotoAncienne(e, l, fm).replace(/-256\./, "-l2-256.")
+      : adressePhoto(e, l, fm, true);
   const photos = [...toutes(avecLogo), ...toutes(adressePhotoAncienne)];
   return [`/api/og/equipe/${slug}`, ...photos];
 }

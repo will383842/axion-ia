@@ -33,7 +33,7 @@ import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { fichePublique } from "@/lib/equipe/regles";
 import { titreFiche } from "@/lib/equipe/reponse-courte";
 import { etapesApres, sousTitreEcrireA } from "@/lib/equipe/ecrire-a";
-import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { submitContactEquipeAction } from "@/features/unified-contact/actions-equipe";
 
 export const dynamic = "force-dynamic";
@@ -113,8 +113,9 @@ async function lireContexte(locale: string, slug: string): Promise<Lecture | nul
   }
   if (await ficheEnPause(slug)) return { vers: CIBLE_REPLI };
   if (!interrupteur) return { vers: cibleContactActif(slug) };
+  const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
   try {
-    const { fiche } = ficheDepuisMembre(resolu.membre);
+    const { fiche } = ficheDepuisMembre(resolu.membre, { logoPhoto });
     const publique = fichePublique(fiche);
     if (!publique || publique.slug !== slug) return { vers: CIBLE_REPLI };
     const promesse = await promesseDe(slug);

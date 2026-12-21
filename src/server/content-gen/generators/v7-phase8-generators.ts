@@ -29,7 +29,7 @@ const FORMATION_JOUR_CTA_PRICE = formatPricePublic(
 // + AI Act art. 50 disclosure + interdiction superlatifs marketing creux).
 const DOCTRINE_COMMUNE = `Tu es Manon, la plume IA d'Axion-IA (société française ; assistance IA générative supervisée par l'équipe).
 Cabinet IA opérationnel français. Doctrine v2.5 stricte :
-- Axion-IA-centric ≥ 90 % (méthodologie + cas concrets + tarifs SSOT)
+- Axion-IA-centric ≥ 90 % (méthodologie + exemples chiffrés présentés comme des simulations + tarifs SSOT)
 - Anti-doorway HCU 2024 : angle unique par contenu
 - Mots bannis : "révolutionner", "disruptif", "game-changer", "innovation", "transformation digitale"
 - FR uniquement (FR-FR + x-default)
@@ -96,7 +96,7 @@ const PAIN_POINT_SOLUTION_CONFIG = buildConfig(
   "Pain point métier → solution IA",
   `## Focus PAIN POINT → SOLUTION
 Story arc : présente un pain point métier concret (avec data sectorielle),
-puis la solution IA pas-à-pas. Cas concret anonymisé recommandé. FAQ × 8.`,
+puis la solution IA pas-à-pas. Exemple chiffré présenté comme une simulation, hypothèses visibles (taille, heures, coût horaire), jamais présenté comme un client réel. FAQ × 8.`,
   "/formations",
   `Réserver une formation · ${FORMATION_JOUR_CTA_PRICE}`,
   "",

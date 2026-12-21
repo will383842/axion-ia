@@ -224,7 +224,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       ...meta,
       title: { absolute: titre },
-      openGraph: { ...meta.openGraph, images: [imageWilliams] },
+      openGraph: { ...meta.openGraph, type: "profile", images: [imageWilliams] },
       twitter: { ...meta.twitter, images: [imageWilliams] } as Metadata["twitter"],
     };
   }

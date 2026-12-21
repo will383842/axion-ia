@@ -240,7 +240,6 @@ describe("interrupteur ALLUMÉ : l'ancienne adresse (sans `l2`) redirige en 301 
     for (const [l, f] of [
       [1024, "webp"],
       [640, "avif"],
-      [256, "webp"],
     ] as const) {
       const r = await appel(`${NOM_ANCIEN.replace("1024", String(l))}.${f}`);
       expect(r.status).toBe(301);
@@ -248,6 +247,21 @@ describe("interrupteur ALLUMÉ : l'ancienne adresse (sans `l2`) redirige en 301 
         `/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-l2-${l}.${f}`,
       );
     }
+  });
+
+  it("vignette carrée 256 : jamais de logo, l'adresse `l2` redirige en 301 vers l'adresse sans logo", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    const r = await appel(`${NOM_L2.replace("1024", "256")}.webp`);
+    expect(r.status).toBe(301);
+    expect(r.headers.get("location")).toBe(
+      "/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-256.webp",
+    );
+    // La cible ne redirige pas : elle répond (304 sur son ETag « sans logo »), jamais par une redirection.
+    const suite = await GET(
+      new Request("http://x", { headers: { "if-none-match": '"1a2b3c4d-256-webp-n"' } }),
+      { params: Promise.resolve({ fichier: `${NOM_ANCIEN.replace("1024", "256")}.webp` }) },
+    );
+    expect(suite.status).toBe(304);
   });
 
   it("la cible est servie (200) et ne redirige pas : aucune boucle", async () => {
