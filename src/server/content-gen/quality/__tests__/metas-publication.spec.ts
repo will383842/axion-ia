@@ -110,7 +110,7 @@ describe("préparation des métas", () => {
     const meta =
       "Les artisans de Lyon gagnent du temps sur leurs devis grâce à l'IA, avec des outils simples et des exemples concrets. Une seconde phrase beaucoup trop longue pour tenir dans la limite acceptée de cent soixante-quinze caractères.";
     const coupe = couperMetaDescription(meta);
-    expect(coupe.length).toBeLessThanOrEqual(175);
+    expect(coupe.length).toBeLessThanOrEqual(160);
     expect(coupe.endsWith(".")).toBe(true);
   });
 });

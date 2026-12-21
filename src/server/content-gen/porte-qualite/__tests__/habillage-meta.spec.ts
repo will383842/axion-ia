@@ -1,4 +1,4 @@
-/** Méta-description acceptée de 110 à 175 caractères ; absente ou coupée en cours de phrase : refusée. */
+/** Méta-description acceptée de 110 à 160 caractères ; absente ou coupée en cours de phrase : refusée. */
 import { describe, expect, it } from "vitest";
 import { contenuPorteDepuisEntree } from "../../chaine/branchement/porte-adaptateur";
 import type { EntreePorte } from "../../chaine/contrat-porte";
@@ -21,12 +21,12 @@ const raisonsMeta = (meta: string): string[] => {
   return controlerHabillage(c).filter((r) => /méta-description/i.test(r));
 };
 
-describe("méta-description : bornes 110-175", () => {
-  it.each([110, 165, 175])("%i caractères : acceptée", (n) => {
+describe("méta-description : bornes 110-160", () => {
+  it.each([110, 140, 160])("%i caractères : acceptée", (n) => {
     expect(raisonsMeta(phrase(n))).toEqual([]);
   });
-  it.each([109, 176])("%i caractères : refusée", (n) => {
-    expect(raisonsMeta(phrase(n)).join(" ")).toContain("il en faut de 110 à 175");
+  it.each([109, 161])("%i caractères : refusée", (n) => {
+    expect(raisonsMeta(phrase(n)).join(" ")).toContain("il en faut de 110 à 160");
   });
   it("absente : refusée", () => {
     expect(raisonsMeta("").join(" ")).toContain("absente");

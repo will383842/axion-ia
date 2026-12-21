@@ -20,7 +20,7 @@ import {
 
 export const LIMITE_TITRE = 255;
 export const LIMITE_META_TITRE = 70;
-export const LIMITE_META_DESCRIPTION = 175;
+export const LIMITE_META_DESCRIPTION = 160;
 /**
  * Un metaTitle de REMPLACEMENT (titre repris) suit la même borne que les générateurs et la porte B11
  * (`META_LENGTH.metaTitle.max`, 45 : la page ajoute la marque). `LIMITE_META_TITRE` (70) n'est que

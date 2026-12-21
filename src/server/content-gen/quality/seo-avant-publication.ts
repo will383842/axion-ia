@@ -13,7 +13,7 @@ import { LONGUEUR_TITRE, TYPES_TITRE_UNIQUE } from "../shared/titre-unique";
 export const META_TITRE_MIN = META_LENGTH.metaTitle.min;
 export const META_TITRE_MAX = META_LENGTH.metaTitle.max;
 export const META_DESCRIPTION_MIN = 110;
-export const META_DESCRIPTION_MAX = 175;
+export const META_DESCRIPTION_MAX = 160;
 export const H2_MIN = 3;
 export const H2_MAX = 8;
 /** Guide pilier : 8 à 15 sections (plafond dur du générateur, `guide-pilier.ts`). */

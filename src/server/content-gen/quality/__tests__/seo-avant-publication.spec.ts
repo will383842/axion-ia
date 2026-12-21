@@ -43,7 +43,7 @@ describe("controlerSeoAvantPublication (audit § 6)", () => {
     );
     expect(titreContientMotCle("FORMATION ia — lyon", "formation IA Lyon")).toBe(true);
   });
-  it("méta-description vide ou hors 110-175", () => {
+  it("méta-description vide ou hors 110-160", () => {
     expect(codes({ metaDescription: "" })).toContain("meta-description-longueur");
     expect(codes({ metaDescription: "d".repeat(176) })).toContain("meta-description-longueur");
   });

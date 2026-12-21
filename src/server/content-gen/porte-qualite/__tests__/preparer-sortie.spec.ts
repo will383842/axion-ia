@@ -145,30 +145,38 @@ describe("bornerMetaDescription", () => {
   const debut =
     "Vous tapez vos devis le soir après les visites ? Découvrez comment l'IA prépare un premier jet à partir de vos notes vocales";
 
-  it("coupe à la virgule de liaison quand la suite dépasse 175 caractères", () => {
-    const longue = `${debut}, et pourquoi l'usage passe avant l'outil dans une petite entreprise du bâtiment.`;
-    expect(longue.length).toBeGreaterThan(175);
+  it("coupe à la virgule de liaison quand la suite dépasse 160 caractères", () => {
+    const longue = `${debut}, et pourquoi l'usage passe avant l'outil.`;
+    expect(longue.length).toBeGreaterThan(160);
     expect(bornerMetaDescription(longue)).toBe(`${debut}.`);
   });
 
   it("préfère la dernière fin de phrase qui tient", () => {
-    expect(
-      bornerMetaDescription(
-        `${debut}. Un guide concret pour les artisans du bâtiment et leurs équipes au quotidien.`,
-      ),
-    ).toBe(`${debut}.`);
+    expect(bornerMetaDescription(`${debut}. Un guide concret pour les artisans du bâtiment.`)).toBe(
+      `${debut}.`,
+    );
   });
 
-  it("ne raccourcit pas une méta déjà acceptée de 161 à 175 caractères", () => {
-    const m = `${debut}. Un guide concret pour les artisans du bâtiment.`;
-    expect(m.length).toBeGreaterThan(160);
-    expect(m.length).toBeLessThanOrEqual(175);
+  it("une méta de 170 caractères sort à 160 au plus et passe la porte (110 à 160)", () => {
+    const m = `${"mot ".repeat(42)}fin`.slice(0, 170);
+    expect(m.length).toBe(170);
+    const r = bornerMetaDescription(m);
+    expect(r.length).toBeLessThanOrEqual(160);
+    expect(r.length).toBeGreaterThanOrEqual(110);
+    expect(r.endsWith("…")).toBe(true);
+    expect(r.slice(0, -1).endsWith("mot")).toBe(true);
+  });
+
+  it("une méta de 100 caractères reste inchangée (la porte la refuse)", () => {
+    const m = `${"a".repeat(99)}.`;
     expect(bornerMetaDescription(m)).toBe(m);
   });
 
-  it("laisse le texte conforme, et le texte sans coupe propre, inchangés", () => {
+  it("laisse le texte conforme inchangé, et ramène à 160 le texte sans coupe propre", () => {
     expect(bornerMetaDescription(`${debut}.`)).toBe(`${debut}.`);
     const sansCoupe = "mot ".repeat(50).trim();
-    expect(bornerMetaDescription(sansCoupe)).toBe(sansCoupe);
+    const r = bornerMetaDescription(sansCoupe);
+    expect(r.length).toBeLessThanOrEqual(160);
+    expect(r.endsWith("mot…")).toBe(true);
   });
 });

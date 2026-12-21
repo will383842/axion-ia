@@ -56,7 +56,7 @@ const UpdateArticleInputSchema = z
     excerpt: z.string().max(2000).optional(),
     body: z.string().min(50).max(500_000),
     metaTitle: z.string().max(70).optional(),
-    metaDescription: z.string().max(175).optional(),
+    metaDescription: z.string().max(160).optional(),
   })
   .strict();
 // 🔴 La suppression exigeait de taper le mot ANGLAIS « DELETE » dans une
@@ -182,7 +182,7 @@ const MESSAGES_ARTICLE: Record<string, string> = {
   title_length: "Le titre doit faire entre 3 et 255 caractères.",
   body_too_short: "Le corps est trop court (50 caractères minimum).",
   meta_title_length: "Le titre SEO est trop long (70 caractères maximum).",
-  meta_description_length: "La description SEO est trop longue (175 caractères maximum).",
+  meta_description_length: "La description SEO est trop longue (160 caractères maximum).",
   article_not_found: "Cet article n'existe plus.",
   translation_fr_not_found: "La version française de cet article est introuvable.",
 };
@@ -218,7 +218,7 @@ export async function updateArticle(input: UpdateArticleInput): Promise<Resultat
     return { ok: false, message: MESSAGES_ARTICLE.meta_title_length! };
   }
   try {
-    if (input.metaDescription && input.metaDescription.length > 175)
+    if (input.metaDescription && input.metaDescription.length > 160)
       return { ok: false, message: MESSAGES_ARTICLE.meta_description_length! };
 
     // Sanitize HTML pour éviter XSS persisté (même règle que content-publish-worker).

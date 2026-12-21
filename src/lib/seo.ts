@@ -279,10 +279,10 @@ export const META_DESCRIPTION_MAX = 158;
 
 /**
  * Plafond de la méta-description d'un ARTICLE DE BLOG (`/blog/<slug>`, `ogType: "article"`).
- * La porte qualité accepte 110 à 175 caractères ; le rendu doit donc servir ces textes
+ * La porte qualité accepte 110 à 160 caractères ; le rendu doit donc servir ces textes
  * INTACTS. Les autres pages gardent `META_DESCRIPTION_MAX`.
  */
-export const META_DESCRIPTION_ARTICLE_MAX = 175;
+export const META_DESCRIPTION_ARTICLE_MAX = 160;
 
 /**
  * Borne une meta description à 158 caractères (anti-troncature SERP Google).
@@ -514,7 +514,7 @@ export async function buildProductMetadata({
   const enNorm = normalizePath(en);
   const pathNorm = normalizePath(path);
   // Perfection 2026 — description bornée 158 car (SERP/OG/Twitter cohérents).
-  // Articles de blog seulement : plafond 175 (méta acceptée par la porte, servie intacte).
+  // Articles de blog seulement : plafond 160 (méta acceptée par la porte, servie intacte).
   const plafondDescription =
     ogType === "article" && /^\/blog\/[^/]+$/.test(path)
       ? META_DESCRIPTION_ARTICLE_MAX

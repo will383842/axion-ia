@@ -3,7 +3,7 @@
  * portés par B11 : titre, méta-description, réponse directe sans balise, résidus Markdown.
  * Déterministes, sans modèle ni réseau. Les titres (H1 de 45 à 70, metaTitle de 38 à 45) suivent la
  * règle de titre unique (`shared/titre-unique.ts`) et se jugent sur les 21 types ; la méta-description
- * (acceptée de 110 à 175 caractères, cible du générateur 140-160) reste jugée sur les 7 types d'article.
+ * (acceptée de 110 à 160 caractères, cible du générateur 140-160) reste jugée sur les 7 types d'article.
  * Ni l'unicité du titre ni celle de la méta ne sont mesurables ici (elles demandent le corpus).
  */
 
@@ -26,9 +26,9 @@ export const META_TITLE_MAX = META_LENGTH.metaTitle.max;
 /** H1 : règle de titre unique, 45 à 70 caractères pour les 21 types. */
 export const TITRE_MIN = LONGUEUR_TITRE.h1.min;
 export const TITRE_MAX = LONGUEUR_TITRE.h1.max;
-/** Méta-description acceptée : 110 à 175 caractères, bornes incluses (la cible 140-160 reste celle du générateur). */
+/** Méta-description acceptée : 110 à 160 caractères, bornes incluses (la cible 140-160 reste celle du générateur). */
 export const META_MIN = 110;
-export const META_MAX = 175;
+export const META_MAX = 160;
 
 /** Types dont la méta-description est celle d'un article (même liste que les générateurs d'articles). */
 const TYPES_ARTICLE: ReadonlySet<string> = new Set([
