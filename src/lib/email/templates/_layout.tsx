@@ -106,6 +106,8 @@ let CURRENT_REVIEW_STATS: ReviewStats = { count: 0, avg: 0 };
 export function setReviewStats(stats: ReviewStats): void {
   CURRENT_REVIEW_STATS = stats;
 }
+/** Les mêmes stats, lues par le châssis alternatif (lot E0, `v2027/`). */
+export const lireReviewStats = (): ReviewStats => CURRENT_REVIEW_STATS;
 
 /**
  * Données PROPRES À UN RENDU — le lien « Ne plus recevoir de sollicitations commerciales »
@@ -150,6 +152,8 @@ export interface DonneesRenduEmail {
    * `reconstitution-invitation.ts`) : l'aperçu doit montrer ce qui est réellement parti.
    */
   readonly sansSignature?: boolean;
+  /** Châssis 2027 (lot E0), posé par `renderEmailTemplate` seulement si l'interrupteur ou l'aperçu l'allume. */
+  readonly chassisAlternatif?: (props: EmailLayoutProps) => ReactElement;
 }
 
 /** Mention posée sous chaque bouton dont le lien est personnel (famille apporteur). */
@@ -892,7 +896,12 @@ const TXT = {
   },
 } as const;
 
-export function EmailLayout({
+export function EmailLayout(props: EmailLayoutProps) {
+  const alt = RENDU_EN_COURS.getStore()?.chassisAlternatif;
+  return alt ? alt(props) : EmailLayoutActuel(props);
+}
+
+function EmailLayoutActuel({
   famille,
   preview,
   title,
@@ -979,7 +988,7 @@ export function EmailLayout({
                 <Img
                   src={LOGO_PILL}
                   width="210"
-                  height="115"
+                  height="89"
                   alt={BRAND}
                   style={{ margin: "0 auto", display: "block", border: "0" }}
                 />
@@ -988,7 +997,7 @@ export function EmailLayout({
               <Img
                 src={LOGO_PILL}
                 width="210"
-                height="115"
+                height="89"
                 alt={BRAND}
                 style={{ margin: "0 auto", display: "block", border: "0" }}
               />

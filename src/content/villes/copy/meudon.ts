@@ -18,9 +18,9 @@ export const MEUDON_COPY: VilleCopy = {
   ecosystemEn:
     "Meudon, dans les Hauts-de-Seine, cultive une identité scientifique singulière : l'observatoire historique, l'ONERA (recherche aérospatiale) et de nombreux bureaux d'études côtoient une forêt domaniale et des quartiers résidentiels de cadres (Meudon-la-Forêt, Bellevue, Val-Fleury). Son économie locale mêle PME tertiaires et de services, petites structures techniques et d'ingénierie, professions libérales, commerces et artisans. Ces TPE et PME, exigeantes et bien formées, adoptent volontiers l'IA pour automatiser tâches répétitives et relation client.",
   distancesFr:
-    "Meudon est à 10 km du centre de Paris et de la gare Montparnasse, reliée par le Transilien N et la ligne L via Meudon-Val-Fleury (15 min). Paris-Orly est à 15 km. Nous intervenons partout en France, sur place ou à distance.",
+    "Meudon est à 10 km du centre de Paris et de la gare Montparnasse, reliée par le Transilien N et la ligne L via Meudon-Val-Fleury (15 min). Paris-Orly est à 15 km. Nous intervenons partout en France, dans vos locaux.",
   distancesEn:
-    "Meudon est à 10 km du centre de Paris et de la gare Montparnasse, reliée par le Transilien N et la ligne L via Meudon-Val-Fleury (15 min). Paris-Orly est à 15 km. Nous intervenons partout en France, sur place ou à distance.",
+    "Meudon est à 10 km du centre de Paris et de la gare Montparnasse, reliée par le Transilien N et la ligne L via Meudon-Val-Fleury (15 min). Paris-Orly est à 15 km. Nous intervenons partout en France, dans vos locaux.",
   topSectorsNaf: [
     "PME tertiaires & services",
     "Bureaux d'études & ingénierie",
@@ -132,7 +132,7 @@ export const MEUDON_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis à Meudon ?",
-            a: "Nous envoyons un devis à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage. Nous intervenons partout en France, sur place ou à distance.",
+            a: "Nous envoyons un devis à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage. Nous intervenons partout en France, dans vos locaux.",
           },
         ],
         guarantees:
@@ -230,7 +230,7 @@ export const MEUDON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Meudon et dans l'ouest des Hauts-de-Seine ?",
-      a: "Oui, Axion-IA.com accompagne les TPE et PME de Meudon et des communes voisines (Sèvres, Clamart, Boulogne-Billancourt, Issy-les-Moulineaux). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Meudon et des communes voisines (Sèvres, Clamart, Boulogne-Billancourt, Issy-les-Moulineaux). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les bureaux d'études et structures techniques ?",
@@ -246,7 +246,7 @@ export const MEUDON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Meudon ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

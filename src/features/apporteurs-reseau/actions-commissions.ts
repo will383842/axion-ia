@@ -18,6 +18,7 @@ import { annulerCommission, reduireCommission } from "./ajustement";
 import { constaterNonCommissionne, marquerHorsGrille } from "./hors-grille";
 import { classerActiviteCommission, qualifierCommission } from "./commissions";
 import { marquerVerse } from "./facturation";
+import { parseMontantCents } from "./montant-vire";
 import { signalerPayeDepuisConsole } from "./paiement-telegram/console";
 import { ouvrirRibAVirer } from "./rib-a-virer";
 import { leverSuspension, suspendreCommission } from "./litige";
@@ -87,9 +88,17 @@ export async function marquerVerseAction(
   if (numero && !/^AXI-APP-\d{4}-\d{4,}$/.test(numero))
     return { etat: "erreur", message: "Numéro d'autofacture inconnu." };
   const compte = texte(fd, "compte");
+  // IMP-22 : le montant viré saisi doit égaler le montant dû affiché ; le serveur recalcule ensuite
+  // le total et refuse s'il a changé (`montantAttenduCents`).
+  const attenduCents = Number(texte(fd, "attenduCents"));
+  if (!Number.isInteger(attenduCents) || attenduCents <= 0)
+    return { etat: "erreur", message: "Montant dû inconnu : rechargez la page." };
+  if (parseMontantCents(texte(fd, "montantVire")) !== attenduCents)
+    return { etat: "erreur", message: "Le montant viré doit être égal au montant dû." };
   try {
     const acteurId = (await auth())?.user?.id;
     const r = await marquerVerse(apporteurId, new Date(), numero || undefined, {
+      montantAttenduCents: attenduCents,
       fin4Lue: texte(fd, "fin4"),
       compte: compte === "actuel" || compte === "precedent" ? compte : null,
       acteurId,

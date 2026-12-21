@@ -8,6 +8,8 @@ import { SkipToContent } from "@/components/a11y/SkipToContent";
 import { ScrollToTop } from "@/components/nav/ScrollToTop";
 import { Header } from "@/components/nav/Header";
 import { Footer } from "@/components/nav/Footer";
+import { REFONTE, UNE_PAGE_NOUVELLE, type ChoixRefonte } from "@/lib/refonte/pages";
+import { lireApercu } from "@/lib/refonte/apercu";
 import { QualiopiReassuranceBand } from "@/components/qualiopi/QualiopiReassuranceBand";
 import { getQualiopiCredentialForJsonLd } from "@/components/qualiopi/organization-credential";
 import { WebVitals } from "@/components/analytics/WebVitals";
@@ -171,12 +173,18 @@ export function generateStaticParams() {
 //   - colorScheme "light" : Axion-IA.com est light-only (charte ivoire/sand) — on
 //     bloque le dark auto pour préserver l'identité éditoriale
 //   - width device-width + initialScale 1 : mobile-first standard
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: "#c24a1b", // hex-ok: signature terracotta SSOT, dupliquée de globals.css --color-terracotta
-  colorScheme: "light",
-};
+// Refonte 2027 : la barre du navigateur prend le mocha quand l'en-tête v2027 est affiché ; sinon
+// terracotta, comme avant. Même condition que le choix de l'en-tête dans `LocaleLayout`.
+export async function generateViewport(): Promise<Viewport> {
+  const nouvelEntete =
+    (REFONTE.header as ChoixRefonte) === "nouvelle" || UNE_PAGE_NOUVELLE || (await lireApercu());
+  return {
+    width: "device-width",
+    initialScale: 1,
+    themeColor: nouvelEntete ? "#14100e" : "#c24a1b", // hex-ok: charte (mocha) / terracotta SSOT, hex littéral exigé par Next
+    colorScheme: "light",
+  };
+}
 
 interface LocaleLayoutProps {
   children: React.ReactNode;
@@ -286,6 +294,21 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   // Required so Server Components can use `getTranslations()` synchronously.
   setRequestLocale(locale);
   const messages = await getMessages();
+  // Refonte 2027 : aperçu admin seulement (draftMode + session). Sans cookie d'aperçu : faux, page statique.
+  const apercuRefonte = await lireApercu();
+  // Importés seulement si on les rend : le CSS (fichier statique lié au rendu) n'est donc jamais chargé interrupteur éteint.
+  // Le JS, lui, reste dans le chunk du layout (~1 Ko gzip) : Next ne scinde pas les composants client d'un composant
+  // serveur importé dynamiquement (mesuré, `next/dynamic` n'y change rien non plus).
+  const nouvelEntete =
+    (REFONTE.header as ChoixRefonte) === "nouvelle" || UNE_PAGE_NOUVELLE || apercuRefonte;
+  const nouveauPied =
+    (REFONTE.footer as ChoixRefonte) === "nouvelle" || UNE_PAGE_NOUVELLE || apercuRefonte;
+  const HeaderV2027 = nouvelEntete
+    ? (await import("@/components/nav/v2027/HeaderV2027")).HeaderV2027
+    : null;
+  const FooterV2027 = nouveauPied
+    ? (await import("@/components/nav/v2027/FooterV2027")).FooterV2027
+    : null;
 
   // JSON-LD: Organization + WebSite (axionia-seo-aeo). Built via factories
   // in `lib/seo.ts` so the same Organization entity is reused on landing
@@ -399,7 +422,9 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
               Cela évite d'appeler headers() ici, ce qui rendrait TOUTES les pages
               dynamiques (no-store) et casserait le BF-cache + les scores
               Lighthouse best-practices sur les pages publiques SSG. */}
-          <Header />
+          {/* Interrupteur de la refonte 2027 : « ancienne » pour le public (page statique) ; l'aperçu admin
+              (draftMode + session) voit la nouvelle. `lireApercu()` ne lit rien sans cookie d'aperçu. */}
+          {HeaderV2027 ? <HeaderV2027 /> : <Header />}
           <main id="main" className="flex-1">
             {children}
           </main>
@@ -407,7 +432,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
               (au-dessus du footer) pour ne pas peser sur le LCP/CLS above-fold.
               Rend `null` hors Phase B (OF_PUBLIC_DISCLOSURE_ENABLED + certificat). */}
           <QualiopiReassuranceBand />
-          <Footer />
+          {FooterV2027 ? <FooterV2027 /> : <Footer />}
           {/* P-304 — WebVitals dépend de `useLocale()` next-intl, doit donc
               être enfant du provider sinon prerender throw. */}
           <WebVitals />
@@ -424,7 +449,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
               accept, `Clarity` charge le script (afterInteractive) + dépose
               cookies `_clck` / `_clsk`. Si decline ou pas de choix → null.
               Plausible (anonyme, EU, cookie-less) reste toujours actif. */}
-          <CookieConsent />
+          <CookieConsent refonte={nouvelEntete} />
           <Clarity />
           {/* LinkedIn Insight Tag (2026-08-20) — retargeting publicitaire UNIQUEMENT.
               Rend `null` tant que `NEXT_PUBLIC_LINKEDIN_PARTNER_ID` est absent :

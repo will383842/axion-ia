@@ -1,12 +1,19 @@
 // Plan du site des fiches de l'équipe : une adresse par fiche publiée et indexable (même filtre que le
 // plan des pages et celui des images : `membresIndexablesEquipe`), avec le vrai `lastmod` (dernière
-// modification de la fiche). Williams (statique) y figure toujours, même sans base ; sans date réelle, pas de `lastmod`.
+// modification de la fiche). Williams (statique) y figure toujours, même sans base, avec la date de révision de ses textes ; une fiche sans date réelle n'a pas de `lastmod`.
 // `force-dynamic` : la base est lue à chaque appel, jamais figée sur le build stub.
 
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisWilliams } from "@/lib/equipe/adaptateurs";
 import { membresIndexablesEquipe } from "@/lib/equipe/hub";
+import { FONDATEUR_V8_REVISION_DATE } from "@/content/equipe/fondateur-v8";
+import { WILLIAMS_REVISION_DATE } from "@/content/equipe/williams";
 import { SITE_URL } from "@/lib/seo";
+import {
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
 import { escapeXml } from "@/lib/xml";
 
 export const runtime = "nodejs";
@@ -16,14 +23,23 @@ export async function GET(): Promise<Response> {
   let membres: Awaited<ReturnType<typeof listPublishedMembers>> = [];
   try {
     membres = membresIndexablesEquipe(await listPublishedMembers());
-  } catch {
-    membres = [];
+  } catch (err) {
+    // Panne ≠ « aucune fiche » : 503 + Retry-After + no-store (Williams seul en 200 serait un plan réduit mis en cache).
+    if (!estPanneBase(err)) throw err;
+    console.error(
+      `[sitemap-equipe] ${new SitemapDbIndisponibleError("equipe").message} — réponse 503`,
+    );
+    return reponseSitemap503();
   }
 
   const williams = ficheDepuisWilliams().fiche.slug;
+  // Dernière révision réelle des textes de la fiche du fondateur (la plus récente des deux versions).
+  const dateFondateur = new Date(
+    Math.max(Date.parse(WILLIAMS_REVISION_DATE), Date.parse(FONDATEUR_V8_REVISION_DATE)),
+  ).toISOString();
   const vus = new Set<string>([williams]);
   const entrees: string[] = [
-    `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${williams}`)}</loc>\n  </url>`,
+    `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${williams}`)}</loc>\n    <lastmod>${dateFondateur}</lastmod>\n  </url>`,
   ];
   for (const m of membres) {
     // Une adresse = une ligne.

@@ -49,7 +49,7 @@ export const THEIX_NOYALO_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Theix-Noyalo et dans l'agglomération de Vannes ?",
-      a: "Oui, Axion-IA.com intervient à Theix-Noyalo et dans toute l'agglomération vannetaise (Vannes, Séné, Arradon, Saint-Avé, Elven, Sulniac). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Theix-Noyalo et dans toute l'agglomération vannetaise (Vannes, Séné, Arradon, Saint-Avé, Elven, Sulniac). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME des zones d'activités de Theix-Noyalo ?",
@@ -57,7 +57,7 @@ export const THEIX_NOYALO_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Theix-Noyalo  ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME de Theix-Noyalo, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME de Theix-Noyalo, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré.",
     },
     {
       q: "Quels services IA pour les artisans et professions libérales à Theix-Noyalo ?",

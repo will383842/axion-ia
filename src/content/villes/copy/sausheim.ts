@@ -49,7 +49,7 @@ export const SAUSHEIM_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Sausheim et dans l'agglomération mulhousienne ?",
-      a: "Oui, Axion-IA.com intervient à Sausheim et sur toute Mulhouse Alsace Agglomération (Mulhouse, Illzach, Rixheim, Kingersheim, Wittenheim). Axion IA intervient partout en France, sur site ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Sausheim et sur toute Mulhouse Alsace Agglomération (Mulhouse, Illzach, Rixheim, Kingersheim, Wittenheim). Axion IA intervient partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Sausheim  ?",

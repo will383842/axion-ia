@@ -49,7 +49,7 @@ export const SAINT_PEE_SUR_NIVELLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Pée-sur-Nivelle ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Pée-sur-Nivelle et dans tout le Labourd (Espelette, Cambo, Ustaritz, Saint-Jean-de-Luz). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Pée-sur-Nivelle et dans tout le Labourd (Espelette, Cambo, Ustaritz, Saint-Jean-de-Luz). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les hébergeurs ruraux de Saint-Pée ?",
@@ -65,7 +65,7 @@ export const SAINT_PEE_SUR_NIVELLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Saint-Pée ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans votre exploitation, gîte ou commerce à Saint-Pée-sur-Nivelle.",
+      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans votre exploitation, gîte ou commerce à Saint-Pée-sur-Nivelle.",
     },
   ],
 };

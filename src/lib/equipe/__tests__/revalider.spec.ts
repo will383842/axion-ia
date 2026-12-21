@@ -37,12 +37,13 @@ const SEPT = [
   "/sitemap-index.xml",
   "/llms.txt",
   "/llms-full.txt",
+  "/fr/devenir-commercial-ia",
 ];
 
 beforeEach(() => m.revalidateAndPurge.mockClear());
 
 describe("revaliderFicheEquipe", () => {
-  it("passe exactement les dix chemins publics à revalidateAndPurge", async () => {
+  it("passe exactement les douze chemins publics à revalidateAndPurge", async () => {
     await revaliderFicheEquipe("camille");
     expect(m.revalidateAndPurge).toHaveBeenCalledWith(SEPT, m.revalidatePath, "equipe");
   });
@@ -113,18 +114,19 @@ describe("cheminsPublicsFiche", () => {
       "/sitemap-index.xml",
       "/llms.txt",
       "/llms-full.txt",
+      "/fr/devenir-commercial-ia",
     ]);
     expect(cheminsPublicsFiche("camille")).not.toContain("/sitemap.xml");
   });
 });
 
 describe("cheminsMediasFiche (audit ZA D2)", () => {
-  it("image de partage + six adresses de photo ; sans photo, l'image de partage seule", async () => {
+  it("image de partage + douze adresses de photo (actuelles puis anciennes) ; sans photo, l'image de partage seule", async () => {
     const { cheminsMediasFiche } = await import("../chemins-publics");
     expect(cheminsMediasFiche("camille", null)).toEqual(["/api/og/equipe/camille"]);
     const l = cheminsMediasFiche("camille", { jeton: "abcdef0123456789", accord: "f" });
-    expect(l).toHaveLength(7);
-    expect(l[1]).toBe("/equipe/photo/camille-collaboratrice-axion-ia-abcdef01-1024.avif");
-    expect(l[6]).toBe("/equipe/photo/camille-collaboratrice-axion-ia-abcdef01-256.webp");
+    expect(l).toHaveLength(13);
+    expect(l[1]).toBe("/equipe/photo/camille-collaboratrice-axion-ia-abcdef01-l2-1024.avif");
+    expect(l[6]).toBe("/equipe/photo/camille-collaboratrice-axion-ia-abcdef01-l2-256.webp");
   });
 });

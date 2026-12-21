@@ -43,13 +43,15 @@ describe("submitToIndexNow — cascade d'endpoints", () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(reply(403, '{"errorCode":"UserForbiddedToAccessSite"}'))
+      .mockResolvedValueOnce(reply(403)) // www.bing.com
       .mockResolvedValueOnce(reply(202));
     vi.stubGlobal("fetch", fetchMock);
 
     const r = await submitToIndexNow(HOST, KEY, URLS);
 
     expect(r.accepted).toBe("https://yandex.com/indexnow");
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    // 202 de Yandex : www.bing.com a déjà été tenté, pas de second essai.
+    expect(fetchMock).toHaveBeenCalledTimes(3);
     // Le refus doit rester TRAÇABLE même quand la soumission finit par passer :
     // c'est le seul signal qui dit que Bing, lui, ne reçoit rien.
     expect(r.attempts[0]).toContain("403");
@@ -60,6 +62,7 @@ describe("submitToIndexNow — cascade d'endpoints", () => {
     const fetchMock = vi
       .fn()
       .mockRejectedValueOnce(new Error("ECONNRESET"))
+      .mockResolvedValueOnce(reply(403)) // www.bing.com
       .mockResolvedValueOnce(reply(202));
     vi.stubGlobal("fetch", fetchMock);
 
@@ -76,8 +79,8 @@ describe("submitToIndexNow — cascade d'endpoints", () => {
     const r = await submitToIndexNow(HOST, KEY, URLS);
 
     expect(r.accepted).toBeNull();
-    expect(fetchMock).toHaveBeenCalledTimes(3);
-    expect(r.attempts).toHaveLength(3);
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+    expect(r.attempts).toHaveLength(5);
     expect(r.attempts.every((a) => a.includes("403"))).toBe(true);
   });
 

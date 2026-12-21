@@ -49,7 +49,7 @@ export const FRANQUEVILLE_SAINT_PIERRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Franqueville-Saint-Pierre ?",
-      a: "Oui, Axion-IA.com intervient a Franqueville-Saint-Pierre et dans toute la metropole rouennaise (Rouen, Le Mesnil-Esnard, Bonsecours, Darnetal). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Franqueville-Saint-Pierre et dans toute la metropole rouennaise (Rouen, Le Mesnil-Esnard, Bonsecours, Darnetal). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les professions liberales de Franqueville ?",

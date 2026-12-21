@@ -49,7 +49,7 @@ export const LA_CHAPELLE_D_ARMENTIERES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à La Chapelle-d'Armentières et agglomération de Lille ouest ?",
-      a: "Oui, Axion IA intervient partout en France, sur site ou à distance, y compris à La Chapelle-d'Armentières et dans tout le secteur Lille ouest.",
+      a: "Oui, Axion IA intervient partout en France, dans vos locaux, y compris à La Chapelle-d'Armentières et dans tout le secteur Lille ouest.",
     },
     {
       q: "Travaillez-vous avec les TPE et artisans de La Chapelle-d'Armentières ?",
@@ -65,7 +65,7 @@ export const LA_CHAPELLE_D_ARMENTIERES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à La Chapelle-d'Armentières ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

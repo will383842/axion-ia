@@ -16,10 +16,13 @@
  * Usage : `pnpm content-gen:seed-cities`
  */
 
+import { fileURLToPath } from "node:url";
 import * as fs from "fs";
 import * as path from "path";
 import { PrismaClient } from "../../generated/client";
 import type { PrismaClient as PrismaClientType } from "../../generated/client";
+
+const DIR_COURANT = path.dirname(fileURLToPath(import.meta.url));
 
 interface CityRaw {
   slug: string;
@@ -42,12 +45,16 @@ function getPopulationTier(pop: number): number {
 }
 
 function hasEconomicDataFile(slug: string): boolean {
-  const filePath = path.resolve(__dirname, "../../../src/data/villes/economic-data", `${slug}.ts`);
+  const filePath = path.resolve(
+    DIR_COURANT,
+    "../../../src/data/villes/economic-data",
+    `${slug}.ts`,
+  );
   return fs.existsSync(filePath);
 }
 
 export async function seedCities(prisma: PrismaClientType): Promise<number> {
-  const jsonPath = path.resolve(__dirname, "cities-france-5000plus.json");
+  const jsonPath = path.resolve(DIR_COURANT, "cities-france-5000plus.json");
   if (!fs.existsSync(jsonPath)) {
     console.warn("[seed-cities] cities-france-5000plus.json introuvable — skip");
     return 0;
@@ -106,7 +113,7 @@ export async function seedCities(prisma: PrismaClientType): Promise<number> {
 }
 
 // CLI standalone
-if (require.main === module) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const prisma = new PrismaClient();
 
   seedCities(prisma as unknown as PrismaClientType)

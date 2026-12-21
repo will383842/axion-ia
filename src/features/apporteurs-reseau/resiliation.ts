@@ -27,6 +27,8 @@ import { randomUUID } from "node:crypto";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
+import { estEnPreavis } from "./preavis-textes";
+
 import { jobIdDejaGare } from "@/server/email/outbox-service";
 
 import { jourParis } from "./autofacture-donnees";
@@ -34,6 +36,7 @@ import { dejaEnvoye } from "./commissions";
 import { envoyer } from "./envois";
 import { euros, ajouterMois } from "./regles";
 import { retirerPageEquipeDeLApporteur } from "./page-equipe-retrait";
+import { revaliderCheminsDepuisLeWorker } from "@/lib/equipe/revalider-distant";
 import { lireReservations, tableAbsente } from "./reservation-presentation";
 import { argentEnJeu } from "./retrait";
 import { signalerErreurReseau } from "./signaler";
@@ -198,11 +201,31 @@ export function dernierJourDuContrat(effetLe: Date): Date {
   return new Date(`${plusJours(jourParis(effetLe), -1)}T12:00:00Z`);
 }
 
+/** Le dernier jour réel : l'effet lui-même s'il est déjà atteint hors 11.1, sinon la veille de l'effet. */
+function dernierJourReel(fondement: string, effetLe: Date): Date {
+  return fondement !== "11.1" && effetLe.getTime() <= Date.now()
+    ? effetLe
+    : dernierJourDuContrat(effetLe);
+}
+
+function jourCourt(d: Date): string {
+  return d.toLocaleDateString("fr-FR", {
+    timeZone: "Europe/Paris",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+}
+
 /** La résiliation notifiée et pas encore effective, dates formatées ; `null` si aucune ou table absente. */
 export async function lireResiliationEnCours(apporteurId: string): Promise<{
   notifieeLe: string;
   effetLe: string;
   dernierJourLe: string;
+  /** IMP-24 : dernier jour du contrat en JJ/MM/AAAA (le bandeau « Fin du contrat : le … »). */
+  dernierJourCourt: string;
+  /** IMP-24 : vrai pour un préavis de 30 jours (11.1) ; les fondements 11.2 et 12.5 n'ont pas de préavis. */
+  preavis: boolean;
   /** `false` : l'e-mail de notification n'est pas parti (la fiche le dit et propose le renvoi). */
   emailNotifEnvoye: boolean;
   /** `true` : l'e-mail attend une relecture dans la corbeille (pas une panne, rien à renvoyer). */
@@ -223,18 +246,17 @@ export async function lireResiliationEnCours(apporteurId: string): Promise<{
       r && !r.executeeAt && r.emailNotifEnvoyeAt == null
         ? (await jobIdDejaGare(`resiliation-notif-${apporteurId}`)) === true
         : false;
-    return r && !r.executeeAt
+    const dernier = r && !r.executeeAt ? dernierJourReel(r.fondement, r.effetLe) : null;
+    return r && !r.executeeAt && dernier
       ? {
           notifieeLe: jourLong(r.notifieeLe),
           effetLe: jourLong(r.effetLe),
           emailNotifEnvoye: r.emailNotifEnvoyeAt != null,
           emailNotifEnAttente: enAttente,
+          dernierJourCourt: jourCourt(dernier),
+          preavis: estEnPreavis(r),
           // Effet déjà atteint (11.2 / 12.5 dont la prise d'effet a échoué) : le contrat a pris fin ce jour-là.
-          dernierJourLe: jourLong(
-            r.fondement !== "11.1" && r.effetLe.getTime() <= Date.now()
-              ? r.effetLe
-              : dernierJourDuContrat(r.effetLe),
-          ),
+          dernierJourLe: jourLong(dernier),
         }
       : null;
   } catch (err) {
@@ -332,6 +354,9 @@ export async function executerResiliation(
     dateEffet: effetLe,
     maintenant,
   }).catch(() => undefined);
+
+  // Bascule directe : la fiche et la liste sont revalidées tout de suite, sans attendre l'ISR. Jamais bloquant.
+  await revaliderFicheApresResiliation(apporteurId);
 
   // E-mail de prise d'effet : après la transaction, jamais bloquant pour elle.
   await envoyerEmailPriseEffet(apporteurId, effetLe, maintenant);
@@ -701,6 +726,23 @@ export async function notifierResiliation(e: {
   });
   if (!cree) return { ok: false, message: "Une résiliation est déjà notifiée pour cet apporteur." };
 
+  // D9 (page provisoire) : une DÉMISSION retire tout de suite la page provisoire (pas la définitive, qui suit la règle
+  // du préavis : retrait à la prise d'effet). Jamais bloquant : la résiliation est actée.
+  if (e.initiative === "apporteur") {
+    try {
+      const provisoire = await prisma.teamMember.findUnique({
+        where: { apporteurReseauId: e.apporteurId },
+        select: { provisoireEnLigneAt: true },
+      });
+      if (provisoire?.provisoireEnLigneAt) {
+        const { retirerPageEtCouperLesDemandes } = await import("./page-provisoire-retrait");
+        await retirerPageEtCouperLesDemandes(e.apporteurId, e.adminId, "demission", maintenant);
+      }
+    } catch (err) {
+      signalerErreurReseau("résiliation : retrait de la page provisoire", err);
+    }
+  }
+
   // Le résultat est gardé : la fiche ne doit JAMAIS laisser croire que l'apporteur est prévenu
   // quand l'e-mail n'est pas parti (adresse vide, relais en panne, adresse bloquée).
   const envoiNotif = await envoyerEmailNotification(
@@ -896,4 +938,18 @@ export async function enregistrerReprise(e: {
     ...(repriseId ? { repriseId } : {}),
     message: `Reprise de ${euros(e.demandeeCents)} enregistrée : elle sera déduite de la prochaine autofacture de cet apporteur.`,
   };
+}
+
+/** Revalide `/fr/equipe/<slug>` et `/fr/equipe` après la transaction de résiliation. Ne lève jamais. */
+async function revaliderFicheApresResiliation(apporteurId: string): Promise<void> {
+  try {
+    const m = await prisma.teamMember.findUnique({
+      where: { apporteurReseauId: apporteurId },
+      select: { slug: true },
+    });
+    if (!m?.slug) return;
+    await revaliderCheminsDepuisLeWorker([`/fr/equipe/${m.slug}`, "/fr/equipe"]);
+  } catch (err) {
+    signalerErreurReseau("résiliation : revalidation de la fiche", err);
+  }
 }

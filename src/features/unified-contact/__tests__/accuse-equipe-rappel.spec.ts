@@ -83,6 +83,11 @@ vi.mock("@/server/equipe/demandes/copie-interne", () => ({
   envoyerCopieInterne: async () => ({ mis: true, nom: "" }),
 }));
 
+// Apporteur actif : la page rattache la demande (le repli Axion-IA.com est testé dans contact-equipe.spec.ts).
+vi.mock("@/server/reviews/collaborateur-actif", () => ({
+  collaborateurSollicitable: async () => true,
+}));
+
 import { submitContactEquipeAction } from "../actions-equipe";
 
 // Lundi 7 décembre 2026, 10 h 05 à Paris.
@@ -177,6 +182,12 @@ describe("jour du rappel [DEM-1h]", () => {
     );
     expect(r.ok && r.equipe?.rappelJour).toBe("aujourd'hui");
     expect(h.enqueueEmail.mock.calls[0]![3].equipe.rappelLe).toBe("lundi 7 décembre");
+  });
+
+  it("transmise SANS coordonnées : l'accusé immédiat ne dit pas que la personne est informée du rappel", async () => {
+    h.enregistrer.mockResolvedValue({ informe: true, avecCoordonnees: false });
+    await submitContactEquipeAction("marie-lyon", ETAT, formulaire({ rappelSouhaite: "on" }));
+    expect(h.enqueueEmail.mock.calls[0]![3].equipe.rappelSouhaite).toBe(false);
   });
 
   it("sans souhait de rappel : aucun jour promis", async () => {

@@ -23,6 +23,8 @@
 //
 // ⚠️ Ce test SE CONNECTE : cible locale et identifiants de seed exigés.
 
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { test, expect } from "@playwright/test";
 import { loginAsAdmin, ADMIN_PREFIX } from "../fixtures/admin-auth";
 import { buildAdminNav } from "../../../src/lib/admin-nav";
@@ -63,11 +65,26 @@ function cibleLocale(): boolean {
  * une liste figée se désynchronise, et le jour où quelqu'un ajoute un écran, le
  * test le déclarerait couvert sans jamais l'avoir ouvert.
  */
-const ENTREES = buildAdminNav(ADMIN_PREFIX).filter(
-  // Les routes dynamiques ne s'ouvrent pas sans identifiant réel : les inclure
-  // fabriquerait un rouge permanent sur un défaut qui n'existe pas.
-  (e) => !e.href.includes("["),
-);
+const ENTREES = buildAdminNav(ADMIN_PREFIX)
+  .filter(
+    // Les routes dynamiques ne s'ouvrent pas sans identifiant réel : les inclure
+    // fabriquerait un rouge permanent sur un défaut qui n'existe pas.
+    (e) => !e.href.includes("["),
+  )
+  .filter(
+    // F155 : « Console contenus » mène à une page du groupe `(console-contenus)`, livrée par le lot L0.
+    // Tant qu'elle n'est pas sur le disque, l'ouvrir rendrait un 404 qui n'est pas une panne de rendu
+    // (la garde statique `admin-nav:routes-check` l'annonce par un avertissement). Dès que la page
+    // existe, l'entrée est ouverte comme les autres.
+    (e) =>
+      !e.href.endsWith("/contenus") ||
+      existsSync(
+        resolve(
+          process.cwd(),
+          "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/page.tsx",
+        ),
+      ),
+  );
 
 test.describe("navigation admin — chaque entrée s'OUVRE @admin-nav", () => {
   test.describe.configure({ timeout: 600_000 });

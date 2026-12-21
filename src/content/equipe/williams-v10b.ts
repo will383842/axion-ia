@@ -12,10 +12,9 @@ export const RUBAN_OFFRES = [
 ] as const;
 export const RUBAN_LIEUX = [
   "Partout en France",
-  "Outre-mer compris",
   "Données dans l’UE",
   "Start-up française",
-  "TPE et PME",
+  "TPE, PME, ETI, associations",
   "Tous métiers",
 ] as const;
 
@@ -66,7 +65,7 @@ export const CHANGEMENTS_WILLIAMS = [
 /** « Où nous intervenons ». */
 export const ZONE_WILLIAMS = {
   titre: "Où nous intervenons : partout en France",
-  pastilles: ["Partout en France", "Outre-mer compris", "Données dans l’UE", "Siège à Grenoble"],
+  pastilles: ["Partout en France", "Données dans l’UE", "Siège à Grenoble"],
   chapeau: "Axion-IA.com répond aux demandes partout en France.",
   liens: [
     { href: "/implementation", titre: "La mise en place", precision: "L’IA dans vos outils" },

@@ -42,19 +42,31 @@ export const LIBELLES_IA: Readonly<Record<IdIA, string>> = {
   deepseek: "DeepSeek",
   you: "You.com",
   phind: "Phind",
+  grok: "Grok",
+  meta: "Meta AI",
+  qwen: "Qwen",
 };
 
 /** Valeurs EXACTES de `visit:source` : nom reconnu par Plausible + domaine (utm_source). */
 export const SOURCES_PLAUSIBLE: Readonly<Record<IdIA, readonly string[]>> = {
   chatgpt: ["ChatGPT", "chatgpt.com", "chat.openai.com"],
   perplexity: ["Perplexity", "perplexity.ai", "pplx.ai"],
-  copilot: ["Copilot", "Microsoft Copilot", "copilot.microsoft.com", "copilot.com"],
+  copilot: [
+    "Copilot",
+    "Microsoft Copilot",
+    "copilot.microsoft.com",
+    "copilot.com",
+    "edgeservices.bing.com",
+  ],
   gemini: ["Gemini", "Google Gemini", "gemini.google.com", "bard.google.com"],
   mistral: ["Mistral", "chat.mistral.ai", "mistral.ai"],
   claude: ["Claude", "claude.ai"],
   deepseek: ["DeepSeek", "chat.deepseek.com", "deepseek.com"],
   you: ["You.com", "you.com"],
   phind: ["Phind", "phind.com"],
+  grok: ["Grok", "grok.com"],
+  meta: ["Meta AI", "meta.ai"],
+  qwen: ["Qwen", "chat.qwen.ai"],
 };
 
 /** Domaines cherchés dans `visit:referrer` (sous-domaines compris) : filet quand la source est « Google », « Bing »… */

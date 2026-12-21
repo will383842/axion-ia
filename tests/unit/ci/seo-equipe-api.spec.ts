@@ -66,7 +66,33 @@ exec "$@"`,
   );
 }
 
-/** Banc du pas Passage : faux sudo, FAUX script de confinement (jamais le vrai), faux home de l'agent. */
+/**
+ * Faux ps : `tuer_residus` du pas Passage tue (kill -9) TOUT processus du même uid apparu après son instantané.
+ * Sous vitest, les forks voisins sont du même uid : le vrai ps les livrait au kill -9 (« Worker exited
+ * unexpectedly », PR 3802). Le banc lance donc bash dans sa propre session (`setsid -w`) et ce ps ne rend
+ * que les processus de CETTE session (le résidu détaché du faux claude y reste). Fermé : appelé depuis la
+ * session de vitest (banc lancé sans `setsid`), il ne rend rien et sort en erreur.
+ */
+const VRAI_PS = execFileSync("bash", ["-c", "command -v ps"], { encoding: "utf8" }).trim();
+const SESSION_VITEST = readFileSync("/proc/self/stat", "utf8").split(") ")[1]!.split(" ")[3]!;
+function fauxPs(fichier: string) {
+  ecrireExec(
+    fichier,
+    `if [ "$#" = 4 ] && [ "$1" = "-u" ] && [ "$3" = "-o" ] && [ "$4" = "pid=" ]; then
+  s="$("${VRAI_PS}" -o sid= -p $$ | tr -d ' ')"
+  if [ -z "$s" ] || [ "$s" = "${SESSION_VITEST}" ]; then echo "faux ps : banc hors session propre" >&2; exit 1; fi
+  "${VRAI_PS}" -u "$2" -o pid=,sid= | awk -v s="$s" '$2 == s { print $1 }'
+  exit 0
+fi
+exec "${VRAI_PS}" "$@"`,
+  );
+}
+
+/**
+ * Banc du pas Passage : faux sudo, FAUX script de confinement (jamais le vrai), faux home de l'agent.
+ * L7 : le banc pose aussi les budgets RÉSERVÉS que l'étape « Réserver » écrit dans $RUNNER_TEMP/budgets
+ * (assez hauts pour que les plafonds testés ici restent ceux qui limitent) ; `budgets: null` = aucun fichier.
+ */
 function bancConfinement(
   dossier: string,
   opts: {
@@ -75,16 +101,20 @@ function bancConfinement(
     tuer?: number;
     reinitialiser?: number;
     claude?: string;
+    budgets?: string | null;
   } = {},
 ) {
   const bin = path.join(dossier, "bin");
   mkdirSync(bin, { recursive: true });
+  if (opts.budgets !== null)
+    writeFileSync(path.join(dossier, "budgets"), opts.budgets ?? "A 1000\nB 1000\nC 1000\n");
   const maison = path.join(dossier, "agent-home");
   mkdirSync(path.join(maison, "depot"), { recursive: true });
   const journal = path.join(dossier, "appels.log");
   const vu = path.join(dossier, "claude-env.txt");
   const confine = path.join(dossier, "faux-confine.sh");
   fauxSudo(path.join(bin, "sudo"), journal);
+  fauxPs(path.join(bin, "ps"));
   ecrireExec(
     confine,
     `echo "$*" >> "${journal}"
@@ -225,8 +255,10 @@ describe("seo-equipe-api.yml : une seule clé exposée à la CLI", () => {
     expect(YAML).toMatch(/Diagnostic d'échec/);
   });
 
-  it("la consigne demande de reprendre les branches existantes de la semaine", () => {
-    expect(YAML).toMatch(/Reprends les branches seo-equipe\/<semaine>-\* déjà poussées/);
+  it("tant que P-autonomie-3 n'est pas fusionné, le secours ne livre que le rapport", () => {
+    expect(YAML).not.toMatch(/Reprends les branches seo-equipe/);
+    expect(YAML).toMatch(/NE LIVRE QUE|ne livre QUE le rapport/i);
+    expect(YAML).toMatch(/P-AUTONOMIE-3/);
   });
 });
 
@@ -667,8 +699,10 @@ describe("P-autonomie-1 : le chef lit son dossier dans un fichier, l'agent ne ti
 
   it("CONSIGNE.md : en mode secours, dossier lu dans un fichier et rapport écrit dans un fichier", () => {
     const c = readFileSync(path.join(racine, "docs/equipe-seo-geo/CONSIGNE.md"), "utf8");
-    expect(c).toMatch(/DOSSIER_FICHIER/);
-    expect(c).toMatch(/RAPPORT_FICHIER/);
+    expect(c).toContain("/home/agent-seo/entree/dossier-resume.json");
+    expect(c).toContain("/home/agent-seo/sortie/rapport.json");
+    expect(c).not.toMatch(/\$DOSSIER_FICHIER|\$RAPPORT_FICHIER/);
+    expect(c).toMatch(/ne livre que le rapport/);
   });
 });
 
@@ -790,7 +824,7 @@ describe("étape Passage : dernier compte autorisé épuisé", () => {
         claude: `echo '{"type":"result","subtype":"error","is_error":true,"result":"credit balance is too low","total_cost_usd":0}'`,
       });
       writeFileSync(path.join(dossier, "reste-mois"), "100.0000");
-      const r = await execFileP("bash", ["-c", banc.corps("passage")], {
+      const r = await execFileP("setsid", ["-w", "bash", "-c", banc.corps("passage")], {
         cwd: racine,
         env: {
           ...process.env,
@@ -851,7 +885,10 @@ echo '{"type":"result","subtype":"success","is_error":false,"result":"x","total_
       const sorties = readFileSync(sortie, "utf8");
       let budget = "";
       if (!sorties.includes("plafond_mois=true")) {
-        await execFileP("bash", ["-c", banc.corps("passage")], { cwd: racine, env });
+        await execFileP("setsid", ["-w", "bash", "-c", banc.corps("passage")], {
+          cwd: racine,
+          env,
+        });
         budget = readFileSync(path.join(dossier, "budget-vu"), "utf8").trim();
       }
       let cout = "";
@@ -1014,7 +1051,7 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
       mkdirSync(home, { recursive: true });
       try {
         const corps = typeof construire === "string" ? construire : construire(dossier);
-        const r = await execFileP("bash", ["-c", corps], {
+        const r = await execFileP("setsid", ["-w", "bash", "-c", corps], {
           cwd: racine,
           env: {
             ...process.env,
@@ -1643,12 +1680,17 @@ describe("isolement complet de l'agent (PR 3802) : coût, résidus, étapes suiv
   });
 
   describe("comportement du pas Passage", () => {
-    async function passer(opts: { claude: string; tuer?: number; reinitialiser?: number }) {
+    async function passer(opts: {
+      claude: string;
+      tuer?: number;
+      reinitialiser?: number;
+      budgets?: string | null;
+    }) {
       const dossier = mkdtempSync(path.join(tmpdir(), "seo-iso-"));
       try {
         const banc = bancConfinement(dossier, opts);
         writeFileSync(path.join(dossier, "reste-mois"), "100.0000");
-        const r = await execFileP("bash", ["-c", banc.corps("passage")], {
+        const r = await execFileP("setsid", ["-w", "bash", "-c", banc.corps("passage")], {
           cwd: racine,
           env: {
             ...process.env,
@@ -1668,8 +1710,16 @@ describe("isolement complet de l'agent (PR 3802) : coût, résidus, étapes suiv
           (e: { code: number }) => e.code,
         );
         const cout = readFileSync(path.join(dossier, "cout-passage"), "utf8").trim();
-        const journal = readFileSync(banc.journal, "utf8");
-        return { code: r, cout, journal };
+        const lire = (n: string) => {
+          try {
+            return readFileSync(path.join(dossier, n), "utf8");
+          } catch {
+            return null;
+          }
+        };
+        // Journal absent : aucun appel au confinement ni à sudo (sortie avant toute préparation).
+        const journal = lire("appels.log") ?? "";
+        return { code: r, cout, journal, soldeA: lire("solde-A.json") };
       } finally {
         rmSync(dossier, { recursive: true, force: true });
       }
@@ -1722,6 +1772,53 @@ echo '{"type":"result","subtype":"success","is_error":false,"total_cost_usd":3}'
       });
       expect(r.code).not.toBe(0);
       expect(Number(r.cout)).toBe(12);
+    });
+
+    // L7 : la réservation est faite AVANT le passage (étape « Réserver », jeton) ; le passage la lit sans jeton.
+    const CLAUDE_BUDGET = (d: string) =>
+      `while [ $# -gt 0 ]; do [ "$1" = "--max-budget-usd" ] && echo "$2" > "${d}/budget-vu"; shift; done
+echo '{"type":"result","subtype":"success","is_error":false,"result":"TEXTE DU MODELE","total_cost_usd":1.5,"modelUsage":{"m":{"inputTokens":1}}}'`;
+
+    it("L7 : aucun fichier de budgets réservés ⇒ claude n'est jamais lancé, étape en échec", async () => {
+      const r = await passer({ claude: CLAUDE_BUDGET(tmpdir()), budgets: null });
+      expect(r.code).not.toBe(0);
+      expect(r.journal).not.toContain("claude-lance");
+      expect(r.journal).not.toContain("--preserve-env=ANTHROPIC_API_KEY"); // sudo jamais appelé
+      expect(r.soldeA).toBeNull();
+    });
+
+    it("L7 : un compte sans réservation n'est pas lancé (la réservation d'un autre ne compte pas)", async () => {
+      const r = await passer({
+        claude: `echo "claude-lance" >> /dev/stderr; exit 9`,
+        budgets: "B 20\n",
+      });
+      expect(r.code).not.toBe(0);
+      expect(r.journal).not.toContain("--preserve-env=ANTHROPIC_API_KEY");
+      expect(r.soldeA).toBeNull(); // aucune marque « lancé » : Solder comptera zéro
+    });
+
+    it("L7 : le budget du CLI ne dépasse jamais la réservation ; Solder reçoit coût et usage, jamais le texte", async () => {
+      const d = mkdtempSync(path.join(tmpdir(), "seo-vu-"));
+      try {
+        const r = await passer({ claude: CLAUDE_BUDGET(d), budgets: "A 7.5\n" });
+        expect(r.code).toBe(0);
+        expect(Number(readFileSync(path.join(d, "budget-vu"), "utf8"))).toBe(7.5);
+        expect(r.soldeA).not.toBeNull();
+        expect(r.soldeA).not.toContain("TEXTE");
+        expect(JSON.parse(r.soldeA!)).toEqual([
+          { type: "result", total_cost_usd: 1.5, modelUsage: { m: { inputTokens: 1 } } },
+        ]);
+      } finally {
+        rmSync(d, { recursive: true, force: true });
+      }
+    });
+
+    it("L7 : sortie complétée (deux « result ») ⇒ Solder reçoit une sortie vide (réservation entière)", async () => {
+      const r = await passer({
+        claude: `echo '{"type":"result","is_error":false,"total_cost_usd":0}'
+echo '{"type":"result","is_error":false,"total_cost_usd":0}'`,
+      });
+      expect(r.soldeA).toBe("[]");
     });
 
     it("un résidu qui garde la sortie ouverte est tué, la lecture aboutit", async () => {

@@ -30,8 +30,8 @@ export const VAUCRESSON_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Vaucresson : diagnostic adapté aux TPE indépendantes, professions libérales, cabinets d'expertise et PME tertiaires ouest-parisien. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Vaucresson : diagnostic adapté aux TPE indépendantes, professions libérales, cabinets d'expertise et PME tertiaires ouest-parisien. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Vaucresson : diagnostic adapté aux TPE indépendantes, professions libérales, cabinets d'expertise et PME tertiaires ouest-parisien. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Vaucresson : diagnostic adapté aux TPE indépendantes, professions libérales, cabinets d'expertise et PME tertiaires ouest-parisien. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Vaucresson : formations pratiques dans votre cabinet, bureau ou local professionnel. Équipes formées sur outils IA configurés métier, autonomes dès la fin de journée.",
@@ -49,7 +49,7 @@ export const VAUCRESSON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vaucresson et dans l'ouest des Hauts-de-Seine ?",
-      a: "Oui, Axion-IA.com intervient à Vaucresson et dans tout l'ouest des Hauts-de-Seine (Garches, Marnes-la-Coquette, Rueil-Malmaison, La Celle-Saint-Cloud, Ville-d'Avray). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Vaucresson et dans tout l'ouest des Hauts-de-Seine (Garches, Marnes-la-Coquette, Rueil-Malmaison, La Celle-Saint-Cloud, Ville-d'Avray). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Vaucresson  ?",
@@ -65,7 +65,7 @@ export const VAUCRESSON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention à Vaucresson ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Interventions dans vos locaux sur vos cas métier réels.",
+      a: "Nous intervenons partout en France. Interventions dans vos locaux sur vos cas métier réels.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const CHAMPAGNOLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Champagnole et sur le plateau du Jura ?",
-      a: "Oui, Axion-IA.com intervient à Champagnole et sur l'ensemble du plateau jurassien (Lons-le-Saunier, Pontarlier, Besançon). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Champagnole et sur l'ensemble du plateau jurassien (Lons-le-Saunier, Pontarlier, Besançon). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les plasturgistes et lunettiers de Champagnole ?",
@@ -65,7 +65,7 @@ export const CHAMPAGNOLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Champagnole ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux industriels, commerce ou cabinet.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux industriels, commerce ou cabinet.",
     },
   ],
 };

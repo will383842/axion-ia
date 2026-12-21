@@ -1,0 +1,253 @@
+/*
+ * Implantations v2027 (hub, région, ville) : feuille de la famille, servie comme FICHIER STATIQUE, liée par <link
+ * precedence> seulement quand un nouveau corps est rendu. Les trois clés (implantations, region, ville) lisent le même
+ * fichier : `FeuillePage2027 cle="implantations"`. Toutes les règles sont sous `.p27` : aucune fuite vers l'ancien
+ * site. Aucun hex, aucun rgba : jetons de globals.css. Texte ≥ 16 px ; cibles tactiles ≥ 44 px ; dimensions
+ * réservées (CLS 0). Le contenu est entier sans JavaScript. Source : maquettes 37-implantations (16/12/2026).
+ */
+.p27 .im-pg {
+  position: relative;
+  overflow-x: clip;
+}
+.p27 .im-pg .p27-h--1 {
+  font: 800 clamp(1.9rem, 0.9rem + 5vw, 3.4rem) / 1.05 var(--font-sans);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  max-width: 24ch;
+}
+.p27 .im-pg .p27-fil a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 6px;
+}
+.p27 .im-pg .p27-fil [aria-current] {
+  padding-inline: 6px;
+}
+.p27 .im-chip {
+  display: inline-block;
+  margin: 0 0 var(--s-2);
+  padding: 0.4rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper, transparent);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.p27 .im-appui {
+  max-width: 62ch;
+  margin: var(--s-2) 0;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+}
+.p27 .im-reperes {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.p27 .im-h2 {
+  margin: 0 0 var(--s-2);
+  font: 800 var(--fs-h2) / 1.1 var(--font-sans);
+  letter-spacing: -0.03em;
+}
+.p27 .im-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  margin-top: var(--s-3);
+}
+.p27 .im-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .im-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* carte unique (composant existant) : hauteur réservée */
+.p27 .im-carte {
+  min-height: 24rem;
+}
+/* moments de la journée */
+.p27 .im-moments {
+  display: grid;
+  gap: var(--s-2);
+  grid-template-columns: 1fr;
+  margin: var(--s-3) 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .im-moments li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-paper, transparent);
+  font-size: var(--fs-body);
+}
+.p27 .im-quand {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.p27 .im-texte {
+  font-size: var(--fs-small);
+}
+@media (min-width: 768px) {
+  .p27 .im-moments {
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+}
+/* tuiles régions, villes, prestations, communes */
+.p27 .im-regions,
+.p27 .im-prestations {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .p27 .im-regions,
+  .p27 .im-prestations {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .im-regions {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.p27 .im-regions a,
+.p27 .im-prestations a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 44px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-paper, transparent);
+  color: inherit;
+  text-decoration: none;
+  font-size: var(--fs-body);
+}
+.p27 .im-regions a span,
+.p27 .im-prestations a span {
+  font-size: var(--fs-small);
+}
+.p27 .im-villes,
+.p27 .im-communes,
+.p27 .im-taches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .im-villes a,
+.p27 .im-communes a {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper, transparent);
+  color: inherit;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-decoration: none;
+}
+.p27 .im-villes a span {
+  font-size: var(--fs-small);
+  font-weight: 400;
+}
+.p27 .im-taches li {
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper, transparent);
+  font-size: var(--fs-small);
+}
+.p27 .im-dep {
+  margin-top: var(--s-2);
+}
+.p27 .im-dep summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+/* chiffres */
+.p27 .im-chiffres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-4);
+  margin: var(--s-3) 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .im-chiffres li {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--fs-small);
+}
+.p27 .im-chiffres strong {
+  font: 800 var(--fs-h3) / 1.1 var(--font-sans);
+}
+.p27 .im-bref p {
+  max-width: 62ch;
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+}
+/* prix et remboursement */
+.p27 .im-prix {
+  max-width: 62ch;
+  font-size: var(--fs-body);
+}
+.p27 .im-prix-v {
+  margin: 0;
+  font: 800 var(--fs-h2) / 1.1 var(--font-sans);
+}
+.p27 .im-prix-l {
+  margin: 0 0 var(--s-3);
+}
+.p27 .im-prix-h {
+  margin: 0 0 var(--s-1);
+  font: 800 var(--fs-h3) / 1.2 var(--font-sans);
+}
+/* appel final */
+.p27 .im-appel {
+  max-width: 62ch;
+}
+.p27 .p27-sec--mocha .im-lien {
+  color: inherit;
+}
+/* hub : titre puis grande carte claire, centrée sur toute la largeur de la section (style apporteurs) */
+.p27 .im-hero-g {
+  display: grid;
+  gap: var(--s-6);
+  grid-template-columns: minmax(0, 1fr);
+}
+.p27 .im-hero-tx,
+.p27 .im-hero-carte {
+  min-width: 0;
+  width: 100%;
+}

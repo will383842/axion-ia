@@ -11,9 +11,9 @@ export const MONTFERMEIL_COPY: VilleCopy = {
   pitchEn:
     "Montfermeil (93), commune de 28 703 habitants (2023) sur 5,45 km² en Seine-Saint-Denis, à 15 km à l'est de Paris sur le flanc sud du plateau forestier de Bondy. Membre de l'Établissement public territorial Grand Paris Grand Est et de la Métropole du Grand Paris depuis 2016. Desservie par trois stations du tramway T4 (Notre-Dame-des-Anges, Arboretum, Hôpital de Montfermeil), future station Clichy-Montfermeil sur la ligne 16 du Grand Paris Express. Patrimoine : pèlerinage de Notre-Dame-des-Anges, lieu emblématique des Misérables de Victor Hugo (Jean Valjean et Cosette à l'auberge des Thénardier). Tissu local : commerces de proximité, services à la personne, santé et action sociale, artisans BTP, professions libérales. Axion-IA.com y intervient pour TPE et PME montfermeilloises.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montfermeil (93) et dans l'EPT Grand Paris Grand Est. Nous intervenons partout en France, sur place ou à distance. Nous accompagnons en priorité les TPE locales (commerçants centre-ville, artisans BTP, professions libérales, services à la personne) puis les PME du tissu montfermeillois (santé humaine, action sociale, construction, services aux entreprises). Code custom, pas no-code, tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montfermeil (93) et dans l'EPT Grand Paris Grand Est. Nous intervenons partout en France, dans vos locaux. Nous accompagnons en priorité les TPE locales (commerçants centre-ville, artisans BTP, professions libérales, services à la personne) puis les PME du tissu montfermeillois (santé humaine, action sociale, construction, services aux entreprises). Code custom, pas no-code, tarifs publics.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montfermeil (93) et dans l'EPT Grand Paris Grand Est. Nous intervenons partout en France, sur place ou à distance. Nous accompagnons en priorité les TPE locales (commerçants centre-ville, artisans BTP, professions libérales, services à la personne) puis les PME du tissu montfermeillois (santé humaine, action sociale, construction, services aux entreprises). Code custom, pas no-code, tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montfermeil (93) et dans l'EPT Grand Paris Grand Est. Nous intervenons partout en France, dans vos locaux. Nous accompagnons en priorité les TPE locales (commerçants centre-ville, artisans BTP, professions libérales, services à la personne) puis les PME du tissu montfermeillois (santé humaine, action sociale, construction, services aux entreprises). Code custom, pas no-code, tarifs publics.",
   seoHook: "commerce, santé & action sociale Grand Paris Est",
   ecosystemFr:
     "Montfermeil appartient à l'Établissement public territorial Grand Paris Grand Est et à la Métropole du Grand Paris (depuis 2016), succédant à l'ancienne agglomération Clichy-Montfermeil. La commune est située sur le plateau forestier de Bondy, à 15 km à l'est de Paris. Tissu économique : commerces de proximité, secteur santé humaine (Hôpital intercommunal Le Raincy-Montfermeil, stations T4 dédiées), action sociale forte, construction et artisanat BTP, services à la personne, professions libérales. Quartiers notables : Les Bosquets, Franceville. Patrimoine : Notre-Dame-des-Anges (pèlerinage annuel), héritage hugolien des Misérables. Communes limitrophes : Clichy-sous-Bois (nord-ouest), Coubron (nord), Courtry (nord-est), Gagny (sud-ouest), Chelles (sud-est).",
@@ -228,7 +228,7 @@ export const MONTFERMEIL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Montfermeil et dans l'EPT Grand Paris Grand Est ?",
-      a: "Oui, Axion-IA.com intervient à Montfermeil et dans les communes voisines : Clichy-sous-Bois, Coubron, Courtry, Gagny, Chelles. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Montfermeil et dans les communes voisines : Clichy-sous-Bois, Coubron, Courtry, Gagny, Chelles. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels tarifs pour une mission IA à Montfermeil ?",
@@ -252,7 +252,7 @@ export const MONTFERMEIL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention à Montfermeil ?",
-      a: "Axion IA intervient partout en France, sur site ou à distance. Visio possible pour cadrage et coaching.",
+      a: "Axion IA intervient partout en France, dans vos locaux. Visio possible pour cadrage et coaching.",
     },
   ],
 };

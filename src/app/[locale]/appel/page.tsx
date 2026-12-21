@@ -53,6 +53,7 @@ import {
   PARAM_JETON_VSL,
 } from "@/features/commercial-application/identite-reservation-vsl";
 
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { BlocAvis } from "@/components/reviews/BlocAvis";
 import { PORTEES } from "@/lib/reviews/portees";
 import { partageCarte } from "@/lib/images/cartes";
@@ -124,6 +125,16 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       title: { absolute: `${configDuChoix(choixDemande).nom} · réservation · Axion-IA.com` },
       robots: { index: false, follow: false },
     };
+  }
+  // Refonte 2027 : même adresse, même canonique ; porte 2 (`?rdv=demande-diagnostic`) en noindex, canonique /appel.
+  if (
+    isFr &&
+    (!choixDemande || estUnChoixPublic(choixDemande)) &&
+    (await pageNouvelle("appel", locale))
+  ) {
+    const { metaAppel2027 } = await import("./_v2027/meta-2027");
+    const { porteDemandee } = await import("./_v2027/rendre");
+    return avecApercu("appel", await metaAppel2027(porteDemandee((await searchParams)[PARAM_RDV])));
   }
   // Le titre reprend l'ancre nav/footer « Réserver un appel » pour aligner le
   // label sitelink sur l'intention de recherche (audit sitelinks 2026-07-06).
@@ -212,6 +223,19 @@ export default async function AppelPage({ params, searchParams }: Props) {
       : await resoudreChoix(choix);
   // Un type privé n'a ni description structurée ni fil d'Ariane de référencement.
   const referencable = !choix || estUnChoixPublic(choix);
+
+  // Refonte 2027 : le nouveau corps (deux portes, créneaux, FAQ) remplace SEUL le bloc ci-dessous, pour les rendez-vous
+  // publics. Interrupteur éteint : jamais atteint. Les rendez-vous privés (apporteur, salon, formateur, tour) ne changent pas.
+  if (isFr && referencable && (await pageNouvelle("appel", locale))) {
+    const { porteDemandee, rendreAppel2027 } = await import("./_v2027/rendre");
+    return rendreAppel2027({
+      locale,
+      porte: porteDemandee(sp[PARAM_RDV]),
+      resolu,
+      depuis,
+      suivi,
+    });
+  }
 
   // Sprint Notif Infra 2026-05-26 / fix P1-5 — extraction UTM côté Server.
   const trackingContext: {
@@ -380,7 +404,8 @@ function ChoixDuRendezVous({
   return (
     <section aria-labelledby="appel-hero-h1" className="bg-canvas pt-6 pb-12 sm:pt-10 sm:pb-16">
       <Container>
-        <div className="mx-auto max-w-3xl text-center">
+        {/* CLS : hauteurs réservées sous 640 px (rem, mesurées sur le build de production, valeur la plus haute entre police web et replis), pour que le bouton du Diagnostic ne bouge pas à l'échange de police. */}
+        <div className="mx-auto min-h-[14.25rem] max-w-3xl text-center min-[360px]:min-h-[12.2rem] min-[390px]:min-h-[11.3rem] sm:min-h-0">
           <p className="text-terracotta mb-2 inline-flex items-center gap-2 text-[11px] font-semibold tracking-widest uppercase sm:text-xs">
             <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
             Visio ou téléphone · sans engagement
@@ -404,7 +429,7 @@ function ChoixDuRendezVous({
         </div>
 
         <ul className="mx-auto mt-6 max-w-xl sm:mt-8">
-          <li className="border-terracotta bg-paper shadow-terracotta/10 relative flex flex-col rounded-3xl border-2 p-5 shadow-xl sm:p-7">
+          <li className="border-terracotta bg-paper shadow-terracotta/10 relative flex min-h-[46.4rem] flex-col rounded-3xl border-2 p-5 shadow-xl min-[360px]:min-h-[44.5rem] min-[390px]:min-h-[38.7rem] sm:min-h-0 sm:p-7">
             <span
               className="bg-terracotta text-mocha-fg flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
               aria-hidden="true"
@@ -443,7 +468,7 @@ function ChoixDuRendezVous({
               <a
                 href={lienDuChoix(locale, "diagnostic", depuis, suivi)}
                 data-cta="appel_choix_diagnostic"
-                className={`plausible-event-name=Appel+choix plausible-event-rdv=diagnostic ${classeDepuis(depuis)} bg-terracotta text-mocha-fg hover:bg-terracotta-deep focus-visible:ring-terracotta inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none`}
+                className={`plausible-event-name=Appel+choix plausible-event-rdv=diagnostic ${classeDepuis(depuis)} bg-terracotta text-mocha-fg hover:bg-terracotta-deep focus-visible:ring-terracotta inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none max-[429px]:min-h-[3.8125rem]`}
               >
                 Réserver mon Diagnostic IA
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

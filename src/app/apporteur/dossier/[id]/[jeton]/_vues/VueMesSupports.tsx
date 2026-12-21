@@ -89,7 +89,7 @@ function CarteFiche({
             <LienInerte texte={T.telecharger} />
           </p>
         )}
-        {/* Une fiche à remettre a deux fichiers : le PDF bureau (ci-dessus) et le PDF imprimeur (fond perdu 3 mm). */}
+        {/* Une fiche à remettre a deux fichiers : le PDF bureau (ci-dessus) et le PDF imprimeur (fond perdu 1,5 mm). */}
         {lien && f.sorties.includes("imprimeur") ? (
           <a
             href={`${lien}?sortie=imprimeur`}

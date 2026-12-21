@@ -15,3 +15,15 @@ export async function reporterPourCoupeCircuit(
   await job.moveToDelayed(maintenant + DELAI_PAUSE_COUPE_CIRCUIT_MS, job.token);
   throw new DelayedError();
 }
+
+/**
+ * Plafond de dépense du jour atteint : le job est reporté au lendemain matin (heure de Paris,
+ * `echeance` fournie par l'appelant), sans consommer d'essai.
+ */
+export async function reporterAuLendemain(
+  job: Pick<Job, "moveToDelayed" | "token">,
+  echeance: Date,
+): Promise<never> {
+  await job.moveToDelayed(echeance.getTime(), job.token);
+  throw new DelayedError();
+}

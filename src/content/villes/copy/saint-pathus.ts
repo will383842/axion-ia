@@ -49,7 +49,7 @@ export const SAINT_PATHUS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Pathus et dans le nord 77 ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Pathus et dans tout le nord Seine-et-Marne (Dammartin-en-Goële, Othis, Moussy-le-Neuf, Saint-Mard, Oissery). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Pathus et dans tout le nord Seine-et-Marne (Dammartin-en-Goële, Othis, Moussy-le-Neuf, Saint-Mard, Oissery). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les artisans BTP à Saint-Pathus ?",
@@ -65,7 +65,7 @@ export const SAINT_PATHUS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Saint-Pathus ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes. Sessions en visio également possibles.",
+      a: "Nous intervenons partout en France. Intervention dans vos locaux, atelier pratique avec vos équipes. Sessions en visio également possibles.",
     },
   ],
 };

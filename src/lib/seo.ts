@@ -3,6 +3,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { env } from "@/env";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { buildServiceAreasServed } from "@/lib/service-coverage";
+import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
 import { FOUNDER, FOUNDER_PERSON_ID, founderUrl, BRAND, CONTACT_PUBLIC } from "@/lib/brand";
 import {
   DESCRIPTION_ENTITE_EN,
@@ -45,7 +46,7 @@ function montantJsonLdAutorise(prixPublic?: boolean): boolean {
   return PRIX_PUBLICS_AFFICHES || prixPublic === true;
 }
 
-// Logo carré officiel Axion-IA.com (512×512, PNG, fond blanc) — cible de
+// Logo officiel Axion-IA.com, RECTANGLE (décision de Will, 17/12/2026) — cible de
 // `Organization.logo` pour le Knowledge Panel Google + carte éditeur (publisher).
 //
 // Avant (audit Knowledge Panel 2026-07-06) : `logo` pointait vers
@@ -53,11 +54,22 @@ function montantJsonLdAutorise(prixPublic?: boolean): boolean {
 // conforme aux guidelines Google « logo » (attend une image carrée-ish, ratio
 // ~1:1, ≥112×112, fond neutre). Résultat : logo mal rendu / ignoré dans l'encadré
 // marque. Désormais un vrai logo dédié, statique et crawlable (`public/logo-axion-ia.png`).
+//
+// Décision de Will : le logo rond `logo-axion-ia.png` n'est PLUS le logo de marque (Google Images
+// et les IA l'affichaient). Seuls les deux logos rectangles officiels servent : version CLAIRE pour
+// le JSON-LD (lisible sur fond blanc). Google rogne le logo en carré : on publie la version claire
+// avec marges (1254×1254, fond blanc, ratio 1:1, logo rectangle entier au centre).
 export const BRAND_LOGO = {
-  path: "/logo-axion-ia.png",
-  url: `${SITE_URL}/logo-axion-ia.png`,
-  width: 512,
-  height: 512,
+  path: "/logo-axion-ia-rectangle-clair-marges.png",
+  url: `${SITE_URL}/logo-axion-ia-rectangle-clair-marges.png`,
+  width: 1254,
+  height: 1254,
+} as const;
+
+/** Les deux logos rectangles officiels, par fond (clair : fonds clairs ; sombre : fonds sombres). */
+export const LOGOS_RECTANGLES = {
+  clair: { path: "/logo-axion-ia-rectangle-clair.png", width: 1257, height: 533 },
+  sombre: { path: "/logo-axion-ia-rectangle-sombre.png", width: 1276, height: 541 },
 } as const;
 
 /**
@@ -1202,6 +1214,22 @@ function buildSiegePostalAddress() {
 }
 
 /**
+ * Adresse postale COMPLÈTE du siège, pour le champ `address` du nœud `#organization`
+ * (décision de Will, 2026-12-20 : le pays seul ne suffisait pas aux moteurs).
+ * Lue dans la SSOT `IDENTITE_LEGALE` ; le complément de domiciliation n'est
+ * volontairement PAS émis. `foundingLocation` reste « pays seulement ».
+ */
+function buildSiegePostalAddressComplete() {
+  return {
+    "@type": "PostalAddress",
+    streetAddress: IDENTITE_LEGALE.rue,
+    postalCode: IDENTITE_LEGALE.codePostal,
+    addressLocality: IDENTITE_LEGALE.ville,
+    addressCountry: "FR",
+  } as const;
+}
+
+/**
  * Étiquette le `PropertyValue.propertyID` de l'identifiant légal d'après la
  * FORME de la valeur, au lieu de la supposer.
  *
@@ -1279,7 +1307,7 @@ export function buildOrganizationJsonLd({
     "@context": "https://schema.org",
     "@id": `${SITE_URL}/#organization`,
     "@type": "Organization",
-    name: BRAND.name,
+    name: `${BRAND.name}.com`,
     legalName: BRAND.legalName,
     alternateName: [...BRAND.alternateName],
     url: SITE_URL,
@@ -1357,9 +1385,8 @@ export function buildOrganizationJsonLd({
       availableLanguage: ["French"],
       ...(env.COMPANY_PHONE ? { telephone: env.COMPANY_PHONE } : {}),
     },
-    // Adresse : pays seulement (décision Williams 2026-11-08). L'adresse du
-    // siège figure dans les mentions légales, pas dans les données structurées.
-    address: buildSiegePostalAddress(),
+    // Adresse du siège complète (décision Will 2026-12-20), sans complément.
+    address: buildSiegePostalAddressComplete(),
     ...(vatID ? { vatID } : {}),
     ...(registrationNumber
       ? {

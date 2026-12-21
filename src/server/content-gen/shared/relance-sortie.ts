@@ -28,13 +28,20 @@ import { coutErreurTronquee } from "../providers/IProvider";
 import type { GenerationRequest, GenerationResponse } from "../providers/IProvider";
 import { META_LENGTH, countWords } from "./meta-length";
 import { parseLlmJson } from "./parse-llm-json";
+import { interrupteurBlogClaude } from "../providers/blog-claude";
+import { typeClaudeAutorise } from "../providers/types-claude";
 
 /** Relances maximum APRÈS l'appel initial (donc 3 appels au plus). */
 export const RELANCES_MAX = 2;
-/** Plafond de jetons de sortie qu'une relance ne dépasse jamais. */
+/**
+ * Plafond de jetons de sortie qu'une relance ne dépasse jamais sur le chemin OpenAI
+ * (gpt-4o refuse plus de 16 384 jetons en sortie).
+ */
 export const PLAFOND_JETONS_RELANCE = 16_000;
+/** Plafond des relances qui partent vraiment chez Claude (voir `plafondRelancePour`). */
+export const PLAFOND_JETONS_RELANCE_CLAUDE = 24_000;
 /** Plafond de coût cumulé (appelant + relances) au-delà duquel on ne relance plus. */
-export const PLAFOND_COUT_RELANCE_USD = 0.1;
+export const PLAFOND_COUT_RELANCE_USD = 0.5;
 /** Plafond de départ quand la requête n'en porte pas (défaut des fournisseurs : 4096). */
 const JETONS_DEFAUT = 4096;
 
@@ -58,10 +65,46 @@ export interface ReponseAvecRelance extends GenerationResponse {
   readonly relances: number;
 }
 
-/** +50 % de jetons, borné. */
-export function rehausserPlafondJetons(actuel: number | undefined): number {
+/**
+ * Plafond de relance selon le chemin réellement pris : même test que `provider-router`
+ * (`blogClaudeRole` défini, interrupteur allumé, type autorisé). Sinon la requête part chez
+ * OpenAI : jamais plus de PLAFOND_JETONS_RELANCE.
+ */
+export function plafondRelancePour(requete: {
+  readonly blogClaudeRole?: GenerationRequest["blogClaudeRole"];
+  readonly contentType: GenerationRequest["contentType"] | string;
+}): number {
+  return requete.blogClaudeRole !== undefined &&
+    interrupteurBlogClaude() &&
+    typeClaudeAutorise(requete.contentType as GenerationRequest["contentType"])
+    ? PLAFOND_JETONS_RELANCE_CLAUDE
+    : PLAFOND_JETONS_RELANCE;
+}
+
+/** Plafond de relance d'un appel d'écriture de blog (rôle « ecriture » : plans et expansions). */
+export function plafondRelanceEcriture(contentType: string): number {
+  return plafondRelancePour({ contentType, blogClaudeRole: "ecriture" });
+}
+
+/** +50 % de jetons, borné par `plafond` (défaut : plafond OpenAI). */
+export function rehausserPlafondJetons(
+  actuel: number | undefined,
+  plafond: number = PLAFOND_JETONS_RELANCE,
+): number {
   const base = actuel ?? JETONS_DEFAUT;
-  return Math.min(Math.ceil(base * 1.5), Math.max(base, PLAFOND_JETONS_RELANCE));
+  return Math.min(Math.ceil(base * 1.5), Math.max(base, plafond));
+}
+
+/**
+ * Plafond de jetons du second essai d'un plan : +50 % si le premier JSON a été coupé par la
+ * limite de jetons (le rejouer à l'identique le couperait au même endroit), sinon inchangé.
+ */
+export function jetonsDuSecondEssai(
+  actuel: number,
+  precedentTronque: boolean,
+  plafond: number = PLAFOND_JETONS_RELANCE,
+): number {
+  return precedentTronque ? rehausserPlafondJetons(actuel, plafond) : actuel;
 }
 
 /**
@@ -175,7 +218,10 @@ export async function generateAvecRelance(
 
     relances++;
     if (tronque) {
-      courante = { ...courante, maxTokens: rehausserPlafondJetons(courante.maxTokens) };
+      courante = {
+        ...courante,
+        maxTokens: rehausserPlafondJetons(courante.maxTokens, plafondRelancePour(courante)),
+      };
     } else {
       courante = {
         ...courante,

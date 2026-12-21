@@ -65,7 +65,7 @@ export const SAINT_JULIEN_DE_CONCELLES_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission sur une exploitation ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention adaptée à votre rythme d'activité.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention adaptée à votre rythme d'activité.",
     },
   ],
 };

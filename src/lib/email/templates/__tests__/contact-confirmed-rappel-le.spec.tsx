@@ -23,8 +23,8 @@ const EQUIPE = {
   rappelSouhaite: true,
   depuis: "equipe-marie-lyon-email",
 };
-const F2 = "Axion-IA.com vous rappelle le lundi 7 décembre, entre 9 h et 19 h.";
-const ACTUELLE = "Axion-IA.com vous rappelle dans tous les cas.";
+const F2 = "Vous êtes rappelé le lundi 7 décembre.";
+const ACTUELLE = "Axion-IA.com vous rappelle.";
 
 async function texte(payload: Record<string, unknown>) {
   const element = <ContactConfirmedEmail locale="fr" payload={payload} />;
@@ -47,8 +47,8 @@ describe("contact-confirmed · equipe.rappelLe [DEM-1g]", () => {
       ...BASE,
       equipe: { ...EQUIPE, rappelSouhaite: false, rappelLe: "mardi 1er décembre" },
     });
-    expect(t).toContain("Axion-IA.com vous rappelle le mardi 1er décembre, entre 9 h et 19 h.");
-    expect(t.split("entre 9 h et 19 h").length - 1).toBe(1);
+    expect(t).toContain("Vous êtes rappelé le mardi 1er décembre.");
+    expect(t.split("Vous êtes rappelé le").length - 1).toBe(1);
     expect(t).not.toContain("Vous avez indiqué souhaiter");
   });
 
@@ -59,6 +59,13 @@ describe("contact-confirmed · equipe.rappelLe [DEM-1g]", () => {
     });
     expect(t).toContain(F2);
     expect(t).not.toContain("Marie");
+  });
+
+  it("aucun « dans tous les cas » dans le gabarit, avec ou sans jour", async () => {
+    for (const rappelLe of [undefined, "lundi 7 décembre"]) {
+      const t = await texte({ ...BASE, equipe: { ...EQUIPE, rappelLe } });
+      expect(t).not.toContain("dans tous les cas");
+    }
   });
 
   it("absent : texte actuel inchangé", async () => {

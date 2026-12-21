@@ -24,6 +24,12 @@ vi.mock("@/components/nav/Breadcrumbs", () => ({ Breadcrumbs: () => null }));
 vi.mock("@/components/epingles/InfographiesDeLaPage", () => ({ InfographiesDeLaPage: () => null }));
 vi.mock("@/components/reviews/BlocAvis", () => ({ BlocAvis: () => null }));
 
+// Aperçu de la refonte 2027 : éteint ici (l'ancien corps est testé), et `@/auth` n'est pas chargé.
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_id: string, meta: unknown) => meta,
+}));
+
 import Page from "../page";
 
 describe("a-propos — lien vers l'équipe", () => {

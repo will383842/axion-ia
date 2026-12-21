@@ -49,7 +49,7 @@ export const PIOLENC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Piolenc et dans la vallée du Rhône nord ?",
-      a: "Oui, Axion-IA.com intervient à Piolenc et dans toute la vallée du Rhône nord (Orange, Bollène, Mornas, Mondragon, Sérignan-du-Comtat). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Piolenc et dans toute la vallée du Rhône nord (Orange, Bollène, Mornas, Mondragon, Sérignan-du-Comtat). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les producteurs d'ail et maraîchers de Piolenc ?",
@@ -65,7 +65,7 @@ export const PIOLENC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Piolenc ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, exploitation agricole, domaine viticole ou commerce.",
+      a: "Nous intervenons partout en France. Déplacement sur site dans vos locaux professionnels, exploitation agricole, domaine viticole ou commerce.",
     },
   ],
 };

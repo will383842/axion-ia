@@ -17,6 +17,7 @@ const m = vi.hoisted(() => ({
   inv: { findMany: vi.fn(), deleteMany: vi.fn() },
   sub: { findMany: vi.fn(), deleteMany: vi.fn() },
   red: { findUnique: vi.fn(), createMany: vi.fn() },
+  accord: { updateMany: vi.fn() },
   signaler: vi.fn(),
   dejaSignalee: vi.fn(),
   vider: vi.fn(),
@@ -37,6 +38,7 @@ vi.mock("@/lib/prisma", () => {
     teamQuestionnaireInvite: m.inv,
     teamQuestionnaireSubmission: m.sub,
     teamMemberRedirection: m.red,
+    apporteurPageProvisoireAccord: m.accord,
     $transaction: async (cb: (tx: unknown) => unknown) => cb(prisma),
   };
   return { prisma };
@@ -98,9 +100,15 @@ const fiche = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-// D2 : image de partage + six adresses de la photo (jeton « a »×32, accord neutre).
+// D2 : image de partage + douze adresses de la photo (jeton « a »×32, accord neutre).
 const MEDIAS = [
   "/api/og/equipe/manon-lyon",
+  ...[1024, 640, 256].flatMap((l) =>
+    ["avif", "webp"].map(
+      (f) => `/equipe/photo/manon-lyon-collaborateur-axion-ia-aaaaaaaa-l2-${l}.${f}`,
+    ),
+  ),
+  // puis les six adresses anciennes (sans marqueur de logo)
   ...[1024, 640, 256].flatMap((l) =>
     ["avif", "webp"].map(
       (f) => `/equipe/photo/manon-lyon-collaborateur-axion-ia-aaaaaaaa-${l}.${f}`,
@@ -206,8 +214,8 @@ describe("retrait TOTAL par lien", () => {
       withdrawTokenHash: null,
     });
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
-      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
       ...MEDIAS,
+      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
     ]);
     expect(m.notify).toHaveBeenCalledTimes(1);
     // Preuve d'opposition : la clé est l'EMPREINTE d'e-mail, jamais l'adresse en clair.
@@ -284,6 +292,9 @@ describe("audit ZA : S3, D1, D2, D3", () => {
   });
 
   it("D3 : à l'effacement, le hub du type est lu AVANT la suppression de la fiche", async () => {
+    // Sous la base factice du build (`stub.invalid`, variable posée par la CI), la lecture des hubs rend
+    // « aucun hub » sans rien lire : ce test regarde l'ORDRE des lectures, il lui faut une vraie base (mockée).
+    vi.stubEnv("DATABASE_URL", "postgresql://test:test@localhost:5432/test");
     const ordre: string[] = [];
     m.tm.findFirst.mockImplementation(async (a: { where?: { OR?: unknown } }) => {
       if (a?.where?.OR) ordre.push("lecture-hub");
@@ -294,6 +305,7 @@ describe("audit ZA : S3, D1, D2, D3", () => {
       return {};
     });
     await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    vi.unstubAllEnvs();
     expect(ordre).toEqual(["lecture-hub", "delete"]);
   });
 });
@@ -307,8 +319,8 @@ describe("retrait PARTIEL par lien", () => {
     expect(m.retirerPhoto).toHaveBeenCalledWith({ memberId: ID, acteur: "personne" });
     expect(m.tm.updateMany).not.toHaveBeenCalled();
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
-      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
       ...MEDIAS,
+      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
     ]);
   });
 
@@ -374,8 +386,8 @@ describe("effacement RÉEL", () => {
       startsWith: "team-profile-",
     });
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
-      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
       ...MEDIAS,
+      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
     ]);
   });
 
@@ -484,6 +496,16 @@ describe("D9 : l'adresse retirée n'est jamais redonnée (empreinte, jamais le s
     expect(m.vider).toHaveBeenCalledWith(APPORTEUR);
   });
 
+  it("l'effacement retire aussi l'accord de la page provisoire (le filet quotidien ne la recrée pas)", async () => {
+    const APPORTEUR = "33333333-3333-4333-8333-333333333333";
+    m.tm.findUnique.mockResolvedValue(fiche({ apporteurReseauId: APPORTEUR }));
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(m.accord.updateMany).toHaveBeenCalledWith({
+      where: { apporteurId: APPORTEUR, retireAt: null },
+      data: { retireAt: expect.any(Date) },
+    });
+  });
+
   it("B2 : fiche sans apporteur lié : aucun brouillon à vider", async () => {
     await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
     expect(m.vider).not.toHaveBeenCalled();
@@ -540,5 +562,20 @@ describe("D9 : l'adresse retirée n'est jamais redonnée (empreinte, jamais le s
       m.tm.delete.mock.calls,
     ]);
     expect(ecritures).not.toContain("manon-lyon");
+  });
+
+  it("effacement d'une page provisoire (jamais publiée mais en ligne) : l'empreinte bloque la reprise de l'adresse", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      fiche({ publishedAt: null, provisoireEnLigneAt: new Date("2026-12-10T10:00:00Z") }),
+    );
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(empreintes()).toHaveLength(1);
+    expect(empreintes()[0]!.data[0]!.motif).toBe("effacement");
+  });
+
+  it("effacement d'une fiche jamais en ligne (ni publiée ni provisoire) : aucune empreinte", async () => {
+    m.tm.findUnique.mockResolvedValue(fiche({ publishedAt: null, provisoireEnLigneAt: null }));
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(m.red.createMany).not.toHaveBeenCalled();
   });
 });

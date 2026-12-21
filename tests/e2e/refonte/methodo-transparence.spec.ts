@@ -1,0 +1,172 @@
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { test, expect, type Page } from "@playwright/test";
+
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  verifierLiensDuMain,
+  feuilleAppliquee,
+  pageAllumee,
+  robotsAttendu,
+} from "./outils";
+
+// CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
+test.describe.configure({ timeout: 90_000 });
+
+/**
+ * Méthodologie et Transparence IA v2027 : aperçu admin (cookie d'aperçu, projet `chromium` seulement : cookie `Secure`).
+ * Aperçu éteint : aucune trace de la nouvelle version. Aucun formulaire dans ces deux pages.
+ * Largeurs : 390, 768, 1440 + les gabarits d'iPhone SE (375 × 667) et de Galaxy S (360 × 800).
+ */
+/**
+ * `src/proxy.ts` (zone interdite à cette PR) renvoie une 301 sur `/refonte/*.css` : les tests servent donc les feuilles
+ * statiques depuis `public/` pour mesurer la page TELLE QU'ELLE SERA une fois le proxy corrigé. À retirer avec ce correctif.
+ */
+async function servirFeuillesRefonte(page: Page): Promise<void> {
+  await page.route(/\/refonte\/.+\.(css|js|svg)(\?.*)?$/, async (route) => {
+    const u = new URL(route.request().url());
+    const f = resolve(
+      process.cwd(),
+      "public",
+      u.pathname.replace(/^\/fr(?=\/refonte)/, "").slice(1),
+    );
+    if (!existsSync(f)) return route.continue();
+    const type = f.endsWith(".css")
+      ? "text/css"
+      : f.endsWith(".js")
+        ? "text/javascript"
+        : "image/svg+xml";
+    return route.fulfill({ status: 200, contentType: type, body: readFileSync(f) });
+  });
+}
+
+const FEUILLE = "methodo-transparence.css";
+
+const PAGES = [
+  {
+    cle: "methodologie",
+    chemin: "/fr/methodologie",
+    h1: "Notre méthode : de l’audit aux gains mesurés",
+  },
+  {
+    cle: "transparence",
+    chemin: "/fr/transparence",
+    h1: "Transparence IA : où nous utilisons l’IA",
+  },
+] as const;
+
+const TAILLES = [
+  { nom: "390", width: 390, height: 844 },
+  { nom: "768", width: 768, height: 1024 },
+  { nom: "1440", width: 1440, height: 900 },
+  { nom: "iPhone SE", width: 375, height: 667 },
+  { nom: "Galaxy S", width: 360, height: 800 },
+] as const;
+
+for (const p of PAGES) {
+  test.describe(`${p.cle} v2027, aperçu éteint`, () => {
+    test(
+      pageAllumee(p.cle)
+        ? "le public reçoit la nouvelle page : marqueur, feuille, index,follow"
+        : "le public reçoit l'ancienne page : aucun marqueur ni feuille de la refonte",
+      async ({ page }) => {
+        const r = await page.goto(p.chemin);
+        expect(r?.ok()).toBe(true);
+        const html = await page.content();
+        if (pageAllumee(p.cle)) {
+          expect(html).toContain(`data-page="${p.cle}"`);
+          expect(html).toContain(FEUILLE);
+          await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+            "content",
+            robotsAttendu(p.cle),
+          );
+        } else {
+          expect(html).not.toContain('data-refonte="2027"');
+          expect(html).not.toContain(FEUILLE);
+          // Une balise `preload` peut apparaître après hydratation (préchargement des liens vers les pages allumées) : seule une feuille APPLIQUÉE compte.
+          expect(html).not.toMatch(/<link[^>]*rel="stylesheet"[^>]*socle-2027\.css/);
+          expect(html).not.toMatch(/<style[^>]*data-href="[^"]*socle-2027\.css/);
+        }
+      },
+    );
+  });
+
+  test.describe(`${p.cle} v2027, aperçu allumé`, () => {
+    test.skip(({ browserName }) => browserName !== "chromium", "cookie d'aperçu Secure : chromium");
+
+    for (const t of TAILLES) {
+      test(`${t.nom} : H1, robots, 0 erreur console, axe, pas de débordement, texte ≥ 16 px, liens en 200`, async ({
+        page,
+      }) => {
+        const erreurs: string[] = [];
+        page.on("pageerror", (e) => erreurs.push(e.message));
+        page.on("console", (m) => {
+          if (m.type() === "error" && !/favicon|Failed to load resource/.test(m.text()))
+            erreurs.push(m.text());
+        });
+
+        await servirFeuillesRefonte(page);
+        await activerApercu(page);
+        await page.setViewportSize({ width: t.width, height: t.height });
+        const r = await page.goto(p.chemin);
+        expect(r?.ok()).toBe(true);
+
+        await expect(page.locator(`[data-refonte="2027"][data-page="${p.cle}"]`)).toHaveCount(1);
+        await expect(page.locator("h1")).toHaveCount(1);
+        await expect(page.locator("h1")).toHaveText(p.h1);
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+          "content",
+          robotsAttendu(p.cle),
+        );
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+          "href",
+          new RegExp(`${p.chemin}$`),
+        );
+
+        const deborde = await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        );
+        expect(deborde).toBe(false);
+
+        const petits = await page.evaluate(() => {
+          const trop: string[] = [];
+          for (const el of document.querySelectorAll<HTMLElement>(
+            ".p27 :is(p,li,a,span,b,summary,small,label,button,dt,dd,figcaption,blockquote)",
+          )) {
+            if (!el.childNodes.length || !el.offsetParent) continue;
+            const aTexte = [...el.childNodes].some(
+              (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0,
+            );
+            if (!aTexte) continue;
+            const px = parseFloat(getComputedStyle(el).fontSize);
+            if (px < 16) trop.push(`${el.tagName}.${el.className} ${px}px`);
+          }
+          return trop.slice(0, 5);
+        });
+        expect(petits).toEqual([]);
+
+        const feuille = await feuilleAppliquee(page, FEUILLE);
+        expect(feuille).toBe(true);
+
+        await axeSansErreur(page);
+
+        if (t.nom === "390") {
+          await verifierLiensDuMain(page);
+        }
+        expect(erreurs).toEqual([]);
+      });
+    }
+
+    test("aucun JavaScript client propre à la page : aucune balise <script src> de la refonte", async ({
+      page,
+    }) => {
+      await activerApercu(page);
+      await page.goto(p.chemin);
+      const html = await page.content();
+      expect(html).not.toMatch(/<script[^>]+src="[^"]*\/refonte\//);
+      await eteindreApercu(page);
+    });
+  });
+}

@@ -53,7 +53,7 @@ export const SOLLIES_PONT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Solliès-Pont et dans la vallée du Gapeau ?",
-      a: "Oui, Axion-IA.com intervient à Solliès-Pont et dans toute la vallée du Gapeau (Solliès-Toucas, Solliès-Ville, La Farlède, Belgentier, Cuers). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Solliès-Pont et dans toute la vallée du Gapeau (Solliès-Toucas, Solliès-Ville, La Farlède, Belgentier, Cuers). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les exploitations de cerise de Solliès et de figue AOP ?",

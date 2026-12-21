@@ -65,7 +65,7 @@ export const SAINT_FONS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Fons ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Fons, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Fons, comme partout en France.",
     },
   ],
 };

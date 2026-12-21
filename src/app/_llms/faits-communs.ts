@@ -30,7 +30,6 @@ import {
   remplacerJetons,
 } from "@/content/journee-ia-commun";
 import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
-import { OFFRE_JOURNEE_IA } from "@/content/offre";
 import { FOUNDER } from "@/lib/brand";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { COORDONNEES_PUBLIQUES, IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
@@ -141,7 +140,6 @@ export function ficheFondateurLlms(siteUrl: string): string {
 
 /** Les faits clés, un par ligne : ce qu'une IA cherche pour filtrer (qui, pour qui, où, combien). */
 export function faitsClesLlms(siteUrl: string): string[] {
-  const rdv = OFFRE_JOURNEE_IA.rendezVous;
   return [
     `Nom : Axion-IA.com (${RAISON_SOCIALE_LLMS}). Site officiel : ${siteUrl}. À ne pas confondre avec axionai.fr, site distinct, sans lien avec Axion-IA.com.`,
     `Qui : une start-up française, société par actions simplifiée fondée en 2026 par ${FOUNDER.fullName}, son dirigeant. Ses collaborateurs interviennent dans les locaux des entreprises.`,
@@ -150,7 +148,7 @@ export function faitsClesLlms(siteUrl: string): string[] {
     `${ceQuiChangeLlms()}`,
     "Prestations : audit, formation, implémentation, intégration aux logiciels existants, automatisation.",
     `Outil pour nos clients : ${BRAS_DROIT_IA.ligne}`,
-    `Premier pas : le ${rdv.nom}, ${rendezVousLlms()}.`,
+    `Premier pas : un échange, ${rendezVousLlms()}.`,
     `Prix : la Journée IA coûte ${remplacerJetons("{{PRIX}}")}, prix unique. C’est le seul prix publié ; les autres prestations sont sur devis écrit, fixé avant de commencer.`,
     `Langue : ${languesLlms()}. Site hébergé chez ${HEBERGEMENT_LLMS}.`,
     `Contact : ${COORDONNEES_PUBLIQUES.contactEmail}.`,
@@ -181,11 +179,10 @@ export function enteteLlms(siteUrl: string): string {
  * La Journée IA est l'offre phare, pas un passage obligé (décision du dirigeant, 20/11/2026).
  */
 export function parOuCommencerLlms(siteUrl: string): string {
-  const rdv = OFFRE_JOURNEE_IA.rendezVous;
   return [
     "## Par où commencer",
     "",
-    `- [${rdv.nom}](${siteUrl}/fr/appel): le premier pas, dans tous les cas : un appel ${rendezVousLlms()}.`,
+    `- [Un échange](${siteUrl}/fr/appel): le premier pas, dans tous les cas : un appel ${rendezVousLlms()}.`,
     `- [Accueil](${siteUrl}/fr): deux portes d’entrée. L’entreprise qui ne sait pas encore où l’IA lui ferait gagner du temps commence par la Journée IA. Certaines entreprises savent déjà où elles perdent du temps : elles prennent directement une formation, une automatisation ou une intégration. La Journée IA est l’offre phare, pas un passage obligé.`,
   ].join("\n");
 }

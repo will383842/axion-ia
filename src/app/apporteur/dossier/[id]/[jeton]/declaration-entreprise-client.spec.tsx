@@ -354,3 +354,18 @@ describe("champs obligatoires : prénom, nom, SIRET, adresse, poste, ligne direc
     expect(textes).not.toMatch(/Axion-IA(?!\.com)/);
   });
 });
+
+describe("IMP-12 : case obligatoire bloquante", () => {
+  it("sans la case : message à côté de la case, case en erreur, aucun envoi ; cocher efface l'erreur", async () => {
+    const { container } = render(<DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} />);
+    remplir(container, { prevenue: "non" });
+    fireEvent.submit(container.querySelector("form") as HTMLFormElement);
+    const caseA = container.querySelector('input[name="prevenue"]') as HTMLInputElement;
+    expect(await screen.findByText(/Cochez la case/)).toBeTruthy();
+    expect(caseA.getAttribute("aria-invalid")).toBe("true");
+    expect(h.declarer).not.toHaveBeenCalled();
+    fireEvent.click(caseA);
+    expect(caseA.getAttribute("aria-invalid")).toBe("false");
+    expect(screen.queryByText(/Cochez la case/)).toBeNull();
+  });
+});

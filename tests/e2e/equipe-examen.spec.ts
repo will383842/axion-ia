@@ -297,6 +297,16 @@ async function ecrireVerdict(
   });
 }
 
+/** Page non publiée : renvoi direct (307) vers le formulaire d'Axion-IA.com, jamais de 404. */
+async function attendreRenvoi(
+  request: import("@playwright/test").APIRequestContext,
+  slug: string,
+): Promise<void> {
+  const r = await request.get(`/fr/equipe/${slug}`, { maxRedirects: 0 });
+  expect(r.status()).toBe(307);
+  expect(r.headers()["location"] ?? "").toMatch(/\/fr\/contact\?depuis=relais-equipe/);
+}
+
 test.describe("examen des pages avant mise en ligne", () => {
   test.describe.configure({ mode: "serial", timeout: 300_000 });
   test.use({ viewport: { width: 1440, height: 900 } });
@@ -321,7 +331,7 @@ test.describe("examen des pages avant mise en ligne", () => {
   }) => {
     await connecter(page);
     const memberId = ids[SLUG_A]!;
-    expect((await request.get(`/fr/equipe/${SLUG_A}`)).status()).toBe(404);
+    await attendreRenvoi(request, SLUG_A);
 
     // Passage « à valider » : un examen est en cours.
     await prisma.teamPageExamen.create({
@@ -424,6 +434,6 @@ test.describe("examen des pages avant mise en ligne", () => {
     await expect(bloc).toContainText("Un retrait ou un effacement est demandé.");
     await expect(bloc.getByRole("button", { name: "Publier quand même" })).toHaveCount(0);
     await expect(bloc.getByRole("form", { name: "Publier quand même" })).toHaveCount(0);
-    expect((await request.get(`/fr/equipe/${SLUG_B}`)).status()).toBe(404);
+    await attendreRenvoi(request, SLUG_B);
   });
 });

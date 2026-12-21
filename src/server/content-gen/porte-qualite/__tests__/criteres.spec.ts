@@ -26,7 +26,8 @@ describe("B01 doctrine (appelle interdits-publication, ne la copie pas)", () => 
     const v = evaluerPorte(
       contenuValide({
         corpsHtml: corps,
-        metaDescription: "Une journée dans vos locaux, partout en France.",
+        metaDescription:
+          "Une journée dans vos locaux, partout en France, pour apprendre à utiliser l'IA sur vos vraies tâches de PME, avec un exemple concret à reprendre.",
       }),
       contexteValide(),
     );
@@ -281,6 +282,23 @@ describe("B14 auteur et dates honnêtes", () => {
     expect(r("B14", { auteur: { nom: "Marie Durand", type: "Person", reel: false } }).statut).toBe(
       "echec",
     );
+  });
+  it("refuse une personne affichée sans fiche vérifiable", () => {
+    expect(
+      r("B14", { auteur: { nom: "Williams Jullin", type: "Person", reel: true, url: "" } }).statut,
+    ).toBe("echec");
+  });
+  it("accepte une personne affichée avec sa fiche", () => {
+    expect(
+      r("B14", {
+        auteur: {
+          nom: "Williams Jullin",
+          type: "Person",
+          reel: true,
+          url: "https://axion-ia.com/fr/equipe/williams",
+        },
+      }).statut,
+    ).toBe("ok");
   });
   it("refuse une date de publication dans le futur", () => {
     expect(r("B14", { datePublished: "2026-12-30" }).statut).toBe("echec");

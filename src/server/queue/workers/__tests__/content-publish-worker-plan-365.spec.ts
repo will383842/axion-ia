@@ -23,6 +23,8 @@ const {
   redisExpireMock,
   cgUpdateMock,
   rqUpdateMock,
+  planAllumeMock,
+  revalidateMock,
 } = vi.hoisted(() => {
   const captured: { fn: ((job: Job) => Promise<void>) | null } = { fn: null };
   return {
@@ -44,6 +46,8 @@ const {
     redisExpireMock: vi.fn().mockResolvedValue(1),
     cgUpdateMock: vi.fn().mockResolvedValue(undefined),
     rqUpdateMock: vi.fn().mockResolvedValue(undefined),
+    planAllumeMock: vi.fn().mockResolvedValue(true),
+    revalidateMock: vi.fn().mockResolvedValue({ ok: true }),
   };
 });
 
@@ -71,12 +75,30 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     article: { count: articleCountMock, findFirst: vi.fn().mockResolvedValue(null) },
     reviewQueue: { findUnique: reviewFindMock, update: rqUpdateMock },
-    contentGenJob: { update: cgUpdateMock },
+    contentGenJob: {
+      update: cgUpdateMock,
+      // Retenue conditionnelle au statut lu à l'entrée : rejouée vers `cgUpdateMock`, count 1.
+      updateMany: async (a: { where: { id: string }; data: unknown }) => {
+        await cgUpdateMock({ where: { id: a.where.id }, data: a.data });
+        return { count: 1 };
+      },
+    },
     reviewQueue2: {},
     $transaction: vi.fn(),
   },
 }));
 
+// L'état du plan (variable ET console) est lu par une seule fonction : simulée ici, testée à part.
+vi.mock("@/server/content-gen/plan-365/plan-365-io", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/content-gen/plan-365/plan-365-io")>()),
+  planAllumePourPublicationIo: planAllumeMock,
+}));
+
+// Le coupe-circuit est lu en fail-SAFE (lot F2) : ces tests exercent le reste de la publication.
+vi.mock("@/server/content-gen/config-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/content-gen/config-store")>()),
+  readKillSwitchFailSafe: async () => ({ active: false }),
+}));
 vi.mock("@/server/actions/content-gen/_settings", () => ({
   readContentGenConfig: readConfigMock,
 }));
@@ -103,7 +125,7 @@ vi.mock("@/server/content-gen/indexing/enqueue", () => ({
 
 // Fix 2026-08-15 (D1) — revalidateContent retourne désormais { ok, reason }.
 vi.mock("@/server/content-gen/shared/revalidate-content", () => ({
-  revalidateContent: vi.fn().mockResolvedValue({ ok: true }),
+  revalidateContent: revalidateMock,
 }));
 
 vi.mock("@/server/content-gen/generators/blog-from-rss", () => ({
@@ -117,6 +139,9 @@ vi.mock("@/lib/redis", () => ({
     expire: redisExpireMock,
   },
 }));
+
+// Le premier import dynamique du worker (graphe BullMQ/Prisma/plan 365) dépasse 5 s sur le runner CI.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -261,6 +286,9 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
     redisIncrMock.mockResolvedValue(1);
     process.env.MAX_PUBLISH_PER_DAY = "30";
     Object.assign(process.env, ENV_AUTO);
+    planAllumeMock.mockReset();
+    planAllumeMock.mockResolvedValue(true);
+    logStepErrorMock.mockClear();
   });
   afterEach(() => {
     vi.useRealTimers();
@@ -348,5 +376,127 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
     reviewFindMock.mockResolvedValue(revue(true, false));
     await lancer({ action: "publier", verdict: publiable });
     expect(codes()).toContain("relecture_humaine_obligatoire");
+  });
+
+  it("plan éteint (console ou variable) : pas de publication automatique, refus plan_eteint", async () => {
+    planAllumeMock.mockResolvedValue(false);
+    reviewFindMock.mockResolvedValue(revue(true));
+    await lancer({ action: "publier", verdict: publiable });
+    expect(codes()).toEqual(["plan365_auto_plan_eteint"]);
+    expect(logStepErrorMock).toHaveBeenCalledWith("cg-1", "validation", expect.any(String), {
+      plan365_auto: "plan_eteint",
+    });
+    expect(rqUpdateMock).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ status: "pending" }) }),
+    );
+  });
+
+  it("approbation humaine, plan éteint : la publication n'est pas retenue et l'état n'est pas lu", async () => {
+    planAllumeMock.mockResolvedValue(false);
+    reviewFindMock.mockResolvedValue({ ...revue(true), reviewedBy: "will" });
+    await lancer({ action: "publier", verdict: publiable });
+    expect(codes()).not.toContain("relecture_humaine_plan_365");
+    expect(planAllumeMock).not.toHaveBeenCalled();
+  });
+
+  it("contenu hors plan 365, plan éteint : inchangé (relecture obligatoire de la politique)", async () => {
+    planAllumeMock.mockResolvedValue(false);
+    reviewFindMock.mockResolvedValue(revue(true, false));
+    await lancer({ action: "publier", verdict: publiable });
+    expect(codes()).toContain("relecture_humaine_obligatoire");
+  });
+});
+
+// ─── Le texte publié est le texte jugé (porte « à blanc », lot A) ─────────────────────────────
+
+describe("content-publish-worker — texte publié = texte jugé", () => {
+  const appliquerMock = vi.fn();
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-02T09:00:00.000Z"));
+    reviewFindMock.mockReset();
+    cgUpdateMock.mockClear();
+    rqUpdateMock.mockClear();
+    readConfigMock.mockReset();
+    readConfigMock.mockImplementation(async (_k: string, def: unknown) => def);
+    redisIncrMock.mockResolvedValue(1);
+    process.env.MAX_PUBLISH_PER_DAY = "30";
+    process.env.CONTENT_PORTE_QUALITE = "true";
+    appliquerMock.mockReset();
+    appliquerMock.mockResolvedValue({
+      action: "retenir",
+      code: "porte_a_corriger:B07",
+      raison: "r",
+    });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.doUnmock("@/server/content-gen/porte-qualite-point-final-io");
+    delete process.env.CONTENT_PORTE_QUALITE;
+  });
+
+  it("le corps retouché (paragraphe « Pour aller plus loin ») est réassigné dans la sortie ET jugé", async () => {
+    const r = review("will");
+    r.job.contentType = "blog_from_rss";
+    r.job.outputJsonRaw = {
+      title: "Titre",
+      slug: "titre",
+      bodyHtml: "<p>Un texte sans aucun lien interne.</p>",
+      metaDescription: "Une méta.",
+    } as never;
+    reviewFindMock.mockResolvedValue(r);
+    vi.resetModules();
+    vi.doMock("@/server/content-gen/porte-qualite-point-final-io", () => ({
+      appliquerPointFinalPorte: appliquerMock,
+    }));
+    await (await getProcessor())(JOB).catch(() => undefined);
+
+    expect(appliquerMock).toHaveBeenCalledTimes(1);
+    const jugee = appliquerMock.mock.calls[0]![2] as { bodyHtml: string };
+    const publiee = r.job.outputJsonRaw as unknown as { bodyHtml: string };
+    expect(jugee.bodyHtml).toContain("Pour aller plus loin");
+    expect(publiee.bodyHtml).toBe(jugee.bodyHtml);
+  });
+
+  async function lancerAvec(issue: unknown) {
+    const r = review("will");
+    r.job.contentType = "blog_from_rss";
+    r.job.outputJsonRaw = {
+      title: "Titre",
+      slug: "titre",
+      bodyHtml: "<p>Un texte.</p>",
+    } as never;
+    reviewFindMock.mockResolvedValue(r);
+    appliquerMock.mockResolvedValue(issue);
+    revalidateMock.mockClear();
+    vi.resetModules();
+    vi.doMock("@/server/content-gen/porte-qualite-point-final-io", () => ({
+      appliquerPointFinalPorte: appliquerMock,
+    }));
+    await (await getProcessor())(JOB).catch(() => undefined);
+  }
+  const appelsPastille = () =>
+    revalidateMock.mock.calls.filter((c) =>
+      ((c[0] as { tags?: string[] }).tags ?? []).includes("console-contenus:compteurs"),
+    );
+
+  it("fiche retenue par la porte : la pastille « À relire » est rafraîchie APRÈS l'écriture de la fiche", async () => {
+    await lancerAvec({ action: "retenir", code: "porte_a_corriger:B07", raison: "B07 : x" });
+    const pending = rqUpdateMock.mock.calls.findIndex(
+      (c) => (c[0] as { data: { status?: string } }).data.status === "pending",
+    );
+    expect(pending).toBeGreaterThanOrEqual(0);
+    const appels = appelsPastille();
+    expect(appels).toHaveLength(1);
+    expect(appels[0]![0]).toEqual({ tags: ["console-contenus:compteurs"], purgeEdge: false });
+    expect(revalidateMock.mock.invocationCallOrder[0]!).toBeGreaterThan(
+      rqUpdateMock.mock.invocationCallOrder[pending]!,
+    );
+  });
+
+  it("publication qui passe la porte : aucune invalidation de la pastille", async () => {
+    await lancerAvec({ action: "inerte" });
+    expect(appelsPastille()).toHaveLength(0);
   });
 });

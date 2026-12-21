@@ -49,7 +49,7 @@ export const LIGNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Ligné et nord-est Nantes ?",
-      a: "Oui, Axion-IA.com intervient à Ligné et tout le nord-est nantais (Nort-sur-Erdre, Héric, Ancenis, Petit-Mars). Nous intervenons partout en France, sur place ou à distance. Couverture complète nord-est Loire-Atlantique.",
+      a: "Oui, Axion-IA.com intervient à Ligné et tout le nord-est nantais (Nort-sur-Erdre, Héric, Ancenis, Petit-Mars). Nous intervenons partout en France, dans vos locaux. Couverture complète nord-est Loire-Atlantique.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles ?",
@@ -65,7 +65,7 @@ export const LIGNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Ligné ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Ligné, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Ligné, comme partout en France.",
     },
   ],
 };

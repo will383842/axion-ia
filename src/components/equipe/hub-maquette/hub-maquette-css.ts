@@ -1505,6 +1505,12 @@ export const CSS_HUB = `.hubm {
   line-height: 1.5;
   max-width: 52ch;
 }
+.hubm .dir .siege {
+  margin-top: 0.5rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  max-width: 52ch;
+}
 .hubm .dir .btns {
   margin-top: 1.75rem;
 }
@@ -4163,5 +4169,61 @@ export const CSS_HUB = `.hubm {
   .hubm .fiche {
     transition: none;
   }
+}
+
+/* Nouvel arrivant (contresigné depuis moins de 60 jours) : point framboise + ANNEAU, jamais la couleur seule.
+   Sur fond sombre (carte, légende, liste) : framboise vif ; sur la petite fiche ivoire : framboise foncé. */
+.hubm .nv-pt {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--color-pep-framboise-vif);
+  box-shadow:
+    0 0 0 2px var(--color-pep-framboise-soft),
+    0 0 0 4px var(--color-pep-framboise-vif);
+  pointer-events: none;
+}
+.hubm .nv-m {
+  display: inline-block;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin: 0 5px;
+  border-radius: 50%;
+  background: var(--color-pep-framboise-vif);
+  box-shadow:
+    0 0 0 2px var(--color-pep-framboise-soft),
+    0 0 0 4px var(--color-pep-framboise-vif);
+}
+.hubm .leg li.nv-leg .nv-m {
+  width: 16px;
+  height: 16px;
+  margin: 0 9px;
+}
+.hubm .fiche .nv-txt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  color: var(--color-pep-framboise);
+}
+.hubm .fiche .nv-m {
+  background: var(--color-pep-framboise);
+  box-shadow:
+    0 0 0 2px var(--color-pep-framboise-soft),
+    0 0 0 4px var(--color-pep-framboise);
+}
+.hubm .rc .nv-l {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--color-pep-framboise-vif);
 }
 `;

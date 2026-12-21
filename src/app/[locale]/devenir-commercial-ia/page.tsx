@@ -37,6 +37,7 @@ import { SectionsPrincipale } from "@/components/recrutement/landings/SectionsPr
 import { ShellLanding } from "@/components/recrutement/landings/ShellLanding";
 import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { PageRejoindre } from "@/components/recrutement/rejoindre/PageRejoindre";
 import { chargerPresenceRegions } from "@/components/recrutement/rejoindre/chargement";
 import { jsonLdRejoindre } from "@/components/recrutement/rejoindre/jsonld";
@@ -91,6 +92,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: { absolute: TITRE_REJOINDRE },
     };
   }
+  // Refonte 2027 : métadonnées de la nouvelle landing si la clé vaut « nouvelle » ou en aperçu admin (noindex).
+  if (await pageNouvelle("landing-apporteurs", locale)) {
+    const { metaLandingApporteurs2027 } = await import("./_v2027/meta-2027");
+    return avecApercu(
+      "landing-apporteurs",
+      await metaLandingApporteurs2027(isQualiopiCertificationObtenue()),
+    );
+  }
   const { title, description } = textesMeta();
   return {
     ...(await buildProductMetadata({ locale, path: PATH, title, description })),
@@ -128,6 +137,13 @@ export default async function DevenirCommercialHub({ params }: Props) {
         ) : null}
       </>
     );
+  }
+
+  // Refonte 2027 : nouveau corps (serveur seulement) derrière la clé « landing-apporteurs », APRÈS le choix de la page
+  // « Rejoindre l'équipe » ci-dessus (interrupteur équipe, lecture seule). L'ancien code suit, inchangé.
+  if (await pageNouvelle("landing-apporteurs", locale)) {
+    const { CorpsLandingApporteurs2027 } = await import("./_v2027/Corps");
+    return <CorpsLandingApporteurs2027 />;
   }
 
   const p = chiffresApporteurs();

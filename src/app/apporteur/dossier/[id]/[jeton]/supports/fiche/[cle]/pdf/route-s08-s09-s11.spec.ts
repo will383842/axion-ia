@@ -89,7 +89,7 @@ beforeEach(() => {
 });
 
 describe("S08 par la route : fiche client, deux sorties", () => {
-  it.each(["dirigeants"])("%s : PDF privé, nom neutre ; imprimeur = 216 × 303 mm", async (cle) => {
+  it.each(["dirigeants"])("%s : PDF privé, nom neutre ; imprimeur = 213 × 300 mm", async (cle) => {
     const bureau = await appel(cle);
     expect(bureau.status).toBe(200);
     expect(bureau.headers.get("content-disposition")).toBe(
@@ -100,8 +100,8 @@ describe("S08 par la route : fiche client, deux sorties", () => {
     const imp = await appel(cle, "sortie=imprimeur");
     expect(imp.headers.get("content-disposition")).toContain("-A4-imprimeur.pdf");
     const [w, hh] = await mediabox(imp);
-    expect(w).toBeCloseTo((216 * 72) / 25.4, 1);
-    expect(hh).toBeCloseTo((303 * 72) / 25.4, 1);
+    expect(w).toBeCloseTo((213 * 72) / 25.4, 1);
+    expect(hh).toBeCloseTo((300 * 72) / 25.4, 1);
     expect(h.sorties).toEqual(["bureau", "imprimeur"]);
     expect(h.codeAppels).toBe(2); // le QR vient du code de carte de la personne
   });

@@ -29,23 +29,46 @@
 // tentait de COMPLÉTER un job dont il avait rendu le lock → erreurs « job not
 // in active state » (cf. bullmq/dist/esm/classes/worker.js : DelayedError est
 // intercepté et n'émet PAS l'event `failed`).
+import type { ContentGenJobStatus } from "../../../../prisma/generated/client";
+import { motCleDuJob } from "@/server/content-gen/queue/mot-cle-du-job";
+import { CLE_FORCAGE_SOUS_SEUIL } from "@/server/content-gen/quality/forcage-sous-seuil";
 import {
   doubleConditionPlan365Verifiee,
   verifierConditionsAvantPorte,
+  verifierPlanAllume,
   verifierPorteSansTolerance,
 } from "@/server/content-gen/plan-365/publication-auto";
+import { planAllumePourPublicationIo } from "@/server/content-gen/plan-365/plan-365-io";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
+import {
+  declarerIntentionReelle,
+  libelleDeclaration,
+  libererIntentionReelle,
+} from "@/server/content-gen/porte-qualite-contexte-reel-io";
+import { preparerSortiePourPorte } from "@/server/content-gen/porte-qualite/a-blanc";
+import { motClePourPorte } from "@/server/content-gen/porte-qualite/preparer-sortie";
+import { getCatalogue } from "@/server/content-gen/links/internal-link-catalog";
+import { appliquerSeoAvantPublication } from "@/server/content-gen/quality/seo-avant-publication-io";
+import { appliquerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication-io";
+import {
+  chercherDoublonSujet,
+  chercherVoisinHorsBlog,
+  estJobDuPlan,
+} from "@/server/content-gen/plan-365/controle-doublon-io";
+import { motifEcarteDoublon } from "@/server/content-gen/quality/garde-doublon-sujet";
 import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
 import { analyserArticleCas } from "@/server/content-gen/quality/controle-cas";
 import { publicationSansPreuveFactCheck } from "@/server/content-gen/fact-check/fact-check-claude-drapeau";
 import { Queue, Worker, DelayedError, type Job } from "bullmq";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
-import { lirePlafondPublicationEnv } from "./plafond-publication-env";
+import { lirePlafondPublicationEnv, plafondPublicationFixe } from "./plafond-publication-env";
 import { prisma } from "@/lib/prisma";
+import { JobAnnuleError } from "@/server/queue/lib/annulation-job";
 import { redis } from "@/lib/redis";
 import { slugify } from "@/lib/slug";
 import { enrichOutputWithNewsArticleJsonLd } from "@/server/content-gen/generators/blog-from-rss";
+import { ETIQUETTE_COMPTEURS } from "@/features/console-contenus/compteurs-donnees";
 import { revalidateContent } from "@/server/content-gen/shared/revalidate-content";
 import { refreshCityCoverageForSlug } from "@/server/content-gen/cities/city-universe-sync";
 import { enqueueIndexingForTier1 } from "@/server/content-gen/indexing/enqueue";
@@ -58,6 +81,7 @@ import { buildArticlePath } from "@/server/content-gen/indexing/url-builder";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { logStep, logStepError } from "@/server/content-gen/shared/generation-log";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
+import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
 import {
   relectureExigeeParOrigine,
   relectureObligatoire,
@@ -79,6 +103,7 @@ import { trackExternalLinksUsage, detectHallucinations } from "@/data/external-l
 import { persistArticleCitations } from "@/server/content-gen/links/persist-citations";
 // Chantier perfection 2026-06-22 — gate de complétude qualité avant publication.
 import { validateDataQuality } from "@/server/content-gen/quality/data-quality-gate";
+import { compterSourcesCitees } from "@/server/content-gen/quality/compter-sources";
 // Audit 24/10/2026 (lot L2) — doctrine de surface rejouée à la publication +
 // garde fact-check à trois états (passer / non vérifié / quarantaine).
 import {
@@ -86,18 +111,34 @@ import {
   decisionGardeFactCheck,
   resumerViolations,
 } from "@/server/content-gen/quality/barrieres-publication";
+import {
+  couperMetaDescription,
+  preparerMetas,
+  titreEnMetaTitre,
+} from "@/server/content-gen/quality/metas-publication";
+import { articleRegenerable } from "@/server/content-gen/lib/article-regenerable";
+import { refreshArticleIdDe } from "@/server/content-gen/lib/refresh";
+import { lireMetasPrises } from "@/server/content-gen/quality/metas-publication-io";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
-// Refonte templates 2026-06-22 — images Unsplash intercalées dans le corps
-// (best-effort, doctrine « Unsplash uniquement », attribution CGU §6).
+// F122 — photos Unsplash intercalées dans le corps (best-effort, crédit photographe).
 import { injectBodyImages } from "@/server/content-gen/images/inject-body-images";
+import { reinsererPhotosAnciennes } from "@/server/content-gen/images/reinserer-photos-refresh";
+import { heroPhotosActif } from "@/server/content-gen/images/interrupteur-photos";
 // Refonte 2026-06-22 — liens internes profonds article->article (best-effort).
 import { injectDeepArticleLinks } from "@/server/content-gen/links/inject-deep-links";
 // Sprint Final P1-14 — Release global keyword lock Redis (Fl-08 multi-campagnes).
+import {
+  BARRIERE_RESSEMBLANCE_MAX,
+  BLOG_SITEMAP_MIN_QUALITY_SCORE,
+  tierEffectifArticle,
+  type IndexationTierDb,
+} from "@/lib/seo/indexabilite-article";
 import { releaseKeywordLock } from "@/server/content-gen/lib/keyword-lock";
 import {
   refreshRenommeLeSlug,
   resolveNewArticleSlug,
   slugAsciiArticle,
+  slugNouvelArticle,
 } from "@/server/content-gen/lib/new-article-slug";
 import { resolveCategoryIdForSector } from "@/server/content-gen/lib/category-mapper";
 // SSOT slug-history 2026-06-25 — toute mutation de slug (publish ET refresh)
@@ -156,13 +197,12 @@ function getQaExtractQueue(): Queue {
 //   < 1000 articles publiés → cap 150/jour (support ~100/jour + marge de drainage)
 //   < 5000 articles publiés → cap 300/jour
 //   ≥ 5000 articles publiés → cap 1000/jour
-// Override explicite prioritaire : env MAX_PUBLISH_PER_DAY, puis ContentGenConfig.
+// Override explicite : env MAX_PUBLISH_PER_DAY et ContentGenConfig (console) ; la plus basse gagne.
 async function getEffectivePublishCap(): Promise<number> {
   const envCap = lirePlafondPublicationEnv(process.env.MAX_PUBLISH_PER_DAY);
-  if (envCap !== null) return envCap;
-  // D-P5-5 follow-up: lire depuis ContentGenConfig (priorite 2, avant rampe)
-  const dbCap = await readContentGenConfig<number>("MAX_PUBLISH_PER_DAY", 0);
-  if (dbCap > 0) return dbCap;
+  const dbCap = await readContentGenConfig<unknown>("MAX_PUBLISH_PER_DAY", 0);
+  const fixe = plafondPublicationFixe(envCap, dbCap);
+  if (fixe !== null) return fixe;
   const totalPublished = await prisma.article.count({ where: { status: "published" } });
   if (totalPublished < 1000) return 150;
   if (totalPublished < 5000) return 300;
@@ -222,15 +262,19 @@ interface PublishState {
   published: boolean;
 }
 
+/** Fiche approuvée par une personne (`reviewedBy` posé par la console) et toujours approuvée. */
+async function estApprouveeParUnHumain(reviewQueueId: string): Promise<boolean> {
+  const fiche = await prisma.reviewQueue.findUnique({ where: { id: reviewQueueId } });
+  return !!fiche?.reviewedBy && (fiche.status === "approved" || fiche.status === "promoted_t1");
+}
+
 async function runPublishPipeline(job: Job<PublishJobPayload>): Promise<void> {
   const { reviewQueueId } = job.data;
 
   // Audit 2026-05-15 P1-8 — kill-switch hard-gate avant publish
   // (publish a un blast radius le plus élevé : Article inséré + IndexNow + ISR
   // revalidate + fact-check enqueue. Pause Will doit l'arrêter immédiatement).
-  const killSwitch = await readContentGenConfig<{ active: boolean }>("kill_switch", {
-    active: false,
-  });
+  const killSwitch = await readKillSwitchFailSafe();
   if (killSwitch.active) {
     console.log(`[content-publish-worker] kill switch active, report review ${reviewQueueId}`);
     // Constat 4 : report 15 min sans compter d'essai (une erreur épuisait les 5 essais).
@@ -239,8 +283,11 @@ async function runPublishPipeline(job: Job<PublishJobPayload>): Promise<void> {
 
   // P1.5 QW-2 — Drip window check (8h-22h CET, Europe/Paris).
   // Hors fenêtre → job retardé au prochain 8h CET. Signal publication humain.
+  // F137 (décision de Will du 19/12/2026) : un article approuvé par une personne part tout de suite,
+  // de jour comme de nuit. Le plafond du jour et la porte qualité s'appliquent toujours.
   const cetHour = getCetHour();
-  if (cetHour < DRIP_HOUR_START_CET || cetHour >= DRIP_HOUR_END_CET) {
+  const horsFenetre = cetHour < DRIP_HOUR_START_CET || cetHour >= DRIP_HOUR_END_CET;
+  if (horsFenetre && !(await estApprouveeParUnHumain(reviewQueueId))) {
     const nextWindowTs = msUntilDripStart();
     console.log(
       JSON.stringify({
@@ -352,9 +399,53 @@ async function executePublishPipeline(
       id: true,
       indexationTier: true,
       status: true,
+      qualityScore: true,
+      plagiarismScore: true,
+      publishedAt: true,
       translations: { where: { locale: "fr" }, take: 1, select: { slug: true } },
     },
   });
+
+  // Un job annulé ne se publie pas : sans article existant, l'annulation vaut refus, sauf
+  // approbation humaine POSTÉRIEURE à l'annulation. La fiche reste visible et relançable
+  // (`pending`, pas `rejected`). Les fiches `promoted_t1` d'un job annulé sont traitées de même.
+  // `completedAt` nul : on ne peut pas dater l'annulation, donc aucune approbation ne compte comme
+  // postérieure (les annulations écrivent désormais `completedAt`).
+  const approuveApres =
+    !!review.reviewedBy &&
+    !!cgJob.completedAt &&
+    !!review.reviewedAt &&
+    review.reviewedAt > cgJob.completedAt;
+  if (!existingArticle && cgJob.status === "cancelled" && !approuveApres) {
+    await logStep(
+      cgJob.id,
+      "publish",
+      "Job annulé : publication refusée (aucune approbation humaine postérieure à l'annulation)",
+      { issue: "job_annule", review_queue_id: reviewQueueId },
+    );
+    await retirerFicheApprouvee(reviewQueueId, "pending", "[job annulé] publication refusée", [
+      "approved",
+      "promoted_t1",
+    ]);
+    return;
+  }
+
+  // Annulé puis relancé : le job est de nouveau en génération et la fiche garde l'ANCIEN texte.
+  // Sans article, on ne publie que depuis un statut où la publication est légitime (tout sauf
+  // les statuts « en cours de génération »). La fiche repasse `pending`, rien n'est publié.
+  if (!existingArticle && STATUTS_JOB_EN_COURS.includes(cgJob.status)) {
+    await logStep(
+      cgJob.id,
+      "publish",
+      `Publication refusée : le job est de nouveau en cours (${cgJob.status}), le texte de la fiche est périmé`,
+      { issue: "job_relance", statut: cgJob.status, review_queue_id: reviewQueueId },
+    );
+    await retirerFicheApprouvee(reviewQueueId, "pending", "[job relancé] publication refusée", [
+      "approved",
+      "promoted_t1",
+    ]);
+    return;
+  }
 
   // Sprint A-suite P6 — Item 4. Gate factCheckScore avant publication.
   // Si le score fact-check est inférieur au seuil configuré, le job passe en
@@ -398,10 +489,13 @@ async function executePublishPipeline(
   }
   if (decisionFactCheck === "quarantaine") {
     const errMsg = `factcheck_score_below_threshold:${cgJob.factCheckScore}`;
-    await prisma.contentGenJob.update({
-      where: { id: cgJob.id },
-      data: { status: "quarantined_factcheck", errorMessage: errMsg },
-    });
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+        status: "quarantined_factcheck",
+        errorMessage: errMsg,
+      }))
+    )
+      return;
     await retirerFicheApprouvee(reviewQueueId, "pending", `[quarantaine fact-check] ${errMsg}`);
     captureWorkerError("publish", QUEUE_NAME, undefined, new Error(errMsg));
     console.log(
@@ -447,10 +541,13 @@ async function executePublishPipeline(
       "Publication refusée : fact-check par Claude non passé (article non vérifié)",
       { fact_check_claude: "absent" },
     );
-    await prisma.contentGenJob.update({
-      where: { id: cgJob.id },
-      data: { status: "needs_review", errorMessage: "fact_check_claude_non_passe" },
-    });
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+        status: "needs_review",
+        errorMessage: "fact_check_claude_non_passe",
+      }))
+    )
+      return;
     await prisma.reviewQueue.update({
       where: { id: reviewQueueId },
       data: {
@@ -458,6 +555,7 @@ async function executePublishPipeline(
         reviewNotes: "[fact-check Claude] non passé : relecture humaine requise",
       },
     });
+    rafraichirPastillesConsole();
     return;
   }
   // C2 (2026-11, « arrêter la publication faible ») : filet de dernière minute. Sans
@@ -467,15 +565,45 @@ async function executePublishPipeline(
   // Plan 365, publication automatique (CONTENT_PLAN_365_PUBLICATION_AUTO, éteint par défaut) :
   // origine + réglage + vérification des faits réussie. Ne libère QUE le plan 365 des deux
   // gardes de relecture ci-dessous ; la porte qualité, rendue plus bas, a le dernier mot.
+  // Plan éteint (variable ET console) : pas de publication automatique, retour en relecture.
+  // Une approbation humaine (reviewedBy) publie toujours : on ne lit alors rien.
+  const origineExigeRelecture =
+    !existingArticle && !review.reviewedBy && relectureExigeeParOrigine(cgJob.inputPayload);
+  const planAllume = origineExigeRelecture ? await planAllumePourPublicationIo(process.env) : false;
   const autoPlan365 =
     !existingArticle &&
     !review.reviewedBy &&
+    verifierPlanAllume(planAllume).autorise &&
     verifierConditionsAvantPorte({
       inputPayload: cgJob.inputPayload,
       contentType: cgJob.contentType,
       output,
       env: process.env,
     }).autorise;
+  if (origineExigeRelecture && !planAllume) {
+    await logStepError(
+      cgJob.id,
+      "validation",
+      "Publication refusée : plan 365 éteint, relecture humaine obligatoire",
+      { plan365_auto: "plan_eteint" },
+    );
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+        status: "needs_review",
+        errorMessage: "plan365_auto_plan_eteint",
+      }))
+    )
+      return;
+    await prisma.reviewQueue.update({
+      where: { id: reviewQueueId },
+      data: {
+        status: "pending",
+        reviewNotes: "[plan 365] plan éteint : publication automatique arrêtée, relecture humaine",
+      },
+    });
+    rafraichirPastillesConsole();
+    return;
+  }
   if (!existingArticle && !review.reviewedBy && !autoPlan365) {
     const politiquesPublication = await readContentGenConfig<PolitiquesRelecture>("policies", {});
     if (relectureObligatoire(politiquesPublication)) {
@@ -485,10 +613,13 @@ async function executePublishPipeline(
         "Publication refusée : relecture humaine obligatoire (contenu généré non relu)",
         { relecture_obligatoire: true },
       );
-      await prisma.contentGenJob.update({
-        where: { id: cgJob.id },
-        data: { status: "needs_review", errorMessage: "relecture_humaine_obligatoire" },
-      });
+      if (
+        !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+          status: "needs_review",
+          errorMessage: "relecture_humaine_obligatoire",
+        }))
+      )
+        return;
       await prisma.reviewQueue.update({
         where: { id: reviewQueueId },
         data: {
@@ -497,6 +628,7 @@ async function executePublishPipeline(
             "[relecture obligatoire] contenu généré : validation humaine avant publication",
         },
       });
+      rafraichirPastillesConsole();
       return;
     }
   }
@@ -514,10 +646,13 @@ async function executePublishPipeline(
       "Publication refusée : contenu du plan 365, relecture humaine obligatoire",
       { plan365: true },
     );
-    await prisma.contentGenJob.update({
-      where: { id: cgJob.id },
-      data: { status: "needs_review", errorMessage: "relecture_humaine_plan_365" },
-    });
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+        status: "needs_review",
+        errorMessage: "relecture_humaine_plan_365",
+      }))
+    )
+      return;
     await prisma.reviewQueue.update({
       where: { id: reviewQueueId },
       data: {
@@ -525,6 +660,7 @@ async function executePublishPipeline(
         reviewNotes: "[plan 365] relecture humaine obligatoire avant publication",
       },
     });
+    rafraichirPastillesConsole();
     return;
   }
   // Offre « Journée IA » : filet de dernière minute pour tout chemin d'auto-approbation
@@ -549,10 +685,13 @@ async function executePublishPipeline(
         "Publication refusée : contenu qui parle de la Journée IA, relecture humaine obligatoire",
         { journee_ia: true },
       );
-      await prisma.contentGenJob.update({
-        where: { id: cgJob.id },
-        data: { status: "needs_review", errorMessage: "relecture_humaine_journee_ia" },
-      });
+      if (
+        !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+          status: "needs_review",
+          errorMessage: "relecture_humaine_journee_ia",
+        }))
+      )
+        return;
       await prisma.reviewQueue.update({
         where: { id: reviewQueueId },
         data: {
@@ -560,6 +699,7 @@ async function executePublishPipeline(
           reviewNotes: "[Journée IA] relecture humaine obligatoire avant publication",
         },
       });
+      rafraichirPastillesConsole();
       return;
     }
   }
@@ -579,10 +719,13 @@ async function executePublishPipeline(
         "Publication refusée : étude de cas qui ne passe pas le contrôle d'honnêteté",
         { problemes: controleCas.problemes },
       );
-      await prisma.contentGenJob.update({
-        where: { id: cgJob.id },
-        data: { status: "needs_review", errorMessage: "controle_cas_non_passe" },
-      });
+      if (
+        !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+          status: "needs_review",
+          errorMessage: "controle_cas_non_passe",
+        }))
+      )
+        return;
       await prisma.reviewQueue.update({
         where: { id: reviewQueueId },
         data: {
@@ -596,6 +739,7 @@ async function executePublishPipeline(
             .slice(0, 1000),
         },
       });
+      rafraichirPastillesConsole();
       return;
     }
   }
@@ -614,13 +758,13 @@ async function executePublishPipeline(
         })),
       },
     );
-    await prisma.contentGenJob.update({
-      where: { id: cgJob.id },
-      data: {
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
         status: "needs_review",
         errorMessage: `doctrine_publication: ${resume}`.slice(0, 500),
-      },
-    });
+      }))
+    )
+      return;
     await prisma.reviewQueue.update({
       where: { id: reviewQueueId },
       data: {
@@ -636,6 +780,7 @@ async function executePublishPipeline(
           .slice(0, 1000),
       },
     });
+    rafraichirPastillesConsole();
     console.log(
       JSON.stringify({ event: "publish_doctrine_hold", jobId: cgJob.id, faults: resume }),
     );
@@ -652,12 +797,50 @@ async function executePublishPipeline(
   let doubleConditionVerifiee = false;
   let doubleConditionArticle = false;
   if (!existingArticle) {
+    // Les générateurs habituels n'écrivent ni le mot-clé principal ni les apports, et ne déclarent
+    // pas l'intention : complétés ici, en mémoire. Les critères et les seuils restent les mêmes.
+    let sortiePorte: typeof output = output;
+    // Intention réservée par CETTE tentative : rendue si le contenu n'est pas publié.
+    let intentionReservee: string | null = null;
+    if (process.env.CONTENT_PORTE_QUALITE === "true") {
+      const entreeJob = cgJob.inputPayload as Record<string, unknown> | null;
+      // Textes écrits avant la garantie des liens internes à la génération : complétés ici, dans
+      // `output`, pour que le texte jugé par la porte soit exactement le texte publié. Le module pur
+      // `a-blanc` fait la même préparation pour l'écran d'approbation ; ici on réassigne le résultat.
+      const prepare = preparerSortiePourPorte(cgJob.contentType, output, entreeJob, getCatalogue());
+      if (typeof prepare.retouchee.bodyHtml === "string") {
+        output.bodyHtml = prepare.retouchee.bodyHtml;
+      }
+      if (typeof prepare.retouchee.metaDescription === "string") {
+        output.metaDescription = prepare.retouchee.metaDescription;
+      }
+      sortiePorte = prepare.jugee;
+      const motClePorte = motClePourPorte(output, entreeJob);
+      if (motClePorte) {
+        const declaration = await declarerIntentionReelle(cgJob.id, motClePorte);
+        if (declaration.issue === "declaree") intentionReservee = declaration.cle;
+        console.log(
+          JSON.stringify({
+            event: "publish_porte_intention",
+            jobId: cgJob.id,
+            declaration: libelleDeclaration(declaration),
+          }),
+        );
+      }
+    }
     const porte = await appliquerPointFinalPorte(
       cgJob.id,
       cgJob.contentType,
-      output,
+      sortiePorte,
       review.reviewedBy,
     );
+    const retenuParPorte =
+      porte.action === "reporter" ||
+      porte.action === "retenir" ||
+      (autoPlan365 && !verifierPorteSansTolerance(porte).autorise);
+    if (intentionReservee && retenuParPorte) {
+      await libererIntentionReelle(cgJob.id, intentionReservee);
+    }
     doubleConditionVerifiee =
       autoPlan365 &&
       doubleConditionPlan365Verifiee({
@@ -686,13 +869,13 @@ async function executePublishPipeline(
           `Publication automatique du plan 365 refusée (${decisionPorte.refus})`,
           { plan365_auto: decisionPorte.refus },
         );
-        await prisma.contentGenJob.update({
-          where: { id: cgJob.id },
-          data: {
+        if (
+          !(await retenirJobSiInchange(cgJob, reviewQueueId, {
             status: "needs_review",
             errorMessage: `plan365_auto_${decisionPorte.refus}`.slice(0, 500),
-          },
-        });
+          }))
+        )
+          return;
         await prisma.reviewQueue.update({
           where: { id: reviewQueueId },
           data: {
@@ -701,6 +884,7 @@ async function executePublishPipeline(
               "[plan 365] publication automatique refusée : la porte qualité n'a pas tout validé, relecture humaine",
           },
         });
+        rafraichirPastillesConsole();
         return;
       }
     }
@@ -718,10 +902,13 @@ async function executePublishPipeline(
         `Publication refusée par la porte qualité (${porte.code})`,
         { raison: porte.raison },
       );
-      await prisma.contentGenJob.update({
-        where: { id: cgJob.id },
-        data: { status: "needs_review", errorMessage: porte.code.slice(0, 500) },
-      });
+      if (
+        !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+          status: "needs_review",
+          errorMessage: porte.code.slice(0, 500),
+        }))
+      )
+        return;
       await prisma.reviewQueue.update({
         where: { id: reviewQueueId },
         data: {
@@ -735,6 +922,7 @@ async function executePublishPipeline(
             .slice(0, 1000),
         },
       });
+      rafraichirPastillesConsole();
       return;
     }
   }
@@ -744,24 +932,95 @@ async function executePublishPipeline(
   // 2026-06-25 : un LLM produisant un metaDescription > 160 car faisait crasher
   // tout le publish (P2000 « value too long ») → article jamais publié. Dernière
   // ligne de défense couvrant TOUS les content types, quel que soit le prompt.
-  const truncate = (s: string, max: number): string =>
-    s.length <= max ? s : s.slice(0, max).trimEnd();
-  const title = truncate(typeof output.title === "string" ? output.title : "Sans titre", 255);
-  const metaTitle = truncate(
-    typeof output.metaTitle === "string" ? output.metaTitle : title.slice(0, 70),
-    70,
+  // Audit SEO/GEO P5 : coupe à la limite de mot, mot-clé du metaTitle et unicité (corrections sûres
+  // seulement, le reste est journalisé). Lecture seule des autres articles ; jamais bloquant.
+  const inputPayloadMetas = cgJob.inputPayload as Record<string, unknown> | null;
+  // Campagne : pas de primaryKeyword en entrée ; repli sur le mot-clé recopié dans la sortie.
+  const motCleMetas = motCleDuJob(cgJob.contentType, inputPayloadMetas, output);
+  const metasBrutes = {
+    title: typeof output.title === "string" ? output.title : "Sans titre",
+    metaTitle: typeof output.metaTitle === "string" ? output.metaTitle : "",
+    metaDescription: typeof output.metaDescription === "string" ? output.metaDescription : "",
+    directAnswer: typeof output.directAnswer === "string" ? output.directAnswer : null,
+    motCle: motCleMetas,
+  };
+  const metasPrises = existingArticle
+    ? undefined
+    : await lireMetasPrises(
+        {
+          titres: [metasBrutes.title],
+          metaTitres: [metasBrutes.metaTitle, titreEnMetaTitre(metasBrutes.title) ?? ""].filter(
+            (m) => m !== "",
+          ),
+          metaDescriptions: [
+            metasBrutes.metaDescription,
+            couperMetaDescription(metasBrutes.directAnswer ?? "", 160),
+          ],
+        },
+        refreshArticleIdDe(cgJob.inputPayload),
+      ).catch(() => undefined);
+  const metas = preparerMetas(
+    metasBrutes,
+    metasPrises ?? { titres: new Set(), metaTitres: new Set(), metaDescriptions: new Set() },
   );
-  const metaDescription = truncate(
-    typeof output.metaDescription === "string" ? output.metaDescription : "",
-    160,
-  );
+  const { title, metaTitle, metaDescription } = metas;
+  if (
+    metas.corrections.length > 0 ||
+    metas.restes.length > 0 ||
+    metas.defautsMetaTitre.length > 0
+  ) {
+    await logStep(
+      cgJob.id,
+      "validation",
+      `Métas : ${[...metas.corrections, ...metas.restes].join(" ; ")}`,
+      {
+        metas_corrections: metas.corrections,
+        metas_restes: metas.restes,
+        metas_defauts_meta_titre: metas.defautsMetaTitre,
+      },
+    );
+  }
+  // Faits AVANT mise en ligne (audit G7, M6, M10) : lien hors catalogue, reprise de la source RSS,
+  // chiffre sans source. Module à part ; remplace `output.bodyHtml` si des phrases sont retirées.
+  if (
+    !existingArticle &&
+    !review.reviewedBy &&
+    (await appliquerFaitsAvantPublication({
+      cgJobId: cgJob.id,
+      reviewQueueId,
+      contentType: cgJob.contentType,
+      output,
+      inputPayload: cgJob.inputPayload,
+      reviewNotes: review.reviewNotes,
+    }))
+  ) {
+    return;
+  }
+  // SEO avant mise en ligne (audit § 6, P5) : métas, H1/Markdown dans le corps, H2, mot-clé. Bloquant
+  // sans drapeau ; ni article déjà inséré ni approbation humaine (`reviewedBy`).
+  if (
+    !existingArticle &&
+    !review.reviewedBy &&
+    (await appliquerSeoAvantPublication({
+      cgJobId: cgJob.id,
+      reviewQueueId,
+      contentType: cgJob.contentType,
+      title,
+      metaTitle,
+      metaDescription,
+      bodyHtml: typeof output.bodyHtml === "string" ? output.bodyHtml : "",
+      motCle: motCleMetas,
+      reviewNotes: review.reviewNotes,
+    }))
+  ) {
+    return;
+  }
   const bodyHtml = typeof output.bodyHtml === "string" ? output.bodyHtml : "";
   const bodyText = typeof output.bodyText === "string" ? output.bodyText : "";
 
   // P1-3 P4 Sprint — Vérifier que metaTitle contient le keyword principal.
   const inputPayloadRaw = cgJob.inputPayload as Record<string, unknown> | null;
-  const primaryKeyword =
-    typeof inputPayloadRaw?.primaryKeyword === "string" ? inputPayloadRaw.primaryKeyword : null;
+  const primaryKeyword = motCleDuJob(cgJob.contentType, inputPayloadRaw, output);
   if (primaryKeyword && !metaTitle.toLowerCase().includes(primaryKeyword.toLowerCase())) {
     await logStep(
       cgJob.id,
@@ -821,10 +1080,10 @@ async function executePublishPipeline(
   //   - CONTENT_QUALITY_GATE_ENABLED !== "true" → on LOG seulement (zéro
   //     changement de comportement au deploy : observabilité du taux de rejet) ;
   //   - === "true" → refus de publication (status `failed` + errorMessage) + stop.
-  // citationCount dérivé de detectHallucinations(bodyHtml).valid (fonction pure,
-  // recalculée plus bas pour le tracking — sans effet de bord ici).
+  // citationCount : liens du catalogue, plus les sites officiels quand une personne a approuvé
+  // (fonction pure, voir compter-sources.ts).
   {
-    const gateCitationCount = detectHallucinations(bodyHtml).valid.length;
+    const gateCitationCount = compterSourcesCitees(bodyHtml, !!review.reviewedBy);
     const gate = validateDataQuality({
       contentType: cgJob.contentType,
       keyTakeaway,
@@ -868,16 +1127,50 @@ async function executePublishPipeline(
   let refreshTranslationId: string | null = null;
   let refreshPreservedSlug: string | null = null;
   let refreshExcerptExistant = false;
+  let refreshNoteStockee: number | null = null;
+  let refreshAncienCorps: string | null = null;
+  let refreshImageEnTete: string | null = null;
   if (refreshArticleId) {
+    // F130 : un article écrit à la main (ou d'origine inconnue) n'est jamais réécrit ; refus avant
+    // toute écriture. Sans jobCourant ni contrôle de type : un refresh déjà publié reste republiable
+    // (generatedByJobId vaut alors ce job).
+    const verdictRefresh = await articleRegenerable(refreshArticleId);
+    if (!verdictRefresh.ok) {
+      await logStepError(cgJob.id, "validation", verdictRefresh.message, {
+        motif: verdictRefresh.motif,
+        article_id: refreshArticleId,
+      });
+      await markPublishJobFailed(reviewQueueId, verdictRefresh.message);
+      await retirerFicheApprouvee(
+        reviewQueueId,
+        "pending",
+        `[refresh refusé] ${verdictRefresh.message}`,
+        ["approved", "promoted_t1"],
+      );
+      return;
+    }
+    const articleStocke = await prisma.article.findUnique({
+      where: { id: refreshArticleId },
+      select: { qualityScore: true },
+    });
+    // F130 — image d'en-tête actuelle (jamais reprise dans le corps) : lecture à part pour garder
+    // intacte la lecture de la note stockée ci-dessus.
+    const enTeteStocke = await prisma.article.findUnique({
+      where: { id: refreshArticleId },
+      select: { featuredImage: true },
+    });
+    refreshImageEnTete = enTeteStocke?.featuredImage ?? null;
+    refreshNoteStockee = articleStocke?.qualityScore ?? null;
     const existingTr = await prisma.articleTranslation.findFirst({
       where: { articleId: refreshArticleId, locale: "fr" },
-      select: { id: true, slug: true, excerpt: true, metaDescription: true },
+      select: { id: true, slug: true, excerpt: true, metaDescription: true, body: true },
     });
     if (!existingTr) {
       // La cible de régénération n'a plus de traduction FR : on refuse plutôt
       // que de créer un doublon (il n'y a plus d'URL à préserver).
       throw new Error(`refresh target article ${refreshArticleId} has no fr translation — abort`);
     }
+    refreshAncienCorps = existingTr.body ?? null;
     refreshTranslationId = existingTr.id;
     refreshPreservedSlug = existingTr.slug;
     // Un chapô écrit à la main n'est jamais écrasé ; celui posé par ce worker (égal à
@@ -899,9 +1192,14 @@ async function executePublishPipeline(
   // celui préservé. Déterministe → calculé hors transaction pour que tout le
   // downstream (revalidate, IndexNow, logs) utilise le NOUVEAU slug.
   const refreshSlugChanged = refreshRenommeLeSlug(refreshPreservedSlug, regeneratedSlug);
-  const slugCandidate = refreshSlugChanged
-    ? regeneratedSlug
-    : (refreshPreservedSlug ?? regeneratedSlug);
+  // NOUVEL article seulement (ni refresh ni relance sur un article déjà créé) : slug du mot-clé
+  // (`slugSeo`), repli sur le slug du générateur. Le chemin refresh reste strictement inchangé.
+  const slugCandidate =
+    !refreshArticleId && !existingArticle
+      ? slugNouvelArticle(primaryKeyword, output.slug, title, `article-${cgJob.id.slice(0, 8)}`)
+      : refreshSlugChanged
+        ? regeneratedSlug
+        : (refreshPreservedSlug ?? regeneratedSlug);
   // Slug déjà pris (2026-09-26) — NOUVEL article uniquement : le sujet est déjà
   // couvert, on REFUSE de publier au lieu de suffixer -2, -3 (cf.
   // new-article-slug.ts : les suffixes publiaient de vrais doublons). Le chemin
@@ -933,6 +1231,59 @@ async function executePublishPipeline(
       await markPublishJobFailed(reviewQueueId, `duplicate_slug: ${slugCandidate}`);
       await retirerFicheApprouvee(reviewQueueId, "rejected", `[doublon de slug] ${slugCandidate}`);
       return;
+    }
+  }
+  // Sujet imposé du plan : DERNIER contrôle avant publication, sur le titre et le slug finaux
+  // (le texte rédigé peut avoir dérivé du titre demandé), contre tous les contenus publiés et en
+  // file. Un doublon n'est jamais publié : le job est écarté avec son motif, la fiche rejetée, et
+  // les sujets suivants ne sont pas bloqués. Refresh et article existant : hors champ.
+  if (!refreshArticleId && !existingArticle && estJobDuPlan(cgJob.inputPayload)) {
+    const doublonSujet = await chercherDoublonSujet({
+      titre: title,
+      jobId: cgJob.id,
+      jobCreeLe: cgJob.createdAt,
+      horsBlog: "signaler",
+    });
+    if (doublonSujet) {
+      const motif = motifEcarteDoublon(doublonSujet, "avant publication");
+      await logStep(cgJob.id, "validation", `Publication refusée : ${motif}`, {
+        duplicate: true,
+        regle: doublonSujet.regle,
+      });
+      try {
+        await prisma.contentGenJob.updateMany({
+          where: {
+            id: cgJob.id,
+            status: { in: ["approved", "publishing", "needs_review"] },
+          },
+          data: { status: "cancelled", errorMessage: motif, completedAt: new Date() },
+        });
+      } catch (e) {
+        console.warn(
+          `[publish] could not cancel duplicate job ${cgJob.id}:`,
+          e instanceof Error ? e.message : String(e),
+        );
+      }
+      await retirerFicheApprouvee(reviewQueueId, "rejected", `[doublon] ${doublonSujet.detail}`);
+      return;
+    }
+    // Un voisin FAQ / glossaire / guide n'annule pas un article déjà écrit : alerte seulement.
+    const voisin = await chercherVoisinHorsBlog({ titre: title });
+    if (voisin) {
+      await logStep(
+        cgJob.id,
+        "validation",
+        `Alerte doublon (publication maintenue) : ${voisin.detail}`,
+        { duplicate: false, alerte: true, regle: voisin.regle, genre: voisin.avec.genre ?? null },
+      );
+      console.warn(
+        JSON.stringify({
+          event: "plan365.voisin_hors_blog_publication",
+          jobId: cgJob.id,
+          regle: voisin.regle,
+          genre: voisin.avec.genre ?? null,
+        }),
+      );
     }
   }
   const wordCount = typeof output.wordCount === "number" ? output.wordCount : null;
@@ -1063,7 +1414,12 @@ async function executePublishPipeline(
   // coupure entre le commit et ces étapes la rejoue (branche `existingArticle`).
   // La revalidation ISR passe en premier, avant tout ce qui peut échouer.
   const effetsPostPublication = async (
-    article: { id: string; publishedAt?: Date | null },
+    article: {
+      id: string;
+      publishedAt?: Date | null;
+      qualityScore?: number | null;
+      plagiarismScore?: { toString(): string } | number | null;
+    },
     indexationTier: string,
     // Slug RÉEL de l'article en ligne (à la relance, `slugCandidate` est recalculé depuis la
     // sortie du générateur et peut différer de l'URL publiée).
@@ -1101,18 +1457,10 @@ async function executePublishPipeline(
 
     const cityPaths: string[] = [];
     if (mentionedCities.length > 0) {
-      const { getVille } = await import("@/content/villes");
-      for (const citySlug of mentionedCities) {
-        const ville = getVille(citySlug);
-        if (!ville) continue;
-        cityPaths.push(
-          `/fr/implantations/${ville.region}/${ville.slug}`,
-          `/fr/audit/par-ville/${ville.slug}`,
-          `/fr/interventions/par-ville/${ville.slug}`,
-          `/fr/implementation/par-ville/${ville.slug}`,
-          `/fr/un-a-un/par-ville/${ville.slug}`,
-        );
-      }
+      // Garde mémoire (worker limité à 1 Go) : le helper lit `@/content/villes/core`
+      // (champs structurels), pas les ~24 Mo de textes de `@/content/villes`.
+      const { cheminsRevalidationVilles } = await import("@/server/queue/lib/chemins-villes");
+      cityPaths.push(...cheminsRevalidationVilles(mentionedCities));
     }
 
     // Fix 2026-08-15 (D8 audit e2e) — chemin CANONIQUE de l'article via
@@ -1206,7 +1554,15 @@ async function executePublishPipeline(
     // juin — ni au tier, ni désormais au ping. Rétablir un vrai tier-2 reste une
     // décision ouverte, à prendre côté doctrine d'indexation, pas ici.
     // C2 : pas de ping moteurs pour une page `noindex` (contenu non relu, retour arrière).
-    if (indexationTier === "tier_1_indexable") {
+    // V5-4 : un article noindex pour ressemblance (ou note) n'est pas annoncé non plus.
+    const tierServi = tierEffectifArticle({
+      indexationTier: indexationTier as IndexationTierDb,
+      isNews,
+      qualityScore: article.qualityScore,
+      plagiarismScore: article.plagiarismScore,
+      publishedAt: article.publishedAt,
+    });
+    if (tierServi === "tier_1_indexable") {
       try {
         // Fix 2026-08-15 (D6 audit e2e) — le helper retourne des booléens
         // (indexnowEnqueued/googleEnqueued) qui étaient IGNORÉS : on logguait
@@ -1457,17 +1813,29 @@ async function executePublishPipeline(
         .slice(0, 8)
     : [];
 
-  // Refonte templates 2026-06-22 — images Unsplash intercalées dans le corps.
-  // Calculé HORS transaction (appel réseau) et APRÈS lecture de `bodyHtml`
-  // d'origine : la détection de citations/liens (plus bas) tourne sur `bodyHtml`
-  // brut, donc les liens d'attribution Unsplash ne sont jamais comptés comme
-  // citations. Best-effort : `bodyHtml` inchangé si Unsplash indisponible.
-  const bodyHtmlWithImages = await injectBodyImages(bodyHtml, {
-    jobId: cgJob.id,
-    contentType: cgJob.contentType,
-    topicHint: primaryKeyword ?? title,
-    ...(heroImageFilePathRaw ? { heroImageUrl: heroImageFilePathRaw } : {}),
-  });
+  // F122 (19/12/2026) : les nouveaux articles reprennent des photos Unsplash (décision de la
+  // direction, elle remplace la règle v3.4). 2 photos au plus dans le corps, jamais celle de
+  // l'en-tête, même interrupteur que l'en-tête (`HERO_PHOTOS_LEGACY=false` les coupe).
+  // Calculé APRÈS la détection des liens et des citations (qui tourne sur `bodyHtml` brut : les
+  // liens de crédit Unsplash ne sont jamais comptés comme des citations). Best-effort : corps
+  // inchangé si Unsplash est indisponible ; un corps qui porte déjà des photos (rejeu) n'en reçoit
+  // pas d'autres. Un rafraîchissement ne cherche pas de photo : il reprend celles de l'ancien corps (F130).
+  const bodyHtmlWithImages =
+    heroPhotosActif() && !refreshArticleId
+      ? await injectBodyImages(bodyHtml, {
+          jobId: cgJob.id,
+          contentType: cgJob.contentType,
+          topicHint: primaryKeyword ?? title,
+          maxImages: 2,
+          ...(heroImageFilePath ? { heroImageUrl: heroImageFilePath } : {}),
+        }).catch(() => bodyHtml)
+      : // F130 — refresh : le corps neuf n'a pas de photos ; on reprend celles de l'ancien corps
+        // (au plus 2, alt et crédit intacts), sans nouvelle recherche. Échec = corps inchangé.
+        refreshArticleId
+        ? reinsererPhotosAnciennes(bodyHtml, refreshAncienCorps, {
+            heroImageUrls: [heroImageFilePath, refreshImageEnTete],
+          })
+        : bodyHtml;
   // Liens internes profonds vers d'autres articles tier-1 (maillage thématique),
   // après les images. Best-effort, sur la même chaîne persistée. Internal links
   // → n'affecte pas la détection de citations (qui tourne sur `bodyHtml` brut).
@@ -1488,12 +1856,25 @@ async function executePublishPipeline(
           where: { id: refreshArticleId },
           data: {
             ...(readingTimeMinutes !== null ? { readingTime: readingTimeMinutes } : {}),
-            ...(cgJob.qualityScore !== null ? { qualityScore: cgJob.qualityScore } : {}),
+            // V5-4 : une note sous le seuil n'écrase pas une note stockée au-dessus (l'article sortirait du plan).
+            ...(cgJob.qualityScore !== null &&
+            !(
+              refreshNoteStockee !== null &&
+              refreshNoteStockee >= BLOG_SITEMAP_MIN_QUALITY_SCORE &&
+              cgJob.qualityScore < BLOG_SITEMAP_MIN_QUALITY_SCORE
+            )
+              ? { qualityScore: cgJob.qualityScore }
+              : {}),
             ...(cgJob.seoScore !== null ? { seoScore: cgJob.seoScore } : {}),
             ...(cgJob.readabilityScore !== null
               ? { readabilityScore: cgJob.readabilityScore }
               : {}),
-            ...(cgJob.plagiarismScore !== null ? { plagiarismScore: cgJob.plagiarismScore } : {}),
+            // V5-4 : un rafraîchissement ne recopie qu'une ressemblance sous la barrière : un article passé en
+            // noindex peut ainsi en sortir une fois réécrit, mais un article indexé n'y bascule jamais.
+            ...(cgJob.plagiarismScore !== null &&
+            Number(cgJob.plagiarismScore) <= BARRIERE_RESSEMBLANCE_MAX
+              ? { plagiarismScore: cgJob.plagiarismScore }
+              : {}),
             ...(cgJob.editorialScore !== null ? { editorialScore: cgJob.editorialScore } : {}),
             generatedByJobId: cgJob.id,
             ...(cgJob.campaignId ? { campaignId: cgJob.campaignId } : {}),
@@ -1600,17 +1981,25 @@ async function executePublishPipeline(
     // Catégorisation 2026-06-16 — persiste les tags générés par le LLM
     // (upsert ArticleTag par slug puis liens article↔tag). Fail-soft.
     if (generatedTags.length > 0) {
-      const tagIds: string[] = [];
+      // Course entre deux jobs qui créent la même étiquette : un `upsert` concurrent
+      // lève P2002 et ANNULE la transaction entière. `createMany skipDuplicates`
+      // (ON CONFLICT DO NOTHING) puis relecture par slug : jamais d'erreur d'unicité.
+      const parSlug = new Map<string, string>();
       for (const name of generatedTags) {
         const tagSlug = slugify(name);
-        if (!tagSlug) continue;
-        const tag = await tx.articleTag.upsert({
-          where: { slug: tagSlug },
-          update: {},
-          create: { slug: tagSlug, nameFr: name, nameEn: name },
+        if (tagSlug && !parSlug.has(tagSlug)) parSlug.set(tagSlug, name);
+      }
+      let tagIds: string[] = [];
+      if (parSlug.size > 0) {
+        await tx.articleTag.createMany({
+          data: [...parSlug].map(([slug, name]) => ({ slug, nameFr: name, nameEn: name })),
+          skipDuplicates: true,
+        });
+        const tags = await tx.articleTag.findMany({
+          where: { slug: { in: [...parSlug.keys()] } },
           select: { id: true },
         });
-        tagIds.push(tag.id);
+        tagIds = tags.map((t) => t.id);
       }
       if (tagIds.length > 0) {
         await tx.articleTagOnArticle.createMany({
@@ -1648,7 +2037,7 @@ async function executePublishPipeline(
           // Rafraîchissement : un bodyText vide écrase l'ancien (sinon le rattrapage
           // vectoriserait l'ancien texte alors que la publication a vu le nouveau HTML).
           bodyText: bodyText || null,
-          metaTitle,
+          metaTitle: metaTitle || null,
           ...(metaDescription ? { metaDescription } : {}),
           // Chapô : rempli depuis la meta-description si vide (audit B, 2026-11-26).
           ...(metaDescription && !isNews && !refreshExcerptExistant
@@ -1665,7 +2054,7 @@ async function executePublishPipeline(
           slug: slugCandidate,
           body: bodyHtmlForPersist,
           ...(bodyText ? { bodyText } : {}),
-          metaTitle,
+          metaTitle: metaTitle || null,
           ...(metaDescription ? { metaDescription } : {}),
           // Chapô : sans lui la page n'affiche aucun résumé sous le titre. On part de la
           // meta-description (pas de la réponse directe, déjà dans « Réponse rapide »).
@@ -1678,15 +2067,23 @@ async function executePublishPipeline(
       });
     }
 
-    // Lien retour ContentGenJob
-    await tx.contentGenJob.update({
-      where: { id: cgJob.id },
-      data: {
-        status: "published",
-        outputBlogPostId: a.id,
-        completedAt: new Date(),
-      },
-    });
+    // Lien retour ContentGenJob. Création d'un article pour un job non annulé à la lecture :
+    // si le job a été annulé depuis, `count === 0`, on lève DANS la transaction et l'article
+    // est défait (rien n'est publié).
+    const donneesPubliees = {
+      status: "published" as const,
+      outputBlogPostId: a.id,
+      completedAt: new Date(),
+    };
+    if (!existingArticle && cgJob.status !== "cancelled") {
+      const lie = await tx.contentGenJob.updateMany({
+        where: { id: cgJob.id, status: { notIn: ["cancelled", ...STATUTS_JOB_EN_COURS] } },
+        data: donneesPubliees,
+      });
+      if (lie.count === 0) throw new JobAnnuleError(cgJob.id);
+    } else {
+      await tx.contentGenJob.update({ where: { id: cgJob.id }, data: donneesPubliees });
+    }
 
     return a;
   });
@@ -1872,7 +2269,8 @@ async function executePublishPipeline(
     );
   }
 
-  await effetsPostPublication(article, indexationTier, slugCandidate);
+  // V5-4 : le tier qui sert la page est celui STOCKÉ (un rafraîchissement ne le modifie pas).
+  await effetsPostPublication(article, article.indexationTier, slugCandidate);
 }
 
 /**
@@ -1912,6 +2310,49 @@ async function markPublishJobFailed(reviewQueueId: string, errMsg: string): Prom
   }
 }
 
+/** Statuts d'un job en cours de (re)génération : sans article, sa fiche ne se publie pas. */
+const STATUTS_JOB_EN_COURS: ReadonlyArray<ContentGenJobStatus> = [
+  "queued",
+  "running",
+  "generating_text",
+  "generating_image",
+  "running_qa",
+  "quality_improving",
+];
+
+/**
+ * Pose le statut de retenue (`needs_review`, `quarantined_factcheck`) sur le job SEULEMENT s'il a
+ * encore le statut lu à l'entrée. Une annulation survenue pendant la porte n'est pas écrasée :
+ * la fiche repasse `pending` et l'appelant sort sans publier.
+ */
+async function retenirJobSiInchange(
+  cgJob: { id: string; status: ContentGenJobStatus },
+  reviewQueueId: string,
+  data: { status: ContentGenJobStatus; errorMessage: string },
+): Promise<boolean> {
+  const r = await prisma.contentGenJob.updateMany({
+    where: { id: cgJob.id, status: cgJob.status },
+    data,
+  });
+  if (r.count > 0) return true;
+  await logStep(
+    cgJob.id,
+    "publish",
+    "Publication abandonnée : le statut du job a changé pendant les contrôles (annulation ou relance)",
+    { issue: "statut_change", attendu: cgJob.status, review_queue_id: reviewQueueId },
+  );
+  await retirerFicheApprouvee(reviewQueueId, "pending", "[job modifié pendant les contrôles]", [
+    "approved",
+    "promoted_t1",
+  ]);
+  return false;
+}
+
+/** Une fiche repasse « à relire » : les pastilles de la console se recalculent (jamais bloquant). */
+function rafraichirPastillesConsole(): void {
+  void revalidateContent({ tags: [ETIQUETTE_COMPTEURS], purgeEdge: false }).catch(() => undefined);
+}
+
 /**
  * Constat 8 (audit CG 2026-12-16) — une sortie de publication qui ne publie pas
  * laissait la fiche « approved » : le rattrapage la ré-enfilait en boucle. On la
@@ -1922,15 +2363,50 @@ async function retirerFicheApprouvee(
   reviewQueueId: string,
   statut: "pending" | "rejected",
   cause: string,
+  depuis: ReadonlyArray<"approved" | "promoted_t1"> = ["approved"],
 ): Promise<void> {
   try {
-    await prisma.reviewQueue.updateMany({
-      where: { id: reviewQueueId, status: "approved" },
+    const remise = await prisma.reviewQueue.updateMany({
+      where: { id: reviewQueueId, status: { in: [...depuis] } },
       data: { status: statut, reviewNotes: cause.slice(0, 500) },
     });
+    // « Publier malgré le score » : la fiche n'est pas publiée, la marque ne doit pas dire « forcé ».
+    if (remise?.count > 0) {
+      await retirerMarqueForcageSousSeuil(reviewQueueId);
+      if (statut === "pending") rafraichirPastillesConsole();
+    }
   } catch (e) {
     console.warn(
       `[publish] could not reset review ${reviewQueueId}:`,
+      e instanceof Error ? e.message : String(e),
+    );
+  }
+}
+
+/** Retire la clé `forcageSousSeuil` de la sortie du job de la fiche (sans effet si absente). */
+async function retirerMarqueForcageSousSeuil(reviewQueueId: string): Promise<void> {
+  try {
+    const fiche = await prisma.reviewQueue.findUnique({
+      where: { id: reviewQueueId },
+      select: { jobId: true },
+    });
+    if (!fiche) return;
+    await prisma.$transaction(async (tx) => {
+      const job = await tx.contentGenJob.findUnique({
+        where: { id: fiche.jobId },
+        select: { outputJsonRaw: true },
+      });
+      const o = job?.outputJsonRaw;
+      if (!o || typeof o !== "object" || Array.isArray(o) || !(CLE_FORCAGE_SOUS_SEUIL in o)) return;
+      const { [CLE_FORCAGE_SOUS_SEUIL]: _marque, ...reste } = o as Record<string, unknown>;
+      await tx.contentGenJob.update({
+        where: { id: fiche.jobId },
+        data: { outputJsonRaw: reste as never },
+      });
+    });
+  } catch (e) {
+    console.warn(
+      `[publish] could not clear forcage mark for review ${reviewQueueId}:`,
       e instanceof Error ? e.message : String(e),
     );
   }
@@ -1951,6 +2427,17 @@ async function processJob(job: Job<PublishJobPayload>): Promise<void> {
     // cap journalier), PAS un échec : re-throw tel quel pour que BullMQ
     // l'intercepte (worker.js), sans marquer le ContentGenJob `failed`.
     if (err instanceof DelayedError) throw err;
+    // Job annulé pendant la transaction de publication : l'article a été défait. Ni `failed`, ni
+    // nouvel essai, ni alerte ; la fiche redevient `pending` (visible et relançable).
+    if (err instanceof JobAnnuleError) {
+      await retirerFicheApprouvee(
+        job.data.reviewQueueId,
+        "pending",
+        "[job annulé] publication défaite",
+        ["approved", "promoted_t1"],
+      );
+      return;
+    }
     const errMsg = err instanceof Error ? err.message : String(err);
     if (errMsg !== "kill_switch_active") {
       await markPublishJobFailed(job.data.reviewQueueId, errMsg);

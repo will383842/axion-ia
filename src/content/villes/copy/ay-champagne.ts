@@ -65,7 +65,7 @@ export const AY_CHAMPAGNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Aÿ-Champagne ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Aÿ-Champagne, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Aÿ-Champagne, comme partout en France.",
     },
   ],
 };

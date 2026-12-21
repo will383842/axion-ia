@@ -3,8 +3,8 @@
 // seulement par la route `supports/fiche/[cle]/pdf` ; il ne lit ni la base ni le dossier : tout vient du
 // `ModeleFiche` (pur). Reproduit les maquettes S02 / S03 validées par Will.
 // Qualité d'impression : tout est VECTORIEL (polices incorporées, logo en chemins, QR en rectangles), UNE page.
-// Deux sorties (SPEC-IMPRESSION-VISTAPRINT) : « imprimeur » = A4 + fond perdu de 3 mm sur les quatre côtés
-// (216 × 303 mm : fonds, bandes et halos vont jusqu'au bord de la page, le contenu reste à 8 mm du bord) ;
+// Deux sorties (SPEC-IMPRESSION-VISTAPRINT) : « imprimeur » = A4 + fond perdu de 1,5 mm sur les quatre côtés
+// (213 × 300 mm : fonds, bandes et halos vont jusqu'au bord de la page, le contenu reste à 8 mm du bord) ;
 // « bureau » = A4 exact, 210 × 297 mm, sans fond perdu. Palette « impression » (oranges plus mats) : ce PDF
 // seulement. Limite connue : react-pdf sort du RVB ; la conversion en CMJN est faite par l'imprimeur.
 
@@ -64,9 +64,9 @@ export const PT = 72 / 25.4;
 export const mm = (v: number): number => v * PT;
 
 /** Fond perdu (mm) de la sortie « imprimeur », sur les quatre côtés ; zone de sécurité (mm) en dedans. */
-export const FP = 3;
-export const SECU = 5;
-/** Le bord du contenu, depuis le bord de la PAGE de la sortie « imprimeur » : FP + SECU = 8 mm. */
+export const FP = 1.5;
+export const SECU = 4;
+/** Le bord du contenu, depuis le bord de la PAGE de la sortie « imprimeur » : FP + SECU = 5,5 mm. */
 export const BORD_IMPRIMEUR = FP + SECU;
 
 export type Sortie = "imprimeur" | "bureau";
@@ -76,13 +76,13 @@ export const SORTIES: readonly Sortie[] = ["imprimeur", "bureau"];
 export const TAILLE_FICHE: [number, number] = [595.28, 841.89];
 export const L = 210; // mm
 export const H = 297; // mm
-/** A4 + 3 mm de fond perdu de chaque côté : 216 × 303 mm (sortie « imprimeur »). */
+/** A4 + 1,5 mm de fond perdu de chaque côté : 213 × 300 mm (sortie « imprimeur »). */
 export const PAGE_A4_MM = { bureau: [L, H], imprimeur: [L + 2 * FP, H + 2 * FP] } as const;
 export const TAILLE_FICHE_IMPRIMEUR: [number, number] = [
   (PAGE_A4_MM.imprimeur[0] * 72) / 25.4,
   (PAGE_A4_MM.imprimeur[1] * 72) / 25.4,
 ];
-/** A5 fini 148 × 210 mm ; avec 3 mm de fond perdu : 154 × 216 mm (S10, « pack de départ » ×50). */
+/** A5 fini 148 × 210 mm ; avec 1,5 mm de fond perdu : 151 × 213 mm (S10, « pack de départ » ×50). */
 export const L5 = 148; // mm
 export const H5 = 210; // mm
 export const PAGE_A5_MM = { bureau: [L5, H5], imprimeur: [L5 + 2 * FP, H5 + 2 * FP] } as const;
@@ -93,7 +93,7 @@ export const TAILLE_FICHE_A5_IMPRIMEUR: [number, number] = [
 ];
 // Le fond perdu de la sortie en cours (0 pour « bureau ») est passé en PROP `fp` à chaque bloc qui va jusqu'au
 // bord : pas de contexte React, ce module serveur n'est pas un composant client.
-export const MARGE = 14; // mm, depuis le bord FINI (donc ≥ 8 mm du bord de la page dans les deux sorties)
+export const MARGE = 14; // mm, depuis le bord FINI (donc ≥ 12,5 mm du bord de la page)
 /** Palette d'impression de l'identité : le code du PDF, jamais celui de l'écran. */
 export const C = Object.fromEntries(
   Object.entries(IDENTITE_FICHE).map(([k, v]) => [k, versImpression(v)]),
@@ -1614,6 +1614,69 @@ export const HAUTEUR_CONTACT = 47; // mm
 /** Hauteur du pied, bord FINI (le fond perdu s'y ajoute) : deux lignes de 9 pt, ≥ 5 mm sous la dernière. */
 export const HAUTEUR_PIED = 16; // mm
 
+/**
+ * Le bloc contact en VERSION CLIENT (sans apporteur) : MÊME hauteur et même fond que le bloc de la personne,
+ * mais aucun nom, téléphone, e-mail, mention ni QR : seulement la marque. Choisi par `m.sansApporteur`.
+ */
+export function ContactAxion({
+  fp,
+  l = L,
+  marge = MARGE,
+  hauteur,
+  fond,
+  disque,
+  idClip = "clipContactAxion",
+}: {
+  fp: number;
+  l?: number;
+  marge?: number;
+  hauteur: number;
+  fond: string;
+  disque: { couleur: string; opacite: number };
+  idClip?: string;
+}) {
+  const W = mm(l + 2 * fp);
+  const HH = mm(hauteur);
+  const style = { fontFamily: F.sans, fontWeight: GRAS, color: C.papier } as const;
+  return (
+    <View style={{ width: W, height: HH }}>
+      <Svg
+        viewBox={`0 0 ${W} ${HH}`}
+        style={{ position: "absolute", left: 0, top: 0, width: W, height: HH }}
+      >
+        <Defs>
+          <ClipPath id={idClip}>
+            <Rect x={0} y={0} width={W} height={HH} />
+          </ClipPath>
+        </Defs>
+        <Rect x={0} y={0} width={W} height={HH} fill={fond} />
+        <Circle
+          cx={W - mm(19) - mm(fp)}
+          cy={mm(11)}
+          r={mm(35)}
+          fill={disque.couleur}
+          fillOpacity={disque.opacite}
+          clipPath={`url(#${idClip})`}
+        />
+      </Svg>
+      <View
+        style={{
+          position: "absolute",
+          left: mm(marge + fp),
+          top: 0,
+          height: HH,
+          width: mm(l - 2 * marge),
+          justifyContent: "center",
+        }}
+      >
+        <Text style={{ ...style, fontSize: 18 }}>Axion-IA.com</Text>
+        <Text style={{ ...style, fontSize: 12, marginTop: mm(1.2) }}>axion-ia.com</Text>
+        <Text style={{ ...style, fontSize: 9, marginTop: mm(1.2) }}>AXION IA SAS</Text>
+      </View>
+    </View>
+  );
+}
+
 export function Contact({
   m,
   t,
@@ -1632,6 +1695,17 @@ export function Contact({
 }) {
   // Sur le fond brique de S02, le titre reste blanc (contraste) ; sur mocha, il prend la couleur de la personne.
   const contactTitre = t.carteStyle !== "etapes" ? C.papier : m.couleurs.contactTitre;
+  if (m.sansApporteur)
+    return (
+      <ContactAxion
+        fp={fp}
+        l={l}
+        marge={marge}
+        hauteur={hauteur}
+        fond={t.contactFond}
+        disque={t.contactDisque}
+      />
+    );
   const W = mm(l + 2 * fp);
   const HH = mm(hauteur);
   const cote = geometrieQr(m.urlQr).cote;
@@ -1809,12 +1883,15 @@ export function Pied({
   l = L,
   hauteur = HAUTEUR_PIED,
   apporteur = false,
+  sansApporteur = false,
 }: {
   t: Theme;
   fp: number;
   l?: number;
   hauteur?: number;
   apporteur?: boolean;
+  /** Version client sans apporteur : la phrase de statut des collaborateurs est retirée. */
+  sansApporteur?: boolean;
 }) {
   const style = { fontFamily: F.sans, fontWeight: GRAS, fontSize: 9, color: C.papier } as const;
   // Document pour l'apporteur seul : ni statut ni « qui fait quoi » (rien n'est remis à un client).
@@ -1844,7 +1921,7 @@ export function Pied({
         paddingHorizontal: mm(l < L ? 5 : 0),
       }}
     >
-      <Text style={centre}>{txt(PHRASE_STATUT)}</Text>
+      {sansApporteur ? null : <Text style={centre}>{txt(PHRASE_STATUT)}</Text>}
       <Text style={centre}>{txt(`${PHRASE_MISSION} · Axion-IA.com · AXION IA SAS`)}</Text>
     </View>
   );

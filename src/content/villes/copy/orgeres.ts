@@ -49,7 +49,7 @@ export const ORGERES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Orgères et sud rennais ?",
-      a: "Oui, Axion-IA.com intervient à Orgères et dans tout le sud de Rennes Métropole (Chartres-de-Bretagne, Bruz, Vern-sur-Seiche, Janzé). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Orgères et dans tout le sud de Rennes Métropole (Chartres-de-Bretagne, Bruz, Vern-sur-Seiche, Janzé). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Orgères ?",
@@ -65,7 +65,7 @@ export const ORGERES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Orgères ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Orgères, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Orgères, comme partout en France.",
     },
   ],
 };

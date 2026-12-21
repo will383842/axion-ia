@@ -20,8 +20,9 @@
 //   - Mount AdminSessionExpiryWarning (mitigation §3.6 — heartbeat 5min).
 // V1 visuel intact ; les ajouts sont passifs jusqu'à la PR 5/6.
 
+import { compterMenu } from "@/features/console-contenus/compteurs";
 import { compterCollaborateursAValider } from "@/server/admin/collaborateurs-nav-counts";
-import { compterDemandesARappeler } from "@/server/admin/demandes-nav-counts";
+import { compterDemandesNav } from "@/server/admin/demandes-nav-counts";
 import {
   AVIS_A_VALIDER_VIDES,
   compterAvisAValider,
@@ -51,6 +52,7 @@ import {
 import type { AdminNotificationItem } from "@/components/admin/ui";
 import { unstable_cache } from "next/cache";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
+import { entreesApporteursV10 } from "@/features/apporteurs-reseau/design-v10/entrees-console-v10";
 import { buildAdminNav, type AdminNavItem } from "@/lib/admin-nav";
 import { AdminCommandPalette } from "./AdminCommandPalette";
 import { getFailedJobsCount } from "@/server/actions/content-gen/jobs";
@@ -254,6 +256,8 @@ function buildNav(
         missions: entreesFormateurs.missions,
       },
       virementsAFaire,
+      // Lot DS-20 : `undefined` tant que la console V10 est éteinte = la barre d'avant.
+      apporteursV10: entreesApporteursV10(),
     }),
   ];
 }
@@ -373,6 +377,8 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
   let staleJobOffersCount = 0;
   // Pastille « Rendez-vous » — seulement pour qui peut voir les appels.
   let rendezVousAFaireCount = 0;
+  // Pastille « Générateur de contenus » : nombre à relire (compteur existant, mis en cache 30 s).
+  let contenusARelireCount = 0;
   // Pastilles du groupe « Apporteurs d'affaires » (fail-soft interne → 0).
   let apporteursCounts: ApporteursNavCounts = APPORTEURS_NAV_VIDES;
   // Pastilles du groupe « Formateurs freelance » (lot F) : rien n'est lu groupe éteint.
@@ -407,6 +413,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       avisNavCounts,
       collaborateursNavAValider,
       demandesNavARappeler,
+      contenusARelire,
     ] = await Promise.all([
       getFailedJobsCount().catch(() => 0),
       prisma.contentGenConfig
@@ -433,7 +440,10 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         : FORMATEURS_NAV_VIDES,
       compterAvisAValider().catch(() => AVIS_A_VALIDER_VIDES),
       compterCollaborateursAValider().catch(() => 0),
-      compterDemandesARappeler(new Date()).catch(() => ({ maintenant: 0, nonRecontactes: 0 })),
+      compterDemandesNav(new Date()).catch(() => ({ maintenant: 0, nonRecontactes: 0 })),
+      compterMenu()
+        .then((c) => c.aRelire)
+        .catch(() => 0),
     ]);
 
     failedJobsCount = failedCount;
@@ -448,6 +458,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     avisCounts = avisNavCounts;
     collaborateursAValider = collaborateursNavAValider;
     demandesARappeler = demandesNavARappeler;
+    contenusARelireCount = contenusARelire;
 
     // Build notification items from DB anomaly alerts.
     for (const row of anomalyRows) {
@@ -584,7 +595,13 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
               </span>
             </span>
           }
-          commandPalette={<AdminCommandPalette adminPrefix={adminPrefix} />}
+          commandPalette={
+            <AdminCommandPalette
+              adminPrefix={adminPrefix}
+              // Lot IMP-17 : « À traiter » dans ⌘K, comme dans le rail (undefined si V10 éteinte).
+              apporteursV10={entreesApporteursV10()}
+            />
+          }
           notifications={
             <AdminNotificationsDropdown items={notificationItems} allHref={`${adminBase}/alerts`} />
           }
@@ -605,6 +622,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
             qualiopiCounts={qualiopiCounts}
             staleJobOffersCount={staleJobOffersCount}
             rendezVousAFaireCount={rendezVousAFaireCount}
+            contenusARelireCount={contenusARelireCount}
             apporteursCounts={apporteursCounts}
             formateursCounts={formateursCounts}
             avisCounts={avisCounts}

@@ -2,13 +2,20 @@
  * [E1b] Sous-page de contact d'un collaborateur : `/fr/equipe/<slug>/contact`.
  *
  * `noindex`, hors plan du site, lue à chaque visite (`force-dynamic`) : l'interrupteur
- * `equipe.contact_page` y prend effet sous 30 s. Éteint, ou fiche non publiée, ou locale ≠ fr : 404.
+ * `equipe.contact_page` y prend effet sous 30 s. Éteint, ou fiche non servie : 307 vers Axion-IA.com (jamais de 404 ;
+ * seule une locale ≠ fr répond 404, jamais vue d'un client).
  * Le formulaire est celui du site ; l'action liée au slug décide seule du rattachement.
  */
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { CIBLE_REPLI, cibleContactActif } from "@/lib/equipe/repli-fiche-regles";
+import {
+  apporteurDeLaFiche,
+  ficheApporteurSollicitable,
+  ficheEnPause,
+} from "@/lib/equipe/repli-fiche";
 import { Container } from "@/components/layout/Container";
 import { AvatarInitiales } from "@/components/equipe/AvatarInitiales";
 import { paletteCarte } from "@/components/equipe/libelle-role";
@@ -19,13 +26,15 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { routing, type Locale } from "@/i18n/routing";
 import { buildProductMetadata, SITE_URL } from "@/lib/seo";
-import { resoudreFicheEquipe } from "@/lib/equipe/collaborateurs";
+import { lireReperesFiche, resoudreFicheEquipe } from "@/lib/equipe/collaborateurs";
+import { promesseInformation } from "@/server/equipe/demandes/promesse";
 import { depuisDeLaFiche } from "@/lib/equipe/contact-fiche";
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { fichePublique } from "@/lib/equipe/regles";
-import { titreFiche } from "@/lib/equipe/reponse-courte";
+import { altPortrait, titreFiche } from "@/lib/equipe/reponse-courte";
+import { metaContactEquipe } from "@/lib/equipe/image-partage";
 import { etapesApres, sousTitreEcrireA } from "@/lib/equipe/ecrire-a";
-import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { submitContactEquipeAction } from "@/features/unified-contact/actions-equipe";
 
 export const dynamic = "force-dynamic";
@@ -43,28 +52,87 @@ interface Contexte {
   accord: "f" | "m" | "n";
   titreComplet: string;
   fiche: FichePublique;
+  /** Page provisoire : le message reste chez Axion-IA.com (textes propres, aucune transmission). */
+  provisoire: boolean;
+  /** Information de la personne promise (interrupteurs allumés, personne non en pause) ; jamais sur une page provisoire. */
+  promesse: boolean;
 }
 
-/** La fiche publiée d'un collaborateur du réseau, ou `null` (interrupteur éteint compris). */
-async function lireContexte(locale: string, slug: string): Promise<Contexte | null> {
-  if (!hasLocale(routing.locales, locale) || locale !== "fr") return null;
-  if (!(await interrupteurEquipeActif("equipe.contact_page"))) return null;
-  const resolu = await resoudreFicheEquipe(slug).catch(() => null);
-  if (!resolu || resolu.type !== "membre") return null;
-  if (resolu.membre.category !== "apporteur") return null;
+/** Information de la personne promise ? Faux au moindre doute (interrupteur éteint, pause, erreur). */
+async function promesseDe(slug: string): Promise<boolean> {
   try {
-    const { fiche } = ficheDepuisMembre(resolu.membre);
-    const publique = fichePublique(fiche);
-    if (!publique || publique.slug !== slug) return null;
-    return {
+    const reperes = await lireReperesFiche(slug);
+    return await promesseInformation(reperes?.memberId);
+  } catch {
+    return false;
+  }
+}
+
+type Lecture = { servir: Contexte } | { vers: string };
+
+/**
+ * La fiche publiée d'un collaborateur du réseau, ou la destination du renvoi (307, jamais de 404 en `fr`).
+ * `null` : locale invalide seulement (jamais vue d'un client).
+ */
+async function lireContexte(locale: string, slug: string): Promise<Lecture | null> {
+  if (!hasLocale(routing.locales, locale) || locale !== "fr") return null;
+  const interrupteur = await interrupteurEquipeActif("equipe.contact_page");
+  const resolu = await resoudreFicheEquipe(slug).catch(() => null);
+  if (resolu?.type === "deplace") return { vers: `/fr/equipe/${resolu.slug}/contact` };
+  // Page provisoire : même formulaire, sans portrait ni fiche complète (avatar à initiales, prénom, département).
+  if (resolu?.type === "provisoire") {
+    if (!interrupteur) return { vers: cibleContactActif(slug) };
+    const f = fichePublique({
       slug,
-      prenom: publique.nom,
-      accord: publique.accord,
-      titreComplet: `Écrire à ${titreFiche(publique)}`,
-      fiche: publique,
+      categorie: "apporteur",
+      prenom: resolu.fiche.prenom,
+      estDirigeantPrincipal: false,
+      accord: "n",
+      fonction: "",
+      reponseQui: "",
+      afficherSurCarte: true,
+      ...(resolu.fiche.ville ? { ville: resolu.fiche.ville } : {}),
+      departement: resolu.fiche.departementCode,
+    });
+    if (!f || f.slug !== slug) return { vers: CIBLE_REPLI };
+    return {
+      servir: {
+        slug,
+        prenom: f.nom,
+        accord: "n",
+        titreComplet: `Écrire à ${f.nom}`,
+        fiche: f,
+        provisoire: true,
+        promesse: false,
+      },
+    };
+  }
+  if (!resolu || resolu.type !== "membre") return { vers: CIBLE_REPLI };
+  if (resolu.membre.category !== "apporteur") return { vers: CIBLE_REPLI };
+  if (!(await ficheApporteurSollicitable(await apporteurDeLaFiche(slug)))) {
+    return { vers: CIBLE_REPLI };
+  }
+  if (await ficheEnPause(slug)) return { vers: CIBLE_REPLI };
+  if (!interrupteur) return { vers: cibleContactActif(slug) };
+  const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
+  try {
+    const { fiche } = ficheDepuisMembre(resolu.membre, { logoPhoto });
+    const publique = fichePublique(fiche);
+    if (!publique || publique.slug !== slug) return { vers: CIBLE_REPLI };
+    const promesse = await promesseDe(slug);
+    return {
+      servir: {
+        slug,
+        promesse,
+        prenom: publique.nom,
+        accord: publique.accord,
+        titreComplet: `Écrire à ${titreFiche(publique)}`,
+        fiche: publique,
+        provisoire: false,
+      },
     };
   } catch {
-    return null;
+    return { vers: CIBLE_REPLI };
   }
 }
 
@@ -75,8 +143,9 @@ function titreDe(c: Contexte): string {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
-  const c = await lireContexte(locale, slug);
-  if (!c) return { robots: { index: false, follow: false } };
+  const lecture = await lireContexte(locale, slug);
+  if (!lecture || !("servir" in lecture)) return { robots: { index: false, follow: false } };
+  const c = lecture.servir;
   const meta = await buildProductMetadata({
     locale: "fr",
     path: `/equipe/${slug}`,
@@ -84,7 +153,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: `Écrivez à ${c.prenom} : votre message arrive chez Axion-IA.com, qui vous répond.`,
     alternates: { fr: `/equipe/${slug}` },
   });
-  return { ...meta, title: { absolute: titreDe(c) }, robots: { index: false, follow: true } };
+  // Canonical et og:url vers /contact elle-même, image de partage = celle de la fiche (cf. `metaContactEquipe`).
+  return {
+    ...metaContactEquipe(meta, {
+      slug,
+      photoSrc: c.fiche.photo?.src,
+      alt: altPortrait(c.fiche),
+    }),
+    title: { absolute: titreDe(c) },
+    robots: { index: false, follow: true },
+  };
 }
 
 /**
@@ -126,8 +204,10 @@ function PortraitRappel({ fiche }: { fiche: FichePublique }) {
 
 export default async function SousPageContactCollaborateur({ params }: Props) {
   const { locale, slug } = await params;
-  const c = await lireContexte(locale, slug);
-  if (!c) notFound();
+  const lecture = await lireContexte(locale, slug);
+  if (!lecture) notFound(); // locale ≠ fr seulement
+  if (!("servir" in lecture)) redirect(lecture.vers);
+  const c = lecture.servir;
   setRequestLocale(locale as Locale);
 
   return (
@@ -152,14 +232,16 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
       </Container>
       <Container className="max-w-2xl py-10 sm:py-14">
         <h1
-          className="text-fg text-3xl leading-tight font-medium tracking-tight sm:text-4xl"
+          className={`text-fg text-3xl leading-tight font-medium tracking-tight sm:text-4xl ${c.provisoire ? "mb-8" : ""}`}
           style={{ fontFamily: "var(--font-serif)" }}
         >
           Écrire à {c.prenom}
         </h1>
-        <p className="text-fg-soft mt-3 mb-8 text-base leading-relaxed">
-          {sousTitreEcrireA(c.prenom, c.accord)}
-        </p>
+        {c.provisoire ? null : (
+          <p className="text-fg-soft mt-3 mb-8 text-base leading-relaxed">
+            {sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}
+          </p>
+        )}
         <ol
           aria-label="Mise en relation"
           data-palette={paletteCarte(c.fiche)}
@@ -187,11 +269,19 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
             Revenir à la page de {c.prenom}
           </Link>
         </p>
+        {c.provisoire ? (
+          // Page provisoire : le sous-titre est posé juste au-dessus des champs, en taille normale (texte validé le 16/12/2026).
+          <p className="text-fg mb-4 text-base leading-relaxed">
+            {sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}
+          </p>
+        ) : null}
         <FormulaireEcrireA
           action={submitContactEquipeAction.bind(null, slug)}
           prenom={c.prenom}
           accord={c.accord}
+          promesse={c.promesse}
           depuisAppel={depuisDeLaFiche(slug, true)}
+          provisoire={c.provisoire}
         />
         <section aria-labelledby="ensuite" className="bg-sand mt-10 rounded-3xl p-5">
           <h2
@@ -202,7 +292,7 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
             Ce qui se passe ensuite
           </h2>
           <ol className="text-fg-soft mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed">
-            {etapesApres(c.prenom, c.accord).map((e) => (
+            {etapesApres(c.prenom, c.accord, c.promesse, c.provisoire).map((e) => (
               <li key={e}>{e}</li>
             ))}
           </ol>

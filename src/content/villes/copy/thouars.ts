@@ -49,7 +49,7 @@ export const THOUARS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Thouars et dans le Thouarsais ?",
-      a: "Oui, Axion-IA.com intervient à Thouars et dans tout le Thouarsais (Airvault, Loudun, Saint-Varent). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Thouars et dans tout le Thouarsais (Airvault, Loudun, Saint-Varent). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les PME industrielles de Thouars ?",
@@ -65,7 +65,7 @@ export const THOUARS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Thouars ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos usines, ateliers ou commerces de Thouars.",
+      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans vos usines, ateliers ou commerces de Thouars.",
     },
   ],
 };

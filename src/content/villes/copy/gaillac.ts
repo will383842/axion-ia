@@ -49,7 +49,7 @@ export const GAILLAC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Gaillac et dans le vignoble tarnais ?",
-      a: "Oui, Axion-IA.com intervient à Gaillac et dans tout le Gaillacois (Lisle-sur-Tarn, Rabastens, Cordes-sur-Ciel, Cahuzac-sur-Vère). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Gaillac et dans tout le Gaillacois (Lisle-sur-Tarn, Rabastens, Cordes-sur-Ciel, Cahuzac-sur-Vère). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE viticole à Gaillac ?",

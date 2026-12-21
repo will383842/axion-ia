@@ -43,6 +43,7 @@ import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { reservationSuffitActive } from "./interrupteur-reservation-suffit";
 import { optionsFenetre, versReservationProvisoire } from "./regle-attribution";
 import { lireFenetrePage, lireFenetrePageDuRendezVous, type DbFenetre } from "./fenetre-page";
+import { lireReceptionAppel, type DbReceptionAppel } from "./reception-appel";
 import {
   type MotifRendezVousRefuse,
   finDeProtectionRendezVous,
@@ -377,6 +378,8 @@ export async function validerParRendezVous(
             e.rendezVousCle,
             tx as unknown as DbFenetre,
           ),
+          // Présentation née d'un contact `appel_v4` déclaré à temps : la prise compte dès la réception de la demande.
+          receptionDemandeAppel: await lireReceptionAppel(p.id, tx as unknown as DbReceptionAppel),
           maintenant,
         });
         if (!recevable.ok) throw new Refus(MESSAGES_MOTIF[recevable.motif]);
@@ -703,7 +706,7 @@ export async function ecarterProposition(
     if (r.count !== 1) return { ok: false, message: "Cette proposition a déjà été traitée." };
     // Hors transaction : l'e-mail à l'apporteur est enfilé après l'écartement acté.
     if (presentationId) {
-      const notifie = await annoncerPropositionEcarte(presentationId, motifNettoye);
+      const notifie = await annoncerPropositionEcarte(presentationId, motifNettoye, id);
       if (notifie)
         await prisma.propositionRendezVousPresentation.updateMany({
           where: { id },

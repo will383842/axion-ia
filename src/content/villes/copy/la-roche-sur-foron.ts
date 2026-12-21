@@ -49,7 +49,7 @@ export const LA_ROCHE_SUR_FORON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a La Roche-sur-Foron et dans le Pays Rochois ?",
-      a: "Oui, Axion-IA.com intervient a La Roche-sur-Foron et dans tout le Pays Rochois (Reignier-Esery, Saint-Pierre-en-Faucigny, Bonneville). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a La Roche-sur-Foron et dans tout le Pays Rochois (Reignier-Esery, Saint-Pierre-en-Faucigny, Bonneville). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les agriculteurs et eleveurs du Pays Rochois ?",

@@ -198,11 +198,11 @@ describe("cohérence des chiffres de l'affiche avec les constantes", () => {
     );
   });
 
-  it("délai du rapport, délai de déduction et seuil de déduction : ceux des constantes", () => {
+  it("aucun délai de rapport ; délai de déduction et seuil de déduction : ceux des constantes", () => {
     expect(DELAI_RAPPORT_JOURS_OUVRES).toBe(10);
     expect(DELAI_DEDUCTION_JOURS).toBe(60);
     expect(SEUIL_DEVIS_DEDUCTION_EUR).toBe(5000);
-    expect(tout).toContain(`${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
+    expect(tout).not.toContain(`${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
     expect(tout).toContain(`${DELAI_DEDUCTION_JOURS} jours`);
     expect(tout).toContain(
       `${norme(formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr", { compact: true }))} HT`,

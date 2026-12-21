@@ -49,7 +49,7 @@ export const CHATILLON_SUR_CHALARONNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Châtillon-sur-Chalaronne et Dombes ?",
-      a: "Oui, Axion-IA.com intervient à Châtillon-sur-Chalaronne et toute la Dombes (Villars-les-Dombes, Marlieux, Saint-André-de-Corcy). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Châtillon-sur-Chalaronne et toute la Dombes (Villars-les-Dombes, Marlieux, Saint-André-de-Corcy). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les pisciculteurs Dombes ?",
@@ -65,7 +65,7 @@ export const CHATILLON_SUR_CHALARONNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Châtillon-sur-Chalaronne ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Châtillon-sur-Chalaronne, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Châtillon-sur-Chalaronne, comme partout en France.",
     },
   ],
 };

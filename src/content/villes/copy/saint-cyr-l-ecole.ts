@@ -232,7 +232,7 @@ export const SAINT_CYR_L_ECOLE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention Axion-IA.com à Saint-Cyr-l'École ?",
-      a: "Williams intervient à Saint-Cyr-l'École sous 5 à 10 jours ouvrés après validation, sur place ou à distance, comme partout en France.",
+      a: "Williams intervient à Saint-Cyr-l'École sous 5 à 10 jours ouvrés après validation, dans vos locaux, comme partout en France.",
     },
     {
       q: "Intervenez-vous dans les communes proches de Saint-Cyr-l'École ?",

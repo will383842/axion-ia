@@ -30,8 +30,8 @@ export const LE_PRE_SAINT_GERVAIS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA au Pré-Saint-Gervais : diagnostic adapté aux TPE commerçantes, artisans, professions libérales et PME de services de cette commune dense de première couronne. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA au Pré-Saint-Gervais : diagnostic adapté aux TPE commerçantes, artisans, professions libérales et PME de services de cette commune dense de première couronne. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA au Pré-Saint-Gervais : diagnostic adapté aux TPE commerçantes, artisans, professions libérales et PME de services de cette commune dense de première couronne. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA au Pré-Saint-Gervais : diagnostic adapté aux TPE commerçantes, artisans, professions libérales et PME de services de cette commune dense de première couronne. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site au Pré-Saint-Gervais : formations pratiques dans votre commerce, atelier ou bureau. Équipes terrain et back-office repartent autonomes sur outils IA configurés métier.",
@@ -49,7 +49,7 @@ export const LE_PRE_SAINT_GERVAIS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il au Pré-Saint-Gervais et dans l'est parisien ?",
-      a: "Oui, Axion-IA.com intervient au Pré-Saint-Gervais et dans toute la première couronne est (Les Lilas, Pantin, Romainville, Bagnolet, Bobigny). Axion IA intervient partout en France, sur site ou à distance.",
+      a: "Oui, Axion-IA.com intervient au Pré-Saint-Gervais et dans toute la première couronne est (Les Lilas, Pantin, Romainville, Bagnolet, Bobigny). Axion IA intervient partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA au Pré-Saint-Gervais ?",
@@ -65,7 +65,7 @@ export const LE_PRE_SAINT_GERVAIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission au Pré-Saint-Gervais ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur vos cas métier réels, équipes autonomes en fin de journée.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur vos cas métier réels, équipes autonomes en fin de journée.",
     },
   ],
 };

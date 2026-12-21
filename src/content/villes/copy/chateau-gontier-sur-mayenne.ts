@@ -49,7 +49,7 @@ export const CHATEAU_GONTIER_SUR_MAYENNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Château-Gontier-sur-Mayenne et dans le sud-Mayenne ?",
-      a: "Oui, Axion-IA.com intervient à Château-Gontier-sur-Mayenne et dans tout le sud-Mayenne (Cossé-le-Vivien, Craon, Grez-en-Bouère). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Château-Gontier-sur-Mayenne et dans tout le sud-Mayenne (Cossé-le-Vivien, Craon, Grez-en-Bouère). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires et éleveurs du sud-Mayenne ?",

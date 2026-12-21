@@ -10,6 +10,7 @@ import { TYPES_PLANCHER_MOTS } from "../../quality/barrieres-publication";
 import { compterMots, estExterne, liens, nettoyer, texteDe, titres } from "../html";
 import type { ContenuPorte, ContextePorte, ResultatBrut } from "../types";
 import type { ReglagesPorte } from "../reglages";
+import { controlerHabillage } from "./habillage";
 
 const OK: ResultatBrut = { statut: "ok", raison: null, preuves: [] };
 
@@ -42,7 +43,12 @@ export function evaluerB11(c: ContenuPorte, x: ContextePorte, r: ReglagesPorte):
     );
   }
 
-  const h2 = titres(html).filter((t) => t.niveau === 2).length;
+  // Le H2 « Sources » est posé d'office en fin d'article (appendSourcesSection) : hors limite.
+  // Seul le DERNIER H2 peut en bénéficier : un « Sources » placé ailleurs (ou répété) compte.
+  const tousH2 = titres(html).filter((t) => t.niveau === 2);
+  const dernier = tousH2[tousH2.length - 1];
+  const h2 =
+    dernier && dernier.texte.trim().toLowerCase() === "sources" ? tousH2.length - 1 : tousH2.length;
   preuves.push(`${h2} H2`);
   if (h2 < r.h2Min || h2 > r.h2Max) {
     raisons.push(`Il faut de ${r.h2Min} à ${r.h2Max} titres H2 (il y en a ${h2}).`);
@@ -63,6 +69,9 @@ export function evaluerB11(c: ContenuPorte, x: ContextePorte, r: ReglagesPorte):
     if (kt < r.motsMinPointCle)
       raisons.push(`Point clé absent ou de moins de ${r.motsMinPointCle} mots.`);
   }
+
+  // Liste de contrôle avant publication (audit § 6) : titre, méta, réponse directe, Markdown.
+  raisons.push(...controlerHabillage(c));
 
   return raisons.length === 0
     ? { ...OK, preuves }

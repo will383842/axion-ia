@@ -68,8 +68,11 @@ describe("UnifiedContactForm — props [E1b]", () => {
     expect(
       screen.getByText("14 chiffres. Sans SIRET, indiquez simplement le nom de votre entreprise."),
     ).toBeTruthy();
-    const case_ = screen.getByLabelText("Je souhaite, si possible, être rappelé par Marie");
+    const case_ = screen.getByLabelText(
+      "J'accepte d'être rappelé(e) par Marie ou par Axion-IA.com au sujet de cette demande.",
+    );
     expect(case_.getAttribute("type")).toBe("checkbox");
+    expect((case_ as HTMLInputElement).checked).toBe(false);
     expect(case_.getAttribute("name")).toBe("rappelSouhaite");
   });
 
@@ -112,7 +115,7 @@ describe("UnifiedContactForm — props [E1b]", () => {
     );
     remplir();
     fireEvent.change(screen.getByLabelText(/SIRET/), { target: { value: "12345678901234" } });
-    fireEvent.click(screen.getByLabelText(/être rappelé par Marie/));
+    fireEvent.click(screen.getByLabelText(/J'accepte d'être rappelé\(e\) par Marie/));
     fireEvent.submit(document.querySelector("form") as HTMLFormElement);
     await waitFor(() => expect(screen.getByText("Message bien reçu.")).toBeTruthy());
     expect(screen.getByText(phrase)).toBeTruthy();

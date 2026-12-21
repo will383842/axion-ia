@@ -17,13 +17,14 @@
  *     rendu par le point final (mode « réel », bloquant).
  */
 
-import { extractClaims, MAX_CLAIMS_PER_ARTICLE } from "../fact-check/claims-extractor";
+import { couvertureFaits } from "../fact-check/couverture-faits";
 import {
   factCheckClaudeActif,
   factCheckClaudePasse,
 } from "../fact-check/fact-check-claude-drapeau";
 import type { IssuePointFinal } from "../porte-qualite/point-final";
 import { relectureExigeeParOrigine } from "../quality/relecture-obligatoire";
+import { estEssaiPlan2027 } from "./marqueur-essai";
 
 export const DRAPEAU_PUBLICATION_AUTO_PLAN_365 = "CONTENT_PLAN_365_PUBLICATION_AUTO";
 
@@ -34,11 +35,12 @@ export function publicationAutoPlan365Allumee(env: Env): boolean {
 }
 
 export type RefusPublicationAuto =
+  | "essai_plan_2027"
   | "pas_plan_365"
+  | "plan_eteint"
   | "reglage_eteint"
   | "fact_check_eteint"
   | "fact_check_absent"
-  | "fact_check_rien_verifie"
   | "fact_check_tronque"
   | "porte_eteinte"
   | "porte_non_publiable"
@@ -54,6 +56,15 @@ const refuse = (refus: RefusPublicationAuto): DecisionPublicationAuto => ({
   refus,
 });
 const OK: DecisionPublicationAuto = { autorise: true, refus: null };
+
+/**
+ * Éteindre le plan arrête aussi sa publication automatique : l'appelant lit l'état du plan
+ * (variable d'environnement ET interrupteur de la console ; lecture en échec = éteint) et le
+ * passe ici. Éteint = NON, le contenu retourne en relecture humaine.
+ */
+export function verifierPlanAllume(planAllume: boolean): DecisionPublicationAuto {
+  return planAllume ? OK : refuse("plan_eteint");
+}
 
 /** Texte soumis à la vérification des faits par le worker de génération (mêmes champs, même ordre). */
 export function texteVerifie(output: unknown): string {
@@ -83,15 +94,17 @@ export function verifierConditionsAvantPorte(args: {
   readonly output: unknown;
   readonly env: Env;
 }): DecisionPublicationAuto {
+  // L'article de test du plan 2027 reste un brouillon : jamais de publication automatique.
+  if (estEssaiPlan2027(args.inputPayload)) return refuse("essai_plan_2027");
   if (!relectureExigeeParOrigine(args.inputPayload)) return refuse("pas_plan_365");
   if (!publicationAutoPlan365Allumee(args.env)) return refuse("reglage_eteint");
   if (!factCheckClaudeActif(args.contentType, args.env)) return refuse("fact_check_eteint");
   if (!factCheckClaudePasse(args.output)) return refuse("fact_check_absent");
-  // Le marqueur dit « aucune réserve », pas « quelque chose a été vérifié » : sans affirmation
-  // extraite, rien n'a été vérifié ; au plafond de l'extracteur, la suite du texte ne l'a pas été.
-  const nb = extractClaims(texteVerifie(args.output)).length;
-  if (nb === 0) return refuse("fact_check_rien_verifie");
-  if (nb >= MAX_CLAIMS_PER_ARTICLE) return refuse("fact_check_tronque");
+  // Le marqueur dit « aucune réserve » : zéro affirmation = rien à vérifier, pas un refus ; au-delà
+  // du plafond de l'extracteur, la vérification par lots doit avoir couvert TOUT le texte.
+  if (!couvertureFaits(args.output, texteVerifie(args.output)).couvert) {
+    return refuse("fact_check_tronque");
+  }
   return OK;
 }
 

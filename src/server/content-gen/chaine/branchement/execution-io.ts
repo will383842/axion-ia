@@ -18,22 +18,32 @@
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { readContentGenConfigDirect } from "../../config-store";
-import { PLAN_365 } from "../../plan-365/donnees";
+import { PLAN_COMPLET } from "../../plan-365/plan-complet";
 import { debutJourParis, jourParis } from "../../plan-365/plan-365";
 import type { SujetPlan365 } from "../../plan-365/types";
 import { logStep } from "../../shared/generation-log";
 import type { CodeRefus } from "../codes-refus";
-import { CLE_REGLAGE_CHAINE, lireReglageChaine } from "../journee";
+import {
+  CLE_REGLAGE_CHAINE,
+  CONTENUS_API_PAR_JOUR_DEFAUT,
+  contenusApiParJour,
+  lireReglageChaine,
+} from "../journee";
 import { lancerContenu, type IssueContenu } from "../orchestrateur";
 import { PLAFOND_COUT_CONTENU_USD, type RoleChaine } from "../roles/commun";
 import { chaineAllumee, ChaineEteinteError } from "../roles/interrupteur";
 import { besoinDepuisSujetPlan365, sortieDepuisContenu } from "./adaptateurs";
 import { ROLES_VOIE_API } from "./selection";
-import { creerPortsChaine, estUrlStub } from "./ports-io";
+import {
+  MESSAGE_CARTE_INDISPONIBLE,
+  NB_REPORTS_CARTE_MAX,
+  creerPortsChaine,
+  estUrlStub,
+} from "./ports-io";
 import type { SortieGeneratorChaine } from "./adaptateurs";
 
-/** Décision du propriétaire (Q3) : 2 contenus par jour au plus par la voie API. */
-export const CONTENUS_API_PAR_JOUR_MAX = 2;
+/** Défaut (décision Q3) : 2 contenus par jour par la voie API ; réglable (`contenusApiParJour`). */
+export const CONTENUS_API_PAR_JOUR_MAX = CONTENUS_API_PAR_JOUR_DEFAUT;
 
 /**
  * Place du jour : un seul script Redis (donc atomique) — le job qui a déjà sa place la garde, sinon
@@ -63,6 +73,8 @@ export type IssueChaineJob =
       readonly issue: "reporte" | "en_attente" | "a_trancher";
       readonly detail: string;
       readonly coutUsd: number;
+      /** Report « carte indisponible » : rang du report (1, 2…), écrit dans le message du job. */
+      readonly reportsCarte?: number;
     }
   | { readonly issue: "deja_traite"; readonly etat: string };
 
@@ -77,7 +89,7 @@ export const ISSUES_TERMINALES: ReadonlyArray<string> = ["a_relire", "abandonne"
  */
 export function sujetDepuisCharge(
   inputPayload: unknown,
-  plan: ReadonlyArray<SujetPlan365> = PLAN_365,
+  plan: ReadonlyArray<SujetPlan365> = PLAN_COMPLET,
 ): SujetPlan365 | null {
   if (typeof inputPayload !== "object" || inputPayload === null) return null;
   const p = (inputPayload as Record<string, unknown>)["plan365"];
@@ -86,8 +98,28 @@ export function sujetDepuisCharge(
   if (typeof id !== "string" || id.trim() === "") return null;
   const sujet = plan.find((s) => s.id === id.trim());
   if (!sujet) return null;
-  if (typeof motCle === "string" && motCle.trim() !== "" && motCle !== sujet.motCle) return null;
+  // Deux formes acceptées : la nouvelle (`motCle` du plan) et l'ancienne, d'avant #3948, où le
+  // mot-clé du job était la question/le titre. Les jobs et dépôts déjà créés restent lisibles.
+  if (
+    typeof motCle === "string" &&
+    motCle.trim() !== "" &&
+    motCle.trim() !== sujet.motCle &&
+    motCle.trim() !== sujet.question
+  ) {
+    return null;
+  }
   return sujet;
+}
+
+/** Plafond du jour de la voie API : réglage console, sinon 2. Illisible ou en panne = 2 (jamais plus). */
+export async function lirePlafondApiParJour(): Promise<number> {
+  try {
+    return contenusApiParJour(
+      lireReglageChaine(await readContentGenConfigDirect<unknown>(CLE_REGLAGE_CHAINE, null)),
+    );
+  } catch {
+    return CONTENUS_API_PAR_JOUR_DEFAUT;
+  }
 }
 
 /** Réglage de la console (`chaine_editoriale`) : éteint par défaut, illisible = éteint. */
@@ -126,6 +158,17 @@ export interface DependancesFacade {
     contentType: string,
   ) => Promise<IssueContenu>;
   readonly maintenant: () => Date;
+  /** Reports consécutifs « carte indisponible » déjà écrits sur le job (0 si aucun). */
+  readonly lireReportsCarte: (jobId: string) => Promise<number>;
+}
+
+const MARQUE_REPORT_CARTE = /\[report (\d+)\/\d+\]/;
+
+/** Rang du dernier report « carte indisponible » lu dans le message du job ; 0 si c'est une autre cause. */
+export function reportsCarteDepuisMessage(errorMessage: string | null | undefined): number {
+  if (!errorMessage?.startsWith("chaine_reportee: " + MESSAGE_CARTE_INDISPONIBLE)) return 0;
+  const m = MARQUE_REPORT_CARTE.exec(errorMessage);
+  return m ? Number(m[1]) : 0;
 }
 
 const ROLES_API: ReadonlyArray<string> = ROLES_VOIE_API;
@@ -147,7 +190,7 @@ export const dependancesReelles: DependancesFacade = {
         1,
         cle,
         jobId,
-        String(CONTENUS_API_PAR_JOUR_MAX),
+        String(await lirePlafondApiParJour()),
         String(3 * 86_400),
       );
       return Number(r) === 1;
@@ -192,6 +235,15 @@ export const dependancesReelles: DependancesFacade = {
       await creerPortsChaine(jobId, contentType),
     ),
   maintenant: () => new Date(),
+  lireReportsCarte: async (jobId) =>
+    reportsCarteDepuisMessage(
+      (
+        await prisma.contentGenJob.findUnique({
+          where: { id: jobId },
+          select: { errorMessage: true },
+        })
+      )?.errorMessage,
+    ),
 };
 
 /**
@@ -213,7 +265,7 @@ export async function produireParChaine(
   if (!(await deps.prendrePlaceDuJour(e.jobId))) {
     return {
       issue: "reporte",
-      detail: `limite de ${CONTENUS_API_PAR_JOUR_MAX} contenus par jour par la voie API atteinte`,
+      detail: "limite de contenus par jour par la voie API atteinte",
       coutUsd: 0,
     };
   }
@@ -224,7 +276,23 @@ export async function produireParChaine(
     issue = await deps.lancer(e.sujet, e.jobId, e.contentType);
   } catch (err) {
     if (err instanceof ChaineEteinteError) {
-      return { issue: "reporte", detail: "chaîne éteinte ou plafond du blog Claude", coutUsd: 0 };
+      // Le message de l'erreur est repris tel quel (ex. « carte des requêtes indisponible »).
+      // Note : la place du jour prise plus haut n'est PAS rendue. Le job reporté (BullMQ) la garde
+      // à la reprise (« un job qui a déjà sa place la garde ») ; elle n'est perdue que s'il ne
+      // reprend jamais le même jour, ce qui coûte au plus un contenu de ce jour-là.
+      if (err.message === MESSAGE_CARTE_INDISPONIBLE) {
+        // Une carte vide reportait le job sans fin, chaque jour : au-delà du plafond, un humain tranche.
+        const rang = (await deps.lireReportsCarte(e.jobId).catch(() => 0)) + 1;
+        if (rang >= NB_REPORTS_CARTE_MAX) {
+          return {
+            issue: "a_trancher",
+            detail: `${err.message} : ${rang} reports consécutifs`,
+            coutUsd: 0,
+          };
+        }
+        return { issue: "reporte", detail: err.message, coutUsd: 0, reportsCarte: rang };
+      }
+      return { issue: "reporte", detail: err.message, coutUsd: 0 };
     }
     throw err;
   }
@@ -248,7 +316,7 @@ export async function produireParChaine(
     case "reporte":
       return {
         issue: "reporte",
-        detail: "plafond du jour ou coupe-circuit",
+        detail: issue.detail ?? "plafond du jour ou coupe-circuit",
         coutUsd: issue.coutUsd,
       };
     case "en_attente":
@@ -265,6 +333,14 @@ export function prochainMatinParis(maintenant: Date, etalementMinutes = 0): Date
   return new Date(demain.getTime() + 7 * 3_600_000 + Math.max(0, etalementMinutes) * 60_000);
 }
 
+function ouProprietaire(jobId: string, jeton?: Date | null) {
+  return {
+    id: jobId,
+    status: { not: "cancelled" as const },
+    ...(jeton !== undefined ? { startedAt: jeton } : {}),
+  };
+}
+
 /**
  * Écrit la fin d'un job dont la chaîne n'a pas rendu d'article à relire (§ 3.4). Le worker libère
  * ensuite le verrou du mot-clé et s'arrête. `a_relire` et `deja_traite` ne passent pas ici.
@@ -277,29 +353,36 @@ export async function terminerJobChaine(
   jobId: string,
   r: Exclude<IssueChaineJob, { issue: "a_relire" | "deja_traite" }>,
   debutMs: number,
-): Promise<void> {
+  jeton?: Date | null,
+): Promise<boolean> {
+  // Écritures conditionnelles : un job annulé (ou relancé : `startedAt` ≠ jeton) n'est jamais
+  // réécrit, et rien n'est alors journalisé.
+  const ou = ouProprietaire(jobId, jeton);
   const chaine = {
     version: 1,
     issue: r.issue,
     coutUsd: r.coutUsd,
     ...(r.issue === "abandonne" ? { code: r.code } : { detail: r.detail }),
   };
+  let ecrit: { count: number };
   const commun = { completedAt: new Date(), durationMs: Date.now() - debutMs, costUsd: r.coutUsd };
   if (r.issue === "reporte") {
     // Le job REPASSE `queued` : le worker le reporte au lendemain matin par BullMQ (DelayedError,
     // aucun essai consommé). Aucune issue écrite dans `outputJsonRaw` : la reprise repart des
     // points de reprise (brief et faits), sans rien repayer.
-    await prisma.contentGenJob.update({
-      where: { id: jobId },
+    ecrit = await prisma.contentGenJob.updateMany({
+      where: ou,
       data: {
         status: "queued",
         completedAt: null,
-        errorMessage: `chaine_reportee: ${r.detail}`.slice(0, 1000),
+        errorMessage: `chaine_reportee: ${r.detail}${
+          r.reportsCarte ? ` [report ${r.reportsCarte}/${NB_REPORTS_CARTE_MAX}]` : ""
+        }`.slice(0, 1000),
       },
     });
   } else if (r.issue === "abandonne") {
-    await prisma.contentGenJob.update({
-      where: { id: jobId },
+    ecrit = await prisma.contentGenJob.updateMany({
+      where: ou,
       data: {
         ...commun,
         status: "cancelled",
@@ -308,8 +391,8 @@ export async function terminerJobChaine(
       },
     });
   } else {
-    await prisma.contentGenJob.update({
-      where: { id: jobId },
+    ecrit = await prisma.contentGenJob.updateMany({
+      where: ou,
       data: {
         ...commun,
         status: "needs_review",
@@ -318,11 +401,14 @@ export async function terminerJobChaine(
       },
     });
   }
+  // Faux : annulé ou relancé, rien n'a été écrit. L'appelant ne reporte ni ne libère rien à tort.
+  if (ecrit.count === 0) return false;
   // Nombres et codes seulement, jamais de texte de contenu.
   await logStep(jobId, "validation", `chaîne : fin « ${r.issue} »`, {
     cout_usd: r.coutUsd,
     ...(r.issue === "abandonne" ? { code: r.code } : {}),
   }).catch(() => undefined);
+  return true;
 }
 
 /** Vrai quand la chaîne doit traiter CE job : interrupteurs d'environnement, origine, ET réglage console. */
@@ -346,31 +432,36 @@ export async function reprendreEnAvalChaine(
   jobId: string,
   etat: string,
   statutAvant: string,
-): Promise<void> {
+  jeton?: Date | null,
+): Promise<boolean> {
+  const ou = ouProprietaire(jobId, jeton);
   const reprenable = ["failed", "running", "queued", "pending"].includes(statutAvant);
   if (!reprenable) {
-    await prisma.contentGenJob.update({
-      where: { id: jobId },
+    const rendu = await prisma.contentGenJob.updateMany({
+      where: ou,
       data: { status: statutAvant as never },
     });
-    return;
+    return rendu.count > 0;
   }
   if (etat === "a_relire") {
-    await prisma.$transaction([
-      prisma.contentGenJob.update({
-        where: { id: jobId },
+    return prisma.$transaction(async (tx) => {
+      const r = await tx.contentGenJob.updateMany({
+        where: ou,
         data: { status: "needs_review", completedAt: new Date(), errorMessage: null },
-      }),
-      prisma.reviewQueue.upsert({
+      });
+      // Annulé ou relancé : aucune fiche.
+      if (r.count === 0) return false;
+      await tx.reviewQueue.upsert({
         where: { jobId },
         create: { jobId, status: "pending" },
         update: {},
-      }),
-    ]);
-    return;
+      });
+      return true;
+    });
   }
-  await prisma.contentGenJob.update({
-    where: { id: jobId },
+  const fin = await prisma.contentGenJob.updateMany({
+    where: ou,
     data: { status: "cancelled", completedAt: new Date() },
   });
+  return fin.count > 0;
 }

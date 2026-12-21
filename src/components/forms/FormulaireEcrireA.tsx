@@ -24,7 +24,6 @@ import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import type { IssueEquipe } from "@/lib/equipe/reussite-client";
 import {
   mentionTransmission,
-  motRappele,
   scinderNom,
   validerEcrireA,
   type Erreurs,
@@ -44,7 +43,11 @@ interface Props {
   action: (prev: UnifiedContactState, fd: FormData) => Promise<UnifiedContactState>;
   prenom: string;
   accord: AccordPersonne;
+  /** Information de la personne promise : ajoute la précision sous le champ SIRET. */
+  promesse?: boolean;
   depuisAppel: string;
+  /** Page provisoire : le message reste chez Axion-IA.com (mention de transmission adaptée). */
+  provisoire?: boolean;
 }
 
 function Champ({
@@ -83,7 +86,14 @@ function Champ({
   );
 }
 
-export function FormulaireEcrireA({ action, prenom, accord, depuisAppel }: Props) {
+export function FormulaireEcrireA({
+  action,
+  prenom,
+  accord,
+  promesse = false,
+  depuisAppel,
+  provisoire = false,
+}: Props) {
   const [erreurs, setErreurs] = React.useState<Erreurs>({});
   const [envoi, setEnvoi] = React.useState(false);
   const [erreurServeur, setErreurServeur] = React.useState<string | null>(null);
@@ -189,7 +199,7 @@ export function FormulaireEcrireA({ action, prenom, accord, depuisAppel }: Props
         id="ecrire-siret"
         label="SIRET (facultatif)"
         erreur={erreurs.siret}
-        aide="14 chiffres. Pas de SIRET ? Le nom de l'entreprise suffit."
+        aide={`14 chiffres. Pas de SIRET ? Le nom de l'entreprise suffit.${promesse ? ` Avec votre SIRET, ${prenom} peut vous répondre directement.` : ""}`}
       >
         <Input
           id="ecrire-siret"
@@ -237,7 +247,8 @@ export function FormulaireEcrireA({ action, prenom, accord, depuisAppel }: Props
           className="accent-terracotta mt-1 h-5 w-5 shrink-0"
         />
         <span>
-          Je souhaite, si possible, être {motRappele(accord)} par {prenom}
+          J&apos;accepte d&apos;être rappelé(e) par {prenom} ou par Axion-IA.com au sujet de cette
+          demande.
         </span>
       </label>
       <Champ id="ecrire-message" label="Votre message" requis erreur={erreurs.message}>
@@ -273,7 +284,7 @@ export function FormulaireEcrireA({ action, prenom, accord, depuisAppel }: Props
           >
             politique de confidentialité
           </Link>
-          . {mentionTransmission(prenom)}
+          . {mentionTransmission(prenom, provisoire)}
         </label>
       </div>
       {erreurs.consent ? (

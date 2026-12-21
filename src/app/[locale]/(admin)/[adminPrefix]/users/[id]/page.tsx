@@ -2,6 +2,7 @@
 
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
 import { getAdminUserDetailAction } from "@/features/admin-users/actions";
 import { AdminPageShell, AdminPageHeader } from "@/components/admin/ui";
 import { UserActions } from "./UserActions";
@@ -29,6 +30,12 @@ export default async function UserDetailPage({ params }: PageProps) {
   if (!user) notFound();
 
   const isSelf = id === session.user.id;
+  const superAdminsActifs =
+    user.role === "super_admin" && user.status === "active"
+      ? await prisma.adminUser.count({ where: { role: "super_admin", status: "active" } })
+      : 0;
+  const dernierSuperAdmin =
+    user.role === "super_admin" && user.status === "active" && superAdminsActifs <= 1;
   const canManage = callerRole === "super_admin" || callerRole === "admin";
   const isSuperAdmin = callerRole === "super_admin";
 
@@ -102,6 +109,8 @@ export default async function UserDetailPage({ params }: PageProps) {
               currentStatus={user.status}
               twoFactorEnabled={user.twoFactorEnabled}
               isSuperAdmin={isSuperAdmin}
+              cibleSuperAdmin={user.role === "super_admin"}
+              dernierSuperAdmin={dernierSuperAdmin}
             />
           </div>
         )}

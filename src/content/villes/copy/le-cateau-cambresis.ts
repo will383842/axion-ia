@@ -49,7 +49,7 @@ export const LE_CATEAU_CAMBRESIS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il au Cateau-Cambrésis et Cambrésis ?",
-      a: "Oui, Axion-IA.com intervient au Cateau-Cambrésis et tout le Cambrésis (Cambrai, Caudry, Solesmes, Le Quesnoy proche). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient au Cateau-Cambrésis et tout le Cambrésis (Cambrai, Caudry, Solesmes, Le Quesnoy proche). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les TPE artisans BTP catésiens ?",
@@ -65,7 +65,7 @@ export const LE_CATEAU_CAMBRESIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com au Cateau-Cambrésis ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

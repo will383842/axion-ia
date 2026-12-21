@@ -25,6 +25,19 @@ export function nomDeDomaine(url: string): string | null {
 }
 
 /**
+ * Titre de source lisible : marques Markdown retirées (`**`, `__`, `` ` ``, `*`
+ * d'emphase) ; titre vide ou adresse brute → nom de domaine de `url`.
+ */
+export function titreSourceLisible(titre: string | null | undefined, url: string): string {
+  const net = (titre ?? "")
+    .replace(/\*{1,3}|_{2,3}|`/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (net && !ADRESSE_BRUTE_RE.test(net)) return net;
+  return nomDeDomaine(url) ?? nomDeDomaine(net) ?? net;
+}
+
+/**
  * Garantit un seul bloc « Sources » à l'écran.
  *
  * - `aDesCitationsEnBase` : le bloc « Sources & méthodologie » les affiche déjà →
@@ -41,10 +54,10 @@ export function unSeulBlocSources(html: string, aDesCitationsEnBase: boolean): s
   return html.replace(SECTION_SOURCES_RE, (section) =>
     section.replace(ANCRE_RE, (tout, ouvrante: string, texte: string, fermante: string) => {
       const texteNu = texte.replace(/<[^>]*>/g, "").trim();
-      if (!ADRESSE_BRUTE_RE.test(texteNu)) return tout;
-      const href = HREF_RE.exec(ouvrante)?.[1];
-      const domaine = nomDeDomaine(href ?? texteNu) ?? nomDeDomaine(texteNu);
-      return domaine ? `${ouvrante}${domaine}${fermante}` : tout;
+      const href = HREF_RE.exec(ouvrante)?.[1] ?? texteNu;
+      const lisible = titreSourceLisible(texteNu, href);
+      if (!lisible || lisible === texteNu) return tout;
+      return `${ouvrante}${lisible.replace(/&(?![a-z]+;|#\d+;)/gi, "&amp;")}${fermante}`;
     }),
   );
 }
@@ -60,6 +73,27 @@ export function chapoDeRepli(
   const e = (excerpt ?? "").trim();
   if (e) return e;
   return (metaDescription ?? "").trim();
+}
+
+/**
+ * Texte lisible du début d'un corps (repli de la « Réponse rapide » sans `directAnswer`) : un corps
+ * HTML ne doit jamais faire afficher ses balises. Les titres, tableaux, figures et scripts sont
+ * écartés (un H2 sans point final se collerait à la phrase suivante) ; un corps sans balise
+ * est rendu tel quel.
+ */
+export function texteDuCorps(corps: string): string {
+  if (!corps.includes("<")) return corps;
+  return corps
+    .replace(/<(script|style|h[1-6]|table|figure|nav|aside)\b[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /** Nombre de mots du TEXTE d'un corps HTML (balises et entités ignorées). */

@@ -10,9 +10,9 @@ export const CHALONS_EN_CHAMPAGNE_COPY: VilleCopy = {
   pitchEn:
     "Châlons-en-Champagne, préfecture de la Marne, concentre administration territoriale, École de gendarmerie nationale et tissu PME tertiaire au cœur de la Champagne viticole. Axion-IA.com y intervient pour les services publics, cabinets et entreprises agro-champagne du bassin.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châlons-en-Champagne (51) sur site. Nous accompagnons les administrations préfectorales, PME tertiaires châlonnaises, cabinets juridiques et entreprises de la filière champagne sur leurs cas IA opérationnels — audit chiffré, plan d'action, automatisations CRM/ERP. Vos équipes restent maîtres de la stack après notre mission.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châlons-en-Champagne (51) dans vos locaux. Nous accompagnons les administrations préfectorales, PME tertiaires châlonnaises, cabinets juridiques et entreprises de la filière champagne sur leurs cas IA opérationnels — audit chiffré, plan d'action, automatisations CRM/ERP. Vos équipes restent maîtres de la stack après notre mission.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châlons-en-Champagne (51) sur site. Nous accompagnons les administrations préfectorales, PME tertiaires châlonnaises, cabinets juridiques et entreprises de la filière champagne sur leurs cas IA opérationnels — audit chiffré, plan d'action, automatisations CRM/ERP. Vos équipes restent maîtres de la stack après notre mission.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châlons-en-Champagne (51) dans vos locaux. Nous accompagnons les administrations préfectorales, PME tertiaires châlonnaises, cabinets juridiques et entreprises de la filière champagne sur leurs cas IA opérationnels — audit chiffré, plan d'action, automatisations CRM/ERP. Vos équipes restent maîtres de la stack après notre mission.",
   seoHook: "administration publique & filière champagne",
   ecosystemFr:
     "Préfecture de la Marne, Châlons concentre les services régionaux (DDT, DREAL antenne), l'École nationale de gendarmerie, le tissu PME tertiaire châlonnais et les coopératives champagne en périphérie. Bassin économique cœur des grandes maisons (Reims-Épernay-Châlons), hub administratif Grand-Est sud.",
@@ -227,7 +227,7 @@ export const CHALONS_EN_CHAMPAGNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Châlons-en-Champagne ?",
-      a: "Oui, Axion-IA.com intervient sur site à Châlons-en-Champagne pour les administrations préfectorales, PME tertiaires, cabinets juridiques et entreprises de la filière champagne. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient sur site à Châlons-en-Champagne pour les administrations préfectorales, PME tertiaires, cabinets juridiques et entreprises de la filière champagne. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs accompagnez-vous spécifiquement à Châlons ?",

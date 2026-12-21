@@ -49,7 +49,7 @@ export const LOISON_SOUS_LENS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Loison-sous-Lens et dans le Lensois ?",
-      a: "Oui, Axion-IA.com intervient a Loison-sous-Lens et dans toute l'agglomeration lensoise (Lens, Lievin, Henin-Beaumont). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Loison-sous-Lens et dans toute l'agglomeration lensoise (Lens, Lievin, Henin-Beaumont). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les TPE de Loison-sous-Lens ?",

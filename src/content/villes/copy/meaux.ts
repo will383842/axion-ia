@@ -36,8 +36,8 @@ export const MEAUX_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place 4 h à Meaux dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté agroalimentaire, commerce ou services, livré sous 5 jours ouvrés.",
-      en: "Audit sur place 4 h à Meaux dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté agroalimentaire, commerce ou services, livré sous 5 jours ouvrés.",
+      fr: "Audit sur place 4 h à Meaux dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté agroalimentaire, commerce ou services.",
+      en: "Audit sur place 4 h à Meaux dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté agroalimentaire, commerce ou services.",
     },
     interventions: {
       fr: "Formation 4 h dès {{price:intervention-4h|flat}} à Meaux pour automatiser devis, relances clients et suivi production — code custom, pas de no-code.",
@@ -126,7 +126,7 @@ export const MEAUX_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous pour les entreprises du Parc d'Activités du Pays de Meaux et de la ZAE La Hayette ?",
-            a: "Oui, Axion IA intervient partout en France, sur site ou à distance, notamment sur le PAPM (voisinage de Gaches Chimie, C&A, Prologis, Les Saisons de Meaux) et sur la ZAE La Hayette à Mareuil-lès-Meaux. Nous y déployons portails B2B, suivi de commandes, devis automatisés et intégrations ERP/WMS pilotées par l'IA.",
+            a: "Oui, Axion IA intervient partout en France, dans vos locaux, notamment sur le PAPM (voisinage de Gaches Chimie, C&A, Prologis, Les Saisons de Meaux) et sur la ZAE La Hayette à Mareuil-lès-Meaux. Nous y déployons portails B2B, suivi de commandes, devis automatisés et intégrations ERP/WMS pilotées par l'IA.",
           },
           {
             q: "Sous quel délai obtient-on un devis pour un site ou un SaaS à Meaux ?",
@@ -212,7 +212,7 @@ export const MEAUX_COPY: VilleCopy = {
           },
           {
             q: "Do you work with companies in the Parc d'Activités du Pays de Meaux and the La Hayette business zone?",
-            a: "Yes. Axion-IA.com works anywhere in France, on site or remotely, including at the PAPM (neighbourhood of Gaches Chimie, C&A, Prologis, Les Saisons de Meaux) and in the La Hayette business zone in Mareuil-lès-Meaux. There we deploy B2B portals, order tracking, automated quotes and AI-driven ERP/WMS integrations.",
+            a: "Yes. Axion-IA.com works at your premises anywhere in France, including at the PAPM (neighbourhood of Gaches Chimie, C&A, Prologis, Les Saisons de Meaux) and in the La Hayette business zone in Mareuil-lès-Meaux. There we deploy B2B portals, order tracking, automated quotes and AI-driven ERP/WMS integrations.",
           },
           {
             q: "How fast do we get a quote for a website or SaaS in Meaux?",

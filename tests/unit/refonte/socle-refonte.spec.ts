@@ -84,8 +84,28 @@ describe("route d'aperçu de la refonte", () => {
 });
 
 describe("interrupteur", () => {
-  it("REFONTE vaut 'ancienne' partout", () => {
-    expect(REFONTE).toEqual({ header: "ancienne", footer: "ancienne" });
+  it("REFONTE : header, footer, accueil, tarifs, journee-ia, audit, prix-audit-ia, formations, formation-fiche, coaching, mise en place, sites web, contact et appel sont allumés (allumage page par page)", () => {
+    const allumes = [
+      "accueil",
+      "tarifs",
+      "journee-ia",
+      "audit",
+      "prix-audit-ia",
+      "formations",
+      "formation-fiche",
+      "coaching",
+      "mise-en-place",
+      "mise-en-place-fonction",
+      "sites-web",
+      "sites-web-gabarit",
+      "contact",
+      "appel",
+    ];
+    expect(REFONTE.header).toBe("nouvelle");
+    expect(REFONTE.footer).toBe("nouvelle");
+    expect(Object.keys(REFONTE.pages)).toHaveLength(65);
+    for (const [cle, valeur] of Object.entries(REFONTE.pages))
+      expect([cle, valeur]).toEqual([cle, allumes.includes(cle) ? "nouvelle" : "ancienne"]);
   });
 });
 
@@ -122,7 +142,7 @@ describe("registre de navigation v2027", () => {
   });
 
   it("aucun hex ni rgba en dur dans la feuille de style", () => {
-    const css = readFileSync(resolve(racine, "src/components/nav/v2027/nav-2027.css"), "utf8");
+    const css = readFileSync(resolve(racine, "public/refonte/nav-2027.css"), "utf8");
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|%23|rgba?\(/);
     expect(css).toMatch(/:root:has\(\.nv-hd\)/);
   });

@@ -134,8 +134,9 @@ function Journal({ j }: { readonly j: DepensesJournal }) {
 
 /**
  * Jauge SVG rendue côté serveur : la valeur est AUSSI écrite en toutes lettres à côté (jamais la
- * couleur seule). Le montant du plafond est affiché ici, dans la console admin (authentifiée) ; il n'est jamais écrit
- * dans le dépôt public (valeur lue dans l'environnement serveur). Sont montrés le consommé et la part.
+ * couleur seule). Sont montrés le consommé et la part du plafond ;
+ * le montant du plafond n'est PAS affiché (jamais écrit dans le dépôt public) : il est lu dans les variables
+ * du serveur, d'où la mention « secret GitHub » des cartes voisines.
  */
 function Jauge({
   libelle,
@@ -213,12 +214,12 @@ function JournalEquipeBloc({ j }: { readonly j: JournalEquipe }) {
           <AdminStatCard
             label="Plafond par passage"
             value="secret GitHub"
-            meta="le plafond appliqué est celui du secret GitHub"
+            meta="appliqué : secret GitHub ; calcul console = variables serveur"
           />
           <AdminStatCard
             label="Plafond du mois"
             value="secret GitHub"
-            meta="le plafond appliqué est celui du secret GitHub"
+            meta="appliqué : secret GitHub ; calcul console = variables serveur"
           />
         </div>
         <p className="text-sm">

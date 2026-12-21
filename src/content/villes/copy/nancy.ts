@@ -23,7 +23,7 @@ import type { VilleCopy } from "./types";
 
 export const NANCY_COPY: VilleCopy = {
   pitchFr:
-    "Nancy rassemble 4 334 établissements actifs, le premier pôle universitaire du Grand Est (Université de Lorraine, Mines Nancy, ICN, Sciences Po Campus Européen, ~52 000 étudiants), le Technopôle Henri Poincaré Brabois (santé, IA, robotique chirurgicale), le CHRU et des groupes industriels majeurs (Saint-Gobain PAM). Axion-IA.com y intervient sur site, des TPE nancéiennes aux ETI industrielles du bassin lorrain.",
+    "Nancy rassemble 4 334 établissements actifs, le premier pôle universitaire du Grand Est (Université de Lorraine, Mines Nancy, ICN, Sciences Po Campus Européen, ~52 000 étudiants), le Technopôle Henri Poincaré Brabois (santé, IA, robotique chirurgicale), le CHRU et des groupes industriels majeurs (Saint-Gobain PAM). Axion-IA.com peut y intervenir sur site, des TPE nancéiennes aux ETI industrielles du bassin lorrain.",
   pitchEn:
     "Nancy brings together 4,334 active businesses, the Grand Est's leading university cluster (Université de Lorraine, Mines Nancy, ICN, Sciences Po European Campus, ~52,000 students), the Henri Poincaré Brabois Technopole (health, AI, surgical robotics), the CHRU and major industrial groups (Saint-Gobain PAM). Axion-IA.com delivers on site, from Nancy micro-businesses to industrial mid-caps across the Lorraine basin.",
 
@@ -45,15 +45,15 @@ export const NANCY_COPY: VilleCopy = {
       en: "Individual AI coaching in Nancy: bespoke coaching for executives, managers and researchers in the Nancy basin. Intensive 1-to-1 format grounded in your real cases (Brabois Technopole, Artem campus, industry). No lock-in, your learnings stay yours.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME, ETI et organisations nancéiennes — site vitrine premium pour industrie, santé et recherche, portail métier pour Technopôle Brabois et campus Artem, dashboard connecté à votre CRM/ERP. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Nancy SMEs, mid-caps and organisations — premium showcase site for industry, health and research, business portal for Brabois Technopole and Artem campus, dashboard connected to your CRM/ERP. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME, ETI et organisations nancéiennes — site vitrine pour industrie, santé et recherche, portail métier pour Technopôle Brabois et campus Artem, dashboard connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Nancy SMEs, mid-caps and organisations — showcase site for industry, health and research, business portal for Brabois Technopole and Artem campus, dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nancy (54) sur site — centre-ville, Technopôle Henri Poincaré Brabois (Vandœuvre-lès-Nancy), campus Artem et communes du Grand Nancy. Nous accompagnons les TPE, PME, ETI et grandes entreprises nancéiennes (industrie, santé, recherche, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Nancy (54) dans vos locaux — centre-ville, Technopôle Henri Poincaré Brabois (Vandœuvre-lès-Nancy), campus Artem et communes du Grand Nancy. Nous accompagnons les entreprises, ETI et grandes entreprises nancéiennes (industrie, santé, recherche, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy that intervenes in Nancy (54) on site — city centre, Henri Poincaré Brabois Technopole (Vandœuvre-lès-Nancy), Artem campus and Grand Nancy communes. We support Nancy micro-businesses, SMEs, mid-caps and large enterprises (industry, health, research, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Nancy (54) at your premises — city centre, Henri Poincaré Brabois Technopole (Vandœuvre-lès-Nancy), Artem campus and Grand Nancy communes. We support Nancy micro-businesses, SMEs, mid-caps and large enterprises (industry, health, research, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "santé, chru & industrie matériaux",
   topSectorsNaf: [
@@ -516,7 +516,7 @@ export const NANCY_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions nancéiennes. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions nancéiennes. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -995,7 +995,7 @@ export const NANCY_COPY: VilleCopy = {
     },
     {
       q: "Avez-vous des cas clients dans le Grand Nancy ?",
-      a: "Oui. Nos références couvrent des organisations de santé Brabois, des ETI industrielles du bassin lorrain, des startups du campus Artem et des PME de services du centre-ville nancéien. Les cas récents sont consultables dans la rubrique Cas concrets.",
+      a: "Nous ne publions pas encore de cas client. La Journée IA part de vos tâches réelles, dans vos locaux, et son rapport chiffre les gains en heures et en euros.",
     },
     {
       q: "Quels secteurs sont prioritaires à Nancy pour une mission IA ?",

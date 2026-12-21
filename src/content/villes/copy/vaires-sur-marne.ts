@@ -65,7 +65,7 @@ export const VAIRES_SUR_MARNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Vaires-sur-Marne ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Vaires-sur-Marne, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Vaires-sur-Marne, comme partout en France.",
     },
   ],
 };

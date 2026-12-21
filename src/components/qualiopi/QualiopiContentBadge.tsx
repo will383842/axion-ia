@@ -1,10 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { JsonLd } from "@/components/marketing/JsonLd";
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
-
-const SITE_URL = process.env["NEXT_PUBLIC_SITE_URL"] ?? "https://axion-ia.com";
 
 /**
  * Badge Qualiopi pour les CONTENUS éditoriaux (articles) — décision Will
@@ -89,21 +86,10 @@ export function QualiopiContentBadge({ locale = "fr" }: { locale?: string }) {
     ? "Axion-IA est un organisme de formation certifié Qualiopi au titre de la catégorie « Actions de formation ». Nos formations, audits et accompagnements sont finançables (OPCO, France Travail selon le dispositif et l'éligibilité)."
     : "Axion-IA is a Qualiopi-certified training provider for the “training actions” category. Our trainings, audits and coaching can be funded (OPCO, France Travail depending on the scheme and eligibility).";
 
-  // JSON-LD : rattache la certification à l'Organization du site (merge par @id).
-  const credentialJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "@id": `${SITE_URL}/#organization`,
-    hasCredential: {
-      "@type": "EducationalOccupationalCredential",
-      name: "Certification Qualiopi — Actions de formation",
-      credentialCategory: "quality certification",
-      recognizedBy: {
-        "@type": "GovernmentOrganization",
-        name: "Ministère du Travail (République française)",
-      },
-    },
-  };
+  // F148 (D7) : aucun JSON-LD ici. Le badge émettait un second nœud `Organization` (même `@id`
+  // `/#organization` que celui du layout) pour y rattacher `hasCredential` ; une page d'article
+  // doit n'avoir qu'un seul nœud Organization. La certification DB-sourcée est portée par le
+  // nœud du layout (`buildOrganizationJsonLd`, option `qualiopiCertification`).
 
   return (
     <aside
@@ -123,7 +109,6 @@ export function QualiopiContentBadge({ locale = "fr" }: { locale?: string }) {
         />
       </Link>
       <p className="text-fg text-sm leading-relaxed">{text}</p>
-      <JsonLd data={credentialJsonLd} />
     </aside>
   );
 }

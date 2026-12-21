@@ -49,7 +49,7 @@ export const CHATILLON_SUR_SEINE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Châtillon-sur-Seine et dans le Châtillonnais ?",
-      a: "Oui, Axion IA intervient partout en France, sur site ou à distance, y compris à Châtillon-sur-Seine et dans le Châtillonnais.",
+      a: "Oui, Axion IA intervient partout en France, dans vos locaux, y compris à Châtillon-sur-Seine et dans le Châtillonnais.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs et PME agroalimentaires du Châtillonnais ?",
@@ -65,7 +65,7 @@ export const CHATILLON_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Châtillon-sur-Seine ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Châtillon-sur-Seine, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Châtillon-sur-Seine, comme partout en France.",
     },
   ],
 };

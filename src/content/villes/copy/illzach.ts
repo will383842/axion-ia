@@ -49,11 +49,11 @@ export const ILLZACH_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Illzach et dans les zones d'activités nord de Mulhouse ?",
-      a: "Oui, Axion-IA.com intervient à Illzach et dans toute m2A nord (Sausheim, Wittenheim, Rixheim, Île Napoléon). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Illzach et dans toute m2A nord (Sausheim, Wittenheim, Rixheim, Île Napoléon). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Illzach  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME d'Illzach souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME d'Illzach souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les PME industrielles automobiles à Illzach ?",
@@ -65,7 +65,7 @@ export const ILLZACH_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Illzach ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Illzach appartient à Mulhouse Alsace Agglomération. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Illzach appartient à Mulhouse Alsace Agglomération. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

@@ -135,7 +135,7 @@ describe("S08 : fidèle à la maquette validée par Will (S08-dirigeants)", () =
       "Conférence",
     ]);
     expect(f.cartes[0]?.texte).toBe(
-      "Une journée, parfois deux, rien que pour vous. Vous repartez avec une note de cadrage écrite sous 7 jours.",
+      "Une journée, parfois deux, rien que pour vous. Vous repartez avec une note de cadrage écrite.",
     );
     expect(MAQUETTE_DIRIGEANTS.titreTuiles).toEqual({
       avant: "Quatre façons de ",
@@ -147,7 +147,7 @@ describe("S08 : fidèle à la maquette validée par Will (S08-dirigeants)", () =
       "Préparation sur votre poste",
       "Diagnostic IA gratuit de 45 min",
       "Journée de 7 à 8 h",
-      "Livrable écrit sous 7 jours",
+      "Livrable écrit",
     ]);
     expect(MAQUETTE_DIRIGEANTS.pastilles).toEqual([
       "Sur site, à distance ou mixte",
@@ -355,7 +355,7 @@ describe("toutes les fiches du catalogue : polices incorporées et format exact,
       const A5 = textes.format === "A5";
       const mm = {
         bureau: A5 ? [148, 210] : [210, 297],
-        imprimeur: A5 ? [154, 216] : [216, 303],
+        imprimeur: A5 ? [151, 213] : [213, 300],
       } as const;
       expect(f.sorties.length).toBeGreaterThan(0);
       for (const sortie of f.sorties) {

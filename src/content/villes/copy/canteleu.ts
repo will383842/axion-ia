@@ -49,7 +49,7 @@ export const CANTELEU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Canteleu et agglo Rouen ouest ?",
-      a: "Oui, Axion-IA.com intervient à Canteleu et dans toute l'agglo rouennaise ouest (Maromme, Déville-lès-Rouen, Saint-Étienne-du-Rouvray, Rouen centre). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Canteleu et dans toute l'agglo rouennaise ouest (Maromme, Déville-lès-Rouen, Saint-Étienne-du-Rouvray, Rouen centre). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires cantelusiennes ?",
@@ -65,7 +65,7 @@ export const CANTELEU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Canteleu ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Canteleu, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Canteleu, comme partout en France.",
     },
   ],
 };

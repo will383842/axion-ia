@@ -18,9 +18,9 @@ export const BOURGOIN_JALLIEU_COPY: VilleCopy = {
   ecosystemEn:
     "Bourgoin-Jallieu, ville-centre de la CAPI (Communauté d'Agglomération Porte de l'Isère), s'est construite sur l'industrie textile et l'ennoblissement avant de devenir une grande plateforme logistique du couloir rhodanien. Le tissu local mêle entrepôts et transport, négoce de gros, sous-traitance industrielle (produits métalliques, agroalimentaire), artisanat du bâtiment et commerces de centre-ville. Ce maillage de TPE et PME, dépendant de marges serrées et de flux tendus, trouve dans l'IA opérationnelle un levier direct de productivité.",
   distancesFr:
-    "Bourgoin-Jallieu se situe sur l'A43 entre Lyon (40 km, 35 min) et l'aéroport Lyon-Saint-Exupéry (25 km, 25 min). La gare relie Lyon Part-Dieu en moins de 40 min. Nous intervenons sur place ou à distance sur tout le Nord-Isère : La Tour-du-Pin, L'Isle-d'Abeau, Villefontaine et la plaine de la CAPI.",
+    "Bourgoin-Jallieu se situe sur l'A43 entre Lyon (40 km, 35 min) et l'aéroport Lyon-Saint-Exupéry (25 km, 25 min). La gare relie Lyon Part-Dieu en moins de 40 min. Nous intervenons dans vos locaux sur tout le Nord-Isère : La Tour-du-Pin, L'Isle-d'Abeau, Villefontaine et la plaine de la CAPI.",
   distancesEn:
-    "Bourgoin-Jallieu se situe sur l'A43 entre Lyon (40 km, 35 min) et l'aéroport Lyon-Saint-Exupéry (25 km, 25 min). La gare relie Lyon Part-Dieu en moins de 40 min. Nous intervenons sur place ou à distance sur tout le Nord-Isère : La Tour-du-Pin, L'Isle-d'Abeau, Villefontaine et la plaine de la CAPI.",
+    "Bourgoin-Jallieu se situe sur l'A43 entre Lyon (40 km, 35 min) et l'aéroport Lyon-Saint-Exupéry (25 km, 25 min). La gare relie Lyon Part-Dieu en moins de 40 min. Nous intervenons dans vos locaux sur tout le Nord-Isère : La Tour-du-Pin, L'Isle-d'Abeau, Villefontaine et la plaine de la CAPI.",
   topSectorsNaf: [
     "Entreposage & logistique",
     "Commerce de gros",
@@ -132,7 +132,7 @@ export const BOURGOIN_JALLIEU_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et quel est le délai d'intervention ?",
-            a: "Après le cadrage, on remet un devis ferme en forfait fixe, à partir de 24-48 h selon la complexité. Nous intervenons partout en France, sur place ou à distance. Pas de régie ni de dérive horaire cachée.",
+            a: "Après le cadrage, on remet un devis ferme en forfait fixe, à partir de 24-48 h selon la complexité. Nous intervenons partout en France, dans vos locaux. Pas de régie ni de dérive horaire cachée.",
           },
         ],
         guarantees:
@@ -218,7 +218,7 @@ export const BOURGOIN_JALLIEU_COPY: VilleCopy = {
           },
           {
             q: "Is the quote firm and how fast can you come to Bourgoin-Jallieu?",
-            a: "After scoping, we issue a firm fixed-price quote, from 24-48 h depending on complexity. We work across France, on site or remotely, and travel across the CAPI (L'Isle-d'Abeau, Villefontaine, La Tour-du-Pin). No time-and-materials, no hidden hourly drift.",
+            a: "After scoping, we issue a firm fixed-price quote, from 24-48 h depending on complexity. We work across France, at your premises, and travel across the CAPI (L'Isle-d'Abeau, Villefontaine, La Tour-du-Pin). No time-and-materials, no hidden hourly drift.",
           },
         ],
         guarantees:
@@ -230,7 +230,7 @@ export const BOURGOIN_JALLIEU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bourgoin-Jallieu et dans la CAPI ?",
-      a: "Oui, Axion-IA.com accompagne les TPE et PME de Bourgoin-Jallieu et de toute la CAPI (L'Isle-d'Abeau, Villefontaine, La Tour-du-Pin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Bourgoin-Jallieu et de toute la CAPI (L'Isle-d'Abeau, Villefontaine, La Tour-du-Pin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les entrepôts et logisticiens du Nord-Isère ?",
@@ -246,7 +246,7 @@ export const BOURGOIN_JALLIEU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Bourgoin-Jallieu ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Bourgoin-Jallieu, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Bourgoin-Jallieu, comme partout en France.",
     },
   ],
 };

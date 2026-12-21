@@ -49,7 +49,7 @@ export const CHAMONIX_MONT_BLANC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Chamonix-Mont-Blanc ?",
-      a: "Oui, Axion-IA.com intervient à Chamonix-Mont-Blanc et dans toute la vallée (Les Houches, Servoz, Vallorcine, Argentière). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Chamonix-Mont-Blanc et dans toute la vallée (Les Houches, Servoz, Vallorcine, Argentière). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les hôtels et restaurants premium de Chamonix ?",
@@ -57,7 +57,7 @@ export const CHAMONIX_MONT_BLANC_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE touristique à Chamonix ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}, adapté aux TPE et PME touristiques de Chamonix. Diagnostic complet des opportunités IA dans votre activité (hôtellerie, restauration, guides, commerce), ROI chiffré sous 5 jours ouvrés.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}, adapté aux TPE et PME touristiques de Chamonix. Diagnostic complet des opportunités IA dans votre activité (hôtellerie, restauration, guides, commerce), ROI chiffré.",
     },
     {
       q: "L'IA peut-elle aider les remontées mécaniques à Chamonix ?",

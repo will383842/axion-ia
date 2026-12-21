@@ -38,7 +38,7 @@ import { pieceContratDeLAccuse } from "./documents-joints";
 import { enregistrerDeclarations, lireDossierParLien } from "./donnees";
 import { sortirCandidatDeLaCorbeille } from "./sortir-candidat-corbeille";
 import { jugerAdmission, LIBELLE_REFUS_ADMISSION } from "./regles";
-import { CONTRAT_VERSION_EN_SERVICE } from "./contrat-v2-9";
+import { lireVersionASigner } from "./version-a-signer-lecture";
 import { alerterSignatureApporteur } from "./alerte-telegram";
 import { envoyer } from "./envois";
 import { urlDossier } from "./jeton";
@@ -57,6 +57,11 @@ import {
   verifierAvantSignature,
 } from "./signature-regles";
 import { nomErreurNeutre } from "./nom-erreur-neutre";
+import {
+  enregistrerAccordProvisoire,
+  validerLieuProvisoire,
+  type ChoixProvisoire,
+} from "./page-provisoire-accord";
 import { JETON_EMPRUNT } from "./emprunt/jeton-emprunt";
 import { MESSAGE_SIGNATURE_EMPRUNT } from "./emprunt/message-signature";
 
@@ -113,6 +118,12 @@ export async function signerContrat(e: {
    * jamais lu.
    */
   empreinteLue: string;
+  /**
+   * Case FACULTATIVE « page provisoire » et lieu public choisi. `null` = non proposée (interrupteur éteint) ou non
+   * cochée : rien n'est écrit et la signature se passe comme avant. Cochée avec un lieu invalide : refus AVANT la
+   * signature (la personne corrige ou décoche), jamais une signature sans le lieu qu'elle a choisi.
+   */
+  pageProvisoire?: ChoixProvisoire | null;
   maintenant?: Date;
 }): Promise<ResultatSignature> {
   // « Voir en tant que » sur un apporteur RÉEL : jamais de signature, même en « Agir comme lui »
@@ -169,22 +180,37 @@ export async function signerContrat(e: {
     }
   }
 
+  // Page provisoire (facultative) : le lieu est validé AVANT toute signature ; l'accord s'écrit après.
+  let lieuProvisoire: Awaited<ReturnType<typeof validerLieuProvisoire>> | null = null;
+  if (e.pageProvisoire?.accepte) {
+    lieuProvisoire = await validerLieuProvisoire(e.pageProvisoire);
+    if (!lieuProvisoire.ok) return { ok: false, raison: "refus", message: lieuProvisoire.message };
+  }
+
   const maintenant = e.maintenant ?? new Date();
   const valeurs = valeursDuContrat(dossier, maintenant);
-  const texte = texteDuContrat(valeurs);
+  // LA version à signer, relue ICI côté serveur (interrupteur du contrat 2.11, signature antérieure) : jamais celle
+  // que dit le navigateur. Éteint : la version en service, `texteDuContrat(valeurs)` comme avant.
+  const choix = await lireVersionASigner(dossier.id);
+  const texte = choix.gabarit
+    ? texteDuContrat(valeurs, choix.version, choix.gabarit)
+    : texteDuContrat(valeurs);
   // Défense en profondeur (L2d) : jamais de contrat signé avec une case « à compléter »,
   // même si une règle en amont laissait passer un dossier incomplet. Avant le PDF, R2 et la base.
   if (texte.includes("[à compléter]")) {
     return { ok: false, raison: "refus", message: LIBELLE_REFUS_SIGNATURE.incomplet };
   }
   const sha256 = empreinte(texte);
-  // Ce que la personne a LU doit être ce qu'elle signe : sinon rien n'est rendu, envoyé ni écrit.
+  // Ce que la personne a LU doit être ce qu'elle signe : sinon rien n'est rendu, envoyé ni écrit. Les textes 2.9 et
+  // 2.11 diffèrent : un interrupteur basculé entre l'affichage et le clic est refusé ici.
   if (!empreintesEgales(e.empreinteLue, sha256)) {
     return { ok: false, raison: "refus", message: LIBELLE_REFUS_SIGNATURE.texte_modifie };
   }
   const navigateur = resumerNavigateur(e.userAgent);
 
   const pdf = await rendreContratPdf({
+    // Certificat et libellés des cases de la version signée ; éteint, aucune version passée (comme avant).
+    ...(choix.gabarit ? { version: choix.version } : {}),
     texte,
     apporteur: {
       nomTape,
@@ -207,7 +233,7 @@ export async function signerContrat(e: {
     acceptations,
     declarations,
     texteSha256: sha256,
-    version: CONTRAT_VERSION_EN_SERVICE,
+    version: choix.version,
     valeurs,
     texte,
   };
@@ -231,6 +257,21 @@ export async function signerContrat(e: {
     await sortirCandidatDeLaCorbeille(prisma, dossier.id);
   } catch (err) {
     signalerErreurReseau("signature : fiche candidate non sortie de la corbeille", err);
+  }
+  // Accord facultatif de la page provisoire : jamais bloquant, la signature est actée. Un échec est signalé ;
+  // sans accord enregistré, aucune page provisoire n'est créée (D19), la personne passe par « Ma page ».
+  if (lieuProvisoire?.ok) {
+    try {
+      await enregistrerAccordProvisoire({
+        apporteurId: dossier.id,
+        lieu: lieuProvisoire,
+        ipHash: e.ipHash,
+        userAgent: e.userAgent,
+        maintenant,
+      });
+    } catch (err) {
+      signalerErreurReseau("signature : accord page provisoire non enregistré", err);
+    }
   }
   // La signature est actée et le dossier est « à vérifier » : un échec de l'enregistrement des
   // déclarations ne doit ni faire voir une erreur à l'apporteur ni retarder l'alerte à Williams.

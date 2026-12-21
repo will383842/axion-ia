@@ -16,6 +16,7 @@ import {
   getHelpCategoryLabel,
 } from "@/lib/help-articles/reader";
 import { buildProductMetadata, buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -35,6 +36,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const label = await getHelpCategoryLabel(slug);
   if (!label) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("aide", locale)) {
+    const { metaCategorieAide } = await import("../../_v2027/meta-2027");
+    return avecApercu("aide", await metaCategorieAide(slug, label));
+  }
   return buildProductMetadata({
     locale,
     path: `/centre-aide/categorie/${slug}`,
@@ -56,6 +62,17 @@ export default async function HelpCategoryPage({ params }: Props) {
   const label = await getHelpCategoryLabel(slug);
   if (!label) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement). L'ancien code suit, inchangé.
+  if (await pageNouvelle("aide", locale)) {
+    const { CorpsThemeAide2027 } = await import("../../_v2027/CorpsAide");
+    const { articlesAide, themesDe } = await import("../../_v2027/donnees");
+    const themes = themesDe(await articlesAide());
+    const theme = themes.find((t) => t.slug === slug);
+    if (!theme) notFound();
+    return (
+      <CorpsThemeAide2027 slug={slug} nom={label} articles={theme.articles} tousThemes={themes} />
+    );
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
   const articles = await listHelpArticlesByCategory(slug);

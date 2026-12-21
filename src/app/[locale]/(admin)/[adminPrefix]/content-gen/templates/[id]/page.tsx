@@ -33,6 +33,7 @@ export default async function EditTemplatePage({ params }: PageProps) {
   return (
     <TemplatesEditV2
       template={template}
+      adminPrefix={adminPrefix}
       versions={versions}
       peutRestaurer={role === "admin" || role === "super_admin"}
     />

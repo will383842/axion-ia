@@ -76,10 +76,10 @@ function rendre(m: MembrePublic, arriveeLe?: Date) {
 }
 
 const TITRES_RELATION = [
-  "Comment se passe la mise en relation",
-  "1. Vous écrivez à Camille depuis cette page",
-  "2. Axion-IA.com vous envoie aussitôt un e-mail pour réserver une visio",
-  "3. Axion-IA.com étudie votre besoin, fait la proposition et réalise le travail",
+  "Comment se passe votre demande",
+  "1. Vous écrivez à Camille",
+  "2. Axion-IA.com reçoit votre message et vous répond",
+  "3. Axion-IA.com étudie le besoin, fait la proposition et réalise le travail",
 ];
 
 describe("GAB-4b : sections de la personne (2)", () => {
@@ -181,21 +181,16 @@ describe("GAB-4b : sections de la personne (2)", () => {
   it("mise en relation : trois étapes fixes, aucun délai, aucun mot interdit", () => {
     const r = rendre(membre(THOMAS_V2));
     const t = r.c.textContent ?? "";
+    expect(t).toContain("Depuis cette page, en quelques lignes.");
+    expect(t).toContain("Axion-IA.com reçoit votre message et vous répond");
+    expect(t).toContain("L'offre et le travail sont ceux d'Axion-IA.com.");
     expect(t).toContain(
-      "Votre message arrive chez Axion-IA.com, qui vous répond. Thomas peut en être informé.",
-    );
-    expect(t).toContain("Ou réservez-la directement, si vous préférez.");
-    expect(t).toContain("Thomas reste un visage connu, près de chez vous.");
-    expect(t).toContain(
-      "Thomas vous met en relation ; Axion-IA.com fait la proposition et réalise l'accompagnement.",
+      "Thomas transmet votre demande ; Axion-IA.com fait la proposition et réalise l'accompagnement.",
     );
     // La section vient juste après les chiffres, avant « Qui est Thomas ? ».
     const ordre = Array.from(r.c.querySelectorAll("section[id]")).map((s) => s.id);
     expect(ordre.indexOf("mise-en-relation")).toBeLessThan(ordre.indexOf("presentation"));
-    const sansPhrase = t.replaceAll(
-      "Votre message arrive chez Axion-IA.com, qui vous répond. Thomas peut en être informé.",
-      "",
-    );
+    const sansPhrase = t.replaceAll("Depuis cette page, en quelques lignes.", "");
     for (const mot of ["recommande", "informé", "transmis", "sous 24"]) {
       expect(sansPhrase).not.toContain(mot);
     }

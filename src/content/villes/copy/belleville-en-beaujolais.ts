@@ -49,7 +49,7 @@ export const BELLEVILLE_EN_BEAUJOLAIS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Belleville-en-Beaujolais et vignoble beaujolais ?",
-      a: "Oui. Nous intervenons à Belleville-en-Beaujolais et dans tout le vignoble du Beaujolais (Villefranche-sur-Saône, Morgon, Brouilly, Fleurie, Beaujeu), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Belleville-en-Beaujolais et dans tout le vignoble du Beaujolais (Villefranche-sur-Saône, Morgon, Brouilly, Fleurie, Beaujeu), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs AOC Beaujolais et crus ?",
@@ -65,7 +65,7 @@ export const BELLEVILLE_EN_BEAUJOLAIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Belleville-en-Beaujolais ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Belleville-en-Beaujolais, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Belleville-en-Beaujolais, comme partout en France.",
     },
   ],
 };

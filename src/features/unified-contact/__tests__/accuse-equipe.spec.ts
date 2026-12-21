@@ -83,6 +83,11 @@ vi.mock("@/server/equipe/demandes/copie-interne", () => ({
   envoyerCopieInterne: async () => ({ mis: true, nom: "" }),
 }));
 
+// Apporteur actif : la page rattache la demande (le repli Axion-IA.com est testé dans contact-equipe.spec.ts).
+vi.mock("@/server/reviews/collaborateur-actif", () => ({
+  collaborateurSollicitable: async () => true,
+}));
+
 import { submitContactEquipeAction } from "../actions-equipe";
 import { submitUnifiedContactAction } from "../actions";
 
@@ -134,7 +139,7 @@ describe("accusé fusionné d'une demande venue d'une page [E2]", () => {
     const ordre: string[] = [];
     h.enregistrer.mockImplementation(async () => {
       ordre.push("enregistrer");
-      return { informe: false };
+      return { informe: false, avecCoordonnees: false };
     });
     h.enqueueEmail.mockImplementation(async () => {
       ordre.push("accuse");
@@ -153,7 +158,7 @@ describe("accusé fusionné d'une demande venue d'une page [E2]", () => {
       prenom: "Marie",
       accord: "f",
       informe: false,
-      rappelSouhaite: true,
+      rappelSouhaite: false,
       depuis: "equipe-marie-lyon-email",
     });
   });

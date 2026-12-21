@@ -6,6 +6,7 @@
 import { render } from "@react-email/render";
 import { avecDonneesRendu, type FamilleEmail } from "./_layout";
 import { habillageApporteur } from "../famille-apporteur";
+import { chassisAlternatifPour } from "../v2027/brancher";
 import { urlOpposition } from "@/server/email/opposition-jeton";
 import type { ReactElement } from "react";
 import type { EmailJobName } from "@/server/queue/types";
@@ -231,6 +232,8 @@ import {
 } from "./apporteur-releve-mensuel";
 import { ApporteurFileAttenteEmail, apporteurFileAttenteSubject } from "./apporteur-file-attente";
 import {
+  ApporteurAvenantAppelEnregistreEmail,
+  apporteurAvenantAppelEnregistreSubject,
   ApporteurAvenantEnregistreEmail,
   ApporteurAvenantProposeEmail,
   ApporteurAvenantRelanceEmail,
@@ -298,6 +301,48 @@ import {
   EntrepriseDemandePageRelanceEmail,
   entrepriseDemandePageRelanceSubject,
 } from "./entreprise-demande-page-relance";
+import {
+  ApporteurGardeAnnuleeEmail,
+  ApporteurGardeArriveeEmail,
+  ApporteurGardeCreneauEmail,
+  ApporteurGardeDerogationEmail,
+  ApporteurGardeRappelEmail,
+  ApporteurGardeRepriseEmail,
+  ClientGardeMessageEmail,
+  ClientGardeTemoinEmail,
+  apporteurGardeAnnuleeSubject,
+  apporteurGardeArriveeSubject,
+  apporteurGardeCreneauSubject,
+  apporteurGardeDerogationSubject,
+  apporteurGardeRappelSubject,
+  apporteurGardeRepriseSubject,
+  clientGardeMessageSubject,
+  clientGardeTemoinSubject,
+} from "./demande-garde";
+import {
+  DemandeAppelAttribueeEmail,
+  DemandeAppelClientEssaiEmail,
+  DemandeAppelCoordonneesEmail,
+  DemandeAppelDecisionDeclarationEmail,
+  DemandeAppelDelaiFiniEmail,
+  DemandeAppelOffreEmail,
+  DemandeAppelQuestionDeclarationEmail,
+  DemandeAppelRappelOffreEmail,
+  DemandeAppelRappelerEmail,
+  DemandeAppelReponseEmail,
+  DemandeAppelReserveeEmail,
+  demandeAppelAttribueeSubject,
+  demandeAppelClientEssaiSubject,
+  demandeAppelCoordonneesSubject,
+  demandeAppelDecisionDeclarationSubject,
+  demandeAppelDelaiFiniSubject,
+  demandeAppelOffreSubject,
+  demandeAppelQuestionDeclarationSubject,
+  demandeAppelRappelOffreSubject,
+  demandeAppelRappelerSubject,
+  demandeAppelReponseSubject,
+  demandeAppelReserveeSubject,
+} from "./demande-appel";
 import {
   ApporteurDemandeViaPageEmail,
   apporteurDemandeViaPageSubject,
@@ -855,6 +900,84 @@ const TEMPLATES: TemplateMap = {
     subject: apporteurDemandeViaPageSubject,
     component: ApporteurDemandeViaPageEmail,
   },
+  // Demandes gardées (lot L5) : livrés au worker AVANT leurs émetteurs, interrupteurs éteints.
+  "garde-collaborateur-arrivee": {
+    subject: apporteurGardeArriveeSubject,
+    component: ApporteurGardeArriveeEmail,
+  },
+  "garde-collaborateur-rappel": {
+    subject: apporteurGardeRappelSubject,
+    component: ApporteurGardeRappelEmail,
+  },
+  "garde-collaborateur-reprise": {
+    subject: apporteurGardeRepriseSubject,
+    component: ApporteurGardeRepriseEmail,
+  },
+  "garde-collaborateur-creneau": {
+    subject: apporteurGardeCreneauSubject,
+    component: ApporteurGardeCreneauEmail,
+  },
+  "garde-collaborateur-derogation": {
+    subject: apporteurGardeDerogationSubject,
+    component: ApporteurGardeDerogationEmail,
+  },
+  "garde-collaborateur-annulee": {
+    subject: apporteurGardeAnnuleeSubject,
+    component: ApporteurGardeAnnuleeEmail,
+  },
+  "garde-client-temoin": {
+    subject: clientGardeTemoinSubject,
+    component: ClientGardeTemoinEmail,
+  },
+  "garde-client-message": {
+    subject: clientGardeMessageSubject,
+    component: ClientGardeMessageEmail,
+  },
+  // Règle « appel réel » (lot S3) : DORMANTS, livrés au worker avant leurs émetteurs ; aucun gabaritRepli.
+  "demande-appel-offre": {
+    subject: demandeAppelOffreSubject,
+    component: DemandeAppelOffreEmail,
+  },
+  "demande-appel-rappel-offre": {
+    subject: demandeAppelRappelOffreSubject,
+    component: DemandeAppelRappelOffreEmail,
+  },
+  "demande-appel-coordonnees": {
+    subject: demandeAppelCoordonneesSubject,
+    component: DemandeAppelCoordonneesEmail,
+  },
+  "demande-appel-rappeler": {
+    subject: demandeAppelRappelerSubject,
+    component: DemandeAppelRappelerEmail,
+  },
+  "demande-appel-delai-fini": {
+    subject: demandeAppelDelaiFiniSubject,
+    component: DemandeAppelDelaiFiniEmail,
+  },
+  "demande-appel-reservee": {
+    subject: demandeAppelReserveeSubject,
+    component: DemandeAppelReserveeEmail,
+  },
+  "demande-appel-reponse": {
+    subject: demandeAppelReponseSubject,
+    component: DemandeAppelReponseEmail,
+  },
+  "demande-appel-attribuee": {
+    subject: demandeAppelAttribueeSubject,
+    component: DemandeAppelAttribueeEmail,
+  },
+  "demande-appel-question-declaration": {
+    subject: demandeAppelQuestionDeclarationSubject,
+    component: DemandeAppelQuestionDeclarationEmail,
+  },
+  "demande-appel-decision-declaration": {
+    subject: demandeAppelDecisionDeclarationSubject,
+    component: DemandeAppelDecisionDeclarationEmail,
+  },
+  "demande-appel-client-essai": {
+    subject: demandeAppelClientEssaiSubject,
+    component: DemandeAppelClientEssaiEmail,
+  },
   "entreprise-demande-page-relance": {
     subject: entrepriseDemandePageRelanceSubject,
     component: EntrepriseDemandePageRelanceEmail,
@@ -881,6 +1004,11 @@ const TEMPLATES: TemplateMap = {
     component: ApporteurPresentationRefuseeEmail,
   },
   "apporteur-presentation-non-retenue": {
+    subject: apporteurPresentationNonRetenueSubject,
+    component: ApporteurPresentationNonRetenueEmail,
+  },
+  // Examen d'appel clos « non retenu » : MÊME composant, nom propre, émis SANS `gabaritRepli`.
+  "apporteur-examen-appel-non-retenu": {
     subject: apporteurPresentationNonRetenueSubject,
     component: ApporteurPresentationNonRetenueEmail,
   },
@@ -940,6 +1068,11 @@ const TEMPLATES: TemplateMap = {
   "apporteur-avenant-enregistre": {
     subject: apporteurAvenantEnregistreSubject,
     component: ApporteurAvenantEnregistreEmail,
+  },
+  // Avenant « option d'appel » : gabarit propre (la copie de l'avenant), émis SANS `gabaritRepli`.
+  "apporteur-avenant-appel-enregistre": {
+    subject: apporteurAvenantAppelEnregistreSubject,
+    component: ApporteurAvenantAppelEnregistreEmail,
   },
   "apporteur-lien-espace": {
     subject: apporteurLienEspaceSubject,
@@ -1133,7 +1266,7 @@ export async function renderEmailTemplate(
    * des familles B, C et D porte son lien d'opposition signé. Le worker le
    * fournit toujours ; les aperçus de la console et les tests peuvent l'omettre.
    */
-  contexte: { destinataire?: string | null } = {},
+  contexte: { destinataire?: string | null; apercu2027?: boolean } = {},
 ): Promise<RenderedEmail> {
   const tpl = TEMPLATES[name];
   const Component = tpl.component;
@@ -1166,7 +1299,10 @@ export async function renderEmailTemplate(
   // (statistiques publiques) — un entrelacement n'y change rien.
   const reviewStats = await getPublishedReviewStats();
   const element = <Component locale={locale} payload={payload} />;
-  const { html, text } = await avecDonneesRendu(donnees, async () => {
+  // Refonte 2027 (lot E0) : posé seulement si l'interrupteur de la famille ou l'aperçu l'allume.
+  const chassis = chassisAlternatifPour(name, contexte, { locale, payload, subject, donnees });
+  const donneesRendu = chassis ? { ...donnees, chassisAlternatif: chassis } : donnees;
+  const { html, text } = await avecDonneesRendu(donneesRendu, async () => {
     setReviewStats(reviewStats);
     const html = await render(element, { pretty: false });
     setReviewStats(reviewStats);

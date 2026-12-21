@@ -49,7 +49,7 @@ export const CARHAIX_PLOUGUER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Carhaix-Plouguer et centre Finistère ?",
-      a: "Oui, Axion-IA.com intervient à Carhaix-Plouguer et tout le centre Finistère (Huelgoat, Châteauneuf-du-Faou, Pleyben, Rostrenen). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Carhaix-Plouguer et tout le centre Finistère (Huelgoat, Châteauneuf-du-Faou, Pleyben, Rostrenen). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME agroalimentaires du Poher ?",
@@ -65,7 +65,7 @@ export const CARHAIX_PLOUGUER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Carhaix-Plouguer ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Carhaix-Plouguer, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Carhaix-Plouguer, comme partout en France.",
     },
   ],
 };

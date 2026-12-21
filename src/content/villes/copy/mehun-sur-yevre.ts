@@ -49,7 +49,7 @@ export const MEHUN_SUR_YEVRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Mehun-sur-Yèvre et Berry ?",
-      a: "Oui. Nous intervenons à Mehun-sur-Yèvre et dans tout le bassin berruyer (Bourges, Vierzon), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Mehun-sur-Yèvre et dans tout le bassin berruyer (Bourges, Vierzon), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les artisans porcelaine et céramique ?",
@@ -65,7 +65,7 @@ export const MEHUN_SUR_YEVRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Mehun-sur-Yèvre ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

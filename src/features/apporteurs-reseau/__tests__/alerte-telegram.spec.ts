@@ -20,6 +20,7 @@ vi.mock("@/server/notifications/dedup", () => ({
 import {
   alerterContresignature,
   alerterDemandeAide,
+  alerterDemandeNonRappelee,
   alerterEntreprisePresentee,
   alerterPageEquipeBloquee,
   alerterSignatureApporteur,
@@ -251,5 +252,52 @@ describe("alerte Telegram — page bloquée par l'équipe IA (lot 6)", () => {
     await alerterPageEquipeBloquee({ ...E, cause: "Prénom Nom <a@b.fr>" });
     const arg = sendTelegramRaw.mock.calls[0]![0] as { text: string };
     expect(arg.text).not.toMatch(/@|<|Nom/);
+  });
+});
+
+describe("alerte Telegram — demande de page non rappelée", () => {
+  const D = {
+    demandeId: "d1",
+    etape: "reprise" as const,
+    prenomPersonne: "Camille",
+    entreprise: "Boulangerie Martin",
+    lienConsole: "https://exemple.test/admin/collaborateurs/demandes/d1",
+  };
+  beforeEach(() => {
+    process.env["TELEGRAM_CHAT_ID_CLIENTS"] = "-100000000009";
+  });
+  const texte = () => (sendTelegramRaw.mock.calls[0]![0] as { text: string }).text;
+
+  it("échéance : fenêtre de suivi interne écoulée, sans promettre 18 h / 11 h ni « caduque »", async () => {
+    await alerterDemandeNonRappelee({ ...D, motif: "echeance" });
+    expect(texte()).toContain("La fenêtre de suivi interne est écoulée");
+    expect(texte()).toContain("À Axion-IA.com de reprendre");
+    expect(texte()).not.toMatch(/18 h|11 h|caduque|4 heures/);
+  });
+  it("heure limite (garde) : c'est ce motif seul qui parle de 18 h / 11 h", async () => {
+    await alerterDemandeNonRappelee({ ...D, motif: "garde_echue" });
+    expect(texte()).toContain("offre caduque");
+  });
+  it("heure limite (garde) : ni prénom ni entreprise dans le texte (RGPD C7)", async () => {
+    await alerterDemandeNonRappelee({ ...D, motif: "garde_echue" });
+    expect(texte()).toContain("Heure limite passée sans clic");
+    expect(texte()).toContain(D.lienConsole);
+    expect(texte()).not.toContain("Camille");
+    expect(texte()).not.toContain("Boulangerie Martin");
+  });
+  it("heure limite (garde) sans identité transmise : texte propre", async () => {
+    await alerterDemandeNonRappelee({
+      demandeId: "d2",
+      etape: "reprise",
+      motif: "garde_echue",
+      lienConsole: D.lienConsole,
+    });
+    expect(texte()).not.toMatch(/undefined|la personne|l'entreprise/);
+  });
+  it("e-mail non remis : on ne dit pas que l'offre est caduque", async () => {
+    await alerterDemandeNonRappelee({ ...D, motif: "email_non_remis" });
+    expect(texte()).toContain("L'e-mail à Camille n'a pas été remis");
+    expect(texte()).not.toMatch(/4 heures|caduque|n'a pas rappelé/);
+    expect(texte()).not.toMatch(/@|\+33/);
   });
 });

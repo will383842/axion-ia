@@ -2,6 +2,8 @@ import { describe, it, expect, vi } from "vitest";
 import type { GenerationRequest, GenerationResponse } from "../providers/IProvider";
 import {
   PLAFOND_JETONS_RELANCE,
+  PLAFOND_JETONS_RELANCE_CLAUDE,
+  plafondRelancePour,
   RELANCES_MAX,
   diagnostiquerMetaSortie,
   generateAvecRelance,
@@ -60,6 +62,41 @@ describe("rehausserPlafondJetons", () => {
     expect(rehausserPlafondJetons(2600)).toBe(3900);
     expect(rehausserPlafondJetons(PLAFOND_JETONS_RELANCE)).toBe(PLAFOND_JETONS_RELANCE);
     expect(rehausserPlafondJetons(undefined)).toBe(6144);
+  });
+  it("chemin OpenAI : jamais plus de 16000 ; Claude : jusqu'à 24000", () => {
+    expect(PLAFOND_JETONS_RELANCE).toBe(16_000);
+    expect(rehausserPlafondJetons(12_000)).toBe(16_000);
+    expect(rehausserPlafondJetons(15_000)).toBe(16_000);
+    expect(rehausserPlafondJetons(12_000, PLAFOND_JETONS_RELANCE_CLAUDE)).toBe(18_000);
+    expect(rehausserPlafondJetons(20_000, PLAFOND_JETONS_RELANCE_CLAUDE)).toBe(24_000);
+  });
+});
+
+describe("plafondRelancePour (même test que provider-router)", () => {
+  it("OpenAI (pas de blogClaudeRole, ou interrupteur éteint) : 16000", () => {
+    vi.stubEnv("CONTENT_GEN_BLOG_CLAUDE", "true");
+    expect(plafondRelancePour({ contentType: "blog_article" })).toBe(16_000);
+    vi.stubEnv("CONTENT_GEN_BLOG_CLAUDE", "false");
+    expect(plafondRelancePour({ contentType: "blog_article", blogClaudeRole: "ecriture" })).toBe(
+      16_000,
+    );
+    vi.unstubAllEnvs();
+  });
+  it("Claude (rôle + interrupteur + type autorisé) : 24000", () => {
+    vi.stubEnv("CONTENT_GEN_BLOG_CLAUDE", "true");
+    expect(plafondRelancePour({ contentType: "blog_article", blogClaudeRole: "ecriture" })).toBe(
+      24_000,
+    );
+    vi.unstubAllEnvs();
+  });
+  it("une relance après coupure sur le chemin OpenAI ne demande jamais plus de 16000", async () => {
+    vi.stubEnv("CONTENT_GEN_BLOG_CLAUDE", "true");
+    const generer = vi.fn().mockResolvedValue(rep("{", { tronque: true }));
+    await generateAvecRelance(generer, { ...requete, maxTokens: 15_000 });
+    const demandes = generer.mock.calls.map((c) => (c[0] as GenerationRequest).maxTokens ?? 0);
+    expect(demandes.length).toBeGreaterThan(1);
+    expect(Math.max(...demandes)).toBeLessThanOrEqual(16_000);
+    vi.unstubAllEnvs();
   });
 });
 
@@ -146,5 +183,18 @@ describe("generateAvecRelance", () => {
   it("propage une erreur du fournisseur", async () => {
     const gen = vi.fn().mockRejectedValue(new Error("boom"));
     await expect(generateAvecRelance(gen, requete)).rejects.toThrow("boom");
+  });
+});
+
+describe("jetonsDuSecondEssai (JSON coupé → +50 % au second essai)", () => {
+  it("rehausse de 50 % quand le premier essai a été coupé", async () => {
+    const { jetonsDuSecondEssai } = await import("./relance-sortie");
+    expect(jetonsDuSecondEssai(12_000, true)).toBe(16_000);
+    expect(jetonsDuSecondEssai(12_000, true, PLAFOND_JETONS_RELANCE_CLAUDE)).toBe(18_000);
+  });
+  it("laisse inchangé sinon, et ne dépasse jamais le plafond de relance", async () => {
+    const { jetonsDuSecondEssai } = await import("./relance-sortie");
+    expect(jetonsDuSecondEssai(12_000, false)).toBe(12_000);
+    expect(jetonsDuSecondEssai(15_000, true)).toBe(PLAFOND_JETONS_RELANCE);
   });
 });

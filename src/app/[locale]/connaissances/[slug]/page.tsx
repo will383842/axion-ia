@@ -13,6 +13,7 @@ import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound, permanentRedirect } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { HeroBadge } from "@/components/marketing/HeroBadge";
@@ -32,7 +33,10 @@ import { getServiceForEntrySlug } from "@/lib/knowledge/readers";
 import { ServiceOfferBlock } from "@/components/services/ServiceOfferBlock";
 import { sanitizeTiptapHtml } from "@/lib/knowledge/tiptap-sanitize";
 import { SuggestedContent } from "@/components/suggested/SuggestedContent";
-import { findRelatedArticles } from "@/server/content-gen/links/related-articles";
+import {
+  findRelatedArticles,
+  segmentForArticleType,
+} from "@/server/content-gen/links/related-articles";
 import {
   extractKeyFact,
   extractSources,
@@ -88,7 +92,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (locale !== "fr") return { robots: { index: false, follow: false } };
   const entry = await fetchPublicKbBySlug(slug);
   if (!entry) return { robots: { index: false, follow: false } };
-  return buildProductMetadata({
+  const meta = await buildProductMetadata({
     locale,
     path: `/connaissances/${slug}`,
     title: entry.metaTitle ?? entry.title,
@@ -99,6 +103,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { fr: `/connaissances/${slug}`, en: `/connaissances/${slug}` },
     ogType: "article", // VIS-05/SEO-05
   });
+  // Refonte 2027 : mêmes métadonnées (elles viennent de la fiche), `noindex` en aperçu admin.
+  return (await pageNouvelle("connaissances", locale)) ? avecApercu("connaissances", meta) : meta;
 }
 
 function formatDate(date: Date | null): string | undefined {
@@ -130,6 +136,11 @@ export default async function ConnaissanceDetail({ params }: Props) {
     const hit = await findRedirectFromHistory({ oldSlug: slug, oldLocale: locale as Locale });
     if (hit?.currentPath) permanentRedirect(hit.currentPath);
     notFound();
+  }
+
+  if (await pageNouvelle("connaissances", locale)) {
+    const { CorpsConnaissance2027 } = await import("./_v2027/CorpsFiche");
+    return <CorpsConnaissance2027 entry={entry} />;
   }
 
   // KB V4.1 Service Binding — service rattaché (tag service:*) → CTA + Offer.
@@ -321,7 +332,7 @@ export default async function ConnaissanceDetail({ params }: Props) {
             limit: 4,
           })
         ).map((r) => ({
-          href: `/fr/blog/${r.slug}`,
+          href: `/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
           title: r.title,
           excerpt: r.excerpt,
           publishedAt: r.publishedAt,

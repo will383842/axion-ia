@@ -78,10 +78,7 @@ export async function chargerSentry(): Promise<SentryModule | null> {
       // avec sentry.{server,edge}.config.ts. NEXT_PUBLIC_SENTRY_RELEASE pour le
       // client (lisible côté browser), fallback SENTRY_RELEASE puis npm version.
       environment: process.env["NEXT_PUBLIC_APP_ENV"] ?? "development",
-      release:
-        process.env["NEXT_PUBLIC_SENTRY_RELEASE"] ??
-        process.env["SENTRY_RELEASE"] ??
-        process.env["npm_package_version"],
+      release: process.env["NEXT_PUBLIC_SENTRY_RELEASE"] ?? process.env["SENTRY_RELEASE"],
       replaysSessionSampleRate: 0,
       replaysOnErrorSampleRate: 0,
       sendDefaultPii: false,

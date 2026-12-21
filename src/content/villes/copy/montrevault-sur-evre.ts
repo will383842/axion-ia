@@ -30,8 +30,8 @@ export const MONTREVAULT_SUR_EVRE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Montrevault-sur-Èvre : diagnostic adapté aux exploitants agricoles, TPE artisans et PME industrielles des Mauges. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA à Montrevault-sur-Èvre : diagnostic adapté aux exploitants agricoles, TPE artisans et PME industrielles des Mauges. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA à Montrevault-sur-Èvre : diagnostic adapté aux exploitants agricoles, TPE artisans et PME industrielles des Mauges. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Montrevault-sur-Èvre : diagnostic adapté aux exploitants agricoles, TPE artisans et PME industrielles des Mauges. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Montrevault-sur-Èvre : formations pratiques pour équipes agricoles, artisanales et industrielles. Ateliers métier adaptés au contexte rural des Mauges.",
@@ -65,7 +65,7 @@ export const MONTREVAULT_SUR_EVRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission dans les Mauges ?",
-      a: "Nos consultants seniors se déplacent dans vos locaux à Montrevault-sur-Èvre et alentours. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés.",
+      a: "Nos spécialistes se déplacent dans vos locaux à Montrevault-sur-Èvre et alentours. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés.",
     },
   ],
 };

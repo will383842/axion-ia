@@ -15,7 +15,7 @@ import { access, constants as fsConstants, stat, writeFile } from "node:fs/promi
 import { join } from "node:path";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "../../../prisma/generated/client";
-import { altEstAnglais } from "@/lib/image-alt-fr";
+import { phraseEstAnglaise } from "@/lib/image-alt-fr";
 import { SITE_URL } from "@/lib/site-url";
 import { imageImportService } from "@/server/image-bank/services/image-import.service";
 import {
@@ -247,7 +247,7 @@ export async function recevoirEpingle(
       ["legende", c.legende],
       ["texteInfographie", c.texteInfographie],
     ] as const
-  ).filter(([, v]) => v && altEstAnglais(v));
+  ).filter(([, v]) => v && phraseEstAnglaise(v));
   if (enAnglais.length > 0) {
     return sansEffet(refus(422, "texte_anglais", { champs: enAnglais.map(([n]) => n) }));
   }

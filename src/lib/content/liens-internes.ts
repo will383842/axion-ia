@@ -134,3 +134,20 @@ export function prefixerLiensInternes(html: string, locale: string): string {
     return resolu === null ? entier : `href="${resolu}"`;
   });
 }
+
+/**
+ * Ramène un href interne à la forme que le `Link` de next-intl attend : SANS préfixe
+ * de langue (il l'ajoute lui-même). Un href enregistré ou construit avec `/fr/...`
+ * donnerait sinon `/fr/fr/...` (404). Retire aussi un préfixe déjà doublé. Les
+ * liens externes, protocole-relatifs et sans préfixe sont rendus tels quels ; requête
+ * et ancre sont conservées. Pur : aucune écriture en base, s'applique au rendu.
+ */
+export function lienSansPrefixeLangue(href: string): string {
+  if (!href.startsWith("/") || href.startsWith("//")) return href;
+  let reste = href;
+  while (dejaPrefixe(reste.replace(/[?#].*$/, ""))) {
+    const apres = reste.replace(/^\/[a-z]{2}(?=[/?#]|$)/, "");
+    reste = apres === "" || apres.startsWith("?") || apres.startsWith("#") ? `/${apres}` : apres;
+  }
+  return reste;
+}

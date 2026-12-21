@@ -49,7 +49,7 @@ export const COUTRAS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Coutras et dans le Libournais ?",
-      a: "Oui, Axion-IA.com intervient à Coutras et dans tout le nord Libournais (Libourne, Saint-Denis-de-Pile, Izon). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Coutras et dans tout le nord Libournais (Libourne, Saint-Denis-de-Pile, Izon). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Coutras  ?",

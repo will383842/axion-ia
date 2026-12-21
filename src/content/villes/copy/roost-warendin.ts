@@ -30,8 +30,8 @@ export const ROOST_WARENDIN_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Roost-Warendin : diagnostic adapté aux TPE artisans, PME services et sous-traitance, professions libérales de l'agglomération douaisienne. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Roost-Warendin : diagnostic adapté aux TPE artisans, PME services et sous-traitance, professions libérales de l'agglomération douaisienne. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Roost-Warendin : diagnostic adapté aux TPE artisans, PME services et sous-traitance, professions libérales de l'agglomération douaisienne. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Roost-Warendin : diagnostic adapté aux TPE artisans, PME services et sous-traitance, professions libérales de l'agglomération douaisienne. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Roost-Warendin : formations pratiques adaptées TPE/PME du Douaisis, ateliers outils IA métier services et sous-traitance. Vos équipes repartent autonomes.",
@@ -49,11 +49,11 @@ export const ROOST_WARENDIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Roost-Warendin et dans l'agglomération de Douai ?",
-      a: "Oui, Axion-IA.com intervient à Roost-Warendin et dans toute la Communauté d'Agglomération du Douaisis (Douai, Sin-le-Noble, Lallaing, Pecquencourt). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Roost-Warendin et dans toute la Communauté d'Agglomération du Douaisis (Douai, Sin-le-Noble, Lallaing, Pecquencourt). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Roost-Warendin  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Roost-Warendin souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Roost-Warendin souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les professions libérales à Roost-Warendin ?",
@@ -65,7 +65,7 @@ export const ROOST_WARENDIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Roost-Warendin ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Roost-Warendin est intégrée à l'agglomération douaisienne. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Roost-Warendin est intégrée à l'agglomération douaisienne. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

@@ -265,7 +265,7 @@ export function FicheWilliams({ fiche, contenu }: { fiche: FichePublique; conten
           >
             <title id="carte-w-titre">Là où nous intervenons</title>
             <desc id="carte-w-desc">
-              La France entière, outre-mer compris. Le siège d’Axion-IA.com est à Grenoble.
+              Partout en France. Le siège d’Axion-IA.com est à Grenoble.
             </desc>
             <path d={FOND_FRANCE_PATH} className="fz" />
             {GRENOBLE ? <circle cx={GRENOBLE.x} cy={GRENOBLE.y} r="16" className="fp" /> : null}

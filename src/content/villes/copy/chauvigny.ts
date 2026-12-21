@@ -49,7 +49,7 @@ export const CHAUVIGNY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Chauvigny et vallée de la Vienne ?",
-      a: "Oui, Axion-IA.com intervient à Chauvigny et dans toute la vallée de la Vienne est (Saint-Savin-sur-Gartempe, Lussac-les-Châteaux, Civaux). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Chauvigny et dans toute la vallée de la Vienne est (Saint-Savin-sur-Gartempe, Lussac-les-Châteaux, Civaux). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les carriers et artisans pierre de Chauvigny ?",
@@ -65,7 +65,7 @@ export const CHAUVIGNY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Chauvigny ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Chauvigny, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Chauvigny, comme partout en France.",
     },
   ],
 };

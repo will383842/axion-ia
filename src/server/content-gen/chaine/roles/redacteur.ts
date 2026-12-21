@@ -40,12 +40,18 @@ import {
   verifierTitres,
 } from "./structure-hn";
 import type { StructureBrief } from "./strateg-brief";
+import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
+import { blocsExemplesRecents, type ExemplesRecents } from "./exemples-recents";
 
 export interface EntreeRedaction {
   readonly brief: Brief;
   readonly structure: StructureBrief;
   readonly faits: ReadonlyArray<FaitSource>;
   readonly maintenant: Date;
+  /** Consignes éditoriales (LOT 2) ; absent = prompt inchangé. */
+  readonly consignes?: ConsignesRedaction;
+  /** Exemples récents du secteur (LOT 7), en DONNÉES ; absent = prompt inchangé. */
+  readonly exemples?: ExemplesRecents;
 }
 
 export interface ArticleRedige {
@@ -130,6 +136,9 @@ const titreH2 = (section: string) =>
   sansBalises(/<h2[^>]*>([\s\S]*?)<\/h2>/i.exec(section)?.[1] ?? "");
 
 // ── Contrôles ───────────────────────────────────────────────────────────────
+
+/** Étiquette refusée (premier pas = un échange humain) ; contrôlée ici, hors `MOTIFS_MARQUE`, seulement si les consignes de conviction sont actives. */
+const ETIQUETTE_DIAGNOSTIC = /\bDiagnostic\s+IA\b/;
 
 const PRONOMS_DE_REPRISE = /^(elle|elles|cela|ce dernier|celle-ci|celui-ci|ces derniers|ils)\b/i;
 const IL_PERMIS = /^il\s+(faut|existe|y a|est|s'agit|suffit|reste)\b/i;
@@ -290,6 +299,13 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
         attendu: "Jamais « relu par » sans relecture humaine réelle",
       });
     }
+    if (e.consignes?.conviction && ETIQUETTE_DIAGNOSTIC.test(texte)) {
+      pb.push({
+        section,
+        probleme: "etiquette_diagnostic",
+        attendu: "Jamais l'étiquette « Diagnostic IA » : écrire « un échange avec une personne »",
+      });
+    }
     const marque = verifierReglesMarque(html);
     if (marque.length > 0) {
       pb.push({ section, probleme: "regle_de_marque", attendu: `Retirer : ${marque.join(", ")}` });
@@ -341,6 +357,15 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
   sections.forEach((s, i) => controlerForme(s, sansBalises(s), i));
   for (const f of a.faq)
     controlerForme(`${f.question} ${f.answer}`, `${f.question} ${f.answer}`, "faq");
+  // Un seul appel à l'action pour tout le contenu : les sections ne le voient pas une à une.
+  const toutLeCorps = [a.directAnswer, avant, ...sections, ...a.faq.map((f) => f.answer)].join(" ");
+  if (verifierReglesMarque(toutLeCorps).includes("cta_multiple")) {
+    pb.push({
+      section: "global",
+      probleme: "regle_de_marque",
+      attendu: "Retirer : cta_multiple (un seul appel à l'action dans tout le contenu)",
+    });
+  }
 
   // Longueur.
   const total =
@@ -396,6 +421,7 @@ function userRedaction(e: EntreeRedaction): string {
     encadrerDonnees("plan", plan),
     encadrerDonnees("dossier-de-preuves", faits || "(aucun fait)"),
     encadrerDonnees("questions-faq", faq || "(aucune : FAQ vide)"),
+    ...blocsExemplesRecents(e.exemples),
     `Fourchette de longueur : ${min} à ${max} mots. Date du jour : ${e.maintenant.toISOString().slice(0, 10)}.`,
   ].join("\n\n");
 }
@@ -406,7 +432,7 @@ export async function redigerArticle(
   compteur: CompteurCout,
 ): Promise<ResultatRedaction> {
   const reponse = await appelerRole(appel, compteur, "redacteur", {
-    system: PROMPT_REDACTEUR_SYSTEME,
+    system: avecConsignes(PROMPT_REDACTEUR_SYSTEME, e.consignes),
     user: userRedaction(e),
     maxTokens: 9000,
   });
@@ -465,7 +491,7 @@ export async function reecrireSections(
 
   const reponse = await appelerRole(appel, compteur, "redacteur", {
     system:
-      PROMPT_REDACTEUR_SYSTEME +
+      avecConsignes(PROMPT_REDACTEUR_SYSTEME, e.consignes) +
       '\n\nMODE RÉÉCRITURE CIBLÉE : réécris UNIQUEMENT les sections données, sans changer leur titre H2. Réponds par {"sections":[{"index":N,"html":"<h2>…</h2>…"}], "directAnswer":"(seulement si demandé)", "faq":[...] (seulement si demandé)}.',
     user: [
       userRedaction(e),

@@ -37,6 +37,7 @@
  * Sitemap : non listé (sert d'alternate format, pas de URL canonique).
  */
 
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import type { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -242,8 +243,8 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
     // `/connaissances/[slug]` (triple filtre public : publiée, audience et
     // confidentialité publiques, embargo respecté). Un brouillon ou une fiche
     // interne répond donc 404, jamais du Markdown. Aucun accès base au build :
-    // la route est dynamique (lecture à la requête) et le lecteur est fail-soft
-    // (stub.invalid → null → 404).
+    // la route est dynamique (lecture à la requête). Stub de build → vide → 404 ;
+    // panne de base → le lecteur lève → `catch` ci-dessous → 503.
     const { fetchPublicKbBySlug } = await import("@/lib/knowledge/public-fetch");
     const { sanitizeTiptapHtml } = await import("@/lib/knowledge/tiptap-sanitize");
     const entry = await fetchPublicKbBySlug(slug);
@@ -303,7 +304,8 @@ function buildMarkdown(content: MarkdownContent, slug: string, type: string): st
   // consommateurs LLM de cette API. On résout ici, seul point de passage commun
   // aux 5 types (blog / actualites / guides / kb / faq), plutôt qu'en base — les
   // prix restent ainsi dynamiques (cf. `shared/faq-items.ts` pour le même motif).
-  const render = (s: string) => collapsePriceProseDuplicates(resolvePriceTokens(s, "fr"));
+  const render = (s: string) =>
+    sansDocumentsInternes(collapsePriceProseDuplicates(resolvePriceTokens(s, "fr")));
   const bodyMd = htmlToMarkdownLite(render(content.body));
   const canonicalUrl = `${SITE_URL}/fr/${content.canonicalSegment}/${slug}`;
   const lastMod = content.updatedAt.toISOString();
@@ -367,7 +369,11 @@ export async function GET(req: NextRequest, ctx: RouteParams): Promise<Response>
     console.error("[markdown-route]", err);
     return new Response("Markdown service temporarily unavailable", {
       status: 503,
-      headers: { "Content-Type": "text/plain; charset=utf-8" },
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Retry-After": "120",
+      },
     });
   }
 }

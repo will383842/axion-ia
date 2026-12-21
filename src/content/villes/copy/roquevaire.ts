@@ -49,7 +49,7 @@ export const ROQUEVAIRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Roquevaire et dans la vallée de l'Huveaune ?",
-      a: "Axion IA intervient partout en France, sur site ou à distance. Couverture complète bassin est marseillais.",
+      a: "Axion IA intervient partout en France, dans vos locaux. Couverture complète bassin est marseillais.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Roquevaire  ?",
@@ -65,7 +65,7 @@ export const ROQUEVAIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Roquevaire ?",
-      a: "Nos consultants interviennent sur site à Roquevaire sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent sur site à Roquevaire sous 5 jours ouvrés. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

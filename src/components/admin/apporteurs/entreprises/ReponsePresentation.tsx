@@ -15,6 +15,7 @@ import {
 } from "@/features/apporteurs-reseau/actions-presentations";
 
 import { EditeurTexte } from "../fiche/ApercuEmail";
+import { useConfirmation } from "./ConfirmationReponse";
 
 type Reponse = "bien_recu" | "deja_connue" | "pas_disponible" | "hors_champ";
 
@@ -35,10 +36,14 @@ const REPOS =
 export function ReponsePresentation({
   id,
   nomFamilleSuggere,
+  entreprise,
 }: {
   id: string;
   nomFamilleSuggere: string;
+  /** Nom de l'entreprise, repris dans la confirmation affichée au niveau de la page. */
+  entreprise?: string | undefined;
 }) {
+  const confirmation = useConfirmation();
   const [choix, setChoix] = useState<Reponse | null>(null);
   const [civilite, setCivilite] = useState("");
   const [nomFamille, setNomFamille] = useState(nomFamilleSuggere);
@@ -83,14 +88,25 @@ export function ReponsePresentation({
   function envoyer(): void {
     if (!choix) return;
     lancer(async () => {
-      setRetour(
-        await repondreAction({ id, reponse: choix, civilite, nomFamille, textes, confirmer: true }),
-      );
+      const r = await repondreAction({
+        id,
+        reponse: choix,
+        civilite,
+        nomFamille,
+        textes,
+        confirmer: true,
+      });
+      // La carte peut déjà avoir quitté la liste : le message part dans la zone de la page.
+      if (r.etat === "ok")
+        confirmation?.annoncer(entreprise ? `${entreprise} : ${r.message}` : r.message);
+      setRetour(r);
       setApercu(null);
     });
   }
 
   if (retour?.etat === "ok") {
+    // Avec la zone de la page, la carte n'affiche plus rien (pas de doublon).
+    if (confirmation) return null;
     return (
       <p role="status" className="text-[color:var(--color-admin-success)]">
         {retour.message}

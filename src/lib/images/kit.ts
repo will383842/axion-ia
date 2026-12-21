@@ -9,7 +9,7 @@
  *
  * ⚠️ Serveur seulement (sharp). Aucun import de `@/env`, `@/lib/brand`.
  */
-import { OCTETS_MAX, borner } from "./borne";
+import { OCTETS_MAX, borner, type TypeMime } from "./borne";
 import { FORMATS, type NomFormat } from "./formats";
 import { IMAGES_VERSION } from "./cache";
 import { altImage, rendreImage } from "./index";
@@ -78,7 +78,19 @@ export async function rendreImageKit<R extends Role>(
 ): Promise<ImageKit> {
   const reponse = await rendreImage(role, donnees, format);
   const brut = Buffer.from(await reponse.arrayBuffer());
-  // `rendreImage` borne déjà ; on rebornne seulement si un appelant a changé le plafond.
+  // `rendreImage` borne déjà, et peut avoir repassé l'image en JPEG (photo trop lourde pour une
+  // palette PNG : repli prévu, voir `borne.ts`). `borner` suppose un PNG en entrée : lui rendre un
+  // JPEG sous le plafond le ferait étiqueter `image/png`. On lit donc le type réel de la réponse.
+  const typeReponse: TypeMime =
+    reponse.headers.get("Content-Type") === "image/jpeg" ? "image/jpeg" : "image/png";
+  if (typeReponse === "image/jpeg" && brut.length <= OCTETS_MAX) {
+    return {
+      octets: brut,
+      typeMime: typeReponse,
+      ...FORMATS[format],
+      alt: altImage(role, donnees),
+    };
+  }
   const { octets, typeMime } = await borner(brut);
   return { octets, typeMime, ...FORMATS[format], alt: altImage(role, donnees) };
 }

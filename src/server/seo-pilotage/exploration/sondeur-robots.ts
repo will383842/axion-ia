@@ -5,7 +5,7 @@
  * `exploration_sondeur_robots` de `content_gen_config`) :
  *  1. journal d'accès Caddy (`EXPLORATION_CADDY_LOG`, fin du fichier bornée) : Googlebot et Bingbot
  *     VÉRIFIÉS par DNS inverse (imitateurs écartés), robots d'IA « déclarés » ; par robot : requêtes
- *     par type d'adresse (page, `?_rsc=`, Markdown, fichier de plan, autre), refus 403/429, erreurs
+ *     par type d'adresse (page, `?_rsc=`, fichiers pour les IA, fichier de plan, autre), refus 403/429, erreurs
  *     5xx, durée de réponse p75 ;
  *  2. TTFB p75 d'un échantillon de 30 pages publiques (requêtes courtoises, bornées) ;
  *  3. empreinte de robots.txt (détecte une modification).
@@ -29,7 +29,7 @@ export const ECHANTILLON_TTFB = 30;
 /** Au-delà, on arrête de garder des durées en mémoire (le journal est déjà borné à 5 Mo). */
 const DUREES_MAX = 20_000;
 
-export type TypeUrl = "page" | "rsc" | "markdown" | "plan" | "autre";
+export type TypeUrl = "page" | "rsc" | "fichiers-ia" | "plan" | "autre";
 
 /** Classe une adresse reçue (chemin + requête) ; la valeur brute n'est jamais conservée. */
 export function typeDeUrl(uri: string): TypeUrl {
@@ -43,11 +43,16 @@ export function typeDeUrl(uri: string): TypeUrl {
     return "autre";
   }
   if (/[?&]_rsc=/.test(requete)) return "rsc";
-  if (chemin.startsWith("/api/markdown/")) return "markdown";
+  // Fichiers écrits pour les IA (P-ia-11) : comptés à part du plan technique.
+  if (
+    chemin.startsWith("/api/markdown/") ||
+    chemin === "/llms.txt" ||
+    chemin === "/llms-full.txt"
+  ) {
+    return "fichiers-ia";
+  }
   if (
     chemin === "/robots.txt" ||
-    chemin === "/llms.txt" ||
-    chemin === "/llms-full.txt" ||
     /^\/sitemap[^/]*\.xml$/.test(chemin) ||
     chemin.startsWith("/sitemaps/")
   ) {
@@ -171,7 +176,7 @@ export async function analyserJournalRobots(
       ({
         verifie: moteur,
         total: 0,
-        parType: { page: 0, rsc: 0, markdown: 0, plan: 0, autre: 0 },
+        parType: { page: 0, rsc: 0, "fichiers-ia": 0, plan: 0, autre: 0 },
         refus: 0,
         erreurs5xx: 0,
         durees: [],

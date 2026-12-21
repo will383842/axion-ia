@@ -3,7 +3,7 @@
 // Règle 2 (Williams, 04/12/2026) : qualité et secrétariat LISENT le contrat et les pièces, n'écrivent
 // jamais ; `reader` et `editor` ne lisent aucune donnée personnelle.
 //
-// Pour chaque rôle, un compte FICTIF est créé en base locale (mot de passe connu, sans 2FA) et la
+// Pour chaque rôle, un compte FICTIF est créé en base locale (mot de passe connu, 2FA active avec un secret fictif) et la
 // connexion se fait par l'écran. Les refus sont vérifiés par leur EFFET (base et file d'e-mails
 // inchangées), jamais par le seul message. Aucun e-mail réel : les tâches restent dans la file BullMQ
 // du Redis local, sans worker.

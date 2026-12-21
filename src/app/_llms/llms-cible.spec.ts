@@ -21,6 +21,7 @@ vi.mock("@/lib/seo", async (importOriginal) => {
 const h = vi.hoisted(() => ({
   videos: [] as unknown[],
   articles: [] as unknown[],
+  actus: [] as unknown[],
   collab: [] as Array<{ slug: string; titre: string; genre: "collaboratrice" | "collaborateur" }>,
 }));
 vi.mock("@/server/videos/lecture", () => ({ videosPubliees: async () => h.videos }));
@@ -28,7 +29,13 @@ vi.mock("@/server/videos/lecture", () => ({ videosPubliees: async () => h.videos
 // servis ; la vraie `sectionBlogLlms` (bornes, format, filtre) reste celle testée.
 vi.mock("@/app/_llms/blog", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/app/_llms/blog")>();
-  return { ...actual, articlesBlogPourLlms: async () => h.articles };
+  // Actualités : 8 réalistes (plafond du fichier court), pour mesurer taille, ordre et doublons
+  // avec la section présente comme en production.
+  return {
+    ...actual,
+    articlesBlogPourLlms: async () => h.articles,
+    actualitesPourLlms: async () => h.actus,
+  };
 });
 // Collaborateurs (LLMS-1) : liste simulée ; la vraie section reste testée. Vide par défaut = interrupteur éteint.
 vi.mock("@/app/_llms/collaborateurs", async (importOriginal) => {
@@ -50,6 +57,8 @@ vi.mock("@/app/_llms/rubriques-galerie", async (importOriginal) => {
 
 import { GET as getLlms } from "../llms.txt/route";
 import { GET as getLlmsFull } from "../llms-full.txt/route";
+import { GET as getAiTxt } from "../ai.txt/route";
+import { GET as getAiPolicy } from "../.well-known/ai-policy.json/route";
 import {
   CONDITION_GARANTIE,
   DEDUCTION_JOURNEE_IA,
@@ -98,7 +107,15 @@ const ARTICLES_BLOG = Array.from({ length: 30 }, (_, i) => {
   };
 });
 
+const ACTUALITES = Array.from({ length: 8 }, (_, i) => ({
+  titre: `Actualité IA n° ${i + 1} : ce que les dirigeants de PME doivent retenir cette semaine`,
+  url: `https://axion-ia.com/fr/actualites/actualite-ia-${i + 1}`,
+  resume:
+    "Ce qui change pour une PME qui veut s’appuyer sur l’IA sans acheter d’outil au hasard : le fait, ce qu’il implique, et la première question à poser.",
+}));
+
 beforeEach(() => {
+  h.actus = ACTUALITES;
   h.videos = [];
   h.articles = ARTICLES_BLOG;
   h.collab = [];
@@ -142,6 +159,7 @@ const SECTIONS_LLMS = [
   "Ressources de référence",
   "Qui sommes-nous, contact",
   "Blog",
+  "Actualités",
   "Optional",
 ] as const;
 
@@ -301,6 +319,8 @@ describe("2. Format de la norme llms.txt", () => {
     // laisse que ~800 caractères de marge, pas de quoi réintroduire une longue liste.
     // Relevé à 19 500 (03/12/2026, G9-10c) pour les images phares de la galerie, section bornée
     // elle aussi (3 fiches au plus par thème).
+    // Avec 12 articles et 8 actualités (simulées ici), le fichier pèse ~19 000 caractères : il reste
+    // ~500 caractères de marge. Toute nouvelle section doit d'abord en retirer ailleurs.
     expect(corps.length).toBeLessThan(19500);
     // Rubriques et images phares de la galerie : dans llms-full.txt seulement (audit M-LLMS, G2-6).
     expect(titresH2(corps)).not.toContain("Images phares de la galerie");
@@ -360,7 +380,7 @@ describe("4. Les faits attendus sont là, lus dans les constantes", () => {
     const corps = await lireLlms();
     const prix = formatTierPrice(JOURNEE_IA_TIER, "fr");
     for (const attendu of [
-      "Diagnostic IA",
+      "Premier pas : un échange",
       `${SITE}/fr/appel`,
       "gratuit, en visio ou par téléphone, sans engagement",
       prix,
@@ -382,7 +402,7 @@ describe("4. Les faits attendus sont là, lus dans les constantes", () => {
 
   it("llms.txt dit les deux portes : la Journée IA est l'offre phare, pas un passage obligé", async () => {
     const debut = section(await lireLlms(), SECTIONS_LLMS[0]);
-    expect(debut).toMatch(/^- \[Diagnostic IA\]\(https:\/\/axion-ia\.com\/fr\/appel\): /m);
+    expect(debut).toMatch(/^- \[Un échange\]\(https:\/\/axion-ia\.com\/fr\/appel\): /m);
     expect(debut).toContain("savent déjà où elles perdent du temps");
     expect(debut).toMatch(/pas un passage obligé/);
   }, 30_000);
@@ -711,4 +731,44 @@ describe("8. Audit M-LLMS (04/12/2026), phase 1", () => {
     expect(entete).toContain("vos devis partent le jour même");
     expect(entete).not.toMatch(/freelance|Grenoble|générée? par (?:une )?IA/i);
   });
+});
+
+describe("10. Nom écrit « Axion-IA.com » dans tout ce que lisent les IA (P-IA-4)", () => {
+  /**
+   * Liste d'exceptions FERMÉE : seules ces chaînes, retirées avant le contrôle, peuvent contenir
+   * « Axion-IA » sans « .com ». Toute nouvelle entrée se décide, elle ne s'ajoute pas au fil de l'eau.
+   *  - « À ne pas confondre avec » : la ligne qui cite d'autres noms de marque à distinguer.
+   */
+  const EXCEPTIONS: RegExp[] = [/^.*À ne pas confondre avec.*$/gm];
+  /**
+   * Seule exception à « généré par IA » : le titre de la question de droit d'auteur
+   * (« contenu généré par IA » = ce que produit l'outil d'un client, pas la fabrication de nos pages).
+   */
+  const QUESTION_DROIT_AUTEUR =
+    /^- \[Puis-je utiliser commercialement le contenu généré par IA \?\].*$/gm;
+  const sansExceptions = (t: string) => EXCEPTIONS.reduce((acc, re) => acc.replace(re, ""), t);
+
+  it("llms.txt, llms-full.txt, ai.txt et ai-policy : jamais « Axion-IA » seul", async () => {
+    const sorties = {
+      "llms.txt": await lireLlms(),
+      "llms-full.txt": await lireFull(),
+      "ai.txt": await (await getAiTxt()).text(),
+      "ai-policy": await (await getAiPolicy()).text(),
+    };
+    for (const [nom, texte] of Object.entries(sorties)) {
+      const m = sansExceptions(texte).match(/.{0,50}Axion-IA(?!\.com).{0,50}/g);
+      expect(m, nom).toBeNull();
+      expect(texte, nom).not.toMatch(/depuis 2023/i);
+      const g = texte
+        .replace(QUESTION_DROIT_AUTEUR, "")
+        .match(/.{0,60}g[ée]n[ée]r[ée]e? par (?:une )?IA.{0,60}/gi);
+      expect(g, nom).toBeNull();
+    }
+  }, 30_000);
+
+  it("le public dit « un échange », sans « Diagnostic IA »", async () => {
+    for (const texte of [await lireLlms(), await lireFull()]) {
+      expect(texte).not.toContain("Diagnostic IA");
+    }
+  }, 30_000);
 });

@@ -4,6 +4,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ hubs: [] as unknown[] }));
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
 vi.mock("@/lib/equipe/hubs-type-lecture", () => ({ lireHubsIndexables: async () => h.hubs }));
 vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
 vi.mock("@/i18n/navigation", () => ({
@@ -68,11 +72,11 @@ describe("lien de section vers le hub par type", () => {
     expect(html).not.toContain("/fr/equipe/mise-en-relation");
   });
 
-  it("hub indexable du type `apporteur` : le titre « Collaborateurs » y mène", async () => {
+  it("hub indexable du type `apporteur` : le titre, accordé à la fiche (une collaboratrice), y mène", async () => {
     h.hubs = [{ hubSlug: "mise-en-relation", type: { slug: "apporteur" } }];
     const html = await rendre();
     expect(html).toMatch(
-      /<a href="\/fr\/equipe\/mise-en-relation" data-lien-hub-type[^>]*>Collaborateurs<\/a>/,
+      /<a href="\/fr\/equipe\/mise-en-relation" data-lien-hub-type[^>]*>Collaboratrice<\/a>/,
     );
   });
 

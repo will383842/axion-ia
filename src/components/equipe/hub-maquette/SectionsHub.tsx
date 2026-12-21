@@ -7,12 +7,16 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import type { Categorie, FichePublique } from "@/lib/equipe";
+import { intertitreCategorie, motCompteurCollaborateurs } from "@/lib/equipe/accords-hub";
+import { CATEGORIES } from "@/lib/equipe/categories";
+import type { Accord } from "@/lib/equipe/types";
 import { FOUNDER } from "@/lib/brand";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
 import { WILLIAMS_PARCOURS } from "@/content/equipe/williams";
 import { PICTOS_PRESTATIONS_HUB, PRESTATIONS_HUB } from "./prestations-hub";
 import { PHRASE_CONFIANCE_DIRIGEANT } from "../BlocQuiDirige";
+import { altPortrait } from "@/lib/equipe/reponse-courte";
 import { libelleRole, paletteCarte } from "../libelle-role";
 import { TravailEquipe } from "../TravailEquipe";
 import { Fleche, Marque, Picto, ROLE_DE, Visage, decouperTitre } from "./roles";
@@ -104,6 +108,7 @@ export function HeroHub({
   reponse,
   majIso,
   nbCollaborateurs,
+  accordsCollaborateurs,
   nbVilles,
   carteDispo,
   carteHref = "#carte",
@@ -120,6 +125,8 @@ export function HeroHub({
   reponse: string | null;
   majIso: string | null;
   nbCollaborateurs: number;
+  /** E4 : accords des personnes comptées ; absent = « collaborateur(s) » comme avant. */
+  accordsCollaborateurs?: ReadonlyArray<Accord>;
   nbVilles: number;
   carteDispo: boolean;
   carteHref?: string;
@@ -230,7 +237,10 @@ export function HeroHub({
               {nbCollaborateurs > 0 ? (
                 <p className="stk" data-hub-compte>
                   <span>
-                    <b>{nbCollaborateurs}</b>collaborateur{nbCollaborateurs > 1 ? "s" : ""}
+                    <b>{nbCollaborateurs}</b>
+                    {accordsCollaborateurs && accordsCollaborateurs.length === nbCollaborateurs
+                      ? motCompteurCollaborateurs(accordsCollaborateurs)
+                      : `collaborateur${nbCollaborateurs > 1 ? "s" : ""}`}
                     {nbVilles > 0 ? (
                       <>
                         <br />· {nbVilles}&nbsp;ville{nbVilles > 1 ? "s" : ""}
@@ -304,7 +314,15 @@ export function CartePersonne({
   return (
     <article data-palette={palette} className={`pc ${feminin ? "f" : "m"}`} id={`p-${fiche.slug}`}>
       <div className={`ar ${feminin ? "ar-f" : "ar-m"}`}>
-        <Visage fiche={fiche} rang={rang} />
+        <Visage
+          fiche={fiche}
+          rang={rang}
+          alt={
+            fiche.categorie === "apporteur"
+              ? altPortrait(fiche)
+              : [fiche.nom, fiche.fonction, fiche.ville].filter(Boolean).join(", ")
+          }
+        />
       </div>
       <Titre className="pn">{fiche.nom}</Titre>
       {fiche.ville ? (
@@ -367,7 +385,9 @@ export function SectionPersonnes({
   );
   const joindre = (
     <aside className="pc-join" key="join">
-      <p className="ct">Vous connaissez des dirigeants de TPE ou de PME ?</p>
+      <p className="ct">
+        Vous connaissez des dirigeants de TPE, PME, ETI, associations ou fédérations ?
+      </p>
       <LienHub className="btn" href={lienJoindre.href}>
         {lienJoindre.libelle} <Fleche />
       </LienHub>
@@ -382,7 +402,16 @@ export function SectionPersonnes({
         <div className="pgrid">
           {visibles.flatMap((g, gi) => {
             const role = ROLE_DE[g.categorie.id];
-            const nom = g.libelle ?? g.categorie.libellePluriel;
+            const nom =
+              g.libelle ??
+              intertitreCategorie(
+                g.categorie.id,
+                {
+                  singulier: CATEGORIES[g.categorie.id].libelleSingulier,
+                  pluriel: g.categorie.libellePluriel,
+                },
+                g.fiches.map((f) => f.accord),
+              );
             const items: ReactNode[] = [
               <div key={`t-${g.categorie.id}`} className={`role-t c-${role}`}>
                 <h3>
@@ -438,7 +467,10 @@ export function SectionPersonnes({
 
 /* ───────────── 4. Direction ───────────── */
 
-export function SectionDirection() {
+/** Ligne neutre du bloc « Qui dirige » du hub (jamais sur les fiches de villes). */
+export const LIGNE_SIEGE_HUB = "Siège à Grenoble, interventions partout en France";
+
+export function SectionDirection({ avecSiege = false }: { avecSiege?: boolean } = {}) {
   const [b1, b2] = WILLIAMS_PARCOURS.blocs;
   return (
     <section className="dir" aria-labelledby="t-dir">
@@ -469,6 +501,7 @@ export function SectionDirection() {
             {b1.titre} {b2.titre}
           </p>
           <p className="l2">{PHRASE_CONFIANCE_DIRIGEANT}</p>
+          {avecSiege ? <p className="siege">{LIGNE_SIEGE_HUB}</p> : null}
           <div className="btns dk">
             <Link
               className="btn btn-p"

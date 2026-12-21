@@ -1,0 +1,388 @@
+/*
+ * Socle des pages v2027 : feuille commune, servie comme FICHIER STATIQUE (comme nav-2027.css).
+ * Liée par <link precedence> SEULEMENT quand une page v2027 est rendue (aperçu admin ou clé à « nouvelle »).
+ * Toutes les règles sont sous `.p27` : aucune fuite vers l'ancien site. Aucun hex, aucun rgba : jetons de globals.css.
+ * Rayons : maquettes validées (même exemption que nav-2027.css).
+ */
+/*
+ * Manrope en variable, graisses 200 à 800 : le site ne déclare que 400 et 600 (layout.tsx), donc les titres en 800 des
+ * maquettes s'affichaient en 600 sur toutes les pages v2027 qui n'avaient pas leur propre déclaration (comparaison
+ * 20/12 à 1 440 et 390 px). Même fichier que le site (24 Ko), nom de famille propre aux pages v2027.
+ */
+@font-face {
+  font-family: "Manrope 2027";
+  src: url("/refonte/polices/manrope-latin-var.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+/* Pages déjà en ligne (accueil, journee-ia, tarifs) exclues : leur rendu ne change pas. */
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) {
+  --font-sans: "Manrope 2027", "Manrope Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+.p27 {
+  --fs-body: 1.125rem;
+  --fs-small: 1rem;
+  --fs-h1: clamp(2.25rem, 1rem + 5vw, 5rem);
+  --fs-h2: clamp(1.85rem, 1rem + 3vw, 3.5rem);
+  --fs-h3: clamp(1.25rem, 1vw + 1rem, 1.5rem);
+  --s-1: 0.5rem;
+  --s-2: 1rem;
+  --s-3: 1.5rem;
+  --s-4: 2rem;
+  --s-6: 3rem;
+  --s-8: 5rem;
+  /* Rythme vertical (pages modèles, 19/12) : 40 px au téléphone, 72 px au plus à l'ordinateur ; entre deux bandes,
+     le vide ne dépasse donc jamais 80 px au téléphone ni 144 px à l'ordinateur (seuils 120 / 160 px). */
+  --sec-v: clamp(2.5rem, 1.5rem + 2.6vw, 4.5rem);
+  --gutter: 16px;
+  /* Largeur utile (pages modèles, 19/12) : 1 320 px sous 1 280 px, 1 400 px de 1 280 à 1 599 px, puis 1 520 px.
+     Contenu utile : 1 304 px à 1 440 (au lieu de 1 256), 1 424 px à 1 920 (au lieu de 1 256). */
+  --container: 1320px;
+  --radius-card: 24px;
+  --radius-pill: 999px;
+  --btn-min-h: 56px;
+  --focus-ring: 3px solid var(--color-terracotta);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+}
+@media (min-width: 768px) {
+  .p27 {
+    --gutter: 32px;
+  }
+}
+@media (min-width: 1280px) {
+  .p27 {
+    --gutter: 48px;
+    --container: 1400px;
+  }
+}
+@media (min-width: 1600px) {
+  .p27 {
+    --container: 1520px;
+  }
+}
+.p27 :focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Sections */
+.p27 .p27-sec {
+  padding-block: var(--sec-v);
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+.p27 .p27-sec--sable {
+  background: var(--color-sand);
+}
+.p27 .p27-sec--peche {
+  background: var(--color-pep-peche);
+}
+.p27 .p27-sec--safran {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 .p27-sec--mocha {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .p27-sec--brique {
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+}
+.p27 .p27-in {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Titres : Manrope 800, un seul mot d'accent en Fraunces italique de couleur (charte § 7, maquettes). */
+.p27 .p27-h {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+  margin: 0 0 var(--s-3);
+  text-wrap: balance;
+}
+.p27 .p27-h--1 {
+  font-size: var(--fs-h1);
+}
+.p27 .p27-h--2 {
+  font-size: var(--fs-h2);
+  max-width: 16ch;
+}
+.p27 .p27-h--2.p27-h--large {
+  max-width: 24ch;
+}
+.p27 .p27-h--3 {
+  font-size: var(--fs-h3);
+}
+.p27 .p27-acc {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-variation-settings: "opsz" 144, "SOFT" 100;
+  letter-spacing: -0.01em;
+  font-style: italic;
+  color: var(--color-terracotta);
+}
+.p27 .p27-sec--mocha .p27-acc {
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .p27-sec--brique .p27-acc {
+  color: var(--color-pep-jaune-clair);
+}
+
+/* Boutons */
+.p27 .p27-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--btn-min-h);
+  padding: 0.85rem 1.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) .p27-btn:not(.btn-p) {
+  font-weight: 800;
+  gap: 10px;
+}
+/* Flèche de la maquette après le libellé (masque : suit la couleur du texte). Pas sur `btn-p` : ces pages posent la leur. */
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) .p27-btn:not(.btn-p)::after {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: currentcolor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.p27 .p27-btn:hover {
+  background: var(--color-terracotta-deep);
+}
+.p27 .p27-micro {
+  margin: var(--s-1) 0 0;
+  font-size: var(--fs-small);
+  color: var(--color-fg-muted);
+}
+.p27 .p27-sec--mocha .p27-micro {
+  color: var(--color-mocha-fg-muted);
+}
+
+/* FAQ : <details name> natif, 0 JavaScript */
+.p27 .p27-faq {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+}
+.p27 .p27-faq details {
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--s-2) var(--s-3);
+}
+.p27 .p27-faq summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.p27 .p27-faq .p27-rep {
+  margin: var(--s-1) 0 0;
+}
+
+/* « Plus de questions » : groupe replié au téléphone, ouvert et sans titre dès 768 px (Faq, `autresApres`). */
+.p27 .p27-faq .p27-faq-autres {
+  display: grid;
+  gap: var(--s-1);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.p27 .p27-faq .p27-faq-autres > summary {
+  justify-content: center;
+  padding-inline: var(--s-3);
+  gap: var(--s-1);
+  min-height: 48px;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+  cursor: pointer;
+}
+.p27 .p27-faq-autres[open] > summary {
+  margin-bottom: var(--s-1);
+}
+.p27 .p27-faq-autres > details {
+  margin-top: var(--s-1);
+}
+@media (min-width: 768px) {
+  .p27 .p27-faq-autres > summary {
+    display: none;
+  }
+  .p27 .p27-faq-autres::details-content {
+    content-visibility: visible;
+    display: grid;
+    gap: var(--s-1);
+  }
+  .p27 .p27-faq-autres > details {
+    margin-top: 0;
+  }
+}
+
+/* Fil d'Ariane */
+.p27 .p27-fil ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--fs-small);
+}
+.p27 .p27-fil li + li::before {
+  content: "/";
+  margin-right: 0.5rem;
+  color: var(--color-fg-muted);
+}
+.p27 .p27-fil a {
+  color: var(--color-fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p27 * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Bandeau d'appel final « nuit » (BandeauNuit) : encre, titre safran, scène de nuit en pleine largeur. */
+.p27 .p27-nuit {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-ink);
+  color: var(--color-mocha-fg);
+  padding-top: var(--sec-v);
+}
+.p27 .p27-nuit :focus-visible {
+  outline-color: var(--color-pep-safran);
+}
+.p27 .p27-nuit-in {
+  display: grid;
+  gap: var(--s-4);
+  align-items: center;
+}
+.p27 .p27-nuit-t {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+.p27 .p27-nuit .p27-h {
+  color: var(--color-pep-safran);
+  margin: 0;
+  max-width: 18ch;
+}
+.p27 .p27-nuit .p27-acc {
+  color: var(--color-pep-jaune-clair);
+}
+.p27 .p27-nuit-st {
+  margin: 0;
+  max-width: 40ch;
+  color: var(--color-hm-ivoire-doux);
+}
+.p27 .p27-nuit-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  width: 100%;
+}
+.p27 .p27-nuit-act a:not(.p27-btn) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-mocha-fg);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .p27-nuit-vis {
+  display: none;
+}
+.p27 .p27-nuit picture {
+  display: block;
+  margin-top: var(--s-4);
+}
+.p27 .p27-nuit-fen {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 390 / 200;
+}
+@media (max-width: 767px) {
+  .p27 .p27-nuit-act .p27-btn {
+    width: 100%;
+  }
+}
+@media (min-width: 768px) {
+  .p27 .p27-nuit-fen {
+    aspect-ratio: 1440 / 300;
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .p27-nuit-in--vis {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: var(--s-6);
+  }
+  .p27 .p27-nuit-vis {
+    display: block;
+    justify-self: center;
+    width: min(100%, 420px);
+  }
+  .p27 .p27-nuit-vis img,
+  .p27 .p27-nuit-vis svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+/* Téléphone : la micro-ligne suit le bouton, le lien secondaire vient ensuite. */
+@media (max-width: 767px) {
+  .p27 .p27-nuit-act a:not(.p27-btn) {
+    order: 4;
+  }
+}
+
+/*
+ * Le bleu n'est jamais une couleur de marque (charte § 0). Les composants partagés avec l'ancien site (formulaire de
+ * contact, liens de glossaire) portent encore les jetons `primary` (bleu) : sur une page v2027 ils prennent la brique.
+ * Relevé 20/12 : bouton « Envoyer ma demande » (contact, audit/demande, kit média), pastille du formulaire, liens du glossaire.
+ */
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) .bg-primary {
+  background-color: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) .hover\:bg-primary-hover:hover {
+  background-color: var(--color-terracotta-deep);
+}
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) .text-primary {
+  color: var(--color-terracotta-deep);
+}
+.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) .focus-visible\:ring-primary:focus-visible {
+  --tw-ring-color: var(--color-terracotta);
+}

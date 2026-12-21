@@ -28,6 +28,12 @@ describe("G10 — Organization", () => {
     expect((org.founder as { sameAs: string[] }).sameAs).toEqual([...FOUNDER.profilsSociaux]);
   });
 
+  it("sameAs de l'Organization : Wikidata présent, sans variable d'environnement", () => {
+    const sameAs = org.sameAs as string[];
+    expect(sameAs).toContain("https://www.wikidata.org/wiki/Q142257889");
+    expect(sameAs.filter((u) => u.includes("wikidata.org"))).toHaveLength(1);
+  });
+
   it("logo et zone desservie (France)", () => {
     expect(org.logo).toBeTruthy();
     expect(org.areaServed).toEqual(["FR"]);

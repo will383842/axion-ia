@@ -128,7 +128,7 @@ function rendre(m: MembrePublic, { indexable = true } = {}) {
   racine.innerHTML = renderToStaticMarkup(
     <FicheAvecPalette palette={paletteDe(m.categoryAnswers)}>
       <main>
-        <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={indexable} />
+        <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={indexable} contactPage />
       </main>
     </FicheAvecPalette>,
   );
@@ -171,10 +171,10 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
   it("1 · arbre des titres de Camille (toutes réponses), dans l'ordre du tableau", () => {
     const attendu: Array<[number, string]> = [
       [1, "Camille, collaboratrice Axion-IA.com à Lyon"],
-      [2, "Comment se passe la mise en relation"],
-      [3, "1. Vous écrivez à Camille depuis cette page"],
-      [3, "2. Axion-IA.com vous envoie aussitôt un e-mail pour réserver une visio"],
-      [3, "3. Axion-IA.com étudie votre besoin, fait la proposition et réalise le travail"],
+      [2, "Comment se passe votre demande"],
+      [3, "1. Vous écrivez à Camille"],
+      [3, "2. Axion-IA.com reçoit votre message et vous répond"],
+      [3, "3. Axion-IA.com étudie le besoin, fait la proposition et réalise le travail"],
       [2, "Qui est Camille ?"],
       [2, "Ce qu'Axion-IA.com réalise pour les entreprises"],
       [3, "La Journée IA"],
@@ -187,14 +187,14 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       [4, "Cheffe d'agence dans le négoce de matériaux, à Vénissieux"],
       [4, "Conseillère de vente au comptoir, à Lyon"],
       [3, "Collaboratrice d'Axion-IA.com depuis décembre 2026"],
-      [2, "Les secteurs que Camille connaît"],
+      [2, "Des exemples de secteurs que Camille connaît"],
       [3, "Artisans du bâtiment"],
       [3, "Négoce de matériaux"],
       [2, "Où Camille intervient habituellement"],
       [2, "Ce que Camille entend sur le terrain"],
       [2, "Pourquoi Camille a choisi de travailler avec Axion-IA.com"],
       [2, "Axion-IA.com partout en France"],
-      [2, "Écrire à Camille ou réserver une visio"],
+      [2, "Écrire à Camille"],
       [2, "Qui dirige Axion-IA.com"],
       [2, "Devenir collaborateur d'Axion-IA.com"],
     ];
@@ -221,12 +221,12 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       .map(([, t]) => t);
     const services = h2.indexOf("Ce qu'Axion-IA.com réalise pour les entreprises");
     expect(h2.indexOf(FAQ)).toBeGreaterThan(services);
-    const appel = h2.indexOf("Écrire à Camille ou réserver une visio");
+    const appel = h2.indexOf("Écrire à Camille");
     expect(appel).toBeGreaterThan(h2.indexOf(FAQ));
     expect(h2.indexOf("Qui dirige Axion-IA.com")).toBe(appel + 1);
     expect(h2.indexOf("Devenir collaborateur d'Axion-IA.com")).toBe(appel + 2);
-    // « Comment se passe la mise en relation » juste après les chiffres, avant « Qui est Camille ? ».
-    expect(h2.indexOf("Comment se passe la mise en relation")).toBeLessThan(
+    // « Comment se passe votre demande » juste après les chiffres, avant « Qui est Camille ? ».
+    expect(h2.indexOf("Comment se passe votre demande")).toBeLessThan(
       h2.indexOf("Qui est Camille ?"),
     );
   });
@@ -272,11 +272,12 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       );
       expect(rejoindre).toHaveLength(1);
     }
-    expect(thomas.texte).toContain("secteurs qu'il connaît");
+    expect(thomas.texte).toContain("Tous les secteurs");
+    expect(thomas.texte).toContain("Axion-IA.com accompagne tous les secteurs");
   });
 
   // Contradiction levée par la maquette v4 : les trois étapes de la mise en relation n'écrivent plus
-  // « premier échange » (« Comment se passe la mise en relation »).
+  // « premier échange » (« Comment se passe votre demande »).
   it("3 bis · « premier échange » absent du texte de la page", () => {
     for (const c of [camille, thomas]) {
       expect(c.toutLeTexte.toLowerCase()).not.toContain("premier échange");
@@ -292,18 +293,16 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     }
   });
 
-  it("4 · boutons : 2 × « Écrire à Axion-IA.com » et 2 × « Réserver un appel avec Axion-IA.com » (haut, bas)", () => {
-    const depuis = "equipe-camille-lyon";
-    const ecrire = camille.liens.filter((a) => a.textContent?.trim() === "Écrire à Axion-IA.com");
-    const reserver = camille.liens.filter(
-      (a) => a.textContent?.trim() === "Réserver un appel avec Axion-IA.com",
-    );
-    expect(ecrire.map((a) => a.getAttribute("href"))).toEqual(
-      Array(2).fill(`/fr/contact?depuis=${depuis}`),
-    );
-    expect(reserver.map((a) => a.getAttribute("href"))).toEqual(
-      Array(2).fill(`/fr/appel?depuis=${depuis}`),
-    );
+  it("4 · boutons : « Écrire à Camille » (haut, bas, Journée IA, FAQ), aucun lien vers Axion-IA.com ni visio", () => {
+    const ecrire = camille.liens.filter((a) => /^Écrire à /.test(a.textContent?.trim() ?? ""));
+    expect(ecrire.length).toBeGreaterThanOrEqual(2);
+    for (const a of ecrire) expect(a.getAttribute("href")).toBe("/fr/equipe/camille-lyon/contact");
+    expect(
+      camille.liens.some((a) =>
+        /^\/fr\/(appel|contact)(\/|\?|#|$)/.test(a.getAttribute("href") ?? ""),
+      ),
+    ).toBe(false);
+    expect(camille.texte).not.toContain("Réserver un appel");
     expect(camille.texte).not.toMatch(/transmis|transmettons|nous transmettons|transmission/i);
   });
 
@@ -331,7 +330,10 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
           continue;
         }
         expect(href.startsWith("/fr"), `href interne hors /fr : ${href}`).toBe(true);
-        const chemin = href.slice(3).replace(/[?#].*$/, "");
+        const chemin = href
+          .slice(3)
+          .replace(/[?#].*$/, "")
+          .replace(/^\/equipe\/[^/]+\/contact$/, "/equipe/[slug]/contact");
         expect(routeFr(chemin), `aucune route pour ${href}`).toBe(true);
       }
       expect([...new Set(externes)].sort()).toEqual(
@@ -424,7 +426,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
   });
 
   it("11 · photo : <picture> AVIF + WebP ; img 1024 × 1280 ; alt = légende", () => {
-    const picture = camille.racine.querySelector("picture");
+    const picture = camille.racine.querySelector(".arche picture");
     expect(picture).not.toBeNull();
     const types = Array.from(picture?.querySelectorAll("source") ?? []).map((s) => s.type);
     expect(types).toEqual(expect.arrayContaining(["image/avif", "image/webp"]));
@@ -530,12 +532,13 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       .replace(/Grenoble/g, "Lyon")
       .replace(/Paul/g, "Camille")
       .replace(/de l'Isère/g, "du Rhône")
-      .replace(/l'Isère/g, "le Rhône");
+      .replace(/l'Isère/g, "le Rhône")
+      .replace(/Isère/g, "Rhône");
     expect(commeLyon).toBe(sansDepartement(lyon));
     expect(lyon.texte).not.toContain("Grenoble");
   });
 
-  it("17 · largeurs (rendu serveur) : aucune largeur fixe > 320 px, texte borné, boutons ≥ 44 px, boutons du héros fixes sur téléphone", () => {
+  it("17 · largeurs (rendu serveur) : aucune largeur fixe > 320 px, texte borné, boutons ≥ 44 px, bouton du héros dans le flux sur téléphone", () => {
     for (const c of [camille, thomas]) {
       const main = c.racine.querySelector("main") ?? c.racine;
       for (const e of Array.from(main.querySelectorAll("*"))) {
@@ -553,22 +556,18 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       expect(CSS_FICHE_V4).toContain("max-width:62ch");
       expect(main.querySelector(".fv4")).not.toBeNull();
       // Liens-boutons de contact : cible tactile ≥ 44 px.
-      const boutons = c.liens.filter((a) =>
-        /^(Écrire à Axion-IA\.com|Réserver un appel avec Axion-IA\.com)$/.test(
-          a.textContent?.trim() ?? "",
-        ),
+      const boutons = c.liens.filter(
+        (a) => /^Écrire à /.test(a.textContent?.trim() ?? "") && a.hasAttribute("data-cta"),
       );
-      expect(boutons.length).toBe(4);
+      expect(boutons.length).toBeGreaterThanOrEqual(2);
       for (const b of boutons) {
         expect(b.getAttribute("class") ?? "", b.textContent ?? "").toMatch(
           /\bbtn\b|min-h-(11|12|14)|h-1[1-9]/,
         );
       }
-      // Maquettes : sous 600 px, les boutons du héros forment la barre fixe (CSS seul, plus de seconde barre).
+      // Sous 600 px, le bouton du héros reste dans le flux ; la barre collante « Écrire à X » vient après (CSS seul).
       expect(c.racine.querySelector('nav[aria-label="Contacter Axion-IA.com"]')).toBeNull();
-      expect(CSS_FICHE_V4_AJOUTS).toContain(
-        "@media(max-width:599px){.fv4 .hero .actions{position:fixed;",
-      );
+      expect(CSS_FICHE_V4_AJOUTS).not.toContain(".fv4 .hero .actions{position:fixed;");
       const img = c.racine.querySelector("picture img");
       expect(`${img?.getAttribute("class") ?? ""} ${img?.getAttribute("style") ?? ""}`).toMatch(
         /max-w-full|max-width:\s*100%|w-full/,

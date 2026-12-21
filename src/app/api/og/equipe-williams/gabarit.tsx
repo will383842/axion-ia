@@ -59,8 +59,9 @@ export function imageFondateur({ portraitSrc, logoSrc }: Ressources) {
       <img
         alt="Axion-IA.com"
         src={logoSrc}
+        width={264}
         height={112}
-        style={{ position: "absolute", left: 48, top: 40, height: 112 }}
+        style={{ position: "absolute", left: 48, top: 40, width: 264, height: 112 }}
       />
       <div
         style={{

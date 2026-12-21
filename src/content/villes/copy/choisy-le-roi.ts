@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const CHOISY_LE_ROI_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Choisy-le-Roi (45 946 habitants, Val-de-Marne) dans l'automatisation de leurs processus métiers. La commune, traversée par la Seine, concentre un tissu de petites entreprises de commerce, transport et construction. Axion IA intervient partout en France, sur site ou à distance, pour structurer devis, relances, reporting et traitement de documents avec du code IA sur mesure.",
+    "Axion-IA.com accompagne les TPE et PME de Choisy-le-Roi (45 946 habitants, Val-de-Marne) dans l'automatisation de leurs processus métiers. La commune, traversée par la Seine, concentre un tissu de petites entreprises de commerce, transport et construction. Axion IA intervient partout en France, dans vos locaux, pour structurer devis, relances, reporting et traitement de documents avec du code IA sur mesure.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Choisy-le-Roi (45 946 habitants, Val-de-Marne) dans l'automatisation de leurs processus métiers. La commune, traversée par la Seine, concentre un tissu de petites entreprises de commerce, transport et construction. Axion IA intervient partout en France, sur site ou à distance, pour structurer devis, relances, reporting et traitement de documents avec du code IA sur mesure.",
+    "Axion-IA.com accompagne les TPE et PME de Choisy-le-Roi (45 946 habitants, Val-de-Marne) dans l'automatisation de leurs processus métiers. La commune, traversée par la Seine, concentre un tissu de petites entreprises de commerce, transport et construction. Axion IA intervient partout en France, dans vos locaux, pour structurer devis, relances, reporting et traitement de documents avec du code IA sur mesure.",
   directAnswerFr:
     "À Choisy-le-Roi, Axion-IA.com propose aux TPE et PME locales (commerce, transport terrestre, construction, services) des audits IA sur site, des interventions ciblées d'automatisation et des implémentations de code IA sur mesure. Notre offre, à partir de {{price:intervention-4h|flat}} pour une intervention en format collectif, est calibrée pour les structures de 1 à 50 salariés qui dominent le tissu économique local. Pas de no-code générique : du code propriétaire, conforme RGPD, livré clé en main.",
   directAnswerEn:
@@ -129,7 +129,7 @@ export const CHOISY_LE_ROI_COPY: VilleCopy = {
           },
           {
             q: "Avec quelles technologies travaillez-vous et intervenez-vous dans les communes voisines ?",
-            a: "Toute stack moderne exposant une API : WordPress, Shopify, WooCommerce, PrestaShop, Magento, Next.js, Laravel, Django, Vue, React, Angular. On choisit la meilleure selon vos objectifs et on s'adapte à votre existant. Nous intervenons partout en France, sur place ou à distance.",
+            a: "Toute stack moderne exposant une API : WordPress, Shopify, WooCommerce, PrestaShop, Magento, Next.js, Laravel, Django, Vue, React, Angular. On choisit la meilleure selon vos objectifs et on s'adapte à votre existant. Nous intervenons partout en France, dans vos locaux.",
           },
         ],
         guarantees:

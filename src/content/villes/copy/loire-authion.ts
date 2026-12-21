@@ -49,7 +49,7 @@ export const LOIRE_AUTHION_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Loire-Authion et dans le bassin horticole angevin ?",
-      a: "Oui, Axion-IA.com intervient à Loire-Authion et dans tout le bassin horticole angevin (Mazé-Milon, Beaufort-en-Anjou, Les Ponts-de-Cé, Trélazé). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Loire-Authion et dans tout le bassin horticole angevin (Mazé-Milon, Beaufort-en-Anjou, Les Ponts-de-Cé, Trélazé). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "L'IA peut-elle aider les pépinières et horticulteurs du val d'Authion ?",
@@ -65,7 +65,7 @@ export const LOIRE_AUTHION_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous sur site à Loire-Authion ?",
-      a: "Oui. Nous intervenons sur place à Loire-Authion, comme partout en France, ou à distance.",
+      a: "Oui. Nous intervenons sur place à Loire-Authion, comme partout en France.",
     },
   ],
 };

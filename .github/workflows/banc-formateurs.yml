@@ -82,7 +82,7 @@ jobs:
             workers: 4
     services:
       postgres:
-        image: pgvector/pgvector:pg16
+        image: mirror.gcr.io/pgvector/pgvector:pg16
         env:
           POSTGRES_USER: axion_ia_banc
           POSTGRES_PASSWORD: banc_password_dummy
@@ -95,7 +95,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
       redis:
-        image: redis:7-alpine
+        image: mirror.gcr.io/library/redis:7-alpine
         ports:
           - 6379:6379
         options: >-
@@ -104,12 +104,12 @@ jobs:
           --health-timeout 5s
           --health-retries 10
       mailpit:
-        image: axllent/mailpit:v1.31.2
+        image: mirror.gcr.io/axllent/mailpit:v1.31.2
         ports:
           - 1025:1025
           - 8025:8025
       clamav:
-        image: clamav/clamav:1.4.6
+        image: mirror.gcr.io/clamav/clamav:1.4.6
         env:
           CLAMAV_NO_FRESHCLAMD: "true"
         ports:

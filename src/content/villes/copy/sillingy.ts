@@ -49,7 +49,7 @@ export const SILLINGY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Sillingy et dans le Grand Annecy ?",
-      a: "Oui, Axion-IA.com intervient à Sillingy et dans tout le Grand Annecy (Annecy, Meythet, Cran-Gevrier, Epagny Metz-Tessy, Poisy). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Sillingy et dans tout le Grand Annecy (Annecy, Meythet, Cran-Gevrier, Epagny Metz-Tessy, Poisy). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA à Sillingy ?",

@@ -49,7 +49,7 @@ export const FRESNES_SUR_ESCAUT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Fresnes-sur-Escaut et dans le Valenciennois ?",
-      a: "Oui, Axion-IA.com intervient a Fresnes-sur-Escaut et dans tout le Valenciennois (Valenciennes, Conde-sur-l'Escaut, Vieux-Conde, Anzin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Fresnes-sur-Escaut et dans tout le Valenciennois (Valenciennes, Conde-sur-l'Escaut, Vieux-Conde, Anzin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les PME industrielles du bassin minier ?",

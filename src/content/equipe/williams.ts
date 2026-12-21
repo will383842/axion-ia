@@ -38,11 +38,7 @@ import type {
   LienFiche,
   ReponseDirecte,
 } from "@/lib/equipe/contenu";
-import {
-  CONDITION_GARANTIE,
-  DELAI_RAPPORT_JOURS_OUVRES,
-  GARANTIE_PHRASE,
-} from "@/content/journee-ia-commun";
+import { CIBLE_PUBLIQUE, CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 
 /**
  * Date de dernière révision ÉDITORIALE de la fiche — `dateModified` du
@@ -121,11 +117,15 @@ export const WILLIAMS_IDENTITE: ReadonlyArray<{
     valeur: "Journée IA, mise en place, automatisation, formation, coaching",
     icone: "services",
   },
-  { terme: "Zone", valeur: "Partout en France, outre-mer compris", icone: "zone" },
+  { terme: "Zone", valeur: "Partout en France", icone: "zone" },
   { terme: "Expérience", valeur: "Plus de trente ans de direction", icone: "experience" },
   { terme: "Méthode", valeur: "Chiffrer, Essayer, Trancher", icone: "methode" },
   { terme: "Données", valeur: "Hébergées dans l'Union européenne", icone: "donnees" },
-  { terme: "Premier contact", valeur: "Diagnostic IA de 45 minutes", icone: "contact" },
+  {
+    terme: "Premier contact",
+    valeur: "Un échange gratuit, en visio ou par téléphone",
+    icone: "contact",
+  },
 ];
 
 /** Pastilles du héros (faits, sans promesse, sans répéter les chiffres clés). */
@@ -146,8 +146,8 @@ export const WILLIAMS_PASTILLES_DETAILLEES: ReadonlyArray<{ libelle: string; ico
 export const WILLIAMS_CHIFFRES_CLES: ReadonlyArray<ChiffreCle> = [
   { valeur: "30+", libelle: "ans de direction d'entreprises", icone: "experience" },
   { valeur: "IA", libelle: "appliquée à l'entreprise, à plein temps", icone: "competences" },
-  { valeur: "France", libelle: "partout, outre-mer compris", icone: "zone" },
-  { valeur: "45 min", libelle: "de Diagnostic IA pour commencer", icone: "contact" },
+  { valeur: "France", libelle: "partout en France", icone: "zone" },
+  { valeur: "Gratuit", libelle: "l’échange pour commencer", icone: "contact" },
 ];
 
 /** Liens internes de la fiche (chaque `href` est déclaré dans `i18n/routing.ts`). */
@@ -235,7 +235,7 @@ export const WILLIAMS_JOURNEE_IA = {
     {
       titre: "Le matin, dans vos locaux : nous trouvons où part votre argent.",
       texte:
-        "De 2 à 4 heures, service par service, avec vous et les personnes prévues. Nous retenons les 3 à 5 tâches qui vous rapporteront le plus, le plus vite.",
+        "Service par service, avec vous et les personnes prévues. Nous retenons les 3 à 5 tâches qui vous rapporteront le plus, le plus vite.",
     },
     {
       titre: "L'après-midi : vos équipes deviennent plus productives.",
@@ -244,10 +244,10 @@ export const WILLIAMS_JOURNEE_IA = {
     },
     {
       titre: "Ensuite : vous avez vos chiffres.",
-      // Le délai exact vient de l'art. 47.1 (c) des CGV, jamais retapé.
+      // Aucun délai de remise du rapport n'est annoncé (décision du dirigeant, 20/12/2026).
       texte: "",
       puces: [
-        `Rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée.`,
+        "Rapport complet, remis après la journée.",
         "Vos gains chiffrés.",
         "Les tâches à automatiser classées par rentabilité.",
         "Votre plan d'action sur 90 jours.",
@@ -265,11 +265,11 @@ export const WILLIAMS_JOURNEE_IA = {
         "Vous repartez avec votre plan, ou nous le mettons en place pour vous. La journée n'oblige jamais à acheter la suite, et elle n'est pas obligatoire : si vous savez déjà où vous perdez du temps, vous pouvez commencer directement par la mise en place.",
     },
   ],
-  bouton: "Réserver mon Diagnostic IA de 45 minutes",
+  bouton: "Réserver mon échange gratuit",
   lien: { href: "/journee-ia", libelle: "Tout savoir sur la Journée IA" },
   moments: ["Matin", "Après-midi", "Ensuite", "Engagement", "Votre choix"],
   chiffres: [
-    { valeur: "2 à 4 h", libelle: "de diagnostic dans vos locaux" },
+    { valeur: "Dans vos locaux", libelle: "pour l'audit" },
     { valeur: "4 h", libelle: "de formation pratique" },
     { valeur: "15", libelle: "participants au maximum" },
   ],
@@ -406,7 +406,7 @@ export const WILLIAMS_CITATIONS = {
 export const WILLIAMS_APPEL_FINAL = {
   titre: "Parlons de votre entreprise",
   texte:
-    "En 45 minutes, vous savez où votre entreprise perd du temps et de l'argent, et ce que l'équipe d'Axion-IA.com peut prendre en charge. Sans engagement, en visio ou par téléphone.",
+    "Dès le premier échange, vous savez où votre entreprise perd du temps et de l'argent, et ce que l'équipe d'Axion-IA.com peut prendre en charge. Sans engagement, en visio ou par téléphone.",
   bouton: "Réserver mon Diagnostic IA",
   boutonSecondaire: "Écrire à Axion-IA.com",
 } as const;
@@ -469,7 +469,7 @@ export const WILLIAMS_ENTETES = {
   faq: {
     surTitre: "Questions",
     question: `Questions fréquentes sur ${FOUNDER.fullName}`,
-    reponse: `${FOUNDER.fullName} dirige Axion-IA.com, ${NATURE_AXION_IA} française qui aide les TPE et PME à gagner en rentabilité grâce à l'IA. Le premier pas est un Diagnostic IA de 45 minutes, sans engagement, en visio ou par téléphone. Les questions les plus posées portent sur la méthode, la Journée IA, les équipes et la mise en place.`,
+    reponse: `${FOUNDER.fullName} dirige Axion-IA.com, ${NATURE_AXION_IA} française qui aide les ${CIBLE_PUBLIQUE} à gagner en rentabilité grâce à l'IA. Le premier pas est un échange gratuit, sans engagement, en visio ou par téléphone. Les questions les plus posées portent sur la méthode, la Journée IA, les équipes et la mise en place.`,
   },
 } as const satisfies Record<IdSection, ReponseDirecte>;
 
@@ -613,7 +613,7 @@ export const WILLIAMS_VOUS_ETES: {
  */
 export const WILLIAMS_PARTOUT_EN_FRANCE: { readonly question: string; readonly reponse: string } = {
   question: `${FOUNDER.fullName} intervient-il dans ma ville ?`,
-  reponse: `Oui. L'équipe d'Axion-IA.com, que dirige ${FOUNDER.fullName}, intervient sur place partout en France, outre-mer compris, et à distance par visio ou par téléphone. La Journée IA se déroule dans les locaux de l'entreprise, quelle que soit sa ville. Le Diagnostic IA de 45 minutes, lui, se fait entièrement à distance.`,
+  reponse: `Oui. L'équipe d'Axion-IA.com, que dirige ${FOUNDER.fullName}, intervient sur place partout en France, et à distance par visio ou par téléphone. La Journée IA se déroule dans les locaux de l'entreprise, quelle que soit sa ville. Le premier échange, lui, se fait entièrement à distance.`,
 };
 
 /**
@@ -673,7 +673,7 @@ export function buildWilliamsFaq({
       id: "toute-la-france",
       question: "Axion-IA.com intervient-elle dans toute la France ?",
       answer:
-        "Oui. L'équipe d'Axion-IA.com intervient partout en France, outre-mer compris : la Journée IA se déroule dans vos locaux, le Diagnostic IA de 45 minutes se fait en visio ou par téléphone.",
+        "Oui. L'équipe d'Axion-IA.com intervient partout en France : la Journée IA se déroule dans vos locaux, le premier échange se fait en visio ou par téléphone.",
     },
     {
       id: "hebergement-des-donnees",
@@ -695,7 +695,7 @@ export function buildWilliamsFaq({
       id: "contact",
       question: `Comment contacter ${FOUNDER.fullName} ?`,
       answer:
-        "En réservant un Diagnostic IA de 45 minutes depuis le site, ou par le formulaire de contact. L'équipe d'Axion-IA.com répond partout en France, outre-mer compris.",
+        "En réservant un échange gratuit depuis le site, ou par le formulaire de contact. L'équipe d'Axion-IA.com répond partout en France.",
     },
   ];
 }

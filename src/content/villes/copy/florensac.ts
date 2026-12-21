@@ -65,7 +65,7 @@ export const FLORENSAC_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission sur Florensac ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

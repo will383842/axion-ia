@@ -39,8 +39,8 @@ const VALEURS: ReadonlyArray<[string, string]> = [
   [".fv4 .t1 svg{flex:1 1 0;min-height:0;width:100%;height:0}", "carte du département"],
   [".fv4 .ras{display:flex;gap:10px;margin-top:20px;font-size:.9375rem}", "note sous les boutons"],
   [
-    "@media(max-width:599px){.fv4 .hero .actions{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;",
-    "barre fixe du téléphone",
+    "@media(max-width:599px){.fv4 .hero .actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:16px 0 0}",
+    "bouton du héros dans le flux sur téléphone (plus de barre fixe)",
   ],
   [
     ".fv4 .arche.plein{height:auto;aspect-ratio:4/5;width:min(100%,240px)",
@@ -125,17 +125,17 @@ describe("feuille de la fiche : valeurs des maquettes", () => {
     expect(A).not.toContain("-webkit-line-clamp");
     expect(A).not.toContain("-webkit-box");
     expect(A).toContain(".fv4 .rep{margin-top:6px;font-size:1rem;line-height:1.45}");
-    // Téléphone couché : la barre est statique, plus de réserve en bas.
+    // Téléphone couché : le bouton reste dans le flux, la barre collante est masquée.
     expect(A).toContain(
-      "@media(max-width:599px) and (max-height:500px){.fv4 .hero .actions{position:static;margin-top:20px}.fv4{padding-bottom:0}}",
+      "@media(max-width:599px) and (max-height:500px){.fv4 .hero .actions{margin-top:20px}}",
     );
+    expect(A).not.toContain("padding-bottom:calc(88px + env(safe-area-inset-bottom))");
     expect(A).toContain(
-      "@media(min-width:600px){.fv4 .arche.plein{height:auto;aspect-ratio:9/10}.fv4 .arche.plein img{object-position:50% 0}}",
+      "@media(min-width:600px){.fv4 .arche.plein{height:auto;aspect-ratio:4/5}.fv4 .arche.plein img{object-position:50% 100%}}",
     );
     expect(A).toContain("@media(max-width:599px){.fv4 .arche.plein{height:auto;aspect-ratio:4/5;");
     expect(A).toContain("grid-template-columns:minmax(0,1fr);gap:8px;");
     expect(A).toContain(".fv4 .hero .b2{display:none}");
-    expect(A).toContain("padding-bottom:calc(88px + env(safe-area-inset-bottom))");
     expect(CSS_FICHE_V4).toContain(".fv4 .arche.plein img{object-position:50% 12%}");
     expect(CSS_FICHE_V4).not.toContain("--py");
   });

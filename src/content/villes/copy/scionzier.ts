@@ -49,7 +49,7 @@ export const SCIONZIER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Scionzier et dans la vallée de l'Arve ?",
-      a: "Oui, Axion-IA.com intervient à Scionzier et dans toute la vallée de l'Arve (Cluses, Bonneville, Marnaz, Thyez, Magland). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Scionzier et dans toute la vallée de l'Arve (Cluses, Bonneville, Marnaz, Thyez, Magland). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les entreprises de décolletage à Scionzier ?",
@@ -57,7 +57,7 @@ export const SCIONZIER_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Scionzier ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}, adapté aux TPE et PME de Scionzier. Diagnostic complet des opportunités IA dans votre activité (décolletage, artisanat, commerce), ROI chiffré et plan d'action concret sous 5 jours ouvrés.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}, adapté aux TPE et PME de Scionzier. Diagnostic complet des opportunités IA dans votre activité (décolletage, artisanat, commerce), ROI chiffré et plan d'action concret.",
     },
     {
       q: "Accompagnez-vous les sous-traitants industriels de la vallée de l'Arve ?",

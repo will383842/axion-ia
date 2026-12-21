@@ -49,7 +49,7 @@ export const POUZAUGES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Pouzauges et dans le haut bocage vendéen ?",
-      a: "Oui, Axion-IA.com intervient à Pouzauges et dans tout le haut bocage vendéen (Les Herbiers, Chantonnay, Mortagne-sur-Sèvre, Tiffauges, La Châtaigneraie). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Pouzauges et dans tout le haut bocage vendéen (Les Herbiers, Chantonnay, Mortagne-sur-Sèvre, Tiffauges, La Châtaigneraie). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires du bocage ?",
@@ -65,7 +65,7 @@ export const POUZAUGES_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission IA à Pouzauges ?",
-      a: "Nos consultants interviennent directement dans vos locaux à Pouzauges. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent directement dans vos locaux à Pouzauges. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

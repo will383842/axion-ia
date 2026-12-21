@@ -18,6 +18,7 @@ import {
   type BriefPret,
   type PortsChaine,
 } from "./orchestrateur";
+import { JobAnnuleError } from "@/server/queue/lib/annulation-job";
 import { PlafondAtteintError } from "./roles/commun";
 import { strategeBrief } from "./roles/strateg-brief";
 import { collecterFaits } from "./roles/collecteur-faits";
@@ -29,8 +30,8 @@ import type { ResultatAppelPorte, ResultatCritere, SortiePorte } from "./contrat
 import { CRITERES_BLOQUANTS } from "./codes-refus";
 
 const article = {
-  directAnswer: "Réponse.",
-  bodyHtml: "<h2>A</h2><p>x</p>",
+  directAnswer: "Réponse sur kw.",
+  bodyHtml: "<h2>kw ?</h2><p>x</p><ul><li>a</li></ul>",
   faq: [],
   h1DansSortieBrute: false,
 };
@@ -154,6 +155,59 @@ describe("lancerContenu : chemin nominal", () => {
       "a_relire",
     ]);
     expect(deposes).toHaveLength(1);
+  });
+});
+
+describe("lancerContenu : pages réelles du site (lot 6)", () => {
+  const besoinQ = {
+    contenuId: "c1",
+    sujetSensible: false,
+    strateg: { besoin: { question: "Comment automatiser les notes de frais ?" } },
+  } as unknown as Besoin;
+
+  it("pagesReelles reçoit la question du besoin ; la liste est transmise au stratège", async () => {
+    const { p } = ports(async () => porteOk);
+    const pagesReelles = vi.fn(() => ["/fr/notes-de-frais"]);
+    await lancerContenu(besoinQ, { ...p, pagesReelles });
+    expect(pagesReelles).toHaveBeenCalledWith("Comment automatiser les notes de frais ?");
+    const entree = vi.mocked(strategeBrief).mock.calls[0]![0];
+    expect(entree.pagesReelles).toEqual(["/fr/notes-de-frais"]);
+  });
+
+  it("une fonction qui rend [] laisse l'entrée du stratège strictement inchangée", async () => {
+    const { p } = ports(async () => porteOk);
+    await lancerContenu(besoinQ, { ...p, pagesReelles: () => [] });
+    const entree = vi.mocked(strategeBrief).mock.calls[0]![0];
+    expect("pagesReelles" in entree).toBe(false);
+  });
+});
+
+describe("lancerContenu : avertissements SEO du brief", () => {
+  it("écrit une ligne « brief » du journal avec les avertissements, sans rien refuser", async () => {
+    cheminNominal();
+    vi.mocked(strategeBrief).mockResolvedValue({
+      verdict: "brief_pret",
+      brief: { motCle: "kw", intention: "information" },
+      structure,
+      relectureHumaineObligatoire: false,
+      avertissements: ["h1_sans_mot_cle", "mot_cle_absent_h2"],
+    } as never);
+    const details: Array<{ etat: string; detail: string }> = [];
+    const { p, refus } = ports(async () => porteOk);
+    const r = await lancerContenu(besoin, {
+      ...p,
+      journaliser: async (e) => void details.push({ etat: e.etat, detail: String(e.detail ?? "") }),
+    });
+    expect(
+      details.some(
+        (d) =>
+          d.etat === "brief" &&
+          d.detail.includes("avertissements SEO du brief") &&
+          d.detail.includes("h1_sans_mot_cle, mot_cle_absent_h2"),
+      ),
+    ).toBe(true);
+    expect(r.issue).toBe("a_relire");
+    expect(refus).toHaveLength(0);
   });
 });
 
@@ -336,6 +390,33 @@ describe("lancerContenu : porte fail-closed", () => {
       issue: "a_trancher",
       criteres: ["B06"],
     });
+  });
+});
+
+describe("lancerContenu : annulation du job en pleine chaîne", () => {
+  it("un rôle lève `JobAnnuleError` : elle remonte telle quelle, aucun abandon, aucun refus", async () => {
+    vi.mocked(redigerArticle).mockRejectedValue(new JobAnnuleError("job-1"));
+    const { p, refus, journal, deposes } = ports(async () => porteOk);
+    await expect(lancerContenu(besoin, p)).rejects.toBeInstanceOf(JobAnnuleError);
+    expect(refus).toHaveLength(0);
+    expect(journal).not.toContain("abandonne");
+    expect(deposes).toHaveLength(0);
+  });
+
+  it("l'appel de la porte lève `JobAnnuleError` : ni « en attente », ni abandon", async () => {
+    const { p, refus, journal } = ports(async () => {
+      throw new JobAnnuleError("job-1");
+    });
+    await expect(lancerContenu(besoin, p)).rejects.toBeInstanceOf(JobAnnuleError);
+    expect(refus).toHaveLength(0);
+    expect(journal).not.toContain("abandonne");
+  });
+
+  it("non-régression : une autre erreur de rôle reste un abandon « autre »", async () => {
+    vi.mocked(redigerArticle).mockRejectedValue(new Error("réseau"));
+    const { p, refus } = ports(async () => porteOk);
+    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "abandonne", code: "autre" });
+    expect(refus).toHaveLength(1);
   });
 });
 
@@ -536,10 +617,21 @@ describe("lancerContenu : défauts relevés en relecture", () => {
 });
 
 describe("metaDescriptionDepuis", () => {
-  it("coupe à 155 caractères sur un mot entier", () => {
+  it("sans ponctuation : coupe sur un mot entier, finit par un point, 140-160 caractères", () => {
     const m = metaDescriptionDepuis("mot ".repeat(80));
-    expect(m.length).toBeLessThanOrEqual(155);
-    expect(m.endsWith("mot")).toBe(true);
+    expect(m.length).toBeLessThanOrEqual(160);
+    expect(m.endsWith("mot.")).toBe(true);
+  });
+
+  it("coupe à la dernière fin de phrase quand elle tient dans 160 caractères", () => {
+    const phrase1 = `${"un mot utile ".repeat(11)}final.`;
+    const m = metaDescriptionDepuis(`${phrase1} ${"autre phrase ".repeat(20)}`);
+    expect(m).toBe(phrase1);
+    expect(m.length).toBeGreaterThanOrEqual(140);
+  });
+
+  it("un texte court sans point final reçoit un point", () => {
+    expect(metaDescriptionDepuis("Une réponse courte")).toBe("Une réponse courte.");
   });
 });
 
@@ -669,9 +761,11 @@ describe("lancerContenu : points de reprise", () => {
 const depose: ArticleDepose = {
   contenuId: "d1",
   titre: "Comment choisir un outil d'IA ?",
+  motCle: "kw",
   article: {
-    directAnswer: "Choisissez selon votre besoin réel.",
-    bodyHtml: "<h2>Critères</h2><p>Environ 60 % des PME testent un outil. Voyez le budget.</p>",
+    directAnswer: "Choisir un outil d'IA se fait selon votre besoin réel.",
+    bodyHtml:
+      "<h2>Comment choisir un outil d'IA ?</h2><p>Environ 60 % des PME testent un outil. Voyez le budget.</p><ul><li>Budget</li></ul>",
     faq: [{ question: "Combien ?", answer: "Entre 20 et 50 euros par mois." }],
     h1DansSortieBrute: false,
   },
@@ -1019,5 +1113,375 @@ describe("questionsFactuellesDepot", () => {
       article: { ...depose.article, bodyHtml: "<p>Texte.</p>", faq: [], directAnswer: "Oui." },
     };
     expect(questionsFactuellesDepot(nu)).toEqual([`Quels faits sourcés étayent « ${nu.titre} » ?`]);
+  });
+});
+
+// ─── R4 : points de reprise après l'écriture et le verdict ───────────────────
+
+describe("lancerContenu : reprise après écriture (R4)", () => {
+  const b17: ResultatCritere = { id: "B17", etat: "echec", preuve: "p", raison: "r" };
+
+  function memoireReprise() {
+    const m: {
+      article?: unknown;
+      reecritures?: number;
+      verdict?: SortiePorte;
+    } = {};
+    const portsReprise: Partial<PortsChaine> = {
+      relireBrief: async () => briefPret,
+      relireFaits: async () => faitsFixture,
+      memoriserArticle: async (_id, a, r) => {
+        m.article = a;
+        m.reecritures = r;
+        delete m.verdict;
+      },
+      memoriserVerdict: async (_id, v) => void (m.verdict = v),
+      relireReprise: async () =>
+        m.article
+          ? ({
+              article: m.article,
+              reecritures: m.reecritures ?? 0,
+              ...(m.verdict ? { verdict: m.verdict } : {}),
+            } as never)
+          : null,
+    };
+    return portsReprise;
+  }
+
+  it("un report à la porte (B17) puis la reprise ne repaient ni rédaction, ni critique, ni vérification, ni édition", async () => {
+    const mem = memoireReprise();
+    let porteAppels = 0;
+    const { p } = ports(async () => {
+      porteAppels += 1;
+      return porteAppels === 1 ? { etat: "ok", sortie: sortie("a_corriger", 88, [b17]) } : porteOk;
+    });
+    const complet: PortsChaine = { ...p, ...mem };
+    expect(await lancerContenu(besoin, complet)).toMatchObject({ issue: "reporte" });
+    expect(redigerArticle).toHaveBeenCalledTimes(1);
+    expect(critiquerArticle).toHaveBeenCalledTimes(1);
+    expect(verifierFaits).toHaveBeenCalledTimes(1);
+    expect(editerForme).toHaveBeenCalledTimes(1);
+
+    // Lendemain : le plafond est remis à zéro, la porte seule est rejouée (le verdict était un report).
+    expect((await lancerContenu(besoin, complet)).issue).toBe("a_relire");
+    expect(redigerArticle).toHaveBeenCalledTimes(1);
+    expect(critiquerArticle).toHaveBeenCalledTimes(1);
+    expect(verifierFaits).toHaveBeenCalledTimes(1);
+    expect(editerForme).toHaveBeenCalledTimes(1);
+    expect(porteAppels).toBe(2);
+  });
+
+  it("un verdict déjà rendu (panne après la porte) est relu : la porte n'est pas repayée", async () => {
+    const mem = memoireReprise();
+    let porteAppels = 0;
+    const { p } = ports(async () => {
+      porteAppels += 1;
+      return porteOk;
+    });
+    const enPanne: PortsChaine = {
+      ...p,
+      ...mem,
+      deposerEnRelecture: async () => {
+        throw new Error("file de relecture en panne");
+      },
+    };
+    await expect(lancerContenu(besoin, enPanne)).rejects.toBeInstanceOf(PanneEcriture);
+    expect(porteAppels).toBe(1);
+    const r = await lancerContenu(besoin, { ...p, ...mem });
+    expect(r.issue).toBe("a_relire");
+    expect(porteAppels).toBe(1);
+    expect(redigerArticle).toHaveBeenCalledTimes(1);
+  });
+
+  it("plafond du jour testé AVANT d'écrire : report sans rien payer", async () => {
+    const { p } = ports(async () => porteOk);
+    const r = await lancerContenu(besoin, {
+      ...p,
+      relireBrief: async () => briefPret,
+      relireFaits: async () => faitsFixture,
+      verifierAvantEcriture: async () => "plafond du jour atteint",
+    });
+    expect(r.issue).toBe("reporte");
+    expect(redigerArticle).not.toHaveBeenCalled();
+  });
+
+  it("un article repris n'est pas soumis au test d'avant écriture (déjà payé)", async () => {
+    const mem = {
+      ...memoireReprise(),
+      relireReprise: async () => ({ article, reecritures: 0 }) as never,
+    };
+    const verifier = vi.fn(async () => "plafond du jour atteint");
+    const { p } = ports(async () => porteOk);
+    const r = await lancerContenu(besoin, { ...p, ...mem, verifierAvantEcriture: verifier });
+    expect(r.issue).toBe("a_relire");
+    expect(verifier).not.toHaveBeenCalled();
+    expect(redigerArticle).not.toHaveBeenCalled();
+  });
+
+  it("une reprise sans brief ou sans faits relus est ignorée : on repart de zéro", async () => {
+    const relire = vi.fn(async () => ({ article, reecritures: 0 }) as never);
+    const { p } = ports(async () => porteOk);
+    await lancerContenu(besoin, { ...p, relireReprise: relire });
+    expect(relire).not.toHaveBeenCalled();
+    expect(redigerArticle).toHaveBeenCalledTimes(1);
+  });
+});
+
+// ─── LOT 2 : consignes éditoriales transmises aux rôles ──────────────────────
+
+describe("lancerContenu : consignes éditoriales (LOT 2)", () => {
+  const consignes = { conviction: true, registre: "direct" } as const;
+
+  it("le port consignes est transmis au stratège, au rédacteur et à l'expert", async () => {
+    const { p } = ports(async () => porteOk);
+    await lancerContenu(besoin, { ...p, consignes });
+    expect(vi.mocked(strategeBrief).mock.calls[0]![0]).toMatchObject({ consignes });
+    expect(vi.mocked(redigerArticle).mock.calls[0]![0]).toMatchObject({ consignes });
+    expect(vi.mocked(critiquerArticle).mock.calls[0]![0]).toMatchObject({ consignes });
+  });
+
+  it("sans port consignes : aucune clé consignes n'est ajoutée aux entrées", async () => {
+    const { p } = ports(async () => porteOk);
+    await lancerContenu(besoin, p);
+    expect(vi.mocked(strategeBrief).mock.calls[0]![0]).not.toHaveProperty("consignes");
+    expect(vi.mocked(redigerArticle).mock.calls[0]![0]).not.toHaveProperty("consignes");
+    expect(vi.mocked(critiquerArticle).mock.calls[0]![0]).not.toHaveProperty("consignes");
+  });
+
+  it("relecture : réécriture et critique reçoivent les consignes", async () => {
+    vi.mocked(critiquerArticle)
+      .mockResolvedValueOnce({
+        verdict: "reecrire",
+        notes: {},
+        codeRefus: null,
+        corrections: [{ section: 0, probleme: "p", attendu: "a" }],
+      } as never)
+      .mockResolvedValue({ verdict: "ok", notes: {}, corrections: [], codeRefus: null } as never);
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [],
+    } as never);
+    const { p } = ports(async () => porteOk);
+    await lancerRelecture(depose, { ...p, consignes });
+    expect(vi.mocked(reecrireSections).mock.calls[0]![0]).toMatchObject({ consignes });
+    expect(vi.mocked(critiquerArticle).mock.calls[0]![0]).toMatchObject({ consignes });
+  });
+
+  it("reprise avec brief déjà formé : le stratège n'est pas appelé, le rédacteur reçoit les consignes", async () => {
+    const { p } = ports(async () => porteOk);
+    await lancerContenu(besoin, {
+      ...p,
+      consignes,
+      relireBrief: async () => briefPret,
+    });
+    expect(strategeBrief).not.toHaveBeenCalled();
+    expect(vi.mocked(redigerArticle).mock.calls[0]![0]).toMatchObject({ consignes });
+  });
+});
+
+// ─── LOT 7 : exemples récents du secteur ──────────────────────────────────────
+
+describe("lancerContenu : exemples récents du secteur (LOT 7)", () => {
+  const exemples = {
+    titresRecents: ["Titre récent"],
+    tachesSecteur: ["Tâche : avant → après."],
+    tachesDejaUtilisees: ["Tâche"],
+  };
+  const besoinSecteur = { ...besoin, secteurSlug: "btp_immobilier" } as Besoin;
+
+  it("port absent : aucune clé exemples n'est ajoutée aux entrées", async () => {
+    const { p } = ports(async () => porteOk);
+    await lancerContenu(besoinSecteur, p);
+    expect(vi.mocked(strategeBrief).mock.calls[0]![0]).not.toHaveProperty("exemples");
+    expect(vi.mocked(redigerArticle).mock.calls[0]![0]).not.toHaveProperty("exemples");
+  });
+
+  it("exemples lus UNE fois, passés au stratège et au rédacteur", async () => {
+    const { p } = ports(async () => porteOk);
+    const lire = vi.fn(async () => exemples);
+    await lancerContenu(besoinSecteur, { ...p, exemplesRecents: lire });
+    expect(lire).toHaveBeenCalledTimes(1);
+    expect(lire).toHaveBeenCalledWith("btp_immobilier");
+    expect(vi.mocked(strategeBrief).mock.calls[0]![0]).toMatchObject({ exemples });
+    expect(vi.mocked(redigerArticle).mock.calls[0]![0]).toMatchObject({ exemples });
+  });
+
+  it("la tâche imposée par le titre n'est jamais « déjà utilisée »", async () => {
+    const { p } = ports(async () => porteOk);
+    const deux = { ...exemples, tachesDejaUtilisees: ["Tâche", "Autre tâche"] };
+    await lancerContenu({ ...besoinSecteur, tacheSujet: "Tâche" } as Besoin, {
+      ...p,
+      exemplesRecents: async () => deux,
+    });
+    const vu = vi.mocked(strategeBrief).mock.calls[0]![0] as unknown as {
+      exemples: typeof exemples;
+    };
+    expect(vu.exemples.tachesDejaUtilisees).toEqual(["Autre tâche"]);
+    const vuRedac = vi.mocked(redigerArticle).mock.calls[0]![0] as unknown as {
+      exemples: typeof exemples;
+    };
+    expect(vuRedac.exemples.tachesDejaUtilisees).toEqual(["Autre tâche"]);
+  });
+
+  it("sujet sans secteur : le port n'est pas appelé", async () => {
+    const { p } = ports(async () => porteOk);
+    const lire = vi.fn(async () => exemples);
+    await lancerContenu(besoin, { ...p, exemplesRecents: lire });
+    expect(lire).not.toHaveBeenCalled();
+    expect(vi.mocked(strategeBrief).mock.calls[0]![0]).not.toHaveProperty("exemples");
+  });
+
+  it("un échec de lecture ne casse jamais la génération", async () => {
+    const { p } = ports(async () => porteOk);
+    const r = await lancerContenu(besoinSecteur, {
+      ...p,
+      exemplesRecents: async () => {
+        throw new Error("base indisponible");
+      },
+    });
+    expect(r.issue).toBe("a_relire");
+    expect(vi.mocked(strategeBrief).mock.calls[0]![0]).not.toHaveProperty("exemples");
+  });
+});
+
+// ─── SEO de l'article (lot 10) ───────────────────────────────────────────────
+
+describe("SEO : contrôle après l'éditeur de forme", () => {
+  function portsAvecDetails() {
+    const details: string[] = [];
+    const base = ports(async () => porteOk);
+    const p: PortsChaine = {
+      ...base.p,
+      seoCorrection: true,
+      journaliser: async (e) => {
+        if (e.detail !== undefined) details.push(e.detail);
+      },
+    };
+    return { ...base, p, details };
+  }
+  const edite = (a: typeof article, extra: object = {}) =>
+    ({
+      verdict: "inchange",
+      article: a,
+      motifRejet: null,
+      renvoiR4: [],
+      problemesResiduels: [],
+      avertissements: [],
+      ...extra,
+    }) as never;
+
+  it("réponse directe sans mot-clé : correction directAnswer, aucun abandon", async () => {
+    const mauvais = { ...article, directAnswer: "Une réponse sans rapport." };
+    vi.mocked(editerForme).mockResolvedValueOnce(edite(mauvais));
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [],
+    } as never);
+    const { p } = portsAvecDetails();
+    const r = await lancerContenu(besoin, p);
+    expect(r.issue).toBe("a_relire");
+    expect(reecrireSections).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(reecrireSections).mock.calls[0]![2]).toEqual([
+      expect.objectContaining({
+        section: "directAnswer",
+        probleme: "mot_cle_absent_reponse_directe",
+      }),
+    ]);
+  });
+
+  it("corrections de l'éditeur + SEO : une SEULE passe de réécriture, jamais une de plus", async () => {
+    const mauvais = { ...article, directAnswer: "Une réponse sans rapport." };
+    vi.mocked(editerForme)
+      .mockResolvedValueOnce(
+        edite(mauvais, { renvoiR4: [{ section: 0, probleme: "autre", attendu: "x" }] }),
+      )
+      .mockResolvedValue(edite(mauvais));
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [],
+    } as never);
+    const { p } = portsAvecDetails();
+    expect((await lancerContenu(besoin, p)).issue).toBe("a_relire");
+    expect(reecrireSections).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(reecrireSections).mock.calls[0]![2]).toHaveLength(2);
+    // L'édition repasse avec un article toujours fautif : aucune passe de plus.
+    expect(editerForme).toHaveBeenCalledTimes(2);
+  });
+
+  it("H2 sans mot-clé : seulement une entrée de journal seo:mot_cle_absent_h2", async () => {
+    const h2sans = { ...article, bodyHtml: "<h2>Autre sujet ?</h2><p>x</p><ul><li>a</li></ul>" };
+    vi.mocked(editerForme).mockResolvedValue(edite(h2sans));
+    const { p, details } = portsAvecDetails();
+    const r = await lancerContenu(besoin, p);
+    expect(r.issue).toBe("a_relire");
+    expect(reecrireSections).not.toHaveBeenCalled();
+    expect(details.filter((d) => d.startsWith("seo: "))).toEqual([
+      expect.stringContaining("seo: mot_cle_absent_h2"),
+    ]);
+  });
+
+  it("« Axion IA » sort en « Axion-IA.com », sans réécriture facturée", async () => {
+    const marque = {
+      ...article,
+      bodyHtml:
+        '<h2>kw ?</h2><p>Axion IA aide. <a href="/fr/x">Axion IA</a></p><ul><li>a</li></ul>',
+    };
+    vi.mocked(editerForme).mockResolvedValue(edite(marque));
+    const { p, deposes } = ports(async () => porteOk);
+    const r = await lancerContenu(besoin, p);
+    expect(r.issue).toBe("a_relire");
+    expect(reecrireSections).not.toHaveBeenCalled();
+    const corps = (deposes[0] as { article: { bodyHtml: string } }).article.bodyHtml;
+    expect(corps).toContain("Axion-IA.com aide.");
+    expect(corps).not.toMatch(/Axion IA/);
+    expect(corps).toContain('href="/fr/x"');
+  });
+});
+
+describe("SEO : voie dépôt", () => {
+  it("réponse directe sans mot-clé : listée en correctionsARelire, jamais appliquée", async () => {
+    vi.mocked(editerForme).mockResolvedValue({
+      verdict: "inchange",
+      article: { ...article, directAnswer: "Une réponse sans rapport." },
+      motifRejet: null,
+      renvoiR4: [],
+      problemesResiduels: [],
+      avertissements: [],
+    } as never);
+    const { p, deposes } = ports(async () => porteOk);
+    const r = await lancerRelecture({ ...depose, motCle: "kw" }, p);
+    expect(r.issue).toBe("a_relire");
+    expect(reecrireSections).not.toHaveBeenCalled();
+    expect(deposes[0]).toMatchObject({
+      correctionsARelire: [
+        expect.objectContaining({ section: "directAnswer", demandeePar: "editeur" }),
+      ],
+    });
+  });
+
+  it("« Axion IA » du texte de l'auteur : jamais modifié, signalé en correctionsARelire", async () => {
+    const auteur = {
+      ...article,
+      bodyHtml: "<h2>kw ?</h2><p>Axion IA aide.</p><ul><li>a</li></ul>",
+    };
+    vi.mocked(editerForme).mockResolvedValue({
+      verdict: "inchange",
+      article: auteur,
+      motifRejet: null,
+      renvoiR4: [],
+      problemesResiduels: [],
+      avertissements: [],
+    } as never);
+    const { p, deposes } = ports(async () => porteOk);
+    await lancerRelecture({ ...depose, motCle: "kw" }, p);
+    const d = deposes[0] as {
+      article: { bodyHtml: string };
+      correctionsARelire: Array<{ probleme: string }>;
+    };
+    expect(d.article.bodyHtml).toContain("Axion IA aide.");
+    expect(d.correctionsARelire.map((c) => c.probleme)).toContain("marque_non_normalisee");
   });
 });

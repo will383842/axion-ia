@@ -49,7 +49,7 @@ export const BRIOUDE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Brioude et vallée de l'Allier ?",
-      a: "Oui, Axion-IA.com intervient à Brioude et toute la vallée de l'Allier (Issoire, Langeac, Le Puy-en-Velay). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Brioude et toute la vallée de l'Allier (Issoire, Langeac, Le Puy-en-Velay). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les acteurs tourisme patrimoine ?",
@@ -65,7 +65,7 @@ export const BRIOUDE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Brioude ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Brioude, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Brioude, comme partout en France.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const PLEURTUIT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Pleurtuit et sur la Côte d'Émeraude ?",
-      a: "Oui, Axion-IA.com intervient à Pleurtuit et sur toute la Côte d'Émeraude (Saint-Malo, Dinard, Dinan, Cancale, Saint-Lunaire). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Pleurtuit et sur toute la Côte d'Émeraude (Saint-Malo, Dinard, Dinan, Cancale, Saint-Lunaire). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Pleurtuit  : quel budget prévoir ?",

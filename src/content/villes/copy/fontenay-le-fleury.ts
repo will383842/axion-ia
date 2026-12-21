@@ -49,7 +49,7 @@ export const FONTENAY_LE_FLEURY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Fontenay-le-Fleury et dans la plaine de Versailles ?",
-      a: "Oui. Nous intervenons à Fontenay-le-Fleury et dans toute la plaine de Versailles (Versailles, Vélizy-Villacoublay, Paris La Défense), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Fontenay-le-Fleury et dans toute la plaine de Versailles (Versailles, Vélizy-Villacoublay, Paris La Défense), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les commerçants et artisans de Fontenay-le-Fleury ?",
@@ -65,7 +65,7 @@ export const FONTENAY_LE_FLEURY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Fontenay-le-Fleury ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Fontenay-le-Fleury, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Fontenay-le-Fleury, comme partout en France.",
     },
   ],
 };

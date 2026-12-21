@@ -49,7 +49,7 @@ export const PLUVIGNER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Pluvigner et dans le pays d'Auray ?",
-      a: "Oui, Axion-IA.com intervient à Pluvigner et dans tout le pays d'Auray (Auray, Vannes, Carnac, Belz, Baud). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Pluvigner et dans tout le pays d'Auray (Auray, Vannes, Carnac, Belz, Baud). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles autour de Pluvigner ?",
@@ -65,7 +65,7 @@ export const PLUVIGNER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Pluvigner ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre exploitation, atelier, locaux ou cabinet.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans votre exploitation, atelier, locaux ou cabinet.",
     },
   ],
 };

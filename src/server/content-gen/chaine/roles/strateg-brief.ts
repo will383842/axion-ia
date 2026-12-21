@@ -17,10 +17,14 @@
  */
 
 import { z } from "zod";
+import { META_TITLE_RULE } from "../../shared/titre-unique";
 import { slugify } from "@/lib/slug";
 import { ORIGINES_QUESTION, briefSchema, type Brief, type Question } from "../../equipe/brief";
 import type { CodeRefus } from "../codes-refus";
+import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
+import { blocsExemplesRecents, type ExemplesRecents } from "./exemples-recents";
 import { PROFILS_BESOIN, type ProfilBesoin } from "./chercheur-besoins";
+import { normaliserLienInterne, retirerLiensHorsListe } from "./pages-reelles";
 import {
   CONSIGNE_DONNEES,
   REGLES_MARQUE_PROMPT,
@@ -45,6 +49,7 @@ import {
   type Gabarit,
   type PageLue,
   type ProblemeTitre,
+  motsSignificatifs,
 } from "./structure-hn";
 
 export const NOTE_TERRAIN_MIN_CARACTERES = 40;
@@ -77,6 +82,7 @@ const sortieSchema = z
     ecartFormat: texte(300).optional(),
     motCle: texte(200).optional(),
     h1: texte(200).optional(),
+    metaTitre: texte(80).optional(),
     lecteur: z
       .object({ profil: z.enum(PROFILS_BESOIN), metier: texte(200) })
       .strict()
@@ -142,6 +148,18 @@ export interface ContextePlan365 {
   readonly liensInternes: ReadonlyArray<string>;
   /** Libellés de sources officielles à chercher (pas des pages lues). */
   readonly sourcesOfficielles: ReadonlyArray<string>;
+  /**
+   * Mot-clé SEO du plan : IMPOSÉ par le code. Il remplace `motCle` du stratège dans le brief (le
+   * modèle ne l'invente plus). Absent = ancien comportement.
+   */
+  readonly motCle?: string;
+  /**
+   * metaTitre fixé par le plan (colonne `meta_titre` du CSV) : DONNÉE, le modèle le recopie tel quel
+   * dans `metaTitre`. Absent = le stratège le rédige.
+   */
+  readonly metaTitreImpose?: string;
+  /** Bloc DÉJÀ sérialisé (`serialiserSituations`, filtre public F149) ; absent si l'interrupteur est éteint. */
+  readonly situations?: string;
 }
 
 /**
@@ -158,6 +176,8 @@ export function estBesoinPlan365(besoin: Question): boolean {
 }
 
 export interface EntreeStrateg {
+  /** Consignes éditoriales (LOT 2) ; absent = prompt inchangé. */
+  readonly consignes?: ConsignesRedaction;
   readonly besoin: Question;
   /**
    * Note de terrain réelle ou constat anonymisé ; sans elle, pas de contenu, SAUF pour un besoin du
@@ -166,8 +186,15 @@ export interface EntreeStrateg {
   readonly noteTerrain: string | null;
   /** Cadrage du plan 365 (angle, longueur, liens, sources à chercher), en DONNÉES. */
   readonly contextePlan?: ContextePlan365;
+  /** Exemples récents du secteur (LOT 7), en DONNÉES ; absent = prompt inchangé. */
+  readonly exemples?: ExemplesRecents;
   /** Questions réelles disponibles (réserve de besoins, Search Console, plan éditorial). */
   readonly questionsConnues: ReadonlyArray<Question>;
+  /**
+   * Lot 6, FACULTATIF : vraies pages du site proches du titre (≤ 40 chemins « /fr/… »), en DONNÉES.
+   * Absent ou vide, le prompt reste identique octet pour octet. Jamais stocké (reprises sans repayer).
+   */
+  readonly pagesReelles?: ReadonlyArray<string>;
   /** Carte des requêtes : URL qui couvre déjà cette requête, ou null. */
   readonly urlCouvrante: (requete: string) => string | null;
   /** Page qui sert une intention refusée (registre de la porte, sinon carte), ou null. */
@@ -175,6 +202,8 @@ export interface EntreeStrateg {
   /** Une donnée réelle et agrégée d'Axion-IA existe (type D) ; sinon D est indisponible. */
   readonly donneePropreDisponible: boolean;
   readonly urlSite: string;
+  /** Hôtes du site acceptés en URL absolue (lot 6) ; absent = hôtes d'origine. */
+  readonly hotesSite?: ReadonlyArray<string>;
 }
 
 export interface StructureBrief {
@@ -182,6 +211,8 @@ export interface StructureBrief {
   readonly intention: (typeof INTENTIONS_RECHERCHE)[number];
   readonly gabaritCible: Gabarit;
   readonly h1: string;
+  /** Titre de la page dans Google (38-45, sans la marque), rédigé par le stratège ; jamais coupé. */
+  readonly metaTitre?: string;
   readonly lecteur: { readonly profil: ProfilBesoin; readonly metier: string };
   readonly angleUnique: string;
   readonly lacunesConcurrents: ReadonlyArray<string>;
@@ -232,6 +263,8 @@ export type ResultatStrateg =
       readonly structure: StructureBrief;
       /** Appel Journée IA : relecture humaine obligatoire (règle existante). */
       readonly relectureHumaineObligatoire: boolean;
+      /** Règles SEO non tenues : au journal, jamais un refus. */
+      readonly avertissements?: ReadonlyArray<string>;
     }
   | {
       readonly verdict: "pas_de_matiere";
@@ -265,6 +298,10 @@ const CONSIGNE_SANS_NOTE = [
   "Remplis faitsACollecter avec les questions factuelles dont la réponse figure dans des sources officielles.",
 ].join("\n");
 
+/** Ajout au prompt SEULEMENT quand des pages réelles sont fournies (lot 6). */
+const CONSIGNE_PAGES_REELLES =
+  "Liens internes : choisis UNIQUEMENT parmi les chemins des blocs pages-reelles-du-site et plan-liens-internes. N'invente jamais un chemin : le code retire tout lien hors de ces listes.";
+
 const SYSTEM = [
   "Tu es le stratège de brief d'une équipe éditoriale qui écrit pour les décideurs de toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans ordre de priorité ; chaque brief vise un public et un secteur précis (profil du lecteur : tpe, pme, eti, grand_groupe ou public). Ce sont de vraies questions de décideurs : concrètes, décisionnelles, sans jargon.",
   "Lis avec web_search puis web_fetch les 5 premières pages de résultats pour la question. Note pour chacune son format : " +
@@ -272,10 +309,12 @@ const SYSTEM = [
     ". Tu ne comptes ni mots ni URL : le code le fait.",
   "Cherche l'ANGLE UNIQUE : ce que cette page dira que les concurrentes ne disent pas (chiffre absent, étape sautée, erreur courante). Sans angle, réponds verdict « pas_d_angle ». Si l'intention est transactionnelle (demande de prix incluse), locale ou de navigation, réponds « intention_hors_article » : une page existante la sert.",
   "Plan adapté au sujet (pas de plan fixe) : H2 surtout en vraies questions, 3 à 14 mots, jamais « Introduction », « Conclusion », « En résumé ». Chaque question du plan renvoie à l'index d'une question du brief. N'invente AUCUNE question : n'utilise que celles fournies ou lues dans une page (origine autre-source, référence = URL lue). La question principale est celle du H1 (principale: true).",
-  "Réserve dès le brief au moins 2 apports originaux distincts parmi : A exemple type étiqueté (jamais un client réel), B chiffre sourcé, C angle PME française (droit, obligations, calendrier), D donnée propre Axion-IA (seulement si fournie).",
+  "Réserve dès le brief au moins 2 apports originaux distincts parmi : A exemple type étiqueté (jamais un client réel), B chiffre sourcé, C angle PME française (droit, obligations, calendrier), D donnée propre Axion-IA.com (seulement si fournie).",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
   CONSIGNE_DONNEES,
-  'Réponds uniquement par un objet JSON (verdict "brief", "pas_d_angle" ou "intention_hors_article" ; champs intention, sousIntention, gabaritCible, motCle, h1, lecteur, angleUnique, lacunesConcurrents, pagesLues[{url,format}], questions[{question,origine,reference,principale}], faitsACollecter, planHn[{type,intitule,question,blocAttendu}], faqPrevue, apportsReserves[{type,description}], appelAction "diagnostic" ou "journee-ia", liensInternes, cluster, requetesSecondaires, champSemantique, entites).',
+  "Titres : le H1 est imposé par le plan ; tu rédiges seulement metaTitre.\n" + META_TITLE_RULE,
+  "Mot-clé SEO : quand le bloc plan-mot-cle est fourni, il est IMPOSÉ (recopie-le tel quel dans motCle). Le plan doit le faire apparaître dans au moins un H2, et le H1 le porte ; la réponse directe qui ouvre l'article le contiendra, ce que le rédacteur recevra comme consigne. Fournis 3 à 7 requetesSecondaires (jamais plus de 7), distinctes du mot-clé, proches de l'intention.",
+  'Réponds uniquement par un objet JSON (verdict "brief", "pas_d_angle" ou "intention_hors_article" ; champs intention, sousIntention, gabaritCible, motCle, h1, metaTitre, lecteur, angleUnique, lacunesConcurrents, pagesLues[{url,format}], questions[{question,origine,reference,principale}], faitsACollecter, planHn[{type,intitule,question,blocAttendu}], faqPrevue, apportsReserves[{type,description}], appelAction "diagnostic" ou "journee-ia" (identifiants internes : ne les écris jamais dans le texte, aucun titre, aucune phrase ne les reprend), liensInternes, cluster, requetesSecondaires, champSemantique, entites).',
 ].join("\n\n");
 
 const norme = (s: string) =>
@@ -286,6 +325,19 @@ const norme = (s: string) =>
 
 function blocsPlan(c: ContextePlan365): string[] {
   const blocs: string[] = [];
+  if (c.motCle?.trim()) blocs.push(encadrerDonnees("plan-mot-cle", c.motCle.trim()));
+  if (c.metaTitreImpose?.trim()) {
+    blocs.push(
+      encadrerDonnees("plan-meta-titre-impose", c.metaTitreImpose.trim()),
+      "Recopie le bloc plan-meta-titre-impose tel quel dans metaTitre.",
+    );
+  }
+  if (c.situations?.trim()) {
+    blocs.push(
+      "Situations concrètes liées au sujet : à utiliser pour illustrer le gain dans l'angle et le plan (au plus une) ; jamais de chiffre inventé.",
+      encadrerDonnees("plan-situations", c.situations.trim()),
+    );
+  }
   if (c.angle) blocs.push(encadrerDonnees("plan-angle-propose", c.angle));
   if (c.longueurCible !== null) {
     blocs.push(encadrerDonnees("plan-longueur-cible-mots", String(c.longueurCible)));
@@ -299,6 +351,10 @@ function blocsPlan(c: ContextePlan365): string[] {
   return blocs;
 }
 
+function avecPagesReelles(e: EntreeStrateg): boolean {
+  return (e.pagesReelles?.length ?? 0) > 0;
+}
+
 function construireUser(e: EntreeStrateg, sansNote: boolean): string {
   const connues = e.questionsConnues
     .map((q, i) => `${i}. ${q.question} [${q.origine} : ${q.reference}]`)
@@ -310,8 +366,12 @@ function construireUser(e: EntreeStrateg, sansNote: boolean): string {
       ? "Note de terrain : aucune. N'en suppose aucune."
       : encadrerDonnees("note-de-terrain", e.noteTerrain ?? ""),
     ...(e.contextePlan ? blocsPlan(e.contextePlan) : []),
+    ...(avecPagesReelles(e)
+      ? [encadrerDonnees("pages-reelles-du-site", e.pagesReelles!.join("\n"))]
+      : []),
+    ...blocsExemplesRecents(e.exemples),
     encadrerDonnees("questions-connues", connues),
-    `Donnée propre Axion-IA (type D) disponible : ${e.donneePropreDisponible ? "oui" : "non"}.`,
+    `Donnée propre Axion-IA.com (type D) disponible : ${e.donneePropreDisponible ? "oui" : "non"}.`,
   ].join("\n\n");
 }
 
@@ -365,8 +425,12 @@ export async function strategeBrief(
     };
   }
 
+  const systemBase = sansNotePlan ? `${SYSTEM}\n\n${CONSIGNE_SANS_NOTE}` : SYSTEM;
   const reponse = await appelerRole(appel, compteur, "strateg", {
-    system: sansNotePlan ? `${SYSTEM}\n\n${CONSIGNE_SANS_NOTE}` : SYSTEM,
+    system: avecConsignes(
+      avecPagesReelles(e) ? `${systemBase}\n\n${CONSIGNE_PAGES_REELLES}` : systemBase,
+      e.consignes,
+    ),
     user: construireUser(e, sansNotePlan),
     maxTokens: 6000,
     outils: ["web_search", "web_fetch"],
@@ -423,7 +487,7 @@ export async function strategeBrief(
 
 function valider(
   e: EntreeStrateg,
-  s: Sortie,
+  sortieBrute: Sortie,
   intention: "informational" | "commercial_investigation",
   sourcesLues: ReadonlyArray<{ url: string; texte?: string }>,
 ): ResultatStrateg {
@@ -433,14 +497,57 @@ function valider(
     raison,
     problemes: [...new Set(problemes)],
   });
+  // Lot 6 : avec des pages réelles, tout lien interne hors liste est RETIRÉ (jamais d'abandon).
+  let s: Sortie = sortieBrute;
+  if (avecPagesReelles(e)) {
+    const avant = sortieBrute.liensInternes ?? [];
+    const gardes = retirerLiensHorsListe(
+      avant,
+      [...e.pagesReelles!, ...(e.contextePlan?.liensInternes ?? [])],
+      e.hotesSite,
+    );
+    if (gardes.length < avant.length) {
+      console.warn(
+        JSON.stringify({
+          evt: "chaine.liens_internes_retires",
+          retires: avant.length - gardes.length,
+          gardes: gardes.length,
+        }),
+      );
+    }
+    s = { ...sortieBrute, liensInternes: gardes };
+  } else if (sortieBrute.liensInternes !== undefined) {
+    // Sans liste : un lien absolu du MÊME site est ramené à « /fr/… » au lieu de rendre le brief
+    // invalide ; tout autre lien est laissé tel quel (refusé plus bas, comme avant).
+    s = {
+      ...sortieBrute,
+      liensInternes: [
+        ...new Set(
+          sortieBrute.liensInternes.map((l) => normaliserLienInterne(l, e.hotesSite) ?? l),
+        ),
+      ],
+    };
+  }
 
-  const requis = [s.gabaritCible, s.motCle, s.h1, s.lecteur, s.angleUnique, s.planHn, s.questions];
+  const requis = [
+    s.gabaritCible,
+    e.contextePlan?.motCle?.trim() ? "impose" : s.motCle,
+    s.h1,
+    s.lecteur,
+    s.angleUnique,
+    s.planHn,
+    s.questions,
+  ];
   if (requis.some((v) => v === undefined)) {
     problemes.push("champs_manquants");
     return invalide("Brief incomplet : champs obligatoires absents.");
   }
   const gabarit = s.gabaritCible as Gabarit;
-  const motCle = s.motCle as string;
+  // Mot-clé du plan : imposé par le code. Les règles SEO qui en découlent sont des AVERTISSEMENTS :
+  // un brief refusé = un contenu payé abandonné.
+  const motCleImpose = e.contextePlan?.motCle?.trim() || null;
+  const motCle = motCleImpose ?? (s.motCle as string);
+  const avertissements: string[] = [];
   const h1 = s.h1 as string;
   const plan = s.planHn!;
 
@@ -520,7 +627,34 @@ function valider(
   }
 
   const titres: ProblemeTitre[] = verifierTitres({ h1, motCle, plan: planRemappe, gabarit });
-  problemes.push(...titres);
+  if (motCleImpose === null) problemes.push(...titres);
+  else {
+    // Mot-clé imposé : ces deux règles n'ont plus de fautif côté modèle, elles avertissent.
+    for (const t of titres) {
+      if (t === "h1_sans_mot_cle" || t === "motcle_exact_trop_present") avertissements.push(t);
+      else problemes.push(t);
+    }
+  }
+  const motsCle = new Set(motsSignificatifs(motCle));
+  if (
+    motsCle.size > 0 &&
+    !planRemappe.some((p) => motsSignificatifs(p.intitule).some((m) => motsCle.has(m)))
+  ) {
+    avertissements.push("mot_cle_absent_h2");
+  }
+  // Secondaires : 7 au plus gardés (le schéma en admet 20), moins de 3 = avertissement.
+  const vusSecondaires = new Set<string>([normaliserTitre(motCle)]);
+  const secondaires = (s.requetesSecondaires ?? [])
+    .map((q) => q.trim())
+    .filter((q) => {
+      if (q === "") return false;
+      const n = normaliserTitre(q);
+      if (n === "" || vusSecondaires.has(n)) return false;
+      vusSecondaires.add(n);
+      return true;
+    })
+    .slice(0, 7);
+  if (secondaires.length < 3) avertissements.push("secondaires_insuffisants");
 
   // Apports originaux (B07), réservés dès le brief.
   const apports = (s.apportsReserves ?? []).filter(
@@ -557,7 +691,7 @@ function valider(
   const brief = briefSchema.safeParse({
     motCle,
     intention: intentionBrief,
-    requetesSecondaires: s.requetesSecondaires ?? [],
+    requetesSecondaires: secondaires,
     champSemantique: s.champSemantique ?? [],
     entites: s.entites ?? [],
     questions: gardees,
@@ -576,11 +710,15 @@ function valider(
     return invalide("Le brief ne passe pas le schéma de brief existant.");
   }
 
+  // metaTitre du CSV : repris tel quel (jamais coupé, contrôlé en aval par titre-unique).
+  const metaTitreRetenu = e.contextePlan?.metaTitreImpose?.trim() || s.metaTitre?.trim() || null;
+
   const structure: StructureBrief = {
     versionStructure: 1,
     intention,
     gabaritCible: gabarit,
     h1,
+    ...(metaTitreRetenu ? { metaTitre: metaTitreRetenu } : {}),
     lecteur: s.lecteur!,
     angleUnique: s.angleUnique!,
     lacunesConcurrents: s.lacunesConcurrents ?? [],
@@ -608,5 +746,6 @@ function valider(
     brief: brief.data,
     structure,
     relectureHumaineObligatoire: appelAction === "journee-ia",
+    ...(avertissements.length > 0 ? { avertissements: [...new Set(avertissements)] } : {}),
   };
 }

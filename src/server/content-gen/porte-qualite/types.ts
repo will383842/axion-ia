@@ -35,12 +35,16 @@ export interface AuteurPorte {
   readonly type: "Organization" | "Person";
   /** `true` seulement si c'est une personne réelle (ou l'organisation elle-même). */
   readonly reel: boolean;
+  /** Fiche publique de l'auteur affiché ; exigée pour une personne. */
+  readonly url?: string;
 }
 
 export interface ContenuPorte {
   /** ContentGenJob.contentType (ex. "blog_article", "blog_from_rss"). */
   readonly contentType: string;
   readonly titre: string;
+  /** Mot-clé fourni par le générateur (`primaryKeyword`) ; absent quand il n'en a pas. */
+  readonly motCle?: string | undefined;
   readonly metaDescription: string | null;
   /**
    * HTML du corps tel que le générateur le produit (et tel que la base le stocke). Il ne porte
@@ -65,6 +69,11 @@ export interface ContenuPorte {
   readonly keyTakeaway: string | null;
   /** Autres champs à passer à la doctrine (alt, JSON-LD, FAQ…), nom du champ → texte. */
   readonly champsSupplementaires: Readonly<Record<string, string | undefined>>;
+  /**
+   * `true` pour la mise à jour d'un article déjà publié : son titre et sa méta-description ne sont
+   * pas réécrits par cette passe, donc B11 ne les juge pas (un défaut ancien ne bloque pas la mise à jour).
+   */
+  readonly miseAJour?: boolean | undefined;
   readonly auteur: AuteurPorte | null;
   /** Date ISO (AAAA-MM-JJ ou datetime). */
   readonly datePublished: string | null;

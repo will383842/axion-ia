@@ -1,13 +1,102 @@
 /**
- * Interrupteur de la refonte 2027 (header et footer), posé À LA CONSTRUCTION.
+ * Interrupteur de la refonte 2027 (header, footer et pages), posé À LA CONSTRUCTION.
  *
- * `"ancienne"` = le site actuel, seul visible du public. `"nouvelle"` = le nouvel en-tête / pied v2027.
+ * `"ancienne"` = le site actuel, seul visible du public. `"nouvelle"` = la version v2027.
  * Basculer = une PR d'une ligne (+ le délai d'une mise en ligne) ; revenir = la PR inverse.
- * Décision de Will tant que le « oui » écrit de Williams n'est pas donné : tout reste à `"ancienne"`.
+ * Allumage groupe 1 (PR en brouillon) : header, footer, accueil, tarifs et journee-ia sont à `"nouvelle"` ;
+ * toutes les autres clés restent à `"ancienne"` jusqu'aux groupes suivants.
  *
- * Aucun cookie, aucun en-tête, aucune variable d'environnement : une page statique le reste.
+ * `pages` : une clé par page ou famille de pages refaites, TOUTES posées dès le socle (aucune PR de famille
+ * n'a à toucher ce fichier). Lu par `choix.ts` (`pageNouvelle`).
+ *
+ * Aucun import, aucun cookie, aucun en-tête, aucune variable d'environnement : une page statique le reste.
  * L'aperçu admin passe par `draftMode()` (cf. `apercu.ts`).
  */
-export const REFONTE = { header: "ancienne", footer: "ancienne" } as const;
+export const REFONTE = {
+  header: "nouvelle",
+  footer: "nouvelle",
+  pages: {
+    accueil: "nouvelle",
+    "journee-ia": "nouvelle",
+    appel: "nouvelle",
+    audit: "nouvelle",
+    "audit-niveau": "ancienne",
+    "audit-demande": "ancienne",
+    "prix-audit-ia": "nouvelle",
+    formations: "nouvelle",
+    "formation-fiche": "nouvelle",
+    coaching: "nouvelle",
+    "mise-en-place": "nouvelle",
+    "mise-en-place-fonction": "nouvelle",
+    "sites-web": "nouvelle",
+    "sites-web-gabarit": "nouvelle",
+    tarifs: "nouvelle",
+    "a-propos": "ancienne",
+    faq: "ancienne",
+    "faq-thematique": "ancienne",
+    "faq-fiche": "ancienne",
+    "ai-act": "ancienne",
+    "guide-ia": "ancienne",
+    simulateur: "ancienne",
+    secteurs: "ancienne",
+    secteur: "ancienne",
+    "secteur-activite": "ancienne",
+    blog: "ancienne",
+    "blog-rubrique": "ancienne",
+    "blog-facette": "ancienne",
+    "blog-article": "ancienne",
+    glossaire: "ancienne",
+    "glossaire-fiche": "ancienne",
+    ressources: "ancienne",
+    barometre: "ancienne",
+    contact: "nouvelle",
+    confirmation: "ancienne",
+    recherche: "ancienne",
+    "ils-parlent-de-nous": "ancienne",
+    // Lots 4-5 (toutes éteintes) :
+    methodologie: "ancienne",
+    transparence: "ancienne",
+    presse: "ancienne",
+    comparatifs: "ancienne",
+    "comparatif-fiche": "ancienne",
+    observatoire: "ancienne",
+    implantations: "ancienne",
+    region: "ancienne",
+    ville: "ancienne",
+    "prestation-ville": "ancienne",
+    legal: "ancienne",
+    aide: "ancienne",
+    "aide-article": "ancienne",
+    "plan-du-site": "ancienne",
+    erreur: "ancienne",
+    actualites: "ancienne",
+    actualite: "ancienne",
+    connaissances: "ancienne",
+    landing: "ancienne",
+    "landing-apporteurs": "ancienne",
+    "cas-usage-hub": "ancienne",
+    "cas-usage": "ancienne",
+    // Équipe et carrières (éteintes) :
+    "equipe-hub": "ancienne",
+    // Landings d'annonce, du Tour et des QR ; portes des espaces formateur et apporteur (toutes éteintes) :
+    "landing-annonce": "ancienne",
+    "landing-tour": "ancienne",
+    "landing-qr": "ancienne",
+    "porte-formateur": "ancienne",
+    "porte-apporteur": "ancienne",
+  },
+} as const;
 
 export type ChoixRefonte = "ancienne" | "nouvelle";
+
+/** Clé d'une page (ou famille de pages) refaite. */
+export type PageRefonte = keyof typeof REFONTE.pages;
+
+/**
+ * Vrai dès qu'une page est à « nouvelle » : la maquette est un site entier, une page v2027 ne s'affiche donc
+ * jamais sous l'ancien en-tête ni l'ancien pied (menu, boutons et pied différents de la maquette). Tout à
+ * « ancienne » : faux, rien ne change pour le public. Lu par `app/[locale]/layout.tsx`.
+ */
+export const UNE_PAGE_NOUVELLE: boolean = (Object.values(REFONTE.pages) as string[]).includes(
+  "nouvelle",
+);

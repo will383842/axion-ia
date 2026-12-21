@@ -9,6 +9,7 @@ import {
 } from "../guide-conviction";
 import { BV_MANON_CONSULTANTE, injectBrandVoice } from "../brand-voice";
 import { avecConsigneLisibiliteV2 } from "../consigne-lisibilite";
+import { formulesRefuseesTrouvees } from "../formules-refusees";
 import { GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 
 const ALLUME = { CONTENU_GUIDE_CONVICTION_V1: "true" };
@@ -105,8 +106,8 @@ describe("guide de conviction : contenu de la consigne", () => {
     ).toEqual([]);
   });
 
-  it("reste courte (4 000 caractères au plus)", () => {
-    expect(CONSIGNE_CONVICTION.length).toBeLessThanOrEqual(4000);
+  it("reste courte (5 000 caractères au plus ; relevé de 4 500 le 20/12 pour le point 0 « transformer les entreprises »)", () => {
+    expect(CONSIGNE_CONVICTION.length).toBeLessThanOrEqual(5000);
   });
 
   it.each(["Grenoble", "indépendant", "freelance", "générée par IA", "obligatoire", "cabinet"])(
@@ -169,5 +170,65 @@ describe("guide de conviction : contenu de la consigne", () => {
 
   it("fixe la priorité sur le public visé et le vocabulaire", () => {
     expect(CONSIGNE_CONVICTION).toContain("ces règles priment");
+  });
+});
+
+describe("guide de conviction : point 0, transformer les entreprises (20/12)", () => {
+  it("pose « TRANSFORMER LES ENTREPRISES » avant tout autre point numéroté", () => {
+    const pos = CONSIGNE_CONVICTION.indexOf("TRANSFORMER LES ENTREPRISES");
+    expect(pos).toBeGreaterThan(-1);
+    const premier = CONSIGNE_CONVICTION.search(/^\d+\.\s/m);
+    expect(CONSIGNE_CONVICTION.slice(premier, premier + 2)).toBe("0.");
+    expect(pos).toBeLessThan(CONSIGNE_CONVICTION.search(/^(?:0 bis|[1-9]\d*)\.\s/m));
+  });
+
+  it("ne dit jamais « suppression de postes » ni « réduire les effectifs »", () => {
+    expect(CONSIGNE_CONVICTION).not.toContain("suppression de postes");
+    expect(CONSIGNE_CONVICTION).not.toContain("réduire les effectifs");
+  });
+});
+
+describe("guide de conviction : l'IA est un moyen, des mots variés (20/12)", () => {
+  it("pose le moyen avant la fin, et le chiffre d'affaires", () => {
+    expect(CONSIGNE_CONVICTION).toContain("L'IA EST UN MOYEN, PAS UNE FIN");
+    expect(CONSIGNE_CONVICTION).toContain("chiffre d'affaires");
+    expect(CONSIGNE_CONVICTION).toContain("de la productivité");
+    expect(CONSIGNE_CONVICTION).toContain("DES MOTS VARIÉS");
+    expect(CONSIGNE_CONVICTION.indexOf("0 bis. L'IA")).toBeLessThan(
+      CONSIGNE_CONVICTION.indexOf("1. UNE"),
+    );
+  });
+
+  it("« rendre du temps » n'est plus interdit", () => {
+    const f = CONSIGNE_CONVICTION.split("\n").find((l) => l.startsWith("11. FORMULES"))!;
+    expect(f).not.toMatch(/rendre du temps|temps perdu|heures perdues/);
+  });
+
+  it("le détecteur ne signale plus « temps perdu » mais l'angle administratif", () => {
+    expect(formulesRefuseesTrouvees("Du temps perdu sur la saisie.")).toEqual([]);
+    expect(
+      formulesRefuseesTrouvees("Du temps perdu en tâches administratives.").map(
+        (x) => x.formule.formule,
+      ),
+    ).toEqual(["temps perdu en tâches administratives"]);
+  });
+
+  it("avec graine, ajoute des pistes ; sans graine, sortie inchangée", () => {
+    const sans = avecConsigneConviction("P", ALLUME);
+    expect(sans).toBe(`P\n\n${CONSIGNE_CONVICTION}`);
+    const avec = avecConsigneConviction("P", ALLUME, "Mon titre");
+    expect(avec.startsWith(sans)).toBe(true);
+    expect(avec).toContain("Pistes pour ce texte : ");
+  });
+});
+
+describe("guide de conviction : règle de titre unique", () => {
+  it("ne demande plus de titres « à la troisième personne » ; le vouvoiement reste", () => {
+    expect(CONSIGNE_CONVICTION).not.toContain("troisième personne");
+    expect(CONSIGNE_CONVICTION).not.toContain("Titres courts");
+    expect(CONSIGNE_CONVICTION).toContain("VOUVOIEMENT");
+    expect(CONSIGNE_CONVICTION.toLowerCase()).toContain("vous");
+    // Le reste de la règle 11 est intact.
+    expect(CONSIGNE_CONVICTION).toContain("Axion-IA.com est une entreprise avec des équipes.");
   });
 });

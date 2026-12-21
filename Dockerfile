@@ -182,7 +182,10 @@ ENV COREPACK_INTEGRITY_KEYS=0
 # 40865229540) ; pic runner mesuré 9,5 Go sur 15,6 Go à 6 Go de tas ; 2829 pages
 # SSG (et non plus 17,6k) ; surveiller la durée « Compiled in » (inquiétant au-delà
 # de 6 min) ; si le pic runner dépasse ~14 Go, repasser à 7168 et réduire le compile.
-ENV NODE_OPTIONS=--max-old-space-size=8192
+# 2026-12-17 : 8192 → 9728 Mo. Le contenu src/content/villes/copy (1 779 fichiers, #3943)
+# a fait dépasser le tas au compile (Mark-Compact 7602/8233 Mo à ~6 min) ; runner à
+# 12,2 Go sur 15,6 Go, donc marge restante pour 9728.
+ENV NODE_OPTIONS=--max-old-space-size=9728
 ENV NEXT_PRIVATE_WORKER_THREADS=1
 RUN corepack enable && corepack prepare pnpm@10.33.4 --activate
 # Generate Prisma client + build
@@ -213,10 +216,27 @@ ENV BUILD_SHA=${BUILD_SHA:-dev}
 # casse pas. ⚠️ Pour ACTIVER : poser le MÊME base64 dans le secret GH Actions
 # `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (build) ET dans l'env RUN Coolify
 # (runtime). Clés différentes build≠runtime = TOUTES les Server Actions cassent.
+# P-obs-5 — cartes de source Sentry. Jeton, organisation et projet arrivent UNIQUEMENT
+# en secrets BuildKit (`sentry_auth_token`, `sentry_org`, `sentry_project`), lus pour
+# la seule commande `pnpm build` : jamais en ARG, ENV ni build-arg (image GHCR
+# PUBLIQUE, `docker history` le montrerait).
+# INERTE si le secret est absent : variable vide → `next.config.ts` coupe
+# l'envoi et le build passe. La release envoyée = BUILD_SHA, la même que celle
+# que le runtime déclare (ENV SENTRY_RELEASE de l'étage runner). Les .map sont
+# supprimés après envoi par le plugin (`deleteSourcemapsAfterUpload`), puis tout `.map`
+# restant de `.next` (serveur compris) est supprimé avant la copie vers l'image.
 RUN --mount=type=secret,id=server_actions_key \
+    --mount=type=secret,id=sentry_auth_token \
+    --mount=type=secret,id=sentry_org \
+    --mount=type=secret,id=sentry_project \
     BUILD_TIME="${BUILD_TIME:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}" \
     NEXT_SERVER_ACTIONS_ENCRYPTION_KEY="$(cat /run/secrets/server_actions_key 2>/dev/null || true)" \
-    pnpm build
+    SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" \
+    SENTRY_RELEASE="${BUILD_SHA:-dev}" \
+    NEXT_PUBLIC_SENTRY_RELEASE="${BUILD_SHA:-dev}" \
+    SENTRY_ORG="$(cat /run/secrets/sentry_org 2>/dev/null || true)" \
+    SENTRY_PROJECT="$(cat /run/secrets/sentry_project 2>/dev/null || true)" \
+    pnpm build && find .next -name '*.map' -delete
 
 # -----------------------------------------------------------------------------
 # Audit deploy-unstuck 2026-05-18 — fresh Prisma CLI standalone install.
@@ -338,6 +358,13 @@ RUN mkdir -p /var/data/guides-reseau && chown nextjs:nodejs /var/data/guides-res
 # nommé commun à l'app et au worker (tous deux uid 1001) reprend ce propriétaire à sa
 # première création ; sans ce chown, l'écriture échouerait en EACCES.
 RUN mkdir -p /var/data/image-bank && chown nextjs:nodejs /var/data/image-bank
+
+# P-obs-5 — release Sentry = SHA déployé. Une variable Coolify (RUN) prime.
+# BUILD_SHA est redéclaré ici : un ARG ne traverse pas les étages. Placé après
+# les COPY --from=builder pour que le SHA, qui change à chaque commit, n'invalide
+# pas le cache des couches précédentes.
+ARG BUILD_SHA
+ENV SENTRY_RELEASE=${BUILD_SHA}
 
 USER nextjs
 

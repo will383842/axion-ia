@@ -30,8 +30,8 @@ export const LE_RAINCY_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA au Raincy : diagnostic adapté aux professions libérales, TPE commerçantes, cabinets spécialisés et PME tertiaires de la sous-préfecture. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA au Raincy : diagnostic adapté aux professions libérales, TPE commerçantes, cabinets spécialisés et PME tertiaires de la sous-préfecture. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA au Raincy : diagnostic adapté aux professions libérales, TPE commerçantes, cabinets spécialisés et PME tertiaires de la sous-préfecture. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA au Raincy : diagnostic adapté aux professions libérales, TPE commerçantes, cabinets spécialisés et PME tertiaires de la sous-préfecture. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site au Raincy : formations pratiques dans votre cabinet, commerce ou bureau. Équipes formées sur outils IA configurés métier, autonomes dès la fin de journée.",
@@ -65,7 +65,7 @@ export const LE_RAINCY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention au Raincy ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur vos cas métier réels, équipes autonomes en fin de journée.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur vos cas métier réels, équipes autonomes en fin de journée.",
     },
   ],
 };

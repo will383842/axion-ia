@@ -133,7 +133,7 @@ describe("les fiches de support en PDF", () => {
     const r = await appel();
     expect(r.headers.get("content-disposition")).not.toMatch(/marchand|lea/i);
   });
-  it("?sortie=imprimeur : A4 + fond perdu (216 × 303 mm), nom avec le format ; sinon A4 exact", async () => {
+  it("?sortie=imprimeur : A4 + fond perdu (213 × 300 mm), nom avec le format ; sinon A4 exact", async () => {
     const mediabox = async (r: Response) => {
       const m = /\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/.exec(
         Buffer.from(await r.arrayBuffer()).toString("latin1"),
@@ -145,8 +145,8 @@ describe("les fiches de support en PDF", () => {
       `${ENREGISTREMENT}; filename="fiche-services-axion-ia-com-A4-imprimeur.pdf"`,
     );
     const [wi, hi] = await mediabox(imp);
-    expect(wi).toBeCloseTo((216 * 72) / 25.4, 1);
-    expect(hi).toBeCloseTo((303 * 72) / 25.4, 1);
+    expect(wi).toBeCloseTo((213 * 72) / 25.4, 1);
+    expect(hi).toBeCloseTo((300 * 72) / 25.4, 1);
     for (const q of ["sortie=bureau", "sortie=zz", ""]) {
       const [w, hh] = await mediabox(await appel("services", q));
       expect(w).toBeCloseTo(595.28, 1);
@@ -221,7 +221,7 @@ describe("S04 « loi-ia » et S17 « paiement » : enregistrées, servies seulem
     );
     return [Number(m?.[1]), Number(m?.[2])];
   };
-  it("S04 validée : PDF client, A4 bureau ou 216 × 303 mm imprimeur, QR /c/<code>", async () => {
+  it("S04 validée : PDF client, A4 bureau ou 213 × 300 mm imprimeur, QR /c/<code>", async () => {
     h.toutValide = true;
     const b = await appel("loi-ia");
     expect(b.status).toBe(200);
@@ -234,8 +234,8 @@ describe("S04 « loi-ia » et S17 « paiement » : enregistrées, servies seulem
     const i = await appel("loi-ia", "sortie=imprimeur");
     expect(i.status).toBe(200);
     const [w, hh] = await mediabox(i);
-    expect(w).toBeCloseTo((216 * 72) / 25.4, 1);
-    expect(hh).toBeCloseTo((303 * 72) / 25.4, 1);
+    expect(w).toBeCloseTo((213 * 72) / 25.4, 1);
+    expect(hh).toBeCloseTo((300 * 72) / 25.4, 1);
     expect(h.modeles.length).toBe(2);
     expect((h.modeles[0] as { urlQr: string }).urlQr).toBe("https://axion-ia.com/c/abcdefghjk");
   });

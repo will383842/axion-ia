@@ -75,6 +75,8 @@ export interface DateActualite {
  * (aucune requête ici). Le JSON-LD est celui de la V1, inchangé.
  */
 export interface ArticleActualiteProps {
+  /** Vrai : la page émet UN SEUL `FAQPage` (corps + questions restantes) ; `ArticleFaq` n'émet pas le sien. */
+  readonly faqJsonLdParLaPage?: boolean;
   readonly locale: Locale;
   /** H3 : `<link rel="alternate" type="text/markdown">` seulement si la page est indexable (tier 1). */
   readonly lienMarkdown?: boolean;

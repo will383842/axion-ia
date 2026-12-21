@@ -16,6 +16,7 @@ import {
   resumeDerogation,
   type DerogationReserves,
 } from "../fact-check/derogation-reserves";
+import { messageSousSeuil } from "../quality/reglages-boucle-defauts";
 import { cleIdempotencePlan365 } from "../plan-365/plan-365";
 import type { SujetPlan365 } from "../plan-365/types";
 import { CREATEUR_DEPOT, trouverSujet } from "./depot";
@@ -30,6 +31,8 @@ export interface JobAApprouver {
   readonly contentType: string;
   readonly sortie: Record<string, unknown> | null;
   readonly articleExiste: boolean;
+  /** Note qualité du job ; `null` = inconnue (pas de refus, comme `approveReview`). */
+  readonly qualityScore: number | null;
   readonly review: { readonly id: string; readonly status: string } | null;
 }
 
@@ -44,6 +47,8 @@ export interface PortsApprobation {
   readonly chargerJob: (cle: string) => Promise<JobAApprouver | null>;
   /** Cherche un administrateur par e-mail ou identifiant. */
   readonly trouverValidateur: (reference: string) => Promise<Validateur | null>;
+  /** Seuil minimum de la boucle qualité (réglage illisible → défaut 75), comme `lireSeuilBoucle`. */
+  readonly seuilBoucle: () => Promise<number>;
   /** La file de publication est joignable (Redis configuré). Sans elle, on n'approuve pas. */
   readonly fileDisponible: () => boolean;
   /** `pending → approved` atomique (`updateMany` sur le statut) ; `false` si déjà transitionnée. */
@@ -119,6 +124,14 @@ export async function approuverJobDepose(
     return refus(sujet.id, cle, [
       `la fiche de relecture est « ${job.review.status} » : seule une fiche « pending » s'approuve (comme le bouton)`,
     ]);
+  }
+
+  // Même refus que `approveReview` : jamais d'approbation ordinaire sous le seuil de la boucle.
+  if (typeof job.qualityScore === "number") {
+    const seuil = await ports.seuilBoucle();
+    if (job.qualityScore < seuil) {
+      return refus(sujet.id, cle, [messageSousSeuil(job.qualityScore, seuil)]);
+    }
   }
 
   const v = await ports.trouverValidateur(entree.par.trim());

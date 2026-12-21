@@ -1,6 +1,5 @@
 /**
- * Garde-fou — IndexNow ne re-soumet pas le sitemap en masse (constat Bing Webmaster du 07/12/2026 :
- * ~6 000-7 000 URL/jour, 606 500 depuis septembre).
+ * Garde-fou — IndexNow ne re-soumet pas le sitemap en masse.
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";

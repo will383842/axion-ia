@@ -54,7 +54,7 @@ function nonVide(valeur: string | undefined | null): valeur is string {
 }
 
 /**
- * Zones d'intervention : la France entière (outre-mer compris) puis les régions de France ;
+ * Zones d'intervention : la France entière puis les régions de France ;
  * pour un collaborateur, sa ville ou son département SEULEMENT s'ils sont connus. Le filtrage des villes écartées est fait
  * en amont par `fichePublique` ; jamais de code inventé.
  */
@@ -335,7 +335,8 @@ export function buildProfilePageCollaborateurJsonLd(
     ...(fiche.photo ? { primaryImageOfPage: { "@id": `${url}#portrait` } } : {}),
     breadcrumb: { "@id": `${url}#breadcrumb` },
     publisher: ORGANISATION,
-    speakable: buildSpeakableSpecification(),
+    // Seulement des sélecteurs présents dans le DOM de la fiche : le `<h1>` et la réponse du héros (`.speakable`).
+    speakable: buildSpeakableSpecification({ selectors: ["h1", ".speakable"] }),
   };
 }
 

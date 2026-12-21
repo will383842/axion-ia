@@ -49,7 +49,7 @@ export const VALLEIRY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Valleiry et dans le Grand Genève ?",
-      a: "Oui, Axion-IA.com intervient à Valleiry et dans tout le Grand Genève côté français (Saint-Julien-en-Genevois, Viry, Collonges, Archamps). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Valleiry et dans tout le Grand Genève côté français (Saint-Julien-en-Genevois, Viry, Collonges, Archamps). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les entreprises transfrontalières à Valleiry ?",
@@ -65,7 +65,7 @@ export const VALLEIRY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Valleiry ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux, cabinet ou atelier.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux, cabinet ou atelier.",
     },
   ],
 };

@@ -17,9 +17,9 @@
 // via `src/generated/indexable-villes.ts` (régénéré par
 // `pnpm tsx scripts/gen-indexable-villes.ts`), l'en-tête Edge X-Robots-Tag.
 //
-// RÈGLE DE COMMUNICATION : la page de Grenoble existe et reste visible, mais la
-// ville n'est jamais citée sur la page France, les pages régions hors
-// Auvergne-Rhône-Alpes, les pages des autres villes ni les listes « nos villes ».
+// RÈGLE DE COMMUNICATION : Grenoble est le siège d'Axion-IA.com et n'est jamais
+// cachée. Chaque texte parle aussi de toute la France : la page de Grenoble existe
+// et reste visible, mais Grenoble n'est pas mise en avant au détriment des autres villes.
 //
 // Retour arrière : revert de ce fichier (et du fichier généré).
 // Edge-safe : littéral pur, aucun import.

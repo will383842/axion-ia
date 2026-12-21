@@ -130,7 +130,7 @@ export const SAINT_MAUR_DES_FOSSES_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous aussi dans les communes autour de Saint-Maur-des-Fossés ?",
-            a: "Oui, nous nous déplaçons à Joinville-le-Pont, Champigny-sur-Marne, Chennevières-sur-Marne, Créteil, Maisons-Alfort, Bonneuil-sur-Marne et Sucy-en-Brie. Nous intervenons partout en France, sur place ou à distance.",
+            a: "Oui, nous nous déplaçons à Joinville-le-Pont, Champigny-sur-Marne, Chennevières-sur-Marne, Créteil, Maisons-Alfort, Bonneuil-sur-Marne et Sucy-en-Brie. Nous intervenons partout en France, dans vos locaux.",
           },
         ],
         guarantees:
@@ -216,7 +216,7 @@ export const SAINT_MAUR_DES_FOSSES_COPY: VilleCopy = {
           },
           {
             q: "Do you also work in the communes around Saint-Maur-des-Fossés?",
-            a: "Yes, we travel to Joinville-le-Pont, Champigny-sur-Marne, Chennevières-sur-Marne, Créteil, Maisons-Alfort, Bonneuil-sur-Marne and Sucy-en-Brie. We work anywhere in France, on site or remotely.",
+            a: "Yes, we travel to Joinville-le-Pont, Champigny-sur-Marne, Chennevières-sur-Marne, Créteil, Maisons-Alfort, Bonneuil-sur-Marne and Sucy-en-Brie. We work anywhere in France, at your premises.",
           },
         ],
         guarantees:

@@ -43,7 +43,8 @@ import { appliquerReponse, chargerDonneesEnvoi, refusBienRecu } from "./reponse-
 import { adresseEnOpposition } from "./opposition-adresse";
 import { retraitDe } from "./retrait";
 import { signalerErreurReseau } from "./signaler";
-import { lireSignalements } from "./signalements-presentation";
+import { lireReceptionAppel } from "./reception-appel";
+import { lireSignalements, signalementDejaConnue } from "./signalements-presentation";
 
 /** Nom du job dans la file `apporteur-crons`. */
 export const NOM_JOB_CONTACT_AUTO = "contact-auto";
@@ -246,21 +247,19 @@ export async function passerContactAuto(
   // Signalements : déjà cliente → « Déjà connue » automatique ; tout autre signalement : Will tranche.
   const perimetre = (await lireEtablissements([presentationId])).get(presentationId);
   const fenetre = await lireFenetrePage(presentationId);
+  const reception = await lireReceptionAppel(presentationId);
   const signalements = await lireSignalements(
     d.siren,
     maintenant,
     presentationId,
     perimetre,
     fenetre ?? undefined,
+    reception ? { recueAt: reception } : undefined,
   );
   if (signalements.length > 0) {
-    // Un devis ou une facture postérieur à la transmission d'une page est inopposable : pas « cliente ».
-    const cliente = signalements.some(
-      (s) =>
-        s.type === "devis_signe_non_facture" ||
-        (s.type === "facture_recente" && s.posterieureA === undefined) ||
-        (s.type === "devis_recent" && s.posterieurA === undefined),
-    );
+    // Un devis ou une facture postérieur à la transmission d'une page est inopposable : pas « cliente ». Postérieur
+    // à la réception d'une demande `appel_v4` : l'équipe juge (signalement), jamais « déjà connue » d'office.
+    const cliente = signalements.some(signalementDejaConnue);
     if (!cliente) return "signalement";
     const r = await appliquerReponse(presentationId, "deja_connue", reponseNeutre, maintenant);
     if (r.ok) {

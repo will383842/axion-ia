@@ -40,15 +40,15 @@ export const TOULON_COPY: VilleCopy = {
       en: "Individual 1-to-1 AI coaching in Toulon: personalised support for executives and managers who want to build AI skills at their own pace — grounded in your real challenges, Naval Group, Var SMEs, Toulon Var Technologie, UTLN.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour TPE, PME et ETI toulonnaises — site vitrine premium pour sous-traitants défense maritime et acteurs du Pôle Mer Méditerranée, espace client interactif, dashboard métier connecté à votre CRM/ERP. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Toulon SMEs and mid-caps — premium showcase site for maritime defence subcontractors and Pôle Mer Méditerranée players, interactive customer space, business dashboard connected to your CRM/ERP. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises et ETI toulonnaises — site vitrine pour sous-traitants défense maritime et acteurs du Pôle Mer Méditerranée, espace client interactif, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Toulon SMEs and mid-caps — showcase site for maritime defence subcontractors and Pôle Mer Méditerranée players, interactive customer space, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Toulon (83) sur site. Nous accompagnons les TPE, PME, ETI et grandes entreprises de l'agglomération toulonnaise — défense maritime (Naval Group, Thales), économie maritime (Pôle Mer Méditerranée), tourisme & hôtellerie, commerce et services — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Tarifs publics, aucun lock-in, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Toulon (83) dans vos locaux. Nous accompagnons les entreprises, ETI et grandes entreprises de l'agglomération toulonnaise — défense maritime, économie maritime (Pôle Mer Méditerranée), tourisme & hôtellerie, commerce et services — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Tarifs publics, aucun lock-in, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an senior AI experts consultancy that delivers on site in Toulon (83). We support micro-businesses, SMEs, mid-caps and large enterprises across the Toulon agglomeration — maritime defence (Naval Group, Thales), maritime economy (Pôle Mer Méditerranée), tourism & hospitality, trade and services — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. Public pricing, no lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that delivers on site in Toulon (83). We support micro-businesses, SMEs, mid-caps and large enterprises across the Toulon agglomeration — maritime defence, maritime economy (Pôle Mer Méditerranée), tourism & hospitality, trade and services — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. Public pricing, no lock-in, your teams stay in control.",
 
   seoHook: "défense maritime & activités scientifiques,",
   topSectorsNaf: [
@@ -76,7 +76,7 @@ export const TOULON_COPY: VilleCopy = {
       fr: {
         hero: "L'audit IA Axion-IA.com à Toulon cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles : TPE du centre-ville et de La Garde, PME de services aux entreprises, ETI industrielles de La Seyne-sur-Mer, jusqu'aux grands comptes de la défense maritime. Le tissu économique toulonnais est singulier en France — défense, mer, numérique embarqué — et nos audits en tiennent compte dans chaque diagnostic.",
         whyHere: [
-          "Nos consultants se déplacent dans toute l'agglomération TPM (Toulon Provence Méditerranée) et dans les communes du Var (La Seyne-sur-Mer, La Garde, Hyères, Six-Fours-les-Plages, Ollioules). Nous intervenons partout en France, sur place ou à distance.",
+          "Nos consultants se déplacent dans toute l'agglomération TPM (Toulon Provence Méditerranée) et dans les communes du Var (La Seyne-sur-Mer, La Garde, Hyères, Six-Fours-les-Plages, Ollioules). Nous intervenons partout en France, dans vos locaux.",
           "Le tissu industriel toulonnais est unique en France : Naval Group, Thales Underwater Systems, CNIM, Marine nationale — nous maîtrisons les contraintes spécifiques de confidentialité, souveraineté des données et processus métier de la défense maritime.",
           "Le Pôle Mer Méditerranée (siège à Toulon) regroupe des PME et ETI d'ingénierie navale, de nautisme, d'énergies marines et de robotique sous-marine — autant de cas d'usage IA à fort potentiel d'automatisation.",
           "L'écosystème numérique toulonnais monte en puissance : French Tech Toulon Var, TVT Innovation, ISEN Méditerranée (IA/cybersécurité), LIS-CNRS (laboratoire IA de l'UTLN) — nos audits profitent de ce vivier de compétences locales.",
@@ -127,7 +127,7 @@ export const TOULON_COPY: VilleCopy = {
             sizeLabel: "ETI",
             price: "Audit Stratégique ETI",
             detail:
-              "Pour les ETI industrielles (Pôle Mer, CNIM, sous-traitants Naval Group) souhaitant cadrer une trajectoire IA pluriannuelle avec gouvernance.",
+              "Pour les ETI industrielles (Pôle Mer, CNIM, sous-traitants navals) souhaitant cadrer une trajectoire IA pluriannuelle avec gouvernance.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -147,7 +147,7 @@ export const TOULON_COPY: VilleCopy = {
           },
           {
             q: "Quels secteurs toulonnais couvrez-vous prioritairement ?",
-            a: "Défense maritime et ingénierie navale (sous-traitants Naval Group, Thales, acteurs Pôle Mer), PME de services aux entreprises, commerce et tourisme, bureaux d'études et cabinets de conseil du Var. Tout secteur B2B est éligible à un audit.",
+            a: "Défense maritime et ingénierie navale (sous-traitants navals, Thales, acteurs Pôle Mer), PME de services aux entreprises, commerce et tourisme, bureaux d'études et cabinets de conseil du Var. Tout secteur B2B est éligible à un audit.",
           },
           {
             q: "Quel ROI puis-je attendre en tant que PME toulonnaise ?",
@@ -168,7 +168,7 @@ export const TOULON_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's AI audit in Toulon maps what can be automated in your organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size: city-centre micro-businesses, professional services SMEs, industrial mid-caps from La Seyne-sur-Mer, through to large maritime-defence accounts. Toulon's economic fabric is unique in France — defence, sea, embedded digital — and our audits reflect that in every diagnosis.",
         whyHere: [
-          "Our consultants travel across the entire TPM agglomeration (Toulon Provence Méditerranée) and the Var communes (La Seyne-sur-Mer, La Garde, Hyères, Six-Fours-les-Plages, Ollioules). We work anywhere in France, on site or remotely.",
+          "Our consultants travel across the entire TPM agglomeration (Toulon Provence Méditerranée) and the Var communes (La Seyne-sur-Mer, La Garde, Hyères, Six-Fours-les-Plages, Ollioules). We work anywhere in France, at your premises.",
           "Toulon's industrial fabric is unique in France: Naval Group, Thales Underwater Systems, CNIM, Marine nationale — we understand the specific confidentiality, data sovereignty and business-process constraints of maritime defence.",
           "Pôle Mer Méditerranée (headquartered in Toulon) brings together SMEs and mid-caps in naval engineering, boating, marine energy and underwater robotics — all with high AI automation potential.",
           "Toulon's digital ecosystem is growing fast: French Tech Toulon Var, TVT Innovation, ISEN Méditerranée (AI/cybersecurity), LIS-CNRS (UTLN AI lab) — our audits tap into this local talent pool.",
@@ -514,7 +514,7 @@ export const TOULON_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions toulonnaises. SOW signé avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions toulonnaises. SOW signé avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -635,7 +635,7 @@ export const TOULON_COPY: VilleCopy = {
           {
             step: "Entretien de positionnement",
             detail:
-              "Un premier échange (45 min à distance ou en présentiel à Toulon) pour cartographier votre niveau IA actuel, vos objectifs prioritaires, votre secteur métier (naval, maritime, services, tourisme, BTP) et les cas d'usage sur lesquels vous voulez progresser. Programme personnalisé remis sous 48h.",
+              "Un premier échange (45 min à distance ou en présentiel à Toulon) pour cartographier votre niveau IA actuel, vos objectifs prioritaires, votre secteur métier (naval, maritime, services, tourisme, BTP) et les cas d'usage sur lesquels vous voulez progresser. Programme personnalisé remis ensuite.",
           },
           {
             step: "Séances sur mesure",
@@ -727,7 +727,7 @@ export const TOULON_COPY: VilleCopy = {
           {
             step: "Positioning interview",
             detail:
-              "A first exchange (45 min remote or in person in Toulon) to map your current AI level, priority objectives, business sector (naval, maritime, services, tourism, construction) and the use cases you want to progress on. Personalised programme delivered within 48h.",
+              "A first exchange (45 min remote or in person in Toulon) to map your current AI level, priority objectives, business sector (naval, maritime, services, tourism, construction) and the use cases you want to progress on. Personalised programme handed over afterwards.",
           },
           {
             step: "Tailored sessions",
@@ -993,7 +993,7 @@ export const TOULON_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs toulonnais couvrez-vous prioritairement ?",
-      a: "Défense maritime et ingénierie navale (sous-traitants Naval Group, Thales, acteurs Pôle Mer Méditerranée), PME de services aux entreprises, tourisme et hôtellerie Côte d'Azur, commerce, BTP et cybersécurité. Tout secteur B2B avec 14 921 établissements actifs dans l'agglomération est éligible.",
+      a: "Défense maritime et ingénierie navale (sous-traitants navals, Thales, acteurs Pôle Mer Méditerranée), PME de services aux entreprises, tourisme et hôtellerie Côte d'Azur, commerce, BTP et cybersécurité. Tout secteur B2B avec 14 921 établissements actifs dans l'agglomération est éligible.",
     },
     {
       q: "Pouvez-vous intervenir sur site dans toute l'agglomération TPM ?",
@@ -1001,7 +1001,7 @@ export const TOULON_COPY: VilleCopy = {
     },
     {
       q: "Avez-vous des cas clients dans le Var ?",
-      a: "Oui. Nos références dans le Var et la région PACA couvrent des ETI d'ingénierie maritime, des PME de services aux entreprises et des structures de l'économie touristique. Les cas clients récents sont consultables dans la rubrique Cas concrets, filtrables par ville d'intervention.",
+      a: "Nous ne publions pas encore de cas client. La Journée IA part de vos tâches réelles, dans vos locaux, et son rapport chiffre les gains en heures et en euros.",
     },
     {
       q: "En combien de temps pouvez-vous démarrer une mission à Toulon ?",

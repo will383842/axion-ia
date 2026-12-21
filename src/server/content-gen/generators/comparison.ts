@@ -22,8 +22,15 @@
  * - indexationTier : tier_1 si qualité ≥ 75 (articles comparatifs = haute valeur SEO)
  */
 
+import {
+  REGLE_TITRES_PROMPT,
+  consigneCorrectionTitres,
+  decrireDefautsTitres,
+} from "../shared/titre-unique";
 import { taillePourPrompt } from "@/server/content-gen/brand/positionnement";
 import { generate as routerGenerate } from "../providers/provider-router";
+import { coutErreurTronquee, estSortieJsonTronquee } from "../providers/IProvider";
+import { UnrecoverableError } from "bullmq";
 import { hashPrompt } from "../provenance/provenance-logger";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { computeReadabilityFr } from "../quality/readability";
@@ -32,22 +39,32 @@ import {
   articlePageSeoDefaults,
   qualityFromScores,
   appendSourcesSection,
-  clampTitle,
 } from "../quality/article-quality";
 import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
-import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
+import { sanitizeContentGenHtmlSansH1 } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
-import { generateAvecRelance } from "../shared/relance-sortie";
+import {
+  generateAvecRelance,
+  jetonsDuSecondEssai,
+  plafondRelanceEcriture,
+} from "../shared/relance-sortie";
+import {
+  MAX_TOKENS_EXPANSION_CLAUDE,
+  MAX_TOKENS_PLAN_CLAUDE,
+  maxTokensChemin,
+} from "../providers/blog-claude-budgets";
 import { expandOutlineChunked } from "../shared/expand-outline-chunked";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
+import { consigneDePasse, sectionConsignePlan } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
 import { consigneAngle } from "../brand/positionnement";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { getGlossaryContext } from "../brand/glossary-context";
+import { blocContenuUtileGuide, blocFichesGuide } from "./branchement-guide";
 import { injectInternalLinks } from "../links/internal-link-catalog";
 import { injectExternalLinks } from "../links/external-links-injector";
 import { getIntentPromptAddendum } from "../shared/intent-prompt-adapter";
@@ -82,10 +99,9 @@ Tu prépares le PLAN d'un article COMPARATIF FR optimisé SEO/AEO 2026 (intent c
 - AUCUNE NOTE sur un tiers : jamais de score /100, d'étoiles, de classement chiffré ni de « X/10 » attribué à un outil ou à une entreprise concurrente. On compare par critères observables (fonctions, prise en main, hébergement, support, cas d'usage), en termes qualitatifs.
 - 100 % centré sur les « Sources internes Axion-IA » fournies (faits KB) pour la partie Axion-IA. Rien d'inventé : ni cas client fictif (« Entreprise Anonyme »…), ni chiffre non sourcé.
 - 0 prix en dur, 0 délai chiffré, 0 numéro de téléphone (uniquement contact@axion-ia.com).
-- "title" (le H1 affiché) : **50 à 60 caractères**, keyword principal au tout début, cliquable. NE JAMAIS dépasser 60 caractères.
-- "metaTitle" : OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute), keyword principal au tout début. NE JAMAIS descendre sous 40 caractères : si trop court, ajoute une précision utile (bénéfice, secteur, métier visé…). NE PAS dépasser 49.
+${REGLE_TITRES_PROMPT}
 - "metaDescription" : OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + keyword naturel. NE JAMAIS descendre sous 140 caractères : développe jusqu'à atteindre la fourchette. NE PAS dépasser 160.
-- "directAnswer" : OBLIGATOIREMENT **40 à 80 mots** (ni moins, ni plus), réponse autonome qui tranche la comparaison, citable seule par une IA (AI Overview / vocal). NE JAMAIS répondre en moins de 40 mots : ajoute le « comment » / « pourquoi » concret jusqu'au plancher.
+- "directAnswer" : OBLIGATOIREMENT **40 à 60 mots** (ni moins, ni plus), réponse autonome qui tranche la comparaison, citable seule par une IA (AI Overview / vocal). NE JAMAIS répondre en moins de 40 mots : ajoute le « comment » / « pourquoi » concret jusqu'au plancher.
 - "faq" : 8 questions People-Also-Ask comparatives réelles — chaque réponse answer-first : 1ʳᵉ phrase = réponse directe ≤ 25 mots, puis 1-2 phrases ; 40-55 mots au total.
 - "keyTakeaway" : 1-2 phrases = LE point clé à retenir (synthèse autonome citable).
 - "expertTake" : 1-2 phrases = point de vue d'Axion-IA (voix collective, jamais une personne nommée), sans statistique inventée.
@@ -211,30 +227,49 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
 ## Angle d'entrée
 ${consigneAngle(input.jobId)}
 ## Avis d'expert
-"expertTake" = le point de vue d'Axion-IA (voix collective de l'entreprise, jamais celle d'une personne nommée, ni « je » d'un témoin) : perspective concise et utile, sans chiffre inventé.
-${sectionChiffresVerifies()}## Output attendu (JSON)
+"expertTake" = le point de vue d'Axion-IA (voix collective de l'entreprise, jamais celle d'une personne nommée, ni « je » d'un témoin) : perspective concise et utile, sans chiffre inventé.${blocFichesGuide(input)}${blocContenuUtileGuide("plan")}
+${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON)
 { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
 
     let plan: PlanParsed | null = null;
+    let dernierPlanTronque = false;
+    let defautsTitres: string[] = [];
     for (let planAttempt = 0; planAttempt < 2 && !plan; planAttempt++) {
-      const planResult = await generateAvecRelance(
-        routerGenerate,
-        {
-          jobId: input.jobId,
-          contentType: "comparison",
-          role: "text",
-          blogClaudeRole: "ecriture",
-          responseFormatJson: true,
-          systemPrompt: planSystem,
-          userPrompt:
-            planAttempt === 0
-              ? planUserPrompt
-              : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir le mot-clé "${safeTopic}" (title ≤ 60 caractères ; metaTitle de 40 à 49 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).`,
-          maxTokens: 2600,
-          temperature: 0.6,
-        },
-        { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
-      );
+      let planResult: Awaited<ReturnType<typeof routerGenerate>>;
+      try {
+        planResult = await generateAvecRelance(
+          routerGenerate,
+          {
+            jobId: input.jobId,
+            contentType: "comparison",
+            role: "text",
+            blogClaudeRole: "ecriture",
+            responseFormatJson: true,
+            systemPrompt: planSystem,
+            userPrompt:
+              planAttempt === 0
+                ? planUserPrompt
+                : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir le mot-clé "${safeTopic}" (title de 45 à 70 caractères ; metaTitle de 38 à 45 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).${consigneCorrectionTitres(defautsTitres)}`,
+            maxTokens: jetonsDuSecondEssai(
+              maxTokensChemin("comparison", 2600, MAX_TOKENS_PLAN_CLAUDE),
+              planAttempt > 0 && dernierPlanTronque,
+              plafondRelanceEcriture("comparison"),
+            ),
+            temperature: 0.6,
+          },
+          { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
+        );
+      } catch (err) {
+        // Chemin Claude : JSON coupé par max_tokens (déjà facturé) = essai de plan perdu ;
+        // le second essai demande 50 % de place en plus.
+        if (estSortieJsonTronquee(err)) {
+          accumulatedCostUsd += coutErreurTronquee(err);
+          dernierPlanTronque = true;
+          continue;
+        }
+        throw err;
+      }
+      dernierPlanTronque = false;
       accumulatedCostUsd += planResult.costUsd;
       sortieTronquee = planResult.tronque === true;
       lastTokensInput += planResult.tokensInput;
@@ -248,18 +283,19 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
       }
       // Gate title/metaTitle keyword (une réparation max — sinon on accepte tel
       // quel, le seoScore pénalisera). Matching robuste IA⇄intelligence artif.
-      const titleLen = (candidate.title ?? "").length;
-      const titleOk =
-        titleLen >= 30 && titleLen <= 64 && keywordPresentInText(topic, candidate.title ?? "");
+      const titleOk = keywordPresentInText(topic, candidate.title ?? "");
       const mt = (candidate.metaTitle ?? "").trim();
       const mtOk = mt.length >= 15 && keywordPresentInText(topic, mt);
-      if ((titleOk && mtOk) || planAttempt === 1) plan = candidate;
+      defautsTitres = decrireDefautsTitres(candidate, { motCle: topic });
+      if ((titleOk && mtOk && defautsTitres.length === 0) || planAttempt === 1) plan = candidate;
     }
     if (!plan) {
+      // Chemin Claude : deux plans coupés et payés — un rejeu BullMQ en repayerait deux de plus.
+      if (dernierPlanTronque) {
+        throw new UnrecoverableError("comparison: plan tronqué (max_tokens) après 2 tentatives");
+      }
       throw new Error("comparison: plan invalide après 2 tentatives");
     }
-    // Consigne ignorée au 2e essai : on borne quand même le méta-titre.
-    if (plan.metaTitle) plan.metaTitle = clampTitle(plan.metaTitle, 49);
     await logStep(
       input.jobId,
       "plan_generated",
@@ -274,7 +310,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
     // ── APPEL 2 — EXPANSION (boucle qualité, max MAX_QUALITY_ITERATIONS) ──────
     let iteration = 0;
     let parsed: ComparisonParsed | null = null;
-    let prevFeedback = input.improvementFeedback ?? "";
+    let prevFeedback = "";
     const expandSystem =
       applySystemPromptOverride(
         SYSTEM_PROMPT_EXPAND,
@@ -284,11 +320,12 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
       ) + getIntentPromptAddendum(input.targetSearchIntent);
 
     while (iteration < MAX_QUALITY_ITERATIONS) {
-      const feedbackSection = prevFeedback
-        ? `\n\n## Retour qualité passe précédente\n${prevFeedback}\nCorrige impérativement ces points.`
+      const retourDePasse = consigneDePasse(input.improvementFeedback, prevFeedback);
+      const feedbackSection = retourDePasse
+        ? `\n\n## Retour qualité passe précédente\n${retourDePasse}\nCorrige impérativement ces points.`
         : "";
 
-      lastPromptHash = hashPrompt(planSystem + expandSystem + outlineText + prevFeedback);
+      lastPromptHash = hashPrompt(planSystem + expandSystem + outlineText + retourDePasse);
       const expandResult = await expandOutlineChunked({
         jobId: input.jobId,
         contentType: "comparison",
@@ -296,7 +333,12 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
         outline: plan.outline ?? [],
         chunkSize: 4,
         expandSystem,
-        maxTokens: input.templateOverride?.maxTokens ?? 5000,
+        maxTokens: maxTokensChemin(
+          "comparison",
+          5000,
+          MAX_TOKENS_EXPANSION_CLAUDE,
+          input.templateOverride?.maxTokens,
+        ),
         temperature: input.templateOverride?.temperature ?? (iteration === 0 ? 0.7 : 0.5),
         buildUserPrompt: ({ chunkText, isFirst, isLast }) =>
           `Rédige le CORPS HTML (sections de l'article comparatif) pour le mot-clé : "${safeTopic}" (intent ${safeIntent}, audience ${safeAudienceSize}).
@@ -309,7 +351,7 @@ ${chunkText}
 ## Sources internes Axion-IA (grounding obligatoire)
 ${kbContext}
 ${externalLinksCtx.markdownSection}${feedbackSection}
-${glossaryContext ? `\n${glossaryContext}` : ""}
+${glossaryContext ? `\n${glossaryContext}` : ""}${blocContenuUtileGuide("corps")}
 ## Output attendu (JSON)
 { bodyHtml }  (UNIQUEMENT les <h2> de CES sections, rien d'autre)`,
       });
@@ -460,7 +502,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
     }
 
     // 3. Sanitize HTML final + injection liens internes contextuels (P1-12)
-    parsed = { ...parsed, bodyHtml: sanitizeContentGenHtml(parsed.bodyHtml ?? "") };
+    parsed = { ...parsed, bodyHtml: sanitizeContentGenHtmlSansH1(parsed.bodyHtml ?? "") };
     if (input.primaryKeyword ?? topic) {
       parsed = {
         ...parsed,

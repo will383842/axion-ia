@@ -226,7 +226,7 @@ export const LA_TESTE_DE_BUCH_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à La Teste-de-Buch et bassin d'Arcachon ?",
-      a: "Oui, Axion-IA.com intervient à La Teste-de-Buch et tout le bassin d'Arcachon (Arcachon, Gujan-Mestras, Le Teich, Andernos, Cap Ferret). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à La Teste-de-Buch et tout le bassin d'Arcachon (Arcachon, Gujan-Mestras, Le Teich, Andernos, Cap Ferret). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les ostréiculteurs et coopératives maritimes ?",
@@ -242,7 +242,7 @@ export const LA_TESTE_DE_BUCH_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à La Teste-de-Buch ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

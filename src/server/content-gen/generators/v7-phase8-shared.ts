@@ -31,10 +31,12 @@
  * Prisma TS local — on utilise des string casts via `as ContentType`.
  */
 
+import { REGLE_TITRES_PROMPT, decrireDefautsTitres } from "../shared/titre-unique";
 import { hashPrompt } from "../provenance/provenance-logger";
 import { buildPh3PromptAugmentation } from "../prompt-augmentation";
 import { consigneJourneeIA } from "../knowledge/journee-ia-fiche";
 import { generate as routerGenerate } from "../providers/provider-router";
+import { MAX_TOKENS_EXPANSION_CLAUDE, maxTokensChemin } from "../providers/blog-claude-budgets";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
@@ -42,14 +44,15 @@ import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
 import { consigneLisibiliteV2 } from "../brand/consigne-lisibilite";
-import { avecConsigneConviction } from "../brand/guide-conviction";
+import { avecConsigneConviction, guideConvictionActif } from "../brand/guide-conviction";
 import { consigneAngle } from "../brand/positionnement";
+import { avecConsigneContenuUtile, consigneContenuUtile } from "../brand/consigne-contenu-utile";
+import { blocFichesGuide, blocGlossaireGuide } from "./branchement-guide";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { computeReadabilityFr, readabilityFitScore } from "../quality/readability";
 import { controlerLisibiliteV2 } from "../quality/lisibilite-v2";
-import { seoContentKind } from "./seo-content-kind";
-import { appendSourcesSection } from "../quality/article-quality";
+import { appendSourcesSection, articlePageSeoDefaults } from "../quality/article-quality";
 import { analyserArticleCas, TYPE_CAS } from "../quality/controle-cas";
 import { computeSeoScore, buildAuxBodyText } from "../quality/seo-score";
 import { keywordPresentInText } from "@/server/content-gen/shared/keyword-match";
@@ -63,6 +66,7 @@ import {
   type JudgeResult,
 } from "../quality";
 import type { ContentType } from "../../../../prisma/generated/client";
+import { consigneDePasse, regleTitreActuel } from "./consigne-passe";
 import type { GeneratorBaseInput, GeneratorOutput } from "./types";
 import { getVilleCore } from "@/content/villes/core";
 import { getVilleEconomicData } from "@/content/villes/economic-data";
@@ -142,6 +146,14 @@ export interface V7Phase8GeneratorConfig {
   /** CTA href recommandé. */
   readonly recommendedCtaHref: string;
   readonly recommendedCtaLabel: string;
+  /**
+   * Consigne « contenu utile » : « corps » (questions de dirigeants, tableau, calcul en heures,
+   * prix par le jeton) pour un long article ; « questions » pour un format court ; absent = aucune
+   * (types exclus avec leur raison dans `consigne-contenu-utile-registre.spec.ts`).
+   */
+  readonly consigneContenuUtile?: "corps" | "questions";
+  /** F147 : portée appliquée seulement guide allumé (types sans consigne historique). */
+  readonly consigneContenuUtileGuide?: "corps" | "questions";
 }
 
 interface ParsedOutput {
@@ -229,11 +241,24 @@ export async function runV7Phase8Pipeline(
 
   // PH3b — augmentation pain-matrix + ancrage local APPENDUE APRÈS la brand-voice
   // (jamais en remplacement). No-op (chaîne vide) si flag QUALITY_PROFILES_ENABLED OFF.
-  const systemPromptWithBrandVoice = composerSystemPromptPhase8(
+  const systemPromptBase = composerSystemPromptPhase8(
     config.systemPromptOverride,
     config.contentTypeSlug,
-    `${buildPh3PromptAugmentation(input)}${consigneJourneeIA(input.primaryKeyword, ...(input.secondaryKeywords ?? []), input.rssItemTitle, input.rssItemSummary)}`,
+    `${buildPh3PromptAugmentation(input, { inclureGuide: false })}${consigneJourneeIA(input.primaryKeyword, ...(input.secondaryKeywords ?? []), input.rssItemTitle, input.rssItemSummary)}`,
   );
+  // F147 — les types sans consigne « contenu utile » historique la reçoivent seulement si le guide
+  // est allumé (`consigneContenuUtileGuide`) ; éteint, prompt identique à l'existant.
+  const porteeContenuUtile =
+    config.consigneContenuUtile ??
+    (guideConvictionActif() ? config.consigneContenuUtileGuide : undefined);
+  const systemPromptWithBrandVoice = porteeContenuUtile
+    ? avecConsigneContenuUtile(systemPromptBase, porteeContenuUtile)
+    : systemPromptBase;
+  const blocContenuUtile = porteeContenuUtile
+    ? `${consigneContenuUtile(porteeContenuUtile)}\n\n`
+    : "";
+  // F147 — fiches public/secteur et glossaire dans le MESSAGE UTILISATEUR, guide allumé seulement.
+  const blocsGuideUtilisateur = `${blocGlossaireGuide([input.primaryKeyword, ...(input.secondaryKeywords ?? [])])}${blocFichesGuide(input)}`;
 
   let bestParsed: ParsedOutput | null = null;
   let bestScore = -1;
@@ -255,8 +280,9 @@ export async function runV7Phase8Pipeline(
   let iteration = 0;
 
   while (iteration < MAX_QUALITY_ITERATIONS) {
-    const feedbackSection = prevFeedback
-      ? `\n\n## Retour qualité passe précédente — corrige impérativement\n${prevFeedback}`
+    const retourDePasse = consigneDePasse(input.improvementFeedback, prevFeedback);
+    const feedbackSection = retourDePasse
+      ? `\n\n## Retour qualité passe précédente — corrige impérativement\n${retourDePasse}${regleTitreActuel(input)}`
       : "";
 
     const userPrompt = `Génère un contenu Axion-IA de type "${config.contentTypeSlug}" (${config.humanLabel}).
@@ -276,7 +302,7 @@ ${config.userPromptFocusSection}
 - ≥ 4 liens externes <a> vers sources d'autorité (INSEE, DARES, BPI, EU AI Act…)
 - ≥ 3 liens internes vers /audit, /formations, /implementation, /un-a-un
 - Le primary keyword DOIT apparaître textuellement dans le <h1> ET début du metaTitle.
-- metaTitle : OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute). NE JAMAIS descendre sous 40 : si trop court, ajoute une précision utile (bénéfice, secteur). NE PAS dépasser 49.
+${REGLE_TITRES_PROMPT}
 - metaDescription : OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète. NE JAMAIS descendre sous 140 : développe jusqu'à la fourchette. NE PAS dépasser 160.
 - INTERDIT (marketing-hype, doctrine §21 — chaque mot fait baisser la note qualité ; « garanti » et « sans risque » promettant un résultat bloquent la publication) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Écris factuel et sobre.
 - FINANCEMENT : ne mentionne AUCUN financement ni aide publique (ni CPF, Mon Compte Formation, RNCP, OPCO, France Travail, ni financement « à 100 % », « intégral » ou « gratuit »). Axion-IA n'a pas cette habilitation : mention illégale.
@@ -294,12 +320,12 @@ label : ${config.recommendedCtaLabel}
 "expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
 
 ## Champs synthèse (AEO)
-- "directAnswer": OBLIGATOIRE — réponse directe et autonome de 40 à 80 mots à la question / au sujet principal ("${safeKeyword}"), en phrases complètes, citable telle quelle par une IA. Jamais vide, jamais sous 40 mots.
+- "directAnswer": OBLIGATOIRE — réponse directe et autonome de 40 à 60 mots à la question / au sujet principal ("${safeKeyword}"), en phrases complètes, citable telle quelle par une IA. Jamais vide, jamais sous 40 mots.
 - "keyTakeaway": 1 à 2 phrases = LE point clé à retenir (synthèse autonome, citable telle quelle par une IA).
 - "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé ci-dessus.
 
-${consigneAngle(input.jobId)}
-${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown)
+${consigneAngle(input.jobId)}${blocsGuideUtilisateur}
+${sectionChiffresVerifies()}${blocContenuUtile}## Output attendu (JSON strict, sans balise markdown)
 { title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×6-8], tags:[string×4-8], keyTakeaway, expertTake }`;
 
     lastPromptHash = hashPrompt(systemPromptWithBrandVoice + userPrompt);
@@ -313,7 +339,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
         blogClaudeRole: "ecriture",
         systemPrompt: systemPromptWithBrandVoice,
         userPrompt,
-        maxTokens: 8000,
+        maxTokens: maxTokensChemin(config.contentTypeSlug, 8000, MAX_TOKENS_EXPANSION_CLAUDE),
         temperature: iteration === 0 ? 0.7 : iteration === 1 ? 0.5 : 0.3,
       },
       { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
@@ -355,29 +381,32 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
       (f) => !gardePromesse || !contientPromesseOutilFutur(`${f?.q ?? ""} ${f?.a ?? ""}`),
     );
 
-    // keyword-in-H1 hard-gate (parité blog_from_keywords, 2026-06-22) — le H1
-    // rendu de la page = `parsed.title` (le sanitizer interdit un <h1> dans le
-    // body). Si le primary keyword n'apparaît pas textuellement dans le titre,
-    // on rejette et on re-génère (au lieu d'un simple soft-score non bloquant).
+    // keyword-in-H1 (parité blog_from_keywords, 2026-06-22) : le H1 rendu = `parsed.title`.
+    // Matching robuste par tokens (IA⇄intelligence artificielle). Depuis la règle de titre unique,
+    // un défaut ne lève plus jamais « aucun output valide » : il est rendu au modèle à la passe
+    // suivante (s'il en reste une) et la meilleure sortie part telle quelle ; B11 la retient.
+    const defautsMotCle: string[] = [];
     if (input.primaryKeyword) {
-      // Matching robuste par tokens (IA⇄intelligence artificielle) — un titre SEO
-      // de 50-60 car ne peut pas contenir verbatim un mot-clé long ; l'ancien
-      // `.includes(kw)` faisait échouer le gate à CHAQUE passe pour les mots-clés
-      // longs (« aucun output valide après 3 itérations »). 2026-06-25.
       if (!keywordPresentInText(input.primaryKeyword, parsed.title ?? "")) {
-        prevFeedback = `Le titre "${parsed.title ?? "(absent)"}" (= H1 de la page) doit couvrir le mot-clé "${input.primaryKeyword}" (chaque mot significatif ; « IA » accepté pour « intelligence artificielle »).`;
-        if (accumulatedCostUsd >= BUDGET_CAP_USD) break;
-        continue;
+        defautsMotCle.push(
+          `le titre "${parsed.title ?? "(absent)"}" (= H1 de la page) doit couvrir le mot-clé "${input.primaryKeyword}" (chaque mot significatif ; « IA » accepté pour « intelligence artificielle »)`,
+        );
       }
-      // metaTitle gate (2026-06-22) — le metaTitle ne doit pas être vide et doit
-      // couvrir le mot-clé (snippet SERP/AEO). Matching par tokens.
       const mt = (parsed.metaTitle ?? "").trim();
       if (mt.length < 15 || !keywordPresentInText(input.primaryKeyword, mt)) {
-        prevFeedback = `Le metaTitle "${mt || "(vide)"}" doit couvrir le mot-clé "${input.primaryKeyword}" (40-49 caractères, sans « Axion-IA », mot-clé au début).`;
-        if (accumulatedCostUsd >= BUDGET_CAP_USD) break;
-        continue;
+        defautsMotCle.push(
+          `le metaTitle "${mt || "(vide)"}" doit couvrir le mot-clé "${input.primaryKeyword}" (38-45 caractères, sans « Axion-IA », mot-clé dans les 3 premiers mots)`,
+        );
       }
     }
+
+    // Règle de titre unique : H1 45-70 et metaTitle 38-45, jamais coupés. Un défaut ne rend jamais
+    // la sortie impossible : il est rendu au modèle à la passe suivante (s'il en reste une), et la
+    // meilleure sortie part telle quelle ; la porte qualité (B11) la retient avec un motif lisible.
+    const defautsTitres = [
+      ...defautsMotCle,
+      ...decrireDefautsTitres(parsed, { motCle: input.primaryKeyword }),
+    ];
 
     parsed.bodyHtml = sanitizeContentGenHtml(parsed.bodyHtml);
     // Round 4 — section Sources d'autorité déterministe (citations garanties).
@@ -411,19 +440,8 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
       // les 12 types Phase-8 → faq_geo (court par design) était noté avec la
       // cible long-form (800 mots) et perdait 10 pts word-count. On dérive le
       // vrai kind du type pour appliquer les bons seuils.
-      contentKind: seoContentKind(config.contentTypeSlug),
-      // SEO PAGE-LEVEL GARANTI (round 2 2026-06-18) — le scorer note le BODY mais
-      // pénalisait des éléments fournis par la PAGE de rendu sur CHAQUE article
-      // content-gen. On les crédite honnêtement (réellement présents au rendu) :
-      //  - Person Manon JSON-LD (persona éditoriale, cf. blog/[slug]/page.tsx)
-      //  - <h1> = le titre rendu au niveau page (body sans h1 par design sanitizer)
-      //  - canonical absolue (generateMetadata pose toujours un canonical)
-      //  - hero image + alt (assignée par le worker au publish)
-      hasPersonManonJsonLd: true,
-      hasPageH1: true,
-      canonical: `https://axion-ia.com/fr/blog/${parsed.slug}`,
-      imageCount: 1,
-      imagesWithAlt: 1,
+      // Page-level MESURÉ (canonical validée, 0 image avant le publish) : cf. articlePageSeoDefaults.
+      ...articlePageSeoDefaults(parsed.slug ?? "", config.contentTypeSlug),
     });
 
     // RECALIBRATION QUALITÉ (round 2) — qualityScore = moyenne(SEO, lisibilité
@@ -450,7 +468,13 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
     // Démarche concrète : les problèmes du contrôle des cas (témoignage, chiffre sans source, sources) sont rendus au modèle.
     const problemesCas = analyserArticleCas(parsed.bodyHtml, config.contentTypeSlug).problemes;
     const minMots = minMotsPourType(config.contentTypeSlug);
-    if (score >= QUALITY_THRESHOLD && wordCount >= minMots && problemesCas.length === 0) break;
+    if (
+      score >= QUALITY_THRESHOLD &&
+      wordCount >= minMots &&
+      problemesCas.length === 0 &&
+      defautsTitres.length === 0
+    )
+      break;
     if (accumulatedCostUsd >= BUDGET_CAP_USD) break;
 
     const issues: string[] = [];
@@ -474,6 +498,10 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
         `internal_links ${internalLinkCount} < 3 — lier /audit, /formations, /implementation`,
       );
     issues.push(...problemesCas);
+    if (defautsTitres.length > 0)
+      issues.push(
+        `titres à corriger, sans rien couper (phrases entières) : ${defautsTitres.join(" ; ")}`,
+      );
     prevFeedback = `Score ${score}/100 insuffisant. À corriger : ${issues.join(" ; ")}.`;
   }
 

@@ -229,26 +229,22 @@ describe("textes des gabarits : mots interdits et typographie", () => {
   });
 });
 
-describe("photos de repli", () => {
-  it("chaque photo existe en .webp ET en .avif, sans infographie ni chiffre-vedette", async () => {
-    const { PHOTOS_REPLI } = await import("@/lib/blog/photos-repli");
-    expect(Object.keys(PHOTOS_REPLI).sort()).toEqual(
-      [...GABARITS_ARTICLE, "actualite", "guide-pilier"].sort(),
+describe("photos de repli (retirées, charte v3.4)", () => {
+  it("aucune photo `axion-ia-photo-*` n'est référencée par le composant de photo ni par la table des gabarits", () => {
+    const composant = fs.readFileSync(
+      path.join(RACINE, "src/components/article-v2/PhotoArticle.tsx"),
+      "utf8",
     );
-    for (const { src, alt } of Object.values(PHOTOS_REPLI)) {
-      expect(src).toMatch(/^\/images\/axion-ia-photo-[a-z0-9-]+\.webp$/);
-      expect(fs.existsSync(path.join(RACINE, "public", src))).toBe(true);
-      expect(fs.existsSync(path.join(RACINE, "public", src.replace(/\.webp$/, ".avif")))).toBe(
-        true,
-      );
-      expect(src).not.toMatch(/infographie|pourcent|-\d+-/);
-      expect(alt).toBe(""); // décor : jamais une description inventée
+    const table = fs.readFileSync(path.join(RACINE, "src/lib/blog/photos-repli.ts"), "utf8");
+    for (const source of [composant, table]) {
+      expect(source.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")).not.toContain("axion-ia-photo-");
     }
+    expect(composant).toContain("urlIllustrationArticle");
   });
 });
 
 describe("en-tête du site intact", () => {
-  it("aucun fichier de src/components/nav/ modifié, sauf Breadcrumbs.tsx", async () => {
+  it("aucun fichier de src/components/nav/ modifié, sauf Breadcrumbs.tsx et l’arbre v2027", async () => {
     const { execSync } = await import("node:child_process");
     let diff = "";
     try {
@@ -259,7 +255,10 @@ describe("en-tête du site intact", () => {
       return; // pas de référence git (clone superficiel) : contrôlé par la revue
     }
     const touches = diff.split("\n").filter(Boolean);
-    expect(touches.filter((f) => !f.endsWith("Breadcrumbs.tsx"))).toEqual([]);
+    // `nav/v2027/` est l’arbre de la refonte, éteint tant que la page reste « ancienne ».
+    const autorise = (f: string) =>
+      f.endsWith("Breadcrumbs.tsx") || f.startsWith("src/components/nav/v2027/");
+    expect(touches.filter((f) => !autorise(f))).toEqual([]);
   });
 });
 

@@ -1,6 +1,12 @@
 import type { ContenuFiche, FichePublique } from "@/lib/equipe";
 import { ActionsFiche } from "./ActionsFiche";
-import { libellePastille, segmenterReponse, titreFiche } from "@/lib/equipe/reponse-courte";
+import { MENTION_NOUVEL_ARRIVANT } from "@/lib/equipe/nouvel-arrivant";
+import {
+  libellePastille,
+  phrasesReponse,
+  segmenterReponse,
+  titreFiche,
+} from "@/lib/equipe/reponse-courte";
 import { PastilleCategorie } from "./PastilleCategorie";
 import { PortraitCollaborateur } from "./PortraitCollaborateur";
 import { HAUTEUR_CARTE, LARGEUR_CARTE, projeter } from "@/lib/equipe/geo";
@@ -13,8 +19,8 @@ import { CONTOURS_DEPARTEMENTS } from "./contours-departements";
 import { Link } from "@/i18n/navigation";
 import { avecMarque } from "./marque";
 import { anneesDeMetier } from "./RepereCollaborateur";
-import { nomDepartement } from "@/lib/equipe/departements";
-import { phraseMessageArrive } from "@/lib/equipe/phrase-message-arrive";
+import { nomDepartementSansArticle } from "@/lib/equipe/departements";
+import { phraseAccroche } from "@/lib/equipe/promesse-reponse";
 
 /** « 27 novembre 2026 » : jour civil à Paris (une mise à jour à 00 h 30 heure de Paris est du jour même). */
 export function dateLisible(iso: string): string {
@@ -38,6 +44,7 @@ export function HeroCollaborateur({
   filAriane = false,
   contact,
   hub,
+  promesse = false,
 }: {
   fiche: FichePublique;
   contenu: ContenuFiche;
@@ -47,6 +54,8 @@ export function HeroCollaborateur({
   filAriane?: boolean;
   /** Hub du type, seulement s'il est indexable (N ≥ 2) : 4e niveau du fil d'Ariane + lien vers le hub. */
   hub?: { href: string; libelle: string };
+  /** Information de la personne promise (`promesseInformation`) ; défaut : rien promis. */
+  promesse?: boolean;
 }) {
   // Réponses v2 (collaborateur, ou fondateur sur le même gabarit) : haut de page de GAB-2 ; les autres
   // fiches gardent le rendu historique.
@@ -64,7 +73,7 @@ export function HeroCollaborateur({
   const reste = v2 ? titre.slice(fiche.nom.length).replace(/^,?\s*/, "") : "";
   const ans = v2 ? anneesDeMetier(v2, Number(contenu.dateMiseAJour.slice(0, 4))) : null;
   const tuileCarte = Boolean(v2) && aUnContour(fiche.departement);
-  const nomDep = nomDepartement(fiche.departement);
+  const nomDep = nomDepartementSansArticle(fiche.departement);
   const codeDep = (fiche.departement ?? "").trim();
   const libelleCarte = [fiche.ville ?? nomDep, codeDep].filter(Boolean).join(" · ");
   return (
@@ -133,14 +142,29 @@ export function HeroCollaborateur({
                 </span>
               )}
             </h1>
-            <p
-              className="acc"
-              {...(v2
-                ? { "data-origine": fiche.categorie === "apporteur" ? "commun" : "personne" }
-                : {})}
-            >
-              {avecMarque(contenu.sousTitre)}
-            </p>
+            {contenu.sousTitre ? (
+              <p
+                className="acc"
+                {...(v2
+                  ? { "data-origine": fiche.categorie === "apporteur" ? "commun" : "personne" }
+                  : {})}
+              >
+                {avecMarque(contenu.sousTitre)}
+              </p>
+            ) : null}
+            {fiche.nouvelArrivant ? (
+              // Contrat contresigné depuis moins de 60 jours : point framboise à anneau + texte (jamais la couleur seule).
+              <p
+                data-nouvel-arrivant="true"
+                className="mt-3 inline-flex items-center gap-3 text-base font-bold text-[var(--color-pep-framboise-soft)]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-3 shrink-0 rounded-full bg-[var(--color-pep-framboise-vif)] shadow-[0_0_0_2px_var(--color-pep-framboise-soft),0_0_0_4px_var(--color-pep-framboise-vif)]"
+                />
+                {MENTION_NOUVEL_ARRIVANT}
+              </p>
+            ) : null}
             {/* Réponse auto-portante : les trois accroches déclarées au JSON-LD (`speakable`). */}
             <p
               className="rep speakable"
@@ -149,15 +173,37 @@ export function HeroCollaborateur({
               {...(v2 ? { "data-origine": "commun" } : {})}
             >
               {v2
-                ? segmenterReponse(fiche.reponseQui, v2).map((p, i) =>
-                    p.personne ? (
-                      <span key={i} data-origine="personne">
-                        {p.texte}
-                      </span>
-                    ) : (
-                      p.texte
-                    ),
-                  )
+                ? !fiche.estDirigeantPrincipal
+                  ? // Collaborateur : la 1re phrase reste visible, les suivantes sont repliées sur téléphone
+                    // (`.dbl`) mais restent dans la page, lues par les moteurs et les résumés IA.
+                    phrasesReponse(fiche.reponseQui).map((phrase, k) => {
+                      const morceaux = segmenterReponse(phrase, v2).map((p, i) =>
+                        p.personne ? (
+                          <span key={i} data-origine="personne">
+                            {p.texte}
+                          </span>
+                        ) : (
+                          p.texte
+                        ),
+                      );
+                      return k === 0 ? (
+                        <span key={k}>{morceaux}</span>
+                      ) : (
+                        <span key={k}>
+                          {" "}
+                          <span className="dbl">{morceaux}</span>
+                        </span>
+                      );
+                    })
+                  : segmenterReponse(fiche.reponseQui, v2).map((p, i) =>
+                      p.personne ? (
+                        <span key={i} data-origine="personne">
+                          {p.texte}
+                        </span>
+                      ) : (
+                        p.texte
+                      ),
+                    )
                 : fiche.reponseQui}
             </p>
             <div className="actions">
@@ -182,12 +228,7 @@ export function HeroCollaborateur({
                   <use href="#i-sh" />
                 </svg>
                 <span>
-                  <span>
-                    {phraseMessageArrive(fiche.nom, fiche.accord)} Vous recevez aussitôt un e-mail
-                    d&apos;
-                    <span className="nw">Axion-IA.com</span> pour réserver une visio si vous le
-                    souhaitez.
-                  </span>
+                  <span>{phraseAccroche(fiche.nom, fiche.accord, promesse)}</span>
                 </span>
               </p>
             ) : null}

@@ -8,7 +8,7 @@ import { getRegion } from "@/content/regions";
 
 import { ficheDepuisMembre, villePublique, type MembrePublic } from "./depuis-membre";
 import { nomDepartement } from "./departements";
-import { codeDepartementNormal } from "./departements-limitrophes";
+import { codeDepartementNormal, departementsLimitrophes } from "./departements-limitrophes";
 import { membresIndexablesEquipe } from "./hub";
 import { fichePublique } from "./regles";
 import type { Accord, FichePublique } from "./types";
@@ -152,6 +152,15 @@ export function cheminsZoneCollaborateur(z: {
   // G9 : la fiche figure sur la page de chaque grande ville de sa région.
   for (const v of grandesVillesDeRegion(region.slug)) {
     if (v.slug && v.page) chemins.push(`/fr/implantations/${region.slug}/${v.slug}`);
+  }
+  // E2 : une page de département de moins de 3 personnes montre les « plus proches » des départements
+  // voisins (`zone-departement.ts`). Sans ces pages, le prénom d'une personne retirée y resterait jusqu'à
+  // 1 h. Placées en dernier de la zone ; `cheminsPublicsFiche` les repousse après les plans, `llms` et la page « Rejoindre » quand le plafond de purge le demande.
+  if (dep) {
+    for (const voisin of departementsLimitrophes(dep)) {
+      const regionVoisine = getRegionByDepartement(voisin);
+      if (regionVoisine) chemins.push(cheminDepartement(regionVoisine.slug, voisin));
+    }
   }
   return [...new Set(chemins)];
 }

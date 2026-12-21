@@ -49,7 +49,7 @@ export const GAILLON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Gaillon et dans Seine Normandie Agglomération ?",
-      a: "Oui, Axion-IA.com intervient à Gaillon et dans toute Seine Normandie Agglomération (Les Andelys, Vernon, Aubevoye, Courcelles-sur-Seine). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Gaillon et dans toute Seine Normandie Agglomération (Les Andelys, Vernon, Aubevoye, Courcelles-sur-Seine). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les entreprises industrielles et logistiques de la vallée de Seine ?",
@@ -65,7 +65,7 @@ export const GAILLON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Gaillon ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Gaillon, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Gaillon, comme partout en France.",
     },
   ],
 };

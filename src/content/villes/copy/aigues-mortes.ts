@@ -49,7 +49,7 @@ export const AIGUES_MORTES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Aigues-Mortes et en Camargue ?",
-      a: "Oui, Axion-IA.com intervient à Aigues-Mortes et dans toute la Camargue gardoise (Le Grau-du-Roi, Saint-Laurent-d'Aigouze, Vauvert). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Aigues-Mortes et dans toute la Camargue gardoise (Le Grau-du-Roi, Saint-Laurent-d'Aigouze, Vauvert). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les acteurs touristiques d'Aigues-Mortes ?",

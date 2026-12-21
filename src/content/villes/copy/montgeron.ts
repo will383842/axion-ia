@@ -231,7 +231,7 @@ export const MONTGERON_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Montgeron ?",
-      a: "Williams intervient sur site à Montgeron sous 5 à 7 jours ouvrés. Audit sur place livré en 4 heures sur site, implémentations entre 2 et 6 semaines.",
+      a: "Williams intervient sur site à Montgeron sous 5 à 7 jours ouvrés. L'audit sur place donne lieu à un rapport écrit, implémentations entre 2 et 6 semaines.",
     },
     {
       q: "Axion-IA.com intervient-elle dans les communes proches de Montgeron ?",

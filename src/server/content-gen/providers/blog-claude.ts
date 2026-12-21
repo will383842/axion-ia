@@ -17,6 +17,7 @@ import { redis } from "@/lib/redis";
 import { ProviderError, type GenerationRequest, type GenerationResponse } from "./IProvider";
 import { anthropicProvider, computeCost } from "./anthropic";
 import { alerterBlogClaude } from "./anthropic-credit-alert";
+import { alerterSeuilPlafond, evaluerAlertesPlafond } from "./blog-claude-alertes-plafond";
 import { BLOG_TYPES, typeClaudeAutorise } from "./types-claude";
 import {
   BORNE_DURE_JOUR_USD,
@@ -257,22 +258,26 @@ export async function assertPlafondsClaude(
       maintenant,
       ...(roleLedger !== undefined ? { role: roleLedger } : {}),
     });
-    if (
-      reservation.cumulJourUsd >= 0.8 * plafonds.jourUsd ||
-      reservation.cumulMoisBlogUsd >= 0.8 * plafonds.moisBlogUsd
-    ) {
-      void alerterBlogClaude(
-        "seuil_80",
-        `Jour : ${reservation.cumulJourUsd.toFixed(2)} $ / ${plafonds.jourUsd} $ · ` +
-          `mois : ${reservation.cumulMoisBlogUsd.toFixed(2)} $ / ${plafonds.moisBlogUsd} $.`,
-      );
-    }
+    void evaluerAlertesPlafond({
+      cumulJourUsd: reservation.cumulJourUsd,
+      plafondJourUsd: plafonds.jourUsd,
+      cumulMoisUsd: reservation.cumulMoisBlogUsd,
+      plafondMoisUsd: plafonds.moisBlogUsd,
+      maintenant,
+    });
     return { model, reservation };
   } catch (err) {
     if (cleJuge) await redis.decr(cleJuge).catch(() => undefined);
     if (err instanceof BlogClaudeRefusError) {
-      if (err.code === "plafond_jour") await alerterBlogClaude("plafond_jour");
-      if (err.code === "plafond_mois") await alerterBlogClaude("plafond_mois");
+      if ((err.code === "plafond_jour" || err.code === "plafond_mois") && err.chiffres) {
+        await alerterSeuilPlafond({
+          periode: err.code === "plafond_jour" ? "jour" : "mois",
+          seuil: 100,
+          depenseUsd: err.chiffres.cumulUsd,
+          plafondUsd: err.chiffres.plafondUsd,
+          maintenant,
+        });
+      }
     }
     throw err;
   }

@@ -14,21 +14,27 @@
  *   - qualityFromScores       : la formule (lisibilité en bande B2B + doctrine).
  */
 import { readabilityFitScore } from "./readability";
+import { titreSourceLisible } from "../shared/sources-et-chapo";
 import type { SeoScoreInput } from "./seo-score";
 import { seoContentKind } from "../generators/seo-content-kind";
 
 /**
- * Champs SEO « page-level » garantis sur CHAQUE article content-gen au rendu
- * (le scorer note le body mais ces éléments sont fournis par la page) :
- *  - contentKind dérivé du type (cible de longueur correcte)
- *  - Person Manon JSON-LD (persona éditoriale, toujours rendu)
- *  - <h1> = le titre (body sans h1 par design sanitizer)
- *  - canonical absolue (generateMetadata)
- *  - hero image + alt (assignée au publish)
+ * Champs SEO « page-level » du rendu, MESURÉS et non plus accordés d'office :
+ *  - contentKind dérivé du type (cible de longueur correcte) ;
+ *  - canonical : posée seulement si le slug est valide (kebab-case non vide), car
+ *    generateMetadata ne peut pas produire une URL exacte avec un slug vide ou
+ *    mal formé ;
+ *  - hasPageH1 : le body n'a pas de <h1> par design (sanitizer), la page rend le
+ *    titre en <h1> ; le scorer vérifie que le titre n'est pas vide ;
+ *  - image : AUCUNE image n'existe au moment de la notation (le héros est
+ *    assigné au publish) : 0 compté, sauf si l'appelant mesure `images` ;
+ *  - Person/auteur JSON-LD : l'auteur est émis par le gabarit de page
+ *    (`auteurArticleJsonLd`), constante de rendu, créditée.
  */
 export function articlePageSeoDefaults(
   slug: string,
   contentTypeSlug: string,
+  images: { count: number; withAlt: number } = { count: 0, withAlt: 0 },
 ): Pick<
   SeoScoreInput,
   | "contentKind"
@@ -38,13 +44,14 @@ export function articlePageSeoDefaults(
   | "imageCount"
   | "imagesWithAlt"
 > {
+  const slugValide = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
   return {
     contentKind: seoContentKind(contentTypeSlug),
     hasPersonManonJsonLd: true,
     hasPageH1: true,
-    canonical: `https://axion-ia.com/fr/blog/${slug}`,
-    imageCount: 1,
-    imagesWithAlt: 1,
+    ...(slugValide ? { canonical: `https://axion-ia.com/fr/blog/${slug}` } : {}),
+    imageCount: images.count,
+    imagesWithAlt: images.withAlt,
   };
 }
 
@@ -56,14 +63,100 @@ export function articlePageSeoDefaults(
  * (« Aix-en-Provence », « Saint-Étienne ») doivent garder leurs majuscules ; la
  * sentence case et l'absence d'année en dur sont pilotées par le prompt PLAN.
  * SOURCE UNIQUE, à appeler après le parse du plan dans chaque générateur.
+ *
+ * Interdit pour un metaTitle ou un H1 neuf (règle titre unique, 21/12) : il sert
+ * au contenu ancien et aux pages ville. Un titre neuf n'est jamais coupé.
  */
 export function clampTitle(title: string, max = 60): string {
   const t = (title ?? "").trim();
   if (t.length <= max) return t;
+  const garde = clampEnGardantLaFin(t, max);
+  if (garde) return garde;
   let cut = t.slice(0, max);
   const lastSpace = cut.lastIndexOf(" ");
   if (lastSpace > max * 0.5) cut = cut.slice(0, lastSpace);
   return cut.replace(/[\s:—–,;.-]+$/u, "").trim();
+}
+
+/** Mots-outils qu'on ne laisse jamais pendre en fin de début de titre. */
+export const MOTS_OUTILS: ReadonlySet<string> = new Set([
+  "de",
+  "du",
+  "des",
+  "la",
+  "le",
+  "les",
+  "un",
+  "une",
+  "et",
+  "ou",
+  "pour",
+  "à",
+  "a",
+  "au",
+  "aux",
+  "en",
+  "sur",
+  "avec",
+  "dans",
+  "par",
+  "votre",
+  "vos",
+  "notre",
+  "nos",
+  "d'",
+  "l'",
+]);
+
+/**
+ * Fin distinctive d'un titre : « … à Lyon », « … en Bretagne », « … — Nantes ».
+ * C'est là que vit le nom de ville : la couper rend deux titres identiques.
+ * Rend [début, jonction+fin] ou null si aucune fin repérable.
+ */
+function separerFinDistinctive(t: string): [string, string] | null {
+  const PREP =
+    /^(.*\S)(\s+(?:à|en|au|aux|sur|près de|autour de)\s+[\p{Lu}][^\s]*(?:[\s-]\p{Lu}[^\s]*)*)$/u;
+  const sep = /^(.*\S)(\s+[—–:|-]\s+\S.*)$/u.exec(t);
+  const prep = PREP.exec(t);
+  if (sep) {
+    const [, debutSep, queue] = sep as unknown as [string, string, string];
+    // « … à Lyon : le guide » : la ville est avant le séparateur, la queue tombe.
+    const avant = PREP.exec(debutSep);
+    if (avant) return [avant[1]!, avant[2]!];
+    // Queue gardée seulement si elle nomme un lieu (« — Nantes », « : à Nantes »).
+    const queueLieu =
+      /^\s+[—–:|-]\s+(?:(?:à|en|au|aux|sur|près de|autour de)\s+)?\p{Lu}[^\s.]*(?:[\s-]\p{Lu}[^\s.]*)*$/u;
+    if (queueLieu.test(queue)) return [debutSep, queue];
+    return prep ? [prep[1]!, prep[2]!] : null;
+  }
+  return prep ? [prep[1]!, prep[2]!] : null;
+}
+
+function clampEnGardantLaFin(t: string, max: number): string | null {
+  const parts = separerFinDistinctive(t);
+  if (!parts) return null;
+  const [debut, fin] = parts;
+  const finNette = fin;
+  const place = max - finNette.length;
+  // Fin trop longue, ou début qui ne garderait rien de lisible : ancien repli.
+  if (place < 15) return null;
+  if (debut.length <= place) return `${debut}${finNette}`;
+  let cut = debut.slice(0, place);
+  const lastSpace = cut.lastIndexOf(" ");
+  if (lastSpace < 15) return null;
+  cut = cut.slice(0, lastSpace);
+  // Retire ponctuation traînante, puis tout mot-outil pendant.
+  for (;;) {
+    cut = cut.replace(/[\s:—–,;.-]+$/u, "");
+    const dernier = cut.slice(cut.lastIndexOf(" ") + 1).toLowerCase();
+    if (cut.includes(" ") && MOTS_OUTILS.has(dernier)) {
+      cut = cut.slice(0, cut.lastIndexOf(" "));
+      continue;
+    }
+    break;
+  }
+  if (cut.length < 15) return null;
+  return `${cut}${finNette}`;
 }
 
 /**
@@ -98,7 +191,8 @@ export function appendSourcesSection(
   const items = links
     .slice(0, 6)
     .map(
-      (l) => `<li><a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.title}</a></li>`,
+      (l) =>
+        `<li><a href="${l.url}" target="_blank" rel="noopener noreferrer">${titreSourceLisible(l.title, l.url)}</a></li>`,
     )
     .join("");
   return `${bodyHtml}\n<section id="sources-axion"><h2>Sources</h2><ul>${items}</ul></section>`;

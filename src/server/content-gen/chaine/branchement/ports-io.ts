@@ -8,9 +8,13 @@
  * Contrat « stub.invalid » (ADR 0026) : sous l'URL factice du build, rien ne part.
  */
 
+import { estAnnulationJob } from "../est-annulation-job";
+import { existsSync } from "node:fs";
 import { lookup } from "node:dns/promises";
+import { join } from "node:path";
 import { isIP } from "node:net";
 import { prisma } from "@/lib/prisma";
+import { sendTelegram } from "@/lib/telegram";
 import { logStep } from "../../shared/generation-log";
 import { chargerCarteRequetes } from "../../strategie/carte-requetes-source";
 import type { CarteRequetes } from "../../strategie/carte-requetes";
@@ -26,14 +30,33 @@ import {
   contexteDepuisEnv,
   reglagesDepuisConfig,
 } from "../../porte-qualite/observation";
-import type { PortsChaine, BriefPret, LigneRefusChaine, EvenementJournal } from "../orchestrateur";
-import type { EntreePorte, ResultatAppelPorte } from "../contrat-porte";
+import type {
+  PortsChaine,
+  BriefPret,
+  LigneRefusChaine,
+  EvenementJournal,
+  RepriseApresEcriture,
+} from "../orchestrateur";
+import type { EntreePorte, ResultatAppelPorte, SortiePorte } from "../contrat-porte";
+import type { ArticleRedige } from "../roles/redacteur";
+import {
+  depenseDuJourParisUsd,
+  plafondJourUsdEffectif,
+  verifierPlafondJour,
+} from "../../queue/plafond-jour";
+import { lireVueCoupeCircuitIo } from "../../porte-qualite-coupe-circuit-io";
 import type { FaitSource } from "../roles/collecteur-faits";
 import { hotePublic, type ResultatLien } from "../roles/verificateur-faits";
+import { guideConvictionActif } from "../../brand/guide-conviction";
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
 import { PlafondAtteintError, type AppelModele } from "../roles/commun";
 import { ChaineEteinteError } from "../roles/interrupteur";
+import { pagesProchesDuTitre } from "../roles/pages-reelles";
+import { hotesSiteChaine, pagesReellesActif } from "./pages-reelles-env";
+// Copie TS du `pageExiste` du lot 5 (le worker n'embarque pas `scripts/`), gardée en parité par test.
+import { pageExiste } from "./page-existe";
 import { creerAppelModeleChaine } from "./appel-modele-io";
+import { lireExemplesRecentsSecteur } from "./exemples-io";
 import { contenuPorteDepuisEntree, sortiePorteDepuisVerdict } from "./porte-adaptateur";
 
 const SITE_DEFAUT = "https://axion-ia.com";
@@ -164,6 +187,7 @@ export async function appelerPorteReelle(
     const verdict = evaluerPorte(contenu, contexte);
     return { etat: "ok", sortie: sortiePorteDepuisVerdict(verdict), coutUsd: 0 };
   } catch (e) {
+    if (estAnnulationJob(e)) throw e;
     return { etat: "erreur", message: e instanceof Error ? e.message.slice(0, 200) : "erreur" };
   }
 }
@@ -240,6 +264,108 @@ async function relireBrief(jobId: string): Promise<BriefPret | null> {
     select: { brief: true },
   });
   return ligne ? briefPretDepuisJson(ligne.brief) : null;
+}
+
+/**
+ * R4 — points de reprise après l'écriture, rangés dans l'enveloppe JSON du brief (colonne existante,
+ * clé `reprise` ajoutée : un lecteur plus ancien l'ignore, aucune migration). Un nouveau brief
+ * (`memoriserBrief`) réécrit l'enveloppe entière et efface donc la reprise périmée.
+ */
+async function fusionnerReprise(
+  jobId: string,
+  fusion: (reprise: Record<string, unknown>) => Record<string, unknown>,
+): Promise<void> {
+  const ligne = await prisma.contenuBrief.findFirst({
+    where: { jobId, statut: "valide" },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, brief: true },
+  });
+  if (!ligne || typeof ligne.brief !== "object" || ligne.brief === null) return;
+  const env = ligne.brief as Record<string, unknown>;
+  const ancienne =
+    typeof env["reprise"] === "object" && env["reprise"] !== null
+      ? (env["reprise"] as Record<string, unknown>)
+      : {};
+  await prisma.contenuBrief.update({
+    where: { id: ligne.id },
+    data: { brief: { ...env, reprise: fusion(ancienne) } as never },
+  });
+}
+
+async function memoriserArticle(
+  jobId: string,
+  article: ArticleRedige,
+  reecritures: number,
+): Promise<void> {
+  // Un nouvel article invalide le verdict d'avant : on repart d'une reprise sans verdict.
+  await fusionnerReprise(jobId, () => ({ version: 1, article, reecritures }));
+}
+
+async function memoriserVerdict(jobId: string, sortie: SortiePorte): Promise<void> {
+  await fusionnerReprise(jobId, (r) => ({ ...r, verdict: sortie }));
+}
+
+/** Reprise relue : forme vérifiée, sinon `null` (on repaie plutôt que de rejouer à moitié). */
+export function repriseDepuisJson(brief: unknown): RepriseApresEcriture | null {
+  if (typeof brief !== "object" || brief === null) return null;
+  const r = (brief as Record<string, unknown>)["reprise"] as Record<string, unknown> | undefined;
+  if (!r || typeof r !== "object" || r["version"] !== 1) return null;
+  const a = r["article"] as Record<string, unknown> | undefined;
+  if (
+    !a ||
+    typeof a["directAnswer"] !== "string" ||
+    typeof a["bodyHtml"] !== "string" ||
+    a["bodyHtml"] === "" ||
+    !Array.isArray(a["faq"]) ||
+    typeof a["h1DansSortieBrute"] !== "boolean" ||
+    typeof r["reecritures"] !== "number" ||
+    !Number.isInteger(r["reecritures"]) ||
+    r["reecritures"] < 0
+  ) {
+    return null;
+  }
+  const v = r["verdict"] as Record<string, unknown> | undefined;
+  const verdictValide =
+    v !== undefined &&
+    typeof v === "object" &&
+    v !== null &&
+    typeof v["versionPorte"] === "string" &&
+    typeof v["verdict"] === "string" &&
+    typeof v["note"] === "number" &&
+    Array.isArray(v["criteres"]);
+  return {
+    article: a as unknown as ArticleRedige,
+    reecritures: r["reecritures"],
+    ...(verdictValide ? { verdict: v as unknown as SortiePorte } : {}),
+  };
+}
+
+async function relireReprise(jobId: string): Promise<RepriseApresEcriture | null> {
+  const ligne = await prisma.contenuBrief.findFirst({
+    where: { jobId, statut: "valide" },
+    orderBy: { createdAt: "asc" },
+    select: { brief: true },
+  });
+  return ligne ? repriseDepuisJson(ligne.brief) : null;
+}
+
+/** R4 — plafonds testés avant la première écriture : motif d'un report, sinon `null`. */
+async function verifierAvantEcriture(): Promise<string | null> {
+  const jour = await verifierPlafondJour(
+    () => depenseDuJourParisUsd(),
+    await plafondJourUsdEffectif(process.env),
+    false,
+  );
+  if (jour.retenu) return jour.message;
+  try {
+    const vue = await lireVueCoupeCircuitIo();
+    if (vue.interrupteurActif && vue.etat.etat === "ok" && vue.etat.valeur.actif) {
+      return "coupe-circuit de la porte qualité actif (B17)";
+    }
+  } catch {
+    // Lecture impossible : on n'invente pas un report, la porte (échec fermé) tranchera.
+  }
+  return null;
 }
 
 async function memoriserFaits(jobId: string, faits: ReadonlyArray<FaitSource>): Promise<void> {
@@ -367,24 +493,114 @@ export function appelQuiReporte(appel: AppelModele): AppelModele {
   };
 }
 
+/**
+ * Lot 6 : la carte des requêtes est lue UNE fois. Illisible ou vide, la chaîne REPORTE le contenu
+ * (`ChaineEteinteError`, coût 0, titre non écarté) : un « couvert partout » ferait abandonner tous
+ * les titres sans alerte. Un `console.warn` JSON laisse la trace.
+ */
+export async function lireCarteOuReporter(
+  charger: () => Promise<CarteRequetes>,
+  contexte: { readonly jobId: string; readonly contentType: string },
+): Promise<CarteRequetes> {
+  const { carte, cause } = await lireCarteSansAlerte(charger);
+  if (carte === null) {
+    alerterCarteIndisponible(contexte, cause);
+    throw new ChaineEteinteError(MESSAGE_CARTE_INDISPONIBLE);
+  }
+  return carte;
+}
+
+/** Lecture sans alerte : `carte` vaut null (et `cause` dit pourquoi) si elle est vide ou illisible. */
+async function lireCarteSansAlerte(
+  charger: () => Promise<CarteRequetes>,
+): Promise<{ readonly carte: CarteRequetes | null; readonly cause: string }> {
+  try {
+    const c = await charger();
+    return c.carte.size > 0 ? { carte: c, cause: "" } : { carte: null, cause: "carte vide" };
+  } catch (e) {
+    return { carte: null, cause: e instanceof Error ? e.message : "carte illisible" };
+  }
+}
+
+function alerterCarteIndisponible(
+  contexte: { readonly jobId: string; readonly contentType: string },
+  cause: string,
+): void {
+  console.warn(
+    JSON.stringify({
+      evt: "chaine.carte_requetes_indisponible",
+      jobId: contexte.jobId,
+      contentType: contexte.contentType,
+      cause,
+    }),
+  );
+  // Alerte Telegram : sans elle, la carte vide reporte le job chaque jour sans que personne le sache.
+  // Fire-and-forget : une alerte ne fait jamais échouer le job.
+  void sendTelegram({
+    tag: "MONITORING",
+    body:
+      `[chaine.carte_requetes_indisponible] carte des requêtes indisponible (${cause}). ` +
+      `Job ${contexte.jobId} (${contexte.contentType}) reporté ; après ${NB_REPORTS_CARTE_MAX} reports ` +
+      `consécutifs il passe en relecture humaine.`,
+  }).catch(() => undefined);
+}
+
+/** Reports consécutifs « carte indisponible » tolérés avant de passer le job en `needs_review`. */
+export const NB_REPORTS_CARTE_MAX = 3;
+
+export const MESSAGE_CARTE_INDISPONIBLE = "carte des requêtes indisponible";
+
+/** Les routes vivantes se lisent dans les sources : absentes (image sans `src/app`), pas de contrôle plutôt qu'une liste vide. */
+function sourcesRoutesPresentes(): boolean {
+  return existsSync(join(process.cwd(), "src/app/[locale]"));
+}
+
 /** Ports réels pour un job de génération du plan 365 (voie API). */
 export async function creerPortsChaine(jobId: string, contentType: string): Promise<PortsChaine> {
-  // Carte des requêtes : lue UNE fois. Illisible ou vide = « couvert » partout (abandon fermé),
-  // jamais « libre ».
-  let carte: CarteRequetes | null = null;
-  try {
-    const c = await chargerCarteRequetes();
-    carte = c.carte.size > 0 ? c : null;
-  } catch {
-    carte = null;
-  }
+  // Lecture PARESSEUSE : une carte vide ou illisible ne bloque que l'étape brief (seule à lire la
+  // carte). La voie dépôt (relecture) et les reprises à brief déjà payé n'en dépendent pas : l'erreur
+  // n'est levée qu'au premier appel de `urlCouvrante` / `pageProprietaire` / `pagesReelles`.
+  const lecture = await lireCarteSansAlerte(chargerCarteRequetes);
+  const carteLue: CarteRequetes | null = lecture.carte;
+  let alerteEnvoyee = false;
+  const carteOuLever = (): CarteRequetes => {
+    if (carteLue === null) {
+      // L'alerte ne part que la PREMIÈRE fois que la carte sert vraiment (étape brief).
+      if (!alerteEnvoyee) {
+        alerteEnvoyee = true;
+        alerterCarteIndisponible({ jobId, contentType }, lecture.cause);
+      }
+      throw new ChaineEteinteError(MESSAGE_CARTE_INDISPONIBLE);
+    }
+    return carteLue;
+  };
   const urlSite = urlSiteChaine();
+  const hotesSite = hotesSiteChaine();
+  // Contrôle d'existence : seulement interrupteur allumé ET sources présentes ; résultats mis en cache par chemin.
+  const dejaVus = new Map<string, boolean>();
+  const existe: ((chemin: string) => boolean) | undefined =
+    pagesReellesActif() && sourcesRoutesPresentes()
+      ? (chemin) => {
+          let v = dejaVus.get(chemin);
+          if (v === undefined) {
+            v = pageExiste(chemin) === true;
+            dejaVus.set(chemin, v);
+          }
+          return v;
+        }
+      : undefined;
   return {
     appel: appelQuiReporte(creerAppelModeleChaine(jobId, contentType)),
+    // Interrupteur relu à chaque contenu (valeur exactement « true »).
+    consignes: { conviction: guideConvictionActif(), registre: "direct" },
+    exemplesRecents: (secteur) => lireExemplesRecentsSecteur(secteur, jobId),
     maintenant: () => new Date(),
     urlSite,
-    urlCouvrante: (requete) => (carte ? carte.proprietaire(requete) : `${urlSite}/fr`),
-    pageProprietaire: (requete) => (carte ? carte.proprietaire(requete) : `${urlSite}/fr`),
+    urlCouvrante: (requete) => carteOuLever().proprietaire(requete),
+    pageProprietaire: (requete) => carteOuLever().proprietaire(requete),
+    hotesSite,
+    pagesReelles: (titre) =>
+      pagesProchesDuTitre(carteOuLever().carte, titre, undefined, existe, hotesSite),
     testerLien: (url) => testerLienExterne(url),
     appelerPorte: (entree) => appelerPorteReelle(jobId, contentType, entree),
     enregistrerRefus: (l) => enregistrerRefus(jobId, l),
@@ -401,5 +617,9 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
     relireFaits: () => relireFaits(jobId),
     memoriserBrief: (_id, brief) => memoriserBrief(jobId, brief),
     memoriserFaits: (_id, faits) => memoriserFaits(jobId, faits),
+    memoriserArticle: (_id, article, reecritures) => memoriserArticle(jobId, article, reecritures),
+    memoriserVerdict: (_id, sortie) => memoriserVerdict(jobId, sortie),
+    relireReprise: () => relireReprise(jobId),
+    verifierAvantEcriture: () => verifierAvantEcriture(),
   };
 }

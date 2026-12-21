@@ -53,7 +53,7 @@ export const GENAY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Genay et dans le nord lyonnais ?",
-      a: "Oui, Axion-IA.com intervient à Genay et dans tout le nord de la métropole de Lyon (Neuville-sur-Saône, Massieux, Villefranche-sur-Saône). Nous intervenons sur place à Genay, comme partout en France, ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Genay et dans tout le nord de la métropole de Lyon (Neuville-sur-Saône, Massieux, Villefranche-sur-Saône). Nous intervenons sur place à Genay, comme partout en France.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et logistiques de Genay ?",
@@ -69,7 +69,7 @@ export const GENAY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Genay ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Sessions sur site ou en visio selon votre préférence.",
+      a: "Nous intervenons partout en France, dans vos locaux. Sessions sur site ou en visio selon votre préférence.",
     },
   ],
 };

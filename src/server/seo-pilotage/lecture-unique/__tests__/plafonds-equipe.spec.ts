@@ -54,12 +54,20 @@ describe("plafonds de l'équipe SEO : secrets, jamais de montant dans le dépôt
     const lignes = etape.split("\n");
     const debut = lignes.findIndex((l) => l.trim() === "run: |");
     expect(lignes[debut + 1]).toMatch(/printf '0' > "\$RUNNER_TEMP\/cout-passage"/);
+    // Écriture du plafond au niveau de l'étape (indentation de 10 espaces), pas celle de echec_ferme().
     const iPlafond = lignes.findIndex((l) =>
-      /printf '%s' "\$plafond" > "\$RUNNER_TEMP\/cout-passage"/.test(l),
+      /^ {10}printf '%s' "\$plafond" > "\$RUNNER_TEMP\/cout-passage"/.test(l),
     );
     const iBoucle = lignes.findIndex((l) => l.includes('for i in "${!liste[@]}"'));
     expect(iPlafond).toBeGreaterThan(0);
+    // Le plafond est écrit juste avant la boucle : rien entre les deux.
     expect(iBoucle - iPlafond).toBe(1);
+    // Aucune commande qui dépense (agent, réseau, clé API) avant la boucle : ni avant l'écriture du plafond
+    // (donc ni entre le 0 et le plafond), ni entre elle et la boucle. Une simple définition de fonction passe.
+    const depense =
+      /"\$CLAUDE"\s+-|^\s*(?:env\s+.*)?ANTHROPIC_API_KEY="|\bcurl\b|\bnpx\b|\bgh\s+api\b|\bnode\s+\S/;
+    const avantBoucle = lignes.slice(debut + 1, iBoucle).filter((l) => depense.test(l));
+    expect(avantBoucle).toEqual([]);
   });
 
   it("le rapport lit cout-passage avec cat (read -r sans fin de ligne rendrait toujours 0)", () => {

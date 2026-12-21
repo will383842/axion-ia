@@ -261,7 +261,7 @@ export function Section({
   const TitleTag = titleAs;
 
   const headerNode =
-    (eyebrow ?? title ?? description) ? (
+    (eyebrow ?? title ?? description) || titleEm ? (
       <header
         className={cn(
           "space-y-5",
@@ -295,7 +295,7 @@ export function Section({
             {eyebrow}
           </p>
         ) : null}
-        {title ? (
+        {title || titleEm ? (
           <TitleTag
             className={cn(
               // Hero (h1) : typo display editorial Fraunces géante (cohérence

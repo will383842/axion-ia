@@ -63,10 +63,12 @@ import {
   ListOrdered,
   Wrench,
   WandSparkles,
+  Rocket,
 } from "lucide-react";
 import { navIcon } from "@/lib/admin-nav-icons";
 import type { AdminNavItem, AdminNavGroup } from "@/lib/admin-nav";
 import {
+  ADMIN_ENTREE_GENERATEUR,
   ADMIN_LIENS_EPINGLES,
   ADMIN_LIENS_STUDIO,
   ADMIN_NAV_GROUP_LABELS,
@@ -243,6 +245,8 @@ interface AdminSidebarNavProps {
    * zéro. Zéro aussi pour un rôle qui ne voit pas les appels.
    */
   rendezVousAFaireCount?: number;
+  /** Contenus « à relire » (pastille de l'entrée « Générateur de contenus ») : rien si 0. */
+  contenusARelireCount?: number;
   /**
    * Pastilles du groupe « Apporteurs d'affaires » (2026-10-05) : présentations à traiter, pièces de
    * vigilance déposées, relevés du mois à émettre. « Reste à faire », descend à zéro.
@@ -295,6 +299,7 @@ export function AdminSidebarNav({
   qualiopiCounts,
   staleJobOffersCount = 0,
   rendezVousAFaireCount = 0,
+  contenusARelireCount = 0,
   apporteursCounts,
   formateursCounts,
   avisCounts,
@@ -975,6 +980,40 @@ export function AdminSidebarNav({
           aria-label="Sections admin"
           className="flex-1 overflow-x-hidden overflow-y-auto px-[var(--space-admin-4)] pb-[var(--space-admin-4)]"
         >
+          {/* Générateur de contenus : épinglé TOUT EN HAUT, hors groupes, toujours visible
+              (groupes repliés compris). Fond terracotta de la charte, texte blanc (≥ 5:1). */}
+          <Link
+            href={`${accountHref ?? ""}${ADMIN_ENTREE_GENERATEUR.href}`}
+            title="Ouvrir le générateur de contenus"
+            aria-label={collapsed ? ADMIN_ENTREE_GENERATEUR.label : undefined}
+            {...(activeHref === `${accountHref ?? ""}${ADMIN_ENTREE_GENERATEUR.href}`
+              ? { "aria-current": "page" as const }
+              : {})}
+            className={cn(
+              "mb-[var(--space-admin-3)] flex items-center gap-[var(--space-admin-4)]",
+              "rounded-[var(--radius-admin-md)] px-[var(--space-admin-3)] py-[var(--space-admin-3)]",
+              "bg-[color:var(--color-terracotta)] text-white",
+              "ring-1 ring-[color:var(--color-terracotta-deep)]",
+              "transition-colors hover:bg-[color:var(--color-terracotta-deep)]",
+              activeHref === `${accountHref ?? ""}${ADMIN_ENTREE_GENERATEUR.href}` &&
+                "ring-2 ring-white",
+              collapsed && "justify-center",
+            )}
+          >
+            <Rocket className="h-[18px] w-[18px] shrink-0" aria-hidden />
+            {!collapsed && (
+              <span className="flex-1 text-sm font-semibold">{ADMIN_ENTREE_GENERATEUR.label}</span>
+            )}
+            {contenusARelireCount > 0 ? (
+              <span
+                className="rounded-full bg-white px-[6px] py-[1px] text-[10px] font-bold text-[color:var(--color-terracotta-deep)] tabular-nums"
+                aria-label={`${contenusARelireCount} contenus à relire`}
+              >
+                {contenusARelireCount > 99 ? "99+" : contenusARelireCount}
+              </span>
+            ) : null}
+          </Link>
+
           {/* ── « Aujourd'hui » : les postes de travail quotidiens ──────────
               Ordre du 2026-09-28 (menu rangé par fréquence d'usage, demande
               Will) : qui j'appelle (Rendez-vous), où je suis libre (Agenda), à

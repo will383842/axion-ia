@@ -12,6 +12,9 @@
  *   rendus on-demand au premier hit puis cachés 1h).
  */
 
+import { champsImageJsonLd } from "@/lib/images/image-json-ld";
+import { franciserAlts } from "@/server/content-gen/blog/transformations";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
@@ -46,7 +49,10 @@ import { ArticleNewsletterInline } from "@/components/content-gen/ArticleNewslet
 import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
 import { SuggestedContent } from "@/components/suggested/SuggestedContent";
-import { findRelatedArticles } from "@/server/content-gen/links/related-articles";
+import {
+  findRelatedArticles,
+  segmentForArticleType,
+} from "@/server/content-gen/links/related-articles";
 import { ArticleFaq } from "@/components/content-gen/ArticleFaq";
 import { unSeulBlocSources } from "@/server/content-gen/shared/sources-et-chapo";
 import { ArticleSources, aDesSourcesAffichables } from "@/components/content-gen/ArticleSources";
@@ -55,6 +61,11 @@ import { ArticleExpertQuote } from "@/components/content-gen/ArticleExpertQuote"
 import { ArticleShareBar } from "@/components/content-gen/ArticleShareBar";
 import { ArticleTransparencyBlock } from "@/components/content-gen/ArticleTransparencyBlock";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
+import {
+  estUrlPhotoUnsplash,
+  photoAffichable,
+  urlUnsplashLargeur,
+} from "@/lib/images/photo-unsplash";
 import { TermesGlossaireLies } from "@/components/marketing/TermesGlossaireLies";
 import { termesPourTexte } from "@/content/maillage-glossaire";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
@@ -120,6 +131,16 @@ export default async function GuidePiliersPage({ params }: Props) {
   // Méta-cert 2026-05-15 AGENT 20 P0 — le fallback Article passe désormais par
   // `buildArticleJsonLd` factory pour injecter auteur + disambiguatingDescription
   // + usageInfo + speakable (AI Act EU art. 50 machine-readable).
+  // F131 — image, alt et crédit photo : même calcul que le blog.
+  const imageGuide = champsImageJsonLd({
+    src: guide.featuredImage,
+    alt: guide.featuredImageAlt,
+    titre: guide.title,
+    locale: "fr",
+    photographerName: guide.photographerName,
+    photographerUrl: guide.photographerUrl,
+    siteUrl: SITE_URL,
+  });
   const jsonLd = guide.hasStructuredSteps
     ? buildHowToJsonLd({
         name: guide.title,
@@ -131,6 +152,7 @@ export default async function GuidePiliersPage({ params }: Props) {
         totalTimeMinutes: guide.readingTimeMinutes,
         steps: guide.steps.map((s) => ({ name: s.name, text: s.text })),
         auteur: auteurArticleJsonLd(),
+        ...(imageGuide ?? {}),
       })
     : buildArticleJsonLd({
         title: guide.title,
@@ -141,6 +163,7 @@ export default async function GuidePiliersPage({ params }: Props) {
         updatedAt: guide.updatedAt,
         urlSegment: "guides",
         auteur: auteurArticleJsonLd(),
+        ...(imageGuide ?? {}),
       });
 
   // 02/12/2026 — décision de Williams : les guides sont signés par lui. Le JSON-LD porte le
@@ -173,7 +196,7 @@ export default async function GuidePiliersPage({ params }: Props) {
     )
       ? // Audit B (2026-11-26) — un seul bloc « Sources » (cf. blog/[slug]).
         unSeulBlocSources(
-          sanitizeContentGenHtml(guide.body),
+          franciserAlts(sansDocumentsInternes(sanitizeContentGenHtml(guide.body)), guide.title),
           aDesSourcesAffichables(guide.citations),
         )
       : null;
@@ -258,7 +281,7 @@ export default async function GuidePiliersPage({ params }: Props) {
         bylineAuteur={byline}
         questionsAssociees={peopleAlsoAsk}
         suggestions={liees.map((r) => ({
-          href: `/fr/blog/${r.slug}`,
+          href: `/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
           title: r.title,
           excerpt: r.excerpt,
           publishedAt: r.publishedAt,
@@ -329,14 +352,24 @@ export default async function GuidePiliersPage({ params }: Props) {
 
               {/* Chantier templates 2026-06-21 — héros Unsplash (avant : aucune
               image sur /guides). LCP priority, ratio 16/9 réservé (CLS=0). */}
-              {guide.featuredImage ? (
+              {guide.featuredImage &&
+              (!estUrlPhotoUnsplash(guide.featuredImage) ||
+                photoAffichable(guide.featuredImage, {
+                  nom: guide.photographerName,
+                  url: guide.photographerUrl,
+                })) ? (
                 <div className="mt-8">
                   <div className="relative aspect-[16/9] w-full overflow-hidden rounded-lg">
                     <Image
-                      src={guide.featuredImage}
+                      src={
+                        estUrlPhotoUnsplash(guide.featuredImage)
+                          ? urlUnsplashLargeur(guide.featuredImage, 1200)
+                          : guide.featuredImage
+                      }
                       alt={guide.featuredImageAlt ?? guide.title}
                       fill
                       priority
+                      unoptimized={estUrlPhotoUnsplash(guide.featuredImage)}
                       sizes="(max-width: 768px) 100vw, 768px"
                       className="object-cover"
                     />
@@ -457,7 +490,7 @@ export default async function GuidePiliersPage({ params }: Props) {
             limit: 4,
           })
         ).map((r) => ({
-          href: `/fr/blog/${r.slug}`,
+          href: `/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
           title: r.title,
           excerpt: r.excerpt,
           publishedAt: r.publishedAt,

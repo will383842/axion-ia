@@ -49,7 +49,7 @@ export const MORTEAU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Morteau et dans le Haut-Doubs ?",
-      a: "Oui, Axion-IA.com intervient a Morteau et dans tout le Haut-Doubs (Villers-le-Lac, Pontarlier, Maiche, Les Fins). Nous intervenons sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Morteau et dans tout le Haut-Doubs (Villers-le-Lac, Pontarlier, Maiche, Les Fins). Nous intervenons dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les producteurs de saucisse de Morteau IGP ?",
