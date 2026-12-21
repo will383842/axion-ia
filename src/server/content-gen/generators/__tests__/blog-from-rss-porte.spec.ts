@@ -16,7 +16,6 @@ import {
 
 const { min: MIN, max: MAX } = META_LENGTH.metaTitle;
 const H1 = "Ce que change la règle européenne pour les PME"; // 46 car.
-const dansLesBornes = (t: string) => t.length >= MIN && t.length <= MAX;
 
 describe("retirerMarkdownTitre", () => {
   it("retire gras, italique, code, dièses, liens et la marque finale", () => {
@@ -30,53 +29,48 @@ describe("retirerMarkdownTitre", () => {
   });
 });
 
-describe("normaliserMetaTitreActualite", () => {
-  it("Markdown + trop long : 40-49, sans astérisque, sans mot-outil final, sans ellipse", () => {
-    const r = normaliserMetaTitreActualite(
-      "**IA générative : ce que change la nouvelle loi européenne**",
-      H1,
-    );
-    expect(dansLesBornes(r)).toBe(true);
-    expect(r).not.toMatch(/\*/);
-    expect(r).not.toMatch(/…|\.\.\./);
-    expect(r).not.toMatch(
-      /(?:^|\s)(?:de|du|des|la|le|les|et|ou|à|au|aux|pour|en|sur|avec|par|un|une)$/i,
-    );
+describe("normaliserMetaTitreActualite : jamais coupé", () => {
+  const BON = "Ce que change la règle européenne pour PME"; // 42 car.
+  it("un metaTitle sans défaut est rendu tel quel, Markdown retiré", () => {
+    expect(BON.length).toBeGreaterThanOrEqual(MIN);
+    expect(BON.length).toBeLessThanOrEqual(MAX);
+    expect(normaliserMetaTitreActualite(`**${BON}**`, H1)).toEqual({ metaTitle: BON, defauts: [] });
   });
 
-  it("53 caractères simples : ramené à 40-49 sur une frontière de mot", () => {
-    const brut = "Ce que change la règle européenne pour les PME françaises";
-    expect(brut.length).toBeGreaterThan(MAX);
-    const r = normaliserMetaTitreActualite(brut, H1);
-    expect(dansLesBornes(r)).toBe(true);
-    expect(brut.startsWith(r)).toBe(true);
-    expect(brut.charAt(r.length)).toBe(" ");
+  it("53 caractères : null et un défaut, sans coupe", () => {
+    const brut53 = "Ce que change la règle européenne pour les PME demain";
+    expect(brut53).toHaveLength(53);
+    const r = normaliserMetaTitreActualite(brut53, "x");
+    expect(r.metaTitle).toBeNull();
+    expect(r.defauts).toContain("longueur");
   });
 
-  it("trop court : retombe sur le H1", () => {
-    const court = "Règle européenne et PME"; // 23 car.
-    expect(normaliserMetaTitreActualite(court, H1)).toBe(H1);
+  it("trop court : retombe sur le H1 s'il est une unité entière", () => {
+    const r = normaliserMetaTitreActualite("Règle européenne et PME", BON);
+    expect(r).toEqual({ metaTitle: BON, defauts: [] });
   });
 
   it("marque finale retirée", () => {
-    const r = normaliserMetaTitreActualite(`${H1} | Axion-IA`, "x");
-    expect(r).toBe(H1);
+    expect(normaliserMetaTitreActualite(`${BON} | Axion-IA`, "x").metaTitle).toBe(BON);
   });
 
-  it("repli lui-même hors bornes : texte sans Markdown, tel quel", () => {
-    expect(normaliserMetaTitreActualite("**Court**", "Court aussi")).toBe("Court");
+  it("repli lui-même hors règle : null et les défauts du titre du modèle", () => {
+    const r = normaliserMetaTitreActualite("**Court**", "Court aussi");
+    expect(r.metaTitle).toBeNull();
+    expect(r.defauts).toContain("longueur");
   });
 
   it("idempotent", () => {
     for (const brut of [
-      "**IA générative : ce que change la nouvelle loi européenne**",
-      "Ce que change la règle européenne pour les PME françaises",
+      `**${BON}**`,
       "Règle européenne et PME",
-      `${H1} | Axion-IA`,
+      `${BON} | Axion-IA`,
       "**Court**",
     ]) {
       const une = normaliserMetaTitreActualite(brut, H1);
-      expect(normaliserMetaTitreActualite(une, H1)).toBe(une);
+      if (une.metaTitle !== null) {
+        expect(normaliserMetaTitreActualite(une.metaTitle, H1).metaTitle).toBe(une.metaTitle);
+      }
     }
   });
 });

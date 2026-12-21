@@ -1,12 +1,16 @@
 /**
  * Actualités RSS : retouches PURES pour que le texte généré passe la porte qualité à la source.
- * Aucun seuil n'est défini ici : les bornes viennent de `META_LENGTH` et de `REGLAGES_PAR_DEFAUT`.
+ * Aucun seuil n'est défini ici : les bornes viennent de `titre-unique.ts` et de `REGLAGES_PAR_DEFAUT`.
  * Les apports ne sont PAS marqués (`<!--apport:X-->` est retiré par la sanitisation et deviendrait
  * faux à la première relecture) : la porte détecte les apports sur le texte final, on écrit donc des
  * paragraphes détectables et on le vérifie avec la même fonction.
  */
 
-import { META_LENGTH } from "../shared/meta-length";
+import {
+  extraireUniteEntiere,
+  verifierMetaTitre,
+  type DefautMetaTitre,
+} from "../shared/titre-unique";
 import { compterMots, nettoyer, texteDe, titres } from "../porte-qualite/html";
 import { detecterApports } from "../porte-qualite/preparer-sortie";
 import { REGLAGES_PAR_DEFAUT } from "../porte-qualite/reglages";
@@ -35,63 +39,21 @@ export function retirerMarkdownTitre(t: string): string {
     .trim();
 }
 
-const MOTS_OUTILS: ReadonlySet<string> = new Set([
-  "de",
-  "du",
-  "des",
-  "la",
-  "le",
-  "les",
-  "l'",
-  "l’",
-  "d'",
-  "d’",
-  "et",
-  "ou",
-  "à",
-  "au",
-  "aux",
-  "pour",
-  "en",
-  "sur",
-  "avec",
-  "par",
-  "un",
-  "une",
-]);
-
-/** Coupe au dernier espace ≤ max, retire mots-outils et ponctuation finaux. Jamais d'ellipse. */
-function ajusterTitre(brut: string): string {
-  const t = retirerMarkdownTitre(brut);
-  const max = META_LENGTH.metaTitle.max;
-  if (t.length <= max) return t;
-  const fenetre = t.slice(0, max + 1);
-  const coupe = fenetre.lastIndexOf(" ");
-  let r = coupe > 0 ? fenetre.slice(0, coupe) : t.slice(0, max);
-  for (;;) {
-    const sansPonct = r.replace(/[\s,;:–—\-.]+$/u, "");
-    const mots = sansPonct.split(" ");
-    const dernier = mots[mots.length - 1]?.toLowerCase() ?? "";
-    const suivant =
-      MOTS_OUTILS.has(dernier) && mots.length > 1 ? mots.slice(0, -1).join(" ") : sansPonct;
-    if (suivant === r) return r;
-    r = suivant;
-  }
-}
-
-const dansLesBornes = (t: string): boolean =>
-  t.length >= META_LENGTH.metaTitle.min && t.length <= META_LENGTH.metaTitle.max;
-
 /**
- * metaTitle 40-49 (`META_LENGTH.metaTitle`) : Markdown retiré, coupe sur une frontière de mot. Hors
- * bornes : même traitement sur `repli` (le H1). Sinon : texte sans Markdown, tel quel (le contrôle
- * final le signalera). Déterministe.
+ * metaTitle d'une actualité : Markdown retiré, puis JAMAIS COUPÉ (règle de titre unique). Le titre du
+ * modèle est rendu tel quel s'il est sans défaut (38-45, phrase entière) ; sinon on essaie le H1
+ * (`repli`) comme unité entière ; sinon `null` et les défauts du titre du modèle : la porte B11
+ * retient alors l'article avec un motif lisible. Déterministe.
  */
-export function normaliserMetaTitreActualite(brut: string, repli: string): string {
-  const propre = ajusterTitre(brut);
-  if (dansLesBornes(propre)) return propre;
-  const depuisRepli = ajusterTitre(repli);
-  return dansLesBornes(depuisRepli) ? depuisRepli : propre;
+export function normaliserMetaTitreActualite(
+  brut: string,
+  repli: string,
+): { metaTitle: string | null; defauts: DefautMetaTitre[] } {
+  const propre = retirerMarkdownTitre(brut);
+  const defauts = verifierMetaTitre(propre);
+  if (defauts.length === 0) return { metaTitle: propre, defauts };
+  const depuisRepli = extraireUniteEntiere(retirerMarkdownTitre(repli));
+  return { metaTitle: depuisRepli, defauts: depuisRepli === null ? defauts : [] };
 }
 
 /** `**x**`/`__x__` → <strong>x</strong> ; `# ` en début de bloc retiré ; hors <pre>/<code>, jamais dans une balise. */

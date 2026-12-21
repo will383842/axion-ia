@@ -90,6 +90,15 @@ const MAX_QUALITY_ITERATIONS = 2;
 const BUDGET_CAP_USD = 0.1;
 
 /** Les deux H2 fixes de toute actualité (R1). Leur absence passe par la boucle qualité. */
+/**
+ * metaTitle d'une actualité, jamais coupé : le titre normalisé, ou à défaut celui du modèle sans
+ * Markdown, tel quel (B11 le retient avec un motif lisible).
+ */
+function metaTitreActualite(metaTitle: string | undefined, title: string | undefined): string {
+  const r = normaliserMetaTitreActualite(metaTitle ?? "", title ?? "");
+  return r.metaTitle ?? retirerMarkdownTitre(metaTitle ?? "");
+}
+
 export const H2_CE_QUE_CA_CHANGE = "Ce que ça change pour vous";
 export const H2_NOTRE_RECOMMANDATION = "Notre recommandation";
 /** Titre du court paragraphe neutre qui clôt l'actualité (F151) : ni vente, ni contact. */
@@ -349,7 +358,7 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
       if (porteQualiteActive()) {
         parsed = {
           ...parsed,
-          metaTitle: normaliserMetaTitreActualite(parsed.metaTitle ?? "", parsed.title ?? ""),
+          metaTitle: metaTitreActualite(parsed.metaTitle, parsed.title),
           directAnswer: retirerMarkdownTitre(parsed.directAnswer ?? ""),
           bodyHtml: retirerResidusMarkdownCorps(parsed.bodyHtml ?? ""),
         };
@@ -554,7 +563,7 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
       parsed = {
         ...parsed,
         bodyHtml: garantirReponseSousH1(parsed.bodyHtml, parsed.directAnswer ?? ""),
-        metaTitle: normaliserMetaTitreActualite(parsed.metaTitle ?? "", parsed.title ?? ""),
+        metaTitle: metaTitreActualite(parsed.metaTitle, parsed.title),
       };
     }
 
