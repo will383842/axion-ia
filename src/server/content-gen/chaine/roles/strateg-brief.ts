@@ -24,7 +24,11 @@ import type { CodeRefus } from "../codes-refus";
 import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
 import { blocsExemplesRecents, type ExemplesRecents } from "./exemples-recents";
 import { PROFILS_BESOIN, type ProfilBesoin } from "./chercheur-besoins";
-import { normaliserLienInterne, retirerLiensHorsListe } from "./pages-reelles";
+import {
+  completerLiensInternes,
+  normaliserLienInterne,
+  retirerLiensHorsListe,
+} from "./pages-reelles";
 import { estAnnulationJob } from "../est-annulation-job";
 import {
   CONSIGNE_DONNEES,
@@ -348,6 +352,12 @@ export interface ContextePlan365 {
   /** Angle proposé par le plan : une hypothèse éditoriale à vérifier dans les pages lues. */
   readonly angle: string | null;
   readonly longueurCible: number | null;
+  /**
+   * Gabarit du type du titre (`modele` du plan), quand il existe dans le catalogue des gabarits :
+   * IMPOSÉ par le code. La fourchette de longueur et les règles de plan viennent de lui, jamais du
+   * gabarit que le modèle aurait choisi (un comparatif ne se mesure pas avec la fourchette d'une analyse).
+   */
+  readonly gabaritImpose?: Gabarit;
   /** Chemins internes déjà préfixés par la langue (« /fr/… »), jamais /appel. */
   readonly liensInternes: ReadonlyArray<string>;
   /** Libellés de sources officielles à chercher (pas des pages lues). */
@@ -994,7 +1004,14 @@ function valider(
         }),
       );
     }
-    s = { ...sortieBrute, liensInternes: gardes };
+    // B13 en exige 3 : le plan en donne parfois moins (dont la page d'offre, qui est un appel à
+    // l'action). On complète depuis les pages réelles autorisées, jamais depuis un lien interdit.
+    const complets = completerLiensInternes(
+      gardes,
+      [...(e.contextePlan?.liensInternes ?? []), ...e.pagesReelles!],
+      e.hotesSite,
+    );
+    s = { ...sortieBrute, liensInternes: complets };
   } else if (sortieBrute.liensInternes !== undefined) {
     // Sans liste : un lien absolu du MÊME site est ramené à « /fr/… » au lieu de rendre le brief
     // invalide ; tout autre lien est laissé tel quel (refusé plus bas, comme avant).
@@ -1025,7 +1042,7 @@ function valider(
     problemes.push("champs_manquants");
     return invalide("Brief incomplet : champs obligatoires absents.");
   }
-  const gabarit = s.gabaritCible as Gabarit;
+  const gabarit = e.contextePlan?.gabaritImpose ?? (s.gabaritCible as Gabarit);
   // Mot-clé du plan : imposé par le code. Les règles SEO qui en découlent sont des AVERTISSEMENTS :
   // un brief refusé = un contenu payé abandonné.
   const motCleImpose = e.contextePlan?.motCle?.trim() || null;

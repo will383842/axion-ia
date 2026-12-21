@@ -9,6 +9,8 @@ import {
   urlUnsplashLargeur,
 } from "@/lib/images/photo-unsplash";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+import type { GabaritArticle } from "@/server/content-gen/blog/gabarits";
+import { LIBELLE_GABARIT_2027 } from "./gabarit-presentation";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { PartageArticle } from "@/components/pages-2027/socle/PartageArticle";
 import { FOUNDER, FOUNDER_PERSON_ID } from "@/lib/brand";
@@ -84,6 +86,10 @@ export interface PropsArticle2027 {
     hauteur?: number | null;
   } | null;
   readonly jsonLd: ReadonlyArray<Record<string, unknown>>;
+  /** Gabarit détecté (drapeau BLOG_GABARITS_V2 allumé seulement) : data-gabarit + pastille. Absent = rendu d'avant. */
+  readonly gabarit?: GabaritArticle;
+  /** JSON-LD propre au gabarit (HowTo du guide, ItemList du comparatif), ajouté au graphe de la page. */
+  readonly jsonLdGabarit?: ReadonlyArray<Record<string, unknown>>;
   readonly fil: ReadonlyArray<{ nom: string; href: string }>;
   readonly sources: ReadonlyArray<ArticleSourceItem>;
   readonly sourcesVerifiees: Date | null;
@@ -160,6 +166,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
   const scene = sceneDe(p.slug ?? null, p.categorySlug);
   const dernier = p.fil[p.fil.length - 1];
   const filNav = p.fil.map((it, i) => (rubriqueLiee && i === 2 ? { ...it, nom: rubriqueNom } : it));
+  const pastilleGabarit = p.gabarit ? LIBELLE_GABARIT_2027[p.gabarit] : null;
   const faq = (p.faqItems ?? []).map((x) => ({ q: x.question, r: x.answer }));
 
   const dimensionsPhoto =
@@ -183,6 +190,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
       <JsonLd
         graphe={[
           ...p.jsonLd,
+          ...(p.jsonLdGabarit ?? []),
           ...(faq.length > 0 && !p.faqSansJsonLd
             ? [
                 buildFaqJsonLd({
@@ -209,7 +217,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
         />
       ) : null}
       <div className="bgp blog-pg">
-        <article>
+        <article {...(p.gabarit ? { "data-gabarit": p.gabarit } : {})}>
           <header className="band a-top" aria-labelledby="hero-heading">
             <div className="in">
               <FilB items={filNav} />
@@ -230,6 +238,13 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                   <span className={`b-kick tt-${teinteDe(p.categorySlug)}`}>{rubriqueNom}</span>
                 )}
               </p>
+              {pastilleGabarit ? (
+                <p>
+                  <span className="b-kick" data-pastille-gabarit style={{ fontSize: 16 }}>
+                    {pastilleGabarit}
+                  </span>
+                </p>
+              ) : null}
               <h1 className="a-h1" id="hero-heading">
                 {p.titre}
               </h1>
