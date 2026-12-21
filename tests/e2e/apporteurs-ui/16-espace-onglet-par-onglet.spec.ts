@@ -6,16 +6,8 @@
 //
 // Les défauts du produit sont portés par `test.fail(...)` avec renvoi à
 // docs/audits/E2E-PARCOURS-MANQUANTS-2026-12-04.md : l'assertion reste entière.
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-
-import {
-  photoFictive,
-  remplirFormulaire,
-  semerVillesEssai,
-} from "../pages-collaborateurs/bout-en-bout-outils";
 import { deflateSync } from "node:zlib";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { emailsCaptures, fileEmailsDisponible, refuserCookies } from "./outillage/aides";
 import {
@@ -281,7 +273,6 @@ test.describe("@apporteur parcours 16 — « Ma page web » (390 px)", () => {
   });
 
   test("16.7 parcours complet : la page part en relecture et l'écran le dit", async ({ page }) => {
-    semerVillesEssai();
     const b = apporteurMonde("page-ok");
     apporteurPageOk = b.id;
     await refuserCookies(page);
@@ -289,19 +280,69 @@ test.describe("@apporteur parcours 16 — « Ma page web » (390 px)", () => {
     await expect(page.getByText("Votre photo (nécessaire pour publier la page)")).toBeVisible({
       timeout: 60_000,
     });
-    // Le formulaire est un assistant à étapes : on le remplit avec l'outil des pages collaborateurs,
-    // puis « Préparer ma page » enchaîne la préparation et l'envoi (plus d'écran « C'est bon pour moi »).
-    await remplirFormulaire(
-      page,
-      {
-        prenom: "Camille",
-        genre: "Collaboratrice",
-        lieu: "Lyon",
-        afficherVille: true,
-        secteurs: 2,
-      },
-      await photoFictive(join(tmpdir(), "portrait-16-7.jpg")),
+    // Le formulaire est un assistant à étapes : on clique « Suivant → » jusqu'à voir chaque champ, puis
+    // « Préparer ma page » enchaîne la préparation et l'envoi (plus d'écran « C'est bon pour moi »).
+    // (Pas d'import de l'outillage « pages collaborateurs » : il refuse de se charger hors bac à sable.)
+    const atteindre = async (champ: Locator): Promise<Locator> => {
+      for (let i = 0; i < 14; i++) {
+        if (
+          await champ
+            .first()
+            .isVisible()
+            .catch(() => false)
+        )
+          return champ.first();
+        const suivant = page.getByRole("button", { name: /Suivant/ });
+        if (!(await suivant.isVisible().catch(() => false))) break;
+        await suivant.click();
+        await page.waitForTimeout(300);
+      }
+      return champ.first();
+    };
+    const remplirChamp = async (sel: string, v: string) =>
+      (await atteindre(page.locator(sel))).fill(v);
+    await page.locator("input[name=photo]").setInputFiles({
+      name: "moi.png",
+      mimeType: "image/png",
+      buffer: PHOTO,
+    });
+    await remplirChamp("#q-prenom", "Camille");
+    await (
+      await atteindre(page.getByLabel("Collaboratrice", { exact: true }))
+    ).check({ force: true });
+    await remplirChamp("#q-lieu", "Lyon");
+    await remplirChamp("#q-intitule", "Je connais les artisans de ma région depuis vingt ans.");
+    await remplirChamp(
+      "#q-presentation",
+      [
+        "J'ai travaillé vingt ans auprès de dirigeants de petites entreprises.",
+        "J'aime écouter les artisans de ma région et leur expliquer simplement ce que l'IA change dans leur quotidien.",
+        "Je prends le temps de comprendre leur métier avant de proposer quoi que ce soit, sans jamais promettre l'impossible.",
+      ].join("\n\n"),
     );
+    await remplirChamp("#q-etape_1_periode", "2004 à 2014");
+    await remplirChamp("#q-etape_1_texte", "Commerciale dans une entreprise de matériel, à Lyon.");
+    for (const [n, nom] of [
+      [1, "Bâtiment"],
+      [2, "Santé"],
+    ] as const) {
+      await remplirChamp(`#q-secteur_${n}_nom`, nom);
+      await remplirChamp(
+        `#q-secteur_${n}_phrase`,
+        "Des journées bien remplies, des devis à faire et peu de temps pour la paperasse.",
+      );
+    }
+    await remplirChamp(
+      "#q-chemin_ia",
+      "Un client m'a montré comment il gagnait deux heures par jour grâce à l'IA, et cela m'a donné envie de comprendre. ".repeat(
+        2,
+      ),
+    );
+    await remplirChamp(
+      "#q-pourquoi_axion",
+      "Parce que l'on m'a expliqué les choses simplement et sans promesse excessive, avec des exemples concrets.",
+    );
+    await (await atteindre(page.locator('input[name="accord"]'))).check();
     await page.getByRole("button", { name: "Préparer ma page" }).click();
     await expect(page.getByText("Envoyée à Axion-IA.com")).toBeVisible({ timeout: 180_000 });
     // Rechargée, la page affiche l'état « en relecture » (écrit en base, pas seulement à l'écran).
