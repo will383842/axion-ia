@@ -24,7 +24,6 @@
  */
 
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
-import { SANS_PHOTOS_FONDATEUR_HORS_GOOGLE } from "@/lib/galerie/sans-masquees";
 import { prisma } from "@/lib/prisma";
 
 // ── Mapping vertical (ServiceSector) → ImageAsset.module ────────────────────
@@ -136,7 +135,7 @@ export async function assignHeroImage(
       isActive: true,
       isAiGenerated: false,
       deletedAt: null,
-      AND: [SANS_IMAGES_RETIREES, SANS_PHOTOS_FONDATEUR_HORS_GOOGLE],
+      AND: [SANS_IMAGES_RETIREES],
     };
     if (imageModule) where["module"] = imageModule;
 

@@ -26,7 +26,6 @@ import { imageWatermarkService } from "@/server/image-bank/services/image-waterm
 import { hashImageBankIp } from "@/server/image-bank/utils/ip-hash";
 import { getStorageBasePath } from "@/server/image-bank/utils/paths";
 import { ipDepuisEntetes } from "@/lib/client-ip";
-import { imageEstPhotoFondateurHorsGoogle } from "@/content/galerie/photos-fondateur-hors-google";
 import { imageEstUnLogo } from "@/content/galerie/classement";
 import { estSousDroitsReserves, mentionDroitsReserves } from "@/server/image-bank/droits-reserves";
 import { resolveCreditHolder } from "@/server/image-bank/services/image-seo.service";
@@ -93,19 +92,6 @@ export async function GET(
   );
 
   if (!image) {
-    return NextResponse.json({ error: "Image not found" }, { status: 404 });
-  }
-
-  // Photos du fondateur cachées de Google : aucun téléchargement (décision du 21/12/2026).
-  // Même réponse qu'une image absente, avant toute lecture de fichier, tout compteur ou tout journal.
-  if (
-    imageEstPhotoFondateurHorsGoogle({
-      slug,
-      slugCanonique: image.slug,
-      filePath: image.filePath,
-      translations: image.translations,
-    })
-  ) {
     return NextResponse.json({ error: "Image not found" }, { status: 404 });
   }
 
