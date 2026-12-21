@@ -101,10 +101,14 @@ export default async function HubEquipePage({ params }: Props) {
   const hub = construireHubEquipe(membres, [], logoPhoto);
   const { sections, indexables } = hub;
   // Une seule date, visible ET JSON-LD : la plus récente des fiches listées (repli fixe si aucune).
-  const dateMaj = dateMajHub(
-    membres.filter((m) => sections.some((s) => s.fiches.some((f) => f.slug === m.slug))),
+  // Jamais avant HUB_DATE_MAJ (dernière retouche des textes du hub) : les dates AAAA-MM-JJ se trient en texte.
+  const dateMaj = [
+    dateMajHub(
+      membres.filter((m) => sections.some((s) => s.fiches.some((f) => f.slug === m.slug))),
+      HUB_DATE_MAJ,
+    ),
     HUB_DATE_MAJ,
-  );
+  ].sort()[1]!;
   const fichesCarte = laCarte.fiches;
   // Le titre de la carte n'est rendu que si au moins un point est réellement placé.
   const carte = preparerCarte(fichesCarte, [], { avecDirigeant: false });

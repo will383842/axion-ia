@@ -352,7 +352,7 @@ export function metaBesoinVilleV3(e: EntreeBesoinVilleV3): string {
   const besoins = [
     "pour la Journée IA, la formation et l'intégration, dans les TPE, PME, ETI, associations et fédérations.",
     "pour la Journée IA, la formation et l'intégration, toutes tailles d'organisations.",
-    "pour la Journée IA, la formation et l'intégration, toutes tailles.",
+    "pour la Journée IA, la formation et l'intégration, toutes organisations.",
   ];
   const fins = ["Écrivez depuis cette page.", "Écrivez ici.", ""];
   // « collaboratrice d'Axion-IA.com depuis décembre 2026 » → « Collaboratrice depuis décembre 2026 » (forme courte).
