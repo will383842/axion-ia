@@ -271,3 +271,4 @@
 .p27 .pr-contact--clair .pr-puces li { border-color: var(--color-sand-deep); background: var(--color-paper); }
 .p27 .pr-contact--clair .pr-formulaire { border: 1px solid var(--color-sand-deep); }
 .p27 .p27-sec--mocha .pr-cond { color: var(--color-mocha-fg-muted); }
+.p27 .p27-sec--mocha .pr-formulaire .pr-cond { color: var(--color-fg-muted); }
