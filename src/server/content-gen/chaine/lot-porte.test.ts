@@ -131,30 +131,91 @@ describe("lot porte : un bon article n'est plus abandonné", () => {
     expect(deposes).toHaveLength(1);
   });
 
-  it("1 mot de trop (longueur hors fourchette) : avertissement, a_relire avec la correction listée", async () => {
+  const longueurHors = {
+    section: "global" as const,
+    probleme: "longueur_hors_fourchette",
+    attendu: "Entre 400 et 1200 mots (actuel : 1201)",
+  };
+
+  it("C37b : longueur hors fourchette = correction RÉÉCRIVABLE (envoyée au rédacteur), jamais un abandon", async () => {
+    vi.mocked(redigerArticle).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [longueurHors],
+    } as never);
+    // La réécriture ciblée règle la longueur.
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [],
+    } as never);
+    const { p, refus } = ports();
+    const r = await lancerContenu(besoin, p);
+    expect(reecrireSections).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(reecrireSections).mock.calls[0]![2]).toEqual([
+      expect.objectContaining({ probleme: "longueur_hors_fourchette" }),
+    ]);
+    expect(r.issue).not.toBe("abandonne");
+    expect(refus).toEqual([]);
+  });
+
+  it("C37b : longueur toujours hors fourchette au plafond de réécritures : a_relire avec correctionsARelire, jamais abandon", async () => {
+    vi.mocked(redigerArticle).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [longueurHors],
+    } as never);
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [longueurHors],
+    } as never);
+    const { p, refus } = ports();
+    const r = await lancerContenu(besoin, p);
+    expect(reecrireSections).toHaveBeenCalled();
+    expect(r).toMatchObject({ issue: "a_relire" });
+    expect(r.issue === "a_relire" && r.contenu.correctionsARelire).toEqual([
+      expect.objectContaining({ section: "global", probleme: "longueur_hors_fourchette" }),
+    ]);
+    expect(refus).toEqual([]);
+  });
+
+  it("C37b : appel à l'action multiple = réécrivable ; au plafond : a_relire, jamais abandon", async () => {
+    const cta = {
+      section: "global" as const,
+      probleme: "regle_de_marque",
+      attendu: "Retirer : cta_multiple (un seul appel à l'action dans tout le contenu)",
+    };
+    vi.mocked(redigerArticle).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [cta],
+    } as never);
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [cta],
+    } as never);
+    const { p, refus } = ports();
+    const r = await lancerContenu(besoin, p);
+    expect(reecrireSections).toHaveBeenCalled();
+    expect(r).toMatchObject({ issue: "a_relire" });
+    expect(r.issue === "a_relire" && r.contenu.correctionsARelire).toEqual([
+      expect.objectContaining({ probleme: "regle_de_marque" }),
+    ]);
+    expect(refus).toEqual([]);
+  });
+
+  it("C37b : une règle de marque GRAVE (autre que cta_multiple) reste un défaut grave, jamais relâché", async () => {
     vi.mocked(redigerArticle).mockResolvedValue({
       verdict: "redige",
       article,
       problemes: [
-        {
-          section: "global",
-          probleme: "longueur_hors_fourchette",
-          attendu: "Entre 400 et 1200 mots (actuel : 1201)",
-        },
+        { section: "global", probleme: "regle_de_marque", attendu: "Retirer : prix_barre" },
       ],
     } as never);
-    const { p, refus } = ports();
-    const r = await lancerContenu(besoin, p);
-    expect(r).toMatchObject({ issue: "a_relire" });
-    expect(r.issue === "a_relire" && r.contenu.correctionsARelire).toEqual([
-      expect.objectContaining({
-        section: "global",
-        probleme: "longueur_hors_fourchette",
-        demandeePar: "redacteur",
-      }),
-    ]);
-    expect(reecrireSections).not.toHaveBeenCalled();
-    expect(refus).toEqual([]);
+    const { p } = ports();
+    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "abandonne" });
   });
 
   it("défaut GRAVE du rédacteur (HTML interdit) dans l'intro : le refus reste", async () => {

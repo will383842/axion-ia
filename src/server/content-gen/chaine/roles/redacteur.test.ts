@@ -442,6 +442,64 @@ describe("réécriture ciblée", () => {
     expect(d1[2]).toBe(nouvelle);
   });
 
+  it("C37b : longueur hors fourchette (globale) = réécrivable : toutes les sections du corps sont visées", async () => {
+    let user = "";
+    const nouvelle = section(planHn[0]!.intitule, mots(120, "etoffe"));
+    const appel: AppelModele = async (r) => {
+      user = r.user;
+      return {
+        texte: JSON.stringify({ sections: [{ index: 0, html: nouvelle }] }),
+        coutUsd: 0.1,
+      };
+    };
+    const r = await reecrireSections(
+      entree(),
+      { directAnswer: direct, bodyHtml: corpsValide(), faq: [], h1DansSortieBrute: false },
+      [
+        {
+          section: "global",
+          probleme: "longueur_hors_fourchette",
+          attendu: "Entre 400 et 1200 mots (actuel : 300)",
+        },
+      ],
+      appel,
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("redige");
+    for (const i of [0, 1, 2, 3])
+      expect(user).toContain(`Section ${i}\nProblème(s) : longueur_hors_fourchette`);
+    expect(user).toContain("Entre 400 et 1200 mots");
+  });
+
+  it("C37b : appel à l'action multiple (global) : seules les sections qui portent un lien d'action sont visées", async () => {
+    let user = "";
+    const lien = '<p><a href="/fr/contact">Parler à l\'équipe</a></p>';
+    const corps = [0, 1, 2, 3]
+      .map((i) => section(planHn[i]!.intitule, mots(60)) + (i === 1 || i === 3 ? lien : ""))
+      .join("");
+    const appel: AppelModele = async (r) => {
+      user = r.user;
+      return { texte: JSON.stringify({ sections: [] }), coutUsd: 0.1 };
+    };
+    await reecrireSections(
+      entree(),
+      { directAnswer: direct, bodyHtml: corps, faq: [], h1DansSortieBrute: false },
+      [
+        {
+          section: "global",
+          probleme: "regle_de_marque",
+          attendu: "Retirer : cta_multiple (un seul appel à l'action dans tout le contenu)",
+        },
+      ],
+      appel,
+      new CompteurCout(),
+    );
+    expect(user).toContain("Section 1\nProblème(s) : regle_de_marque");
+    expect(user).toContain("Section 3\nProblème(s) : regle_de_marque");
+    expect(user).not.toContain("Section 0\nProblème(s)");
+    expect(user).not.toContain("Section 2\nProblème(s)");
+  });
+
   it("refuse une section réécrite qui change le titre H2 (ancres stables)", async () => {
     const appel: AppelModele = async () => ({
       texte: JSON.stringify({ sections: [{ index: 2, html: section("Un autre titre ?") }] }),

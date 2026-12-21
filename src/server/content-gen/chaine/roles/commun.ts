@@ -266,7 +266,7 @@ export function diagnosticDe(lu: { readonly diagnostic?: DiagnosticLecture }): {
 }
 
 /** Taille maximale de l'extrait de réponse brute gardé à l'abandon. */
-export const EXTRAIT_BRUT_MAX = 2000;
+export const EXTRAIT_BRUT_MAX = 8000;
 
 // Jamais de clé ni de secret dans un extrait : motifs usuels masqués AVANT de tronquer.
 const MOTIFS_SECRETS: ReadonlyArray<RegExp> = [
@@ -449,7 +449,15 @@ export function lireJson<T>(
 function champsBruts(texte: string, champs: ReadonlyArray<string>): Map<string, string> {
   const sortie = new Map<string, string>();
   const brut = extraireObjet(texte);
-  if (brut === null) return sortie;
+  if (brut === null) {
+    // Réponse coupée : le champ est lu tel quel dans le texte (« "verdict": "brief" »).
+    for (const c of champs) {
+      const m = new RegExp(`"${c}"\\s*:\\s*"([^"\\\\]*)"`).exec(texte);
+      if (m?.[1] !== undefined && m[1].trim() !== "")
+        sortie.set(c, formeNormalisee(m[1]).replace(/ /g, ""));
+    }
+    return sortie;
+  }
   try {
     const o: unknown = JSON.parse(brut);
     if (o === null || typeof o !== "object" || Array.isArray(o)) return sortie;
@@ -462,6 +470,12 @@ function champsBruts(texte: string, champs: ReadonlyArray<string>): Map<string, 
     /* illisible : rien à protéger */
   }
   return sortie;
+}
+
+/** Réponse coupée : arrêt `max_tokens`, ou une accolade ouverte qui ne se ferme jamais. */
+function estReponseTronquee(reponse: ReponseModele): boolean {
+  if (reponse.arret === "max_tokens") return reponse.texte.includes("{");
+  return reponse.texte.includes("{") && extraireObjet(reponse.texte) === null;
 }
 
 export interface OptionsCorrectionJson extends OptionsLecture {
@@ -503,11 +517,18 @@ export async function lireJsonAvecUneCorrection<T>(
         },
       }
     : lecture;
-  if (extraireObjet(reponse.texte) === null) return premiere;
+  // C37b : réponse COUPÉE (stop_reason max_tokens, ou accolade jamais fermée) : une seule relance bornée
+  // qui demande la même réponse, plus courte et complète. Sans accolade du tout (vide, prose) : rien à
+  // réparer, pas de relance payée.
+  const tronquee = estReponseTronquee(reponse);
+  if (extraireObjet(reponse.texte) === null && !tronquee) return premiere;
   let correction: ReponseModele;
   try {
     correction = await appelerRole(appel, compteur, role, {
       system:
+        (tronquee
+          ? "La réponse fautive ci-dessous a été COUPÉE avant la fin (limite de sortie atteinte) : le JSON est incomplet. Réécris la réponse en entier, PLUS COURTE (textes plus concis, listes réduites au nécessaire), avec toutes les accolades fermées. Tu ne changes aucune décision déjà prise (verdict, valeurs choisies). "
+          : "") +
         "Tu corriges la sortie JSON d'un rôle d'une chaîne éditoriale. Tu ne changes pas le fond : tu corriges seulement ce qui est signalé pour que le JSON soit valide et respecte les valeurs admises. Tu ne changes JAMAIS la valeur du champ « verdict » ni aucune décision de la réponse fautive ; un champ obligatoire manquant se complète avec ce que la réponse dit déjà. Réponds uniquement par l'objet JSON corrigé, sans commentaire.",
       user: [
         encadrerDonnees("erreur", premiere.raison),
@@ -812,7 +833,19 @@ export function hrefsDe(html: string): string[] {
  * n'est pas réécrivable : l'orchestration abandonne tout de suite au lieu de brûler les réécritures.
  */
 export function peutSeReecrire(c: Correction): boolean {
-  return c.section !== "global";
+  return c.section !== "global" || estGlobaleReecrivable(c);
+}
+
+/**
+ * C37b : deux défauts « global » SONT réécrivables, car le rédacteur sait les corriger en reprenant les
+ * sections du corps : la longueur hors fourchette (étoffer ou resserrer) et l'appel à l'action multiple
+ * (retirer les appels en trop). Les autres (ordre du plan…) restent à relire par un humain.
+ */
+export function estGlobaleReecrivable(c: Correction): boolean {
+  if (c.section !== "global") return false;
+  return (
+    c.probleme === "longueur_hors_fourchette" || (c.probleme === "regle_de_marque" && estCtaSeul(c))
+  );
 }
 
 /**

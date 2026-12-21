@@ -250,8 +250,8 @@ export type IssueContenu =
       readonly coutUsd: number;
     };
 
-/** Borne de la preuve gardée à l'abandon : erreur de schéma + 2 000 caractères de réponse brute + libellés. */
-const PREUVE_MAX = 4500;
+/** Borne de la preuve gardée à l'abandon : erreur de schéma + 8 000 caractères de réponse brute + libellés. */
+const PREUVE_MAX = 10500;
 
 class Abandon extends Error {
   constructor(

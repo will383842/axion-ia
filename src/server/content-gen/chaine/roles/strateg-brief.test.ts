@@ -1481,7 +1481,7 @@ describe("pas_d_angle sur un titre du plan : angle construit, une seule relance"
 });
 
 describe("diagnostic des abandons : extrait borné et sans secret", () => {
-  it("garde l'erreur de schéma et un extrait de 2 000 caractères au plus, secret masqué", async () => {
+  it("garde l'erreur de schéma et un extrait de 8 000 caractères au plus, secret masqué", async () => {
     const secret = "sk-ant-api03-ABCDEFGHIJKLMNOP";
     const long = `{"verdict":"brief","intention":"inconnue-xyz","angleUnique":"${secret} ${"a".repeat(8000)}"}`;
     const { appel } = sequence([long, long]);

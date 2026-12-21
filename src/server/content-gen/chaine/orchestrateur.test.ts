@@ -1521,7 +1521,7 @@ describe("lancerContenu : diagnostic gardé à l'abandon (colonne preuve)", () =
       ...p,
       enregistrerRefus: async (l) => void lignes.push({ preuve: l.preuve }),
     });
-    expect(lignes[0]!.preuve!.length).toBeLessThanOrEqual(4500);
+    expect(lignes[0]!.preuve!.length).toBeLessThanOrEqual(10500);
   });
 
   it("sans diagnostic : aucune preuve inventée", async () => {

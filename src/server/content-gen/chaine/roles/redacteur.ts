@@ -20,6 +20,8 @@ import { z } from "zod";
 import type { Brief } from "../../equipe/brief";
 import type { FaitSource } from "./collecteur-faits";
 import {
+  compterAppelsAction,
+  estGlobaleReecrivable,
   CONSIGNE_DONNEES,
   REGLES_MARQUE_PROMPT,
   appelerRole,
@@ -490,11 +492,21 @@ export async function redigerArticle(
 export async function reecrireSections(
   e: EntreeRedaction,
   article: ArticleRedige,
-  corrections: ReadonlyArray<Correction>,
+  correctionsDemandees: ReadonlyArray<Correction>,
   appel: AppelModele,
   compteur: CompteurCout,
 ): Promise<ResultatRedaction> {
   const { avant, sections } = decouperSections(article.bodyHtml);
+  // C37b : une correction globale réécrivable (longueur, appel à l'action multiple) est ramenée aux
+  // sections du corps concernées : toutes pour la longueur ; celles qui portent un appel à l'action
+  // (à défaut toutes) pour l'appel multiple. Le code reste juge : le texte réécrit repasse l'analyse.
+  const corrections = correctionsDemandees.flatMap((c): Correction[] => {
+    if (!estGlobaleReecrivable(c)) return [c];
+    const toutes = sections.map((_, i) => i);
+    const avecAppel = toutes.filter((i) => compterAppelsAction(sections[i]!) > 0);
+    const visees = c.probleme === "regle_de_marque" && avecAppel.length > 0 ? avecAppel : toutes;
+    return visees.map((i) => ({ ...c, section: i }));
+  });
   const cibles = new Set(
     corrections.map((c) => c.section).filter((s): s is number => typeof s === "number"),
   );
