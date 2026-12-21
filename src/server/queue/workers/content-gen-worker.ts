@@ -62,6 +62,7 @@ import {
   rendreFicheSansEchec,
   statutSortieSelonFiche,
 } from "@/server/content-gen/quality/demande-humaine-io";
+import { estEssaiPlan2027 } from "@/server/content-gen/plan-365/marqueur-essai";
 import { chaineDoitTraiter } from "@/server/content-gen/chaine/branchement/selection";
 import {
   chercherDoublonActualite,
@@ -1750,6 +1751,7 @@ async function processJobInterne(
         jobId: contentGenJobId,
         contentType,
         sujet: sujetChaine,
+        essai: estEssaiPlan2027(inputPayload),
       });
       // La chaîne peut avaler l'erreur d'annulation (porte « en attente », abandon « autre ») :
       // on relit l'état avant d'agir sur son issue.
@@ -3088,6 +3090,11 @@ async function processJobInterne(
     // Annulé par un humain puis relancé sans fiche : la marque est lue en BASE (jamais dans
     // `job.data`, que la relance ne porte pas toujours) et impose la relecture humaine.
     if (relectureHumaineExigee(dbJob.inputPayload)) nextStatus = "needs_review";
+    // Article test du plan 2027 (C24) : brouillon, jamais approuvé ni publié par un score ou un
+    // interrupteur, même par la chaîne. Lu en BASE comme la marque ci-dessus.
+    if (estEssaiPlan2027(dbJob.inputPayload) || estEssaiPlan2027(inputPayload)) {
+      nextStatus = "needs_review";
+    }
 
     // Dépense de CETTE exécution (coût du job + boucle qualité). Équipe allumée, le registre est
     // cumulatif sur toutes les passes du job : on prend max(somme déclarée par cette exécution,

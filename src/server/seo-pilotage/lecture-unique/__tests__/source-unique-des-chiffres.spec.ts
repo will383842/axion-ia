@@ -87,15 +87,24 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     // V2-4 (plan K) : l'inventaire des adresses connues. Canonique : K6, `lecture-unique/inventaire.ts`.
     nom: "inventaire des adresses (seoUrlConnue.groupBy/aggregate/count)",
     re: /seoUrlConnue\.(groupBy|aggregate|count)\b/,
-    canoniques: ["src/server/seo-pilotage/lecture-unique/inventaire.ts"],
+    // K5 : le compte quotidien des motifs (groupBy par code et famille, adresses entrées en exclusion).
+    canoniques: [
+      "src/server/seo-pilotage/lecture-unique/inventaire.ts",
+      "src/server/seo-pilotage/motifs/compte-jour.ts",
+    ],
     dette: [],
   },
   {
-    // V2-3 (plan K) : motifs d'exclusion par jour. Canonique à venir (K5 : `lecture-unique/motifs.ts`).
+    // V2-3 (plan K) : motifs d'exclusion par jour. Canoniques : K5 (`lecture-unique/motifs.ts`, `motifs/compte-jour.ts`).
     nom: "motifs d'exclusion par jour (seoMotifJour.findMany/groupBy/aggregate)",
     re: /seoMotifJour\.(findMany|groupBy|aggregate)\b/,
     // P-mesure-6 : l'export « Pages » (série csv indexe / non_indexe) sert à étalonner l'échantillon.
-    canoniques: ["src/server/seo-pilotage/lecture-unique/etalonnage-indexation.ts"],
+    // K5 : la lecture unique (90 jours, console) et le compte quotidien (historique de la veille, 28 jours).
+    canoniques: [
+      "src/server/seo-pilotage/lecture-unique/etalonnage-indexation.ts",
+      "src/server/seo-pilotage/lecture-unique/motifs.ts",
+      "src/server/seo-pilotage/motifs/compte-jour.ts",
+    ],
     dette: [],
   },
   {

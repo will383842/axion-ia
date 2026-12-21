@@ -18,6 +18,8 @@ import {
   chargerObjectifs,
   chargerMajArticlesAValider,
   chargerIndexationSeo,
+  chargerMotifsSeo,
+  chargerCorrectionsIndexation,
   chargerPilotageSeo,
   chargerSitemapsSeo,
 } from "@/server/actions/content-gen/pilotage";
@@ -127,6 +129,14 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "google" && modele.etat === "actif"
       ? await chargerCalendrierGoogle().catch(() => null)
       : null;
+  const motifs =
+    ouvert === "google" && modele.etat === "actif"
+      ? await chargerMotifsSeo().catch(() => null)
+      : null;
+  const corrections =
+    ouvert === "equipe" && modele.etat === "actif"
+      ? await chargerCorrectionsIndexation().catch(() => null)
+      : null;
   // Données de personnes (demandes de contact) : administrateurs seulement, comme l'onglet Prospects.
   const requeteProspect =
     ouvert === "google" &&
@@ -199,6 +209,8 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       modele={modele}
       aujourdhui={aujourdhui}
       indexation={indexation}
+      motifs={motifs}
+      corrections={corrections}
       sitemaps={sitemaps}
       decisions={decisions}
       majArticles={majArticles}
