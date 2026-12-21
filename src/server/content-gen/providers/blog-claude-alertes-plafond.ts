@@ -11,10 +11,10 @@
 import { redis } from "@/lib/redis";
 import { sendTelegram } from "@/lib/telegram";
 import { safeTelegramContext } from "../lib/pii-safe";
-import { jourParis } from "./blog-claude-ledger";
+import { clePlafondAlerte, type PeriodePlafond, type SeuilPlafond } from "./cle-alerte-plafond";
 
-export type PeriodePlafond = "jour" | "mois";
-export type SeuilPlafond = 80 | 100;
+export { clePlafondAlerte };
+export type { PeriodePlafond, SeuilPlafond };
 
 /** Durée de vie des marqueurs : un peu plus que la période. */
 const TTL_SEC: Record<PeriodePlafond, number> = {
@@ -27,11 +27,6 @@ const memoire = new Map<string, boolean>();
 /** Test uniquement. */
 export function __resetAlertesPlafondMemoire(): void {
   memoire.clear();
-}
-
-function clePeriode(periode: PeriodePlafond, maintenant: Date): string {
-  const jour = jourParis(maintenant);
-  return periode === "jour" ? jour : jour.slice(0, 7);
 }
 
 function formater(v: number): string {
@@ -65,7 +60,7 @@ export async function alerterSeuilPlafond(p: {
     if (!(Number.isFinite(p.depenseUsd) && Number.isFinite(p.plafondUsd) && p.plafondUsd > 0)) {
       return false;
     }
-    const cle = `blog-claude:plafond-alerte:${p.periode}:${p.seuil}:${clePeriode(p.periode, p.maintenant ?? new Date())}`;
+    const cle = clePlafondAlerte(p.periode, p.seuil, p.maintenant ?? new Date());
     if (memoire.get(cle) === true) return false;
 
     try {

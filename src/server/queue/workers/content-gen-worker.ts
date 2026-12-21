@@ -155,7 +155,15 @@ import { PLAFOND_COUT_ARTICLE_USD } from "@/server/content-gen/equipe/redacteur-
 import { enqueuePublish } from "@/server/content-gen/publication/enfiler-publication";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
 import { reporterBorne } from "./lib-report-borne";
-import { plafondJourUsdEffectif } from "@/server/content-gen/queue/plafond-jour";
+import {
+  depenseDuJourParisUsd,
+  plafondJourUsdEffectif,
+} from "@/server/content-gen/queue/plafond-jour";
+import {
+  leverBlocageJour,
+  signalerBlocageJour,
+  signalerSeuilJour,
+} from "@/server/content-gen/alertes-budget";
 import { reserverPlafondJour } from "@/server/content-gen/queue/reports-et-reservation";
 import { portReservationJourReel } from "@/server/content-gen/queue/reservation-jour-io";
 import { sweepNeedsReviewSansFiche } from "@/server/content-gen/recovery/backlog-recovery";
@@ -805,15 +813,25 @@ async function processJobInterne(
   const portReservation = portReservationJourReel();
   let reservationJourPosee = false;
   if (!brouillonDejaPaye) {
+    const plafondJourEffectif = await plafondJourUsdEffectif(process.env);
     const verdictJour = await reserverPlafondJour(
       portReservation,
       contentGenJobId,
       PLAFOND_COUT_ARTICLE_USD,
-      await plafondJourUsdEffectif(process.env),
+      plafondJourEffectif,
     );
     if (verdictJour.reserve) {
       reservationJourPosee = true;
+      // C33 — efface la bannière « bloqué » (si elle était affichée), puis avertit à 80 % (une fois
+      // par jour) ; ne change jamais la décision.
+      void leverBlocageJour()
+        .then(() => signalerSeuilJour(plafondJourEffectif, () => depenseDuJourParisUsd()))
+        .catch(() => undefined);
     } else {
+      // C33 — dit tout de suite qu'un budget bloque (une alerte par jour et par budget).
+      await signalerBlocageJour(verdictJour.motif, plafondJourEffectif, () =>
+        depenseDuJourParisUsd(),
+      ).catch(() => undefined);
       await logStep(contentGenJobId, "validation", verdictJour.message, {
         issue: "plafond_jour",
         motif: verdictJour.motif,

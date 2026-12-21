@@ -11,6 +11,7 @@ const h = vi.hoisted(() => {
     ligne: null as null | Record<string, unknown>,
     fiche: null as null | Record<string, unknown>,
     apresLecture: null as null | (() => void),
+    depenseMois: 0,
   };
   const correspond = (w: Record<string, unknown>) => {
     const l = etat.ligne!;
@@ -84,10 +85,16 @@ const h = vi.hoisted(() => {
     reviewArticle: vi.fn<(...a: unknown[]) => unknown>(),
     queueAdd: vi.fn(async () => ({})),
     enqueuePublish: vi.fn(async (..._a: unknown[]) => undefined),
+    signalerBudget: vi.fn(async (..._a: unknown[]) => "envoye"),
+    leverBudget: vi.fn(async (..._a: unknown[]) => false),
   };
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
+vi.mock("@/server/content-gen/alertes-budget", () => ({
+  signalerBudget: (...a: unknown[]) => h.signalerBudget(...a),
+  leverBudget: (...a: unknown[]) => h.leverBudget(...a),
+}));
 vi.mock("bullmq", () => {
   class Worker {
     constructor(_n: string, proc: (job: unknown) => Promise<unknown>) {
@@ -113,10 +120,16 @@ vi.mock("@/server/content-gen/config-store", () => ({
   persistContentGenConfig: vi.fn(async () => undefined),
 }));
 vi.mock("@/server/actions/content-gen/_settings", () => ({
-  readContentGenConfig: async (cle: string, def: unknown) =>
-    cle === "quality_loop"
-      ? { ...(def as object), enabled: true, monthlyBudgetCapUsd: 1000, maxAttemptsAuto: 3 }
-      : def,
+  readContentGenConfig: async (cle: string, def: unknown) => {
+    if (cle === "quality_loop") {
+      return { ...(def as object), enabled: true, monthlyBudgetCapUsd: 1000, maxAttemptsAuto: 3 };
+    }
+    // C33 — dépense du mois de la boucle, réglable par test (0 par défaut).
+    if (cle === "quality_loop_month_spent" && h.etat.depenseMois > 0) {
+      return { usd: h.etat.depenseMois, month: (def as { month: string }).month };
+    }
+    return def;
+  },
 }));
 vi.mock("@/server/content-gen/shared/generation-log", () => ({
   logStep: vi.fn(async () => undefined),
@@ -165,6 +178,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.etat.fiche = null;
   h.etat.apresLecture = null;
+  h.etat.depenseMois = 0;
   h.etat.ligne = {
     id: "job-1",
     status: "quality_improving",
@@ -264,5 +278,33 @@ describe("garde humaine : verdict « publish »", () => {
     };
     await lancer();
     expect(h.etat.fiche!["status"]).toBe("approved");
+  });
+});
+
+describe("C33 — alerte de budget de la boucle qualité", () => {
+  it("plafond mensuel atteint : alerte appelée ET décision inchangée (needs_review)", async () => {
+    h.etat.depenseMois = 2000;
+    await lancer();
+    expect(h.signalerBudget).toHaveBeenCalledWith(
+      expect.objectContaining({
+        budget: "boucle_qualite_mois",
+        niveau: "bloque",
+        plafondUsd: 1000,
+      }),
+    );
+    expect(h.etat.ligne!["status"]).toBe("needs_review");
+  });
+
+  it("alerte qui rejette : même décision", async () => {
+    h.signalerBudget.mockRejectedValueOnce(new Error("HS"));
+    h.etat.depenseMois = 2000;
+    await lancer();
+    expect(h.etat.ligne!["status"]).toBe("needs_review");
+  });
+
+  it("sous le plafond : la bannière « bloqué » est levée, aucun blocage signalé", async () => {
+    await lancer();
+    expect(h.leverBudget).toHaveBeenCalledWith("boucle_qualite_mois");
+    expect(h.signalerBudget).not.toHaveBeenCalled();
   });
 });
