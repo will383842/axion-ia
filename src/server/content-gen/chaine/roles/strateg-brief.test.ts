@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { briefSchema } from "../../equipe/brief";
 import { CONSIGNE_EXEMPLES_RECENTS } from "./exemples-recents";
 import { CompteurCout, type AppelModele, type SourceLue } from "./commun";
+import { META_TITLE_RULE } from "../../shared/titre-unique";
 import { estBesoinPlan365, strategeBrief, type EntreeStrateg } from "./strateg-brief";
 
 const texte = (n: number) => Array.from({ length: n }, (_, i) => `mot${i}`).join(" ");
@@ -1026,5 +1027,61 @@ describe("strategeBrief (R2) : exemples récents du secteur (LOT 7)", () => {
     });
     expect(user.split("secteur-articles-recents").length).toBe(2);
     expect(user.split(CONSIGNE_EXEMPLES_RECENTS).length).toBe(2);
+  });
+});
+
+describe("strategeBrief : metaTitre (règle de titre unique)", () => {
+  it("le schéma accepte metaTitre (facultatif) et le SYSTEM porte META_TITLE_RULE", async () => {
+    const vus: Array<{ system: string; user: string }> = [];
+    const appel: AppelModele = async (req) => {
+      vus.push({ system: req.system, user: req.user });
+      return {
+        texte: JSON.stringify(sortie({ metaTitre: "Automatiser vos notes de frais sans saisie" })),
+        coutUsd: 0.3,
+        sources,
+      };
+    };
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.metaTitre).toBe("Automatiser vos notes de frais sans saisie");
+    }
+    expect(vus[0]!.system).toContain(META_TITLE_RULE);
+    expect(vus[0]!.system).toContain(
+      "le H1 est imposé par le plan ; tu rédiges seulement metaTitre",
+    );
+    // Sans metaTitre dans la réponse : le brief reste valide (champ facultatif).
+    const sans = await strategeBrief(entree(), appelant(), new CompteurCout());
+    expect(sans.verdict).toBe("brief_pret");
+    if (sans.verdict === "brief_pret") expect(sans.structure.metaTitre).toBeUndefined();
+  });
+
+  it("metaTitreImpose du plan : encadré en DONNÉES avec la consigne de le recopier", async () => {
+    const vus: string[] = [];
+    const appel: AppelModele = async (req) => {
+      vus.push(req.user);
+      return { texte: JSON.stringify(sortie()), coutUsd: 0.3, sources };
+    };
+    await strategeBrief(
+      entree({
+        besoin: {
+          question: QUESTION,
+          origine: "plan-editorial",
+          reference: "plan365:v1:C001",
+        },
+        contextePlan: {
+          angle: null,
+          longueurCible: null,
+          liensInternes: [],
+          sourcesOfficielles: [],
+          metaTitreImpose: "Automatiser vos notes de frais sans saisie",
+        },
+      }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(vus[0]).toContain("plan-meta-titre-impose");
+    expect(vus[0]).toContain("Automatiser vos notes de frais sans saisie");
+    expect(vus[0]).toContain("tel quel dans metaTitre");
   });
 });

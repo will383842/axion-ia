@@ -17,7 +17,6 @@ import type { SujetPlan365 } from "../../plan-365/types";
 import {
   appendSourcesSection,
   articlePageSeoDefaults,
-  clampTitle,
   qualityFromScores,
 } from "../../quality/article-quality";
 import { computeReadabilityFr } from "../../quality/readability";
@@ -27,6 +26,11 @@ import { apportsAConserver } from "../../porte-qualite/apports";
 import type { Besoin, ContenuARelire } from "../orchestrateur";
 import { hrefInterdit, type RoleChaine } from "../roles/commun";
 import { PREFIXE_REFERENCE_PLAN365, type ContextePlan365 } from "../roles/strateg-brief";
+import {
+  extraireUniteEntiere,
+  verifierMetaTitre,
+  type DefautMetaTitre,
+} from "../../shared/titre-unique";
 import { slugSeo } from "./slug-seo";
 
 /** Marqueur du fact-check Claude en aval : la chaîne ne le pose JAMAIS (conception § 3.5). */
@@ -73,6 +77,7 @@ export function contextePlanDepuisSujet(sujet: SujetPlan365): ContextePlan365 {
     liensInternes: liensInternesDuPlan(sujet),
     sourcesOfficielles: [...(sujet.sourcesOfficielles ?? [])],
     ...(sujet.motCle?.trim() ? { motCle: sujet.motCle.trim() } : {}),
+    ...(sujet.metaTitre?.trim() ? { metaTitreImpose: sujet.metaTitre.trim() } : {}),
   };
 }
 
@@ -168,26 +173,56 @@ function hoteDe(url: string): string {
 }
 
 /**
- * `metaTitle` tiré de la question du plan : 40 à 49 caractères (`META_LENGTH.metaTitle`). `clampTitle`
- * coupe sur le dernier mot, ce qui peut tomber sous 40 ; on cherche alors la dernière coupure sur un
- * espace entre 40 et 49, et à défaut on coupe net à 49.
+ * `metaTitle` tiré de la question du plan : la question ENTIÈRE, ou le préfixe exact qui précède
+ * « : », « — » ou « – », s'il fait de 38 à 45 caractères et passe `verifierMetaTitre`. Sinon `null` :
+ * on ne coupe JAMAIS (règle titre unique), la porte B11 retient alors l'article avec un motif lisible.
  */
-export function metaTitleDepuisQuestion(question: string): string {
-  const MIN = 40;
-  const MAX = 49;
-  const court = clampTitle(question, MAX);
-  if (court.length >= MIN || question.trim().length <= MAX) return court;
-  const t = question.trim();
-  const espace = t.slice(0, MAX + 1).lastIndexOf(" ");
-  const base = espace >= MIN ? t.slice(0, espace) : t.slice(0, MAX);
-  // Pas de retrait des deux-points ni des tirets ici : c'est ce qui ferait retomber sous 40.
-  return base.replace(/[\s,;]+$/u, "").trim();
+export function metaTitleDepuisQuestion(question: string): string | null {
+  return extraireUniteEntiere(question);
+}
+
+export type SourceMetaTitre = "csv" | "brief" | "question" | "aucune";
+
+/**
+ * Choix du metaTitle, dans l'ordre : celui du plan (CSV), celui du stratège (brief), l'unité entière
+ * de la question, sinon `null`. Un candidat sans défaut est retenu tel quel ; chaque candidat écarté
+ * est rendu dans `ecartes` (« meta_titre_ecarte:<source>:<défauts> ») pour le journal.
+ */
+export function choisirMetaTitre(e: {
+  impose?: string | null;
+  brief?: string | null;
+  question: string;
+  motCle: string;
+}): {
+  metaTitle: string | null;
+  source: SourceMetaTitre;
+  defauts: DefautMetaTitre[];
+  ecartes: string[];
+} {
+  const ecartes: string[] = [];
+  const defautsRetenus: DefautMetaTitre[] = [];
+  const essais: Array<[SourceMetaTitre, string | null | undefined]> = [
+    ["csv", e.impose],
+    ["brief", e.brief],
+  ];
+  for (const [source, brut] of essais) {
+    const mt = brut?.trim();
+    if (!mt) continue;
+    const defauts = verifierMetaTitre(mt, { motCle: e.motCle });
+    if (defauts.length === 0) return { metaTitle: mt, source, defauts: [], ecartes };
+    ecartes.push(`meta_titre_ecarte:${source}:${defauts.join(",")}`);
+    defautsRetenus.push(...defauts);
+  }
+  const depuisQuestion = metaTitleDepuisQuestion(e.question);
+  if (depuisQuestion)
+    return { metaTitle: depuisQuestion, source: "question", defauts: [], ecartes };
+  return { metaTitle: null, source: "aucune", defauts: [...new Set(defautsRetenus)], ecartes };
 }
 
 /**
  * Sortie du worker de génération pour un contenu que la chaîne a relu.
  *  - `title` = la question du plan (titre imposé), même si le H1 du brief diffère : l'écart est écrit
- *    au journal ; `slug` = `slugSeo(motCle)` ; `metaTitle` borné à 49 caractères ;
+ *    au journal ; `slug` = `slugSeo(motCle)` ; `metaTitle` rédigé, de 38 à 45 caractères, jamais coupé (`""` si aucun candidat : B11 retient) ;
  *  - HTML assaini (`sanitizeContentGenHtmlSansH1`), liens interdits retirés, section Sources posée
  *    d'après les faits du dossier ; scores par les mêmes fonctions que le dépôt ;
  *  - ne pose JAMAIS `factCheckClaudePasse` : ce marqueur reste réservé au fact-check Claude, en
@@ -205,7 +240,15 @@ export function sortieDepuisContenu(
   }
 
   const slug = slugSeo(sujet.motCle);
-  const metaTitle = metaTitleDepuisQuestion(titre);
+  const choix = choisirMetaTitre({
+    impose: sujet.metaTitre,
+    brief: contenu.metaTitre,
+    question: titre,
+    motCle: sujet.motCle,
+  });
+  journal.push(...choix.ecartes);
+  // `null` : aucun candidat sans défaut. On ne coupe pas ; B11 retient (« metaTitle à rédiger »).
+  const metaTitle = choix.metaTitle ?? "";
 
   // B07 : l'assainissement retire les commentaires, donc les marqueurs d'apport. On relève les
   // apports AVANT, on les assainit un à un, et on les garde dans la sortie (jamais dans le HTML).

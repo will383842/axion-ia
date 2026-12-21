@@ -69,7 +69,7 @@ function dernierMot(t: string): string {
 
 export function verifierMetaTitre(
   mt: string | null | undefined,
-  opts?: { motCle?: string | null },
+  opts?: { motCle?: string | null | undefined },
 ): DefautMetaTitre[] {
   const t = (mt ?? "").trim();
   if (!t) return ["vide"];
@@ -142,7 +142,7 @@ const LIBELLE_DEFAUT_META: Record<DefautMetaTitre, string> = {
  */
 export function decrireDefautsTitres(
   plan: { title?: string | null; metaTitle?: string | null },
-  opts?: { motCle?: string | null; h1Impose?: boolean },
+  opts?: { motCle?: string | null | undefined; h1Impose?: boolean | undefined },
 ): string[] {
   const out: string[] = [];
   if (!opts?.h1Impose) {

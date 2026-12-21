@@ -250,10 +250,11 @@ describe("sortieDepuisContenu", () => {
     expect(egal.chaine.journal).not.toContain("titre_du_brief_remplace_par_la_question_du_plan");
   });
 
-  it("slug = slugSeo(motCle) ; metaTitle d'au plus 49 caractères", () => {
+  it("slug = slugSeo(motCle) ; metaTitle : jamais coupé (null → vide, ou unité entière de 38 à 45)", () => {
     const r = sortieDepuisContenu(contenu(), sujet());
     expect(r.slug).toBe("automatiser-notes-frais");
-    expect(r.metaTitle.length).toBeLessThanOrEqual(49);
+    // La question de 61 caractères n'a ni unité entière ni séparateur : rien n'est coupé.
+    expect(r.metaTitle).toBe("");
     const long = sortieDepuisContenu(
       contenu(),
       sujet({
@@ -261,8 +262,38 @@ describe("sortieDepuisContenu", () => {
           "Un titre imposé par le plan, beaucoup trop long pour tenir dans la balise title ?",
       }),
     );
-    expect(long.metaTitle.length).toBeLessThanOrEqual(49);
+    expect(long.metaTitle).toBe("");
     expect(long.title.length).toBeGreaterThan(49);
+    const entiere = "Automatiser vos notes de frais sans erreur";
+    const unite = sortieDepuisContenu(
+      contenu(),
+      sujet({ question: `${entiere} : le guide complet du dirigeant de PME` }),
+    );
+    expect(unite.metaTitle).toBe(entiere);
+  });
+
+  it("un metaTitre valide du brief est retenu", () => {
+    const mt = "Automatiser vos notes de frais sans saisie";
+    const r = sortieDepuisContenu(contenu({ metaTitre: mt }), sujet());
+    expect(r.metaTitle).toBe(mt);
+    expect(r.chaine.journal.some((l) => l.startsWith("meta_titre_ecarte"))).toBe(false);
+  });
+
+  it("un metaTitre de 47 caractères est écarté et journalisé, sans coupe", () => {
+    const trop = "Automatiser vos notes de frais sans saisie manu";
+    expect(trop).toHaveLength(47);
+    const r = sortieDepuisContenu(contenu({ metaTitre: trop }), sujet());
+    expect(r.metaTitle).toBe("");
+    expect(r.chaine.journal.some((l) => l.startsWith("meta_titre_ecarte:brief"))).toBe(true);
+  });
+
+  it("le metaTitre du CSV prime sur celui du brief", () => {
+    const csv = "Automatiser les notes de frais en 3 étapes";
+    const r = sortieDepuisContenu(
+      contenu({ metaTitre: "Automatiser vos notes de frais sans saisie" }),
+      sujet({ metaTitre: csv }),
+    );
+    expect(r.metaTitle).toBe(csv);
   });
 
   it("HTML assaini, aucun lien /appel ni Calendly, texte des liens retirés conservé", () => {

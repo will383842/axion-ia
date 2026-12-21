@@ -114,6 +114,8 @@ export interface EvenementJournal {
 export interface ContenuARelire {
   readonly contenuId: string;
   readonly titre: string;
+  /** metaTitre rédigé par le stratège (38-45, sans la marque) ; absent = repli sur la question. */
+  readonly metaTitre?: string;
   readonly metaDescription: string;
   readonly article: ArticleRedige;
   readonly faits: ReadonlyArray<FaitSource>;
@@ -864,6 +866,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           const contenu: ContenuARelire = {
             contenuId: besoin.contenuId,
             titre: structure.h1,
+            ...(structure.metaTitre ? { metaTitre: structure.metaTitre } : {}),
             metaDescription: entreePorte.metaDescription,
             article,
             faits,
