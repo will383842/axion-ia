@@ -46,13 +46,8 @@ import {
   libelleDeclaration,
   libererIntentionReelle,
 } from "@/server/content-gen/porte-qualite-contexte-reel-io";
-import {
-  completerSortiePourPorte,
-  estArticleDeBlog,
-  bornerMetaDescription,
-  garantirLiensInternes,
-  motClePourPorte,
-} from "@/server/content-gen/porte-qualite/preparer-sortie";
+import { preparerSortiePourPorte } from "@/server/content-gen/porte-qualite/a-blanc";
+import { motClePourPorte } from "@/server/content-gen/porte-qualite/preparer-sortie";
 import { getCatalogue } from "@/server/content-gen/links/internal-link-catalog";
 import { appliquerSeoAvantPublication } from "@/server/content-gen/quality/seo-avant-publication-io";
 import { appliquerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication-io";
@@ -801,14 +796,16 @@ async function executePublishPipeline(
     if (process.env.CONTENT_PORTE_QUALITE === "true") {
       const entreeJob = cgJob.inputPayload as Record<string, unknown> | null;
       // Textes écrits avant la garantie des liens internes à la génération : complétés ici, dans
-      // `output`, pour que le texte jugé par la porte soit exactement le texte publié.
-      if (estArticleDeBlog(cgJob.contentType) && typeof output.bodyHtml === "string") {
-        output.bodyHtml = garantirLiensInternes(output.bodyHtml, getCatalogue());
+      // `output`, pour que le texte jugé par la porte soit exactement le texte publié. Le module pur
+      // `a-blanc` fait la même préparation pour l'écran d'approbation ; ici on réassigne le résultat.
+      const prepare = preparerSortiePourPorte(cgJob.contentType, output, entreeJob, getCatalogue());
+      if (typeof prepare.retouchee.bodyHtml === "string") {
+        output.bodyHtml = prepare.retouchee.bodyHtml;
       }
-      if (estArticleDeBlog(cgJob.contentType) && typeof output.metaDescription === "string") {
-        output.metaDescription = bornerMetaDescription(output.metaDescription);
+      if (typeof prepare.retouchee.metaDescription === "string") {
+        output.metaDescription = prepare.retouchee.metaDescription;
       }
-      sortiePorte = completerSortiePourPorte(output, entreeJob);
+      sortiePorte = prepare.jugee;
       const motClePorte = motClePourPorte(output, entreeJob);
       if (motClePorte) {
         const declaration = await declarerIntentionReelle(cgJob.id, motClePorte);

@@ -404,3 +404,56 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
     expect(codes()).toContain("relecture_humaine_obligatoire");
   });
 });
+
+// ─── Le texte publié est le texte jugé (porte « à blanc », lot A) ─────────────────────────────
+
+describe("content-publish-worker — texte publié = texte jugé", () => {
+  const appliquerMock = vi.fn();
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-02T09:00:00.000Z"));
+    reviewFindMock.mockReset();
+    cgUpdateMock.mockClear();
+    rqUpdateMock.mockClear();
+    readConfigMock.mockReset();
+    readConfigMock.mockImplementation(async (_k: string, def: unknown) => def);
+    redisIncrMock.mockResolvedValue(1);
+    process.env.MAX_PUBLISH_PER_DAY = "30";
+    process.env.CONTENT_PORTE_QUALITE = "true";
+    appliquerMock.mockReset();
+    appliquerMock.mockResolvedValue({
+      action: "retenir",
+      code: "porte_a_corriger:B07",
+      raison: "r",
+    });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.doUnmock("@/server/content-gen/porte-qualite-point-final-io");
+    delete process.env.CONTENT_PORTE_QUALITE;
+  });
+
+  it("le corps retouché (paragraphe « Pour aller plus loin ») est réassigné dans la sortie ET jugé", async () => {
+    const r = review("will");
+    r.job.contentType = "blog_from_rss";
+    r.job.outputJsonRaw = {
+      title: "Titre",
+      slug: "titre",
+      bodyHtml: "<p>Un texte sans aucun lien interne.</p>",
+      metaDescription: "Une méta.",
+    } as never;
+    reviewFindMock.mockResolvedValue(r);
+    vi.resetModules();
+    vi.doMock("@/server/content-gen/porte-qualite-point-final-io", () => ({
+      appliquerPointFinalPorte: appliquerMock,
+    }));
+    await (await getProcessor())(JOB).catch(() => undefined);
+
+    expect(appliquerMock).toHaveBeenCalledTimes(1);
+    const jugee = appliquerMock.mock.calls[0]![2] as { bodyHtml: string };
+    const publiee = r.job.outputJsonRaw as unknown as { bodyHtml: string };
+    expect(jugee.bodyHtml).toContain("Pour aller plus loin");
+    expect(publiee.bodyHtml).toBe(jugee.bodyHtml);
+  });
+});
