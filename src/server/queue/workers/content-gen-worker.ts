@@ -222,7 +222,7 @@ import {
   garantirLiensInternes,
   reponseDirecteTropLongue,
 } from "@/server/content-gen/porte-qualite/preparer-sortie";
-import { reparerForme } from "@/server/content-gen/quality/reparer-forme";
+import { reparerFormeSansRisque } from "@/server/content-gen/quality/reparer-forme";
 import { getCatalogue } from "@/server/content-gen/links/internal-link-catalog";
 // Fix 2026-08-15 (audit e2e, C2) — politique de retries partagée pour les files
 // créées à la volée (sans elle : attempts=1, un throw kill-switch tuait le job).
@@ -2189,8 +2189,16 @@ async function processJobInterne(
       // C40 : la forme se corrige seule juste avant la porte (metaTitle, méta, réponse sous le H1).
       // Texte déjà présent seulement ; le fond reste jugé tel quel. Jamais sur un texte corrigé à la main.
       if (estArticleDeBlog(contentType) && !corrigeParHumain) {
-        const forme = reparerForme(output as unknown as Record<string, unknown>, { contentType });
-        if (forme.reparations.length > 0) {
+        const forme = reparerFormeSansRisque(output as unknown as Record<string, unknown>, {
+          contentType,
+        });
+        if (forme.erreur !== undefined) {
+          await logStep(
+            contentGenJobId,
+            "intent_enforcement",
+            `Réparation de forme ignorée (erreur) : ${forme.erreur}`,
+          ).catch(() => undefined);
+        } else if (forme.reparations.length > 0) {
           output = forme.sortie as unknown as typeof output;
           await logStep(
             contentGenJobId,

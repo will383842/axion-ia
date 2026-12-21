@@ -146,6 +146,24 @@ export interface CorrectionARelire extends Correction {
 /** Brief validé par R2 (verdict `brief_pret`) : ce qu'un point de reprise relit et réécrit. */
 export type BriefPret = Extract<ResultatStrateg, { readonly verdict: "brief_pret" }>;
 
+/** Ce que le port de réparation de forme reçoit (texte déjà écrit, rien d'autre). */
+export interface EntreeReparation {
+  readonly titre: string;
+  readonly motCle: string;
+  readonly metaTitre?: string;
+  readonly metaTitreImpose?: string;
+  readonly metaDescription: string;
+  readonly article: ArticleRedige;
+}
+
+export interface ResultatReparationPorte {
+  readonly article: ArticleRedige;
+  readonly metaDescription: string;
+  readonly metaTitre?: string;
+  /** Un code court par geste posé ; vide = rien n'a changé. */
+  readonly reparations: ReadonlyArray<string>;
+}
+
 export interface PortsChaine {
   readonly appel: AppelModele;
   /** Consignes éditoriales (LOT 2), lues à chaque contenu par l'appelant ; absent = prompts inchangés. */
@@ -172,6 +190,12 @@ export interface PortsChaine {
   readonly testerLien: (url: string) => Promise<ResultatLien>;
   /** Appel à la porte qualité ; une exception est traitée comme une erreur (échec fermé). */
   readonly appelerPorte: (entree: EntreePorte) => Promise<ResultatAppelPorte>;
+  /**
+   * C40, FACULTATIF : corrige la FORME de l'article (metaTitre, méta-description, réponse directe)
+   * JUSTE AVANT la porte, sur du texte déjà présent. Le texte rendu est celui que la porte juge ET
+   * celui qui sera déposé. Une exception laisse l'article inchangé (noté au journal).
+   */
+  readonly reparerAvantPorte?: (entree: EntreeReparation) => ResultatReparationPorte;
   /** Écrit un refus (table `ContenuRefus`) : un seul mécanisme pour la chaîne et la porte. */
   readonly enregistrerRefus: (ligne: LigneRefusChaine) => Promise<void>;
   readonly journaliser: (evenement: EvenementJournal) => Promise<void>;
@@ -885,14 +909,50 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
 
       // ── porte (échec fermé) ───────────────────────────────────────────
       await aller("porte");
+      // C40 : la forme est réparée JUSTE AVANT la porte ; la porte juge, et le dépôt garde,
+      // exactement ce texte. En cas d'erreur : article inchangé, étape notée, rien n'est perdu.
+      let metaTitreFinal: string | undefined = structure.metaTitre || undefined;
+      let metaDescriptionFinale = metaDescriptionDepuis(article.directAnswer);
+      if (ports.reparerAvantPorte !== undefined) {
+        try {
+          const rep = ports.reparerAvantPorte({
+            titre: structure.h1,
+            motCle: brief.brief.motCle,
+            ...(metaTitreFinal ? { metaTitre: metaTitreFinal } : {}),
+            ...(besoin.strateg.contextePlan?.metaTitreImpose
+              ? { metaTitreImpose: besoin.strateg.contextePlan.metaTitreImpose }
+              : {}),
+            metaDescription: metaDescriptionFinale,
+            article,
+          });
+          if (rep.reparations.length > 0) {
+            // La méta-description est tirée de la réponse directe : si celle-ci vient d'être
+            // posée, on la retire du texte réparé (même règle qu'avant la porte).
+            metaDescriptionFinale =
+              rep.article.directAnswer !== article.directAnswer
+                ? metaDescriptionDepuis(rep.article.directAnswer)
+                : rep.metaDescription;
+            article = rep.article;
+            articleCourant = article;
+            metaTitreFinal = rep.metaTitre || undefined;
+            await journal("porte", `forme réparée avant la porte : ${rep.reparations.join(", ")}`);
+          }
+        } catch (e) {
+          if (estAnnulationJob(e)) throw e;
+          await journal(
+            "porte",
+            `réparation de forme ignorée (erreur) : ${e instanceof Error ? e.message.slice(0, 160) : "erreur"}`,
+          ).catch(() => undefined);
+        }
+      }
       const entreePorte: EntreePorte = {
         contenuId: besoin.contenuId,
         titre: structure.h1,
         ...(besoin.strateg.contextePlan?.metaTitreImpose
           ? { metaTitreImpose: besoin.strateg.contextePlan.metaTitreImpose }
           : {}),
-        ...(structure.metaTitre ? { metaTitreBrief: structure.metaTitre } : {}),
-        metaDescription: metaDescriptionDepuis(article.directAnswer),
+        ...(metaTitreFinal ? { metaTitreBrief: metaTitreFinal } : {}),
+        metaDescription: metaDescriptionFinale,
         ...(pointCleDepuis(article.directAnswer)
           ? { pointCle: pointCleDepuis(article.directAnswer) as string }
           : {}),
@@ -982,7 +1042,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         const contenu: ContenuARelire = {
           contenuId: besoin.contenuId,
           titre: structure.h1,
-          ...(structure.metaTitre ? { metaTitre: structure.metaTitre } : {}),
+          ...(metaTitreFinal ? { metaTitre: metaTitreFinal } : {}),
           metaDescription: entreePorte.metaDescription,
           article,
           faits,

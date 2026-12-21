@@ -3,7 +3,7 @@ import { evaluerTexteABlanc } from "../../porte-qualite/a-blanc";
 import { compterMots, nettoyer, texteDe } from "../../porte-qualite/html";
 import { REGLAGES_PAR_DEFAUT } from "../../porte-qualite/reglages";
 import { corpsValide, mots, REPONSE_DIRECTE } from "../../porte-qualite/__tests__/fixtures";
-import { reparerForme } from "../reparer-forme";
+import { reparerForme, reparerFormeSansRisque } from "../reparer-forme";
 
 const TITRE = "Automatiser ses factures avec l'IA en PME : méthode en 5 étapes";
 const META =
@@ -102,5 +102,20 @@ describe("reparerForme (C40)", () => {
     });
     expect(echecs.map((e) => e.id)).toContain("B07");
     expect(String(r.sortie.bodyHtml)).not.toMatch(/apport/i);
+  });
+
+  it("sans risque : une erreur rend la sortie inchangée et le motif, jamais d'exception", () => {
+    const piege = Object.defineProperty({ title: TITRE }, "bodyHtml", {
+      enumerable: true,
+      get() {
+        throw new Error("boum");
+      },
+    }) as Record<string, unknown>;
+    const r = reparerFormeSansRisque(piege, { contentType: "blog_article" });
+    expect(r.sortie).toBe(piege);
+    expect(r.reparations).toEqual([]);
+    expect(r.erreur).toBe("boum");
+    const s = sortie();
+    expect(reparerFormeSansRisque(s, { contentType: "blog_article" }).erreur).toBeUndefined();
   });
 });

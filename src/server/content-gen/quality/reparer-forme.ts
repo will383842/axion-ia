@@ -199,3 +199,22 @@ export function reparerForme(
 
   return reparations.length === 0 ? { sortie, reparations } : { sortie: courant, reparations };
 }
+
+/**
+ * Même réparation, mais jamais bloquante : une erreur rend la sortie INCHANGÉE et le motif, que
+ * l'appelant note au journal. Un article déjà payé ne se perd pas pour une retouche de forme.
+ */
+export function reparerFormeSansRisque(
+  sortie: Record<string, unknown>,
+  options: { readonly contentType?: string; readonly reglages?: ReglagesPorte } = {},
+): ResultatReparation & { readonly erreur?: string } {
+  try {
+    return reparerForme(sortie, options);
+  } catch (e) {
+    return {
+      sortie,
+      reparations: [],
+      erreur: e instanceof Error ? e.message.slice(0, 200) : "erreur",
+    };
+  }
+}
