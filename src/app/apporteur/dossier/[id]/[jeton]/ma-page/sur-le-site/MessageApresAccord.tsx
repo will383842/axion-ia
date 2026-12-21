@@ -8,7 +8,7 @@
 import { TEXTES_SUR_LE_SITE as T } from "./textes";
 
 const LIEN =
-  "text-terracotta-deep inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4";
+  "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
 
 export function MessageApresAccord({ ok, slug }: { ok: string; slug: string | null }) {
   if (ok !== "1" && ok !== "2") return null;

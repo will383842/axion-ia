@@ -261,6 +261,26 @@ describe("accueil simplifié (fiches allumées)", () => {
     expect(texte(html)).not.toContain("avenant");
   });
 
+  it("accueil d'avant (interrupteur éteint) : l'encart vient après les alertes et avant « Une entreprise à nous présenter ? »", async () => {
+    delete process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED;
+    h.surLeSite = true;
+    h.vigilance = true;
+    const html = await rendre();
+    const encart = html.indexOf('data-encart="sur-le-site"');
+    const alerte = html.indexOf("data-a-faire");
+    const heros = html.indexOf("Une entreprise à nous présenter ?");
+    expect(encart).toBeGreaterThan(-1);
+    expect(heros).toBeGreaterThan(-1);
+    if (alerte > -1) expect(encart).toBeGreaterThan(alerte);
+    expect(encart).toBeLessThan(heros);
+    expect(html.split('data-encart="sur-le-site"')).toHaveLength(2);
+  });
+
+  it("accueil d'avant : accord non proposable, aucun encart", async () => {
+    delete process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED;
+    expect(await rendre()).not.toContain('data-encart="sur-le-site"');
+  });
+
   it("interrupteur éteint : l'accueil d'avant (vignettes, « Dernières nouvelles »)", async () => {
     delete process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED;
     const t = texte(await rendre());

@@ -20,6 +20,13 @@ describe("MessageApresAccord", () => {
     const { container } = render(<MessageApresAccord ok="1" slug={null} />);
     expect(container.textContent).not.toContain("est en ligne");
   });
+  it("le lien a le même contour de focus visible que les autres liens", () => {
+    const { container } = render(<MessageApresAccord ok="1" slug="lea-lyon" />);
+    const classes = container.querySelector("a")!.className;
+    expect(classes).toContain("focus-visible:outline-2");
+    expect(classes).toContain("focus-visible:outline-offset-2");
+    expect(classes).toContain("focus-visible:outline-terracotta");
+  });
   it("sans résultat : rien", () => {
     const { container } = render(<MessageApresAccord ok="" slug={null} />);
     expect(container.textContent).toBe("");
