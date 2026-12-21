@@ -206,6 +206,64 @@ describe("lot porte : un bon article n'est plus abandonné", () => {
     expect(refus).toEqual([]);
   });
 
+  it("C37c : longueur puis réécriture illisible = a_relire avec l'article d'avant, jamais abandon", async () => {
+    vi.mocked(redigerArticle).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [longueurHors],
+    } as never);
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "illisible",
+      raison: "Réécriture illisible (tronquée)",
+    } as never);
+    const { p, refus } = ports();
+    const r = await lancerContenu(besoin, p);
+    expect(r).toMatchObject({ issue: "a_relire" });
+    expect(r.issue === "a_relire" && r.contenu.correctionsARelire).toEqual([
+      expect.objectContaining({ probleme: "longueur_hors_fourchette" }),
+    ]);
+    expect(r.issue === "a_relire" && r.contenu.article.bodyHtml).toBe(bodyHtml);
+    expect(refus).toEqual([]);
+  });
+
+  it("C37c : longueur puis réécriture qui ajoute un chiffre non sourcé = a_relire avec l'article d'avant", async () => {
+    vi.mocked(redigerArticle).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [longueurHors],
+    } as never);
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article: { ...article, bodyHtml: "<h2>Autre</h2><p>Gagnez 87 % de temps.</p>" },
+      problemes: [{ section: 0, probleme: "chiffre_sans_source", attendu: "Retirer" }],
+    } as never);
+    const { p, refus } = ports();
+    const r = await lancerContenu(besoin, p);
+    expect(r).toMatchObject({ issue: "a_relire" });
+    expect(r.issue === "a_relire" && r.contenu.article.bodyHtml).not.toContain("87 %");
+    expect(r.issue === "a_relire" && r.contenu.correctionsARelire).toEqual([
+      expect.objectContaining({ probleme: "longueur_hors_fourchette" }),
+    ]);
+    expect(refus).toEqual([]);
+  });
+
+  it("C37c : un défaut grave d'origine garde le refus même si la réécriture est illisible", async () => {
+    vi.mocked(redigerArticle).mockResolvedValue({
+      verdict: "redige",
+      article,
+      problemes: [
+        longueurHors,
+        { section: 0, probleme: "chiffre_sans_source", attendu: "Retirer" },
+      ],
+    } as never);
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "illisible",
+      raison: "Réécriture illisible",
+    } as never);
+    const { p } = ports();
+    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "abandonne", code: "autre" });
+  });
+
   it("C37b : une règle de marque GRAVE (autre que cta_multiple) reste un défaut grave, jamais relâché", async () => {
     vi.mocked(redigerArticle).mockResolvedValue({
       verdict: "redige",

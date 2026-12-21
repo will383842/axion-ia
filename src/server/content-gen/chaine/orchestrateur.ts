@@ -36,6 +36,7 @@ import {
   PlafondAtteintError,
   peutSeReecrire,
   trierCorrections,
+  estCorrectionGrave,
   type AppelModele,
   type Correction,
   type RoleChaine,
@@ -695,6 +696,24 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         );
         const passeSeo = seoPasseEnCours;
         seoPasseEnCours = false;
+        // C37c : une réécriture déclenchée UNIQUEMENT par des défauts non graves qui échoue (illisible, ou
+        // un défaut GRAVE nouveau) garde l'article d'avant ; ces défauts vont en relecture humaine.
+        const echecSansGrave = reecritureSansGraveEnEchec(r, aCorriger, demandeur);
+        if (echecSansGrave && !(passeSeo && seoRepli !== null)) {
+          for (const c of aCorriger) {
+            if (!avertissements.some((a) => a.section === c.section && a.probleme === c.probleme)) {
+              avertissements.push({ ...c, demandeePar: demandeur });
+            }
+          }
+          await journal(
+            etat,
+            `avertissement (relecture humaine, article d'avant gardé) : ${aCorriger.map((c) => c.probleme).join(", ")}`,
+          );
+          aCorriger = [];
+          if (demandeur === "expert") sautCritique = true;
+          else if (demandeur !== "redacteur") auPorte = true;
+          continue;
+        }
         if (r.verdict !== "redige") {
           if (passeSeo && seoRepli !== null) {
             await reculerSeo("réécriture en échec");
@@ -1352,12 +1371,22 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           ports.appel,
           compteur,
         );
-        if (r.verdict !== "redige")
-          throw new Abandon("autre", r.raison, "redacteur", false, r.diagnostic);
-        article = r.article;
-        aCorriger = r.problemes;
-        demandeur = "redacteur";
-        if (aCorriger.length > 0) continue;
+        if (reecritureSansGraveEnEchec(r, aCorriger, demandeur)) {
+          // C37c : article d'avant gardé, défauts non graves listés pour la relecture humaine.
+          for (const c of aCorriger) {
+            if (!signalees.some((x) => x.section === c.section && x.probleme === c.probleme)) {
+              signalees.push({ ...c, demandeePar: demandeur });
+            }
+          }
+          aCorriger = [];
+        } else {
+          if (r.verdict !== "redige")
+            throw new Abandon("autre", r.raison, "redacteur", false, r.diagnostic);
+          article = r.article;
+          aCorriger = r.problemes;
+          demandeur = "redacteur";
+          if (aCorriger.length > 0) continue;
+        }
       }
 
       // critique (R5)
@@ -1651,4 +1680,22 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       coutUsd: total(),
     };
   }
+}
+
+/**
+ * C37c : la réécriture ciblée d'une correction qui n'avait QUE des défauts non graves a échoué
+ * (illisible) ou a fait apparaître un défaut GRAVE absent de l'article d'avant. On garde alors
+ * l'article d'avant. Un défaut grave déjà présent avant la réécriture garde le refus.
+ */
+function reecritureSansGraveEnEchec(
+  r: Awaited<ReturnType<typeof reecrireSections>>,
+  avant: ReadonlyArray<Correction>,
+  demandeur: string,
+): boolean {
+  if (avant.length === 0 || avant.some((c) => estCorrectionGrave(c, demandeur))) return false;
+  if (r.verdict !== "redige") return true;
+  const existants = new Set(avant.map((c) => `${String(c.section)}:${c.probleme}`));
+  return r.problemes.some(
+    (c) => estCorrectionGrave(c) && !existants.has(`${String(c.section)}:${c.probleme}`),
+  );
 }

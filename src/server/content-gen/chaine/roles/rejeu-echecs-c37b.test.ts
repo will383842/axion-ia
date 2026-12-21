@@ -335,7 +335,17 @@ describe("C37b : JSON TRONQUÉ (stop_reason max_tokens ou accolade jamais fermé
     const coupeAbandon = `{"verdict": "pas_d_angle", "raison": "Aucun angle que`;
     const { appel } = faux([coupeAbandon, bon()], ["max_tokens"]);
     const r = await strategeBrief(entree(), appel, new CompteurCout());
-    expect(r.verdict).not.toBe("brief_pret");
+    expect(r.verdict).toBe("illisible");
+    if (r.verdict === "illisible") expect(r.raison).toMatch(/illisible/i);
+  });
+
+  it("C37c : un objet COMPLET mais hors schéma n'est pas « tronqué » : correction normale, sans « PLUS COURTE »", async () => {
+    const horsSchema = { ...bon(), intention: "bizarre" };
+    const { appel, requetes } = faux([horsSchema, bon()], ["max_tokens", "end_turn"]);
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(requetes).toHaveLength(2);
+    expect(requetes[1]!.system).not.toMatch(/PLUS COURTE/);
+    expect(r.verdict).toBe("brief_pret");
   });
 
   it("aucune accolade du tout (réponse vide ou prose) : rien à réparer, pas de relance payée", async () => {

@@ -474,8 +474,9 @@ function champsBruts(texte: string, champs: ReadonlyArray<string>): Map<string, 
 
 /** Réponse coupée : arrêt `max_tokens`, ou une accolade ouverte qui ne se ferme jamais. */
 function estReponseTronquee(reponse: ReponseModele): boolean {
-  if (reponse.arret === "max_tokens") return reponse.texte.includes("{");
-  return reponse.texte.includes("{") && extraireObjet(reponse.texte) === null;
+  // Un objet complet (même hors schéma) n'est pas tronqué : la correction normale suffit.
+  if (!reponse.texte.includes("{")) return false;
+  return extraireObjet(reponse.texte) === null;
 }
 
 export interface OptionsCorrectionJson extends OptionsLecture {

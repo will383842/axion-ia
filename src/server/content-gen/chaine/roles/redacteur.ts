@@ -500,13 +500,46 @@ export async function reecrireSections(
   // C37b : une correction globale réécrivable (longueur, appel à l'action multiple) est ramenée aux
   // sections du corps concernées : toutes pour la longueur ; celles qui portent un appel à l'action
   // (à défaut toutes) pour l'appel multiple. Le code reste juge : le texte réécrit repasse l'analyse.
+  let toutesVisees = false;
+  let reecritureImpossible = false;
   const corrections = correctionsDemandees.flatMap((c): Correction[] => {
     if (!estGlobaleReecrivable(c)) return [c];
     const toutes = sections.map((_, i) => i);
+    if (c.probleme === "longueur_hors_fourchette") {
+      // Objectif à la mesure de chaque section : l'écart de l'article divisé par le nombre de sections.
+      const m = /Entre (\d+) et (\d+) mots \(actuel : (\d+)\)/.exec(c.attendu);
+      if (!m || toutes.length === 0) return [c];
+      const min = Number(m[1]);
+      const max = Number(m[2]);
+      const actuel = Number(m[3]);
+      const ecart = actuel < min ? min - actuel : actuel - max;
+      const parSection = Math.max(1, Math.round(ecart / toutes.length));
+      toutesVisees = true;
+      return toutes.map((i) => ({
+        ...c,
+        section: i,
+        attendu:
+          actuel < min
+            ? `ajouter environ ${parSection} mots à cette section (ni plus, ni moins ; ne pas étoffer le reste)`
+            : `retirer environ ${parSection} mots de cette section (ni plus, ni moins)`,
+      }));
+    }
+    // Appel à l'action en trop : seules les sections du corps qui en portent un sont réécrites.
     const avecAppel = toutes.filter((i) => compterAppelsAction(sections[i]!) > 0);
-    const visees = c.probleme === "regle_de_marque" && avecAppel.length > 0 ? avecAppel : toutes;
-    return visees.map((i) => ({ ...c, section: i }));
+    if (avecAppel.length > 0) return avecAppel.map((i) => ({ ...c, section: i }));
+    // L'appel est dans la réponse directe, l'introduction ou la FAQ : on vise directAnswer ou la FAQ,
+    // sinon rien n'est réécrit (relecture humaine).
+    if (compterAppelsAction(article.directAnswer) > 0) return [{ ...c, section: "directAnswer" }];
+    if (article.faq.some((f) => compterAppelsAction(f.answer) > 0))
+      return [{ ...c, section: "faq" }];
+    reecritureImpossible = true;
+    return [];
   });
+  if (reecritureImpossible && corrections.length === 0)
+    return {
+      verdict: "illisible",
+      raison: "Appel à l'action hors des sections du corps : relecture humaine",
+    };
   const cibles = new Set(
     corrections.map((c) => c.section).filter((s): s is number => typeof s === "number"),
   );
@@ -534,7 +567,7 @@ export async function reecrireSections(
       encadrerDonnees("sections-a-reecrire", aReecrire),
       encadrerDonnees("autres-corrections", autres),
     ].join("\n\n"),
-    maxTokens: MAX_TOKENS_REECRITURE,
+    maxTokens: toutesVisees ? MAX_TOKENS_REDACTION : MAX_TOKENS_REECRITURE,
   });
   const lu = await lireJsonAvecUneCorrection(
     appel,
@@ -542,7 +575,7 @@ export async function reecrireSections(
     "redacteur",
     reponse,
     sortieReecritureSchema,
-    MAX_TOKENS_REECRITURE,
+    toutesVisees ? MAX_TOKENS_REDACTION : MAX_TOKENS_REECRITURE,
     { tableauxIntacts: ["faq"] },
   );
   if (!lu.ok)

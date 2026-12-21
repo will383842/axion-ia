@@ -468,7 +468,93 @@ describe("réécriture ciblée", () => {
     expect(r.verdict).toBe("redige");
     for (const i of [0, 1, 2, 3])
       expect(user).toContain(`Section ${i}\nProblème(s) : longueur_hors_fourchette`);
-    expect(user).toContain("Entre 400 et 1200 mots");
+    // C37c : objectif à la mesure de la section (écart 100 mots / 4 sections), jamais la fourchette entière.
+    expect(user).toContain("ajouter environ 25 mots à cette section");
+    expect(user).not.toContain("Entre 400 et 1200 mots");
+  });
+
+  it("C37c : longueur trop haute = « retirer environ N mots » par section ; toutes visées = plafond de la rédaction", async () => {
+    let user = "";
+    let plafond = 0;
+    const appel: AppelModele = async (r) => {
+      user = r.user;
+      plafond = r.maxTokens ?? 0;
+      return { texte: JSON.stringify({ sections: [] }), coutUsd: 0.1 };
+    };
+    await reecrireSections(
+      entree(),
+      { directAnswer: direct, bodyHtml: corpsValide(), faq: [], h1DansSortieBrute: false },
+      [
+        {
+          section: "global",
+          probleme: "longueur_hors_fourchette",
+          attendu: "Entre 400 et 1200 mots (actuel : 1280)",
+        },
+      ],
+      appel,
+      new CompteurCout(),
+    );
+    expect(user).toContain("retirer environ 20 mots de cette section");
+    expect(plafond).toBe(9000);
+  });
+
+  it("C37c : appel à l'action en trop dans la réponse directe : on vise directAnswer, pas toutes les sections", async () => {
+    let user = "";
+    let plafond = 0;
+    const appel: AppelModele = async (r) => {
+      user = r.user;
+      plafond = r.maxTokens ?? 0;
+      return { texte: JSON.stringify({ sections: [], directAnswer: direct }), coutUsd: 0.1 };
+    };
+    await reecrireSections(
+      entree(),
+      {
+        directAnswer: `${direct} <a href="/fr/contact">Contact</a>`,
+        bodyHtml: corpsValide(),
+        faq: [],
+        h1DansSortieBrute: false,
+      },
+      [
+        {
+          section: "global",
+          probleme: "regle_de_marque",
+          attendu: "Retirer : cta_multiple (un seul appel à l'action dans tout le contenu)",
+        },
+      ],
+      appel,
+      new CompteurCout(),
+    );
+    expect(user).not.toContain("Section 0\nProblème(s)");
+    expect(user).toContain("directAnswer : regle_de_marque");
+    expect(plafond).toBe(6000);
+  });
+
+  it("C37c : appel à l'action en trop hors sections, réponse directe et FAQ (introduction) : aucun appel, relecture humaine", async () => {
+    let appels = 0;
+    const appel: AppelModele = async () => {
+      appels += 1;
+      return { texte: "{}", coutUsd: 0.1 };
+    };
+    const r = await reecrireSections(
+      entree(),
+      {
+        directAnswer: direct,
+        bodyHtml: `<p><a href="/fr/contact">Contact</a></p>${corpsValide()}`,
+        faq: [],
+        h1DansSortieBrute: false,
+      },
+      [
+        {
+          section: "global",
+          probleme: "regle_de_marque",
+          attendu: "Retirer : cta_multiple (un seul appel à l'action dans tout le contenu)",
+        },
+      ],
+      appel,
+      new CompteurCout(),
+    );
+    expect(appels).toBe(0);
+    expect(r.verdict).toBe("illisible");
   });
 
   it("C37b : appel à l'action multiple (global) : seules les sections qui portent un lien d'action sont visées", async () => {
