@@ -172,3 +172,28 @@ describe("textes « Comment ça se passe » : contrat 2.11 + interrupteurs", () 
     expect(html).toContain("a eu lieu");
   });
 });
+
+describe("« Mes entreprises » : la liste en haut dès qu'il y a une déclaration", () => {
+  const place = (html: string, motif: string) => html.indexOf(motif);
+  it("bouton, liste, formulaire, puis « Comment ça se passe » replié", async () => {
+    const html = await rendre();
+    const bouton = place(html, 'href="#declarer"');
+    const liste = place(html, "Société a");
+    const formulaire = place(html, 'id="declarer"');
+    const comment = place(html, "Comment ça se passe");
+    expect(bouton).toBeGreaterThan(-1);
+    expect(bouton).toBeLessThan(liste);
+    expect(liste).toBeLessThan(formulaire);
+    expect(formulaire).toBeLessThan(comment);
+    expect(html).toMatch(/<details[^>]*>\s*<summary[^>]*>Comment ça se passe/);
+    expect(html).toContain("min-h-[48px]");
+  });
+  it("aucune déclaration : ni bouton, ni <details>, explication visible avant le formulaire", async () => {
+    h.declarations = [];
+    const html = await rendre();
+    expect(html).not.toContain('href="#declarer"');
+    expect(html).not.toMatch(/<details[^>]*>\s*<summary[^>]*>Comment ça se passe/);
+    expect(place(html, "Comment ça se passe")).toBeGreaterThan(-1);
+    expect(place(html, "Comment ça se passe")).toBeLessThan(place(html, "<form"));
+  });
+});
