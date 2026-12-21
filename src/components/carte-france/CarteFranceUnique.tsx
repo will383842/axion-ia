@@ -314,7 +314,7 @@ export function CarteFranceGenerique({
       : "";
   return (
     <figure
-      className={`@container m-0 mx-auto w-full max-w-6xl ${panneau}${couche ? "cpers" : ""}`}
+      className={`@container m-0 mx-auto w-full max-w-6xl ${panneau} ${couche ? "cpers" : ""}`}
       data-carte-france-unique=""
       {...attributs}
     >
@@ -364,7 +364,7 @@ export function CarteFranceGenerique({
           </div>
           {outreMer && outreMer.length > 0 ? (
             <ul
-              className={`${couche ? "cpers-om" : ""}m-0 mx-auto mt-4 grid w-full list-none grid-cols-3 gap-2 p-0 sm:grid-cols-5 ${LARGEURS[taille]}`}
+              className={`${couche ? "cpers-om" : ""} m-0 mx-auto mt-4 grid w-full list-none grid-cols-3 gap-2 p-0 sm:grid-cols-5 ${LARGEURS[taille]}`}
               aria-label="Outre-mer"
             >
               {outreMer.map((d) => {
@@ -474,6 +474,7 @@ export function CarteFranceGenerique({
                     return (
                       <li
                         key={p.id}
+                        id={p.ancre}
                         data-region={p.id}
                         data-etat={
                           p.etat === "present" ? "present" : p.etat === "libre" ? "libre" : "lien"

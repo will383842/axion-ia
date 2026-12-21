@@ -148,6 +148,29 @@ describe("carte des personnes (usage « collaborateurs »)", () => {
   });
 });
 
+describe("classes et ancres", () => {
+  it("`cpers` et `cpers-om` sont des mots entiers de classe, fond par défaut ou transparent", () => {
+    const f = [fiche("ana", "Ana", "29", { ville: "Brest" })];
+    for (const fond of ["panneau", "transparent"] as const) {
+      const h = renderToStaticMarkup(
+        <CarteFranceUnique usage="collaborateurs" fiches={f} fond={fond} miniFiches />,
+      );
+      expect(h).toMatch(/<figure class="(?:[^"]* )?cpers(?: [^"]*)?"/);
+      expect(h).toMatch(/<ul class="(?:[^"]* )?cpers-om(?: [^"]*)?"/);
+    }
+  });
+
+  it("le lien « +N » d'un amas trop grand vise une ancre présente dans la page", () => {
+    const beaucoup = Array.from({ length: 12 }, (_, i) =>
+      fiche(`p${i}`, `P${i}`, "38", { ville: "Grenoble" }),
+    );
+    const h = rendre(beaucoup);
+    const cibles = Array.from(h.matchAll(/href="#(equipe-[^"]+)"/g)).map((m) => m[1]!);
+    expect(cibles.length).toBeGreaterThan(0);
+    for (const c of cibles) expect(h).toContain(`id="${c}"`);
+  });
+});
+
 describe("ItemList du hub : jamais une page provisoire", () => {
   it("la carte n'émet qu'un ItemList, sans la page provisoire", () => {
     const f = [

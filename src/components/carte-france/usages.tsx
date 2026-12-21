@@ -101,11 +101,20 @@ function collaborateurs(
       ...(present ? { precision: " : déjà présent" } : {}),
     };
   });
+  // Les ancres visées par les liens « +N » de la carte (ville, région ou liste) : une seule fois chacune.
+  const ancres = new Map<string, string>();
+  for (const a of d.amas) {
+    const premier = a.personnes[0];
+    if (premier && !ancres.has(a.ancre) && ![...ancres.values()].includes(premier.slug))
+      ancres.set(a.ancre, premier.slug);
+  }
+  const ancreDe = new Map([...ancres].map(([ancre, slug]) => [slug, ancre] as const));
   const personnes: ItemListeCarte[] = placees.map((f) => ({
     id: f.slug,
     texte: f.ville ? `${f.nom} · ${f.ville}` : f.nom,
     href: hrefFiche(f.slug),
     etat: "neutre" as const,
+    ...(ancreDe.has(f.slug) ? { ancre: ancreDe.get(f.slug)! } : {}),
   }));
   const pointsOM = (code: string, cote: "g" | "d") =>
     (d.amas.find((a) => a.outreMer === code)?.personnes ?? []).map((f) => {

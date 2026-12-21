@@ -96,7 +96,13 @@ async function lireToutesLesFiches(): Promise<CarteEnCache> {
     if (p.provisoireJusquau && !dejaPresents.has(p.slug)) echeances[p.slug] = p.provisoireJusquau;
   }
   // La forme des données change : chaque fiche de page provisoire porte `provisoire: true` (clé de cache v3).
-  const marquees = fiches.map((f) => (f.slug in echeances ? { ...f, provisoire: true } : f));
+  // Marquées d'après la liste des provisoires elle-même, avec ou sans date de fin.
+  const slugsProvisoires = new Set(
+    provisoires.filter((p) => !dejaPresents.has(p.slug)).map((p) => p.slug),
+  );
+  const marquees = fiches.map((f) =>
+    slugsProvisoires.has(f.slug) ? { ...f, provisoire: true } : f,
+  );
   return { fiches: await avecNouveauxArrivants(marquees), echeances };
 }
 

@@ -63,6 +63,8 @@ export interface ItemListeCarte {
   texte: string;
   href?: string;
   etat?: "present" | "libre" | "neutre";
+  /** Ancre (`id`) de l'élément : cible des liens « +N » de la carte vers la liste. */
+  ancre?: string;
   /** Texte réservé aux lecteurs d'écran (ex. « : déjà présent »). */
   precision?: string;
 }
