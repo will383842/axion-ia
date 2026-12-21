@@ -417,14 +417,18 @@ describe("strategeBrief (R2)", () => {
     if (r.verdict === "brief_pret") expect(r.structure.pagesLues).toHaveLength(3);
   });
 
-  it("refuse un écart de format non justifié (F-2) et l'accepte justifié", async () => {
+  it("écart de format non justifié (F-2) : avertissement et justification écrite par le code ; justifié : gardé", async () => {
     const forum = [
       { url: "https://a.fr/1", format: "forum" },
       { url: "https://b.fr/2", format: "forum" },
       { url: "https://c.fr/3", format: "forum" },
     ];
     const non = await strategeBrief(entree(), appelant({ pagesLues: forum }), new CompteurCout());
-    expect(non).toMatchObject({ verdict: "brief_invalide" });
+    expect(non).toMatchObject({ verdict: "brief_pret" });
+    if (non.verdict === "brief_pret") {
+      expect(non.avertissements).toContain("ecart_format_non_justifie");
+      expect(non.structure.ecartFormat).toContain("pages lues au format forum");
+    }
     const oui = await strategeBrief(
       entree(),
       appelant({
@@ -436,7 +440,7 @@ describe("strategeBrief (R2)", () => {
     expect(oui.verdict).toBe("brief_pret");
   });
 
-  it("refuse un plan aux titres génériques ou un H1 sans le mot-clé", async () => {
+  it("un plan aux titres génériques ou un H1 sans le mot-clé : brief accepté avec avertissements", async () => {
     const r = await strategeBrief(
       entree(),
       appelant({
@@ -464,11 +468,11 @@ describe("strategeBrief (R2)", () => {
       }),
       new CompteurCout(),
     );
-    expect(r).toMatchObject({ verdict: "brief_invalide" });
-    if (r.verdict === "brief_invalide") expect(r.problemes).toContain("h2_generique");
+    expect(r).toMatchObject({ verdict: "brief_pret" });
+    if (r.verdict === "brief_pret") expect(r.avertissements).toContain("h2_generique");
   });
 
-  it("refuse une question du brief qu'aucune section ni la FAQ ne couvre (L-4)", async () => {
+  it("une question qu'aucune section ni la FAQ ne couvre (L-4) est ajoutée à la FAQ prévue, avec avertissement", async () => {
     const r = await strategeBrief(
       entree(),
       appelant({
@@ -501,8 +505,11 @@ describe("strategeBrief (R2)", () => {
       }),
       new CompteurCout(),
     );
-    expect(r).toMatchObject({ verdict: "brief_invalide" });
-    if (r.verdict === "brief_invalide") expect(r.problemes).toContain("question_non_couverte");
+    expect(r).toMatchObject({ verdict: "brief_pret" });
+    if (r.verdict === "brief_pret") {
+      expect(r.avertissements).toContain("question_non_couverte");
+      expect(r.structure.faqPrevue.length).toBeGreaterThan(0);
+    }
   });
 
   it("exige au moins 2 apports distincts dont un B ou C (B07) ; D seulement si une donnée réelle existe", async () => {
@@ -549,12 +556,17 @@ describe("strategeBrief (R2)", () => {
       new CompteurCout(),
     );
     expect(mal).toMatchObject({ verdict: "brief_invalide" });
+    // FORME : un lien vers /appel n'est jamais gardé, mais il ne jette plus le brief.
     const lien = await strategeBrief(
       entree(),
-      appelant({ liensInternes: ["/fr/appel"] }),
+      appelant({ liensInternes: ["/fr/appel", "/fr/contact"] }),
       new CompteurCout(),
     );
-    expect(lien).toMatchObject({ verdict: "brief_invalide" });
+    expect(lien).toMatchObject({ verdict: "brief_pret" });
+    if (lien.verdict === "brief_pret") {
+      expect(lien.structure.liensInternes).toEqual(["/fr/contact"]);
+      expect(lien.avertissements).toContain("lien_interne_invalide");
+    }
     const ok = await strategeBrief(
       entree(),
       appelant({
@@ -764,17 +776,17 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     };
   };
 
-  it("SANS mot-clé de plan : h1_sans_mot_cle et motcle_exact_trop_present restent des REFUS", async () => {
+  it("SANS mot-clé de plan : h1_sans_mot_cle et motcle_exact_trop_present avertissent aussi (forme)", async () => {
     const sans = espion({ motCle: "télétravail hybride" });
     const r = await strategeBrief(planAvec(undefined), sans.appel, new CompteurCout());
-    expect(r.verdict).toBe("brief_invalide");
-    if (r.verdict === "brief_invalide") expect(r.problemes).toContain("h1_sans_mot_cle");
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") expect(r.avertissements).toContain("h1_sans_mot_cle");
 
     const trop = espion(planTropDeMotCle());
     const r2 = await strategeBrief(planAvec(undefined), trop.appel, new CompteurCout());
-    expect(r2.verdict).toBe("brief_invalide");
-    if (r2.verdict === "brief_invalide")
-      expect(r2.problemes).toContain("motcle_exact_trop_present");
+    expect(r2.verdict).toBe("brief_pret");
+    if (r2.verdict === "brief_pret")
+      expect(r2.avertissements).toContain("motcle_exact_trop_present");
   });
 
   it("mot-clé imposé : motcle_exact_trop_present devient un avertissement", async () => {
@@ -787,10 +799,11 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     }
   });
 
-  it("mot-clé fait d'espaces : ancien comportement (celui du modèle, refus conservés)", async () => {
+  it("mot-clé fait d'espaces : le mot-clé du modèle est utilisé (h1_sans_mot_cle avertit)", async () => {
     const { appel } = espion({ motCle: "télétravail hybride" });
     const r = await strategeBrief(planAvec("   "), appel, new CompteurCout());
-    expect(r.verdict).toBe("brief_invalide");
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") expect(r.avertissements).toContain("h1_sans_mot_cle");
     const ok = espion();
     const r2 = await strategeBrief(planAvec("   "), ok.appel, new CompteurCout());
     expect(r2.verdict).toBe("brief_pret");
@@ -1155,21 +1168,28 @@ describe("strategeBrief (R2) : vraies pages du site (lot 6)", () => {
     warn.mockRestore();
   });
 
-  it("sans pagesReelles, une URL absolue du site est normalisée (brief_pret), un autre domaine reste refusé", async () => {
+  it("sans pagesReelles, une URL absolue du site est normalisée (brief_pret), un autre domaine est retiré (avertissement)", async () => {
     const ok = espion({ liensInternes: ["https://axion-ia.com/fr/contact/?a=1"] });
     const r = await strategeBrief(entree(), ok.appel, new CompteurCout());
     expect(r.verdict).toBe("brief_pret");
     if (r.verdict === "brief_pret") expect(r.structure.liensInternes).toEqual(["/fr/contact"]);
     const ko = espion({ liensInternes: ["https://autre.com/fr/x"] });
-    expect(await strategeBrief(entree(), ko.appel, new CompteurCout())).toMatchObject({
-      verdict: "brief_invalide",
-    });
+    const rko = await strategeBrief(entree(), ko.appel, new CompteurCout());
+    expect(rko.verdict).toBe("brief_pret");
+    if (rko.verdict === "brief_pret") {
+      expect(rko.structure.liensInternes).toEqual([]);
+      expect(rko.avertissements).toContain("lien_interne_invalide");
+    }
   });
 
-  it("sans pagesReelles, un lien invalide est toujours refusé comme avant", async () => {
+  it("sans pagesReelles, un lien /appel est retiré avec avertissement, jamais gardé", async () => {
     const { appel } = espion({ liensInternes: ["/appel"] });
     const r = await strategeBrief(entree(), appel, new CompteurCout());
-    expect(r).toMatchObject({ verdict: "brief_invalide" });
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.liensInternes).not.toContain("/appel");
+      expect(r.avertissements).toContain("lien_interne_invalide");
+    }
   });
 });
 
@@ -1810,5 +1830,128 @@ describe("normaliserFormeSortie : trace du métier du lecteur rempli", () => {
     const autre: string[] = [];
     normaliserFormeSortie({ lecteur: { metier: "Dirigeant", secteur: "BTP" } }, undefined, autre);
     expect(autre).toHaveLength(0);
+  });
+});
+
+// ── C43 : la FORME se corrige seule ou avertit ; le FOND reste strict ──────────────────────────────
+describe("strategeBrief (C43) : forme assouplie, fond strict", () => {
+  const forum = ["a", "b", "c"].map((x, i) => ({
+    url: `https://${x}.fr/${i + 1}`,
+    format: "forum",
+  }));
+  const pret = (r: Awaited<ReturnType<typeof strategeBrief>>) => {
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict !== "brief_pret") throw new Error("brief attendu");
+    return r;
+  };
+
+  it("écart de format avec gabarit imposé par le plan : justification par défaut lisible", async () => {
+    const e = entree({
+      contextePlan: {
+        angle: null,
+        longueurCible: null,
+        liensInternes: [],
+        sourcesOfficielles: [],
+        gabaritImpose: "analyse",
+      },
+    });
+    const r = pret(await strategeBrief(e, appelant({ pagesLues: forum }), new CompteurCout()));
+    expect(r.avertissements).toContain("ecart_format_non_justifie");
+    expect(r.structure.ecartFormat).toBe(
+      "Format du gabarit imposé par le plan ; pages lues au format forum",
+    );
+  });
+
+  it("question_inconnue : la référence du H2 passe à null, avec avertissement", async () => {
+    const base = sortie().planHn;
+    const r = pret(
+      await strategeBrief(
+        entree(),
+        appelant({ planHn: [{ ...base[0]!, question: 99 }, ...base.slice(1)] }),
+        new CompteurCout(),
+      ),
+    );
+    expect(r.structure.planHn[0]!.question).toBeNull();
+    expect(r.avertissements).toContain("question_inconnue");
+  });
+
+  it("faq_questions_insuffisantes : gabarit libre → bascule sur « guide » ; gabarit imposé → avertissement seul", async () => {
+    const libre = pret(
+      await strategeBrief(entree(), appelant({ gabaritCible: "faq" }), new CompteurCout()),
+    );
+    expect(libre.structure.gabaritCible).toBe("guide");
+    expect(libre.avertissements).toContain("faq_questions_insuffisantes");
+    const impose = pret(
+      await strategeBrief(
+        entree({
+          contextePlan: {
+            angle: null,
+            longueurCible: null,
+            liensInternes: [],
+            sourcesOfficielles: [],
+            gabaritImpose: "faq",
+          },
+        }),
+        appelant({ gabaritCible: "faq" }),
+        new CompteurCout(),
+      ),
+    );
+    expect(impose.structure.gabaritCible).toBe("faq");
+    expect(impose.avertissements).toContain("faq_questions_insuffisantes");
+  });
+
+  it("fourchette impossible : fourchette par défaut du gabarit, avec avertissement", async () => {
+    const h2 = Array.from({ length: 14 }, (_, i) => ({
+      type: "informatif",
+      intitule: `Quelle étape numéro ${i + 1} faut-il prévoir ?`,
+      question: null,
+      blocAttendu: null,
+    }));
+    const r = pret(
+      await strategeBrief(
+        entree(),
+        appelant({ planHn: h2, gabaritCible: "definition" }),
+        new CompteurCout(),
+      ),
+    );
+    expect(r.avertissements).toContain("plan_trop_long_pour_le_gabarit");
+    expect(r.structure.fourchetteMots).toMatchObject({
+      min: GABARITS_REGLES.definition.repliMin,
+      max: GABARITS_REGLES.definition.repliMax,
+      methode: "repli-gabarit",
+    });
+  });
+
+  it("FOND : une règle de marque ou l'absence de matière bloquent toujours", async () => {
+    const marque = await strategeBrief(
+      entree(),
+      appelant({ angleUnique: `Nous venons dans vos locaux à ${VILLE}.` }),
+      new CompteurCout(),
+    );
+    expect(marque.verdict).toBe("brief_invalide");
+    const matiere = await strategeBrief(
+      entree(),
+      appelant({ apportsReserves: [{ type: "A", description: "x" }] }),
+      new CompteurCout(),
+    );
+    expect(matiere).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
+  });
+
+  it("champs_manquants : UNE redemande au stratège (sans outil web), puis le brief est accepté", async () => {
+    const { angleUnique: _a, ...incomplet } = sortie();
+    const { appel, requetes } = sequence([incomplet, sortie()]);
+    const r = pret(await strategeBrief(entree(), appel, new CompteurCout()));
+    expect(requetes).toHaveLength(2);
+    expect(requetes[1]!.outils).toBeUndefined();
+    expect(requetes[1]!.user).toContain("champs_manquants");
+    expect(r.structure.angleUnique).not.toBe("");
+  });
+
+  it("champs_manquants deux fois : une seule redemande, jamais plus, puis refus", async () => {
+    const { angleUnique: _a, ...incomplet } = sortie();
+    const { appel, requetes } = sequence([incomplet]);
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(requetes).toHaveLength(2);
+    expect(r.verdict).toBe("brief_invalide");
   });
 });
