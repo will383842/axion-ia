@@ -38,10 +38,7 @@ interface Props {
 }
 
 /** Catégories pour lesquelles on montre le trafic Search Console. */
-const AVEC_TRAFIC: ReadonlySet<CategorieAudit> = new Set<CategorieAudit>([
-  "grenoble",
-  "tres-courts",
-]);
+const AVEC_TRAFIC: ReadonlySet<CategorieAudit> = new Set<CategorieAudit>(["tres-courts"]);
 
 function Geste({
   adminPrefix,

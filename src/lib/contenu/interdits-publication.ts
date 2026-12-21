@@ -2,7 +2,7 @@
  * Contenu — interdits de publication (doctrine Axion-IA.com), module PUR.
  *
  * Audit blog/RAG du 24/10/2026 : seule la faute « SIREN » bloquait vraiment la
- * publication ; Qualiopi, CPF, « 100 % financé », faux partenariats, Grenoble,
+ * publication ; Qualiopi, CPF, « 100 % financé », faux partenariats,
  * « garanti »… ne faisaient que baisser la note, et le titre, la méta, la FAQ,
  * le point clé et l'avis d'expert n'étaient jamais contrôlés.
  *
@@ -37,7 +37,6 @@ export type CodeInterdit =
   | "temoignage-axion"
   | "citation-temoin"
   | "stat-axion"
-  | "grenoble"
   | "ancrage-local"
   | "promesse-garantie"
   | "faites-le-vous-meme"
@@ -212,11 +211,6 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
     ),
     raison:
       "Statistique attribuée à Axion-IA.com (données internes, étude, évaluations, taille d'échantillon) : invérifiable. Citer une source publique ou formuler sans chiffre.",
-  },
-  {
-    code: "grenoble",
-    re: new RegExp(String.raw`${B}grenobl`, "g"),
-    raison: "« Grenoble » est interdit en communication : écrire « partout en France ».",
   },
   {
     code: "ancrage-local",

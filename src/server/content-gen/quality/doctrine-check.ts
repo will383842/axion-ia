@@ -63,7 +63,6 @@ const PATTERN_PAR_CODE: Readonly<Record<CodeInterdit, string>> = {
   "stat-axion": "stat-fabriquée-Axion-IA",
   "temoignage-axion": "temoignage-axion",
   "citation-temoin": "citation-temoin",
-  grenoble: "grenoble",
   "ancrage-local": "ancrage-local",
   "promesse-garantie": "promesse-garantie",
   "faites-le-vous-meme": "faites-le-vous-meme",

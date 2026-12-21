@@ -96,7 +96,7 @@ describe("un interdit seul dans un champ est désigné", () => {
           { question: "Question 0 ?", answer: "Réponse 0." },
           { question: "Question 1 ?", answer: "Réponse 1." },
           { question: "Question 2 ?", answer: "Réponse 2." },
-          { question: "Question 3 ?", answer: "Nous intervenons à Grenoble." },
+          { question: "Question 3 ?", answer: "Nous sommes certifiés Qualiopi." },
         ],
       },
       "faq[3].reponse",
