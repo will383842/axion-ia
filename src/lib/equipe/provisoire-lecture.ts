@@ -4,15 +4,16 @@
  * Même contrat que `collaborateurs.ts` : base stub ⇒ `null` sans appeler Prisma, table absente ⇒ vide. Ne lit que
  * ce qui s'affiche (prénom, lieu, date d'arrivée) : jamais de contact, de photo, de nom de famille ni de lien vers le
  * dossier. La visibilité est décidée par `etatPublic` (règle unique, testée) : mise en ligne posée, statut de
- * parcours, aucun effacement demandé, dossier toujours signé, moins de 90 jours.
+ * parcours, aucun effacement demandé, dossier toujours signé, accord non retiré (pas d'accord n'est pas un retrait). Aucune limite de durée.
  */
 import { prisma } from "@/lib/prisma";
 import {
   demissionNotifiee,
   etatPublic,
-  finMaxProvisoire,
+  prenomAvecMajuscule,
   STATUTS_PARCOURS_PROVISOIRE,
 } from "@/features/apporteurs-reseau/page-provisoire-regles";
+import { exclusionsDePage } from "@/features/apporteurs-reseau/page-provisoire-exclusions";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import type { PointCarteMembre } from "./collaborateurs";
 
@@ -91,7 +92,14 @@ export async function lireFicheProvisoire(
     if (!m || !m.provisoireEnLigneAt || !m.apporteurReseauId || !m.departmentCode) return null;
     const dossier = await prisma.apporteurReseau.findUnique({
       where: { id: m.apporteurReseauId },
-      select: { statut: true, signeParSocieteAt: true, resilieAt: true, effaceLe: true },
+      select: {
+        statut: true,
+        signeParSocieteAt: true,
+        resilieAt: true,
+        effaceLe: true,
+        contratSigneCle: true,
+        siren: true,
+      },
     });
     if (!dossier?.signeParSocieteAt) return null;
     const accord = await prisma.apporteurPageProvisoireAccord.findUnique({
@@ -99,6 +107,7 @@ export async function lireFicheProvisoire(
       select: { retireAt: true, departementCode: true, afficherVille: true },
     });
     const demission = (await demissionsNotifiees([m.apporteurReseauId])).has(m.apporteurReseauId);
+    const exclus = await exclusionsDePage([m.apporteurReseauId]);
     const etat = etatPublic(
       {
         status: m.status,
@@ -106,17 +115,23 @@ export async function lireFicheProvisoire(
         erasureRequestedAt: m.erasureRequestedAt,
       },
       {
-        dossierSigne: dossier.statut === "signe" && !dossier.effaceLe,
+        dossierSigne:
+          dossier.statut === "signe" &&
+          !dossier.effaceLe &&
+          !!dossier.contratSigneCle &&
+          !!dossier.siren,
         maintenant,
-        // D9 : accord retiré ou préavis ouvert = retrait immédiat. Pas d'accord du tout : invisible.
-        accordRetireAt: accord ? accord.retireAt : maintenant,
+        // D9 : accord retiré ou préavis ouvert = retrait immédiat. Pas d'accord du tout n'est PAS un retrait.
+        accordRetireAt: accord ? accord.retireAt : null,
         preavisOuvert: dossier.resilieAt !== null || demission,
+        refusActif: exclus.refus.has(m.apporteurReseauId),
+        dossierEssai: exclus.essai.has(m.apporteurReseauId),
       },
     );
     if (etat !== "provisoire") return null;
     return {
       slug: m.slug,
-      prenom: m.firstName,
+      prenom: prenomAvecMajuscule(m.firstName),
       // Le lieu public ne va jamais au-delà de l'accord signé : « Ma page » réécrit le lieu de la fiche avant toute
       // validation, et une ville cochée là ne doit pas apparaître si l'accord ne portait que le département.
       departementCode: accord?.departementCode ?? m.departmentCode,
@@ -134,7 +149,7 @@ export async function lireFicheProvisoire(
 /**
  * Points de la carte de France des pages provisoires visibles. Seulement si `equipe.page_provisoire` ET
  * `equipe.provisoire_sur_carte` sont allumés ; sinon `[]`. Même règle de visibilité que la page (`etatPublic`) :
- * dossier signé, moins de 90 jours, aucun effacement demandé. Le point est au département, ou à la ville si choisie.
+ * dossier signé, aucun effacement demandé, aucune limite de durée. Le point est au département, ou à la ville si choisie.
  */
 export async function listPointsProvisoires(
   maintenant: Date = new Date(),
@@ -179,7 +194,19 @@ export async function listPointsProvisoires(
     const signes = new Map(
       (
         await prisma.apporteurReseau.findMany({
-          where: { id: { in: ids }, statut: "signe", effaceLe: null },
+          where: {
+            id: { in: ids },
+            statut: "signe",
+            effaceLe: null,
+            // Même preuve que la page (G) : date de contresignature, contrat signé enregistré ET SIREN non vides.
+            signeParSocieteAt: { not: null },
+            AND: [
+              { contratSigneCle: { not: null } },
+              { contratSigneCle: { not: "" } },
+              { siren: { not: null } },
+              { siren: { not: "" } },
+            ],
+          },
           select: { id: true, resilieAt: true },
         })
       ).map((a) => [a.id, a.resilieAt] as const),
@@ -193,6 +220,7 @@ export async function listPointsProvisoires(
       ).map((a) => [a.apporteurId, a] as const),
     );
     const demissions = await demissionsNotifiees(ids);
+    const exclus = await exclusionsDePage(ids);
     return l
       .filter(
         (m) =>
@@ -205,12 +233,12 @@ export async function listPointsProvisoires(
             {
               dossierSigne: signes.has(m.apporteurReseauId!),
               maintenant,
-              accordRetireAt: accords.has(m.apporteurReseauId!)
-                ? accords.get(m.apporteurReseauId!)!.retireAt
-                : maintenant,
+              accordRetireAt: accords.get(m.apporteurReseauId!)?.retireAt ?? null,
               preavisOuvert:
                 (signes.get(m.apporteurReseauId!) ?? null) !== null ||
                 demissions.has(m.apporteurReseauId!),
+              refusActif: exclus.refus.has(m.apporteurReseauId!),
+              dossierEssai: exclus.essai.has(m.apporteurReseauId!),
             },
           ) === "provisoire",
       )
@@ -222,7 +250,7 @@ export async function listPointsProvisoires(
         const villeEcartee = m.afficherVille && !ville;
         return {
           slug: m.slug,
-          firstName: m.firstName,
+          firstName: prenomAvecMajuscule(m.firstName),
           category: m.category,
           citySlug: ville ? m.citySlug : null,
           afficherVille: ville,
@@ -230,7 +258,6 @@ export async function listPointsProvisoires(
           departmentCode: accord?.departementCode ?? m.departmentCode,
           latitude: villeEcartee ? null : m.latitude,
           longitude: villeEcartee ? null : m.longitude,
-          provisoireJusquau: finMaxProvisoire(m.provisoireEnLigneAt!).toISOString(),
         };
       });
   } catch (e) {

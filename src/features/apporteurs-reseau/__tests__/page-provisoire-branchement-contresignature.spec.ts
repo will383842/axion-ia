@@ -14,7 +14,7 @@ describe("page provisoire : branchement à la contresignature", () => {
     const i = source.indexOf("await creerPageProvisoire(apporteurId, maintenant)");
     expect(i).toBeGreaterThan(0);
     const avant = source.slice(Math.max(0, i - 120), i);
-    expect(avant).toMatch(/try\s*\{\s*$/);
+    expect(avant).toMatch(/try\s*\{\s*(const \w+ = )?$/);
     const apres = source.slice(i, i + 200);
     expect(apres).toMatch(
       /catch \(err\)[\s\S]*signalerErreurReseau\("contresignature : page provisoire"/,
