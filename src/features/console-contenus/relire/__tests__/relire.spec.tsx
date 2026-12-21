@@ -88,6 +88,40 @@ describe("sans relecture en attente", () => {
   });
 });
 
+describe("ligne « Retenu par la porte qualité »", () => {
+  const avec = (errorMessage: string | null) =>
+    ficheDepuisLigne({ ...ligne("5", "blog_from_rss", 80), errorMessage } as LigneBrute);
+  const rendre = (f: ReturnType<typeof avec>) =>
+    renderToStaticMarkup(
+      <Liste adminPrefix="px" fiches={[f]} seuil={60} maintenant={MAINTENANT} peutEcrire />,
+    ) +
+    renderToStaticMarkup(
+      <Bloques adminPrefix="px" fiches={[f]} seuil={90} maintenant={MAINTENANT} peutEcrire />,
+    );
+
+  it("affiche la cause quand errorMessage commence par porte_", () => {
+    const f = avec("porte_a_corriger:B07,B11,B11c");
+    expect(f.retenuePorte).toBe(
+      "Retenu par la porte qualité : B07 (apport original), B11 (complétude de la page), B11c (réponse sous le H1)",
+    );
+    const html = rendre(f);
+    expect(html).toContain("cc-relire-porte");
+    expect(html).toContain(
+      "Retenu par la porte qualité : B07 (apport original), B11 (complétude de la page), B11c (réponse sous le H1)",
+    );
+  });
+  it("n'affiche rien sans errorMessage ni pour un autre message", () => {
+    for (const m of [null, "plan365_auto_x"]) {
+      const f = avec(m);
+      expect(f.retenuePorte).toBeNull();
+      expect(rendre(f)).not.toContain("cc-relire-porte");
+    }
+  });
+  it("une ligne sans le champ (appelant ancien) reste lisible", () => {
+    expect(ficheDepuisLigne(ligne("6", "blog_from_rss", 80)).retenuePorte).toBeNull();
+  });
+});
+
 describe("seuil et note", () => {
   it("sous le seuil = strictement inférieur ; note inconnue = pas bloquée", () => {
     expect(estSousSeuil(69, 70)).toBe(true);

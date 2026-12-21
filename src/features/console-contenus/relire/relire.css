@@ -71,3 +71,10 @@
   flex-direction: column;
   align-items: stretch;
 }
+/* Cause lisible quand la porte qualité a retenu la fiche : brique foncée de la charte (jamais le bleu primaire). */
+.cc-app .cc-relire-porte {
+  color: var(--cc-brique-f);
+  font-size: 13.5px;
+  font-weight: 600;
+  margin: 4px 0 0;
+}
