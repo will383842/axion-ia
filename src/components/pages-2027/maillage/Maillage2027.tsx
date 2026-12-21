@@ -24,6 +24,8 @@ interface Props {
   termes?: readonly TermeGlossaire2027[];
   /** Secteurs d'activité (`/secteurs/<slug>`), liens visibles. */
   secteurs?: readonly { slug: string; labelFr: string }[];
+  /** Régions (`/implantations/<slug>`), repliées dans un `<details>` fermé avec « Toutes les implantations ». */
+  regions?: readonly { slug: string; nameFr: string }[];
   /** Liens `/audit/par-ville/<slug>`, repliés dans un `<details>` fermé. */
   villes?: readonly VilleLien2027[];
   /** Préfixe du libellé de ville : « Audit IA » donne « Audit IA Lyon ». */
@@ -39,11 +41,12 @@ export function Maillage2027({
   termes = [],
   villes = [],
   secteurs = [],
+  regions = [],
   prefixeVille = "Audit IA",
   resumeVilles = "Cet audit, près de chez vous",
   cheminVilles = "/audit/par-ville",
 }: Props) {
-  if (termes.length === 0 && villes.length === 0 && secteurs.length === 0) return null;
+  if (termes.length === 0 && villes.length === 0 && secteurs.length === 0 && regions.length === 0) return null;
   return (
     <>
       <FeuillePage2027 cle="maillage" />
@@ -94,6 +97,25 @@ export function Maillage2027({
                     </Link>
                   </li>
                 ))}
+              </ul>
+            </details>
+          ) : null}
+          {regions.length > 0 ? (
+            <details className="p27-mail-villes" data-maillage="regions">
+              <summary>Partout en France</summary>
+              <ul>
+                {regions.map((r) => (
+                  <li key={r.slug}>
+                    <Link href={`/fr/implantations/${r.slug}`} prefetch={false}>
+                      {r.nameFr}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link className="p27-mail-tout" href="/fr/implantations" prefetch={false}>
+                    Toutes les implantations
+                  </Link>
+                </li>
               </ul>
             </details>
           ) : null}

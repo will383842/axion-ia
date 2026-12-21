@@ -6,7 +6,6 @@ import {
   CHEMIN_TECHNO,
   INDEX_FONCTIONS,
   INDEX_TECHNO,
-  descriptionBrique,
   ficheBriqueParSlug,
 } from "./contenu-briques-2027";
 import { CHEMIN_FONCTION } from "./contenu-2027";
@@ -20,8 +19,9 @@ export async function metaBrique2027(slug: ImplementationSlug): Promise<Metadata
   return buildProductMetadata({
     locale: "fr",
     path: cheminBrique(slug),
-    title: f.title,
-    description: descriptionBrique(f),
+    // V3b : titre et description EXACTS de la page ancienne (le référencement ne bouge pas à l'allumage).
+    title: cat.fr.metaSeo.title,
+    description: cat.fr.metaSeo.description,
     alternates: { fr: cat.pathFr, en: cat.pathEn },
     ...partageCarte("implementation-ia", SITE_URL),
   });

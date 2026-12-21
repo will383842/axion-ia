@@ -47,7 +47,7 @@ const params = { params: Promise.resolve({ locale: "fr" }) };
 
 async function lirePage(nom: (typeof PAGES)[number], allumee: boolean) {
   allumer(allumee);
-  const mod = (await import(`../../../../src/app/[locale]/audit/${nom}/page`)) as {
+  const mod = (await import(`../../../../src/app/[locale]/audit/${nom}/page.tsx`)) as {
     default: (p: typeof params) => Promise<ReactNode>;
     generateMetadata: (p: typeof params) => Promise<Record<string, unknown>>;
   };

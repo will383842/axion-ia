@@ -38,9 +38,14 @@ export function forme(h: string): string {
   return requete ? `${c}?${requete}` : c;
 }
 
+/**
+ * Liens de l'ancienne page absents de la nouvelle. Un lien ancien SANS requête est retrouvé même si le nouveau en
+ * porte une (`/appel` → `/appel?depuis=…`) ; un lien ancien AVEC objet doit se retrouver à l'identique.
+ */
 export function manquants(ancien: string[], nouveau: string[]): string[] {
   const n = new Set(nouveau.map(forme));
-  return ancien.map(forme).filter((h) => !n.has(h));
+  const chemins = new Set(nouveau.map((h) => forme(h).split("?")[0]!));
+  return ancien.map(forme).filter((h) => (h.includes("?") ? !n.has(h) : !chemins.has(h)));
 }
 
 export function typesJsonLd(html: string): string[] {
