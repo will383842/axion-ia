@@ -50,4 +50,13 @@ describe("FAQ par sujet v2027", () => {
     expect(THEMATIQUES.descriptionMeta.length).toBeLessThanOrEqual(155);
     expect(THEMATIQUES.titreMeta).not.toMatch(/Axion-IA/);
   });
+
+  it("garde le flux RSS, l'ImageObject, primaryImageOfPage et about (#organization)", () => {
+    expect(html).toContain('href="/fr/faq/feed.xml"');
+    const graphe = jsonLdThematiques();
+    const page = graphe[0] as Record<string, unknown>;
+    expect(JSON.stringify(page.about)).toContain("#organization");
+    expect(JSON.stringify(page.primaryImageOfPage)).toContain("#image");
+    expect(JSON.stringify(graphe)).toContain("ImageObject");
+  });
 });

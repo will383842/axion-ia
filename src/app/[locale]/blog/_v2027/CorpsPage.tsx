@@ -6,11 +6,10 @@ import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { HUB_BLOG_2027, RUBRIQUES_BLOG_2027 } from "@/content/contenu-2027/blog";
 import { loadBlogIndexForView } from "@/server/content-gen/blog/loader";
-import { blogPagePath } from "@/components/blog/BlogPagination";
+import { blogPagePath, paginationWindow } from "@/components/blog/BlogPagination";
 import {
   AppelFinal2027,
   Feuille2027,
-  Fleche,
   GrilleArticles,
   Heros2027,
   Pastilles,
@@ -21,6 +20,26 @@ import { ARTICLES_PAR_PAGE_2027, carteDepuisVue } from "./Corps";
 import { collectionBlog2027, itemListBlog2027 } from "./jsonld-2027";
 
 const INDEX_MAX = 300;
+
+function PictoLoupe() {
+  return (
+    <svg
+      className="bl-ico"
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </svg>
+  );
+}
 
 /**
  * Page N (N ≥ 2) du hub /fr/blog en v2027 : mêmes articles, même découpage (20 par page) et mêmes adresses que
@@ -67,10 +86,28 @@ export async function CorpsBlogPage2027({ page }: { page: number }) {
         bref={HUB_BLOG_2027.bref}
         maj={maj}
         bas={
-          <Pastilles
-            etiquette="Rubriques du blog"
-            items={pastillesRubriques(RUBRIQUES_BLOG_2027)}
-          />
+          <>
+            <form className="bl-rech" role="search" action="/fr/recherche" method="get">
+              <label className="bl-sr" htmlFor="bl-q-page">
+                Rechercher un article
+              </label>
+              <PictoLoupe />
+              <input
+                id="bl-q-page"
+                name="q"
+                type="search"
+                placeholder="Un mot, un sujet"
+                autoComplete="off"
+              />
+              <button className="p27-btn" type="submit">
+                Chercher
+              </button>
+            </form>
+            <Pastilles
+              etiquette="Rubriques du blog"
+              items={pastillesRubriques(RUBRIQUES_BLOG_2027)}
+            />
+          </>
         }
       />
 
@@ -85,15 +122,47 @@ export async function CorpsBlogPage2027({ page }: { page: number }) {
         ) : (
           <p>Les articles de cette page arrivent bientôt.</p>
         )}
-        <nav className="bl-plus" aria-label="Pagination du blog">
-          <Link className="p27-btn" href={precedent} prefetch={false}>
-            Articles plus récents <Fleche />
-          </Link>
-          {page < totalPages ? (
-            <Link className="p27-btn" href={`/fr${blogPagePath(page + 1)}`} prefetch={false}>
-              Articles plus anciens <Fleche />
-            </Link>
-          ) : null}
+        <nav className="bl-pages" aria-label="Pagination des articles">
+          <ul>
+            {page > 1 ? (
+              <li>
+                <Link className="bl-pg" rel="prev" href={precedent} prefetch={false}>
+                  <span aria-hidden="true">← </span>Précédent
+                </Link>
+              </li>
+            ) : null}
+            {paginationWindow(page, totalPages).map((item, i) =>
+              item === "ellipsis" ? (
+                <li key={`e${i}`} aria-hidden="true" className="bl-pg-sep">
+                  …
+                </li>
+              ) : (
+                <li key={item}>
+                  {item === page ? (
+                    <span className="bl-pg bl-pg--cur" aria-current="page">
+                      {item}
+                    </span>
+                  ) : (
+                    <Link className="bl-pg" href={`/fr${blogPagePath(item)}`} prefetch={false}>
+                      {item}
+                    </Link>
+                  )}
+                </li>
+              ),
+            )}
+            {page < totalPages ? (
+              <li>
+                <Link
+                  className="bl-pg"
+                  rel="next"
+                  href={`/fr${blogPagePath(page + 1)}`}
+                  prefetch={false}
+                >
+                  Suivant<span aria-hidden="true"> →</span>
+                </Link>
+              </li>
+            ) : null}
+          </ul>
         </nav>
       </Section>
 

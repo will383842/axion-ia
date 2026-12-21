@@ -9,7 +9,12 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
-import { SITE_URL, buildCollectionPageJsonLd } from "@/lib/seo";
+import {
+  SITE_URL,
+  buildCollectionPageJsonLd,
+  buildPageImageGraphJsonLd,
+  buildPrimaryImageOfPage,
+} from "@/lib/seo";
 
 import { AppelFinal, Feuille, Fleche, LienFleche, adresse } from "./commun";
 import {
@@ -25,6 +30,7 @@ import { ICONE_THEME, Pic } from "./icones";
 const CHEMIN = `${CHEMIN_FAQ}/par-thematique`;
 
 export function jsonLdThematiques() {
+  const primaryImageOfPage = buildPrimaryImageOfPage(CHEMIN);
   return [
     buildCollectionPageJsonLd({
       locale: "fr",
@@ -34,6 +40,10 @@ export function jsonLdThematiques() {
       dateModified: DATE_MAJ_ISO,
       breadcrumb: { "@id": `${SITE_URL}/fr${CHEMIN}#breadcrumb` },
       speakable: { selectors: ["#hero-heading", "[data-en-bref]"] },
+      extra: {
+        about: { "@id": `${SITE_URL}/#organization` },
+        ...(primaryImageOfPage ? { primaryImageOfPage } : {}),
+      },
       mainEntity: {
         "@type": "ItemList",
         itemListElement: THEMES.map((t, i) => ({
@@ -44,6 +54,7 @@ export function jsonLdThematiques() {
         })),
       },
     }),
+    buildPageImageGraphJsonLd({ locale: "fr", path: CHEMIN }),
   ];
 }
 
@@ -81,6 +92,12 @@ export function CorpsThematiques2027() {
                 </Link>
                 <LienFleche href="/contact">Poser une question</LienFleche>
               </div>
+              <p className="fq-rss">
+                <a className="fq-lien" href="/fr/faq/feed.xml">
+                  <Pic nom="rss" className="fq-fl" />
+                  Suivre les nouvelles réponses (RSS)
+                </a>
+              </p>
               <p className="fq-maj">
                 Mis à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>
               </p>
