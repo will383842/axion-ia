@@ -99,6 +99,14 @@ export const REFONTE = {
     "landing-qr": "ancienne",
     "porte-formateur": "ancienne",
     "porte-apporteur": "ancienne",
+    // Pages « L'IA pour <public> » (/fr/pour/<public>), éteintes (une clé par page) :
+    "pour-tpe": "ancienne",
+    "pour-pme": "ancienne",
+    "pour-eti": "ancienne",
+    "pour-grands-groupes": "ancienne",
+    "pour-associations": "ancienne",
+    "pour-administrations": "ancienne",
+    "pour-federations": "ancienne",
     // Lot C4 : écrans à jeton du rendez-vous, communiqué, préférences cookies (toutes éteintes) :
     "appel-annuler": "ancienne",
     "appel-reporter": "ancienne",
