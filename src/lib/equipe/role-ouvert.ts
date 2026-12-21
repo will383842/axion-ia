@@ -19,6 +19,12 @@ export const SLUGS_ROLES_DU_CODE: ReadonlyArray<string> = [
 
 export type RoleOuvert = RoleOuvertCarte;
 
+/**
+ * Libellé public fixe (singulier) d'un rôle ouvert. `libelleInterne` est un libellé de CONSOLE : il ne part jamais au
+ * navigateur ni dans un `aria-label`. Le pluriel vient de `libellePublic`, déjà publié par la page du hub du type.
+ */
+export const LIBELLE_PUBLIC_ROLE_OUVERT = "Collaborateur";
+
 /** Type actif hors des catégories du code → rôle ouvert, par slug. */
 export function rolesOuverts(types: ReadonlyArray<TypeCollaborateur>): Map<string, RoleOuvert> {
   const out = new Map<string, RoleOuvert>();
@@ -26,7 +32,7 @@ export function rolesOuverts(types: ReadonlyArray<TypeCollaborateur>): Map<strin
     if (!t.actif || SLUGS_ROLES_DU_CODE.includes(t.slug)) continue;
     out.set(t.slug, {
       slug: t.slug,
-      libelle: t.libelleInterne,
+      libelle: LIBELLE_PUBLIC_ROLE_OUVERT,
       libellePluriel: t.libellePublic,
       jeton: t.jetonCouleur,
       forme: t.forme,

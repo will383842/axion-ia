@@ -68,6 +68,16 @@ describe("rôles ouverts", () => {
   });
 });
 
+describe("libellé public d'un rôle ouvert", () => {
+  it("n'expose jamais libelleInterne : libellé fixe, pluriel = libellePublic", () => {
+    const r = rolesOuverts([type("comptable", { libelleInterne: "SECRET console interne" })]);
+    const role = r.get("comptable");
+    expect(role?.libelle).toBe("Collaborateur");
+    expect(role?.libellePluriel).toBe("comptables");
+    expect(JSON.stringify(role)).not.toContain("SECRET");
+  });
+});
+
 describe("couleur d'un rôle ouvert", () => {
   it("un jeton hors liste fermée retombe sur mocha (jamais injecté tel quel dans le CSS)", async () => {
     const { couleurRoleOuvert } = await import("../role-ouvert");
