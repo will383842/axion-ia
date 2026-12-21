@@ -1849,6 +1849,7 @@ model AdminUser {
   emailsManuelsEcrits         EmailManuel[]         @relation("EmailManuelEcritPar")
   reservationsInterditesCreees  InterdictionReservation[] @relation("InterdictionReservationCreePar")
   reservationsInterditesLevees  InterdictionReservation[] @relation("InterdictionReservationLevePar")
+  codesSecours                  AdminCodeSecours[]
 
   @@index([role])
   @@index([status])
@@ -4719,6 +4720,19 @@ enum AdminInboxEntity {
   podcast_request
 
   @@map("admin_inbox_entity")
+}
+
+/// rgpd: technique — empreintes de codes de secours d'un compte d'administration ; aucune donnée d'un client ni d'un stagiaire ; supprimées avec le compte (cascade)
+model AdminCodeSecours {
+  id          String    @id @default(uuid()) @db.Uuid
+  adminUserId String    @map("admin_user_id") @db.Uuid
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  codeHash    String    @map("code_hash") @db.VarChar(255)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  usedAt      DateTime? @map("used_at")
+
+  @@unique([adminUserId, codeHash])
+  @@map("admin_codes_secours")
 }
 
 model AdminInboxRead {
@@ -16671,7 +16685,7 @@ enum RegimeTvaApporteur {
 }
 
 /// Un apporteur du réseau (démarrage manuel). Nom, e-mail, téléphone et IBAN
-/// sont CHIFFRÉS (`encryptPii`) ; l'e-mail porte en plus son empreinte de recherche.
+/// sont CHIFFRÉS (`chiffrer-parole`) ; l'e-mail porte en plus son empreinte de recherche.
 /// rgpd: dossier-client
 model ApporteurReseau {
   id                            String                @id @default(uuid()) @db.Uuid
@@ -16824,8 +16838,9 @@ model ApporteurReseauSiret {
 }
 
 /// Avenant 2.8 proposé à un apporteur déjà signé en 2.6 (#2512, lot S1). Table séparée SANS clé étrangère,
-/// comme `ApporteurReseauSiret` (fenêtre app/worker). Une seule ligne active par apporteur : index unique
-/// partiel SQL (statut IN propose, accepte, enregistre), non exprimable dans ce schéma.
+/// comme `ApporteurReseauSiret` (fenêtre app/worker). Deux index uniques partiels SQL, non exprimables dans ce
+/// schéma (migration 20261219230000) : une seule ligne EN COURS (statut IN propose, accepte) par apporteur, et une
+/// seule ligne `enregistre` par apporteur ET par `versionCible` (l'avenant n° 1 enregistré n'empêche plus le n° 2).
 /// `statut` : chaîne contrôlée par CHECK (propose | accepte | enregistre | decline | retire), pas d'enum Postgres.
 /// `enregistreAt` = date d'effet de l'avenant, fixée une seule fois.
 /// rgpd: dossier-client
@@ -21054,6 +21069,27 @@ model RendezVousArrivee {
   createdAt    DateTime @default(now()) @map("created_at")
 
   @@map("rendez_vous_arrivees")
+}
+
+/// Ce que le visiteur a écrit dans le formulaire de rendez-vous (contrat du 16/12/2026) : son entreprise, « un mot »
+/// sur sa demande et la porte par laquelle il est venu. Écrite par l'action de réservation APRÈS le succès chez Calendly,
+/// une ligne par rendez-vous. L'entreprise et le mot sont CHIFFRÉS (`chiffrer-parole`) ; la porte est une liste fermée.
+/// Rattachée à la personne par `event_uri` (celui de `calendly_events`) : exportée (art. 15, `rgpd-dossier-client.ts`) et
+/// vidée avec elle (art. 17, `rgpd-erase.ts`). Aucune suppression automatique (ordre de Will) ; la ligne n'est jamais supprimée.
+/// rgpd: dossier-client
+model RendezVousDemande {
+  id                 String   @id @default(cuid())
+  /// URI de l'événement Calendly réservé (clé d'unicité : un rendez-vous, une demande).
+  eventUri           String   @unique @map("event_uri") @db.VarChar(255)
+  /// Entreprise ou organisation (≤ 120 caractères avant chiffrement), chiffrée par `chiffrer-parole`.
+  entrepriseChiffree String?  @map("entreprise_chiffree") @db.Text
+  /// « Un mot sur votre demande » (≤ 500 caractères avant chiffrement), chiffré par `chiffrer-parole`.
+  unMotChiffre       String?  @map("un_mot_chiffre") @db.Text
+  /// `rendez-vous` | `demande-diagnostic` ; NULL = formulaire d'avant les deux portes.
+  porte              String?  @db.VarChar(24)
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  @@map("rendez_vous_demandes")
 }
 
 /// Proposition de l'analyste hebdomadaire : rien ne s'applique seul (§ 7.4).

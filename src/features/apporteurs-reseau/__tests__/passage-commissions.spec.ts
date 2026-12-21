@@ -38,9 +38,18 @@ vi.mock("../commissions", () => ({
   piecesVigilanceValides: vi.fn(async () => true),
   statutApresVigilance: vi.fn(async () => ({ statut: "due", demander: false })),
 }));
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+// L'examen de l'appel d'origine a ses propres tests (Postgres réel) : ici les tables de l'examen sont « absentes ».
+vi.mock("../examen-commission", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../examen-commission")>()),
+  examenDisponible: vi.fn(async () => false),
+}));
+vi.mock("@/lib/prisma", () => {
+  const prisma: Record<string, unknown> = {
+    $executeRaw: vi.fn(async () => 1),
+    $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma)),
     presentationEntreprise: {
+      // Relue sous le verrou, avant l'écriture : une présentation non démentie.
+      findUnique: vi.fn(async () => ({ statut: "confirmee" })),
       findMany: vi.fn(async (a: { where: { statut?: unknown } }) =>
         typeof a.where.statut === "string" ? [] : etat.presentations,
       ),
@@ -72,14 +81,16 @@ vi.mock("@/lib/prisma", () => ({
     },
     presentationReservation: { findMany: vi.fn(async () => []) },
     apporteurAvenant: { findMany: vi.fn(async () => []) },
+    apporteurControleRegistre: { findUnique: vi.fn(async () => null) },
     pieceApporteur: { findMany: vi.fn(async () => []) },
     devis: { findMany: vi.fn(async () => []) },
     apporteurReseau: {
       findMany: vi.fn(async () => []),
       findUnique: vi.fn(async () => ({ signatureApporteur: { version: "2.6" } })),
     },
-  },
-}));
+  };
+  return { prisma };
+});
 
 import { passerReseauApporteurs } from "../passage-quotidien";
 

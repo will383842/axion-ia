@@ -57,7 +57,7 @@ export const CHATEAULIN_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Châteaulin  : quel budget prévoir ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME châteaulinoises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME châteaulinoises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré.",
     },
     {
       q: "Quels services IA pour les artisans et commerçants de Châteaulin ?",

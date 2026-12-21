@@ -8,7 +8,7 @@ import { Section, type FondSection } from "@/components/pages-2027/socle/Section
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import { UnsplashCreditTexte } from "@/components/media/UnsplashCredit";
-import { altImagePourLocale } from "@/lib/image-alt-fr";
+import { altImageArticle } from "@/lib/image-alt-fr";
 import {
   estUrlPhotoUnsplash,
   photoAffichable,
@@ -118,7 +118,7 @@ export function photoDeCarte(
   }
   return {
     src: featuredImage as string,
-    alt: altImagePourLocale(alt, titre, "fr"),
+    alt: altImageArticle(alt, titre, "fr"),
     credit: estUrlPhotoUnsplash(featuredImage) ? (photographerName ?? "").trim() : null,
   };
 }
@@ -243,14 +243,20 @@ export function CarteArticle({
 export function GrilleArticles({
   articles,
   prioriteDuPremier = false,
+  id,
 }: {
   articles: ReadonlyArray<CarteArticle2027>;
   prioriteDuPremier?: boolean;
+  id?: string;
 }) {
   return (
-    <ul className="bl-grille">
+    <ul className="bl-grille" id={id}>
       {articles.map((a, i) => (
-        <li key={`${a.route ?? "blog"}/${a.slug}`}>
+        <li
+          key={`${a.route ?? "blog"}/${a.slug}`}
+          data-t={a.titre}
+          data-d={jourIso(a.publieLe) ?? ""}
+        >
           <CarteArticle a={a} priorite={prioriteDuPremier && i === 0} />
         </li>
       ))}
@@ -357,18 +363,64 @@ export function Heros2027({
   );
 }
 
+/** Petit picto de flèche (maquette : « i-arrow »), décoratif. */
+export function Fleche() {
+  return (
+    <svg
+      className="bl-ico"
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+/** Picto RSS (maquette : « i-rss »), décoratif. */
+export function PictoRss() {
+  return (
+    <svg
+      className="bl-ico"
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" />
+      <circle cx="5" cy="19" r="1.5" />
+    </svg>
+  );
+}
+
 /** Dernier écran commun : un seul bouton « Réserver un appel » (adresse du registre), jamais de durée. */
-export function AppelFinal2027({ depuis }: { depuis: string }) {
+export function AppelFinal2027({
+  depuis,
+  titre = { avant: "Du temps rendu à vos équipes, ", accent: "chez vous", apres: " ? Parlons-en." },
+}: {
+  depuis: string;
+  titre?: TexteAccent;
+}) {
   return (
     <Section fond="mocha" id="appel-final" etiquette="t-final">
-      <Titre
-        niveau={2}
-        texte={{ avant: "Passer de la lecture à ", accent: "votre entreprise" }}
-        id="t-final"
-        large
-      />
+      <Titre niveau={2} texte={titre} id="t-final" large />
+      <p className="p27-micro">
+        Un échange, en visio ou par téléphone, gratuit et sans engagement.
+      </p>
       <div className="bl-act">
-        <BoutonAppel depuis={depuis} micro />
+        <BoutonAppel depuis={depuis} />
         <Link className="bl-lien" href="/fr/journee-ia" prefetch={false}>
           Voir la Journée IA
         </Link>

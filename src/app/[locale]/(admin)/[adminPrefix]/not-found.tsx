@@ -10,6 +10,7 @@ export default function AdminNotFound(): React.ReactElement {
   return (
     <AdminEmptyState
       variant="not-found"
+      niveauTitre="h1"
       title="Page introuvable"
       description="Cette ressource admin n'existe pas, a été déplacée ou supprimée. Vérifiez l'URL ou revenez au tableau de bord."
       primaryAction={

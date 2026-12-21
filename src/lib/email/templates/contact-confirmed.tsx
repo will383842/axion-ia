@@ -61,7 +61,7 @@ export const COPY_APPEL_CLIENT = {
   qui: (a: AppelPayload): string => {
     const quand = a.promesse ? `d'ici ${a.promesse}` : "rapidement";
     return a.offreOuverte
-      ? `${a.prenom}, collaborateur indépendant d'Axion-IA.com, ou notre équipe vous contacte ${quand}.`
+      ? `${a.prenom}, collaborateur d'Axion-IA.com, ou notre équipe vous contacte ${quand}.`
       : `Notre équipe vous contacte ${quand}.`;
   },
   reponse: "Vous pouvez aussi répondre à cet e-mail.",
@@ -278,6 +278,7 @@ export function ContactConfirmedEmail({
       }}
       locale={locale}
     >
+      <Text style={emailStyles.paragraphStyle}>{salutation(p, locale)}</Text>
       <Text style={emailStyles.paragraphStyle}>
         {equipe
           ? equipe.informe
@@ -297,11 +298,7 @@ export function ContactConfirmedEmail({
         {t.refRow(p.submissionId)}
       </Text>
       <Text style={emailStyles.paragraphStyle}>{t.indesirables}</Text>
-      <Text style={emailStyles.paragraphStyle}>
-        {salutation(p, locale)}
-        <br />
-        {equipe ? EQUIPE_FR.question : t.next}
-      </Text>
+      <Text style={emailStyles.paragraphStyle}>{equipe ? EQUIPE_FR.question : t.next}</Text>
       <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
         {t.pasVous}
       </Text>

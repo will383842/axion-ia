@@ -7,7 +7,7 @@
  *   · « Sur devis »                → `libelleSurDevis()` (les cinq autres prestations : aucun montant, même si
  *                                    l'interrupteur `PRIX_PUBLICS_AFFICHES` était levé : décision R7 du 08/11) ;
  *   · règle de remboursement       → `REGLE_REMBOURSEMENT` et `CONDITION_GARANTIE` ;
- *   · délai du rapport, effectif   → `DELAI_RAPPORT_JOURS_OUVRES`, `EFFECTIF_MAX` ;
+ *   · effectif                     → `EFFECTIF_MAX` ;
  *   · premier échange              → `PREMIER_CONTACT`, jamais une durée.
  *
  * ÉCARTS VOLONTAIRES avec la maquette (garde R7 `tests/e2e/prix-publics.spec.ts`, qui couvre `/fr/tarifs`) :
@@ -15,11 +15,7 @@
  *     refuse tout montant autre que le prix de la Journée IA et les deux seuils de conditions ;
  *   · la TVA est dite en mots (« la TVA au taux en vigueur s'ajoute sur les factures »), comme l'ancienne page.
  */
-import {
-  CONDITION_GARANTIE,
-  DELAI_RAPPORT_JOURS_OUVRES,
-  REGLE_REMBOURSEMENT,
-} from "@/content/journee-ia-commun";
+import { CONDITION_GARANTIE, REGLE_REMBOURSEMENT } from "@/content/journee-ia-commun";
 import { EFFECTIF_MAX } from "@/content/formations/effectif";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatTierPrice, libelleSurDevis } from "@/content/pricing";
@@ -190,7 +186,7 @@ export const FAQ: ReadonlyArray<QuestionFaq> = [
   },
   {
     q: "Combien coûte la Journée IA, et pour combien de personnes ?",
-    r: `La Journée IA coûte ${PRIX_HT}, quel que soit le nombre de personnes présentes, jusqu’à ${EFFECTIF_MAX} : le prix est forfaitaire. Elle comprend l’audit, la formation, une attestation par personne formée et un rapport chiffré sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. Rien ne se paie en ligne : vous recevez un devis écrit.`,
+    r: `La Journée IA coûte ${PRIX_HT}, quel que soit le nombre de personnes présentes, jusqu’à ${EFFECTIF_MAX} : le prix est forfaitaire. Elle comprend l’audit, la formation, une attestation par personne formée et un rapport chiffré. Rien ne se paie en ligne : vous recevez un devis écrit.`,
   },
   {
     q: "Pourquoi les autres prestations sont-elles sur devis ?",

@@ -18,8 +18,8 @@ describe("aiguillage dans page.tsx", () => {
     expect(retourV1).toBeGreaterThan(garde);
   });
 
-  it("chargerTypeContenu n'est appelé qu'à l'intérieur de la garde", () => {
-    const appels = [...src.matchAll(/chargerTypeContenu\(/g)].map((m) => m.index!);
+  it("chargerJobGabarit n'est appelé qu'à l'intérieur de la garde", () => {
+    const appels = [...src.matchAll(/chargerJobGabarit\(/g)].map((m) => m.index!);
     expect(appels).toHaveLength(1);
     const garde = src.indexOf("if (gabaritsV2Actifs())");
     const retourV1 = src.indexOf("return (\n    <>\n      {/* Refonte templates 2026-06-22");
@@ -42,7 +42,7 @@ describe("aiguillage dans page.tsx", () => {
     expect(debut).toBeGreaterThan(0);
     expect(fin).toBeGreaterThan(debut);
     const meta = src.slice(debut, fin);
-    expect(meta).not.toMatch(/gabaritsV2Actifs|chargerTypeContenu|ArticleGabarit/);
+    expect(meta).not.toMatch(/gabaritsV2Actifs|chargerJobGabarit|ArticleGabarit/);
     expect([...src.matchAll(/gabaritsV2Actifs\(\)/g)]).toHaveLength(1);
   });
 

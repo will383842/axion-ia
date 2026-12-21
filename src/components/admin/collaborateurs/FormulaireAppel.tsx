@@ -15,6 +15,8 @@ interface Props {
   readonly derniereLigneId: string;
   readonly action: Action;
   readonly reessayer: Action;
+  /** Faux : « Enregistrer l'appel » est un bouton cerclé (l'action attendue est ailleurs sur la fiche). Vrai par défaut. */
+  readonly principal?: boolean;
 }
 
 const REPONSE: [string, string][] = [
@@ -64,6 +66,7 @@ export function FormulaireAppel({
   derniereLigneId,
   action,
   reessayer,
+  principal = true,
 }: Props) {
   const router = useRouter();
   const [etat, envoyer, enCours] = useActionState(action, null);
@@ -230,7 +233,9 @@ export function FormulaireAppel({
         <button
           type="submit"
           disabled={enCours || !modifie}
-          className="min-h-11 w-full rounded bg-[var(--color-terracotta)] px-4 py-2 font-semibold text-white"
+          className={`min-h-11 w-full rounded px-4 py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${
+            principal ? "bg-[var(--color-terracotta)] text-white" : "border border-current"
+          }`}
         >
           {enCours ? "Un instant…" : "Enregistrer l'appel"}
         </button>

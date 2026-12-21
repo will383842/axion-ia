@@ -14,6 +14,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { routing, type Locale } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Cta } from "@/components/marketing/Cta";
 import { CaseStudyCard } from "@/components/marketing/CaseStudyCard";
@@ -32,6 +33,10 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
+  if (await pageNouvelle("mise-en-place-index", locale)) {
+    const { metaIndex2027 } = await import("../_v2027/meta-briques-2027");
+    return avecApercu("mise-en-place-index", await metaIndex2027("fonction"));
+  }
   if (!hasLocale(routing.locales, locale)) return {};
   return buildProductMetadata({
     locale,
@@ -53,6 +58,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ImplementationByFunctionPage({ params }: Props) {
   const { locale } = await params;
+  if (await pageNouvelle("mise-en-place-index", locale)) {
+    setRequestLocale(locale);
+    const { CorpsIndex2027 } = await import("../_v2027/CorpsIndex");
+    return <CorpsIndex2027 quel="fonction" />;
+  }
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const loc = locale as Locale;

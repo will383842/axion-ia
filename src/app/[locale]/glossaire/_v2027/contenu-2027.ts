@@ -1,3 +1,4 @@
+import { FAQ_GLOBAL } from "@/content/transversal";
 import {
   ALL_GLOSSARY_TERMS_EXTENDED,
   GLOSSARY_CATEGORY_LABELS,
@@ -19,16 +20,16 @@ export const ORDRE_CATEGORIES: readonly GlossaryCategory[] = [
 ];
 
 export const TEINTES_FAMILLES: Readonly<Record<GlossaryCategory, string>> = {
-  foundational: "gr-t-safran",
-  models: "gr-t-mocha",
-  rag: "gr-t-peche",
-  agents: "gr-t-brique",
-  usages: "gr-t-sable",
-  security: "gr-t-mocha",
-  gouvernance: "gr-t-peche",
-  evaluation: "gr-t-safran",
-  infra: "gr-t-mocha",
-  visibilite: "gr-t-brique",
+  foundational: "gr-tt-safran",
+  models: "gr-tt-mocha",
+  rag: "gr-tt-peche",
+  agents: "gr-tt-brique",
+  usages: "gr-tt-sable",
+  security: "gr-tt-encre",
+  gouvernance: "gr-tt-prune",
+  evaluation: "gr-tt-safran2",
+  infra: "gr-tt-mocha",
+  visibilite: "gr-tt-brique",
 };
 
 /** « Six mots pour commencer » : identifiants de termes ; les textes sont lus dans le glossaire de référence. */
@@ -56,7 +57,7 @@ export const POUR_ALLER_PLUS_LOIN: ReadonlyArray<{ href: string; titre: string; 
   {
     href: "/fr/faq",
     titre: "Questions fréquentes",
-    appui: "Les questions que posent les dirigeants",
+    appui: `${FAQ_GLOBAL.length} réponses courtes`,
   },
   { href: "/fr/guide-ia", titre: "Guide IA entreprise", appui: "Par où commencer" },
   {

@@ -12,9 +12,11 @@ const ID = "admin-1";
 const h = vi.hoisted(() => ({
   prisma: {
     adminUser: { findUnique: vi.fn(), updateMany: vi.fn() },
+    adminCodeSecours: { updateMany: vi.fn(), createMany: vi.fn() },
     activityLog: { create: vi.fn() },
     $transaction: vi.fn(),
   },
+  vus: new Set<string>(),
 }));
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
@@ -30,13 +32,23 @@ vi.mock("@/lib/rate-limit", () => ({
   enregistrerTentative: vi.fn(),
 }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: vi.fn(async () => "203.0.113.1") }));
+vi.mock("@/lib/redis", () => {
+  return {
+    redis: {
+      set: vi.fn(async (cle: string) => (h.vus.has(cle) ? null : (h.vus.add(cle), "OK"))),
+    },
+  };
+});
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
 beforeEach(() => {
   process.env["PII_ENCRYPTION_KEY"] = "a".repeat(64);
   vi.clearAllMocks();
+  h.vus.clear();
   h.prisma.adminUser.updateMany.mockResolvedValue({ count: 1 });
   h.prisma.activityLog.create.mockResolvedValue({});
+  h.prisma.adminCodeSecours.updateMany.mockResolvedValue({ count: 1 });
+  h.prisma.adminCodeSecours.createMany.mockResolvedValue({ count: 10 });
   h.prisma.$transaction.mockImplementation(async (arg: unknown) =>
     (arg as (tx: unknown) => unknown)(h.prisma),
   );
@@ -139,7 +151,7 @@ describe("confirmation à zéro ligne écrite", () => {
   });
 });
 
-describe("désactivation", () => {
+describe("changement de téléphone", () => {
   async function appel(secretChiffre: string | null, extra: object = {}) {
     h.prisma.adminUser.findUnique.mockResolvedValue({
       passwordHash: "x",
@@ -152,14 +164,15 @@ describe("désactivation", () => {
     const f = new FormData();
     f.set("password", "mot de passe essai");
     f.set("code", current2FACode(SECRET));
-    const { disable2FAAction } = await import("../actions");
-    return disable2FAAction({ ok: false, error: "" }, f);
+    const { changerTelephone2FAAction } = await import("../actions");
+    return changerTelephone2FAAction({ ok: false, error: "" }, f);
   }
   const SECRET = generate2FASecret("a@example.com").secret;
 
   it("l'écriture est conditionnée au compte actif, à la 2FA active et au secret lu", async () => {
     const chiffre = chiffrerSecret2FA(ID, SECRET);
-    expect(await appel(chiffre)).toEqual({ ok: true });
+    // `redirect` est simulé : l'action va au bout et ne rend rien.
+    expect(await appel(chiffre)).toBeUndefined();
     const arg = h.prisma.adminUser.updateMany.mock.calls[0]?.[0] as { where: object };
     expect(arg.where).toEqual({
       id: ID,

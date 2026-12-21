@@ -70,6 +70,7 @@ vi.mock("../rappel-garde", () => ({ apporteursAvecRappel: async () => [] }));
 vi.mock("../emails-garde", () => ({ envoyerEmailApporteurGarde: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
   alerterDemandeNonRappelee: vi.fn(),
+  alerterRegistreApporteurInconnu: vi.fn(async () => "envoye"),
 }));
 vi.mock("@/features/apporteurs-reseau/signaler", () => ({ signalerErreurReseau: vi.fn() }));
 
@@ -138,6 +139,20 @@ describe("réception sous régime appel_v4", () => {
       siret: SIRET,
       siren: "732829320",
     });
+  });
+
+  it("D10 : rend l'heure annoncée au client posée par la garde ; absente sous l'ancien régime", async () => {
+    const promesse = new Date("2026-12-21T18:00:00Z");
+    h.poser.mockResolvedValue({
+      statut: "garde",
+      gardeJusquAt: new Date("2026-12-21T17:00:00Z"),
+      promesseClientAt: promesse,
+    });
+    const r = await enregistrerDemandePage(args(), MAINTENANT);
+    expect(r.regimeAppel).toEqual({ promesseClientAt: promesse });
+    h.appelAllume.v = false;
+    const ancien = await enregistrerDemandePage(args(), MAINTENANT);
+    expect(ancien).not.toHaveProperty("regimeAppel");
   });
 
   it("sans SIRET : levée de l'exclusion pour appel_v4 seulement, informe « avec_coordonnees », siret transmis (vide)", async () => {

@@ -11,6 +11,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import {
+  DELAI_AVEC_VERROU_MS,
   ENVOI,
   PARCOURS_ALLUME,
   attendreDemandes,
@@ -26,6 +27,7 @@ import {
   lireInterrupteurs,
   mondeDemandes,
   poserInterrupteurs,
+  prendreVerrouInterrupteurs,
   restaurerInterrupteurs,
   siretFictif,
   viderLimites,
@@ -54,8 +56,13 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
   let idA = "";
   let interrupteursAvant: Record<string, unknown> = {}; // l'état d'avant la tranche, remis dans afterAll
 
+  let libererVerrou: (() => Promise<void>) | undefined;
+
   test.beforeAll(async ({ browser }) => {
-    test.setTimeout(240_000); // au-dessus des 180 s de `loginAsAdmin` ; attend aussi 31 s le cache des interrupteurs
+    // Valeur écrite en clair : la garde des délais (delai-interne-sous-le-budget) ne lit qu'un nombre.
+    test.setTimeout(1_740_000); // au-dessus des 180 s de `loginAsAdmin` ; attente du verrou comprise
+    expect(DELAI_AVEC_VERROU_MS).toBeLessThanOrEqual(1_740_000);
+    libererVerrou = await prendreVerrouInterrupteurs();
     await viderLimites();
     interrupteursAvant = lireInterrupteurs(Object.keys(PARCOURS_ALLUME));
     c = creerCollab({ court: "demandes-a" });
@@ -66,8 +73,12 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
   });
 
   test.afterAll(async () => {
-    await admin?.close();
-    restaurerInterrupteurs(interrupteursAvant);
+    try {
+      await admin?.close();
+      restaurerInterrupteurs(interrupteursAvant);
+    } finally {
+      await libererVerrou?.();
+    }
   });
 
   test("(a) formulaire envoyé : écran de succès juste, une seule demande même en double clic", async ({
@@ -236,51 +247,63 @@ test.describe.serial("@apporteur parcours 27 — demandes depuis la page d'un co
     await expect(admin.locator("body")).toContainText(dG.entreprise);
   });
 
-  test("(h) apporteur en pause ou désactivé : rien ne lui est transmis", async ({ page }) => {
-    // En pause : la page reste en ligne, la demande arrive à Axion-IA.com seule.
+  test("(h) apporteur en pause ou désactivé : renvoi direct, rien ne lui est transmis", async ({
+    page,
+    request,
+  }) => {
+    const RENVOI = /\/fr\/contact\?depuis=relais-equipe/;
     const enPause = creerCollab({ court: "demandes-pause", pause: true });
-    const dH = demandeNeuve({ siret: siretFictif().siret });
-    const lp = await envoyerEtLire(page, enPause.id, enPause.slug, dH);
-    expect(lp.informe).toBe("non_envoye_pause");
-    const rp = await lire(page, `${enPause.lien}/demandes`);
-    expect(rp.texte).not.toContain(dH.email);
-    expect(rp.texte).not.toContain(TEL);
-    await capture(page, "27h-pause");
-    await admin.goto(CONSOLE, { waitUntil: "networkidle" });
-    await expect(admin.locator("body")).toContainText(dH.entreprise);
-
-    // Désactivé (dossier résilié) : son espace est un 404 neutre ; la demande, si elle est reçue, ne lui livre rien.
     const resilie = creerCollab({ court: "demandes-resilie", statut: "resilie" });
-    const dR = demandeNeuve({ siret: siretFictif().siret });
+
+    for (const [cas, collab] of [
+      ["pause", enPause],
+      ["résilié", resilie],
+    ] as const) {
+      // Décision du 20/12 : jamais de 404, un 307 direct vers le formulaire d'Axion-IA.com, sur la page et sa sous-page.
+      for (const chemin of [`/fr/equipe/${collab.slug}`, `/fr/equipe/${collab.slug}/contact`]) {
+        const r = await request.get(chemin, { maxRedirects: 0 });
+        expect(r.status(), `${cas} : ${chemin}`).toBe(307);
+        expect(r.headers()["location"] ?? "", `${cas} : ${chemin}`).toMatch(RENVOI);
+      }
+    }
+
+    // Le visiteur écrit alors à Axion-IA.com : le formulaire du site, pas celui de l'apporteur.
+    const dH = demandeNeuve({ siret: siretFictif().siret });
     await viderLimites();
-    await page.goto(`/fr/equipe/${resilie.slug}/contact`, { waitUntil: "networkidle" });
-    // Dossier résilié : le client écrit depuis la page, l'écran de succès est le même que pour tout le monde.
-    await expect(page.locator("#ecrire-message")).toHaveCount(1);
-    await remplirFormulaireEcrire(page, dR);
-    await page.getByRole("button", { name: ENVOI }).click();
-    await expect(page.getByText("C'est envoyé, merci.")).toBeVisible({ timeout: 60_000 });
+    await page.goto(`/fr/equipe/${enPause.slug}/contact`, { waitUntil: "networkidle" });
+    await expect(page).toHaveURL(RENVOI);
+    await expect(page.locator("#ecrire-message")).toHaveCount(0);
+    // Formulaire court de /contact (v2027) : nom, e-mail, message ; téléphone et entreprise dans le bloc replié.
+    await page.locator("#f-nom").fill(`Essai ${dH.nom}`);
+    await page.locator("#f-mail").fill(dH.email);
+    await page.locator("#f-msg").fill(dH.message);
+    await page.locator("details.cr-opt summary").click();
+    await page.locator("#f-tel").fill(dH.telephone);
+    await page.locator("#f-ent").fill(dH.entreprise);
+    await page.getByRole("button", { name: "Envoyer ma demande" }).click();
+    await expect(page.getByText("Merci, votre demande est bien arrivée.")).toBeVisible({
+      timeout: 60_000,
+    });
     await page.waitForTimeout(3000); // laisser une écriture éventuelle arriver avant de relire l'état
-    // À l'écran : l'espace de l'apporteur résilié est un 404 neutre, sans aucune coordonnée du client.
-    const rr = await lire(page, `${resilie.lien}/demandes`);
-    expect(rr.statut).toBe(404);
-    expect(rr.texte).not.toContain(dR.email);
-    expect(rr.texte).not.toContain(TEL);
-    expect(rr.texte).not.toContain(dR.entreprise);
-    // En base : aucun rappel noté par lui (une liste vide est le cas normal : on le dit explicitement).
-    expect(demandesDe(resilie.id).filter((l) => l.rappelPersonneAt !== null)).toHaveLength(0);
+
+    // Rien n'est transmis à l'apporteur : aucune ligne en base, aucune coordonnée dans son espace.
+    for (const collab of [enPause, resilie]) {
+      expect(demandesDe(collab.id)).toHaveLength(0);
+      const rr = await lire(page, `${collab.lien}/demandes`);
+      expect(rr.texte).not.toContain(dH.email);
+      expect(rr.texte).not.toContain(TEL);
+      expect(rr.texte).not.toContain(dH.entreprise);
+    }
+    await capture(page, "27h-renvoi");
   });
 
   // Apporteur résilié : aucune demande n'est classée « avec coordonnées », quel que soit le régime.
-  test("(h2) apporteur résilié : aucune ligne « avec coordonnées »", async ({ page }) => {
+  test("(h2) apporteur résilié : renvoi direct, aucune ligne en base", async ({ request }) => {
     const resilie = creerCollab({ court: "demandes-resilie-2", statut: "resilie" });
-    await envoyerEtLire(
-      page,
-      resilie.id,
-      resilie.slug,
-      demandeNeuve({ siret: siretFictif().siret }),
-    );
-    expect(demandesDe(resilie.id).filter((l) => l.informe === "avec_coordonnees")).toHaveLength(0);
-    expect(demandesDe(resilie.id).map((l) => l.informe)).toEqual(["non_envoye_dossier_inactif"]);
+    const r = await request.get(`/fr/equipe/${resilie.slug}/contact`, { maxRedirects: 0 });
+    expect(r.status()).toBe(307);
+    expect(r.headers()["location"] ?? "").toMatch(/\/fr\/contact\?depuis=relais-equipe/);
+    expect(demandesDe(resilie.id)).toHaveLength(0);
   });
 
   test("(i) mobile 375 px : aucun débordement, et tout se fait au clavier", async ({ page }) => {

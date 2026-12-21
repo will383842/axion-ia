@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { preload } from "react-dom";
 
-import { ContactFormDepuis } from "@/components/forms/ContactFormDepuis";
+import { FormulaireContactCourt } from "@/components/forms/FormulaireContactCourt";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
@@ -14,10 +15,19 @@ import { Icone, Pastille } from "./icones";
 import { jsonLdContact2027 } from "./jsonld-2027";
 
 /**
- * « Nous écrire » v2027. Composant serveur, aucun JavaScript client nouveau : le formulaire est `ContactFormDepuis`,
- * le MÊME composant que l'ancienne page (champs, Server Action, honeypot, Turnstile, `?depuis=` : inchangés).
+ * « Nous écrire » v2027. Composant serveur ; le formulaire est `FormulaireContactCourt` (3 champs, îlot client) : la
+ * MÊME Server Action que l'ancienne page (honeypot, limite de fréquence, Turnstile, `?depuis=` : inchangés). L'ancien
+ * formulaire complet (`ContactFormDepuis` / `UnifiedContactForm`) reste intact pour ses autres usages.
  */
 export function CorpsContact2027() {
+  // La police des pages v2027 (`@font-face` de `socle-2027.css`) n'est découverte qu'avec la feuille de style : sans
+  // ce préchargement elle arrive après le premier affichage et le texte du formulaire glisse au changement de police
+  // (CLS > 0 en arrivant par `#formulaire`). Même fichier que celui du site : aucun octet de plus.
+  preload("/refonte/polices/manrope-latin-var.woff2", {
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  });
   return (
     <CadrePage2027 cle="contact">
       <FeuillePage2027 cle="contact-recherche" />
@@ -29,15 +39,19 @@ export function CorpsContact2027() {
             <p className="cr-chip">{c.SURTITRE}</p>
             <Titre niveau={1} texte={c.H1} id="hero-heading" />
             <p className="cr-appui">{c.APPUI}</p>
+            {/* « En bref » : accordéon replié AVANT le formulaire au téléphone, ouvert dès 1000 px (maquette). */}
+            <details className="cr-bref-pl" data-ouvert-ordi="">
+              <summary>En bref</summary>
+              <p className="cr-bref" data-en-bref>
+                {c.EN_BREF}
+              </p>
+            </details>
           </div>
-          <div className="cr-carte" id="formulaire">
+          <div className="cr-carte scroll-mt-24" id="formulaire">
             <h2 className="cr-sr">{c.TITRE_FORMULAIRE}</h2>
-            <ContactFormDepuis />
+            <FormulaireContactCourt />
           </div>
           <div className="cr-suite">
-            <p className="cr-bref" data-en-bref>
-              {c.EN_BREF}
-            </p>
             <ol className="cr-frise" aria-label="Comment ça se passe">
               {c.FRISE.map((f) => (
                 <li key={f.titre}>
@@ -77,7 +91,7 @@ export function CorpsContact2027() {
             </p>
           </div>
           <div>
-            <Faq id={c.FAQ_ID} questions={c.FAQ} />
+            <Faq id={c.FAQ_ID} questions={c.FAQ} autresApres={2} />
             <ul className="cr-liens">
               {c.LIENS_FAQ.map((l) => (
                 <li key={l.href}>

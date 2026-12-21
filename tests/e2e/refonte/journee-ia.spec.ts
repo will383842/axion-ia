@@ -1,6 +1,12 @@
 import { test, expect } from "@playwright/test";
 
-import { activerApercu, axeSansErreur, eteindreApercu, verifierLiensDuMain } from "./outils";
+import {
+  activerApercu,
+  axeSansErreur,
+  eteindreApercu,
+  verifierLiensDuMain,
+  feuilleAppliquee,
+} from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
 test.describe.configure({ timeout: 90_000 });
@@ -9,16 +15,17 @@ test.describe.configure({ timeout: 90_000 });
  * La Journée IA v2027 : aperçu admin (cookie d'aperçu, projet `chromium` seulement : cookie `Secure`).
  * Aperçu éteint : aucune trace de la nouvelle version. Aucune réservation, aucun formulaire envoyé.
  */
-test.describe("Journée IA v2027, aperçu éteint", () => {
-  test("le public reçoit l'ancienne page : aucun marqueur ni feuille de la refonte", async ({
+test.describe("Journée IA v2027, en ligne (groupe 1 allumé)", () => {
+  test("le public reçoit la nouvelle page : marqueur, feuille, index,follow, aucun noindex", async ({
     page,
   }) => {
     const r = await page.goto("/fr/journee-ia");
     expect(r?.ok()).toBe(true);
     const html = await page.content();
-    expect(html).not.toContain('data-refonte="2027"');
-    expect(html).not.toContain("/refonte/pages/journee-ia.css");
-    expect(html).not.toContain("/refonte/socle-2027.css");
+    expect(html).toContain('data-refonte="2027"');
+    expect(html).toContain("/refonte/pages/journee-ia.css");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^index, follow/);
+    await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute("content", /noindex/);
   });
 });
 
@@ -26,7 +33,7 @@ test.describe("Journée IA v2027, aperçu allumé", () => {
   test.skip(({ browserName }) => browserName !== "chromium", "cookie d'aperçu Secure : chromium");
 
   for (const largeur of [390, 1440] as const) {
-    test(`${largeur} px : H1, noindex, 0 erreur console, axe, liens, pas de débordement`, async ({
+    test(`${largeur} px : H1, index, 0 erreur console, axe, liens, pas de débordement`, async ({
       page,
     }) => {
       const erreurs: string[] = [];
@@ -44,7 +51,7 @@ test.describe("Journée IA v2027, aperçu allumé", () => {
       await expect(page.locator('[data-refonte="2027"][data-page="journee-ia"]')).toHaveCount(1);
       await expect(page.locator("h1")).toHaveCount(1);
       await expect(page.locator("h1")).toContainText("Journée IA");
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute("content", /noindex/);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
         "href",
         /\/fr\/journee-ia$/,
@@ -88,11 +95,7 @@ test.describe("Journée IA v2027, aperçu allumé", () => {
       expect(deformees).toEqual([]);
 
       // La feuille de la page est réellement chargée (une 404 sur le CSS passerait sinon inaperçue).
-      const feuille = await page.evaluate(() =>
-        [...document.styleSheets].some(
-          (s) => (s.href ?? "").includes("journee-ia.css") && s.cssRules.length > 0,
-        ),
-      );
+      const feuille = await feuilleAppliquee(page, "journee-ia.css");
       expect(feuille).toBe(true);
 
       await axeSansErreur(page);

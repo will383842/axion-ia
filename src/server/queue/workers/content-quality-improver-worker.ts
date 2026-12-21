@@ -12,6 +12,7 @@
  * pour identifier patterns de re-prompt utiles.
  */
 
+import { estEssaiPlan2027 } from "@/server/content-gen/plan-365/marqueur-essai";
 import { QUALITY_LOOP_DEFAUTS } from "@/server/content-gen/quality/reglages-boucle-defauts";
 import {
   demandeDejaPosee,
@@ -571,6 +572,8 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
       nextStatus = "needs_review";
     }
   }
+  // Article test du plan 2027 (C24) : jamais approuvé par le juge, il attend un humain.
+  if (estEssaiPlan2027(dbJob.inputPayload)) nextStatus = "needs_review";
   const shouldRegenerate = nextStatus === "quality_improving";
   const shouldAutoPublish = nextStatus === "approved";
 

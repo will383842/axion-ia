@@ -27,6 +27,9 @@ export const CHAMPS_VIDES_G7: readonly string[] = [
   "apporteur-email-change|vide|rendu-leve", // champs : pourAdresse, lienOpposerEmail, nouveauMasque
   // MÊME EXCEPTION VOULUE (règle « appel réel », lot S3) : une charge vide, ancienne ou d'une autre version fait ÉCHOUER
   // le rendu (pas de gabarit de repli, jamais un e-mail aux trous). Ne pas « corriger » : le gabarit doit lever.
+  // MÊME EXCEPTION VOULUE (avenant « option d'appel ») : sans la copie de l'avenant accepté, le rendu LÈVE (l'e-mail ne part
+  // pas, l'avenant ne prend pas effet). Ne pas « corriger » : le gabarit doit lever.
+  "apporteur-avenant-appel-enregistre|vide|rendu-leve", // champ : texteAvenant
   "demande-appel-offre|vide|rendu-leve", // champ : v (charge `v: 1` exigée)
   "demande-appel-rappel-offre|vide|rendu-leve", // champ : v (charge `v: 1` exigée)
   "demande-appel-coordonnees|vide|rendu-leve", // champ : v (charge `v: 1` exigée)

@@ -1,5 +1,6 @@
 // Sert la photo publique d'un collaborateur à une adresse lisible :
-// `/equipe/photo/<slug>-<collaboratrice|collaborateur>-axion-ia-<version>-<largeur>.<avif|webp>`.
+// `/equipe/photo/<slug>-<collaboratrice|collaborateur>-axion-ia-<version>[-l2]-<largeur>.<avif|webp>` (`-l2`
+// seulement si l'interrupteur `equipe.logo_photo` est allumé).
 // La base est relue à CHAQUE requête : la photo n'est servie que si la fiche est publiée, sans demande
 // d'effacement et si `photoAffichable` le permet. Une seule adresse valide par photo (version ET mot).
 // Le chemin disque ne vient jamais du nom demandé : il est reconstruit par `nomDisque`.
@@ -10,13 +11,14 @@ import {
   accordPourPhoto,
   adressePhoto,
   analyserNomPhoto,
+  logoPourLargeur,
   motPhoto,
   versionPhoto,
 } from "@/lib/equipe/photo-adresse";
 import { racinePublique } from "@/server/equipe/photo-collaborateur";
-import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { lireVariantePublique } from "@/server/equipe/photo-logo";
-import { jetonDeUrl, type LargeurPhoto } from "@/server/equipe/photo-variantes";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { jetonDeUrl, VERSION_LOGO_PHOTO, type LargeurPhoto } from "@/server/equipe/photo-variantes";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -42,10 +44,11 @@ const NON_TROUVE = () =>
 
 const TYPES = { avif: "image/avif", webp: "image/webp" } as const;
 
-// ETag fort : version de la photo, largeur, format, présence du logo. Il change avec l'adresse
-// (version) ET avec l'interrupteur du logo ; la fiche retirée répond 404 avant toute comparaison.
+// ETag fort : version de la photo, largeur, format, présence ET version du logo. Il change avec l'adresse
+// (version), avec l'interrupteur du logo et avec la version du logo ; la fiche retirée répond 404 avant
+// toute comparaison.
 const etagPhoto = (version: string, largeur: number, format: string, logo: boolean) =>
-  `"${version}-${largeur}-${format}-${logo ? "l" : "n"}"`;
+  `"${version}-${largeur}-${format}-${logo ? VERSION_LOGO_PHOTO : "n"}"`;
 
 const correspond = (entete: string | null, etag: string) =>
   entete !== null &&
@@ -72,13 +75,30 @@ export async function GET(
       if (!photoAffichable(m)) return NON_TROUVE();
       const jeton = jetonDeUrl(m.photoUrl256);
       if (!jeton || versionPhoto(jeton) !== nom.version) return NON_TROUVE();
-      if (nom.mot !== motPhoto(accordPourPhoto(m.categoryAnswers))) return NON_TROUVE();
-      const etag = etagPhoto(
-        nom.version,
-        nom.largeur,
-        nom.format,
-        await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto),
-      );
+      const accordM = accordPourPhoto(m.categoryAnswers);
+      if (nom.mot !== motPhoto(accordM)) return NON_TROUVE();
+      // État du logo lu UNE fois pour toute la requête (adresse, redirection, ETag, fichier servi).
+      const interrupteur = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto);
+      const logoActif = logoPourLargeur(nom.largeur, interrupteur);
+      // Une seule adresse est servie selon l'état : allumé = `l2`, éteint = l'adresse d'avant. L'autre forme
+      // redirige vers elle (mêmes largeur et format) : 301 vers `l2` (adresse durable), 302 vers l'ancienne
+      // (provisoire, tant que l'interrupteur est éteint). Chaque cible est servie, jamais redirigée : aucune boucle.
+      if (nom.logo !== logoActif) {
+        return new Response(null, {
+          // La vignette 256 n'a JAMAIS de logo : sa cible sans logo est durable, que l'interrupteur soit allumé ou non.
+          status: interrupteur || nom.largeur === 256 ? 301 : 302,
+          headers: {
+            Location: adressePhoto(
+              { slug: m.slug, accord: accordM, jeton },
+              nom.largeur,
+              nom.format,
+              logoActif,
+            ),
+            "Cache-Control": CACHE_COURT,
+          },
+        });
+      }
+      const etag = etagPhoto(nom.version, nom.largeur, nom.format, logoActif);
       const commun = {
         ETag: etag,
         // Courte durée : un retrait doit se voir vite, y compris côté CDN.
@@ -88,12 +108,13 @@ export async function GET(
       if (correspond(req.headers.get("if-none-match"), etag)) {
         return new Response(null, { status: 304, headers: commun });
       }
-      // Logo Axion-IA.com : variante `-l` si `equipe.logo_photo` est allumé (C2), sinon sans logo.
+      // Logo Axion-IA.com incrusté dans le fichier si `equipe.logo_photo` est allumé, sinon sans logo.
       const octets = await lireVariantePublique(
         racinePublique(),
         jeton,
         nom.largeur as LargeurPhoto,
         nom.format,
+        logoActif,
       );
       return new Response(new Uint8Array(octets), {
         headers: {
@@ -114,10 +135,19 @@ export async function GET(
     if (!jeton || versionPhoto(jeton) !== nom.version) return NON_TROUVE();
     const accord = accordPourPhoto(apres.categoryAnswers);
     if (nom.mot !== motPhoto(accord)) return NON_TROUVE();
+    const logoApres = logoPourLargeur(
+      nom.largeur,
+      await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto),
+    );
     return new Response(null, {
       status: 301,
       headers: {
-        Location: adressePhoto({ slug: apres.slug, accord, jeton }, nom.largeur, nom.format),
+        Location: adressePhoto(
+          { slug: apres.slug, accord, jeton },
+          nom.largeur,
+          nom.format,
+          logoApres,
+        ),
         "Cache-Control": CACHE_COURT,
       },
     });

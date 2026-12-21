@@ -129,6 +129,11 @@ function ok(row: Ligne, where: Ligne): boolean {
 const macrotache = () => new Promise((r) => setTimeout(r, 0));
 
 vi.mock("../file-attente", () => ({ passerFileAttente: vi.fn(async () => undefined) }));
+// L'examen de l'appel d'origine a ses propres tests (Postgres réel) : ici les tables de l'examen sont « absentes ».
+vi.mock("../examen-commission", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../examen-commission")>()),
+  examenDisponible: vi.fn(async () => false),
+}));
 vi.mock("@/lib/prisma", () => {
   const fake: Ligne = {
     presentationEntreprise: {
@@ -228,6 +233,7 @@ vi.mock("@/lib/prisma", () => {
     activityLog: { create: vi.fn(async () => ({})) },
     // Étape « relances-apres-echange » : aucun premier envoi dans la fenêtre.
     emailLog: { findMany: vi.fn(async () => []) },
+    apporteurControleRegistre: { findUnique: vi.fn(async () => null) },
     pieceApporteur: { findMany: vi.fn(async () => []) },
     apporteurChangementIban: {
       updateMany: vi.fn(async () => ({ count: 0 })),
@@ -1324,7 +1330,7 @@ describe("points d'appel des e-mails de réservation (passage quotidien)", () =>
     db.res.push(reservation());
     await passerReseauApporteurs(j(RECUE, 50));
     expect(envoyerRappelDixJours).toHaveBeenCalledTimes(1);
-    expect(envoyerRappelDixJours).toHaveBeenCalledWith("P1");
+    expect(envoyerRappelDixJours).toHaveBeenCalledWith("P1", j(RECUE, 50));
   });
 
   it("rappel des 10 jours : rendez-vous déjà pris (pas encore tenu) → aucun rappel « sans rendez-vous »", async () => {
@@ -1339,14 +1345,14 @@ describe("points d'appel des e-mails de réservation (passage quotidien)", () =>
     db.res.push(reservation());
     await passerReseauApporteurs(MAINT);
     expect(db.pres[0]!.statut).toBe("terminee");
-    expect(envoyerFinReservation).toHaveBeenCalledWith("P1");
+    expect(envoyerFinReservation).toHaveBeenCalledWith("P1", MAINT);
   });
 
   it("fin de réservation : rattrapage d'une échue récente dont l'e-mail n'était pas parti", async () => {
     db.pres.push(pres({ statut: "terminee" }));
     db.res.push(reservation({ echueAt: j(MAINT, -2) }));
     await passerReseauApporteurs(MAINT);
-    expect(envoyerFinReservation).toHaveBeenCalledWith("P1");
+    expect(envoyerFinReservation).toHaveBeenCalledWith("P1", MAINT);
   });
 
   it("fin de réservation : rendez-vous pris et non tenu → réservation gardée, aucun e-mail de fin", async () => {

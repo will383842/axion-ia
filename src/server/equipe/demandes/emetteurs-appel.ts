@@ -21,6 +21,7 @@
  * (`relecture-au-depart.ts`) relisent l'état au moment de l'envoi.
  */
 import { prisma } from "@/lib/prisma";
+import { emissionAppelPermise } from "./reception-en-service";
 import { decryptPii } from "@/lib/pii-crypto";
 import { envoyer } from "@/features/apporteurs-reseau/envois";
 import { jobIdSansDeuxPoints, resultatDeLEnfilage } from "@/server/email/envoi-monde";
@@ -81,6 +82,7 @@ const SELECTION = {
   affectation: true,
   c2DemandeAt: true,
   c2EnvoyeAt: true,
+  rappelSouhaite: true,
 } as const;
 
 async function lireLigne(demandeId: string) {
@@ -158,6 +160,7 @@ export async function emettreOffre(
     payload: charge(l.id, l.gardeJusquAt, {
       entreprise: nom,
       limite: libelleLimiteAppel(l.gardeJusquAt),
+      rappelSouhaite: l.rappelSouhaite,
     }),
     entityType: "ApporteurReseau",
     entityId: l.apporteurId,
@@ -241,11 +244,23 @@ export async function emettreMessageClient(
     data: { c2DemandeAt: maintenant },
   });
   if (reserve.count !== 1) return "deja";
+  return mettreEnFileMessageClient(l.id, maintenant);
+}
 
+/**
+ * La réservation `c2DemandeAt = reserveAt` est DÉJÀ posée (par `emettreMessageClient`, ou dans la transaction d'un geste
+ * de l'apporteur) : met le message en file (`jobId` stable), puis pose `c2EnvoyeAt` seulement si la file l'a accepté.
+ * File refusée ou adresse absente : la réservation est levée (un autre essai pourra la reprendre) et `c2EnvoyeAt` reste
+ * vide ; un message retenu (opposition) garde la réservation. Ne lève jamais.
+ */
+export async function mettreEnFileMessageClient(
+  demandeId: string,
+  reserveAt: Date,
+): Promise<ResultatEmission> {
   const lever = async () => {
     try {
       await prisma.teamMemberDemande.updateMany({
-        where: { id: l.id, c2DemandeAt: maintenant, c2EnvoyeAt: null },
+        where: { id: demandeId, c2DemandeAt: reserveAt, c2EnvoyeAt: null },
         data: { c2DemandeAt: null },
       });
     } catch {
@@ -253,6 +268,11 @@ export async function emettreMessageClient(
     }
   };
   try {
+    const l = await lireLigne(demandeId);
+    if (!l || l.repriseAt !== null || !l.appelJusquAt) {
+      await lever();
+      return "ignore";
+    }
     const resultat = await enfilerMessageClient(l);
     if (resultat === "mis-en-file") {
       await prisma.teamMemberDemande.updateMany({
@@ -311,6 +331,15 @@ export const jobIdClientEssai = (demandeId: string): string =>
 
 // ── A7 — l'entreprise est réservée ───────────────────────────────────────────────────────────────────────────────
 
+/** Règle partagée (`emissionAppelPermise`) : réception en service OU offre posée. Illisible = refusé. Ne lève jamais. */
+async function emissionPermise(demandeId: string): Promise<boolean> {
+  try {
+    return await emissionAppelPermise(prisma as never, demandeId);
+  } catch {
+    return false;
+  }
+}
+
 /** `finReservationAt` : fin de la réservation, décidée par l'appelant (geste « j'ai parlé au client »). */
 export async function emettreReservee(
   demandeId: string,
@@ -346,6 +375,8 @@ export async function emettreAttribuee(
   apporteurId: string,
 ): Promise<ResultatEmission> {
   if (!UUID.test(apporteurId)) return "ignore";
+  // Même règle que les autres envois du régime appel : réception en service OU offre déjà posée, sinon rien ne part.
+  if (!UUID.test(demandeId) || !(await emissionPermise(demandeId))) return "ignore";
   const l = await lireLigne(demandeId);
   if (!l) return "ignore";
   const destinataire = await adresseApporteur(apporteurId);

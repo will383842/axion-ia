@@ -58,6 +58,7 @@ export function CasePageProvisoire({
         <input
           type="checkbox"
           name="pageProvisoire"
+          value="1"
           checked={choix.accepte}
           onChange={(e) => maj({ accepte: e.target.checked })}
           className="accent-terracotta mt-1 h-6 w-6 shrink-0"
@@ -96,6 +97,7 @@ export function CasePageProvisoire({
             <input
               type="checkbox"
               name="provisoireVille"
+              value="1"
               checked={choix.ville}
               onChange={(e) => maj({ ville: e.target.checked })}
               className="accent-terracotta h-6 w-6 shrink-0"

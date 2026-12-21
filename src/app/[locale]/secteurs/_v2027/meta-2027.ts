@@ -4,18 +4,48 @@
  */
 import type { Metadata } from "next";
 
-import { buildProductMetadata } from "@/lib/seo";
+import { SITE_URL, buildProductMetadata } from "@/lib/seo";
 
 import { CHEMIN_SECTEURS, HUB, secteurParSlug } from "./contenu-2027";
 
-export async function metaHub(): Promise<Metadata> {
+const ROBOTS = {
+  index: true,
+  follow: true,
+  "max-snippet": -1,
+  "max-image-preview": "large",
+  "max-video-preview": -1,
+} as const;
+
+/** Carte d'aperçu 1200 × 630 (maquettes : `27-secteurs/og/`, servie en statique), titre sans le suffixe du site. */
+function carte(base: Metadata, fichier: string, alt: string, titre: string): Metadata {
+  const image = {
+    url: `${SITE_URL}/refonte/secteurs/og/${fichier}.jpg`,
+    width: 1200,
+    height: 630,
+    alt,
+  };
   return {
-    ...(await buildProductMetadata({
-      locale: "fr",
-      path: CHEMIN_SECTEURS,
-      title: HUB.titreMeta,
-      description: HUB.descriptionMeta,
-    })),
+    ...base,
+    robots: ROBOTS,
+    openGraph: { ...base.openGraph, title: titre, siteName: "Axion-IA.com", images: [image] },
+    twitter: { ...base.twitter, card: "summary_large_image", title: titre, images: [image.url] },
+  };
+}
+
+export async function metaHub(): Promise<Metadata> {
+  const base = await buildProductMetadata({
+    locale: "fr",
+    path: CHEMIN_SECTEURS,
+    title: HUB.titreMeta,
+    description: HUB.descriptionMeta,
+  });
+  return {
+    ...carte(
+      base,
+      "secteurs",
+      "Carte d’aperçu : L’IA par secteur d’activité, Axion-IA.com",
+      HUB.titreMeta.replace(/ · Axion-IA\.com$/, ""),
+    ),
     title: { absolute: HUB.titreMeta },
   };
 }
@@ -23,13 +53,19 @@ export async function metaHub(): Promise<Metadata> {
 export async function metaSecteur(slug: string): Promise<Metadata> {
   const s = secteurParSlug(slug);
   if (!s) return {};
+  const base = await buildProductMetadata({
+    locale: "fr",
+    path: `${CHEMIN_SECTEURS}/${s.slug}`,
+    title: s.titreMeta,
+    description: s.descriptionMeta,
+  });
   return {
-    ...(await buildProductMetadata({
-      locale: "fr",
-      path: `${CHEMIN_SECTEURS}/${s.slug}`,
-      title: s.titreMeta,
-      description: s.descriptionMeta,
-    })),
+    ...carte(
+      base,
+      s.slug,
+      `Carte d’aperçu : ${s.h1}, Axion-IA.com`,
+      s.titreMeta.replace(/ · Axion-IA\.com$/, ""),
+    ),
     title: { absolute: s.titreMeta },
   };
 }

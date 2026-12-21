@@ -19,9 +19,14 @@ export interface VueAppel {
   /** Vrai pour offre, pris, essai : états où l'on peut encore agir. */
   actif: boolean;
   principal: "prendre" | "contact" | null;
-  lien: { appeler: string | null; essai: boolean; message: boolean };
+  lien: { appeler: string | null; ecrire: string | null; essai: boolean; message: boolean };
+  /** Vrai : l'entreprise n'a pas donné son accord pour le téléphone (inconnu = vrai). */
+  sansTelephone: boolean;
   coordonnees: CoordonneesAppel | null;
+  /** Faits de l'entreprise (registre) : secteur, effectif, département. Jamais le besoin. */
   faits: string[];
+  /** Sujet choisi par le client dans le formulaire (valeur fermée), ou `null`. Venu du client, pas du registre. */
+  besoin: string | null;
   delai: { jusqua: string; dans: string } | null;
   /** « 18 h » le jour même, sinon « demain 11 h ». Pour pris et essai. */
   fin: string | null;
@@ -96,9 +101,11 @@ function fermee(etat: EtatAppel, test: boolean, extra: Partial<VueAppel> = {}): 
     etat,
     actif: false,
     principal: null,
-    lien: { appeler: null, essai: false, message: false },
+    lien: { appeler: null, ecrire: null, essai: false, message: false },
+    sansTelephone: false,
     coordonnees: null,
     faits: [],
+    besoin: null,
     delai: null,
     fin: null,
     finInitiale: null,
@@ -112,10 +119,24 @@ function fermee(etat: EtatAppel, test: boolean, extra: Partial<VueAppel> = {}): 
   };
 }
 
+/**
+ * Coordonnées montrées : sans accord du client pour être rappelé (faux ou inconnu), le numéro n'entre pas dans la vue,
+ * quel que soit l'état de la carte (prise, essai, contact noté).
+ */
+function coordonneesSelonAccord(appel: AppelEspace): VueAppel["coordonnees"] {
+  const c = appel.coordonnees ?? null;
+  if (!c || appel.rappelSouhaite === true) return c;
+  return { ...c, telephone: null };
+}
+
 function href(tel: string | null): string | null {
   if (!tel) return null;
   const net = tel.replace(/[^\d+]/g, "");
   return /\d{6,}/.test(net) ? `tel:${net}` : null;
+}
+
+function hrefEcrire(courriel: string | null): string | null {
+  return courriel && /^[^\s@<>"]+@[^\s@<>"]+$/.test(courriel) ? `mailto:${courriel}` : null;
 }
 
 export function vueCarteAppel(appel: AppelEspace, maintenant: Date, peutAgir: boolean): VueAppel {
@@ -135,9 +156,10 @@ export function vueCarteAppel(appel: AppelEspace, maintenant: Date, peutAgir: bo
       return fermee("offre", test, {
         actif: true,
         principal: peutAgir ? "prendre" : null,
-        faits: [f.secteur, f.effectif, f.departement, f.besoin]
+        faits: [f.secteur, f.effectif, f.departement]
           .map(texte)
           .filter((x): x is string => x !== null),
+        besoin: texte(f.besoin),
         delai: {
           jusqua: quand(appel.fin, maintenant),
           dans: dureeCourte(Math.ceil((appel.fin.getTime() - m) / 60_000)),
@@ -159,15 +181,19 @@ export function vueCarteAppel(appel: AppelEspace, maintenant: Date, peutAgir: bo
         essai && appel.prolongations === 1 && ouvertureEssai !== null && m >= ouvertureEssai;
       const messageAt = valide(appel.messageClientAt) ? appel.messageClientAt : null;
       const tel = texte(appel.coordonnees?.telephone);
+      const accord = appel.rappelSouhaite === true;
+      const courriel = texte(appel.coordonnees?.email);
       return fermee(etatBase, test, {
         actif: true,
         principal: peutAgir ? "contact" : null,
-        coordonnees: appel.coordonnees ?? null,
+        coordonnees: coordonneesSelonAccord(appel),
         lien: {
-          appeler: peutAgir ? href(tel) : null,
+          appeler: peutAgir && accord ? href(tel) : null,
+          ecrire: peutAgir && !accord ? hrefEcrire(courriel) : null,
           essai: peutAgir && (!essai || premierApres),
           message: peutAgir && essai && messageAt === null,
         },
+        sansTelephone: !accord,
         delai: {
           jusqua: quand(appel.fin, maintenant),
           dans: dureeCourte(Math.ceil((appel.fin.getTime() - m) / 60_000)),
@@ -197,11 +223,28 @@ export function vueCarteAppel(appel: AppelEspace, maintenant: Date, peutAgir: bo
           ? "fiche_a_completer"
           : "a_trancher";
       return fermee("contact", test, {
-        coordonnees: appel.coordonnees ?? null,
+        coordonnees: coordonneesSelonAccord(appel),
+        sansTelephone: appel.rappelSouhaite !== true,
         contact: {
           suite,
           faitLe: jjmm(c.faitAt),
           jusqua: reservee && valide(c.reserveeJusqua) ? dateCourte(c.reserveeJusqua) : null,
+        },
+      });
+    }
+    case "attribuee": {
+      // Aucun geste : la suite est la fiche de l'entreprise (lien posé par la carte). Le numéro ne sort qu'avec l'accord du client.
+      const tel = texte(appel.coordonnees?.telephone);
+      const accord = appel.rappelSouhaite === true;
+      const courriel = texte(appel.coordonnees?.email);
+      return fermee("attribuee", test, {
+        coordonnees: coordonneesSelonAccord(appel),
+        sansTelephone: !accord,
+        lien: {
+          appeler: peutAgir && accord ? href(tel) : null,
+          ecrire: peutAgir && !accord ? hrefEcrire(courriel) : null,
+          essai: false,
+          message: false,
         },
       });
     }
@@ -242,6 +285,8 @@ export function texteEtatFerme(etat: EtatAppel): string | null {
       return TEXTES_APPEL.pause;
     case "non_prenable":
       return TEXTES_APPEL.nonPrenable;
+    case "plus_disponible":
+      return TEXTES_APPEL.plusDisponible;
     default:
       return null;
   }
@@ -294,13 +339,14 @@ export function bandeauResultat(r: ResultatCarte | undefined, v: VueAppel): Band
         case "non_prenable":
           return v.etat === refus ? alerte(texteEtatFerme(v.etat)) : null;
         case "reprise_equipe":
-          return v.etat === "reprise_equipe" || v.etat === "inconnu"
+          return v.etat === "reprise_equipe" || v.etat === "inconnu" || v.etat === "plus_disponible"
             ? alerte(texteEtatFerme(v.etat))
             : null;
         case "conflit":
-          return v.etat === "contact" && v.contact?.suite === "a_trancher"
-            ? alerte(TEXTES_APPEL.refus.conflit)
-            : null;
+          if (v.etat === "contact" && v.contact?.suite === "a_trancher")
+            return alerte(TEXTES_APPEL.refus.conflit);
+          // Hors contact : l'écran n'était plus à jour (autre onglet, autre appareil) ; rien n'a été écrit.
+          return ouvert ? alerte(TEXTES_APPEL.refus.pageEnRetard) : null;
         case "essai_trop_tot":
           return (v.essai === "premier_avant" || v.essai === "premier_apres") && v.finInitiale
             ? alerte(TEXTES_APPEL.refus.essaiTropTot(v.finInitiale))

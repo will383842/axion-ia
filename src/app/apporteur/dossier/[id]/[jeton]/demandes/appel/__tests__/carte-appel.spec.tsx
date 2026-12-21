@@ -69,8 +69,9 @@ describe("carte appel : chaque état", () => {
 
   it("offre : phrases, faits, délai, un bouton plein « prendre »", () => {
     const h = rendu(CAS_APPEL.offre);
-    expect(h).toContain("Une entreprise attend un appel.");
-    expect(h).toContain("Bâtiment · 10 à 49 · Département 38 · Site web");
+    expect(h).toContain("Une entreprise a fait une demande sur votre page.");
+    expect(h).toContain("Bâtiment · 10 à 49 · Département 38");
+    expect(h).toContain("Sujet choisi par le client : Formation IA");
     expect(h).toContain("D'après les informations reçues. À vérifier avec le client.");
     expect(h).toContain("Jusqu'à aujourd'hui 18 h");
     expect(h).toContain("dans 8 h 10");
@@ -96,7 +97,7 @@ describe("carte appel : chaque état", () => {
     const h = rendu(CAS_APPEL.pris);
     expect(h).toContain(MARQUEURS.entreprise);
     expect(h).toContain(MARQUEURS.email);
-    expect(h).toContain("C'est à vous. Appelez le client.");
+    expect(h).toContain("C'est à vous. Vous pouvez contacter le client.");
     expect(h).toContain("CONTACT-X");
     expect(h).toContain("ESSAI-X");
     expect(h).not.toContain("PRENDRE-X");
@@ -104,6 +105,40 @@ describe("carte appel : chaque état", () => {
     expect(h).toContain("Appeler 06 00 00 00 00"); // groupé par deux à l'écran, le lien tel: reste net
     expect(h).toContain("Son message : ");
     expect(plein(h)).toBe(1);
+  });
+
+  it("sans accord pour le téléphone (ou accord inconnu) : ni lien ni bouton Appeler, « Écrire », phrase, geste « J'ai parlé » gardé", () => {
+    for (const accord of [false, undefined]) {
+      const appel = { ...CAS_APPEL.pris, rappelSouhaite: accord } as AppelEspace;
+      const h = rendu(appel);
+      expect(h).not.toContain("tel:");
+      expect(h).not.toContain("Appeler");
+      expect(h).not.toContain(MARQUEURS.telephone);
+      expect(h).toContain(`href="mailto:${MARQUEURS.email}"`);
+      expect(h).toContain("Écrire");
+      expect(h).toContain("Cette entreprise n'a pas demandé à être rappelée par téléphone.");
+      expect(h).toContain("CONTACT-X");
+      expect(plein(h)).toBe(1);
+    }
+  });
+
+  it("sans accord et sans e-mail : pas d'Écrire, la phrase reste", () => {
+    const appel = {
+      ...CAS_APPEL.pris,
+      rappelSouhaite: false,
+      coordonnees: { ...CAS_APPEL.pris.coordonnees, email: null },
+    } as AppelEspace;
+    const h = rendu(appel);
+    expect(h).not.toContain("mailto:");
+    expect(h).not.toContain("tel:");
+    expect(h).toContain("Cette entreprise n'a pas demandé à être rappelée par téléphone.");
+  });
+
+  it("avec accord : « Appeler » et aucun « Écrire »", () => {
+    const h = rendu(CAS_APPEL.pris);
+    expect(h).toContain('href="tel:0600000000"');
+    expect(h).not.toContain("mailto:");
+    expect(h).not.toContain("n'a pas demandé à être rappelée");
   });
 
   it("essai 1 avant la fin initiale : deux phrases, pas de lien essai, message", () => {
@@ -326,7 +361,9 @@ describe("carte appel : bandeau de résultat", () => {
       "Essai noté. Vous avez jusqu'à demain 10 h.",
     );
     expect(rendu(CAS_APPEL.contact_fiche, r({ fait: "contact" }))).toContain("C'est noté, merci.");
-    expect(rendu(CAS_APPEL.essai_2, r({ fait: "message" }))).toContain("Message envoyé au client.");
+    expect(rendu(CAS_APPEL.essai_2, r({ fait: "message" }))).toContain(
+      "Message demandé au client.",
+    );
     expect(rendu(CAS_APPEL.pris, r({ fait: "deja" }))).toContain("Déjà enregistré.");
   });
   it("refus : role=alert et textes", () => {
@@ -467,7 +504,7 @@ describe("carte appel : fuseau Paris et changement d'heure", () => {
 });
 
 describe("carte appel : corrections de relecture", () => {
-  it("C2 : tout code de refus valide affiche un bandeau sur chacun des dix états", () => {
+  it("C2 : tout code de refus valide affiche un bandeau sur chacun des onze états", () => {
     for (const k of CLES_CAS) {
       for (const refus of CODES_REFUS) {
         const h = rendu(CAS_APPEL[k], { resultat: { refus } });
@@ -475,7 +512,20 @@ describe("carte appel : corrections de relecture", () => {
         expect(h, `${k}/${refus}`).toContain('id="resultat-demande-d1"');
       }
     }
-    expect(new Set(CLES_CAS.map((k) => ETAT_DE_CAS[k])).size).toBe(10);
+    expect(new Set(CLES_CAS.map((k) => ETAT_DE_CAS[k])).size).toBe(11);
+  });
+  it("plus disponible : la phrase seule, sans nom, sans cause, sans bouton ni coordonnées", () => {
+    const h = rendu(CAS_APPEL.plus_disponible);
+    expect(h).toContain("Cette demande n'est plus disponible.");
+    expect(h).not.toContain("Axion-IA.com");
+    expect(h).not.toContain("Je prends");
+    const v = vueCarteAppel(CAS_APPEL.plus_disponible, MAINTENANT, true);
+    expect(v.actif).toBe(false);
+    expect(v.coordonnees ?? null).toBeNull();
+    // Un geste refusé « reprise_equipe » sur cette carte dit la même phrase.
+    expect(bandeauResultat({ refus: "reprise_equipe" }, v)?.texte).toBe(
+      "Cette demande n'est plus disponible.",
+    );
   });
 
   it("C2 bis : le refus « debit » (trop de clics) affiche son propre texte sur chaque état", () => {

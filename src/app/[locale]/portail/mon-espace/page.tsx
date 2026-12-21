@@ -30,6 +30,7 @@ import { soumettreSatisfactionPortailAction } from "@/server/actions/qualiopi/po
 import { cataloguePortail } from "@/server/qualiopi/adaptation/automatique/catalogue-mesures";
 
 import { LienDepotReclamation } from "@/components/qualiopi/LienDepotReclamation";
+import { pageNouvelle } from "@/lib/refonte/choix";
 import { CoquilleStagiaire } from "./_coquille";
 import { questionnairesEnAttente } from "./_chargement";
 
@@ -46,18 +47,77 @@ const AIDES_QUESTIONNAIRE: Record<string, string> = {
   satisfaction_froid: "Ce que la formation vous a réellement apporté, avec du recul.",
 };
 
+type Questionnaire = ReturnType<typeof questionnairesEnAttente>[number];
+
+/** Aiguillage sur le TYPE (inchangé) : le formulaire existant de chaque questionnaire. */
+function formulaireDe(q: Questionnaire) {
+  return q.type === "positionnement" ? (
+    <PositionnementPortailForm
+      questionnaireId={q.id}
+      objectifs={q.objectifs}
+      adaptationAutomatique={q.adaptationAutomatique === true}
+      {...(q.adaptationAutomatique === true ? { catalogueAdaptation: cataloguePortail() } : {})}
+      soumettreAction={soumettreSatisfactionPortailAction}
+    />
+  ) : (q.type === "satisfaction_chaud" || q.type === "satisfaction_froid") &&
+    (q.versionQuestionnaire ?? 0) >= 2 ? (
+    <SatisfactionV2PortailForm
+      questionnaireId={q.id}
+      type={q.type}
+      objectifs={q.objectifs}
+      questionAmenagements={q.questionAmenagements === true}
+      soumettreAction={soumettreSatisfactionPortailAction}
+    />
+  ) : (
+    <SatisfactionPortailForm
+      questionnaireId={q.id}
+      questionAmenagements={q.questionAmenagements === true}
+      soumettreSatisfactionAction={soumettreSatisfactionPortailAction}
+    />
+  );
+}
+
 interface PageProps {
   params: Promise<{ locale: string }>;
 }
 
 export default async function MonEspaceAccueilPage({ params }: PageProps) {
   const { locale } = await params;
+  const nouveau = await pageNouvelle("portail", "fr");
+  const M = nouveau ? await import("../_v2027/Espace") : null;
 
   return (
     <CoquilleStagiaire section="accueil" locale={locale}>
       {(espace) => {
         const aFaire = questionnairesEnAttente(espace);
         const prochaine = espace.formations[0];
+
+        if (M) {
+          // Refonte 2027 : mêmes questionnaires, mêmes formulaires et mêmes actions, nouvelle présentation.
+          return (
+            <M.AFaire2027
+              prenom={espace.trainee.prenom}
+              locale={locale}
+              prochaine={prochaine}
+              actions={aFaire.map((q) => ({
+                id: q.id,
+                titre: TITRES_QUESTIONNAIRE[q.type] ?? "Questionnaire",
+                aide: AIDES_QUESTIONNAIRE[q.type] ?? "Merci de prendre un instant pour répondre.",
+                meta: q.sessionTitre,
+                formulaire: formulaireDe(q),
+              }))}
+              reclamation={
+                <LienDepotReclamation
+                  locale={locale}
+                  depuisEspaceDeTest={espace.formations.some((f) => f.estTestInterne === true)}
+                  className="lnk"
+                >
+                  Une réclamation ? Déposez-la ici.
+                </LienDepotReclamation>
+              }
+            />
+          );
+        }
 
         return (
           <>
@@ -99,32 +159,7 @@ export default async function MonEspaceAccueilPage({ params }: PageProps) {
                       devait noter sa satisfaction avant même la formation, et
                       aucune analyse du besoin n'était collectée.
                     */}
-                    {q.type === "positionnement" ? (
-                      <PositionnementPortailForm
-                        questionnaireId={q.id}
-                        objectifs={q.objectifs}
-                        adaptationAutomatique={q.adaptationAutomatique === true}
-                        {...(q.adaptationAutomatique === true
-                          ? { catalogueAdaptation: cataloguePortail() }
-                          : {})}
-                        soumettreAction={soumettreSatisfactionPortailAction}
-                      />
-                    ) : (q.type === "satisfaction_chaud" || q.type === "satisfaction_froid") &&
-                      (q.versionQuestionnaire ?? 0) >= 2 ? (
-                      <SatisfactionV2PortailForm
-                        questionnaireId={q.id}
-                        type={q.type}
-                        objectifs={q.objectifs}
-                        questionAmenagements={q.questionAmenagements === true}
-                        soumettreAction={soumettreSatisfactionPortailAction}
-                      />
-                    ) : (
-                      <SatisfactionPortailForm
-                        questionnaireId={q.id}
-                        questionAmenagements={q.questionAmenagements === true}
-                        soumettreSatisfactionAction={soumettreSatisfactionPortailAction}
-                      />
-                    )}
+                    {formulaireDe(q)}
                   </CarteEspace>
                 ))}
               </section>

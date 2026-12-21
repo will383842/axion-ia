@@ -5,7 +5,7 @@
 import { expect, test } from "@playwright/test";
 import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
-import { refuserCookies, siretDe } from "./outillage/aides";
+import { refuserCookies, siretDe, sirenUnique } from "./outillage/aides";
 
 test.describe.configure({ timeout: 300_000 });
 sauterSansBacASable();
@@ -61,7 +61,7 @@ test.describe.serial("@apporteur parcours 16 — console des entreprises présen
     await expect(page.getByLabel("SIRET de l'établissement visité")).toHaveCount(0);
     await page.getByRole("link", { name: "Rattraper une déclaration" }).click();
     await expect(page).toHaveURL(/rattrapage=1/);
-    await page.getByLabel(/SIRET de l'établissement visité/).fill(siretDe("987654325"));
+    await page.getByLabel(/SIRET de l'établissement visité/).fill(siretDe(sirenUnique()));
     const requete = page.waitForRequest(
       (r) => r.method() === "POST" && r.headers()["next-action"] !== undefined,
     );

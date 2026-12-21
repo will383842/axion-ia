@@ -3,6 +3,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { env } from "@/env";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { buildServiceAreasServed } from "@/lib/service-coverage";
+import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
 import { FOUNDER, FOUNDER_PERSON_ID, founderUrl, BRAND, CONTACT_PUBLIC } from "@/lib/brand";
 import {
   DESCRIPTION_ENTITE_EN,
@@ -1213,6 +1214,22 @@ function buildSiegePostalAddress() {
 }
 
 /**
+ * Adresse postale COMPLÈTE du siège, pour le champ `address` du nœud `#organization`
+ * (décision de Will, 2026-12-20 : le pays seul ne suffisait pas aux moteurs).
+ * Lue dans la SSOT `IDENTITE_LEGALE` ; le complément de domiciliation n'est
+ * volontairement PAS émis. `foundingLocation` reste « pays seulement ».
+ */
+function buildSiegePostalAddressComplete() {
+  return {
+    "@type": "PostalAddress",
+    streetAddress: IDENTITE_LEGALE.rue,
+    postalCode: IDENTITE_LEGALE.codePostal,
+    addressLocality: IDENTITE_LEGALE.ville,
+    addressCountry: "FR",
+  } as const;
+}
+
+/**
  * Étiquette le `PropertyValue.propertyID` de l'identifiant légal d'après la
  * FORME de la valeur, au lieu de la supposer.
  *
@@ -1290,7 +1307,7 @@ export function buildOrganizationJsonLd({
     "@context": "https://schema.org",
     "@id": `${SITE_URL}/#organization`,
     "@type": "Organization",
-    name: BRAND.name,
+    name: `${BRAND.name}.com`,
     legalName: BRAND.legalName,
     alternateName: [...BRAND.alternateName],
     url: SITE_URL,
@@ -1368,9 +1385,8 @@ export function buildOrganizationJsonLd({
       availableLanguage: ["French"],
       ...(env.COMPANY_PHONE ? { telephone: env.COMPANY_PHONE } : {}),
     },
-    // Adresse : pays seulement (décision Williams 2026-11-08). L'adresse du
-    // siège figure dans les mentions légales, pas dans les données structurées.
-    address: buildSiegePostalAddress(),
+    // Adresse du siège complète (décision Will 2026-12-20), sans complément.
+    address: buildSiegePostalAddressComplete(),
     ...(vatID ? { vatID } : {}),
     ...(registrationNumber
       ? {

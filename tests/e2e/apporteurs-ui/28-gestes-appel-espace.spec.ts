@@ -50,7 +50,7 @@ async function axe(page: Page): Promise<void> {
     r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`),
   ).toEqual([]);
 }
-/** Au plus un bouton plein (principal) par carte, et jamais de mot technique ou juridique. */
+/** Jamais de mot technique ou juridique, et pas de débordement. */
 async function ecranPropre(page: Page, c: ReturnType<typeof carte>): Promise<void> {
   const texte = await c.innerText();
   for (const interdit of [
@@ -61,9 +61,10 @@ async function ecranPropre(page: Page, c: ReturnType<typeof carte>): Promise<voi
     /regime|régime/i,
   ])
     expect(texte).not.toMatch(interdit);
-  await expect(c.getByRole("button", { name: /Écrire au client|Envoyer le message/ })).toHaveCount(
-    0,
-  );
+  // Le geste « Écrire au client » existe (moteur branché) : au plus UN bouton qui l'ouvre ; la feuille reste fermée,
+  // donc « Envoyer le message » n'est jamais à l'écran.
+  expect(await c.getByRole("button", { name: "Écrire au client" }).count()).toBeLessThanOrEqual(1);
+  await expect(c.getByRole("button", { name: "Envoyer le message" })).toHaveCount(0);
   await sansDebordement(page);
 }
 

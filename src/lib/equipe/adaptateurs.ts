@@ -1,4 +1,5 @@
 import { FOUNDER } from "@/lib/brand";
+import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
 import {
   WILLIAMS_APPEL_FINAL,
   WILLIAMS_AVANT_APRES,
@@ -57,7 +58,7 @@ export function ficheDepuisWilliams({
     afficherSurCarte: false,
     // Photo de la fiche : portrait déjà publié sur la home et dans `Organization.founder`.
     photo: {
-      src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
+      src: WILLIAMS_PHOTO,
       largeur: 2048,
       hauteur: 2048,
       alt: `Portrait de ${FOUNDER.fullName}, fondateur et dirigeant d'Axion-IA.com`,

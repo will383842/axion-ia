@@ -326,9 +326,17 @@ export function titreBesoinVilleV3(e: EntreeBesoinVilleV3): string {
 }
 
 /**
- * Méta d'une fiche de collaborateur (140 à 155) : commence par le lieu et le besoin (« À Nantes, Gaëlle vous
- * met en relation avec Axion-IA.com pour former vos équipes à l'IA, automatiser des tâches… »). La mention
- * `depuis` (« collaboratrice d'Axion-IA.com depuis décembre 2026 ») est ajoutée quand elle tient.
+ * Fenêtre de la méta d'une fiche de collaborateur : 140 à 158 caractères (dans les 140 à 160 demandés ; 158 =
+ * `META_DESCRIPTION_MAX`, au-delà `buildProductMetadata` tronquerait le texte avec « … »).
+ */
+export const META_BESOIN_MIN = 140;
+export const META_BESOIN_MAX = 158;
+
+/**
+ * Méta d'une fiche de collaborateur (140 à 158) : le prénom n'y figure QU'UNE fois ; elle cite la Journée IA,
+ * la formation et l'intégration, et toutes les tailles d'organisations (« À Nantes, Gaëlle vous met en
+ * relation avec Axion-IA.com pour la Journée IA, la formation et l'intégration… »). La mention `depuis`
+ * (« Collaboratrice d'Axion-IA.com depuis décembre 2026. ») est ajoutée quand elle tient.
  */
 export function metaBesoinVilleV3(e: EntreeBesoinVilleV3): string {
   const prenom = e.nom.trim();
@@ -342,27 +350,28 @@ export function metaBesoinVilleV3(e: EntreeBesoinVilleV3): string {
       ? `${prenom} ${lieu} vous met en relation avec Axion-IA.com`
       : `${majuscule(lieu)}, ${prenom} vous met en relation avec Axion-IA.com`;
   const besoins = [
-    "pour former vos équipes à l'IA, automatiser des tâches et gagner du temps dans votre entreprise",
-    "pour former vos équipes à l'IA et automatiser des tâches dans votre entreprise",
-    "pour former vos équipes à l'IA et automatiser des tâches",
-    "pour former vos équipes à l'IA",
+    "pour la Journée IA, la formation et l'intégration, dans les TPE, PME, ETI, associations et fédérations.",
+    "pour la Journée IA, la formation et l'intégration, toutes tailles d'organisations.",
+    "pour la Journée IA, la formation et l'intégration, toutes organisations.",
+    // Forme la plus courte : laisse la place à la mention d'arrivée (« Collaboratrice depuis décembre 2026. »).
+    "pour la Journée IA, la formation et l'intégration, toutes tailles.",
   ];
-  const fins = [
-    ...(depuis ? [""] : []),
-    `Axion-IA.com prend ensuite en charge la mission.`,
-    `Écrivez à ${prenom} via Axion-IA.com.`,
-    `Contactez ${prenom} sur Axion-IA.com.`,
-  ];
+  const fins = ["Écrivez depuis cette page.", "Écrivez ici.", ""];
+  // « collaboratrice d'Axion-IA.com depuis décembre 2026 » → « Collaboratrice depuis décembre 2026 » (forme courte).
+  const depuisCourt = depuis.replace(/^(\S+)\s.*?(depuis\s.+)$/, "$1 $2");
   const valides: Array<{ texte: string; rang: number }> = [];
   for (let bi = 0; bi < besoins.length; bi++) {
     for (let fi = 0; fi < fins.length; fi++) {
-      const base = `${tete} ${besoins[bi]}.${fins[fi] ? ` ${fins[fi]}` : ""}`;
-      const avec = depuis ? `${base} ${prenom}, ${depuis}.` : "";
+      const base = `${tete} ${besoins[bi]}${fins[fi] ? ` ${fins[fi]}` : ""}`;
+      const avec = depuis ? `${base} ${majuscule(depuis)}.` : "";
+      const avecCourt =
+        depuis && depuisCourt !== depuis ? `${base} ${majuscule(depuisCourt)}.` : "";
       for (const [texte, r] of [
         [avec, 0],
+        [avecCourt, 0],
         [base, 1],
       ] as const) {
-        if (!texte || texte.length < META_V3_MIN || texte.length > META_V3_MAX) continue;
+        if (!texte || texte.length < META_BESOIN_MIN || texte.length > META_BESOIN_MAX) continue;
         if (contientInterditV3(texte)) continue;
         valides.push({ texte, rang: r * 10 + bi });
       }
@@ -373,12 +382,12 @@ export function metaBesoinVilleV3(e: EntreeBesoinVilleV3): string {
     const groupe = valides.filter((v) => v.rang === meilleur);
     return groupe[h % groupe.length]!.texte;
   }
-  // Repli : prénom ou lieu hors normes, texte complété à 140 et borné à 155 sans couper un mot.
-  let t = `${tete} ${besoins[2]}. ${fins[0]}`;
+  // Repli (prénom ou lieu hors normes) : texte complété à 140 et borné à 158 sans couper un mot.
+  let t = `${tete} ${besoins[2]} ${fins[0]}`;
   const rallonge = " Un échange rapide suffit pour voir ce qui est possible chez vous.";
-  if (t.length < META_V3_MIN) t = `${t}${rallonge}`;
-  if (t.length > META_V3_MAX) {
-    const coupe = t.slice(0, META_V3_MAX - 1);
+  if (t.length < META_BESOIN_MIN) t = `${t}${rallonge}`;
+  if (t.length > META_BESOIN_MAX) {
+    const coupe = t.slice(0, META_BESOIN_MAX - 1);
     const mot = coupe.lastIndexOf(" ");
     t = `${coupe.slice(0, mot > 0 ? mot : coupe.length).replace(/[\s,;:.\-–]+$/, "")}.`;
   }

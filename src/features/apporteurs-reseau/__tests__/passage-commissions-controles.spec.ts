@@ -107,6 +107,11 @@ vi.mock("../commissions", () => ({
   piecesVigilanceValides: vi.fn(async () => true),
   statutApresVigilance: vi.fn(async () => ({ statut: "due", demander: false })),
 }));
+// L'examen de l'appel d'origine a ses propres tests (Postgres réel) : ici les tables de l'examen sont « absentes ».
+vi.mock("../examen-commission", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../examen-commission")>()),
+  examenDisponible: vi.fn(async () => false),
+}));
 vi.mock("@/lib/prisma", () => {
   const creer = async (a: { data: Record<string, unknown> }) => {
     etat.crees.push(a.data);
@@ -203,6 +208,7 @@ vi.mock("@/lib/prisma", () => {
         ),
       },
       apporteurAvenant: { findMany: vi.fn(async () => []) },
+      apporteurControleRegistre: { findUnique: vi.fn(async () => null) },
       pieceApporteur: { findMany: vi.fn(async () => []) },
       devis: {
         findMany: vi.fn(async () => []),
@@ -694,7 +700,8 @@ describe("Société première : verrou d'abord, lectures fraîches ensuite (Read
     await passerReseauApporteurs(MAINTENANT);
     expect(etat.crees).toHaveLength(1);
     expect(etat.optionsTransaction).toEqual([{ isolationLevel: "ReadCommitted" }]);
-    expect(etat.ordre).toEqual(["verrou", "ligne", "relecture"]);
+    // Le verrou d'abord ; puis l'état de la présentation (appel non retenu / démentie) ; puis la ligne ; puis la relecture.
+    expect(etat.ordre).toEqual(["verrou", "relecture", "ligne", "relecture"]);
   });
 
   it("confirmée sous le verrou : Société première n'est pas opposée, la commission naît", async () => {

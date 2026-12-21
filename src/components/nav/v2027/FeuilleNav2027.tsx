@@ -1,3 +1,5 @@
+import { FeuilleEnLigne } from "@/components/pages-2027/socle/feuille-en-ligne";
+
 /**
  * Feuille de style de l'en-tête et du pied v2027, servie comme FICHIER STATIQUE (`public/refonte/nav-2027.css`).
  *
@@ -14,5 +16,6 @@ const VERSION = (process.env["BUILD_SHA"] ?? "dev").slice(0, 12);
 export const FEUILLE_NAV_2027 = `/refonte/nav-2027.css?v=${VERSION}`;
 
 export function FeuilleNav2027() {
-  return <link rel="stylesheet" href={FEUILLE_NAV_2027} precedence="default" />;
+  // Écrite dans le HTML (cf. feuille-en-ligne.tsx : la balise <link> n'était demandée qu'après 311 Ko de HTML).
+  return <FeuilleEnLigne chemin="/refonte/nav-2027.css" versionnee={FEUILLE_NAV_2027} />;
 }

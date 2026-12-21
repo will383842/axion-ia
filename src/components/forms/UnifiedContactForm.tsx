@@ -1198,7 +1198,10 @@ function UnifiedContactFormBody({
               name="rappelSouhaite"
               className="accent-terracotta mt-1 h-5 w-5 shrink-0"
             />
-            <span>Je souhaite, si possible, être rappelé par {champsEquipe.prenom}</span>
+            <span>
+              J&apos;accepte d&apos;être rappelé(e) par {champsEquipe.prenom} ou par Axion-IA.com au
+              sujet de cette demande.
+            </span>
           </label>
         </div>
       ) : null}

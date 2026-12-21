@@ -42,33 +42,33 @@ const CAS: Record<string, Record<string, unknown>> = {
 const AVANT: Record<string, readonly [string, string, string]> = {
   "simple-fr": [
     "a3c02864d3687f0c32a1656f6b0e96f67588485369f23f44ab1125e96ba400c3",
-    "99568072658c264bad3ed67ce0337cff0b1a2910df02b4f553f43350d833a9b3",
-    "f1f07441644269157875a09a8e0c85d33e9bd86ea5fc3028a3ba3580cfeece7b",
+    "2d6428c1d51acb51c926efb8f8c66a2294dcbbb4269cb8229c10f500234cf5b3",
+    "a472df380ecca62e403821f4c71dcc19d4f92b865fbee1a101ddf42e3452963b",
   ],
   "simple-en": [
     "6750e23c415548c8ec4198a86058ea8e6caf07665ffc31d2bd2e32f2dc2052ca",
-    "c0c7d7d6e901f29920ffc14ba2bbb3922e0fc0b3491cb3e66767aabf716fcfaf",
-    "9a962a5b3fb40d971479b369a88b72f15410b20a893e635d7805761f36866147",
+    "79b6f821bea0bda4da67513296517c4b2b6cf0a675695f0d6185d52a3869bfe7",
+    "3826c4891fefefa2df8a4c10e364d72d371d3ea19e8f984a603e23ad5a49ea74",
   ],
   "equipe-fr": [
     "98c7fb9474f1142cc755a6d8d99d6c00ae984ff2dc2519e7d971c09340b7d32c",
-    "010b875eaf167d629f7971e2699022f9b559f25ba18702157d038df05615f959",
-    "562516cb8863c6880bcb4c149ae57244d10f40a9ed461c46739ba27700c20c46",
+    "72ef8ac86fd2caf7a593b1639f7aa08afc3f7624ee8a4daa748593946e62b5d3",
+    "8ebdf79f379e992a0f22e9b5806735fd2d41457f5fd2524a5ad417d43c8f092c",
   ],
   "equipe-en": [
     "6750e23c415548c8ec4198a86058ea8e6caf07665ffc31d2bd2e32f2dc2052ca",
-    "c7f5f98cb8e9a5d7392f1f7ab4fee2364b35dea870d40153df305d0d6eff9f6e",
-    "e937f7ad06e29fde92f6719b6379a9e2e38f5dfbbab9aebf9593b0673e90b549",
+    "61e15ce148a2fc4a96feba8b8113363994a0b4e33c676fe4c4add94001e25e52",
+    "4f36ac3a681e5a92059d3e67bfd061c70a32d4308e16807ddf74d42a6cddef39",
   ],
   "garde-fr": [
     "286694f9ed8dbb819e49008f2f37910ffb5399c1e69432997a6c275859895b32",
-    "7ea22caad536bae1a149f6a10ccf65430624022b88f6a1f603bd9c9f3d0576ba",
-    "4ad57f8b266445bda22e1ea684f4c2cad0d42cfa76a51703c460146dfa0e88f8",
+    "cdc98d7a801dc91763f2ff37648d89092f537feca525923b23eecc4d69702295",
+    "fd6a47c56f3556d73ca6dad5b0b304bc40ef9d8a746bbbbeb6367b5a08f61127",
   ],
   "garde-en": [
     "6750e23c415548c8ec4198a86058ea8e6caf07665ffc31d2bd2e32f2dc2052ca",
-    "c7f5f98cb8e9a5d7392f1f7ab4fee2364b35dea870d40153df305d0d6eff9f6e",
-    "e937f7ad06e29fde92f6719b6379a9e2e38f5dfbbab9aebf9593b0673e90b549",
+    "61e15ce148a2fc4a96feba8b8113363994a0b4e33c676fe4c4add94001e25e52",
+    "4f36ac3a681e5a92059d3e67bfd061c70a32d4308e16807ddf74d42a6cddef39",
   ],
 };
 
@@ -115,7 +115,7 @@ describe("C1 : textes de la fiche", () => {
     const r = await rendre({ ...base, appel: APPEL });
     expect(r.subject).toBe("Votre demande est bien arrivée");
     expect(plat(r.text)).toContain(
-      "Votre demande est bien arrivée. Dominique, collaborateur indépendant d'Axion-IA.com, ou notre équipe vous contacte d'ici demain 12 h. Vous pouvez aussi répondre à cet e-mail.",
+      "Votre demande est bien arrivée. Dominique, collaborateur d'Axion-IA.com, ou notre équipe vous contacte d'ici demain 12 h. Vous pouvez aussi répondre à cet e-mail.",
     );
   });
 
@@ -164,7 +164,7 @@ describe("C1 : textes de la fiche", () => {
     });
     expect(r.html).not.toContain("<img src=x");
     expect(r.html).toContain("&lt;img");
-    expect(plat(r.text)).toMatch(/collaborateur indépendant d'Axion-IA\.com/);
+    expect(plat(r.text)).toMatch(/collaborateur d'Axion-IA\.com/);
   });
 
   it("`appel` prime sur le régime garde (une seule promesse dans l'e-mail)", async () => {

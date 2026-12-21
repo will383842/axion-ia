@@ -19,6 +19,10 @@ vi.mock("@/server/equipe/demandes/appel-gestes", () => ({
       enregistre.push(["noterContact", e]),
       { ok: true, fait: "contact", deja: false }
     ),
+    demanderMessage: async (e: Record<string, unknown>) => (
+      enregistre.push(["demanderMessage", e]),
+      { ok: true, fait: "message", deja: false }
+    ),
   }),
 }));
 
@@ -80,22 +84,25 @@ describe("gestes d'appel : branchement sur le moteur", () => {
     expect(Object.keys(enregistre[0]![1])).not.toContain("auteur");
     expect(Object.keys(enregistre[0]![1])).not.toContain("saisiPar");
   });
-  it("demander le message : toujours « indisponible », le moteur n'est jamais appelé", async () => {
+  it("demander le message : délègue au moteur, sans champ en trop", async () => {
     enregistre.length = 0;
-    expect(await gestesAppel().demanderMessage({ demandeId: D, apporteurId: "a" })).toEqual({
-      ok: false,
-      code: "indisponible",
-    });
-    expect(enregistre).toHaveLength(0);
+    const r = await gestesAppel().demanderMessage({
+      demandeId: D,
+      apporteurId: "a",
+      ...PIEGE,
+    } as never);
+    expect(r).toEqual({ ok: true, fait: "message", deja: false });
+    expect(enregistre[0]).toEqual(["demanderMessage", { demandeId: D, apporteurId: "a" }]);
   });
-  it("la capacité « demander le message » est éteinte (le serveur ne propose pas ce bouton)", () => {
-    expect(capacitesGestes()).toEqual({ demanderMessage: false });
+  it("la capacité « demander le message » est allumée (le serveur propose ce bouton)", () => {
+    expect(capacitesGestes()).toEqual({ demanderMessage: true });
   });
   it("brancherMoteur passe le résultat tel quel, refus compris", async () => {
     const g = brancherMoteur({
       prendre: async () => ({ ok: false, code: "non_prenable" }),
       noterEssai: async () => ({ ok: false, code: "trop_tard" }),
       noterContact: async () => ({ ok: true, fait: "deja", deja: true }),
+      demanderMessage: async () => ({ ok: false, code: "indisponible" }),
     });
     expect(await g.prendre({ demandeId: D, apporteurId: "a" })).toEqual({
       ok: false,

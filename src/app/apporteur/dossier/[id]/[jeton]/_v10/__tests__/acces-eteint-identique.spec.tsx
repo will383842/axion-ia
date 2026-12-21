@@ -8,7 +8,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// Refonte 2027 : la clé « porte-apporteur » reste éteinte ici (la page actuelle est comparée à main).
+// Refonte 2027 : la clé « porte-apporteur » reste à « ancienne » ; ces tests ne passent pas par l'aperçu admin.
 vi.mock("@/lib/refonte/choix", () => ({
   pageNouvelle: async () => false,
   avecApercu: (_id: string, meta: unknown) => meta,

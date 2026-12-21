@@ -9,7 +9,7 @@
  */
 import { CATEGORIES, HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe";
 import type { FichePublique, VilleConnue } from "@/lib/equipe";
-import { FOND_FRANCE_PATH } from "../fond-france";
+import { FondFranceSombre } from "@/components/carte-france/CarteFranceUnique";
 import { RAYON_COURONNE, preparerCarte, type Amas, type DonneesCarte } from "../carte-donnees";
 import {
   COLLECTIVITES_OUTRE_MER,
@@ -17,7 +17,7 @@ import {
   cheminCollectivite,
   cheminRegionDrom,
 } from "../outre-mer-donnees";
-import { libelleRole } from "../libelle-role";
+import { libelleRole, libelleRoleAccorde } from "../libelle-role";
 import { Fleche, Marque, ROLE_DE, ROLES_ORDRE, Visage, type RoleCle } from "./roles";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { filtrerFichesCarte, type FiltreCarte } from "@/lib/equipe/carte-filtre";
@@ -103,7 +103,7 @@ function Point({
 }) {
   const role = ROLE_DE[f.categorie];
   const lieu = amas.lieux[f.slug] ?? amas.libelle;
-  const nom = `${f.nom}, ${CATEGORIES[f.categorie].libelleSingulier}, ${lieu}${
+  const nom = `${f.nom}, ${libelleRoleAccorde(f)}, ${lieu}${
     f.nouvelArrivant ? `. ${MENTION_NOUVEL_ARRIVANT}` : ""
   }`;
   const px = (x / LARGEUR_CARTE) * 100;
@@ -310,21 +310,7 @@ function CarteTracee({
         <div className="cw">
           <div className="cmap">
             <div className="carte">
-              <svg
-                className="fr"
-                viewBox={`0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`}
-                aria-hidden="true"
-                focusable="false"
-              >
-                <defs>
-                  <linearGradient id="hm-fd" x1="0" y1="0" x2="0.6" y2="1">
-                    <stop offset="0" style={{ stopColor: "var(--color-hm-france-haut)" }} />
-                    <stop offset=".55" style={{ stopColor: "var(--color-hm-france-milieu)" }} />
-                    <stop offset="1" style={{ stopColor: "var(--color-hm-france-bas)" }} />
-                  </linearGradient>
-                </defs>
-                <path className="fr-p" d={FOND_FRANCE_PATH} />
-              </svg>
+              <FondFranceSombre className="fr" />
               {metropole.map((a) => {
                 const multi = a.personnes.length > 1;
                 const cx = pct(a.centre.x, LARGEUR_CARTE);

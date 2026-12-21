@@ -30,6 +30,7 @@ const lire = (f: string) => readFileSync(resolve(DOSSIER, f), "utf8");
 
 const texteDe = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
@@ -66,7 +67,8 @@ describe("source du texte (sans commentaires)", () => {
       "Corps.tsx",
       "jsonld-2027.ts",
       "meta-2027.ts",
-      "visuels.tsx",
+      "pieces.tsx",
+      "icones.tsx",
     ]) {
       expect(sansCommentaires(lire(f)), f).not.toMatch(/1[\s\u00a0\u202f]?[46]90/);
     }
@@ -86,7 +88,8 @@ describe("source du texte (sans commentaires)", () => {
       "contenu-2027.ts",
       "jsonld-2027.ts",
       "meta-2027.ts",
-      "visuels.tsx",
+      "pieces.tsx",
+      "icones.tsx",
     ]) {
       expect(lire(f), f).not.toMatch(/["']use client["']/);
     }
@@ -188,7 +191,6 @@ describe("rendu des quatre pages", () => {
       "/fr/audit/strategique-eti",
       "/fr/implantations",
       "/fr/prix-audit-ia",
-      "/fr/formations",
       "/fr/implementation",
       "/fr/audit/demande",
     ]) {
@@ -320,5 +322,25 @@ describe("interrupteur dans les cinq page.tsx", () => {
   it("la redirection de /audit/tpe-1-jour vers /fr/journee-ia est inchangée", () => {
     const src = readFileSync(resolve(APP, "tpe-1-jour/page.tsx"), "utf8");
     expect(src).not.toContain("_v2027");
+  });
+});
+
+describe("niveaux : reprise de la maquette du 19/12", () => {
+  it("héros illustré, appel final illustré, « Nous écrire », mise à jour au 19 décembre, H2 de la maquette", async () => {
+    for (const c of ORDRE_NIVEAUX) {
+      const html = await niveau(c);
+      const t = texteDe(html);
+      expect(html, c).toContain("/refonte/pages/audit/carte-audit.svg");
+      expect(html, c).toContain("/refonte/pages/audit/nuit-d.svg");
+      expect(t, c).toContain("Nous écrire");
+      expect(t, c).toContain("gratuit et sans engagement");
+      expect(t, c).toContain("19 décembre 2026");
+      expect(t, c).toContain("Trois étapes vers");
+      expect(t, c).not.toMatch(/sponsor/i);
+    }
+    const cible = texteDe(await niveau("cible"));
+    expect(cible).toContain("Un niveau d’audit pour chaque enjeu");
+    expect(cible).toContain("Un service plus productif");
+    expect(cible).toContain("chiffres en main");
   });
 });

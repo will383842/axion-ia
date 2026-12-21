@@ -34,11 +34,52 @@ describe("liste de contrôle avant publication (B11)", () => {
     expect(mt("Démarrer avec Axion-IA.com en PME vite").raison).toMatch(/marque/i);
   });
 
-  it("H1 de 20 et 150 caractères, metaTitle de 40 et 49 : accepté", () => {
-    expect(b11({ titre: "a".repeat(20) }).statut).toBe("ok");
-    expect(b11({ titre: "a".repeat(150) }).statut).toBe("ok");
-    expect(b11({ champsSupplementaires: { metaTitle: "a".repeat(40) } }).statut).toBe("ok");
-    expect(b11({ champsSupplementaires: { metaTitle: "a".repeat(49) } }).statut).toBe("ok");
+  it("H1 de 45 et 70 caractères, metaTitle de 38 et 45 : accepté", () => {
+    expect(b11({ titre: "a".repeat(45) }).statut).toBe("ok");
+    expect(b11({ titre: "a".repeat(70) }).statut).toBe("ok");
+    expect(b11({ titre: "a".repeat(60) }).statut).toBe("ok");
+    expect(b11({ champsSupplementaires: { metaTitle: "a".repeat(38) } }).statut).toBe("ok");
+    expect(b11({ champsSupplementaires: { metaTitle: "a".repeat(45) } }).statut).toBe("ok");
+  });
+
+  it("H1 de 44 ou de 71 caractères : retenu", () => {
+    for (const n of [44, 71]) {
+      const r = b11({ titre: "a".repeat(n) });
+      expect(r.statut, String(n)).toBe("echec");
+      expect(r.raison).toMatch(/\(H1\)/);
+    }
+  });
+
+  it("metaTitle de 37 ou de 46 caractères, vide ou absent : retenu avec un motif lisible", () => {
+    for (const n of [37, 46]) {
+      expect(b11({ champsSupplementaires: { metaTitle: "a".repeat(n) } }).raison).toMatch(
+        /metaTitle\) fait/,
+      );
+    }
+    expect(b11({ champsSupplementaires: {} }).raison).toMatch(/metaTitle à rédiger/);
+    expect(b11({ champsSupplementaires: { metaTitle: "   " } }).raison).toMatch(
+      /metaTitle à rédiger/,
+    );
+  });
+
+  it("metaTitle terminé par un mot-outil ou des points de suspension : motif en français", () => {
+    expect(
+      b11({ champsSupplementaires: { metaTitle: "Automatiser vos devis clients grâce pour" } })
+        .raison,
+    ).toMatch(/se termine sur « pour » : à reformuler/);
+    expect(
+      b11({ champsSupplementaires: { metaTitle: "Automatiser vos devis clients et gagner…" } })
+        .raison,
+    ).toMatch(/points de suspension/);
+  });
+
+  it("un type de la phase 8 (pain_point_solution) avec un metaTitle de 47 caractères est retenu", () => {
+    const r = b11({
+      contentType: "pain_point_solution",
+      champsSupplementaires: { metaTitle: "a".repeat(47) },
+    });
+    expect(r.statut).toBe("echec");
+    expect(r.raison).toMatch(/metaTitle\) fait 47/);
   });
 
   it("méta-description absente, vide, trop courte ou trop longue : refus", () => {
@@ -94,8 +135,19 @@ describe("liste de contrôle avant publication (B11)", () => {
     ).toBe("ok");
   });
 
-  it("un type qui n'est pas un article n'est pas soumis aux contrôles de titre et de méta", () => {
-    const r = b11({ contentType: "faq_standalone", titre: "FAQ", metaDescription: null });
+  it("un type non article est jugé sur ses titres, mais pas sur sa méta-description", () => {
+    const r = b11({
+      contentType: "faq_standalone",
+      titre: "a".repeat(60),
+      metaDescription: null,
+    });
+    expect(r.statut).toBe("ok");
+    expect(r.raison ?? "").not.toMatch(/méta-description/i);
+    expect(b11({ contentType: "faq_standalone", titre: "FAQ" }).raison).toMatch(/\(H1\)/);
+  });
+
+  it("un type hors des 21 (page ville) n'est soumis à aucun contrôle de titre ni de méta", () => {
+    const r = b11({ contentType: "landing_ville", titre: "FAQ", metaDescription: null });
     expect(r.raison ?? "").not.toMatch(/titre|méta-description/i);
   });
 

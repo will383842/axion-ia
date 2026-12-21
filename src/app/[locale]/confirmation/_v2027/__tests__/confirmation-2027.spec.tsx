@@ -45,8 +45,21 @@ describe("confirmation v2027", () => {
     const html = renderToStaticMarkup(<CorpsConfirmation2027 type={hostile} />);
     expect(html).not.toContain("onerror");
     expect(html).not.toContain("jean@exemple.fr");
-    expect(texteDe(html)).toContain("Message reçu");
+    expect(texteDe(html)).toMatch(/Merci, votre demande est bien arrivée\s?\./);
     expect(contenu.typeSur(undefined)).toBe("contact");
+  });
+  it("texte de la maquette : titre, spécialiste, « Envie d'en parler ? », pictos, héros dédié", () => {
+    const html = renderToStaticMarkup(<CorpsConfirmation2027 type="contact" />);
+    const t = texteDe(html);
+    expect(t).toMatch(/Merci, votre demande est bien arrivée\s?\./);
+    expect(t).toContain("Un spécialiste de l’équipe Axion-IA.com vous répond par e-mail.");
+    expect(t).toContain("Réponse par e-mail");
+    expect(t).toContain(
+      "Envie d’en parler ? Un échange, en visio ou par téléphone, gratuit et sans engagement.",
+    );
+    expect(t).not.toContain("Pressé");
+    expect(html).toContain('class="cr-hero"');
+    expect(html).toContain("/refonte/pages/confirmation.css");
   });
   it("pas de JSON-LD (l'ancien `Order` est retiré), pas de frise pour la lettre", () => {
     const ctc = renderToStaticMarkup(<CorpsConfirmation2027 type="contact" />);
@@ -80,6 +93,8 @@ describe("confirmation v2027", () => {
   });
   it("la sous-route /confirmation/newsletter n'est pas touchée", () => {
     const n = readFileSync(resolve(DOSSIER, "../newsletter/page.tsx"), "utf8");
-    expect(n).not.toContain("_v2027");
+    // La sous-route a sa PROPRE version v2027 (`./_v2027`, lot B2) : elle ne doit pas toucher celle de /confirmation.
+    expect(n).not.toContain("confirmation/_v2027");
+    expect(n).not.toContain("../_v2027");
   });
 });

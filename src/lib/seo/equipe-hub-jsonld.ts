@@ -27,6 +27,8 @@ export function idPersonneHub(slug: string, estDirigeantPrincipal: boolean): str
 
 export function buildEquipeHubJsonLd(
   indexables: ReadonlyArray<{ slug: string; estDirigeantPrincipal: boolean }>,
+  /** `AAAA-MM-JJ` : la date visible du hub (`dateMajHub`) ; sans elle, la révision éditoriale fixe. */
+  dateMaj: string = HUB_DATE_MAJ,
 ): Array<Record<string, unknown>> {
   const collection = {
     "@context": "https://schema.org",
@@ -37,7 +39,7 @@ export function buildEquipeHubJsonLd(
     description: HUB_META_DESCRIPTION,
     abstract: HUB_REPONSE,
     inLanguage: "fr",
-    dateModified: `${HUB_DATE_MAJ}T00:00:00.000Z`,
+    dateModified: `${dateMaj}T00:00:00.000Z`,
     isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website` },
     about: { "@id": `${SITE_URL}/#organization` },
     publisher: { "@id": `${SITE_URL}/#organization` },
@@ -71,7 +73,7 @@ export function buildEquipeHubJsonLd(
   const faq = buildFaqJsonLd({
     items: HUB_FAQ.map(({ question, answer }) => ({ question, answer })),
     authorId: FOUNDER_PERSON_ID,
-    dateModified: `${HUB_DATE_MAJ}T00:00:00.000Z`,
+    dateModified: `${dateMaj}T00:00:00.000Z`,
   }) as unknown as Record<string, unknown>;
 
   return [collection, liste, fil, faq];

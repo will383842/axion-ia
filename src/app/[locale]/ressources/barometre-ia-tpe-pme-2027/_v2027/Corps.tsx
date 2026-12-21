@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
+import Link from "next/link";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
@@ -27,12 +29,16 @@ import {
   VOCABULAIRE,
   type Tableau,
 } from "@/content/barometre-2027/donnees";
+import { FinalRessources2027 } from "../../_v2027/final-2027";
 import {
-  AppelFinal2027,
-  Feuille2027,
-  Heros2027,
-  dateLisible,
-} from "../../../glossaire/_v2027/commun";
+  ECARTS_2027,
+  INTRO_AVANCE_2027,
+  LIBELLES_CLES_2027,
+  LIEN_SOURCE_2027,
+  TITRE_EUROPE_2027,
+  VOISINS_2027,
+} from "./contenu-2027";
+import { Feuille2027, Heros2027, dateLisible } from "../../../glossaire/_v2027/commun";
 
 /** Premier nombre d'une cellule (« 18,16 % » → 18.16), ou null. Sert aux barres, jamais à un calcul affiché. */
 function nombre(cellule: string | undefined): number | null {
@@ -105,6 +111,7 @@ export function CorpsBarometre2027() {
   return (
     <CadrePage2027 cle="barometre">
       <Feuille2027 />
+      <FeuillePage2027 cle="ressources" />
       <JsonLd graphe={[jsonLd.article, jsonLd.dataset]} />
       <Heros2027
         fond="safran"
@@ -146,11 +153,19 @@ export function CorpsBarometre2027() {
       <Section id="chiffres-cles" etiquette="t-cles">
         <Titre niveau={2} texte={{ avant: "Les 5 chiffres ", accent: "clés" }} id="t-cles" />
         <ol className="gr-cles">
-          {CHIFFRES_CLES.map((c) => (
+          {CHIFFRES_CLES.map((c, i) => (
             <li key={c.valeur}>
               <b>{c.valeur}</b>
+              {LIBELLES_CLES_2027[i] ? (
+                <span className="rs-valeur-label">{LIBELLES_CLES_2027[i]}</span>
+              ) : null}
               <p>{c.phrase}</p>
-              <small>Source : {c.source}.</small>
+              <details className="gr-det" open>
+                <summary>Source</summary>
+                <div className="gr-corps">
+                  <small>{c.source}.</small>
+                </div>
+              </details>
             </li>
           ))}
         </ol>
@@ -165,7 +180,7 @@ export function CorpsBarometre2027() {
       <Section fond="sable" id="adoption" etiquette="t-adop">
         <Titre
           niveau={2}
-          texte={{ avant: "Adoption selon la taille et le ", accent: "secteur" }}
+          texte={{ avant: "L’adoption selon la taille et le ", accent: "secteur" }}
           id="t-adop"
           large
         />
@@ -177,62 +192,118 @@ export function CorpsBarometre2027() {
           texte="Autres écarts relevés par le Baromètre France Num 2026 (rapport p. 54)"
         />
         <ul className="gr-liste-p">
-          {AUTRES_ECARTS.map((e) => (
-            <li key={e}>{e}</li>
+          {AUTRES_ECARTS.map((e, i) => (
+            <li key={e}>
+              {ECARTS_2027[i] ? (
+                <>
+                  <b className="rs-grand-nombre">{ECARTS_2027[i]?.valeur}</b>
+                  <span className="rs-valeur-label">{ECARTS_2027[i]?.libelle}</span>
+                </>
+              ) : null}
+              {e}
+            </li>
           ))}
         </ul>
       </Section>
 
       <Section id="usages" etiquette="t-usg">
-        <Titre niveau={2} texte={{ avant: "Usages les plus ", accent: "fréquents" }} id="t-usg" />
+        <Titre
+          niveau={2}
+          texte={{ avant: "Les usages les plus ", accent: "fréquents" }}
+          id="t-usg"
+        />
         <TableauDonnees t={USAGES} />
-        <ul className="gr-liste-p">
-          {payantImpact2027().map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </ul>
+        <details className="gr-det">
+          <summary>Payant ou gratuit, impact ressenti</summary>
+          <div className="gr-corps">
+            {payantImpact2027().map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
+        </details>
       </Section>
 
-      <Section fond="peche" id="freins" etiquette="t-frn">
-        <Titre niveau={2} texte={{ avant: "Freins ", accent: "déclarés" }} id="t-frn" />
+      <Section fond="sable" id="freins" etiquette="t-frn">
+        <Titre niveau={2} texte={{ avant: "Les freins ", accent: "déclarés" }} id="t-frn" />
         <p>{FREINS_LIMITE}</p>
-        <TableauDonnees t={FREINS_UE27} />
+        <details className="gr-det">
+          <summary>Voir le tableau des freins (Eurostat, UE27)</summary>
+          <div className="gr-corps">
+            <TableauDonnees t={FREINS_UE27} />
+          </div>
+        </details>
         <Titre niveau={3} texte="Éléments français voisins (Baromètre France Num 2026)" />
         <p className="gr-note">Ils ne sont pas des freins à l’IA au sens strict.</p>
         <ul className="gr-liste-p">
-          {ELEMENTS_FRANCAIS.map((e) => (
-            <li key={e}>{e}</li>
+          {ELEMENTS_FRANCAIS.map((e, i) => (
+            <li key={e}>
+              {VOISINS_2027[i] ? (
+                <>
+                  <b className="rs-grand-nombre">{VOISINS_2027[i]?.valeur}</b>
+                  <span className="rs-valeur-label">{VOISINS_2027[i]?.libelle}</span>
+                </>
+              ) : null}
+              {e}
+            </li>
           ))}
         </ul>
       </Section>
 
       <Section id="europe" etiquette="t-eur">
         <Titre niveau={2} texte={{ avant: "France et ", accent: "Europe" }} id="t-eur" />
-        <TableauDonnees t={EUROSTAT} />
+        <details className="gr-det">
+          <summary>Voir le tableau France et UE27 (Eurostat)</summary>
+          <div className="gr-corps">
+            <TableauDonnees t={EUROSTAT} />
+          </div>
+        </details>
+        <p>
+          <b>{TITRE_EUROPE_2027}</b>
+        </p>
         <p>{LECTURE_EUROPE}</p>
       </Section>
 
-      <Section fond="sable" id="enseignements" etiquette="t-ens">
+      <Section fond="mocha" id="enseignements" etiquette="t-ens">
         <Titre
           niveau={2}
-          texte={{ avant: "Ce que cela veut dire pour un ", accent: "dirigeant" }}
+          texte={{ avant: "Ce que cela change pour votre ", accent: "avance" }}
           id="t-ens"
           large
         />
-        <p className="gr-note">Ces enseignements décrivent des tendances observées.</p>
+        <p className="gr-note">{INTRO_AVANCE_2027}</p>
         <ol className="gr-ens">
           {ENSEIGNEMENTS.map((e) => (
             <li key={e.titre}>
-              <strong>{e.titre}</strong> {e.texte}
+              <h3>{e.titre}</h3>
+              <p>{e.texte}</p>
             </li>
           ))}
         </ol>
+        <p className="rs-plus">
+          Pour aller plus loin :{" "}
+          <Link href="/fr/glossaire/ia-generative" prefetch={false}>
+            IA générative
+          </Link>
+          ,{" "}
+          <Link href="/fr/glossaire/maitrise-ia-article-4" prefetch={false}>
+            maîtrise de l’IA (article 4)
+          </Link>
+          ,{" "}
+          <Link href="/fr/faq" prefetch={false}>
+            questions fréquentes
+          </Link>
+          ,{" "}
+          <Link href="/fr/journee-ia" prefetch={false}>
+            La Journée IA
+          </Link>
+          .
+        </p>
       </Section>
 
       <Section id="methodologie" etiquette="t-met">
-        <Titre niveau={2} texte={{ avant: "", accent: "Méthodologie" }} id="t-met" />
+        <Titre niveau={2} texte={{ avant: "La ", accent: "méthode" }} id="t-met" />
         <details className="gr-det">
-          <summary>Voir la méthode</summary>
+          <summary>Comment les chiffres ont été réunis</summary>
           <div className="gr-corps">
             <ul className="gr-liste-p">
               {METHODOLOGIE.map((m) => (
@@ -262,7 +333,7 @@ export function CorpsBarometre2027() {
                   <td>{s.detail}</td>
                   <td>
                     <a href={s.url} rel="noopener noreferrer" target="_blank">
-                      Consulter la source
+                      Consulter : {LIEN_SOURCE_2027[s.id] ?? s.nom}
                     </a>
                   </td>
                 </tr>
@@ -273,8 +344,8 @@ export function CorpsBarometre2027() {
         <p className="gr-limites">{LIMITES}</p>
       </Section>
 
-      <AppelFinal2027
-        titre={{ avant: "Que changent ces chiffres ", accent: "chez vous", apres: " ?" }}
+      <FinalRessources2027
+        titre={{ avant: "Du temps rendu à vos équipes, ", accent: "chez vous", apres: " ?" }}
         depuis="barometre"
       />
     </CadrePage2027>

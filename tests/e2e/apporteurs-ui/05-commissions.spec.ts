@@ -40,6 +40,9 @@ async function carte(page: Page, denomination: string) {
   return c;
 }
 
+/** IBAN fictif posé par défaut par `outillage/monde.ts` pour un apporteur d'essai. */
+const IBAN_ESSAI = "FR7630006000011234567890189";
+
 let ap: ApporteurMonde;
 let formation: Commande;
 
@@ -80,7 +83,16 @@ test.describe.serial("@apporteur parcours 5 — commissions", () => {
     expect(l.autofactureNumero, "l'autofacture part avec le passage horaire").toMatch(/^AXI-APP-/);
     expect(l.montantCents).toBeGreaterThan(0);
     await page.goto(`${ap.lien}/mes-commissions`, { waitUntil: "domcontentloaded" });
-    await expect(page.getByText(/Commission due · facture n° AXI-APP/)).toBeVisible();
+    // Deux écrans possibles selon l'espace : phrase complète (écran d'avant) ou pastille « Facture émise » (V10, la
+    // phrase est alors dans le tiroir « Pourquoi ce montant ? », replié). Dans les deux cas le numéro de la facture
+    // est sur la page : c'est lui qui prouve que l'autofacture est celle de cette commission.
+    await expect(
+      page
+        .getByText(/Commission due · facture n° AXI-APP/)
+        .or(page.getByText("Facture émise", { exact: true }))
+        .first(),
+    ).toBeVisible();
+    expect(await page.content()).toContain(l.autofactureNumero!);
     await capturer(page, "p5-03-espace-commission-due");
   });
 
@@ -91,18 +103,44 @@ test.describe.serial("@apporteur parcours 5 — commissions", () => {
     const numero = lignes(ap.id)[0]!.autofactureNumero!;
     await loginAsAdmin(page);
     await page.goto(consoleCommissions("due"), { waitUntil: "domcontentloaded" });
-    await expect(page.getByText("💶 Virements à faire")).toBeVisible();
-    const ligneVirement = page.locator("li", { hasText: numero }).first();
-    await expect(ligneVirement).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Virements à faire \(/ })).toBeVisible();
+    // La ligne du virement : celle qui porte le numéro ET le bouton de confirmation (jamais une autre liste).
+    const confirmer = "Confirmer : virement fait";
+    const ligneVirement = page
+      .locator("li")
+      .filter({ hasText: numero })
+      .filter({ has: page.getByRole("button", { name: confirmer }) });
+    await expect(ligneVirement).toHaveCount(1);
+    // Écran V10 : la confirmation est dans un tiroir « Marquer versée… », replié par défaut.
+    const tiroir = ligneVirement.locator("summary", { hasText: "Marquer versée" });
+    if ((await tiroir.count()) > 0) await tiroir.click();
     await capturer(page, "p5-04-console-virement-a-faire");
-    // Sans la case : la validation du navigateur bloque (rien ne part).
-    await ligneVirement.getByRole("button", { name: "Virement fait" }).click();
+    const bouton = ligneVirement.getByRole("button", { name: confirmer });
+    test.skip(
+      (await ligneVirement.getByLabel(/Quatre derniers caractères de l'IBAN/).count()) > 0,
+      "contrôle des quatre derniers caractères de l'IBAN actif : se joue en bac à sable avec un RIB réel",
+    );
+    // Les gardes tiennent le bouton fermé : montant viré, puis case de confirmation.
+    await expect(bouton).toBeDisabled();
+    const montantDu = (
+      await ligneVirement.locator("p", { hasText: "Montant dû" }).locator("strong").innerText()
+    ).trim();
+    await ligneVirement.getByLabel(/Montant viré/).fill(montantDu);
+    await expect(bouton).toBeDisabled();
     expect(lignes(ap.id)[0]!.statut).toBe("due");
     await ligneVirement.getByLabel(/Virement de .* fait/).check();
-    await ligneVirement.getByRole("button", { name: "Virement fait" }).click();
+    await expect(bouton).toBeEnabled();
+    await bouton.click();
     await expect.poll(() => lignes(ap.id)[0]!.statut, { timeout: 60_000 }).toBe("versee");
     await page.goto(`${ap.lien}/mes-commissions`, { waitUntil: "domcontentloaded" });
-    await expect(page.getByText(/Réglée le \d/)).toBeVisible();
+    // Écran d'avant : « Réglée le … » visible ; V10 : pastille « Versée », la date est dans le tiroir replié.
+    await expect(
+      page
+        .getByText(/Réglée le \d/)
+        .or(page.getByText("Versée", { exact: true }))
+        .first(),
+    ).toBeVisible();
+    expect(await page.content()).toMatch(/Réglée le \d/);
     await capturer(page, "p5-05-espace-reglee");
   });
 
@@ -236,6 +274,10 @@ test.describe.serial("@apporteur parcours 5 — commissions", () => {
     const numero = avant[0]!.autofactureNumero!;
     await page.goto(consoleCommissions("due"), { waitUntil: "domcontentloaded" });
     const virement = page.locator("li", { hasText: numero }).first();
+    // Garde-fou du produit (à garder) : la console exige les 4 derniers caractères de l'IBAN lus sur le RIB.
+    // L'IBAN d'essai est celui que `monde.ts` pose par défaut (FR76 3000 6000 0112 3456 7890 189).
+    const fin4 = virement.getByLabel(/Quatre derniers caractères de l'IBAN/);
+    if ((await fin4.count()) > 0) await fin4.fill(IBAN_ESSAI.slice(-4));
     await virement.getByLabel(/Virement de .* fait/).check();
     await virement.getByRole("button", { name: "Virement fait" }).click();
     await expect

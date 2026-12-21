@@ -15,6 +15,7 @@ import {
   type EtatPrincipal,
   type StatutLigne,
 } from "./etat-commission";
+import { echeanceExamen } from "@/server/equipe/demandes/echeance-examen";
 import { reservationPourAffichage } from "./regle-attribution";
 import type { VerificationVue } from "./textes-verification";
 import { libellePalierFormation } from "./regles";
@@ -158,8 +159,8 @@ export interface ExamenAffiche {
   readonly enCours: ReadonlySet<string>;
   /** Examen clos, appel maintenu. */
   readonly termines: ReadonlySet<string>;
-  /** Date de réponse promise, par présentation, quand le code de l'examen en définit une. */
-  readonly limites?: ReadonlyMap<string, Date>;
+  /** Jour d'ouverture de l'examen, par présentation : la date promise se calcule avec (`echeanceExamen`). */
+  readonly ouvertures?: ReadonlyMap<string, Date>;
 }
 
 function verificationDe(
@@ -167,12 +168,17 @@ function verificationDe(
   etat: EtatPrincipal,
   examen: ExamenAffiche | undefined,
   maintenant: Date,
+  paiements?: PaiementsIntegraux,
 ): { verification: VerificationVue } | Record<string, never> {
   if (!examen || l.presentationId === null || !VERIFIABLE.has(etat)) return {};
   if (examen.enCours.has(l.presentationId)) {
-    const limite = examen.limites?.get(l.presentationId) ?? null;
-    // Une date atteinte n'est jamais promise : la phrase sans date. Comme `delaiDepasse` (examen-appel-delai),
-    // la comparaison se fait en JOURS DE PARIS : la décision se prend AVANT le jour limite.
+    // La plus proche entre le 15e jour de l'examen et l'échéance de 30 jours de l'autofacture ; une date qui manque :
+    // la phrase sans date. Une date atteinte n'est jamais promise (comparaison en JOURS DE PARIS).
+    const limite = echeanceExamen({
+      ouvertAt: examen.ouvertures?.get(l.presentationId),
+      emissionAutofacture: l.autofactureNumero ? emission(l) : null,
+      paiementIntegral: l.autofactureNumero ? paiements?.get(l.autofactureNumero) : null,
+    });
     return {
       verification: {
         phase: "en_cours",
@@ -366,7 +372,7 @@ export function assemblerEspaceCommissions(e: {
         etat,
         `c${parPresentation.get(c.presentationId)?.length ?? 0}`,
         e.paiementsIntegraux,
-        verificationDe(c, etat, e.examen, e.maintenant),
+        verificationDe(c, etat, e.examen, e.maintenant, e.paiementsIntegraux),
       ),
     ]);
   }
