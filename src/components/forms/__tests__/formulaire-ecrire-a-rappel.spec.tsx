@@ -7,7 +7,7 @@ import { render } from "@testing-library/react";
 
 vi.mock("next/dynamic", () => ({ default: () => () => null }));
 vi.mock("@/i18n/navigation", () => ({
-  Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
+  Link: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
 }));
 vi.mock("@/components/forms/TurnstileWidget", () => ({
   useTurnstileToken: () => ({ token: "", widget: null, reset: () => undefined, blocked: false }),
