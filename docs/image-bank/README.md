@@ -35,10 +35,14 @@ l'image, une ligne par bloc de sens. Affichée par la page `/galerie/[slug]`
 (`src/lib/galerie/texte-image.ts`), avant le champ `embeddedText` de la base ; rien n'est écrit
 en base. Ajouter une image à texte = ajouter une entrée (slugs triés).
 
-- Mot pour mot, fautes gravées comprises ; seules les capitales de mise en page passent en casse
-  de phrase. `…` : texte coupé au bord de l'image ; `[…]` : mots illisibles.
+- Mot pour mot, mais le texte sert à lire : fautes gravées corrigées, nombres au format français,
+  « Axion-IA.com » entier, capitales de mise en page en casse de phrase.
+- Phrase coupée au bord ou en partie illisible : omise en entier, jamais de « … » de trou.
+- Ni marque de tiers présentée comme cliente ou partenaire, ni ancien slogan, ni graduations d'axes.
+- `langue: "en"` si tout le texte est en anglais.
 - `promesse: true` si le visuel annonce un résultat, un chiffre, un prix ou un délai : la page le
-  cite et dit que ce n'est pas un engagement.
+  cite avec la mention « Texte inscrit sur le visuel. » (rien d'autre).
+- Si la description dit déjà tout, la page n'affiche pas le bloc.
 - Pas d'entrée pour une image sans texte ou qui ne porte que le nom de la marque.
 
 `docs/image-bank/transcriptions.json` reste la source du script d'écriture en base.

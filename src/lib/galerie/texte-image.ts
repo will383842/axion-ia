@@ -12,11 +12,14 @@ export interface TranscriptionImage {
   lignes: ReadonlyArray<string>;
   /** Le visuel annonce un résultat, un chiffre, un prix ou un délai : la page le cite, sans le prendre à son compte. */
   promesse?: boolean;
+  /** Texte entièrement en anglais : la page le dit aux lecteurs d'écran (attribut `lang`). */
+  langue?: string;
 }
 
 export interface TexteImage {
   lignes: ReadonlyArray<string>;
   promesse: boolean;
+  langue?: string;
 }
 
 /** Table par slug. Refuse un slug en double, une entrée sans texte et une ligne vide : une erreur de saisie se voit. */
@@ -41,13 +44,37 @@ export function texteDeLImage(fiche: {
   embeddedText?: string | null;
 }): TexteImage | null {
   const e = PAR_SLUG.get(fiche.slug);
-  if (e) return { lignes: e.lignes, promesse: e.promesse === true };
+  if (e)
+    return {
+      lignes: e.lignes,
+      promesse: e.promesse === true,
+      ...(e.langue ? { langue: e.langue } : {}),
+    };
   const lignes = (fiche.embeddedText ?? "")
     .split("\n")
     .map((l) => l.trim())
     .filter(Boolean);
   if (lignes.length === 0) return null;
   return { lignes, promesse: aUnePromesse(fiche.slug, lignes.join(" ")) };
+}
+
+const net = (texte: string) =>
+  ` ${texte
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim()} `;
+
+/** `null` si les autres textes de la page disent déjà tout : un bloc qui ne fait que répéter la description n'apprend rien. */
+export function sansRepetition(
+  texte: TexteImage | null,
+  dejaDit: ReadonlyArray<string | null | undefined>,
+): TexteImage | null {
+  if (!texte) return null;
+  const page = dejaDit.map((t) => net(t ?? ""));
+  const nouveau = texte.lignes.some(
+    (l) => !/^Axion-IA(?:\.com)?$/.test(l) && !page.some((t) => t.includes(net(l))),
+  );
+  return nouveau ? texte : null;
 }
 
 function aUnePromesse(slug: string, texte: string): boolean {

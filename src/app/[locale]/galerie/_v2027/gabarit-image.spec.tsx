@@ -283,29 +283,46 @@ describe("« Ce que dit l'image »", () => {
     expect(visible).not.toContain('id="texte-image"');
     expect(visible).not.toContain("Ce que dit");
   });
-  it("texte neutre : dans le HTML, replié au téléphone, après la description, sans mise en garde", async () => {
+  it("texte neutre : dans le HTML, replié au téléphone, après la description, sans mention", async () => {
     const { visible, jsonld } = await rendre({ embeddedText: "Comprendre\nFormer <b>" });
     const b = bloc(visible);
     expect(b).toContain('<details class="gf-pli">');
     expect(b).toMatch(/<h2[^>]*>Ce que dit <em[^>]*>l’image<\/em><\/h2>/);
     expect(b).toContain("<blockquote");
     expect(b).toContain("<p>Comprendre</p><p>Former &lt;b&gt;</p>");
-    expect(b).not.toContain("engagement");
+    expect(b).not.toContain("Texte inscrit sur le visuel");
     expect(b).not.toContain("Le dirigeant est assis");
     expect(visible.split("<p>Comprendre</p>")).toHaveLength(2);
     expect(visible.indexOf('id="description"')).toBeLessThan(visible.indexOf('id="texte-image"'));
     expect(jsonld.find((n) => n["@type"] === "ImageObject")?.text).toBe("Comprendre\nFormer <b>");
   });
-  it("image qui promet un résultat : citée, avec la mise en garde, hors des données structurées", async () => {
+  it("image qui promet un résultat : citée, avec une mention neutre, hors des données structurées", async () => {
     const slug = "axion-ia-cas-concret-saisie-commandes-unique-zero-erreur-carre";
     const { visible } = await rendre({ slug });
     expect(bloc(visible)).toMatch(/<blockquote[\s\S]*Zéro erreur\.[\s\S]*<\/blockquote>/);
-    expect(bloc(visible)).toContain("Ce n’est pas un engagement de résultat.");
+    expect(bloc(visible)).toContain('<p class="gf-ocr-note">Texte inscrit sur le visuel.</p>');
+    expect(bloc(visible)).not.toMatch(/engagement|garanti|gain|promesse/i);
     const garanti = await rendre({
       slug: "axion-ia-audit-ia-choix-rentable-benefices-immediats-roi-garanti-carre",
     });
     expect(bloc(garanti.visible)).toMatch(/garanti/i);
     expect(garanti.jsonld.find((n) => n["@type"] === "ImageObject")).not.toHaveProperty("text");
+  });
+});
+
+describe("« Ce que dit l'image » : répétition et langue", () => {
+  it("tout est déjà dans la description : aucun bloc", async () => {
+    const { visible } = await rendre({
+      slug: "axion-ia-boite-mail-liberte-automatisation-emails-ia-affiche",
+      description: "Une affiche. On y lit « Votre boîte mail ne devrait pas vous définir ».",
+    });
+    expect(visible).not.toContain('id="texte-image"');
+  });
+  it("texte en anglais : langue déclarée", async () => {
+    const { visible } = await rendre({
+      slug: "axion-ia-transformation-chaos-devis-rentabilite-croissance-banniere",
+    });
+    expect(visible).toMatch(/<blockquote class="gf-ocr" lang="en">/);
   });
 });
 

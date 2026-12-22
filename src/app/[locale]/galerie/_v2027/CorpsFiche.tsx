@@ -271,16 +271,13 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
 
             {p.texteImage ? (
               <Bloc id="texte-image" icone="copie" avant="Ce que dit " accent="l’image">
-                <blockquote className="gf-ocr">
+                <blockquote className="gf-ocr" lang={p.texteImage.langue}>
                   {p.texteImage.lignes.map((l, i) => (
                     <p key={i}>{texteFini(l)}</p>
                   ))}
                 </blockquote>
                 {p.texteImage.promesse ? (
-                  <p className="gf-ocr-note">
-                    Texte cité tel qu’il figure sur le visuel. Ce n’est pas un engagement de
-                    résultat.
-                  </p>
+                  <p className="gf-ocr-note">Texte inscrit sur le visuel.</p>
                 ) : null}
               </Bloc>
             ) : null}

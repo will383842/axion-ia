@@ -38,7 +38,7 @@ import { cleanImageTitle } from "@/server/image-bank/utils/title";
 import { avecTextesFondateur, faqFicheFondateur } from "@/content/galerie/textes-photos-fondateur";
 import { ficheMarquee, insecables, marqueEntiere } from "@/lib/galerie/typographie";
 import { taillesImageFiche } from "@/lib/galerie/cadre-fiche";
-import { avecTexteImage, texteDeLImage } from "@/lib/galerie/texte-image";
+import { avecTexteImage, sansRepetition, texteDeLImage } from "@/lib/galerie/texte-image";
 import { ficheFinie } from "@/server/image-bank/utils/finitions";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { CONTEXTE_MODULE_FR } from "../hub-contenu";
@@ -472,7 +472,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         bref={tr.aiSummary ?? null}
         legende={tr.caption ?? null}
         description={tr.description ?? null}
-        texteImage={texteDeLImage(tr)}
+        texteImage={sansRepetition(texteDeLImage(tr), [tr.aiSummary, tr.description])}
         src={contentUrl}
         srcSet={heroSrcSet}
         sizes={heroSrcSizes}

@@ -14,9 +14,9 @@
     "lignes": [
       "68 pages. Les 3 clauses à risque. En 2 minutes.",
       "Contrat",
-      "Clause de responsabilité illimitée : Le Prestataire sera seul responsable […] indépendamment de toute faute, […] consécutifs ou indirects, y compris […] manque à gagner ou perte d’exploitation […]",
+      "Clause de responsabilité illimitée",
       "Résiliation sans indemnité : Le Client pourra résilier le présent contrat unilatéralement et à tout moment, sans préavis et sans droit à indemnisation pour le Prestataire.",
-      "Juridiction exclusive : Tout litige relatif à l’interprétation ou à l’éxécution du présent contrat sera soumis à la juridiction exclusive des tribunaux du siége du Client."
+      "Juridiction exclusive : Tout litige relatif à l’interprétation ou à l’exécution du présent contrat sera soumis à la juridiction exclusive des tribunaux du siège du Client."
     ],
     "promesse": true
   },
@@ -108,7 +108,6 @@
     "lignes": [
       "Conformité RGPD + AI Act → compliance hub : Temps réel",
       "TVA FR déclarée automatiquement : Mensuel",
-      "FR · DE · SG · BR · Total",
       "Risques détectés, 3 niveaux criticité : Élevé 2 · Moyen 5 · Faible 7",
       "KPIs opérationnels : 12 indicateurs",
       "Prochaines échéances légales — 4 pays : 12 échéances à venir",
@@ -118,17 +117,15 @@
       "Fréquences : Temps réel / Quotidien J+1 / Hebdomadaire / Mensuel",
       "Consolidation financière : Agrégation 4 comptabilités locales → norme IFRS · Élimination automatique flux intra-groupe · Conversion devises temps réel (EUR/USD/SGD/BRL) · Détection écarts inter-compagnies · Rapport consolidé généré J+1 clôture · Export pack reporting board-ready",
       "Supply chain intelligente : Stocks consolidés 4 entrepôts temps réel · Commandes inter-entités optimisées auto · Prévision demande groupe — IA prédictive · Optimisation transport international · Tracking douanier automatisé · Rupture détectée J-21 avant qu’elle arrive",
-      "Cerveau IA groupe : Agrége tous les flux des 4 moteurs · Détecte anomalies cross-entités · Génère recommandations stratégiques · Alerte proactive avant incidents · Apprentissage continu sur données groupe",
+      "Cerveau IA groupe : Agrège tous les flux des 4 moteurs · Détecte anomalies cross-entités · Génère recommandations stratégiques · Alerte proactive avant incidents · Apprentissage continu sur données groupe",
       "Compliance multi-juridictions : Monitoring réglementaire 4 pays en continu · RGPD + PDPA + LGPD + GoBD — veille simultanée · Alerte modification légale → impact analysé auto · Registre traitements données mis à jour auto · Audit trail complet et immuable · Rapport conformité groupe mensuel auto",
       "RH groupe centralisé : Paie consolidée 278 salariés / 4 pays / 4 devises · Headcount reporting temps réel · Mobilité internationale — gestion auto détachement",
       "Singapour, hub Asie",
       "Comptabilité SGD → conversion EUR auto : Quotidien J+1",
       "Paie 34 salariés (CPF contributions auto) : Temps réel",
-      "Commandes Asie",
       "Brésil, succursale commerciale",
       "Comptabilité BRL → conversion EUR auto : Quotidien J+1",
-      "Paie 28 salariés (eSocial intégration auto) : Temps réel",
-      "Pipeline commercial"
+      "Paie 28 salariés (eSocial intégration auto) : Temps réel"
     ],
     "promesse": true
   },
@@ -163,7 +160,7 @@
       "Nous analysons vos processus pour identifier ce que vous pouvez automatiser et gagner du temps et de l’argent.",
       "Analyse personnalisée",
       "Détection des opportunités",
-      "Recommandations concrétés",
+      "Recommandations concrètes",
       "Gains mesurables assurés",
       "Gagner du temps",
       "Réduire les coûts",
@@ -278,15 +275,13 @@
     "lignes": [
       "Audit IA",
       "Des solutions IA adaptées à votre réalité.",
-      "…ous accompagnons les organisations …e toutes tailles dans leur transformation …t leur performance.",
       "Une approche sur mesure. Des résultats concrets.",
       "Nous comprenons vos enjeux. Nous révélons le potentiel de l’IA pour votre activité.",
       "Artisans : Gagnez du temps, optimisez vos processus et développez votre activité.",
       "Commerçants : Mieux connaître vos clients, booster vos ventes et fidéliser durablement.",
       "TPE : Structurez votre organisation et accélérez votre croissance avec l’IA.",
       "PME : Optimisez vos opérations, réduisez les coûts et prenez des décisions éclairées.",
-      "ETI : Pilotez la performanc… à grande échelle et innovez pour garde… une longueur d’avance.",
-      "Un partenaire de confiance : Méthodologie rigoureuse · Approche personnalisée · Résultats mesurable…"
+      "Un partenaire de confiance : Méthodologie rigoureuse · Approche personnalisée"
     ],
     "promesse": true
   },
@@ -488,7 +483,7 @@
       "Moins de pertes, plus de profit.",
       "Des décisions qui rapportent.",
       "Un ROI garanti, à chaque action.",
-      "Zéro perte. 100% gain..",
+      "Zéro perte. 100% gain.",
       "Plus de temps. Plus d’argent. Plus d’avance.",
       "Axion-IA.com"
     ],
@@ -583,7 +578,7 @@
   },
   {
     "slug": "axion-ia-boite-mail-liberte-automatisation-emails-ia-affiche",
-    "lignes": ["TIME", "Votre boîte mail ne devrait pas vous définir."]
+    "lignes": ["Votre boîte mail ne devrait pas vous définir."]
   },
   {
     "slug": "axion-ia-bras-droit-ia-assistant-banniere",
@@ -628,7 +623,7 @@
       "Analyse cahier des charges 84p : 8min",
       "Critères clés identifiés : auto",
       "Références similaires trouvées : auto",
-      "Mémoire technique rédigée 80% : auto",
+      "Mémoire technique rédigé 80% : auto",
       "Chiffrage assisté : auto",
       "Validation dirigeant — 2h restantes ← vous",
       "Sans IA: 2 semaines → abandonné VS Avec IA: 2h → envoyé",
@@ -742,7 +737,7 @@
       "Contact → Attend → Attend → J+1 rappel → Signé ailleurs",
       "Froid",
       "4 minutes",
-      "Avec Axion-IA",
+      "Avec Axion-IA.com",
       "Contact → Réponse 4 min → Qualification auto → RDV proposé → Chaud",
       "Chaud",
       "Conversion 12% VS Conversion 34%",
@@ -834,10 +829,8 @@
     "slug": "axion-ia-cas-concret-soirees-admin-devis-factures-automatiques-pme-carre",
     "lignes": [
       "Avant",
-      "9h · 10h · 11h · 12h · 13h · 14h · 15h · 16h · 17h · 18h · 19h · 20h · 21h · 22h · 23h",
       "Devis, Factures, Emails, Admin",
       "Après",
-      "9h · 10h · 11h · 12h · 13h · 14h · 15h · 16h · 17h · 18h · 19h · 20h · 21h · 22h · 23h",
       "Devis 30 sec, Facture auto, Docs classés",
       "Vous fermez à 18h. L’IA finit le travail.",
       "Axion-IA.com"
@@ -850,8 +843,6 @@
       "Trésorerie — Mise à jour automatique — 06h00",
       "Trésorerie prévisionnelle — 90 jours",
       "Réalisé · Prévision",
-      "120 000 € · 100 000 € · 80 000 € · 60 000 € · 40 000 € · 20 000 € · 0 € · -20 000 €",
-      "-60 j · -45 j · -30 j · -15 j · Aujourd’hui · +15 j · +30 j · +45 j · +60 j · +75 j · +90 j",
       "Sources alimentées automatiquement : Factures, Charges, Pipeline, Fiscalité",
       "Alertes IA",
       "Risque détecté : Trésorerie négative possible entre J+28 et J+43. Solde estimé : -12 400 €",
@@ -887,14 +878,12 @@
     "lignes": [
       "Audit IA",
       "L’IA n’est pas réservée aux grandes entreprises. Elle est faite pour vous.",
-      "Axion-IA.com accompagne les organisations …e toutes tailles dans l’intégration …tratégique de l’IA.",
       "Un audit adapté à votre réalité. Des solutions concrètes. Des résultats mesurables.",
       "Nous accompagnons les acteurs de tous les secteurs et de toutes tailles :",
       "Artisans : Gagnez du temps, optimisez vos chantiers et développez votre activité.",
       "Commerçants : Mieux connaître vos clients, améliorer votre gestion et booster vos ventes.",
       "TPE : Structurez vos processus, automatisez vos tâches et libérez votre potentiel de croissance.",
-      "PME : Accélérez votre performance avec des solutions IA adaptées à vos enjeux.",
-      "ETI : Industrialisez l’IA à l’échelle et crée… un avantage compétitif durabl…"
+      "PME : Accélérez votre performance avec des solutions IA adaptées à vos enjeux."
     ],
     "promesse": true
   },
@@ -985,7 +974,7 @@
     "lignes": [
       "45 min chaque soir à commander la farine",
       "0 min : la commande part toute seule à 18h",
-      "Axion-IA automatise vos commandes fournisseurs.",
+      "Axion-IA.com automatise vos commandes fournisseurs.",
       "Axion-IA.com"
     ],
     "promesse": true
@@ -1039,7 +1028,7 @@
     "lignes": [
       "La réunion est finie. Le CR était déjà écrit.",
       "Résumé de la réunion",
-      "Points d’action : Action · Responsable · Echéance · Statut",
+      "Points d’action : Action · Responsable · Échéance · Statut",
       "Finaliser la proposition · Marie · 15/05/2024 · À faire",
       "Préparer la présentation client · Julien · 17/05/2024 · À faire",
       "Envoyer le brief à l’équipe design · Sophie · 14/05/2024 · À faire",
@@ -1114,8 +1103,8 @@
   {
     "slug": "axion-ia-crm-scoring-contacts-action-automatique-bon-moment-banniere",
     "lignes": [
-      "Segmentation : 12,847 contacts",
-      "Champions 847 · Fidèles 2,341 · Potentiels 3,892 · À risque 1,203 · Inactifs 4,156 · Nouveaux 408",
+      "Segmentation : 12 847 contacts",
+      "Champions 847 · Fidèles 2 341 · Potentiels 3 892 · À risque 1 203 · Inactifs 4 156 · Nouveaux 408",
       "Contact sélectionné : Contact anonymisé, ID: C-7F8A2B",
       "Score global : 87 / 100",
       "Prêt à acheter · Répond aux emails le mardi · Sensible au prix",
@@ -1166,7 +1155,7 @@
   },
   {
     "slug": "axion-ia-devis-envoye-28-secondes-avant-raccrochage-client-affiche",
-    "lignes": ["Devis envoyé — 0:28 secondes.", "Avant qu’ils raccrochent. Le devis est envoyé."],
+    "lignes": ["Devis envoyé — 28 secondes.", "Avant qu’ils raccrochent. Le devis est envoyé."],
     "promesse": true
   },
   {
@@ -1179,20 +1168,20 @@
     "lignes": [
       "1 to 1. 1 personne. 1 journée.",
       "Votre temps libéré. Votre performance démultipliée.",
-      "Axion-IA vous apporte, le temps d’une journée, un expert dédié pour travailler sur vos priorités et générer des résultats concrets.",
+      "Axion-IA.com vous apporte, le temps d’une journée, un expert dédié pour travailler sur vos priorités et générer des résultats concrets.",
       "Vous : vos priorités, vos objectifs, votre vision",
       "1 journée pour travailler sur vos priorités",
-      "Votre expert Axion-IA : Une journée. 100% dédiée à vos enjeux.",
+      "Votre expert Axion-IA.com : Une journée. 100% dédiée à vos enjeux.",
       "Des résultats concrets dès la fin de la journée",
       "Un impact immédiat et mesurable pour vous et votre entreprise",
-      "Gain de temps : Nous avançons. Vous vous concentrez sur l’essentiel. +15H de temps libérées par semaine*",
+      "Gain de temps : Nous avançons. Vous vous concentrez sur l’essentiel. +15 h de temps libéré par semaine*",
       "Plus d’efficacité : Des méthodes claires, des actions ciblées, moins de dispersion. +35% d’efficacité opérationnelle*",
       "Baisse des charges salariales : Accédez à une expertise sans engagement long terme ni coût fixe. -20% de coûts indirects*",
       "Augmentation de productivité : Plus de résultats, plus vite. Durablement. +25% de productivité globale*",
       "1 personne. 1 journée. Un partenaire de confiance.",
       "Des résultats aujourd’hui. Un avantage demain.",
       "Réservez votre journée dès maintenant",
-      "* Études internes & cas clients Axion-IA",
+      "* Études internes & cas clients Axion-IA.com",
       "Axion-IA.com"
     ],
     "promesse": true
@@ -1206,7 +1195,7 @@
       "Urgent partout, Décisions constantes, Tâches inutiles, Stress",
       "Plan d’action",
       "Clarté. Simplicité. Performance.",
-      "Axion-IA, votre partenaire stratégique.",
+      "Axion-IA.com, votre partenaire stratégique.",
       "Axion-IA.com"
     ],
     "promesse": true
@@ -1217,7 +1206,7 @@
       "Moins subir, + piloter.",
       "Votre temps. Votre stratégie. Vos résultats.",
       "Nous structurons, vous accélérez.",
-      "Temps maîtrisé, Process clarifiés, Prorités alignées, Croissance accélérée",
+      "Temps maîtrisé, Process clarifiés, Priorités alignées, Croissance accélérée",
       "1 dirigeant. 1 journée. Un impact durable.",
       "Axion-IA.com"
     ],
@@ -1246,17 +1235,17 @@
     "slug": "axion-ia-dirigeant-1to1-reprendre-controle-journee-avant-apres-photo-banniere",
     "lignes": [
       "Une journée. Pour reprendre le contrôle.",
-      "Vous + Axion-IA = du temps, de la clarté, des résultats.",
+      "Vous + Axion-IA.com = du temps, de la clarté, des résultats.",
       "1000 choses à faire, Réunions à répétition, Urgences quotidiennes, Décisions à prendre, Mails non lus 342, Projets en retard, Appels non traités, Objectifs sans fin, Tâches sans fin",
       "IA →",
       "Emploi du temps optimisé, Process clairs et efficaces, Priorités alignées, Performance durable, Esprit libéré",
       "Analyse de votre emploi du temps",
       "Identification des pertes de temps",
-      "Création de process sur-mesure",
+      "Création de process sur mesure",
       "Mise en place rapide",
       "Gains de temps concrets",
       "Un dirigeant. Une journée. Un avant / après qui change tout.",
-      "Axion-IA"
+      "Axion-IA.com"
     ],
     "promesse": true
   },
@@ -1265,7 +1254,7 @@
     "lignes": [
       "Dirigeant, votre temps est votre plus grand atout.",
       "Une journée ensemble pour le libérer.",
-      "Axion-IA"
+      "Axion-IA.com"
     ],
     "promesse": true
   },
@@ -1279,11 +1268,11 @@
       "Légende : Intervention urgente, Intervention haute, Intervention normale, Technicien, Itinéraire optimisé",
       "Lyon 1er, Lyon 3e, Lyon 7e, Lyon 3e",
       "Journal auto-dispatch : Système IA actif, Aujourd’hui 08:00",
-      "Thomas L. : Disponible, 69007 Lyon, Compétences, Dispo. 100%",
+      "Thomas L. : Disponible, 69007 Lyon, Dispo. 100%",
       "Prochaine affectation (IA) : Résidence Pasteur, SLA 2h, Arrivée estimée : 09:35",
-      "Sophie M. : Disponible, 69006 Lyon, Compétences, Dispo. 80%",
+      "Sophie M. : Disponible, 69006 Lyon, Dispo. 80%",
       "Prochaine affectation (IA) : Bureau 4B, SLA 4h, Arrivée estimée : 09:42",
-      "Karim B. : Disponible, 69003 Lyon, Compétences, Dispo. 100%",
+      "Karim B. : Disponible, 69003 Lyon, Dispo. 100%",
       "Prochaine affectation (IA) : Climatisation HS, SLA 4h, Arrivée estimée : 09:50",
       "Julie D. : En mission, 69002 Lyon"
     ]
@@ -1522,11 +1511,11 @@
   {
     "slug": "axion-ia-formation-ia-benefices-premier-jour-formateur-photo-carre",
     "lignes": [
-      "Formation Axion-IA",
+      "Formation Axion-IA.com",
       "Des bénéfices concrets, dès le premier jour.",
       "L’IA au service de vos résultats",
       "Objectifs → Actions IA → Résultats",
-      "Une approche pratique, orientée résultats : Des outils, des cas concrets et un accompagnement sur-mesure.",
+      "Une approche pratique, orientée résultats : Des outils, des cas concrets et un accompagnement sur mesure.",
       "Ce que vous gagnez dès aujourd’hui",
       "Gain de temps immédiat : Automatisez vos tâches répétitives et libérez jusqu’à plusieurs heures dès aujourd’hui.",
       "Plus de clarté : Structurez vos idées, vos données et vos actions avec des outils IA simples et efficaces.",
@@ -1552,7 +1541,7 @@
       "L’intelligence humaine augmentée par l’IA",
       "Pour tous les niveaux : Débutant ou initié, progressez à votre rythme.",
       "Formateurs experts : Accompagnement humain et personnalisé.",
-      "Rejoignez Axion-IA et transformez vos idées en impact.",
+      "Rejoignez Axion-IA.com et transformez vos idées en impact.",
       "Axion-IA.com"
     ],
     "promesse": true
@@ -1585,11 +1574,11 @@
   {
     "slug": "axion-ia-formation-ia-intelligence-collective-equipe-innovation-carre",
     "lignes": [
-      "Formation Axion-IA",
+      "Formation Axion-IA.com",
       "Des bénéfices concrets, dès le premier jour.",
       "L’IA au service de vos résultats",
       "Objectifs → Actions IA → Résultats",
-      "Une approche pratique, orientée résultats : Des outils, des cas concrets et un accompagnement sur-mesure.",
+      "Une approche pratique, orientée résultats : Des outils, des cas concrets et un accompagnement sur mesure.",
       "Ce que vous gagnez dès aujourd’hui",
       "Gain de temps immédiat : Automatisez vos tâches répétitives et libérez jusqu’à plusieurs heures dès aujourd’hui.",
       "Plus de clarté : Structurez vos idées, vos données et vos actions avec des outils IA simples et efficaces.",
@@ -1614,7 +1603,7 @@
       "Tâches inutiles",
       "Imprévus",
       "Stress",
-      "Axion-IA"
+      "Axion-IA.com"
     ],
     "promesse": true
   },
@@ -1630,7 +1619,7 @@
       "Nos formations et interventions vous apportent des résultats visibles et durables.",
       "Gagnez du temps : Automatisez les tâches chronophages et concentrez-vous sur ce qui compte vraiment.",
       "Prenez de meilleures décisions : Exploitez la puissance de l’IA et des données pour décider plus vite et plus juste.",
-      "Dépassez vos concurrents : Innovez, optimisez vos processus et gardezz une longueur d’avance.",
+      "Dépassez vos concurrents : Innovez, optimisez vos processus et gardez une longueur d’avance.",
       "Développez vos compétences : Montez en expertise et gagnez en confiance pour passer à l’action.",
       "Boostez votre performance : Améliorez vos résultats et votre rentabilité de manière durable.",
       "Comprendre. Former. Transformer.",
@@ -1714,7 +1703,7 @@
       "Dashboard · Invoices · Vendors · Accounting · Reports · Settings",
       "Accounting Overview",
       "Total Invoices : 1,250",
-      "Total Amount : $2,45M",
+      "Total Amount : $2.45M",
       "Posted : 1,200",
       "Pending : 50",
       "Recent Invoices",
@@ -1727,9 +1716,9 @@
       "Expense by Category",
       "Software 40% · Services 30% · Hardware 20% · Other 10%",
       "Monthly Spend",
-      "$0K · $50K · $150K · $200K",
       "Jan · Feb · Mar · Apr · May"
-    ]
+    ],
+    "langue": "en"
   },
   {
     "slug": "axion-ia-gestion-stocks-boucherie-zero-rupture-zero-surstock-ia-carre",
@@ -1761,7 +1750,7 @@
       "Ruptures prévues : 7, -2 vs J-7",
       "Commandes auto : 3, Cette semaine",
       "Référence · Stock actuel · Consommation moyenne (J/45j) · Prévision rupture · Action recommandée · Statut",
-      "PRD-1024, Filtre hydraulique HF-3000 · 12 unités · 14,2 unités/jour · 8 jours (le 27/05) · Rupture prévue dans 8 jours — Commande auto déclenchée, Commande n° CMD-5789, Fourniseeur : HydrauTech, Livraison prévue : 24/05 · Rupture prévue, Commande automatique",
+      "PRD-1024, Filtre hydraulique HF-3000 · 12 unités · 14,2 unités/jour · 8 jours (le 27/05) · Rupture prévue dans 8 jours — Commande auto déclenchée, Commande n° CMD-5789, Fournisseur : HydrauTech, Livraison prévue : 24/05 · Rupture prévue, Commande automatique",
       "PRD-2048, Roulement à billes 6205 · 35 unités · 6,1 unités/jour · 21 jours (le 09/06) · Stock bas dans 21 jours — Commande suggérée, Quantité suggérée : 200 unités, Fournisseur : BearingPlus · Stock bas, Commande suggérée",
       "PRD-3056, Vis inox M8x20 · 580 unités · 5,3 unités/jour · > 45 jours (OK) · Stock optimal — Aucune action · OK, Aucune action",
       "PRD-4090, Courroie trapézoidale SPA 1250 · 120 unités · 2,2 unités/jour · > 45 jours (OK) · Stock optimal — Aucune action · OK, Aucune action",
@@ -1773,8 +1762,6 @@
       "Prévision de la demande",
       "Top produit : PRD-1024 Filtre hydraulique HF-3000 · J+45",
       "Unités/jour · Consommation historique · Prévision IA",
-      "0 · 10 · 20 · 30 · 40",
-      "-45j · -30j · -15j · Aujourd’hui · +15j · +30j · +45j",
       "Pic saisonnier détecté (+38%)",
       "Analyse IA : Augmentation de la demande prévue dans 15 à 25 jours en raison d’un pic saisonnier récurrent.",
       "Confiance de la prévision : 87%",
@@ -1800,7 +1787,6 @@
       "Une adoption en forte accélération",
       "Adoption de l’IA par les entreprises (% d’entreprises ayant adopté l’IA dans au moins une fonction)",
       "2017 : 20% · 2018 : 20% · 2019 : 25% · 2020 : 30% · 2021 : 35% · 2022 : 50% · 2023 : 55% · 2024 : 72% · 2025*",
-      "0% · 20% · 40% · 60% · 80%",
       "72% des entreprises ont adopté l’IA en 2024 dans au moins une fonction.",
       "Projection 2025* : ≈ 80% d’adoption prévue à l’échelle mondiale.",
       "Source : McKinsey – The State of AI 2024 – Global Survey",
@@ -1823,7 +1809,6 @@
       "L’adoption de l’IA dans les entreprises s’accélère. Et l’écart se creuse.",
       "Adoption de l’IA par les entreprises : % d’entreprises utilisant l’IA dans au moins une fonction",
       "2018 : 47% · 2019 : 58% · 2020 : 50% · 2021 : 56% · 2022 : 50% · 2023 : 55% · 2024 : 72%",
-      "0% · 20% · 40% · 60% · 80%",
       "72% des entreprises utilisent déjà l’IA dans au moins une fonction.*",
       "Source : McKinsey – The State of AI 2024 (Global Survey)",
       "Pourquoi agir maintenant ?",
@@ -1838,7 +1823,7 @@
       "Difficulté à attirer et retenir les talents",
       "L’IA transforme déjà les entreprises. La vôtre peut en faire un levier de croissance durable.",
       "Passer à l’action dès aujourd’hui",
-      "Axion-IA vous accompagne à chaque étape de votre transformation IA.",
+      "Axion-IA.com vous accompagne à chaque étape de votre transformation IA.",
       "Stratégie sur mesure",
       "Usages concrets à fort impact",
       "Intégration responsable",
@@ -1886,7 +1871,7 @@
   {
     "slug": "axion-ia-hero-ville-aix-en-provence-consultant-ia-formation-pme",
     "lignes": [
-      "Aix en Provence",
+      "Aix-en-Provence",
       "Gagnez du temps, automatisez votre entreprise",
       "Gagnez du temps",
       "Réduisez vos coûts",
@@ -1977,7 +1962,7 @@
       "Asnières-sur-Seine",
       "Implémentez l’IA dans votre entreprise",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
-      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur-mesure.",
+      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "L’IA au service de votre performance",
       "TPE · PME · ETI",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
@@ -2029,7 +2014,7 @@
       "Avignon",
       "Implémentez l’IA dans votre entreprise",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
-      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur-mesure.",
+      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "L’IA au service de votre performance",
       "TPE · PME · ETI",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
@@ -2076,9 +2061,9 @@
       "Boulogne-Billancourt",
       "Implémentez l’IA dans votre entreprise",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
-      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur-mesure.",
+      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "L’IA au service de votre performance",
-      "1 to 1 : Bénéficiez d’un accompagennent personnalisé avec nos experts pour avancer plus vite et plus loin.",
+      "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
       "Implémentation : Intégrez l’IA dans vos outils et vos processus avec une approche pragmatique, agile et sécurisée.",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
       "Gain de productivité · Meilleure prise de décision · Sécurité & conformité · Innovation durable",
@@ -2108,7 +2093,7 @@
       "Caen",
       "Implémentez l’IA dans votre entreprise",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
-      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur-mesure.",
+      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "L’IA au service de votre performance",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
       "Implémentation : Intégrez l’IA dans vos outils et vos processus avec une approche pragmatique, agile et sécurisée.",
@@ -2137,7 +2122,7 @@
       "Clermont-Ferrand",
       "Implémentez l’IA dans votre entreprise",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
-      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur-mesure.",
+      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "L’IA au service de votre performance",
       "TPE · PME · ETI",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
@@ -2183,7 +2168,7 @@
       "Créteil",
       "Implémentez l’IA dans votre entreprise",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
-      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur-mesure.",
+      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "L’IA au service de votre performance",
       "TPE · PME · ETI",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
@@ -2336,7 +2321,7 @@
     "lignes": [
       "Montélimar",
       "Développez vos compétences, transformez votre entreprise",
-      "Formations sur-mesure : IA & Productivité · Automatisation · No-Code / Low-Code · IA Générative · Stratégie & Innovation",
+      "Formations sur mesure : IA & Productivité · Automatisation · No-Code / Low-Code · IA Générative · Stratégie & Innovation",
       "Montez en compétences grâce à des formations pratiques et opérationnelles.",
       "Implémentations : Intégration de l’IA dans vos outils · Optimisation de vos processus · Accompagnement de A à Z · Résultats mesurables",
       "Nous intégrons l’IA de manière pragmatique et efficace dans votre environnement.",
@@ -2374,7 +2359,7 @@
       "Montreuil",
       "Implémentez l’IA dans votre entreprise",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
-      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur-mesure.",
+      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "L’IA au service de votre performance",
       "Transformez vos idées en résultats concrets.",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
@@ -2390,7 +2375,7 @@
       "Mulhouse",
       "Implémentez l’IA dans votre entreprise",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
-      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur-mesure.",
+      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "L’IA au service de votre performance",
       "TPE · PME · ETI",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
@@ -2407,7 +2392,7 @@
       "Nancy",
       "Implémentez l’IA dans votre entreprise",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
-      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur-mesure.",
+      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "L’IA au service de votre performance",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
       "Implémentation : Intégrez l’IA dans vos outils et vos processus avec une approche pragmatique, agile et sécurisée.",
@@ -2424,7 +2409,7 @@
       "Nanterre",
       "Implémentez l’IA dans votre entreprise",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
-      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur-mesure.",
+      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "L’IA au service de votre performance",
       "TPE · PME · ETI",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
@@ -2480,7 +2465,7 @@
       "Orléans",
       "Implémentez l’IA dans votre entreprise",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
-      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur-mesure.",
+      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "L’IA au service de votre performance",
       "TPE · PME · ETI",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
@@ -2562,7 +2547,7 @@
   {
     "slug": "axion-ia-hero-ville-romans-sur-isere-consultant-ia-pme",
     "lignes": [
-      "Romans sur Isère",
+      "Romans-sur-Isère",
       "Gagnez du temps, développez votre entreprise",
       "Réduisez vos coûts",
       "Maximisez vos résultats",
@@ -2580,7 +2565,7 @@
       "L’IA au service de votre performance",
       "TPE · PME · ETI",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
-      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur-mesure.",
+      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
       "Implémentation : Intégrez l’IA dans vos outils et vos processus avec une approche pragmatique, agile et sécurisée.",
@@ -2597,7 +2582,7 @@
       "L’IA au service de votre performance",
       "TPE · PME · ETI",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
-      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur-mesure.",
+      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
       "Implémentation : Intégrez l’IA dans vos outils et vos processus avec une approche pragmatique, agile et sécurisée.",
@@ -2627,7 +2612,7 @@
       "L’IA au service de votre performance",
       "TPE · PME · ETI",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
-      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur-mesure.",
+      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
       "Implémentation : Intégrez l’IA dans vos outils et vos processus avec une approche pragmatique, agile et sécurisée.",
@@ -2644,7 +2629,7 @@
       "L’IA au service de votre performance",
       "TPE · PME · ETI",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
-      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur-mesure.",
+      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
       "Implémentation : Intégrez l’IA dans vos outils et vos processus avec une approche pragmatique, agile et sécurisée.",
@@ -2668,7 +2653,7 @@
   {
     "slug": "axion-ia-hero-ville-saint-marcellin-consultant-ia-pme",
     "lignes": [
-      "Saint Marcellin",
+      "Saint-Marcellin",
       "Gagnez du temps, développez votre entreprise",
       "TPE · PME · ETI",
       "Réduisez vos coûts",
@@ -2712,7 +2697,7 @@
       "L’IA au service de votre performance",
       "TPE · PME · ETI",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
-      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur-mesure.",
+      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
       "Implémentation : Intégrez l’IA dans vos outils et vos processus avec une approche pragmatique, agile et sécurisée.",
@@ -2772,7 +2757,7 @@
       "L’IA au service de votre performance",
       "TPE · PME · ETI",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
-      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur-mesure.",
+      "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
       "Implémentation : Intégrez l’IA dans vos outils et vos processus avec une approche pragmatique, agile et sécurisée.",
@@ -2850,14 +2835,14 @@
   {
     "slug": "axion-ia-marches-publics-score-opportunites-dossier-prepare-ia-banniere",
     "lignes": [
-      "Veille Marchés Publics — 47,000 sources — Mise à jour continue",
+      "Veille Marchés Publics — 47 000 sources — Mise à jour continue",
       "Dernière mise à jour : 29 mai 2025 — 08:42, Temps réel",
       "Opportunités ce mois : 127, +18% vs mois dernier",
-      "47,000 sources actives · 312 appels d’offres détectés / jour · 23 opportunités matchées · 3 dossiers en cours de préparation · 100% veille active 24/7",
+      "47 000 sources actives · 312 appels d’offres détectés / jour · 23 opportunités matchées · 3 dossiers en cours de préparation · 100% veille active 24/7",
       "Opportunités matchées — classées par pertinence",
       "Score 94/100, excellente correspondance : Marché maintenance informatique, Mairie de Lyon, 69007 Lyon · Deadline J+12, 10 juin 2025 · Budget estimé 180 000 € HT · Type de marché Services · Dossier auto-préparé · Voir détails →",
       "Score 78/100, très bonne correspondance : Audit du système d’information, CHU de Bordeaux, 33000 Bordeaux · Deadline J+21, 19 juin 2025 · Budget estimé 95 000 € HT · Type de marché Services · Dossier en préparation · Voir détails →",
-      "Score 61/100, bonne correspondance : Formation des équipes aux outils numériques, Région paca, 13006 Marseille · Deadline J+34, 2 juillet 2025 · Budget estimé 65 000 € HT · Type de marché Services · À surveiller · Voir détails →",
+      "Score 61/100, bonne correspondance : Formation des équipes aux outils numériques, Région PACA, 13006 Marseille · Deadline J+34, 2 juillet 2025 · Budget estimé 65 000 € HT · Type de marché Services · À surveiller · Voir détails →",
       "Voir toutes les opportunités (23) →",
       "Préparation automatisée des dossiers : Marché maintenance informatique, 94/100",
       "Analyse cahier des charges : Analyse complète effectuée, 100%",
@@ -2902,7 +2887,6 @@
     "slug": "axion-ia-methode-intervention-sur-mesure-objectifs-mesurables-banniere",
     "lignes": [
       "Des solutions IA adaptées à chaque réalité d’entreprise.",
-      "…ous accompagnons les organisations …e toutes tailles dans leur transformation …t leur performance.",
       "Une approche sur mesure. Des résultats concrets.",
       "Une expertise IA au service des artisans, commerçants, TPE, PME et ETI.",
       "Artisans : Gagnez du temps, optimisez vos processus et développez votre activité.",
@@ -2910,7 +2894,7 @@
       "TPE : Structurez votre organisation et accélérez votre croissance avec l’IA.",
       "PME : Optimisez vos opérations, réduisez les coûts et prenez des décisions éclairées.",
       "ETI : Pilotez la performance à grande échelle et innovez pour garder une longueur d’avance.",
-      "Un partenaire de confiance : Méthodologie rigoureuse · Approche personnalisée · Résultats mesurable…",
+      "Un partenaire de confiance : Méthodologie rigoureuse · Approche personnalisée",
       "Axion-IA.com"
     ],
     "promesse": true
@@ -2933,7 +2917,7 @@
     "lignes": [
       "Ventes viande scannées en caisse — par coupe",
       "IA analyse : entrecôte surstock / bavette rupture",
-      "Alerte affichée : “Faire une promo entrecôte aujourd’hui”",
+      "Alerte affichée : « Faire une promo entrecôte aujourd’hui »",
       "Commande abattoir générée automatiquement",
       "SMS confirmation fournisseur reçu auto",
       "Avant : 300€ de pertes/semaine en invendus",
@@ -2970,7 +2954,7 @@
       "L’intelligence artificielle au cœur de votre réussite.",
       "Objectifs clairs : Des solutions alignées avec vos ambitions",
       "Exécution rapide : Des résultats visibles en un temps record",
-      "Accompagnement sur-mesure : Une équipe à vos côtés à chaque étape",
+      "Accompagnement sur mesure : Une équipe à vos côtés à chaque étape",
       "Impact mesurable : Suivi précis et indicateurs de performance",
       "Confiance & éthique : Des IA responsables et sécurisées",
       "Innover, automatiser, performer",
@@ -2994,7 +2978,7 @@
   {
     "slug": "axion-ia-personnalisation-temps-reel-2847-visiteurs-experience-unique-ia-banniere",
     "lignes": [
-      "Moteur de personnalisation · 2,847 visiteurs actifs · Temps réel",
+      "Moteur de personnalisation · 2 847 visiteurs actifs · Temps réel",
       "Règles de personnalisation actives",
       "Visiteur récurrent + panier abandonné → Offre -10% affichée : Actif",
       "Nouveau visiteur mobile → Landing simplifiée : Actif",
@@ -3021,7 +3005,7 @@
       "Panier moyen : +28% vs version standard",
       "Taux rebond : -41% vs version standard",
       "Voir le détail des performances",
-      "Chiffre d’affaires généré en temps réel : € 1,287,643 aujourd’hui, mis à jour à la seconde · +23% vs hier"
+      "Chiffre d’affaires généré en temps réel : 1 287 643 € aujourd’hui, mis à jour à la seconde · +23% vs hier"
     ],
     "promesse": true
   },
@@ -3029,7 +3013,6 @@
     "slug": "axion-ia-photo-atelier-ia-groupe-collaborateurs-ordinateurs-ecrans",
     "lignes": [
       "Découvrir Claude : l’IA d’Anthropic",
-      "Claude",
       "Modèle d’IA conversationnel",
       "Développé par Anthropic",
       "Sécurisé, fiable et aligné",
@@ -3098,7 +3081,7 @@
       "Tri & archivage automatique : Dossiers par catégories",
       "Suivi des réponses : Relance si besoin",
       "Rapport : Emails traités, Actions réalisées",
-      "Prochaines étapes : Test scénario, Validation équipe, Deploiement"
+      "Prochaines étapes : Test scénario, Validation équipe, Déploiement"
     ]
   },
   {
@@ -3223,7 +3206,7 @@
       "Réalisé · Prévision",
       "Optimiste · Réaliste · Pessimiste",
       "Alertes IA",
-      "Risque de découvert semaine 34 : Recommendation : anticiper ligne crédit pour 25 k€ · Voir le détail",
+      "Risque de découvert semaine 34 : Recommandation : anticiper ligne crédit pour 25 k€ · Voir le détail",
       "Excédent prévu semaine 38 : Opportunité : placement court terme estimé à 45 k€ · Voir le détail",
       "Trésorerie actuelle : 52 430 €, Solde au 22/05/2025",
       "Point bas prévu : -18 600 €, Semaine 34",
@@ -3352,7 +3335,7 @@
       "Automatiser pour mieux gagner",
       "Des économies aujourd’hui, du succès demain !",
       "L’IA au service de vos résultats.",
-      "Audit personnalisé · Recommendations concrètes · Solutions IA sur-mesure · Résultats mesurables",
+      "Audit personnalisé · Recommandations concrètes · Solutions IA sur mesure · Résultats mesurables",
       "Axion-IA.com"
     ],
     "promesse": true
@@ -3387,14 +3370,14 @@
       "Tendances",
       "Insight Automatique : Excellente dynamique cette semaine, portée par l’acquisition et la conversion. La croissance devrait se poursuivre.",
       "Aucune action urgente requise.",
-      "Axion-IA"
+      "Axion-IA.com"
     ],
     "promesse": true
   },
   {
     "slug": "axion-ia-recrutement-ia-8-semaines-a-3-semaines-80-pourcent-automatise-banniere",
     "lignes": [
-      "Système : Publication offre multi-plateformes auto → Collecte CVs centralisée → Scoring et classement → Fiche candidat générée → Convocation automatique → CR entretien généré → Contrat rédigé auto",
+      "Système : Publication offre multi-plateformes auto → Collecte CV centralisée → Scoring et classement → Fiche candidat générée → Convocation automatique → CR entretien généré → Contrat rédigé auto",
       "RH : Validation shortlist → Conduit entretien → Décision finale → Signature",
       "Candidat : Postule → Reçoit confirmation auto → Reçoit convocation → Reçoit réponse personnalisée"
     ]
@@ -3404,7 +3387,7 @@
     "lignes": [
       "300 € de viande jetée chaque semaine",
       "47 € après automatisation du réassort",
-      "Axion-IA calcule vos commandes à votre place.",
+      "Axion-IA.com calcule vos commandes à votre place.",
       "Axion-IA.com"
     ],
     "promesse": true
@@ -3442,7 +3425,7 @@
     "lignes": [
       "0 relances clients faites cette année (vous n’avez pas le temps — c’est normal)",
       "100% de vos clients relancés automatiquement",
-      "Axion-IA s’occupe de vos clients quand vous êtes en boutique.",
+      "Axion-IA.com s’occupe de vos clients quand vous êtes en boutique.",
       "Axion-IA.com"
     ],
     "promesse": true
@@ -3461,13 +3444,13 @@
     "lignes": [
       "Reporting Exécutif — Semaine 21 — Généré automatiquement lundi 06h00",
       "Vue d’ensemble, Ventes, Leads, Clients, Produits, Équipe, Finances, Paramètres, Aide & Support",
-      "CA semaine : 1,248,000 €, +12,4% vs semaine 20",
+      "CA semaine : 1 248 000 €, +12,4% vs semaine 20",
       "Marge brute : 32,6%, -2,1 pts vs semaine 20",
       "Leads entrants : 356, +18,7% vs semaine 20",
       "Satisfaction client : 4,6 / 5, +0,3 pt vs semaine 20",
       "Évolution du CA — 12 dernières semaines : CA Réalisé (€)",
       "Pipeline par étape",
-      "Prospects · 1,245 · 100%",
+      "Prospects · 1 245 · 100%",
       "Qualifiés · 856 · 69%",
       "Propositions · 487 · 39%",
       "Négociation · 233 · 19%",
@@ -3514,7 +3497,7 @@
       "Automatiser pour mieux gagner",
       "Des économies aujourd’hui, du succès demain !",
       "L’IA au service de vos résultats.",
-      "Audit personnalisé · Recommandations concrètes · Solutions IA sur-mesure · Résultats mesurables",
+      "Audit personnalisé · Recommandations concrètes · Solutions IA sur mesure · Résultats mesurables",
       "Axion-IA.com"
     ],
     "promesse": true
@@ -3571,7 +3554,7 @@
   },
   {
     "slug": "axion-ia-selection-cv-200-candidatures-3-minutes-entonnoir-ia-banniere",
-    "lignes": ["200 CVs → 3 min", "Axion-IA.com"],
+    "lignes": ["200 CV → 3 min", "Axion-IA.com"],
     "promesse": true
   },
   {
@@ -3599,7 +3582,7 @@
       "Votre commande #7824 a bien été expédiée et est actuellement en cours de livraison. Vous la recevrez d’ici demain.",
       "Nous vous remercions pour votre patience et vous offrons un bon de réduction de 10% pour votre prochaine commande.",
       "N’hésitez pas à revenir vers nous en cas de besoin.",
-      "Bien cordialement, L’équipe Axion-IA",
+      "Bien cordialement, L’équipe Axion-IA.com",
       "Modifier · Envoyer",
       "Temps total sur écran : 34 secondes",
       "La réclamation reçue.",
@@ -3614,8 +3597,8 @@
     "lignes": [
       "Zéro invendu. Zéro rupture. Zéro calcul.",
       "Tableau de bord – Fin de journée, 18:42",
-      "Entrecôte : -2kg vs hier · Commande abattoir déclenchée automatiquement",
-      "Bavette : +1.5kg restant · Promo suggérée demain matin",
+      "Entrecôte : -2 kg vs hier · Commande abattoir déclenchée automatiquement",
+      "Bavette : +1,5 kg restant · Promo suggérée demain matin",
       "Stocks · Ventes · Alertes · Commandes · Paramètres",
       "Axion-IA.com"
     ],
@@ -3685,7 +3668,8 @@
       "Thank you for this opportunity.",
       "Axion-IA.com"
     ],
-    "promesse": true
+    "promesse": true,
+    "langue": "en"
   },
   {
     "slug": "axion-ia-transformation-ia-charges-de-personnel-allegees-banniere",
@@ -3776,7 +3760,6 @@
       "Offres d’emploi : 263 offres cette semaine",
       "Brevets : 76 dépôts cette semaine",
       "Appels d’offres : 93 appels cette semaine",
-      "Pages pricing",
       "1 · Presse & Web · 19 mai 2024 · Critique : Lancement d’une solution IA modulaire par TechNova. Positionnement direct sur votre segment PME. Impact 92/100",
       "2 · LinkedIn · 18 mai 2024 · Important : Levée de fonds de 15M€ pour DataSphere. Accélération probable sur leur roadmap produit. Impact 78/100",
       "3 · Offres d’emploi · 18 mai 2024 · Important : +12 offres Data Scientist chez InsightCorp. Renforcement de leur pôle IA & Machine Learning. Impact 65/100",
@@ -3790,7 +3773,7 @@
   {
     "slug": "axion-ia-veille-marches-publics-47000-sources-opportunites-ia-banniere",
     "lignes": [
-      "Veille Marchés Publics — 47,000 sources — Mise à jour continue",
+      "Veille Marchés Publics — 47 000 sources — Mise à jour continue",
       "Dernière mise à jour : Il y a 5 minutes",
       "Tableau de bord · Appels d’offres · Veille & Sources · Opportunités · Dossiers · Calendrier · Alertes (8) · Analyses · Paramètres",
       "Filtres auto-configurés depuis votre profil entreprise",

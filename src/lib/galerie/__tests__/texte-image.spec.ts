@@ -8,6 +8,7 @@ import { FORBIDDEN_CLAIMS } from "@/server/image-bank/utils/forbidden-claims";
 import {
   avecTexteImage,
   indexer,
+  sansRepetition,
   texteDeLImage,
   type TranscriptionImage,
 } from "@/lib/galerie/texte-image";
@@ -39,6 +40,17 @@ describe("lecture", () => {
         promesse ? null : e.lignes.join("\n"),
       );
     }
+  });
+});
+
+describe("répétition avec la description", () => {
+  const texte = { lignes: ["Moins d’effort. Plus de résultats.", "Axion-IA.com"], promesse: true };
+  it("tout est déjà dit : pas de bloc ; une ligne nouvelle : bloc entier", () => {
+    expect(
+      sansRepetition(texte, [null, "On lit « Moins d'effort. Plus de résultats »."]),
+    ).toBeNull();
+    expect(sansRepetition(texte, ["Une affiche."])).toBe(texte);
+    expect(sansRepetition(null, [])).toBeNull();
   });
 });
 
@@ -75,6 +87,24 @@ describe("textes-des-images.json", () => {
         lignes.some((l) => !/^Axion-IA(\.com)?$/.test(l)),
         slug,
       ).toBe(true);
+    }
+  });
+  it("aucun trou de texte coupé, aucune faute gravée connue, marque entière", () => {
+    for (const { slug, lignes } of LISTE) {
+      const t = lignes.join("\n");
+      expect(t, slug).not.toMatch(/\[…\]|(?:^|\s)…|…(?! »)/m);
+      expect(t, slug).not.toMatch(/Axion-IA(?!\.com)/);
+      expect(t, slug).not.toMatch(
+        /prorités|gardezz|fourniseeur|concrétés|accompagennent|recommendation|éxécution|siége|agrége|sur-mesure/i,
+      );
+    }
+  });
+  it("ni titre de presse imité, ni ancien slogan (charte § 2)", () => {
+    for (const { slug, lignes } of LISTE) {
+      expect(lignes, slug).not.toContain("TIME");
+      expect(lignes.join("\n"), slug).not.toMatch(
+        /IA prépare,? (?:et )?vous validez|partenaire IA de bout en bout|cabinet IA opérationnel|de l[’']idée à l[’']impact/i,
+      );
     }
   });
   it("tout visuel qui porte un montant, une garantie ou un gain chiffré est marqué « promesse »", () => {
