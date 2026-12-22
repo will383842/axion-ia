@@ -15,16 +15,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prefixeAdminAttendu } from "@/lib/prefixe-admin";
-import {
-  approveReview,
-  approveReviewFormeSeule,
-  rejectReview,
-  requestEdits,
-} from "@/server/actions/content-gen/review";
-import {
-  MOTIF_FORME_MAX,
-  MOTIF_FORME_MIN,
-} from "@/server/content-gen/porte-qualite/derogation-forme";
+import { approveReview, rejectReview, requestEdits } from "@/server/actions/content-gen/review";
 import { peutEcrire } from "@/server/auth/habilitations";
 import { rafraichirCompteurs } from "../contrat-serveur";
 import { lienConsole } from "../liens";
@@ -141,29 +132,4 @@ export async function demanderModifsDepuisConsole(formData: FormData): Promise<v
     });
   }
   await decider(id, () => requestEdits(id, consigne), "Consigne envoyée : la fiche sera réécrite.");
-}
-
-/**
- * « Publier quand même » : fiche retenue pour la FORME seule. Le motif (30 à 1 000 caractères) est
- * contrôlé ici aussi ; tout le reste (forme seule ou non, faits, seuil, texte changé) est dans
- * `approveReviewFormeSeule`, dont le refus s'affiche sous la fiche.
- */
-export async function publierQuandMemeDepuisConsole(formData: FormData): Promise<void> {
-  await effacerMessage();
-  const id = texte(formData, "id");
-  if (!(await roleEcrit())) return refuser({ ok: false, message: MESSAGE_ROLE_LECTURE, id });
-  const motif = texte(formData, "motif").trim();
-  if (motif.length < MOTIF_FORME_MIN || motif.length > MOTIF_FORME_MAX) {
-    return refuser({
-      ok: false,
-      message: `Le motif est obligatoire : entre ${MOTIF_FORME_MIN} et ${MOTIF_FORME_MAX} caractères.`,
-      id,
-    });
-  }
-  const empreinte = texte(formData, "empreinteTexte");
-  await decider(
-    id,
-    () => approveReviewFormeSeule(id, motif, empreinte || undefined),
-    "Fiche approuvée malgré la retenue de forme : elle part en publication.",
-  );
 }

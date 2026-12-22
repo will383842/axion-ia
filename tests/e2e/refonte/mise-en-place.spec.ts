@@ -98,12 +98,12 @@ test.describe("aperçu allumé", () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fr/implementation/par-fonction/service-client");
-    const questions = page.locator(".mp-faq details[name]");
-    await questions.nth(0).locator("summary").focus();
-    await page.keyboard.press("Enter");
+    const questions = page.locator(".p27-faq details[name]");
+    // La première réponse est ouverte dès le chargement (réponse directe visible) : on ouvre la deuxième au clavier.
     await expect(questions.nth(0)).toHaveAttribute("open", "");
     await questions.nth(1).locator("summary").focus();
     await page.keyboard.press("Enter");
+    await expect(questions.nth(1)).toHaveAttribute("open", "");
     await expect(questions.nth(0)).not.toHaveAttribute("open", "");
   });
 });
@@ -124,7 +124,12 @@ test(
       if (pageAllumee(cle)) {
         expect(html).toContain('data-refonte="2027"');
         expect(html).toContain(`data-page="${cle}"`);
-        expect(html).toContain("/refonte/pages/mise-en-place.css");
+        // Les fonctions ont leur feuille (famille « Implémentation, sous-pages ») ; le hub garde la sienne.
+        expect(html).toContain(
+          cle === "mise-en-place"
+            ? "/refonte/pages/mise-en-place.css"
+            : "/refonte/pages/implementation-fonction.css",
+        );
         await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
           "content",
           robotsAttendu(cle),

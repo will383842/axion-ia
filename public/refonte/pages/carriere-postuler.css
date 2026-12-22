@@ -1,0 +1,40 @@
+/*
+ * « Postuler à une offre » v2027 : ce qui est propre à la page (fond, enveloppe). Feuille STATIQUE, sous `.p27`, jetons
+ * de globals.css, aucun hex, aucun rgba. Chargée après `candidature-formulaire.css`.
+ */
+.p27 .cpo.cfo-zone {
+  background:
+    radial-gradient(
+      circle at 0% 0%,
+      color-mix(in srgb, var(--color-pep-peche) 80%, transparent),
+      transparent 46%
+    ),
+    var(--color-bg);
+}
+/* Téléphone : le fil s'arrête au nom du poste (le H1 dit déjà « Postulez »). */
+@media (max-width: 767px) {
+  .p27 .cpo .p27-fil li:nth-child(n + 3) {
+    display: none;
+  }
+}
+.p27 .cpo .cfo-fig {
+  transform: rotate(-5deg);
+}
+.p27 .cpo .cpo-pli {
+  stroke-width: 3;
+  opacity: 0.55;
+}
+/* La lettre sort de l'enveloppe à l'arrivée (D22) : état final = état par défaut. */
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .cpo-lettre {
+    animation: cpo-sort 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @keyframes cpo-sort {
+    from {
+      transform: translateY(90px);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+}
