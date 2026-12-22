@@ -360,10 +360,8 @@ describe("îlot de zoom : calque, boutons, clavier", () => {
     expect(bouton(/^Recentrer/)).toHaveProperty("disabled", true);
   });
 
-  it("clavier : + − 0 et flèches ; Tab n'est jamais capté ; la scène prend le focus", () => {
+  it("clavier : + − 0 et flèches ; Tab n'est jamais capté", () => {
     const { scene, calque } = monter();
-    expect(scene.tabIndex).toBe(0);
-    expect(scene.getAttribute("aria-label")).toContain("flèches");
     expect(fireEvent.keyDown(scene, { key: "ArrowLeft" })).toBe(true); // non zoomée : la page garde ses flèches
     fireEvent.keyDown(scene, { key: "+" });
     expect(calque.style.transform).toContain("scale(2.0000)");
@@ -376,6 +374,16 @@ describe("îlot de zoom : calque, boutons, clavier", () => {
     fireEvent.keyDown(scene, { key: "+" });
     fireEvent.keyDown(scene, { key: "0" });
     expect(calque.style.transform).toBe("");
+  });
+
+  it("CARTE-8 : le cadre n'a ni tabindex, ni role, ni aria-label ; les flèches marchent depuis un bouton", () => {
+    const { scene, calque, bouton } = monter();
+    fireEvent.click(bouton("Zoomer"));
+    for (const a of ["tabindex", "role", "aria-label"]) expect(scene.hasAttribute(a)).toBe(false);
+    const avant = calque.style.transform;
+    bouton("Zoomer").focus();
+    expect(fireEvent.keyDown(bouton("Zoomer"), { key: "ArrowLeft" })).toBe(false);
+    expect(calque.style.transform).not.toBe(avant);
   });
 });
 
@@ -812,7 +820,15 @@ describe("îlot de zoom : tactile", () => {
 });
 
 /** Scène dont une ville n'a AUCUN point rendu par le serveur : seulement son lien « +N » vers la liste. */
-function SceneSansPoint({ points, plus }: { points: PointZoom[]; plus: string }) {
+function SceneSansPoint({
+  points,
+  plus,
+  ancreListes,
+}: {
+  points: PointZoom[];
+  plus: string;
+  ancreListes?: string;
+}) {
   return (
     <section data-zone-zoom="">
       <div className="cfu-scene" data-cadre-carte="">
@@ -825,7 +841,7 @@ function SceneSansPoint({ points, plus }: { points: PointZoom[]; plus: string })
           </div>
           <div data-pastilles="" />
         </div>
-        <ZoomCarte points={points} />
+        <ZoomCarte points={points} ancreListes={ancreListes} />
       </div>
     </section>
   );
@@ -870,21 +886,32 @@ describe("îlot de zoom : ville sans point rendu par le serveur (« +N »)", () 
     expect(screen.getByRole("button", { name: "Zoomer" })).toHaveProperty("disabled", true);
   });
 
-  it("villes voisines sans point : bouton « zoomer sur ce groupe » tant qu'un zoom peut les séparer, lien au zoom maximal", () => {
+  it("villes voisines sans point : bouton « zoomer sur ce groupe » tant qu'un zoom peut les séparer, lien vers les listes au zoom maximal", () => {
     const voisins = [pt("a", 500, 500, "Lyon"), pt("b", 503, 500, "Villeurbanne")];
-    const { container } = render(<SceneSansPoint points={voisins} plus="+2" />);
+    const { container } = render(
+      <SceneSansPoint points={voisins} plus="+2" ancreListes="listes-z" />,
+    );
     fireEvent.click(screen.getByRole("button", { name: "Zoomer" }));
     const aDeux = actives(container)[0]!;
     expect(aDeux.tagName).toBe("BUTTON");
     expect(aDeux.getAttribute("aria-label")).toContain("zoomer sur ce groupe");
     fireEvent.click(screen.getByRole("button", { name: "Zoomer" }));
     fireEvent.click(screen.getByRole("button", { name: "Zoomer" }));
-    // ×8 : plus rien ne peut les séparer et ils n'ont pas de point : la pastille ouvre la liste.
+    // ×8 : plus rien ne peut les séparer et ils n'ont pas de point : la pastille ouvre la section des listes
+    // (CARTE-8), jamais la liste d'une seule des deux villes.
     const auMax = actives(container);
     expect(auMax).toHaveLength(1);
     expect(auMax[0]!.tagName).toBe("A");
-    expect(auMax[0]!.getAttribute("href")).toBe("#liste-Lyon");
+    expect(auMax[0]!.getAttribute("href")).toBe("#listes-z");
     expect(auMax[0]!.textContent).toBe("2");
+  });
+
+  it("CARTE-8 : plusieurs villes, page sans section de listes : aucun lien vers une seule des villes", () => {
+    const voisins = [pt("a", 500, 500, "Lyon"), pt("b", 503, 500, "Villeurbanne")];
+    const { container } = render(<SceneSansPoint points={voisins} plus="+2" />);
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole("button", { name: "Zoomer" }));
+    expect(actives(container)).toHaveLength(1);
+    expect(actives(container)[0]!.tagName).toBe("BUTTON");
   });
 
   it("une personne seule sans point : une pastille « 1 » qui mène à la liste, jamais un point fantôme", () => {

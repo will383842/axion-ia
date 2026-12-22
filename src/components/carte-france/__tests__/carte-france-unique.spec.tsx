@@ -43,6 +43,10 @@ describe("CarteFranceUnique : usages « vitrine »", () => {
     expect(regions).not.toContain("pep-creme-abricot");
   });
 
+  it("CARTE-8 : la section des listes porte une ancre unique, celle d'une pastille de plusieurs villes", () => {
+    expect(compte(regions, /class="cfu-pied" id="listes-[^"]+"/g)).toBe(1);
+  });
+
   it("collaborateurs : un point par personne (à sa ville), plus aucun rond régional, pastilles et liens conservés", () => {
     const html = renderToStaticMarkup(
       <CarteFranceUnique
