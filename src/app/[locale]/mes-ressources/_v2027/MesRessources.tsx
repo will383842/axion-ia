@@ -3,6 +3,7 @@
  * (`listClientResources`), mêmes liens. Aucun nombre écrit en dur : tout vient des données. SERVEUR seulement.
  */
 import { Chassis } from "@/components/espace-ressources/v2027/Chassis";
+import { SceneUsage } from "@/components/pages-2027/usage/ScenesUsage";
 import { Icone } from "@/components/espace-ressources/v2027/Icone";
 
 export interface RessourceClient {
@@ -32,16 +33,19 @@ export function MesRessources2027({
       pied="long"
       feuillesEnPlus={["ressources-attestation"]}
     >
-      <p className="surt">Espace client</p>
-      <header className="pt">
-        <h1>
-          Mes <em>ressources</em>
-        </h1>
-        {ressources.length > 0 ? (
-          <p>
-            Des ressources réservées aux clients d’<span className="nw">Axion-IA.com</span>.
-          </p>
-        ) : null}
+      <header className="pt us-tete">
+        <div className="us-tete-tx">
+          <p className="surt">Espace client</p>
+          <h1>
+            Mes <em>ressources</em>
+          </h1>
+          {ressources.length > 0 ? (
+            <p>
+              Des ressources réservées aux clients d’<span className="nw">Axion-IA.com</span>.
+            </p>
+          ) : null}
+        </div>
+        <SceneUsage nom="supports" classe="us-scene us-scene--tete" />
       </header>
       {ressources.length === 0 ? (
         <section className="etat neu">
