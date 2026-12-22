@@ -26,12 +26,18 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: {
     pageProvisoire: "equipe.page_provisoire",
+    pagesGeneriquesIndexees: "equipe.pages_generiques_indexees",
     provisoireSurCarte: "equipe.provisoire_sur_carte",
   },
   interrupteurEquipeActif: h.interrupteur,
 }));
 
-import { lireFicheProvisoire, listPointsProvisoires } from "../provisoire-lecture";
+import {
+  generiquesIndexables,
+  lireFicheProvisoire,
+  listFichesProvisoires,
+  listPointsProvisoires,
+} from "../provisoire-lecture";
 
 const MAINTENANT = new Date("2026-12-20T10:00:00Z");
 const EN_LIGNE = new Date("2026-12-16T09:00:00Z");
@@ -363,5 +369,28 @@ describe("refus actif et dossier d'essai (CARTE-2B, 2 et C)", () => {
     expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toMatchObject({
       prenom: "Jean-Marc",
     });
+  });
+});
+
+describe("interrupteur « Pages génériques dans Google »", () => {
+  it("generiquesIndexables lit la clé dédiée ; lecture en panne : éteint", async () => {
+    h.interrupteur.mockImplementation(
+      async (c: string) => c === "equipe.pages_generiques_indexees",
+    );
+    expect(await generiquesIndexables()).toBe(true);
+    h.interrupteur.mockImplementation(
+      async (c: string) => c !== "equipe.pages_generiques_indexees",
+    );
+    expect(await generiquesIndexables()).toBe(false);
+    h.interrupteur.mockRejectedValue(new Error("base"));
+    expect(await generiquesIndexables()).toBe(false);
+  });
+  it("la liste Équipe ne dépend pas de cet interrupteur (seulement de page_provisoire)", async () => {
+    h.interrupteur.mockImplementation(async (c: string) => c === "equipe.page_provisoire");
+    h.tmMany.mockResolvedValue([]);
+    await listFichesProvisoires(MAINTENANT);
+    const cles = h.interrupteur.mock.calls.map((a: unknown[]) => a[0]);
+    expect(cles).toContain("equipe.page_provisoire");
+    expect(cles).not.toContain("equipe.pages_generiques_indexees");
   });
 });

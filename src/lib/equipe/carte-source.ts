@@ -16,7 +16,11 @@
 import { unstable_cache } from "next/cache";
 
 import { listMapPoints, listPublishedMembers, lireNouveauxArrivants } from "./collaborateurs";
-import { listFichesProvisoires, listPointsProvisoires } from "./provisoire-lecture";
+import {
+  generiquesIndexables,
+  listFichesProvisoires,
+  listPointsProvisoires,
+} from "./provisoire-lecture";
 import {
   generiquesDuDepartement,
   pointProvisoireEncoreValide,
@@ -175,12 +179,13 @@ export async function lireProvisoiresDuDepartement(
 /**
  * Pages génériques visibles d'un département (ItemList de sa page). Même lecture que le plan du site et la liste
  * de la page Équipe (`listFichesProvisoires`) : pas de seconde règle de visibilité, et pas besoin que la carte soit
- * allumée. Panne : `[]` (le JSON-LD garde ses collaborateurs, la page reste servie).
+ * allumée. Interrupteur `equipe.pages_generiques_indexees` éteint : `[]` (hors des moteurs). Panne : `[]` (le JSON-LD garde ses collaborateurs, la page reste servie).
  */
 export async function lireGeneriquesDuDepartement(
   code: string,
 ): Promise<Array<{ slug: string; prenom: string }>> {
   try {
+    if (!(await generiquesIndexables())) return [];
     return generiquesDuDepartement(await listFichesProvisoires(), code);
   } catch {
     return [];

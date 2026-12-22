@@ -58,6 +58,7 @@ import { ProfilCollaborateur } from "@/components/equipe/ProfilCollaborateur";
 import { preparerCarte, type DonneesCarte } from "@/components/equipe/carte-donnees";
 import { avecCarteDuHub, lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
+import { generiquesIndexables } from "@/lib/equipe/provisoire-lecture";
 import { ficheDepuisProvisoire } from "@/lib/equipe/depuis-provisoire";
 import { paletteDe } from "@/lib/equipe/palette";
 import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
@@ -277,7 +278,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       ...meta,
       title: { absolute: contenu.titreSeo },
-      robots: { index: true, follow: true },
+      // Interrupteur « Pages génériques dans Google » éteint : visible sur le site, hors des moteurs.
+      robots: (await generiquesIndexables())
+        ? { index: true, follow: true }
+        : { index: false, follow: true },
     };
   }
 

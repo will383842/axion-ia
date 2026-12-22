@@ -6,7 +6,7 @@
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisWilliams } from "@/lib/equipe/adaptateurs";
 import { membresIndexablesEquipe } from "@/lib/equipe/hub";
-import { listFichesProvisoires } from "@/lib/equipe/provisoire-lecture";
+import { generiquesIndexables, listFichesProvisoires } from "@/lib/equipe/provisoire-lecture";
 import { FONDATEUR_V8_REVISION_DATE } from "@/content/equipe/fondateur-v8";
 import { WILLIAMS_REVISION_DATE } from "@/content/equipe/williams";
 import { SITE_URL } from "@/lib/seo";
@@ -34,10 +34,11 @@ export async function GET(): Promise<Response> {
     return reponseSitemap503();
   }
 
-  // Pages génériques (interrupteur `equipe.page_provisoire` éteint : aucune), à la suite des pages complètes.
+  // Pages génériques (interrupteurs `equipe.page_provisoire` ou `equipe.pages_generiques_indexees` éteints : aucune), à la suite des pages complètes.
   // Lecture isolée : une erreur ici ne retire pas le reste du plan du site.
   try {
-    provisoires = await listFichesProvisoires();
+    // Interrupteur « Pages génériques dans Google » éteint : visibles sur le site, hors du plan.
+    provisoires = (await generiquesIndexables()) ? await listFichesProvisoires() : [];
   } catch {
     provisoires = [];
   }

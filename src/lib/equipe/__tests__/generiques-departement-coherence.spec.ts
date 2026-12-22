@@ -9,9 +9,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { liste } = vi.hoisted(() => ({ liste: vi.fn() }));
+const { liste, indexables } = vi.hoisted(() => ({ liste: vi.fn(), indexables: vi.fn() }));
 vi.mock("../provisoire-lecture", () => ({
   listFichesProvisoires: liste,
+  generiquesIndexables: indexables,
   listPointsProvisoires: vi.fn(async () => []),
 }));
 vi.mock("next/cache", () => ({ unstable_cache: (f: unknown) => f }));
@@ -28,7 +29,10 @@ const f = (slug: string, prenom: string, departementCode: string) => ({
   provisoireEnLigneAt: new Date("2026-12-02T00:00:00Z"),
 });
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  indexables.mockResolvedValue(true);
+});
 
 describe("pages génériques d'un département", () => {
   it("garde seulement le département, trié par prénom, prénom seul", () => {
@@ -50,6 +54,17 @@ describe("pages génériques d'un département", () => {
     expect(await lireGeneriquesDuDepartement("38")).toEqual([{ slug: "alix-38", prenom: "Alix" }]);
     liste.mockRejectedValue(new Error("base"));
     expect(await lireGeneriquesDuDepartement("38")).toEqual([]);
+  });
+  it("interrupteur « Pages génériques dans Google » éteint : l'ItemList du département est vide, la liste Équipe lit la même source dans les deux cas", async () => {
+    liste.mockResolvedValue([f("alix-38", "Alix", "38")]);
+    indexables.mockResolvedValue(false);
+    expect(await lireGeneriquesDuDepartement("38")).toEqual([]);
+    indexables.mockResolvedValue(true);
+    expect(await lireGeneriquesDuDepartement("38")).toEqual([{ slug: "alix-38", prenom: "Alix" }]);
+    // La liste Équipe (et la carte) ne lisent pas l'interrupteur.
+    const equipe = readFileSync(join(process.cwd(), "src/app/[locale]/equipe/page.tsx"), "utf8");
+    expect(equipe).not.toContain("generiquesIndexables");
+    expect(equipe).not.toContain("pagesGeneriquesIndexees");
   });
   it("même personne, même réponse : plan du site, liste Équipe et département lisent la même source", () => {
     const lire = (p: string) => readFileSync(join(process.cwd(), p), "utf8");

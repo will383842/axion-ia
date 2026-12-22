@@ -427,8 +427,9 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.pagesGeneriquesIndexees]: {
     nom: "Pages génériques dans Google",
     allume:
-      "une page générique dont le département a une fiche affichée devient indexable ; elle entre dans le plan du site et dans les listes (demande l'affichage des fiches et la page provisoire)",
-    eteint: "les pages génériques restent hors des moteurs de recherche",
+      "les pages génériques sont indexables et entrent dans le plan du site et dans la liste du département (demande l'affichage des fiches et la page provisoire)",
+    eteint:
+      "les pages génériques sont visibles sur le site mais hors des moteurs de recherche (noindex, hors plan du site)",
   },
   [CLES_EQUIPE.nouvelArrivant]: {
     nom: "Mention « Vient de rejoindre Axion-IA.com »",
