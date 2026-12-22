@@ -146,12 +146,12 @@ describe("controlerFiche : chaque règle doit faire rougir", () => {
   });
   it("une adresse qui porte le code du département suffit à désigner le département", () => {
     const sansNom = pages({
-      [URL1]: `Statistiques. ${E_POP.replace("l'Ain", "ce territoire")}.${REMPLISSAGE}`,
+      [URL1]: `Statistiques. ${E_POP.replace(" de l'Ain", "")}.${REMPLISSAGE}`,
     });
     const b = brutOk();
     (b.chiffres as Array<{ preuve: { extrait: string } }>)[0]!.preuve.extrait = E_POP.replace(
-      "l'Ain",
-      "ce territoire",
+      " de l'Ain",
+      "",
     );
     const r = run(b, sansNom);
     expect(r.fiche.chiffres.map((c) => c.id)).toContain("population"); // URL1 contient DEP-01
@@ -465,11 +465,11 @@ describe("point 11 : chiffre lié à l'indicateur, à l'année et à la valeur",
     });
     expect(r.gardes).toEqual([]);
     expect(r.motifs).toContain("chiffre_valeur_hors_du_segment_de_l_annee");
-    // Le bon rattachement passe.
+    // LOCAL-1K : « 12 000 en 2022 » n'a pas le mot-clé dans sa proposition : refusé (série).
     expect(
       unChiffre({ url, extrait: e, id: "creations_entreprises", valeur: 12000, annee: 2022 })
         .gardes,
-    ).toEqual(["creations_entreprises"]);
+    ).toEqual([]);
     expect(
       unChiffre({ url, extrait: e, id: "creations_entreprises", valeur: 2500, annee: 2021 }).gardes,
     ).toEqual(["creations_entreprises"]);
@@ -611,7 +611,7 @@ describe("point 15 : un contrôle strict mais utilisable (extraits réalistes ty
     expect(pop.gardes).toEqual(["population"]);
     const ent = unChiffre({
       url: "https://www.insee.fr/fr/statistiques/2",
-      extrait: "Entreprises de l'Isère (38) au 31 décembre 2023 : 98 500 entreprises",
+      extrait: "L'Isère (38) compte 98 500 entreprises au 1er janvier 2023",
       ctx: ctx38,
       id: "entreprises",
       valeur: 98500,
@@ -822,7 +822,8 @@ describe("LOCAL-1I : derniers trous du contrôle des chiffres", () => {
   it("l'année n'est jamais la valeur, à chaque endroit où elle apparaît", () => {
     const e = "Créations d'entreprises dans l'Ain (01) : 2 500 en 2021, source Insee 2021";
     expect(essai(e, "creations_entreprises", 2021, 2021).gardes).toEqual([]);
-    expect(essai(e, "creations_entreprises", 2500, 2021).gardes).toEqual(["creations_entreprises"]);
+    // LOCAL-1K : « 2 500 en 2021 » est une série sans mot-clé : refusé.
+    expect(essai(e, "creations_entreprises", 2500, 2021).gardes).toEqual([]);
     // Avec une espace, « 2 021 » est un nombre, pas une année.
     const f = "Dans l'Ain (01) en 2021 : 2 021 créations d'entreprises";
     expect(essai(f, "creations_entreprises", 2021, 2021).gardes).toEqual(["creations_entreprises"]);
@@ -846,9 +847,8 @@ describe("LOCAL-1I : derniers trous du contrôle des chiffres", () => {
     expect(essai(b, "taux_chomage", 18.5, 2024).gardes).toEqual([]);
     expect(essai(b, "taux_chomage", 6.2, 2024).gardes).toEqual([]);
     const s = "Dans l'Ain (01) : 2 500 créations d'entreprises en 2021, 11 400 en 2022";
-    expect(essai(s, "creations_entreprises", 11400, 2022).gardes).toEqual([
-      "creations_entreprises",
-    ]);
+    // LOCAL-1K : « 11 400 en 2022 » n'a pas son mot-clé dans sa proposition : refusé.
+    expect(essai(s, "creations_entreprises", 11400, 2022).gardes).toEqual([]);
   });
 });
 
@@ -910,10 +910,8 @@ describe("LOCAL-1J : unicité, sous-ensembles, compléments, mots interdits", ()
   it("cas légitimes conservés : série, date, population simple", () => {
     const s = `${D} : 2 500 créations d'entreprises en 2021, 11 400 en 2022`;
     expect(essai(s, "creations_entreprises", 2500, 2021).gardes).toEqual(["creations_entreprises"]);
-    expect(essai(s, "creations_entreprises", 11400, 2022).gardes).toEqual([
-      "creations_entreprises",
-    ]);
-    const d = "Entreprises de l'Isère (38) au 31 décembre 2023 : 98 500 entreprises";
+    expect(essai(s, "creations_entreprises", 11400, 2022).gardes).toEqual([]);
+    const d = "L'Isère (38) compte 98 500 entreprises au 1er janvier 2023";
     expect(
       unChiffre({
         url,
@@ -924,5 +922,107 @@ describe("LOCAL-1J : unicité, sous-ensembles, compléments, mots interdits", ()
         annee: 2023,
       }).gardes,
     ).toEqual(["entreprises"]);
+  });
+});
+
+describe("LOCAL-1K : liste blanche de tournures par indicateur", () => {
+  const url = U("1?geo=DEP-01");
+  const D = "l'Ain (01)";
+  const ctxVilles: ContexteControle = {
+    ...CTX,
+    villesDuDepartement: [{ nom: "Bourg-en-Bresse" }, { nom: "Oyonnax" }],
+  };
+  const essai = (extrait: string, id: string, valeur: number, annee: number) =>
+    unChiffre({ url, extrait, id, valeur, annee, ctx: ctxVilles });
+
+  it.each([
+    ["population", "L'Ain (01) compte 1 280 000 habitants en 2021", 1280000, 2021],
+    ["population", "Population totale de l'Ain en 2021 : 679 000 habitants", 679000, 2021],
+    ["population", "La population de l'Ain est de 679 000 en 2021", 679000, 2021],
+    ["emploi_salarie", "L'Ain compte 250 000 emplois salariés en 2022", 250000, 2022],
+    ["emploi_salarie", "L'Ain (01) recense 250 000 salariés en 2022", 250000, 2022],
+    ["emploi_salarie", "Emploi salarié total de l'Ain en 2022 : 250 000", 250000, 2022],
+    ["creations_entreprises", `${D} : 2 500 créations d'entreprises en 2021`, 2500, 2021],
+    ["creations_entreprises", `Créations d'entreprises : 2 500 en 2021`, 2500, 2021],
+    ["offres_emploi", `${D} en 2024 : 1 200 offres d'emploi`, 1200, 2024],
+    ["taux_chomage", "Le taux de chômage de 6,2 % dans l'Ain en 2024", 6.2, 2024],
+    ["taux_chomage", "Le taux de chômage de l'Ain atteint 6,2 % en 2024", 6.2, 2024],
+    ["taux_chomage", "6,2 % de chômage dans l'Ain en 2024", 6.2, 2024],
+  ])("accepté : %s, « %s »", (id, extrait, valeur, annee) => {
+    expect(essai(extrait, id, valeur, annee).gardes).toEqual([id]);
+  });
+
+  it.each([
+    // Autre échelle
+    ["taux_chomage", "Le taux de chômage national est de 7,3 % en 2024, ", 7.3, 2024],
+    ["taux_chomage", "Le taux de chômage de la région est de 6,2 % en 2024", 6.2, 2024],
+    ["taux_chomage", "Taux de chômage en France métropolitaine : 7,3 % en 2024", 7.3, 2024],
+    ["taux_chomage", "Taux de chômage, moyenne nationale : 7,3 % en 2024", 7.3, 2024],
+    // Variation
+    ["taux_chomage", "Le chômage recule de 2,1 points dans l'Ain en 2024", 2.1, 2024],
+    ["taux_chomage", "Le chômage dans l'Ain est en baisse de 30 % en 2024", 30, 2024],
+    ["emploi_salarie", "L'Ain compte 5 000 emplois créés en 2022", 5000, 2022],
+    ["population", "L'Ain compte +12 000 habitants en 2021", 12000, 2021],
+    ["population", "L'Ain compte 12 000 nouveaux habitants en 2021", 12000, 2021],
+    ["offres_emploi", "L'Ain compte 3 000 offres d'emploi supplémentaires en 2024", 3000, 2024],
+    // Zone, commune
+    ["population", "Les communes rurales de l'Ain comptent 90 000 habitants en 2021", 90000, 2021],
+    ["population", "Les bassins de vie de l'Ain comptent 90 000 habitants en 2021", 90000, 2021],
+    ["population", "L'aire métropolitaine compte 90 000 habitants en 2021", 90000, 2021],
+    ["population", "Le chef-lieu de l'Ain compte 160 000 habitants en 2021", 160000, 2021],
+    ["population", "Oyonnax compte 22 000 habitants en 2021", 22000, 2021],
+    // Autre unité
+    ["population", "L'Ain compte 65 habitants au km² en 2021", 65, 2021],
+    ["population", "La population étudiante de l'Ain est de 450 000 en 2021", 450000, 2021],
+    ["population", "L'Ain compte 450 000 ménages en 2021", 450000, 2021],
+    ["emploi_salarie", "L'Ain compte 80 000 emplois non salariés en 2022", 80000, 2022],
+    ["emploi_salarie", "Emploi total de l'Ain en 2022 : 450 000 salariés privés", 450000, 2022],
+    ["emploi_salarie", "L'Ain compte 40 000 emplois industriels en 2022", 40000, 2022],
+    [
+      "creations_entreprises",
+      `Défaillances après création d'entreprise : 2 500 en 2021`,
+      2500,
+      2021,
+    ],
+    ["offres_emploi", `${D} en 2024 : 1 200 offres d'emploi non pourvues`, 1200, 2024],
+    [
+      "taux_chomage",
+      "Le taux de chômage de longue durée est de 2,1 % dans l'Ain en 2024",
+      2.1,
+      2024,
+    ],
+  ])("refusé : %s, « %s »", (id, extrait, valeur, annee) => {
+    expect(essai(extrait, id, valeur, annee).gardes).toEqual([]);
+  });
+
+  it("un mot hors liste dans la proposition est refusé, avec son motif", () => {
+    const r = essai(
+      "L'Ain compte 679 000 habitants permanents en 2024",
+      "population",
+      679000,
+      2024,
+    );
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs).toContain("chiffre_tournure_non_reconnue");
+  });
+  it("rien entre « créations d'entreprises » et le nombre", () => {
+    const r = essai(
+      "Créations d'entreprises dans l'Ain en 2021 : 2 500",
+      "creations_entreprises",
+      2500,
+      2021,
+    );
+    expect(r.gardes).toEqual([]);
+  });
+  it("le nom du département (Nord, Corse-du-Sud) n'est pas pris pour une échelle", () => {
+    const ctxNord: ContexteControle = { ...CTX, code: "59", nomDepartement: "Nord" };
+    const r = unChiffre({
+      url: U("1?geo=DEP-59"),
+      extrait: "Le Nord compte 2 600 000 habitants en 2021",
+      ctx: ctxNord,
+      valeur: 2600000,
+      annee: 2021,
+    });
+    expect(r.gardes).toEqual(["population"]);
   });
 });
