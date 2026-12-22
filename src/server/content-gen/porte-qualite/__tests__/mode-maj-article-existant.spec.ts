@@ -75,15 +75,15 @@ describe("mise_a_jour : un texte conforme est autorisé", () => {
     }
   });
 
-  it("nombre de H2 hérité (2 avant, 2 après) : toléré ; 2 avant, 1 après : refusé", async () => {
+  it("nombre de H2 hérité (2 avant, 2 après) : toléré ; 2 avant, 1 après : noté sans bloquer (C46)", async () => {
     const h2 = (n: number) => sansH1(corpsValide({ h2: n, motsParSection: Math.round(1500 / n) }));
     // texte DIFFÉRENT de l'ancien (B14 lit le corps seul : identique + date neuve est refusé)
     const ancien = sansH1(corpsValide({ h2: 2, motsParSection: 740 }));
     const ok = await lancer(entree({ corpsHtml: h2(2), corpsDejaPublie: ancien }));
     expect(ok.action).toBe("autoriser");
+    // C46 : un nombre de H2 hors fourchette est une cause LÉGÈRE de B11 (notée, jamais bloquante).
     const pire = await lancer(entree({ corpsHtml: h2(1), corpsDejaPublie: ancien }));
-    expect(pire.action).toBe("retenir");
-    expect(pire.action === "retenir" && pire.code).toContain("B11");
+    expect(pire.action).toBe("autoriser");
   });
 });
 
