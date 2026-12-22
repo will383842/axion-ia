@@ -889,7 +889,10 @@ export function ctaSeulementDansIntroduction(a: {
 }
 
 export function estCorrectionGrave(c: Correction, demandeur?: string): boolean {
-  if (demandeur === "verificateur") return true;
+  // C44 : une correction demandée par la porte ne l'est plus que pour un critère de FOND (ou une note
+  // sous 70) : elle compte comme une réécriture de fond, jamais comme un lot de forme gratuit. Sans cela,
+  // le lot serait renvoyé en avertissement sans réécriture et la porte redemanderait la même chose.
+  if (demandeur === "verificateur" || demandeur === "porte") return true;
   if (c.probleme === "regle_de_marque") return !estCtaSeul(c);
   return PROBLEMES_GRAVES.has(c.probleme);
 }
