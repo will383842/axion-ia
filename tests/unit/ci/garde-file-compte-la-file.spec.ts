@@ -35,11 +35,15 @@ function bloc(texte: string, cle: string, indent: number): string {
 
 const filtre = bloc(yaml, "FILTRE_LOURDE", 2);
 
-type Job = { name: string; status: string; conclusion: string | null };
+const ilYA = (minutes: number) =>
+  new Date(Date.now() - minutes * 60_000).toISOString().replace(/\.\d+Z$/, "Z");
+
+type Job = { name: string; status: string; conclusion: string | null; started_at?: string };
 const j = (name: string, conclusion: string | null, status = "completed"): Job => ({
   name,
   status,
   conclusion,
+  started_at: ilYA(0),
 });
 const PRETE = [j("Brouillon · CI différée", "skipped"), j("Portée de la PR", "success")];
 const LOURDE = [...PRETE, j("Gate B · build", null, "in_progress")];
@@ -66,7 +70,13 @@ type Run = {
 };
 type Monde = {
   runs?: Array<Run & { jobs: Job[] }>;
-  attente?: Array<{ number: number; draft: boolean; sha: string }>;
+  attente?: Array<{
+    number: number;
+    draft: boolean;
+    sha: string;
+    mergeable?: boolean | null;
+    etat?: string;
+  }>;
   labels?: string[];
   echecs?: string[];
 };
@@ -99,14 +109,18 @@ elif [[ "$chemin" == */issues ]]; then
   jq -c '[.attente[] | {number, created_at: "2026-12-01", pull_request: {}, labels: [], user: {login: "x", type: "User"}}]' "$MONDE/monde.json"
 else
   jq -c --arg n "\${chemin##*/}" '((.attente[] | select((.number|tostring) == $n)) // {draft: false, sha: "moi"})
-    as $p | {draft: $p.draft, head: {sha: $p.sha}, labels: [.labels[] | {name: .}]}' "$MONDE/monde.json"
+    as $p | {draft: $p.draft, head: {sha: $p.sha},
+        mergeable: (if ($p | has("mergeable")) then $p.mergeable else true end), mergeable_state: ($p.etat // "blocked"), labels: [.labels[] | {name: .}]}' "$MONDE/monde.json"
 fi | jq -r "$q"
 `;
 
 function lancer(job: "garde" | "reprise", monde: Monde) {
   const d = mkdtempSync(path.join(tmpdir(), "garde-file-"));
   dossiers.push(d);
-  const maintenant = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+  const maintenant = ilYA(0);
+  // `sleep` factice : les relectures de `mergeable` ne ralentissent pas les tests.
+  writeFileSync(path.join(d, "sleep"), "#!/bin/sh\nexit 0\n");
+  chmodSync(path.join(d, "sleep"), 0o755);
   const runs = (monde.runs ?? []).map((r) => ({
     conclusion: null,
     created_at: maintenant,
@@ -132,8 +146,9 @@ function lancer(job: "garde" | "reprise", monde: Monde) {
       PR: "1",
       HEAD_SHA: "moi",
       SEUIL: "8",
-      MAX_CI_LOURDES: "3",
+      MAX_CI_LOURDES: "4",
       FILTRE_LOURDE: filtre,
+      COMPTER_LOURDES: bloc(yaml, "COMPTER_LOURDES", 2),
     },
   });
   expect(r.status, r.stderr).toBe(0);
@@ -163,8 +178,8 @@ describe("garde-file-pret.yml — file d'attente seulement", () => {
     expect(yaml).toContain("jobs en file d'attente GitHub (seuil $SEUIL)");
   });
 
-  it("plafond de 3 CI lourdes, et une reprise par place libre", () => {
-    expect(yaml.match(/^ {10}MAX_CI_LOURDES: '3'\s*$/gm)).toHaveLength(2);
+  it("plafond de 4 CI lourdes, et une reprise par place libre", () => {
+    expect(yaml.match(/^ {10}MAX_CI_LOURDES: '4'\s*$/gm)).toHaveLength(2);
     expect(yaml).toContain("places=$((MAX_CI_LOURDES - lourdes))");
     expect(yaml).toContain('[ "$relances" -lt "$places" ] || break');
   });
@@ -203,9 +218,9 @@ describe("garde — ce qui compte comme CI lourde", () => {
     expect(appels).not.toContain("run cancel");
   });
 
-  it("trois vraies CI lourdes : label posé, PUIS CI annulée, PR laissée prête", () => {
+  it("quatre vraies CI lourdes : label posé, PUIS CI annulée, PR laissée prête", () => {
     const { appels } = lancer("garde", {
-      runs: [MOI, run(1, LOURDE), run(2, LOURDE), run(3, LOURDE)],
+      runs: [MOI, run(1, LOURDE), run(2, LOURDE), run(3, LOURDE), run(4, LOURDE)],
     });
     expect(appels).toContain(POSE_LABEL);
     expect(appels.indexOf("run cancel 99")).toBeGreaterThan(appels.indexOf(POSE_LABEL));
@@ -213,7 +228,9 @@ describe("garde — ce qui compte comme CI lourde", () => {
   });
 
   it("dans le doute (jobs pas encore listés), le run compte", () => {
-    const { appels } = lancer("garde", { runs: [MOI, run(1, []), run(2, PRETE), run(3, LOURDE)] });
+    const { appels } = lancer("garde", {
+      runs: [MOI, run(1, []), run(2, PRETE), run(3, LOURDE), run(4, LOURDE)],
+    });
     expect(appels).toContain("run cancel 99");
   });
 
@@ -229,15 +246,53 @@ describe("garde — ce qui compte comme CI lourde", () => {
 
   it("label impossible à poser : rien n'est annulé (la PR ne serait jamais reprise)", () => {
     const { appels } = lancer("garde", {
-      runs: [MOI, run(1, LOURDE), run(2, LOURDE), run(3, LOURDE)],
+      runs: [MOI, run(1, LOURDE), run(2, LOURDE), run(3, LOURDE), run(4, LOURDE)],
       echecs: [POSE_LABEL],
     });
     expect(appels).not.toContain("run cancel");
   });
 
+  it("plafond : trois CI lourdes laissent passer, le commit de la PR ne compte pas", () => {
+    const { sortie, appels } = lancer("garde", {
+      runs: [MOI, run(1, LOURDE), run(2, LOURDE), run(3, LOURDE)],
+    });
+    expect(sortie).toContain("; 3 CI lourdes");
+    expect(appels).not.toContain("run cancel");
+  });
+
+  it("les jobs en file d'un run relancé comptent aussi (âge lu sur `run_started_at`)", () => {
+    const enFile = Array.from({ length: 8 }, () => j("x", null, "queued"));
+    const { appels } = lancer("garde", {
+      runs: [MOI, run(1, enFile, { created_at: "2020-01-01T00:00:00Z" })],
+    });
+    expect(appels).toContain("run cancel 99");
+  });
+
+  it.each([
+    [6, false],
+    [4, true],
+  ])("run de la PR en cours depuis %i min : annulé = %s", (minutes, annule) => {
+    const mien = LOURDE.map((x) => ({ ...x, started_at: ilYA(minutes) }));
+    const { appels } = lancer("garde", {
+      runs: [1, 2, 3, 4].map((i) => run(i, LOURDE)).concat(run(99, mien, { head_sha: "moi" })),
+    });
+    expect(appels.includes("run cancel 99")).toBe(annule);
+    expect(appels.includes(POSE_LABEL)).toBe(annule);
+  });
+
+  it("run resté longtemps en file, à peine parti : c'est un run neuf", () => {
+    const attente = [...LOURDE, { ...j("y", null, "queued"), started_at: ilYA(30) }];
+    const { appels } = lancer("garde", {
+      runs: [1, 2, 3, 4]
+        .map((i) => run(i, LOURDE))
+        .concat(run(99, attente, { head_sha: "moi", run_started_at: ilYA(30) })),
+    });
+    expect(appels).toContain("run cancel 99");
+  });
+
   it("une PR prioritaire n'est jamais freinée", () => {
     const { appels } = lancer("garde", {
-      runs: [MOI, run(1, LOURDE), run(2, LOURDE), run(3, LOURDE)],
+      runs: [MOI, run(1, LOURDE), run(2, LOURDE), run(3, LOURDE), run(4, LOURDE)],
       labels: ["prioritaire", "attente-file"],
     });
     expect(appels).not.toContain("run cancel");
@@ -252,6 +307,7 @@ describe("reprise — aucune PR refusée n'est perdue", () => {
     const { appels } = lancer("reprise", {
       runs: [
         run(1, LOURDE),
+        run(3, LOURDE),
         run(2, BROUILLON),
         annulee(11, "a"),
         annulee(12, "b"),
@@ -296,9 +352,44 @@ describe("reprise — aucune PR refusée n'est perdue", () => {
     expect(appels).not.toContain(retrait(101));
   });
 
+  it.each([
+    ["mergeable false", { mergeable: false }],
+    ["état dirty", { mergeable: null, etat: "dirty" }],
+  ])("conflit (%s) : label retiré, commentaire, pas de relance ni de fermeture", (_nom, etat) => {
+    const { appels } = lancer("reprise", {
+      runs: [annulee(11, "a"), annulee(12, "b")],
+      attente: [
+        { number: 101, draft: false, sha: "a", ...etat },
+        { number: 102, draft: false, sha: "b" },
+      ],
+    });
+    expect(appels).not.toContain("run rerun 11");
+    expect(appels).toContain(retrait(101));
+    expect(appels).toContain("pr comment 101 -R o/r --body En conflit avec main");
+    expect(appels).not.toContain("pr close");
+    expect(appels).toContain("run rerun 12");
+  });
+
+  it("conflit, label impossible à retirer : pas de commentaire (il se répéterait)", () => {
+    const { appels } = lancer("reprise", {
+      runs: [annulee(11, "a")],
+      attente: [{ number: 101, draft: false, sha: "a", mergeable: false }],
+      echecs: [retrait(101)],
+    });
+    expect(appels).not.toContain("pr comment");
+  });
+
+  it("état de fusion jamais calculé : la PR est relancée", () => {
+    const { appels } = lancer("reprise", {
+      runs: [annulee(11, "a")],
+      attente: [{ number: 101, draft: false, sha: "a", mergeable: null, etat: "unknown" }],
+    });
+    expect(appels).toContain("run rerun 11");
+  });
+
   it("plafond atteint : rien n'est relancé", () => {
     const { appels } = lancer("reprise", {
-      runs: [run(1, LOURDE), run(2, LOURDE), run(3, LOURDE), annulee(11, "a")],
+      runs: [run(1, LOURDE), run(2, LOURDE), run(3, LOURDE), run(4, LOURDE), annulee(11, "a")],
       attente: [{ number: 101, draft: false, sha: "a" }],
     });
     expect(appels).not.toContain("run rerun");
