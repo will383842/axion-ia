@@ -3,6 +3,7 @@
 // hero DetailHeroSchema + ProductPageTemplate + SitesWebContactBand (midBand) +
 // SitesWebSubPageExtras + JSON-LD Service/FAQ. AUCUN prix affiché (forfait/devis).
 
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import type { ReactNode } from "react";
 import {
   MessageSquare,
@@ -129,7 +130,7 @@ export function SitesWebLandingPage({
       description: copy.answer,
       serviceType: isFr ? "Augmentation IA de site web & SaaS" : "AI website & SaaS augmentation",
       areasServed: buildServiceAreasServed(locale),
-      speakable: true,
+      speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     }),
     buildFaqJsonLd({ items: copy.faqs }),
     howToJsonLd,

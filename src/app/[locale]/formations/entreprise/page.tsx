@@ -13,6 +13,7 @@
 // réserver → pourquoi → les plus (visibilité) → financement → secteurs → images
 // → villes → FAQ → CTA.
 
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
@@ -156,7 +157,7 @@ export default async function FormationsEntreprise({ params }: Props) {
     description: isFr
       ? `Catalogue complet des ${total} formations IA en entreprise Axion-IA.com, sur site ou à distance partout en France — offres générales, par métier, par secteur, prix par groupe sur devis (jamais par personne).`
       : `Full catalogue of the ${total} Axion-IA.com corporate AI trainings, on site or remote across France — general, role and industry offers, priced per group on quote (never per person).`,
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     ...(primaryImage ? { extra: { primaryImageOfPage: primaryImage } } : {}),
   });
 

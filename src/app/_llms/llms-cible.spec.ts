@@ -9,7 +9,7 @@
  * seules les deux lectures de base (vidéos, avis) sont simulées.
  */
 import { NOM_COMPLET_BRAS_DROIT_IA } from "@/content/bras-droit-ia";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -73,6 +73,15 @@ import { QUESTIONS_REFERENCE } from "@/content/questions-reference";
 import { GLOSSAIRE_DATE_MISE_A_JOUR } from "@/content/glossaire-reference";
 import { FAQ_GLOBAL } from "@/content/transversal";
 import { CONTENU as ACCUEIL } from "@/app/[locale]/_accueil/contenu";
+import { ACCROCHE_H1 } from "@/app/[locale]/_v2027/contenu-2027";
+import { EN_BREF as EN_BREF_METHODOLOGIE } from "@/app/[locale]/methodologie/_v2027/contenu-2027";
+import { PAGES_POUR } from "@/app/[locale]/pour/[public]/_v2027/contenu-2027";
+import {
+  PAGES_PUBLICS_ET_SECTEURS,
+  PAGES_REFERENCE_EN_BREF,
+  lignesEnBrefLlms,
+  pagesEnBrefServies,
+} from "@/app/_llms/pages-en-bref";
 import {
   DATE_MISE_A_JOUR_LLMS,
   enteteLlms,
@@ -80,7 +89,7 @@ import {
   auFormatNorme,
   propreLlms,
 } from "@/app/_llms/faits-communs";
-import { deuxPremieresPhrases, phrasesDe } from "@/app/_llms/reference";
+import { deuxPremieresPhrases, phrasesDe, sansDureesRetirees } from "@/app/_llms/reference";
 import { routing } from "@/i18n/routing";
 
 import { uneVideo } from "@/app/[locale]/videos/__tests__/fixture";
@@ -171,9 +180,7 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
     expect(lignes[0]).toBe("# Axion-IA.com");
     expect(lignes[1]).toBe("");
     expect(lignes[2]).toBe(`> ${DESCRIPTION_ENTITE_FR}`);
-    expect(lignes[4]).toBe(
-      "On vous parle d’IA partout. Vous ne savez plus par où commencer. Nous, si.",
-    );
+    expect(lignes[4]).toBe("Mettez l’IA au travail chez vous.");
   }, 30_000);
 
   it("la présentation officielle est celle décidée le 20/11/2026", () => {
@@ -321,7 +328,10 @@ describe("2. Format de la norme llms.txt", () => {
     // elle aussi (3 fiches au plus par thème).
     // Avec 12 articles et 8 actualités (simulées ici), le fichier pèse ~19 000 caractères : il reste
     // ~500 caractères de marge. Toute nouvelle section doit d'abord en retirer ailleurs.
-    expect(corps.length).toBeLessThan(19500);
+    // Relevé à 22 500 (22/12/2026, audit SEO/GEO S4) : une ligne par page 2027 en ligne que le
+    // fichier ne citait pas (publics, secteurs, cinq pages de référence), avec le bloc « En bref »
+    // de la page, borné à 60 mots par la norme. Mesuré avec ces lignes : 21 812 caractères.
+    expect(corps.length).toBeLessThan(22500);
     // Rubriques et images phares de la galerie : dans llms-full.txt seulement (audit M-LLMS, G2-6).
     expect(titresH2(corps)).not.toContain("Images phares de la galerie");
     expect(titresH2(corps)).not.toContain("Rubriques de la galerie");
@@ -435,7 +445,8 @@ describe("5. Questions de dirigeants : la question, deux phrases, le lien", () =
       const [, question, , texte] = m as RegExpExecArray;
       const ref = parQuestion.get(question as string);
       expect(ref, `question hors référence : ${question}`).toBeDefined();
-      const source = phrases(remplacerJetons(ref?.reponse ?? ""));
+      // Les durées que les pages 2027 ne donnent plus sont retirées du texte servi (audit S4).
+      const source = phrases(sansDureesRetirees(remplacerJetons(ref?.reponse ?? "")));
       const rendu = phrases(texte as string);
       expect(rendu, l).toHaveLength(2);
       for (const p of rendu) expect(source, p).toContain(p);
@@ -547,20 +558,22 @@ describe("6. Mots et sujets interdits", () => {
     }
   }, 30_000);
 
-  it("aucun paragraphe périmé : blog, carrières, méthodologie, implantations, exclusions", async () => {
+  // `/fr/methodologie` et `/fr/stack-ia` sont sortis de cette liste le 22/12/2026 (audit S4) : leurs
+  // pages 2027 sont en ligne, et la ligne servie est leur bloc « En bref » (section 10 de ce fichier).
+  it("aucun paragraphe périmé : blog, carrières, implantations, exclusions", async () => {
     const corps = await lireLlms();
     for (const absent of [
       "/fr/carrieres",
-      "/fr/methodologie",
       "/fr/implantations",
-      "/fr/stack-ia",
       "## Excluded",
-      "/admin",
       "NE PAS CONFONDRE",
       "⚠️",
     ]) {
       expect(corps, absent).not.toContain(absent);
     }
+    // La console : jamais citée. `/fr/pour/administrations` est une page publique, pas la console.
+    expect(corps).not.toMatch(/\/admin(?!istrations\b)/);
+    expect("https://axion-ia.com/fr/admin/x").toMatch(/\/admin(?!istrations\b)/);
   }, 30_000);
 });
 
@@ -588,7 +601,10 @@ describe("8. Chaque lien mène à une page qui existe", () => {
   const routeFr = (chemin: string) =>
     chemin === "" ||
     motifs.some((m) => m.test(chemin)) ||
-    existsSync(path.join(process.cwd(), "src/app/[locale]", chemin, "page.tsx"));
+    existsSync(path.join(process.cwd(), "src/app/[locale]", chemin, "page.tsx")) ||
+    // Pages « L'IA pour… » : route dynamique `pour/[public]`, une page par entrée de `PAGES_POUR`.
+    (PAGES_POUR.some((p) => chemin === `/pour/${p.slug}`) &&
+      existsSync(path.join(process.cwd(), "src/app/[locale]/pour/[public]/page.tsx")));
 
   /** Les adresses hors `/fr` que les fichiers ont le droit de citer : liste fermée. */
   const HORS_FR = [
@@ -638,6 +654,9 @@ describe("8. Chaque lien mène à une page qui existe", () => {
     expect(routeFr("/devenir-commercial-ia")).toBe(true);
     expect(routeFr("/passer-a-l-ia-pme")).toBe(false);
     expect(routeFr("/journee-ia/inexistante")).toBe(false);
+    expect(routeFr("/pour/pme")).toBe(true);
+    expect(routeFr("/pour/eti")).toBe(false);
+    expect(routeFr("/pour/inexistant")).toBe(false);
   });
 });
 
@@ -649,8 +668,17 @@ describe("9. Les outils de la refonte", () => {
     expect(DATE_MISE_A_JOUR_LLMS >= GLOSSAIRE_DATE_MISE_A_JOUR).toBe(true);
   });
 
-  it("le slogan est lu dans le contenu de l'accueil", () => {
-    expect(SLOGAN_LLMS).toBe(`${ACCUEIL.heros.titrePartie1} ${ACCUEIL.heros.titreEm}`);
+  it("l'accroche est lue dans le contenu de l'accueil EN LIGNE (2027), que la page rend elle aussi", () => {
+    expect(SLOGAN_LLMS).toBe(ACCROCHE_H1);
+    // Une seule source : la page importe la constante, elle ne retape pas la phrase.
+    const page = readFileSync(
+      path.join(process.cwd(), "src/app/[locale]/_v2027/Corps.tsx"),
+      "utf8",
+    );
+    expect(page).toContain("{ACCROCHE_H1}");
+    expect(page).not.toContain(ACCROCHE_H1);
+    // L'ancien H1 n'est plus servi par le site : il ne revient pas dans ces fichiers.
+    expect(SLOGAN_LLMS).not.toContain(ACCUEIL.heros.titreEm);
   });
 
   it("deuxPremieresPhrases coupe aux fins de phrase, pas aux abréviations ni aux parenthèses", () => {
@@ -771,4 +799,99 @@ describe("10. Nom écrit « Axion-IA.com » dans tout ce que lisent les IA (P-IA
       expect(texte).not.toContain("Diagnostic IA");
     }
   }, 30_000);
+});
+
+describe("10. Pages 2027 en ligne : une ligne par page, texte du bloc « En bref » (audit S4)", () => {
+  const TOUTES = [...PAGES_PUBLICS_ET_SECTEURS, ...PAGES_REFERENCE_EN_BREF];
+  const sansInsecables = (t: string) => t.replace(/[\u00a0\u202f]/g, " ");
+
+  it("la liste couvre les pages « L'IA pour… », les secteurs et les cinq pages de référence", () => {
+    const chemins = TOUTES.map((p) => p.chemin);
+    for (const p of PAGES_POUR) expect(chemins).toContain(`/pour/${p.slug}`);
+    for (const c of [
+      "/secteurs",
+      "/methodologie",
+      "/roi",
+      "/stack-ia",
+      "/transparence",
+      "/charte-editoriale",
+    ]) {
+      expect(chemins, c).toContain(c);
+    }
+    expect(new Set(chemins).size).toBe(chemins.length);
+    // Garde anti-test-vide : la plupart des pages passent les filtres et sont réellement servies.
+    expect(pagesEnBrefServies(TOUTES).length).toBeGreaterThanOrEqual(9);
+  });
+
+  it.each([
+    ["llms.txt", lireLlms],
+    ["llms-full.txt", lireFull],
+  ] as const)(
+    "%s : chaque page servie y figure une fois, avec le texte de la page, mot pour mot",
+    async (_n, lire) => {
+      const corps = await lire();
+      const servies = pagesEnBrefServies(TOUTES);
+      for (const p of servies) {
+        const adresse = `(${SITE}/fr${p.chemin}): ${sansInsecables(p.enBref)}`;
+        expect(corps.split(adresse), p.chemin).toHaveLength(2);
+      }
+      for (const l of lignesEnBrefLlms(TOUTES, SITE)) expect(l).toMatch(LIEN_NORME);
+    },
+    30_000,
+  );
+
+  it("llms.txt : publics et secteurs sous les prestations, pages de référence sous « Ressources de référence »", async () => {
+    const corps = await lireLlms();
+    const prestations = section(corps, "Mise en place, intégration, formation (sur devis)");
+    for (const p of pagesEnBrefServies(PAGES_PUBLICS_ET_SECTEURS)) {
+      expect(prestations, p.chemin).toContain(`(${SITE}/fr${p.chemin})`);
+    }
+    const ressources = section(corps, "Ressources de référence");
+    for (const p of pagesEnBrefServies(PAGES_REFERENCE_EN_BREF)) {
+      expect(ressources, p.chemin).toContain(`(${SITE}/fr${p.chemin})`);
+    }
+    expect(ressources).toContain(sansInsecables(EN_BREF_METHODOLOGIE));
+  }, 30_000);
+
+  it("le texte vient de la page : le module ne retape aucun « En bref »", () => {
+    const src = readFileSync(path.join(process.cwd(), "src/app/_llms/pages-en-bref.ts"), "utf8");
+    for (const p of TOUTES) expect(src, p.chemin).not.toContain(p.enBref.slice(0, 40));
+  });
+});
+
+describe("11. Durées : celles que les pages 2027 ne donnent plus ne sont plus servies (audit S4)", () => {
+  it.each([
+    ["llms.txt", lireLlms],
+    ["llms-full.txt", lireFull],
+  ] as const)(
+    "%s : ni « de 4 heures à 2 jours » ni « (7 à 8 heures) » dans les offres et les questions de dirigeants",
+    async (_n, lire) => {
+      const corps = (await lire()).split("\n## FAQ")[0] ?? "";
+      expect(corps).not.toContain("de 4 heures à 2 jours");
+      expect(corps).not.toContain("7 à 8 heures");
+      // Garde anti-test-vide : les deux offres sont toujours là.
+      expect(corps).toContain(`${SITE}/fr/formations`);
+      expect(corps).toContain(`${SITE}/fr/un-a-un`);
+    },
+    30_000,
+  );
+
+  it("le retrait ne touche que ces deux durées : les rythmes de contrat restent", () => {
+    expect(
+      sansDureesRetirees(
+        "de sa durée (de 4 heures à 2 jours) et du format, sur site ou à distance.",
+      ),
+    ).toBe("de sa durée et du format, sur site ou à distance.");
+    expect(sansDureesRetirees("une journée en tête-à-tête (7 à 8 heures) entre")).toBe(
+      "une journée en tête-à-tête entre",
+    );
+    for (const garde of [
+      "1 journée de formation IA par mois, sur 6 ou 12 mois",
+      "1 session par mois, sur un contrat de 6, 12 ou 24 mois",
+    ]) {
+      expect(sansDureesRetirees(garde)).toBe(garde);
+    }
+    // La source n'est pas réécrite : la page qui la lit garde son texte.
+    expect(QUESTIONS_REFERENCE["ref-coaching"]?.reponse).toContain("(7 à 8 heures)");
+  });
 });

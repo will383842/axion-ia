@@ -14,6 +14,7 @@
 //     (`formatMentionMarqueQualiopi`) + « ne vaut pas agrément de l'État ».
 //   - AUCUNE mention CPF (verrou doctrinal). Financement via <FinancingBadges> (auto-gaté).
 
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
@@ -144,7 +145,7 @@ export default async function CertificationQualiopiPage({ params }: Props) {
     description: isFr
       ? "Ce que garantit la certification Qualiopi d'Axion-IA : qualité des formations IA, sérieux, conformité au Référentiel National Qualité et financement facilité."
       : "What Axion-IA's Qualiopi certification guarantees: AI training quality, seriousness, compliance with the National Quality Framework and easier funding.",
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     extra: {
       // Rattache la page à l'entité #organization (site-wide) qui porte déjà le
       // credential EducationalOccupationalCredential Qualiopi en Phase B.

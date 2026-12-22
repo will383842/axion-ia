@@ -22,7 +22,10 @@
 
 import { SITE_URL } from "@/lib/seo";
 import { BRAND, FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
-import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
+import {
+  SELECTEURS_SPEAKABLE_ANCIENNES_PAGES,
+  buildSpeakableSpecification,
+} from "@/lib/seo/speakable-universal";
 import {
   WILLIAMS_LEAD,
   WILLIAMS_DESCRIPTION_PERSON,
@@ -173,6 +176,8 @@ export function buildProfilePageWilliamsJsonLd(): Record<string, unknown> {
     primaryImageOfPage: { "@id": WILLIAMS_IMAGE_ID },
     breadcrumb: { "@id": `${url}#breadcrumb` },
     publisher: { "@id": `${SITE_URL}/#organization` },
-    speakable: buildSpeakableSpecification(),
+    speakable: buildSpeakableSpecification({
+      selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES,
+    }),
   };
 }

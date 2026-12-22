@@ -42,6 +42,7 @@
 // hypothèses réutilise `FaqAccordion`, qui est en `<details>/<summary>` pur :
 // zéro octet ajouté au First Load JS.
 
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import { DateMiseAJour } from "@/components/ui/DateMiseAJour";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -371,7 +372,7 @@ export default async function RoiPage({ params, searchParams }: Props) {
     path: PATH,
     name: meta.title,
     description: meta.description,
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     ...(primaryImage ? { extra: { primaryImageOfPage: primaryImage } } : {}),
   });
 

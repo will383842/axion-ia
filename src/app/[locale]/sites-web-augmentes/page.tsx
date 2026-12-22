@@ -18,6 +18,7 @@
  * budget Web Vitals 2026 préservé. ISR 1 h.
  */
 
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
@@ -198,7 +199,7 @@ export default async function SitesWebAugmentesHub({ params }: Props) {
     description: isFr
       ? "Vos clients posent toujours les mêmes questions ? Un assistant IA leur répond sur votre site, à partir de vos contenus. Sans refonte de votre site actuel."
       : "AI-augmented websites and SaaS platforms: RAG chatbot grounded in your content, agents, semantic search, automations. Any stack, EU hosting, quote in 24-48 h.",
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     ...(buildPrimaryImageOfPage("/sites-web-augmentes")
       ? { extra: { primaryImageOfPage: buildPrimaryImageOfPage("/sites-web-augmentes") } }
       : {}),

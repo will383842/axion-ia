@@ -1,3 +1,4 @@
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
@@ -111,7 +112,7 @@ export default async function MethodologyPage({ params }: Props) {
     description: isFr
       ? "Identifier, auditer, mettre en place, mesurer. La méthode d’Axion-IA.com en 4 étapes, sur vos données et votre façon de travailler. Rien de théorique."
       : "Our methodology: field audit, applied demos, costed plan, piloted implementation.",
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
   });
 
   // Article JSON-LD via factory centralisée — porte les signaux E-E-A-T 2026

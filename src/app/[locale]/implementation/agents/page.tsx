@@ -1,3 +1,4 @@
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -85,7 +86,7 @@ export default async function AgentsPage({ params }: Props) {
       path,
       name: copy.title,
       description: copy.answer,
-      speakable: true,
+      speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
       extra: { primaryImageOfPage: buildPrimaryImageOfPage("/implementation/agents") },
     }),
     ...(imagesJsonLd ? [imagesJsonLd] : []),

@@ -1,3 +1,4 @@
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -180,7 +181,7 @@ export default async function FaqPage({ params }: Props) {
     description: isFr
       ? "Combien ça coûte, où vont mes données, par où commencer ? Les réponses aux questions fréquentes sur l’IA en entreprise, courtes et sans jargon."
       : "All Axion-IA.com answers: AI sessions and training, audit, implementation, pricing, GDPR, coaching. Short, sourced, AI-citable answers.",
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     extra: {
       about: { "@id": `${SITE_URL}/#organization` },
       ...(primaryImage ? { primaryImageOfPage: primaryImage } : {}),

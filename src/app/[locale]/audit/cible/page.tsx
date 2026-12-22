@@ -1,3 +1,4 @@
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import type { Metadata } from "next";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { setRequestLocale } from "next-intl/server";
@@ -77,7 +78,7 @@ export default async function AuditCiblePage({ params }: Props) {
       ? "Audit IA d’un service : un plan chiffré en main"
       : "Targeted AI audit · 1 department · Axion-IA.com",
     description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     ...(buildPrimaryImageOfPage("/audit/cible")
       ? { extra: { primaryImageOfPage: buildPrimaryImageOfPage("/audit/cible") } }
       : {}),

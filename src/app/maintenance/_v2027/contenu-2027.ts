@@ -31,7 +31,7 @@ export const TITRE_CHEMINS = { avant: "Vous cherchiez ", accent: "peut-être" } 
 export const CHEMINS_404: ReadonlyArray<{ libelle: string; href: string }> = [
   { libelle: "La Journée IA", href: "/fr/journee-ia" },
   { libelle: "Formations IA", href: "/fr/formations" },
-  { libelle: RDV.fr, href: `/fr${RDV.href}?depuis=erreur-404` },
+  { libelle: RDV.fr, href: `/fr${RDV.href}` },
   { libelle: "Nous écrire", href: "/fr/contact" },
 ];
 

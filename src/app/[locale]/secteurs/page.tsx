@@ -1,3 +1,4 @@
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -117,7 +118,7 @@ export default async function SecteursHub({ params }: Props) {
     description: isFr
       ? "Comptabilité, BTP, santé, commerce, RH… Pour chaque métier, ce que l’IA change dans la journée. Choisissez votre secteur et voyez par où commencer."
       : "AI applied to your sector: accounting, construction, healthcare, legal, retail, industry, HR, public sector… Concrete use cases, quantified benefits and a roadmap per industry.",
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     ...(primaryImageOfPage ? { extra: { primaryImageOfPage } } : {}),
   });
 
