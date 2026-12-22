@@ -3,6 +3,7 @@
  * que les moteurs et les IA peuvent citer. CONSIGNES seulement : rien ici ne bloque une publication.
  */
 import { describe, expect, it } from "vitest";
+import { LISIBILITE_V2_PHRASE_LONGUE } from "../../quality/lisibilite-v2";
 import { SYSTEM_EDITEUR } from "./editeur-forme";
 import { PROMPT_REDACTEUR_SYSTEME } from "./redacteur";
 import { SYSTEM_STRATEG } from "./strateg-brief";
@@ -20,9 +21,13 @@ describe("GEO-E · stratège", () => {
 });
 
 describe("GEO-E · rédacteur", () => {
-  it("demande une réponse directe en 1 à 2 phrases sous chaque H2, dans la longueur déjà contrôlée", () => {
+  it("demande une réponse directe dès les 1 à 2 premières phrases sous chaque H2, dans la longueur déjà contrôlée", () => {
     expect(PROMPT_REDACTEUR_SYSTEME).toMatch(
-      /Sous chaque H2[^\n]*<p data-aeo="answer">[^\n]*1 à 2 phrases[^\n]*40 à 60 mots/,
+      /Sous chaque H2[^\n]*<p data-aeo="answer">[^\n]*1 à 2 premières phrases[^\n]*40 à 60 mots/,
+    );
+    // 40 à 60 mots en 1 à 2 phrases seulement contredirait « phrases courtes » (longue : plus de 30 mots).
+    expect(PROMPT_REDACTEUR_SYSTEME).toContain(
+      `jamais plus de ${LISIBILITE_V2_PHRASE_LONGUE} mots`,
     );
   });
 
@@ -41,7 +46,7 @@ describe("GEO-E · rédacteur", () => {
 describe("GEO-E · éditeur de forme", () => {
   it("garde les titres en question, la réponse directe, les définitions et la FAQ", () => {
     expect(SYSTEM_EDITEUR).toMatch(/H2 en question reste une question/);
-    expect(SYSTEM_EDITEUR).toMatch(/réponse directe de 1 à 2 phrases/);
+    expect(SYSTEM_EDITEUR).toMatch(/réponse directe dès les 1 à 2 premières phrases/);
     expect(SYSTEM_EDITEUR).toMatch(/définitions[^\n]*FAQ/);
   });
 });
