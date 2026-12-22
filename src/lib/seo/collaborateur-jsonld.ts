@@ -68,7 +68,8 @@ export function buildAreaServed(
   const ville = villeAffichable(lieu.ville);
   if (ville) zones.push({ "@type": "City", name: ville });
   const dep = codeDepartementConnu(lieu.departement);
-  if (dep) zones.push({ "@type": "AdministrativeArea", name: `Département ${dep}` });
+  const nomDep = dep ? nomDepartementSansArticle(dep) : null;
+  if (nomDep) zones.push({ "@type": "AdministrativeArea", name: nomDep });
   return zones;
 }
 
