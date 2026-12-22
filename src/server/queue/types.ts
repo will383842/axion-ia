@@ -587,9 +587,17 @@ export interface SiteRouteGscJobData {
  */
 export const EQUIPE_TEXTES_QUEUE_NAME = "equipe-textes";
 
-export interface EquipeTextesJobData {
+export interface EquipeTextesTacheClassique {
   readonly tache: string;
   readonly ameliorationId: string;
   /** Tâches `examiner` / `reprendre` : l'examen à traiter (l'émetteur pose aussi `ameliorationId` à la même valeur). */
   readonly examenId?: string;
 }
+
+/** Fiche locale par département : le code seul (aucun nom, aucune personne). Pas d'`ameliorationId`. */
+export interface EquipeTextesFicheDepartement {
+  readonly tache: "fiche_departement";
+  readonly codeDepartement: string;
+}
+
+export type EquipeTextesJobData = EquipeTextesTacheClassique | EquipeTextesFicheDepartement;

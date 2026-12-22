@@ -501,6 +501,7 @@ type NomEtape =
   | "pages-equipe-fin-contrat"
   | "pages-provisoires"
   | "pages-provisoires-masquees"
+  | "fiches-departement"
   | "pages-equipe-invitations"
   | "pages-equipe-rappels"
   | "a-verifier-en-retard"
@@ -581,6 +582,16 @@ async function passer(
         await rattraperPagesProvisoires(maintenant, async (slug, extras) =>
           revaliderFicheDepuisLeWorker(slug, extras),
         );
+      },
+    ],
+    // Fiche locale par département : filet des fiches manquantes, 5 départements par passage (éteint par défaut :
+    // `equipe.fiches_departement`). APRÈS les pages provisoires : ce sont elles qui désignent les départements.
+    [
+      "fiches-departement",
+      async () => {
+        const { demanderFichesManquantes } =
+          await import("@/server/equipe/fiche-departement/filet");
+        await demanderFichesManquantes();
       },
     ],
     // Page provisoire masquée (préavis, accord retiré, dossier plus contresigné) : point de carte retiré, cache de la carte expiré.

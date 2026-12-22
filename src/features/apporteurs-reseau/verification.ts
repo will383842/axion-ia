@@ -854,6 +854,15 @@ export async function appliquerDecision(
     } catch (err) {
       signalerErreurReseau("contresignature : page provisoire", err);
     }
+    // Fiche locale du département (interrupteur `equipe.fiches_departement`, éteint par défaut) : une tâche de fond,
+    // jamais bloquante ni attendue. La page générique est déjà en ligne ; un échec est rattrapé par le filet quotidien.
+    try {
+      const { demanderFicheDeLApporteur } =
+        await import("@/server/equipe/fiche-departement/demander");
+      await demanderFicheDeLApporteur(apporteurId);
+    } catch (err) {
+      signalerErreurReseau("contresignature : fiche du département", err);
+    }
     // Invitation à créer sa page : différée de 15 minutes, même interrupteur que le filet quotidien
     // (`equipe.invitation_auto`). Jamais bloquante ; un échec est rattrapé par le passage quotidien.
     try {
