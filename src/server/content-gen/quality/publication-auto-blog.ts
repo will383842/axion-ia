@@ -6,7 +6,7 @@
  *
  * Interrupteur : champ `publicationAutoBlog` de la configuration `policies` (JSON existant de
  * `ContentGenConfig`, aucune migration), réglable dans la console (Contenu, Règles de publication).
- * ABSENT = allumé ; seul `false` explicite coupe la publication automatique du blog.
+ * ABSENT = allumé ; tout le reste que `true` éteint, et une erreur de lecture éteint (échec fermé).
  * Module PUR.
  */
 
@@ -26,14 +26,30 @@ export interface PolitiquesBlogAuto {
   readonly publicationAutoBlog?: boolean | undefined;
 }
 
-export function publicationAutoBlogActive(p: PolitiquesBlogAuto | null | undefined): boolean {
-  return p?.publicationAutoBlog !== false;
+/** Résultat de lecture de la configuration `policies` (voir `readContentGenConfigStricte`). */
+export type LecturePolitiquesBlog =
+  | { readonly lecture: "ok"; readonly valeur: unknown; readonly ligneAbsente: boolean }
+  | { readonly lecture: "impossible" };
+
+/**
+ * Interrupteur du blog. ALLUMÉ seulement si : lecture possible ET (ligne absente, ou clé absente, ou
+ * valeur exactement le booléen `true`). ÉTEINT (relecture, échec fermé) pour : lecture impossible,
+ * configuration qui n'est pas un objet (null, tableau, scalaire), `false`, `"false"`, `null`, `0`,
+ * ou toute autre valeur que `true`.
+ */
+export function publicationAutoBlogActive(lecture: LecturePolitiquesBlog): boolean {
+  if (lecture.lecture !== "ok") return false;
+  if (lecture.ligneAbsente) return true;
+  const v = lecture.valeur;
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return false;
+  if (!("publicationAutoBlog" in v)) return true;
+  return (v as Record<string, unknown>).publicationAutoBlog === true;
 }
 
 /** Vrai si CE contenu peut se publier sans relecture humaine, le FOND restant contrôlé en aval. */
 export function blogSansRelectureHumaine(
   contentType: string,
-  p: PolitiquesBlogAuto | null | undefined,
+  lecture: LecturePolitiquesBlog,
 ): boolean {
-  return estTypeBlogAuto(contentType) && publicationAutoBlogActive(p);
+  return estTypeBlogAuto(contentType) && publicationAutoBlogActive(lecture);
 }

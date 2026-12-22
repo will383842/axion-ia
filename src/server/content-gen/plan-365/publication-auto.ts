@@ -22,7 +22,6 @@ import {
   factCheckClaudeActif,
   factCheckClaudePasse,
 } from "../fact-check/fact-check-claude-drapeau";
-import { tousForme } from "../chaine/fond-forme";
 import type { IssuePointFinal } from "../porte-qualite/point-final";
 import type { VerdictPorte } from "../porte-qualite/types";
 import { relectureExigeeParOrigine } from "../quality/relecture-obligatoire";
@@ -46,6 +45,7 @@ export type RefusPublicationAuto =
   | "fact_check_tronque"
   | "porte_eteinte"
   | "porte_non_publiable"
+  | "porte_non_evalue"
   | "porte_critere_tolere";
 
 export interface DecisionPublicationAuto {
@@ -100,6 +100,19 @@ export function verifierConditionsAvantPorte(args: {
   if (estEssaiPlan2027(args.inputPayload)) return refuse("essai_plan_2027");
   if (!relectureExigeeParOrigine(args.inputPayload)) return refuse("pas_plan_365");
   if (!publicationAutoPlan365Allumee(args.env)) return refuse("reglage_eteint");
+  return verifierPreuveDesFaits(args);
+}
+
+/**
+ * Preuve des faits seule (sans l'origine ni le réglage du plan) : drapeau du fact-check allumé pour ce
+ * type, marqueur « aucune réserve » posé par la génération, couverture complète. Partagée par le plan 365
+ * et par la publication souple du blog (C44 lot 2) : même preuve, même échec fermé.
+ */
+export function verifierPreuveDesFaits(args: {
+  readonly contentType: string;
+  readonly output: unknown;
+  readonly env: Env;
+}): DecisionPublicationAuto {
   if (!factCheckClaudeActif(args.contentType, args.env)) return refuse("fact_check_eteint");
   if (!factCheckClaudePasse(args.output)) return refuse("fact_check_absent");
   // Le marqueur dit « aucune réserve » : zéro affirmation = rien à vérifier, pas un refus ; au-delà
@@ -124,11 +137,43 @@ export function verifierPorteSansTolerance(porte: IssuePointFinal): DecisionPubl
   if (!v) return refuse("porte_non_publiable");
   // Motif sans identifiant lisible : on ne peut pas dire qu'il est de forme (échec fermé).
   if (v.motifs.some((m) => typeof m.id !== "string")) return refuse("porte_critere_tolere");
+  // Un « non évalué » n'est JAMAIS toléré, quel que soit le critère (source indisponible, erreur…).
+  if (
+    v.motifs.some((m) => m.statut === "non_evalue") ||
+    v.criteres.some((c) => c.statut === "non_evalue")
+  ) {
+    return refuse("porte_non_evalue");
+  }
   const ids = avertissementsPorte(porte);
   // Verdict non publiable sans aucun critère en cause : cause inconnue, refus.
   if (v.verdict !== "publiable" && ids.length === 0) return refuse("porte_non_publiable");
-  if (!tousForme(ids)) return refuse("porte_critere_tolere");
+  // Liste BLANCHE fermée : tout critère hors de la liste de FORME (dont tout critère « dur » du
+  // registre, B14 et B07 compris) est du FOND et refuse.
+  if (!ids.every(estCritereDeFormeDeLaPorte)) return refuse("porte_critere_tolere");
   return OK;
+}
+
+/**
+ * Critères de la porte dont l'échec est de la FORME (avertissement, jamais un blocage). LISTE BLANCHE
+ * FERMÉE : un critère absent de cette liste est du FOND par défaut. On n'y ajoute rien sans justifier
+ * la ligne : un critère de « classe dure », de matière (B07), de marque ou de fait (B14 auteur et dates,
+ * B02, B04, B09, B12) n'y entre jamais.
+ */
+export const CRITERES_PORTE_DE_FORME: ReadonlySet<string> = new Set([
+  "B05", // intention déclarée et libre : cannibalisation, se corrige par la fiche d'intention
+  "B06", // unicité sémantique : proximité avec une autre page, jamais un fait faux
+  "B08", // réponse directe en tête : mise en page
+  "B10", // (non branché) forme
+  "B11", // complétude de la page : structure
+  "B11a", // un seul H1
+  "B11b", // aucun saut de niveau de titre
+  "B11c", // réponse directe sous le H1
+  "B13", // maillage interne sortant
+  "B16", // (non branché) forme
+]);
+
+export function estCritereDeFormeDeLaPorte(id: string): boolean {
+  return CRITERES_PORTE_DE_FORME.has(id);
 }
 
 /**

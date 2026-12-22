@@ -9,6 +9,7 @@ import {
   publicationAutoPlan365Allumee,
   verifierConditionsAvantPorte,
   verifierPorteSansTolerance,
+  verifierPreuveDesFaits,
 } from "../publication-auto";
 import { resolveJudgeOutcome } from "../../quality/judge-outcome";
 import type { IssuePointFinal } from "../../porte-qualite/point-final";
@@ -198,7 +199,7 @@ describe("la porte qualité, mode bloquant, critères de fond non tolérés", ()
     expect(
       verifierPorteSansTolerance(publier(verdict("publiable", [], ["ok", "non_evalue"] as never)))
         .refus,
-    ).toBe("porte_critere_tolere");
+    ).toBe("porte_non_evalue");
     expect(
       verifierPorteSansTolerance(publier(verdict("publiable", [], ["echec"] as never))).refus,
     ).toBe("porte_critere_tolere");
@@ -288,5 +289,59 @@ describe("preuve de la double condition (naissance indexable, Q2)", () => {
     for (const porte of portes) {
       expect(doubleConditionPlan365Verifiee({ ...arg, porte })).toBe(false);
     }
+  });
+});
+
+describe("C44 lot 2 : la porte sans tolérance, liste blanche de la FORME", () => {
+  const motif = (id: string, statut: "echec" | "non_evalue" = "echec") => ({ id, statut });
+  const retenue = (motifs: Array<{ id: string; statut: string }>) =>
+    ({
+      action: "retenir",
+      code: `porte_a_corriger:${motifs[0]?.id}`,
+      raison: "r",
+      verdict: {
+        verdict: "a_corriger",
+        motifs,
+        criteres: motifs,
+      },
+    }) as unknown as IssuePointFinal;
+
+  it("B05, B06, B08, B11, B13 en échec : FORME, autorisé", () => {
+    for (const id of ["B05", "B06", "B08", "B11", "B11a", "B11b", "B11c", "B13"]) {
+      expect(verifierPorteSansTolerance(retenue([motif(id)])).autorise, id).toBe(true);
+    }
+  });
+  it("B02, B04, B09, B12, B14, B07, B01, B03, B15 en échec : FOND, refusé", () => {
+    for (const id of ["B02", "B04", "B09", "B12", "B14", "B07", "B01", "B03", "B15", "B99"]) {
+      expect(verifierPorteSansTolerance(retenue([motif(id)])).autorise, id).toBe(false);
+    }
+  });
+  it("un « non évalué » n'est jamais toléré, même sur un critère de forme", () => {
+    for (const id of ["B05", "B06", "B11", "B13"]) {
+      expect(verifierPorteSansTolerance(retenue([motif(id, "non_evalue")]))).toEqual({
+        autorise: false,
+        refus: "porte_non_evalue",
+      });
+    }
+  });
+});
+
+describe("C44 lot 2 : preuve des faits seule (blog)", () => {
+  it("sans marqueur, ou fact-check éteint : refus ; avec les deux : autorisé", () => {
+    const o = { bodyHtml: "<p>Texte.</p>" };
+    expect(
+      verifierPreuveDesFaits({ contentType: "blog_from_title", output: o, env: ENV_OK }).refus,
+    ).toBe("fact_check_absent");
+    expect(
+      verifierPreuveDesFaits({
+        contentType: "blog_from_title",
+        output: SORTIE,
+        env: { ...ENV_OK, CONTENT_GEN_FACTCHECK_CLAUDE: "false" },
+      }).refus,
+    ).toBe("fact_check_eteint");
+    expect(
+      verifierPreuveDesFaits({ contentType: "blog_from_title", output: SORTIE, env: ENV_OK })
+        .autorise,
+    ).toBe(true);
   });
 });

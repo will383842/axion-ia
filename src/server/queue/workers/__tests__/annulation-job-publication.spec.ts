@@ -101,7 +101,14 @@ vi.mock("@/server/content-gen/plan-365/plan-365-io", async (importOriginal) => (
   ...(await importOriginal<Record<string, unknown>>()),
   planAllumePourPublicationIo: planAllumeMock,
 }));
-vi.mock("@/server/actions/content-gen/_settings", () => ({ readContentGenConfig: readConfigMock }));
+vi.mock("@/server/actions/content-gen/_settings", () => ({
+  readContentGenConfig: readConfigMock,
+  // Variante stricte (C44 lot 2) : même source ; « ligne absente » = défaut rendu tel quel.
+  readContentGenConfigStricte: async (k: string, def: unknown) => {
+    const v = await readConfigMock(k, def);
+    return { lecture: "ok", valeur: v, ligneAbsente: v === def };
+  },
+}));
 // Coupe-circuit lu en fail-safe par le worker (#4085) : ici, éteint.
 vi.mock("@/server/content-gen/config-store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/server/content-gen/config-store")>()),

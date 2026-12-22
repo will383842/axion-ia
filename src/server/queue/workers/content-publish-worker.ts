@@ -36,6 +36,7 @@ import { CLE_FORCAGE_SOUS_SEUIL } from "@/server/content-gen/quality/forcage-sou
 import {
   doubleConditionPlan365Verifiee,
   verifierConditionsAvantPorte,
+  verifierPreuveDesFaits,
   verifierPlanAllume,
   verifierPorteSansTolerance,
   avertissementsPorte,
@@ -88,7 +89,11 @@ import { buildArticlePath } from "@/server/content-gen/indexing/url-builder";
 // backoff + retention), cf. module partagé job-options.
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { logStep, logStepError } from "@/server/content-gen/shared/generation-log";
-import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
+import {
+  readContentGenConfig,
+  readContentGenConfigStricte,
+} from "@/server/actions/content-gen/_settings";
+import { formuleRefuseeEstBloquante } from "@/server/content-gen/brand/formules-refusees";
 import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
 import {
   relectureExigeeParOrigine,
@@ -533,12 +538,13 @@ async function executePublishPipeline(
     actualite: cgJob.contentType === "blog_from_rss",
     financementPublicAutorise: financementPublicAutoriseAujourdhui(),
   });
-  // C44 lot 2 : une formule refusée (`formule-refusee:…`) est de la FORME : avertissement au journal.
-  // Les interdits de doctrine (marque, droit, prix, promesses) restent du FOND et retiennent.
-  const violationsSurface = toutesFautesSurface.filter(
-    (v) => !v.code.startsWith("formule-refusee:"),
-  );
-  const formulesSurface = toutesFautesSurface.filter((v) => v.code.startsWith("formule-refusee:"));
+  // C44 lot 2 : une formule refusée de TON (`formule-refusee:…`) est de la FORME : avertissement au
+  // journal. Les promesses (« l'IA vous sauve ») et les formules chiffrées (« de 0 à 236
+  // collaborateurs ») sont du FOND et retiennent, comme les interdits de doctrine (marque, droit, prix).
+  const estFormuleDeTon = (code: string) =>
+    code.startsWith("formule-refusee:") && !formuleRefuseeEstBloquante(code);
+  const violationsSurface = toutesFautesSurface.filter((v) => !estFormuleDeTon(v.code));
+  const formulesSurface = toutesFautesSurface.filter((v) => estFormuleDeTon(v.code));
   if (formulesSurface.length > 0 && !existingArticle) {
     await logStep(
       cgJob.id,
@@ -630,18 +636,20 @@ async function executePublishPipeline(
   // C44 lot 2 (R7) : article du BLOG sans relecture humaine, interrupteur de la console allumé (absent =
   // allumé). Les gardes de relecture (C2, politique, origine plan 365) ne retiennent plus : seul le FOND
   // retient, en aval (doctrine, preuve des faits, porte). Un `reviewedBy` humain reste un feu vert.
+  // Deux conditions de plus : (1) la PREUVE DES FAITS complète (fact-check actif, marqueur, couverture),
+  // la même que pour le plan 365 : sans elle l'article part en relecture humaine ; (2) un contenu du
+  // plan 365 ne passe JAMAIS par ici : l'arrêt du plan (variable ET console) le coupe toujours.
   const blogAuto =
     !existingArticle &&
     !review.reviewedBy &&
+    !relectureExigeeParOrigine(cgJob.inputPayload) &&
+    verifierPreuveDesFaits({ contentType: cgJob.contentType, output, env: process.env }).autorise &&
     blogSansRelectureHumaine(
       cgJob.contentType,
-      await readContentGenConfig<PolitiquesBlogAuto>("policies", {}),
+      await readContentGenConfigStricte<PolitiquesBlogAuto>("policies", {}),
     );
   const origineExigeRelecture =
-    !blogAuto &&
-    !existingArticle &&
-    !review.reviewedBy &&
-    relectureExigeeParOrigine(cgJob.inputPayload);
+    !existingArticle && !review.reviewedBy && relectureExigeeParOrigine(cgJob.inputPayload);
   const planAllume = origineExigeRelecture ? await planAllumePourPublicationIo(process.env) : false;
   const autoPlan365 =
     !existingArticle &&
@@ -971,8 +979,13 @@ async function executePublishPipeline(
       await job.moveToDelayed(msUntilDripStart(), job.token);
       throw new DelayedError();
     }
+    // Retenue de pure FORME : jamais sans la preuve des faits (même contrôle que `blogAuto` et le plan 365).
     const formeSeule =
-      autoSouple && porte.action === "retenir" && verifierPorteSansTolerance(porte).autorise;
+      autoSouple &&
+      porte.action === "retenir" &&
+      verifierPreuveDesFaits({ contentType: cgJob.contentType, output, env: process.env })
+        .autorise &&
+      verifierPorteSansTolerance(porte).autorise;
     if (autoSouple && (porte.action === "publier" || formeSeule)) {
       const avert = avertissementsPorte(porte);
       if (avert.length > 0) {
