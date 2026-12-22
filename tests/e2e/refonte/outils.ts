@@ -57,13 +57,34 @@ export async function verifierLiensDuMain(
 export async function axeSansErreur(page: Page): Promise<void> {
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   const graves = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-  // Le détail (cible et message de chaque nœud) est dans le diff : sans lui, « color-contrast » seul ne dit pas où.
-  expect(
-    graves.map(
-      (v) =>
-        `${v.id} ${v.nodes.map((n) => `${n.target.join(" ")} : ${n.any[0]?.message ?? ""}`.slice(0, 220)).join(" | ")}`,
-    ),
-  ).toEqual([]);
+  // Le détail de chaque nœud (cible, message, éléments empilés au centre) est dans le message : « color-contrast » seul ne dit pas où.
+  const detail = async (v: (typeof graves)[number]): Promise<string> => {
+    const nœuds = await Promise.all(
+      v.nodes.map(async (n) => {
+        const dessus = await page
+          .evaluate(
+            (sel) => {
+              const e = document.querySelector(sel);
+              if (!e) return "";
+              const r = e.getBoundingClientRect();
+              return document
+                .elementsFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+                .slice(0, 3)
+                .map((x) => `${x.tagName.toLowerCase()}.${String(x.className).slice(0, 30)}`)
+                .join(" > ");
+            },
+            String(n.target[n.target.length - 1]),
+          )
+          .catch(() => "");
+        return `${n.target.join(" ")} : ${n.any[0]?.message ?? ""} [dessus : ${dessus}]`.slice(
+          0,
+          380,
+        );
+      }),
+    );
+    return `${v.id} ${nœuds.join(" | ")}`;
+  };
+  expect(await Promise.all(graves.map(detail))).toEqual([]);
 }
 
 /**
