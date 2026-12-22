@@ -585,13 +585,20 @@
 .p27 .bv-l{display:grid;gap:12px;margin-top:var(--s-5);padding:0;list-style:none}
 .p27 .bv-l li{background:color-mix(in srgb,var(--color-mocha-fg) 10%,transparent);border-radius:16px;padding:16px 20px;font:700 1rem/1.4 var(--font-sans)}
 @media(min-width:900px){.p27 .bv-l{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.p27 .bv-l li{padding:20px 24px}}
-/* Section « Chez vous, partout en France » : moins haute. Avec carte seulement ; .sans-carte ne change pas. */
+/* Section « Chez vous, partout en France » : carte grande à gauche (~64 %), colonne de texte compacte à droite. .sans-carte ne change pas. */
 @media(min-width:1000px){
-.p27 .fr-grid:not(.sans-carte){grid-template-columns:1fr;gap:var(--s-5)}
-.p27 .fr-grid:not(.sans-carte) .fr-tx{order:-1;min-height:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;width:100%;max-width:72rem;margin-inline:auto}
+.p27 .fr-grid:not(.sans-carte){grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:var(--s-6);align-items:center}
+.p27 .fr-grid:not(.sans-carte) .carte-w{width:100%;min-width:0}
+.p27 .fr-grid:not(.sans-carte) .carte-w figure{max-width:none}
+.p27 .fr-grid:not(.sans-carte) .carte-w figure .relative.mx-auto{max-width:none}
+.p27 .fr-grid:not(.sans-carte) .carte-w ul[aria-label="Régions"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%}
+.p27 .fr-grid:not(.sans-carte) .fr-tx{min-height:0;align-self:center}
+.p27 .fr-grid:not(.sans-carte) .fr-tx h2{font-size:clamp(1.5rem,2.2vw,2rem);line-height:1.2}
 .p27 .fr-grid:not(.sans-carte) .fr-tx h2 br{display:none}
-.p27 .fr-grid:not(.sans-carte) .regs-d{display:none}
-.p27 .fr-grid:not(.sans-carte) .carte-w{width:100%}
-.p27 .fr-grid:not(.sans-carte) .carte-w figure svg.block.w-full{max-width:400px;margin-inline:auto}}
+.p27 .fr-grid:not(.sans-carte) .regs-d{margin-top:var(--s-3)}
+.p27 .fr-grid:not(.sans-carte) .regs-d summary{font-size:0.875rem}
+.p27 .fr-grid:not(.sans-carte) .regs{columns:1;margin-top:var(--s-2)}
+.p27 .fr-grid:not(.sans-carte) .regs a{font-size:0.9375rem;min-height:44px}
+.p27 .fr-grid:not(.sans-carte) .lien-fl{margin-top:var(--s-3);font-size:0.9375rem}}
 /* Mobile : version allégée, sans les pastilles de régions de la carte (la liste repliée « Les régions » reste). */
 @media(max-width:999px){.p27 .fr-grid:not(.sans-carte) .carte-w ul[aria-label="Régions"]{display:none}}

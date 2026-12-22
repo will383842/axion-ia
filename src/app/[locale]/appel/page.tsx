@@ -597,7 +597,7 @@ function Calendrier({
                 <div className="ring-paper relative h-14 w-14 shrink-0 overflow-hidden rounded-full ring-2">
                   <Image
                     src="/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg"
-                    alt="Consultant IA Axion-IA.com"
+                    alt="Williams Jullin, fondateur d'Axion-IA.com, en veste beige et chemise blanche, devant un feuillage vert"
                     fill
                     sizes="56px"
                     className="object-cover"

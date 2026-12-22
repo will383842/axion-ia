@@ -428,3 +428,31 @@ export function AppelFinal2027({
     </Section>
   );
 }
+
+/**
+ * État vide d'une liste d'articles : un encart posé, un titre, une phrase et une sortie vers le blog.
+ * Jamais un paragraphe nu. `role="status"` n'est pas posé : le contenu est statique, pas une annonce.
+ */
+export function EtatVide({
+  titre,
+  texte,
+  lien = true,
+}: {
+  titre: string;
+  texte: string;
+  lien?: boolean;
+}) {
+  return (
+    <div className="bl-vide">
+      <p className="bl-vide-t">{titre}</p>
+      <p className="bl-vide-p">{texte}</p>
+      {lien ? (
+        <p className="bl-plus">
+          <Link className="bl-lien" href="/fr/blog" prefetch={false}>
+            <Fleche /> Voir tous les articles du blog
+          </Link>
+        </p>
+      ) : null}
+    </div>
+  );
+}

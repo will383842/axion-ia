@@ -14,7 +14,7 @@ import {
   factCheckClaudeActif,
   factCheckClaudePasse,
 } from "../fact-check/fact-check-claude-drapeau";
-import { texteVerifie, verifierPorteSansTolerance } from "../plan-365/publication-auto";
+import { texteVerifie, verifierPorteSansCritereTolere } from "../plan-365/publication-auto";
 import type { IssuePointFinal } from "../porte-qualite/point-final";
 
 const TYPES_ARTICLE: ReadonlySet<string> = new Set([
@@ -39,5 +39,5 @@ export function doubleConditionArticleVerifiee(args: {
   if (!factCheckClaudeActif(args.contentType, args.env)) return false;
   if (!factCheckClaudePasse(args.output)) return false;
   if (!couvertureFaits(args.output, texteVerifie(args.output)).couvert) return false;
-  return verifierPorteSansTolerance(args.porte).autorise;
+  return verifierPorteSansCritereTolere(args.porte).autorise;
 }

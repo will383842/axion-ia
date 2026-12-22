@@ -284,7 +284,7 @@ export async function traiterFicheDepartement(
       // libre si l'appel a pu partir.
       if (!solde) {
         try {
-          await solderCoupure(reservation.id, reservation.reserveUsd);
+          await solderCoupure(reservation.id, reservation.reserveUsd, undefined);
         } catch {
           // Rien de plus à tenter : la réservation reste au maximum, ce qui est le côté prudent.
         }

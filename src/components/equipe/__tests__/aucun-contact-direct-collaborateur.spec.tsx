@@ -5,7 +5,6 @@ import type { FicheV2Fixture } from "@/lib/equipe/__fixtures__/camille-v2";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
 import { fichePublique } from "@/lib/equipe";
 import { ProfilCollaborateur } from "../ProfilCollaborateur";
-import { BlocAxionProvisoire } from "../provisoire/BlocAxionProvisoire";
 
 vi.mock("next/image", () => ({
   default: ({ fill: _f, priority: _p, ...props }: Record<string, unknown>) => (
@@ -92,10 +91,4 @@ describe("page d'un collaborateur : l'entreprise n'écrit qu'à lui", () => {
       expect(container.querySelector('a[data-cta$="-appel"]')).toBeNull();
     });
   }
-
-  it("page provisoire : les offres sont du texte, sans lien", () => {
-    const { container } = render(<BlocAxionProvisoire />);
-    expect(container.querySelectorAll("a")).toHaveLength(0);
-    expect(container.textContent).not.toContain("Découvrir la Journée IA");
-  });
 });

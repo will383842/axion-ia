@@ -398,7 +398,7 @@ export async function creerPageProvisoire(
           status: STATUT_PROVISOIRE,
           firstName: prenomAffiche,
           // Champ obligatoire, jamais affiché par le gabarit de la page provisoire.
-          jobTitle: "Collaborateur Axion-IA.com",
+          jobTitle: "Collaborateur d'Axion-IA.com",
           departmentCode: dep,
           citySlug: ville?.slug ?? null,
           locationLabel: afficherVille ? `${commune!.nom} (${dep})` : (nomDep ?? dep),

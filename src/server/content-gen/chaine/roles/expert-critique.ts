@@ -249,7 +249,6 @@ export async function critiquerArticle(
     (q) => (notes[q] ?? NOTE_Q7_DEFAUT) < NOTE_MIN_REFUS,
   );
   const refusDur = (["q1", "q3"] as const).filter((q) => notes[q] < NOTE_MIN_REFUS);
-  let forceCode: CodeRefusExpert | null = null;
   if (FAIRE_SEUL.test(texte)) {
     const idx = decouperSections(e.bodyHtml).sections.findIndex((s) =>
       FAIRE_SEUL.test(sansBalises(s)),
@@ -259,20 +258,18 @@ export async function critiquerArticle(
       probleme: "conseil_faire_seul",
       attendu: `Ne jamais suggérer de faire seul : Axion-IA.com s'occupe de la mise en place (premier pas : ${PREMIER_CONTACT})`,
     });
-    forceCode = "non_actionnable";
   }
 
   let verdict = lu.valeur.verdict;
-  if (verdict === "ok" && (refusDur.length > 0 || corrections.length > 0 || forceCode || q7Basse))
+  if (verdict === "ok" && (refusDur.length > 0 || corrections.length > 0 || q7Basse))
     verdict = "reecrire";
   // q7 basse seule : on réécrit, on n'abandonne jamais l'article pour elle.
-  if (verdict === "abandonner" && q7Basse && faibles.length === 1 && forceCode === null)
-    verdict = "reecrire";
+  if (verdict === "abandonner" && q7Basse && faibles.length === 1) verdict = "reecrire";
   if (verdict === "ok") {
     return { verdict: "ok", notes, corrections: [], codeRefus: null };
   }
 
-  const q7Seule = q7Basse && faibles.length === 1 && forceCode === null && corrections.length === 0;
+  const q7Seule = q7Basse && faibles.length === 1 && corrections.length === 0;
   if (corrections.length === 0) {
     const q = refusDur[0] ?? faibles[0] ?? "q1";
     // q7 seule : correction RÉÉCRIVABLE (la section "global" ferait Abandon("autre") côté orchestrateur).
@@ -301,7 +298,7 @@ export async function critiquerArticle(
   faibles = faibles.length ? faibles : refusDur;
   const plusFaible =
     faibles.sort((a, b) => (notes[a] ?? NOTE_Q7_DEFAUT) - (notes[b] ?? NOTE_Q7_DEFAUT))[0] ?? "q1";
-  const codeRefus = forceCode ?? CODE_PAR_QUESTION[plusFaible];
+  const codeRefus = CODE_PAR_QUESTION[plusFaible];
   return {
     verdict,
     notes,

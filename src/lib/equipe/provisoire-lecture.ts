@@ -154,17 +154,31 @@ export async function lireFicheProvisoire(
 export async function listPointsProvisoires(
   maintenant: Date = new Date(),
 ): Promise<PointCarteMembre[]> {
+  return (await provisoiresVisibles(maintenant, true)).map((v) => v.point);
+}
+
+/**
+ * Pages génériques visibles (liste « Les collaborateurs », plan du site) : seulement si `equipe.page_provisoire`
+ * est allumé. Même règle de visibilité que la page et que la carte, mais sans exiger `provisoire_sur_carte`.
+ */
+export async function listFichesProvisoires(
+  maintenant: Date = new Date(),
+): Promise<FicheProvisoirePublique[]> {
+  return (await provisoiresVisibles(maintenant, false)).map((v) => v.fiche);
+}
+
+async function provisoiresVisibles(
+  maintenant: Date,
+  surCarte: boolean,
+): Promise<Array<{ point: PointCarteMembre; fiche: FicheProvisoirePublique }>> {
   if (isStubDatabase()) return [];
   try {
-    if (
-      !(await interrupteurEquipeActif(CLES_EQUIPE.pageProvisoire)) ||
-      !(await interrupteurEquipeActif(CLES_EQUIPE.provisoireSurCarte))
-    )
-      return [];
+    if (!(await interrupteurEquipeActif(CLES_EQUIPE.pageProvisoire))) return [];
+    if (surCarte && !(await interrupteurEquipeActif(CLES_EQUIPE.provisoireSurCarte))) return [];
     const l = await prisma.teamMember.findMany({
       where: {
         category: "apporteur",
-        showOnMap: true,
+        ...(surCarte ? { showOnMap: true } : {}),
         provisoireEnLigneAt: { not: null },
         status: { in: [...STATUTS_PARCOURS_PROVISOIRE] },
         erasureRequestedAt: null,
@@ -191,6 +205,7 @@ export async function listPointsProvisoires(
     });
     if (l.length === 0) return [];
     const ids = l.map((m) => m.apporteurReseauId!);
+    const datesSigne = new Map<string, Date | null>();
     const signes = new Map(
       (
         await prisma.apporteurReseau.findMany({
@@ -207,9 +222,12 @@ export async function listPointsProvisoires(
               { siren: { not: "" } },
             ],
           },
-          select: { id: true, resilieAt: true },
+          select: { id: true, resilieAt: true, signeParSocieteAt: true },
         })
-      ).map((a) => [a.id, a.resilieAt] as const),
+      ).map((a) => {
+        datesSigne.set(a.id, a.signeParSocieteAt);
+        return [a.id, a.resilieAt] as const;
+      }),
     );
     const accords = new Map(
       (
@@ -248,7 +266,7 @@ export async function listPointsProvisoires(
         const ville = m.afficherVille && accord?.afficherVille === true;
         // Ville cochée dans « Ma page » mais pas dans l'accord : libellé et coordonnées de la ville écartés.
         const villeEcartee = m.afficherVille && !ville;
-        return {
+        const point: PointCarteMembre = {
           slug: m.slug,
           firstName: prenomAvecMajuscule(m.firstName),
           category: m.category,
@@ -259,6 +277,15 @@ export async function listPointsProvisoires(
           latitude: villeEcartee ? null : m.latitude,
           longitude: villeEcartee ? null : m.longitude,
         };
+        const fiche: FicheProvisoirePublique = {
+          slug: m.slug,
+          prenom: point.firstName,
+          departementCode: point.departmentCode ?? m.departmentCode!,
+          ville: ville ? nomDeLaVille(m.locationLabel) : null,
+          signeAt: datesSigne.get(m.apporteurReseauId!)!,
+          provisoireEnLigneAt: m.provisoireEnLigneAt!,
+        };
+        return { point, fiche };
       });
   } catch (e) {
     if (estTableAbsente(e)) return [];

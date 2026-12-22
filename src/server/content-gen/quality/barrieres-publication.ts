@@ -125,7 +125,40 @@ export function compterH2(html: string): number {
   return (html.match(/<h2\b/gi) ?? []).length;
 }
 
-/** Liste les barrières franchies ; tableau vide = rien à signaler. */
+/**
+ * C44 lot 2 : barrières de FORME. Elles préviennent (journal, notes) mais ne retiennent jamais un
+ * article. Toute autre barrière reste bloquante : sortie tronquée, section indisponible, soft-404, aucun
+ * fait de base, porte qualité, fidélité aux fiches, fact-check Claude (FOND (c)), Journée IA (politique
+ * du propriétaire), équipe éditoriale.
+ */
+export const CODES_BARRIERE_AVERTISSEMENT: ReadonlySet<CodeBarriere> = new Set<CodeBarriere>([
+  "moins-de-850-mots",
+  "h2-hors-plan",
+  "accroche-trop-proche",
+  "lisibilite-v2",
+  "image-hero",
+]);
+
+export interface BarrieresSeparees {
+  readonly bloquantes: BarriereRelecture[];
+  readonly avertissements: BarriereRelecture[];
+}
+
+/** Sépare une liste de barrières en bloquantes (FOND) et avertissements (FORME). */
+export function separerBarrieres(liste: ReadonlyArray<BarriereRelecture>): BarrieresSeparees {
+  const bloquantes: BarriereRelecture[] = [];
+  const avertissements: BarriereRelecture[] = [];
+  for (const b of liste)
+    (CODES_BARRIERE_AVERTISSEMENT.has(b.code) ? avertissements : bloquantes).push(b);
+  return { bloquantes, avertissements };
+}
+
+/** Deux listes : `bloquantes` retiennent l'article, `avertissements` sont seulement notés. */
+export function evaluerBarrieres(entree: EntreeBarrieres): BarrieresSeparees {
+  return separerBarrieres(evaluerBarrieresRelecture(entree));
+}
+
+/** Liste TOUTES les barrières franchies (bloquantes et avertissements) ; vide = rien à signaler. */
 export function evaluerBarrieresRelecture(entree: EntreeBarrieres): BarriereRelecture[] {
   const { contentType, output, corpus } = entree;
   const html = output.bodyHtml ?? "";

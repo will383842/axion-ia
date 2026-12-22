@@ -7,6 +7,7 @@
  *  - ALLUMÉ : gabarit collaborateur (données de Williams), un seul `@graph` (Person, ProfilePage, Organization,
  *    BreadcrumbList, FAQPage), titre et description v8.
  */
+import { PhotosFondateurDeLaFiche } from "@/components/equipe/PhotosFondateurIndexables";
 import type { ReactNode } from "react";
 import { prerenderToNodeStream } from "react-dom/static";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -117,6 +118,7 @@ function rendreAvantLeLot(): Promise<string> {
       <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={estIndexable(fiche)} />
       <TransparenceIaAuteur />
       <InfographiesDeLaPage chemin="/fr/equipe/williams" locale="fr" />
+      <PhotosFondateurDeLaFiche />
     </>,
   );
 }
