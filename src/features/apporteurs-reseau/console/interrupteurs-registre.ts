@@ -84,7 +84,7 @@ export const THEME_EQUIPE: Readonly<Record<CleEquipe, ThemeEquipe>> = {
   [C.pageProvisoire]: "provisoire",
   [C.fichesDepartement]: "provisoire",
   [C.fichesDepartementAffichage]: "provisoire",
-  [C.pagesGeneriquesIndexees]: "provisoire",
+  [C.pagesGeneriquesRetirees]: "provisoire",
   [C.provisoireSurCarte]: "provisoire",
   [C.informerCollaborateur]: "demandes",
   [C.relancesEntreprise]: "demandes",

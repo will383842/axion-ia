@@ -279,7 +279,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       ...meta,
       title: { absolute: contenu.titreSeo },
-      // Interrupteur « Pages génériques dans Google » éteint : visible sur le site, hors des moteurs.
+      // Coupe-circuit « Retirer les pages génériques de Google » allumé : visible sur le site, hors des moteurs.
       robots: (await generiquesIndexables())
         ? { index: true, follow: true }
         : { index: false, follow: true },

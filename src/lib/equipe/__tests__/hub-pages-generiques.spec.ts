@@ -11,19 +11,19 @@ const alix = {
 };
 
 describe("liste « Les collaborateurs » : pages génériques", () => {
-  it("interrupteur allumé : la page générique est dans les sections ET dans l'ItemList", () => {
+  it("coupe-circuit éteint : la page générique est dans les sections ET dans l'ItemList", () => {
     const hub = construireHubEquipe([], [], false, new Map(), [alix], true);
     const fiches = hub.sections.flatMap((s) => s.fiches);
     expect(fiches.some((f) => f.slug === "alix" && f.categorie === "apporteur")).toBe(true);
     expect(hub.indexables.some((i) => i.slug === "alix")).toBe(true);
   });
-  it("interrupteur éteint : dans les sections, absente de l'ItemList", () => {
+  it("coupe-circuit actionné : dans les sections, absente de l'ItemList", () => {
     const hub = construireHubEquipe([], [], false, new Map(), [alix], false);
     expect(hub.sections.flatMap((s) => s.fiches).some((f) => f.slug === "alix")).toBe(true);
     expect(hub.indexables.some((i) => i.slug === "alix")).toBe(false);
-    // Valeur par défaut = éteint.
+    // Valeur par défaut = indexée (le coupe-circuit seul la retire).
     const defaut = construireHubEquipe([], [], false, new Map(), [alix]);
-    expect(defaut.indexables.some((i) => i.slug === "alix")).toBe(false);
+    expect(defaut.indexables.some((i) => i.slug === "alix")).toBe(true);
     expect(defaut.total).toBe(hub.total);
   });
   it("sans page générique : rien ne change", () => {

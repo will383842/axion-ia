@@ -69,7 +69,7 @@ describe("generateMetadata : page générique", () => {
     expect(String(m.description)).not.toMatch(/provisoire|apporteur/i);
     expect(JSON.stringify(m.openGraph ?? {})).not.toMatch(/api\/og\/equipe/);
   });
-  it("interrupteur « Pages génériques dans Google » éteint : noindex, follow ; le reste de la métadonnée est identique", async () => {
+  it("coupe-circuit « Retirer les pages génériques de Google » actionné : noindex, follow ; le reste de la métadonnée est identique", async () => {
     resoudre.mockResolvedValue(PROVISOIRE);
     const allume = await generateMetadata({ params: params("marie-isere") });
     indexables.mockResolvedValue(false);

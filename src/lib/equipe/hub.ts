@@ -99,8 +99,8 @@ export function construireHubEquipe(
   roles: ReadonlyMap<string, RoleOuvert> = new Map(),
   provisoires: ReadonlyArray<FicheProvisoirePublique> = [],
   // Interrupteur « Pages génériques dans Google » : il ne commande que l'ItemList, jamais la liste visible.
-  // Éteint par défaut (comme en cas de panne de lecture).
-  generiquesIndexables: boolean = false,
+  // Allumé par défaut (comme en cas de panne de lecture) : seul le coupe-circuit l'éteint.
+  generiquesIndexables: boolean = true,
 ): HubEquipe {
   const statiques = fichesStatiques();
   const deLaBase: Array<{ fiche: FichePublique; indexable: boolean }> = [];

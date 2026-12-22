@@ -34,10 +34,10 @@ export async function GET(): Promise<Response> {
     return reponseSitemap503();
   }
 
-  // Pages génériques (interrupteurs `equipe.page_provisoire` ou `equipe.pages_generiques_indexees` éteints : aucune), à la suite des pages complètes.
+  // Pages génériques (interrupteurs `equipe.page_provisoire` ou `equipe.pages_generiques_retirees` allumé : aucune), à la suite des pages complètes.
   // Lecture isolée : une erreur ici ne retire pas le reste du plan du site.
   try {
-    // Interrupteur « Pages génériques dans Google » éteint : visibles sur le site, hors du plan.
+    // Coupe-circuit « Retirer les pages génériques de Google » allumé : visibles sur le site, hors du plan.
     provisoires = (await generiquesIndexables()) ? await listFichesProvisoires() : [];
   } catch {
     provisoires = [];

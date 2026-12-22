@@ -168,15 +168,16 @@ export async function listFichesProvisoires(
 }
 
 /**
- * Les pages génériques vont-elles dans les moteurs de recherche ? Lit `equipe.pages_generiques_indexees`, sans
- * cache. Éteint (ou lecture impossible) : noindex, hors plan du site `equipe.xml` et hors ItemList du département.
+ * Les pages génériques vont-elles dans les moteurs de recherche ? Oui par défaut. Lit le coupe-circuit
+ * `equipe.pages_generiques_retirees`, sans cache : seul lui, allumé, retire les pages (noindex, hors plan du site
+ * `equipe.xml`, hors ItemList). Absent ou lecture impossible : indexées, comme sur main.
  * La liste Équipe et la carte n'en dépendent PAS (seulement de `equipe.page_provisoire`).
  */
 export async function generiquesIndexables(): Promise<boolean> {
   try {
-    return await interrupteurEquipeActif(CLES_EQUIPE.pagesGeneriquesIndexees);
+    return !(await interrupteurEquipeActif(CLES_EQUIPE.pagesGeneriquesRetirees));
   } catch {
-    return false;
+    return true;
   }
 }
 

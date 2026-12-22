@@ -30,7 +30,7 @@ describe("plan du site équipe : pages génériques", () => {
     expect(xml).toContain(`<loc>${SITE_URL}/fr/equipe/alix</loc>`);
     expect(xml).toContain("<lastmod>2026-12-01T10:00:00.000Z</lastmod>");
   });
-  it("interrupteur « Pages génériques dans Google » éteint : hors du plan, le reste est servi", async () => {
+  it("coupe-circuit « Retirer les pages génériques de Google » actionné : hors du plan, le reste est servi", async () => {
     lecture.indexables.mockResolvedValueOnce(false);
     lecture.liste.mockResolvedValue([
       {

@@ -52,7 +52,7 @@ export function pointProvisoireEncoreValide(
  * Pages génériques visibles d'un département, pour l'ItemList de sa page (LOCAL-4, 4.6). Les fiches viennent de
  * `listFichesProvisoires` : la MÊME lecture que le plan du site et la liste de la page Équipe, donc la même
  * règle de visibilité (`etatPublic`, interrupteur `equipe.page_provisoire`). Une page visible est indexable si
- * `equipe.pages_generiques_indexees` est allumé (voir `lireGeneriquesDuDepartement`), fiche locale ou non. Prénom seul, tri stable.
+ * le coupe-circuit `equipe.pages_generiques_retirees` n'est pas allumé (voir `lireGeneriquesDuDepartement`), fiche locale ou non. Prénom seul, tri stable.
  */
 export function generiquesDuDepartement(
   fiches: ReadonlyArray<Pick<FicheProvisoirePublique, "slug" | "prenom" | "departementCode">>,

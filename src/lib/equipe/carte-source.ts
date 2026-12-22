@@ -179,7 +179,7 @@ export async function lireProvisoiresDuDepartement(
 /**
  * Pages génériques visibles d'un département (ItemList de sa page). Même lecture que le plan du site et la liste
  * de la page Équipe (`listFichesProvisoires`) : pas de seconde règle de visibilité, et pas besoin que la carte soit
- * allumée. Interrupteur `equipe.pages_generiques_indexees` éteint : `[]` (hors des moteurs). Panne : `[]` (le JSON-LD garde ses collaborateurs, la page reste servie).
+ * allumée. Coupe-circuit `equipe.pages_generiques_retirees` allumé : `[]` (hors des moteurs). Panne : `[]` (le JSON-LD garde ses collaborateurs, la page reste servie).
  */
 export async function lireGeneriquesDuDepartement(
   code: string,
