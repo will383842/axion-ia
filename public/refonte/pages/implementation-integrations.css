@@ -1,0 +1,280 @@
+/*
+ * `/implementation/integrations` v2027 : les fils qui relient. Faisceau de câbles du héros, trajet d'un message sur
+ * bande sombre, étapes en frise sur sable. Sous `.p27`, jetons seulement (aucun hex, aucun rgba).
+ */
+.p27 .ig-fils {
+  position: relative;
+  width: min(100%, 330px);
+  margin: 0 auto;
+  aspect-ratio: 5 / 4;
+}
+.p27 .ig-fils > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.p27 .ig-flux {
+  stroke-dasharray: 2 22;
+  animation: ig-coule 2.4s linear infinite;
+}
+@keyframes ig-coule {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+.p27 .ig-n,
+.p27 .ig-c {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.p27 .ig-n {
+  width: 19%;
+  aspect-ratio: 1;
+  border: 3px solid var(--color-mocha);
+  background: var(--color-paper);
+  color: var(--color-mocha);
+  box-shadow: 0 14px 24px -18px var(--color-mocha);
+  --ac: var(--color-terracotta);
+}
+.p27 .ig-n svg {
+  width: 52%;
+  height: 52%;
+}
+.p27 .ig-fils .ac,
+.p27 .ig-trajet .ac,
+.p27 .ig-ex .ac {
+  fill: var(--ac, var(--color-pep-safran));
+}
+.p27 .ig-n1 {
+  left: 14%;
+  top: 17.5%;
+}
+.p27 .ig-n2 {
+  left: 86%;
+  top: 17.5%;
+  background: var(--color-pep-jaune-clair);
+}
+.p27 .ig-n3 {
+  left: 14%;
+  top: 82.5%;
+  background: var(--color-pep-peche);
+}
+.p27 .ig-n4 {
+  left: 86%;
+  top: 82.5%;
+}
+.p27 .ig-c {
+  left: 50%;
+  top: 50%;
+  width: 30%;
+  aspect-ratio: 1;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  box-shadow:
+    0 0 0 10px color-mix(in srgb, var(--color-terracotta) 18%, transparent),
+    0 24px 40px -24px var(--color-mocha);
+  --ac: var(--color-pep-safran);
+}
+.p27 .ig-c svg {
+  width: 50%;
+  height: 50%;
+}
+.p27 .ig-t {
+  position: absolute;
+  left: 50%;
+  padding: 0.3rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.p27 .ig-t1 {
+  top: 2%;
+  transform: translateX(-50%) rotate(-3deg);
+}
+.p27 .ig-t2 {
+  bottom: 1%;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  transform: translateX(-50%) rotate(2deg);
+}
+@media (max-width: 899px) {
+  .p27 .ig-t1 {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .ig-fils {
+    width: min(100%, 540px);
+  }
+  .p27 .ig-t {
+    padding: 0.5rem 1.1rem;
+    font-size: 1.125rem;
+  }
+}
+
+/* Bento : la grande carte porte un câble en filigrane */
+@media (min-width: 900px) {
+  .p27 .ig-bento .imp-carte:first-child {
+    overflow: hidden;
+    background:
+      radial-gradient(
+        circle at 85% 12%,
+        var(--color-terracotta-deep) 0 22%,
+        transparent 22.5%
+      ),
+      var(--color-terracotta);
+  }
+  .p27 .ig-bento .imp-carte:nth-child(2) {
+    transform: rotate(1.2deg);
+  }
+  .p27 .ig-bento .imp-carte:nth-child(3) {
+    border-color: transparent;
+    background: var(--color-pep-jaune-clair);
+    transform: rotate(-1deg) translateX(-18px);
+  }
+  .p27 .ig-bento .imp-carte:nth-child(3) .imp-carte-p,
+  .p27 .ig-bento .imp-carte:nth-child(3) .imp-carte-q {
+    background: var(--color-paper);
+  }
+  .p27 .ig-bento .imp-carte:nth-child(3) p {
+    color: var(--color-fg);
+  }
+}
+
+/* Bande sombre : le trajet d'un message, puis l'exemple */
+.p27 .ig-scene-g {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .ig-trajet {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.p27 .ig-trajet li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding-block: 14px;
+}
+.p27 .ig-trajet li + li::before {
+  content: "";
+  position: absolute;
+  left: 26px;
+  top: -14px;
+  height: 28px;
+  border-left: 6px solid var(--color-pep-safran);
+  border-radius: 3px;
+}
+.p27 .ig-trajet span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--color-mocha-fg);
+  color: var(--color-mocha);
+  --ac: var(--color-terracotta);
+}
+.p27 .ig-trajet li:nth-child(2) span {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  --ac: var(--color-pep-safran);
+}
+.p27 .ig-trajet svg {
+  width: 30px;
+  height: 30px;
+}
+.p27 .ig-ex {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: var(--s-4) var(--s-3) var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  transform: rotate(1.2deg);
+}
+.p27 .ig-ex .imp-ex {
+  position: absolute;
+  top: -16px;
+  left: var(--s-3);
+  transform: rotate(-3deg);
+}
+.p27 .ig-ex p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.p27 .ig-ex b {
+  display: block;
+  font-weight: 800;
+}
+.p27 .ig-ex-q {
+  padding: 0.8rem 1rem;
+  border-radius: 18px;
+  background: var(--color-sand);
+}
+.p27 .ig-ex-q b {
+  color: var(--color-terracotta-deep);
+}
+.p27 .ig-ex-r {
+  padding: 0.8rem 1rem;
+  border-left: 6px solid var(--color-pep-safran);
+  border-radius: 6px 18px 18px 6px;
+  background: var(--color-terracotta-soft);
+}
+.p27 .ig-ex-e {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 800;
+  color: var(--color-pep-vert);
+}
+.p27 .ig-ex-e svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  --ac: var(--color-pep-vert-light);
+}
+@media (min-width: 900px) {
+  .p27 .ig-scene-g {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: var(--s-8);
+  }
+  .p27 .ig-trajet {
+    font-size: 1.5rem;
+  }
+  .p27 .ig-trajet li:nth-child(2) {
+    margin-left: 0;
+  }
+  .p27 .ig-ex {
+    padding: var(--s-6) var(--s-4) var(--s-4);
+  }
+  .p27 .ig-ex p {
+    font-size: 1.125rem;
+  }
+}
+
+/* Étapes : frise sur sable */
+.p27 #etapes {
+  --imp-fond: var(--color-sand);
+}

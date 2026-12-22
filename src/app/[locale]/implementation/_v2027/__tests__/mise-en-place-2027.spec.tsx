@@ -257,7 +257,7 @@ describe("interrupteur câblé dans les deux pages", () => {
     [
       "src/app/[locale]/implementation/par-fonction/[slug]/page.tsx",
       "mise-en-place-fonction",
-      "../../_v2027/CorpsFonction",
+      "./_v2027/Corps",
     ],
   ];
   for (const [fichier, cle, corps] of cas) {

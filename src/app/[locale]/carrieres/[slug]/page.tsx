@@ -64,6 +64,11 @@ import { prefixerLiensInternes } from "@/lib/content/liens-internes";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
 import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
 import { marqueInsecable } from "@/components/ui/marque-insecable";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import type { PageRefonte } from "@/lib/refonte/pages";
+
+/** Clé proposée, absente de `pages.ts` (réservé) : sans elle, la version 2027 ne se voit qu'en aperçu admin. Même valeur que dans `_v2027/cles.ts`. */
+const CLE_OFFRE = "carriere-offre" as PageRefonte;
 
 export const revalidate = 3600;
 
@@ -151,10 +156,11 @@ export async function generateMetadata({
           },
         }
       : base;
-  if (!isJobOfferIndexable(offer)) {
-    return { ...withOg, robots: { index: false, follow: true } };
-  }
-  return withOg;
+  const meta: Metadata = isJobOfferIndexable(offer)
+    ? withOg
+    : { ...withOg, robots: { index: false, follow: true } };
+  // Refonte 2027 : mêmes balises ; en aperçu admin (clé pas encore « nouvelle »), `noindex, nofollow`.
+  return (await pageNouvelle(CLE_OFFRE, locale)) ? avecApercu(CLE_OFFRE, meta) : meta;
 }
 
 export default async function JobOfferDetailPage({
@@ -288,6 +294,50 @@ export default async function JobOfferDetailPage({
       },
     },
   });
+
+  // Refonte 2027 : nouveau corps (présentation seule) derrière la clé « carriere-offre ». Toutes les données sont
+  // celles calculées ci-dessus, passées telles quelles ; l'ancien code suit, inchangé.
+  if (await pageNouvelle(CLE_OFFRE, locale)) {
+    const { CorpsOffre2027 } = await import("./_v2027/Corps");
+    return (
+      <CorpsOffre2027
+        d={{
+          offre: offer,
+          titre: title,
+          resume: summary,
+          corpsHtml: bodyHtml,
+          faits: heroFacts,
+          etat: vivier ? "Recrutement permanent" : "Poste ouvert",
+          lieu:
+            jobCities.length > 0
+              ? `France entière${offer.city ? ` · basé à ${offer.city}` : ""}`
+              : `${WORKMODE_LABELS[offer.workMode]?.fr ?? ""}${offer.city ? ` · ${offer.city}` : ""}`,
+          paysEligibles: eligibleCountries.map((c) => applicantCountryLabel(c, true)),
+          mentionDate,
+          mentionVivier: !isClosed && vivier ? RECRUTEMENT_REGULIER.fr : null,
+          cloturee: isClosed,
+          pourvue: Boolean(offer.filledAt),
+          lienPostuler: applyHref,
+          avantages: perks
+            .map((p) => p.labelFr ?? p.labelEn)
+            .filter((l): l is string => Boolean(l)),
+          villes: jobCities,
+          etapes: intervenant
+            ? etapesIntervenant({ freelance: formateurFreelance }).map((e) => e.fr)
+            : null,
+          titreEtapes: TITRE_ETAPES_INTERVENANT.fr,
+          faq: formateurFreelance
+            ? buildOfferFaqFreelance(offer, true)
+            : buildOfferFaq(offer, title, true, { intervenant }),
+          suggerees: suggested,
+          encadreIndependant: montreEncadreFreelance
+            ? { lien: `/carrieres/${SLUG_OFFRE_FORMATEUR_FREELANCE}`, tarif: tarifFreelance }
+            : null,
+          jsonLd: [jobPosting, webPage],
+        }}
+      />
+    );
+  }
 
   return (
     <>

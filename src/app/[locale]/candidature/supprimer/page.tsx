@@ -31,6 +31,11 @@ import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
 import { lireDemandeEffacement } from "@/server/careers/effacement-par-le-candidat";
 import { supprimerMaCandidature } from "./actions";
+import { pageNouvelle } from "@/lib/refonte/choix";
+import type { PageRefonte } from "@/lib/refonte/pages";
+
+/** Clé proposée, absente de `pages.ts` (réservé) : sans elle, la version 2027 ne se voit qu'en aperçu admin. Même valeur que dans `_v2027/cles.ts`. */
+const CLE_SUPPRIMER = "candidature-supprimer" as PageRefonte;
 
 export const dynamic = "force-dynamic";
 
@@ -63,6 +68,87 @@ export default async function SupprimerCandidaturePage({ params, searchParams }:
   const jeton = typeof sp["token"] === "string" ? sp["token"] : "";
   const fait = sp["fait"] === "1";
   const quota = sp["echec"] === "quota";
+
+  // Refonte 2027 : nouvelle présentation derrière la clé « candidature-supprimer ». Même lecture du jeton, mêmes
+  // quatre états, mêmes messages, même formulaire POSTé vers `supprimerMaCandidature` ; rien n'est effacé à l'affichage.
+  if (await pageNouvelle(CLE_SUPPRIMER, locale)) {
+    const { CorpsSupprimerCandidature2027 } = await import("./_v2027/Corps");
+    if (fait) {
+      return (
+        <CorpsSupprimerCandidature2027
+          etat="vide"
+          titre={{ avant: "C’est ", accent: "supprimé" }}
+          appui="Votre candidature a été supprimée."
+          message="Votre dossier de candidature est effacé."
+          detail="Votre CV, vos documents et l’historique de nos échanges ont été supprimés. Vous n’avez rien d’autre à faire."
+          retour
+        />
+      );
+    }
+    const lu = await lireDemandeEffacement(jeton);
+    if (lu.etat === "neutre") {
+      return (
+        <CorpsSupprimerCandidature2027
+          etat="inconnu"
+          titre={{ avant: "Votre ", accent: "demande" }}
+          appui="Nous ne pouvons pas traiter ce lien."
+          message="Ce lien n’est pas ou plus utilisable."
+          detail="Il a peut-être été tronqué par votre messagerie, ou la demande a déjà été traitée."
+          retour
+        >
+          <p>
+            Si vous souhaitez que nous supprimions votre candidature, écrivez-nous à{" "}
+            <a href={`mailto:${CONTACT}`}>{CONTACT}</a> : nous traiterons votre demande.
+          </p>
+        </CorpsSupprimerCandidature2027>
+      );
+    }
+    if (lu.etat === "recrute") {
+      return (
+        <CorpsSupprimerCandidature2027
+          etat="ferme"
+          titre={{ avant: "Votre ", accent: "dossier" }}
+          appui="Cette demande se traite avec nous directement."
+          message="Ce dossier ne peut pas être supprimé depuis ce lien."
+          detail="Il fait partie de votre dossier du personnel."
+          retour
+        >
+          <p>
+            Écrivez-nous à <a href={`mailto:${CONTACT}`}>{CONTACT}</a> : nous verrons ensemble ce
+            qui peut être effacé.
+          </p>
+        </CorpsSupprimerCandidature2027>
+      );
+    }
+    return (
+      <CorpsSupprimerCandidature2027
+        etat="plein"
+        titre={{ avant: "Supprimer votre ", accent: "candidature" }}
+        appui="Rien n’est encore supprimé. Vérifiez le poste, puis confirmez."
+        poste={lu.poste}
+        alerte={
+          quota ? (
+            <>
+              Trop de demandes ont été envoyées depuis votre connexion. Réessayez dans une heure, ou
+              écrivez-nous à <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+            </>
+          ) : undefined
+        }
+        formulaire={
+          <form action={supprimerMaCandidature}>
+            <input type="hidden" name="token" value={jeton} />
+            <button
+              type="submit"
+              data-cta="candidature_supprimer_confirmer"
+              className="p27-btn csu-btn"
+            >
+              Supprimer définitivement ma candidature
+            </button>
+          </form>
+        }
+      />
+    );
+  }
 
   if (fait) {
     return (
