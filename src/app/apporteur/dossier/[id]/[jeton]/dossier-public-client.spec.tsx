@@ -325,7 +325,9 @@ describe("après la signature : « Et ensuite ? » et le lien « Mes documents �
   });
 
   it("le surtitre de la coquille est celui de l'espace apporteur", () => {
-    expect(TEXTES.surtitre).toBe("Votre espace apporteur Axion-IA.com");
+    expect(TEXTES.surtitre).toBe("Votre espace apporteur");
+    // L'en-tête affiche « marque · surtitre » : le nom n'y figure qu'une fois.
+    expect(`${TEXTES.marque} · ${TEXTES.surtitre}`.match(/Axion-IA\.com/g)).toHaveLength(1);
   });
 });
 
