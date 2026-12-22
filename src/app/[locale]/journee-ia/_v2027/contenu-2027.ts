@@ -123,8 +123,8 @@ export const PILIERS = [
   {
     id: "p4",
     icone: "j-bouclier",
-    gros: "Kit conformité IA",
-    court: "inclus",
+    gros: "Règles d’usage de l’IA",
+    court: "incluses",
     long: " : registre IA, preuves de formation : il vous aide à être en règle",
     conditions: false,
   },
@@ -158,7 +158,7 @@ export const RECEVEZ = {
     },
     {
       image: "gain-kit",
-      texte: "Le kit conformité IA, inclus : registre IA, preuves de formation",
+      texte: "Les règles d’usage de l’IA, incluses : registre IA, preuves de formation",
     },
   ],
   lignes: [
@@ -307,20 +307,20 @@ export const CONDITIONS = {
   ],
 } as const;
 
-// ── Chez vous, du dirigeant seul au grand groupe ────────────────────────────────────────────────────────────────────
+// ── Chez vous, du dirigeant seul à la PME ────────────────────────────────────────────────────────────────────
 
 export const STRUCTURES = {
-  titre: { avant: "Chez vous, du dirigeant seul au grand ", accent: "groupe" },
-  alt: "Six structures côte à côte, de la boutique d’artisan à la tour de grand groupe.",
+  titre: { avant: "Chez vous, du dirigeant seul à la ", accent: "PME" },
+  alt: "Six structures côte à côte, de la boutique d’artisan à l’administration.",
   ligne1: [
     { nom: "Artisan", exemple: "Bons d’intervention." },
-    { nom: "TPE · PME", exemple: "Rapports mensuels." },
-    { nom: "ETI", exemple: "Veille réglementaire." },
+    { nom: "TPE", exemple: "Rapports mensuels." },
+    { nom: "PME", exemple: "Veille réglementaire." },
   ],
   ligne2: [
     { nom: "Association", exemple: "Subventions." },
     { nom: "Collectivité", exemple: "Arrêtés." },
-    { nom: "Grand groupe", exemple: "Appels d’offres." },
+    { nom: "Administration", exemple: "Appels d’offres." },
   ],
 } as const;
 
