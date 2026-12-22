@@ -201,7 +201,13 @@ function collaborateurs(
   const zoom: PointZoom[] = d.amas
     .filter((a) => a.outreMer === null)
     .flatMap((a) =>
-      a.personnes.map((f) => ({ id: f.slug, x: a.centre.x, y: a.centre.y, lieu: a.libelle })),
+      a.personnes.map((f) => ({
+        id: f.slug,
+        x: a.centre.x,
+        y: a.centre.y,
+        lieu: a.libelle,
+        ancre: a.ancre,
+      })),
     );
   const nbRegions = parRegion.size;
   return {

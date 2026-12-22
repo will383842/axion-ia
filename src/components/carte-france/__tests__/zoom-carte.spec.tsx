@@ -1,8 +1,8 @@
 // Zoom de la carte (CARTE-6) : regroupement, bornes, clavier, repli sans JavaScript. Données FICTIVES.
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import type { FichePublique } from "@/lib/equipe";
 import { HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe/geo";
@@ -14,6 +14,7 @@ import {
   ZOOM_MIN,
   bornerVue,
   libellePastille,
+  pastilleEstLien,
   regrouper,
   viewBoxDe,
   vueSurGroupe,
@@ -100,6 +101,9 @@ describe("clavier et libellés", () => {
     render(
       <div data-cadre-carte="">
         <svg viewBox={`0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`} />
+        {points.map((p) => (
+          <div key={p.id} className="pt" data-point={p.id} />
+        ))}
         <ZoomCarte points={points} />
       </div>,
     );
@@ -158,5 +162,111 @@ describe("repli sans JavaScript", () => {
   it("la liste par région et les liens vers chaque personne restent dans le DOM", () => {
     expect(html).toContain('aria-label="Régions"');
     expect(html).toContain('href="/fr/equipe/ana"');
+  });
+});
+
+describe("CARTE-7 : personne n'est inaccessible", () => {
+  const cinq = ["a", "b", "c", "d", "e"].map((id) => ({
+    ...pt(id, 500, 500, "Ville"),
+    ancre: "ville-x",
+  }));
+  const cadre = (avecPoints: boolean) =>
+    render(
+      <div data-cadre-carte="" tabIndex={-1}>
+        <svg viewBox={`0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`} />
+        {avecPoints ? cinq.map((p) => <div key={p.id} className="pt" data-point={p.id} />) : null}
+        <span className="lyl" />
+        <ZoomCarte points={cinq} />
+      </div>,
+    );
+
+  it("5 personnes d'une même ville : la couronne dépasse le seuil de regroupement, à tout zoom", () => {
+    for (const z of [3, 4, 6]) expect(regrouper(cinq, z, L)).toHaveLength(5);
+  });
+
+  it("à ×1 les 5 sont confondues : la pastille est un lien vers la liste de la ville", () => {
+    cadre(true);
+    const lien = screen.getByRole("link", { name: /5 collaborateurs autour de Ville/ });
+    expect(lien.getAttribute("href")).toBe("#ville-x");
+  });
+
+  it("au zoom maximum, chacune reste atteignable (aucune pastille bouton ne bloque)", () => {
+    const { container } = cadre(true);
+    for (let i = 0; i < 6; i++) fireEvent.click(screen.getByRole("button", { name: "Zoomer" }));
+    expect(regrouper(cinq, ZOOM_MAX, L)).toHaveLength(5);
+    expect(container.querySelectorAll("[data-pastille]")).toHaveLength(0);
+    for (const id of ["a", "b", "c", "d", "e"]) {
+      const el = container.querySelector<HTMLElement>(`[data-point="${id}"]`)!;
+      expect(el.style.display).not.toBe("none");
+    }
+  });
+
+  it("ville sans point serveur (« +N ») : un lien vers la liste reste présent à ×1 et au maximum", () => {
+    cadre(false);
+    expect(
+      screen.getByRole("link", { name: /5 collaborateurs autour de Ville/ }).getAttribute("href"),
+    ).toBe("#ville-x");
+    for (let i = 0; i < 6; i++) fireEvent.click(screen.getByRole("button", { name: "Zoomer" }));
+    expect(
+      screen.getByRole("link", { name: /5 collaborateurs autour de Ville/ }).getAttribute("href"),
+    ).toBe("#ville-x");
+  });
+
+  it("pastilleEstLien : confondus ou zoom maximum", () => {
+    expect(pastilleEstLien([pt("a", 1, 1), pt("b", 1, 1)], 1)).toBe(true);
+    expect(pastilleEstLien([pt("a", 1, 1), pt("b", 90, 90)], 1)).toBe(false);
+    expect(pastilleEstLien([pt("a", 1, 1), pt("b", 90, 90)], ZOOM_MAX)).toBe(true);
+  });
+
+  it("les étiquettes de ville restent visibles à ×1 et se masquent une fois zoomé", () => {
+    const { container } = cadre(true);
+    const lyl = container.querySelector<HTMLElement>(".lyl")!;
+    expect(lyl.style.display).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: "Zoomer" }));
+    expect(lyl.style.display).toBe("none");
+    fireEvent.click(screen.getByRole("button", { name: "Vue d'ensemble" }));
+    expect(lyl.style.display).toBe("");
+  });
+
+  it("la molette est relâchée à la sortie du pointeur ; le pointeur est capturé puis libéré", () => {
+    const { container } = cadre(true);
+    const c = container.firstElementChild as HTMLElement;
+    const capture = vi.fn();
+    (c as unknown as { setPointerCapture: unknown }).setPointerCapture = capture;
+    const roue = () => {
+      const e = new WheelEvent("wheel", { deltaY: -100, cancelable: true, bubbles: true });
+      c.dispatchEvent(e);
+      return e.defaultPrevented;
+    };
+    expect(roue()).toBe(false);
+    fireEvent.pointerDown(c, { pointerId: 1, clientX: 5, clientY: 5 });
+    expect(capture).toHaveBeenCalled();
+    expect(roue()).toBe(true);
+    fireEvent.pointerLeave(c);
+    expect(roue()).toBe(false);
+    fireEvent.pointerDown(c, { pointerId: 1, clientX: 5, clientY: 5 });
+    expect(roue()).toBe(true);
+    fireEvent.blur(c);
+    expect(roue()).toBe(false);
+  });
+
+  it("les flèches déplacent la carte zoomée ; Tab n'est jamais capté", () => {
+    const { container } = cadre(true);
+    const c = container.firstElementChild as HTMLElement;
+    const svg = container.querySelector("svg")!;
+    const fleche = (key: string) => {
+      const e = new KeyboardEvent("keydown", { key, cancelable: true, bubbles: true });
+      act(() => {
+        c.dispatchEvent(e);
+      });
+      return e.defaultPrevented;
+    };
+    expect(fleche("ArrowRight")).toBe(false); // ×1 : la page garde les flèches
+    fireEvent.click(screen.getByRole("button", { name: "Zoomer" }));
+    expect(c.tabIndex).toBe(0);
+    const avant = svg.getAttribute("viewBox");
+    expect(fleche("ArrowLeft")).toBe(true);
+    expect(svg.getAttribute("viewBox")).not.toBe(avant);
+    expect(fleche("Tab")).toBe(false);
   });
 });

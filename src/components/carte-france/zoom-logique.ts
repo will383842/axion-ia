@@ -19,6 +19,8 @@ export interface PointZoom {
   y: number;
   /** Ville ou lieu (pour « 3 collaborateurs autour de Lyon »). */
   lieu: string;
+  /** Ancre de la liste de la ville (`#ancre`) : le lien de repli d'une pastille qui ne peut plus se scinder. */
+  ancre?: string;
 }
 
 /** Vue : centre (repère du tracé) et zoom. */
@@ -111,6 +113,17 @@ export interface Groupe {
   x: number;
   y: number;
   lieu: string;
+  ancre?: string;
+}
+
+/**
+ * Rayon de la couronne (pixels) pour `n` personnes d'une même ville : au moins `RAYON_ECLATEMENT_PX`, et assez
+ * grand pour que deux voisines soient plus éloignées que le seuil de regroupement (sinon elles se regroupent).
+ */
+export function rayonCouronne(n: number): number {
+  if (n < 2) return 0;
+  const voisines = 2 * Math.sin(Math.PI / n);
+  return Math.max(RAYON_ECLATEMENT_PX, Math.ceil((1.25 * DISTANCE_REGROUPEMENT_PX) / voisines));
 }
 
 /**
@@ -135,10 +148,11 @@ export function eclater(
     if (lot.length < 2) return { ...p };
     const rang = lot.indexOf(p);
     const angle = (2 * Math.PI * rang) / lot.length - Math.PI / 2;
+    const rayon = rayonCouronne(lot.length) * unite;
     return {
       ...p,
-      x: p.x + Math.cos(angle) * RAYON_ECLATEMENT_PX * unite,
-      y: p.y + Math.sin(angle) * RAYON_ECLATEMENT_PX * unite,
+      x: p.x + Math.cos(angle) * rayon,
+      y: p.y + Math.sin(angle) * rayon,
     };
   });
 }
@@ -170,7 +184,24 @@ export function regrouper(
     x: g.x,
     y: g.y,
     lieu: g.pts[0]!.lieu,
+    ...(g.pts[0]!.ancre ? { ancre: g.pts[0]!.ancre } : {}),
   }));
+}
+
+/**
+ * Une pastille ne peut plus se scinder quand ses membres sont confondus (même position, pas encore écartés en
+ * couronne) ou que le zoom est au maximum : elle devient alors un lien vers la liste de la ville.
+ */
+export function pastilleEstLien(
+  membres: ReadonlyArray<{ x: number; y: number }>,
+  zoom: number,
+): boolean {
+  if (zoom >= ZOOM_MAX - 0.001) return true;
+  if (zoom >= ZOOM_DETAIL || membres.length < 2) return false;
+  const [m0, ...reste] = membres;
+  return reste.every(
+    (m) => m.x.toFixed(1) === m0!.x.toFixed(1) && m.y.toFixed(1) === m0!.y.toFixed(1),
+  );
 }
 
 /** Annonce d'une pastille : « 3 collaborateurs autour de Lyon ». */

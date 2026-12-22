@@ -1,4 +1,5 @@
 "use client";
+// use-client: zoom, molette, pincement et clavier de la carte (état React et écouteurs du navigateur).
 /**
  * Îlot de zoom de la carte de France : boutons + / − / vue d'ensemble, molette, pincement, déplacement à la main,
  * pastilles de regroupement. Chargé à la demande par `ChargeurZoom` (jamais dans le premier chargement).
@@ -18,6 +19,7 @@ import {
   deplacer,
   enPourCent,
   libellePastille,
+  pastilleEstLien,
   regrouper,
   viewBoxDe,
   visible,
@@ -84,7 +86,38 @@ export default function ZoomCarte({ points }: { points: ReadonlyArray<PointZoom>
     return () => ro.disconnect();
   }, [cadre]);
 
-  const groupes = useMemo(() => regrouper(points, vue.zoom, largeur), [points, vue.zoom, largeur]);
+  // Les personnes sans point dans le DOM serveur (ville au-delà de la couronne : seul un « +N » existe) ne peuvent
+  // pas être « affichées » : elles sont rendues par un lien vers la liste de leur ville, jamais masquées.
+  const [absents, setAbsents] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    const c = cadre();
+    if (!c) return;
+    const lire = () =>
+      setAbsents(
+        new Set(
+          points
+            .filter((p) => !c.querySelector(`[data-point="${CSS.escape(p.id)}"]`))
+            .map((p) => p.id),
+        ),
+      );
+    lire();
+  }, [points, cadre]);
+  const presents = useMemo(() => points.filter((p) => !absents.has(p.id)), [points, absents]);
+  const liensVilles = useMemo(() => {
+    const parAncre = new Map<string, { p: PointZoom; n: number }>();
+    for (const p of points) {
+      if (!absents.has(p.id) || !p.ancre) continue;
+      const e = parAncre.get(p.ancre);
+      if (e) e.n += 1;
+      else parAncre.set(p.ancre, { p, n: 1 });
+    }
+    return [...parAncre].map(([ancre, { p, n }]) => ({ ancre, p, n }));
+  }, [points, absents]);
+
+  const groupes = useMemo(
+    () => regrouper(presents, vue.zoom, largeur),
+    [presents, vue.zoom, largeur],
+  );
 
   // Applique la vue : viewBox du dessin, position des points, masquage des groupes.
   useEffect(() => {
@@ -107,7 +140,7 @@ export default function ZoomCarte({ points }: { points: ReadonlyArray<PointZoom>
       el.style.top = `${pc.top.toFixed(2)}%`;
       el.style.display = visible(pc) ? "" : "none";
     }
-    for (const p of points) {
+    for (const p of presents) {
       if (vus.has(p.id)) continue;
       const el = c.querySelector<HTMLElement>(`[data-point="${CSS.escape(p.id)}"]`);
       if (el) el.style.display = "none";
@@ -124,10 +157,22 @@ export default function ZoomCarte({ points }: { points: ReadonlyArray<PointZoom>
         siege.style.display = visible(pc) ? "" : "none";
       }
     }
+    // Les couronnes, « +N » et liens serveur cèdent la place aux points, pastilles et liens de ville ci-dessous.
     c.querySelectorAll<HTMLElement>(
-      ".couronne, .lyl, .bulle2, .pt[data-role='all']:not([data-siege])",
+      ".couronne, .bulle2, .pt[data-role='all']:not([data-siege])",
     ).forEach((e) => (e.style.display = "none"));
-  }, [vue, groupes, points, cadre]);
+    // Les étiquettes de ville restent visibles à ×1 ; elles ne se masquent qu'une fois zoomé.
+    const zoome = vue.zoom > ZOOM_MIN + 0.001;
+    c.querySelectorAll<HTMLElement>(".lyl").forEach((e) => (e.style.display = zoome ? "none" : ""));
+    // Au clavier, la carte zoomée se déplace aux flèches : elle doit pouvoir recevoir le focus.
+    if (zoome) {
+      c.tabIndex = 0;
+      c.setAttribute("aria-label", "Carte zoomée : les flèches la déplacent");
+    } else {
+      c.removeAttribute("tabindex");
+      c.removeAttribute("aria-label");
+    }
+  }, [vue, groupes, presents, cadre]);
 
   // Démontage : retour au rendu du serveur.
   useEffect(() => {
@@ -136,6 +181,8 @@ export default function ZoomCarte({ points }: { points: ReadonlyArray<PointZoom>
       cancelAnimationFrame(anim.current);
       if (!c) return;
       c.style.touchAction = "";
+      c.removeAttribute("tabindex");
+      c.removeAttribute("aria-label");
       c.querySelector(":scope > svg")?.setAttribute(
         "viewBox",
         `0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`,
@@ -154,6 +201,25 @@ export default function ZoomCarte({ points }: { points: ReadonlyArray<PointZoom>
       const r = c.getBoundingClientRect();
       return { fx: (x - r.left) / r.width, fy: (y - r.top) / r.height };
     };
+    const relacher = () => {
+      touche.current = false;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (vueRef.current.zoom <= ZOOM_MIN + 0.001) return;
+      if ((e.target as Element).closest("input, select, textarea")) return;
+      const pas = LARGEUR_CARTE / vueRef.current.zoom / 4;
+      const sens: Record<string, [number, number]> = {
+        ArrowLeft: [-pas, 0],
+        ArrowRight: [pas, 0],
+        ArrowUp: [0, -pas],
+        ArrowDown: [0, pas],
+      };
+      const d = sens[e.key];
+      if (!d) return; // Tab et le reste : rien n'est capté.
+      e.preventDefault();
+      setVue((v) => deplacer(v, d[0], d[1]));
+    };
     const onWheel = (e: WheelEvent) => {
       if (!(e.ctrlKey || e.metaKey || touche.current)) return;
       e.preventDefault();
@@ -165,6 +231,11 @@ export default function ZoomCarte({ points }: { points: ReadonlyArray<PointZoom>
     const onDown = (e: PointerEvent) => {
       if ((e.target as Element).closest("button, a, label, input")) return;
       touche.current = true;
+      try {
+        c.setPointerCapture?.(e.pointerId);
+      } catch {
+        // Pointeur déjà relâché : sans capture, le glissement fonctionne quand même dans le cadre.
+      }
       doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       deplace = 0;
       if (doigts.size === 2) {
@@ -212,6 +283,10 @@ export default function ZoomCarte({ points }: { points: ReadonlyArray<PointZoom>
     c.addEventListener("pointermove", onMove);
     c.addEventListener("pointerup", onUp);
     c.addEventListener("pointercancel", onUp);
+    c.addEventListener("lostpointercapture", onUp);
+    c.addEventListener("pointerleave", relacher);
+    c.addEventListener("blur", relacher, true);
+    c.addEventListener("keydown", onKey);
     c.addEventListener("click", onClic, true);
     return () => {
       c.removeEventListener("wheel", onWheel);
@@ -219,6 +294,10 @@ export default function ZoomCarte({ points }: { points: ReadonlyArray<PointZoom>
       c.removeEventListener("pointermove", onMove);
       c.removeEventListener("pointerup", onUp);
       c.removeEventListener("pointercancel", onUp);
+      c.removeEventListener("lostpointercapture", onUp);
+      c.removeEventListener("pointerleave", relacher);
+      c.removeEventListener("blur", relacher, true);
+      c.removeEventListener("keydown", onKey);
       c.removeEventListener("click", onClic, true);
     };
   }, [cadre, aller]);
@@ -265,6 +344,24 @@ export default function ZoomCarte({ points }: { points: ReadonlyArray<PointZoom>
         const pc = enPourCent(g.x, g.y, vue);
         if (!visible(pc)) return null;
         const membres = g.ids.map((i) => parId.get(i)).filter((p): p is PointZoom => Boolean(p));
+        const classe =
+          "pointer-events-auto absolute grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] border-[var(--color-mocha-fg)] bg-[var(--color-ink)] text-base font-extrabold text-[var(--color-paper)] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-pep-safran)]";
+        const style = { left: `${pc.left.toFixed(2)}%`, top: `${pc.top.toFixed(2)}%` };
+        // Plus de scission possible : la pastille mène à la liste de la ville.
+        if (g.ancre && pastilleEstLien(membres, vue.zoom)) {
+          return (
+            <a
+              key={g.cle}
+              href={`#${g.ancre}`}
+              data-pastille={g.ids.length}
+              aria-label={`${libellePastille(g.ids.length, g.lieu)} : voir la liste`}
+              className={classe}
+              style={style}
+            >
+              {g.ids.length}
+            </a>
+          );
+        }
         return (
           <button
             key={g.cle}
@@ -277,6 +374,22 @@ export default function ZoomCarte({ points }: { points: ReadonlyArray<PointZoom>
           >
             {g.ids.length}
           </button>
+        );
+      })}
+      {liensVilles.map(({ ancre, p, n }) => {
+        const pc = enPourCent(p.x, p.y, vue);
+        if (!visible(pc)) return null;
+        return (
+          <a
+            key={ancre}
+            href={`#${ancre}`}
+            data-pastille={n}
+            aria-label={`${libellePastille(n, p.lieu)} : voir la liste`}
+            className="pointer-events-auto absolute grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] border-[var(--color-mocha-fg)] bg-[var(--color-ink)] text-base font-extrabold text-[var(--color-paper)] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-pep-safran)]"
+            style={{ left: `${pc.left.toFixed(2)}%`, top: `${pc.top.toFixed(2)}%` }}
+          >
+            {`+${n}`}
+          </a>
         );
       })}
       <p className="sr-only" role="status" aria-live="polite">

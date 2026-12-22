@@ -1,4 +1,5 @@
 "use client";
+// use-client: chargement différé de l'îlot de zoom à la première interaction (effets, observateur, état).
 /**
  * Charge l'îlot de zoom à la première interaction (appui, focus, clavier) ou à l'arrivée de la carte dans l'écran.
  * Avant cela, il ne rend rien : le rendu serveur est la vue d'ensemble, sans décalage de mise en page (CLS 0).
