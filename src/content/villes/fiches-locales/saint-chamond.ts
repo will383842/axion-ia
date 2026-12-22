@@ -191,7 +191,7 @@ export const FICHE_SAINT_CHAMOND: FicheLocale = {
     },
     {
       q: "Une entreprise de Rive-de-Gier ou de Firminy peut-elle réserver ?",
-      a: "Oui. Rive-de-Gier et Firminy figurent parmi les 53 communes de la métropole stéphanoise, et les entreprises de ces communes sont accueillies comme celles de Saint-Chamond. Une salle suffisante pour 15 personnes convient. Jour et adresse se calent ensemble pendant le Diagnostic IA gratuit, avant de réserver.",
+      a: "Oui. Rive-de-Gier et Firminy figurent parmi les 53 communes de la métropole stéphanoise, et les entreprises de ces communes sont accueillies comme celles de Saint-Chamond. Une salle suffisante pour 15 personnes convient. Jour et adresse se calent ensemble pendant le premier échange gratuit, avant de réserver.",
     },
     {
       q: "Que dit l’Urssaf des services aux entreprises à Saint-Chamond ?",

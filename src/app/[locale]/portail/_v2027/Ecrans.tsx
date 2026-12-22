@@ -12,7 +12,7 @@ import { ChassisJeton, EnTete, Etat, Ico, LienEcrire } from "./pieces";
 
 export function AccesInvalide2027() {
   return (
-    <ChassisJeton etiquette="stagiaire">
+    <ChassisJeton etiquette="stagiaire" scene="expire">
       <Etat
         ton="att"
         icone="clock"
@@ -32,7 +32,7 @@ export function AccesInvalide2027() {
 /** « Accéder à mon espace » : le formulaire existant (`DemanderAccesForm`) est posé dans la carte. */
 export function DemanderAcces2027({ children }: { children: ReactNode }) {
   return (
-    <ChassisJeton etiquette="stagiaire">
+    <ChassisJeton etiquette="stagiaire" scene="acces">
       <EnTete
         titre={{ avant: "Accéder à ", accent: "mon espace" }}
         phrase="Saisissez l’adresse e-mail utilisée pour votre formation. Vous recevez un lien personnel."
@@ -64,7 +64,7 @@ export function LienEmargement2027({
     "sans-inscription": "Ce lien ne permet pas d’accéder à la feuille",
   };
   return (
-    <ChassisJeton>
+    <ChassisJeton scene="emargement">
       <Etat
         ton={expire || motif === "revoque" ? "att" : "err"}
         icone={expire || motif === "revoque" ? "clock" : "link"}
@@ -109,7 +109,7 @@ export function Presence2027({
 }) {
   if (etat.type === "refus") {
     return (
-      <ChassisJeton>
+      <ChassisJeton scene="presence">
         <Etat ton="err" icone="link" titre={etat.titre} phrase={etat.detail} role="alert">
           <LienEcrire />
         </Etat>
@@ -117,7 +117,7 @@ export function Presence2027({
     );
   }
   return (
-    <ChassisJeton>
+    <ChassisJeton scene="presence">
       <EnTete
         surt="Confirmer ma présence"
         titre={{ avant: "Serez-vous ", accent: "présent(e)", apres: " ?" }}
@@ -148,7 +148,7 @@ export function Presence2027({
 
 export function EnqueteNonReconnue2027() {
   return (
-    <ChassisJeton>
+    <ChassisJeton scene="enquete">
       <Etat
         ton="err"
         icone="link"
@@ -177,7 +177,7 @@ export function Enquete2027({
   children: ReactNode;
 }) {
   return (
-    <ChassisJeton>
+    <ChassisJeton scene="enquete">
       <EnTete
         surt="Démarche qualité · Axion-IA.com"
         titre={{ avant: "Votre avis d’", accent: "entreprise cliente" }}
@@ -216,7 +216,7 @@ export function MessageSigner2027({
   contact?: ReactNode;
 }) {
   return (
-    <ChassisJeton>
+    <ChassisJeton scene="devis">
       <Etat ton="att" icone="info" titre={titre} phrase={detail}>
         {pdf}
         {contact}

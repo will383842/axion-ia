@@ -32,7 +32,7 @@ import { MESSAGE_DEJA_VALIDEE, validerParRendezVous } from "./validation-rendez-
 
 const PAGE_MAX = 5000;
 
-export const MOTIF_ANNULE_PAR_AXION = "Rendez-vous annulé par Axion IA, réputé tenu (art. 3.2)";
+export const MOTIF_ANNULE_PAR_AXION = "Rendez-vous annulé par Axion-IA.com, réputé tenu (art. 3.2)";
 export const ACTEUR_ANNULATION_AXION = "systeme:annulation-axion";
 
 type Candidat = {
@@ -199,7 +199,7 @@ export async function constaterAnnulations(maintenant: Date): Promise<number> {
       code: "apporteur_annulation_a_qualifier",
       titre: "Rendez-vous annulé à qualifier",
       message:
-        "Un rendez-vous pris pendant une réservation a été annulé ou n'a pas eu lieu. Dites dans la console qui l'a annulé (Axion IA ou l'entreprise) : tant que ce n'est pas fait, la réservation reste retenue (Apporteurs › Entreprises › Rendez-vous annulés).",
+        "Un rendez-vous pris pendant une réservation a été annulé ou n'a pas eu lieu. Dites dans la console qui l'a annulé (Axion-IA.com ou l'entreprise) : tant que ce n'est pas fait, la réservation reste retenue (Apporteurs › Entreprises › Rendez-vous annulés).",
       cibleType: "PresentationEntreprise",
       cibleId: c.presentationId,
       maintenant,
@@ -328,9 +328,9 @@ export async function validerAnnulationsAxion(maintenant: Date): Promise<number>
       await alerteInterne({
         jobId: `apporteur-annulation-axion-erreur-${l.id}`,
         code: "apporteur_annulation_axion_erreur",
-        titre: "Rendez-vous annulé par Axion IA : erreur de validation",
+        titre: "Rendez-vous annulé par Axion-IA.com : erreur de validation",
         message:
-          "La validation « annulé par Axion IA, réputé tenu » a échoué sur une erreur technique. Elle sera retentée au prochain passage ; si l'alerte revient, regardez les journaux.",
+          "La validation « annulé par Axion-IA.com, réputé tenu » a échoué sur une erreur technique. Elle sera retentée au prochain passage ; si l'alerte revient, regardez les journaux.",
         cibleType: "PresentationEntreprise",
         cibleId: l.presentationId,
         maintenant,
@@ -347,8 +347,8 @@ export async function validerAnnulationsAxion(maintenant: Date): Promise<number>
       await alerteInterne({
         jobId: `apporteur-annulation-axion-refus-${l.id}`,
         code: "apporteur_annulation_axion_refusee",
-        titre: "Rendez-vous annulé par Axion IA : validation refusée",
-        message: `La validation « annulé par Axion IA, réputé tenu » n'a pas pu se faire : ${r.message}`,
+        titre: "Rendez-vous annulé par Axion-IA.com : validation refusée",
+        message: `La validation « annulé par Axion-IA.com, réputé tenu » n'a pas pu se faire : ${r.message}`,
         cibleType: "PresentationEntreprise",
         cibleId: l.presentationId,
         maintenant,

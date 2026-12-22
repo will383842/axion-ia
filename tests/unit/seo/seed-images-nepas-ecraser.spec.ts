@@ -1,121 +1,114 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- faux client Prisma */
 // @vitest-environment node
-//
-// Environnement `node` : lecture d'un fichier du dépôt.
 
 /**
- * Verrou GEO-089 — le seed écrasait à CHAQUE déploiement les textes enrichis
- * (audit GEO/AEO du 2026-08-14, lot 18).
+ * Verrou GEO-089 : le semis ne réécrit JAMAIS une image déjà en base.
  *
- * ## Le défaut
+ * Défaut d'origine (audit du 2026-08-14) : un `upsert` par slug remplaçait à chaque passage
+ * les textes enrichis par une dérivation du slug. Il en restait une partie (audit du
+ * 2026-12-22) : chaque passage touchait les 133 lignes, donc `updatedAt`, donc les `lastmod`,
+ * et remettait `isPublished` à vrai sur une image dépubliée.
  *
- * `scripts/seed-images.cjs` fait un `upsert` par slug. Les champs `title`, `alt`
- * et `caption` figuraient **à la fois** dans le bloc `create` et dans le bloc
- * `update`. Conséquence : à chaque exécution, les valeurs enrichies — celles qui
- * décrivent réellement l'image — étaient remplacées par une dérivation
- * mécanique du slug (`slugToTitle`), identique pour tout le monde.
- *
- * 🔑 Le seed se déclenche sur le `workflow_run` du déploiement. **Un seed qui
- * écrase dégrade donc les pages galerie à chaque mise en production**, sans
- * qu'aucune porte ne le voie. C'est pourquoi le plan de l'audit impose de ne PAS
- * relancer l'enrichissement avant ce correctif : le travail serait reperdu au
- * déploiement suivant.
- *
- * `publishedAt` était dans le même cas, avec un effet distinct : le remettre à
- * `new Date()` à chaque passage fait bouger la date de publication de toutes les
- * images à chaque déploiement — donc les `lastmod` des sitemaps images, donc un
- * signal de fraîcheur mensonger envoyé aux moteurs.
- *
- * ## Pourquoi une garde STATIQUE
- *
- * Le script est du CJS pur, exécuté dans un conteneur slim avec un client Prisma
- * généré à part. L'exécuter dans les tests demanderait une base. On lit donc sa
- * source : c'est moins élégant, mais ça rougit au bon moment — et c'est
- * exactement ce que le plan de l'audit demandait d'écrire AVANT le correctif.
+ * Le semis est ici EXÉCUTÉ sur une base en mémoire qui compte ses écritures.
  */
 
+import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-const SOURCE = readFileSync(join(process.cwd(), "scripts", "seed-images.cjs"), "utf8");
+const CHEMIN = join(process.cwd(), "scripts", "seed-images.cjs");
+const SOURCE = readFileSync(CHEMIN, "utf8");
+const seed = createRequire(import.meta.url)(CHEMIN) as {
+  seed: (db: unknown, portee?: string, o?: { aBlanc?: boolean }) => Promise<void>;
+  lireToutesLesFiches: () => unknown[];
+};
+vi.spyOn(console, "log").mockImplementation(() => undefined);
 
-/**
- * Extrait le bloc `update: { … }` d'un `upsert`, en comptant les accolades.
- *
- * Une regex non gloutonne s'arrêterait à la première `}` imbriquée et rendrait
- * un bloc tronqué — donc un test vert pour la mauvaise raison.
- */
-function blocsUpdate(source: string): string[] {
-  const blocs: string[] = [];
-  const marqueur = /\bupdate:\s*\{/g;
-  let m: RegExpExecArray | null;
-  while ((m = marqueur.exec(source)) !== null) {
-    let profondeur = 1;
-    let i = m.index + m[0].length;
-    while (i < source.length && profondeur > 0) {
-      if (source[i] === "{") profondeur++;
-      else if (source[i] === "}") profondeur--;
-      i++;
-    }
-    blocs.push(source.slice(m.index + m[0].length, i - 1));
-  }
-  return blocs;
+function base() {
+  const images: any[] = [];
+  const traductions: any[] = [];
+  const ecritures: string[] = [];
+  const interdit = (nom: string) => async () => {
+    ecritures.push(nom);
+    return { id: "x", count: 1 };
+  };
+  const autres = (t: string) =>
+    Object.fromEntries(
+      ["upsert", "update", "updateMany", "delete", "deleteMany"].map((m) => [
+        m,
+        interdit(`${t}.${m}`),
+      ]),
+    );
+  return {
+    images,
+    traductions,
+    ecritures,
+    imageAsset: {
+      ...autres("image"),
+      findUnique: async ({ where }: any) => images.find((i) => i.slug === where.slug) ?? null,
+      create: async ({ data }: any) => {
+        ecritures.push("image.create");
+        const { translations, ...image } = data;
+        images.push({ id: `i${images.length}`, deletedAt: null, ...image });
+        traductions.push({ imageId: images.at(-1).id, ...translations.create });
+      },
+    },
+    imageAssetTranslation: {
+      ...autres("traduction"),
+      findUnique: async ({ where }: any) =>
+        traductions.find((t) => t.imageId === where.imageId_languageCode.imageId) ?? null,
+      create: async ({ data }: any) => {
+        ecritures.push("traduction.create");
+        traductions.push(data);
+      },
+    },
+  };
 }
 
-describe("l'extraction de blocs est fiable", () => {
-  it("compte les accolades imbriquées au lieu de s'arrêter à la première", () => {
-    const faux = "update: { a: 1, b: { c: 2 }, d: 3 }";
-    expect(blocsUpdate(faux)[0]).toContain("d: 3");
+describe("GEO-089 — portée « toutes » : création seule", () => {
+  it("1er passage : crée tout ; 2e passage : 0 écriture et base identique", async () => {
+    const db = base();
+    await seed.seed(db, "toutes");
+    expect(db.images).toHaveLength(133 + seed.lireToutesLesFiches().length);
+    expect(new Set(db.ecritures)).toEqual(new Set(["image.create"]));
+
+    db.ecritures.length = 0;
+    const avant = JSON.stringify([db.images, db.traductions]);
+    await seed.seed(db, "toutes");
+    expect(db.ecritures).toEqual([]);
+    expect(JSON.stringify([db.images, db.traductions])).toBe(avant);
   });
 
-  it("trouve bien des blocs `update` dans le script réel", () => {
-    // 🔑 Sans cette verification, une refonte du script (passage a `updateMany`,
-    // par exemple) rendrait tous les tests suivants verts sur ZERO bloc.
-    expect(blocsUpdate(SOURCE).length, "aucun bloc update trouve : la garde ne garde rien").toBe(2);
-  });
-});
-
-describe("GEO-089 — le seed ne réécrit JAMAIS un texte enrichi", () => {
-  const CHAMPS_EDITORIAUX = ["title", "alt", "caption"] as const;
-
-  for (const champ of CHAMPS_EDITORIAUX) {
-    it(`🔴 \`${champ}\` est absent de tous les blocs \`update\``, () => {
-      for (const bloc of blocsUpdate(SOURCE)) {
-        expect(
-          new RegExp(`(^|[\\s{,])${champ}\\s*:`).test(bloc),
-          `\`${champ}\` dans un bloc update : chaque deploiement ecraserait ` +
-            `l'enrichissement par une derivation du slug`,
-        ).toBe(false);
-      }
-    });
-  }
-
-  it("🔴 `publishedAt` non plus — sinon les `lastmod` bougent à chaque déploiement", () => {
-    for (const bloc of blocsUpdate(SOURCE)) {
-      expect(
-        /(^|[\s{,])publishedAt\s*:/.test(bloc),
-        "remettre publishedAt a chaque passage envoie un signal de fraicheur mensonger",
-      ).toBe(false);
-    }
+  it("textes enrichis, image dépubliée, chemins et mots-clés retouchés restent intacts", async () => {
+    const db = base();
+    await seed.seed(db, "toutes");
+    Object.assign(db.images[0], { keywordsPrimary: "retouché", module: "autre", isActive: false });
+    Object.assign(db.traductions[0], { title: "Titre enrichi", alt: "Alt", isPublished: false });
+    db.ecritures.length = 0;
+    await seed.seed(db, "toutes");
+    expect(db.ecritures).toEqual([]);
+    expect(db.traductions[0]).toMatchObject({ title: "Titre enrichi", isPublished: false });
   });
 
-  it("ces champs restent bien présents à la CRÉATION", () => {
-    // La correction ne doit pas jeter le bebe : une image NOUVELLE doit naitre
-    // avec des valeurs, quitte a ce qu'elles soient mecaniques en attendant
-    // l'enrichissement.
-    for (const champ of [...CHAMPS_EDITORIAUX, "publishedAt"]) {
-      expect(
-        new RegExp(`(^|[\\s{,])${champ}\\s*:`).test(SOURCE),
-        `${champ} doit rester dans le bloc create`,
-      ).toBe(true);
-    }
+  it("une traduction FR absente est créée, sauf pour une image désactivée ou supprimée", async () => {
+    const db = base();
+    await seed.seed(db, "toutes");
+    const orphelines = db.images.slice(0, 3);
+    orphelines[1].isActive = false;
+    orphelines[2].deletedAt = new Date();
+    const ids = new Set(orphelines.map((i) => i.id));
+    const gardees = db.traductions.filter((t) => !ids.has(t.imageId));
+    db.traductions.splice(0, db.traductions.length, ...gardees);
+    db.ecritures.length = 0;
+    await seed.seed(db, "toutes");
+    expect(db.ecritures).toEqual(["traduction.create"]);
+    expect(db.traductions.at(-1).imageId).toBe(orphelines[0].id);
   });
 
-  it("le script explique POURQUOI ces champs sont hors du bloc `update`", () => {
-    // 🔑 Sans la raison ecrite a cote, quelqu'un les remettra « pour que le seed
-    // soit vraiment idempotent » — c'est precisement le raisonnement qui a
-    // produit le defaut.
+  it("aucun upsert ni suppression dans le script ; la raison reste écrite", () => {
+    expect(SOURCE).not.toMatch(/\.(upsert|delete|deleteMany)\(/);
     expect(SOURCE).toMatch(/GEO-089/);
   });
 });

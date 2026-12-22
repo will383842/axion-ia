@@ -6,12 +6,14 @@
 import Link from "next/link";
 
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
-import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
+
 import { BarreAppel } from "./BarreAppel";
+import { BandeBref, HerosSujet, TitreSujet } from "./HerosThematique";
 import { AppelFinal, Feuille, Fleche, LienFleche, adresse } from "./commun";
 import { DATE_MAJ_ISO, DATE_MAJ_LISIBLE, TEINTE_THEME } from "./contenu-2027";
 import { THEMES, questionsDuTheme, resumeReponse, themeParSlug } from "./donnees-2027";
@@ -41,50 +43,63 @@ export function CorpsThematique2027({ slug }: { slug: string }) {
   return (
     <CadrePage2027 cle="faq-thematique">
       <Feuille />
+      <FeuillePage2027 cle="faq-thematique" />
       <JsonLd graphe={jsonLdThematique(slug)} />
 
-      <section className="fq-hero fq-hero--brique fq-hero--them" aria-labelledby="hero-heading">
-        <div className="p27-in">
-          <FilAriane
-            items={[
-              { nom: "Accueil", href: "/" },
-              { nom: "FAQ", href: "/faq" },
-              { nom: theme.label, href: `/faq/par-thematique/${slug}` },
-            ]}
-          />
-          <div className="fq-hero-in fq-hero-in--deco">
-            <div className="fq-hero-t">
-              <Titre niveau={1} texte={theme.h1} id="hero-heading" />
-              <div className="fq-carte-bref">
-                <b>En bref</b>
-                <p className="fq-bref" data-en-bref>
-                  {theme.bref}
-                </p>
-              </div>
-              <div className="fq-actions-h">
-                <Link className="fq-voir-btn" href={adresse("/faq")} prefetch={false}>
-                  Toutes les questions
-                  <Fleche />
-                </Link>
-                {offre ? <LienFleche href={offre.href}>{offre.nom}</LienFleche> : null}
-              </div>
-              <p className="fq-maj">
-                Mis à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>
-              </p>
+      <HerosSujet
+        variante="sujet"
+        fil={[
+          { nom: "Accueil", href: "/" },
+          { nom: "FAQ", href: "/faq" },
+          { nom: theme.label, href: `/faq/par-thematique/${slug}` },
+        ]}
+        haut={
+          <Link className="fh-retour" href={adresse("/faq")} prefetch={false}>
+            ‹ FAQ
+          </Link>
+        }
+        titre={<TitreSujet texte={theme.h1} />}
+        appui={
+          <>
+            <b>{questions.length}</b> réponses courtes, une par une.
+          </>
+        }
+        actions={
+          <>
+            <a className="p27-btn" href="#questions">
+              Lire les réponses
+            </a>
+            {offre ? <LienFleche href={offre.href}>{offre.nom}</LienFleche> : null}
+          </>
+        }
+        visuel={
+          <div className="fh-pile">
+            <div className={`fh-rond fq-t-${TEINTE_THEME[slug] ?? "sable"}`}>
+              <Pic nom={icone} />
+              <b>{questions.length}</b>
+              <span>questions</span>
             </div>
-            <div className="fq-pile" aria-hidden="true">
-              <div className="fq-pile-v">
-                <Pic nom={icone} />
-                <b>{questions.length}</b>
-                <span>questions</span>
-              </div>
-              {questions.slice(0, 3).map((q) => (
-                <p key={q.id}>{q.q}</p>
-              ))}
-            </div>
+            {questions.slice(0, 3).map((q) => (
+              <p key={q.id}>{q.q}</p>
+            ))}
           </div>
-        </div>
-      </section>
+        }
+      />
+      <BandeBref
+        bas={
+          <>
+            <Link className="fq-lien" href={adresse("/faq")} prefetch={false}>
+              Toutes les questions
+              <Fleche />
+            </Link>
+            <p className="fq-maj">
+              Mis à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>
+            </p>
+          </>
+        }
+      >
+        {theme.bref}
+      </BandeBref>
 
       <Section fond="sable" id="questions" etiquette="titre-questions">
         <Titre

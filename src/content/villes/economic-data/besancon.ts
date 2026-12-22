@@ -1,4 +1,4 @@
-// Besançon (25056) — data économique enrichie sourcée V3 multi-taille.
+// Besançon (25056) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 2026-05-18, ville n°32.
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -367,7 +367,7 @@ export const BESANCON_ECONOMIC_DATA: VilleEconomicData = {
   // structurellement non applicable — exempté du scoring via notApplicableFields.
   // Mention factuelle dans specificitesLocales pour contexte éditorial.
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Label EPV : Besançon héberge l'écosystème horloger franc-comtois
   // (Yema, Pequignet, Lip via reprises) mais les labels EPV individuels

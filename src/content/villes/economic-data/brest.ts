@@ -1,4 +1,4 @@
-// Brest (29019) — data économique enrichie sourcée V3 multi-taille.
+// Brest (29019) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 — ville #24 (recadrage Will : "fond" avant "forme").
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -336,7 +336,7 @@ export const BREST_ECONOMIC_DATA: VilleEconomicData = {
   // brestois. Champ structurellement non applicable.
   vignoblesProches: [],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Label EPV : annuaire officiel ne fournit pas d'extraction par commune
   // confirmée pour Brest en mai 2026. Champ vide pour respecter zéro

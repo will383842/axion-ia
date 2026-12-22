@@ -142,10 +142,10 @@ describe("S08 : fidèle à la maquette validée par Will (S08-dirigeants)", () =
       accent: "commencer",
     });
   });
-  it("déroulé en 4 étapes dont le Diagnostic IA gratuit de 45 min, trois repères, sur devis", () => {
+  it("déroulé en 4 étapes dont le premier échange gratuit, trois repères, sur devis", () => {
     expect(MAQUETTE_DIRIGEANTS.etapes).toEqual([
       "Préparation sur votre poste",
-      "Diagnostic IA gratuit de 45 min",
+      "Premier échange gratuit",
       "Journée de 7 à 8 h",
       "Livrable écrit",
     ]);

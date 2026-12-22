@@ -140,7 +140,7 @@ export const FICHE_BORDEAUX: FicheLocale = {
       "Sur le territoire communal de Bordeaux, l’Urssaf dénombre au 31 décembre 2025 un total de 12 402 établissements employeurs privés, pour 130 124 salariés. Le podium se joue entre trois familles : les activités scientifiques, techniques et administratives, en tête avec 2 940 établissements et 23 303 salariés ; le commerce, 2 205 établissements et 16 717 salariés ; l’hébergement-restauration, dont les 1 626 établissements emploient 13 080 personnes. Les autres services comptent 1 321 établissements. À l’écart, 672 établissements d’information et de communication occupent 11 159 salariés, et 194 établissements agroalimentaires, 1 598.",
     ecosysteme:
       "L’Université de Bordeaux se présente comme une grande université de recherche pluridisciplinaire, ancrée dans ses territoires et rayonnant à l’international. Deux pôles de compétitivité s’y ajoutent : Aerospace Valley, pour l’aéronautique, l’espace et les drones, et Alpha-RLH, pôle deeptech de Nouvelle-Aquitaine qui travaille sur la photonique, les matériaux et l’électronique. L’aéroport Bordeaux-Mérignac est la porte d’entrée aérienne de la métropole. Cette palette dit la variété des spécialités locales ; elle ne dit rien d’un lien commercial, il n’en existe aucun, et aucune entreprise privée n’est citée.",
-    zone: "Bordeaux Métropole rassemble 28 communes et 843 738 habitants : Mérignac, Pessac, Talence, Bègles, Lormont, Blanquefort, Cenon, Floirac, Gradignan, Eysines et Saint-Médard-en-Jalles, entre autres. Axion-IA.com n’a pas de bureau bordelais ; la journée se passe dans vos locaux, à l’adresse que vous aurez indiquée lors du premier échange gratuit de 45 minutes. Matinée consacrée à l’audit (de 2 à 4 h), après-midi à la formation (4 h, 15 personnes au plus).",
+    zone: "Bordeaux Métropole rassemble 28 communes et 843 738 habitants : Mérignac, Pessac, Talence, Bègles, Lormont, Blanquefort, Cenon, Floirac, Gradignan, Eysines et Saint-Médard-en-Jalles, entre autres. Axion-IA.com n’a pas de bureau bordelais ; la journée se passe dans vos locaux, à l’adresse que vous aurez indiquée lors du premier échange gratuit. Matinée consacrée à l’audit (de 2 à 4 h), après-midi à la formation (4 h, 15 personnes au plus).",
   },
   faqLocale: [
     {
@@ -149,7 +149,7 @@ export const FICHE_BORDEAUX: FicheLocale = {
     },
     {
       q: "La journée a-t-elle lieu à Mérignac, Pessac ou Talence ?",
-      a: "Oui. Les 28 communes de la métropole sont concernées, de Mérignac à Villenave-d'Ornon, en passant par Gradignan, Eysines, Le Bouscat ou Bruges. L’audit du matin et la formation de l’après-midi, limitée à 15 personnes, se déroulent chez vous. Pour fixer le jour, l’adresse et les participants, réservez le premier échange gratuit de 45 minutes ; rien n’est engagé avant.",
+      a: "Oui. Les 28 communes de la métropole sont concernées, de Mérignac à Villenave-d'Ornon, en passant par Gradignan, Eysines, Le Bouscat ou Bruges. L’audit du matin et la formation de l’après-midi, limitée à 15 personnes, se déroulent chez vous. Pour fixer le jour, l’adresse et les participants, réservez le premier échange gratuit ; rien n’est engagé avant.",
     },
     {
       q: "Alpha-RLH et Aerospace Valley travaillent-ils avec vous ?",
