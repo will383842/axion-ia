@@ -13,8 +13,8 @@ export interface ChiffreVerifie {
   readonly valeur: string;
   /** Ce que mesure le chiffre, en une phrase complète avec son périmètre. */
   readonly libelle: string;
-  /** Année à laquelle se rapporte le chiffre (ex. 2025) : elle s'écrit dans la même phrase. */
-  readonly annee: number;
+  /** Année du chiffre (ex. 2025) quand la source la donne ; jamais devinée. Elle s'écrit dans la même phrase. */
+  readonly annee?: number;
   /** Nom de l'organisme source (ex. « Insee »). */
   readonly source: string;
   /** Adresse https de la page officielle où le chiffre figure. */
@@ -71,7 +71,8 @@ export function sectionChiffresVerifies(
 ): string {
   if (liste.length === 0) return "";
   const lignes = liste.map(
-    (c) => `- ${c.valeur} : ${c.libelle} (${c.source}, ${c.annee}, vérifié le ${c.date}, ${c.url})`,
+    (c) =>
+      `- ${c.valeur} : ${c.libelle} (${c.source}${c.annee ? `, ${c.annee}` : ""}, vérifié le ${c.date}, ${c.url})`,
   );
   return `\n## CHIFFRES VÉRIFIÉS (liste fermée : aucun autre chiffre n'est permis hors faits fournis)\n${lignes.join("\n")}\n`;
 }

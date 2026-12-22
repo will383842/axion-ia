@@ -43,7 +43,9 @@ describe("sources injectées avec l'année", () => {
   } as unknown as ExternalLink;
   it("année de publication d'abord, sinon année de vérification", () => {
     expect(anneeDeLaSource(lien)).toBe(2024);
-    expect(anneeDeLaSource({ ...lien, publishedYear: undefined } as ExternalLink)).toBe(2026);
+    expect(anneeDeLaSource({ ...lien, publishedYear: undefined } as unknown as ExternalLink)).toBe(
+      2026,
+    );
   });
   it("la section écrit l'année et la règle de phrase", () => {
     const s = sectionSourcesAvecAnnee([lien]);
