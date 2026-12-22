@@ -165,11 +165,6 @@ body:has(.p27[data-page="journee-ia"]) .pd-appel {
 }
 
 /* ── Finition visuelle (22/12/2026) : affinages, aucun texte ni prix changé ── */
-/* Titre : l'espace fine des milliers (U+202F) est presque invisible en Fraunces italique (« 10000 € »). Le corps
-   l'enveloppe (`.fine`) : un peu d'approche la ramène à la largeur de la maquette, le caractère ne change pas. */
-.p27 .acc .fine {
-  letter-spacing: 0.09em;
-}
 /* Piliers, tablette et ordinateur : « 10 000 € » et « Jusqu'à 15 » tiennent sur une ligne à toute largeur
    (le « € » et le « 15 » partaient seuls entre 768 et 1 300 px). */
 @media (min-width: 768px) {

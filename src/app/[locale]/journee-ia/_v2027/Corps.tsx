@@ -61,23 +61,13 @@ function Pic({ id, className }: { id: string; className?: string }) {
   );
 }
 
-/**
- * Titre à mot d'accent : « avant <em class="acc">accent</em> après ». L'espace fine des milliers (U+202F), trop étroite
- * en italique, est enveloppée pour que la feuille l'élargisse ; le texte rendu reste le même, caractère pour caractère.
- */
+/** Titre à mot d'accent : « avant <em class="acc">accent</em> après ». Le montant reste d'un seul tenant dans le HTML
+ *  (la garde des prix publics, tests/e2e/prix-publics.spec.ts, lit « 10 000 € » en entier). */
 function Accent({ t }: { t: { avant?: string; accent: string; apres?: string } }) {
-  const morceaux = t.accent.split("\u202f");
   return (
     <>
       {t.avant}
-      <em className="acc">
-        {morceaux.map((m, i) => (
-          <Fragment key={i}>
-            {i > 0 ? <span className="fine">{"\u202f"}</span> : null}
-            {m}
-          </Fragment>
-        ))}
-      </em>
+      <em className="acc">{t.accent}</em>
       {t.apres}
     </>
   );

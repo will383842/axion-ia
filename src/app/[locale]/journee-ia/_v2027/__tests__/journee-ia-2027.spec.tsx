@@ -273,12 +273,10 @@ describe("finition visuelle (22/12/2026)", () => {
   const PUBLIC = resolve(DOSSIER, "../../../../../public/refonte/pages");
   const feuille = readFileSync(resolve(PUBLIC, "journee-ia.css"), "utf8");
 
-  it("titre : l'espace fine des milliers est enveloppée, le texte lu reste celui de la source", async () => {
+  it("titre : le montant reste d'un seul tenant (la garde des prix publics le lit en entier)", async () => {
     const html = await rendu();
     const h1 = html.match(/<h1[\s\S]*?<\/h1>/)![0];
-    expect(h1).toContain('<span class="fine">\u202f</span>');
-    expect(h1.replace(/<[^>]+>/g, "")).toContain(contenu.H1.accent);
-    expect(feuille).toMatch(/\.p27 \.acc \.fine\s*\{/);
+    expect(h1).toContain(`<em class="acc">${contenu.H1.accent}</em>`);
   });
 
   it("tampon : fichier coloré (une image ne reçoit pas currentColor), chargé sans attente", async () => {
