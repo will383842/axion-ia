@@ -26,7 +26,7 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 vi.mock("@/components/equipe/ProfilCollaborateur", () => ({
-  ProfilCollaborateur: () => <main data-profil>profil</main>,
+  ProfilCollaborateur: () => <div data-profil>profil</div>,
 }));
 vi.mock("@/components/equipe/TransparenceIaAuteur", () => ({ TransparenceIaAuteur: () => null }));
 vi.mock("@/components/epingles/InfographiesDeLaPage", () => ({ InfographiesDeLaPage: () => null }));
