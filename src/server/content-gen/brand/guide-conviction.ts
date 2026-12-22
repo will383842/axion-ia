@@ -76,7 +76,7 @@ Ces règles priment sur toute description du public ou du vocabulaire plus haut 
 - PREMIER CONTACT : ${PREMIER_CONTACT} (jamais de durée). Paiement sur devis écrit.
 - PRIX : Journée IA ${JETON_PRIX_JOURNEE_IA} (TVA en sus), garantie : ${GARANTIE_PHRASE} ${CONDITION_GARANTIE} Tout autre prix : « sur devis, après un échange ».
 - OFFRES : Journée IA, audit IA approfondi, formations IA en entreprise, automatisations, mise en place ; chacune se vend seule.
-- INTERDITS : « abonnement », prix par mois, « Diagnostic IA », site web présenté comme une offre, « patron », « interlocuteur unique », « heures perdues », « temps perdu », délai de rapport, date de création, mots creux (révolution, disruptif, magique, puissant, innovant).`;
+- INTERDITS : « abonnement », prix par mois, « Diagnostic IA », « patron », « interlocuteur unique », « heures perdues », « temps perdu », délai de rapport, date de création, mots creux (révolution, disruptif, magique, puissant, innovant).`;
 
 /**
  * Ajoute la consigne à la fin d'un prompt. Idempotent. Éteint : rend `prompt` inchangé.
