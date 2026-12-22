@@ -907,7 +907,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "Un audit IA d’entreprise est un diagnostic qui cartographie vos processus existants, identifie les opportunités d’automatisation ou d’assistance par l’IA, les scores sur deux axes — ROI estimé et complexité technique —, chiffre chacune en effort, coût et délai, puis livre un plan d’implémentation priorisé.",
       "Il existe deux niveaux : l’audit ciblé, pour un service, et l’audit stratégique, pour plusieurs services.",
-      "Le livrable est toujours un document écrit, accompagné d’une restitution orale. Chaque recommandation est cadrée RGPD (où sont les données, qui y accède, sur quelle base juridique) et vérifiée au regard de l’AI Act 2026.",
+      "Le livrable est toujours un document écrit, accompagné d’une restitution orale. Chaque recommandation est cadrée RGPD (où sont les données, qui y accède, sur quelle base juridique).",
     ],
     points: [
       "Cartographie des processus, puis scoring ROI et complexité de chaque opportunité",
