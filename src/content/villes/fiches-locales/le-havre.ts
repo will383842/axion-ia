@@ -192,7 +192,7 @@ export const FICHE_LE_HAVRE: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Le centre du Havre, reconstruit à partir de 1945 sous la direction d’Auguste Perret, est inscrit au patrimoine mondial de l’UNESCO depuis le 15 juillet 2005.",
+          "Le centre du Havre, reconstruit dès 1945 sous la direction d’Auguste Perret, est inscrit au patrimoine mondial de l’UNESCO depuis le 15 juillet 2005.",
         sources: [
           "https://whc.unesco.org/es/list/1181",
           "https://lehavre.fr/sites/default/files/fichier/dossier_candidature_havre_patrimoine_mondial.pdf",
