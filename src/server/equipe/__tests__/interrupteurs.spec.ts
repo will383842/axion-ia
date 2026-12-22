@@ -44,6 +44,7 @@ import {
   type CleEquipe,
   examenVisionActif,
   LIBELLES_INTERRUPTEURS,
+  PREREQUIS_ALLUMAGE,
   lireAutorisesForcage,
   REGLAGES_EQUIPE,
   ecrireInterrupteurEquipe,
@@ -155,9 +156,27 @@ describe("écriture", () => {
   });
 });
 
-it("(10) 47 clés, toutes préfixées equipe.", () => {
+it("fiche locale : trois clés, éteintes par défaut, prérequis d'indexation, libellés", () => {
+  expect(CLES_EQUIPE.fichesDepartement).toBe("equipe.fiches_departement");
+  expect(CLES_EQUIPE.fichesDepartementAffichage).toBe("equipe.fiches_departement_affichage");
+  expect(CLES_EQUIPE.pagesGeneriquesIndexees).toBe("equipe.pages_generiques_indexees");
+  expect(PREREQUIS_ALLUMAGE[CLES_EQUIPE.pagesGeneriquesIndexees]).toEqual([
+    "equipe.fiches_departement_affichage",
+    "equipe.page_provisoire",
+  ]);
+  for (const k of [
+    CLES_EQUIPE.fichesDepartement,
+    CLES_EQUIPE.fichesDepartementAffichage,
+    CLES_EQUIPE.pagesGeneriquesIndexees,
+  ]) {
+    expect(LIBELLES_INTERRUPTEURS[k].nom.length).toBeGreaterThan(5);
+    expect(ALLUMAGE_PAGES_COLLABORATEURS).not.toContain(k);
+  }
+});
+
+it("(10) 50 clés, toutes préfixées equipe.", () => {
   const v = Object.values(CLES_EQUIPE);
-  expect(v.length).toBe(47);
+  expect(v.length).toBe(50);
   expect(v).toContain("equipe.console_appels");
   expect(v).toContain("equipe.appel_reception");
   expect(v).toContain("equipe.avenant_appel");

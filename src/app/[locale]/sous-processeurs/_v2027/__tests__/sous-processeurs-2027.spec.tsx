@@ -102,10 +102,10 @@ describe("/fr/sous-processeurs v2027", () => {
     for (const m of html.matchAll(/href="#([^"]+)"/g)) expect(html, m[1]).toContain(`id="${m[1]}"`);
   });
 
-  it("métadonnées : mêmes titre et description ; noindex seulement en aperçu", async () => {
+  it("métadonnées : mêmes titre et description ; indexable une fois la clé allumée", async () => {
     const meta = await generateMetadata({ params: Promise.resolve({ locale: "fr" }) });
     expect(JSON.stringify(meta.title)).toContain("Sous-traitants et sous-processeurs RGPD");
-    expect(meta.robots).toEqual({ index: false, follow: false });
+    expect(meta.robots).not.toEqual({ index: false, follow: false });
   });
 
   it("clé éteinte : ancien rendu, sans marqueur 2027", async () => {
@@ -115,8 +115,8 @@ describe("/fr/sous-processeurs v2027", () => {
     expect(html).not.toContain('data-refonte="2027"');
   });
 
-  it("l'interrupteur reste éteint dans pages.ts", () => {
-    expect(REFONTE.pages["sous-processeurs"]).toBe("ancienne");
+  it("l'interrupteur est allumé dans pages.ts", () => {
+    expect(REFONTE.pages["sous-processeurs"]).toBe("nouvelle");
   });
 });
 

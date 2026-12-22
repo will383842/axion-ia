@@ -387,14 +387,8 @@ export const LEGAL: readonly LienNav[] = [
     en: "Internal regulations",
   },
   { id: "sstr", href: "/sous-processeurs", fr: "Sous-traitants", en: "Subprocessors" },
-  // Page HTML « Plan du site » : À CRÉER (décision D7). Tant qu'elle n'existe pas : le plan XML.
-  {
-    id: "plan",
-    href: "/plan-du-site",
-    fr: "Plan du site",
-    en: "Site map",
-    repli: "/sitemap-index.xml",
-  },
+  // Page HTML « Plan du site » : allumée (clé `plan-du-site` à « nouvelle »), plus de repli vers le plan XML.
+  { id: "plan", href: "/plan-du-site", fr: "Plan du site", en: "Site map" },
 ];
 
 export const REGIONS: LienNav = {

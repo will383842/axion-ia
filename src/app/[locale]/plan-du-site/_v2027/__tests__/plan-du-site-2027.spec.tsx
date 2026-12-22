@@ -86,12 +86,12 @@ describe("Plan du site v2027", () => {
       expect(sansCommentaires(lire(f))).not.toMatch(/["']use client["']/);
   });
 
-  it("n'allume rien : la page est un 404 tant que la clé est éteinte", () => {
+  it("la page est servie (non 404) : la clé est allumée", () => {
     const page = lire("../page.tsx");
     expect(page).toContain('pageNouvelle("plan-du-site"');
     expect(page).toContain("notFound()");
     const pages = readFileSync(resolve(DOSSIER, "../../../../lib/refonte/pages.ts"), "utf8");
-    expect(pages).toMatch(/"plan-du-site":\s*"ancienne"/);
+    expect(pages).toMatch(/"plan-du-site":\s*"nouvelle"/);
   });
 
   it("la feuille n'a ni hex ni rgba", () => {

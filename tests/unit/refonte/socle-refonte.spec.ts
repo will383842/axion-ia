@@ -136,6 +136,22 @@ describe("interrupteur", () => {
       "vivier-opposition",
       "appel-annuler",
       "appel-reporter",
+      "legal",
+      "aide",
+      "aide-article",
+      "plan-du-site",
+      "recherche",
+      "confirmation",
+      "methodologie",
+      "transparence",
+      "corrections",
+      "accessibilite",
+      "sous-processeurs",
+      "charte-editoriale",
+      "a-propos",
+      "guide-ia",
+      "avis",
+      "avis-charte",
     ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");

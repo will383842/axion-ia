@@ -202,9 +202,9 @@ describe("page service (ServiceReviewsSection)", () => {
 });
 
 describe("hub /avis et détail", () => {
-  it("0 avis publié → 404 (notFound)", async () => {
+  it("0 avis publié → le hub répond 200 (état vide), le détail reste en 404", async () => {
     poser(avisNonPublies());
-    await expect(AvisHubPage({ params, searchParams: Promise.resolve({}) })).rejects.toThrow(/404/);
+    await expect(AvisHubPage({ params, searchParams: Promise.resolve({}) })).resolves.toBeTruthy();
     const cache = avisNonPublies()[1]!;
     poser([cache]);
     await expect(
@@ -212,9 +212,9 @@ describe("hub /avis et détail", () => {
     ).rejects.toThrow(/404/);
   });
 
-  it("2 avis publiés → 404 ; 3 avis publiés → le hub revient", async () => {
+  it("2 avis publiés → état vide (200) ; 3 avis publiés → le hub complet revient", async () => {
     poser(publies(2));
-    await expect(AvisHubPage({ params, searchParams: Promise.resolve({}) })).rejects.toThrow(/404/);
+    await expect(AvisHubPage({ params, searchParams: Promise.resolve({}) })).resolves.toBeTruthy();
     poser(publies(3));
     await expect(AvisHubPage({ params, searchParams: Promise.resolve({}) })).resolves.toBeTruthy();
   });

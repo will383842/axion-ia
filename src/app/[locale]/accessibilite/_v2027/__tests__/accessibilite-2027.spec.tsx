@@ -111,13 +111,13 @@ describe("/fr/accessibilite v2027", () => {
     }
   });
 
-  it("métadonnées : mêmes titre et description ; noindex seulement en aperçu (clé encore « ancienne »)", async () => {
+  it("métadonnées : mêmes titre et description ; indexable une fois la clé allumée", async () => {
     const meta = await generateMetadata({ params: Promise.resolve({ locale: "fr" }) });
     expect(JSON.stringify(meta.title)).toContain("Déclaration d'accessibilité");
     expect(meta.description).toBe(
       "Déclaration d'accessibilité d'Axion-IA.com : objectif WCAG 2.2 AA et RGAA 4.1, audit de conformité à venir, contenus connus et voies de recours.",
     );
-    expect(meta.robots).toEqual({ index: false, follow: false });
+    expect(meta.robots).not.toEqual({ index: false, follow: false });
   });
 
   it("clé éteinte : ancien rendu, sans marqueur 2027", async () => {
@@ -127,8 +127,8 @@ describe("/fr/accessibilite v2027", () => {
     expect(html).not.toContain('data-refonte="2027"');
   });
 
-  it("l'interrupteur reste éteint dans pages.ts", () => {
-    expect(REFONTE.pages.accessibilite).toBe("ancienne");
+  it("l'interrupteur est allumé dans pages.ts", () => {
+    expect(REFONTE.pages.accessibilite).toBe("nouvelle");
   });
 });
 
