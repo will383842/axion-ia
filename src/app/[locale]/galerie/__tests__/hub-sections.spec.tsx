@@ -227,7 +227,7 @@ describe("hub nu en sections", () => {
     const html = await rendre();
     expect(html).toContain(HUB_GENERAL_FR.h1);
     expect(html).toContain(TITRES_SECTIONS.villes);
-    expect(html).toContain(">0 image libres de droits");
+    expect(html).toContain(">0 image · licence CC BY 4.0, hors logos et images réservées");
   });
 
   it("une seule image prioritaire : la première vitrine", async () => {

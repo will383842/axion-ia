@@ -185,13 +185,13 @@ describe.each([
   ["fiche 2027", true],
 ])("photo du fondateur notée CC BY en base, %s", (_n, nouvelle) => {
   it.each(["axion-ia-williams-jullin-reunion-dirigeant", "williams-jullin-portrait-a-son-bureau"])(
-    "%s : page, FAQ et JSON-LD réservés, usage de presse",
+    "%s : page, FAQ et JSON-LD réservés, sans autorisation ajoutée",
     async (slug) => {
       refonte.nouvelle = nouvelle;
       const html = await rendre(slug, "audits", "cc-by-4.0");
-      const phrase =
-        "© 2026 Axion IA SAS — Tous droits réservés, usage de presse et de citation autorisé.";
+      const phrase = "© 2026 Axion IA SAS — Tous droits réservés.";
       expect(html).not.toMatch(/CC[ -]BY|creativecommons|librement/i);
+      expect(html).not.toMatch(/usage de presse|citation autoris/i);
       // Crédit, mention à recopier, FAQ visible et FAQ structurée.
       expect(html.split(phrase).length).toBeGreaterThan(4);
       const image = noeudImage(html);

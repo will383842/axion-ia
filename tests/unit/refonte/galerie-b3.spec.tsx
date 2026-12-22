@@ -101,12 +101,12 @@ describe("garde des valeurs interdites et liens", () => {
 describe("rendu serveur : hub", () => {
   it("hub nu : un h1, En bref, FAQ visible = FAQPage, licence, offres, un seul appel", async () => {
     const { CorpsGalerie2027 } = await import(`@/app/[locale]/galerie/_v2027/Corps`);
-    const { BREF_GALERIE_2027, FAQ_GALERIE_2027 } = await import(
+    const { BREF_GALERIE_2027, FAQ_GALERIE_2027, H1_GALERIE_2027 } = await import(
       `@/app/[locale]/galerie/_v2027/contenu-2027`
     );
     const html = renderToStaticMarkup(
       <CorpsGalerie2027
-        h1={{ avant: "Banque d’images sur l’IA : ", accent: "libres de droits" }}
+        h1={H1_GALERIE_2027}
         bref={BREF_GALERIE_2027}
         nbImages={3}
         fil={[
@@ -131,7 +131,7 @@ describe("rendu serveur : hub", () => {
         maj={new Date("2026-12-10T09:00:00Z")}
       />,
     );
-    expect(h1(html)).toEqual(["Banque d’images sur l’IA : libres de droits"]);
+    expect(h1(html)).toEqual(["Banque d’images sur l’IA, CC BY 4.0 sauf images réservées"]);
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain("galerie-guides-stack.css");
     expect(html).toContain("data-en-bref");

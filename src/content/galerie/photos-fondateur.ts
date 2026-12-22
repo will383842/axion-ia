@@ -1,8 +1,8 @@
 /**
  * Photos de la galerie où apparaît le fondateur, Williams Jullin : liste EXPLICITE, tenue à la main.
- * Décision du propriétaire (22/12/2026) : elles sont toutes « tous droits réservés, usage de presse et
- * de citation autorisé », comme les logos, même si leur ligne en base dit encore CC BY 4.0
- * (`licenceAffichee`, règle d'affichage, sans écriture en base). Les autres images restent en CC BY 4.0.
+ * Décision du propriétaire (22/12/2026) : elles sont toutes « tous droits réservés », sans autorisation
+ * de presse ni de citation, comme le disent les mentions légales, même si leur ligne en base dit encore
+ * CC BY 4.0 (`licenceAffichee`, règle d'affichage, sans écriture en base). Les autres images restent en CC BY 4.0.
  *
  * Aucune reconnaissance de visage : une photo entre ici à la main. Le test
  * `src/server/image-bank/__tests__/photos-fondateur-droits-reserves.spec.ts` rougit si une fiche, un texte ou un fichier du
@@ -40,4 +40,12 @@ export function estPhotoDuFondateur(image: {
   slugCanonique?: string | null;
 }): boolean {
   return SLUGS.has(image.slug ?? "") || SLUGS.has(image.slugCanonique ?? "");
+}
+
+/**
+ * Vrai si le FICHIER est un portrait du fondateur servi hors de la galerie (`/illustrations/…`), d'après
+ * son nom : les pages et le plan d'images des services ne le déclarent alors jamais en CC BY.
+ */
+export function estFichierPhotoDuFondateur(src: string): boolean {
+  return /william|jullin|fondateur|founder/i.test(src.split("/").pop() ?? "");
 }

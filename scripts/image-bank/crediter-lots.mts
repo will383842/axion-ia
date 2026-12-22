@@ -30,7 +30,7 @@ import { FICHIERS_PHOTOS_FONDATEUR } from "../../src/content/galerie/fichiers-ph
 import { cibleSlugGalerie } from "../../src/lib/galerie/redirections-g9-3";
 import {
   estSousDroitsReserves,
-  LICENCE_DROITS_RESERVES_PRESSE,
+  LICENCE_TOUS_DROITS_RESERVES,
   libelleDroitsReserves,
   mentionDroitsReserves,
 } from "../../src/server/image-bank/droits-reserves";
@@ -152,7 +152,7 @@ await Promise.all(
         module: "presse",
         credit: "Williams Jullin / Axion IA SAS",
         copyright: "Axion IA SAS",
-        licence: LICENCE_DROITS_RESERVES_PRESSE,
+        licence: LICENCE_TOUS_DROITS_RESERVES,
       },
       nom,
       page,

@@ -120,7 +120,7 @@ export const OFFRES_HUB: ReadonlyArray<{
 export const LIEN_VILLES = { href: LIENS.implantations, nom: "Voir nos implantations" } as const;
 
 export const HUB_GENERAL_FR: ContenuHub = {
-  h1: "Banque d’images sur l’IA : libres de droits, licence CC BY",
+  h1: "Banque d’images sur l’IA, CC BY 4.0 sauf images réservées",
   titre: "Images sur l'IA : entreprises, associations, collectivités",
   meta: "Des visuels pour expliquer l’IA à votre équipe : Journée IA, audit, formations. CC BY, à créditer, sauf logos Axion-IA.com et images à droits réservés.",
   intro:

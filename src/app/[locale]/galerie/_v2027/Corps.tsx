@@ -46,7 +46,7 @@ export interface PropsGalerie2027 {
   bref: string;
   /** Pastille du héros (texte court). */
   pastille?: string;
-  /** Nombre d'images libres de droits annoncé. */
+  /** Nombre d'images annoncé, sous licence CC BY 4.0 sauf logos et images réservées. */
   nbImages: number;
   /** Fil d'Ariane (dernier = page courante). Les adresses portent déjà la requête de la vue. */
   fil: ReadonlyArray<{ nom: string; href: string }>;
@@ -102,7 +102,7 @@ export function CorpsGalerie2027(p: PropsGalerie2027) {
         <Titre niveau={2} texte={{ avant: "Les ", accent: "images" }} id="t-images" />
         <p className="ac-chapo">
           {p.mention ??
-            `${p.nbImages} image${p.nbImages > 1 ? "s" : ""} libre${p.nbImages > 1 ? "s" : ""} de droits, licence CC BY 4.0 (hors logos et images à droits réservés).`}
+            `${p.nbImages} image${p.nbImages > 1 ? "s" : ""}. Licence CC BY 4.0, hors logos et images réservées.`}
         </p>
         <nav aria-label="Filtrer par rubrique">
           <ul className="gg-chips">

@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * Décision du propriétaire (22/12/2026) : toute photo où apparaît Williams Jullin est « tous droits
- * réservés, usage de presse et de citation autorisé », comme les logos ; les autres restent en CC BY.
+ * réservés », sans autorisation de presse ni de citation (mentions légales) ; les autres restent en CC BY.
  * La liste est explicite : ce test rougit si une donnée du dépôt au nom du fondateur y manque.
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -10,7 +10,11 @@ import { describe, expect, it } from "vitest";
 
 import { THEME_DES_IMAGES, VITRINES } from "@/content/galerie/classement";
 import { FICHIERS_PHOTOS_FONDATEUR } from "@/content/galerie/fichiers-photos-fondateur";
-import { estPhotoDuFondateur, SLUGS_PHOTOS_FONDATEUR } from "@/content/galerie/photos-fondateur";
+import {
+  estFichierPhotoDuFondateur,
+  estPhotoDuFondateur,
+  SLUGS_PHOTOS_FONDATEUR,
+} from "@/content/galerie/photos-fondateur";
 import { TEXTES_PHOTOS_FONDATEUR } from "@/content/galerie/textes-photos-fondateur";
 import { PRESS_KIT_ASSETS } from "@/content/press";
 import {
@@ -21,9 +25,11 @@ import {
 import { SLUGS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import {
   estSousLicenceLibre,
-  LICENCE_DROITS_RESERVES_PRESSE,
+  LICENCE_TOUS_DROITS_RESERVES,
   licenceAffichee,
 } from "../droits-reserves";
+import { buildPageImageGraphJsonLd } from "@/lib/seo";
+import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 import { proprietesLicence } from "../services/image-seo.service";
 import { ensureAsciiSlug } from "../utils/slug";
 import { lireXmpAvif } from "../xmp-avif";
@@ -34,7 +40,10 @@ const RACINE = process.cwd();
 const lire = (rel: string) => readFileSync(join(RACINE, rel));
 const json = <T>(rel: string) => JSON.parse(lire(rel).toString("utf8")) as T;
 const AU_NOM_DU_FONDATEUR = /williams-jullin/;
-const PHRASE = "Tous droits réservés, usage de presse et de citation autorisé";
+const PHRASE = "Tous droits réservés";
+/** Aucune autorisation ajoutée : ni presse, ni citation. */
+const AUTORISATION =
+  /usage de presse|citation autoris|press and quotation|libre (pour|d'utilisation)[^"]*presse|free (for editorial|to use for)/i;
 
 type Fiche = {
   slug: string;
@@ -110,7 +119,7 @@ describe("licence affichée", () => {
   it.each(SLUGS_PHOTOS_FONDATEUR)("%s : réservée, quoi que dise la base", (slug) => {
     for (const licenseType of ["cc-by-4.0", "all-rights-reserved", null]) {
       const image = ligne(slug, licenseType);
-      expect(licenceAffichee(image)).toBe(LICENCE_DROITS_RESERVES_PRESSE);
+      expect(licenceAffichee(image)).toBe(LICENCE_TOUS_DROITS_RESERVES);
       expect(estSousLicenceLibre(image)).toBe(false);
       const p = jsonLd(image);
       expect(p["copyrightNotice"]).toBe(`© 2026 Axion IA SAS — ${PHRASE}.`);
@@ -136,9 +145,11 @@ describe("licence affichée", () => {
 });
 
 describe("espace presse", () => {
-  it("mêmes droits que les logos, plus de « libre »", () => {
-    expect(MENTION_PHOTOS_PRESSE).toContain(PHRASE);
-    expect(MENTION_PHOTOS_PRESSE_EN).toContain("All rights reserved");
+  it("tous droits réservés, accord écrit préalable, comme les mentions légales", () => {
+    expect(MENTION_PHOTOS_PRESSE).toMatch(/tous droits réservés.*accord écrit préalable/);
+    expect(MENTION_PHOTOS_PRESSE_EN).toMatch(/all rights reserved.*prior written consent/);
+    const mentions = lire("src/content/legal.ts").toString("utf8");
+    expect(mentions).toContain("leur reproduction demande notre accord écrit préalable");
     const portrait = PRESS_KIT_ASSETS.find((a) => a.id === "founder-photo");
     expect(portrait?.fr.description).toContain(PHRASE);
     for (const f of [
@@ -147,9 +158,7 @@ describe("espace presse", () => {
       "src/content/press.ts",
       "src/content/presse-photos-fondateur.ts",
     ]) {
-      expect(lire(f).toString("utf8"), f).not.toMatch(
-        /libre (pour|d'utilisation)[^"]*presse|free (for editorial|to use for)/i,
-      );
+      expect(lire(f).toString("utf8"), f).not.toMatch(AUTORISATION);
     }
   });
 });
@@ -179,5 +188,34 @@ describe("mention écrite dans les fichiers", () => {
     expect(xmp).toContain("<photoshop:Credit>Axion-IA.com</photoshop:Credit>");
     expect(xmp).toContain("<plus:CopyrightOwnerName>Axion IA SAS</plus:CopyrightOwnerName>");
     expect(xmp).not.toMatch(/creativecommons|CC[ -]BY|WebStatement/i);
+    expect(xmp).not.toMatch(AUTORISATION);
+  });
+});
+
+describe("portraits hors de la galerie (`/illustrations/…`)", () => {
+  const images = PAGE_IMAGES_MANIFEST.flatMap((p) => p.images);
+  /** Il est nommé dans le titre de l'image : il est dessus. */
+  const portraits = images.filter((i) => /williams/i.test(i.nameFr));
+
+  it("chaque portrait du manifeste est reconnu à son fichier, et lui seul", () => {
+    expect(portraits.length).toBeGreaterThan(20);
+    expect(portraits.filter((i) => !estFichierPhotoDuFondateur(i.src))).toEqual([]);
+    expect(estFichierPhotoDuFondateur("/illustrations/home-bandeau-team.avif")).toBe(false);
+  });
+
+  it.each(["fr", "en"] as const)("JSON-LD des pages (%s) : aucun portrait en CC BY", (locale) => {
+    const noeuds = PAGE_IMAGES_MANIFEST.flatMap(
+      ({ path }) => buildPageImageGraphJsonLd({ locale, path })?.["@graph"] ?? [],
+    );
+    const vus = noeuds.filter((n) => estFichierPhotoDuFondateur(n.contentUrl));
+    expect(vus.length).toBeGreaterThan(20);
+    for (const n of vus) {
+      expect(n).not.toHaveProperty("license");
+      expect(n).not.toHaveProperty("acquireLicensePage");
+      expect(n.copyrightNotice).toMatch(/— (Tous droits réservés|All rights reserved)$/);
+      expect(JSON.stringify(n)).not.toMatch(/creativecommons|CC BY/i);
+    }
+    const autre = noeuds.find((n) => n.contentUrl.endsWith("/home-bandeau-team.avif"));
+    expect(autre).toHaveProperty("license", "https://creativecommons.org/licenses/by/4.0/");
   });
 });
