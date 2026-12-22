@@ -2,7 +2,7 @@
 // Page /implementation : 8 cartes en entrée, chaque slug a sa page dédiée.
 // Promesse forte : forfait fixe, pas de maintenance mensuelle imposée,
 // bénéfice ressenti dès la livraison. Langage non-technique pour visiteurs
-// non-informés (artisan → grand compte). Source design lock : titleEm
+// non-informés (artisan → PME). Source design lock : titleEm
 // terracotta italique, FR canonique, EN miroir.
 
 export type AutomatisationSlug =
@@ -66,7 +66,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Chatbot site web 24/7",
           benefit:
             "Vos clients obtiennent une réponse à 2h du matin. Vous récupérez des ventes pendant que vous dormez.",
-          audience: "Tous secteurs · Artisan → Grand compte",
+          audience: "Tous secteurs · Artisan → PME",
         },
         {
           title: "Tri et réponse automatique des mails",
@@ -223,7 +223,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Assistant commercial pour préparer les RDV",
           benefit:
             "Avant chaque RDV, votre commercial reçoit une fiche : historique du client, actu de l'entreprise, points de douleur, accroches possibles.",
-          audience: "PME B2B, grands comptes",
+          audience: "PME B2B",
         },
         {
           title: "Suivi et priorisation du pipeline",

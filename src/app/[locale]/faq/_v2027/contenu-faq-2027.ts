@@ -1159,7 +1159,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "Les modèles ouverts hébergés chez vous demandent du matériel et restent en retrait des meilleurs modèles propriétaires sur certaines tâches. On mesure l’écart sur vos cas réels avant de trancher.",
       },
       {
-        titre: "Ce n’est pas réservé aux grands comptes",
+        titre: "Ce n’est pas une question de taille",
         detail:
           "Le critère n’est pas votre taille mais la sensibilité de vos données. Un cabinet de quelques personnes qui manipule des dossiers médicaux ou juridiques est concerné avant une PME industrielle.",
       },
@@ -1286,7 +1286,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "implementation",
     q: "La mise en place de l’IA est-elle adaptée aux TPE et aux PME\u202f?",
     reponse: [
-      "Oui, et c’est souvent plus simple qu’en grande entreprise : moins de couches de validation, un dirigeant qui décide vite, des processus qu’on tient encore en tête. Le seul vrai prérequis, c’est d’avoir une tâche répétitive ou un agacement quotidien à traiter.",
+      "Oui, et c’est souvent simple : peu de couches de validation, un dirigeant qui décide vite, des processus qu’on tient encore en tête. Le seul vrai prérequis, c’est d’avoir une tâche répétitive ou un agacement quotidien à traiter.",
       "Trois formats servent de porte d’entrée. La formation collective, sur une journée sur site, fait monter l’équipe en compétence sur ses propres cas. L’audit sur place cartographie l’entreprise en une journée et priorise ce qui rapporte le plus vite. Le Pilote IA, lui, teste l’IA sur un seul processus ciblé et prouve la valeur avant tout déploiement large.",
       "Aucune compétence technique n’est requise pour démarrer, et il n’y a ni équipe data ni culture IA préalable à constituer : on part de vos outils actuels et de vos vraies tâches.",
     ],
@@ -3561,7 +3561,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "L’intérêt n’est pas de recevoir une note mais de savoir quelle étape est bloquante : les données, les compétences ou la conformité.",
       },
       {
-        titre: "Ce n’est pas réservé aux grandes entreprises",
+        titre: "Ce n’est pas une question de taille",
         detail:
           "Une TPE a une maturité IA, comme une PME. L’audit sur place d’une journée couvre exactement ce même terrain, à l’échelle d’une petite structure.",
       },

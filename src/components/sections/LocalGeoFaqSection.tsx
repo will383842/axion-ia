@@ -141,7 +141,7 @@ const FAQS_BY_SERVICE: Record<
       id: "implementation-coverage",
       fr: {
         q: "Quelles régions sont les plus actives en implémentation IA ?",
-        a: "Île-de-France (sièges grandes entreprises, scale-ups), Auvergne-Rhône-Alpes (industrie lyonnaise), Hauts-de-France (logistique Lille), Pays de la Loire (ETI familiales Nantes-Cholet), Occitanie (aéronautique Toulouse). Nous intervenons dans toutes les régions, sur devis.",
+        a: "Île-de-France (sièges, scale-ups), Auvergne-Rhône-Alpes (industrie lyonnaise), Hauts-de-France (logistique Lille), Pays de la Loire (entreprises familiales Nantes-Cholet), Occitanie (aéronautique Toulouse). Nous intervenons dans toutes les régions, sur devis.",
       },
       en: {
         q: "Which regions are most active in AI implementation?",
@@ -187,7 +187,7 @@ const FAQS_BY_SERVICE: Record<
       id: "codage-coverage",
       fr: {
         q: "Quelles régions sont les plus actives pour le développement de plateformes IA ?",
-        a: "Île-de-France (sièges et scale-ups), Auvergne-Rhône-Alpes (industrie tech Lyon), Occitanie (SaaS Toulouse), Bretagne (industrie navale et agri-tech), Pays de la Loire (ETI Nantes). Nous intervenons dans toutes les régions, sur devis.",
+        a: "Île-de-France (sièges et scale-ups), Auvergne-Rhône-Alpes (industrie tech Lyon), Occitanie (SaaS Toulouse), Bretagne (industrie navale et agri-tech), Pays de la Loire (entreprises de Nantes). Nous intervenons dans toutes les régions, sur devis.",
       },
       en: {
         q: "Which regions are most active for AI platform development?",
