@@ -3899,8 +3899,8 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     n: 181,
     jourCible: "2026-12-01",
     id: "C521",
-    question: "Libérer la trésorerie bloquée dans le stock dormant d'un caviste",
-    motCle: "stock dormant caviste",
+    question: "Comment prévoir ses achats de vin selon la saison pour ne plus surstocker ?",
+    motCle: "prévoir ses achats de vin",
     intention: "information",
     modele: "guide",
     cta: "diagnostic",
@@ -3910,13 +3910,13 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     titreDate: false,
     prioritaire: true,
     angle:
-      "Repérez quelles références dorment en stock et décidez lesquelles relancer, remiser ou ne plus racheter.",
+      "Appuyez-vous sur les ventes passées et le calendrier des fêtes pour décider quoi commander, en quelle quantité et à quel moment.",
     liensInternes: [
       "/fr/implementation/par-fonction/donnees-pilotage",
       "/fr/secteurs/commerce_retail",
       "/fr/roi",
     ],
-    metaTitre: "Stock dormant de caviste : trésorerie libérée",
+    metaTitre: "Prévoir ses achats de vin selon la saison",
     realisationIds: ["PI-23"],
   },
   {
