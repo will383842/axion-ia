@@ -1,6 +1,6 @@
 /**
  * Tient `docs/image-bank/anciens-textes.json` : les empreintes de tous les textes que le dépôt
- * a portés pour les fiches des 4 lots. `seed-images.cjs --portee=maj-textes-lots` s'en sert
+ * a portés pour les fiches des lots. `seed-images.cjs --portee=maj-textes-lots` s'en sert
  * pour reconnaître un ancien texte ; toute autre valeur en base est une retouche humaine.
  *
  *   node scripts/image-bank/anciens-textes.cjs              # ajoute les textes actuels
@@ -28,14 +28,14 @@ const lire = (commit, fichier) =>
     : fs.readFileSync(path.join(RACINE, fichier));
 
 for (const commit of [...process.argv.slice(2), null]) {
-  for (const { dossier } of LOTS_SUPPLEMENTAIRES) {
+  for (const { dossier, facultatif } of LOTS_SUPPLEMENTAIRES) {
     const fichier = `docs/image-bank/${dossier}/fiches.json`;
     let source;
     try {
       source = lire(commit, fichier);
     } catch (err) {
-      if (!commit) throw err;
-      console.warn(`… ${fichier} absent de ${commit}`);
+      if (!commit && !(facultatif && err.code === "ENOENT")) throw err;
+      console.warn(`… ${fichier} absent de ${commit ?? "ce dépôt"}`);
       continue;
     }
     for (const { slug, fiche } of JSON.parse(source.toString("utf8"))) {
