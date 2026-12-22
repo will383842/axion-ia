@@ -86,7 +86,7 @@ const texteSeul = (html: string) =>
       .replace(/<script[\s\S]*?<\/script>/g, " ")
       .replace(/<style[\s\S]*?<\/style>/g, " ")
       .replace(/<[^>]+>/g, " "),
-  ).replace(/\s+/g, " ");
+  ).replace(/[ \t\r\n]+/g, " ");
 const dedans = (html: string, motif: RegExp) =>
   [...html.matchAll(motif)].map((m) => decoder(m[1]!.replace(/<[^>]+>/g, "")).trim());
 const graphe = (html: string): Array<Record<string, unknown>> =>
@@ -122,12 +122,16 @@ describe("contenus enrichis branchés (lot A et vague 1)", () => {
     }
   });
 
-  it("le contenu copié est celui de la source, au caractère près (rien d'inventé, rien de réécrit)", () => {
+  it("le contenu copié est celui de la source : seules les espaces insécables s'ajoutent", () => {
     for (const id of LIVRES) {
       const fichier = JSON.parse(
         readFileSync(path.join(RACINE, "src/content/cas-concrets/enrichis", `${id}.json`), "utf8"),
       ) as CasEnrichi;
-      expect(enrichiParId(id)).toEqual(fichier);
+      const charge = JSON.stringify(enrichiParId(id));
+      expect(JSON.parse(charge.replaceAll("\u00a0", " "))).toEqual(fichier);
+      // Aucune ponctuation double, aucun « % » ni « € » ne peut passer seul à la ligne.
+      const affiches = textesPublicsEnrichi(enrichiParId(id)!).join("\n");
+      expect(affiches.match(/ [;:!?»]|« |\d [%€]/g), id).toBeNull();
     }
   });
 
@@ -253,7 +257,7 @@ describe.each(LOT_A)("page du cas enrichi %s", (id) => {
         .flatMap(([, v]) => v)
         .filter((t): t is string => typeof t === "string"),
     ])
-      expect(texte, t.slice(0, 40)).toContain(t.replace(/\s+/g, " "));
+      expect(texte, t.slice(0, 40)).toContain(t.replace(/[ \t\r\n]+/g, " "));
     expect(versCarte(cas).resume).toBe(enrichi.textes_reecrits.resume_court ?? cas.resume_court);
   });
 

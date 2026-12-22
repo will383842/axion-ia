@@ -11,7 +11,7 @@
  *  - Les `href` des cinq services viennent de `prestations-nav.ts` (donc du SSOT `services.ts`) : une
  *    route renommée là-bas suit ici sans retouche.
  *  - Les interrupteurs (`avis`, `cas`) ne sont PAS décidés ici : le composant qui rend la liste les lit
- *    (`avisPublies()`, `CAS_CONCRETS_AFFICHES`) et retire l'entrée quand ils sont éteints.
+ *    (`avisPublies()`, `CAS_CONCRETS_AFFICHES || casConcretsAllumes()`) et retire l'entrée quand ils sont éteints.
  *  - Les liens vers des pages « à créer » portent un `repli` : tant que la page n'existe pas, le lien
  *    pointe vers le repli (ex. « Plan du site » → `/sitemap-index.xml`).
  *  - Qualiopi : volontairement ABSENT (Guide de conviction, ligne rouge 12). CodeTrendy : supprimé.
@@ -160,7 +160,22 @@ export const AI_ACT: LienNav = {
   long: true,
 };
 
-/** Les ressources (menu « Ressources » de l'en-tête ; 7 entrées + « Toutes les ressources »). */
+/** Hub des cas concrets : même entrée dans le menu « Ressources » et dans le pied, sous interrupteur. */
+export const CAS_CONCRETS: LienNav = {
+  id: "cas",
+  href: "/cas-concrets",
+  fr: "Cas concrets",
+  en: "Case studies",
+  descFr: "Des exemples types, tâche par tâche.",
+  descEn: "Typical examples, task by task.",
+  icone: "form",
+  interrupteur: "cas",
+};
+
+/**
+ * Les ressources (menu « Ressources » de l'en-tête ; 7 entrées, plus « Cas concrets » sous interrupteur, puis
+ * « Toutes les ressources »). À passer par `filtrer` avant tout rendu.
+ */
 export const RESSOURCES_MENU: readonly LienNav[] = [
   {
     id: "guide",
@@ -217,6 +232,7 @@ export const RESSOURCES_MENU: readonly LienNav[] = [
     descEn: "The words of AI, simply.",
     icone: "abc",
   },
+  CAS_CONCRETS,
 ];
 
 export const TOUTES_RESSOURCES: LienNav = {
@@ -282,13 +298,7 @@ export const RESSOURCES_PIED: readonly LienNav[] = [
   RESSOURCES_MENU.find((l) => l.id === "gloss")!,
   { id: "compar", href: "/comparaisons", fr: "Comparatifs", en: "Comparisons" },
   { id: "obs", href: ROUTES.barometre, fr: "Observatoire IA", en: "AI Observatory" },
-  {
-    id: "cas",
-    href: "/cas-concrets",
-    fr: "Cas concrets",
-    en: "Case studies",
-    interrupteur: "cas",
-  },
+  CAS_CONCRETS,
   { ...TOUTES_RESSOURCES },
 ];
 

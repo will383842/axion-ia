@@ -46,7 +46,7 @@ import { SITE_URL } from "@/lib/site-url";
 const RACINE = path.resolve(__dirname, "../../../../../..");
 const catalogue = tousLesCas();
 const parId = new Map(catalogue.map((c) => [c.id, c]));
-// Les 40 cas choisis au départ, publiés (vague 1) ou seulement proposés (vague 2) : tous les gabarits y sont.
+// Les 40 cas de la vague 1, publiés : tous les gabarits y sont.
 const vague = VAGUES.flatMap((v) => [...v.cas]).map((id) => parId.get(id)!);
 const dates = { publication: "2027-01-05", modification: "2027-01-05" };
 const unParGain = GAINS.map((g) => vague.find((c) => c.gain_principal === g)!);

@@ -88,7 +88,7 @@ describe("deux cas voisins ne sont jamais côte à côte", () => {
     }
   });
 
-  it("tient sur les 40 cas des deux premières vagues, page par page", () => {
+  it("tient sur les 40 cas de la vague 1, page par page", () => {
     const vague = VAGUES.flatMap((v) => [...v.cas]).map((id) => parId.get(id)!);
     const rang = ordonnerSansVoisins(vague);
     for (let p = 1; p <= Math.ceil(rang.length / CAS_PAR_PAGE); p++)

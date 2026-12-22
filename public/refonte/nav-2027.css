@@ -660,6 +660,11 @@
 .nv-rgrid a {
   padding-left: 16px;
 }
+/* Nombre impair d'entrées : « Toutes les ressources » prend la ligne entière, aucune case vide. */
+.nv-rgrid > li:last-child:nth-child(odd),
+.nv-d-grid > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .nv-panel-foot {
   display: flex;
   flex-wrap: wrap;
