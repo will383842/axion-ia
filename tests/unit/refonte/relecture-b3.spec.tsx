@@ -120,7 +120,6 @@ describe("fiche galerie v2027 : fil avec niveau rubrique", () => {
         src="/a.webp"
         srcSet={undefined}
         sizes={undefined}
-        avifPath={null}
         largeur={100}
         hauteur={100}
         logo={false}
@@ -167,7 +166,6 @@ describe("hub galerie v2027 : le JSON-LD ne décrit que des images affichées", 
       height: 675,
       fileHash: "h",
       updatedAt: new Date("2026-12-10T09:00:00Z"),
-      avifPath: null,
       lqipDataUri: null,
       translations: [{ slug: "paris", title: "Paris", alt: "Vue de Paris" }],
     } as never;

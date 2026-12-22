@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { buildFaqJsonLd } from "@/lib/seo";
 import { FaqListe, type QuestionFaq } from "./FaqListe";
 import { JsonLd } from "./JsonLd";
@@ -16,6 +17,7 @@ export function Faq({
   premiereOuverte = false,
   autresApres,
   auteurId,
+  rendu,
 }: {
   id: string;
   questions: ReadonlyArray<QuestionFaq>;
@@ -25,6 +27,8 @@ export function Faq({
   autresApres?: number;
   /** `@id` de l'auteur du FAQPage : celui que la page signe. Par défaut, le fondateur (inchangé). */
   auteurId?: string;
+  /** Voir `FaqListe` : mise en forme du texte affiché. Les mots restent ceux du JSON-LD. */
+  rendu?: ((texte: string) => ReactNode) | undefined;
 }) {
   return (
     <>
@@ -33,6 +37,7 @@ export function Faq({
         questions={questions}
         premiereOuverte={premiereOuverte}
         autresApres={autresApres}
+        rendu={rendu}
       />
       {jsonLd ? (
         <JsonLd

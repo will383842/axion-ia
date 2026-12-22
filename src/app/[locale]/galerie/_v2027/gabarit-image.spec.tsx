@@ -79,7 +79,11 @@ async function rendre(sur = {}, image = {}) {
   const html = renderToStaticMarkup(page as ReactNode);
   return {
     html,
-    visible: html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/&#x27;/g, "'"),
+    // Le nom de marque insécable (`<span class="nw">`) est retiré : on compare des textes.
+    visible: html
+      .replace(/<(script|style)[\s\S]*?<\/\1>/g, "")
+      .replace(/&#x27;/g, "'")
+      .replace(/<span class="nw">([^<]*)<\/span>/g, "$1"),
     jsonld: [
       ...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
     ].flatMap((m) => {
@@ -108,36 +112,44 @@ describe("cadre identique, place réservée, LCP", () => {
     expect(img).toContain('fetchPriority="high"');
     expect(img).not.toContain('loading="lazy"');
   });
-  it("préchargement : mêmes variantes et mêmes tailles que l'image, en AVIF", async () => {
+  it("préchargement : mêmes variantes que l'image, et rien qui empêche React de la précharger en tête", async () => {
     const { visible } = await rendre({}, { width: 1000, height: 1500 });
-    const source = /<source type="image\/avif" srcSet="([^"]*)" sizes="([^"]*)"/.exec(visible);
-    expect(source?.[2]).toMatch(/, 58vw$/);
+    const img = /<figure class="gf-fig">[\s\S]*?(<img[^>]*>)/.exec(visible)?.[1] ?? "";
+    const sizes = /sizes="([^"]*)"/.exec(img)?.[1];
+    expect(sizes).toMatch(/2\.5dppx\) 39vw, 58vw$/);
+    // Une image dans un `<picture>` n'est pas préchargée par React : LCP +0,4 s au téléphone (mesuré).
+    expect(/<figure class="gf-fig">[\s\S]*?<\/figure>/.exec(visible)?.[0]).not.toContain(
+      "<picture",
+    );
+    expect(visible).toMatch(/<link rel="preload" as="image" [^>]*a\.webp[^>]*fetchPriority="high"/);
     expect(bd.preload).toHaveBeenCalledWith(
       expect.stringContaining("a.avif"),
       expect.objectContaining({
-        type: "image/avif",
         fetchPriority: "high",
-        imageSizes: source?.[2],
-        imageSrcSet: source?.[1]?.replace(/&amp;/g, "&"),
+        imageSizes: sizes,
+        imageSrcSet: /srcSet="([^"]*)"/.exec(img)?.[1]?.replace(/&amp;/g, "&"),
       }),
     );
   });
 });
 
 describe("structure de la page", () => {
-  it("un h1 ; fil, titre, image, légende, réponse, texte, licence, questions dans cet ordre", async () => {
+  it("un h1 ; image, titre, une phrase, bouton, puis les blocs et le fil dans cet ordre", async () => {
     const { visible } = await rendre();
     expect(visible.match(/<h1/g)).toHaveLength(1);
     const reperes = [
-      "<nav",
-      "<h1",
       "<figure",
+      "<img",
       "<figcaption",
+      "<h1",
       "data-en-bref",
+      "Télécharger JPG",
       'id="description"',
+      'id="cles"',
       'id="licence"',
       'id="faq"',
       'id="loin"',
+      "<nav",
     ];
     const places = reperes.map((r) => visible.indexOf(r));
     expect(places).not.toContain(-1);
@@ -145,9 +157,34 @@ describe("structure de la page", () => {
   });
   it("description en plusieurs paragraphes, jamais un bloc", async () => {
     const { visible } = await rendre();
-    const bloc = /id="description"([\s\S]*?)<aside/.exec(visible)?.[1] ?? "";
+    const bloc = /id="description"([\s\S]*?)<\/section>/.exec(visible)?.[1] ?? "";
     expect(bloc.match(/<p>/g)?.length).toBeGreaterThan(1);
     expect(bloc).not.toContain(DESCRIPTION);
+  });
+  it("en tête, une seule phrase ; la suite du résumé ouvre « À propos », sans répétition", async () => {
+    const { visible } = await rendre({ aiSummary: "Première phrase. Deuxième phrase du résumé." });
+    expect(visible).toMatch(/data-en-bref="true">Première phrase\.<\/p>/);
+    expect(visible.split("Première phrase.")).toHaveLength(2);
+    expect(visible.split("Deuxième phrase du résumé.")).toHaveLength(2);
+  });
+  it("téléphone : tout ce qui suit le bouton est dans un details fermé, aucun bloc hors pli", async () => {
+    const { visible } = await rendre();
+    const apres = visible.slice(
+      visible.indexOf("Voir en grand"),
+      visible.indexOf('<section id="appel-final"'),
+    );
+    const horsPlis = (html: string) => {
+      let niveau = 0;
+      let dehors = "";
+      for (const m of html.matchAll(/<(\/?)details[^>]*>|<[^>]+>|([^<]+)/g)) {
+        if (m[0].startsWith("<details")) niveau++;
+        else if (m[0].startsWith("</details")) niveau--;
+        else if (m[2] && niveau === 0) dehors += m[2];
+      }
+      return dehors.trim();
+    };
+    expect(horsPlis(apres)).toBe("Voir en grand");
+    expect(apres).not.toMatch(/<details[^>]* open/);
   });
   it("sans résumé : la description ouvre la page et n'est pas répétée plus bas", async () => {
     const { visible } = await rendre({ aiSummary: null });
@@ -192,6 +229,66 @@ describe("l'image montre le fondateur : ton de portrait de presse", () => {
       "abstract",
       "Résumé qui vante une offre.",
     );
+  });
+});
+
+describe("fondateur : questions neutres, droits, auteur", () => {
+  const FAQ_VENTE = [
+    {
+      question: "Je travaille seul : un accompagnement a-t-il du sens ?",
+      reponse: "Oui, avec nous.",
+    },
+    { question: "Et si je me débrouille mal ?", reponse: "Une formation suffit." },
+  ];
+  it("mise en situation : la FAQ de la base est remplacée, ses mots-clés ne sortent nulle part", async () => {
+    const slug = "axion-ia-williams-jullin-echange-atelier-ceramique";
+    const { html, visible } = await rendre(
+      { slug, faq: FAQ_VENTE },
+      { keywordsPrimary: "offre à vendre", keywordsSecondary: ["accompagnement individuel IA"] },
+    );
+    expect(html).not.toMatch(/accompagnement|débrouille|offre à vendre/);
+    expect(visible).toContain("Qui est sur cette image\u00a0?");
+    expect(visible).toContain(
+      "C'est une mise en situation. Elle se passe dans un atelier de céramique.",
+    );
+  });
+  it("photo réservée : « Voir en grand » seul, aucun téléchargement, WebPage signée par lui", async () => {
+    const { visible, jsonld } = await rendre(
+      { slug: "williams-jullin-portrait-sur-une-terrasse", faq: FAQ_VENTE },
+      { licenseType: "all-rights-reserved" },
+    );
+    expect(visible).not.toMatch(/telecharger/i);
+    expect(visible).not.toContain("mise en situation");
+    expect(visible).toContain("Voir en grand");
+    expect(visible).toContain('href="#droits"');
+    expect(visible).toContain('id="droits"');
+    expect(jsonld.find((n) => n["@type"] === "WebPage")?.author).toEqual({
+      "@id": expect.stringContaining("williams"),
+    });
+  });
+});
+
+describe("typographie", () => {
+  it("nom de marque entier et insécable, signes doubles jamais seuls en début de ligne", async () => {
+    bd.findFirst.mockResolvedValue(
+      fiche({
+        title: "Un atelier avec Axion-IA à Lyon",
+        description: "Pourquoi Axion-IA ? Pour voir.",
+      }),
+    );
+    const html = renderToStaticMarkup(
+      (await ImageDetailPublicPage({
+        params: Promise.resolve({ locale: "fr" as const, slug: "axion-ia-atelier" }),
+      })) as ReactNode,
+    );
+    expect(html).toContain('<span class="nw">Axion-IA.com</span>\u00a0? Pour voir.');
+    expect(html).toMatch(/<h1[^>]*>Un atelier avec <span class="nw">Axion-IA\.com<\/span> à <em/);
+  });
+  it("sujets affichés = mots-clés du JSON-LD, le principal compris", async () => {
+    const { visible, jsonld } = await rendre({}, { keywordsPrimary: "atelier IA" });
+    const cles = jsonld.find((n) => n["@type"] === "ImageObject")?.keywords as string;
+    for (const mot of cles.split(", ")) expect(visible).toContain(`>${mot}</dd>`);
+    expect(cles).toContain("atelier IA");
   });
 });
 

@@ -34,12 +34,20 @@ describe("cadre unique des pages d'image", () => {
   });
   it("`sizes` suit la largeur affichée : un portrait demande moins qu'une bannière", () => {
     expect(taillesImageFiche(1200, 630)).toBe(
-      "(min-width: 1600px) 810px, (min-width: 1024px) 51vw, (min-width: 640px) 91vw, 87vw",
+      "(min-width: 1600px) 710px, (min-width: 1024px) 45vw, (min-width: 768px) 656px, (min-width: 640px) 91vw, (min-resolution: 2.5dppx) 58vw, 87vw",
     );
     expect(telephone(taillesImageFiche(1080, 1080))).toBe(87);
     expect(telephone(taillesImageFiche(1000, 1500))).toBe(58);
     expect(telephone(taillesVignetteFiche(1000, 1500))).toBeLessThan(
       telephone(taillesVignetteFiche(1200, 630)),
+    );
+  });
+  it("ordinateur : l'image reste à l'écran (sticky), le texte s'ouvre sans clic ; téléphone : rien d'ouvert", () => {
+    const large = css.slice(css.indexOf("@media (min-width: 1024px)"));
+    expect(large).toMatch(/\.gf-fig \{[^}]*position: sticky/);
+    expect(large).toMatch(/\.gf-pli::details-content[\s\S]*?content-visibility: visible/);
+    expect(css.slice(0, css.indexOf("@media (min-width: 1024px)"))).not.toContain(
+      "::details-content",
     );
   });
   it("dimensions absentes : pleine largeur, jamais NaN", () => {

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { taillesVignetteFiche } from "@/lib/galerie/cadre-fiche";
+import { marqueEntiere, texteFini } from "@/lib/galerie/typographie";
 import { imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { titreAffiche } from "@/server/image-bank/utils/titre-affiche";
 import { estSousDroitsReserves } from "@/server/image-bank/droits-reserves";
@@ -156,8 +157,7 @@ export function Voisines2027({ images }: { images: ReadonlyArray<ImageGalerie> }
                   sizes={taillesVignetteFiche(largeur, hauteur)}
                 />
               </CadreImage2027>
-              {/* Espace insécable : jamais « : » ou « ? » seul en début de ligne sur une vignette étroite. */}
-              <span className="gf-voisine-t">{titre.replace(/ ([:;?!»])/g, "\u00a0$1")}</span>
+              <span className="gf-voisine-t">{texteFini(marqueEntiere(titre))}</span>
             </Link>
           </li>
         );

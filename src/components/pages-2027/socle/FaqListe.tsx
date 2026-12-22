@@ -14,6 +14,7 @@ export function FaqListe({
   questions,
   premiereOuverte = false,
   autresApres,
+  rendu = (t) => t,
 }: {
   id: string;
   questions: ReadonlyArray<QuestionFaq>;
@@ -24,6 +25,8 @@ export function FaqListe({
    * questions sont visibles, dans le HTML à toutes les largeurs (le FAQPage les porte toutes).
    */
   autresApres?: number | undefined;
+  /** Mise en forme du texte affiché (ex. nom de marque insécable). */
+  rendu?: ((texte: string) => React.ReactNode) | undefined;
 }) {
   const coupe =
     autresApres !== undefined && autresApres < questions.length ? autresApres : questions.length;
@@ -31,9 +34,9 @@ export function FaqListe({
   const autres = questions.slice(coupe);
   const ligne = (x: QuestionFaq, i: number) => (
     <details key={x.q} name={id} open={premiereOuverte && i === 0 ? true : undefined}>
-      <summary data-faq-q>{x.q}</summary>
+      <summary data-faq-q>{rendu(x.q)}</summary>
       <p className="p27-rep" data-faq-a>
-        {x.r}
+        {rendu(x.r)}
       </p>
     </details>
   );

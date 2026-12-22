@@ -191,7 +191,6 @@ describe("rendu serveur : fiche", () => {
         src="https://axion-ia.com/images/atelier.webp?v=h1"
         srcSet="/a.webp 640w"
         sizes="100vw"
-        avifPath={null}
         largeur={1200}
         hauteur={675}
         logo={false}
@@ -250,7 +249,6 @@ describe("rendu serveur : fiche", () => {
         src="/l.webp"
         srcSet={undefined}
         sizes={undefined}
-        avifPath={null}
         largeur={100}
         hauteur={100}
         logo

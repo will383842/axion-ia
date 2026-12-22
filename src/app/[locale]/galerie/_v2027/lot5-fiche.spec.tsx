@@ -26,7 +26,6 @@ function rendre(sur: Record<string, unknown> = {}) {
         src: "/a.webp",
         srcSet: undefined,
         sizes: undefined,
-        avifPath: null,
         largeur: 1200,
         hauteur: 675,
         logo: false,

@@ -13,7 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { lireAvecFiletSlug } from "@/lib/galerie/filet-slug-g9-3";
 import { ficheSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { sansGrenobleHorsSaFiche } from "@/lib/galerie/sans-grenoble";
-import { FOUNDER } from "@/lib/brand";
+import { FOUNDER, FOUNDER_PERSON_ID } from "@/lib/brand";
 import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
 import {
   estSousDroitsReserves,
@@ -35,7 +35,8 @@ import {
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { cleanImageTitle } from "@/server/image-bank/utils/title";
-import { avecTextesFondateur } from "@/content/galerie/textes-photos-fondateur";
+import { avecTextesFondateur, faqFicheFondateur } from "@/content/galerie/textes-photos-fondateur";
+import { ficheMarquee, insecables, marqueEntiere } from "@/lib/galerie/typographie";
 import { taillesImageFiche } from "@/lib/galerie/cadre-fiche";
 import { ficheFinie } from "@/server/image-bank/utils/finitions";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
@@ -87,7 +88,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const lue = filet && ligne ? { ...ligne, slug } : ligne;
   // Montants retirés à l'affichage (filet de lecture, rien n'est écrit en base).
   // G9-9 : textes coupés en base, finis à l'affichage (après le retrait des prix).
-  const tr = lue ? ficheFinie(avecTextesFondateur(ficheSansPrix(lue))) : lue;
+  const tr = lue ? ficheMarquee(ficheFinie(avecTextesFondateur(ficheSansPrix(lue)))) : lue;
   if (!tr || !tr.image) return { robots: { index: false } };
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
@@ -107,9 +108,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     : `${cdnUrl}/image-bank/${tr.image.id}/og.webp`;
 
   // Keywords (E-E-A-T / pertinence) — primary + secondary enrichis.
+  // Fiche où paraît le fondateur : les mots-clés de la base parlent d'une prestation, ils ne sont pas repris.
+  const portrait = montreLeFondateur({ slug: tr.image.slug ?? tr.slug });
   const metaKeywords: string[] = [];
-  if (tr.image.keywordsPrimary) metaKeywords.push(tr.image.keywordsPrimary);
-  if (Array.isArray(tr.image.keywordsSecondary)) {
+  if (!portrait && tr.image.keywordsPrimary) metaKeywords.push(tr.image.keywordsPrimary);
+  if (!portrait && Array.isArray(tr.image.keywordsSecondary)) {
     metaKeywords.push(
       ...tr.image.keywordsSecondary.filter((k): k is string => typeof k === "string"),
     );
@@ -217,7 +220,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   );
   // G9-3 : fiche trouvée par son ancien slug => les URL gardent le slug demandé.
   const lue = filet && ligne ? { ...ligne, slug } : ligne;
-  const tr = lue ? ficheFinie(avecTextesFondateur(ficheSansPrix(lue))) : lue;
+  const tr = lue ? ficheMarquee(ficheFinie(avecTextesFondateur(ficheSansPrix(lue)))) : lue;
 
   if (!tr || !tr.image) notFound();
   const image = tr.image;
@@ -393,18 +396,31 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
       : "All rights reserved"
     : // La base stocke le code « cc-by-4.0 » : on affiche le nom de la licence.
       (image.licenseType ?? "CC BY 4.0").replace(/^cc-by-4\.0$/i, "CC BY 4.0");
+  // Toute image où il paraît (portraits et mises en situation) : ton de portrait de presse, questions neutres.
+  // La signature et la licence, elles, ne changent que pour ses photos réservées (`fondateur` plus bas).
+  const portrait = isFr && montreLeFondateur({ slug: image.slug ?? tr.slug });
   const faqItems = buildImageFaqItems({
     attribution,
     licenseLabel,
     locale,
-    faqFiche: lireFaqFiche(tr.faq),
+    faqFiche: portrait ? faqFicheFondateur(tr.slug) : lireFaqFiche(tr.faq),
     droitsReserves: logo
       ? MENTION_LOGO_DROITS_RESERVES
       : reservee
         ? mentionDroitsReserves(creditHolder, copyrightYear, isFr ? "fr" : "en")
         : null,
     objetReserve: logo ? "logo" : "image",
-  });
+  }).map((item) =>
+    gabarit2027
+      ? {
+          question: insecables(marqueEntiere(item.question)),
+          // La mention à recopier (réponse sur la réutilisation) garde ses espaces d'origine.
+          answer: item.answer.includes(attribution)
+            ? item.answer
+            : insecables(marqueEntiere(item.answer)),
+        }
+      : item,
+  );
   const liensFiche = liensDeFiche(tr.liens, locale);
   const faqJsonLd = buildImageFaqJsonLd({ pageUrl, locale, items: faqItems });
   const pageGraph = {
@@ -427,9 +443,6 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   if (gabarit2027) {
     const { CorpsFicheGalerie2027 } = await import("../_v2027/CorpsFiche");
     const fondateur = imageShowsFounder({ slug: image.slug, licenseType: image.licenseType });
-    // Toute image où il paraît (portraits et mises en situation) : ton de portrait de presse. La signature et la
-    // licence, elles, ne changent que pour ses photos réservées (`fondateur` ci-dessus).
-    const portrait = montreLeFondateur({ slug: image.slug ?? tr.slug });
     const details = [
       ...(image.width && image.height
         ? [{ nom: "Dimensions", valeur: `${image.width} × ${image.height} pixels` }]
@@ -459,7 +472,6 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         src={contentUrl}
         srcSet={heroSrcSet}
         sizes={heroSrcSizes}
-        avifPath={avifPath}
         largeur={heroWidth}
         hauteur={heroHeight}
         logo={logo}
@@ -477,10 +489,23 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         telechargerJpeg={dlJpeg}
         telechargerWebp={dlWebp}
         details={details}
-        sujets={secondaryKeywords}
-        etiquettes={image.tags.map(
-          ({ tag }) => tag.translations.find((t) => t.languageCode === locale)?.name ?? tag.slug,
-        )}
+        // Mêmes mots que `keywords` du JSON-LD, le principal compris.
+        sujets={
+          portrait
+            ? []
+            : [...(image.keywordsPrimary ? [image.keywordsPrimary] : []), ...secondaryKeywords].map(
+                marqueEntiere,
+              )
+        }
+        etiquettes={
+          portrait
+            ? []
+            : image.tags.map(
+                ({ tag }) =>
+                  tag.translations.find((t) => t.languageCode === locale)?.name ?? tag.slug,
+              )
+        }
+        teinte={portrait ? null : (image.module ?? null)}
         publieLe={image.publishedAt ?? null}
         misAJourLe={image.updatedAt ?? null}
         auteur={
@@ -517,9 +542,18 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         graphe={(pageGraph["@graph"] as Record<string, unknown>[])
           .filter((n) => n["@type"] !== "BreadcrumbList" && n["@type"] !== "FAQPage")
           .map((n) => {
-            // Le résumé n'est pas affiché sur ces pages : `abstract` ne décrit donc rien de visible.
-            if (!portrait || n["@type"] !== "ImageObject") return n;
-            return Object.fromEntries(Object.entries(n).filter(([cle]) => cle !== "abstract"));
+            // Page signée par le fondateur (ses photos réservées) : même auteur dans la `WebPage`.
+            if (fondateur && n["@type"] === "WebPage")
+              return { ...n, author: { "@id": FOUNDER_PERSON_ID } };
+            // Ni résumé ni mots-clés affichés sur ces pages : rien à déclarer non plus.
+            if (n["@type"] !== "ImageObject") return n;
+            if (!portrait)
+              return typeof n.keywords === "string"
+                ? { ...n, keywords: marqueEntiere(n.keywords) }
+                : n;
+            return Object.fromEntries(
+              Object.entries(n).filter(([cle]) => cle !== "abstract" && cle !== "keywords"),
+            );
           })}
       />
     );
