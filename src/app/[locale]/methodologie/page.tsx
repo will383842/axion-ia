@@ -486,7 +486,7 @@ export default async function MethodologyPage({ params }: Props) {
           id: "taille-entreprise",
           question: "Does the method work for a 5-person business?",
           answer:
-            "Yes, with the same standard as for a large group. The 4 steps are identical, only their depth varies: for a craftsman, step 1 alone often frees up 1 to 3 hours a day.",
+            "Yes, with the same standard as for a multi-site organisation. The 4 steps are identical, only their depth varies: for a craftsman, step 1 alone often frees up 1 to 3 hours a day.",
         },
         {
           id: "roi-absent",
@@ -649,7 +649,7 @@ export default async function MethodologyPage({ params }: Props) {
         description={
           isFr
             ? "Trois principes non-négociables qui guident chaque mission Axion-IA.com, du diagnostic flash à l'audit stratégique PME."
-            : "Three non-negotiable principles guiding every Axion-IA.com engagement, from flash diagnosis to strategic mid-cap audit."
+            : "Three non-negotiable principles guiding every Axion-IA.com engagement, from flash diagnosis to strategic multi-site audit."
         }
       >
         <Container>

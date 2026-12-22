@@ -237,7 +237,7 @@ const LABELS = {
     companySizeOptions: {
       tpe: "Small — 1 to 19",
       pme: "SME — 20 to 250",
-      eti: "Mid-cap — 250 to 5,000",
+      eti: "250 to 5,000",
       grande_entreprise: "Enterprise — 5,000+",
     },
     companySector: "Sector",
@@ -801,7 +801,7 @@ function UnifiedContactFormBody({
               size="lg"
               className={`${classeEvenementAppel(champsEquipe.depuisAppel ?? "equipe-page-email")} mt-4`}
             >
-              Réserver un appel (45 min, gratuit)
+              Réserver un appel (gratuit)
             </Cta>
           </>
         ) : null}

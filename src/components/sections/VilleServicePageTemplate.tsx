@@ -571,7 +571,7 @@ export async function renderVilleServicePage({
             description={
               isFr
                 ? "Réponses précises calibrées à votre ville et à votre type d'entreprise (TPE, PME)."
-                : "Precise answers calibrated to your city and company size (micro, SME, mid-cap, large enterprise)."
+                : "Precise answers calibrated to your city and company size (micro, SME, multi-site organisation)."
             }
             items={localeCopy.faq.map((f, idx) => ({
               id: `${ville.slug}-${service}-${idx}`,
