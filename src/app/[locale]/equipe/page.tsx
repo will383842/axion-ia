@@ -38,6 +38,7 @@ import type { Categorie } from "@/lib/equipe/types";
 import { construireHubEquipe } from "@/lib/equipe/hub";
 import { dateMajHub } from "@/lib/equipe/date-maj-hub";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { pastilleHub } from "@/lib/equipe/accords-hub";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { listFichesProvisoires } from "@/lib/equipe/provisoire-lecture";
 import { lireHubsIndexables } from "@/lib/equipe/hubs-type-lecture";
@@ -120,7 +121,11 @@ export default async function HubEquipePage({ params }: Props) {
   // Williams est présenté dans « Qui dirige » : il ne compte pas parmi les collaborateurs de la grille.
   const fichesCompteur = sections.flatMap((s) => s.fiches).filter((f) => !f.estDirigeantPrincipal);
   // Pastille : les personnes PLACÉES sur la carte (pas les fiches listées), et les lieux où elles sont.
-  const nbCollaborateurs = pointsCarte;
+  // Le nombre et l'accord viennent des mêmes personnes ; sans point placé, la pastille reprend la liste.
+  const { nombre: nbCollaborateurs, accords: accordsPastille } = pastilleHub(
+    carte.amas.flatMap((a) => a.personnes).map((f) => f.accord),
+    fichesCompteur.map((f) => f.accord),
+  );
   const groupes: GroupePersonnes[] = sections.map(({ categorie, fiches: groupe }) => {
     const hubSection = hubDeSection(categorie.id);
     return {
@@ -179,7 +184,7 @@ export default async function HubEquipePage({ params }: Props) {
         reponse={HUB_REPONSE}
         majIso={dateMaj}
         nbCollaborateurs={nbCollaborateurs}
-        accordsCollaborateurs={fichesCompteur.map((f) => f.accord)}
+        accordsCollaborateurs={accordsPastille}
         nbVilles={nbVilles}
         carteDispo={pointsCarte > 0}
         appelHref="/appel"
