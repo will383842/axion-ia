@@ -135,6 +135,7 @@ jobs:
           }
           EOF
           git ls-remote --heads origin | sort > "$RUNNER_TEMP/branches-avant.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/robot-debut-sha.txt"
 
       - name: Choisir le premier compte qui a du crédit (A, B, C testés sans afficher aucune valeur)
         id: choix
@@ -282,6 +283,22 @@ jobs:
           fi
           rm -f "$RUNNER_TEMP/err-run2.txt"
 
+      # 22/12/2026 : deux robots (LOCAL-1D, C44 lot 1) ont fini sans rien pousser (tours épuisés, push refusé) et leur
+      # travail est mort avec le runner. Ce filet pousse les commits restés en local sur sauvetage/run-<id> ; le Verdict l'ignore.
+      - name: Sauvetage du travail non poussé
+        if: always()
+        env:
+          CLAUDE_CODE_REMOTE: "true"
+        run: |
+          rm -f .consigne-claude.md
+          base=$(cat "$RUNNER_TEMP/robot-debut-sha.txt" 2>/dev/null || git rev-parse origin/main)
+          # Seuls les commits DÉJÀ faits (donc passés par le pre-commit) sont sauvés : aucun hook n'est contourné.
+          # Le travail jamais committé est perdu : les consignes doivent dire « commit après chaque fichier ».
+          if git branch -r --contains HEAD 2>/dev/null | grep -q .; then echo "Rien à sauver : tout est déjà poussé."; exit 0; fi
+          if [ "$(git rev-parse HEAD)" = "$base" ]; then echo "Rien à sauver."; exit 0; fi
+          b="sauvetage/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          if git push -q origin "HEAD:refs/heads/sauvetage/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"; then echo "::warning::Travail non poussé sauvé sur la branche $b"; else echo "::warning::Sauvetage impossible"; fi
+
       - name: Bilan (nombres seulement, aucun secret)
         if: always()
         env:
@@ -322,6 +339,7 @@ jobs:
           debut=$(cat "$RUNNER_TEMP/robot-debut.txt" 2>/dev/null || echo 0)
           nouvelles=""
           for b in $candidates; do
+            case "$b" in sauvetage/*) continue;; esac
             git fetch -q --depth=1 origin "refs/heads/$b" 2>/dev/null || continue
             read -r ce ct < <(git log -1 --format='%ce %ct' FETCH_HEAD)
             if [ -n "$robot_email" ] && [ "$ce" = "$robot_email" ] && [ "${ct:-0}" -ge "$debut" ]; then
