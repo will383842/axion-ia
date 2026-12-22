@@ -272,7 +272,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       profil: { prenom: publique.nom },
       seulementFr: true,
     });
-    return { ...meta, title: { absolute: contenu.titreSeo }, robots: { index: true, follow: true } };
+    return {
+      ...meta,
+      title: { absolute: contenu.titreSeo },
+      robots: { index: true, follow: true },
+    };
   }
 
   if (resolu.type === "membre") {
