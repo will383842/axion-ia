@@ -30,7 +30,7 @@ on:
         type: choice
         options: ["false", "true"]
       portee:
-        description: "Portée : toutes (133 + lot) | nouvelles-seulement (les 8 nouvelles, création seule, sans enrichissement ni nettoyage disque)"
+        description: "Portée : toutes (133 + fiches des lots) | nouvelles-seulement (fiches des lots seulement, création seule, sans enrichissement ni nettoyage disque)"
         required: false
         default: "toutes"
         type: choice
@@ -251,9 +251,24 @@ jobs:
             root@178.105.55.15:/tmp/fiches-williams-8.json
           ssh -o BatchMode=yes root@178.105.55.15 \
             "docker cp /tmp/fiches-williams-8.json '$CONTAINER':/tmp/fiches-williams-8.json"
-          echo "✓ seed-images.cjs + fiches-williams-8.json copiés"
+          # Lots supplémentaires : même principe que williams (scp puis docker cp),
+          # sous les noms que lit seed-images.cjs (LOTS_SUPPLEMENTAIRES), à côté du script.
+          # Un lot absent du dépôt est ignoré par le script.
+          for LOT in banque-2026-12:fiches-banque-2026-12 banque-transfo-2026-12:fiches-transfo-2026-12 banque-archi-2026-12:fiches-archi-2026-12 banque-services-2026-12:fiches-services-2026-12; do
+            DOSSIER="${LOT%%:*}"
+            NOM="${LOT##*:}"
+            if [ -f "docs/image-bank/$DOSSIER/fiches.json" ]; then
+              scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+                "docs/image-bank/$DOSSIER/fiches.json" \
+                "root@178.105.55.15:/tmp/$NOM.json"
+              ssh -o BatchMode=yes root@178.105.55.15 \
+                "docker cp /tmp/$NOM.json '$CONTAINER':/tmp/$NOM.json"
+              echo "✓ $NOM.json copié"
+            fi
+          done
+          echo "✓ seed-images.cjs + fiches-williams-8.json + 4 lots de fiches copiés"
 
-      - name: Exécuter seed (133 ImageAssets, ou les 8 nouvelles seules)
+      - name: Exécuter seed (133 ImageAssets + lots, ou les lots seuls)
         if: inputs.dry_run != 'true'
         env:
           CONTAINER: ${{ steps.container.outputs.name }}

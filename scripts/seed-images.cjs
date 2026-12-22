@@ -922,6 +922,46 @@ function lireFiches() {
   throw new Error(`fiches introuvables (cherché : ${cheminsFiches().join(", ")})`);
 }
 
+// ─── Lots supplémentaires (création seule, mêmes règles que ci-dessus) ───────
+//
+// Chaque lot vit dans `docs/image-bank/<dossier>/fiches.json` ; le workflow le copie
+// à côté du script sous `nom` (docs/ n'est pas dans l'image). Un lot absent est
+// ignoré : un semis lancé avant la copie ne doit pas échouer. Un slug déjà présent
+// dans un lot précédent est ignoré (le premier gagne).
+const LOTS_SUPPLEMENTAIRES = [
+  { dossier: "banque-2026-12", nom: "fiches-banque-2026-12.json" },
+  { dossier: "banque-transfo-2026-12", nom: "fiches-transfo-2026-12.json" },
+  { dossier: "banque-archi-2026-12", nom: "fiches-archi-2026-12.json" },
+  { dossier: "banque-services-2026-12", nom: "fiches-services-2026-12.json" },
+];
+
+/** Toutes les fiches à semer : lot Williams + lots supplémentaires. SEED_FICHES_FILE = un seul fichier (tests). */
+function lireToutesLesFiches() {
+  if (process.env.SEED_FICHES_FILE) return lireFiches();
+  const vues = new Set();
+  const toutes = [];
+  const ajouter = (liste) => {
+    for (const e of liste) {
+      if (vues.has(e.slug)) continue;
+      vues.add(e.slug);
+      toutes.push(e);
+    }
+  };
+  ajouter(lireFiches());
+  for (const lot of LOTS_SUPPLEMENTAIRES) {
+    for (const chemin of [
+      path.join(__dirname, lot.nom), // conteneur : à côté du script (/tmp)
+      path.join(__dirname, "..", "docs", "image-bank", lot.dossier, "fiches.json"), // dépôt
+    ]) {
+      if (fs.existsSync(chemin)) {
+        ajouter(JSON.parse(fs.readFileSync(chemin, "utf8")));
+        break;
+      }
+    }
+  }
+  return toutes;
+}
+
 function pgcd(a, b) {
   return b === 0 ? a : pgcd(b, a % b);
 }
@@ -1199,7 +1239,7 @@ async function seed(prisma, portee = "toutes") {
   console.log(`\n── Récap : ${upserted} upserted, ${errors} erreurs ──`);
 
   console.log("\n🌱 Lot « Mise en situation » (création seule)");
-  const bilan = await semerFiches(prisma, lireFiches());
+  const bilan = await semerFiches(prisma, lireToutesLesFiches());
   console.log(
     `── Lot : ${bilan.crees} créées, ${bilan.ignores} déjà présentes, ${bilan.attente} en attente, ${bilan.erreurs} erreurs ──`,
   );
@@ -1207,7 +1247,15 @@ async function seed(prisma, portee = "toutes") {
   if (errors > 0) process.exit(1);
 }
 
-module.exports = { geometrie, semerFiches, lireFiches, lirePortee, seed };
+module.exports = {
+  geometrie,
+  semerFiches,
+  lireFiches,
+  lireToutesLesFiches,
+  LOTS_SUPPLEMENTAIRES,
+  lirePortee,
+  seed,
+};
 
 if (require.main === module) {
   main().catch((e) => {
