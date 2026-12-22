@@ -77,7 +77,7 @@ export const GRENOBLE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com à Grenoble cartographie précisément ce qui peut être automatisé dans vos processus — qu'il s'agisse de R&D documentaire chez une spin-off CEA-Leti, de planification de production chez un équipementier industriel ou de qualification de leads chez un éditeur logiciel d'Inovallée — et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI s'adaptent à toutes les tailles, des TPE deeptech aux directions IA des grands groupes grenoblois.",
+        hero: "L'audit IA Axion-IA.com à Grenoble cartographie précisément ce qui peut être automatisé dans vos processus — qu'il s'agisse de R&D documentaire chez une spin-off CEA-Leti, de planification de production chez un équipementier industriel ou de qualification de leads chez un éditeur logiciel d'Inovallée — et chiffre le retour sur investissement à 12-24 mois. L'audit est unique et sur devis : il s'ajuste aux TPE deeptech, aux PME industrielles, aux associations et aux collectivités du bassin grenoblois.",
         whyHere: [
           "Grenoble est le premier pôle deeptech de province en France : nos audits y adressent des cas d'usage uniques à forte densité R&D (automatisation de la veille brevets, traitement de rapports d'analyse, génération de documentation technique).",
           "Tissu industriel dense : sous-traitants semi-conducteurs (bassin Crolles), fournisseurs Schneider Electric, startups Minalogic, PME électronique et mécatronique.",
@@ -116,13 +116,13 @@ export const GRENOBLE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE (< 10 collab)",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux spin-offs, start-ups Minalogic et indépendants du bassin grenoblois jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME (10-249 collab)",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME industrielles, les éditeurs logiciels d'Inovallée, les cabinets d'ingénierie de quelques dizaines à 250 collaborateurs.",
           },
@@ -142,11 +142,11 @@ export const GRENOBLE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Grenoble ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place tient sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons avec vous le rythme dès le brief de cadrage initial.",
+            a: "Entre la documentation de recherche d'une spin-off et la planification de production d'un équipementier, le travail d'analyse n'a rien de comparable. La durée dépend donc de votre activité et du nombre de processus à étudier. Nous la fixons avec vous avant de commencer, dès le brief de cadrage initial.",
           },
           {
             q: "Travaillez-vous avec les spin-offs et start-ups deeptech grenobloises ?",
-            a: "Oui. Nous accompagnons régulièrement les spin-offs issues du CEA-Leti, du CNRS et de l'UGA, les start-ups de la French Tech in the Alps et les jeunes pousses Minalogic. L'Audit sur place est calibré pour ces structures à fort potentiel.",
+            a: "Oui. Nous accompagnons régulièrement les spin-offs issues du CEA-Leti, du CNRS et de l'UGA, les start-ups de la French Tech in the Alps et les jeunes pousses Minalogic. L'audit IA, établi sur devis après un premier échange gratuit, s'adapte à ces structures à fort potentiel.",
           },
           {
             q: "Mes données techniques restent-elles confidentielles pendant l'audit ?",
@@ -169,7 +169,7 @@ export const GRENOBLE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit in Grenoble precisely maps what can be automated in your processes — whether documentary R&D at a CEA-Leti spin-off, production planning at an industrial equipment manufacturer or lead qualification at an Inovallée software editor — and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from deep-tech micro-businesses to large industrial group AI leadership.",
+        hero: "Axion-IA.com's AI audit in Grenoble precisely maps what can be automated in your processes — whether documentary R&D at a CEA-Leti spin-off, production planning at an industrial equipment manufacturer or lead qualification at an Inovallée software editor — and quantifies the 12-24 month return on investment. There is a single audit, on quote: it adjusts to deep-tech micro-businesses, industrial SMEs, associations and local authorities in the Grenoble basin.",
         whyHere: [
           "Grenoble is France's leading provincial deep-tech hub: our audits address unique high-R&D-density use cases (patent intelligence automation, analysis report processing, technical documentation generation).",
           "Industrial fabric over-represented in our Grenoble cases: semiconductor sub-contractors (Crolles basin), Schneider Electric suppliers, Minalogic start-ups, electronics and mechatronics SMEs.",
@@ -208,13 +208,13 @@ export const GRENOBLE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business (< 10 staff)",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to spin-offs, Minalogic start-ups and independents in the Grenoble basin up to about ten staff.",
           },
           {
             sizeLabel: "SME (10-249 staff)",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for industrial SMEs, Inovallée software editors, engineering firms from a few dozen to 250 staff.",
           },
@@ -234,11 +234,11 @@ export const GRENOBLE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Grenoble?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the initial framing brief.",
+            a: "Between a spin-off's research documentation and an equipment manufacturer's production planning, the analysis work is not comparable. The duration therefore depends on your activity and on the number of processes to study. We set it with you before starting, at the initial framing brief.",
           },
           {
             q: "Do you work with Grenoble deep-tech spin-offs and start-ups?",
-            a: "Yes. We regularly support spin-offs from CEA-Leti, CNRS and UGA, French Tech in the Alps start-ups and Minalogic ventures. The Sur place audit is calibrated for these high-potential structures.",
+            a: "Yes. We regularly support spin-offs from CEA-Leti, CNRS and UGA, French Tech in the Alps start-ups and Minalogic ventures. The AI audit, quoted after a free first conversation, adapts to these high-potential structures.",
           },
           {
             q: "Does my technical data stay confidential during the audit?",
