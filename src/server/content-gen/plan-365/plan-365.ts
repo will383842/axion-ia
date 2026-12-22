@@ -766,6 +766,8 @@ async function tickInterne(
       try {
         repris = await ports.reprendreJob(j);
       } catch (e) {
+        // Même règle qu'à l'enfilage : une ligne déjà remise `queued` ou une file en panne arrête le tick.
+        if (!(e instanceof ErreurSujetIsole)) throw e;
         noterErreur(j.idSujet, e);
         continue;
       }

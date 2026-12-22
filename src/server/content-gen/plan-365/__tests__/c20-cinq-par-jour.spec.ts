@@ -165,12 +165,30 @@ describe("un échec isolé ne bloque pas les autres sujets", () => {
     const w = monde(
       {
         reprendreJob: async () => {
-          throw new Error("job illisible");
+          throw isole("C001");
         },
       },
       [job],
     );
     expect(await tickPlan365(w.p, PLAN, 20)).toMatchObject({ issue: "enfile", id: "C002" });
+  });
+
+  it("reprise : panne de la file, arrêt au premier job, place rendue, aucun sujet neuf créé", async () => {
+    const jobs = ["C001", "C002"].map((idSujet) => ({
+      id: `job-${idSujet}`,
+      idSujet,
+      status: "failed",
+      errorMessage: "OpenAI API error 503",
+      retryCount: 0,
+    }));
+    const reprendreJob = vi.fn(async () => {
+      throw new Error("redis");
+    });
+    const w = monde({ reprendreJob }, jobs);
+    await expect(tickPlan365(w.p, PLAN, 20)).rejects.toThrow("redis");
+    expect(reprendreJob).toHaveBeenCalledTimes(1);
+    expect(w.cree).toHaveLength(0);
+    expect(w.etat.n).toBe(0);
   });
 
   it("écart d'un sujet en échec : on passe au suivant", async () => {

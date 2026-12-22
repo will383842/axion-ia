@@ -90,7 +90,7 @@ Ce qui protège encore quand les deux sont éteintes : relecture humaine obligat
 - **Sujets interrompus** : repris au plus 6 fois, puis montrés en console (`plan-365/reprise.ts:23`).
 - **Orchestrateur** : une erreur du plan n'arrête pas les campagnes (`workers/content-orchestrator-worker.ts:1000-1009`).
 
-**Trou trouvé et corrigé** : si le premier sujet de la liste levait une erreur (création, écart ou reprise), le tick s'arrêtait et retombait sur ce même sujet 15 min plus tard. Tout le plan restait bloqué. Maintenant l'échec est journalisé (`plan365_sujet_en_erreur`) et le sujet suivant part (`plan-365/plan-365.ts:769`, `:792`, `:800`). Si rien n'aboutit, l'erreur remonte comme avant. Une panne de la file arrête toujours le tick.
+**Trou trouvé et corrigé** : si le premier sujet de la liste levait une erreur (création, écart ou reprise), le tick s'arrêtait et retombait sur ce même sujet 15 min plus tard. Tout le plan restait bloqué. Maintenant l'échec est journalisé (`plan365_sujet_en_erreur`) et le sujet suivant part (`plan-365/plan-365.ts:771`, `:794`, `:803`). Si rien n'aboutit, l'erreur remonte comme avant. Une panne de la file, ou une ligne déjà remise en attente, arrête toujours le tick, à la création comme à la reprise.
 
 - Actif dès la mise en ligne, sans drapeau, si le plan tourne.
 - Limite : 3 sujets au plus sont essayés par tick (`plan-365/plan-365.ts:90`). Trois sujets neufs de suite en erreur durable bloqueraient encore, avec une alerte.
