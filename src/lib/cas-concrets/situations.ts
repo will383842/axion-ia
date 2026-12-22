@@ -121,10 +121,11 @@ export function insecables<T>(valeur: T): T {
   return valeur;
 }
 
-/** Tous les textes d'une situation qui s'affichent ou partent dans les balises (l'extrait de source n'en est pas). */
+/** Tous les textes publics d'une situation : affichés, dans les balises, et l'adresse (l'extrait de source n'en est pas). */
 export function textesPublicsSituation(s: Situation): string[] {
   const t = s.exemple.tableau;
   return [
+    s.slug,
     s.requete_principale,
     s.titre_question,
     s.meta_description,

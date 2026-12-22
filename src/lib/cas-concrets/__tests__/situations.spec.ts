@@ -20,8 +20,10 @@ import {
 import { toutesLesSituations, validerSituations } from "@/lib/cas-concrets/situations-chargeur";
 import {
   SITUATIONS_ALLUMEES,
+  SITUATIONS_DATE_ATTENTE,
   SITUATIONS_DATE_OUVERTURE,
   SITUATIONS_TOURNURES_ADMISES,
+  dateOuverturePosee,
 } from "@/lib/cas-concrets/situations-config";
 import {
   datesSituation,
@@ -169,6 +171,18 @@ describe("éteint", () => {
     expect(situationsOuvertes()).toEqual([]);
     expect(planSituations()).toEqual([]);
     for (const s of toutes) expect(donneesSituation(s.slug)).toBeNull();
+  });
+
+  it("allumer exige de poser la vraie date d'ouverture", () => {
+    expect(dateOuverturePosee(SITUATIONS_ALLUMEES, SITUATIONS_DATE_OUVERTURE)).toBe(true);
+    expect(dateOuverturePosee(true, SITUATIONS_DATE_ATTENTE)).toBe(false);
+    expect(dateOuverturePosee(true, "2027-01-12")).toBe(true);
+  });
+
+  it("une adresse qui contient un mot interdit ferme la situation", () => {
+    const s = situation("frais-generaux-et-depenses-oubliees");
+    expect(motifRetenue(s)).toBeNull();
+    expect(motifRetenue({ ...s, slug: "frais-et-abonnements" })).toContain("abonnement");
   });
 
   it.each([

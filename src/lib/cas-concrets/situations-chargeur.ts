@@ -38,7 +38,7 @@ const BRUTS: Readonly<Record<string, unknown>> = {
   "factures-et-dossiers-rejetes": require("../../content/cas-concrets/situations/factures-et-dossiers-rejetes.json"),
   "faire-revenir-ses-clients": require("../../content/cas-concrets/situations/faire-revenir-ses-clients.json"),
   "fournisseurs-trop-chers": require("../../content/cas-concrets/situations/fournisseurs-trop-chers.json"),
-  "frais-generaux-et-abonnements-trop-chers": require("../../content/cas-concrets/situations/frais-generaux-et-abonnements-trop-chers.json"),
+  "frais-generaux-et-depenses-oubliees": require("../../content/cas-concrets/situations/frais-generaux-et-depenses-oubliees.json"),
   "manque-de-clients-carnet-de-commandes-vide": require("../../content/cas-concrets/situations/manque-de-clients-carnet-de-commandes-vide.json"),
   "messages-clients-sans-reponse": require("../../content/cas-concrets/situations/messages-clients-sans-reponse.json"),
   "ne-plus-rater-une-echeance": require("../../content/cas-concrets/situations/ne-plus-rater-une-echeance.json"),
