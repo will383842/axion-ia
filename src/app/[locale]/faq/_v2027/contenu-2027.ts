@@ -77,7 +77,7 @@ export const SLUG_AI_ACT = "ai-act-2026";
 export const AI_ACT = {
   titreMeta: "Former vos équipes à bien utiliser l’IA",
   descriptionMeta:
-    "Nous formons vos équipes à bien utiliser l’IA : dans vos locaux, sur leurs propres tâches, jusqu’à 15 personnes par Journée IA, une attestation par personne.",
+    "Nous formons vos équipes à bien utiliser l’IA : dans vos locaux, sur leurs propres tâches. La formation de la Journée IA accueille jusqu’à 15 personnes, avec une attestation par personne.",
   h1: "Former vos équipes à bien utiliser l’IA",
   h1Texte: "Former vos équipes à bien utiliser l’IA",
   /** Date de relecture affichée sur la page (la page porte sa propre date). */
@@ -116,7 +116,7 @@ export const AI_ACT = {
       n: "3",
       titre: "Une attestation par personne",
       ligne: "Chaque personne formée reçoit la sienne.",
-      detail: "Jusqu’à 15 personnes formées par Journée IA.",
+      detail: "Formation de la Journée IA : jusqu’à 15 personnes.",
       teinte: "mocha",
       icone: "pen",
     },

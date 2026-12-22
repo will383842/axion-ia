@@ -769,7 +769,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       "Des formations IA en entreprise existent aussi, sur devis écrit, après un échange. Ce n’est pas une prestation juridique : l’analyse de vos obligations relève de votre conseil.",
     ],
     points: [
-      "Jusqu’à 15 personnes formées par Journée IA",
+      "Formation de la Journée IA : jusqu’à 15 personnes",
       "Une attestation par personne",
       "Dans vos locaux, sur les tâches de chacun",
       "Un kit règles d’usage de l’IA, inclus dans la Journée IA",
