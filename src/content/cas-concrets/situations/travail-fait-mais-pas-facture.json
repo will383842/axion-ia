@@ -16,7 +16,7 @@
   "parties": [
     {
       "intertitre": "Fouiller la semaine écoulée",
-      "texte": "Commencez par ce qui existe déjà : agenda, messages, photos, bons signés et achats de fournitures. Chaque trace qui ne correspond à aucune ligne de facture mérite une question.\n\nNe facturez rien à l'aveugle. Un geste offert volontairement n'est pas un oubli, à condition de l'avoir choisi.",
+      "texte": "Commencez par ce qui existe déjà : agenda, messages, photos, bons signés et achats de fournitures. Chaque trace qui ne correspond à aucune ligne de facture mérite une question.\n\nNe facturez rien à l'aveugle. Un geste gratuit volontaire n'est pas un oubli, à condition de l'avoir choisi.",
       "cas": [
         {
           "id": "AA-11",
@@ -110,7 +110,7 @@
         ["Message", "Joint posé et 1 h", "100 €", "À facturer"],
         ["Bon de livraison", "4 sacs d'enduit", "120 €", "À facturer"],
         ["Photo", "Couche ajoutée au portail", "300 €", "Accord à retrouver"],
-        ["Agenda", "Réglage promis gratuit", "80 €", "Offert par choix"]
+        ["Agenda", "Réglage promis gratuit", "80 €", "Gratuit par choix"]
       ]
     },
     "lecture": "Les quatre traces valent 600 €. Seuls 220 € sont prêts à facturer. Les 300 € du portail attendent une confirmation du client, et les 80 € restent un geste choisi."
@@ -137,11 +137,11 @@
     },
     {
       "question": "Faut-il facturer tous les petits gestes ?",
-      "reponse": "Vous pouvez offrir un petit geste, mais il vaut mieux le décider que l'oublier. Notez-le comme offert, avec sa valeur, et signalez-le au client si cela vous paraît utile. Vous saurez ainsi ce que vous donnez, à qui, et pourrez fixer une règle claire pour toute l'équipe."
+      "reponse": "Vous pouvez offrir un petit geste, mais il vaut mieux le décider que l'oublier. Notez-le comme gratuit, avec sa valeur, et signalez-le au client si cela vous paraît utile. Vous saurez ainsi ce que vous donnez, à qui, et pourrez fixer une règle claire pour toute l'équipe."
     },
     {
       "question": "L'IA peut-elle créer la facture toute seule ?",
-      "reponse": "L'IA peut préparer les lignes à partir de ce qui a été noté, mais une personne doit les valider avant l'envoi. Elle signale un écart sans savoir toujours s'il s'agit d'un oubli, d'un geste offert ou d'un travail compris dans le prix. Le responsable de la facturation tranche."
+      "reponse": "L'IA peut préparer les lignes à partir de ce qui a été noté, mais une personne doit les valider avant l'envoi. Elle signale un écart sans savoir toujours s'il s'agit d'un oubli, d'un geste gratuit ou d'un travail compris dans le prix. Le responsable de la facturation tranche."
     },
     {
       "question": "À quel rythme comparer le travail fait et les factures ?",
@@ -155,7 +155,7 @@
       ["Joint et 1 h", "100 €"],
       ["4 sacs d'enduit", "120 €"],
       ["Portail", "300 €"],
-      ["Réglage offert", "80 €"]
+      ["Réglage gratuit", "80 €"]
     ],
     "decisive": 2
   },

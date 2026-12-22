@@ -79,8 +79,8 @@
       ]
     },
     {
-      "intertitre": "Surveiller les prélèvements et les abonnements",
-      "texte": "Avec un abonnement ou un prélèvement régulier, un refus passe facilement inaperçu. Relevez les échecs à date fixe, contactez la personne avec courtoisie et vérifiez qu'elle souhaite toujours le service.\n\nUne demande d'arrêt doit être notée tout de suite, pour éviter une facturation qui fâche.",
+      "intertitre": "Surveiller les prélèvements réguliers",
+      "texte": "Avec un prélèvement régulier, un refus passe facilement inaperçu. Relevez les échecs à date fixe, contactez la personne avec courtoisie et vérifiez qu'elle souhaite toujours le service.\n\nUne demande d'arrêt doit être notée tout de suite, pour éviter une facturation qui fâche.",
       "cas": [
         {
           "id": "TR-01",

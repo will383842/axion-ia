@@ -54,7 +54,7 @@
     },
     {
       "intertitre": "Noter chaque dépense au moment où elle a lieu",
-      "texte": "Les petites dépenses se perdent vite : carburant, fournitures, repas, abonnement. Choisissez une règle unique et appliquez-la le jour même, avant de redémarrer la voiture ou de quitter le magasin.\n\nIndiquez pour quel client ou quel chantier l'achat a été fait. Vous saurez ensuite ce que chaque affaire vous a réellement coûté.\n\nUne fois par semaine, relisez la liste. Demandez à votre expert-comptable comment il souhaite la recevoir et quelles pièces conserver.",
+      "texte": "Les petites dépenses se perdent vite : carburant, fournitures, repas, logiciel. Choisissez une règle unique et appliquez-la le jour même, avant de redémarrer la voiture ou de quitter le magasin.\n\nIndiquez pour quel client ou quel chantier l'achat a été fait. Vous saurez ensuite ce que chaque affaire vous a réellement coûté.\n\nUne fois par semaine, relisez la liste. Demandez à votre expert-comptable comment il souhaite la recevoir et quelles pièces conserver.",
       "cas": [
         {
           "id": "AA-01",

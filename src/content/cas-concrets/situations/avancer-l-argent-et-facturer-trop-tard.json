@@ -84,7 +84,7 @@
     },
     {
       "intertitre": "Fixer un calendrier pour ce qui revient",
-      "texte": "Abonnements, maintenance, espaces vendus, dépôts en boutique, matériel partagé : ces sommes reviennent souvent et s'oublient facilement.\n\nDonnez à chacune une date de facturation. Gardez à côté la preuve utile : contrat, bon de dépôt, relevé d'heures ou justificatif.",
+      "texte": "Forfaits mensuels, maintenance, espaces vendus, dépôts en boutique, matériel partagé : ces sommes reviennent souvent et s'oublient facilement.\n\nDonnez à chacune une date de facturation. Gardez à côté la preuve utile : contrat, bon de dépôt, relevé d'heures ou justificatif.",
       "cas": [
         {
           "id": "AA-10",

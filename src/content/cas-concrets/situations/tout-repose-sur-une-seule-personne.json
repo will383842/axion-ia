@@ -9,7 +9,7 @@
   "signaux": [
     "Vous appelez la même personne pendant ses congés pour débloquer un devis ou une commande.",
     "Vous repoussez une réponse au client parce que « seul Marc saura » retrouver l'historique.",
-    "Vous ne savez pas quels accès, mots de passe et abonnements dépendent d'un seul collaborateur.",
+    "Vous ne savez pas quels accès, mots de passe et logiciels dépendent d'un seul collaborateur.",
     "Vous voyez les nouveaux poser chaque jour les mêmes questions aux mêmes anciens.",
     "Vous redoutez l'annonce d'un départ plus que la perte d'un client."
   ],
@@ -74,7 +74,7 @@
     },
     {
       "intertitre": "Préparer le jour où la personne part",
-      "texte": "Un départ annoncé laisse peu de temps pour tout reprendre. Gardez à jour la liste des accès, du matériel, des abonnements et des clients suivis par chacun.\n\nPour les obligations liées au départ, voyez avec votre expert-comptable ou votre avocat. La passation du travail, elle, se prépare dès maintenant.\n\nSans départ en vue, faites un essai : pendant une journée, le remplaçant prend la main et note ce qui lui manque.",
+      "texte": "Un départ annoncé laisse peu de temps pour tout reprendre. Gardez à jour la liste des accès, du matériel, des logiciels et des clients suivis par chacun.\n\nPour les obligations liées au départ, voyez avec votre expert-comptable ou votre avocat. La passation du travail, elle, se prépare dès maintenant.\n\nSans départ en vue, faites un essai : pendant une journée, le remplaçant prend la main et note ce qui lui manque.",
       "cas": [
         {
           "id": "AO-46",
@@ -84,7 +84,7 @@
         {
           "id": "IS-08",
           "slug": "depart-salarie-acces-fermes-clients-transmis",
-          "phrase": "Vous cochez chaque accès à fermer, chaque abonnement à arrêter et chaque client à confier, puis décidez du sort des fichiers."
+          "phrase": "Vous cochez chaque accès à fermer, chaque service à arrêter et chaque client à confier, puis décidez du sort des fichiers."
         }
       ]
     }

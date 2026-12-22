@@ -123,7 +123,9 @@ describe("routes", () => {
     await expect(Route(props("fr", OUVERTES[0]!))).resolves.toBeTruthy();
     await expect(Route(props("en", OUVERTES[0]!))).rejects.toThrow("404");
     await expect(Route(props("fr", "inconnue"))).rejects.toThrow("404");
-    await expect(Route(props("fr", "travail-fait-mais-pas-facture"))).rejects.toThrow("404");
+    // Trop peu de cas publiés : la même page se referme.
+    h.publies = PUBLIES.slice(0, 1);
+    await expect(Route(props("fr", OUVERTES[0]!))).rejects.toThrow("404");
   });
 
   it("l'adresse seule mène au hub par une redirection permanente ; anglais : 404", async () => {
@@ -235,9 +237,10 @@ describe.each(OUVERTES)("page %s", (slug) => {
     for (const l of liens.filter((x) => x.startsWith("situations/")))
       expect(OUVERTES).toContain(l.replace("situations/", ""));
     expect(html).not.toContain(CACHE.slug);
-    // Aucune autre situation ne partage un cas avec celle-ci : le bloc n'existe pas, le lien vers le hub reste.
-    if (slug === "recruter-et-garder-ses-salaries") expect(html).not.toContain("cs-t-voisines");
-    else expect(d.voisines.length).toBeGreaterThanOrEqual(2);
+    // Une seule situation partage un cas avec « recruter… » ; toutes les autres pages en ont au moins deux.
+    expect(d.voisines.length).toBeGreaterThanOrEqual(
+      slug === "recruter-et-garder-ses-salaries" ? 1 : 2,
+    );
   });
 
   it("JSON-LD : les types attendus une fois chacun, et chaque texte balisé est affiché au mot près", () => {

@@ -56,18 +56,8 @@ const vague = (cas: string[], date = "2027-01-12", publiee = true): Vague => ({
 });
 const TOUT = etat([vague(tousLesCas().map((c) => c.id))]);
 
-/** Situations dont le texte contient un mot refusé par le garde commun. Liste EXACTE : à vider avec le contenu. */
-const RETENUES = {
-  "avancer-l-argent-et-facturer-trop-tard": "abonnement",
-  "clients-qui-paient-en-retard": "abonnement",
-  "creer-son-entreprise-les-premiers-mois": "abonnement",
-  "faire-revenir-ses-clients": "abonnement",
-  "frais-generaux-et-abonnements-trop-chers": "abonnement",
-  "ne-plus-rater-une-echeance": "abonnement",
-  "perdre-des-clients-sans-comprendre": "abonnement",
-  "tout-repose-sur-une-seule-personne": "abonnement",
-  "travail-fait-mais-pas-facture": "offert",
-};
+/** Situations dont le texte contient un mot refusé par le garde commun. VIDE : les 47 textes sont publiables. */
+const RETENUES: Record<string, string> = {};
 
 describe("contenu : 47 fichiers", () => {
   const fichiers = readdirSync(DOSSIER).map((f) => f.replace(/\.json$/, ""));

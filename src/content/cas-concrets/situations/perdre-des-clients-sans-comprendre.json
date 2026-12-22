@@ -76,7 +76,7 @@
     },
     {
       "intertitre": "Préparer les échéances avant qu'elles arrivent",
-      "texte": "Un contrat ou un abonnement donne une date connue. Elle ne doit pas vous surprendre. Inscrivez chaque échéance avec la personne qui s'en occupe.\n\nAvant le rendez-vous, relisez les demandes du client, les problèmes rencontrés et ce qui lui a été utile. Vous arrivez avec des réponses, pas seulement avec une facture.\n\nPour les questions sur le contrat lui-même, voyez votre avocat.",
+      "texte": "Un contrat donne une date connue. Elle ne doit pas vous surprendre. Inscrivez chaque échéance avec la personne qui s'en occupe.\n\nAvant le rendez-vous, relisez les demandes du client, les problèmes rencontrés et ce qui lui a été utile. Vous arrivez avec des réponses, pas seulement avec une facture.\n\nPour les questions sur le contrat lui-même, voyez votre avocat.",
       "cas": [
         {
           "id": "CV-35",
@@ -86,7 +86,7 @@
         {
           "id": "SP-54",
           "slug": "renouvellements-de-contrats-anticipes",
-          "phrase": "Si vous vendez des abonnements, vous voyez l'usage et les demandes de chaque client avant de préparer sa proposition de renouvellement."
+          "phrase": "Si vous vendez des contrats renouvelables, vous voyez l'usage et les demandes de chaque client avant de préparer sa proposition de renouvellement."
         },
         {
           "id": "SP-51",

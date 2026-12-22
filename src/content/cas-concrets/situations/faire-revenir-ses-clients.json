@@ -33,7 +33,7 @@
     },
     {
       "intertitre": "Proposer la suite avant la date",
-      "texte": "Quand le client est lié à vous par un contrat ou un abonnement, la prochaine échéance est connue. Préparez le contact assez tôt pour parler de ce qui a bien marché et de ce qui doit changer.\n\nN'envoyez pas seulement un prix. Rappelez le service rendu et proposez un échange.\n\nPour les termes du contrat, voyez votre avocat.",
+      "texte": "Quand le client est lié à vous par un contrat, la prochaine échéance est connue. Préparez le contact assez tôt pour parler de ce qui a bien marché et de ce qui doit changer.\n\nN'envoyez pas seulement un prix. Rappelez le service rendu et proposez un échange.\n\nPour les termes du contrat, voyez votre avocat.",
       "cas": [
         {
           "id": "CV-35",
@@ -43,7 +43,7 @@
         {
           "id": "SP-54",
           "slug": "renouvellements-de-contrats-anticipes",
-          "phrase": "Avec des abonnements, vous abordez le renouvellement en connaissant l'usage du client, ses demandes d'assistance et les risques de départ."
+          "phrase": "Avec des contrats renouvelables, vous abordez le renouvellement en connaissant l'usage du client, ses demandes d'assistance et les risques de départ."
         }
       ]
     },
