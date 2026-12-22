@@ -40,10 +40,13 @@ const page = () => (
 const vignettes = (racine: HTMLElement) => [
   ...racine.querySelectorAll<HTMLImageElement>(".gg-gal img"),
 ];
-/** Adresses réécrites sur l'image, donc redemandées par le navigateur. */
+/**
+ * Adresses réécrites sur l'image. C'est `src` qui compte : Firefox ne redemande rien quand `srcset` est
+ * réécrit à l'identique, jsdom ne sait pas le montrer.
+ */
 const suivre = (img: HTMLImageElement) => {
   const pose = vi.spyOn(img, "setAttribute");
-  return () => pose.mock.calls.filter(([n]) => n === "srcset").map(([, v]) => v);
+  return () => pose.mock.calls.filter(([n]) => n === "src").map(([, v]) => v);
 };
 const echouer = (img: HTMLImageElement) => act(() => void img.dispatchEvent(new Event("error")));
 const attendre = () => act(() => void vi.advanceTimersByTime(ATTENTE_MS + ETALEMENT_MS));
@@ -59,7 +62,7 @@ describe("vignettes de la galerie en erreur de chargement", () => {
 
   it("redemande la même adresse, une seule fois, et seulement l'image en erreur", () => {
     const [a, b] = vignettes(render(page()).container) as [HTMLImageElement, HTMLImageElement];
-    const adresse = a.getAttribute("srcset");
+    const adresse = a.getAttribute("src");
     expect(adresse).toContain("/_next/image");
     const demandesA = suivre(a);
     const demandesB = suivre(b);

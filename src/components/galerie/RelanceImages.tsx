@@ -22,9 +22,9 @@ export function RelanceImages() {
       const id = setTimeout(
         () => {
           attentes.delete(id);
-          // Réécrire l'attribut, même à l'identique, relance le chargement (norme HTML).
-          const nom = img.hasAttribute("srcset") ? "srcset" : "src";
-          img.setAttribute(nom, img.getAttribute(nom) ?? "");
+          // Réécrire `src` à l'identique relance le chargement, `srcset` compris. Jamais `srcset` :
+          // Firefox ignore sa réécriture à l'identique (mesuré, version 162).
+          img.setAttribute("src", img.getAttribute("src") ?? "");
         },
         ATTENTE_MS + Math.random() * ETALEMENT_MS,
       );
