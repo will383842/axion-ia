@@ -859,7 +859,7 @@ export function estGlobaleReecrivable(c: Correction): boolean {
  * Défauts GRAVES : jamais relâchés (chiffre ou fait non sourcé, prix ou promesse inventés, HTML interdit,
  * texte caché, lien inventé, « relu par » sans relecture, question inventée). Ils gardent le refus.
  */
-const PROBLEMES_GRAVES: ReadonlySet<string> = new Set([
+export const PROBLEMES_GRAVES: ReadonlySet<string> = new Set([
   "texte_cache",
   "html_interdit",
   "relu_sans_relecture",

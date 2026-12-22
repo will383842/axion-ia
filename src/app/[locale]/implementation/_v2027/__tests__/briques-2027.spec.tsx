@@ -225,10 +225,11 @@ describe("interrupteurs", () => {
       expect(src).not.toMatch(/^import .*_v2027/m);
     });
   }
-  it("clés posées à « ancienne » dans pages.ts (rien n'est allumé ici)", () => {
+  it("clés de pages.ts : briques et tunnel « ancienne », index « nouvelle » (allumé)", () => {
     const pages_ = REFONTE.pages as Record<string, string>;
-    for (const k of ["mise-en-place-brique", "mise-en-place-index", "simulateur-tunnel"])
+    for (const k of ["mise-en-place-brique", "simulateur-tunnel"])
       expect(pages_[k], k).toBe("ancienne");
+    expect(pages_["mise-en-place-index"]).toBe("nouvelle");
   });
   it("le tunnel reste noindex (layout et métadonnées inchangés)", () => {
     expect(lire("src/app/[locale]/simulateur/layout.tsx")).toContain("index: false");
