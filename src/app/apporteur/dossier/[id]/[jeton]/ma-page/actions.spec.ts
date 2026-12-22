@@ -32,7 +32,7 @@ const fd = () => {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.mocked(lireDossierParLien).mockResolvedValue({ id: "d1" } as never);
+  vi.mocked(lireDossierParLien).mockResolvedValue({ id: "d1", statut: "signe" } as never);
 });
 
 const grosFichier = () => {
@@ -83,17 +83,23 @@ describe("demanderMaPageAction", () => {
   });
 });
 
-describe("demanderMaPageAction : lien vérifié avant la lecture du fichier", () => {
-  it("lien invalide : refus, le fichier n'est jamais lu", async () => {
+describe("demanderMaPageAction : lien et état vérifiés avant la lecture du fichier", () => {
+  it.each([
+    ["lien invalide", null],
+    ["dossier restreint", { id: "d1", statut: "signe", restreint: true }],
+    ["dossier en cours", { id: "d1", statut: "dossier_en_cours" }],
+    ["dossier à vérifier", { id: "d1", statut: "a_verifier" }],
+    ["dossier refusé", { id: "d1", statut: "refuse" }],
+  ])("%s : refus, le fichier n'est jamais lu", async (_nom, dossier) => {
     const donnees = await import("@/features/apporteurs-reseau/donnees");
-    vi.mocked(donnees.lireDossierParLien).mockResolvedValue(null);
+    vi.mocked(donnees.lireDossierParLien).mockResolvedValue(dossier as never);
     const f = new File(["x"], "photo.jpg", { type: "image/jpeg" });
     const lecture = vi.fn(async () => new ArrayBuffer(1));
     Object.defineProperty(f, "arrayBuffer", { value: lecture });
     const formulaire = fd();
     formulaire.set("photo", f);
     const r = await demanderMaPageAction(formulaire);
-    expect(r.ok).toBe(false);
+    expect(r).toEqual({ ok: false, message: "indisponible" });
     expect(lecture).not.toHaveBeenCalled();
     expect(m.demander).not.toHaveBeenCalled();
   });

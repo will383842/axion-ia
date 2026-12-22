@@ -157,6 +157,9 @@ export const TEXTES = {
   invalideLigne: "Écrivez-nous : nous vous renvoyons le bon.",
   nousEcrire: "Nous écrire",
   trop: "Trop d'essais depuis cette connexion. Réessayez dans quelques minutes.",
+  // Limiteur en panne : la personne n'a fait aucun essai de trop, on ne le lui reproche pas.
+  panne:
+    "Nous n'avons pas pu enregistrer votre demande pour le moment. Réessayez dans quelques minutes.",
   erreurTitre: "Un souci est survenu",
   erreurLigne:
     "Votre saisie enregistrée est conservée. Réessayez dans quelques minutes, ou écrivez à",

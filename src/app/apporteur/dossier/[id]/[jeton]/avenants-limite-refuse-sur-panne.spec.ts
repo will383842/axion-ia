@@ -7,7 +7,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-const h = vi.hoisted(() => ({ checkRateLimit: vi.fn() }));
+const h = vi.hoisted(() => ({
+  checkRateLimit: vi.fn(),
+  deciderAvenant: vi.fn(),
+  deciderAvenantPage: vi.fn(),
+  deciderAvenantAppel: vi.fn(),
+}));
 vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: (...a: unknown[]) => h.checkRateLimit(...a),
 }));
@@ -21,23 +26,19 @@ vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
-  redirect: () => {
-    throw new Error("NEXT_REDIRECT");
+  redirect: (url: string) => {
+    throw new Error(`NEXT_REDIRECT ${url}`);
   },
 }));
 vi.mock("@/features/apporteurs-reseau/avenant/acceptation", () => ({
-  deciderAvenant: vi.fn(),
-}));
-vi.mock("@/features/apporteurs-reseau/avenant-page/regles", async (orig) => ({
-  ...(await orig<object>()),
-  deciderAvenantPage: vi.fn(),
+  deciderAvenant: h.deciderAvenant,
 }));
 vi.mock("@/features/apporteurs-reseau/avenant-page/acceptation", () => ({
-  deciderAvenantPage: vi.fn(),
+  deciderAvenantPage: h.deciderAvenantPage,
 }));
 vi.mock("@/features/apporteurs-reseau/avenant-page/acceptation-appel", () => ({
   LIBELLE_REFUS_AVENANT_APPEL: {},
-  deciderAvenantAppel: vi.fn(),
+  deciderAvenantAppel: h.deciderAvenantAppel,
 }));
 
 const fd = () => {
@@ -47,17 +48,50 @@ const fd = () => {
   return f;
 };
 
-beforeEach(() => h.checkRateLimit.mockReset().mockResolvedValue({ allowed: false }));
+const DECISIONS = [h.deciderAvenant, h.deciderAvenantPage, h.deciderAvenantAppel];
+
+beforeEach(() => {
+  h.checkRateLimit.mockReset().mockResolvedValue({ allowed: false, panne: true });
+  for (const d of DECISIONS) d.mockReset().mockResolvedValue({ ok: true, statut: "accepte" });
+});
+
+/** Ce que voit la personne : le message rendu, ou l'adresse de la redirection. */
+async function issueDe(chemin: string, action: string): Promise<string> {
+  const mod = (await import(chemin)) as Record<string, (f: FormData) => Promise<unknown>>;
+  try {
+    return JSON.stringify(await mod[action]!(fd()));
+  } catch (e) {
+    return (e as Error).message;
+  }
+}
+
+const PANNE =
+  "Nous n'avons pas pu enregistrer votre demande pour le moment. Réessayez dans quelques minutes.";
 
 describe.each([
-  ["avenant", "./avenant/actions", "accepterAvenantAction"],
-  ["avenant-page", "./avenant-page/actions", "accepterAvenantPageAction"],
-  ["avenant-appel", "./avenant-appel/actions", "accepterAvenantAppelAction"],
-])("%s", (_nom, chemin, action) => {
-  it("limite de débit : surPanne « refuser »", async () => {
-    const mod = (await import(chemin)) as Record<string, (f: FormData) => Promise<unknown>>;
-    await mod[action]!(fd()).catch(() => undefined);
+  ["./avenant/actions", "accepterAvenantAction", PANNE, "Trop de demandes"],
+  ["./avenant/actions", "declinerAvenantAction", PANNE, "Trop de demandes"],
+  ["./avenant-page/actions", "accepterAvenantPageAction", "?refus=panne", "?refus=debit"],
+  ["./avenant-page/actions", "declinerAvenantPageAction", "?refus=panne", "?refus=debit"],
+  ["./avenant-appel/actions", "accepterAvenantAppelAction", "?refus=panne", "?refus=debit"],
+  ["./avenant-appel/actions", "refuserAvenantAppelAction", "?refus=panne", "?refus=debit"],
+])("%s, %s", (chemin, action, enPanne, enDepassement) => {
+  it("limiteur en panne : refus, message de panne, aucune décision enregistrée", async () => {
+    const issue = await issueDe(chemin, action);
     expect(h.checkRateLimit).toHaveBeenCalledTimes(1);
     expect(h.checkRateLimit.mock.calls[0]![1].surPanne).toBe("refuser");
+    expect(issue).toContain(enPanne);
+    expect(issue).not.toContain(enDepassement);
+    for (const d of DECISIONS) expect(d).not.toHaveBeenCalled();
+  });
+  it("vrai dépassement : le message de limite, aucune décision enregistrée", async () => {
+    h.checkRateLimit.mockResolvedValue({ allowed: false, panne: false });
+    expect(await issueDe(chemin, action)).toContain(enDepassement);
+    for (const d of DECISIONS) expect(d).not.toHaveBeenCalled();
+  });
+  it("témoin : limite non atteinte, la décision est bien appelée une fois", async () => {
+    h.checkRateLimit.mockResolvedValue({ allowed: true, panne: false });
+    await issueDe(chemin, action);
+    expect(DECISIONS.reduce((n, d) => n + d.mock.calls.length, 0)).toBe(1);
   });
 });

@@ -23,6 +23,12 @@ import {
 export type Resultat = { ok: true } | { ok: false; message: string };
 
 const TROP: Resultat = { ok: false, message: "Trop de demandes. Réessayez dans quelques minutes." };
+// Limiteur en panne : la personne n'a pas fait « trop de demandes ».
+const PANNE: Resultat = {
+  ok: false,
+  message:
+    "Nous n'avons pas pu enregistrer votre demande pour le moment. Réessayez dans quelques minutes.",
+};
 
 async function ipHachee(): Promise<string | null> {
   try {
@@ -60,7 +66,7 @@ async function decider(fd: FormData, decision: DecisionAvenant): Promise<Resulta
     windowSec: 900,
     surPanne: "refuser",
   });
-  if (!debit.allowed) return TROP;
+  if (!debit.allowed) return debit.panne ? PANNE : TROP;
   try {
     const r = await deciderAvenant({
       apporteurId: lien(fd.get("id")),
