@@ -352,6 +352,148 @@ function valeurLieeAnnee(valeur: number, annee: number, extrait: string): boolea
   });
 }
 
+// ── Chiffre rattaché à SON indicateur ─────────────────────────────────────────
+
+interface Nombre {
+  valeur: number;
+  debut: number;
+  fin: number;
+  /** Écrit sans séparateur de milliers ni décimale, sur quatre chiffres entre 1990 et 2100. */
+  annee: boolean;
+  /** Seul entre parenthèses, sur trois chiffres au plus (« (38) ») : le code du département, pas un chiffre. */
+  code: boolean;
+}
+
+/** Les nombres d'un texte (sans accents, minuscules), avec leur position. Mêmes écritures que `valeurDansExtrait`. */
+function nombresDe(texte: string): Nombre[] {
+  const r: Nombre[] = [];
+  const re = /\d{1,3}(?:[ .]\d{3})+(?:,\d+)?(?!\d)|\d+(?:[.,]\d+)?/g;
+  for (const m of texte.matchAll(re)) {
+    const brut = m[0];
+    const debut = m.index ?? 0;
+    const valeur = Number(brut.replace(/[ .]/g, "").replace(",", "."));
+    if (!Number.isFinite(valeur)) continue;
+    const entier = /^\d{4}$/.test(brut);
+    r.push({
+      valeur,
+      debut,
+      fin: debut + brut.length,
+      annee: entier && valeur >= 1990 && valeur <= 2100,
+      code:
+        /^\d{1,3}$/.test(brut) &&
+        /\(\s*$/.test(texte.slice(0, debut)) &&
+        /^\s*\)/.test(texte.slice(debut + brut.length)),
+    });
+  }
+  return r;
+}
+
+/** Propositions d'un extrait : phrase, ligne, virgule suivie d'une espace, point-virgule et « et ». */
+function propositionsDe(extrait: string): string[] {
+  return sansAccents(extrait)
+    .split(/[\n\r;]+|(?<=[.!?])\s+|,\s+|\s+et\s+/)
+    .map((x) => normaliser(x))
+    .filter((x) => x.length > 0);
+}
+
+interface Occurrence {
+  debut: number;
+  fin: number;
+}
+
+function occurrencesDeMots(texte: string, mots: readonly string[]): Occurrence[] {
+  const r: Occurrence[] = [];
+  for (const mot of mots) {
+    const re = new RegExp(`(?<![a-z])${motsDeNom(mot)}`, "g");
+    for (const m of texte.matchAll(re)) {
+      r.push({ debut: m.index ?? 0, fin: (m.index ?? 0) + m[0].length });
+    }
+  }
+  return r;
+}
+
+/** Écart (en caractères) entre deux plages ; 0 si elles se touchent ou se recouvrent. */
+function ecart(a: Occurrence, b: Occurrence): number {
+  if (a.fin <= b.debut) return b.debut - a.fin;
+  if (b.fin <= a.debut) return a.debut - b.fin;
+  return 0;
+}
+
+/** Écart maximal entre le mot-clé de l'indicateur et un mot-clé d'un autre qui le complète (« créations d'entreprises »). */
+const ECART_COMPLEMENT = 10;
+
+/** Occurrences de mots-clés des AUTRES indicateurs, hors compléments du mot-clé propre (« créations d'entreprises »). */
+function motsAutresIndicateurs(texte: string, id: IdChiffre, propres: Occurrence[]): Occurrence[] {
+  const autres = IDS_CHIFFRES.filter((i) => i !== id).flatMap((i) => REGLES_CHIFFRES[i].mots);
+  return occurrencesDeMots(texte, autres).filter(
+    (o) => !propres.some((p) => p.fin <= o.debut && o.debut - p.fin <= ECART_COMPLEMENT),
+  );
+}
+
+/**
+ * La valeur est celle de SON indicateur, pas celle d'un autre nombre de l'extrait. Rend `null` si c'est bon,
+ * sinon le motif du refus. Règles :
+ *  - la valeur ne peut pas être l'année elle-même (la position de l'année n'est pas candidate) ;
+ *  - la valeur et le mot-clé de l'indicateur sont dans la même proposition (virgule, point-virgule, point, « et ») ;
+ *    une proposition sans aucun mot-clé d'indicateur (« …, 12 000 en 2022 ») reprend celui de la proposition
+ *    précédente qui en porte un ;
+ *  - cette proposition ne contient aucun mot-clé d'un autre indicateur ;
+ *  - aucun autre nombre (hors années et code du département) n'est plus proche du mot-clé que la valeur.
+ */
+export function motifValeurIndicateur(
+  valeur: number,
+  annee: number,
+  id: IdChiffre,
+  extrait: string,
+): string | null {
+  const propres = REGLES_CHIFFRES[id].mots;
+  const toutes = IDS_CHIFFRES.flatMap((i) => REGLES_CHIFFRES[i].mots);
+  const props = propositionsDe(extrait);
+  let anneeEcartee = false;
+  // Une valeur écrite à plusieurs endroits suffit si UN seul endroit est bien rattaché ; sinon le premier motif.
+  let premierMotif: string | null = null;
+  for (let i = 0; i < props.length; i++) {
+    const texte = props[i]!;
+    const nombres = nombresDe(texte);
+    const candidats = nombres.filter((n) => {
+      if (n.valeur !== valeur) return false;
+      // Le nombre qui est l'année (écrit comme une année, égal à `annee`) n'est jamais la valeur : un seul par extrait.
+      if (n.annee && n.valeur === annee && !anneeEcartee) {
+        anneeEcartee = true;
+        return false;
+      }
+      return true;
+    });
+    if (candidats.length === 0) continue;
+    // Proposition qui porte le mot-clé : la sienne, ou la plus proche avant elle si elle n'en a aucun.
+    let k = i;
+    while (k > 0 && occurrencesDeMots(props[k]!, toutes).length === 0) k--;
+    const portee = props[k]!;
+    const hits = occurrencesDeMots(portee, propres);
+    if (hits.length === 0) {
+      premierMotif ??= "chiffre_valeur_hors_de_la_proposition_de_l_indicateur";
+      continue;
+    }
+    if (motsAutresIndicateurs(portee, id, hits).length > 0) {
+      premierMotif ??= "chiffre_autre_indicateur_dans_la_proposition";
+      continue;
+    }
+    if (k === i) {
+      const dist = (n: Nombre) => Math.min(...hits.map((h) => ecart(h, n)));
+      const dValeur = Math.min(...candidats.map(dist));
+      const concurrent = nombres.some(
+        (n) => !candidats.includes(n) && !n.annee && !n.code && dist(n) < dValeur,
+      );
+      if (concurrent) {
+        premierMotif ??= "chiffre_autre_nombre_plus_proche_de_l_indicateur";
+        continue;
+      }
+    }
+    return null;
+  }
+  return premierMotif ?? "chiffre_valeur_est_l_annee";
+}
+
 // ── Contrôle ──────────────────────────────────────────────────────────────────
 
 function tableau(brut: unknown, cle: string): unknown[] {
@@ -541,6 +683,11 @@ export function controlerFiche(
     }
     if (!valeurLieeAnnee(valeur, annee, extrait)) {
       refuser("chiffre_valeur_hors_du_segment_de_l_annee");
+      continue;
+    }
+    const motifIndicateur = motifValeurIndicateur(valeur, annee, id, extrait);
+    if (motifIndicateur !== null) {
+      refuser(motifIndicateur);
       continue;
     }
     const r = ChiffreSchema.safeParse({

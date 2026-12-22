@@ -732,3 +732,58 @@ describe("valeurDansExtrait : décimale nulle (LOCAL-1F)", () => {
     expect(valeurDansExtrait(7, "Taux de chômage : 7,5 %")).toBe(false);
   });
 });
+
+describe("point 3 : le chiffre est rattaché à SON indicateur (LOCAL-1H)", () => {
+  const url = U("1?geo=DEP-01");
+  const essai = (
+    extrait: string,
+    id: "population" | "entreprises" | "creations_entreprises" | "taux_chomage",
+    valeur: number,
+    annee: number,
+  ) => unChiffre({ url, extrait, id, valeur, annee });
+
+  it("la valeur ne peut pas être l'année elle-même", () => {
+    const e = "En 2021, 2 500 créations d'entreprises dans l'Ain";
+    const r = essai(e, "creations_entreprises", 2021, 2021);
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs).toContain("chiffre_valeur_est_l_annee");
+    expect(essai(e, "creations_entreprises", 2500, 2021).gardes).toEqual(["creations_entreprises"]);
+  });
+  it("une valeur égale à l'année reste possible si elle est écrite ailleurs que comme l'année", () => {
+    const e = "Dans l'Ain en 2021 : 2 021 entreprises";
+    expect(essai(e, "entreprises", 2021, 2021).gardes).toEqual(["entreprises"]);
+  });
+  it("deux indicateurs dans la même phrase : la valeur d'un autre indicateur est refusée", () => {
+    const e = "Dans l'Ain en 2024 : 1 280 000 habitants et 95 000 entreprises";
+    const r = essai(e, "entreprises", 1280000, 2024);
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs).toEqual(
+      expect.arrayContaining([expect.stringMatching(/^chiffre_(valeur_hors|autre_indicateur)/)]),
+    );
+    expect(essai(e, "entreprises", 95000, 2024).gardes).toEqual(["entreprises"]);
+    expect(essai(e, "population", 1280000, 2024).gardes).toEqual(["population"]);
+    expect(essai(e, "population", 95000, 2024).gardes).toEqual([]);
+  });
+  it("deux indicateurs séparés par une virgule : chacun garde sa valeur ; mêlés dans une proposition : refusé", () => {
+    const r = essai(
+      "Dans l'Ain en 2024 : 1 280 000 habitants, dont 95 000 entreprises",
+      "population",
+      1280000,
+      2024,
+    );
+    expect(r.gardes).toEqual(["population"]);
+  });
+  it("un autre nombre plus proche du mot-clé : refusé ; code du département et années ignorés", () => {
+    const e = "Dans l'Ain (01), chômage en 2024 : 6,2 % (contre 7,1 % en moyenne nationale)";
+    expect(essai(e, "taux_chomage", 6.2, 2024).gardes).toEqual(["taux_chomage"]);
+    const r = essai(e, "taux_chomage", 7.1, 2024);
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs).toContain("chiffre_autre_nombre_plus_proche_de_l_indicateur");
+  });
+  it("« créations d'entreprises » n'est pas un autre indicateur pour les créations", () => {
+    const e = "Dans l'Ain en 2024 : 2 500 créations d'entreprises";
+    expect(essai(e, "creations_entreprises", 2500, 2024).gardes).toEqual(["creations_entreprises"]);
+    // Mais ce nombre n'est pas celui des entreprises.
+    expect(essai(e, "entreprises", 2500, 2024).gardes).toEqual([]);
+  });
+});
