@@ -260,10 +260,11 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
   {
     code: "slogan-recopie",
     re: new RegExp(
-      String.raw`entendez parler (?:de l'ia|d'ia|d'intelligence artificielle) (?:de )?partout|par ou commencer[^.!?]{0,30}nous,? si(?![a-z])|(?<![a-z])nous,? si ?[.!]`,
+      String.raw`entendez parler (?:de l'ia|d'ia|d'intelligence artificielle) (?:de )?partout|par ou commencer[^.!?]{0,30}nous,? si(?![a-z])|(?<![a-z])nous,? si ?[.!]|${B}l'ia prepare,? ?(?:et )?vous validez|${B}ai prepares,? ?(?:and )?you validate|${B}partenaire ia de bout en bout|${B}end[- ]to[- ]end ai partner|${B}cabinet ia operationnel|${B}operational ai firm|${B}de l'idee a l'impact|${B}un seul partenaire ia${E}`,
       "g",
     ),
-    raison: "Slogan de positionnement recopié tel quel : le faire sentir sans le réciter.",
+    raison:
+      "Slogan de positionnement recopié tel quel ou ancien slogan retiré (« L'IA prépare, vous validez », « partenaire IA de bout en bout », « cabinet IA opérationnel », « De l'idée à l'impact. Un seul partenaire IA », et leurs versions anglaises) : ne jamais le reprendre.",
   },
   {
     code: "reservation-paiement",

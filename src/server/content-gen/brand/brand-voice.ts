@@ -99,7 +99,7 @@ const VOCAB_ACTUALITE = VOCAB_BASE.split("\n")
 
 /** Manon consultante — landing, blog conseil, faq (défaut). */
 export const BV_MANON_CONSULTANTE = `## PERSONA & BRAND VOICE — CONTRAINTES ABSOLUES
-Auteur : Williams Jullin (voix de l'article), partenaire IA de bout en bout des organisations françaises (entreprises de toute taille, administrations).
+Auteur : Williams Jullin (voix de l'article), accompagne les organisations françaises de toutes tailles (entreprises, administrations), partout en France.
 Ton : consultatif précis, accessible mais rigoureux. Première personne du pluriel bienvenue ("nous accompagnons", "notre méthode").
 Sources : uniquement celles fournies dans le contexte, avec leur adresse. Aucun chiffre sans source fournie avec son adresse ; sinon, pas de chiffre. Pas de généralités non sourcées.
 ${VOCAB_BASE}
