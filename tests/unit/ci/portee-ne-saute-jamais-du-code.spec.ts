@@ -98,19 +98,25 @@ function portee(
     supprimer?: string[];
     fusion?: boolean;
     headSha?: (reel: string) => string;
+    /** Contenu des fichiers modifiés, avant (base) et après (PR). */
+    avant?: string;
+    apres?: string;
+    /** Fichiers présents sur la base et non touchés par la PR. */
+    autour?: Record<string, string>;
   } = {},
 ): Resultat {
   const dir = mkdtempSync(path.join(tmpdir(), "portee-"));
   racines.push(dir);
   git(dir, "init", "-q");
-  for (const f of [...fichiers, ...(opts.supprimer ?? [])]) ecrire(dir, f, "base\n");
+  for (const f of [...fichiers, ...(opts.supprimer ?? [])]) ecrire(dir, f, opts.avant ?? "base\n");
+  for (const [f, c] of Object.entries(opts.autour ?? {})) ecrire(dir, f, c);
   ecrire(dir, "README-base.txt", "base\n");
   // Le job lit la matrice de Gate B dans le dépôt extrait.
   ecrire(dir, "scripts/ci/gate-b-matrice.json", MATRICE_REELLE);
   git(dir, "add", "-A");
   git(dir, "commit", "-q", "-m", "base");
   git(dir, "checkout", "-q", "-b", "pr");
-  for (const f of fichiers) ecrire(dir, f, "modifie\n");
+  for (const f of fichiers) ecrire(dir, f, opts.apres ?? "modifie\n");
   for (const f of opts.supprimer ?? []) rmSync(path.join(dir, f));
   git(dir, "add", "-A");
   git(dir, "commit", "-q", "-m", "pr");
@@ -150,10 +156,12 @@ function portee(
       .split("\n")
       .map((l) => l.split("=") as [string, string]),
   );
+  dernierContenu = lu.contenu_seulement ?? "";
   dernier = { pages: lu.pages_seulement as string, tranches: lu.tranches as string };
   return { lourd: lu.lourd as string, e2e: lu.e2e as string };
 }
 
+let dernierContenu = "";
 let dernier = { pages: "", tranches: "" };
 
 /** Même exécution, mais renvoie `pages_seulement` / `tranches` (contrôle allégé, 2026-12-17). */
@@ -292,6 +300,117 @@ describe("portee — contrôle allégé « pages seulement » : LISTE BLANCHE, f
       });
       expect(readFileSync(sortie, "utf8")).toContain("pages_seulement=false");
     }
+  });
+});
+
+/** Même exécution, mais renvoie `contenu_seulement` (tranches Playwright sautées, build gardé). */
+function contenuSeulement(fichiers: string[], opts: Parameters<typeof portee>[1] = {}): string {
+  portee(fichiers, opts);
+  return dernierContenu;
+}
+
+describe("portee — « contenu seulement » : tranches Playwright sautées, build et poids gardés", () => {
+  const AVANT = 'export const X = { titre: "Avant" };\n';
+  const DONNEES = [
+    'import type { Ville } from "./types";',
+    "// un commentaire (avec parenthèses) et l'apostrophe",
+    "export const X: Ville = {",
+    '  titre: "Le dirigeant(e) => gagne du temps, voir https://axion-ia.com/fr",',
+    "  liste: ['a', 'l\\'été'],",
+    "} as const satisfies Ville;",
+    "",
+  ].join("\n");
+  const donnees = { avant: AVANT, apres: DONNEES };
+  const VILLE = "src/content/villes/lyon.ts";
+
+  it.each([
+    "docs/seo/note.md",
+    "docs/images/inventaire.csv",
+    "README.md",
+    "_AUDIT/rapport.md",
+    "public/images/hero.webp",
+    "public/images/galerie/x.avif",
+    VILLE,
+  ])("%s seul → true, et `lourd`/`e2e` restent true (couverture et build tournent)", (f) => {
+    expect(portee([f], donnees)).toEqual(TOUT);
+    expect(dernierContenu).toBe("true");
+  });
+
+  it("documents + images + données + tests unitaires → true", () => {
+    expect(
+      contenuSeulement(
+        ["docs/a.md", "public/images/a.png", VILLE, "tests/unit/x.spec.ts"],
+        donnees,
+      ),
+    ).toBe("true");
+  });
+
+  it.each([
+    "src/app/[locale]/a-propos/page.tsx",
+    "src/components/refonte/a.tsx",
+    "src/lib/foo.ts",
+    "src/server/visio/consignes/commun.md",
+    "src/content/pricing.ts",
+    "src/content/legal.ts",
+    "src/content/cgv-archives/v1.json",
+    "src/content/refonte/textes.ts",
+    "src/content/barometre-questionnaire/q.ts",
+    "src/content/x.tsx",
+    "src/content/notice.md",
+    "public/images/x.svg",
+    "public/refonte/a.css",
+    "public/robots.txt",
+    "messages/fr.json",
+    "docs/outil.ts",
+    "tests/e2e/flows/x.spec.ts",
+    "prisma/schema.prisma",
+    "package.json",
+    "next.config.ts",
+    "scripts/ci/x.mjs",
+    ".github/workflows/ci.yml",
+  ])("%s → jamais « contenu », même noyé dans un lot de contenus", (f) => {
+    expect(contenuSeulement([f, "docs/a.md", VILLE], donnees)).toBe("false");
+  });
+
+  it.each([
+    ["une fonction", "export function f() { return 1; }\n"],
+    ["une fonction fléchée", "export const f = (a: string) => a;\n"],
+    ["un appel sans flèche", "export const X = LISTE.map(String);\n"],
+    ["un gabarit", "export const X = `a${B}`;\n"],
+    ["une regex", 'export const X = /"/;\n'],
+    ["un import de valeur", 'import { a } from "./a";\nexport const X = a;\n'],
+    ["un réexport", 'export * from "./a";\n'],
+    ["un import d'effet", 'import "./a";\n'],
+    ["process.env", "export const X = process.env.X;\n"],
+  ])("un `.ts` de contenu qui porte %s → code, avant OU après la PR", (_nom, logique) => {
+    expect(contenuSeulement([VILLE], { avant: AVANT, apres: logique })).toBe("false");
+    expect(contenuSeulement([VILLE], { avant: logique, apres: DONNEES })).toBe("false");
+  });
+
+  it("une image ou une donnée SUPPRIMÉE → code", () => {
+    expect(contenuSeulement(["docs/a.md"], { supprimer: ["public/images/a.webp"] })).toBe("false");
+    expect(contenuSeulement(["docs/a.md"], { supprimer: [VILLE] })).toBe("false");
+  });
+
+  it("une image nommée par une spec E2E, une donnée lue par le serveur → code", () => {
+    expect(
+      contenuSeulement(["public/images/a.webp"], {
+        autour: { "tests/e2e/x.spec.ts": 'const P = "public/images/a.webp";\n' },
+      }),
+    ).toBe("false");
+    expect(
+      contenuSeulement([VILLE], {
+        ...donnees,
+        autour: { "src/server/x.ts": 'import { X } from "@/content/villes/lyon";\n' },
+      }),
+    ).toBe("false");
+  });
+
+  it("push, schedule, merge_group, dispatch, ou HEAD hors fusion → jamais « contenu »", () => {
+    for (const event of ["push", "schedule", "merge_group", "workflow_dispatch"]) {
+      expect(contenuSeulement(["docs/a.md"], { event })).toBe("false");
+    }
+    expect(contenuSeulement(["docs/a.md"], { fusion: false })).toBe("false");
   });
 });
 
@@ -519,6 +638,57 @@ describe("ci.yml — les quatre contextes exigés restent rendus sur toute PR", 
     expect(corps).toMatch(
       /if: github\.event_name != 'pull_request' \|\| needs\.portee\.outputs\.e2e != 'false'/,
     );
+  });
+
+  it("contenu seulement : SEULES les tranches sautent ; le build (et ses gates de poids) jamais", () => {
+    for (const id of [
+      "gate-0",
+      "gate-a",
+      "gate-a-couverture-morceau",
+      "gate-a-couverture",
+      "gate-b-build",
+      "gate-d-migration",
+    ]) {
+      expect(job(id), `« ${id} » ne doit pas lire contenu_seulement`).not.toContain(
+        "outputs.contenu_seulement",
+      );
+    }
+    expect(conditionDuJob(job("gate-b"))).toContain(
+      "needs.portee.outputs.contenu_seulement != 'true'",
+    );
+    expect(conditionDuJob(job("gate-b-verdict"))).not.toContain("contenu_seulement");
+  });
+
+  it("contenu seulement : le verdict réel exige le build, et n'accepte des tranches que `skipped`", () => {
+    const corps = job("gate-b-verdict");
+    const bloc = corps.slice(corps.indexOf("- name: Le build et les cinq tranches ont réussi"));
+    const lignes = bloc.slice(bloc.indexOf("run: |") + "run: |\n".length).split("\n");
+    const fin = lignes.findIndex((l) => l.trim() !== "" && !l.startsWith("          "));
+    const script = lignes
+      .slice(0, fin)
+      .map((l) => l.slice(10))
+      .join("\n");
+    const vert = (RESULTAT_BUILD: string, RESULTAT: string, CONTENU: string): boolean => {
+      try {
+        execFileSync("bash", ["-e", "-c", script], {
+          env: { ...process.env, RESULTAT_BUILD, RESULTAT, CONTENU },
+          stdio: "pipe",
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    expect(vert("success", "skipped", "true")).toBe(true);
+    expect(vert("success", "success", "false")).toBe(true);
+    for (const build of ["failure", "cancelled", "skipped", ""]) {
+      expect(vert(build, "skipped", "true")).toBe(false);
+    }
+    for (const tranches of ["failure", "cancelled", ""]) {
+      expect(vert("success", tranches, "true")).toBe(false);
+    }
+    expect(vert("success", "skipped", "false")).toBe(false);
+    expect(vert("success", "skipped", "")).toBe(false);
   });
 
   it("les quatre contextes exigés gardent leur nom exact (protection de `main`, relevée le 2026-12-10)", () => {

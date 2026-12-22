@@ -295,6 +295,12 @@ jobs:
   #     `*.test.ts(x)` sous `tests/unit/` ou `__tests__/`. Couverture tourne, Gate B
   #     (build + E2E) saute. `tests/e2e/**` et tout le reste déclenchent l'E2E.
   #
+  #   - `contenu_seulement=true` (2026-12-22) : la PR ne touche que des documents, des images
+  #     raster, des tests unitaires ou des DONNÉES de `src/content` (aucune logique, aucun chemin
+  #     sensible). Le build et les deux gates de poids de « Gate B · build » tournent, le verdict
+  #     « Gate B · per-PR » les exige ; seules les tranches Playwright sautent. `lourd` et `e2e`
+  #     restent `true`. Vide ou autre que 'true' = les tranches tournent.
+  #
   # Tout fichier `src/**`, `prisma/**`, `package.json`, `pnpm-lock.yaml`, `next.config*`,
   # `Dockerfile*`, `.github/**`, `scripts/**`, `tests/e2e/**`… est du « code » : il rend
   # `lourd=true` ET `e2e=true`. Hors `pull_request` (push, schedule, merge_group,
@@ -315,6 +321,7 @@ jobs:
       lourd: ${{ steps.calc.outputs.lourd }}
       e2e: ${{ steps.calc.outputs.e2e }}
       pages_seulement: ${{ steps.calc.outputs.pages_seulement }}
+      contenu_seulement: ${{ steps.calc.outputs.contenu_seulement }}
       matrice: ${{ steps.calc.outputs.matrice }}
       tranches: ${{ steps.calc.outputs.tranches }}
     steps:
@@ -335,7 +342,7 @@ jobs:
           TRANCHES_COMPLETES=$(jq -r '[.complet[].tranche] | map(tostring) | join(" ")' scripts/ci/gate-b-matrice.json)
           tout() {
             {
-              echo "lourd=true"; echo "e2e=true"; echo "pages_seulement=false"
+              echo "lourd=true"; echo "e2e=true"; echo "pages_seulement=false"; echo "contenu_seulement=false"
               echo "matrice=${MATRICE_COMPLETE}"; echo "tranches=${TRANCHES_COMPLETES}"
             } >> "$GITHUB_OUTPUT"
             echo "Portée : TOUT (${1:-doute})"
@@ -368,6 +375,57 @@ jobs:
             exit 0
           fi
           echo "e2e=true" >> "$GITHUB_OUTPUT"
+          # 2 bis. CONTENU SEULEMENT (2026-12-22). LISTE BLANCHE, un seul fichier hors liste =>
+          #    tranches Playwright jouées. Indépendant du mode « pages » ci-dessous. Une suppression
+          #    ou un renommage compte comme du code (page ou image qui disparaît), sauf un document.
+          contenu=true
+          c_docs='^((docs|_AUDIT)/.+\.(md|csv|json|pdf|png|jpe?g|webp)|[^/]+\.md|(\.pr|_SESSIONS|_SUIVI|_PLANS)/.+)$'
+          c_unit='^(tests/unit/|(src|scripts|prisma)/(.*/)?__tests__/).*\.(spec|test)\.tsx?$'
+          c_images='^public/images/[A-Za-z0-9_./-]+\.(webp|avif|png|jpe?g)$'
+          c_donnees='^src/content/[A-Za-z0-9_./-]+\.(ts|json)$'
+          # Prix, textes juridiques, formulaires et parcours ; `refonte/` garde ses E2E dédiés (mode pages).
+          c_interdit='(/refonte/|pricing|prix|tarif|offre|offer|cgv|legal|juridique|reglement|conservation|commission|subprocessor|booking|formulaire|questionnaire|score-ia|simulateur|/roi/|commandes|apporteur|partenaire|-version\.|__tests__)'
+          # Vrai si l'entrée n'est que des données littérales : chaînes et commentaires retirés, il ne
+          # reste ni parenthèse, ni gabarit, ni regex, ni import de valeur, ni mot-clé de logique.
+          donnees_pures() {
+            perl -0777 -ne '
+              s{//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\x27(?:\\.|[^\x27\\\n])*\x27}{ }gs;
+              s{\bimport\s+type\b[^;()=]*;}{ }g;
+              exit(m{[()`/"\x27]|=>|\b(?:import|from|function|class|enum|new|await|process|globalThis)\b} ? 1 : 0);
+              END { exit 1 if $. == 0 }'
+          }
+          git -c core.quotepath=off diff --no-renames --name-only -z 'HEAD^1' HEAD > /tmp/contenu-fichiers || contenu=false
+          nb=0
+          while IFS= read -r -d '' f; do
+            nb=$((nb + 1))
+            case "$f" in *$'\n'*|*..*) contenu=false; echo "contenu, nom suspect : $f"; break;; esac
+            [ -L "$f" ] && { contenu=false; echo "contenu, lien symbolique : $f"; break; }
+            printf '%s' "$f" | grep -Eq "${c_docs}|${c_unit}" && continue
+            [ -f "$f" ] || { contenu=false; echo "contenu, fichier supprimé : $f"; break; }
+            if printf '%s' "$f" | grep -Eq "${c_images}"; then
+              # Image nommée par une spec E2E : la spec doit tourner.
+              if git grep -qF -- "${f##*/}" -- tests/e2e; then contenu=false; echo "contenu, image lue par un E2E : $f"; break; fi
+              continue
+            fi
+            printf '%s' "$f" | grep -Eq "${c_donnees}" || { contenu=false; echo "contenu, hors liste : $f"; break; }
+            printf '%s' "$f" | grep -Eiq "${c_interdit}" && { contenu=false; echo "contenu, chemin sensible : $f"; break; }
+            case "$f" in *.ts)
+              donnees_pures < "$f" || { contenu=false; echo "contenu, logique dans : $f"; break; }
+              # La version de la base aussi : retirer de la logique est un changement de code.
+              if git cat-file -e "HEAD^1:$f" 2>/dev/null; then
+                git show "HEAD^1:$f" > /tmp/contenu-base || { contenu=false; break; }
+                donnees_pures < /tmp/contenu-base || { contenu=false; echo "contenu, logique avant la PR dans : $f"; break; }
+              fi;;
+            esac
+            # Donnée lue par la console, un espace connecté ou le serveur => tranches jouées.
+            s=${f#src/}; s=${s%.*}
+            if git grep -qE "@/${s}([\"'./]|$)" -- 'src/app/[locale]/(admin)' src/app/apporteur src/app/formateur src/components/admin src/server src/app/api; then
+              contenu=false; echo "contenu, importé par du code protégé : $f"; break
+            fi
+          done < /tmp/contenu-fichiers
+          [ "$nb" -gt 0 ] || contenu=false
+          echo "contenu_seulement=${contenu}" >> "$GITHUB_OUTPUT"
+          [ "${contenu}" = "true" ] && echo "Portée : CONTENU SEULEMENT -> build et poids du bundle oui, tranches Playwright non."
           # 3. PAGES SEULEMENT (contrôle allégé, 2026-12-17). LISTE BLANCHE : un seul fichier
           #    hors liste (ou au contenu serveur) => CI complète. Lu en `-z` (noms avec saut de
           #    ligne), `--no-renames` (ancien ET nouveau chemin), suppressions comprises.
@@ -1629,9 +1687,10 @@ jobs:
     # S'y ajoute la PORTÉE : une PR qui ne touche que des tests unitaires ne joue pas l'E2E.
     # `e2e` vaut 'true' dès le moindre doute (voir le job `portee`).
     # 2026-12-22 : `schedule` ajouté, comme pour `gate-b-build` (passage quotidien sur `main`).
+    # 2026-12-22 : PR « contenu seulement » -> tranches sautées, mais « Gate B · build » (build + poids) tourne.
     if: >-
       (github.event_name == 'pull_request' && github.event.pull_request.draft == false
-        && needs.portee.outputs.e2e != 'false') ||
+        && needs.portee.outputs.e2e != 'false' && needs.portee.outputs.contenu_seulement != 'true') ||
       github.event_name == 'merge_group' ||
       github.event_name == 'schedule' ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.a11y_routes != '')
@@ -2465,10 +2524,16 @@ jobs:
         env:
           RESULTAT_BUILD: ${{ needs.gate-b-build.result }}
           RESULTAT: ${{ needs.gate-b.result }}
+          CONTENU: ${{ github.event_name == 'pull_request' && needs.portee.outputs.contenu_seulement == 'true' }}
         run: |
           if [ "${RESULTAT_BUILD}" != "success" ]; then
             echo "::error::Build de Gate B : « ${RESULTAT_BUILD} » (attendu : success). Gate B · per-PR ne peut pas être verte."
             exit 1
+          fi
+          # PR « contenu seulement » : build et poids du bundle exigés ci-dessus, tranches sautées.
+          if [ "${CONTENU}" = "true" ] && [ "${RESULTAT}" = "skipped" ]; then
+            echo "Portée = contenu seulement (job portee) : build et poids du bundle verts, tranches Playwright non requises."
+            exit 0
           fi
           if [ "${RESULTAT}" != "success" ]; then
             echo "::error::Tranches de Gate B : « ${RESULTAT} » (attendu : success). Gate B · per-PR ne peut pas être verte."
@@ -2476,14 +2541,14 @@ jobs:
           fi
           echo "Le build et les tranches de Gate B sont verts."
       - name: Récupérer les preuves des tranches
-        if: github.event_name != 'pull_request' || needs.portee.outputs.e2e != 'false'
+        if: github.event_name != 'pull_request' || (needs.portee.outputs.e2e != 'false' && needs.portee.outputs.contenu_seulement != 'true')
         uses: actions/download-artifact@v8
         with:
           pattern: preuve-gate-b-${{ github.run_id }}-*
           path: preuves/
           merge-multiple: true
       - name: Chacune des tranches attendues a joué sa suite
-        if: github.event_name != 'pull_request' || needs.portee.outputs.e2e != 'false'
+        if: github.event_name != 'pull_request' || (needs.portee.outputs.e2e != 'false' && needs.portee.outputs.contenu_seulement != 'true')
         env:
           # Liste publiée par `portee`. Elle est recoupée avec des valeurs écrites ICI : un fichier
           # de données modifié par la PR ne peut pas alléger le verdict.
