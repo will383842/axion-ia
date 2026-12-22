@@ -198,19 +198,21 @@ describe("ce qui est public", () => {
   });
 
   it("un contenu enrichi qui porte une tournure interdite n'est pas publiable (AA-11 : « offert »)", () => {
-    expect(idsEnrichis().sort()).toEqual(["AA-09", "AA-11", "AA-14", "CV-11", "OC-18"]);
-    expect(idsPretsAPublier().sort()).toEqual(["AA-09", "AA-14", "CV-11", "OC-18"]);
+    const livres = [...new Set([...VAGUES[0]!.cas, "AA-11", "AA-14", "CV-11", "OC-18"])].sort();
+    expect(idsEnrichis().sort()).toEqual(livres);
+    expect(idsPretsAPublier().sort()).toEqual(livres.filter((id) => id !== "AA-11"));
     expect(motifNonPubliable(enrichiParId("AA-11")!)).toMatch(/offert/);
     expect(() => casPublies({ allume: true, vagues: [vague("v1", ["AA-11"], true)] })).toThrow(
       /sans contenu enrichi publiable/,
     );
   });
 
-  it("la première vague ne peut pas encore être publiée : son contenu enrichi n'est pas livré", () => {
-    const publiee = VAGUES.map((v) => ({ ...v, publiee: true }));
-    expect(() => casPublies({ allume: true, vagues: publiee })).toThrow(
-      /sans contenu enrichi publiable/,
-    );
+  it("la première vague est publiable : ses 40 cas ont un contenu enrichi (elle reste éteinte)", () => {
+    const publiee = [{ ...VAGUES[0]!, publiee: true }];
+    expect(casPublies({ allume: true, vagues: publiee }).map((x) => x.id)).toEqual([
+      ...VAGUES[0]!.cas,
+    ]);
+    expect(VAGUES[0]!.publiee).toBe(false);
   });
 
   it("un cas publié porte ses textes réécrits et ses questions longues", () => {
