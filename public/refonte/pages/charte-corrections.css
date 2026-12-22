@@ -1079,3 +1079,26 @@
     padding: 0 14px;
   }
 }
+
+/* ───── Finition (22/12/2026) ───── */
+/* Débordement à 360 px (page large de 375 px) : la colonne implicite du bandeau prenait la largeur de la pastille
+   « Publique · datée · sans contenu sponsorisé », dont les trois mots ne se coupent pas. Colonne bornée, la pastille
+   revient à la ligne entre deux mots. */
+@media (max-width: 899px) {
+  .p27 .cc-hero .cc-tx {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .p27 .cc-hero .cc-tx > * {
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+.p27 .cc-hero .p27-h--1 {
+  text-wrap: balance;
+}
+/* À 320 px, « sans contenu sponsorisé » ne tient pas sur une ligne : le dernier groupe peut se couper. */
+@media (max-width: 359px) {
+  .p27 .cc-puce span {
+    white-space: normal;
+  }
+}

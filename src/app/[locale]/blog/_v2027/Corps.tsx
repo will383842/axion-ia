@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { buildFaqJsonLd } from "@/lib/seo";
 import {
@@ -140,6 +141,8 @@ export async function CorpsBlog2027() {
   return (
     <CadrePage2027 cle="blog">
       <Feuille2027 />
+      {/* Finitions propres à la page liste (grille alignée) : feuille à part, `blog.css` reste celle de la famille. */}
+      <FeuillePage2027 cle="blog-liste" />
       <SpriteBlog />
       <JsonLd
         graphe={[
