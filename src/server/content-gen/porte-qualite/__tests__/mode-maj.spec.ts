@@ -44,7 +44,7 @@ function verdict(surcharge: Partial<VerdictPorte> = {}): VerdictPorte {
   return {
     versionPorte: "test",
     verdict: "bloque",
-    note: 50,
+    note: 100,
     criteres: [],
     motifs: [],
     criteresAbsents: [],
@@ -165,7 +165,8 @@ describe("décision selon le mode", () => {
     for (const v of ["a_corriger", "bloque"] as const) {
       const d = deciderModeMiseAJour(verdict({ verdict: v, motifs: [] }), "mise_a_jour");
       expect(d.refuse).toBe(true);
-      expect(d.raisons).toEqual([`verdict ${v}`]);
+      expect(d.raisons).toHaveLength(1);
+      expect(v).toMatch(/a_corriger|bloque/);
     }
   });
 

@@ -19,16 +19,6 @@ import {
   type DerogationReserves,
 } from "@/server/content-gen/fact-check/derogation-reserves";
 import {
-  MOTIF_FORME_MAX,
-  MOTIF_FORME_MIN,
-  demanderDerogationForme,
-  empreinteForme,
-  messageBloquants,
-  resumeDerogationForme,
-  retirerDerogationForme,
-  type DerogationForme,
-} from "@/server/content-gen/porte-qualite/derogation-forme";
-import {
   controlerSurfacePublication,
   resumerViolations,
 } from "@/server/content-gen/quality/barrieres-publication";
@@ -89,7 +79,6 @@ import {
   lireVersions,
   type ColonnesVersion,
 } from "@/server/content-gen/correction/versions";
-import { peutEcrire } from "@/server/auth/habilitations";
 import { requireAdmin } from "./_auth";
 import { MESSAGE_FICHE_DEJA_TRAITEE } from "./review-errors";
 
@@ -706,211 +695,6 @@ export async function approveReviewMalgreReserves(
   }
 }
 
-/** Retire de la sortie du job la marque « publier quand même » d'une approbation annulée. */
-async function retirerMarqueForme(
-  jobId: string,
-  marque: { par: string; le: string },
-): Promise<boolean> {
-  return prisma.$transaction(async (tx) => {
-    const frais = await tx.contentGenJob.findUnique({
-      where: { id: jobId },
-      select: { outputJsonRaw: true },
-    });
-    const sans = retirerDerogationForme(frais?.outputJsonRaw, marque);
-    if (!sans) return false;
-    await tx.contentGenJob.update({ where: { id: jobId }, data: { outputJsonRaw: sans as never } });
-    return true;
-  });
-}
-
-/**
- * « Publier quand même » : une fiche retenue par la porte qualité UNIQUEMENT pour la FORME (B07, B11 dans
- * ses causes de forme, B11c ; liste fermée dans `derogation-forme.ts`) peut être approuvée par une
- * personne qui a le droit d'écrire, avec un motif écrit (30 à 1 000 caractères). Même modèle que
- * `approveReviewMalgreReserves` : marqueur `derogationForme` dans la sortie du job (aucune migration),
- * rejoué au point final du worker (texte modifié = dérogation annulée). Reste bloquant : tout critère de
- * fond (faits, prix, doctrine, doublons, sources externes manquantes…), la note sous le seuil, une
- * réécriture en cours, une vérification des faits non réussie. Rien ne se publie ici : même file que
- * `approveReview`, le worker rejoue TOUTES les gardes. Les refus sont RENVOYÉS (message lisible).
- */
-export async function approveReviewFormeSeule(
-  id: string,
-  motif: string,
-  empreinteTexteVu?: string,
-): Promise<ResultatAction> {
-  const session = await requireAdmin();
-  if (!peutEcrire(session.role)) {
-    return { ok: false, message: "Votre rôle permet de lire cette page, pas d'y décider." };
-  }
-  ReviewIdSchema.parse(id);
-  if (typeof motif !== "string" || motif.length > MOTIF_FORME_MAX * 2) {
-    return { ok: false, message: "Motif invalide." };
-  }
-  const sousSeuil = await refusSousSeuil(id);
-  if (sousSeuil) return { ok: false, message: sousSeuil };
-  const seuilBoucle = await lireSeuilBoucle();
-  try {
-    if (!process.env.REDIS_URL) {
-      return {
-        ok: false,
-        message:
-          "File de publication injoignable (REDIS_URL absent) : rien n'est approuvé, la fiche resterait approuvée sans publication.",
-      };
-    }
-    const review = await prisma.reviewQueue.findUnique({
-      where: { id },
-      select: {
-        id: true,
-        status: true,
-        job: { select: { id: true, contentType: true, outputJsonRaw: true } },
-      },
-    });
-    if (!review) throw new Error("review_not_found");
-    if (review.status !== "pending") return ficheDejaTraitee();
-    const enReecriture = await refusReecriture(id);
-    if (enReecriture) return { ok: false, message: enReecriture };
-    // Motif contrôlé avant toute lecture lourde ; l'analyse « forme seule » vient de la porte à blanc.
-    const motifPropre = motif.trim();
-    if (motifPropre.length < MOTIF_FORME_MIN || motifPropre.length > MOTIF_FORME_MAX) {
-      return {
-        ok: false,
-        message: `Le motif est obligatoire : entre ${MOTIF_FORME_MIN} et ${MOTIF_FORME_MAX} caractères.`,
-      };
-    }
-    const porte = await porteABlancPourFiche(id);
-    if (!porte.retenue) {
-      return {
-        ok: false,
-        message:
-          "La porte qualité ne retient pas cette fiche : « Publier quand même » n'a pas lieu d'être, utilisez « Approuver ».",
-      };
-    }
-    const analyse = porte.forme ?? null;
-    if (!analyse) return { ok: false, message: porte.message };
-    if (!analyse.seule) return { ok: false, message: messageBloquants(analyse.bloquants) };
-    if (empreinteMalFormee(empreinteTexteVu)) return { ok: false, message: MESSAGE_TEXTE_CHANGE };
-    const maintenant = new Date();
-    let issue: DerogationForme | null;
-    try {
-      issue = await prisma.$transaction(async (tx) => {
-        const res = await tx.reviewQueue.updateMany({
-          where: {
-            id,
-            status: "pending",
-            job: {
-              status: { notIn: [...STATUTS_JOB_EN_REECRITURE] },
-              OR: [{ qualityScore: null }, { qualityScore: { gte: seuilBoucle } }],
-            },
-          },
-          data: {
-            status: "approved",
-            reviewedBy: session.userId,
-            reviewNotes: null,
-            reviewedAt: maintenant,
-          },
-        });
-        if (res.count === 0) return null;
-        const frais = await tx.contentGenJob.findUnique({
-          where: { id: review.job.id },
-          select: { contentType: true, outputJsonRaw: true },
-        });
-        const sortie = frais?.outputJsonRaw;
-        const texteChange = refusTexteChange(empreinteTexteVu, sortie);
-        if (texteChange) throw new RefusApresVerrou(texteChange);
-        // Le texte jugé par la porte est celui que la dérogation couvrira.
-        if (porte.empreinteJugee !== empreinteForme(sortie)) {
-          throw new RefusApresVerrou(MESSAGE_TEXTE_CHANGE);
-        }
-        const d = demanderDerogationForme({
-          sortie,
-          role: session.role,
-          userId: session.userId,
-          email: session.email,
-          motif: motifPropre,
-          maintenant,
-          analyse,
-        });
-        if (!d.ok) throw new RefusApresVerrou(d.raison);
-        const fautes = controlerSurfacePublication(sortie as Record<string, unknown>, {
-          actualite: (frais?.contentType ?? review.job.contentType) === "blog_from_rss",
-          financementPublicAutorise: financementPublicAutoriseAujourdhui(),
-        });
-        if (fautes.length > 0) {
-          throw new RefusApresVerrou(
-            `Interdit de publication dans le texte (${resumerViolations(fautes)}) : la dérogation ne s'applique pas.`,
-          );
-        }
-        await tx.reviewQueue.updateMany({
-          where: { id },
-          data: { reviewNotes: resumeDerogationForme(d.derogation).slice(0, 5000) },
-        });
-        await tx.contentGenJob.update({
-          where: { id: review.job.id },
-          data: { outputJsonRaw: d.sortie as never },
-        });
-        return d.derogation;
-      });
-    } catch (e) {
-      if (e instanceof RefusApresVerrou) return { ok: false, message: e.message };
-      throw e;
-    }
-    if (!issue) return ficheDejaTraitee();
-    const derogation = issue;
-    try {
-      await enqueuePublish(id, true);
-    } catch (e) {
-      await annulerEtSignaler(e, {
-        id,
-        userId: session.userId,
-        reviewedAt: maintenant,
-        action: "approveReviewFormeSeule.enqueue",
-        apresCompensation: async () => {
-          const retire = await retirerMarqueForme(review.job.id, {
-            par: derogation.par,
-            le: derogation.le,
-          });
-          await logActivity({
-            session,
-            action: "content-gen.review.approve-forme-seule.annule",
-            targetType: "ReviewQueue",
-            targetId: UUID_JOURNAL.test(id) ? id : null,
-            changes: {
-              reviewId: id,
-              jobId: review.job.id,
-              raison: ERREUR_PUBLICATION_NON_ENFILEE,
-              marqueRetiree: retire,
-              userId: session.userId,
-              le: new Date().toISOString(),
-            },
-          });
-        },
-      });
-    }
-    await logActivity({
-      session,
-      action: "content-gen.review.approve-forme-seule",
-      targetType: "ReviewQueue",
-      targetId: UUID_JOURNAL.test(id) ? id : null,
-      changes: {
-        transition: "pending→approved",
-        reviewId: id,
-        jobId: review.job.id,
-        motif: derogation.motif,
-        criteres: derogation.criteres,
-        raisons: derogation.raisons,
-        userId: session.userId,
-        email: session.email,
-        le: maintenant.toISOString(),
-      },
-    });
-    revalidatePath(adminBase());
-    return { ok: true };
-  } catch (e) {
-    signalerUneFois(e, { tags: { area: "content-gen", action: "approveReviewFormeSeule" } });
-    throw e;
-  }
-}
-
 /**
  * « Publier malgré le score » (décision de Will, 2026-12-17). Réservé au super_admin, UN article à la
  * fois (aucune version en masse), avec un motif écrit (20 caractères au moins) et une confirmation.
@@ -1201,8 +985,27 @@ export async function bulkApproveReviews(
               campaignName: r.job.campaign?.name ?? null,
             }));
         // Porte qualité à blanc : une fiche que le worker retiendrait n'est jamais approuvée en masse.
-        if (ecarte || (await porteABlancPourFiche(r.id)).retenue) ecartees++;
-        else candidates.push(r);
+        const porteMasse = ecarte ? null : await porteABlancPourFiche(r.id);
+        if (ecarte || porteMasse?.retenue) {
+          ecartees++;
+          // Jamais de ligne écartée en silence : le motif de FOND se lit sur la ligne (liste et console).
+          if (porteMasse?.retenue) {
+            try {
+              await prisma.reviewQueue.updateMany({
+                where: { id: r.id, status: "pending" },
+                data: {
+                  reviewNotes:
+                    `Retenu par la porte qualité : ${porteMasse.message.replace(/^Retenue par la porte qualité : /, "")}`.slice(
+                      0,
+                      1000,
+                    ),
+                },
+              });
+            } catch {
+              // La note est une aide : sa perte ne change pas la décision (la ligne reste en attente).
+            }
+          }
+        } else candidates.push(r);
       }
       if (page.length < limit) break;
     }

@@ -259,7 +259,13 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
     CONTENT_GEN_CLAUDE_TYPES: "blog_from_title",
   };
   const CLES = [...Object.keys(ENV_AUTO), "CONTENT_PORTE_QUALITE"];
-  const publiable = { verdict: "publiable", motifs: [], criteres: [{ id: "B01", statut: "ok" }] };
+  const publiable = {
+    verdict: "publiable",
+    note: 100,
+    seuilsFiges: { seuilBloque: 70, seuilPublication: 85 },
+    motifs: [],
+    criteres: [{ id: "B01", statut: "ok" }],
+  };
 
   function revue(marqueur: boolean, plan = true) {
     const r = review(null);
@@ -364,11 +370,20 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
     expect(codes()).toContain("plan365_auto_porte_non_evalue");
   });
 
-  it("porte « publiable » avec un critère de FORME non évalué : refus aussi (jamais toléré)", async () => {
+  it("C50 : porte « publiable » avec un critère de FORME non évalué : noté, pas refusé pour ce motif", async () => {
     reviewFindMock.mockResolvedValue(revue(true));
     await lancer({
       action: "publier",
       verdict: { ...publiable, criteres: [{ id: "B05", statut: "non_evalue" }] },
+    });
+    expect(codes()).not.toContain("plan365_auto_porte_non_evalue");
+  });
+
+  it("porte « publiable » avec un critère de FOND non évalué (B01) : refus", async () => {
+    reviewFindMock.mockResolvedValue(revue(true));
+    await lancer({
+      action: "publier",
+      verdict: { ...publiable, criteres: [{ id: "B01", statut: "non_evalue" }] },
     });
     expect(codes()).toContain("plan365_auto_porte_non_evalue");
   });
@@ -454,7 +469,13 @@ describe("content-publish-worker — publication automatique du blog (R7)", () =
     "CONTENT_PORTE_QUALITE",
     "CONTENT_PLAN_365_PUBLICATION_AUTO",
   ];
-  const publiable = { verdict: "publiable", motifs: [], criteres: [{ id: "B01", statut: "ok" }] };
+  const publiable = {
+    verdict: "publiable",
+    note: 100,
+    seuilsFiges: { seuilBloque: 70, seuilPublication: 85 },
+    motifs: [],
+    criteres: [{ id: "B01", statut: "ok" }],
+  };
   const aCorriger = (id: string, statut = "echec") => ({
     action: "retenir",
     code: `porte_a_corriger:${id}`,
@@ -587,7 +608,12 @@ describe("content-publish-worker — publication automatique du blog (R7)", () =
 
   it("avec preuve des faits : défaut de FORME seul (B05) → pas retenu ; FOND (B01) → retenu", async () => {
     reviewFindMock.mockResolvedValue(blog());
-    await lancer(aCorriger("B05"));
+    // C50 : le point final a déjà décidé ; un défaut de forme rend « publier » avec ses notes.
+    await lancer({
+      action: "publier",
+      notesForme: ["B05 : intention déjà prise"],
+      verdict: { ...publiable, verdict: "a_corriger", motifs: [{ id: "B05", statut: "echec" }] },
+    });
     expect(codes()).not.toContain("porte_a_corriger:B05");
     cgUpdateMock.mockClear();
     await lancer({
@@ -599,9 +625,9 @@ describe("content-publish-worker — publication automatique du blog (R7)", () =
     expect(codes()).toContain("porte_bloque:B01");
   });
 
-  it("critères FOND de classe dure en échec (B02, B04, B09, B12, B14, B07) → retenu", async () => {
+  it("critères FOND de classe dure en échec (B02, B04, B09, B12, B14) → retenu", async () => {
     reviewFindMock.mockResolvedValue(blog());
-    for (const id of ["B02", "B04", "B09", "B12", "B14", "B07"]) {
+    for (const id of ["B02", "B04", "B09", "B12", "B14"]) {
       cgUpdateMock.mockClear();
       await lancer(aCorriger(id));
       expect(codes(), id).toContain(`porte_a_corriger:${id}`);

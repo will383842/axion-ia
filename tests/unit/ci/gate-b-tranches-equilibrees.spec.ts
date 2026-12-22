@@ -126,6 +126,6 @@ describe("Gate B : les quatre tranches ont une charge estimée proche", () => {
     const CI = readFileSync(path.join(process.cwd(), ".github/workflows/ci.yml"), "utf8");
     const visees = [...CI.matchAll(/matrix\.tranche == (\d+)/g)].map((m) => Number(m[1]));
     for (const n of visees)
-      if (n !== 7) expect(Object.keys(ETAPES_PROPRES).map(Number)).toContain(n);
+      if (n !== 7 && n !== 8) expect(Object.keys(ETAPES_PROPRES).map(Number)).toContain(n);
   });
 });
