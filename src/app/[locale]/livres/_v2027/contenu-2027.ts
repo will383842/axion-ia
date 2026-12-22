@@ -8,7 +8,7 @@ import { FOUNDER } from "@/lib/brand";
 export const H1: TexteAccent = { avant: "Livres sur l’IA pour ", accent: "dirigeants" };
 export const H1_TEXTE = "Livres sur l’IA pour dirigeants";
 
-export const REPONSE_HUB = `Les livres d’Axion-IA.com parlent de l’IA au travail, pour les dirigeants de TPE, PME, ETI et grands groupes. Chaque fiche présente le contenu, des extraits et l’auteur, ${FOUNDER.fullName}, fondateur d’Axion-IA.com. Un livre n’est présenté comme disponible qu’une fois en vente ; les autres sont annoncés « à paraître ».`;
+export const REPONSE_HUB = `Les livres d’Axion-IA.com parlent de l’IA au travail, pour les dirigeants de TPE et de PME. Chaque fiche présente le contenu, des extraits et l’auteur, ${FOUNDER.fullName}, fondateur d’Axion-IA.com. Un livre n’est présenté comme disponible qu’une fois en vente ; les autres sont annoncés « à paraître ».`;
 
 export const FIL = [
   { nom: "Accueil", href: "/" },
