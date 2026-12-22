@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { cleanImageTitle } from "@/server/image-bank/utils/title";
+import { estSousDroitsReserves } from "@/server/image-bank/droits-reserves";
 
 /** Image lue avec sa traduction : le contrat de `GalleryGrid`, repris tel quel. */
 export type ImageGalerie = ComponentProps<typeof GalleryGrid>["images"][number];
@@ -63,6 +64,8 @@ export function GrilleImages2027({
         const titre = cleanImageTitle(t.title);
         const href = `/fr/galerie/${t.slug}`;
         const logo = img.module === "logo";
+        // « CC BY » seulement si l'image n'est ni un logo ni sous droits réservés.
+        const libre = !logo && !estSousDroitsReserves(img);
         return (
           <li key={img.id}>
             <figure>
@@ -83,7 +86,7 @@ export function GrilleImages2027({
                       : {})}
                   />
                 </span>
-                {badge && !logo ? (
+                {badge && libre ? (
                   <span className="gg-lic" aria-hidden="true">
                     CC BY
                   </span>
