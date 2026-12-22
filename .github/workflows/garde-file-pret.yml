@@ -42,7 +42,8 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_run:
-    workflows: ['CI · Gates A + B']
+    # Le + est un caractère de motif : il doit être échappé, sinon la reprise ne se déclenche jamais.
+    workflows: ['CI · Gates A \+ B']
     types: [completed]
 
 permissions:
