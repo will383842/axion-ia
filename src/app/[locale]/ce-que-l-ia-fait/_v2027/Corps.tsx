@@ -496,8 +496,6 @@ export function CorpsCasUsageHub2027() {
                 <li>
                   Pour les PME, des tâches qui reviennent chaque semaine, préparées pour vous.
                 </li>
-                <li>Pour les ETI, plusieurs équipes, des tâches communes à alléger.</li>
-                <li>Pour les grands groupes, des tâches précises, validées par vos équipes.</li>
                 <li>Pour les associations, plus de temps pour votre mission.</li>
                 <li>Pour les collectivités, plannings, appels d’offres et accueil du public.</li>
               </ul>
@@ -826,7 +824,6 @@ export function CorpsCasUsageHub2027() {
           <h2 className="hb-h2 hb-h2-c" id="t-appel">
             Parlons de votre tâche
           </h2>
-          <p className="hb-gain">L’IA prépare, vous validez.</p>
           <Link className="btn-p clair" href="/fr/appel?depuis=ce-que-l-ia-fait" prefetch={false}>
             {"Réserver un appel "}
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20">
