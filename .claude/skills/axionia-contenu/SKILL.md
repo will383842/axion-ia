@@ -19,7 +19,7 @@ Avant d'écrire, lire le Guide de conviction v2, **document interne** : dépôt 
   et jamais une phrase qui les écarte.
 - Chaque offre se vend seule : Journée IA, audit IA approfondi, formations IA, automatisations,
   mise en place. Hors Journée IA : « sur devis, après un échange ».
-- Interdits : « Diagnostic IA », « abonnement », prix par mois, sites web vendus comme offre,
+- Interdits : « Diagnostic IA », « abonnement », prix par mois,
   chiffre de gain sans source, faux client, suppression de postes, délai de rapport, date de
   création, « interlocuteur unique ».
 

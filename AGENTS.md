@@ -20,7 +20,7 @@ Avant d'écrire ou de modifier un texte visible (page, e-mail, article, fiche, s
 - Cinq gains à dire en premier (marges, charges de personnel plus légères, chiffre d'affaires, productivité, rentabilité), comme un but, jamais comme un résultat acquis.
 - On écrit pour les TPE et les PME de tous les métiers, et pour les associations, fédérations, groupements, collectivités et administrations. Aucun texte pour les ETI ou les grands groupes, et jamais une phrase qui les écarte.
 - Chaque offre se vend seule : Journée IA, audit IA approfondi, formations IA, automatisations, mise en place. Hors Journée IA : « sur devis, après un échange ».
-- Interdits : « Diagnostic IA », « abonnement », prix par mois, sites web vendus comme offre, chiffre de gain sans source, faux client, suppression de postes, délai de rapport, date de création, « interlocuteur unique ».
+- Interdits : « Diagnostic IA », « abonnement », prix par mois, chiffre de gain sans source, faux client, suppression de postes, délai de rapport, date de création, « interlocuteur unique ».
 
 ## Performance budget (Web Vitals 2026 — voir `_AUDIT/AUDIT-WEB-VITALS-2026-*.md`)
 
