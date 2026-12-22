@@ -23,7 +23,7 @@ const PAGES = [
   { chemin: "/fr/audit", cle: "audit", h1: "Audit IA en entreprise" },
   { chemin: "/fr/audit/cible", cle: "audit-niveau", h1: "Audit IA d’un service" },
   { chemin: "/fr/audit/strategique-pme", cle: "audit-niveau", h1: "Audit stratégique IA" },
-  { chemin: "/fr/audit/strategique-eti", cle: "audit-niveau", h1: "ETI et grands groupes" },
+  { chemin: "/fr/audit/strategique-eti", cle: "audit-niveau", h1: "multi-sites" },
   { chemin: "/fr/audit/demande", cle: "audit-demande", h1: "dites-nous ce que vous voulez gagner" },
   { chemin: "/fr/prix-audit-ia", cle: "prix-audit-ia", h1: "Combien coûte un audit IA" },
 ] as const;

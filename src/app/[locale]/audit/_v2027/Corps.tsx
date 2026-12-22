@@ -402,7 +402,7 @@ export async function CorpsAuditHub2027() {
               <span className="pill">Toute l’organisation</span>
               <h3 className="n">
                 <Link href="/fr/audit/strategique-eti" className="cov" prefetch={false}>
-                  Audit ETI et grands groupes
+                  Audit multi-sites
                 </Link>
               </h3>
               <p className="b">Plusieurs sites, des règles communes.</p>
