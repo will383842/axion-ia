@@ -142,7 +142,7 @@ export const schemaChiffrePublic = z
     periode: texte,
     source: texte,
     titre: texte,
-    url: z.string().url(),
+    url: z.string().url().startsWith("https://"),
     publie_le: dateIso,
     consulte_le: dateIso,
     /** Passage de la source, mot pour mot (preuve ; non affiché). */
