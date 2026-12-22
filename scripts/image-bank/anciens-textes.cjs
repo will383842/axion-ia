@@ -54,6 +54,9 @@ const SOURCES = [
     facultatif,
   })),
   { fichier: ANCIENNES },
+  // Fiches du fondateur, suivies sous leur slug, déjà celui de l'image.
+  { fichier: "docs/image-bank/williams/fiches.json" },
+  { fichier: "docs/image-bank/williams/portraits.json" },
 ];
 
 for (const commit of [...process.argv.slice(2), null]) {

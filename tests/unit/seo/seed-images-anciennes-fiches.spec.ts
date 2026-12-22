@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { IMAGES_MASQUEES } from "@/content/galerie/images-masquees";
+import { TEXTES_PHOTOS_FONDATEUR } from "@/content/galerie/textes-photos-fondateur";
 import { cleanImageTitle } from "@/server/image-bank/utils/title";
 
 const RACINE = process.cwd();
@@ -37,6 +38,7 @@ const { construire } = require_(join(RACINE, "scripts", "image-bank", "anciennes
 };
 
 const FICHES = seed.lireLotAnciennes().fiches!;
+const FONDATEUR = FICHES.filter((f) => f.slug.includes("williams-jullin"));
 const parSlug = (slug: string) => FICHES.find((f) => f.slugPublic === slug)!;
 const MUET = { log: () => undefined, error: () => undefined };
 const DOSSIER = mkdtempSync(join(tmpdir(), "anciennes-"));
@@ -44,20 +46,28 @@ const DOSSIER = mkdtempSync(join(tmpdir(), "anciennes-"));
 describe("anciennes fiches : le fichier embarqué", () => {
   it("est à jour avec fiches-validees.json", () => {
     expect(FICHES, "lancer : node scripts/image-bank/anciennes-fiches.cjs").toEqual(construire());
-    expect(FICHES).toHaveLength(196);
+    expect(FICHES).toHaveLength(210);
   });
 
-  it("exclut les images cachées et les fiches du fondateur", () => {
+  it("exclut les images cachées", () => {
     const masquees = new Set(IMAGES_MASQUEES.map((i) => i.slug));
-    const fautes = FICHES.filter(
-      (f) =>
-        masquees.has(f.slug) || masquees.has(f.slugPublic) || f.slugPublic.includes("williams"),
-    );
+    const fautes = FICHES.filter((f) => masquees.has(f.slug) || masquees.has(f.slugPublic));
     expect(fautes).toEqual([]);
   });
 
+  it("porte les 14 fiches du fondateur, les mêmes que l'affichage", () => {
+    expect(FONDATEUR.map((f) => f.slug).sort()).toEqual(
+      Object.keys(TEXTES_PHOTOS_FONDATEUR).sort(),
+    );
+  });
+
   it("porte le slug de l'image (la clé en base), fichier à l'appui", () => {
-    const sans = FICHES.filter((f) => !existsSync(join(RACINE, "public/images", `${f.slug}.webp`)));
+    // Portraits du fondateur : seule leur vignette est dans le dépôt.
+    const sans = FICHES.filter((f) =>
+      [`${f.slug}.webp`, `${f.slug}-thumb.webp`].every(
+        (n) => !existsSync(join(RACINE, "public/images", n)),
+      ),
+    );
     expect(sans.map((f) => f.slug)).toEqual([]);
     expect(FICHES.filter((f) => f.slug !== f.slugPublic)).toHaveLength(8);
   });
@@ -69,9 +79,11 @@ describe("anciennes fiches : le fichier embarqué", () => {
     expect(readFileSync(join(RACINE, ".dockerignore"), "utf8")).not.toMatch(/^private/m);
   });
 
-  it("n'entre jamais dans la création de fiches", () => {
+  it("n'ajoute rien à la création : seules les 7 mises en scène du fondateur y étaient déjà", () => {
     const crees = new Set(seed.lireToutesLesFiches().map((f) => f.slug));
-    expect(FICHES.filter((f) => crees.has(f.slug) || crees.has(f.slugPublic))).toEqual([]);
+    const communes = FICHES.filter((f) => crees.has(f.slug) || crees.has(f.slugPublic));
+    expect(communes).toHaveLength(7);
+    expect(communes.filter((f) => !FONDATEUR.includes(f))).toEqual([]);
   });
 });
 
@@ -96,6 +108,18 @@ describe("anciennes fiches : les textes", () => {
       if (meta < 140 || meta > 160) fautes.push(`${slug} : metaDescription ${meta}`);
     }
     expect(fautes).toEqual([]);
+  });
+
+  it("fondateur : il est nommé, sans offre, appel ni promesse, et chaque titre est distinct", () => {
+    const vente =
+      /accompagnement|coaching|audit IA|sur mesure|contact|écrivez|racontez|envoyez|vos |votre |gagne|garanti|devis/i;
+    const fautes = FONDATEUR.filter(
+      (f) => vente.test(JSON.stringify(f.fiche)) || !f.fiche.alt.includes("Williams Jullin"),
+    );
+    expect(fautes.map((f) => f.slug)).toEqual([]);
+    for (const c of ["title", "metaTitle", "ogTitle", "embedTitle", "keywordsPrimary"]) {
+      expect(new Set(FONDATEUR.map((f) => f.fiche[c])).size, c).toBe(FONDATEUR.length);
+    }
   });
 
   it("aucune formule d'appel dans plus de 3 descriptions", () => {
