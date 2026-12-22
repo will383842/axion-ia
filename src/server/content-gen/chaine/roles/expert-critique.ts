@@ -32,6 +32,7 @@ import {
   type CompteurCout,
   type Correction,
 } from "./commun";
+import { schemaJsonDe } from "./schema-json";
 import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
 import { decouperSections } from "./redacteur";
 import { mesurerEquilibre } from "./equilibre-sections";
@@ -212,6 +213,7 @@ export async function critiquerArticle(
     ),
     user: userExpert(e, mesures),
     maxTokens: MAX_TOKENS_EXPERT,
+    schemaJson: schemaJsonDe(sortieSchema),
   });
   const lu = await lireJsonAvecUneCorrection(
     appel,
