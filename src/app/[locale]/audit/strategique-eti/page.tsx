@@ -16,7 +16,7 @@ import {
 import { TermesGlossaireLies } from "@/components/marketing/TermesGlossaireLies";
 import { termesPourOffre } from "@/content/maillage-glossaire";
 
-// Sprint 14.10.8 (Will 2026-05-12) — wrapper Audit Stratégique ETI via template.
+// Sprint 14.10.8 (Will 2026-05-12) — wrapper Audit stratégique multi-sites via template.
 
 const TIER = "audit-strategique-eti" as const;
 
@@ -42,8 +42,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? "/audit/strategique-eti" : "/audit/strategic-eti",
     title: isFr
-      ? `Audit IA ETI et grand groupe : plan et règles · Axion-IA.com`
-      : `Mid-cap Strategic AI audit · on request · Axion-IA.com`,
+      ? `Audit stratégique multi-sites : plan et règles · Axion-IA.com`
+      : `Multi-site strategic AI audit · on request · Axion-IA.com`,
     description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     alternates: { fr: "/audit/strategique-eti", en: "/audit/strategic-eti" },
   });
@@ -64,7 +64,7 @@ export default async function AuditStrategiqueEtiPage({ params }: Props) {
 
   // ImageObject @graph — Sprint AEO Phase 5 2026-05-28 (Will). Photo équipe
   // + portrait fondateur pour exposition Google Images + AI Overviews sur
-  // requêtes « audit stratégique ETI », « audit IA multi-BU 250+ salariés ».
+  // requêtes « audit stratégique multi-sites », « audit IA multi-BU ».
   const c = AUDIT_DETAIL_CONFIGS[TIER];
   const path = isFr ? "/audit/strategique-eti" : "/audit/strategic-eti";
   const imagesJsonLd = buildPageImageGraphJsonLd({
@@ -76,8 +76,8 @@ export default async function AuditStrategiqueEtiPage({ params }: Props) {
     locale: loc,
     path,
     name: isFr
-      ? "Audit IA ETI et grand groupe : plan et règles"
-      : "Mid-cap Strategic AI audit · Axion-IA.com",
+      ? "Audit stratégique multi-sites : plan et règles"
+      : "Multi-site strategic AI audit · Axion-IA.com",
     description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     speakable: true,
     ...(buildPrimaryImageOfPage("/audit/strategique-eti")

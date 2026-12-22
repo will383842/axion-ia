@@ -77,7 +77,7 @@ const CARDS: ReadonlyArray<AudienceCard> = [
   {
     segment: "ETI",
     sizeFr: "PME multi-sites",
-    sizeEn: "Mid-caps & large enterprises",
+    sizeEn: "Multi-site organisations",
     titleFr: "Gouvernance et impact à grande échelle",
     titleEn: "Governance and impact at scale",
     bodyFr:
@@ -142,7 +142,7 @@ export function AuditAudience({ isFr }: { isFr: boolean }): ReactNode {
       description={
         isFr
           ? "De l'artisan à la PME multi-sites, nous calibrons la profondeur de l'audit à votre taille et à vos enjeux."
-          : "From sole trader to mid-cap, we calibrate the audit depth to your size and challenges."
+          : "From sole trader to multi-site organisation, we calibrate the audit depth to your size and challenges."
       }
     >
       <div className="grid gap-6 md:grid-cols-3">

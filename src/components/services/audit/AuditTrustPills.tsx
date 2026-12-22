@@ -23,7 +23,7 @@ export function AuditTrustPills({ isFr }: AuditTrustPillsProps): ReactNode {
         { icon: Clock, label: "Réponse personnalisée" },
         { icon: ShieldCheck, label: "Confidentialité totale" },
         { icon: FileText, label: "Livrables actionnables" },
-        { icon: Users, label: "PME → grands groupes" },
+        { icon: Users, label: "TPE, PME, associations, collectivités" },
       ]
     : [
         { icon: Clock, label: "Personalised reply" },

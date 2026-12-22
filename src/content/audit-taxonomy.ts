@@ -82,12 +82,12 @@ export const AUDIT_TIERS_META: ReadonlyArray<AuditTierMeta> = [
     id: "audit-strategique-eti",
     pathFr: "/audit/strategique-eti",
     pathEn: "/audit/strategic-eti",
-    labelFr: "Audit Stratégique ETI",
-    labelEn: "Mid-cap Strategic audit",
+    labelFr: "Audit stratégique multi-sites",
+    labelEn: "Multi-site strategic audit",
     taglineFr:
-      "Audit transverse + gouvernance IA pour ETI et grandes entreprises. Comité de pilotage, livrables board-ready, conformité AI Act + RGPD.",
+      "Audit transverse + gouvernance IA pour organisations à plusieurs sites ou plusieurs métiers. Comité de pilotage, livrables board-ready, conformité AI Act + RGPD.",
     taglineEn:
-      "Transverse audit + AI governance for mid-cap and enterprise. Steering committee, board-ready deliverables, AI Act + GDPR compliance.",
+      "Transverse audit + AI governance for organisations with several sites or business lines. Steering committee, board-ready deliverables, AI Act + GDPR compliance.",
     audienceSizes: ["eti", "grande-entreprise"],
     accent: "mocha",
     hasCalendarSlot: false,
