@@ -37,6 +37,7 @@ function script(e: string) {
 
 const CONTROLE = etape("Retour arrière · contrôler");
 const RETABLIR = etape("Retour arrière · rétablir");
+const SAUVEGARDE = etape("Sauvegarde des valeurs");
 const RESUME = etape("Fiches sautées");
 
 const dossiers: string[] = [];
@@ -57,7 +58,7 @@ const RUN_VALIDE = {
 function jouer(
   e: string,
   env: Record<string, string>,
-  { run = RUN_VALIDE as object, contenu = "{}", sortieSsh = 0 } = {},
+  { run = RUN_VALIDE as object, contenu = '{"fiches":[{}]}', sortieSsh = 0 } = {},
 ) {
   const d = mkdtempSync(join(tmpdir(), "retour-arriere-"));
   dossiers.push(d);
@@ -69,7 +70,9 @@ function jouer(
     gh: `if [ "$1" = api ]; then cat "$FAUX/run.json"; else
       mkdir -p retour-arriere && cp "$FAUX/contenu.json" retour-arriere/sauvegarde-maj-textes-lots.json; fi`,
     ssh: `echo "  ✋ une-fiche (retouchée à la main depuis, sautée)"; exit ${sortieSsh}`,
-    scp: "true",
+    // Du serveur vers le runner : dépose la sauvegarde ; dans l'autre sens, rien.
+    scp: `for DEST; do :; done
+      case "$DEST" in root@*) ;; *) cp "$FAUX/contenu.json" "$DEST" ;; esac`,
   };
   for (const [nom, corps] of Object.entries(commandes)) {
     const f = join(d, "bin", nom);
@@ -84,6 +87,7 @@ function jouer(
       PATH: `${join(d, "bin")}${delimiter}${process.env.PATH}`,
       FAUX: d,
       RUNNER_TEMP: d,
+      GITHUB_OUTPUT: join(d, "sorties.txt"),
       GITHUB_REPOSITORY: "moi/depot",
       GITHUB_REPOSITORY_OWNER: "moi",
       ...env,
@@ -95,6 +99,7 @@ function jouer(
     sortie: r.stdout + r.stderr,
     appels: lire("appels.txt"),
     journal: lire("journal-semis.txt"),
+    sorties: lire("sorties.txt"),
     intrus: existsSync(join(d, "INTRUS")),
   };
 }
@@ -148,12 +153,36 @@ describe("retour arrière : la demande est contrôlée avant de toucher au serve
     expect(r.appels).not.toContain("download");
   });
 
-  it("sauvegarde vide : refusée", () => {
-    expect(jouer(CONTROLE, { RUN: "12", PORTEE }, { contenu: "" }).code).toBe(1);
+  it.each(["", "{}", '{"fiches":[]}'])("sauvegarde « %s », sans fiche : refusée", (contenu) => {
+    const r = jouer(CONTROLE, { RUN: "12", PORTEE }, { contenu });
+    expect(r.code).toBe(1);
+    expect(r.sortie).toContain("::error::Sauvegarde vide ou illisible");
   });
 
   it("le contrôle passe avant la connexion au serveur", () => {
     expect(etapes.indexOf(CONTROLE)).toBeLessThan(etapes.indexOf(etape("Setup SSH")));
+  });
+});
+
+describe("run relancé après une coupure : la bonne sauvegarde n'est pas masquée", () => {
+  it.each([
+    ['{"fiches":[]}', "0"],
+    ['{"fiches":[{},{}]}', "2"],
+  ])("sauvegarde %s : %s fiche(s) annoncée(s)", (contenu, fiches) => {
+    const r = jouer(SAUVEGARDE, { CONTAINER: "site" }, { contenu });
+    expect(r.code).toBe(0);
+    expect(r.sorties).toBe(`fiches=${fiches}\n`);
+  });
+
+  it("sauvegarde illisible : l'étape échoue, donc rien n'est écrit en base", () => {
+    expect(jouer(SAUVEGARDE, { CONTAINER: "site" }, { contenu: "" }).code).not.toBe(0);
+  });
+
+  it("une sauvegarde vide n'est jamais publiée", () => {
+    expect(SAUVEGARDE).toMatch(/^ {8}id: sauvegarde_textes$/m);
+    expect(condition(etape("Publier la sauvegarde"))).toBe(
+      `${condition(SAUVEGARDE)} && steps.sauvegarde_textes.outputs.fiches != '0'`,
+    );
   });
 });
 
