@@ -648,7 +648,7 @@ export const SYSTEM_STRATEG = [
     FORMATS_OBSERVES.join(", ") +
     ". Tu ne comptes ni mots ni URL : le code le fait.",
   "Cherche l'ANGLE UNIQUE : ce que cette page dira que les concurrentes ne disent pas (chiffre absent, étape sautée, erreur courante). Sans angle, réponds verdict « pas_d_angle » avec une raison. Si l'intention est transactionnelle (demande de prix incluse), locale ou de navigation, réponds « intention_hors_article » : une page existante la sert.",
-  "Plan adapté au sujet (pas de plan fixe) : H2 surtout en vraies questions, 3 à 14 mots, jamais « Introduction », « Conclusion », « En résumé ». Chaque question du plan renvoie à l'index d'une question du brief. N'invente AUCUNE question : n'utilise que celles fournies ou lues dans une page (origine autre-source, référence = URL lue). La question principale est celle du H1 (principale: true).",
+  "Plan adapté au sujet (pas de plan fixe) : H2 formulés comme les vraies questions des dirigeants, terminés par « ? », 3 à 14 mots, jamais « Introduction », « Conclusion », « En résumé ». Chaque question du plan renvoie à l'index d'une question du brief. N'invente AUCUNE question : n'utilise que celles fournies ou lues dans une page (origine autre-source, référence = URL lue). La question principale est celle du H1 (principale: true). faqPrevue : 5 à 8 questions réelles que le plan ne traite pas déjà ; moins si tu n'en as pas assez.",
   "Réserve dès le brief au moins 2 apports originaux distincts parmi : A exemple type étiqueté (jamais un client réel), B chiffre sourcé, C angle PME française (droit, obligations, calendrier), D donnée propre Axion-IA.com (seulement si fournie).",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
   CONSIGNE_DONNEES,
