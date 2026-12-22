@@ -826,7 +826,6 @@ export function CorpsCasUsageHub2027() {
           <h2 className="hb-h2 hb-h2-c" id="t-appel">
             Parlons de votre tâche
           </h2>
-          <p className="hb-gain">L’IA prépare, vous validez.</p>
           <Link className="btn-p clair" href="/fr/appel?depuis=ce-que-l-ia-fait" prefetch={false}>
             {"Réserver un appel "}
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20">

@@ -215,7 +215,7 @@ function CorpsPage({ p }: { p: PagePour }) {
           <Titre
             niveau={2}
             id="t-t"
-            texte={{ avant: "Ce que l’IA prépare, ", accent: "vous validez" }}
+            texte={{ avant: "Ce que l’IA prépare ", accent: "pour vous" }}
           />
           <p className="pub-intro pc-seul">
             Six tâches choisies pour vous, chacune avec son garde-fou. L’IA prépare, une personne de
