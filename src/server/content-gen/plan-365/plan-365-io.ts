@@ -47,6 +47,7 @@ import { enrichirPagesCitees } from "./pages-citees-io";
 import { suffixePage } from "../quality/garde-doublon-sujet";
 import { lireJoursDeplacesBase } from "./jours-deplaces-io";
 import type { SujetPlan365 } from "./types";
+import { ErreurSujetIsole } from "./erreur-sujet";
 import { leverBudget, signalerBudget } from "../alertes-budget";
 
 export async function prendreVerrouJourPlan365(
@@ -371,7 +372,7 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
         id = cree.id;
       } catch (e) {
         if (estContrainteUnique(e)) return "deja_present";
-        throw e;
+        throw new ErreurSujetIsole(s.id, e); // rien n'est écrit : le tick peut passer au suivant
       }
       await queue.add(
         "generate",

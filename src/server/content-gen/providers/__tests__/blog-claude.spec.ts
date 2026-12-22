@@ -200,6 +200,25 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("C20 : plafond par appel (3 $)", () => {
+  const large = () => configOk({ blog_claude_daily_cap_usd: 50, blog_claude_monthly_cap_usd: 500 });
+
+  it("un appel au-dessus de 3 $ est refusé avant toute réservation", async () => {
+    reg.config = { ...large(), monthlyCapUsd: 1000 };
+    const err = await assertPlafondsClaude(REQ, "ecriture", new Date(), 3).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(BlogClaudeRefusError);
+    expect((err as BlogClaudeRefusError).code).toBe("plafond_job");
+    expect((err as Error).message).toContain("Plafond par appel");
+    expect(reg.lignes).toHaveLength(0);
+  });
+
+  it("le même appel sous 3 $ passe et réserve", async () => {
+    reg.config = { ...large(), monthlyCapUsd: 1000 };
+    await assertPlafondsClaude(REQ, "ecriture", new Date(), 2.5);
+    expect(reg.lignes).toHaveLength(1);
+  });
+});
+
 describe("interrupteur", () => {
   it.each([undefined, "TRUE", "1", "yes", "", "true "])(
     "%j = éteint, SDK jamais appelé",

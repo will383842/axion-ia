@@ -19,6 +19,7 @@ import { anthropicProvider, computeCost } from "./anthropic";
 import { alerterBlogClaude } from "./anthropic-credit-alert";
 import { alerterSeuilPlafond, evaluerAlertesPlafond } from "./blog-claude-alertes-plafond";
 import { BLOG_TYPES, typeClaudeAutorise } from "./types-claude";
+import { PLAFOND_APPEL_USD } from "./blog-claude-plafonds";
 import {
   BORNE_DURE_JOUR_USD,
   BORNE_DURE_MOIS_USD,
@@ -246,6 +247,12 @@ export async function assertPlafondsClaude(
     fraisFixesUsd;
 
   try {
+    if (!(coutMaxUsd <= PLAFOND_APPEL_USD)) {
+      throw refuser(
+        `Plafond par appel dépassé : ${coutMaxUsd.toFixed(2)} $ au maximum (plafond ${PLAFOND_APPEL_USD} $), appel refusé avant dépense`,
+        "plafond_job",
+      );
+    }
     const reservation = await reserverCout({
       jobId: req.jobId,
       model,

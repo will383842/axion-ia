@@ -10,6 +10,11 @@
 /** Bornes de GARDE (pas les plafonds réels). */
 export const BORNE_JOUR_USD = 100;
 export const BORNE_MOIS_USD = 1000;
+/**
+ * Coût maximal d'UN appel (C20), comparé au coût maximal estimé AVANT dépense. Garde de dernier
+ * recours : un appel normal réserve moins de 1 $ ; un prompt démesuré est refusé.
+ */
+export const PLAFOND_APPEL_USD = 3;
 /** Borne de garde du nombre de relectures par jour. */
 export const BORNE_JUGE_MAX_JOUR = 500;
 
