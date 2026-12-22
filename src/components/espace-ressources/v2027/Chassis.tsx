@@ -12,6 +12,8 @@ import type { PageRefonte } from "@/lib/refonte/pages";
 
 export type Courant = "documents" | "ressources" | null;
 
+const FEUILLE_CHASSIS = "espaces-connectes";
+
 function initiales(texte: string): string {
   const base = texte.split("@")[0] ?? texte;
   const mots = base.split(/[\s._-]+/).filter(Boolean);
@@ -49,10 +51,12 @@ export function Chassis({
   children: ReactNode;
 }) {
   const avecNav = courant !== null;
+  // Chaque feuille une seule fois (elle n'est plus dédoublonnée par React, cf. feuille-en-ligne.tsx) : la feuille du
+  // châssis d'abord, puis les feuilles en plus dans l'ordre donné, sans celle du châssis ni répétition.
+  const feuilles = [...new Set([FEUILLE_CHASSIS, ...feuillesEnPlus])];
   return (
     <CadrePage2027 cle={cle}>
-      <FeuillePage2027 cle="espaces-connectes" />
-      {feuillesEnPlus.map((f) => (
+      {feuilles.map((f) => (
         <FeuillePage2027 key={f} cle={f} />
       ))}
       <div className="esp">

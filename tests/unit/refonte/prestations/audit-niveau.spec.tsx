@@ -7,6 +7,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   allumer,
+  doublons,
+  feuillesDe,
   liensDe,
   manquants,
   nombre,
@@ -86,6 +88,13 @@ describe.each(PAGES)("audit/%s : éteinte / allumée", (nom) => {
     );
     expect(m, "details par-ville").not.toBeNull();
     expect((m![0].match(/\/audit\/par-ville\//g) ?? []).length).toBeGreaterThanOrEqual(40);
+  });
+
+  it("la feuille « maillage » est écrite une seule fois (boutons par format + maillage)", () => {
+    expect(nouveau.html).toContain('data-maillage="actions"');
+    expect(nouveau.html).toContain('data-maillage="2027"');
+    expect(nombre(feuillesDe(nouveau.html), "/refonte/pages/maillage.css")).toBe(1);
+    expect(doublons(feuillesDe(nouveau.html))).toEqual([]);
   });
 
   it("glossaire : liens de termes et « Voir tout le glossaire »", () => {
