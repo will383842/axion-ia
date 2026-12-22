@@ -305,12 +305,17 @@ export function lireImage(octets) {
 }
 
 /** Analyse pure du fichier d'une image. `attendu` : dimensions déclarées par la fiche. */
-export function analyserImage({ url, statut, type, octets, attendu }) {
+export function analyserImage({ url, statut, type, octets, attendu, robotsEnTete = null }) {
   const problemes = [];
   const noter = (code, detail) => problemes.push({ code, detail: `${detail} (${url})` });
   if (statut !== 200) {
     noter("image-statut", `HTTP ${statut} au lieu de 200`);
     return problemes;
+  }
+  // Un en-tête posé sur le fichier retire l'image des moteurs, même si sa page est saine.
+  const refus = lireDirectives("", robotsEnTete).filter((d) => INTERDIT_IA.includes(d.directive));
+  if (refus.length > 0) {
+    noter("image-noindex", refus.map((d) => `${d.robot} : ${d.directive}`).join(", "));
   }
   if (!/^image\//i.test(type ?? "")) noter("image-type", `servie en « ${type ?? "sans type"} »`);
   const lue = lireImage(octets);

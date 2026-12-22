@@ -43,7 +43,7 @@ const EMPREINTE = { fileHash: "0123456789ab".padEnd(64, "c"), updatedAt: "2026-1
 
 describe("cache des images de public/images", () => {
   it("un an quand l'adresse porte l'empreinte du contenu", async () => {
-    for (const f of ["/images/a.webp", "/images/a.avif", "/images/a-thumb.webp"]) {
+    for (const f of ["/images/a.webp", "/images/a-thumb-b.webp"]) {
       expect(await cache(withImageVersion(f, imageVersionFor(EMPREINTE))), f).toBe(UN_AN);
     }
   });
@@ -59,6 +59,13 @@ describe("cache des images de public/images", () => {
       "/images/a.webp?w=0123456789ab",
     ]) {
       expect(await cache(f), f).toBeUndefined();
+    }
+  });
+
+  // Leur `?v=` est l'empreinte du WebP principal : remplacés seuls, ils garderaient leur adresse.
+  it("jamais figés : l'AVIF et la vignette, qui portent l'empreinte d'un autre fichier", async () => {
+    for (const f of ["/images/a.avif", "/images/a-thumb.webp"]) {
+      expect(await cache(withImageVersion(f, imageVersionFor(EMPREINTE))), f).toBeUndefined();
     }
   });
 

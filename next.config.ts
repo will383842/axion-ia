@@ -1159,14 +1159,16 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
       },
       // Même décision D3 que la route `/image-bank` : cache d'un an seulement si l'adresse porte
-      // l'empreinte du CONTENU. `?v=` vaut soit les 12 premiers signes hexadécimaux du SHA-256
+      // l'empreinte du CONTENU. `?v=` est celle du WebP PRINCIPAL ; l'AVIF et la vignette
+      // (`-thumb.webp`) portent la même, qui ne bouge donc pas quand on les remplace seuls :
+      // ils gardent le cache par défaut. `?v=` vaut soit les 12 premiers signes hexadécimaux du SHA-256
       // du fichier (`fileHash`), soit, à défaut, une date en base 36 (`updatedAt`), qui ne bouge
       // pas quand on remplace le fichier : celle-là, et l'adresse nue, gardent le cache par défaut.
       // ⚠️ Remplacer un fichier de `public/images` oblige à lancer `corriger-dimensions` : c'est
       // elle qui met à jour `fileHash`, donc l'adresse.
       // Un seul segment, avec extension (SEC-1a, cf. la règle `/videos/` ci-dessous).
       {
-        source: "/images/:fichier([^/]+\\.(?:webp|avif))",
+        source: "/images/:fichier((?!.*-thumb\\.webp$)[^/]+\\.webp)",
         has: [{ type: "query", key: "v", value: "[0-9a-f]{12}" }],
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },

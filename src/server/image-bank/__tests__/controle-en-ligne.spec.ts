@@ -319,6 +319,12 @@ describe("fichier de l'image", () => {
     expect(codesImage({ octets: webp(1200, 600) })).toEqual(["image-dimensions"]);
   });
 
+  it("refuse une image interdite aux moteurs ou à un robot d'IA par son en-tête", () => {
+    expect(codesImage({ robotsEnTete: "noindex" })).toEqual(["image-noindex"]);
+    expect(codesImage({ robotsEnTete: "GPTBot: noai" })).toEqual(["image-noindex"]);
+    expect(codesImage({ robotsEnTete: "max-image-preview:large" })).toEqual([]);
+  });
+
   it.each(["webp", "png", "jpeg"] as const)(
     "lit un vrai fichier %s, entier ou coupé",
     async (f) => {
