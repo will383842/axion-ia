@@ -1,0 +1,551 @@
+/*
+ * « Podcast dirigeants » v2027 (`/fr/podcast`) : « le plateau dans vos locaux ». Fichier STATIQUE, écrit dans le
+ * HTML seulement quand le nouveau corps est rendu. Toutes les règles sont sous `.p27`. Aucun hex, aucun rgba : jetons
+ * de globals.css. La carte du formulaire garde l'habillage commun (`contact-recherche.css`, `formulaires.css`).
+ * Texte courant ≥ 16 px, cibles tactiles ≥ 44 px, dessins à dimensions réservées (CLS 0).
+ */
+
+/* 1. Premier écran */
+.p27 .pc-hero {
+  overflow: clip;
+  padding-block: var(--s-1) var(--s-3);
+  background:
+    radial-gradient(
+      circle at 12% 0%,
+      color-mix(in srgb, var(--color-pep-safran) 20%, transparent),
+      transparent 45%
+    ),
+    var(--color-bg);
+}
+.p27 .pc-hero-g {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .pc-hero-t,
+.p27 .pc-hero-a {
+  min-width: 0;
+}
+.p27 .pc-hero .p27-h--1 {
+  margin: var(--s-1) 0 0;
+  font-size: clamp(2.25rem, 0.9rem + 5.6vw, 4.75rem);
+}
+.p27 .pc-hero-fig {
+  margin: 0;
+}
+.p27 .pc-ill {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: clamp(13rem, 36svh, 19rem);
+  margin-inline: auto;
+}
+.p27 .pc-lead {
+  margin: 0 0 var(--s-2);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  color: var(--color-fg-muted);
+}
+.p27 .pc-cta {
+  width: 100%;
+  min-height: 3.5rem;
+}
+.p27 .pc-hero .p27-micro {
+  text-align: center;
+}
+@media (min-width: 768px) {
+  .p27 .pc-hero {
+    padding-block: var(--s-2) var(--s-6);
+  }
+  .p27 .pc-hero-g {
+    grid-template-columns: 0.9fr 1.1fr;
+    grid-template-areas: "t fig" "a fig";
+    column-gap: var(--s-6);
+    align-items: center;
+  }
+  .p27 .pc-hero-t {
+    grid-area: t;
+    align-self: end;
+  }
+  .p27 .pc-hero-a {
+    grid-area: a;
+    align-self: start;
+  }
+  .p27 .pc-hero-fig {
+    grid-area: fig;
+    transform: rotate(1.5deg);
+  }
+  .p27 .pc-ill {
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+  }
+  .p27 .pc-lead {
+    font-size: 1.375rem;
+  }
+  .p27 .pc-cta {
+    width: auto;
+  }
+  .p27 .pc-hero .p27-micro {
+    text-align: left;
+  }
+}
+
+/* L'onde */
+.p27 .pc-onde {
+  display: block;
+  width: 100%;
+  height: 2.5rem;
+  fill: var(--color-terracotta);
+}
+
+/* 2. La demande */
+.p27 .pc-demande {
+  position: relative;
+  padding-block: var(--sec-v);
+  background: var(--color-sand);
+}
+.p27 .pc-onde--haut {
+  position: absolute;
+  top: -1.25rem;
+  right: var(--gutter);
+  width: min(16rem, 50%);
+}
+.p27 .pc-demande-g {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .pc-cartes {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .pc-cartes li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  font-size: 1.1875rem;
+  line-height: 1.2;
+}
+.p27 .pc-cartes li:nth-child(2) {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .pc-cartes li:nth-child(3) {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 .pc-cartes b {
+  font-weight: 800;
+}
+.p27 .pc-picto {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .pc-bref {
+  margin-top: var(--s-3);
+  padding-left: var(--s-2);
+  border-left: 6px solid var(--color-terracotta);
+}
+.p27 .pc-bref p {
+  margin: 0;
+}
+.p27 .pc-bref .pc-bref-t {
+  margin-bottom: 0.25rem;
+  font-size: var(--fs-small);
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .pc-carte {
+  scroll-margin-top: 6rem;
+}
+.p27 .pc-carte-t {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-h3);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+@media (min-width: 1024px) {
+  .p27 .pc-demande-g {
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .p27 .pc-compris {
+    position: sticky;
+    top: 6rem;
+  }
+  .p27 .pc-cartes li:nth-child(1) {
+    transform: rotate(-1.5deg);
+  }
+  .p27 .pc-cartes li:nth-child(2) {
+    margin-left: var(--s-4);
+    transform: rotate(1deg);
+  }
+  .p27 .pc-cartes li:nth-child(3) {
+    margin-right: var(--s-4);
+    transform: rotate(-1deg);
+  }
+  .p27 .pc-cartes li {
+    padding: var(--s-3);
+    font-size: 1.375rem;
+  }
+}
+
+/* 3. Comment ça se passe : trois pistes */
+.p27 .pc-pistes {
+  padding-block: var(--sec-v);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .pc-pistes .p27-acc {
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .pc-etapes {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .pc-etapes li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "n o" "h h" "p p";
+  gap: 0.35rem var(--s-2);
+  align-items: center;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--color-border-on-mocha);
+  border-radius: var(--radius-card);
+  background: var(--color-mocha-soft);
+}
+.p27 .pc-piste {
+  grid-area: n;
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-pep-safran);
+}
+.p27 .pc-piste b {
+  font-size: 1.5rem;
+}
+.p27 .pc-etapes .pc-onde {
+  grid-area: o;
+  height: 2rem;
+  fill: var(--color-terracotta-on-mocha);
+}
+.p27 .pc-etapes li:nth-child(2) .pc-onde {
+  fill: var(--color-pep-safran);
+  transform: scaleX(-1);
+}
+.p27 .pc-etapes li:nth-child(3) .pc-onde {
+  fill: var(--color-pep-vert-light);
+}
+.p27 .pc-etapes h3 {
+  grid-area: h;
+  margin: var(--s-1) 0 0;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  font-weight: 800;
+}
+.p27 .pc-etape-p {
+  grid-area: p;
+  margin: 0;
+  color: var(--color-mocha-fg-muted);
+}
+@media (min-width: 900px) {
+  .p27 .pc-etapes {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-3);
+    margin-top: var(--s-4);
+  }
+  .p27 .pc-etapes li {
+    padding: var(--s-3);
+  }
+  .p27 .pc-etapes li:nth-child(2) {
+    transform: translateY(1.5rem);
+  }
+  .p27 .pc-etapes h3 {
+    font-size: 1.75rem;
+  }
+  .p27 .pc-pistes {
+    padding-bottom: calc(var(--sec-v) + 1.5rem);
+  }
+}
+
+/* 4. Pourquoi */
+.p27 .pc-pourquoi {
+  padding-block: var(--sec-v);
+  background: var(--color-pep-peche);
+  color: var(--color-ink);
+}
+.p27 .pc-pourquoi .p27-acc {
+  color: var(--color-terracotta-deep);
+}
+.p27 .pc-pourquoi-g {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+}
+/* 320 px : les deux colonnes gardent leur largeur, le libellé se réduit */
+@media (max-width: 359px) {
+  .p27 .pc-usage {
+    padding: 0.75rem;
+    font-size: 1.0625rem;
+    hyphens: auto;
+  }
+}
+.p27 .pc-phrase {
+  margin: 0;
+  max-width: 22ch;
+  font-family: var(--font-serif);
+  font-size: clamp(1.625rem, 1rem + 2.6vw, 2.75rem);
+  font-style: italic;
+  line-height: 1.15;
+  color: var(--color-terracotta-deep);
+}
+.p27 .pc-plus {
+  margin: var(--s-2) 0 0;
+  max-width: 52ch;
+  font-weight: 600;
+}
+.p27 .pc-usages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .pc-usage {
+  display: grid;
+  align-content: space-between;
+  gap: var(--s-2);
+  min-height: 8rem;
+  padding: var(--s-2);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  font-size: 1.1875rem;
+  line-height: 1.15;
+}
+.p27 .pc-usage b {
+  font-weight: 800;
+}
+.p27 .pc-usage--reseaux {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .pc-usage--recrutement {
+  background: var(--color-pep-safran);
+}
+.p27 .pc-usage--commerce {
+  background: var(--color-pep-vert-soft);
+}
+@media (min-width: 900px) {
+  .p27 .pc-pourquoi-g {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-8);
+    align-items: center;
+  }
+  .p27 .pc-usages {
+    gap: var(--s-2);
+  }
+  .p27 .pc-usage {
+    min-height: 10rem;
+    padding: var(--s-3);
+    font-size: 1.375rem;
+  }
+  .p27 .pc-usage--site {
+    transform: rotate(-2deg);
+  }
+  .p27 .pc-usage--reseaux {
+    transform: translateY(1.25rem) rotate(1.5deg);
+  }
+  .p27 .pc-usage--commerce {
+    transform: translateY(1.25rem) rotate(-1deg);
+  }
+}
+
+/* 5. Questions */
+.p27 .pc-faq {
+  padding-block: var(--sec-v);
+  background: var(--color-bg);
+}
+.p27 .pc-faq-g {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .pc-maj {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-fg-muted);
+}
+.p27 .pc-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-3);
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .pc-liens a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (min-width: 900px) {
+  .p27 .pc-faq-g {
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: var(--s-6);
+    align-items: start;
+  }
+}
+
+/* 6. Dernier écran */
+.p27 .pc-fin {
+  padding-block: var(--sec-v);
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+}
+.p27 .pc-fin .p27-acc {
+  color: var(--color-pep-jaune-clair);
+}
+.p27 .pc-fin-in {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .pc-fin .p27-h {
+  margin: 0;
+}
+.p27 .pc-fin-st {
+  margin: var(--s-1) 0 0;
+  font-weight: 600;
+}
+.p27 .pc-btn--clair {
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+}
+.p27 .pc-btn--clair:hover {
+  background: var(--color-sand);
+}
+@media (min-width: 1024px) {
+  .p27 .pc-fin-in {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .pc-s-voyant {
+    animation: pc-voyant 1.6s ease-in-out infinite;
+  }
+  .p27 .pc-s-onde rect {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pc-voix 1.2s ease-in-out infinite alternate;
+  }
+  .p27 .pc-s-onde rect:nth-child(even) {
+    animation-delay: -0.6s;
+  }
+  .p27 .pc-usage,
+  .p27 .pc-cartes li {
+    transition: transform var(--duration-fast) ease-out;
+  }
+  .p27 .pc-usage:hover {
+    transform: translateY(-4px) rotate(0deg);
+  }
+  @keyframes pc-voyant {
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @keyframes pc-voix {
+    to {
+      transform: scaleY(0.45);
+    }
+  }
+}
+
+/* Dessin : chaque forme prend un jeton */
+.p27 .pc-s-peche {
+  fill: var(--color-pep-peche);
+}
+.p27 .pc-s-ivoire {
+  fill: var(--color-bg);
+}
+.p27 .pc-s-ville {
+  fill: var(--color-border-strong);
+}
+.p27 .pc-s-cadre {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 8;
+  stroke-linejoin: round;
+}
+.p27 .pc-s-mocha {
+  fill: var(--color-mocha);
+}
+.p27 .pc-s-brique {
+  fill: var(--color-terracotta);
+}
+.p27 .pc-s-safran {
+  fill: var(--color-pep-safran);
+}
+.p27 .pc-s-vert {
+  fill: var(--color-pep-vert);
+}
+.p27 .pc-s-voyant {
+  fill: var(--color-pep-braise);
+}
+.p27 .pc-s-mot {
+  fill: var(--color-mocha-fg);
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 800;
+}
+.p27 .pc-s-peau {
+  fill: color-mix(in srgb, var(--color-terracotta) 30%, var(--color-pep-peche));
+}
+.p27 .pc-s-table {
+  fill: var(--color-terracotta-deep);
+}
+.p27 .pc-s-bras {
+  fill: none;
+  stroke: var(--color-mocha);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .pc-s-grille {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+.p27 .pc-s-pied {
+  fill: none;
+  stroke: var(--color-mocha);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .pc-s-onde {
+  fill: var(--color-paper);
+}

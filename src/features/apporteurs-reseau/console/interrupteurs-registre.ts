@@ -84,7 +84,7 @@ export const THEME_EQUIPE: Readonly<Record<CleEquipe, ThemeEquipe>> = {
   [C.pageProvisoire]: "provisoire",
   [C.fichesDepartement]: "provisoire",
   [C.fichesDepartementAffichage]: "provisoire",
-  [C.pagesGeneriquesIndexees]: "provisoire",
+  [C.pagesGeneriquesRetirees]: "provisoire",
   [C.provisoireSurCarte]: "provisoire",
   [C.informerCollaborateur]: "demandes",
   [C.relancesEntreprise]: "demandes",
@@ -123,7 +123,6 @@ export const NON_BRANCHES: ReadonlySet<CleEquipe> = new Set<CleEquipe>([
   // Socle seul (lot 1) : les lecteurs arrivent avec les lots suivants ; retirer chaque clé au branchement.
   C.fichesDepartement,
   C.fichesDepartementAffichage,
-  C.pagesGeneriquesIndexees,
 ]);
 
 /** Mention affichée sur l'écran « Interrupteurs » pour une clé ou une variable que rien ne lit (audit du 21/12/2026). */

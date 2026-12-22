@@ -84,7 +84,7 @@ describe("reparerForme (C40)", () => {
     expect(reparerForme(autre, { contentType: "case_study_local" }).sortie).toBe(autre);
   });
 
-  it("fond défectueux : toujours retenu après réparation (B07 sans apport)", () => {
+  it("B07 sans apport : jamais inventé par la réparation, et noté sans retenir (C50)", () => {
     const sansApport = `<p>Voici.</p>\n<p>${mots(30)}</p>\n${[1, 2, 3, 4]
       .map((i) => `<h2>Question ${i} ?</h2><p>${mots(230)}</p>`)
       .join("\n")}`;
@@ -100,7 +100,7 @@ describe("reparerForme (C40)", () => {
       maintenant: new Date("2026-12-21T10:00:00Z"),
       env: {},
     });
-    expect(echecs.map((e) => e.id)).toContain("B07");
+    expect(echecs.map((e) => e.id)).not.toContain("B07");
     expect(String(r.sortie.bodyHtml)).not.toMatch(/apport/i);
   });
 

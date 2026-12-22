@@ -27,6 +27,7 @@ import {
   type CompteurCout,
   type Correction,
 } from "./commun";
+import { schemaJsonDe } from "./schema-json";
 import { avecConsignes } from "./consignes-editoriales";
 import { nombresDe } from "./nombres";
 import { normaliserTitre } from "./structure-hn";
@@ -146,6 +147,7 @@ export async function editerForme(
       `Liens internes permis : ${e.structure.liensInternes.join(", ") || "(aucun)"}`,
     ].join("\n\n"),
     maxTokens: MAX_TOKENS_EDITEUR,
+    schemaJson: schemaJsonDe(sortieSchema),
   });
   const lu = await lireJsonAvecUneCorrection(
     appel,
@@ -241,3 +243,5 @@ function avertissements(a: ArticleRedige): string[] {
   }
   return w;
 }
+
+export { sortieSchema as schemaSortieEditeur };

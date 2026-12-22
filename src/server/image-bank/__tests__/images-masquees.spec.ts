@@ -45,7 +45,20 @@ describe("liste des images masquées", () => {
   });
 
   it("un slug renommé par G9-3 est masqué sous ses deux noms", () => {
+    // Exception du 22/12/2026 : quatre anciens noms ont été remis en ligne (décision du
+    // propriétaire). Leur URL redirige (301) vers le nouveau nom, qui reste masqué pour son
+    // propre motif : l'ancien nom n'est plus une page indexable.
+    const ANCIENS_REMIS_EN_LIGNE = new Set([
+      "axion-ia-cas-concret-approvisionnements-fournisseurs-ia-zero-rupture-carre",
+      "axion-ia-cas-concret-traitement-reclamations-clients-ia-rapid-resolution-carre",
+      "axion-ia-cas-concret-reporting-performance-hebdomadaire-automatique-carre",
+      "axion-ia-cas-concret-gestion-stocks-prevision-commandes-automatiques-carre",
+    ]);
     for (const [ancien, nouveau] of Object.entries(RENOMMAGES_SLUG)) {
+      if (ANCIENS_REMIS_EN_LIGNE.has(ancien)) {
+        expect(imageEstMasquee(ancien), ancien).toBe(false);
+        continue;
+      }
       expect(imageEstMasquee(ancien), ancien).toBe(imageEstMasquee(nouveau));
     }
   });
@@ -144,19 +157,14 @@ describe("images-fr.xml", () => {
   });
 });
 
-describe("G9-11 : 38 images ajoutées (BILAN-235, §4.1)", () => {
+describe("G9-11 : 26 images ajoutées encore masquées (BILAN-235, §4.1)", () => {
   const AJOUTEES = [
-    "axion-ia-analyse-contrat-clauses-risque-68-pages-2-minutes-ia-banniere",
     "axion-ia-audit-ia-votre-avance-concurrents-benchmark-carre",
     "axion-ia-cas-concret-classement-automatique-documents-carre",
     "axion-ia-cas-concret-veille-concurrentielle-digest-quotidien-alertes-marche-carre",
-    "axion-ia-crm-scoring-contacts-action-automatique-bon-moment-banniere",
     "axion-ia-dirigeant-1to1-15h-liberees-35-efficacite-25-productivite-infographie",
-    "axion-ia-dispatch-interventions-carte-technicien-bon-endroit-ia-banniere",
     "axion-ia-equipe-ia-service-humain-12-personnes-photo-groupe",
     "axion-ia-formation-ia-benefices-premier-jour-formateur-photo-carre",
-    "axion-ia-generation-contenu-6-formats-4-minutes-brief-ia-infographie",
-    "axion-ia-gestion-factures-comptabilite-capture-extraction-validation-ia-banniere",
     "axion-ia-graphique-adoption-ia-72-pourcent-2024-mckinsey-dataviz",
     "axion-ia-graphique-ia-imperatif-performance-fosse-concurrentiel-dataviz",
     "axion-ia-hero-ville-lille-consultant-ia-formation-pme",
@@ -176,14 +184,7 @@ describe("G9-11 : 38 images ajoutées (BILAN-235, §4.1)", () => {
     "axion-ia-hero-ville-villeurbanne-consultant-ia-formation-pme",
     "axion-ia-marches-publics-score-opportunites-dossier-prepare-ia-banniere",
     "axion-ia-methode-intervention-sur-mesure-objectifs-mesurables-banniere",
-    "axion-ia-personnalisation-temps-reel-2847-visiteurs-experience-unique-ia-banniere",
     "axion-ia-photo-atelier-ia-groupe-collaborateurs-ordinateurs-ecrans",
-    "axion-ia-pipeline-lead-ia-zero-intervention-humaine-7-etapes-banniere",
-    "axion-ia-recrutement-ia-8-semaines-a-3-semaines-80-pourcent-automatise-banniere",
-    "axion-ia-tableau-bord-boucherie-zero-invendu-zero-rupture-zero-calcul-carre",
-    "axion-ia-tampon-validation-encre-terracotta-automatisation-documents-banniere",
-    "axion-ia-veille-concurrentielle-847-sources-12-signaux-ia-banniere",
-    "axion-ia-veille-marches-publics-47000-sources-opportunites-ia-banniere",
   ];
   const EXCLUES = [
     "axion-ia-audit-ia-une-journee-mois-gagnes-switch-on-carre",
@@ -196,8 +197,8 @@ describe("G9-11 : 38 images ajoutées (BILAN-235, §4.1)", () => {
     "axion-ia-5-heures-saisie-supprimees-gain-temps-entreprise-ia-banniere",
   ];
 
-  it("38 slugs distincts, tous masqués, aucun motif hors liste", () => {
-    expect(new Set(AJOUTEES).size).toBe(38);
+  it("26 slugs distincts, tous masqués, aucun motif hors liste", () => {
+    expect(new Set(AJOUTEES).size).toBe(26);
     for (const s of AJOUTEES) expect(imageEstMasquee(s), s).toBe(true);
   });
 
@@ -214,7 +215,6 @@ describe("lot 1b : images hors charte", () => {
     .map((l) => l.split(",")[0]!);
 
   it("chaque slug de l'inventaire est masqué avec le motif hors-charte", () => {
-    expect(CSV.length).toBeGreaterThan(0);
     for (const slug of CSV) {
       expect(imageEstMasquee(slug), slug).toBe(true);
       expect(IMAGES_MASQUEES.find((i) => i.slug === slug)?.motif, slug).toBe("hors-charte");
@@ -228,5 +228,64 @@ describe("lot 1b : images hors charte", () => {
         false,
       );
     }
+  });
+});
+
+describe("remise en ligne du 22/12/2026 : 23 images (décision du propriétaire)", () => {
+  const REMISES = [
+    "axion-ia-gestion-stocks-boucherie-zero-rupture-zero-surstock-ia-carre",
+    "axion-ia-cas-concret-traitement-reclamations-clients-ia-rapid-resolution-carre",
+    "axion-ia-cas-concret-reporting-performance-hebdomadaire-automatique-carre",
+    "axion-ia-cas-concret-approvisionnements-fournisseurs-ia-zero-rupture-carre",
+    "axion-ia-audit-ia-analyse-processus-entreprise-consultant-banniere",
+    "axion-ia-audit-ia-evaluation-maturite-digitale-entreprise-banniere",
+    "axion-ia-architecture-groupe-international-consolidation-financiere-rh-banniere",
+    "axion-ia-analyse-contrat-clauses-risque-68-pages-2-minutes-ia-banniere",
+    "axion-ia-cas-concret-gestion-stocks-prevision-commandes-automatiques-carre",
+    "axion-ia-crm-scoring-contacts-action-automatique-bon-moment-banniere",
+    "axion-ia-dispatch-interventions-carte-technicien-bon-endroit-ia-banniere",
+    "axion-ia-generation-contenu-6-formats-4-minutes-brief-ia-infographie",
+    "axion-ia-gestion-factures-comptabilite-capture-extraction-validation-ia-banniere",
+    "axion-ia-personnalisation-temps-reel-2847-visiteurs-experience-unique-ia-banniere",
+    "axion-ia-pipeline-lead-ia-zero-intervention-humaine-7-etapes-banniere",
+    "axion-ia-recrutement-ia-8-semaines-a-3-semaines-80-pourcent-automatise-banniere",
+    "axion-ia-tableau-bord-boucherie-zero-invendu-zero-rupture-zero-calcul-carre",
+    "axion-ia-tampon-validation-encre-terracotta-automatisation-documents-banniere",
+    "axion-ia-veille-concurrentielle-847-sources-12-signaux-ia-banniere",
+    "axion-ia-veille-marches-publics-47000-sources-opportunites-ia-banniere",
+    "axion-ia-reduction-dechets-viande-300-a-47-euros-reassort-ia-carre",
+    "axion-ia-relance-clients-nuit-virement-3200-euros-ia-carre",
+    "axion-ia-reporting-executif-ca-1248000-euros-marge-leads-ia-banniere",
+  ];
+  const CSV_REMISES = readFileSync(
+    "docs/images/inventaire-hors-charte-remises-en-ligne.csv",
+    "utf8",
+  )
+    .trim()
+    .split("\n")
+    .slice(1)
+    .map((l) => l.split(",")[0]!);
+
+  it("23 slugs distincts, aucun masqué, tous indexables", () => {
+    expect(new Set(REMISES).size).toBe(23);
+    for (const slug of REMISES) {
+      expect(imageEstMasquee(slug), slug).toBe(false);
+      expect(isGalleryPageIndexable("fr", { slug, description: LONG }, HORS_VILLE), slug).toBe(
+        true,
+      );
+    }
+  });
+
+  it("les deux images encore en attente restent masquées", () => {
+    expect(imageEstMasquee("axion-ia-boite-mail-liberte-automatisation-emails-ia-affiche")).toBe(
+      true,
+    );
+    expect(
+      imageEstMasquee("axion-ia-marches-publics-score-opportunites-dossier-prepare-ia-banniere"),
+    ).toBe(true);
+  });
+
+  it("les lignes sorties de l'inventaire hors charte ne sont plus masquées", () => {
+    for (const slug of CSV_REMISES) expect(imageEstMasquee(slug), slug).toBe(false);
   });
 });

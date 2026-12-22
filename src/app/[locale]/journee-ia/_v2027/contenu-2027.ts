@@ -261,7 +261,8 @@ export const DEROULE = {
 
 export const AVANT = {
   titre: { avant: "Avant de signer, vous gardez ", accent: "la main" },
-  sceneAlt: "Un artisan prend un appel dans son atelier à l’aube, sa camionnette devant la maison.",
+  sceneAlt:
+    "Un artisan prend un appel dans son atelier à l’aube, sa camionnette garée devant le local à l’enseigne « Atelier ».",
   etapes: [
     { libelle: "Échange gratuit", icone: "j-echange" },
     { libelle: "Devis écrit", icone: "j-devis" },
@@ -310,7 +311,7 @@ export const CONDITIONS = {
 
 export const STRUCTURES = {
   titre: { avant: "Chez vous, du dirigeant seul au grand ", accent: "groupe" },
-  alt: "Six structures côte à côte, de la maison d’artisan à la tour de grand groupe.",
+  alt: "Six structures côte à côte, de la boutique d’artisan à la tour de grand groupe.",
   ligne1: [
     { nom: "Artisan", exemple: "Bons d’intervention." },
     { nom: "TPE · PME", exemple: "Rapports mensuels." },

@@ -86,6 +86,8 @@ export interface PropsArticle2027 {
     hauteur?: number | null;
   } | null;
   readonly jsonLd: ReadonlyArray<Record<string, unknown>>;
+  /** Aperçu de la console (lecture seule) : aucun JSON-LD (fil d'Ariane compris). Absent sur le site. */
+  readonly apercu?: boolean;
   /** Gabarit détecté (drapeau BLOG_GABARITS_V2 allumé seulement) : data-gabarit + pastille. Absent = rendu d'avant. */
   readonly gabarit?: GabaritArticle;
   /** JSON-LD propre au gabarit (HowTo du guide, ItemList du comparatif), ajouté au graphe de la page. */
@@ -220,7 +222,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
         <article {...(p.gabarit ? { "data-gabarit": p.gabarit } : {})}>
           <header className="band a-top" aria-labelledby="hero-heading">
             <div className="in">
-              <FilB items={filNav} />
+              <FilB items={filNav} sansJsonLd={p.apercu === true} />
               <Link className="a-retour" href="/fr/blog" prefetch={false}>
                 <Ico id="i-back" /> Le blog
               </Link>
