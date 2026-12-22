@@ -108,7 +108,7 @@ jobs:
             [[ "$n" =~ ^[0-9]+$ ]] || { echo "Mesure illisible : on laisse passer."; exit 0; }
             lourdes=$((lourdes + n))
           done
-          echo "$taches jobs en file d'attente (seuil $SEUIL) ; $lourdes CI lourdes en cours ou en file (plafond $MAX_CI_LOURDES)."
+          echo "$taches jobs en file d'attente GitHub (seuil $SEUIL) ; $lourdes CI lourdes en cours ou en file (plafond $MAX_CI_LOURDES)."
 
           if [ "$prioritaire" -eq 1 ]; then
             echo "PR prioritaire : jamais freinée."
@@ -133,7 +133,7 @@ jobs:
                  -q '[.[] | select(.body | contains("<!-- garde-file -->"))] | length' 2>/dev/null) || deja=0
           if [ "$deja" = "0" ]; then
             gh pr comment "$PR" -R "$REPO" --body "$marqueur
-          File GitHub chargée : $taches jobs en file d'attente (seuil $SEUIL), $lourdes CI lourdes en cours (plafond $MAX_CI_LOURDES). La CI lourde de cette PR est annulée et la PR porte le label \`attente-file\`, pour ne pas embouteiller les autres. Rien à faire : dès qu'une CI lourde se termine, la plus ancienne PR en attente est relancée toute seule. Pour passer devant, ajouter le label \`prioritaire\`. Garde : .github/workflows/garde-file-pret.yml" || true
+          File GitHub chargée : $taches jobs en file d'attente GitHub (seuil $SEUIL), $lourdes CI lourdes en cours (plafond $MAX_CI_LOURDES). La CI lourde de cette PR est annulée et la PR porte le label \`attente-file\`, pour ne pas embouteiller les autres. Rien à faire : dès qu'une CI lourde se termine, la plus ancienne PR en attente est relancée toute seule. Pour passer devant, ajouter le label \`prioritaire\`. Garde : .github/workflows/garde-file-pret.yml" || true
           fi
           # (iv) Bonus si un jour le droit existe.
           gh pr ready "$PR" --undo -R "$REPO" || true
