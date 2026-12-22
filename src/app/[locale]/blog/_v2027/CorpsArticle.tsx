@@ -12,11 +12,7 @@ import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import type { GabaritArticle } from "@/server/content-gen/blog/gabarits";
 import { LIBELLE_GABARIT_2027 } from "./gabarit-presentation";
 import { EncartSystemeIo } from "@/components/partenaires/EncartSystemeIo";
-import {
-  BarreParrainage,
-  EncartParrainage,
-  FinParrainage,
-} from "@/components/partenaires/EncartsParrainage";
+import { EncartParrainage, FinParrainage } from "@/components/partenaires/EncartsParrainage";
 import { placerEncarts } from "@/lib/partenaires/placement";
 import { parrainageActif } from "@/lib/partenaires/offres-visibles";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -527,7 +523,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
             </>
           }
         />
-        {placement ? <BarreParrainage maintenant={maintenant} /> : null}
+        {/* Barre mobile (BarreParrainage) retirée de cette PR : son recouvrement du pied fait échouer axe (contraste) à 390 et 768 px. À reprendre à part. */}
       </div>
     </CadrePage2027>
   );

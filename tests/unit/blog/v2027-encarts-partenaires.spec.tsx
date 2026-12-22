@@ -117,17 +117,17 @@ afterEach(() => vi.unstubAllEnvs());
 describe.each(GABARITS)("encarts partenaires, gabarit %s", (gabarit) => {
   const sansSysteme = gabarit === "selection" || gabarit === "comparatif";
 
-  it("Systeme.io selon la règle, parrainage en duo, carte de fin et barre mobile", () => {
+  it("Systeme.io selon la règle, parrainage en duo, carte de fin, pas de barre mobile", () => {
     const h = rendre(gabarit);
     expect(n(h, SY)).toBe(sansSysteme ? 0 : 1);
     expect(n(h, FIN)).toBe(1);
-    expect(n(h, BARRE)).toBe(1);
+    expect(n(h, BARRE)).toBe(0); // barre mobile retirée de cette PR (axe, pied de page)
     expect(n(h, FINOM) + n(h, FIN)).toBeGreaterThanOrEqual(1);
     expect(h).toContain("Finom");
     expect(h).toContain("BoursoBank");
     // un seul point d'ancrage « offres-parrainage » : l'encart du milieu OU la carte de fin
     expect(n(h, /id="offres-parrainage"/g)).toBe(1);
-    expect(n(h, /href="#offres-parrainage"/g)).toBe(1);
+    expect(n(h, /href="#offres-parrainage"/g)).toBe(0);
   });
 
   it("jamais dans la colonne collante, et liens sponsorisés balisés", () => {
