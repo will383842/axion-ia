@@ -32,7 +32,7 @@ audits, implementations).
 
 `src/content/galerie/textes-des-images.json` : une entrée par slug public, lue à l'œil sur
 l'image, une ligne par bloc de sens. Affichée par la page `/galerie/[slug]`
-(`src/lib/galerie/texte-image.ts`), avant le champ `embeddedText` de la base ; rien n'est écrit
+(`src/server/image-bank/texte-image.ts`), avant le champ `embeddedText` de la base ; rien n'est écrit
 en base. Ajouter une image à texte = ajouter une entrée (slugs triés).
 
 - Mot pour mot, mais le texte sert à lire : fautes gravées corrigées, nombres au format français,

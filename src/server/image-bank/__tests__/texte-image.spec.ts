@@ -11,7 +11,7 @@ import {
   sansRepetition,
   texteDeLImage,
   type TranscriptionImage,
-} from "@/lib/galerie/texte-image";
+} from "@/server/image-bank/texte-image";
 
 const LISTE: ReadonlyArray<TranscriptionImage> = transcriptions;
 

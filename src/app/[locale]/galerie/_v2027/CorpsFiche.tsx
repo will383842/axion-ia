@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { FinNuit2027, Icone2027, type Picto } from "@/components/pages-2027/ressources/commun";
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { chapeau, enParagraphes } from "@/lib/galerie/paragraphes";
-import type { TexteImage } from "@/lib/galerie/texte-image";
+import type { TexteImage } from "@/server/image-bank/texte-image";
 import { motAccent, texteFini } from "@/lib/galerie/typographie";
 import { SITE_URL } from "@/lib/seo";
 import { dateLongue } from "@/app/[locale]/actualites/_v2027/commun";
