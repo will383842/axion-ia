@@ -228,7 +228,7 @@ export const FICHE_ASNIERES_SUR_SEINE: FicheLocale = {
     },
     {
       q: "Une entreprise de Colombes ou de Gennevilliers peut-elle réserver ?",
-      a: "Oui, la Métropole du Grand Paris compte 130 communes et vous en faites partie si votre siège s’y trouve. L’audit et la formation ont lieu chez vous, devant un groupe de 15 personnes au maximum. Lieu et date se calent pendant le premier échange, gratuit, avant que vous ne décidiez de réserver.",
+      a: "Oui, Colombes et Gennevilliers, voisines d’Asnières-sur-Seine, appartiennent comme elle à la Métropole du Grand Paris, qui compte 130 communes : vous en faites partie si votre siège s’y trouve. L’audit et la formation ont lieu chez vous, devant un groupe de 15 personnes au maximum. Lieu et date se calent pendant le premier échange, gratuit, avant que vous ne décidiez de réserver.",
     },
     {
       q: "Le port de Gennevilliers change-t-il quelque chose pour une entreprise d’Asnières-sur-Seine ?",
