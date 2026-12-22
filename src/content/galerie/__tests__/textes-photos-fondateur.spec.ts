@@ -45,6 +45,14 @@ describe("textes des fiches photos du fondateur", () => {
     if (slug.startsWith("axion-ia-")) expect(faq[1]?.reponse).toMatch(/Elle se passe dans /);
   });
 
+  // La photo montre un porte-documents noir fermé, pas une tablette.
+  it("reunion-dirigeant : un porte-documents, jamais une tablette", () => {
+    const t = TEXTES_PHOTOS_FONDATEUR["axion-ia-williams-jullin-reunion-dirigeant"]!;
+    for (const v of Object.values(t)) expect(v).not.toMatch(/tablette/i);
+    for (const v of [t.metaDescription, t.alt, t.description])
+      expect(v).toContain("porte-documents");
+  });
+
   it("chaque champ est unique d'une photo à l'autre", () => {
     for (const champ of [
       "title",
