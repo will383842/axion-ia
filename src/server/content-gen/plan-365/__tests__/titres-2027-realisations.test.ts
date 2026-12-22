@@ -40,6 +40,6 @@ describe("titres 2027 : réalisations du catalogue", () => {
     );
     expect(sansSituations.map((t) => t.id)).toEqual([]);
     // Ces titres restent exposés au refus `pas_de_matiere` : à vider en leur associant une réalisation.
-    expect(sans.map((t) => t.id).sort()).toEqual(["C492", "C644", "C714"]);
+    expect(sans.map((t) => t.id).sort()).toEqual(["C492", "C714"]);
   });
 });

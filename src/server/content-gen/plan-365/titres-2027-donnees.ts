@@ -2442,6 +2442,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
       "/fr/secteurs/sante_medecine",
     ],
     metaTitre: "Gestion des admissions EHPAD sans lit vide",
+    realisationIds: ["MC-30"],
   },
   {
     n: 112,
