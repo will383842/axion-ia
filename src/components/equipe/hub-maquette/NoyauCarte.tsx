@@ -12,7 +12,8 @@ import type { FichePublique, FormePoint } from "@/lib/equipe";
 import { couleurRoleOuvert } from "@/lib/equipe/role-ouvert";
 import { SIEGE, libelleSiege, positionSiege } from "@/lib/equipe/siege";
 import { MENTION_NOUVEL_ARRIVANT } from "@/lib/equipe/nouvel-arrivant";
-import { RAYON_COURONNE, type Amas, type DonneesCarte } from "../carte-donnees";
+import { decalagesCouronne, rayonCouronne } from "@/components/carte-france/zoom-logique";
+import { type Amas, type DonneesCarte } from "../carte-donnees";
 import { libelleRoleAccorde } from "../libelle-role";
 import { Marque, ROLE_DE, Visage, type RoleCle } from "./roles";
 
@@ -232,7 +233,10 @@ export function Point({
   coteEncart = "d",
   idCarte,
   horsCouronne = false,
+  ecart,
 }: {
+  /** Place dans la couronne de sa ville : décalage en pixels à l'écran (constant, quel que soit le zoom). */
+  ecart?: { x: number; y: number } | undefined;
   /**
    * Personne d'un groupe trop grand pour une couronne (le serveur montre « +N ») : son point est rendu mais
    * invisible à la vue d'ensemble ; le zoom de la carte de référence le fait apparaître à sa vraie place.
@@ -279,6 +283,9 @@ export function Point({
               top: pct(y, HAUTEUR_CARTE),
               ["--i" as string]: rang,
               ["--px" as string]: px.toFixed(2),
+              ...(ecart && (ecart.x || ecart.y)
+                ? { ["--ex" as string]: `${ecart.x}px`, ["--ey" as string]: `${ecart.y}px` }
+                : {}),
             }
       }
     >
@@ -392,6 +399,10 @@ export function PointsMetropole({
             </span>
           );
         }
+        // Couronne d'un groupe : cercle de rayon CONSTANT à l'écran (pixels), le même à la vue d'ensemble et en
+        // zoom ; deux voisines gardent chacune une cible utile de plus de 24 px.
+        const ecarts = multi ? decalagesCouronne(a.personnes.length) : [];
+        const diametre = 2 * rayonCouronne(a.personnes.length) + 44;
         return (
           <span key={a.ancre} style={{ display: "contents" }}>
             {multi ? (
@@ -399,15 +410,15 @@ export function PointsMetropole({
                 <span
                   className="couronne"
                   aria-hidden="true"
-                  style={{
-                    left: cx,
-                    top: cy,
-                    width: pct(2 * (RAYON_COURONNE + 18), LARGEUR_CARTE),
-                  }}
+                  style={{ left: cx, top: cy, width: diametre }}
                 >
                   <b>{a.personnes.length}</b>
                 </span>
-                <span className="lyl" aria-hidden="true" style={{ left: cx, top: cy }}>
+                <span
+                  className="lyl"
+                  aria-hidden="true"
+                  style={{ left: cx, top: cy, ["--dc" as string]: `${diametre / 2}px` }}
+                >
                   <span className="vl">{a.libelle}</span>
                 </span>
                 <a
@@ -420,24 +431,22 @@ export function PointsMetropole({
                 </a>
               </>
             ) : null}
-            {a.personnes.map((f, i) => {
-              const dec = a.decalages?.[i] ?? { x: 0, y: 0 };
-              return (
-                <Point
-                  key={f.slug}
-                  f={f}
-                  amas={a}
-                  x={a.centre.x + dec.x}
-                  y={a.centre.y + dec.y}
-                  rang={rangDe.get(f.slug) ?? 0}
-                  multi={multi}
-                  href={hrefFiche}
-                  miniFiches={miniFiches}
-                  dansEncart={false}
-                  idCarte={idCarte}
-                />
-              );
-            })}
+            {a.personnes.map((f, i) => (
+              <Point
+                key={f.slug}
+                f={f}
+                amas={a}
+                x={a.centre.x}
+                y={a.centre.y}
+                rang={rangDe.get(f.slug) ?? 0}
+                multi={multi}
+                href={hrefFiche}
+                miniFiches={miniFiches}
+                dansEncart={false}
+                idCarte={idCarte}
+                ecart={ecarts[i]}
+              />
+            ))}
           </span>
         );
       })}

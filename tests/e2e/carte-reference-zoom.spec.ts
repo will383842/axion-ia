@@ -116,6 +116,8 @@ for (const ecranTest of [
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
 
+    // Les noms se rangent (sans chevauchement) juste après l'arrivée de l'îlot.
+    await page.waitForTimeout(600);
     const repos = await mesurer(panneau);
     expect(repos.transformation).toBe("none");
     expect(repos.niveau).toBe("1");
