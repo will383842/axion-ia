@@ -40,7 +40,7 @@ import { dateMajHub } from "@/lib/equipe/date-maj-hub";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { pastilleHub } from "@/lib/equipe/accords-hub";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
-import { listFichesProvisoires } from "@/lib/equipe/provisoire-lecture";
+import { generiquesIndexables, listFichesProvisoires } from "@/lib/equipe/provisoire-lecture";
 import { lireHubsIndexables } from "@/lib/equipe/hubs-type-lecture";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import {
@@ -102,7 +102,9 @@ export default async function HubEquipePage({ params }: Props) {
   // Section → hub de son type, seulement quand le type de la base correspond exactement à la catégorie.
   const hubDeSection = (id: string): string | null =>
     hubsType.find((h) => h.type.slug.replaceAll("_", "-") === id)?.hubSlug ?? null;
-  const hub = construireHubEquipe(membres, [], logoPhoto, undefined, provisoires);
+  // L'interrupteur « Pages génériques dans Google » ne touche que l'ItemList JSON-LD, jamais la liste visible.
+  const genIndexables = await generiquesIndexables();
+  const hub = construireHubEquipe(membres, [], logoPhoto, undefined, provisoires, genIndexables);
   const { sections, indexables } = hub;
   // Une seule date, visible ET JSON-LD : la plus récente des fiches listées (repli fixe si aucune).
   // Jamais avant HUB_DATE_MAJ (dernière retouche des textes du hub) : les dates AAAA-MM-JJ se trient en texte.

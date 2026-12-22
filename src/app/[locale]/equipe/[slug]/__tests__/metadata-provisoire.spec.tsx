@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { resoudre } = vi.hoisted(() => ({ resoudre: vi.fn() }));
+const { resoudre, indexables } = vi.hoisted(() => ({ resoudre: vi.fn(), indexables: vi.fn() }));
+vi.mock("@/lib/equipe/provisoire-lecture", () => ({ generiquesIndexables: indexables }));
 vi.mock("@/lib/equipe/collaborateurs", () => ({
   resoudreFicheEquipe: resoudre,
   listPublishedMembers: async () => [],
@@ -51,7 +52,10 @@ const PROVISOIRE = {
   },
 };
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  indexables.mockResolvedValue(true);
+});
 
 describe("generateMetadata : page générique", () => {
   it("index, follow ; canonique sur elle-même ; titre et description propres au prénom et au département ; pas d'image de partage", async () => {
@@ -64,6 +68,14 @@ describe("generateMetadata : page générique", () => {
     expect(String(m.description)).toContain("Marie");
     expect(String(m.description)).not.toMatch(/provisoire|apporteur/i);
     expect(JSON.stringify(m.openGraph ?? {})).not.toMatch(/api\/og\/equipe/);
+  });
+  it("coupe-circuit « Retirer les pages génériques de Google » actionné : noindex, follow ; le reste de la métadonnée est identique", async () => {
+    resoudre.mockResolvedValue(PROVISOIRE);
+    const allume = await generateMetadata({ params: params("marie-isere") });
+    indexables.mockResolvedValue(false);
+    const eteint = await generateMetadata({ params: params("marie-isere") });
+    expect(eteint.robots).toEqual({ index: false, follow: true });
+    expect({ ...eteint, robots: undefined }).toEqual({ ...allume, robots: undefined });
   });
   it("un autre prénom, un autre département : un autre titre et une autre description", async () => {
     resoudre.mockResolvedValue(PROVISOIRE);
