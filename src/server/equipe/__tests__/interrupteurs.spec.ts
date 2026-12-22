@@ -155,9 +155,9 @@ describe("écriture", () => {
   });
 });
 
-it("(10) 47 clés, toutes préfixées equipe.", () => {
+it("(10) 50 clés, toutes préfixées equipe.", () => {
   const v = Object.values(CLES_EQUIPE);
-  expect(v.length).toBe(47);
+  expect(v.length).toBe(50);
   expect(v).toContain("equipe.console_appels");
   expect(v).toContain("equipe.appel_reception");
   expect(v).toContain("equipe.avenant_appel");

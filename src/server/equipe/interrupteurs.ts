@@ -85,6 +85,12 @@ export const CLES_EQUIPE = {
   nouvelArrivant: "equipe.nouvel_arrivant",
   /** Console des demandes : écran « À appeler maintenant » (file des clients à appeler). Éteint par défaut. */
   consoleAppels: "equipe.console_appels",
+  /** Fiche locale par département : la recherche (compte A, sous plafonds). Éteint par défaut. */
+  fichesDepartement: "equipe.fiches_departement",
+  /** Fiche locale par département : l'affichage sur les pages. Éteint par défaut. */
+  fichesDepartementAffichage: "equipe.fiches_departement_affichage",
+  /** Pages génériques : index, plan du site et liste de la page Équipe. Éteint par défaut. */
+  pagesGeneriquesIndexees: "equipe.pages_generiques_indexees",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
@@ -129,11 +135,17 @@ type CleLue = CleEquipe | CleReglageEquipe;
  * contraire : l'écran de la console et la commande du pilote refusent. Éteindre n'est jamais refusé.
  * Aucune valeur déjà posée n'est modifiée par cette règle.
  */
-export const PREREQUIS_ALLUMAGE: Readonly<Partial<Record<CleLue, CleEquipe>>> = {
+export const PREREQUIS_ALLUMAGE: Readonly<
+  Partial<Record<CleLue, CleEquipe | readonly CleEquipe[]>>
+> = {
   [REGLAGES_EQUIPE.examenPagesVision]: CLES_EQUIPE.examenPages,
   [REGLAGES_EQUIPE.examenPagesRelectureEcriture]: CLES_EQUIPE.examenPages,
   [REGLAGES_EQUIPE.photoAutoVision]: CLES_EQUIPE.photoAuto,
   [CLES_EQUIPE.provisoireSurCarte]: CLES_EQUIPE.pageProvisoire,
+  [CLES_EQUIPE.pagesGeneriquesIndexees]: [
+    CLES_EQUIPE.fichesDepartementAffichage,
+    CLES_EQUIPE.pageProvisoire,
+  ],
 };
 
 /**
@@ -146,10 +158,12 @@ export async function refusPrerequisAllumage(
     c,
   ) => lireInterrupteursEquipe(c),
 ): Promise<string | null> {
-  const parent = PREREQUIS_ALLUMAGE[cle];
+  const brut = PREREQUIS_ALLUMAGE[cle];
+  if (!brut) return null;
+  const parents: readonly CleEquipe[] = typeof brut === "string" ? [brut] : brut;
+  const etat = await lire(parents);
+  const parent = parents.find((p) => !etat[p].actif);
   if (!parent) return null;
-  const etat = (await lire([parent]))[parent];
-  if (etat.actif) return null;
   return `Impossible d'allumer ${cle} : ${parent} est éteint. Allumez d'abord ${parent}.`;
 }
 
@@ -398,6 +412,24 @@ export const LIBELLES_INTERRUPTEURS: Record<
   CleEquipe,
   { nom: string; allume: string; eteint: string }
 > = {
+  [CLES_EQUIPE.fichesDepartement]: {
+    nom: "Fiche locale par département : recherche",
+    allume:
+      "à la contresignature, si le département n'a pas de fiche, une recherche sur des sources officielles en crée une (plafonds de dépense obligatoires, compte désigné seulement)",
+    eteint: "aucune recherche, aucun appel payant ; les fiches existantes ne bougent pas",
+  },
+  [CLES_EQUIPE.fichesDepartementAffichage]: {
+    nom: "Fiche locale par département : affichage",
+    allume:
+      "la page du département et les pages des personnes montrent la fiche locale publiée (secteurs, métiers, villes, chiffres sourcés)",
+    eteint: "aucune fiche affichée : pages inchangées",
+  },
+  [CLES_EQUIPE.pagesGeneriquesIndexees]: {
+    nom: "Pages génériques dans Google",
+    allume:
+      "une page générique dont le département a une fiche affichée devient indexable ; elle entre dans le plan du site et dans les listes (demande l'affichage des fiches et la page provisoire)",
+    eteint: "les pages génériques restent hors des moteurs de recherche",
+  },
   [CLES_EQUIPE.nouvelArrivant]: {
     nom: "Mention « Vient de rejoindre Axion-IA.com »",
     allume:
