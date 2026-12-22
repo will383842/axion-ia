@@ -45,7 +45,7 @@ const CLES_PROVISOIRES: readonly string[] = [
   CLES_EQUIPE.pageProvisoire,
   CLES_EQUIPE.provisoireSurCarte,
   CLES_EQUIPE.fichesDepartementAffichage,
-  CLES_EQUIPE.pagesGeneriquesIndexees,
+  CLES_EQUIPE.pagesGeneriquesRetirees,
 ];
 
 /**

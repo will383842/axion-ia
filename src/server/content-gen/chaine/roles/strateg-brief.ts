@@ -51,6 +51,7 @@ import {
   type CompteurCout,
   type LectureJson,
 } from "./commun";
+import { schemaJsonDe } from "./schema-json";
 import {
   FORMATS_OBSERVES,
   GABARITS,
@@ -789,6 +790,7 @@ export async function strategeBrief(
     system: systemComplet,
     user: construireUser(e, sansNotePlan),
     maxTokens: MAX_TOKENS_STRATEG,
+    schemaJson: schemaJsonDe(sortieSchema),
     outils: ["web_search", "web_fetch"],
     maxRecherches: 5,
     maxLectures: 5,
@@ -1022,6 +1024,7 @@ async function redemanderBrief(
         encadrerDonnees("reponse-precedente", texteAvant.slice(0, PAGE_RELANCE_MAX_CARACTERES)),
       ].join("\n\n"),
       maxTokens: MAX_TOKENS_STRATEG,
+      schemaJson: schemaJsonDe(schema),
     });
     return lireJson(reponse.texte, schema, { preparer: normaliserFormeSortie });
   } catch (err) {
@@ -1100,6 +1103,7 @@ async function relancerAngle(
           ),
       ].join("\n\n"),
       maxTokens: MAX_TOKENS_STRATEG,
+      schemaJson: schemaJsonDe(sortieSchema),
     });
   } catch (err) {
     if (estAnnulationJob(err)) throw err;

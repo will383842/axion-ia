@@ -12,25 +12,22 @@ import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { getCatalogue } from "@/server/content-gen/links/internal-link-catalog";
 import { evaluerTexteABlanc, messageRetenue } from "@/server/content-gen/porte-qualite/a-blanc";
 import {
-  empreinteForme,
-  type AnalyseForme,
-} from "@/server/content-gen/porte-qualite/derogation-forme";
-import {
   CLE_CONFIG_PORTE,
   reglagesDepuisConfig,
   reglagesStockesValides,
 } from "@/server/content-gen/porte-qualite/observation";
 
 export type IssuePorteABlanc =
-  | { readonly retenue: false }
   | {
+      readonly retenue: false;
+      /** Défauts de forme notés (« À améliorer (non bloquant) : … ») : ne retiennent jamais. */
+      readonly notesForme?: ReadonlyArray<string>;
+    }
+  | {
+      /** Retenue = FOND seulement (décision unique, C50) : la forme ne retient jamais. */
       readonly retenue: true;
       readonly ids: ReadonlyArray<string>;
       readonly message: string;
-      /** Retenue de forme seule ? (`null` : non jugée : réglages, sortie illisible…). */
-      readonly forme?: AnalyseForme | null;
-      /** Empreinte du texte jugé : l'action la relit sous verrou avant d'écrire le marqueur. */
-      readonly empreinteJugee?: string;
     };
 
 const MESSAGE_INEXPLOITABLE =
@@ -74,7 +71,7 @@ export async function porteABlancPourFiche(reviewId: string): Promise<IssuePorte
       typeof job.inputPayload === "object" && job.inputPayload !== null
         ? (job.inputPayload as Record<string, unknown>)
         : null;
-    const { echecs, inexploitable, forme } = evaluerTexteABlanc({
+    const { echecs, inexploitable, notesForme } = evaluerTexteABlanc({
       contentType: job.contentType,
       sortie: sortie as Record<string, unknown>,
       entreeJob,
@@ -86,13 +83,13 @@ export async function porteABlancPourFiche(reviewId: string): Promise<IssuePorte
     if (inexploitable) {
       return { retenue: true, ids: ["SORTIE_INEXPLOITABLE"], message: MESSAGE_INEXPLOITABLE };
     }
-    if (echecs.length === 0) return OUVERT;
+    if (echecs.length === 0) {
+      return notesForme && notesForme.length > 0 ? { retenue: false, notesForme } : OUVERT;
+    }
     return {
       retenue: true,
       ids: echecs.map((e) => e.id),
       message: `${messageRetenue(echecs)} Rien n'est approuvé.`,
-      forme: forme ?? null,
-      empreinteJugee: empreinteForme(sortie),
     };
   } catch {
     console.warn(JSON.stringify({ event: "porte_a_blanc_erreur", reviewId }));

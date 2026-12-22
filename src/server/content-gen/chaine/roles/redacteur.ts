@@ -36,6 +36,7 @@ import {
   type CompteurCout,
   type Correction,
 } from "./commun";
+import { schemaJsonDe } from "./schema-json";
 import { marquerBlocsHypotheses, nombresDe } from "./nombres";
 import {
   compterMotsContenu,
@@ -457,6 +458,7 @@ export async function redigerArticle(
     system: avecConsignes(PROMPT_REDACTEUR_SYSTEME, e.consignes),
     user: userRedaction(e),
     maxTokens: MAX_TOKENS_REDACTION,
+    schemaJson: schemaJsonDe(sortieSchema),
   });
   const lu = await lireJsonAvecUneCorrection(
     appel,
@@ -590,6 +592,7 @@ export async function reecrireSections(
       encadrerDonnees("autres-corrections", autres),
     ].join("\n\n"),
     maxTokens: toutesVisees ? MAX_TOKENS_REDACTION : MAX_TOKENS_REECRITURE,
+    schemaJson: schemaJsonDe(sortieReecritureSchema),
   });
   const lu = await lireJsonAvecUneCorrection(
     appel,
@@ -656,3 +659,5 @@ export async function reecrireSections(
     ...(gravesAvant.length > 0 ? { gravesAvant } : {}),
   };
 }
+
+export { sortieSchema as schemaSortieRedacteur, sortieReecritureSchema as schemaSortieReecriture };

@@ -71,4 +71,29 @@ describe("IMG-03 : CORP des images de la banque", () => {
     const regles = (await config.headers?.()) as Regle[];
     expect(valeurFinale(regles, "/image-bank/0b7e/image-lg.webp", "cache-control")).toBeUndefined();
   });
+
+  it("une image de /images/ est cross-origin ; pages, API et _next restent inchangés", async () => {
+    const regles = (await config.headers?.()) as Regle[];
+    const c = "cross-origin-resource-policy";
+    for (const f of [
+      "/images/photo.webp",
+      "/images/presse/portrait-fondateur-axion-ia-bureau.webp",
+      "/images/presse/portrait-fondateur-axion-ia-muret-de-pierre-hd.jpg",
+      "/images/apporteurs/supports/miniatures/a.png",
+      "/images/logo.svg",
+      "/images/x.avif",
+    ]) {
+      expect(valeurFinale(regles, f, c)).toBe("cross-origin");
+    }
+    for (const f of [
+      "/fr/a-propos",
+      "/images",
+      "/images/page.html",
+      "/api/images/x.webp",
+      "/_next/static/x.webp",
+    ]) {
+      expect(valeurFinale(regles, f, c)).toBe("same-origin");
+    }
+    expect(valeurFinale(regles, "/images/presse/a.webp", "cache-control")).toBeUndefined();
+  });
 });

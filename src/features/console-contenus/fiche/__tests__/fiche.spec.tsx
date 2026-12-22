@@ -27,11 +27,11 @@ vi.mock("@/features/console-contenus/fiche/fiche.css", () => ({}));
 vi.mock("@/components/article-v2/gabarits/GabaritActualite", () => ({
   GabaritActualite: () => null,
 }));
-vi.mock("@/components/article-v2/ArticleGabarit", () => ({
-  ArticleGabarit: ({ view, html }: { view: { title: string }; html: string | null }) => (
+vi.mock("@/app/[locale]/blog/_v2027/CorpsArticle", () => ({
+  CorpsArticle2027: ({ titre, html }: { titre: string; html: string }) => (
     <div data-gabarit>
-      <h1>{view.title}</h1>
-      <div dangerouslySetInnerHTML={{ __html: html ?? "" }} />
+      <h1>{titre}</h1>
+      <div dangerouslySetInnerHTML={{ __html: html }} />
     </div>
   ),
 }));
@@ -166,11 +166,14 @@ describe("fiche d'un contenu", () => {
     expect(h.match(/<h1/g)).toHaveLength(1);
   });
 
-  it("gabarits éteints : message clair, lien « Voir sur le site », un seul h1", async () => {
+  it("gabarits éteints : l'article est rendu comme la page publique (un seul h1) ; une actualité garde le message", async () => {
     process.env.BLOG_GABARITS_V2 = "false";
     const h = await rendre("a-123", FICHE_A);
-    expect(h).toContain("Aperçu indisponible : les nouveaux gabarits sont éteints");
-    expect(h).toContain('href="/fr/blog/mon-article"');
+    expect(h).toContain("<h1>Mon article</h1>");
     expect(h.match(/<h1/g)).toHaveLength(1);
+    const news = await rendre("a-123", { ...FICHE_A, view: { ...VUE, isNews: true } });
+    expect(news).toContain("Aperçu indisponible : les nouveaux gabarits sont éteints");
+    expect(news).toContain('href="/fr/blog/mon-article"');
+    expect(news.match(/<h1/g)).toHaveLength(1);
   });
 });

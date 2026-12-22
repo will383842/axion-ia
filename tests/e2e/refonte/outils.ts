@@ -62,15 +62,20 @@ export async function axeSansErreur(page: Page): Promise<void> {
 
 /**
  * La feuille v2027 `fragment` (ex. `"journee-ia.css"`, `"/appel.css"`) est présente ET non vide.
- * Depuis VITESSE (feuille-en-ligne.tsx) elle est écrite en `<style data-href="…">` : React peut regrouper plusieurs
- * `href` séparés par des espaces dans un seul `data-href`, d'où la comparaison par jeton. Le repli `<link rel="stylesheet">`
- * (lecture du fichier impossible côté serveur) reste accepté. Faux si rien ne correspond : l'assertion peut échouer.
+ * Elle est écrite dans le HTML (feuille-en-ligne.tsx), sous deux formes :
+ * - feuille de PAGE : `<style data-feuille="/refonte/pages/<cle>.css">`, laissée dans la page (jamais remontée) ;
+ * - socle et nav : `<style data-href="…">` remonté dans `<head>` ; React peut regrouper plusieurs `href` séparés par
+ *   des espaces dans un seul `data-href`, d'où la comparaison par jeton.
+ * Le repli `<link rel="stylesheet">` (lecture du fichier impossible côté serveur) reste accepté.
+ * Faux si rien ne correspond : l'assertion peut échouer.
  */
 export async function feuilleAppliquee(page: Page, fragment: string): Promise<boolean> {
   return page.evaluate((f) => {
-    const enLigne = [...document.querySelectorAll<HTMLStyleElement>("style[data-href]")].some(
+    const enLigne = [
+      ...document.querySelectorAll<HTMLStyleElement>("style[data-feuille], style[data-href]"),
+    ].some(
       (s) =>
-        (s.getAttribute("data-href") ?? "")
+        (s.getAttribute("data-feuille") ?? s.getAttribute("data-href") ?? "")
           .split(/\s+/)
           .some((h) => h !== "" && h.split("?")[0]!.includes(f)) &&
         (s.textContent ?? "").trim().length > 0 &&

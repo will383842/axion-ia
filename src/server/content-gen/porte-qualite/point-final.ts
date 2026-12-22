@@ -18,11 +18,7 @@ import { texteVerifie } from "../plan-365/publication-auto";
 import { factCheckClaudePasse } from "../fact-check/fact-check-claude-drapeau";
 import { derogationReservesValide, resumeDerogation } from "../fact-check/derogation-reserves";
 import { CLE_COUPE_CIRCUIT } from "./coupe-circuit";
-import {
-  analyserFormeSeule,
-  derogationFormeValide,
-  resumeDerogationForme,
-} from "./derogation-forme";
+import { decider } from "./decision-unique";
 import {
   contenuDepuisSortie,
   contexteDepuisEnv,
@@ -94,26 +90,16 @@ export function evaluerB17(e: EntreeB17): ResultatB17 {
 }
 
 /**
- * Dérogation accordée à un contenu validé par un humain (décision du propriétaire, 2026-12-05).
- * Depuis la tolérance des six contrôles jamais écrits (`non-branches.ts`), plus aucun identifiant
- * absent ne produit de motif : cette voie ne sert plus qu'à un verdict sous le seuil de publication
- * SANS motif. La preuve des faits n'est pas demandée à un contenu validé par un humain ; elle l'est à toute
- * publication SANS humain (garde « porte_faits_non_verifies » dans `appliquerPointFinal`).
+ * Issue du point final (C50). `publier` porte les défauts de FORME notés par la décision unique
+ * (`decision-unique.ts`) : ils ne bloquent jamais, le worker les inscrit dans `reviewNotes`.
  */
-export interface DerogationHumaine {
-  readonly par: string;
-  readonly motif: string;
-  /** Critères jamais écrits au registre (`criteresAbsents`) sur lesquels la dérogation porte. */
-  readonly criteresTolerees: ReadonlyArray<string>;
-}
-
 export type IssuePointFinal =
   | { readonly action: "inerte" }
   | {
       readonly action: "publier";
       readonly verdict: VerdictPorte;
-      /** Présent seulement si le verdict n'est PAS « publiable » et qu'un humain a validé. */
-      readonly derogation?: DerogationHumaine;
+      /** « À améliorer (non bloquant) : … » : défauts de forme, jamais bloquants. */
+      readonly notesForme?: ReadonlyArray<string>;
     }
   | { readonly action: "reporter"; readonly raison: string }
   | {
@@ -122,95 +108,15 @@ export type IssuePointFinal =
       readonly code: string;
       readonly raison: string;
       readonly verdict?: VerdictPorte;
+      /** Motifs de FOND lisibles, un par ligne (décision unique). */
+      readonly motifsFond?: ReadonlyArray<string>;
     };
 
-/** Ligne de verdict du point final : celle de l'observation, plus la trace d'une dérogation. */
+/** Ligne de verdict du point final : celle de l'observation, plus la trace d'une décision humaine sur les réserves. */
 export type LigneVerdictPointFinal = LigneVerdictEcrite & {
   readonly decidePar?: string;
   readonly motifDerogation?: string;
 };
-
-export type ResultatDerogation =
-  | { readonly accordee: true; readonly motif: string; readonly criteresTolerees: string[] }
-  | { readonly accordee: false; readonly refus: string };
-
-/**
- * Dérogation pour un contenu VALIDÉ PAR UN HUMAIN. Toutes les conditions, sinon refus :
- *  1. la vérification des faits a réussi (preuve `factCheckClaudePasse` dans la sortie), OU un
- *     super_admin a posé le marqueur « publier malgré les réserves » (`derogationReserves`, décision
- *     du 2026-12-06) : seul cas où la preuve manque, et seulement si la vérification a rendu « avec
- *     réserve » (0 contredite). Le marqueur ne simule jamais la preuve ;
- *  2. aucun critère de la porte n'est en « echec » ;
- *  3. les seuls motifs restants sont des critères JAMAIS ÉCRITS (`criteresAbsents`) : un critère
- *     écrit mais non évalué, des réglages illisibles, une table absente… bloquent toujours ;
- *  4. la note reste au-dessus du seuil de blocage.
- * Fonction pure. Ne s'appelle que sur un verdict qui n'est pas « publiable ».
- */
-export function evaluerDerogationHumaine(
-  verdict: VerdictPorte,
-  sortie: unknown,
-  validePar?: string | null,
-  /** Texte et contexte jugés : permet d'honorer « Publier quand même » (retenue de forme seule). */
-  forme?: { readonly contenu: ContenuPorte; readonly contexte: ContextePorte },
-): ResultatDerogation {
-  const refus = (r: string): ResultatDerogation => ({ accordee: false, refus: r });
-  if (verdict.verdict === "publiable") return refus("verdict déjà publiable : pas de dérogation");
-  const reserves = factCheckClaudePasse(sortie)
-    ? null
-    : derogationReservesValide(sortie, validePar);
-  if (!factCheckClaudePasse(sortie) && !reserves) {
-    return refus("vérification des faits absente ou non réussie");
-  }
-  const echecs = verdict.criteres.filter((c) => c.statut === "echec").map((c) => c.id);
-  // « Publier quand même » : le marqueur est valide (auteur, motif, texte inchangé) ET l'analyse,
-  // REJOUÉE ici sur le texte actuel, dit encore « forme seule » avec des critères que la personne a vus.
-  let formeOk: ReturnType<typeof derogationFormeValide> = null;
-  let criteresForme: ReadonlyArray<string> = [];
-  if (echecs.length > 0) {
-    const marque = forme ? derogationFormeValide(sortie, validePar) : null;
-    const analyse =
-      marque && forme ? analyserFormeSeule(verdict, forme.contenu, forme.contexte) : null;
-    if (
-      !marque ||
-      !analyse ||
-      !analyse.seule ||
-      analyse.criteres.some((c) => !marque.criteres.includes(c))
-    ) {
-      return refus(`critère(s) en échec : ${echecs.join(", ")}`);
-    }
-    formeOk = marque;
-    criteresForme = analyse.criteres;
-  }
-  const absents = new Set(verdict.criteresAbsents);
-  const ecrits = new Set(verdict.criteres.map((c) => c.id));
-  const autres = verdict.motifs.filter(
-    (m) =>
-      !criteresForme.includes(m.id) &&
-      (m.statut !== "non_evalue" || !absents.has(m.id) || ecrits.has(m.id)),
-  );
-  if (autres.length > 0) {
-    return refus(`motif(s) non dérogeables : ${autres.map((m) => m.id).join(", ")}`);
-  }
-  const seuil = (verdict.seuilsFiges as { seuilBloque?: unknown }).seuilBloque;
-  if (typeof seuil !== "number" || !Number.isFinite(seuil) || !Number.isFinite(verdict.note)) {
-    return refus("seuil de blocage ou note illisible");
-  }
-  if (verdict.note < seuil) return refus(`note ${verdict.note} sous le seuil de blocage ${seuil}`);
-  const tolerees = verdict.motifs.map((m) => m.id).filter((id) => !criteresForme.includes(id));
-  return {
-    accordee: true,
-    criteresTolerees: [...criteresForme, ...tolerees],
-    motif:
-      (formeOk
-        ? `${resumeDerogationForme(formeOk)}. Faits vérifiés, retenue de forme seule, note ${verdict.note} ≥ ${seuil}`
-        : reserves
-          ? `${resumeDerogation(reserves)}. Aucun critère en échec, note ${verdict.note} ≥ ${seuil}`
-          : `Validé par un humain, faits vérifiés, aucun critère en échec, note ${verdict.note} ≥ ${seuil}`) +
-      (tolerees.length > 0
-        ? `. Critères jamais écrits au registre : ${tolerees.join(", ")}.`
-        : ". Aucun critère manquant ; note sous le seuil de publication seulement."),
-  };
-}
 
 export interface DepsPointFinal {
   readonly lireConfig: (cle: string) => Promise<unknown>;
@@ -324,39 +230,26 @@ export async function appliquerPointFinal(
     }
     const verdict = evaluerPorte(contenu, contexte);
     const validePar = typeof entree.validePar === "string" ? entree.validePar.trim() : "";
-    const derogation =
-      validePar !== "" && reglagesLisibles && verdict.verdict !== "publiable"
-        ? evaluerDerogationHumaine(verdict, entree.sortie, validePar, { contenu, contexte })
-        : null;
-    const accordee = derogation !== null && derogation.accordee ? derogation : null;
+    // DÉCISION UNIQUE (C50) : seul le FOND retient ; la forme est notée et le contenu passe.
+    const decision = decider(verdict, contenu, contexte);
+    const passe = !decision.bloque;
     // Dérogation « malgré les réserves » : consignée au verdict même quand la porte dit « publiable »
     // (la décision humaine sur des faits non vérifiés doit se lire dans le verdict, jamais s'effacer).
     const reservesPosees =
       validePar !== "" && !factCheckClaudePasse(entree.sortie)
         ? derogationReservesValide(entree.sortie, validePar)
         : null;
-    const motifConsigne =
-      accordee?.motif ?? (reservesPosees ? resumeDerogation(reservesPosees) : null);
+    const motifConsigne = reservesPosees ? resumeDerogation(reservesPosees) : null;
     try {
       const ligne = ligneDepuisVerdict(entree.jobId, contenu, verdict, "reel");
       await deps.ecrireVerdict(
-        accordee
+        reservesPosees && motifConsigne
           ? {
               ...ligne,
-              criteres: {
-                ...ligne.criteres,
-                toleres: verdict.motifs.map((m) => ({ id: m.id, raison: m.raison })),
-              },
               decidePar: validePar.slice(0, 255),
-              motifDerogation: (motifConsigne ?? accordee.motif).slice(0, 600),
+              motifDerogation: motifConsigne.slice(0, 600),
             }
-          : reservesPosees && motifConsigne
-            ? {
-                ...ligne,
-                decidePar: validePar.slice(0, 255),
-                motifDerogation: motifConsigne.slice(0, 600),
-              }
-            : ligne,
+          : ligne,
       );
     } catch (e) {
       // Échec fermé : pas de trace du verdict, pas de publication.
@@ -370,9 +263,7 @@ export async function appliquerPointFinal(
         raison: "Le verdict de la porte n'a pas pu être enregistré : publication refusée.",
       };
     }
-    // Échec fermé : des réglages illisibles ne laissent rien passer. Avant la décision du 2026-12-05,
-    // les six contrôles jamais écrits bloquaient en toute circonstance et couvraient ce cas ; ils ne
-    // bloquent plus, donc la garde est posée ici, explicitement.
+    // Échec fermé : des réglages illisibles ne laissent rien passer.
     if (!reglagesLisibles) {
       return {
         action: "retenir",
@@ -389,7 +280,7 @@ export async function appliquerPointFinal(
     // Le marqueur dit « aucune réserve » : zéro affirmation = rien à vérifier (pas un refus) ; au-delà du
     // plafond de l'extracteur, la vérification par lots doit avoir couvert TOUT le texte (L3).
     if (
-      verdict.verdict === "publiable" &&
+      passe &&
       validePar === "" &&
       (!factCheckClaudePasse(entree.sortie) ||
         !couvertureFaits(entree.sortie, texteVerifie(entree.sortie)).couvert)
@@ -403,32 +294,25 @@ export async function appliquerPointFinal(
         verdict,
       };
     }
-    if (verdict.verdict === "publiable") return { action: "publier", verdict };
-    if (accordee) {
-      deps.journal("porte_point_final_derogation_humaine", {
-        jobId: entree.jobId,
-        par: validePar,
-        criteres: accordee.criteresTolerees,
-      });
-      return {
-        action: "publier",
-        verdict,
-        derogation: {
-          par: validePar,
-          motif: accordee.motif,
-          criteresTolerees: accordee.criteresTolerees,
-        },
-      };
+    if (passe) {
+      if (decision.notesForme.length > 0) {
+        deps.journal("porte_point_final_forme_notee", {
+          jobId: entree.jobId,
+          notes: decision.notesForme.length,
+        });
+      }
+      return { action: "publier", verdict, notesForme: decision.notesForme };
     }
-    const ids = verdict.motifs.map((m) => m.id).join(",");
+    const ids = decision.criteresFond.join(",");
     return {
       action: "retenir",
-      code: `porte_${verdict.verdict}:${ids}`.slice(0, 200),
-      raison: verdict.motifs
-        .map((m) => `${m.id} : ${m.raison}`)
-        .join(" ; ")
-        .slice(0, 600),
+      code: `porte_${verdict.verdict === "publiable" ? "bloque" : verdict.verdict}:${ids}`.slice(
+        0,
+        200,
+      ),
+      raison: decision.motifsFond.join(" ; ").slice(0, 600),
       verdict,
+      motifsFond: decision.motifsFond,
     };
   } catch (e) {
     deps.journal("porte_point_final_erreur", {

@@ -126,6 +126,77 @@ describe("accueil v2027 : structure et SEO", () => {
     expect(texteVisible(h1[0]?.[0] ?? "")).toMatch(/l’IA\s+au travail/);
   });
 
+  it("premier écran : le H1 commence par le gain (rentabilité, charges), quatre gains sans chiffre, un seul bouton d'appel", async () => {
+    const html = await rendu();
+    const hero = html.slice(
+      html.indexOf('aria-labelledby="hero-heading"'),
+      html.indexOf('id="offre"'),
+    );
+    const h1 = texteVisible(/<h1[\s>][\s\S]*?<\/h1>/.exec(hero)?.[0] ?? "").replace(/\s+/g, " ");
+    expect(h1).toMatch(/Plus de rentabilité ?, moins de charges\./);
+    expect(h1.indexOf("rentabilité")).toBeLessThan(h1.indexOf("IA"));
+    const gains = [...hero.matchAll(/<li class="hg[^"]*"[\s\S]*?<\/li>/g)].map((m) =>
+      texteVisible(m[0]),
+    );
+    expect(gains).toHaveLength(4);
+    for (const g of gains) expect(g, g).not.toMatch(/\d/);
+    expect(hero.match(/class="btn-p /g)).toHaveLength(1);
+    expect(hero).toContain('href="/fr/journee-ia"');
+  });
+
+  it("les six prestations sont dans la grille bento, la Journée IA en tête avec son prix", async () => {
+    const html = await rendu();
+    const bento = html.slice(html.indexOf('class="bento"'), html.indexOf('id="bras-droit"'));
+    expect(bento.match(/<li class="pc/g)).toHaveLength(6);
+    expect(bento.indexOf("pc ved")).toBeLessThan(bento.indexOf("pc pc-audit"));
+    const { formatTierPrice, JOURNEE_IA_TIER } = await import("@/content/pricing");
+    expect(bento).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr"));
+  });
+
+  it("l'audit IA approfondi est une offre à part : sa carte, son lien, le gain puis « sur devis, après un échange »", async () => {
+    const html = await rendu();
+    const bento = html.slice(html.indexOf('class="bento"'), html.indexOf('id="bras-droit"'));
+    const cartes = [...bento.matchAll(/<li class="pc[\s\S]*?<\/li>/g)].map((m) => m[0]);
+    const audit = cartes.filter((c) => c.includes('href="/fr/audit"'));
+    expect(audit).toHaveLength(1);
+    expect(audit[0]).toContain('class="pc pc-audit"');
+    const t = texteVisible(audit[0] ?? "").replace(/\s+/g, " ");
+    expect(t).toContain("Audit IA approfondi");
+    // le gain d'abord, puis la ligne de prix
+    const gain = t.indexOf("gagne de la marge et du temps");
+    const devis = t.indexOf("Sur devis, après un échange");
+    expect(gain).toBeGreaterThan(-1);
+    expect(devis).toBeGreaterThan(gain);
+    // ni montant, ni durée, ni nombre de pages, ni délai : aucun chiffre dans la carte
+    expect(t).not.toMatch(/\d|€|jours?\b|heures?\b|semaines?\b|pages?\b|rapport/i);
+    // l'audit n'est pas la Journée IA ; remboursement et déduction ne concernent que la Journée IA
+    expect(t).not.toMatch(/journée|rembours|dédu/i);
+    for (const c of cartes.filter((x) => !x.includes('href="/fr/journee-ia"'))) {
+      expect(texteVisible(c)).not.toMatch(/rembours|dédu/i);
+    }
+  });
+
+  it("chaque offre de l'écran se lit comme vendue seule : un lien propre par carte, aucun renvoi à une autre offre", async () => {
+    const html = await rendu();
+    const ecran = html.slice(html.indexOf('id="offre"'), html.indexOf('id="bras-droit"'));
+    expect(texteVisible(ecran)).toContain("Chaque offre se prend seule");
+    const cartes = [...ecran.matchAll(/<li class="pc[\s\S]*?<\/li>/g)].map((m) => m[0]);
+    const liens = cartes.map((c) => /<a [^>]*href="([^"]+)"/.exec(c)?.[1]);
+    expect(new Set(liens).size).toBe(cartes.length);
+    for (const c of cartes) {
+      const t = texteVisible(c);
+      // aucune carte ne présente son offre comme la suite d'une autre
+      expect(t, t).not.toMatch(
+        /\b(?:après|à la suite de|en complément de|inclus dans) la Journée/i,
+      );
+      if (!c.includes('href="/fr/journee-ia"')) expect(t, t).not.toMatch(/Journée IA/);
+    }
+    // mots écartés par le positionnement du 22/12 sur cet écran
+    const t = texteVisible(ecran);
+    expect(t).not.toMatch(/\bETI\b|grands groupes|AI Act|Diagnostic IA|garanti|\boffert/i);
+    expect(t).not.toMatch(/Axion-IA(?!\.com)/);
+  });
+
   it("dix H2 dans le HTML initial (FICHE-SEO N9 + le bloc Bras droit IA)", async () => {
     const html = await rendu();
     expect((html.match(/<h2[\s>]/g) ?? []).length).toBe(10);

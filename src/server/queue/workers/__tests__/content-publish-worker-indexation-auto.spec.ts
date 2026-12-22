@@ -142,7 +142,13 @@ const POLITIQUE_LIBRE = {
   // C44 lot 2 (R7) : interrupteur du blog coupé, ces tests figent la voie « politique libre » d’avant.
   publicationAutoBlog: false,
 };
-const publiable = { verdict: "publiable", motifs: [], criteres: [{ id: "B01", statut: "ok" }] };
+const publiable = {
+  verdict: "publiable",
+  note: 100,
+  seuilsFiges: { seuilBloque: 70, seuilPublication: 85 },
+  motifs: [],
+  criteres: [{ id: "B01", statut: "ok" }],
+};
 const ENV_VERIF: Record<string, string> = {
   CONTENT_GEN_FACTCHECK_CLAUDE: "true",
   CONTENT_GEN_BLOG_CLAUDE: "true",
