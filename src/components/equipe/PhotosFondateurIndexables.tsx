@@ -45,16 +45,20 @@ export function LiensFichesFondateur({ titre = "Photos de Williams Jullin dans l
         {LIENS_FICHES_FONDATEUR.map((l) => (
           <li key={l.href}>
             <Link href={l.href} prefetch={false} className="flex flex-col gap-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={l.vignette}
-                width={l.largeur}
-                height={l.hauteur}
-                alt={l.alt}
-                loading="lazy"
-                decoding="async"
-                className="h-auto w-full rounded-lg"
-              />
+              {/* Vignette seulement si le fichier est dans le dépôt : la banque d'images (`/image-bank/…`)
+                  n'existe pas en CI, où une vignette absente donnerait un 404 sur la page. */}
+              {l.vignette.startsWith("/images/") ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={l.vignette}
+                  width={l.largeur}
+                  height={l.hauteur}
+                  alt={l.alt}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-auto w-full rounded-lg"
+                />
+              ) : null}
               <span className="text-sm underline">{l.libelle}</span>
             </Link>
           </li>
