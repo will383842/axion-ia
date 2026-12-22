@@ -186,13 +186,57 @@ describe("ordre de résolution de /equipe/[slug]", () => {
     });
   });
 
-  it("ancienne adresse d'une page provisoire éteinte ou invisible : aucune redirection (rien dévoilé)", async () => {
+  it("ancienne adresse d'une page provisoire éteinte ou invisible : `retire`, la nouvelle adresse n'est pas dévoilée", async () => {
     teamMember.findFirst
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce({ slug: "marie-isere" });
+      .mockResolvedValueOnce({ slug: "marie-isere" })
+      .mockResolvedValueOnce({ id: "m1" });
     authorProfile.findUnique.mockResolvedValue(null);
-    expect(await resoudreFicheEquipe("marie-grenoble")).toBeNull();
+    expect(await resoudreFicheEquipe("marie-grenoble")).toEqual({ type: "retire" });
+  });
+
+  describe("adresse déjà en ligne, sans empreinte (fiche encore en base)", () => {
+    // Base simulée : une seule fiche, filtrée par le `where` réellement envoyé (dernière lecture seulement).
+    const ligneEnBase = (ligne: Record<string, unknown>) => {
+      authorProfile.findUnique.mockResolvedValue(null);
+      teamMember.findFirst.mockImplementation(
+        async (q: { where: { AND?: Array<{ OR: Array<Record<string, unknown>> }> } }) => {
+          if (!q.where.AND) return null;
+          const [adresse, enLigne] = q.where.AND;
+          const parAdresse = adresse!.OR.some((c) =>
+            "slug" in c
+              ? c["slug"] === ligne["slug"]
+              : ((ligne["previousSlugs"] as string[]) ?? []).includes(
+                  (c["previousSlugs"] as { has: string }).has,
+                ),
+          );
+          const dejaVue = enLigne!.OR.some((c) => ligne[Object.keys(c)[0]!] != null);
+          return parAdresse && dejaVue ? { id: "m1" } : null;
+        },
+      );
+    };
+
+    it.each([
+      ["page provisoire éteinte sans retrait", { provisoireEnLigneAt: new Date() }],
+      ["page provisoire retirée (date remise à zéro)", { provisoireGabarit: "provisoire-v1" }],
+      ["fiche publiée puis retirée", { publishedAt: new Date() }],
+    ])("%s → retire", async (_cas, ligne) => {
+      ligneEnBase({ slug: "marie-isere", ...ligne });
+      expect(await resoudreFicheEquipe("marie-isere")).toEqual({ type: "retire" });
+    });
+
+    it("ancienne adresse d'une fiche retirée → retire", async () => {
+      ligneEnBase({ slug: "marie-isere", previousSlugs: ["marie-lyon"], publishedAt: new Date() });
+      expect(await resoudreFicheEquipe("marie-lyon")).toEqual({ type: "retire" });
+    });
+
+    it("brouillon jamais mis en ligne, ou autre adresse → null (404)", async () => {
+      ligneEnBase({ slug: "marie-isere", status: "a_valider" });
+      expect(await resoudreFicheEquipe("marie-isere")).toBeNull();
+      ligneEnBase({ slug: "marie-isere", publishedAt: new Date() });
+      expect(await resoudreFicheEquipe("marie-inconnue")).toBeNull();
+    });
   });
 
   it("empreinte présente (page retirée ou effacée) → retire, après l'AuthorProfile", async () => {

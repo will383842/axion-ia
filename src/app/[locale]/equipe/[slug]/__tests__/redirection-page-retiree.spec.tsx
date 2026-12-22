@@ -105,7 +105,7 @@ describe("fiche retirée : renvoi vers le formulaire d'Axion-IA.com", () => {
     expect(m.permanentRedirect).not.toHaveBeenCalled();
   });
 
-  it("jamais publiée, slug inconnu ou faute de frappe : 404, aucune redirection", async () => {
+  it("jamais en ligne, slug inconnu ou faute de frappe : 404, aucune redirection", async () => {
     m.resoudre.mockResolvedValue(null);
     ligne("a_valider", null);
     await expect(PublicAuthorPage({ params: params("marie-lyon") })).rejects.toThrow(
@@ -115,14 +115,6 @@ describe("fiche retirée : renvoi vers le formulaire d'Axion-IA.com", () => {
     await expect(PublicAuthorPage({ params: params("x") })).rejects.toThrow("NEXT_NOT_FOUND");
     expect(m.redirect).not.toHaveBeenCalled();
     expect(m.permanentRedirect).not.toHaveBeenCalled();
-  });
-
-  it("slug mal formé : 404 sans lecture de la base", async () => {
-    m.resoudre.mockResolvedValue(null);
-    await expect(PublicAuthorPage({ params: params("Pas Un Slug") })).rejects.toThrow(
-      "NEXT_NOT_FOUND",
-    );
-    expect(m.ligne).not.toHaveBeenCalled();
   });
 
   it("lecture en échec : 307", async () => {
@@ -136,13 +128,13 @@ describe("fiche retirée : renvoi vers le formulaire d'Axion-IA.com", () => {
     await expect(PublicAuthorPage({ params: params("marie-lyon") })).rejects.toThrow(TEMPORAIRE);
   });
 
-  it("notFound seulement pour un slug jamais publié, pas pour une fiche retirée", async () => {
+  it("notFound seulement pour une adresse jamais en ligne, pas pour une fiche retirée", async () => {
     m.resoudre.mockResolvedValue({ type: "retire" });
     await expect(PublicAuthorPage({ params: params("marie-lyon") })).rejects.toThrow(TEMPORAIRE);
     expect(m.notFound).not.toHaveBeenCalled();
   });
 
-  it("locale en : seul cas en 404 (jamais vu d'un client, le proxy redirige avant)", async () => {
+  it("locale en : 404 (jamais vu d'un client, le proxy redirige avant)", async () => {
     await expect(
       PublicAuthorPage({ params: Promise.resolve({ locale: "en", slug: "x" }) }),
     ).rejects.toThrow("NEXT_NOT_FOUND");

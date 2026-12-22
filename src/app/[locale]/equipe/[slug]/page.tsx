@@ -15,7 +15,8 @@
  *    d'une fiche et réciproquement (`console/types`). Éteint : rien ne change.
  *  - sinon, ordre de résolution (`resoudreFicheEquipe`) : `TeamMember` publié (gabarit
  *    `<ProfilCollaborateur>`, prénom seul, consentements respectés), puis `AuthorProfile`
- *    actif (ex. Manon, persona éditoriale IA, gabarit minimal historique). Sinon 404.
+ *    actif (ex. Manon, persona éditoriale IA, gabarit minimal historique). Sinon : adresse déjà en ligne un jour → 307 vers
+ *    le formulaire ; jamais en ligne → 404.
  *
  * Anti-doorway HCU 2024 : la page n'agrège pas de listes — chaque slug = page
  * dédiée avec contenu unique.
@@ -496,9 +497,9 @@ export default async function PublicAuthorPage({ params }: Props) {
 
   const resolu = await resoudreFicheEquipe(slug);
   if (resolu?.type === "deplace") permanentRedirect(`/fr/equipe/${resolu.slug}`);
-  // Slug jamais publié (inconnu, faute de frappe) : 404, sans quoi chaque nom inventé deviendrait une adresse redirigée.
+  // Adresse jamais en ligne (inconnue, faute de frappe, brouillon) : 404, sans quoi chaque nom inventé deviendrait une adresse redirigée.
   if (!resolu) notFound();
-  // Adresse d'une fiche déjà publiée puis retirée : 307 vers le formulaire d'Axion-IA.com, code unique quel que soit le motif.
+  // Adresse qui a été en ligne (fiche publiée ou page provisoire), retirée ou éteinte : 307 vers le formulaire d'Axion-IA.com, code unique quel que soit le motif.
   if (resolu.type === "retire") return allerAuRepli();
 
   // ── Collaborateur publié en base ───────────────────────────────────────

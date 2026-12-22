@@ -35,7 +35,7 @@ import { cheminsMediasFiche } from "@/lib/equipe/chemins-publics";
 import { cheminsHubDuMembre } from "@/lib/equipe/hubs-type-lecture";
 import { accordPourPhoto } from "@/lib/equipe/photo-adresse";
 import { jetonDeUrl } from "../photo-variantes";
-import { noterRedirection } from "@/lib/equipe/redirections";
+import { aEteEnLigne, noterRedirection } from "@/lib/equipe/redirections";
 import { viderBrouillon } from "@/features/apporteurs-reseau/page-equipe-brouillon-vidage";
 import { ficheAEteSignalee, signalerRetraitAuxMoteurs } from "@/lib/equipe/signaler-retrait";
 import { idSchema } from "@/lib/equipe/console/schemas";
@@ -258,8 +258,8 @@ export async function retirerParLien(entree: EntreeRetrait): Promise<ResultatRet
           details: { portee },
         },
       });
-      // D9 : l'adresse d'une page publiée au moins une fois n'est jamais redonnée (empreinte seule).
-      if (m.publishedAt !== null) await noterRedirection(tx, m.slug, "retrait");
+      // D9 : l'adresse d'une page déjà en ligne (publiée ou provisoire) n'est jamais redonnée (empreinte seule).
+      if (aEteEnLigne(m)) await noterRedirection(tx, m.slug, "retrait");
       return true;
     });
     if (!ok) return { ok: false, motif: "neutre" };
@@ -360,7 +360,7 @@ export async function retirerUnConsentement(entree: {
           details: { consentement: entree.consentement },
         },
       });
-      if (entree.consentement === "total" && m.publishedAt !== null) {
+      if (entree.consentement === "total" && aEteEnLigne(m)) {
         await noterRedirection(tx, m.slug, "retrait");
       }
       return true;
@@ -482,7 +482,7 @@ export async function effacerDefinitivement(entree: {
       // D9 : seule l'empreinte de l'adresse survit à l'effacement (jamais le slug).
       // Une page provisoire n'a jamais de `publishedAt` mais a été publique (adresse partagée, QR) : son adresse ne
       // doit pas être redonnée à une autre personne, les liens déjà partagés la montreraient.
-      if (m.publishedAt !== null || m.provisoireEnLigneAt !== null) {
+      if (aEteEnLigne(m)) {
         await noterRedirection(tx, m.slug, "effacement");
       }
       // L'accord éventuel de la page provisoire tombe avec la fiche : sans cela, le filet quotidien

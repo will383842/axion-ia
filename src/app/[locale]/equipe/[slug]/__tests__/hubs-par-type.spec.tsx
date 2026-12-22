@@ -156,7 +156,7 @@ describe("page d'un hub par type", () => {
     );
   });
 
-  it("interrupteur éteint ou hub absent (lecteur `null`) : résolution d'avant → slug jamais publié, 404", async () => {
+  it("interrupteur éteint ou hub absent (lecteur `null`) : résolution d'avant → adresse jamais en ligne, 404", async () => {
     await expect(Page({ params: params("mise-en-relation") })).rejects.toThrow("NEXT_NOT_FOUND");
     expect(m.fiche).toHaveBeenCalledWith("mise-en-relation");
   });

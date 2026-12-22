@@ -567,6 +567,23 @@ describe("D10 : changement de ville d'une page en ligne", () => {
     );
   });
 
+  it("page provisoire en ligne dont l'adresse est changée : l'ancienne adresse reste liée à la fiche", async () => {
+    m.city.findUnique.mockResolvedValue(LYON);
+    const saisie = marie({ citySlug: "lyon", slug: "marie-nouvelle" });
+    const provisoire = { publishedAt: null, status: "a_valider" };
+    m.tm.findUnique.mockResolvedValue(enLigne({ ...provisoire, provisoireEnLigneAt: new Date() }));
+    expect((await modifierCollaborateur(ID, saisie, VERSION)).ok).toBe(true);
+    expect(m.tm.updateMany.mock.calls[0]![0].data).toMatchObject({
+      slug: "marie-nouvelle",
+      previousSlugs: { push: "marie-lyon" },
+    });
+    // Jamais en ligne : rien à garder.
+    m.tm.updateMany.mockClear();
+    m.tm.findUnique.mockResolvedValue(enLigne(provisoire));
+    expect((await modifierCollaborateur(ID, saisie, VERSION)).ok).toBe(true);
+    expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toBeUndefined();
+  });
+
   it("même ville : l'adresse ne change pas", async () => {
     m.tm.findUnique.mockResolvedValue(enLigne());
     m.city.findUnique.mockResolvedValue(LYON);
@@ -969,6 +986,18 @@ describe("publier / dépublier", () => {
     // B3 : le retrait passe par signalerRetraitAuxMoteurs (indépendant de l'interrupteur), plus par signalerFicheAuxMoteurs.
     expect(m.signalerRetrait).toHaveBeenCalledWith("julie", expect.any(Array));
     expect(m.signaler).not.toHaveBeenCalled();
+  });
+
+  it("D9 : page provisoire mise en ligne → empreinte notée", async () => {
+    m.tm.findUnique.mockResolvedValue({
+      id: ID,
+      slug: "julie",
+      status: "publie",
+      publishedAt: null,
+      provisoireEnLigneAt: new Date("2026-12-10"),
+    });
+    await depublierCollaborateur(ID);
+    expect(m.red.createMany).toHaveBeenCalledTimes(1);
   });
 
   it("D9 : fiche jamais publiée ou retrait refusé → aucune empreinte", async () => {

@@ -537,6 +537,25 @@ describe("D9 : l'adresse retirée n'est jamais redonnée (empreinte, jamais le s
     expect(m.signaler).not.toHaveBeenCalled();
   });
 
+  it("page provisoire mise en ligne : empreinte notée, par le lien comme par la console", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      fiche({ publishedAt: null, provisoireEnLigneAt: new Date("2026-12-10T10:00:00Z") }),
+    );
+    await retirerParLien(entree());
+    expect(empreintes()).toHaveLength(1);
+    m.red.createMany.mockClear();
+    await retirerUnConsentement({ memberId: ID, consentement: "total", acteur: "adm" });
+    expect(empreintes()).toHaveLength(1);
+  });
+
+  it("effacement d'une page provisoire déjà retirée (date remise à zéro) : empreinte notée", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      fiche({ publishedAt: null, provisoireEnLigneAt: null, provisoireGabarit: "provisoire-v1" }),
+    );
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(empreintes()).toHaveLength(1);
+  });
+
   it("fiche jamais publiée : aucune empreinte", async () => {
     m.tm.findUnique.mockResolvedValue(fiche({ publishedAt: null }));
     await retirerParLien(entree());

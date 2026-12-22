@@ -16,7 +16,7 @@ import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { prisma } from "@/lib/prisma";
 import { TEAM_CONSENT_VERSION_COURANTE } from "@/lib/equipe/donnees";
 import { racineSlugPage } from "@/lib/equipe/regles";
-import { estSlugRedirige, noterRedirection } from "@/lib/equipe/redirections";
+import { aEteEnLigne, estSlugRedirige, noterRedirection } from "@/lib/equipe/redirections";
 import { slugEstUnHub } from "@/server/equipe/types/slugs-hubs";
 import { categorieEquipeValide } from "@/server/equipe/types/categories-ouvertes";
 import {
@@ -601,7 +601,10 @@ export async function modifierCollaborateur(
         where: { id: actuel.id, status: actuel.status, updatedAt: actuel.updatedAt },
         data: {
           slug,
-          ...(changementAdresse ? { previousSlugs: { push: actuel.slug } } : {}),
+          // Page provisoire déjà en ligne : son ancienne adresse reste liée à la fiche (jamais de 404).
+          ...(changementAdresse || (slug !== actuel.slug && aEteEnLigne(actuel))
+            ? { previousSlugs: { push: actuel.slug } }
+            : {}),
           category: v.category,
           firstName: v.firstName,
           organizationName: v.organizationName,
@@ -802,6 +805,8 @@ export async function depublierCollaborateur(
         slug: true,
         status: true,
         publishedAt: true,
+        provisoireEnLigneAt: true,
+        provisoireGabarit: true,
         citySlug: true,
         departmentCode: true,
         afficherVille: true,
@@ -818,7 +823,7 @@ export async function depublierCollaborateur(
     await tx.teamMemberEvent.create({
       data: { memberId: m.id, action: "depublication", actor: admin.userId },
     });
-    if (m.publishedAt !== null) await noterRedirection(tx, m.slug, "retrait");
+    if (aEteEnLigne(m)) await noterRedirection(tx, m.slug, "retrait");
     aRevalider = m.slug;
     extras = cheminsZoneCollaborateur(m);
     return { ok: true as const, slug: m.slug };

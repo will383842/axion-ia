@@ -205,7 +205,8 @@ function lireAuteur(slug: string) {
 /**
  * Ordre de résolution de `/equipe/[slug]` : (1) « williams » STATIQUE (jamais la base) ;
  * (2) `TeamMember` publié ; (2 bis) ancienne adresse d'un membre publié (`deplace`) ; (3) `AuthorProfile`
- * actif (Manon) ; (4) adresse d'une page retirée ou effacée (`retire`, par empreinte) ; sinon null (404).
+ * actif (Manon) ; (4) adresse qui a déjà été en ligne mais n'est plus servie (`retire` : empreinte d'une page
+ * retirée ou effacée, ou fiche encore en base) ; sinon null : jamais en ligne (404).
  */
 export async function resoudreFicheEquipe(slug: string): Promise<FicheEquipeResolue> {
   if (slug === SLUG_DIRIGEANT_PRINCIPAL) return { type: "williams" };
@@ -238,7 +239,34 @@ export async function resoudreFicheEquipe(slug: string): Promise<FicheEquipeReso
   const profil = await lireAuteur(slug);
   if (profil && profil.isActive) return { type: "auteur", profil };
   if (await estSlugRedirige(prisma, slug)) return { type: "retire" };
+  if (await adresseDejaEnLigne(slug)) return { type: "retire" };
   return null;
+}
+
+/**
+ * Filet de l'empreinte : la fiche existe encore et son adresse (actuelle ou ancienne) a été en ligne, sans être
+ * servie aujourd'hui (page provisoire éteinte, accord retiré, préavis, retrait antérieur à l'empreinte, effacement
+ * demandé). Mêmes critères que `aEteEnLigne`. Un brouillon jamais mis en ligne n'y répond pas.
+ */
+function adresseDejaEnLigne(slug: string): Promise<boolean> {
+  return ouVide<boolean>(false, async () => {
+    const l = await prisma.teamMember.findFirst({
+      where: {
+        AND: [
+          { OR: [{ slug }, { previousSlugs: { has: slug } }] },
+          {
+            OR: [
+              { publishedAt: { not: null } },
+              { provisoireEnLigneAt: { not: null } },
+              { provisoireGabarit: { not: null } },
+            ],
+          },
+        ],
+      },
+      select: { id: true },
+    });
+    return Boolean(l);
+  });
 }
 
 /**
