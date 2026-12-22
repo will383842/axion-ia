@@ -162,8 +162,11 @@ export class ImageSeoService {
     image: ImageAsset,
     translation: ImageAssetTranslation,
     lang: ImageBankLocale,
+    /** Adresse canonique d'une image jumelle ; absente = la fiche elle-même. */
+    canonicalUrl?: string,
   ): Record<string, unknown> {
     const pageUrl = pageUrlFor(this.config.siteUrl, lang, translation.slug);
+    const urlDeclaree = canonicalUrl ?? pageUrl;
     // D3 — l'URL déclarée porte l'empreinte de contenu (`?v=…`), exactement
     // comme le `<img>` de la page détail et le sitemap images : une seule URL.
     const contentUrl = versionedImageUrl(this.config.siteUrl, image.filePath, image);
@@ -184,7 +187,7 @@ export class ImageSeoService {
       "@type": "ImageObject",
       "@id": `${pageUrl}#image`,
       contentUrl,
-      url: pageUrl,
+      url: urlDeclaree,
       name: titreAffiche(translation.title, image),
       alternateName: translation.alt,
       caption: translation.caption ?? translation.title,
@@ -206,7 +209,7 @@ export class ImageSeoService {
       ...proprietesLicence({
         image: { ...image, slug: translation.slug, slugCanonique: image.slug },
         locale: lang,
-        pageUrl,
+        pageUrl: urlDeclaree,
         organizationId: this.config.organizationId,
       }),
       // Pas de `speakable` ici : la propriété n'existe pas sur ImageObject
@@ -443,6 +446,7 @@ export function buildImageObjectJsonLd(args: {
   locale: ImageBankLocale;
   cdnUrl: string;
   pageUrl: string;
+  canonicalUrl?: string;
 }): ImageObjectJsonLd {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
   const service = new ImageSeoService({
@@ -450,5 +454,10 @@ export function buildImageObjectJsonLd(args: {
     siteName: "Axion-IA.com",
     organizationId: `${siteUrl}/#organization`,
   });
-  return service.generateImageObjectJsonLd(args.image, args.translation, args.locale);
+  return service.generateImageObjectJsonLd(
+    args.image,
+    args.translation,
+    args.locale,
+    args.canonicalUrl,
+  );
 }

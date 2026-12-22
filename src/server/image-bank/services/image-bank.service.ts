@@ -31,7 +31,8 @@ import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { SANS_IMAGES_MASQUEES, SLUGS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
 import { groupeDeProximite } from "@/content/galerie/classement";
-import { principaleDe, sansJumelles } from "@/content/galerie/images-jumelles";
+import { sansJumelles } from "@/content/galerie/images-jumelles";
+import { lirePrincipaleJumelle } from "../principale-jumelle";
 import { genrePhotoFondateur, LICENCE_TOUS_DROITS_RESERVES } from "../droits-reserves";
 
 export interface CreateImageInput {
@@ -199,8 +200,9 @@ export class ImageBankService {
     revalidateTag(CACHE_TAGS.galleryByLang(lang), "default");
     revalidateTag(CACHE_TAGS.sitemap, "default");
 
-    // Image jumelle : sa canonique est une autre page, rien à annoncer ni à contrôler.
-    if (lang === "fr" && principaleDe(tr.slug)) return tr;
+    // Image jumelle dont la principale est en ligne : sa canonique est une autre page, rien à
+    // annoncer ni à contrôler. Sans principale en ligne, elle est annoncée comme une autre.
+    if (lang === "fr" && (await lirePrincipaleJumelle(tr.slug))) return tr;
 
     // IndexNow — ping Bing/Yandex immédiatement après publication.
     // Fail silencieux : IndexNow down ne doit jamais bloquer une publication.

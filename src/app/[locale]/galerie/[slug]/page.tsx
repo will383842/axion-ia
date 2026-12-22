@@ -32,7 +32,8 @@ import {
   imageShowsFounder,
   resolveCreditHolder,
 } from "@/server/image-bank/services/image-seo.service";
-import { isGalleryPageIndexable, slugCanoniqueJumelle } from "@/server/image-bank/indexabilite";
+import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
+import { lirePrincipaleJumelle } from "@/server/image-bank/principale-jumelle";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { cleanImageTitle } from "@/server/image-bank/utils/title";
 import { avecTextesFondateur, faqFicheFondateur } from "@/content/galerie/textes-photos-fondateur";
@@ -101,22 +102,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // Canonical FR (toujours) — EN désactivé, FR seul indexable.
   const frSlug = locale === "fr" ? tr.slug : otherSlug;
   // Image jumelle (`images-jumelles.ts`) : la canonique est la fiche principale, si elle est en ligne.
-  const principale = await slugCanoniqueJumelle(frSlug, (slugLu) =>
-    prisma.imageAssetTranslation.findFirst({
-      where: {
-        slug: slugLu,
-        languageCode: "fr",
-        isPublished: true,
-        image: { isActive: true, deletedAt: null, publishedAt: { not: null } },
-      },
-      select: {
-        slug: true,
-        description: true,
-        aiSummary: true,
-        image: { select: { module: true, targetCity: true, geoPlacename: true } },
-      },
-    }),
-  );
+  const principale = await lirePrincipaleJumelle(frSlug);
   const frHreflang = `${siteUrl}/fr/galerie/${principale ?? frSlug}`;
 
   // OG image: slug-based → public image, UUID-based → CDN og variant
@@ -249,6 +235,9 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   const cdnUrl = process.env.IMAGE_BANK_CDN_URL ?? siteUrl;
   const segment = locale === "fr" ? "galerie" : "gallery";
   const pageUrl = `${siteUrl}/${locale}/${segment}/${tr.slug}`;
+  // Image jumelle : les données structurées déclarent la même adresse que la canonique.
+  const principale = locale === "fr" ? await lirePrincipaleJumelle(tr.slug) : null;
+  const canonicalUrl = principale ? `${siteUrl}/fr/galerie/${principale}` : pageUrl;
   const downloadSegment = locale === "fr" ? "telecharger" : "download";
 
   // G9-6 — fil JSON-LD = fil visible (même module, mêmes libellés).
@@ -260,6 +249,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     locale,
     cdnUrl,
     pageUrl,
+    canonicalUrl,
     breadcrumb: [
       { name: locale === "fr" ? "Accueil" : "Home", url: `${siteUrl}/${locale}` },
       {
@@ -274,7 +264,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             },
           ]
         : []),
-      { name: cleanImageTitle(tr.title), url: pageUrl },
+      { name: cleanImageTitle(tr.title), url: canonicalUrl },
     ],
   });
 
@@ -486,6 +476,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
       <CorpsFicheGalerie2027
         titre={pageTitle}
         slug={tr.slug}
+        slugCanonique={principale}
         alt={tr.alt ?? tr.title ?? ""}
         bref={tr.aiSummary ?? null}
         legende={tr.caption ?? null}

@@ -44,6 +44,11 @@ export type ImageDetailGraphArgs = {
   locale: "fr" | "en";
   cdnUrl: string;
   pageUrl: string;
+  /**
+   * Adresse canonique si elle diffère de `pageUrl` (image jumelle) : portée par les `url`. Les `@id`
+   * restent ceux de CETTE page : un même `@id` ne doit pas porter deux noms ni deux fichiers.
+   */
+  canonicalUrl?: string;
   breadcrumb: { name: string; url: string }[];
   // Wikidata Q-id (optionnel, cf. inputs-will-required B7)
   wikidataQid?: string;
@@ -150,6 +155,7 @@ function buildWebSite(args: { inLanguage: string }): SchemaOrgNode {
 
 function buildWebPage(args: {
   pageUrl: string;
+  canonicalUrl: string;
   pageName: string;
   pageDescription: string;
   inLanguage: string;
@@ -161,7 +167,7 @@ function buildWebPage(args: {
   return {
     "@type": "WebPage",
     "@id": `${args.pageUrl}#webpage`,
-    url: args.pageUrl,
+    url: args.canonicalUrl,
     name: args.pageName,
     description: args.pageDescription,
     isPartOf: { "@id": WEBSITE_ID },
@@ -241,12 +247,14 @@ export function buildImageDetailGraph(args: ImageDetailGraphArgs): {
 } {
   const inLanguage = args.locale === "fr" ? "fr-FR" : "en-US";
 
+  const canonicalUrl = args.canonicalUrl ?? args.pageUrl;
   const imageObject = buildImageObjectJsonLd({
     image: args.image,
     translation: args.translation,
     locale: args.locale,
     cdnUrl: args.cdnUrl,
     pageUrl: args.pageUrl,
+    ...(args.canonicalUrl ? { canonicalUrl: args.canonicalUrl } : {}),
   });
 
   // Un @id = un seul sens : le nœud Organization du graphe porte le nom ;
@@ -265,6 +273,7 @@ export function buildImageDetailGraph(args: ImageDetailGraphArgs): {
     buildWebSite({ inLanguage }),
     buildWebPage({
       pageUrl: args.pageUrl,
+      canonicalUrl,
       pageName: titreAffiche(
         args.translation.metaTitle ?? args.translation.title ?? "",
         args.image,
