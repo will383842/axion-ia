@@ -81,7 +81,7 @@ export const METZ_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise messine et chiffre le retour sur investissement Ã  12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre de Metz aux ETI industrielles de Trémery et aux directions IA des sièges bancaires de l'Eurométropole.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise messine et chiffre le retour sur investissement Ã  12-24 mois. Un audit IA sur devis, ouvert aux TPE du centre de Metz, aux PME industrielles et de services de l'Eurométropole, aux associations et aux collectivités.",
         whyHere: [
           "Metz est un pôle d'intervention clé pour Axion-IA.com en Grand Est : le tissu B2B Eurométropole génère une demande croissante d'audits IA opérationnels.",
           "Tissu sectoriel dense : industrie automobile et matériaux (Stellantis Trémery, Materalia), banque/finance (BPCE, Caisse d'Épargne Grand Est), IT/numérique (Technopôle, BLIIIDA), services publics (préfecture Moselle, Université de Lorraine).",
@@ -120,13 +120,13 @@ export const METZ_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants et cabinets messins jusqu'Ã  une dizaine de collaborateurs — centre-ville, ÃŽle du Saulcy, Pontiffroy.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Pour PME numériques du Technopôle, cabinets du Quartier de l'Amphithéâtre et entreprises de quelques dizaines Ã  250 collaborateurs de l'Eurométropole.",
           },
@@ -146,11 +146,11 @@ export const METZ_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com Ã  Metz ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme dès le brief de cadrage initial.",
+            a: "Nous regardons votre activité et comptons les processus à étudier. Un sous-traitant automobile, une agence bancaire et un commerce du centre arriveront logiquement à des réponses différentes. La durée est fixée avec vous dès le brief de cadrage initial, avant de commencer, et vous pouvez ajuster le périmètre.",
           },
           {
             q: "Quel ROI puis-je attendre pour une ETI industrielle de l'Eurométropole ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié Ã  12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables (rapports qualité, suivi production, qualification appels d'offres, lecture factures). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Seule l'étude de vos processus permet de le dire. Rapports qualité, suivi de production, qualification d'appels d'offres, lecture de factures : pour chaque tâche à automatiser, le livrable donne une estimation du gain et une place dans l'ordre des priorités. Il s'appuie sur votre situation, non sur une promesse générale.",
           },
           {
             q: "Mes données industrielles ou bancaires restent-elles confidentielles ?",
@@ -173,7 +173,7 @@ export const METZ_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus Ã  la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Metz business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Metz micro-businesses to large automotive and banking mid-caps across the Eurométropole.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Metz business and quantifies the 12-24 month return on investment. An AI audit on quote, open to Metz micro-businesses, industrial and services SMEs across the Eurométropole, associations and local authorities.",
         whyHere: [
           "Metz is a key Axion-IA.com engagement hub in Grand Est: the Eurométropole B2B ecosystem generates growing operational AI audit demand.",
           "Metz B2B fabric over-represented in our cases: automotive and materials industry (Stellantis Trémery, Materalia), banking/finance (BPCE, Caisse d'Épargne Grand Est), IT/digital (Technopôle startups, BLIIIDA), public services and higher education.",
@@ -212,13 +212,13 @@ export const METZ_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Metz freelancers and practices up to about ten staff — city centre, ÃŽle du Saulcy, Pontiffroy.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for digital SMEs on the Technopôle, tertiary firms in the Quartier de l'Amphithéâtre and businesses from a few dozen to 250 staff.",
           },
@@ -238,11 +238,11 @@ export const METZ_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Metz?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "We look at your activity and count the processes to study. An automotive sub-contractor, a bank branch and a city-centre shop will naturally arrive at different answers. The duration is set with you at the framing brief, before starting, and you can adjust the scope.",
           },
           {
             q: "What ROI can I expect for an Eurométropole industrial mid-cap?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows (quality reports, production tracking, tender qualification, supplier invoice reading).",
+            a: "Only studying your processes can tell. Quality reports, production tracking, tender qualification, supplier invoice reading: for each task to automate, the deliverable gives an estimate of the gain and a place in the order of priorities. It rests on your situation, not on a general promise.",
           },
           {
             q: "Does my industrial or banking data stay confidential?",

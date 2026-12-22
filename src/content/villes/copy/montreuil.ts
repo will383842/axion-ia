@@ -107,7 +107,7 @@ export const MONTREUIL_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation montreuilloise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des studios indépendants et agences numériques du Bas-Montreuil aux grandes directions financières et IT de Montreuil.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation montreuilloise et chiffre le retour sur investissement à 12-24 mois. L'audit se fait sur devis, à la mesure de votre structure : studios indépendants et agences numériques du Bas-Montreuil, commerces, associations de l'économie sociale, collectivités.",
         whyHere: [
           "Montreuil concentre un tissu B2B sectorisé exceptionnel pour sa taille : numérique (Ubisoft, Capgemini), finance (AFD, BNP Paribas Personal Finance), conseil IT et ESS — tous secteurs pour lesquels l'IA opérationnelle génère un ROI mesurable rapide.",
           "Le Bas-Montreuil est notre zone d'intervention principale en Seine-Saint-Denis : nos consultants connaissent les contraintes des équipes créatives (jeu vidéo, médias), des directions IT et des back-offices financiers présents dans ce quartier.",
@@ -146,13 +146,13 @@ export const MONTREUIL_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, studios créatifs, agences et petites structures du Bas-Montreuil jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME numériques, agences digitales, cabinets de conseil et entreprises de services de quelques dizaines à 250 collaborateurs implantées à Montreuil.",
           },
@@ -172,11 +172,11 @@ export const MONTREUIL_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Montreuil ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Il n'y a pas de durée standard. Elle varie avec votre métier et le nombre de processus à étudier : un studio de jeu vidéo et une association de l'économie sociale ne partent pas du même point. Nous la décidons avec vous pendant le brief de cadrage initial, avant tout démarrage.",
           },
           {
             q: "Quel ROI puis-je attendre pour une grande direction IT ou financière à Montreuil ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables : reporting, traitement de dossiers, qualification de données, rédaction de documents réglementaires. Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Aucun gain n'est annoncé avant l'analyse. Pour le reporting, le traitement de dossiers, la qualification de données ou la rédaction de documents réglementaires, le livrable indique ce qui peut être automatisé, le gain estimé tâche par tâche et ce qu'il vaut mieux traiter en premier dans votre organisation.",
           },
           {
             q: "Mes données financières ou métier restent-elles confidentielles ?",
@@ -199,7 +199,7 @@ export const MONTREUIL_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Montreuil organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from independent Bas-Montreuil studios to large financial and IT leadership teams.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Montreuil organisation and quantifies the 12-24 month return on investment. The audit is quoted to fit your structure: independent studios and digital agencies in Bas-Montreuil, shops, social-economy associations, local authorities.",
         whyHere: [
           "Montreuil packs an exceptional sectorised B2B fabric for its size: digital (Ubisoft, Capgemini), finance (AFD, BNP Paribas Personal Finance), IT consulting and social economy — all sectors where operational AI delivers measurable ROI fast.",
           "Bas-Montreuil is our primary intervention zone in Seine-Saint-Denis: our consultants are familiar with the constraints of creative teams (gaming, media), IT departments and financial back-offices present in this district.",
@@ -238,13 +238,13 @@ export const MONTREUIL_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Bas-Montreuil freelancers, creative studios, agencies and small structures up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for digital SMEs, web agencies, consulting firms and service companies from a few dozen to 250 staff in Montreuil.",
           },
@@ -264,11 +264,11 @@ export const MONTREUIL_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Montreuil?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "There is no standard duration. It varies with your trade and the number of processes to study: a video game studio and a social-economy association do not start from the same place. We decide it with you during the initial framing brief, before anything begins.",
           },
           {
             q: "What ROI can I expect for a large IT or financial department in Montreuil?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows: reporting, case processing, data qualification, regulatory document drafting. The deliverable details exact figures for your case.",
+            a: "No gain is announced before the analysis. For reporting, case processing, data qualification or the drafting of regulatory documents, the deliverable states what can be automated, the estimated gain task by task and what is best tackled first in your organisation.",
           },
           {
             q: "Does my financial or business data stay confidential?",
