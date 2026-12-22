@@ -237,7 +237,7 @@
 }
 .p27 .lb-fiches {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-1);
   margin: 0;
   padding: 0;
@@ -345,6 +345,15 @@
   .p27 .lb-fiche--mairie {
     grid-column: 1 / 4;
     grid-row: 2;
+  }
+}
+
+/* 320 px : les deux colonnes gardent leur largeur, le libellé se réduit */
+@media (max-width: 359px) {
+  .p27 .lb-fiche {
+    padding: 0.75rem;
+    font-size: 1.0625rem;
+    hyphens: auto;
   }
 }
 
