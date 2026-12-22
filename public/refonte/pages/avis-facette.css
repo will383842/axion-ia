@@ -23,12 +23,12 @@
   display: grid;
   place-items: center;
   align-content: center;
-  width: 92px;
-  height: 92px;
+  width: 98px;
+  height: 98px;
   border-radius: 50%;
   background: var(--color-mocha);
   color: var(--color-mocha-fg);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 800;
   line-height: 1.1;
   text-align: center;
@@ -79,7 +79,7 @@
   border-radius: 12px;
   background: var(--color-paper);
   color: var(--color-terracotta-deep);
-  font-size: clamp(0.8125rem, 3.4vw, 1.25rem);
+  font-size: clamp(0.875rem, 3.4vw, 1.25rem);
   white-space: normal;
   box-shadow: var(--shadow-card);
 }
@@ -93,7 +93,7 @@
   border-radius: 12px;
   background: var(--color-paper);
   color: var(--color-terracotta-deep);
-  font-size: clamp(0.75rem, 3vw, 1.0625rem);
+  font-size: clamp(0.875rem, 3vw, 1.0625rem);
   white-space: normal;
   display: -webkit-box;
   -webkit-line-clamp: 3;
