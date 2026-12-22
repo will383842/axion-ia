@@ -17,13 +17,17 @@ import {
 const AUJOURDHUI = new Date("2026-12-20T12:00:00Z");
 const finom = OFFRES_PARRAINAGE[0];
 const bourso = OFFRES_PARRAINAGE[1];
-const boursoAvecLien: OffrePartenaire = { ...bourso, lien: "https://exemple.test/bourso" };
+const boursoAvecLien: OffrePartenaire = bourso;
 
 describe("offres de parrainage", () => {
-  it("lien BoursoBank vide : solo, Finom seul, aucun total", () => {
-    expect(modeParrainage()).toBe("solo");
-    expect(offresVisibles().map((o) => o.id)).toEqual(["finom"]);
-    expect(totalPrimes(offresVisibles(), AUJOURDHUI)).toBeNull();
+  it("deux liens présents : duo, Finom puis BoursoBank, total de 430", () => {
+    expect(modeParrainage()).toBe("duo");
+    expect(offresVisibles().map((o) => o.id)).toEqual(["finom", "boursobank"]);
+    expect(totalPrimes(offresVisibles(), AUJOURDHUI)).toBe(430);
+  });
+
+  it("lien BoursoBank : celui de Will, rel posé par le composant", () => {
+    expect(bourso.lien).toBe("https://bour.so/p/z5r0az5HVtX");
   });
 
   it("deux liens : duo, total de 430", () => {
