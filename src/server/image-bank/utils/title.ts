@@ -33,11 +33,13 @@ const MARQUE_ENTIERE = /\s(?:\||—|–|-|·)\sAxion-IA\.com$/;
  */
 const FONDATEUR = /\bWilliams Jullin\b/;
 
-/** Vrai si la marque finale est voulue : photo du fondateur, nom entier, titre qui tient sans coupe. */
-function marqueVoulue(titre: string): boolean {
-  return (
-    titre.length <= IMAGE_TITLE_MAX_LENGTH && FONDATEUR.test(titre) && MARQUE_ENTIERE.test(titre)
-  );
+/**
+ * Vrai si la marque finale est voulue : nom ENTIER, sur un logo ou sur une photo du fondateur dont le titre tient
+ * sans coupe. L'enrichissement termine chaque titre méta par « | Axion-IA », logos compris : ce reste est retiré.
+ */
+function marqueVoulue(titre: string, logo: boolean): boolean {
+  if (!MARQUE_ENTIERE.test(titre)) return false;
+  return logo || (titre.length <= IMAGE_TITLE_MAX_LENGTH && FONDATEUR.test(titre));
 }
 
 /** Mot de liaison ou signe qui ne peut pas terminer un titre coupé. */
@@ -97,10 +99,9 @@ export function cleanImageTitle(titre: string, options: { logo?: boolean } = {})
   // Règle unique (audit 22/12/2026, lot 8) : pas de marque dans le titre d'une image,
   // sauf quand elle fait partie du sujet : les logos, et les photos du fondateur.
   const net = normaliser(titre);
-  const sansSuffixe =
-    options.logo || marqueVoulue(net)
-      ? net
-      : net.replace(BRAND_SUFFIX, "").replace(BRAND_SUFFIX_TRONQUE, "").trim();
+  const sansSuffixe = marqueVoulue(net, options.logo ?? false)
+    ? net
+    : net.replace(BRAND_SUFFIX, "").replace(BRAND_SUFFIX_TRONQUE, "").trim();
   const mots = retirerDoublons(sansSuffixe.split(" ").filter(Boolean));
   let resultat = mots.join(" ");
 
