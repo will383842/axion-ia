@@ -63,6 +63,16 @@ describe("schéma JSON de chaque rôle : accepté par l'API", () => {
   });
 });
 
+describe("budget d'unions : schémas réels", () => {
+  it.each(Object.entries(ROLES_JSON))("%s : moins de 16 unions, type tableau compté", (_n, z0) => {
+    expect(complexiteSchemaJson(schemaJsonDe(z0)).unions).toBeLessThan(16);
+  });
+  it("le comptage voit les type tableau et anyOf", () => {
+    const s = { type: "object", properties: { a: { type: ["string", "null"] }, b: { anyOf: [] } } };
+    expect(complexiteSchemaJson(s).unions).toBe(2);
+  });
+});
+
 describe("les listes fermées deviennent impossibles à rater", () => {
   it("chercheur : source, intention et profil sont des enum (un mot français attendu ne sort plus en anglais)", () => {
     const s = schemaJsonDe(schemaSortieChercheur) as J;
@@ -124,7 +134,7 @@ describe("conversion zod → schéma JSON", () => {
         a: { type: "string" },
         n: { type: "integer" },
         l: { type: "array", items: { type: "string" } },
-        o: { type: ["string", "null"] },
+        o: { type: "string" },
         r: { type: ["number", "null"] },
         e: { type: "string", enum: ["x", "y"] },
         u: { anyOf: [{ type: "integer" }, { type: "string", enum: ["g", "h"] }] },
@@ -150,7 +160,7 @@ describe("conversion zod → schéma JSON", () => {
     const s = schemaJsonDe(z.object(champs).strict()) as J;
     const c = complexiteSchemaJson(s);
     expect(c.optionnels).toBe(MAX_OPTIONNELS);
-    expect(c.unions).toBe(0);
+    expect(c.unions).toBe(6); // les 6 requis nullables (type tableau compté)
     expect(s.required).toEqual(["c29", "c28", "c27", "c26", "c25", "c24"]);
   });
 
@@ -166,11 +176,11 @@ describe("conversion zod → schéma JSON", () => {
       })
       .strict();
     const p = (schemaJsonDe(zod) as J).properties as J;
-    expect(p.a).toEqual({ type: ["string", "null"] }); // facultatif ET null admis
+    expect(p.a).toEqual({ type: "string" }); // facultatif : absent suffit, pas d'union de plus
     expect((schemaJsonDe(zod) as J).required).not.toContain("a");
     expect(p.e).toEqual({ type: ["string", "null"], enum: ["x", "y", null] });
     expect((p.t as J).items).toEqual({ type: ["string", "null"] });
-    expect((p.o as J).anyOf).toContainEqual({ type: "null" });
+    expect((p.o as J).type).toBe("object"); // facultatif : sans null
     expect(JSON.stringify(p.u)).toContain('"null"');
     expect((p.v as J).anyOf).toContainEqual({ type: ["integer", "null"] });
   });

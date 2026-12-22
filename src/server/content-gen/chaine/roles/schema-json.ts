@@ -181,9 +181,14 @@ function objet(s: ZodTypeAny): SchemaJson {
   const requis: string[] = [];
   for (const [cle, champ] of Object.entries(forme(s))) {
     const a = analyser(champ);
-    // Un champ nullable (même `nullable().optional()`) autorise `null` dans le schéma envoyé.
+    // Champ facultatif : schéma SANS null (un champ absent suffit, zod l'accepte) : chaque `null`
+    // ajouté serait une union de plus au budget de 16 de l'API. `null` n'est émis que pour un champ
+    // requis nullable (les éléments de tableau et options d'union passent par `avecNull`).
+    if (a.facultatif) {
+      proprietes[cle] = a.schema;
+      continue;
+    }
     proprietes[cle] = avecNull(a);
-    if (a.facultatif) continue;
     requis.push(cle);
   }
   return {
@@ -205,7 +210,7 @@ export function complexiteSchemaJson(schema: unknown): { optionnels: number; uni
     }
     if (n === null || typeof n !== "object") return;
     const o = n as Record<string, unknown>;
-    if (estChamp && Array.isArray(o["anyOf"])) unions++;
+    if (estChamp && (Array.isArray(o["anyOf"]) || Array.isArray(o["type"]))) unions++;
     if (o["type"] === "object" && o["properties"] && typeof o["properties"] === "object") {
       const requis = new Set((o["required"] as string[] | undefined) ?? []);
       for (const [cle, v] of Object.entries(o["properties"] as Record<string, unknown>)) {

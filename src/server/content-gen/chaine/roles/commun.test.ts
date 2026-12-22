@@ -339,4 +339,18 @@ describe("C27quater : troncature propre, stop_reason", () => {
     expect(r.ok).toBe(false);
     expect(formaterDiagnostic(r.diagnostic!)).toContain("max_tokens (réponse TRONQUÉE");
   });
+
+  it("C37b : un appel 2 déjà mis en forme et coupé par max_tokens ne relance pas la relance courte", async () => {
+    const appel = vi.fn<AppelModele>(async () => ({ texte: '{"a": 1}', coutUsd: 0 }));
+    const r = await lireJsonAvecUneCorrection(
+      appel,
+      new CompteurCout(),
+      "redacteur",
+      { texte: '{"a": 1', coutUsd: 0, arret: "max_tokens", dejaMisEnForme: true },
+      z.object({ a: z.number() }),
+      9000,
+    );
+    expect(r.ok).toBe(false);
+    expect(appel).not.toHaveBeenCalled();
+  });
 });
