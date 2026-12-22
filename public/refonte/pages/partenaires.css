@@ -32,7 +32,7 @@
 .pa-encart{margin:var(--s-6) 0;padding:20px;border-radius:24px;background:var(--color-terracotta-soft);display:grid;gap:14px;scroll-margin-top:calc(var(--hdh,72px) + 16px)}
 .pa-fin{position:relative;margin:var(--s-8) 6px var(--s-6);padding:30px 22px 22px;border-radius:32px;background:var(--color-pep-safran);color:var(--color-ink);rotate:-1.5deg;display:grid;gap:12px}
 .pa-fin .pa-t{font-size:clamp(1.75rem,1.2rem + 2vw,2.5rem);line-height:1;max-width:13ch}
-.pa-fin .acc{color:var(--color-terracotta-deep)}
+.pa-fin .acc,.p27 .bgp .pa-fin .acc{color:var(--color-terracotta-deep)}
 .pa-fin>p.pa-l{margin:0;font:600 1rem/1.45 var(--f);max-width:44ch}
 .pa-fin>.pa-mini{color:var(--color-ink)}
 .pa-cachet{position:absolute;right:14px;top:-40px;width:104px;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;background:#b0174a;color:#fff;font:800 .8125rem/1.1 var(--f);border:3px solid var(--color-bg);rotate:12deg}

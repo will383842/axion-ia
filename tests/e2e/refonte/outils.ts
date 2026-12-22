@@ -190,6 +190,8 @@ export interface OptionsForme {
   exclure?: string;
   /** Sélecteur d'éléments hors du seul contrôle « hors de l'écran » (carrousels à défilement voulu dont le conteneur déborde lui-même). */
   exclureDebord?: string;
+  /** Sélecteur d'éléments hors du seul contrôle de taille de texte (dérogation écrite : encarts partenaires, `.pa-mini` en 0,75 rem). */
+  exclureTaille?: string;
 }
 
 export interface DefautsForme {
@@ -210,7 +212,7 @@ export interface DefautsForme {
  */
 export async function mesurerForme(page: Page, options: OptionsForme = {}): Promise<DefautsForme> {
   return page.evaluate(
-    ({ racineSel, exclure, exclureDebord }) => {
+    ({ racineSel, exclure, exclureDebord, exclureTaille }) => {
       const minimum = window.innerWidth < 768 ? 16 : 14; // même règle que `tailleMinimaleTexte`
       const racine = document.querySelector(racineSel) ?? document.body;
       const hors = (e: Element) =>
@@ -235,6 +237,7 @@ export async function mesurerForme(page: Page, options: OptionsForme = {}): Prom
         const el = n.parentElement;
         const t = (n.textContent ?? "").replace(/[\s\u00a0\u202f]+/g, " ").trim();
         if (!el || t === "" || hors(el) || !visible(el)) continue;
+        if (exclureTaille !== "" && el.closest(exclureTaille)) continue;
         const px = parseFloat(getComputedStyle(el).fontSize);
         if (px < minimum - 0.01) petits.push(`${decrire(el)} ${px}px « ${t.slice(0, 30)} »`);
       }
@@ -299,6 +302,7 @@ export async function mesurerForme(page: Page, options: OptionsForme = {}): Prom
       racineSel: options.racine ?? ".p27",
       exclure: options.exclure ?? "",
       exclureDebord: options.exclureDebord ?? "",
+      exclureTaille: options.exclureTaille ?? "",
     },
   );
 }
