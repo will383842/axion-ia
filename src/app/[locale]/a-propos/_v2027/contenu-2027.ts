@@ -113,10 +113,10 @@ export const DIRIGE = {
   alt: `Portrait de ${FOUNDER.fullName}, fondateur d’Axion-IA.com`,
 } as const;
 
-// ── L'IA prépare, vous validez ──────────────────────────────────────────────────────────────────────────────────────
+// ── La méthode : vous validez ──────────────────────────────────────────────────────────────────────────────────────
 
 export const METHODE = {
-  titre: { avant: "L’IA prépare, ", accent: "vous validez" },
+  titre: { avant: "L’IA prépare le travail, ", accent: "vous le validez" },
   schema: ["Votre tâche", "L’IA prépare", "Vous validez"],
   phrase: "Une personne de votre équipe valide toujours.",
   pastilles: ["Chez vous", "Un rapport chiffré", "Site hébergé en Europe"],

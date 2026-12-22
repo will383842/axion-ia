@@ -143,7 +143,7 @@ export function CorpsHub2027() {
 
         <section className="band sable" id="taches" aria-labelledby="t-t">
           <div className="in">
-            <H2 id="t-t" avant="L’IA prépare, vous " accent="validez" />
+            <H2 id="t-t" avant="L’IA prépare le travail, vous le " accent="validez" />
             <ul className="sc-tk q4 sc-car" aria-label="Exemples de tâches par secteur">
               {HUB.exemples.map((e, k) => {
                 const s = secteurParSlug(e.slug);
