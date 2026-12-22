@@ -1,0 +1,407 @@
+/*
+ * /fr/apporteur-affaires/commissions v2027 : « la grille sous clé ». Feuille servie comme FICHIER STATIQUE, liée
+ * seulement quand le nouveau corps est rendu. Tout est sous `.p27`. Aucun hex, aucun rgb : jetons de globals.css.
+ * Conçue sans maquette (accord de Will du 22/12/2026), sur la charte et la tenue de /fr/devenir-commercial-ia.
+ */
+.p27 .acm-hero {
+  position: relative;
+  overflow: clip;
+  padding-block: var(--s-4) var(--s-6);
+  background:
+    radial-gradient(
+      circle at 92% 8%,
+      color-mix(in srgb, var(--color-pep-peche) 75%, transparent),
+      transparent 52%
+    ),
+    var(--color-bg);
+}
+.p27 .acm-g {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .acm-t {
+  min-width: 0;
+}
+.p27 .acm-kick {
+  display: inline-block;
+  margin: 0 0 var(--s-2);
+  padding: 0.45rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-size: var(--fs-small);
+  font-weight: 800;
+}
+.p27 .acm-hero .p27-h--1 {
+  max-width: 13ch;
+  margin-bottom: var(--s-2);
+  font-size: clamp(2.25rem, 1.2rem + 4.6vw, 4.5rem);
+  letter-spacing: -0.045em;
+}
+.p27 .acm-hero .p27-acc {
+  color: var(--color-terracotta);
+}
+.p27 .acm-lead {
+  max-width: 46ch;
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .acm-actions {
+  display: flex;
+  margin-top: var(--s-3);
+}
+.p27 .acm-actions .p27-btn {
+  width: 100%;
+  text-align: center;
+  transition: transform 0.2s ease;
+}
+
+/* Le registre masqué */
+.p27 .acm-registre {
+  position: relative;
+  width: min(100%, 520px);
+  margin-inline: auto;
+  padding: 0 14px 22px 0;
+}
+.p27 .acm-plaque {
+  position: absolute;
+  inset: 18px 0 0 22px;
+  border-radius: 32px;
+  background: linear-gradient(135deg, var(--color-terracotta-deep), var(--color-terracotta) 60%);
+  transform: rotate(3deg);
+}
+.p27 .acm-feuille {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border: 5px solid var(--color-mocha-fg);
+  border-radius: 28px;
+  background: var(--color-paper);
+  box-shadow: 0 26px 50px -24px color-mix(in srgb, var(--color-terracotta-deep) 55%, transparent);
+  transform: rotate(-2.5deg);
+}
+.p27 .acm-onglets {
+  display: flex;
+  gap: 8px;
+}
+.p27 .acm-onglets i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-sand-deep);
+}
+.p27 .acm-onglets i:first-child {
+  background: var(--color-terracotta);
+}
+.p27 .acm-entete,
+.p27 .acm-ligne {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 0.8fr;
+  gap: 10px;
+  align-items: center;
+}
+.p27 .acm-entete {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--color-mocha);
+}
+.p27 .acm-entete b {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-mocha-fg-muted);
+}
+.p27 .acm-entete b:first-child {
+  width: 55%;
+  background: var(--color-pep-safran);
+}
+.p27 .acm-ligne {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--color-bg);
+}
+.p27 .acm-ligne:nth-child(even) {
+  background: var(--color-terracotta-soft);
+}
+.p27 .acm-ligne i {
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-mocha);
+}
+.p27 .acm-ligne i:first-child {
+  width: 78%;
+  background: var(--color-sand-deep);
+}
+.p27 .acm-ligne:nth-child(3n) i:first-child {
+  width: 58%;
+}
+.p27 .acm-ligne:nth-child(n + 8) {
+  display: none;
+}
+.p27 .acm-cachet {
+  position: absolute;
+  right: -4px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  width: 116px;
+  height: 116px;
+  border: 5px solid var(--color-mocha-fg);
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+  box-shadow:
+    inset 0 0 0 3px var(--color-pep-safran),
+    inset 0 0 0 5px var(--color-ink),
+    0 18px 30px -14px color-mix(in srgb, var(--color-ochre) 70%, transparent);
+  transform: rotate(9deg);
+}
+.p27 .acm-cachet svg {
+  width: 58px;
+  height: 58px;
+}
+.p27 .acm-anse {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.p27 .acm-corps {
+  fill: var(--color-ink);
+}
+.p27 .acm-trou {
+  fill: var(--color-pep-safran);
+}
+.p27 .acm-trou-t {
+  stroke: var(--color-pep-safran);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
+/* Le chemin de la clé */
+.p27 .acm-suite {
+  padding-block: var(--s-4) var(--s-6);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  border-radius: 50% 50% 0 0 / clamp(24px, 3.6vw, 48px) clamp(24px, 3.6vw, 48px) 0 0;
+  margin-top: calc(-1 * clamp(24px, 3.6vw, 48px));
+  position: relative;
+}
+.p27 .acm-chemin {
+  position: relative;
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .acm-chemin::before {
+  content: "";
+  position: absolute;
+  top: 36px;
+  bottom: 36px;
+  left: 35px;
+  border-left: 4px dotted var(--color-pep-safran);
+}
+.p27 .acm-chemin li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.p27 .acm-halte {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 4px solid var(--color-mocha);
+  border-radius: 50%;
+  background: var(--color-mocha-fg);
+}
+.p27 .acm-chemin li:last-child .acm-halte {
+  background: var(--color-pep-safran);
+}
+.p27 .acm-picto {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .acm-chemin b {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+@media (min-width: 600px) {
+  .p27 .acm-actions .p27-btn {
+    width: auto;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .acm-hero {
+    padding-block: var(--s-6) var(--s-8);
+  }
+  .p27 .acm-g {
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: center;
+    gap: var(--s-8);
+  }
+  .p27 .acm-lead {
+    font-size: 1.25rem;
+  }
+  .p27 .acm-registre {
+    width: min(100%, 600px);
+    margin-top: var(--s-2);
+  }
+  .p27 .acm-feuille {
+    padding: 24px;
+    gap: 12px;
+  }
+  .p27 .acm-cachet {
+    width: 148px;
+    height: 148px;
+    right: -18px;
+    bottom: -18px;
+  }
+  .p27 .acm-cachet svg {
+    width: 72px;
+    height: 72px;
+  }
+  .p27 .acm-chemin {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-4);
+  }
+  .p27 .acm-chemin::before {
+    top: 34px;
+    bottom: auto;
+    left: 12%;
+    right: 12%;
+    border-left: 0;
+    border-top: 4px dotted var(--color-pep-safran);
+  }
+  .p27 .acm-chemin li {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+@media (max-width: 899px) {
+  /* Téléphone : registre plus court (quatre lignes), posé sous le bouton. */
+  .p27 .acm-ligne:nth-child(n + 6) {
+    display: none;
+  }
+  .p27 .acm-registre {
+    order: 2;
+    width: min(84%, 400px);
+  }
+  /* Le visuel passe avant le texte : titre, registre, phrase, bouton. */
+  .p27 .acm-t {
+    display: contents;
+  }
+  .p27 .acm-kick {
+    justify-self: start;
+    margin: 0;
+  }
+  .p27 .acm-g {
+    gap: var(--s-2);
+  }
+  .p27 .acm-hero .p27-h--1 {
+    margin: 0;
+  }
+  .p27 .acm-lead {
+    order: 3;
+    margin-top: var(--s-1);
+  }
+  .p27 .acm-actions {
+    order: 4;
+    margin-top: 0;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .p27 .acm-actions .p27-btn:hover {
+    transform: translateY(-2px);
+  }
+  .p27 .acm-cachet {
+    transition: transform 0.3s ease;
+  }
+  .p27 .acm-registre:hover .acm-cachet {
+    transform: rotate(-4deg);
+  }
+}
+
+/* ── Coquille du tunnel (bloc commun aux trois pages apporteurs, recopié dans chaque feuille) ── */
+.p27 .atn {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.p27 .atn-barre {
+  background: var(--color-paper);
+  border-bottom: 1px solid var(--color-sand-deep);
+}
+.p27 .atn-barre-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 60px;
+}
+.p27 .atn-logo {
+  display: block;
+  width: auto;
+  height: 44px;
+}
+.p27 .atn-contexte {
+  padding: 0.3rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: right;
+}
+.p27 .atn-pied {
+  margin-top: auto;
+  padding-block: var(--s-3);
+  background: var(--color-paper);
+  border-top: 1px solid var(--color-sand-deep);
+  color: var(--color-fg-muted);
+  font-size: 0.9375rem;
+}
+.p27 .atn-pied-in {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.p27 .atn-pied p {
+  margin: 0;
+}
+.p27 .atn-pied nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-3);
+}
+.p27 .atn-pied a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.p27 .atn-pied a:hover {
+  color: var(--color-fg);
+}
+@media (min-width: 768px) {
+  .p27 .atn-pied-in {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}

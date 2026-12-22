@@ -55,8 +55,8 @@ export default async function IntegrationsPage({ params }: Props) {
   const { locale } = await params;
   if (await pageNouvelle("mise-en-place-brique", locale)) {
     setRequestLocale(locale);
-    const { CorpsBrique2027 } = await import("../_v2027/CorpsBrique");
-    return <CorpsBrique2027 slug={SLUG} />;
+    const { CorpsIntegrations2027 } = await import("./_v2027/Corps");
+    return <CorpsIntegrations2027 />;
   }
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);

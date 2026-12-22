@@ -203,17 +203,18 @@ describe("interrupteurs", () => {
     ...FICHES_BRIQUES.map((f): [string, string, string] => [
       `src/app/[locale]/implementation/${f.slug}/page.tsx`,
       "mise-en-place-brique",
-      "../_v2027/CorpsBrique",
+      "./_v2027/Corps",
     ]),
+    // Grille qualité du 22/12 : chaque page a son corps (`<route>/_v2027/Corps.tsx`), cf. famille/__tests__.
     [
       "src/app/[locale]/implementation/par-fonction/page.tsx",
       "mise-en-place-index",
-      "../_v2027/CorpsIndex",
+      "./_v2027/Corps",
     ],
     [
       "src/app/[locale]/implementation/par-techno/page.tsx",
       "mise-en-place-index",
-      "../_v2027/CorpsIndex",
+      "./_v2027/Corps",
     ],
     ["src/app/[locale]/simulateur/page.tsx", "simulateur-tunnel", "./_v2027/CorpsTunnel"],
   ];

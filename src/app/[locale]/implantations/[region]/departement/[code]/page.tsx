@@ -44,6 +44,7 @@ import {
   phraseReponseDepartement,
   titreDepartement,
 } from "@/lib/equipe/zone-departement";
+import { avecApercuACreer, pageACreerNouvelle } from "@/lib/refonte/cles-a-creer";
 import { SITE_URL, buildBreadcrumbJsonLd, buildProductMetadata } from "@/lib/seo";
 
 interface Props {
@@ -85,7 +86,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       en: `/locations/${r.region.slug}/department/${r.code.toLowerCase()}`,
     },
   });
-  return { ...meta, robots: { index: true, follow: true } };
+  const indexable: Metadata = { ...meta, robots: { index: true, follow: true } };
+  // Refonte 2027 (clé « departement », à créer dans `pages.ts`) : mêmes balises ; en aperçu admin seulement, `noindex`.
+  if (await pageACreerNouvelle("departement", locale)) {
+    return avecApercuACreer("departement", indexable);
+  }
+  return indexable;
 }
 
 async function lireMembres(): Promise<MembrePublic[]> {
@@ -168,6 +174,32 @@ export default async function DepartementPage({ params }: Props) {
       ],
     }),
   ];
+
+  // Refonte 2027 : seule la présentation change. Tout ce qui précède (collaborateurs, zone voisine, villes,
+  // départements voisins, fil d'Ariane, JSON-LD) est transmis tel quel au nouveau corps ; l'ancien rendu suit, inchangé.
+  if (await pageACreerNouvelle("departement", locale)) {
+    const { CorpsDepartement2027 } = await import("./_v2027/Corps");
+    return (
+      <CorpsDepartement2027
+        code={code}
+        nom={nom}
+        titre={titreDepartement(code)}
+        phrase={phrase}
+        region={{ slug: region.slug, nameFr: region.nameFr }}
+        liste={zone.liste}
+        proches={zone.proches}
+        arrives={arrives}
+        villes={villes.map((v) => ({ slug: v.slug, nameFr: v.nameFr, region: v.region }))}
+        limitrophes={limitrophes.map((d) => ({
+          code: d.code,
+          nom: nomDepartementAffiche(d.code),
+          regionSlug: d.region.slug,
+        }))}
+        filAriane={filAriane}
+        jsonLd={jsonLd}
+      />
+    );
+  }
 
   const sansPersonne = zone.liste.length === 0;
   return (
