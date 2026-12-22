@@ -539,7 +539,12 @@ const UNITES_SANS_RAPPORT: readonly string[] = [
  */
 function aUneAutreUnite(texte: string, n: Nombre, id: IdChiffre): boolean {
   const suite = texte.slice(n.fin);
-  const mots = IDS_CHIFFRES.filter((i) => i !== id).flatMap((i) => REGLES_CHIFFRES[i].mots);
+  // Un mot qui fait aussi partie des mots de `id` (compléments admis : « entreprises » pour les créations
+  // d'entreprises) n'exempte pas le nombre : « 5 000 entreprises créées » reste concurrent de « 4 000 créations ».
+  const siens = (COMPLEMENTS_ADMIS[id] ?? []).map(sansAccents);
+  const mots = IDS_CHIFFRES.filter((i) => i !== id)
+    .flatMap((i) => REGLES_CHIFFRES[i].mots)
+    .filter((m) => !siens.some((c) => sansAccents(m).startsWith(c)));
   const fermee = [...UNITES_SANS_RAPPORT, ...mots.map((m) => `${motsDeNom(m)}[a-z]*`)];
   if (!new RegExp(`^\\s*(?:${fermee.join("|")})(?![a-z])`).test(suite)) return false;
   // Le mot-clé du même indicateur (« habitants par km² » mis à part) garde sa valeur concurrente.
@@ -862,7 +867,11 @@ function motifListeBlanche(
       if (!dansPhrase) {
         // Reste du bloc : seule une valeur concurrente de CET indicateur est refusée.
         if (!nb) continue;
-        const porteMot = occurrencesDeMots(q, motsPropres).length > 0;
+        // LOCAL-6 : un mot admis pour CET indicateur (« entreprises » pour les créations d'entreprises) compte
+        // comme son mot-clé : il n'en fait pas la valeur d'un autre indicateur.
+        const porteMot =
+          occurrencesDeMots(q, motsPropres).length > 0 ||
+          occurrencesDeMots(q, COMPLEMENTS_ADMIS[id] ?? []).length > 0;
         const autreIndicateur = !porteMot && occurrencesDeMots(q, motsToutes).length > 0;
         if (autreIndicateur) continue;
         if (!propre) return "chiffre_plusieurs_valeurs_pour_l_indicateur";

@@ -1167,3 +1167,44 @@ describe("LOCAL-1L : le contrôle lit toute la phrase", () => {
     expect(r.gardes).toEqual(["population"]);
   });
 });
+
+describe("LOCAL-6 : tests de plus pour la règle « autre unité »", () => {
+  const url = "https://www.insee.fr/fr/statistiques/1?geo=DEP-38";
+  const ctx: ContexteControle = { ...CTX, code: "38", nomDepartement: "Isère" };
+  const essai = (extrait: string, id: string, valeur: number, annee = 2021) =>
+    unChiffre({ url, extrait, id, valeur, annee, ctx });
+
+  it("refus : un chiffre faux dans la même unité (1 300 000 contre 1 280 000)", () => {
+    expect(essai("Isère (38) : 1 300 000 habitants en 2021", "population", 1280000).gardes).toEqual(
+      [],
+    );
+  });
+
+  it("refus : « 12 points » reste un nombre concurrent d'un taux en pourcentage", () => {
+    const e = "Isère (38) en 2021 : taux de chômage de 7,1 % ; 12 points";
+    expect(essai(e, "taux_chomage", 7.1).gardes).toEqual([]);
+  });
+
+  it("refus : « 5 000 entreprises créées » reste concurrent des créations d'entreprises", () => {
+    const e = "Isère (38) en 2021 : 4 000 créations d'entreprises ; 5 000 entreprises créées";
+    expect(essai(e, "creations_entreprises", 4000).gardes).toEqual([]);
+  });
+
+  it("accepté : virgule décimale", () => {
+    expect(
+      essai("Isère (38) en 2021 : taux de chômage de 7,1 %", "taux_chomage", 7.1).gardes,
+    ).toEqual(["taux_chomage"]);
+  });
+
+  it("accepté : espace insécable dans « 1 280 000 »", () => {
+    expect(
+      essai("Isère (38) : 1\u00a0280\u00a0000 habitants en 2021", "population", 1280000).gardes,
+    ).toEqual(["population"]);
+  });
+
+  it("accepté : extrait sans point final", () => {
+    expect(essai("Isère (38) : 1 280 000 habitants en 2021", "population", 1280000).gardes).toEqual(
+      ["population"],
+    );
+  });
+});
