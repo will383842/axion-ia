@@ -1,0 +1,42 @@
+# Licence et crédit des images
+
+## Licence d'une fiche
+
+Dans `docs/image-bank/<lot>/fiches.json`, champ facultatif `licence`, à côté de `module` :
+
+```json
+{ "slug": "axion-ia-logo-…", "module": "logo", "licence": "all-rights-reserved-press" }
+```
+
+| Valeur                      | Ce que dit le site                                            | `licenseUrl` en base |
+| --------------------------- | ------------------------------------------------------------- | -------------------- |
+| `cc-by-4.0`                 | Licence CC BY 4.0, avec crédit                                | adresse CC BY 4.0    |
+| `all-rights-reserved`       | Tous droits réservés                                          | vide                 |
+| `all-rights-reserved-press` | Tous droits réservés, usage de presse et de citation autorisé | vide                 |
+
+- **Champ absent** : `cc-by-4.0`. Pour un logo (`module: "logo"`) : `all-rights-reserved-press`.
+- **Refusé** : une valeur inconnue, ou un logo en `cc-by-4.0`. La fiche n'est pas créée ; l'import
+  automatique refuse tout le passage dès l'essai à blanc.
+- **Aucune migration** : `licenseType` est une colonne de texte, `licenseUrl` accepte le vide.
+- La fiche, sa FAQ et le JSON-LD reprennent la même phrase (`droits-reserves.ts`). Pour une image
+  réservée, le JSON-LD ne porte ni `license`, ni `acquireLicensePage`. Le plan du site d'images ne
+  déclare aucune licence pour la galerie.
+
+Le semis ne crée que des fiches absentes : changer `licence` ne modifie pas une image déjà en base.
+Les anciens logos y restent notés `cc-by-4.0`, mais le site les affiche « tous droits réservés ».
+
+## Crédit dans les fichiers
+
+```bash
+npx tsx scripts/image-bank/crediter-lots.mts                          # essai, rien n'est écrit
+npx tsx scripts/image-bank/crediter-lots.mts --appliquer --annee=2026
+```
+
+À lancer après l'ajout d'un lot. Le script écrit dans chaque `.webp`, `-thumb.webp` et `.avif` sans
+crédit les champs IPTC au format XMP : titulaire (`plus:CopyrightOwner`, `dc:rights`), crédit
+« Axion-IA.com » (`photoshop:Credit`), adresse de licence (`xmpRights:WebStatement`) et adresse de
+la fiche. Pour une image réservée, les conditions d'usage (`xmpRights:UsageTerms`) remplacent
+l'adresse de licence. Rien n'est ré-encodé, et un fichier déjà crédité n'est jamais réécrit.
+
+Il met aussi à jour `empreintes-fichiers-lots.json` (SHA-256 de chaque fichier). Pour une image déjà
+en base, `fileHash` se met à jour avec `scripts/image-bank/corriger-dimensions.cjs`.

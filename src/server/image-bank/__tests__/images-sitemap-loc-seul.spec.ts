@@ -56,6 +56,17 @@ describe("images-fr.xml : image:loc seul", () => {
     }
     expect(xml).toContain("<lastmod>2026-11-01T00:00:00.000Z</lastmod>");
   });
+
+  it("un logo officiel y est listé sans aucune licence libre, comme sa fiche", async () => {
+    const slug = "axion-ia-logo-officiel-pilule-fond-clair-bandeau-documents-ecrans";
+    findMany.mockResolvedValue([
+      { ...image(slug), module: "logo", licenseType: "all-rights-reserved-press" },
+    ]);
+    const { GET } = await import("@/app/sitemaps/images-fr.xml/route");
+    const xml = await (await GET()).text();
+    expect(xml).toContain(`/img/${slug}.jpg`);
+    expect(xml).not.toMatch(/image:license|creativecommons|CC BY/i);
+  });
 });
 
 describe("images-en.xml : EN désactivé", () => {

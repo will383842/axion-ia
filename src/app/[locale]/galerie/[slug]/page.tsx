@@ -14,8 +14,14 @@ import { lireAvecFiletSlug } from "@/lib/galerie/filet-slug-g9-3";
 import { ficheSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { sansGrenobleHorsSaFiche } from "@/lib/galerie/sans-grenoble";
 import { FOUNDER } from "@/lib/brand";
-import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
-import { estSousDroitsReserves, mentionDroitsReserves } from "@/server/image-bank/droits-reserves";
+import { imageEstUnLogo } from "@/content/galerie/classement";
+import {
+  consigneDroitsReserves,
+  estSousDroitsReserves,
+  libelleDroitsReserves,
+  mentionDroitsReserves,
+  mentionLogo,
+} from "@/server/image-bank/droits-reserves";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
 import { liensDeFiche } from "@/server/image-bank/services/image-liens.service";
@@ -365,30 +371,29 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   // Logo d'Axion IA : tous droits réservés, ni licence ni crédit à reprendre.
   const logo = imageEstUnLogo({ slug: tr.slug, module: image.module });
   const reservee = estSousDroitsReserves(image);
-  const attribution = logo
-    ? MENTION_LOGO_DROITS_RESERVES
+  const langueDroits = isFr ? "fr" : "en";
+  // Phrase de droits, unique : page, FAQ visible et JSON-LD la reprennent. `null` = licence libre.
+  const mentionDroits = logo
+    ? mentionLogo(image.licenseType)
     : reservee
-      ? mentionDroitsReserves(creditHolder, copyrightYear, isFr ? "fr" : "en")
-      : `© ${copyrightYear} ${creditHolder} — « ${pageTitle} ». Licence CC BY 4.0. Source : ${pageUrl}`;
+      ? mentionDroitsReserves(creditHolder, copyrightYear, langueDroits, image.licenseType)
+      : null;
+  const attribution =
+    mentionDroits ??
+    `© ${copyrightYear} ${creditHolder} — « ${pageTitle} ». Licence CC BY 4.0. Source : ${pageUrl}`;
 
   // G2 (D1) — FAQ courte (licence, citation). La liste est
   // l'unique source : le visible et le nœud `FAQPage` reprennent les mêmes
   // chaînes, mot pour mot.
   const licenseLabel = reservee
-    ? isFr
-      ? "Tous droits réservés"
-      : "All rights reserved"
+    ? libelleDroitsReserves(image.licenseType, langueDroits)
     : (image.licenseType ?? "CC BY 4.0");
   const faqItems = buildImageFaqItems({
     attribution,
     licenseLabel,
     locale,
     faqFiche: lireFaqFiche(tr.faq),
-    droitsReserves: logo
-      ? MENTION_LOGO_DROITS_RESERVES
-      : reservee
-        ? mentionDroitsReserves(creditHolder, copyrightYear, isFr ? "fr" : "en")
-        : null,
+    droitsReserves: mentionDroits,
     objetReserve: logo ? "logo" : "image",
   });
   const liensFiche = liensDeFiche(tr.liens, locale);
@@ -447,15 +452,14 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         hauteur={heroHeight}
         logo={logo}
         reservee={reservee}
-        credit={
-          logo
-            ? MENTION_LOGO_DROITS_RESERVES
-            : reservee
-              ? mentionDroitsReserves(creditHolder, copyrightYear, "fr")
-              : `© ${copyrightYear} ${creditHolder} · Licence CC BY 4.0`
-        }
+        credit={mentionDroits ?? `© ${copyrightYear} ${creditHolder} · Licence CC BY 4.0`}
         attribution={attribution}
-        licence={logo || reservee ? "Tous droits réservés" : `${licenseLabel}, avec crédit`}
+        licence={
+          logo || reservee
+            ? libelleDroitsReserves(image.licenseType, "fr")
+            : `${licenseLabel}, avec crédit`
+        }
+        consigneDroits={consigneDroitsReserves(image.licenseType, "fr")}
         licenceHref={logo || reservee ? undefined : "https://creativecommons.org/licenses/by/4.0/"}
         telechargerJpeg={dlJpeg}
         telechargerWebp={dlWebp}
@@ -642,13 +646,10 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
               )}
               {/* Crédit : même valeur que le JSON-LD (copyrightHolder / creditText). */}
               <span className="text-fg-soft">
-                {logo
-                  ? MENTION_LOGO_DROITS_RESERVES
-                  : reservee
-                    ? mentionDroitsReserves(creditHolder, copyrightYear, isFr ? "fr" : "en")
-                    : isFr
-                      ? `© ${copyrightYear} ${creditHolder} · Licence CC BY 4.0`
-                      : `© ${copyrightYear} ${creditHolder} · CC BY 4.0 license`}
+                {mentionDroits ??
+                  (isFr
+                    ? `© ${copyrightYear} ${creditHolder} · Licence CC BY 4.0`
+                    : `© ${copyrightYear} ${creditHolder} · CC BY 4.0 license`)}
               </span>
             </figcaption>
             {/* Texte lu DANS l'image (OCR), bloc visible rendu serveur : chiffres et
@@ -836,14 +837,10 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             {/* Attribution CC BY 4.0 — utilité réelle pour la réutilisation. */}
             <div className="bg-paper border-fg-muted min-w-0 rounded-2xl border p-5">
               {logo ? (
-                <p>{MENTION_LOGO_DROITS_RESERVES}</p>
+                <p>{mentionDroits}</p>
               ) : reservee ? (
                 <>
-                  <p className="mb-3">
-                    {isFr
-                      ? "Cette image n'est pas réutilisable sans autorisation écrite. Mention de droits :"
-                      : "This image may not be reused without written permission. Rights notice:"}
-                  </p>
+                  <p className="mb-3">{consigneDroitsReserves(image.licenseType, langueDroits)}</p>
                   <code className="bg-sand border-fg-muted block rounded-lg border border-dashed p-3 font-mono text-base leading-relaxed [overflow-wrap:anywhere] select-all">
                     {attribution}
                   </code>
@@ -871,10 +868,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                 <DetailRow label="Format" value={image.fileFormat?.toUpperCase() ?? "WebP"} />
                 <DetailRow label="Ratio" value={ratioStr} />
                 {reservee && !logo && (
-                  <DetailRow
-                    label={isFr ? "Licence" : "License"}
-                    value={isFr ? "Tous droits réservés" : "All rights reserved"}
-                  />
+                  <DetailRow label={isFr ? "Licence" : "License"} value={licenseLabel} />
                 )}
                 {!logo && !reservee && (
                   <DetailRow

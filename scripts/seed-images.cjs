@@ -1642,6 +1642,42 @@ function geometrie(width, height) {
   return { orientation, aspectRatio: ratio };
 }
 
+// ─── Licence d'une fiche ─────────────────────────────────────────────────────
+//
+// Champ `licence` d'une entrée de `fiches.json` (à côté de `module`), écrit tel quel dans les
+// colonnes de texte `licenseType` et `licenseUrl` : aucune migration. Absent : CC BY 4.0, sauf
+// un logo (module « logo »), réservé avec usage de presse et de citation autorisé. Une valeur
+// inconnue, ou un logo sous licence libre, est refusée. Le site lit les mêmes valeurs dans
+// `src/server/image-bank/droits-reserves.ts`. Mode d'emploi : docs/image-bank/LICENCES.md.
+// Garde : `tests/unit/seo/seed-images-licence.spec.ts`.
+const LICENCES = {
+  "cc-by-4.0": "https://creativecommons.org/licenses/by/4.0/",
+  "all-rights-reserved": null,
+  "all-rights-reserved-press": null,
+};
+
+/** Défaut du champ `licence`, ou `null` s'il est correct. */
+function defautDeLicence(entree) {
+  const { licence } = entree;
+  if (licence === undefined) return null;
+  if (typeof licence !== "string" || !Object.hasOwn(LICENCES, licence)) {
+    return `« licence » inconnue : ${JSON.stringify(licence)} (${Object.keys(LICENCES).join(" | ")})`;
+  }
+  if (entree.module === "logo" && LICENCES[licence]) {
+    return `un logo ne peut pas être sous licence libre (« ${licence} »)`;
+  }
+  return null;
+}
+
+/** Colonnes de licence d'une fiche. Lève si le champ est faux : jamais de licence devinée. */
+function licenceDe(entree) {
+  const defaut = defautDeLicence(entree);
+  if (defaut) throw new Error(defaut);
+  const licenseType =
+    entree.licence ?? (entree.module === "logo" ? "all-rights-reserved-press" : "cc-by-4.0");
+  return { licenseType, licenseUrl: LICENCES[licenseType] };
+}
+
 /** Ligne d'image et traduction FR d'une fiche des lots (textes de `fiches.json`). */
 function depuisFiche(entree) {
   const f = entree.fiche;
@@ -1650,6 +1686,7 @@ function depuisFiche(entree) {
       keywordsPrimary: f.keywordsPrimary || null,
       keywordsSecondary: f.keywordsSecondary || null,
       copyrightHolder: entree.copyright,
+      ...licenceDe(entree),
       // Image générée : pas de photographe. Le crédit passe par copyrightHolder.
       photographerName: null,
       sourceType: "imported",
@@ -1680,6 +1717,10 @@ function depuisAncienne(entree) {
     image: {
       keywordsPrimary: entree.keywordsPrimary || null,
       copyrightHolder: "Axion-IA",
+      // Anciens logos : le site les dit déjà « tous droits réservés », sans usage autorisé.
+      ...licenceDe(
+        entree.module === "logo" ? { ...entree, licence: "all-rights-reserved" } : entree,
+      ),
       sourceType: entree.sourceType || (entree.module === "logo" ? "original" : "imported"),
       isAiGenerated: entree.isAiGenerated === true, // images importées par Will, pas générées
       targetCity: entree.targetCity || null,
@@ -1767,8 +1808,6 @@ async function semer(db, entrees, enLigne, { journal = console, aBlanc = false }
         fileFormat: "webp",
         // Dimensions, orientation, ratio, taille et empreinte : lus dans le fichier.
         ...faitsDuFichier(`images/${entree.slug}.webp`),
-        licenseType: "cc-by-4.0",
-        licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
         aiModel: null,
         isActive: true,
         publishedAt: new Date(),
@@ -1849,6 +1888,8 @@ const COLONNES_FICHE = { slug: 255, module: 20, copyright: 255, subModule: 60, v
 function defautsDesChampsCourts(fiches) {
   const defauts = [];
   for (const e of fiches) {
+    const licence = defautDeLicence(e);
+    if (licence) defauts.push(`${e.slug} : ${licence}`);
     for (const [champ, max] of Object.entries(COLONNES_FICHE)) {
       const v = e[champ];
       // Même règle que `semer` et `depuisFiche` : vide = `null` en base.
@@ -2112,6 +2153,8 @@ module.exports = {
   PORTEES,
   semerFiches,
   semerAnciennes,
+  LICENCES,
+  licenceDe,
   lireFiches,
   lireToutesLesFiches,
   LOTS_SUPPLEMENTAIRES,

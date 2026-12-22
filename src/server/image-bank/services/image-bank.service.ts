@@ -31,7 +31,7 @@ import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { SANS_IMAGES_MASQUEES, SLUGS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
 import { groupeDeProximite } from "@/content/galerie/classement";
-import { LICENCE_TOUS_DROITS_RESERVES } from "../droits-reserves";
+import { estSousDroitsReserves } from "../droits-reserves";
 
 export interface CreateImageInput {
   /**
@@ -117,10 +117,9 @@ export class ImageBankService {
           ...image,
           licenseType: image.licenseType ?? DEFAULT_LICENSE_TYPE,
           // Image sous « tous droits réservés » : aucune URL de licence (jamais celle de CC BY).
-          licenseUrl:
-            image.licenseType === LICENCE_TOUS_DROITS_RESERVES
-              ? null
-              : (image.licenseUrl ?? DEFAULT_LICENSE_URL),
+          licenseUrl: estSousDroitsReserves({ licenseType: image.licenseType ?? null })
+            ? null
+            : (image.licenseUrl ?? DEFAULT_LICENSE_URL),
           copyrightHolder: image.copyrightHolder ?? DEFAULT_COPYRIGHT_HOLDER,
           sourceType: image.sourceType ?? "local",
           targetLanguages: image.targetLanguages ?? [initialTranslation.languageCode],

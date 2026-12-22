@@ -7,8 +7,17 @@
  * sont © AXION IA SAS, tous droits réservés : jamais CC BY.
  */
 
+import { MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
+
 /** Valeur de `ImageAsset.licenseType` pour une image sous tous droits réservés. */
 export const LICENCE_TOUS_DROITS_RESERVES = "all-rights-reserved";
+
+/**
+ * Tous droits réservés, usage de presse et de citation autorisé (logos officiels). Simple valeur
+ * de texte de la colonne `licenseType` : aucune migration. Posée par `scripts/seed-images.cjs`
+ * (champ `licence` des fiches, documenté dans `docs/image-bank/LICENCES.md`).
+ */
+export const LICENCE_DROITS_RESERVES_PRESSE = "all-rights-reserved-press";
 
 /**
  * Préfixe du slug canonique d'une photo du fondateur importée sans « axion-ia- » devant.
@@ -20,7 +29,10 @@ export const PREFIXE_SLUG_PHOTO_FONDATEUR = "williams-jullin-";
 export type LangueMention = "fr" | "en";
 
 export function estSousDroitsReserves(image: { licenseType?: string | null }): boolean {
-  return image.licenseType === LICENCE_TOUS_DROITS_RESERVES;
+  return (
+    image.licenseType === LICENCE_TOUS_DROITS_RESERVES ||
+    image.licenseType === LICENCE_DROITS_RESERVES_PRESSE
+  );
 }
 
 /**
@@ -37,10 +49,48 @@ export function estPhotoFondateur(image: {
   return typeof slug === "string" && slug.startsWith(PREFIXE_SLUG_PHOTO_FONDATEUR);
 }
 
-export function mentionDroitsReserves(titulaire: string, annee: number, langue: LangueMention) {
+/** Libellé du régime réservé, sans point final. Une seule source pour la page, le JSON-LD et le XMP. */
+export function libelleDroitsReserves(
+  licenseType: string | null | undefined,
+  langue: LangueMention,
+): string {
+  if (licenseType === LICENCE_DROITS_RESERVES_PRESSE) {
+    return langue === "fr"
+      ? "Tous droits réservés, usage de presse et de citation autorisé"
+      : "All rights reserved, press and quotation use permitted";
+  }
+  return langue === "fr" ? "Tous droits réservés" : "All rights reserved";
+}
+
+export function mentionDroitsReserves(
+  titulaire: string,
+  annee: number,
+  langue: LangueMention,
+  licenseType?: string | null,
+) {
+  return `© ${annee} ${titulaire} — ${libelleDroitsReserves(licenseType, langue)}.`;
+}
+
+/** Phrase de droits d'un logo : celle du site, complétée si l'usage de presse est autorisé. */
+export function mentionLogo(licenseType: string | null | undefined): string {
+  return licenseType === LICENCE_DROITS_RESERVES_PRESSE
+    ? "Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé."
+    : MENTION_LOGO_DROITS_RESERVES;
+}
+
+/** Ce qu'on peut faire d'une image réservée (hors logo), avant la mention à recopier. */
+export function consigneDroitsReserves(
+  licenseType: string | null | undefined,
+  langue: LangueMention,
+): string {
+  if (licenseType === LICENCE_DROITS_RESERVES_PRESSE) {
+    return langue === "fr"
+      ? "Usage de presse et de citation autorisé. Tout autre usage demande une autorisation écrite. Mention de droits :"
+      : "Press and quotation use permitted. Any other use requires written permission. Rights notice:";
+  }
   return langue === "fr"
-    ? `© ${annee} ${titulaire} — Tous droits réservés.`
-    : `© ${annee} ${titulaire} — All rights reserved.`;
+    ? "Cette image n'est pas réutilisable sans autorisation écrite. Mention de droits :"
+    : "This image may not be reused without written permission. Rights notice:";
 }
 
 /**
