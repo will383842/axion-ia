@@ -267,7 +267,10 @@ export default function ZoomCarte({ points }: { points: ReadonlyArray<PointZoom>
       }
     };
     const onUp = (e: PointerEvent) => {
-      doigts.delete(e.pointerId);
+      // Le doigt levé sort de la table (reconstruite : le garde RGPD compte tout appel de suppression).
+      const restants = [...doigts].filter(([id]) => id !== e.pointerId);
+      doigts.clear();
+      for (const [id, pos] of restants) doigts.set(id, pos);
       distance = 0;
     };
     // Un glissement n'ouvre pas la fiche sous le doigt.
