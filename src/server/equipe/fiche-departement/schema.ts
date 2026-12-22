@@ -20,6 +20,12 @@ export const PREFIXE_SLUG_FICHE = "fiche-departement-";
 export const MAX_EXTRAIT = 300;
 export const MAX_LIBELLE_METIER = 60;
 
+/** Nombre maximal d'éléments par liste : `FicheDepartementSchema` et `controlerFiche` lisent les mêmes. */
+export const MAX_SECTEURS = 8;
+export const MAX_METIERS = 12;
+export const MAX_VILLES = 12;
+export const MAX_CHIFFRES = 10;
+
 /** Clé stable d'un secteur : le libellé de `SECTOR_IA_OPPORTUNITIES`, sans accents, en minuscules, tirets. */
 export function cleSecteurDepuisLibelle(libelle: string): string {
   return libelle
@@ -36,6 +42,150 @@ export const CLES_SECTEURS: readonly [string, ...string[]] = (() => {
   const cles = SECTOR_IA_OPPORTUNITIES.map((s) => cleSecteurDepuisLibelle(s.labelFr));
   return cles as [string, ...string[]];
 })();
+
+/**
+ * Mots-clés par secteur (table fermée, écrite par nous ; sans accents, minuscules) : UN au moins doit figurer
+ * dans l'extrait, comme MOT ENTIER (pluriel en -s ou -x admis ; « tech » ne trouve pas « technicien »), sinon la preuve ne parle pas du secteur. Même principe que `REGLES_CHIFFRES.mots`.
+ */
+export const MOTS_SECTEURS: Readonly<Record<string, readonly string[]>> = {
+  "banque-finance-et-assurance": [
+    "banque",
+    "bancaire",
+    "finance",
+    "financier",
+    "assurance",
+    "credit bancaire",
+  ],
+  "conseil-et-services-aux-entreprises": [
+    "conseil",
+    "services aux entreprises",
+    "service aux entreprises",
+    "ingenierie",
+    "audit",
+  ],
+  "tech-et-edition-logicielle": [
+    "numerique",
+    "logiciel",
+    "informatique",
+    "tech",
+    "digital",
+    "programmation",
+  ],
+  "industrie-et-equipementiers": [
+    "industrie",
+    "industriel",
+    "equipementier",
+    "usine",
+    "fabrication",
+    "metallurgie",
+    "mecanique",
+  ],
+  "sante-et-biotech": [
+    "sante",
+    "biotech",
+    "hospitalier",
+    "medical",
+    "clinique",
+    "soin",
+    "hopital",
+    "hopitaux",
+  ],
+  "edition-medias-et-communication": [
+    "edition",
+    "media",
+    "presse",
+    "communication",
+    "audiovisuel",
+    "journal",
+  ],
+  "mode-luxe-et-cosmetique": [
+    "mode",
+    "luxe",
+    "cosmetique",
+    "textile",
+    "habillement",
+    "parfum",
+    "maroquinerie",
+  ],
+  "tourisme-et-hotellerie": [
+    "tourisme",
+    "touristique",
+    "hotellerie",
+    "hotel",
+    "hebergement",
+    "restauration",
+  ],
+  "commerce-et-distribution": [
+    "commerce",
+    "commercial",
+    "distribution",
+    "magasin",
+    "vente",
+    "detail",
+  ],
+  "logistique-et-transport": [
+    "logistique",
+    "transport",
+    "entrepot",
+    "routier",
+    "fret",
+    "livraison",
+  ],
+  agroalimentaire: [
+    "agroalimentaire",
+    "agricole",
+    "agriculture",
+    "alimentaire",
+    "viticole",
+    "elevage",
+    "viande",
+    "laitier",
+  ],
+  "btp-et-construction": [
+    "btp",
+    "construction",
+    "batiment",
+    "travaux publics",
+    "chantier",
+    "gros oeuvre",
+  ],
+  "energie-et-environnement": [
+    "energie",
+    "environnement",
+    "renouvelable",
+    "electricite",
+    "hydroelectrique",
+    "dechet",
+    "photovoltaique",
+  ],
+  "chimie-et-pharmacie": [
+    "chimie",
+    "chimique",
+    "pharmacie",
+    "pharmaceutique",
+    "plasturgie",
+    "medicament",
+  ],
+  "education-formation-et-recherche": [
+    "education",
+    "formation",
+    "recherche",
+    "universite",
+    "enseignement",
+    "ecole",
+    "apprentissage",
+  ],
+  "juridique-et-comptabilite": [
+    "juridique",
+    "comptabilite",
+    "comptable",
+    "droit",
+    "avocat",
+    "notaire",
+    "expertise-comptable",
+    "expert-comptable",
+  ],
+};
 
 export function secteurConnu(cle: string): boolean {
   return CLES_SECTEURS.includes(cle);
@@ -55,11 +205,54 @@ export const LIBELLES_CHIFFRES = {
 export type IdChiffre = keyof typeof LIBELLES_CHIFFRES;
 export const IDS_CHIFFRES = Object.keys(LIBELLES_CHIFFRES) as [IdChiffre, ...IdChiffre[]];
 
+/**
+ * Règles par identifiant (table fermée, écrite par nous) : l'unité affichée (jamais celle du modèle), les
+ * mots-clés dont UN doit figurer dans l'extrait (sans accents, minuscules) et les bornes de vraisemblance.
+ */
+export const REGLES_CHIFFRES: Readonly<
+  Record<
+    IdChiffre,
+    { unite: string; mots: readonly string[]; entier: boolean; min: number; max: number }
+  >
+> = {
+  population: {
+    unite: "habitants",
+    mots: ["population", "habitants"],
+    entier: true,
+    min: 1,
+    max: 5_000_000,
+  },
+  entreprises: { unite: "entreprises", mots: ["entreprise"], entier: true, min: 1, max: 2_000_000 },
+  etablissements: {
+    unite: "établissements",
+    mots: ["etablissement"],
+    entier: true,
+    min: 1,
+    max: 3_000_000,
+  },
+  emploi_salarie: {
+    unite: "emplois salariés",
+    mots: ["emploi", "salari"],
+    entier: true,
+    min: 1,
+    max: 3_000_000,
+  },
+  taux_chomage: { unite: "%", mots: ["chomage"], entier: false, min: 0, max: 100 },
+  creations_entreprises: {
+    unite: "créations",
+    mots: ["creation"],
+    entier: true,
+    min: 0,
+    max: 500_000,
+  },
+  offres_emploi: { unite: "offres", mots: ["offre"], entier: true, min: 0, max: 1_000_000 },
+};
+
 /** Codes de département connus (métropole, Corse, outre-mer), normalisés (« 2a » → « 2A »). */
 export function codeValide(code: unknown): code is string {
   if (typeof code !== "string") return false;
   const n = codeDepartementNormal(code);
-  return n !== null && n === code.trim().toUpperCase() && tousLesCodesDepartement().includes(n);
+  return n !== null && n === code && tousLesCodesDepartement().includes(n);
 }
 
 /** `fiche-departement-<code en minuscules>` ; lève si le code n'est pas un département connu. */
@@ -159,10 +352,10 @@ export const FicheDepartementSchema = z
   .object({
     version: z.literal(VERSION_FICHE),
     code: z.string().refine(codeValide, "code de département inconnu"),
-    secteurs: z.array(SecteurSchema).max(8),
-    metiers: z.array(MetierSchema).max(12),
-    villes: z.array(VilleSchema).max(12),
-    chiffres: z.array(ChiffreSchema).max(10),
+    secteurs: z.array(SecteurSchema).max(MAX_SECTEURS),
+    metiers: z.array(MetierSchema).max(MAX_METIERS),
+    villes: z.array(VilleSchema).max(MAX_VILLES),
+    chiffres: z.array(ChiffreSchema).max(MAX_CHIFFRES),
     controle: ControleSchema,
   })
   .strict();

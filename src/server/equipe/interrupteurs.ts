@@ -85,7 +85,7 @@ export const CLES_EQUIPE = {
   nouvelArrivant: "equipe.nouvel_arrivant",
   /** Console des demandes : écran « À appeler maintenant » (file des clients à appeler). Éteint par défaut. */
   consoleAppels: "equipe.console_appels",
-  /** Fiche locale par département : la recherche (compte A, sous plafonds). Éteint par défaut. */
+  /** Fiche locale par département : la recherche (compte désigné, sous plafonds). Éteint par défaut. */
   fichesDepartement: "equipe.fiches_departement",
   /** Fiche locale par département : l'affichage sur les pages. Éteint par défaut. */
   fichesDepartementAffichage: "equipe.fiches_departement_affichage",
@@ -142,6 +142,7 @@ export const PREREQUIS_ALLUMAGE: Readonly<
   [REGLAGES_EQUIPE.examenPagesRelectureEcriture]: CLES_EQUIPE.examenPages,
   [REGLAGES_EQUIPE.photoAutoVision]: CLES_EQUIPE.photoAuto,
   [CLES_EQUIPE.provisoireSurCarte]: CLES_EQUIPE.pageProvisoire,
+  // Une valeur peut être une liste : TOUS les parents doivent être allumés.
   [CLES_EQUIPE.pagesGeneriquesIndexees]: [
     CLES_EQUIPE.fichesDepartementAffichage,
     CLES_EQUIPE.pageProvisoire,
@@ -158,11 +159,12 @@ export async function refusPrerequisAllumage(
     c,
   ) => lireInterrupteursEquipe(c),
 ): Promise<string | null> {
-  const brut = PREREQUIS_ALLUMAGE[cle];
-  if (!brut) return null;
-  const parents: readonly CleEquipe[] = typeof brut === "string" ? [brut] : brut;
-  const etat = await lire(parents);
-  const parent = parents.find((p) => !etat[p].actif);
+  const declare = PREREQUIS_ALLUMAGE[cle];
+  if (!declare) return null;
+  const parents: readonly CleEquipe[] = typeof declare === "string" ? [declare] : declare;
+  if (parents.length === 0) return null;
+  const etats = await lire(parents);
+  const parent = parents.find((p) => !etats[p].actif);
   if (!parent) return null;
   return `Impossible d'allumer ${cle} : ${parent} est éteint. Allumez d'abord ${parent}.`;
 }
@@ -427,9 +429,8 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.pagesGeneriquesIndexees]: {
     nom: "Pages génériques dans Google",
     allume:
-      "les pages génériques sont indexables et entrent dans le plan du site et dans la liste du département (demande l'affichage des fiches et la page provisoire)",
-    eteint:
-      "les pages génériques sont visibles sur le site mais hors des moteurs de recherche (noindex, hors plan du site)",
+      "une page générique dont le département a une fiche affichée devient indexable ; elle entre dans le plan du site et dans les listes (demande l'affichage des fiches et la page provisoire)",
+    eteint: "les pages génériques restent hors des moteurs de recherche",
   },
   [CLES_EQUIPE.nouvelArrivant]: {
     nom: "Mention « Vient de rejoindre Axion-IA.com »",

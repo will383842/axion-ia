@@ -44,6 +44,7 @@ import {
   type CleEquipe,
   examenVisionActif,
   LIBELLES_INTERRUPTEURS,
+  PREREQUIS_ALLUMAGE,
   lireAutorisesForcage,
   REGLAGES_EQUIPE,
   ecrireInterrupteurEquipe,
@@ -153,6 +154,24 @@ describe("écriture", () => {
     h.logCreate.mockRejectedValue(new Error("journal HS"));
     await expect(ecrireInterrupteurEquipe(K, true, null, t0)).resolves.toBeUndefined();
   });
+});
+
+it("fiche locale : trois clés, éteintes par défaut, prérequis d'indexation, libellés", () => {
+  expect(CLES_EQUIPE.fichesDepartement).toBe("equipe.fiches_departement");
+  expect(CLES_EQUIPE.fichesDepartementAffichage).toBe("equipe.fiches_departement_affichage");
+  expect(CLES_EQUIPE.pagesGeneriquesIndexees).toBe("equipe.pages_generiques_indexees");
+  expect(PREREQUIS_ALLUMAGE[CLES_EQUIPE.pagesGeneriquesIndexees]).toEqual([
+    "equipe.fiches_departement_affichage",
+    "equipe.page_provisoire",
+  ]);
+  for (const k of [
+    CLES_EQUIPE.fichesDepartement,
+    CLES_EQUIPE.fichesDepartementAffichage,
+    CLES_EQUIPE.pagesGeneriquesIndexees,
+  ]) {
+    expect(LIBELLES_INTERRUPTEURS[k].nom.length).toBeGreaterThan(5);
+    expect(ALLUMAGE_PAGES_COLLABORATEURS).not.toContain(k);
+  }
 });
 
 it("(10) 50 clés, toutes préfixées equipe.", () => {
