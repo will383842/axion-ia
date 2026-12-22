@@ -1,6 +1,6 @@
 // Fiche d'un contenu (lot L5 de F156). La clé est `a-<articleId>`, `j-<jobId>` ou `s-<idSujet>`
 // (voir `contrat.ts`) ; toute autre forme, ou un contenu introuvable : 404.
-//   a- : article publié, rendu avec le gabarit du site + « Voir sur le site »
+//   a- : article publié, rendu par la page publique 2027 + « Voir sur le site »
 //   j- : écrit, à relire : aperçu depuis le job + « Approuver » / « Demander des modifications »
 //   s- : sujet prévu, pas encore écrit : sujet, mot-clé, date prévue, « Changer la date » (admin)
 // Une seule page <h1> : celle du gabarit (cas a- et j-) ; la fiche la pose elle-même sinon.
@@ -244,8 +244,9 @@ export default async function PageFiche({
   }
 
   const ecrit = peutEcrire(session?.user?.role ?? null);
-  // Gabarits éteints : pas de <h1> de gabarit, la fiche pose le sien.
-  const h1 = !gabaritsV2Actifs();
+  // Un article rend le <h1> de la page publique 2027, gabarits allumés ou non. Seule une actualité
+  // (gabarit d'actualité) sans les gabarits n'a pas de <h1> : la fiche pose le sien.
+  const h1 = fiche.view.isNews && !gabaritsV2Actifs();
   const peutDecider = fiche.genre === "j" && ecrit && fiche.aRelire;
 
   return (
