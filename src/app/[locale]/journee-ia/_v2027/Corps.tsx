@@ -154,6 +154,8 @@ export async function CorpsJourneeIA2027() {
 
   return (
     <CadrePage2027 cle={CLE_PAGE}>
+      {/* Avant le contenu : la feuille de page n'est plus remontée dans <head> (cf. feuille-en-ligne.tsx). */}
+      <FeuillePage2027 cle={CLE_PAGE} />
       <JsonLd graphe={jsonLdJourneeIa2027()} />
 
       {/* 1. Premier écran : titre, quatre piliers, prix, tampon, bouton, « En bref » */}
@@ -593,7 +595,6 @@ export async function CorpsJourneeIA2027() {
         />
         {/* eslint-enable @next/next/no-img-element */}
       </section>
-      <FeuillePage2027 cle={CLE_PAGE} />
     </CadrePage2027>
   );
 }

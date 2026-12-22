@@ -26,6 +26,7 @@ import {
   type CompteurCout,
   type SourceLue,
 } from "./commun";
+import { schemaJsonDe } from "./schema-json";
 import { motsSignificatifs, normaliserTitre } from "./structure-hn";
 
 /** Publics d'un besoin : toutes les organisations, sans ordre de priorité. */
@@ -214,6 +215,7 @@ export async function chercherBesoins(
     system: SYSTEM_CHERCHEUR,
     user,
     maxTokens: MAX_TOKENS_CHERCHEUR,
+    schemaJson: schemaJsonDe(sortieSchema),
   });
   const lu = await lireJsonAvecUneCorrection(
     appel,

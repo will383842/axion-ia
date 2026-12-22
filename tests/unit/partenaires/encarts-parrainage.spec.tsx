@@ -12,10 +12,8 @@ vi.mock("@/content/partenaires/offres", async (importOriginal) => {
     ...o,
     get OFFRES_PARRAINAGE() {
       return etat.duo
-        ? o.OFFRES_PARRAINAGE.map((x) =>
-            x.id === "boursobank" ? { ...x, lien: "https://exemple.test/bourso" } : x,
-          )
-        : o.OFFRES_PARRAINAGE;
+        ? o.OFFRES_PARRAINAGE
+        : o.OFFRES_PARRAINAGE.map((x) => (x.id === "boursobank" ? { ...x, lien: "" } : x));
     },
   };
 });
@@ -130,7 +128,7 @@ describe("encarts de parrainage, mode duo", () => {
     expect(duo).not.toMatch(/offerts|430/);
   });
 
-  it("rendu complet en duo : une seule ligne légale par encart, sans date ni « à l’ouverture »", () => {
+  it("rendu complet en duo : une seule ligne légale par encart, avec la mention de date BoursoBank", () => {
     etat.duo = true;
     for (const nom of ["encart", "fin"]) {
       const h = formes()[nom]!;
@@ -139,7 +137,10 @@ describe("encarts de parrainage, mode duo", () => {
       expect(t, nom).toContain(
         "Liens de parrainage · offres de Finom Payments B.V. et de BoursoBank, conditions sur le site Finom et sur le site BoursoBank",
       );
-      expect(t, nom).not.toMatch(/à l’ouverture|sous réserve|en vigueur|20\d\d/);
+      expect(t, nom).not.toMatch(/à l’ouverture/);
+      expect(t, nom).toContain(
+        "Offre en vigueur au 20 décembre 2026, sous réserve de modification par BoursoBank.",
+      );
       expect(t, nom).not.toMatch(/pour vous|Aucun gain garanti/);
       expect(compte(h, /class="pa-btn[ "]/g), nom).toBe(2);
       expect(h, nom).toContain("Ouvrir mon compte pro");

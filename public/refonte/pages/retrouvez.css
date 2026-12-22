@@ -52,7 +52,7 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 480 / 400;
+  aspect-ratio: 480 / 430;
 }
 .p27 .rt-lien-trait {
   fill: none;
@@ -397,5 +397,244 @@
 @media (max-width: 359px) {
   .p27 .rt-techs {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Passe « grille qualité » du 22/12/2026 : premier écran composé, rien de « trop droit » ---------- */
+.p27 .rt-hero {
+  overflow: clip;
+  background:
+    radial-gradient(
+      circle at 92% 12%,
+      color-mix(in srgb, var(--color-pep-peche) 65%, transparent),
+      transparent 50%
+    ),
+    var(--color-bg);
+}
+.p27 .rt-hero-in {
+  gap: var(--s-2);
+}
+.p27 .rt-chip {
+  transform: rotate(-1.5deg);
+}
+.p27 .rt-hero .p27-h--1 {
+  font-size: clamp(2.5rem, 1rem + 6vw, 5rem);
+}
+.p27 .rt-vis {
+  margin-top: 0;
+  width: auto;
+  max-width: 100%;
+}
+.p27 .rt-svg {
+  width: auto;
+  max-width: 100%;
+  height: clamp(13rem, 36svh, 19rem);
+  margin-inline: auto;
+}
+.p27 .rt-act {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.p27 .rt-act .p27-btn {
+  width: 100%;
+}
+.p27 .rt-appui {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  color: var(--color-fg-muted);
+}
+.p27 .rt-orbite {
+  fill: none;
+  stroke: var(--color-terracotta);
+  stroke-width: 2.5;
+  stroke-dasharray: 3 12;
+  stroke-linecap: round;
+}
+.p27 .rt-sat--2 circle {
+  fill: var(--color-pep-safran);
+}
+.p27 .rt-sat--3 circle {
+  fill: var(--color-pep-vert-soft);
+}
+.p27 .rt-sat--5 circle {
+  fill: var(--color-pep-peche);
+}
+.p27 .rt-sat--6 circle {
+  fill: var(--color-pep-or-soft);
+}
+.p27 .rt-etiq {
+  fill: var(--color-mocha);
+}
+.p27 .rt-etiq--2 {
+  fill: var(--color-terracotta-deep);
+}
+.p27 .rt-etiq--3 {
+  fill: var(--color-pep-safran);
+}
+.p27 .rt-etiq-t {
+  fill: var(--color-mocha-fg);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 800;
+}
+.p27 .rt-etiq-t--3 {
+  fill: var(--color-ink);
+}
+@media (min-width: 900px) {
+  .p27 .rt-hero-in {
+    grid-template-areas: "t vis" "a vis";
+    row-gap: var(--s-3);
+  }
+  .p27 .rt-tx {
+    grid-area: t;
+    align-self: end;
+  }
+  .p27 .rt-act {
+    grid-area: a;
+    align-self: start;
+    justify-items: start;
+  }
+  .p27 .rt-act .p27-btn {
+    width: auto;
+  }
+  .p27 .rt-appui {
+    font-size: 1.375rem;
+  }
+  .p27 .rt-vis {
+    grid-area: vis;
+    width: 100%;
+    max-width: 580px;
+  }
+  .p27 .rt-svg {
+    width: 100%;
+    height: auto;
+  }
+}
+
+/* En bref, en tête de « Où nous trouver » */
+.p27 .rt-tete {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .rt-tete .p27-h {
+  margin: 0;
+}
+.p27 .rt-bref {
+  max-width: 64ch;
+  padding: var(--s-2) var(--s-3);
+  border-left: 6px solid var(--color-terracotta);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  background: var(--color-paper);
+}
+.p27 .rt-bref p {
+  margin: 0;
+}
+.p27 .rt-bref .rt-bref-t {
+  margin-bottom: 0.25rem;
+  font-size: var(--fs-small);
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .rt-tete + .rt-groupe {
+  margin-top: var(--s-4);
+}
+@media (min-width: 900px) {
+  .p27 .rt-tete {
+    grid-template-columns: 0.7fr 1.3fr;
+    gap: var(--s-6);
+    align-items: end;
+  }
+}
+
+/* Cartes : une fiche en ligne se détache (ombre pleine), les fiches penchent une sur trois */
+.p27 .rt-carte.rt-on {
+  box-shadow: 6px 6px 0 var(--color-terracotta);
+}
+@media (min-width: 640px) {
+  .p27 .rt-carte:nth-child(3n + 1) {
+    transform: rotate(-0.8deg);
+  }
+  .p27 .rt-carte:nth-child(3n) {
+    transform: rotate(0.8deg);
+  }
+}
+
+/* Technologies : tuiles de tailles et de teintes inégales */
+.p27 .rt-tech:nth-child(1) {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  border-color: var(--color-mocha);
+}
+.p27 .rt-tech:nth-child(1) span {
+  color: var(--color-mocha-fg-muted);
+}
+.p27 .rt-tech:nth-child(1) small {
+  color: var(--color-pep-safran);
+}
+.p27 .rt-tech:nth-child(2) {
+  background: var(--color-pep-peche);
+  border-color: var(--color-pep-peche);
+}
+.p27 .rt-tech:nth-child(4) {
+  background: var(--color-pep-or-soft);
+  border-color: var(--color-pep-or-soft);
+}
+.p27 .rt-tech :is(b) {
+  font-size: clamp(1.5rem, 1rem + 1.6vw, 2.25rem);
+  letter-spacing: -0.03em;
+}
+@media (min-width: 768px) {
+  .p27 .rt-tech:nth-child(1) {
+    transform: rotate(-1.5deg);
+  }
+  .p27 .rt-tech:nth-child(3) {
+    transform: translateY(1rem) rotate(1deg);
+  }
+}
+
+/* Le code de l'annuaire, posé de travers comme une étiquette */
+@media (min-width: 900px) {
+  .p27 .rt-code {
+    transform: rotate(-1deg);
+    box-shadow: 8px 8px 0 var(--color-terracotta);
+  }
+}
+
+/* Questions : deux zones à l'ordinateur */
+.p27 .rt-faq-g .rt-faq {
+  max-width: none;
+}
+@media (min-width: 900px) {
+  .p27 .rt-faq-g {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .p27 .rt-faq-g .rt-faq {
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .rt-orbite {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: rt-tourne 60s linear infinite;
+  }
+  .p27 .rt-carte,
+  .p27 .rt-tech {
+    transition: transform var(--duration-fast) ease-out;
+  }
+  .p27 .rt-carte:hover,
+  .p27 .rt-tech:hover {
+    transform: translateY(-4px) rotate(0deg);
+  }
+  @keyframes rt-tourne {
+    to {
+      transform: rotate(360deg);
+    }
   }
 }

@@ -174,10 +174,14 @@ describe("bulkApproveReviews : porte à blanc", () => {
     );
     const r = await bulkApproveReviews(75, 50);
     expect(r.approved).toBe(1);
-    const cibles = reviewUpdateMany.mock.calls.map(
-      (c) => (c[0] as { where: { id: string } }).where.id,
-    );
-    expect(cibles).toEqual(["r2"]);
+    type Appel = { where: { id: string }; data: { status?: string; reviewNotes?: string } };
+    const appels = reviewUpdateMany.mock.calls.map((c) => c[0] as Appel);
+    expect(appels.filter((a) => a.data.status === "approved").map((a) => a.where.id)).toEqual([
+      "r2",
+    ]);
+    // C50 : la ligne écartée n'est jamais retirée en silence : son motif de fond s'écrit sur la fiche.
+    const note = appels.find((a) => a.where.id === "r1" && a.data.reviewNotes);
+    expect(note?.data.reviewNotes).toMatch(/^Retenu par la porte qualité : /);
     expect(queueAdd).toHaveBeenCalledTimes(1);
   });
 });

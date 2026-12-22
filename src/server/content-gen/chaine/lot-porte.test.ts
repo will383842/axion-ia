@@ -289,7 +289,8 @@ describe("lot porte : un bon article n'est plus abandonné", () => {
     expect(r.issue === "a_relire" && r.contenu.correctionsARelire).toEqual(
       expect.arrayContaining([expect.objectContaining({ probleme: "longueur_hors_fourchette" })]),
     );
-    expect(refus).toEqual([]);
+    // C48 : le renvoi en réécriture laisse une ligne de refus (tentative 1), jamais un abandon.
+    expect(refus).toEqual([expect.objectContaining({ role: "redacteur", code: "autre" })]);
   });
 
   it("C37d : collision de clé section:probleme (cta non grave avant, règle grave après) : défaut grave nouveau détecté, article d'avant gardé", async () => {

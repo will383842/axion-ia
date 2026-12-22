@@ -3,8 +3,9 @@
 //
 // Lot « banque services 2026-12 » : 8 bannières (Journée IA et Transformation par l'IA).
 // Données lues dans docs/image-bank/banque-services-2026-12/fiches.json, via SEED_FICHES_FILE.
-// Aucun fichier partagé n'est modifié : le branchement dans le semeur et le workflow est à faire
-// après la fusion du lot « transformation » (voir le corps de PR).
+// Le lot est branché dans le semeur (LOTS_SUPPLEMENTAIRES de scripts/seed-images.cjs) et copié par
+// le workflow image-bank-seed.yml ; le branchement est testé dans
+// tests/unit/seo/seed-images-lots-supplementaires.spec.ts.
 
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
