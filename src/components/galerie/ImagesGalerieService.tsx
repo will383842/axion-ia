@@ -5,22 +5,22 @@
  * aucun slogan ni titre ajouté ici.
  */
 import Image from "next/image";
-import { Link } from "@/i18n/navigation";
+import Link from "next/link";
 import { Container } from "@/components/layout/Container";
-import { fichesGaleriePourService, type FicheService } from "@/server/image-bank/liens-croises";
+import type { FicheService } from "@/server/image-bank/liens-croises";
 
 interface Props {
   readonly fiches: ReadonlyArray<FicheService>;
 }
 
-export async function ImagesGalerieService({ fiches }: Props) {
+export function ImagesGalerieService({ fiches }: Props) {
   if (fiches.length === 0) return null;
   return (
     <Container>
       <ul className="grid grid-cols-2 gap-4 py-6 md:grid-cols-4">
         {fiches.map((f) => (
           <li key={f.slug}>
-            <Link href={{ pathname: "/galerie/[slug]", params: { slug: f.slug } }}>
+            <Link href={`/fr/galerie/${f.slug}`} prefetch={false}>
               <Image
                 src={f.src}
                 alt={f.alt}
@@ -36,13 +36,4 @@ export async function ImagesGalerieService({ fiches }: Props) {
       </ul>
     </Container>
   );
-}
-
-/** Ligne unique posée en bas d'une page de service : lit la base puis rend les images. */
-export async function ImagesGalerieServiceBloc({
-  modules,
-}: {
-  readonly modules: ReadonlyArray<string>;
-}) {
-  return <ImagesGalerieService fiches={await fichesGaleriePourService(modules)} />;
 }

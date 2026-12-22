@@ -7,12 +7,8 @@ import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/prisma", () => ({ prisma: { imageAsset: { findMany: vi.fn() } } }));
-vi.mock("@/i18n/navigation", () => ({
-  Link: ({ children, href }: { children: React.ReactNode; href: { params: { slug: string } } }) => (
-    <a href={`/fr/galerie/${href.params.slug}`}>{children}</a>
-  ),
-}));
+const findMany = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/prisma", () => ({ prisma: { imageAsset: { findMany } } }));
 
 import {
   CONTEXTE_MODULE_FR,
@@ -35,6 +31,8 @@ function cand(slug: string, extra: Partial<CandidatService> = {}): CandidatServi
     filePath: `/images/${slug}.webp`,
     width: 1200,
     height: 630,
+    targetCity: null,
+    geoPlacename: null,
     translations: [
       {
         languageCode: "fr",
@@ -98,11 +96,31 @@ describe("lot 7 — images de la galerie sur les pages de service", () => {
     expect(await ImagesGalerieService({ fiches: [] })).toBeNull();
   });
 
+  it.each([
+    ["audit", "audit/_v2027/Corps", "CorpsAuditHub2027"],
+    ["formations", "formations/_v2027/CorpsHub", "CorpsFormations2027"],
+    ["implementation", "implementation/_v2027/CorpsHub", "CorpsHub2027"],
+    ["journee-ia", "journee-ia/_v2027/Corps", "CorpsJourneeIA2027"],
+    ["un-a-un", "un-a-un/_v2027/Corps", "CorpsCoaching2027"],
+  ])("le corps 2027 de %s rend un lien /fr/galerie/…", async (_page, chemin, nom) => {
+    findMany.mockResolvedValue([cand("image-de-service")]);
+    const mod = (await import(`@/app/[locale]/${chemin}`)) as Record<string, () => Promise<never>>;
+    const html = renderToStaticMarkup(await mod[nom]!());
+    expect(html).toContain('href="/fr/galerie/image-de-service"');
+  });
+
+  it("une base absente donne un bloc vide, sans erreur", async () => {
+    findMany.mockRejectedValue(new Error("base absente"));
+    const mod = await import("@/app/[locale]/audit/_v2027/Corps");
+    const html = renderToStaticMarkup(await mod.CorpsAuditHub2027());
+    expect(html).not.toContain("/fr/galerie/");
+  });
+
   it.each(["audit", "formations", "implementation", "journee-ia", "un-a-un"])(
-    "la page %s porte exactement une ligne du composant",
+    "la page %s ne porte plus le bloc (ancienne version non servie)",
     (page) => {
       const src = readFileSync(join(racine, `src/app/[locale]/${page}/page.tsx`), "utf8");
-      expect(src.match(/<ImagesGalerieServiceBloc\b/g)).toHaveLength(1);
+      expect(src).not.toMatch(/ImagesGalerieService/);
     },
   );
 });
@@ -156,6 +174,18 @@ describe("lot 8 — description méta plafonnée à 160 signes", () => {
     const r = plafonnerDescriptionMeta(d);
     expect(r.length).toBeLessThanOrEqual(160);
     expect(r.endsWith(".")).toBe(true);
+  });
+  it("un point en position 160 ne fait pas dépasser 160 signes", () => {
+    const d = `${"a".repeat(159)}. ${"suite du texte ".repeat(5)}`;
+    expect(d[159]).toBe(".");
+    const r = plafonnerDescriptionMeta(d);
+    expect(r.length).toBeLessThanOrEqual(160);
+  });
+  it("un point sans espace après (3.5) n'est pas une fin de phrase", () => {
+    const d = `${"mot ".repeat(35)}version 3.5${"x".repeat(30)} ${"fin ".repeat(10)}`;
+    const r = plafonnerDescriptionMeta(d);
+    expect(r.length).toBeLessThanOrEqual(160);
+    expect(r).not.toMatch(/3\.$/);
   });
   it("sans phrase, coupe à un mot entier", () => {
     const r = plafonnerDescriptionMeta("mot ".repeat(80).trim());

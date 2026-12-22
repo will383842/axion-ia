@@ -44,6 +44,8 @@ import {
   REGULIER,
   type QuestionCoaching,
 } from "./contenu-2027";
+import { ImagesGalerieService } from "@/components/galerie/ImagesGalerieService";
+import { fichesGaleriePourService } from "@/server/image-bank/liens-croises";
 import { jsonLdCoaching2027 } from "./jsonld-2027";
 
 const BASE = "/refonte/pages/coaching";
@@ -136,6 +138,7 @@ function QuestionFaq({ q, ouverte = false }: { q: QuestionCoaching; ouverte?: bo
 }
 
 export async function CorpsCoaching2027() {
+  const fichesGalerie = await fichesGaleriePourService(["un-a-un"]);
   const { fiches } = await lireCarteCollaborateurs();
   const premieres = FAQ_VISIBLES.slice(0, FAQ_VISIBLES_D_EMBLEE);
   const autres = FAQ_VISIBLES.slice(FAQ_VISIBLES_D_EMBLEE);
@@ -411,6 +414,7 @@ export async function CorpsCoaching2027() {
           {APPEL_FINAL.ecrire.libelle}
         </Link>
       </BandeauNuit>
+      <ImagesGalerieService fiches={fichesGalerie} />
       <BarreAppelPouce depuis="coaching-pouce" />
     </CadrePage2027>
   );

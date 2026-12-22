@@ -88,8 +88,8 @@ export interface CandidatService {
   filePath: string;
   width: number;
   height: number;
-  targetCity?: string | null;
-  geoPlacename?: string | null;
+  targetCity: string | null;
+  geoPlacename: string | null;
   translations: ReadonlyArray<CandidateTr & { alt: string }>;
 }
 

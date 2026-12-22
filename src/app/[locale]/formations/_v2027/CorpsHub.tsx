@@ -32,6 +32,8 @@ import {
   SEMINAIRE_GRAND,
   SEMINAIRE_SLUG,
 } from "./contenu-2027";
+import { ImagesGalerieService } from "@/components/galerie/ImagesGalerieService";
+import { fichesGaleriePourService } from "@/server/image-bank/liens-croises";
 import { nomPublic } from "./fiche-donnees";
 import { Fleche, Icone, SpriteFormations } from "./Icone";
 import { grapheHub2027 } from "./jsonld-2027";
@@ -41,7 +43,8 @@ const VISUEL_HUB = "/refonte/pages/formations/carte-formations.svg";
 const href = (slug: string) => `/fr/formations/${slug}`;
 
 /** Hub /fr/formations v2027 : composant serveur, aucun JavaScript client. */
-export function CorpsFormations2027() {
+export async function CorpsFormations2027() {
+  const fichesGalerie = await fichesGaleriePourService(["interventions"]);
   const generales = getFormationsV2ByCategorie("generale");
   const metiers = getFormationsV2ByCategorie("metier");
   const secteurs = getFormationsV2ByCategorie("secteur");
@@ -297,6 +300,7 @@ export function CorpsFormations2027() {
           </Link>
         </nav>
       </BandeauNuit>
+      <ImagesGalerieService fiches={fichesGalerie} />
       <JsonLd graphe={grapheHub2027()} />
     </CadrePage2027>
   );
