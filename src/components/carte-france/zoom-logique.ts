@@ -304,6 +304,99 @@ export function decalagesCouronne(n: number): { x: number; y: number }[] {
   });
 }
 
+/** Rayon dessiné d'une marque de personne, d'un « +N » de la vue d'ensemble et d'une pastille de zoom (pixels). */
+export const RAYON_MARQUE_PX = 13;
+export const RAYON_PLUS_PX = 19;
+export const RAYON_PASTILLE_PX = 22;
+/** Demi-cible du siège (44 px) : aucun autre dessin n'y entre, il reste visible et facile à toucher. */
+export const RAYON_SIEGE_PX = 22;
+
+/** Diamètre (pixels) de l'anneau d'une couronne : ses points et une marge, sans plus. */
+export const diametreCouronne = (n: number): number => 2 * rayonCouronne(n) + 36;
+
+export interface Disque {
+  /** Centre et rayon, en pixels à l'écran. */
+  x: number;
+  y: number;
+  r: number;
+}
+
+/**
+ * Décalages (pixels à l'écran) qui dégagent le siège et séparent les dessins qui se recouvrent. Le siège ne bouge
+ * jamais ; les autres s'écartent juste assez, dans leur direction d'origine (vers l'est s'ils sont exactement
+ * dessus). Un dessin que rien ne gêne garde sa vraie place. Déterministe.
+ */
+export function ecarter(
+  disques: ReadonlyArray<Disque>,
+  siege: { x: number; y: number } | null,
+): { x: number; y: number }[] {
+  const p = disques.map((d) => ({ ...d }));
+  for (let tour = 0; tour < 60; tour++) {
+    let bouge = false;
+    for (let i = 0; i < p.length; i++) {
+      for (let j = i + 1; j < p.length; j++) {
+        const [a, b] = [p[i]!, p[j]!];
+        const [dx, dy] = [b.x - a.x, b.y - a.y];
+        const d = Math.hypot(dx, dy);
+        const manque = a.r + b.r - d;
+        if (manque <= 0.25) continue;
+        bouge = true;
+        const [ux, uy] = d > 0.5 ? [dx / d, dy / d] : [1, 0];
+        a.x -= (ux * manque) / 2;
+        a.y -= (uy * manque) / 2;
+        b.x += (ux * manque) / 2;
+        b.y += (uy * manque) / 2;
+      }
+    }
+    // Le siège en dernier : c'est sa place qui est garantie.
+    if (siege) {
+      for (const a of p) {
+        const [dx, dy] = [a.x - siege.x, a.y - siege.y];
+        const d = Math.hypot(dx, dy);
+        const manque = a.r + RAYON_SIEGE_PX - d;
+        if (manque <= 0.25) continue;
+        bouge = true;
+        const [ux, uy] = d > 0.5 ? [dx / d, dy / d] : [1, 0];
+        a.x += ux * manque;
+        a.y += uy * manque;
+      }
+    }
+    if (!bouge) break;
+  }
+  return p.map((a, i) => ({
+    x: Math.round(a.x - disques[i]!.x),
+    y: Math.round(a.y - disques[i]!.y),
+  }));
+}
+
+/** Rayon (unités du tracé) autour d'un point dans lequel on compte ses voisins pour trouver la zone la plus fournie. */
+const RAYON_FOYER = 110;
+
+/**
+ * Où zoomer avec le bouton « + » : le centre de la zone qui a le plus de points parmi ceux que l'on voit ; à
+ * égalité, la plus proche du siège ; sans personne, le siège ; sinon `null` (le centre de la vue).
+ */
+export function foyer(
+  points: ReadonlyArray<{ x: number; y: number }>,
+  siege: { x: number; y: number } | null,
+): { x: number; y: number } | null {
+  let meilleur: { x: number; y: number }[] = [];
+  let distance = Infinity;
+  for (const p of points) {
+    const voisins = points.filter((q) => Math.hypot(q.x - p.x, q.y - p.y) <= RAYON_FOYER);
+    const d = siege ? Math.hypot(p.x - siege.x, p.y - siege.y) : 0;
+    if (voisins.length > meilleur.length || (voisins.length === meilleur.length && d < distance)) {
+      meilleur = voisins;
+      distance = d;
+    }
+  }
+  if (meilleur.length === 0) return siege;
+  return {
+    x: meilleur.reduce((s, p) => s + p.x, 0) / meilleur.length,
+    y: meilleur.reduce((s, p) => s + p.y, 0) / meilleur.length,
+  };
+}
+
 /** Annonce d'un groupe : « 3 collaborateurs autour de Lyon ». */
 export const libellePastille = (n: number, lieu: string): string =>
   `${n} collaborateur${n > 1 ? "s" : ""}${lieu ? ` autour de ${lieu}` : ""}`;

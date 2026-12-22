@@ -24,14 +24,20 @@ import {
   DUREE_MS,
   IDENTITE,
   PALIERS,
+  RAYON_MARQUE_PX,
+  RAYON_PASTILLE_PX,
   SEUIL_RETOUR,
   ZOOM_MAX,
   amorti,
   bornerVue,
   decalagesCouronne,
   deplacer,
+  diametreCouronne,
+  ecarter,
   estIdentite,
+  enPixels,
   figureDe,
+  foyer,
   interpoler,
   libelleNiveau,
   libellePastille,
@@ -58,9 +64,19 @@ import {
 
 const INTERACTIF = "a, button, input, label, select, textarea, summary";
 const GRANDES_VILLES = 10;
+const POIDS_SIEGE = 1e6;
 const DUREE_VOILE_MS = 1500;
 /** Le voile de la molette n'apparaît que si la molette s'est tue ce temps-là, le curseur encore sur la carte. */
 const DELAI_VOILE_MOLETTE_MS = 300;
+/** Sous cette largeur de scène, au doigt, la petite fiche s'ouvre en feuille au bas de l'écran. */
+const LARGEUR_FEUILLE = 480;
+/** Places d'un nom après celle d'origine : à droite, à gauche, au-dessus, au-dessous, puis en haut à droite. */
+const COTES = ["d", "g", "h", "b", "hd"] as const;
+
+const auDoigt = (): boolean =>
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  window.matchMedia("(hover: none)").matches;
 
 const reduit = (): boolean =>
   typeof window !== "undefined" &&
@@ -106,6 +122,8 @@ export default function ZoomCarte({
   const [hote, setHote] = useState<HTMLElement | null>(null);
   const [absents, setAbsents] = useState<ReadonlySet<string>>(new Set());
   const [roles, setRoles] = useState<ReadonlyMap<string, string>>(new Map());
+  /** Le siège (repère du tracé), quand la carte le montre : rien ne le recouvre. */
+  const [siege, setSiege] = useState<{ x: number; y: number } | null>(null);
 
   const parId = useMemo(() => new Map(points.map((p) => [p.id, p] as const)), [points]);
 
@@ -134,6 +152,30 @@ export default function ZoomCarte({
     },
     [absents],
   );
+
+  // Décalages (pixels) de chaque groupe du palier : le siège dégagé, aucun dessin sur un autre.
+  const ecarts = useMemo(() => {
+    const m = new Map<string, { x: number; y: number }>();
+    const u = pxParUnite({ l: largeur, h: 0 }) * niveau;
+    const res = ecarter(
+      actifs.map((g) => {
+        const f = figure(g, niveau);
+        return {
+          x: g.x * u,
+          y: g.y * u,
+          r:
+            f === "point"
+              ? RAYON_MARQUE_PX
+              : f === "pastille"
+                ? RAYON_PASTILLE_PX
+                : diametreCouronne(g.ids.length) / 2,
+        };
+      }),
+      siege ? { x: siege.x * u, y: siege.y * u } : null,
+    );
+    actifs.forEach((g, i) => m.set(g.cle, res[i]!));
+    return m;
+  }, [actifs, figure, niveau, largeur, siege]);
 
   // Tous les groupes à dessiner, tous paliers confondus : ceux du palier courant sont actifs, les autres en fondu.
   const rendus = useMemo(() => {
@@ -166,10 +208,10 @@ export default function ZoomCarte({
     [poidsLieu],
   );
 
-  const donnees = useRef({ niveau, actifs, figure, parId, poidsLieu, grandes });
+  const donnees = useRef({ niveau, actifs, figure, parId, poidsLieu, grandes, siege });
   useEffect(() => {
-    donnees.current = { niveau, actifs, figure, parId, poidsLieu, grandes };
-  }, [niveau, actifs, figure, parId, poidsLieu, grandes]);
+    donnees.current = { niveau, actifs, figure, parId, poidsLieu, grandes, siege };
+  }, [niveau, actifs, figure, parId, poidsLieu, grandes, siege]);
 
   // ── Moteur : vue, animation, gestes. Tout est écrit dans le DOM, sans état React par image. ──────────────────
   useEffect(() => {
@@ -308,6 +350,12 @@ export default function ZoomCarte({
       animer(k <= 1 ? IDENTITE : bornerVue(zoomerSur(vue, k, point), c));
     };
 
+    /** Un point éteint par le palier, un fondu ou le filtre de rôle ne gêne personne. */
+    const visible = (el: Element): boolean => {
+      const s = getComputedStyle(el);
+      return s.visibility !== "hidden" && s.display !== "none" && Number(s.opacity || 1) > 0.5;
+    };
+
     // ── Noms sans chevauchement et petites fiches tenues dans la scène ──────────────────────────────────────
     const classesInitiales = new Map<HTMLElement, string>();
     const ranger = () => {
@@ -319,13 +367,26 @@ export default function ZoomCarte({
         if (!el.hasAttribute("data-toujours")) el.removeAttribute("data-vu");
         el.removeAttribute("data-cote");
       }
-      const candidats: (CandidatEtiquette & { el: HTMLElement })[] = [];
+      const repereDe = new Map(
+        [...calque.querySelectorAll<SVGElement>("[data-repere]")].map(
+          (el) => [el.dataset["repere"] ?? "", el] as const,
+        ),
+      );
+      const candidats: (CandidatEtiquette & { el: HTMLElement; porteur: Element | null })[] = [];
       let rang = 0;
       const ajouter = (el: HTMLElement, poids: number, o: { siege?: boolean; grande: boolean }) => {
+        // Un point ou un groupe sorti de la scène n'est pas nommé : son nom flotterait seul au bord.
+        const a = el.closest(".pt, .cfu-groupe, .lyl, .cfu-fixe")?.getBoundingClientRect();
+        if (
+          a &&
+          (a.left < cadre.left || a.left > cadre.right || a.top < cadre.top || a.top > cadre.bottom)
+        )
+          return;
         const r = el.getBoundingClientRect();
         candidats.push({
           id: String(rang++),
           el,
+          porteur: el.closest(".pt") ?? repereDe.get(el.dataset["nomDe"] ?? "") ?? null,
           poids,
           palier: el.hasAttribute("data-toujours") ? 1 : palierEtiquette({ ...o, etroit }),
           rect: { x: r.left, y: r.top, l: r.width, h: r.height },
@@ -334,7 +395,7 @@ export default function ZoomCarte({
       for (const el of calque.querySelectorAll<HTMLElement>(".vl, [data-nom]")) {
         const pt = el.closest<HTMLElement>(".pt");
         const groupe = el.closest<HTMLElement>(".cfu-groupe");
-        if (pt?.hasAttribute("data-siege")) ajouter(el, 1e6, { siege: true, grande: true });
+        if (pt?.hasAttribute("data-siege")) ajouter(el, POIDS_SIEGE, { siege: true, grande: true });
         else if (pt) {
           // Point d'une personne : nommé quand il est seul (les couronnes et pastilles portent le nom du groupe).
           const id = pt.dataset.point ?? "";
@@ -365,27 +426,51 @@ export default function ZoomCarte({
         if (b.bottom > cadre.top + 1 && b.top < cadre.bottom - 1)
           prises.push({ x: b.left, y: cadre.top, l: b.width * 1.06, h: cadre.height });
       }
-      // Aucun nom ne recouvre une couronne ni une pastille visible.
+      // Aucun nom ne recouvre une couronne, une pastille, ni la marque d'une autre personne.
       const disques =
         d.niveau === 1
-          ? ".couronne"
+          ? ".couronne, .plus"
           : ".cfu-groupe:not([data-inactif]) :is(.cfu-anneau, .cfu-pastille)";
       for (const disque of calque.querySelectorAll<HTMLElement>(disques)) {
         const b = disque.getBoundingClientRect();
         if (b.width > 0) prises.push({ x: b.left, y: b.top, l: b.width, h: b.height });
       }
-      // Du plus important au moins important ; un nom gêné essaie l'autre côté de son point avant d'être masqué.
+      const marques: { porteur: Element | null; rect: Rect }[] = [];
+      for (const mk of calque.querySelectorAll<Element>(".pt .mk")) {
+        const porteur = mk.closest(".pt");
+        const b = mk.getBoundingClientRect();
+        if (b.width > 0 && !mk.closest(".fiche") && porteur && visible(porteur))
+          marques.push({ porteur, rect: { x: b.left, y: b.top, l: b.width, h: b.height } });
+      }
+      for (const [, el] of repereDe) {
+        const b = el.getBoundingClientRect();
+        if (b.width > 0)
+          marques.push({ porteur: el, rect: { x: b.left, y: b.top, l: b.width, h: b.height } });
+      }
+      // Du plus important au moins important ; un nom gêné essaie les autres côtés de son point ou de son groupe
+      // avant d'être masqué : il reste toujours collé à ce qu'il nomme.
       for (const c of ordonnerEtiquettes(candidats, d.niveau)) {
-        let r = c.rect;
-        if (!placeLibre(r, prises, zoneLibre)) {
-          c.el.setAttribute("data-cote", "g");
+        const autres = marques.filter((m) => m.porteur !== c.porteur).map((m) => m.rect);
+        const libre = (r: Rect) =>
+          placeLibre(r, prises, zoneLibre) && placeLibre(r, autres, zoneLibre, 1);
+        let r: Rect | null = libre(c.rect) ? c.rect : null;
+        for (const cote of COTES) {
+          if (r) break;
+          c.el.setAttribute("data-cote", cote);
           const b = c.el.getBoundingClientRect();
-          r = { x: b.left, y: b.top, l: b.width, h: b.height };
-          if (!placeLibre(r, prises, zoneLibre)) {
-            c.el.removeAttribute("data-cote");
-            c.el.removeAttribute("data-vu");
+          const essai = { x: b.left, y: b.top, l: b.width, h: b.height };
+          if (libre(essai)) r = essai;
+        }
+        if (!r) {
+          c.el.removeAttribute("data-cote");
+          // Le siège est toujours nommé, même quand tout est serré autour de lui.
+          if (c.poids >= POIDS_SIEGE) {
+            prises.push(c.rect);
+            c.el.setAttribute("data-vu", "");
             continue;
           }
+          c.el.removeAttribute("data-vu");
+          continue;
         }
         prises.push(r);
         c.el.setAttribute("data-vu", "");
@@ -399,12 +484,73 @@ export default function ZoomCarte({
         const x = r.left - cadre.left;
         const y = r.top - cadre.top;
         pt.style.setProperty("--xe", `${x.toFixed(1)}px`);
-        pt.classList.toggle("up", y > cadre.height * 0.55);
-        pt.classList.toggle("dn", y <= cadre.height * 0.55);
+        orienter(pt, y > cadre.height * 0.55);
         pt.classList.toggle("g", x > cadre.width * 0.45);
         pt.classList.toggle("d", x <= cadre.width * 0.45);
       }
     };
+    const orienter = (pt: HTMLElement, versLeHaut: boolean) => {
+      pt.classList.toggle("up", versLeHaut);
+      pt.classList.toggle("dn", !versLeHaut);
+    };
+
+    // ── Petite fiche ouverte : toujours entière dans l'écran ─────────────────────────────────────────────────
+    let feuille: HTMLElement | null = null;
+    let fermer: HTMLButtonElement | null = null;
+    /** Referme la feuille du bas de l'écran ; le point garde le focus au clavier. */
+    const fermerFeuille = () => {
+      const f = feuille;
+      if (!f) return;
+      feuille = null;
+      fermer?.remove();
+      fermer = null;
+      f.removeEventListener("toggle", onFeuille);
+      f.removeAttribute("popover");
+      const radio = f.closest(".pt")?.querySelector<HTMLInputElement>(".tact-r");
+      if (radio) radio.checked = false;
+    };
+    const onFeuille = (e: Event) => {
+      // Toucher ailleurs, ou Échap : le navigateur referme, le point se libère.
+      if ((e as Event & { newState?: string }).newState === "closed") fermerFeuille();
+    };
+    const ouvrirFeuille = (pt: HTMLElement) => {
+      const f = pt.querySelector<HTMLElement>(".fiche");
+      if (!f || f === feuille) return;
+      fermerFeuille();
+      if (typeof f.showPopover !== "function") return; // Navigateur ancien : la fiche reste tenue dans la carte.
+      f.setAttribute("popover", "auto");
+      fermer = document.createElement("button");
+      fermer.type = "button";
+      fermer.className = "cfu-fermer";
+      fermer.setAttribute("aria-label", "Fermer la fiche");
+      fermer.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      fermer.addEventListener("click", fermerFeuille);
+      f.append(fermer);
+      feuille = f;
+      f.showPopover();
+      f.addEventListener("toggle", onFeuille);
+    };
+    const onOuvrir = (e: Event) => {
+      const cible = e.target as Element;
+      const pt = cible.closest<HTMLElement>(".pt[data-fiche]");
+      if (!pt || cible.closest(".fiche")) return;
+      const cadre = scene.getBoundingClientRect();
+      if (e.type === "change" && auDoigt() && cadre.width < LARGEUR_FEUILLE) {
+        ouvrirFeuille(pt);
+        return;
+      }
+      // Au-dessus ou au-dessous du point : là où elle tient dans la partie de la carte que l'écran montre.
+      const h = pt.querySelector<HTMLElement>(".fiche")?.offsetHeight ?? 0;
+      if (h <= 0) return;
+      const y = pt.getBoundingClientRect().top;
+      const dessus = y - Math.max(0, cadre.top) - 28;
+      const dessous = Math.min(window.innerHeight, cadre.bottom) - y - 28;
+      const haut = pt.classList.contains("up");
+      if (haut ? dessus < h && dessous > dessus : dessous < h && dessus > dessous)
+        orienter(pt, !haut);
+    };
+
     const planifierRangement = () => {
       ranger();
       // Les points qui se déplacent (scission, regroupement) arrivent à leur place 250 ms plus tard.
@@ -412,9 +558,29 @@ export default function ZoomCarte({
       minuteurRangement = window.setTimeout(ranger, DUREE_MS + 40);
     };
 
+    /** « + » : le palier suivant, centré sur la zone la plus fournie parmi les points que l'on voit. */
+    const zoomerSurFoyer = () => {
+      const c = taille();
+      const d = donnees.current;
+      const depart = anime ? bornerVue(vue, c) : vue;
+      const vus = [...d.parId.values()].filter((p) => {
+        const e = enPixels(p, c);
+        const [x, y] = [e.x * depart.k + depart.tx, e.y * depart.k + depart.ty];
+        return x >= 0 && x <= c.l && y >= 0 && y <= c.h;
+      });
+      const f = foyer(vus, estIdentite(depart) ? d.siege : null);
+      const k = palierSuivant(cibleK);
+      if (!f) {
+        zoomerVers(k, centre());
+        return;
+      }
+      const e = enPixels(f, c);
+      animer(bornerVue({ k, tx: c.l / 2 - e.x * k, ty: c.h / 2 - e.y * k }, c));
+    };
+
     moteur.current = {
       zoomer: (sens) =>
-        zoomerVers(sens > 0 ? palierSuivant(cibleK) : palierPrecedent(cibleK), centre()),
+        sens > 0 ? zoomerSurFoyer() : zoomerVers(palierPrecedent(cibleK), centre()),
       recentrer: () => animer(IDENTITE),
       ranger: planifierRangement,
     };
@@ -692,6 +858,8 @@ export default function ZoomCarte({
     setRoles(
       new Map(elements.map((el) => [el.dataset.point ?? "", el.dataset.role ?? ""] as const)),
     );
+    const elSiege = calque.querySelector<HTMLElement>("[data-siege]");
+    setSiege(elSiege ? { x: Number(elSiege.dataset["x"]), y: Number(elSiege.dataset["y"]) } : null);
     setHote(calque.querySelector<HTMLElement>("[data-pastilles]"));
     lireFiltre();
     lireTaille();
@@ -715,6 +883,7 @@ export default function ZoomCarte({
     zone.addEventListener("click", onClic, true);
     zone.addEventListener("dblclick", onDblClick);
     calque.addEventListener("click", onCadrer);
+    for (const t of ["change", "focusin", "pointerover"]) calque.addEventListener(t, onOuvrir);
     zone.addEventListener("touchstart", onTouchStart, { passive: false });
     zone.addEventListener("touchmove", onTouchMove, { passive: false });
     zone.addEventListener("touchend", onTouchEnd, { passive: false });
@@ -743,6 +912,8 @@ export default function ZoomCarte({
       zone.removeEventListener("click", onClic, true);
       zone.removeEventListener("dblclick", onDblClick);
       calque.removeEventListener("click", onCadrer);
+      for (const t of ["change", "focusin", "pointerover"]) calque.removeEventListener(t, onOuvrir);
+      fermerFeuille();
       zone.removeEventListener("touchstart", onTouchStart);
       zone.removeEventListener("touchmove", onTouchMove);
       zone.removeEventListener("touchend", onTouchEnd);
@@ -771,10 +942,12 @@ export default function ZoomCarte({
   const origines = useRef(
     new Map<HTMLElement, { left: string; top: string; ex: string; ey: string }>(),
   );
+  const decalages = useRef(new Map<HTMLElement, { dx: string; dy: string }>());
   useLayoutEffect(() => {
     const calque = racine.current?.parentElement?.querySelector<HTMLElement>("[data-calque]");
     if (!calque) return;
     const memo = origines.current;
+    const memoDx = decalages.current;
     const placer = (el: HTMLElement, x: string, y: string, ex = 0, ey = 0, fondu = false) => {
       if (!memo.has(el))
         memo.set(el, {
@@ -825,11 +998,58 @@ export default function ZoomCarte({
         if (!places.has(id) && p) placer(el, gauche(p.x), haut(p.y));
       }
     }
+    // Léger décalage de chaque dessin : le siège dégagé, rien sur rien (`ecarter`).
+    const decaler = (el: HTMLElement, e: { x: number; y: number } | undefined) => {
+      if (!memoDx.has(el))
+        memoDx.set(el, {
+          dx: el.style.getPropertyValue("--dx"),
+          dy: el.style.getPropertyValue("--dy"),
+        });
+      el.style.setProperty("--dx", `${e?.x ?? 0}px`);
+      el.style.setProperty("--dy", `${e?.y ?? 0}px`);
+    };
+    if (niveau === 1) {
+      const amas = [...calque.querySelectorAll<HTMLElement>("[data-amas]")];
+      const u = pxParUnite({ l: largeur, h: 0 });
+      const res =
+        largeur > 0
+          ? ecarter(
+              amas.map((a) => ({
+                x: Number(a.dataset["x"]) * u,
+                y: Number(a.dataset["y"]) * u,
+                r: Number(a.dataset["rayon"]),
+              })),
+              siege ? { x: siege.x * u, y: siege.y * u } : null,
+            )
+          : [];
+      if (largeur > 0)
+        amas.forEach((a, i) => {
+          for (const el of a.querySelectorAll<HTMLElement>(":scope > :is(.pt, .couronne, .lyl)"))
+            decaler(el, res[i]);
+        });
+    } else {
+      for (const g of actifs)
+        for (const id of g.ids) {
+          const el = parPoint.get(id);
+          if (el) decaler(el, ecarts.get(g.cle));
+        }
+    }
     moteur.current?.ranger();
-  }, [niveau, actifs, figure, parId]);
+  }, [niveau, actifs, figure, parId, ecarts, largeur, siege]);
   useEffect(() => {
     const memo = origines.current;
+    const memoDx = decalages.current;
     return () => {
+      for (const [el, o] of memoDx) {
+        for (const [nom, v] of [
+          ["--dx", o.dx],
+          ["--dy", o.dy],
+        ] as const) {
+          if (v) el.style.setProperty(nom, v);
+          else el.style.removeProperty(nom);
+        }
+      }
+      memoDx.clear();
       for (const [el, o] of memo) {
         el.style.left = o.left;
         el.style.top = o.top;
@@ -848,7 +1068,7 @@ export default function ZoomCarte({
     [niveau, actifs, figure],
   );
   /** Un groupe en fondu rejoint le groupe actif qui contient ses membres (regroupement), sinon reste sur place. */
-  const placeDe = (g: Groupe, actif: boolean): { x: number; y: number } => {
+  const placeDe = (g: Groupe, actif: boolean): Groupe => {
     if (actif || niveau === 1) return g;
     const parent = actifs.find((a) => a.ids.length > g.ids.length && a.ids.includes(g.ids[0]!));
     return parent ?? g;
@@ -939,13 +1159,18 @@ export default function ZoomCarte({
                   className="cfu-fixe cfu-groupe"
                   data-groupe={g.figure}
                   {...(actif ? {} : { "data-inactif": "" })}
-                  style={{ left: gauche(place.x), top: haut(place.y) }}
+                  style={{
+                    left: gauche(place.x),
+                    top: haut(place.y),
+                    ["--dx" as string]: `${ecarts.get(place.cle)?.x ?? 0}px`,
+                    ["--dy" as string]: `${ecarts.get(place.cle)?.y ?? 0}px`,
+                  }}
                 >
                   {g.figure === "couronne" ? (
                     <span
                       className="cfu-anneau"
                       aria-hidden="true"
-                      style={{ width: 2 * rayon + 44, height: 2 * rayon + 44 }}
+                      style={{ width: diametreCouronne(n), height: diametreCouronne(n) }}
                     >
                       <b>{n}</b>
                     </span>
@@ -979,7 +1204,7 @@ export default function ZoomCarte({
                       data-poids={n}
                       aria-hidden="true"
                       style={{
-                        ["--dn" as string]: `${(g.figure === "couronne" ? rayon + 24 : 22) + 6}px`,
+                        ["--dn" as string]: `${(g.figure === "couronne" ? rayon + 18 : 22) + 5}px`,
                       }}
                     >
                       {g.lieu}

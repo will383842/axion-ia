@@ -363,6 +363,7 @@ function NomRepere({ r }: { r: RepereCarte }) {
       <span
         className={gauche ? "cfu-nom g" : "cfu-nom"}
         data-nom=""
+        data-nom-de={r.id}
         data-poids={r.poids ?? 0}
         {...(r.nomToujours ? { "data-vu": "", "data-toujours": "" } : {})}
       >
@@ -417,7 +418,7 @@ export function SceneCarte({
       data-cadre-carte=""
       {...(zone ? { "data-zone-zoom": "" } : {})}
     >
-      <style href="carte-scene-v2" precedence="carte-scene">
+      <style href="carte-scene-v3" precedence="carte-scene">
         {CSS_SCENE}
       </style>
       <div className="cfu-calque" data-calque="">
@@ -511,7 +512,7 @@ export function CarteFranceGenerique({
         {avecTete && compteurs ? (
           <div className="cfu-tete">
             <dl
-              className={`m-0 grid gap-2.5 ${compteurs.length >= 3 ? "grid-cols-3" : "grid-cols-2"}`}
+              className={`m-0 grid gap-x-4 gap-y-2.5 ${compteurs.length >= 3 ? "grid-cols-[repeat(3,minmax(max-content,1fr))]" : "grid-cols-[repeat(2,minmax(max-content,1fr))]"}`}
               aria-label="Axion-IA.com en chiffres"
             >
               {compteurs.map((c) => (

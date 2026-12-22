@@ -5,6 +5,8 @@
  *
  * Rendue UNE fois par page : `<style href precedence>` (React la dédoublonne si deux cartes sont sur la page).
  * Aucun JavaScript : survol et focus (`:hover`, `:focus-within`), appui tactile par bouton radio caché (`.tact-r`).
+ * Écran tactile : le lien (`.souris`) ne cède sa place au bouton (`.tact`) que si la petite fiche existe
+ * (`[data-fiche]`) ; interrupteur éteint, le lien reste affiché : un point ne disparaît jamais.
  * La petite fiche est toujours tenue DANS le cadre de la carte (calcul en `cqw` autour de `--px`, la position du
  * point en pour cent) : jamais coupée au bord, à 1440 px comme à 390 px, sans défilement horizontal.
  * Carte zoomée : l'îlot de zoom pose `--xe` (abscisse du point dans la scène, en pixels) et `--lv` (largeur de la
@@ -28,7 +30,7 @@ export const CSS_CARTE_PERSONNES = `
 .cpers .c-dir{color:var(--color-terracotta)}
 .cpers .tact,.cpers .tact-r{display:none}
 @media (hover:none){
-.cpers .dot.souris,.cpers .siege-dot.souris{display:none}
+.cpers .pt[data-fiche] .souris{display:none}
 .cpers .dot.tact,.cpers .siege-dot.tact{display:grid}
 .cpers .tact-r{display:block;position:absolute;width:1px;height:1px;opacity:0;margin:0}
 .cpers .tact-r:focus-visible + .tact{outline:3px solid var(--color-mocha-fg);outline-offset:-2px}
@@ -40,9 +42,8 @@ export const CSS_CARTE_PERSONNES = `
 .cpers .lyl{position:absolute;width:0;height:0;z-index:1}
 .cpers .lyl .vl{left:auto;right:calc(var(--sz)/2 + 14px);top:-9px}
 @media (max-width:479px){.cpers .lyl{display:none}}
-.cpers .bulle2{display:none}
 .cpers .couronne{position:absolute;z-index:0;translate:-50% -50%;aspect-ratio:1;border-radius:50%;background:var(--color-ink);border:2px solid var(--color-mocha-fg);box-shadow:0 10px 18px -6px color-mix(in srgb,var(--color-ink) 60%,transparent);pointer-events:none}
-.cpers .couronne b{position:absolute;right:-13px;top:-13px;width:26px;height:26px;border-radius:50%;background:var(--color-pep-safran);color:var(--color-ink);font-size:.875rem;line-height:1;display:grid;place-items:center;border:2px solid var(--color-mocha-fg)}
+.cpers .couronne b{position:absolute;right:-6px;top:-6px;width:26px;height:26px;border-radius:50%;background:var(--color-pep-safran);color:var(--color-ink);font-size:.875rem;line-height:1;display:grid;place-items:center;border:2px solid var(--color-mocha-fg)}
 .cpers .dot .plus{position:relative;width:34px;height:34px;border-radius:50%;background:var(--color-ink);color:var(--color-paper);font-weight:800;font-size:.8125rem;display:grid;place-items:center;border:3px solid var(--color-mocha-fg)}
 .cpers .nv-pt{position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:var(--color-pep-framboise-vif);box-shadow:0 0 0 2px var(--color-pep-framboise-soft),0 0 0 4px var(--color-pep-framboise-vif);pointer-events:none}
 .cpers .siege-halo{position:absolute;inset:5px;border-radius:50%;border:2px dashed var(--color-terracotta);pointer-events:none}
@@ -58,7 +59,8 @@ export const CSS_CARTE_PERSONNES = `
 .cpers .ph .sil{position:absolute;inset:0;width:100%;height:100%;fill:var(--color-mocha)}
 .cpers .fi-n{display:block;font-size:1.125rem;font-weight:800;letter-spacing:-.03em;line-height:1.1;overflow-wrap:anywhere}
 .cpers .fi-v{display:block;margin-top:.15rem;font-size:.875rem;color:var(--color-fg-soft)}
-.cpers .rl{display:inline-flex;align-items:center;gap:.45rem;margin-top:.55rem;font-weight:700;font-size:.875rem;line-height:1.2;background:var(--color-terracotta-soft);color:var(--color-fg);border-radius:999px;padding:.28rem .85rem .28rem .4rem;width:fit-content;max-width:100%}
+.cpers .rl{display:inline-flex;align-items:center;gap:.45rem;margin-top:.55rem;font-weight:700;font-size:.875rem;line-height:1.2;background:var(--color-terracotta-soft);border-radius:999px;padding:.28rem .85rem .28rem .4rem;width:fit-content;max-width:100%}
+.cpers .rl>span{color:var(--color-fg)}
 .cpers .lg .mk{width:26px;height:26px;fill:currentColor;flex:none}
 .cpers .rl .mk{width:22px;height:22px;flex:none;fill:currentColor}
 .cpers .fiche .ligne{margin:.45rem 0 0;font-size:.875rem;line-height:1.35}

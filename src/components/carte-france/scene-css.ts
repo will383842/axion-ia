@@ -9,11 +9,17 @@
  * Contour : 2 px à l'écran par la feuille SEULE (aucun `vector-effect` dans la scène). Son épaisseur, en unités
  * du tracé, vaut 2 px divisés par l'échelle du dessin (hauteur du calque `--hc` / 962, rapport sans unité obtenu
  * par `tan(atan2())`) et par le zoom `--zk`. Ce calcul ne dépend d'aucune règle propre à un moteur.
+ * `--dx` / `--dy` (pixels) : léger décalage qui dégage le siège et sépare deux dessins (`ecarter`, zoom-logique).
+ * Couleurs, tailles et place des noms et des petites fiches sont fixées ICI, plus fort que les feuilles des pages
+ * (classes doublées) : la carte est la même partout, quel que soit le fond ou la feuille qui l'entoure.
+ * Écran étroit et tactile : la petite fiche ouverte passe en feuille au bas de l'écran (`:popover-open`, posé par
+ * l'îlot) ; la couche supérieure du navigateur l'affranchit des transformations de la carte.
  * Sans JavaScript, `--zk` vaut 1 : le rendu du serveur est la vue d'ensemble.
  */
 export const CSS_SCENE = `
 .cfu{container:cfu/inline-size;--cfu-fond:var(--color-mocha);margin:0 auto;width:100%;max-width:1280px;color:var(--color-mocha-fg)}
-.cfu[data-fond="panneau"]{background:var(--cfu-fond);border-radius:24px}
+.cfu.cfu[data-fond="panneau"]{background:var(--cfu-fond);border-radius:24px;padding:0;color:var(--color-mocha-fg)}
+.cfu :is(.cfu-grille,.cfu-pied){color:var(--color-mocha-fg);font-family:var(--font-sans)}
 .cfu[data-fond="transparent"]{--cfu-fond:transparent}
 .cfu *,.cfu *::before,.cfu *::after{box-sizing:border-box}
 .cfu-grille{position:relative;display:grid;grid-template-columns:minmax(0,1fr);border-radius:inherit}
@@ -22,6 +28,8 @@ export const CSS_SCENE = `
 .cfu-infos{padding:4px 20px 20px}
 .cfu-om{padding:4px 20px 20px}
 .cfu-om li span{font-size:.8125rem;line-height:1.15}
+.cfu-infos>ul[aria-label]{margin-block:22px}
+.cfu .cfu-pied>ul{margin-top:16px}
 .cfu-infos:empty,.cfu-tete:empty{display:none}
 .cfu-pied{padding:16px 20px 24px;border-top:1px solid color-mix(in srgb,var(--color-mocha-fg) 16%,transparent)}
 .cfu[data-fond="transparent"] :is(.cfu-tete,.cfu-infos,.cfu-om,.cfu-pied){padding-inline:0}
@@ -36,21 +44,33 @@ export const CSS_SCENE = `
 .cfu-scene[data-niveau] [data-trame]{opacity:0}
 .cfu-scene[data-niveau="1"] [data-trame="1"],.cfu-scene[data-niveau="2"] [data-trame="2"],.cfu-scene[data-niveau="4"] [data-trame="4"],.cfu-scene[data-niveau="8"] [data-trame="8"]{opacity:1}
 .cfu-rep,.cfu-fixe,.cfu-calque .pt,.cfu-calque .lyl{scale:calc(1 / var(--zk,1))}
-.cfu-calque .pt{transform:translate(var(--ex,0px),var(--ey,0px))}
+.cfu-calque .pt{transform:translate(calc(var(--ex,0px) + var(--dx,0px)),calc(var(--ey,0px) + var(--dy,0px)))}
+.cfu-calque :is(.couronne,.lyl),.cfu-groupe{transform:translate(var(--dx,0px),var(--dy,0px))}
+.cfu-scene .cfu-calque .pt.siege{z-index:2}
+.cfu-scene .cfu-calque .siege-halo{inset:4px}
 .cfu-fixe{position:absolute;width:0;height:0}
 .cfu-scene[data-zoom-pret] .cfu-calque .pt{transition:left .25s ease-out,top .25s ease-out,transform .25s ease-out,opacity .2s,visibility 0s}
 .cfu-scene .cfu-calque .pt[data-fondu]{opacity:0;visibility:hidden;pointer-events:none;transition:left .25s ease-out,top .25s ease-out,transform .25s ease-out,opacity .2s,visibility 0s .25s}
-.cfu-scene[data-niveau]:not([data-niveau="1"]) :is(.couronne,.lyl,.bulle2,.pt[data-role="all"]:not([data-siege])){opacity:0;visibility:hidden;pointer-events:none}
-.cfu-calque :is(.couronne,.lyl,.bulle2){transition:opacity .2s}
+.cfu-scene[data-niveau]:not([data-niveau="1"]) :is(.couronne,.lyl,.pt[data-role="all"]:not([data-siege])){opacity:0;visibility:hidden;pointer-events:none}
+.cfu-calque :is(.couronne,.lyl){transition:opacity .2s}
+.cfu-scene[data-zoom-pret] .cfu-calque :is(.couronne,.lyl){transition:opacity .2s,transform .25s ease-out}
 .cfu-calque .couronne{scale:calc(1 / var(--zk,1))}
-.cfu-scene .cfu-calque .lyl .vl{right:calc(var(--dc,36px) + 6px)}
-.cfu-scene .cfu-calque .couronne b{right:-6px;top:-6px}
+.cfu-scene .cfu-calque :is(.couronne,.cfu-anneau) b{position:absolute;inset:0;margin:auto;width:20px;height:20px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--color-pep-safran);color:var(--color-ink);font:800 .75rem/1 var(--font-sans)}
 .cfu-scene:not([data-niveau]) .pt[data-hors-couronne],.cfu-scene[data-niveau="1"] .pt[data-hors-couronne]{opacity:0;visibility:hidden;pointer-events:none}
 .cfu-nom{position:absolute;left:var(--dn,10px);top:-10px;white-space:nowrap;background:color-mix(in srgb,var(--color-ink) 88%,transparent);color:var(--color-mocha-fg);font-weight:800;font-size:.75rem;line-height:1.1;padding:3px 8px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .2s}
-.cfu-nom.g,.cfu-nom[data-cote]{left:auto;right:var(--dn,10px)}
-.cfu-nom.g[data-cote]{left:var(--dn,10px);right:auto}
-.cfu-scene .cfu-calque .vl[data-cote]{left:auto;right:calc(var(--sz,26px) / 2 + 4px)}
-.cfu-scene .cfu-calque .vl.vl-l[data-cote]{right:auto;left:calc(var(--sz,26px) / 2 + 4px)}
+.cfu-nom.g{left:auto;right:var(--dn,10px)}
+.cfu-scene .cfu-calque.cfu-calque .vl{font:800 .75rem/1.1 var(--font-sans);padding:3px 8px;color:var(--color-mocha-fg)}
+.cfu-nom{--dl:var(--dn,10px)}
+.cfu-calque .pt{--dl:calc(var(--sz,26px) / 2 + 4px)}
+.cfu-calque .pt.siege{--dl:22px}
+.cfu-calque .lyl{--dl:calc(var(--dc,36px) + 5px)}
+.cfu-scene .cfu-calque .lyl .vl,.cfu-scene .cfu-groupe .cfu-nom{left:0;right:auto;top:var(--dl);bottom:auto;translate:-50% 0}
+.cfu-scene .cfu-calque .siege .vl{left:var(--dl)}
+.cfu-scene .cfu-calque.cfu-calque :is(.vl,.cfu-nom)[data-cote="d"]{left:var(--dl);right:auto;top:-10px;bottom:auto;translate:none}
+.cfu-scene .cfu-calque.cfu-calque :is(.vl,.cfu-nom)[data-cote="g"]{left:auto;right:var(--dl);top:-10px;bottom:auto;translate:none}
+.cfu-scene .cfu-calque.cfu-calque :is(.vl,.cfu-nom)[data-cote="h"]{left:0;right:auto;top:auto;bottom:var(--dl);translate:-50% 0}
+.cfu-scene .cfu-calque.cfu-calque :is(.vl,.cfu-nom)[data-cote="hd"]{left:calc(var(--dl) - 4px);right:auto;top:-34px;bottom:auto;translate:none}
+.cfu-scene .cfu-calque.cfu-calque :is(.vl,.cfu-nom)[data-cote="b"]{left:0;right:auto;top:var(--dl);bottom:auto;translate:-50% 0}
 .cfu-nom[data-vu]{opacity:1}
 .cfu-scene[data-zoom-pret] .cfu-calque .vl{display:block;opacity:0;transition:opacity .2s}
 .cfu-scene[data-zoom-pret] .cfu-calque .vl[data-vu],.cfu-scene[data-zoom-pret] .cfu-calque .pt:is(:hover,:focus-within) .vl{opacity:1}
@@ -59,11 +79,10 @@ export const CSS_SCENE = `
 .cfu-past{position:absolute;inset:0;pointer-events:none}
 .cfu-pastille{position:absolute;left:-22px;top:-22px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:3px solid var(--color-mocha-fg);background:var(--color-ink);color:var(--color-paper);font-weight:800;font-size:1rem;line-height:1;font-family:inherit;text-decoration:none;cursor:pointer;pointer-events:auto;box-shadow:0 8px 16px -6px color-mix(in srgb,var(--color-ink) 70%,transparent)}
 .cfu-pastille:focus-visible{outline:3px solid var(--color-pep-safran);outline-offset:2px}
-.cfu-groupe{transition:left .25s ease-out,top .25s ease-out,opacity .2s,visibility 0s}
-.cfu-groupe[data-inactif]{opacity:0;visibility:hidden;transition:left .25s ease-out,top .25s ease-out,opacity .2s,visibility 0s .25s}
+.cfu-groupe{transition:left .25s ease-out,top .25s ease-out,transform .25s ease-out,opacity .2s,visibility 0s}
+.cfu-groupe[data-inactif]{opacity:0;visibility:hidden;transition:left .25s ease-out,top .25s ease-out,transform .25s ease-out,opacity .2s,visibility 0s .25s}
 .cfu-groupe[data-inactif] .cfu-pastille{pointer-events:none}
 .cfu-anneau{position:absolute;translate:-50% -50%;border-radius:50%;background:color-mix(in srgb,var(--color-ink) 82%,transparent);border:2px solid var(--color-mocha-fg);pointer-events:none}
-.cfu-anneau b{position:absolute;right:-6px;top:-6px;width:26px;height:26px;border-radius:50%;background:var(--color-pep-safran);color:var(--color-ink);font-size:.875rem;line-height:1;display:grid;place-items:center;border:2px solid var(--color-mocha-fg)}
 .cfu-ui{position:absolute;inset:0;z-index:20;pointer-events:none;border-radius:inherit}
 .cfu-cmd{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:row;align-items:center;gap:8px}
 .cfu-niv{min-width:44px;padding:4px 6px;border-radius:999px;background:color-mix(in srgb,var(--color-ink) 82%,transparent);color:var(--color-mocha-fg);font-weight:800;font-size:.875rem;line-height:1.2;font-family:inherit;text-align:center;font-variant-numeric:tabular-nums}
@@ -78,6 +97,15 @@ export const CSS_SCENE = `
 .cfu-voile[data-vu]{opacity:1}
 :is(.cfu,.cfu-scene)[data-zone-zoom][data-zoome]{cursor:grab}
 :is(.cfu,.cfu-scene)[data-zone-zoom][data-glisse]{cursor:grabbing;user-select:none}
+.cfu-scene .cfu-calque.cfu-calque .pt.pt .fiche{position:absolute;box-sizing:border-box;width:var(--fw,214px);max-width:calc(var(--lv,100cqw) - 16px);left:clamp(8px - var(--xe,calc(var(--px) * 1cqw)),-1 * var(--fw,214px) / 2,var(--lv,100cqw) - var(--fw,214px) - 8px - var(--xe,calc(var(--px) * 1cqw)));right:auto;top:auto;bottom:auto;margin:0;transform:none;translate:none;background:var(--color-mocha-fg);color:var(--color-fg);border-radius:24px;padding:12px 14px 6px;box-shadow:0 28px 50px -18px color-mix(in srgb,var(--color-ink) 80%,transparent)}
+.cfu-scene .cfu-calque .fiche .voir{display:block;width:fit-content;padding-block:12px;line-height:20px}
+.cfu-scene .cfu-calque.cfu-calque .pt.pt:has(.tact-r:checked) .vl:not([data-vu]){opacity:0}
+.cfu-scene .cfu-calque.cfu-calque .pt.pt.dn .fiche{top:24px}
+.cfu-scene .cfu-calque.cfu-calque .pt.pt.up .fiche{bottom:24px}
+.cfu-scene .cfu-calque.cfu-calque .pt.pt .fiche:popover-open{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom,0px));width:auto;max-width:416px;height:auto;max-height:70vh;overflow:auto;margin-inline:auto;border:0;padding:16px 60px 12px 18px;font-family:var(--font-sans)}
+.cfu-fermer{position:absolute;right:8px;top:8px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--color-fg);cursor:pointer}
+.cfu-fermer svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+.cfu-fermer:focus-visible{outline:3px solid var(--color-ink);outline-offset:-2px}
 .cfu-hub{aspect-ratio:1/1.08;border-radius:inherit}
 @media (min-width:700px){.cfu-hub{aspect-ratio:4/3}.cfu-hub .cfu-calque{--m:20px;--bas:0px}.cfu-hub .cfu-cmd{flex-direction:column;gap:6px;right:16px;bottom:16px}.cfu-hub .cfu-btn .cfu-bulle{display:block}}
 @container cfu (min-width:600px){
@@ -106,6 +134,6 @@ export const CSS_SCENE = `
 .cfu-cmd{right:20px;bottom:20px}
 }
 @media (prefers-reduced-motion:reduce){
-.cfu-scene .cfu-calque .pt,.cfu-groupe,.cfu-nom,.cfu-voile,.cfu-calque [data-trame],.cfu-calque :is(.couronne,.lyl,.bulle2,.vl){transition:none!important}
+.cfu-scene .cfu-calque .pt,.cfu-groupe,.cfu-nom,.cfu-voile,.cfu-calque [data-trame],.cfu-scene .cfu-calque :is(.couronne,.lyl,.vl){transition:none!important}
 }
 `;

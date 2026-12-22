@@ -14,7 +14,7 @@ import {
 } from "@/components/equipe/hub-maquette/NoyauCarte";
 import { Marque, ROLE_DE, ROLES_ORDRE } from "@/components/equipe/hub-maquette/roles";
 import { COLLECTIVITES_OUTRE_MER } from "@/components/equipe/outre-mer-donnees";
-import { SIEGE } from "@/lib/equipe/siege";
+import { SIEGE, positionSiege } from "@/lib/equipe/siege";
 import { TERRITOIRES_DROM } from "@/components/equipe/outre-mer-donnees";
 import { projeter } from "@/lib/equipe/geo";
 import { codeDepartementConnu } from "@/lib/equipe/presence";
@@ -121,15 +121,31 @@ function reference(): PropsCarteGenerique {
     etat: "neutre",
     href: adresse(`/implantations/${r.slug}`),
   }));
+  const nbVilles = reperes.length;
+  // Le siège est toujours montré, même quand sa ville n'est pas dans la liste des villes phares.
+  const pSiege = positionSiege();
+  if (pSiege && !villes.some((v) => v.point && v.nom === SIEGE.ville))
+    reperes.push({
+      id: SIEGE.id,
+      x: pSiege.x,
+      y: pSiege.y,
+      libelle: SIEGE.libelle,
+      etat: "present",
+      taille: 30,
+      infobulle: false,
+      nom: SIEGE.libelle,
+      poids: 1000,
+      nomToujours: true,
+    });
   const nbRegions = nomsRegions().length || METROPOLE.length;
   const compteurs: CompteurCarte[] = [
-    { libelle: reperes.length > 1 ? "villes" : "ville", valeur: reperes.length },
+    { libelle: nbVilles > 1 ? "villes" : "ville", valeur: nbVilles },
     { libelle: nbRegions > 1 ? "régions" : "région", valeur: nbRegions },
   ];
   return {
-    titre: `Carte de France : Axion-IA.com intervient dans ${reperes.length} villes et ${nbRegions} régions ; siège à ${SIEGE.ville}`,
+    titre: `Carte de France : Axion-IA.com intervient dans ${nbVilles} villes et ${nbRegions} régions ; siège à ${SIEGE.ville}`,
     reperes,
-    compteurs: reperes.length > 0 ? compteurs : [],
+    compteurs: nbVilles > 0 ? compteurs : [],
     legende: [
       { libelle: `${SIEGE.libelle} · ${SIEGE.ville}`, couleur: "var(--s, var(--color-pep-or))" },
       { libelle: "Villes où nous intervenons" },
@@ -291,7 +307,7 @@ function collaborateurs(
     zoom: pointsZoomDe(d),
     pageListes,
     compteurs,
-    feuille: { href: "carte-personnes-v1", css: CSS_CARTE_PERSONNES },
+    feuille: { href: "carte-personnes-v2", css: CSS_CARTE_PERSONNES },
     outreMer: encarts,
     attributs: { "data-carte-regions": "", "data-carte-personnes": "" },
     listes: [

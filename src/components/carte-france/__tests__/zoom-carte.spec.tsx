@@ -630,7 +630,8 @@ describe("îlot de zoom : tactile", () => {
   it("déplacement à deux doigts : la carte zoomée suit les doigts, sans changer d'échelle", () => {
     const { zone, calque, bouton } = monter();
     fireEvent.click(bouton("Zoomer"));
-    expect(calque.style.transform).toBe("translate(-280.00px, -269.00px) scale(2.0000)");
+    // « + » se centre sur la zone la plus fournie, pas sur le milieu de la carte.
+    expect(calque.style.transform).toBe("translate(-297.00px, -291.00px) scale(2.0000)");
     toucher(zone, "touchstart", [
       [200, 300],
       [300, 300],
@@ -640,9 +641,9 @@ describe("îlot de zoom : tactile", () => {
       [260, 270],
     ]);
     expect(glisse.defaultPrevented).toBe(true);
-    expect(calque.style.transform).toBe("translate(-320.00px, -299.00px) scale(2.0000)");
+    expect(calque.style.transform).toBe("translate(-337.00px, -321.00px) scale(2.0000)");
     toucher(zone, "touchend", []);
-    expect(calque.style.transform).toBe("translate(-320.00px, -299.00px) scale(2.0000)");
+    expect(calque.style.transform).toBe("translate(-337.00px, -321.00px) scale(2.0000)");
   });
 
   it("deux doigts au-delà du bord : la carte résiste, puis revient dans ses bornes au lâcher", () => {
@@ -657,11 +658,11 @@ describe("îlot de zoom : tactile", () => {
       [800, 300],
     ]);
     const tx = Number(/translate\((-?[\d.]+)px/.exec(calque.style.transform)![1]);
-    // Demandé : -280 + 500 = 220 px au-delà du bord gauche ; obtenu : un dépassement réduit.
+    // Demandé : -297 + 500 = 203 px au-delà du bord gauche ; obtenu : un dépassement réduit.
     expect(tx).toBeGreaterThan(0);
-    expect(tx).toBeLessThan(220);
+    expect(tx).toBeLessThan(203);
     toucher(zone, "touchend", []);
-    expect(calque.style.transform).toBe("translate(0.00px, -269.00px) scale(2.0000)");
+    expect(calque.style.transform).toBe("translate(0.00px, -291.00px) scale(2.0000)");
   });
 
   it("double-toucher : palier suivant sous le doigt ; jamais sur un lien, ni deux touchers éloignés ou lents", () => {
