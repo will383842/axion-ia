@@ -771,6 +771,7 @@ function motifListeBlanche(
   ctx: ContexteTournure | undefined,
   phrase: string = texte,
   annee?: number,
+  bloc?: string,
 ): string | null {
   if (id === "taux_chomage" && !(valeur < 100)) return "chiffre_tournure_non_reconnue";
   // Variation : signe collé au nombre.
@@ -804,18 +805,42 @@ function motifListeBlanche(
     }
   }
   const F = `(?:(?:${morceauxPermis(ctx?.nomDepartement ?? "", ctx?.code)})\\s*)*`;
-  // Les autres propositions de la phrase ne contiennent que des morceaux permis.
-  if (phrase !== texte) {
+  // Les autres propositions de la phrase ne contiennent que des morceaux permis ;
+  // LOCAL-1N : celles du reste du bloc ne sont regardées que pour les valeurs concurrentes du même indicateur.
+  if (phrase !== texte || bloc !== undefined) {
     const seul = new RegExp(`^\\s*${F}\\s*$`);
+    const motsPropres = REGLES_CHIFFRES[id].mots;
+    const motsToutes = IDS_CHIFFRES.flatMap((i) => REGLES_CHIFFRES[i].mots);
+    const restePhrase = propositionsDe(phrase);
     let propre = false;
-    for (const q of propositionsDe(phrase)) {
+    for (const q of propositionsDe(bloc ?? phrase)) {
       if (q === texte && !propre) {
         propre = true;
+        const k = restePhrase.indexOf(q);
+        if (k >= 0) restePhrase.splice(k, 1);
         continue;
       }
+      const k = restePhrase.indexOf(q);
+      const dansPhrase = k >= 0;
+      if (dansPhrase) restePhrase.splice(k, 1);
       if (seul.test(q)) continue;
-      // Série (« 11 400 en 2022 ») ou clause complète d'un indicateur (« 95 000 entreprises ») : permises.
       const nb = nombresDe(q).find((x) => !x.annee && !x.code);
+      if (!dansPhrase) {
+        // Reste du bloc : seule une valeur concurrente de CET indicateur est refusée.
+        if (!nb) continue;
+        const porteMot = occurrencesDeMots(q, motsPropres).length > 0;
+        const autreIndicateur = !porteMot && occurrencesDeMots(q, motsToutes).length > 0;
+        if (autreIndicateur) continue;
+        if (!propre) return "chiffre_plusieurs_valeurs_pour_l_indicateur";
+        const anneeApres = /en (\d{4})/.exec(q);
+        const memeAnnee =
+          anneeApres !== null && annee !== undefined && Number(anneeApres[1]) === annee;
+        const autreAnnee = anneeApres !== null && !memeAnnee;
+        if (memeAnnee || (porteMot && !autreAnnee))
+          return "chiffre_plusieurs_valeurs_pour_l_indicateur";
+        continue;
+      }
+      // Série (« 11 400 en 2022 ») ou clause complète d'un indicateur (« 95 000 entreprises ») : permises.
       if (nb) {
         const m = `${q.slice(0, nb.debut)}${NOMBRE_PLACE}${q.slice(nb.fin)}`;
         const forme = new RegExp(`^\\s*${F}${NOMBRE_PLACE}\\s*${F}\\s*$`).test(m);
@@ -826,7 +851,12 @@ function motifListeBlanche(
             return "chiffre_plusieurs_valeurs_pour_l_indicateur";
           continue;
         }
-        if (IDS_CHIFFRES.some((i) => tournuresDe(i, F).some((r) => r.test(m)))) continue;
+        if (IDS_CHIFFRES.some((i) => tournuresDe(i, F).some((r) => r.test(m)))) {
+          // LOCAL-1N : le mot-clé du MÊME indicateur avec une autre valeur, avant le nombre contrôlé : refusé.
+          if (!propre && occurrencesDeMots(q, motsPropres).length > 0)
+            return "chiffre_plusieurs_valeurs_pour_l_indicateur";
+          continue;
+        }
       }
       return "chiffre_tournure_non_reconnue";
     }
@@ -919,7 +949,16 @@ export function motifValeurIndicateur(
     }
     let motifBlanc: string | null = "chiffre_tournure_non_reconnue";
     for (const c of candidats) {
-      const m = motifListeBlanche(id, texte, c, valeur, ctx, phraseDe(phrases, props, i), annee);
+      const m = motifListeBlanche(
+        id,
+        texte,
+        c,
+        valeur,
+        ctx,
+        phraseDe(phrases, props, i),
+        annee,
+        extrait,
+      );
       if (m === null) {
         motifBlanc = null;
         break;
