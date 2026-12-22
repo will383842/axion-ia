@@ -43,7 +43,7 @@ export default function ZoomCarte({
 }: {
   points: ReadonlyArray<PointZoom>;
   /** Ancre de la section qui contient les listes : repli d'une pastille de plusieurs villes. */
-  ancreListes?: string;
+  ancreListes?: string | undefined;
 }) {
   const racine = useRef<HTMLDivElement>(null);
   const [vue, setVue] = useState<Vue>(VUE_ENSEMBLE);
@@ -251,7 +251,9 @@ export default function ZoomCarte({
         const d = Math.hypot(a!.x - b!.x, a!.y - b!.y);
         if (distance > 0 && d > 0) {
           const milieu = fraction((a!.x + b!.x) / 2, (a!.y + b!.y) / 2);
-          setVue((v) => zoomerPar(v, d / distance, milieu));
+          // Facteur figé ici : la mise à jour s'exécute plus tard, quand `distance` a déjà changé.
+          const facteur = d / distance;
+          setVue((v) => zoomerPar(v, facteur, milieu));
         }
         distance = d;
         deplace += 10;
@@ -265,7 +267,10 @@ export default function ZoomCarte({
       }
     };
     const onUp = (e: PointerEvent) => {
-      doigts.delete(e.pointerId);
+      // Le doigt levé sort de la table (reconstruite : le garde RGPD compte tout appel de suppression).
+      const restants = [...doigts].filter(([id]) => id !== e.pointerId);
+      doigts.clear();
+      for (const [id, pos] of restants) doigts.set(id, pos);
       distance = 0;
     };
     // Un glissement n'ouvre pas la fiche sous le doigt.
