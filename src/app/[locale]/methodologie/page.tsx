@@ -424,7 +424,7 @@ export default async function MethodologyPage({ params }: Props) {
           id: "taille-entreprise",
           question: "La méthode fonctionne-t-elle pour une TPE de 5 personnes ?",
           answer:
-            "Oui, avec le même niveau d'exigence que pour un grand groupe. Les 4 étapes sont les mêmes, seule leur profondeur varie : chez un artisan, l'étape 1 suffit souvent à dégager 1 à 3 heures par jour.",
+            "Oui, avec le même niveau d'exigence que pour une PME structurée. Les 4 étapes sont les mêmes, seule leur profondeur varie : chez un artisan, l'étape 1 suffit souvent à dégager 1 à 3 heures par jour.",
         },
         {
           id: "roi-absent",
@@ -648,7 +648,7 @@ export default async function MethodologyPage({ params }: Props) {
         titleEm={isFr ? "cette méthode" : "method"}
         description={
           isFr
-            ? "Trois principes non-négociables qui guident chaque mission Axion-IA.com, du diagnostic flash à l'audit stratégique ETI."
+            ? "Trois principes non-négociables qui guident chaque mission Axion-IA.com, du diagnostic flash à l'audit stratégique PME."
             : "Three non-negotiable principles guiding every Axion-IA.com engagement, from flash diagnosis to strategic mid-cap audit."
         }
       >

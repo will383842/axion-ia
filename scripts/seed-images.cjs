@@ -122,7 +122,7 @@ const IMAGE_ENTRIES = [
   {
     slug: "axion-ia-audit-ia-solutions-artisans-commercants-tpe-pme-eti-banniere",
     module: "audits",
-    keywordsPrimary: "audit IA TPE PME ETI",
+    keywordsPrimary: "audit IA TPE PME",
   },
   {
     slug: "axion-ia-audit-processus-automatiser-temps-couts-productivite-infographie",
@@ -204,7 +204,7 @@ const IMAGE_ENTRIES = [
   {
     slug: "axion-ia-formation-acculturation-ia-tpe-pme-eti-2026-photo-banniere",
     module: "interventions",
-    keywordsPrimary: "formation acculturation IA TPE PME ETI 2026",
+    keywordsPrimary: "formation acculturation IA TPE PME 2026",
   },
   {
     slug: "axion-ia-citation-intelligence-artificielle-valeur-impact-editorial",
