@@ -25,8 +25,6 @@ export async function GET(): Promise<Response> {
   let provisoires: Awaited<ReturnType<typeof listFichesProvisoires>> = [];
   try {
     membres = membresIndexablesEquipe(await listPublishedMembers());
-    // Pages génériques (interrupteur `equipe.page_provisoire` éteint : aucune), à la suite des pages complètes.
-    provisoires = await listFichesProvisoires();
   } catch (err) {
     // Panne ≠ « aucune fiche » : 503 + Retry-After + no-store (Williams seul en 200 serait un plan réduit mis en cache).
     if (!estPanneBase(err)) throw err;
@@ -34,6 +32,14 @@ export async function GET(): Promise<Response> {
       `[sitemap-equipe] ${new SitemapDbIndisponibleError("equipe").message} — réponse 503`,
     );
     return reponseSitemap503();
+  }
+
+  // Pages génériques (interrupteur `equipe.page_provisoire` éteint : aucune), à la suite des pages complètes.
+  // Lecture isolée : une erreur ici ne retire pas le reste du plan du site.
+  try {
+    provisoires = await listFichesProvisoires();
+  } catch {
+    provisoires = [];
   }
 
   const williams = ficheDepuisWilliams().fiche.slug;

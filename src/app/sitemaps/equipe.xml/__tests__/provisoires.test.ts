@@ -33,4 +33,12 @@ describe("plan du site équipe : pages génériques", () => {
     expect(xml).not.toContain("/fr/equipe/alix");
     expect(xml).toContain("/fr/equipe/williams");
   });
+  it("lecture des pages génériques en erreur : le reste du plan est servi", async () => {
+    lecture.liste.mockRejectedValue(new Error("lecture impossible"));
+    const rep = await GET();
+    expect(rep.status).toBe(200);
+    const xml = await rep.text();
+    expect(xml).toContain("/fr/equipe/williams");
+    expect(xml).not.toContain("/fr/equipe/alix");
+  });
 });
