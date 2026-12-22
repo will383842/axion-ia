@@ -1210,6 +1210,20 @@ describe("LOCAL-6 : tests de plus pour la règle « autre unité »", () => {
     expect(essai(e, "offres_emploi", 3500).gardes).toEqual([]);
   });
 
+  it("refus : le chiffre contrôlé est le nombre du complément isolé (créations, 95 000 entreprises)", () => {
+    const e = "Isère (38) en 2021 : 4 000 créations d'entreprises ; 95 000 entreprises";
+    const r = essai(e, "creations_entreprises", 95000);
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs.some((m) => m.startsWith("chiffre_"))).toBe(true);
+  });
+
+  it("refus : le chiffre contrôlé est le nombre du complément isolé (offres, 120 000 emplois salariés)", () => {
+    const e = "Isère (38) en 2021 : 3 000 offres d'emploi ; 120 000 emplois salariés";
+    const r = essai(e, "offres_emploi", 120000);
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs.some((m) => m.startsWith("chiffre_"))).toBe(true);
+  });
+
   it("accepté : complément hors phrase, dans le reste du bloc (porteMot ne compte pas un complément isolé)", () => {
     const e = "Isère (38) en 2021 : 4 000 créations d'entreprises. 95 000 entreprises";
     expect(essai(e, "creations_entreprises", 4000).gardes).toEqual(["creations_entreprises"]);
