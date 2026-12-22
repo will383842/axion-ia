@@ -92,10 +92,10 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     title: "Williams Jullin en rendez-vous avec un dirigeant",
     metaTitle: "Williams Jullin en rendez-vous dirigeant · Axion-IA.com",
     metaDescription:
-      "Williams Jullin, fondateur d'Axion-IA.com, en blazer sombre et chemise à motifs, explique en gestes autour d'une table, une tasse et un porte-documents devant lui.",
+      "Williams Jullin, fondateur d'Axion-IA.com, en blazer sombre, explique de ses deux mains à une table, une tasse et un porte-documents devant lui.",
     ogDescription:
       "Williams Jullin, fondateur d'Axion-IA.com, en rendez-vous avec un dirigeant autour d'une table.",
-    alt: "Williams Jullin, fondateur d'Axion-IA.com, en blazer sombre et chemise bleu clair, les deux mains ouvertes, assis à une table avec une tasse et un porte-documents fermé",
+    alt: "Williams Jullin, fondateur d'Axion-IA.com, en blazer sombre, les mains ouvertes, assis à une table avec une tasse et un porte-documents fermé",
     caption:
       "Mise en situation : Williams Jullin, fondateur d'Axion-IA.com, en rendez-vous avec un dirigeant.",
     description:
