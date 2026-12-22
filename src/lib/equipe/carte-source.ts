@@ -42,6 +42,48 @@ export { ETIQUETTE_CARTE_COLLABORATEURS };
 /** Filet de sécurité : l'étiquette est expirée à chaque publication ; ceci n'est que le plafond. */
 export const REVALIDATE_CARTE_S = 3600;
 
+/**
+ * Durée de vie d'une page rendue SANS base (image construite sur GitHub Actions, base `stub.invalid`) : une seconde.
+ * Sans cela, la page construite sans personne restait en ligne une heure après CHAQUE mise en ligne (la carte de
+ * l'accueil, de `/fr/equipe` et de `/fr/journee-ia` était vide, alors qu'une fiche rendue à la demande était juste).
+ */
+export const REVALIDATE_SANS_BASE_S = 1;
+/** Base en panne ou lecture partielle au moment du rendu : la page est refaite au bout d'une minute. */
+export const REVALIDATE_APRES_ECHEC_S = 60;
+
+/** `ok` : la base a répondu (zéro fiche est une réponse) ; `base-absente` : construction sans base ; `echec` : panne. */
+export type EtatLectureCarte = "ok" | "base-absente" | "echec";
+
+export interface LectureCarte {
+  etat: EtatLectureCarte;
+  fiches: FichePublique[];
+}
+
+/** Même test que `collaborateurs.ts` et `cities.ts` (contrat de construction, AGENTS.md). */
+const baseAbsente = (): boolean => process.env["DATABASE_URL"]?.includes("stub.invalid") ?? false;
+
+/**
+ * Une lecture sans base ou en échec n'est JAMAIS une réponse : rien n'est rangé dans le cache de données, et la
+ * page qui l'a rendue est refaite très vite. `unstable_cache` abaisse la durée de la page en cours de rendu à sa
+ * propre durée : c'est le seul effet recherché ici (la valeur rangée ne sert à rien).
+ */
+async function signalerLectureIncomplete(etat: Exclude<EtatLectureCarte, "ok">): Promise<void> {
+  try {
+    await unstable_cache(async () => etat, ["carte-lecture-incomplete", etat], {
+      revalidate: etat === "base-absente" ? REVALIDATE_SANS_BASE_S : REVALIDATE_APRES_ECHEC_S,
+    })();
+  } catch {
+    // Hors rendu (test, script) : rien à abaisser.
+  }
+}
+
+/** Lecture où une partie a manqué (pages provisoires illisibles) : rendue telle quelle, jamais mise en cache. */
+class LecturePartielle extends Error {
+  constructor(readonly donnees: CarteEnCache) {
+    super("lecture partielle de la carte");
+  }
+}
+
 export interface CarteCollaborateurs {
   /** Fiches placées sur la carte (même jeu que le JSON-LD et la liste texte). */
   fiches: FichePublique[];
@@ -61,13 +103,14 @@ async function avecNouveauxArrivants(fiches: FichePublique[]): Promise<FichePubl
 }
 
 /** Points des pages provisoires ; `[]` si les interrupteurs sont éteints OU si la lecture échoue. */
-async function lirePointsProvisoiresSansEchec(): Promise<
-  Awaited<ReturnType<typeof listPointsProvisoires>>
-> {
+async function lirePointsProvisoiresSansEchec(): Promise<{
+  points: Awaited<ReturnType<typeof listPointsProvisoires>>;
+  echec: boolean;
+}> {
   try {
-    return await listPointsProvisoires();
+    return { points: await listPointsProvisoires(), echec: false };
   } catch {
-    return [];
+    return { points: [], echec: true };
   }
 }
 
@@ -75,10 +118,12 @@ async function lirePointsProvisoiresSansEchec(): Promise<
 interface CarteEnCache {
   fiches: FichePublique[];
   echeances: Record<string, string>;
+  /** Une lecture a manqué : le résultat s'affiche, mais n'entre pas dans le cache. Jamais rangé. */
+  partielle?: boolean;
 }
 
 async function lireToutesLesFiches(): Promise<CarteEnCache> {
-  const [membres, points, provisoires] = await Promise.all([
+  const [membres, points, lectureProvisoires] = await Promise.all([
     listPublishedMembers(),
     listMapPoints(),
     // Pages provisoires visibles (interrupteurs `equipe.page_provisoire` ET `equipe.provisoire_sur_carte` ; sinon `[]`).
@@ -86,6 +131,7 @@ async function lireToutesLesFiches(): Promise<CarteEnCache> {
     // Une lecture en échec ne fait jamais disparaître les fiches publiées.
     lirePointsProvisoiresSansEchec(),
   ]);
+  const provisoires = lectureProvisoires.points;
   const dejaPresents = new Set(points.map((p) => p.slug));
   const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
   // Types créés en console : leur couleur, leur forme et leur légende (jamais d'exception, repli = aucun rôle ouvert).
@@ -108,7 +154,11 @@ async function lireToutesLesFiches(): Promise<CarteEnCache> {
   const marquees = fiches.map((f) =>
     slugsProvisoires.has(f.slug) ? { ...f, provisoire: true } : f,
   );
-  return { fiches: await avecNouveauxArrivants(marquees), echeances };
+  return {
+    fiches: await avecNouveauxArrivants(marquees),
+    echeances,
+    ...(lectureProvisoires.echec ? { partielle: true } : {}),
+  };
 }
 
 /** Retire d'une carte en cache les pages provisoires dont les 90 jours sont passés depuis son remplissage. */
@@ -121,22 +171,54 @@ function sansProvisoiresEchues(
   );
 }
 
-async function lireFichesEnCache(): Promise<FichePublique[]> {
+/**
+ * Lecture en cache, avec son état. Trois règles :
+ * - sans base (construction) : aucune lecture, rien en cache, page refaite au premier passage en ligne ;
+ * - base en panne ou lecture partielle : rien en cache non plus, page refaite une minute plus tard ;
+ * - base lue, zéro fiche : c'est une réponse, elle entre dans le cache comme les autres.
+ */
+async function lireAvecEtat(
+  cle: string[],
+  brute: () => Promise<CarteEnCache>,
+): Promise<LectureCarte> {
+  if (baseAbsente()) {
+    await signalerLectureIncomplete("base-absente");
+    return { etat: "base-absente", fiches: [] };
+  }
   try {
     const lecture = unstable_cache(
-      async () => JSON.stringify(await lireToutesLesFiches()),
-      ["carte-collaborateurs", "v3"],
+      async () => {
+        const donnees = await brute();
+        if (donnees.partielle) throw new LecturePartielle(donnees);
+        return JSON.stringify(donnees);
+      },
+      cle,
       { tags: [ETIQUETTE_CARTE_COLLABORATEURS], revalidate: REVALIDATE_CARTE_S },
     );
-    return sansProvisoiresEchues(JSON.parse(await lecture()) as CarteEnCache, new Date());
-  } catch {
+    // La fin des 90 jours est relue à chaque lecture ; `provisoireJusquau` ne sort jamais d'ici.
+    return {
+      etat: "ok",
+      fiches: sansProvisoiresEchues(JSON.parse(await lecture()) as CarteEnCache, new Date()),
+    };
+  } catch (e) {
+    if (e instanceof LecturePartielle) {
+      await signalerLectureIncomplete("echec");
+      return { etat: "echec", fiches: sansProvisoiresEchues(e.donnees, new Date()) };
+    }
     // Hors contexte de cache (test, script) ou base indisponible : lecture directe, sinon carte vide.
     try {
-      return (await lireToutesLesFiches()).fiches;
+      const donnees = await brute();
+      if (donnees.partielle) await signalerLectureIncomplete("echec");
+      return { etat: donnees.partielle ? "echec" : "ok", fiches: donnees.fiches };
     } catch {
-      return [];
+      await signalerLectureIncomplete("echec");
+      return { etat: "echec", fiches: [] };
     }
   }
+}
+
+async function lireFichesEnCache(): Promise<FichePublique[]> {
+  return (await lireAvecEtat(["carte-collaborateurs", "v3"], lireToutesLesFiches)).fiches;
 }
 
 export async function lireCarteCollaborateurs(
@@ -208,15 +290,16 @@ export async function avecCarteDuHub<H extends { fiches: ReadonlyArray<{ slug: s
  * Équipe de l'accueil : MÊME filtre que le plan des pages (`membresIndexablesEquipe`), puis `fichePublique`
  * (prénom seul, ville affichée seulement si la personne l'accepte). Aucune liste en dur : un nouveau
  * collaborateur publié apparaît à la publication (étiquette expirée) ou au plus tard 1 h après.
- * Base indisponible ou stub : `[]` (la section ne rend rien).
+ * Base indisponible ou stub : `[]`, jamais mis en cache (`lireAvecEtat`) ; l'accueil montre alors la carte des régions.
  */
 async function lireEquipeAccueilBrute(): Promise<CarteEnCache> {
-  const [membres, points, provisoires] = await Promise.all([
+  const [membres, points, lectureProvisoires] = await Promise.all([
     listPublishedMembers(),
     listMapPoints(),
     // Pages provisoires visibles (`[]` tant que `equipe.page_provisoire` et `equipe.provisoire_sur_carte` sont éteints).
     lirePointsProvisoiresSansEchec(),
   ]);
+  const provisoires = lectureProvisoires.points;
   const indexables = membresIndexablesEquipe(membres);
   const slugs = new Set(indexables.map((m) => m.slug));
   const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
@@ -242,23 +325,15 @@ async function lireEquipeAccueilBrute(): Promise<CarteEnCache> {
       ...provisoiresFiches.map((f) => ({ ...f, provisoire: true })),
     ]),
     echeances,
+    ...(lectureProvisoires.echec ? { partielle: true } : {}),
   };
 }
 
+/** Équipe de l'accueil, avec l'état de la lecture : la page sait si « aucune fiche » est une réponse ou une panne. */
+export function lireEquipeAccueilAvecEtat(): Promise<LectureCarte> {
+  return lireAvecEtat(["equipe-accueil", "v5"], lireEquipeAccueilBrute);
+}
+
 export async function lireEquipeAccueil(): Promise<FichePublique[]> {
-  try {
-    const lecture = unstable_cache(
-      async () => JSON.stringify(await lireEquipeAccueilBrute()),
-      ["equipe-accueil", "v4"],
-      { tags: [ETIQUETTE_CARTE_COLLABORATEURS], revalidate: REVALIDATE_CARTE_S },
-    );
-    // La fin des 90 jours est relue à chaque lecture ; `provisoireJusquau` ne sort jamais d'ici.
-    return sansProvisoiresEchues(JSON.parse(await lecture()) as CarteEnCache, new Date());
-  } catch {
-    try {
-      return (await lireEquipeAccueilBrute()).fiches;
-    } catch {
-      return [];
-    }
-  }
+  return (await lireEquipeAccueilAvecEtat()).fiches;
 }
