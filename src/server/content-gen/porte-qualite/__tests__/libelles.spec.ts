@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { CRITERES } from "../registre";
-import { LIBELLES_CRITERES, libelleRetenuePorte, lireCodePorte } from "../libelles";
+import {
+  LIBELLES_CRITERES,
+  libelleRetenuePorte,
+  lireCodePorte,
+  motifRetenuePorte,
+} from "../libelles";
 
 describe("libellés de la porte", () => {
   it("couvrent tous les critères du registre", () => {
@@ -48,5 +53,21 @@ describe("libellés de la porte", () => {
     expect(libelleRetenuePorte("porte_faits_non_verifies")).toBe(
       "Retenu par la porte qualité (motif : faits non verifies)",
     );
+  });
+});
+
+describe("motifRetenuePorte (C49)", () => {
+  it("rend le motif de la porte, lisible, sans consigne « publier quand même »", () => {
+    const m = motifRetenuePorte(
+      "[note]\nRetenu par la porte qualité : B11 : Le titre de la page (metaTitle) fait 53 caractères",
+    );
+    expect(m).toBe(
+      "Retenue par la porte qualité : B11 : Le titre de la page (metaTitle) fait 53 caractères",
+    );
+    expect(m).not.toMatch(/quand même/i);
+  });
+  it("null si la porte n'a rien retenu", () => {
+    expect(motifRetenuePorte(null)).toBeNull();
+    expect(motifRetenuePorte("Rejet rapide via liste")).toBeNull();
   });
 });

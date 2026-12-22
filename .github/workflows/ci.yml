@@ -373,7 +373,7 @@ jobs:
           #    ligne), `--no-renames` (ancien ET nouveau chemin), suppressions comprises.
           #    Tout doute => `tout`. Voir tests/unit/ci/portee-ne-saute-jamais-du-code.spec.ts.
           pages=true
-          blanche='^(src/app/\[locale\]/(\(public\)/)?([]A-Za-z0-9_.[()-]+/)*(page|layout)\.tsx|src/components/[A-Za-z0-9_./-]+\.tsx?|src/content/refonte/[A-Za-z0-9_./-]+\.(ts|tsx|json)|src/content/[A-Za-z0-9_./-]+\.(md|mdx)|src/lib/refonte/[A-Za-z0-9_./-]+\.tsx?|messages/(fr|en)\.json|tests/e2e/refonte/[A-Za-z0-9_./-]+\.ts|public/images/[A-Za-z0-9_./-]+\.(webp|avif|png|jpg|jpeg|svg))$'
+          blanche='^(src/app/\[locale\]/(\(public\)/)?([]A-Za-z0-9_.[()-]+/)*(page|layout)\.tsx|src/components/[A-Za-z0-9_./-]+\.tsx?|src/content/refonte/[A-Za-z0-9_./-]+\.(ts|tsx|json)|src/content/[A-Za-z0-9_./-]+\.(md|mdx)|src/lib/refonte/[A-Za-z0-9_./-]+\.tsx?|messages/(fr|en)\.json|tests/e2e/refonte/[A-Za-z0-9_./-]+\.ts|public/images/[A-Za-z0-9_./-]+\.(webp|avif|png|jpg|jpeg|svg)|public/refonte/[A-Za-z0-9_./-]+\.(css|webp|avif|png|jpg|jpeg|svg|woff2))$'
           interdit='(\(admin\)|apporteur|portail|espace-|/api/|^src/app/\[locale\]/layout\.tsx$|^src/app/layout\.tsx$|^src/content/pricing\.ts$|/(admin|espace|forms?|booking|qualiopi|paiement|payment|auth|login|checkout|stripe|recrutement|candidature|completer-ma-candidature|dossier-en-ligne|score-ia-pme|barometre-questionnaire|questionnaire-[a-z0-9-]+|demande-devis|contact|reclamations|mes-donnees|mes-ressources|desabonnement|vivier-opposition|verifier-attestation|confirmation|appel|chatbot|diagnostic|simulateur)(/|-|\.))'
           : > /tmp/pages-fichiers
           git -c core.quotepath=off diff --no-renames --name-only -z 'HEAD^1' HEAD > /tmp/pages-fichiers || pages=false
@@ -1137,7 +1137,7 @@ jobs:
           retention-days: 7
 
   # ═══════════════════════════════════════════════════════════════════
-  # 🔵 2026-11-05 — GATE B EST DÉCOUPÉE EN TRANCHES PARALLÈLES (deux, puis davantage ; SIX le 2026-12-16 ; TROIS le 2026-12-17, lot C3 ; QUATRE depuis le 2026-12-18).
+  # 🔵 2026-11-05 — GATE B EST DÉCOUPÉE EN TRANCHES PARALLÈLES (deux, puis davantage ; SIX le 2026-12-16 ; TROIS le 2026-12-17, lot C3 ; QUATRE le 2026-12-18 ; CINQ aujourd'hui, voir `scripts/ci/gate-b-matrice.json`).
   # 2026-12-13 (accélération CI, L2 puis L2b : 3 -> 4 tranches, la tranche 2/3 portait seule le bloc apporteurs-ui, 938 s contre 478 et 549 s) : QUATRE tranches. Ce qui l'empêchait (serveur froid sur
   # /fr/formations*, /fr/catalogue, /fr/audit) est traité par `tests/e2e/chauffe-serveur.ts`
   # (globalSetup, CI seulement) : il charge ces pages avant le premier test. Les paragraphes
@@ -1171,6 +1171,54 @@ jobs:
   # QUATRE tranches le sont (même patron que « Gate A · couverture »).
   # ═══════════════════════════════════════════════════════════════════
   # ═══════════════════════════════════════════════════════════════════
+  # 2026-12-22 — ÉCRITURE DU CACHE DES NAVIGATEURS PLAYWRIGHT.
+  # Les tranches de Gate B RESTAURAIENT `playwright-<os>-<version>` mais aucune étape ne la
+  # sauvait jamais : chaque tranche retéléchargeait Chromium. Ce petit job est le seul écrivain.
+  # Il ne tourne QUE sur push (main) et sur le passage quotidien : aucune tâche de plus pour une PR
+  # (règle du dépôt : aucun cache n'est écrit depuis une PR). Il n'installe que Chromium (sans
+  # `--with-deps` : seuls les fichiers du navigateur sont mis en cache) et ne sauve que si la clé manque.
+  # Même clé que les tranches : version de `@playwright/test` lue dans node_modules (lockfile).
+  # ═══════════════════════════════════════════════════════════════════
+  cache-playwright:
+    name: Cache des navigateurs Playwright (main)
+    if: github.event_name == 'push' || github.event_name == 'schedule'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v5
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      # Installation sans scripts : il ne faut que `@playwright/test` (version et binaire).
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Version de Playwright
+        id: pw-version
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Le cache existe-t-il déjà ?
+        id: pw-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.version }}
+          lookup-only: true
+      - name: Installer Chromium (clé absente seulement)
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install chromium
+      - name: Sauver le cache des navigateurs Playwright
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.version }}
+
+  # ═══════════════════════════════════════════════════════════════════
   # 🔵 2026-12-10 (audit débit C1) — LE BUILD DE GATE B N'EST FAIT QU'UNE FOIS.
   #
   # Avant : chacune des deux tranches refaisait `next build` (8,1 min médiane,
@@ -1199,10 +1247,14 @@ jobs:
     # Même condition que les tranches : brouillon sauté, `merge_group` et mesure a11y inclus.
     # S'y ajoute la PORTÉE : une PR qui ne touche que des tests unitaires ne joue pas l'E2E.
     # `e2e` vaut 'true' dès le moindre doute (voir le job `portee`).
+    # 2026-12-22 : `schedule` AJOUTÉ. Le passage quotidien rejoue enfin le build et les tranches sur
+    # `main` (avec `strict: false`, deux PR vertes peuvent casser `main` sans que personne le voie).
+    # `portee` rend `tout` hors `pull_request` : e2e=true et matrice complète. Ni push ni PR n'y changent.
     if: >-
       (github.event_name == 'pull_request' && github.event.pull_request.draft == false
         && needs.portee.outputs.e2e != 'false') ||
       github.event_name == 'merge_group' ||
+      github.event_name == 'schedule' ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.a11y_routes != '')
     runs-on: ubuntu-latest
     # Build ~8-14 min + poids ~1 s + archive. Médiane mesurée 5 à 8 min : 20 min laissent plus du
@@ -1576,10 +1628,12 @@ jobs:
     # Même condition que les tranches : brouillon sauté, `merge_group` et mesure a11y inclus.
     # S'y ajoute la PORTÉE : une PR qui ne touche que des tests unitaires ne joue pas l'E2E.
     # `e2e` vaut 'true' dès le moindre doute (voir le job `portee`).
+    # 2026-12-22 : `schedule` ajouté, comme pour `gate-b-build` (passage quotidien sur `main`).
     if: >-
       (github.event_name == 'pull_request' && github.event.pull_request.draft == false
         && needs.portee.outputs.e2e != 'false') ||
       github.event_name == 'merge_group' ||
+      github.event_name == 'schedule' ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.a11y_routes != '')
     runs-on: ubuntu-latest
     # 45 → 75 (2026-05-29) : une fois l'ENOSPC résolu (free-disk ci-dessous), le
@@ -1850,8 +1904,9 @@ jobs:
       - name: Version de Playwright
         id: pw-version
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      # RESTAURATION SEULE (`cache/restore`) : gate-b ne tourne pas sur main, donc un `actions/cache@v4`
-      # écrirait depuis chaque PR et saturerait le quota de 10 Go. Absent du cache, le navigateur est
+      # RESTAURATION SEULE (`cache/restore`) : ce job tourne sur les PR, donc un `actions/cache@v4`
+      # écrirait depuis chaque PR et saturerait le quota de 10 Go. La clé est ÉCRITE par le job
+      # `cache-playwright` (push sur main et passage quotidien seulement) ; absente, le navigateur est
       # téléchargé par `playwright install` ci-dessous. Verrouillé par `caches-ecriture-sur-push.spec.ts`.
       - name: Cache des navigateurs Playwright (restauration seule)
         uses: actions/cache/restore@v4
@@ -2172,7 +2227,7 @@ jobs:
         # cible. Corrigé dans `src/lib/csp.ts` (bouclage seulement).
         #
         # ⚠️ CE RETRAIT EST IRRÉVERSIBLE EN PRATIQUE : `Gate B · per-PR` est un
-        # contexte EXIGÉ par la protection de `main`, avec `strict: true`. Un
+        # contexte EXIGÉ par la protection de `main` (`strict: false` aujourd'hui ; c'était `true`). Un
         # rouge ici bloque 100 % des PR, pas seulement la sienne. C'est
         # exactement ce qu'on veut d'une garde — et exactement pourquoi il ne
         # fallait pas le faire avant d'avoir le zéro.

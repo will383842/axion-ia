@@ -83,6 +83,12 @@ export function ligneReserveSystemeIo(): string {
   return `Offre en vigueur au ${dateLongueFr(OFFRE_SYSTEME_IO.dateOffre)}, sous réserve de modification par ${OFFRE_SYSTEME_IO.nom} · lien d’affiliation`;
 }
 
+/** Petite mention de date de l’offre BoursoBank (nom et date viennent de la config unique). */
+export function ligneReserveBoursoBank(o: OffrePartenaire): string | null {
+  if (o.id !== "boursobank" || o.primeVerifieeLe === null) return null;
+  return `Offre en vigueur au ${dateLongueFr(o.primeVerifieeLe)}, sous réserve de modification par ${o.nom}.`;
+}
+
 /** Classes Plausible d’un clic partenaire ; repère hors `^[a-z0-9-]{1,40}$` → chaîne vide. */
 export function classeEvenementPartenaire(id: string, place: string): string {
   if (!REPERE_VALIDE.test(id) || !REPERE_VALIDE.test(place)) return "";
