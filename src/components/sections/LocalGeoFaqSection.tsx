@@ -38,11 +38,11 @@ const FAQS_BY_SERVICE: Record<
       id: "audit-paris",
       fr: {
         q: "Réalisez-vous des audits IA à Paris et en Île-de-France ?",
-        a: "Oui. Nous intervenons à Paris et dans toute l'Île-de-France, dans vos locaux. L'audit ciblé regarde un service, l'audit stratégique en regarde plusieurs, l'audit stratégique multi-sites regarde plusieurs sites ; chacun se chiffre sur devis écrit, après un échange.",
+        a: "Oui. Nous intervenons à Paris et dans toute l'Île-de-France, dans vos locaux. L'audit ciblé regarde un service, l'audit stratégique en regarde plusieurs ; chacun se chiffre sur devis écrit, après un échange.",
       },
       en: {
         q: "Do you run AI audits in Paris and Greater Paris?",
-        a: "Yes. We work in Paris and across Greater Paris, at your premises. Four audit tiers are available based on your size (micro-business, SME, multi-site organisation) and scope, on quote.",
+        a: "Yes. We work in Paris and across Greater Paris, at your premises. The targeted audit covers one department, the strategic audit covers several; each is priced on a written quote, after a conversation.",
       },
     },
     {

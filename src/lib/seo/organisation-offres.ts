@@ -36,7 +36,6 @@ export const OFFRES_ORGANISATION: ReadonlyArray<OffreOrganisation> = [
   { palier: palier(AUDIT_TIERS, "audit-flash"), chemin: "/audit", famille: "Audit IA" },
   { palier: palier(AUDIT_TIERS, "audit-cible"), chemin: "/audit", famille: "Audit IA" },
   { palier: palier(AUDIT_TIERS, "audit-strategique-pme"), chemin: "/audit", famille: "Audit IA" },
-  { palier: palier(AUDIT_TIERS, "audit-strategique-eti"), chemin: "/audit", famille: "Audit IA" },
   {
     palier: palier(INTERVENTION_TIERS, "intervention-4h"),
     chemin: "/formations",

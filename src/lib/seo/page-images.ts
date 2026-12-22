@@ -588,7 +588,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA.com team in AI audit scoping session — French operational AI consultancy for SMEs, associations and local authorities. On-site, Targeted, Strategic SME and multi-site audits.",
+          "Axion-IA.com team in AI audit scoping session — French operational AI consultancy for SMEs, associations and local authorities. Targeted and strategic audits.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
@@ -1019,35 +1019,6 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
           "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team conducts strategic AI audits for SME executives — enterprise AI vision, governance, value-driven use case prioritization, 6-12 month implementation plan.",
-        width: 800,
-        height: 1000,
-      },
-    ],
-  },
-  // ===== Audit — Stratégique multi-sites =====
-  {
-    path: "/audit/strategique-eti",
-    images: [
-      {
-        src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA.com — audit stratégique IA multi-sites",
-        nameEn: "Axion-IA.com team — multi-site strategic AI audit",
-        altFr:
-          "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
-        altEn:
-          "Axion-IA.com team in multi-site strategic AI audit assignment — French operational AI consultancy for organisations with several sites or business lines, with AI governance, cross-function mapping and executive roadmap.",
-        width: 1961,
-        height: 802,
-        representativeOfPage: true,
-      },
-      {
-        src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA.com, auditeur stratégique IA multi-sites",
-        nameEn: "Williams — Axion-IA.com founder, multi-site strategic AI auditor",
-        altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
-        altEn:
-          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team conducts multi-site strategic AI audits — executive committee interviews, multi-BU AI governance, AI Act compliance, multi-year strategic AI plan.",
         width: 800,
         height: 1000,
       },

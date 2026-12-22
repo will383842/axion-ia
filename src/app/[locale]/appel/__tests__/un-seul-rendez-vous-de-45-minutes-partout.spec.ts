@@ -145,9 +145,7 @@ describe("🔑 le texte public dit « en visio ou par téléphone », comme Cale
     expect(TYPES_RESERVABLES.diagnostic.promesse).toMatch(/visio ou par téléphone/);
     expect(TYPES_RESERVABLES.diagnostic.premiereEtape).toMatch(/ou par téléphone/);
     expect(TYPES_RESERVABLES.tour.premiereEtape).not.toMatch(/téléphone/);
-    expect(lire("src/app/[locale]/appel/page.tsx")).toContain(
-      "Visio ou téléphone · gratuit",
-    );
+    expect(lire("src/app/[locale]/appel/page.tsx")).toContain("Visio ou téléphone · gratuit");
     expect(lire("src/server/visio/consignes/commun.md")).toContain("en visio ou par téléphone");
   });
 });

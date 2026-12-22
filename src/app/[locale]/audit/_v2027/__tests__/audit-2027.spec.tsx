@@ -96,14 +96,13 @@ describe("source du texte (sans commentaires)", () => {
   });
 });
 
-describe("rendu des quatre pages", () => {
+describe("rendu des trois pages", () => {
   it("un seul H1 chacune, mot-clé de la fiche, marqueur data-refonte, aucun main imbriqué", async () => {
     const pages = await toutes();
     const attendu: Record<string, [string, string]> = {
       hub: ["audit-hub", "audit IA en entreprise"],
       cible: ["audit-niveau", "Audit IA d’un service"],
       "strategique-pme": ["audit-niveau", "Audit stratégique IA"],
-      "strategique-eti": ["audit-niveau", "audit stratégique multi-sites"],
     };
     for (const [nom, html] of Object.entries(pages)) {
       expect(html.match(/<h1[\s>]/g), nom).toHaveLength(1);
@@ -188,7 +187,6 @@ describe("rendu des quatre pages", () => {
       "/fr/journee-ia",
       "/fr/audit/cible",
       "/fr/audit/strategique-pme",
-      "/fr/audit/strategique-eti",
       "/fr/implantations",
       "/fr/prix-audit-ia",
       "/fr/implementation",
@@ -203,7 +201,6 @@ describe("rendu des quatre pages", () => {
       hub: 7,
       cible: 4,
       "strategique-pme": 4,
-      "strategique-eti": 4,
     };
     for (const [nom, html] of Object.entries(await toutes())) {
       const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(
@@ -303,12 +300,11 @@ describe("métadonnées", () => {
   });
 });
 
-describe("interrupteur dans les cinq page.tsx", () => {
+describe("interrupteur dans les page.tsx", () => {
   const pages: [string, string, string][] = [
     ["page.tsx", "audit", "./_v2027"],
     ["cible/page.tsx", "audit-niveau", "../_v2027"],
     ["strategique-pme/page.tsx", "audit-niveau", "../_v2027"],
-    ["strategique-eti/page.tsx", "audit-niveau", "../_v2027"],
   ];
   for (const [f, cle, base] of pages) {
     it(`${f} : deux blocs pageNouvelle("${cle}"…), import dynamique seulement`, () => {

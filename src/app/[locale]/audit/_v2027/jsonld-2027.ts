@@ -34,7 +34,7 @@ export function jsonLdAuditHub2027() {
     path: CHEMIN_HUB,
     name: "Audit IA en entreprise",
     description:
-      "Audit IA en entreprise, partout en France : repérage des tâches que l’IA peut prendre, classement par rentabilité, plan chiffré en heures et en euros. Trois niveaux (service, plusieurs services, plusieurs sites), sur devis écrit.",
+      "Audit IA en entreprise, partout en France : repérage des tâches que l’IA peut prendre, classement par rentabilité, plan chiffré en heures et en euros. Deux niveaux (audit ciblé, un service ; audit stratégique, plusieurs services), sur devis écrit.",
     serviceType: "Audit IA",
     dateModified: DATE_MAJ_ISO,
     areasServed: [...ZONE],

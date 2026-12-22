@@ -543,7 +543,7 @@ export default async function MethodologyPage({ params }: Props) {
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Cta href="/audit" size="lg">
-                  {isFr ? "Voir les 4 niveaux d'audit" : "See the 4 audit levels"}
+                  {isFr ? "Voir les 2 niveaux d'audit" : "See the 2 audit levels"}
                   <ArrowRight aria-hidden="true" className="h-4 w-4" />
                 </Cta>
                 {CAS_CONCRETS_AFFICHES ? (
@@ -649,7 +649,7 @@ export default async function MethodologyPage({ params }: Props) {
         description={
           isFr
             ? "Trois principes non-négociables qui guident chaque mission Axion-IA.com, du diagnostic flash à l'audit stratégique PME."
-            : "Three non-negotiable principles guiding every Axion-IA.com engagement, from flash diagnosis to strategic multi-site audit."
+            : "Three non-negotiable principles guiding every Axion-IA.com engagement, from flash diagnosis to strategic audit."
         }
       >
         <Container>

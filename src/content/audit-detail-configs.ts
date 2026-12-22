@@ -2,7 +2,7 @@
 //
 // Pattern miroir d'`intervention-detail-configs.ts`. Le template
 // `AuditDetailPage` consomme ces configs pour rendre les 4 pages tier (flash,
-// cible, strategique-pme, strategique-eti) de manière harmonisée.
+// cible, strategique-pme) de manière harmonisée.
 //
 // Enrichissement restitution de valeur (2026-08-15) — l'audit est une
 // prestation de CONSEIL, hors champ du Référentiel National Qualité : la valeur
@@ -33,7 +33,6 @@ import {
   AUDIT_FLASH_SUB_TIERS,
   AUDIT_CIBLE_SUB_TIERS,
   AUDIT_STRATEGIQUE_PME_SUB_TIERS,
-  AUDIT_STRATEGIQUE_ETI_SUB_TIERS,
   type PricingSubTier,
 } from "./pricing";
 
@@ -61,9 +60,6 @@ const SUB_PME_20_50 = subTierOf(AUDIT_STRATEGIQUE_PME_SUB_TIERS, "audit-strategi
 const SUB_PME_50_250 = subTierOf(AUDIT_STRATEGIQUE_PME_SUB_TIERS, "audit-strategique-pme-50-250");
 
 // Aucun montant dans la prose (R5a, décision n°7) : les audits sont sur devis.
-// Ce niveau est un plancher (`isFromPrice`), pas un prix ferme — d'où le sous-tier
-// complet et non juste son montant : la carte lit le flag depuis la SSOT.
-const SUB_ETI_BASE = subTierOf(AUDIT_STRATEGIQUE_ETI_SUB_TIERS, "audit-strategique-eti-base");
 
 export interface AuditBenefit {
   icon: LucideIcon;
@@ -576,127 +572,6 @@ const PME_SUB_TIERS: ReadonlyArray<AuditSubTierCard> = [
 ];
 
 // ============================================================================
-// STRATÉGIQUE ETI — 1 sous-tier base, extensible sur devis
-// ============================================================================
-
-const ETI_BENEFITS: ReadonlyArray<AuditBenefit> = [
-  {
-    icon: Network,
-    titleFr: "Audit transverse multi-BU",
-    titleEn: "Transverse multi-BU audit",
-    bodyFr:
-      "Cartographie cohérente entre BU/filiales/sites : où sont les redondances IA, où sont les synergies à capter, où faut-il mutualiser. Vous obtenez une vue groupe consolidée, chiffrée BU par BU, qui rend visibles les investissements engagés en double.",
-    bodyEn:
-      "Coherent mapping across BUs/subsidiaries/sites: where are AI redundancies, where are synergies to capture, where to pool. You get a consolidated group view, costed BU by BU, making duplicate investments visible.",
-  },
-  {
-    icon: ShieldCheck,
-    titleFr: "Gouvernance IA + comité de pilotage",
-    titleEn: "AI governance + steering committee",
-    bodyFr:
-      "Vous repartez avec le kit de gouvernance rédigé : charte IA interne, RACI et rôles du comité IA, processus d'arbitrage des cas d'usage, registre des systèmes. Prêt à adopter en conseil, aligné AI Act 2026 + RGPD + sectoriel (santé/finance si applicable).",
-    bodyEn:
-      "You leave with the governance kit written out: internal AI charter, AI committee RACI and roles, use-case arbitration process, systems register. Ready to adopt at board level, aligned with the 2026 AI Act + GDPR + sector rules (health/finance if applicable).",
-  },
-  {
-    icon: Eye,
-    titleFr: "Livrables board-ready",
-    titleEn: "Board-ready deliverables",
-    bodyFr:
-      "Quatre documents calibrés pour COMEX, conseil d'administration et comité d'audit : note de cadrage stratégique, tableau d'arbitrage des opportunités, business case par opportunité, plan d'investissement chiffré et phasé. Ils passent en séance sans être reformatés par vos équipes.",
-    bodyEn:
-      "Four documents calibrated for EXCOM, board of directors and audit committee: strategic framing note, opportunity arbitration table, business case per opportunity, costed and phased investment plan. They go to the meeting without your teams reformatting them.",
-  },
-];
-
-const ETI_SCHEDULE: ReadonlyArray<AuditScheduleItem> = [
-  {
-    time: "Semaines 1-3",
-    titleFr: "Cadrage exécutif + interviews multi-BU",
-    titleEn: "Executive framing + multi-BU interviews",
-    descriptionFr: "20-30 interviews répartis sur 1-2 BU et 1-2 sites. Collecte documentaire.",
-    descriptionEn: "20-30 interviews across 1-2 BUs and 1-2 sites. Document collection.",
-  },
-  {
-    time: "Semaines 4-6",
-    titleFr: "Cartographie + benchmark + scoring",
-    titleEn: "Mapping + benchmark + scoring",
-    descriptionFr: "Cartographie multi-BU, benchmark concurrents, scoring opportunités groupe.",
-    descriptionEn: "Multi-BU mapping, competitor benchmark, group opportunity scoring.",
-  },
-  {
-    time: "Semaines 7-9",
-    titleFr: "Plan stratégique + gouvernance + restitution board",
-    titleEn: "Strategic plan + governance + board restitution",
-    descriptionFr:
-      "Plan détaillé 18-36 mois, business cases, charte IA et comité, remis en restitution COMEX + board (2 sessions).",
-    descriptionEn:
-      "Detailed 18-36 month plan, business cases, AI charter and committee, handed over at EXCOM + board restitution (2 sessions).",
-  },
-];
-
-const ETI_FAQ: ReadonlyArray<AuditFaq> = [
-  {
-    qFr: `Pourquoi l’audit stratégique multi-sites est-il chiffré sur devis ?`,
-    qEn: `Why is the multi-site strategic audit quoted on request?`,
-    aFr: "Un audit multi-sites 1-2 BU mobilise 9 semaines de cadrage, 20-30 interviews, et quatre livrables board-ready (note stratégique, business cases, plan d'investissement chiffré, kit de gouvernance). À cette échelle, un programme IA se chiffre couramment en centaines de milliers sur deux ans : l'audit sert précisément à instruire cette décision avant de l'engager, pas à la commenter après.",
-    aEn: "A 1-2 BU multi-site audit mobilises 9 weeks of framing, 20-30 interviews, and four board-ready deliverables (strategic note, business cases, costed investment plan, governance kit). At that scale an AI programme commonly runs into the hundreds of thousands over two years: the audit exists to inform that decision before it is committed, not to comment on it afterwards.",
-  },
-  {
-    qFr: "Qu'est-ce qui est remis au board, concrètement ?",
-    qEn: "What exactly is handed to the board?",
-    aFr: "Un plan de 60 à 80 pages et quatre pièces autonomes, présentées en restitution COMEX puis en séance board : la note de cadrage stratégique (10-15 pages, lisible en séance), le tableau d'arbitrage qui compare les opportunités BU par BU, un business case par opportunité retenue (coût de mise en œuvre, gains attendus, hypothèses posées, risques), et le plan d'investissement chiffré et phasé sur 18-36 mois. S'y ajoute le kit de gouvernance : charte IA, RACI du comité, processus d'arbitrage, registre des systèmes. Ils sont écrits pour passer dans vos instances sans être retravaillés.",
-    aEn: "A 60 to 80 page plan and four standalone pieces, presented at the EXCOM restitution then at the board session: the strategic framing note (10-15 pages, readable in session), the arbitration table comparing opportunities BU by BU, a business case per selected opportunity (implementation cost, expected gains, stated assumptions, risks), and the costed, phased 18-36 month investment plan. Plus the governance kit: AI charter, committee RACI, arbitration process, systems register. They are written to go through your governance bodies without rework.",
-  },
-  {
-    qFr: "Et pour les groupes très grands (3+ BU, multi-sites, multinational) ?",
-    qEn: "What about very large groups (3+ BUs, multi-site, multinational)?",
-    aFr: "Sur devis selon le périmètre : nombre de BU, nombre de sites, langues (FR/EN/autres), profondeur sectorielle. On démarre toujours par 1 phase de cadrage (1-2 semaines) pour figer le périmètre avant engagement ferme. Le montant est fixé au devis, selon l'ambition.",
-    aEn: "On request based on scope: number of BUs, number of sites, languages (FR/EN/others), sector depth. Always start with 1 framing phase (1-2 weeks) to lock scope before firm commitment. The amount is set in the quote, depending on ambition.",
-  },
-  {
-    qFr: "Quels secteurs ou conformités spécifiques ?",
-    qEn: "Which sectors or specific compliances?",
-    aFr: "On opère sur tous secteurs hors défense classifiée. Compliance maîtrisée : RGPD, AI Act 2026, HDS (santé), conformité bancaire ACPR, normes ISO 27001 / SOC 2. Pour secteurs ultra-régulés (nucléaire, pharma, défense), on co-pilote avec un cabinet spécialisé partenaire.",
-    aEn: "All sectors except classified defence. Mastered compliance: GDPR, 2026 AI Act, French HDS (health), banking compliance ACPR, ISO 27001 / SOC 2. For ultra-regulated sectors (nuclear, pharma, defence), we co-pilot with a specialised partner firm.",
-  },
-];
-
-const ETI_SUB_TIERS: ReadonlyArray<AuditSubTierCard> = [
-  {
-    subTierId: "audit-strategique-eti-base",
-    labelFr: "1-2 BU · 1-2 sites",
-    labelEn: "1-2 BU · 1-2 sites",
-    rangeFr: "3-4 services majeurs",
-    rangeEn: "3-4 major services",
-    priceLabelFr: formatSubTierPrice(SUB_ETI_BASE, "fr"),
-    priceLabelEn: formatSubTierPrice(SUB_ETI_BASE, "en", { compact: true }),
-    bodyFr:
-      "Audit stratégique multi-sites, 1-2 BU. 9 semaines, 20-30 interviews, plan 60-80 pages et quatre pièces board-ready (note de cadrage, tableau d'arbitrage, business cases, plan d'investissement) + kit de gouvernance. Restitution COMEX + board.",
-    bodyEn:
-      "Multi-site strategic audit, 1-2 BU. 9 weeks, 20-30 interviews, 60-80 page plan and four board-ready pieces (framing note, arbitration table, business cases, investment plan) + governance kit. EXCOM + board restitution.",
-    ctaType: "contact",
-    contactObject: "audit-strategique-eti-base",
-    isFeatured: true,
-  },
-  {
-    subTierId: "audit-strategique-eti-bespoke",
-    labelFr: "Multi-BU · multinational · sur devis",
-    labelEn: "Multi-BU · multinational · on request",
-    rangeFr: "3+ BU, multi-sites, conformité sectorielle",
-    rangeEn: "3+ BUs, multi-site, sector compliance",
-    priceLabelFr: "Sur devis",
-    priceLabelEn: "On request",
-    bodyFr:
-      "Groupes très grands, conformité sectorielle (santé HDS, banque ACPR, défense). Cadrage 1-2 semaines avant devis ferme. Possibilité de co-pilotage avec cabinet partenaire spécialisé.",
-    bodyEn:
-      "Very large groups, sectoral compliance (health HDS, banking ACPR, defence). 1-2 week framing before firm quote. Co-pilot option with specialised partner firm.",
-    ctaType: "quote",
-    contactObject: "audit-strategique-eti-bespoke",
-  },
-];
-
-// ============================================================================
 // CONFIG MAP
 // ============================================================================
 
@@ -954,98 +829,6 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
           "3 à 5 actions à lancer immédiatement pendant que la stratégie long terme se met en place. Chacune arrive avec sa marche à suivre, son coût et l'indicateur à relever pour en mesurer l'effet sur vos propres chiffres.",
         descEn:
           "3 to 5 actions to launch immediately while the long-term strategy ramps up. Each comes with its steps, its cost and the indicator to track so you can measure the effect on your own figures.",
-      },
-    ],
-  },
-  "audit-strategique-eti": {
-    tier: "audit-strategique-eti",
-    titleFr: "Audit stratégique multi-sites",
-    titleEn: "Multi-site strategic audit",
-    titleEmFr: "transverse · gouvernance · board-ready",
-    titleEmEn: "transverse · governance · board-ready",
-    infoCard: {
-      scopeFr: "Transverse multi-BU · gouvernance",
-      scopeEn: "Transverse multi-BU · governance",
-      durationFr: "9 semaines (multi-BU sur devis)",
-      durationEn: "9 weeks (multi-BU on request)",
-      formatFr: "Multi-sites · restitution COMEX + board",
-      formatEn: "Multi-site · EXCOM + board read-out",
-      audienceFr: "Organisations à plusieurs sites ou plusieurs métiers",
-      audienceEn: "Organisations with several sites or several business lines",
-      deliverableFr:
-        "Plan 60-80 pages + note de cadrage, tableau d'arbitrage, business cases, plan d'investissement, kit de gouvernance — restitution COMEX + board",
-      deliverableEn:
-        "60-80 page plan + framing note, arbitration table, business cases, investment plan, governance kit — EXCOM + board restitution",
-    },
-    h1Fr: "Audit stratégique multi-sites :",
-    h1EmFr: "décider avec un plan chiffré",
-    metaDescriptionFr:
-      "Plusieurs métiers, plusieurs sites : où lancer l’IA ? Un audit chiffré par activité, un plan d’investissement et une charte d’usage. Sur devis écrit.",
-    reponseDirecteFr:
-      "L’audit stratégique multi-sites aide votre direction à arbitrer : où engager l’IA, dans quel ordre, avec quel budget. Nos collaborateurs auditent plusieurs activités et remettent une cartographie chiffrée, un dossier par opportunité, un plan d’investissement et une charte d’usage. Sur devis, selon le nombre d’activités.",
-    promiseFr: `Audit IA transverse pour organisations à plusieurs sites ou plusieurs métiers. Cartographie multi-BU chiffrée, note de cadrage stratégique, tableau d'arbitrage, business case par opportunité, plan d'investissement 18-36 mois et kit de gouvernance rédigé (charte, RACI, comité) : quatre pièces qui passent en séance sans être reformatées. Conformité AI Act 2026 + RGPD + sectoriel. Sur devis, selon le nombre de BU.`,
-    promiseEn: `Transverse AI audit for organisations with several sites or several business lines. Costed multi-BU mapping, strategic framing note, arbitration table, business case per opportunity, 18-36 month investment plan and a written governance kit (charter, RACI, committee): four pieces that go to the meeting without reformatting. 2026 AI Act + GDPR + sector compliance. On request, depending on the number of BUs.`,
-    chipsFr: [
-      "Cartographie multi-BU chiffrée",
-      "Kit de gouvernance rédigé",
-      "4 livrables board-ready",
-    ],
-    chipsEn: ["Costed multi-BU mapping", "Written governance kit", "4 board-ready deliverables"],
-    benefits: ETI_BENEFITS,
-    schedule: ETI_SCHEDULE,
-    scheduleEyebrowFr: "Déroulé type · 9 semaines",
-    scheduleEyebrowEn: "Standard flow · 9 weeks",
-    scheduleDescriptionFr:
-      "Une mission stratégique multi-sites se déroule en 3 phases sur 9 semaines, avec restitution COMEX + board incluse.",
-    scheduleDescriptionEn:
-      "A multi-site strategic mission unfolds in 3 phases over 9 weeks, with EXCOM + board restitution included.",
-    subTiers: ETI_SUB_TIERS,
-    faq: ETI_FAQ,
-    ctaPrimaryLabelFr: "Demander un cadrage",
-    ctaPrimaryLabelEn: "Request a framing",
-    heroImage: {
-      src: "/images/axion-ia-audit-ia-avantage-competitif-decisions-resultats-banniere.webp",
-      altFr:
-        "Audit IA transverse pour organisations à plusieurs sites — gouvernance IA, cartographie multi-BU et livrables board-ready pour transformer l'IA en avantage compétitif durable.",
-      altEn:
-        "Transverse AI audit for multi-site organisations — AI governance, multi-BU mapping and board-ready deliverables to turn AI into a lasting competitive advantage.",
-    },
-    heroMetaFr: "9 semaines · multi-BU · gouvernance + comité de pilotage",
-    heroMetaEn: "9 weeks · multi-BU · governance + steering committee",
-    forWhomFr: [
-      "Organisations à plusieurs sites ou plusieurs métiers",
-      "Organisations multi-sites, multi-BU",
-      "Comités exécutifs avec enjeux de gouvernance & conformité",
-    ],
-    forWhomEn: [
-      "Organisations with several sites or several business lines",
-      "Multi-site, multi-BU organisations",
-      "Executive committees with governance & compliance stakes",
-    ],
-    deliverables: [
-      {
-        titleFr: "Cartographie multi-BU + tableau d'arbitrage",
-        titleEn: "Multi-BU mapping + arbitration table",
-        descFr:
-          "Vue transverse de toutes vos business units — opportunités IA, dépendances, redondances — et le tableau qui les compare BU par BU. Les investissements engagés en double deviennent visibles avant d'être reconduits.",
-        descEn:
-          "A transverse view of all your business units — AI opportunities, dependencies, redundancies — and the table comparing them BU by BU. Duplicate investments become visible before they are renewed.",
-      },
-      {
-        titleFr: "Kit de gouvernance IA rédigé",
-        titleEn: "Written AI governance kit",
-        descFr:
-          "Charte IA interne, RACI et rôles du comité, processus d'arbitrage des cas d'usage, registre des systèmes. Prêt à être soumis au conseil, aligné AI Act 2026 + RGPD + sectoriel dès le diagnostic.",
-        descEn:
-          "Internal AI charter, committee RACI and roles, use-case arbitration process, systems register. Ready to submit to the board, aligned with the 2026 AI Act + GDPR + sector rules from the diagnosis onwards.",
-      },
-      {
-        titleFr: "Business cases + plan d'investissement 18-36 mois",
-        titleEn: "Business cases + 18-36 month investment plan",
-        descFr:
-          "Un business case par opportunité retenue (coût de mise en œuvre, gains attendus, hypothèses posées, risques) et le plan d'investissement phasé. Présentés en COMEX puis en board.",
-        descEn:
-          "One business case per selected opportunity (implementation cost, expected gains, stated assumptions, risks) and the phased investment plan. Presented at EXCOM then at board.",
       },
     ],
   },

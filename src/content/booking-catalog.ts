@@ -653,8 +653,9 @@ export const BOOKING_CATALOG: ReadonlyArray<BookingCategory> = [
         scheduleHintEn: "6-12 weeks · transverse + governance",
         previewFr: "Audit transverse + gouvernance IA · organisations à plusieurs sites",
         previewEn: "Transverse audit + AI governance · multi-site organisations",
-        hrefFr: "/audit/strategique-eti",
-        hrefEn: "/audit/strategic-midcap",
+        // Page de niveau retirée le 22/12 (301 vers /audit) : le lien va à la page de l'audit.
+        hrefFr: "/audit",
+        hrefEn: "/audit",
       },
     ],
   },

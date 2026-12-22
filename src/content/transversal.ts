@@ -19,10 +19,8 @@ import { DELAI_ACCES_FAIT, DELAI_ACCES_PHRASE } from "@/content/formations/delai
 // Helpers locaux pour dériver les phrases FAQ multilingues à partir du SSOT
 // pricing. Aucun prix hardcodé : si Will modifie un tier, ces phrases se
 // mettent à jour automatiquement au build/start.
-const auditFlashTier = getTierById(AUDIT_TIERS, "audit-flash");
 const auditCibleTier = getTierById(AUDIT_TIERS, "audit-cible");
 const auditPmeTier = getTierById(AUDIT_TIERS, "audit-strategique-pme");
-const auditEtiTier = getTierById(AUDIT_TIERS, "audit-strategique-eti");
 const maintenanceStandard = getTierById(MAINTENANCE_TIERS, "maintenance-standard");
 
 // `modulesAnswerFr()` a été retirée le 2026-08-12 : la réponse FR de
@@ -36,18 +34,16 @@ function modulesAnswerEn(): string {
   // réponse est servie telle quelle par llms-full.txt et le flux FAQ : interrupteur coupé,
   // elle ne cite aucun montant (la version chiffrée ci-dessous revient s'il est rallumé).
   if (!PRIX_PUBLICS_AFFICHES) {
-    return "Module 1 — On-site sessions (half-day to 2 days, on request). Module 2 — AI audit (4 tiers: Flash, Targeted, Strategic SME, Strategic Multi-site; on request). Module 3 — AI implementation (production deployment, on request).";
+    return "Module 1 — On-site sessions (half-day to 2 days, on request). Module 2 — AI audit (2 levels: Targeted, one department; Strategic, several departments; on request). Module 3 — AI implementation (production deployment, on request).";
   }
   const interventionsEntry = getEntryLabel(INTERVENTION_TIERS, "en", { compact: false });
-  const flash = formatAmount(auditFlashTier.priceFlat!, "en", { compact: true });
   // Targeted / SME / Mid-cap are all « from €1,900 · on request » (Will
   // 2026-06-03, upper bounds removed) → entry price « from X », not a range
   // (the former range rendered « NaN », priceMax being absent).
   const cibleFrom = formatAmount(auditCibleTier.priceMin!, "en", { compact: true });
   const pmeFrom = formatAmount(auditPmeTier.priceMin!, "en", { compact: true });
-  const etiFrom = formatAmount(auditEtiTier.priceMin!, "en", { compact: true });
   const implEntry = getEntryLabel(IMPLEMENTATION_TIERS, "en", { compact: false });
-  return `Module 1 — On-site sessions (1 day from ${formatAmount(getTierById(INTERVENTION_TIERS, "formation-generale-1j").priceFlat!, "en", { compact: true })}, ${interventionsEntry}). Module 2 — AI audit (4 tiers: Flash from ${flash}, Targeted from ${cibleFrom}, Strategic SME from ${pmeFrom}, Strategic Multi-site from ${etiFrom}). Module 3 — AI implementation (production deployment, ${implEntry}).`;
+  return `Module 1 — On-site sessions (1 day from ${formatAmount(getTierById(INTERVENTION_TIERS, "formation-generale-1j").priceFlat!, "en", { compact: true })}, ${interventionsEntry}). Module 2 — AI audit (2 levels: Targeted from ${cibleFrom}, Strategic from ${pmeFrom}). Module 3 — AI implementation (production deployment, ${implEntry}).`;
 }
 
 export const ABOUT_TIMELINE = [
@@ -342,7 +338,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Qu'est-ce qu'Axion-IA.com ?",
       answer:
-        "Axion-IA.com est une start-up française de l'IA en entreprise. Concrètement : des intervenants seniors qui viennent travailler sur vos outils, vos données et vos dossiers réels, plutôt que de livrer une présentation sur l'intelligence artificielle.\n\nL'offre tient en cinq prestations. Les Formations IA, en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants. Le Coaching IA 1-to-1, une journée de 7 à 8 heures avec une seule personne, sur son poste. L'Audit IA, qui cartographie vos process et chiffre les opportunités, sur quatre niveaux. L'Implémentation IA, qui met en production les automatisations retenues. Et les Sites web & SaaS IA, pour greffer chatbot, recherche sémantique ou agents sur votre plateforme.\n\nNous intervenons partout en France, sur site ou à distance. L'échange démarre par un Diagnostic IA de 45 minutes, sans engagement, et le devis suit sous 48 heures ouvrées.",
+        "Axion-IA.com est une start-up française de l'IA en entreprise. Concrètement : des intervenants seniors qui viennent travailler sur vos outils, vos données et vos dossiers réels, plutôt que de livrer une présentation sur l'intelligence artificielle.\n\nL'offre tient en cinq prestations. Les Formations IA, en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants. Le Coaching IA 1-to-1, une journée de 7 à 8 heures avec une seule personne, sur son poste. L'Audit IA, qui cartographie vos process et chiffre les opportunités, sur deux niveaux. L'Implémentation IA, qui met en production les automatisations retenues. Et les Sites web & SaaS IA, pour greffer chatbot, recherche sémantique ou agents sur votre plateforme.\n\nNous intervenons partout en France, sur site ou à distance. Tout commence par un échange gratuit, en visio ou par téléphone, sans engagement, et le devis suit sous 48 heures ouvrées.",
       keyPoints: [
         "Start-up française de l'IA en entreprise, intervenants seniors",
         "Cinq prestations : formations, coaching 1-to-1, audit, implémentation, sites web & SaaS IA",
@@ -388,12 +384,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       // Le SLUG `les-3-modules-axion-ia` reste, lui, INCHANGÉ (URL indexée).
       question: "Quels sont les modules d'Axion-IA.com ?",
       answer:
-        "Le découpage historique en trois modules — interventions, audit, implémentation — a été élargi : l'offre Axion-IA.com compte aujourd'hui cinq prestations, et c'est cette liste qui fait foi.\n\nLes Formations IA se déroulent en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants, dans vos locaux ou à distance. Le Coaching IA 1-to-1 est une journée de 7 à 8 heures avec une seule personne, sur son poste réel. L'Audit IA cartographie vos process et chiffre les opportunités, sur quatre niveaux selon la taille de l'entreprise et le périmètre. L'Implémentation IA met en production les automatisations retenues, à la livraison. Les Sites web & SaaS IA greffent chatbot, recherche sémantique ou agents sur votre site existant, ou construisent une plateforme IA-native.\n\nCes cinq prestations sont indépendantes : rien n'oblige à les enchaîner dans cet ordre.",
+        "Le découpage historique en trois modules — interventions, audit, implémentation — a été élargi : l'offre Axion-IA.com compte aujourd'hui cinq prestations, et c'est cette liste qui fait foi.\n\nLes Formations IA se déroulent en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants, dans vos locaux ou à distance. Le Coaching IA 1-to-1 est une journée de 7 à 8 heures avec une seule personne, sur son poste réel. L'Audit IA cartographie vos process et chiffre les opportunités, sur deux niveaux selon le périmètre : ciblé pour un service, stratégique pour plusieurs. L'Implémentation IA met en production les automatisations retenues, à la livraison. Les Sites web & SaaS IA greffent chatbot, recherche sémantique ou agents sur votre site existant, ou construisent une plateforme IA-native.\n\nCes cinq prestations sont indépendantes : rien n'oblige à les enchaîner dans cet ordre.",
       keyPoints: [
         "Cinq prestations aujourd'hui, et non plus trois modules",
         "Formations IA : 4 heures à 2 journées, en intra, 2 à 15 participants",
         "Coaching IA 1-to-1 : une journée, une seule personne, sur son poste",
-        "Audit IA sur quatre niveaux ; Implémentation IA livrée en production",
+        "Audit IA sur deux niveaux ; Implémentation IA livrée en production",
         "Sites web & SaaS IA : chatbot, recherche sémantique, agents, plateforme sur mesure",
       ],
       facts: [
@@ -1054,25 +1050,25 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Qu'est-ce qu'un audit IA d'entreprise ?",
       answer:
-        "Un audit IA d'entreprise est un diagnostic qui cartographie vos processus existants, identifie les opportunités d'automatisation ou d'assistance par l'IA, les score sur deux axes — ROI estimé et complexité technique —, chiffre chacune en effort, coût et délai, puis livre un plan d'implémentation priorisé. Un audit Axion-IA.com identifie typiquement 8 à 15 opportunités.\n\nIl existe quatre niveaux, calibrés sur la taille et le périmètre. L'audit sur place tient en une journée complète dans vos locaux et s'adresse aux TPE. L'audit Ciblé couvre un département sur trois à quatre semaines. Le Stratégique PME couvre deux à quatre services sur cinq à six semaines, avec restitution en COMEX. Le Stratégique multi-sites est transverse et multi-BU, sur neuf semaines, avec un volet gouvernance et des livrables board-ready.\n\nLe livrable est toujours un document écrit — de 8 à 15 pages pour l'audit sur place, jusqu'à 60 à 80 pages pour l'audit multi-sites — accompagné d'une restitution orale. Chaque recommandation est cadrée RGPD (où sont les données, qui y accède, sur quelle base juridique) et vérifiée au regard de l'AI Act 2026.",
+        "Un audit IA d'entreprise est un diagnostic qui cartographie vos processus existants, identifie les opportunités d'automatisation ou d'assistance par l'IA, les score sur deux axes — ROI estimé et complexité technique —, chiffre chacune en effort, coût et délai, puis livre un plan d'implémentation priorisé. Un audit Axion-IA.com identifie typiquement 8 à 15 opportunités.\n\nIl existe deux niveaux, calibrés sur le périmètre. L'audit ciblé couvre un service, sur trois à quatre semaines. L'audit stratégique couvre plusieurs services, sur cinq à six semaines, avec restitution à la direction. Pour une TPE, une journée complète sur place, dans vos locaux, suffit souvent.\n\nLe livrable est toujours un document écrit — dont le volume suit le niveau et le périmètre — accompagné d'une restitution orale. Chaque recommandation est cadrée RGPD (où sont les données, qui y accède, sur quelle base juridique) et vérifiée au regard de l'AI Act 2026.",
       keyPoints: [
         "Cartographie des processus, puis scoring ROI et complexité de chaque opportunité",
         "8 à 15 opportunités identifiées, chacune chiffrée en effort, coût et délai",
-        "Quatre niveaux : sur place (TPE), Ciblé, Stratégique PME, Stratégique multi-sites",
-        "Livrable écrit de 8-15 à 60-80 pages selon le niveau, plus une restitution",
+        "Deux niveaux : audit ciblé (un service), audit stratégique (plusieurs services)",
+        "Livrable écrit, plus une restitution",
         "Chaque recommandation cadrée RGPD et vérifiée au regard de l'AI Act 2026",
       ],
       facts: [
         { figure: "8-15", label: "opportunités IA identifiées" },
-        { figure: "4", label: "niveaux d'audit" },
-        { figure: "1 j", label: "pour l'audit sur place" },
-        { figure: "9 sem.", label: "pour l'audit multi-sites" },
+        { figure: "2", label: "niveaux d'audit" },
+        { figure: "3-4 sem.", label: "pour l'audit ciblé" },
+        { figure: "5-6 sem.", label: "pour l'audit stratégique" },
       ],
       steps: [
         {
           title: "Cadrage du périmètre",
           detail:
-            "Un premier échange gratuit fixe le niveau et le périmètre : une TPE entière, un département, plusieurs services ou un groupe multi-BU.",
+            "Un premier échange gratuit fixe le niveau et le périmètre : une TPE entière, un service ou plusieurs services.",
         },
         {
           title: "Cartographie des processus",
@@ -2010,25 +2006,23 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Combien de temps dure un audit IA ?",
       answer:
-        "Cela dépend du niveau d'audit : d'une seule journée à neuf semaines. L'audit sur place, destiné aux TPE, tient en une journée complète dans vos locaux, de 9 h à 17 h ; le rapport de synthèse suit.\n\nLes niveaux supérieurs sont des missions. L'audit Ciblé, qui couvre un département, se déroule sur trois à quatre semaines — parfois deux pour un périmètre simple traité à distance. L'audit Stratégique PME couvre deux à quatre services sur cinq à six semaines, restitution en COMEX comprise. L'audit Stratégique multi-sites, transverse et multi-BU, demande neuf semaines et vingt à trente entretiens.\n\nLa vraie question n'est pas la durée de la mission mais votre charge interne, et elle reste faible : six à dix heures cumulées sur trois semaines pour un audit Ciblé, huit à quinze heures sur cinq à six semaines pour un Stratégique PME. Les entretiens sont planifiés au fil de l'eau, sans gel d'activité. Comptez enfin deux à trois semaines entre la signature et le démarrage, le temps de caler les disponibilités.",
+        "Cela dépend du niveau d'audit : d'une seule journée à six semaines. L'audit sur place, destiné aux TPE, tient en une journée complète dans vos locaux, de 9 h à 17 h ; le rapport de synthèse suit.\n\nLes deux niveaux d'audit sont des missions. L'audit ciblé, qui couvre un service, se déroule sur trois à quatre semaines — parfois deux pour un périmètre simple traité à distance. L'audit stratégique couvre plusieurs services sur cinq à six semaines, restitution à la direction comprise.\n\nLa vraie question n'est pas la durée de la mission mais votre charge interne, et elle reste faible : six à dix heures cumulées sur trois semaines pour un audit ciblé, huit à quinze heures sur cinq à six semaines pour un audit stratégique. Les entretiens sont planifiés au fil de l'eau, sans gel d'activité. Comptez enfin deux à trois semaines entre la signature et le démarrage, le temps de caler les disponibilités.",
       keyPoints: [
         "Audit sur place : 1 journée complète (9 h-17 h), rapport écrit",
-        "Audit Ciblé : 3 à 4 semaines sur un département",
-        "Stratégique PME : 5 à 6 semaines sur 2 à 4 services",
-        "Stratégique multi-sites : 9 semaines et 20 à 30 entretiens",
+        "Audit ciblé : 3 à 4 semaines sur un service",
+        "Audit stratégique : 5 à 6 semaines sur plusieurs services",
         "Charge interne de 6 à 15 h cumulées selon le niveau, sans gel d'activité",
       ],
       facts: [
         { figure: "1 j", label: "pour l'audit sur place" },
-        { figure: "3-4 sem.", label: "pour l'audit Ciblé" },
-        { figure: "9 sem.", label: "pour l'audit multi-sites" },
+        { figure: "3-4 sem.", label: "pour l'audit ciblé" },
+        { figure: "5-6 sem.", label: "pour l'audit stratégique" },
         { figure: "6-15 h", label: "de charge interne" },
       ],
       steps: [
         {
           title: "Cadrage et entretiens",
-          detail:
-            "Cadrage du périmètre puis entretiens terrain : de trois entretiens pour un audit Ciblé à trente pour un audit multi-sites, plus la collecte documentaire.",
+          detail: "Cadrage du périmètre puis entretiens terrain, plus la collecte documentaire.",
         },
         {
           title: "Cartographie et scoring",
@@ -2037,8 +2031,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         },
         {
           title: "Plan d'exécution et restitution",
-          detail:
-            "Remise du plan chiffré et atelier de restitution — en COMEX pour une PME, devant le comité exécutif et le board pour un audit multi-sites.",
+          detail: "Remise du plan chiffré et atelier de restitution, devant la direction.",
         },
       ],
       nuances: [
@@ -2055,7 +2048,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Une journée sur site n'est pas une version au rabais",
           detail:
-            "L'audit sur place couvre toute l'activité d'une TPE ou d'une petite entreprise. Ce n'est pas un extrait d'un audit plus long : c'est le format calibré pour une entreprise de 1 à 19 salariés.",
+            "L'audit sur place couvre toute l'activité d'une TPE ou d'une petite entreprise. Ce n'est pas un extrait d'un audit plus long : c'est le format calibré pour une petite entreprise.",
         },
       ],
     },
@@ -2072,18 +2065,16 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Que contient le rapport d'un audit IA ?",
       answer:
-        "Le rapport d'audit IA Axion-IA.com contient cinq blocs : la cartographie de vos processus et de leurs points de friction ; une liste priorisée de cas d'usage IA concrets ; pour chacun, une estimation du ROI et du temps gagné ; les outils et l'architecture recommandés, cadrés RGPD et souveraineté ; enfin une feuille de route séquencée. C'est un document fait pour arbitrer, pas un rapport théorique.\n\nSon volume suit le niveau d'audit : 8 à 15 pages pour l'audit sur place d'une TPE, jusqu'à 60 à 80 pages board-ready pour un audit Stratégique multi-sites. S'y ajoutent des livrables annexes selon le format — la bibliothèque des prompts testés en direct pendant la journée sur site, 3 à 5 quick-wins priorisés, une roadmap stratégique 12-24 mois pour les PME, un cadre de gouvernance IA pour les organisations à plusieurs sites.\n\nTout est remis avec une restitution orale, et tout vous appartient : le plan est écrit pour que vos équipes puissent l'exécuter seules si vous le décidez.",
+        "Le rapport d'audit IA Axion-IA.com contient cinq blocs : la cartographie de vos processus et de leurs points de friction ; une liste priorisée de cas d'usage IA concrets ; pour chacun, une estimation du ROI et du temps gagné ; les outils et l'architecture recommandés, cadrés RGPD et souveraineté ; enfin une feuille de route séquencée. C'est un document fait pour arbitrer, pas un rapport théorique.\n\nSon volume suit le niveau d'audit et le périmètre fixé par le devis écrit. S'y ajoutent des livrables annexes selon le format — la bibliothèque des prompts testés en direct pendant la journée sur site, 3 à 5 quick-wins priorisés, une roadmap stratégique 12-24 mois, un cadre de gouvernance IA.\n\nTout est remis avec une restitution orale, et tout vous appartient : le plan est écrit pour que vos équipes puissent l'exécuter seules si vous le décidez.",
       keyPoints: [
         "Cartographie des processus et des points de friction",
         "Cas d'usage priorisés, chacun avec ROI et temps gagné estimés",
         "Outils et architecture recommandés, cadrés RGPD et souveraineté",
-        "Feuille de route séquencée : de 8-15 à 60-80 pages selon le niveau",
+        "Feuille de route séquencée, selon le niveau et le périmètre",
         "Annexes selon le format : prompts testés, quick-wins, roadmap, gouvernance",
       ],
       facts: [
         { figure: "5", label: "blocs dans le rapport" },
-        { figure: "8-15 p.", label: "pour l'audit sur place" },
-        { figure: "60-80 p.", label: "pour l'audit multi-sites" },
         { figure: "3-5", label: "quick-wins priorisés" },
       ],
       nuances: [
@@ -3787,7 +3778,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas un forfait unique",
           detail:
-            "Quatre niveaux existent selon la taille et le périmètre. L'audit d'une TPE et celui d'une PME multi-services ne mobilisent pas le même travail.",
+            "Deux niveaux existent selon le périmètre : ciblé, pour un service, ou stratégique, pour plusieurs. L'audit d'une TPE et celui d'une PME multi-services ne mobilisent pas le même travail.",
         },
       ],
     },
@@ -3848,16 +3839,16 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Combien coûte un audit IA pour une entreprise ?",
       answer:
-        "Les audits sont chiffrés sur devis, selon la taille et le périmètre, sans prix caché. Quatre formats existent : l'audit sur place pour une TPE, une journée complète dans vos locaux ; l'audit Ciblé sur un département ; les audits Stratégiques, pour une PME comme pour une organisation à plusieurs sites.\n\nCe qui fait varier le montant, ce n'est pas votre effectif en soi mais le périmètre réel : le nombre de services cartographiés, le nombre d'entretiens terrain, la profondeur des livrables, et la présence ou non d'un volet gouvernance. Un département simple traité à distance et un groupe multi-BU ne mobilisent pas le même travail.\n\nLe devis détaillé arrive sous 48 heures ouvrées après le premier échange gratuit, et il est ferme : vous savez exactement ce que vous payez, et pourquoi, avant tout engagement. Pour les organisations très étendues, une phase de cadrage précède le devis afin de figer le périmètre.",
+        "Les audits sont chiffrés sur devis, selon la taille et le périmètre, sans prix caché. Deux niveaux existent : l'audit ciblé, pour un service, et l'audit stratégique, pour plusieurs services. Pour une TPE, une journée complète sur place, dans vos locaux, suffit souvent.\n\nCe qui fait varier le montant, ce n'est pas votre effectif en soi mais le périmètre réel : le nombre de services cartographiés, le nombre d'entretiens terrain, la profondeur des livrables, et la présence ou non d'un volet gouvernance. Un service simple traité à distance et plusieurs services regardés ensemble ne mobilisent pas le même travail.\n\nLe devis détaillé arrive sous 48 heures ouvrées après le premier échange gratuit, et il est ferme : vous savez exactement ce que vous payez, et pourquoi, avant tout engagement. Pour les organisations très étendues, une phase de cadrage précède le devis afin de figer le périmètre.",
       keyPoints: [
         "Les audits sont chiffrés sur devis, selon la taille et le périmètre",
         "Audit sur place pour une TPE : une journée dans vos locaux",
-        "Audit Ciblé : un département",
-        "Audits Stratégiques PME et multi-sites : plusieurs services ou BU",
+        "Audit ciblé : un service",
+        "Audit stratégique : plusieurs services",
         "Devis détaillé et ferme sous 48 h ouvrées",
       ],
       facts: [
-        { figure: "4", label: "niveaux tarifés" },
+        { figure: "2", label: "niveaux d'audit, sur devis" },
         { figure: "48 h", label: "pour le devis détaillé" },
         { figure: "1 j", label: "sur site, niveau TPE" },
       ],
@@ -3865,7 +3856,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas un forfait unique",
           detail:
-            "Quatre niveaux existent, du format TPE d'une journée à l'audit transverse multi-BU. Un montant annoncé sans périmètre défini ne veut rien dire.",
+            "Deux niveaux existent : l'audit ciblé, pour un service, et l'audit stratégique, pour plusieurs. Un montant annoncé sans périmètre défini ne veut rien dire.",
         },
         {
           title: "Un tarif d'entrée n'est pas le prix final",
