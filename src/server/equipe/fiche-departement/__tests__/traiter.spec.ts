@@ -163,6 +163,35 @@ describe("traiterFicheDepartement", () => {
     },
   );
 
+  it("interrupteur éteint à la réservation : traité comme plafond_absent, rien d'envoyé ni d'écrit", async () => {
+    const { appels, deps } = monter({
+      reserver: async () => ({ ok: false, motif: "interrupteur_eteint" }),
+    });
+    expect(await traiterFicheDepartement("38", deps)).toBe("plafond_absent");
+    expect(appels.rechercher).not.toHaveBeenCalled();
+    expect(appels.enregistrer).not.toHaveBeenCalled();
+  });
+
+  it("plafond_appel : non facturable, réservation libérée, brouillon daté avec le motif, pas de solde", async () => {
+    const { appels, deps } = monter();
+    appels.rechercher.mockRejectedValueOnce(new ErreurRecherche("plafond_appel", false));
+    expect(await traiterFicheDepartement("38", deps)).toBe("erreur_appel");
+    expect(appels.liberer).toHaveBeenCalledWith("r1");
+    expect(appels.solder).not.toHaveBeenCalled();
+    expect(appels.solderCoupure).not.toHaveBeenCalled();
+    const [fiche, statut] = appels.enregistrer.mock.calls[0] as unknown as [
+      { controle: { motifs: string[]; essais: number; prochainEssaiLe: string } },
+      string,
+    ];
+    expect(statut).toBe("draft");
+    expect(fiche.controle.motifs).toEqual(["appel_plafond_appel"]);
+    expect(fiche.controle.essais).toBe(1);
+    expect(new Date(fiche.controle.prochainEssaiLe).getTime()).toBeGreaterThan(
+      MAINTENANT.getTime(),
+    );
+    expect(appels.rafraichir).not.toHaveBeenCalled();
+  });
+
   it("aucune clé utilisable : réservation libérée, aucun brouillon, pas un essai", async () => {
     const { appels, deps } = monter();
     appels.rechercher.mockRejectedValueOnce(new ErreurRecherche("cles_indisponibles", false));
@@ -251,13 +280,13 @@ describe("traiterFicheDepartement", () => {
     expect(appels.liberer_verrou).toHaveBeenCalledTimes(1);
   });
 
-  it("la recherche ne reçoit que le nom et le code du département, et le plafond par appel réservé", async () => {
+  it("la recherche ne reçoit que le nom et le code du département, et la réservation (le plafond par appel en vient)", async () => {
     const { appels, deps } = monter();
     await traiterFicheDepartement("38", deps);
     expect(appels.rechercher).toHaveBeenCalledWith({
       code: "38",
       nomDepartement: "Isère",
-      plafondParAppelUsd: 1.5,
+      reservation: { ok: true, id: "r1", reserveUsd: 1.5 },
     });
   });
 });

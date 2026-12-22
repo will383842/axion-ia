@@ -135,7 +135,10 @@ export async function traiterFicheDepartement(
     // 4-5. Réservation du coût (plafonds : absent = aucune recherche). La clé est choisie par la rotation
     // commune au moment de l'appel ; sans clé utilisable, la réservation est libérée et rien n'est compté.
     const reservation = await (deps.reserver ?? reserverCoutFiche)(code, maintenant);
-    if (!reservation.ok) return reservation.motif;
+    // Interrupteur éteint à la relecture sous verrou : même traitement que « plafond absent » (rien d'envoyé).
+    if (!reservation.ok) {
+      return reservation.motif === "interrupteur_eteint" ? "plafond_absent" : reservation.motif;
+    }
     const solder = deps.solder ?? solderCoutFiche;
     const solderCoupure = deps.solderCoupure ?? solderCoupureFiche;
     const liberer = deps.liberer ?? libererCoutFiche;
@@ -144,16 +147,17 @@ export async function traiterFicheDepartement(
     const ctxBase = await (deps.contexte ?? contexteParDefaut)(code);
     let resultat;
     try {
-      const plafondParAppelUsd = reservation.reserveUsd;
       resultat = await (deps.rechercher ?? rechercherFicheDepartement)({
         code,
         nomDepartement: ctxBase.nomDepartement,
-        plafondParAppelUsd,
+        reservation,
       });
     } catch (e) {
       const err = e instanceof ErreurRecherche ? e : null;
       const motif = err?.code ?? "inconnue";
       if (err && !err.facturable) {
+        // Inclut « plafond_appel » (borne du tour au-dessus du plafond par appel) : rien d'envoyé, réservation
+        // libérée ; la fiche passe au brouillon avec le motif et attend 7 jours (pas de boucle de nouvelles tentatives).
         await liberer(reservation.id);
         // Aucune clé utilisable : rien n'a été dépensé et ce n'est pas un essai manqué.
         if (motif === "cles_indisponibles") {
