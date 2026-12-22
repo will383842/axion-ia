@@ -492,7 +492,7 @@ describe("garde des tournures interdites", () => {
     expect(tournuresInterdites(JSON.stringify(textes))).toEqual([]);
   });
 
-  it("le plan du site reste vide tant que la clé est éteinte", () => {
+  it("l'adresse d'un cas suit le modèle /fr/cas-concrets/<slug>", () => {
     expect(urlCas("a")).toBe(`${SITE_URL}/fr/cas-concrets/a`);
   });
 });
