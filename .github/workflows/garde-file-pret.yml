@@ -7,8 +7,8 @@
 #
 # Règle : quand une PR devient prête, est ouverte prête, ou reçoit un push en étant prête
 # (chaque push relance la CI lourde), on compte les
-# jobs EN FILE D'ATTENTE (`queued`) des AUTRES runs du dépôt. Au seuil ou au-delà, la PR repart en
-# brouillon, sa CI lourde est annulée et un commentaire explique quoi faire.
+# jobs EN FILE D'ATTENTE (`queued`) des AUTRES runs du dépôt. Au seuil ou au-delà, sa CI
+# lourde est annulée, la PR attend (label `attente-file`) et un commentaire explique quoi faire.
 # 2026-12-20 (CI-LOT1) : on ne compte plus les jobs en cours (`in_progress`) : ils occupent une
 # machine, ils ne font pas la queue. Le goulot est l'attente, donc seuls les jobs `queued` comptent.
 # Seuil : 8 jobs en file d'attente (au lieu de 34 jobs non terminés).
@@ -36,6 +36,21 @@
 # 2026-12-22 (CI-GARDE-3) : la reprise relançait la PR prête la plus ANCIENNE, donc une PR
 # Dependabot du 03/12 repartait avant un correctif urgent. Elle trie maintenant en trois rangs
 # (1 `prioritaire`, 2 autres, 3 Dependabot/robots/`dependencies`), puis par date croissante.
+#
+# 2026-12-22 (CI-GARDE-4), avec le plafond de 3 :
+# (1) Une CI lourde se reconnaît aux JOBS du run (`FILTRE_LOURDE`), plus au seul run ci.yml :
+#     ni un brouillon (annulé par `brouillon-differe`) ni une PR de documents ne prend de place.
+#     Les jobs disent ce qui occupe vraiment des machines ; l'état actuel de la PR, non.
+#     L'âge d'un run se lit sur `run_started_at` : une CI relancée garde son vieux `created_at`
+#     et disparaissait du compte au bout de 6 h, alors que la reprise ne fait que des relances.
+# (2) Le garde ne tente plus le retour en brouillon : il échouait toujours, et s'il avait réussi
+#     la reprise aurait sauté la PR. Contrat : une PR refusée RESTE prête, CI annulée, label
+#     `attente-file`. Un brouillon est donc toujours un choix de son auteur : la reprise ne le
+#     relance pas et garde son label ; au passage en « prête », ci.yml repart et le garde rejuge.
+#     Le label n'est retiré qu'APRÈS une relance réussie (ou si le run s'est terminé autrement).
+# (3) La reprise ne sert que les runs `pull_request`. Les runs `cancelled` ne sont PAS filtrés :
+#     l'événement ne dit pas si c'était un brouillon, et une CI lourde annulée libère une place.
+#     Sans PR en attente, le job s'arrête après un seul appel API.
 name: Garde de file (PR prête)
 
 on:
@@ -53,8 +68,25 @@ permissions:
   actions: write
 
 concurrency:
-  group: garde-file-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'reprise' }}
+  # Un run ignoré (push, schedule…) a son propre groupe : dans « reprise », il remplacerait une
+  # vraie reprise en attente (GitHub n'en garde qu'une), puis sauterait. La place serait perdue.
+  group: garde-file-${{ github.event_name == 'pull_request' && github.event.pull_request.number || (github.event.workflow_run.event == 'pull_request' && 'reprise' || github.run_id) }}
   cancel-in-progress: false
+
+env:
+  # Entrée : les jobs d'un run ci.yml. Sortie : 1 si c'est une CI lourde, sinon 0.
+  # Dans le doute (portée pas encore rendue, job pas encore listé) : 1.
+  # Les noms de jobs viennent de ci.yml (verrouillés par garde-file-compte-la-file.spec.ts).
+  FILTRE_LOURDE: |
+    [.jobs[] | {n: .name, s: .status, c: .conclusion}] as $j
+    | if any($j[]; .n == "Brouillon · CI différée" and .c != "skipped") then 0
+      elif any($j[]; .n == "Portée de la PR" and .s == "completed") | not then 1
+      elif any($j[]; .n | startswith("Gate B · build")) | not then 1
+      elif any($j[]; .c != "skipped" and (.n | startswith("Gate B · build")
+                                             or startswith("Gate B · tranche")
+                                             or startswith("Gate A · couverture (morceau")
+                                             or startswith("Tests unitaires ciblés"))) then 1
+      else 0 end
 
 jobs:
   garde:
@@ -84,6 +116,13 @@ jobs:
           fi
           prioritaire=0
           case ",$labels," in *,prioritaire,*) prioritaire=1 ;; esac
+          # La PR passe : un label d'attente resté d'un refus précédent n'a plus d'objet.
+          passer() {
+            case ",$labels," in
+              *,attente-file,*) gh api -X DELETE "repos/$REPO/issues/$PR/labels/attente-file" >/dev/null || true ;;
+            esac
+            exit 0
+          }
 
           # Mesure 1 : jobs en file d'attente des autres runs.
           taches=0
@@ -105,33 +144,40 @@ jobs:
           # Mesure 2 : runs de CI lourde en file ou en cours, d'un autre commit.
           lourdes=0
           for etat in queued in_progress; do
-            if ! n=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?status=$etat&event=pull_request&per_page=100" \
-                 -q '[.workflow_runs[] | select(.head_sha != $ENV.HEAD_SHA and .created_at > $ENV.LIMITE)] | length'); then
+            if ! ids=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?status=$etat&event=pull_request&per_page=100" \
+                 -q '.workflow_runs[] | select(.head_sha != $ENV.HEAD_SHA and .run_started_at > $ENV.LIMITE) | .id'); then
               echo "Mesure impossible : on laisse passer."
               exit 0
             fi
-            [[ "$n" =~ ^[0-9]+$ ]] || { echo "Mesure illisible : on laisse passer."; exit 0; }
-            lourdes=$((lourdes + n))
+            for id in $ids; do
+              n=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=100" -q "$FILTRE_LOURDE" 2>/dev/null) || n=1
+              [[ "$n" =~ ^[01]$ ]] || n=1
+              lourdes=$((lourdes + n))
+            done
           done
           echo "$taches jobs en file d'attente GitHub (seuil $SEUIL) ; $lourdes CI lourdes en cours ou en file (plafond $MAX_CI_LOURDES)."
 
           if [ "$prioritaire" -eq 1 ]; then
             echo "PR prioritaire : jamais freinée."
-            exit 0
+            passer
           fi
           if [ "$taches" -lt "$SEUIL" ] && [ "$lourdes" -lt "$MAX_CI_LOURDES" ]; then
             echo "File libre : la PR reste prête."
-            exit 0
+            passer
           fi
 
           echo "::warning::File chargée ($taches jobs en attente, $lourdes CI lourdes) : la PR #$PR attend."
-          # (i) Annule la CI lourde (ci.yml seul : la reprise ne relance que lui) de ce commit.
+          # (i) Label d'attente, par REST, AVANT d'annuler : c'est lui que lit la reprise. Sans
+          # label, la PR annulée ne serait jamais relancée, donc on ne freine pas.
+          if ! gh api "repos/$REPO/issues/$PR/labels" -f 'labels[]=attente-file' >/dev/null; then
+            echo "::warning::Label impossible à poser : on laisse passer."
+            exit 0
+          fi
+          # (ii) Annule la CI lourde (ci.yml seul : la reprise ne relance que lui) de ce commit.
           for run in $(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$HEAD_SHA&event=pull_request&per_page=20" \
                  -q '.workflow_runs[] | select(.status != "completed") | .id'); do
             gh run cancel "$run" -R "$REPO" || true
           done
-          # (ii) Label d'attente, par REST.
-          gh api "repos/$REPO/issues/$PR/labels" -f 'labels[]=attente-file' >/dev/null || true
           # (iii) Un seul commentaire par PR.
           marqueur='<!-- garde-file -->'
           deja=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" \
@@ -140,13 +186,11 @@ jobs:
             gh pr comment "$PR" -R "$REPO" --body "$marqueur
           File GitHub chargée : $taches jobs en file d'attente GitHub (seuil $SEUIL), $lourdes CI lourdes en cours (plafond $MAX_CI_LOURDES). La CI lourde de cette PR est annulée et la PR porte le label \`attente-file\`, pour ne pas embouteiller les autres. Rien à faire : dès qu'une CI lourde se termine, la plus ancienne PR en attente est relancée toute seule. Pour passer devant, ajouter le label \`prioritaire\`. Garde : .github/workflows/garde-file-pret.yml" || true
           fi
-          # (iv) Bonus si un jour le droit existe.
-          gh pr ready "$PR" --undo -R "$REPO" || true
-          # (v)
+          # (iv) La PR reste PRÊTE (voir CI-GARDE-4) : pas de retour en brouillon.
           exit 0
 
   reprise:
-    if: github.event_name == 'workflow_run'
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -157,27 +201,9 @@ jobs:
           MAX_CI_LOURDES: '3'
         run: |
           set -uo pipefail
-          # Runs fantômes : on ne compte que les runs créés depuis moins de 6 h.
+          # Runs fantômes : on ne compte que les runs lancés (ou relancés) depuis moins de 6 h.
           LIMITE=$(date -u -d '6 hours ago' +%Y-%m-%dT%H:%M:%SZ)
           export LIMITE
-          lourdes=0
-          for etat in queued in_progress; do
-            if ! n=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?status=$etat&event=pull_request&per_page=100" \
-                 -q '[.workflow_runs[] | select(.created_at > $ENV.LIMITE)] | length'); then
-              echo "Mesure impossible : on ne relance rien."
-              exit 0
-            fi
-            [[ "$n" =~ ^[0-9]+$ ]] || { echo "Mesure illisible."; exit 0; }
-            lourdes=$((lourdes + n))
-          done
-          echo "$lourdes CI lourdes en cours ou en file (plafond $MAX_CI_LOURDES)."
-          if [ "$lourdes" -ge "$MAX_CI_LOURDES" ]; then
-            echo "Plafond atteint : pas de reprise."
-            exit 0
-          fi
-          # Une relance par place libre ; une PR sans relance ne prend pas de place.
-          places=$((MAX_CI_LOURDES - lourdes))
-          relances=0
           # Rangs (CI-GARDE-3) : 1 = label `prioritaire` ; 3 = robot (Dependabot, user.type Bot)
           # ou label `dependencies` ; 2 = les autres. Dans chaque rang, la plus ancienne d'abord.
           if ! numeros=$(gh api "repos/$REPO/issues?labels=attente-file&state=open&sort=created&direction=asc&per_page=50" \
@@ -191,30 +217,63 @@ jobs:
             echo "Liste impossible : on ne relance rien."
             exit 0
           fi
+          if [ -z "$numeros" ]; then
+            echo "Aucune PR en attente."
+            exit 0
+          fi
+          lourdes=0
+          for etat in queued in_progress; do
+            if ! ids=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?status=$etat&event=pull_request&per_page=100" \
+                 -q '.workflow_runs[] | select(.run_started_at > $ENV.LIMITE) | .id'); then
+              echo "Mesure impossible : on ne relance rien."
+              exit 0
+            fi
+            for id in $ids; do
+              n=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=100" -q "$FILTRE_LOURDE" 2>/dev/null) || n=1
+              [[ "$n" =~ ^[01]$ ]] || n=1
+              lourdes=$((lourdes + n))
+              if [ "$lourdes" -ge "$MAX_CI_LOURDES" ]; then
+                echo "Plafond de $MAX_CI_LOURDES CI lourdes atteint : pas de reprise."
+                exit 0
+              fi
+            done
+          done
+          echo "$lourdes CI lourdes en cours ou en file (plafond $MAX_CI_LOURDES)."
+          # Une relance par place libre ; une PR sans relance ne prend pas de place.
+          places=$((MAX_CI_LOURDES - lourdes))
+          relances=0
           for pr in $numeros; do
             [ "$relances" -lt "$places" ] || break
             info=$(gh api "repos/$REPO/pulls/$pr" -q '[.draft, .head.sha] | @tsv') || continue
             draft=${info%%$'\t'*}
             sha=${info##*$'\t'}
+            # Brouillon = choix de l'auteur (le garde n'en crée jamais). Label gardé : au passage
+            # en « prête », ci.yml repart et le garde rejuge.
             if [ "$draft" != "false" ]; then
+              echo "PR #$pr en brouillon : pas de relance, label gardé."
               continue
             fi
-            res=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$sha&event=pull_request&per_page=1" \
-                  -q '.workflow_runs[0] // empty | [.id, .conclusion] | @tsv') || res=""
-            run=${res%%$'\t'*}
-            conclusion=${res##*$'\t'}
-            gh api -X DELETE "repos/$REPO/issues/$pr/labels/attente-file" >/dev/null || true
-            if [ -n "$run" ] && [ "$conclusion" != "cancelled" ]; then
-              echo "PR #$pr : le run $run n'est pas annulé (conclusion « $conclusion ») : label retiré, pas de relance."
-            elif [ -n "$run" ]; then
-              echo "Reprise de la PR #$pr : relance du run $run."
-              if gh run rerun "$run" -R "$REPO"; then
-                relances=$((relances + 1))
-              else
-                echo "::warning::Relance impossible pour le run $run."
-              fi
-            else
-              echo "PR #$pr : aucun run de CI lourde à relancer (label retiré)."
+            if ! res=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$sha&event=pull_request&per_page=1" \
+                  -q '.workflow_runs[0] // empty | [.id, .status, .conclusion // "aucune"] | @tsv'); then
+              echo "PR #$pr : lecture impossible, label gardé."
+              continue
             fi
+            IFS=$'\t' read -r run statut conclusion <<< "$res"
+            if [ -n "$run" ] && [ "$statut" != "completed" ]; then
+              # Annulation encore en cours, ou CI qui tourne : la fin de ce run rappellera la reprise.
+              echo "PR #$pr : le run $run n'est pas terminé, label gardé."
+              continue
+            fi
+            if [ -n "$run" ] && [ "$conclusion" = "cancelled" ]; then
+              echo "Reprise de la PR #$pr : relance du run $run."
+              if ! gh run rerun "$run" -R "$REPO"; then
+                echo "::warning::Relance impossible pour le run $run : label gardé, nouvel essai à la prochaine reprise."
+                continue
+              fi
+              relances=$((relances + 1))
+            else
+              echo "PR #$pr : rien à relancer (run « ${run:-aucun} », conclusion « ${conclusion:-aucune} ») : label retiré."
+            fi
+            gh api -X DELETE "repos/$REPO/issues/$pr/labels/attente-file" >/dev/null || true
           done
           echo "$relances PR relancée(s) pour $places place(s) libre(s)."
