@@ -162,6 +162,21 @@ describe("interrupteur", () => {
       "avis-deposer",
       "avis-donner",
       "avis-collaborateur",
+      // Lot 3 :
+      "formations-secteurs",
+      "barometre",
+      "comparatifs",
+      "comparatif-fiche",
+      "observatoire",
+      "erreur",
+      "cas-usage-hub",
+      "cas-usage",
+      "demande-devis",
+      "podcast",
+      "memo-isere",
+      "visibilite-entreprise",
+      "confirmation-newsletter",
+      // Lot 6 :
       "actualites",
       "actualite",
     ];
