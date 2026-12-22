@@ -495,6 +495,8 @@ describe("REQ-INT-006 + REQ-DM-040 — `devis.signe`", () => {
   describe("devis à PLUSIEURS lignes : la somme transmise face au moteur sur le total", () => {
     const p = PALIERS_FORMATION.find((x) => x.id.endsWith("-1j"))!;
     const OFFRE = "AXI-OFF-CAT";
+    /** Prix public ferme, mais aucune durée : jamais calculée en formation. */
+    const SANS_DUREE_CONNUE = "AXI-OFF-SANS-DUREE";
     type Ligne = { quantite: number; prixUnitaireHtCents: number; offreCode?: string };
 
     const signer = (activite: "formation" | "audit" | "implementation", lignes: Ligne[]) =>
@@ -506,7 +508,10 @@ describe("REQ-INT-006 + REQ-DM-040 — `devis.signe`", () => {
           lignes: lignes.map((l, i) => ({ designation: `Prestation ${i + 1}`, ...l })),
         },
         client: clientEntreprise,
-        prixPublics: new Map([[OFFRE, p.prixCents / 100]]),
+        prixPublics: new Map([
+          [OFFRE, p.prixCents / 100],
+          [SANS_DUREE_CONNUE, p.prixCents / 100],
+        ]),
         dureesOffres: new Map([[OFFRE, 1]]),
       });
     const session = (part: number, quantite = 1): Ligne => ({
@@ -560,6 +565,36 @@ describe("REQ-INT-006 + REQ-DM-040 — `devis.signe`", () => {
       expect(sommeLigneALigne(lignes)).toBeLessThan(moteurSurLeTotal(r, 1));
       toutesAQualifier(r);
     });
+
+    it.each([
+      ["exactement à son prix public", 1],
+      ["sous son prix public", 0.9],
+    ])("🔴 une session remisée et une ligne à prix ferme sans durée, vendue %s", (_cas, part) => {
+      const lignes = [session(0.5), { ...session(part), offreCode: SANS_DUREE_CONNUE }];
+      const r = signer("formation", lignes);
+      expect(r.lignes[1]?.prixReferenceHtCents).toBe(p.prixCents);
+      expect(sommeLigneALigne(lignes)).toBeLessThan(moteurSurLeTotal(r, 1));
+      toutesAQualifier(r);
+    });
+
+    it("une ligne bloquée sous son prix public ne bloque pas une session au prix public", () => {
+      const r = signer("formation", [
+        session(1),
+        { ...session(0.5), offreCode: SANS_DUREE_CONNUE },
+      ]);
+      expect(r.lignes[0]?.commission.montantCents).toBe(moteurSurLeTotal(r, 1));
+      expect(r.lignes[1]?.commission.statut).toBe("bloquee");
+    });
+
+    it.each(["formation", "audit", "implementation"] as const)(
+      "🔴 ligne à prix négatif (%s) : aucun montant, le moteur la déduirait du total",
+      (activite) => {
+        const r = signer(activite, [session(1), session(-0.5)]);
+        const seule = signer(activite, [session(1)]);
+        expect(somme(seule)).toBeGreaterThan(moteurSurLeTotal(r, 1));
+        toutesAQualifier(r);
+      },
+    );
 
     it("sans remise, une ligne de frais ou au-dessus du prix public ne bloque rien : égal au moteur", () => {
       const frais = { quantite: 1, prixUnitaireHtCents: Math.round(p.prixCents / 4) };

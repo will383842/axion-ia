@@ -33,9 +33,13 @@
  * Le moteur arrondit UNE fois, sur le HT de la commande ; ici chaque ligne est arrondie. Pour des
  * lignes de même activité (et de même palier en formation), la somme transmise s'écarte du moteur
  * d'au plus un demi-centime par ligne, plus un demi-centime pour la commande. Ce n'est vrai en
- * formation que parce que `payloadDevisSigne` bloque les devis où une ligne sous son prix public
- * côtoie une ligne au-dessus du sien ou sans prix public : le moteur y compense l'une par l'autre,
- * un calcul ligne à ligne ne le peut pas.
+ * formation que parce que `payloadDevisSigne` bloque les devis où une ligne calculée, sous son prix
+ * public, côtoie une ligne de montant non nul elle-même « à qualifier » (même vendue à son prix
+ * public), sans prix public ou au-dessus du sien : le moteur y compense l'une par l'autre, un calcul
+ * ligne à ligne ne le peut pas. Même blocage, toutes activités, dès qu'une ligne est négative.
+ * Paliers de formation DIFFÉRENTS dans un même devis : le moteur n'accepte qu'un palier par
+ * commande, il n'y a donc pas de montant de référence unique. La somme transmise est celle du
+ * moteur appliqué palier par palier, à la même borne d'arrondi près.
  *
  * ── Ce que l'événement ne sait pas : contrôles à faire côté Partners AVANT l'ouverture du canal ──
  * L'événement ne connaît pas l'apporteur ; un montant `calculee` n'est donc pas encore un dû.
