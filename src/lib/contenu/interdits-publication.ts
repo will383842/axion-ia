@@ -260,11 +260,10 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
   {
     code: "slogan-recopie",
     re: new RegExp(
-      String.raw`entendez parler (?:de l'ia|d'ia|d'intelligence artificielle) (?:de )?partout|par ou commencer[^.!?]{0,30}nous,? si(?![a-z])|(?<![a-z])nous,? si ?[.!]|${B}l'ia prepare,? ?(?:et )?vous validez|${B}ai prepares,? ?(?:and )?you validate|${B}partenaire ia de bout en bout|${B}end[- ]to[- ]end ai partner|${B}cabinet ia operationnel|${B}operational ai firm|${B}de l'idee a l'impact|${B}un seul partenaire ia${E}`,
+      String.raw`entendez parler (?:de l'ia|d'ia|d'intelligence artificielle) (?:de )?partout|par ou commencer[^.!?]{0,30}nous,? si(?![a-z])|(?<![a-z])nous,? si ?[.!]`,
       "g",
     ),
-    raison:
-      "Slogan de positionnement recopié tel quel ou ancien slogan retiré (« L'IA prépare, vous validez », « partenaire IA de bout en bout », « cabinet IA opérationnel », « De l'idée à l'impact. Un seul partenaire IA », et leurs versions anglaises) : ne jamais le reprendre.",
+    raison: "Slogan de positionnement recopié tel quel : le faire sentir sans le réciter.",
   },
   {
     code: "reservation-paiement",
@@ -434,4 +433,51 @@ export function detecterInterditsSurface(
 /** Motifs de base + motifs de doctrine (fichier séparé). */
 function TOUS_MOTIFS(): ReadonlyArray<MotifInterdit> {
   return [...MOTIFS_INTERDITS, ...MOTIFS_DOCTRINE];
+}
+
+/**
+ * Anciens slogans retirés : interdits UNIQUEMENT à la création d'un contenu NEUF.
+ *
+ * Décision de Will : les articles déjà publiés ne sont ni modifiés, ni re-contrôlés, ni signalés,
+ * ni dépubliés pour ces expressions, y compris lors de leur mise à jour. Cette liste est donc
+ * volontairement HORS de `MOTIFS_INTERDITS` et de `TOUS_MOTIFS` : l'audit du blog existant, la file
+ * de mise à jour, le crible du stock, la console, les barrières de publication et le garde-fou du
+ * chatbot ne la lisent jamais. Seul le chemin de création du worker de génération l'appelle.
+ */
+export interface MotifAncienSlogan {
+  readonly code: "ancien-slogan";
+  readonly re: RegExp;
+  readonly raison: string;
+}
+
+export const MOTIFS_ANCIENS_SLOGANS_GENERATION: ReadonlyArray<MotifAncienSlogan> = [
+  {
+    code: "ancien-slogan",
+    re: new RegExp(
+      String.raw`${B}l'ia prepare,? ?(?:et )?vous validez|${B}ai prepares,? ?(?:and )?you validate|${B}partenaire ia de bout en bout|${B}end[- ]to[- ]end ai partner|${B}cabinet ia operationnel|${B}operational ai firm|${B}de l'idee a l'impact|${B}un seul partenaire ia${E}`,
+      "g",
+    ),
+    raison:
+      "Ancien slogan retiré (positionnement abandonné) : ne pas le reprendre dans un nouveau contenu.",
+  },
+];
+
+/** Cherche les anciens slogans dans un texte brut (normalisé ici). Un élément par occurrence trouvée. */
+export function detecterAnciensSlogans(
+  texte: string,
+): Array<Omit<InterditDetecte, "code"> & { readonly code: "ancien-slogan" }> {
+  const normalise = normaliserPourControle(texte);
+  if (!normalise) return [];
+  const trouves: Array<Omit<InterditDetecte, "code"> & { readonly code: "ancien-slogan" }> = [];
+  for (const m of MOTIFS_ANCIENS_SLOGANS_GENERATION) {
+    const occ = [...normalise.matchAll(m.re)];
+    if (occ.length === 0) continue;
+    const premiere = occ[0]!;
+    trouves.push({
+      code: m.code,
+      extrait: extraitAutour(normalise, premiere.index ?? 0, premiere[0].length),
+      occurrences: occ.length,
+    });
+  }
+  return trouves;
 }
