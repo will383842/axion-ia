@@ -209,7 +209,7 @@ describe("portée « maj-textes-lots »", () => {
   it("est reconnue par --portee= et par l'environnement ; le mode à blanc se lit à part", () => {
     expect(seed.lirePortee({}, ["--portee=maj-textes-lots"])).toBe("maj-textes-lots");
     expect(seed.lirePortee({ SEED_PORTEE: "maj-textes-lots" }, [])).toBe("maj-textes-lots");
-    expect(seed.lirePortee({}, [])).toBe("toutes");
+    expect(seed.lirePortee({}, [])).toBe("nouvelles-seulement");
     expect(() => seed.lirePortee({}, ["--portee=maj"])).toThrow(/portée inconnue/);
     expect(seed.lireABlanc({}, ["--a-blanc"])).toBe(true);
     expect(seed.lireABlanc({ SEED_A_BLANC: "true" }, [])).toBe(true);
@@ -323,14 +323,11 @@ describe("portée « maj-textes-lots »", () => {
 
   it("le workflow propose la portée, sans enrichissement ni nettoyage disque, et passe --a-blanc", () => {
     const y = readFileSync(join(process.cwd(), ".github/workflows/image-bank-seed.yml"), "utf8");
-    expect(y).toContain('options: ["toutes", "nouvelles-seulement", "maj-textes-lots"]');
-    expect(y).toMatch(
-      /Libérer espace disque Hetzner\s*\n\s*if: inputs\.portee != 'nouvelles-seulement' && inputs\.portee != 'maj-textes-lots'/,
-    );
+    expect(y).toMatch(/portee:[\s\S]*?options: \[[^\]]*"maj-textes-lots"/);
+    // Enrichissement et nettoyage disque : portée « toutes » seulement.
+    expect(y).toMatch(/Libérer espace disque Hetzner\s*\n\s*if: inputs\.portee == 'toutes'/);
     expect(y).toContain("--portee=$PORTEE $A_BLANC");
     expect(y).toContain("A_BLANC: ${{ inputs.dry_run == 'true' && '--a-blanc' || '' }}");
-    // Le dry run historique des deux autres portées ne lance toujours rien.
-    expect(y).toContain("if: inputs.dry_run != 'true' || inputs.portee == 'maj-textes-lots'");
   });
 });
 
