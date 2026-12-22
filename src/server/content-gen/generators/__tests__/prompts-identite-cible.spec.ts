@@ -32,11 +32,13 @@ describe("generators/ : toutes les organisations, sans étiquette collée", () =
     expect(s).not.toContain("ETI/GE");
   });
 
-  it("ville-hub-copy porte les personas ETI, grand groupe et administration", () => {
+  it("ville-hub-copy porte les personas TPE, PME et association / collectivité / administration, sans ETI ni grand groupe", () => {
     const s = lire("ville-hub-copy.ts");
-    expect(s).toMatch(/\*\*ETI\*\*/);
-    expect(s).toMatch(/\*\*Grand groupe\*\*/);
-    expect(s).toMatch(/\*\*Administration, collectivité ou service de l'État\*\*/);
+    expect(s).toMatch(/\*\*TPE \/ Artisan\*\*/);
+    expect(s).toMatch(/\*\*PME\*\*/);
+    expect(s).toMatch(/\*\*Association, fédération, collectivité ou administration\*\*/);
+    expect(s).not.toMatch(/\*\*ETI\*\*/);
+    expect(s).not.toMatch(/\*\*Grand groupe\*\*/);
   });
 
   it("blog-article ne force plus « pour PME » quand la taille est ETI ou grand groupe", () => {
