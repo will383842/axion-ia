@@ -376,9 +376,12 @@ export async function statutApresVigilance(
     cumulVigilanceCents(apporteurId, saufId),
     piecesVigilanceValides(apporteurId, maintenant),
   ]);
+  // Le cumul est en TTC (art. 6.2) : la nouvelle commission s'y ajoute en TTC aussi, au régime
+  // applicable aujourd'hui, comme `cumulVigilanceCents` et la facturation.
+  const regime = (await regimeApplicableAu(apporteurId, jourParis(maintenant))).regimeTva;
   const v = etatVigilance({
     cumulCents: cumul,
-    nouvelleCents: montantCents,
+    nouvelleCents: totalTtcPieceCents(regime, [montantCents]),
     piecesValides: valides,
   });
   return { statut: v.attendre ? "en_attente_vigilance" : "due", demander: v.demander };
