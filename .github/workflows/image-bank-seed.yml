@@ -155,7 +155,9 @@ jobs:
           [ "$PORTEE" = "maj-textes-lots" ] || { echo "::error::Le retour arrière exige la portée maj-textes-lots."; exit 1; }
           node scripts/image-bank/reecriture/origine.mjs --run "$RUN" --workflow image-bank-seed.yml
           gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n sauvegarde-maj-textes-lots -D retour-arriere
-          [ -s retour-arriere/sauvegarde-maj-textes-lots.json ] || { echo "::error::Sauvegarde vide ou absente."; exit 1; }
+          node -e 'process.exit(JSON.parse(fs.readFileSync(process.argv[1], "utf8")).fiches?.length > 0 ? 0 : 1)' \
+            retour-arriere/sauvegarde-maj-textes-lots.json \
+            || { echo "::error::Sauvegarde vide ou illisible : ce run n'a rien écrit. Donner le numéro du run qui a écrit les textes."; exit 1; }
 
       # ── SSH ──────────────────────────────────────────────────────────────────
 
@@ -312,7 +314,11 @@ jobs:
       # « maj-textes-lots » en écriture réelle : les valeurs d'AVANT sont écrites dans un
       # fichier JSON, sorti du conteneur et publié en artefact AVANT toute écriture en base.
       # Si cette étape échoue, l'étape d'écriture ne part pas.
+      # Rien à changer = rien à publier : un run relancé après une coupure alors que l'écriture
+      # était passée publierait sinon une sauvegarde VIDE du même nom, et `gh run download`
+      # n'en prend qu'une : la bonne serait masquée.
       - name: Sauvegarde des valeurs d'avant (maj-textes-lots)
+        id: sauvegarde_textes
         if: inputs.portee == 'maj-textes-lots' && inputs.dry_run != 'true' && inputs.retablir_run == ''
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
@@ -326,10 +332,12 @@ jobs:
           scp -o BatchMode=yes -o StrictHostKeyChecking=no \
             root@178.105.55.15:/tmp/sauvegarde-maj-textes-lots.json \
             sauvegarde-maj-textes-lots.json
-          echo "✓ valeurs d'avant sauvegardées"
+          FICHES=$(node -p 'JSON.parse(fs.readFileSync("sauvegarde-maj-textes-lots.json", "utf8")).fiches.length')
+          echo "fiches=$FICHES" >> "$GITHUB_OUTPUT"
+          echo "✓ valeurs d'avant de $FICHES fiche(s) sauvegardées"
 
       - name: Publier la sauvegarde (artefact)
-        if: inputs.portee == 'maj-textes-lots' && inputs.dry_run != 'true' && inputs.retablir_run == ''
+        if: inputs.portee == 'maj-textes-lots' && inputs.dry_run != 'true' && inputs.retablir_run == '' && steps.sauvegarde_textes.outputs.fiches != '0'
         uses: actions/upload-artifact@v7
         with:
           name: sauvegarde-maj-textes-lots
