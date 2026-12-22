@@ -75,8 +75,8 @@ export function Desabonnement2027({
             <div className="x-vide">
               <p>
                 {estOpposition
-                  ? "Cliquez sur le bouton ci-dessous pour ne plus recevoir de sollicitations commerciales d’Axion-IA.com. Les e-mails liés à un dossier en cours (convocation, facture, accès) continuent d’arriver."
-                  : "Cliquez sur le bouton ci-dessous pour confirmer votre désabonnement. Le traitement est instantané et définitif pour la liste concernée."}
+                  ? "Cliquez sur le bouton en haut de la page pour ne plus recevoir de sollicitations commerciales d’Axion-IA.com. Les e-mails liés à un dossier en cours (convocation, facture, accès) continuent d’arriver."
+                  : "Cliquez sur le bouton en haut de la page pour confirmer votre désabonnement. Le traitement est instantané et définitif pour la liste concernée."}
               </p>
               <p className="aide">
                 Vous pouvez toujours nous écrire à{" "}
