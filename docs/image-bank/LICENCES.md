@@ -14,8 +14,9 @@ Dans `docs/image-bank/<lot>/fiches.json`, champ facultatif `licence`, à côté 
 | `all-rights-reserved`       | Tous droits réservés                                          | vide                 |
 | `all-rights-reserved-press` | Tous droits réservés, usage de presse et de citation autorisé | vide                 |
 
-- **Champ absent** : `cc-by-4.0`. Pour un logo (`module: "logo"`) : `all-rights-reserved-press`.
-- **Refusé** : une valeur inconnue, ou un logo avec une autre valeur que
+- **Champ absent** : `cc-by-4.0`. Pour un logo (`module: "logo"`) ou une photo du fondateur :
+  `all-rights-reserved-press`.
+- **Refusé** : une valeur inconnue, ou un logo ou une photo du fondateur avec une autre valeur que
   `all-rights-reserved-press`. La fiche n'est pas créée ; l'import
   automatique refuse tout le passage dès l'essai à blanc.
 - **Aucune migration** : `licenseType` est une colonne de texte, `licenseUrl` accepte le vide.
@@ -27,6 +28,15 @@ Le semis ne crée que des fiches absentes : changer `licence` ne modifie pas une
 Les anciens logos y restent notés `cc-by-4.0`, mais le site affiche tous les logos de la même façon :
 « tous droits réservés, usage de presse et de citation autorisé » (`licenceAffichee`, règle
 d'affichage : page, FAQ, JSON-LD, badges et fichiers téléchargés).
+
+## Photos du fondateur
+
+Décision du 22/12/2026 : toute photo où apparaît Williams Jullin suit la même règle que les logos.
+Les photos sont nommées une par une dans `src/content/galerie/photos-fondateur.ts` ; aucune
+reconnaissance de visage. **Pour en ajouter une** : son slug dans cette liste, puis ses fichiers hors
+lot dans `fichiers-photos-fondateur.ts`, puis `crediter-lots.mts`. Une photo déposée par la console
+reste en CC BY 4.0 tant que son slug n'est pas dans la liste (ou que « tous droits réservés » n'est
+pas choisi au dépôt).
 
 ## Titulaire et crédit
 
@@ -46,6 +56,8 @@ npx tsx scripts/image-bank/crediter-lots.mts --appliquer --annee=2026
 la fiche. Pour une image réservée, les conditions d'usage (`xmpRights:UsageTerms`) remplacent
 l'adresse de licence. Rien n'est ré-encodé. Un fichier déjà juste n'est pas
 réécrit ; un ancien crédit est corrigé dans un WebP, son année gardée.
+
+Il traite aussi les photos du fondateur hors lots (vignettes des portraits et espace presse, JPG compris).
 
 Il met aussi à jour `empreintes-fichiers-lots.json` (SHA-256 de chaque fichier). Pour une image déjà
 en base, `fileHash` se met à jour avec `scripts/image-bank/corriger-dimensions.cjs`.

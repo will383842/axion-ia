@@ -36,6 +36,7 @@ import {
 } from "node:fs";
 import { join, relative } from "node:path";
 import { imageEstUnLogo } from "../../src/content/galerie/classement";
+import { estPhotoDuFondateur } from "../../src/content/galerie/photos-fondateur";
 import { cibleSlugGalerie } from "../../src/lib/galerie/redirections-g9-3";
 import { PREFIXE_SLUG_PHOTO_FONDATEUR } from "../../src/server/image-bank/droits-reserves";
 import { copyrightNoticeBanque, xmpBanque } from "../../src/server/image-bank/xmp-banque";
@@ -107,6 +108,7 @@ for (const chemin of parcourir(dir)) {
   const slug = cibleSlugGalerie(slugBrut) ?? slugBrut;
   if (
     imageEstUnLogo({ slug }) ||
+    estPhotoDuFondateur({ slug, slugCanonique: slugBrut }) ||
     /(^|-)(logo|icone-app)(-|$)/.test(slug) ||
     slug.startsWith(PREFIXE_SLUG_PHOTO_FONDATEUR)
   ) {

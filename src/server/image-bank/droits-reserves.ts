@@ -3,17 +3,18 @@
  *
  * Fonctions PURES, sans lecture ni horloge. Jusqu'ici seul un LOGO pouvait être « tous droits
  * réservés » (reconnu par son slug, `imageEstUnLogo`) ; toute autre image sortait en CC BY 4.0,
- * quelle que soit la colonne `licenseType`. Les photos du fondateur
- * sont © AXION IA SAS, tous droits réservés : jamais CC BY.
+ * quelle que soit la colonne `licenseType`. Les photos du fondateur (liste explicite,
+ * `src/content/galerie/photos-fondateur.ts`) sont © AXION IA SAS, tous droits réservés : jamais CC BY.
  */
 
 import { imageEstUnLogo } from "@/content/galerie/classement";
+import { estPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 
 /** Valeur de `ImageAsset.licenseType` pour une image sous tous droits réservés. */
 export const LICENCE_TOUS_DROITS_RESERVES = "all-rights-reserved";
 
 /**
- * Tous droits réservés, usage de presse et de citation autorisé (logos officiels). Simple valeur
+ * Tous droits réservés, usage de presse et de citation autorisé (logos, photos du fondateur). Valeur
  * de texte de la colonne `licenseType` : aucune migration. Posée par `scripts/seed-images.cjs`
  * (champ `licence` des fiches, documenté dans `docs/image-bank/LICENCES.md`).
  */
@@ -21,8 +22,8 @@ export const LICENCE_DROITS_RESERVES_PRESSE = "all-rights-reserved-press";
 
 /**
  * Préfixe du slug canonique d'une photo du fondateur importée sans « axion-ia- » devant.
- * Les 7 images historiques (`axion-ia-williams-jullin-…`, CC BY) ne le portent pas : elles
- * gardent leur régime et leur signature « Par Axion IA SAS ».
+ * Il ne sert qu'à la SIGNATURE (« Par Williams Jullin »), jamais à la licence. Les 7 images
+ * historiques (`axion-ia-williams-jullin-…`) ne le portent pas : signées « Par Axion IA SAS ».
  */
 export const PREFIXE_SLUG_PHOTO_FONDATEUR = "williams-jullin-";
 
@@ -36,16 +37,20 @@ export function estSousDroitsReserves(image: { licenseType?: string | null }): b
 }
 
 /**
- * Licence qui fait foi à l'affichage. Un logo d'Axion IA est TOUJOURS « tous droits réservés, usage
- * de presse et de citation autorisé », même si sa ligne en base dit encore `cc-by-4.0` : règle
- * d'affichage, sans écriture en base. Toute autre image garde la valeur de sa colonne.
+ * Licence qui fait foi à l'affichage. Un logo d'Axion IA et une photo du fondateur sont TOUJOURS
+ * « tous droits réservés, usage de presse et de citation autorisé », même si leur ligne en base dit
+ * encore `cc-by-4.0` : règle d'affichage, sans écriture en base. Toute autre image garde la valeur
+ * de sa colonne. `slugCanonique` : slug de l'image, quand `slug` est celui d'une traduction.
  */
 export function licenceAffichee(image: {
   slug?: string | null;
+  slugCanonique?: string | null;
   module?: string | null;
   licenseType?: string | null;
 }): string | null {
-  return imageEstUnLogo(image) ? LICENCE_DROITS_RESERVES_PRESSE : (image.licenseType ?? null);
+  return imageEstUnLogo(image) || estPhotoDuFondateur(image)
+    ? LICENCE_DROITS_RESERVES_PRESSE
+    : (image.licenseType ?? null);
 }
 
 /** Le badge « CC BY » n'est permis que là : jamais sur un logo ni sur une image réservée. */
@@ -54,7 +59,7 @@ export function estSousLicenceLibre(image: Parameters<typeof licenceAffichee>[0]
 }
 
 /**
- * Vrai si l'image est une photo du fondateur : licence tous droits réservés ET slug canonique
+ * Vrai si l'image est SIGNÉE par le fondateur : licence tous droits réservés ET slug canonique
  * préfixé. `slugCanonique` prime (le slug d'une traduction peut différer par langue).
  */
 export function estPhotoFondateur(image: {

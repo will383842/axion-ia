@@ -137,8 +137,13 @@ export async function GET(
     }
   }
 
-  // Licence qui fait foi : un logo est réservé même si sa ligne en base dit encore CC BY.
-  const licence = licenceAffichee({ slug, module: image.module, licenseType: image.licenseType });
+  // Licence qui fait foi : un logo ou une photo du fondateur est réservé même si la base dit CC BY.
+  const licence = licenceAffichee({
+    slug,
+    slugCanonique: image.slug,
+    module: image.module,
+    licenseType: image.licenseType,
+  });
   const reservee = estSousDroitsReserves({ licenseType: licence });
 
   // ── Watermark (WebP uniquement, avant conversion éventuelle) ──────────────────
@@ -155,14 +160,17 @@ export async function GET(
   }
 
   // Image réservée : le fichier remis porte toujours sa mention de droits (XMP), jamais CC BY. Le
-  // XMP du fichier source est repris, sauf s'il annonce une licence libre (logo déposé par la console).
+  // XMP du fichier source est repris, sauf s'il annonce une licence libre (dépôt par la console) ou
+  // d'autres conditions que la fiche (portrait dont le fichier ne dit pas l'usage de presse).
   let xmpDroits: string | null = null;
   if (reservee) {
     const sharp = (await import("sharp")).default;
     const source = (await sharp(buffer).metadata()).xmp?.toString("utf8");
     const titulaire = resolveCreditHolder(image.copyrightHolder);
     xmpDroits =
-      source && !/creativecommons|CC[ -]BY/i.test(source)
+      source &&
+      !/creativecommons|CC[ -]BY/i.test(source) &&
+      source.includes(libelleDroitsReserves(licence, "fr"))
         ? source
         : xmpBanque({
             creditText: resolveCreditLine(image.copyrightHolder),

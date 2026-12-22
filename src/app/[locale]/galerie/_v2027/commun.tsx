@@ -63,7 +63,7 @@ export function GrilleImages2027({
         if (!t) return null;
         const titre = cleanImageTitle(t.title);
         const href = `/fr/galerie/${t.slug}`;
-        const libre = estSousLicenceLibre({ ...img, slug: t.slug });
+        const libre = estSousLicenceLibre({ ...img, slug: t.slug, slugCanonique: img.slug });
         return (
           <li key={img.id}>
             <figure>

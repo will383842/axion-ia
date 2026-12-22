@@ -6,6 +6,7 @@
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { estPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import {
   LICENCE_DROITS_RESERVES_PRESSE,
   LICENCE_TOUS_DROITS_RESERVES,
@@ -40,6 +41,7 @@ function base(connues: string[] = []) {
 // Une vraie fiche (ses 3 fichiers existent), présentée comme un logo officiel de #4506.
 const modele = seed.lireToutesLesFiches().find((f) => f.module === "proposition") as Entree;
 const logo: Entree = { ...modele, module: "logo" };
+const photoFondateur = seed.lireToutesLesFiches().find((f) => estPhotoDuFondateur(f)) as Entree;
 
 async function semer(entree: Entree) {
   const db = base();
@@ -64,11 +66,21 @@ describe("licence écrite par le semis", () => {
     });
   });
 
+  it("photo du fondateur sans champ : réservée, usage de presse", async () => {
+    const db = base();
+    await seed.semerFiches(db, [{ ...photoFondateur, licence: undefined }], muet);
+    expect(db.creees[0]).toMatchObject({
+      licenseType: LICENCE_DROITS_RESERVES_PRESSE,
+      licenseUrl: null,
+    });
+  });
+
   it.each([
     ["valeur inconnue", { ...modele, licence: "libre" }, /inconnue/],
     ["valeur nulle", { ...modele, licence: null }, /inconnue/],
     ["clé héritée d'Object", { ...modele, licence: "toString" }, /inconnue/],
     ["logo sous CC BY", { ...logo, licence: "cc-by-4.0" }, /logo/],
+    ["photo du fondateur sous CC BY", { ...photoFondateur, licence: "cc-by-4.0" }, /fondateur/],
     ["logo sans usage de presse", { ...logo, licence: "all-rights-reserved" }, /logo/],
   ])("refus sans création : %s", async (_n, entree, motif) => {
     const { bilan, creee } = await semer(entree);
@@ -86,11 +98,13 @@ describe("licence écrite par le semis", () => {
     ).rejects.toThrow(motif);
   });
 
-  it("toutes les fiches du dépôt et les anciennes images : aucun logo sous licence libre", async () => {
+  it("toutes les images semées : logos et photos du fondateur réservés, les autres en CC BY", async () => {
     const db = base();
     expect((await seed.semerFiches(db, seed.lireToutesLesFiches(), muet)).erreurs).toBe(0);
     await seed.semerAnciennes(db, muet);
-    const logos = db.creees.filter((i) => i.module === "logo");
+    const reservee = (i: Creee) => i.module === "logo" || estPhotoDuFondateur(i);
+    const logos = db.creees.filter(reservee);
+    expect(logos.filter(estPhotoDuFondateur)).toHaveLength(7);
     expect(logos.length).toBeGreaterThan(0);
     // Anciens logos comme les nouveaux : même licence. Les autres anciennes images n'ont pas bougé.
     expect(
@@ -98,7 +112,7 @@ describe("licence écrite par le semis", () => {
         (i) => i.licenseType !== LICENCE_DROITS_RESERVES_PRESSE || i.licenseUrl !== null,
       ),
     ).toEqual([]);
-    const autres = db.creees.filter((i) => i.module !== "logo");
+    const autres = db.creees.filter((i) => !reservee(i));
     expect(
       autres.filter(
         (i) => i.licenseType !== DEFAULT_LICENSE_TYPE || i.licenseUrl !== DEFAULT_LICENSE_URL,

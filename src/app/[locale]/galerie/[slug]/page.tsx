@@ -374,6 +374,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   const logo = imageEstUnLogo({ slug: tr.slug, module: image.module });
   const licence = licenceAffichee({
     slug: tr.slug,
+    slugCanonique: image.slug,
     module: image.module,
     licenseType: image.licenseType,
   });

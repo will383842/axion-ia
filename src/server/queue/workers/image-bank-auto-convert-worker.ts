@@ -28,6 +28,7 @@ import {
   LICENCE_DROITS_RESERVES_PRESSE,
   libelleDroitsReserves,
 } from "@/server/image-bank/droits-reserves";
+import { estPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { AUTEUR_FICHIERS } from "@/server/image-bank/utils/finitions";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -172,8 +173,8 @@ async function runConvert(data: ImageBankAutoConvertJobData): Promise<ImageBankA
     pipe = pipe.withExif({
       IFD0: {
         Copyright: `© ${new Date().getFullYear()} ${AUTEUR_FICHIERS} — ${
-          // Un logo ne sort jamais en CC BY.
-          isLogo || imageType === "logo"
+          // Ni un logo, ni une photo du fondateur ne sort en CC BY.
+          isLogo || imageType === "logo" || estPhotoDuFondateur({ slug: targetSlug })
             ? libelleDroitsReserves(LICENCE_DROITS_RESERVES_PRESSE, "fr")
             : "CC BY 4.0"
         }`,
