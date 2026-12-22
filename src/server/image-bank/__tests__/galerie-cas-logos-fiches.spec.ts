@@ -115,6 +115,22 @@ describe("lot banque-cas-logos-2026-12", () => {
     expect(absents).toEqual([]);
   });
 
+  it("les 3 fichiers du semis existent pour chaque slug, aux dimensions de la fiche", async () => {
+    const sharp = (await import("sharp")).default;
+    for (const e of LOT_FICHES as unknown as { slug: string; width: number; height: number }[]) {
+      const base = join(process.cwd(), "public", "images", e.slug);
+      for (const suffixe of [".webp", ".avif", "-thumb.webp"]) {
+        expect(existsSync(base + suffixe), e.slug + suffixe).toBe(true);
+      }
+      for (const suffixe of [".webp", ".avif"]) {
+        const m = await sharp(base + suffixe).metadata();
+        expect([m.width, m.height], e.slug + suffixe).toEqual([e.width, e.height]);
+      }
+      const v = await sharp(base + "-thumb.webp").metadata();
+      expect(v.width).toBeLessThanOrEqual(480);
+    }
+  });
+
   it("title et metaTitle : 60 signes au plus, sans coupe au milieu d'un mot", () => {
     const hors: string[] = [];
     for (const { slug, fiche: f } of LOT_FICHES) {
