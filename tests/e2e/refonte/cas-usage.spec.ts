@@ -7,6 +7,8 @@ import {
   axeSansErreur,
   eteindreApercu,
   feuilleAppliquee,
+  pageAllumee,
+  robotsAttendu,
   verifierLiensDuMain,
 } from "./outils";
 
@@ -37,8 +39,9 @@ async function servirFeuillesRefonte(page: Page): Promise<void> {
 
 /**
  * « Ce que l'IA fait pour vous » (page d'ensemble) et ses trois cas pilotes, v2027 : aperçu admin (cookie d'aperçu, projet
- * `chromium` seulement : cookie `Secure`). Les deux clés (`cas-usage-hub`, `cas-usage`) sont à « ancienne » : sans
- * aperçu, la route répond 404 et aucune trace de la refonte n'est servie. Aucun formulaire dans ces pages.
+ * `chromium` seulement : cookie `Secure`). Les deux clés (`cas-usage-hub`, `cas-usage`) vont ensemble : à « ancienne »,
+ * sans aperçu, la route répond 404 et aucune trace de la refonte n'est servie ; à « nouvelle » (lot 3), le public reçoit
+ * la page, indexable. L'état est lu dans `pages.ts` (`pageAllumee`). Aucun formulaire dans ces pages.
  * Largeurs : 390 et 1440 (maquettes), plus 768.
  */
 const PAGES = [
@@ -76,20 +79,35 @@ const TAILLES = [
 
 for (const p of PAGES) {
   test.describe(`${p.chemin} v2027, aperçu éteint`, () => {
-    test("route fermée : 404, aucun marqueur ni feuille de la refonte", async ({ page }) => {
-      const r = await page.goto(p.chemin);
-      expect(r?.status()).toBe(404);
-      const html = await page.content();
-      expect(html).not.toContain('data-refonte="2027"');
-      expect(html).not.toContain(p.feuille);
-    });
+    test(
+      pageAllumee(p.cle)
+        ? "route ouverte : 200, marqueur et feuille de la refonte, index,follow"
+        : "route fermée : 404, aucun marqueur ni feuille de la refonte",
+      async ({ page }) => {
+        const r = await page.goto(p.chemin);
+        const html = await page.content();
+        if (pageAllumee(p.cle)) {
+          expect(r?.status()).toBe(200);
+          expect(html).toContain('data-refonte="2027"');
+          expect(html).toContain(p.feuille);
+          await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+            "content",
+            robotsAttendu(p.cle),
+          );
+        } else {
+          expect(r?.status()).toBe(404);
+          expect(html).not.toContain('data-refonte="2027"');
+          expect(html).not.toContain(p.feuille);
+        }
+      },
+    );
   });
 
   test.describe(`${p.chemin} v2027, aperçu allumé`, () => {
     test.skip(({ browserName }) => browserName !== "chromium", "cookie d'aperçu Secure : chromium");
 
     for (const t of TAILLES) {
-      test(`${t.nom} : H1, noindex, 0 erreur console, axe, pas de débordement, liens en 200`, async ({
+      test(`${t.nom} : H1, robots, 0 erreur console, axe, pas de débordement, liens en 200`, async ({
         page,
       }) => {
         const erreurs: string[] = [];
@@ -108,7 +126,10 @@ for (const p of PAGES) {
         await expect(page.locator(`[data-refonte="2027"][data-page="${p.cle}"]`)).toHaveCount(1);
         await expect(page.locator("h1")).toHaveCount(1);
         await expect(page.locator("h1")).toHaveText(p.h1);
-        await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+          "content",
+          robotsAttendu(p.cle),
+        );
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
           "href",
           new RegExp(`${p.chemin}$`),

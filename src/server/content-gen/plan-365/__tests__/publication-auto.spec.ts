@@ -31,6 +31,8 @@ const critere = (statut: "ok" | "echec" | "non_evalue") => ({ id: "B01", statut 
 const verdict = (v: string, motifs: unknown[] = [], statuts = ["ok"] as const) =>
   ({
     verdict: v,
+    note: 100,
+    seuilsFiges: { seuilBloque: 70, seuilPublication: 85 },
     motifs,
     criteres: statuts.map(critere),
   }) as never;
@@ -136,7 +138,8 @@ describe("la porte qualité : seul le FOND bloque (C44 lot 2)", () => {
   it("motif ou critère de FORME (B05, B11a…) : autorisé, noté en avertissement", () => {
     const p = publier(verdict("publiable", [{ id: "B05" }]));
     expect(verifierPorteSansTolerance(p).autorise).toBe(true);
-    expect(avertissementsPorte(p)).toEqual(["B05"]);
+    expect(avertissementsPorte(p)).toHaveLength(1);
+    expect(avertissementsPorte(p)[0]).toMatch(/B05/);
   });
   it("retenue par un verdict a_corriger dont tous les motifs sont de forme : autorisée", () => {
     const retenue: IssuePointFinal = {
@@ -301,24 +304,27 @@ describe("C44 lot 2 : la porte sans tolérance, liste blanche de la FORME", () =
       raison: "r",
       verdict: {
         verdict: "a_corriger",
+        note: 100,
+        seuilsFiges: { seuilBloque: 70, seuilPublication: 85 },
         motifs,
         criteres: motifs,
       },
     }) as unknown as IssuePointFinal;
 
-  it("B05, B06, B08, B11, B13 en échec : FORME, autorisé", () => {
-    for (const id of ["B05", "B06", "B08", "B11", "B11a", "B11b", "B11c", "B13"]) {
+  it("B05, B07, B08, B11a, B11b, B11c, B13 en échec : FORME, autorisé (liste unique C50)", () => {
+    for (const id of ["B05", "B07", "B08", "B11a", "B11b", "B11c", "B13"]) {
       expect(verifierPorteSansTolerance(retenue([motif(id)])).autorise, id).toBe(true);
     }
   });
-  it("B02, B04, B09, B12, B14, B07, B01, B03, B15, B16 en échec : FOND, refusé", () => {
+  it("B06, B11, B02, B04, B09, B12, B14, B01, B03, B15, B16 en échec : FOND, refusé", () => {
     for (const id of [
+      "B06",
+      "B11",
       "B02",
       "B04",
       "B09",
       "B12",
       "B14",
-      "B07",
       "B01",
       "B03",
       "B15",
@@ -328,12 +334,17 @@ describe("C44 lot 2 : la porte sans tolérance, liste blanche de la FORME", () =
       expect(verifierPorteSansTolerance(retenue([motif(id)])).autorise, id).toBe(false);
     }
   });
-  it("un « non évalué » n'est jamais toléré, même sur un critère de forme", () => {
-    for (const id of ["B05", "B06", "B11", "B13"]) {
+  it("C50 : un « non évalué » de FOND refuse ; sur un critère de FORME il est noté, jamais bloquant", () => {
+    for (const id of ["B11", "B01"]) {
       expect(verifierPorteSansTolerance(retenue([motif(id, "non_evalue")]))).toEqual({
         autorise: false,
         refus: "porte_non_evalue",
       });
+    }
+    for (const id of ["B05", "B06", "B13"]) {
+      expect(verifierPorteSansTolerance(retenue([motif(id, "non_evalue")])).autorise, id).toBe(
+        true,
+      );
     }
   });
 });

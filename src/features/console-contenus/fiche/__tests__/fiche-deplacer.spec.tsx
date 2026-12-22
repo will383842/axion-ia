@@ -30,8 +30,8 @@ vi.mock("@/features/console-contenus/fiche/fiche.css", () => ({}));
 vi.mock("@/components/article-v2/gabarits/GabaritActualite", () => ({
   GabaritActualite: () => null,
 }));
-vi.mock("@/components/article-v2/ArticleGabarit", () => ({
-  ArticleGabarit: ({ view }: { view: { title: string } }) => <h1>{view.title}</h1>,
+vi.mock("@/app/[locale]/blog/_v2027/CorpsArticle", () => ({
+  CorpsArticle2027: ({ titre }: { titre: string }) => <h1>{titre}</h1>,
 }));
 vi.mock("@/components/admin/content-gen/SubmitButton", () => ({
   SubmitButton: ({ children }: { children: React.ReactNode }) => (

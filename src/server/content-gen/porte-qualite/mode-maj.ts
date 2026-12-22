@@ -21,9 +21,18 @@ import {
   type LigneVerdictEcrite,
 } from "./observation";
 import { DRAPEAU_POINT_FINAL, pointFinalActif } from "./point-final";
+import { PREFIXE_CAUSE_LEGERE } from "./criteres/completude";
+import { decider } from "./decision-unique";
 import { echapper, nettoyer, titres } from "./html";
 import { evaluerPorte } from "./porte";
-import type { AuteurPorte, ContenuPorte, MotifRefus, Source, VerdictPorte } from "./types";
+import type {
+  AuteurPorte,
+  ContenuPorte,
+  ContextePorte,
+  MotifRefus,
+  Source,
+  VerdictPorte,
+} from "./types";
 
 export { DRAPEAU_POINT_FINAL };
 
@@ -80,147 +89,83 @@ export interface DecisionPorteMiseAJour {
   readonly idsBloquants?: ReadonlyArray<string>;
 }
 
-const ligne = (m: MotifRefus): string => `${m.id} : ${m.raison}`;
-
 /**
  * Critères qui dépendent d'une source de données pas encore branchée en production (registre
  * des intentions, voisins sémantiques, page propriétaire et santé des liens). Quand leur source
  * manque ils rendent `non_evalue` : ce n'est pas un constat sur le texte. Un critère de cette
  * liste qui a réellement échoué (`echec`) bloque toujours.
  */
-const IDS_SOURCE_NON_BRANCHEE: ReadonlySet<string> = new Set(["B05", "B06", "B13"]);
-const PREFIXE_ERREUR_CRITERE = "Le contrôle a échoué";
-const RE_H2 = /^Il faut de (\d+) à (\d+) titres H2 \(il y en a (\d+)\)\.$/;
-const RE_APPORT_VERIFIE = /^[A-D] : vérifié$/;
 
-/** Éléments facultatifs du mode `mise_a_jour` : verdicts de comparaison, calculés par l'appelant. */
+/** Éléments facultatifs du mode `mise_a_jour` : calculés par l'appelant. */
 export interface ComparaisonMiseAJour {
   /** Verdict du corps SEUL (sans le H1 de contrôle) : B11 compte les mots, le titre ne doit pas les gonfler. */
   readonly verdictCorpsSeul?: VerdictPorte | undefined;
-  /** Verdict du corps actuellement publié, évalué avec le même contexte. */
+  /** Corps déjà publié, évalué avec le même contexte (conservé pour la trace ; la décision ne le lit plus). */
   readonly verdictAvant?: VerdictPorte | undefined;
 }
 
-const critereDe = (v: VerdictPorte | undefined, id: string) => v?.criteres.find((c) => c.id === id);
-
-const distanceH2 = (min: number, max: number, n: number): number =>
-  n < min ? min - n : n > max ? n - max : 0;
-
-/**
- * Comparaison « pas pire que l'existant » pour deux critères de forme hérités seulement :
- * le nombre de H2 (seul défaut de B11) et l'apport original (B07). Le défaut doit EXISTER déjà
- * dans le texte publié, et le nouveau texte ne doit pas être plus loin de la règle. Un défaut
- * nouveau, ou aggravé, reste un refus.
- */
-function heriteSansAggravation(m: MotifRefus, c: ComparaisonMiseAJour | undefined): string | null {
-  if (!c?.verdictAvant) return null;
-  const apres = critereDe(c.verdictCorpsSeul ?? undefined, m.id);
-  const avant = critereDe(c.verdictAvant, m.id);
-  if (!avant || avant.statut !== "echec" || m.statut !== "echec") return null;
-  if (m.id === "B11") {
-    const n = RE_H2.exec(m.raison);
-    const a = RE_H2.exec(avant.raison ?? "");
-    if (!n || !a) return null; // un autre défaut de B11 (mots, sources, point clé) : jamais toléré
-    const dApres = distanceH2(Number(n[1]), Number(n[2]), Number(n[3]));
-    const dAvant = distanceH2(Number(a[1]), Number(a[2]), Number(a[3]));
-    return dApres <= dAvant
-      ? `nombre de H2 hérité de l'article publié (${a[3]} avant, ${n[3]} après), pas aggravé`
-      : null;
-  }
-  if (m.id === "B07") {
-    const types = (r: typeof avant | undefined): Set<string> =>
-      new Set(
-        (r?.preuves ?? []).filter((p) => RE_APPORT_VERIFIE.test(p)).map((p) => p.slice(0, 1)),
-      );
-    const tAvant = types(avant);
-    const tApres = types(apres);
-    const vAvant = tAvant.size;
-    const vApres = tApres.size;
-    return [...tAvant].every((t) => tApres.has(t))
-      ? `apport original absent de l'article publié (${vAvant} vérifié(s) avant, ${vApres} après), pas aggravé`
-      : null;
-  }
-  return null;
-}
+const enMotif = (note: string): MotifRefus => {
+  const texte = note.replace(PREFIXE_CAUSE_LEGERE, "");
+  const m = /^(B\d+[a-z]?) : (.*)$/.exec(texte);
+  return {
+    id: m?.[1] ?? "FORME",
+    classe: "corrigeable",
+    statut: "echec",
+    raison: m?.[2] ?? texte,
+  };
+};
 
 /**
- * Applique la règle du mode au verdict de la porte.
- *
- * - `mise_a_jour` : le texte n'est écrit que si aucun critère ÉVALUÉ n'est en défaut. Les critères
- *   pas encore branchés (`criteresAbsents`) et ceux dont la SOURCE n'est pas branchée
- *   (`IDS_SOURCE_NON_BRANCHEE`, `non_evalue`) ne bloquent pas, comme en mode manuel, mais restent
- *   visibles dans `avertissements`. Un échec réel, une erreur de critère ou une note sous le
- *   seuil de publication bloquent toujours. Le contenu NEUF ne passe pas par ici.
- * - `manuel` : B01 et B03 bloquent, tout le reste est un avertissement assumé par l'humain.
- *   Les critères pas encore branchés (`criteresAbsents`) ne sont pas des avertissements :
- *   ce ne sont pas des constats sur ce contenu.
+ * DÉCISION d'une écriture après publication : celle de `decider` (décision unique, C50), jamais une
+ * tolérance propre. La forme est notée (`avertissements`), le fond refuse.
+ *  - `mise_a_jour` : B11 (mots) et B14 (texte identique, date neuve) sont lus sur le corps seul quand on le
+ *    fournit : le H1 de contrôle n'ajoute aucun mot et rend le texte toujours « différent » ;
+ *  - `manuel` (édition ou désarchivage par un humain) : seuls B01 (doctrine) et B03 (faits canoniques)
+ *    refusent, le reste du fond est montré en avertissement (décision antérieure, conservée).
  */
 export function deciderModeMiseAJour(
   verdict: VerdictPorte,
   mode: ModePorteMiseAJour,
   comparaison?: ComparaisonMiseAJour,
+  contenu?: ContenuPorte,
+  contexte?: ContextePorte,
 ): DecisionPorteMiseAJour {
+  // Les critères pas encore branchés (`criteresAbsents`) ne sont ni des défauts ni des avertissements.
+  const absents = new Set(verdict.criteresAbsents);
+  let jugé: VerdictPorte = {
+    ...verdict,
+    motifs: verdict.motifs.filter((m) => !absents.has(m.id)),
+  };
   if (mode === "mise_a_jour") {
-    // B11 (mots) et B14 (texte identique, date neuve) sont lus sur le corps seul quand on le
-    // fournit : le H1 de contrôle n'ajoute aucun mot et rend le texte toujours « différent ».
     const corpsSeul = comparaison?.verdictCorpsSeul;
     const surCorpsSeul = (id: string): boolean => id === "B11" || id === "B14";
-    const b14CorpsEnDefaut = corpsSeul?.motifs.some((m) => m.id === "B14") ?? false;
-    if (verdict.verdict === "publiable" && !b14CorpsEnDefaut) {
-      return { refuse: false, raisons: [], avertissements: [] };
+    if (corpsSeul) {
+      jugé = {
+        ...verdict,
+        motifs: [
+          ...jugé.motifs.filter((m) => !surCorpsSeul(m.id)),
+          ...corpsSeul.motifs.filter((m) => surCorpsSeul(m.id) && !absents.has(m.id)),
+        ],
+      };
     }
-    const absents = new Set(verdict.criteresAbsents);
-    const motifs = corpsSeul
-      ? [
-          ...verdict.motifs.filter((m) => !surCorpsSeul(m.id)),
-          ...corpsSeul.motifs.filter((m) => surCorpsSeul(m.id)),
-        ]
-      : verdict.motifs;
-    const bloquants: MotifRefus[] = [];
-    const tolerables: MotifRefus[] = [];
-    for (const m of motifs) {
-      if (absents.has(m.id)) {
-        tolerables.push({ ...m, raison: `${m.raison} (toléré en mise à jour)` });
-      } else if (
-        m.statut === "non_evalue" &&
-        IDS_SOURCE_NON_BRANCHEE.has(m.id) &&
-        !m.raison.startsWith(PREFIXE_ERREUR_CRITERE)
-      ) {
-        tolerables.push({
-          ...m,
-          raison: `${m.raison} (source non branchée, toléré en mise à jour)`,
-        });
-      } else {
-        const herite = heriteSansAggravation(m, comparaison);
-        if (herite) tolerables.push({ ...m, raison: `${m.raison} (toléré : ${herite})` });
-        else bloquants.push(m);
-      }
-    }
-    // Verdict non publiable SANS aucun motif : rien d'expliqué, donc rien d'autorisé.
-    if (motifs.length === 0) {
-      return { refuse: true, raisons: [`verdict ${verdict.verdict}`], avertissements: [] };
-    }
-    const noteSousSeuil = verdict.note < verdict.seuilsFiges.seuilPublication;
-    if (bloquants.length === 0 && !noteSousSeuil) {
-      return { refuse: false, raisons: [], avertissements: tolerables };
-    }
-    const raisons = bloquants.map(ligne);
-    if (noteSousSeuil && bloquants.length === 0)
-      raisons.push(`note ${verdict.note} sous le seuil de publication`);
+  }
+  const d = decider(jugé, contenu, contexte);
+  if (mode === "manuel") {
+    const bloquants = d.motifsFond.filter((f) => /^B0[13] : /.test(f));
     return {
-      refuse: true,
-      raisons,
-      avertissements: tolerables,
-      idsBloquants: [...bloquants.map((m) => m.id), ...(noteSousSeuil ? ["NOTE"] : [])],
+      refuse: bloquants.length > 0,
+      raisons: bloquants,
+      avertissements: [
+        ...d.notesForme.map(enMotif),
+        ...d.motifsFond.filter((f) => !/^B0[13] : /.test(f)).map(enMotif),
+      ],
     };
   }
-  const absents = new Set(verdict.criteresAbsents);
-  const reels = verdict.motifs.filter((m) => !absents.has(m.id));
-  const bloquants = reels.filter((m) => m.id === "B01" || m.id === "B03");
   return {
-    refuse: bloquants.length > 0,
-    raisons: bloquants.map(ligne),
-    avertissements: reels.filter((m) => m.id !== "B01" && m.id !== "B03"),
+    refuse: d.bloque,
+    raisons: [...d.motifsFond],
+    avertissements: d.notesForme.map(enMotif),
+    ...(d.bloque ? { idsBloquants: [...d.criteresFond] } : {}),
   };
 }
 
@@ -315,7 +260,7 @@ export async function appliquerPorteMiseAJour(
     } else {
       verdict = evaluerPorte(contenu, contexte);
     }
-    const decision = deciderModeMiseAJour(verdict, mode, comparaison);
+    const decision = deciderModeMiseAJour(verdict, mode, comparaison, contenu, contexte);
     try {
       const brute = ligneDepuisVerdict(null, contenu, verdict, "maj", entree.articleId);
       // Critères tolérés : tracés dans l'enveloppe JSON existante (aucune migration).

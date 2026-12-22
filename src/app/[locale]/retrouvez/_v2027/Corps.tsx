@@ -14,12 +14,14 @@ import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
 import {
+  APPUI,
   BOUTON_HERO,
   CLE,
   CODES_TXT,
   DATE_MAJ_ISO,
   DATE_MAJ_LISIBLE,
   EN_BREF,
+  ETIQUETTES_VISUEL,
   FAQ,
   FIL,
   FIN,
@@ -29,6 +31,7 @@ import {
   PASTILLE,
   STATUT,
   TECH,
+  TITRE_EN_BREF,
   TITRE_FAQ,
 } from "./contenu-2027";
 import { CODES, FICHES, TECHNOLOGIES, extraitCode, type GroupeFiche } from "./donnees";
@@ -54,22 +57,28 @@ export function CorpsRetrouvez2027() {
             <FilAriane items={FIL} />
             <p className="rt-chip">{PASTILLE}</p>
             <Titre niveau={1} id="hero-heading" texte={H1} />
-            <p className="rt-intro" data-en-bref>
-              {EN_BREF}
-            </p>
+          </div>
+          <figure className="rt-vis">
+            <VisuelReseau etiquettes={ETIQUETTES_VISUEL} />
+          </figure>
+          <div className="rt-act">
+            <p className="rt-appui">{APPUI}</p>
             <a className="p27-btn" href="#ou-nous-trouver">
               {BOUTON_HERO}
             </a>
           </div>
-          <figure className="rt-vis">
-            <VisuelReseau />
-          </figure>
         </div>
       </section>
 
       {/* 2. Où nous trouver */}
       <Section fond="sable" id="ou-nous-trouver" etiquette="t-ou">
-        <Titre niveau={2} id="t-ou" texte={OU.titre} />
+        <div className="rt-tete">
+          <Titre niveau={2} id="t-ou" texte={OU.titre} />
+          <div className="rt-bref">
+            <p className="rt-bref-t">{TITRE_EN_BREF}</p>
+            <p data-en-bref>{EN_BREF}</p>
+          </div>
+        </div>
         {GROUPES.map((g) => (
           <div className="rt-groupe" key={g.id}>
             <h3>
@@ -155,9 +164,11 @@ export function CorpsRetrouvez2027() {
 
       {/* 5. Questions */}
       <Section id="faq" etiquette="t-faq">
-        <Titre niveau={2} id="t-faq" texte={TITRE_FAQ} />
-        <div className="rt-faq">
-          <Faq id="faq-retrouvez" questions={FAQ} premiereOuverte />
+        <div className="rt-faq-g">
+          <Titre niveau={2} id="t-faq" texte={TITRE_FAQ} />
+          <div className="rt-faq">
+            <Faq id="faq-retrouvez" questions={FAQ} premiereOuverte />
+          </div>
         </div>
       </Section>
 

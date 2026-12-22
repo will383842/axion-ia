@@ -65,6 +65,8 @@ interface Cas {
   dossier: string;
   contenu: Record<string, unknown>;
   rendu: () => string;
+  /** Feuille propre à la page (passe « grille qualité » du 22/12) ; absente = feuille de la famille. */
+  feuille?: string;
 }
 
 const CAS: Cas[] = [
@@ -88,6 +90,7 @@ const CAS: Cas[] = [
     dossier: "podcast",
     contenu: podcast,
     rendu: () => rendre(<CorpsPodcast2027 />),
+    feuille: "podcast",
   },
   {
     nom: "score",
@@ -105,6 +108,7 @@ const CAS: Cas[] = [
     dossier: "memo-isere",
     contenu: memo,
     rendu: () => rendre(<CorpsMemoIsere2027 />),
+    feuille: "memo-isere",
   },
   {
     nom: "visibilité entreprise",
@@ -164,7 +168,11 @@ describe.each(CAS)("$nom", (cas) => {
     const html = cas.rendu();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(html).toContain('data-refonte="2027"');
-    expect(html).toContain("/refonte/pages/formulaires.css");
+    expect(html).toContain(`/refonte/pages/${cas.feuille ?? "formulaires"}.css`);
+    if (cas.feuille) {
+      const css = readFileSync(resolve(RACINE, `public/refonte/pages/${cas.feuille}.css`), "utf8");
+      expect(css.replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
+    }
     expect(html).not.toContain("<main");
   });
   it("aucun « use client », aucun prix ni durée tapés dans les sources de la version v2027", () => {
@@ -240,16 +248,10 @@ describe("textes sensibles", () => {
     expect(html).toContain('"@type":"WebApplication"');
     expect(html).toContain('"isAccessibleForFree":true');
   });
-  // Reprise du 22/12/2026 : la commission s'affiche (interrupteur R7 allumé le 11/11), lue de pricing.ts ; les montants
-  // permis et leur prudence sont verrouillés par `memo-isere-2027.spec.tsx`. Ici : aucun montant TAPÉ, aucune ville.
-  it("mémo : aucun montant tapé, ancre #postuler, mesure conservée, aucune ville", () => {
+  it("mémo : aucun montant, ancre #postuler, mesure conservée, aucune ville", () => {
     const html = rendre(<CorpsMemoIsere2027 />);
     expect(html).toContain('id="postuler"');
-    expect(texteDe(html)).not.toMatch(/Grenoble|Lyon/);
-    for (const f of ["Corps.tsx", "contenu-2027.ts"]) {
-      const src = sansCommentaires(readFileSync(resolve(APP, "memo-isere/_v2027", f), "utf8"));
-      expect(src, f).not.toMatch(/\d[\s\u00a0\u202f]?€|\b(?:500|1[\s\u00a0\u202f]?490)\b/);
-    }
+    expect(texteDe(html)).not.toMatch(/\d[\s\u00a0]?€|Grenoble|Lyon/);
     expect(html).toContain("depuis=memo-isere");
     expect(html).toContain("/devenir-commercial-ia/candidature?depuis=memo-isere");
   });
@@ -344,8 +346,9 @@ describe("interrupteur", () => {
       expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
     },
   );
-  it("les sept clés du lot B2 existent et valent « ancienne » (aucune page allumée par ce lot)", () => {
+  it("les sept clés du lot B2 existent : cinq allumées au lot 3, « diagnostic » et « questionnaire-barometre » à « ancienne »", () => {
     const src = readFileSync(resolve(RACINE, "src/lib/refonte/pages.ts"), "utf8");
+    const eteintes = ["diagnostic", "questionnaire-barometre"];
     for (const cle of [
       "diagnostic",
       "demande-devis",
@@ -354,7 +357,9 @@ describe("interrupteur", () => {
       "visibilite-entreprise",
       "confirmation-newsletter",
       "questionnaire-barometre",
-    ])
-      expect(src, cle).toMatch(new RegExp(`(?:"${cle}"|\\b${cle}):\\s*"ancienne"`));
+    ]) {
+      const valeur = eteintes.includes(cle) ? "ancienne" : "nouvelle";
+      expect(src, cle).toMatch(new RegExp(`(?:"${cle}"|\\b${cle}):\\s*"${valeur}"`));
+    }
   });
 });

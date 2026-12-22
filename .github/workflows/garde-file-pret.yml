@@ -32,6 +32,10 @@
 # que les runs créés depuis moins de 6 h (des runs de ci.yml restent `queued` depuis des semaines,
 # sans jamais partir : ils fausseraient le compte pour toujours). La reprise ne relance qu'un run
 # `cancelled`.
+#
+# 2026-12-22 (CI-GARDE-3) : la reprise relançait la PR prête la plus ANCIENNE, donc une PR
+# Dependabot du 03/12 repartait avant un correctif urgent. Elle trie maintenant en trois rangs
+# (1 `prioritaire`, 2 autres, 3 Dependabot/robots/`dependencies`), puis par date croissante.
 name: Garde de file (PR prête)
 
 on:
@@ -170,8 +174,16 @@ jobs:
             echo "Plafond atteint : pas de reprise."
             exit 0
           fi
+          # Rangs (CI-GARDE-3) : 1 = label `prioritaire` ; 3 = robot (Dependabot, user.type Bot)
+          # ou label `dependencies` ; 2 = les autres. Dans chaque rang, la plus ancienne d'abord.
           if ! numeros=$(gh api "repos/$REPO/issues?labels=attente-file&state=open&sort=created&direction=asc&per_page=50" \
-                 -q '.[] | select(.pull_request != null) | .number'); then
+                 -q '[.[] | select(.pull_request != null)
+                      | ([.labels[].name]) as $l
+                      | {n: .number, c: .created_at,
+                         r: (if ($l | index("prioritaire")) then 1
+                             elif (.user.login == "dependabot[bot]" or .user.type == "Bot" or ($l | index("dependencies"))) then 3
+                             else 2 end)}]
+                     | sort_by([.r, .c]) | .[].n'); then
             echo "Liste impossible : on ne relance rien."
             exit 0
           fi

@@ -189,15 +189,45 @@ describe("technique", () => {
       const src = lire(f);
       expect(src, f).not.toMatch(/["']use client["']/);
     }
-    const css = lire("public/refonte/pages/landings-portes.css");
-    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
+    for (const feuille of [
+      "landings-portes",
+      "landing-indeed",
+      "landing-leboncoin",
+      "landing-tour",
+    ]) {
+      const css = lire(`public/refonte/pages/${feuille}.css`);
+      expect(css, feuille).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
+    }
     expect(DOSSIERS.length).toBe(5);
+  });
+
+  it("annonces : deux pages distinctes, boutons suivis (`a.btn` dans `.lp-app`), emplacements gardés", () => {
+    const indeed = renderToStaticMarkup(CorpsAnnonce2027({ source: "indeed" }));
+    const leboncoin = renderToStaticMarkup(CorpsAnnonce2027({ source: "leboncoin" }));
+    expect(indeed).toContain("li-hero");
+    expect(leboncoin).toContain("lb-hero");
+    for (const html of [indeed, leboncoin]) {
+      const boutons = html.match(/<a [^>]*class="[^"]*\bbtn\b[^"]*"[^>]*>/g) ?? [];
+      expect(boutons).toHaveLength(2);
+      for (const b of boutons) expect(b).toMatch(/\blp-app\b/);
+      expect(html).toContain("depuis=annonce-haut");
+      expect(html).toContain('depuis=annonce"');
+      expect(html).not.toMatch(/parrain/i);
+    }
   });
 
   it("le Tour garde les emplacements mesurés et la mesure des utm", () => {
     const html = renderToStaticMarkup(CorpsTour2027({}));
     expect(html).toContain("depuis=tdf-heros");
     expect(html).toContain("depuis=tdf-final");
-    expect(html.match(/data-tdf-cta/g)).toHaveLength(2);
+    expect(html).toContain("depuis=tdf-collant");
+    expect(html.match(/data-tdf-cta/g)).toHaveLength(3);
+    // La carte est celle du site, réutilisée : le dossier `carte-france` n'est pas recopié dans la page.
+    expect(lire("src/app/tour-france-ia/_v2027/visuels.tsx")).toContain(
+      'from "@/components/carte-france/CarteFranceUnique"',
+    );
+    expect(html).toContain('"@type":"FAQPage"');
+    expect(html).toContain('"@type":"BreadcrumbList"');
+    expect(html).not.toContain('"@type":"HowTo"');
   });
 });
