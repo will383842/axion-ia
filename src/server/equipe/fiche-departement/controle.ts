@@ -567,6 +567,207 @@ function motifRenforce(
   return null;
 }
 
+// ── Liste blanche de tournures (LOCAL-1K) ─────────────────────────────────────
+
+/** Contexte utile à la liste blanche : nom du département et communes connues. */
+type ContexteTournure = Pick<ContexteControle, "nomDepartement" | "villesDuDepartement">;
+
+/** Échelles autres que le département, variations et autres unités (préfixes de mots, sans accents). */
+const ECHELLES_REFUSEES: readonly string[] = [
+  "nation",
+  "region",
+  "france",
+  "metropol",
+  "moyenne",
+  "commun",
+  "agglo",
+  "bassin",
+  "zone",
+  "aire",
+  "ville",
+  "chef-lieu",
+  "prefecture",
+  "canton",
+  "arrondissement",
+  "epci",
+  "intercommun",
+  "communaute",
+  "unite urbaine",
+  "rural",
+  "ruraux",
+  "urbain",
+  "nord",
+  "sud",
+  "ouest",
+];
+const VARIATIONS_REFUSEES: readonly string[] = [
+  "gagn",
+  "perd",
+  "perte",
+  "hausse",
+  "baisse",
+  "augment",
+  "diminu",
+  "progress",
+  "recul",
+  "evolution",
+  "variation",
+  "suppl",
+  "nouveau",
+  "nouvel",
+  "cree",
+  "supprim",
+  "solde",
+  "net",
+  "de plus",
+  "en moins",
+  "point",
+];
+const UNITES_REFUSEES: readonly string[] = [
+  "km",
+  "densit",
+  "actif",
+  "menage",
+  "logement",
+  "eleve",
+  "etudiant",
+  "longue duree",
+  "defaillance",
+  "individuel",
+  "non pourvu",
+  "durable",
+  "interim",
+];
+
+function prefixeDans(texte: string, prefixes: readonly string[]): boolean {
+  return prefixes.some((m) => new RegExp(`(?<![a-z])${motsDeNom(m)}`).test(texte));
+}
+
+const NOMBRE_PLACE = "§";
+
+/** Motif des morceaux permis autour d'une tournure (texte normalisé, sans accents). */
+function morceauxPermis(nomDepartement: string): string {
+  const nom = motsDeNom(normaliser(sansAccents(nomDepartement))).replace(/(?:\\ |-)+/g, "[ -]");
+  const mots = [
+    "est de",
+    "s'eleve a",
+    "atteint",
+    "compte",
+    "recense",
+    "dans le departement",
+    "departement",
+    "du",
+    "des",
+    "de",
+    "le",
+    "la",
+    "les",
+    "un",
+    "une",
+    "en",
+    "au",
+    "aux",
+    "dans",
+  ].map((m) => `${m.replace(/ /g, "\\s+")}(?![a-z])`);
+  const parts = [
+    "\\(\\s*\\d{1,3}[ab]?\\s*\\)",
+    "au\\s+1(?:er)?\\s+janvier\\s+\\d{4}(?!\\d)",
+    "en\\s+\\d{4}(?!\\d)",
+    ...(nom.length > 0 ? [`${nom}(?![a-z])`] : []),
+    ...mots,
+    "[ld]'",
+    "[:,()\\-]",
+  ];
+  return parts.join("|");
+}
+
+/**
+ * Tournures permises par indicateur, N étant remplacé par `§`. `F` = morceaux permis (zéro ou plus). Une proposition
+ * n'est reconnue que si elle est ENTIÈREMENT couverte par une tournure et ces morceaux.
+ */
+function tournuresDe(id: IdChiffre, F: string): RegExp[] {
+  const re = (s: string) => new RegExp(`^\\s*${s}\\s*$`);
+  switch (id) {
+    case "population":
+      return [
+        re(
+          `${F}(?:population(?:\\s+(?:totale|municipale))?(?![a-z])\\s*${F})?§\\s+habitants(?![a-z])\\s*${F}`,
+        ),
+        re(
+          `${F}population(?:\\s+(?:totale|municipale))?(?![a-z])\\s*${F}§(?:\\s+habitants(?![a-z]))?\\s*${F}`,
+        ),
+      ];
+    case "emploi_salarie":
+      return [
+        re(`${F}§\\s+(?:emplois?\\s+salaries?|salaries?)(?![a-z])\\s*${F}`),
+        re(`${F}emploi\\s+salarie(?:\\s+total)?(?![a-z])\\s*${F}§\\s*${F}`),
+      ];
+    case "creations_entreprises":
+      return [
+        re(`${F}§\\s+creations?\\s+d'entreprises?(?![a-z])\\s*${F}`),
+        re(`${F}creations?\\s+d'entreprises?\\s*(?:de(?![a-z])|:)?\\s*§\\s*${F}`),
+      ];
+    case "offres_emploi":
+      return [
+        re(`${F}§\\s+offres?\\s+d'emplois?(?![a-z])\\s*${F}`),
+        re(`${F}offres?\\s+d'emplois?\\s*(?:de(?![a-z])|:)?\\s*§\\s*${F}`),
+      ];
+    case "taux_chomage":
+      return [
+        re(`${F}taux\\s+de\\s+chomage(?![a-z])\\s*${F}§\\s*%\\s*${F}`),
+        re(`${F}§\\s*%\\s+de\\s+chomage(?![a-z])\\s*${F}`),
+      ];
+    case "entreprises":
+      return [
+        re(`${F}§\\s+entreprises?(?![a-z])\\s*${F}`),
+        re(`${F}(?:nombre\\s+d')?entreprises?(?![a-z])\\s*${F}§\\s*${F}`),
+      ];
+    case "etablissements":
+      return [
+        re(`${F}§\\s+etablissements?(?:\\s+actifs?)?(?![a-z])\\s*${F}`),
+        re(`${F}(?:nombre\\s+d')?etablissements?(?:\\s+actifs?)?(?![a-z])\\s*${F}§\\s*${F}`),
+      ];
+  }
+}
+
+/**
+ * LOCAL-1K : le nombre `n` n'est accepté que si sa proposition correspond à UNE tournure permise de son
+ * indicateur. Rend `null` si c'est le cas, sinon le motif du refus.
+ */
+function motifListeBlanche(
+  id: IdChiffre,
+  texte: string,
+  n: Nombre,
+  valeur: number,
+  ctx: ContexteTournure | undefined,
+): string | null {
+  if (id === "taux_chomage" && !(valeur < 100)) return "chiffre_tournure_non_reconnue";
+  // Variation : signe collé au nombre.
+  if (/[+\-\u2212\u2013]\s*$/.test(texte.slice(Math.max(0, n.debut - 1), n.debut)))
+    return "chiffre_tournure_non_reconnue";
+  const nomDep = ctx ? normaliser(sansAccents(ctx.nomDepartement)) : "";
+  // Le nom du département et « s'élève à » sont retirés avant de chercher échelles, variations et unités.
+  let nu = texte;
+  if (nomDep.length > 0)
+    nu = nu.replace(new RegExp(`(?<![a-z])${motsDeNom(nomDep)}(?![a-z])`, "g"), " ");
+  nu = nu.replace(/s'eleve a/g, " ");
+  if (prefixeDans(nu, ECHELLES_REFUSEES) || /(?<![a-z])l'est(?![a-z])/.test(nu))
+    return "chiffre_echelle_autre_que_le_departement";
+  if (prefixeDans(nu, VARIATIONS_REFUSEES)) return "chiffre_variation";
+  const unites =
+    id === "etablissements" ? UNITES_REFUSEES.filter((u) => u !== "actif") : UNITES_REFUSEES;
+  if (prefixeDans(nu, unites)) return "chiffre_autre_unite";
+  for (const v of ctx?.villesDuDepartement ?? []) {
+    const nomVille = normaliser(sansAccents(v.nom));
+    if (nomVille.length > 1 && new RegExp(`(?<![a-z])${motsDeNom(nomVille)}(?![a-z])`).test(nu))
+      return "chiffre_commune_dans_la_proposition";
+  }
+  const masque = `${texte.slice(0, n.debut)}${NOMBRE_PLACE}${texte.slice(n.fin)}`;
+  const F = `(?:(?:${morceauxPermis(ctx?.nomDepartement ?? "")})\\s*)*`;
+  if (tournuresDe(id, F).some((r) => r.test(masque))) return null;
+  return "chiffre_tournure_non_reconnue";
+}
+
 /**
  * La valeur est celle de SON indicateur, pas celle d'un autre nombre de l'extrait. Rend `null` si c'est bon,
  * sinon le motif du refus. Règles :
@@ -582,6 +783,7 @@ export function motifValeurIndicateur(
   annee: number,
   id: IdChiffre,
   extrait: string,
+  ctx?: ContexteTournure,
 ): string | null {
   const propres = REGLES_CHIFFRES[id].mots;
   const toutes = IDS_CHIFFRES.flatMap((i) => REGLES_CHIFFRES[i].mots);
@@ -639,6 +841,24 @@ export function motifValeurIndicateur(
     );
     if (renforce !== null) {
       premierMotif ??= renforce;
+      continue;
+    }
+    // Liste blanche : seule une tournure permise de l'indicateur est acceptée (série sans mot-clé : refusée).
+    if (k !== i) {
+      premierMotif ??= "chiffre_tournure_non_reconnue";
+      continue;
+    }
+    let motifBlanc: string | null = "chiffre_tournure_non_reconnue";
+    for (const c of candidats) {
+      const m = motifListeBlanche(id, texte, c, valeur, ctx);
+      if (m === null) {
+        motifBlanc = null;
+        break;
+      }
+      if (motifBlanc === "chiffre_tournure_non_reconnue") motifBlanc = m;
+    }
+    if (motifBlanc !== null) {
+      premierMotif ??= motifBlanc;
       continue;
     }
     return null;
@@ -837,7 +1057,7 @@ export function controlerFiche(
       refuser("chiffre_valeur_hors_du_segment_de_l_annee");
       continue;
     }
-    const motifIndicateur = motifValeurIndicateur(valeur, annee, id, extrait);
+    const motifIndicateur = motifValeurIndicateur(valeur, annee, id, extrait, ctx);
     if (motifIndicateur !== null) {
       refuser(motifIndicateur);
       continue;
