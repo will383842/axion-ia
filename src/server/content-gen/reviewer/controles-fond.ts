@@ -52,6 +52,16 @@ function texteLisible(html: string): string {
     .trim();
 }
 
+/** Valeur du vrai attribut `href` (jamais `data-href`), avec ou sans guillemets. */
+function hrefDe(attributs: string): string {
+  for (const a of attributs.matchAll(
+    /([^\s"'/=]+)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+)))?/g,
+  )) {
+    if (a[1]?.toLowerCase() === "href") return a[2] ?? a[3] ?? a[4] ?? "";
+  }
+  return "";
+}
+
 /**
  * Sources externes liées dans le corps, à joindre au prompt utilisateur : le juge reçoit le texte
  * sans balises quand il existe, donc sans les liens, et prendrait un chiffre sourcé par un lien
@@ -59,14 +69,17 @@ function texteLisible(html: string): string {
  */
 export function blocSourcesPourJuge(bodyHtml: string): string {
   const sources = new Map<string, string>();
+  // Valeurs entre guillemets lues d'un bloc : un « > » dans un attribut ne ferme pas la balise.
   for (const m of bodyHtml.matchAll(
-    /<a\s[^>]*?href\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>([\s\S]*?)<\/a>/gi,
+    /<a(?=[\s/])((?:"[^"]*"|'[^']*'|[^<>"'])*)>([\s\S]*?)<\/a>/gi,
   )) {
-    const brut = (m[1] ?? m[2] ?? "").trim().replace(/&amp;/gi, "&");
+    const brut = hrefDe(m[1] ?? "")
+      .trim()
+      .replace(/&amp;/gi, "&");
     if (!/^https?:\/\//i.test(brut) || !URL.canParse(brut)) continue;
     const url = new URL(brut);
     if (/^(?:.+\.)?axion-ia\.com$/.test(url.hostname) || sources.has(url.href)) continue;
-    sources.set(url.href, texteLisible(m[3] ?? "") || url.hostname);
+    sources.set(url.href, texteLisible(m[2] ?? "") || url.hostname);
   }
   if (sources.size === 0) return "";
   const lignes = [...sources].map(([url, intitule]) => `- ${intitule} : ${url}`);
