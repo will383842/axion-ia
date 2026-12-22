@@ -58,7 +58,7 @@ async function decider(fd: FormData, decision: DecisionAvenant): Promise<Resulta
   const debit = await checkRateLimit(cle, {
     limit: 6,
     windowSec: 900,
-    surPanne: "laisser-passer",
+    surPanne: "refuser",
   });
   if (!debit.allowed) return TROP;
   try {

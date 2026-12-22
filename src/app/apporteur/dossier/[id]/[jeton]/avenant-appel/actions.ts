@@ -57,7 +57,7 @@ async function decider(fd: FormData, decision: DecisionAvenantAppel): Promise<vo
   const retour = `/apporteur/dossier/${id}/${jeton}/avenant-appel`;
 
   const cle = `apporteur-avenant-appel:${decision}:${(await ipHachee()) ?? "sans-ip"}`;
-  const debit = await checkRateLimit(cle, { limit: 6, windowSec: 900, surPanne: "laisser-passer" });
+  const debit = await checkRateLimit(cle, { limit: 6, windowSec: 900, surPanne: "refuser" });
   if (!debit.allowed) redirect(`${retour}?refus=debit`);
 
   let issue: string;

@@ -82,22 +82,30 @@ export type ResultatRecherche =
     };
 
 /**
- * Limites par IP et par quart d'heure. Panne de Redis : LAISSER PASSER, comme le
- * questionnaire — chaque écriture reste gardée par le jeton, et un refus pendant une
- * panne ferait perdre sa saisie à l'apporteur.
+ * Limites par IP et par quart d'heure. Panne de Redis : LAISSER PASSER pour la lecture et la
+ * recherche ; REFUSER (message générique) pour le dépôt de pièces et la signature, qui écrivent.
  */
 const LIMITES = {
   recherche: { limit: 30, windowSec: 900, surPanne: "laisser-passer" },
   activite: { limit: 30, windowSec: 900, surPanne: "laisser-passer" },
-  piece: { limit: 30, windowSec: 900, surPanne: "laisser-passer" },
-  signature: { limit: 6, windowSec: 900, surPanne: "laisser-passer" },
+  piece: { limit: 30, windowSec: 900, surPanne: "refuser" },
+  signature: { limit: 6, windowSec: 900, surPanne: "refuser" },
 } as const satisfies Record<string, RateLimitConfig>;
+
+let selAbsentSignale = false;
 
 async function ipHachee(): Promise<string | null> {
   try {
     return hashIp(await getClientIp());
   } catch {
-    // Sel absent en production (`hashIp` lève) : aucune IP en clair, jamais.
+    // Sel absent en production (`hashIp` lève) : aucune IP en clair, jamais. La clé de limite
+    // devient alors commune à tous : on le journalise une fois par processus (sans valeur).
+    if (!selAbsentSignale) {
+      selAbsentSignale = true;
+      console.error(
+        "apporteur-dossier : sel de hachage d'IP absent, la limite de débit est commune à tous",
+      );
+    }
     return null;
   }
 }
