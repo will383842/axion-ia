@@ -166,8 +166,22 @@
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+.p27 .p27-btn {
+  transition:
+    background-color var(--duration-fast) ease-out,
+    transform var(--duration-fast) ease-out;
+}
 .p27 .p27-btn:hover {
   background: var(--color-terracotta-deep);
+}
+/* Appui : le bouton s'enfonce d'un pixel (retour immédiat au doigt comme à la souris). Coupé en mouvement réduit. */
+.p27 .p27-btn:active {
+  transform: translateY(1px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .p27 .p27-btn:active {
+    transform: none;
+  }
 }
 .p27 .p27-micro {
   margin: var(--s-1) 0 0;
@@ -197,6 +211,27 @@
   min-height: 44px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+/*
+ * Repère ouvert / fermé par défaut : « + », puis « − » une fois la question ouverte. `display: flex` retire le
+ * triangle natif : sans ce repère, rien ne disait qu'une question se déplie (relevé 22/12 sur /a-propos).
+ * Volontairement réduit à quatre propriétés : les pages qui dessinent leur propre repère sur `summary::after`
+ * (pastille, cercle, croix) les fixent toutes, donc rien d'ici ne déborde chez elles ; `:where()` garde la règle
+ * au poids le plus faible, pour que la règle de n'importe quelle page l'emporte.
+ * `/ ""` : texte de remplacement vide, le signe n'est pas lu ; l'état est déjà annoncé par `details`.
+ */
+.p27 :where(.p27-faq details:not(.p27-faq-autres)) > summary::after {
+  content: "+";
+  content: "+" / "";
+  flex: none;
+  line-height: 1;
+  color: var(--color-terracotta-deep);
+}
+.p27 :where(.p27-faq details[open]:not(.p27-faq-autres)) > summary::after {
+  content: "\2212";
+  content: "\2212" / "";
 }
 .p27 .p27-faq .p27-rep {
   margin: var(--s-1) 0 0;
