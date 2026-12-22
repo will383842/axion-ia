@@ -639,9 +639,15 @@ async function executePublishPipeline(
   // Deux conditions de plus : (1) la PREUVE DES FAITS complète (fact-check actif, marqueur, couverture),
   // la même que pour le plan 365 : sans elle l'article part en relecture humaine ; (2) un contenu du
   // plan 365 ne passe JAMAIS par ici : l'arrêt du plan (variable ET console) le coupe toujours.
+  // Correction finale : un défaut de FOND non corrigé (plafond de coût atteint) pose
+  // `chaine.relectureObligatoire` (lot 1) ; lu de façon tolérante, il envoie l'article en relecture humaine.
+  const chaineExigeRelecture =
+    (output as { chaine?: { relectureObligatoire?: unknown } } | null | undefined)?.chaine
+      ?.relectureObligatoire === true;
   const blogAuto =
     !existingArticle &&
     !review.reviewedBy &&
+    !chaineExigeRelecture &&
     !relectureExigeeParOrigine(cgJob.inputPayload) &&
     verifierPreuveDesFaits({ contentType: cgJob.contentType, output, env: process.env }).autorise &&
     blogSansRelectureHumaine(
@@ -654,6 +660,7 @@ async function executePublishPipeline(
   const autoPlan365 =
     !existingArticle &&
     !review.reviewedBy &&
+    !chaineExigeRelecture &&
     verifierPlanAllume(planAllume).autorise &&
     verifierConditionsAvantPorte({
       inputPayload: cgJob.inputPayload,

@@ -311,8 +311,20 @@ describe("C44 lot 2 : la porte sans tolérance, liste blanche de la FORME", () =
       expect(verifierPorteSansTolerance(retenue([motif(id)])).autorise, id).toBe(true);
     }
   });
-  it("B02, B04, B09, B12, B14, B07, B01, B03, B15 en échec : FOND, refusé", () => {
-    for (const id of ["B02", "B04", "B09", "B12", "B14", "B07", "B01", "B03", "B15", "B99"]) {
+  it("B02, B04, B09, B12, B14, B07, B01, B03, B15, B16 en échec : FOND, refusé", () => {
+    for (const id of [
+      "B02",
+      "B04",
+      "B09",
+      "B12",
+      "B14",
+      "B07",
+      "B01",
+      "B03",
+      "B15",
+      "B16",
+      "B99",
+    ]) {
       expect(verifierPorteSansTolerance(retenue([motif(id)])).autorise, id).toBe(false);
     }
   });

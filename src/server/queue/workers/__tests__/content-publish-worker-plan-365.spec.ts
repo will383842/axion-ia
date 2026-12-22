@@ -395,6 +395,17 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
     }
   });
 
+  it("sortie marquée chaine.relectureObligatoire (fond non corrigé) : jamais publiée sans humain", async () => {
+    const r = revue(true);
+    (r.job.outputJsonRaw as Record<string, unknown>).chaine = { relectureObligatoire: true };
+    reviewFindMock.mockResolvedValue(r);
+    await lancer({ action: "publier", verdict: publiable });
+    const c = codes();
+    expect(
+      c.some((x) => x === "relecture_humaine_obligatoire" || x === "relecture_humaine_plan_365"),
+    ).toBe(true);
+  });
+
   it("autre origine que le plan 365 : le réglage n'ouvre rien (relecture obligatoire)", async () => {
     reviewFindMock.mockResolvedValue(revue(true, false));
     await lancer({ action: "publier", verdict: publiable });
@@ -513,6 +524,14 @@ describe("content-publish-worker — publication automatique du blog (R7)", () =
     for (const refus of ["relecture_humaine_obligatoire", "relecture_humaine_plan_365"]) {
       expect(codes()).not.toContain(refus);
     }
+  });
+
+  it("sortie marquée chaine.relectureObligatoire (fond non corrigé) : blog retenu malgré preuve des faits", async () => {
+    const r = blog();
+    (r.job.outputJsonRaw as Record<string, unknown>).chaine = { relectureObligatoire: true };
+    reviewFindMock.mockResolvedValue(r);
+    await lancer({ action: "publier", verdict: publiable });
+    expect(codes()).toContain("relecture_humaine_obligatoire");
   });
 
   it("interrupteur coupé dans la console : relecture obligatoire comme avant", async () => {

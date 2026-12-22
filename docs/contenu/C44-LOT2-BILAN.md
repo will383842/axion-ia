@@ -9,7 +9,7 @@ Branche `blog/c44-lot2-publication-souple`. Section du plan : § 3.3, points 1 �
 3. **`barrieres-publication.ts`** : nouveaux `separerBarrieres` et `evaluerBarrieres` rendent `bloquantes` et `avertissements`. Avertissements : `moins-de-850-mots`, `h2-hors-plan`, `accroche-trop-proche`, `lisibilite-v2`, `image-hero`. `evaluerBarrieresRelecture` garde sa forme (liste complète) pour ses autres appelants. Le worker de génération (`content-gen-worker.ts`) ne passe plus en relecture que pour les bloquantes.
 4. **Worker de publication** :
    - formules refusées (`formule-refusee:`) : les formules de TON passent en avertissement ; les **promesses** (« l'IA vous sauve ») et les **formules chiffrées** (« de 0 à 236 collaborateurs ») restent BLOQUANTES (`FORMULES_REFUSEES_BLOQUANTES`, `brand/formules-refusees.ts`) ; les interdits de doctrine restent bloquants ;
-   - `verifierPorteSansTolerance` : **liste blanche fermée de la FORME** (`CRITERES_PORTE_DE_FORME` : B05, B06, B08, B10, B11, B11a, B11b, B11c, B13, B16). Tout autre critère est du FOND par défaut : B01, B02, B03, B04, B07 (apport original = matière), B09, B12, B14 (auteur et dates, faux auteur), B15. Un statut `non_evalue` n'est JAMAIS toléré, quel que soit le critère (refus `porte_non_evalue`). `avertissementsPorte` liste les critères de forme, notés au journal ;
+   - `verifierPorteSansTolerance` : **liste blanche fermée de la FORME** (`CRITERES_PORTE_DE_FORME` : B05, B06, B08, B10, B11, B11a, B11b, B11c, B13). Tout autre critère est du FOND par défaut : B01, B02, B03, B04, B07 (apport original = matière), B09, B12, B14 (auteur et dates, faux auteur), B15. Un statut `non_evalue` n'est JAMAIS toléré, quel que soit le critère (refus `porte_non_evalue`). `avertissementsPorte` liste les critères de forme, notés au journal ;
    - preuve de fact-check absente **par panne** (aucun verdict rendu au journal du job, moins de 6 h après sa création) : `moveToDelayed` de 15 min puis `DelayedError`, au lieu de la relecture humaine ; un verdict avec réserves, ou une panne de plus de 6 h, retient comme avant ;
    - cadence inchangée (`MAX_PUBLISH_PER_DAY`, goutte-à-goutte 8-22 h).
 5. **R7** :
@@ -36,7 +36,7 @@ Ajoutés à la correction : décisions 1 à 6 testées dans `content-publish-wor
 
 - Aucun essai en environnement réel ni en préproduction ; seulement des tests unitaires avec mocks.
 - La détection de panne s'appuie sur les lignes du journal « Fact-check par Claude … » ; si le libellé change dans le worker de génération, la détection ne verra plus de verdict et reportera pendant 6 h.
-- Critères de porte classés FORME (liste blanche, justifiée ligne par ligne dans `CRITERES_PORTE_DE_FORME`) sans lecture approfondie de chaque critère : B05, B06, B08, B11*, B13 (B10 et B16 ne sont pas branchés). B07 et B14 sont décidés FOND (décision du pilote).
+- Critères de porte classés FORME (liste blanche, justifiée ligne par ligne dans `CRITERES_PORTE_DE_FORME`) sans lecture approfondie de chaque critère : B05, B06, B08, B11*, B13 (B10 n'est pas branché ; B16 est FOND, aligné sur `fond-forme.ts` à la correction finale). B07 et B14 sont décidés FOND (décision du pilote).
 - **`seo-avant-publication-io.ts`** : seul `meta-titre-marque` retient, selon la règle « absent de `CODES_FOND` = forme ». Tout futur code SEO de marque ou de fait devra être classé FOND dans `fond-forme.ts` ; sinon il ne retiendra pas. Aucun code modifié ici.
 - `fond-forme.ts` : la PR #4396 est fusionnée ; la branche est rebasée sur `origin/main` et garde la version de `main` (fichier et spec). Elle classe déjà B07 et B14 en FOND. La porte, elle, lit sa propre liste blanche `CRITERES_PORTE_DE_FORME`, plus stricte : B12 y est FOND (classe « dur » du registre), alors que `fond-forme.ts` le range en FORME ; B12 n'est pas branché, donc sans effet aujourd'hui. À aligner dans une PR de la chaîne.
 
@@ -47,3 +47,5 @@ Ajoutés à la correction : décisions 1 à 6 testées dans `content-publish-wor
 - L'**indexation** à la naissance garde l'ancienne règle stricte (`verifierPorteSansCritereTolere`) : un article publié avec un avertissement de forme naît `noindex,follow`. Décision à prendre.
 - `moveToDelayed` d'un job dont la panne dure : bornée à 6 h, puis relecture humaine.
 - Prettier/eslint exécutés ; `pnpm pre-pr` non lancé.
+
+- Correction finale : `output.chaine?.relectureObligatoire === true` (posé par le lot 1) refuse `blogAuto` et `autoPlan365` (relecture humaine), lu de façon tolérante sans importer le lot 1 ; B16 retiré de `CRITERES_PORTE_DE_FORME` (FOND, comme dans `fond-forme.ts`).

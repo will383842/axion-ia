@@ -169,7 +169,6 @@ export const CRITERES_PORTE_DE_FORME: ReadonlySet<string> = new Set([
   "B11b", // aucun saut de niveau de titre
   "B11c", // réponse directe sous le H1
   "B13", // maillage interne sortant
-  "B16", // (non branché) forme
 ]);
 
 export function estCritereDeFormeDeLaPorte(id: string): boolean {
