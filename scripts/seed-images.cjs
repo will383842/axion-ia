@@ -962,6 +962,183 @@ function lireToutesLesFiches() {
   return toutes;
 }
 
+/**
+ * Les fiches des 4 lots supplémentaires SEULEMENT (pas Williams), pour la portée
+ * « maj-textes-lots ». SEED_FICHES_FILE = un seul fichier (tests).
+ */
+function lireFichesDesLots() {
+  if (process.env.SEED_FICHES_FILE) return lireFiches();
+  const vues = new Set();
+  const lots = [];
+  for (const lot of LOTS_SUPPLEMENTAIRES) {
+    for (const chemin of [
+      path.join(__dirname, lot.nom), // conteneur : à côté du script (/tmp)
+      path.join(__dirname, "..", "docs", "image-bank", lot.dossier, "fiches.json"), // dépôt
+    ]) {
+      if (!fs.existsSync(chemin)) continue;
+      for (const e of JSON.parse(fs.readFileSync(chemin, "utf8"))) {
+        if (vues.has(e.slug)) continue;
+        vues.add(e.slug);
+        lots.push(e);
+      }
+      break;
+    }
+  }
+  return lots;
+}
+
+// ─── Portée « maj-textes-lots » : mise à jour CIBLÉE des textes des fiches des lots ───
+//
+// Les 68 fiches des 4 lots sont créées en base par `semerFiches` (création seule : une
+// fiche existante n'est jamais modifiée). Quand les textes du dépôt sont corrigés, cette
+// portée les reporte en base, et RIEN D'AUTRE :
+//  - seulement les slugs des 4 lots (jamais Williams, jamais une ancienne image) ;
+//  - seulement les champs de texte : titre, titre et description méta, titre et description
+//    OpenGraph, titre d'intégration, alt, légende, résumé, description, FAQ (traduction fr),
+//    mots-clés (image) ;
+//  - rien n'est créé : une image ou une traduction fr absente est ignorée ;
+//  - ni `isPublished`, ni `isActive`, ni dimensions, ni chemins, ni licence, ni liens ;
+//  - une fiche déjà identique n'est pas réécrite (donc `updatedAt` ne bouge pas) ;
+//  - mode à blanc (`--a-blanc` ou SEED_A_BLANC=true) : compte, n'écrit rien.
+// Garde : `tests/unit/seo/seed-images-maj-textes-lots.spec.ts`.
+const CHAMPS_TEXTE_TRADUCTION = [
+  "title",
+  "alt",
+  "caption",
+  "description",
+  "aiSummary",
+  "metaTitle",
+  "metaDescription",
+  "ogTitle",
+  "ogDescription",
+  "embedTitle",
+  "faq",
+];
+const CHAMPS_TEXTE_IMAGE = ["keywordsPrimary", "keywordsSecondary"];
+
+/** JSON canonique (clés triées) : jsonb ne garde pas l'ordre des clés. */
+function canonique(valeur) {
+  if (valeur === undefined || valeur === null) return "null";
+  if (Array.isArray(valeur)) return `[${valeur.map(canonique).join(",")}]`;
+  if (typeof valeur === "object") {
+    return `{${Object.keys(valeur)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${canonique(valeur[k])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(valeur);
+}
+
+/** Ce que la fiche du dépôt change dans la ligne lue en base : { image, traduction }. */
+function ecartsDeTextes(entree, image, traduction) {
+  const f = entree.fiche;
+  const voulu = {
+    ...f,
+    keywordsPrimary: f.keywordsPrimary || null,
+    keywordsSecondary: f.keywordsSecondary || null,
+    faq: f.faq ?? null,
+  };
+  const ecart = (champs, ligne) => {
+    const diff = {};
+    for (const c of champs) {
+      if (canonique(voulu[c] ?? null) !== canonique(ligne[c] ?? null)) diff[c] = voulu[c] ?? null;
+    }
+    return diff;
+  };
+  return {
+    image: ecart(CHAMPS_TEXTE_IMAGE, image),
+    traduction: ecart(CHAMPS_TEXTE_TRADUCTION, traduction),
+  };
+}
+
+async function lireLignes(db, slug) {
+  const image = await db.imageAsset.findUnique({
+    where: { slug },
+    select: { id: true, keywordsPrimary: true, keywordsSecondary: true },
+  });
+  if (!image) return null;
+  const traduction = await db.imageAssetTranslation.findUnique({
+    where: { imageId_languageCode: { imageId: image.id, languageCode: "fr" } },
+    select: {
+      id: true,
+      title: true,
+      alt: true,
+      caption: true,
+      description: true,
+      aiSummary: true,
+      metaTitle: true,
+      metaDescription: true,
+      ogTitle: true,
+      ogDescription: true,
+      embedTitle: true,
+      faq: true,
+    },
+  });
+  return traduction ? { image, traduction } : null;
+}
+
+/**
+ * Reporte en base les textes des fiches des lots. `aBlanc` : aucune écriture.
+ * Rend { total, absentes, aModifier, modifiees, inchangees, restantes, erreurs }.
+ */
+async function majTextesLots(db, fiches, { aBlanc = false, journal = console } = {}) {
+  const bilan = {
+    total: fiches.length,
+    absentes: 0,
+    aModifier: 0,
+    modifiees: 0,
+    inchangees: 0,
+    restantes: 0,
+    erreurs: 0,
+  };
+  for (const entree of fiches) {
+    try {
+      const lignes = await lireLignes(db, entree.slug);
+      if (!lignes) {
+        bilan.absentes++;
+        journal.log(`  … [${entree.module}] ${entree.slug} (absente en base : rien créé)`);
+        continue;
+      }
+      const ecarts = ecartsDeTextes(entree, lignes.image, lignes.traduction);
+      const champs = [...Object.keys(ecarts.image), ...Object.keys(ecarts.traduction)];
+      if (champs.length === 0) {
+        bilan.inchangees++;
+        continue;
+      }
+      bilan.aModifier++;
+      if (aBlanc) {
+        journal.log(`  ~ [${entree.module}] ${entree.slug} (à blanc : ${champs.join(", ")})`);
+        continue;
+      }
+      if (Object.keys(ecarts.image).length > 0) {
+        await db.imageAsset.update({ where: { id: lignes.image.id }, data: ecarts.image });
+      }
+      if (Object.keys(ecarts.traduction).length > 0) {
+        await db.imageAssetTranslation.update({
+          where: { id: lignes.traduction.id },
+          data: ecarts.traduction,
+        });
+      }
+      // Relecture : la fiche est-elle bien à jour ?
+      const apres = await lireLignes(db, entree.slug);
+      const reste = apres ? ecartsDeTextes(entree, apres.image, apres.traduction) : null;
+      if (reste && Object.keys(reste.image).length + Object.keys(reste.traduction).length === 0) {
+        bilan.modifiees++;
+        journal.log(
+          `  ✓ [${entree.module}] ${entree.slug} (textes mis à jour : ${champs.join(", ")})`,
+        );
+      } else {
+        bilan.restantes++;
+        journal.error(`  ✗ [${entree.module}] ${entree.slug}: écart restant après écriture`);
+      }
+    } catch (err) {
+      journal.error(`  ✗ [${entree.module}] ${entree.slug}: ${err.message}`);
+      bilan.erreurs++;
+    }
+  }
+  return bilan;
+}
+
 function pgcd(a, b) {
   return b === 0 ? a : pgcd(b, a % b);
 }
@@ -1102,7 +1279,7 @@ async function main() {
   const { PrismaClient } = require("/app/prisma/generated/client");
   const prisma = new PrismaClient();
   try {
-    await seed(prisma, lirePortee());
+    await seed(prisma, lirePortee(), { aBlanc: lireABlanc() });
   } finally {
     await prisma.$disconnect();
   }
@@ -1110,21 +1287,29 @@ async function main() {
 
 /**
  * Portée du semis : « toutes » (défaut, comportement historique) ou
- * « nouvelles-seulement » (les fiches des lots — Williams et les 4 lots supplémentaires —, en création seule : les 133 anciennes
+ * « nouvelles-seulement » ou « maj-textes-lots » (voir plus haut : textes seuls des 68 fiches des lots). « nouvelles-seulement » (les fiches des lots — Williams et les 4 lots supplémentaires —, en création seule : les 133 anciennes
  * images ne sont ni lues en écriture, ni upsertées — leur bloc update remettrait
  * isPublished à true et réécrirait des chemins). Toute autre valeur est refusée.
  */
+const PORTEES = ["toutes", "nouvelles-seulement", "maj-textes-lots"];
+
 function lirePortee(env = process.env, argv = process.argv) {
   const arg = argv.find((a) => a.startsWith("--portee="));
   const valeur = (arg ? arg.slice("--portee=".length) : env.SEED_PORTEE) || "toutes";
-  if (valeur !== "toutes" && valeur !== "nouvelles-seulement") {
-    throw new Error(`portée inconnue : « ${valeur} » (toutes | nouvelles-seulement)`);
+  if (!PORTEES.includes(valeur)) {
+    throw new Error(`portée inconnue : « ${valeur} » (${PORTEES.join(" | ")})`);
   }
   return valeur;
 }
 
-async function seed(prisma, portee = "toutes") {
+/** Mode à blanc : `--a-blanc` ou SEED_A_BLANC=true. Ne sert qu'à la portée « maj-textes-lots ». */
+function lireABlanc(env = process.env, argv = process.argv) {
+  return argv.includes("--a-blanc") || env.SEED_A_BLANC === "true";
+}
+
+async function seed(prisma, portee = "toutes", { aBlanc = false } = {}) {
   console.log("🌱 Axion-IA Image Bank — Seeder CJS 133 images\n");
+  if (portee === "maj-textes-lots") return seedMajTextesLots(prisma, aBlanc);
   let upserted = 0,
     errors = 0;
   const entrees = portee === "nouvelles-seulement" ? [] : IMAGE_ENTRIES;
@@ -1248,8 +1433,30 @@ async function seed(prisma, portee = "toutes") {
   if (errors > 0) process.exit(1);
 }
 
+/** Portée « maj-textes-lots » : aucune ancienne image, aucune création, textes seuls. */
+async function seedMajTextesLots(prisma, aBlanc) {
+  console.log(
+    `↪ Portée « maj-textes-lots »${aBlanc ? " (À BLANC : aucune écriture)" : ""} : textes des fiches des lots seulement ; anciennes images et autres champs intacts.`,
+  );
+  const fiches = lireFichesDesLots();
+  console.log(`Avant : ${fiches.length} fiche(s) des lots lues dans le dépôt.`);
+  const bilan = await majTextesLots(prisma, fiches, { aBlanc });
+  console.log(
+    `── Avant : ${bilan.aModifier} fiche(s) à mettre à jour sur ${bilan.total} (${bilan.inchangees} déjà à jour, ${bilan.absentes} absentes en base) ──`,
+  );
+  console.log(
+    `── Après : ${bilan.modifiees} fiche(s) modifiée(s)${aBlanc ? " (à blanc : 0 écriture)" : ""}, ${bilan.restantes} écart(s) restant(s), ${bilan.erreurs} erreur(s) ──`,
+  );
+  if (bilan.erreurs > 0 || bilan.restantes > 0) process.exit(1);
+}
+
 module.exports = {
   geometrie,
+  majTextesLots,
+  ecartsDeTextes,
+  lireFichesDesLots,
+  lireABlanc,
+  PORTEES,
   semerFiches,
   lireFiches,
   lireToutesLesFiches,

@@ -30,11 +30,11 @@ on:
         type: choice
         options: ["false", "true"]
       portee:
-        description: "Portée : toutes (133 + fiches des lots) | nouvelles-seulement (fiches des lots seulement, création seule, sans enrichissement ni nettoyage disque)"
+        description: "Portée : toutes (133 + fiches des lots) | nouvelles-seulement (fiches des lots seulement, création seule, sans enrichissement ni nettoyage disque) | maj-textes-lots (met à jour les SEULS textes des 68 fiches des 4 lots déjà en base ; rien créé ; « Dry run » = à blanc, compte sans écrire)"
         required: false
         default: "toutes"
         type: choice
-        options: ["toutes", "nouvelles-seulement"]
+        options: ["toutes", "nouvelles-seulement", "maj-textes-lots"]
 
   workflow_run:
     workflows: ["Build & Deploy · GHCR + Coolify (axion-ia.com)"]
@@ -147,7 +147,7 @@ jobs:
       # ── Disk cleanup ─────────────────────────────────────────────────────────
 
       - name: Libérer espace disque Hetzner
-        if: inputs.portee != 'nouvelles-seulement'
+        if: inputs.portee != 'nouvelles-seulement' && inputs.portee != 'maj-textes-lots'
         run: |
           ssh -o BatchMode=yes root@178.105.55.15 bash <<'ENDSSH'
             echo "=== Disk avant ===" && df -h / | tail -1
@@ -208,7 +208,7 @@ jobs:
       # On poll jusqu'à ce que la DB réponde avant de seeder.
 
       - name: Attendre que la DB soit prête
-        if: inputs.dry_run != 'true'
+        if: inputs.dry_run != 'true' || inputs.portee == 'maj-textes-lots'
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
         run: |
@@ -234,7 +234,7 @@ jobs:
       # Zéro npm install, zéro tsx. Fiable sur disque plein.
 
       - name: Copier seed-images.cjs → container
-        if: inputs.dry_run != 'true'
+        if: inputs.dry_run != 'true' || inputs.portee == 'maj-textes-lots'
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
         run: |
@@ -270,17 +270,19 @@ jobs:
           done
           echo "✓ seed-images.cjs + fiches-williams-8.json + $NB_LOTS lot(s) de fiches copiés"
 
-      - name: Exécuter seed (133 ImageAssets + lots, ou les lots seuls)
-        if: inputs.dry_run != 'true'
+      - name: Exécuter seed (133 ImageAssets + lots, les lots seuls, ou leurs textes seuls)
+        if: inputs.dry_run != 'true' || inputs.portee == 'maj-textes-lots'
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
           PORTEE: ${{ inputs.portee || 'toutes' }}
+          # « maj-textes-lots » + Dry run : le script compte et n'écrit rien (--a-blanc).
+          A_BLANC: ${{ inputs.dry_run == 'true' && '--a-blanc' || '' }}
         run: |
           set -euo pipefail
           echo "── Seed 133 ImageAssets (upsert idempotent, node pur) ──"
           ssh -o BatchMode=yes root@178.105.55.15 \
             "docker exec '$CONTAINER' sh -c \
-            'node /tmp/seed-images.cjs --portee=$PORTEE 2>&1'" 2>&1
+            'node /tmp/seed-images.cjs --portee=$PORTEE $A_BLANC 2>&1'" 2>&1
           echo "── Seed terminé ──"
 
       # ── Step 2 : Enrich (node CJS pur — pas de tsx) ───────────────────────────
@@ -290,7 +292,7 @@ jobs:
       # Zéro npm install → disque pas touché → fiable à chaque run.
 
       - name: Copier enrich-images.cjs → container
-        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true' && inputs.portee != 'nouvelles-seulement'
+        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true' && inputs.portee != 'nouvelles-seulement' && inputs.portee != 'maj-textes-lots'
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
         run: |
@@ -308,7 +310,7 @@ jobs:
           echo "✓ enrich-images.cjs et ses règles copiés dans /tmp du container"
 
       - name: Enrichissement SEO/AEO/GEO via Claude Vision (FR)
-        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true' && inputs.portee != 'nouvelles-seulement'
+        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true' && inputs.portee != 'nouvelles-seulement' && inputs.portee != 'maj-textes-lots'
         timeout-minutes: 45
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
