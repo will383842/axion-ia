@@ -1,5 +1,5 @@
 /**
- * Les sept pages « L'IA pour <public> » (refonte 2027) au plan du site : une adresse FR par page dont la clé
+ * Les cinq pages « L'IA pour <public> » (refonte 2027) au plan du site : une adresse FR par page dont la clé
  * `pour-<public>` vaut « nouvelle », aucune quand elle est éteinte, jamais d'adresse EN, et chaque adresse
  * correspond à une page qui existe sur disque.
  */
@@ -33,13 +33,13 @@ const urlsPour = async () =>
     .map((e) => e.url)
     .filter((u) => u.includes("/pour/"));
 
-describe("pages.xml : les 7 pages « pour »", () => {
-  it("la liste du plan est celle des pages (sept, sans doublon)", () => {
+describe("pages.xml : les 5 pages « pour »", () => {
+  it("la liste du plan est celle des pages (cinq, sans doublon)", () => {
     expect(PAGES_POUR.map((p) => p.slug).sort()).toEqual([...SLUGS_POUR].sort());
-    expect(SLUGS_POUR).toHaveLength(7);
+    expect(SLUGS_POUR).toHaveLength(5);
   });
 
-  it("clés allumées : les 7 adresses FR sont au plan, aucune adresse EN", async () => {
+  it("clés allumées : les 5 adresses FR sont au plan, aucune adresse EN", async () => {
     for (const s of SLUGS_POUR) pages[clePour(s)] = "nouvelle";
     const urls = await urlsPour();
     expect(urls.sort()).toEqual(SLUGS_POUR.map((s) => `${SITE_URL}/fr/pour/${s}`).sort());

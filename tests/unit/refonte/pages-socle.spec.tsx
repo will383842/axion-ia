@@ -70,8 +70,6 @@ describe("interrupteur des pages", () => {
       "cartographie",
       "pour-tpe",
       "pour-pme",
-      "pour-eti",
-      "pour-grands-groupes",
       "pour-associations",
       "pour-administrations",
       "pour-federations",

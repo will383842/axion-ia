@@ -140,8 +140,6 @@ export const REFONTE = {
     // Pages « L'IA pour <public> » (/fr/pour/<public>), éteintes (une clé par page) :
     "pour-tpe": "nouvelle",
     "pour-pme": "nouvelle",
-    "pour-eti": "nouvelle",
-    "pour-grands-groupes": "nouvelle",
     "pour-associations": "nouvelle",
     "pour-administrations": "nouvelle",
     "pour-federations": "nouvelle",
