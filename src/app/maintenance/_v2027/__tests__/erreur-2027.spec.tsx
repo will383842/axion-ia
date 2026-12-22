@@ -124,8 +124,8 @@ describe("maintenance", () => {
 });
 
 describe("interrupteur et feuille", () => {
-  it("la clé « erreur » vaut « ancienne » : rien ne change pour le visiteur", () => {
-    expect(REFONTE.pages.erreur).toBe("ancienne");
+  it("la clé « erreur » vaut « nouvelle » : la page de maintenance v2027 est servie (lot 3)", () => {
+    expect(REFONTE.pages.erreur).toBe("nouvelle");
   });
 
   it("erreur.css : aucun hex, aucun rgba, toutes les règles sous .p27, aucune police sous 1 rem", () => {

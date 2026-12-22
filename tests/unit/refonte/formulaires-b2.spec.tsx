@@ -338,8 +338,9 @@ describe("interrupteur", () => {
       expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
     },
   );
-  it("les sept clés du lot B2 existent et valent « ancienne » (aucune page allumée par ce lot)", () => {
+  it("les sept clés du lot B2 existent : cinq allumées au lot 3, « diagnostic » et « questionnaire-barometre » à « ancienne »", () => {
     const src = readFileSync(resolve(RACINE, "src/lib/refonte/pages.ts"), "utf8");
+    const eteintes = ["diagnostic", "questionnaire-barometre"];
     for (const cle of [
       "diagnostic",
       "demande-devis",
@@ -348,7 +349,9 @@ describe("interrupteur", () => {
       "visibilite-entreprise",
       "confirmation-newsletter",
       "questionnaire-barometre",
-    ])
-      expect(src, cle).toMatch(new RegExp(`(?:"${cle}"|\\b${cle}):\\s*"ancienne"`));
+    ]) {
+      const valeur = eteintes.includes(cle) ? "ancienne" : "nouvelle";
+      expect(src, cle).toMatch(new RegExp(`(?:"${cle}"|\\b${cle}):\\s*"${valeur}"`));
+    }
   });
 });
