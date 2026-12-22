@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DRAPEAU_PUBLICATION_AUTO_PLAN_365,
+  avertissementsPorte,
   doubleConditionPlan365Verifiee,
   publicationAutoPlan365Allumee,
   verifierConditionsAvantPorte,
@@ -130,7 +131,44 @@ describe("L3 : zéro affirmation passe, texte tronqué jamais", () => {
   });
 });
 
-describe("la porte qualité, mode bloquant, aucun critère toléré", () => {
+describe("la porte qualité : seul le FOND bloque (C44 lot 2)", () => {
+  it("motif ou critère de FORME (B05, B11a…) : autorisé, noté en avertissement", () => {
+    const p = publier(verdict("publiable", [{ id: "B05" }]));
+    expect(verifierPorteSansTolerance(p).autorise).toBe(true);
+    expect(avertissementsPorte(p)).toEqual(["B05"]);
+  });
+  it("retenue par un verdict a_corriger dont tous les motifs sont de forme : autorisée", () => {
+    const retenue: IssuePointFinal = {
+      action: "retenir",
+      code: "porte_a_corriger:B05,B11a",
+      raison: "r",
+      verdict: verdict("a_corriger", [{ id: "B05" }, { id: "B11a" }]),
+    };
+    expect(verifierPorteSansTolerance(retenue).autorise).toBe(true);
+  });
+  it("un motif de FOND (B01 doctrine, B03 prix, B15 texte caché) : refus", () => {
+    for (const id of ["B01", "B03", "B15"]) {
+      const retenue: IssuePointFinal = {
+        action: "retenir",
+        code: `porte_bloque:${id}`,
+        raison: "r",
+        verdict: verdict("bloque", [{ id }, { id: "B05" }]),
+      };
+      expect(verifierPorteSansTolerance(retenue).refus).toBe("porte_critere_tolere");
+    }
+  });
+  it("retenue de preuve (faits non vérifiés) : refus, même sans motif de fond", () => {
+    const retenue: IssuePointFinal = {
+      action: "retenir",
+      code: "porte_faits_non_verifies",
+      raison: "r",
+      verdict: verdict("publiable"),
+    };
+    expect(verifierPorteSansTolerance(retenue).refus).toBe("porte_non_publiable");
+  });
+});
+
+describe("la porte qualité, mode bloquant, critères de fond non tolérés", () => {
   it("publiable, aucun motif, tous critères « ok » : autorisé", () => {
     expect(verifierPorteSansTolerance(publier(verdict("publiable")))).toEqual({
       autorise: true,
@@ -153,8 +191,8 @@ describe("la porte qualité, mode bloquant, aucun critère toléré", () => {
       expect(verifierPorteSansTolerance(publier(verdict(v))).refus).toBe("porte_non_publiable");
     }
   });
-  it("« publiable » mais avec un motif, ou un critère non évalué / en échec : refus", () => {
-    expect(verifierPorteSansTolerance(publier(verdict("publiable", [{ id: "B05" }]))).refus).toBe(
+  it("« publiable » mais avec un motif de fond, ou un critère de fond non évalué / en échec : refus", () => {
+    expect(verifierPorteSansTolerance(publier(verdict("publiable", [{ id: "B01" }]))).refus).toBe(
       "porte_critere_tolere",
     );
     expect(

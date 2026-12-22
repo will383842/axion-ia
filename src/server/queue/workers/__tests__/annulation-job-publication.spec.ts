@@ -151,6 +151,8 @@ const JOB = {
 const POLITIQUE_LIBRE = {
   publicationSansRelectureAutorisee: true,
   factoryAutoPublishAllBlogTypes: true,
+  // C44 lot 2 (R7) : interrupteur du blog coupé, ces tests figent la relecture d’avant.
+  publicationAutoBlog: false,
 };
 const publiable = { verdict: "publiable", motifs: [], criteres: [{ id: "B01", statut: "ok" }] };
 const ANNULATION = new Date("2026-12-02T08:00:00.000Z");

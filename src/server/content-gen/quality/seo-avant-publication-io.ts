@@ -31,10 +31,15 @@ export async function appliquerSeoAvantPublication(args: {
   const avertissements = ecarts.filter((e) => classerFondForme(e.code) === "forme");
   if (avertissements.length > 0) {
     const note = avertissements.map((e) => e.detail).join(" ; ");
-    await logStepError(args.cgJobId, "validation", `Avertissement SEO (publié quand même) : ${note}`, {
-      codes: avertissements.map((e) => e.code),
-      avertissement: true,
-    });
+    await logStepError(
+      args.cgJobId,
+      "validation",
+      `Avertissement SEO (publié quand même) : ${note}`,
+      {
+        codes: avertissements.map((e) => e.code),
+        avertissement: true,
+      },
+    );
     await prisma.reviewQueue.update({
       where: { id: args.reviewQueueId },
       data: {

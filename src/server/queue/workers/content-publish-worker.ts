@@ -535,7 +535,9 @@ async function executePublishPipeline(
   });
   // C44 lot 2 : une formule refusée (`formule-refusee:…`) est de la FORME : avertissement au journal.
   // Les interdits de doctrine (marque, droit, prix, promesses) restent du FOND et retiennent.
-  const violationsSurface = toutesFautesSurface.filter((v) => !v.code.startsWith("formule-refusee:"));
+  const violationsSurface = toutesFautesSurface.filter(
+    (v) => !v.code.startsWith("formule-refusee:"),
+  );
   const formulesSurface = toutesFautesSurface.filter((v) => v.code.startsWith("formule-refusee:"));
   if (formulesSurface.length > 0 && !existingArticle) {
     await logStep(
@@ -636,7 +638,10 @@ async function executePublishPipeline(
       await readContentGenConfig<PolitiquesBlogAuto>("policies", {}),
     );
   const origineExigeRelecture =
-    !blogAuto && !existingArticle && !review.reviewedBy && relectureExigeeParOrigine(cgJob.inputPayload);
+    !blogAuto &&
+    !existingArticle &&
+    !review.reviewedBy &&
+    relectureExigeeParOrigine(cgJob.inputPayload);
   const planAllume = origineExigeRelecture ? await planAllumePourPublicationIo(process.env) : false;
   const autoPlan365 =
     !existingArticle &&

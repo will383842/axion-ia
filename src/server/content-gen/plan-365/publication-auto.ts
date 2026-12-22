@@ -122,11 +122,28 @@ export function verifierPorteSansTolerance(porte: IssuePointFinal): DecisionPubl
   if (porte.action === "inerte") return refuse("porte_eteinte");
   const v = verdictLisible(porte);
   if (!v) return refuse("porte_non_publiable");
-  const ids = [
-    ...v.motifs.map((m) => m.id),
-    ...v.criteres.filter((c) => c.statut !== "ok").map((c) => c.id),
-  ];
+  // Motif sans identifiant lisible : on ne peut pas dire qu'il est de forme (échec fermé).
+  if (v.motifs.some((m) => typeof m.id !== "string")) return refuse("porte_critere_tolere");
+  const ids = avertissementsPorte(porte);
+  // Verdict non publiable sans aucun critère en cause : cause inconnue, refus.
+  if (v.verdict !== "publiable" && ids.length === 0) return refuse("porte_non_publiable");
   if (!tousForme(ids)) return refuse("porte_critere_tolere");
+  return OK;
+}
+
+/**
+ * Ancienne règle, gardée pour l'INDEXATION seulement (naissance indexable, `double-condition-article.ts`
+ * et `doubleConditionPlan365Verifiee`) : verdict « publiable », aucun motif, aucun critère hors « ok ».
+ * C44 lot 2 assouplit la PUBLICATION, pas la décision d'indexer : celle-ci reste stricte jusqu'à décision.
+ */
+export function verifierPorteSansCritereTolere(porte: IssuePointFinal): DecisionPublicationAuto {
+  if (porte.action === "inerte") return refuse("porte_eteinte");
+  if (porte.action !== "publier") return refuse("porte_non_publiable");
+  const v = porte.verdict;
+  if (v.verdict !== "publiable") return refuse("porte_non_publiable");
+  if (v.motifs.length > 0 || v.criteres.some((c) => c.statut !== "ok")) {
+    return refuse("porte_critere_tolere");
+  }
   return OK;
 }
 
@@ -165,6 +182,7 @@ export function doubleConditionPlan365Verifiee(args: {
   readonly porte: IssuePointFinal;
 }): boolean {
   return (
-    verifierConditionsAvantPorte(args).autorise && verifierPorteSansTolerance(args.porte).autorise
+    verifierConditionsAvantPorte(args).autorise &&
+    verifierPorteSansCritereTolere(args.porte).autorise
   );
 }

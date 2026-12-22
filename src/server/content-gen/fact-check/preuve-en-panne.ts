@@ -19,7 +19,8 @@ export interface LigneJournalFactCheck {
 /** Vrai si le journal du job porte un verdict de fact-check Claude réel (hors erreur technique). */
 export function verdictFactCheckRendu(lignes: ReadonlyArray<LigneJournalFactCheck>): boolean {
   return lignes.some((l) => {
-    if (!/^(Fact-check par Claude|Vérification finale par Claude)\s*:/i.test(l.message)) return false;
+    if (!/^(Fact-check par Claude|Vérification finale par Claude)\s*:/i.test(l.message))
+      return false;
     const m = l.metadata;
     const erreur =
       typeof m === "object" && m !== null && (m as Record<string, unknown>)["erreur"] === true;

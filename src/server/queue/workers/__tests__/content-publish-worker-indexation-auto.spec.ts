@@ -132,6 +132,8 @@ const JOB = {
 const POLITIQUE_LIBRE = {
   publicationSansRelectureAutorisee: true,
   factoryAutoPublishAllBlogTypes: true,
+  // C44 lot 2 (R7) : interrupteur du blog coupé, ces tests figent la voie « politique libre » d’avant.
+  publicationAutoBlog: false,
 };
 const publiable = { verdict: "publiable", motifs: [], criteres: [{ id: "B01", statut: "ok" }] };
 const ENV_VERIF: Record<string, string> = {

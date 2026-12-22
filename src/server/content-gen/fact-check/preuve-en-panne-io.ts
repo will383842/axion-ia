@@ -6,8 +6,10 @@ export async function preuveFactCheckEnPanne(job: {
   readonly id: string;
   readonly createdAt: Date;
 }): Promise<boolean> {
-  const lignes = await prisma.generationLog
-    .findMany({
+  // Lecture impossible : on ne devine pas une panne, l'article reste retenu comme avant (échec fermé).
+  let lignes: Array<{ message: string; metadata: unknown }>;
+  try {
+    lignes = await prisma.generationLog.findMany({
       where: {
         jobId: job.id,
         step: "validation",
@@ -18,7 +20,9 @@ export async function preuveFactCheckEnPanne(job: {
       },
       select: { message: true, metadata: true },
       take: 20,
-    })
-    .catch(() => []);
+    });
+  } catch {
+    return false;
+  }
   return preuveAbsenteParPanne({ lignes, creeLe: job.createdAt, maintenant: new Date() });
 }
