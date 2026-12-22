@@ -40,6 +40,7 @@ import {
   type UnsplashSelectedPhoto,
 } from "../providers/unsplash";
 import { buildTopic, imageQualityEnabled } from "./photo-quality";
+import { altImagePourLocale } from "@/lib/image-alt-fr";
 import { heroPhotosActif } from "./interrupteur-photos";
 import { loadUsedPhotoKeys, makePhotoGate } from "./used-photos";
 
@@ -47,6 +48,8 @@ export interface SelectHeroImageInput extends AssignHeroImageInput {
   /** Pour la traçabilité cost/audit du provider Unsplash. */
   readonly jobId: string;
   readonly contentType: string;
+  /** Titre de l'article : sert de base à l'alt français quand la source est en anglais. */
+  readonly titre?: string;
   /** Simulation : ne réserve aucune photo (aperçu du rattrapage). */
   readonly dryRun?: boolean;
 }
@@ -195,10 +198,20 @@ export async function selectHeroImage(input: SelectHeroImageInput): Promise<Sele
   if (!heroPhotosActif()) return null;
   // Jamais bloquant : toute erreur (réseau, quota, mémoire des doublons) = pas de photo.
   try {
-    return await choisirHero(input);
+    const hero = await choisirHero(input);
+    return hero ? avecAltFrancais(hero, input) : null;
   } catch {
     return null;
   }
+}
+
+/**
+ * MIN-1 : l'alt posé sur la hero est en français. La description Unsplash est souvent en anglais :
+ * dans ce cas on la remplace par « Illustration : <titre> » (jamais la description anglaise brute).
+ */
+export function avecAltFrancais(hero: SelectedHero, input: SelectHeroImageInput): SelectedHero {
+  const titre = (input.titre ?? "").trim() || (input.primaryKeyword ?? "").trim() || "article";
+  return { ...hero, alt: altImagePourLocale(hero.alt, titre, "fr") };
 }
 
 async function choisirHero(input: SelectHeroImageInput): Promise<SelectedHero | null> {

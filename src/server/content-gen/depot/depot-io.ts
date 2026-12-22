@@ -112,6 +112,7 @@ export function creerPortsDepot(): PortsDepot {
           jobId: job.id,
           contentType,
           primaryKeyword: motCle,
+          ...(titre ? { titre } : {}),
         });
         if (!hero) return null;
         // Lot 10D : alt descriptif en français ; repli sur l'alt du fournisseur, jamais bloquant.
