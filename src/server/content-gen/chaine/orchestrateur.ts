@@ -606,9 +606,11 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     jet.controles.add(controle);
     marquerFond(defauts, controle);
     for (const c of defauts) {
-      if (!jet.defauts.some((d) => d.section === c.section && d.probleme === c.probleme)) {
-        jet.defauts.push(c);
-      }
+      const existant = jet.defauts.find(
+        (d) => d.section === c.section && d.probleme === c.probleme,
+      );
+      if (existant === undefined) jet.defauts.push(c);
+      else if (FOND_DE_DEMANDEUR.has(c)) FOND_DE_DEMANDEUR.add(existant);
     }
   };
 
@@ -881,6 +883,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           for (const j of jets) {
             if (
               j !== courant &&
+              !j.defauts.some(correctionDeFond) &&
               j.controles.size === courant.controles.size &&
               [...j.controles].every((k) => courant.controles.has(k)) &&
               scoreDefauts(j.defauts) < scoreDefauts(gardee.defauts)

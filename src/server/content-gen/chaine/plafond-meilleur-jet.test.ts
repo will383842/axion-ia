@@ -247,4 +247,50 @@ describe("C48 : plafond de réécritures, meilleur jet et refus motivés", () =>
     expect(r.issue).toBe("a_relire");
     expect(deposes).toHaveLength(1);
   });
+  it("un jet antérieur noté par les mêmes contrôles avec strictement moins de défauts remplace le jet en cours", async () => {
+    const jet1 = { ...article, directAnswer: "jet 1" };
+    const jet2 = { ...article, directAnswer: "jet 2" };
+    const forme2 = {
+      section: 1,
+      probleme: "h1_longueur",
+      attendu: "Raccourcir le titre",
+    };
+    vi.mocked(redigerArticle).mockResolvedValue({
+      verdict: "redige",
+      article: jet1,
+      problemes: [],
+    } as never);
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article: jet2,
+      problemes: [],
+    } as never);
+    vi.mocked(verifierFaits)
+      .mockResolvedValueOnce(verif([formeV]))
+      .mockResolvedValue(verif([formeV, forme2]));
+    const { p, deposes } = ports(async () => porteOk);
+    const r = await lancerContenu(besoin, p);
+    expect(r.issue).toBe("a_relire");
+    expect(deposes).toHaveLength(1);
+    expect(deposes[0]).toMatchObject({
+      article: expect.objectContaining({ directAnswer: "jet 1" }),
+    });
+  });
+
+  it("enregistrerRefus qui rejette avec une annulation de job : le job échoue, pas de dépôt", async () => {
+    vi.mocked(reecrireSections).mockResolvedValue(avecProblemes([]));
+    vi.mocked(verifierFaits).mockResolvedValue(verif([formeV]));
+    const { p, deposes } = ports(async () => porteOk);
+    p.enregistrerRefus = async () => {
+      const e = new Error("job annulé");
+      e.name = "JobAnnuleError";
+      throw e;
+    };
+    await expect(lancerContenu(besoin, p)).rejects.toSatisfy(
+      (e: unknown) =>
+        (e as { name?: string; origine?: { name?: string } }).name === "JobAnnuleError" ||
+        (e as { origine?: { name?: string } }).origine?.name === "JobAnnuleError",
+    );
+    expect(deposes).toHaveLength(0);
+  });
 });
