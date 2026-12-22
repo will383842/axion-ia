@@ -10,9 +10,9 @@ import { PrismaClient } from "../../prisma/generated/client/index.js";
 import {
   effacerFiche,
   exigerBaseLocale,
+  exigerConfirmation,
   ipDeDocumentation,
   jetonNeuf,
-  noterConfirmation,
   semerFichePubliee,
   type FichePubliee,
 } from "./fixtures/equipe-jeton";
@@ -92,7 +92,7 @@ test.describe("retrait d'une page de collaborateur par lien personnel", () => {
   test("toute la page : ouvrir ne retire rien, confirmer retire partout, le lien ne sert plus", async ({
     page,
     request,
-  }, testInfo) => {
+  }) => {
     const f = await publier();
     await pageEnLigne(request, f.slug);
 
@@ -101,7 +101,7 @@ test.describe("retrait d'une page de collaborateur par lien personnel", () => {
     expect((await lire(f.id)).status, "ouvrir le lien ne doit rien retirer").toBe("publie");
 
     await retirer(page, /Toute ma page web/);
-    await noterConfirmation(page, testInfo, "Votre page web est retirée du site.");
+    await exigerConfirmation(page, "Votre page web est retirée du site.");
     expect(await lire(f.id)).toMatchObject({
       status: "retire",
       withdrawnBy: "personne",

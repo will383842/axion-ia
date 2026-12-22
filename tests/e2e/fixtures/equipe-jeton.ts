@@ -6,7 +6,7 @@
  */
 import { randomBytes, randomUUID } from "node:crypto";
 
-import type { Page, TestInfo } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import type { PrismaClient } from "../../../prisma/generated/client/index.js";
 import { hacherJetonEquipe } from "../../../src/lib/equipe/jeton-pur";
@@ -122,27 +122,16 @@ export async function semerFichePubliee(
 }
 
 /**
- * ÉCART CONSTATÉ (22/12/2026), noté et non corrigé ici : l'action consomme le jeton puis invalide le cache, Next
- * redessine la page avec un jeton mort, et « Ce lien n'est plus valable » REMPLACE la confirmation. L'effet en
- * base est bon (chaque test l'exige) ; seul le message manque. On l'écrit en annotation du rapport plutôt que
- * d'exiger le message fautif : le jour où la confirmation revient, l'annotation disparaît et rien ne rougit.
+ * La personne lit la confirmation, et elle y RESTE : l'action consomme le jeton puis Next redessine la page, ce
+ * qui remplaçait autrefois la confirmation par « Ce lien n'est plus valable » (COR-AU11).
  */
-export async function noterConfirmation(
-  page: Page,
-  testInfo: TestInfo,
-  confirmation: string,
-): Promise<void> {
-  const issue = page
-    .getByRole("status")
-    .filter({ hasText: confirmation })
-    .or(page.getByRole("heading", { name: "Ce lien n'est plus valable." }));
-  await issue.first().waitFor({ state: "visible", timeout: 30_000 });
-  if ((await page.getByRole("status").filter({ hasText: confirmation }).count()) === 0) {
-    testInfo.annotations.push({
-      type: "écart",
-      description: `« ${confirmation} » n'est pas montré : la page dit « Ce lien n'est plus valable. »`,
-    });
-  }
+export async function exigerConfirmation(page: Page, confirmation: string): Promise<void> {
+  const message = page.getByRole("status").filter({ hasText: confirmation });
+  await expect(message).toBeVisible({ timeout: 30_000 });
+  // Le second rendu arrive avec la réponse de l'action : deux secondes suffisent à le voir remplacer le message.
+  await page.waitForTimeout(2_000);
+  await expect(message).toBeVisible();
+  await expect(page.getByText("Ce lien n'est plus valable")).toHaveCount(0);
 }
 
 /** Retire une fiche fictive et son journal (réponses et invitations liées partent en cascade). */

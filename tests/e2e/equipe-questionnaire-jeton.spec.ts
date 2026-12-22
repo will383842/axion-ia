@@ -11,10 +11,10 @@ import {
   PRESENTATION_FICTIVE,
   effacerFiche,
   exigerBaseLocale,
+  exigerConfirmation,
   ipDeDocumentation,
   jetonNeuf,
   lettres,
-  noterConfirmation,
   semerInvitation,
 } from "./fixtures/equipe-jeton";
 
@@ -66,7 +66,7 @@ test.describe("questionnaire d'un collaborateur par lien personnel", () => {
   test("envoi complet : la fiche attend la relecture, rien n'est en ligne, le lien ne sert qu'une fois", async ({
     page,
     request,
-  }, testInfo) => {
+  }) => {
     const { id, jeton } = await inviter();
     const prenom = `E${lettres()}`;
     await page.goto(adresse(jeton), { waitUntil: "domcontentloaded" });
@@ -80,11 +80,7 @@ test.describe("questionnaire d'un collaborateur par lien personnel", () => {
     await remplir(page, prenom);
     await page.locator('[name="consent_publication"]').check();
     await envoyer(page);
-    await noterConfirmation(
-      page,
-      testInfo,
-      "Merci, votre fiche sera relue avant sa mise en ligne.",
-    );
+    await exigerConfirmation(page, "Merci, votre fiche sera relue avant sa mise en ligne.");
 
     const reponse = await prisma.teamQuestionnaireSubmission.findFirstOrThrow({
       where: { inviteId: id },
