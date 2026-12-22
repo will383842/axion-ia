@@ -14,7 +14,7 @@ export const DESCRIPTION_META =
 
 export const H1_APRES = "Où en est votre entreprise avec l’";
 export const H1_ACCENT = "IA";
-export const APPUI = "15 questions. Un score sur 100.";
+export const APPUI = "15 questions. Un score de 0 à 100.";
 export const EN_BREF =
   "Le Score IA TPE-PME est un questionnaire gratuit de 15 questions qui situe la maturité d’une entreprise face à l’IA, de zéro à cent, selon sept critères. Il se calcule dans votre navigateur, sans e-mail ni compte.";
 export const PUCES = ["Sans e-mail", "Calculé chez vous", "Gratuit"] as const;

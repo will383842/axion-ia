@@ -176,6 +176,10 @@ describe("interrupteur", () => {
       "memo-isere",
       "visibilite-entreprise",
       "confirmation-newsletter",
+      // Lot 7 :
+      "diagnostic",
+      "questionnaire-barometre",
+      "simulateur-tunnel",
     ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");

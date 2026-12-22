@@ -44,7 +44,7 @@ export const REFONTE = {
     "ai-act": "nouvelle",
     "guide-ia": "nouvelle",
     simulateur: "nouvelle",
-    "simulateur-tunnel": "ancienne",
+    "simulateur-tunnel": "nouvelle",
     secteurs: "nouvelle",
     secteur: "nouvelle",
     "secteur-activite": "ancienne",
@@ -118,13 +118,13 @@ export const REFONTE = {
     "espace-formateur": "ancienne",
     "porte-apporteur": "ancienne",
     // Formulaires et pages isolées (B2, toutes éteintes) :
-    diagnostic: "ancienne",
+    diagnostic: "nouvelle",
     "demande-devis": "nouvelle",
     podcast: "nouvelle",
     "memo-isere": "nouvelle",
     "visibilite-entreprise": "nouvelle",
     "confirmation-newsletter": "nouvelle",
-    "questionnaire-barometre": "ancienne",
+    "questionnaire-barometre": "nouvelle",
     // Espaces connectés et données personnelles (B4, toutes éteintes ; pages privées, noindex) :
     // Allumage des pages à jeton ou à données personnelles (PR dédiée, noindex et contrôles de jeton inchangés) :
     //   espace-ressources, verifier-attestation, questionnaire-client, desabonnement, mes-donnees,
