@@ -73,7 +73,7 @@ export async function prendreEnChargeAction(_prev: EtatAction, fd: FormData): Pr
         tags: { action: "prise-en-charge-societe-journal" },
       });
     }
-    return { etat: "ok", message: "Entreprise prise en charge par Axion IA pour 60 jours." };
+    return { etat: "ok", message: "Entreprise prise en charge par Axion-IA.com pour 60 jours." };
   } catch (err) {
     if (err instanceof ConflitSerialisationError)
       return { etat: "erreur", message: MESSAGE_CONFLIT_SERIALISATION };
