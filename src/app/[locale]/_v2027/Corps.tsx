@@ -125,13 +125,22 @@ export async function CorpsAccueil2027() {
     <CadrePage2027 cle="accueil">
       <FeuillePage2027 cle="accueil" />
       <SpriteAccueil />
-      {/* 1. Premier écran : le gain en gros, la maison en coupe, un bouton. L'étiquette de prix chevauche le visuel. */}
+      {/* 1. Premier écran : le public en surtitre, le gain en gros, l'entreprise en coupe, un bouton. L'étiquette de prix chevauche le visuel. */}
       <section className="hx" aria-labelledby="hero-heading">
         <div className="in hx-g">
           <div className="hx-tx">
-            <p className="chip">
-              Entreprises&nbsp;<i>·</i> associations&nbsp;<i>·</i> collectivités&nbsp;<i>·</i>{" "}
-              administrations
+            {/* Surtitre du héros (Williams, 22/12) : le public, mot pour mot. Deux groupes insécables, un par ligne
+                (jamais un mot seul) ; le point qui les joint reste dans le texte, hors écran. */}
+            <p className="hx-sur">
+              <span className="hx-sur-t">
+                <span className="hx-sur-l">
+                  Entreprises <i>·</i> associations
+                </span>{" "}
+                <i className="hx-sur-j">·</i>{" "}
+                <span className="hx-sur-l">
+                  collectivités <i>·</i> administrations
+                </span>
+              </span>
             </p>
             <h1 className="h1 hx-h1" id="hero-heading">
               <span className="hx-gain">
