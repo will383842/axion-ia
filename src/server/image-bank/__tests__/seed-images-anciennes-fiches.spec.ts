@@ -388,17 +388,18 @@ describe("anciens-textes : aucune empreinte perdue", () => {
       Object.entries(champs).flatMap(([c, es]) => es.map((e) => `${slug} · ${c} · ${e}`)),
     );
 
-  it("au moins 286 fiches et 5 432 empreintes, toutes distinctes", () => {
+  it("au moins 286 fiches et 5 404 empreintes, toutes distinctes", () => {
     // Plancher et non compte exact : la liste ne fait que grandir, à chaque texte changé.
     // Une empreinte perdue ferait passer un ancien texte du dépôt pour une retouche.
     const anciens = JSON.parse(readFileSync(join(RACINE, FICHIER), "utf8"));
     expect(Object.keys(anciens).length).toBeGreaterThanOrEqual(286);
-    expect(paires(anciens).length).toBeGreaterThanOrEqual(5432);
+    // 5 432 moins les 28 empreintes « FAQ vide », retirées exprès (IMAGES-65, défaut 2).
+    expect(paires(anciens).length).toBeGreaterThanOrEqual(5404);
     expect(new Set(paires(anciens)).size).toBe(paires(anciens).length);
   });
 
   /** Relance le vrai script sur une copie des fichiers qu'il lit. */
-  function relancer(sans?: string) {
+  function relancer(sans?: string, preparer?: (racine: string) => void) {
     const racine = mkdtempSync(join(tmpdir(), "anciens-textes-"));
     try {
       const fichiers = [
@@ -416,6 +417,7 @@ describe("anciens-textes : aucune empreinte perdue", () => {
         mkdirSync(dirname(join(racine, f)), { recursive: true });
         copyFileSync(join(RACINE, f), join(racine, f));
       }
+      preparer?.(racine);
       execFileSync(process.execPath, [join(racine, "scripts/image-bank/anciens-textes.cjs")], {
         stdio: "pipe",
       });
@@ -431,6 +433,22 @@ describe("anciens-textes : aucune empreinte perdue", () => {
     const facultatif = seed.LOTS_SUPPLEMENTAIRES.find((l) => l.facultatif)!;
     const sans = relancer(`docs/image-bank/${facultatif.dossier}/fiches.json`);
     expect(paires(sans).sort()).toEqual(avant);
+  });
+
+  it.each([
+    ["absent", undefined],
+    ["null", null],
+    ["liste vide", []],
+    ["texte vide", ""],
+  ])("un champ %s n'est pas enregistré comme ancien texte", (_nom, valeur) => {
+    const avant = paires(seed.lireAnciensTextes()).sort();
+    const apres = relancer(undefined, (racine) => {
+      const f = join(racine, "docs/image-bank/banque-2026-12/fiches.json");
+      const fiches = JSON.parse(readFileSync(f, "utf8")) as Entree[];
+      for (const e of fiches) e.fiche.faq = valeur;
+      writeFileSync(f, JSON.stringify(fiches));
+    });
+    expect(paires(apres).sort()).toEqual(avant);
   });
 
   it("une source obligatoire absente fait échouer le script au lieu d'être ignorée", () => {

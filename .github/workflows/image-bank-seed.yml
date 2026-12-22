@@ -14,6 +14,13 @@ name: Image Bank · Seed + Enrich (SEO/AEO/GEO)
 # 2e passage n'écrit rien. Les deux portées qui modifient des lignes publient d'abord les
 # valeurs d'avant en artefact.
 #
+# Retour arrière de « maj-textes-lots » : portée maj-textes-lots + `retablir_run` = numéro du run
+# qui a écrit (il porte l'artefact « sauvegarde-maj-textes-lots », gardé 90 jours). À blanc par
+# défaut, comme le reste ; dry_run=false pour écrire. Un texte retouché depuis n'est pas touché.
+#   gh workflow run image-bank-seed.yml -f portee=maj-textes-lots -f retablir_run=<numéro>
+#   … puis, une fois l'essai lu : la même commande avec -f dry_run=false
+# Il remet les textes, pas les anciennes dates (`updatedAt`).
+#
 # Déclenchement : à la main seulement (GitHub Actions → Run workflow).
 # L'import automatique des nouvelles images vit dans image-bank-import-auto.yml, lancé par
 # deploy-coolify.yml. Ne pas remettre de `workflow_run` ici : l'ancien n'est jamais parti (le
@@ -40,6 +47,11 @@ on:
         default: "nouvelles-seulement"
         type: choice
         options: ["nouvelles-seulement", "toutes", "maj-textes-lots", "corriger-dimensions"]
+      retablir_run:
+        description: "Retour arrière des textes : numéro du run maj-textes-lots qui a écrit (avec la portée maj-textes-lots ; à blanc sauf dry_run=false). Vide = pas de retour arrière."
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -126,6 +138,24 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+
+      # ── Retour arrière : tout contrôler avant de toucher au serveur ───────────
+      # Les saisies passent par `env`, jamais dans le texte du script. Le run source doit être
+      # un run manuel de CE workflow, sur main, lancé par le propriétaire du dépôt.
+
+      - name: Retour arrière · contrôler la demande et prendre la sauvegarde
+        if: inputs.retablir_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PORTEE: ${{ inputs.portee }}
+          RUN: ${{ inputs.retablir_run }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[1-9][0-9]{0,18}$ ]] || { echo "::error::retablir_run doit être un numéro de run."; exit 1; }
+          [ "$PORTEE" = "maj-textes-lots" ] || { echo "::error::Le retour arrière exige la portée maj-textes-lots."; exit 1; }
+          node scripts/image-bank/reecriture/origine.mjs --run "$RUN" --workflow image-bank-seed.yml
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n sauvegarde-maj-textes-lots -D retour-arriere
+          [ -s retour-arriere/sauvegarde-maj-textes-lots.json ] || { echo "::error::Sauvegarde vide ou absente."; exit 1; }
 
       # ── SSH ──────────────────────────────────────────────────────────────────
 
@@ -283,7 +313,7 @@ jobs:
       # fichier JSON, sorti du conteneur et publié en artefact AVANT toute écriture en base.
       # Si cette étape échoue, l'étape d'écriture ne part pas.
       - name: Sauvegarde des valeurs d'avant (maj-textes-lots)
-        if: inputs.portee == 'maj-textes-lots' && inputs.dry_run != 'true'
+        if: inputs.portee == 'maj-textes-lots' && inputs.dry_run != 'true' && inputs.retablir_run == ''
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
         run: |
@@ -299,7 +329,7 @@ jobs:
           echo "✓ valeurs d'avant sauvegardées"
 
       - name: Publier la sauvegarde (artefact)
-        if: inputs.portee == 'maj-textes-lots' && inputs.dry_run != 'true'
+        if: inputs.portee == 'maj-textes-lots' && inputs.dry_run != 'true' && inputs.retablir_run == ''
         uses: actions/upload-artifact@v7
         with:
           name: sauvegarde-maj-textes-lots
@@ -308,7 +338,7 @@ jobs:
           retention-days: 90
 
       - name: Exécuter le semis (ou son essai à blanc)
-        if: inputs.portee != 'corriger-dimensions'
+        if: inputs.portee != 'corriger-dimensions' && inputs.retablir_run == ''
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
           # Déclenchement automatique (aucune saisie) : la portée la plus sûre.
@@ -320,8 +350,34 @@ jobs:
           echo "── Semis, portée $PORTEE $A_BLANC ──"
           ssh -o BatchMode=yes root@178.105.55.15 \
             "docker exec '$CONTAINER' sh -c \
-            'node /tmp/seed-images.cjs --portee=$PORTEE $A_BLANC 2>&1'" 2>&1
+            'node /tmp/seed-images.cjs --portee=$PORTEE $A_BLANC 2>&1'" 2>&1 \
+            | tee "$RUNNER_TEMP/journal-semis.txt"
           echo "── Semis terminé ──"
+
+      - name: Retour arrière · rétablir les textes (ou son essai à blanc)
+        if: inputs.retablir_run != ''
+        env:
+          CONTAINER: ${{ steps.container.outputs.name }}
+          # Seul « false » écrit : toute autre valeur reste un essai à blanc.
+          A_BLANC: ${{ inputs.dry_run != 'false' && '--a-blanc' || '' }}
+          FICHIER: retablir-textes-${{ github.run_id }}-${{ github.run_attempt }}.json
+        run: |
+          set -euo pipefail
+          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+            retour-arriere/sauvegarde-maj-textes-lots.json \
+            "root@178.105.55.15:/tmp/$FICHIER"
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker cp /tmp/$FICHIER '$CONTAINER':/tmp/$FICHIER && rm -f /tmp/$FICHIER"
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker exec '$CONTAINER' node /tmp/seed-images.cjs --portee=maj-textes-lots --retablir=/tmp/$FICHIER $A_BLANC" 2>&1 \
+            | tee "$RUNNER_TEMP/journal-semis.txt"
+
+      # Une fiche sautée (retouchée, cachée, absente) se voit sans lire le journal, et ne fait
+      # pas échouer le run.
+      - name: Fiches sautées · avertissements et résumé
+        if: always() && inputs.portee == 'maj-textes-lots'
+        continue-on-error: true
+        run: node scripts/image-bank/resumer-sautees.mjs "$RUNNER_TEMP/journal-semis.txt"
 
       # ── Portée « corriger-dimensions » ────────────────────────────────────────
       # Essai (toujours), puis valeurs d'avant publiées en artefact, puis écriture. Si la
