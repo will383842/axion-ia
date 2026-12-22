@@ -30,7 +30,7 @@ export const SEUILS_GEO = Object.freeze({
   partSectionsAvecReponse: 0.8,
 });
 
-// Reprise de la mesure du rédacteur (chaine/roles/redacteur.ts, ouverture non autonome).
+// Reprise de la mesure du rédacteur (rôle rédacteur de la chaîne, ouverture non autonome).
 const PRONOMS_DE_REPRISE = /^(elle|elles|cela|ce dernier|celle-ci|celui-ci|ces derniers|ils)\b/i;
 const IL_PERMIS = /^il\s+(faut|existe|y a|est|s'agit|suffit|reste)\b/i;
 
