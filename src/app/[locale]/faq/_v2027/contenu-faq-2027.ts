@@ -913,7 +913,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       "Cartographie des processus, puis scoring ROI et complexité de chaque opportunité",
       "Deux niveaux : audit ciblé (un service), audit stratégique (plusieurs services)",
       "Livrable écrit, plus une restitution",
-      "Chaque recommandation cadrée RGPD et vérifiée au regard de l’AI Act 2026",
+      "Chaque recommandation cadrée RGPD : où sont les données, qui y accède",
     ],
     chiffres: [
       {
@@ -1393,7 +1393,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Que se passe-t-il après la mise en place de l’IA\u202f?",
     reponse: [
       "Une fois la mise en place livrée, le code, les workflows et la documentation sont à vous. La livraison a lieu à la mise en production.",
-      "Rien n’est imposé ensuite. Le code, les workflows et la documentation vous sont livrés, tout continue de tourner sans nous. Un contrat de maintenance optionnel existe sur devis, pour ceux qui le souhaitent. Un besoin nouveau est chiffré comme une mission complémentaire — pas absorbé dans un contrat flou.",
+      "Rien n’est imposé ensuite. Le code, les workflows et la documentation vous sont livrés, tout continue de tourner sans nous. Un contrat de maintenance optionnel existe sur devis, pour ceux qui le souhaitent. Un besoin nouveau est chiffré comme une mission complémentaire, sur devis, après un échange.",
     ],
     points: [
       "Livraison à la mise en production : le code et la documentation sont à vous",
@@ -1403,13 +1403,13 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     chiffres: [
       {
         valeur: "0",
-        legende: "contrat récurrent obligatoire",
+        legende: "engagement de durée imposé",
       },
     ],
     etapes: [],
     nuances: [
       {
-        titre: "Ce n’est pas un contrat récurrent déguisé",
+        titre: "La maintenance reste un choix",
         detail:
           "Le contrat de maintenance est optionnel et se souscrit sur devis. Si vous ne le prenez pas, rien ne s’arrête : la solution vous appartient et continue de fonctionner.",
       },
@@ -3916,12 +3916,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "C’est la conception et le déploiement d’une solution IA calée sur vos processus, et non sur ceux d’un logiciel du marché : automatisation d’un workflow, agent métier, traitement documentaire, assistant interne, intégration à vos outils existants. Contrairement à un outil générique, elle épouse votre façon de travailler et vos contraintes de sécurité et de RGPD.",
       "Le déroulé est toujours le même : cadrage technique et ateliers métier, développement par sprints courts avec des démos régulières, recette puis mise en production dans vos outils, enfin la livraison. Pas d’effet tunnel : vous voyez la solution prendre forme à chaque sprint.",
-      "À la fin, le code et la documentation vous sont livrés, et vos équipes sont formées pour rester autonomes. Aucun contrat récurrent n’est imposé et la maintenance reste optionnelle.",
+      "À la fin, le code et la documentation vous sont livrés, et vos équipes sont formées pour rester autonomes. La maintenance reste optionnelle, sur devis, après un échange.",
     ],
     points: [
       "Une solution calée sur vos processus, pas un outil générique adapté",
       "Sprints courts, démos régulières, validation métier à chaque étape",
-      "Code et documentation livrés, équipes formées, aucun contrat récurrent imposé",
+      "Code et documentation livrés, équipes formées, maintenance optionnelle sur devis",
     ],
     chiffres: [
       {

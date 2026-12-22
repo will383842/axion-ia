@@ -10,6 +10,7 @@ const d = vi.hoisted(() => ({
   verifier: vi.fn(),
   verifierDemandes: vi.fn(),
   reprise: vi.fn(),
+  rappelsOffre: vi.fn(),
   resume: vi.fn(async (..._a: unknown[]) => ({ statut: "hors_fenetre" })),
 }));
 
@@ -59,6 +60,9 @@ vi.mock("@/server/equipe/demandes/garde", () => ({
 vi.mock("@/server/equipe/demandes/reprise", () => ({
   passerRepriseDemandes: (...a: unknown[]) => d.reprise(...a),
 }));
+vi.mock("@/server/equipe/demandes/rappel-offre-appel", () => ({
+  passerRappelsOffreAppel: (...a: unknown[]) => d.rappelsOffre(...a),
+}));
 vi.mock("@/server/equipe/demandes/resume-du-jour", () => ({
   passerResumeDuJour: (...a: unknown[]) => d.resume(...a),
 }));
@@ -82,6 +86,7 @@ beforeEach(() => {
   for (const f of Object.values(d)) if (f !== d.ctor) f.mockReset();
   d.verifier.mockResolvedValue([]);
   d.verifierDemandes.mockResolvedValue(false);
+  d.rappelsOffre.mockResolvedValue({ mis: 0, echecs: [] });
 });
 
 describe("horodatage du dernier passage réussi", () => {
@@ -141,6 +146,29 @@ describe("passage des demandes : horodatage « demandes-reprise »", () => {
     ).catch(() => undefined);
     expect(d.reprise).toHaveBeenCalledTimes(1);
     expect(d.noter).not.toHaveBeenCalled();
+  });
+});
+
+describe("passage des demandes : rappels avant la fin de l'offre", () => {
+  const passage = () => proc()({ name: "demandes-reprise", data: { type: "demandes-reprise" } });
+  beforeEach(() => {
+    d.reprise.mockResolvedValue({ reprises: 0 });
+  });
+
+  it("appelé une fois par passage, avec l'heure du passage ; pas par les autres passages", async () => {
+    await passage();
+    expect(d.rappelsOffre).toHaveBeenCalledTimes(1);
+    expect(d.rappelsOffre.mock.calls[0]![0]).toBeInstanceOf(Date);
+    await proc()({ name: "invitation-auto", data: { type: "invitation-auto" } });
+    expect(d.rappelsOffre).toHaveBeenCalledTimes(1);
+  });
+
+  it("une panne des rappels n'arrête pas le passage", async () => {
+    d.rappelsOffre.mockRejectedValueOnce(new Error("base"));
+    await expect(passage()).resolves.toBeUndefined();
+    expect(d.rappelsOffre).toHaveBeenCalledTimes(1);
+    expect(d.reprise).toHaveBeenCalledTimes(1);
+    expect(d.noter).toHaveBeenCalledTimes(1);
   });
 });
 
