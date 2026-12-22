@@ -53,7 +53,7 @@ const HEROS: Record<string, HerosRubrique> = {
     },
     appui: "Former sur vos vrais dossiers, pas seulement des diapositives.",
     reperes: [
-      { titre: "Plus d’activité, même équipe", texte: "Du temps rendu à chaque poste." },
+      { titre: "Plus d’activité, à effectif égal", texte: "Du temps rendu à chaque poste." },
       { titre: "Les dossiers de chacun", texte: "Ceux de tous les jours." },
       { titre: "L’IA, avec les bons réflexes", texte: "Demander, vérifier, s’en passer." },
     ],
