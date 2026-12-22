@@ -66,12 +66,20 @@ export async function axeSansErreur(page: Page): Promise<void> {
             (sel) => {
               const e = document.querySelector(sel);
               if (!e) return "";
+              // Comme axe : le nœud est amené à l'écran avant la lecture de ce qui l'empile.
+              const avant = window.scrollY;
+              e.scrollIntoView({ block: "center" });
               const r = e.getBoundingClientRect();
-              return document
+              const pile = document
                 .elementsFromPoint(r.x + r.width / 2, r.y + r.height / 2)
-                .slice(0, 3)
-                .map((x) => `${x.tagName.toLowerCase()}.${String(x.className).slice(0, 30)}`)
+                .slice(0, 4)
+                .map((x) => {
+                  const f = getComputedStyle(x);
+                  return `${x.tagName.toLowerCase()}.${String(x.className).slice(0, 30)}(${f.position},${f.backgroundColor})`;
+                })
                 .join(" > ");
+              window.scrollTo(0, avant);
+              return pile;
             },
             String(n.target[n.target.length - 1]),
           )
