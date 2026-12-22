@@ -12,6 +12,7 @@ import { CadrePage2027 } from "../socle/CadrePage2027";
 import { FeuillePage2027 } from "../socle/FeuillePages2027";
 import { FilAriane } from "../socle/FilAriane";
 import { Titre } from "../socle/Titre";
+import { SceneUsage, type NomSceneUsage } from "../usage/ScenesUsage";
 import type { TexteAccent } from "../socle/texte";
 
 export function PageDonnees2027({ cle, children }: { cle: PageRefonte; children: ReactNode }) {
@@ -19,6 +20,7 @@ export function PageDonnees2027({ cle, children }: { cle: PageRefonte; children:
     <CadrePage2027 cle={cle}>
       <FeuillePage2027 cle="legal" />
       <FeuillePage2027 cle="donnees-privees" />
+      <FeuillePage2027 cle="donnees-scenes" />
       <div id="contenu" className="x-pg">
         {children}
       </div>
@@ -72,7 +74,10 @@ export function HeroDonnees2027({
   introTel,
   chiffres,
   actions,
+  scene,
 }: {
+  /** Illustration propre à la page ; sans elle, le bouclier commun. */
+  scene?: NomSceneUsage;
   nomPage: string;
   chemin: string;
   chip: string;
@@ -111,9 +116,7 @@ export function HeroDonnees2027({
           ) : null}
           {actions ? <div className="l-act">{actions}</div> : null}
         </div>
-        <div className="l-vis">
-          <Bouclier />
-        </div>
+        <div className="l-vis">{scene ? <SceneUsage nom={scene} /> : <Bouclier />}</div>
       </div>
     </section>
   );

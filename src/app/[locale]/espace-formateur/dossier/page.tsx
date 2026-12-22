@@ -58,6 +58,21 @@ export default async function MonDossierPage({
       : null;
   // V1-A-10 — signé avec un numéro « en cours » : F21 renvoie ici pour le transmettre.
   const ndaAttendu = !session.lectureSeule && (await numeroDeclarationAttendu(session.trainerId));
+  // Refonte 2027 : vue « classeur » derrière la clé « espace-formateur » (mêmes données, mêmes formulaires).
+  if (nouvelle) {
+    const { Dossier2027 } = await import("./_v2027/Dossier");
+    return (
+      <CoquilleFormateur section="dossier">
+        <Dossier2027
+          vue={vue}
+          changement={changement}
+          ndaAttendu={ndaAttendu}
+          lectureSeule={session.lectureSeule}
+          issue={messageDuCode((await searchParams).issue)}
+        />
+      </CoquilleFormateur>
+    );
+  }
   if (vue === null && changement === null && !ndaAttendu) {
     return (
       <CoquilleFormateur section="dossier">

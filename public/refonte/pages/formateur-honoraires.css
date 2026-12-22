@@ -1,0 +1,296 @@
+/*
+ * Espace formateur v2027, « Mes honoraires » / « Ma rémunération ». Idée visuelle : LE REÇU (ticket de papier à bord
+ * dentelé, posé de travers sur un fond mocha) puis la frise des mois. Fichier STATIQUE ; règles sous `.p27 .fh`.
+ * Aucun hex, aucun rgb : jetons de globals.css. Les montants sont en chiffres tabulaires.
+ */
+.p27 .fh-hero {
+  display: grid;
+  gap: 20px;
+}
+.p27 .fh-hero-t {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+.p27 .fh .fv-h1 {
+  font-size: clamp(2.375rem, 1.3rem + 4.6vw, 4.25rem);
+}
+.p27 .fh-phrase {
+  max-width: 34ch;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .fh .fh-btn {
+  width: 100%;
+}
+/* Le reçu : papier blanc, bord du bas dentelé, sur un socle mocha. */
+.p27 .fh-recu {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  margin: 0 6px 14px;
+  padding: 18px 20px 26px;
+  border-radius: 18px 18px 0 0;
+  background: var(--color-paper);
+  box-shadow:
+    0 0 0 1px var(--color-sand-deep),
+    0 26px 0 -12px var(--color-mocha),
+    0 22px 34px -22px var(--color-mocha);
+}
+.p27 .fh-recu-dents {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 10px;
+  background:
+    linear-gradient(135deg, var(--color-paper) 25%, transparent 25%) 0 0 / 14px 10px,
+    linear-gradient(225deg, var(--color-paper) 25%, transparent 25%) 0 0 / 14px 10px;
+}
+.p27 .fh-recu-entete {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed var(--color-border-strong);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  color: var(--color-fg-soft);
+}
+.p27 .fh-recu-entete .fv-pic {
+  width: 20px;
+  height: 20px;
+  color: var(--color-terracotta);
+}
+.p27 .fh-recu-mois {
+  margin-top: 8px;
+  font-size: 1.125rem;
+  font-weight: 800;
+  text-transform: capitalize;
+}
+.p27 .fh-recu-montant {
+  font: 800 clamp(2.5rem, 1.4rem + 6vw, 4.75rem) / 1 var(--font-sans);
+  letter-spacing: -0.05em;
+  color: var(--color-terracotta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.p27 .fh-recu-detail {
+  font-weight: 700;
+  color: var(--color-fg-soft);
+}
+.p27 .fh-recu-vide {
+  padding: 12px 0 4px;
+  font: 800 1.5rem / 1.15 var(--font-sans);
+  letter-spacing: -0.03em;
+}
+
+/* Bloc du salarié */
+.p27 .fh-paie {
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--color-terracotta-soft);
+}
+.p27 .fh-chiffre {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.p27 .fh-reserve {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--color-paper);
+  font-weight: 700;
+}
+.p27 .fh-reserve .fv-pic {
+  color: var(--color-terracotta-deep);
+}
+
+/* La frise des mois */
+.p27 .fh .fh-releves-t {
+  margin-bottom: 16px;
+}
+.p27 .fh .fh-frise {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  padding-left: 34px;
+}
+.p27 .fh .fh-frise::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--color-sand-deep);
+}
+.p27 .fh-releve {
+  position: relative;
+  scroll-margin-top: 96px;
+}
+.p27 .fh-point {
+  position: absolute;
+  left: -34px;
+  top: 16px;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: var(--color-paper);
+  box-shadow:
+    inset 0 0 0 3px var(--color-terracotta),
+    0 0 0 4px var(--color-bg);
+}
+.p27 .fh-point--fait {
+  background: var(--color-mocha);
+  box-shadow: 0 0 0 4px var(--color-bg);
+  color: var(--color-mocha-fg);
+}
+.p27 .fh-point--attente,
+.p27 .fh-point--arret {
+  box-shadow:
+    inset 0 0 0 3px var(--color-border-strong),
+    0 0 0 4px var(--color-bg);
+}
+.p27 .fh-point .fv-pic {
+  width: 16px;
+  height: 16px;
+  stroke-width: 3;
+}
+.p27 .fh-carte {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-sand-deep);
+}
+.p27 .fh-carte-haut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+.p27 .fh .fh-mois {
+  margin: 0 0 6px;
+  font: 800 1.25rem / 1.1 var(--font-sans);
+  letter-spacing: -0.02em;
+  text-transform: capitalize;
+}
+.p27 .fh-montant {
+  font: 800 1.875rem / 1 var(--font-sans);
+  letter-spacing: -0.04em;
+  color: var(--color-terracotta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.p27 .fh-montant small {
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  color: var(--color-fg-soft);
+}
+.p27 .fh-ligne-ht {
+  padding-bottom: 8px;
+  border-bottom: 2px dotted var(--color-border-strong);
+  font-weight: 700;
+  color: var(--color-fg-soft);
+  font-variant-numeric: tabular-nums;
+}
+.p27 .fh-doux {
+  color: var(--color-fg-soft);
+}
+.p27 .fh-alerte {
+  padding: 10px 14px;
+  border-left: 5px solid var(--color-terracotta);
+  border-radius: 12px;
+  background: var(--color-sand);
+  font-weight: 700;
+}
+.p27 .fh-desaccord {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+.p27 .fh-form {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  width: 100%;
+}
+.p27 .fh-form label {
+  font-weight: 800;
+}
+.p27 .fh a.fh-pdf {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+  text-decoration: none;
+}
+.p27 .fh a.fh-pdf:hover {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+@media (min-width: 600px) {
+  .p27 .fh .fh-btn {
+    width: auto;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .fh-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: 56px;
+    min-height: 400px;
+  }
+  .p27 .fh-hero-t {
+    gap: 18px;
+  }
+  .p27 .fh-phrase {
+    font-size: 1.25rem;
+  }
+  .p27 .fh-recu {
+    max-width: 440px;
+    margin: 0 24px 24px auto;
+    padding: 28px 32px 40px;
+    rotate: 3deg;
+    width: 100%;
+  }
+  .p27 .fh .fh-frise {
+    padding-left: 52px;
+  }
+  .p27 .fh .fh-frise::before {
+    left: 18px;
+  }
+  .p27 .fh-point {
+    left: -48px;
+    top: 22px;
+  }
+  .p27 .fh-carte {
+    padding: 22px 28px;
+  }
+  .p27 .fh-montant {
+    font-size: 2.5rem;
+  }
+  .p27 .fh .fh-mois {
+    font-size: 1.5rem;
+  }
+}
