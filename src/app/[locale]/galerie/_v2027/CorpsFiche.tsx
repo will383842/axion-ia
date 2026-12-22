@@ -6,6 +6,8 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { Feuilles2027, FinNuit2027, Icone2027 } from "@/components/pages-2027/ressources/commun";
+import { FOUNDER_PERSON_ID } from "@/lib/brand";
+import { SITE_URL } from "@/lib/seo";
 import { dateLongue } from "@/app/[locale]/actualites/_v2027/commun";
 import { FIN_FICHE_2027 } from "./contenu-2027";
 import { GrilleImages2027, type ImageGalerie } from "./commun";
@@ -97,7 +99,8 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
                 Publié le <time dateTime={p.publieLe.toISOString()}>{dateLongue(p.publieLe)}</time>
               </span>
             ) : null}
-            {p.misAJourLe && p.misAJourLe.getTime() !== p.publieLe?.getTime() ? (
+            {p.misAJourLe &&
+            (!p.publieLe || dateLongue(p.misAJourLe) !== dateLongue(p.publieLe)) ? (
               <span>
                 Mis à jour le{" "}
                 <time dateTime={p.misAJourLe.toISOString()}>{dateLongue(p.misAJourLe)}</time>
@@ -242,7 +245,11 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
       {p.faq.length > 0 ? (
         <Section fond="sable" id="faq" etiquette="t-faq">
           <Titre niveau={2} texte={{ avant: "Questions ", accent: "fréquentes" }} id="t-faq" />
-          <Faq id="faq-image" questions={p.faq} />
+          <Faq
+            id="faq-image"
+            questions={p.faq}
+            auteurId={p.auteur.href ? FOUNDER_PERSON_ID : `${SITE_URL}/#organization`}
+          />
         </Section>
       ) : null}
 

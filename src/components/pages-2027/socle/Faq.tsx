@@ -17,6 +17,7 @@ export function Faq({
   jsonLd = true,
   premiereOuverte = false,
   autresApres,
+  auteurId,
 }: {
   id: string;
   questions: ReadonlyArray<QuestionFaq>;
@@ -28,6 +29,8 @@ export function Faq({
    * questions sont visibles, dans le HTML à toutes les largeurs (le FAQPage les porte toutes).
    */
   autresApres?: number;
+  /** `@id` de l'auteur du FAQPage : celui que la page signe. Par défaut, le fondateur (inchangé). */
+  auteurId?: string;
 }) {
   const coupe =
     autresApres !== undefined && autresApres < questions.length ? autresApres : questions.length;
@@ -55,7 +58,10 @@ export function Faq({
       {jsonLd ? (
         <JsonLd
           graphe={[
-            buildFaqJsonLd({ items: questions.map((x) => ({ question: x.q, answer: x.r })) }),
+            buildFaqJsonLd({
+              items: questions.map((x) => ({ question: x.q, answer: x.r })),
+              ...(auteurId ? { authorId: auteurId } : {}),
+            }),
           ]}
         />
       ) : null}
