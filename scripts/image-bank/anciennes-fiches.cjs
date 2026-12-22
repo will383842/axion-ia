@@ -4,9 +4,12 @@
  *
  *   node scripts/image-bank/anciennes-fiches.cjs    puis    node scripts/image-bank/anciens-textes.cjs
  *
- * Source unique des textes : `docs/image-bank/propositions-essai/fiches-validees.json`. À lancer
- * après chaque changement ; `tests/unit/seo/seed-images-anciennes-fiches.spec.ts` rougit sinon.
- * Exclus : les images cachées (`images-masquees.ts`) et les fiches du fondateur.
+ * Sources des textes : `docs/image-bank/propositions-essai/fiches-validees.json`, puis les fiches
+ * du fondateur (`docs/image-bank/williams/` : `fiches.json` et `portraits.json`). À lancer après
+ * chaque changement ; `tests/unit/seo/seed-images-anciennes-fiches.spec.ts` rougit sinon.
+ * Exclues : les images cachées (`images-masquees.ts`).
+ * Les 7 portraits ont été écrits en base sans passer par le dépôt : leurs textes d'avant n'étant pas
+ * dans `anciens-textes.json`, la portée les compte « retouchés à la main » et les saute.
  * `slug` est celui de l'IMAGE (clé en base) ; `slugPublic`, celui de l'adresse, en diffère pour
  * les fiches renommées par G9-3.
  */
@@ -19,6 +22,9 @@ const { CHAMPS_TEXTE, lireSlugsMasques } = require("../seed-images.cjs");
 
 const RACINE = path.join(__dirname, "..", "..");
 const SOURCE = path.join(RACINE, "docs/image-bank/propositions-essai/fiches-validees.json");
+const FONDATEUR = ["fiches.json", "portraits.json"].map((f) =>
+  path.join(RACINE, "docs/image-bank/williams", f),
+);
 const RENOMMAGES = path.join(RACINE, "src/lib/galerie/redirections-g9-3.ts");
 const SORTIE = path.join(RACINE, "private/image-bank/anciennes-fiches.json");
 
@@ -33,8 +39,9 @@ function lireRenommages() {
 function construire() {
   const masques = lireSlugsMasques();
   const renommages = lireRenommages();
-  return JSON.parse(fs.readFileSync(SOURCE, "utf8"))
-    .filter(({ slug }) => !masques.has(slug) && !slug.includes("williams-jullin"))
+  return [SOURCE, ...FONDATEUR]
+    .flatMap((source) => JSON.parse(fs.readFileSync(source, "utf8")))
+    .filter(({ slug }) => !masques.has(slug))
     .map(({ slug, module, fiche }) => ({
       slug: renommages.get(slug) ?? slug,
       slugPublic: slug,
