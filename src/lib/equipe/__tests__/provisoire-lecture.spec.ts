@@ -26,12 +26,18 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: {
     pageProvisoire: "equipe.page_provisoire",
+    pagesGeneriquesRetirees: "equipe.pages_generiques_retirees",
     provisoireSurCarte: "equipe.provisoire_sur_carte",
   },
   interrupteurEquipeActif: h.interrupteur,
 }));
 
-import { lireFicheProvisoire, listPointsProvisoires } from "../provisoire-lecture";
+import {
+  generiquesIndexables,
+  lireFicheProvisoire,
+  listFichesProvisoires,
+  listPointsProvisoires,
+} from "../provisoire-lecture";
 
 const MAINTENANT = new Date("2026-12-20T10:00:00Z");
 const EN_LIGNE = new Date("2026-12-16T09:00:00Z");
@@ -363,5 +369,43 @@ describe("refus actif et dossier d'essai (CARTE-2B, 2 et C)", () => {
     expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toMatchObject({
       prenom: "Jean-Marc",
     });
+  });
+});
+
+describe("coupe-circuit « Retirer les pages génériques de Google »", () => {
+  it("indexées par défaut ; seul le coupe-circuit allumé les retire ; lecture en panne : indexées", async () => {
+    h.interrupteur.mockImplementation(async () => false);
+    expect(await generiquesIndexables()).toBe(true);
+    h.interrupteur.mockImplementation(
+      async (c: string) => c === "equipe.pages_generiques_retirees",
+    );
+    expect(await generiquesIndexables()).toBe(false);
+    h.interrupteur.mockRejectedValue(new Error("base"));
+    expect(await generiquesIndexables()).toBe(true);
+  });
+  it("profil sans SIREN ou sans contrat : jamais dans les pages génériques (plan du site, ItemList), coupe-circuit éteint", async () => {
+    h.interrupteur.mockImplementation(
+      async (c: string) => c !== "equipe.pages_generiques_retirees",
+    );
+    h.tmMany.mockResolvedValue([{ ...LIGNE, category: "apporteur", citySlug: null }]);
+    // La base ne rend que les dossiers signés AVEC SIREN et contrat : ce profil n'y est pas.
+    h.appMany.mockResolvedValue([]);
+    expect(await generiquesIndexables()).toBe(true);
+    expect(await listFichesProvisoires(MAINTENANT)).toHaveLength(0);
+    const requete = JSON.stringify(h.appMany.mock.calls[0]?.[0]?.where);
+    expect(requete).toContain("siren");
+    expect(requete).toContain("contratSigneCle");
+    expect(requete).toContain("signeParSocieteAt");
+    // Dossier d'essai (SIREN de la Société) : exclu aussi.
+    h.appMany.mockResolvedValue([{ id: "a1", resilieAt: null, siren: "108018631" }]);
+    expect(await listFichesProvisoires(MAINTENANT)).toHaveLength(0);
+  });
+  it("la liste Équipe ne dépend pas de cet interrupteur (seulement de page_provisoire)", async () => {
+    h.interrupteur.mockImplementation(async (c: string) => c === "equipe.page_provisoire");
+    h.tmMany.mockResolvedValue([]);
+    await listFichesProvisoires(MAINTENANT);
+    const cles = h.interrupteur.mock.calls.map((a: unknown[]) => a[0]);
+    expect(cles).toContain("equipe.page_provisoire");
+    expect(cles).not.toContain("equipe.pages_generiques_retirees");
   });
 });

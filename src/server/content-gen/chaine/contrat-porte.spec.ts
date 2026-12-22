@@ -721,9 +721,10 @@ describe("C44 : classement FOND / FORME des critères", () => {
     expect(CRITERES_FORME.filter((id) => fond.has(id))).toEqual([]);
   });
 
-  it("B14 (auteur et dates) et B07 (apport original) sont du FOND ; B05 reste FORME", () => {
+  it("B14 (auteur et dates) et B06 (doublon) sont du FOND ; B05 et B07 (apport original) sont de la FORME (C50)", () => {
     expect(CRITERES_FOND).toContain("B14");
-    expect(CRITERES_FOND).toContain("B07");
+    expect(CRITERES_FOND).toContain("B06");
     expect(CRITERES_FORME).toContain("B05");
+    expect(CRITERES_FORME).toContain("B07");
   });
 });

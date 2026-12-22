@@ -3,22 +3,13 @@
 // L'état (filtre) est dans l'adresse. « Approuver » renvoie l'empreinte du texte AFFICHÉ.
 
 import { RefusFocalise } from "./RefusFocalise";
+import { ApprouverQuandMeme, ficheAUnRefus } from "./ApprouverQuandMeme";
 import Link from "next/link";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { LIBELLE_FAMILLE, TAG_FAMILLE } from "../famille";
 import { cleFiche, lienFiche } from "../liens";
-import {
-  approuverDepuisConsole,
-  demanderModifsDepuisConsole,
-  publierQuandMemeDepuisConsole,
-} from "./actions";
-import {
-  MOTIFS_LISIBLES,
-  detailRefus,
-  motifLisible,
-  retenueLisible,
-  type MessageRelire,
-} from "./message";
+import { approuverDepuisConsole, demanderModifsDepuisConsole } from "./actions";
+import { detailRefus, motifLisible, retenueLisible, type MessageRelire } from "./message";
 import { LIBELLE_NIVEAU, ecritIlYa, niveauNote, type FicheARelire } from "./donnees";
 
 export const CLASSE_NIVEAU = {
@@ -162,59 +153,12 @@ export function Liste({
                 </form>
               </details>
             ) : null}
-            {peutEcrire ? <PublierQuandMeme fiche={f} /> : null}
+            {peutEcrire && ficheAUnRefus(f, message) ? <ApprouverQuandMeme fiche={f} /> : null}
             <RefusFiche message={message} reviewId={f.reviewId} />
           </div>
         </li>
       ))}
     </ul>
-  );
-}
-
-/** « Publier quand même » : <details> + motif obligatoire, pour une retenue de forme seule possible. */
-export function PublierQuandMeme({ fiche }: { fiche: FicheARelire }) {
-  if (!fiche.reviewId || !fiche.retenueForme) return null;
-  const raisons = fiche.retenueForme
-    .map((i) => MOTIFS_LISIBLES[i])
-    .filter(Boolean)
-    .join(" ; ");
-  return (
-    <details className="cc-menu-plus cc-relire-modifs">
-      <summary className="cc-btn cc-btn-n cc-sm cc-relire-btn">
-        Publier quand même<span className="cc-sr"> « {fiche.titre} »</span>
-      </summary>
-      <form action={publierQuandMemeDepuisConsole} className="cc-relire-ecarter">
-        <input type="hidden" name="id" value={fiche.reviewId} />
-        {fiche.empreinte ? (
-          <input type="hidden" name="empreinteTexte" value={fiche.empreinte} />
-        ) : null}
-        <p>
-          La porte qualité retient ce texte pour sa présentation, pas pour un fait ni un prix
-          {raisons ? ` (${raisons})` : ""}. Vous pouvez le publier tel quel : dites pourquoi. Si un
-          fait, une source ou une règle de la marque pose aussi problème, la publication sera
-          refusée et le message dira ce qui bloque.
-        </p>
-        <label htmlFor={`quand-meme-${fiche.reviewId}`}>
-          Pourquoi publier tel quel (30 caractères au moins)
-        </label>
-        <textarea
-          id={`quand-meme-${fiche.reviewId}`}
-          name="motif"
-          required
-          minLength={30}
-          maxLength={1000}
-          rows={3}
-          className="cc-relire-motif"
-        />
-        <SubmitButton
-          className="cc-btn cc-btn-s cc-sm cc-relire-btn"
-          pendingLabel="Publication…"
-          ariaLabel={`Publier quand même « ${fiche.titre} »`}
-        >
-          Publier quand même
-        </SubmitButton>
-      </form>
-    </details>
   );
 }
 

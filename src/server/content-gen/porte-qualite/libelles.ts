@@ -68,3 +68,20 @@ export function libelleRetenuePorte(errorMessage: string | null | undefined): st
     return null;
   }
 }
+
+/**
+ * C49 : motif de la dernière retenue de la porte qualité, lu dans les notes de la fiche. Le worker de
+ * publication rejoue la porte APRÈS l'approbation : une fiche qu'il retient revient « en attente » avec
+ * cette ligne ; sans elle la ligne réapparaissait sans explication. `null` si la porte n'a rien retenu.
+ */
+export function motifRetenuePorte(notes: string | null | undefined): string | null {
+  const ligne = (notes ?? "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l.startsWith("Retenu par la porte qualité"))
+    .pop();
+  if (!ligne) return null;
+  return ligne
+    .replace(/^Retenu par la porte qualité/, "Retenue par la porte qualité")
+    .slice(0, 500);
+}

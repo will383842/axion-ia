@@ -1,0 +1,489 @@
+/*
+ * /fr/interventions/demande v2027, vague 2. Idée de la page : LE TRAJET DE VOTRE DEMANDE, trois arrêts reliés par
+ * un fil, à côté de la fiche à remplir. Feuille STATIQUE, sous `.p27`. Aucun hex, aucun rgba : jetons de globals.css.
+ * Le formulaire (composant partagé) n'est pas restylé : seul son cadre l'est. Texte ≥ 1rem, cibles ≥ 44 px, CLS 0.
+ */
+.p27 .dm-hero {
+  position: relative;
+  overflow: clip;
+  padding-block: var(--s-1) var(--s-6);
+  background:
+    radial-gradient(
+      circle at 8% 78%,
+      color-mix(in srgb, var(--color-pep-peche) 70%, transparent),
+      transparent 42%
+    ),
+    var(--color-bg);
+}
+.p27 .dm-hero-in {
+  display: grid;
+  gap: var(--s-3);
+}
+.p27 .dm-hero-in > * {
+  min-width: 0;
+}
+.p27 .dm-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0 0 var(--s-1);
+  padding: 4px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .dm-hero .p27-h--1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 0.9rem + 5.6vw, 4.25rem);
+  max-width: 11ch;
+}
+.p27 .dm-appui {
+  margin: var(--s-1) 0 0;
+  max-width: 30ch;
+  font-size: clamp(1.0625rem, 0.95rem + 0.7vw, 1.4rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-fg-soft);
+}
+
+/* Le trajet : trois arrêts sur un fil */
+.p27 .dm-trajet {
+  position: relative;
+  margin: var(--s-3) 0 0;
+}
+.p27 .dm-fil {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 72px;
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 3;
+  stroke-dasharray: 3 10;
+  stroke-linecap: round;
+}
+.p27 .dm-trajet ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.p27 .dm-trajet li {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.p27 .dm-arret {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 3px solid var(--color-ink);
+  border-radius: 22px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: 4px 4px 0 var(--color-terracotta);
+}
+.p27 .dm-trajet li:nth-child(1) .dm-arret {
+  transform: rotate(-5deg);
+}
+.p27 .dm-trajet li:nth-child(2) .dm-arret {
+  background: var(--color-pep-safran);
+  transform: translateY(10px) rotate(3deg);
+}
+.p27 .dm-trajet li:nth-child(3) .dm-arret {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  box-shadow: 4px 4px 0 var(--color-ink);
+  transform: rotate(-3deg);
+}
+.p27 .dm-arret svg {
+  width: 32px;
+  height: 32px;
+}
+.p27 .dm-arret i {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-style: normal;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.p27 .dm-trajet b {
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .dm-trajet li:nth-child(2) b {
+  margin-top: 10px;
+}
+.p27 .dm-aller {
+  margin: var(--s-3) 0 0;
+}
+.p27 .dm-aller .p27-btn {
+  width: 100%;
+}
+
+/* La fiche à remplir */
+.p27 .dm-fiche {
+  position: relative;
+}
+.p27 .dm-formulaire {
+  padding: var(--s-3) var(--s-2);
+  border: 2px solid var(--color-ink);
+  border-radius: 28px;
+  background: var(--color-paper);
+  box-shadow: 8px 8px 0 var(--color-pep-safran);
+  scroll-margin-top: 96px;
+}
+.p27 .dm-tampon {
+  position: absolute;
+  top: -22px;
+  right: 8px;
+  z-index: 1;
+  display: none;
+  place-content: center;
+  width: 96px;
+  height: 96px;
+  margin: 0;
+  border: 3px double var(--color-terracotta);
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: var(--color-terracotta);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(12deg);
+}
+.p27 .dm-tampon b {
+  display: block;
+}
+
+/* En bref : replié au téléphone, ouvert à l'ordinateur */
+.p27 .dm-bref {
+  padding: 4px 20px 14px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.p27 .dm-bref summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.p27 .dm-bref summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .dm-bref summary::after {
+  content: "+";
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-terracotta-deep);
+}
+.p27 .dm-bref[open] summary::after {
+  content: "\2212";
+}
+.p27 .dm-bref p {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+@media (min-width: 960px) {
+  .p27 .dm-hero {
+    padding-block: var(--s-2) var(--s-8);
+  }
+  .p27 .dm-hero-in {
+    grid-template-columns: 0.82fr 1.18fr;
+    grid-template-areas:
+      "tete fiche"
+      "bref fiche";
+    grid-template-rows: auto 1fr;
+    column-gap: var(--s-6);
+    row-gap: var(--s-4);
+  }
+  .p27 .dm-tete {
+    grid-area: tete;
+  }
+  .p27 .dm-fiche {
+    grid-area: fiche;
+    margin-top: var(--s-3);
+  }
+  .p27 .dm-bref {
+    grid-area: bref;
+    align-self: start;
+  }
+  .p27 .dm-chip {
+    margin-bottom: var(--s-2);
+  }
+  .p27 .dm-appui {
+    margin-top: var(--s-2);
+  }
+  .p27 .dm-trajet {
+    margin-top: var(--s-6);
+  }
+  .p27 .dm-fil {
+    height: 100px;
+  }
+  .p27 .dm-arret {
+    width: 104px;
+    height: 104px;
+    border-radius: 30px;
+    box-shadow: 7px 7px 0 var(--color-terracotta);
+  }
+  .p27 .dm-trajet li:nth-child(3) .dm-arret {
+    box-shadow: 7px 7px 0 var(--color-ink);
+  }
+  .p27 .dm-arret svg {
+    width: 46px;
+    height: 46px;
+  }
+  .p27 .dm-arret i {
+    width: 36px;
+    height: 36px;
+    font-size: 1.125rem;
+  }
+  .p27 .dm-trajet b {
+    font-size: 1.25rem;
+  }
+  /* À l'ordinateur la fiche est à l'écran : le bouton d'ancre ne sert qu'au téléphone. */
+  .p27 .dm-aller {
+    display: none;
+  }
+  .p27 .dm-formulaire {
+    padding: var(--s-4);
+    box-shadow: 14px 14px 0 var(--color-pep-safran);
+  }
+  .p27 .dm-tampon {
+    display: grid;
+    top: -44px;
+    right: -22px;
+    width: 140px;
+    height: 140px;
+  }
+  @supports selector(::details-content) {
+    .p27 .dm-bref {
+      padding: 18px 24px;
+    }
+    .p27 .dm-bref summary {
+      display: inline-flex;
+      min-height: 0;
+      margin-bottom: 10px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--color-ink);
+      color: var(--color-paper);
+      font-size: 1rem;
+      cursor: default;
+      pointer-events: none;
+    }
+    .p27 .dm-bref summary::after {
+      content: none;
+    }
+    .p27 .dm-bref::details-content {
+      content-visibility: visible;
+      display: block;
+    }
+  }
+}
+
+/* ---------- Vous préférez en parler : un damier inégal sur bande sombre ---------- */
+.p27 .dm-bento {
+  display: grid;
+  gap: 12px;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .dm-case {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 2px 14px;
+  align-items: center;
+  height: 100%;
+  min-height: 88px;
+  padding: 16px 18px;
+  border: 1px solid var(--color-border-on-mocha);
+  border-radius: var(--radius-card);
+  background: var(--color-mocha-soft);
+  color: var(--color-mocha-fg);
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+.p27 .dm-bento li:first-child .dm-case {
+  border-color: var(--color-pep-safran);
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 .dm-case:hover {
+  transform: translateY(-4px);
+}
+.p27 .dm-vedette {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-bottom: 6px;
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.p27 .dm-cpic {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--color-mocha);
+  color: var(--color-pep-safran);
+}
+.p27 .dm-bento li:first-child .dm-cpic {
+  grid-row: 2 / span 2;
+  background: var(--color-ink);
+}
+.p27 .dm-cpic svg {
+  width: 26px;
+  height: 26px;
+}
+.p27 .dm-case b {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.p27 .dm-ct {
+  grid-column: 2;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+.p27 .dm-go {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .dm-bento li:first-child .dm-go {
+  grid-row: 2 / span 2;
+}
+.p27 .dm-go svg {
+  width: 20px;
+  height: 20px;
+}
+@media (min-width: 900px) {
+  .p27 .dm-bento {
+    grid-template-columns: 1.25fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 18px;
+    margin-top: var(--s-4);
+  }
+  .p27 .dm-bento li:first-child {
+    grid-row: 1 / span 2;
+  }
+  .p27 .dm-bento li:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+  .p27 .dm-bento li:first-child .dm-case {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: end;
+    padding: var(--s-4);
+    transform: rotate(-1.5deg);
+  }
+  .p27 .dm-bento li:first-child .dm-case:hover {
+    transform: rotate(0deg) translateY(-4px);
+  }
+  .p27 .dm-bento li:first-child .dm-cpic {
+    grid-row: auto;
+    grid-column: 1 / -1;
+    width: 72px;
+    height: 72px;
+    margin-bottom: var(--s-2);
+    border-radius: 24px;
+  }
+  .p27 .dm-bento li:first-child .dm-cpic svg {
+    width: 38px;
+    height: 38px;
+  }
+  .p27 .dm-bento li:first-child b {
+    grid-column: 1;
+    font-size: 2.25rem;
+  }
+  .p27 .dm-bento li:first-child .dm-ct {
+    grid-column: 1;
+    font-size: 1.1875rem;
+  }
+  .p27 .dm-bento li:first-child .dm-go {
+    grid-column: 2;
+    grid-row: 3 / span 2;
+    width: 64px;
+    height: 64px;
+    background: var(--color-ink);
+  }
+  .p27 .dm-bento li:first-child .dm-go svg {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* ---------- Questions ---------- */
+.p27 .dm-faq {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .dm-lieu {
+  display: inline-block;
+  margin: 0;
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+  transform: rotate(-3deg);
+}
+@media (min-width: 1024px) {
+  .p27 .dm-faq {
+    grid-template-columns: 0.7fr 1.3fr;
+    gap: var(--s-6);
+    align-items: start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p27 .dm-case {
+    transition: none;
+  }
+}

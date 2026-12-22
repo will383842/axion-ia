@@ -11,6 +11,7 @@ export function Export2027() {
   return (
     <PageDonnees2027 cle="mes-donnees">
       <HeroDonnees2027
+        scene="exportDonnees"
         nomPage="Télécharger"
         chemin="/mes-donnees/export"
         chip="RGPD · Article 20"

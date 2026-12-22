@@ -340,9 +340,9 @@ describe("cas : fil d'Ariane et liens vers les autres cas", () => {
   );
 });
 
-describe("interrupteur : pages éteintes", () => {
-  it("les clés cas-usage-hub et cas-usage restent à « ancienne »", () => {
-    expect(REFONTE.pages["cas-usage-hub"]).toBe("ancienne");
-    expect(REFONTE.pages["cas-usage"]).toBe("ancienne");
+describe("interrupteur : pages allumées (lot 3)", () => {
+  it("les clés cas-usage-hub et cas-usage sont à « nouvelle », ensemble", () => {
+    expect(REFONTE.pages["cas-usage-hub"]).toBe("nouvelle");
+    expect(REFONTE.pages["cas-usage"]).toBe("nouvelle");
   });
 });

@@ -310,3 +310,19 @@ describe("verifierFaits : exemple de calcul étiqueté « hypothèses »", () =>
     expect(r.codeRefus).toBe("chiffre_retire");
   });
 });
+
+describe("verifierFaits : urlsAutorisees (C34)", () => {
+  it("la requête porte les URL des faits du collecteur, pour que le filtre du code les garde", async () => {
+    let requete: { urlsAutorisees?: ReadonlyArray<string> } = {};
+    const appel: AppelModele = async (req) => {
+      requete = req;
+      return {
+        texte: JSON.stringify({ affirmations: [ligne({ extrait: faits[0]!.extrait })] }),
+        coutUsd: 0.3,
+        sources: [],
+      };
+    };
+    await verifierFaits(entree(), appel, new CompteurCout());
+    expect(requete.urlsAutorisees).toEqual(faits.map((f) => f.url));
+  });
+});

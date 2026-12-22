@@ -620,7 +620,7 @@ export function CorpsTableauDeBord2027() {
               <p>
                 <b>AI Act.</b>
                 {
-                  " L’article 4 de l’AI Act demande de former les personnes qui utilisent une IA au travail\u00a0: c’est l’objet de l’après-midi de la Journée IA. "
+                  " Former les personnes qui utilisent une IA au travail\u00a0: c’est l’objet de l’après-midi de la Journée IA. "
                 }
                 <Link
                   className="cu-lien cu-lien--sf cu-lien--in"

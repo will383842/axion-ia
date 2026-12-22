@@ -36,6 +36,7 @@ import {
   type CompteurCout,
   type Correction,
 } from "./commun";
+import { schemaJsonDe } from "./schema-json";
 import { marquerBlocsHypotheses, nombresDe } from "./nombres";
 import {
   compterMotsContenu,
@@ -82,7 +83,7 @@ export type ResultatRedaction =
   | { readonly verdict: "illisible"; readonly raison: string; readonly diagnostic?: string };
 
 export const PROMPT_REDACTEUR_SYSTEME = [
-  "Tu es le rédacteur d'une équipe éditoriale. Tu écris pour le décideur du public visé (toute organisation : TPE, PME, ETI, grand groupe, administration ou service de l'État), sans pourcentage ni priorité, avec les mots de son secteur : phrases courtes, voix active, vocabulaire d'un dirigeant, zéro jargon, zéro remplissage.",
+  "Tu es le rédacteur d'une équipe éditoriale. Tu écris pour le décideur du public visé (TPE et PME de tous les métiers, associations, fédérations, groupements, collectivités et administrations), sans pourcentage ni priorité, avec les mots de son secteur : phrases courtes, voix active, vocabulaire d'un dirigeant, zéro jargon, zéro remplissage.",
   "Tu suis le PLAN du brief : exactement les H2 donnés, dans l'ordre, sans en ajouter ni en retirer. Pas de <h1>. Pas de numéro d'étape écrit.",
   'Réponse directe (directAnswer) : 40 à 60 mots, qui répond tout de suite à la question du titre. Sous chaque H2 informatif : un premier paragraphe <p data-aeo="answer"> de 40 à 60 mots qui répond à la question du titre, compréhensible seul, sans pronom de reprise en tête. Rien de caché (pas de <details>).',
   'CONTRAT DE FAITS : tu n\'énonces aucun chiffre hors du dossier de preuves. Un chiffre du dossier se cite avec son année et un lien <a href="URL du dossier">éditeur</a> dans le même paragraphe. Sinon, écris sans chiffre. Les petits décomptes (3 étapes) restent permis.',
@@ -457,6 +458,7 @@ export async function redigerArticle(
     system: avecConsignes(PROMPT_REDACTEUR_SYSTEME, e.consignes),
     user: userRedaction(e),
     maxTokens: MAX_TOKENS_REDACTION,
+    schemaJson: schemaJsonDe(sortieSchema),
   });
   const lu = await lireJsonAvecUneCorrection(
     appel,
@@ -590,6 +592,7 @@ export async function reecrireSections(
       encadrerDonnees("autres-corrections", autres),
     ].join("\n\n"),
     maxTokens: toutesVisees ? MAX_TOKENS_REDACTION : MAX_TOKENS_REECRITURE,
+    schemaJson: schemaJsonDe(sortieReecritureSchema),
   });
   const lu = await lireJsonAvecUneCorrection(
     appel,
@@ -656,3 +659,5 @@ export async function reecrireSections(
     ...(gravesAvant.length > 0 ? { gravesAvant } : {}),
   };
 }
+
+export { sortieSchema as schemaSortieRedacteur, sortieReecritureSchema as schemaSortieReecriture };

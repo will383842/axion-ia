@@ -417,3 +417,193 @@
 
 /* Contraste : les territoires d'outre-mer de la carte (composant partagé, texte `text-fg`) sont posés sur la bande brique. */
 .p27 .sw-fr-carte a.text-fg { color: var(--color-paper); }
+
+/* ===== Finition visuelle (décembre 2026) : affinage sans changement d'identité, de texte ni de prix ===== */
+
+/* Héros, de 900 à 1279 px : le titre tenait en six lignes et coupait « Sites web / IA ». Corps réduit, quatre lignes comme à 1440 px. */
+@media (min-width: 900px) and (max-width: 1279px) {
+  .p27 .sw-hero .h1 {
+    font-size: clamp(2.75rem, 5.3vw, 4.25rem);
+  }
+}
+
+/* Figure « Votre site reste » : centrée dans sa colonne (comme la maquette), légendes en vrai texte calées sur le dessin. */
+.p27 .sw-fig {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+.p27 .sw-fig .sw-fig-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.p27 .sw-fig-l {
+  position: absolute;
+  translate: -50% 0;
+  white-space: nowrap;
+  font: 800 max(0.875rem, 3.93cqi) / 1 var(--font-sans);
+  letter-spacing: -0.01em;
+  color: var(--color-mocha-fg);
+}
+.p27 .sw-fig-l--site {
+  left: 35.7%;
+  top: 89%;
+}
+.p27 .sw-fig-l--plus {
+  left: 78.6%;
+  top: 92.2%;
+  color: var(--color-pep-safran);
+}
+
+/* Cartes des briques et de la page blanche : titres, textes et liens alignés d'une carte à l'autre, quel que soit le nombre de lignes du titre. */
+@media (min-width: 700px) {
+  .p27 .sw-briques > li {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 4;
+  }
+  .p27 .sw-briques .sw-b {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 4;
+    row-gap: var(--s-3);
+    height: auto;
+  }
+  .p27 .sw-briques .sw-b .go {
+    align-self: end;
+  }
+}
+@media (min-width: 800px) {
+  .p27 .sw-zero > .sw-z {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 4;
+    row-gap: var(--s-3);
+    align-content: start;
+  }
+  .p27 .sw-zero > .sw-z .go {
+    align-self: end;
+  }
+}
+
+/* Veuves et orphelines : les textes courts des cartes ne laissent plus un mot seul en dernière ligne. */
+.p27 .sw-b .d,
+.p27 .sw-z .d,
+.p27 .sw-e .d,
+.p27 .sw-g .d,
+.p27 .sw-trio .d,
+.p27 .sw-hero .appui,
+.p27 .sw-faq details p {
+  text-wrap: pretty;
+}
+.p27 .sw-b .n,
+.p27 .sw-z .n,
+.p27 .sw-e .n,
+.p27 .sw-faq summary {
+  text-wrap: balance;
+}
+
+/* Questions : un seul pas de 12 px entre toutes les cartes (les suivantes se touchaient, après un saut de 28 px). */
+@media (min-width: 768px) {
+  .p27 .sw-faq .sw-reste {
+    margin-top: 0;
+  }
+  .p27 .sw-faq .sw-reste > details + details {
+    margin-top: var(--s-3);
+  }
+}
+.p27 .sw-faq details {
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+.p27 .sw-faq details:hover {
+  border-color: var(--color-terracotta);
+}
+.p27 .sw-faq details[open] {
+  box-shadow: var(--ombre-1);
+}
+.p27 .sw-faq summary::after {
+  transition: background 0.18s var(--ease), color 0.18s var(--ease);
+}
+.p27 .sw-faq summary:hover::after {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .sw-faq summary:focus-visible {
+  border-radius: 12px;
+}
+
+/* Survol et clavier : la carte entière répond (le lien la couvre déjà), la flèche avance, l'anneau de focus entoure la carte. */
+.p27 .sw-z {
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.p27 .sw-z:hover {
+  box-shadow: var(--ombre-2);
+}
+.p27 .sw-b .go svg,
+.p27 .sw-z .go svg {
+  transition: transform 0.18s var(--ease);
+}
+.p27 .sw-b:hover .go svg,
+.p27 .sw-z:hover .go svg {
+  transform: translateX(4px);
+}
+.p27 .sw-b:has(.cov:focus-visible),
+.p27 .sw-z:has(.cov:focus-visible) {
+  outline: 3px solid var(--color-terracotta);
+  outline-offset: 3px;
+}
+.p27 .sw-b:has(.cov:focus-visible) .cov,
+.p27 .sw-z:has(.cov:focus-visible) .cov {
+  outline: none;
+}
+.p27 .sw-p .m {
+  transition: transform 0.18s var(--ease);
+}
+.p27 .sw-p:hover .m {
+  transform: scale(1.06);
+}
+.p27 .sw-villes a {
+  transition: background 0.18s var(--ease);
+}
+.p27 .btn-p:active {
+  transform: translateY(1px);
+}
+
+/* Mouvement réduit : aucun déplacement au survol, aucune glissade de la barre d'appel. */
+@media (prefers-reduced-motion: reduce) {
+  .p27 .sw-b,
+  .p27 .sw-z,
+  .p27 .sw-p,
+  .p27 .sw-p .m,
+  .p27 .sw-b .go svg,
+  .p27 .sw-z .go svg,
+  .p27 .btn-p,
+  .p27 .btn-p svg,
+  .p27 .sw-sticky {
+    transition: none;
+  }
+  .p27 .sw-b:hover,
+  .p27 .sw-p:hover,
+  .p27 .sw-p:hover .m,
+  .p27 .sw-b:hover .go svg,
+  .p27 .sw-z:hover .go svg,
+  .p27 .btn-p:hover svg,
+  .p27 .btn-p:active {
+    transform: none;
+  }
+}
+
+/* À partir de 700 px la carte entière est la cible (le lien la couvre) : le titre n'a plus à réserver 44 px, le texte le suit au pas de 12 px. */
+@media (min-width: 700px) {
+  .p27 .sw-briques a.cov {
+    min-height: 0;
+  }
+}
+@media (min-width: 800px) {
+  .p27 .sw-zero a.cov {
+    min-height: 0;
+  }
+}

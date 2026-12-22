@@ -40,6 +40,7 @@ export const RISQUES_EQUIPE: Readonly<Partial<Record<CleEquipe, NatureRisque>>> 
   [CLES_EQUIPE.relancesEntreprise]: "envois",
   [CLES_EQUIPE.gardeDemandes]: "envois",
   [CLES_EQUIPE.fenetreRappel]: "envois",
+  [CLES_EQUIPE.emailsDemandeAppel]: "envois",
 };
 
 /** Thèmes de l'écran : l'ordre du tableau est l'ordre d'affichage. */
@@ -84,7 +85,7 @@ export const THEME_EQUIPE: Readonly<Record<CleEquipe, ThemeEquipe>> = {
   [C.pageProvisoire]: "provisoire",
   [C.fichesDepartement]: "provisoire",
   [C.fichesDepartementAffichage]: "provisoire",
-  [C.pagesGeneriquesIndexees]: "provisoire",
+  [C.pagesGeneriquesRetirees]: "provisoire",
   [C.provisoireSurCarte]: "provisoire",
   [C.informerCollaborateur]: "demandes",
   [C.relancesEntreprise]: "demandes",
@@ -97,6 +98,7 @@ export const THEME_EQUIPE: Readonly<Record<CleEquipe, ThemeEquipe>> = {
   [C.accesDemandesContact]: "demandes",
   [C.fenetreRappel]: "demandes",
   [C.consoleAppels]: "demandes",
+  [C.emailsDemandeAppel]: "demandes",
   [C.fenetreDeclarationPage]: "demandes",
   [C.invitationAuto]: "envois",
   [C.rappels]: "envois",
@@ -123,7 +125,6 @@ export const NON_BRANCHES: ReadonlySet<CleEquipe> = new Set<CleEquipe>([
   // Socle seul (lot 1) : les lecteurs arrivent avec les lots suivants ; retirer chaque clé au branchement.
   C.fichesDepartement,
   C.fichesDepartementAffichage,
-  C.pagesGeneriquesIndexees,
 ]);
 
 /** Mention affichée sur l'écran « Interrupteurs » pour une clé ou une variable que rien ne lit (audit du 21/12/2026). */

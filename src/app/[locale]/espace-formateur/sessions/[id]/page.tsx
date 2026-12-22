@@ -66,6 +66,8 @@ import {
   libelle,
 } from "@/server/formateur/collectif-labels";
 
+import { pageNouvelle } from "@/lib/refonte/choix";
+
 export const dynamic = "force-dynamic";
 
 const dateFmt = new Intl.DateTimeFormat("fr-FR", {
@@ -146,6 +148,79 @@ export default async function Page({
   const effectif = formulerEffectif(session.inscrits.length, session.nbParticipantsPrevus);
   const lieu = [session.lieuIntitule, adresse].filter((v): v is string => Boolean(v)).join(" — ");
   const sessionAVenir = session.dateDebut.getTime() > new Date().getTime();
+
+  // Refonte 2027 : vue « feuille de route » derrière la clé « espace-formateur ». Mêmes lectures (faites ci-dessus,
+  // après la garde de propriété), mêmes composants d'action et mêmes actions serveur.
+  if (await pageNouvelle("espace-formateur", "fr")) {
+    const { Formation2027 } = await import("./_v2027/Formation");
+    return (
+      <CoquilleFormateur section="formations">
+        <Formation2027
+          session={session}
+          horaires={horaires}
+          lieu={lieu}
+          contact={contact}
+          effectif={effectif}
+          mission={mission}
+          refusLibre={refusLibre}
+          pageMission={pageMission}
+          sessionAVenir={sessionAVenir}
+          kit={kit}
+          demandeContresignature={<EmargementDemandeContresignature demiJournees={aContresigner} />}
+          finFormation={
+            bilan !== null && "remisParUnAutre" in bilan ? (
+              <BilanRemisParUnAutre message={bilan.message} />
+            ) : bilan !== null ? (
+              <BilanFinFormation
+                sessionId={id}
+                vue={bilan}
+                issue={typeof issueBilan === "string" ? issueBilan : null}
+              />
+            ) : null
+          }
+          evaluation={
+            saisieEvaluation !== null ? (
+              <EvaluationFinaleFormateur
+                sessionId={id}
+                vue={saisieEvaluation}
+                issue={typeof issueEvaluation === "string" ? issueEvaluation : null}
+              />
+            ) : null
+          }
+          emargement={
+            demiJournees === null ? (
+              <p>Feuille d&apos;émargement indisponible.</p>
+            ) : (
+              <EmargementGroupe
+                sessionId={id}
+                demiJournees={demiJournees}
+                signerAction={signerPourStagiaireAction}
+                contresignerAction={contresignerDemiJourneeAction}
+                signaturePourStagiaireFermee={signaturePourStagiaireFermee}
+                contresignaturePapierPossible={papierPossible}
+              />
+            )
+          }
+          releve={
+            etatReleve !== null ? (
+              <SignatureDocument
+                documentGenereId={etatReleve.documentGenereId}
+                titrePiece="Relevé de connexion"
+                numero={etatReleve.numero}
+                parties={etatReleve.parties}
+                peutAgir={etatReleve.peutAgir}
+                mentions={etatReleve.mentions}
+                plafondProbant={etatReleve.plafondProbant}
+                libelleBouton="Signer le relevé"
+                labelSignature="Signature du formateur"
+                signerAction={signerReleveFormateurAction}
+              />
+            ) : null
+          }
+        />
+      </CoquilleFormateur>
+    );
+  }
 
   return (
     <CoquilleFormateur section="formations">

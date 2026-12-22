@@ -375,3 +375,37 @@
 /* Demande : le formulaire existant dans la carte de la maquette ; ses pastilles ne sont pas dans la maquette. */
 .p27 .au-carte { max-width: 100%; overflow-x: clip; overflow-wrap: anywhere; }
 .p27 .au-carte form > ul.flex-wrap:last-child { display: none; }
+
+/*
+ * Finition (22/12/2026) : affinages posés APRÈS la reprise de la maquette, sans toucher ni aux textes ni aux prix.
+ * Chaque règle corrige un défaut relevé sur capture (1440, 1024, 390, 360).
+ */
+/* Étapes : les deux phrases collaient aux cartes (0 px) et l'une à l'autre ; échelle 4/8 et ligne lisible. */
+.p27 .au-etapes ~ .au-note { margin-top: var(--s-5); max-width: 68ch; text-wrap: pretty; }
+.p27 .au-etapes ~ .au-note ~ .au-note { margin-top: var(--s-2); font-weight: 600; }
+/* Classement : la légende partait du bord de la colonne, 46 px à gauche du dessin ; elle s'aligne sur lui. */
+@media (min-width: 900px) {
+  .p27 .fm-split .au-cle { max-width: 520px; margin-inline: auto; margin-top: var(--s-4); padding-inline-start: var(--s-1); }
+}
+/* Mention de mise à jour : centrée dans la page sous une FAQ calée à gauche ; même bord que la FAQ. */
+.p27 .fm-maj { margin-inline: 0; }
+/* FAQ et « en bref » : pas de mot seul en fin de question, survol lisible, contour de focus qui suit l'arrondi. */
+.p27 .fm-faq summary, .p27 .fm-plus summary { text-wrap: pretty; }
+.p27 .fm-faq summary::after, .p27 .fm-plus summary::after { transition: background-color .2s var(--ease), color .2s var(--ease); }
+.p27 .fm-faq details, .p27 .fm-plus details { transition: border-color .2s var(--ease), box-shadow .2s var(--ease); }
+@media (hover: hover) {
+  .p27 .fm-faq details:hover, .p27 .fm-plus details:hover { border-color: var(--color-terracotta); }
+  .p27 .fm-faq summary:hover::after, .p27 .fm-plus summary:hover::after { background: var(--color-terracotta); color: var(--color-paper); }
+}
+.p27 .fm-faq details[open] { box-shadow: var(--ombre-1); }
+.p27 .fm-faq summary:focus-visible, .p27 .fm-plus summary:focus-visible { outline: none; }
+.p27 .fm-faq details:has(summary:focus-visible), .p27 .fm-plus details:has(summary:focus-visible) { outline: 3px solid var(--color-terracotta); outline-offset: 3px; }
+/* Cartes cliquables : la flèche avance au survol et au focus (comme le bouton principal), sans mouvement si réduit. */
+.p27 .go2 svg, .p27 .au-n .go svg { transition: transform .2s var(--ease); }
+.p27 .au-p:hover .go2 svg, .p27 .au-p:has(.cov:focus-visible) .go2 svg,
+.p27 .au-n:hover .go svg, .p27 .au-n:has(.cov:focus-visible) .go svg { transform: translateX(3px); }
+/* Téléphone : la phrase des cartes de prix est masquée, la hauteur de 250 px laissait un vide ; la carte se resserre. */
+@media (max-width: 767px) {
+  .p27 .au-p { min-height: 168px; }
+  .p27 .au-p .t { padding-right: 56px; }
+}

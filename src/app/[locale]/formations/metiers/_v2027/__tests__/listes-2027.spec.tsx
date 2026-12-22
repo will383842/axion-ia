@@ -60,8 +60,8 @@ const CAS = [
 
 describe.each(CAS)("liste par $nom v2027", (c) => {
   it("interrupteur allumé ; la page ne l'importe que dynamiquement", () => {
-    // Seule la liste « métiers » est allumée (lot 2) ; les autres listes restent éteintes.
-    expect(REFONTE.pages[c.cle]).toBe(c.cle === "formations-metiers" ? "nouvelle" : "ancienne");
+    // Les deux listes sont allumées : « métiers » au lot 2, « secteurs » au lot 3.
+    expect(REFONTE.pages[c.cle]).toBe("nouvelle");
     const src = readFileSync(resolve(RACINE, c.dossier, "page.tsx"), "utf8");
     expect(src).not.toMatch(/from\s+["'][^"']*_v2027/);
     expect(src).toMatch(/await import\(["'][^"']*_v2027/);
@@ -73,12 +73,14 @@ describe.each(CAS)("liste par $nom v2027", (c) => {
     expect(c.html).toContain('data-refonte="2027"');
     expect(c.html).toContain("/refonte/pages/formations.css");
     expect(c.html).toContain("/refonte/pages/formations-listes.css");
-    // Chaque liste a son propre visuel de héros : la carte pour « métiers », la rue des enseignes pour « secteurs ».
-    expect(c.html).toContain(
-      c.cle === "formations-secteurs"
-        ? 'class="fs-enseigne"'
-        : "/refonte/pages/formations/carte-formations.svg",
-    );
+    // « Par secteur » a son propre visuel (mosaïque des secteurs, passe du 22/12/2026) et sa feuille.
+    if (c.cle === "formations-secteurs") {
+      expect(c.html).toContain('class="fs-mosaique"');
+      expect(c.html).toContain("/refonte/pages/formations-secteurs.css");
+      expect(c.html).not.toContain("/refonte/pages/formations/carte-formations.svg");
+    } else {
+      expect(c.html).toContain("/refonte/pages/formations/carte-formations.svg");
+    }
     expect(c.html).toContain("/refonte/pages/formations/nuit-d.svg");
     expect(c.html).toContain("data-en-bref");
   });
@@ -121,13 +123,6 @@ describe.each(CAS)("liste par $nom v2027", (c) => {
     expect(titreDe(m).length).toBeLessThanOrEqual(60);
     expect(String(m.description).length).toBeLessThanOrEqual(155);
     expect(String(m.alternates?.canonical)).toContain(c.chemin);
-  });
-
-  it("enseignes : aucun aria-label ne masque le texte visible (WCAG 2.5.3)", () => {
-    if (c.cle !== "formations-secteurs") return;
-    const enseignes = c.html.match(/<a class="fs-enseigne"[^>]*>/g) ?? [];
-    expect(enseignes).toHaveLength(getFormationsV2ByCategorie(c.categorie).length);
-    for (const a of enseignes) expect(a).not.toContain("aria-label");
   });
 
   it("aucun nombre de formations écrit en dur dans le contenu", () => {

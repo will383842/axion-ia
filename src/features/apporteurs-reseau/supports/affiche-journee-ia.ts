@@ -324,7 +324,7 @@ export const APPEL = {
 /** La bande d'appel en VERSION CLIENT (sans apporteur) : ni prénom, ni téléphone, ni QR, ni verbe « appelez ». */
 export const APPEL_CLIENT = {
   titre: "Parlons-en : ",
-  suite: "réservez votre Diagnostic IA.",
+  suite: "réservez votre premier échange gratuit.",
   adresse: "Axion-IA.com · axion-ia.com",
 } as const;
 

@@ -3,51 +3,24 @@ import type { ReactNode } from "react";
 import { Icone } from "@/components/pages-2027/formulaires/Parties";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
-import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
-import { RGPD, RETRAIT } from "@/content/barometre-questionnaire/textes";
+import { RGPD, RETRAIT, SECTIONS } from "@/content/barometre-questionnaire/textes";
 
 import * as c from "./contenu-2027";
+import { Picto } from "./visuels";
 
-/** Le cadran du baromètre : décor du premier écran (SVG en ligne, couleurs posées par la feuille de la page). */
-function Cadran() {
-  const graduations = Array.from({ length: 15 }, (_, i) => -90 + i * (180 / 14));
-  return (
-    <div className="qb-cadran" aria-hidden="true">
-      <svg viewBox="0 0 400 250" width="400" height="250" focusable="false">
-        <path className="qb-arc qb-arc--1" d="M40 210a160 160 0 0 1 80-138.6" />
-        <path className="qb-arc qb-arc--2" d="M120 71.4a160 160 0 0 1 160 0" />
-        <path className="qb-arc qb-arc--3" d="M280 71.4A160 160 0 0 1 360 210" />
-        {graduations.map((a) => (
-          <line
-            key={a}
-            className="qb-grad"
-            x1="200"
-            y1="78"
-            x2="200"
-            y2={a % 45 === 0 ? 100 : 90}
-            transform={`rotate(${a} 200 210)`}
-          />
-        ))}
-        <g className="qb-aiguille">
-          <path d="M193 210 200 74l7 136z" />
-        </g>
-        <circle className="qb-moyeu" cx="200" cy="210" r="20" />
-        <circle className="qb-moyeu-c" cx="200" cy="210" r="7" />
-      </svg>
-      <p className="qb-etiq qb-etiq--temps">{c.CADRAN.temps}</p>
-      <p className="qb-etiq qb-etiq--nb">
-        <b>{c.CADRAN.nombre}</b> {c.CADRAN.unite}
-      </p>
-    </div>
-  );
-}
+/** Le cadran du premier écran : fichier SVG statique (couleurs exactes de la charte), dimensions réservées. */
+const CADRAN_SRC = "/refonte/pages/questionnaire-barometre/barometre.svg";
 
 /**
  * « Questionnaire du Baromètre » v2027. Serveur : le formulaire (`FormulaireBarometre`) et le retrait
  * (`RetraitQuestionnaire`) sont les MÊMES composants que l'ancienne page, passés en `formulaire` et `retrait` avec les
  * MÊMES props ; l'ouverture de la collecte (`estOuvert`) est décidée par la page, comme avant. Le bloc `#retrait` est
- * TOUJOURS présent. Pas de fil d'Ariane ni de JSON-LD : la page est `noindex`, diffusée par lien.
+ * TOUJOURS présent. Pas de fil d'Ariane lié ni de JSON-LD : la page est `noindex`, diffusée par lien, et n'offre aucun
+ * lien qui fasse quitter le questionnaire (le bouton du premier écran est une ancre de la page).
+ *
+ * Idée visuelle (reprise du 22/12/2026) : un baromètre dont la mesure est « en cours de relevé ». Aucun résultat
+ * n'est montré. Feuille propre : `public/refonte/pages/questionnaire-barometre.css` (classes `qb-*`).
  */
 export function CorpsQuestionnaire2027({
   formulaire,
@@ -60,12 +33,14 @@ export function CorpsQuestionnaire2027({
   ferme: { titre: string; texte: string } | null;
   retrait: ReactNode;
 }) {
+  const parties = [SECTIONS.entreprise, SECTIONS.usage, SECTIONS.freins, SECTIONS.ouvertes];
   return (
     <CadrePage2027 cle="questionnaire-barometre">
       <FeuillePage2027 cle="contact-recherche" />
       <FeuillePage2027 cle="formulaires" />
       <FeuillePage2027 cle="questionnaire-barometre" />
-      {/* Premier écran, « le cadran » : titre, cadran du baromètre et bouton visibles ensemble. */}
+
+      {/* 1. Premier écran : le gain, le cadran, un bouton */}
       <section className="qb-hero" aria-labelledby="hero-heading">
         <div className="p27-in">
           <nav className="p27-fil" aria-label="Fil d’Ariane">
@@ -75,85 +50,116 @@ export function CorpsQuestionnaire2027({
             </ol>
           </nav>
           <div className="qb-hero-g">
-            <div className="qb-tete">
-              <p className="cr-chip">{c.SURTITRE}</p>
-              <Titre niveau={1} texte={c.H1} id="hero-heading" />
-              <p className="qb-appui">{c.APPUI}</p>
-            </div>
-            <Cadran />
+            <p className="qb-kick">{c.SURTITRE}</p>
+            <h1 className="p27-h p27-h--1" id="hero-heading">
+              {c.H1.map((l) => (
+                <span key={l.texte} className="qb-ligne">
+                  {l.texte}
+                  {"accent" in l ? <em className="p27-acc">{l.accent}</em> : null}{" "}
+                </span>
+              ))}
+            </h1>
+            <p className="qb-lead">{c.APPUI}</p>
+            <figure className="qb-fig">
+              {/* eslint-disable-next-line @next/next/no-img-element -- SVG statique, dimensions réservées, image du premier écran */}
+              <img
+                src={CADRAN_SRC}
+                alt={c.CADRAN.alt}
+                width="520"
+                height="440"
+                fetchPriority="high"
+              />
+              <figcaption className="qb-releve">
+                <i aria-hidden="true" />
+                {c.CADRAN.releve}
+              </figcaption>
+              {c.CADRAN.etiquettes.map((e, i) => (
+                <span key={e} className={`qb-etiq qb-etiq--${i + 1}`} aria-hidden="true">
+                  {e}
+                </span>
+              ))}
+            </figure>
             <div className="qb-actions">
               <a className="p27-btn" href="#questions">
-                {c.BOUTON}
+                {formulaire ? c.BOUTON : c.BOUTON_FERME}
               </a>
-              <a className="qb-lien" href="#retrait">
-                {c.LIEN_RETRAIT}
+              <a className="qb-lien" href="#mention">
+                {c.LIEN_INFO}
               </a>
             </div>
           </div>
         </div>
       </section>
 
-      <Section fond="sable" etiquette="t-info">
-        <div className="qb-info">
-          <h2 className="p27-h p27-h--2" id="t-info">
-            {c.TITRE_INFO.avant}
-            <em className="p27-acc">{c.TITRE_INFO.accent}</em>
-          </h2>
-          <ul className="qb-puces">
-            {c.PUCES.map((p, i) => (
-              <li key={p}>
-                <span className="qb-puce-n" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <Icone nom="coche" />
-                {p}
+      {/* 2. Trois repères (bande sombre, bord en courbe), le résumé citable et la mention d'information */}
+      <section className="qb-reperes" aria-labelledby="t-rep">
+        <div className="p27-in">
+          <Titre niveau={2} texte={c.TITRE_REPERES} id="t-rep" />
+          <ul className="qb-cartes">
+            {c.REPERES.map((r) => (
+              <li key={r.mot}>
+                <Picto nom={r.icone} />
+                <b>{r.mot}</b>
+                <span>{r.appui}</span>
               </li>
             ))}
           </ul>
-          <p className="cr-bref qb-bref" data-en-bref>
-            {c.EN_BREF}
-          </p>
-          <details className="fo-plus">
-            <summary>{c.RESUME_INFO}</summary>
-            <div>
-              <dl>
-                {RGPD.map((r) => (
-                  <div key={r.titre}>
-                    <dt>{r.titre}</dt>
-                    <dd>{r.texte}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </details>
-        </div>
-      </Section>
-
-      <Section id="questions" etiquette="t-q">
-        <h2 className="cr-sr" id="t-q">
-          {c.TITRE_QUESTIONS}
-        </h2>
-        <div className="fo-outil">
-          {formulaire ??
-            (ferme ? (
-              <div className="fo-info" role="status">
-                <Icone nom="aide" />
-                <span>
-                  <b>{ferme.titre}</b>
-                  <br />
-                  {ferme.texte}
-                </span>
+          <div className="qb-suite">
+            <p className="qb-bref" data-en-bref>
+              {c.EN_BREF}
+            </p>
+            <details className="fo-plus qb-mention" id="mention">
+              <summary>{c.RESUME_INFO}</summary>
+              <div>
+                <dl>
+                  {RGPD.map((r) => (
+                    <div key={r.titre}>
+                      <dt>{r.titre}</dt>
+                      <dd>{r.texte}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
-            ) : null)}
-          <section id="retrait" aria-labelledby="bq-retrait-titre" className="fo-retrait">
-            <h2 id="bq-retrait-titre" className="p27-h p27-h--2">
-              {RETRAIT.titre}
-            </h2>
-            <p className="fo-texte">{RETRAIT.intro}</p>
-            {retrait}
-          </section>
+            </details>
+          </div>
         </div>
-      </Section>
+      </section>
+
+      {/* 3. Les questions : colonne graduée des quatre parties, puis le formulaire réel */}
+      <section className="qb-questions" id="questions" aria-labelledby="t-q">
+        <div className="p27-in qb-q-g">
+          <div className="qb-col">
+            <Titre niveau={2} texte={c.TITRE_QUESTIONS} id="t-q" />
+            <p className="qb-col-t">{c.COLONNE.titre}</p>
+            <ol className="qb-grad">
+              {parties.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+              <li className="qb-grad-fin">{c.COLONNE.fin}</li>
+            </ol>
+          </div>
+          <div className="fo-outil qb-outil">
+            {formulaire ??
+              (ferme ? (
+                <div className="fo-info" role="status">
+                  <Icone nom="aide" />
+                  <span>
+                    <b>{ferme.titre}</b>
+                    <br />
+                    {ferme.texte}
+                  </span>
+                </div>
+              ) : null)}
+            <section id="retrait" aria-labelledby="bq-retrait-titre" className="fo-retrait">
+              <h2 id="bq-retrait-titre" className="p27-h p27-h--2">
+                {RETRAIT.titre}
+              </h2>
+              <p className="fo-texte">{RETRAIT.intro}</p>
+              {retrait}
+            </section>
+          </div>
+        </div>
+      </section>
     </CadrePage2027>
   );
 }
