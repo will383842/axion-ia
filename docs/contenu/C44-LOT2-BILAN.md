@@ -22,7 +22,9 @@ Branche `blog/c44-lot2-publication-souple`. Section du plan : § 3.3, points 1 �
 
 ## Tests
 
-Ajoutés ou modifiés : `barrieres-separees.spec.ts`, `preuve-en-panne.spec.ts`, `plan-365/__tests__/publication-auto.spec.ts` (fond seul), `chaine/publication-auto.spec.ts` (type réseau pour le verrou, blog sans verrou), `content-publish-worker-plan-365.spec.ts` (nouveau groupe « blog R7 »). `annulation-job-publication.spec.ts` et `content-publish-worker-indexation-auto.spec.ts` : la politique de test coupe `publicationAutoBlog`, parce qu'elles figent la relecture d'avant. `tsc` propre, eslint propre, 396 fichiers de tests ciblés verts.
+Ajoutés ou modifiés : `barrieres-separees.spec.ts`, `preuve-en-panne.spec.ts`, `plan-365/__tests__/publication-auto.spec.ts` (fond seul), `chaine/publication-auto.spec.ts` (type réseau pour le verrou, blog sans verrou), `content-publish-worker-plan-365.spec.ts` (nouveau groupe « blog R7 »). `annulation-job-publication.spec.ts` et `content-publish-worker-indexation-auto.spec.ts` : la politique de test coupe `publicationAutoBlog`, parce qu'elles figent la relecture d'avant. `tsc` propre, eslint propre. Après correction et rebase : `content-gen`, `queue/workers` et `actions/content-gen` verts (771 fichiers sur 772) ; seul `kb-ingest/url-extractor.spec.ts` échoue (4 tests, il va chercher une vraie URL sur le réseau, hors de cette PR).
+
+Ajoutés à la correction : décisions 1 à 6 testées dans `content-publish-worker-plan-365.spec.ts` (blog sans marqueur + porte B07 → retenu, B02/B04/B09/B12/B14/B07 → retenu, B06 non évalué → retenu, plan 365 de type blog + plan éteint → retenu, interrupteur illisible, `"false"`, `null`, `0` → éteint, promesse et formule chiffrée → retenues, ton → avertissement), `publication-auto.spec.ts` et `publication-auto-blog.spec.ts`.
 
 ## Reste
 
@@ -36,7 +38,7 @@ Ajoutés ou modifiés : `barrieres-separees.spec.ts`, `preuve-en-panne.spec.ts`,
 - La détection de panne s'appuie sur les lignes du journal « Fact-check par Claude … » ; si le libellé change dans le worker de génération, la détection ne verra plus de verdict et reportera pendant 6 h.
 - Critères de porte classés FORME (liste blanche, justifiée ligne par ligne dans `CRITERES_PORTE_DE_FORME`) sans lecture approfondie de chaque critère : B05, B06, B08, B11*, B13 (B10 et B16 ne sont pas branchés). B07 et B14 sont décidés FOND (décision du pilote).
 - **`seo-avant-publication-io.ts`** : seul `meta-titre-marque` retient, selon la règle « absent de `CODES_FOND` = forme ». Tout futur code SEO de marque ou de fait devra être classé FOND dans `fond-forme.ts` ; sinon il ne retiendra pas. Aucun code modifié ici.
-- `fond-forme.ts` : la version de ce lot est provisoire ; la PR #4396 apporte la version définitive (CODES_FOND / CODES_FORME, test d'exhaustivité). Au rebase, garder celle de `main`, y ajouter B07 et B14 là où la porte les lit.
+- `fond-forme.ts` : la PR #4396 est fusionnée ; la branche est rebasée sur `origin/main` et garde la version de `main` (fichier et spec). Elle classe déjà B07 et B14 en FOND. La porte, elle, lit sa propre liste blanche `CRITERES_PORTE_DE_FORME`, plus stricte : B12 y est FOND (classe « dur » du registre), alors que `fond-forme.ts` le range en FORME ; B12 n'est pas branché, donc sans effet aujourd'hui. À aligner dans une PR de la chaîne.
 
 ## Risques
 
