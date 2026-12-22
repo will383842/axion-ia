@@ -6,7 +6,8 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import type { ReactNode } from "react";
+import { describe, expect, it, vi } from "vitest";
 
 import { REFONTE } from "@/lib/refonte/pages";
 
@@ -28,6 +29,15 @@ import { CorpsWidgetBuilder2027 } from "../../widget-builder/_v2027/Corps";
 import { CorpsWidgetOffres2027 } from "../../widget/_v2027/Corps";
 import * as cles from "../cles";
 import * as contenu from "../contenu-2027";
+
+// Le `Link` de next-intl (configurateur) ne se charge pas hors de Next : lien simple, préfixe « /fr » comme en ligne.
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, children, ...reste }: { href: string; children: ReactNode }) => (
+    <a href={`/fr${href === "/" ? "" : href}`} {...reste}>
+      {children}
+    </a>
+  ),
+}));
 
 const RACINE = resolve(__dirname, "../../../../../..");
 const APP = join(RACINE, "src/app/[locale]");
@@ -267,6 +277,18 @@ describe("carrières et candidatures v2027", () => {
     expect(wb.match(/<h1[ >]/g)).toHaveLength(1);
     expect(wb).toContain('data-temoin="configurateur"');
     expect(wb).toContain('id="builder"');
+    expect(wb).toContain('href="/fr/carrieres"');
+    expect(wb).toContain("BreadcrumbList");
+    // Cliquet du bundle public : ni cette page ni « compléter » n'embarquent `next/link`.
+    for (const f of [
+      "carrieres/widget-builder/_v2027/Corps.tsx",
+      "completer-ma-candidature/_v2027/Corps.tsx",
+      "carrieres/_v2027/ZoneFormulaire.tsx",
+    ]) {
+      expect(readFileSync(join(APP, f), "utf8"), f).not.toMatch(
+        /from "next\/link"|socle\/FilAriane/,
+      );
+    }
     sansInterdit(wb);
 
     const faq = [{ question: "Que demande le dossier ?", reponse: "Huit questions." }];

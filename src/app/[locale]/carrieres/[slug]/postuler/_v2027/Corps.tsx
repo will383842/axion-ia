@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
+import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 
 import { CLE_POSTULER, FEUILLE_FORMULAIRE, marqueComplete } from "../../../_v2027/cles";
@@ -102,12 +103,16 @@ export function CorpsPostuler2027({
       <FeuillePage2027 cle="carriere-postuler" />
       <ZoneFormulaire
         classe="cpo"
-        fil={[
-          { nom: "Accueil", href: "/" },
-          { nom: "Carrières", href: "/carrieres" },
-          { nom: poste, href: `/carrieres/${slug}` },
-          { nom: "Candidature", href: `/carrieres/${slug}/postuler` },
-        ]}
+        ariane={
+          <FilAriane
+            items={[
+              { nom: "Accueil", href: "/" },
+              { nom: "Carrières", href: "/carrieres" },
+              { nom: poste, href: `/carrieres/${slug}` },
+              { nom: "Candidature", href: `/carrieres/${slug}/postuler` },
+            ]}
+          />
+        }
         surtitre={
           variante === "independant" ? "Missions en entreprise" : "Nous avons hâte de vous lire"
         }

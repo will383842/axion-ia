@@ -6,7 +6,6 @@
  */
 import type { ReactNode } from "react";
 
-import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 
@@ -19,7 +18,7 @@ export interface Repere {
 
 export function ZoneFormulaire({
   classe,
-  fil,
+  ariane,
   surtitre,
   h1,
   appui,
@@ -30,7 +29,9 @@ export function ZoneFormulaire({
 }: {
   /** Classe propre à la page (fond, visuel) : `cpo`, `csp`, `cco`… */
   classe: string;
-  fil?: ReadonlyArray<{ nom: string; href: string }>;
+  /** Fil d'Ariane déjà rendu (`FilAriane`), passé par la page : ce composant n'importe pas `next/link`, pour ne pas
+   *  l'ajouter au JavaScript des pages qui n'ont pas de fil (lien personnel). */
+  ariane?: ReactNode;
   surtitre?: string;
   h1: TexteAccent;
   appui?: ReactNode;
@@ -43,7 +44,7 @@ export function ZoneFormulaire({
   return (
     <section className={`cfo-zone ${classe}`} aria-labelledby="cfo-h1">
       <div className="p27-in">
-        {fil ? <FilAriane items={fil} /> : null}
+        {ariane}
         <div className="cfo-g">
           <div className="cfo-t">
             {surtitre ? <p className="cfo-kick">{surtitre}</p> : null}

@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
+import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 
 import { CLE_SPONTANEE, FEUILLE_FORMULAIRE } from "../../_v2027/cles";
 import { ZoneFormulaire } from "../../_v2027/ZoneFormulaire";
@@ -56,11 +57,15 @@ export function CorpsCandidatureSpontanee2027({ children }: { children: ReactNod
       <FeuillePage2027 cle="candidature-spontanee" />
       <ZoneFormulaire
         classe="csp"
-        fil={[
-          { nom: "Accueil", href: "/" },
-          { nom: "Carrières", href: "/carrieres" },
-          { nom: "Candidature spontanée", href: "/carrieres/candidature-spontanee" },
-        ]}
+        ariane={
+          <FilAriane
+            items={[
+              { nom: "Accueil", href: "/" },
+              { nom: "Carrières", href: "/carrieres" },
+              { nom: "Candidature spontanée", href: "/carrieres/candidature-spontanee" },
+            ]}
+          />
+        }
         surtitre="Nous lisons tout"
         h1={{ avant: "Aucune offre ne ", accent: "correspond", apres: " ?" }}
         appui={

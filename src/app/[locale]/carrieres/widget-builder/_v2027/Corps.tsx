@@ -5,14 +5,14 @@
  * Idée visuelle : la fenêtre du site d'accueil. Une fenêtre de navigateur dessinée où le bloc d'offres vient se loger.
  * Vouvoiement (charte § 2 : l'ancien titre tutoyait). Page `noindex` (inchangé). CSS : `carrieres-widget-builder.css`.
  */
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
-import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
+import { Link } from "@/i18n/navigation";
+import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
 import { CLE_WIDGET_BUILDER } from "../../_v2027/cles";
 import { Picto, type NomPicto } from "../../_v2027/pictos";
@@ -21,7 +21,7 @@ const FIL = [
   { nom: "Accueil", href: "/" },
   { nom: "Carrières", href: "/carrieres" },
   { nom: "Intégrer nos offres", href: "/carrieres/widget-builder" },
-];
+] as const;
 
 const ETAPES: ReadonlyArray<{ picto: NomPicto; titre: string; texte: string }> = [
   {
@@ -118,7 +118,30 @@ export function CorpsWidgetBuilder2027({ children }: { children: ReactNode }) {
       {/* 1. Premier écran (B1) */}
       <section className="cwb-hero" aria-labelledby="cwb-h1">
         <div className="p27-in">
-          <FilAriane items={FIL} />
+          {/* Fil d'Ariane avec le `Link` de next-intl, déjà embarqué par l'ancienne page : `next/link` (socle `FilAriane`)
+              ajoutait 1,6 kB au JavaScript de cette page (cliquet du bundle public). */}
+          <nav className="p27-fil" aria-label="Fil d'Ariane">
+            <ol>
+              {FIL.map((it, i) => (
+                <li key={it.href} aria-current={i === FIL.length - 1 ? "page" : undefined}>
+                  {i === FIL.length - 1 ? it.nom : <Link href={it.href}>{it.nom}</Link>}
+                </li>
+              ))}
+            </ol>
+          </nav>
+          {/* BreadcrumbList en balise simple : le composant JSON-LD du socle passe par `next/script`, que cette page
+              n'embarquait pas (1,5 kB de plus sur le cliquet du bundle public). Contenu statique, sans donnée saisie. */}
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(
+                buildBreadcrumbJsonLd({
+                  locale: "fr",
+                  items: FIL.map((i) => ({ name: i.nom, href: i.href })),
+                }),
+              ).replace(/</g, "\\u003c"),
+            }}
+          />
           <div className="cwb-hero-g">
             <div className="cwb-hero-t">
               <p className="cfo-kick">Widget à intégrer · gratuit</p>
@@ -138,12 +161,7 @@ export function CorpsWidgetBuilder2027({ children }: { children: ReactNode }) {
                 <a className="p27-btn" href="#builder" data-cta="widget-builder-start">
                   Générer mon code
                 </a>
-                <Link
-                  className="cwb-lien"
-                  href="/fr/carrieres"
-                  prefetch={false}
-                  data-cta="widget-builder-see-careers"
-                >
+                <Link className="cwb-lien" href="/carrieres" data-cta="widget-builder-see-careers">
                   Voir la page carrières
                 </Link>
               </div>
