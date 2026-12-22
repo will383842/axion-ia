@@ -11,7 +11,12 @@ import { captureException } from "@sentry/nextjs";
 
 import { getClientIp, getClientUserAgent } from "@/lib/client-ip";
 import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
-import { demanderMaPage } from "@/features/apporteurs-reseau/page-equipe";
+import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import {
+  demanderMaPage,
+  MESSAGE_PAGE_INDISPONIBLE,
+} from "@/features/apporteurs-reseau/page-equipe";
+import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { QUESTIONNAIRES } from "@/lib/equipe/donnees/questionnaires";
 
 export type ResultatPageEquipe =
@@ -32,6 +37,12 @@ export async function demanderMaPageAction(fd: FormData): Promise<ResultatPageEq
       "consentement_publication",
     );
     if (refus) return { ok: false, message: refus };
+    // Le lien et l'état du dossier se vérifient AVANT de lire le fichier en mémoire : un lien invalide,
+    // un dossier restreint ou non signé sont refusés sans le lire.
+    const dossier = await lireDossierParLien(txt(fd, "id", 100), txt(fd, "jeton", 100));
+    if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") {
+      return { ok: false, message: MESSAGE_PAGE_INDISPONIBLE };
+    }
     const categorie: Record<string, string> = {};
     for (const q of QUESTIONNAIRES.apporteur.v1!.questions) {
       const v = txt(fd, `q_${q.id}`, q.max);

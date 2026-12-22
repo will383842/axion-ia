@@ -67,8 +67,8 @@ export function ActionsProposition({
       {nonTenu ? (
         <p>
           Ce rendez-vous a été annulé, reporté ou le client ne s&apos;est pas présenté : il ne
-          valide pas l&apos;entreprise. S&apos;il a été annulé par Axion IA, il est réputé tenu :
-          saisissez-le plus bas (« Annulé par Axion IA »). Sinon, écartez-le.
+          valide pas l&apos;entreprise. S&apos;il a été annulé par Axion-IA.com, il est réputé tenu
+          : saisissez-le plus bas (« Annulé par Axion-IA.com »). Sinon, écartez-le.
         </p>
       ) : (
         <form action={valider} className="flex flex-wrap items-end gap-[var(--space-admin-2)]">
@@ -130,7 +130,7 @@ export function ActionsProposition({
               Écarter retire seulement ce rendez-vous. Si une déclaration plus ancienne existe pour
               cette entreprise, elle reste retenue pour son apporteur jusqu&apos;à la fin de ses 30
               jours de protection. À faire seulement si l&apos;annulation ou l&apos;erreur ne vient
-              pas d&apos;Axion IA.
+              pas d&apos;Axion-IA.com.
             </span>
             <label className="flex basis-full flex-col gap-1">
               <span>Motif de l&apos;écartement (200 caractères au plus)</span>
@@ -164,7 +164,7 @@ export function ActionsProposition({
   );
 }
 
-/** Saisie par le dirigeant d'un rendez-vous téléphonique, sur place, ou annulé par Axion IA. */
+/** Saisie par le dirigeant d'un rendez-vous téléphonique, sur place, ou annulé par Axion-IA.com. */
 export function SaisirRendezVous({
   entreprises,
   aujourdhuiLocal,
@@ -204,11 +204,11 @@ export function SaisirRendezVous({
         <select name="canal" required className="admin-input" defaultValue="telephone">
           <option value="telephone">Appel téléphonique</option>
           <option value="sur_place">Rendez-vous sur place</option>
-          <option value="annule_par_axion">Annulé par Axion IA (réputé tenu)</option>
+          <option value="annule_par_axion">Annulé par Axion-IA.com (réputé tenu)</option>
         </select>
       </label>
       <label className="flex flex-col gap-1">
-        A eu lieu le (annulé par Axion IA : date à laquelle il était fixé)
+        A eu lieu le (annulé par Axion-IA.com : date à laquelle il était fixé)
         <input
           type="datetime-local"
           name="tenuLe"
@@ -233,8 +233,9 @@ export function SaisirRendezVous({
         />
       </label>
       <p className="basis-full text-[color:var(--color-admin-fg-muted)]">
-        Annulé par Axion IA : indiquez la date à laquelle le rendez-vous était fixé. Il est réputé
-        avoir eu lieu à cette date ; une date à venir est refusée (il n&apos;a pas encore eu lieu).
+        Annulé par Axion-IA.com : indiquez la date à laquelle le rendez-vous était fixé. Il est
+        réputé avoir eu lieu à cette date ; une date à venir est refusée (il n&apos;a pas encore eu
+        lieu).
       </p>
       {demande ? (
         <>

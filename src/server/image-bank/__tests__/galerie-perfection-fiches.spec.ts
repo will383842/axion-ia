@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { controlerUnicite, type FicheComparee } from "../reecriture/unicite";
+import { cleanImageTitle } from "../utils/title";
 
 const RACINE = process.cwd();
 const DOSSIER = join(RACINE, "docs", "image-bank");
@@ -36,6 +37,14 @@ interface Fiche {
   faq: Qr[];
   liens: string[];
 }
+
+/** Les 4 lots de décembre 2026 (68 fiches) : créés en base le 22/12, corrigés par `maj-textes-lots`. */
+const LOTS = [
+  "banque-2026-12/fiches.json",
+  "banque-archi-2026-12/fiches.json",
+  "banque-services-2026-12/fiches.json",
+  "banque-transfo-2026-12/fiches.json",
+];
 
 const SOURCES = [
   "banque-2026-12/fiches.json",
@@ -180,6 +189,119 @@ describe("galerie : corpus des fiches", () => {
       for (const m of controlerUnicite(f, comparees)) {
         proches.push(`${f.slug} [${m.champ}] ${m.message} → ${m.proche} (${m.score.toFixed(2)})`);
       }
+    }
+    expect(proches).toEqual([]);
+  });
+});
+
+describe("galerie : les 4 lots de décembre 2026", () => {
+  const DES_LOTS = FICHES.filter((f) => LOTS.includes(f.source));
+  const DU_LOT_BANQUE = FICHES.filter((f) => f.source === "banque-2026-12/fiches.json");
+  const mots = (t: string): number => t.split(/\s+/).filter(Boolean).length;
+
+  it("rassemble les 68 fiches des 4 lots", () => {
+    expect(DES_LOTS).toHaveLength(68);
+    expect(DU_LOT_BANQUE).toHaveLength(28);
+  });
+
+  it("aucun title ni metaTitle n'est coupé : cleanImageTitle(x) === x, 60 signes au plus", () => {
+    const coupes: string[] = [];
+    for (const f of DES_LOTS) {
+      for (const champ of ["title", "metaTitle"] as const) {
+        const x = f[champ];
+        if (cleanImageTitle(x) !== x || x.length > 60) coupes.push(`${f.slug} [${champ}] ${x}`);
+      }
+    }
+    expect(coupes).toEqual([]);
+  });
+
+  it("aucun titre ni titre méta ne parle du format (« visuel carré », « bannière »)", () => {
+    const formats = /visuel\s+carr|banni[èe]re|\bcarr[ée]e?\b/i;
+    const fautes = DES_LOTS.flatMap((f) =>
+      (["title", "metaTitle"] as const)
+        .filter((c) => formats.test(f[c]))
+        .map((c) => `${f.slug} [${c}] ${f[c]}`),
+    );
+    expect(fautes).toEqual([]);
+  });
+
+  it("les 28 fiches de banque-2026-12 : alt de 30 à 125 signes, description méta de 140 à 160", () => {
+    const hors: string[] = [];
+    for (const f of DU_LOT_BANQUE) {
+      if (f.alt.length < 30 || f.alt.length > 125) hors.push(`${f.slug} : alt ${f.alt.length}`);
+      if (f.metaDescription.length < 140 || f.metaDescription.length > 160) {
+        hors.push(`${f.slug} : metaDescription ${f.metaDescription.length}`);
+      }
+    }
+    expect(hors).toEqual([]);
+  });
+
+  it("les 28 fiches de banque-2026-12 : 300 mots de texte propre au moins, 4 questions", () => {
+    const faibles: string[] = [];
+    for (const f of DU_LOT_BANQUE) {
+      const total =
+        [f.title, f.aiSummary, f.caption, f.alt, f.description].reduce((n, t) => n + mots(t), 0) +
+        f.faq.reduce((n, q) => n + mots(q.question) + mots(q.reponse), 0);
+      if (total < 300) faibles.push(`${f.slug} : ${total} mots`);
+      if (f.faq.length !== 4) faibles.push(`${f.slug} : ${f.faq.length} questions`);
+    }
+    expect(faibles).toEqual([]);
+  });
+
+  it("ni « zéro erreur », ni chiffre, ni « Axion-IA » seul dans les 28 fiches", () => {
+    const fautes: string[] = [];
+    for (const f of DU_LOT_BANQUE) {
+      const tout = [
+        ...CHAMPS_TEXTE.map((c) => f[c]),
+        ...f.faq.flatMap((q) => [q.question, q.reponse]),
+      ].join(" | ");
+      if (/z[ée]ro\s+erreur/i.test(tout)) fautes.push(`${f.slug} : zéro erreur`);
+      if (/\d/.test(tout)) fautes.push(`${f.slug} : chiffre`);
+      if (/Axion-IA(?!\.com)/.test(tout)) fautes.push(`${f.slug} : Axion-IA sans .com`);
+    }
+    expect(fautes).toEqual([]);
+  });
+
+  it("les 6 paires bannière/carré traitent un angle différent : mots-clés, titres et questions distincts", () => {
+    const paires = [
+      "associations-benevoles-ia",
+      "batiment-devis-chantier-ia",
+      "bras-droit-ia-assistant",
+      "conseil-ia-taches-avant-logiciels",
+      "devenir-apporteur-affaires",
+      "salaries-heures-rendues-ia",
+    ];
+    const fautes: string[] = [];
+    for (const p of paires) {
+      const b = DU_LOT_BANQUE.find((f) => f.slug === `axion-ia-${p}-banniere`);
+      const c = DU_LOT_BANQUE.find((f) => f.slug === `axion-ia-${p}-carre`);
+      if (!b || !c) {
+        fautes.push(`${p} : paire incomplète`);
+        continue;
+      }
+      if (norm(b.keywordsPrimary) === norm(c.keywordsPrimary)) fautes.push(`${p} : même mot-clé`);
+      if (norm(b.title) === norm(c.title)) fautes.push(`${p} : même titre`);
+      const qb = new Set(b.faq.map((q) => norm(q.question)));
+      if (c.faq.some((q) => qb.has(norm(q.question)))) fautes.push(`${p} : question commune`);
+    }
+    expect(fautes).toEqual([]);
+  });
+
+  it("garde de ressemblance verte pour les 68 fiches des lots (contre tout le corpus)", () => {
+    const toutes: FicheComparee[] = FICHES.map((f) => ({
+      slug: f.slug,
+      title: f.title,
+      alt: f.alt,
+      caption: f.caption,
+      description: f.description,
+      aiSummary: f.aiSummary,
+      metaDescription: f.metaDescription,
+      faq: f.faq,
+    }));
+    const proches: string[] = [];
+    for (const f of toutes.filter((x) => DES_LOTS.some((l) => l.slug === x.slug))) {
+      for (const m of controlerUnicite(f, toutes))
+        proches.push(`${f.slug} [${m.champ}] ${m.message}`);
     }
     expect(proches).toEqual([]);
   });

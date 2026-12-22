@@ -3,7 +3,7 @@
  * (`definition`, `demonstration.sortie.titre`, `chiffre_public`), le rendu dans les cinq gabarits, le JSON-LD
  * cohérent avec le texte visible. Rendu serveur (HTML statique) : ce que reçoit un moteur sans JavaScript.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -32,6 +32,7 @@ import {
   textesPublicsEnrichi,
   tournuresInterditesEnrichi,
 } from "@/lib/cas-concrets/enrichi";
+import { secteursDuCas } from "@/lib/cas-concrets/facettes";
 import { gabaritDuGain } from "@/lib/cas-concrets/gabarits";
 import { versCarte } from "@/lib/cas-concrets/liste";
 import { TOURNURES_INTERDITES, tournuresInterdites } from "@/lib/cas-concrets/mots-interdits";
@@ -49,6 +50,7 @@ import {
   type CasEnrichi,
   type ChiffrePublic,
 } from "@/lib/cas-concrets/types";
+import { VAGUES } from "@/lib/cas-concrets/vagues-config";
 import { SITE_URL } from "@/lib/site-url";
 
 const RACINE = path.resolve(__dirname, "../../../../../..");
@@ -56,6 +58,9 @@ const catalogue = tousLesCas();
 const parId = new Map(catalogue.map((c) => [c.id, c]));
 const dates = { publication: "2027-01-12", modification: "2027-01-12" };
 const LOT_A = ["AA-09", "AA-11", "AA-14", "CV-11", "OC-18"];
+const VAGUE_1 = VAGUES[0]!.cas;
+/** Tout ce qui est livré : le lot A et la vague 1 (AA-09 est dans les deux). */
+const LIVRES = [...new Set([...LOT_A, ...VAGUE_1])].sort();
 
 const affiche = (id: string, enrichi: CasEnrichi = enrichiParId(id)!) => ({
   cas: avecTextesReecrits(parId.get(id)!, enrichi),
@@ -105,10 +110,10 @@ const CHIFFRE_DE_TEST: ChiffrePublic = {
   extrait: "Extrait de test.",
 };
 
-describe("contenus enrichis branchés (lot A)", () => {
-  it("les cinq cas du lot A sont chargés, valides et reliés au catalogue", () => {
-    expect(idsEnrichis().sort()).toEqual(LOT_A);
-    for (const id of LOT_A) {
+describe("contenus enrichis branchés (lot A et vague 1)", () => {
+  it("les cas du lot A et de la vague 1 sont chargés, valides et reliés au catalogue", () => {
+    expect(idsEnrichis().sort()).toEqual(LIVRES);
+    for (const id of LIVRES) {
       const e = enrichiParId(id)!;
       expect(e.id).toBe(id);
       expect(parId.has(id)).toBe(true);
@@ -118,7 +123,7 @@ describe("contenus enrichis branchés (lot A)", () => {
   });
 
   it("le contenu copié est celui de la source, au caractère près (rien d'inventé, rien de réécrit)", () => {
-    for (const id of LOT_A) {
+    for (const id of LIVRES) {
       const fichier = JSON.parse(
         readFileSync(path.join(RACINE, "src/content/cas-concrets/enrichis", `${id}.json`), "utf8"),
       ) as CasEnrichi;
@@ -127,7 +132,7 @@ describe("contenus enrichis branchés (lot A)", () => {
   });
 
   it("chaque cas enrichi a son image d'exemple, 1 200 × 630", () => {
-    for (const id of LOT_A) {
+    for (const id of LIVRES) {
       const octets = readFileSync(
         path.join(RACINE, "public", cheminImageExemple(parId.get(id)!.slug)),
       );
@@ -466,6 +471,65 @@ describe("les cinq gabarits rendent un contenu enrichi", () => {
         .join("|"),
     );
     expect(new Set(suites).size).toBe(5);
+  });
+});
+
+describe("vague 1 : les 40 cas", () => {
+  it("40 cas, tous prêts à publier", () => {
+    expect(new Set(VAGUE_1).size).toBe(40);
+    const prets = new Set(idsPretsAPublier());
+    expect(VAGUE_1.filter((id) => !prets.has(id))).toEqual([]);
+  });
+
+  it.each(VAGUE_1)("%s : un H1, la mention, le JSON-LD, l'image, aucun mot interdit", (id) => {
+    const { cas, enrichi } = affiche(id);
+    const html = rendreId(id);
+    const texte = texteSeul(html);
+    expect(dedans(html, /<h1[^>]*>([\s\S]*?)<\/h1>/g)).toEqual([enrichi.titre_question]);
+    expect(texte).toContain("Exemple type, non tiré d'un client réel.");
+    // `graphe` lève si un bloc JSON-LD est illisible.
+    const types = graphe(html).map((n) => n["@type"]);
+    for (const t of ["WebPage", "Article", "ImageObject", "FAQPage", "BreadcrumbList"])
+      expect(types).toContain(t);
+    const images = [...html.matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1]!);
+    expect(images).toContain(cheminImageExemple(cas.slug));
+    for (const src of images) expect(existsSync(path.join(RACINE, "public", src)), src).toBe(true);
+    expect(tournuresInterdites(texte)).toEqual([]);
+    expect(tournuresInterditesEnrichi(enrichi)).toEqual([]);
+  });
+});
+
+describe("textes réécrits du catalogue", () => {
+  it("`ligne_des_comptes` réécrite remplace celle du catalogue, sur la page aussi", () => {
+    const { cas, enrichi } = affiche("CV-52");
+    const origine = parId.get("CV-52")!.ligne_des_comptes!;
+    const reecrite = enrichi.textes_reecrits.ligne_des_comptes!;
+    expect(reecrite).not.toBe(origine);
+    expect(cas.ligne_des_comptes).toBe(reecrite);
+    const texte = texteSeul(rendreId("CV-52"));
+    expect(texte).toContain(reecrite);
+    expect(texte).not.toContain(origine);
+  });
+
+  it("`secteurs` et `tache` réécrits s'affichent ; les facettes restent celles du catalogue", () => {
+    const origine = parId.get("AA-09")!;
+    const modele = enrichiParId("AA-09")!;
+    const enrichi: CasEnrichi = {
+      ...modele,
+      textes_reecrits: {
+        ...modele.textes_reecrits,
+        secteurs: ["Libellé réécrit sans famille"],
+        tache: "Tâche réécrite.",
+      },
+    };
+    expect(() => validerEnrichis({ "AA-09": enrichi }, () => true)).not.toThrow();
+    const cas = avecTextesReecrits(origine, enrichi);
+    expect(cas.secteurs).toEqual(["Libellé réécrit sans famille"]);
+    expect(cas.tache).toBe("Tâche réécrite.");
+    expect(secteursDuCas(cas)).toEqual(secteursDuCas(origine));
+    const texte = texteSeul(rendre(cas, enrichi));
+    expect(texte).toContain("Libellé réécrit sans famille");
+    for (const s of origine.secteurs.filter((x) => x !== "toutes")) expect(texte).not.toContain(s);
   });
 });
 

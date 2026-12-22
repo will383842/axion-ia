@@ -72,6 +72,20 @@ export interface RateLimitResult {
 }
 
 /**
+ * L'erreur a signaler si la reponse du pipeline n'est pas exploitable, sinon `null`.
+ *
+ * Une seule commande en erreur suffit : limiteur en panne, la conduite declaree s'applique.
+ */
+function panneDuPipeline(
+  results: ReadonlyArray<readonly [error: Error | null, result: unknown]> | null,
+): Error | null {
+  if (!results) return new Error("rate-limit: pipeline sans resultat");
+  const enErreur = results.find(([erreur]) => erreur);
+  // ⚠️ Le NOM seul : l'erreur d'origine peut porter la commande, donc la cle complete.
+  return enErreur ? new Error(`rate-limit: commande en erreur (${enErreur[0]?.name})`) : null;
+}
+
+/**
  * CONSULTE un compteur sans y ajouter de tentative.
  *
  * ── 🔴 Pourquoi cette fonction existe (2026-09-06) ───────────────────────────
@@ -105,9 +119,8 @@ export async function consulterRateLimit(
     pipe.zcard(key);
     const results = await pipe.exec();
 
-    if (!results) {
-      return surPanne(new Error("rate-limit: pipeline sans resultat"), key, now, config, windowMs);
-    }
+    const panne = panneDuPipeline(results);
+    if (!results || panne) return surPanne(panne, key, now, config, windowMs);
     const count = (results[1]?.[1] as number | undefined) ?? 0;
     return {
       // 🔑 `<` et non `<=` : la tentative en cours n'est PAS encore comptee.
@@ -141,7 +154,8 @@ export async function enregistrerTentative(key: string, config: RateLimitConfig)
     pipe.zremrangebyscore(key, 0, now - windowMs);
     pipe.zadd(key, now, member);
     pipe.pexpire(key, windowMs);
-    await pipe.exec();
+    const panne = panneDuPipeline(await pipe.exec());
+    if (panne) throw panne;
   } catch (err) {
     // Meme signalement que les verdicts : un compteur aveugle doit etre datable.
     capturerException(err, {
@@ -169,11 +183,8 @@ export async function checkRateLimit(
     pipe.pexpire(key, windowMs);
     const results = await pipe.exec();
 
-    if (!results) {
-      // Pipeline sans resultat : Redis a repondu, mais pas exploitablement.
-      // Meme traitement qu'une panne — c'en est une.
-      return surPanne(new Error("rate-limit: pipeline sans resultat"), key, now, config, windowMs);
-    }
+    const panne = panneDuPipeline(results);
+    if (!results || panne) return surPanne(panne, key, now, config, windowMs);
     const countResult = results[2];
     const count = (countResult?.[1] as number | undefined) ?? 0;
     const allowed = count <= config.limit;
