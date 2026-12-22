@@ -119,11 +119,12 @@ describe("pages.xml : aucune page noindex (règle générale)", () => {
     }
   });
 
-  it("/fr/plan-du-site est absent du plan tant que la clé REFONTE est éteinte", async () => {
+  it("/fr/plan-du-site est au plan maintenant que la clé REFONTE est allumée", async () => {
     const pages = (await sitemap({ id: Promise.resolve("pages") })).map((e) => e.url);
-    expect(REFONTE.pages["plan-du-site"] as string).toBe("ancienne");
-    expect(pageStatiqueAuPlan("/plan-du-site")).toBe(false);
-    expect(pages.some((u) => u.includes("/plan-du-site"))).toBe(false);
+    expect(REFONTE.pages["plan-du-site"] as string).toBe("nouvelle");
+    expect(pageStatiqueAuPlan("/plan-du-site")).toBe(true);
+    expect(pages.some((u) => u.includes("/fr/plan-du-site"))).toBe(true);
+    expect(pages.some((u) => u.includes("/en/plan-du-site"))).toBe(false);
   });
 
   it("/fr/livres est absent du plan tant qu'aucun livre n'est en vente", async () => {
