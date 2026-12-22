@@ -88,9 +88,6 @@ describe("aperçu console = rendu public 2027", () => {
   });
 
   it("même choix de gabarit que la page : un seul module, titre compris", () => {
-    process.env.BLOG_GABARITS_V2 = "true";
-    expect(gabarit2027({ contentType: "blog_article" }, HTML, VIEW.title)).toBeDefined();
-    process.env.BLOG_GABARITS_V2 = "false";
-    expect(gabarit2027({ contentType: "blog_article" }, HTML, VIEW.title)).toBeUndefined();
+    expect(gabarit2027({ contentType: "blog_article" }, HTML, VIEW.title)).toBe("analyse");
   });
 });
