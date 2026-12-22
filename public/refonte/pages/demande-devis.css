@@ -10,6 +10,9 @@
 .p27 .dv-hero {
   position: relative;
   z-index: 1;
+  /* Décor (rond, tampon, agrandi au début de son animation) : jamais de défilement horizontal. `clip` et non
+     `hidden` : la feuille doit toujours déborder vers le bas. */
+  overflow-x: clip;
   padding-block: var(--s-2) 0;
   background:
     radial-gradient(circle at 84% 30%, color-mix(in srgb, var(--color-pep-peche) 78%, transparent), transparent 52%),
@@ -255,7 +258,8 @@
   }
   /* La feuille déborde du premier écran sur la bande du formulaire */
   .p27 .dv-fig {
-    width: min(100%, 430px);
+    /* La marge de droite se retire de la largeur : sinon la feuille sort de sa colonne sous 1 163 px */
+    width: min(100% - var(--s-6), 430px);
     margin: var(--s-2) var(--s-6) -64px auto;
   }
   .p27 .dv-feuille {
