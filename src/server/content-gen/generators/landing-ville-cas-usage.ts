@@ -139,7 +139,7 @@ ${factsContext}
     {
       "title": "Titre court du cas d'usage",
       "description": "50-80 mots décrivant le cas concret sans nommer de client.",
-      "benefit": "Avant : [tâche manuelle]. Après : l'IA prépare, vous validez.",
+      "benefit": "Avant : [tâche manuelle]. Après : [ce que l'IA prépare], puis une personne contrôle et décide.",
       "speakable_selector": ".speakable-cas-usage"
     }
   ]

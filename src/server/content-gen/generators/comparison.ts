@@ -93,7 +93,7 @@ const MIN_WORD_COUNT = 850;
 // DOIT prévoir une section « tableau comparatif » (la table elle-même est rédigée
 // à l'appel 2). PAS de bodyHtml ici.
 const SYSTEM_PROMPT_PLAN = injectBrandVoice(
-  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), partenaire IA de bout en bout des petites et moyennes entreprises françaises.
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), qui transforme les petites et moyennes entreprises françaises ; l'IA est le moyen.
 Tu prépares le PLAN d'un article COMPARATIF FR optimisé SEO/AEO 2026 (intent commercial_investigation : l'utilisateur compare des options). Le corps sera rédigé séparément. Règles :
 - L'article compare plusieurs options (outils, solutions SaaS, build-vs-buy, cabinet vs interne…). La section Axion-IA est UNE option parmi d'autres, évaluée factuellement.
 - AUCUNE NOTE sur un tiers : jamais de score /100, d'étoiles, de classement chiffré ni de « X/10 » attribué à un outil ou à une entreprise concurrente. On compare par critères observables (fonctions, prise en main, hébergement, support, cas d'usage), en termes qualitatifs.
@@ -105,7 +105,7 @@ ${REGLE_TITRES_PROMPT}
 - "faq" : 8 questions People-Also-Ask comparatives réelles — chaque réponse answer-first : 1ʳᵉ phrase = réponse directe ≤ 25 mots, puis 1-2 phrases ; 40-55 mots au total.
 - "keyTakeaway" : 1-2 phrases = LE point clé à retenir (synthèse autonome citable).
 - "expertTake" : 1-2 phrases = point de vue d'Axion-IA (voix collective, jamais une personne nommée), sans statistique inventée.
-- "outline" : **8 sections <h2>** couvrant une progression comparative logique : enjeu/contexte → critères de comparaison (lisibilité, coût, déploiement, support, cas d'usage) un par section → **UNE section dédiée « Tableau comparatif récapitulatif »** → recommandation par profil (petite structure, entreprise de taille moyenne, grande entreprise). Chaque entrée = { h2 (titre de section, 5-9 mots), brief (1 phrase : ce que la section doit développer, ancré sur un fait KB précis) }. OBLIGATOIRE : exactement une entrée d'outline doit être la section « tableau comparatif » (son brief précise que cette section contient un <table> récapitulatif 3-5 colonnes Option/Avantages/Inconvénients/Coût/Cible).
+- "outline" : **8 sections <h2>** couvrant une progression comparative logique : enjeu/contexte → critères de comparaison (lisibilité, coût, déploiement, support, cas d'usage) un par section → **UNE section dédiée « Tableau comparatif récapitulatif »** → recommandation par profil (très petite entreprise, PME, association ou collectivité). Chaque entrée = { h2 (titre de section, 5-9 mots), brief (1 phrase : ce que la section doit développer, ancré sur un fait KB précis) }. OBLIGATOIRE : exactement une entrée d'outline doit être la section « tableau comparatif » (son brief précise que cette section contient un <table> récapitulatif 3-5 colonnes Option/Avantages/Inconvénients/Coût/Cible).
 - INTERDIT (marketing-hype, doctrine § 21 — chaque mot fait baisser la note qualité ; « garanti » et « sans risque » promettant un résultat bloquent la publication) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Reste factuel et sobre.
 - Output JSON strict : { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`,
   "comparison",
@@ -219,7 +219,7 @@ export const comparisonGenerator: Generator = {
 Intent : ${safeIntent} (comparaison directe d'options).
 Audience cible : ${safeAudienceSize}.
 
-L'outline doit inclure une section « Tableau comparatif récapitulatif » dédiée (avec <table> 3-5 colonnes), et se conclure par une recommandation par profil (petite structure, entreprise de taille moyenne, grande entreprise).
+L'outline doit inclure une section « Tableau comparatif récapitulatif » dédiée (avec <table> 3-5 colonnes), et se conclure par une recommandation par profil (très petite entreprise, PME, association ou collectivité).
 
 ## Sources internes Axion-IA (à exploiter en priorité)
 ${kbContext}
