@@ -298,7 +298,7 @@ export default async function ConfirmePage({ params, searchParams }: Props) {
     (type === "diagnostic" || type === "echange_projet") &&
     (await pageNouvelle("appel", locale))
   ) {
-    const { CorpsConfirme2027 } = await import("../_v2027/Ecrans");
+    const { CorpsConfirme2027 } = await import("../_v2027/EcranConfirme");
     const { creneauLisible2027 } = await import("../_v2027/composants");
     return (
       <CorpsConfirme2027

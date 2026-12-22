@@ -78,8 +78,9 @@ function ligne(chemin: string, titre: string, desc: string, html: string) {
 }
 
 export async function tableauSeoAudit(): Promise<string> {
-  const { CorpsAuditHub2027, CorpsAuditNiveau2027 } =
-    await import("../../../../src/app/[locale]/audit/_v2027/Corps");
+  const { CorpsAuditHub2027 } = await import("../../../../src/app/[locale]/audit/_v2027/Corps");
+  const { CorpsAuditNiveau2027 } =
+    await import("../../../../src/app/[locale]/audit/_v2027/CorpsNiveau");
   const { CorpsAuditDemande2027 } =
     await import("../../../../src/app/[locale]/audit/demande/_v2027/Corps");
   const { CorpsPrixAuditIa2027 } =
