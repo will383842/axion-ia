@@ -6,7 +6,7 @@
  *
  * Sources des textes : `docs/image-bank/propositions-essai/fiches-validees.json`, puis les fiches
  * du fondateur (`docs/image-bank/williams/` : `fiches.json` et `portraits.json`). À lancer après
- * chaque changement ; `tests/unit/seo/seed-images-anciennes-fiches.spec.ts` rougit sinon.
+ * chaque changement ; `src/server/image-bank/__tests__/seed-images-anciennes-fiches.spec.ts` rougit sinon.
  * Exclues : les images cachées (`images-masquees.ts`).
  * Les 7 portraits ont été écrits en base sans passer par le dépôt : leurs textes d'avant n'étant pas
  * dans `anciens-textes.json`, la portée les compte « retouchés à la main » et les saute.

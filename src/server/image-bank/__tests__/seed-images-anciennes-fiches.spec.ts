@@ -4,12 +4,21 @@
 // Anciennes fiches de la banque d'images (hors 4 lots) : leurs textes passent par la portée
 // « maj-textes-lots », avec toutes ses protections, et JAMAIS par la création.
 
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { IMAGES_MASQUEES } from "@/content/galerie/images-masquees";
 import { TEXTES_PHOTOS_FONDATEUR } from "@/content/galerie/textes-photos-fondateur";
@@ -19,7 +28,9 @@ const RACINE = process.cwd();
 const require_ = createRequire(import.meta.url);
 type Fiche = Record<string, any>;
 type Entree = { slug: string; slugPublic: string; module: string; fiche: Fiche };
-const seed = require_(join(RACINE, "scripts", "seed-images.cjs")) as {
+type Semis = {
+  LOTS_SUPPLEMENTAIRES: Array<{ dossier: string; nom: string; facultatif?: boolean }>;
+  seed: (db: unknown, portee: string, options?: { aBlanc?: boolean }) => Promise<void>;
   lireLotAnciennes: () => { nom: string; fiches: Entree[] | null };
   lireLotsDesLots: () => Array<{ nom: string; fiches: Entree[] | null }>;
   lireToutesLesFiches: () => Entree[];
@@ -33,6 +44,7 @@ const seed = require_(join(RACINE, "scripts", "seed-images.cjs")) as {
     options: Record<string, unknown>,
   ) => Promise<Record<string, number>>;
 };
+const seed = require_(join(RACINE, "scripts", "seed-images.cjs")) as Semis;
 const { construire } = require_(join(RACINE, "scripts", "image-bank", "anciennes-fiches.cjs")) as {
   construire: () => Entree[];
 };
@@ -195,16 +207,6 @@ describe("anciennes fiches : écriture par « maj-textes-lots »", () => {
   const maj = (db: unknown, e: Entree) =>
     seed.majTextesLots(db, [e], { journal: MUET, sauvegarde: join(DOSSIER, "s.json") });
 
-  it("est un lot de la portée, à côté des 4 autres", () => {
-    expect(seed.lireLotsDesLots().map((l) => l.nom)).toEqual([
-      "banque-2026-12",
-      "banque-transfo-2026-12",
-      "banque-archi-2026-12",
-      "banque-services-2026-12",
-      "anciennes-fiches",
-    ]);
-  });
-
   it("anciens-textes.json connaît chaque texte actuel et ceux appliqués le 2026-12-03", () => {
     const anciens = seed.lireAnciensTextes();
     const manquants = FICHES.flatMap((e) =>
@@ -235,10 +237,204 @@ describe("anciennes fiches : écriture par « maj-textes-lots »", () => {
     expect(db.traduction.title).toBe("Titre corrigé dans la console");
   });
 
+  it.each(seed.CHAMPS_TEXTE)(
+    "une retouche de « %s » fait sauter la fiche ENTIÈRE, même si un autre champ est connu",
+    async (champ) => {
+      const e = parSlug(FLEURISTE);
+      const autre = champ === "title" ? "metaTitle" : "title";
+      const retouche: Fiche = {
+        [autre]: champ === "title" ? e.fiche.metaTitle : ANCIEN_TITRE,
+        [champ]:
+          champ === "faq"
+            ? [{ question: "À la main ?", reponse: "Oui." }]
+            : champ === "keywordsSecondary"
+              ? ["à la main"]
+              : "Texte corrigé dans la console",
+      };
+      const db = base(e, retouche);
+      const avant = structuredClone([db.image, db.traduction]);
+      expect(await maj(db, e)).toMatchObject({ retouchees: 1, aModifier: 0, modifiees: 0 });
+      expect([db.image, db.traduction]).toEqual(avant);
+    },
+  );
+
+  it("les 7 portraits du fondateur sont sautés tant que l'empreinte de leur texte manque", async () => {
+    // Leurs textes en base n'ont jamais été dans une fiche du dépôt : on prend ici ceux que le
+    // site affiche. Enregistrer leurs empreintes sans avoir lu la base ouvrirait l'écrasement.
+    const portraits = FONDATEUR.filter((f) => !f.slug.startsWith("axion-ia-"));
+    expect(portraits).toHaveLength(7);
+    for (const e of portraits) {
+      const { title, alt, caption, description } = TEXTES_PHOTOS_FONDATEUR[e.slug]!;
+      const enBase = { title, alt, caption, description };
+      expect(Object.values(enBase).filter((v) => !v)).toEqual([]);
+      const db = base(e, enBase);
+      const avant = structuredClone([db.image, db.traduction]);
+      expect(await maj(db, e), e.slug).toMatchObject({ retouchees: 1, modifiees: 0 });
+      expect([db.image, db.traduction]).toEqual(avant);
+
+      // Empreintes lues puis ajoutées : la fiche part. C'est donc bien leur absence qui la retient.
+      const anciens = structuredClone(seed.lireAnciensTextes());
+      for (const [champ, v] of Object.entries(enBase)) {
+        anciens[e.slug]![champ]!.push(seed.empreinteTexte(v));
+      }
+      const options = { journal: MUET, sauvegarde: join(DOSSIER, "s.json"), anciens };
+      expect(await seed.majTextesLots(db, [e], options), e.slug).toMatchObject({ modifiees: 1 });
+    }
+  });
+
   it("saute une image cachée sous son slug public, même si le slug de l'image diffère", async () => {
     const e = parSlug(FLEURISTE);
     const db = base(e, { title: ANCIEN_TITRE }, IMAGES_MASQUEES[0]!.slug);
     expect(await maj(db, e)).toMatchObject({ cachees: 1, modifiees: 0 });
     expect(db.traduction.title).toBe(ANCIEN_TITRE);
+  });
+});
+
+describe("anciennes fiches et lots : ce qui manque dans le conteneur", () => {
+  const LOTS = seed.LOTS_SUPPLEMENTAIRES;
+  const OBLIGATOIRES = LOTS.filter((l) => !l.facultatif);
+  const FACULTATIF = LOTS.find((l) => l.facultatif)!;
+  const depot = (dossier: string) => join(RACINE, "docs/image-bank", dossier, "fiches.json");
+  const dossiers: string[] = [];
+  afterEach(() => {
+    vi.restoreAllMocks();
+    for (const d of dossiers.splice(0)) rmSync(d, { recursive: true, force: true });
+  });
+
+  /** Le script et ses fichiers posés comme par le workflow, sans docs/ ni src/ à côté. */
+  function conteneur({ sans = [] as string[], facultatif = false } = {}) {
+    const racine = mkdtempSync(join(tmpdir(), "conteneur-"));
+    dossiers.push(racine);
+    const poser = (source: string, cible: string) => {
+      mkdirSync(dirname(join(racine, cible)), { recursive: true });
+      copyFileSync(source, join(racine, cible));
+    };
+    poser(join(RACINE, "scripts/seed-images.cjs"), "scripts/seed-images.cjs");
+    poser(join(RACINE, "src/content/galerie/images-masquees.ts"), "scripts/images-masquees.ts");
+    poser(join(RACINE, "docs/image-bank/anciens-textes.json"), "scripts/anciens-textes.json");
+    for (const l of OBLIGATOIRES) {
+      if (!sans.includes(l.dossier)) poser(depot(l.dossier), `scripts/${l.nom}`);
+    }
+    if (!sans.includes("anciennes-fiches")) {
+      const f = "private/image-bank/anciennes-fiches.json";
+      poser(join(RACINE, f), f);
+    }
+    if (facultatif) {
+      const fiche = { ...FICHES[0]!, slug: "axion-ia-fiche-du-lot-facultatif" };
+      writeFileSync(join(racine, "scripts", FACULTATIF.nom), JSON.stringify([fiche]));
+    }
+    return require_(join(racine, "scripts/seed-images.cjs")) as Semis;
+  }
+
+  /** Lance la portée à blanc : slugs demandés à la base, erreurs affichées, code de sortie. */
+  async function passer(s: Semis) {
+    const lus: string[] = [];
+    const erreurs: string[] = [];
+    const sorties: unknown[] = [];
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    vi.spyOn(console, "error").mockImplementation((m) => void erreurs.push(String(m)));
+    vi.spyOn(process, "exit").mockImplementation(((c: unknown) => sorties.push(c)) as never);
+    const findUnique = async ({ where }: any) => {
+      lus.push(where.slug);
+      return null;
+    };
+    await s.seed({ imageAsset: { findUnique } }, "maj-textes-lots", { aBlanc: true });
+    return { lus, erreurs: erreurs.join("\n"), sorties };
+  }
+
+  it("5 lots déclarés, puis les anciennes fiches ; seul le facultatif absent n'est pas rendu", () => {
+    const noms = [
+      "banque-2026-12",
+      "banque-transfo-2026-12",
+      "banque-archi-2026-12",
+      "banque-services-2026-12",
+      "banque-cas-logos-2026-12",
+    ];
+    const rendus = (s: Semis) => s.lireLotsDesLots().map((l) => l.nom);
+    expect(LOTS.map((l) => l.dossier)).toEqual(noms);
+    expect(FACULTATIF.dossier).toBe("banque-cas-logos-2026-12");
+    expect(rendus(conteneur({ facultatif: true }))).toEqual([...noms, "anciennes-fiches"]);
+    expect(rendus(conteneur())).toEqual([...noms.slice(0, 4), "anciennes-fiches"]);
+    // Le dépôt lui-même, avant comme après la fusion de #4506.
+    const present = existsSync(depot(FACULTATIF.dossier));
+    expect(rendus(seed)).toEqual([...(present ? noms : noms.slice(0, 4)), "anciennes-fiches"]);
+  });
+
+  it.each([false, true])(
+    "lot facultatif présent = %s : le passage lit tout",
+    async (facultatif) => {
+      const { lus, erreurs } = await passer(conteneur({ facultatif }));
+      expect(erreurs).not.toContain("REFUS");
+      expect(lus).toHaveLength(68 + FICHES.length + (facultatif ? 1 : 0));
+      expect(lus.includes("axion-ia-fiche-du-lot-facultatif")).toBe(facultatif);
+    },
+  );
+
+  it.each(["anciennes-fiches", ...OBLIGATOIRES.map((l) => l.dossier)])(
+    "« %s » absent : refus de TOUT, rien n'est lu en base, sortie 1",
+    async (nom) => {
+      const { lus, erreurs, sorties } = await passer(conteneur({ sans: [nom], facultatif: true }));
+      expect(erreurs).toContain(`lot « ${nom} » absent`);
+      expect(lus).toEqual([]);
+      expect(sorties).toContain(1);
+    },
+  );
+});
+
+describe("anciens-textes : aucune empreinte perdue", () => {
+  const FICHIER = "docs/image-bank/anciens-textes.json";
+  const paires = (o: Record<string, Record<string, string[]>>) =>
+    Object.entries(o).flatMap(([slug, champs]) =>
+      Object.entries(champs).flatMap(([c, es]) => es.map((e) => `${slug} · ${c} · ${e}`)),
+    );
+
+  it("au moins 286 fiches et 5 432 empreintes, toutes distinctes", () => {
+    // Plancher et non compte exact : la liste ne fait que grandir, à chaque texte changé.
+    // Une empreinte perdue ferait passer un ancien texte du dépôt pour une retouche.
+    const anciens = JSON.parse(readFileSync(join(RACINE, FICHIER), "utf8"));
+    expect(Object.keys(anciens).length).toBeGreaterThanOrEqual(286);
+    expect(paires(anciens).length).toBeGreaterThanOrEqual(5432);
+    expect(new Set(paires(anciens)).size).toBe(paires(anciens).length);
+  });
+
+  /** Relance le vrai script sur une copie des fichiers qu'il lit. */
+  function relancer(sans?: string) {
+    const racine = mkdtempSync(join(tmpdir(), "anciens-textes-"));
+    try {
+      const fichiers = [
+        FICHIER,
+        "scripts/seed-images.cjs",
+        "scripts/image-bank/anciens-textes.cjs",
+        "private/image-bank/anciennes-fiches.json",
+        "docs/image-bank/propositions-essai/fiches-validees.json",
+        "docs/image-bank/williams/fiches.json",
+        "docs/image-bank/williams/portraits.json",
+        ...seed.LOTS_SUPPLEMENTAIRES.map((l) => `docs/image-bank/${l.dossier}/fiches.json`),
+      ];
+      for (const f of fichiers) {
+        if (f === sans || !existsSync(join(RACINE, f))) continue;
+        mkdirSync(dirname(join(racine, f)), { recursive: true });
+        copyFileSync(join(RACINE, f), join(racine, f));
+      }
+      execFileSync(process.execPath, [join(racine, "scripts/image-bank/anciens-textes.cjs")], {
+        stdio: "pipe",
+      });
+      return JSON.parse(readFileSync(join(racine, FICHIER), "utf8"));
+    } finally {
+      rmSync(racine, { recursive: true, force: true });
+    }
+  }
+
+  it("relancer le script ne retire ni n'ajoute rien, lot facultatif absent ou non", () => {
+    const avant = paires(seed.lireAnciensTextes()).sort();
+    expect(paires(relancer()).sort()).toEqual(avant);
+    const facultatif = seed.LOTS_SUPPLEMENTAIRES.find((l) => l.facultatif)!;
+    const sans = relancer(`docs/image-bank/${facultatif.dossier}/fiches.json`);
+    expect(paires(sans).sort()).toEqual(avant);
+  });
+
+  it("une source obligatoire absente fait échouer le script au lieu d'être ignorée", () => {
+    expect(() => relancer("docs/image-bank/banque-2026-12/fiches.json")).toThrow(/ENOENT/);
+    expect(() => relancer("docs/image-bank/williams/portraits.json")).toThrow(/ENOENT/);
   });
 });
