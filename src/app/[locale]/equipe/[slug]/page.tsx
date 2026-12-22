@@ -23,6 +23,7 @@
  * FR uniquement (doctrine content-gen v1.2). Si locale != fr → 404.
  */
 
+import { PhotosFondateurDeLaFiche } from "@/components/equipe/PhotosFondateurIndexables";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
@@ -412,6 +413,7 @@ export default async function PublicAuthorPage({ params }: Props) {
           <SectionEquipeWilliams elements={equipe} />
           <TransparenceIaAuteur />
           {infographies}
+          <PhotosFondateurDeLaFiche />
         </>
       );
       return CadreWilliams2027 ? (
@@ -451,6 +453,7 @@ export default async function PublicAuthorPage({ params }: Props) {
         {/* AI Act art. 50 : la charte éditoriale promet cette divulgation sur la page de l'auteur. */}
         <TransparenceIaAuteur />
         {infographies}
+        <PhotosFondateurDeLaFiche />
       </>
     );
     return CadreWilliams2027 ? (

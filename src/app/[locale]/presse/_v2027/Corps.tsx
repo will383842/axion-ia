@@ -39,6 +39,7 @@ import { getPublishedPressReleases } from "@/server/press/queries";
 import { buildPageImageGraphJsonLd } from "@/lib/seo";
 import { PRESS_SPOKESPERSONS } from "@/content/press";
 
+import { LiensFichesFondateur } from "@/components/equipe/PhotosFondateurIndexables";
 import { PhotosFondateur2027 } from "./PhotosFondateur";
 import {
   BanqueImages,
@@ -219,6 +220,7 @@ export async function CorpsPresse2027({
       </Section>
 
       <PhotosFondateur2027 />
+      <LiensFichesFondateur />
 
       {/* 4. Communiqués : ceux publiés en console, du plus récent au plus ancien */}
       <Section fond="sable" id="communiques" etiquette="t-com">
