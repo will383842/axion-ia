@@ -6,6 +6,8 @@ import type { QuestionFaq } from "@/components/pages-2027/socle/Faq";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import type { PageRefonte } from "@/lib/refonte/pages";
 
+import { FICHES } from "./donnees";
+
 export const CHEMIN = "/retrouvez";
 /**
  * Clé d'interrupteur PROPOSÉE : `retrouvez` n'existe pas encore dans `REFONTE.pages` (le fichier est réservé).
@@ -15,7 +17,7 @@ export const CHEMIN = "/retrouvez";
 export const CLE = "retrouvez" as PageRefonte;
 export const TITRE_META = "Retrouvez Axion-IA.com : fiches et réseaux · Axion-IA.com";
 export const DESCRIPTION_META =
-  "Retrouvez Axion-IA.com : nos fiches dans les annuaires, nos réseaux sociaux et les outils d’IA avec lesquels nous travaillons, au nom d’AXION IA SAS.";
+  "Retrouvez Axion-IA.com : nos fiches dans les annuaires, nos réseaux sociaux et les outils d’IA avec lesquels nous travaillons, sous le nom Axion-IA.com.";
 export const DATE_MAJ_ISO = "2026-12-19";
 export const DATE_MAJ_LISIBLE = "19 décembre 2026";
 
@@ -56,14 +58,19 @@ export const CODES_TXT: { titre: TexteAccent; intro: string; apres: string } = {
   apres: "Lien activé dès la validation de la fiche.",
 };
 
+const ANNUAIRES_EN_LIGNE = FICHES.filter((f) => f.groupe === "annuaires" && f.statut === "en-ligne")
+  .map((f) => f.nom)
+  .join(", ")
+  .replace(/, ([^,]*)$/, " ou $1");
+
 export const FAQ: ReadonlyArray<QuestionFaq> = [
   {
     q: "Où trouver Axion-IA.com en ligne\u00a0?",
-    r: "Axion-IA.com se retrouve sur axion-ia.com, dans des annuaires comme Kompass, Crunchbase ou F6S, et sur LinkedIn, Facebook et Pinterest. Chaque fiche a sa carte sur cette page. Une carte affiche « En ligne » dès que son lien est vérifié, sinon « Bientôt ».",
+    r: `Axion-IA.com se retrouve sur axion-ia.com, dans des annuaires comme ${ANNUAIRES_EN_LIGNE}, et sur LinkedIn, Facebook et Pinterest. Chaque fiche a sa carte sur cette page. Une carte affiche « En ligne » dès que son lien est vérifié, sinon « Bientôt ».`,
   },
   {
     q: "Pourquoi une page qui liste ces fiches\u00a0?",
-    r: "Elle montre que la même entreprise, AXION IA SAS, garde le même nom Axion-IA.com, la même adresse et les mêmes réseaux partout. Lecteurs, Google et assistants comme Claude ou ChatGPT peuvent ainsi recouper l’information. Les mentions légales donnent l’identité complète.",
+    r: "Elle montre qu’Axion-IA.com garde le même nom, la même adresse et les mêmes réseaux partout. Lecteurs, Google et assistants comme Claude ou ChatGPT peuvent ainsi recouper l’information. Les mentions légales donnent l’identité complète.",
   },
   {
     q: "Avec quels outils d’IA travaillez-vous\u00a0?",
@@ -71,7 +78,7 @@ export const FAQ: ReadonlyArray<QuestionFaq> = [
   },
   {
     q: "Pourquoi des fiches marquées « Bientôt »\u00a0?",
-    r: "Une fiche est marquée « Bientôt » quand l’annuaire n’a pas encore validé notre inscription, comme Gralon ou Répertoire Formations, ou quand son adresse reste à vérifier. Axion-IA.com n’affiche aucun lien non vérifié\u00a0: la carte passe en « En ligne » dès que la page répond correctement.",
+    r: "Une fiche est marquée « Bientôt » quand l’annuaire n’a pas encore validé notre inscription, comme Gralon ou Répertoire Formations, ou quand son adresse reste à vérifier. Axion-IA.com n’affiche aucun lien non vérifié\u00a0: la carte passe en « En ligne » dès que son lien a été vérifié.",
   },
 ];
 export const TITRE_FAQ: TexteAccent = { avant: "Questions sur nos fiches ", accent: "en ligne" };

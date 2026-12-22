@@ -35,6 +35,7 @@ describe("Retrouvez Axion-IA.com v2027", () => {
     expect(texte).not.toMatch(/Qualiopi|garanti|offert|certifié|Diagnostic IA/i);
     expect(texte.replace(/Axion-IA\.com/g, "")).not.toMatch(/Axion-IA\b/);
     expect(texte).not.toMatch(/Mistral/);
+    expect(texte).not.toMatch(/AXION IA SAS/);
   });
 
   it("une carte « Bientôt » n'a aucun lien ; une carte « En ligne » en a un, sans nofollow", () => {
@@ -59,9 +60,10 @@ describe("Retrouvez Axion-IA.com v2027", () => {
   it("le JSON-LD ne liste que les fiches en ligne", () => {
     const liste = jsonLdRetrouvez2027()[1];
     expect(liste.numberOfItems).toBe(fichesEnLigne().length);
-    expect(liste.itemListElement.map((i) => i.url)).not.toContain(
-      FICHES.find((f) => f.id === "kompass")?.url,
-    );
+    const urls = liste.itemListElement.map((i) => i.url);
+    for (const f of FICHES.filter((x) => x.statut !== "en-ligne" && x.url)) {
+      expect(urls).not.toContain(f.url);
+    }
   });
 
   it("cite les technologies confirmées et le code Gralon à l'identique", () => {

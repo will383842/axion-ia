@@ -85,7 +85,7 @@ export function CorpsRetrouvez2027() {
                       {f.nom.replace(/^Les\s+/, "").charAt(0)}
                     </span>
                     <h4>
-                      {f.nom}
+                      {f.nom}{" "}
                       <span className={enLigne ? "rt-statut rt-on" : "rt-statut"}>
                         {STATUT[f.statut]}
                       </span>
@@ -135,7 +135,7 @@ export function CorpsRetrouvez2027() {
             {CODES.map((c) => (
               <div className="rt-codebloc" key={c.id}>
                 <h3>{c.annuaire}</h3>
-                <p className="rt-code" tabIndex={0} aria-label={`Code à copier pour ${c.annuaire}`}>
+                <p className="rt-code">
                   <code>{extraitCode(c)}</code>
                 </p>
                 {c.actif ? (
