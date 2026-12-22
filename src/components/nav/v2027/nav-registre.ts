@@ -18,6 +18,7 @@
  */
 import { PREMIER_CONTACT } from "@/content/offre";
 import { ROUTES } from "@/lib/routes";
+import { LIGNE_INFO_AXION_LIEN } from "@/lib/marque/slogan";
 import { PRESTATIONS_NAV } from "../prestations-nav";
 
 export type IconeNav =
@@ -394,7 +395,7 @@ export const LEGAL: readonly LienNav[] = [
 export const REGIONS: LienNav = {
   id: "regions",
   href: "/implantations",
-  fr: "toutes nos régions",
+  fr: LIGNE_INFO_AXION_LIEN,
   en: "all our regions",
 };
 export const AIDE: LienNav = {

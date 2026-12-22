@@ -1671,7 +1671,7 @@ export async function CorpsAccueil2027() {
           </div>
           <div className="pied-eq">
             <p className="leg-a">
-              L’IA prépare, vous validez. Rien ne part sans votre accord.{" "}
+              Vous validez ce que l’IA prépare. Rien ne part sans votre accord.{" "}
               <Link className="lien-fl clair" href="/fr/implementation" prefetch={false}>
                 Mise en place de l’IA, sur devis
               </Link>

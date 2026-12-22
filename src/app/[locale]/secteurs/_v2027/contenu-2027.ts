@@ -207,7 +207,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
     h1: "L’IA pour hôtels et restaurants : planning sans dimanche soir",
     titreMeta: "IA pour hôtels et restaurants · Axion-IA.com",
     descriptionMeta:
-      "Planning, avis clients, demandes de groupes : l’IA prépare, vous validez. Journée IA dans vos locaux, partout en France, pour hôtels et restaurants.",
+      "Planning, avis clients, demandes de groupes : l’IA les prépare, vous validez. Journée IA dans vos locaux, partout en France, pour hôtels et restaurants.",
     reponse:
       "Axion-IA.com forme les restaurants et les hôtels à l’IA, dans vos locaux, partout en France. Planning, avis clients, demandes de groupes : l’IA prépare un brouillon, vous validez. Rien ne part sans vous.",
     audience: "restaurants, hôtels et acteurs du tourisme",
@@ -429,7 +429,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
     h1: "L’IA pour commerçants : fiches produits et réassort mieux tenus",
     titreMeta: "IA pour commerçants et e-commerçants · Axion-IA.com",
     descriptionMeta:
-      "Fiches produits, avis clients, réassort : l’IA prépare, vous validez. Journée IA dans vos locaux, partout en France, pour commerces et e-commerçants.",
+      "Fiches produits, avis clients, réassort : l’IA les prépare, vous validez. Journée IA dans vos locaux, partout en France, pour commerces et e-commerçants.",
     reponse:
       "Axion-IA.com forme les commerces, les enseignes et les e-commerçants à l’IA, dans vos locaux, partout en France. Fiches produits, avis, réassort : l’IA prépare, vous relisez avant publication. Rien ne part sans vous.",
     audience: "commerces, enseignes de distribution et e-commerçants",
@@ -577,9 +577,9 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
     h1: "L’IA pour les artisans : moins d’administratif le soir",
     titreMeta: "IA pour artisans et TPE de services · Axion-IA.com",
     descriptionMeta:
-      "Agenda, fournitures, messages manqués, avis : l’IA prépare, vous validez. Journée IA dans vos locaux, partout en France, pour artisans et TPE de services.",
+      "Agenda, fournitures, messages manqués, avis : l’IA les prépare, vous validez. Journée IA chez vous, partout en France, pour artisans et TPE de services.",
     reponse:
-      "Axion-IA.com forme les artisans et les TPE de services à l’IA, dans vos locaux, partout en France. Agenda, messages manqués, avis : l’IA prépare, vous validez. Rien ne part sans vous.",
+      "Axion-IA.com forme les artisans et les TPE de services à l’IA, dans vos locaux, partout en France. Agenda, messages manqués, avis : l’IA les prépare, vous validez. Rien ne part sans vous.",
     audience: "artisans, TPE de services",
     taches: [
       {
