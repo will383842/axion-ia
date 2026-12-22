@@ -915,6 +915,24 @@ describe("LOCAL-1J : unicité, sous-ensembles, compléments, mots interdits", ()
     expect(r.gardes).toEqual([]);
     expect(r.motifs).toContain("chiffre_plusieurs_valeurs_pour_l_indicateur");
   });
+  it.each([
+    "Isère (38) : 1 280 000 ; 450 000 habitants en 2021",
+    "Isère (38) : 1 280 000 en 2021 ; 450 000 habitants en 2021",
+    "Isère (38) : 1 280 000 en 2021. 450 000 habitants en 2021",
+    "Isère (38) : 1 280 000 hab. en 2021, 450 000 habitants en 2021",
+    "Isère (38) : 1 280 000 habitants en 2020, 450 000 habitants en 2021",
+  ])("LOCAL-1N, valeur concurrente avant le nombre contrôlé : refus : %s", (extrait) => {
+    const r = unChiffre({
+      url,
+      extrait,
+      ctx: ctxDep("38", "Isère"),
+      id: "population",
+      valeur: 450000,
+      annee: 2021,
+    });
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs).toContain("chiffre_plusieurs_valeurs_pour_l_indicateur");
+  });
   it("deux valeurs sans année distincte : les deux sont refusées", () => {
     const e = `Dans ${D} en 2024 : 1 280 000 habitants ; population légale : 1 300 000 habitants`;
     expect(essai(e, "population", 1280000, 2024).motifs).toContain(
