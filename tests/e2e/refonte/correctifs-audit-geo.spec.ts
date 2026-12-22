@@ -12,8 +12,8 @@ test.describe("S6 : title de la page 404", () => {
   // Le HTML servi, sans JavaScript : c'est ce que lisent les robots, et ce que l'audit a relevé.
   for (const chemin of [
     "/fr/cette-page-n-existe-pas",
-    // `notFound()` appelé depuis une page qui existe : les deux cas relevés par l'audit.
-    "/fr/secteurs/btp-immobilier",
+    // `notFound()` appelé depuis une route qui existe, avec un slug sûrement inconnu.
+    "/fr/secteurs/page-inexistante-zz9",
     "/fr/glossaire/terme-inconnu-de-l-audit",
   ]) {
     test(`${chemin} : « ${TITRE_404} » dans le HTML servi`, async ({ request }) => {
