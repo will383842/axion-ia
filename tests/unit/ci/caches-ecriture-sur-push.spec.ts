@@ -47,4 +47,23 @@ describe("caches : aucune écriture hors push", () => {
     expect(cachesEnEcriture(fautif).length).toBeGreaterThan(0);
     expect(!tourneSurPush(fautif) && cachesEnEcriture(fautif).length > 0).toBe(true);
   });
+  it("le cache Playwright est écrit par un seul job, hors pull_request, et seulement si la clé manque", () => {
+    const c = jobs.get("cache-playwright")!;
+    expect(c, "job cache-playwright absent").toBeDefined();
+    expect(c).toMatch(/if: github\.event_name == 'push' \|\| github\.event_name == 'schedule'/);
+    expect(c).not.toMatch(/pull_request/);
+    expect(c).toMatch(/uses: actions\/cache\/save@v4/);
+    expect(c).toMatch(
+      /if: steps\.pw-cache\.outputs\.cache-hit != 'true'\s+uses: actions\/cache\/save@v4/,
+    );
+    const cle =
+      /key: (playwright-\$\{\{ runner\.os \}\}-\$\{\{ steps\.pw-version\.outputs\.version \}\})/;
+    expect(c.match(cle)?.[1]).toBe(jobs.get("gate-b")!.match(cle)?.[1]);
+  });
+
+  it("le passage quotidien joue le build et les tranches de Gate B, mais pas les verdicts exigés", () => {
+    expect(jobs.get("gate-b-build")!).toMatch(/github\.event_name == 'schedule'/);
+    expect(jobs.get("gate-b")!).toMatch(/github\.event_name == 'schedule'/);
+    expect(jobs.get("gate-b-verdict")!).not.toMatch(/schedule/);
+  });
 });
