@@ -268,3 +268,39 @@ describe("métadonnées et interrupteur", () => {
     }
   });
 });
+
+describe("finition visuelle (22/12/2026)", () => {
+  const PUBLIC = resolve(DOSSIER, "../../../../../public/refonte/pages");
+  const feuille = readFileSync(resolve(PUBLIC, "journee-ia.css"), "utf8");
+
+  it("titre : l'espace fine des milliers est enveloppée, le texte lu reste celui de la source", async () => {
+    const html = await rendu();
+    const h1 = html.match(/<h1[\s\S]*?<\/h1>/)![0];
+    expect(h1).toContain('<span class="fine">\u202f</span>');
+    expect(h1.replace(/<[^>]+>/g, "")).toContain(contenu.H1.accent);
+    expect(feuille).toMatch(/\.p27 \.acc \.fine\s*\{/);
+  });
+
+  it("tampon : fichier coloré (une image ne reçoit pas currentColor), chargé sans attente", async () => {
+    const svg = readFileSync(resolve(PUBLIC, "journee-ia/tampon.svg"), "utf8");
+    expect(svg).not.toContain("currentColor");
+    // La couleur de marque (brique de la charte) est écrite dans le fichier, pas héritée.
+    expect(svg).toMatch(/fill="#[0-9a-f]{6}"|stroke="#[0-9a-f]{6}"/);
+    const html = await rendu();
+    const tampon = html.match(/<a class="tampon"[\s\S]*?<\/a>/)![0];
+    expect(tampon).not.toContain('loading="lazy"');
+  });
+
+  it("renvois « * » en ligne (jamais seuls en début de ligne), contour de focus lisible sur fond sombre", () => {
+    expect(feuille).toMatch(/\.p27 a\.ast,[\s\S]*?display: inline;/);
+    expect(feuille).toMatch(
+      /\.p27 \.encre :focus-visible,[\s\S]*?outline-color: var\(--color-pep-safran\)/,
+    );
+  });
+
+  it("la police des titres est préchargée (premier écran sans glissement)", () => {
+    expect(sansCommentaires(lire("Corps.tsx"))).toContain(
+      'preload("/refonte/polices/manrope-latin-var.woff2"',
+    );
+  });
+});
