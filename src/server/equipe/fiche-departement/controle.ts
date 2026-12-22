@@ -429,11 +429,27 @@ function ecart(a: Occurrence, b: Occurrence): number {
 /** Écart maximal entre le mot-clé de l'indicateur et un mot-clé d'un autre qui le complète (« créations d'entreprises »). */
 const ECART_COMPLEMENT = 10;
 
+/**
+ * Liste FERMÉE, par indicateur, des mots (normalisés) d'un autre indicateur qui peuvent suivre son mot-clé de
+ * près sans en faire un autre indicateur (« créations d'entreprises », « offres d'emploi »). Tout autre mot-clé
+ * voisin refuse la valeur (« créations d'emplois »).
+ */
+const COMPLEMENTS_ADMIS: Readonly<Partial<Record<IdChiffre, readonly string[]>>> = {
+  creations_entreprises: ["entreprise"],
+  offres_emploi: ["emploi"],
+};
+
 /** Occurrences de mots-clés des AUTRES indicateurs, hors compléments du mot-clé propre (« créations d'entreprises »). */
 function motsAutresIndicateurs(texte: string, id: IdChiffre, propres: Occurrence[]): Occurrence[] {
   const autres = IDS_CHIFFRES.filter((i) => i !== id).flatMap((i) => REGLES_CHIFFRES[i].mots);
+  const admis = occurrencesDeMots(texte, COMPLEMENTS_ADMIS[id] ?? []);
   return occurrencesDeMots(texte, autres).filter(
-    (o) => !propres.some((p) => p.fin <= o.debut && o.debut - p.fin <= ECART_COMPLEMENT),
+    (o) =>
+      !admis.some(
+        (a) =>
+          a.debut === o.debut &&
+          propres.some((p) => p.fin <= o.debut && o.debut - p.fin <= ECART_COMPLEMENT),
+      ),
   );
 }
 
@@ -456,7 +472,6 @@ export function motifValeurIndicateur(
   const propres = REGLES_CHIFFRES[id].mots;
   const toutes = IDS_CHIFFRES.flatMap((i) => REGLES_CHIFFRES[i].mots);
   const props = propositionsDe(extrait);
-  let anneeEcartee = false;
   // Une valeur écrite à plusieurs endroits suffit si UN seul endroit est bien rattaché ; sinon le premier motif.
   let premierMotif: string | null = null;
   for (let i = 0; i < props.length; i++) {
@@ -464,12 +479,8 @@ export function motifValeurIndicateur(
     const nombres = nombresDe(texte);
     const candidats = nombres.filter((n) => {
       if (n.valeur !== valeur) return false;
-      // Le nombre qui est l'année (écrit comme une année, égal à `annee`) n'est jamais la valeur : un seul par extrait.
-      if (n.annee && n.valeur === annee && !anneeEcartee) {
-        anneeEcartee = true;
-        return false;
-      }
-      return true;
+      // Un nombre écrit comme une année et égal à `annee` n'est jamais la valeur, où qu'il soit.
+      return !(n.annee && n.valeur === annee);
     });
     if (candidats.length === 0) continue;
     // Proposition qui porte le mot-clé : la sienne, ou la plus proche avant elle si elle n'en a aucun.
@@ -483,6 +494,11 @@ export function motifValeurIndicateur(
     }
     if (motsAutresIndicateurs(portee, id, hits).length > 0) {
       premierMotif ??= "chiffre_autre_indicateur_dans_la_proposition";
+      continue;
+    }
+    // Mot-clé repris de la proposition précédente : seulement pour une forme de série (« 11 400 en 2021 »).
+    if (k !== i && !anneeDansTexte(annee, texte)) {
+      premierMotif ??= "chiffre_valeur_hors_de_la_proposition_de_l_indicateur";
       continue;
     }
     if (k === i) {

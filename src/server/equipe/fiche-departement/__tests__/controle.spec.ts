@@ -811,3 +811,39 @@ describe("secteur : mot entier, jamais un bout de mot (LOCAL-1H)", () => {
     expect(avec(cle, "Dans l'Ain, les banques recrutent").fiche.secteurs).toHaveLength(1);
   });
 });
+
+describe("LOCAL-1I : derniers trous du contrôle des chiffres", () => {
+  const url = U("1?geo=DEP-01");
+  const essai = (extrait: string, id: string, valeur: number, annee: number) =>
+    unChiffre({ url, extrait, id, valeur, annee });
+  it("l'année n'est jamais la valeur, à chaque endroit où elle apparaît", () => {
+    const e = "Créations d'entreprises dans l'Ain (01) : 2 500 en 2021, source Insee 2021";
+    expect(essai(e, "creations_entreprises", 2021, 2021).gardes).toEqual([]);
+    expect(essai(e, "creations_entreprises", 2500, 2021).gardes).toEqual(["creations_entreprises"]);
+    // Avec une espace, « 2 021 » est un nombre, pas une année.
+    const f = "Dans l'Ain (01) en 2021 : 2 021 créations d'entreprises";
+    expect(essai(f, "creations_entreprises", 2021, 2021).gardes).toEqual(["creations_entreprises"]);
+  });
+  it("« créations d'emplois » n'est pas une création d'entreprises", () => {
+    const e = "Dans l'Ain (01) en 2021 : 2 500 créations d'emplois";
+    expect(essai(e, "creations_entreprises", 2500, 2021).gardes).toEqual([]);
+  });
+  it("les compléments légitimes restent admis", () => {
+    const e = "Dans l'Ain (01) en 2024 : 2 500 créations d'entreprises";
+    expect(essai(e, "creations_entreprises", 2500, 2024).gardes).toEqual(["creations_entreprises"]);
+    const o = "Dans l'Ain (01) en 2024 : 1 200 offres d'emploi";
+    expect(essai(o, "offres_emploi", 1200, 2024).gardes).toEqual(["offres_emploi"]);
+  });
+  it("proposition sans mot-clé : acceptée seulement si elle porte l'année (série)", () => {
+    const a = "L'Ain (01) compte 1 280 000 habitants en 2021, dont 450 000 dans la métropole";
+    expect(essai(a, "population", 450000, 2021).gardes).toEqual([]);
+    expect(essai(a, "population", 1280000, 2021).gardes).toEqual(["population"]);
+    const b = "Taux de chômage dans l'Ain (01) en 2024 : 6,2 %, 18,5 % chez les moins de 25 ans";
+    expect(essai(b, "taux_chomage", 18.5, 2024).gardes).toEqual([]);
+    expect(essai(b, "taux_chomage", 6.2, 2024).gardes).toEqual(["taux_chomage"]);
+    const s = "Dans l'Ain (01) : 2 500 créations en 2021, 11 400 en 2022";
+    expect(essai(s, "creations_entreprises", 11400, 2022).gardes).toEqual([
+      "creations_entreprises",
+    ]);
+  });
+});
