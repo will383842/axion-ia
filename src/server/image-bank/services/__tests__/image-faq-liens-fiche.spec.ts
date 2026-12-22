@@ -72,7 +72,7 @@ describe("liensDeFiche", () => {
       { href: LIENS.audit, label: OFFRES.audit.nom },
       { href: LIENS.contact, label: "Nous écrire" },
       { href: LIENS.implantations, label: "Partout en France" },
-      { href: ville, label: expect.stringMatching(/^Axion-IA à \S/) },
+      { href: ville, label: expect.stringMatching(/^Axion-IA\.com à \S/) },
     ]);
   });
   it("refuse /appel, http, //, javascript:, ville non indexée, non-chaîne", () => {
