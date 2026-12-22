@@ -84,7 +84,7 @@ describe("🔑 /appel : l'ancien échange projet s'affiche comme le Diagnostic I
       page.indexOf("function ChoixDuRendezVous"),
       page.indexOf("function Calendrier"),
     );
-    expect(carte).toContain("Gratuit · 45 minutes · Sans engagement");
+    expect(carte).toContain("Gratuit · En visio ou au téléphone");
     expect(carte).not.toContain("libelleDuree");
     expect(page).toContain("const duree = libelleDuree(resolu)");
   });
