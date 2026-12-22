@@ -61,8 +61,8 @@ describe("textes des fiches photos du fondateur", () => {
   });
 
   it("les fichiers affichés existent", () => {
-    for (const l of LIENS_FICHES_FONDATEUR.filter((f) => f.vignette.startsWith("/images/")))
-      expect(existsSync(pub(l.vignette))).toBe(true);
+    expect(LIENS_FICHES_FONDATEUR).toHaveLength(14);
+    for (const l of LIENS_FICHES_FONDATEUR) expect(existsSync(pub(l.vignette))).toBe(true);
     for (const p of PORTRAITS_STABLES) expect(existsSync(pub(p.src))).toBe(true);
     expect(PORTRAITS_STABLES).toHaveLength(7);
   });
