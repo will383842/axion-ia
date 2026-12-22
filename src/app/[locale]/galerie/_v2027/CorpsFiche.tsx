@@ -166,7 +166,7 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
       <article
         className="gf-page"
         aria-labelledby="hero-heading"
-        data-teinte={p.teinte ?? "neutre"}
+        data-teinte={p.logo ? "logo" : (p.teinte ?? "neutre")}
       >
         <div className="p27-in gf-grille">
           <figure className="gf-fig">

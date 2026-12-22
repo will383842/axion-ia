@@ -263,3 +263,10 @@ export function avecTextesFondateur<T extends TextesAffichables>(fiche: T): T {
     description: t.description,
   };
 }
+
+/** La même règle pour une liste d'images : une vignette porte le titre de sa fiche, jamais l'accroche de la base. */
+export function visuelsAvecTextesFondateur<V extends { translations: TextesAffichables[] }>(
+  visuels: ReadonlyArray<V>,
+): V[] {
+  return visuels.map((v) => ({ ...v, translations: v.translations.map(avecTextesFondateur) }));
+}

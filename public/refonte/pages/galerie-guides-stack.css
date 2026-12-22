@@ -45,6 +45,11 @@
   margin: var(--s-4) 0 0;
   padding: 0;
 }
+@media (min-width: 640px) {
+  .p27 .gg-gal {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 @media (min-width: 900px) {
   .p27 .gg-gal {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -56,14 +61,23 @@
 .p27 .gg-gal figure {
   margin: 0;
 }
+/* Même cadre que les fiches : carré au téléphone, 5:4 ensuite. L'image y est entière. */
+.p27 .gg-gal .gg-contain {
+  aspect-ratio: 1 / 1;
+  background: var(--color-paper);
+}
+@media (min-width: 640px) {
+  .p27 .gg-gal .gg-contain {
+    aspect-ratio: 5 / 4;
+  }
+}
 .p27 .gg-img {
-  position: relative;
   display: block;
 }
+/* Sous l'image, jamais dessus : elle cachait le texte des visuels. */
 .p27 .gg-lic {
-  position: absolute;
-  left: 0.5rem;
-  bottom: 0.5rem;
+  display: inline-block;
+  margin-top: 0.5rem;
   padding: 0.3rem 0.6rem;
   border-radius: var(--radius-pill);
   background: var(--color-ink);
