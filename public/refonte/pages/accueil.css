@@ -770,6 +770,7 @@
 .p27 .qui .in>div:first-child::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(118%,440px);aspect-ratio:1;translate:-62% -58%;border-radius:50%;background:radial-gradient(circle,var(--color-pep-jaune-clair) 0 34%,var(--color-pep-safran) 35% 58%,color-mix(in srgb,var(--color-pep-safran) 30%,transparent) 59% 100%)}
 .p27 .hx-gain .gp{display:block}
 /* 360 px et moins : titre sur trois lignes, visuel plus court, le bouton reste dans le premier écran */
-@media(max-width:380px){.p27 .hx .hx-h1{font-size:2.375rem}
-.p27 .hx-vis{width:min(100%,276px);margin-bottom:26px}
+@media(max-width:380px){.p27 .hx-vis{width:min(100%,276px);margin-bottom:26px}
 .p27 .hx-g{gap:var(--s-4)}}
+/* Titre du héros en mobile : taille liée à la largeur, avec assez de marge pour garder le même nombre de lignes avec la police de repli (aucun saut au chargement de la police). */
+@media(max-width:899px){.p27 .hx .hx-h1{font-size:clamp(2rem,11.2vw - 4px,3.75rem)}}
