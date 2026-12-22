@@ -23,6 +23,7 @@ import Link from "next/link";
 
 import * as c from "./contenu-2027";
 import { jsonLdDiagnostic2027 } from "./jsonld-2027";
+import { JaugeScore } from "./visuel";
 
 /**
  * « Score IA TPE-PME » v2027. Serveur : le questionnaire (`ScoreFlow`, passé en `flux`) et le retrait (`RetraitBloc`) sont
@@ -34,37 +35,41 @@ export function CorpsDiagnostic2027({ flux, dateMaj }: { flux: ReactNode; dateMa
     <CadrePage2027 cle="diagnostic">
       <FeuillePage2027 cle="contact-recherche" />
       <FeuillePage2027 cle="formulaires" />
+      <FeuillePage2027 cle="score-ia" />
       <JsonLd graphe={jsonLdDiagnostic2027()} />
       <Section fond="peche" etiquette="hero-heading">
         <FilAriane items={c.FIL} />
-        <div className="cr-titre">
-          <h1 className="p27-h p27-h--1" id="hero-heading">
-            <span className="cr-chip">{c.NOM}</span>
-            <span className="cr-sr"> : </span>
-            {c.H1_APRES}
-            <em className="p27-acc">{c.H1_ACCENT}</em>&nbsp;?
-          </h1>
-          <p className="cr-appui">{c.APPUI}</p>
-          <p className="cr-bref" data-en-bref>
+        <div className="sc-hero">
+          <div className="cr-titre sc-t">
+            <h1 className="p27-h p27-h--1" id="hero-heading">
+              <span className="cr-chip">{c.NOM}</span>
+              <span className="cr-sr"> : </span>
+              {c.H1_APRES}
+              <em className="p27-acc">{c.H1_ACCENT}</em>&nbsp;?
+            </h1>
+            <p className="cr-appui">{c.APPUI}</p>
+            <div className="cr-presse">
+              <a className="p27-btn" href="#questionnaire">
+                {c.BOUTON}
+              </a>
+              <p className="p27-micro">{c.MICRO_BOUTON}</p>
+            </div>
+            <ul className="fo-puces">
+              {c.PUCES.map((p) => (
+                <li key={p}>
+                  <Icone nom="coche" />
+                  {p}
+                </li>
+              ))}
+            </ul>
+            <noscript>
+              <p className="p27-micro">{c.SANS_SCRIPT}</p>
+            </noscript>
+          </div>
+          <JaugeScore />
+          <p className="cr-bref sc-bref" data-en-bref>
             {c.EN_BREF}
           </p>
-          <ul className="fo-puces">
-            {c.PUCES.map((p) => (
-              <li key={p}>
-                <Icone nom="coche" />
-                {p}
-              </li>
-            ))}
-          </ul>
-          <div className="cr-presse">
-            <a className="p27-btn" href="#questionnaire">
-              {c.BOUTON}
-            </a>
-            <p className="p27-micro">{c.MICRO_BOUTON}</p>
-          </div>
-          <noscript>
-            <p className="p27-micro">{c.SANS_SCRIPT}</p>
-          </noscript>
         </div>
       </Section>
 
@@ -79,7 +84,7 @@ export function CorpsDiagnostic2027({ flux, dateMaj }: { flux: ReactNode; dateMa
 
       <Section etiquette="t-co">
         <Titre niveau={2} texte={c.TITRE_COMMENT} id="t-co" />
-        <ol className="fo-etapes" aria-label="Les trois temps du Score IA TPE-PME">
+        <ol className="fo-etapes sc-etapes" aria-label="Les trois temps du Score IA TPE-PME">
           {c.ETAPES.map((e) => (
             <li key={e.titre}>
               <Pastille nom={e.icone} />
