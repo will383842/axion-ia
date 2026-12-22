@@ -25,7 +25,13 @@ import { PALIERS_DU_MOIS, PREMIERS_PAS } from "../primes-2027";
 const DOSSIER = resolve(__dirname, "..");
 const PAGE = resolve(DOSSIER, "../page.tsx");
 const lire = (f: string) => readFileSync(resolve(DOSSIER, f), "utf8");
-const SOURCES = ["contenu-2027.ts", "Corps.tsx", "jsonld-2027.ts", "meta-2027.ts"];
+const SOURCES = [
+  "contenu-2027.ts",
+  "Corps.tsx",
+  "CorpsCommun.tsx",
+  "jsonld-2027.ts",
+  "meta-2027.ts",
+];
 
 async function rendu(): Promise<string> {
   const { CorpsLandingApporteurs2027 } = await import("../Corps");
@@ -132,7 +138,7 @@ describe("rendu du corps", () => {
     const html = await rendu();
     expect(html).toContain("p27-btn lap-btn--clair");
     expect(html).not.toMatch(/p27-btnlap|lap-duolap/);
-    expect(lire("Corps.tsx")).not.toMatch(/\$\{[^}]*\?\s*"\s?lap-/);
+    expect(lire("CorpsCommun.tsx")).not.toMatch(/\$\{[^}]*\?\s*"\s?lap-/);
   });
 
   it("un seul H1, marqueur data-refonte, aucun « main » imbriqué, feuille de la page liée", async () => {

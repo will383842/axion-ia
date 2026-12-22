@@ -69,13 +69,15 @@ describe("portée du semis", () => {
   it("le workflow : entrée portee (défaut toutes), pas d'enrichissement ni de nettoyage disque", () => {
     const y = readFileSync(join(process.cwd(), ".github/workflows/image-bank-seed.yml"), "utf8");
     expect(y).toMatch(
-      /portee:[\s\S]*?default: "toutes"[\s\S]*?options: \["toutes", "nouvelles-seulement"\]/,
+      /portee:[\s\S]*?default: "toutes"[\s\S]*?options: \["toutes", "nouvelles-seulement", "maj-textes-lots"\]/,
     );
     expect(y).toMatch(
-      /Libérer espace disque Hetzner\s*\n\s*if: inputs\.portee != 'nouvelles-seulement'/,
+      /Libérer espace disque Hetzner\s*\n\s*if: inputs\.portee != 'nouvelles-seulement' && inputs\.portee != 'maj-textes-lots'/,
     );
     expect(y).toContain("--portee=$PORTEE");
-    const gardes = y.match(/skip_enrich != 'true' && inputs\.portee != 'nouvelles-seulement'/g);
+    const gardes = y.match(
+      /skip_enrich != 'true' && inputs\.portee != 'nouvelles-seulement' && inputs\.portee != 'maj-textes-lots'/g,
+    );
     expect(gardes).toHaveLength(2);
   });
 });
