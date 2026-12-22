@@ -39,9 +39,11 @@ describe("generators/ : toutes les organisations, sans étiquette collée", () =
     expect(s).toMatch(/\*\*Administration, collectivité ou service de l'État\*\*/);
   });
 
-  it("blog-article ne force plus « pour PME » quand la taille est ETI ou grand groupe", () => {
+  it("blog-article ne vise plus « pour ETI » ni « pour grands groupes » (22/12)", () => {
     const s = lire("blog-article.ts");
     expect(s).toContain("LIBELLE_AUDIENCE_SUJET");
+    expect(s).not.toContain('" pour ETI"');
+    expect(s).not.toContain('" pour grands groupes"');
     expect(s).not.toMatch(/=== "TPE" \? " pour TPE" : " pour PME"/);
   });
 });
