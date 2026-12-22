@@ -334,7 +334,7 @@ export const TITRE_PORTRAIT = { avant: "Le ", accent: "portrait" } as const;
 export const PORTRAIT = {
   fichier: "/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg",
   bouton: "Télécharger le portrait (JPG)",
-  note: "Mention : « © Axion-IA.com ». Format carré, 2 048 × 2 048 px.",
+  note: "Tous droits réservés, usage de presse et de citation autorisé. Mention : « © Axion-IA.com ». Format carré, 2 048 × 2 048 px.",
 } as const;
 
 export const TITRE_TEXTES = {
@@ -454,7 +454,8 @@ export const PORTE_PAROLE_PLUS = {
   linkedinUrl: "https://www.linkedin.com/in/williamsjullin/",
   telecharger: "Télécharger le portrait",
   portraitFichier: "/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg",
-  mention: "Portrait en haute résolution, libre pour un usage éditorial de presse.",
+  mention:
+    "Portrait en haute résolution. Tous droits réservés, usage de presse et de citation autorisé.",
   langueCodes: ["FR", "EN"],
   expertises: [
     "IA opérationnelle",

@@ -74,7 +74,7 @@ export function PressImageCarousel({ images, locale, cdnUrl }: Props) {
                     loading={idx < 3 ? "eager" : "lazy"}
                     className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                   />
-                  {estSousLicenceLibre({ ...img, slug: t.slug }) && (
+                  {estSousLicenceLibre({ ...img, slug: t.slug, slugCanonique: img.slug }) && (
                     <span className="absolute right-2 bottom-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">
                       CC BY 4.0
                     </span>

@@ -70,6 +70,24 @@ beforeEach(async () => {
   bd.fichier = await pixels().webp().toBuffer();
 });
 
+describe("fichier source réservé sans l'usage de presse", () => {
+  it("photo du fondateur : le JPG dit la même chose que la fiche", async () => {
+    bd.image = { ...image("all-rights-reserved"), slug: "williams-jullin-portrait-a-son-bureau" };
+    bd.fichier = await pixels()
+      .withXmp(
+        xmpBanque({
+          creditText: "Axion IA SAS",
+          copyrightNotice: "© 2026 Axion IA SAS — Tous droits réservés.",
+          droitsReserves: true,
+          ficheUrl: "https://axion-ia.com/fr/galerie/x",
+        }),
+      )
+      .webp()
+      .toBuffer();
+    expect(await jpg()).toContain("Tous droits réservés, usage de presse et de citation autorisé");
+  });
+});
+
 describe("JPG d'une image à droits réservés", () => {
   it("reconstruit le XMP de droits quand le WebP n'en porte pas", async () => {
     bd.image = image("all-rights-reserved");
@@ -107,7 +125,10 @@ describe("JPG d'une image à droits réservés", () => {
   });
 });
 
-describe("téléchargement d'un logo noté CC BY en base : jamais de licence libre", () => {
+describe.each([
+  ["logo", "logo", SLUG],
+  ["photo du fondateur", "audits", "axion-ia-williams-jullin-reunion-dirigeant"],
+])("téléchargement : %s noté CC BY en base, jamais de licence libre", (_o, module, slug) => {
   const source = () =>
     pixels()
       .withXmp(
@@ -127,11 +148,11 @@ describe("téléchargement d'un logo noté CC BY en base : jamais de licence lib
     ["WebP, fichier sans crédit", "?watermark=false", false],
     ["WebP, fichier qui annonce CC BY", "?watermark=false", true],
   ])("%s", async (_n, requete, avecCcBy) => {
-    bd.image = image("cc-by-4.0", "logo");
+    bd.image = image("cc-by-4.0", module);
     if (avecCcBy) bd.fichier = await source();
     const res = await GET(
-      new Request(`https://axion-ia.com/fr/galerie/${SLUG}/telecharger${requete}`) as never,
-      { params: Promise.resolve({ locale: "fr" as const, slug: SLUG }) },
+      new Request(`https://axion-ia.com/fr/galerie/${slug}/telecharger${requete}`) as never,
+      { params: Promise.resolve({ locale: "fr" as const, slug }) },
     );
     const sortie = Buffer.from(await res.arrayBuffer());
     expect(sortie.toString("latin1")).not.toMatch(/creativecommons|CC BY|WebStatement/);

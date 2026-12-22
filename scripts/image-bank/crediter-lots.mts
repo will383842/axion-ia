@@ -5,7 +5,8 @@
  *   npx tsx scripts/image-bank/crediter-lots.mts                          # essai : rien n'est écrit
  *   npx tsx scripts/image-bank/crediter-lots.mts --appliquer --annee=2026
  *
- * - Fichiers : `public/images/<slug>.webp`, `<slug>-thumb.webp` et `<slug>.avif`.
+ * - Fichiers : `public/images/<slug>.webp`, `<slug>-thumb.webp` et `<slug>.avif`, plus les photos du
+ *   fondateur hors lots (`src/content/galerie/fichiers-photos-fondateur.ts`, vignettes et presse).
  * - Rejouable : un fichier dont le XMP est déjà juste n'est pas réécrit. Un 2e passage n'écrit rien.
  * - Un ancien crédit est corrigé dans un WebP, en gardant son année. Dans un AVIF, il est signalé en
  *   échec : `xmp-avif.ts` ne sait qu'ajouter.
@@ -25,22 +26,30 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { FICHIERS_PHOTOS_FONDATEUR } from "../../src/content/galerie/fichiers-photos-fondateur";
 import { cibleSlugGalerie } from "../../src/lib/galerie/redirections-g9-3";
 import {
   estSousDroitsReserves,
+  LICENCE_DROITS_RESERVES_PRESSE,
   libelleDroitsReserves,
   mentionDroitsReserves,
 } from "../../src/server/image-bank/droits-reserves";
 import { ajouterXmpAvif, lireXmpAvif } from "../../src/server/image-bank/xmp-avif";
 import { copyrightNoticeBanque, xmpBanque } from "../../src/server/image-bank/xmp-banque";
+import { ajouterXmpJpeg, lireXmpJpeg } from "../../src/server/image-bank/xmp-jpeg";
 import { ajouterXmpWebp, lireXmpWebp } from "../../src/server/image-bank/xmp-webp";
 
 const RACINE = join(fileURLToPath(import.meta.url), "..", "..", "..");
 const LOTS = join(RACINE, "docs", "image-bank");
-const IMAGES = join(RACINE, "public", "images");
+const PUBLIC = join(RACINE, "public");
 const EMPREINTES = join(LOTS, "empreintes-fichiers-lots.json");
 const CREDIT = "Axion-IA.com";
 const SUFFIXES = [".webp", "-thumb.webp", ".avif"];
+const CONTENEURS = {
+  avif: { lire: lireXmpAvif, ajouter: ajouterXmpAvif },
+  jpg: { lire: lireXmpJpeg, ajouter: ajouterXmpJpeg },
+  webp: { lire: lireXmpWebp, ajouter: ajouterXmpWebp },
+};
 
 interface Fiche {
   slug: string;
@@ -50,7 +59,7 @@ interface Fiche {
   licence?: string;
 }
 const { licenceDe } = createRequire(import.meta.url)("../seed-images.cjs") as {
-  licenceDe: (f: Fiche) => { licenseType: string; licenseUrl: string | null };
+  licenceDe: (f: Source) => { licenseType: string; licenseUrl: string | null };
 };
 
 const args = process.argv.slice(2);
@@ -62,7 +71,9 @@ if (inconnus.length > 0 || (appliquer && !annee)) {
   process.exit(2);
 }
 
-function xmpDe(fiche: Fiche, annee: number): string {
+type Source = Pick<Fiche, "slug" | "module" | "credit" | "copyright" | "licence">;
+
+function xmpDe(fiche: Source, annee: number, page?: string): string {
   const { licenseType, licenseUrl } = licenceDe(fiche);
   const reservee = estSousDroitsReserves({ licenseType });
   const slug = cibleSlugGalerie(fiche.slug) ?? fiche.slug;
@@ -77,7 +88,7 @@ function xmpDe(fiche: Fiche, annee: number): string {
     ...(reservee
       ? { droitsReserves: true, conditions: libelleDroitsReserves(licenseType, "fr") }
       : {}),
-    ficheUrl: `https://axion-ia.com/fr/galerie/${slug}`,
+    ficheUrl: `https://axion-ia.com/fr/${page ?? `galerie/${slug}`}`,
   });
 }
 
@@ -92,25 +103,24 @@ async function decoder(fichier: Buffer): Promise<string> {
 const bilan = { aEcrire: 0, ecrits: 0, dejaCredites: 0, absents: 0, erreurs: 0 };
 const empreintes: Record<string, string> = {};
 
-async function traiter(fiche: Fiche, suffixe: string): Promise<void> {
-  const nom = `${fiche.slug}${suffixe}`;
-  const chemin = join(IMAGES, nom);
+async function traiter(fiche: Source, nom: string, page?: string): Promise<void> {
+  const chemin = join(PUBLIC, nom);
   if (!existsSync(chemin)) {
     bilan.absents++;
     return;
   }
   let fichier: Buffer = readFileSync(chemin);
   try {
-    const avif = suffixe === ".avif";
-    const present = (avif ? lireXmpAvif : lireXmpWebp)(fichier);
+    const conteneur = CONTENEURS[nom.split(".").pop() as keyof typeof CONTENEURS];
+    const present = conteneur.lire(fichier);
     const anneePresente = Number(/© (20\d\d) /.exec(present ?? "")?.[1]);
-    const xmp = xmpDe(fiche, anneePresente || annee);
+    const xmp = xmpDe(fiche, anneePresente || annee, page);
     if (present === xmp) {
       bilan.dejaCredites++;
     } else {
       bilan.aEcrire++;
       if (appliquer) {
-        const sortie = (avif ? ajouterXmpAvif : ajouterXmpWebp)(fichier, xmp);
+        const sortie = conteneur.ajouter(fichier, xmp);
         const [avant, apres] = await Promise.all([decoder(fichier), decoder(sortie)]);
         if (avant !== apres) throw new Error("pixels ou dimensions différents : non remplacé");
         writeFileSync(`${chemin}.tmp`, sortie);
@@ -123,16 +133,32 @@ async function traiter(fiche: Fiche, suffixe: string): Promise<void> {
     bilan.erreurs++;
     console.error(`ÉCHEC ${nom} : ${e instanceof Error ? e.message : String(e)}`);
   }
-  empreintes[`public/images/${nom}`] = createHash("sha256").update(fichier).digest("hex");
+  empreintes[`public/${nom}`] = createHash("sha256").update(fichier).digest("hex");
 }
 
 for (const lot of readdirSync(LOTS).sort()) {
   const source = join(LOTS, lot, "fiches.json");
   if (!existsSync(source)) continue;
   for (const fiche of JSON.parse(readFileSync(source, "utf8")) as Fiche[]) {
-    await Promise.all(SUFFIXES.map((s) => traiter(fiche, s)));
+    await Promise.all(SUFFIXES.map((s) => traiter(fiche, `images/${fiche.slug}${s}`)));
   }
 }
+
+await Promise.all(
+  Object.entries(FICHIERS_PHOTOS_FONDATEUR).map(([nom, page]) =>
+    traiter(
+      {
+        slug: page,
+        module: "presse",
+        credit: "Williams Jullin / Axion IA SAS",
+        copyright: "Axion IA SAS",
+        licence: LICENCE_DROITS_RESERVES_PRESSE,
+      },
+      nom,
+      page,
+    ),
+  ),
+);
 
 if (appliquer) {
   const triees = Object.fromEntries(

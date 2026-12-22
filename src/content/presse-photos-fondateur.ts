@@ -4,6 +4,7 @@
  * commencent ni par `williams-jullin-` ni par `axion-ia-williams-jullin-`. Aucun `noindex` : toutes les
  * photos du fondateur sont visibles sur Google (décision du 21/12/2026 au soir).
  * Le portrait officiel (veste beige) reste dans sa section propre ; il n'est pas répété ici.
+ * Tous droits réservés, usage de presse et de citation autorisé (décision du 22/12/2026), comme les logos.
  * Consommé par la page presse (refonte allumée et éteinte) et par le plan d'images `images-equipe.xml`.
  */
 export interface PhotoPressFondateur {
@@ -18,8 +19,9 @@ export interface PhotoPressFondateur {
 }
 
 export const MENTION_PHOTOS_PRESSE =
-  "Libre d'utilisation pour un article de presse, en citant Axion-IA.com";
-export const MENTION_PHOTOS_PRESSE_EN = "Free to use for a press article, crediting Axion-IA.com";
+  "Tous droits réservés, usage de presse et de citation autorisé, avec le crédit Axion-IA.com";
+export const MENTION_PHOTOS_PRESSE_EN =
+  "All rights reserved, press and quotation use permitted, with the credit Axion-IA.com";
 
 export const PHOTOS_PRESSE_FONDATEUR: ReadonlyArray<PhotoPressFondateur> = [
   {

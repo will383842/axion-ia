@@ -180,6 +180,29 @@ describe.each([
   });
 });
 
+describe.each([
+  ["fiche actuelle", false],
+  ["fiche 2027", true],
+])("photo du fondateur notée CC BY en base, %s", (_n, nouvelle) => {
+  it.each(["axion-ia-williams-jullin-reunion-dirigeant", "williams-jullin-portrait-a-son-bureau"])(
+    "%s : page, FAQ et JSON-LD réservés, usage de presse",
+    async (slug) => {
+      refonte.nouvelle = nouvelle;
+      const html = await rendre(slug, "audits", "cc-by-4.0");
+      const phrase =
+        "© 2026 Axion IA SAS — Tous droits réservés, usage de presse et de citation autorisé.";
+      expect(html).not.toMatch(/CC[ -]BY|creativecommons|librement/i);
+      // Crédit, mention à recopier, FAQ visible et FAQ structurée.
+      expect(html.split(phrase).length).toBeGreaterThan(4);
+      const image = noeudImage(html);
+      expect(image?.copyrightNotice).toBe(phrase);
+      expect(image?.creditText).toBe("Axion-IA.com");
+      expect(image).not.toHaveProperty("license");
+      expect(image).not.toHaveProperty("acquireLicensePage");
+    },
+  );
+});
+
 describe("fiche d'une image qui n'est pas un logo : licence inchangée", () => {
   it("garde CC BY 4.0, le crédit, la licence et acquireLicensePage", async () => {
     const html = await rendre("audit-ia-pme", "audits");
