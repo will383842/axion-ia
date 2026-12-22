@@ -28,6 +28,8 @@ import { jobIdSansDeuxPoints, resultatDeLEnfilage } from "@/server/email/envoi-m
 import { enqueueEmail } from "@/server/queue/queues";
 import { VERSION_CHARGE_APPEL } from "@/lib/email/templates/demande-appel-noms";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { jobIdDejaGare } from "@/server/email/outbox-service";
+import { declarationTranchee } from "./declaration-tranchee";
 import { rappelGardeActif } from "./rappel-garde";
 import { heureRappelAvant } from "@/lib/equipe/garde-demande";
 
@@ -477,7 +479,9 @@ export const jobIdRappelOffre = (demandeId: string): string =>
 /**
  * A2. Rappel avant la fin de l'offre, seulement si l'apporteur chargé de la demande l'a demandé (`rappelGardeActif`),
  * que l'offre est encore ouverte (ni prise, ni reprise, ni essai) et que l'heure du rappel est venue. Un seul e-mail
- * par demande (`jobId` stable). Les contrôles au départ relisent l'état au moment de l'envoi.
+ * par demande : le passage revient toutes les 5 minutes, donc la clé est cherchée au journal ET dans la corbeille de
+ * validation (que le `jobId` de la file ne protège pas) avant tout envoi : `deja`. Journal muet : l'erreur remonte ;
+ * corbeille muette : `indisponible`. Dans les deux cas rien ne part. Les contrôles au départ relisent l'état.
  */
 export async function emettreRappelOffre(
   demandeId: string,
@@ -491,6 +495,12 @@ export async function emettreRappelOffre(
   if (l.appelEtat !== null || l.appelPrisAt !== null || l.repriseAt !== null) return "ignore";
   if (heureRappelAvant(l.gardeJusquAt).getTime() > maintenant.getTime()) return "ignore";
   if (!(await rappelGardeActif(l.apporteurId))) return "ignore";
+  const jobId = jobIdRappelOffre(l.id);
+  // Importé à l'appel : ce module tire la facturation, que les gestes de l'apporteur ne chargent pas.
+  const { dejaEnvoye } = await import("@/features/apporteurs-reseau/commissions");
+  if (await dejaEnvoye(jobId)) return "deja";
+  const gare = await jobIdDejaGare(jobId);
+  if (gare !== false) return gare ? "deja" : "indisponible";
   const destinataire = await adresseApporteur(l.apporteurId);
   if (!destinataire) return "indisponible";
   const r = await envoyer({
@@ -502,7 +512,7 @@ export async function emettreRappelOffre(
     }),
     entityType: "ApporteurReseau",
     entityId: l.apporteurId,
-    jobId: jobIdRappelOffre(l.id),
+    jobId,
   });
   return aussiResultat(r);
 }
@@ -516,23 +526,33 @@ export const jobIdQuestionDeclaration = (appelId: string): string =>
 export const jobIdDecisionDeclaration = (appelId: string): string =>
   `demande-appel-decision-${appelId}`;
 
-/** La ligne du journal d'appel et sa demande (régime `appel_v4`), ou `null`. Jamais de charge reçue de l'appelant. */
+/**
+ * La ligne du journal d'appel notée par un APPORTEUR et sa demande (régime `appel_v4`), ou `null`. Un appel saisi par
+ * l'équipe (`auteur: "societe"`) porte aussi l'apporteur de la demande, qui n'a rien noté : il ne reçoit rien. Une ligne
+ * sans apporteur non plus : celui de la demande peut être une autre personne. Jamais de charge reçue de l'appelant.
+ */
 async function lireDeclaration(appelId: string) {
   if (!UUID.test(appelId)) return null;
   const a = await prisma.teamMemberDemandeAppel.findUnique({
     where: { id: appelId },
-    select: { id: true, demandeId: true, apporteurId: true, declareAt: true, controleAt: true },
+    select: {
+      id: true,
+      demandeId: true,
+      apporteurId: true,
+      auteur: true,
+      declareAt: true,
+      controle: true,
+      controleAt: true,
+    },
   });
-  if (!a) return null;
+  if (!a || a.auteur !== "apporteur" || !a.apporteurId) return null;
   const l = await lireLigne(a.demandeId);
-  if (!l) return null;
-  // L'apporteur qui a déclaré l'appel ; à défaut, celui chargé de la demande.
-  const apporteurId = a.apporteurId ?? l.apporteurId;
-  return apporteurId ? { appel: a, ligne: l, apporteurId } : null;
+  return l ? { appel: a, ligne: l, apporteurId: a.apporteurId } : null;
 }
 
 /**
- * A10a. Une question de la console sur une déclaration d'appel pas encore tranchée. `question` est un texte écrit pour
+ * A10a, PAS ENCORE BRANCHÉE : aucun écran ne l'appelle. Une question de la console sur une déclaration d'appel pas
+ * encore tranchée (un examen ouvert n'est pas une décision). `question` est un texte écrit pour
  * l'apporteur (jamais un motif interne). Un seul e-mail par ligne du journal (`jobId` stable).
  */
 export async function emettreQuestionDeclaration(
@@ -543,7 +563,7 @@ export async function emettreQuestionDeclaration(
   const texte = typeof question === "string" ? question.trim() : "";
   if (!texte || texte.length > QUESTION_MAX) return "ignore";
   const d = await lireDeclaration(appelId);
-  if (!d || d.appel.controleAt !== null) return "ignore";
+  if (!d || declarationTranchee(d.appel)) return "ignore";
   const destinataire = await adresseApporteur(d.apporteurId);
   if (!destinataire) return "indisponible";
   const r = await envoyer({

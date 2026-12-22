@@ -679,8 +679,8 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.emailsDemandeAppel]: {
     nom: "E-mails de suivi des demandes d'appel",
     allume:
-      "trois e-mails à l'apporteur : le rappel avant la fin de l'offre (s'il l'a demandé), la question de l'équipe sur une déclaration d'appel, la décision de l'équipe sur une déclaration d'appel",
-    eteint: "aucun de ces trois e-mails ne part ; rien n'est mis en file",
+      "deux e-mails à l'apporteur : le rappel avant la fin de l'offre (s'il l'a demandé) et la décision de l'équipe quand elle maintient l'appel qu'il a noté ; un troisième, la question de l'équipe sur une déclaration d'appel, est prévu mais aucun écran ne l'envoie encore",
+    eteint: "aucun de ces e-mails ne part ; rien n'est mis en file",
   },
   [CLES_EQUIPE.fenetreRappel]: {
     nom: "Ancien régime : fenêtre de rappel (remplacé par l'offre de priorité)",

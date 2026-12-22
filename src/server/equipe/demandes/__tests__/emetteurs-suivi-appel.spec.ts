@@ -1,7 +1,7 @@
 /**
  * @vitest-environment node
  * Les trois e-mails de suivi des demandes d'appel (A2, A10a, A10b) : éteints, rien ne part ; allumés, un envoi,
- * jamais de doublon au second passage (clé d'envoi stable).
+ * jamais de doublon au second passage, que l'e-mail parte ou soit garé en corbeille de validation.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -14,10 +14,28 @@ const SOUMISSION = UUID(4);
 const h = vi.hoisted(() => ({
   allume: false,
   rappelChoisi: true,
+  /** Mode validation : l'e-mail est garé en corbeille, sans contrôle du `jobId` (comme `enqueueEmail`). */
+  validation: false,
+  corbeilleMuette: false,
+  journalMuet: false,
+  garees: [] as string[],
+  /** Demandes lues une par une (offres réellement examinées). */
+  lues: 0,
+  offres: [] as { id: string; apporteurId: string }[],
   envois: [] as { gabarit: string; jobId: string; payload: Record<string, unknown> }[],
   vus: new Set<string>(),
   ligne: {} as Record<string, unknown>,
   appel: {} as Record<string, unknown>,
+  /** Applique ce que la requête demande : apporteurs voulus, page suivante, taille. */
+  lireOffres: async (a: {
+    where: { apporteurId: { in: string[] }; id?: { gt: string } };
+    take: number;
+  }): Promise<{ id: string }[]> =>
+    h.offres
+      .filter((o) => a.where.apporteurId.in.includes(o.apporteurId))
+      .filter((o) => !a.where.id || o.id > a.where.id.gt)
+      .sort((x, y) => (x.id < y.id ? -1 : 1))
+      .slice(0, a.take),
 }));
 
 vi.mock("@/server/equipe/interrupteurs", () => ({
@@ -27,7 +45,19 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    teamMemberDemande: { findUnique: async () => h.ligne, findMany: async () => [{ id: DEMANDE }] },
+    teamMemberDemande: {
+      findUnique: async () => {
+        h.lues += 1;
+        return h.ligne;
+      },
+      findMany: h.lireOffres,
+    },
+    emailOutbox: {
+      findFirst: async (a: { where: { jobId: string } }) => {
+        if (h.corbeilleMuette) throw new Error("base muette");
+        return h.garees.includes(a.where.jobId) ? { id: "o1" } : null;
+      },
+    },
     teamMemberDemandeAppel: { findUnique: async () => h.appel },
     submission: { findUnique: async () => ({ companyName: "Entreprise Test" }) },
     apporteurReseau: { findUnique: async () => ({ email: "a@example.test" }) },
@@ -36,10 +66,21 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
 vi.mock("@/server/equipe/demandes/rappel-garde", () => ({
   rappelGardeActif: async () => h.rappelChoisi,
+  apporteursAvecRappel: async () => (h.rappelChoisi ? [APPORTEUR] : []),
+}));
+vi.mock("@/features/apporteurs-reseau/commissions", () => ({
+  dejaEnvoye: async (jobId: string) => {
+    if (h.journalMuet) throw new Error("base muette");
+    return h.vus.has(jobId);
+  },
 }));
 vi.mock("@/features/apporteurs-reseau/envois", () => ({
   // Même contrat que la file : un `jobId` déjà vu n'est pas remis en file.
   envoyer: async (e: { gabarit: string; jobId: string; payload: Record<string, unknown> }) => {
+    if (h.validation) {
+      h.garees.push(e.jobId);
+      return "en-validation";
+    }
     if (h.vus.has(e.jobId)) return "envoye";
     h.vus.add(e.jobId);
     h.envois.push(e);
@@ -63,6 +104,12 @@ beforeEach(() => {
   h.rappelChoisi = true;
   h.envois.length = 0;
   h.vus.clear();
+  h.validation = false;
+  h.corbeilleMuette = false;
+  h.journalMuet = false;
+  h.garees.length = 0;
+  h.lues = 0;
+  h.offres = [{ id: DEMANDE, apporteurId: APPORTEUR }];
   h.ligne = {
     id: DEMANDE,
     submissionId: SOUMISSION,
@@ -82,7 +129,9 @@ beforeEach(() => {
     id: APPEL,
     demandeId: DEMANDE,
     apporteurId: APPORTEUR,
+    auteur: "apporteur",
     declareAt: new Date("2026-12-21T09:00:00Z"),
+    controle: "coherent",
     controleAt: null,
   };
 });
@@ -106,13 +155,48 @@ describe("interrupteur allumé : un envoi, pas de doublon", () => {
 
   it("A2 : rappel une fois, même au second passage", async () => {
     expect((await passerRappelsOffreAppel(T0)).mis).toBe(1);
-    expect((await passerRappelsOffreAppel(T0)).mis).toBe(1); // la file écarte le doublon
+    expect(await passerRappelsOffreAppel(T0)).toEqual({ mis: 0, echecs: [] });
+    expect(await emettreRappelOffre(DEMANDE, T0)).toBe("deja");
     expect(h.envois).toHaveLength(1);
     expect(h.envois[0]).toMatchObject({
       gabarit: "demande-appel-rappel-offre",
       jobId: `demande-appel-rappel-offre-${DEMANDE}`,
     });
     expect(h.envois[0]!.payload).toMatchObject({ v: 1, demandeId: DEMANDE });
+  });
+
+  it("A2 : en mode validation, deux passages = une seule ligne garée", async () => {
+    h.validation = true;
+    expect((await passerRappelsOffreAppel(T0)).mis).toBe(1);
+    expect((await passerRappelsOffreAppel(T0)).mis).toBe(0);
+    expect(h.garees).toEqual([`demande-appel-rappel-offre-${DEMANDE}`]);
+  });
+
+  it("A2 : corbeille ou journal muet = on ne sait pas, rien ne part", async () => {
+    h.corbeilleMuette = true;
+    expect(await emettreRappelOffre(DEMANDE, T0)).toBe("indisponible");
+    h.corbeilleMuette = false;
+    h.journalMuet = true;
+    const r = await passerRappelsOffreAppel(T0);
+    expect(r.mis).toBe(0);
+    expect(r.echecs).toHaveLength(1);
+    expect(h.envois).toEqual([]);
+  });
+
+  it("A2 : plus de 50 offres sans rappel coché n'empêchent pas celle qui l'a", async () => {
+    h.offres = Array.from({ length: 60 }, (_, i) => ({ id: UUID(100 + i), apporteurId: UUID(5) }));
+    h.offres.push({ id: UUID(900), apporteurId: APPORTEUR });
+    expect((await passerRappelsOffreAppel(T0)).mis).toBe(1);
+    expect(h.lues).toBe(1); // les 60 autres ne sont pas examinées
+  });
+
+  it("A2 : plus de 50 offres avec rappel coché sont toutes examinées", async () => {
+    h.offres = Array.from({ length: 120 }, (_, i) => ({
+      id: UUID(100 + i),
+      apporteurId: APPORTEUR,
+    }));
+    await passerRappelsOffreAppel(T0);
+    expect(h.lues).toBe(120);
   });
 
   it("A2 : rien si l'apporteur n'a pas demandé le rappel, si l'offre est prise ou trop loin", async () => {
@@ -137,8 +221,29 @@ describe("interrupteur allumé : un envoi, pas de doublon", () => {
     expect(h.envois).toHaveLength(1);
     expect(h.envois[0]!.payload).toMatchObject({ v: 1, appelId: APPEL, question: q });
     h.appel = { ...h.appel, controleAt: T0 };
-    expect(await emettreQuestionDeclaration(UUID(9), q)).toBe("ignore");
+    expect(await emettreQuestionDeclaration(APPEL, q)).toBe("ignore");
+    h.appel = { ...h.appel, controle: "non_retenue" };
+    expect(await emettreQuestionDeclaration(APPEL, q)).toBe("ignore");
     expect(await emettreQuestionDeclaration(APPEL, "")).toBe("ignore");
+  });
+
+  it("A10a : part pendant un examen ouvert (« doute » n'est pas une décision)", async () => {
+    h.appel = { ...h.appel, controle: "doute", controleAt: T0 };
+    expect(await emettreQuestionDeclaration(APPEL, "Quelle heure ?")).toBe("mis-en-file");
+  });
+
+  it("A10a, A10b : appel saisi par l'équipe → rien, l'apporteur n'a rien noté", async () => {
+    h.appel = { ...h.appel, auteur: "societe" };
+    expect(await emettreQuestionDeclaration(APPEL, "Quelle heure ?")).toBe("ignore");
+    expect(await emettreDecisionDeclaration(APPEL, "Maintenu.", "Cohérent.")).toBe("ignore");
+    expect(h.envois).toEqual([]);
+  });
+
+  it("A10a, A10b : ligne sans apporteur → rien, jamais l'apporteur de la demande à sa place", async () => {
+    h.appel = { ...h.appel, apporteurId: null };
+    expect(await emettreQuestionDeclaration(APPEL, "Quelle heure ?")).toBe("ignore");
+    expect(await emettreDecisionDeclaration(APPEL, "Maintenu.", "Cohérent.")).toBe("ignore");
+    expect(h.envois).toEqual([]);
   });
 
   it("A10b : une décision par ligne, sans doublon", async () => {
