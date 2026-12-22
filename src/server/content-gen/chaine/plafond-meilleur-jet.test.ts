@@ -189,4 +189,62 @@ describe("C48 : plafond de réécritures, meilleur jet et refus motivés", () =>
     expect(plafond?.critere).toBe("chiffre_sans_source");
     expect(plafond?.preuve).toContain("Retirer ou sourcer");
   });
+
+  it("vraie correction du vérificateur (texte libre) au plafond : FOND, abandon avec critère et preuve", async () => {
+    const libre = {
+      section: 0,
+      probleme: "affirmation non confirmée : « 80 % des PME »",
+      attendu: "Retirer l'affirmation",
+    };
+    vi.mocked(reecrireSections).mockResolvedValue(avecProblemes([]));
+    vi.mocked(verifierFaits).mockResolvedValue(verif([libre]));
+    const { p, deposes, refus } = ports(async () => porteOk);
+    expect(await lancerContenu(besoin, p)).toMatchObject({
+      issue: "abandonne",
+      code: "plafond_atteint",
+    });
+    expect(deposes).toHaveLength(0);
+    const plafond = refus.find((x) => x.code === "plafond_atteint");
+    expect(plafond?.critere).toBe("fait_non_source");
+    expect(plafond?.preuve).toContain("Retirer");
+  });
+
+  it("jet 1 rejeté pour le fond, jet 2 de forme seule : le jet 2 est déposé", async () => {
+    const jet1 = { ...article, directAnswer: "jet 1" };
+    const jet2 = { ...article, directAnswer: "jet 2" };
+    vi.mocked(redigerArticle).mockResolvedValue({
+      verdict: "redige",
+      article: jet1,
+      problemes: [],
+    } as never);
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article: jet2,
+      problemes: [],
+    } as never);
+    vi.mocked(verifierFaits)
+      .mockResolvedValueOnce(
+        verif([{ section: 0, probleme: "affirmation non confirmée : « x »", attendu: "Retirer" }]),
+      )
+      .mockResolvedValue(verif([formeV]));
+    const { p, deposes } = ports(async () => porteOk);
+    const r = await lancerContenu(besoin, p);
+    expect(r.issue).toBe("a_relire");
+    expect(deposes).toHaveLength(1);
+    expect(deposes[0]).toMatchObject({
+      article: expect.objectContaining({ directAnswer: "jet 2" }),
+    });
+  });
+
+  it("panne d'écriture de la ligne de refus : le cycle continue, l'issue reste a_relire", async () => {
+    vi.mocked(reecrireSections).mockResolvedValue(avecProblemes([]));
+    vi.mocked(verifierFaits).mockResolvedValue(verif([formeV]));
+    const { p, deposes } = ports(async () => porteOk);
+    p.enregistrerRefus = async () => {
+      throw new Error("base indisponible");
+    };
+    const r = await lancerContenu(besoin, p);
+    expect(r.issue).toBe("a_relire");
+    expect(deposes).toHaveLength(1);
+  });
 });

@@ -19,7 +19,7 @@
 
 import { estAnnulationJob } from "./est-annulation-job";
 import { estCodeRefus, type CodeRefus } from "./codes-refus";
-import { classerFondForme } from "./fond-forme";
+import { classerFondForme, CODES_FORME } from "./fond-forme";
 import {
   actionApresVerdict,
   defautsCorrigeablesSeuls,
@@ -304,11 +304,28 @@ class Abandon extends Error {
 
 /** Code d'une correction : « B10 : code » (porte) → « B10 » ; sinon le problème lui-même. */
 function codeDeCorrection(c: Correction): string {
-  return (c.probleme.split(/\s*:\s*/)[0] ?? c.probleme).trim() || c.probleme;
+  const brut = (c.probleme.split(/\s*:\s*/)[0] ?? c.probleme).trim() || c.probleme;
+  // Texte libre du vérificateur de faits (roles/verificateur-faits.ts) : rattaché à son code de FOND.
+  if (brut === "affirmation non confirmée" || brut === "affirmation à nuancer") {
+    return "fait_non_source";
+  }
+  if (brut === "lien mort ou détourné") return "lien_mort";
+  return brut;
+}
+
+/** Corrections demandées par le vérificateur ou la porte : FOND, quel que soit leur libellé. */
+const FOND_DE_DEMANDEUR = new WeakSet<Correction>();
+function marquerFond(corrections: ReadonlyArray<Correction>, demandeur: string): void {
+  if (demandeur !== "verificateur" && demandeur !== "porte") return;
+  // Dans le doute : FOND. Seul un code de FORME explicitement connu reste de la forme.
+  for (const c of corrections) {
+    if (!CODES_FORME.has(codeDeCorrection(c))) FOND_DE_DEMANDEUR.add(c);
+  }
 }
 
 /** Défaut de FOND selon fond-forme.ts ; `regle_de_marque` pour un appel à l'action en trop seul = FORME. */
 function correctionDeFond(c: Correction): boolean {
+  if (FOND_DE_DEMANDEUR.has(c)) return true;
   if (c.probleme === "regle_de_marque" && /^Retirer : cta_multiple(?![\w,])/.test(c.attendu)) {
     return false;
   }
@@ -579,13 +596,15 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   /** C48 : jet gardé au plafond de réécritures sur des défauts de FORME seuls : relecture humaine. */
   let formeAuPlafond = false;
   /** C48 : les jets écrits et les défauts connus de chacun (union des contrôles qui l'ont vu). */
-  const jets: Array<{ article: ArticleRedige; defauts: Correction[] }> = [];
-  const noterJet = (a: ArticleRedige, defauts: ReadonlyArray<Correction>) => {
+  const jets: Array<{ article: ArticleRedige; defauts: Correction[]; controles: Set<string> }> = [];
+  const noterJet = (a: ArticleRedige, defauts: ReadonlyArray<Correction>, controle: string) => {
     let jet = jets.find((j) => j.article === a);
     if (jet === undefined) {
-      jet = { article: a, defauts: [] };
+      jet = { article: a, defauts: [], controles: new Set() };
       jets.push(jet);
     }
+    jet.controles.add(controle);
+    marquerFond(defauts, controle);
     for (const c of defauts) {
       if (!jet.defauts.some((d) => d.section === c.section && d.probleme === c.probleme)) {
         jet.defauts.push(c);
@@ -763,7 +782,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       article = premiere.article;
       articleCourant = article;
       aCorriger = premiere.problemes;
-      noterJet(article, aCorriger);
+      noterJet(article, aCorriger, "redacteur");
     }
     demandeur = "redacteur";
 
@@ -845,20 +864,29 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           else if (demandeur !== "redacteur") auPorte = true;
           continue;
         }
+        marquerFond(aCorriger, demandeur);
         dernierControle = critereEtPreuve(aCorriger);
         if (
           !estLotDeForme(aCorriger, demandeur) &&
           reecritures >= MAX_REECRITURES &&
-          aCorriger.every((c) => peutSeReecrire(c) || !correctionDeFond(c)) &&
           !aCorriger.some(correctionDeFond)
         ) {
           // C48 : plafond atteint sur de la FORME seule : jamais d'abandon. On garde le meilleur jet
           // (le moins de défauts), défauts notés pour la relecture humaine, jamais publié seul.
-          noterJet(article, aCorriger);
-          // Le moins de défauts ; à égalité, le plus récent.
-          let gardee = jets[0]!;
+          noterJet(article, aCorriger, demandeur);
+          // Le jet EN COURS (le dernier réécrit), sauf un jet antérieur noté par exactement les mêmes
+          // contrôles avec strictement moins de défauts.
+          const courant = jets.find((j) => j.article === article)!;
+          let gardee = courant;
           for (const j of jets) {
-            if (scoreDefauts(j.defauts) <= scoreDefauts(gardee.defauts)) gardee = j;
+            if (
+              j !== courant &&
+              j.controles.size === courant.controles.size &&
+              [...j.controles].every((k) => courant.controles.has(k)) &&
+              scoreDefauts(j.defauts) < scoreDefauts(gardee.defauts)
+            ) {
+              gardee = j;
+            }
           }
           if (gardee.article !== article) {
             article = gardee.article;
@@ -871,13 +899,22 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             }
           }
           formeAuPlafond = true;
-          await refuser(
-            demandeur,
-            "plafond_atteint",
-            "Plafond de réécritures atteint sur des défauts de forme : meilleur jet gardé en relecture",
-            dernierControle.preuve,
-            dernierControle.critere,
-          );
+          try {
+            await refuser(
+              demandeur,
+              "plafond_atteint",
+              "Plafond de réécritures atteint sur des défauts de forme : meilleur jet gardé en relecture",
+              dernierControle.preuve,
+              dernierControle.critere,
+            );
+          } catch (e) {
+            if (estAnnulationJob(e) || (e instanceof PanneEcriture && estAnnulationJob(e.origine)))
+              throw e;
+            await journal(
+              etat,
+              `ligne de refus (plafond de forme) non écrite : ${e instanceof Error ? e.message : String(e)}`,
+            );
+          }
           await journal(
             etat,
             `plafond de réécritures atteint, défauts de forme seuls : meilleur jet gardé, à relire : ${defauts.map((c) => codeDeCorrection(c)).join(", ")}`,
@@ -890,18 +927,27 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         exigerReecriture(aCorriger);
         // C48 : chaque renvoi en réécriture laisse une ligne de refus (la porte a déjà écrit les siennes).
         if (demandeur !== "porte") {
-          await refuser(
-            demandeur,
-            estCodeRefus(codeDeCorrection(aCorriger[0]!))
-              ? (codeDeCorrection(aCorriger[0]!) as CodeRefus)
-              : "autre",
-            `Renvoi en réécriture (${estLotDeForme(aCorriger, demandeur) ? "forme" : "fond"}) : ${aCorriger.map((c) => codeDeCorrection(c)).join(", ")}`.slice(
-              0,
-              300,
-            ),
-            dernierControle.preuve,
-            dernierControle.critere,
-          );
+          try {
+            await refuser(
+              demandeur,
+              estCodeRefus(codeDeCorrection(aCorriger[0]!))
+                ? (codeDeCorrection(aCorriger[0]!) as CodeRefus)
+                : "autre",
+              `Renvoi en réécriture (${estLotDeForme(aCorriger, demandeur) ? "forme" : "fond"}) : ${aCorriger.map((c) => codeDeCorrection(c)).join(", ")}`.slice(
+                0,
+                300,
+              ),
+              dernierControle.preuve,
+              dernierControle.critere,
+            );
+          } catch (e) {
+            if (estAnnulationJob(e) || (e instanceof PanneEcriture && estAnnulationJob(e.origine)))
+              throw e;
+            await journal(
+              etat,
+              `ligne de refus (renvoi) non écrite : ${e instanceof Error ? e.message : String(e)}`,
+            );
+          }
         }
         if (estLotDeForme(aCorriger, demandeur)) reecrituresForme += 1;
         else reecritures += 1;
@@ -953,7 +999,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         article = r.article;
         articleCourant = article;
         aCorriger = r.problemes;
-        noterJet(article, aCorriger);
+        noterJet(article, aCorriger, "redacteur");
         demandeur = "redacteur";
         // Les problèmes de contrat se corrigent avant tout autre appel : on ne paie pas l'expert
         // pour un texte que le code sait déjà non conforme.
@@ -1028,6 +1074,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           } else if (critique.verdict === "reecrire") {
             aCorriger = critique.corrections;
             demandeur = "expert";
+            noterJet(article, aCorriger, "expert");
             if (aCorriger.length === 0) {
               // C44 : rien de localisé à réécrire : avertissement, la chaîne continue.
               await journal(
@@ -1056,6 +1103,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         if (verif.verdict === "a_corriger") {
           aCorriger = verif.corrections;
           demandeur = "verificateur";
+          noterJet(article, aCorriger, "verificateur");
           if (aCorriger.length === 0) {
             // C44 : seul un défaut de FOND (fait sans source…) retient l'article ; sinon avertissement.
             if (codeRefusEstFond(verif.codeRefus)) {
@@ -1131,6 +1179,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           }
           aCorriger = [...renvoi, ...(seoPossible ? corrSeo : [])];
           demandeur = "editeur";
+          noterJet(article, aCorriger, "editeur");
           continue;
         }
         seoRepli = null;
@@ -1368,8 +1417,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         case "derogation_ou_fusion":
           await journal("porte", `à trancher : ${action.criteres.join(", ")}`);
           return { issue: "a_trancher", criteres: action.criteres, coutUsd: total() };
-        case "abandonner": { // Les lignes de la porte sont déjà écrites : pas de seconde ligne pour la même cause.
-          const echec = sortie.criteres.find((c) => c.etat === "echec");
+        case "abandonner": {
+          // Les lignes de la porte sont déjà écrites : pas de seconde ligne pour la même cause.
+          const echecs = sortie.criteres.filter((c) => c.etat === "echec");
+          const echec = echecs.find((c) => classerFondForme(c.id) === "fond") ?? echecs[0];
           throw new Abandon(
             action.code,
             "Abandon décidé après le verdict de la porte",
