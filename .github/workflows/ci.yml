@@ -1671,7 +1671,7 @@ jobs:
         # `tests/unit/ci/gate-b-tranches-equilibrees.spec.ts` (charges). Ajouter ou retirer une
         # tranche, c'est aussi la liste attendue par « Gate B · per-PR » et le `/4` du nom du job.
         # 2026-12-17 — la liste vient de `scripts/ci/gate-b-matrice.json` (clé `complet` : les quatre tranches
-        # ci-dessus ; clé `pages` : tranches 2 et 7, PR « pages seulement » seulement), lue et publiée par le
+        # ci-dessus ; clé `pages` : tranches 2, 7 et 8, PR « pages seulement » seulement), lue et publiée par le
         # job `portee`. Sortie vide ou illisible = `fromJSON` échoue = Gate B rouge, jamais plus légère.
         include: ${{ fromJSON(needs.portee.outputs.matrice) }}
     # 🔴 BASE DE DONNÉES E2E (2026-08-21) — LE HARNAIS DOIT AVOIR UNE BASE.
@@ -2490,7 +2490,7 @@ jobs:
           TRANCHES: ${{ needs.portee.outputs.tranches }}
           PAGES: ${{ needs.portee.outputs.pages_seulement }}
         run: |
-          if [ "${PAGES}" = "true" ]; then attendu="2 7"; else attendu="1 2 3 4 5"; fi
+          if [ "${PAGES}" = "true" ]; then attendu="2 7 8"; else attendu="1 2 3 4 5"; fi
           if [ "${TRANCHES}" != "${attendu}" ]; then
             echo "::error::Tranches annoncées « ${TRANCHES} » ≠ attendues « ${attendu} »."
             exit 1
