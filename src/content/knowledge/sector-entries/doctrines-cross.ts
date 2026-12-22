@@ -115,9 +115,9 @@ Cette pratique est compréhensible pour les projets complexes sur-mesure, où le
 
 ## Position Axion-IA.com
 
-**La Journée IA** : 1 490 € HT la journée, dans vos locaux, en France métropolitaine, et 1 690 € HT partout ailleurs (outre-mer). Ces prix sont publiés sur le site.
+**La Journée IA** : 1 490 € HT la journée, dans vos locaux, partout en France. Ce prix est publié sur le site.
 
-**Toutes les autres prestations** (audit IA approfondi, formations IA en entreprise, mise en place) : sur devis, après un échange avec une personne de l'équipe, gratuit et sans engagement. Aucun tarif n'est inventé en fonction du budget perçu du client — Axion-IA.com applique la même méthode de calcul à chaque TPE et PME.
+**Toutes les autres prestations** (audit IA approfondi, formations IA en entreprise, mise en place) : sur devis, après un premier échange gratuit avec une personne de l'équipe. Aucun tarif n'est inventé en fonction du budget perçu du client — Axion-IA.com applique la même méthode de calcul à chaque client.
 
 **Engagement transparence** : toute évolution tarifaire est publiée avec un préavis de 30 jours. Les contrats en cours ne sont pas affectés par une hausse de grille.
 
