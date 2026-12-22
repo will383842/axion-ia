@@ -126,6 +126,33 @@ describe("accueil v2027 : structure et SEO", () => {
     expect(texteVisible(h1[0]?.[0] ?? "")).toMatch(/l’IA\s+au travail/);
   });
 
+  it("premier écran : le H1 commence par le gain (rentabilité, charges), quatre gains sans chiffre, un seul bouton d'appel", async () => {
+    const html = await rendu();
+    const hero = html.slice(
+      html.indexOf('aria-labelledby="hero-heading"'),
+      html.indexOf('id="offre"'),
+    );
+    const h1 = texteVisible(/<h1[\s>][\s\S]*?<\/h1>/.exec(hero)?.[0] ?? "").replace(/\s+/g, " ");
+    expect(h1).toMatch(/Plus de rentabilité ?, moins de charges\./);
+    expect(h1.indexOf("rentabilité")).toBeLessThan(h1.indexOf("IA"));
+    const gains = [...hero.matchAll(/<li class="hg[^"]*"[\s\S]*?<\/li>/g)].map((m) =>
+      texteVisible(m[0]),
+    );
+    expect(gains).toHaveLength(4);
+    for (const g of gains) expect(g, g).not.toMatch(/\d/);
+    expect(hero.match(/class="btn-p /g)).toHaveLength(1);
+    expect(hero).toContain('href="/fr/journee-ia"');
+  });
+
+  it("les six prestations sont dans la grille bento, la Journée IA en tête avec son prix", async () => {
+    const html = await rendu();
+    const bento = html.slice(html.indexOf('class="bento"'), html.indexOf('id="bras-droit"'));
+    expect(bento.match(/<li class="pc/g)).toHaveLength(6);
+    expect(bento.indexOf("pc ved")).toBeLessThan(bento.indexOf("pc pc-audit"));
+    const { formatTierPrice, JOURNEE_IA_TIER } = await import("@/content/pricing");
+    expect(bento).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr"));
+  });
+
   it("dix H2 dans le HTML initial (FICHE-SEO N9 + le bloc Bras droit IA)", async () => {
     const html = await rendu();
     expect((html.match(/<h2[\s>]/g) ?? []).length).toBe(10);
