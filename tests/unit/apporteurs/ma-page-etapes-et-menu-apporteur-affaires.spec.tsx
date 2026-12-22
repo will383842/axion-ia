@@ -85,5 +85,7 @@ describe("/apporteur-affaires : le menu complet du site", () => {
       </TunnelFacebookShell>,
     );
     expect(html).toContain('header[data-chrome="entete-public"]');
+    // Charte § 0 : « Axion-IA » seul n'est jamais écrit au public.
+    expect(html.replace(/<style[\s\S]*?<\/style>|<[^>]+>/g, "")).toMatch(/^\s*Axion-IA\.com/);
   });
 });
