@@ -8,6 +8,7 @@
  *
  * À lancer après chaque changement de texte dans un `fiches.json` : le test
  * `seed-images-maj-textes-lots.spec.ts` rougit sinon. N'enlève jamais une empreinte.
+ * Un champ absent ou vide n'est PAS un ancien texte : en base, c'est une valeur vidée à la main.
  * N'y mettre que des commits passés par `main` : les autres n'ont jamais atteint la base.
  */
 "use strict";
@@ -32,12 +33,12 @@ const lire = (commit, fichier) =>
     ? execFileSync("git", ["show", `${commit}:${fichier}`], { cwd: RACINE, maxBuffer: 1 << 28 })
     : fs.readFileSync(path.join(RACINE, fichier));
 
-/** Une fiche du dépôt → ajoute l'empreinte de chacun de ses champs (`undefined` : ignoré). */
+/** Une fiche du dépôt → ajoute l'empreinte de chacun de ses champs (absent ou vide : ignoré). */
 function ajouter(slug, fiche) {
   anciens[slug] ??= {};
   for (const champ of CHAMPS_TEXTE) {
     const empreintes = (anciens[slug][champ] ??= []);
-    if (fiche[champ] === undefined) continue;
+    if ((fiche[champ] ?? "").length === 0) continue;
     const e = empreinteTexte(fiche[champ]);
     if (!empreintes.includes(e)) empreintes.push(e);
   }

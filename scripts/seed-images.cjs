@@ -1106,7 +1106,9 @@ function lireLotsDesLots() {
 //  - verrou sur `updatedAt` de l'image et de la traduction : une ligne modifiée entre la
 //    lecture et l'écriture annule tout ;
 //  - retour arrière : `--portee=maj-textes-lots --retablir=<sauvegarde.json>` (essai avec
-//    `--a-blanc`), voir `retablirTextesLots`.
+//    `--a-blanc`), voir `retablirTextesLots` ; dans le workflow : champ `retablir_run` ;
+//  - les lignes ✋ ∅ … du journal sont lues par `scripts/image-bank/resumer-sautees.mjs`
+//    (avertissements et résumé du run).
 // Garde : `tests/unit/seo/seed-images-maj-textes-lots.spec.ts`.
 const CHAMPS_TEXTE_TRADUCTION = [
   "title",
@@ -2063,7 +2065,10 @@ async function seed(
   if (erreurs > 0) process.exit(1);
 }
 
-/** `--retablir=` : retour arrière de « maj-textes-lots ». Sortie 1 s'il reste des fiches sautées. */
+/**
+ * `--retablir=` : retour arrière de « maj-textes-lots ». Une fiche sautée est comptée, pas une
+ * panne ; sortie 1 sur une erreur, ou si aucune fiche de la sauvegarde n'est en base.
+ */
 async function seedRetablirTextes(prisma, fichier, options) {
   console.log(
     `🌱 Retour arrière de « maj-textes-lots » depuis ${fichier}${options.aBlanc ? " (À BLANC : aucune écriture)" : ""}`,
@@ -2072,7 +2077,7 @@ async function seedRetablirTextes(prisma, fichier, options) {
   console.log(
     `── ${b.retablies} fiche(s) rétablie(s) sur ${b.total}${options.aBlanc ? ` (à blanc : ${b.aRetablir} à rétablir, 0 écriture)` : ""}, ${b.dejaRetablies} déjà rétablies, ${b.retouchees} retouchées à la main (sautées), ${b.absentes} absentes en base, ${b.erreurs} erreur(s) ──`,
   );
-  if (b.erreurs + b.retouchees + b.absentes > 0) process.exit(1);
+  if (b.erreurs > 0 || b.absentes === b.total) process.exit(1);
 }
 
 /** Portée « maj-textes-lots » : aucune ancienne image, aucune création, textes seuls. */
