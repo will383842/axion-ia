@@ -280,8 +280,7 @@ export const COPY_DEMARRAGE = {
     // que pour le contrat 2.6 (`CONFIRMATION_TACITE_JOURS`), et ce texte ne le dit pas.
     subject: (a: string) => (a ? `${a} m'a parlé de vous` : "On m'a parlé de vous"),
     title: "Faisons connaissance",
-    preview:
-      "Quelques mots sur Axion-IA.com, et la possibilité d'un premier échange gratuit.",
+    preview: "Quelques mots sur Axion-IA.com, et la possibilité d'un premier échange gratuit.",
     bonjour: (civ: string | null, nom: string | null, prenom: string) =>
       civ && nom ? `Bonjour ${civ} ${nom},` : bonjour(prenom),
     presentation: (a: string, e: string | null) =>
