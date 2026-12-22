@@ -555,6 +555,7 @@
 
 /* Questions : lignes dans la carte */
 .p27 .gf-bloc .p27-faq {
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
 }
 .p27 .gf-bloc .p27-faq details {
@@ -590,6 +591,12 @@
 .p27 .gf-bloc--brique .p27-acc,
 .p27 .gf-bloc--brique .gf-pli > summary::after {
   color: var(--color-pep-jaune-clair);
+}
+/* Titre replié (moins de 24 px) : il faut 4,5:1, le jaune clair n'atteint que 4,08:1 sur la brique ; l'ivoire donne 5,24:1. */
+@media (max-width: 1023px) {
+  .p27 .gf-bloc--brique .p27-acc {
+    color: var(--color-mocha-fg);
+  }
 }
 .p27 .gf-bloc--brique .gf-ico {
   background: var(--color-mocha-fg);
@@ -815,5 +822,18 @@
   }
   .p27 .gf-voisines a:hover .gf-cadre {
     transform: translateY(-4px) rotate(-1deg);
+  }
+}
+/* Couleurs forcées (contraste élevé de Windows) : les dégradés y sont retirés ; le repère + / − et le bord de la carte
+   brique restent dessinés avec les couleurs du système. */
+@media (forced-colors: active) {
+  .p27 .gf-pli > summary::after,
+  .p27 .gf-bloc--nuit .gf-pli > summary::after,
+  .p27 .gf-bloc--brique .gf-pli > summary::after {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+  .p27 .gf-bloc--brique .gf-pli {
+    border: 1px solid CanvasText;
   }
 }
