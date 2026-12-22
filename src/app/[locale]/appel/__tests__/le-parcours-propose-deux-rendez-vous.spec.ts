@@ -63,7 +63,7 @@ describe("🔑 /appel montre le choix, puis le bon calendrier", () => {
     expect(page).toContain("Diagnostic IA");
     // La durée de la carte est la promesse du site, écrite en dur : la durée lue chez
     // Calendly ne sert qu'à l'écran du calendrier.
-    expect(page).toContain("Gratuit · 45 minutes · Sans engagement");
+    expect(page).toContain("Gratuit · En visio ou au téléphone");
     // La carte unique porte le bouton PLEIN (couleur de marque).
     const bouton = page.slice(page.lastIndexOf("<a", diag), diag + 400);
     expect(bouton).toContain("bg-terracotta");

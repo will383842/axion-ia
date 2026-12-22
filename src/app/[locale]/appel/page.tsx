@@ -443,7 +443,7 @@ function ChoixDuRendezVous({
               Diagnostic IA
             </h2>
             <p className="text-terracotta-deep mt-1 text-sm font-semibold">
-              Gratuit · 45 minutes · Sans engagement
+              Gratuit · En visio ou au téléphone
             </p>
             <p className="text-fg mt-4 text-base font-medium">
               Le Diagnostic IA est un échange gratuit de 45 minutes, en visio ou par téléphone, avec
