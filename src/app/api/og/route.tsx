@@ -1,30 +1,24 @@
 // Ancienne route d'aperçu `/api/og?title=…` : gardée VIVANTE pour les liens déjà indexés ou partagés,
-// mais elle rend désormais la carte « marque » du système d'images de la charte (fond encre, un mot
-// du titre coloré et souligné, pied « Axion-IA.com »). L'ancien rendu crème (fond clair, pied sans « .com ») n'existe
-// plus. Les paramètres `accent` et `eyebrow` d'autrefois sont acceptés et ignorés.
+// mais elle n'écrit plus aucun texte libre. Le paramètre `title` (et tout autre paramètre) est ignoré :
+// la route sert toujours la même carte « marque » neutre du système d'images de la charte (fond
+// ivoire, titre par défaut, pied « Axion-IA.com »), avec un cache long. Ce qui vient de l'URL ne
+// s'écrit jamais sous le logo.
 //
-// Le titre est libre dans l'URL : il passe les règles de contenu de la charte (8 mots au plus, ni
-// chiffre, ni prix, ni mot interdit). S'il ne les passe pas, `rendreImage` rend la carte « marque »
-// neutre, sans cache immuable. Plus aucune page du site n'émet cette URL : les pages utilisent
-// `/api/og/carte/page/<chemin>` (voir `src/lib/seo/carte-par-chemin.ts`).
+// Plus aucune page du site n'émet cette URL : les pages utilisent `/api/og/carte/page/<chemin>`
+// (voir `src/lib/seo/carte-par-chemin.ts`), dont le titre est lu côté serveur.
 import { rendreImage } from "@/lib/images";
-import { accentLibre, titreLibre } from "@/lib/images/titre-libre";
 
 export const runtime = "nodejs";
 
-export async function GET(req: Request): Promise<Response> {
-  const titre = titreLibre(new URL(req.url).searchParams.get("title"));
-  const accent = accentLibre(titre);
-  // Pas de `v=` sur ces URL : jamais de cache immuable (la carte suit la charte si elle change).
-  const rendu = await rendreImage("marque", accent ? { titre, accent } : { titre }, "partage", {
-    versionnee: false,
-  });
-  // Le rendu est une fonction pure de `title` : le CDN peut le garder (GEO-058), sans `immutable`.
+export async function GET(): Promise<Response> {
+  // Aucune donnée : ni `Request`, ni paramètre n'entrent dans le rendu.
+  const rendu = await rendreImage("marque", {}, "partage", { versionnee: false });
   return new Response(rendu.body, {
     status: rendu.status,
     headers: {
       "Content-Type": rendu.headers.get("Content-Type") ?? "image/png",
-      "Cache-Control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400",
+      // La carte est la même pour toute requête : une semaine chez le navigateur, un mois en CDN.
+      "Cache-Control": "public, max-age=604800, s-maxage=2592000, stale-while-revalidate=86400",
     },
   });
 }

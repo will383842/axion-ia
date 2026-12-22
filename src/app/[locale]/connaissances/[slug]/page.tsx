@@ -202,7 +202,7 @@ export default async function ConnaissanceDetail({ params }: Props) {
     section: "Connaissances IA",
     urlSegment: "connaissances",
     imageUrl: ogImageUrl,
-    imageAlt: entry.title,
+    imageAlt: `Carte d'aperçu de la fiche « ${entry.title} », Axion-IA.com`,
     ...(entry.readingTime ? { readingTimeMinutes: entry.readingTime } : {}),
     ...(entry.wordCount ? { wordCount: entry.wordCount } : {}),
     ...(citations.length > 0 ? { citations } : {}),

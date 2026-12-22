@@ -20,7 +20,12 @@ interface Regle {
   titre?: string;
   /** Un mot du titre, coloré et souligné. */
   accent?: string;
-  /** Motif choisi à la main : deux pages voisines n'ont jamais le même (charte § 10). */
+  /** Sous-titre de la carte, quand celui du rôle ne convient pas à la page. */
+  sousTitre?: string;
+  /**
+   * Motif choisi à la main : deux pages voisines n'ont jamais le même (charte § 10). Seulement pour
+   * les rôles dont le gabarit le respecte : « hub-equipe » et « rejoindre » l'ignorent.
+   */
   motif?: Motif;
   /** Mot de l'objet incliné des cartes « offre » (« Devis », « Simulateur »…). */
   objet?: string;
@@ -31,9 +36,9 @@ interface Regle {
  *
  * Une page de premier niveau a SA règle (titre unique) : aucune ne retombe sur la carte « marque »
  * de l'accueil. Les sous-pages d'un préfixe reprennent la carte de leur rubrique. Verrouillé par
- * `src/lib/seo/__tests__/cartes-par-page-uniques.spec.ts`.
+ * `src/app/__tests__/cartes-par-page-uniques.spec.ts`.
  */
-export const REGLES_PAR_CHEMIN: readonly Regle[] = [
+const REGLES_RUBRIQUES: readonly Regle[] = [
   { prefixes: ["/"], role: "marque", rubrique: "audit" },
 
   // ── Offres et services ──────────────────────────────────────────────────────────────────────
@@ -54,7 +59,7 @@ export const REGLES_PAR_CHEMIN: readonly Regle[] = [
     motif: "galets",
   },
   {
-    prefixes: ["/interventions", "/implementation"],
+    prefixes: ["/interventions"],
     role: "service",
     rubrique: "automatisation",
     titre: "L'IA mise en place dans votre entreprise",
@@ -62,12 +67,12 @@ export const REGLES_PAR_CHEMIN: readonly Regle[] = [
     motif: "vagues",
   },
   {
-    prefixes: ["/automatisation"],
+    prefixes: ["/implementation"],
     role: "service",
     rubrique: "automatisation",
-    titre: "Automatiser les tâches avec l'IA",
-    accent: "Automatiser",
-    motif: "soleil",
+    titre: "Mise en place de l'IA, sur devis",
+    accent: "devis",
+    motif: "galets",
   },
   {
     prefixes: ["/formations"],
@@ -166,8 +171,8 @@ export const REGLES_PAR_CHEMIN: readonly Regle[] = [
     prefixes: ["/roi"],
     role: "offre",
     rubrique: "metiers",
-    titre: "Calculez le retour de l'IA",
-    accent: "retour",
+    titre: "Calculez ce que l'IA vous rapporte",
+    accent: "rapporte",
     motif: "vagues",
     objet: "Calcul",
   },
@@ -258,7 +263,7 @@ export const REGLES_PAR_CHEMIN: readonly Regle[] = [
     prefixes: ["/stack-ia"],
     role: "article",
     rubrique: "automatisation",
-    titre: "Quels outils IA choisir en entreprise",
+    titre: "Quels outils IA choisir en entreprise ?",
     accent: "outils",
     motif: "arches",
   },
@@ -328,13 +333,145 @@ export const REGLES_PAR_CHEMIN: readonly Regle[] = [
   },
   { prefixes: ["/implantations"], role: "ville", rubrique: "generale" },
 
+  // ── Secteurs : une règle par pilier (avant le hub, qui sert de repli aux sous-pages) ───────────
+  {
+    prefixes: ["/secteurs/comptabilite_finance"],
+    role: "service",
+    rubrique: "metiers",
+    titre: "L'IA pour les cabinets comptables",
+    accent: "comptables",
+    motif: "arches",
+  },
+  {
+    prefixes: ["/secteurs/btp_immobilier"],
+    role: "service",
+    rubrique: "automatisation",
+    titre: "L'IA pour le BTP et l'immobilier",
+    accent: "immobilier",
+    motif: "galets",
+  },
+  {
+    prefixes: ["/secteurs/restauration_hotellerie"],
+    role: "service",
+    rubrique: "evenements",
+    titre: "L'IA pour restaurants et hôtels",
+    accent: "hôtels",
+    motif: "vagues",
+  },
+  {
+    prefixes: ["/secteurs/sante_medecine"],
+    role: "service",
+    rubrique: "formation",
+    titre: "L'IA pour les professionnels de santé",
+    accent: "santé",
+    motif: "soleil",
+  },
+  {
+    prefixes: ["/secteurs/juridique"],
+    role: "service",
+    rubrique: "conseil",
+    titre: "L'IA pour les métiers du droit",
+    accent: "droit",
+    motif: "arches",
+  },
+  {
+    prefixes: ["/secteurs/commerce_retail"],
+    role: "service",
+    rubrique: "ressources",
+    titre: "L'IA pour les commerçants",
+    accent: "commerçants",
+    motif: "galets",
+  },
+  {
+    prefixes: ["/secteurs/industrie_logistique"],
+    role: "service",
+    rubrique: "audit",
+    titre: "L'IA pour l'industrie et la logistique",
+    accent: "logistique",
+    motif: "vagues",
+  },
+  {
+    prefixes: ["/secteurs/artisanat_services"],
+    role: "service",
+    rubrique: "generale",
+    titre: "L'IA pour artisans et prestataires",
+    accent: "prestataires",
+    motif: "soleil",
+  },
+  {
+    prefixes: ["/secteurs/rh_recrutement"],
+    role: "service",
+    rubrique: "actualite",
+    titre: "L'IA pour les ressources humaines",
+    accent: "humaines",
+    motif: "arches",
+  },
+  {
+    prefixes: ["/secteurs/collectivites_public"],
+    role: "service",
+    rubrique: "generale",
+    titre: "L'IA pour les collectivités",
+    accent: "collectivités",
+    motif: "galets",
+  },
+  {
+    prefixes: ["/secteurs"],
+    role: "service",
+    rubrique: "metiers",
+    titre: "L'IA pour chaque secteur d'activité",
+    accent: "secteur",
+    motif: "soleil",
+  },
+
+  // ── Pages « L'IA pour <public> » : un titre par public ───────────────────────────────────────
+  {
+    prefixes: ["/pour/tpe"],
+    role: "service",
+    rubrique: "formation",
+    titre: "L'IA pour les très petites entreprises",
+    accent: "petites",
+    motif: "galets",
+  },
+  {
+    prefixes: ["/pour/pme"],
+    role: "service",
+    rubrique: "conseil",
+    titre: "L'IA pour les petites et moyennes entreprises",
+    accent: "moyennes",
+    motif: "soleil",
+  },
+  {
+    prefixes: ["/pour/associations"],
+    role: "service",
+    rubrique: "ressources",
+    titre: "L'IA pour les associations",
+    accent: "associations",
+    motif: "arches",
+  },
+  {
+    prefixes: ["/pour/administrations"],
+    role: "service",
+    rubrique: "audit",
+    titre: "L'IA pour les administrations",
+    accent: "administrations",
+    motif: "vagues",
+  },
+  {
+    prefixes: ["/pour/federations"],
+    role: "service",
+    rubrique: "actualite",
+    titre: "L'IA pour les fédérations professionnelles",
+    accent: "fédérations",
+    motif: "galets",
+  },
+
   // ── Équipe, recrutement, contact ────────────────────────────────────────────────────────────
-  { prefixes: ["/equipe"], role: "hub-equipe", rubrique: "formation", motif: "arches" },
+  { prefixes: ["/equipe"], role: "hub-equipe", rubrique: "formation" },
   {
     prefixes: ["/carrieres"],
     role: "rejoindre",
     rubrique: "formation",
-    motif: "soleil",
+    sousTitre: "Rejoignez l'équipe Axion-IA.com.",
   },
   {
     prefixes: ["/devenir-commercial-ia", "/apporteur-affaires"],
@@ -342,13 +479,12 @@ export const REGLES_PAR_CHEMIN: readonly Regle[] = [
     rubrique: "conseil",
     titre: "Devenez collaborateur Axion-IA.com",
     accent: "collaborateur",
-    motif: "galets",
   },
   {
     prefixes: ["/a-propos"],
     role: "service",
     rubrique: "generale",
-    titre: "Une start-up française dédiée à l'IA",
+    titre: "Une équipe française qui transforme les entreprises",
     accent: "française",
     motif: "vagues",
   },
@@ -372,8 +508,8 @@ export const REGLES_PAR_CHEMIN: readonly Regle[] = [
     prefixes: ["/avis"],
     role: "service",
     rubrique: "actualite",
-    titre: "Les avis de nos clients",
-    accent: "avis",
+    titre: "Nos engagements envers nos clients",
+    accent: "engagements",
     motif: "soleil",
   },
   {
@@ -422,7 +558,7 @@ export const REGLES_PAR_CHEMIN: readonly Regle[] = [
     prefixes: ["/sous-processeurs"],
     role: "service",
     rubrique: "audit",
-    titre: "Où vont vos données",
+    titre: "Où vont vos données ?",
     accent: "données",
     motif: "galets",
   },
@@ -462,7 +598,7 @@ export const REGLES_PAR_CHEMIN: readonly Regle[] = [
     prefixes: ["/cookies"],
     role: "service",
     rubrique: "metiers",
-    titre: "Votre choix sur les cookies",
+    titre: "Vos choix sur les cookies",
     accent: "cookies",
     motif: "arches",
   },
@@ -500,6 +636,150 @@ export const REGLES_PAR_CHEMIN: readonly Regle[] = [
   },
 ];
 
+/**
+ * Pages de second niveau du plan du site : chacune a SON titre (aucune ne reprend la carte de sa
+ * rubrique). Rôle, rubrique et motif viennent de la règle du premier niveau (le motif tourne d'une
+ * page à l'autre). Placées AVANT les règles de rubrique : la première qui correspond gagne.
+ */
+const SOUS_PAGES: ReadonlyArray<
+  readonly [parent: string, chemin: string, titre: string, accent: string]
+> = [
+  [
+    "/ce-que-l-ia-fait",
+    "/ce-que-l-ia-fait/trier-les-e-mails",
+    "Trier vos e-mails avec l'IA",
+    "e-mails",
+  ],
+  [
+    "/ce-que-l-ia-fait",
+    "/ce-que-l-ia-fait/veille-appels-d-offres",
+    "Veiller sur les appels d'offres",
+    "appels",
+  ],
+  [
+    "/ce-que-l-ia-fait",
+    "/ce-que-l-ia-fait/tableaux-de-bord-sans-excel",
+    "Des chiffres à jour, sans Excel",
+    "Excel",
+  ],
+  // Le hub après ses cas : un préfixe couvre ses sous-pages et la première règle gagne.
+  ["/ce-que-l-ia-fait", "/ce-que-l-ia-fait", "Ce que l'IA fait pour vous", "vous"],
+  ["/formations", "/formations/metiers", "Formations IA selon votre métier", "métier"],
+  ["/formations", "/formations/secteurs", "Formations IA selon votre secteur", "secteur"],
+  ["/interventions", "/interventions/demande", "Demandez une intervention IA", "intervention"],
+  ["/interventions", "/interventions/coaching-decouverte", "Découvrez le coaching IA", "coaching"],
+  ["/implementation", "/implementation/ia-custom", "Une IA conçue sur mesure", "mesure"],
+  ["/implementation", "/implementation/chatbot", "Un chatbot IA pour vos clients", "chatbot"],
+  ["/implementation", "/implementation/processus", "Des processus accélérés par l'IA", "processus"],
+  [
+    "/implementation",
+    "/implementation/structuration",
+    "Structurer vos données pour l'IA",
+    "données",
+  ],
+  ["/implementation", "/implementation/crm-erp", "L'IA dans votre CRM et votre ERP", "ERP"],
+  ["/implementation", "/implementation/documents", "L'IA qui lit vos documents", "documents"],
+  ["/implementation", "/implementation/agents", "Des agents IA au travail", "agents"],
+  ["/implementation", "/implementation/integrations", "L'IA intégrée à vos outils", "outils"],
+  [
+    "/implementation",
+    "/implementation/no-code",
+    "L'IA en no-code, sans développeur",
+    "développeur",
+  ],
+  ["/implementation", "/implementation/par-fonction", "L'IA fonction par fonction", "fonction"],
+  ["/implementation", "/implementation/par-techno", "L'IA selon votre pile technique", "technique"],
+  ["/audit", "/audit/cible", "Un audit IA ciblé sur un besoin", "ciblé"],
+  ["/audit", "/audit/strategique-pme", "Un audit IA stratégique pour PME", "stratégique"],
+  ["/audit", "/audit/strategique-eti", "Un audit IA stratégique pour ETI", "ETI"],
+  ["/audit", "/audit/demande", "Demandez votre audit IA", "audit"],
+  [
+    "/sites-web-augmentes",
+    "/sites-web-augmentes/chatbot-rag",
+    "Un chatbot qui connaît votre site",
+    "chatbot",
+  ],
+  [
+    "/sites-web-augmentes",
+    "/sites-web-augmentes/recherche-semantique",
+    "Une recherche qui comprend vos visiteurs",
+    "recherche",
+  ],
+  [
+    "/sites-web-augmentes",
+    "/sites-web-augmentes/sans-refonte",
+    "Ajouter l'IA sans refaire le site",
+    "site",
+  ],
+  [
+    "/sites-web-augmentes",
+    "/sites-web-augmentes/plateforme-native",
+    "Une plateforme web pensée avec l'IA",
+    "plateforme",
+  ],
+  [
+    "/sites-web-augmentes",
+    "/sites-web-augmentes/recommandation",
+    "Des recommandations IA pour vos visiteurs",
+    "recommandations",
+  ],
+  [
+    "/sites-web-augmentes",
+    "/sites-web-augmentes/wordpress",
+    "L'IA sur votre site WordPress",
+    "WordPress",
+  ],
+  [
+    "/sites-web-augmentes",
+    "/sites-web-augmentes/creer-saas-ia",
+    "Créer votre produit SaaS avec l'IA",
+    "SaaS",
+  ],
+  [
+    "/sites-web-augmentes",
+    "/sites-web-augmentes/shopify",
+    "L'IA sur votre boutique Shopify",
+    "Shopify",
+  ],
+  [
+    "/sites-web-augmentes",
+    "/sites-web-augmentes/personnalisation",
+    "Un site qui s'adapte à chaque visiteur",
+    "visiteur",
+  ],
+  ["/blog", "/blog/categorie", "Les catégories du blog IA", "catégories"],
+  [
+    "/ressources",
+    "/ressources/barometre-ia-tpe-pme-2027",
+    "Le baromètre de l'IA en entreprise",
+    "baromètre",
+  ],
+  ["/avis", "/avis/deposer", "Déposez votre avis", "avis"],
+  ["/avis", "/avis/charte", "Comment nous contrôlons les avis", "contrôlons"],
+];
+
+const MOTIFS_TOURNANTS: readonly Motif[] = ["arches", "soleil", "galets", "vagues"];
+
+function reglesSousPages(): Regle[] {
+  return SOUS_PAGES.map(([parent, chemin, titre, accent], i) => {
+    const mere =
+      REGLES_RUBRIQUES.find((r) => r.prefixes.includes(parent)) ??
+      // « /ce-que-l-ia-fait » n'a pas de règle de rubrique : service, comme les autres offres.
+      ({ prefixes: [parent], role: "service", rubrique: "automatisation" } as Regle);
+    return {
+      prefixes: [chemin],
+      role: mere.role,
+      rubrique: mere.rubrique,
+      titre,
+      accent,
+      motif: MOTIFS_TOURNANTS[i % MOTIFS_TOURNANTS.length]!,
+      ...(mere.objet ? { objet: mere.objet } : {}),
+    };
+  });
+}
+
+export const REGLES_PAR_CHEMIN: readonly Regle[] = [...reglesSousPages(), ...REGLES_RUBRIQUES];
+
 const dansPrefixe = (chemin: string, prefixe: string): boolean =>
   prefixe === "/" ? chemin === "/" : chemin === prefixe || chemin.startsWith(`${prefixe}/`);
 
@@ -512,14 +792,15 @@ export interface CarteResolue {
 
 const NEUTRE: CarteResolue = { role: "marque", donnees: {}, reconnu: false };
 
-/** Segments sûrs seulement : lettres minuscules, chiffres, tirets (pas de `..`, pas d'encodage). */
-const SEGMENT = /^[a-z0-9][a-z0-9-]{0,80}$/;
+/** Segments sûrs seulement : lettres minuscules, chiffres, tirets et tirets bas (slugs des secteurs) (pas de `..`, pas d'encodage). */
+const SEGMENT = /^[a-z0-9][a-z0-9_-]{0,80}$/;
 
 /** Champs communs d'une règle : titre, accent, rubrique et motif (jamais fixés par l'URL). */
 function champsDeRegle(regle: Regle): Record<string, unknown> {
   const champs: Record<string, unknown> = { rubrique: regle.rubrique };
   if (regle.titre) champs["titre"] = regle.titre;
   if (regle.accent) champs["accent"] = regle.accent;
+  if (regle.sousTitre) champs["sousTitre"] = regle.sousTitre;
   if (regle.motif) champs["visuel"] = { type: "motif", motif: regle.motif };
   if (regle.objet) champs["objet"] = regle.objet;
   return champs;

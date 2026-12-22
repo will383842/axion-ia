@@ -64,7 +64,8 @@ describe("image OG générée — le CDN doit pouvoir la garder (GEO-058)", () =
     // déterminé par l'URL. Si le rendu se mettait à dépendre d'autre chose (base,
     // date, en-tête), la même URL pourrait servir deux images différentes et
     // l'en-tête deviendrait un mensonge.
-    expect(OG).toContain("searchParams.get");
+    // Depuis le 22/12/2026 la route ignore la requête : elle est encore plus pure (aucun paramètre).
+    expect(OG).not.toContain("searchParams");
 
     // ⚠️ `fetch(` n'est PAS un critère : la route en fait quatre, au niveau
     // module, pour charger les fichiers de police. Ce sont des constantes —

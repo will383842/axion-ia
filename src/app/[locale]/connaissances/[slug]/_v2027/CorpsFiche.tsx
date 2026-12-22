@@ -64,7 +64,7 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
     section: "Connaissances IA",
     urlSegment: "connaissances",
     imageUrl: urlCarteParDefaut(`/connaissances/${slug}`),
-    imageAlt: entry.title,
+    imageAlt: `Carte d'aperçu de la fiche « ${entry.title} », Axion-IA.com`,
     ...(entry.readingTime ? { readingTimeMinutes: entry.readingTime } : {}),
     ...(entry.wordCount ? { wordCount: entry.wordCount } : {}),
     ...(citations.length > 0 ? { citations } : {}),

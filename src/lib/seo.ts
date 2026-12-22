@@ -624,8 +624,8 @@ export function urlCarteParDefaut(path: string): string {
 
 /**
  * URL de la carte d'aperçu d'une page. Avec `path` (chemin sans locale) : carte du système
- * d'images (`/api/og/carte/page/…`). Sans `path` : ancienne carte dynamique `/api/og` (titre,
- * accent et surtitre facultatifs), gardée pour les URL déjà émises. Source unique du calcul :
+ * d'images (`/api/og/carte/page/…`). Sans `path` : ancienne URL `/api/og`, dont la route ignore
+ * désormais tout paramètre et sert la carte « marque » neutre ; à éviter, toujours passer `path`. Source unique du calcul :
  * `buildProductMetadata` l'appelle, et les pages qui déclarent leur `primaryImageOfPage` en
  * JSON-LD s'en servent pour pointer vers la même image que l'aperçu social.
  */
