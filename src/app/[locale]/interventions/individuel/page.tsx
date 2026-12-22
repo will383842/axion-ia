@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : "Individual AI coaching · 1-on-1 · managers · Axion-IA.com",
     description:
       loc === "fr"
-        ? "Coaching IA personnel 1-to-1 pour managers et indépendants. Format adapté à votre besoin, sur devis. Diagnostic IA de 45 min, devis sous 48 h."
+        ? "Coaching IA personnel 1-to-1 pour managers et indépendants. Format adapté à votre besoin, sur devis, après un échange gratuit et sans engagement."
         : "Personal 1-on-1 AI coaching for managers and independents. Format tailored to your need, on request. Framing by video, quote within 48 h.",
   });
   // V2-08 : une seule page de référence pour le coaching individuel.
