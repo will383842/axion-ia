@@ -48,6 +48,9 @@
   font-size: 1rem;
   font-weight: 600;
 }
+.p27 .p27-sec--brique .p27-fil a {
+  color: inherit;
+}
 .p27 .p27-fil a,
 .p27 .p27-fil li {
   min-height: 44px;

@@ -139,10 +139,10 @@ describe("structure et liens", () => {
     expect(html).toContain('"@type":"BreadcrumbList"');
   });
 
-  it("l'interrupteur reste éteint : clés legal, aide et aide-article à « ancienne »", () => {
-    expect(REFONTE.pages.legal).toBe("ancienne");
-    expect(REFONTE.pages.aide).toBe("ancienne");
-    expect(REFONTE.pages["aide-article"]).toBe("ancienne");
+  it("l'interrupteur est allumé : clés legal, aide et aide-article à « nouvelle »", () => {
+    expect(REFONTE.pages.legal).toBe("nouvelle");
+    expect(REFONTE.pages.aide).toBe("nouvelle");
+    expect(REFONTE.pages["aide-article"]).toBe("nouvelle");
   });
 });
 
