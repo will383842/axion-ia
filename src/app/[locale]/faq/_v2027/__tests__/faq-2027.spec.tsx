@@ -228,11 +228,12 @@ describe("fiches", () => {
       const reponse = (faq[0] as { mainEntity: { acceptedAnswer: { text: string } }[] })
         .mainEntity[0]!.acceptedAnswer.text;
       // La réponse du JSON-LD est exactement la réponse affichée (réponse courte + suite).
+      // Passe du 22/12/2026 : la réponse courte est dans la bulle du premier écran, la suite dans la section.
       const visible = norm(
-        texteDe(html.match(/<p class="fq-lead"[\s\S]*?<\/div>/)![0]).replace(
-          /Contenu rédigé[\s\S]*$/,
-          "",
-        ),
+        [
+          texteDe(html.match(/<p class="fq-lead"[\s\S]*?<\/p>/)![0]),
+          texteDe(html.match(/<div class="fq-corps ff-corps">[\s\S]*?<\/div>/)?.[0] ?? ""),
+        ].join(" "),
       );
       expect(visible, q.id).toBe(norm(reponse));
       expect(html, q.id).toContain("data-en-bref");
