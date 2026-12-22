@@ -14,16 +14,41 @@
  *   --nombre=5            nombre de titres tirés (défaut 5)
  *   --sortie=chemin.md    résumé markdown (défaut docs/contenu/C44-ESSAI-RESULTAT.md)
  *
- * Garde-fou : PLAFOND_ESSAI_USD (3 $, en dur). Dès que le total l'atteint, le script s'arrête
- * proprement et dit ce qui reste à faire. Code de sortie 1 si un titre est retenu ou abandonné pour
- * une raison de FORME (anomalie : la forme ne doit plus rien retenir).
+ * Garde-fou : PLAFOND_ESSAI_USD (3 $ ; dépassement borné par le contrôle avant appel : chaque appel
+ * est refusé si la dépense soldée + son coût maximal estimé dépasse le budget restant). Dès que le
+ * total l'atteint, le script s'arrête proprement et dit ce qui reste à faire.
+ *
+ * Code de sortie 1 si : un titre est bloqué pour la FORME (anomalie), un titre « publiable » porte un
+ * problème de FOND (« FOND publié sans relecture »), un incident technique, ou (en --vrai) un titre
+ * « non jugé ». Verdict aligné sur content-publish-worker.ts : retenu pour le FOND si et seulement si
+ * `relectureObligatoire`, sinon publiable.
+ *
+ * CE QUE L'ESSAI NE REPRODUIT PAS (répété en tête du résumé) : les réglages de la porte lus en base
+ * (porte évaluée avec `reglagesDepuisConfig(null)`), la preuve des faits du worker de publication
+ * (`verifierPreuveDesFaits`), le CostLedger et les plafonds jour/mois (réservation et solde en
+ * mémoire, `assertPlafondsClaude` jamais appelé).
+ *
+ * En --vrai, les interrupteurs de la chaîne manquants sont POSÉS dans le processus de l'essai (hors
+ * prod, écritures en mémoire) et listés en tête de sortie ; DATABASE_URL et REDIS_URL sont forcés à
+ * l'URL stub.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
 import { besoinDepuisSujetPlan365 } from "@/server/content-gen/chaine/branchement/adaptateurs";
-import { CODES_FOND } from "@/server/content-gen/chaine/fond-forme";
-import { PlafondAtteintError, type AppelModele } from "@/server/content-gen/chaine/roles/commun";
+import { classerFondForme } from "@/server/content-gen/chaine/fond-forme";
+import {
+  PlafondAtteintError,
+  estimerCoutMax,
+  type AppelModele,
+  type RoleChaine,
+} from "@/server/content-gen/chaine/roles/commun";
+import {
+  ChaineEteinteError,
+  INTERRUPTEUR_CHAINE,
+  chaineAllumee,
+  roleAllume,
+} from "@/server/content-gen/chaine/roles/interrupteur";
 import type { Besoin, IssueContenu, PortsChaine } from "@/server/content-gen/chaine/orchestrateur";
 import type { SujetPlan365 } from "@/server/content-gen/plan-365/types";
 
@@ -35,7 +60,31 @@ export const SORTIE_DEFAUT = "docs/contenu/C44-ESSAI-RESULTAT.md";
 const CSV_TITRES = "docs/contenu/titres-2027-priorite.csv";
 
 export type VerdictEssai =
-  "publiable" | "retenu pour le FOND" | "bloqué pour la FORME" | "non jugé";
+  | "publiable"
+  | "retenu pour le FOND"
+  | "bloqué pour la FORME"
+  | "arrêté par le plafond de l'essai"
+  | "incident technique"
+  | "non jugé";
+
+export const DRAPEAU_FOND_PUBLIE = "FOND publié sans relecture";
+export const PLAFOND_REEL_TEXTE = "3 $ ; dépassement borné par le contrôle avant appel";
+/** Ce que l'essai ne reproduit pas : en tête du résumé markdown et du bilan. */
+export const NON_REPRODUIT: readonly string[] = [
+  "Les réglages de la porte lus en base (la porte est évaluée avec les réglages par défaut).",
+  "La preuve des faits du worker de publication : un titre « publiable » ici peut être retenu en production.",
+  "Le CostLedger et les plafonds jour/mois : réservation et solde en mémoire, la dépense de l'essai leur est invisible.",
+];
+
+/** Rôles de la chaîne appelés par `lancerContenu` : leurs interrupteurs doivent être allumés. */
+export const ROLES_ESSAI: readonly RoleChaine[] = [
+  "strateg",
+  "collecteur",
+  "redacteur",
+  "expert",
+  "verificateur",
+  "editeur",
+];
 
 export interface LigneEssai {
   readonly id: string;
@@ -48,6 +97,8 @@ export interface LigneEssai {
   readonly problemesFond: readonly string[];
   readonly avertissementsForme: readonly string[];
   readonly verdict: VerdictEssai;
+  /** Vrai si la ligne est publiable alors qu'un problème de FOND est signalé. */
+  readonly fondPublieSansRelecture: boolean;
 }
 
 export interface BilanEssai {
@@ -58,6 +109,8 @@ export interface BilanEssai {
   readonly arretPlafond: boolean;
   /** Titres choisis mais non traités (plafond atteint). */
   readonly restants: readonly { readonly id: string; readonly titre: string }[];
+  /** Interrupteurs posés dans le processus de l'essai (mode vrai). */
+  readonly interrupteursPoses: readonly string[];
 }
 
 /** Mesure d'un titre rendue par le lanceur (réel ou simulé). */
@@ -65,6 +118,10 @@ export interface MesureTitre {
   readonly issue: IssueContenu;
   readonly jetonsEntree: number;
   readonly jetonsSortie: number;
+  /** Réécritures réellement faites (relevées au journal, y compris pour un abandon). */
+  readonly reecritures?: number;
+  /** Vrai si un appel a été refusé par le garde de l'essai (plafond de l'essai). */
+  readonly arretEssai?: boolean;
 }
 export type Lanceur = (
   besoin: Besoin,
@@ -122,7 +179,7 @@ function jeton(probleme: string): string {
 }
 
 function classerProbleme(probleme: string): "fond" | "forme" {
-  return CODES_FOND.has(jeton(probleme)) ? "fond" : "forme";
+  return classerFondForme(jeton(probleme));
 }
 
 export function analyserIssue(
@@ -142,6 +199,8 @@ export function analyserIssue(
     }
     if (c.relectureObligatoire && fond.length === 0)
       fond.push("fond non corrigé (relecture obligatoire)");
+    // Même règle que content-publish-worker.ts : seul `relectureObligatoire` retient pour le FOND.
+    const retenu = c.relectureObligatoire === true;
     return {
       ...base,
       etat: "a_relire",
@@ -149,19 +208,39 @@ export function analyserIssue(
       reecritures: c.reecrituresFaites,
       problemesFond: fond,
       avertissementsForme: forme,
-      verdict: fond.length > 0 ? "retenu pour le FOND" : "publiable",
+      verdict: retenu ? "retenu pour le FOND" : "publiable",
+      fondPublieSansRelecture: !retenu && fond.length > 0,
     };
   }
   if (issue.issue === "abandonne") {
+    const reecritures = mesure.reecritures ?? 0;
+    const texte = `${issue.code} : ${issue.raison}`;
+    const abandon = { ...base, etat: "abandonne" as const, coutUsd: issue.coutUsd, reecritures };
+    if (mesure.arretEssai === true) {
+      return {
+        ...abandon,
+        problemesFond: [],
+        avertissementsForme: [],
+        verdict: "arrêté par le plafond de l'essai",
+        fondPublieSansRelecture: false,
+      };
+    }
+    if (issue.code === "autre" && issue.raison.startsWith("Erreur inattendue")) {
+      return {
+        ...abandon,
+        problemesFond: [],
+        avertissementsForme: [],
+        verdict: "incident technique",
+        fondPublieSansRelecture: false,
+      };
+    }
     const fond = classerProbleme(issue.code) === "fond";
     return {
-      ...base,
-      etat: "abandonne",
-      coutUsd: issue.coutUsd,
-      reecritures: 0,
-      problemesFond: fond ? [`${issue.code} : ${issue.raison}`] : [],
-      avertissementsForme: fond ? [] : [`${issue.code} : ${issue.raison}`],
+      ...abandon,
+      problemesFond: fond ? [texte] : [],
+      avertissementsForme: fond ? [] : [texte],
       verdict: fond ? "retenu pour le FOND" : "bloqué pour la FORME",
+      fondPublieSansRelecture: false,
     };
   }
   void id;
@@ -170,10 +249,11 @@ export function analyserIssue(
     ...base,
     etat: issue.issue,
     coutUsd: issue.coutUsd,
-    reecritures: 0,
+    reecritures: mesure.reecritures ?? 0,
     problemesFond: [],
     avertissementsForme: [],
     verdict: "non jugé",
+    fondPublieSansRelecture: false,
   };
 }
 
@@ -185,6 +265,7 @@ export async function executerEssai(args: {
   readonly lancer: Lanceur;
   readonly plafondUsd?: number;
   readonly plan?: ReadonlyArray<SujetPlan365>;
+  readonly interrupteursPoses?: readonly string[];
 }): Promise<BilanEssai> {
   // Le plafond ne peut qu'être resserré par l'appelant (tests), jamais relevé au-delà du 3 $ en dur.
   const plafond = Math.min(args.plafondUsd ?? PLAFOND_ESSAI_USD, PLAFOND_ESSAI_USD);
@@ -214,6 +295,7 @@ export async function executerEssai(args: {
     plafondUsd: plafond,
     arretPlafond: arret,
     restants,
+    interrupteursPoses: args.interrupteursPoses ?? [],
   };
 }
 
@@ -224,10 +306,15 @@ const usd = (v: number): string => `${v.toFixed(2)} $`;
 export function afficherBilan(b: BilanEssai): string {
   const l: string[] = [];
   l.push(`Essai de la chaîne souple (mode ${b.mode === "sec" ? "SEC, appels simulés" : "VRAI"})`);
+  if (b.interrupteursPoses.length > 0)
+    l.push(`Interrupteurs posés dans ce processus : ${b.interrupteursPoses.join(", ")}`);
+  l.push(`Plafond réel : ${PLAFOND_REEL_TEXTE}.`);
+  l.push("L'essai ne reproduit pas :");
+  for (const n of NON_REPRODUIT) l.push(`  - ${n}`);
   for (const x of b.lignes) {
     l.push(
       `- ${x.id} · ${x.etat} · ${usd(x.coutUsd)} (${x.jetonsEntree} jetons entrée, ${x.jetonsSortie} sortie) · ` +
-        `${x.reecritures} réécriture(s) · FOND : ${x.problemesFond.length} · FORME : ${x.avertissementsForme.length} · ${x.verdict}`,
+        `${x.reecritures} réécriture(s) · FOND : ${x.problemesFond.length} · FORME : ${x.avertissementsForme.length} · ${x.verdict}${x.fondPublieSansRelecture ? ` · ⚠ ${DRAPEAU_FOND_PUBLIE}` : ""}`,
     );
     for (const p of x.problemesFond) l.push(`    FOND   ${p}`);
     for (const p of x.avertissementsForme) l.push(`    FORME  ${p}`);
@@ -250,13 +337,20 @@ export function resumeMarkdown(b: BilanEssai, date: string): string {
     `Mode : ${b.mode === "sec" ? "SEC (appels simulés, aucun coût réel)" : "VRAI (appels payants)"} · date : ${date}`,
     "",
   );
+  l.push("## Ce que l'essai ne reproduit pas", "");
+  for (const n of NON_REPRODUIT) l.push(`- ${n}`);
+  l.push(`- Plafond réel : ${PLAFOND_REEL_TEXTE}.`);
+  if (b.interrupteursPoses.length > 0)
+    l.push(`- Interrupteurs posés dans ce processus : ${b.interrupteursPoses.join(", ")}.`);
+  l.push("");
   l.push("## Publiés avec avertissements", "");
   l.push("| Identifiant | Titre | Coût | Avertissements de FORME | Verdict |");
   l.push("| --- | --- | --- | --- | --- |");
   for (const x of b.lignes) {
     const av =
       x.avertissementsForme.length > 0 ? x.avertissementsForme.map(echapper).join(" ; ") : "aucun";
-    l.push(`| ${x.id} | ${echapper(x.titre)} | ${usd(x.coutUsd)} | ${av} | ${x.verdict} |`);
+    const verdict = x.fondPublieSansRelecture ? `${x.verdict} ⚠ ${DRAPEAU_FOND_PUBLIE}` : x.verdict;
+    l.push(`| ${x.id} | ${echapper(x.titre)} | ${usd(x.coutUsd)} | ${av} | ${verdict} |`);
   }
   l.push("");
   const fonds = b.lignes.filter((x) => x.problemesFond.length > 0);
@@ -265,7 +359,9 @@ export function resumeMarkdown(b: BilanEssai, date: string): string {
   for (const x of fonds) l.push(`- ${x.id} : ${x.problemesFond.map(echapper).join(" ; ")}`);
   l.push("");
   l.push("## Coût", "");
-  l.push(`Total : ${usd(b.totalUsd)} sur un plafond de ${usd(b.plafondUsd)}.`);
+  l.push(
+    `Total : ${usd(b.totalUsd)} sur un plafond de ${usd(b.plafondUsd)} (${PLAFOND_REEL_TEXTE}).`,
+  );
   if (b.lignes.length > 0) {
     const tries = b.lignes.map((x) => x.coutUsd).sort((a, c) => a - c);
     l.push(`Médiane par article : ${usd(tries[Math.floor(tries.length / 2)]!)}.`);
@@ -278,9 +374,20 @@ export function resumeMarkdown(b: BilanEssai, date: string): string {
   return l.join("\n");
 }
 
-/** Code de sortie : 1 si un titre est retenu ou abandonné pour une raison de FORME. */
+/**
+ * Code de sortie : 1 si une ligne est bloquée pour la FORME, publiable avec du FOND (drapeau), en
+ * incident technique, ou « non jugé » en mode vrai.
+ */
 export function codeSortie(b: BilanEssai): 0 | 1 {
-  return b.lignes.some((x) => x.verdict === "bloqué pour la FORME") ? 1 : 0;
+  return b.lignes.some(
+    (x) =>
+      x.verdict === "bloqué pour la FORME" ||
+      x.verdict === "incident technique" ||
+      x.fondPublieSansRelecture ||
+      (b.mode === "vrai" && x.verdict === "non jugé"),
+  )
+    ? 1
+    : 0;
 }
 
 // ── Mode SEC : appels simulés, déterministes ────────────────────────────────────────────────────
@@ -332,12 +439,133 @@ export function creerLanceurSec(coutSimuleUsd?: number): Lanceur {
 
 // ── Mode VRAI : ports réels de lecture, ports d'écriture en mémoire ─────────────────────────────
 
+type EnvEssai = Record<string, string | undefined>;
+
+/**
+ * Vérifie l'interrupteur général et ceux des rôles utilisés ; POSE ceux qui manquent dans cet
+ * environnement (celui du seul processus de l'essai : hors prod, écritures en mémoire). Rend la liste
+ * des variables posées, à afficher en tête de sortie.
+ */
+export function preparerInterrupteursEssai(env: EnvEssai = process.env): string[] {
+  const poses: string[] = [];
+  if (!chaineAllumee(env)) {
+    env[INTERRUPTEUR_CHAINE] = "true";
+    poses.push(INTERRUPTEUR_CHAINE);
+  }
+  for (const r of ROLES_ESSAI) {
+    if (!roleAllume(r, env)) {
+      const nom = `CONTENT_CHAINE_ROLE_${r.toUpperCase()}`;
+      env[nom] = "true";
+      poses.push(nom);
+    }
+  }
+  const manquants = ROLES_ESSAI.filter((r) => !roleAllume(r, env));
+  if (!chaineAllumee(env) || manquants.length > 0)
+    throw new Error(`Interrupteurs de la chaîne impossibles à poser : ${manquants.join(", ")}`);
+  return poses;
+}
+
+/** Force les URL stub : l'essai ne touche jamais une vraie base ni un vrai Redis. */
+export function forcerUrlsStub(env: EnvEssai = process.env): void {
+  env["DATABASE_URL"] = "postgresql://stub:stub@stub.invalid:5432/stub";
+  env["REDIS_URL"] = "redis://stub.invalid:6379";
+  env["SKIP_ENV_VALIDATION"] = "true";
+  env["BULLMQ_DISABLED"] = "true";
+}
+
+/** Réservation et solde injectés dans l'appel réel (factices, en mémoire, gardés par le budget). */
+export interface PortsFinanciersEssai {
+  readonly reserver: (
+    req: { model: string; systemPrompt: string; userPrompt: string; maxTokens: number },
+    role: unknown,
+    maintenant: Date,
+    fraisFixesUsd: number,
+    roleLedger: string,
+  ) => Promise<unknown>;
+  readonly solder: (
+    id: string,
+    cout: number,
+    jetons: { input: number; output: number },
+  ) => Promise<void>;
+}
+
+export interface DependancesLanceurVrai {
+  readonly lancerContenu: (besoin: Besoin, ports: PortsChaine) => Promise<IssueContenu>;
+  /** Construit l'appel modèle ; `appeler` injectable (le vrai : `creerAppelModeleChaine`). */
+  readonly creerAppel: (financiers: PortsFinanciersEssai) => AppelModele;
+  readonly portsLecture: Pick<PortsChaine, "testerLien" | "reparerAvantPorte" | "appelerPorte">;
+}
+
+/**
+ * Lanceur du mode vrai, à dépendances injectables. Chaque appel est refusé AVANT départ si
+ * dépense soldée + coût maximal estimé > budget restant ; la même vérification est faite dans la
+ * réservation factice, ce qui couvre aussi les reprises `pause_turn`.
+ */
+export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lanceur {
+  return async (besoin, _sujet, budgetRestantUsd) => {
+    let entree = 0;
+    let sortie = 0;
+    let depense = 0;
+    let reecritures = 0;
+    let arretEssai = false;
+    const refuser = (coutMax: number, role: RoleChaine | null): void => {
+      if (depense + coutMax > budgetRestantUsd + 1e-9) {
+        arretEssai = true;
+        throw new PlafondAtteintError("Plafond de l'essai atteint", role);
+      }
+    };
+    const appelReel = deps.creerAppel({
+      reserver: async (req, _role, _m, fraisFixesUsd) => {
+        refuser(
+          estimerCoutMax(req.model, {
+            system: req.systemPrompt,
+            user: req.userPrompt,
+            maxTokens: req.maxTokens,
+          }) + fraisFixesUsd,
+          null,
+        );
+        return { reservation: { id: "essai" } };
+      },
+      solder: async (_id, cout, jetons) => {
+        depense += cout;
+        entree += jetons.input;
+        sortie += jetons.output;
+      },
+    });
+    const appel: AppelModele = async (requete) => {
+      refuser(estimerCoutMax(requete.modele, requete), requete.role);
+      return appelReel(requete);
+    };
+    const ports: PortsChaine = {
+      appel,
+      consignes: { conviction: true, registre: "direct" },
+      maintenant: () => new Date(),
+      urlSite: "https://axion-ia.com",
+      urlCouvrante: () => null,
+      pageProprietaire: () => null,
+      ...deps.portsLecture,
+      enregistrerRefus: async () => undefined,
+      journaliser: async (e) => {
+        const m = /^réécriture (\d+)/.exec(e.detail ?? "");
+        if (m) reecritures = Math.max(reecritures, Number(m[1]));
+      },
+      deposerEnRelecture: async () => undefined,
+    };
+    let issue: IssueContenu;
+    try {
+      issue = await deps.lancerContenu(besoin, ports);
+    } catch (e) {
+      if (e instanceof ChaineEteinteError)
+        throw new Error(`Chaîne éditoriale éteinte malgré les interrupteurs posés : ${e.message}`);
+      throw e;
+    }
+    return { issue, jetonsEntree: entree, jetonsSortie: sortie, reecritures, arretEssai };
+  };
+}
+
 async function creerLanceurVrai(): Promise<Lanceur> {
   // Imports tardifs : le mode sec ne charge ni client Anthropic ni base.
-  process.env["DATABASE_URL"] ??= "postgresql://stub:stub@stub.invalid:5432/stub";
-  process.env["REDIS_URL"] ??= "redis://stub.invalid:6379";
-  process.env["SKIP_ENV_VALIDATION"] ??= "true";
-  process.env["BULLMQ_DISABLED"] ??= "true";
+  forcerUrlsStub();
   const { lancerContenu } = await import("@/server/content-gen/chaine/orchestrateur");
   const { creerAppelModeleChaine } =
     await import("@/server/content-gen/chaine/branchement/appel-modele-io");
@@ -350,35 +578,16 @@ async function creerLanceurVrai(): Promise<Lanceur> {
   const { contexteDepuisEnv, reglagesDepuisConfig } =
     await import("@/server/content-gen/porte-qualite/observation");
 
-  return async (besoin, _sujet, budgetRestantUsd) => {
-    let entree = 0;
-    let sortie = 0;
-    let depense = 0;
-    // Réservation et solde en mémoire : AUCUNE écriture en base ; la base de l'appel est factice.
-    const appelReel = creerAppelModeleChaine("essai-c44", "blog_article", {
-      env: { ...process.env, DATABASE_URL: "essai-sans-base" },
-      reserver: async () => ({ reservation: { id: "essai" } }) as never,
-      solder: (async (_id: string, cout: number, jetons: { input: number; output: number }) => {
-        depense += cout;
-        entree += jetons.input;
-        sortie += jetons.output;
-      }) as never,
-    });
-    const appel: AppelModele = async (requete) => {
-      if (depense >= budgetRestantUsd - 1e-9) {
-        throw new PlafondAtteintError("Plafond de l'essai atteint", requete.role);
-      }
-      return appelReel(requete);
-    };
-    const maintenant = new Date();
-    const issues: string[] = [];
-    const ports: PortsChaine = {
-      appel,
-      consignes: { conviction: true, registre: "direct" },
-      maintenant: () => new Date(),
-      urlSite: "https://axion-ia.com",
-      urlCouvrante: () => null,
-      pageProprietaire: () => null,
+  const maintenant = new Date();
+  return creerLanceurAvecDependances({
+    lancerContenu,
+    creerAppel: (f) =>
+      creerAppelModeleChaine("essai-c44", "blog_article", {
+        env: { ...process.env, DATABASE_URL: "essai-sans-base" },
+        reserver: f.reserver as never,
+        solder: f.solder as never,
+      }),
+    portsLecture: {
       testerLien: (url) => testerLienExterne(url),
       reparerAvantPorte: (e) => reparerFormeAvantPorte(e, "blog_article"),
       appelerPorte: async (e) => {
@@ -398,16 +607,17 @@ async function creerLanceurVrai(): Promise<Lanceur> {
           };
         }
       },
-      enregistrerRefus: async (l) => void issues.push(`${l.role}:${l.code}`),
-      journaliser: async () => undefined,
-      deposerEnRelecture: async () => undefined,
-    };
-    const issue = await lancerContenu(besoin, ports);
-    return { issue, jetonsEntree: entree, jetonsSortie: sortie };
-  };
+    },
+  });
 }
 
 // ── Point d'entrée ──────────────────────────────────────────────────────────────────────────────
+
+function entier(nom: string, v: string | undefined): number | undefined {
+  if (v === undefined) return undefined;
+  if (!/^\d+$/.test(v.trim())) throw new Error(`--${nom} doit être un entier positif : « ${v} »`);
+  return Number(v);
+}
 
 export function lireOptions(argv: readonly string[]) {
   const val = (nom: string): string | undefined =>
@@ -420,8 +630,8 @@ export function lireOptions(argv: readonly string[]) {
       ?.split(",")
       .map((s) => s.trim())
       .filter(Boolean),
-    graine: val("graine") !== undefined ? Number(val("graine")) : undefined,
-    nombre: val("nombre") !== undefined ? Number(val("nombre")) : undefined,
+    graine: entier("graine", val("graine")),
+    nombre: entier("nombre", val("nombre")),
     sortie: val("sortie") ?? SORTIE_DEFAUT,
   };
 }
@@ -432,8 +642,11 @@ async function main(): Promise<void> {
     readFileSync(join(process.cwd(), CSV_TITRES), "utf8"),
   );
   const ids = choisirTitres(catalogue, { ids: o.ids, graine: o.graine, nombre: o.nombre });
+  const interrupteursPoses = o.mode === "vrai" ? preparerInterrupteursEssai() : [];
+  if (interrupteursPoses.length > 0)
+    console.log(`Interrupteurs posés dans ce processus : ${interrupteursPoses.join(", ")}`);
   const lancer = o.mode === "vrai" ? await creerLanceurVrai() : creerLanceurSec();
-  const bilan = await executerEssai({ mode: o.mode, ids, lancer });
+  const bilan = await executerEssai({ mode: o.mode, ids, lancer, interrupteursPoses });
   console.log(afficherBilan(bilan));
   writeFileSync(
     isAbsolute(o.sortie) ? o.sortie : join(process.cwd(), o.sortie),
