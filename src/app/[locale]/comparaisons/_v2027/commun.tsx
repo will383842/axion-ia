@@ -1,11 +1,12 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
-import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
+import { Picto } from "./visuels/Visuels";
 
 /** Clé de la feuille de la famille : `public/refonte/pages/comparatifs-observatoire.css`. */
 export const FEUILLE_FAMILLE = "comparatifs-observatoire";
@@ -49,27 +50,40 @@ export function Heros2027({
   extra?: ReactNode;
 }) {
   return (
-    <section aria-labelledby="hero-heading" className="p27-sec p27-sec--peche cx-hero">
+    <section aria-labelledby="hero-heading" className="p27-sec cx-hero">
       <div className="p27-in">
-        <FilAriane items={fil} />
+        <FilAriane items={fil} classe="cx-fil" />
         <div className="cx-hero-g">
           <div className="cx-tx">
             <p className="cx-chip">
-              {pastille.map((m) => (
-                <span key={m} className="cx-nw">
-                  {m}
-                </span>
+              {/* Le séparateur « · » reste collé à la fin de la ligne qui précède, jamais en début de ligne. */}
+              {pastille.map((m, i) => (
+                <Fragment key={m}>
+                  {i > 0 ? " " : null}
+                  <span className="cx-nw">
+                    {m.replace(/^·\s*/, "")}
+                    {pastille[i + 1]?.startsWith("·") ? " ·" : null}
+                  </span>
+                </Fragment>
               ))}
             </p>
             <Titre niveau={1} texte={titre} id="hero-heading" large />
             {appui ? <p className="cx-appui">{appui}</p> : null}
-            {interet ? <p className="cx-interet">{interet}</p> : null}
+            {interet ? (
+              <p className="cx-interet">
+                <Picto nom="oeil" />
+                <span>{interet}</span>
+              </p>
+            ) : null}
             <div className="cx-act">{actions}</div>
-            <p className="cx-maj">{maj}</p>
+            <p className="cx-maj">
+              <Picto nom="calendrier" />
+              <span>{maj}</span>
+            </p>
+            {extra}
           </div>
           <div className="cx-vis-w">{visuel}</div>
         </div>
-        {extra}
       </div>
     </section>
   );
@@ -89,17 +103,20 @@ export function Bref2027({ texte, attrs }: { texte: string; attrs?: Record<strin
   );
 }
 
-/** Dernier écran : un seul bouton « Réserver un appel » (adresse du registre), jamais de durée. */
+/**
+ * Dernier écran : bande « nuit » de la maquette (titre safran, un seul bouton « Réserver un appel » du registre,
+ * lien « Nous écrire »), jamais de durée.
+ */
 export function AppelFinal2027({ titre, depuis }: { titre: TexteAccent; depuis: string }) {
   return (
-    <Section fond="mocha" id="appel-final" etiquette="t-final">
-      <Titre niveau={2} texte={titre} id="t-final" large />
-      <div className="cx-act">
-        <BoutonAppel depuis={depuis} micro />
-        <Link className="cx-lien cx-lien--clair" href="/fr/contact" prefetch={false}>
-          Une question ? Nous écrire
-        </Link>
-      </div>
-    </Section>
+    <BandeauNuit
+      titre={titre}
+      appui="Parlons-en. Un échange, en visio ou par téléphone, gratuit et sans engagement."
+    >
+      <BoutonAppel depuis={depuis} />
+      <Link href="/fr/contact" prefetch={false}>
+        Une question ? Nous écrire
+      </Link>
+    </BandeauNuit>
   );
 }

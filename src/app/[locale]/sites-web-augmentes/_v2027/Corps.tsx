@@ -7,6 +7,7 @@
  * CSS : `public/refonte/pages/sites-web.css` (fichier statique, sous `.p27`), lié par `FeuillePage2027`.
  */
 import Image from "next/image";
+import { preload } from "react-dom";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -18,6 +19,7 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import type { SitesWebSlug } from "@/content/sites-web";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
+import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 
 import {
   CHAT_ARIA,
@@ -305,7 +307,16 @@ function BandeauFin({
 /* ------------------------------------------------------------------------------------------- HUB */
 
 export async function CorpsHub2027() {
+  // « Manrope 2027 » (`@font-face` de la feuille de la page) n'est découverte qu'avec la feuille : sans ce préchargement
+  // elle arrive après le premier affichage et le haut de page glisse au changement de police (CLS mesuré en local).
+  // Même fichier que celui du site : aucun octet de plus. Même modèle que la page contact.
+  preload("/refonte/polices/manrope-latin-var.woff2", {
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  });
   const { fiches } = await lireCarteCollaborateurs();
+  const miniFiches = await lireMiniFichesCarte();
   const faq = faqHub();
 
   return (
@@ -342,7 +353,8 @@ export async function CorpsHub2027() {
           texte={{ avant: "Votre site reste. L’IA ", accent: "s’ajoute", apres: "." }}
         />
         <div className="sw-add">
-          <div>
+          {/* Les deux légendes sont du vrai texte (police de la charte) : un SVG servi en image n'a pas accès aux polices du site. */}
+          <div className="sw-fig">
             <Image
               className="sw-fig-img"
               src={`${BASE}/site-et-assistant.svg`}
@@ -352,6 +364,12 @@ export async function CorpsHub2027() {
               unoptimized
               loading="lazy"
             />
+            <span className="sw-fig-l sw-fig-l--site" aria-hidden="true">
+              Votre site
+            </span>
+            <span className="sw-fig-l sw-fig-l--plus" aria-hidden="true">
+              + assistant
+            </span>
           </div>
           <ul className="sw-trio">
             {HUB_TRIO.map((t) => (
@@ -479,7 +497,7 @@ export async function CorpsHub2027() {
         <div className={fiches.length > 0 ? "in sw-fr" : "in sw-fr sw-fr--seule"}>
           {fiches.length > 0 ? (
             <div className="sw-fr-carte">
-              <CarteFranceUnique usage="collaborateurs" fiches={fiches} />
+              <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
             </div>
           ) : null}
           <div>

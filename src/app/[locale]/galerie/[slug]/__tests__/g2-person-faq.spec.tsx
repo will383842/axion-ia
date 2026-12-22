@@ -70,6 +70,11 @@ import { cleanImageTitle, IMAGE_TITLE_MAX_LENGTH } from "@/server/image-bank/uti
 
 import ImageDetailPublicPage from "../page";
 
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
+
 const PARAMS = Promise.resolve({ locale: "fr" as const, slug: "tableau-de-bord-ia" });
 
 function traduction() {

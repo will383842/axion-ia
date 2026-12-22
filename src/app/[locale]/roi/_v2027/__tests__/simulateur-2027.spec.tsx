@@ -234,9 +234,10 @@ describe("métadonnées et interrupteur", () => {
     expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
   });
 
-  it("/fr/simulateur (variante tunnel noindex) n'est pas touchée", () => {
+  it("/fr/simulateur (variante tunnel noindex) : clé propre « simulateur-tunnel », jamais « simulateur », noindex gardé", () => {
     const src = readFileSync(resolve(DOSSIER, "../../simulateur/page.tsx"), "utf8");
-    expect(src).not.toContain("_v2027");
-    expect(src).not.toContain("pageNouvelle");
+    expect(src).toContain('pageNouvelle("simulateur-tunnel"');
+    expect(src).not.toContain('pageNouvelle("simulateur"');
+    expect(src).toContain("index: false");
   });
 });

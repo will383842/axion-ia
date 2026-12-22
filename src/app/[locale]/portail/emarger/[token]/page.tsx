@@ -28,6 +28,7 @@ import {
   positionFenetre,
 } from "@/server/qualiopi/emargement/demi-journee/fenetre";
 import { inscriptionPorteUneAdaptation } from "@/server/qualiopi/emargement/demi-journee/lecture";
+import { pageNouvelle } from "@/lib/refonte/choix";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -77,10 +78,26 @@ export default async function EmargerPage({ params }: PageProps) {
       titre: "Lien invalide",
       detail: "Ce lien ne permet pas d'accéder à une feuille d'émargement.",
     };
+    // Refonte 2027 : clé « portail » (éteinte = page actuelle, inchangée).
+    if (await pageNouvelle("portail", "fr")) {
+      const { LienEmargement2027 } = await import("../../_v2027/Ecrans");
+      const motif =
+        verif.raison === "expire" ? "expire" : verif.raison === "revoque" ? "revoque" : "invalide";
+      return <LienEmargement2027 motif={motif} detail={m.detail} />;
+    }
     return <LienInvalide titre={m.titre} detail={m.detail} />;
   }
 
   if (verif.enrollmentId === null) {
+    if (await pageNouvelle("portail", "fr")) {
+      const { LienEmargement2027 } = await import("../../_v2027/Ecrans");
+      return (
+        <LienEmargement2027
+          motif="sans-inscription"
+          detail="Ce lien ne correspond à aucune inscription à une formation collective."
+        />
+      );
+    }
     return (
       <LienInvalide
         titre="Lien invalide"
@@ -151,7 +168,7 @@ export default async function EmargerPage({ params }: PageProps) {
     }),
   }));
 
-  return (
+  const formulaire = (
     <EmargementForm
       token={token}
       stagiaireNom={feuille.stagiaireNom}
@@ -162,4 +179,11 @@ export default async function EmargerPage({ params }: PageProps) {
       signerAction={signerDepuisPortailAction}
     />
   );
+
+  // Refonte 2027 : même formulaire (signature, jeton, action inchangés), posé dans le nouveau châssis.
+  if (await pageNouvelle("portail", "fr")) {
+    const { FeuilleEmargement2027 } = await import("../../_v2027/Ecrans");
+    return <FeuilleEmargement2027>{formulaire}</FeuilleEmargement2027>;
+  }
+  return formulaire;
 }

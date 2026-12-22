@@ -1,9 +1,10 @@
+import { useId } from "react";
 import { CATEGORIES, HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe";
 import type { FichePublique } from "@/lib/equipe";
 import type { VilleConnue } from "@/lib/equipe";
 import { ENCART, ENCART_HAUT, preparerCarte, type Amas } from "./carte-donnees";
 import { jetonsDe, varCss } from "./couleurs-categorie";
-import { FOND_FRANCE_PATH } from "./fond-france";
+import { DessinFranceSombre } from "@/components/carte-france/CarteFranceUnique";
 import { FormeCategorie } from "./FormeCategorie";
 import { MENTION_NOUVEL_ARRIVANT } from "@/lib/equipe/nouvel-arrivant";
 import { libelleRole } from "./libelle-role";
@@ -38,7 +39,7 @@ function Anneau() {
 }
 
 function intitule(f: FichePublique, amas: Amas): string {
-  // Un collaborateur : « Paul, Collaborateur Axion-IA.com à Nice » (le lieu est déjà dans le libellé).
+  // Un collaborateur : « Paul, Collaborateur d'Axion-IA.com à Nice » (accord neutre ; le lieu est déjà dans le libellé).
   const suite = f.nouvelArrivant ? `. ${MENTION_NOUVEL_ARRIVANT}` : "";
   if (f.categorie === "apporteur") return `${f.nom}, ${libelleRole(f)}${suite}`;
   const lieu = amas.lieux[f.slug] ?? amas.libelle;
@@ -269,6 +270,7 @@ export function CarteFrance({
     avecDirigeant,
     ...(pointsEnLiens ? { distanceFusion: DISTANCE_FUSION_ACCUEIL } : {}),
   });
+  const idDessin = useId();
   if (d.total === 0) return null;
   const metropole = d.amas.filter((a) => a.outreMer === null);
   const outreMer = d.amas.filter((a) => a.outreMer !== null);
@@ -277,7 +279,7 @@ export function CarteFrance({
 
   const cadre = (
     <div
-      className="border-border bg-paper mx-auto w-full max-w-4xl overflow-hidden rounded-3xl border-2 shadow-sm"
+      className="mx-auto w-full max-w-4xl overflow-hidden rounded-3xl border-2 border-[var(--color-mocha-soft)] bg-[var(--color-mocha)] shadow-sm"
       style={{ aspectRatio: `${LARGEUR_CARTE} / ${HAUTEUR_CARTE}` }}
     >
       <svg
@@ -288,13 +290,9 @@ export function CarteFrance({
         aria-labelledby={idTitre}
         xmlns="http://www.w3.org/2000/svg"
       >
-        <path
-          d={FOND_FRANCE_PATH}
-          fill={pointsEnLiens ? "var(--color-terracotta-soft)" : "var(--color-pep-creme-abricot)"}
-          stroke={pointsEnLiens ? "var(--color-fg-soft)" : "var(--color-border)"}
-          strokeWidth="1.5"
-          aria-hidden="true"
-        />
+        <g aria-hidden="true">
+          <DessinFranceSombre idBase={idDessin} />
+        </g>
         {nbFentes > 0 ? (
           <g>
             <rect

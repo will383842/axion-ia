@@ -10,6 +10,7 @@ import {
   feuilleAppliquee,
   pageAllumee,
   robotsAttendu,
+  exigerForme,
 } from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
@@ -125,27 +126,7 @@ for (const p of PAGES) {
           new RegExp(`${p.chemin}$`),
         );
 
-        const deborde = await page.evaluate(
-          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-        );
-        expect(deborde).toBe(false);
-
-        const petits = await page.evaluate(() => {
-          const trop: string[] = [];
-          for (const el of document.querySelectorAll<HTMLElement>(
-            ".p27 :is(p,li,a,span,b,summary,small,label,button,dt,dd,figcaption,blockquote)",
-          )) {
-            if (!el.childNodes.length || !el.offsetParent) continue;
-            const aTexte = [...el.childNodes].some(
-              (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0,
-            );
-            if (!aTexte) continue;
-            const px = parseFloat(getComputedStyle(el).fontSize);
-            if (px < 16) trop.push(`${el.tagName}.${el.className} ${px}px`);
-          }
-          return trop.slice(0, 5);
-        });
-        expect(petits).toEqual([]);
+        await exigerForme(page);
 
         const feuille = await feuilleAppliquee(page, FEUILLE);
         expect(feuille).toBe(true);

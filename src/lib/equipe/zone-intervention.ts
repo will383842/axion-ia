@@ -114,7 +114,7 @@ export function grandesVillesDeRegion(regionSlug: string): VilleDeZone[] {
   if (!region) return [];
   const outreMer = GRANDES_VILLES_OUTRE_MER[regionSlug];
   if (outreMer) return outreMer.map((nom) => ({ nom, slug: null, page: false }));
-  const villes = getVillesCoreByRegion(regionSlug).sort(
+  const villes = [...getVillesCoreByRegion(regionSlug)].sort(
     (a, b) => b.population - a.population || a.slug.localeCompare(b.slug),
   );
   const prefecture = villes.find((v) => slugifier(v.nameFr) === slugifier(region.prefecture));

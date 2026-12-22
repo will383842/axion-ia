@@ -357,6 +357,64 @@ async function main(): Promise<void> {
       sortie = { ok: true };
       break;
     }
+    case "semer-villes": {
+      // Deux villes de test (la table `cities` est vide dans un bac à sable neuf ; le géocodage du lieu en dépend).
+      // Écrit via Prisma APRÈS les gardes de tête de fichier (APPORTEUR_BAC_A_SABLE=1, base locale, nom de test).
+      const ville = (
+        slug: string,
+        name: string,
+        departmentCode: string,
+        departmentName: string,
+        regionSlug: string,
+        regionName: string,
+        inseeCode: string,
+        latitude: number,
+        longitude: number,
+      ) => ({
+        id: `essai-${slug}`,
+        slug,
+        name,
+        population: 500000,
+        departmentCode,
+        departmentName,
+        regionSlug,
+        regionName,
+        inseeCode,
+        latitude,
+        longitude,
+        populationTier: 1,
+        priority: 1,
+      });
+      const r = await prisma.city.createMany({
+        data: [
+          ville(
+            "lyon",
+            "Lyon",
+            "69",
+            "Rhône",
+            "auvergne-rhone-alpes",
+            "Auvergne-Rhône-Alpes",
+            "69123",
+            45.76,
+            4.84,
+          ),
+          ville(
+            "bordeaux",
+            "Bordeaux",
+            "33",
+            "Gironde",
+            "nouvelle-aquitaine",
+            "Nouvelle-Aquitaine",
+            "33063",
+            44.84,
+            -0.58,
+          ),
+        ],
+        skipDuplicates: true,
+      });
+      sortie = { semees: r.count };
+      break;
+    }
     case "supprimer-fiche-equipe": {
       // Nettoyage ciblé d'une fiche d'équipe créée par un test (base LOCALE de test) : la fiche liée
       // au dossier de l'apporteur `apporteurId`, événements d'abord (`TeamMemberEvent.member`), puis fiche.

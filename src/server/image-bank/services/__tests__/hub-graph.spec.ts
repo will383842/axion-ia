@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { buildOrganizationJsonLd } from "@/lib/seo";
 import { buildGalleryHubGraph, type HubImage } from "../image-jsonld-graph.service";
 
 const img = (n: number, extra: Partial<HubImage> = {}): HubImage => ({
@@ -89,5 +90,49 @@ describe("JSON-LD du hub", () => {
     const decrits = [...g, ...imagesDe(g)].map((n) => n["@id"]).filter(Boolean);
     expect(new Set(decrits).size).toBe(decrits.length);
     expect(ids.length).toBeGreaterThan(0);
+  });
+
+  it("une seule entité : Organization et WebSite se nomment « Axion-IA.com »", () => {
+    const g = graphe();
+    const org = g.find((n) => n["@type"] === "Organization");
+    const site = g.find((n) => n["@type"] === "WebSite");
+    expect(org?.name).toBe("Axion-IA.com");
+    expect(site?.name).toBe("Axion-IA.com");
+    // un seul nom par @id, dans tout le graphe
+    const noms = new Map<string, Set<unknown>>();
+    const visiter = (v: unknown): void => {
+      if (Array.isArray(v)) return v.forEach(visiter);
+      if (v && typeof v === "object") {
+        const o = v as Record<string, unknown>;
+        if (typeof o["@id"] === "string" && o.name !== undefined) {
+          noms.set(o["@id"], (noms.get(o["@id"]) ?? new Set()).add(o.name));
+        }
+        Object.values(o).forEach(visiter);
+      }
+    };
+    visiter(g);
+    for (const [id, set] of noms) expect(set.size, id).toBe(1);
+    const orgId = org!["@id"] as string;
+    expect([...(noms.get(orgId) ?? [])]).toEqual(["Axion-IA.com"]);
+  });
+
+  it("le nom de l'Organization est celui de buildOrganizationJsonLd", () => {
+    const org = graphe().find((n) => n["@type"] === "Organization");
+    expect(org?.name).toBe(buildOrganizationJsonLd({ locale: "fr" }).name);
+  });
+
+  it("sur la liste, creator se réduit à { @id } comme sur la fiche", () => {
+    const org = graphe().find((n) => n["@type"] === "Organization");
+    for (const i of imagesDe(graphe())) {
+      expect(i.creator).toEqual({ "@id": org!["@id"] });
+    }
+  });
+
+  it("le libellé de secours cite « Axion-IA.com »", () => {
+    const page = graphe().find((n) =>
+      ([] as unknown[]).concat(n["@type"]).includes("CollectionPage"),
+    );
+    expect(String(page?.description)).toContain("Axion-IA.com");
+    expect(String(page?.description)).not.toMatch(/Axion-IA(?!\.com)/);
   });
 });

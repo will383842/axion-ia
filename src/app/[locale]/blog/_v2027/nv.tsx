@@ -117,7 +117,14 @@ export function ImgScene({
 }
 
 /** Fil d'Ariane de la maquette (+ BreadcrumbList). `href` sans préfixe de langue. */
-export function FilB({ items }: { items: ReadonlyArray<{ nom: string; href: string }> }) {
+export function FilB({
+  items,
+  sansJsonLd = false,
+}: {
+  items: ReadonlyArray<{ nom: string; href: string }>;
+  /** Aperçu de la console : le fil s'affiche, aucun BreadcrumbList n'est émis. */
+  sansJsonLd?: boolean;
+}) {
   const dernier = items.length - 1;
   return (
     <>
@@ -136,14 +143,16 @@ export function FilB({ items }: { items: ReadonlyArray<{ nom: string; href: stri
           ))}
         </ol>
       </nav>
-      <JsonLd
-        graphe={[
-          buildBreadcrumbJsonLd({
-            locale: "fr",
-            items: items.map((i) => ({ name: i.nom, href: i.href })),
-          }),
-        ]}
-      />
+      {sansJsonLd ? null : (
+        <JsonLd
+          graphe={[
+            buildBreadcrumbJsonLd({
+              locale: "fr",
+              items: items.map((i) => ({ name: i.nom, href: i.href })),
+            }),
+          ]}
+        />
+      )}
     </>
   );
 }

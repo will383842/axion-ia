@@ -199,7 +199,8 @@ describe("builders génériques — autre collaborateur", () => {
   it("buildAreaServed : Lyon / 69 → ville et département", () => {
     const zones = buildAreaServed({ ville: "Lyon", departement: "69" });
     const json = JSON.stringify(zones);
-    expect(json).toContain('"name":"Département 69"');
+    expect(json).toContain('"name":"Rhône"');
+    expect(json).not.toMatch(/Département \d/);
     expect(json).toContain('"@type":"City","name":"Lyon"');
   });
 

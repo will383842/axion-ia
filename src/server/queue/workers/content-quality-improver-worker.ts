@@ -12,6 +12,8 @@
  * pour identifier patterns de re-prompt utiles.
  */
 
+import { leverBudget, signalerBudget } from "@/server/content-gen/alertes-budget";
+import { estEssaiPlan2027 } from "@/server/content-gen/plan-365/marqueur-essai";
 import { QUALITY_LOOP_DEFAUTS } from "@/server/content-gen/quality/reglages-boucle-defauts";
 import {
   demandeDejaPosee,
@@ -380,6 +382,13 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
   // Si le cap mensuel est atteint, bascule needs_review au lieu de re-tenter.
   const monthSpentUsd = await getQualityLoopMonthSpent();
   if (monthSpentUsd >= settings.monthlyBudgetCapUsd) {
+    // C33 — dit tout de suite qu'un budget bloque (une alerte par jour) ; ne change pas la décision.
+    await signalerBudget({
+      budget: "boucle_qualite_mois",
+      niveau: "bloque",
+      depenseUsd: monthSpentUsd,
+      plafondUsd: settings.monthlyBudgetCapUsd,
+    }).catch(() => undefined);
     if (!(await ecrireBoucle({ status: "needs_review" }))) return;
     await ensurePendingReviewRow(contentGenJobId, debutPasse);
     await logGeneration({
@@ -389,6 +398,18 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
       message: `Quality loop budget cap atteint (${monthSpentUsd.toFixed(2)}/${settings.monthlyBudgetCapUsd} USD ce mois). Manual review requise.`,
     });
     return;
+  }
+
+  // C33 — sous le plafond : la bannière « bloqué » du mois s'efface (sans écriture si absente).
+  await leverBudget("boucle_qualite_mois").catch(() => undefined);
+  if (monthSpentUsd >= settings.monthlyBudgetCapUsd * 0.8) {
+    // C33 — avertissement à 80 % du plafond mensuel de la boucle (une fois par jour).
+    await signalerBudget({
+      budget: "boucle_qualite_mois",
+      niveau: "avertissement",
+      depenseUsd: monthSpentUsd,
+      plafondUsd: settings.monthlyBudgetCapUsd,
+    }).catch(() => undefined);
   }
 
   // D2 (décision Will 2026-05-21) : 3 itérations pour guide_pilier + landing_ville,
@@ -571,6 +592,8 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
       nextStatus = "needs_review";
     }
   }
+  // Article test du plan 2027 (C24) : jamais approuvé par le juge, il attend un humain.
+  if (estEssaiPlan2027(dbJob.inputPayload)) nextStatus = "needs_review";
   const shouldRegenerate = nextStatus === "quality_improving";
   const shouldAutoPublish = nextStatus === "approved";
 

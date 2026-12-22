@@ -5,7 +5,7 @@
  */
 import { expect, test } from "@playwright/test";
 
-import { activerApercu, robotsAttendu } from "./outils";
+import { activerApercu, robotsAttendu, exigerForme } from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
 test.describe.configure({ timeout: 90_000 });
@@ -36,36 +36,7 @@ for (const vue of VUES) {
           "content",
           robotsAttendu(cle),
         );
-        const m = await page.evaluate(() => {
-          const racine = document.documentElement;
-          const petits: string[] = [];
-          const w = document.createTreeWalker(
-            document.querySelector(".p27") ?? document.body,
-            NodeFilter.SHOW_TEXT,
-          );
-          for (let n = w.nextNode(); n; n = w.nextNode()) {
-            const e = n.parentElement;
-            if (!e || !n.textContent?.trim() || e.closest("script,style,.nv-hd,.pd-pied")) continue;
-            const r = e.getBoundingClientRect();
-            if (r.width <= 2 || r.height <= 2) continue;
-            if (parseFloat(getComputedStyle(e).fontSize) < 15.99)
-              petits.push(e.className || e.tagName);
-          }
-          const deformees = [...document.querySelectorAll(".p27 img")].filter((i) => {
-            const im = i as HTMLImageElement;
-            const r = im.getBoundingClientRect();
-            return (
-              im.naturalWidth > 0 &&
-              r.width > 2 &&
-              getComputedStyle(im).objectFit !== "cover" &&
-              Math.abs(im.naturalWidth / im.naturalHeight - r.width / r.height) > 0.05
-            );
-          }).length;
-          return { debord: racine.scrollWidth - racine.clientWidth, petits, deformees };
-        });
-        expect(m.debord).toBeLessThanOrEqual(0);
-        expect(m.petits).toEqual([]);
-        expect(m.deformees).toBe(0);
+        await exigerForme(page, { exclure: ".nv-hd, .pd-pied" });
       });
     }
   });

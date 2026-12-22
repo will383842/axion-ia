@@ -8,6 +8,7 @@ import {
   feuilleAppliquee,
   pageAllumee,
   robotsAttendu,
+  exigerForme,
 } from "./outils";
 
 /**
@@ -106,24 +107,7 @@ test.describe("v2027 contact, confirmation, recherche : aperçu allumé", () => 
           ),
         ).toBe(false);
 
-        const petits = await page.evaluate(() => {
-          const trop: string[] = [];
-          for (const el of document.querySelectorAll<HTMLElement>(
-            ".p27 :is(p,li,a,span,b,summary,small,label,button,input)",
-          )) {
-            if (!el.offsetParent || el.closest(".cr-carte")) continue; // formulaire existant, non refait
-            const aTexte =
-              el.tagName === "INPUT" ||
-              [...el.childNodes].some(
-                (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0,
-              );
-            if (!aTexte) continue;
-            const px = parseFloat(getComputedStyle(el).fontSize);
-            if (px < 16) trop.push(`${el.tagName}.${el.className} ${px}px`);
-          }
-          return trop.slice(0, 5);
-        });
-        expect(petits).toEqual([]);
+        await exigerForme(page, { exclure: ".cr-carte" });
 
         const feuille = await feuilleAppliquee(page, FEUILLE);
         expect(feuille).toBe(true);

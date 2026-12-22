@@ -27,12 +27,15 @@ export const ACCUEIL_404 = { libelle: "Retour à l’accueil", href: "/fr" } as 
 export const ECRIRE_404 = { libelle: "Nous écrire", href: "/fr/contact" } as const;
 export const TITRE_CHEMINS = { avant: "Vous cherchiez ", accent: "peut-être" } as const;
 
+/** Pictogramme d'un chemin (tracés dans `Corps404.tsx`). */
+export type Picto404 = "journee" | "formations" | "appel" | "ecrire";
+
 /** Les quatre chemins : liens du site sans préfixe de locale ajouté ici (les `href` portent déjà `/fr`). */
-export const CHEMINS_404: ReadonlyArray<{ libelle: string; href: string }> = [
-  { libelle: "La Journée IA", href: "/fr/journee-ia" },
-  { libelle: "Formations IA", href: "/fr/formations" },
-  { libelle: RDV.fr, href: `/fr${RDV.href}?depuis=erreur-404` },
-  { libelle: "Nous écrire", href: "/fr/contact" },
+export const CHEMINS_404: ReadonlyArray<{ libelle: string; href: string; picto: Picto404 }> = [
+  { libelle: "La Journée IA", href: "/fr/journee-ia", picto: "journee" },
+  { libelle: "Formations IA", href: "/fr/formations", picto: "formations" },
+  { libelle: RDV.fr, href: `/fr${RDV.href}?depuis=erreur-404`, picto: "appel" },
+  { libelle: "Nous écrire", href: "/fr/contact", picto: "ecrire" },
 ];
 
 export const TITRE_MAINTENANCE = "Maintenance en cours";

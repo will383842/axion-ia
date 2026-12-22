@@ -23,6 +23,7 @@
  * FR uniquement (doctrine content-gen v1.2). Si locale != fr → 404.
  */
 
+import { PhotosFondateurDeLaFiche } from "@/components/equipe/PhotosFondateurIndexables";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
@@ -58,7 +59,8 @@ import { ProfilCollaborateur } from "@/components/equipe/ProfilCollaborateur";
 import { preparerCarte, type DonneesCarte } from "@/components/equipe/carte-donnees";
 import { avecCarteDuHub, lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
-import { preparerPageProvisoire } from "@/lib/equipe/provisoire-page";
+import { generiquesIndexables } from "@/lib/equipe/provisoire-lecture";
+import { ficheDepuisProvisoire } from "@/lib/equipe/depuis-provisoire";
 import { paletteDe } from "@/lib/equipe/palette";
 import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
 import { altPortrait } from "@/lib/equipe/reponse-courte";
@@ -71,6 +73,9 @@ import {
   lireNouveauxArrivants,
   resoudreFicheEquipe as resoudreSansCache,
 } from "@/lib/equipe/collaborateurs";
+import { construireContenuGeneriqueLocal } from "@/lib/equipe/contenu-generique-local";
+import { lireFicheDepartementAffichee } from "@/lib/equipe/fiche-departement-lecture";
+import { nomDepartementAffiche } from "@/lib/equipe/zone-departement";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
 import {
@@ -85,6 +90,7 @@ import { PageFondateur } from "@/components/equipe/fondateur/PageFondateur";
 import { chargerPageFondateurV2 as chargerFondateurSansCache } from "@/lib/equipe/fondateur/page-v2";
 import { buildGrapheFondateur } from "@/lib/seo/fondateur-jsonld";
 import { FONDATEUR_V8 } from "@/content/equipe/fondateur-v8";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 // Doctrine financement : les Q/R OPCO / France Travail ne sont émises que si la
 // certification Qualiopi est RÉELLEMENT obtenue. Le drapeau est la garde
 // primaire — cf. `server/qualiopi/config/flag.ts`.
@@ -209,12 +215,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       height: 630,
       alt: `Portrait de ${FOUNDER.fullName}, fondateur d'Axion-IA.com`,
     };
-    return {
+    const metaWilliams: Metadata = {
       ...meta,
       title: { absolute: titre },
       openGraph: { ...meta.openGraph, type: "profile", images: [imageWilliams] },
       twitter: { ...meta.twitter, images: [imageWilliams] } as Metadata["twitter"],
     };
+    // Refonte 2027 : mêmes métadonnées ; noindex seulement en aperçu admin.
+    return (await pageNouvelle("equipe-williams", locale))
+      ? avecApercu("equipe-williams", metaWilliams)
+      : metaWilliams;
   }
 
   // F2 : hub par type (interrupteur éteint → `null`, rien ne change).
@@ -250,18 +260,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   )
     return { robots: "noindex, nofollow" };
 
-  // Page provisoire (avant « Ma page » validée) : `noindex, follow`, canonique sur elle-même, hors plan du site (D5).
+  // Page générique (avant « Ma page » validée) : même gabarit que la page complète, indexable (`index, follow`),
+  // canonique sur elle-même, titre et description par prénom et département. Aucune image de partage avec photo.
   if (resolu.type === "provisoire") {
-    const { gabarit } = await preparerPageProvisoire(resolu.fiche);
+    const { fiche, contenu } = ficheDepuisProvisoire(resolu.fiche);
+    const publique = fichePublique(fiche);
+    if (!publique) return { robots: "noindex, nofollow" };
     const meta = await buildProductMetadata({
       locale,
-      path: `/equipe/${resolu.fiche.slug}`,
-      title: gabarit.titre,
-      description: gabarit.description,
-      alternates: { fr: `/equipe/${resolu.fiche.slug}` },
+      path: `/equipe/${publique.slug}`,
+      title: contenu.titreSeo,
+      description: contenu.metaDescription,
+      alternates: { fr: `/equipe/${publique.slug}` },
+      ogType: "profile" as const,
+      profil: { prenom: publique.nom },
       seulementFr: true,
     });
-    return { ...meta, title: { absolute: gabarit.titre }, robots: { index: false, follow: true } };
+    return {
+      ...meta,
+      title: { absolute: contenu.titreSeo },
+      // Coupe-circuit « Retirer les pages génériques de Google » allumé : visible sur le site, hors des moteurs.
+      robots: (await generiquesIndexables())
+        ? { index: true, follow: true }
+        : { index: false, follow: true },
+    };
   }
 
   if (resolu.type === "membre") {
@@ -381,33 +403,46 @@ export default async function PublicAuthorPage({ params }: Props) {
     // F1 (`equipe.page_fondateur_v2`) : allumé, gabarit collaborateur (données de Williams) ; éteint, rien ne change.
     const v2 = await chargerPageFondateurV2();
     const equipe = await chargerSectionEquipe();
+    // Refonte 2027 : même contenu, même JSON-LD, mêmes composants, dans le cadre du socle (voir `CadreWilliams`).
+    const nouvelle = await pageNouvelle("equipe-williams", locale);
+    const { CadreWilliams2027 } = nouvelle
+      ? await import("./_v2027/CadreWilliams")
+      : { CadreWilliams2027: null };
     if (v2) {
-      return (
+      const ficheV2 = (
         <>
           {/* Deux `<script>` JSON-LD : le `@graph` (Person, ProfilePage, Organization (référence), BreadcrumbList, FAQPage) et, dans la section de l'équipe, l'`ItemList`. */}
           <JsonLdGraph schemas={buildGrapheFondateur(v2)} />
           {/* Même fil d'Ariane qu'une fiche de collaborateur (le JSON-LD est dans le @graph ci-dessus). */}
-          <Container className="border-border border-b py-3">
-            <Breadcrumbs
-              emitJsonLd={false}
-              items={[
-                { href: "/equipe", label: "Équipe" },
-                { href: `/equipe/williams`, label: FOUNDER.fullName },
-              ]}
-            />
-          </Container>
+          {CadreWilliams2027 ? null : (
+            <Container className="border-border border-b py-3">
+              <Breadcrumbs
+                emitJsonLd={false}
+                items={[
+                  { href: "/equipe", label: "Équipe" },
+                  { href: `/equipe/williams`, label: FOUNDER.fullName },
+                ]}
+              />
+            </Container>
+          )}
           <PageFondateur contenu={v2.contenu} faq={v2.faq} dateModified={v2.dateModified} />
           <SectionEquipeWilliams elements={equipe} />
           <TransparenceIaAuteur />
           {infographies}
+          <PhotosFondateurDeLaFiche />
         </>
+      );
+      return CadreWilliams2027 ? (
+        <CadreWilliams2027 nom={FOUNDER.fullName}>{ficheV2}</CadreWilliams2027>
+      ) : (
+        ficheV2
       );
     }
     const { fiche, contenu } = ficheDepuisWilliams({ financementPublic });
     const publique = fichePublique(fiche);
     if (!publique) redirect(CIBLE_REPLI);
 
-    return (
+    const ficheRendue = (
       <>
         {/*
           Deux `<script>` JSON-LD : le `@graph` (Person, déléguée à
@@ -418,21 +453,29 @@ export default async function PublicAuthorPage({ params }: Props) {
           n'exécutent pas tous le JS, et c'est eux qu'on vise.
         */}
         <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu)} />
-        <Container className="border-border border-b py-3">
-          <Breadcrumbs
-            emitJsonLd={false}
-            items={[
-              { href: "/equipe", label: "Équipe" },
-              { href: `/equipe/williams`, label: publique.nom },
-            ]}
-          />
-        </Container>
+        {CadreWilliams2027 ? null : (
+          <Container className="border-border border-b py-3">
+            <Breadcrumbs
+              emitJsonLd={false}
+              items={[
+                { href: "/equipe", label: "Équipe" },
+                { href: `/equipe/williams`, label: publique.nom },
+              ]}
+            />
+          </Container>
+        )}
         <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={estIndexable(fiche)} />
         <SectionEquipeWilliams elements={equipe} />
         {/* AI Act art. 50 : la charte éditoriale promet cette divulgation sur la page de l'auteur. */}
         <TransparenceIaAuteur />
         {infographies}
+        <PhotosFondateurDeLaFiche />
       </>
+    );
+    return CadreWilliams2027 ? (
+      <CadreWilliams2027 nom={publique.nom}>{ficheRendue}</CadreWilliams2027>
+    ) : (
+      ficheRendue
     );
   }
 
@@ -470,6 +513,12 @@ export default async function PublicAuthorPage({ params }: Props) {
     const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
     // Hub du type, seulement indexable (N ≥ 2) : fil d'Ariane à 4 niveaux. Sinon `undefined` : 3 niveaux, inchangé.
     const hubType = await hubDuMembre(resolu.membre.category);
+    const ficheLocale = await lireFicheDepartementAffichee(resolu.membre.departmentCode);
+    // Import paresseux : le bloc n'est chargé que si la fiche locale est affichée (interrupteur, fiche publiée).
+    const FicheLocale = ficheLocale
+      ? (await import("@/components/equipe/fiche-departement/FicheDepartement"))
+          .FicheDepartementResume
+      : null;
     // Le dirigeant principal n'est dans aucun hub par type : ni fil à 4 niveaux, ni lien, ni JSON-LD de hub.
     const hub =
       hubType && !publique.estDirigeantPrincipal
@@ -490,53 +539,54 @@ export default async function PublicAuthorPage({ params }: Props) {
             {...(carteFrance ? { carteFrance } : {})}
           />
         </FicheAvecPalette>
+        {ficheLocale && FicheLocale ? (
+          <FicheLocale
+            fiche={ficheLocale}
+            nomDepartement={nomDepartementAffiche(ficheLocale.code)}
+          />
+        ) : null}
       </>
     );
   }
 
-  // ── Page provisoire : avatar, prénom, lieu, faits réels. Jamais de FAQ ni de photo. ───────────────
+  // ── Page générique : même gabarit que la page complète (prénom seul, avatar, rien d'inventé). ──────
   if (resolu.type === "provisoire") {
-    const { gabarit, initiales: ini } = await preparerPageProvisoire(resolu.fiche);
-    // Import paresseux : le gabarit provisoire (liens localisés) n'est chargé que pour ce cas, jamais pour les autres fiches.
-    const { ProfilProvisoire } = await import("@/components/equipe/provisoire/ProfilProvisoire");
-    const url = `${SITE_URL}/fr/equipe/${resolu.fiche.slug}`;
+    const { fiche, contenu } = ficheDepuisProvisoire(resolu.fiche);
+    const publique = fichePublique(fiche);
+    if (!publique) redirect(CIBLE_REPLI);
+    const carteFrance = await carteDesMembres();
+    const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
+    // LOCAL-4 : contenu propre à la personne, seulement si la fiche du département est lisible (sinon rien).
+    const ficheLocale = await lireFicheDepartementAffichee(resolu.fiche.departementCode);
+    const contenuLocal = ficheLocale
+      ? construireContenuGeneriqueLocal({
+          slug: publique.slug,
+          prenom: resolu.fiche.prenom,
+          code: ficheLocale.code,
+          clesSecteurs: ficheLocale.secteurs.map((x) => x.cle),
+        })
+      : null;
+    const SectionLocale = contenuLocal
+      ? (await import("@/components/equipe/fiche-departement/FicheDepartement"))
+          .SectionGeneriqueLocale
+      : null;
     return (
       <>
-        <JsonLdGraph
-          schemas={[
-            {
-              "@type": "ProfilePage",
-              "@id": `${url}#profilepage`,
-              url,
-              name: gabarit.titre,
-              mainEntity: { "@id": `${url}#person` },
-            },
-            {
-              "@type": "Person",
-              "@id": `${url}#person`,
-              name: resolu.fiche.prenom,
-              url,
-              ...(gabarit.lieuAffiche
-                ? { workLocation: { "@type": "Place", name: gabarit.lieuAffiche } }
-                : {}),
-            },
-          ]}
-        />
-        <Container className="border-border border-b py-3">
-          <Breadcrumbs
-            items={[
-              { href: "/equipe", label: "Équipe" },
-              { href: `/equipe/${resolu.fiche.slug}`, label: resolu.fiche.prenom },
-            ]}
+        <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu, { hub: null })} />
+        <FicheAvecPalette palette={paletteDe({})}>
+          <ProfilCollaborateur
+            filAriane
+            contactPage={contactPage}
+            promesse={false}
+            fiche={publique}
+            contenu={contenu}
+            indexable
+            {...(carteFrance ? { carteFrance } : {})}
           />
-        </Container>
-        <ProfilProvisoire
-          slug={resolu.fiche.slug}
-          prenom={resolu.fiche.prenom}
-          initiales={ini}
-          gabarit={gabarit}
-          contactPage={await interrupteurEquipeActif(CLES_EQUIPE.contactPage)}
-        />
+        </FicheAvecPalette>
+        {contenuLocal && SectionLocale && ficheLocale ? (
+          <SectionLocale contenu={contenuLocal} code={ficheLocale.code} />
+        ) : null}
       </>
     );
   }

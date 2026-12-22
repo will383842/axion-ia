@@ -5,7 +5,9 @@ import {
   eteindreApercu,
   liensDuMain,
   pageAllumee,
+  pageStable,
   robotsAttendu,
+  exigerForme,
 } from "./outils";
 
 /**
@@ -73,27 +75,9 @@ test.describe("aperçu allumé", () => {
           "content",
           robotsAttendu(p.cle),
         );
+        await pageStable(page, "glossaire-ressources.css");
 
-        // Rien ne déborde à droite.
-        const debord = await page.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        );
-        expect(debord).toBeLessThanOrEqual(0);
-
-        // Texte ≥ 16 px (hors icônes) : chaque élément porteur de texte direct.
-        const petits = await page.evaluate(() =>
-          [...document.querySelectorAll(".p27 *")]
-            .filter((el) =>
-              [...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? "").trim()),
-            )
-            .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 15.99)
-            .map(
-              (el) =>
-                `${el.tagName}.${el.className} ${getComputedStyle(el).fontSize} dans ${el.parentElement?.tagName}.${el.parentElement?.className} « ${(el.textContent ?? "").trim().slice(0, 30)} »`,
-            )
-            .slice(0, 5),
-        );
-        expect(petits).toEqual([]);
+        await exigerForme(page);
 
         // Cibles tactiles ≥ 44 px de haut au téléphone.
         if (largeur === 390) {

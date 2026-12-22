@@ -77,8 +77,7 @@ export const CSS_FICHE_V4_AJOUTS =
   ".fv4 .enc cite{display:block;margin-top:14px;font-style:normal;font-weight:700;color:var(--terracotta-clair)}" +
   // Carte de France : point « vous êtes ici » (épingle) et son étiquette.
   ".fv4 .cf{position:relative}.fv4 .pin-ici-u{color:var(--s)}" +
-  ".fv4 .pin-ici-h,.fv4 .pt-m{position:absolute;left:var(--x);top:var(--y);display:block;line-height:0;pointer-events:none}" +
-  ".fv4 .pin-ici-h{z-index:3;width:38px;height:38px;translate:-50% -100%;color:var(--s)}.fv4 .pin-ici-h svg{display:block;width:38px;height:38px;max-width:none}" +
+  ".fv4 .pt-m{position:absolute;left:var(--x);top:var(--y);display:block;line-height:0;pointer-events:none}" +
   ".fv4 .pt-m{z-index:2;width:26px;height:26px;translate:-50% -50%}.fv4 .pt-m svg{display:block;width:26px;height:26px;max-width:none}" +
   // Étiquette collée au-dessus de l'épingle de 38 px ; le décalage proportionnel (−x %) la garde dans la carte près des bords.
   ".fv4 .ici-l{position:absolute;z-index:4;left:var(--x);top:calc(var(--y) - 44px);translate:calc(-1 * var(--x)) -100%;max-width:100%;padding:3px 10px;border-radius:999px;background:var(--s);color:var(--e);font-size:.9375rem;font-weight:800;line-height:1.2;white-space:nowrap}" +

@@ -84,8 +84,8 @@ const TEXTES_SITE: readonly { libelle: string; motif: RegExp }[] = [
 // « OÜ » (forme légale estonienne) : le tréma compte, sinon « ou » (le mot français) serait refusé partout.
 const FORME_OU = /(?<![\p{L}\p{N}])O(?:Ü|Ü)(?![\p{L}\p{N}])/iu;
 
-/** Textes interdits sur le site dans ce texte (libellés, sans doublon) : liste partagée du Studio + § 2.7. `chemin` : page visée. PUR. */
-export function motsInterditsSite(texte: string, chemin?: string): string[] {
+/** Textes interdits sur le site dans ce texte (libellés, sans doublon) : liste partagée du Studio + § 2.7. `_chemin` : page visée (sans effet depuis le lot S4). PUR. */
+export function motsInterditsSite(texte: string, _chemin?: string): string[] {
   const lectures = [aplatir(texte, false, false), aplatir(texte, true, false)];
   const trouves = [...motsInterditsEnvoi(texte), ...TEXTES_SITE.filter((r) => lectures.some((n) => r.motif.test(n))).map((r) => r.libelle)];
   const brut = texte.normalize("NFC").replace(INVISIBLES, "");

@@ -300,7 +300,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
   {
     code: "prix-barre",
     re: new RegExp(
-      String.raw`${B}(?:prix|tarif)s? barre(?:e|s|es)?${E}|${B}ancien (?:prix|tarif)${E}|${B}anciennement [0-9][0-9 ]*(?:€|euros?)|${B}au lieu de (?:payer )?[0-9][0-9 ]*(?:€|euros?|eur${E})|~~[^~]{0,40}[0-9][^~]{0,25}(?:€|euros?|eur${E})[^~]{0,15}~~|${B}(?:prix|tarif) (?:normal|habituel|habituellement constate)${E} ?:? ?[0-9][0-9 ]*(?:€|euros?|eur${E})`,
+      String.raw`${B}(?:prix|tarif)s? barre(?:e|s|es)?${E}|${B}ancien (?:prix|tarif)${E}(?! (?:de |du |des |d')(?!(?:la |le |l'|les )?(?:axion|notre|nos|nous|journee ia|diagnostic ia))[a-z])|${B}anciennement [0-9][0-9 ]*(?:€|euros?)|${B}au lieu de (?:payer )?[0-9][0-9 ]*(?:€|euros?|eur${E})|~~[^~]{0,40}[0-9][^~]{0,25}(?:€|euros?|eur${E})[^~]{0,15}~~|${B}(?:prix|tarif) (?:normal|habituel|habituellement constate)${E} ?:? ?[0-9][0-9 ]*(?:€|euros?|eur${E})`,
       "g",
     ),
     raison:

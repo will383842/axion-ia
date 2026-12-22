@@ -233,6 +233,49 @@ describe("contrat signé 2.8 : la case de « Ma page » suffit (aucun avenant)",
       // La mise en ligne provisoire n'est pas touchée par « Ma page » : seule la publication l'éteint.
       expect(data).not.toHaveProperty("provisoireEnLigneAt");
     });
+    it("E : commune ambiguë dans « Ma page » : la page générique garde son département, son point et ses coordonnées", async () => {
+      m.geo.findMany.mockResolvedValue([
+        { nom: "Saint-Pierre", departement: "15", latitude: 1, longitude: 1 },
+        { nom: "Saint-Pierre", departement: "67", latitude: 2, longitude: 2 },
+      ]);
+      m.tm.findUnique.mockResolvedValue(
+        brouillon({
+          status: "provisoire",
+          slug: "julie-isere",
+          provisoireEnLigneAt: new Date("2026-12-10T10:00:00Z"),
+          departmentCode: "38",
+          citySlug: null,
+          locationLabel: "Isère",
+          latitude: 45.19,
+          longitude: 5.72,
+        }),
+      );
+      await demanderMaPage(demande({ reponse: reponse({ lieu: "Saint-Pierre" }) }) as never);
+      const data = m.tm.updateMany.mock.calls[0]![0].data;
+      expect(data).toMatchObject({
+        departmentCode: "38",
+        locationLabel: "Isère",
+        latitude: 45.19,
+        longitude: 5.72,
+      });
+      // Le signalement « département à préciser » reste écrit pour la console.
+      expect(data.categoryAnswers.lieu).toEqual({ departementAPreciser: true });
+    });
+    it("E : même saisie ambiguë sur une fiche NON provisoire : le lieu est bien remis à zéro", async () => {
+      m.geo.findMany.mockResolvedValue([
+        { nom: "Saint-Pierre", departement: "15", latitude: 1, longitude: 1 },
+        { nom: "Saint-Pierre", departement: "67", latitude: 2, longitude: 2 },
+      ]);
+      m.tm.findUnique.mockResolvedValue(brouillon({ departmentCode: "38" }));
+      await demanderMaPage(demande({ reponse: reponse({ lieu: "Saint-Pierre" }) }) as never);
+      expect(m.tm.updateMany.mock.calls[0]![0].data.departmentCode).toBeNull();
+    });
+    it("H : prénom saisi tout en minuscules : majuscule aussi quand « Ma page » le réécrit", async () => {
+      m.tm.findUnique.mockResolvedValue(null);
+      await demanderMaPage(demande() as never);
+      const data = (m.tm.create.mock.calls[0] ?? m.tm.updateMany.mock.calls[0])![0].data;
+      expect(data.firstName).toMatch(/^\p{Lu}/u);
+    });
     it("case cochée : le slug avec la ville est conservé tel quel (pas de changement inutile)", async () => {
       m.city.findMany.mockResolvedValue([lyon]);
       m.tm.findUnique.mockResolvedValue(brouillon());

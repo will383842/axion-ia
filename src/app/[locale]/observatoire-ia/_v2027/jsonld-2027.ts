@@ -31,7 +31,7 @@ export function jsonLdObservatoire2027(total: number) {
       about: {
         "@type": "Organization",
         "@id": `${SITE_URL}/#organization`,
-        name: "Axion-IA",
+        name: "Axion-IA.com",
         url: SITE_URL,
       },
     }),
@@ -55,13 +55,13 @@ export function jsonLdObservatoire2027(total: number) {
       creator: {
         "@type": "Organization",
         "@id": `${SITE_URL}/#organization`,
-        name: "Axion-IA",
+        name: "Axion-IA.com",
         url: SITE_URL,
       },
       publisher: {
         "@type": "Organization",
         "@id": `${SITE_URL}/#organization`,
-        name: "Axion-IA",
+        name: "Axion-IA.com",
         url: SITE_URL,
       },
       ...(total > 0 ? { numberOfItems: total } : {}),

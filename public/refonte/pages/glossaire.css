@@ -394,3 +394,20 @@
     font-size: 1rem;
   }
 }
+
+/*
+ * Finition D (22/12/2026), page liste du glossaire.
+ * « Comment lire ce glossaire » : le texte collait au titre et courait sur 1 240 px (≈ 170 caractères par ligne).
+ * Charte V1 : 62 caractères au plus ; dès 1 024 px, titre à gauche et texte à droite (mise en page éditoriale).
+ */
+.p27[data-page="glossaire"] #lire p{max-width:62ch;margin-top:16px;color:var(--color-fg-soft);text-wrap:pretty}
+.p27[data-page="glossaire"] #lire h2+p{margin-top:24px;color:var(--color-fg);font-weight:600}
+@media (min-width:1024px){
+.p27[data-page="glossaire"] #lire .p27-in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:64px;align-items:start}
+.p27[data-page="glossaire"] #lire h2{grid-row:1 / span 2}
+.p27[data-page="glossaire"] #lire h2+p{margin-top:12px}
+}
+/* Chiffre décoratif des tuiles au téléphone : 16 px le rendait illisible (une poussière dans le coin). Contenu CSS, aria-hidden. */
+@media (max-width:767px){
+.p27[data-page="glossaire"] .gr-tt .gr-n{top:10px;right:12px;font-size:3rem}
+}

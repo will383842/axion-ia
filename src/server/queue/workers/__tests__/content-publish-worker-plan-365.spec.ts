@@ -25,6 +25,7 @@ const {
   rqUpdateMock,
   planAllumeMock,
   revalidateMock,
+  etatLecture,
 } = vi.hoisted(() => {
   const captured: { fn: ((job: Job) => Promise<void>) | null } = { fn: null };
   return {
@@ -48,6 +49,7 @@ const {
     rqUpdateMock: vi.fn().mockResolvedValue(undefined),
     planAllumeMock: vi.fn().mockResolvedValue(true),
     revalidateMock: vi.fn().mockResolvedValue({ ok: true }),
+    etatLecture: { impossible: false },
   };
 });
 
@@ -101,6 +103,12 @@ vi.mock("@/server/content-gen/config-store", async (importOriginal) => ({
 }));
 vi.mock("@/server/actions/content-gen/_settings", () => ({
   readContentGenConfig: readConfigMock,
+  // Variante stricte (C44 lot 2) : même source que `readConfigMock`, « ligne absente » = défaut rendu tel quel.
+  readContentGenConfigStricte: async (k: string, def: unknown) => {
+    if (etatLecture.impossible) return { lecture: "impossible" };
+    const v = await readConfigMock(k, def);
+    return { lecture: "ok", valeur: v, ligneAbsente: v === def };
+  },
 }));
 
 vi.mock("@/server/content-gen/shared/generation-log", () => ({
@@ -166,6 +174,9 @@ const JOB = {
 const POLITIQUE_LIBRE = {
   publicationSansRelectureAutorisee: true,
   factoryAutoPublishAllBlogTypes: true,
+  // C44 lot 2 (R7) : ces tests figent le comportement AVEC l'interrupteur du blog coupé (relecture
+  // obligatoire d'avant). Le comportement allumé est testé dans « publication automatique du blog ».
+  publicationAutoBlog: false,
 };
 
 function review(reviewedBy: string | null) {
@@ -248,7 +259,13 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
     CONTENT_GEN_CLAUDE_TYPES: "blog_from_title",
   };
   const CLES = [...Object.keys(ENV_AUTO), "CONTENT_PORTE_QUALITE"];
-  const publiable = { verdict: "publiable", motifs: [], criteres: [{ id: "B01", statut: "ok" }] };
+  const publiable = {
+    verdict: "publiable",
+    note: 100,
+    seuilsFiges: { seuilBloque: 70, seuilPublication: 85 },
+    motifs: [],
+    criteres: [{ id: "B01", statut: "ok" }],
+  };
 
   function revue(marqueur: boolean, plan = true) {
     const r = review(null);
@@ -282,7 +299,10 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
     rqUpdateMock.mockClear();
     readConfigMock.mockReset();
     // Politique « obligatoire » (rien d'autorisé) : seul le réglage dédié peut ouvrir le plan.
-    readConfigMock.mockImplementation(async (_k: string, def: unknown) => def);
+    // C44 lot 2 : interrupteur du blog coupé, pour figer le comportement d'avant (R7 testé plus bas).
+    readConfigMock.mockImplementation(async (k: string, def: unknown) =>
+      k === "policies" ? { publicationAutoBlog: false } : def,
+    );
     redisIncrMock.mockResolvedValue(1);
     process.env.MAX_PUBLISH_PER_DAY = "30";
     Object.assign(process.env, ENV_AUTO);
@@ -341,13 +361,31 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
     expect(codes()).toContain("plan365_auto_porte_non_publiable");
   });
 
-  it("porte « publiable » avec un critère toléré : refus", async () => {
+  it("porte « publiable » avec un critère de FOND non évalué : refus", async () => {
+    reviewFindMock.mockResolvedValue(revue(true));
+    await lancer({
+      action: "publier",
+      verdict: { ...publiable, criteres: [{ id: "B01", statut: "non_evalue" }] },
+    });
+    expect(codes()).toContain("plan365_auto_porte_non_evalue");
+  });
+
+  it("C50 : porte « publiable » avec un critère de FORME non évalué : noté, pas refusé pour ce motif", async () => {
     reviewFindMock.mockResolvedValue(revue(true));
     await lancer({
       action: "publier",
       verdict: { ...publiable, criteres: [{ id: "B05", statut: "non_evalue" }] },
     });
-    expect(codes()).toContain("plan365_auto_porte_critere_tolere");
+    expect(codes()).not.toContain("plan365_auto_porte_non_evalue");
+  });
+
+  it("porte « publiable » avec un critère de FOND non évalué (B01) : refus", async () => {
+    reviewFindMock.mockResolvedValue(revue(true));
+    await lancer({
+      action: "publier",
+      verdict: { ...publiable, criteres: [{ id: "B01", statut: "non_evalue" }] },
+    });
+    expect(codes()).toContain("plan365_auto_porte_non_evalue");
   });
 
   it("porte qui retient : les filets existants gardent la main", async () => {
@@ -370,6 +408,17 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
     ]) {
       expect(c).not.toContain(refus);
     }
+  });
+
+  it("sortie marquée chaine.relectureObligatoire (fond non corrigé) : jamais publiée sans humain", async () => {
+    const r = revue(true);
+    (r.job.outputJsonRaw as Record<string, unknown>).chaine = { relectureObligatoire: true };
+    reviewFindMock.mockResolvedValue(r);
+    await lancer({ action: "publier", verdict: publiable });
+    const c = codes();
+    expect(
+      c.some((x) => x === "relecture_humaine_obligatoire" || x === "relecture_humaine_plan_365"),
+    ).toBe(true);
   });
 
   it("autre origine que le plan 365 : le réglage n'ouvre rien (relecture obligatoire)", async () => {
@@ -404,6 +453,229 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
     reviewFindMock.mockResolvedValue(revue(true, false));
     await lancer({ action: "publier", verdict: publiable });
     expect(codes()).toContain("relecture_humaine_obligatoire");
+  });
+});
+
+// ─── Publication automatique du BLOG (C44 lot 2, décision R7) ─────────────────────────────────
+
+describe("content-publish-worker — publication automatique du blog (R7)", () => {
+  const ENV_BLOG: Record<string, string> = {
+    CONTENT_GEN_FACTCHECK_CLAUDE: "true",
+    CONTENT_GEN_BLOG_CLAUDE: "true",
+    CONTENT_GEN_CLAUDE_TYPES: "blog_from_title",
+  };
+  const CLES = [
+    ...Object.keys(ENV_BLOG),
+    "CONTENT_PORTE_QUALITE",
+    "CONTENT_PLAN_365_PUBLICATION_AUTO",
+  ];
+  const publiable = {
+    verdict: "publiable",
+    note: 100,
+    seuilsFiges: { seuilBloque: 70, seuilPublication: 85 },
+    motifs: [],
+    criteres: [{ id: "B01", statut: "ok" }],
+  };
+  const aCorriger = (id: string, statut = "echec") => ({
+    action: "retenir",
+    code: `porte_a_corriger:${id}`,
+    raison: "r",
+    verdict: {
+      ...publiable,
+      verdict: "a_corriger",
+      motifs: [{ id, statut }],
+      criteres: [{ id, statut }],
+    },
+  });
+  const codes = () =>
+    cgUpdateMock.mock.calls.map(
+      (c) => (c[0] as { data: { errorMessage?: string } }).data.errorMessage,
+    );
+  function blog(opts: { type?: string; marqueur?: boolean; plan?: boolean } = {}) {
+    const r = review(null);
+    r.job.contentType = opts.type ?? "blog_from_title";
+    r.job.inputPayload = (
+      opts.plan ? { title: "Titre", plan365: { id: "E01", n: 1 } } : { title: "Titre" }
+    ) as never;
+    r.job.outputJsonRaw = {
+      title: "Titre",
+      slug: "titre",
+      body: "x",
+      bodyHtml: "<p>Le coût moyen est de 40 % en 2025.</p>",
+      ...(opts.marqueur === false ? {} : { factCheckClaudePasse: true }),
+    } as never;
+    return r;
+  }
+  async function lancer(issuePorte: unknown) {
+    vi.resetModules();
+    vi.doMock("@/server/content-gen/porte-qualite-point-final-io", () => ({
+      appliquerPointFinalPorte: vi.fn().mockResolvedValue(issuePorte),
+    }));
+    await (await getProcessor())(JOB).catch(() => undefined);
+  }
+  function policies(valeur: unknown) {
+    readConfigMock.mockImplementation(async (k: string, def: unknown) =>
+      k === "policies" ? valeur : def,
+    );
+  }
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-02T09:00:00.000Z"));
+    reviewFindMock.mockReset();
+    cgUpdateMock.mockClear();
+    rqUpdateMock.mockClear();
+    readConfigMock.mockReset();
+    readConfigMock.mockImplementation(async (_k: string, def: unknown) => def);
+    etatLecture.impossible = false;
+    redisIncrMock.mockResolvedValue(1);
+    process.env.MAX_PUBLISH_PER_DAY = "30";
+    planAllumeMock.mockReset();
+    planAllumeMock.mockResolvedValue(true);
+    Object.assign(process.env, ENV_BLOG);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.doUnmock("@/server/content-gen/porte-qualite-point-final-io");
+    for (const k of CLES) delete process.env[k];
+  });
+
+  it("interrupteur absent (allumé), preuve des faits : aucune garde de relecture ne retient", async () => {
+    reviewFindMock.mockResolvedValue(blog());
+    await lancer({ action: "publier", verdict: publiable });
+    for (const refus of ["relecture_humaine_obligatoire", "relecture_humaine_plan_365"]) {
+      expect(codes()).not.toContain(refus);
+    }
+  });
+
+  it("sortie marquée chaine.relectureObligatoire (fond non corrigé) : blog retenu malgré preuve des faits", async () => {
+    const r = blog();
+    (r.job.outputJsonRaw as Record<string, unknown>).chaine = { relectureObligatoire: true };
+    reviewFindMock.mockResolvedValue(r);
+    await lancer({ action: "publier", verdict: publiable });
+    expect(codes()).toContain("relecture_humaine_obligatoire");
+  });
+
+  it("interrupteur coupé dans la console : relecture obligatoire comme avant", async () => {
+    policies({ publicationAutoBlog: false });
+    reviewFindMock.mockResolvedValue(blog());
+    await lancer({ action: "publier", verdict: publiable });
+    expect(codes()).toContain("relecture_humaine_obligatoire");
+  });
+
+  it('interrupteur : erreur de lecture, "false" en chaîne, null, 0 = ÉTEINT (échec fermé)', async () => {
+    etatLecture.impossible = true;
+    reviewFindMock.mockResolvedValue(blog());
+    await lancer({ action: "publier", verdict: publiable });
+    expect(codes()).toContain("relecture_humaine_obligatoire");
+    etatLecture.impossible = false;
+    for (const v of ["false", null, 0]) {
+      cgUpdateMock.mockClear();
+      policies({ publicationAutoBlog: v });
+      await lancer({ action: "publier", verdict: publiable });
+      expect(codes(), `${String(v)}`).toContain("relecture_humaine_obligatoire");
+    }
+  });
+
+  it("un type qui n'est pas du blog garde la relecture obligatoire", async () => {
+    reviewFindMock.mockResolvedValue(blog({ type: "comparison" }));
+    await lancer({ action: "publier", verdict: publiable });
+    expect(codes()).toContain("relecture_humaine_obligatoire");
+  });
+
+  it("sans preuve des faits (pas de marqueur) : porte à corriger B07 → retenu, jamais publié", async () => {
+    reviewFindMock.mockResolvedValue(blog({ marqueur: false }));
+    await lancer(aCorriger("B07"));
+    expect(codes()).not.toContain(undefined);
+    expect(codes().length).toBeGreaterThan(0);
+    expect(rqUpdateMock).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ status: "pending" }) }),
+    );
+  });
+
+  it("sans preuve des faits, même un défaut de FORME seul (B05) : retenu", async () => {
+    reviewFindMock.mockResolvedValue(blog({ marqueur: false }));
+    await lancer(aCorriger("B05"));
+    expect(codes().length).toBeGreaterThan(0);
+    expect(codes()).not.toContain(undefined);
+  });
+
+  it("fact-check éteint pour ce type : porte B05 → retenu", async () => {
+    process.env.CONTENT_GEN_FACTCHECK_CLAUDE = "false";
+    reviewFindMock.mockResolvedValue(blog());
+    await lancer(aCorriger("B05"));
+    expect(codes().length).toBeGreaterThan(0);
+  });
+
+  it("avec preuve des faits : défaut de FORME seul (B05) → pas retenu ; FOND (B01) → retenu", async () => {
+    reviewFindMock.mockResolvedValue(blog());
+    // C50 : le point final a déjà décidé ; un défaut de forme rend « publier » avec ses notes.
+    await lancer({
+      action: "publier",
+      notesForme: ["B05 : intention déjà prise"],
+      verdict: { ...publiable, verdict: "a_corriger", motifs: [{ id: "B05", statut: "echec" }] },
+    });
+    expect(codes()).not.toContain("porte_a_corriger:B05");
+    cgUpdateMock.mockClear();
+    await lancer({
+      action: "retenir",
+      code: "porte_bloque:B01",
+      raison: "r",
+      verdict: { ...publiable, verdict: "bloque", motifs: [{ id: "B01", statut: "echec" }] },
+    });
+    expect(codes()).toContain("porte_bloque:B01");
+  });
+
+  it("critères FOND de classe dure en échec (B02, B04, B09, B12, B14) → retenu", async () => {
+    reviewFindMock.mockResolvedValue(blog());
+    for (const id of ["B02", "B04", "B09", "B12", "B14"]) {
+      cgUpdateMock.mockClear();
+      await lancer(aCorriger(id));
+      expect(codes(), id).toContain(`porte_a_corriger:${id}`);
+    }
+  });
+
+  it("critère non évalué, même de forme (B06 source indisponible) → retenu", async () => {
+    reviewFindMock.mockResolvedValue(blog());
+    await lancer(aCorriger("B06", "non_evalue"));
+    expect(codes()).toContain("porte_a_corriger:B06");
+  });
+
+  it("article du plan 365 de type blog, plan éteint : retenu (l'arrêt du plan vaut toujours)", async () => {
+    planAllumeMock.mockResolvedValue(false);
+    reviewFindMock.mockResolvedValue(blog({ plan: true }));
+    await lancer({ action: "publier", verdict: publiable });
+    expect(codes()).toEqual(["plan365_auto_plan_eteint"]);
+  });
+
+  it("formule refusée de TON : avertissement ; promesse ou formule chiffrée : retenu", async () => {
+    const r = blog();
+    r.job.outputJsonRaw = {
+      ...(r.job.outputJsonRaw as object),
+      title: "Le patron et l'IA",
+      bodyHtml: "<p>Un texte simple.</p>",
+    } as never;
+    reviewFindMock.mockResolvedValue(r);
+    logStepMock.mockClear();
+    await lancer({ action: "publier", verdict: publiable });
+    // Formule de ton : avertissement au journal, la publication poursuit (la suite de la simulation de
+    // base s'arrête plus loin, sans lien avec la doctrine).
+    expect(
+      logStepMock.mock.calls.some((c) =>
+        String(c[2]).startsWith("Avertissement : formule refusée"),
+      ),
+    ).toBe(true);
+    for (const titre of ["L'IA vous sauve", "De 0 à 236 collaborateurs"]) {
+      cgUpdateMock.mockClear();
+      const r2 = blog();
+      r2.job.outputJsonRaw = {
+        ...(r2.job.outputJsonRaw as object),
+        title: titre,
+        bodyHtml: "<p>Un texte simple.</p>",
+      } as never;
+      reviewFindMock.mockResolvedValue(r2);
+      await lancer({ action: "publier", verdict: publiable });
+      expect(codes().length, titre).toBeGreaterThan(0);
+    }
   });
 });
 

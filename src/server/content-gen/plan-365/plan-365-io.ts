@@ -36,6 +36,7 @@ import {
 } from "./reglages-console";
 import {
   capaciteVoieApiPlan365,
+  fileRelectureMaxReglee,
   compterReportesVoieApiPlan365,
   noterJobReprisPlan365,
   placesPrisesHorsPlanAujourdhui,
@@ -46,6 +47,7 @@ import { enrichirPagesCitees } from "./pages-citees-io";
 import { suffixePage } from "../quality/garde-doublon-sujet";
 import { lireJoursDeplacesBase } from "./jours-deplaces-io";
 import type { SujetPlan365 } from "./types";
+import { leverBudget, signalerBudget } from "../alertes-budget";
 
 export async function prendreVerrouJourPlan365(
   jour: string,
@@ -287,7 +289,15 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
       return lireIdsConfig(l?.value);
     },
     budget: () => lireBudgetPlan365(),
+    // C33 — l'alerte ne décide jamais : le tick l'appelle sous .catch.
+    signalerBudget: (b) => signalerBudget(b).then(() => undefined),
+    leverBudget: async () => {
+      await leverBudget("jour_generateur");
+      await leverBudget("blog_mois");
+      await leverBudget("registre_depenses");
+    },
     capaciteVoieApi: () => capaciteVoieApiPlan365(),
+    fileRelectureMax: () => fileRelectureMaxReglee(),
     compterReportesVoieApi: compterReportesVoieApiPlan365,
     placesPrisesHorsPlanAujourdhui: (debutJour) => placesPrisesHorsPlanAujourdhui(debutJour),
     enregistrerIssue: enregistrerDerniereIssuePlan365,

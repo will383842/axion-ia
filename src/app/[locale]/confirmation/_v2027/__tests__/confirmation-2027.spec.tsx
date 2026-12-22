@@ -93,6 +93,8 @@ describe("confirmation v2027", () => {
   });
   it("la sous-route /confirmation/newsletter n'est pas touchée", () => {
     const n = readFileSync(resolve(DOSSIER, "../newsletter/page.tsx"), "utf8");
-    expect(n).not.toContain("_v2027");
+    // La sous-route a sa PROPRE version v2027 (`./_v2027`, lot B2) : elle ne doit pas toucher celle de /confirmation.
+    expect(n).not.toContain("confirmation/_v2027");
+    expect(n).not.toContain("../_v2027");
   });
 });

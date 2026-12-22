@@ -188,14 +188,14 @@ export async function CorpsObservatoire2027({
             <p className="cx-n">{t("results.basedOn", { count: total })}</p>
           </>
         ) : (
-          <p className="cx-appui">{t("results.pending")}</p>
+          <p className="cx-st">{t("results.pending")}</p>
         )}
       </Section>
 
       {seg ? (
         <Section id="segments" etiquette="t-seg">
           <Titre niveau={2} texte={{ avant: "Résultats par ", accent: "segment" }} id="t-seg" />
-          <p className="cx-appui">
+          <p className="cx-st">
             Indice de maturité de 0 à 100 : plus la barre est longue, plus les répondants du segment
             sont avancés.
           </p>
@@ -236,7 +236,16 @@ export async function CorpsObservatoire2027({
                 Par région
               </h3>
               <p className="cx-n">{`n = ${effectif(seg["region"]).toLocaleString("fr-FR")} réponses`}</p>
-              <p className="cx-appui">Une part par région, avec le nombre de réponses.</p>
+              <img
+                className="cx-carte"
+                src="/refonte/pages/accueil/visuels/carte-france-fond.svg"
+                alt=""
+                width="260"
+                height="316"
+                loading="lazy"
+                decoding="async"
+              />
+              <p className="cx-st">Une part par région, avec le nombre de réponses.</p>
               <Barres lignes={barresSeg(seg["region"], regionLabel, 99)} />
             </article>
           </div>
@@ -247,7 +256,7 @@ export async function CorpsObservatoire2027({
       {d.historique.length >= 2 ? (
         <Section fond="sable" id="evolution" etiquette="t-ev">
           <Titre niveau={2} texte={{ avant: "Ce qui ", accent: "évolue" }} id="t-ev" />
-          <p className="cx-appui">
+          <p className="cx-st">
             Collecte continue depuis le{" "}
             <time dateTime={STUDY_PERIOD_START}>{dateLisible(STUDY_PERIOD_START)}</time> : chaque
             relevé est daté.
@@ -357,7 +366,7 @@ export async function CorpsObservatoire2027({
             </div>
           </>
         ) : (
-          <p className="cx-appui">{t("results.pending")}</p>
+          <p className="cx-st">{t("results.pending")}</p>
         )}
       </Section>
 
@@ -388,13 +397,15 @@ export async function CorpsObservatoire2027({
       </Section>
 
       <Section id="faq" etiquette="t-faq">
-        <Titre
-          niveau={2}
-          texte={{ avant: "Questions sur l’", accent: "Observatoire" }}
-          id="t-faq"
-          large
-        />
-        <Faq id="faq-observatoire" questions={FAQ_OBSERVATOIRE_2027} />
+        <div className="cx-faq-g">
+          <Titre
+            niveau={2}
+            texte={{ avant: "Questions sur l’", accent: "Observatoire" }}
+            id="t-faq"
+            large
+          />
+          <Faq id="faq-observatoire" questions={FAQ_OBSERVATOIRE_2027} premiereOuverte />
+        </div>
       </Section>
 
       <AppelFinal2027

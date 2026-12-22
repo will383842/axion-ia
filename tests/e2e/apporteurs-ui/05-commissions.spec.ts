@@ -40,6 +40,9 @@ async function carte(page: Page, denomination: string) {
   return c;
 }
 
+/** IBAN fictif posé par défaut par `outillage/monde.ts` pour un apporteur d'essai. */
+const IBAN_ESSAI = "FR7630006000011234567890189";
+
 let ap: ApporteurMonde;
 let formation: Commande;
 
@@ -271,6 +274,10 @@ test.describe.serial("@apporteur parcours 5 — commissions", () => {
     const numero = avant[0]!.autofactureNumero!;
     await page.goto(consoleCommissions("due"), { waitUntil: "domcontentloaded" });
     const virement = page.locator("li", { hasText: numero }).first();
+    // Garde-fou du produit (à garder) : la console exige les 4 derniers caractères de l'IBAN lus sur le RIB.
+    // L'IBAN d'essai est celui que `monde.ts` pose par défaut (FR76 3000 6000 0112 3456 7890 189).
+    const fin4 = virement.getByLabel(/Quatre derniers caractères de l'IBAN/);
+    if ((await fin4.count()) > 0) await fin4.fill(IBAN_ESSAI.slice(-4));
     await virement.getByLabel(/Virement de .* fait/).check();
     await virement.getByRole("button", { name: "Virement fait" }).click();
     await expect

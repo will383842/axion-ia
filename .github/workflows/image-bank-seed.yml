@@ -30,11 +30,11 @@ on:
         type: choice
         options: ["false", "true"]
       portee:
-        description: "Portée : toutes (133 + lot) | nouvelles-seulement (les 8 nouvelles, création seule, sans enrichissement ni nettoyage disque)"
+        description: "Portée : toutes (133 + fiches des lots) | nouvelles-seulement (fiches des lots seulement, création seule, sans enrichissement ni nettoyage disque) | maj-textes-lots (met à jour les SEULS textes des 68 fiches des 4 lots déjà en base ; rien créé ; « Dry run » = à blanc, compte sans écrire)"
         required: false
         default: "toutes"
         type: choice
-        options: ["toutes", "nouvelles-seulement"]
+        options: ["toutes", "nouvelles-seulement", "maj-textes-lots"]
 
   workflow_run:
     workflows: ["Build & Deploy · GHCR + Coolify (axion-ia.com)"]
@@ -147,7 +147,7 @@ jobs:
       # ── Disk cleanup ─────────────────────────────────────────────────────────
 
       - name: Libérer espace disque Hetzner
-        if: inputs.portee != 'nouvelles-seulement'
+        if: inputs.portee != 'nouvelles-seulement' && inputs.portee != 'maj-textes-lots'
         run: |
           ssh -o BatchMode=yes root@178.105.55.15 bash <<'ENDSSH'
             echo "=== Disk avant ===" && df -h / | tail -1
@@ -208,7 +208,7 @@ jobs:
       # On poll jusqu'à ce que la DB réponde avant de seeder.
 
       - name: Attendre que la DB soit prête
-        if: inputs.dry_run != 'true'
+        if: inputs.dry_run != 'true' || inputs.portee == 'maj-textes-lots'
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
         run: |
@@ -234,7 +234,7 @@ jobs:
       # Zéro npm install, zéro tsx. Fiable sur disque plein.
 
       - name: Copier seed-images.cjs → container
-        if: inputs.dry_run != 'true'
+        if: inputs.dry_run != 'true' || inputs.portee == 'maj-textes-lots'
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
         run: |
@@ -251,19 +251,74 @@ jobs:
             root@178.105.55.15:/tmp/fiches-williams-8.json
           ssh -o BatchMode=yes root@178.105.55.15 \
             "docker cp /tmp/fiches-williams-8.json '$CONTAINER':/tmp/fiches-williams-8.json"
-          echo "✓ seed-images.cjs + fiches-williams-8.json copiés"
+          # Lots supplémentaires : même principe que williams (scp puis docker cp),
+          # sous les noms que lit seed-images.cjs (LOTS_SUPPLEMENTAIRES), à côté du script.
+          # Un lot absent du dépôt est ignoré par le script.
+          NB_LOTS=0
+          for LOT in banque-2026-12:fiches-banque-2026-12 banque-transfo-2026-12:fiches-transfo-2026-12 banque-archi-2026-12:fiches-archi-2026-12 banque-services-2026-12:fiches-services-2026-12; do
+            DOSSIER="${LOT%%:*}"
+            NOM="${LOT##*:}"
+            if [ -f "docs/image-bank/$DOSSIER/fiches.json" ]; then
+              scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+                "docs/image-bank/$DOSSIER/fiches.json" \
+                "root@178.105.55.15:/tmp/$NOM.json"
+              ssh -o BatchMode=yes root@178.105.55.15 \
+                "docker cp /tmp/$NOM.json '$CONTAINER':/tmp/$NOM.json"
+              echo "✓ $NOM.json copié"
+              NB_LOTS=$((NB_LOTS + 1))
+            fi
+          done
+          echo "✓ seed-images.cjs + fiches-williams-8.json + $NB_LOTS lot(s) de fiches copiés"
+          # Portée « maj-textes-lots » : la liste des images CACHÉES (src/ n'est pas dans l'image),
+          # lue par le script à côté de lui. Absente = le script refuse tout.
+          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+            src/content/galerie/images-masquees.ts \
+            root@178.105.55.15:/tmp/images-masquees.ts
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker cp /tmp/images-masquees.ts '$CONTAINER':/tmp/images-masquees.ts"
+          echo "✓ images-masquees.ts copié"
 
-      - name: Exécuter seed (133 ImageAssets, ou les 8 nouvelles seules)
-        if: inputs.dry_run != 'true'
+      # « maj-textes-lots » en écriture réelle : les valeurs d'AVANT sont écrites dans un
+      # fichier JSON, sorti du conteneur et publié en artefact AVANT toute écriture en base.
+      # Si cette étape échoue, l'étape d'écriture ne part pas.
+      - name: Sauvegarde des valeurs d'avant (maj-textes-lots)
+        if: inputs.portee == 'maj-textes-lots' && inputs.dry_run != 'true'
+        env:
+          CONTAINER: ${{ steps.container.outputs.name }}
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker exec '$CONTAINER' sh -c \
+            'node /tmp/seed-images.cjs --portee=maj-textes-lots --sauvegarde-seule 2>&1'" 2>&1
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker cp '$CONTAINER':/tmp/sauvegarde-maj-textes-lots.json /tmp/sauvegarde-maj-textes-lots.json"
+          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+            root@178.105.55.15:/tmp/sauvegarde-maj-textes-lots.json \
+            sauvegarde-maj-textes-lots.json
+          echo "✓ valeurs d'avant sauvegardées"
+
+      - name: Publier la sauvegarde (artefact)
+        if: inputs.portee == 'maj-textes-lots' && inputs.dry_run != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: sauvegarde-maj-textes-lots
+          path: sauvegarde-maj-textes-lots.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Exécuter seed (133 ImageAssets + lots, les lots seuls, ou leurs textes seuls)
+        if: inputs.dry_run != 'true' || inputs.portee == 'maj-textes-lots'
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
           PORTEE: ${{ inputs.portee || 'toutes' }}
+          # « maj-textes-lots » + Dry run : le script compte et n'écrit rien (--a-blanc).
+          A_BLANC: ${{ inputs.dry_run == 'true' && '--a-blanc' || '' }}
         run: |
           set -euo pipefail
           echo "── Seed 133 ImageAssets (upsert idempotent, node pur) ──"
           ssh -o BatchMode=yes root@178.105.55.15 \
             "docker exec '$CONTAINER' sh -c \
-            'node /tmp/seed-images.cjs --portee=$PORTEE 2>&1'" 2>&1
+            'node /tmp/seed-images.cjs --portee=$PORTEE $A_BLANC 2>&1'" 2>&1
           echo "── Seed terminé ──"
 
       # ── Step 2 : Enrich (node CJS pur — pas de tsx) ───────────────────────────
@@ -273,7 +328,7 @@ jobs:
       # Zéro npm install → disque pas touché → fiable à chaque run.
 
       - name: Copier enrich-images.cjs → container
-        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true' && inputs.portee != 'nouvelles-seulement'
+        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true' && inputs.portee != 'nouvelles-seulement' && inputs.portee != 'maj-textes-lots'
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
         run: |
@@ -291,7 +346,7 @@ jobs:
           echo "✓ enrich-images.cjs et ses règles copiés dans /tmp du container"
 
       - name: Enrichissement SEO/AEO/GEO via Claude Vision (FR)
-        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true' && inputs.portee != 'nouvelles-seulement'
+        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true' && inputs.portee != 'nouvelles-seulement' && inputs.portee != 'maj-textes-lots'
         timeout-minutes: 45
         env:
           CONTAINER: ${{ steps.container.outputs.name }}

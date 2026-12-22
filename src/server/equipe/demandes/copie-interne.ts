@@ -120,7 +120,7 @@ export async function envoyerCopieInterne(
       `Collaborateur : ${nom || "non lisible"} (${args.slug})`,
       champ("Ville du collaborateur", villeCollab),
       args.quiAppelle ? args.quiAppelle : null,
-      `apporteurId : ${args.apporteurId}`,
+      `Identifiant de l'apporteur : ${args.apporteurId}`,
       `Message :\n${args.message}`,
     ].filter((l): l is string => l !== null);
     const r = await enqueueEmail(

@@ -27,7 +27,7 @@ export const TEXTES_PAGE = {
   lieuAide: "Sans adresse ni numéro de rue.",
   villeCase: "Afficher ma ville sur la page (sinon, seul mon département apparaît)",
   intitule: "Une ligne pour vous présenter",
-  intituleAide: "Par exemple : « Je présente Axion IA aux dirigeants de PME ».",
+  intituleAide: "Par exemple : « Je présente Axion-IA.com aux dirigeants de PME ».",
   presentation: "Parlez-nous de vous",
   presentationAide: "Quelques lignes simples : votre parcours, ce qui vous plaît dans ce rôle.",
   apport: "Ce que vous apportez aux dirigeants",

@@ -23,11 +23,16 @@ import {
   REGLES_MARQUE_PROMPT,
   appelerRole,
   encadrerDonnees,
-  lireJson,
+  diagnosticDe,
+  lireJsonAvecUneCorrection,
+  listeFermee,
+  normaliserSection,
+  tronquerProprement,
   type AppelModele,
   type CompteurCout,
   type Correction,
 } from "./commun";
+import { schemaJsonDe } from "./schema-json";
 import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
 import { decouperSections } from "./redacteur";
 import { mesurerEquilibre } from "./equilibre-sections";
@@ -78,7 +83,7 @@ export type ResultatExpert =
       /** Vrai quand q7 basse est la SEULE cause de la demande de réécriture. */
       readonly q7Seule?: boolean;
     }
-  | { readonly verdict: "illisible"; readonly raison: string };
+  | { readonly verdict: "illisible"; readonly raison: string; readonly diagnostic?: string };
 
 /** Libellé du lecteur critique selon le public visé. */
 const LIBELLE_LECTEUR: Readonly<Record<ProfilBesoin, string>> = {
@@ -89,10 +94,30 @@ const LIBELLE_LECTEUR: Readonly<Record<ProfilBesoin, string>> = {
   public: "responsable d'une administration ou d'un service de l'État",
 };
 
+export const VERDICTS_EXPERT = ["ok", "reecrire", "abandonner"] as const;
+export const SECTIONS_SPECIALES = ["directAnswer", "faq", "global"] as const;
+
 const note = z.number().int().min(1).max(5);
+const tronque300 = z.preprocess(
+  (v) => (typeof v === "string" ? tronquerProprement(v, 300) : v),
+  z.string(),
+);
+/** Plafond de sortie de l'appel du rôle, repris tel quel par son éventuelle correction JSON. */
+const MAX_TOKENS_EXPERT = 3000;
+
 const sortieSchema = z
   .object({
-    verdict: z.enum(["ok", "reecrire", "abandonner"]),
+    verdict: listeFermee(VERDICTS_EXPERT, {
+      approuve: "ok",
+      valide: "ok",
+      accepte: "ok",
+      reecriture: "reecrire",
+      "a reecrire": "reecrire",
+      corriger: "reecrire",
+      "a corriger": "reecrire",
+      abandon: "abandonner",
+      abandonne: "abandonner",
+    }),
     notes: z
       .object({ q1: note, q2: note, q3: note, q4: note, q5: note, q6: note, q7: note.optional() })
       .strict(),
@@ -100,14 +125,18 @@ const sortieSchema = z
       .array(
         z
           .object({
-            section: z.union([
-              z.number().int().min(0),
-              z.literal("directAnswer"),
-              z.literal("faq"),
-              z.literal("global"),
-            ]),
-            probleme: z.string().trim().min(1).max(300),
-            attendu: z.string().trim().min(1).max(300),
+            section: z.preprocess(
+              (v) => normaliserSection(v, SECTIONS_SPECIALES),
+              z.union([
+                z.number().int().min(0),
+                z.literal("directAnswer"),
+                z.literal("faq"),
+                z.literal("global"),
+              ]),
+            ) as z.ZodType<number | (typeof SECTIONS_SPECIALES)[number]>,
+            // Forme seulement : un texte de plus de 300 caractères est tronqué proprement, pas refusé.
+            probleme: tronque300.pipe(z.string().min(1).max(300)),
+            attendu: tronque300.pipe(z.string().min(1).max(300)),
           })
           .strict(),
       )
@@ -142,13 +171,17 @@ const sansBalises = (h: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-const SYSTEM = [
+export const SYSTEM_EXPERT = [
   "Tu es un décideur du secteur indiqué, au profil du lecteur indiqué (dirigeant de TPE, de PME ou d'ETI, direction d'un grand groupe, responsable d'une administration ou d'un service de l'État), exigeant et sans indulgence. Tu lis un article qu'on te soumet. Tu ne connais pas le raisonnement de son auteur : tu juges le texte seul.",
   "Note de 1 à 5 chaque question : q1 apprends-tu quelque chose que tu ne savais pas ? q2 sais-tu quoi décider ou quoi demander cette semaine ? (Axion-IA.com s'occupe de la mise en place : un texte qui suggère de la faire seul est mauvais) q3 tout ordre de grandeur cité est-il crédible et sourcé ? (jamais un résultat chiffré attribué à Axion-IA.com) q4 un conseiller sensé dirait-il la même chose ? q5 y a-t-il du remplissage ? (5 = aucun) q6 que manque-t-il pour décider ? (5 = rien).",
   "Verdict : ok, reecrire (corrections localisées : section = index du H2 en partant de 0, ou directAnswer, faq, global ; probleme ; attendu) ou abandonner (texte irrécupérable). Une note inférieure à 3 sur q1 ou q3 refuse l'article.",
   "Règles de marque à faire respecter :\n- " + REGLES_MARQUE_PROMPT,
+  `Valeurs admises (copie-les exactement) : verdict = ${VERDICTS_EXPERT.join(", ")} ; section = un index de H2 (entier à partir de 0) ou ${SECTIONS_SPECIALES.join(", ")}.`,
   CONSIGNE_DONNEES,
-  'Réponds uniquement par un objet JSON : {"verdict":"...","notes":{"q1":n,...,"q6":n},"corrections":[...]}.',
+  "Chaque correction : section, probleme (300 caractères au plus), attendu (300 caractères au plus) ; au plus " +
+    MAX_CORRECTIONS +
+    " corrections ; notes = entiers de 1 à 5.",
+  'Réponds uniquement par un objet JSON : {"verdict":"...","notes":{"q1":n,...,"q6":n},"corrections":[...]}. Exemple : {"verdict":"reecrire","notes":{"q1":4,"q2":3,"q3":4,"q4":4,"q5":3,"q6":3},"corrections":[{"section":2,"probleme":"Chiffre sans source.","attendu":"Citer la source ou retirer le chiffre."}]}.',
 ].join("\n\n");
 
 function userExpert(e: EntreeExpert, mesures: ReadonlyArray<Correction>): string {
@@ -174,12 +207,30 @@ export async function critiquerArticle(
   const mesures = mesurerEquilibre(e.bodyHtml, e.types, e.gabarit);
   const conviction = e.consignes?.conviction === true;
   const reponse = await appelerRole(appel, compteur, "expert", {
-    system: avecConsignes(conviction ? `${SYSTEM}\n\n${CONSIGNE_Q7}` : SYSTEM, e.consignes),
+    system: avecConsignes(
+      conviction ? `${SYSTEM_EXPERT}\n\n${CONSIGNE_Q7}` : SYSTEM_EXPERT,
+      e.consignes,
+    ),
     user: userExpert(e, mesures),
-    maxTokens: 3000,
+    maxTokens: MAX_TOKENS_EXPERT,
+    schemaJson: schemaJsonDe(sortieSchema),
   });
-  const lu = lireJson(reponse.texte, sortieSchema);
-  if (!lu.ok) return { verdict: "illisible", raison: `Critique illisible (${lu.raison})` };
+  const lu = await lireJsonAvecUneCorrection(
+    appel,
+    compteur,
+    "expert",
+    reponse,
+    sortieSchema,
+    MAX_TOKENS_EXPERT,
+    // La correction JSON ne change jamais le verdict de l'expert (ok / réécrire / abandonner).
+    { champsIntangibles: ["verdict"], tableauxIntacts: ["corrections"] },
+  );
+  if (!lu.ok)
+    return {
+      verdict: "illisible",
+      raison: `Critique illisible (${lu.raison})`,
+      ...diagnosticDe(lu),
+    };
 
   const { q7: q7Brute, ...notesBase } = lu.valeur.notes;
   // q7 ignorée sans conviction ; absente = 3 (jamais de refus pour une note non demandée).
@@ -200,7 +251,6 @@ export async function critiquerArticle(
     (q) => (notes[q] ?? NOTE_Q7_DEFAUT) < NOTE_MIN_REFUS,
   );
   const refusDur = (["q1", "q3"] as const).filter((q) => notes[q] < NOTE_MIN_REFUS);
-  let forceCode: CodeRefusExpert | null = null;
   if (FAIRE_SEUL.test(texte)) {
     const idx = decouperSections(e.bodyHtml).sections.findIndex((s) =>
       FAIRE_SEUL.test(sansBalises(s)),
@@ -210,20 +260,18 @@ export async function critiquerArticle(
       probleme: "conseil_faire_seul",
       attendu: `Ne jamais suggérer de faire seul : Axion-IA.com s'occupe de la mise en place (premier pas : ${PREMIER_CONTACT})`,
     });
-    forceCode = "non_actionnable";
   }
 
   let verdict = lu.valeur.verdict;
-  if (verdict === "ok" && (refusDur.length > 0 || corrections.length > 0 || forceCode || q7Basse))
+  if (verdict === "ok" && (refusDur.length > 0 || corrections.length > 0 || q7Basse))
     verdict = "reecrire";
   // q7 basse seule : on réécrit, on n'abandonne jamais l'article pour elle.
-  if (verdict === "abandonner" && q7Basse && faibles.length === 1 && forceCode === null)
-    verdict = "reecrire";
+  if (verdict === "abandonner" && q7Basse && faibles.length === 1) verdict = "reecrire";
   if (verdict === "ok") {
     return { verdict: "ok", notes, corrections: [], codeRefus: null };
   }
 
-  const q7Seule = q7Basse && faibles.length === 1 && forceCode === null && corrections.length === 0;
+  const q7Seule = q7Basse && faibles.length === 1 && corrections.length === 0;
   if (corrections.length === 0) {
     const q = refusDur[0] ?? faibles[0] ?? "q1";
     // q7 seule : correction RÉÉCRIVABLE (la section "global" ferait Abandon("autre") côté orchestrateur).
@@ -252,7 +300,7 @@ export async function critiquerArticle(
   faibles = faibles.length ? faibles : refusDur;
   const plusFaible =
     faibles.sort((a, b) => (notes[a] ?? NOTE_Q7_DEFAUT) - (notes[b] ?? NOTE_Q7_DEFAUT))[0] ?? "q1";
-  const codeRefus = forceCode ?? CODE_PAR_QUESTION[plusFaible];
+  const codeRefus = CODE_PAR_QUESTION[plusFaible];
   return {
     verdict,
     notes,
@@ -261,3 +309,6 @@ export async function critiquerArticle(
     ...(q7Seule ? { q7Seule: true } : {}),
   };
 }
+
+/** Schéma de lecture de la sortie du rôle (exporté pour les tests de valeurs admises). */
+export { sortieSchema as schemaSortieExpert };

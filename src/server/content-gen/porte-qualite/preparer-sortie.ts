@@ -12,7 +12,6 @@ import { contexteDuBrouillon } from "../queue/contexte-brouillon";
 import { linkPhraseOutsideAnchors } from "../links/anchor-safe-link";
 import type { ApportMarque, TypeApport } from "./apports";
 import { verifierApport } from "./criteres/apport";
-import { META_MAX, META_MIN } from "./criteres/habillage";
 import { cheminInterne, compterMots, liens, nettoyer, texteDe, titres } from "./html";
 import { REGLAGES_PAR_DEFAUT } from "./reglages";
 
@@ -191,9 +190,13 @@ export function bornerReponseDirecte(reponse: string): string {
 
 /**
  * Méta-description trop longue : ramenée à la dernière coupe PROPRE qui tient dans les bornes de B11
- * (fin de phrase, sinon virgule suivie d'un mot de liaison). Aucune coupe propre : texte inchangé, la
- * porte le retient comme avant.
+ * (fin de phrase, sinon virgule suivie d'un mot de liaison). Aucune coupe propre : fin de mot + « … » (jamais plus de 160), la
+ * porte accepte la fin « … ».
  */
+/** Bornes de la coupe propre (alignées sur la porte : 110 à 160, plafond de la colonne VARCHAR(160)). */
+const META_MIN = 110;
+const META_MAX = 160;
+
 export function bornerMetaDescription(meta: string): string {
   const entier = meta.trim();
   if (entier.length <= META_MAX) return meta;
@@ -206,5 +209,11 @@ export function bornerMetaDescription(meta: string): string {
   ]
     .map((m) => `${entier.slice(0, m.index).trimEnd()}.`)
     .filter(tient);
-  return phrases.at(-1) ?? propositions.at(-1) ?? meta;
+  const propre = phrases.at(-1) ?? propositions.at(-1);
+  if (propre) return propre;
+  // Aucune coupe propre : fin de mot + « … » (la colonne est un VARCHAR(160), jamais plus).
+  const tranche = entier.slice(0, META_MAX - 1);
+  const espace = tranche.lastIndexOf(" ");
+  const coupe = espace >= META_MIN ? tranche.slice(0, espace) : tranche;
+  return `${coupe.replace(/[\s.,;:!?…-]+$/u, "")}…`;
 }

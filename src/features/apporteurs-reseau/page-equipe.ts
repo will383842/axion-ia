@@ -32,6 +32,7 @@ import {
   schemaReponse,
 } from "@/lib/equipe/donnees";
 import { racineSlugPage, textesLibresContiennentFamille } from "@/lib/equipe/regles";
+import { prenomAvecMajuscule } from "./page-provisoire-regles";
 import {
   Abandon,
   PHOTO_QUESTIONNAIRE_MAX_OCTETS,
@@ -123,6 +124,11 @@ const SELECTION_EXISTANT = {
   /** Page provisoire en ligne : l'adresse est figée (D4), « Ma page » ne la recalcule plus. */
   provisoireEnLigneAt: true,
   afficherVille: true,
+  citySlug: true,
+  departmentCode: true,
+  locationLabel: true,
+  latitude: true,
+  longitude: true,
   erasureRequestedAt: true,
   withdrawnAt: true,
   photoConsentAt: true,
@@ -319,10 +325,25 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
         if (lien.count !== 1) throw new Abandon("indisponible");
       }
       if (!existant || !publiee) {
-        const { communeNom, departementAPreciser, ...lieu } = await resoudreLieu(t, v.commun.lieu);
+        const { communeNom, departementAPreciser, ...lieuSaisi } = await resoudreLieu(
+          t,
+          v.commun.lieu,
+        );
+        // E : commune ambiguë dans « Ma page » : tant que la fiche est une page générique en ligne, elle garde son
+        // ancien département (et son point) ; la saisie ambiguë n'efface rien (« département à préciser » reste signalé).
+        const gardeLeLieu = !!existant?.provisoireEnLigneAt && departementAPreciser === true;
+        const lieu = gardeLeLieu
+          ? {
+              citySlug: existant!.citySlug,
+              departmentCode: existant!.departmentCode,
+              locationLabel: existant!.locationLabel,
+              latitude: existant!.latitude,
+              longitude: existant!.longitude,
+            }
+          : lieuSaisi;
         const donnees = {
           status: statutApresEnvoi,
-          firstName: prenom.prenom,
+          firstName: prenomAvecMajuscule(prenom.prenom),
           jobTitle: v.commun.intitule,
           bioMd: v.commun.presentation,
           languages: v.commun.langues,

@@ -49,6 +49,7 @@ import { AUTOMATISATION_SLUGS_FR } from "@/content/automatisations";
 import { listGlossaryTermSlugs } from "@/content/glossary-extension";
 import { getAllStackToolSlugs } from "@/content/stack-ia-details";
 import { PRESS_RELEASES } from "@/content/press";
+import { SLUGS_RETIRES } from "@/lib/presse/communiques-retires";
 import {
   buildKnowledgeSitemapChunk,
   countKnowledgePublicEntries,
@@ -472,7 +473,9 @@ function enumFixtureContent(): EnumeratedRoute[] {
   add(`/fr/stack-ia/[slug]`, getAllStackToolSlugs(), "content:stack-ia");
 
   // Presse
-  const pressSlugs = (PRESS_RELEASES as ReadonlyArray<{ slug: string }>).map((r) => r.slug);
+  const pressSlugs = (PRESS_RELEASES as ReadonlyArray<{ slug: string }>)
+    .map((r) => r.slug)
+    .filter((slug) => !SLUGS_RETIRES.has(slug));
   add(`/fr/presse/[slug]`, pressSlugs, "content:press");
 
   return out;

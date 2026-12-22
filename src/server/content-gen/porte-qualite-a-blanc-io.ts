@@ -18,8 +18,17 @@ import {
 } from "@/server/content-gen/porte-qualite/observation";
 
 export type IssuePorteABlanc =
-  | { readonly retenue: false }
-  | { readonly retenue: true; readonly ids: ReadonlyArray<string>; readonly message: string };
+  | {
+      readonly retenue: false;
+      /** Défauts de forme notés (« À améliorer (non bloquant) : … ») : ne retiennent jamais. */
+      readonly notesForme?: ReadonlyArray<string>;
+    }
+  | {
+      /** Retenue = FOND seulement (décision unique, C50) : la forme ne retient jamais. */
+      readonly retenue: true;
+      readonly ids: ReadonlyArray<string>;
+      readonly message: string;
+    };
 
 const MESSAGE_INEXPLOITABLE =
   "Retenue par la porte qualité : sortie du générateur inexploitable (aucun corps lisible), aucune publication possible. Rien n'est approuvé.";
@@ -62,7 +71,7 @@ export async function porteABlancPourFiche(reviewId: string): Promise<IssuePorte
       typeof job.inputPayload === "object" && job.inputPayload !== null
         ? (job.inputPayload as Record<string, unknown>)
         : null;
-    const { echecs, inexploitable } = evaluerTexteABlanc({
+    const { echecs, inexploitable, notesForme } = evaluerTexteABlanc({
       contentType: job.contentType,
       sortie: sortie as Record<string, unknown>,
       entreeJob,
@@ -74,7 +83,9 @@ export async function porteABlancPourFiche(reviewId: string): Promise<IssuePorte
     if (inexploitable) {
       return { retenue: true, ids: ["SORTIE_INEXPLOITABLE"], message: MESSAGE_INEXPLOITABLE };
     }
-    if (echecs.length === 0) return OUVERT;
+    if (echecs.length === 0) {
+      return notesForme && notesForme.length > 0 ? { retenue: false, notesForme } : OUVERT;
+    }
     return {
       retenue: true,
       ids: echecs.map((e) => e.id),

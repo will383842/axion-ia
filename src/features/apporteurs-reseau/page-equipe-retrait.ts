@@ -35,6 +35,7 @@ import { jetonDeUrl, purgerVariantesDuJeton } from "@/server/equipe/photo-varian
 
 import { alerteInterne } from "./alerte-interne";
 import { retirerAccordProvisoire } from "./page-provisoire-accord";
+import { enregistrerRefus } from "./page-equipe-refus";
 import { dejaEnvoye } from "./commissions";
 import { viderBrouillon } from "./page-equipe-brouillon-vidage";
 import { DELAI_EFFACEMENT_FICHE_JOURS, momentRetraitPage } from "./page-equipe-regles";
@@ -169,13 +170,22 @@ export async function retirerPageEquipeDeLApporteur(
         signalerErreurReseau("page équipe d'un apporteur : brouillon", err);
       }
     }
-    // Page provisoire : l'accord facultatif tombe avec le retrait, tous motifs, même sans fiche (sinon le filet
-    // quotidien pourrait recréer une page retirée). Jamais bloquant.
+    // Page provisoire : l'accord éventuel tombe avec le retrait, tous motifs, même sans fiche ; sans accord, la fiche retirée
+    // (ou le refus ci-dessous) empêche le filet quotidien de recréer la page. Jamais bloquant.
     if (decision.retirer) {
       try {
         await retirerAccordProvisoire(apporteurId, maintenant);
       } catch (err) {
         signalerErreurReseau("page équipe d'un apporteur : accord provisoire", err);
+      }
+    }
+    // Sans accord enregistré et sans fiche, rien ne garderait la trace d'un retrait demandé par la personne : le
+    // filet quotidien créerait la page générique. Le retrait explicite devient donc un refus de page (réversible).
+    if (!m && decision.retirer && motif === "personne") {
+      try {
+        await enregistrerRefus(apporteurId, "espace");
+      } catch (err) {
+        signalerErreurReseau("page équipe d'un apporteur : refus après retrait", err);
       }
     }
     if (!m) return { etat: "aucune_fiche" };

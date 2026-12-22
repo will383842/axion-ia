@@ -39,6 +39,7 @@ import {
 } from "./CaseStudiesFilteredGrid";
 
 import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
 import { PORTEES } from "@/lib/reviews/portees";
 // ISR public — la page est purement statique côté serveur, le filtre joue
 // uniquement côté client (cf. CaseStudiesFilteredGrid). Cache CDN-friendly :
@@ -53,6 +54,12 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : nouveau hub derrière la clé « cas-concrets » (lue avec repli sur « ancienne »). Clé éteinte :
+  // la suite, inchangée, s'applique (pages éteintes par `CAS_CONCRETS_AFFICHES`).
+  if (locale === "fr" && casConcretsAllumes()) {
+    const { metaListe } = await import("./_v2027/meta");
+    return metaListe({ filtres: {}, page: 1, noms: [] });
+  }
   if (!CAS_CONCRETS_AFFICHES) return {};
   const meta = await buildProductMetadata({
     locale,
@@ -82,6 +89,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CaseStudiesListing({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  if (locale === "fr" && casConcretsAllumes()) {
+    setRequestLocale(locale);
+    const [{ donneesHub }, { HubCasConcrets }] = await Promise.all([
+      import("./_v2027/donnees"),
+      import("./_v2027/Hub"),
+    ]);
+    const donnees = donneesHub({}, 1);
+    if (!donnees) notFound();
+    return <HubCasConcrets {...donnees} />;
+  }
   if (!CAS_CONCRETS_AFFICHES) notFound();
   setRequestLocale(locale);
   const loc = locale as Locale;

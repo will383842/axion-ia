@@ -32,7 +32,11 @@ import {
   resumeDesChangementsAppel,
   texteLisibleAppel,
 } from "@/features/apporteurs-reseau/avenant-page/texte-option-appel";
-import { dateFrancaise, etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+import {
+  dateFrancaise,
+  dateHeureParis,
+  etatDeLaPage,
+} from "@/features/apporteurs-reseau/signature-regles";
 import { prisma } from "@/lib/prisma";
 
 import { ContratLisible } from "../ContratLisible";
@@ -67,10 +71,11 @@ const T_AVENANT_APPEL = {
     "C'est noté, et cela n'a aucune conséquence : votre contrat continue sans changement.",
   acceptePastille: "Avenant accepté",
   accepteTitre: "Vous avez accepté l'avenant",
-  accepteAttente: (jour: string) =>
-    `Accepté le ${jour}. Il prendra effet quand nous vous aurons envoyé l'e-mail de confirmation, avec sa copie.`,
-  accepteEnVigueur: (jour: string, notifie: string) =>
-    `Accepté le ${jour}. En vigueur depuis le ${notifie}, jour de l'e-mail de confirmation. Il s'applique aux demandes reçues après cet e-mail.`,
+  // `jour` vide : la date d'acceptation n'est pas en base, on ne la remplace par rien (ni tiret, ni date inventée).
+  accepteAttente: (jour: string | null) =>
+    `${jour ? `Accepté le ${jour}. ` : ""}Il prendra effet quand nous vous aurons envoyé l'e-mail de confirmation, avec sa copie.`,
+  accepteEnVigueur: (jour: string | null, notifie: string) =>
+    `${jour ? `Accepté le ${jour}. ` : ""}En vigueur depuis le ${notifie}, jour de l'e-mail de confirmation. Il s'applique aux demandes reçues après cet e-mail.`,
   finPastille: "Avenant terminé",
   finTitre: "Fin de l'avenant enregistrée",
   finLigne: (jour: string) =>
@@ -139,7 +144,7 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
   if (ligne.statut === "accepte") {
     const notifie =
       lireNotifieAt(ligne.preuve) ?? (await constaterNotificationAppel(ligne.id).catch(() => null));
-    const jour = ligne.accepteAt ? dateFrancaise(ligne.accepteAt) : "—";
+    const jour = ligne.accepteAt ? dateHeureParis(ligne.accepteAt) : null;
     return (
       <Coquille titre={titre}>
         <EcranEtat

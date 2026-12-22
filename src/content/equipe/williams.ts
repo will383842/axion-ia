@@ -159,7 +159,7 @@ export const WILLIAMS_LIENS_INTERNES: ReadonlyArray<LienFiche> = [
   { href: "/formations/secteurs", libelle: "Les formations par secteur" },
   { href: "/un-a-un", libelle: "Le coaching individuel" },
   { href: "/equipe", libelle: "L'équipe d'Axion-IA.com" },
-  { href: "/appel", libelle: "Réserver un Diagnostic IA" },
+  { href: "/appel", libelle: "Réserver un Audit IA" },
   { href: "/contact", libelle: "Écrire à Axion-IA.com" },
 ];
 
@@ -407,7 +407,7 @@ export const WILLIAMS_APPEL_FINAL = {
   titre: "Parlons de votre entreprise",
   texte:
     "Dès le premier échange, vous savez où votre entreprise perd du temps et de l'argent, et ce que l'équipe d'Axion-IA.com peut prendre en charge. Sans engagement, en visio ou par téléphone.",
-  bouton: "Réserver mon Diagnostic IA",
+  bouton: "Réserver mon Audit IA",
   boutonSecondaire: "Écrire à Axion-IA.com",
 } as const;
 

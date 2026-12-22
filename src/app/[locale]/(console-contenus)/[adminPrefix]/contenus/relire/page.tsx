@@ -25,7 +25,11 @@ import {
   lireFiltre,
   type FicheARelire,
 } from "@/features/console-contenus/relire/donnees";
-import { COOKIE_MESSAGE, lireMessage } from "@/features/console-contenus/relire/message";
+import {
+  COOKIE_MESSAGE,
+  lireMessage,
+  refusAfficheSousFiche,
+} from "@/features/console-contenus/relire/message";
 
 export const dynamic = "force-dynamic";
 
@@ -90,7 +94,9 @@ export default async function PageARelire({
         Lisez, corrigez si besoin, puis approuvez : l&apos;article est publié tout de suite.
       </p>
 
-      {message ? <BandeauMessage message={message} /> : null}
+      {message && !refusAfficheSousFiche(message, aRelire, bloquees) ? (
+        <BandeauMessage message={message} />
+      ) : null}
 
       <nav aria-label="Filtrer par famille" className="cc-filtres">
         {FILTRES.map((f) => (
@@ -117,6 +123,7 @@ export default async function PageARelire({
           seuil={seuil}
           maintenant={maintenant}
           peutEcrire={ecrit}
+          message={message}
         />
       </section>
 
@@ -126,6 +133,7 @@ export default async function PageARelire({
         seuil={seuil}
         maintenant={maintenant}
         peutEcrire={ecrit}
+        message={message}
       />
     </Cadre>
   );

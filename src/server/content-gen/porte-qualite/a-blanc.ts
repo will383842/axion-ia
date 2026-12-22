@@ -9,6 +9,7 @@
 
 import { extraireApports, lireApportsConserves } from "./apports";
 import { LIBELLES_CRITERES } from "./libelles";
+import { decider } from "./decision-unique";
 import { contenuDepuisSortie, contexteDepuisEnv } from "./observation";
 import { evaluerPorte } from "./porte";
 import {
@@ -82,7 +83,12 @@ export function evaluerTexteABlanc(entree: {
   readonly reglages: ReglagesPorte;
   readonly maintenant: Date;
   readonly env: Readonly<Record<string, string | undefined>>;
-}): { readonly echecs: EchecTexte[]; readonly inexploitable: boolean } {
+}): {
+  readonly echecs: EchecTexte[];
+  readonly inexploitable: boolean;
+  /** Défauts de forme notés (« À améliorer (non bloquant) : … ») : ne retiennent jamais. */
+  readonly notesForme?: ReadonlyArray<string>;
+} {
   const { jugee } = preparerSortiePourPorte(
     entree.contentType,
     entree.sortie,
@@ -92,14 +98,34 @@ export function evaluerTexteABlanc(entree: {
   const contenu = contenuDepuisSortie(entree.contentType, jugee, entree.maintenant);
   if (!contenu) return { echecs: [], inexploitable: true };
   const contexte = contexteDepuisEnv(entree.reglages, entree.maintenant, entree.env);
-  let echecs = echecsTexte(evaluerPorte(contenu, contexte));
+  const verdict = evaluerPorte(contenu, contexte);
   // Apport D : la donnée propre n'est pas connue à blanc, B07 n'est pas concluant ; le worker tranchera.
   const corps = typeof jugee.bodyHtml === "string" ? jugee.bodyHtml : "";
   const aUnD = [...lireApportsConserves(jugee.apportsMarques), ...extraireApports(corps)].some(
     (a) => a.type === "D",
   );
-  if (aUnD) echecs = echecs.filter((e) => e.id !== "B07");
-  return { echecs, inexploitable: false };
+  // Décision unique (C50) : la forme est notée, seul le fond retient. Jugée sur les seuls critères du
+  // texte (les autres demandent des sources réelles, absentes ici) ; le point final du worker rejoue tout,
+  // note comprise (ici la note n'est pas jugée : elle dépend de critères hors texte).
+  const motifs = verdict.motifs.filter(
+    (m) => (m.id === "REGLAGES" || CRITERES_TEXTE.has(m.id)) && !(aUnD && m.id === "B07"),
+  );
+  const d = decider(
+    {
+      ...verdict,
+      motifs,
+      criteres: verdict.criteres.filter((c) => c.id === "REGLAGES" || CRITERES_TEXTE.has(c.id)),
+      verdict: motifs.length === 0 ? "publiable" : verdict.verdict,
+      note: entree.reglages.seuilPublication,
+    },
+    contenu,
+    contexte,
+  );
+  const echecs: EchecTexte[] = d.motifsFond.map((m, i) => {
+    const id = d.criteresFond.find((c) => m.startsWith(`${c} : `)) ?? `F${i}`;
+    return { id, raison: m.startsWith(`${id} : `) ? m.slice(id.length + 3) : m };
+  });
+  return { echecs, inexploitable: false, notesForme: d.notesForme };
 }
 
 const LIMITE = 600;

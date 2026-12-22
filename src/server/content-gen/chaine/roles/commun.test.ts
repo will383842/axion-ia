@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { PREMIER_CONTACT } from "@/content/offre";
 import {
@@ -14,6 +14,9 @@ import {
   hrefInterdit,
   peutSeReecrire,
   lireJson,
+  lireJsonAvecUneCorrection,
+  formaterDiagnostic,
+  tronquerProprement,
   modeleAutorise,
   verifierReglesMarque,
   type AppelModele,
@@ -47,9 +50,9 @@ describe("modèles par rôle (conception § 6.1)", () => {
 });
 
 describe("plafonds de la conception (§ 4)", () => {
-  it("3 $ par contenu lancé et 2 réécritures au plus", () => {
+  it("3 $ par contenu lancé et 1 réécriture au plus", () => {
     expect(PLAFOND_COUT_CONTENU_USD).toBe(3);
-    expect(MAX_REECRITURES).toBe(2);
+    expect(MAX_REECRITURES).toBe(1);
   });
   it("chaque plafond de rôle reste sous le plafond du contenu", () => {
     for (const v of Object.values(PLAFOND_ROLE_USD)) expect(v).toBeLessThanOrEqual(3);
@@ -136,7 +139,14 @@ describe("lireJson", () => {
   it("refuse un JSON invalide ou hors schéma, sans lever", () => {
     expect(lireJson("pas du json", schema).ok).toBe(false);
     expect(lireJson('{"a":"x"}', schema).ok).toBe(false);
-    expect(lireJson('{"a":1,"b":2}', schema).ok).toBe(false);
+    expect(lireJson('{"a":1}x{', schema).ok).toBe(true);
+  });
+  it("retire une clé en trop (forme) et la note, sans refuser", () => {
+    expect(lireJson('{"a":1,"b":2}', schema)).toEqual({
+      ok: true,
+      valeur: { a: 1 },
+      formeCorrigee: ["b : clé en trop retirée"],
+    });
   });
 });
 
@@ -300,5 +310,47 @@ describe("règle de marque cta_multiple : un seul appel à l'action", () => {
     expect(
       verifierReglesMarque("Écrivez via la page contact ou la page contact, ou /contact /contact"),
     ).not.toContain("cta_multiple");
+  });
+});
+
+describe("C27quater : troncature propre, stop_reason", () => {
+  it("tronquerProprement : au mot entier, jamais au-delà du maximum, texte court inchangé", () => {
+    expect(tronquerProprement("  court  ", 50)).toBe("court");
+    const long = "mot ".repeat(200);
+    const t = tronquerProprement(long, 100);
+    expect(t.length).toBeLessThanOrEqual(100);
+    expect(t.endsWith("…")).toBe(true);
+    expect(t).not.toMatch(/mo…$/);
+    expect(tronquerProprement(`${"a".repeat(70)}. ${"b".repeat(60)}`, 100)).toBe(
+      `${"a".repeat(70)}.`,
+    );
+  });
+
+  it("le stop_reason entre au diagnostic ; max_tokens est signalé tronqué", async () => {
+    const appel = vi.fn<AppelModele>(async () => ({ texte: "{}", coutUsd: 0 }));
+    const r = await lireJsonAvecUneCorrection(
+      appel,
+      new CompteurCout(),
+      "redacteur",
+      { texte: '{"a": 1', coutUsd: 0, arret: "max_tokens" },
+      z.object({ a: z.number() }),
+      9000,
+    );
+    expect(r.ok).toBe(false);
+    expect(formaterDiagnostic(r.diagnostic!)).toContain("max_tokens (réponse TRONQUÉE");
+  });
+
+  it("C37b : un appel 2 déjà mis en forme et coupé par max_tokens ne relance pas la relance courte", async () => {
+    const appel = vi.fn<AppelModele>(async () => ({ texte: '{"a": 1}', coutUsd: 0 }));
+    const r = await lireJsonAvecUneCorrection(
+      appel,
+      new CompteurCout(),
+      "redacteur",
+      { texte: '{"a": 1', coutUsd: 0, arret: "max_tokens", dejaMisEnForme: true },
+      z.object({ a: z.number() }),
+      9000,
+    );
+    expect(r.ok).toBe(false);
+    expect(appel).not.toHaveBeenCalled();
   });
 });

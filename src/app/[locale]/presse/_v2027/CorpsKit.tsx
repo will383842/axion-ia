@@ -26,6 +26,9 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
+import { LiensFichesFondateur } from "@/components/equipe/PhotosFondateurIndexables";
+import { PhotosFondateur2027 } from "./PhotosFondateur";
+import { DocumentsKit } from "./SectionsPlus";
 import {
   ACTIONS_HERO_KIT,
   APPEL_FINAL_KIT,
@@ -69,7 +72,7 @@ function Fleche() {
   return <ArrowRight className="pr-chev" aria-hidden="true" focusable="false" />;
 }
 
-export function CorpsKitMedia2027() {
+export async function CorpsKitMedia2027() {
   return (
     <CadrePage2027 cle={CLE_PAGE}>
       <FeuillePage2027 cle={CLE_PAGE} />
@@ -213,6 +216,10 @@ export function CorpsKitMedia2027() {
         </div>
       </Section>
 
+      {/* 4 bis. Autres photos du fondateur */}
+      <PhotosFondateur2027 />
+      <LiensFichesFondateur />
+
       {/* 5. Textes à copier */}
       <Section id="textes" etiquette="t-txt">
         <Titre niveau={2} id="t-txt" texte={TITRE_TEXTES} />
@@ -255,6 +262,8 @@ export function CorpsKitMedia2027() {
           })}
         </div>
       </Section>
+
+      {await DocumentsKit()}
 
       {/* 6. Banque d'images et retour à la salle de presse */}
       <Section fond="sable" id="banque-images" etiquette="t-img">

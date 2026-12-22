@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LiensFichesFondateur } from "@/components/equipe/PhotosFondateurIndexables";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -38,6 +39,11 @@ import {
 // Couverture médias — retombées presse externes gérées depuis la console admin
 // (section masquée tant qu'il n'y a aucune entrée publiée).
 import { getPublishedMediaCoverage } from "@/server/press/media-coverage-queries";
+import {
+  MENTION_PHOTOS_PRESSE,
+  MENTION_PHOTOS_PRESSE_EN,
+  PHOTOS_PRESSE_FONDATEUR,
+} from "@/content/presse-photos-fondateur";
 import { PressImageCarousel } from "@/components/sections/PressImageCarousel";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import {
@@ -93,7 +99,8 @@ export default async function PressePage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   if (await pageNouvelle("presse", locale)) {
     const { CorpsPresse2027 } = await import("./_v2027/Corps");
-    return <CorpsPresse2027 />;
+    const { lireFiltres } = await import("./_v2027/SectionsPlus");
+    return <CorpsPresse2027 filtres={lireFiltres((await searchParams) ?? {})} />;
   }
   const loc = locale as Locale;
   const isFr = loc === "fr";
@@ -477,7 +484,37 @@ export default async function PressePage({ params, searchParams }: Props) {
               : "High-resolution portrait — free for editorial press use.",
           }}
         />
+        <ul
+          className="mt-8 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3"
+          aria-label={isFr ? "Autres photos du fondateur" : "More founder photos"}
+        >
+          {PHOTOS_PRESSE_FONDATEUR.map((ph) => (
+            <li key={ph.src} className="flex flex-col gap-3">
+              <figure className="m-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={ph.src}
+                  width={ph.largeur}
+                  height={ph.hauteur}
+                  alt={ph.alt}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-auto w-full rounded-lg"
+                />
+                <figcaption className="mt-2 text-sm">{ph.legende}</figcaption>
+              </figure>
+              <Button asChild variant="outline">
+                <a href={ph.telechargement} download>
+                  <Download aria-hidden="true" className="size-4" />
+                  {isFr ? "Télécharger la photo" : "Download photo"}
+                </a>
+              </Button>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-sm">{isFr ? MENTION_PHOTOS_PRESSE : MENTION_PHOTOS_PRESSE_EN}.</p>
         {isFr ? <PressKitMedia textes={PRESS_KIT_MEDIA} /> : null}
+        {isFr ? <LiensFichesFondateur /> : null}
       </Section>
 
       {/* QUE SE PASSE-T-IL VRAIMENT — section pont (ton sobre), ancres internes */}

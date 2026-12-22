@@ -68,6 +68,12 @@ export type IssueChaineJob =
       readonly code: CodeRefus;
       readonly raison: string;
       readonly coutUsd: number;
+      /** Dernier texte payé, gardé dans le résultat du job (aucune migration). */
+      readonly texteConserve?: {
+        directAnswer: string;
+        bodyHtml: string;
+        faq: ReadonlyArray<{ question: string; answer: string }>;
+      };
     }
   | {
       readonly issue: "reporte" | "en_attente" | "a_trancher";
@@ -251,7 +257,13 @@ export const dependancesReelles: DependancesFacade = {
  * BullMQ retente, et les points de reprise évitent de repayer le brief et les faits.
  */
 export async function produireParChaine(
-  e: { readonly jobId: string; readonly contentType: string; readonly sujet: SujetPlan365 },
+  e: {
+    readonly jobId: string;
+    readonly contentType: string;
+    readonly sujet: SujetPlan365;
+    /** Article test de la console (C24) : ne prend AUCUNE place du jour de la voie API. */
+    readonly essai?: boolean;
+  },
   deps: DependancesFacade = dependancesReelles,
 ): Promise<IssueChaineJob> {
   if (deps.estStub()) {
@@ -262,7 +274,9 @@ export async function produireParChaine(
 
   // 2 par jour, place prise AVANT le premier appel payant et de façon atomique (plusieurs jobs en
   // parallèle ne passent jamais ensemble). Un job qui a déjà sa place du jour la garde (reprise).
-  if (!(await deps.prendrePlaceDuJour(e.jobId))) {
+  // L'article test (marque `essaiPlan2027`) ne prend pas de place : il ne doit ni retarder un
+  // contenu du plan ni être reporté par le plafond du jour (sa dépense reste comptée en dollars).
+  if (e.essai !== true && !(await deps.prendrePlaceDuJour(e.jobId))) {
     return {
       issue: "reporte",
       detail: "limite de contenus par jour par la voie API atteinte",
@@ -312,6 +326,7 @@ export async function produireParChaine(
         code: issue.code,
         raison: issue.raison,
         coutUsd: issue.coutUsd,
+        ...(issue.texteConserve !== undefined ? { texteConserve: issue.texteConserve } : {}),
       };
     case "reporte":
       return {
@@ -387,7 +402,19 @@ export async function terminerJobChaine(
         ...commun,
         status: "cancelled",
         errorMessage: `chaine_abandon_${r.code}`,
-        outputJsonRaw: { chaine } as never,
+        // Le texte déjà payé n'est pas jeté : il reste lisible dans le résultat du job.
+        outputJsonRaw: {
+          chaine,
+          ...(r.texteConserve !== undefined
+            ? {
+                texteConserve: {
+                  directAnswer: r.texteConserve.directAnswer.slice(0, 5_000),
+                  bodyHtml: r.texteConserve.bodyHtml.slice(0, 80_000),
+                  faq: r.texteConserve.faq.slice(0, 20),
+                },
+              }
+            : {}),
+        } as never,
       },
     });
   } else {

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { buildFaqJsonLd } from "@/lib/seo";
 import {
@@ -25,6 +26,7 @@ import {
   libelleRubrique,
   teinteDe,
   type CarteArticle2027,
+  EtatVide,
 } from "./commun";
 import { collectionBlog2027, itemListBlog2027 } from "./jsonld-2027";
 import {
@@ -139,6 +141,8 @@ export async function CorpsBlog2027() {
   return (
     <CadrePage2027 cle="blog">
       <Feuille2027 />
+      {/* Finitions propres à la page liste (grille alignée) : feuille à part, `blog.css` reste celle de la famille. */}
+      <FeuillePage2027 cle="blog-liste" />
       <SpriteBlog />
       <JsonLd
         graphe={[
@@ -257,7 +261,11 @@ export async function CorpsBlog2027() {
               {suite.length > 0 ? (
                 <GrilleB articles={suite} />
               ) : (
-                <p>Les premiers articles arrivent bientôt.</p>
+                <EtatVide
+                  titre="Les premiers articles arrivent"
+                  texte="Le blog se remplit au fil des publications. Revenez très bientôt."
+                  lien={false}
+                />
               )}
               <p className="b-plus">
                 {totalPages > 1 ? (

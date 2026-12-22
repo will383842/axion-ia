@@ -18,6 +18,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
+import { pageNouvelle } from "@/lib/refonte/choix";
 import { decouperQuestion } from "@/server/visio/questionnaire-en-ligne/decouper";
 import { lireQuestionnairePublic } from "@/server/visio/questionnaire-en-ligne/reponses";
 import { Coquille, EcranDeFin } from "./Coquille";
@@ -48,15 +49,24 @@ export default async function QuestionnairePage({ params, searchParams }: PagePr
   if (etat.etat === "introuvable") notFound();
   const questionnaireId = id.toLowerCase();
 
+  // Refonte 2027 : châssis et écrans de fin de la maquette (éteint = pages actuelles, inchangées). Le questionnaire
+  // lui-même (QuestionnaireComplet) garde son habillage et sa logique.
+  const v2027 = await pageNouvelle("questionnaire-client", "fr");
+  const { Coquille2027, EcranDeFin2027 } = v2027
+    ? await import("./_v2027/Coquille2027")
+    : { Coquille2027: null, EcranDeFin2027: null };
+  const Cadre = Coquille2027 ?? Coquille;
+  const Fin = EcranDeFin2027 ?? EcranDeFin;
+
   if (etat.etat === "deja_envoye") {
     return (
-      <Coquille>
+      <Cadre>
         {/* Les réponses sont en base : le brouillon local s'efface dès que la
             page le constate — après l'envoi (« Merci ») comme sur tout autre
             appareil ou onglet qui rouvre le lien (« Déjà envoyé »). */}
         <EffacerBrouillon questionnaireId={questionnaireId} />
-        <EcranDeFin variante={un(sp["envoye"]) === "1" ? "merci" : "deja"} />
-      </Coquille>
+        <Fin variante={un(sp["envoye"]) === "1" ? "merci" : "deja"} />
+      </Cadre>
     );
   }
 
@@ -72,13 +82,13 @@ export default async function QuestionnairePage({ params, searchParams }: PagePr
     };
   });
   return (
-    <Coquille>
+    <Cadre>
       <QuestionnaireComplet
         questionnaireId={questionnaireId}
         jeton={jeton}
         questions={questions}
         erreur={erreur}
       />
-    </Coquille>
+    </Cadre>
   );
 }

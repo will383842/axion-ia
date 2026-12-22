@@ -1051,7 +1051,7 @@
 }
 .p27 .fm-hero .p27-fil a,
 .p27 .fm-fiche .p27-fil a {
-  min-height: 0;
+  min-height: 44px;
   color: inherit;
 }
 
@@ -1298,4 +1298,123 @@
 }
 .p27 .p27-sec--safran .p27-acc {
   color: var(--color-terracotta-deep);
+}
+
+/* ===== Finition du 22/12 : pastilles d'accent, cartes, rythme des questions, métiers en une rangée ===== */
+/* Dans l'arbre d'un <use>, « .p27 .ac » ne s'applique pas (le sélecteur descendant ne traverse pas l'instance) : la
+   pastille restait noire. Le remplissage est donc hérité du <svg> ; les traits gardent fill="none" (posé sur leur <g>). */
+.p27 svg:has(> use[href^="#t-"]) {
+  fill: var(--ac, var(--color-pep-braise));
+}
+
+/* Cartes : ombre douce de la maquette, survol qui s'élève sans à-coup */
+.p27 .fm-g,
+.p27 .fm-etape--b {
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--color-mocha) 6%, transparent),
+    0 10px 30px -14px color-mix(in srgb, var(--color-mocha) 22%, transparent);
+}
+.p27 .fm-g,
+.p27 .fm-etape {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+@media (hover: hover) {
+  .p27 .fm-g:hover {
+    box-shadow:
+      0 1px 0 color-mix(in srgb, var(--color-mocha) 6%, transparent),
+      0 22px 44px -18px color-mix(in srgb, var(--color-mocha) 30%, transparent);
+  }
+  .p27 .fm-g:hover .fm-go svg,
+  .p27 .fm-etape:hover .fm-go svg {
+    transform: translateX(2px);
+  }
+}
+.p27 .fm-go svg {
+  transition: transform 0.2s ease;
+}
+.p27 .fm-n,
+.p27 .fm-t {
+  text-wrap: balance;
+}
+.p27 .fm-d,
+.p27 .fm-b,
+.p27 .p27-faq .p27-rep {
+  text-wrap: pretty;
+}
+
+/* Métiers : les neuf ronds tiennent sur une rangée dès 1000 px (plus de rangée orpheline de quatre), le rond réagit
+   aussi au clavier */
+@media (min-width: 1000px) {
+  .p27 .fm-ronds {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    column-gap: var(--s-1);
+  }
+}
+.p27 .fm-r:focus-visible .fm-pic {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  --ac: var(--color-ink);
+}
+.p27 .p27-sec--mocha .fm-r:focus-visible {
+  outline-color: var(--color-pep-safran);
+  border-radius: 12px;
+}
+.p27 .fm-tag:focus-visible {
+  outline-color: var(--color-ink);
+}
+
+/* Questions : un seul pas de 12 px entre toutes les cartes (le groupe « Plus de questions » était à 8 px sous des
+   cartes à 16 px), carte ouverte et survol marqués */
+.p27 .p27-faq,
+.p27 .p27-faq .p27-faq-autres {
+  gap: 12px;
+}
+.p27 .p27-faq-autres > details {
+  margin-top: 12px;
+}
+.p27 .p27-faq-autres[open] > summary {
+  margin-bottom: 0;
+}
+@media (min-width: 768px) {
+  .p27 .p27-faq-autres::details-content {
+    gap: 12px;
+  }
+  .p27 .p27-faq-autres > details {
+    margin-top: 0;
+  }
+}
+.p27 .p27-faq details:not(.p27-faq-autres) {
+  transition: border-color 0.2s ease;
+}
+.p27 .p27-faq details[open]:not(.p27-faq-autres) {
+  border-color: var(--color-terracotta);
+}
+.p27 .p27-faq details:not(.p27-faq-autres) > summary::after {
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+@media (hover: hover) {
+  .p27 .p27-faq details:not(.p27-faq-autres) > summary:hover::after {
+    background: var(--color-terracotta);
+    color: var(--color-paper);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p27 .fm-g,
+  .p27 .fm-etape,
+  .p27 .fm-go svg,
+  .p27 .p27-faq details,
+  .p27 .p27-faq summary::after {
+    transition: none;
+  }
+  .p27 a.fm-etape:hover,
+  .p27 .fm-g:hover,
+  .p27 .fm-g:hover .fm-go svg,
+  .p27 .fm-etape:hover .fm-go svg {
+    transform: none;
+  }
 }

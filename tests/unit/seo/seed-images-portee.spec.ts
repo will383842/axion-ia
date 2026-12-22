@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 const seed = createRequire(import.meta.url)(join(process.cwd(), "scripts", "seed-images.cjs")) as {
   seed: (db: unknown, portee?: string) => Promise<void>;
   lirePortee: (env?: Record<string, string>, argv?: string[]) => string;
-  lireFiches: () => { slug: string }[];
+  lireToutesLesFiches: () => { slug: string }[];
 };
 
 function fauxClient() {
@@ -47,9 +47,9 @@ describe("portée du semis", () => {
     await seed.seed(db, "nouvelles-seulement");
     expect(db.appels.filter((a) => /upsert|update/.test(a))).toEqual([]);
     expect(db.appels.filter((a) => a === "imageAsset.upsert")).toHaveLength(0);
-    // Seules les 8 nouvelles sont lues (findUnique) : jamais une ancienne.
+    // Seules les fiches des lots sont lues (findUnique) : jamais une ancienne.
     expect(db.appels.filter((a) => a === "imageAsset.findUnique")).toHaveLength(
-      seed.lireFiches().length,
+      seed.lireToutesLesFiches().length,
     );
   });
 
@@ -69,13 +69,15 @@ describe("portée du semis", () => {
   it("le workflow : entrée portee (défaut toutes), pas d'enrichissement ni de nettoyage disque", () => {
     const y = readFileSync(join(process.cwd(), ".github/workflows/image-bank-seed.yml"), "utf8");
     expect(y).toMatch(
-      /portee:[\s\S]*?default: "toutes"[\s\S]*?options: \["toutes", "nouvelles-seulement"\]/,
+      /portee:[\s\S]*?default: "toutes"[\s\S]*?options: \["toutes", "nouvelles-seulement", "maj-textes-lots"\]/,
     );
     expect(y).toMatch(
-      /Libérer espace disque Hetzner\s*\n\s*if: inputs\.portee != 'nouvelles-seulement'/,
+      /Libérer espace disque Hetzner\s*\n\s*if: inputs\.portee != 'nouvelles-seulement' && inputs\.portee != 'maj-textes-lots'/,
     );
     expect(y).toContain("--portee=$PORTEE");
-    const gardes = y.match(/skip_enrich != 'true' && inputs\.portee != 'nouvelles-seulement'/g);
+    const gardes = y.match(
+      /skip_enrich != 'true' && inputs\.portee != 'nouvelles-seulement' && inputs\.portee != 'maj-textes-lots'/g,
+    );
     expect(gardes).toHaveLength(2);
   });
 });

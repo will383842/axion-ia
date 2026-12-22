@@ -29,10 +29,11 @@ const rendre = (e: EntreeAujourdhui) =>
   );
 
 describe("SanteFeux (rendu)", () => {
-  it("montre huit domaines, chacun avec une forme et un mot, et une seule liste « À faire »", () => {
+  it("montre neuf domaines, chacun avec une forme et un mot, et une seule liste « À faire »", () => {
     const h = rendre({ ...sain, propositions: 2 });
     for (const t of [
       "Indexation",
+      "Motifs",
       "Exploration",
       "IA et Bing",
       "Visites du site",
@@ -43,8 +44,8 @@ describe("SanteFeux (rendu)", () => {
     ]) {
       expect(h).toContain(t);
     }
-    expect(h.match(/data-domaine=/g)).toHaveLength(8);
-    expect(h.match(/data-forme=/g)).toHaveLength(8);
+    expect(h.match(/data-domaine=/g)).toHaveLength(9);
+    expect(h.match(/data-forme=/g)).toHaveLength(9);
     expect(h.match(/À faire maintenant/g)).toHaveLength(1);
     expect(h).toContain("En règle");
     expect(h).toContain("2 textes proposés attendent");

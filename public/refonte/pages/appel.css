@@ -113,7 +113,7 @@
 .p27 .rdm .hre{display:inline-flex;align-items:center;justify-content:center;min-width:84px;min-height:48px;padding:0 14px;border-radius:999px;border:2px solid var(--terra);background:var(--paper);color:var(--terra-deep);font:800 1.0625rem/1 var(--font);text-decoration:none;transition:background .18s,color .18s,transform .18s var(--ease)}
 .p27 .rdm .hre:hover{background:var(--terra);color:var(--color-paper);transform:translateY(-2px)}
 .p27 .rdm .plus{display:inline-flex;align-items:center;gap:8px;min-height:48px;margin-top:18px;font-weight:800}
-.p27 .rdm .plus svg{transition:transform .2s var(--ease)}
+.p27 .rdm .plus svg{width:22px;height:22px;transition:transform .2s var(--ease)}
 .p27 .rdm .plus:hover svg{transform:translateX(4px)}
 .p27 .rdm .glisse{display:none}
 .p27 .rdm .dots{display:none}

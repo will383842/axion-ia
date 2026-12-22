@@ -101,7 +101,7 @@ describe("confirmation des gestes de la console", () => {
         <PriseEnChargeSociete />
       </Page>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Prise en charge par Axion IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Prise en charge par Axion-IA.com" }));
     fireEvent.change(screen.getByLabelText(/SIREN/), { target: { value: "123456789" } });
     fireEvent.click(screen.getByRole("button", { name: "Oui, prendre en charge" }));
     await verifier();
@@ -113,7 +113,7 @@ describe("confirmation des gestes de la console", () => {
         <QualifierAnnulation id="p1" />
       </Page>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Annulé par Axion IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Annulé par Axion-IA.com" }));
     await verifier();
   });
 

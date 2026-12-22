@@ -36,6 +36,8 @@ import { unifiedContactSchemaEquipe } from "./schema-equipe";
 import { unifiedContactSchemaCourt } from "./schema-court";
 import { siretNet, siretValide } from "@/features/apporteurs-reseau/etablissement-presentation";
 import { enregistrerDemandePage } from "@/server/equipe/demandes/enregistrer";
+import { receptionAppelEnService } from "@/server/equipe/demandes/reception-en-service";
+import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { lireQuiAppelleDeLaDemande } from "@/server/equipe/demandes/qui-appelle-ligne";
 import {
   envoyerCopieInterne,
@@ -77,6 +79,7 @@ import {
 } from "@/server/contact/accuse-contact";
 import { depuisEmailEquipe } from "@/server/equipe/demandes/depuis";
 import { instantRappelAxion, jourRappelEcran, jourRappelEmail } from "@/lib/equipe/jour-rappel";
+import { instantRappelRegimeAppel } from "@/server/contact/jour-rappel-regime-appel";
 import type { IssueEquipe } from "@/lib/equipe/reussite-client";
 
 /** Rattachement à la page d'un collaborateur, décidé côté serveur (jamais lu du navigateur). */
@@ -119,6 +122,18 @@ export type UnifiedContactState =
 const CONSENT_VERSION = "v1-2026-05-24";
 
 // ---- Dispatch helpers -----------------------------------------------------
+
+/**
+ * La réception « appel » est-elle (peut-elle être) en service ? Lecture illisible = « peut-être » : mieux vaut une phrase
+ * sans jour qu'un jour promis sur une demande qui n'a pas été enregistrée. Ne lève jamais.
+ */
+async function receptionAppelPeutEtreEnService(): Promise<boolean> {
+  try {
+    return await receptionAppelEnService(undefined, (cle) => interrupteurEquipeActif(cle as never));
+  } catch {
+    return true;
+  }
+}
 
 /**
  * Mapping vers l'enum Prisma `SubmissionType` (fermé : audit | implementation |
@@ -444,8 +459,10 @@ export async function traiterContactUnifie(
       // [DEM-1h] La fenêtre de 4 h de la personne s'ouvre pour une demande AVEC coordonnées (#7) ;
       // à la réception, rien n'est encore transmis : `informe` ne peut pas en tenir lieu.
       let avecCoordonnees = false;
+      let regimeAppel: { promesseClientAt: Date | null } | undefined;
+      let enregistrementEchoue = false;
       try {
-        ({ informe, avecCoordonnees } = await enregistrerDemandePage({
+        ({ informe, avecCoordonnees, regimeAppel } = await enregistrerDemandePage({
           submissionId: submission.id,
           membre: {
             id: equipe.memberId,
@@ -463,6 +480,7 @@ export async function traiterContactUnifie(
           entreprise: data.companyName ?? null,
         }));
       } catch (err) {
+        enregistrementEchoue = true;
         Sentry.captureException(err, {
           tags: { action: "traiterContactUnifie", step: "demande-page", type: data.type },
         });
@@ -500,9 +518,22 @@ export async function traiterContactUnifie(
       };
       // [DEM-1h] Interrupteur éteint (ou illisible) : textes actuels, aucun jour promis.
       if (rappelSouhaite && (await fenetreRappelAllumee())) {
-        const quand = instantRappelAxion(submission.submittedAt, avecCoordonnees);
-        issueEquipe.rappelJour = jourRappelEcran(quand, submission.submittedAt);
-        rappelLe = jourRappelEmail(quand);
+        // [D10] Régime « garde + appel » : le jour vient de l'heure annoncée au client (`garde-demande.ts`), écrite sur
+        // la ligne ; si elle n'est pas connue, phrase sans jour. Régime ancien : fenêtre de rappel, texte inchangé.
+        if (regimeAppel) {
+          if (regimeAppel.promesseClientAt) {
+            const quand = instantRappelRegimeAppel(regimeAppel.promesseClientAt);
+            issueEquipe.rappelJour = jourRappelEcran(quand, submission.submittedAt);
+            rappelLe = jourRappelEmail(quand);
+          }
+        } else if (enregistrementEchoue && (await receptionAppelPeutEtreEnService())) {
+          // Enregistrement en échec alors que la réception « appel » est en service (ou illisible) : le régime est
+          // inconnu et aucune heure n'est écrite. Phrase SANS jour : jamais « aujourd'hui » sur une demande non enregistrée.
+        } else {
+          const quand = instantRappelAxion(submission.submittedAt, avecCoordonnees);
+          issueEquipe.rappelJour = jourRappelEcran(quand, submission.submittedAt);
+          rappelLe = jourRappelEmail(quand);
+        }
       }
     }
 

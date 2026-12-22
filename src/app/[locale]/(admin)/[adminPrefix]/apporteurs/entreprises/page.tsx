@@ -176,6 +176,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
                 p.etablissement,
                 fenetre ?? undefined,
                 reception ? { recueAt: reception } : undefined,
+                { avecDejaCliente: true },
               )
             ).map(libelleSignalement),
           ] as const;
@@ -594,7 +595,7 @@ function SectionRendezVous({
         {peutValider ? (
           <details>
             <summary className="cursor-pointer text-[length:var(--text-admin-sm)] font-medium">
-              Saisir un rendez-vous à la main (téléphone, sur place, ou annulé par Axion IA)
+              Saisir un rendez-vous à la main (téléphone, sur place, ou annulé par Axion-IA.com)
             </summary>
             <div className="pt-[var(--space-admin-3)]">
               <SaisirRendezVous
