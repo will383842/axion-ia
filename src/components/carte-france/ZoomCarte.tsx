@@ -684,12 +684,7 @@ export default function ZoomCarte({
     lireTaille();
     scene.dataset.niveau = "1";
     scene.setAttribute("data-zoom-pret", "");
-    scene.tabIndex = 0;
-    scene.setAttribute("role", "group");
-    scene.setAttribute(
-      "aria-label",
-      "Carte de France interactive : touches plus et moins pour zoomer, flèches pour déplacer, zéro pour recentrer",
-    );
+    // Le clavier (+ − 0, flèches) remonte des boutons et liens de la carte jusqu'à la scène : pas de focus propre.
     ranger();
 
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(lireTaille);
@@ -745,15 +740,7 @@ export default function ZoomCarte({
       calque.style.willChange = "";
       scene.style.removeProperty("--zk");
       scene.style.removeProperty("--lv");
-      for (const a of [
-        "data-niveau",
-        "data-zoom-pret",
-        "data-zoome",
-        "tabindex",
-        "role",
-        "aria-label",
-      ])
-        scene.removeAttribute(a);
+      for (const a of ["data-niveau", "data-zoom-pret", "data-zoome"]) scene.removeAttribute(a);
       zone.removeAttribute("data-zoome");
       zone.removeAttribute("data-glisse");
       for (const el of calque.querySelectorAll<HTMLElement>("[data-vu]:not([data-toujours])"))
@@ -929,7 +916,9 @@ export default function ZoomCarte({
               const n = g.ids.length;
               const rayon = rayonCouronne(n);
               // Une seule ville : sa liste. Plusieurs villes : la section des listes, si la page en a une.
-              const villes = new Set(g.ids.map((id) => parId.get(id)?.ancre ?? parId.get(id)?.lieu));
+              const villes = new Set(
+                g.ids.map((id) => parId.get(id)?.ancre ?? parId.get(id)?.lieu),
+              );
               const cible = villes.size <= 1 ? g.ancre : ancreListes;
               return (
                 <div

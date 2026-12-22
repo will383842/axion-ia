@@ -3007,7 +3007,7 @@ Les listes (régions, personnes) suivent en pied de panneau : elles sont l'équi
 | Glisser (carte zoomée)                                                                                | Déplace la carte, main ouverte puis fermée, légère inertie.                                                                                                                                                                   |
 | Un doigt                                                                                              | La page défile, toujours. Sur la carte zoomée, un voile dit « Deux doigts pour déplacer la carte ».                                                                                                                           |
 | Deux doigts                                                                                           | Déplacent et pincent.                                                                                                                                                                                                         |
-| Clavier (focus visible sur la carte)                                                                  | + et − : paliers ; 0 : vue d'ensemble ; flèches : déplacement. Tab n'est jamais capté.                                                                                                                                        |
+| Clavier (depuis un bouton ou un point de la carte)                                                    | + et − : paliers ; 0 : vue d'ensemble ; flèches : déplacement. Tab n'est jamais capté.                                                                                                                                        |
 
 **Lisibilité en zoom**
 

@@ -408,7 +408,8 @@ test("clavier, pastilles et double-clic : + − 0, une pastille cadre son groupe
   chromiumSeulement(browserName);
   const panneau = await ouvrir(page, 1440, 900);
   const scene = panneau.locator("[data-cadre-carte]");
-  await scene.focus();
+  // Le cadre n'a pas de focus propre : les touches remontent des boutons de la carte.
+  await scene.getByRole("button", { name: "Zoomer", exact: true }).focus();
   await page.keyboard.press("+");
   await attendreZoom(panneau, 2);
   // Les groupes de villes voisines sont des pastilles numérotées, à taille constante (44 px).
@@ -418,7 +419,7 @@ test("clavier, pastilles et double-clic : + − 0, une pastille cadre son groupe
   expect(Math.round(b.width)).toBe(44);
   await pastille.click();
   await expect.poll(async () => (await mesurer(panneau)).k, { timeout: 5000 }).toBeGreaterThan(2);
-  await scene.focus();
+  await scene.getByRole("button", { name: "Dézoomer" }).focus();
   await page.keyboard.press("0");
   await expect
     .poll(async () => (await mesurer(panneau)).transformation, { timeout: 5000 })
