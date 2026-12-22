@@ -16,6 +16,8 @@ import {
   formatDateCourte,
 } from "@/server/formateur/collectif-labels";
 
+import { pageNouvelle } from "@/lib/refonte/choix";
+
 export const dynamic = "force-dynamic";
 
 const STATUT_CLASS: Record<string, string> = {
@@ -29,6 +31,16 @@ const STATUT_CLASS: Record<string, string> = {
 export default async function SessionsPage(): Promise<React.ReactElement> {
   const { trainerId } = await requireFormateur();
   const sessions = await listMyTrainingSessions(trainerId);
+
+  // Refonte 2027 : vue « agenda » derrière la clé « espace-formateur » (même liste).
+  if (await pageNouvelle("espace-formateur", "fr")) {
+    const { Formations2027 } = await import("./_v2027/Formations");
+    return (
+      <CoquilleFormateur section="formations">
+        <Formations2027 sessions={sessions} />
+      </CoquilleFormateur>
+    );
+  }
 
   return (
     <CoquilleFormateur section="formations">

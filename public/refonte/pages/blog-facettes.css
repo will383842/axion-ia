@@ -1,0 +1,303 @@
+/*
+ * Facettes du blog v2027 (/fr/blog/secteur|taille|service|tag|auteur/[slug]) : feuille PROPRE à ces pages,
+ * FICHIER STATIQUE. Écrite dans le HTML seulement quand le nouveau corps est rendu, après `blog.css`.
+ * Règles sous `.p27`, jetons de globals.css seulement : aucun hex, aucun rgba. Texte ≥ 16 px, cibles ≥ 44 px.
+ * Tenue de l'étalon (/fr/devenir-commercial-ia) : fond ivoire, halo pêche, un seul accent brique au premier écran.
+ */
+
+/* Dessins : une classe = un jeton. */
+.p27 .bv-pe { fill: var(--color-pep-peche); }
+.p27 .bv-sa { fill: var(--color-sand); }
+.p27 .bv-sd { fill: var(--color-sand-deep); }
+.p27 .bv-pa { fill: var(--color-paper); }
+.p27 .bv-mo { fill: var(--color-mocha); }
+.p27 .bv-br { fill: var(--color-terracotta); }
+.p27 .bv-bd { fill: var(--color-terracotta-deep); }
+.p27 .bv-bs { fill: var(--color-terracotta-soft); }
+.p27 .bv-or { fill: var(--color-pep-jaune-clair); }
+.p27 .bv-t { stroke: var(--color-mocha); stroke-width: 3; }
+.p27 .bv-t-iv { stroke: var(--color-bg); stroke-width: 6; }
+.p27 .bv-l { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.p27 .bv-l-br { stroke: var(--color-terracotta); }
+.p27 .bv-l-bd { stroke: var(--color-terracotta-deep); }
+.p27 .bv-gros { stroke-width: 8; }
+.p27 .bv-enorme { stroke-width: 30; }
+
+/* ---------- Premier écran ---------- */
+.p27 .bf-hero {
+  padding-block: var(--s-1) var(--s-3);
+  overflow: clip;
+  background:
+    radial-gradient(
+      circle at 12% 0%,
+      color-mix(in srgb, var(--color-pep-peche) 65%, transparent),
+      transparent 50%
+    ),
+    var(--color-bg);
+}
+.p27 .bf-hero-g {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+}
+/* Téléphone : composé à part. Le dessin et le nombre d'articles passent entre le titre et la ligne d'appui. */
+.p27 .bf-hero-t {
+  display: contents;
+}
+.p27 .bf-hero-t > .p27-fil { order: 1; }
+.p27 .bf-hero-t > .p27-h { order: 2; }
+.p27 .bf-hero-v { order: 3; }
+.p27 .bf-hero-t > .bf-appui { order: 4; }
+.p27 .bf-hero-t > .bf-act { order: 5; }
+.p27 .bf-hero .p27-h--1 {
+  margin: 0;
+  font-size: clamp(2rem, 1rem + 3.4vw, 3.75rem);
+  line-height: 1.06;
+}
+.p27 .bf-appui {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-fg-muted);
+}
+.p27 .bf-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+}
+.p27 .bf-act .p27-btn {
+  width: 100%;
+}
+.p27 .bf-lien2 {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline: auto;
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .bf-lien2:hover {
+  color: var(--color-terracotta);
+}
+.p27 .bf-hero-v {
+  position: relative;
+  min-width: 0;
+  padding-bottom: 18px;
+}
+.p27 .bf-ill {
+  display: block;
+  width: auto;
+  height: clamp(150px, 24vh, 210px);
+  aspect-ratio: 520 / 400;
+  margin-left: auto;
+  overflow: visible;
+}
+/* Le nombre d'articles, très grand, posé de travers sur le dessin. */
+.p27 .bf-compte {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.4rem 1rem 0.4rem 0.8rem;
+  border-radius: 20px;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  transform: rotate(-3deg);
+  box-shadow: 5px 5px 0 var(--color-terracotta);
+}
+.p27 .bf-compte b {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--color-pep-jaune-clair);
+}
+.p27 .bf-compte span {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+@media (min-width: 900px) {
+  .p27 .bf-hero {
+    padding-block: var(--s-2) var(--s-6);
+  }
+  .p27 .bf-hero-g {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-6);
+  }
+  .p27 .bf-hero-t {
+    display: block;
+    min-width: 0;
+  }
+  .p27 .bf-hero .p27-h--1 {
+    margin-top: var(--s-1);
+  }
+  .p27 .bf-appui {
+    margin-top: var(--s-3);
+    font-size: 1.375rem;
+  }
+  .p27 .bf-act {
+    margin-top: var(--s-4);
+  }
+  .p27 .bf-act .p27-btn {
+    width: auto;
+  }
+  .p27 .bf-lien2 {
+    margin-inline: 0;
+  }
+  .p27 .bf-hero-v {
+    padding-bottom: 40px;
+  }
+  .p27 .bf-ill {
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+    max-height: min(58vh, 500px);
+    margin-inline: auto;
+  }
+  .p27 .bf-compte {
+    left: 2%;
+    padding: 0.6rem 1.4rem 0.6rem 1.1rem;
+    border-radius: 26px;
+    box-shadow: 8px 8px 0 var(--color-terracotta);
+    animation: bf-pose 0.5s 0.15s ease-out both;
+  }
+  .p27 .bf-compte b {
+    font-size: 5.5rem;
+  }
+  .p27 .bf-compte span {
+    font-size: 1.125rem;
+  }
+}
+@keyframes bf-pose {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ---------- Rail « Changer de … » ---------- */
+.p27 .bf-rail {
+  padding-block: 0 var(--s-3);
+  background: var(--color-bg);
+}
+.p27 .bf-rail .p27-in {
+  display: grid;
+  gap: var(--s-1);
+}
+.p27 .bf-rail-t {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--color-fg-muted);
+}
+.p27 .bf-rail .bl-chips {
+  margin: 0;
+}
+@media (min-width: 900px) {
+  .p27 .bf-rail .p27-in {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-3);
+  }
+}
+
+/* ---------- Articles : bande sable à bord arrondi, « En bref » en regard du titre ---------- */
+.p27 .bf-art .p27-sec {
+  border-radius: 32px 32px 0 0;
+}
+.p27 .bf-tete {
+  display: grid;
+  gap: var(--s-2);
+  margin-bottom: var(--s-4);
+}
+.p27 .bf-tete .p27-h--2 {
+  margin: 0;
+  max-width: 14ch;
+}
+.p27 .bf-bref {
+  padding: var(--s-2) var(--s-3);
+  border-left: 6px solid var(--color-terracotta);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.p27 .bf-bref > b {
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-terracotta-deep);
+}
+.p27 .bf-bref p {
+  margin: var(--s-1) 0 0;
+}
+.p27 .bf-bref .bf-maj {
+  font-size: 1rem;
+  color: var(--color-fg-muted);
+}
+@media (min-width: 900px) {
+  .p27 .bf-art .p27-sec {
+    border-radius: 72px 72px 0 0;
+  }
+  .p27 .bf-tete {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: end;
+    gap: var(--s-6);
+  }
+  .p27 .bf-bref {
+    transform: rotate(-1deg);
+  }
+}
+.p27 .bf-art .bl-card {
+  transition:
+    transform var(--duration-fast) ease-out,
+    box-shadow var(--duration-fast) ease-out;
+}
+.p27 .bf-art .bl-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 36px -20px color-mix(in srgb, var(--color-ink) 45%, transparent);
+}
+/* Cartes décalées une colonne sur deux : la grille n'est pas « trop droite ». */
+@media (min-width: 1024px) {
+  .p27 .bf-art .bl-grille > li:nth-child(3n + 2) {
+    translate: 0 28px;
+  }
+  .p27 .bf-art .bl-grille {
+    padding-bottom: 28px;
+  }
+}
+/* Téléphone : cartes en ligne, vignette à gauche (plus léger qu'une pile de grandes images). */
+@media (max-width: 639px) {
+  .p27 .bf-art .bl-card {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  .p27 .bf-art .bl-img {
+    flex: 0 0 104px;
+    border-radius: var(--radius-card) 0 0 var(--radius-card);
+  }
+  .p27 .bf-art .bl-ph {
+    height: 100%;
+    aspect-ratio: auto;    object-position: 85% center;
+  }
+  .p27 .bf-art .bl-txt {
+    padding: var(--s-2);
+    min-width: 0;
+  }
+  .p27 .bf-art .bl-ct {
+    font-size: 1.0625rem;
+  }
+}

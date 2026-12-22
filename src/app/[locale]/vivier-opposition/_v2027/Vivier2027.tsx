@@ -22,6 +22,7 @@ export function Vivier2027({
   return (
     <PageDonnees2027 cle="vivier-opposition">
       <HeroDonnees2027
+        scene="vivier"
         nomPage="Conservation de votre candidature"
         chemin="/vivier-opposition"
         chip="RGPD · Vivier candidats"
