@@ -3,7 +3,7 @@
 // Import automatique des nouvelles images : création seule, plafonnée, éteinte par défaut, et
 // sans aucun effet sur la mise en ligne. Plan : docs/image-bank/PLAN-IMPORT-AUTOMATIQUE-2026-12-22.md.
 
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   cpSync,
   existsSync,
@@ -39,6 +39,80 @@ function corps(y: string, debut: string): string {
   expect(run, debut).toBeTruthy();
   return run!.replace(/^ {10}/gm, "");
 }
+
+/** `env:` de l'étape, expressions remplacées par `contexte`. Une expression inconnue fait échouer. */
+function environnement(y: string, debut: string, contexte: Record<string, string>) {
+  const etape = y.split(/\n {6}- name: /).find((e) => e.startsWith(debut)) ?? "";
+  const bloc = /\n {8}env:\n((?: {10}.*\n)+)/.exec(etape)?.[1] ?? "";
+  return Object.fromEntries(
+    [...bloc.matchAll(/^ {10}(\w+): (.*)$/gm)].map((m) => [
+      m[1]!,
+      m[2]!.replace(/\$\{\{ (.+?) \}\}/g, (_t, expression: string) => {
+        if (!(expression in contexte)) throw new Error(`expression inattendue : ${expression}`);
+        return contexte[expression]!;
+      }),
+    ]),
+  );
+}
+
+type Atelier = { d: string; git: (...a: string[]) => string };
+/** Dossier jetable, dépôt git compris, avec de fausses commandes placées devant les vraies. */
+function atelier<T>(faux: Record<string, string>, faire: (a: Atelier) => T): T {
+  const d = mkdtempSync(join(tmpdir(), "import-etape-"));
+  try {
+    const git = (...a: string[]) =>
+      execFileSync(
+        "git",
+        ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...a],
+        { cwd: d, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+      ).trim();
+    git("init", "-q");
+    mkdirSync(join(d, "bin"));
+    for (const [nom, script] of Object.entries(faux)) {
+      writeFileSync(join(d, "bin", nom), `#!/bin/bash\n${script}\n`, { mode: 0o755 });
+    }
+    return faire({ d, git });
+  } finally {
+    rmSync(d, { recursive: true, force: true });
+  }
+}
+const lireSiLa = (f: string) => (existsSync(f) ? readFileSync(f, "utf8") : "");
+/** Joue la vraie étape comme GitHub (`bash -e`), avec son propre `env:`. */
+function jouerEtape(
+  d: string,
+  y: string,
+  debut: string,
+  contexte: Record<string, string>,
+  plus: Record<string, string> = {},
+) {
+  const r = spawnSync("bash", ["-e", "-c", corps(y, debut)], {
+    cwd: d,
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      PATH: `${join(d, "bin")}:${process.env.PATH}`,
+      TRACE: join(d, "trace"),
+      GITHUB_OUTPUT: join(d, "sorties"),
+      GITHUB_STEP_SUMMARY: join(d, "resume"),
+      ...environnement(y, debut, contexte),
+      ...plus,
+    },
+  });
+  return {
+    code: r.status,
+    dit: r.stdout,
+    appels: lireSiLa(join(d, "trace")).trim(),
+    sorties: lireSiLa(join(d, "sorties")),
+  };
+}
+
+/** Faux `curl -I` : sert PROD à partir du PRET_AU-ième appel, sinon échoue comme un site muet. */
+const FAUX_CURL = [
+  'echo "$@" >> "$TRACE"',
+  '[ "$(wc -l < "$TRACE")" -ge "${PRET_AU:-1}" ] || exit 22',
+  'printf "HTTP/2 200\\r\\n"',
+  '[ -z "$PROD" ] || printf "X-Axion-Build-Sha: %s\\r\\n" "$PROD"',
+].join("\n");
 
 type Plan = { aCreer: unknown[]; crees: number; attente: number; cachees: number };
 type Fiche = { slug: string; fiche: Record<string, unknown> };
@@ -146,15 +220,7 @@ describe("import automatique : la mise en ligne n'en dépend jamais", () => {
 
   /** Joue la vraie étape dans un dépôt git jetable, avec un faux `gh` qui note ses appels. */
   function jouer(fichiers: string[], avant?: string) {
-    const d = mkdtempSync(join(tmpdir(), "import-images-"));
-    try {
-      const git = (...a: string[]) =>
-        execFileSync(
-          "git",
-          ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...a],
-          { cwd: d, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
-        ).trim();
-      git("init", "-q");
+    return atelier({ gh: 'echo "$@" >> "$TRACE"' }, ({ d, git }) => {
       git("commit", "-q", "--allow-empty", "-m", "a");
       const a = git("rev-parse", "HEAD");
       for (const f of fichiers) {
@@ -164,30 +230,20 @@ describe("import automatique : la mise en ligne n'en dépend jamais", () => {
       git("add", "-A");
       git("commit", "-q", "--allow-empty", "-m", "b");
       const b = git("rev-parse", "HEAD");
-      mkdirSync(join(d, "bin"));
-      writeFileSync(join(d, "bin/gh"), '#!/bin/sh\necho "$@" >> "$TRACE"\n', { mode: 0o755 });
-      let code = 0;
-      try {
-        execFileSync("bash", ["-c", corps(JOB, "Le lot touche-t-il")], {
-          cwd: d,
-          stdio: "ignore",
-          env: {
-            ...process.env,
-            PATH: `${join(d, "bin")}:${process.env.PATH}`,
-            TRACE: join(d, "trace"),
-            AVANT: avant ?? a,
-            GITHUB_SHA: b,
-            MODE: "essai",
-          },
-        });
-      } catch {
-        code = 1;
-      }
-      const appels = existsSync(join(d, "trace")) ? readFileSync(join(d, "trace"), "utf8") : "";
-      return { code, appels: appels.trim().replace(b, "SHA") };
-    } finally {
-      rmSync(d, { recursive: true, force: true });
-    }
+      // Le `env:` de l'étape est joué tel quel : un AVANT branché ailleurs que sur le commit
+      // servi avant la mise en ligne rendrait le lot vide, donc l'import muet.
+      const contexte = {
+        "github.token": "t",
+        "github.repository": "o/r",
+        "github.sha": b,
+        "needs.deploy.outputs.prod_avant": avant ?? a,
+        "vars.IMPORT_IMAGES_AUTO == 'actif' && 'reel' || 'essai'": "essai",
+      };
+      const { code, appels } = jouerEtape(d, JOB, "Le lot touche-t-il", contexte, {
+        GITHUB_SHA: b,
+      });
+      return { code, appels: appels.replace(b, "SHA") };
+    });
   }
   const LANCE = "workflow run image-bank-import-auto.yml --ref main -f sha=SHA -f mode=essai";
 
@@ -207,6 +263,158 @@ describe("import automatique : la mise en ligne n'en dépend jamais", () => {
     expect(jouer(["src/page.tsx"])).toEqual({ code: 0, appels: "" });
     expect(jouer(["public/images/x.webp"], "")).toEqual({ code: 1, appels: "" });
     expect(jouer(["public/images/x.webp"], "0".repeat(40))).toEqual({ code: 1, appels: "" });
+  });
+});
+
+describe("import automatique : le commit d'avant vient de la prod, relevé avant la mise en ligne", () => {
+  it("la sortie du job `deploy` est celle du relevé, placé avant le POST", () => {
+    expect(DEPLOY).toMatch(/^ {6}prod_avant: \$\{\{ steps\.prod_avant\.outputs\.prod_avant \}\}$/m);
+    const releve = DEPLOY.indexOf("\n        id: prod_avant\n");
+    expect(releve).toBeGreaterThan(0);
+    expect(releve).toBeLessThan(DEPLOY.indexOf("- name: POST /api/v1/deploy"));
+  });
+
+  it.each([
+    ["en-tête servi", "a".repeat(40), "a".repeat(40)],
+    ["en-tête absent", "", ""],
+    ["en-tête illisible", "dev", ""],
+  ])("relevé : %s", (_nom, prod, attendu) => {
+    const r = atelier({ curl: FAUX_CURL }, ({ d }) =>
+      jouerEtape(d, DEPLOY, "SHA de prod avant", {}, { PROD: prod }),
+    );
+    expect(r).toMatchObject({ code: 0, sorties: `prod_avant=${attendu}\n` });
+  });
+});
+
+describe("import automatique : quel commit a le droit d'importer", () => {
+  it("40 caractères hexadécimaux exigés, avant même de récupérer le code", () => {
+    const controler = (sha: string) =>
+      atelier(
+        {},
+        ({ d }) => jouerEtape(d, IMPORT, "Contrôler le commit", { "inputs.sha": sha }).code,
+      );
+    expect(controler("0123456789abcdef".repeat(3).slice(0, 40))).toBe(0);
+    for (const sha of ["", "main", "a".repeat(39), "a".repeat(41), "A".repeat(40)]) {
+      expect(controler(sha), sha).toBe(1);
+    }
+    expect(IMPORT.indexOf("- name: Contrôler le commit")).toBeLessThan(
+      IMPORT.indexOf("actions/checkout@"),
+    );
+    expect(IMPORT).toMatch(/^ {10}ref: \$\{\{ inputs\.sha \}\}$/m);
+  });
+
+  type Commits = { ancien: string; demande: string; recent: string; branche: string };
+  /** main = ancien, demande, recent ; `branche` part de `demande` sans être fusionnée. */
+  function verifier(choisir: (c: Commits) => { sha: string; prod: string }, pretAu = 1) {
+    return atelier({ curl: FAUX_CURL, sleep: ":" }, ({ d, git }) => {
+      const commit = (m: string) => {
+        git("commit", "-q", "--allow-empty", "-m", m);
+        return git("rev-parse", "HEAD");
+      };
+      const ancien = commit("ancien");
+      const demande = commit("demande");
+      const recent = commit("recent");
+      git("update-ref", "refs/remotes/origin/main", recent);
+      git("checkout", "-q", "--detach", demande);
+      const branche = commit("branche");
+      const { sha, prod } = choisir({ ancien, demande, recent, branche });
+      const r = jouerEtape(
+        d,
+        IMPORT,
+        "Le commit est sur main",
+        { "inputs.sha": sha },
+        { PROD: prod, PRET_AU: String(pretAu) },
+      );
+      const lectures = r.appels ? r.appels.split("\n") : [];
+      return { ...r, lectures: lectures.length, adresse: lectures[0] ?? "" };
+    });
+  }
+
+  it("accepte le commit servi, ou un commit plus récent qui le contient", () => {
+    const servi = verifier((c) => ({ sha: c.demande, prod: c.demande }));
+    expect(servi).toMatchObject({ code: 0, lectures: 1 });
+    expect(servi.adresse).toContain("https://axion-ia.com/fr");
+    expect(verifier((c) => ({ sha: c.demande, prod: c.recent })).code).toBe(0);
+  });
+
+  it("attend la bascule, sans importer avant", () => {
+    const r = verifier((c) => ({ sha: c.demande, prod: c.demande }), 3);
+    expect(r).toMatchObject({ code: 0, lectures: 3 });
+  });
+
+  it.each([
+    ["sert encore le commit d'avant", (c: Commits) => c.ancien],
+    ["est illisible", () => ""],
+    ["annonce autre chose qu'un commit", () => "dev"],
+  ])("refuse quand la prod %s", (_nom, prod) => {
+    const r = verifier((c) => ({ sha: c.demande, prod: prod(c) }));
+    expect(r).toMatchObject({ code: 1, lectures: 10 });
+    expect(r.dit).toContain("La prod ne sert pas ce commit");
+  });
+
+  it("refuse un commit absent de main, même si la prod le sert", () => {
+    const r = verifier((c) => ({ sha: c.branche, prod: c.branche }));
+    expect(r).toMatchObject({ code: 1, lectures: 0 });
+    expect(r.dit).toContain("Commit absent de main");
+  });
+});
+
+describe("import automatique : passages dans le conteneur, avec un faux ssh", () => {
+  const contexte = {
+    "steps.conteneur.outputs.nom": "app-1",
+    "github.run_id": "7",
+    "steps.essai.outputs.creations": "3",
+    "steps.essai.outputs.attente": "2",
+  };
+  const FAUX_SSH = 'echo "$@" >> "$TRACE"; printf "%s\\n" "$REPONSE"; exit "${CODE_SSH:-0}"';
+  const passer = (etape: string, reponse: string, code = 0) =>
+    atelier({ ssh: FAUX_SSH }, ({ d }) =>
+      jouerEtape(d, IMPORT, etape, contexte, {
+        REPONSE: reponse,
+        CODE_SSH: String(code),
+        PLAFOND: "40",
+      }),
+    );
+
+  it("import réel : vert seulement si le nombre créé est celui annoncé par l'essai", () => {
+    const r = passer("Import réel", "  ✓ une ligne\nIMPORT creations=3");
+    expect(r.code).toBe(0);
+    expect(r.appels).toContain("--portee=nouvelles-seulement --plafond=3 ");
+    for (const reponse of ["IMPORT creations=2", "IMPORT creations=30", "", "PLAN creations=3 "]) {
+      const ecart = passer("Import réel", reponse);
+      expect(ecart.code, reponse).toBe(1);
+      expect(ecart.dit).toContain("Le nombre créé diffère de l'essai (3)");
+    }
+  });
+
+  it("import réel : un script en échec reste un échec, même avec la bonne ligne", () => {
+    expect(passer("Import réel", "IMPORT creations=3", 1).code).not.toBe(0);
+  });
+
+  it("essai : rend les deux nombres du plan, et s'arrête s'il est illisible ou en échec", () => {
+    const plan = "PLAN creations=12 presentes=75 cachees=0 attente=2 erreurs=0";
+    const r = passer("Essai à blanc", plan);
+    expect(r).toMatchObject({ code: 0, sorties: "creations=12\nattente=2\n" });
+    expect(r.appels).toContain("--a-blanc --plafond=40 ");
+    expect(r.dit).toContain("::warning::Fiches sans fichier image servi");
+    expect(passer("Essai à blanc", plan.replace("attente=2", "attente=0")).dit).not.toContain("::");
+    expect(passer("Essai à blanc", "rien").code).toBe(1);
+    expect(passer("Essai à blanc", plan, 1).code).not.toBe(0);
+  });
+
+  it("fiche en attente en mode réel : les autres sont créées, puis le passage rougit", () => {
+    const debut = "Signaler les fiches en attente";
+    expect(IMPORT).toContain(
+      `- name: ${debut}\n        if: inputs.mode == 'reel' && steps.essai.outputs.attente != '0'\n`,
+    );
+    expect(IMPORT.indexOf("- name: Import réel")).toBeLessThan(IMPORT.indexOf(`- name: ${debut}`));
+    const r = atelier({}, ({ d }) => {
+      writeFileSync(join(d, "essai.txt"), "  … axion-ia-x (en attente : images/x.avif absent)\n");
+      return jouerEtape(d, IMPORT, debut, contexte);
+    });
+    expect(r.code).toBe(1);
+    expect(r.dit).toContain("axion-ia-x (en attente : images/x.avif absent)");
+    expect(r.dit).toContain("::error::2 fiche(s) non créée(s)");
   });
 });
 
@@ -313,6 +521,23 @@ describe("import automatique : script", () => {
     const db = base(slugs.slice(2));
     const mauvaise = { ...fiches[0]!, fiche: { ...fiches[0]!.fiche, alt: "" } };
     await expect(importer(db, {}, [mauvaise, ...fiches.slice(1)])).rejects.toThrow(/alt/);
+    expect(db.ecritures).toEqual([]);
+  });
+
+  it.each([
+    ["module", "m".repeat(21)],
+    ["module", ""],
+    ["copyright", null],
+    ["copyright", "c".repeat(256)],
+    ["subModule", "s".repeat(61)],
+    ["subModule", { fr: "objet" }],
+    ["villeSlug", "v".repeat(81)],
+  ])("« %s » que la base refuserait : l'essai à blanc le dit déjà", async (champ, valeur) => {
+    const db = base(slugs.slice(2));
+    const mauvaise = { ...fiches[0]!, [champ]: valeur };
+    await expect(importer(db, { aBlanc: true }, [mauvaise, ...fiches.slice(1)])).rejects.toThrow(
+      new RegExp(`REFUS[^]*« ${champ} »`),
+    );
     expect(db.ecritures).toEqual([]);
   });
 

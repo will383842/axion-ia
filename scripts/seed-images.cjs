@@ -1839,6 +1839,30 @@ async function planifierCreations(db, fiches, masquees, journal = console) {
   return plan;
 }
 
+/** Champs courts d'une fiche hors textes → longueur de la colonne. `copyright` et `module` sont exigés. */
+const COLONNES_FICHE = { slug: 255, module: 20, copyright: 255, subModule: 60, villeSlug: 80 };
+
+/**
+ * Champs que la base refuserait à la création et que `defautsDesLots` (textes seuls) ne
+ * regarde pas : l'essai à blanc les annonce, au lieu d'une création partielle.
+ */
+function defautsDesChampsCourts(fiches) {
+  const defauts = [];
+  for (const e of fiches) {
+    for (const [champ, max] of Object.entries(COLONNES_FICHE)) {
+      const v = e[champ];
+      // Même règle que `semer` et `depuisFiche` : vide = `null` en base.
+      if (!v && (champ === "subModule" || champ === "villeSlug")) continue;
+      if (!estTexteNonVide(v))
+        defauts.push(`${e.slug} : « ${champ} » vide, absent ou pas un texte`);
+      else if ([...v].length > max) {
+        defauts.push(`${e.slug} : « ${champ} » trop long (${[...v].length} > ${max})`);
+      }
+    }
+  }
+  return defauts;
+}
+
 /**
  * Import automatique (« nouvelles-seulement » avec `--plafond`) : plan, refus éventuel, puis
  * création des seuls slugs du plan. Plus strict que `semer` : une image connue n'est JAMAIS
@@ -1854,7 +1878,8 @@ async function semerNouvellesControle(db, fiches, options) {
   journal.log(
     `PLAN creations=${n} presentes=${plan.presentes} cachees=${plan.cachees} attente=${plan.attente} erreurs=${plan.erreurs}`,
   );
-  const defauts = n > 0 ? defautsDesLots(plan.aCreer) : [];
+  const defauts =
+    n > 0 ? [...defautsDesLots(plan.aCreer), ...defautsDesChampsCourts(plan.aCreer)] : [];
   if (plan.erreurs > 0) defauts.push(`${plan.erreurs} fiche(s) en erreur`);
   if (plan.presentes === 0) {
     defauts.push("aucune fiche connue en base : base vide ou mauvaise base");
