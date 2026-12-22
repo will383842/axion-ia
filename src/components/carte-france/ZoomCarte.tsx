@@ -37,7 +37,14 @@ const reduit = (): boolean =>
   typeof window.matchMedia === "function" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export default function ZoomCarte({ points }: { points: ReadonlyArray<PointZoom> }) {
+export default function ZoomCarte({
+  points,
+  ancreListes,
+}: {
+  points: ReadonlyArray<PointZoom>;
+  /** Ancre de la section qui contient les listes : repli d'une pastille de plusieurs villes. */
+  ancreListes?: string | undefined;
+}) {
   const racine = useRef<HTMLDivElement>(null);
   const [vue, setVue] = useState<Vue>(VUE_ENSEMBLE);
   const [largeur, setLargeur] = useState(0);
@@ -164,14 +171,7 @@ export default function ZoomCarte({ points }: { points: ReadonlyArray<PointZoom>
     // Les étiquettes de ville restent visibles à ×1 ; elles ne se masquent qu'une fois zoomé.
     const zoome = vue.zoom > ZOOM_MIN + 0.001;
     c.querySelectorAll<HTMLElement>(".lyl").forEach((e) => (e.style.display = zoome ? "none" : ""));
-    // Au clavier, la carte zoomée se déplace aux flèches : elle doit pouvoir recevoir le focus.
-    if (zoome) {
-      c.tabIndex = 0;
-      c.setAttribute("aria-label", "Carte zoomée : les flèches la déplacent");
-    } else {
-      c.removeAttribute("tabindex");
-      c.removeAttribute("aria-label");
-    }
+    // Les flèches remontent des boutons et liens de la carte jusqu'au cadre : il n'a pas besoin de focus propre.
   }, [vue, groupes, presents, cadre]);
 
   // Démontage : retour au rendu du serveur.
@@ -181,8 +181,6 @@ export default function ZoomCarte({ points }: { points: ReadonlyArray<PointZoom>
       cancelAnimationFrame(anim.current);
       if (!c) return;
       c.style.touchAction = "";
-      c.removeAttribute("tabindex");
-      c.removeAttribute("aria-label");
       c.querySelector(":scope > svg")?.setAttribute(
         "viewBox",
         `0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`,
@@ -353,11 +351,13 @@ export default function ZoomCarte({ points }: { points: ReadonlyArray<PointZoom>
           "pointer-events-auto absolute grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] border-[var(--color-mocha-fg)] bg-[var(--color-ink)] text-base font-extrabold text-[var(--color-paper)] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-pep-safran)]";
         const style = { left: `${pc.left.toFixed(2)}%`, top: `${pc.top.toFixed(2)}%` };
         // Plus de scission possible : la pastille mène à la liste de la ville.
-        if (g.ancre && pastilleEstLien(membres, vue.zoom)) {
+        const villes = new Set(membres.map((m) => m.ancre ?? m.lieu));
+        const cible = villes.size <= 1 ? g.ancre : ancreListes;
+        if (cible && pastilleEstLien(membres, vue.zoom)) {
           return (
             <a
               key={g.cle}
-              href={`#${g.ancre}`}
+              href={`#${cible}`}
               data-pastille={g.ids.length}
               aria-label={`${libellePastille(g.ids.length, g.lieu)} : voir la liste`}
               className={classe}
