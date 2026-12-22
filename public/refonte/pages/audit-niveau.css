@@ -11,7 +11,7 @@
 .p27 .an-hero::after{height:44px;background:var(--color-sand);border-radius:100% 100% 0 0/100% 100% 0 0;scale:1.06 1}
 .p27 .an-hero .an-hero-g{display:grid;gap:var(--s-5);align-items:center}
 .p27 .an-hero-t{min-width:0}
-.p27 .an-kick{display:inline-block;margin:0 0 var(--s-3);padding:7px 14px;border-radius:999px;background:var(--color-paper);border:1.5px solid var(--color-ink);font:800 .9375rem/1 var(--font-sans);color:var(--color-ink);rotate:-1.5deg;width:fit-content}
+.p27 .an-kick{display:inline-block;margin:0 0 var(--s-3);padding:7px 14px;border-radius:999px;background:var(--color-paper);border:1.5px solid var(--color-ink);font:800 1rem/1 var(--font-sans);color:var(--color-ink);rotate:-1.5deg;width:fit-content}
 .p27 .an-nb{white-space:nowrap}
 .p27 .an-hero .h1{font-size:clamp(2rem,1.1rem + 3.6vw,3.9rem);line-height:1.02;letter-spacing:-.045em;max-width:20ch}
 .p27 .an-hero .appui{max-width:34ch}
