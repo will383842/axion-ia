@@ -88,9 +88,9 @@ export const CSS_SCENE = `
 .cfu-niv{min-width:44px;padding:4px 6px;border-radius:999px;background:color-mix(in srgb,var(--color-ink) 82%,transparent);color:var(--color-mocha-fg);font-weight:800;font-size:.875rem;line-height:1.2;font-family:inherit;text-align:center;font-variant-numeric:tabular-nums}
 .cfu-btn{pointer-events:auto;position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--color-mocha-fg);background:var(--color-ink);color:var(--color-paper);cursor:pointer;transition:background-color .15s,opacity .15s}
 .cfu-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.cfu-btn:hover:not(:disabled){background:var(--color-mocha-soft)}
+.cfu-btn:hover:not([aria-disabled="true"]){background:var(--color-mocha-soft)}
 .cfu-btn:focus-visible{outline:3px solid var(--color-pep-safran);outline-offset:2px}
-.cfu-btn:disabled{opacity:.38;cursor:default;border-style:dashed}
+.cfu-btn[aria-disabled="true"]{opacity:.38;cursor:default;border-style:dashed}
 .cfu-btn .cfu-bulle{display:none;position:absolute;right:calc(100% + 8px);top:50%;translate:0 -50%;white-space:nowrap;padding:5px 9px;border-radius:8px;background:var(--color-ink);color:var(--color-mocha-fg);font-weight:700;font-size:.8125rem;line-height:1.2;font-family:inherit;opacity:0;pointer-events:none;transition:opacity .15s}
 .cfu-btn:is(:hover,:focus-visible) .cfu-bulle{opacity:1}
 .cfu-voile{position:absolute;left:50%;top:50%;translate:-50% -50%;max-width:calc(100% - 32px);padding:10px 16px;border-radius:999px;background:color-mix(in srgb,var(--color-ink) 90%,transparent);color:var(--color-mocha-fg);font-weight:800;font-size:1rem;line-height:1.25;font-family:inherit;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}

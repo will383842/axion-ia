@@ -227,6 +227,8 @@ export default function ZoomCarte({
     let brut: Vue = IDENTITE;
     let image = 0;
     let anime = false;
+    /** Vue où l'animation en cours se terminera (lue seulement quand `anime` est vrai). */
+    let arrivee: Vue = IDENTITE;
     let niveauImpose: Palier | null = null;
     let cibleK = 1;
     let dernierNiveau: Palier = 1;
@@ -305,6 +307,7 @@ export default function ZoomCarte({
     const animer = (cible: Vue, duree: number = DUREE_MS) => {
       cancelAnimationFrame(image);
       cibleK = cible.k;
+      arrivee = cible;
       niveauImpose = niveauDe(cible.k);
       if (reduit() || duree <= 0) {
         poser(cible);
@@ -558,11 +561,14 @@ export default function ZoomCarte({
       minuteurRangement = window.setTimeout(ranger, DUREE_MS + 40);
     };
 
-    /** « + » : le palier suivant, centré sur la zone la plus fournie parmi les points que l'on voit. */
+    /**
+     * « + » : le palier suivant, centré sur la zone la plus fournie parmi les points que l'on voit. Pendant une
+     * animation, ce sont les points de la vue d'ARRIVÉE qui comptent, pas ceux de la vue en mouvement.
+     */
     const zoomerSurFoyer = () => {
       const c = taille();
       const d = donnees.current;
-      const depart = anime ? bornerVue(vue, c) : vue;
+      const depart = anime ? arrivee : vue;
       const vus = [...d.parId.values()].filter((p) => {
         const e = enPixels(p, c);
         const [x, y] = [e.x * depart.k + depart.tx, e.y * depart.k + depart.ty];
@@ -1086,6 +1092,8 @@ export default function ZoomCarte({
           ? "Deux doigts pour déplacer la carte"
           : `${surMac() ? "⌘" : "Ctrl"} + molette pour zoomer`}
       </p>
+      {/* `aria-disabled`, jamais `disabled` : un bouton qui a le focus et devient `disabled` le perd (il part sur
+          <body>), et les touches + − 0 et flèches, écoutées sur la scène, ne répondent plus (WCAG 2.4.3). */}
       <div role="group" aria-label="Zoom de la carte" className="cfu-cmd">
         <span ref={indicateur} className="cfu-niv" data-niveau-affiche="" aria-hidden="true">
           ×1
@@ -1095,8 +1103,10 @@ export default function ZoomCarte({
           className="cfu-btn"
           data-action="plus"
           aria-label="Zoomer"
-          disabled={auMax}
-          onClick={() => moteur.current?.zoomer(1)}
+          aria-disabled={auMax}
+          onClick={() => {
+            if (!auMax) moteur.current?.zoomer(1);
+          }}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 5v14M5 12h14" />
@@ -1110,8 +1120,10 @@ export default function ZoomCarte({
           className="cfu-btn"
           data-action="moins"
           aria-label="Dézoomer"
-          disabled={!zoome}
-          onClick={() => moteur.current?.zoomer(-1)}
+          aria-disabled={!zoome}
+          onClick={() => {
+            if (zoome) moteur.current?.zoomer(-1);
+          }}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M5 12h14" />
@@ -1125,8 +1137,10 @@ export default function ZoomCarte({
           className="cfu-btn"
           data-action="recentrer"
           aria-label="Recentrer : revenir à la vue d'ensemble"
-          disabled={!zoome}
-          onClick={() => moteur.current?.recentrer()}
+          aria-disabled={!zoome}
+          onClick={() => {
+            if (zoome) moteur.current?.recentrer();
+          }}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="6" />

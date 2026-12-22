@@ -324,9 +324,9 @@ describe("îlot de zoom : calque, boutons, clavier", () => {
     const { scene, calque, bouton } = monter();
     expect(calque.style.transform).toBe("");
     expect(scene.dataset.niveau).toBe("1");
-    expect(bouton("Zoomer")).toHaveProperty("disabled", false);
-    expect(bouton("Dézoomer")).toHaveProperty("disabled", true);
-    expect(bouton(/^Recentrer/)).toHaveProperty("disabled", true);
+    expect(bouton("Zoomer").getAttribute("aria-disabled")).toBe("false");
+    expect(bouton("Dézoomer").getAttribute("aria-disabled")).toBe("true");
+    expect(bouton(/^Recentrer/).getAttribute("aria-disabled")).toBe("true");
     expect(scene.querySelector("[data-niveau-affiche]")!.textContent).toBe("×1");
     expect(CSS_SCENE).toMatch(/\.cfu-btn\{[^}]*width:44px;height:44px/);
   });
@@ -341,7 +341,7 @@ describe("îlot de zoom : calque, boutons, clavier", () => {
       expect(scene.dataset.niveau).toBe(String(k));
       expect(scene.querySelector("[data-niveau-affiche]")!.textContent).toBe(`×${k}`);
     }
-    expect(bouton("Zoomer")).toHaveProperty("disabled", true);
+    expect(bouton("Zoomer").getAttribute("aria-disabled")).toBe("true");
     expect(calque.querySelector("svg")!.getAttribute("viewBox")).toBe(viewBox);
     // `will-change` ne reste pas posé après le geste : le calque est redessiné net.
     expect(calque.style.willChange).toBe("");
@@ -357,7 +357,7 @@ describe("îlot de zoom : calque, boutons, clavier", () => {
     expect(calque.style.transform).toBe("");
     expect(scene.style.getPropertyValue("--zk")).toBe("");
     expect(scene.hasAttribute("data-zoome")).toBe(false);
-    expect(bouton(/^Recentrer/)).toHaveProperty("disabled", true);
+    expect(bouton(/^Recentrer/).getAttribute("aria-disabled")).toBe("true");
   });
 
   it("clavier : + − 0 et flèches ; Tab n'est jamais capté", () => {
@@ -384,6 +384,110 @@ describe("îlot de zoom : calque, boutons, clavier", () => {
     bouton("Zoomer").focus();
     expect(fireEvent.keyDown(bouton("Zoomer"), { key: "ArrowLeft" })).toBe(false);
     expect(calque.style.transform).not.toBe(avant);
+  });
+});
+
+describe("îlot de zoom : le focus ne se perd jamais (WCAG 2.4.3)", () => {
+  /** Une touche là où est vraiment le focus, comme au clavier : sur <body>, la carte ne l'entend pas. */
+  const touche = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
+
+  it("clavier : « + » trois fois (×8) puis « 0 » : vue d'ensemble, le focus reste sur le bouton", () => {
+    const { calque, bouton } = monter();
+    const plus = bouton("Zoomer");
+    plus.focus();
+    for (let i = 0; i < 3; i += 1) touche("+");
+    expect(calque.style.transform).toContain("scale(8.0000)");
+    expect(plus.getAttribute("aria-disabled")).toBe("true");
+    expect(document.activeElement).toBe(plus);
+    touche("0");
+    expect(calque.style.transform).toBe("");
+    expect(screen.getByRole("status").textContent).toBe("Vue d'ensemble");
+    expect(document.activeElement).toBe(plus);
+  });
+
+  it("« Recentrer » et « Dézoomer » gardent le focus revenus à ×1 ; les touches répondent encore", () => {
+    const { calque, bouton } = monter();
+    for (const nom of [/^Recentrer/, "Dézoomer"]) {
+      fireEvent.click(bouton("Zoomer"));
+      const b = bouton(nom);
+      b.focus();
+      fireEvent.click(b);
+      expect(calque.style.transform).toBe("");
+      expect(b.getAttribute("aria-disabled")).toBe("true");
+      expect(document.activeElement).toBe(b);
+      touche("+");
+      expect(calque.style.transform).toContain("scale(2.0000)");
+      touche("0");
+    }
+  });
+
+  it("jamais l'attribut `disabled` ; un clic sur un bouton grisé ne fait rien ; l'aspect grisé suit aria-disabled", () => {
+    const { calque, bouton, container } = monter();
+    fireEvent.click(bouton("Dézoomer"));
+    fireEvent.click(bouton(/^Recentrer/));
+    expect(calque.style.transform).toBe("");
+    for (let i = 0; i < 3; i += 1) fireEvent.click(bouton("Zoomer"));
+    fireEvent.keyDown(bouton("Zoomer"), { key: "ArrowLeft" });
+    const avant = calque.style.transform;
+    fireEvent.click(bouton("Zoomer"));
+    expect(calque.style.transform).toBe(avant);
+    expect(container.querySelectorAll("button[disabled]")).toHaveLength(0);
+    expect(CSS_SCENE).toContain('.cfu-btn[aria-disabled="true"]{opacity:.38');
+    expect(CSS_SCENE).not.toContain(":disabled");
+  });
+});
+
+describe("îlot de zoom : « + » pendant une animation", () => {
+  it("vise les points de la vue d'arrivée, pas ceux de la vue en mouvement", () => {
+    vi.useFakeTimers({
+      toFake: [
+        "setTimeout",
+        "clearTimeout",
+        "requestAnimationFrame",
+        "cancelAnimationFrame",
+        "performance",
+      ],
+    });
+    const mouvementReduit = window.matchMedia;
+    const sansReduction = (q: string) => ({ ...mouvementReduit(q), matches: false });
+    const espion = vi
+      .spyOn(window, "matchMedia")
+      .mockImplementation(sansReduction as typeof window.matchMedia);
+    try {
+      // Deux villes à égalité : la première de la liste est loin, le siège est à côté de la seconde.
+      const points = [pt("tom", 300, 400, "Tours"), pt("ana", 660, 560, "Lyon")];
+      const { container } = render(
+        <div data-cadre-carte="">
+          <div data-calque="">
+            <div data-siege="" data-x="660" data-y="560" />
+            <div data-pastilles="" />
+          </div>
+          <ZoomCarte points={points} />
+        </div>,
+      );
+      const calque = container.querySelector<HTMLElement>("[data-calque]")!;
+      const plus = screen.getByRole("button", { name: "Zoomer" });
+      const avancer = (ms: number) =>
+        act(() => {
+          vi.advanceTimersByTime(ms);
+        });
+      fireEvent.click(plus);
+      avancer(50);
+      // En plein mouvement : ni la vue d'ensemble, ni ×2. Tours est encore à l'écran (k sous 1,8).
+      const k = Number(/scale\(([\d.]+)\)/.exec(calque.style.transform)?.[1]);
+      expect(k).toBeGreaterThan(1);
+      expect(k).toBeLessThan(1.8);
+      fireEvent.click(plus);
+      avancer(1000);
+      // ×4 centré sur Lyon, au centre du calque ; pas sur Tours.
+      const [, tx, ty] = /translate\((-?[\d.]+)px, (-?[\d.]+)px\) scale\(4\.0000\)/
+        .exec(calque.style.transform)!
+        .map(Number);
+      expect(Math.abs(tx! + 660 * UNITE * 4 - L / 2)).toBeLessThan(2);
+      expect(Math.abs(ty! + 560 * UNITE * 4 - H / 2)).toBeLessThan(2);
+    } finally {
+      espion.mockRestore();
+    }
   });
 });
 
@@ -940,7 +1044,9 @@ describe("îlot de zoom : ville sans point rendu par le serveur (« +N »)", () 
         String(k),
       );
     }
-    expect(screen.getByRole("button", { name: "Zoomer" })).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "Zoomer" }).getAttribute("aria-disabled")).toBe(
+      "true",
+    );
   });
 
   it("villes voisines sans point : bouton « zoomer sur ce groupe » tant qu'un zoom peut les séparer, lien vers les listes au zoom maximal", () => {
