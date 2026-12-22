@@ -1,12 +1,14 @@
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import type { Metadata } from "next";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import { Section } from "@/components/layout/Section";
 import { Cta } from "@/components/marketing/Cta";
 import { Link } from "@/i18n/navigation";
 import { prefetchPourHref } from "@/lib/prefetch-appel";
-import { pageNouvelle } from "@/lib/refonte/choix";
+import { REFONTE, type ChoixRefonte } from "@/lib/refonte/pages";
+
+import { meta404_2027 } from "../maintenance/_v2027/meta-2027";
 
 // Audit GSC 2026-05-18 — fix "Exclue par la balise noindex" sur soft 404.
 //
@@ -29,16 +31,16 @@ const META_ANCIENNE: Metadata = {
   alternates: {},
 };
 
-// Refonte 2027 : métadonnées de la nouvelle 404 (titre simple, la marque est ajoutée une seule fois par le gabarit du
-// layout) si la clé « erreur » vaut « nouvelle » ou en aperçu admin. `noindex, nofollow` et `alternates: {}` dans les
-// deux versions. Clé éteinte, hors aperçu : les métadonnées ci-dessus, inchangées.
-export async function generateMetadata(): Promise<Metadata> {
-  if (await pageNouvelle("erreur", await getLocale())) {
-    const { meta404_2027 } = await import("../maintenance/_v2027/meta-2027");
-    return meta404_2027();
-  }
-  return META_ANCIENNE;
-}
+// Refonte 2027 : interrupteur par CLÉ SEULE (constante de build), comme `src/app/maintenance/page.tsx`. Pas d'aperçu
+// admin ici, et aucune lecture de la locale ni du cookie d'aperçu : cette page est rendue à l'intérieur de routes
+// statiques ou en ISR (un `notFound()` de `/fr/presse/<slug>`, par exemple). Une première version lisait la locale et
+// l'aperçu dans les métadonnées : la CI a alors rendu 500 au lieu de 404 sur `/fr/presse/jamais-existe-xyz`
+// (`tests/e2e/refonte/presse.spec.ts`, run 51100954935). Clé « ancienne » = le code d'avant, à l'identique.
+const NOUVELLE_404 = (REFONTE.pages.erreur as ChoixRefonte) === "nouvelle";
+
+// Métadonnées de la nouvelle 404 : titre simple (la marque est ajoutée une seule fois par le gabarit du layout),
+// `noindex, nofollow` et `alternates: {}` comme l'ancienne. `meta-2027.ts` ne porte que des chaînes (aucun composant).
+export const metadata: Metadata = NOUVELLE_404 ? meta404_2027() : META_ANCIENNE;
 
 // 404 locale-scoped — doctrine v3 (halo-warm + eyebrow + dot terracotta +
 // titleEm italique terracotta serif + suggestions de pages + CTAs pill).
@@ -46,7 +48,7 @@ export default async function LocaleNotFound() {
   // Refonte 2027 : nouveau corps (serveur seulement, maquette `39-isolees-erreurs-landings/maquette-404.html`) derrière
   // la clé « erreur ». Le statut HTTP ne dépend pas du corps : il reste celui du catch-all (`notFound()`). L'ancien
   // rendu suit, inchangé.
-  if (await pageNouvelle("erreur", await getLocale())) {
+  if (NOUVELLE_404) {
     const { Corps404_2027 } = await import("../maintenance/_v2027/Corps404");
     return <Corps404_2027 />;
   }
