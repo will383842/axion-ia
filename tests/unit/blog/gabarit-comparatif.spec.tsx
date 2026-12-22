@@ -236,7 +236,7 @@ describe("GabaritComparatif", () => {
     expect(h).not.toContain("tableau-recapitulatif");
   });
 
-  it("CtaMilieu : bouton Diagnostic IA 45 min, lien « Écrire un message »", () => {
+  it("CtaMilieu : bouton premier échange gratuit, lien « Écrire un message »", () => {
     const h = rendre(props());
     const milieu = h.slice(h.indexOf('class="cta-milieu"'));
     expect(milieu).toMatch(/class="btn btn--terracotta"[^>]*data-cta="diagnostic"/);

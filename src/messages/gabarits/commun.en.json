@@ -61,10 +61,10 @@
     "titreEm": "to action",
     "sousTitre": "For your business, anywhere in France.",
     "diagnostic": {
-      "long": "Book a call",
-      "court": "Book a call",
+      "long": "A free first call",
+      "court": "First call",
       "sous": "A free first call · by video or phone",
-      "aria": "Book a call, free",
+      "aria": "A free first call",
       "pastille": "Free"
     },
     "journee": {
@@ -85,14 +85,14 @@
   "ctaMilieu": {
     "titre": "And at your place, where to start?",
     "texte": "In a free first call, we look at your situation and pick the first task to hand to AI.",
-    "bouton": "Book a call",
+    "bouton": "A free first call",
     "lien": "See how the AI Day runs"
   },
   "ctaFin": {
     "surtitre": "Take action",
     "titre": "Turn this reading into a first trial",
     "texte": "Pick the entry point that suits you.",
-    "diagnostic": "Book a call",
+    "diagnostic": "A free first call",
     "journee": "Discover the AI Day",
     "message": "Write a message",
     "etapesTitre": "How the first call runs",

@@ -40,7 +40,7 @@ const PAGES_ECRITES_EN_DUR: ReadonlyArray<{ page: string; title: string; descrip
   },
   {
     page: "/fr/audit/strategique-eti",
-    title: "Audit IA ETI et grand groupe : plan et règles · Axion-IA",
+    title: "Audit stratégique multi-sites : plan et règles · Axion-IA",
   },
   {
     page: "/fr/implementation/par-fonction",
