@@ -1,0 +1,153 @@
+/**
+ * Pages annexes de la landing apporteurs v2027 (`/apporteur-affaires`, `/apporteur-affaires-independant-…`) : clé
+ * éteinte = ancienne page, même corps que la landing sans fil d'Ariane ni données structurées, `noindex`, mesure
+ * conservée (`landing`, `?depuis=`), aucune valeur interdite, interrupteur en import dynamique dans les deux routes.
+ */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  sansCommentaires,
+  trouverInterdits,
+} from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
+import { REFONTE } from "@/lib/refonte/pages";
+import { lireDepuis } from "@/server/calendly/choix-rendez-vous";
+
+vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
+    <a href={href}>{children}</a>
+  ),
+}));
+const Mesure = ({ landing }: { landing: string }) => <i data-vue={landing} />;
+
+import { ANNEXES, CLE_ANNEXES, type Annexe } from "../annexes-2027";
+import { TITRE_META } from "../contenu-2027";
+import { metaAnnexeApporteurs2027 } from "../meta-2027";
+import { PageAnnexeApporteurs2027 } from "../PageAnnexe";
+
+const APP = resolve(__dirname, "../../..");
+const ROUTES: Record<Annexe, string> = {
+  facebook: "apporteur-affaires/page.tsx",
+  independant: "apporteur-affaires-independant-formation-ia-entreprise/page.tsx",
+};
+const NOMS = Object.keys(ANNEXES) as Annexe[];
+const rendu = (annexe: Annexe) =>
+  renderToStaticMarkup(PageAnnexeApporteurs2027({ locale: "fr", annexe, Mesure }));
+const texteDe = (html: string) =>
+  html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#x27;|&#39;/g, "’")
+    .replace(/&amp;/g, "&")
+    .replace(/[\u00a0\u202f]/g, " ")
+    .replace(/\s+/g, " ");
+
+describe("interrupteur", () => {
+  it("la clé lue est éteinte : rien ne change pour le visiteur", () => {
+    expect(CLE_ANNEXES).toBe("landing-annonce");
+    expect(REFONTE.pages[CLE_ANNEXES]).toBe("ancienne");
+  });
+
+  it.each(NOMS)("%s : la route lit la clé, en import dynamique, et garde l'ancien rendu", (a) => {
+    const src = sansCommentaires(readFileSync(resolve(APP, ROUTES[a]), "utf8"));
+    expect(src.match(new RegExp(`pageNouvelle\\("${CLE_ANNEXES}", locale\\)`, "g"))).toHaveLength(
+      2,
+    );
+    expect(src).toContain(`avecApercu("${CLE_ANNEXES}"`);
+    expect(src).not.toContain('"landing-apporteurs"');
+    expect(src).toContain('await import("../devenir-commercial-ia/_v2027/PageAnnexe")');
+    expect(src).toContain('await import("../devenir-commercial-ia/_v2027/meta-2027")');
+    expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
+    expect(src).toContain(`annexe: "${a}", Mesure: LandingViewTracker`);
+    expect(src).toMatch(a === "facebook" ? /FacebookLandingPage\(\{ params \}\)/ : /<ShellLanding/);
+    expect(src).toContain("export const revalidate = 3600");
+  });
+
+  it("les adresses des réglages sont celles des dossiers de route", () => {
+    for (const a of NOMS) expect(ROUTES[a]).toBe(`${ANNEXES[a].chemin.slice(1)}/page.tsx`);
+  });
+
+  it("aucun « use client » dans les fichiers ajoutés", () => {
+    for (const f of ["annexes-2027.ts", "PageAnnexe.tsx"]) {
+      expect(readFileSync(resolve(__dirname, "..", f), "utf8")).not.toMatch(/["']use client["']/);
+    }
+  });
+});
+
+describe.each(NOMS)("rendu de l'annexe %s", (a) => {
+  const html = rendu(a);
+
+  it("un seul H1 de la maquette, marqueur data-refonte, feuille de la landing, pas de <main>", () => {
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+    expect(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])).toContain("Présentez. Soyez payé.");
+    expect(html).toContain('data-refonte="2027"');
+    expect(html).toContain("/refonte/pages/landing-apporteurs.css");
+    expect(html).not.toContain("<main");
+  });
+
+  it("ni fil d'Ariane ni données structurées (page noindex, la principale garde le référencement)", () => {
+    expect(html).not.toContain("application/ld+json");
+    expect(html).not.toContain("Fil d&#x27;Ariane");
+    expect(html).not.toMatch(/JobPosting|BreadcrumbList|FAQPage/);
+  });
+
+  it("trois boutons de réservation, avec les valeurs de mesure de l'ancienne page", () => {
+    const depuis = [...html.matchAll(/href="\/fr\/appel\/apporteur\?depuis=([^"]+)"/g)].map(
+      (m) => m[1]!,
+    );
+    expect([...depuis].sort()).toEqual(Object.values(ANNEXES[a].depuis).sort());
+    for (const d of depuis) expect(lireDepuis(d)).toBe(d);
+    expect(html).not.toMatch(/href="[^"]*candidature/);
+  });
+
+  it("la vue est mesurée sous l'identifiant de l'ancienne page", () => {
+    expect(html.match(/data-vue="/g)).toHaveLength(1);
+    expect(html).toContain(`data-vue="${ANNEXES[a].landing}"`);
+  });
+
+  it("le texte rendu ne porte aucune valeur interdite", () => {
+    const t = texteDe(html);
+    expect(trouverInterdits(t)).toEqual([]);
+    expect(t).not.toMatch(/Qualiopi|certifi|Aucun gain|AXION IA SAS|récente/i);
+    expect(t).not.toMatch(/Axion-IA(?!\.com)/);
+  });
+});
+
+describe("coquille", () => {
+  it("la page Facebook garde la coquille de tunnel avec le menu du site ; la page indépendant n'en a pas", () => {
+    expect(rendu("facebook")).toMatch(/class="tunnel-facebook" data-avec-menu=""/);
+    expect(rendu("independant")).not.toContain("tunnel-facebook");
+  });
+
+  it("les valeurs de mesure sont celles de l'ancien code", () => {
+    expect(ANNEXES.facebook.landing).toBe("apporteur-court");
+    expect(ANNEXES.independant.landing).toBe("apporteur-independant");
+    const pub = readFileSync(
+      resolve(APP, "../../components/recrutement/landings/SectionsPub.tsx"),
+      "utf8",
+    );
+    for (const d of [ANNEXES.facebook.depuis.haut, ANNEXES.facebook.depuis.bas]) {
+      expect(pub).toContain(`/fr/appel/apporteur?depuis=${d}`);
+    }
+  });
+});
+
+describe("métadonnées", () => {
+  it.each(NOMS)("%s : titre de la maquette, noindex et follow, description courte", async (a) => {
+    const m = await metaAnnexeApporteurs2027(a);
+    expect(m.title).toEqual({ absolute: TITRE_META });
+    expect(m.robots).toEqual({ index: false, follow: true });
+    expect(String(m.description).length).toBeLessThanOrEqual(160);
+    expect(trouverInterdits(String(m.description))).toEqual([]);
+  });
+
+  it("la page indépendant garde sa canonique vers elle-même ; la page Facebook n'en pose pas", async () => {
+    const ind = await metaAnnexeApporteurs2027("independant");
+    expect(JSON.stringify(ind.alternates?.canonical)).toContain(ANNEXES.independant.chemin);
+    expect(JSON.stringify(ind.alternates)).not.toContain("devenir-commercial-ia");
+    expect((await metaAnnexeApporteurs2027("facebook")).alternates).toBeUndefined();
+  });
+});

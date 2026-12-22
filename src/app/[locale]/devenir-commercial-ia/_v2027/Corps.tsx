@@ -46,14 +46,40 @@ import {
 import { jsonLdLandingApporteurs2027 } from "./jsonld-2027";
 import { ICONES_COMMENCER, IllustrationHero, SCENES_ETAPES } from "./visuels";
 
+/** Emplacement d'un bouton de réservation dans la page. */
+type Place = "haut" | "bas" | "mobile";
+
+/**
+ * Réglages d'une page ANNEXE (`/apporteur-affaires`, `/apporteur-affaires-independant-formation-ia-entreprise`) : même
+ * landing, servie en `noindex`. Pas de fil d'Ariane ni de données structurées (la page principale garde seule le
+ * référencement, et ces pages n'en émettaient pas) ; `depuis` garde les valeurs de mesure de l'ancienne page.
+ */
+export interface AnnexeApporteurs {
+  depuis: Readonly<Record<Place, string>>;
+}
+
+const DEPUIS_PRINCIPALE: Readonly<Record<Place, string>> = {
+  haut: "haut",
+  bas: "bas",
+  mobile: "mobile",
+};
+
 /** Bouton vers la réservation d'un échange apporteur (`?depuis=` = emplacement du clic, forme acceptée par `lireDepuis`). */
-function BoutonDevenir({ depuis, clair = false }: { depuis: string; clair?: boolean }) {
+function BoutonDevenir({
+  place,
+  depuis,
+  clair = false,
+}: {
+  place: Place;
+  depuis: Readonly<Record<Place, string>>;
+  clair?: boolean;
+}) {
   return (
     <Link
-      className={["p27-btn", clair ? "lap-btn--clair" : "", depuis === "haut" ? "lap-btn-haut" : ""]
+      className={["p27-btn", clair ? "lap-btn--clair" : "", place === "haut" ? "lap-btn-haut" : ""]
         .filter(Boolean)
         .join(" ")}
-      href={`${RESERVATION}?depuis=${depuis}`}
+      href={`${RESERVATION}?depuis=${depuis[place]}`}
       prefetch={false}
     >
       {LIBELLE_BOUTON}
@@ -109,16 +135,17 @@ function Duo({
   );
 }
 
-export function CorpsLandingApporteurs2027() {
+export function CorpsLandingApporteurs2027({ annexe }: { annexe?: AnnexeApporteurs } = {}) {
+  const depuis = annexe?.depuis ?? DEPUIS_PRINCIPALE;
   return (
     <CadrePage2027 cle={CLE_PAGE}>
       <FeuillePage2027 cle={CLE_PAGE} />
-      <JsonLd graphe={jsonLdLandingApporteurs2027()} />
+      {annexe ? null : <JsonLd graphe={jsonLdLandingApporteurs2027()} />}
 
       {/* 1. Premier écran : le montant, en grand */}
       <section className="lap-hero" aria-labelledby="lap-h1">
         <div className="p27-in">
-          <FilAriane items={FIL} />
+          {annexe ? null : <FilAriane items={FIL} />}
           <div className="lap-hero-g">
             <div className="lap-hero-t">
               <p className="lap-kick">{SURTITRE}</p>
@@ -139,7 +166,7 @@ export function CorpsLandingApporteurs2027() {
               </p>
               <p className="lap-prudence">{HERO.prudence}</p>
               <div className="lap-actions">
-                <BoutonDevenir depuis="haut" />
+                <BoutonDevenir place="haut" depuis={depuis} />
                 <a className="p27-btn p27-btn--contour lap-d" href="#comment">
                   {HERO.secondaire}
                 </a>
@@ -258,7 +285,7 @@ export function CorpsLandingApporteurs2027() {
       <Section fond="mocha" id="devenir" etiquette="lap-t-fin">
         <div className="lap-final">
           <Titre niveau={2} id="lap-t-fin" texte={APPEL_FINAL.titre} />
-          <BoutonDevenir depuis="bas" clair />
+          <BoutonDevenir place="bas" depuis={depuis} clair />
           <p className="lap-lien">
             <Link href={LIENS.dossier.href} prefetch={false}>
               {LIENS.dossier.libelle}
@@ -273,7 +300,7 @@ export function CorpsLandingApporteurs2027() {
 
       {/* Barre collante, téléphone seulement : CSS pur (sticky), aucun JavaScript */}
       <div className="lap-barre">
-        <BoutonDevenir depuis="mobile" />
+        <BoutonDevenir place="mobile" depuis={depuis} />
       </div>
     </CadrePage2027>
   );

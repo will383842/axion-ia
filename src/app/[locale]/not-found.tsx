@@ -1,11 +1,12 @@
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import { Section } from "@/components/layout/Section";
 import { Cta } from "@/components/marketing/Cta";
 import { Link } from "@/i18n/navigation";
 import { prefetchPourHref } from "@/lib/prefetch-appel";
+import { pageNouvelle } from "@/lib/refonte/choix";
 
 // Audit GSC 2026-05-18 — fix "Exclue par la balise noindex" sur soft 404.
 //
@@ -22,15 +23,34 @@ import { prefetchPourHref } from "@/lib/prefetch-appel";
 // hérité (replace shallow par {} → strip canonical homepage + hreflang). Même
 // si Next 16 ne propage pas 404 sur streamed response (limitation documentée),
 // Google honore le noindex explicite et désindexe l'URL en 2-4 semaines.
-export const metadata: Metadata = {
+const META_ANCIENNE: Metadata = {
   title: "Page introuvable · Page not found · Axion-IA.com",
   robots: { index: false, follow: false },
   alternates: {},
 };
 
+// Refonte 2027 : métadonnées de la nouvelle 404 (titre simple, la marque est ajoutée une seule fois par le gabarit du
+// layout) si la clé « erreur » vaut « nouvelle » ou en aperçu admin. `noindex, nofollow` et `alternates: {}` dans les
+// deux versions. Clé éteinte, hors aperçu : les métadonnées ci-dessus, inchangées.
+export async function generateMetadata(): Promise<Metadata> {
+  if (await pageNouvelle("erreur", await getLocale())) {
+    const { meta404_2027 } = await import("../maintenance/_v2027/meta-2027");
+    return meta404_2027();
+  }
+  return META_ANCIENNE;
+}
+
 // 404 locale-scoped — doctrine v3 (halo-warm + eyebrow + dot terracotta +
 // titleEm italique terracotta serif + suggestions de pages + CTAs pill).
 export default async function LocaleNotFound() {
+  // Refonte 2027 : nouveau corps (serveur seulement, maquette `39-isolees-erreurs-landings/maquette-404.html`) derrière
+  // la clé « erreur ». Le statut HTTP ne dépend pas du corps : il reste celui du catch-all (`notFound()`). L'ancien
+  // rendu suit, inchangé.
+  if (await pageNouvelle("erreur", await getLocale())) {
+    const { Corps404_2027 } = await import("../maintenance/_v2027/Corps404");
+    return <Corps404_2027 />;
+  }
+
   const t = await getTranslations("errors");
 
   const suggestions = [
