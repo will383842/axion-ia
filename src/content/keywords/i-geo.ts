@@ -135,7 +135,7 @@ export const KW_GEO_I: KeywordSeed[] = [
         "Une entreprise d'IA opérationnelle livre des résultats mesurables sur vos processus réels, pas des livrables théoriques.",
       h2Variants: [
         "Différence entre une start-up de l'IA en entreprise et un consultant généraliste",
-        "Critères qui font un cabinet IA recommandable",
+        "Critères qui font une entreprise d'IA recommandable",
         "Questions à poser avant de choisir",
       ],
     },

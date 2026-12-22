@@ -379,7 +379,9 @@ describe("relecture Opus : accueil, régions, presse, transparence (décisions n
   });
 
   it("mineurs : point final EN en a-propos, regex sansVille supprimé, commentaires seo.ts", () => {
-    expect(page("src/app/[locale]/a-propos/page.tsx")).toMatch(/based in France\. It supports/);
+    expect(page("src/app/[locale]/a-propos/page.tsx")).toMatch(
+      /French start-up for AI in business\. It supports/,
+    );
     expect(lire("src/app/llms-full.txt/route.ts")).not.toMatch(/sansVille/);
     const seo = lire("src/lib/seo.ts");
     expect(seo).not.toMatch(/siège[^\n]{0,20}Grenoble|address Grenoble réelle|Grenoble réel\)/);

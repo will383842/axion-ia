@@ -845,7 +845,7 @@ export const KW_NOTORIETE_H: KeywordSeed[] = [
       h1: "Un cabinet IA qui déploie vraiment — Des missions IA opérationnelles en France",
       metaTitle: "Start-up française de l'IA — Missions déployées",
       metaDescription:
-        "Axion-IA ne fait pas que conseiller : nous déployons des IA opérationnelles dans vos équipes. Exemples de missions livrées et utilisées au quotidien.",
+        "Axion-IA.com ne fait pas que conseiller : nous déployons des IA opérationnelles dans vos équipes. Exemples de missions livrées et utilisées au quotidien.",
       h2Variants: [
         "La différence entre conseil IA et déploiement IA",
         "Nos missions IA livrées : exemples par secteur",

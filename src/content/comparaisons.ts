@@ -54,8 +54,8 @@ export const COMPARISONS: ReadonlyArray<Comparison> = [
     fr: {
       title: "IA toute prête ou IA sur mesure : que choisir ?",
       excerpt:
-        "Le SaaS IA générique couvre l'essentiel des besoins standards. Le cabinet adresse les besoins spécifiques au métier.",
-      body: "Le SaaS IA générique (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) couvre l'essentiel des besoins productivité standards : rédaction, résumés, traduction, analyse de documents génériques. Coût 20-30 €/user/mois. Une start-up de l'IA en entreprise comme Axion-IA.com adresse les besoins spécifiques métier non couverts : intégration aux process internes, RAG sur documents propriétaires, agents adaptés à votre stack outil. Coût ponctuel 5-50 k€ par projet, ROI mesurable sur 6-12 mois. Règle simple : commencez par le SaaS générique, escaladez au cabinet quand un besoin spécifique justifie un projet > 5 k€.",
+        "Le SaaS IA générique couvre l'essentiel des besoins standards. Un accompagnement sur mesure répond aux besoins spécifiques au métier.",
+      body: "Le SaaS IA générique (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) couvre l'essentiel des besoins productivité standards : rédaction, résumés, traduction, analyse de documents génériques. Coût 20-30 €/user/mois. Une start-up de l'IA en entreprise comme Axion-IA.com adresse les besoins spécifiques métier non couverts : intégration aux process internes, RAG sur documents propriétaires, agents adaptés à votre stack outil. Coût ponctuel 5-50 k€ par projet, ROI mesurable sur 6-12 mois. Règle simple : commencez par le SaaS générique, passez à un accompagnement sur mesure quand un besoin spécifique justifie un projet > 5 k€.",
     },
     en: {
       title: "AI consultancy vs generic SaaS: when to pick what?",

@@ -241,7 +241,7 @@ export default async function ComparisonsListPage({ params }: Props) {
               <CardContent>
                 <p className="text-fg-soft text-sm leading-snug">
                   {isFr
-                    ? "Recommandation par défaut : un accompagnement sur mesure pour cadrage + implémentation packagée. Hybride avec SaaS ciblé sur les fonctions stables."
+                    ? "Recommandation par défaut : un accompagnement sur mesure : cadrage, puis mise en place. Hybride avec SaaS ciblé sur les fonctions stables."
                     : "Default recommendation: tailor-made support for scoping + packaged implementation. Hybrid with SaaS targeted on stable functions."}
                 </p>
               </CardContent>

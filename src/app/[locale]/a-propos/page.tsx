@@ -243,7 +243,7 @@ export default async function About({ params }: Props) {
           id: "definition",
           question: "What is Axion-IA.com?",
           answer:
-            "Axion-IA.com is a French start-up for AI in business, based in France. It supports businesses, non-profits and public bodies on AI audits, training, production AI implementation, 1-to-1 coaching and AI-augmented websites, with a focus on concrete, measurable results.",
+            "Axion-IA.com is a French start-up for AI in business. It supports businesses, non-profits and public bodies on AI audits, training, production AI implementation, 1-to-1 coaching and AI-augmented websites, with a focus on concrete, measurable results.",
         },
         {
           id: "siege",
