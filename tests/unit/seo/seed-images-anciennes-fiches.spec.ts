@@ -122,6 +122,18 @@ describe("anciennes fiches : les textes", () => {
     }
   });
 
+  it("fondateur : chaque scène mise en scène se dit illustration, exemple ou décor", () => {
+    // L'expression « mise en situation » est exclue des fiches : on le dit autrement.
+    const scenes = FONDATEUR.filter((f) => f.slug.startsWith("axion-ia-"));
+    expect(scenes).toHaveLength(7);
+    const muettes = scenes.filter(
+      ({ fiche }) =>
+        !/illustr|décor/i.test(`${fiche.description} ${fiche.aiSummary}`) ||
+        /pendant une|en pleine|lors d/i.test(String(fiche.caption)),
+    );
+    expect(muettes.map((f) => f.slug)).toEqual([]);
+  });
+
   it("aucune formule d'appel dans plus de 3 descriptions", () => {
     const formules = new Map<string, number>();
     for (const { fiche } of FICHES) {
