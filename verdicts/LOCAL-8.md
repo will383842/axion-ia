@@ -8,3 +8,8 @@ Garde des profils non publics (SIREN, contrat) inchangé ; test ajouté qui le p
 Tests ajoutés ou réécrits : défaut/panne = indexé, coupe-circuit = retiré, garde SIREN/contrat, coupe-circuit sans prérequis.
 Tests ciblés : 1684 + 601 verts (equipe lib/app/console/server) ; src/server/equipe complet non terminé en une passe, aucun échec vu.
 Typecheck : vert (13 Go de mémoire) ; hooks de commit passés.
+
+## Vérification indépendante (second passage)
+- Dernier état de `claude/local-google` (a93f7be77) : structure-document (a11y), hub-pages-generiques, provisoire-lecture, generique-locale, provisoires du plan du site : 5 fichiers, 53 tests verts.
+- Le défaut « indexées » est verrouillé par hub-pages-generiques ; la clé retenue diffère de l'exemple de la consigne, sans effet fonctionnel.
+- Reste : lire la CI de la PR.
