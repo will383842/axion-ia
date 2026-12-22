@@ -12,40 +12,51 @@ import { activerApercu, pageAllumee } from "./outils";
  */
 const ENCRE = "rgb(20, 16, 14)"; // --color-ink
 
-test("de /fr/implementation à /fr par un lien : la section « Bras droit IA » reste sombre", async ({
-  page,
-  browserName,
-}) => {
-  // Les deux pages sont allumées pour le public ; sinon, aperçu admin (cookie `Secure` : chromium seulement).
-  if (!pageAllumee("accueil") || !pageAllumee("mise-en-place")) {
-    test.skip(browserName !== "chromium", "cookie d'aperçu Secure : chromium seulement");
-    await activerApercu(page);
-  }
-  await page.setViewportSize({ width: 1440, height: 900 });
+// Comme les autres tests de ce dossier : projet `chromium` seulement (seul navigateur où ce parcours a été vérifié).
+test.skip(
+  ({ browserName }) => browserName !== "chromium",
+  "parcours vérifié sur chromium seulement",
+);
 
-  const r = await page.goto("/fr/implementation");
+test("/fr, puis /fr/implementation, puis retour à /fr par un lien : la section « Bras droit IA » reste sombre", async ({
+  page,
+}) => {
+  // Les deux pages sont allumées pour le public ; sinon, aperçu admin.
+  if (!pageAllumee("accueil") || !pageAllumee("mise-en-place")) await activerApercu(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const sansRechargement = (): Promise<boolean> =>
+    page.evaluate(() => (window as unknown as { __depart?: boolean }).__depart === true);
+
+  // 1. Chargement de l'accueil. MESURÉ : le défaut ne se voyait que si l'accueil avait été chargé EN PREMIER (sa
+  //    feuille, déjà dans <head>, n'y était pas réécrite au retour : celle de la page visitée ensuite, posée après,
+  //    gagnait). Ouvrir directement /fr/implementation puis aller à /fr ne le montrait pas : l'aller-retour, si.
+  const r = await page.goto("/fr");
   expect(r?.ok()).toBe(true);
+  const bras = page.locator(".p27 .bras-v");
+  await expect(bras).toHaveCount(1);
+  await expect(bras).toHaveCSS("background-color", ENCRE);
+  await page.waitForLoadState("networkidle"); // hydratation : les clics doivent être pris par le routeur
+  await page.evaluate(() => {
+    (window as unknown as { __depart?: boolean }).__depart = true;
+  });
+
+  // 2. Vers /fr/implementation par un lien interne (pied de page) : navigation CÔTÉ CLIENT, aucun rechargement.
+  await page.locator('footer a[href="/fr/implementation"]').first().click();
+  await expect(page).toHaveURL(/\/fr\/implementation\/?$/);
   await expect(page.locator('.p27[data-page="mise-en-place"]')).toHaveCount(1);
-  // Témoin : la feuille de la page quittée est bien là avant le départ (sinon le contrôle final ne prouverait rien).
+  // Témoin : la feuille de cette page est bien là avant le départ (sinon le contrôle final ne prouverait rien).
   await expect(page.locator('style[data-feuille*="mise-en-place"]')).not.toHaveCount(0);
 
-  // Navigation CÔTÉ CLIENT : un lien interne vers l'accueil, aucun rechargement du document.
-  await page.waitForLoadState("networkidle"); // hydratation : le clic doit être pris par le routeur
-  await page.evaluate(() => {
-    (window as unknown as { __sansRechargement?: boolean }).__sansRechargement = true;
-  });
+  // 3. Retour à l'accueil par un lien interne (en-tête), toujours sans rechargement.
   await page.locator('header a[href="/fr"]').first().click();
   await expect(page).toHaveURL(/\/fr\/?$/);
   await expect(page.locator('.p27[data-page="accueil"]')).toHaveCount(1);
   await expect(page.locator('.p27[data-page="mise-en-place"]')).toHaveCount(0);
   expect(
-    await page.evaluate(
-      () => (window as unknown as { __sansRechargement?: boolean }).__sansRechargement === true,
-    ),
-    "la navigation a rechargé le document : ce test ne prouve rien",
+    await sansRechargement(),
+    "une navigation a rechargé le document : ce test ne prouve rien",
   ).toBe(true);
 
-  const bras = page.locator(".p27 .bras-v");
   await expect(bras).toHaveCount(1);
   await expect(bras).toHaveCSS("background-color", ENCRE);
   expect(
