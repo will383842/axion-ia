@@ -140,8 +140,13 @@ test.describe("FAQ et AI Act v2027, aperçu allumé", () => {
 
         await axeSansErreur(page);
 
-        // Les liens ne dépendent pas de la largeur : contrôle une seule fois, à la première.
-        if (largeur === LARGEURS[0].largeur) await verifierLiensDuMain(page);
+        // Les liens ne dépendent pas de la largeur : contrôle une seule fois, à la première. `verifierLiensDuMain`
+        // allonge lui-même le délai de ce test selon le nombre de liens (/fr/faq en porte environ 90) et exige un
+        // statut < 400 pour CHAQUE lien : le nombre vérifié doit rester celui de la page.
+        if (largeur === LARGEURS[0].largeur) {
+          const verifies = await verifierLiensDuMain(page);
+          expect(verifies).toBeGreaterThan(0);
+        }
         expect(erreurs).toEqual([]);
       });
     }

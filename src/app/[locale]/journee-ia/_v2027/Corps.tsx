@@ -17,6 +17,7 @@ import { preload } from "react-dom";
 
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
@@ -48,6 +49,7 @@ import {
   STRUCTURES,
   type QuestionJournee,
 } from "./contenu-2027";
+import { FAQ_RETROUVEE_JOURNEE, SUJET_FAQ_RETROUVEE_JOURNEE } from "./faq-retrouvee-2027";
 import { jsonLdJourneeIa2027 } from "./jsonld-2027";
 
 const BASE = "/refonte/pages/journee-ia";
@@ -595,6 +597,7 @@ export async function CorpsJourneeIA2027() {
         />
         {/* eslint-enable @next/next/no-img-element */}
       </section>
+      <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_JOURNEE} questions={FAQ_RETROUVEE_JOURNEE} />
     </CadrePage2027>
   );
 }

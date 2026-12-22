@@ -2,8 +2,9 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { loginAsAdmin } from "../fixtures/admin-auth";
+import { DELAI_REQUETE_MS, budgetLiensMs, statutsDesLiens } from "./liens-du-main";
 
 /** Outils des tests e2e des pages v2027 (aperçu admin). Projet `chromium` seulement (cookie d'aperçu `Secure`). */
 
@@ -34,22 +35,26 @@ export async function liensDuMain(page: Page): Promise<string[]> {
 
 /**
  * Chaque lien interne de `<main>` répond (statut < 400, redirections suivies). Les URL sont dédoublonnées
- * (`liensDuMain`) et demandées en parallèle par paquets de 6 : une par une, la boucle dépassait les 30 s
- * d'un test sur un runner chargé. Les liens ne dépendent pas de la largeur d'écran : à appeler à une seule largeur.
- * `garder` filtre les liens à vérifier (échantillonnage). Retourne le nombre de requêtes émises.
+ * (`liensDuMain`), demandées en HEAD puis en GET si le HEAD échoue, par lots de 12 (`liens-du-main.ts`). Le délai du
+ * test est allongé selon le nombre de liens : sur un runner chargé, un plafond fixe de 30 s cassait `/fr/faq`.
+ * Les liens ne dépendent pas de la largeur d'écran : à appeler à une seule largeur.
+ * `garder` filtre les liens à vérifier (échantillonnage). Retourne le nombre de liens vérifiés.
  */
 export async function verifierLiensDuMain(
   page: Page,
   garder: (href: string) => boolean = () => true,
 ): Promise<number> {
   const hrefs = (await liensDuMain(page)).filter(garder);
-  for (let i = 0; i < hrefs.length; i += 6) {
-    const lot = hrefs.slice(i, i + 6);
-    const statuts = await Promise.all(
-      lot.map(async (h) => (await page.request.get(h, { maxRedirects: 5 })).status()),
-    );
-    statuts.forEach((statut, k) => expect(statut, lot[k]).toBeLessThan(400));
-  }
+  const info = test.info();
+  info.setTimeout(info.timeout + budgetLiensMs(hrefs.length));
+  const options = { maxRedirects: 5, timeout: DELAI_REQUETE_MS };
+  const statuts = await statutsDesLiens(hrefs, {
+    head: async (h) => (await page.request.head(h, options)).status(),
+    get: async (h) => (await page.request.get(h, options)).status(),
+  });
+  expect(statuts).toHaveLength(hrefs.length);
+  for (const { href, statut, methode } of statuts)
+    expect(statut, `${href} (${methode})`).toBeLessThan(400);
   return hrefs.length;
 }
 

@@ -5,6 +5,7 @@ import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027"
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { Faq } from "@/components/pages-2027/socle/Faq";
+import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
@@ -19,6 +20,7 @@ import {
   SURCOUCHE_FICHES,
 } from "./contenu-2027";
 import { preparerFiche } from "./fiche-donnees";
+import { faqRetrouveeFiche } from "./fiche-faq-retrouvee";
 import { Fleche, Icone, SpriteFormations } from "./Icone";
 import { grapheFiche2027 } from "./jsonld-2027";
 
@@ -75,6 +77,7 @@ export function CorpsFormationFiche2027({ slug }: { slug: string }) {
   const d = preparerFiche(slug);
   if (!d) return null;
   const sur = SURCOUCHE_FICHES[slug] ?? {};
+  const faqPlus = faqRetrouveeFiche(d);
   const icone = METIERS[slug]?.icone ?? SECTEURS[slug]?.icone ?? "etincelle";
   const nbModules = d.modules.length;
   const titreModules: TexteAccent = sur.titreModules ?? {
@@ -265,7 +268,9 @@ export function CorpsFormationFiche2027({ slug }: { slug: string }) {
 
       <Section id="questions" etiquette="t-faq">
         <Titre niveau={2} texte={titreFaq} large id="t-faq" />
-        {d.faq.length > 0 ? <Faq id="faq-fiche" questions={d.faq} jsonLd autresApres={3} /> : null}
+        {d.faq.length > 0 ? (
+          <Faq id="faq-fiche" questions={d.faq} jsonLd autresApres={3} enPlus={faqPlus} />
+        ) : null}
         <div className="fm-plus">
           <details>
             <summary>Objectifs et public</summary>
@@ -388,6 +393,7 @@ export function CorpsFormationFiche2027({ slug }: { slug: string }) {
           </Link>
         </nav>
       </BandeauNuit>
+      <FaqRetrouvee sujet="cette formation" questions={faqPlus} />
       <JsonLd graphe={grapheFiche2027(d)} />
     </CadrePage2027>
   );

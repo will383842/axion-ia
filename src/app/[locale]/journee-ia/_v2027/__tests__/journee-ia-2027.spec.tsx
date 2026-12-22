@@ -171,19 +171,24 @@ describe("rendu du corps", () => {
     expect(externes).toEqual(["https://eur-lex.europa.eu/eli/reg/2024/1689/oj"]);
   });
 
-  it("la FAQ visible est exactement le FAQPage (8 questions, même texte)", async () => {
+  it("la FAQ visible est exactement le FAQPage (8 questions en haut, 7 remises en bas, même texte)", async () => {
     const html = await rendu();
     const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(
       (m) => texteDe(m[1]!).replace(/\s+/g, " ").trim(),
     );
-    expect(visibles).toHaveLength(8);
+    expect(visibles).toHaveLength(15);
+    // Les 7 dernières sont dans le bloc replié du bas de page, sous le dernier écran (refonte GEO lot 3).
+    const bas = html.slice(html.indexOf("data-faq-retrouvee"));
+    expect(html.indexOf("data-faq-retrouvee")).toBeGreaterThan(html.indexOf('id="faq"'));
+    expect(bas.match(/<summary data-faq-q="">/g)).toHaveLength(7);
+    expect(texteDe(bas)).toContain("Combien coûte un audit IA pour une PME");
     const faq = jsonLdJourneeIa2027()[2] as {
       mainEntity: { name: string; acceptedAnswer: { text: string } }[];
     };
     const sansEspaces = (x: string) => x.replace(/\s+/g, "");
     expect(faq.mainEntity.map((q) => sansEspaces(q.name))).toEqual(visibles.map(sansEspaces));
     const reponses = [
-      ...html.matchAll(/<div class="reponse" data-faq-a="[^"]*">([\s\S]*?)<\/div>/g),
+      ...html.matchAll(/<(?:div class="reponse"|p) data-faq-a="[^"]*">([\s\S]*?)<\/(?:div|p)>/g),
     ].map((m) => texteDe(m[1]!));
     expect(reponses.map(sansEspaces)).toEqual(
       faq.mainEntity.map((q) => sansEspaces(q.acceptedAnswer.text)),

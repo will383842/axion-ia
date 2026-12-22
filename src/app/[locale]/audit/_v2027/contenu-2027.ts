@@ -32,13 +32,13 @@ export const CHEMIN_DEMANDE = "/audit/demande";
 // ── Hub : /fr/audit ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const HUB = {
-  titreMeta: "Audit IA en entreprise : où gagner du temps",
+  titreMeta: "Audit IA PME : où gagner du temps avec l’IA",
   descriptionMeta:
     "Audit IA en entreprise : nous repérons les tâches que l’IA peut prendre et les chiffrons en heures et en euros. Ciblé, stratégique ou multi-sites, sur devis.",
   ogAlt:
     "Audit IA en entreprise : les tâches que l’IA peut prendre, chiffrées en heures et en euros.",
   h1: { avant: "Audit IA en entreprise : où ", accent: "gagner", apres: " du temps." },
-  appui: "Les tâches que l’IA peut prendre, chiffrées.",
+  appui: "Pour les PME : les tâches que l’IA peut prendre, chiffrées.",
   enBrefTitre: "L’audit en bref",
   enBref:
     "L’audit IA d’Axion-IA.com repère les tâches que l’IA peut prendre dans votre entreprise, association ou collectivité, les classe et les chiffre en heures et en euros. La plupart commencent par la Journée IA, dans vos locaux ; l’audit approfondi se chiffre sur devis écrit.",
