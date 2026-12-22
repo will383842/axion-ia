@@ -496,8 +496,10 @@ export default async function PublicAuthorPage({ params }: Props) {
 
   const resolu = await resoudreFicheEquipe(slug);
   if (resolu?.type === "deplace") permanentRedirect(`/fr/equipe/${resolu.slug}`);
-  // Décision du 20/12 : jamais de 404 sur une fiche, et un seul code (307) vers le formulaire d'Axion-IA.com.
-  if (!resolu || resolu.type === "retire") return allerAuRepli();
+  // Slug jamais publié (inconnu, faute de frappe) : 404, sans quoi chaque nom inventé deviendrait une adresse redirigée.
+  if (!resolu) notFound();
+  // Adresse d'une fiche déjà publiée puis retirée : 307 vers le formulaire d'Axion-IA.com, code unique quel que soit le motif.
+  if (resolu.type === "retire") return allerAuRepli();
 
   // ── Collaborateur publié en base ───────────────────────────────────────
   if (resolu.type === "membre") {

@@ -156,10 +156,8 @@ describe("page d'un hub par type", () => {
     );
   });
 
-  it("interrupteur éteint ou hub absent (lecteur `null`) : résolution d'avant → renvoi vers le contact", async () => {
-    await expect(Page({ params: params("mise-en-relation") })).rejects.toThrow(
-      "NEXT_REDIRECT /fr/contact?depuis=relais-equipe#formulaire",
-    );
+  it("interrupteur éteint ou hub absent (lecteur `null`) : résolution d'avant → slug jamais publié, 404", async () => {
+    await expect(Page({ params: params("mise-en-relation") })).rejects.toThrow("NEXT_NOT_FOUND");
     expect(m.fiche).toHaveBeenCalledWith("mise-en-relation");
   });
 });
