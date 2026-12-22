@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
+import { SceneUsage, type NomSceneUsage } from "@/components/pages-2027/usage/ScenesUsage";
 import type { PageRefonte } from "@/lib/refonte/pages";
 
 export type Courant = "documents" | "ressources" | null;
@@ -30,8 +31,11 @@ export function Chassis({
   pied = "court",
   feuillesEnPlus = [],
   courrierSeulement,
+  scene,
   children,
 }: {
+  /** Illustration propre à la page (écrans sans menu) : à droite à l'ordinateur, vignette au téléphone. */
+  scene?: NomSceneUsage;
   cle: PageRefonte;
   libelle: string;
   /** Navigation « Mon espace » (deux entrées) : montrée seulement si `courant` est défini ou `avecNav`. */
@@ -55,6 +59,7 @@ export function Chassis({
       {feuillesEnPlus.map((f) => (
         <FeuillePage2027 key={f} cle={f} />
       ))}
+      <FeuillePage2027 cle="pages-usage" />
       <div className="esp">
         <div className={`sh ${avecNav ? "sh-res" : "sh-jeton"}${large ? "large" : ""}`}>
           <header className="hd">
@@ -99,9 +104,20 @@ export function Chassis({
               ) : null}
             </div>
           </header>
-          <div className="mn" id="contenu">
-            {children}
-          </div>
+          {scene && !avecNav ? (
+            <div className="us-duo">
+              <div className="mn" id="contenu">
+                {children}
+              </div>
+              <div className="us-vis">
+                <SceneUsage nom={scene} />
+              </div>
+            </div>
+          ) : (
+            <div className="mn" id="contenu">
+              {children}
+            </div>
+          )}
           <footer className="ft">
             <div className="ft-in">
               {courrierSeulement ? (
