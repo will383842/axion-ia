@@ -50,6 +50,7 @@ import { avecConsigneContenuUtile, consigneContenuUtile } from "../brand/consign
 import { blocFichesGuide, blocGlossaireGuide } from "./branchement-guide";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
+import { CONSIGNE_AVIS, CONSIGNE_FAQ_VALIDE, CONSIGNE_POINT_CLE } from "../brand/consigne-briques";
 import { computeReadabilityFr, readabilityFitScore } from "../quality/readability";
 import { controlerLisibiliteV2 } from "../quality/lisibilite-v2";
 import { appendSourcesSection, articlePageSeoDefaults } from "../quality/article-quality";
@@ -317,12 +318,13 @@ href : ${config.recommendedCtaHref}
 label : ${config.recommendedCtaLabel}
 
 ## Avis d'expert
-"expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
+${CONSIGNE_AVIS}
 
 ## Champs synthèse (AEO)
 - "directAnswer": OBLIGATOIRE — réponse directe et autonome de 40 à 60 mots à la question / au sujet principal ("${safeKeyword}"), en phrases complètes, citable telle quelle par une IA. Jamais vide, jamais sous 40 mots.
-- "keyTakeaway": 1 à 2 phrases = LE point clé à retenir (synthèse autonome, citable telle quelle par une IA).
-- "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé ci-dessus.
+- ${CONSIGNE_POINT_CLE}
+- ${CONSIGNE_AVIS}
+- ${CONSIGNE_FAQ_VALIDE}
 
 ${consigneAngle(input.jobId)}${blocsGuideUtilisateur}
 ${sectionChiffresVerifies()}${blocContenuUtile}## Output attendu (JSON strict, sans balise markdown)

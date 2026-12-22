@@ -46,13 +46,13 @@ export interface DataQualityResult {
   readonly notes: ReadonlyArray<string>;
 }
 
-const MIN_DIRECT_ANSWER_WORDS = 40;
-const MIN_KEY_TAKEAWAY_WORDS = 5;
-const MIN_EXPERT_QUOTE_WORDS = 15;
-const MIN_FAQ_ITEMS = 4;
-const MIN_CITATIONS = 2;
+export const MIN_DIRECT_ANSWER_WORDS = 40;
+export const MIN_KEY_TAKEAWAY_WORDS = 5;
+export const MIN_EXPERT_QUOTE_WORDS = 15;
+export const MIN_FAQ_ITEMS = 4;
+export const MIN_CITATIONS = 2;
 
-const wordCount = (s: string): number => s.trim().split(/\s+/).filter(Boolean).length;
+export const wordCount = (s: string): number => s.trim().split(/\s+/).filter(Boolean).length;
 
 export function validateDataQuality(input: DataQualityInput): DataQualityResult {
   const reasons: string[] = [];
