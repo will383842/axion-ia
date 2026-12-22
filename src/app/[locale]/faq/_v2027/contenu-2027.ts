@@ -172,8 +172,8 @@ export const AI_ACT = {
       suite: " à l’IA, jusqu’à 15 personnes, une attestation chacune.",
     },
     {
-      gras: "Vous aider à être en règle",
-      suite: " : un kit conformité IA est inclus dans la Journée IA.",
+      gras: "Poser des règles d’usage",
+      suite: " : un kit règles d’usage de l’IA est inclus dans la Journée IA.",
     },
     {
       gras: "Mettre en place",
@@ -210,7 +210,7 @@ export const AI_ACT = {
     },
     {
       q: "Axion-IA.com peut-il dire si nous sommes en règle ?",
-      r: "Non : ce n’est pas une prestation juridique. Axion-IA.com forme vos équipes, vous aide à être en règle avec un kit conformité IA inclus dans la Journée IA, et met en place des dispositifs techniques. Votre conseil juridique analyse vos obligations.",
+      r: "Non : ce n’est pas une prestation juridique. Axion-IA.com forme vos équipes à bien utiliser l’IA, fournit un kit règles d’usage de l’IA, inclus dans la Journée IA, et met en place des dispositifs techniques. Votre conseil juridique analyse vos obligations.",
       lien: { href: "/journee-ia", texte: "Voir la Journée IA" },
     },
   ],

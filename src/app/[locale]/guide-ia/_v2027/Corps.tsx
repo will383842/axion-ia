@@ -461,8 +461,7 @@ export function CorpsGuideIa2027() {
             ) : null}
             <p className="k-maj">
               Page mise à jour le{" "}
-              <time dateTime={DATE_MAJ_ISO.slice(0, 10)}>{dateLisible(DATE_MAJ_ISO)}</time>. Guide :
-              édition de septembre 2026.
+              <time dateTime={DATE_MAJ_ISO.slice(0, 10)}>{dateLisible(DATE_MAJ_ISO)}</time>.
             </p>
             <p className="k-ia">
               <strong>Contenu rédigé avec l’aide de l’IA</strong>

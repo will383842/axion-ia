@@ -365,7 +365,7 @@ export const FICHES_2027: Readonly<Record<string, Fiche2027>> = {
     ],
     sources: [
       {
-        nom: "Règlement européen sur l’IA (AI Act), texte officiel",
+        nom: "Règlement européen sur l’IA, texte officiel",
         url: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
         note: "Le texte de référence sur l’IA en Europe : il s’applique quel que soit le choix.",
       },

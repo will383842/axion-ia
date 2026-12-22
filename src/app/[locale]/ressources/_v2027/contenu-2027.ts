@@ -81,7 +81,7 @@ export const TOUTES_2027: ReadonlyArray<{
   },
   {
     href: "/fr/faq/ai-act-2026",
-    titre: "AI Act : former vos équipes (article 4)",
+    titre: "Former vos équipes à bien utiliser l’IA",
     teinte: "gr-tt-mocha",
     picto: "balance",
   },

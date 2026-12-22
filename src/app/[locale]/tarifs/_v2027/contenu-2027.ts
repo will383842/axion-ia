@@ -136,7 +136,7 @@ export const PRESTATIONS: ReadonlyArray<Prestation> = [
     href: "/implementation",
     prix: SUR_DEVIS,
     mode: "",
-    benefice: "L’IA branchée sur vos outils, vos tâches automatisées.",
+    benefice: "Vos tâches automatisées, l’IA branchée sur vos outils.",
     lien: "Voir la Mise en place de l’IA",
     description: "Mise en place de l’IA : automatisations et intégrations sur vos outils.",
   },

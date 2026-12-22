@@ -293,7 +293,7 @@ export function CorpsFormations2027() {
             Les tarifs
           </Link>
           <Link href="/fr/faq/ai-act-2026" prefetch={false}>
-            AI Act : former vos équipes
+            Former vos équipes à bien utiliser l’IA
           </Link>
         </nav>
       </BandeauNuit>
