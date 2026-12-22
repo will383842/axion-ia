@@ -23,7 +23,7 @@ const P = "axion-ia-williams-jullin-";
 export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondateur>> = {
   [`${P}discussion-atelier-bureau`]: {
     title: "Williams Jullin échange dans un atelier lumineux",
-    metaTitle: "Williams Jullin, fondateur, échange dans un atelier · Axion-IA.com",
+    metaTitle: "Williams Jullin échange dans un atelier · Axion-IA.com",
     metaDescription:
       "Williams Jullin, fondateur d'Axion-IA.com, veste beige et T-shirt blanc, explique de la main dans un atelier aux grandes baies vitrées, près d'un plan de travail en bois.",
     ogDescription:
@@ -36,7 +36,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
   },
   [`${P}echange-atelier-ceramique`]: {
     title: "Williams Jullin dans un atelier de céramique",
-    metaTitle: "Williams Jullin, fondateur, dans un atelier de céramique · Axion-IA.com",
+    metaTitle: "Williams Jullin, atelier de céramique · Axion-IA.com",
     metaDescription:
       "Williams Jullin, fondateur d'Axion-IA.com, assis sur un tabouret, une tasse en grès à la main, regarde un échantillon de céramique émaillée dans un atelier.",
     ogDescription:
@@ -61,8 +61,8 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
       "Ce visuel présente une journée IA en santé : audit et besoins, cas d'usage prioritaires, formation des équipes et plan de déploiement, listés sur le tableau de papier. Williams Jullin, fondateur d'Axion-IA.com, anime la réunion devant un écran qui évoque l'organisation, le traitement des documents, le parcours patient et la qualité des soins. Autour de la table, des professionnels en blouse.",
   },
   [`${P}plans-atelier-menuiserie`]: {
-    title: "Williams Jullin étudie des plans dans un atelier de menuiserie",
-    metaTitle: "Williams Jullin, fondateur, lit des plans en menuiserie · Axion-IA.com",
+    title: "Williams Jullin étudie des plans en menuiserie",
+    metaTitle: "Williams Jullin lit des plans en atelier · Axion-IA.com",
     metaDescription:
       "Williams Jullin, fondateur d'Axion-IA.com, penché sur des plans, crayon en main, près d'un mètre ruban, dans un atelier de menuiserie.",
     ogDescription:
@@ -74,8 +74,8 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
       "Williams Jullin, fondateur d'Axion-IA.com, porte un pull bleu. Penché sur un établi, il suit du crayon un plan déroulé, à côté d'un mètre ruban orange et d'un outil. Derrière lui, des planches et une fenêtre sur le jardin. Le visuel illustre l'attention portée aux gestes et aux documents réels d'un métier.",
   },
   [`${P}presentation-ia-controle-qualite-industrie`]: {
-    title: "Williams Jullin présente l'IA et le contrôle qualité en atelier industriel",
-    metaTitle: "Williams Jullin présente l'IA et le contrôle qualité · Axion-IA.com",
+    title: "Williams Jullin présente l'IA et le contrôle qualité",
+    metaTitle: "Williams Jullin : IA et contrôle qualité · Axion-IA.com",
     metaDescription:
       "Williams Jullin, fondateur d'Axion-IA.com, présente devant des équipes en tenue de travail un exemple d'IA appliquée au contrôle qualité d'une PME industrielle.",
     ogDescription:
@@ -88,7 +88,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
   },
   [`${P}reunion-dirigeant`]: {
     title: "Williams Jullin en rendez-vous avec un dirigeant",
-    metaTitle: "Williams Jullin, fondateur, en rendez-vous dirigeant · Axion-IA.com",
+    metaTitle: "Williams Jullin en rendez-vous dirigeant · Axion-IA.com",
     metaDescription:
       "Williams Jullin, fondateur d'Axion-IA.com, en blazer sombre et chemise à motifs, explique en gestes autour d'une table, une tasse et une tablette devant lui.",
     ogDescription:
@@ -100,8 +100,8 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
       "Williams Jullin, fondateur d'Axion-IA.com, est assis à une table de réunion, en blazer sombre et chemise bleu clair. Les deux mains ouvertes, il explique sa démarche. Devant lui, une tasse blanche, une tablette et un ordinateur portable. Le visuel illustre le premier échange : comprendre la situation du dirigeant avant de proposer quoi que ce soit.",
   },
   [`${P}visite-atelier-industriel-tablette`]: {
-    title: "Williams Jullin en visite d'atelier industriel, tablette en main",
-    metaTitle: "Williams Jullin, fondateur, en visite d'atelier industriel · Axion-IA.com",
+    title: "Williams Jullin en visite d'atelier, tablette en main",
+    metaTitle: "Williams Jullin en visite d'atelier · Axion-IA.com",
     metaDescription:
       "Williams Jullin, fondateur d'Axion-IA.com, chemise bleu clair, tablette à la main, désigne un point d'un atelier industriel lors d'une visite.",
     ogDescription:
@@ -113,7 +113,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
       "Williams Jullin, fondateur d'Axion-IA.com, parcourt un atelier industriel en chemise bleu clair et jean. Il tient une tablette et tend le bras pour désigner un poste, tandis qu'un interlocuteur marche à ses côtés. Au sol, un marquage jaune ; au fond, des machines. Le visuel illustre la visite sur place, qui précède tout audit.",
   },
   "williams-jullin-portrait-sur-une-terrasse": {
-    title: "Portrait de Williams Jullin sur une terrasse, en chemise vert-de-gris",
+    title: "Williams Jullin sur une terrasse, chemise vert-de-gris",
     metaTitle: "Williams Jullin sur une terrasse, portrait · Axion-IA.com",
     metaDescription:
       "Portrait de face de Williams Jullin, fondateur d'Axion-IA.com, en chemise vert-de-gris, sur une terrasse en pierre claire devant un olivier.",
@@ -125,7 +125,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
       "Ce portrait montre Williams Jullin, fondateur d'Axion-IA.com, de face et cadré aux épaules. Il porte une chemise vert-de-gris. Derrière lui, un olivier dans un grand pot, des murs de pierre claire et quelques marches, sous une lumière d'été.",
   },
   "williams-jullin-portrait-en-chemise-noire": {
-    title: "Williams Jullin en chemise sombre, face à un paysage de collines",
+    title: "Williams Jullin en chemise sombre devant des collines",
     metaTitle: "Williams Jullin en chemise sombre, portrait · Axion-IA.com",
     metaDescription:
       "Williams Jullin, fondateur d'Axion-IA.com, en chemise sombre au col ouvert, devant des lauriers roses en fleur et des collines au loin.",
