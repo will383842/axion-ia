@@ -60,8 +60,8 @@ export default async function ImplementationByFunctionPage({ params }: Props) {
   const { locale } = await params;
   if (await pageNouvelle("mise-en-place-index", locale)) {
     setRequestLocale(locale);
-    const { CorpsIndex2027 } = await import("../_v2027/CorpsIndex");
-    return <CorpsIndex2027 quel="fonction" />;
+    const { CorpsParFonction2027 } = await import("./_v2027/Corps");
+    return <CorpsParFonction2027 />;
   }
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);

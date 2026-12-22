@@ -373,7 +373,7 @@ jobs:
           #    ligne), `--no-renames` (ancien ET nouveau chemin), suppressions comprises.
           #    Tout doute => `tout`. Voir tests/unit/ci/portee-ne-saute-jamais-du-code.spec.ts.
           pages=true
-          blanche='^(src/app/\[locale\]/(\(public\)/)?([]A-Za-z0-9_.[()-]+/)*(page|layout)\.tsx|src/components/[A-Za-z0-9_./-]+\.tsx?|src/content/refonte/[A-Za-z0-9_./-]+\.(ts|tsx|json)|src/content/[A-Za-z0-9_./-]+\.(md|mdx)|src/lib/refonte/[A-Za-z0-9_./-]+\.tsx?|messages/(fr|en)\.json|tests/e2e/refonte/[A-Za-z0-9_./-]+\.ts|public/images/[A-Za-z0-9_./-]+\.(webp|avif|png|jpg|jpeg|svg))$'
+          blanche='^(src/app/\[locale\]/(\(public\)/)?([]A-Za-z0-9_.[()-]+/)*(page|layout)\.tsx|src/components/[A-Za-z0-9_./-]+\.tsx?|src/content/refonte/[A-Za-z0-9_./-]+\.(ts|tsx|json)|src/content/[A-Za-z0-9_./-]+\.(md|mdx)|src/lib/refonte/[A-Za-z0-9_./-]+\.tsx?|messages/(fr|en)\.json|tests/e2e/refonte/[A-Za-z0-9_./-]+\.ts|public/images/[A-Za-z0-9_./-]+\.(webp|avif|png|jpg|jpeg|svg)|public/refonte/[A-Za-z0-9_./-]+\.(css|webp|avif|png|jpg|jpeg|svg|woff2))$'
           interdit='(\(admin\)|apporteur|portail|espace-|/api/|^src/app/\[locale\]/layout\.tsx$|^src/app/layout\.tsx$|^src/content/pricing\.ts$|/(admin|espace|forms?|booking|qualiopi|paiement|payment|auth|login|checkout|stripe|recrutement|candidature|completer-ma-candidature|dossier-en-ligne|score-ia-pme|barometre-questionnaire|questionnaire-[a-z0-9-]+|demande-devis|contact|reclamations|mes-donnees|mes-ressources|desabonnement|vivier-opposition|verifier-attestation|confirmation|appel|chatbot|diagnostic|simulateur)(/|-|\.))'
           : > /tmp/pages-fichiers
           git -c core.quotepath=off diff --no-renames --name-only -z 'HEAD^1' HEAD > /tmp/pages-fichiers || pages=false

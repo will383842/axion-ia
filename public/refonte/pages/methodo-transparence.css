@@ -483,3 +483,45 @@
     display: block;
   }
 }
+
+/* ───── Finition (22/12/2026) ───── */
+/* Bandeau : colonne bornée (une rangée de pastilles large ne pousse plus la page) et titre équilibré. */
+.p27 .mt-tx {
+  grid-template-columns: minmax(0, 1fr);
+}
+.p27 .mt-tx > * {
+  max-width: 100%;
+}
+.p27 .mt-hero .p27-h--1 {
+  text-wrap: balance;
+}
+.p27 .mt-intro {
+  max-width: 36rem;
+  text-wrap: pretty;
+}
+/* Qui fait quoi : la remise à zéro du site retirait les puces, il restait un retrait vide. */
+.p27 .mt-col ul {
+  list-style: disc;
+}
+.p27 .mt-col li::marker {
+  color: var(--color-terracotta);
+}
+.p27 .mt-trio a:hover {
+  border-color: var(--color-terracotta);
+  color: var(--color-terracotta-deep);
+}
+.p27 .mt-trio a:focus-visible {
+  outline: 3px solid var(--color-terracotta-deep);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .mt-trio a {
+    transition:
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+}
+/* Réponses des questions fréquentes : jusqu'à 150 caractères par ligne à l'ordinateur. Bornées à la largeur de lecture. */
+.p27 .p27-rep {
+  max-width: 40rem;
+}

@@ -566,3 +566,12 @@
     line-height: 1.3;
   }
 }
+
+/* Finition D (22/12/2026). Liens de fin (« Le simulateur de gains », « AI Act ») : alignés sur la grille, même écart
+   qu'ils tiennent sur une ligne ou qu'ils s'empilent (le second était décalé de 20 px au téléphone). */
+.p27 .g-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin-top: var(--s-5);
+}

@@ -72,23 +72,16 @@ beforeEach(() => {
 
 describe("fiche locale par département : interrupteurs", () => {
   const PAR = ["--par", "a@exemple.test", "--appliquer"];
-  it("l'indexation des pages génériques exige l'affichage et la page provisoire", async () => {
-    expect(await run("equipe.pages_generiques_indexees", "allumer", ...PAR)).toBe(1);
-    expect(h.ecrire).not.toHaveBeenCalled();
-    expect(sortie.join(" ")).toContain("equipe.fiches_departement_affichage");
-    h.allumees = ["equipe.fiches_departement_affichage"];
-    expect(await run("equipe.pages_generiques_indexees", "allumer", ...PAR)).toBe(1);
-    expect(h.ecrire).not.toHaveBeenCalled();
-    h.allumees = ["equipe.fiches_departement_affichage", "equipe.page_provisoire"];
-    expect(await run("equipe.pages_generiques_indexees", "allumer", ...PAR)).toBe(0);
+  it("le coupe-circuit des pages génériques s'actionne sans prérequis", async () => {
+    expect(await run("equipe.pages_generiques_retirees", "allumer", ...PAR)).toBe(0);
     expect(h.ecrire).toHaveBeenCalledTimes(1);
   });
   it("éteindre n'est jamais refusé, même sans prérequis", async () => {
-    expect(await run("equipe.pages_generiques_indexees", "eteindre", ...PAR)).toBe(0);
+    expect(await run("equipe.pages_generiques_retirees", "eteindre", ...PAR)).toBe(0);
     expect(h.ecrire).toHaveBeenCalledTimes(1);
   });
   it("l'affichage et l'indexation rafraîchissent les pages, la recherche non", async () => {
-    for (const cle of ["equipe.fiches_departement_affichage", "equipe.pages_generiques_indexees"]) {
+    for (const cle of ["equipe.fiches_departement_affichage", "equipe.pages_generiques_retirees"]) {
       h.revaliderDistant.mockClear();
       h.allumees = ["equipe.fiches_departement_affichage", "equipe.page_provisoire"];
       expect(await run(cle, "eteindre", ...PAR)).toBe(0);

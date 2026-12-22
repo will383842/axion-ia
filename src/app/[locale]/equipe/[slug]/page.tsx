@@ -59,6 +59,7 @@ import { ProfilCollaborateur } from "@/components/equipe/ProfilCollaborateur";
 import { preparerCarte, type DonneesCarte } from "@/components/equipe/carte-donnees";
 import { avecCarteDuHub, lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
+import { generiquesIndexables } from "@/lib/equipe/provisoire-lecture";
 import { ficheDepuisProvisoire } from "@/lib/equipe/depuis-provisoire";
 import { paletteDe } from "@/lib/equipe/palette";
 import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
@@ -72,6 +73,9 @@ import {
   lireNouveauxArrivants,
   resoudreFicheEquipe as resoudreSansCache,
 } from "@/lib/equipe/collaborateurs";
+import { construireContenuGeneriqueLocal } from "@/lib/equipe/contenu-generique-local";
+import { lireFicheDepartementAffichee } from "@/lib/equipe/fiche-departement-lecture";
+import { nomDepartementAffiche } from "@/lib/equipe/zone-departement";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
 import {
@@ -275,7 +279,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       ...meta,
       title: { absolute: contenu.titreSeo },
-      robots: { index: true, follow: true },
+      // Coupe-circuit « Retirer les pages génériques de Google » allumé : visible sur le site, hors des moteurs.
+      robots: (await generiquesIndexables())
+        ? { index: true, follow: true }
+        : { index: false, follow: true },
     };
   }
 
@@ -506,6 +513,12 @@ export default async function PublicAuthorPage({ params }: Props) {
     const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
     // Hub du type, seulement indexable (N ≥ 2) : fil d'Ariane à 4 niveaux. Sinon `undefined` : 3 niveaux, inchangé.
     const hubType = await hubDuMembre(resolu.membre.category);
+    const ficheLocale = await lireFicheDepartementAffichee(resolu.membre.departmentCode);
+    // Import paresseux : le bloc n'est chargé que si la fiche locale est affichée (interrupteur, fiche publiée).
+    const FicheLocale = ficheLocale
+      ? (await import("@/components/equipe/fiche-departement/FicheDepartement"))
+          .FicheDepartementResume
+      : null;
     // Le dirigeant principal n'est dans aucun hub par type : ni fil à 4 niveaux, ni lien, ni JSON-LD de hub.
     const hub =
       hubType && !publique.estDirigeantPrincipal
@@ -526,6 +539,12 @@ export default async function PublicAuthorPage({ params }: Props) {
             {...(carteFrance ? { carteFrance } : {})}
           />
         </FicheAvecPalette>
+        {ficheLocale && FicheLocale ? (
+          <FicheLocale
+            fiche={ficheLocale}
+            nomDepartement={nomDepartementAffiche(ficheLocale.code)}
+          />
+        ) : null}
       </>
     );
   }
@@ -537,6 +556,20 @@ export default async function PublicAuthorPage({ params }: Props) {
     if (!publique) redirect(CIBLE_REPLI);
     const carteFrance = await carteDesMembres();
     const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
+    // LOCAL-4 : contenu propre à la personne, seulement si la fiche du département est lisible (sinon rien).
+    const ficheLocale = await lireFicheDepartementAffichee(resolu.fiche.departementCode);
+    const contenuLocal = ficheLocale
+      ? construireContenuGeneriqueLocal({
+          slug: publique.slug,
+          prenom: resolu.fiche.prenom,
+          code: ficheLocale.code,
+          clesSecteurs: ficheLocale.secteurs.map((x) => x.cle),
+        })
+      : null;
+    const SectionLocale = contenuLocal
+      ? (await import("@/components/equipe/fiche-departement/FicheDepartement"))
+          .SectionGeneriqueLocale
+      : null;
     return (
       <>
         <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu, { hub: null })} />
@@ -551,6 +584,9 @@ export default async function PublicAuthorPage({ params }: Props) {
             {...(carteFrance ? { carteFrance } : {})}
           />
         </FicheAvecPalette>
+        {contenuLocal && SectionLocale && ficheLocale ? (
+          <SectionLocale contenu={contenuLocal} code={ficheLocale.code} />
+        ) : null}
       </>
     );
   }

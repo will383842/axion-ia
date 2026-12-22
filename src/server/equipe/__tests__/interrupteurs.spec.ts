@@ -156,18 +156,17 @@ describe("écriture", () => {
   });
 });
 
-it("fiche locale : trois clés, éteintes par défaut, prérequis d'indexation, libellés", () => {
+it("fiche locale : trois clés, éteintes par défaut, coupe-circuit sans prérequis, libellés", () => {
   expect(CLES_EQUIPE.fichesDepartement).toBe("equipe.fiches_departement");
   expect(CLES_EQUIPE.fichesDepartementAffichage).toBe("equipe.fiches_departement_affichage");
-  expect(CLES_EQUIPE.pagesGeneriquesIndexees).toBe("equipe.pages_generiques_indexees");
-  expect(PREREQUIS_ALLUMAGE[CLES_EQUIPE.pagesGeneriquesIndexees]).toEqual([
-    "equipe.fiches_departement_affichage",
-    "equipe.page_provisoire",
-  ]);
+  expect(CLES_EQUIPE.pagesGeneriquesRetirees).toBe("equipe.pages_generiques_retirees");
+  // Coupe-circuit : l'indexation ne dépend d'aucun autre interrupteur.
+  expect(PREREQUIS_ALLUMAGE[CLES_EQUIPE.pagesGeneriquesRetirees]).toBeUndefined();
+  expect(LIBELLES_INTERRUPTEURS[CLES_EQUIPE.pagesGeneriquesRetirees].nom).toMatch(/coupe-circuit/);
   for (const k of [
     CLES_EQUIPE.fichesDepartement,
     CLES_EQUIPE.fichesDepartementAffichage,
-    CLES_EQUIPE.pagesGeneriquesIndexees,
+    CLES_EQUIPE.pagesGeneriquesRetirees,
   ]) {
     expect(LIBELLES_INTERRUPTEURS[k].nom.length).toBeGreaterThan(5);
     expect(ALLUMAGE_PAGES_COLLABORATEURS).not.toContain(k);
