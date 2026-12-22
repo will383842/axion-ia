@@ -17,8 +17,7 @@ export function copieDeLaFamille(
 ): VilleServiceCopyLocale | undefined {
   const s = ville.copy?.services;
   if (!s) return undefined;
-  const bloc =
-    famille === "un-a-un" ? s.unAUn : famille === "sites-web-augmentes" ? s.sitesWeb : s[famille];
+  const bloc = famille === "un-a-un" ? s.unAUn : s[famille];
   return bloc?.fr;
 }
 

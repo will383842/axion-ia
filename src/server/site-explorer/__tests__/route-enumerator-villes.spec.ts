@@ -14,7 +14,6 @@ const SERVICES = [
   { segment: "interventions", cle: "interventions" },
   { segment: "implementation", cle: "implementation" },
   { segment: "un-a-un", cle: "unAUn" },
-  { segment: "sites-web-augmentes", cle: "sitesWeb" },
 ] as const;
 
 /** Référence : l'ancienne logique, lue directement dans les vrais textes. */

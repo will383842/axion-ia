@@ -55,7 +55,7 @@ const GAINS_HERO: ReadonlyArray<{ titre: string; texte: string; baisse?: boolean
   { titre: "Chiffre d’affaires", texte: "Des demandes qui ne restent plus sans réponse." },
 ];
 
-/** Les six prestations de la grille bento (mêmes liens et mêmes textes que l'ItemList). `cle` = fichier de l'image. */
+/** Les cinq prestations de la grille bento (mêmes liens et mêmes textes que l'ItemList). `cle` = fichier de l'image. */
 const CARTES_OFFRE: ReadonlyArray<{ cle: string; href: string; titre: string; texte: string }> = [
   {
     cle: "journee-ia",
@@ -86,12 +86,6 @@ const CARTES_OFFRE: ReadonlyArray<{ cle: string; href: string; titre: string; te
     href: "/fr/un-a-un",
     titre: "Coaching IA",
     texte: "Un expert, en tête-à-tête, sur vos vraies tâches.",
-  },
-  {
-    cle: "sites-web-ia",
-    href: "/fr/sites-web-augmentes",
-    titre: "Sites web IA",
-    texte: "Votre site répond à vos clients, même le soir.",
   },
 ];
 
@@ -203,13 +197,13 @@ export async function CorpsAccueil2027() {
           ))}
         </ul>
       </section>
-      {/* 2. Les six prestations en grille bento : la Journée IA en grande tuile, les autres de tailles inégales. */}
+      {/* 2. Les cinq prestations en grille bento : la Journée IA en grande tuile, les autres de tailles inégales. */}
       <section className="band faisons" id="offre" aria-labelledby="t-offre">
         <div className="in">
           <h2 className="h2 petit" id="t-offre">
             Ce que nous faisons <em className="acc">pour vous</em>
           </h2>
-          <ul className="bento" role="list" aria-label="Nos 6 prestations">
+          <ul className="bento" role="list" aria-label="Nos 5 prestations">
             {CARTES_OFFRE.map((c, k) => (
               <li
                 key={c.href}
@@ -623,7 +617,6 @@ export async function CorpsAccueil2027() {
                   <li>Mise en place de l’IA</li>
                   <li>Formations IA</li>
                   <li>Coaching IA</li>
-                  <li>Sites web IA</li>
                   <li>Audit IA</li>
                 </ul>
                 <a className="lien-fl" href="#offre">
@@ -1831,7 +1824,7 @@ export async function CorpsAccueil2027() {
             <p className="bref reponse" data-en-bref>
               <b>En bref.</b> Axion-IA.com met l’IA au travail dans les entreprises, associations,
               collectivités et administrations, partout en France. Formations, coaching, mise en
-              place de l’IA, sites web IA et audit{"\u202f"}; la Journée IA est le point de départ
+              place de l’IA et audit{"\u202f"}; la Journée IA est le point de départ
               {"\u202f"}: {PRIX}, dans vos locaux.
             </p>
           </div>

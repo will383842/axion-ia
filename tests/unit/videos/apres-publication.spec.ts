@@ -59,13 +59,7 @@ describe("urlsAImpacter", () => {
   });
   it("pages hôtes des encarts : pages de service et formations (revalidées ET purgées à l'edge)", () => {
     const u = urlsAImpacter({ ...effet, type: "retrait" });
-    for (const hote of [
-      "/fr/formations",
-      "/fr/un-a-un",
-      "/fr/audit",
-      "/fr/implementation",
-      "/fr/sites-web-augmentes",
-    ]) {
+    for (const hote of ["/fr/formations", "/fr/un-a-un", "/fr/audit", "/fr/implementation"]) {
       expect(u).toContain(hote);
     }
   });

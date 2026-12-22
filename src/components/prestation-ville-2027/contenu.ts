@@ -8,8 +8,7 @@
  * agence ». `{a}` = la ville avec sa préposition (« à Rennes », « au Havre »).
  */
 
-export type FamillePrestation =
-  "interventions" | "audit" | "implementation" | "un-a-un" | "sites-web-augmentes";
+export type FamillePrestation = "interventions" | "audit" | "implementation" | "un-a-un";
 
 export interface ContenuFamille {
   /** Nom court affiché (celui du menu). */
@@ -171,42 +170,6 @@ export const FAMILLES: Readonly<Record<FamillePrestation, ContenuFamille>> = {
         r: "Aux dirigeants et encadrants qui veulent avancer vite sur l’IA, à leur rythme.",
       },
       { q: "Quel prix ?", r: "Sur devis écrit, après un premier échange gratuit." },
-    ],
-  },
-  "sites-web-augmentes": {
-    nom: "Sites web IA",
-    chemin: "/sites-web-augmentes",
-    cheminVille: "/sites-web-augmentes/par-ville",
-    picto: "site",
-    h1: { avant: "Sites web IA " },
-    accroche: "un site qui travaille pour vous",
-    appui: "Des demandes clients qui ne restent plus sans réponse, même le soir, {a}.",
-    etapesSousTitre: "Du site vitrine au site de service.",
-    etapes: [
-      { titre: "Votre besoin", texte: "Nous partons de ce que votre site doit faire." },
-      { titre: "La création", texte: "Un site rapide, clair, en français." },
-      { titre: "La mise en ligne", texte: "Votre site en ligne, simple à faire évoluer." },
-    ],
-    taches: [
-      "Catalogue en ligne",
-      "Prise de rendez-vous en ligne",
-      "Réponses aux demandes des clients, même le soir",
-      "Documents à l’international",
-    ],
-    enBref: "Sites web IA {a} : un site qui travaille pour vous.",
-    faq: [
-      {
-        q: "Faut-il refaire tout mon site ?",
-        r: "Non, pas forcément : nous regardons d’abord ce qui existe et ce qui vous sert.",
-      },
-      {
-        q: "Combien coûte un site ?",
-        r: "Sur devis écrit, selon votre besoin, après un premier échange gratuit.",
-      },
-      {
-        q: "Intervenez-vous {a} ?",
-        r: "Nous intervenons {a} comme partout en France : à distance ou chez vous, selon votre projet.",
-      },
     ],
   },
 };

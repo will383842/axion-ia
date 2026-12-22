@@ -27,7 +27,7 @@ describe("Plan du site v2027", () => {
   it("n'a qu'un seul H1 et 7 rubriques ouvertes", () => {
     expect(html.match(/<h1[ >]/g)).toHaveLength(1);
     expect(html.match(/<details[^>]*pd-gr[^>]*open/g)).toHaveLength(7);
-    expect(contenu.NB_LIENS).toBe(45);
+    expect(contenu.NB_LIENS).toBe(44);
   });
 
   it("ne contient aucune valeur interdite", () => {
@@ -57,9 +57,9 @@ describe("Plan du site v2027", () => {
     expect(new Set(hrefs).size).toBe(hrefs.length);
   });
 
-  it("l'ItemList liste les 41 pages indexables, sans accès ni réglage", () => {
+  it("l'ItemList liste les 40 pages indexables, sans accès ni réglage", () => {
     const liste = jsonLdPlan2027()[1];
-    expect(liste.numberOfItems).toBe(41);
+    expect(liste.numberOfItems).toBe(40);
     expect(pagesIndexables().map((p) => p.href)).not.toContain("/fr/espace-formateur");
     expect(pagesIndexables().map((p) => p.href)).not.toContain("/fr/recherche");
     for (const it of liste.itemListElement) expect(it.url).toMatch(/^https?:\/\/[^/]+\/fr\//);

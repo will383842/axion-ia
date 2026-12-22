@@ -186,22 +186,9 @@ export const routing = defineRouting({
       en: "/one-to-one/by-city/[ville]",
     },
 
-    // Module 3C — Sites web & plateformes SaaS augmentés par l'IA (ServiceSector:
-    // sites_web_augmentes). Page hub canonique unique : fusion 2026-06-01 (Will)
-    // de l'ancien `/codage-developpement` (+ sous-page `/web-digital`) dans cette
-    // page — voir 301 dans next.config.ts. Anti-cannibalisation keyword.
-    "/sites-web-augmentes": "/sites-web-augmentes",
-    // 2026-06-03 — landings pages-intention sites/SaaS (déclarées ici pour
-    // inclusion sitemap + canonical/hreflang ; fr=en, pas de mapping fr≠en).
-    "/sites-web-augmentes/chatbot-rag": "/sites-web-augmentes/chatbot-rag",
-    "/sites-web-augmentes/recherche-semantique": "/sites-web-augmentes/recherche-semantique",
-    "/sites-web-augmentes/sans-refonte": "/sites-web-augmentes/sans-refonte",
-    "/sites-web-augmentes/plateforme-native": "/sites-web-augmentes/plateforme-native",
-    "/sites-web-augmentes/recommandation": "/sites-web-augmentes/recommandation",
-    "/sites-web-augmentes/wordpress": "/sites-web-augmentes/wordpress",
-    "/sites-web-augmentes/creer-saas-ia": "/sites-web-augmentes/creer-saas-ia",
-    "/sites-web-augmentes/shopify": "/sites-web-augmentes/shopify",
-    "/sites-web-augmentes/personnalisation": "/sites-web-augmentes/personnalisation",
+    // Module 3C (« sites web avec IA ») retiré le 22/12/2026 : ce n'est plus une offre. Aucune route
+    // `/sites-web-augmentes` ; le proxy redirige ces adresses (308) vers `/implementation`
+    // (`src/lib/refonte/sites-web-retires.ts`).
 
     // Module 3 — Implémentation IA
     "/implementation": { fr: "/implementation", en: "/implementation" },

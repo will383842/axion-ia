@@ -41,7 +41,6 @@ export const PRESTATIONS = [
   { nom: "Formations IA pour vos \u00e9quipes", href: "/formations" },
   { nom: "Mise en place de l\u2019IA", href: "/implementation" },
   { nom: "Coaching IA un \u00e0 un", href: "/un-a-un" },
-  { nom: "Sites web IA", href: "/sites-web-augmentes" },
 ] as const;
 
 /**
@@ -55,7 +54,7 @@ const FAQ_BRUTE: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Que fait Axion-IA.com, au-delà de la Journée IA\u202f?",
-    r: "Axion-IA.com propose la Journée IA pour commencer, puis des formations IA, du coaching IA, la mise en place de l’IA, des sites web IA et des audits. Hors Journée IA ({{PRIX}}), chaque prestation se chiffre sur devis écrit, après un premier échange gratuit.",
+    r: "Axion-IA.com propose la Journée IA pour commencer, puis des formations IA, du coaching IA, la mise en place de l’IA et des audits. Hors Journée IA ({{PRIX}}), chaque prestation se chiffre sur devis écrit, après un premier échange gratuit.",
   },
   {
     q: "Quelle offre pour commencer avec Axion-IA.com\u202f?",

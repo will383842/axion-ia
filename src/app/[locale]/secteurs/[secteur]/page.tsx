@@ -116,8 +116,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description: isFr
         ? (SECTEURS_SEO[sector.slug]?.descriptionMeta ??
-          `Intelligence artificielle pour ${sector.fullFr} : audit, formation, implémentation, accompagnement 1-to-1 et sites web augmentés. Cas d'usage concrets, bénéfices chiffrés et feuille de route adaptée au secteur.`)
-        : `Artificial intelligence for ${sector.fullFr}: audit, training, implementation, 1-to-1 support and AI-augmented websites. Concrete use cases, quantified benefits and a sector roadmap.`,
+          `Intelligence artificielle pour ${sector.fullFr} : audit, formation, implémentation et accompagnement 1-to-1. Cas d'usage concrets, bénéfices chiffrés et feuille de route adaptée au secteur.`)
+        : `Artificial intelligence for ${sector.fullFr}: audit, training, implementation, and 1-to-1 support. Concrete use cases, quantified benefits and a sector roadmap.`,
     })),
     title: { absolute: title },
   };
@@ -140,11 +140,14 @@ export default async function SecteurPilier({ params }: Props) {
   const slug = sector.slug as ClientSectorSlug;
 
   // Les 5 activités contextualisées par la pain-matrix pour ce secteur.
-  const activities = SERVICE_DEFS.map((svc) => {
-    const verticale = svc.verticales[0] as Verticale;
-    const pain = getSectorPainContext(sector.slug as Secteur, verticale);
-    return { svc, verticale, pain };
-  }).filter((a) => a.pain !== undefined);
+  // « Sites web avec IA » n'est plus une offre (22/12/2026) : la carte ne figure plus dans le pilier.
+  const activities = SERVICE_DEFS.filter((svc) => svc.slug !== "sites-web-augmentes")
+    .map((svc) => {
+      const verticale = svc.verticales[0] as Verticale;
+      const pain = getSectorPainContext(sector.slug as Secteur, verticale);
+      return { svc, verticale, pain };
+    })
+    .filter((a) => a.pain !== undefined);
 
   // Lexique métier agrégé (chips) + activité phare (bloc avant/après).
   const lexicon = Array.from(new Set(activities.flatMap((a) => a.pain!.sectorLexicon)));
@@ -178,8 +181,8 @@ export default async function SecteurPilier({ params }: Props) {
       : `Artificial intelligence for ${sector.labelFr}`,
     description: isFr
       ? (SECTEURS_SEO[sector.slug]?.descriptionMeta ??
-        `Solutions IA pour ${sector.fullFr} : audit, formation, implémentation, 1-to-1, sites web augmentés.`)
-      : `AI solutions for ${sector.fullFr}: audit, training, implementation, 1-to-1, AI-augmented websites.`,
+        `Solutions IA pour ${sector.fullFr} : audit, formation, implémentation, 1-to-1.`)
+      : `AI solutions for ${sector.fullFr}: audit, training, implementation, 1-to-1.`,
     serviceType: `AI consulting for ${sector.labelFr}`,
   });
 

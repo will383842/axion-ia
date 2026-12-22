@@ -6,8 +6,8 @@ describe("resolveLegacyRedirect — aplatissement des chaînes (audit indexation
     expect(resolveLegacyRedirect("/interventions")).toBe("/formations");
     expect(resolveLegacyRedirect("/interventions/collectives")).toBe("/formations");
     expect(resolveLegacyRedirect("/interventions/collectives/4h")).toBe("/formations");
-    expect(resolveLegacyRedirect("/codage-developpement")).toBe("/sites-web-augmentes");
-    expect(resolveLegacyRedirect("/codage-developpement/web-digital")).toBe("/sites-web-augmentes");
+    expect(resolveLegacyRedirect("/codage-developpement")).toBe("/implementation");
+    expect(resolveLegacyRedirect("/codage-developpement/web-digital")).toBe("/implementation");
     expect(resolveLegacyRedirect("/audit/flash")).toBe("/audit/tpe-1-jour");
     expect(resolveLegacyRedirect("/audit/process")).toBe("/audit/cible");
     // 2026-11 : doublons redirigés en 301 vers le hub /formations et la page /tarifs.
@@ -46,7 +46,7 @@ describe("resolveLegacyRedirect — aplatissement des chaînes (audit indexation
       resolveLegacyRedirect("/implantations/ile-de-france/boulogne-billancourt/implementations"),
     ).toBe("/implementation");
     expect(resolveLegacyRedirect("/locations/hauts-de-france/amiens/sites-web-ia")).toBe(
-      "/sites-web-augmentes",
+      "/implementation",
     );
     expect(resolveLegacyRedirect("/implantations/hauts-de-france/amiens/un-a-un")).toBe("/un-a-un");
   });

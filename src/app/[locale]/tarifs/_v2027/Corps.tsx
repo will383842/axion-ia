@@ -8,7 +8,7 @@
  * Ce qui diffère (liste commentée dans la PR) : chiffres non sourcés, mots interdits, FAQ et JSON-LD inchangés,
  * règle de remboursement lue dans `journee-ia-commun.ts`.
  *
- * Six prestations à égalité : même carte, même taille, même corps pour le prix. Le montant de la Journée IA et la
+ * Cinq prestations à égalité : même carte, même taille, même corps pour le prix. Le montant de la Journée IA et la
  * règle de remboursement sont lus dans `pricing.ts` et `journee-ia-commun.ts` (voir `contenu-2027.ts`).
  * Sans JavaScript : « En bref » replié au téléphone (`<details>`), ouvert à l'ordinateur (`::details-content`) ;
  * « Voir les autres questions » = case à cocher + étiquette (CSS seul).
@@ -61,7 +61,7 @@ const TRAIT = {
   strokeLinejoin: "round",
 } as const;
 
-/** Les six pictos de la maquette (mêmes tracés). */
+/** Les cinq pictos de la maquette (mêmes tracés). */
 const ICONES: Record<IconePrestation, ReactNode> = {
   journee: (
     <svg {...TRAIT}>
@@ -93,14 +93,6 @@ const ICONES: Record<IconePrestation, ReactNode> = {
     <svg {...TRAIT}>
       <path d="M4 7h7v7H4zM13 10h7v7h-7z" />
       <path d="M11 10.5h2M11.5 14v3.5h1.5" />
-    </svg>
-  ),
-  "sites-web": (
-    <svg {...TRAIT}>
-      <rect x="3.5" y="5" width="17" height="14" rx="2.5" />
-      <path d="M3.5 9.5h17" />
-      <circle cx="6.5" cy="7.3" r=".6" />
-      <path d="M8 14h5M8 16.5h8" />
     </svg>
   ),
 };
@@ -157,7 +149,7 @@ export function CorpsTarifs2027() {
       <FeuillePage2027 cle={CLE_PAGE} />
       <JsonLd graphe={[...jsonLdTarifs2027()]} />
 
-      {/* 1. Héros : titre, appui, appel, « En bref » ; à droite, les six tuiles (ancres vers les cartes) */}
+      {/* 1. Héros : titre, appui, appel, « En bref » ; à droite, les cinq tuiles (ancres vers les cartes) */}
       <section className="hero c-hero t-hero" aria-labelledby="hero-heading">
         <div className="in c-grid">
           <div className="c-txt">
@@ -192,7 +184,7 @@ export function CorpsTarifs2027() {
         </div>
       </section>
 
-      {/* 2. Les six cartes, identiques : prix du code pour la Journée IA, « Sur devis » pour les autres */}
+      {/* 2. Les cinq cartes, identiques : prix du code pour la Journée IA, « Sur devis » pour les autres */}
       <section className="band sable prestations" id="prestations" aria-labelledby="t-prest">
         <div className="in">
           <div className="tete">

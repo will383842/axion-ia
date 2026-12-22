@@ -178,7 +178,6 @@ describe("liens finaux", () => {
       "/fr/formations",
       "/fr/implementation",
       "/fr/un-a-un",
-      "/fr/sites-web-augmentes",
       "/fr/devenir-commercial-ia",
       "/fr/carrieres",
       "/fr/mentions-legales",

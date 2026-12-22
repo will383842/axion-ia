@@ -37,7 +37,6 @@ import {
   ACCESSIBILITE_LLMS,
   FACTURATION_LLMS,
   HEBERGEMENT_LLMS,
-  LIBELLE_SITES_WEB_FR,
   MOTS_INTERDITS_LLMS,
   enteteLlms,
   languesLlms,
@@ -112,7 +111,8 @@ describe("3. Mots proscrits", () => {
     ]) {
       expect(corps).not.toContain(exact);
     }
-    expect(corps).toContain(`[${LIBELLE_SITES_WEB_FR}](${SITE}/fr/sites-web-augmentes)`);
+    // Offre « sites web avec IA » retirée le 22/12/2026 : plus aucune ligne ne la cite.
+    expect(corps).not.toContain("/fr/sites-web-augmentes");
   }, 30_000);
 
   it("llms-full.txt : aucun, FAQ partagée comprise", async () => {

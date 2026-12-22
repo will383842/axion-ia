@@ -22,7 +22,7 @@ const sansCommentaires = (s: string) => s.replace(/\/\*[\s\S]*?\*\/|(^|[^:])\/\/
 
 describe("V2-11 — la date affichée est la date du contenu", () => {
   it("la date affichée d'une route = le dateModified JSON-LD (même source)", () => {
-    for (const chemin of ["/implementation", "/sites-web-augmentes", "/a-propos"]) {
+    for (const chemin of ["/implementation", "/a-propos"]) {
       const jsonld = dateModifiedDeChemin(chemin, "fr");
       expect(jsonld, chemin).toBeDefined();
       expect(dateAfficheeDeChemin(chemin, "fr")).toBe(jsonld!.slice(0, 10));
@@ -63,10 +63,8 @@ describe("V2-11 — la date affichée est la date du contenu", () => {
   });
 
   it.each([
-    "src/components/services/sites-web/SitesWebLandingPage.tsx",
     "src/components/services/implementation/ImplementationSubPageExtras.tsx",
     "src/app/[locale]/implementation/page.tsx",
-    "src/app/[locale]/sites-web-augmentes/page.tsx",
   ])("%s affiche « Mis à jour le »", (f) => {
     expect(lire(f)).toContain("<MisAJourLe");
   });

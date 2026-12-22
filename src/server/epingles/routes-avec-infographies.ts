@@ -54,14 +54,6 @@ export const ROUTES_AVEC_INFOGRAPHIES: readonly RouteAvecInfographies[] = [
     fichierPage: `${APP}/implementation/par-fonction/[slug]/page.tsx`,
     valeurs: { slug: AUTOMATISATION_SLUGS },
   },
-  {
-    motif: "/fr/sites-web-augmentes/chatbot-rag",
-    fichierPage: `${APP}/sites-web-augmentes/chatbot-rag/page.tsx`,
-  },
-  {
-    motif: "/fr/sites-web-augmentes/recherche-semantique",
-    fichierPage: `${APP}/sites-web-augmentes/recherche-semantique/page.tsx`,
-  },
   { motif: "/fr/roi", fichierPage: `${APP}/roi/page.tsx` },
   { motif: "/fr/a-propos", fichierPage: `${APP}/a-propos/page.tsx` },
   // Branche `slug === "williams"` de `equipe/[slug]` seulement, jamais une autre personne.

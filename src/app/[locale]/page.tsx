@@ -9,7 +9,6 @@ import {
   CalendarDays,
   ClipboardCheck,
   FileText,
-  Globe,
   GraduationCap,
   Plug,
   User,
@@ -124,7 +123,6 @@ const PRESTATIONS = {
   formations: { href: "/formations", Icon: GraduationCap },
   implementation: { href: "/implementation", Icon: BarChart3 },
   "un-a-un": { href: "/un-a-un", Icon: User },
-  "sites-web-augmentes": { href: "/sites-web-augmentes", Icon: Globe },
 } as const;
 
 const SCHEMAS = [SchemaDevis, SchemaRelances, SchemaCourriels] as const;

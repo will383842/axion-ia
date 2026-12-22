@@ -13,7 +13,7 @@ import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { estCitableDansLeMaillage } from "@/content/villes/villes-indexees";
 import type { Metadata } from "next";
 import { ArrowUpRight, MapPin, Users } from "lucide-react";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { type Locale, routing } from "@/i18n/routing";
@@ -41,7 +41,6 @@ import {
   INTERVENTION_TIERS,
   IMPLEMENTATION_TIERS,
   UN_A_UN_TIERS,
-  CODAGE_TIERS,
   formatPricePublic,
   getEntryPriceEur,
   getEntryTier,
@@ -54,7 +53,9 @@ import { buildVilleServiceJsonLdGraph } from "@/lib/seo/ville-service-jsonld";
 // 2026-05-18). Naming brand "un-a-un" en URL canonique ; sémantique = coaching
 // dirigeant 1-to-1, tarif d'entrée 990 € HT (tier intervention-dirigeants
 // réutilisé via UN_A_UN_TIERS).
-type ServiceKey = "audit" | "interventions" | "implementation" | "un-a-un" | "sites-web-augmentes";
+// « sites-web-augmentes » (5e verticale) retirée le 22/12/2026 : ce n'est plus une offre, ses pages par ville
+// sont redirigées (308) vers `/implementation`.
+type ServiceKey = "audit" | "interventions" | "implementation" | "un-a-un";
 
 // Tarifs centralisés dans `src/content/pricing.ts` (source de vérité unique).
 // `priceEur` n'est pas hardcodé ici — il est dérivé du tier d'entrée via
@@ -115,21 +116,6 @@ const SERVICE_META = {
     serviceId: "unAUn" as const,
     tiers: UN_A_UN_TIERS,
   },
-  // 2026-06-04 (Will) — 5e verticale City Domination : sites web & plateformes
-  // SaaS augmentés par l'IA. Tarif d'entrée dérivé de CODAGE_TIERS. Sémantique
-  // = création / refonte / augmentation IA de sites web, applications, SaaS,
-  // e-commerce, mobile — visibilité locale « agence web IA à <ville> ».
-  "sites-web-augmentes": {
-    canonical: "/sites-web-augmentes",
-    pathFr: "/sites-web-augmentes/par-ville",
-    pathEn: "/ai-augmented-websites/by-city",
-    nameFr: "Création de site web & SaaS augmentés par l'IA",
-    nameEn: "AI-augmented website & SaaS creation",
-    eyebrowFr: "Agence web & IA",
-    eyebrowEn: "Web & AI agency",
-    serviceId: "sitesWeb" as const,
-    tiers: CODAGE_TIERS,
-  },
 } as const;
 
 /**
@@ -146,14 +132,12 @@ function getVilleServiceCopy(
         interventions?: unknown;
         implementation?: unknown;
         unAUn?: unknown;
-        sitesWeb?: unknown;
       };
     };
   },
   service: ServiceKey,
 ) {
   if (service === "un-a-un") return ville.copy?.services?.unAUn;
-  if (service === "sites-web-augmentes") return ville.copy?.services?.sitesWeb;
   return ville.copy?.services?.[service as "audit" | "interventions" | "implementation"];
 }
 
@@ -332,10 +316,6 @@ export async function renderVilleServicePage({
     : // R7 (ordre de Williams du 08/11/2026) : « Sur devis » tant que l'interrupteur
       // des prix publics de pricing.ts est coupé.
       formatPricePublic(getEntryTier(meta.tiers), isFr ? "fr" : "en");
-  // sites-web = prestation sur devis/projet (pas de réservation agenda ni
-  // d'acompte) → CTA alignés sur le header : « Réserver un appel » (/appel) +
-  // « Nous écrire » (/contact). Les autres verticales gardent le flux calendrier.
-  const isSitesWeb = service === "sites-web-augmentes";
 
   const breadcrumbItems = [
     {
@@ -349,11 +329,7 @@ export async function renderVilleServicePage({
   ];
 
   // ---- Refonte 2027 : nouveau corps (serveur seulement). L'ancien code suit, inchangé. ----
-  // Une commune satellite de sites-web garde sa redirection vers la ville-hub (décision inchangée).
-  if (
-    (await nouvelle2027(locale, ville.slug)) &&
-    !(service === "sites-web-augmentes" && !hasCopy && nearestHubSlugWithCopy(ville, service))
-  ) {
+  if (await nouvelle2027(locale, ville.slug)) {
     const { CorpsPrestationVille2027 } =
       await import("@/components/prestation-ville-2027/CorpsPrestationVille");
     return <CorpsPrestationVille2027 ville={ville} famille={service} />;
@@ -368,13 +344,9 @@ export async function renderVilleServicePage({
   // minimal noindex si aucun hub n'a encore de copy sur ce service.
   if (!hasCopy) {
     const hubSlug = nearestHubSlugWithCopy(ville, service);
-    // Redirection satellite→hub LIMITÉE à sites-web (5e verticale, neuve). Les 4
-    // verticales historiques (audit/interventions/implementation/un-a-un) gardent
-    // leur stub noindex actuel — elles sont sous la décision drip gelée [[faq-villes-doorway]],
-    // on ne change pas leur comportement sans décision dédiée. Zéro régression.
-    if (hubSlug && service === "sites-web-augmentes") {
-      permanentRedirect(`/${loc}${isFr ? meta.pathFr : meta.pathEn}/${hubSlug}`);
-    }
+    // Les 4 verticales (audit/interventions/implementation/un-a-un) gardent leur stub noindex —
+    // elles sont sous la décision drip gelée [[faq-villes-doorway]]. (La redirection satellite→hub
+    // ne valait que pour la verticale sites-web, retirée le 22/12/2026.)
     const hub = hubSlug ? getVille(hubSlug) : undefined;
     const hubHref = hub
       ? (`${isFr ? meta.pathFr : meta.pathEn}/${hub.slug}` as never)
@@ -516,19 +488,15 @@ export async function renderVilleServicePage({
             data-source-ville={ville.slug}
             data-source-region={ville.region}
           >
-            {isSitesWeb
-              ? isFr
-                ? "Réserver un appel"
-                : "Book a call"
-              : isFormationService
-                ? // Formations intra-entreprise : le calendrier = mettre une OPTION
-                  // sur une date (demande, pas un verrou ferme — modèle multi-demandes).
-                  isFr
-                  ? `Demander une date · ${formattedEntryPrice}`
-                  : `Request a date · ${formattedEntryPrice}`
-                : isFr
-                  ? `Réserver · ${formattedEntryPrice}`
-                  : `Book · ${formattedEntryPrice}`}
+            {isFormationService
+              ? // Formations intra-entreprise : le calendrier = mettre une OPTION
+                // sur une date (demande, pas un verrou ferme — modèle multi-demandes).
+                isFr
+                ? `Demander une date · ${formattedEntryPrice}`
+                : `Request a date · ${formattedEntryPrice}`
+              : isFr
+                ? `Réserver · ${formattedEntryPrice}`
+                : `Book · ${formattedEntryPrice}`}
             <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
           </Cta>
           <Cta
@@ -642,13 +610,11 @@ export async function renderVilleServicePage({
           contient un tiret invalide en propriété TS littérale). */}
       {(() => {
         const otherServices: ServiceKey[] =
-          // Ordre SSOT (formations → 1-to-1 → audit → implémentation → sites web).
-          (
-            ["interventions", "un-a-un", "audit", "implementation", "sites-web-augmentes"] as const
-          ).filter((s) => {
+          // Ordre SSOT (formations → 1-to-1 → audit → implémentation). « Sites web avec IA » n'est plus
+          // une offre (22/12/2026) : ses pages par ville sont redirigées, aucun lien ne les vise.
+          (["interventions", "un-a-un", "audit", "implementation"] as const).filter((s) => {
             if (s === service) return false;
             if (s === "un-a-un") return !!ville.copy?.services?.unAUn;
-            if (s === "sites-web-augmentes") return !!ville.copy?.services?.sitesWeb;
             return !!ville.copy?.services?.[s];
           });
         if (otherServices.length === 0) return null;
@@ -832,22 +798,12 @@ export async function renderVilleServicePage({
         eyebrow={isFr ? "Démarrer concrètement" : "Start concretely"}
         title={isFr ? `Vous êtes à ${ville.nameFr} ?` : `You're in ${ville.nameFr}?`}
         titleEm={
-          isSitesWeb
-            ? isFr
-              ? "parlons de votre projet"
-              : "let's talk about your project"
-            : isFr
-              ? `Réservez ${meta.nameFr.toLowerCase()}`
-              : `Book ${meta.nameEn.toLowerCase()}`
+          isFr ? `Réservez ${meta.nameFr.toLowerCase()}` : `Book ${meta.nameEn.toLowerCase()}`
         }
         description={
-          isSitesWeb
-            ? isFr
-              ? `Un appel pour cadrer votre site ou plateforme à ${ville.nameFr} : on identifie les briques IA à plus fort ROI, puis devis écrit, délai précisé au devis. Code et données à vous.`
-              : `A call to scope your site or platform in ${ville.nameFr}: we identify the highest-ROI AI bricks, then a written quote, timeline set out in the quote. Code and data yours.`
-            : isFr
-              ? `Réservez un appel pour cadrer ${meta.nameFr.toLowerCase()} à ${ville.nameFr} : on identifie vos priorités IA, puis on planifie la suite ensemble.`
-              : `Book a call to scope ${meta.nameEn.toLowerCase()} in ${ville.nameFr}: we identify your AI priorities, then plan the next steps together.`
+          isFr
+            ? `Réservez un appel pour cadrer ${meta.nameFr.toLowerCase()} à ${ville.nameFr} : on identifie vos priorités IA, puis on planifie la suite ensemble.`
+            : `Book a call to scope ${meta.nameEn.toLowerCase()} in ${ville.nameFr}: we identify your AI priorities, then plan the next steps together.`
         }
         cta={
           <div className="flex flex-wrap items-center justify-center gap-3">
@@ -859,13 +815,9 @@ export async function renderVilleServicePage({
               track={`ville_service_${service}_book_final`}
               data-source-ville={ville.slug}
             >
-              {isSitesWeb
-                ? isFr
-                  ? "Réserver un appel"
-                  : "Book a call"
-                : isFr
-                  ? `Voir le calendrier · ${formattedEntryPrice}`
-                  : `View the calendar · ${formattedEntryPrice}`}
+              {isFr
+                ? `Voir le calendrier · ${formattedEntryPrice}`
+                : `View the calendar · ${formattedEntryPrice}`}
             </Cta>
             <Cta
               href="/contact"
@@ -874,13 +826,7 @@ export async function renderVilleServicePage({
               shape="pill"
               track={`ville_service_${service}_contact_final`}
             >
-              {isSitesWeb
-                ? isFr
-                  ? "Nous écrire"
-                  : "Email us"
-                : isFr
-                  ? "Parler à un consultant"
-                  : "Speak with a consultant"}
+              {isFr ? "Parler à un consultant" : "Speak with a consultant"}
             </Cta>
           </div>
         }

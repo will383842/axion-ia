@@ -160,7 +160,7 @@ describe("en-tête — les 5 entrées de la maquette v2027", () => {
     }
   });
 
-  it("le panneau « Prestations » : la carte Journée IA puis les 5 services — et PAS l'AI Act", () => {
+  it("le panneau « Prestations » : la carte Journée IA puis les 4 services — et PAS l'AI Act", () => {
     const doc = analyser(enTete);
     const b = doc.querySelectorAll("header nav button[aria-expanded]")[0]!;
     const panneau = doc.getElementById(b.getAttribute("aria-controls")!)!;
@@ -170,16 +170,9 @@ describe("en-tête — les 5 entrées de la maquette v2027", () => {
       "/fr/formations",
       "/fr/implementation",
       "/fr/un-a-un",
-      "/fr/sites-web-augmentes",
     ]);
     const noms = [...panneau.querySelectorAll(".nv-plist b")].map((x) => x.textContent);
-    expect(noms).toEqual([
-      "Audit IA",
-      "Formations IA",
-      "Mise en place de l’IA",
-      "Coaching IA",
-      "Sites web IA",
-    ]);
+    expect(noms).toEqual(["Audit IA", "Formations IA", "Mise en place de l’IA", "Coaching IA"]);
   });
 
   it("le panneau « Ressources » : 7 entrées, l'AI Act ici et nulle part ailleurs, puis « Toutes les ressources »", () => {
@@ -466,7 +459,6 @@ describe("pied de page — maquette v2027", () => {
           "Formations IA",
           "Mise en place de l’IA",
           "Coaching IA",
-          "Sites web IA",
           "Tarifs",
         ],
       },

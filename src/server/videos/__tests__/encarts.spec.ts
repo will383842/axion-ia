@@ -106,7 +106,6 @@ describe("correspondances thème", () => {
     ["/un-a-un", "coaching-ia"],
     ["/audit", "audit-ia"],
     ["/implementation", "automatisation"],
-    ["/sites-web-augmentes", "sites-web-ia"],
   ])("service %s → %s", (href, theme) => {
     expect(themeDuService(href)).toBe(theme);
   });

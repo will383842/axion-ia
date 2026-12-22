@@ -38,9 +38,9 @@ export const PREMIER_ECHANGE = `${PREMIER_CONTACT.charAt(0).toUpperCase()}${PREM
 /** Partie propre du titre : le gabarit du site ajoute « · Axion-IA.com ». */
 export const TITRE_META = "Tarifs IA entreprise : toutes nos prestations";
 
-export const DESCRIPTION_META = `Tarifs IA entreprise d’Axion-IA.com : Journée IA à ${PRIX_HT}, formations, audit, coaching, mise en place de l’IA et sites web IA sur devis écrit.`;
+export const DESCRIPTION_META = `Tarifs IA entreprise d’Axion-IA.com : Journée IA à ${PRIX_HT}, formations, audit, coaching et mise en place de l’IA sur devis écrit.`;
 
-export const OG_IMAGE_ALT = `Tarifs d’Axion-IA.com : la Journée IA à ${PRIX_HT}, cinq autres prestations sur devis écrit.`;
+export const OG_IMAGE_ALT = `Tarifs d’Axion-IA.com : la Journée IA à ${PRIX_HT}, quatre autres prestations sur devis écrit.`;
 
 // ── Héros ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -54,19 +54,18 @@ export const H1 = {
   avant: "Tarifs IA entreprise\u00a0: des prix clairs, ",
   accent: "des gains concrets",
 } as const;
-export const APPUI = `Six prestations, dont la Journée IA à ${PRIX_HT}.`;
+export const APPUI = `Cinq prestations, dont la Journée IA à ${PRIX_HT}.`;
 /** Micro-ligne sous le bouton : « … gratuit et sans engagement » (écriture de la maquette). */
 export const MICRO_APPEL = PREMIER_ECHANGE.replace(", sans engagement", " et sans engagement");
 /** Libellé du « En bref » replié au téléphone. */
 export const EN_BREF_TITRE = "En bref";
 
 /** « En bref » citable : 40 mots au plus (N10). */
-export const EN_BREF = `Les tarifs d’Axion-IA.com : la Journée IA coûte ${PRIX_HT}, dans vos locaux, partout en France, jusqu’à ${EFFECTIF_MAX} personnes formées. Formations, audit, coaching, mise en place de l’IA et sites web IA : sur devis écrit.`;
+export const EN_BREF = `Les tarifs d’Axion-IA.com : la Journée IA coûte ${PRIX_HT}, dans vos locaux, partout en France, jusqu’à ${EFFECTIF_MAX} personnes formées. Formations, audit, coaching et mise en place de l’IA : sur devis écrit.`;
 
-// ── Les six prestations, à égalité ──────────────────────────────────────────────────────────────────────────────────
+// ── Les cinq prestations, à égalité ──────────────────────────────────────────────────────────────────────────────────
 
-export type IconePrestation =
-  "journee" | "formations" | "audit" | "coaching" | "mise-en-place" | "sites-web";
+export type IconePrestation = "journee" | "formations" | "audit" | "coaching" | "mise-en-place";
 
 export interface Prestation {
   id: string;
@@ -74,7 +73,7 @@ export interface Prestation {
   nom: string;
   /** Adresse SANS préfixe de locale. */
   href: string;
-  /** Montant lu de `pricing.ts` pour la Journée IA ; « Sur devis » pour les cinq autres. */
+  /** Montant lu de `pricing.ts` pour la Journée IA ; « Sur devis » pour les quatre autres. */
   prix: string;
   /** Mode de prix, sous le prix (vide pour les prestations sur devis). */
   mode: string;
@@ -140,17 +139,6 @@ export const PRESTATIONS: ReadonlyArray<Prestation> = [
     lien: "Voir la Mise en place de l’IA",
     description: "Mise en place de l’IA : automatisations et intégrations sur vos outils.",
   },
-  {
-    id: "sites-web",
-    icone: "sites-web",
-    nom: "Sites web IA",
-    href: "/sites-web-augmentes",
-    prix: SUR_DEVIS,
-    mode: "",
-    benefice: "Un site qui répond à vos visiteurs, même le soir.",
-    lien: "Voir les Sites web IA",
-    description: "Sites web augmentés par l’IA.",
-  },
 ];
 
 export const TITRE_PRESTATIONS = {
@@ -178,11 +166,11 @@ export const SIGNATURE_FAQ = {
 export const FAQ: ReadonlyArray<QuestionFaq> = [
   {
     q: "Quelles prestations propose Axion-IA.com, et à quel prix ?",
-    r: `Axion-IA.com propose la Journée IA, les formations IA, l’audit IA, le coaching IA, la mise en place de l’IA et les sites web IA. Un seul prix est affiché : la Journée IA, ${PRIX_HT}. Les cinq autres prestations se font sur devis écrit, établi hors taxes après ${PREMIER_CONTACT}.`,
+    r: `Axion-IA.com propose la Journée IA, les formations IA, l’audit IA, le coaching IA et la mise en place de l’IA. Un seul prix est affiché : la Journée IA, ${PRIX_HT}. Les quatre autres prestations se font sur devis écrit, établi hors taxes après ${PREMIER_CONTACT}.`,
   },
   {
     q: "Quelle prestation choisir ?",
-    r: `Pour voir où l’IA vous fait gagner des heures et former vos équipes en une journée : la Journée IA. Pour monter en compétence sur un thème : les formations IA. Pour mesurer où l’IA vous rapporte avant d’acheter un outil : l’audit IA. Pour travailler à deux sur vos vraies tâches : le coaching IA. Pour relier l’IA à vos outils : la mise en place de l’IA. Pour un site qui répond à vos visiteurs, même le soir : les sites web IA. ${PREMIER_ECHANGE}`,
+    r: `Pour voir où l’IA vous fait gagner des heures et former vos équipes en une journée : la Journée IA. Pour monter en compétence sur un thème : les formations IA. Pour mesurer où l’IA vous rapporte avant d’acheter un outil : l’audit IA. Pour travailler à deux sur vos vraies tâches : le coaching IA. Pour relier l’IA à vos outils : la mise en place de l’IA. ${PREMIER_ECHANGE}`,
   },
   {
     q: "Combien coûte la Journée IA, et pour combien de personnes ?",

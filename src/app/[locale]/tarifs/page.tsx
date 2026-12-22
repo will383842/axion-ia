@@ -56,7 +56,7 @@ import { PORTEES } from "@/lib/reviews/portees";
 // de `pricing.ts` venait à être levé.
 //
 // Cette page renvoie vers les pages module (`/journee-ia`, `/formations`, `/audit`,
-// `/implementation`, `/un-a-un`, `/sites-web-augmentes`) pour le détail. JSON-LD :
+// `/implementation`, `/un-a-un`) pour le détail. JSON-LD :
 // CollectionPage + ItemList ; la FAQPage est émise par `FaqAccordion` À PARTIR DES
 // MÊMES `faqItems` que la FAQ visible (identiques par construction).
 //
@@ -236,19 +236,6 @@ export default async function PricingPage({ params }: Props) {
         : "Each build is priced on written quote, after a free first call.",
       ctaLabel: isFr ? "Voir la mise en place" : "See the builds",
     },
-    {
-      id: "plateforme",
-      href: "/sites-web-augmentes",
-      eyebrow: isFr ? "Plateforme sur mesure" : "Custom platform",
-      title: isFr ? "Plateforme web augmentée à l'IA" : "AI-augmented web platform",
-      description: isFr
-        ? "Plateforme web conçue pour l'IA, ou IA greffée sur votre outil existant (assistant sur vos documents, recherche, automatisations, agents)."
-        : "AI-native custom web platform or AI graft on your existing stack (document assistant, semantic search, automations, agents).",
-      detail: isFr
-        ? "Devis écrit après un premier échange gratuit. Le périmètre varie selon vos outils, vos intégrations et la complexité : c'est pourquoi nous établissons un devis plutôt qu'une fourchette."
-        : "Written quote after a free first call. Scope varies with your tools, integrations and complexity — that's why we write a quote rather than a range.",
-      ctaLabel: isFr ? "Voir les plateformes web" : "See web platforms",
-    },
   ];
 
   // FAQ — `FaqAccordion` émet la FAQPage JSON-LD À PARTIR DE CES MÊMES ITEMS :
@@ -394,8 +381,8 @@ export default async function PricingPage({ params }: Props) {
         schemaCenterLabel={isFr ? "La Journée IA" : "The AI Day"}
         schemaAriaLabel={
           isFr
-            ? `Schéma : La Journée IA au centre, seul prix affiché (${prixJournee}) ; autour, les prestations sur devis écrit (formations, audit approfondi, accompagnement individuel, mise en place, plateforme web).`
-            : `Diagram: the AI Day at the centre, the only displayed price (${prixJournee}); around it, the services on written quote (trainings, in-depth audit, 1-to-1 support, deployment, web platform).`
+            ? `Schéma : La Journée IA au centre, seul prix affiché (${prixJournee}) ; autour, les prestations sur devis écrit (formations, audit approfondi, accompagnement individuel, mise en place).`
+            : `Diagram: the AI Day at the centre, the only displayed price (${prixJournee}); around it, the services on written quote (trainings, in-depth audit, 1-to-1 support, deployment).`
         }
         schemaNodes={[
           {
@@ -412,7 +399,6 @@ export default async function PricingPage({ params }: Props) {
           },
           { label: "1-to-1", benefit: surDevis, accent: "primary" },
           { label: isFr ? "Mise en place" : "Deployment", benefit: surDevis, accent: "sage" },
-          { label: isFr ? "Plateforme web" : "Web platform", benefit: surDevis, accent: "mocha" },
         ]}
       />
 

@@ -58,7 +58,6 @@ describe("ROUTES_AVEC_INFOGRAPHIES (liste fermée de départ)", () => {
       "/fr/implementation/agents",
       "/fr/implementation/par-fonction",
       "/fr/implementation/par-fonction/service-client",
-      "/fr/sites-web-augmentes/chatbot-rag",
       "/fr/roi",
       "/fr/a-propos",
       "/fr/equipe/williams",

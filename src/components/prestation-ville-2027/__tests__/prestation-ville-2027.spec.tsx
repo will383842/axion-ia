@@ -1,5 +1,5 @@
 /**
- * Prestation × ville v2027 (5 familles, un gabarit) : un seul h1, valeurs interdites, aucun prix hors Journée IA (lu
+ * Prestation × ville v2027 (4 familles, un gabarit) : un seul h1, valeurs interdites, aucun prix hors Journée IA (lu
  * des sources), pas de FAQPage, texte ≥ 16 px et pas de hex dans la feuille, famille = texte propre (pas de recopie),
  * indexation jamais plus ouverte qu'avant, interrupteur éteint, aucun import statique du nouveau corps.
  */
@@ -69,9 +69,9 @@ const pages = echantillon.flatMap((ville) =>
 );
 
 describe("prestation × ville v2027 : rendu", () => {
-  it("échantillon non vide, 5 familles", () => {
+  it("échantillon non vide, 4 familles", () => {
     expect(echantillon.length).toBeGreaterThan(10);
-    expect(FAMILLES_CLES).toHaveLength(5);
+    expect(FAMILLES_CLES).toHaveLength(4);
   });
 
   it("un seul h1, contenant la ville ; marqueur de bascule ; aucun script client", () => {
@@ -197,7 +197,7 @@ describe("prestation × ville v2027 : indexation", () => {
         );
       }
     }
-    expect(titres.size).toBe(8 * 5);
+    expect(titres.size).toBe(8 * FAMILLES_CLES.length);
   });
 });
 

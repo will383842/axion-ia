@@ -8,7 +8,7 @@
  * Règles de ce fichier :
  *  - AUCUN prix ici. Le seul montant de la navigation est celui de la Journée IA, lu dans `pricing.ts`
  *    par `Header.tsx` et `Footer.tsx` (jamais écrit en dur).
- *  - Les `href` des cinq services viennent de `prestations-nav.ts` (donc du SSOT `services.ts`) : une
+ *  - Les `href` des quatre services viennent de `prestations-nav.ts` (donc du SSOT `services.ts`) : une
  *    route renommée là-bas suit ici sans retouche.
  *  - Les interrupteurs (`avis`, `cas`) ne sont PAS décidés ici : le composant qui rend la liste les lit
  *    (`avisPublies()`, `CAS_CONCRETS_AFFICHES`) et retire l'entrée quand ils sont éteints.
@@ -82,7 +82,7 @@ export const JOURNEE_IA: LienNav = {
   en: "The AI Day",
 };
 
-/** Les cinq prestations, dans l'ordre de la maquette. */
+/** Les quatre prestations, dans l'ordre de la maquette (« Sites web IA » retirée le 22/12/2026 : ce n'est pas une offre). */
 export const PRESTATIONS: readonly LienNav[] = [
   {
     id: "audit",
@@ -127,17 +127,6 @@ export const PRESTATIONS: readonly LienNav[] = [
     descCourteFr: "Un expert, en tête-à-tête.",
     descCourteEn: "An expert, one to one.",
     icone: "talk",
-  },
-  {
-    id: "sites",
-    href: hrefService("sitesWeb"),
-    fr: "Sites web IA",
-    en: "AI websites",
-    descFr: "Votre site répond à vos clients, même le soir.",
-    descEn: "Your website answers your clients, even at night.",
-    descCourteFr: "Votre site répond, même le soir.",
-    descCourteEn: "Your site answers, even at night.",
-    icone: "web",
   },
 ];
 

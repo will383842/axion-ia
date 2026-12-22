@@ -364,4 +364,8 @@
   .p27 .pv-autres {
     grid-template-columns: repeat(2, 1fr);
   }
+  /* Trois autres prestations au plus depuis le 22/12 : une dernière carte seule prend toute la rangée. */
+  .p27 .pv-autres li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }

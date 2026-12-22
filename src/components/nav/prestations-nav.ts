@@ -5,7 +5,7 @@
  * (`_chantier-entete-pied/maquette-entete-pied.html`, branche
  * `chantier/entete-pied-maquette`). Une seule liste, lue par les trois surfaces :
  * l'ordre suit le chemin « on chiffre, on forme, on met en place », puis le
- * coaching et les sites web.
+ * coaching. (« Sites web IA » retirée le 22/12/2026 : ce n'est pas une offre.)
  *
  * 🔑 Les `href` viennent du SSOT `src/content/services.ts` (par identifiant) : une
  * route renommée là-bas suit ici sans retouche. Les LIBELLÉS, eux, sont ceux de la
@@ -73,15 +73,6 @@ export const PRESTATIONS_NAV: readonly EntreePrestation[] = [
     descriptionFr: "Un dirigeant ou un collaborateur suivi en tête-à-tête.",
     descriptionEn: "A manager or an employee coached one to one.",
     icone: "coaching",
-  },
-  {
-    id: "sitesWeb",
-    href: hrefDe("sitesWeb"),
-    labelFr: "Sites web IA",
-    labelEn: "AI websites",
-    descriptionFr: "Votre site, avec un assistant qui répond à vos clients, même le soir.",
-    descriptionEn: "Your website, with an assistant that answers your clients, even at night.",
-    icone: "web",
   },
 ];
 

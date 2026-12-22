@@ -14,7 +14,6 @@ const AVEC_BLOC = [
   `${P}/formations/entreprise/page.tsx`,
   `${P}/audit/page.tsx`,
   `${P}/prix-audit-ia/page.tsx`,
-  `${P}/sites-web-augmentes/page.tsx`,
   `${P}/secteurs/[secteur]/page.tsx`,
   `${P}/implantations/[region]/[ville]/page.tsx`,
   `${P}/appel/page.tsx`,

@@ -36,6 +36,7 @@ import {
 import { isEnLocaleDisabled, mapEnToFr } from "./lib/i18n/en-to-fr-redirect";
 import { redirectionCommuniqueRetire } from "./lib/presse/communiques-retires";
 import { redirectionPourRetire } from "./lib/refonte/pour-retires";
+import { redirectionSitesWebRetire } from "./lib/refonte/sites-web-retires";
 import { resolveLegacyRedirect } from "./lib/legacy-redirects";
 import { cheminRedirectionGalerie } from "./lib/galerie/redirections-g9-3";
 import { cibleRedirectionPaginationBlog } from "./lib/blog/redirection-pagination";
@@ -193,6 +194,17 @@ const authPipeline = auth(async (req) => {
     if (destPour) {
       const cible = isEnLocaleDisabled() ? mapEnToFr(destPour) : destPour;
       return NextResponse.redirect(new URL(cible, req.url), 301);
+    }
+  }
+
+  // 0-sites-web. Offre « sites web avec IA » retirée (22/12) : 308 vers la mise en place de la même langue,
+  //   jamais de 404, pour la page mère, chaque sous-page et chaque page par ville.
+  //   Placé AVANT la règle 0 : en EN désactivé, `/en/sites-web-augmentes/…` va droit à `/fr/implementation`.
+  {
+    const destSitesWeb = redirectionSitesWebRetire(req.nextUrl.pathname);
+    if (destSitesWeb) {
+      const cible = isEnLocaleDisabled() ? mapEnToFr(destSitesWeb) : destSitesWeb;
+      return NextResponse.redirect(new URL(cible + req.nextUrl.search, req.url), 308);
     }
   }
 

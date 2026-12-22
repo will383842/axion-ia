@@ -103,9 +103,10 @@ const PRESTATIONS: ReadonlyArray<Prestation> = [
     descriptionFr:
       "Un site web qui s’appuie sur l’IA : contenus, recherche, conversion et maintenance.",
     descriptionEn: "A website powered by AI: content, search, conversion and maintenance.",
-    serviceHref: "/sites-web-augmentes",
-    serviceLabelFr: "Découvrir la prestation Sites web IA",
-    serviceLabelEn: "Discover the AI website service",
+    // Offre « sites web avec IA » retirée (22/12/2026) : la rubrique reste, son lien mène à la mise en place.
+    serviceHref: "/implementation",
+    serviceLabelFr: "Découvrir la mise en place de l’IA",
+    serviceLabelEn: "Discover AI implementation",
   },
 ];
 

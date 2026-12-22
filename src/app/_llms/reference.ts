@@ -12,13 +12,7 @@
 // deux premières phrases d'une question de la liste courte (`QUESTIONS_COURTES`).
 
 import { DESCRIPTION_SERVICE_JOURNEE_IA, remplacerJetons } from "@/content/journee-ia-commun";
-import {
-  LIBELLE_SITES_WEB_FR,
-  MOTS_INTERDITS_LLMS,
-  accrocheNav,
-  dateFr,
-  propreLlms,
-} from "@/app/_llms/faits-communs";
+import { MOTS_INTERDITS_LLMS, accrocheNav, dateFr, propreLlms } from "@/app/_llms/faits-communs";
 import { GLOSSAIRE_DATE_MISE_A_JOUR, TERMES_GLOSSAIRE } from "@/content/glossaire-reference";
 import { QUESTIONS_REFERENCE } from "@/content/questions-reference";
 import {
@@ -103,13 +97,6 @@ const OFFRES: readonly OffreLlms[] = [
     definition: () =>
       `Formations IA pour les équipes d’une entreprise, sur site ou à distance, de 4 heures à 2 jours, en groupe (${EFFECTIF_PLAGE_FR}) : elles changent les pratiques des équipes sur leurs propres dossiers.`,
     questionId: "ref-formation-prix",
-  },
-  {
-    cle: "/sites-web-augmentes",
-    nom: LIBELLE_SITES_WEB_FR,
-    section: "prestations",
-    definition: () =>
-      `${accrocheNav("sitesWeb")} Développement sur mesure, hébergement dans l’Union européenne.`,
   },
   {
     cle: "/un-a-un",

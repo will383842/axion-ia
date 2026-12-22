@@ -121,7 +121,7 @@ export default async function About({ params }: Props) {
       ? "Axion-IA.com, start-up française de l’IA en entreprise"
       : "Axion-IA.com — Operational B2B AI consultancy (serving all of France)",
     description: isFr
-      ? "Axion-IA.com est une start-up française de l’IA en entreprise. Ses collaborateurs interviennent partout en France auprès des entreprises, associations et collectivités : audits, formations, mise en place de l’IA, coaching et sites web augmentés."
+      ? "Axion-IA.com est une start-up française de l’IA en entreprise. Ses collaborateurs interviennent partout en France auprès des entreprises, associations et collectivités : audits, formations, mise en place de l’IA et coaching."
       : "Axion-IA.com is an operational AI consultancy serving the whole of France — including Paris and the Île-de-France region — for businesses, non-profits and public bodies: audits, training, implementations, 1-to-1 coaching and AI-augmented websites.",
     areaServed: { type: "AdministrativeArea", name: "France" },
     address: { country: "FR" },
@@ -197,7 +197,7 @@ export default async function About({ params }: Props) {
           id: "perimetre",
           question: "Quel est le périmètre d'intervention d'Axion-IA.com ?",
           answer:
-            "Axion-IA.com couvre les interventions IA, les audits, les implémentations en production, le coaching 1-à-1 et les sites web augmentés. Les données sont hébergées dans l'Union européenne (Hetzner Frankfurt).",
+            "Axion-IA.com couvre les interventions IA, les audits, les implémentations en production et le coaching 1-à-1. Les données sont hébergées dans l'Union européenne (Hetzner Frankfurt).",
         },
         {
           id: "delai-reponse",

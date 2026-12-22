@@ -34,9 +34,9 @@ export const CAREER_CATEGORIES: ReadonlyArray<CareerCategory> = [
     fr: "Développement",
     en: "Software development",
     service: {
-      href: "/sites-web-augmentes",
-      fr: "Sites web & SaaS IA",
-      en: "Websites & AI SaaS",
+      href: "/implementation",
+      fr: "Implémentation IA",
+      en: "AI implementation",
     },
   },
   {
@@ -64,9 +64,9 @@ export const CAREER_CATEGORIES: ReadonlyArray<CareerCategory> = [
     fr: "Design / UX-UI",
     en: "Design / UX-UI",
     service: {
-      href: "/sites-web-augmentes",
-      fr: "Design & sites web",
-      en: "Design & websites",
+      href: "/implementation",
+      fr: "Implémentation IA",
+      en: "AI implementation",
     },
   },
   {
@@ -158,11 +158,6 @@ export const CAREER_VERTICALS: ReadonlyArray<{
   { href: "/un-a-un", fr: "Coaching 1 to 1", en: "1-to-1 coaching" },
   { href: "/audit", fr: "Audit IA", en: "AI audit" },
   { href: "/implementation", fr: "Automatisation et agents IA", en: "AI automation and agents" },
-  {
-    href: "/sites-web-augmentes",
-    fr: "Sites web & SaaS IA",
-    en: "AI websites & SaaS",
-  },
 ];
 
 /**

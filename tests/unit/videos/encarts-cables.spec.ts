@@ -12,7 +12,6 @@ const code = (f: string) =>
 const SERVICES: Array<[string, string]> = [
   ["src/app/[locale]/audit/page.tsx", "audit-ia"],
   ["src/app/[locale]/implementation/page.tsx", "automatisation"],
-  ["src/app/[locale]/sites-web-augmentes/page.tsx", "sites-web-ia"],
   ["src/app/[locale]/un-a-un/page.tsx", "coaching-ia"],
   ["src/app/[locale]/formations/page.tsx", "formations-ia"],
 ];

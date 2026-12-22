@@ -33,14 +33,8 @@ import { buildPageMetadata } from "@/components/sections/VilleServicePageTemplat
 import { isNoindexStubRoute } from "@/lib/seo-noindex-routes";
 import { VILLES_PUBLIABLES_CAP } from "@/generated/villes-publiables";
 
-type Service = "audit" | "interventions" | "implementation" | "un-a-un" | "sites-web-augmentes";
-const SERVICES: Service[] = [
-  "audit",
-  "interventions",
-  "implementation",
-  "un-a-un",
-  "sites-web-augmentes",
-];
+type Service = "audit" | "interventions" | "implementation" | "un-a-un";
+const SERVICES: Service[] = ["audit", "interventions", "implementation", "un-a-un"];
 
 const lire = (...p: string[]) => readFileSync(path.join(process.cwd(), ...p), "utf8");
 

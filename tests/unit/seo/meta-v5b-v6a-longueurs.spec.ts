@@ -42,32 +42,6 @@ function controler(nom: string, titre: string | undefined, description: string |
 
 const lire = (p: string) => readFileSync(p, "utf8");
 
-describe("V5b — sites web augmentés (pages en dur)", () => {
-  const pages = [
-    "",
-    "chatbot-rag",
-    "creer-saas-ia",
-    "plateforme-native",
-    "magento",
-    "personnalisation",
-    "prestashop",
-    "recherche-semantique",
-    "recommandation",
-    "sans-refonte",
-    "shopify",
-    "woocommerce",
-    "wordpress",
-  ];
-  for (const p of pages) {
-    it(`/sites-web-augmentes/${p}`, () => {
-      const src = lire(`src/app/[locale]/sites-web-augmentes/${p ? `${p}/` : ""}page.tsx`);
-      const titre = /title:\s*isFr\s*\?\s*"([^"\n]*)"/.exec(src)?.[1];
-      const description = /description:\s*isFr\s*\?\s*"([^"\n]*)"/.exec(src)?.[1];
-      controler(p || "hub", titre, description);
-    });
-  }
-});
-
 describe("V5b — gabarits à champs additifs", () => {
   for (const s of CLIENT_SECTORS) {
     it(`secteur ${s.slug}`, () =>

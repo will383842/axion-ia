@@ -7,7 +7,6 @@
  * logo, avis ni chiffre d'équipe. CSS : `public/refonte/pages/a-propos.css` (statique, sous `.p27`).
  */
 import {
-  AppWindow,
   ArrowRight,
   Briefcase,
   ChartColumn,
@@ -113,7 +112,7 @@ const ICONES: Record<IconeEquipe, ReactNode> = {
 };
 
 /* Pictogrammes décoratifs (maquette 23), dans l'ordre des listes de `contenu-2027.ts` ; rendus côté serveur. */
-const ICONES_OFFRES = [House, Search, Users, Workflow, MessagesSquare, AppWindow] as const;
+const ICONES_OFFRES = [House, Search, Users, Workflow, MessagesSquare] as const;
 const ICONES_SCHEMA = [FileText, Sparkles, Check] as const;
 const ICONES_PASTILLES = [MapPin, ChartColumn, ShieldCheck] as const;
 const ICONES_PORTES = [UserPlus, Briefcase] as const;
@@ -249,7 +248,7 @@ export async function CorpsAPropos2027() {
         </ul>
       </Section>
 
-      {/* 6. Ce que nous faisons : six offres, un seul prix (celui de la Journée IA) */}
+      {/* 6. Ce que nous faisons : cinq offres, un seul prix (celui de la Journée IA) */}
       <Section fond="sable" id="offres" etiquette="t-off">
         <Titre niveau={2} id="t-off" texte={TITRE_OFFRES} />
         <ul className="apr-offres">

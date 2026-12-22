@@ -122,7 +122,7 @@ export const METHODE = {
   pastilles: ["Chez vous", "Un rapport chiffré", "Site hébergé en Europe"],
 } as const;
 
-// ── Ce que nous faisons : six offres, la Journée IA seule porte un prix ────────────────────────────────────────────
+// ── Ce que nous faisons : cinq offres, la Journée IA seule porte un prix ────────────────────────────────────────────
 
 export const TITRE_OFFRES = { avant: "Ce que nous ", accent: "faisons" } as const;
 
@@ -171,12 +171,6 @@ export const OFFRES: ReadonlyArray<Offre> = [
     detail:
       "Des séances individuelles pour prendre l’IA en main sur votre propre poste de travail, sur place ou à distance : lieu précisé au devis.",
   },
-  {
-    nom: "Sites web IA",
-    href: "/sites-web-augmentes",
-    phrase: "Un site qui s’appuie sur l’IA.",
-    detail: "Des sites web augmentés par l’IA, présentés sur devis.",
-  },
 ];
 
 // ── Rejoindre ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -212,7 +206,7 @@ export const FAQ_TITRE = { avant: "Questions sur ", accent: "Axion-IA.com" } as 
 export const FAQ: ReadonlyArray<QuestionFaq> = [
   {
     q: "Qu’est-ce qu’Axion-IA.com ?",
-    r: "Axion-IA.com est une start-up française de l’IA en entreprise. Elle aide les entreprises, associations et collectivités à passer à l’IA en sachant où elle leur rapporte, plutôt que d’acheter des outils au hasard : audit, formation, mise en place de solutions sur mesure, coaching et sites web augmentés. Son point de départ : la Journée IA.",
+    r: "Axion-IA.com est une start-up française de l’IA en entreprise. Elle aide les entreprises, associations et collectivités à passer à l’IA en sachant où elle leur rapporte, plutôt que d’acheter des outils au hasard : audit, formation, mise en place de solutions sur mesure et coaching. Son point de départ : la Journée IA.",
   },
   {
     q: "Qui dirige Axion-IA.com ?",

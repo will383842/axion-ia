@@ -100,13 +100,7 @@ describe("FAQPage : la FAQ affichée est reconnue", () => {
 });
 
 describe("sitemap images : pages cibles présentes", () => {
-  const CIBLES = [
-    "/a-propos",
-    "/equipe/williams",
-    "/journee-ia",
-    "/sites-web-augmentes",
-    "/formations/secteurs",
-  ];
+  const CIBLES = ["/a-propos", "/equipe/williams", "/journee-ia", "/formations/secteurs"];
   it("le manifeste les déclare avec au moins une image", () => {
     for (const c of CIBLES) {
       expect(PAGE_IMAGES_MANIFEST.find((p) => p.path === c)?.images.length, c).toBeGreaterThan(0);

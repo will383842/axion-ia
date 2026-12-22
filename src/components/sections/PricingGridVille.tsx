@@ -33,7 +33,6 @@ export function PricingGridVille({ isFr, villeNameFr, loc }: PricingGridVillePro
   const implEntryPrice = getEntryLabel(IMPLEMENTATION_TIERS, loc, { compact: true });
   const auditEntryPrice = getEntryLabel(AUDIT_TIERS, loc, { compact: true });
   const unAUnEntryPrice = getEntryLabel(UN_A_UN_TIERS, loc, { compact: true });
-  const webEntryPrice = implEntryPrice;
 
   const services = [
     {
@@ -83,18 +82,6 @@ export function PricingGridVille({ isFr, villeNameFr, loc }: PricingGridVillePro
       includesFr: "Automatisations · Intégration CRM/ERP · Support 90j",
       price: implEntryPrice,
       href: "/implementation" as const,
-    },
-    {
-      id: "web",
-      dotColor: "bg-primary",
-      badgeBg: "bg-primary-soft",
-      badgeFg: "text-primary",
-      nameFr: "Plateforme web / SaaS IA",
-      subFr: "Sur devis · Plateformes IA dédiées",
-      categoryFr: "Plateforme",
-      includesFr: "Web IA sur mesure · Reco & search natifs · RGPD Europe",
-      price: webEntryPrice,
-      href: "/sites-web-augmentes" as const,
     },
   ] as const;
 

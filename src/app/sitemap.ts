@@ -186,8 +186,8 @@ type StaticSitemapId =
   | "services-villes-implementation"
   // Sprint S+2 City Domination — 4e verticale `un-a-un` × villes (~2150 routes).
   | "services-villes-un-a-un"
-  // 2026-06-04 — 5e verticale `sites-web-augmentes` × villes (~2150 routes).
-  | "services-villes-sites-web-augmentes"
+  // (5e verticale `sites-web-augmentes` × villes retirée le 22/12/2026 : l'offre « sites web avec IA »
+  //  n'existe plus, ses adresses sont redirigées vers la mise en place et n'entrent dans aucun plan.)
   // Sprint S+4-B City Domination 2026-05-18 (audit P1-17 TYPE-9-STACK-IA) —
   // sub-sitemap dédié pour les 11 pages détail outils `/stack-ia/[tool]`.
   // Phase 3 SEO secteurs (2026-06-21) — hub + 10 piliers + 50 croisées = 61 URLs.
@@ -207,8 +207,7 @@ type StaticSitemapId =
 // (risque doorway HCU 2024 + cannibalisation des pages services). Les 301 redirects
 // sont gérés via `next.config.ts`.
 
-type ServiceVillesKey =
-  "audit" | "interventions" | "implementation" | "un-a-un" | "sites-web-augmentes";
+type ServiceVillesKey = "audit" | "interventions" | "implementation" | "un-a-un";
 
 type PathnameKey = keyof typeof routing.pathnames;
 
@@ -488,7 +487,6 @@ export async function generateSitemaps(): Promise<Array<{ id: string }>> {
     // une ville-hub). Ne réintroduire ces ids que si la page repasse indexable.
     //   "services-villes-audit", "services-villes-interventions",
     //   "services-villes-implementation", "services-villes-un-a-un",
-    //   "services-villes-sites-web-augmentes",
     // (le `case` correspondant dans `sitemap()` + l'union de type sont conservés,
     //  inertes : aucune génération tant que l'id n'est pas dans `staticIds`.)
     // Sprint S+4-B City Domination 2026-05-18 (audit P1-17 TYPE-9-STACK-IA) —
@@ -505,7 +503,7 @@ export async function generateSitemaps(): Promise<Array<{ id: string }>> {
   staticIds.push("formations");
 
   // Porte de qualité des villes (28/11/2026) : drapeau ÉTEINT par défaut ⇒ aucun id ajouté,
-  // plan du site inchangé. Allumé ET au moins une ville publiable (jamais de sous-plan vide), les 5 sous-plans service × ville reparaissent, mais
+  // plan du site inchangé. Allumé ET au moins une ville publiable (jamais de sous-plan vide), les 4 sous-plans service × ville reparaissent, mais
   // `buildServicesVillesSitemap` n'y émet que les villes qui ont passé la porte.
   if (porteQualiteVilleActive(process.env) && VILLES_PUBLIABLES_CAP.length > 0) {
     staticIds.push(
@@ -513,7 +511,6 @@ export async function generateSitemaps(): Promise<Array<{ id: string }>> {
       "services-villes-interventions",
       "services-villes-implementation",
       "services-villes-un-a-un",
-      "services-villes-sites-web-augmentes",
     );
   }
 
@@ -749,15 +746,6 @@ async function construireSitemap(props: {
     case "services-villes-un-a-un":
       return filterEnIfDisabled(
         buildServicesVillesSitemap(editorialFor("villes", VILLES_EDITORIAL), dripNow, "un-a-un"),
-      );
-    // 2026-06-04 — 5e verticale sites-web-augmentes sitemap dédié.
-    case "services-villes-sites-web-augmentes":
-      return filterEnIfDisabled(
-        buildServicesVillesSitemap(
-          editorialFor("villes", VILLES_EDITORIAL),
-          dripNow,
-          "sites-web-augmentes",
-        ),
       );
     // Sprint S+4-B City Domination 2026-05-18 — pages détail outils stack-ia.
     case "stack-ia-tools":
@@ -1931,11 +1919,6 @@ const SERVICE_VILLES_PATHS: Record<ServiceVillesKey, { pathFr: string; pathEn: s
   implementation: { pathFr: "/implementation/par-ville", pathEn: "/implementation/by-city" },
   // Sprint S+2 City Domination — 4e verticale `un-a-un`.
   "un-a-un": { pathFr: "/un-a-un/par-ville", pathEn: "/one-to-one/by-city" },
-  // 2026-06-04 — 5e verticale `sites-web-augmentes` (copy sous `services.sitesWeb`).
-  "sites-web-augmentes": {
-    pathFr: "/sites-web-augmentes/par-ville",
-    pathEn: "/ai-augmented-websites/by-city",
-  },
 };
 
 function buildServicesVillesSitemap(
@@ -1950,11 +1933,7 @@ function buildServicesVillesSitemap(
     // Mapping ServiceKey → copy property (cf VilleServicePageTemplate).
     // `un-a-un` est stocké sous `services.unAUn` (camelCase TS).
     const hasCopy =
-      service === "un-a-un"
-        ? !!ville.copy?.services?.unAUn
-        : service === "sites-web-augmentes"
-          ? !!ville.copy?.services?.sitesWeb
-          : !!ville.copy?.services?.[service];
+      service === "un-a-un" ? !!ville.copy?.services?.unAUn : !!ville.copy?.services?.[service];
     if (!hasCopy) continue;
     // Porte de qualité (28/11/2026) : seule une ville publiable entre au plan du site. Ce
     // constructeur n'est appelé que drapeau allumé (ids déclarés ci-dessus) ; la garde reste

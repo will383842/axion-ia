@@ -122,8 +122,8 @@ const SECTOR_PAGE_IMAGES: readonly PageImagesManifest[] = CLIENT_SECTORS.map((s)
       src: "/illustrations/home-founder-william.avif",
       nameFr: `Williams — Fondateur Axion-IA.com, référent IA pour ${s.labelFr}`,
       nameEn: `Williams — Axion-IA.com founder, AI lead for ${s.labelFr}`,
-      altFr: `Portrait de Williams, fondateur d'Axion-IA.com, qui accompagne avec les collaborateurs d'Axion-IA.com ${s.fullFr} sur l'IA — audit, formation, implémentation, 1-to-1 et sites web augmentés, avec des cas d'usage métier chiffrés.`,
-      altEn: `Portrait of Williams, Axion-IA.com founder, who supports ${s.fullFr} on AI together with Axion-IA.com's collaborators — audit, training, implementation, 1-to-1 and AI-augmented websites, with quantified business use cases.`,
+      altFr: `Portrait de Williams, fondateur d'Axion-IA.com, qui accompagne avec les collaborateurs d'Axion-IA.com ${s.fullFr} sur l'IA — audit, formation, implémentation et 1-to-1, avec des cas d'usage métier chiffrés.`,
+      altEn: `Portrait of Williams, Axion-IA.com founder, who supports ${s.fullFr} on AI together with Axion-IA.com's collaborators — audit, training, implementation and 1-to-1, with quantified business use cases.`,
       width: 800,
       height: 1000,
       slot: "portrait",
@@ -1048,35 +1048,6 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
           "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team conducts mid-cap strategic AI audits — executive committee interviews, multi-BU AI governance, AI Act compliance, multi-year strategic AI plan.",
-        width: 800,
-        height: 1000,
-      },
-    ],
-  },
-  // ===== Sites web augmentés IA =====
-  {
-    path: "/sites-web-augmentes",
-    images: [
-      {
-        src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA.com — création sites web et SaaS native IA",
-        nameEn: "Axion-IA.com team — AI-native websites and SaaS",
-        altFr:
-          "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
-        altEn:
-          "Axion-IA.com team designing AI-augmented website — showcase sites, business SaaS, B2B platforms with integrated conversational agents for French SMEs, mid-caps and large enterprises.",
-        width: 1961,
-        height: 802,
-        representativeOfPage: true,
-      },
-      {
-        src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA.com et architecte sites web IA",
-        nameEn: "Williams — Axion-IA.com founder and AI website architect",
-        altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
-        altEn:
-          "Portrait of Williams, Axion-IA.com founder. Drives AI-augmented website and AI-native SaaS creation for French SME, mid-cap and large enterprise executives — conversational agents, AI recommendations, business automations.",
         width: 800,
         height: 1000,
       },

@@ -842,7 +842,7 @@ const nextConfig: NextConfig = {
         // 5 redirects 301 par verticale vers la page service canonique correspondante.
         // L'autorité crawl Google est ainsi transférée vers les pages commerciales principales.
         // Note : `audits` (pluriel ville) → `/audit` (singulier service). `implementations` → `/implementation`.
-        // `sites-web-ia` → `/sites-web-augmentes`.
+        // `sites-web-ia` → `/implementation` (offre « sites web avec IA » retirée le 22/12/2026 ; avant : `/sites-web-augmentes`).
         {
           source: "/:locale(fr|en)/implantations/:region/:ville/audits",
           destination: "/:locale/audit",
@@ -865,7 +865,7 @@ const nextConfig: NextConfig = {
         },
         {
           source: "/:locale(fr|en)/implantations/:region/:ville/sites-web-ia",
-          destination: "/:locale/sites-web-augmentes",
+          destination: "/:locale/implementation",
           permanent: true,
         },
         // Audit GEO/AEO 2026-08-14 (GEO-012) — `/implementations` (pluriel) est codé
@@ -902,21 +902,22 @@ const nextConfig: NextConfig = {
         },
         {
           source: "/:locale(fr|en)/locations/:region/:ville/sites-web-ia",
-          destination: "/:locale/sites-web-augmentes",
+          destination: "/:locale/implementation",
           permanent: true,
         },
         // Fusion 2026-06-01 (Will) — `/codage-developpement` (+ sa sous-page
-        // `/web-digital`) fusionnés dans `/sites-web-augmentes` (page hub unique
+        // `/web-digital`) : cible `/implementation` depuis le retrait de l'offre « sites web avec IA »
+        // (22/12/2026), en un seul saut. Avant : fusionnés dans `/sites-web-augmentes` (page hub unique
         // anti-cannibalisation keyword). 301 plus spécifique d'abord. L'autorité
         // crawl est transférée vers la page service canonique.
         {
           source: "/:locale(fr|en)/codage-developpement/web-digital",
-          destination: "/:locale/sites-web-augmentes",
+          destination: "/:locale/implementation",
           permanent: true,
         },
         {
           source: "/:locale(fr|en)/codage-developpement",
-          destination: "/:locale/sites-web-augmentes",
+          destination: "/:locale/implementation",
           permanent: true,
         },
         // Formats Claude 1-to-1 retirés (Will 2026-06-13, centrés outil) → 301 vers

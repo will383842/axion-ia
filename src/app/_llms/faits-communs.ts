@@ -49,14 +49,6 @@ export function dateFr(iso: string): string {
 /** Le slogan de l'accueil, lu dans son contenu (jamais recopié). */
 export const SLOGAN_LLMS = `${ACCUEIL.heros.titrePartie1} ${ACCUEIL.heros.titreEm}`;
 
-/**
- * Libellé public du module « sites web » : celui de l'en-tête. Le nom officiel
- * (`SERVICE_BY_ID.sitesWeb.officialFr`) porte « SaaS », mot que la charte proscrit
- * dans les textes publics ; on lit donc le libellé déjà validé pour la navigation.
- */
-export const LIBELLE_SITES_WEB_FR =
-  PRESTATIONS_NAV.find((p) => p.id === "sitesWeb")?.labelFr ?? "Sites web IA";
-
 /** La phrase d'accroche d'une prestation, telle que l'en-tête du site l'affiche. */
 export function accrocheNav(id: (typeof PRESTATIONS_NAV)[number]["id"]): string {
   const entree = PRESTATIONS_NAV.find((p) => p.id === id);

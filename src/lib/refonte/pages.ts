@@ -30,8 +30,6 @@ export const REFONTE = {
     "mise-en-place-fonction": "nouvelle",
     "mise-en-place-brique": "nouvelle",
     "mise-en-place-index": "nouvelle",
-    "sites-web": "nouvelle",
-    "sites-web-gabarit": "nouvelle",
     "formations-metiers": "nouvelle",
     "formations-secteurs": "ancienne",
     interventions: "ancienne",

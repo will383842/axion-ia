@@ -66,8 +66,14 @@ function routeExiste(cible: string): boolean {
 // Fichiers dont les `href` visent la console admin (relatifs au préfixe admin).
 const EXCLUS = new Set(["src/content/imprimes.ts"]);
 
-// Morts connus tolérés (vide : le dernier, `/sites-web` dans careers/categories.ts, est corrigé).
-const MORTS_CONNUS = new Set<string>();
+// Tolérés : l'offre « sites web avec IA » est retirée (22/12/2026) et ses adresses sont REDIRIGÉES (308) vers
+// `/implementation` par le proxy (`src/lib/refonte/sites-web-retires.ts`) : ces deux liens ne mènent pas à une
+// 404. La base de connaissances est hors du lot de retrait des pages ; à corriger dans son propre lot, puis à
+// retirer d'ici.
+const MORTS_CONNUS = new Set<string>([
+  "src/content/knowledge/editor-snippets.ts → /sites-web-augmentes",
+  "src/content/knowledge/services.ts → /sites-web-augmentes",
+]);
 
 const MOTIF_LIEN =
   /(?:\b\w*[Hh]ref(?!En\b)\w*\s*[:=]\s*\{?\s*["'`]|\]\()(\/(?:fr\/)?[a-z0-9][A-Za-z0-9_\-/.]*)(?:[#?][^"'`)\s]*)?["'`)]/g;

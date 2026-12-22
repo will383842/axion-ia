@@ -95,9 +95,10 @@ export const THEMES: ReadonlyArray<ThemeVideo> = [
       "L’IA change la conception d’un site web. Des vidéos pour suivre le travail de la maquette jusqu’à la mise en ligne, avec un résumé écrit pour chacune.",
     intro:
       "Un site web ou une application n'est plus seulement une vitrine : il peut répondre aux questions des visiteurs, aider à trier les demandes, personnaliser un parcours ou alléger le travail de l'équipe qui le fait vivre. Les vidéos de ce thème expliquent comment l'intelligence artificielle s'intègre à chaque étape d'un projet, de la clarification du besoin à la maquette, du développement aux tests, puis à l'exploitation au quotidien. Elles abordent aussi les questions que se posent les décideurs : que faire des données des visiteurs, comment garder la maîtrise du contenu affiché, comment éviter qu'un assistant réponde à côté et comment mesurer l'utilité réelle de ces fonctions. Les exemples sont concrets et les notions techniques sont expliquées simplement. Chaque vidéo s'accompagne d'un résumé écrit, de trois points à retenir et de réponses aux questions courantes. Pour aller plus loin, la page consacrée aux sites web et aux applications présente notre manière de travailler et permet de décrire votre projet afin d'en discuter avec l'équipe.",
-    service: "/sites-web-augmentes",
+    // Offre « sites web avec IA » retirée (22/12/2026) : le thème reste, ses liens mènent à la mise en place.
+    service: "/implementation",
     pagesLiees: [
-      { href: "/sites-web-augmentes", libelle: "Découvrir les sites web et SaaS IA" },
+      { href: "/implementation", libelle: "Découvrir l'implémentation IA" },
       { href: "/blog", libelle: "Lire les articles du blog" },
     ],
   },

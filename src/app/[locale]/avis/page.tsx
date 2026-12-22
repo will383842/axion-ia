@@ -245,7 +245,7 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
     path: "/avis",
     name: "Avis clients Axion-IA.com",
     description:
-      "Retours d'expérience clients sur les services IA d'Axion-IA.com (audit, formation, implémentation, accompagnement, sites web augmentés).",
+      "Retours d'expérience clients sur les services IA d'Axion-IA.com (audit, formation, implémentation, accompagnement).",
   });
 
   const itemListJsonLd =

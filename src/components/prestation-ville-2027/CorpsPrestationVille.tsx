@@ -44,7 +44,6 @@ const ORDRE: ReadonlyArray<FamillePrestation> = [
   "audit",
   "implementation",
   "un-a-un",
-  "sites-web-augmentes",
 ];
 
 export function CorpsPrestationVille2027({

@@ -81,8 +81,8 @@ const OFFER_FR_PATH: Readonly<Record<string, string>> = {
   // — Maintenance (contrat post-livraison, pas de landing publique) → devis —
   "maintenance-standard": "/demande-devis",
 
-  // — Sites web augmentés / SaaS (codage) — 301 /codage-developpement → hub —
-  "codage-web": "/sites-web-augmentes",
+  // — Sites web augmentés / SaaS (codage) : offre retirée du site public (22/12/2026) → mise en place —
+  "codage-web": "/implementation",
 
   // — Un-à-un récurrent (standalone) —
   "un-a-un-recurrent": "/un-a-un",

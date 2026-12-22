@@ -264,8 +264,15 @@
   .p27 .apr-chaine {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  /* Cinq offres depuis le 22/12 (« Sites web IA » retirée) : demi-colonnes, la dernière carte est centrée. */
   .p27 .apr-offres {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .p27 .apr-offres li {
+    grid-column: span 2;
+  }
+  .p27 .apr-offres li:nth-child(5) {
+    grid-column: 2 / span 2;
   }
   .p27 .apr-schema {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -285,8 +292,15 @@
   .p27 .apr-chaine {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
+  /* Trois par rangée, puis deux centrées. */
   .p27 .apr-offres {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .p27 .apr-offres li:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+  .p27 .apr-offres li:nth-child(5) {
+    grid-column: span 2;
   }
   .p27 .apr-faq {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -734,8 +748,15 @@
   font-size: 1rem;
 }
 @media (min-width: 640px) and (max-width: 767px) {
+  /* Cinq offres depuis le 22/12 (« Sites web IA » retirée) : demi-colonnes, la dernière carte est centrée. */
   .p27 .apr-offres {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .p27 .apr-offres li {
+    grid-column: span 2;
+  }
+  .p27 .apr-offres li:nth-child(5) {
+    grid-column: 2 / span 2;
   }
 }
 

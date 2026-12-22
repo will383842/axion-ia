@@ -822,14 +822,6 @@ export const ACTIVITES_2027 = [
     pic: "p-cog",
     appui: "Les outils choisis sont installés et branchés chez vous.",
   },
-  {
-    slug: "sites-web-augmentes",
-    nom: "Sites web IA",
-    href: "/sites-web-augmentes",
-    voir: "Voir les Sites web IA",
-    pic: "p-web",
-    appui: "Un site qui répond, présente et oriente vos visiteurs.",
-  },
 ] as const;
 
 export const HUB_2027 = {

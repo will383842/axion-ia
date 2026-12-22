@@ -144,10 +144,12 @@ describe("accueil v2027 : structure et SEO", () => {
     expect(hero).toContain('href="/fr/journee-ia"');
   });
 
-  it("les six prestations sont dans la grille bento, la Journée IA en tête avec son prix", async () => {
+  it("les cinq prestations sont dans la grille bento, la Journée IA en tête avec son prix", async () => {
     const html = await rendu();
     const bento = html.slice(html.indexOf('class="bento"'), html.indexOf('id="bras-droit"'));
-    expect(bento.match(/<li class="pc/g)).toHaveLength(6);
+    expect(bento.match(/<li class="pc/g)).toHaveLength(5);
+    // « Sites web IA » retirée le 22/12/2026 : ni carte ni lien.
+    expect(html).not.toContain("sites-web");
     expect(bento.indexOf("pc ved")).toBeLessThan(bento.indexOf("pc pc-audit"));
     const { formatTierPrice, JOURNEE_IA_TIER } = await import("@/content/pricing");
     expect(bento).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr"));
@@ -186,7 +188,7 @@ describe("accueil v2027 : structure et SEO", () => {
     }
   });
 
-  it("JSON-LD : WebPage, Service, ItemList des six prestations, FAQPage ; jamais Organization ni WebSite", async () => {
+  it("JSON-LD : WebPage, Service, ItemList des cinq prestations, FAQPage ; jamais Organization ni WebSite", async () => {
     const { jsonLdAccueil2027 } = await import("../jsonld-2027");
     const types = (jsonLdAccueil2027() as unknown as Array<Record<string, unknown>>).map(
       (n) => n["@type"],
@@ -197,7 +199,7 @@ describe("accueil v2027 : structure et SEO", () => {
     const liste = (jsonLdAccueil2027() as unknown as Array<Record<string, unknown>>).find(
       (n) => n["@type"] === "ItemList",
     ) as { itemListElement: unknown[] };
-    expect(liste.itemListElement).toHaveLength(6);
+    expect(liste.itemListElement).toHaveLength(5);
     // chaque nœud a un @type (aucun graphe imbriqué, aucun nœud sans type)
     expect(
       (jsonLdAccueil2027() as unknown as Array<Record<string, unknown>>).every(

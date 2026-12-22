@@ -249,16 +249,6 @@ describe("V8 · l'alt rendu par les pages = l'alt du manifeste", () => {
     ["src/app/[locale]/stack-ia/page.tsx", "/stack-ia", "/illustrations/stack-ia-closing"],
     ["src/app/[locale]/_accueil/contenu.ts", "/", "/illustrations/home-founder-william"],
     ["src/app/[locale]/presse/page.tsx", "/presse", "/illustrations/home-founder-william"],
-    [
-      "src/components/services/sites-web/SitesWebLandingPage.tsx",
-      "/sites-web-augmentes",
-      "/illustrations/home-founder-william",
-    ],
-    [
-      "src/components/services/sites-web/SitesWebLandingPage.tsx",
-      "/sites-web-augmentes",
-      "/illustrations/home-bandeau-team",
-    ],
   ];
   it.each(CAS)("%s (%s %s) écrit l'alt du manifeste", (fichier, path, stem) => {
     const alt = altManifeste(path, stem);

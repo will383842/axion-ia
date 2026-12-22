@@ -24,7 +24,7 @@ vi.mock("next-intl/server", () => ({
 vi.mock("next/navigation", () => ({ notFound: () => {}, redirect: () => {} }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 
-const SERVICES = ["audit", "formations", "implementation", "un-a-un", "sites-web-augmentes"];
+const SERVICES = ["audit", "formations", "implementation", "un-a-un"];
 
 describe("buildStaticParams — pages par-ville fabriquées à la demande", () => {
   afterEach(() => vi.unstubAllEnvs());

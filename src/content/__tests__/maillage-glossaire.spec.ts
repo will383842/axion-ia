@@ -53,10 +53,9 @@ describe("maillage offres → glossaire (V2-12)", () => {
     }
   });
 
-  it("chaque clé implémentation, sites web et audit correspond à une page qui existe", () => {
+  it("chaque clé implémentation et audit correspond à une page qui existe", () => {
     const dossiers: Array<[string, string]> = [
       ["implementation", "implementation"],
-      ["sites-web", "sites-web-augmentes"],
       ["audit", "audit"],
     ];
     for (const [famille, dir] of dossiers) {
@@ -69,7 +68,6 @@ describe("maillage offres → glossaire (V2-12)", () => {
   it("chaque page d'offre listée branche le bloc de termes", () => {
     const pages = [
       ...Object.keys(MAILLAGE_OFFRES.implementation).map((s) => `implementation/${s}`),
-      ...Object.keys(MAILLAGE_OFFRES["sites-web"]).map((s) => `sites-web-augmentes/${s}`),
       ...Object.keys(MAILLAGE_OFFRES.audit).map((s) => `audit/${s}`),
       "formations/[slug]",
     ];

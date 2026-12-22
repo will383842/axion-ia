@@ -12,7 +12,7 @@
  *   `/interventions` → `/fr/formations`.
  *
  * ⚠️ À garder cohérent avec `next.config.ts > redirects()` (redirections historiques
- * figées — fusion /interventions→/formations, /codage-developpement→/sites-web-augmentes,
+ * figées — fusion /interventions→/formations, /codage-developpement→/implementation (offre sites web retirée le 22/12/2026),
  * slugs FAQ, /audit/flash|process). Le test `legacy-redirects.test.ts` verrouille les cas.
  * Les formes PRÉFIXÉES (`/fr/interventions`) restent gérées en 1 saut par next.config.
  */
@@ -40,9 +40,10 @@ const STATIC_LEGACY_REDIRECTS: ReadonlyMap<string, string> = new Map([
   ["/facebook/merci", "/appel/apporteur"],
   // 2026-12-03 (fiche L5) : page merci du formulaire court retirée → réservation en visio.
   ["/apporteur-affaires/merci", "/appel/apporteur"],
-  // Fusion codage-developpement → sites-web-augmentes.
-  ["/codage-developpement/web-digital", "/sites-web-augmentes"],
-  ["/codage-developpement", "/sites-web-augmentes"],
+  // Fusion codage-developpement → sites web, puis retrait de l'offre « sites web avec IA » (22/12/2026) :
+  // cible finale = la mise en place, en un seul saut.
+  ["/codage-developpement/web-digital", "/implementation"],
+  ["/codage-developpement", "/implementation"],
   // Refonte /interventions (collectives) → /formations. Refonte 2026-07-19 :
   // les listings durée /formations/duree/* sont supprimés → cible = hub.
   ["/interventions", "/formations"],
@@ -103,7 +104,7 @@ const VILLE_VERTICALE_TARGET: Readonly<Record<string, string>> = {
   interventions: "/formations",
   implementations: "/implementation",
   "un-a-un": "/un-a-un",
-  "sites-web-ia": "/sites-web-augmentes",
+  "sites-web-ia": "/implementation",
 };
 
 /**

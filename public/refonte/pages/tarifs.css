@@ -83,15 +83,17 @@
 .p27 .t-fin .vis{display:grid;place-items:center}
 .p27 .t-fin .vis svg{width:min(100%,360px);height:auto}
 
-/* ===== Tarifs v2 (16/12) : six prestations à égalité ===== */
+/* ===== Tarifs v2 (16/12) : prestations à égalité. Cinq depuis le 22/12 (« Sites web IA » retirée) : grilles en
+   demi-colonnes, chaque carte en occupe deux, la dernière rangée (deux cartes, ou une) est centrée. ===== */
 .p27 .t-hero .c-h1{max-width:16ch}
-.p27 .t-six{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-4);width:min(100%,420px)}
+.p27 .t-six{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:var(--s-4);width:min(100%,420px)}
+.p27 .t-six li{grid-column:span 2}.p27 .t-six li:nth-child(4){grid-column:2/span 2}
 .p27 .t-six{align-items:start}.p27 .t-six li{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.p27 .t-six .lb{font:700 1rem/1.2 var(--font-sans)}.p27 .t-six .pic{text-decoration:none;aspect-ratio:1;width:100%;border-radius:28px;display:grid;place-items:center;background:var(--color-terracotta);color:var(--color-paper);box-shadow:var(--shadow-card)}
 .p27 .t-six .pic svg{width:46%;height:46%}
 .p27 .t-six li:nth-child(2) .pic{background:var(--color-mocha)}.p27 .t-six li:nth-child(3) .pic{background:var(--color-pep-safran);color:var(--color-ink)}
 .p27 .t-six li:nth-child(5) .pic{background:var(--color-terracotta-deep)}.p27 .t-six li:nth-child(6) .pic{background:var(--color-mocha)}
-.p27 .p-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-4)}
-.p27 .p-c{display:flex}
+.p27 .p-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--s-4)}
+.p27 .p-c{display:flex;grid-column:span 2}.p27 .p-c:nth-child(4){grid-column:2/span 2}
 .p27 .p-a{display:flex;flex-direction:column;gap:var(--s-2);width:100%;padding:var(--s-5);background:var(--color-paper);border:2px solid var(--color-sand-deep);border-radius:var(--radius-tile);text-decoration:none;color:inherit;box-shadow:var(--shadow-subtle);transition:transform .18s var(--ease-out-editorial),box-shadow .18s}
 .p27 .p-a:hover{transform:translateY(-3px);box-shadow:var(--shadow-card)}
 .p27 .p-a .pic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--color-terracotta);color:var(--color-paper);flex:none}
@@ -105,7 +107,7 @@
 .p27 .p-a .go{margin-top:auto;padding-top:var(--s-3);display:inline-flex;align-items:center;gap:8px;min-height:44px;font:800 1rem/1 var(--font-sans);color:var(--color-terracotta-deep)}
 .p27 .p-a .go svg{width:18px;height:18px}.p27 .p-a .go .t{display:inline}
 .p27 .p-note{margin:var(--s-5) 0 0;font:600 1rem/1.4 var(--font-sans);color:var(--color-fg-soft)}
-@media(max-width:1023px){.p27 .p-l{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1023px){.p27 .p-l{grid-template-columns:repeat(4,minmax(0,1fr))}.p27 .p-c:nth-child(4){grid-column:span 2}.p27 .p-c:nth-child(5){grid-column:2/span 2}}
 @media(max-width:1023px){.p27 .t-six{width:min(100%,320px)}}
 
 /* ===== PASSE TÉLÉPHONE (16/12, décision de Williams) : pensée à part, jusqu'à 767 px ===== */
@@ -116,14 +118,14 @@
  .p27 .t-hero .pl-bref .s-bt{min-height:44px;display:inline-flex;align-items:center}
  .p27 .t-six{width:100%;gap:var(--s-3);grid-template-columns:repeat(6,minmax(0,1fr))}
  .p27 .t-six .pic{border-radius:18px}
- /* six tuiles visibles d'un coup : pictogramme, nom, prix, flèche */
- .p27 .t-six{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-3) var(--s-3)}.p27 .t-six .lb{font-size:1rem}
+ /* cinq tuiles visibles d'un coup : pictogramme, nom, prix, flèche */
+ .p27 .t-six{grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--s-3) var(--s-3)}.p27 .t-six .lb{font-size:1rem}
  .p27 .t-six .pic{aspect-ratio:auto;height:56px}.p27 .t-six .pic svg{width:28px;height:28px}
  .p27 .p-a .go .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
  .p27 .p-a .go{justify-content:flex-end}
  .p27 .maj{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%)}
  .p27 .t-six .pic{min-width:44px;min-height:44px}
- .p27 .p-l{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .p27 .p-l{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
  .p27 .p-a .bn{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
  .p27 .p-a .nm{font-size:1.125rem;margin-top:4px}
  .p27 .p-a .px{font-size:1.625rem}.p27 .p-a .px.dv-px{font-size:1.25rem}

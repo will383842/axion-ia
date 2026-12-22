@@ -1,4 +1,4 @@
-// SSOT — nom officiel UNIQUE de chacun des 5 services Axion-IA.com.
+// SSOT — nom officiel UNIQUE de chacun des 4 services Axion-IA.com.
 // Arbitré par Will le 2026-06-10, resserré le 2026-07-28 (audit positionnement).
 // TOUT affichage du nom d'un service DOIT dériver d'ici (footer, pages, H1,
 // JSON-LD, KB, sitemap, llms.txt, home…).
@@ -105,21 +105,28 @@ export const SERVICES: readonly ServiceDef[] = [
     navShortFr: "Implémentation IA",
     navShortEn: "AI implementation",
   },
-  {
-    id: "sitesWeb",
-    href: "/sites-web-augmentes",
-    officialFr: "Sites web & SaaS IA",
-    officialEn: "AI websites & SaaS",
-    navShortFr: "Sites web & SaaS IA",
-    navShortEn: "AI websites & SaaS",
-  },
 ] as const;
 
-/** Accès O(1) par id. */
-export const SERVICE_BY_ID = Object.fromEntries(SERVICES.map((s) => [s.id, s])) as Record<
-  ServiceId,
-  ServiceDef
->;
+/**
+ * « Sites web avec IA » : RETIRÉ du site public (décision du dirigeant du 22/12/2026), ce n'est pas une offre.
+ * L'entrée ne figure plus dans `SERVICES` (menu, pied, listes d'offres, JSON-LD, llms.txt). Elle reste lisible
+ * par `SERVICE_BY_ID.sitesWeb` pour les clés persistées (base de connaissances, avis, textes de villes) ; son
+ * `href` mène à la mise en place, comme la redirection 308 des anciennes adresses
+ * (`src/lib/refonte/sites-web-retires.ts`).
+ */
+export const SERVICE_SITES_WEB_RETIRE: ServiceDef = {
+  id: "sitesWeb",
+  href: "/implementation",
+  officialFr: "Sites web & SaaS IA",
+  officialEn: "AI websites & SaaS",
+  navShortFr: "Sites web & SaaS IA",
+  navShortEn: "AI websites & SaaS",
+};
+
+/** Accès O(1) par id (services affichés + service retiré, pour les clés persistées). */
+export const SERVICE_BY_ID = Object.fromEntries(
+  [...SERVICES, SERVICE_SITES_WEB_RETIRE].map((s) => [s.id, s]),
+) as Record<ServiceId, ServiceDef>;
 
 /** Nom officiel selon la locale. */
 export function serviceOfficial(s: ServiceDef, isFr: boolean): string {

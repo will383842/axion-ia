@@ -53,7 +53,6 @@ const FICHIERS = [
   "src/components/services/audit/AuditFaq.tsx",
   "src/components/services/audit/AuditTrustPills.tsx",
   "src/components/services/implementation/ImplementationHero.tsx",
-  "src/components/services/sites-web/SitesWebContactBand.tsx",
   "src/components/ville/OrangeContactBanner.tsx",
   "src/content/equipe/williams.ts",
   "src/content/implementation.ts",

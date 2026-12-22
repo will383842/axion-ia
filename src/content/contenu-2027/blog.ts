@@ -143,7 +143,8 @@ export const RUBRIQUES_BLOG_2027: ReadonlyArray<RubriqueBlog2027> = [
     libelle: "Sites web IA",
     appui: "Un site qui répond à vos clients.",
     teinte: "sable",
-    prestation: { href: "/sites-web-augmentes", libelle: "Voir la prestation" },
+    // Offre « sites web avec IA » retirée (22/12/2026) : la rubrique reste, son lien mène à la mise en place.
+    prestation: { href: "/implementation", libelle: "Voir la mise en place de l’IA" },
     h1: { avant: "Sites web ", accent: "IA", apres: " : les articles" },
     bref: "Cette rubrique du blog d’Axion-IA.com rassemble les articles sur les sites web qui s’appuient sur l’IA : contenus, recherche, réponses aux visiteurs et maintenance, sans perdre le ton de l’entreprise.",
     description:

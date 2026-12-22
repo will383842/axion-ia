@@ -40,7 +40,8 @@ export const SERVICE_LINES: readonly ServiceLineMeta[] = [
   {
     value: "sites_web_augmentes",
     labelFr: "Site web augmenté par l'IA",
-    path: "/sites-web-augmentes",
+    // Offre retirée du site public (22/12/2026) : la valeur reste pour les avis déjà reçus, la page est la mise en place.
+    path: "/implementation",
   },
 ] as const;
 

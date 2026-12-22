@@ -83,36 +83,19 @@ const IMPLEMENTATION: Readonly<Record<string, readonly string[]>> = {
   "no-code": ["no-code", "workflow", "automatisation", "webhook"],
 };
 
-const SITES_WEB: Readonly<Record<string, readonly string[]>> = {
-  "chatbot-rag": ["chatbot", "rag", "hallucination"],
-  "creer-saas-ia": ["llm", "api", "agent"],
-  magento: ["chatbot", "api", "ia-generative"],
-  personnalisation: ["assistant-ia", "ia-generative", "machine-learning"],
-  "plateforme-native": ["api", "llm", "ia-generative"],
-  prestashop: ["chatbot", "api", "ia-generative"],
-  "recherche-semantique": ["semantic-search", "embedding", "vector-database", "rag"],
-  recommandation: ["machine-learning", "embedding", "ia-generative"],
-  "sans-refonte": ["api", "chatbot", "webhook"],
-  shopify: ["chatbot", "api", "ia-generative"],
-  "ux-ui-product-design": ["ia-generative", "assistant-ia", "prompt"],
-  woocommerce: ["chatbot", "api", "ia-generative"],
-  wordpress: ["chatbot", "api", "ia-generative"],
-};
-
 const AUDIT: Readonly<Record<string, readonly string[]>> = {
   cible: ["roi-ia", "poc", "automatisation"],
   "strategique-pme": ["roi-ia", "poc", "shadow-ai", "charte-ia"],
   "strategique-eti": ["gouvernance-ia", "ai-act", "roi-ia", "systeme-ia-haut-risque"],
 };
 
-export type FamilleOffre = "formation" | "implementation" | "sites-web" | "audit";
+export type FamilleOffre = "formation" | "implementation" | "audit";
 
 export const MAILLAGE_OFFRES: Readonly<
   Record<FamilleOffre, Readonly<Record<string, readonly string[]>>>
 > = {
   formation: FORMATIONS,
   implementation: IMPLEMENTATION,
-  "sites-web": SITES_WEB,
   audit: AUDIT,
 };
 
@@ -131,7 +114,7 @@ function termesLinkables(slugs: readonly string[], max = 4): readonly GlossaryTe
   return out;
 }
 
-/** Les termes d'une page d'offre (formation, implémentation, site web, audit). */
+/** Les termes d'une page d'offre (formation, implémentation, audit). */
 export function termesPourOffre(
   famille: FamilleOffre,
   slug: string,

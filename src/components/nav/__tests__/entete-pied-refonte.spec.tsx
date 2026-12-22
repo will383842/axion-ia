@@ -122,7 +122,7 @@ describe("en-tête — les 4 onglets de la maquette", () => {
     expect(onglets).toEqual(["Accueil", "La Journée IA", "Nos prestations", "Tarifs"]);
   });
 
-  it("« Nos prestations » est un bouton de divulgation, et son panneau liste les 5 services + AI Act", () => {
+  it("« Nos prestations » est un bouton de divulgation, et son panneau liste les 4 services + AI Act", () => {
     const doc = analyser(enTete);
     const bouton = doc.querySelector("header nav button[aria-expanded]");
     expect(bouton?.getAttribute("aria-expanded")).toBe("false");
@@ -134,7 +134,6 @@ describe("en-tête — les 4 onglets de la maquette", () => {
       "/fr/formations",
       "/fr/implementation",
       "/fr/un-a-un",
-      "/fr/sites-web-augmentes",
       "/fr/faq/ai-act-2026",
     ]);
   });

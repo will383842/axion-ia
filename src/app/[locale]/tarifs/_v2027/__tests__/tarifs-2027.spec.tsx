@@ -118,15 +118,15 @@ describe("rendu du corps", () => {
     for (const m of montants) expect(permis.has(m), `montant inattendu : ${m}`).toBe(true);
   });
 
-  it("six cartes à égalité : même balisage, un seul prix affiché, cinq « Sur devis » (libellé du code)", () => {
+  it("cinq cartes à égalité : même balisage, un seul prix affiché, quatre « Sur devis » (libellé du code)", () => {
     const html = rendu();
     const cartes = html.match(/<li id="c-[^"]+" class="p-c">/g) ?? [];
-    expect(cartes).toHaveLength(6);
+    expect(cartes).toHaveLength(5);
     const prix = [...html.matchAll(/<span class="px[^"]*">([^<]*)<\/span>/g)].map((m) =>
       (m[1] ?? "").replace(/[\u00a0\u202f]/g, " "),
     );
-    expect(prix).toHaveLength(6);
-    expect(prix.filter((p) => p === libelleSurDevis("fr"))).toHaveLength(5);
+    expect(prix).toHaveLength(5);
+    expect(prix.filter((p) => p === libelleSurDevis("fr"))).toHaveLength(4);
     expect(prix.filter((p) => /€/.test(p))).toEqual([
       formatTierPrice(JOURNEE_IA_TIER, "fr").replace(/[\u00a0\u202f]/g, " "),
     ]);
@@ -169,14 +169,14 @@ describe("rendu du corps", () => {
     }
   });
 
-  it("JSON-LD : CollectionPage + ItemList de six prestations, aucun prix dans l'ItemList", () => {
+  it("JSON-LD : CollectionPage + ItemList de cinq prestations, aucun prix dans l'ItemList", () => {
     const [page, liste] = jsonLdTarifs2027() as unknown as [
       Record<string, unknown>,
       Record<string, unknown>,
     ];
     expect(page["@type"]).toBe("CollectionPage");
     expect(liste["@type"]).toBe("ItemList");
-    expect(liste["numberOfItems"]).toBe(6);
+    expect(liste["numberOfItems"]).toBe(5);
     expect(JSON.stringify(liste)).not.toMatch(/price|€|offers/i);
   });
 
@@ -202,7 +202,7 @@ describe("liens finaux", () => {
       expect(lienResolu(h.replace(/^\/fr(?=\/|$)/, "") || "/"), h).toBe(true);
   });
 
-  it("les six prestations de la FICHE-SEO sont liées, et chaque lien d'appel porte son origine", () => {
+  it("les cinq prestations sont liées (« Sites web IA » retirée le 22/12/2026), et chaque lien d'appel porte son origine", () => {
     const html = rendu();
     for (const h of [
       "/fr/journee-ia",
@@ -210,7 +210,6 @@ describe("liens finaux", () => {
       "/fr/audit",
       "/fr/un-a-un",
       "/fr/implementation",
-      "/fr/sites-web-augmentes",
       "/fr/contact",
       "/fr/conditions-generales",
     ]) {
@@ -239,12 +238,12 @@ describe("interrupteur et poids", () => {
 });
 
 describe("fidélité à la maquette (décision de Will, 19/12/2026)", () => {
-  it("balisage de la maquette : héros, six tuiles, cartes, feuille d'étapes, FAQ à signature, appel final de nuit", () => {
+  it("balisage de la maquette : héros, cinq tuiles, cartes, feuille d'étapes, FAQ à signature, appel final de nuit", () => {
     const html = rendu();
     for (const c of ["hero c-hero t-hero", "t-six", "p-l", "papier", "b12-g", "nuit fin-c t-fin"])
       expect(html).toContain(c);
     const t = texteDe(html).replace(/\s+/g, " ");
-    expect(t).toContain("Six prestations, dont la Journée IA à");
+    expect(t).toContain("Cinq prestations, dont la Journée IA à");
     expect(t).toContain("Du premier échange à la mise en route");
     expect(t).toContain("Vos questions sur les tarifs");
     expect(t).toContain("Williams Jullin");

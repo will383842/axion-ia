@@ -62,7 +62,8 @@ describe("T-34 offer-url — zéro lien mort", () => {
     expect(resolveOfferUrl("formation-generale-1j")).toBe("/fr/formations");
     expect(resolveOfferUrl("formation-secteur-2j")).toBe("/fr/formations/secteurs");
     expect(resolveOfferUrl("impl-ia-custom")).toBe("/fr/implementation/ia-custom");
-    expect(resolveOfferUrl("codage-web")).toBe("/fr/sites-web-augmentes");
+    // Offre « sites web avec IA » retirée du site public (22/12/2026) : le lien mène à la mise en place.
+    expect(resolveOfferUrl("codage-web")).toBe("/fr/implementation");
     expect(resolveOfferUrl("un-a-un-recurrent")).toBe("/fr/un-a-un");
   });
 });

@@ -41,7 +41,7 @@ export type ServicesGridVariant = "showcase" | "compact" | "strip";
 type HrefProp = React.ComponentProps<typeof Link>["href"];
 
 /**
- * Item de grille. Par défaut la grille rend les 5 `SERVICES` dans l'ordre SSOT.
+ * Item de grille. Par défaut la grille rend les 4 `SERVICES` dans l'ordre SSOT.
  * Une page peut fournir ses propres items (ex. pages VILLE : ordre différent,
  * href propre `/interventions`, titre ville-spécifique, tracking analytics) tout
  * en conservant le VISUEL partagé (icône + couleur) résolu par `serviceId`.
@@ -73,7 +73,7 @@ interface ServicesGridProps {
   variant: ServicesGridVariant;
   isFr: boolean;
   /**
-   * Items custom (ordre / href / titre / tracking). Défaut : les 5 `SERVICES`
+   * Items custom (ordre / href / titre / tracking). Défaut : les 4 `SERVICES`
    * dans l'ordre SSOT. Le visuel reste toujours résolu depuis `services-visual.ts`.
    */
   items?: ReadonlyArray<ServiceGridItem>;
@@ -89,16 +89,17 @@ const DEFAULT_ITEMS: ReadonlyArray<ServiceGridItem> = SERVICES.map((s) => ({ ser
 
 /** Colonnes responsive par variante — LARGEUR centralisée ici, plus dans les pages. */
 const GRID_CLASS: Record<ServicesGridVariant, string> = {
-  // 5 activités : 1 col mobile → 2 (md=768) → 3 (lg=992), layout 3+2. Fond teinté.
+  // 4 activités depuis le 22/12/2026 (« sites web avec IA » retirée) : 1 col mobile → 2 (md=768), layout 2+2.
+  // (Une liste `items` de 5 garde le layout 3+2, cf. `isShowcase5`.) Fond teinté.
   // ⚠️ NE PAS remettre `sm:` ici : dans ce projet le breakpoint `sm` est mal
   // ordonné dans la cascade et ÉCRASE md/lg (vérifié en live 2026-07-07 : avec
   // `sm:grid-cols-2` la grille restait bloquée à 2 colonnes même à 2133px de large).
   // Utiliser uniquement md/lg/xl (breakpoints sûrs). Cf. mémoire tailwind-sm-breakpoint.
-  showcase: "grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3",
-  // 1 col mobile → 2 → 5 desktop (bandeau « inclus avec tous nos services »).
-  compact: "xs:grid-cols-2 grid grid-cols-1 gap-5 lg:grid-cols-5",
-  // 5 activités : 2 col mobile → 5 dès md (strip presse compacte).
-  strip: "grid grid-cols-2 gap-4 md:grid-cols-5",
+  showcase: "grid grid-cols-1 gap-5 md:grid-cols-2",
+  // 1 col mobile → 2 → 4 desktop (bandeau « inclus avec tous nos services »).
+  compact: "xs:grid-cols-2 grid grid-cols-1 gap-5 lg:grid-cols-4",
+  // 4 activités : 2 col mobile → 4 dès md (strip presse compacte).
+  strip: "grid grid-cols-2 gap-4 md:grid-cols-4",
 };
 
 /** Coquille commune du lien-carte (bordure/hover/focus/accent) par variante. */

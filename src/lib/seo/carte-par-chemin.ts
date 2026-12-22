@@ -47,7 +47,7 @@ export const REGLES_PAR_CHEMIN: readonly Regle[] = [
     accent: "équipes",
   },
   {
-    prefixes: ["/sites-web-augmentes", "/journee-ia"],
+    prefixes: ["/journee-ia"],
     role: "service",
     rubrique: "metiers",
     titre: "Un accompagnement IA complet",

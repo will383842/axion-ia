@@ -24,7 +24,8 @@ const OFFRE_THEME: Record<string, { href: string; nom: string }> = {
   implementation: { href: "/implementation", nom: "Voir la Mise en place de l’IA" },
   audit: { href: "/audit", nom: "Voir l’Audit IA" },
   pricing: { href: "/tarifs", nom: "Voir les tarifs" },
-  "sites-web": { href: "/sites-web-augmentes", nom: "Voir les Sites web IA" },
+  // Offre « sites web avec IA » retirée (22/12/2026) : le thème mène à la mise en place.
+  "sites-web": { href: "/implementation", nom: "Voir la Mise en place de l’IA" },
   "un-a-un": { href: "/un-a-un", nom: "Voir le Coaching IA" },
   general: { href: "/journee-ia", nom: "Voir la Journée IA" },
   process: { href: "/journee-ia", nom: "Voir la Journée IA" },

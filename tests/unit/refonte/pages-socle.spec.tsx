@@ -45,8 +45,6 @@ describe("interrupteur des pages", () => {
       "mise-en-place",
       "mise-en-place-fonction",
       "mise-en-place-index",
-      "sites-web",
-      "sites-web-gabarit",
       "contact",
       "presse",
       "appel",

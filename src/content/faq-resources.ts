@@ -145,11 +145,12 @@ export const FAQ_CATEGORY_RESOURCES: Record<string, ReadonlyArray<FaqResourceLin
   ],
   "sites-web": [
     {
-      href: "/sites-web-augmentes",
-      labelFr: "Sites web augmentés à l'IA",
-      labelEn: "AI-augmented websites",
-      descFr: "Sites et SaaS sur mesure dopés à l'IA.",
-      descEn: "Custom AI-powered sites and SaaS.",
+      // Offre « sites web avec IA » retirée (22/12/2026) : la mise en place reprend le besoin.
+      href: "/implementation",
+      labelFr: "Mise en place de l’IA",
+      labelEn: "AI implementation",
+      descFr: "L’IA branchée sur vos outils, dont votre site.",
+      descEn: "AI plugged into your tools, including your website.",
     },
     {
       href: "/cas-concrets",

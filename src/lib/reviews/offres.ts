@@ -56,7 +56,8 @@ export const OFFRES: readonly OffreMeta[] = [
   {
     value: "site_web",
     libelle: "Site web augmenté par l'IA",
-    chemin: "/sites-web-augmentes",
+    // Offre retirée du site public (22/12/2026) : la valeur reste pour les avis déjà reçus, la page est la mise en place.
+    chemin: "/implementation",
     serviceSector: "sites_web_augmentes",
   },
 ] as const;

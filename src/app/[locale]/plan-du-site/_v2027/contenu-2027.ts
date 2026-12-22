@@ -77,7 +77,6 @@ export const RUBRIQUES: ReadonlyArray<Rubrique> = [
       { href: "/fr/formations", nom: "Formations IA" },
       { href: "/fr/implementation", nom: "Mise en place de l’IA" },
       { href: "/fr/un-a-un", nom: "Coaching IA" },
-      { href: "/fr/sites-web-augmentes", nom: "Sites web IA" },
       { href: "/fr/tarifs", nom: "Tarifs" },
       ...LIENS_POUR,
       ...LIENS_CAS_USAGE,

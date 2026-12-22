@@ -381,11 +381,6 @@ const SERVICE_VILLE_PATHS: ReadonlyArray<{
     segment: "un-a-un",
     service: "unAUn",
   },
-  {
-    key: "sites-web-augmentes",
-    segment: "sites-web-augmentes",
-    service: "sitesWeb",
-  },
 ];
 
 export function enumVilles(): EnumeratedRoute[] {

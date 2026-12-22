@@ -126,8 +126,8 @@ describe("source du texte", () => {
 });
 
 describe("pages rendues", () => {
-  it("une seule page de 61 : un seul H1 par page, un H1 par fiche propre au secteur", () => {
-    expect(toutes).toHaveLength(1 + 10 + 50);
+  it("une seule page de 51 : un seul H1 par page, un H1 par fiche propre au secteur", () => {
+    expect(toutes).toHaveLength(1 + 10 + 40);
     for (const { nom, html } of toutes) expect(html.match(/<h1[ >]/g), nom).toHaveLength(1);
     const h1 = fiches.map((f) => f.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1]);
     expect(new Set(h1).size).toBe(10);

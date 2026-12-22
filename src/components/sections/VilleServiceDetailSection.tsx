@@ -112,7 +112,8 @@ const SERVICE_META = {
   // format de prix CODAGE_TIERS.
   "sites-web-augmentes": {
     accent: "terracotta" as const,
-    href: "/sites-web-augmentes" as const,
+    // Offre retirée du site public (22/12/2026) : plus aucune page ne rend cette entrée ; le lien suit la redirection.
+    href: "/implementation" as const,
     labelFr: "Site web & SaaS IA",
     labelEn: "AI website & SaaS",
     eyebrowFr: "Agence web & IA",

@@ -158,7 +158,6 @@ export const CONTENU = {
       { id: "formations", libelle: "Formations IA" },
       { id: "implementation", libelle: "Implémentation IA" },
       { id: "un-a-un", libelle: "Coaching IA" },
-      { id: "sites-web-augmentes", libelle: "Sites web IA" },
     ],
   },
 
