@@ -6,6 +6,7 @@
 .p27 .sm-tun {
   background: var(--color-mocha);
   color: var(--color-mocha-fg);
+  accent-color: var(--color-terracotta);
   min-height: 100vh;
   padding-block: 24px 48px;
 }
@@ -44,9 +45,6 @@
   border: 1px solid var(--color-border-on-mocha);
   border-radius: var(--radius-card);
   background: var(--color-ink);
-}
-.p27 .sm-tun :is(input[type="checkbox"], input[type="radio"], input[type="range"]) {
-  accent-color: var(--color-terracotta);
 }
 .p27 .sm-tun :focus-visible {
   outline-color: var(--color-terracotta-on-mocha);
