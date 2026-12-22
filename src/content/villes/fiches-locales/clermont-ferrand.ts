@@ -141,7 +141,7 @@ export const FICHE_CLERMONT_FERRAND: FicheLocale = {
     },
     {
       q: "Votre équipe vient-elle à Chamalières ou à Cournon-d’Auvergne ?",
-      a: "Oui, comme dans chacune des 21 communes de la métropole clermontoise, d’Aubière à Romagnat. Aucune antenne auvergnate n’existe : nous nous rendons chez le client. Pour choisir la date, un entretien gratuit de 45 minutes précède toute décision ; vous gardez la main sur le calendrier comme sur l’adresse retenue.",
+      a: "Oui, comme dans chacune des 21 communes de la métropole clermontoise, d’Aubière à Romagnat. Aucune antenne auvergnate n’existe : nous nous rendons chez le client. Pour choisir la date, un entretien gratuit précède toute décision ; vous gardez la main sur le calendrier comme sur l’adresse retenue.",
     },
     {
       q: "Quelles institutions publiques repérer autour de Clermont-Ferrand ?",
