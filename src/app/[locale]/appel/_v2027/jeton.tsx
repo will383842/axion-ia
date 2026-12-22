@@ -190,7 +190,7 @@ export function CadreJeton({
       <FeuillePage2027 cle="appel-jeton-relief" />
       <section className="jt" {...(titre ? { "aria-labelledby": "hero-heading" } : {})}>
         <div className="p27-in">
-          <div className={`jt-w${large ? " jt-w--large" : ""}`}>
+          <div className={large ? "jt-w jt-w--large" : "jt-w"}>
             {children}
             <p className="jt-note">{NOTE_PAGE_PERSONNELLE}</p>
           </div>
