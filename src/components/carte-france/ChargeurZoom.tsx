@@ -9,9 +9,15 @@ import { useEffect, useRef, useState, type ComponentType } from "react";
 
 import type { PointZoom } from "./zoom-logique";
 
-type Ilot = ComponentType<{ points: ReadonlyArray<PointZoom> }>;
+type Ilot = ComponentType<{ points: ReadonlyArray<PointZoom>; ancreListes?: string }>;
 
-export function ChargeurZoom({ points }: { points: ReadonlyArray<PointZoom> }) {
+export function ChargeurZoom({
+  points,
+  ancreListes,
+}: {
+  points: ReadonlyArray<PointZoom>;
+  ancreListes?: string;
+}) {
   const ancre = useRef<HTMLSpanElement>(null);
   const [Ilot, setIlot] = useState<Ilot | null>(null);
 
@@ -46,7 +52,7 @@ export function ChargeurZoom({ points }: { points: ReadonlyArray<PointZoom> }) {
   return (
     <>
       <span ref={ancre} hidden />
-      {Ilot ? <Ilot points={points} /> : null}
+      {Ilot ? <Ilot points={points} ancreListes={ancreListes} /> : null}
     </>
   );
 }
