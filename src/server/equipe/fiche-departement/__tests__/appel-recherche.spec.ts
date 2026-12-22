@@ -593,6 +593,22 @@ describe("rotation commune des clés", () => {
     });
     expect(cles(f)).toEqual(["cle-1", "cle-1"]);
   });
+  it("crédit épuisé en reprise : clé marquée dans l'état partagé, usage rendu, aucun appel suivant", async () => {
+    const reponses = [
+      reponse(fin({ stop_reason: "pause_turn" })),
+      reponse({ error: { type: "x" } }, { statut: 402 }),
+    ];
+    const f = vi.fn(async () => reponses.shift() ?? reponse(fin())) as unknown as typeof fetch;
+    const etat = creerEtatCles({ journal: () => undefined });
+    const deps = { fetch: f, env: ENV3, etat, coutReel: () => 0 };
+    const p = { code: "01", nomDepartement: "Ain", urls: URLS, plafondParAppelUsd: 1 };
+    const e: unknown = await rechercherFicheDepartement(p, deps).catch((x: unknown) => x);
+    expect(e).toMatchObject({ code: "credit_epuise", facturable: true, coupure: false });
+    expect((e as ErreurRecherche).usage.jetonsEntree).toBe(1000);
+    expect(await etat.motif(1)).toBe("epuisee");
+    await rechercherFicheDepartement(p, deps).catch(() => undefined);
+    expect(cles(f)).toEqual(["cle-1", "cle-1", "cle-2"]);
+  });
   it("après un premier succès, la clé qui a répondu est gardée à chaque reprise (même après un changement)", async () => {
     const reponses = [
       reponse({ error: { type: "x" } }, { statut: 402 }),

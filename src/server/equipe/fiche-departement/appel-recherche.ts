@@ -23,7 +23,12 @@
 
 import { DOMAINES_AUTORISES } from "./domaines";
 import { ProviderError } from "@/server/content-gen/providers/IProvider";
-import type { EnvCles, EtatCles } from "@/server/content-gen/providers/anthropic-keys";
+import {
+  creerEtatCles,
+  listerCles,
+  type EnvCles,
+  type EtatCles,
+} from "@/server/content-gen/providers/anthropic-keys";
 import { appelerAnthropicAvecCles } from "@/server/content-gen/providers/anthropic-rotation-partagee";
 import type { PageLue } from "./controle";
 import { METIERS } from "./metiers";
@@ -414,6 +419,25 @@ async function coutParDefaut(): Promise<(u: UsageCumule) => number> {
     });
 }
 
+let etatCommun: EtatCles | undefined;
+
+/** Marque épuisée la clé gardée, comme le fait la rotation (seulement s'il y a plusieurs clés). */
+async function marquerEpuisee(cle: string, env: EnvCles, etatInjecte: EtatCles | undefined) {
+  try {
+    const cles = listerCles(env, "content_gen");
+    const retenue = cles.find((c) => c.cle === cle);
+    if (!retenue || cles.length < 2) return;
+    let etat = etatInjecte ?? etatCommun;
+    if (!etat) {
+      const { redis } = await import("@/lib/redis");
+      etat = etatCommun = creerEtatCles({ redis });
+    }
+    await etat.marquer(retenue.index, "epuisee");
+  } catch {
+    // le marquage est un plus : l'erreur d'origine reste celle rendue
+  }
+}
+
 /**
  * Une demande, avec la rotation commune des clés TANT QU'AUCUNE réponse n'a réussi (`fixe.cle` vide) ; ensuite
  * la clé qui a répondu est la seule utilisée. L'erreur remise à la rotation porte le statut HTTP d'origine ;
@@ -425,7 +449,19 @@ async function demande(
   restantMs: number,
   fixe: { cle: string | null },
 ): Promise<{ json: ReponseApi }> {
-  if (fixe.cle !== null) return appelerUneFois(fixe.cle, corps, deps, restantMs);
+  if (fixe.cle !== null) {
+    const gardee = fixe.cle;
+    try {
+      return await appelerUneFois(gardee, corps, deps, restantMs);
+    } catch (e) {
+      // Crédit épuisé en reprise : même marque qu'au premier appel, pour que les fiches suivantes ne relancent
+      // pas d'appel avec cette clé. Pas de changement de clé ici ; l'erreur est rendue telle quelle.
+      if (e instanceof ErreurRecherche && e.code === "credit_epuise") {
+        await marquerEpuisee(gardee, deps.env, deps.etat);
+      }
+      throw e;
+    }
+  }
   try {
     return await appelerAnthropicAvecCles(
       async (cle) => {
