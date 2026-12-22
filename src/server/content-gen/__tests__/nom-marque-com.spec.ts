@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { normaliserNomMarqueCom, normaliserNomMarqueDansSortie } from "../nom-marque-com";
-import { avecAltFrancais } from "../images/select-hero-image";
+import { readFileSync } from "node:fs";
+import { altHeroFrancais } from "../images/alt-hero-francais";
 
 describe("MIN-1 · « Axion-IA.com »", () => {
   it("ajoute .com quand il manque", () => {
@@ -34,27 +35,25 @@ describe("MIN-1 · « Axion-IA.com »", () => {
   });
 });
 
-describe("MIN-1 · texte alternatif de la hero en français", () => {
-  const hero = (alt: string) => ({
-    source: "unsplash" as const,
-    url: "https://images.unsplash.com/x",
-    alt,
-    assetId: null,
-    photographerName: "P",
-    photographerUrl: "u",
-  });
-  const input = { jobId: "j", contentType: "blog_from_title", primaryKeyword: "audit ia" };
+describe("MIN-1 · texte alternatif de la hero en français (nouvelle génération seulement)", () => {
+  const entree = { primaryKeyword: "audit ia" };
   it("remplace une description anglaise par un alt français", () => {
-    const r = avecAltFrancais(hero("a man sitting at a desk with a laptop"), {
-      ...input,
-      titre: "Auditer son IA",
-    });
-    expect(r.alt).toBe("Illustration : Auditer son IA");
+    expect(
+      altHeroFrancais("a man sitting at a desk with a laptop", {
+        ...entree,
+        titre: "Auditer son IA",
+      }),
+    ).toBe("Illustration : Auditer son IA");
   });
   it("garde un alt déjà français et se rabat sur le mot-clé sans titre", () => {
-    expect(avecAltFrancais(hero("Une équipe en réunion"), input).alt).toBe("Une équipe en réunion");
-    expect(avecAltFrancais(hero("the man and the woman on the desk"), input).alt).toBe(
+    expect(altHeroFrancais("Une équipe en réunion", entree)).toBe("Une équipe en réunion");
+    expect(altHeroFrancais("the man and the woman on the desk", entree)).toBe(
       "Illustration : audit ia",
     );
+  });
+  it("rien de rétroactif : selectHeroImage (appelé par backfill-hero) ne touche pas à l'alt", () => {
+    const src = readFileSync(new URL("../images/select-hero-image.ts", import.meta.url), "utf8");
+    expect(src).not.toMatch(/altImagePourLocale|avecAltFrancais|image-alt-fr/);
+    expect(src).not.toMatch(/titre\??:/);
   });
 });
