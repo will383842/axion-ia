@@ -11,6 +11,14 @@ import {
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import type { GabaritArticle } from "@/server/content-gen/blog/gabarits";
 import { LIBELLE_GABARIT_2027 } from "./gabarit-presentation";
+import { EncartSystemeIo } from "@/components/partenaires/EncartSystemeIo";
+import {
+  BarreParrainage,
+  EncartParrainage,
+  FinParrainage,
+} from "@/components/partenaires/EncartsParrainage";
+import { placerEncarts } from "@/lib/partenaires/placement";
+import { parrainageActif } from "@/lib/partenaires/offres-visibles";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { PartageArticle } from "@/components/pages-2027/socle/PartageArticle";
 import { FOUNDER, FOUNDER_PERSON_ID } from "@/lib/brand";
@@ -105,6 +113,8 @@ export interface PropsArticle2027 {
   readonly complements: ComplementsArticle2027 | null;
   /** Maillage vers les pages qui vendent, rendu juste avant l'appel final. */
   readonly liensCommerciaux?: ReactNode;
+  /** Horloge injectée pour les primes affichées (défaut : maintenant). */
+  readonly maintenant?: Date;
   /** Non affiché en v2027 (absent de la maquette : vidéo, lettre, liens commerciaux). Conservé pour la page. */
   readonly fin: ReactNode;
 }
@@ -115,9 +125,14 @@ export interface PropsArticle2027 {
  */
 /** Corps du générateur → sections numérotées de la maquette (`details.a-sec`), sans modifier le texte. */
 export function sectionner(html: string): string {
+  return sectionnerDepuis(html, 0).html;
+}
+
+/** Comme `sectionner`, en reprenant la numérotation à `depart` (segments d'un corps coupé pour les encarts). */
+function sectionnerDepuis(html: string, depart: number): { html: string; n: number } {
   const morceaux = html.split(/(?=<h2[\s>])/i);
   const intro = morceaux[0] && !/^<h2[\s>]/i.test(morceaux[0]) ? morceaux.shift() : "";
-  let n = 0;
+  let n = depart;
   const sections = morceaux.map((m) => {
     const mt = /^<h2([^>]*)>([\s\S]*?)<\/h2>/i.exec(m);
     if (!mt) return m;
@@ -137,7 +152,10 @@ export function sectionner(html: string): string {
     x
       .replace(/<blockquote[^>]*>/gi, '<aside class="a-cit" aria-label="À retenir">')
       .replace(/<\/blockquote>/gi, "</aside>");
-  return (intro ? `<div class="a-txt">${cit(intro)}</div>` : "") + cit(sections.join(""));
+  return {
+    html: (intro ? `<div class="a-txt">${cit(intro)}</div>` : "") + cit(sections.join("")),
+    n,
+  };
 }
 
 export function CorpsArticle2027(p: PropsArticle2027) {
@@ -167,6 +185,38 @@ export function CorpsArticle2027(p: PropsArticle2027) {
   const dernier = p.fil[p.fil.length - 1];
   const filNav = p.fil.map((it, i) => (rubriqueLiee && i === 2 ? { ...it, nom: rubriqueNom } : it));
   const pastilleGabarit = p.gabarit ? LIBELLE_GABARIT_2027[p.gabarit] : null;
+  // Encarts partenaires : jamais dans la colonne collante (`.a-som`), seulement dans `.a-main`.
+  // Interrupteur PARRAINAGE_BLOC=off : corps rendu d'un seul tenant, comme avant.
+  const maintenant = p.maintenant ?? new Date();
+  const placement = parrainageActif()
+    ? placerEncarts({ html: p.html, gabarit: p.gabarit ?? "analyse" })
+    : null;
+  const corpsEnSegments = (): ReactNode => {
+    if (!placement) {
+      return <div id="corps-article" dangerouslySetInnerHTML={{ __html: sectionner(p.html) }} />;
+    }
+    let n = 0;
+    const noeuds: ReactNode[] = [];
+    placement.segments.forEach((seg, k) => {
+      const r = sectionnerDepuis(seg, n);
+      n = r.n;
+      noeuds.push(
+        <div
+          key={`seg-${k}`}
+          {...(k === 0 ? { id: "corps-article" } : {})}
+          style={{ display: "contents" }}
+          dangerouslySetInnerHTML={{ __html: r.html }}
+        />,
+      );
+      if (placement.finomApres === k) {
+        noeuds.push(<EncartParrainage key="encart-finom" maintenant={maintenant} />);
+      }
+      if (placement.systemeApres === k) {
+        noeuds.push(<EncartSystemeIo key="encart-systemeio" maintenant={maintenant} />);
+      }
+    });
+    return <>{noeuds}</>;
+  };
   const faq = (p.faqItems ?? []).map((x) => ({ q: x.question, r: x.answer }));
 
   const dimensionsPhoto =
@@ -376,10 +426,10 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                       )}
                     </section>
                   ) : null}
-                  <div
-                    id="corps-article"
-                    dangerouslySetInnerHTML={{ __html: sectionner(p.html) }}
-                  />
+                  {corpsEnSegments()}
+                  {placement ? (
+                    <FinParrainage maintenant={maintenant} cible={placement.finCible} />
+                  ) : null}
                   {p.complements?.citation}
                   {p.complements?.ville ? (
                     <p className="a-ia">
@@ -477,6 +527,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
             </>
           }
         />
+        {placement ? <BarreParrainage maintenant={maintenant} /> : null}
       </div>
     </CadrePage2027>
   );
