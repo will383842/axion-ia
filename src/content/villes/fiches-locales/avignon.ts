@@ -120,7 +120,7 @@ export const FICHE_AVIGNON: FicheLocale = {
     },
     {
       q: "Une entreprise de Villeneuve-lès-Avignon ou du Pontet peut-elle réserver ?",
-      a: "Oui : ces deux communes appartiennent au Grand Avignon, qui rassemble 16 communes de deux départements, le Gard et le Vaucluse. L’audit comme la formation ont lieu dans votre entreprise, et le groupe formé ne dépasse pas 15 personnes. Le premier échange offert sert à choisir le lieu et la date.",
+      a: "Oui : ces deux communes appartiennent au Grand Avignon, qui rassemble 16 communes de deux départements, le Gard et le Vaucluse. L’audit comme la formation ont lieu dans votre entreprise, et le groupe formé ne dépasse pas 15 personnes. Le premier échange gratuit sert à choisir le lieu et la date.",
     },
     {
       q: "Les secteurs de la santé et de l’enseignement ont-ils leur place dans la Journée IA ?",

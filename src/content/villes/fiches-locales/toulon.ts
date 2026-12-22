@@ -158,7 +158,7 @@ export const FICHE_TOULON: FicheLocale = {
       },
       {
         texte:
-          "Hors de Toulon, deux repères du territoire. L’appellation Bandol (AOC) couvre huit communes varoises, dont Ollioules, et fait du mourvèdre son cépage phare, de 50 à 95 % de l’encépagement des rouges. À Hyères, commune de la métropole, les salins des Pesquiers appartiennent au Conservatoire du littoral depuis 2001 et sont gérés par la Métropole TPM, dont l’équipe récolte à la main la fleur de sel offerte lors de la Fête du sel.",
+          "Hors de Toulon, deux repères du territoire. L’appellation Bandol (AOC) couvre huit communes varoises, dont Ollioules, et fait du mourvèdre son cépage phare, de 50 à 95 % de l’encépagement des rouges. À Hyères, commune de la métropole, les salins des Pesquiers appartiennent au Conservatoire du littoral depuis 2001 et sont gérés par la Métropole TPM, dont l’équipe récolte à la main la fleur de sel distribuée lors de la Fête du sel.",
         sources: [
           "https://www.inao.gouv.fr/node/32983/printable/pdf",
           "https://extranet.inao.gouv.fr/fichier/PNO2024AOPBandol.pdf",
