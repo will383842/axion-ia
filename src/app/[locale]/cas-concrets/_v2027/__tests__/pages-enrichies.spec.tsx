@@ -420,7 +420,7 @@ describe("`chiffre_public` renseigné", () => {
       name: CHIFFRE_DE_TEST.titre,
       url: CHIFFRE_DE_TEST.url,
       datePublished: CHIFFRE_DE_TEST.publie_le,
-      publisher: { "@type": "Organization", name: CHIFFRE_DE_TEST.source },
+      creditText: CHIFFRE_DE_TEST.source,
     });
     const sans = jsonLdCas(cas, dates, enrichiParId(id)).find((n) => n["@type"] === "Article")!;
     expect("citation" in sans).toBe(false);

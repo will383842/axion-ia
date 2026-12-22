@@ -178,7 +178,8 @@ export function jsonLdCas(
               name: chiffre.titre,
               url: chiffre.url,
               datePublished: chiffre.publie_le,
-              publisher: { "@type": "Organization", name: chiffre.source },
+              // Source TIERCE : créditée en texte, jamais avec l'@id d'Axion-IA.com (nous n'en sommes pas l'éditeur).
+              creditText: chiffre.source,
             },
           }
         : {}),
