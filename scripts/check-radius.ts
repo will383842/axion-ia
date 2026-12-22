@@ -60,6 +60,9 @@ for (const root of ROOTS) {
     if (file.endsWith("hub-maquette.css") || file.endsWith("hub-maquette-css.ts")) continue;
     // Points et petites fiches de la carte de personnes hors du hub : mêmes arrondis que ceux du hub (CARTE-1).
     if (file.endsWith("carte-personnes-css.ts")) continue;
+    // Carte de France de référence : panneau de 24 px (le `rounded-3xl` du panneau d'avant), pilules des noms,
+    // boutons et pastilles ronds (charte, B11 bis). Même famille que les points de la carte ci-dessus.
+    if (file.split(path.sep).join("/").endsWith("carte-france/scene-css.ts")) continue;
     // Aperçu « Ma page » de l'espace apporteur : cadre de téléphone (coque 44 px, écran 32 px)
     // dessiné autour de l'iframe mobile. Ce n'est pas un composant du site public mais la
     // silhouette d'un appareil ; la charte Axion-IA.com (cartes 24 à 56 px) prime sur Design.md §5.

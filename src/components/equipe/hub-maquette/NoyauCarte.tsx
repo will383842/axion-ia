@@ -231,7 +231,13 @@ export function Point({
   dansEncart,
   coteEncart = "d",
   idCarte,
+  horsCouronne = false,
 }: {
+  /**
+   * Personne d'un groupe trop grand pour une couronne (le serveur montre « +N ») : son point est rendu mais
+   * invisible à la vue d'ensemble ; le zoom de la carte de référence le fait apparaître à sa vraie place.
+   */
+  horsCouronne?: boolean;
   coteEncart?: "g" | "d";
   f: FichePublique;
   amas: Amas;
@@ -264,6 +270,7 @@ export function Point({
       className={classe}
       data-role={f.roleOuvert ? "ouvert" : role}
       data-point={f.slug}
+      {...(horsCouronne ? { "data-hors-couronne": "" } : {})}
       style={
         dansEncart
           ? undefined
@@ -299,7 +306,7 @@ export function Point({
           </label>
         </>
       ) : null}
-      {multi || dansEncart ? null : (
+      {dansEncart ? null : (
         <span className={`vl ${etiquette}`.trim()} aria-hidden="true">
           {lieu}
         </span>
@@ -353,17 +360,36 @@ export function PointsMetropole({
         const cx = pct(a.centre.x, LARGEUR_CARTE);
         const cy = pct(a.centre.y, HAUTEUR_CARTE);
         if (a.decalages === null) {
-          // Au-delà de la couronne : un seul point « +N » vers la liste.
+          // Au-delà de la couronne : un seul point « +N » vers la liste. Les points des personnes sont rendus
+          // aussi, invisibles à la vue d'ensemble : le zoom les fait apparaître, chacun à sa place.
           return (
-            <div key={a.ancre} className="pt g" data-role="all" style={{ left: cx, top: cy }}>
-              <a
-                className="dot souris"
-                href={`#${a.ancre}`}
-                aria-label={`${a.personnes.length} collaborateurs à ${a.libelle} : voir la liste`}
-              >
-                <span className="plus" aria-hidden="true">{`+${a.personnes.length}`}</span>
-              </a>
-            </div>
+            <span key={a.ancre} style={{ display: "contents" }}>
+              <div className="pt g" data-role="all" style={{ left: cx, top: cy }}>
+                <a
+                  className="dot souris"
+                  href={`#${a.ancre}`}
+                  aria-label={`${a.personnes.length} collaborateurs à ${a.libelle} : voir la liste`}
+                >
+                  <span className="plus" aria-hidden="true">{`+${a.personnes.length}`}</span>
+                </a>
+              </div>
+              {a.personnes.map((f) => (
+                <Point
+                  key={f.slug}
+                  f={f}
+                  amas={a}
+                  x={a.centre.x}
+                  y={a.centre.y}
+                  rang={rangDe.get(f.slug) ?? 0}
+                  multi
+                  href={hrefFiche}
+                  miniFiches={miniFiches}
+                  dansEncart={false}
+                  idCarte={idCarte}
+                  horsCouronne
+                />
+              ))}
+            </span>
           );
         }
         return (
