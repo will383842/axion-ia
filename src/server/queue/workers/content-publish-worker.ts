@@ -403,9 +403,8 @@ async function executePublishPipeline(
 
   const cgJob = review.job;
   const forcee = estApprobationForcee({
-    forcer: job.data.forcer,
+    forcer: job.data.forcer ?? null,
     reviewedBy: review.reviewedBy,
-    reviewNotes: review.reviewNotes,
   });
 
   // #1 2026-06-14 + P0-3 2026-06-15 — Idempotence remontée AVANT le gate
