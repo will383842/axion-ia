@@ -132,7 +132,10 @@ export async function traiterFicheDepartement(
     if (apres) return apres === "deja_publiee" ? "deja_publiee_apres_verrou" : apres;
     const essaisFaits = etat?.fiche?.controle.essais ?? 0;
 
-    // 4-5. Réservation du coût (plafonds : absent = aucune recherche). La clé est choisie par la rotation
+    // 4. Contexte (lecture des communes) AVANT la réservation : une panne de lecture ne laisse rien de réservé.
+    const ctxBase = await (deps.contexte ?? contexteParDefaut)(code);
+
+    // 5. Réservation du coût (plafonds : absent = aucune recherche). La clé est choisie par la rotation
     // commune au moment de l'appel ; sans clé utilisable, la réservation est libérée et rien n'est compté.
     const reservation = await (deps.reserver ?? reserverCoutFiche)(code, maintenant);
     // Interrupteur éteint à la relecture sous verrou : même traitement que « plafond absent » (rien d'envoyé).
@@ -142,93 +145,140 @@ export async function traiterFicheDepartement(
     const solder = deps.solder ?? solderCoutFiche;
     const solderCoupure = deps.solderCoupure ?? solderCoupureFiche;
     const liberer = deps.liberer ?? libererCoutFiche;
-
-    // 6. Appel.
-    const ctxBase = await (deps.contexte ?? contexteParDefaut)(code);
-    let resultat;
-    try {
-      resultat = await (deps.rechercher ?? rechercherFicheDepartement)({
-        code,
-        nomDepartement: ctxBase.nomDepartement,
-        reservation,
-      });
-    } catch (e) {
-      const err = e instanceof ErreurRecherche ? e : null;
-      const motif = err?.code ?? "inconnue";
-      if (err && !err.facturable) {
-        // Inclut « plafond_appel » (borne du tour au-dessus du plafond par appel) : rien d'envoyé, réservation
-        // libérée ; la fiche passe au brouillon avec le motif et attend 7 jours (pas de boucle de nouvelles tentatives).
-        await liberer(reservation.id);
-        // Aucune clé utilisable : rien n'a été dépensé et ce n'est pas un essai manqué.
-        if (motif === "cles_indisponibles") {
-          journal(code, "cles_indisponibles");
-          return "cles_indisponibles";
-        }
-      } else if (err?.coupure || !err) {
-        await solderCoupure(reservation.id, reservation.reserveUsd, err?.coutAuMoinsUsd);
-      } else {
-        await solder(reservation.id, {
-          modele: MODELE_FICHE,
-          jetonsEntree: err.usage.jetonsEntree,
-          jetonsSortie: err.usage.jetonsSortie,
-          recherches: err.usage.recherches,
-        });
+    const enregistrer = deps.enregistrer ?? enregistrerFiche;
+    // `appelParti` : vrai dès que l'appel payant peut être parti (en cas de doute, vrai).
+    // `solde` : vrai dès que la réservation a été soldée ou libérée (jamais deux fois).
+    let appelParti = false;
+    let solde = false;
+    const ecrireEchec = async (motif: string): Promise<boolean> => {
+      try {
+        const r = await enregistrer(
+          ficheVide(code, [motif], essaisFaits + 1, maintenant),
+          "draft",
+          maintenant,
+        );
+        return r.ecrit;
+      } catch {
+        return false;
       }
-      // Échec technique : brouillon, un essai de plus, nouvel essai dans 7 jours. Aucune page rafraîchie.
-      await (deps.enregistrer ?? enregistrerFiche)(
-        ficheVide(code, [`appel_${motif}`], essaisFaits + 1, maintenant),
-        "draft",
-        maintenant,
-      );
-      journal(code, `erreur_appel ${motif}`);
-      return "erreur_appel";
-    }
-    await solder(reservation.id, {
-      modele: MODELE_FICHE,
-      jetonsEntree: resultat.usage.jetonsEntree,
-      jetonsSortie: resultat.usage.jetonsSortie,
-      recherches: resultat.usage.recherches,
-    });
-
-    // 7. Contrôle (la sortie du modèle n'est jamais crue).
-    const controle = (deps.controler ?? controlerFiche)(resultat.brut, resultat.pages, {
-      code,
-      nomDepartement: ctxBase.nomDepartement,
-      villesDuDepartement: ctxBase.villesDuDepartement,
-      maintenant,
-      essais: essaisFaits,
-    });
-    const essais = essaisFaits + 1;
-    const fiche: FicheDepartement = {
-      ...controle.fiche,
-      controle: {
-        ...controle.fiche.controle,
-        essais,
-        prochainEssaiLe: controle.publiable
-          ? null
-          : new Date(maintenant.getTime() + JOURS_AVANT_NOUVEL_ESSAI * 86_400_000).toISOString(),
-      },
     };
 
-    // 8. Enregistrement.
-    const statut = controle.publiable ? "published" : "draft";
-    const ecrit = await (deps.enregistrer ?? enregistrerFiche)(fiche, statut, maintenant);
-    if (!ecrit.ecrit) {
-      journal(code, `ecriture_refusee ${ecrit.raison}`);
-      return "ecriture_refusee";
-    }
-    // 9. Rafraîchissement : seulement après une publication.
-    if (statut === "published") {
+    try {
+      // 6. Appel.
+      let resultat;
+      appelParti = true;
       try {
-        await (deps.rafraichir ?? rafraichirParDefaut)(code);
-      } catch {
-        journal(code, "rafraichissement_echec");
+        resultat = await (deps.rechercher ?? rechercherFicheDepartement)({
+          code,
+          nomDepartement: ctxBase.nomDepartement,
+          reservation,
+        });
+      } catch (e) {
+        const err = e instanceof ErreurRecherche ? e : null;
+        const motif = err?.code ?? "inconnue";
+        if (err && !err.facturable) {
+          // Inclut « plafond_appel » (borne du tour au-dessus du plafond par appel) : rien d'envoyé, réservation
+          // libérée ; la fiche passe au brouillon avec le motif et attend 7 jours (pas de boucle de nouvelles tentatives).
+          await liberer(reservation.id);
+          solde = true;
+          // Aucune clé utilisable : rien n'a été dépensé et ce n'est pas un essai manqué.
+          if (motif === "cles_indisponibles") {
+            journal(code, "cles_indisponibles");
+            return "cles_indisponibles";
+          }
+        } else if (err?.coupure || !err) {
+          await solderCoupure(reservation.id, reservation.reserveUsd, err?.coutAuMoinsUsd);
+          solde = true;
+        } else {
+          await solder(reservation.id, {
+            modele: MODELE_FICHE,
+            jetonsEntree: err.usage.jetonsEntree,
+            jetonsSortie: err.usage.jetonsSortie,
+            recherches: err.usage.recherches,
+          });
+          solde = true;
+        }
+        // Échec technique : brouillon, un essai de plus, nouvel essai dans 7 jours. Aucune page rafraîchie.
+        await enregistrer(
+          ficheVide(code, [`appel_${motif}`], essaisFaits + 1, maintenant),
+          "draft",
+          maintenant,
+        );
+        journal(code, `erreur_appel ${motif}`);
+        return "erreur_appel";
       }
-      journal(code, "publiee");
-      return "publiee";
+      await solder(reservation.id, {
+        modele: MODELE_FICHE,
+        jetonsEntree: resultat.usage.jetonsEntree,
+        jetonsSortie: resultat.usage.jetonsSortie,
+        recherches: resultat.usage.recherches,
+      });
+      solde = true;
+
+      // 7. Contrôle (la sortie du modèle n'est jamais crue).
+      const controle = (deps.controler ?? controlerFiche)(resultat.brut, resultat.pages, {
+        code,
+        nomDepartement: ctxBase.nomDepartement,
+        villesDuDepartement: ctxBase.villesDuDepartement,
+        maintenant,
+        essais: essaisFaits,
+      });
+      const essais = essaisFaits + 1;
+      const fiche: FicheDepartement = {
+        ...controle.fiche,
+        controle: {
+          ...controle.fiche.controle,
+          essais,
+          prochainEssaiLe: controle.publiable
+            ? null
+            : new Date(maintenant.getTime() + JOURS_AVANT_NOUVEL_ESSAI * 86_400_000).toISOString(),
+        },
+      };
+
+      // 8. Enregistrement.
+      const statut = controle.publiable ? "published" : "draft";
+      const ecrit = await enregistrer(fiche, statut, maintenant);
+      if (!ecrit.ecrit) {
+        // L'appel est payé : l'essai est compté et le délai posé, sinon rien n'arrêterait la boucle.
+        await ecrireEchec(`ecriture_${ecrit.raison}`);
+        journal(code, `ecriture_refusee ${ecrit.raison}`);
+        return "ecriture_refusee";
+      }
+      // 9. Rafraîchissement : seulement après une publication.
+      if (statut === "published") {
+        try {
+          await (deps.rafraichir ?? rafraichirParDefaut)(code);
+        } catch {
+          journal(code, "rafraichissement_echec");
+        }
+        journal(code, "publiee");
+        return "publiee";
+      }
+      journal(code, `brouillon ${controle.motifs.slice(0, 5).join(",")}`);
+      return "brouillon";
+    } catch {
+      // Panne après la réservation : jamais de réservation laissée au maximum sans raison, jamais d'appel
+      // payé sans essai compté.
+      if (!appelParti) {
+        try {
+          await liberer(reservation.id);
+        } catch {
+          // Rien de plus à tenter.
+        }
+        journal(code, "panne_avant_appel");
+        return "panne";
+      }
+      if (!solde) {
+        try {
+          await solderCoupure(reservation.id, reservation.reserveUsd);
+        } catch {
+          // Rien de plus à tenter : la réservation reste au maximum, ce qui est le côté prudent.
+        }
+      }
+      const ecrit = await ecrireEchec("panne_apres_appel");
+      journal(code, ecrit ? "panne_apres_appel" : "panne_apres_appel_sans_ecriture");
+      return ecrit ? "erreur_appel" : "panne";
     }
-    journal(code, `brouillon ${controle.motifs.slice(0, 5).join(",")}`);
-    return "brouillon";
   } catch {
     journal(code, "panne");
     return "panne";

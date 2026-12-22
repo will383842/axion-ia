@@ -6,6 +6,7 @@ vi.mock("@/lib/redis", () => ({ redis: {} }));
 
 import { ErreurRecherche } from "../appel-recherche";
 import type { FicheDepartement } from "../schema";
+import type { EtatFiche } from "../stockage";
 import { traiterFicheDepartement, type DependancesTraitement } from "../traiter";
 import { prendreVerrouFiche } from "../verrou";
 
@@ -278,6 +279,139 @@ describe("traiterFicheDepartement", () => {
     });
     expect(await traiterFicheDepartement("38", deps)).toBe("panne");
     expect(appels.liberer_verrou).toHaveBeenCalledTimes(1);
+  });
+
+  it("contexte qui lève : lu AVANT la réservation, rien de réservé, aucun appel, aucune écriture", async () => {
+    const ordre: string[] = [];
+    const { appels, deps } = monter({
+      contexte: async () => {
+        ordre.push("contexte");
+        throw new Error("base HS");
+      },
+    });
+    appels.reserver.mockImplementation(async () => {
+      ordre.push("reserver");
+      return { ok: true as const, id: "r1", reserveUsd: 1.5 };
+    });
+    expect(await traiterFicheDepartement("38", deps)).toBe("panne");
+    expect(ordre).toEqual(["contexte"]);
+    expect(appels.rechercher).not.toHaveBeenCalled();
+    expect(appels.enregistrer).not.toHaveBeenCalled();
+  });
+
+  it("contexte lu avant la réservation quand tout va bien", async () => {
+    const ordre: string[] = [];
+    const { appels, deps } = monter({
+      contexte: async () => {
+        ordre.push("contexte");
+        return { nomDepartement: "Isère", villesDuDepartement: [] };
+      },
+    });
+    appels.reserver.mockImplementation(async () => {
+      ordre.push("reserver");
+      return { ok: true as const, id: "r1", reserveUsd: 1.5 };
+    });
+    await traiterFicheDepartement("38", deps);
+    expect(ordre).toEqual(["contexte", "reserver"]);
+  });
+
+  it("contrôle qui lève après un appel payé : solde unique, brouillon essais + 1, délai de 7 jours", async () => {
+    const { appels, deps } = monter({
+      controler: () => {
+        throw new Error("contrôle HS");
+      },
+    });
+    expect(await traiterFicheDepartement("38", deps)).toBe("erreur_appel");
+    expect(appels.solder).toHaveBeenCalledTimes(1);
+    expect(appels.solderCoupure).not.toHaveBeenCalled();
+    expect(appels.liberer).not.toHaveBeenCalled();
+    const [fiche, statut] = appels.enregistrer.mock.calls[0] as unknown as [
+      FicheDepartement,
+      string,
+    ];
+    expect(statut).toBe("draft");
+    expect(fiche.controle.essais).toBe(1);
+    expect(fiche.controle.prochainEssaiLe).toBe(
+      new Date(MAINTENANT.getTime() + 7 * 86_400_000).toISOString(),
+    );
+    expect(appels.rafraichir).not.toHaveBeenCalled();
+  });
+
+  it("solde qui lève après l'appel : solde de coupure, essai compté, délai posé", async () => {
+    const { appels, deps } = monter();
+    appels.solder.mockRejectedValueOnce(new Error("base HS"));
+    expect(await traiterFicheDepartement("38", deps)).toBe("erreur_appel");
+    expect(appels.solderCoupure).toHaveBeenCalledTimes(1);
+    const [fiche] = appels.enregistrer.mock.calls[0] as unknown as [FicheDepartement];
+    expect(fiche.controle.essais).toBe(1);
+    expect(fiche.controle.prochainEssaiLe).not.toBeNull();
+  });
+
+  it("enregistrement qui lève après un appel payé : essai compté et délai posé, sans double solde", async () => {
+    const { appels, deps } = monter();
+    appels.enregistrer.mockRejectedValueOnce(new Error("base HS"));
+    expect(await traiterFicheDepartement("38", deps)).toBe("erreur_appel");
+    expect(appels.solder).toHaveBeenCalledTimes(1);
+    expect(appels.solderCoupure).not.toHaveBeenCalled();
+    expect(appels.enregistrer).toHaveBeenCalledTimes(2);
+    const [fiche, statut] = appels.enregistrer.mock.calls[1] as unknown as [
+      FicheDepartement,
+      string,
+    ];
+    expect(statut).toBe("draft");
+    expect(fiche.controle.essais).toBe(1);
+    expect(fiche.controle.prochainEssaiLe).toBe(
+      new Date(MAINTENANT.getTime() + 7 * 86_400_000).toISOString(),
+    );
+  });
+
+  it("enregistrement refusé après un appel payé : essai compté et délai posé", async () => {
+    const { appels, deps } = monter();
+    appels.enregistrer.mockResolvedValueOnce({ ecrit: false, raison: "forme_invalide" } as never);
+    expect(await traiterFicheDepartement("38", deps)).toBe("ecriture_refusee");
+    expect(appels.enregistrer).toHaveBeenCalledTimes(2);
+    const [fiche, statut] = appels.enregistrer.mock.calls[1] as unknown as [
+      FicheDepartement,
+      string,
+    ];
+    expect(statut).toBe("draft");
+    expect(fiche.controle.essais).toBe(1);
+    expect(fiche.controle.prochainEssaiLe).not.toBeNull();
+    expect(appels.solder).toHaveBeenCalledTimes(1);
+  });
+
+  it("panne après l'appel ET écriture impossible : « panne », solde unique", async () => {
+    const { appels, deps } = monter({
+      controler: () => {
+        throw new Error("contrôle HS");
+      },
+    });
+    appels.enregistrer.mockRejectedValue(new Error("base HS"));
+    expect(await traiterFicheDepartement("38", deps)).toBe("panne");
+    expect(appels.solder).toHaveBeenCalledTimes(1);
+    expect(appels.solderCoupure).not.toHaveBeenCalled();
+  });
+
+  it("trois pannes de suite (contrôle durablement en erreur) : plus aucun appel payant au quatrième passage", async () => {
+    let etat: EtatFiche | null = null;
+    let maintenant = MAINTENANT.getTime();
+    const { appels, deps } = monter({
+      lireEtat: async () => etat,
+      maintenant: () => new Date(maintenant),
+      controler: () => {
+        throw new Error("contrôle HS");
+      },
+    });
+    appels.enregistrer.mockImplementation((async (fiche: FicheDepartement, statut: string) => {
+      etat = { statut: statut as "draft", fiche };
+      return { ecrit: true as const, statut: statut as "draft" };
+    }) as never);
+    for (let i = 0; i < 5; i++) {
+      await traiterFicheDepartement("38", deps);
+      maintenant += 8 * 86_400_000;
+    }
+    expect(appels.rechercher).toHaveBeenCalledTimes(3);
+    expect(appels.solder).toHaveBeenCalledTimes(3);
   });
 
   it("la recherche ne reçoit que le nom et le code du département, et la réservation (le plafond par appel en vient)", async () => {
