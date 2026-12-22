@@ -70,7 +70,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
     pastille: "Pour les TPE",
     titreMeta: "IA pour les TPE : plus de temps client · Axion-IA.com",
     descriptionMeta:
-      "Devis, saisie des dépenses, suivi des factures, avis : l’IA les prépare, vous validez. Journée IA dans vos locaux, partout en France, dès 2 salariés.",
+      "Devis, saisie des dépenses, suivi des factures, avis : vous validez ce que l’IA prépare. Journée IA dans vos locaux, partout en France, dès 2 salariés.",
     ogAlt: "L’IA pour les TPE : plus de temps pour vos clients, Axion-IA.com",
     h1: {
       avant: "L’IA pour les TPE : plus de temps pour vos ",

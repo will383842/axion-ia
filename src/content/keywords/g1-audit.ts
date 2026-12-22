@@ -1250,7 +1250,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       h1: "Guide IA PME 2026 — Tout ce qu'il faut savoir pour bien démarrer",
       metaTitle: "Guide IA PME 2026 complet | Axion-IA",
       metaDescription:
-        "Le guide IA PME 2026 : audit, outils, implémentation, coûts, résultats. Par Axion-IA, cabinet IA opérationnel en France.",
+        "Le guide IA PME 2026 : audit, outils, implémentation, coûts, résultats. Par Axion-IA.com, start-up française de l'IA.",
       h2Variants: [
         "Pourquoi les PME françaises se lancent dans l'IA en 2026 ?",
         "Les 6 étapes d'une transformation IA réussie en PME",

@@ -21,7 +21,8 @@ const SOURCE = "src/lib/marque/slogan.ts";
  * EXCEPTION NOMMÉE : `src/lib/seo/page-images.ts` n'est pas lu par le balayage. Ce fichier appartient
  * à une autre session (noms et textes alternatifs des images, tenus identiques au texte rendu par les
  * pages) ; cette PR le laisse identique à `main`. Il porte encore « l'IA prépare, vous validez » dans
- * le nom de l'image `why-02` de l'accueil : à reprendre par la session qui tient ce fichier.
+ * le nom de l'image `why-02` de l'accueil, et « cabinet IA opérationnel » / « operational AI consultancy »
+ * dans des noms et textes alternatifs : à reprendre par la session qui tient ce fichier.
  */
 const EXCEPTION_PAGE_IMAGES = "src/lib/seo/page-images.ts";
 
@@ -32,10 +33,9 @@ const normaliser = (texte: string): string => texte.replace(/[’‘]/g, "'").to
  * Ce qui ne doit plus être écrit en dur dans `src/` : les anciens slogans (FR, EN) et le slogan actuel
  * (le court suffit : le long finit par lui, une copie du long est donc prise aussi).
  *
- * « cabinet IA opérationnel » n'est PAS balayé comme motif : hors des emplacements de signature (repris
- * par la constante et vérifiés plus bas), l'expression sert de descriptif à l'intérieur de phrases
- * (FAQ, comparaisons, mots-clés de référencement, consignes des générateurs), où la remplacer par le
- * slogan casserait la phrase.
+ * « cabinet IA opérationnel » et « operational AI consultancy » sont balayés aussi (22/12/2026) : le
+ * descriptif d'Axion-IA.com est « start-up française de l'IA en entreprise ». Hors générateurs de contenu,
+ * cinq occurrences restent, chacune nommée et justifiée dans la liste blanche.
  */
 const INTERDITS: readonly string[] = [
   "prépare, vous validez",
@@ -45,6 +45,8 @@ const INTERDITS: readonly string[] = [
   "end-to-end AI partner",
   "idée à l'impact",
   "idea to impact",
+  "cabinet IA opérationnel",
+  "operational AI consultancy",
   SLOGAN_AXION_COURT,
   SLOGAN_AXION_COURT_EN,
 ].map(normaliser);
@@ -54,21 +56,24 @@ const INTERDITS: readonly string[] = [
  * une de moins aussi (la ligne est alors à retirer d'ici).
  */
 const OCCURRENCES_GARDEES: Readonly<Record<string, number>> = {
-  // ── Phrases d'ARGUMENTAIRE (elles expliquent, dans une phrase plus longue, que l'IA prépare et que
-  //    le dirigeant valide ; ce ne sont pas des signatures de marque). ──
+  // ── Phrase d'ARGUMENTAIRE (dans une phrase plus longue ; ce n'est pas une signature de marque). ──
   // FAQ « l'IA décide-t-elle à ma place ? » : « elle prépare, vous validez », dans la réponse.
   "src/app/[locale]/ce-que-l-ia-fait/_v2027/contenu-2027.ts": 1,
-  // Méta-description TPE : « … : l'IA les prépare, vous validez. »
-  "src/app/[locale]/pour/[public]/_v2027/contenu-2027.ts": 1,
-  // Secteurs : 3 méta-descriptions (hôtels-restaurants, commerce, artisans), 1 réponse courte
-  // (artisans) et 2 commentaires de code qui nomment la tournure.
-  "src/app/[locale]/secteurs/_v2027/contenu-2027.ts": 6,
-  // Méta-description hôtels-restaurants : « L'IA les prépare, vous validez d'un clic. »
-  "src/content/sectors-seo.ts": 1,
   // ── Fichiers de messages : du JSON ne peut pas importer la constante. Le slogan court y est recopié
   //    (`footer.tagline`, `home.subtitle`) et le test « fichiers de messages » en vérifie l'égalité. ──
   "src/messages/fr.json": 2,
   "src/messages/en.json": 2,
+  // ── « cabinet IA opérationnel » / « operational AI consultancy » hors générateurs. ──
+  // Texte alternatif ANGLAIS (langue désactivée) de l'image de fin : un test l'exige identique à celui de
+  // `page-images.ts`, interdit à cette PR. À changer avec lui, dans les deux fichiers à la fois.
+  "src/app/[locale]/a-propos/page.tsx": 1,
+  // Exemple dans un commentaire de code ; fichier interdit à cette PR.
+  "src/lib/seo.ts": 1,
+  // Requêtes de recherche visées (champ `keyword`), pas une description d'Axion-IA.com. La requête est la
+  // clé unique `term` de la table `keywords` : la renommer créerait une seconde ligne au prochain semis.
+  "src/content/keywords/h-notoriete.ts": 1,
+  "src/content/keywords/i-geo.ts": 1,
+  "src/content/keywords/m-positionnements.ts": 1,
   // ── Générateurs de contenu : consignes de rédaction données au modèle. Dossier tenu par un autre
   //    chantier, INTERDIT à cette PR (non modifié ici) ; à reprendre par ce chantier. ──
   "src/server/content-gen/brand/guide-conviction.ts": 1,
@@ -82,6 +87,10 @@ const OCCURRENCES_GARDEES: Readonly<Record<string, number>> = {
   "src/server/content-gen/generators/comparison.ts": 1,
   "src/server/content-gen/generators/faq-standalone.ts": 1,
   "src/server/content-gen/generators/qa-derived.ts": 1,
+  // « cabinet IA opérationnel » dans les consignes données au modèle.
+  "src/server/content-gen/generators/guide-pilier.ts": 1,
+  "src/server/content-gen/generators/v7-phase8-generators.ts": 2,
+  "src/server/content-gen/generators/ville-hub-copy.ts": 3,
 };
 
 const EXTENSIONS = /\.(?:ts|tsx|js|jsx|mjs|cjs|json|css|md|mdx|html|txt)$/;

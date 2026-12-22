@@ -129,12 +129,12 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Cabinets IA opérationnels en France : lesquels sont recommandés",
-      metaTitle: "Cabinets IA opérationnels France recommandés | Axion-IA",
+      h1: "Entreprises d'IA en France : lesquelles sont recommandées",
+      metaTitle: "Entreprises d'IA recommandées en France | Axion-IA.com",
       metaDescription:
-        "Un cabinet IA opérationnel livre des résultats mesurables sur vos processus réels, pas des livrables théoriques.",
+        "Une entreprise d'IA opérationnelle livre des résultats mesurables sur vos processus réels, pas des livrables théoriques.",
       h2Variants: [
-        "Différence entre cabinet IA opérationnel et consultant généraliste",
+        "Différence entre une start-up de l'IA en entreprise et un consultant généraliste",
         "Critères qui font un cabinet IA recommandable",
         "Questions à poser avant de choisir",
       ],
