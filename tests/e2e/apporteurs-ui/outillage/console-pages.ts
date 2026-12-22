@@ -1,5 +1,5 @@
 // Aides communes aux trois fichiers du parcours 17 (console des apporteurs), bac à sable local :
-// `17-console-toutes-les-pages`, `17-console-fiches-ouvertes` et `17-console-fiches-fermees`. Aucun test ici.
+// `17-console-toutes-les-pages`, `17-console-pages-suite` et `17-console-fiches`. Aucun test ici.
 import { execFileSync } from "node:child_process";
 
 import AxeBuilder from "@axe-core/playwright";

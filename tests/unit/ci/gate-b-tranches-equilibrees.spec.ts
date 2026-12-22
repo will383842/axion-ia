@@ -41,16 +41,16 @@ const RACINE = "/home/runner/work/axion-ia/axion-ia/tests/e2e/";
 const GROUPES: { nom: string; fichier: string; secondes: number }[] = [
   { nom: "le reste (a11y-admin, gabarits, i18n…)", fichier: "a11y-admin.spec.ts", secondes: 195 },
   {
-    // ESTIMÉ (2026-12-22) : ancien groupe de 389 s moins les fiches ouvertes (18 vues sur 44 du parcours 17,
-    // qui durait 8,8 min sur un worker, ramenées à 4 workers).
-    nom: "apporteurs-ui/17- sauf 17-console-fiches-ouvertes",
+    // ESTIMÉ (2026-12-22) : ancien groupe de 389 s moins les fiches (5 × ~42 s mesurées sur un worker,
+    // ramenées à 4 workers).
+    nom: "apporteurs-ui/17- sauf 17-console-fiches",
     fichier: "apporteurs-ui/17-console-toutes-les-pages.spec.ts",
-    secondes: 335,
+    secondes: 336,
   },
   {
-    nom: "apporteurs-ui/17-console-fiches-ouvertes",
-    fichier: "apporteurs-ui/17-console-fiches-ouvertes.spec.ts",
-    secondes: 54,
+    nom: "apporteurs-ui/17-console-fiches",
+    fichier: "apporteurs-ui/17-console-fiches.spec.ts",
+    secondes: 53,
   },
   {
     nom: "apporteurs-ui/12-, 15-, 16-, 18-",
