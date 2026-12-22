@@ -130,7 +130,7 @@
   letter-spacing: -0.04em;
 }
 .p27 .fh-rond span {
-  font: 700 0.75rem/1.1 var(--font-sans);
+  font: 700 0.875rem/1.1 var(--font-sans);
 }
 
 /* La liste des sujets : le classeur à onglets */
@@ -152,7 +152,7 @@
   border-radius: 16px 16px 16px 4px;
   background: var(--fq-fond);
   color: var(--fq-texte);
-  font: 800 0.9375rem/1.1 var(--font-sans);
+  font: 800 1rem/1.1 var(--font-sans);
   box-shadow: 3px 3px 0 var(--color-ink);
 }
 .p27 .fh-classeur li:nth-child(odd) {
@@ -200,8 +200,8 @@
 .p27 .fh-bref b {
   display: block;
   margin-bottom: 6px;
-  font: 800 0.8125rem/1 var(--font-sans);
-  letter-spacing: 0.08em;
+  font: 800 1rem/1 var(--font-sans);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-terracotta);
 }
@@ -219,7 +219,7 @@
 }
 .p27 .fh-bas .fq-maj {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--color-fg-muted);
 }
 .p27 .fh-bas .fq-lien {

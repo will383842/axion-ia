@@ -78,7 +78,7 @@
 .p27 .gf-maj {
   display: none;
   margin: 22px 0 0;
-  font: 500 0.9375rem/1.3 var(--font-sans);
+  font: 500 1rem/1.3 var(--font-sans);
   color: var(--color-fg-muted);
 }
 
@@ -118,7 +118,7 @@
   border-radius: 14px 14px 14px 4px;
   background: var(--color-pep-safran);
   color: var(--color-ink);
-  font: 800 0.9375rem/1 var(--font-sans);
+  font: 800 1rem/1 var(--font-sans);
   text-decoration: none;
   transform: rotate(-2deg);
 }
@@ -132,8 +132,8 @@
   width: 100%;
   padding: 6px 64px 12px 0;
   border-bottom: 2px solid var(--color-sand-deep);
-  font: 800 0.8125rem/1.25 var(--font-sans);
-  letter-spacing: 0.07em;
+  font: 800 1rem/1.25 var(--font-sans);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-terracotta);
   text-wrap: balance;
@@ -145,7 +145,7 @@
 }
 .p27 .gf-alias {
   margin: 14px 0 0;
-  font: 500 0.9375rem/1.4 var(--font-sans);
+  font: 500 1rem/1.4 var(--font-sans);
   color: var(--color-fg-soft);
 }
 .p27 .gf-alias span {
@@ -158,7 +158,7 @@
   padding-top: 10px;
   width: 100%;
   border-top: 2px dotted var(--color-sand-deep);
-  font: 700 0.8125rem/1.2 var(--font-sans);
+  font: 700 1rem/1.2 var(--font-sans);
   color: var(--color-fg-muted);
 }
 .p27 .gf-cachet {
@@ -232,11 +232,9 @@
     left: 32px;
     top: -22px;
     padding: 0 20px;
-    font-size: 1rem;
   }
   .p27 .gf-q {
     padding: 4px 110px 18px 0;
-    font-size: 0.9375rem;
   }
   .p27 .gf-def {
     margin-top: 16px;
@@ -248,7 +246,6 @@
   .p27 .gf-rang {
     margin-top: 18px;
     padding-top: 14px;
-    font-size: 0.9375rem;
   }
   .p27 .gf-cachet {
     top: -34px;
