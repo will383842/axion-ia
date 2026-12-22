@@ -69,7 +69,7 @@ function TitreBande({
 }) {
   if (!libelle) return <Titre niveau={2} id={id} texte={texte} {...(large ? { large } : {})} />;
   return (
-    <p id={id} className={`p27-h p27-h--2${large ? "p27-h--large" : ""}`}>
+    <p id={id} className={`p27-h p27-h--2${large ? " p27-h--large" : ""}`}>
       {typeof texte === "string" ? (
         texte
       ) : (
