@@ -1,6 +1,6 @@
 /**
  * Page « L'IA pour <public> » v2027 (`/fr/pour/<public>`) : composant SERVEUR, aucun JavaScript client. Source : les
- * sept maquettes `55-pages-publics` (texte et ordre des sections repris tels quels : héros, gains, tâches, enjeux,
+ * maquettes `55-pages-publics` (texte et ordre des sections repris tels quels : héros, gains, tâches, enjeux,
  * journée pas à pas, Bras droit IA, offre, FAQ, autres publics, appel). Prix et règle de remboursement : lus de
  * `src/content`. Le texte « En bref » est visible partout (réponse citable) ; seuls quelques textes secondaires sont
  * repliés au téléphone (`pc-seul`, clip 1 px, jamais retirés de la page).

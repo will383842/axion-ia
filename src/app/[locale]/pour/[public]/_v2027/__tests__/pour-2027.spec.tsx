@@ -63,13 +63,11 @@ const pages = PAGES_POUR.map((p) => ({
 }));
 
 describe("pages Pour v2027", () => {
-  it("sept pages, sept clés d'interrupteur, toutes allumées", () => {
+  it("cinq pages, cinq clés d'interrupteur, toutes allumées", () => {
     expect(SLUGS_POUR).toEqual(PAGES_POUR.map((p) => p.slug));
     expect(PAGES_POUR.map((p) => p.slug)).toEqual([
       "tpe",
       "pme",
-      "eti",
-      "grands-groupes",
       "associations",
       "administrations",
       "federations",
@@ -111,8 +109,8 @@ describe("pages Pour v2027", () => {
       expect(p.descriptionMeta.length, p.slug).toBeLessThanOrEqual(155);
       expect(p.titreMeta.endsWith("Axion-IA.com"), p.slug).toBe(true);
     }
-    expect(new Set(PAGES_POUR.map((p) => p.titreMeta)).size).toBe(7);
-    expect(new Set(PAGES_POUR.map((p) => p.descriptionMeta)).size).toBe(7);
+    expect(new Set(PAGES_POUR.map((p) => p.titreMeta)).size).toBe(5);
+    expect(new Set(PAGES_POUR.map((p) => p.descriptionMeta)).size).toBe(5);
   });
 
   it("réponse citable visible (≤ 60 mots) dans le héros, repérée par data-en-bref", () => {
