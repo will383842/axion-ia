@@ -1,0 +1,262 @@
+/*
+ * Pages « niveau » de l'Audit IA v2027 (/fr/audit/cible, /fr/audit/strategique-pme) : feuille PROPRE à ces pages,
+ * chargée après `audit.css`. Un visuel de héros par page : six services dont un à la loupe (audit d'un service) ;
+ * une feuille de route en trois phases (audit stratégique). Au téléphone, le visuel passe entre le titre et le bouton.
+ * Tout est sous `.p27[data-page="audit-niveau"]`. Aucun hex, aucun rgba : jetons de la charte.
+ */
+.p27[data-page="audit-niveau"] .an-fig {
+  position: relative;
+  width: 21em;
+  height: 15em;
+  margin: 1.6em auto 0.6em;
+  font-size: 11.5px; /* dessin en em : même dessin, taille réglée ici */
+}
+.p27[data-page="audit-niveau"] .an-fig > span,
+.p27[data-page="audit-niveau"] .an-fig span span {
+  display: block;
+}
+.p27[data-page="audit-niveau"] .an-rond {
+  position: absolute;
+  top: -1.4em;
+  right: -1.6em;
+  width: 8em;
+  height: 8em;
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+}
+.p27[data-page="audit-niveau"] .an-carte {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.6em;
+  box-shadow: 0 1.6em 2.8em -1.8em color-mix(in srgb, var(--color-mocha) 65%, transparent);
+}
+.p27[data-page="audit-niveau"] .an-pastille {
+  position: absolute;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--color-mocha) 60%, transparent);
+}
+
+/* ── Audit d'un service : le damier et la loupe ──────────────────────────────────────────────────────────────── */
+.p27[data-page="audit-niveau"] .an-fig--crible .an-carte {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 0.9em;
+  padding: 1.2em;
+  border: 1px solid var(--color-border);
+  background: var(--color-paper);
+  transform: rotate(2deg);
+}
+.p27[data-page="audit-niveau"] .an-case {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.45em;
+  padding: 0.8em;
+  border-radius: 1em;
+  background: var(--color-sand);
+}
+.p27[data-page="audit-niveau"] .an-case i {
+  height: 0.55em;
+  border-radius: 1em;
+  background: var(--color-sand-deep);
+}
+.p27[data-page="audit-niveau"] .an-case i:nth-child(1) {
+  width: 2.2em;
+  height: 2.2em;
+  margin-bottom: auto;
+  border-radius: 0.6em;
+}
+.p27[data-page="audit-niveau"] .an-case i:nth-child(3) {
+  width: 60%;
+}
+.p27[data-page="audit-niveau"] .an-case--vue {
+  background: var(--color-terracotta);
+}
+.p27[data-page="audit-niveau"] .an-case--vue i {
+  background: var(--color-pep-peche);
+}
+.p27[data-page="audit-niveau"] .an-loupe {
+  position: absolute;
+  left: 30%;
+  top: 34%;
+  width: 11.5em;
+  height: 11.5em;
+}
+.p27[data-page="audit-niveau"] .an-l-verre {
+  fill: var(--color-paper);
+  stroke: var(--color-mocha);
+  stroke-width: 12;
+}
+.p27[data-page="audit-niveau"] .an-l-manche {
+  fill: none;
+  stroke: var(--color-mocha);
+  stroke-width: 20;
+  stroke-linecap: round;
+}
+.p27[data-page="audit-niveau"] .an-l-barres {
+  fill: none;
+  stroke: var(--color-terracotta);
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+.p27[data-page="audit-niveau"] .an-l-sol {
+  fill: none;
+  stroke: var(--color-sand-deep);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.p27[data-page="audit-niveau"] .an-fig--crible .an-pastille {
+  top: -0.9rem;
+  left: -0.4rem;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  transform: rotate(-6deg);
+}
+
+/* ── Audit stratégique : la feuille de route, sombre, en trois phases ────────────────────────────────────────── */
+.p27[data-page="audit-niveau"] .an-fig--route .an-rond {
+  left: -1.6em;
+  right: auto;
+  background: var(--color-pep-mandarine);
+}
+.p27[data-page="audit-niveau"] .an-fig--route .an-carte {
+  display: grid !important;
+  grid-template-rows: auto repeat(4, 1fr);
+  gap: 0.7em;
+  padding: 1.3em 1.4em 1.5em;
+  background: var(--color-mocha);
+  transform: rotate(-2.5deg);
+}
+.p27[data-page="audit-niveau"] .an-phases {
+  display: grid !important;
+  grid-template-columns: 1.6em repeat(3, minmax(0, 1fr));
+  gap: 0.6em;
+  padding-bottom: 0.7em;
+  border-bottom: 1px dashed var(--color-border-on-mocha);
+}
+.p27[data-page="audit-niveau"] .an-phases b {
+  font-size: 0.95em;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--color-mocha-fg);
+}
+.p27[data-page="audit-niveau"] .an-phases b:first-child {
+  grid-column: 2;
+}
+.p27[data-page="audit-niveau"] .an-rang {
+  display: grid !important;
+  grid-template-columns: 1.6em repeat(3, minmax(0, 1fr));
+  gap: 0.6em;
+  align-items: center;
+}
+.p27[data-page="audit-niveau"] .an-rang i {
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 50%;
+  background: var(--color-mocha-fg-muted);
+}
+.p27[data-page="audit-niveau"] .an-rang u {
+  height: 1.35em;
+  border-radius: 1em;
+  text-decoration: none;
+}
+.p27[data-page="audit-niveau"] .an-rang--1 u {
+  grid-column: 2 / 4;
+  background: var(--color-pep-safran);
+}
+.p27[data-page="audit-niveau"] .an-rang--2 u {
+  grid-column: 3;
+  background: var(--color-pep-peche);
+}
+.p27[data-page="audit-niveau"] .an-rang--3 u {
+  grid-column: 3 / 5;
+  background: var(--color-terracotta-on-mocha);
+}
+.p27[data-page="audit-niveau"] .an-rang--4 u {
+  grid-column: 4;
+  background: var(--color-mocha-fg);
+}
+.p27[data-page="audit-niveau"] .an-drapeau {
+  position: absolute;
+  right: -1.2em;
+  top: -3.2em;
+  width: 4.6em;
+  height: 5.75em;
+  transform: rotate(8deg);
+}
+.p27[data-page="audit-niveau"] .an-d-mat {
+  fill: none;
+  stroke: var(--color-mocha);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.p27[data-page="audit-niveau"] .an-d-toile {
+  fill: var(--color-terracotta);
+}
+.p27[data-page="audit-niveau"] .an-fig--route .an-pastille {
+  right: -0.4rem;
+  bottom: -0.9rem;
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink);
+  transform: rotate(4deg);
+}
+
+/* ── Composition du héros ────────────────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 899px) {
+  /* Téléphone : le visuel entre le titre et le bouton ; le bouton reste dans le premier écran. */
+  .p27[data-page="audit-niveau"] .an-hero .in {
+    gap: 0;
+  }
+  .p27[data-page="audit-niveau"] .an-t {
+    display: contents;
+  }
+  .p27[data-page="audit-niveau"] .an-t > .h1 {
+    order: 1;
+    font-size: clamp(2.1rem, 0.6rem + 7.4vw, 3.6rem);
+  }
+  .p27[data-page="audit-niveau"] .an-fig {
+    order: 2;
+    margin-bottom: 1.6em;
+  }
+  .p27[data-page="audit-niveau"] .an-fig--route {
+    margin-top: 3em;
+  }
+  .p27[data-page="audit-niveau"] .an-t > .appui {
+    order: 3;
+    margin-top: var(--s-2);
+  }
+  .p27[data-page="audit-niveau"] .an-t > .fm-act {
+    order: 4;
+    margin-top: var(--s-2);
+  }
+  .p27[data-page="audit-niveau"] .an-t > .fm-act .btn-p {
+    width: 100%;
+    justify-content: center;
+  }
+  .p27[data-page="audit-niveau"] .an-t > .fm-pills {
+    order: 5;
+    margin-top: var(--s-3);
+  }
+  .p27[data-page="audit-niveau"] .an-t > .fm-bref {
+    order: 6;
+  }
+}
+@media (min-width: 900px) {
+  .p27[data-page="audit-niveau"] .an-fig {
+    justify-self: center;
+    margin: 0 auto;
+    font-size: clamp(16px, 1.55vw, 23px);
+  }
+  .p27[data-page="audit-niveau"] .an-pastille {
+    padding: 0.5rem 1.15rem;
+    font-size: 1.125rem;
+  }
+}

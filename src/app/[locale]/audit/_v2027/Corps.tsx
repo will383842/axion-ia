@@ -37,6 +37,7 @@ import {
 import { DOCS, ETAPES, GO2, SCHEMA_MARCHES, SERVICES, VOISINES } from "./icones";
 import { jsonLdAuditHub2027, jsonLdAuditNiveau2027 } from "./jsonld-2027";
 import { Appel, EnBref, FaqMq, Fil, Maj, Nuit } from "./pieces";
+import { VisuelFeuilleDeRoute, VisuelUnService } from "./visuels-niveau";
 
 const FEUILLE = "audit";
 const COULEURS_MARCHES = [
@@ -696,7 +697,10 @@ const SOUL = (
 
 export function CorpsAuditNiveau2027({ cle }: { cle: CleNiveau }) {
   const n = NIVEAUX[cle];
-  const autres = ORDRE_NIVEAUX.filter((c) => c !== cle).map((c) => NIVEAUX[c]);
+  // Positionnement du 22/12 : la page « ETI » est abandonnée, on ne la cite plus depuis les autres niveaux.
+  const autres = ORDRE_NIVEAUX.filter((c) => c !== cle && c !== "strategique-eti").map(
+    (c) => NIVEAUX[c],
+  );
   const fil = [...FIL_HUB, { nom: n.nomCourt, href: n.chemin }];
   const liensFin = [
     { nom: "La Journée IA", href: "/fr/journee-ia" },
@@ -705,9 +709,10 @@ export function CorpsAuditNiveau2027({ cle }: { cle: CleNiveau }) {
   return (
     <CadrePage2027 cle={CLE_NIVEAU}>
       <FeuillePage2027 cle={FEUILLE} />
-      <section className="fm-fiche" aria-labelledby="hero-heading">
+      <FeuillePage2027 cle="audit-niveau" />
+      <section className="fm-fiche an-hero" aria-labelledby="hero-heading">
         <div className="in">
-          <div>
+          <div className="an-t">
             <Fil items={fil} />
             <h1 className="h1" id="hero-heading">
               {n.h1.avant}
@@ -726,17 +731,7 @@ export function CorpsAuditNiveau2027({ cle }: { cle: CleNiveau }) {
             <Appel depuis={`audit-${cle}-hero`} />
             <EnBref titre={NIVEAU_COMMUN.enBrefTitre} texte={n.enBref} />
           </div>
-          <figure className="h2l-vis" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element -- SVG statique de la maquette, dimensions réservées */}
-            <img
-              src="/refonte/pages/audit/carte-audit.svg"
-              alt=""
-              width="480"
-              height="320"
-              decoding="async"
-              fetchPriority="high"
-            />
-          </figure>
+          {cle === "cible" ? <VisuelUnService /> : <VisuelFeuilleDeRoute />}
         </div>
       </section>
 

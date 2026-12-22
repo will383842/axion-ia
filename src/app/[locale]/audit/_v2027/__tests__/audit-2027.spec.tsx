@@ -331,7 +331,9 @@ describe("niveaux : reprise de la maquette du 19/12", () => {
     for (const c of ORDRE_NIVEAUX) {
       const html = await niveau(c);
       const t = texteDe(html);
-      expect(html, c).toContain("/refonte/pages/audit/carte-audit.svg");
+      // Un visuel de héros par page (22/12) : la loupe pour l'audit d'un service, la feuille de route sinon.
+      expect(html, c).toContain(c === "cible" ? "an-fig--crible" : "an-fig--route");
+      expect(html, c).not.toContain("/refonte/pages/audit/carte-audit.svg");
       expect(html, c).toContain("/refonte/pages/audit/nuit-d.svg");
       expect(t, c).toContain("Nous écrire");
       expect(t, c).toContain("gratuit et sans engagement");
