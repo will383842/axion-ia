@@ -16,6 +16,9 @@ import {
   type DependancesAppelChaine,
 } from "../branchement/appel-modele-io";
 import {
+  appelerRole,
+  CompteurCout,
+  lireJsonAvecUneCorrection,
   estimerCoutMax,
   estimerCoutMaxRole,
   estimerCoutSecondAppel,
@@ -109,7 +112,7 @@ const FAIT = { enonce: "Fait A", url: "https://a.gouv.fr/page", confiance: "haut
 describe("rôle à outils + schéma : deux appels", () => {
   it("1er appel avec outils et sans format, 2e avec format et sans outil ; coût = la somme", async () => {
     const m = montage([
-      recherche("Texte de recherche libre", [FAIT.url]),
+      recherche("Texte de recherche libre {notes}", [FAIT.url]),
       miseEnForme(json([FAIT])),
     ]);
     const r = await m.appel(requete("collecteur", AVEC_OUTILS));
@@ -119,9 +122,12 @@ describe("rôle à outils + schéma : deux appels", () => {
     expect(c1.output_config).toEqual({ effort: "low" });
     expect(c2.tools).toBeUndefined();
     expect(c2.output_config.format).toEqual({ type: "json_schema", schema: schemaJson });
-    // Le 2e appel reçoit la consigne, le texte de l'appel 1 et les URL des sources.
+    // Le 2e appel reçoit la consigne EN SYSTÈME (instruction, jamais encadrée comme donnée), puis le
+    // texte de l'appel 1 et les URL des sources comme données.
     const user2 = c2.messages[0].content as string;
-    expect(user2).toContain("Consigne du rôle");
+    expect(JSON.stringify(c2.system)).toContain("Consigne du rôle");
+    expect(user2).not.toContain("Consigne du rôle");
+    expect(user2).not.toContain("consigne-du-role");
     expect(user2).toContain("Texte de recherche libre");
     expect(user2).toContain(FAIT.url);
     expect(JSON.parse(r.texte).faits).toEqual([FAIT]);
@@ -155,7 +161,10 @@ describe("rôle à outils + schéma : deux appels", () => {
   it("l'appel 2 invente une URL : elle est retirée, le fait sans source est écarté, journalisé", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const inventee = { enonce: "Fait inventé", url: "https://invente.fr/x", confiance: "haute" };
-    const m = montage([recherche("texte", [FAIT.url]), miseEnForme(json([FAIT, inventee]))]);
+    const m = montage([
+      recherche("texte {notes}", [FAIT.url]),
+      miseEnForme(json([FAIT, inventee])),
+    ]);
     const r = await m.appel(requete("collecteur", AVEC_OUTILS));
     expect(JSON.parse(r.texte).faits).toEqual([FAIT]);
     expect(warn.mock.calls.map((c) => String(c[0])).join("\n")).toMatch(/1 source\(s\).*retirée/);
@@ -164,7 +173,7 @@ describe("rôle à outils + schéma : deux appels", () => {
 
   it("l'appel 2 garde une URL de l'appel 1 avec « # » ou « / » final en plus : conservée", async () => {
     const m = montage([
-      recherche("texte", [FAIT.url]),
+      recherche("texte {notes}", [FAIT.url]),
       miseEnForme(
         json([
           { ...FAIT, url: `${FAIT.url}#chapitre` },
@@ -182,7 +191,7 @@ describe("rôle à outils + schéma : deux appels", () => {
     const lue = { ...FAIT, enonce: "Fait lu", url: "https://lue.fr/l" };
     const appel1: ReponseMessages = {
       content: [
-        { type: "text", text: "texte", citations: [{ url: citee.url, title: "c" }] },
+        { type: "text", text: "texte {notes}", citations: [{ url: citee.url, title: "c" }] },
         {
           type: "web_fetch_tool_result",
           content: { type: "web_fetch_result", url: lue.url, content: { source: { data: "x" } } },
@@ -213,7 +222,7 @@ describe("rôle à outils + schéma : deux appels", () => {
   it("le JSON de l'appel 2 n'est lu que si stop_reason vaut end_turn", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const m = montage([
-      recherche("texte", [FAIT.url]),
+      recherche("texte {notes}", [FAIT.url]),
       miseEnForme(json([{ ...FAIT, url: "https://invente.fr/x" }]), { stop_reason: "max_tokens" }),
     ]);
     const r = await m.appel(requete("collecteur", AVEC_OUTILS));
@@ -294,7 +303,7 @@ describe("coût et réservation des deux appels", () => {
   });
 
   it("la réservation couvre les deux appels : frais fixes UNE fois + coût maximal du 2e appel", async () => {
-    const m = montage([recherche("texte", [FAIT.url]), miseEnForme(json([FAIT]))]);
+    const m = montage([recherche("texte {notes}", [FAIT.url]), miseEnForme(json([FAIT]))]);
     await m.appel(requete("collecteur", { ...req, ...AVEC_OUTILS }));
     const frais = m.reserver.mock.calls[0]?.[3] as number;
     const q = { ...req, ...AVEC_OUTILS };
@@ -324,5 +333,85 @@ describe("rôles réels à outils", () => {
       expect(t, f).toContain('outils: ["web_search", "web_fetch"]');
       expect(t, f).toContain("schemaJson: schemaJsonDe(");
     }
+  });
+});
+
+describe("C34 relecture : URL autorisées, accolade, coût, consigne en système", () => {
+  const FAIT_COLLECTEUR = {
+    enonce: "Fait du collecteur",
+    url: "https://c.gouv.fr/p",
+    confiance: "haute",
+  };
+
+  it("urlsAutorisees : une URL absente de l'appel 1 mais fournie par la consigne est conservée", async () => {
+    const m = montage([
+      recherche("texte {notes}", [FAIT.url]),
+      miseEnForme(json([FAIT, FAIT_COLLECTEUR])),
+    ]);
+    const r = await m.appel(
+      requete("verificateur", { ...AVEC_OUTILS, urlsAutorisees: [FAIT_COLLECTEUR.url] }),
+    );
+    expect(JSON.parse(r.texte).faits).toEqual([FAIT, FAIT_COLLECTEUR]);
+    expect(r.retiresUrlNonLue).toBeUndefined();
+  });
+
+  it("urlsAutorisees compte aussi quand l'appel 1 est déjà un JSON valide", async () => {
+    const m = montage([recherche(json([FAIT, FAIT_COLLECTEUR]), [FAIT.url])]);
+    const r = await m.appel(
+      requete("verificateur", { ...AVEC_OUTILS, urlsAutorisees: [`${FAIT_COLLECTEUR.url}/`] }),
+    );
+    expect(JSON.parse(r.texte).faits).toHaveLength(2);
+  });
+
+  it("collecteur : un fait à URL non lue est rendu dans retiresUrlNonLue (motif url_non_lue côté rôle)", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const inventee = { enonce: "Fait inventé", url: "https://invente.fr/x", confiance: "haute" };
+    const m = montage([
+      recherche("texte {notes}", [FAIT.url]),
+      miseEnForme(json([FAIT, inventee])),
+    ]);
+    const r = await m.appel(requete("collecteur", AVEC_OUTILS));
+    expect(JSON.parse(r.texte).faits).toEqual([FAIT]);
+    expect(r.retiresUrlNonLue).toEqual([{ enonce: "Fait inventé" }]);
+    warn.mockRestore();
+  });
+
+  it.each([
+    ["", "texte vide"],
+    ["Voici mes notes sans objet.", "texte sans accolade"],
+  ])("%s (%s) : pas d'appel 2 payant, texte brut rendu à zod", async (texte1) => {
+    const m = montage([recherche(texte1, [FAIT.url])]);
+    const r = await m.appel(requete("collecteur", AVEC_OUTILS));
+    expect(m.appeler).toHaveBeenCalledTimes(1);
+    expect(r.texte).toBe(texte1);
+    expect(r.dejaMisEnForme).toBeUndefined();
+  });
+
+  it("dejaMisEnForme : vrai quand l'appel 2 a eu lieu", async () => {
+    const m = montage([recherche("texte {notes}", [FAIT.url]), miseEnForme(json([FAIT]))]);
+    const r = await m.appel(requete("collecteur", AVEC_OUTILS));
+    expect(r.dejaMisEnForme).toBe(true);
+  });
+
+  it("appel 2 puis échec zod irréparable par le code : au plus 2 appels API au TOTAL, pas de redemande payante", async () => {
+    const trop = z
+      .object({ faits: z.array(z.object({ enonce: z.string(), n: z.number() }).strict()) })
+      .strict();
+    const m = montage([
+      recherche("texte {notes}", [FAIT.url]),
+      miseEnForme(JSON.stringify({ faits: [{ enonce: "x", n: "pas un nombre" }] })),
+    ]);
+    const appel = m.appel;
+    const compteur = new CompteurCout();
+    const reponse = await appelerRole(appel, compteur, "collecteur", {
+      system: "Consigne du rôle",
+      user: "Question",
+      maxTokens: 6000,
+      ...AVEC_OUTILS,
+      schemaJson: schemaJsonDe(trop),
+    });
+    const lu = await lireJsonAvecUneCorrection(appel, compteur, "collecteur", reponse, trop, 6000);
+    expect(lu.ok).toBe(false);
+    expect(m.appeler).toHaveBeenCalledTimes(2);
   });
 });

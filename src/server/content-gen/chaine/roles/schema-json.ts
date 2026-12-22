@@ -65,6 +65,28 @@ interface Analyse {
 
 const NUL: SchemaJson = { type: "null" };
 
+/** Schéma qui accepte aussi `null` quand le champ zod est nullable (jamais deux `null`). */
+function avecNull(a: Analyse): SchemaJson {
+  if (!a.nullable) return a.schema;
+  return accepteNull(a.schema);
+}
+
+function accepteNull(schema: SchemaJson): SchemaJson {
+  const options = Array.isArray(schema["anyOf"]) ? (schema["anyOf"] as SchemaJson[]) : null;
+  if (schema["type"] === "null" || options?.some((o) => o["type"] === "null")) return schema;
+  const t = schema["type"];
+  if (typeof t === "string" && ["string", "number", "integer", "boolean"].includes(t)) {
+    // Scalaire : `type: [t, "null"]` (liste fermée : `null` ajouté à l'enum), sans union de plus au budget.
+    return {
+      ...schema,
+      type: [t, "null"],
+      ...(Array.isArray(schema["enum"]) ? { enum: [...(schema["enum"] as unknown[]), null] } : {}),
+    };
+  }
+  if (Array.isArray(t) && t.includes("null")) return schema;
+  return { anyOf: [schema, NUL] };
+}
+
 function fusionnerLitteraux(options: SchemaJson[]): SchemaJson[] {
   // Les littéraux / listes fermées de texte d'une union se regroupent en une seule liste.
   const textes: string[] = [];
@@ -128,12 +150,15 @@ function analyser(s: ZodTypeAny): Analyse {
       };
     case "ZodArray":
       return {
-        schema: { type: "array", items: analyser(d["type"] as ZodTypeAny).schema },
+        schema: { type: "array", items: avecNull(analyser(d["type"] as ZodTypeAny)) },
         facultatif: false,
         nullable: false,
       };
     case "ZodUnion": {
-      const options = (d["options"] as ZodTypeAny[]).map((o) => analyser(o).schema);
+      const options = (d["options"] as ZodTypeAny[]).flatMap((o) => {
+        const e = avecNull(analyser(o));
+        return Array.isArray(e["anyOf"]) ? (e["anyOf"] as SchemaJson[]) : [e];
+      });
       const fusion = fusionnerLitteraux(options);
       return {
         schema: fusion.length === 1 ? (fusion[0] as SchemaJson) : { anyOf: fusion },
@@ -156,13 +181,10 @@ function objet(s: ZodTypeAny): SchemaJson {
   const requis: string[] = [];
   for (const [cle, champ] of Object.entries(forme(s))) {
     const a = analyser(champ);
-    proprietes[cle] = a.schema;
-    if (a.facultatif) {
-      // Facultatif et nullable (`nullish`) : émis facultatif, sans `null` (une union de moins).
-      continue;
-    }
+    // Un champ nullable (même `nullable().optional()`) autorise `null` dans le schéma envoyé.
+    proprietes[cle] = avecNull(a);
+    if (a.facultatif) continue;
     requis.push(cle);
-    if (a.nullable) proprietes[cle] = { anyOf: [a.schema, NUL] };
   }
   return {
     type: "object",
@@ -254,7 +276,7 @@ function budgeter(schema: SchemaJson): SchemaJson {
   for (const { objet: o, cle } of candidats.reverse()) {
     if (c.optionnels <= MAX_OPTIONNELS) break;
     const props = o["properties"] as Record<string, SchemaJson>;
-    props[cle] = { anyOf: [props[cle] as SchemaJson, NUL] };
+    props[cle] = accepteNull(props[cle] as SchemaJson);
     o["required"] = [...((o["required"] as string[] | undefined) ?? []), cle];
     c = complexiteSchemaJson(copie);
   }

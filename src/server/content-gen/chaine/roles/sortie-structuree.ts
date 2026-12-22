@@ -56,6 +56,8 @@ export function normaliserEnums(valeur: unknown, schema: unknown): unknown {
 export interface SourcesRetirees {
   readonly valeur: unknown;
   readonly retirees: number;
+  /** Éléments de tableau retirés en entier (leur `url` hors liste), pour que le rôle les écarte avec un motif. */
+  readonly elementsRetires: ReadonlyArray<Record<string, unknown>>;
 }
 
 /**
@@ -70,6 +72,7 @@ export function retirerSourcesNonRenvoyees(
   autorisees: ReadonlySet<string>,
 ): SourcesRetirees {
   let retirees = 0;
+  const elementsRetires: Array<Record<string, unknown>> = [];
   const admise = (u: unknown): boolean => typeof u !== "string" || autorisees.has(normaliserUrl(u));
   const parcourir = (v: unknown): unknown => {
     if (Array.isArray(v)) {
@@ -82,6 +85,7 @@ export function retirerSourcesNonRenvoyees(
           !admise((x as Record<string, unknown>)["url"])
         ) {
           retirees++;
+          elementsRetires.push(x as Record<string, unknown>);
           continue;
         }
         gardes.push(parcourir(x));
@@ -100,5 +104,5 @@ export function retirerSourcesNonRenvoyees(
     }
     return v;
   };
-  return { valeur: parcourir(valeur), retirees };
+  return { valeur: parcourir(valeur), retirees, elementsRetires };
 }

@@ -124,8 +124,8 @@ describe("conversion zod → schéma JSON", () => {
         a: { type: "string" },
         n: { type: "integer" },
         l: { type: "array", items: { type: "string" } },
-        o: { type: "string" },
-        r: { anyOf: [{ type: "number" }, { type: "null" }] },
+        o: { type: ["string", "null"] },
+        r: { type: ["number", "null"] },
         e: { type: "string", enum: ["x", "y"] },
         u: { anyOf: [{ type: "integer" }, { type: "string", enum: ["g", "h"] }] },
         s: {
@@ -150,8 +150,29 @@ describe("conversion zod → schéma JSON", () => {
     const s = schemaJsonDe(z.object(champs).strict()) as J;
     const c = complexiteSchemaJson(s);
     expect(c.optionnels).toBe(MAX_OPTIONNELS);
-    expect(c.unions).toBe(6);
+    expect(c.unions).toBe(0);
     expect(s.required).toEqual(["c29", "c28", "c27", "c26", "c25", "c24"]);
+  });
+
+  it("un champ nullable autorise null partout : nullable().optional(), éléments de tableau, options d'union", () => {
+    const zod = z
+      .object({
+        a: z.string().nullable().optional(),
+        e: z.enum(["x", "y"]).nullable(),
+        t: z.array(z.string().nullable()),
+        o: z.object({ k: z.boolean() }).nullable().optional(),
+        u: z.union([z.number().int(), z.string().nullable()]),
+        v: z.union([z.number().int().nullable(), z.object({ k: z.boolean() })]),
+      })
+      .strict();
+    const p = (schemaJsonDe(zod) as J).properties as J;
+    expect(p.a).toEqual({ type: ["string", "null"] }); // facultatif ET null admis
+    expect((schemaJsonDe(zod) as J).required).not.toContain("a");
+    expect(p.e).toEqual({ type: ["string", "null"], enum: ["x", "y", null] });
+    expect((p.t as J).items).toEqual({ type: ["string", "null"] });
+    expect((p.o as J).anyOf).toContainEqual({ type: "null" });
+    expect(JSON.stringify(p.u)).toContain('"null"');
+    expect((p.v as J).anyOf).toContainEqual({ type: ["integer", "null"] });
   });
 });
 

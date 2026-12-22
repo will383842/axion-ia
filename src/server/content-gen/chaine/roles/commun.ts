@@ -152,6 +152,12 @@ export interface RequeteModele {
    * `output_config.format` (sorties structurées). Absent : texte libre. zod relit toujours après coup.
    */
   readonly schemaJson?: SchemaJson;
+  /**
+   * URL admises comme sources en plus de celles renvoyées par les outils de l'appel 1 (ex. les URL des
+   * faits du collecteur que le vérificateur reçoit dans sa consigne). Sans elles, le filtre du code
+   * remettrait à `null` une source légitime.
+   */
+  readonly urlsAutorisees?: ReadonlyArray<string>;
 }
 
 export interface SourceLue {
@@ -170,6 +176,10 @@ export interface ReponseModele {
   readonly arret?: string | null;
   /** Codes d'erreur des lectures `web_fetch` échouées (jamais ignorées en silence), pour le diagnostic. */
   readonly erreursLecture?: ReadonlyArray<string>;
+  /** Vrai quand un 2e appel (mise en forme contrainte) a eu lieu : une redemande payante n'apporterait rien. */
+  readonly dejaMisEnForme?: boolean;
+  /** Éléments (faits…) retirés par le code car leur `url` n'a pas été lue : le rôle les écarte avec `url_non_lue`. */
+  readonly retiresUrlNonLue?: ReadonlyArray<{ readonly enonce: string }>;
 }
 
 /** Appel injecté : l'implémentation réelle (réservation de coût, API) vient avec l'orchestration. */
@@ -568,6 +578,9 @@ export async function lireJsonAvecUneCorrection<T>(
   // C37b : réponse COUPÉE (stop_reason max_tokens, ou accolade jamais fermée) : une seule relance bornée
   // qui demande la même réponse, plus courte et complète. Sans accolade du tout (vide, prose) : rien à
   // réparer, pas de relance payée.
+  // Déjà mis en forme par un 2e appel contraint : pas de redemande payante, la réparation de forme du
+  // code (lireJson) a déjà joué ; on rend l'échec tel quel (au plus 2 appels pour un rôle à outils).
+  if (reponse.dejaMisEnForme === true) return premiere;
   const tronquee = estReponseTronquee(reponse);
   if (extraireObjet(reponse.texte) === null && !tronquee) return premiere;
   let correction: ReponseModele;

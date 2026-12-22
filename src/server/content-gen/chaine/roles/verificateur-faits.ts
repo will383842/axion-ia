@@ -244,6 +244,8 @@ export async function verifierFaits(
     maxRecherches: PLAFOND_RECHERCHES_VERIFICATION,
     maxLectures: MAX_LECTURES_VERIFICATION,
     schemaJson: schemaJsonDe(sortieSchema),
+    // Le vérificateur confirme aussi avec les URL des faits du collecteur fournies dans sa consigne.
+    urlsAutorisees: e.faits.map((f) => f.url),
   });
   const lu = await lireJsonAvecUneCorrection(
     appel,
