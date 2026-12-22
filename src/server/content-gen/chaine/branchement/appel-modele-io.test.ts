@@ -145,7 +145,12 @@ describe("L1 test 10 : réserver avant, solder au coût réel, écrire le rôle"
     );
     const corps = m.appeler.mock.calls[0]![0] as { tools: Array<Record<string, unknown>> };
     expect(corps.tools).toEqual([
-      { type: "web_search_20260318", name: "web_search", max_uses: 5 },
+      {
+        type: "web_search_20260318",
+        name: "web_search",
+        max_uses: 5,
+        allowed_callers: ["direct"],
+      },
       {
         type: "web_fetch_20260318",
         name: "web_fetch",
@@ -325,6 +330,13 @@ describe("C45 : documents web_fetch non texte", () => {
       ),
     );
     expect(r).toEqual([{ url: "https://a.fr/p.pdf", titre: "T", texte: "" }]);
+  });
+
+  it("source ni « text » ni « base64 » : data jamais rangé dans texte", () => {
+    const r = sourcesDeLaReponse(
+      rep(doc("https://a.fr/x", { type: "url", media_type: "application/pdf", data: "AAAA" })),
+    );
+    expect(r).toEqual([{ url: "https://a.fr/x", titre: "T", texte: "" }]);
   });
 
   it("PDF base64 : texte extrait par sourcesDeLaReponseAvecPdf", async () => {

@@ -129,7 +129,8 @@ const estPdf = (d: DocumentLu) =>
  * extrait par `sourcesDeLaReponseAvecPdf`.
  */
 function texteDuDocument(d: DocumentLu): string {
-  if (d.typeSource !== "base64") return d.data;
+  if (d.typeSource === "text") return d.data;
+  if (d.typeSource !== "base64") return "";
   if (d.mediaType.toLowerCase().startsWith("text/")) {
     return Buffer.from(d.data, "base64").toString("utf8");
   }
@@ -194,6 +195,8 @@ function enOutils(requete: RequeteModele): Array<Record<string, unknown>> {
       type: OUTIL_RECHERCHE_CHAINE,
       name: "web_search",
       max_uses: Math.max(1, requete.maxRecherches ?? 1),
+      // Comme web_fetch : appels directs, sinon ils passent par l'exécution de code.
+      allowed_callers: ["direct"],
     });
   }
   if (veutLecture) {
