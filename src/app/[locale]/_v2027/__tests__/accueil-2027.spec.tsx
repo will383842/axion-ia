@@ -21,7 +21,8 @@ import {
 } from "../../../../../tests/unit/refonte/outils/garde-valeurs";
 import { lienResolu } from "../../../../../tests/unit/refonte/outils/liens";
 
-vi.mock("@/lib/equipe/carte-source", () => ({ lireEquipeAccueil: async () => [] }));
+const equipe = vi.hoisted(() => ({ fiches: [] as unknown[] }));
+vi.mock("@/lib/equipe/carte-source", () => ({ lireEquipeAccueil: async () => equipe.fiches }));
 // composant serveur asynchrone (lecture des articles en base) : remplacé par un nœud synchrone pour le rendu statique
 vi.mock("@/components/home/DerniersArticlesBlog", () => ({
   DerniersArticlesBlog: () => null,
@@ -426,6 +427,36 @@ describe("accueil v2027 : feuille et images", () => {
     // Des repères de villes, et les régions en liens : jamais un bloc vide.
     expect((carte.match(/data-repere=/g) ?? []).length).toBeGreaterThan(5);
     expect(carte).toContain('href="/fr/implantations/');
+  });
+
+  it("carte de l'accueil, avec ou sans fiche : ni listes ni pied de panneau (la page porte déjà « Les régions »)", async () => {
+    const personne = {
+      slug: "ana",
+      nom: "Ana",
+      departement: "38",
+      ville: "Voiron",
+      categorie: "apporteur",
+      accord: "f",
+      afficherSurCarte: true,
+      estDirigeantPrincipal: false,
+    };
+    try {
+      for (const fiches of [[], [personne]]) {
+        equipe.fiches = fiches;
+        const html = await rendu();
+        const carte = (html.match(FIGURE_CARTE) ?? [])[0]!;
+        expect(carte).toContain(fiches.length ? 'data-point="ana"' : "data-carte-reference");
+        expect(carte).not.toContain('class="cfu-pied"');
+        expect(carte).not.toMatch(/<figure[^>]*data-pied/);
+        expect(html.match(/<ul[^>]*aria-label="Régions"/g)).toHaveLength(1);
+      }
+    } finally {
+      equipe.fiches = [];
+    }
+    // La feuille de la page ne vise plus l'intérieur du composant pour cacher ses listes.
+    expect(lire("public/refonte/pages/accueil.css")).not.toContain(
+      '.carte-w ul[aria-label="Régions"]',
+    );
   });
 
   it("aucun style en ligne autre que les variables de rang (--k, --col, --row) ; dans la carte, seules les positions sur le dessin", async () => {

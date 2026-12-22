@@ -32,16 +32,18 @@ import type {
 } from "./types";
 
 export type PropsUsage =
-  | { usage: "regions" }
+  | { usage: "regions"; sansListes?: boolean }
   /** Carte sans personne : les villes et régions où Axion-IA.com intervient (repli de l'accueil, jamais un bloc vide). */
-  | { usage: "reference" }
+  | { usage: "reference"; sansListes?: boolean }
   | {
       usage: "collaborateurs";
       fiches: ReadonlyArray<FichePublique>;
       hrefFiche?: (slug: string) => string;
       /** Interrupteur `equipe.mini_fiche_carte`, lu par la page : petite fiche au survol, au clavier, au premier appui. */
       miniFiches?: boolean;
-      /** Conservé pour compatibilité : la liste complète est celle des pastilles. */
+      /** Ni listes ni pied de panneau (la page porte déjà ces listes, ou renvoie à une autre page). */
+      sansListes?: boolean;
+      /** Avec `sansListes` : la page qui porte la liste par ville (cible des liens « +N »). Sans effet sinon. */
       hrefListe?: string;
     };
 
@@ -143,6 +145,7 @@ function collaborateurs(
   hrefFiche: (slug: string) => string,
   miniFiches: boolean,
   idCarte: string,
+  pageListes: string | undefined,
 ): PropsCarteGenerique {
   // MÊME calcul que le hub : positions, groupes (deux personnes au même endroit), `estPlacable`, outre-mer.
   const d = preparerCarte(fiches, [], { avecDirigeant: false });
@@ -282,9 +285,11 @@ function collaborateurs(
         rangDe={rangDe}
         siege
         fichesSiege={fiches}
+        pageListes={pageListes}
       />
     ),
     zoom: pointsZoomDe(d),
+    pageListes,
     compteurs,
     feuille: { href: "carte-personnes-v1", css: CSS_CARTE_PERSONNES },
     outreMer: encarts,
@@ -298,12 +303,16 @@ function collaborateurs(
 }
 
 export function proprietesUsage(p: PropsUsage, idCarte = "carte"): PropsCarteGenerique {
-  if (p.usage === "regions") return regions();
-  if (p.usage === "reference") return reference();
-  return collaborateurs(
+  const sansListes = p.sansListes ?? false;
+  if (p.usage === "regions") return { ...regions(), sansListes };
+  if (p.usage === "reference") return { ...reference(), sansListes };
+  const props = collaborateurs(
     p.fiches,
     p.hrefFiche ?? ((slug) => `/fr/equipe/${slug}`),
     p.miniFiches ?? false,
     idCarte,
+    // Sans listes ici, une ancre locale ne mènerait nulle part : les liens visent la page qui les porte.
+    sansListes ? p.hrefListe : undefined,
   );
+  return { ...props, sansListes };
 }

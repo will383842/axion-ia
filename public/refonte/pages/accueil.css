@@ -583,10 +583,9 @@
 .p27 .bv-l{display:grid;gap:12px;margin-top:var(--s-5);padding:0;list-style:none}
 .p27 .bv-l li{background:color-mix(in srgb,var(--color-mocha-fg) 10%,transparent);border-radius:16px;padding:16px 20px;font:700 1rem/1.4 var(--font-sans)}
 @media(min-width:900px){.p27 .bv-l{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.p27 .bv-l li{padding:20px 24px}}
-/* Section « Chez vous, partout en France » : le titre, puis LA carte de référence sur toute la largeur (panneau large : France à droite, chiffres et légende dedans à gauche), puis les régions repliées. Les pastilles de régions du panneau sont masquées ici : la liste « Les régions » de la page les porte déjà. */
+/* Section « Chez vous, partout en France » : le titre, puis LA carte de référence sur toute la largeur (panneau large : France à droite, chiffres et légende dedans à gauche), puis les régions repliées. Le panneau est rendu sans ses listes (`sansListes`) : la liste « Les régions » de la page les porte déjà. */
 .p27 .fr-grid{grid-template-columns:minmax(0,1fr);gap:var(--s-5);align-items:start}
 .p27 .fr-grid .carte-w{width:100%;min-width:0}
-.p27 .fr-grid .carte-w ul[aria-label="Régions"]{display:none}
 .p27 .fr-grid .fr-tx{min-height:0}
 .p27 .fr-grid .regs-d{margin-top:0}
 @media(min-width:1000px){.p27 .fr-grid .regs{columns:4}}

@@ -120,9 +120,15 @@ export async function CorpsAccueil2027() {
   // sans fiche, avec les villes et régions où Axion-IA.com intervient. Jamais un bloc vide.
   const carte =
     fiches.length > 0 ? (
-      <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
+      <CarteFranceUnique
+        usage="collaborateurs"
+        fiches={fiches}
+        miniFiches={miniFiches}
+        sansListes
+        hrefListe="/fr/equipe"
+      />
     ) : (
-      <CarteFranceUnique usage="reference" />
+      <CarteFranceUnique usage="reference" sansListes />
     );
   return (
     <CadrePage2027 cle="accueil">
