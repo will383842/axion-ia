@@ -99,11 +99,11 @@ test.describe("aperçu allumé", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fr/implementation/par-fonction/service-client");
     const questions = page.locator(".p27-faq details[name]");
-    await questions.nth(0).locator("summary").focus();
-    await page.keyboard.press("Enter");
+    // La première réponse est ouverte dès le chargement (réponse directe visible) : on ouvre la deuxième au clavier.
     await expect(questions.nth(0)).toHaveAttribute("open", "");
     await questions.nth(1).locator("summary").focus();
     await page.keyboard.press("Enter");
+    await expect(questions.nth(1)).toHaveAttribute("open", "");
     await expect(questions.nth(0)).not.toHaveAttribute("open", "");
   });
 });
