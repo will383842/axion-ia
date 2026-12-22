@@ -411,9 +411,9 @@ describe("chaque lien mène à une route qui existe", () => {
     expect(formateur?.nofollow).toBe(true);
   });
 
-  it("« Plan du site » : tant que la page HTML n'existe pas, le pied mène au plan XML, jamais à un 404", () => {
+  it("« Plan du site » : la page HTML est allumée, le pied y mène (jamais à un 404)", () => {
     const plan = LEGAL.find((l) => l.id === "plan")!;
-    expect(plan.repli).toBe("/sitemap-index.xml");
+    expect(plan.repli).toBeUndefined();
     // La route existe depuis la refonte (page.tsx), mais elle renvoie 404 tant que la clé `plan-du-site` est éteinte :
     // le pied garde le plan XML jusqu'à l'allumage (le même commit retire alors le `repli` du registre).
     const existe =

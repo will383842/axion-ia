@@ -145,9 +145,9 @@ describe("rendu", () => {
     expect(cat).not.toContain("Catégorie");
   });
 
-  it("l'interrupteur reste éteint", () => {
-    expect(REFONTE.pages.aide).toBe("ancienne");
-    expect(REFONTE.pages["aide-article"]).toBe("ancienne");
+  it("l'interrupteur est allumé", () => {
+    expect(REFONTE.pages.aide).toBe("nouvelle");
+    expect(REFONTE.pages["aide-article"]).toBe("nouvelle");
   });
 });
 
