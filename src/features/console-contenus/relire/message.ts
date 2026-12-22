@@ -17,13 +17,6 @@ export interface MessageRelire {
   readonly id?: string;
 }
 
-/** Motifs de FORME seule (dérogation « Publier quand même »), en phrases simples. */
-export const MOTIFS_FORME: Readonly<Record<string, string>> = {
-  B07: "l'article n'apporte pas assez d'éléments originaux",
-  B11: "la page est incomplète dans sa présentation (longueur, titres, description pour Google…)",
-  B11c: "la réponse doit venir juste sous le titre",
-};
-
 /** Phrases pour un non-technicien, par critère de la porte qualité. */
 export const MOTIFS_LISIBLES: Readonly<Record<string, string>> = {
   B01: "l'article enfreint une règle de la marque",

@@ -39,10 +39,10 @@ import {
   verifierPreuveDesFaits,
   verifierPlanAllume,
   verifierPorteSansTolerance,
-  avertissementsPorte,
 } from "@/server/content-gen/plan-365/publication-auto";
 import { planAllumePourPublicationIo } from "@/server/content-gen/plan-365/plan-365-io";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
+import { ligneNotesForme } from "@/server/content-gen/porte-qualite/decision-unique";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
 import {
   declarerIntentionReelle,
@@ -986,25 +986,30 @@ async function executePublishPipeline(
       await job.moveToDelayed(msUntilDripStart(), job.token);
       throw new DelayedError();
     }
-    // Retenue de pure FORME : jamais sans la preuve des faits (même contrôle que `blogAuto` et le plan 365).
-    const formeSeule =
-      autoSouple &&
-      porte.action === "retenir" &&
-      verifierPreuveDesFaits({ contentType: cgJob.contentType, output, env: process.env })
-        .autorise &&
-      verifierPorteSansTolerance(porte).autorise;
-    if (autoSouple && (porte.action === "publier" || formeSeule)) {
-      const avert = avertissementsPorte(porte);
-      if (avert.length > 0) {
-        await logStep(
-          cgJob.id,
-          "validation",
-          `Avertissements de la porte (n'empêchent pas la publication) : ${avert.join(", ")}`,
-          { avertissements_porte: avert },
-        );
+    // Décision unique (C50) : la forme ne retient jamais, elle est NOTÉE. Le point final a déjà décidé
+    // (`decider`) : « retenir » = un motif de FOND, « publier » = rien de grave, défauts de forme notés.
+    if (porte.action === "publier") {
+      const notes = ligneNotesForme(porte.notesForme ?? []);
+      if (notes) {
+        await logStep(cgJob.id, "validation", `Défauts de forme notés : ${notes}`, {
+          avertissements_porte: porte.notesForme,
+        });
+        try {
+          await prisma.reviewQueue.update({
+            where: { id: reviewQueueId },
+            data: {
+              reviewNotes: [review.reviewNotes?.slice(0, 500), notes]
+                .filter(Boolean)
+                .join("\n")
+                .slice(0, 2000),
+            },
+          });
+        } catch {
+          // La note est une aide à la relecture : sa perte ne retient jamais une publication.
+        }
       }
     }
-    if (porte.action === "retenir" && !formeSeule) {
+    if (porte.action === "retenir") {
       await logStepError(
         cgJob.id,
         "validation",
@@ -1209,7 +1214,34 @@ async function executePublishPipeline(
       faqJson,
       directAnswer,
       citationCount: gateCitationCount,
+      // Actualité avec lien source : une seule source est normale, le manque est noté, jamais bloquant.
+      citationsEnForme:
+        cgJob.contentType === "blog_from_rss" && output.sourceActualiteAbsente !== true,
     });
+    if (gate.notes.length > 0) {
+      await logStep(
+        cgJob.id,
+        "validation",
+        `Défauts de forme notés (complétude) : ${gate.notes.join(" ; ")}`,
+        { avertissements_completude: gate.notes },
+      );
+      try {
+        await prisma.reviewQueue.update({
+          where: { id: reviewQueueId },
+          data: {
+            reviewNotes: [
+              review.reviewNotes?.slice(0, 500),
+              `À améliorer (non bloquant) : ${gate.notes.join(" ; ")}`,
+            ]
+              .filter(Boolean)
+              .join("\n")
+              .slice(0, 2000),
+          },
+        });
+      } catch {
+        // La note est une aide à la relecture : sa perte ne retient jamais une publication.
+      }
+    }
     if (!gate.ok) {
       const enforced = process.env.CONTENT_QUALITY_GATE_ENABLED === "true";
       await logStepError(
