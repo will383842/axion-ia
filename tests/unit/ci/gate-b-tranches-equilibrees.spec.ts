@@ -41,9 +41,16 @@ const RACINE = "/home/runner/work/axion-ia/axion-ia/tests/e2e/";
 const GROUPES: { nom: string; fichier: string; secondes: number }[] = [
   { nom: "le reste (a11y-admin, gabarits, i18n…)", fichier: "a11y-admin.spec.ts", secondes: 195 },
   {
-    nom: "apporteurs-ui/17-",
+    // ESTIMÉ (2026-12-22) : ancien groupe de 389 s moins les fiches ouvertes (18 vues sur 44 du parcours 17,
+    // qui durait 8,8 min sur un worker, ramenées à 4 workers).
+    nom: "apporteurs-ui/17- sauf 17-console-fiches-ouvertes",
     fichier: "apporteurs-ui/17-console-toutes-les-pages.spec.ts",
-    secondes: 389,
+    secondes: 335,
+  },
+  {
+    nom: "apporteurs-ui/17-console-fiches-ouvertes",
+    fichier: "apporteurs-ui/17-console-fiches-ouvertes.spec.ts",
+    secondes: 54,
   },
   {
     nom: "apporteurs-ui/12-, 15-, 16-, 18-",
@@ -66,9 +73,15 @@ const GROUPES: { nom: string; fichier: string; secondes: number }[] = [
   },
   {
     // ESTIMÉ (2026-12-20) : tranche 5, créée parce que la tranche 3 durait 25-30 min contre 14-19.
-    nom: "apporteurs-ui/20- à 39- (tranche 5)",
+    // 2026-12-22 : 176 s moins la moitié « gestes » du parcours 29 (9,3 min sur un worker, ramenées à 4 workers).
+    nom: "apporteurs-ui/20- à 39- sauf 29-parcours-appel-gestes (tranche 5)",
     fichier: "apporteurs-ui/27-demandes-depuis-page.spec.ts",
-    secondes: 176,
+    secondes: 106,
+  },
+  {
+    nom: "apporteurs-ui/29-parcours-appel-gestes",
+    fichier: "apporteurs-ui/29-parcours-appel-gestes.spec.ts",
+    secondes: 70,
   },
   {
     nom: "score-ia-pme, smoke, sprint-a, visibilite, visite-ui",
