@@ -535,3 +535,34 @@
     padding: 0;
   }
 }
+
+/* Téléphone : premier écran resserré (lot 1 correctif). Champ, bouton ET toute la mention d'information
+   (onze lignes à 16 px) restent dans les 664 premiers pixels d'un 390 × 664. Texte et charte inchangés. */
+@media (max-width: 767px) {
+  .p27 .g-hero {
+    padding-block: 0 28px;
+  }
+  .p27 .g-hero .in {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .p27 .g-hero .g-couv {
+    width: 72px;
+  }
+  .p27 .k-pg .g-hero h1.k-h1 {
+    font-size: 1.75rem;
+    line-height: 1.05;
+  }
+  .p27 .g-hero .g-form {
+    margin-top: 8px;
+  }
+  .p27 .g-hero .g-form form {
+    gap: 6px;
+  }
+  .p27 .g-hero .g-form input[type="email"],
+  .p27 .g-hero .g-form button[type="submit"] {
+    min-height: 48px;
+  }
+  .p27 .g-hero .g-form form > p {
+    line-height: 1.3;
+  }
+}
