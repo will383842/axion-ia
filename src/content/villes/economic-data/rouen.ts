@@ -1,4 +1,4 @@
-// Rouen (76540) — data économique enrichie sourcée V3 multi-taille.
+// Rouen (76540) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 2026-05-18, ville n°34.
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -349,7 +349,7 @@ export const ROUEN_ECONOMIC_DATA: VilleEconomicData = {
   // Loire, Champagne) sont à >150 km. Champ honnêtement vide.
   vignoblesProches: [],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Label EPV : sans source individuelle confirmée par entreprise de Rouen,
   // champ honnêtement vide pour respecter zéro invention. Annuaire officiel :

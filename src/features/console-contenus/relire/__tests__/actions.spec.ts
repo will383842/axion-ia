@@ -33,7 +33,6 @@ import {
   approuverDepuisConsole,
   demanderModifsDepuisConsole,
   ecarterDepuisConsole,
-  publierQuandMemeDepuisConsole,
 } from "../actions";
 import { COOKIE_MESSAGE, MESSAGE_ECHEC, MESSAGE_ROLE_LECTURE } from "../message";
 
@@ -111,28 +110,14 @@ describe("enveloppes de la page « À relire »", () => {
     expect(h.rafraichir).toHaveBeenCalledTimes(1);
   });
 
-  it("publier quand même : rôle lecture refusé, action jamais appelée", async () => {
-    h.auth.mockResolvedValue({ user: { role: "lecteur" } });
-    await publierQuandMemeDepuisConsole(form({ id: "r1", motif: "x".repeat(40) }));
-    expect(h.formeSeule).not.toHaveBeenCalled();
-    expect(dernierMessage()).toEqual({ ok: false, message: MESSAGE_ROLE_LECTURE, id: "r1" });
+  it("C50 : un refus de FOND s'affiche sous la fiche avec son motif lisible ; aucun « Publier quand même »", async () => {
+    const message =
+      "Retenue par la porte qualité : B03 (prix et faits canoniques) : un prix ne correspond pas. Rien n'est approuvé.";
+    h.approve.mockResolvedValueOnce({ ok: false, message });
+    await approuverDepuisConsole(form({ id: "r1" }));
+    expect(dernierMessage()).toEqual({ ok: false, message, id: "r1" });
     expect(String(h.redirect.mock.calls.at(-1)?.[0])).toMatch(/#fiche-r1$/);
-  });
-
-  it("publier quand même : motif de moins de 30 caractères refusé avant tout appel", async () => {
-    await publierQuandMemeDepuisConsole(form({ id: "r1", motif: "trop court" }));
     expect(h.formeSeule).not.toHaveBeenCalled();
-    expect(dernierMessage()).toMatchObject({ ok: false, id: "r1" });
-    expect(dernierMessage().message).toMatch(/30 et 1000/);
-    expect(String(h.redirect.mock.calls.at(-1)?.[0])).toMatch(/#fiche-r1$/);
-  });
-
-  it("publier quand même : motif et empreinte transmis, refus rendu sous la fiche", async () => {
-    const motif = "Relu à la main, la forme est fidèle au fond de l'article.";
-    h.formeSeule.mockResolvedValue({ ok: false, message: "Ce qui bloque : B03." });
-    await publierQuandMemeDepuisConsole(form({ id: "r1", motif, empreinteTexte: "abc" }));
-    expect(h.formeSeule).toHaveBeenCalledWith("r1", motif, "abc");
-    expect(dernierMessage()).toEqual({ ok: false, message: "Ce qui bloque : B03.", id: "r1" });
   });
 
   it("un refus redirige vers l'ancre de la fiche ; un succès non", async () => {

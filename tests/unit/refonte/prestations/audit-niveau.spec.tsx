@@ -77,12 +77,7 @@ describe.each(PAGES)("audit/%s : éteinte / allumée", (nom) => {
   });
 
   it("aucun lien interne d'origine perdu", () => {
-    // Positionnement du 22/12 : la page « ETI » est abandonnée, les pages voisines ne la citent plus.
-    const perdus = manquants(liensDe(ancien.html), liensDe(nouveau.html)).filter(
-      (l) => nom === "strategique-eti" || !l.includes("/audit/strategique-eti"),
-    );
-    expect(perdus).toEqual([]);
-    if (nom !== "strategique-eti") expect(nouveau.html).not.toContain("/audit/strategique-eti");
+    expect(manquants(liensDe(ancien.html), liensDe(nouveau.html))).toEqual([]);
   });
 
   it("les liens par ville sont dans un <details> fermé, dans le HTML du serveur", () => {

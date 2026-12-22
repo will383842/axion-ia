@@ -59,6 +59,10 @@ export function CorpsAccessibilite2027(p: PropsCorpsAccessibilite): ReactNode {
       voirAussi={p.voirAussi}
       libelleVoirAussi={isFr ? "Voir aussi" : "See also"}
       libelleTexte={isFr ? "Texte" : "Text"}
+      sommaire={{
+        libelle: isFr ? "Sommaire" : "Contents",
+        liens: toutes.map((t, i) => ({ id: ids[i]!, titre: t.title })),
+      }}
     >
       <div className="l-act" style={{ marginTop: 0, marginBottom: "var(--s-2)" }}>
         <input type="checkbox" id="tout-replier" className="l-replier-c" />
@@ -105,7 +109,7 @@ export function CorpsAccessibilite2027(p: PropsCorpsAccessibilite): ReactNode {
 
           <h3>{mesures.titreCircuit}</h3>
           <p>{mesures.introCircuit}</p>
-          <ol>
+          <ol className="t-etapes">
             {mesures.etapes.map((e) => (
               <li key={e.titre}>
                 <strong>{e.titre}</strong> {e.detail}

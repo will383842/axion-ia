@@ -347,3 +347,10 @@
 }
 
 .p27 .roi27 .s-demo + .s-note { margin-top: var(--s-3); color: var(--color-mocha-fg-muted); }
+
+/* Finition D (22/12/2026). La devise « Une estimation pour vous orienter… » est un <p class="h2"> : la règle « texte
+   courant ≥ 16 px » ci-dessus (max(16px, 1em), 1em = taille du parent) l'écrasait à 16 px au téléphone, serrée sur
+   173 px de large. Elle retrouve la taille d'un titre de section. */
+@media (max-width: 767px) {
+  .p27 .roi27 p.h2 { font-size: clamp(1.85rem, 1rem + 4vw, 4.5rem) !important; }
+}

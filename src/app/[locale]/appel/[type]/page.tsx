@@ -33,7 +33,11 @@ import { notFound } from "next/navigation";
 import AppelPage from "../page";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { PARAM_RDV } from "@/server/calendly/choix-rendez-vous";
-import { choixDeLaRoute, configDuChoix } from "@/server/calendly/types-reservables";
+import {
+  choixDeLaRoute,
+  configDuChoix,
+  estUnChoixPublic,
+} from "@/server/calendly/types-reservables";
 
 /**
  * Même fraîcheur que `/appel` (`SLOTS_REVALIDATE_SECONDS`) — littéral, Next exige
@@ -60,11 +64,12 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
   // Un seul rendez-vous public (r10) : l'ancien « échange projet » montre le corps du
   // Diagnostic IA (cf. /appel), son titre doit dire la même chose.
   const choix = brut === "projet" ? "diagnostic" : brut;
-  // Version 2027 du rendez-vous public : le titre de l'onglet dit « Réserver un appel », comme le H1 de la page
-  // (l'étiquette interne du type de rendez-vous n'est pas un texte public). Les rendez-vous privés ne changent pas.
-  if (choix === "diagnostic" && (await pageNouvelle("appel", locale))) {
+  // Refonte 2027 : un rendez-vous public rend le corps de `/fr/appel` (« Réserver un appel ») ; l'onglet porte ce
+  // titre-là, plus le nom interne du type. Toujours `noindex` : l'adresse indexable reste `/fr/appel`.
+  if (locale === "fr" && estUnChoixPublic(choix) && (await pageNouvelle("appel", locale))) {
+    const { TITRE_META } = await import("../_v2027/contenu-2027");
     return {
-      title: { absolute: "Réserver un appel · Axion-IA.com" },
+      title: { absolute: `${TITRE_META} · Axion-IA.com` },
       robots: { index: false, follow: false },
     };
   }

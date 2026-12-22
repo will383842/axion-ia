@@ -166,7 +166,7 @@ export const FICHE_METZ: FicheLocale = {
     },
     {
       q: "Venez-vous à Peltre ou à Longeville-lès-Metz ?",
-      a: "Oui : l’intercommunalité messine réunit 46 communes, d’Amanvillers à Vany, et chacune est couverte. Aucun local ne nous appartient à Metz : l’équipe vient jusqu’à vous. Date et adresse sont arrêtées lors d’un premier appel gratuit, 45 minutes, sans réservation obligatoire.",
+      a: "Oui : l’intercommunalité messine réunit 46 communes, d’Amanvillers à Vany, et chacune est couverte. Aucun local ne nous appartient à Metz : l’équipe vient jusqu’à vous. Date et adresse sont arrêtées lors d’un premier appel gratuit, avant toute décision, sans réservation obligatoire.",
     },
     {
       q: "Quelles écoles messines sont citées ?",

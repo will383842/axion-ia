@@ -32,16 +32,20 @@ describe("generators/ : toutes les organisations, sans étiquette collée", () =
     expect(s).not.toContain("ETI/GE");
   });
 
-  it("ville-hub-copy porte les personas ETI, grand groupe et administration", () => {
+  it("ville-hub-copy porte les personas TPE, PME et association / collectivité / administration, sans ETI ni grand groupe", () => {
     const s = lire("ville-hub-copy.ts");
-    expect(s).toMatch(/\*\*ETI\*\*/);
-    expect(s).toMatch(/\*\*Grand groupe\*\*/);
-    expect(s).toMatch(/\*\*Administration, collectivité ou service de l'État\*\*/);
+    expect(s).toMatch(/\*\*TPE \/ Artisan\*\*/);
+    expect(s).toMatch(/\*\*PME\*\*/);
+    expect(s).toMatch(/\*\*Association, fédération, collectivité ou administration\*\*/);
+    expect(s).not.toMatch(/\*\*ETI\*\*/);
+    expect(s).not.toMatch(/\*\*Grand groupe\*\*/);
   });
 
-  it("blog-article ne force plus « pour PME » quand la taille est ETI ou grand groupe", () => {
+  it("blog-article ne vise plus « pour ETI » ni « pour grands groupes » (22/12)", () => {
     const s = lire("blog-article.ts");
     expect(s).toContain("LIBELLE_AUDIENCE_SUJET");
+    expect(s).not.toContain('" pour ETI"');
+    expect(s).not.toContain('" pour grands groupes"');
     expect(s).not.toMatch(/=== "TPE" \? " pour TPE" : " pour PME"/);
   });
 });

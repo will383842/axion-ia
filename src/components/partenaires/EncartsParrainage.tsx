@@ -4,6 +4,7 @@ import { type OffrePartenaire } from "@/content/partenaires/offres";
 import {
   classeEvenementPartenaire,
   ligneLegale,
+  ligneReserveBoursoBank,
   modeParrainage,
   offresVisibles,
   parrainageActif,
@@ -129,10 +130,12 @@ export function PetiteLigne({ offres }: { offres: readonly OffrePartenaire[] }) 
       </a>
     </span>
   ));
+  const reserve = offres.map(ligneReserveBoursoBank).find((r) => r !== null);
   return (
     <p className="pa-mini">
       {debut}
       {corps}
+      {reserve ? ` · ${reserve}` : null}
     </p>
   );
 }

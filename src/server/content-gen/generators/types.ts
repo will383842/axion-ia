@@ -71,6 +71,8 @@ export interface GeneratorBaseInput {
   readonly rssItemTitle?: string;
   readonly rssItemSummary?: string;
   readonly rssItemLink?: string;
+  /** Date de publication de l'item RSS (ISO), lue de `inputPayload.rssPubDate` : aucun champ en base. */
+  readonly rssItemPublishedAt?: string;
   /**
    * Override de template DB (console /content-gen/templates) résolu par le
    * worker via `resolveTemplateOverride(contentType)`. Si présent, son

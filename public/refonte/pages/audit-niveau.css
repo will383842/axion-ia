@@ -1,262 +1,72 @@
 /*
- * Pages « niveau » de l'Audit IA v2027 (/fr/audit/cible, /fr/audit/strategique-pme) : feuille PROPRE à ces pages,
- * chargée après `audit.css`. Un visuel de héros par page : six services dont un à la loupe (audit d'un service) ;
- * une feuille de route en trois phases (audit stratégique). Au téléphone, le visuel passe entre le titre et le bouton.
- * Tout est sous `.p27[data-page="audit-niveau"]`. Aucun hex, aucun rgba : jetons de la charte.
+ * Pages « niveau » de l'Audit IA v2027 (/audit/cible, /audit/strategique-pme, /audit/strategique-eti).
+ * S'AJOUTE à audit.css (chargée avant, jamais modifiée ici). Tout est sous `.p27 .an-hero` ou `.p27[data-page="audit-niveau"]`.
+ * Couleurs : jetons de la charte seulement.
  */
-.p27[data-page="audit-niveau"] .an-fig {
-  position: relative;
-  width: 21em;
-  height: 15em;
-  margin: 1.6em auto 0.6em;
-  font-size: 11.5px; /* dessin en em : même dessin, taille réglée ici */
-}
-.p27[data-page="audit-niveau"] .an-fig > span,
-.p27[data-page="audit-niveau"] .an-fig span span {
-  display: block;
-}
-.p27[data-page="audit-niveau"] .an-rond {
-  position: absolute;
-  top: -1.4em;
-  right: -1.6em;
-  width: 8em;
-  height: 8em;
-  border-radius: 50%;
-  background: var(--color-pep-safran);
-}
-.p27[data-page="audit-niveau"] .an-carte {
-  position: absolute;
-  inset: 0;
-  border-radius: 1.6em;
-  box-shadow: 0 1.6em 2.8em -1.8em color-mix(in srgb, var(--color-mocha) 65%, transparent);
-}
-.p27[data-page="audit-niveau"] .an-pastille {
-  position: absolute;
-  padding: 0.35rem 0.9rem;
-  border-radius: var(--radius-pill);
-  font-size: 1rem;
-  font-weight: 800;
-  line-height: 1.3;
-  white-space: nowrap;
-  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--color-mocha) 60%, transparent);
+
+/* ── Héros : deux zones à l'ordinateur, composé à part au mobile ───────────────────────────────────────────── */
+.p27 .an-hero{padding-block:clamp(16px,2vw,32px) clamp(64px,7vw,104px);background:
+  radial-gradient(60% 70% at 88% 30%,var(--color-terracotta-soft) 0%,transparent 70%),var(--color-bg)}
+/* séparation en courbe à la place du filet droit de la maquette */
+.p27 .an-hero::after{height:44px;background:var(--color-sand);border-radius:100% 100% 0 0/100% 100% 0 0;scale:1.06 1}
+.p27 .an-hero .an-hero-g{display:grid;gap:var(--s-5);align-items:center}
+.p27 .an-hero-t{min-width:0}
+.p27 .an-kick{display:inline-block;margin:0 0 var(--s-3);padding:7px 14px;border-radius:999px;background:var(--color-paper);border:1.5px solid var(--color-ink);font:800 1rem/1 var(--font-sans);color:var(--color-ink);rotate:-1.5deg;width:fit-content}
+.p27 .an-nb{white-space:nowrap}
+.p27 .an-hero .h1{font-size:clamp(2rem,1.1rem + 3.6vw,3.9rem);line-height:1.02;letter-spacing:-.045em;max-width:20ch}
+.p27 .an-hero .appui{max-width:34ch}
+.p27 .an-hero .fm-act{margin-top:var(--s-5)}
+.p27 .an-vis{margin:0;width:100%;max-width:560px;justify-self:end;rotate:1.5deg}
+.p27 .an-vis svg{display:block;width:100%;height:auto;aspect-ratio:4/3;overflow:visible;filter:drop-shadow(0 18px 28px color-mix(in srgb,var(--color-ink) 16%,transparent))}
+.p27 .an-hero--strategique-pme .an-vis{rotate:-1deg}
+.p27 .an-hero--strategique-eti .an-vis{rotate:0deg}
+.p27 .an-vis text{font-family:var(--font-sans)}
+.p27 .an-bref{margin-top:var(--s-6)}
+.p27 .an-bref .fm-bref{max-width:760px;margin-top:0}
+
+@media(min-width:900px){
+  .p27 .an-hero .an-hero-g{grid-template-columns:1.08fr .92fr;gap:var(--s-7);min-height:min(560px,calc(100svh - 300px))}
 }
 
-/* ── Audit d'un service : le damier et la loupe ──────────────────────────────────────────────────────────────── */
-.p27[data-page="audit-niveau"] .an-fig--crible .an-carte {
-  display: grid !important;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  gap: 0.9em;
-  padding: 1.2em;
-  border: 1px solid var(--color-border);
-  background: var(--color-paper);
-  transform: rotate(2deg);
-}
-.p27[data-page="audit-niveau"] .an-case {
-  display: flex !important;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 0.45em;
-  padding: 0.8em;
-  border-radius: 1em;
-  background: var(--color-sand);
-}
-.p27[data-page="audit-niveau"] .an-case i {
-  height: 0.55em;
-  border-radius: 1em;
-  background: var(--color-sand-deep);
-}
-.p27[data-page="audit-niveau"] .an-case i:nth-child(1) {
-  width: 2.2em;
-  height: 2.2em;
-  margin-bottom: auto;
-  border-radius: 0.6em;
-}
-.p27[data-page="audit-niveau"] .an-case i:nth-child(3) {
-  width: 60%;
-}
-.p27[data-page="audit-niveau"] .an-case--vue {
-  background: var(--color-terracotta);
-}
-.p27[data-page="audit-niveau"] .an-case--vue i {
-  background: var(--color-pep-peche);
-}
-.p27[data-page="audit-niveau"] .an-loupe {
-  position: absolute;
-  left: 30%;
-  top: 34%;
-  width: 11.5em;
-  height: 11.5em;
-}
-.p27[data-page="audit-niveau"] .an-l-verre {
-  fill: var(--color-paper);
-  stroke: var(--color-mocha);
-  stroke-width: 12;
-}
-.p27[data-page="audit-niveau"] .an-l-manche {
-  fill: none;
-  stroke: var(--color-mocha);
-  stroke-width: 20;
-  stroke-linecap: round;
-}
-.p27[data-page="audit-niveau"] .an-l-barres {
-  fill: none;
-  stroke: var(--color-terracotta);
-  stroke-width: 12;
-  stroke-linecap: round;
-}
-.p27[data-page="audit-niveau"] .an-l-sol {
-  fill: none;
-  stroke: var(--color-sand-deep);
-  stroke-width: 6;
-  stroke-linecap: round;
-}
-.p27[data-page="audit-niveau"] .an-fig--crible .an-pastille {
-  top: -0.9rem;
-  left: -0.4rem;
-  background: var(--color-mocha);
-  color: var(--color-mocha-fg);
-  transform: rotate(-6deg);
+/* Mobile : fil, étiquette, titre, appui, visuel compact, bouton. Les pastilles et « En bref » passent après le premier écran. */
+@media(max-width:899px){
+  .p27 .an-hero .an-hero-g{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .p27 .an-hero-t{display:contents}
+  .p27 .an-hero-t>.fm-fil{order:1;margin-bottom:var(--s-2)}
+  .p27 .an-kick{order:2;align-self:flex-start}
+  .p27 .an-hero .h1{order:3;font-size:clamp(1.75rem,1rem + 4.2vw,2.6rem);max-width:none}
+  .p27 .an-hero .appui{order:4;margin-top:var(--s-3);font-size:1.0625rem}
+  .p27 .an-vis{order:5;max-width:min(320px,78vw);margin:var(--s-3) auto 0;justify-self:center}
+  .p27 .an-hero .fm-act{order:6;margin-top:var(--s-3);align-items:stretch}
+  .p27 .an-hero .fm-act .btn-p{justify-content:center}
+  .p27 .an-hero .fm-pills{order:7;margin-top:var(--s-5)}
+  /* audit.css masque « En bref » sous 768 px : il reste lisible ici, replié, après le premier écran */
+  .p27 .an-bref .fm-bref{display:block}
 }
 
-/* ── Audit stratégique : la feuille de route, sombre, en trois phases ────────────────────────────────────────── */
-.p27[data-page="audit-niveau"] .an-fig--route .an-rond {
-  left: -1.6em;
-  right: auto;
-  background: var(--color-pep-mandarine);
+/* ── Mouvement sobre du visuel (coupé si l'on demande moins d'animation) ───────────────────────────────────── */
+@media(prefers-reduced-motion:no-preference){
+  .p27 .an-loupe{animation:an-loupe 7s ease-in-out infinite;transform-origin:262px 196px}
+  .p27 .an-barre{animation:an-barre 1.1s cubic-bezier(.2,.7,.2,1) both;transform-origin:72px 0}
+  .p27 .an-lien{animation:an-lien 1.6s linear infinite}
+  .p27 .an-plan,.p27 .an-tableau,.p27 .an-cadre{transition:translate .3s ease}
+  .p27 .an-vis:hover .an-plan,.p27 .an-vis:hover .an-tableau,.p27 .an-vis:hover .an-cadre{translate:0 -6px}
 }
-.p27[data-page="audit-niveau"] .an-fig--route .an-carte {
-  display: grid !important;
-  grid-template-rows: auto repeat(4, 1fr);
-  gap: 0.7em;
-  padding: 1.3em 1.4em 1.5em;
-  background: var(--color-mocha);
-  transform: rotate(-2.5deg);
-}
-.p27[data-page="audit-niveau"] .an-phases {
-  display: grid !important;
-  grid-template-columns: 1.6em repeat(3, minmax(0, 1fr));
-  gap: 0.6em;
-  padding-bottom: 0.7em;
-  border-bottom: 1px dashed var(--color-border-on-mocha);
-}
-.p27[data-page="audit-niveau"] .an-phases b {
-  font-size: 0.95em;
-  font-weight: 800;
-  line-height: 1.2;
-  white-space: nowrap;
-  color: var(--color-mocha-fg);
-}
-.p27[data-page="audit-niveau"] .an-phases b:first-child {
-  grid-column: 2;
-}
-.p27[data-page="audit-niveau"] .an-rang {
-  display: grid !important;
-  grid-template-columns: 1.6em repeat(3, minmax(0, 1fr));
-  gap: 0.6em;
-  align-items: center;
-}
-.p27[data-page="audit-niveau"] .an-rang i {
-  width: 1.1em;
-  height: 1.1em;
-  border-radius: 50%;
-  background: var(--color-mocha-fg-muted);
-}
-.p27[data-page="audit-niveau"] .an-rang u {
-  height: 1.35em;
-  border-radius: 1em;
-  text-decoration: none;
-}
-.p27[data-page="audit-niveau"] .an-rang--1 u {
-  grid-column: 2 / 4;
-  background: var(--color-pep-safran);
-}
-.p27[data-page="audit-niveau"] .an-rang--2 u {
-  grid-column: 3;
-  background: var(--color-pep-peche);
-}
-.p27[data-page="audit-niveau"] .an-rang--3 u {
-  grid-column: 3 / 5;
-  background: var(--color-terracotta-on-mocha);
-}
-.p27[data-page="audit-niveau"] .an-rang--4 u {
-  grid-column: 4;
-  background: var(--color-mocha-fg);
-}
-.p27[data-page="audit-niveau"] .an-drapeau {
-  position: absolute;
-  right: -1.2em;
-  top: -3.2em;
-  width: 4.6em;
-  height: 5.75em;
-  transform: rotate(8deg);
-}
-.p27[data-page="audit-niveau"] .an-d-mat {
-  fill: none;
-  stroke: var(--color-mocha);
-  stroke-width: 7;
-  stroke-linecap: round;
-}
-.p27[data-page="audit-niveau"] .an-d-toile {
-  fill: var(--color-terracotta);
-}
-.p27[data-page="audit-niveau"] .an-fig--route .an-pastille {
-  right: -0.4rem;
-  bottom: -0.9rem;
-  background: var(--color-paper);
-  border: 1px solid var(--color-border);
-  color: var(--color-ink);
-  transform: rotate(4deg);
-}
+@keyframes an-loupe{0%,100%{translate:0 0}50%{translate:-10px 6px}}
+@keyframes an-barre{from{scale:0 1}to{scale:1 1}}
+@keyframes an-lien{to{stroke-dashoffset:-14}}
 
-/* ── Composition du héros ────────────────────────────────────────────────────────────────────────────────────── */
-@media (max-width: 899px) {
-  /* Téléphone : le visuel entre le titre et le bouton ; le bouton reste dans le premier écran. */
-  .p27[data-page="audit-niveau"] .an-hero .in {
-    gap: 0;
-  }
-  .p27[data-page="audit-niveau"] .an-t {
-    display: contents;
-  }
-  .p27[data-page="audit-niveau"] .an-t > .h1 {
-    order: 1;
-    font-size: clamp(2.1rem, 0.6rem + 7.4vw, 3.6rem);
-  }
-  .p27[data-page="audit-niveau"] .an-fig {
-    order: 2;
-    margin-bottom: 1.6em;
-  }
-  .p27[data-page="audit-niveau"] .an-fig--route {
-    margin-top: 3em;
-  }
-  .p27[data-page="audit-niveau"] .an-t > .appui {
-    order: 3;
-    margin-top: var(--s-2);
-  }
-  .p27[data-page="audit-niveau"] .an-t > .fm-act {
-    order: 4;
-    margin-top: var(--s-2);
-  }
-  .p27[data-page="audit-niveau"] .an-t > .fm-act .btn-p {
-    width: 100%;
-    justify-content: center;
-  }
-  .p27[data-page="audit-niveau"] .an-t > .fm-pills {
-    order: 5;
-    margin-top: var(--s-3);
-  }
-  .p27[data-page="audit-niveau"] .an-t > .fm-bref {
-    order: 6;
-  }
+/* ── Le reste de la page : moins « droit », sans toucher à la structure ───────────────────────────────────── */
+.p27[data-page="audit-niveau"] .au-fiche{rotate:-1.6deg}
+.p27[data-page="audit-niveau"] .au-mini .au-doc:nth-child(2){translate:14px 0}
+.p27[data-page="audit-niveau"] .fm-cas .fm-c:nth-child(even){translate:0 8px}
+@media(min-width:900px){
+  .p27[data-page="audit-niveau"] .au-etapes .au-e:nth-child(2){translate:0 18px}
+  .p27[data-page="audit-niveau"] .au-etapes .au-e:nth-child(3){translate:0 36px}
+  .p27[data-page="audit-niveau"] #deroule{padding-bottom:calc(var(--s-7) + 36px)}
 }
-@media (min-width: 900px) {
-  .p27[data-page="audit-niveau"] .an-fig {
-    justify-self: center;
-    margin: 0 auto;
-    font-size: clamp(16px, 1.55vw, 23px);
-  }
-  .p27[data-page="audit-niveau"] .an-pastille {
-    padding: 0.5rem 1.15rem;
-    font-size: 1.125rem;
-  }
+.p27[data-page="audit-niveau"] #renvoi .fm-etape{rotate:1.2deg}
+@media(prefers-reduced-motion:no-preference){
+  .p27[data-page="audit-niveau"] .au-fiche,.p27[data-page="audit-niveau"] #renvoi .fm-etape{transition:rotate .3s ease}
+  .p27[data-page="audit-niveau"] .au-fiche:hover,.p27[data-page="audit-niveau"] #renvoi .fm-etape:hover{rotate:0deg}
 }

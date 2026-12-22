@@ -6,7 +6,6 @@ import {
   appliquerPointFinal,
   controlerTexteHorsArticle,
   evaluerB17,
-  evaluerDerogationHumaine,
   lireCoupeCircuit,
   pointFinalActif,
   type LigneVerdictPointFinal,
@@ -235,7 +234,6 @@ describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont toléré
     expect(r.action).toBe("publier");
     if (r.action !== "publier") throw new Error("inattendu");
     expect(r.verdict.verdict).toBe("publiable");
-    expect(r.derogation).toBeUndefined();
     const ligne = dd.ecrireVerdict.mock.calls[0]![0] as unknown as Record<string, unknown>;
     expect(ligne.decidePar).toBeUndefined();
     expect(JSON.stringify(ligne.criteres)).toContain("pas encore branché");
@@ -302,15 +300,15 @@ describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont toléré
     if (r.action === "retenir") expect(r.code).toContain("B01");
   });
 
-  it("REFUS : un critère ÉCRIT mais non évalué (B05, B06, B13 source indisponible)", async () => {
-    // Sans enrichissement : B05, B06 et B13 sont écrits mais non évalués.
+  it("C50 : sources indisponibles (B05, B06, B13 non évalués) : noté, jamais bloquant", async () => {
+    // Sans enrichissement : B05, B06 et B13 sont écrits mais non évalués (panne de source, pas un défaut du texte).
     const r = await appliquerPointFinal(
       { ...humain, sortie: { ...sortie, ...PREUVE } },
       deps(),
       ON,
     );
-    expect(r.action).toBe("retenir");
-    if (r.action === "retenir") expect(r.code).toContain("B05");
+    expect(r.action).toBe("publier");
+    if (r.action === "publier") expect(r.notesForme?.join(" ")).toMatch(/B05/);
   });
 
   it("REFUS : verdict non enregistrable", async () => {
@@ -351,46 +349,6 @@ describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont toléré
       ON,
     );
     expect(r.action).toBe("reporter");
-  });
-
-  it("évaluerDerogationHumaine : refus unitaires (échec, écrit non évalué, REGLAGES, note)", () => {
-    const base = {
-      versionPorte: "v",
-      verdict: "bloque" as const,
-      note: 90,
-      criteres: [
-        { id: "B01", classe: "dur" as const, statut: "ok" as const, raison: null, preuves: [] },
-      ],
-      motifs: [{ id: "B02", classe: "dur" as const, statut: "non_evalue" as const, raison: "x" }],
-      criteresAbsents: ["B02"],
-      seuilsFiges: { seuilBloque: 60, seuilPublication: 80 } as never,
-    };
-    expect(evaluerDerogationHumaine(base, PREUVE).accordee).toBe(true);
-    expect(evaluerDerogationHumaine(base, {}).accordee).toBe(false);
-    const echec = { ...base, criteres: [{ ...base.criteres[0]!, statut: "echec" as const }] };
-    expect(evaluerDerogationHumaine(echec, PREUVE).accordee).toBe(false);
-    const ecritNonEvalue = {
-      ...base,
-      criteres: [{ ...base.criteres[0]!, id: "B05", statut: "non_evalue" as const }],
-      motifs: [
-        { id: "B05", classe: "derogeable" as const, statut: "non_evalue" as const, raison: "x" },
-      ],
-      criteresAbsents: [],
-    };
-    expect(evaluerDerogationHumaine(ecritNonEvalue, PREUVE).accordee).toBe(false);
-    const reglages = {
-      ...base,
-      criteres: [],
-      motifs: [
-        { id: "REGLAGES", classe: "dur" as const, statut: "non_evalue" as const, raison: "x" },
-      ],
-    };
-    expect(evaluerDerogationHumaine(reglages, PREUVE).accordee).toBe(false);
-    expect(evaluerDerogationHumaine({ ...base, note: 59 }, PREUVE).accordee).toBe(false);
-    expect(evaluerDerogationHumaine({ ...base, note: 60 }, PREUVE).accordee).toBe(true);
-    expect(evaluerDerogationHumaine({ ...base, verdict: "publiable" }, PREUVE).accordee).toBe(
-      false,
-    );
   });
 
   it("le worker transmet reviewedBy au point final", () => {

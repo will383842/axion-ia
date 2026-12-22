@@ -1,0 +1,23 @@
+// Plan du site dédié aux cas concrets (refonte 2027) : le hub et les cas PUBLIÉS, rien d'autre.
+// Un cas hors vague publiée n'y figure jamais. Clé « cas-concrets » éteinte, ou aucun cas publié : 404
+// (jamais un plan vide). Français seulement. Les vues filtrées (noindex) n'y sont pas.
+//
+// Ce plan est déclaré dans `sitemap-index.xml` (`CUSTOM_SITEMAPS`), sous la même condition : au moins une entrée.
+// Les pages de cas publiées entrent donc au plan du site par ce fichier, sans passer par `app/sitemap.ts` ni par
+// `src/lib/seo/fraicheur.ts` : leur date vient de leur vague (ou du contenu enrichi), pas des familles éditoriales.
+
+import { planCasConcrets, xmlPlan } from "@/lib/cas-concrets/plan";
+
+export const runtime = "nodejs";
+export const dynamic = "force-static";
+
+export function GET(): Response {
+  const entrees = planCasConcrets();
+  if (entrees.length === 0) return new Response("Not found", { status: 404 });
+  return new Response(xmlPlan(entrees), {
+    headers: {
+      "Content-Type": "application/xml; charset=utf-8",
+      "Cache-Control": "public, max-age=3600, s-maxage=86400",
+    },
+  });
+}

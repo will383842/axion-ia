@@ -18,8 +18,8 @@ export const CLE = "retrouvez" as PageRefonte;
 export const TITRE_META = "Retrouvez Axion-IA.com : fiches et réseaux · Axion-IA.com";
 export const DESCRIPTION_META =
   "Retrouvez Axion-IA.com : nos fiches dans les annuaires, nos réseaux sociaux et les outils d’IA avec lesquels nous travaillons, sous le nom Axion-IA.com.";
-export const DATE_MAJ_ISO = "2026-12-19";
-export const DATE_MAJ_LISIBLE = "19 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-22";
+export const DATE_MAJ_LISIBLE = "22 décembre 2026";
 
 export const FIL = [
   { nom: "Accueil", href: "/" },
@@ -28,8 +28,13 @@ export const FIL = [
 
 export const H1: TexteAccent = { accent: "Retrouvez", apres: " Axion-IA.com" };
 export const PASTILLE = "Annuaires\u00a0· réseaux\u00a0· outils d’IA";
+/** La seule ligne d'appui du premier écran. */
+export const APPUI = "Le même nom, la même adresse, partout où vous nous cherchez.";
+export const TITRE_EN_BREF = "En bref";
 export const EN_BREF =
-  "Axion-IA.com met l’IA au travail dans les entreprises, associations, collectivités et organisations, partout en France. Cette page réunit nos fiches dans les annuaires, nos réseaux et les outils d’IA avec lesquels nous travaillons.";
+  "Axion-IA.com transforme les entreprises, associations et collectivités, partout en France : marges, chiffre d’affaires, productivité. L’IA et les automatisations en sont les moyens. Cette page réunit nos fiches dans les annuaires, nos réseaux et les outils d’IA avec lesquels nous travaillons.";
+/** Étiquettes posées autour du dessin du premier écran (les quatre familles de la page). */
+export const ETIQUETTES_VISUEL = ["Annuaires", "Réseaux", "Parution", "Outils d’IA"] as const;
 export const BOUTON_HERO = "Voir où nous trouver";
 
 export const OU: {

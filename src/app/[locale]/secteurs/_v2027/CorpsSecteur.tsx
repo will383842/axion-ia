@@ -14,20 +14,17 @@ import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import {
   AppelNuit,
   BarreCollee,
-  BoutonPlein,
   BullesFaq,
   CarteTache,
-  Credits,
-  FilAriane,
   H2,
-  Micro,
   Prod,
   QuestionsReponses,
-  Vignette,
-  PhotoSecteur,
   urlSecteur,
 } from "./blocs";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
+
 import { Feuille } from "./commun";
+import { HerosSecteur } from "./HerosSecteur";
 import { SECTEURS_2027, TITRES_FICHE, type Secteur2027 } from "./contenu-2027";
 import { Fleche, Icone } from "./icones";
 import { jsonLdSecteur } from "./jsonld-2027";
@@ -64,56 +61,9 @@ export function CorpsSecteur2027({ slug }: { slug: string }) {
   return (
     <CadrePage2027 cle="secteur">
       <Feuille />
+      <FeuillePage2027 cle="secteur-fiche" />
       <div className="sc-pg">
-        <section className="band mocha sc-hero sombre" aria-labelledby="hero-heading">
-          <div className="in">
-            <div>
-              <FilAriane
-                items={[
-                  { href: "/fr", nom: "Accueil" },
-                  { href: "/fr/secteurs", nom: "Secteurs" },
-                  { nom: s.label },
-                ]}
-              />
-              <span className="sc-pastille">
-                <span className="pp">
-                  <Icone id={s.pic} />
-                </span>
-                Secteur · <T>{s.label}</T>
-              </span>
-              <h1 className="sc-h1 long" id="hero-heading">
-                <T>{s.h1}</T>
-              </h1>
-              <div className="sc-bref">
-                <p data-en-bref>
-                  <T>{enBrefSecteur(s)}</T>
-                </p>
-              </div>
-              <div className="sc-act">
-                <BoutonPlein depuis={`secteur-${s.slug}`} />
-                <a className="lien-fl" href="#taches">
-                  Voir les tâches ↓
-                </a>
-              </div>
-              <Micro />
-            </div>
-            <figure className="sc-ph">
-              <PhotoSecteur
-                slug={s.slug}
-                taille={1200}
-                sizes="(max-width:899px) 100vw, 560px"
-                alt={s.alt}
-                haute
-              />
-              <figcaption>
-                Photo d’illustration :{" "}
-                <a href={s.credit.url} rel="nofollow noopener" target="_blank">
-                  {s.credit.nom}, Unsplash
-                </a>
-              </figcaption>
-            </figure>
-          </div>
-        </section>
+        <HerosSecteur s={s} />
 
         <section className="band" id="taches" aria-labelledby="t-t">
           <div className="in">
@@ -262,7 +212,9 @@ export function CorpsSecteur2027({ slug }: { slug: string }) {
                 {autres.map((o) => (
                   <li key={o.slug}>
                     <Link href={urlSecteur(o.slug)} prefetch={false}>
-                      <Vignette slug={o.slug} />
+                      <span className="sf-vig" aria-hidden="true">
+                        <Icone id={o.pic} />
+                      </span>
                       <span>
                         <T>{o.label}</T>
                       </span>
@@ -276,7 +228,6 @@ export function CorpsSecteur2027({ slug }: { slug: string }) {
                 </Link>
               </p>
               <Prod />
-              <Credits secteurs={[s]} />
             </div>
           </div>
         </section>

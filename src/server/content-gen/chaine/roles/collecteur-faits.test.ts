@@ -272,3 +272,16 @@ describe("lignesContenuFait et chiffres vérifiés", () => {
     expect(raisons).toContain("enonce_hors_extrait");
   });
 });
+
+describe("collecterFaits : faits retirés par l'appel (C34)", () => {
+  it("un fait retiré pour URL non lue va dans ecartes avec le motif url_non_lue", async () => {
+    const appel: AppelModele = async () => ({
+      texte: JSON.stringify({ faits: [fait()] }),
+      coutUsd: 0.4,
+      sources: pages,
+      retiresUrlNonLue: [{ enonce: "Fait à URL inventée" }],
+    });
+    const r = await collecterFaits(entree, appel, new CompteurCout());
+    expect(r.ecartes).toContainEqual({ enonce: "Fait à URL inventée", raison: "url_non_lue" });
+  });
+});

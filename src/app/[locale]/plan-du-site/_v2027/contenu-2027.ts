@@ -108,6 +108,7 @@ export const RUBRIQUES: ReadonlyArray<Rubrique> = [
       { href: "/fr/glossaire", nom: "Glossaire" },
       { href: "/fr/comparaisons", nom: "Comparatifs" },
       { href: "/fr/observatoire-ia", nom: "Observatoire IA" },
+      { href: "/fr/galerie", nom: "Banque d’images" },
       { href: "/fr/ressources", nom: "Toutes les ressources" },
     ],
   },

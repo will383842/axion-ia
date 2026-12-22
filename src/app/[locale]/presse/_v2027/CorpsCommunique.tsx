@@ -16,7 +16,7 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { fmtDate } from "@/lib/intl";
-import { SITE_URL, buildWebPageJsonLd } from "@/lib/seo";
+import { SITE_URL, buildWebPageJsonLd, urlCarteParDefaut } from "@/lib/seo";
 import type { PressReleaseFull } from "@/server/press/queries";
 
 import {
@@ -67,7 +67,7 @@ export function jsonLdCommunique2027(release: PressReleaseFull, corps: string) {
     author: { "@id": `${SITE_URL}/#organization` },
     publisher: { "@id": `${SITE_URL}/#organization` },
     mainEntityOfPage: { "@id": `${url}#webpage` },
-    image: [`${SITE_URL}/api/og?title=${encodeURIComponent(release.title)}`],
+    image: [urlCarteParDefaut(chemin)],
   };
   return [page, article];
 }

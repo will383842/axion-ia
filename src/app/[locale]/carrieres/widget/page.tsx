@@ -23,6 +23,11 @@ import {
   type OffersWidgetVariant,
 } from "@/components/careers/OffersWidget";
 import { EmbedAutoResize } from "@/components/careers/EmbedAutoResize";
+import { pageNouvelle } from "@/lib/refonte/choix";
+import type { PageRefonte } from "@/lib/refonte/pages";
+
+/** Clé proposée, absente de `pages.ts` (réservé) : sans elle, la version 2027 ne se voit qu'en aperçu admin. Même valeur que dans `_v2027/cles.ts`. */
+const CLE_WIDGET = "carrieres-widget" as PageRefonte;
 
 export const revalidate = 3600;
 
@@ -55,6 +60,23 @@ export default async function WidgetEmbedPage({ params, searchParams }: WidgetPa
   const city = resolveWidgetCity(sp.city);
 
   const offers = await listPublishedJobOffers();
+
+  // Refonte 2027 : nouvelle présentation du widget derrière la clé « carrieres-widget ». Mêmes paramètres, mêmes
+  // offres, mêmes liens absolus ; la route reste `noindex, nofollow` et encadrable (CSP inchangée).
+  if (await pageNouvelle(CLE_WIDGET, locale)) {
+    const { CorpsWidgetOffres2027 } = await import("./_v2027/Corps");
+    return (
+      <CorpsWidgetOffres2027
+        offres={offers}
+        variante={variant}
+        nombre={count}
+        theme={theme}
+        ville={city}
+        baseUrl={SITE_URL}
+        apres={<EmbedAutoResize />}
+      />
+    );
+  }
 
   return (
     <div className="axion-offers-embed-shell p-2 sm:p-3">

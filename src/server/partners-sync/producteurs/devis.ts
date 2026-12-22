@@ -12,8 +12,8 @@
  * de l'état qui n'appellerait pas cette fonction.
  *
  * ── La charge est CALCULÉE ICI ────────────────────────────────────────────────────────────────
- * `payloadDevisSigne` résout, par ligne, le palier de commission depuis la grille du dépôt
- * (`commission.ts` IMPORTE `COMMERCIAL_COMMISSIONS`) : Partners reçoit le verdict, jamais la
+ * `payloadDevisSigne` résout, par ligne, la commission avec le moteur du réseau d'apporteurs
+ * (`commission.ts` l'IMPORTE, sans seconde formule) : Partners reçoit le verdict, jamais la
  * grille. Un palier introuvable part NUL, avec son motif (`a_qualifier`), jamais deviné.
  *
  * ── La vérification de sortie, et pourquoi elle est ici plutôt qu'au contrat ────────────────
@@ -109,6 +109,7 @@ const SELECTION_DEVIS = {
   acceptedAt: true,
   createdAt: true,
   updatedAt: true,
+  journeeIa: true,
   lignes: true,
 } as const;
 

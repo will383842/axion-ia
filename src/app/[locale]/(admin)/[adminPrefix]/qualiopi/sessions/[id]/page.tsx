@@ -102,7 +102,7 @@ import {
 } from "@/server/actions/qualiopi/satisfaction";
 import { prisma } from "@/lib/prisma";
 import { getQualiopiConfig } from "@/server/qualiopi/config/site-settings";
-import { mentionTva } from "@/server/qualiopi/legal/tva";
+import { mentionTva, regimeTvaDepuisConfig } from "@/server/qualiopi/legal/tva";
 import {
   PieceSignaturePanel,
   type SignatureApposeeVue,
@@ -547,7 +547,7 @@ export default async function SessionHubPage({ params, searchParams }: PageProps
 
   const moyensActif = estActifPour(interrupteurMoyens, trainingSession);
 
-  const mentionTvaSession = mentionTva(regimeTva);
+  const mentionTvaSession = mentionTva(regimeTvaDepuisConfig(regimeTva));
 
   // 🔴 DIVERGENCE PLAGE ↔ JOURNÉES, rendue visible en permanence.
   //

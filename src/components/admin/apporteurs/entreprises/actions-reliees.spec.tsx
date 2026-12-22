@@ -222,9 +222,9 @@ describe("EtendreALEntreprise", () => {
 });
 
 describe("PriseEnChargeSociete", () => {
-  it("« Prise en charge par Axion IA » puis « Oui, prendre en charge » : prendreEnChargeAction", async () => {
+  it("« Prise en charge par Axion-IA.com » puis « Oui, prendre en charge » : prendreEnChargeAction", async () => {
     render(<PriseEnChargeSociete />);
-    fireEvent.click(screen.getByRole("button", { name: "Prise en charge par Axion IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Prise en charge par Axion-IA.com" }));
     fireEvent.change(screen.getByLabelText(/^SIREN/), { target: { value: "123456789" } });
     fireEvent.click(screen.getByRole("button", { name: "Oui, prendre en charge" }));
     await waitFor(() => expect(h.prendreEnCharge).toHaveBeenCalledTimes(1));
@@ -258,7 +258,7 @@ describe("AnnulationRendezVous", () => {
     fireEvent.click(screen.getByRole("button", { name: "Annulé ou manqué par l'entreprise" }));
     await waitFor(() => expect(h.qualifier).toHaveBeenCalledTimes(1));
     expect(champs(h.qualifier)).toMatchObject({ id: "a1" });
-    fireEvent.click(screen.getByRole("button", { name: "Annulé par Axion IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Annulé par Axion-IA.com" }));
     await waitFor(() => expect(h.qualifier).toHaveBeenCalledTimes(2));
   });
 

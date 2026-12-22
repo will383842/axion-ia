@@ -34,7 +34,7 @@ export const CHEMIN_DEMANDE = "/audit/demande";
 export const HUB = {
   titreMeta: "Audit IA en entreprise : où gagner du temps",
   descriptionMeta:
-    "Audit IA en entreprise : nous repérons les tâches que l’IA peut prendre et les chiffrons en heures et en euros. Ciblé, stratégique ou ETI, sur devis.",
+    "Audit IA en entreprise : nous repérons les tâches que l’IA peut prendre et les chiffrons en heures et en euros. Ciblé, stratégique ou multi-sites, sur devis.",
   ogAlt:
     "Audit IA en entreprise : les tâches que l’IA peut prendre, chiffrées en heures et en euros.",
   h1: { avant: "Audit IA en entreprise : où ", accent: "gagner", apres: " du temps." },
@@ -97,7 +97,7 @@ export const HUB = {
       },
       {
         pill: "Toute l’organisation",
-        nom: "Audit ETI et grands groupes",
+        nom: "Audit multi-sites",
         texte: "Plusieurs sites, des règles communes.",
         href: "/fr/audit/strategique-eti",
         hauteur: 3,
@@ -221,7 +221,11 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
     descriptionMeta:
       "Un service perd des heures ? L’audit IA repère les tâches que l’IA peut prendre, les compare et chiffre le plan pour votre budget. Sur devis écrit.",
     ogAlt: "Audit IA d’un service : un plan chiffré en main, sur devis.",
-    h1: { avant: "Audit IA d’un service : un plan ", accent: "chiffré", apres: " en main." },
+    h1: {
+      avant: "Où gagner en ",
+      accent: "marge",
+      apres: " ? L’audit IA d’un service le chiffre.",
+    },
     appui: "Un service passé au crible, un plan chiffré à la clé.",
     pastilles: ["Un service", "Sur site ou à distance", "Sur devis"],
     enBref:
@@ -324,9 +328,9 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
       "Plusieurs services pourraient gagner du temps avec l’IA : par où commencer ? Nous les auditons et chiffrons un plan d’action pour votre direction. Sur devis.",
     ogAlt: "Audit stratégique IA : un plan chiffré pour la direction, sur devis.",
     h1: {
-      avant: "Audit stratégique IA : un plan ",
-      accent: "chiffré",
-      apres: " pour la direction.",
+      avant: "Décidez où investir, ",
+      accent: "chiffres en main",
+      apres: " : l’audit stratégique IA.",
     },
     appui: "Plusieurs services regardés ensemble, une feuille de route commune.",
     pastilles: ["Plusieurs services", "Sur site ou à distance", "Sur devis"],
@@ -407,32 +411,32 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
     glossaire: "strategique-eti",
     formats: [
       {
-        nom: "ETI · 1-2 BU · 1-2 sites",
+        nom: "Un ou deux sites, une ou deux activités",
         libelle: "Écrire un message",
         objet: "audit-strategique-eti-base",
       },
       {
-        nom: "Multi-BU · multinational",
+        nom: "Plusieurs activités, plusieurs sites",
         libelle: "Demander un cadrage",
         objet: "audit-strategique-eti-bespoke",
       },
     ],
     chemin: "/audit/strategique-eti",
     hrefDemande: "/fr/audit/demande?objet=audit-strategique-eti",
-    nomCourt: "Audit ETI et grands groupes",
-    titreMeta: "Audit IA ETI et grand groupe : plan et règles · Axion-IA.com",
+    nomCourt: "Audit multi-sites",
+    titreMeta: "Audit IA multi-sites : plan et règles communes · Axion-IA.com",
     descriptionMeta:
       "Plusieurs métiers, plusieurs sites : où lancer l’IA ? Un audit chiffré par activité, un plan d’investissement et une charte d’usage. Sur devis écrit.",
-    ogAlt: "Audit IA pour ETI et grands groupes : décider avec un plan chiffré, sur devis.",
+    ogAlt: "Audit IA multi-sites : décider avec un plan chiffré, sur devis.",
     h1: {
-      avant: "Audit IA ETI et grands groupes : décider avec un plan ",
-      accent: "chiffré",
-      apres: ".",
+      avant: "Un même ",
+      accent: "cap",
+      apres: " pour tous vos sites : l’audit IA multi-sites.",
     },
     appui: "Plusieurs métiers, plusieurs sites : un cadre commun pour arbitrer.",
     pastilles: ["Plusieurs sites", "Sur site ou à distance", "Sur devis"],
     enBref:
-      "L’audit IA pour ETI et grands groupes aide votre direction à arbitrer : où engager l’IA, dans quel ordre, avec quel budget. Cartographie par activité, dossier par opportunité, plan d’investissement et charte d’usage. Sur devis.",
+      "L’audit IA multi-sites aide votre direction à arbitrer : où engager l’IA, dans quel ordre, avec quel budget. Cartographie par activité, dossier par opportunité, plan d’investissement et charte d’usage. Sur devis.",
     choix: {
       titre: { avant: "Plusieurs sites, une ", accent: "gouvernance" },
       elements: [
@@ -473,10 +477,10 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
         "Plan d’investissement et restitution",
       ],
     },
-    faqTitre: { avant: "Questions sur l’audit ", accent: "ETI" },
+    faqTitre: { avant: "Questions sur l’audit ", accent: "multi-sites" },
     faq: [
       {
-        q: "À qui s’adresse l’audit pour ETI et grands groupes ?",
+        q: "À qui s’adresse l’audit multi-sites ?",
         r: "Aux organisations qui comptent plusieurs métiers ou plusieurs sites et dont la direction doit arbitrer : où engager l’IA, dans quel ordre, avec quel budget. Il se distingue de l’audit stratégique par la comparaison entre activités et par la gouvernance proposée.",
       },
       {
@@ -495,7 +499,7 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
     pourQui: [
       {
         terme: "Organisations concernées",
-        def: "Entreprises de taille intermédiaire et grands groupes, plusieurs métiers, plusieurs sites, une direction qui doit arbitrer.",
+        def: "Entreprises, groupements, fédérations, associations et collectivités qui comptent plusieurs métiers ou plusieurs sites, avec une direction qui doit arbitrer.",
       },
       {
         terme: "Ce que la direction y gagne",
@@ -503,9 +507,9 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
       },
     ],
     fin: { avant: "Un plan pour ", accent: "décider", apres: ", chiffres en main\u202f?" },
-    serviceType: "Audit IA pour ETI et grands groupes",
+    serviceType: "Audit IA multi-sites",
     serviceDescription:
-      "Audit IA pour entreprises de taille intermédiaire et grands groupes, sur site ou à distance, partout en France : cartographie par activité, dossier par opportunité, plan d’investissement et charte d’usage. Sur devis écrit.",
+      "Audit IA pour les organisations à plusieurs métiers ou plusieurs sites (entreprises, groupements, associations, collectivités), sur site ou à distance, partout en France : cartographie par activité, dossier par opportunité, plan d’investissement et charte d’usage. Sur devis écrit.",
   },
 };
 

@@ -507,16 +507,12 @@ export function CorpsGuideIa2027() {
                 </Link>
               </article>
             </div>
-            <p style={{ marginTop: "var(--s-5)" }}>
+            {/* Liens alignés à gauche, sur une ligne ou empilés (`.g-liens`) : la marge en ligne décalait le second au téléphone. */}
+            <p className="g-liens">
               {SUITE.liens.map((l, i) => (
                 <Fragment key={l.href}>
                   {i > 0 ? " " : null}
-                  <Link
-                    className="lien-fl"
-                    style={i > 0 ? { marginLeft: 20 } : undefined}
-                    href={`/fr${l.href}`}
-                    prefetch={false}
-                  >
+                  <Link className="lien-fl" href={`/fr${l.href}`} prefetch={false}>
                     {l.libelle} <Icone nom="fleche" />
                   </Link>
                 </Fragment>

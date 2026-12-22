@@ -1151,6 +1151,13 @@ const nextConfig: NextConfig = {
         source: "/image-bank/:id/:fichier([^/]+\\.(?:webp|avif|jpg|jpeg|png))",
         headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
       },
+      // Images publiques du site (`public/images/…`, sous licence CC BY) : un site tiers doit pouvoir
+      // les afficher. Seuls les fichiers image (extension) sont concernés, comme `/image-bank/…`.
+      // PAS de `Cache-Control` ici.
+      {
+        source: "/images/:path*/:fichier([^/]+\\.(?:webp|avif|png|jpg|jpeg|svg))",
+        headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
+      },
       // Films des pages d'atterrissage (`public/videos/`, ex. VSL apporteurs) : nom de
       // fichier VERSIONNÉ (`…-v1.mp4`), donc cache long et immuable (1 an). Un film refait
       // prend un nouveau nom. Sans cette règle, Cloudflare revalide chaque lecture.

@@ -11,6 +11,8 @@ import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 
+import { SceneUsage, type NomSceneUsage } from "@/components/pages-2027/usage/ScenesUsage";
+
 import { Ico, Sprite, type NomIcone } from "./icones";
 
 const LOGO = "/images/axion-ia-logo-vectoriel-couleur.svg";
@@ -79,14 +81,18 @@ function Pied({ complet }: { complet: boolean }) {
 export function ChassisJeton({
   children,
   etiquette = "privee",
+  scene,
 }: {
   children: ReactNode;
   etiquette?: "privee" | "stagiaire";
+  /** Illustration propre à la page : à droite à l'ordinateur, en vignette au-dessus au téléphone. */
+  scene?: NomSceneUsage;
 }) {
   return (
     <CadrePage2027 cle="portail">
       <FeuillePage2027 cle="espaces-connectes" />
       <FeuillePage2027 cle="portail" />
+      <FeuillePage2027 cle="pages-usage" />
       <div className="esp">
         <Sprite />
         <div className="sh sh-jeton">
@@ -106,9 +112,20 @@ export function ChassisJeton({
               )}
             </div>
           </header>
-          <div className="mn" id="contenu" tabIndex={-1}>
-            {children}
-          </div>
+          {scene ? (
+            <div className="us-duo">
+              <div className="mn" id="contenu" tabIndex={-1}>
+                {children}
+              </div>
+              <div className="us-vis">
+                <SceneUsage nom={scene} />
+              </div>
+            </div>
+          ) : (
+            <div className="mn" id="contenu" tabIndex={-1}>
+              {children}
+            </div>
+          )}
           <Pied complet={false} />
         </div>
       </div>
@@ -159,6 +176,7 @@ export function ChassisStagiaire({
     <CadrePage2027 cle="portail">
       <FeuillePage2027 cle="espaces-connectes" />
       <FeuillePage2027 cle="portail" />
+      <FeuillePage2027 cle="pages-usage" />
       <div className="esp">
         <Sprite />
         <div className="sh sh-stag">
@@ -213,11 +231,28 @@ export function EnTete({
   surt,
   titre,
   phrase,
+  scene,
 }: {
   surt?: string;
   titre: TexteAccent;
   phrase?: ReactNode;
+  /** Bandeau de tête illustré (espace stagiaire) : le titre à gauche, la scène de la page à droite. */
+  scene?: NomSceneUsage;
 }) {
+  if (scene) {
+    return (
+      <header className="pt us-tete">
+        <div className="us-tete-tx">
+          {surt ? <p className="surt">{surt}</p> : null}
+          <h1>
+            <Accent texte={titre} />
+          </h1>
+          {phrase ? <p>{phrase}</p> : null}
+        </div>
+        <SceneUsage nom={scene} classe="us-scene us-scene--tete" />
+      </header>
+    );
+  }
   return (
     <>
       {surt ? <p className="surt">{surt}</p> : null}

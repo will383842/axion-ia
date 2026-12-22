@@ -344,6 +344,9 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     imageId: image.id,
     lang: locale,
     module: image.module,
+    slug: tr.slug,
+    keywordsPrimary: image.keywordsPrimary,
+    keywordsSecondary: image.keywordsSecondary,
     limit: 10,
   });
   // Grenoble n'est jamais montrée sur la fiche d'une autre ville.
