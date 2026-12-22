@@ -54,8 +54,8 @@ function ports(porte: PortsChaine["appelerPorte"]) {
     role: string;
     code: string;
     tentative: number;
-    critere?: string;
-    preuve?: string;
+    critere?: string | undefined;
+    preuve?: string | undefined;
   }> = [];
   const deposes: unknown[] = [];
   const p: PortsChaine = {
@@ -233,7 +233,7 @@ describe("C48 : plafond de réécritures, meilleur jet et refus motivés", () =>
     vi.mocked(reecrireSections).mockResolvedValue(avecProblemes([]));
     vi.mocked(verifierFaits).mockResolvedValue(verif([formeV]));
     const { p, deposes } = ports(async () => porteOk);
-    p.enregistrerRefus = async () => {
+    (p as { enregistrerRefus: unknown }).enregistrerRefus = async () => {
       throw new Error("base indisponible");
     };
     const r = await lancerContenu(besoin, p);
@@ -274,7 +274,7 @@ describe("C48 : plafond de réécritures, meilleur jet et refus motivés", () =>
     vi.mocked(reecrireSections).mockResolvedValue(avecProblemes([]));
     vi.mocked(verifierFaits).mockResolvedValue(verif([formeV]));
     const { p, deposes } = ports(async () => porteOk);
-    p.enregistrerRefus = async () => {
+    (p as { enregistrerRefus: unknown }).enregistrerRefus = async () => {
       const e = new Error("job annulé");
       e.name = "JobAnnuleError";
       throw e;
