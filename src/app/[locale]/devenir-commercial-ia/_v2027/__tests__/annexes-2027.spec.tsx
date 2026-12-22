@@ -27,6 +27,7 @@ import { ANNEXES, CLE_ANNEXES, type Annexe } from "../annexes-2027";
 import { TITRE_META } from "../contenu-2027";
 import { metaAnnexeApporteurs2027 } from "../meta-2027";
 import { PageAnnexeApporteurs2027 } from "../PageAnnexe";
+import { TunnelFacebookShell } from "@/components/recrutement/TunnelFacebookShell";
 
 const APP = resolve(__dirname, "../../..");
 const ROUTES: Record<Annexe, string> = {
@@ -34,8 +35,16 @@ const ROUTES: Record<Annexe, string> = {
   independant: "apporteur-affaires-independant-formation-ia-entreprise/page.tsx",
 };
 const NOMS = Object.keys(ANNEXES) as Annexe[];
+// Comme les routes : la coquille du tunnel est passée par la page Facebook seulement.
 const rendu = (annexe: Annexe) =>
-  renderToStaticMarkup(PageAnnexeApporteurs2027({ locale: "fr", annexe, Mesure }));
+  renderToStaticMarkup(
+    PageAnnexeApporteurs2027({
+      locale: "fr",
+      annexe,
+      Mesure,
+      ...(ANNEXES[annexe].tunnel ? { Coquille: TunnelFacebookShell } : {}),
+    }),
+  );
 const texteDe = (html: string) =>
   html
     .replace(/<style[\s\S]*?<\/style>/g, " ")
@@ -61,7 +70,9 @@ describe("interrupteur", () => {
     expect(src).toContain('await import("../devenir-commercial-ia/_v2027/PageAnnexe")');
     expect(src).toContain('await import("../devenir-commercial-ia/_v2027/meta-2027")');
     expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
-    expect(src).toContain(`annexe: "${a}", Mesure: LandingViewTracker`);
+    const appel = src.match(/PageAnnexeApporteurs2027\(\{([\s\S]*?)\}\)/)![1]!.replace(/\s+/g, " ");
+    expect(appel).toContain(`annexe: "${a}", Mesure: LandingViewTracker`);
+    expect(appel.includes("Coquille: TunnelFacebookShell")).toBe(a === "facebook");
     expect(src).toMatch(a === "facebook" ? /FacebookLandingPage\(\{ params \}\)/ : /<ShellLanding/);
     expect(src).toContain("export const revalidate = 3600");
   });
@@ -113,6 +124,55 @@ describe.each(NOMS)("rendu de l'annexe %s", (a) => {
     expect(trouverInterdits(t)).toEqual([]);
     expect(t).not.toMatch(/Qualiopi|certifi|Aucun gain|AXION IA SAS|récente/i);
     expect(t).not.toMatch(/Axion-IA(?!\.com)/);
+  });
+});
+
+describe("poids des lots JavaScript publics (Gate B, somme des page chunks publics)", () => {
+  // Un `import()` à la demande n'isole pas les modules client : tout ce que `PageAnnexe` atteint entre dans les deux
+  // routes. `next/script` (par `JsonLd`, `Faq`, `FilAriane`) et le lien next-intl (par la coquille du tunnel) n'étaient
+  // pas atteints par l'ancienne page « indépendant » : les importer faisait redécouper les lots partagés par webpack
+  // (314,42 kB mesurés contre 298,46 kB sur `main`, plafond 304 kB).
+  const importsDe = (f: string) =>
+    [
+      ...sansCommentaires(readFileSync(resolve(__dirname, "..", f), "utf8")).matchAll(
+        /from\s*["']([^"']+)["']/g,
+      ),
+    ].map((m) => m[1]!);
+
+  it.each(["PageAnnexe.tsx", "CorpsCommun.tsx"])(
+    "%s n'importe ni données structurées ni coquille",
+    (f) => {
+      const imports = importsDe(f);
+      expect(imports.length).toBeGreaterThan(3);
+      for (const i of imports) {
+        expect(i).not.toMatch(
+          /JsonLd|jsonld|socle\/Faq$|FilAriane|next\/script|TunnelFacebookShell/,
+        );
+        expect(i).not.toMatch(/^\.\/Corps$/);
+      }
+    },
+  );
+
+  it("la liste de FAQ du socle n'atteint aucun module", () => {
+    const src = readFileSync(
+      resolve(APP, "../../components/pages-2027/socle/FaqListe.tsx"),
+      "utf8",
+    );
+    expect(sansCommentaires(src)).not.toMatch(/\bimport\b/);
+  });
+
+  it("une annexe à coquille sans coquille (ou l'inverse) est refusée", () => {
+    expect(() => PageAnnexeApporteurs2027({ locale: "fr", annexe: "facebook", Mesure })).toThrow(
+      /manquante/,
+    );
+    expect(() =>
+      PageAnnexeApporteurs2027({
+        locale: "fr",
+        annexe: "independant",
+        Mesure,
+        Coquille: TunnelFacebookShell,
+      }),
+    ).toThrow(/en trop/);
   });
 });
 

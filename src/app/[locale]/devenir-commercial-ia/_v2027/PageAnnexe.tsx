@@ -7,40 +7,53 @@
  * `Mesure` est le composant client `LandingViewTracker`, PASSÉ par la route : il n'est pas importé ici, pour que ce
  * dossier `_v2027` (partagé avec `/devenir-commercial-ia`, qui ne mesure pas la vue) n'atteigne aucun module client
  * que l'ancienne page de sa route n'atteint pas déjà (`tests/unit/refonte/pages-socle.spec.tsx`).
+ *
+ * Même règle pour `Coquille` (`TunnelFacebookShell`, passée par la route Facebook seulement) et pour le corps
+ * (`CorpsCommun.tsx`, sans `JsonLd`) : un `import()` à la demande dans la route n'isole PAS les modules client, ils
+ * entrent tous dans la route. Importer ici la coquille (lien next-intl) ou `Corps.tsx` (`next/script`) ajoutait ces
+ * deux modules aux routes annexes, et webpack redécoupait les lots partagés des pages publiques : somme des
+ * `page-*.js` publics à 314,42 kB contre 298,46 kB sur `main` (même build, 22/12/2026).
  */
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
-import { TunnelFacebookShell } from "@/components/recrutement/TunnelFacebookShell";
 import { routing, type Locale } from "@/i18n/routing";
 
 import { ANNEXES, type Annexe } from "./annexes-2027";
-import { CorpsLandingApporteurs2027 } from "./Corps";
+import { CorpsCommunApporteurs2027 } from "./CorpsCommun";
 
 export function PageAnnexeApporteurs2027({
   locale,
   annexe,
   Mesure,
+  Coquille,
 }: {
   locale: string;
   annexe: Annexe;
   Mesure: ComponentType<{ landing: string }>;
+  /** Coquille du tunnel : exigée si l'annexe a `tunnel: true` (la page Facebook), absente sinon. */
+  Coquille?: ComponentType<{ sousTitre: string; avecMenuDuSite: boolean; children: ReactNode }>;
 }) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale as Locale);
   const { landing, depuis, tunnel } = ANNEXES[annexe];
+  if (tunnel !== Boolean(Coquille)) {
+    throw new Error(
+      `Annexe « ${annexe} » : coquille de tunnel ${tunnel ? "manquante" : "en trop"}.`,
+    );
+  }
   const corps = (
     <>
-      <CorpsLandingApporteurs2027 annexe={{ depuis }} />
+      <CorpsCommunApporteurs2027 depuis={depuis} />
       <Mesure landing={landing} />
     </>
   );
-  return tunnel ? (
-    <TunnelFacebookShell sousTitre="Apporteurs d'affaires" avecMenuDuSite>
+  return Coquille ? (
+    <Coquille sousTitre="Apporteurs d'affaires" avecMenuDuSite>
       {corps}
-    </TunnelFacebookShell>
+    </Coquille>
   ) : (
     corps
   );
