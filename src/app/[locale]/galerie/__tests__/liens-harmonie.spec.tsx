@@ -21,6 +21,7 @@ import { ImagesGalerieService } from "@/components/galerie/ImagesGalerieService"
 import { choisirFichesService, type CandidatService } from "@/server/image-bank/liens-croises";
 import { plafonnerDescriptionMeta } from "@/server/image-bank/utils/description-meta";
 import { cleanImageTitle } from "@/server/image-bank/utils/title";
+import { TEXTES_PHOTOS_FONDATEUR } from "@/content/galerie/textes-photos-fondateur";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 
 const racine = join(__dirname, "../../../../..");
@@ -78,6 +79,7 @@ describe("lot 7 — images de la galerie sur les pages de service", () => {
   it("rend des images différées, avec largeur et hauteur, sans JavaScript client", async () => {
     const html = renderToStaticMarkup(
       await ImagesGalerieService({
+        titre: { avant: "L’audit IA ", accent: "en images" },
         fiches: [{ slug: "a", alt: "Alt a", src: "/images/a.webp", width: 1200, height: 630 }],
       }),
     );
@@ -85,6 +87,7 @@ describe("lot 7 — images de la galerie sur les pages de service", () => {
     expect(html).toMatch(/loading="lazy"/);
     expect(html).toMatch(/width="\d+"/);
     expect(html).toMatch(/height="\d+"/);
+    expect(html).toContain('style="--r:1.9048"');
     const src = readFileSync(
       join(racine, "src/components/galerie/ImagesGalerieService.tsx"),
       "utf8",
@@ -93,7 +96,7 @@ describe("lot 7 — images de la galerie sur les pages de service", () => {
   });
 
   it("ne rend rien sans fiche", async () => {
-    expect(await ImagesGalerieService({ fiches: [] })).toBeNull();
+    expect(await ImagesGalerieService({ fiches: [], titre: "Titre" })).toBeNull();
   });
 
   it.each([
@@ -107,6 +110,28 @@ describe("lot 7 — images de la galerie sur les pages de service", () => {
     const mod = (await import(`@/app/[locale]/${chemin}`)) as Record<string, () => Promise<never>>;
     const html = renderToStaticMarkup(await mod[nom]!());
     expect(html).toContain('href="/fr/galerie/image-de-service"');
+    // Défaut I1 : une vraie section du socle, titrée, avec sa feuille, et l'appel final reste en dernier.
+    const debut = html.indexOf(
+      '<section id="en-images" aria-labelledby="t-en-images" class="p27-sec',
+    );
+    expect(debut).toBeGreaterThan(-1);
+    const bloc = html.slice(debut, html.indexOf("</section>", debut));
+    expect(bloc).toMatch(
+      /<h2 id="t-en-images"[^>]*>[^<]{3,30}<em class="p27-acc">en images<\/em><\/h2>/,
+    );
+    expect(bloc).toContain('href="/fr/galerie/image-de-service"');
+    expect(html).toContain('data-feuille="/refonte/pages/images-service.css"');
+    expect(html.match(/id="en-images"/g)).toHaveLength(1);
+    expect(html.indexOf('id="appel-final"')).toBeGreaterThan(debut);
+  });
+
+  it("la feuille du bloc réserve la place de chaque image et reste sous .p27", () => {
+    const css = readFileSync(join(racine, "public/refonte/pages/images-service.css"), "utf8");
+    expect(css).toMatch(/aspect-ratio: var\(--r\)/);
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
+    const regles = css.replace(/\/\*[\s\S]*?\*\//g, "").match(/^\s*[.a-z][^{};]*\{/gim) ?? [];
+    expect(regles.length).toBeGreaterThan(5);
+    expect(regles.filter((r) => !r.trim().startsWith(".p27 "))).toEqual([]);
   });
 
   it("une base absente donne un bloc vide, sans erreur", async () => {
@@ -130,6 +155,31 @@ describe("lot 8 — titres", () => {
     expect(cleanImageTitle("Trier ses e-mails — Axion-IA.com")).toBe("Trier ses e-mails");
     expect(cleanImageTitle("Trier ses e-mails | Axion-IA")).toBe("Trier ses e-mails");
     expect(cleanImageTitle("Trier ses e-mails · Axion-IA.com")).toBe("Trier ses e-mails");
+  });
+
+  it("garde la marque des titres du fondateur, écrite en entier et sans coupe", () => {
+    const titres = Object.values(TEXTES_PHOTOS_FONDATEUR).map((t) => t.metaTitle);
+    expect(titres).toHaveLength(14);
+    // Les 14 titres tels que réécrits par la PR des anciennes fiches (PR 4538), si elle les fait évoluer.
+    const reecrits = [
+      "Williams Jullin, atelier de céramique · Axion-IA.com",
+      "Journée IA en santé, avec Williams Jullin · Axion-IA.com",
+      "Williams Jullin, entretien en milieu de santé · Axion-IA.com",
+    ];
+    for (const t of [...titres, ...reecrits]) {
+      expect(t).toMatch(/ · Axion-IA\.com$/);
+      expect(cleanImageTitle(t)).toBe(t);
+    }
+  });
+
+  it("chez le fondateur aussi, un reste de gabarit ou un titre trop long perd la marque", () => {
+    expect(cleanImageTitle("Williams Jullin en atelier | Axion-IA")).toBe(
+      "Williams Jullin en atelier",
+    );
+    expect(cleanImageTitle("Williams Jullin en atelier | Axio")).toBe("Williams Jullin en atelier");
+    expect(
+      cleanImageTitle("Williams Jullin en réunion de travail avec une équipe · Axion-IA.com"),
+    ).toBe("Williams Jullin en réunion de travail avec une équipe");
   });
 
   it("garde la marque d'un logo", () => {

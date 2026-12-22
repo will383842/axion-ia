@@ -656,6 +656,11 @@ export async function CorpsAuditHub2027() {
           <Maj />
         </div>
       </section>
+      <ImagesGalerieService
+        fiches={fichesGalerie}
+        titre={{ avant: "L’audit IA ", accent: "en images" }}
+        fond="sable"
+      />
       <Nuit
         titre={
           <>
@@ -665,7 +670,6 @@ export async function CorpsAuditHub2027() {
         liens={HUB.fin.liens}
         depuis="audit-fin"
       />
-      <ImagesGalerieService fiches={fichesGalerie} />
       <JsonLd graphe={[...jsonLdAuditHub2027()]} />
     </CadrePage2027>
   );

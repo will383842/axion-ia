@@ -283,6 +283,11 @@ export async function CorpsFormations2027() {
         </p>
       </Section>
 
+      <ImagesGalerieService
+        fiches={fichesGalerie}
+        titre={{ avant: "Les formations IA ", accent: "en images" }}
+        fond="sable"
+      />
       <BandeauNuit titre={HUB_SECTIONS.fin} appui={APPUI_FIN} classe="fm-nuit">
         <BoutonAppel depuis="formations-fin" classe="btn-p clair p27-btn" fleche={<Fleche />} />
         <Link href="/fr/contact" prefetch={false}>
@@ -300,7 +305,6 @@ export async function CorpsFormations2027() {
           </Link>
         </nav>
       </BandeauNuit>
-      <ImagesGalerieService fiches={fichesGalerie} />
       <JsonLd graphe={grapheHub2027()} />
     </CadrePage2027>
   );
