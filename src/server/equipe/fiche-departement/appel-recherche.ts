@@ -13,8 +13,8 @@
 //    jamais un nom de personne, un e-mail ou un identifiant ;
 //  - les pages lues sont conservées sur TOUTES les reprises (`pause_turn`, 3 au plus), délai total 240 s ;
 //  - le budget de recherches et de lectures vaut pour l'appel ENTIER, reprises comprises (un outil épuisé n'est
-//    plus proposé) ; avant chaque reprise, coût déjà atteint + PIRE coût du tour suivant doit tenir sous le
-//    plafond par appel (`pireCoutTour`) ;
+//    plus proposé) ; avant CHAQUE tour (le premier compris), coût déjà atteint + borne cumulative du tour doit tenir sous le
+//    plafond par appel (`pireCoutTour`) ; sinon aucune demande ne part ;
 //  - dépense : `facturable` vaut vrai dès qu'une demande est partie et n'a pas été refusée par l'API (4xx).
 //    Seul un refus 4xx, ou rien d'envoyé, permet de libérer la réservation ; une demande coupée (délai, erreur
 //    inconnue, 5xx) laisse la réservation AU MAXIMUM (`coupure` = vrai : ne pas solder).
@@ -48,17 +48,36 @@ const URL_API = "https://api.anthropic.com/v1/messages";
 const VERSION_API = "2023-06-01";
 
 /**
- * Pire coût (USD) du prochain tour : la suite renvoyée en entrée (entrée et sortie du dernier tour) + toutes les
- * lectures restantes à `JETONS_PAR_LECTURE`, la sortie maximale, et toutes les recherches restantes payées.
+ * Jetons qu'ajoute une recherche à la conversation (les résultats de `web_search` n'ont pas de limite propre :
+ * constante prudente, volontairement haute).
+ */
+export const JETONS_PAR_RECHERCHE = 20_000;
+/** Jetons ajoutés par un outil serveur, quel qu'il soit : le plus grand des deux. */
+export const JETONS_PAR_OUTIL = Math.max(JETONS_PAR_LECTURE, JETONS_PAR_RECHERCHE);
+/** Entrée d'un tour qui n'a encore rien reçu : consigne, structure de sortie, outils, message. */
+export const JETONS_ENTREE_DEPART = 4_000;
+
+/**
+ * Borne HAUTE du coût (USD) du prochain tour, cumulative. Dans une même réponse l'API enchaîne les outils
+ * serveur et refacture à chaque passage tout le contexte accumulé : avec N = lectures + recherches restantes,
+ * l'entrée facturée est au plus la somme, pour k = 0..N, de (entrée de départ + k × `JETONS_PAR_OUTIL`).
+ * L'entrée de départ est celle du dernier tour (entrée + sortie), plus, en reprise, le dernier résultat d'outil
+ * qui suit la dernière génération ; au premier tour, `JETONS_ENTREE_DEPART`. La sortie est au plus `MAX_TOKENS`
+ * et toutes les recherches restantes sont payées.
  */
 export function pireCoutTour(
   cout: (u: UsageCumule) => number,
   dernier: { jetonsEntree: number; jetonsSortie: number },
   restant: { recherches: number; lectures: number },
+  enReprise: boolean = false,
 ): number {
+  const n = restant.recherches + restant.lectures;
+  const depart =
+    Math.max(JETONS_ENTREE_DEPART, dernier.jetonsEntree + dernier.jetonsSortie) +
+    (enReprise ? JETONS_PAR_OUTIL : 0);
+  const entree = (n + 1) * depart + JETONS_PAR_OUTIL * ((n * (n + 1)) / 2);
   return cout({
-    jetonsEntree:
-      dernier.jetonsEntree + dernier.jetonsSortie + restant.lectures * JETONS_PAR_LECTURE,
+    jetonsEntree: entree,
     jetonsSortie: MAX_TOKENS,
     recherches: restant.recherches,
     lectures: 0,
@@ -530,7 +549,7 @@ export async function rechercherFicheDepartement(
       lectures: Math.max(0, MAX_LECTURES - usage.lectures),
     };
     // Borne du tour qui part : coût déjà atteint + pire coût de ce tour.
-    const coutAuMoins = cout(usage) + pireCoutTour(cout, dernier, restantOutils);
+    const coutAuMoins = cout(usage) + pireCoutTour(cout, dernier, restantOutils, suite.length > 0);
     // Le plafond par appel est comparé AVANT chaque tour, le premier compris : si la borne ne tient pas, aucune
     // demande ne part (rien d'envoyé = non facturable au tour 0 ; sinon le cumul déjà payé reste facturable).
     if (!(p.plafondParAppelUsd > 0) || coutAuMoins > p.plafondParAppelUsd) {

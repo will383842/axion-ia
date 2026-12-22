@@ -9,7 +9,11 @@ import {
   construireMessage,
   pagesDeLaReponse,
   pireCoutTour,
-  JETONS_PAR_LECTURE,
+  JETONS_ENTREE_DEPART,
+  JETONS_PAR_OUTIL,
+  JETONS_PAR_RECHERCHE,
+  MAX_RECHERCHES,
+  MAX_LECTURES,
   MAX_TOKENS,
   urlsDepart,
   rechercherFicheDepartement,
@@ -389,44 +393,99 @@ describe("plafond par appel avant chaque reprise (point 3)", () => {
   });
 });
 
-describe("plafond par appel : borne sur le pire coût du tour suivant", () => {
+describe("plafond par appel : borne cumulative du tour", () => {
   // Coût fictif lisible : 1 USD par million de jetons d'entrée, 1 par million de sortie, 0,01 par recherche.
   const cout = (u: UsageCumule) =>
     u.jetonsEntree / 1e6 + u.jetonsSortie / 1e6 + u.recherches * 0.01;
-  it("pireCoutTour : suite + lectures restantes + sortie maximale + recherches restantes", () => {
+  it("constantes : une recherche ajoute 20 000 jetons, un outil au plus le plus grand des deux", () => {
+    expect(JETONS_PAR_RECHERCHE).toBe(20_000);
+    expect(JETONS_PAR_OUTIL).toBe(20_000);
+    expect(JETONS_ENTREE_DEPART).toBe(4_000);
+  });
+  it("pireCoutTour : valeur calculée à la main (N = 5, départ 10 500)", () => {
+    // N = 2 recherches + 3 lectures = 5. Entrée = 6 × 10 500 + 20 000 × (5×6/2) = 63 000 + 300 000 = 363 000.
+    // Coût = 0,363 + sortie 4 000 → 0,004 + 2 recherches → 0,02 = 0,387.
     const p = pireCoutTour(
       cout,
       { jetonsEntree: 10_000, jetonsSortie: 500 },
       { recherches: 2, lectures: 3 },
     );
-    expect(p).toBeCloseTo((10_500 + 3 * JETONS_PAR_LECTURE + MAX_TOKENS) / 1e6 + 0.02, 9);
+    expect(p).toBeCloseTo(0.387, 9);
   });
-  it("coût atteint sous le plafond mais pire tour au-dessus : pas de reprise (arrêt propre)", async () => {
+  it("pireCoutTour : en reprise, le dernier résultat d'outil est compté dans le départ", () => {
+    // Départ = 10 500 + 20 000 = 30 500 : entrée = 6 × 30 500 + 300 000 = 483 000 → 0,483 + 0,004 + 0,02.
+    const p = pireCoutTour(
+      cout,
+      { jetonsEntree: 10_000, jetonsSortie: 500 },
+      { recherches: 2, lectures: 3 },
+      true,
+    );
+    expect(p).toBeCloseTo(0.507, 9);
+  });
+  it("pireCoutTour : premier tour, départ fixe et budget complet (N = 12)", () => {
+    // Entrée = 13 × 4 000 + 20 000 × 78 = 52 000 + 1 560 000 = 1 612 000 → 1,612 + 0,004 + 0,06 = 1,676.
+    expect(
+      pireCoutTour(
+        cout,
+        { jetonsEntree: 0, jetonsSortie: 0 },
+        { recherches: MAX_RECHERCHES, lectures: MAX_LECTURES },
+      ),
+    ).toBeCloseTo(1.676, 9);
+  });
+  it("plus un outil n'est proposé : la borne se réduit à un seul passage", () => {
+    // N = 0 : entrée = départ seul.
+    expect(
+      pireCoutTour(
+        cout,
+        { jetonsEntree: 6_000, jetonsSortie: 100 },
+        { recherches: 0, lectures: 0 },
+      ),
+    ).toBeCloseTo(6_100 / 1e6 + MAX_TOKENS / 1e6, 9);
+  });
+  it("borne au-dessus du plafond par appel : refus, aucune demande, jamais max(plafond, borne)", async () => {
+    const f = vi.fn(async () => reponse(fin())) as unknown as typeof fetch;
+    // Borne du tour 0 = 1,676 : un plafond de 1,6 est refusé même si le coût réel serait bien moindre.
+    const e = (await lancer(f, undefined, { plafondParAppelUsd: 1.6, coutReel: cout }).catch(
+      (x: unknown) => x,
+    )) as ErreurRecherche;
+    expect(e).toMatchObject({ code: "plafond_appel", facturable: false, coupure: false });
+    expect(f).not.toHaveBeenCalled();
+  });
+  it("borne égale au plafond : le tour part", async () => {
+    const f = vi.fn(async () => reponse(fin())) as unknown as typeof fetch;
+    await expect(
+      lancer(f, undefined, { plafondParAppelUsd: 1.676001, coutReel: cout }),
+    ).resolves.toBeDefined();
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+  it("coût atteint + borne de la reprise au-dessus du plafond : pas de reprise (arrêt propre)", async () => {
     const f = vi.fn(async () =>
       reponse(fin({ stop_reason: "pause_turn" })),
     ) as unknown as typeof fetch;
-    // Tour 0 : borne 0,154 (tient sous 0,155) ; reprise : atteint 0,0212 + pire tour 0,1352 = 0,1564 : dépasse.
-    const e = (await lancer(f, undefined, { plafondParAppelUsd: 0.155, coutReel: cout }).catch(
+    // Coût fictif qui ajoute 1 USD dès qu'il y a de l'entrée : tour 0 (jetons nuls au départ) 1,676 + 1 ;
+    // la reprise coûte plus que le plafond 3 : atteint 1,0212 + borne 2,408 = 3,43.
+    const avecFixe = (u: UsageCumule) => cout(u) + (u.jetonsEntree > 0 ? 1 : 0);
+    const e = (await lancer(f, undefined, { plafondParAppelUsd: 3, coutReel: avecFixe }).catch(
       (x: unknown) => x,
     )) as ErreurRecherche;
     expect(e).toMatchObject({ code: "plafond_appel", facturable: true, coupure: false });
     expect((f as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
   });
-  it("coût atteint + pire tour sous le plafond : la reprise a lieu", async () => {
+  it("coût atteint + borne sous le plafond : la reprise a lieu", async () => {
     const reponses = [reponse(fin({ stop_reason: "pause_turn" })), reponse(fin())];
     const f = vi.fn(async () => reponses.shift()!) as unknown as typeof fetch;
     await expect(
-      lancer(f, undefined, { plafondParAppelUsd: 1, coutReel: cout }),
+      lancer(f, undefined, { plafondParAppelUsd: 5, coutReel: cout }),
     ).resolves.toBeDefined();
   });
-  it("coupure pendant une reprise : l'erreur porte coût atteint + pire coût du tour coupé", async () => {
+  it("coupure pendant une reprise : l'erreur porte coût atteint + borne du tour coupé", async () => {
     const reponses = [reponse(fin({ stop_reason: "pause_turn" }))];
     const f = vi.fn(async () => {
       const r = reponses.shift();
       if (r) return r;
       throw new Error("réseau");
     }) as unknown as typeof fetch;
-    const e = (await lancer(f, undefined, { plafondParAppelUsd: 1, coutReel: cout }).catch(
+    const e = (await lancer(f, undefined, { plafondParAppelUsd: 5, coutReel: cout }).catch(
       (x: unknown) => x,
     )) as ErreurRecherche;
     expect(e).toMatchObject({ coupure: true, facturable: true });
@@ -435,6 +494,7 @@ describe("plafond par appel : borne sur le pire coût du tour suivant", () => {
       cout,
       { jetonsEntree: 1000, jetonsSortie: 200 },
       { recherches: 4, lectures: 6 },
+      true,
     );
     expect(e.coutAuMoinsUsd).toBeCloseTo(atteint + pire, 9);
     expect(e.coutAuMoinsUsd).toBeGreaterThan(atteint);
