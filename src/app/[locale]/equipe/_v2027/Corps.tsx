@@ -154,7 +154,7 @@ export function CorpsEquipe2027({ donnees }: { donnees: DonneesEquipe2027 }) {
             ) : null}
             {nbVilles > 0 ? (
               <li>
-                <b>{nbVilles}</b> {nbVilles > 1 ? "villes" : "ville"}
+                <b>{nbVilles}</b> {nbVilles > 1 ? "lieux" : "lieu"}
               </li>
             ) : null}
           </ul>

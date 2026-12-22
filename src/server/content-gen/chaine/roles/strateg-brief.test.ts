@@ -2071,6 +2071,16 @@ describe("strategeBrief (C43) : forme assouplie, fond strict", () => {
     expect(r.structure.angleUnique).not.toBe("");
   });
 
+  it("C44 : réparation JSON déjà faite, puis brief incomplet : aucune redemande de brief de plus", async () => {
+    const { angleUnique: _a, ...incomplet } = sortie();
+    // 1re réponse hors schéma (métier absent) -> réparation JSON (2e appel) -> brief incomplet : pas de 3e appel.
+    const fautive = sortie({ lecteur: { profil: "pme", poste: "dirigeant" } });
+    const { appel, requetes } = sequence([fautive, incomplet, sortie()]);
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(requetes).toHaveLength(2);
+    expect(r.verdict).toBe("brief_invalide");
+  });
+
   it("champs_manquants deux fois : une seule redemande, jamais plus, puis refus", async () => {
     const { angleUnique: _a, ...incomplet } = sortie();
     const { appel, requetes } = sequence([incomplet]);

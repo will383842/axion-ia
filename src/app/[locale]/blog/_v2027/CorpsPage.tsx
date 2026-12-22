@@ -15,6 +15,7 @@ import {
   Pastilles,
   dateLaPlusRecente,
   pastillesRubriques,
+  EtatVide,
 } from "./commun";
 import { ARTICLES_PAR_PAGE_2027, carteDepuisVue } from "./Corps";
 import { collectionBlog2027, itemListBlog2027 } from "./jsonld-2027";
@@ -120,7 +121,10 @@ export async function CorpsBlogPage2027({ page }: { page: number }) {
         {cartes.length > 0 ? (
           <GrilleArticles articles={cartes} />
         ) : (
-          <p>Les articles de cette page arrivent bientôt.</p>
+          <EtatVide
+            titre="Cette page se remplit"
+            texte="Les articles de cette page arrivent bientôt. Le reste du blog est déjà en ligne."
+          />
         )}
         <nav className="bl-pages" aria-label="Pagination des articles">
           <ul>

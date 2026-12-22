@@ -1,6 +1,6 @@
 /**
- * IMG-04 (code) — robots.txt et plan des images, avec les photos du fondateur cachées de Google
- * (#4328) et les en-têtes `/image-bank/…` (#4259).
+ * IMG-04 (code) — robots.txt et plan des images, avec les photos du fondateur visibles de Google
+ * (#4390, qui annule #4328) et les en-têtes `/image-bank/…` (#4259).
  *
  * Conclusion écrite sur `/api/og` : il SERT les images de partage (OG) de blog, actualités,
  * presse, implantations, connaissances, accueil… ; le fermer casserait tous les aperçus
@@ -54,7 +54,7 @@ function ferme(motif: string, chemin: string): boolean {
 }
 
 describe("IMG-04 — robots.txt", () => {
-  it("ne ferme aucun fichier d'image (Google doit lire l'en-tête noindex des photos du fondateur)", () => {
+  it("ne ferme aucun fichier d'image, photos du fondateur comprises", () => {
     const { disallow } = groupeEtoile();
     for (const chemin of [
       "/image-bank/3f1c2b4a-5d6e-4f70-8a9b-0c1d2e3f4a5b/williams-jullin-portrait.webp",
@@ -85,7 +85,7 @@ describe("IMG-04 — plan des images de la galerie", () => {
     delete process.env["DATABASE_URL"];
   });
 
-  it("n'annonce ni photo du fondateur, ni lien de téléchargement, ni /api/og, ni /_next/image", async () => {
+  it("annonce les photos du fondateur, sans lien de téléchargement, ni /api/og, ni /_next/image", async () => {
     findMany.mockResolvedValue([
       ligne("ia-btp-chiffrage", "/image-bank/aaaa/ia-btp-chiffrage.webp"),
       ligne("williams-jullin-portrait", "/image-bank/bbbb/williams-jullin-portrait.webp"),
@@ -94,7 +94,8 @@ describe("IMG-04 — plan des images de la galerie", () => {
     const { GET } = await import("@/app/sitemaps/images-fr.xml/route");
     const xml = await (await GET()).text();
     expect(xml).toContain("/galerie/ia-btp-chiffrage");
-    expect(xml).not.toContain("williams-jullin");
+    expect(xml).toContain("/galerie/williams-jullin-portrait");
+    expect(xml).toContain("/galerie/axion-ia-williams-jullin-bureau");
     expect(xml).not.toMatch(/telecharger|\/download/);
     expect(xml).not.toContain("/api/og");
     expect(xml).not.toContain("/_next/image");

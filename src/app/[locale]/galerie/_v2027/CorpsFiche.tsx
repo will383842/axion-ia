@@ -34,10 +34,8 @@ export interface PropsFicheGalerie2027 {
   /** Mention complète à copier (licence, source) ou mention de droits réservés. */
   attribution: string;
   licence: string;
-  /** Adresse du texte de la licence (CC BY) : lien conservé comme sur l'ancienne fiche ; absente pour logo, droits réservés, photo hors Google. */
+  /** Adresse du texte de la licence (CC BY) : lien conservé comme sur l'ancienne fiche ; absente pour logo et droits réservés. */
   licenceHref?: string | undefined;
-  /** Photo du fondateur hors Google : aucun bouton ni lien de téléchargement ni d'intégration. */
-  sansTelechargement?: boolean;
   telechargerJpeg: string;
   telechargerWebp: string;
   details: ReadonlyArray<{ nom: string; valeur: string }>;
@@ -57,7 +55,6 @@ export interface PropsFicheGalerie2027 {
 
 /** Fiche d'une image de la galerie v2027 : le corps seul, toutes les données viennent de la page. */
 export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
-  const sansTelechargement = p.sansTelechargement === true;
   const droits = p.logo ? "Droits" : p.reservee ? "Droits et crédit" : "Licence et citation";
   return (
     <CadrePage2027 cle="galerie-fiche">
@@ -162,16 +159,12 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
               </div>
             </dl>
             <div className="gg-actions">
-              {sansTelechargement ? null : (
-                <>
-                  <a className="gg-plein" href={p.telechargerJpeg} download rel="nofollow">
-                    Télécharger JPG
-                  </a>
-                  <a href={p.telechargerWebp} download rel="nofollow">
-                    Télécharger WebP
-                  </a>
-                </>
-              )}
+              <a className="gg-plein" href={p.telechargerJpeg} download rel="nofollow">
+                Télécharger JPG
+              </a>
+              <a href={p.telechargerWebp} download rel="nofollow">
+                Télécharger WebP
+              </a>
               <a href="#licence">{droits}</a>
             </div>
             <p className="ac-act">
@@ -219,11 +212,9 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
         <Titre
           niveau={2}
           texte={
-            sansTelechargement
-              ? { avant: "", accent: "Droits" }
-              : p.logo || p.reservee
-                ? { avant: "Droits et ", accent: "téléchargement" }
-                : { avant: "Licence et ", accent: "citation" }
+            p.logo || p.reservee
+              ? { avant: "Droits et ", accent: "téléchargement" }
+              : { avant: "Licence et ", accent: "citation" }
           }
           id="t-licence"
         />

@@ -7,7 +7,6 @@ import { etendreRedirections } from "./src/lib/redirections/etendre";
 import { redirectionsAnciensVisuels } from "./src/lib/redirections/anciens-visuels";
 import { REDIRECTION_SECTEURS_PRESTATIONS_VIDES } from "./src/lib/redirections/secteurs-prestations-vides";
 import { CAS_CONCRETS_AFFICHES } from "./src/content/preuves-sociales";
-import { PREFIXES_PHOTOS_FONDATEUR } from "./src/content/galerie/photos-fondateur-hors-google";
 
 // next-intl plugin wires `src/i18n/request.ts` so Server Components can
 // call `getMessages()` / `getTranslations()` without explicit context.
@@ -1070,20 +1069,6 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: [...securityHeaders, ...cdnHeaders] },
-      // Photos du fondateur cachées de Google (décision du 21/12/2026, règle par préfixe dans
-      // `src/content/galerie/photos-fondateur-hors-google.ts`) : `noindex` sur leurs fichiers
-      // statiques, SANS `Disallow` dans robots.txt (Google doit lire l'en-tête). Placées
-      // APRÈS `/:path*` : même clé, la dernière règle gagne pour `X-Robots-Tag`.
-      {
-        source: "/images/:fichier(axion-ia-williams-jullin-.*)",
-        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
-      },
-      // Le même fichier re-servi par l'optimiseur : `/_next/image?url=/images/axion-ia-williams-jullin-…`.
-      {
-        source: "/_next/image",
-        has: [{ type: "query", key: "url", value: ".*axion-ia-williams-jullin-.*" }],
-        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
-      },
       // X-Frame-Options: DENY partout SAUF la route d'embed widget
       // `/[locale]/carrieres/widget` (qui doit être framable sur sites tiers).
       // Le lookahead négatif `(?:/|$)` après `widget` n'exclut PAS
@@ -1163,8 +1148,7 @@ const nextConfig: NextConfig = {
       // (moteurs d'images, intégrations CC BY), que la règle globale `same-origin` bloquerait.
       // PAS de `Cache-Control` ici : la route le pose elle-même, et long seulement sur `?v=`.
       {
-        // Hors photos du fondateur (même liste de préfixes que leur `noindex`).
-        source: `/image-bank/:id/:fichier((?!${PREFIXES_PHOTOS_FONDATEUR.join("|")})[^/]+\\.(?:webp|avif|jpg|jpeg|png))`,
+        source: "/image-bank/:id/:fichier([^/]+\\.(?:webp|avif|jpg|jpeg|png))",
         headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
       },
       // Films des pages d'atterrissage (`public/videos/`, ex. VSL apporteurs) : nom de

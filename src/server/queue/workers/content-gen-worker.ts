@@ -100,6 +100,7 @@ import {
 import { detecterInterditsSurface } from "@/lib/contenu/interdits-publication";
 import {
   evaluerBarrieresRelecture,
+  separerBarrieres,
   observerTutoiement,
 } from "@/server/content-gen/quality/barrieres-publication";
 import {
@@ -2727,14 +2728,31 @@ async function processJobInterne(
     });
     if (barriereJourneeIa) barrieresRelecture.push(barriereJourneeIa);
 
-    const barrieresFail = barrieresRelecture.length > 0;
+    // C44 lot 2 : seules les barrières de FOND retiennent ; les autres sont notées au journal.
+    const { bloquantes: barrieresBloquantes, avertissements: barrieresAvertissements } =
+      separerBarrieres(barrieresRelecture);
+    const barrieresFail = barrieresBloquantes.length > 0;
+    if (barrieresAvertissements.length > 0) {
+      await logStep(
+        contentGenJobId,
+        "validation",
+        `Avertissements (n'empêchent pas la publication) : ${barrieresAvertissements.map((b) => b.code).join(", ")}`,
+        {
+          avertissements: barrieresAvertissements.map((b) => ({
+            code: b.code,
+            libelle: b.libelle,
+            ...(b.detail ?? {}),
+          })),
+        },
+      );
+    }
     if (barrieresFail) {
       await logStep(
         contentGenJobId,
         "validation",
-        `Barrières de relecture : ${barrieresRelecture.map((b) => b.code).join(", ")}`,
+        `Barrières de relecture : ${barrieresBloquantes.map((b) => b.code).join(", ")}`,
         {
-          barrieres: barrieresRelecture.map((b) => ({
+          barrieres: barrieresBloquantes.map((b) => ({
             code: b.code,
             libelle: b.libelle,
             ...(b.detail ?? {}),
@@ -2924,7 +2942,7 @@ async function processJobInterne(
         blockCauses.push(
           "Doctrine (mots interdits : Qualiopi, CPF, financement, partenariat, garanti, SIREN, prix…)",
         );
-      for (const b of barrieresRelecture) blockCauses.push(b.libelle);
+      for (const b of barrieresBloquantes) blockCauses.push(b.libelle);
       if (benefitFail) blockCauses.push("Bénéfice concret insuffisant");
       // Fix 2026-08-15 — le journal annonçait un déclassement « en noindex »
       // qui n'a plus lieu à la publication : `content-publish-worker.ts` force

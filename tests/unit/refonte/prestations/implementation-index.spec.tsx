@@ -69,6 +69,11 @@ describe.each(SLUGS)("implementation/%s : éteinte / allumée", (nom) => {
     expect(nouveau.meta.description).toBe(ancien.meta.description);
   });
 
+  it("JSON-LD : aucun type d'origine perdu", () => {
+    const n = new Set(typesJsonLd(nouveau.html));
+    expect([...new Set(typesJsonLd(ancien.html))].filter((t) => !n.has(t))).toEqual([]);
+  });
+
   it("aucun lien interne d'origine perdu", () => {
     expect(manquants(liensDe(ancien.html), liensDe(nouveau.html))).toEqual([]);
   });
