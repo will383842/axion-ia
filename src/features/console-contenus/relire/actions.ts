@@ -15,7 +15,12 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prefixeAdminAttendu } from "@/lib/prefixe-admin";
-import { approveReview, rejectReview, requestEdits } from "@/server/actions/content-gen/review";
+import {
+  approveReview,
+  approveReviewEnForcant,
+  rejectReview,
+  requestEdits,
+} from "@/server/actions/content-gen/review";
 import { peutEcrire } from "@/server/auth/habilitations";
 import { rafraichirCompteurs } from "../contrat-serveur";
 import { lienConsole } from "../liens";
@@ -132,4 +137,21 @@ export async function demanderModifsDepuisConsole(formData: FormData): Promise<v
     });
   }
   await decider(id, () => requestEdits(id, consigne), "Consigne envoyée : la fiche sera réécrite.");
+}
+
+/**
+ * « Approuver quand même » (C52) : approuve et publie en ignorant la porte qualité. Le contrôle d'accès
+ * est celui d'`approveReview` (+ rôle qui peut écrire, vérifié ici et dans l'action) ; le refus restant
+ * (réécriture en cours, texte changé, interdit de publication) s'affiche sous la fiche.
+ */
+export async function approuverEnForcantDepuisConsole(formData: FormData): Promise<void> {
+  await effacerMessage();
+  const id = texte(formData, "id");
+  if (!(await roleEcrit())) return refuser({ ok: false, message: MESSAGE_ROLE_LECTURE, id });
+  const empreinte = texte(formData, "empreinteTexte");
+  await decider(
+    id,
+    () => approveReviewEnForcant(id, empreinte || undefined),
+    "Fiche approuvée en forçant : elle part en publication.",
+  );
 }

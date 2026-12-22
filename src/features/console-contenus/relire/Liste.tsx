@@ -3,6 +3,7 @@
 // L'état (filtre) est dans l'adresse. « Approuver » renvoie l'empreinte du texte AFFICHÉ.
 
 import { RefusFocalise } from "./RefusFocalise";
+import { ApprouverQuandMeme, ficheAUnRefus } from "./ApprouverQuandMeme";
 import Link from "next/link";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { LIBELLE_FAMILLE, TAG_FAMILLE } from "../famille";
@@ -152,6 +153,7 @@ export function Liste({
                 </form>
               </details>
             ) : null}
+            {peutEcrire && ficheAUnRefus(f, message) ? <ApprouverQuandMeme fiche={f} /> : null}
             <RefusFiche message={message} reviewId={f.reviewId} />
           </div>
         </li>

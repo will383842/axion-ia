@@ -43,6 +43,7 @@ import {
 import { planAllumePourPublicationIo } from "@/server/content-gen/plan-365/plan-365-io";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { ligneNotesForme } from "@/server/content-gen/porte-qualite/decision-unique";
+import { estApprobationForcee } from "@/server/content-gen/approbation-forcee";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
 import {
   declarerIntentionReelle,
@@ -179,6 +180,8 @@ function getFactCheckQueue(): Queue {
 export interface PublishJobPayload {
   readonly reviewQueueId: string;
   readonly promoteToTier1: boolean;
+  /** C52 « Approuver quand même » : la porte qualité est ignorée (jamais sans approbation humaine). */
+  readonly forcer?: boolean;
 }
 
 let qaExtractQueue: Queue | null = null;
@@ -399,6 +402,11 @@ async function executePublishPipeline(
   }
 
   const cgJob = review.job;
+  const forcee = estApprobationForcee({
+    forcer: job.data.forcer,
+    reviewedBy: review.reviewedBy,
+    reviewNotes: review.reviewNotes,
+  });
 
   // #1 2026-06-14 + P0-3 2026-06-15 — Idempotence remontée AVANT le gate
   // fact-check. Si un Article a déjà été créé pour ce job (re-publish / retry
@@ -501,7 +509,7 @@ async function executePublishPipeline(
       },
     );
   }
-  if (decisionFactCheck === "quarantaine") {
+  if (decisionFactCheck === "quarantaine" && !forcee) {
     const errMsg = `factcheck_score_below_threshold:${cgJob.factCheckScore}`;
     if (
       !(await retenirJobSiInchange(cgJob, reviewQueueId, {
@@ -886,7 +894,7 @@ async function executePublishPipeline(
   // à l'instant ; décide du tier de naissance. Jamais lue dans l'entrée du job.
   let doubleConditionVerifiee = false;
   let doubleConditionArticle = false;
-  if (!existingArticle) {
+  if (!existingArticle && !forcee) {
     // Les générateurs habituels n'écrivent ni le mot-clé principal ni les apports, et ne déclarent
     // pas l'intention : complétés ici, en mémoire. Les critères et les seuils restent les mêmes.
     let sortiePorte: typeof output = output;
