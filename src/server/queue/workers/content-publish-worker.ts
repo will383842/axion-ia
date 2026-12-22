@@ -36,8 +36,10 @@ import { CLE_FORCAGE_SOUS_SEUIL } from "@/server/content-gen/quality/forcage-sou
 import {
   doubleConditionPlan365Verifiee,
   verifierConditionsAvantPorte,
+  verifierPreuveDesFaits,
   verifierPlanAllume,
   verifierPorteSansTolerance,
+  avertissementsPorte,
 } from "@/server/content-gen/plan-365/publication-auto";
 import { planAllumePourPublicationIo } from "@/server/content-gen/plan-365/plan-365-io";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
@@ -61,6 +63,12 @@ import { motifEcarteDoublon } from "@/server/content-gen/quality/garde-doublon-s
 import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
 import { analyserArticleCas } from "@/server/content-gen/quality/controle-cas";
 import { publicationSansPreuveFactCheck } from "@/server/content-gen/fact-check/fact-check-claude-drapeau";
+import {
+  blogSansRelectureHumaine,
+  type PolitiquesBlogAuto,
+} from "@/server/content-gen/quality/publication-auto-blog";
+import { DELAI_REPORT_PANNE_MS } from "@/server/content-gen/fact-check/preuve-en-panne";
+import { preuveFactCheckEnPanne } from "@/server/content-gen/fact-check/preuve-en-panne-io";
 import { Queue, Worker, DelayedError, type Job } from "bullmq";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
 import { lirePlafondPublicationEnv, plafondPublicationFixe } from "./plafond-publication-env";
@@ -81,7 +89,11 @@ import { buildArticlePath } from "@/server/content-gen/indexing/url-builder";
 // backoff + retention), cf. module partagé job-options.
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { logStep, logStepError } from "@/server/content-gen/shared/generation-log";
-import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
+import {
+  readContentGenConfig,
+  readContentGenConfigStricte,
+} from "@/server/actions/content-gen/_settings";
+import { formuleRefuseeEstBloquante } from "@/server/content-gen/brand/formules-refusees";
 import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
 import {
   relectureExigeeParOrigine,
@@ -522,10 +534,25 @@ async function executePublishPipeline(
   // attributs alt/title et corps. Une faute dure ne se publie pas : le job
   // repasse en `needs_review` (et sa fiche en attente) avec la cause, sans rien
   // écrire d'autre. Le slot journalier est rendu par le `finally` de l'appelant.
-  const violationsSurface = controlerSurfacePublication(output, {
+  const toutesFautesSurface = controlerSurfacePublication(output, {
     actualite: cgJob.contentType === "blog_from_rss",
     financementPublicAutorise: financementPublicAutoriseAujourdhui(),
   });
+  // C44 lot 2 : une formule refusée de TON (`formule-refusee:…`) est de la FORME : avertissement au
+  // journal. Les promesses (« l'IA vous sauve ») et les formules chiffrées (« de 0 à 236
+  // collaborateurs ») sont du FOND et retiennent, comme les interdits de doctrine (marque, droit, prix).
+  const estFormuleDeTon = (code: string) =>
+    code.startsWith("formule-refusee:") && !formuleRefuseeEstBloquante(code);
+  const violationsSurface = toutesFautesSurface.filter((v) => !estFormuleDeTon(v.code));
+  const formulesSurface = toutesFautesSurface.filter((v) => estFormuleDeTon(v.code));
+  if (formulesSurface.length > 0 && !existingArticle) {
+    await logStep(
+      cgJob.id,
+      "doctrine_check",
+      `Avertissement : formule refusée (n'empêche pas la publication) : ${resumerViolations(formulesSurface)}`,
+      { avertissement: true, formules: formulesSurface.map((v) => v.code) },
+    );
+  }
   // PR 5 — type soumis au fact-check Claude (drapeau allumé) : sans la preuve écrite par le
   // worker de génération, l'article n'est PAS publié (relecture). Drapeau éteint : inerte.
   // Une approbation HUMAINE (`reviewedBy` posé par la console) reste un feu vert délibéré.
@@ -537,6 +564,18 @@ async function executePublishPipeline(
       reviewedBy: review.reviewedBy,
     })
   ) {
+    // C44 lot 2 : preuve absente PAR PANNE (aucun verdict rendu) = report, pas de file humaine.
+    // Un verdict avec réserves, ou une panne qui dure (> 6 h), retient comme avant.
+    if (await preuveFactCheckEnPanne(cgJob)) {
+      await logStep(
+        cgJob.id,
+        "validation",
+        "Publication reportée : preuve du fact-check Claude absente (panne probable, aucun verdict rendu)",
+        { fact_check_claude: "panne_report" },
+      );
+      await job.moveToDelayed(Date.now() + DELAI_REPORT_PANNE_MS, job.token);
+      throw new DelayedError();
+    }
     await logStepError(
       cgJob.id,
       "validation",
@@ -594,12 +633,34 @@ async function executePublishPipeline(
     });
     return;
   }
+  // C44 lot 2 (R7) : article du BLOG sans relecture humaine, interrupteur de la console allumé (absent =
+  // allumé). Les gardes de relecture (C2, politique, origine plan 365) ne retiennent plus : seul le FOND
+  // retient, en aval (doctrine, preuve des faits, porte). Un `reviewedBy` humain reste un feu vert.
+  // Deux conditions de plus : (1) la PREUVE DES FAITS complète (fact-check actif, marqueur, couverture),
+  // la même que pour le plan 365 : sans elle l'article part en relecture humaine ; (2) un contenu du
+  // plan 365 ne passe JAMAIS par ici : l'arrêt du plan (variable ET console) le coupe toujours.
+  // Correction finale : un défaut de FOND non corrigé (plafond de coût atteint) pose
+  // `chaine.relectureObligatoire` (lot 1) ; lu de façon tolérante, il envoie l'article en relecture humaine.
+  const chaineExigeRelecture =
+    (output as { chaine?: { relectureObligatoire?: unknown } } | null | undefined)?.chaine
+      ?.relectureObligatoire === true;
+  const blogAuto =
+    !existingArticle &&
+    !review.reviewedBy &&
+    !chaineExigeRelecture &&
+    !relectureExigeeParOrigine(cgJob.inputPayload) &&
+    verifierPreuveDesFaits({ contentType: cgJob.contentType, output, env: process.env }).autorise &&
+    blogSansRelectureHumaine(
+      cgJob.contentType,
+      await readContentGenConfigStricte<PolitiquesBlogAuto>("policies", {}),
+    );
   const origineExigeRelecture =
     !existingArticle && !review.reviewedBy && relectureExigeeParOrigine(cgJob.inputPayload);
   const planAllume = origineExigeRelecture ? await planAllumePourPublicationIo(process.env) : false;
   const autoPlan365 =
     !existingArticle &&
     !review.reviewedBy &&
+    !chaineExigeRelecture &&
     verifierPlanAllume(planAllume).autorise &&
     verifierConditionsAvantPorte({
       inputPayload: cgJob.inputPayload,
@@ -607,6 +668,8 @@ async function executePublishPipeline(
       output,
       env: process.env,
     }).autorise;
+  // Publication sans humain décidée sur le seul FOND : plan 365 (double condition) ou blog (R7).
+  const autoSouple = autoPlan365 || blogAuto;
   if (origineExigeRelecture && !planAllume) {
     await logStepError(
       cgJob.id,
@@ -631,7 +694,7 @@ async function executePublishPipeline(
     rafraichirPastillesConsole();
     return;
   }
-  if (!existingArticle && !review.reviewedBy && !autoPlan365) {
+  if (!existingArticle && !review.reviewedBy && !autoSouple) {
     const politiquesPublication = await readContentGenConfig<PolitiquesRelecture>("policies", {});
     if (relectureObligatoire(politiquesPublication)) {
       await logStepError(
@@ -664,7 +727,7 @@ async function executePublishPipeline(
   if (
     !existingArticle &&
     !review.reviewedBy &&
-    !autoPlan365 &&
+    !autoSouple &&
     relectureExigeeParOrigine(cgJob.inputPayload)
   ) {
     await logStepError(
@@ -864,7 +927,7 @@ async function executePublishPipeline(
     const retenuParPorte =
       porte.action === "reporter" ||
       porte.action === "retenir" ||
-      (autoPlan365 && !verifierPorteSansTolerance(porte).autorise);
+      (autoSouple && !verifierPorteSansTolerance(porte).autorise);
     if (intentionReservee && retenuParPorte) {
       await libererIntentionReelle(cgJob.id, intentionReservee);
     }
@@ -885,16 +948,17 @@ async function executePublishPipeline(
       reviewedBy: review.reviewedBy,
       existingArticle: false,
     });
-    // Plan 365 sans humain : la porte doit avoir rendu « publier » (mode réel, aucun critère
-    // toléré). Report B17 et retenue : traités juste après (code précis). Tout autre cas : relecture.
-    if (autoPlan365 && porte.action !== "reporter" && porte.action !== "retenir") {
+    // Sans humain (plan 365 ou blog R7) : seul le FOND de la porte compte (C44 lot 2). Un critère de
+    // forme non « ok » n'empêche plus la publication ; il est noté au journal. Report B17 : traité
+    // juste après. Tout verdict de fond ou toute retenue de preuve : relecture.
+    if (autoSouple && porte.action !== "reporter" && porte.action !== "retenir") {
       const decisionPorte = verifierPorteSansTolerance(porte);
       if (!decisionPorte.autorise) {
         await logStepError(
           cgJob.id,
           "validation",
-          `Publication automatique du plan 365 refusée (${decisionPorte.refus})`,
-          { plan365_auto: decisionPorte.refus },
+          `Publication automatique refusée (${decisionPorte.refus})`,
+          { plan365_auto: decisionPorte.refus, blog_auto: blogAuto },
         );
         if (
           !(await retenirJobSiInchange(cgJob, reviewQueueId, {
@@ -908,7 +972,7 @@ async function executePublishPipeline(
           data: {
             status: "pending",
             reviewNotes:
-              "[plan 365] publication automatique refusée : la porte qualité n'a pas tout validé, relecture humaine",
+              "[publication automatique] refusée : la porte qualité a un motif de fond, relecture humaine",
           },
         });
         rafraichirPastillesConsole();
@@ -922,7 +986,25 @@ async function executePublishPipeline(
       await job.moveToDelayed(msUntilDripStart(), job.token);
       throw new DelayedError();
     }
-    if (porte.action === "retenir") {
+    // Retenue de pure FORME : jamais sans la preuve des faits (même contrôle que `blogAuto` et le plan 365).
+    const formeSeule =
+      autoSouple &&
+      porte.action === "retenir" &&
+      verifierPreuveDesFaits({ contentType: cgJob.contentType, output, env: process.env })
+        .autorise &&
+      verifierPorteSansTolerance(porte).autorise;
+    if (autoSouple && (porte.action === "publier" || formeSeule)) {
+      const avert = avertissementsPorte(porte);
+      if (avert.length > 0) {
+        await logStep(
+          cgJob.id,
+          "validation",
+          `Avertissements de la porte (n'empêchent pas la publication) : ${avert.join(", ")}`,
+          { avertissements_porte: avert },
+        );
+      }
+    }
+    if (porte.action === "retenir" && !formeSeule) {
       await logStepError(
         cgJob.id,
         "validation",
@@ -1746,6 +1828,15 @@ async function executePublishPipeline(
       }
     }
 
+    // C44 lot 2 (R7) : trace de chaque publication automatique du blog, sans relecture humaine.
+    if (blogAuto) {
+      await logStep(
+        cgJob.id,
+        "publish",
+        "Publication automatique du blog (sans relecture humaine, fond validé)",
+        { publication_auto_blog: true, article_id: article.id, content_type: cgJob.contentType },
+      );
+    }
     await logStep(cgJob.id, "publish", "Publish pipeline complete", {
       article_id: article.id,
       tier: indexationTier,

@@ -20,6 +20,7 @@ import {
   dateLaPlusRecente,
   pastillesRubriques,
   type CarteArticle2027,
+  EtatVide,
 } from "./commun";
 import { collectionBlog2027, itemListBlog2027 } from "./jsonld-2027";
 
@@ -108,7 +109,11 @@ export function CorpsFacette2027({
         {articles.length > 0 ? (
           <GrilleArticles articles={articles} />
         ) : (
-          <p>Aucun article n’est encore classé ici.</p>
+          <EtatVide
+            titre="Rien de classé ici pour l’instant"
+            texte="Aucun article n’est encore classé dans cette sélection. Les autres rubriques du blog sont déjà en ligne."
+            lien={false}
+          />
         )}
         <p className="bl-plus">
           <Link className="bl-lien" href="/fr/blog" prefetch={false}>

@@ -276,7 +276,7 @@ describe("lancerContenu : abandons", () => {
     expect(reecrireSections).not.toHaveBeenCalled();
   });
 
-  it("l'expert demande toujours une réécriture : 2 réécritures puis relecture avec ses corrections", async () => {
+  it("l'expert demande toujours une réécriture de forme : aucune réécriture payante, relecture avec ses corrections (C44)", async () => {
     vi.mocked(critiquerArticle).mockResolvedValue({
       verdict: "reecrire",
       notes: {},
@@ -290,18 +290,32 @@ describe("lancerContenu : abandons", () => {
     } as never);
     const { p } = ports(async () => porteOk);
     expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "a_relire" });
-    expect(reecrireSections).toHaveBeenCalledTimes(2);
+    expect(reecrireSections).toHaveBeenCalledTimes(0);
   });
 
-  it("l'expert abandonne : son code de refus est repris", async () => {
+  it("l'expert abandonne pour le FOND : son code de refus est repris", async () => {
     vi.mocked(critiquerArticle).mockResolvedValue({
       verdict: "abandonner",
       notes: {},
       corrections: [],
-      codeRefus: "generique",
+      codeRefus: "fait_non_source",
     } as never);
     const { p } = ports(async () => porteOk);
-    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "abandonne", code: "generique" });
+    expect(await lancerContenu(besoin, p)).toMatchObject({
+      issue: "abandonne",
+      code: "fait_non_source",
+    });
+  });
+
+  it("l'expert abandonne pour la FORME (style) : avertissement, l'article continue (C44)", async () => {
+    vi.mocked(critiquerArticle).mockResolvedValue({
+      verdict: "abandonner",
+      notes: {},
+      corrections: [],
+      codeRefus: "style",
+    } as never);
+    const { p } = ports(async () => porteOk);
+    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "a_relire" });
   });
 });
 
@@ -344,7 +358,7 @@ describe("lancerContenu : porte fail-closed", () => {
     expect(refus.some((x) => x.role === "porte" && x.code === "doctrine")).toBe(true);
   });
 
-  it("échec corrigeable : une réécriture ciblée, puis relecture avec le compteur à 1", async () => {
+  it("échec de FORME de la porte : aucune réécriture, dépôt avec avertissement (C44)", async () => {
     const corr: ResultatCritere = {
       id: "B08",
       etat: "echec",
@@ -367,10 +381,8 @@ describe("lancerContenu : porte fail-closed", () => {
     const { p } = ports(porte as PortsChaine["appelerPorte"]);
     const r = await lancerContenu(besoin, p);
     expect(r.issue).toBe("a_relire");
-    expect(compteurs).toEqual([0, 1]);
-    expect(vi.mocked(reecrireSections).mock.calls[0]![2]).toEqual([
-      expect.objectContaining({ section: 1 }),
-    ]);
+    expect(compteurs).toEqual([0]);
+    expect(reecrireSections).not.toHaveBeenCalled();
   });
 
   it("B17 seul (plafond du jour) : reporté, ni réécriture ni abandon", async () => {
@@ -453,7 +465,7 @@ describe("lancerContenu : défauts relevés en relecture", () => {
 
   it("section « intro » de la porte : réécrite comme réponse directe", async () => {
     const corr: ResultatCritere = {
-      id: "B08",
+      id: "B01",
       etat: "echec",
       preuve: "p",
       raison: "r",
@@ -477,7 +489,7 @@ describe("lancerContenu : défauts relevés en relecture", () => {
 
   it("section inconnue de la porte : abandon avec le code du critère, pas « autre »", async () => {
     const corr: ResultatCritere = {
-      id: "B08",
+      id: "B01",
       etat: "echec",
       preuve: "p",
       raison: "r",
@@ -486,7 +498,7 @@ describe("lancerContenu : défauts relevés en relecture", () => {
     const { p } = ports(async () => ({ etat: "ok", sortie: sortie("a_corriger", 78, [corr]) }));
     expect(await lancerContenu(besoin, p)).toMatchObject({
       issue: "abandonne",
-      code: "reponse_directe_absente",
+      code: "doctrine",
     });
   });
 
@@ -515,7 +527,7 @@ describe("lancerContenu : défauts relevés en relecture", () => {
 
   it("le coût de la porte compte dans le plafond de 3 $ : abandon plutôt que relecture", async () => {
     const dur: ResultatCritere = {
-      id: "B08",
+      id: "B01",
       etat: "echec",
       preuve: "p",
       raison: "r",
@@ -537,17 +549,14 @@ describe("lancerContenu : défauts relevés en relecture", () => {
     });
   });
 
-  it("verdict publiable mais coût réel de la porte au plafond : abandon, jamais en relecture", async () => {
+  it("verdict publiable mais coût réel de la porte au plafond : déposé, jamais abandonné (C44)", async () => {
     const { p, deposes } = ports(async () => ({
       etat: "ok",
       sortie: sortie("publiable", 95),
       coutUsd: 3.5,
     }));
-    expect(await lancerContenu(besoin, p)).toMatchObject({
-      issue: "abandonne",
-      code: "plafond_atteint",
-    });
-    expect(deposes).toHaveLength(0);
+    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "a_relire" });
+    expect(deposes).toHaveLength(1);
   });
 
   it("réserve de porte aberrante (NaN) : retombe sur le défaut, pas de contournement", async () => {
@@ -557,13 +566,13 @@ describe("lancerContenu : défauts relevés en relecture", () => {
       coutUsd: 3.5,
     }));
     const r = await lancerContenu(besoin, { ...p, coutMaxPorteUsd: Number.NaN });
-    expect(r).toMatchObject({ issue: "abandonne", code: "plafond_atteint" });
-    expect(deposes).toHaveLength(0);
+    expect(r).toMatchObject({ issue: "a_relire" });
+    expect(deposes).toHaveLength(1);
   });
 
   it("coût de la porte vu par les rôles suivants : pas de réécriture au-delà de 3 $", async () => {
     const corr: ResultatCritere = {
-      id: "B08",
+      id: "B01",
       etat: "echec",
       preuve: "p",
       raison: "r",
@@ -870,17 +879,14 @@ describe("lancerRelecture : ordre des rôles", () => {
     expect(ecrits).toEqual([faitsFixture]);
   });
 
-  it("plafond de 3 $ : le coût de la porte compte, abandon plutôt que relecture", async () => {
+  it("plafond de coût : le coût de la porte ne fait plus abandonner un article jugé publiable (C44)", async () => {
     const { p, deposes } = ports(async () => ({
       etat: "ok",
       sortie: sortie("publiable", 95),
       coutUsd: 3.5,
     }));
-    expect(await lancerRelecture(depose, p)).toMatchObject({
-      issue: "abandonne",
-      code: "plafond_atteint",
-    });
-    expect(deposes).toHaveLength(0);
+    expect(await lancerRelecture(depose, p)).toMatchObject({ issue: "a_relire" });
+    expect(deposes).toHaveLength(1);
   });
 
   it("porte en erreur : le contenu attend, échec fermé", async () => {
@@ -900,7 +906,10 @@ describe("lancerRelecture : réécriture par R4 (Q5 : oui par défaut)", () => {
 
   it("par défaut la réécriture est autorisée : l'expert la demande, R4 réécrit puis la chaîne reprend", async () => {
     vi.mocked(critiquerArticle)
-      .mockResolvedValueOnce(critiqueReecrire as never)
+      .mockResolvedValueOnce({
+        ...critiqueReecrire,
+        corrections: [{ section: 0, probleme: "chiffre_sans_source", attendu: "a" }],
+      } as never)
       .mockResolvedValue({ verdict: "ok", notes: {}, corrections: [], codeRefus: null } as never);
     vi.mocked(reecrireSections).mockResolvedValue({
       verdict: "redige",
@@ -925,7 +934,7 @@ describe("lancerRelecture : réécriture par R4 (Q5 : oui par défaut)", () => {
     ]);
   });
 
-  it("deux réécritures au plus : au troisième besoin (défaut non grave), a_relire, jamais d'abandon (C37d)", async () => {
+  it("défaut non grave demandé par l'expert : aucune réécriture, a_relire, jamais d'abandon (C37d, C44)", async () => {
     vi.mocked(critiquerArticle).mockResolvedValue(critiqueReecrire as never);
     vi.mocked(reecrireSections).mockResolvedValue({
       verdict: "redige",
@@ -934,12 +943,12 @@ describe("lancerRelecture : réécriture par R4 (Q5 : oui par défaut)", () => {
     } as never);
     const { p, refus, deposes } = ports(async () => porteOk);
     expect(await lancerRelecture(depose, p)).toMatchObject({ issue: "a_relire" });
-    expect(reecrireSections).toHaveBeenCalledTimes(2);
+    expect(reecrireSections).toHaveBeenCalledTimes(0);
     expect(refus).toEqual([]);
     expect(deposes).toHaveLength(1);
   });
 
-  it("deux réécritures au plus : au troisième besoin d'un défaut GRAVE, abandon plafond_atteint imputé à l'expert", async () => {
+  it("une réécriture de fond au plus : au deuxième besoin d'un défaut GRAVE, abandon plafond_atteint imputé à l'expert (C44)", async () => {
     vi.mocked(critiquerArticle).mockResolvedValue({
       ...critiqueReecrire,
       corrections: [{ section: 0, probleme: "chiffre_sans_source", attendu: "Retirer" }],
@@ -954,7 +963,7 @@ describe("lancerRelecture : réécriture par R4 (Q5 : oui par défaut)", () => {
       issue: "abandonne",
       code: "plafond_atteint",
     });
-    expect(reecrireSections).toHaveBeenCalledTimes(2);
+    expect(reecrireSections).toHaveBeenCalledTimes(1);
     expect(refus).toEqual([{ role: "expert", code: "plafond_atteint" }]);
   });
 
@@ -980,7 +989,7 @@ describe("lancerRelecture : réécriture par R4 (Q5 : oui par défaut)", () => {
 
   it("verdict de la porte corrigeable : une réécriture ciblée, puis relecture (compteur à 1)", async () => {
     const corr: ResultatCritere = {
-      id: "B08",
+      id: "B01",
       etat: "echec",
       preuve: "p",
       raison: "r",
@@ -1004,7 +1013,10 @@ describe("lancerRelecture : réécriture par R4 (Q5 : oui par défaut)", () => {
 
   it("l'interrupteur de R4 éteint bloque quand la réécriture est permise et demandée", async () => {
     vi.stubEnv("CONTENT_CHAINE_ROLE_REDACTEUR", "");
-    vi.mocked(critiquerArticle).mockResolvedValue(critiqueReecrire as never);
+    vi.mocked(critiquerArticle).mockResolvedValue({
+      ...critiqueReecrire,
+      corrections: [{ section: 0, probleme: "chiffre_sans_source", attendu: "a" }],
+    } as never);
     const { p } = ports(async () => porteOk);
     expect(await lancerRelecture(depose, p)).toMatchObject({ issue: "reporte" });
     expect(reecrireSections).not.toHaveBeenCalled();
@@ -1284,7 +1296,7 @@ describe("lancerContenu : consignes éditoriales (LOT 2)", () => {
         verdict: "reecrire",
         notes: {},
         codeRefus: null,
-        corrections: [{ section: 0, probleme: "p", attendu: "a" }],
+        corrections: [{ section: 0, probleme: "chiffre_sans_source", attendu: "a" }],
       } as never)
       .mockResolvedValue({ verdict: "ok", notes: {}, corrections: [], codeRefus: null } as never);
     vi.mocked(reecrireSections).mockResolvedValue({
@@ -1412,7 +1424,7 @@ describe("SEO : contrôle après l'éditeur de forme", () => {
       ...extra,
     }) as never;
 
-  it("réponse directe sans mot-clé : correction directAnswer, aucun abandon", async () => {
+  it("réponse directe sans mot-clé : avertissement, aucune réécriture payante, aucun abandon (C44)", async () => {
     const mauvais = { ...article, directAnswer: "Une réponse sans rapport." };
     vi.mocked(editerForme).mockResolvedValueOnce(edite(mauvais));
     vi.mocked(reecrireSections).mockResolvedValue({
@@ -1423,16 +1435,15 @@ describe("SEO : contrôle après l'éditeur de forme", () => {
     const { p } = portsAvecDetails();
     const r = await lancerContenu(besoin, p);
     expect(r.issue).toBe("a_relire");
-    expect(reecrireSections).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(reecrireSections).mock.calls[0]![2]).toEqual([
-      expect.objectContaining({
-        section: "directAnswer",
-        probleme: "mot_cle_absent_reponse_directe",
-      }),
-    ]);
+    expect(reecrireSections).not.toHaveBeenCalled();
+    expect(r.issue === "a_relire" ? r.contenu.correctionsARelire : []).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ probleme: "mot_cle_absent_reponse_directe" }),
+      ]),
+    );
   });
 
-  it("corrections de l'éditeur + SEO : une SEULE passe de réécriture, jamais une de plus", async () => {
+  it("corrections de l'éditeur + SEO : aucune passe de réécriture payante (C44)", async () => {
     const mauvais = { ...article, directAnswer: "Une réponse sans rapport." };
     vi.mocked(editerForme)
       .mockResolvedValueOnce(
@@ -1446,10 +1457,8 @@ describe("SEO : contrôle après l'éditeur de forme", () => {
     } as never);
     const { p } = portsAvecDetails();
     expect((await lancerContenu(besoin, p)).issue).toBe("a_relire");
-    expect(reecrireSections).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(reecrireSections).mock.calls[0]![2]).toHaveLength(2);
-    // L'édition repasse avec un article toujours fautif : aucune passe de plus.
-    expect(editerForme).toHaveBeenCalledTimes(2);
+    expect(reecrireSections).not.toHaveBeenCalled();
+    expect(editerForme).toHaveBeenCalledTimes(1);
   });
 
   it("H2 sans mot-clé : seulement une entrée de journal seo:mot_cle_absent_h2", async () => {

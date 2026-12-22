@@ -138,6 +138,11 @@ export interface SortieChaine {
   readonly reecritures: number;
   readonly note: number;
   readonly versionPorte: string;
+  /**
+   * C44 : posé (à `true`) quand un défaut de FOND n'a pas pu être réécrit : relecture humaine
+   * obligatoire, jamais de publication automatique. Marqueur à lire par la publication (lot 2).
+   */
+  readonly relectureObligatoire?: true;
   /** Nombres et codes seulement, jamais de texte de contenu. */
   readonly journal: ReadonlyArray<string>;
 }
@@ -315,6 +320,7 @@ export function sortieDepuisContenu(
       reecritures: contenu.reecrituresFaites,
       note: contenu.note,
       versionPorte: contenu.versionPorte,
+      ...(contenu.relectureObligatoire ? { relectureObligatoire: true as const } : {}),
       journal,
     },
   };

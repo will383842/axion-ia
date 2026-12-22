@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LiensFichesFondateur } from "@/components/equipe/PhotosFondateurIndexables";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -513,6 +514,7 @@ export default async function PressePage({ params, searchParams }: Props) {
         </ul>
         <p className="mt-4 text-sm">{isFr ? MENTION_PHOTOS_PRESSE : MENTION_PHOTOS_PRESSE_EN}.</p>
         {isFr ? <PressKitMedia textes={PRESS_KIT_MEDIA} /> : null}
+        {isFr ? <LiensFichesFondateur /> : null}
       </Section>
 
       {/* QUE SE PASSE-T-IL VRAIMENT — section pont (ton sobre), ancres internes */}

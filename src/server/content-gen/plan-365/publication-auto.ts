@@ -23,6 +23,7 @@ import {
   factCheckClaudePasse,
 } from "../fact-check/fact-check-claude-drapeau";
 import type { IssuePointFinal } from "../porte-qualite/point-final";
+import type { VerdictPorte } from "../porte-qualite/types";
 import { relectureExigeeParOrigine } from "../quality/relecture-obligatoire";
 import { estEssaiPlan2027 } from "./marqueur-essai";
 
@@ -44,6 +45,7 @@ export type RefusPublicationAuto =
   | "fact_check_tronque"
   | "porte_eteinte"
   | "porte_non_publiable"
+  | "porte_non_evalue"
   | "porte_critere_tolere";
 
 export interface DecisionPublicationAuto {
@@ -98,6 +100,19 @@ export function verifierConditionsAvantPorte(args: {
   if (estEssaiPlan2027(args.inputPayload)) return refuse("essai_plan_2027");
   if (!relectureExigeeParOrigine(args.inputPayload)) return refuse("pas_plan_365");
   if (!publicationAutoPlan365Allumee(args.env)) return refuse("reglage_eteint");
+  return verifierPreuveDesFaits(args);
+}
+
+/**
+ * Preuve des faits seule (sans l'origine ni le réglage du plan) : drapeau du fact-check allumé pour ce
+ * type, marqueur « aucune réserve » posé par la génération, couverture complète. Partagée par le plan 365
+ * et par la publication souple du blog (C44 lot 2) : même preuve, même échec fermé.
+ */
+export function verifierPreuveDesFaits(args: {
+  readonly contentType: string;
+  readonly output: unknown;
+  readonly env: Env;
+}): DecisionPublicationAuto {
   if (!factCheckClaudeActif(args.contentType, args.env)) return refuse("fact_check_eteint");
   if (!factCheckClaudePasse(args.output)) return refuse("fact_check_absent");
   // Le marqueur dit « aucune réserve » : zéro affirmation = rien à vérifier, pas un refus ; au-delà
@@ -109,11 +124,63 @@ export function verifierConditionsAvantPorte(args: {
 }
 
 /**
- * Temps 2. La porte doit avoir RENDU « publier » en mode réel : drapeau éteint (« inerte »),
- * report, retenue = NON. Et aucun critère toléré : verdict « publiable », aucun motif, aucun
- * critère hors « ok ».
+ * Temps 2. La porte doit avoir RENDU un verdict en mode réel (drapeau éteint = « inerte », report = NON).
+ * C44 lot 2 : seul le FOND compte. Un critère de FORME non « ok » (ou une retenue dont tous les motifs
+ * sont de la FORME : verdict « a_corriger » ou « bloque » sans motif de fond) n'empêche plus la
+ * publication ; un critère de FOND non « ok », un critère de fond non évalué, ou une retenue qui
+ * n'est pas un verdict de la porte (preuve des faits manquante, erreur, réglages illisibles) refuse.
+ * Les avertissements sont lus par `avertissementsPorte`.
  */
 export function verifierPorteSansTolerance(porte: IssuePointFinal): DecisionPublicationAuto {
+  if (porte.action === "inerte") return refuse("porte_eteinte");
+  const v = verdictLisible(porte);
+  if (!v) return refuse("porte_non_publiable");
+  // Motif sans identifiant lisible : on ne peut pas dire qu'il est de forme (échec fermé).
+  if (v.motifs.some((m) => typeof m.id !== "string")) return refuse("porte_critere_tolere");
+  // Un « non évalué » n'est JAMAIS toléré, quel que soit le critère (source indisponible, erreur…).
+  if (
+    v.motifs.some((m) => m.statut === "non_evalue") ||
+    v.criteres.some((c) => c.statut === "non_evalue")
+  ) {
+    return refuse("porte_non_evalue");
+  }
+  const ids = avertissementsPorte(porte);
+  // Verdict non publiable sans aucun critère en cause : cause inconnue, refus.
+  if (v.verdict !== "publiable" && ids.length === 0) return refuse("porte_non_publiable");
+  // Liste BLANCHE fermée : tout critère hors de la liste de FORME (dont tout critère « dur » du
+  // registre, B14 et B07 compris) est du FOND et refuse.
+  if (!ids.every(estCritereDeFormeDeLaPorte)) return refuse("porte_critere_tolere");
+  return OK;
+}
+
+/**
+ * Critères de la porte dont l'échec est de la FORME (avertissement, jamais un blocage). LISTE BLANCHE
+ * FERMÉE : un critère absent de cette liste est du FOND par défaut. On n'y ajoute rien sans justifier
+ * la ligne : un critère de « classe dure », de matière (B07), de marque ou de fait (B14 auteur et dates,
+ * B02, B04, B09, B12) n'y entre jamais.
+ */
+export const CRITERES_PORTE_DE_FORME: ReadonlySet<string> = new Set([
+  "B05", // intention déclarée et libre : cannibalisation, se corrige par la fiche d'intention
+  "B06", // unicité sémantique : proximité avec une autre page, jamais un fait faux
+  "B08", // réponse directe en tête : mise en page
+  "B10", // (non branché) forme
+  "B11", // complétude de la page : structure
+  "B11a", // un seul H1
+  "B11b", // aucun saut de niveau de titre
+  "B11c", // réponse directe sous le H1
+  "B13", // maillage interne sortant
+]);
+
+export function estCritereDeFormeDeLaPorte(id: string): boolean {
+  return CRITERES_PORTE_DE_FORME.has(id);
+}
+
+/**
+ * Ancienne règle, gardée pour l'INDEXATION seulement (naissance indexable, `double-condition-article.ts`
+ * et `doubleConditionPlan365Verifiee`) : verdict « publiable », aucun motif, aucun critère hors « ok ».
+ * C44 lot 2 assouplit la PUBLICATION, pas la décision d'indexer : celle-ci reste stricte jusqu'à décision.
+ */
+export function verifierPorteSansCritereTolere(porte: IssuePointFinal): DecisionPublicationAuto {
   if (porte.action === "inerte") return refuse("porte_eteinte");
   if (porte.action !== "publier") return refuse("porte_non_publiable");
   const v = porte.verdict;
@@ -122,6 +189,26 @@ export function verifierPorteSansTolerance(porte: IssuePointFinal): DecisionPubl
     return refuse("porte_critere_tolere");
   }
   return OK;
+}
+
+/** Verdict exploitable : « publier », ou retenue par un verdict de la porte (pas une retenue de preuve). */
+function verdictLisible(porte: IssuePointFinal): VerdictPorte | null {
+  if (porte.action === "publier") return porte.verdict;
+  if (porte.action === "retenir" && porte.verdict && /^porte_(a_corriger|bloque):/.test(porte.code))
+    return porte.verdict;
+  return null;
+}
+
+/** Identifiants des critères de FORME non « ok » : à noter en avertissement quand la publication part. */
+export function avertissementsPorte(porte: IssuePointFinal): string[] {
+  const v = verdictLisible(porte);
+  if (!v) return [];
+  return [
+    ...new Set([
+      ...v.motifs.map((m) => m.id),
+      ...v.criteres.filter((c) => c.statut !== "ok").map((c) => c.id),
+    ]),
+  ];
 }
 
 /**
@@ -139,6 +226,7 @@ export function doubleConditionPlan365Verifiee(args: {
   readonly porte: IssuePointFinal;
 }): boolean {
   return (
-    verifierConditionsAvantPorte(args).autorise && verifierPorteSansTolerance(args.porte).autorise
+    verifierConditionsAvantPorte(args).autorise &&
+    verifierPorteSansCritereTolere(args.porte).autorise
   );
 }
