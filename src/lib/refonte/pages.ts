@@ -76,7 +76,7 @@ export const REFONTE = {
     "aide-article": "nouvelle",
     "plan-du-site": "nouvelle",
     erreur: "nouvelle",
-    actualites: "ancienne",
+    actualites: "nouvelle",
     actualite: "ancienne",
     connaissances: "ancienne",
     landing: "ancienne",
