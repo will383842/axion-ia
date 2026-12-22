@@ -112,6 +112,8 @@ describe("interrupteur des pages", () => {
       "avis-deposer",
       "avis-donner",
       "avis-collaborateur",
+      "actualites",
+      "actualite",
     ];
     // Les clés « ancienne » ne sont pas figées ici : elles se dérivent de pages.ts (toute clé hors liste).
     const cles = Object.keys(REFONTE.pages);

@@ -162,6 +162,8 @@ describe("interrupteur", () => {
       "avis-deposer",
       "avis-donner",
       "avis-collaborateur",
+      "actualites",
+      "actualite",
     ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");
