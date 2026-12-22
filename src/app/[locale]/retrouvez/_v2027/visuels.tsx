@@ -57,17 +57,24 @@ const SATELLITES: ReadonlyArray<{ x: number; y: number; c: string; d: string }> 
 ];
 
 /** Un cercle central orange relié à six pastilles : les fiches et réseaux où retrouver Axion-IA.com. */
-export function VisuelReseau() {
+export function VisuelReseau({ etiquettes = [] }: { etiquettes?: ReadonlyArray<string> }) {
+  const places = [
+    { x: 12, y: 30, a: -8 },
+    { x: 360, y: 22, a: 6 },
+    { x: 8, y: 318, a: 5 },
+    { x: 352, y: 392, a: -6 },
+  ];
   return (
     <svg
       className="rt-svg"
-      viewBox="0 0 480 400"
+      viewBox="0 -10 480 430"
       role="img"
       aria-label="Un cercle central orange entouré de pastilles reliées : les fiches et réseaux où retrouver Axion-IA.com"
       width="480"
-      height="400"
+      height="430"
       focusable="false"
     >
+      <circle className="rt-orbite" cx="240" cy="200" r="168" />
       <path
         className="rt-lien-trait"
         d="M240 200 90 90M240 200 390 90M240 200 70 250M240 200 410 250M240 200 150 345M240 200 330 345"
@@ -75,12 +82,37 @@ export function VisuelReseau() {
       <circle className="rt-centre" cx="240" cy="200" r="78" />
       <circle className="rt-halo" cx="240" cy="200" r="104" />
       <path className="rt-a" d="M205 232 240 160l35 72M222 212h36" />
-      {SATELLITES.map((s) => (
-        <g key={s.d}>
+      {SATELLITES.map((s, i) => (
+        <g key={s.d} className={`rt-sat rt-sat--${i + 1}`}>
           <circle className={s.c} cx={s.x} cy={s.y} r="38" />
           <path className="rt-pic" d={s.d} />
         </g>
       ))}
+      {etiquettes.slice(0, places.length).map((t, i) => {
+        const p = places[i];
+        if (!p) return null;
+        const l = t.length * 9.5 + 28;
+        return (
+          <g key={t} transform={`rotate(${p.a} ${p.x + l / 2} ${p.y})`} aria-hidden="true">
+            <rect
+              className={`rt-etiq rt-etiq--${i + 1}`}
+              x={p.x}
+              y={p.y - 17}
+              width={l}
+              height="34"
+              rx="17"
+            />
+            <text
+              className={`rt-etiq-t rt-etiq-t--${i + 1}`}
+              x={p.x + l / 2}
+              y={p.y + 6}
+              textAnchor="middle"
+            >
+              {t}
+            </text>
+          </g>
+        );
+      })}
     </svg>
   );
 }
