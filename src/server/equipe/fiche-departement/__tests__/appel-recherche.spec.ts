@@ -697,7 +697,12 @@ describe("rotation commune des clés", () => {
     const tx = {
       $executeRaw: async () => 0,
       siteSetting: {
-        findUnique: async () => ({ value: { jourUsd: 3, moisUsd: 10, parAppelUsd: 2 } }),
+        findUnique: async ({ where }: { where: { key: string } }) => ({
+          value:
+            where.key === "equipe.fiches_departement"
+              ? { actif: true, depuis: "2026-12-01T00:00:00.000Z" }
+              : { jourUsd: 3, moisUsd: 10, parAppelUsd: 2 },
+        }),
       },
       costLedger: {
         aggregate: async () => ({ _sum: { costUsd: 0 } }),
