@@ -75,3 +75,17 @@ gh workflow run galerie-reecriture.yml -R will383842/axion-ia --ref main -f etap
 
 - `ANTHROPIC_API_KEY_COMPTE_B`, repli `ANTHROPIC_API_KEY_COMPTE_A` (compte à sec) : proposer.
 - `HETZNER_SSH_KEY`, `COOLIFY_APP_UUID`, `HETZNER_HOST` (adresse du serveur) : appliquer, retablir.
+
+## Reprise des anciennes fiches (2026-12-22)
+
+`propositions-essai/fiches-validees.json` reste la source des textes. Pour les reporter en base sans
+cette chaîne, la portée `maj-textes-lots` de `image-bank-seed.yml` lit aussi
+`private/image-bank/anciennes-fiches.json` (images cachées et fiches du fondateur exclues), que
+l'image Docker embarque : **mettre en ligne avant de lancer**, sinon le passage est refusé.
+
+Après tout changement de texte :
+
+```bash
+node scripts/image-bank/anciennes-fiches.cjs
+node scripts/image-bank/anciens-textes.cjs
+```

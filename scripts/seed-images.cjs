@@ -978,6 +978,28 @@ const LOTS_SUPPLEMENTAIRES = [
   },
 ];
 
+/**
+ * Les ANCIENNES fiches (textes repris fiche par fiche le 2026-12-22) : lues par la seule portée
+ * « maj-textes-lots », JAMAIS par la création (elles ne sont donc pas dans LOTS_SUPPLEMENTAIRES).
+ * Le fichier est dans `private/`, la partie du dépôt que l'image Docker embarque : aucune copie à
+ * ajouter au workflow, mais il faut une mise en ligne avant le passage (absent = refus de tout).
+ * Il est produit par `scripts/image-bank/anciennes-fiches.cjs`. Fiches du fondateur et images
+ * cachées exclues. Garde : `tests/unit/seo/seed-images-anciennes-fiches.spec.ts`.
+ */
+const LOT_ANCIENNES = "anciennes-fiches";
+const FICHIER_ANCIENNES = path.join("image-bank", "anciennes-fiches.json");
+
+function lireLotAnciennes() {
+  const chemin = [
+    path.join("/app/private", FICHIER_ANCIENNES), // conteneur
+    path.join(__dirname, "..", "private", FICHIER_ANCIENNES), // dépôt
+  ].find((c) => fs.existsSync(c));
+  return {
+    nom: LOT_ANCIENNES,
+    fiches: chemin ? JSON.parse(fs.readFileSync(chemin, "utf8")) : null,
+  };
+}
+
 /** Toutes les fiches à semer : lot Williams + lots supplémentaires. SEED_FICHES_FILE = un seul fichier (tests). */
 function lireToutesLesFiches() {
   if (process.env.SEED_FICHES_FILE) return lireFiches();
@@ -1031,15 +1053,16 @@ function lireFichesDesLots() {
 }
 
 /**
- * Les lots, un par un, pour valider chacun AVANT toute écriture : `fiches` vaut `null`
- * si le lot est absent (un lot `facultatif` absent n'est pas rendu). Un JSON illisible lève (rien n'est écrit). SEED_FICHES_FILE = un
+ * Les lots puis les anciennes fiches, un par un, pour valider chacun AVANT toute écriture :
+ * `fiches` vaut `null` si le lot est absent (un lot `facultatif` absent n'est pas rendu).
+ * Un JSON illisible lève (rien n'est écrit). SEED_FICHES_FILE = un
  * seul lot (tests).
  */
 function lireLotsDesLots() {
   if (process.env.SEED_FICHES_FILE) {
     return [{ nom: "SEED_FICHES_FILE", fiches: lireFiches() }];
   }
-  return LOTS_SUPPLEMENTAIRES.flatMap((lot) => {
+  const lots = LOTS_SUPPLEMENTAIRES.flatMap((lot) => {
     for (const chemin of [
       path.join(__dirname, lot.nom), // conteneur : à côté du script (/tmp)
       path.join(__dirname, "..", "docs", "image-bank", lot.dossier, "fiches.json"), // dépôt
@@ -1050,6 +1073,7 @@ function lireLotsDesLots() {
     }
     return lot.facultatif ? [] : [{ nom: lot.dossier, fiches: null }];
   });
+  return [...lots, lireLotAnciennes()];
 }
 
 // ─── Portée « maj-textes-lots » : mise à jour CIBLÉE des textes des fiches des lots ───
@@ -1057,7 +1081,8 @@ function lireLotsDesLots() {
 // Les 68 fiches des 4 lots sont créées en base par `semerFiches` (création seule : une
 // fiche existante n'est jamais modifiée). Quand les textes du dépôt sont corrigés, cette
 // portée les reporte en base, et RIEN D'AUTRE :
-//  - seulement les slugs des 4 lots (jamais Williams, jamais une ancienne image) ;
+//  - seulement les slugs des 4 lots et des anciennes fiches reprises (`LOT_ANCIENNES`), jamais
+//    Williams ;
 //  - seulement les champs de texte : titre, titre et description méta, titre et description
 //    OpenGraph, titre d'intégration, alt, légende, résumé, description, FAQ (traduction fr),
 //    mots-clés (image) ; `updatedAt` de l'image est touché si seule la traduction change ;
@@ -1291,6 +1316,7 @@ async function lireLignes(db, slug) {
       id: true,
       updatedAt: true,
       isPublished: true,
+      slug: true,
       title: true,
       alt: true,
       caption: true,
@@ -1311,6 +1337,7 @@ async function lireLignes(db, slug) {
 function estCachee(slug, lignes, masquees) {
   return (
     masquees.has(slug) ||
+    masquees.has(lignes.traduction.slug) || // slug public renommé (G9-3), slug d'image inchangé
     lignes.image.isActive !== true ||
     (lignes.image.deletedAt !== null && lignes.image.deletedAt !== undefined) ||
     lignes.traduction.isPublished !== true
@@ -2051,13 +2078,13 @@ async function seedRetablirTextes(prisma, fichier, options) {
 /** Portée « maj-textes-lots » : aucune ancienne image, aucune création, textes seuls. */
 async function seedMajTextesLots(prisma, aBlanc, sauvegardeSeule = false) {
   console.log(
-    `🌱 Axion-IA Image Bank — portée « maj-textes-lots »${aBlanc ? " (À BLANC : aucune écriture)" : ""}${sauvegardeSeule ? " (SAUVEGARDE SEULE : aucune écriture en base)" : ""} : textes des fiches des lots seulement ; anciennes images et autres champs intacts.`,
+    `🌱 Axion-IA Image Bank — portée « maj-textes-lots »${aBlanc ? " (À BLANC : aucune écriture)" : ""}${sauvegardeSeule ? " (SAUVEGARDE SEULE : aucune écriture en base)" : ""} : textes seuls des fiches des lots et des anciennes fiches reprises ; tous les autres champs intacts.`,
   );
   let bilan;
   try {
     const lots = lireLotsDesLots();
     const fiches = lots.flatMap((l) => (Array.isArray(l.fiches) ? l.fiches : []));
-    console.log(`Avant : ${fiches.length} fiche(s) des lots lues dans le dépôt.`);
+    console.log(`Avant : ${fiches.length} fiche(s) lues dans le dépôt.`);
     bilan = await majTextesLots(prisma, fiches, {
       aBlanc,
       lots,
@@ -2104,6 +2131,7 @@ module.exports = {
   defautsDesLots,
   lireSlugsMasques,
   lireLotsDesLots,
+  lireLotAnciennes,
   lireFichesDesLots,
   lireABlanc,
   lireSauvegarde,
