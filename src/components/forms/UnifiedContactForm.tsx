@@ -142,7 +142,7 @@ const LABELS = {
       tpe: "TPE — 1 à 19",
       pme: "PME — 20 à 250",
       eti: "Plus de 250 personnes",
-      grande_entreprise: "Plus de 250 personnes",
+      grande_entreprise: "Plus de 5 000 personnes",
     },
     companySector: "Secteur d'activité",
     companySectorPlaceholder: "Industrie, retail, santé…",

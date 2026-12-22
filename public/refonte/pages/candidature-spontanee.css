@@ -1,0 +1,42 @@
+/*
+ * « Candidature spontanée » v2027 : ce qui est propre à la page (fond sable, annonce à trou, crayon). Feuille STATIQUE,
+ * sous `.p27`, jetons de globals.css, aucun hex, aucun rgba. Chargée après `candidature-formulaire.css`.
+ */
+.p27 .csp.cfo-zone {
+  background: var(--color-sand);
+}
+.p27 .csp .cfo-zone .p27-acc,
+.p27 .csp .p27-acc {
+  display: inline;
+}
+.p27 .csp .cfo-fig {
+  transform: rotate(4deg);
+}
+.p27 .csp .cfo-feuille {
+  box-shadow: 6px 8px 0 var(--color-mocha);
+}
+.p27 .csp .cfo-feuille::before {
+  left: auto;
+  right: 32px;
+  background: color-mix(in srgb, var(--color-terracotta) 80%, transparent);
+  transform: rotate(5deg);
+}
+@media (min-width: 768px) {
+  .p27 .csp .cfo-feuille {
+    box-shadow: 12px 14px 0 var(--color-mocha);
+  }
+}
+/* Le crayon écrit : petit va-et-vient (D22), état final = état par défaut. */
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .csp-crayon {
+    animation: csp-ecrit 2.6s ease-in-out infinite alternate;
+  }
+  @keyframes csp-ecrit {
+    from {
+      transform: translate(-14px, -6px);
+    }
+    to {
+      transform: translate(0, 0);
+    }
+  }
+}
