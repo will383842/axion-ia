@@ -37,6 +37,8 @@ export interface PropsCadreTexte {
   libelleTexte: string;
   /** Corps en bandes pleine largeur : les `children` apportent leurs propres sections. */
   large?: boolean;
+  /** Sommaire en colonne (ancres des rubriques), pour un texte long. Les intitulés sont ceux des rubriques. */
+  sommaire?: { libelle: string; liens: ReadonlyArray<{ id: string; titre: string }> };
   children: ReactNode;
 }
 
@@ -54,6 +56,7 @@ export function CadreTexte2027({
   libelleVoirAussi,
   libelleTexte,
   large = false,
+  sommaire,
   children,
 }: PropsCadreTexte) {
   return (
@@ -88,7 +91,30 @@ export function CadreTexte2027({
         children
       ) : (
         <section className="l-corps" aria-label={libelleTexte}>
-          <div className="p27-in l-1c">{children}</div>
+          {sommaire ? (
+            <div className="p27-in l-2c">
+              <aside className="l-toc">
+                <details>
+                  <summary>
+                    <span>{sommaire.libelle}</span>
+                    <span className="pl" aria-hidden="true" />
+                  </summary>
+                  <nav aria-label={sommaire.libelle}>
+                    <ol>
+                      {sommaire.liens.map((l) => (
+                        <li key={l.id}>
+                          <a href={`#${l.id}`}>{l.titre}</a>
+                        </li>
+                      ))}
+                    </ol>
+                  </nav>
+                </details>
+              </aside>
+              <div className="l-col">{children}</div>
+            </div>
+          ) : (
+            <div className="p27-in l-1c">{children}</div>
+          )}
         </section>
       )}
 

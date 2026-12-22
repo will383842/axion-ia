@@ -469,7 +469,7 @@ export function CorpsArticleAide2027({
               {s.blocs.map((b) => (
                 <div key={b.titre.avant + b.titre.accent}>
                   <Titre niveau={2} texte={b.titre} />
-                  <ol className={`ai-et${b.numerote ? "" : "ai-et--sans-n"}`}>
+                  <ol className={b.numerote ? "ai-et" : "ai-et ai-et--sans-n"}>
                     {b.items.map((it) => (
                       <li key={it.titre}>
                         <span className={`ai-pt tt-${it.teinte}`}>
