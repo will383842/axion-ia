@@ -46,7 +46,8 @@ async function controlesCommuns(
     robotsAttendu(cle, { dependDesDonnees: cle !== "blog" }),
   );
 
-  await exigerForme(page);
+  // Encarts partenaires (C51) : tailles de la dérogation de Will du 20/12 (en-tête de partenaires.css), hors contrôle de taille seulement.
+  await exigerForme(page, { exclureTaille: ".pa-encart, .pa-fin, .sy-enc, .pa-barre" });
 
   if (largeur === 390) {
     const basses = await page.evaluate(() =>
