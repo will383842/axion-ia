@@ -171,17 +171,21 @@ describe("rendu du corps", () => {
     expect(externes).toEqual(["https://eur-lex.europa.eu/eli/reg/2024/1689/oj"]);
   });
 
-  it("la FAQ visible est exactement le FAQPage (8 questions en haut, 7 remises en bas, même texte)", async () => {
+  it("la FAQ visible est exactement le FAQPage (3 questions en haut, 11 dans le seul bloc du bas, même texte)", async () => {
     const html = await rendu();
     const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(
       (m) => texteDe(m[1]!).replace(/\s+/g, " ").trim(),
     );
-    expect(visibles).toHaveLength(15);
-    // Les 7 dernières sont dans le bloc replié du bas de page, sous le dernier écran (refonte GEO lot 3).
+    expect(visibles).toHaveLength(14);
+    // Un seul bloc « Autres questions », en bas de page, sous le dernier écran (refonte GEO lot 3).
+    expect(texteDe(html).match(/Autres questions/g)).toHaveLength(1);
+    expect(html.match(/"@type":"FAQPage"/g)).toHaveLength(1);
     const bas = html.slice(html.indexOf("data-faq-retrouvee"));
     expect(html.indexOf("data-faq-retrouvee")).toBeGreaterThan(html.indexOf('id="faq"'));
-    expect(bas.match(/<summary data-faq-q="">/g)).toHaveLength(7);
-    expect(texteDe(bas)).toContain("Combien coûte un audit IA pour une PME");
+    expect(bas.match(/<summary data-faq-q="">/g)).toHaveLength(11);
+    // Les liens des réponses descendues du haut sont gardés.
+    for (const h of ["/fr/formations", "/fr/cartographie", "/fr/audit", "/fr/implantations"])
+      expect(bas, h).toContain(`href="${h}"`);
     const faq = jsonLdJourneeIa2027()[2] as {
       mainEntity: { name: string; acceptedAnswer: { text: string } }[];
     };

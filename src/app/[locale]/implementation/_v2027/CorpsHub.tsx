@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
-import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
+import { FaqRetrouvee, repartirFaq } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import {
   BRIQUES,
@@ -30,6 +30,7 @@ import {
 /** Hub « Mise en place de l'IA » (v2027), ordre de la maquette du 19/12. Serveur seulement, sans JavaScript client. */
 export function CorpsHub2027() {
   const ded = deductionHub();
+  const faq = repartirFaq(faqHub(), FAQ_RETROUVEE_HUB);
   return (
     <CadrePage2027 cle="mise-en-place">
       <FeuillePage2027 cle="mise-en-place" />
@@ -212,12 +213,12 @@ export function CorpsHub2027() {
           <TitreMp niveau={2} large id="t-faq" texte={HUB.h2Questions} />
           <BulleQuestion />
         </div>
-        <FaqMp id="faq-mise-en-place" questions={faqHub()} enPlus={FAQ_RETROUVEE_HUB} />
+        <FaqMp id="faq-mise-en-place" questions={faq.haut} enPlus={faq.bas} />
       </Bande>
 
       <AppelFinal titre={HUB.h2Fin} depuis="mise-en-place-fin" liens={HUB.liensFin} />
       <Maj />
-      <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_HUB} questions={FAQ_RETROUVEE_HUB} />
+      <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_HUB} questions={faq.bas} />
     </CadrePage2027>
   );
 }

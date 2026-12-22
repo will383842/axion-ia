@@ -5,7 +5,7 @@ import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027"
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { Faq } from "@/components/pages-2027/socle/Faq";
-import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
+import { FaqRetrouvee, repartirFaq } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
@@ -77,7 +77,7 @@ export function CorpsFormationFiche2027({ slug }: { slug: string }) {
   const d = preparerFiche(slug);
   if (!d) return null;
   const sur = SURCOUCHE_FICHES[slug] ?? {};
-  const faqPlus = faqRetrouveeFiche(d);
+  const faq = repartirFaq(d.faq, faqRetrouveeFiche(d));
   const icone = METIERS[slug]?.icone ?? SECTEURS[slug]?.icone ?? "etincelle";
   const nbModules = d.modules.length;
   const titreModules: TexteAccent = sur.titreModules ?? {
@@ -269,7 +269,7 @@ export function CorpsFormationFiche2027({ slug }: { slug: string }) {
       <Section id="questions" etiquette="t-faq">
         <Titre niveau={2} texte={titreFaq} large id="t-faq" />
         {d.faq.length > 0 ? (
-          <Faq id="faq-fiche" questions={d.faq} jsonLd autresApres={3} enPlus={faqPlus} />
+          <Faq id="faq-fiche" questions={faq.haut} jsonLd enPlus={faq.bas} />
         ) : null}
         <div className="fm-plus">
           <details>
@@ -393,7 +393,7 @@ export function CorpsFormationFiche2027({ slug }: { slug: string }) {
           </Link>
         </nav>
       </BandeauNuit>
-      <FaqRetrouvee sujet="cette formation" questions={faqPlus} />
+      <FaqRetrouvee sujet="cette formation" questions={faq.bas} />
       <JsonLd graphe={grapheFiche2027(d)} />
     </CadrePage2027>
   );

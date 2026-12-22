@@ -74,6 +74,17 @@ function gabarit(f: FormationV2, d: FicheDonnees): Array<QuestionFaq | null> {
   ];
 }
 
+/** Un même sujet n'est demandé qu'une fois : la question du haut (propre à la fiche) écarte la question de gabarit. */
+const MEMES_SUJETS: ReadonlyArray<{ haut: RegExp; gabarit: RegExp }> = [
+  { haut: /présentiel ou distanciel/i, gabarit: /^Quel est le format/ },
+  {
+    haut: /niveau en informatique|quel niveau technique|déjà utilis|savoir coder/i,
+    gabarit: /^Faut-il des prérequis/,
+  },
+  { haut: /quels outils/i, gabarit: /^Quels outils/ },
+  { haut: /à qui s.adresse/i, gabarit: /^À qui s.adresse/ },
+];
+
 /** Questions du bas d'une fiche : jamais une question déjà affichée en haut, 8 au plus. */
 export function faqRetrouveeFiche(d: FicheDonnees): ReadonlyArray<QuestionFaq> {
   const f = getFormationV2(d.slug);
@@ -82,8 +93,12 @@ export function faqRetrouveeFiche(d: FicheDonnees): ReadonlyArray<QuestionFaq> {
   const duCatalogue = f.faqs
     .filter((x) => !HORS_BLOC.test(x.question) && !/journ[ée]e ia/i.test(x.question))
     .map((x) => propre(x.question, x.reponse));
+  const dejaTraites = MEMES_SUJETS.filter((s) => d.faq.some((x) => s.haut.test(x.q)));
+  const duGabarit = gabarit(f, d).filter(
+    (x) => x !== null && !dejaTraites.some((s) => s.gabarit.test(x.q)),
+  );
   const vues = new Set<string>();
-  return [...gabarit(f, d), ...duCatalogue]
+  return [...duGabarit, ...duCatalogue]
     .filter((x): x is QuestionFaq => x !== null)
     .filter((x) => {
       if (enHaut.has(x.q) || vues.has(x.q)) return false;

@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import type { QuestionFaq } from "./Faq";
 
 /**
@@ -11,15 +13,18 @@ import type { QuestionFaq } from "./Faq";
  * Ce composant n'émet AUCUN JSON-LD : la page a déjà son `FAQPage`. C'est l'émetteur existant qui reçoit la même liste
  * (une seule `FAQPage` par page, questions visibles et balisées identiques).
  */
-export function FaqRetrouvee({
+export function FaqRetrouvee<T extends QuestionFaq>({
   sujet,
   questions,
   id = "autres-questions",
+  reponse,
 }: {
   /** Fin du libellé : « Autres questions sur {sujet} ». */
   sujet: string;
-  questions: ReadonlyArray<QuestionFaq>;
+  questions: ReadonlyArray<T>;
   id?: string;
+  /** Réponse avec ses liens (même texte que `r`, celui du JSON-LD) ; par défaut, `r` tel quel. */
+  reponse?: (x: T) => ReactNode;
 }) {
   if (questions.length === 0) return null;
   const libelle = `Autres questions sur ${sujet}`;
@@ -35,7 +40,7 @@ export function FaqRetrouvee({
             {questions.map((x) => (
               <details key={x.q} name={id}>
                 <summary data-faq-q="">{x.q}</summary>
-                <p data-faq-a="">{x.r}</p>
+                <p data-faq-a="">{reponse ? reponse(x) : x.r}</p>
               </details>
             ))}
           </div>
@@ -45,11 +50,29 @@ export function FaqRetrouvee({
   );
 }
 
-/** Liste du `FAQPage` : les questions du haut, puis celles du bloc « Autres questions », sans doublon de question. */
-export function avecFaqRetrouvee<T extends QuestionFaq>(
-  haut: ReadonlyArray<T>,
-  bas: ReadonlyArray<QuestionFaq>,
-): ReadonlyArray<QuestionFaq> {
-  const vues = new Set(haut.map((x) => x.q));
-  return [...haut, ...bas.filter((x) => !vues.has(x.q))];
+/** Questions montrées d'emblée dans la FAQ de la page quand le bloc « Autres questions » du bas porte la suite. */
+export const QUESTIONS_D_EMBLEE = 3;
+
+/** Même question à la casse, à la ponctuation, aux espaces et aux apostrophes près. */
+export function cleQuestion(q: string): string {
+  return q.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+}
+
+/**
+ * Un seul bloc replié par page : les premières questions restent dans la FAQ, toutes les suivantes rejoignent celles du
+ * bloc « Autres questions » du bas. Aucune question n'est rendue deux fois ; `haut` puis `bas` = la liste du `FAQPage`.
+ */
+export function repartirFaq<H extends QuestionFaq, B extends QuestionFaq>(
+  page: ReadonlyArray<H>,
+  retrouvees: ReadonlyArray<B>,
+): { haut: ReadonlyArray<H>; bas: ReadonlyArray<H | B> } {
+  const haut = page.slice(0, QUESTIONS_D_EMBLEE);
+  const vues = new Set(haut.map((x) => cleQuestion(x.q)));
+  const bas = [...page.slice(QUESTIONS_D_EMBLEE), ...retrouvees].filter((x) => {
+    const cle = cleQuestion(x.q);
+    if (vues.has(cle)) return false;
+    vues.add(cle);
+    return true;
+  });
+  return { haut, bas };
 }

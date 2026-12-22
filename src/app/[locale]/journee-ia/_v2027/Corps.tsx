@@ -37,8 +37,6 @@ import {
   EN_BREF,
   FAQ_PLUS,
   FAQ_TITRE,
-  FAQ_VISIBLES,
-  FAQ_VISIBLES_D_EMBLEE,
   FIL,
   H1,
   PILIERS,
@@ -49,7 +47,7 @@ import {
   STRUCTURES,
   type QuestionJournee,
 } from "./contenu-2027";
-import { FAQ_RETROUVEE_JOURNEE, SUJET_FAQ_RETROUVEE_JOURNEE } from "./faq-retrouvee-2027";
+import { FAQ_JOURNEE, SUJET_FAQ_RETROUVEE_JOURNEE } from "./faq-retrouvee-2027";
 import { jsonLdJourneeIa2027 } from "./jsonld-2027";
 
 const BASE = "/refonte/pages/journee-ia";
@@ -108,7 +106,7 @@ function Fleche() {
 }
 
 /** Réponse de FAQ : le texte brut (JSON-LD) dont les fragments `liens` deviennent des liens. */
-function Reponse({ q }: { q: QuestionJournee }) {
+function Reponse({ q }: { q: QuestionJournee }): ReactNode {
   let morceaux: ReactNode[] = [q.r];
   for (const l of q.liens ?? []) {
     morceaux = morceaux.flatMap((m, i): ReactNode[] => {
@@ -126,7 +124,7 @@ function Reponse({ q }: { q: QuestionJournee }) {
       return [avant, lien, reste.join(l.texte)];
     });
   }
-  return <p>{morceaux}</p>;
+  return morceaux;
 }
 
 function QuestionFaq({ q, ouverte = false }: { q: QuestionJournee; ouverte?: boolean }) {
@@ -134,7 +132,9 @@ function QuestionFaq({ q, ouverte = false }: { q: QuestionJournee; ouverte?: boo
     <details name="faq-journee-ia" open={ouverte || undefined}>
       <summary data-faq-q>{q.q}</summary>
       <div className="reponse" data-faq-a>
-        <Reponse q={q} />
+        <p>
+          <Reponse q={q} />
+        </p>
       </div>
     </details>
   );
@@ -151,8 +151,6 @@ export async function CorpsJourneeIA2027() {
   });
   const { fiches } = await lireCarteCollaborateurs();
   const miniFiches = await lireMiniFichesCarte();
-  const premieres = FAQ_VISIBLES.slice(0, FAQ_VISIBLES_D_EMBLEE);
-  const autres = FAQ_VISIBLES.slice(FAQ_VISIBLES_D_EMBLEE);
 
   return (
     <CadrePage2027 cle={CLE_PAGE}>
@@ -529,7 +527,7 @@ export async function CorpsJourneeIA2027() {
         </div>
       </section>
 
-      {/* 8. Questions fréquentes */}
+      {/* 8. Questions fréquentes : les premières ; la suite est dans le seul bloc « Autres questions », en bas de page */}
       <section className="band faq" id="faq" aria-labelledby="t-faq">
         <div className="in faq-g">
           <div className="tete">
@@ -541,15 +539,9 @@ export async function CorpsJourneeIA2027() {
             </span>
           </div>
           <div className="qs">
-            {premieres.map((q, i) => (
+            {FAQ_JOURNEE.haut.map((q, i) => (
               <QuestionFaq key={q.q} q={q} ouverte={i === 0} />
             ))}
-            <details className="autres" id="autres-q">
-              <summary>Autres questions</summary>
-              {autres.map((q) => (
-                <QuestionFaq key={q.q} q={q} />
-              ))}
-            </details>
           </div>
           <div className="plus">
             <p>
@@ -597,7 +589,11 @@ export async function CorpsJourneeIA2027() {
         />
         {/* eslint-enable @next/next/no-img-element */}
       </section>
-      <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_JOURNEE} questions={FAQ_RETROUVEE_JOURNEE} />
+      <FaqRetrouvee
+        sujet={SUJET_FAQ_RETROUVEE_JOURNEE}
+        questions={FAQ_JOURNEE.bas}
+        reponse={(q) => <Reponse q={q} />}
+      />
     </CadrePage2027>
   );
 }

@@ -13,19 +13,30 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { Faq } from "@/components/pages-2027/socle/Faq";
-import { FaqRetrouvee, avecFaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
+import {
+  FaqRetrouvee,
+  QUESTIONS_D_EMBLEE,
+  cleQuestion,
+  repartirFaq,
+} from "@/components/pages-2027/socle/FaqRetrouvee";
 import { FAQ as FAQ_A_PROPOS } from "@/app/[locale]/a-propos/_v2027/contenu-2027";
 import { FAQ_RETROUVEE_A_PROPOS } from "@/app/[locale]/a-propos/_v2027/faq-retrouvee-2027";
 import { HUB as HUB_AUDIT } from "@/app/[locale]/audit/_v2027/contenu-2027";
 import { FAQ_RETROUVEE_AUDIT } from "@/app/[locale]/audit/_v2027/faq-retrouvee-2027";
+import { CorpsFormationFiche2027 } from "@/app/[locale]/formations/_v2027/CorpsFiche";
+import { CorpsFormations2027 } from "@/app/[locale]/formations/_v2027/CorpsHub";
 import { FAQ_HUB } from "@/app/[locale]/formations/_v2027/contenu-2027";
 import { FAQ_RETROUVEE_FORMATIONS } from "@/app/[locale]/formations/_v2027/faq-retrouvee-hub-2027";
 import { listeSlugsFiches, preparerFiche } from "@/app/[locale]/formations/_v2027/fiche-donnees";
 import { faqRetrouveeFiche } from "@/app/[locale]/formations/_v2027/fiche-faq-retrouvee";
+import { CorpsHub2027 } from "@/app/[locale]/implementation/_v2027/CorpsHub";
 import { faqHub } from "@/app/[locale]/implementation/_v2027/contenu-2027";
 import { FAQ_RETROUVEE_HUB } from "@/app/[locale]/implementation/_v2027/faq-retrouvee-2027";
 import { FAQ_VISIBLES } from "@/app/[locale]/journee-ia/_v2027/contenu-2027";
-import { FAQ_RETROUVEE_JOURNEE } from "@/app/[locale]/journee-ia/_v2027/faq-retrouvee-2027";
+import {
+  FAQ_JOURNEE,
+  FAQ_RETROUVEE_JOURNEE,
+} from "@/app/[locale]/journee-ia/_v2027/faq-retrouvee-2027";
 import { FAQ as FAQ_METHODE } from "@/app/[locale]/methodologie/_v2027/contenu-2027";
 import { FAQ_RETROUVEE_METHODE } from "@/app/[locale]/methodologie/_v2027/faq-retrouvee-2027";
 
@@ -84,9 +95,9 @@ const PAGES: ReadonlyArray<{
   bas: ReadonlyArray<QR>;
   attendu: number;
 }> = [
-  { nom: "/fr/audit", haut: HUB_AUDIT.faq, bas: FAQ_RETROUVEE_AUDIT, attendu: 5 },
+  { nom: "/fr/audit", haut: HUB_AUDIT.faq, bas: FAQ_RETROUVEE_AUDIT, attendu: 4 },
   { nom: "/fr/implementation", haut: faqHub(), bas: FAQ_RETROUVEE_HUB, attendu: 2 },
-  { nom: "/fr/journee-ia", haut: FAQ_VISIBLES, bas: FAQ_RETROUVEE_JOURNEE, attendu: 7 },
+  { nom: "/fr/journee-ia", haut: FAQ_VISIBLES, bas: FAQ_RETROUVEE_JOURNEE, attendu: 6 },
   { nom: "/fr/formations", haut: FAQ_HUB, bas: FAQ_RETROUVEE_FORMATIONS, attendu: 2 },
   { nom: "/fr/methodologie", haut: FAQ_METHODE, bas: FAQ_RETROUVEE_METHODE, attendu: 1 },
   { nom: "/fr/a-propos", haut: FAQ_A_PROPOS, bas: FAQ_RETROUVEE_A_PROPOS, attendu: 3 },
@@ -165,14 +176,14 @@ describe("socle Faq : les questions du bas entrent dans la MÊME FAQPage, sans �
     ]);
   });
 
-  it("avecFaqRetrouvee : jamais deux fois la même question", () => {
-    const a: QR[] = [{ q: "A ?", r: "a" }];
-    expect(
-      avecFaqRetrouvee(a, [
-        { q: "A ?", r: "autre" },
-        { q: "B ?", r: "b" },
-      ]).map((x) => x.q),
-    ).toEqual(["A ?", "B ?"]);
+  it("repartirFaq : trois questions en haut, la suite en bas, jamais deux fois la même question", () => {
+    const qr = (...qs: string[]): QR[] => qs.map((q) => ({ q, r: "réponse" }));
+    const { haut, bas } = repartirFaq(
+      qr("L’audit ?", "B ?", "C ?", "D ?"),
+      qr("L'audit\u00a0?", "d ?", "E ?", "E ?"),
+    );
+    expect(haut.map((x) => x.q)).toEqual(["L’audit ?", "B ?", "C ?"]);
+    expect(bas.map((x) => x.q)).toEqual(["D ?", "E ?"]);
   });
 });
 
@@ -194,16 +205,8 @@ describe("textes remis, page par page", () => {
         "FAQ_RETROUVEE_AUDIT",
         "enPlus={FAQ_RETROUVEE_AUDIT}",
       ],
-      [
-        "src/app/[locale]/implementation/_v2027/CorpsHub.tsx",
-        "FAQ_RETROUVEE_HUB",
-        "enPlus={FAQ_RETROUVEE_HUB}",
-      ],
-      [
-        "src/app/[locale]/formations/_v2027/CorpsHub.tsx",
-        "FAQ_RETROUVEE_FORMATIONS",
-        "enPlus={FAQ_RETROUVEE_FORMATIONS}",
-      ],
+      ["src/app/[locale]/implementation/_v2027/CorpsHub.tsx", "faq.bas", "enPlus={faq.bas}"],
+      ["src/app/[locale]/formations/_v2027/CorpsHub.tsx", "FAQ.bas", "enPlus={FAQ.bas}"],
       [
         "src/app/[locale]/methodologie/_v2027/Corps.tsx",
         "FAQ_RETROUVEE_METHODE",
@@ -214,7 +217,7 @@ describe("textes remis, page par page", () => {
         "FAQ_RETROUVEE_A_PROPOS",
         "enPlus={FAQ_RETROUVEE_A_PROPOS}",
       ],
-      ["src/app/[locale]/formations/_v2027/CorpsFiche.tsx", "faqPlus", "enPlus={faqPlus}"],
+      ["src/app/[locale]/formations/_v2027/CorpsFiche.tsx", "faq.bas", "enPlus={faq.bas}"],
     ];
     for (const [fichier, liste, emetteur] of fichiers) {
       const src = lire(fichier);
@@ -227,11 +230,66 @@ describe("textes remis, page par page", () => {
     }
     // Journée IA : la FAQPage est faite par son propre fichier de données structurées.
     expect(lire("src/app/[locale]/journee-ia/_v2027/jsonld-2027.ts")).toContain(
-      "[...FAQ_VISIBLES, ...FAQ_RETROUVEE_JOURNEE]",
+      "[...FAQ_JOURNEE.haut, ...FAQ_JOURNEE.bas]",
     );
     expect(lire("src/app/[locale]/journee-ia/_v2027/Corps.tsx")).toMatch(
-      /<FaqRetrouvee[^>]*questions=\{FAQ_RETROUVEE_JOURNEE\}/,
+      /<FaqRetrouvee[^>]*questions=\{FAQ_JOURNEE\.bas\}/,
     );
+  });
+});
+
+describe("un seul bloc replié et aucune question répétée, page par page", () => {
+  /** Questions affichées, dans l'ordre, et questions de l'unique FAQPage. */
+  function lireFaq(html: string) {
+    const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(
+      (m) => cleQuestion(m[1]!.replace(/&#x27;/g, "'").replace(/&amp;/g, "&")),
+    );
+    const pages = [
+      ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
+    ]
+      .map((m) => JSON.parse(m[1]!) as { "@graph"?: unknown[] })
+      .flatMap((j) => (j["@graph"] ?? [j]) as { "@type": string; mainEntity: { name: string }[] }[])
+      .filter((n) => n["@type"] === "FAQPage");
+    return { visibles, pages };
+  }
+  function controlerRendu(nom: string, html: string) {
+    const { visibles, pages } = lireFaq(html);
+    expect(pages, nom).toHaveLength(1);
+    expect(
+      pages[0]!.mainEntity.map((x) => cleQuestion(x.name)),
+      nom,
+    ).toEqual(visibles);
+    expect(new Set(visibles).size, nom).toBe(visibles.length);
+    expect(html.match(/data-faq-retrouvee/g), nom).toHaveLength(1);
+    // Aucun autre repli de questions (« Plus de questions », « Autres questions ») au-dessus du bloc du bas.
+    const haut = html.slice(0, html.indexOf("data-faq-retrouvee"));
+    expect(haut, nom).not.toMatch(/<summary>(?:Plus de|Autres) questions<\/summary>/);
+    expect(haut.match(/<summary data-faq-q/g)?.length, nom).toBeLessThanOrEqual(QUESTIONS_D_EMBLEE);
+  }
+
+  it("/fr/implementation et /fr/formations", () => {
+    controlerRendu("/fr/implementation", renderToStaticMarkup(<CorpsHub2027 />));
+    controlerRendu("/fr/formations", renderToStaticMarkup(<CorpsFormations2027 />));
+  });
+
+  it("les fiches formation", () => {
+    for (const slug of listeSlugsFiches())
+      controlerRendu(slug, renderToStaticMarkup(<CorpsFormationFiche2027 slug={slug} />));
+  });
+
+  it("/fr/journee-ia : 3 en haut, 11 en bas, aucune répétée", () => {
+    const toutes = [...FAQ_JOURNEE.haut, ...FAQ_JOURNEE.bas].map((x) => cleQuestion(x.q));
+    expect(FAQ_JOURNEE.haut).toHaveLength(QUESTIONS_D_EMBLEE);
+    expect(toutes).toHaveLength(FAQ_VISIBLES.length + FAQ_RETROUVEE_JOURNEE.length);
+    expect(new Set(toutes).size).toBe(toutes.length);
+  });
+
+  it("une fiche ne pose pas deux fois la même question sous deux formes", () => {
+    const questions = (slug: string) => faqRetrouveeFiche(preparerFiche(slug)!).map((x) => x.q);
+    expect(questions("ia-pour-bien-commencer").join()).not.toMatch(/Quel est le format|prérequis/);
+    expect(questions("ia-pour-les-equipes").join()).not.toMatch(/Quels outils/);
+    expect(questions("ia-pour-la-sante").join()).not.toMatch(/À qui s’adresse/);
+    expect(questions("ia-pour-la-finance").join()).toMatch(/Quel est le format.*prérequis/);
   });
 });
 

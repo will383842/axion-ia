@@ -1,22 +1,19 @@
 /**
  * Journée IA v2027 : questions de l'ancienne page `/fr/journee-ia`, remises en bas de page (« Autres questions »).
- * Textes repris de `journee-ia/contenu.ts` (anciens `faq-audit-cout`, `faq-garantie-calcul`, `faq-temps`,
- * `faq-donnees`, `faq-chatgpt`, `faq-secteur`, `faq-connaitre`), corrigés : aucune durée du déroulé, aucun délai,
- * question reformulée pour nommer la Journée IA. Non remise (à trancher par Will) : « Quand recevons-nous le rapport ? ».
+ * Textes repris de `journee-ia/contenu.ts` (anciens `faq-garantie-calcul`, `faq-temps`, `faq-donnees`, `faq-chatgpt`,
+ * `faq-secteur`, `faq-connaitre`), corrigés : aucune durée du déroulé, aucun délai, question reformulée pour nommer la
+ * Journée IA. Non remises : « Quand recevons-nous le rapport ? » (à trancher par Will) et « Combien coûte un audit IA
+ * pour une PME ? » (posée sur `/fr/audit` ; ici elle doublait « Combien coûte la Journée IA ? »).
  */
-import type { QuestionFaq } from "@/components/pages-2027/socle/Faq";
+import { repartirFaq } from "@/components/pages-2027/socle/FaqRetrouvee";
 
-import { PRIX_HT } from "./contenu-2027";
+import { FAQ_VISIBLES, type QuestionJournee } from "./contenu-2027";
 
 const Q = "\u00a0?";
 
 export const SUJET_FAQ_RETROUVEE_JOURNEE = "la Journée IA";
 
-export const FAQ_RETROUVEE_JOURNEE: ReadonlyArray<QuestionFaq> = [
-  {
-    q: `Combien coûte un audit IA pour une PME${Q}`,
-    r: `Pour une PME, l’audit IA est compris dans la Journée IA, à ${PRIX_HT} : l’audit le matin, la formation de vos équipes l’après-midi, puis le rapport chiffré. L’audit IA approfondi se chiffre sur devis écrit, après un échange. Rien ne se paie en ligne.`,
-  },
+export const FAQ_RETROUVEE_JOURNEE: ReadonlyArray<QuestionJournee> = [
   {
     q: `Comment calculez-vous les gains identifiés${Q}`,
     r: "Les gains identifiés par la Journée IA sont une estimation sur une année pleine, pas un engagement de résultat. Pour chaque tâche retenue, le rapport compte les heures gagnées, valorisées au coût horaire que vous nous indiquez, les dépenses évitées et les erreurs évitées. Le coût des outils nécessaires est retiré. Conditions : CGV art. 47.10.",
@@ -42,3 +39,6 @@ export const FAQ_RETROUVEE_JOURNEE: ReadonlyArray<QuestionFaq> = [
     r: "Non, la Journée IA ne demande aucune connaissance de l’IA. La formation part des tâches de vos équipes, pas de la technique. Ceux qui n’ont jamais utilisé l’IA démarrent à leur rythme ; ceux qui l’utilisent déjà repartent avec une méthode et des règles communes. Aucun logiciel à apprendre avant la journée.",
   },
 ];
+
+/** FAQ de la page : `haut` dans la section, `bas` dans le bloc du bas. Même liste pour l'affichage et le FAQPage. */
+export const FAQ_JOURNEE = repartirFaq(FAQ_VISIBLES, FAQ_RETROUVEE_JOURNEE);

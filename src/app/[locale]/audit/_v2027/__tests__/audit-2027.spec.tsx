@@ -209,9 +209,9 @@ describe("rendu des quatre pages", () => {
     }
   });
 
-  it("la FAQ visible est exactement le FAQPage (hub 7 + 5 remises en bas, niveau 4, demande 4)", async () => {
+  it("la FAQ visible est exactement le FAQPage (hub 7 + 4 remises en bas, niveau 4, demande 4)", async () => {
     const attendu: Record<string, number> = {
-      hub: 12,
+      hub: 11,
       cible: 4,
       "strategique-pme": 4,
       "strategique-eti": 4,
@@ -386,12 +386,11 @@ describe("refonte GEO lot 3 : questions remises et mot-clé de l'ancienne page (
     expect(contenu.HUB.appui).toMatch(/\bPME\b/);
   });
 
-  it("les 5 questions de l'ancienne page sont en bas, dans un seul bloc replié, après le dernier écran", async () => {
+  it("les 4 questions de l'ancienne page sont en bas, dans un seul bloc replié, après le dernier écran", async () => {
     const html = await hub();
     const bloc = html.slice(html.indexOf("data-faq-retrouvee"));
     expect(html.indexOf("data-faq-retrouvee")).toBeGreaterThan(html.indexOf('id="appel-final"'));
     for (const q of [
-      "Que contient un audit IA pour une PME",
       "Combien coûte un audit IA pour une PME",
       "Comment démarre un audit IA avec Axion-IA.com",
       "Axion-IA.com peut-elle facturer en France",
@@ -399,7 +398,7 @@ describe("refonte GEO lot 3 : questions remises et mot-clé de l'ancienne page (
     ]) {
       expect(texteDe(bloc), q).toContain(q);
     }
-    expect(bloc.match(/<summary data-faq-q="">/g)).toHaveLength(5);
+    expect(bloc.match(/<summary data-faq-q="">/g)).toHaveLength(4);
     expect(bloc).toMatch(/<details class="p27-faq-plus-groupe"><summary>/);
   });
 });
