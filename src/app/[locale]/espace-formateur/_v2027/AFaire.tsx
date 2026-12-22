@@ -10,24 +10,50 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { EcheancesFormateur } from "@/components/espace-formateur/EcheancesFormateur";
-import { SignatureDocument } from "@/components/espace-formateur/SignatureDocument";
-import { signerContratTravailFormateurAction } from "@/server/actions/qualiopi/contrat-travail-signature";
-import { signerLettreMissionFormateurAction } from "@/server/actions/qualiopi/lettre-mission-signature";
+import {
+  SignatureDocument,
+  type SignatureDocumentProps,
+} from "@/components/espace-formateur/SignatureDocument";
 import { FORMATEUR_SESSIONS_PATH } from "@/server/formateur/collectif-labels";
 import type { EcheanceFormateur } from "@/server/formateur/echeances-formateur";
 import { FORMATEUR_BASE_PATH } from "@/server/formateur/routes";
-import type { lireContratsTravailDuFormateur } from "@/server/qualiopi/documents/signature/contrat-travail-queries";
-import type { lireLettresMissionDuFormateur } from "@/server/qualiopi/documents/signature/lettre-mission-queries";
-import { eurosCourts } from "@/server/qualiopi/formateurs-independants/choix-formateur";
-import type { PropositionChiffree } from "@/server/qualiopi/formateurs-independants/proposition-chiffree";
-import type { listerMissionsAConfirmer } from "@/server/qualiopi/trainers/mission-formateur";
 
 import { Feuillet, Vue } from "./commun";
 import { Picto, type NomPicto } from "./pictos";
 
-type Missions = Awaited<ReturnType<typeof listerMissionsAConfirmer>>;
-type Lettres = Awaited<ReturnType<typeof lireLettresMissionDuFormateur>>;
-type Contrats = Awaited<ReturnType<typeof lireContratsTravailDuFormateur>>;
+/*
+ * Formes des données, décrites ici plutôt qu'importées : le domaine Qualiopi reste cloisonné (garde
+ * `qualiopi:isolation-check`), c'est `page.tsx` qui le lit et qui passe ses résultats.
+ */
+type PieceASigner = Pick<
+  SignatureDocumentProps,
+  | "documentGenereId"
+  | "numero"
+  | "parties"
+  | "peutAgir"
+  | "motifBlocage"
+  | "mentions"
+  | "plafondProbant"
+>;
+interface MissionAConfirmer {
+  id: string;
+  solliciteAt: Date;
+  echeanceReponseAt: Date | null;
+  session: { id: string; numero: string; titreSession: string; dateDebut: Date; dateFin: Date };
+}
+interface LettreASigner extends PieceASigner {
+  estCadre: boolean;
+  periodeLisible: string | null;
+  sessionTitre: string | null;
+  sessionNumero: string | null;
+}
+interface ContratASigner extends PieceASigner {
+  natureLisible: string;
+  emisLeLisible: string;
+}
+type Missions = ReadonlyArray<MissionAConfirmer>;
+type Lettres = ReadonlyArray<LettreASigner>;
+type Contrats = ReadonlyArray<ContratASigner>;
 
 const dateCourte = new Intl.DateTimeFormat("fr-FR", {
   day: "numeric",
@@ -98,21 +124,29 @@ function Bloc({
 export function AFaire2027({
   phrase,
   missions,
-  chiffrees,
+  totaux,
   echeances,
   contrats,
   lettres,
   aSigner,
+  signerContrat,
+  signerLettre,
 }: {
   /** La phrase d'accueil, composée par la page (mêmes mots que la version actuelle). */
   phrase: string;
   missions: Missions;
-  /** `null` : interrupteur `formateurs.choix_cartes` coupé (liens d'avant, aucun montant). */
-  chiffrees: ReadonlyMap<string, PropositionChiffree | null> | null;
+  /**
+   * Total HT de chaque proposition, déjà mis en forme par la page (valeur de `lirePropositionChiffree`, jamais un
+   * calcul d'ici). `null` : interrupteur `formateurs.choix_cartes` coupé (liens d'avant, aucun montant).
+   */
+  totaux: ReadonlyMap<string, string | null> | null;
   echeances: ReadonlyArray<EcheanceFormateur>;
   contrats: Contrats;
   lettres: Lettres;
   aSigner: number;
+  /** Actions serveur de signature, celles de la page actuelle, passées telles quelles. */
+  signerContrat: SignatureDocumentProps["signerAction"];
+  signerLettre: SignatureDocumentProps["signerAction"];
 }) {
   const total = missions.length + aSigner + echeances.length;
   // Le bouton du premier écran mène à ce qui presse le plus, dans l'ordre de la page.
@@ -185,7 +219,7 @@ export function AFaire2027({
         <Bloc id="missions" picto="boussole" titre="Missions à confirmer">
           <ul className="fa-missions">
             {missions.map((m) => {
-              const chiffree = chiffrees?.get(m.id) ?? null;
+              const total = totaux?.get(m.id) ?? null;
               return (
                 <li key={m.id} className="fa-mission">
                   <Feuillet date={m.session.dateDebut} />
@@ -198,7 +232,7 @@ export function AFaire2027({
                       {dateCourte.format(m.session.dateFin)}
                       {" — "}proposée le {dateCourte.format(m.solliciteAt)}.
                     </p>
-                    {chiffrees !== null ? (
+                    {totaux !== null ? (
                       <>
                         {m.echeanceReponseAt !== null ? (
                           <p className="fa-mission-avant">
@@ -207,10 +241,9 @@ export function AFaire2027({
                           </p>
                         ) : null}
                         <div className="fa-mission-bas">
-                          {chiffree != null ? (
+                          {total !== null ? (
                             <p className="fa-mission-total">
-                              <span>Total</span>{" "}
-                              <strong>{eurosCourts(chiffree.totalHtCents)} HT</strong>
+                              <span>Total</span> <strong>{total} HT</strong>
                             </p>
                           ) : null}
                           <Link
@@ -274,7 +307,7 @@ export function AFaire2027({
                 plafondProbant={contrat.plafondProbant}
                 libelleBouton="Signer mon contrat de travail"
                 labelSignature="Signature du salarié"
-                signerAction={signerContratTravailFormateurAction}
+                signerAction={signerContrat}
               />
             </div>
           ))}
@@ -321,7 +354,7 @@ export function AFaire2027({
                 plafondProbant={lettre.plafondProbant}
                 libelleBouton="Signer la lettre de mission"
                 labelSignature="Signature du formateur"
-                signerAction={signerLettreMissionFormateurAction}
+                signerAction={signerLettre}
               />
             </div>
           ))}

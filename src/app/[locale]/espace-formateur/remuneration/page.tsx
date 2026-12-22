@@ -182,7 +182,8 @@ export default async function RemunerationFormateurPage({
           aLaMission={aLaMission}
           enAttenteAttestation={enAttenteAttestation}
           messageAttenteAttestation={MESSAGE_ATTENTE_ATTESTATION}
-          motifsIban={motifsIban}
+          messagesIban={motifsIban.map((m) => LIBELLE_CHANGEMENT_IBAN_FORMATEUR[m])}
+          longueurMaxDesaccord={LONGUEUR_MAX_DESACCORD}
           retour={retour}
           desaccordOuvert={sp.desaccord}
         />

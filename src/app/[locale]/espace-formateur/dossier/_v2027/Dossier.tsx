@@ -7,9 +7,6 @@
  * pièce qui n'attend aucun geste est replié (`<details>`), ouvert d'office quand un geste est attendu.
  * SERVEUR, formulaires natifs : aucun JavaScript client.
  */
-import type { lireDemandesEnCours } from "@/server/qualiopi/formateurs-independants/changements-coordonnees";
-import type { VueMonDossier } from "@/server/qualiopi/formateurs-independants/mon-dossier";
-
 import { Vue } from "../../_v2027/commun";
 import { Picto } from "../../_v2027/pictos";
 import {
@@ -19,7 +16,20 @@ import {
   transmettreMonNumeroAction,
 } from "../actions";
 
-type Demandes = Awaited<ReturnType<typeof lireDemandesEnCours>>;
+/*
+ * Formes des données, décrites ici plutôt qu'importées : le domaine Qualiopi reste cloisonné (garde
+ * `qualiopi:isolation-check`), c'est `page.tsx` qui le lit et qui passe ses résultats.
+ */
+interface VueMonDossier {
+  readonly bloque: boolean;
+  readonly pieces: ReadonlyArray<{
+    readonly type: string;
+    readonly libelleType: string;
+    readonly libelle: string;
+    readonly geste: boolean;
+  }>;
+}
+type Demandes = ReadonlyArray<{ readonly nature: string; readonly createdAt: Date }>;
 
 const JOUR_FR = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" });
 

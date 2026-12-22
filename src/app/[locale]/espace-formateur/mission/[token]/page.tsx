@@ -75,7 +75,15 @@ export default async function Page({
   if (nouvelle) {
     const { Mission2027 } = await import("./_v2027/Mission");
     return (
-      <Mission2027 token={token} mission={mission} chiffree={chiffree} refusLibre={refusLibre} />
+      <Mission2027
+        token={token}
+        mission={mission}
+        chiffree={chiffree}
+        refusLibre={refusLibre}
+        motifMin={MOTIF_REFUS_MIN}
+        libelleStatut={mission !== null ? LIBELLE_STATUT_MISSION[mission.statut] : ""}
+        actionApresDelai={ecrireApresDelaiAction}
+      />
     );
   }
 

@@ -167,11 +167,22 @@ export default async function EspaceFormateurAccueilPage({
               : ""
           }${resume(aSigner, echeances.length)}`}
           missions={missions}
-          chiffrees={chiffrees}
+          totaux={
+            chiffrees === null
+              ? null
+              : new Map(
+                  [...chiffrees].map(([id, p]) => [
+                    id,
+                    p === null ? null : eurosCourts(p.totalHtCents),
+                  ]),
+                )
+          }
           echeances={echeances}
           contrats={contrats}
           lettres={lettres}
           aSigner={aSigner}
+          signerContrat={signerContratTravailFormateurAction}
+          signerLettre={signerLettreMissionFormateurAction}
         />
       </CoquilleFormateur>
     );

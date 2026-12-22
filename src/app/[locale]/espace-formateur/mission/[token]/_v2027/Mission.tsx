@@ -19,20 +19,33 @@ import {
 } from "@/components/espace-formateur/mission-copy";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
-import { ecrireApresDelaiAction } from "@/server/actions/qualiopi/mission-formateur";
 import { MODALITE_LABELS, ROLE_FORMATEUR_LABELS } from "@/server/formateur/collectif-labels";
 import { FORMATEUR_CONNEXION_PATH } from "@/server/formateur/routes";
-import type { PropositionChiffree } from "@/server/qualiopi/formateurs-independants/proposition-chiffree";
-import {
-  LIBELLE_STATUT_MISSION,
-  MOTIF_REFUS_MIN,
-  type lireMissionParJeton,
-} from "@/server/qualiopi/trainers/mission-formateur";
 
 import { Feuillet } from "../../../_v2027/commun";
 import { Picto, type NomPicto } from "../../../_v2027/pictos";
 
-type Mission = Awaited<ReturnType<typeof lireMissionParJeton>>;
+/*
+ * Formes des données, décrites ici plutôt qu'importées : le domaine Qualiopi reste cloisonné (garde
+ * `qualiopi:isolation-check`), c'est `page.tsx` qui le lit et qui passe ses résultats.
+ */
+type PropositionChiffree = React.ComponentProps<typeof PropositionSixLignes>["proposition"];
+type Mission = {
+  statut: string;
+  role: keyof typeof ROLE_FORMATEUR_LABELS;
+  echeanceReponseAt: Date | null;
+  delaiDepasse: boolean;
+  trainer: { prenom: string; nom: string };
+  session: {
+    numero: string;
+    titreSession: string;
+    dateDebut: Date;
+    dateFin: Date;
+    modalite: string;
+    lieu: string | null;
+    effectif: string;
+  };
+} | null;
 
 const dateFmt = new Intl.DateTimeFormat("fr-FR", {
   weekday: "long",
@@ -66,11 +79,20 @@ export function Mission2027({
   mission,
   chiffree,
   refusLibre,
+  motifMin,
+  libelleStatut,
+  actionApresDelai,
 }: {
   token: string;
   mission: Mission;
   chiffree: PropositionChiffree | null;
   refusLibre: boolean;
+  /** Longueur minimale du motif de refus (constante du domaine, passée par la page). */
+  motifMin: number;
+  /** Libellé du statut de la mission (`LIBELLE_STATUT_MISSION`), résolu par la page ; vide si le lien est mort. */
+  libelleStatut: string;
+  /** Action serveur du message après délai, celle de la page actuelle. */
+  actionApresDelai: React.ComponentProps<typeof MissionMessageApresDelai>["action"];
 }) {
   return (
     <CadrePage2027 cle="espace-formateur">
@@ -169,7 +191,7 @@ export function Mission2027({
                           ? "Acceptez-vous d'animer cette session ?"
                           : "Acceptez-vous d'animer cette session ? Un refus doit être motivé : il nous aide à réaffecter la session rapidement."
                       }
-                      motifMin={MOTIF_REFUS_MIN}
+                      motifMin={motifMin}
                       refusLibre={refusLibre}
                     />
                   </div>
@@ -183,9 +205,7 @@ export function Mission2027({
                             ? SUITE_APRES_REPONSE[mission.statut].titre
                             : mission.delaiDepasse
                               ? "Le délai de réponse est dépassé."
-                              : `Cette proposition n'attend plus de réponse : ${LIBELLE_STATUT_MISSION[
-                                  mission.statut
-                                ].toLowerCase()}.`}
+                              : `Cette proposition n'attend plus de réponse : ${libelleStatut.toLowerCase()}.`}
                       </h2>
                       <p>
                         {refusLibre && mission.statut === "refusee"
@@ -203,7 +223,7 @@ export function Mission2027({
                     {/* Canal de rattrapage : jamais quand la proposition peut encore être acceptée par ce lien. */}
                     {mission.statut !== "acceptee" && mission.statut !== "refusee" ? (
                       <div className="fm-form efa">
-                        <MissionMessageApresDelai token={token} action={ecrireApresDelaiAction} />
+                        <MissionMessageApresDelai token={token} action={actionApresDelai} />
                       </div>
                     ) : null}
                   </>

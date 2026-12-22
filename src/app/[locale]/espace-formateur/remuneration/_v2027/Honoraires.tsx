@@ -10,19 +10,38 @@
  * champs) sont ceux de la page actuelle. SERVEUR, aucun JavaScript client.
  */
 import { signalerDesaccordFormAction } from "@/server/actions/formateur/desaccord.actions";
-import { LONGUEUR_MAX_DESACCORD } from "@/server/qualiopi/formateurs-independants/paiement/desaccord-mission";
-import {
-  LIBELLE_CHANGEMENT_IBAN_FORMATEUR,
-  type MotifChangementIban,
-} from "@/server/qualiopi/formateurs-independants/paiement/virement-mission";
-import type { lireRemunerationDuFormateur } from "@/server/qualiopi/remuneration/pilotage-formateurs";
-import type { listRelevesDuFormateur } from "@/server/qualiopi/remuneration/queries";
 
 import { Pastille, Vue, type TonPastille } from "../../_v2027/commun";
 import { Picto } from "../../_v2027/pictos";
 
-type Releves = Awaited<ReturnType<typeof listRelevesDuFormateur>>;
-type Moi = Awaited<ReturnType<typeof lireRemunerationDuFormateur>>;
+/*
+ * Formes des données, décrites ici plutôt qu'importées : le domaine Qualiopi reste cloisonné (garde
+ * `qualiopi:isolation-check`), c'est `page.tsx` qui le lit et qui passe ses résultats.
+ */
+interface Releve {
+  id: string;
+  periodeYear: number;
+  periodeMonth: number;
+  totalTtcCents: number;
+  totalHtCents: number;
+  tvaCents: number;
+  numeroFacture: string | null;
+  estAvoir: boolean;
+  avoirDeNumero: string | null;
+  payeAt: Date | null;
+  deMission: boolean;
+  echeance: Date | null;
+  contesteeAt: Date | null;
+  desaccordNonRetenu: boolean;
+  contestable: boolean;
+  contestationAvantAt: Date | null;
+  documentId: string | null;
+}
+type Releves = ReadonlyArray<Releve>;
+type Moi = {
+  situation: { moisLabel: string; complementDuMoisCents: number; detteCents: number } | null;
+  fixeMensuelBrutCents: number | null;
+} | null;
 
 const MOIS = [
   "janvier",
@@ -44,7 +63,7 @@ const euros = (cents: number): string =>
 const jour = (d: Date): string => d.toLocaleDateString("fr-FR");
 
 /** L'état d'un relevé en un mot, pour la pastille ; la phrase complète reste écrite dessous. */
-function etatCourt(r: Releves[number]): { ton: TonPastille; mot: string } {
+function etatCourt(r: Releve): { ton: TonPastille; mot: string } {
   if (r.estAvoir) return { ton: "arret", mot: "Avoir" };
   if (r.payeAt !== null) return { ton: "fait", mot: "Payé" };
   if (r.contesteeAt !== null && !r.desaccordNonRetenu) return { ton: "cours", mot: "Désaccord" };
@@ -59,7 +78,8 @@ export function Honoraires2027({
   aLaMission,
   enAttenteAttestation,
   messageAttenteAttestation,
-  motifsIban,
+  messagesIban,
+  longueurMaxDesaccord,
   retour,
   desaccordOuvert,
 }: {
@@ -69,7 +89,9 @@ export function Honoraires2027({
   aLaMission: boolean;
   enAttenteAttestation: ReadonlySet<string>;
   messageAttenteAttestation: string;
-  motifsIban: ReadonlyArray<MotifChangementIban>;
+  /** Phrases du virement retenu par un changement de compte, déjà résolues par la page (une par motif). */
+  messagesIban: ReadonlyArray<string>;
+  longueurMaxDesaccord: number;
   retour: { ok: boolean; texte: string } | undefined;
   /** Identifiant du relevé dont le formulaire de désaccord est ouvert (`?desaccord=`). */
   desaccordOuvert: string | undefined;
@@ -289,9 +311,9 @@ export function Honoraires2027({
 
                     {!paye &&
                       !r.estAvoir &&
-                      motifsIban.map((m) => (
+                      messagesIban.map((m) => (
                         <p key={m} className="fh-alerte">
-                          {LIBELLE_CHANGEMENT_IBAN_FORMATEUR[m]}
+                          {m}
                         </p>
                       ))}
 
@@ -325,7 +347,7 @@ export function Honoraires2027({
                               id={`texte-${r.id}`}
                               name="texte"
                               required
-                              maxLength={LONGUEUR_MAX_DESACCORD}
+                              maxLength={longueurMaxDesaccord}
                               rows={4}
                               className="efb-zone"
                             />

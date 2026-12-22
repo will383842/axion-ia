@@ -86,13 +86,13 @@ describe("branchement des pages", () => {
     expect(src.length).toBeGreaterThan(1500);
   });
 
-  it("aucune vue n'est un module client, une seule porte un <main> (la connexion, hors coquille)", () => {
+  it("aucune vue n'est un module client, aucune n'ouvre un <main> (le layout du site en porte déjà un)", () => {
     const fichiers = vues(resolve(RACINE, ESPACE));
     expect(fichiers.length).toBeGreaterThanOrEqual(11);
     for (const f of fichiers) {
       const src = readFileSync(f, "utf8");
       expect(src, f).not.toMatch(/^["']use client["']/m);
-      if (!f.includes("connexion")) expect(src, f).not.toMatch(/<main[\s>]/);
+      expect(src.replace(/\{\/\*[\s\S]*?\*\/\}/g, ""), f).not.toMatch(/<main[\s>]/);
     }
   });
 

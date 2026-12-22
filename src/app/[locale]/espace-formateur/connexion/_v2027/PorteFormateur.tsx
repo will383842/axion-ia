@@ -18,7 +18,8 @@ export function PorteFormateur2027({ erreur }: { erreur?: string | undefined }) 
     <CadrePage2027 cle="porte-formateur">
       <FeuillePage2027 cle="formateur-commun" />
       <FeuillePage2027 cle="formateur-porte" />
-      <main className="fv fp">
+      {/* Pas de <main> ici : le layout du site en porte déjà un (un seul par document). */}
+      <div className="fv fp">
         <div className="p27-in fp-in">
           <div className="fp-carte">
             <p className="fv-kick">
@@ -57,7 +58,7 @@ export function PorteFormateur2027({ erreur }: { erreur?: string | undefined }) 
             </p>
           </div>
         </div>
-      </main>
+      </div>
     </CadrePage2027>
   );
 }
