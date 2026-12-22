@@ -179,14 +179,14 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
   {
     id: "geo-tpe-rural",
     cat: "general",
-    q: "Et pour les artisans, TPE, PME et ETI en zone rurale\u00a0?",
+    q: "Et pour les artisans, les TPE ou les PME en zone rurale\u00a0?",
     reponse: [
-      "Oui, sans réserve. Artisans, commerçants, TPE, PME et ETI sont accompagnés partout en France, y compris en zone rurale et dans les petites villes. La taille de votre commune ne change ni l’accès aux prestations, ni les conditions tarifaires : elles sont identiques d’un bout à l’autre du territoire.",
+      "Oui, sans réserve. Artisans, commerçants, TPE comme PME sont accompagnés partout en France, y compris en zone rurale et dans les petites villes. La taille de votre commune ne change ni l’accès aux prestations, ni les conditions tarifaires : elles sont identiques d’un bout à l’autre du territoire.",
       "Quand le terrain est indispensable, parce qu’il faut voir un atelier, un poste de production ou réunir toute l’équipe, l’intervention sur site reste évidemment possible.",
       "Concrètement, un artisan ou un commerçant ne démarre pas par un chantier lourd.",
     ],
     points: [
-      "Artisans, commerçants, TPE, PME et ETI, partout en France",
+      "Artisans, commerçants, TPE, PME, partout en France",
       "Zones rurales et petites villes incluses, sans condition de taille",
       "Le distanciel fait gagner du temps, à qualité égale",
       "Sur site quand le terrain l’exige : atelier, production, équipe entière",
@@ -817,7 +817,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
   {
     id: "pme-ia",
     cat: "general",
-    q: "Comment l’IA aide-t-elle une TPE, PME ou ETI concrètement\u00a0?",
+    q: "Comment l’IA aide-t-elle une TPE ou une PME concrètement\u00a0?",
     reponse: [
       "Par des gains de temps sur des tâches quotidiennes, obtenus sans projet informatique. Dans une PME, les usages qui rapportent le plus vite sont toujours les mêmes : la rédaction d’e-mails et de propositions commerciales, les comptes-rendus de réunion générés automatiquement, la recherche d’informations et la veille, la qualification de prospects par scoring automatisé et la génération de rapports internes.",
       "Ce sont des usages transversaux : ils concernent le commercial comme la comptabilité, les RH comme la direction. Une PME n’a donc pas besoin de lancer un chantier data pour en profiter — un assistant bien configuré sur les bons cas suffit à démarrer.",
@@ -906,14 +906,14 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Qu’est-ce qu’un audit IA d’entreprise\u00a0?",
     reponse: [
       "Un audit IA d’entreprise est un diagnostic qui cartographie vos processus existants, identifie les opportunités d’automatisation ou d’assistance par l’IA, les scores sur deux axes — ROI estimé et complexité technique —, chiffre chacune en effort, coût et délai, puis livre un plan d’implémentation priorisé.",
-      "Il existe quatre niveaux, calibrés sur la taille et le périmètre.",
-      "Le livrable est toujours un document écrit — de 8 à 15 pages pour l’audit sur place, jusqu’à 60 à 80 pages pour l’ETI — accompagné d’une restitution orale. Chaque recommandation est cadrée RGPD (où sont les données, qui y accède, sur quelle base juridique) et vérifiée au regard de l’AI Act 2026.",
+      "Il existe plusieurs niveaux, calibrés sur la taille et le périmètre.",
+      "Le livrable est toujours un document écrit, accompagné d’une restitution orale. Chaque recommandation est cadrée RGPD (où sont les données, qui y accède, sur quelle base juridique).",
     ],
     points: [
       "Cartographie des processus, puis scoring ROI et complexité de chaque opportunité",
-      "Quatre niveaux : sur place (TPE), Ciblé, Stratégique PME, Stratégique ETI",
-      "Livrable écrit de 8-15 à 60-80 pages selon le niveau, plus une restitution",
-      "Chaque recommandation cadrée RGPD et vérifiée au regard de l’AI Act 2026",
+      "Plusieurs niveaux : sur place (TPE), Ciblé, Stratégique",
+      "Livrable écrit, plus une restitution",
+      "Chaque recommandation cadrée RGPD : où sont les données, qui y accède",
     ],
     chiffres: [
       {
@@ -1247,7 +1247,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
   {
     id: "heures-semaine-pme",
     cat: "general",
-    q: "Combien d’heures par semaine l’IA libère-t-elle en TPE, PME ou ETI\u00a0?",
+    q: "Combien d’heures par semaine l’IA libère-t-elle en TPE ou en PME\u00a0?",
     reponse: [
       "Cela dépend du poste : on ne peut pas l’annoncer sans regarder votre entreprise.",
       "Plus un poste comporte d’écrit et de recherche d’informations, plus il y a de temps à récupérer.",
@@ -1284,7 +1284,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
   {
     id: "tpe-ia",
     cat: "implementation",
-    q: "La mise en place de l’IA est-elle adaptée aux TPE, PME et ETI\u202f?",
+    q: "La mise en place de l’IA est-elle adaptée aux TPE et aux PME\u202f?",
     reponse: [
       "Oui, et c’est souvent plus simple qu’en grande entreprise : moins de couches de validation, un dirigeant qui décide vite, des processus qu’on tient encore en tête. Le seul vrai prérequis, c’est d’avoir une tâche répétitive ou un agacement quotidien à traiter.",
       "Trois formats servent de porte d’entrée. La formation collective, sur une journée sur site, fait monter l’équipe en compétence sur ses propres cas. L’audit sur place cartographie l’entreprise en une journée et priorise ce qui rapporte le plus vite. Le Pilote IA, lui, teste l’IA sur un seul processus ciblé et prouve la valeur avant tout déploiement large.",
@@ -1311,7 +1311,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas réservé aux entreprises structurées",
         detail:
-          "On couvre l’artisan qui veut fluidifier ses devis et son suivi client comme le grand groupe. Le critère n’est pas la taille, mais l’existence d’une tâche répétitive à absorber.",
+          "On couvre l’artisan qui veut fluidifier ses devis et son suivi client comme la PME organisée en plusieurs services. Le critère n’est pas la taille, mais l’existence d’une tâche répétitive à absorber.",
       },
       {
         titre: "Un pilote n’est pas un déploiement",
@@ -1393,7 +1393,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Que se passe-t-il après la mise en place de l’IA\u202f?",
     reponse: [
       "Une fois la mise en place livrée, le code, les workflows et la documentation sont à vous. La livraison a lieu à la mise en production.",
-      "Rien n’est imposé ensuite. Le code, les workflows et la documentation vous sont livrés, tout continue de tourner sans nous. Un contrat de maintenance optionnel existe sur devis, pour ceux qui le souhaitent. Un besoin nouveau est chiffré comme une mission complémentaire — pas absorbé dans un abonnement flou.",
+      "Rien n’est imposé ensuite. Le code, les workflows et la documentation vous sont livrés, tout continue de tourner sans nous. Un contrat de maintenance optionnel existe sur devis, pour ceux qui le souhaitent. Un besoin nouveau est chiffré comme une mission complémentaire, sur devis, après un échange.",
     ],
     points: [
       "Livraison à la mise en production : le code et la documentation sont à vous",
@@ -1403,13 +1403,13 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     chiffres: [
       {
         valeur: "0",
-        legende: "abonnement obligatoire",
+        legende: "engagement de durée imposé",
       },
     ],
     etapes: [],
     nuances: [
       {
-        titre: "Ce n’est pas un abonnement déguisé",
+        titre: "La maintenance reste un choix",
         detail:
           "Le contrat de maintenance est optionnel et se souscrit sur devis. Si vous ne le prenez pas, rien ne s’arrête : la solution vous appartient et continue de fonctionner.",
       },
@@ -1433,7 +1433,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
   {
     id: "cout-projet-ia-pme",
     cat: "pricing",
-    q: "Combien coûte un projet IA en TPE, PME ou ETI\u00a0?",
+    q: "Combien coûte un projet IA en TPE ou en PME\u00a0?",
     reponse: [
       "Une journée de coaching IA, avec un collaborateur ou avec le dirigeant ; une journée collective en intra, pour un groupe de 2 à 15 participants — un prix par groupe, jamais par personne ; un audit IA d’une journée sur site, calibré pour une PME, ou les niveaux ciblé et stratégique : le montant dépend de l’effectif, du périmètre et du format. Seule la Journée IA a un prix fixe : {journee-ia}.",
       "L’implémentation se chiffre au périmètre. Le pilote se concentre sur un seul cas d’usage prioritaire ; les déploiements multi-cas en PME passent par un devis détaillé, parce que le nombre d’intégrations et de connexions à vos outils change tout. Une PME démarre presque toujours par une seule journée, pas par un programme.",
@@ -1837,7 +1837,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Cadrage et entretiens",
         detail:
-          "Cadrage du périmètre puis entretiens terrain : de trois entretiens pour un audit Ciblé à trente pour un ETI, plus la collecte documentaire.",
+          "Cadrage du périmètre puis entretiens terrain : de trois entretiens pour un audit Ciblé à trente pour l’audit Stratégique le plus étendu, plus la collecte documentaire.",
       },
       {
         titre: "Cartographie et scoring",
@@ -1847,7 +1847,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Plan d’exécution et restitution",
         detail:
-          "Remise du plan chiffré et atelier de restitution — en COMEX pour une PME, devant le comité exécutif et le board pour un audit ETI.",
+          "Remise du plan chiffré et atelier de restitution — en comité de direction pour une PME.",
       },
     ],
     nuances: [
@@ -1865,7 +1865,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Que contient le rapport d’un audit IA\u00a0?",
     reponse: [
       "Le rapport d’audit IA Axion-IA.com contient cinq blocs : la cartographie de vos processus et de leurs points de friction ; une liste priorisée de cas d’usage IA concrets ; pour chacun, une estimation du ROI et du temps gagné ; les outils et l’architecture recommandés, cadrés RGPD et souveraineté ; enfin une feuille de route séquencée. C’est un document fait pour arbitrer, pas un rapport théorique.",
-      "Son volume suit le niveau d’audit : 8 à 15 pages pour l’audit sur place d’une TPE, jusqu’à 60 à 80 pages board-ready pour un audit Stratégique ETI.",
+      "Son volume suit le niveau d’audit : 8 à 15 pages pour l’audit sur place d’une TPE, jusqu’à 60 à 80 pages pour l’audit Stratégique le plus étendu.",
     ],
     points: [
       "Cartographie des processus et des points de friction",
@@ -1885,7 +1885,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       },
       {
         valeur: "60-80 p.",
-        legende: "pour l’audit ETI",
+        legende: "pour l’audit Stratégique le plus étendu",
       },
       {
         valeur: "3-5",
@@ -3444,7 +3444,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Qui doit piloter l’IA dans l’entreprise\u00a0?",
     reponse: [
       "Trois rôles, et surtout pas un service informatique dédié. La direction donne la vision et arbitre les priorités. Un référent métier motivé — le « champion » interne — porte l’usage au quotidien et sert de premier recours pour ses collègues. Un accompagnement externe apporte le cadrage et la montée en compétence, le temps que l’autonomie s’installe.",
-      "Dans les TPE, PME et ETI, c’est souvent le dirigeant lui-même qui impulse, et c’est une bonne nouvelle : les décisions se prennent vite. L’essentiel tient alors en deux conditions. Un sponsor clairement identifié à la direction, parce qu’un projet IA sans arbitre s’enlise dès qu’il touche à un process partagé entre plusieurs services. Et un premier cas d’usage concret, parce que rien n’embarque une équipe comme un collègue qui gagne des heures chaque semaine.",
+      "Dans les TPE et les PME, c’est souvent le dirigeant lui-même qui impulse, et c’est une bonne nouvelle : les décisions se prennent vite. L’essentiel tient alors en deux conditions. Un sponsor clairement identifié à la direction, parce qu’un projet IA sans arbitre s’enlise dès qu’il touche à un process partagé entre plusieurs services. Et un premier cas d’usage concret, parce que rien n’embarque une équipe comme un collègue qui gagne des heures chaque semaine.",
       "Le référent n’a pas besoin d’être technicien. Il doit connaître le process, avoir envie d’essayer, et disposer de temps reconnu pour le faire. Une journée de cartographie terrain suffit généralement à désigner les bons candidats et à fixer le premier périmètre.",
     ],
     points: [
@@ -3491,7 +3491,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
   {
     id: "audit-ia-tpe-pme",
     cat: "audit",
-    q: "Quel audit IA pour une TPE, PME ou ETI\u00a0?",
+    q: "Quel audit IA pour une TPE ou une PME\u00a0?",
     reponse: [
       "Cela dépend surtout de votre effectif.",
       "Dans tous les cas, vous repartez avec une feuille de route priorisée et chiffrée, calibrée sur votre taille et votre secteur — pas un rapport théorique. Un premier échange permet de choisir le bon niveau, avant le devis : c’est le point de départ le plus sûr pour démarrer l’IA sans se disperser.",
@@ -3573,7 +3573,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas réservé aux grandes entreprises",
         detail:
-          "Une TPE a une maturité IA comme une ETI. L’audit sur place d’une journée couvre exactement ce même terrain, à l’échelle d’une petite structure.",
+          "Une TPE a une maturité IA, comme une PME. L’audit sur place d’une journée couvre exactement ce même terrain, à l’échelle d’une petite structure.",
       },
       {
         titre: "Ce n’est pas une prestation distincte",
@@ -3596,7 +3596,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       "Les audits sont chiffrés sur devis, selon la taille et le périmètre",
       "Audit sur place pour une TPE : une journée dans vos locaux",
       "Audit Ciblé : un département",
-      "Audits Stratégiques PME et ETI : plusieurs services ou BU",
+      "Audits Stratégiques : plusieurs services ou plusieurs sites",
     ],
     chiffres: [
       {
@@ -3926,12 +3926,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "C’est la conception et le déploiement d’une solution IA calée sur vos processus, et non sur ceux d’un logiciel du marché : automatisation d’un workflow, agent métier, traitement documentaire, assistant interne, intégration à vos outils existants. Contrairement à un outil générique, elle épouse votre façon de travailler et vos contraintes de sécurité et de RGPD.",
       "Le déroulé est toujours le même : cadrage technique et ateliers métier, développement par sprints courts avec des démos régulières, recette puis mise en production dans vos outils, enfin la livraison. Pas d’effet tunnel : vous voyez la solution prendre forme à chaque sprint.",
-      "À la fin, le code et la documentation vous sont livrés, et vos équipes sont formées pour rester autonomes. Aucun abonnement n’est imposé et la maintenance reste optionnelle.",
+      "À la fin, le code et la documentation vous sont livrés, et vos équipes sont formées pour rester autonomes. La maintenance reste optionnelle, sur devis, après un échange.",
     ],
     points: [
       "Une solution calée sur vos processus, pas un outil générique adapté",
       "Sprints courts, démos régulières, validation métier à chaque étape",
-      "Code et documentation livrés, équipes formées, aucun abonnement imposé",
+      "Code et documentation livrés, équipes formées, maintenance optionnelle sur devis",
     ],
     chiffres: [
       {
