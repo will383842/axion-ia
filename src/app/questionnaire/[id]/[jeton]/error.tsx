@@ -16,7 +16,7 @@ export default function ErreurQuestionnaire({ retry }: { error: Error; retry: ()
     <Coquille>
       {/* Refonte 2027 : le dessin et les classes `qe-*` ne prennent effet que si la feuille du questionnaire v2027 est
           déjà dans la page (l'écran qui a précédé l'erreur l'a chargée). Sinon : l'écran d'avant, inchangé. */}
-      <figure className="qe-fig" hidden>
+      <figure className="qe-fig hidden">
         <FicheVisuel etat="erreur" />
       </figure>
       <section
