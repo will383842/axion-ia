@@ -106,7 +106,7 @@ export const ROUEN_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise rouennaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre historique aux ETI industrielles du Madrillet et aux sièges du Plateau de la Vatine.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise rouennaise et chiffre le retour sur investissement à 12-24 mois. Chaque audit donne lieu à un devis, pour les TPE du centre historique, les PME industrielles du Madrillet, les entreprises de services du Plateau de la Vatine, les associations et les collectivités.",
         whyHere: [
           "Rouen concentre des secteurs fortement demandeurs d'IA opérationnelle : logistique portuaire (HAROPA, Nov@log), industrie chimique et automobile (Renault Cléon, Safran Nacelles, Lubrizol), pharmaceutique (Janssen-Cilag), assurance (Matmut) et numérique (Madrillet, Vatine).",
           "Tissu B2B sectorisé dense : PME industrielles Petit-Quevilly, ETI logistiques axe Seine, cabinets conseil Vatine, startups deep-tech Madrillet et éditeurs numériques.",
@@ -145,13 +145,13 @@ export const ROUEN_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et cabinets rouennais jusqu'à une dizaine de collaborateurs — centre historique, Rive Droite, Bois-Guillaume.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME numériques Madrillet/Vatine, cabinets conseil, agences et éditeurs logiciels de quelques dizaines à 250 collaborateurs.",
           },
@@ -171,11 +171,11 @@ export const ROUEN_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Rouen ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Entre la logistique portuaire, la chimie et l'assurance, les processus à étudier n'ont ni la même forme ni le même nombre. Nous évaluons ce périmètre avec vous au brief de cadrage initial et fixons ensemble la durée de l'audit, avant de commencer. Elle tient aussi compte de la disponibilité de vos équipes.",
           },
           {
             q: "Quel ROI puis-je attendre d'un audit pour une ETI industrielle rouennaise ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables (rapports qualité, suivi logistique, qualification appels d'offres, traitement documentaire pharma). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Le calcul se fait sur votre réalité : rapports qualité, suivi logistique, appels d'offres, documents pharmaceutiques. Le livrable présente les tâches à automatiser, le gain estimé pour chacune et ce qu'il convient de lancer d'abord. Si une tâche ne vaut pas la peine d'être automatisée, il le dit aussi.",
           },
           {
             q: "Mes données industrielles ou portuaires restent-elles confidentielles ?",
@@ -198,7 +198,7 @@ export const ROUEN_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Rouen business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Rouen micro-businesses to large industrial mid-caps at the Madrillet and tertiary HQs on the Plateau de la Vatine.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Rouen business and quantifies the 12-24 month return on investment. Each audit comes with a quote, for Rouen micro-businesses, industrial SMEs at the Madrillet, service companies on the Plateau de la Vatine, associations and local authorities.",
         whyHere: [
           "Rouen concentrates sectors with strong operational AI demand: port logistics (HAROPA, Nov@log), chemical and automotive industry (Renault Cléon, Safran Nacelles, Lubrizol), pharma (Janssen-Cilag), insurance (Matmut) and digital (Madrillet, Vatine).",
           "Rouen B2B fabric over-represented in our cases: industrial SMEs in Petit-Quevilly, logistics mid-caps on the Seine axis, consulting firms at Vatine, deep-tech startups at Madrillet and digital publishers.",
@@ -237,13 +237,13 @@ export const ROUEN_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Rouen freelancers, micro-firms and practices up to about ten staff — historic centre, Rive Droite, Bois-Guillaume.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for digital SMEs at Madrillet/Vatine, consulting firms, agencies and software publishers from a few dozen to 250 staff.",
           },
@@ -263,11 +263,11 @@ export const ROUEN_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Rouen?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "Between port logistics, chemicals and insurance, the processes to study differ in both kind and number. We assess this scope with you at the initial framing brief and set the length of the audit together, before starting. It also takes your teams' availability into account.",
           },
           {
             q: "What ROI can I expect for an industrial mid-cap in Rouen?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows (quality reports, logistics tracking, tender qualification, pharma document processing). The deliverable details exact figures for your case.",
+            a: "The calculation is made on your reality: quality reports, logistics tracking, tenders, pharma documents. The deliverable presents the tasks to automate, the estimated gain for each and what should be launched first. If a task is not worth automating, it says so too, in plain words.",
           },
           {
             q: "Does my industrial or port data stay confidential?",

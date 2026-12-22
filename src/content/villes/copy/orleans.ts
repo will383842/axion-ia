@@ -78,7 +78,7 @@ export const ORLEANS_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise orléanaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre-ville aux ETI cosmétiques et pharmaceutiques de l'agglomération, en passant par les directions IA des groupes implantés à Ormes et Saint-Jean-de-Braye.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise orléanaise et chiffre le retour sur investissement à 12-24 mois. L'audit est défini sur devis pour les TPE du centre-ville, les PME de la cosmétique et de la pharmacie de l'agglomération, d'Ormes à Saint-Jean-de-Braye, les associations et les collectivités.",
         whyHere: [
           "Orléans concentre un tissu B2B rare en région : cosmétique-parfumerie Cosmetic Valley (Shiseido R&D Ormes), pharmaceutique CDMO (Famar Saint-Jean-de-Braye, Servier Gidy), industrie agro-machinisme (John Deere France siège Ormes) — autant de secteurs à fort potentiel d'automatisation IA.",
           "Le BRGM national (La Source), l'INRAE Centre Val de Loire et le CNRS Orléans forment un pôle scientifique de premier plan : nos audits s'adaptent aux processus de documentation et analyse de données propres à la recherche publique.",
@@ -117,13 +117,13 @@ export const ORLEANS_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et cabinets orléanais jusqu'à une dizaine de collaborateurs — centre-ville, Olivet, La Source.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME numériques du LAB'O, les fournisseurs Cosmetic Valley, les sous-traitants pharmaceutiques et les cabinets de quelques dizaines à 250 collaborateurs.",
           },
@@ -143,11 +143,11 @@ export const ORLEANS_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Orléans ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Un sous-traitant pharmaceutique a des dossiers réglementaires à faire examiner, un constructeur de machines agricoles des plans et des commandes. Selon l'activité et le nombre de processus à étudier, l'audit n'occupe pas vos équipes aussi longtemps. Sa durée est convenue avec vous dès le brief de cadrage initial, avant de commencer.",
           },
           {
             q: "Quel ROI puis-je attendre pour une ETI pharmaceutique ou cosmétique orléanaise ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables (dossiers réglementaires, rapports qualité, qualification fournisseurs, documentation R&D). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Dossiers réglementaires, rapports qualité, qualification de fournisseurs, documentation R&D : l'audit repère ce que l'IA peut prendre en charge dans vos équipes. Le livrable attribue à chaque tâche à automatiser un gain estimé et une priorité. C'est une base de décision construite sur vos documents, non une promesse de résultat.",
           },
           {
             q: "Mes données de formulation ou données cliniques restent-elles confidentielles ?",
@@ -170,7 +170,7 @@ export const ORLEANS_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Orléans business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Orléans micro-businesses to large cosmetics and pharmaceutical mid-caps in the agglomération and AI leadership at major group HQs in Ormes.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Orléans business and quantifies the 12-24 month return on investment. The audit is defined on quote for Orléans micro-businesses, cosmetics and pharmaceutical SMEs in the agglomération, associations and local authorities.",
         whyHere: [
           "Orléans concentrates a rare regional B2B fabric: Cosmetic Valley cosmetics-perfume (Shiseido R&D Ormes), pharmaceutical CDMO (Famar Saint-Jean-de-Braye, Servier Gidy), agri-machinery (John Deere France HQ Ormes) — all sectors with high AI automation potential.",
           "The national BRGM (La Source), INRAE Centre Val de Loire and CNRS Orléans form a leading scientific hub: our audits adapt to documentation and data analysis processes specific to public research.",
@@ -209,13 +209,13 @@ export const ORLEANS_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Orléans freelancers, micro-firms and practices up to about ten staff — city centre, Olivet, La Source.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for LAB'O digital SMEs, Cosmetic Valley suppliers, pharmaceutical sub-contractors and firms from a few dozen to 250 staff.",
           },
@@ -235,11 +235,11 @@ export const ORLEANS_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Orléans?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "A pharmaceutical sub-contractor has regulatory files to examine, a farm-machinery builder has plans and orders. Depending on the activity and the number of processes to study, the audit does not occupy your teams for as long. Its duration is agreed with you at the framing brief, before starting.",
           },
           {
             q: "What ROI can I expect for a pharma or cosmetics mid-cap in Orléans?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows (regulatory dossiers, quality reports, supplier qualification, R&D documentation). The deliverable details exact figures for your case.",
+            a: "Regulatory dossiers, quality reports, supplier qualification, R&D documentation: the audit identifies what AI can take on within your teams. The deliverable assigns each task to automate an estimated gain and a priority. It is a basis for decision built on your documents, not a promise of results.",
           },
           {
             q: "Does my formulation or clinical data stay confidential?",
