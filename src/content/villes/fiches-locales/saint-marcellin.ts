@@ -163,7 +163,7 @@ export const FICHE_SAINT_MARCELLIN: FicheLocale = {
     },
     {
       q: "Une entreprise de Vinay ou de Chatte peut-elle réserver ?",
-      a: "Oui : la demande vaut pour les 47 communes de la communauté, de Pont-en-Royans à Chatte, Vinay comprise. La formation est plafonnée à 15 participants. Le Diagnostic IA gratuit, 45 minutes de discussion, tranche la date et l’adresse avant tout engagement.",
+      a: "Oui : la demande vaut pour les 47 communes de la communauté, de Pont-en-Royans à Chatte, Vinay comprise. La formation est plafonnée à 15 participants. Le premier échange gratuit, 45 minutes de discussion, tranche la date et l’adresse avant tout engagement.",
     },
     {
       q: "Que signifie le Territoire d’industrie pour une petite structure ?",

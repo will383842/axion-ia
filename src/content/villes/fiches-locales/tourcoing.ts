@@ -233,7 +233,7 @@ export const FICHE_TOURCOING: FicheLocale = {
     },
     {
       q: "Une entreprise de Roubaix ou de Mouvaux peut-elle réserver ?",
-      a: "Oui. Roubaix et Mouvaux comptent parmi les 95 communes de la métropole lilloise, et la demande n’est pas confinée à Tourcoing. L’intervention se tient dans vos locaux, pour 15 participants au plus. Le Diagnostic IA gratuit fixe le jour et l’adresse avant la moindre réservation.",
+      a: "Oui. Roubaix et Mouvaux comptent parmi les 95 communes de la métropole lilloise, et la demande n’est pas confinée à Tourcoing. L’intervention se tient dans vos locaux, pour 15 participants au plus. Le premier échange gratuit fixe le jour et l’adresse avant la moindre réservation.",
     },
     {
       q: "Que disent les chiffres sur l’industrie tourquennoise ?",

@@ -268,7 +268,7 @@ export const FICHE_RUEIL_MALMAISON: FicheLocale = {
     },
     {
       q: "Une entreprise de Suresnes ou de Saint-Cloud peut-elle réserver ?",
-      a: "Oui : Suresnes et Saint-Cloud font partie, avec Rueil-Malmaison, de la Métropole du Grand Paris et de ses 130 communes, et la réservation leur est ouverte. Le groupe compte 15 personnes au plus. Les 45 minutes du Diagnostic IA gratuit servent à fixer le jour et l’adresse.",
+      a: "Oui : Suresnes et Saint-Cloud font partie, avec Rueil-Malmaison, de la Métropole du Grand Paris et de ses 130 communes, et la réservation leur est ouverte. Le groupe compte 15 personnes au plus. Les 45 minutes du premier échange gratuit servent à fixer le jour et l’adresse.",
     },
     {
       q: "Rueil-sur-Seine ou l’Arsenal changent-ils votre façon d’intervenir ?",

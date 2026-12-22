@@ -186,7 +186,7 @@ export const FICHE_ROMANS_SUR_ISERE: FicheLocale = {
     },
     {
       q: "Une entreprise de Bourg-de-Péage ou de Valence peut-elle réserver ?",
-      a: "Oui : Bourg-de-Péage et Valence sont dans la même agglomération de 54 communes. La journée se tient sur votre site, et la formation accueille 15 personnes au plus. La date est arrêtée pendant le Diagnostic IA, gratuit, qui précède la réservation.",
+      a: "Oui : Bourg-de-Péage et Valence sont dans la même agglomération de 54 communes. La journée se tient sur votre site, et la formation accueille 15 personnes au plus. La date est arrêtée pendant le premier échange, gratuit, qui précède la réservation.",
     },
     {
       q: "Intervenez-vous dans la filière cuir et chaussure ?",
