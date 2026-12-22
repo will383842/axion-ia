@@ -375,15 +375,8 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionJournee> = [
   },
   {
     q: `Combien de personnes la Journée IA peut-elle former${Q}`,
-    r: `La formation de l’après-midi accueille, du dirigeant aux collaborateurs, jusqu’à ${PERSONNES_MAX} personnes. Pour une grande organisation, la journée se fait par site, par service ou par équipe ; au-delà de ${PERSONNES_MAX} personnes, sur devis. Pour d’autres équipes : nos formations IA. Texte officiel : règlement (UE) 2024/1689 sur EUR-Lex.`,
-    liens: [
-      { texte: "nos formations IA", href: "/fr/formations" },
-      {
-        texte: "règlement (UE) 2024/1689 sur EUR-Lex",
-        href: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
-        externe: true,
-      },
-    ],
+    r: `La formation de l’après-midi accueille, du dirigeant aux collaborateurs, jusqu’à ${PERSONNES_MAX} personnes. Pour une grande organisation, la journée se fait par site, par service ou par équipe ; au-delà de ${PERSONNES_MAX} personnes, sur devis. Pour d’autres équipes : nos formations IA.`,
+    liens: [{ texte: "nos formations IA", href: "/fr/formations" }],
   },
   {
     q: `Que faut-il préparer pour la Journée IA${Q}`,

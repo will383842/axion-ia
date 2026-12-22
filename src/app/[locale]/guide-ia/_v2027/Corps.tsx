@@ -465,8 +465,7 @@ export function CorpsGuideIa2027() {
             </p>
             <p className="k-ia">
               <strong>Contenu rédigé avec l’aide de l’IA</strong>
-              Contrôlé automatiquement avant publication, conformément à l’article 50 du règlement
-              européen sur l’IA.{" "}
+              Contrôlé automatiquement avant publication.{" "}
               <Link href="/fr/transparence" prefetch={false}>
                 Transparence IA
               </Link>{" "}

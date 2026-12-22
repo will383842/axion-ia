@@ -145,10 +145,7 @@ describe("rendu du corps", () => {
       expect(lienResolu(sansLocale), h).toBe(true);
     }
     const externes = hrefs.filter((h) => /^https?:/.test(h));
-    expect(externes).toEqual([
-      "https://www.insee.fr/fr/statistiques/9025878",
-      "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
-    ]);
+    expect(externes).toEqual(["https://www.insee.fr/fr/statistiques/9025878"]);
   });
 
   it("un seul bouton d'appel, vers /fr/appel avec depuis", () => {

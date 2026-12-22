@@ -676,7 +676,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
     faq: [
       {
         q: "L’IA prend-elle des décisions à la place des agents ?",
-        r: "Non. L’IA prépare des projets de courriers, des résumés de dossiers et des grilles d’analyse. L’agent les relit, les corrige si besoin et décide. Les usages proposés sont choisis pour que la responsabilité reste clairement humaine, comme l’attend aussi l’AI Act pour les usages publics.",
+        r: "Non. L’IA prépare des projets de courriers, des résumés de dossiers et des grilles d’analyse. L’agent les relit, les corrige si besoin et décide. Les usages proposés sont choisis pour que la responsabilité reste clairement humaine.",
       },
       {
         q: "Comment sont protégées les données des usagers ?",

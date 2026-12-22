@@ -216,12 +216,11 @@ export const PROFILS = [
 export const GAGES = [
   {
     titre: "Sourcé",
-    texte:
-      "Chaque chiffre renvoie à sa source publique : Insee, études publiées, textes officiels européens.",
+    texte: "Chaque chiffre renvoie à sa source publique : Insee, études publiées.",
   },
   {
     titre: "Daté",
-    texte: "Informations à jour au 23 septembre 2026. Le guide est revu tous les six mois.",
+    texte: "Le guide est revu tous les six mois.",
   },
   {
     titre: "Honnête",
@@ -246,10 +245,6 @@ export const SOURCES = [
   {
     libelle: "Insee, Insee Première n° 2120, juillet 2026 (données 2025)",
     href: "https://www.insee.fr/fr/statistiques/9025878",
-  },
-  {
-    libelle: "Règlement (UE) 2024/1689 sur l’intelligence artificielle",
-    href: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
   },
   { libelle: "Dell’Acqua et al., Harvard Business School / BCG, 2023" },
   {
@@ -281,7 +276,7 @@ export const FAQ_VISIBLES = [
   },
   {
     q: "Le guide est-il mis à jour ?",
-    r: "Oui, tous les six mois. Ses informations sont à jour au 23 septembre 2026.",
+    r: "Oui, tous les six mois.",
   },
 ];
 export const FAQ_D_EMBLEE = 3;
