@@ -307,12 +307,12 @@ describe("lancerContenu : abandons", () => {
     });
   });
 
-  it("l'expert abandonne pour la FORME (générique) : avertissement, l'article continue (C44)", async () => {
+  it("l'expert abandonne pour la FORME (style) : avertissement, l'article continue (C44)", async () => {
     vi.mocked(critiquerArticle).mockResolvedValue({
       verdict: "abandonner",
       notes: {},
       corrections: [],
-      codeRefus: "generique",
+      codeRefus: "style",
     } as never);
     const { p } = ports(async () => porteOk);
     expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "a_relire" });
