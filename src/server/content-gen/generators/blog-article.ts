@@ -285,6 +285,8 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON
     let dernierPlanTronque = false;
     let defautsTitres: string[] = [];
     let defautsFaq: string[] = [];
+    // Plan dont seule la FAQ est à corriger : repris si le 2e essai échoue ou rend de moins bons titres.
+    let planSecours: { plan: PlanParsed; tronque: boolean } | null = null;
     for (let planAttempt = 0; planAttempt < 2 && !plan; planAttempt++) {
       let planResult: Awaited<ReturnType<typeof routerGenerate>>;
       try {
@@ -343,8 +345,15 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON
         (mt.length >= 15 && keywordPresentInText(input.primaryKeyword, mt));
       defautsTitres = decrireDefautsTitres(candidate, { motCle: effectiveKeyword });
       defautsFaq = defautsFaqGeo(candidate.faq);
-      const planOk = titleOk && mtOk && defautsTitres.length === 0 && defautsFaq.length === 0;
-      if (planOk || planAttempt === 1) plan = { ...candidate, faq: borneFaqGeo(candidate.faq) };
+      const titresOk = titleOk && mtOk && defautsTitres.length === 0;
+      const borne: PlanParsed = { ...candidate, faq: borneFaqGeo(candidate.faq) };
+      if (titresOk && (defautsFaq.length === 0 || planAttempt === 1)) plan = borne;
+      else if (titresOk) planSecours = { plan: borne, tronque: sortieTronquee };
+      else if (planAttempt === 1 && !planSecours) plan = borne;
+    }
+    if (!plan && planSecours) {
+      plan = planSecours.plan;
+      sortieTronquee = planSecours.tronque;
     }
     if (!plan) {
       // Chemin Claude : deux plans tronqués payés — un rejeu BullMQ en repayerait deux de plus.

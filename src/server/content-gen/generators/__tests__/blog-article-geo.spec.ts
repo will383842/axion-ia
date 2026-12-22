@@ -62,10 +62,14 @@ const INPUT = {
 type Requete = { systemPrompt: string; userPrompt: string };
 
 /** `faqs[i]` = FAQ rendue au i-ème appel ; la dernière vaut pour tous les suivants. */
-async function generer(...faqs: ReturnType<typeof faq>[]) {
+const generer = (...faqs: ReturnType<typeof faq>[]) =>
+  genererSorties(...faqs.map((f) => JSON.stringify({ ...PLAN, faq: f })));
+
+/** Même chose avec les sorties brutes du modèle. */
+async function genererSorties(...sorties: string[]) {
   let n = 0;
   routerGenerate.mockImplementation(async () => ({
-    output: JSON.stringify({ ...PLAN, faq: faqs[Math.min(n++, faqs.length - 1)] }),
+    output: sorties[Math.min(n++, sorties.length - 1)],
     costUsd: 0,
     tokensInput: 1,
     tokensOutput: 1,
@@ -135,7 +139,36 @@ describe("blog_article : nombre de questions de la FAQ", () => {
   });
 });
 
+describe("blog_article : un 2e essai raté ne perd pas le premier plan", () => {
+  const plan4 = JSON.stringify({ ...PLAN, faq: faq(4) });
+  const corpsOk = JSON.stringify(PLAN);
+
+  it("2e essai illisible : le premier plan est repris", async () => {
+    const { plans, sortie } = await genererSorties(plan4, "pas du JSON", corpsOk);
+    expect(plans).toHaveLength(2);
+    expect(sortie.title).toBe(PLAN.title);
+    expect(sortie.faq).toHaveLength(4);
+  });
+
+  it("2e essai au titre hors sujet : le premier plan est repris", async () => {
+    const horsSujet = JSON.stringify({ ...PLAN, title: "Autre chose" });
+    const { sortie } = await genererSorties(plan4, horsSujet, corpsOk);
+    expect(sortie.title).toBe(PLAN.title);
+    expect(sortie.faq).toHaveLength(4);
+  });
+
+  it("FAQ rendue en objet : l'article sort, sans FAQ", async () => {
+    const { sortie } = await genererSorties(JSON.stringify({ ...PLAN, faq: { q: "x", a: "y" } }));
+    expect(sortie.faq).toEqual([]);
+  });
+});
+
 describe("règles GEO", () => {
+  it("ni FAQ en double dans le corps, ni montant demandé dans le plan", () => {
+    expect(GEO_H2).toContain("jamais de section « Questions fréquentes »");
+    expect(GEO_PLAN).toContain("aucun montant en euros");
+  });
+
   it("bornes 5 et 8, FAQ absente comprise", () => {
     for (const n of [5, 8]) expect(defautsFaqGeo(faq(n))).toEqual([]);
     for (const n of [4, 9]) expect(defautsFaqGeo(faq(n))).toHaveLength(1);

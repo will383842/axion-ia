@@ -12,16 +12,16 @@
 export const GEO_FAQ_MIN = 5;
 export const GEO_FAQ_MAX = 8;
 
-/** Intertitres du plan. */
+/** Intertitres du plan. La FAQ du champ "faq" est affichée par la page : pas de doublon dans le corps. */
 export const GEO_H2 =
-  "question complète telle qu'un dirigeant la tape, terminée par ? ; au moins 60 % des h2 en question ; sections fixes permises : « Questions fréquentes », « Ce que ça change… »";
+  'question complète telle qu\'un dirigeant la tape, terminée par ? ; au moins 60 % des h2 en question ; jamais de section « Questions fréquentes » : la FAQ est rendue à part, depuis "faq"';
 
 /** FAQ : aucune vraie requête n'est fournie au modèle, la consigne ne prétend donc pas le contraire. */
 export const GEO_FAQ = `"faq" : ${GEO_FAQ_MIN} à ${GEO_FAQ_MAX} questions qu'un dirigeant pose sur ce sujet, en phrase entière, sujet nommé (jamais « ça » ni « il »), dont 2 variantes longues qui précisent le métier ou le type d'organisation. Chaque réponse fait 40 à 60 mots et sa première phrase répond seule.`;
 
 /** Ordre des sections : la question du lecteur d'abord, Axion-IA.com une seule fois, à la fin. */
 export const GEO_PLAN =
-  "dans cet ordre : la réponse à la question du lecteur → les critères pour choisir ou juger → les étapes à suivre → les erreurs à éviter → coûts et délais sourcés (source publique nommée avec son année, sinon qualitatif) → UNE seule section « comment Axion-IA.com s'y prend » (méthode et livrables, sans promesse). Pas de section de preuves ni de résultats sans faits fournis.";
+  "dans cet ordre : la réponse à la question du lecteur → les critères pour choisir ou juger → les étapes à suivre → les erreurs à éviter → ce qui fait varier le coût (aucun montant en euros) et les délais (source publique nommée avec son année, sinon qualitatif) → UNE seule section « comment Axion-IA.com s'y prend » (méthode et livrables, sans promesse). Pas de section de preuves ni de résultats sans faits fournis.";
 
 /** Phrases de définition citables hors contexte. */
 export const GEO_DEFINITIONS =
@@ -51,5 +51,6 @@ export function defautsFaqGeo(faq: unknown): string[] {
 
 /** Garde les 8 premières questions ; en dessous de 5, rien n'est inventé. */
 export function borneFaqGeo<T>(faq: ReadonlyArray<T> | undefined): ReadonlyArray<T> {
-  return (faq ?? []).slice(0, GEO_FAQ_MAX);
+  // Le JSON du modèle n'est pas typé : une FAQ qui n'est pas une liste vaut « aucune ».
+  return Array.isArray(faq) ? faq.slice(0, GEO_FAQ_MAX) : [];
 }
