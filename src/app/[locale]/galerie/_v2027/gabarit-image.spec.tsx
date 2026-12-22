@@ -99,6 +99,20 @@ beforeEach(() => {
   bd.preload.mockReset();
 });
 
+describe("données structurées : un `@id`, un seul nœud", () => {
+  it.each([
+    ["illustration", "axion-ia-atelier"],
+    ["photo du fondateur", "williams-jullin-portrait-au-bord-de-la-mer"],
+  ])("%s : Organization et WebSite laissés au layout, cités par référence", async (_n, slug) => {
+    const { jsonld } = await rendre({ slug });
+    const types = jsonld.map((n) => n["@type"]);
+    expect([...types].sort()).toEqual(["BreadcrumbList", "FAQPage", "ImageObject", "WebPage"]);
+    const page = jsonld.find((n) => n["@type"] === "WebPage");
+    expect(page?.isPartOf).toEqual({ "@id": expect.stringMatching(/\/#website$/) });
+    expect(page?.publisher).toEqual({ "@id": expect.stringMatching(/\/#organization$/) });
+  });
+});
+
 describe("cadre identique, place réservée, LCP", () => {
   it.each([
     ["bannière", 1200, 630],

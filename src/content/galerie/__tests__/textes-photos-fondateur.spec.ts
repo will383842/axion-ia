@@ -31,7 +31,9 @@ describe("textes des fiches photos du fondateur", () => {
       expect(v).toContain("Williams Jullin");
     for (const v of [t.metaTitle, t.metaDescription, t.description])
       expect(v).toContain("Axion-IA.com");
-    expect(t.metaDescription.length).toBeLessThanOrEqual(200);
+    // Au-delà, la description est coupée dans les résultats et le texte alternatif devient long à écouter.
+    expect(t.metaDescription.length).toBeLessThanOrEqual(160);
+    expect(t.alt.length).toBeLessThanOrEqual(160);
   });
 
   it.each(entrees)("%s : aucune phrase de vente, FAQ neutre", (slug, t) => {

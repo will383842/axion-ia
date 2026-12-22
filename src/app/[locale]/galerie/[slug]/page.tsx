@@ -58,6 +58,14 @@ export function generateStaticParams(): Array<{ slug: string }> {
   return [];
 }
 
+/** Nœuds du graphe que le gabarit 2027 ou le layout déclarent déjà sur la même page. */
+const DEJA_DECLARES: ReadonlySet<string> = new Set([
+  "BreadcrumbList",
+  "FAQPage",
+  "Organization",
+  "WebSite",
+]);
+
 interface PageProps {
   params: Promise<{ locale: "fr" | "en"; slug: string }>;
 }
@@ -541,7 +549,9 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             : null
         }
         graphe={(pageGraph["@graph"] as Record<string, unknown>[])
-          .filter((n) => n["@type"] !== "BreadcrumbList" && n["@type"] !== "FAQPage")
+          // Fil et FAQ : déclarés par leur propre composant. Organization et WebSite : déjà déclarés par le layout, sous les
+          // mêmes `@id` et avec d'autres valeurs (nom du site, `sameAs`, adresse) : un `@id` = un seul nœud par page.
+          .filter((n) => !DEJA_DECLARES.has(n["@type"] as string))
           .map((n) => {
             // Page signée par le fondateur (ses photos réservées) : même auteur dans la `WebPage`.
             if (fondateur && n["@type"] === "WebPage")
