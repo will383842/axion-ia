@@ -455,7 +455,7 @@ describe("point 10 : lien au département", () => {
 describe("point 11 : chiffre lié à l'indicateur, à l'année et à la valeur", () => {
   const url = U("1?geo=DEP-01");
   it("cas de la relecture : « 2 500 créations en 2021, 12 000 en 2022 » avec 12000 et 2021 = refusé", () => {
-    const e = "Dans l'Ain : 2 500 créations en 2021, 12 000 en 2022";
+    const e = "Dans l'Ain : 2 500 créations d'entreprises en 2021, 12 000 en 2022";
     const r = unChiffre({
       url,
       extrait: e,
@@ -775,7 +775,10 @@ describe("point 3 : le chiffre est rattaché à SON indicateur (LOCAL-1H)", () =
   });
   it("un autre nombre plus proche du mot-clé : refusé ; code du département et années ignorés", () => {
     const e = "Dans l'Ain (01), chômage en 2024 : 6,2 % (contre 7,1 % en moyenne nationale)";
-    expect(essai(e, "taux_chomage", 6.2, 2024).gardes).toEqual(["taux_chomage"]);
+    // LOCAL-1J : deux valeurs pour l'indicateur dans la même année : la 6,2 tombe aussi.
+    const u = essai(e, "taux_chomage", 6.2, 2024);
+    expect(u.gardes).toEqual([]);
+    expect(u.motifs).toContain("chiffre_plusieurs_valeurs_pour_l_indicateur");
     const r = essai(e, "taux_chomage", 7.1, 2024);
     expect(r.gardes).toEqual([]);
     expect(r.motifs).toContain("chiffre_autre_nombre_plus_proche_de_l_indicateur");
@@ -837,13 +840,89 @@ describe("LOCAL-1I : derniers trous du contrôle des chiffres", () => {
   it("proposition sans mot-clé : acceptée seulement si elle porte l'année (série)", () => {
     const a = "L'Ain (01) compte 1 280 000 habitants en 2021, dont 450 000 dans la métropole";
     expect(essai(a, "population", 450000, 2021).gardes).toEqual([]);
-    expect(essai(a, "population", 1280000, 2021).gardes).toEqual(["population"]);
+    // LOCAL-1J : la 450 000 sans autre année rend la 1 280 000 ambiguë : refusée aussi.
+    expect(essai(a, "population", 1280000, 2021).gardes).toEqual([]);
     const b = "Taux de chômage dans l'Ain (01) en 2024 : 6,2 %, 18,5 % chez les moins de 25 ans";
     expect(essai(b, "taux_chomage", 18.5, 2024).gardes).toEqual([]);
-    expect(essai(b, "taux_chomage", 6.2, 2024).gardes).toEqual(["taux_chomage"]);
-    const s = "Dans l'Ain (01) : 2 500 créations en 2021, 11 400 en 2022";
+    expect(essai(b, "taux_chomage", 6.2, 2024).gardes).toEqual([]);
+    const s = "Dans l'Ain (01) : 2 500 créations d'entreprises en 2021, 11 400 en 2022";
     expect(essai(s, "creations_entreprises", 11400, 2022).gardes).toEqual([
       "creations_entreprises",
     ]);
+  });
+});
+
+describe("LOCAL-1J : unicité, sous-ensembles, compléments, mots interdits", () => {
+  const url = U("1?geo=DEP-01");
+  const D = "l'Ain (01)";
+  const essai = (extrait: string, id: string, valeur: number, annee: number) =>
+    unChiffre({ url, extrait, id, valeur, annee });
+  it.each([
+    [
+      `${D} compte 1 280 000 habitants en 2021, dont 450 000 habitants dans la métropole`,
+      "population",
+      450000,
+      2021,
+    ],
+    [
+      `${D} compte 1 280 000 habitants en 2021 dont 450 000 habitants dans la métropole`,
+      "population",
+      450000,
+      2021,
+    ],
+    [
+      `Métropole : 450 000 habitants ; ${D} : 1 280 000 habitants en 2021`,
+      "population",
+      450000,
+      2021,
+    ],
+    [
+      `Taux de chômage dans ${D} en 2024 : 6,2 %, 18,5 % de chômage chez les moins de 25 ans`,
+      "taux_chomage",
+      18.5,
+      2024,
+    ],
+    [`Dans ${D} en 2024 : 18 500 demandeurs d'emploi`, "emploi_salarie", 18500, 2024],
+    [
+      `Dans ${D}, la population active compte 300 000 personnes en 2021`,
+      "population",
+      300000,
+      2021,
+    ],
+    [`Dans ${D} en 2021 : 2 500 créations de logements`, "creations_entreprises", 2500, 2021],
+    [`1 200 offres de formation dans ${D} en 2024`, "offres_emploi", 1200, 2024],
+    [`La population de ${D} a gagné 12 000 habitants en 2021`, "population", 12000, 2021],
+  ])("refus : %s", (extrait, id, valeur, annee) => {
+    expect(essai(extrait, id, valeur, annee).gardes).toEqual([]);
+  });
+  it("deux valeurs sans année distincte : les deux sont refusées", () => {
+    const e = `Dans ${D} en 2024 : 1 280 000 habitants ; population légale : 1 300 000 habitants`;
+    expect(essai(e, "population", 1280000, 2024).motifs).toContain(
+      "chiffre_plusieurs_valeurs_pour_l_indicateur",
+    );
+  });
+  it("une valeur en pourcentage est refusée hors taux de chômage", () => {
+    const e = `Dans ${D} en 2024 : population en hausse de 2,5 %`;
+    expect(essai(e, "population", 2.5, 2024).gardes).toEqual([]);
+    const f = `Dans ${D} en 2024 : 12 000 entreprises, soit 3 points de plus`;
+    expect(essai(f, "entreprises", 3, 2024).gardes).toEqual([]);
+  });
+  it("cas légitimes conservés : série, date, population simple", () => {
+    const s = `${D} : 2 500 créations d'entreprises en 2021, 11 400 en 2022`;
+    expect(essai(s, "creations_entreprises", 2500, 2021).gardes).toEqual(["creations_entreprises"]);
+    expect(essai(s, "creations_entreprises", 11400, 2022).gardes).toEqual([
+      "creations_entreprises",
+    ]);
+    const d = "Entreprises de l'Isère (38) au 31 décembre 2023 : 98 500 entreprises";
+    expect(
+      unChiffre({
+        url,
+        extrait: d,
+        ctx: ctxDep("38", "Isère"),
+        id: "entreprises",
+        valeur: 98500,
+        annee: 2023,
+      }).gardes,
+    ).toEqual(["entreprises"]);
   });
 });

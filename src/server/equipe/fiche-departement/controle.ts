@@ -453,6 +453,120 @@ function motsAutresIndicateurs(texte: string, id: IdChiffre, propres: Occurrence
   );
 }
 
+/** Marqueurs de sous-ensemble (liste fermée, mots entiers, sans accents) : la valeur ne vaut plus pour tout le département. */
+const MARQUEURS_SOUS_ENSEMBLE: readonly string[] = [
+  "dont",
+  "chez les",
+  "parmi",
+  "moins de",
+  "plus de",
+  "metropole",
+  "agglomeration",
+  "zone d'emploi",
+  "bassin",
+  "commune",
+  "femmes",
+  "hommes",
+  "jeunes",
+];
+
+/** Mots (préfixes) interdits dans la proposition, par indicateur : ils changent ce que le nombre mesure. */
+const MOTS_INTERDITS: Readonly<Partial<Record<IdChiffre, readonly string[]>>> = {
+  emploi_salarie: ["demandeur", "taux", "chomeur"],
+  population: [
+    "activ",
+    "gagn",
+    "perd",
+    "hausse",
+    "baisse",
+    "augment",
+    "diminu",
+    "evolution",
+    "variation",
+  ],
+};
+
+const MOIS =
+  /^\s*(?:er\s+)?(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)/;
+
+function contientMotEntier(texte: string, mot: string): boolean {
+  return new RegExp(`(?<![a-z])${motsDeNom(mot)}(?![a-z])`).test(texte);
+}
+
+/** Nombres d'une proposition qui peuvent être une valeur d'indicateur : ni année, ni code de département, ni jour de date. */
+function valeursPossibles(texte: string): number[] {
+  return nombresDe(texte)
+    .filter((n) => !n.annee && !n.code && !MOIS.test(texte.slice(n.fin)))
+    .map((n) => n.valeur);
+}
+
+/**
+ * Règles de LOCAL-1J, une fois la valeur rattachée à sa proposition (`texte`) et au mot-clé (`portee`).
+ * Moins de chiffres plutôt qu'un faux chiffre.
+ */
+function motifRenforce(
+  valeur: number,
+  annee: number,
+  id: IdChiffre,
+  texte: string,
+  portee: string,
+  hits: Occurrence[],
+  candidats: Nombre[],
+  props: string[],
+  toutes: readonly string[],
+): string | null {
+  if (MARQUEURS_SOUS_ENSEMBLE.some((m) => contientMotEntier(texte, m)))
+    return "chiffre_sous_ensemble";
+  const compl = COMPLEMENTS_ADMIS[id];
+  if (compl && compl.length > 0) {
+    const mots = occurrencesDeMots(portee, compl);
+    const ok = hits.some((h) =>
+      mots.some((m) => m.debut >= h.fin && m.debut - h.fin <= ECART_COMPLEMENT),
+    );
+    if (!ok) return "chiffre_complement_absent";
+  }
+  const interdits = MOTS_INTERDITS[id] ?? [];
+  if (
+    interdits.length > 0 &&
+    (occurrencesDeMots(texte, interdits).length > 0 ||
+      occurrencesDeMots(portee, interdits).length > 0)
+  )
+    return "chiffre_mot_interdit_pour_l_indicateur";
+  if (id !== "taux_chomage") {
+    const sansPourcent = candidats.filter(
+      (n) => !/^\s*(?:%|points?(?![a-z]))/.test(texte.slice(n.fin)),
+    );
+    if (sansPourcent.length === 0) return "chiffre_pourcentage_hors_taux_de_chomage";
+  }
+  // Unicité : tous les nombres rattachés au mot-clé de l'indicateur, sur tout l'extrait.
+  const autres = new Map<number, string[]>();
+  for (let j = 0; j < props.length; j++) {
+    const pj = props[j]!;
+    let kj = j;
+    while (kj > 0 && occurrencesDeMots(props[kj]!, toutes).length === 0) kj--;
+    const porteMot = occurrencesDeMots(pj, REGLES_CHIFFRES[id].mots).length > 0;
+    const serie =
+      occurrencesDeMots(pj, toutes).length === 0 &&
+      occurrencesDeMots(props[kj]!, REGLES_CHIFFRES[id].mots).length > 0;
+    if (!porteMot && !serie) continue;
+    for (const v of valeursPossibles(pj)) {
+      if (v === valeur) continue;
+      autres.set(v, [...(autres.get(v) ?? []), pj]);
+    }
+  }
+  if (autres.size > 0) {
+    if (!anneeDansTexte(annee, texte)) return "chiffre_plusieurs_valeurs_pour_l_indicateur";
+    for (const lieux of autres.values()) {
+      const ok = lieux.some((pj) => {
+        const ans = anneesDuTexte(pj);
+        return ans.size > 0 && !ans.has(annee);
+      });
+      if (!ok) return "chiffre_plusieurs_valeurs_pour_l_indicateur";
+    }
+  }
+  return null;
+}
+
 /**
  * La valeur est celle de SON indicateur, pas celle d'un autre nombre de l'extrait. Rend `null` si c'est bon,
  * sinon le motif du refus. Règles :
@@ -511,6 +625,21 @@ export function motifValeurIndicateur(
         premierMotif ??= "chiffre_autre_nombre_plus_proche_de_l_indicateur";
         continue;
       }
+    }
+    const renforce = motifRenforce(
+      valeur,
+      annee,
+      id,
+      texte,
+      portee,
+      hits,
+      candidats,
+      props,
+      toutes,
+    );
+    if (renforce !== null) {
+      premierMotif ??= renforce;
+      continue;
     }
     return null;
   }
