@@ -109,8 +109,11 @@ export const REFONTE = {
     corrections: "nouvelle",
     accessibilite: "nouvelle",
     "sous-processeurs": "nouvelle",
-    // Landings d'annonce, du Tour et des QR ; portes des espaces formateur et apporteur (toutes éteintes) :
-    "landing-annonce": "ancienne",
+    // « Retrouvez Axion-IA.com » (/fr/retrouvez) : la page répond 404 et sort du plan sans cette clé à « nouvelle ».
+    retrouvez: "nouvelle",
+    // Landings d'annonce (/fr/indeed et /fr/leboncoin, allumées ensemble), du Tour et des QR ; portes des espaces
+    // formateur et apporteur (éteintes) :
+    "landing-annonce": "nouvelle",
     "landing-tour": "ancienne",
     "landing-qr": "ancienne",
     "porte-formateur": "ancienne",
