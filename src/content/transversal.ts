@@ -161,9 +161,9 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Couvrez-vous toute la France et l'international ?",
       answer:
-        "Oui, toute la France. Nous intervenons sur site dans les 13 régions de France, Corse comprise, et dans les 5 DROM — Guadeloupe, Martinique, Guyane, La Réunion, Mayotte. Nous accompagnons également les entreprises francophones à l'étranger : Belgique, Suisse, Luxembourg, Monaco, Maghreb, Afrique francophone, Québec — sur devis selon la zone et la mission.\n\nAxion-IA ne fonctionne pas en réseau d'agences : ce sont les intervenants qui se déplacent, ou la mission se tient à distance quand c'est plus efficace. Conséquence directe, les tarifs sont les mêmes partout, sans surcoût géographique. Vous savez ce que vous payez avant de signer.\n\nLes 5 prestations sont accessibles sur tout le territoire — audit IA, formations collectives, coaching 1-to-1, implémentation, sites web & SaaS IA. Le même expert senior vous suit du cadrage à la livraison, quelle que soit votre région, et le devis arrive sous 48 h ouvrées.",
+        "Oui, toute la France. Nous intervenons sur site partout en France, dans vos locaux. Nous accompagnons également les entreprises francophones à l'étranger : Belgique, Suisse, Luxembourg, Monaco, Maghreb, Afrique francophone, Québec — sur devis selon la zone et la mission.\n\nAxion-IA ne fonctionne pas en réseau d'agences : ce sont les intervenants qui se déplacent, ou la mission se tient à distance quand c'est plus efficace. Conséquence directe, les tarifs sont les mêmes partout, sans surcoût géographique. Vous savez ce que vous payez avant de signer.\n\nLes 5 prestations sont accessibles sur tout le territoire — audit IA, formations collectives, coaching 1-to-1, implémentation, sites web & SaaS IA. Le même expert senior vous suit du cadrage à la livraison, quelle que soit votre région, et le devis arrive sous 48 h ouvrées.",
       keyPoints: [
-        "13 régions, Corse comprise, et les 5 DROM",
+        "Dans vos locaux, partout en France",
         "Entreprises francophones à l'étranger, sur devis selon la zone",
         "Sur site ou à distance, selon ce que la mission exige vraiment",
         "Mêmes conditions tarifaires partout, sur toute la France",
@@ -171,7 +171,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       ],
       facts: [
         { figure: "13", label: "régions" },
-        { figure: "5", label: "DROM couverts" },
         { figure: "1", label: "expert du cadrage à la livraison" },
         { figure: "48 h", label: "ouvrées pour le devis" },
       ],
@@ -196,7 +195,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Couvrez-vous toute la France et l'international ?",
       answer:
-        "Oui. Nous intervenons sur site dans les 13 régions de France, Corse comprise (Île-de-France, Auvergne-Rhône-Alpes, Provence-Alpes-Côte d'Azur, Occitanie, Nouvelle-Aquitaine, Hauts-de-France, Pays de la Loire, Bretagne, Grand Est, Normandie, Bourgogne-Franche-Comté, Centre-Val de Loire, Corse), dans les 5 DROM (Guadeloupe, Martinique, Guyane, La Réunion, Mayotte), ainsi qu'auprès des entreprises francophones à l'étranger (Belgique, Suisse, Luxembourg, Monaco, Maghreb, Afrique francophone, Québec, etc.) — sur devis selon la zone et la mission.",
+        "Oui. Nous intervenons sur site partout en France, ainsi qu'auprès des entreprises francophones à l'étranger (Belgique, Suisse, Luxembourg, Monaco, Maghreb, Afrique francophone, Québec, etc.) — sur devis selon la zone et la mission.",
     },
   },
   {
@@ -299,17 +298,16 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Pouvez-vous intervenir à distance ou à l'international ?",
       answer:
-        "Oui, les deux sont possibles. À distance, la session se tient en visioconférence sécurisée avec partage d'écran : le contenu, la durée et les ateliers sont identiques à ceux du présentiel, et les accès aux outils sont préparés avec vous en amont si besoin. C'est le format le plus simple quand vos équipes sont réparties sur plusieurs sites.\n\nSur site, nous couvrons les 13 régions de France, Corse comprise, ainsi que les 5 DROM. À l'international, nous intervenons auprès des entreprises francophones — Belgique, Suisse, Luxembourg, Monaco, Maghreb, Afrique francophone, Québec — sur devis selon la zone et la mission ; un déplacement à l'étranger se cale sur une mission d'une semaine minimum, le temps de transférer réellement l'autonomie à l'équipe. Les interventions se déroulent en français ou en anglais.\n\nLe format hybride existe aussi (sur place et à distance). Quel que soit le lieu, le devis vous parvient sous 48 h ouvrées.",
+        "Oui, les deux sont possibles. À distance, la session se tient en visioconférence sécurisée avec partage d'écran : le contenu, la durée et les ateliers sont identiques à ceux du présentiel, et les accès aux outils sont préparés avec vous en amont si besoin. C'est le format le plus simple quand vos équipes sont réparties sur plusieurs sites.\n\nSur site, nous intervenons partout en France. À l'international, nous intervenons auprès des entreprises francophones — Belgique, Suisse, Luxembourg, Monaco, Maghreb, Afrique francophone, Québec — sur devis selon la zone et la mission ; un déplacement à l'étranger se cale sur une mission d'une semaine minimum, le temps de transférer réellement l'autonomie à l'équipe. Les interventions se déroulent en français ou en anglais.\n\nLe format hybride existe aussi (sur place et à distance). Quel que soit le lieu, le devis vous parvient sous 48 h ouvrées.",
       keyPoints: [
         "Distanciel en visioconférence sécurisée : même contenu, même durée, mêmes ateliers",
-        "Sur site dans les 13 régions, Corse comprise, et les 5 DROM",
+        "Sur site, partout en France",
         "International francophone sur devis : Belgique, Suisse, Luxembourg, Monaco, Maghreb, Afrique francophone, Québec",
         "Déplacement à l'étranger calé sur une mission d'une semaine minimum",
         "Sessions en français ou en anglais, format hybride possible",
       ],
       facts: [
         { figure: "13", label: "régions couvertes" },
-        { figure: "5", label: "DROM couverts" },
         { figure: "1 semaine", label: "minimum à l'international" },
         { figure: "48 h", label: "ouvrées pour le devis" },
       ],
@@ -344,18 +342,17 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Qu'est-ce qu'Axion-IA.com ?",
       answer:
-        "Axion-IA.com accompagne les TPE, PME, associations, fédérations, collectivités et administrations en France. Concrètement : des intervenants seniors qui viennent travailler sur vos outils, vos données et vos dossiers réels, plutôt que de livrer une présentation sur l'intelligence artificielle.\n\nL'offre tient en cinq prestations. Les Formations IA, en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants. Le Coaching IA 1-to-1, une journée de 7 à 8 heures avec une seule personne, sur son poste. L'Audit IA, qui cartographie vos process et chiffre les opportunités, sur quatre niveaux. L'Implémentation IA, qui met en production les automatisations retenues. Et les Sites web & SaaS IA, pour greffer chatbot, recherche sémantique ou agents sur votre plateforme.\n\nNous intervenons sur site dans les 13 régions et les 5 DROM, ou à distance. L'échange démarre par un premier échange gratuit, en visio ou par téléphone, et le devis suit sous 48 heures ouvrées.",
+        "Axion-IA.com accompagne les TPE, PME, associations, fédérations, collectivités et administrations en France. Concrètement : des intervenants seniors qui viennent travailler sur vos outils, vos données et vos dossiers réels, plutôt que de livrer une présentation sur l'intelligence artificielle.\n\nL'offre tient en cinq prestations. Les Formations IA, en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants. Le Coaching IA 1-to-1, une journée de 7 à 8 heures avec une seule personne, sur son poste. L'Audit IA, qui cartographie vos process et chiffre les opportunités, sur quatre niveaux. L'Implémentation IA, qui met en production les automatisations retenues. Et les Sites web & SaaS IA, pour greffer chatbot, recherche sémantique ou agents sur votre plateforme.\n\nNous intervenons dans vos locaux, partout en France, ou à distance. L'échange démarre par un premier échange gratuit, en visio ou par téléphone, et le devis suit sous 48 heures ouvrées.",
       keyPoints: [
         "Accompagnement basé en France, intervenants seniors",
         "Cinq prestations : formations, coaching 1-to-1, audit, implémentation, sites web & SaaS IA",
         "On travaille sur vos outils et vos données réelles, pas sur des cas d'école",
-        "13 régions et 5 DROM, sur site ou à distance",
+        "Partout en France, sur site ou à distance",
         "Un premier échange gratuit, devis sous 48 h ouvrées",
       ],
       facts: [
         { figure: "5", label: "prestations au catalogue" },
         { figure: "13", label: "régions" },
-        { figure: "5 DROM", label: "également couverts" },
         { figure: "48 h", label: "ouvrées pour le devis" },
       ],
       nuances: [
@@ -1235,7 +1232,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment choisir son accompagnement en IA ?",
       answer:
-        "Quatre critères suffisent à trancher. Premièrement, le cabinet intervient-il sur site, avec vos données réelles et vos vrais dossiers, ou se contente-t-il de slides ? Deuxièmement, livre-t-il un ROI chiffré et mesurable, ou des promesses qualitatives ? Troisièmement, maîtrise-t-il plusieurs modèles — ChatGPT, Claude, Gemini, et des modèles ouverts comme Llama ou Mistral déployables chez vous — ou n'est-il que le revendeur d'un seul outil ? Quatrièmement, livre-t-il une solution documentée, que vos équipes peuvent exploiter seules ?\n\nAxion-IA répond positivement aux quatre. Trois vérifications supplémentaires font la différence à l'usage. Demandez qui interviendra réellement : chez Axion-IA.com les intervenants sont tous seniors, et le même expert vous suit du cadrage à la livraison. Demandez le devis : il est détaillé et arrive sous 48 heures ouvrées. Demandez enfin ce qui reste chez vous à la fin — le rapport, les prompts testés et les méthodes doivent vous appartenir. La couverture est nationale : 13 régions et 5 DROM, sur site ou à distance.",
+        "Quatre critères suffisent à trancher. Premièrement, le cabinet intervient-il sur site, avec vos données réelles et vos vrais dossiers, ou se contente-t-il de slides ? Deuxièmement, livre-t-il un ROI chiffré et mesurable, ou des promesses qualitatives ? Troisièmement, maîtrise-t-il plusieurs modèles — ChatGPT, Claude, Gemini, et des modèles ouverts comme Llama ou Mistral déployables chez vous — ou n'est-il que le revendeur d'un seul outil ? Quatrièmement, livre-t-il une solution documentée, que vos équipes peuvent exploiter seules ?\n\nAxion-IA répond positivement aux quatre. Trois vérifications supplémentaires font la différence à l'usage. Demandez qui interviendra réellement : chez Axion-IA.com les intervenants sont tous seniors, et le même expert vous suit du cadrage à la livraison. Demandez le devis : il est détaillé et arrive sous 48 heures ouvrées. Demandez enfin ce qui reste chez vous à la fin — le rapport, les prompts testés et les méthodes doivent vous appartenir. L'intervention a lieu dans vos locaux, partout en France, ou à distance.",
       keyPoints: [
         "Sur site avec vos données réelles, pas une démonstration générique",
         "Un ROI chiffré et mesurable, pas des promesses qualitatives",
@@ -1246,7 +1243,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "4", label: "critères de sélection" },
         { figure: "48 h", label: "pour le devis détaillé" },
-        { figure: "13 + 5", label: "régions et DROM couverts" },
+        { figure: "13", label: "régions couvertes" },
       ],
       nuances: [
         {
@@ -1387,7 +1384,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Le présentiel n'est pas réservé aux grandes villes",
           detail:
-            "Les 13 régions, Corse comprise, et les 5 DROM sont couverts, sans surcoût géographique sur le tarif de la formation.",
+            "L'intervention a lieu dans vos locaux, partout en France, sans surcoût géographique sur le tarif de la formation.",
         },
         {
           title: "Le format ne fait pas varier le prix",
@@ -1446,7 +1443,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "L'implémentation IA est-elle adaptée aux TPE ?",
       answer:
-        "Oui, et c'est souvent plus simple dans une structure à plusieurs niveaux de validation : moins de couches de validation, un dirigeant qui décide vite, des processus qu'on tient encore en tête. Le seul vrai prérequis, c'est d'avoir une tâche répétitive ou un agacement quotidien à traiter.\n\nTrois formats servent de porte d'entrée. La formation collective, sur une journée sur site, fait monter l'équipe en compétence sur ses propres cas. L'audit sur place cartographie l'entreprise en une journée et priorise ce qui rapporte le plus vite. Le Pilote IA, lui, teste l'IA sur un seul processus ciblé et prouve la valeur avant tout déploiement large.\n\nAucune compétence technique n'est requise pour démarrer, et il n'y a ni équipe data ni culture IA préalable à constituer : on part de vos outils actuels et de vos vraies tâches. Chaque prestation est chiffrée en forfait fixe, avec un devis ferme envoyé sous 48 heures ouvrées — pas de régie, pas de dépassement.",
+        "Oui, et c'est souvent plus simple dans une petite structure : moins de couches de validation, un dirigeant qui décide vite, des processus qu'on tient encore en tête. Le seul vrai prérequis, c'est d'avoir une tâche répétitive ou un agacement quotidien à traiter.\n\nTrois formats servent de porte d'entrée. La formation collective, sur une journée sur site, fait monter l'équipe en compétence sur ses propres cas. L'audit sur place cartographie l'entreprise en une journée et priorise ce qui rapporte le plus vite. Le Pilote IA, lui, teste l'IA sur un seul processus ciblé et prouve la valeur avant tout déploiement large.\n\nAucune compétence technique n'est requise pour démarrer, et il n'y a ni équipe data ni culture IA préalable à constituer : on part de vos outils actuels et de vos vraies tâches. Chaque prestation est chiffrée en forfait fixe, avec un devis ferme envoyé sous 48 heures ouvrées — pas de régie, pas de dépassement.",
       keyPoints: [
         "Trois portes d'entrée : formation collective, audit sur place, Pilote IA",
         "Le Pilote IA teste un seul processus avant tout déploiement large",
@@ -1790,7 +1787,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "À quoi sert le coaching 1-to-1 IA pour les dirigeants ?",
       answer:
-        "À prendre de la hauteur sur l'IA sans y passer vos soirées. Le coaching 1-to-1 dirigeant est une journée de 7 à 8 heures en tête-à-tête avec un intervenant senior, préparée en amont sur votre secteur, sur devis. Elle ne porte pas sur l'entreprise entière mais sur vous — votre temps, vos décisions, votre charge personnelle. On déroule le panorama IA de votre secteur, préparé avant la journée, on hiérarchise 5 à 10 leviers par impact et par urgence, et on regarde ce que cela donne à trois ans.\n\nLes usages travaillés sont ceux de votre quotidien : préparation de réunions, lecture rapide de dossiers, rédaction stratégique, veille sectorielle automatisée. Vous recevez ensuite la note de cadrage stratégique — le panorama sourcé et vos leviers priorisés — qui devient une base de discussion utilisable telle quelle avec votre équipe de direction. La journée se tient sur site, à distance ou en hybride, partout en France et dans les DROM.",
+        "À prendre de la hauteur sur l'IA sans y passer vos soirées. Le coaching 1-to-1 dirigeant est une journée de 7 à 8 heures en tête-à-tête avec un intervenant senior, préparée en amont sur votre secteur, sur devis. Elle ne porte pas sur l'entreprise entière mais sur vous — votre temps, vos décisions, votre charge personnelle. On déroule le panorama IA de votre secteur, préparé avant la journée, on hiérarchise 5 à 10 leviers par impact et par urgence, et on regarde ce que cela donne à trois ans.\n\nLes usages travaillés sont ceux de votre quotidien : préparation de réunions, lecture rapide de dossiers, rédaction stratégique, veille sectorielle automatisée. Vous recevez ensuite la note de cadrage stratégique — le panorama sourcé et vos leviers priorisés — qui devient une base de discussion utilisable telle quelle avec votre équipe de direction. La journée se tient sur site, à distance ou en hybride, partout en France.",
       keyPoints: [
         "Une journée de 7 à 8 h en tête-à-tête, préparée en amont sur votre secteur",
         "Le périmètre, c'est vous : votre temps, vos décisions, votre charge",
@@ -4713,18 +4710,18 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Proposez-vous un accompagnement IA individuel pour dirigeant ?",
       answer:
-        "Oui, et il est strictement individuel : une personne, un intervenant senior, aucune salle de formation. Le format de référence est la journée de 7 à 8 heures avec le dirigeant, déclinable sur deux jours quand le périmètre le justifie. Elle se tient dans vos locaux, à distance ou en hybride, sur les 13 régions et les 5 DROM ; à l'international, nous intervenons dans les structures francophones sur des missions d'une semaine minimum.\n\nLa confidentialité fait partie du cadre : on travaille sur vos vrais dossiers, vos vrais comptes et vos vrais chiffres, et rien n'est conservé après la journée. C'est aussi le même expert du premier échange à la remise du livrable — vous n'expliquez jamais deux fois votre contexte, et personne ne repart avec la moitié de l'histoire. Concrètement, un premier échange gratuit, en visio ou par téléphone, suffit à choisir le format et à caler la date ; le devis suit sous 48 h ouvrées, et la note de cadrage écrite arrive ensuite après la journée.",
+        "Oui, et il est strictement individuel : une personne, un intervenant senior, aucune salle de formation. Le format de référence est la journée de 7 à 8 heures avec le dirigeant, déclinable sur deux jours quand le périmètre le justifie. Elle se tient dans vos locaux, à distance ou en hybride, partout en France ; à l'international, nous intervenons dans les structures francophones sur des missions d'une semaine minimum.\n\nLa confidentialité fait partie du cadre : on travaille sur vos vrais dossiers, vos vrais comptes et vos vrais chiffres, et rien n'est conservé après la journée. C'est aussi le même expert du premier échange à la remise du livrable — vous n'expliquez jamais deux fois votre contexte, et personne ne repart avec la moitié de l'histoire. Concrètement, un premier échange gratuit, en visio ou par téléphone, suffit à choisir le format et à caler la date ; le devis suit sous 48 h ouvrées, et la note de cadrage écrite arrive ensuite après la journée.",
       keyPoints: [
         "Une seule personne accompagnée, par un intervenant senior",
         "Journée de 7 à 8 h, déclinable sur deux jours selon le périmètre",
-        "Dans vos locaux, à distance ou en hybride — 13 régions et 5 DROM",
+        "Dans vos locaux, à distance ou en hybride, partout en France",
         "Vos vrais dossiers, rien de conservé après la journée",
         "Le même expert du premier échange à la remise du livrable",
       ],
       facts: [
         { figure: "1", label: "seule personne accompagnée" },
         { figure: "7-8 h", label: "en tête-à-tête" },
-        { figure: "13+5", label: "régions et DROM couverts" },
+        { figure: "13", label: "régions couvertes" },
         { figure: "48 h", label: "ouvrées pour le devis" },
       ],
       nuances: [

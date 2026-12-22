@@ -1286,7 +1286,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "implementation",
     q: "La mise en place de l’IA est-elle adaptée aux TPE, PME, associations et collectivités\u202f?",
     reponse: [
-      "Oui, et c’est souvent plus simple dans une structure à plusieurs niveaux de validation : moins de couches de validation, un dirigeant qui décide vite, des processus qu’on tient encore en tête. Le seul vrai prérequis, c’est d’avoir une tâche répétitive ou un agacement quotidien à traiter.",
+      "Oui, et c’est souvent plus simple dans une petite structure : moins de couches de validation, un dirigeant qui décide vite, des processus qu’on tient encore en tête. Le seul vrai prérequis, c’est d’avoir une tâche répétitive ou un agacement quotidien à traiter.",
       "Trois formats servent de porte d’entrée. La formation collective, sur une journée sur site, fait monter l’équipe en compétence sur ses propres cas. L’audit sur place cartographie l’entreprise en une journée et priorise ce qui rapporte le plus vite. Le Pilote IA, lui, teste l’IA sur un seul processus ciblé et prouve la valeur avant tout déploiement large.",
       "Aucune compétence technique n’est requise pour démarrer, et il n’y a ni équipe data ni culture IA préalable à constituer : on part de vos outils actuels et de vos vraies tâches.",
     ],
