@@ -38,7 +38,7 @@ const CAS: Record<string, Record<string, unknown>> = {
   },
 };
 
-/** [objet, html, texte] relevés sur `origin/main`, avant le champ `appel`. */
+/** [objet, html, texte] relevés sur `origin/main`, avant le champ `appel` ; « equipe-fr » recalé (fiche 14 : bouton sans durée). */
 const AVANT: Record<string, readonly [string, string, string]> = {
   "simple-fr": [
     "a3c02864d3687f0c32a1656f6b0e96f67588485369f23f44ab1125e96ba400c3",
@@ -52,8 +52,8 @@ const AVANT: Record<string, readonly [string, string, string]> = {
   ],
   "equipe-fr": [
     "98c7fb9474f1142cc755a6d8d99d6c00ae984ff2dc2519e7d971c09340b7d32c",
-    "72ef8ac86fd2caf7a593b1639f7aa08afc3f7624ee8a4daa748593946e62b5d3",
-    "8ebdf79f379e992a0f22e9b5806735fd2d41457f5fd2524a5ad417d43c8f092c",
+    "32fb83273a5431002014ce1b790805372486bf918ddfce2b19b9d22adcd884ee",
+    "95b3ea0fa70cdc46cd7e223f5ba021480466a43ce790a1afc40bf0d37d15bd6b",
   ],
   "equipe-en": [
     "6750e23c415548c8ec4198a86058ea8e6caf07665ffc31d2bd2e32f2dc2052ca",
