@@ -226,7 +226,7 @@ export const AUCH_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Auch et dans le Gers ?",
-      a: "Oui, Axion-IA.com intervient à Auch et dans l'intercommunalité Grand Auch Cœur de Gascogne (Pavie, Preignan, Duran, Lavardens, Roquelaure…). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Auch et dans l'intercommunalité Grand Auch Cœur de Gascogne (Pavie, Preignan, Duran, Lavardens, Roquelaure…). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels sont vos tarifs pour une mission à Auch ?",

@@ -49,7 +49,7 @@ export const PORTES_LES_VALENCE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Portes-lès-Valence et Valence Romans Agglo ?",
-      a: "Oui, Axion-IA.com intervient à Portes-lès-Valence et toute Valence Romans Agglo (Valence, Bourg-lès-Valence, Romans-sur-Isère, Bourg-de-Péage). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Portes-lès-Valence et toute Valence Romans Agglo (Valence, Bourg-lès-Valence, Romans-sur-Isère, Bourg-de-Péage). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les opérateurs logistiques rhodaniens ?",
@@ -65,7 +65,7 @@ export const PORTES_LES_VALENCE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Portes-lès-Valence ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Portes-lès-Valence, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Portes-lès-Valence, comme partout en France.",
     },
   ],
 };

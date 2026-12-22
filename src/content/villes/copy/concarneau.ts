@@ -72,7 +72,7 @@ export const CONCARNEAU_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native, sur place ou à distance : boutique e-commerce de produits de la mer, réservation directe pour l'hôtellerie de la Ville Close, chatbot RAG multilingue, recherche sémantique, agents de saisie et d'automatisation. Démos hebdomadaires en visio, code versionné et lisible.",
+              "Greffe IA sur l'existant ou build IA-native, dans vos locaux : boutique e-commerce de produits de la mer, réservation directe pour l'hôtellerie de la Ville Close, chatbot RAG multilingue, recherche sémantique, agents de saisie et d'automatisation. Démos hebdomadaires en visio, code versionné et lisible.",
           },
           {
             step: "Recette + mise en ligne",
@@ -158,7 +158,7 @@ export const CONCARNEAU_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native, sur place ou à distance : boutique e-commerce de produits de la mer, réservation directe pour l'hôtellerie de la Ville Close, chatbot RAG multilingue, recherche sémantique, agents de saisie et d'automatisation. Démos hebdomadaires en visio, code versionné et lisible.",
+              "Greffe IA sur l'existant ou build IA-native, dans vos locaux : boutique e-commerce de produits de la mer, réservation directe pour l'hôtellerie de la Ville Close, chatbot RAG multilingue, recherche sémantique, agents de saisie et d'automatisation. Démos hebdomadaires en visio, code versionné et lisible.",
           },
           {
             step: "Recette + mise en ligne",
@@ -236,7 +236,7 @@ export const CONCARNEAU_COPY: VilleCopy = {
     },
     {
       q: "Combien de temps faut-il pour réaliser un audit IA à Concarneau ?",
-      a: "L'Audit sur place sur site dure 4 heures et est programmé sous 5 à 10 jours ouvrés après validation. Le rapport écrit (cartographie des tâches automatisables + chiffrage) est livré sous 5 jours après la visite.",
+      a: "L'Audit sur place sur site dure 4 heures et est programmé sous 5 à 10 jours ouvrés après validation. Le rapport écrit (cartographie des tâches automatisables + chiffrage) est livré après la visite.",
     },
     {
       q: "Comment Axion-IA.com garantit-il le RGPD pour une conserverie ou un mareyeur de Concarneau ?",

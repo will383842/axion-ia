@@ -49,7 +49,7 @@ export const IFS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Ifs et sud agglomération Caen ?",
-      a: "Oui, Axion-IA.com intervient à Ifs et toute l'agglomération caennaise sud (Fleury-sur-Orne, Cormelles-le-Royal, Mondeville, Hérouville-Saint-Clair). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Ifs et toute l'agglomération caennaise sud (Fleury-sur-Orne, Cormelles-le-Royal, Mondeville, Hérouville-Saint-Clair). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires de l'agglomération caennaise ?",
@@ -65,7 +65,7 @@ export const IFS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Ifs ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Ifs, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Ifs, comme partout en France.",
     },
   ],
 };

@@ -158,7 +158,9 @@ describe("demanderPrecisionsAction", () => {
     });
     expect(e.motifs).toHaveLength(2);
     expect(e.photoMotif).toEqual(expect.stringContaining("nette"));
-    expect(e.jobId).toMatch(new RegExp(`^apporteur-page-precisions-${APPORTEUR}-\\d{8}$`));
+    expect(e.jobId).toMatch(
+      new RegExp(`^apporteur-page-precisions-${APPORTEUR}-\\d{8}-${new Date(VERSION).getTime()}$`),
+    );
     expect(e.delaiMs).toBeUndefined();
     // la photo est marquée à refaire (transaction partagée avec le bouton existant), sans e-mail #3
     expect(m.tm.updateMany).toHaveBeenCalledWith(

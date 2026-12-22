@@ -49,7 +49,7 @@ export const COURNONTERRAL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Cournonterral et dans quelles communes proches ?",
-      a: "Oui, Axion-IA.com intervient à Cournonterral et dans les communes limitrophes : Cournonsec, Fabrègues, Pignan, Montbazin, Aumelas, Saint-Paul-et-Valmalle. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Cournonterral et dans les communes limitrophes : Cournonsec, Fabrègues, Pignan, Montbazin, Aumelas, Saint-Paul-et-Valmalle. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels sont vos tarifs pour une mission IA à Cournonterral ?",

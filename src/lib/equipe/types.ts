@@ -84,7 +84,31 @@ export type FichePublique = Omit<FicheCollaborateur, "nomComplet" | "prenom"> & 
   initiales: string;
   /** Une ligne pour la petite fiche de la carte (l'intitulé en vigueur de la personne) ; absente sans réponse. */
   ligneCarte?: string;
+  /**
+   * Contrat contresigné depuis moins de 60 jours (règle unique : `nouvel-arrivant.ts`), calculé côté serveur.
+   * Booléen seulement : la date ne part jamais vers le navigateur. Absent = faux.
+   */
+  nouvelArrivant?: boolean;
+  /**
+   * Page PROVISOIRE (noindex) : point de carte seulement. Posé par la source de la carte ; une page provisoire
+   * n'entre JAMAIS dans un `ItemList` JSON-LD ni dans le plan du site. Absent = faux.
+   */
+  provisoire?: boolean;
+  /**
+   * Rôle créé en console (type de collaborateur hors des cinq catégories du code) : couleur, forme et légende
+   * propres sur la carte. Absent = la catégorie du code décide. Aucune donnée personnelle.
+   */
+  roleOuvert?: RoleOuvertCarte;
 };
+
+export interface RoleOuvertCarte {
+  slug: string;
+  libelle: string;
+  libellePluriel: string;
+  /** Jeton de la charte (liste fermée de `JETONS_TYPE`). */
+  jeton: string;
+  forme: FormePoint;
+}
 
 export interface Lieu {
   ville?: string | null;

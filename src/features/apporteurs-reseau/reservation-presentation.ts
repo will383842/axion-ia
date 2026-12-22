@@ -101,8 +101,8 @@ export async function lireReservations(
 }
 
 /**
- * E1 (contrat 2.8) : les présentations dont la réservation a pris fin SANS validation depuis moins de
- * 30 jours. Elles sont `terminee` mais occupent encore leur entreprise : les lecteurs d'occupation
+ * E1 (contrats 2.8 et 2.11) : les présentations dont la réservation, « rendez_vous » comme
+ * « reservation », a pris fin SANS validation depuis moins de 30 jours. Elles sont `terminee` mais occupent encore leur entreprise : les lecteurs d'occupation
  * (`statut in [reservee, confirmee]`) y ajoutent `id in <ces ids>`. Table absente : aucune.
  */
 export async function lireIdsEnGrace(
@@ -112,7 +112,7 @@ export async function lireIdsEnGrace(
   try {
     const ls = await db.presentationReservation.findMany({
       where: {
-        regle: "rendez_vous",
+        regle: { in: [REGLE_RENDEZ_VOUS, REGLE_RESERVATION] },
         valideeAt: null,
         echueAt: { gt: ajouterJours(maintenant, -(JOURS_SANS_DECLARATION_APRES_FIN + 1)) },
       },
@@ -139,6 +139,23 @@ export async function enregistrerReservation(
 ): Promise<void> {
   await db.presentationReservation.create({
     data: { presentationId, regle, reserveeJusquAt },
+  });
+}
+
+/**
+ * Fin de réservation SANS droit (fausse déclaration) : la fin est ramenée à la réception moins 1 ms, donc aucune
+ * commande n'est couverte et aucune commission n'est possible. Conditionnelle : ne touche qu'une réservation qui
+ * courait au-delà de ce terme. NE rattrape AUCUNE erreur (l'appelant décide).
+ */
+export async function cloreReservationSansDroit(
+  presentationId: string,
+  receptionAt: Date,
+  db: Pick<typeof prisma, "presentationReservation"> = prisma,
+): Promise<void> {
+  const terme = new Date(receptionAt.getTime() - 1);
+  await db.presentationReservation.updateMany({
+    where: { presentationId, reserveeJusquAt: { gt: terme } },
+    data: { reserveeJusquAt: terme },
   });
 }
 

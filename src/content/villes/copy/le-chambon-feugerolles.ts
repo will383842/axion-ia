@@ -49,7 +49,7 @@ export const LE_CHAMBON_FEUGEROLLES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il au Chambon-Feugerolles et vallée Ondaine ?",
-      a: "Oui, Axion-IA.com intervient au Chambon-Feugerolles et dans toute la vallée de l'Ondaine (Firminy, Unieux, Fraisses). Couverture Saint-Étienne Métropole, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient au Chambon-Feugerolles et dans toute la vallée de l'Ondaine (Firminy, Unieux, Fraisses). Couverture Saint-Étienne Métropole, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles métallurgie/mécanique ?",
@@ -65,7 +65,7 @@ export const LE_CHAMBON_FEUGEROLLES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com au Chambon-Feugerolles ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

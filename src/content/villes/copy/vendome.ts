@@ -49,11 +49,11 @@ export const VENDOME_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vendôme et dans le Vendômois ?",
-      a: "Oui, Axion-IA.com intervient à Vendôme et tout le Vendômois (Naveil, Saint-Ouen, Thoré-la-Rochette, Montoire-sur-le-Loir), sous-préfecture et bassin complet. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Vendôme et tout le Vendômois (Naveil, Saint-Ouen, Thoré-la-Rochette, Montoire-sur-le-Loir), sous-préfecture et bassin complet. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Comment se passe une intervention à Vendôme ?",
-      a: "Nous intervenons partout en France, sur place ou à distance, en journée sur site ou en visio selon vos besoins.",
+      a: "Nous intervenons partout en France, dans vos locaux, en journée sur site ou en visio selon vos besoins.",
     },
     {
       q: "Accompagnez-vous les PME industrielles du Vendômois ?",
@@ -65,7 +65,7 @@ export const VENDOME_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Vendôme ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Vendôme, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Vendôme, comme partout en France.",
     },
   ],
 };

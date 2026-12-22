@@ -49,7 +49,7 @@ export const AUDENGE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Audenge ?",
-      a: "Oui, Axion-IA.com intervient à Audenge et dans tout le Bassin d'Arcachon (Biganos, Lanton, Le Teich, Arcachon). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Audenge et dans tout le Bassin d'Arcachon (Biganos, Lanton, Le Teich, Arcachon). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Audenge  : quel budget prévoir ?",

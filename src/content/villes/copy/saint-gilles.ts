@@ -49,7 +49,7 @@ export const SAINT_GILLES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Gilles et en Petite Camargue ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Gilles et dans toute la Petite Camargue gardoise (Vauvert, Aimargues, Beauvoisin, Le Grau-du-Roi). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Gilles et dans toute la Petite Camargue gardoise (Vauvert, Aimargues, Beauvoisin, Le Grau-du-Roi). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les agriculteurs de la Camargue gardoise ?",

@@ -30,8 +30,8 @@ export const LES_PONTS_DE_CE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA aux Ponts-de-Cé : diagnostic adapté aux commerçants, TPE artisans et PME du confluent sud-angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA aux Ponts-de-Cé : diagnostic adapté aux commerçants, TPE artisans et PME du confluent sud-angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA aux Ponts-de-Cé : diagnostic adapté aux commerçants, TPE artisans et PME du confluent sud-angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA aux Ponts-de-Cé : diagnostic adapté aux commerçants, TPE artisans et PME du confluent sud-angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site aux Ponts-de-Cé : formations pour équipes commerce, artisanat et PME services. Ateliers pratiques adaptés au tissu économique sud-angevin.",
@@ -65,7 +65,7 @@ export const LES_PONTS_DE_CE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA aux Ponts-de-Cé ?",
-      a: "Nos consultants seniors se déplacent dans vos locaux aux Ponts-de-Cé. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés métier.",
+      a: "Nos spécialistes se déplacent dans vos locaux aux Ponts-de-Cé. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés métier.",
     },
   ],
 };

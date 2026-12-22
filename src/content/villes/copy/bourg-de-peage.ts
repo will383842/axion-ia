@@ -49,7 +49,7 @@ export const BOURG_DE_PEAGE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bourg-de-Péage et bassin Romans ?",
-      a: "Oui, Axion-IA.com intervient à Bourg-de-Péage et le bassin Romans-Valence (Romans-sur-Isère limitrophe, Valence, Saint-Paul-lès-Romans). Couverture Valence Romans Agglo. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bourg-de-Péage et le bassin Romans-Valence (Romans-sur-Isère limitrophe, Valence, Saint-Paul-lès-Romans). Couverture Valence Romans Agglo. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME filière cuir/chaussure ?",
@@ -65,7 +65,7 @@ export const BOURG_DE_PEAGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Bourg-de-Péage ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Bourg-de-Péage, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Bourg-de-Péage, comme partout en France.",
     },
   ],
 };

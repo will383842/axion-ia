@@ -63,3 +63,43 @@ const RE_LETTRES = new RegExp(
   `(?<![\\p{L}-])(?:(?:un|une|${NB_LETTRES})\\s+[^.!?\\d]{0,40}?\\bsur\\s+(?:${NB_LETTRES}|\\d+)|(?:${NB_LETTRES})(?:\\s+(?:${UNITES_STAT})|\\s*%)|la moitié|un tiers|deux tiers|un quart|trois quarts|\\d+\\s*pour cent)(?![\\p{L}])`,
   "giu",
 );
+
+// ── Blocs d'hypothèses (calcul illustratif) ────────────────────────────────────────────────────
+// Un exemple de calcul explicitement étiqueté « hypothèses » pose ses propres chiffres : ce ne sont
+// pas des faits à sourcer. Seul ce bloc est exempté ; toute phrase hors du bloc reste contrôlée.
+
+const RE_ETIQUETTE_HYPOTHESES =
+  /^(?:[-•–—*]\s*)?(?:hypoth[èe]ses?(?:\s+(?:de\s+)?(?:calcul|travail|illustratives?))?|exemple\s+de\s+calcul|calcul\s+illustratif|exemple\s+chiffr[ée]\s+illustratif|exemple\s+illustratif|simulation\s+illustrative)(?![\p{L}\d])/iu;
+
+const texteSegment = (h: string): string =>
+  h
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/**
+ * Pour chaque segment HTML (découpé avant p, li, td, h2, h3), `true` s'il fait partie d'un bloc
+ * d'hypothèses : le segment qui porte l'étiquette EN TÊTE, puis les éléments de liste ou de tableau
+ * qui le suivent (et, si l'étiquette est un titre, le seul paragraphe qui suit). Un paragraphe ou un
+ * titre ordinaire referme le bloc : un chiffre factuel placé après reste contrôlé.
+ */
+export function marquerBlocsHypotheses(segments: ReadonlyArray<string>): boolean[] {
+  let enBloc = false;
+  let paragrapheAdmis = 0;
+  return segments.map((seg) => {
+    const balise = /^\s*<([a-z0-9]+)/i.exec(seg)?.[1]?.toLowerCase() ?? "";
+    if (RE_ETIQUETTE_HYPOTHESES.test(texteSegment(seg))) {
+      enBloc = true;
+      paragrapheAdmis = balise === "h2" || balise === "h3" ? 1 : 0;
+      return true;
+    }
+    if (enBloc && (balise === "li" || balise === "td")) return true;
+    if (enBloc && balise === "p" && paragrapheAdmis > 0) {
+      paragrapheAdmis = 0;
+      return true;
+    }
+    if (balise === "p" || balise === "h2" || balise === "h3") enBloc = false;
+    return false;
+  });
+}

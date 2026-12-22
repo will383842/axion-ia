@@ -138,8 +138,8 @@ const LABELS = {
     companySizeOptions: {
       tpe: "TPE — 1 à 19",
       pme: "PME — 20 à 250",
-      eti: "ETI — 250 à 5 000",
-      grande_entreprise: "Grande entreprise — 5 000+",
+      eti: "250 à 5 000 personnes",
+      grande_entreprise: "Plus de 5 000 personnes",
     },
     companySector: "Secteur d'activité",
     companySectorPlaceholder: "Industrie, retail, santé…",
@@ -1198,7 +1198,10 @@ function UnifiedContactFormBody({
               name="rappelSouhaite"
               className="accent-terracotta mt-1 h-5 w-5 shrink-0"
             />
-            <span>Je souhaite, si possible, être rappelé par {champsEquipe.prenom}</span>
+            <span>
+              J&apos;accepte d&apos;être rappelé(e) par {champsEquipe.prenom} ou par Axion-IA.com au
+              sujet de cette demande.
+            </span>
           </label>
         </div>
       ) : null}

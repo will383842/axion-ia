@@ -49,7 +49,7 @@ export const AIFFRES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Aiffres et agglomération Niort ?",
-      a: "Oui. Axion-IA.com intervient à Aiffres et dans toute l'agglomération niortaise : Niort, Chauray, Bessines et Prahecq. Nous intervenons sur place ou à distance, avec une couverture complète des Deux-Sèvres.",
+      a: "Oui. Axion-IA.com intervient à Aiffres et dans toute l'agglomération niortaise : Niort, Chauray, Bessines et Prahecq. Nous intervenons dans vos locaux, avec une couverture complète des Deux-Sèvres.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires du bassin niortais ?",
@@ -65,7 +65,7 @@ export const AIFFRES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Aiffres ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Aiffres, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Aiffres, comme partout en France.",
     },
   ],
 };

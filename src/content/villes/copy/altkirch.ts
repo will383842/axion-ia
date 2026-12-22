@@ -49,7 +49,7 @@ export const ALTKIRCH_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Altkirch et dans le Sundgau ?",
-      a: "Oui, Axion-IA.com intervient à Altkirch et dans tout le Sundgau (Dannemarie, Ferrette, Hirsingue, Waldighoffen). Nous intervenons sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Altkirch et dans tout le Sundgau (Dannemarie, Ferrette, Hirsingue, Waldighoffen). Nous intervenons dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Altkirch  ?",

@@ -48,7 +48,17 @@ import {
   lireOpportunitesParValeur,
   type OpportunitePageValeur,
 } from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
+import { lireAlertesValeur } from "@/server/seo-pilotage/lecture-unique/alertes-valeur";
 import { lireEtalonnage } from "@/server/seo-pilotage/lecture-unique/etalonnage-indexation";
+import {
+  lireMotifs,
+  lireJournalMotifs,
+  type VueMotifs,
+} from "@/server/seo-pilotage/lecture-unique/motifs";
+import {
+  lireCorrections,
+  type VueCorrections,
+} from "@/server/seo-pilotage/propositions-motifs/lecture";
 import { lireObjectifs, type VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
 import { lireDecisions, type DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
 import {
@@ -104,6 +114,18 @@ export async function chargerIndexationSeo(): Promise<IndexationEcran | null> {
   return lireIndexation({ prisma, redis });
 }
 
+/** Onglet « Google » : motifs d'exclusion par jour (K5). `null` = indisponible ou pas encore de relevé. */
+export async function chargerMotifsSeo(): Promise<VueMotifs | null> {
+  await requireAdmin();
+  return lireMotifs({ prisma });
+}
+
+/** Onglet « Équipe » : corrections d'indexation proposées (K10). `null` = indisponible. */
+export async function chargerCorrectionsIndexation(): Promise<VueCorrections | null> {
+  await requireAdmin();
+  return lireCorrections(prisma);
+}
+
 /** Sitemaps lus chez Google (lot 10), éteint par défaut. */
 export async function chargerSitemapsSeo(): Promise<SitemapsEcran> {
   await requireAdmin();
@@ -120,33 +142,47 @@ export async function chargerAujourdhui(
 ): Promise<VueAujourdhui> {
   await requireAdmin();
   const maintenant = new Date();
-  const [decisions, indexation, maj, changements, depenses, taches, etalonnage] = await Promise.all(
-    [
-      lireDecisions(prisma),
-      chargerIndexationSeo().catch(() => null),
-      chargerMajArticlesAValider().catch(() => null),
-      lireChangementsRecents(prisma, maintenant),
-      lireDepenses(prisma),
-      lireTaches(async () => {
-        const { Queue } = await import("bullmq");
-        const { getBullConnection } = await import("@/server/queue/connection");
-        const connexion = getBullConnection();
-        if (!connexion) throw new Error("file indisponible");
-        const file = new Queue("seo-pilotage", { connection: connexion });
-        try {
-          const [reussis, echoues] = await Promise.all([
-            file.getJobs(["completed"], 0, 199, false),
-            file.getJobs(["failed"], 0, 199, false),
-          ]);
-          return { reussis, echoues };
-        } finally {
-          await file.close().catch(() => undefined);
-        }
-      }),
-      lireEtalonnage(prisma, maintenant),
-    ],
-  );
+  const [
+    decisions,
+    indexation,
+    maj,
+    changements,
+    depenses,
+    taches,
+    etalonnage,
+    journalMotifs,
+    valeurs,
+  ] = await Promise.all([
+    lireDecisions(prisma),
+    chargerIndexationSeo().catch(() => null),
+    chargerMajArticlesAValider().catch(() => null),
+    lireChangementsRecents(prisma, maintenant),
+    lireDepenses(prisma),
+    lireTaches(async () => {
+      const { Queue } = await import("bullmq");
+      const { getBullConnection } = await import("@/server/queue/connection");
+      const connexion = getBullConnection();
+      if (!connexion) throw new Error("file indisponible");
+      const file = new Queue("seo-pilotage", { connection: connexion });
+      try {
+        const [reussis, echoues] = await Promise.all([
+          file.getJobs(["completed"], 0, 199, false),
+          file.getJobs(["failed"], 0, 199, false),
+        ]);
+        return { reussis, echoues };
+      } finally {
+        await file.close().catch(() => undefined);
+      }
+    }),
+    lireEtalonnage(prisma, maintenant),
+    lireJournalMotifs(prisma),
+    lireAlertesValeur(prisma),
+  ]);
   return construireAujourdhui({
+    motifs:
+      journalMotifs === null
+        ? null
+        : { nouveaux: journalMotifs.nouveaux.length, entrees: journalMotifs.entrees.nombre },
     maintenant: maintenant.toISOString(),
     source,
     changements,
@@ -156,6 +192,7 @@ export async function chargerAujourdhui(
     indexation,
     depenses,
     etalonnage,
+    ...(valeurs === undefined ? {} : { valeurs }),
   });
 }
 

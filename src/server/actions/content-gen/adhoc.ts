@@ -1,13 +1,15 @@
 "use server";
 
+import { refuserH1Impose } from "@/server/content-gen/shared/titre-longueurs";
 import * as Sentry from "@sentry/nextjs";
-import { Queue } from "bullmq";
 import crypto from "node:crypto";
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
 import type { ContentType, SearchIntent } from "../../../../prisma/generated/client";
-// Fix 2026-08-15 (audit e2e) — options par défaut partagées des files content-gen.
-import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
+import {
+  creneauAntiDoublon,
+  lancerGenerationManuelle,
+} from "@/server/content-gen/queue/lancement-manuel";
+import type { ResultatLancement } from "@/server/content-gen/queue/lancement-manuel-messages";
 import { requireAdminWriteRateLimited } from "./_auth";
 
 // `landing_ville` exclu : CLI-only, hors REGISTRY content-gen (generators/index.ts)
@@ -52,64 +54,62 @@ const AdHocJobSchema = z.object({
 
 export type AdHocJobInput = z.infer<typeof AdHocJobSchema>;
 
-export async function dispatchAdHocJob(input: AdHocJobInput): Promise<{ jobId: string }> {
+export async function dispatchAdHocJob(input: AdHocJobInput): Promise<ResultatLancement> {
   const session = await requireAdminWriteRateLimited("dispatch-adhoc-job", { limit: 10 });
   const data = AdHocJobSchema.parse(input);
+  const refus = refuserH1Impose(data.contentType, data.title);
+  if (refus) return { ok: false, message: refus };
   const correlationId = crypto.randomUUID();
+  const intention = data.searchIntent ?? "informational";
+  // Anti-double-clic : même utilisateur, type, ville, titre, intention et campagne dans la même
+  // minute = même clé (avant : l'horodatage à la milliseconde rendait chaque clic unique).
   const idempotencyKey = crypto
     .createHash("sha256")
     .update(
-      `adhoc::${session.userId}::${Date.now()}::${data.contentType}::${data.anchorVilleSlug ?? ""}::${data.title ?? ""}`,
+      [
+        "adhoc",
+        session.userId,
+        creneauAntiDoublon(),
+        data.contentType,
+        data.anchorVilleSlug ?? "",
+        data.title ?? "",
+        intention,
+        data.campaignId ?? "",
+      ].join("::"),
     )
     .digest("hex")
     .slice(0, 32);
 
+  const inputPayload = {
+    adhoc: true,
+    dispatchedBy: session.userId,
+    // Si présent → sujet imposé (court-circuite la sélection de seed du worker).
+    ...(data.title ? { primaryKeyword: data.title } : {}),
+  };
+
   try {
-    const job = await prisma.contentGenJob.create({
-      data: {
-        idempotencyKey,
+    return await lancerGenerationManuelle({
+      idempotencyKey,
+      donnees: {
         contentType: data.contentType as ContentType,
         status: "queued",
         priority: 10,
         correlationId,
-        inputPayload: {
-          adhoc: true,
-          dispatchedBy: session.userId,
-          // Si présent → sujet imposé (court-circuite la sélection de seed du
-          // worker) ; lu par content-gen-worker via inputPayload.primaryKeyword.
-          ...(data.title ? { primaryKeyword: data.title } : {}),
-        },
+        inputPayload,
         targetLocale: "fr",
-        targetSearchIntent: (data.searchIntent ?? "informational") as SearchIntent,
+        targetSearchIntent: intention as SearchIntent,
         primaryProvider: "openai",
         fallbackProvider: "anthropic",
         ...(data.anchorVilleSlug ? { anchorVilleSlug: data.anchorVilleSlug } : {}),
         ...(data.campaignId ? { campaignId: data.campaignId } : {}),
       },
+      chargeFile: (jobId) => ({
+        contentGenJobId: jobId,
+        contentType: data.contentType,
+        targetSearchIntent: intention,
+        inputPayload,
+      }),
     });
-
-    const redisUrl = process.env.REDIS_URL;
-    if (redisUrl && !redisUrl.includes("stub.invalid")) {
-      // Fix 2026-08-15 (audit e2e) — `defaultJobOptions` partagées : sans elles
-      // la file héritait du défaut BullMQ (1 tentative, pas de backoff).
-      const q = new Queue("content-gen", {
-        connection: { url: redisUrl },
-        defaultJobOptions: CONTENT_GEN_JOB_OPTIONS,
-      });
-      await q.add(
-        "generate",
-        {
-          contentGenJobId: job.id,
-          contentType: job.contentType,
-          targetSearchIntent: job.targetSearchIntent,
-          inputPayload: job.inputPayload,
-        },
-        { jobId: `gen-${job.id}` },
-      );
-      await q.close();
-    }
-
-    return { jobId: job.id };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "dispatchAdHocJob" } });
     throw e;

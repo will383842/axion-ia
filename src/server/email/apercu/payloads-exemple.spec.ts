@@ -214,7 +214,10 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
     // RELEVÉ À 114 : `apporteur-reservation` (lot 2 de la déclaration, trois gabarits dans un fichier) ; champs tous facultatifs.
     // RELEVÉ À 115 : `apporteur-email` (changement d'adresse e-mail, lot 1 du plan 2026-12-12, un fichier, cinq
     // gabarits, sans émetteur avant le lot 2). Champs tous facultatifs ; leurs valeurs d'exemple sont déclarées.
-    expect(tous.length).toBe(115);
+    // RELEVÉ À 116 : `demande-garde` (lot L5, huit gabarits dans un fichier) ; champs tous facultatifs, valeurs d'exemple déclarées.
+    // RELEVÉ À 117 : `demande-appel` (règle « appel réel », lot S3, onze gabarits dormants dans un fichier) ; la charge
+    // exige `v: 1` (échec franc sinon), les autres champs ont leur exemple déclaré.
+    expect(tous.length).toBe(117);
   });
 
   it.each(tous.map((g) => g.nom))("%s : tous ses champs requis ont une valeur d'exemple", (nom) => {

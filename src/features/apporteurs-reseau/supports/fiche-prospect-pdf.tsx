@@ -133,7 +133,7 @@ function Fiche({ m, fp }: { m: ModeleFiche; fp: number }) {
         ) : null}
       </View>
       {apporteur ? null : <Contact m={m} t={t} fp={fp} />}
-      <Pied t={t} fp={fp} apporteur={apporteur} />
+      <Pied t={t} fp={fp} apporteur={apporteur} sansApporteur={m.sansApporteur} />
       {m.textes.hero.arche === "" ? null : (
         <Arche texte={m.textes.hero.arche} hauteurHero={t.hauteurHero + decalage} fp={fp} />
       )}
@@ -277,7 +277,7 @@ function FicheA5({ m, fp }: { m: ModeleFiche; fp: number }) {
         )}
       </View>
       <Contact m={m} t={t} fp={fp} l={L5} marge={MARGE5} hauteur={HAUTEUR_CONTACT5} />
-      <Pied t={t} fp={fp} l={L5} hauteur={HAUTEUR_PIED5} />
+      <Pied t={t} fp={fp} l={L5} hauteur={HAUTEUR_PIED5} sansApporteur={m.sansApporteur} />
     </View>
   );
 }

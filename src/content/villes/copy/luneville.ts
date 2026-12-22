@@ -49,7 +49,7 @@ export const LUNEVILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Lunéville et dans le Lunévillois ?",
-      a: "Oui. Nous intervenons à Lunéville et dans tout le Lunévillois (Baccarat, Badonviller, Blâmont), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Lunéville et dans tout le Lunévillois (Baccarat, Badonviller, Blâmont), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les artisans faïenciers de Lunéville ?",
@@ -65,7 +65,7 @@ export const LUNEVILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Lunéville ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

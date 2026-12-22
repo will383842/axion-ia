@@ -7,12 +7,23 @@ const { updateManyMock, queryRawMock } = vi.hoisted(() => ({
   updateManyMock: vi.fn(),
   queryRawMock: vi.fn(),
 }));
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const prisma: Record<string, unknown> = {
     $queryRaw: queryRawMock,
-    contentGenJob: { updateMany: updateManyMock, update: vi.fn() },
-  },
-}));
+    contentGenJob: {
+      updateMany: updateManyMock,
+      update: vi.fn(),
+      // Relecture de l'annulation à la relance : un job échoué, pas annulé.
+      findUnique: vi.fn(async (a: { select?: { status?: boolean } }) =>
+        a.select?.status ? { status: "failed", errorMessage: null, inputPayload: {} } : null,
+      ),
+    },
+    reviewQueue: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
+  };
+  // La relance remet la fiche et réveille le job dans une même transaction.
+  prisma["$transaction"] = async (fn: (tx: unknown) => unknown) => fn(prisma);
+  return { prisma };
+});
 
 import {
   PLAFOND_JOUR_USD_DEFAUT,
@@ -80,14 +91,17 @@ describe("plafond par jour", () => {
 
   it("le worker applique le garde avant le passage à running", () => {
     const src = readFileSync("src/server/queue/workers/content-gen-worker.ts", "utf8");
-    const iGarde = src.indexOf("verifierPlafondJour(");
-    const iRunning = src.indexOf('data: { status: "running", startedAt');
+    const iGarde = src.indexOf("reserverPlafondJour(");
+    const iRunning = src.indexOf('{ status: "running", startedAt: debut }');
     expect(iGarde).toBeGreaterThan(0);
     expect(iGarde).toBeLessThan(iRunning);
   });
 });
 
 describe("effacement du brouillon sur rejeu volontaire", () => {
+  // `updateMany` sert aussi à la remise en `queued` (écriture gardée) : on ne compte que l effacement.
+  const appelsEffacement = () =>
+    updateManyMock.mock.calls.filter((c) => "outputJsonRaw" in (c[0]?.where ?? {}));
   const job = {
     id: "j1",
     contentType: "blog_article",
@@ -116,13 +130,13 @@ describe("effacement du brouillon sur rejeu volontaire", () => {
     updateManyMock.mockClear();
     updateManyMock.mockResolvedValue({ count: 1 });
     expect(await requeueContentGenJob(file() as never, job, { effacerBrouillon: true })).toBe(true);
-    expect(updateManyMock).toHaveBeenCalledOnce();
+    expect(appelsEffacement()).toHaveLength(1);
   });
 
   it("reprise automatique (sans option) : brouillon gardé", async () => {
     updateManyMock.mockClear();
     expect(await requeueContentGenJob(file() as never, job)).toBe(true);
-    expect(updateManyMock).not.toHaveBeenCalled();
+    expect(appelsEffacement()).toHaveLength(0);
   });
 
   it("job en vol : rien n'est effacé", async () => {
@@ -140,5 +154,31 @@ describe("effacement du brouillon sur rejeu volontaire", () => {
     expect(actions.match(/effacerBrouillon: true/g)).toHaveLength(2);
     const reprise = readFileSync("src/server/content-gen/recovery/backlog-recovery.ts", "utf8");
     expect(reprise).not.toMatch(/requeueContentGenJob\(queue, job, \{/);
+  });
+});
+
+describe("worker : plafonds Claude et brouillon d'équipe (R3, R5, R6)", () => {
+  const src = readFileSync("src/server/queue/workers/content-gen-worker.ts", "utf8");
+
+  it("R3 : plafond_jour / plafond_mois reportent le job au lieu de le faire échouer", () => {
+    const iReport = src.indexOf('"BlogClaudeRefusError" &&');
+    const iEchec = src.indexOf('status: "failed",\n        errorMessage: errMsg');
+    expect(iReport).toBeGreaterThan(0);
+    expect(iReport).toBeLessThan(iEchec);
+    expect(src.slice(iReport, iEchec)).toContain("sauvegarderBrouillon(");
+    expect(src.slice(iReport, iEchec)).toContain("reporterBorne(");
+  });
+
+  it("R5 : l'équipe reprend le brouillon payé et le sauvegarde après sa première écriture", () => {
+    const iEquipe = src.indexOf("} else if (suiviEquipe && reprendreBrouillon(");
+    const iPremiere = src.indexOf("await premiereEcriture(suiviEquipe");
+    expect(iEquipe).toBeGreaterThan(0);
+    expect(iEquipe).toBeLessThan(iPremiere);
+    const apres = src.slice(iPremiere, iPremiere + 3500);
+    expect(apres).toContain("brouillonASauvegarder = improvementFeedback === undefined");
+  });
+
+  it("R6 : la réservation du jour est relâchée en fin de job", () => {
+    expect(src).toContain("portReservation.liberer(contentGenJobId)");
   });
 });

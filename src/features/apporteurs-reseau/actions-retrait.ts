@@ -19,6 +19,7 @@ import {
   type Issue,
 } from "./retrait";
 import { erreurNeutre } from "./nom-erreur-neutre";
+import { retirerPageEtCouperLesDemandes } from "./page-provisoire-retrait";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -133,4 +134,23 @@ export async function supprimerDefinitivementFormAction(fd: FormData): Promise<v
   });
   if (!r.ok) retourFiche(id, r);
   redirect(`${adminPath("fr", "apporteurs")}?retrait=${encodeURIComponent(r.message)}`);
+}
+
+/**
+ * « Retirer la page et couper les demandes » (page provisoire, PR 9) : démission ou blocage, depuis la fiche du
+ * dossier. Même garde administrateur que les autres gestes de ce fichier ; aucun mot du motif n'est libre.
+ */
+export async function retirerPageEtCouperFormAction(fd: FormData): Promise<void> {
+  const id = champ(fd, "apporteurId", 64);
+  const brut = champ(fd, "motif", 20);
+  const motif = brut === "demission" || brut === "blocage" ? brut : null;
+  if (!motif) retourFiche(id, { ok: false, message: "Choisissez démission ou blocage." });
+  retourFiche(
+    id,
+    await executer(
+      id,
+      (apporteurId, adminId) => retirerPageEtCouperLesDemandes(apporteurId, adminId, motif),
+      "retirer-page-couper",
+    ),
+  );
 }

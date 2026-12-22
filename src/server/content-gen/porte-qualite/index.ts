@@ -1,4 +1,11 @@
 export { evaluerPorte } from "./porte";
+export {
+  CRITERES_FORME_NON_BLOQUANTS,
+  decider,
+  ligneNotesForme,
+  messageRefusFond,
+} from "./decision-unique";
+export type { DecisionUnique } from "./decision-unique";
 export { CRITERES, CLASSES_PAR_ID, IDS_BLOQUANTS_PREVUS } from "./registre";
 export { calculerNote, MAX_PENALITES } from "./note";
 export { ReglagesPorteSchema, REGLAGES_PAR_DEFAUT, VERSION_PORTE } from "./reglages";
@@ -41,16 +48,13 @@ export {
   DRAPEAU_POINT_FINAL,
   appliquerPointFinal,
   controlerTexteHorsArticle,
-  evaluerDerogationHumaine,
   evaluerB17,
   lireCoupeCircuit,
   pointFinalActif,
 } from "./point-final";
 export type {
   ControleHorsArticle,
-  DerogationHumaine,
   LigneVerdictPointFinal,
-  ResultatDerogation,
   DepsPointFinal,
   EntreeB17,
   IssuePointFinal,
@@ -84,6 +88,9 @@ export {
   PLAFOND_SECURITE_PAR_DEFAUT,
   calculerPlafondSecurite,
   plafondDepuisCapGeneration,
+  pasRelevementDepuisConfig,
+  PAS_RELEVEMENT_PAR_DEFAUT,
+  PAS_RELEVEMENT_MAX,
   reglagePlafondDepuisConfig,
 } from "./plafond-securite";
 export type { DetailPlafond, ReglagePlafond } from "./plafond-securite";

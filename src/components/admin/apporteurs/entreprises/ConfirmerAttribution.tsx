@@ -10,12 +10,16 @@ import { useActionState, useState } from "react";
 import { confirmerAttributionMaintenantAction } from "@/features/apporteurs-reseau/actions-attribution";
 import type { EtatAction } from "@/features/apporteurs-reseau/actions-presentations";
 
+import { useAnnonceDuResultat } from "./ConfirmationReponse";
+
 const INITIAL: EtatAction = { etat: "initial" };
 
 export function ConfirmerAttribution({ id }: { id: string }) {
   const [etat, confirmer, enCours] = useActionState(confirmerAttributionMaintenantAction, INITIAL);
   const [demande, setDemande] = useState(false);
+  const annonce = useAnnonceDuResultat(etat);
   if (etat.etat === "ok") {
+    if (annonce) return null;
     return (
       <p
         role="status"

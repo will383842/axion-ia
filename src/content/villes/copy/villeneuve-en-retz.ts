@@ -49,7 +49,7 @@ export const VILLENEUVE_EN_RETZ_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Villeneuve-en-Retz et dans le Pays de Retz ?",
-      a: "Oui, Axion-IA.com intervient à Villeneuve-en-Retz et dans tout le Pays de Retz (Pornic, Machecoul, Saint-Philbert-de-Grand-Lieu, Sainte-Pazanne). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Villeneuve-en-Retz et dans tout le Pays de Retz (Pornic, Machecoul, Saint-Philbert-de-Grand-Lieu, Sainte-Pazanne). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "L'IA est-elle utile pour les ostréiculteurs de la baie de Bourgneuf ?",
@@ -65,7 +65,7 @@ export const VILLENEUVE_EN_RETZ_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Villeneuve-en-Retz ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

@@ -8,13 +8,15 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import type { GscSitemap, GscSitemapsEtat } from "../../content-gen/seo/gsc-client";
 import { classerCouverture } from "./indexation";
+import { motifsJourActif } from "../motifs/compte-jour";
 
 export const CLE_TENDANCES_INDEXATION = "seo:tendances-indexation";
 export const POINTS_MAX = 12;
 export const SEUIL_CROISSANCE = 0.2;
 /** Sous cet écart absolu, un motif qui « grossit » n'est que du bruit. */
 export const ECART_MIN_PAGES = 5;
-const LIMITE_LIGNES = 5000;
+/** Garde-fou, pas un échantillon (l'ancienne limite de 5 000 tronquait les comptes en silence, K5). */
+const LIMITE_LIGNES = 200_000;
 
 export interface ResumeSitemap {
   readonly chemin: string;
@@ -46,17 +48,31 @@ export function tendancesActives(env: Readonly<Record<string, string | undefined
 export function alertesMotifs(
   avant: Readonly<Record<string, number>> | null,
   apres: Readonly<Record<string, number>> | null,
+  /** Écart absolu minimal ; P-mesure-4 passe 50 pour ses alertes de valeur. */
+  ecartMin: number = ECART_MIN_PAGES,
 ): AlerteMotif[] {
   if (!avant || !apres) return [];
   const sortie: AlerteMotif[] = [];
   for (const [motif, n] of Object.entries(apres)) {
     const a = avant[motif];
     if (a === undefined || a <= 0) continue;
-    if (n - a >= ECART_MIN_PAGES && n > a * (1 + SEUIL_CROISSANCE)) {
+    if (n - a >= ecartMin && n > a * (1 + SEUIL_CROISSANCE)) {
       sortie.push({ motif, avant: a, apres: n });
     }
   }
   return sortie.sort((x, y) => x.motif.localeCompare(y.motif));
+}
+
+/**
+ * Une seule alerte pour un même fait (K5) : quand les motifs QUOTIDIENS sont allumés, la tendance
+ * hebdomadaire ne signale plus la hausse de +20 % (la tâche `motifs-jour` s'en charge).
+ */
+export function alertesTendanceEffectives(
+  avant: Readonly<Record<string, number>> | null,
+  apres: Readonly<Record<string, number>> | null,
+  env: Readonly<Record<string, string | undefined>>,
+): AlerteMotif[] {
+  return motifsJourActif(env) ? [] : alertesMotifs(avant, apres);
 }
 
 function resumerSitemaps(l: ReadonlyArray<GscSitemap>): ResumeSitemap[] {
@@ -133,9 +149,10 @@ export async function tacheTendancesIndexation(deps: {
     anciens = [];
   }
   const precedent = anciens.at(-1)?.motifs;
-  const alertes = alertesMotifs(
+  const alertes = alertesTendanceEffectives(
     typeof precedent === "object" && precedent !== null ? precedent : null,
     typeof motifs === "object" ? motifs : null,
+    env,
   );
   const points = [...anciens, { jour, sitemaps, motifs }].slice(-POINTS_MAX);
   const valeur = JSON.parse(JSON.stringify({ points, alertes })) as object;

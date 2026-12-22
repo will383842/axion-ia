@@ -28,9 +28,15 @@ const h = vi.hoisted(() => {
     depensesBoucle: [] as number[],
     factCheck: false,
     plafondApresReecriture: false,
+    /** Annulation simulée : `leverSiAnnule` lève, `etatExecution` rend « annule ». */
+    annule: false,
+    /** Rôle pendant lequel l'annulation tombe (après son appel, avant le suivant). */
+    annuleDansRole: null as null | "mailleur" | "conformite",
   };
+  // Les écritures du worker sont conditionnelles (`updateMany`, jeton d'exécution) : même suivi.
+  const ecriture = vi.fn(async (_a?: unknown) => ({ count: 1 }));
   const prisma = {
-    contentGenJob: { findUnique: vi.fn(), update: vi.fn(async () => ({})) },
+    contentGenJob: { findUnique: vi.fn(), update: ecriture, updateMany: ecriture },
     reviewQueue: {
       create: vi.fn(async () => ({})),
       updateMany: vi.fn(async () => ({ count: 0 })),
@@ -77,6 +83,13 @@ const h = vi.hoisted(() => {
   return { ordre, state, prisma: defauts as unknown as typeof prisma, articleTest };
 });
 
+vi.mock("@/server/content-gen/queue/reservation-jour-io", () => ({
+  portReservationJourReel: () => ({
+    reserver: async () => 0,
+    liberer: async () => undefined,
+    depenseDuJour: async () => 0,
+  }),
+}));
 vi.mock("bullmq", () => {
   class Worker {
     constructor(_n: string, proc: (job: unknown) => Promise<void>) {
@@ -98,6 +111,18 @@ vi.mock("bullmq", () => {
   return { Worker, Queue, UnrecoverableError };
 });
 vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
+// Le faux prisma ne rejoue pas `startedAt` : l'état d'exécution est simulé « à nous » (le cas
+// annulation/relance a sa propre suite : annulation-job-worker.spec.ts).
+vi.mock("@/server/queue/lib/annulation-job", async (importOriginal) => {
+  const reel = await importOriginal<typeof import("@/server/queue/lib/annulation-job")>();
+  return {
+    ...reel,
+    etatExecution: async () => (h.state.annule ? ("annule" as const) : ("a_nous" as const)),
+    leverSiAnnule: async (id: string) => {
+      if (h.state.annule) throw new reel.JobAnnuleError(id);
+    },
+  };
+});
 vi.mock("@/server/content-gen/config-store", () => ({
   readKillSwitchFailSafe: async () => ({ active: false }),
 }));
@@ -185,6 +210,7 @@ vi.mock("./../content-quality-improver-worker", () => ({
 vi.mock("@/server/content-gen/equipe/circuit-article", () => ({
   mailler: vi.fn(async (o: unknown) => {
     h.ordre.push("mailleur");
+    if (h.state.annuleDansRole === "mailleur") h.state.annule = true;
     return { output: o, decision: "maillé", liens: [] };
   }),
   editerSeoSortie: vi.fn(async (_j: string, o: unknown) => {
@@ -193,6 +219,7 @@ vi.mock("@/server/content-gen/equipe/circuit-article", () => ({
   }),
   conformiteSortie: vi.fn(async () => {
     h.ordre.push("conformite");
+    if (h.state.annuleDansRole === "conformite") h.state.annule = true;
     return { decision: "conforme", constats: [], coutUsd: 0 };
   }),
   enChefSortie: vi.fn(async () => {
@@ -270,6 +297,8 @@ beforeEach(() => {
   h.state.factCheck = false;
   h.state.plafondApresReecriture = false;
   h.state.consoleMarche = true;
+  h.state.annule = false;
+  h.state.annuleDansRole = null;
   vi.mocked(addQualityLoopSpend).mockClear();
   h.prisma.contentGenJob.findUnique.mockResolvedValue({
     id: "job-1",
@@ -386,6 +415,37 @@ describe("worker content-gen : équipe éditoriale allumée", () => {
   });
 });
 
+describe("worker content-gen : annulation en pleine équipe (garde réelle)", () => {
+  beforeEach(() => {
+    h.state.generateur = "ok";
+    h.prisma.reviewQueue.create.mockClear();
+  });
+
+  it("annulation pendant le mailleur : ni conformité ni rédacteur en chef (aucun appel payant ne suit)", async () => {
+    h.state.annuleDansRole = "mailleur";
+    await expect(lancer()).resolves.toBeUndefined();
+    expect(h.ordre).toContain("mailleur");
+    expect(h.ordre).not.toContain("conformite");
+    expect(h.ordre).not.toContain("redacteur-en-chef");
+    // Annulé : ni `failed`, ni fiche de relecture, ni statut de fin écrit.
+    expect(miseAJours().map((m) => m.data["status"])).not.toContain("failed");
+    expect(h.prisma.reviewQueue.create).not.toHaveBeenCalled();
+  });
+
+  it("annulation pendant la conformité : le rédacteur en chef (modèle payant) n'est pas appelé", async () => {
+    h.state.annuleDansRole = "conformite";
+    await expect(lancer()).resolves.toBeUndefined();
+    expect(h.ordre).toContain("conformite");
+    expect(h.ordre).not.toContain("redacteur-en-chef");
+    expect(miseAJours().map((m) => m.data["status"])).not.toContain("failed");
+  });
+
+  it("non-régression : sans annulation, le circuit va jusqu'au rédacteur en chef", async () => {
+    await lancer().catch(() => undefined);
+    expect(h.ordre).toContain("redacteur-en-chef");
+  });
+});
+
 const jobEnReprise = async (equipe?: Record<string, unknown>) => {
   const base = await h.prisma.contentGenJob.findUnique();
   h.prisma.contentGenJob.findUnique.mockResolvedValue({
@@ -486,6 +546,54 @@ describe("worker content-gen : restes de la relecture (3e passe)", () => {
       m.data["outputJsonRaw"] ? "journal" : m.data["status"],
     );
     expect(ordreMaj.indexOf("journal")).toBeLessThan(ordreMaj.lastIndexOf("failed"));
+  });
+});
+
+describe("worker content-gen : fiche needs_edits rendue à la relecture (reprise demandée par un humain)", () => {
+  const rendue = {
+    where: { jobId: "job-1", status: "needs_edits" },
+    data: { status: "pending", reviewedBy: null, reviewedAt: null },
+  };
+  beforeEach(() => {
+    h.prisma.reviewQueue.updateMany.mockReset().mockResolvedValue({ count: 1 });
+    h.prisma.reviewQueue.create.mockClear();
+  });
+
+  it("arrêt de l'équipe avant écriture (plafond) : la fiche repasse en pending, pas de création", async () => {
+    await jobEnReprise();
+    h.state.depasseDepuis = 2; // reprise : début (1), plafond avant le stratège (2) → arrêt « plafond »
+    await lancer();
+    expect(sortiePersistee("needs_review")).toBeDefined();
+    expect(h.ordre).toEqual([]);
+    expect(h.prisma.reviewQueue.updateMany).toHaveBeenCalledWith(rendue);
+    expect(h.prisma.reviewQueue.create).not.toHaveBeenCalled();
+  });
+
+  it("plafond de l'équipe à la première écriture : la fiche repasse en pending, pas de création", async () => {
+    await jobEnReprise();
+    h.state.depasseDepuis = 4; // écriture (4) : arrêt de `premiereEcriture`, après le stratège
+    await lancer();
+    expect(h.ordre).not.toContain("generateur");
+    expect(sortiePersistee("needs_review")).toBeDefined();
+    expect(h.prisma.reviewQueue.updateMany).toHaveBeenCalledWith(rendue);
+    expect(h.prisma.reviewQueue.create).not.toHaveBeenCalled();
+  });
+
+  it("plafond du job (BudgetJobEpuiseError, équipe éteinte) : la fiche repasse en pending", async () => {
+    process.env["CONTENT_EQUIPE_EDITORIALE"] = "false";
+    await jobEnReprise();
+    h.state.cout = 1000;
+    await lancer();
+    expect(sortiePersistee("needs_review")).toBeDefined();
+    expect(h.prisma.reviewQueue.updateMany).toHaveBeenCalledWith(rendue);
+    expect(h.prisma.reviewQueue.create).not.toHaveBeenCalled();
+  });
+
+  it("échec définitif (failed) d'une régénération : la fiche n'est pas laissée en needs_edits", async () => {
+    await jobEnReprise();
+    await lancerEtCapter();
+    expect(sortiePersistee("failed")).toBeDefined();
+    expect(h.prisma.reviewQueue.updateMany).toHaveBeenCalledWith(rendue);
   });
 });
 

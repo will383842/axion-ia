@@ -129,7 +129,7 @@ export const GENNEVILLIERS_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous sur place et dans les communes voisines ?",
-            a: "Oui, Axion IA intervient partout en France, sur site ou à distance, notamment à Gennevilliers. Nous couvrons aussi Asnières-sur-Seine, Colombes, Villeneuve-la-Garenne, Saint-Ouen, Épinay-sur-Seine, L'Île-Saint-Denis et Argenteuil.",
+            a: "Oui, Axion IA intervient partout en France, dans vos locaux, notamment à Gennevilliers. Nous couvrons aussi Asnières-sur-Seine, Colombes, Villeneuve-la-Garenne, Saint-Ouen, Épinay-sur-Seine, L'Île-Saint-Denis et Argenteuil.",
           },
         ],
         guarantees:

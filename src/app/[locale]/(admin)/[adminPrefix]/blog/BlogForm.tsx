@@ -1,8 +1,10 @@
 "use client";
 // use-client: useActionState + useState pour wizard tabs FR/EN + Tiptap editor bind.
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { upsertArticleAction, type UpsertArticleState } from "@/features/admin-blog/actions";
+import { versSaisieParis } from "@/features/admin-blog/date-paris";
 import { TiptapEditor } from "@/components/admin/TiptapEditor";
 import { AdminConflictDialog } from "@/components/admin/ui";
 import {
@@ -28,6 +30,9 @@ interface ArticleInitial {
   authorId: string | null;
   categoryId: string | null;
   featuredImage: string | null;
+  featuredImageAltFr?: string | null;
+  featuredImagePhotographerName?: string | null;
+  featuredImagePhotographerUrl?: string | null;
   status: string;
   publishedAt: Date | null;
   readingTime: number | null;
@@ -61,6 +66,35 @@ interface Props {
 
 export function BlogForm({ authors, categories, tags, initial }: Props) {
   const [state, formAction, pending] = useActionState(upsertArticleAction, init);
+  const [, demarrer] = useTransition();
+  const router = useRouter();
+  const params = useParams<{ adminPrefix?: string }>();
+  const adminPrefix = typeof params?.adminPrefix === "string" ? params.adminPrefix : null;
+  // Version de l'article telle que la base la connait : celle du chargement, puis celle que renvoie
+  // chaque enregistrement reussi (sinon le second enregistrement se met en conflit avec le premier).
+  const [version, setVersion] = useState<Date | string | null>(initial?.updatedAt ?? null);
+  const [etatVu, setEtatVu] = useState(state);
+  if (state !== etatVu) {
+    setEtatVu(state);
+    if (state.ok && state.updatedAt) setVersion(state.updatedAt);
+  }
+  // Le formulaire de creation ne porte pas l'id : apres une creation reussie on ouvre la page
+  // d'edition de l'article cree (un second clic en creerait un second).
+  const idCree = state.ok && state.created && !initial?.id ? state.id : null;
+  useEffect(() => {
+    if (idCree && adminPrefix) router.push(`/fr/${adminPrefix}/blog/${idCree}`);
+  }, [idCree, adminPrefix, router]);
+  // F131 — l'URL de la photo pilote les champs de crédit : visibles pour une photo Unsplash, ou
+  // (alt seul) quand l'URL a changé. Préremplis avec l'existant ; l'action refuse une photo
+  // Unsplash changée sans nom, lien et texte alternatif en français.
+  const [urlPhoto, setUrlPhoto] = useState(initial?.featuredImage ?? "");
+  // (Le module d'images ne va jamais dans le navigateur : test d'hôte local ; l'action refait la
+  // vraie vérification côté serveur.)
+  const photoUnsplash = /^https:\/\/images\.unsplash\.com([:/?#]|$)/i.test(urlPhoto.trim());
+  const photoChangee = urlPhoto.trim() !== (initial?.featuredImage ?? "").trim();
+  // Nouvelle photo : jamais le nom, le lien ni l'alt de l'ancienne, sinon faux crédit.
+  const creditInitial = photoChangee ? undefined : initial;
+  const montrerAltPhoto = urlPhoto.trim() !== "" && (photoUnsplash || photoChangee);
   const [activeLocale, setActiveLocale] = useState<"fr" | "en">("fr");
   const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set(initial?.tagIds ?? []));
   // 🔑 Le formulaire n'est PAS re-soumis par du code : on arme le champ cache
@@ -77,6 +111,19 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
     formRef.current.requestSubmit();
   }
 
+  // 🔑 Envoi par onSubmit + transition, PAS par `<form action>` : React 19 remet un
+  // formulaire à action à ses valeurs initiales dès la fin de l'action, ce qui
+  // effaçait la saisie après un refus. Ici le formulaire n'est jamais réinitialisé.
+  function soumettre(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const donnees = new FormData(form);
+    // Désarme « Écraser » dès l'envoi : le formulaire n'étant plus réinitialisé,
+    // un champ resté à « 1 » contournerait le verrou de version à l'envoi suivant.
+    if (forcerRef.current) forcerRef.current.value = "";
+    demarrer(() => formAction(donnees));
+  }
+
   function toggleTag(tagId: string) {
     setSelectedTags((prev) => {
       const next = new Set(prev);
@@ -87,14 +134,14 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
   }
 
   return (
-    <form ref={formRef} action={formAction} className="admin-form">
+    <form ref={formRef} onSubmit={soumettre} className="admin-form">
       {initial?.id && <input type="hidden" name="id" value={initial.id} />}
       {/* Verrou optimiste — la version chargee part avec la sauvegarde. */}
-      {initial?.updatedAt ? (
+      {version ? (
         <input
           type="hidden"
           name={CHAMP_VERSION_ATTENDUE}
-          value={new Date(initial.updatedAt).toISOString()}
+          value={new Date(version).toISOString()}
         />
       ) : null}
       {/* Arme UNIQUEMENT par le bouton « Ecraser » du dialogue de conflit.
@@ -122,14 +169,14 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
         </div>
         <div className="admin-field">
           <label htmlFor="publishedAt" className="admin-label">
-            Date publication
+            Date publication (heure de Paris)
           </label>
           <input
             id="publishedAt"
             name="publishedAt"
             type="datetime-local"
             defaultValue={
-              initial?.publishedAt ? initial.publishedAt.toISOString().slice(0, 16) : ""
+              initial?.publishedAt ? versSaisieParis(new Date(initial.publishedAt)) : ""
             }
             className="admin-input"
             disabled={pending}
@@ -213,13 +260,64 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
             id="featuredImage"
             name="featuredImage"
             type="url"
-            defaultValue={initial?.featuredImage ?? ""}
+            value={urlPhoto}
+            onChange={(e) => setUrlPhoto(e.target.value)}
             className="admin-input"
             disabled={pending}
             placeholder="https://…"
           />
         </div>
       </div>
+
+      {montrerAltPhoto ? (
+        <div key={photoChangee ? "photo-changee" : "photo-initiale"} className="admin-form-row">
+          {photoUnsplash ? (
+            <>
+              <div className="admin-field">
+                <label htmlFor="featuredImagePhotographerName" className="admin-label">
+                  Photographe (Unsplash)
+                </label>
+                <input
+                  id="featuredImagePhotographerName"
+                  name="featuredImagePhotographerName"
+                  type="text"
+                  defaultValue={creditInitial?.featuredImagePhotographerName ?? ""}
+                  className="admin-input"
+                  disabled={pending}
+                />
+              </div>
+              <div className="admin-field">
+                <label htmlFor="featuredImagePhotographerUrl" className="admin-label">
+                  Lien de la page du photographe
+                </label>
+                <input
+                  id="featuredImagePhotographerUrl"
+                  name="featuredImagePhotographerUrl"
+                  type="url"
+                  defaultValue={creditInitial?.featuredImagePhotographerUrl ?? ""}
+                  className="admin-input"
+                  disabled={pending}
+                  placeholder="https://unsplash.com/@…"
+                />
+              </div>
+            </>
+          ) : null}
+          <div className="admin-field">
+            <label htmlFor="featuredImageAltFr" className="admin-label">
+              Texte alternatif de la photo (en français)
+            </label>
+            <input
+              id="featuredImageAltFr"
+              name="featuredImageAltFr"
+              type="text"
+              defaultValue={creditInitial?.featuredImageAltFr ?? ""}
+              className="admin-input"
+              disabled={pending}
+              maxLength={255}
+            />
+          </div>
+        </div>
+      ) : null}
 
       {/* Tags */}
       <div className="admin-field">
@@ -255,7 +353,7 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
           onClick={() => setActiveLocale("en")}
           className={activeLocale === "en" ? "admin-tab admin-tab-active" : "admin-tab"}
         >
-          Contenu EN
+          Contenu EN (facultatif)
         </button>
       </div>
 
@@ -293,7 +391,7 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
         </p>
       ) : null}
 
-      <button type="submit" disabled={pending} className="admin-button">
+      <button type="submit" disabled={pending || idCree !== null} className="admin-button">
         {pending ? "Enregistrement…" : initial?.id ? "Mettre à jour" : "Créer"}
       </button>
     </form>
@@ -325,7 +423,7 @@ function TranslationFields({
             id={`${prefix}_title`}
             name={`${prefix}_title`}
             type="text"
-            required
+            required={prefix === "fr"}
             minLength={3}
             maxLength={255}
             defaultValue={initial?.title ?? ""}
@@ -341,7 +439,7 @@ function TranslationFields({
             id={`${prefix}_slug`}
             name={`${prefix}_slug`}
             type="text"
-            required
+            required={prefix === "fr"}
             pattern="[a-z0-9-]+"
             title="Minuscules, chiffres et tirets uniquement — sans espace ni accent."
             defaultValue={initial?.slug ?? ""}
@@ -392,7 +490,7 @@ function TranslationFields({
         </div>
         <div className="admin-field">
           <label htmlFor={`${prefix}_metaDescription`} className="admin-label">
-            Méta-description (max 160)
+            Méta-description (≤ 160)
           </label>
           <input
             id={`${prefix}_metaDescription`}

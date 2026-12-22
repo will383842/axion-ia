@@ -49,7 +49,7 @@ export const CHAVANOZ_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Chavanoz et aire Lyon est ?",
-      a: "Oui, Axion-IA.com intervient à Chavanoz et toute la zone Pont-de-Chéruy / Charvieu-Chavagneux / Villette-d'Anthon. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Chavanoz et toute la zone Pont-de-Chéruy / Charvieu-Chavagneux / Villette-d'Anthon. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles Nord-Isère ?",
@@ -65,7 +65,7 @@ export const CHAVANOZ_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Chavanoz ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Chavanoz, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Chavanoz, comme partout en France.",
     },
   ],
 };

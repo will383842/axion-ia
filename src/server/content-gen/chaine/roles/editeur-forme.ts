@@ -20,12 +20,15 @@ import {
   REGLES_MARQUE_PROMPT,
   appelerRole,
   encadrerDonnees,
-  lireJson,
+  diagnosticDe,
+  lireJsonAvecUneCorrection,
   verifierReglesMarque,
   type AppelModele,
   type CompteurCout,
   type Correction,
 } from "./commun";
+import { schemaJsonDe } from "./schema-json";
+import { avecConsignes } from "./consignes-editoriales";
 import { nombresDe } from "./nombres";
 import { normaliserTitre } from "./structure-hn";
 import { hrefInterdit, hrefsDe } from "./commun";
@@ -58,7 +61,10 @@ export type ResultatEdition =
       readonly problemesResiduels: ReadonlyArray<Correction>;
       readonly avertissements: ReadonlyArray<string>;
     }
-  | { readonly verdict: "illisible"; readonly raison: string };
+  | { readonly verdict: "illisible"; readonly raison: string; readonly diagnostic?: string };
+
+/** Plafond de sortie de l'appel du rôle, repris tel quel par son éventuelle correction JSON. */
+const MAX_TOKENS_EDITEUR = 9000;
 
 const sortieSchema = z
   .object({
@@ -129,7 +135,7 @@ export async function editerForme(
   const { article } = e;
   const avant = analyserArticle(e, article);
   const reponse = await appelerRole(appel, compteur, "editeur", {
-    system: SYSTEM,
+    system: avecConsignes(SYSTEM, e.consignes),
     user: [
       encadrerDonnees("reponse-directe", article.directAnswer),
       encadrerDonnees("article", article.bodyHtml),
@@ -140,10 +146,25 @@ export async function editerForme(
       `Plan à respecter : ${e.structure.planHn.map((p) => p.intitule).join(" / ")}`,
       `Liens internes permis : ${e.structure.liensInternes.join(", ") || "(aucun)"}`,
     ].join("\n\n"),
-    maxTokens: 9000,
+    maxTokens: MAX_TOKENS_EDITEUR,
+    schemaJson: schemaJsonDe(sortieSchema),
   });
-  const lu = lireJson(reponse.texte, sortieSchema);
-  if (!lu.ok) return { verdict: "illisible", raison: `Édition illisible (${lu.raison})` };
+  const lu = await lireJsonAvecUneCorrection(
+    appel,
+    compteur,
+    "editeur",
+    reponse,
+    sortieSchema,
+    MAX_TOKENS_EDITEUR,
+    // Jamais de FAQ rédigée coupée en silence : au-delà de 20, zod refuse et la correction JSON relance.
+    { tableauxIntacts: ["faq"] },
+  );
+  if (!lu.ok)
+    return {
+      verdict: "illisible",
+      raison: `Édition illisible (${lu.raison})`,
+      ...diagnosticDe(lu),
+    };
 
   const h1 = /<h1[\s>]/i.test(lu.valeur.bodyHtml);
   const propose: ArticleRedige = {
@@ -222,3 +243,5 @@ function avertissements(a: ArticleRedige): string[] {
   }
   return w;
 }
+
+export { sortieSchema as schemaSortieEditeur };

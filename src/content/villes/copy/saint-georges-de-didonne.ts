@@ -49,7 +49,7 @@ export const SAINT_GEORGES_DE_DIDONNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Georges-de-Didonne ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Georges-de-Didonne et sur toute la Côte de Beauté (Royan, Vaux-sur-Mer, Meschers-sur-Gironde). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Georges-de-Didonne et sur toute la Côte de Beauté (Royan, Vaux-sur-Mer, Meschers-sur-Gironde). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour le tourisme à Saint-Georges-de-Didonne ?",
@@ -65,7 +65,7 @@ export const SAINT_GEORGES_DE_DIDONNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Saint-Georges ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans votre hôtel, camping ou commerce à Saint-Georges-de-Didonne.",
+      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans votre hôtel, camping ou commerce à Saint-Georges-de-Didonne.",
     },
   ],
 };

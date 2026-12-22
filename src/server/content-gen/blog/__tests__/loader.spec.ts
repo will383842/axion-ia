@@ -81,6 +81,29 @@ describe("loadBlogArticleForView", () => {
     vi.clearAllMocks();
   });
 
+  it("audit M6 : les sources ne listent que les liens vivants (isAlive)", async () => {
+    mockFindArticleBySlug.mockResolvedValue({
+      id: "article-uuid-m6",
+      type: "article",
+      slug: "db-article",
+      title: "DB Article",
+      excerpt: "e",
+      body: "b",
+      bodyText: "b",
+      metaTitle: null,
+      metaDescription: null,
+      locale: "fr",
+      publishedAt: new Date("2026-05-10"),
+      updatedAt: new Date("2026-05-11"),
+    });
+    await loadBlogArticleForView("db-article", "fr");
+    const appel = vi.mocked(prisma.contentCitation.findMany).mock.calls[0]?.[0];
+    expect(appel?.where).toMatchObject({
+      articleId: "article-uuid-m6",
+      externalReference: { isAlive: true },
+    });
+  });
+
   it("returns DB article when present (DB-first)", async () => {
     mockFindArticleBySlug.mockResolvedValue({
       id: "article-uuid-1",
@@ -124,6 +147,24 @@ describe("loadBlogArticleForView", () => {
     publishedAt: new Date("2026-05-10"),
     updatedAt: new Date("2026-05-10"),
   };
+
+  it("retire la mention d'un document interne du point clé et de la citation expert", async () => {
+    const mention = " (source : Axion-IA — Livrables audit type)";
+    mockFindArticleBySlug.mockResolvedValue({ ...dbBase });
+    vi.mocked(prisma.article.findUnique).mockResolvedValueOnce({
+      category: null,
+      tags: [],
+      faqJson: null,
+      keyTakeaway: `Un audit dure deux semaines.${mention}`,
+      expertQuoteName: "Expert",
+      expertQuoteTitle: null,
+      expertQuoteText: `Le livrable cadre tout.${mention}`,
+    } as never);
+
+    const view = await loadBlogArticleForView("vis-test", "fr");
+    expect(view?.keyTakeaway).toBe("Un audit dure deux semaines.");
+    expect(view?.expertQuote?.text).toBe("Le livrable cadre tout.");
+  });
 
   it("VIS-02 maps tier_1_indexable → tier-1-indexable (article promu indexable)", async () => {
     mockFindArticleBySlug.mockResolvedValue({ ...dbBase, indexationTier: "tier_1_indexable" });

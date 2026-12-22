@@ -49,7 +49,7 @@ export const COURTHEZON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Courthézon et autour de Châteauneuf-du-Pape ?",
-      a: "Oui, Axion-IA.com intervient à Courthézon et autour de Châteauneuf-du-Pape (Bédarrides, Sorgues, Orange, Avignon). Axion IA intervient partout en France, sur site ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Courthézon et autour de Châteauneuf-du-Pape (Bédarrides, Sorgues, Orange, Avignon). Axion IA intervient partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Courthézon  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const COURTHEZON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Courthézon ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Courthézon, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Courthézon, comme partout en France.",
     },
   ],
 };

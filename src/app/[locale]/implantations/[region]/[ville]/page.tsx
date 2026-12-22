@@ -18,7 +18,6 @@
  * (`buildImplantationsSitemap` filtre sur `getIndexableVilles`). Règle inchangée.
  */
 
-import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import { THEME_GENERIQUE_VILLES } from "@/server/videos/encarts";
 import type { Metadata } from "next";
@@ -27,6 +26,7 @@ import { hasLocale } from "next-intl";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowRight, ArrowUpRight, MapPin, Building2 } from "lucide-react";
 
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { routing, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
@@ -119,6 +119,15 @@ function secteursDeLaVille(ville: Ville): ReadonlyArray<string> {
 /** Date de première publication des pages villes (`WebPage.datePublished`). */
 const DATE_PUBLICATION_VILLES = "2026-05-26";
 
+/** L'aperçu ne doit jamais casser la page publique : s'il ne peut pas être lu, on sert l'ancienne page. */
+async function nouvelle2027(locale: string): Promise<boolean> {
+  try {
+    return await pageNouvelle("ville", locale);
+  } catch {
+    return false;
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, region: regionSlug, ville: villeSlug } = await params;
   // P0 2026-06-14 — un slug ville/région introuvable force `noindex,nofollow` (pas de
@@ -129,6 +138,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!ville || ville.region !== regionSlug) return NOT_FOUND_META;
   const region = getRegion(regionSlug);
   if (!region) return NOT_FOUND_META;
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await nouvelle2027(locale)) {
+    const { metaVille } = await import("../../_v2027/meta-2027");
+    return avecApercu("ville", await metaVille(ville));
+  }
 
   // Title ≤ 60 (marque comprise, servi tel quel) et description ≤ 155, uniques par ville :
   // un seul helper, testé sur toutes les villes.
@@ -169,6 +183,11 @@ export default async function VillePage({ params }: Props) {
   const region = getRegion(regionSlug);
   if (!region) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement). L'ancien code suit, inchangé.
+  if (await nouvelle2027(locale)) {
+    const { CorpsVille2027 } = await import("../../_v2027/CorpsVille");
+    return <CorpsVille2027 ville={ville} />;
+  }
   const loc = locale as Locale;
 
   const breadcrumbItems = [
@@ -383,7 +402,7 @@ export default async function VillePage({ params }: Props) {
             },
             {
               titre: "Ensuite : le rapport",
-              texte: `Rapport chiffré sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés : vos gains, les tâches à automatiser classées par rentabilité et votre plan d’action sur 90 jours.`,
+              texte: `Rapport chiffré : vos gains, les tâches à automatiser classées par rentabilité et votre plan d’action sur 90 jours.`,
             },
           ].map((etape, i) => (
             <li
@@ -519,7 +538,7 @@ function VilleStub({ ville, region, breadcrumbItems }: VilleStubProps) {
       titleAs="h1"
       eyebrow={`Implantations · ${region.nameFr}`}
       title={h1Ville(ville)}
-      description={`Nous menons la Journée IA dans les locaux de votre entreprise ${aVille(ville.nameFr)} (${libelleDepartement(ville)}), comme partout en France : le matin, nous repérons vos gains ; l’après-midi, nous formons vos équipes ; rapport chiffré sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.`}
+      description={`Nous menons la Journée IA dans les locaux de votre entreprise ${aVille(ville.nameFr)} (${libelleDepartement(ville)}), comme partout en France : le matin, nous repérons vos gains ; l’après-midi, nous formons vos équipes ; rapport chiffré.`}
     >
       <div className="mb-8">
         <Breadcrumbs items={breadcrumbItems} />

@@ -7,7 +7,7 @@
  *
  * Garde-fous (mêmes principes que `barometer-insight`) :
  * - Le modèle ne cite QUE les chiffres du bloc « DONNÉES VÉRIFIÉES » ; aucune
- *   invention de statistique ; attribution « Observatoire Axion-IA 2026 ».
+ *   invention de statistique ; attribution « Observatoire Axion-IA.com 2026 ».
  * - Refus de générer s'il n'existe AUCUNE réponse RÉELLE (hors fixture seed).
  * - Plafond de coût (`BUDGET_CAP_USD`).
  * - FR uniquement (EN désactivé sur la plateforme).
@@ -120,7 +120,7 @@ function buildVerifiedDataBlock(s: BarometerSnapshotPayload): string {
   addSegments("region", s.segments?.region);
 
   return [
-    "=== DONNÉES VÉRIFIÉES — Observatoire Axion-IA 2026 (NE PAS MODIFIER, n'utiliser QUE ces chiffres) ===",
+    "=== DONNÉES VÉRIFIÉES — Observatoire Axion-IA.com 2026 (NE PAS MODIFIER, n'utiliser QUE ces chiffres) ===",
     ...lines,
     `Attribution obligatoire : « ${STUDY_ATTRIBUTION} ».`,
     "=== FIN DONNÉES VÉRIFIÉES ===",

@@ -49,7 +49,7 @@ export const PASSY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Passy et vallée de l'Arve ?",
-      a: "Oui, Axion-IA.com intervient à Passy et dans toute la vallée de l'Arve (Sallanches, Chamonix, Cluses). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Passy et dans toute la vallée de l'Arve (Sallanches, Chamonix, Cluses). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Passy  ?",

@@ -1,0 +1,281 @@
+/*
+ * Espace formateur v2027, lot A : « Mon dossier » et « Proposition de mission » (maquettes 56-espace-formateur/dossier et mission).
+ * Fichier STATIQUE lié seulement quand la clé « espace-formateur » est allumée. Habillage seul : aucun balisage ajouté sauf le
+ * conteneur `.efa`, aucune requête, aucun droit. Toutes les règles sont sous `.p27 .efa`. Aucun hex : jetons de globals.css.
+ * Cibles tactiles ≥ 44 px, champs à contour 3,9:1, état dit par le texte et jamais par la seule couleur.
+ */
+.p27 .efa {
+  color: var(--color-fg);
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.p27 .efa-m {
+  background: var(--color-bg);
+  min-height: 60vh;
+}
+.p27 .efa-m > div {
+  max-width: 760px;
+  padding: 24px 16px 48px;
+}
+
+/* titres */
+.p27 .efa h1 {
+  font: 800 clamp(1.75rem, 5.4vw, 2.5rem) / 1.1 var(--font-sans);
+  letter-spacing: -0.02em;
+  color: var(--color-mocha);
+  text-wrap: balance;
+}
+.p27 .efa h1 + p {
+  margin-top: 8px;
+  color: var(--color-fg-soft);
+  font-size: 1.0625rem;
+  max-width: 46ch;
+}
+.p27 .efa h2,
+.p27 .efa h3,
+.p27 .efa legend {
+  color: var(--color-mocha);
+  font-family: var(--font-sans);
+  font-weight: 800;
+  line-height: 1.25;
+}
+.p27 .efa h2 {
+  font-size: 1.1875rem;
+}
+.p27 .efa h3 {
+  font-size: 1.0625rem;
+}
+/* surtitre (« Espace formateur ») */
+.p27 .efa-m > div > p:first-child {
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-fg-muted);
+}
+
+/* textes courants : 16 px au téléphone, 14 px au moins sur ordinateur */
+.p27 .efa p,
+.p27 .efa li,
+.p27 .efa label,
+.p27 .efa dd,
+.p27 .efa dt,
+.p27 .efa span,
+.p27 .efa input,
+.p27 .efa textarea,
+.p27 .efa button,
+.p27 .efa form {
+  font-size: 1rem;
+}
+.p27 .efa p,
+.p27 .efa dd {
+  color: var(--color-fg-soft);
+}
+.p27 .efa dt,
+.p27 .efa .efa-att {
+  color: var(--color-fg-muted);
+}
+
+/* cartes : toute pièce, bloc ou formulaire encadré */
+.p27 .efa li.efa-carte,
+.p27 .efa section.efa-carte,
+.p27 .efa div.efa-carte,
+.p27 .efa dl.efa-carte,
+.p27 .efa form.efa-carte {
+  background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: var(--radius-xl);
+  padding: 18px;
+}
+.p27 .efa .efa-esp {
+  margin-top: 28px;
+}
+.p27 .efa > ul {
+  margin-top: 8px;
+}
+/* messages d'issue, d'alerte et de statut */
+.p27 .efa p[role="status"],
+.p27 .efa div[role="status"],
+.p27 .efa p[role="alert"] {
+  background: var(--color-sand);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: var(--radius-xl);
+  color: var(--color-mocha);
+  font-weight: 700;
+  padding: 14px;
+}
+.p27 .efa p[role="alert"] {
+  color: var(--color-error);
+  background: var(--color-paper);
+  border-color: var(--color-error);
+}
+.p27 .efa div[role="status"] p {
+  color: var(--color-mocha);
+}
+.p27 .efa div[role="status"] p + p {
+  color: var(--color-fg-soft);
+  font-weight: 500;
+}
+
+/* lignes de la proposition (formation, journées, lieu, honoraires) */
+.p27 .efa dl > div {
+  padding: 12px 0;
+}
+.p27 .efa dl > div + div {
+  border-top: 1px solid var(--color-sand-deep);
+}
+.p27 .efa dt {
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.p27 .efa dd,
+.p27 .efa dd strong {
+  color: var(--color-mocha);
+  font-weight: 800;
+}
+
+/* champs */
+.p27 .efa label {
+  display: block;
+  font-weight: 800;
+  color: var(--color-mocha);
+}
+.p27 .efa input[type="text"],
+.p27 .efa input[type="date"],
+.p27 .efa textarea {
+  width: 100%;
+  min-height: 52px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+  border: 2px solid var(--color-border-field);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  font-family: var(--font-sans);
+}
+.p27 .efa input[type="date"] {
+  width: auto;
+  max-width: 100%;
+}
+.p27 .efa textarea {
+  min-height: 104px;
+}
+.p27 .efa input[type="file"] {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px;
+  border: 2px dashed var(--color-border-field);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg);
+  color: var(--color-fg-soft);
+  font-weight: 700;
+}
+.p27 .efa input[type="file"]::file-selector-button {
+  min-height: 44px;
+  margin-right: 12px;
+  padding: 0 16px;
+  border: 2px solid var(--color-mocha);
+  border-radius: var(--radius-lg);
+  background: var(--color-paper);
+  color: var(--color-mocha);
+  font: 800 1rem var(--font-sans);
+  cursor: pointer;
+}
+.p27 .efa input:focus-visible,
+.p27 .efa textarea:focus-visible,
+.p27 .efa button:focus-visible,
+.p27 .efa a:focus-visible {
+  outline: 3px solid var(--color-mocha);
+  outline-offset: 2px;
+}
+
+/* boutons : principal terracotta, secondaire contour mocha, 48 px et plus */
+.p27 .efa button {
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--color-terracotta);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font: 800 1.0625rem/1 var(--font-sans);
+  cursor: pointer;
+}
+.p27 .efa button:hover:not(:disabled) {
+  background: var(--color-terracotta-deep);
+  border-color: var(--color-terracotta-deep);
+}
+.p27 .efa button:disabled {
+  background: var(--color-sand-deep);
+  border-color: var(--color-sand-deep);
+  color: var(--color-mocha-soft);
+  cursor: not-allowed;
+  opacity: 1;
+}
+.p27 .efa button.efa-btn2,
+.p27 .efa button[aria-pressed="false"] {
+  background: var(--color-paper);
+  border-color: var(--color-mocha);
+  color: var(--color-mocha);
+}
+.p27 .efa button[aria-pressed="true"] {
+  background: var(--color-terracotta-soft);
+  border-color: var(--color-terracotta);
+  color: var(--color-mocha);
+}
+.p27 .efa button.efa-btn2:hover:not(:disabled) {
+  background: var(--color-sand);
+  border-color: var(--color-mocha);
+}
+.p27 .efa form button[type="submit"],
+.p27 .efa-m button {
+  max-width: 100%;
+}
+/* liens : visibles, soulignés, en ligne dans une phrase */
+.p27 .efa a {
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* lien isolé (« Me connecter à mon espace ») : cible de 44 px */
+.p27 .efa a.efa-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.p27 .efa fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+@media (max-width: 599px) {
+  .p27 .efa-m button {
+    width: 100%;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .efa p,
+  .p27 .efa li,
+  .p27 .efa label,
+  .p27 .efa dd,
+  .p27 .efa span,
+  .p27 .efa input,
+  .p27 .efa textarea,
+  .p27 .efa form {
+    font-size: 0.9375rem;
+  }
+  .p27 .efa dl > div {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p27 .efa * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

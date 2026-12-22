@@ -21,7 +21,7 @@ export const FONDATEUR_V8_REVISION_DATE = "2026-12-08T00:00:00.000Z";
 
 export const FONDATEUR_V8 = {
   titreSeo: `${FOUNDER.fullName}, fondateur d’Axion-IA.com`,
-  metaDescription: `Axion-IA.com : des équipes qui prennent en charge vos tâches, installent l’IA dans vos outils et rendent du temps au dirigeant. ${FOUNDER.fullName}, fondateur, dirige l’équipe.`,
+  metaDescription: `${FOUNDER.fullName}, fondateur d’Axion-IA.com : une équipe qui prend vos tâches en charge et installe l’IA dans vos outils, partout en France.`,
   /** Sous-titre du héros (réponse de tête). */
   accroche: "Nous prenons vos tâches en charge et nous vous rendons du temps.",
   /** Description du `Person` (aucun fait biographique). */
@@ -77,12 +77,12 @@ export function faqFondateurV8({
     {
       id: "par-ou-commencer",
       question: "Par où commencer ?",
-      reponse: "Par un Diagnostic IA, sans engagement, en visio ou par téléphone.",
+      reponse: "Par une Journée IA, sans engagement, en visio ou par téléphone.",
     },
     {
       id: "partout-en-france",
       question: "Intervenez-vous partout en France ?",
-      reponse: "Oui, outre-mer compris. Les données sont hébergées dans l’Union européenne.",
+      reponse: "Oui, partout en France. Les données sont hébergées dans l’Union européenne.",
     },
     ...(financementPublic
       ? [

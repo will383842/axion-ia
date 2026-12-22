@@ -65,7 +65,7 @@ export const HASPARREN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Hasparren ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans votre atelier cuir, exploitation agricole ou commerce.",
+      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans votre atelier cuir, exploitation agricole ou commerce.",
     },
   ],
 };

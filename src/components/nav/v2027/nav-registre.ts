@@ -13,9 +13,10 @@
  *  - Les interrupteurs (`avis`, `cas`) ne sont PAS décidés ici : le composant qui rend la liste les lit
  *    (`avisPublies()`, `CAS_CONCRETS_AFFICHES`) et retire l'entrée quand ils sont éteints.
  *  - Les liens vers des pages « à créer » portent un `repli` : tant que la page n'existe pas, le lien
- *    pointe vers le repli (ex. « Plan du site » → `/sitemap.xml`).
+ *    pointe vers le repli (ex. « Plan du site » → `/sitemap-index.xml`).
  *  - Qualiopi : volontairement ABSENT (Guide de conviction, ligne rouge 12). CodeTrendy : supprimé.
  */
+import { PREMIER_CONTACT } from "@/content/offre";
 import { ROUTES } from "@/lib/routes";
 import { PRESTATIONS_NAV } from "../prestations-nav";
 
@@ -247,15 +248,17 @@ export const RDV: LienNav = {
   href: "/appel",
   fr: "Réserver un appel",
   en: "Book a call",
-  ariaFr: "Réserver un appel : Diagnostic IA gratuit, en visio ou par téléphone",
-  ariaEn: "Book a call: free AI diagnosis, by video or phone",
+  ariaFr: "Réserver un appel : un échange gratuit, en visio ou par téléphone",
+  ariaEn: "Book a call: a free conversation, by video or phone",
 };
 /** Forme courte, sous 360 px seulement. */
 export const RDV_COURT = { fr: "Réserver", en: "Book" } as const;
 
+const majuscule = (t: string) => `${t.charAt(0).toUpperCase()}${t.slice(1)}`;
+/** Micro-ligne d'appel : le texte FR vient de `PREMIER_CONTACT` (SSOT, jamais « Diagnostic IA »). */
 export const MICRO_DIAGNOSTIC = {
-  fr: "Diagnostic IA · 45 minutes · gratuit et facultatif",
-  en: "AI diagnosis · 45 minutes · free and optional",
+  fr: majuscule(PREMIER_CONTACT),
+  en: "A free conversation, by video or phone, no commitment",
 } as const;
 
 // ── Pied de page ───────────────────────────────────────────────────────────────
@@ -310,6 +313,8 @@ export const QUI_SOMMES_NOUS: readonly LienNav[] = [
   },
   { id: "transp", href: "/transparence", fr: "Transparence IA", en: "AI transparency" },
   { id: "corr", href: "/corrections", fr: "Corrections", en: "Corrections" },
+  // TODO (décision du dirigeant, 16/12/2026) : ajouter ici « Ils parlent de nous » (/fr/ils-parlent-de-nous)
+  // dès que la route existe (absente de `src/app` et de `routes.ts` à ce jour : pas de lien mort).
 ];
 
 export const NOUS_REJOINDRE: readonly LienNav[] = [
@@ -323,7 +328,7 @@ export const NOUS_REJOINDRE: readonly LienNav[] = [
   { id: "emploi", href: "/carrieres", fr: "Nos offres d’emploi", en: "Our job openings" },
   {
     id: "esp_form",
-    href: "/espace-formateur",
+    href: "/espace-formateur/connexion",
     fr: "Espace formateur",
     en: "Trainer area",
     ariaFr: "Espace formateur (connexion)",
@@ -382,14 +387,8 @@ export const LEGAL: readonly LienNav[] = [
     en: "Internal regulations",
   },
   { id: "sstr", href: "/sous-processeurs", fr: "Sous-traitants", en: "Subprocessors" },
-  // Page HTML « Plan du site » : À CRÉER (décision D7). Tant qu'elle n'existe pas : le plan XML.
-  {
-    id: "plan",
-    href: "/plan-du-site",
-    fr: "Plan du site",
-    en: "Site map",
-    repli: "/sitemap.xml",
-  },
+  // Page HTML « Plan du site » : allumée (clé `plan-du-site` à « nouvelle »), plus de repli vers le plan XML.
+  { id: "plan", href: "/plan-du-site", fr: "Plan du site", en: "Site map" },
 ];
 
 export const REGIONS: LienNav = {

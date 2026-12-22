@@ -34,12 +34,19 @@ import { prisma } from "@/lib/prisma";
 import { jetonDeUrl, purgerVariantesDuJeton } from "@/server/equipe/photo-variantes";
 
 import { alerteInterne } from "./alerte-interne";
+import { retirerAccordProvisoire } from "./page-provisoire-accord";
+import { enregistrerRefus } from "./page-equipe-refus";
 import { dejaEnvoye } from "./commissions";
 import { viderBrouillon } from "./page-equipe-brouillon-vidage";
 import { DELAI_EFFACEMENT_FICHE_JOURS, momentRetraitPage } from "./page-equipe-regles";
 import { signalerErreurReseau } from "./signaler";
 
-export type MotifRetraitPage = "personne" | "fin_contrat" | "retrait_reseau" | "purge";
+/**
+ * `demission` et `blocage` (page provisoire, PR 9) : retrait IMMÉDIAT décidé depuis la console, comme `retrait_reseau`.
+ * `blocage` est réversible côté contrat (rien n'est effacé) ; seule la fiche, la carte et les demandes s'arrêtent.
+ */
+export type MotifRetraitPage =
+  "personne" | "fin_contrat" | "retrait_reseau" | "purge" | "demission" | "blocage";
 
 export type ResultatRetraitPage =
   /** Aucune fiche liée à cet apporteur. */
@@ -60,6 +67,8 @@ const RETIRE_PAR: Record<MotifRetraitPage, string> = {
   fin_contrat: "fin_contrat",
   retrait_reseau: "retrait_reseau",
   purge: "purge",
+  demission: "demission",
+  blocage: "blocage",
 };
 
 /* ───────────────────── Fichiers de la photo (sans `server-only`) ───────────────────── */
@@ -143,7 +152,13 @@ export async function retirerPageEquipeDeLApporteur(
     const decision = momentRetraitPage(
       motif === "fin_contrat"
         ? { cause: "resiliation", dateEffet: options.dateEffet ?? maintenant, maintenant }
-        : { cause: motif === "purge" ? "retrait_reseau" : motif, maintenant },
+        : {
+            cause:
+              motif === "purge" || motif === "demission" || motif === "blocage"
+                ? "retrait_reseau"
+                : motif,
+            maintenant,
+          },
     );
     // B2 : tous motifs, dès que le retrait est effectif — même sans fiche, même en cours d'effacement : le
     // brouillon « Ma page » tient à l'apporteur, pas à la fiche. Seul le fichier privé du brouillon part ; ce
@@ -153,6 +168,24 @@ export async function retirerPageEquipeDeLApporteur(
         await viderBrouillon(apporteurId);
       } catch (err) {
         signalerErreurReseau("page équipe d'un apporteur : brouillon", err);
+      }
+    }
+    // Page provisoire : l'accord éventuel tombe avec le retrait, tous motifs, même sans fiche ; sans accord, la fiche retirée
+    // (ou le refus ci-dessous) empêche le filet quotidien de recréer la page. Jamais bloquant.
+    if (decision.retirer) {
+      try {
+        await retirerAccordProvisoire(apporteurId, maintenant);
+      } catch (err) {
+        signalerErreurReseau("page équipe d'un apporteur : accord provisoire", err);
+      }
+    }
+    // Sans accord enregistré et sans fiche, rien ne garderait la trace d'un retrait demandé par la personne : le
+    // filet quotidien créerait la page générique. Le retrait explicite devient donc un refus de page (réversible).
+    if (!m && decision.retirer && motif === "personne") {
+      try {
+        await enregistrerRefus(apporteurId, "espace");
+      } catch (err) {
+        signalerErreurReseau("page équipe d'un apporteur : refus après retrait", err);
       }
     }
     if (!m) return { etat: "aucune_fiche" };
@@ -167,7 +200,11 @@ export async function retirerPageEquipeDeLApporteur(
         : maintenant;
     const echeance = plusJours(base, DELAI_EFFACEMENT_FICHE_JOURS);
 
-    const aDesAccords = m.publicationConsentAt !== null || m.photoConsentAt !== null || m.showOnMap;
+    const aDesAccords =
+      m.publicationConsentAt !== null ||
+      m.photoConsentAt !== null ||
+      m.showOnMap ||
+      m.provisoireEnLigneAt !== null;
     const dejaMiseAEcart =
       m.status === "retire" &&
       !aDesAccords &&
@@ -227,6 +264,8 @@ async function mettreALEcart(
           ? {}
           : { withdrawnAt: maintenant, withdrawnBy: RETIRE_PAR[motif] }),
         showOnMap: false,
+        // La mise en ligne de la page provisoire s'éteint avec le retrait (jamais republiée seule).
+        provisoireEnLigneAt: null,
         withdrawTokenHash: null,
         // Republier exigera un NOUVEL accord de publication et un NOUVEL accord photo.
         publicationConsentAt: null,

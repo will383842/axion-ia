@@ -20,6 +20,13 @@
 # que soit le miroir ; un miroir ne peut donc pas servir un paquet modifié.
 set -euo pipefail
 
+# Sources Microsoft : packages.microsoft.com renvoie des 403 sur les runners et fait échouer
+# `apt-get update`, donc aussi `playwright install --with-deps`. Aucun paquet n'en est attendu.
+for f in $(grep -lsR 'packages.microsoft.com' /etc/apt/sources.list.d/ || true); do
+  echo "Source Microsoft retirée : $f"
+  sudo rm -f "$f"
+done
+
 LISTE_MIROIRS="/etc/apt/apt-mirrors.txt"
 MIROIRS_DE_SECOURS=(
   "https://mirrors.edge.kernel.org/ubuntu"

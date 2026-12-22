@@ -4,6 +4,8 @@ import { z } from "zod";
 export const env = createEnv({
   server: {
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    // Interrupteur des encarts de parrainage du blog (Finom, BoursoBank, Systeme.io). "off" les éteint ; absent = allumés.
+    PARRAINAGE_BLOC: z.enum(["on", "off"]).optional(),
     DATABASE_URL: z.string().url().optional(),
     DIRECT_URL: z.string().url().optional(),
     REDIS_URL: z.string().url().optional(),
@@ -527,6 +529,13 @@ export const env = createEnv({
     CLOUDFLARE_API_TOKEN: z.string().optional(),
     CLOUDFLARE_ZONE_ID: z.string().optional(),
 
+    // Plafonds de dépense de l'équipe SEO (affichage console). Dépôt public : aucune valeur par
+    // défaut. Absente ou invalide = « plafond non renseigné » — `plafonds-equipe.ts`.
+    SEO_EQUIPE_PLAFOND_PASSAGE_USD: z.string().optional(),
+    SEO_EQUIPE_PLAFOND_JOUR_USD: z.string().optional(),
+    SEO_EQUIPE_PLAFOND_SEMAINE_USD: z.string().optional(),
+    SEO_EQUIPE_PLAFOND_MENSUEL_USD: z.string().optional(),
+
     R2_ACCOUNT_ID: z.string().optional(),
     R2_ACCESS_KEY_ID: z.string().optional(),
     R2_SECRET_ACCESS_KEY: z.string().optional(),
@@ -866,7 +875,12 @@ export const env = createEnv({
     NEXT_PUBLIC_CHATBOT_PAGES: z.string().optional(),
   },
   runtimeEnv: {
+    SEO_EQUIPE_PLAFOND_PASSAGE_USD: process.env.SEO_EQUIPE_PLAFOND_PASSAGE_USD,
+    SEO_EQUIPE_PLAFOND_JOUR_USD: process.env.SEO_EQUIPE_PLAFOND_JOUR_USD,
+    SEO_EQUIPE_PLAFOND_SEMAINE_USD: process.env.SEO_EQUIPE_PLAFOND_SEMAINE_USD,
+    SEO_EQUIPE_PLAFOND_MENSUEL_USD: process.env.SEO_EQUIPE_PLAFOND_MENSUEL_USD,
     NODE_ENV: process.env.NODE_ENV,
+    PARRAINAGE_BLOC: process.env.PARRAINAGE_BLOC,
     IMAGE_BANK_STORAGE_PATH: process.env.IMAGE_BANK_STORAGE_PATH,
     EDITORIAL_STORAGE_PATH: process.env.EDITORIAL_STORAGE_PATH,
     IMAGE_BANK_CDN_URL: process.env.IMAGE_BANK_CDN_URL,

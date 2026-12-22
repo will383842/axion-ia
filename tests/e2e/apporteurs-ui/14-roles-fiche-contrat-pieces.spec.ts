@@ -3,7 +3,7 @@
 // Règle 2 (Williams, 04/12/2026) : qualité et secrétariat LISENT le contrat et les pièces, n'écrivent
 // jamais ; `reader` et `editor` ne lisent aucune donnée personnelle.
 //
-// Pour chaque rôle, un compte FICTIF est créé en base locale (mot de passe connu, sans 2FA) et la
+// Pour chaque rôle, un compte FICTIF est créé en base locale (mot de passe connu, 2FA active avec un secret fictif) et la
 // connexion se fait par l'écran. Les refus sont vérifiés par leur EFFET (base et file d'e-mails
 // inchangées), jamais par le seul message. Aucun e-mail réel : les tâches restent dans la file BullMQ
 // du Redis local, sans worker.
@@ -34,7 +34,6 @@ test.skip(
 );
 
 const MASQUE = "Réservé aux rôles autorisés";
-const REFUS_ENGAGER = "Réservé aux administrateurs.";
 
 interface Cas {
   role: RoleAdmin;
@@ -87,16 +86,33 @@ test.describe.serial("@apporteur parcours 14 — rôles devant une fiche", () =>
         if (c.lit) {
           await expect(main).toContainText(ap.email);
           await expect(main).not.toContainText(MASQUE);
-          await expect(liensContrat).toHaveCount(2);
-          expect(await liensPieces.count()).toBeGreaterThan(0);
+          // Le lien d'une pièce n'est plus dans la page : il vit dans la visionneuse (`dialog`), qu'ouvre
+          // le bouton « Agrandir ». On l'ouvre, on lit le lien, on referme (Échap).
+          const agrandir = page.getByRole("button", { name: "Agrandir", exact: true });
+          // La visionneuse est chargée côté client (`dynamic`, `ssr: false`) : on attend le bouton.
+          await expect(agrandir.first()).toBeVisible({ timeout: 60_000 });
+          await agrandir.first().click();
+          await expect(page.locator('dialog[open] a[href*="/pieces/"]').first()).toBeVisible();
+          await page.keyboard.press("Escape");
         } else {
           // Ni l'e-mail, ni le téléphone, ni l'adresse postale : le masque à leur place.
           await expect(main).not.toContainText(ap.email);
           expect((await main.innerText()).split(MASQUE).length - 1).toBeGreaterThanOrEqual(3);
-          await expect(liensContrat).toHaveCount(0);
+          // Preuve que la fiche est chargée avant de compter zéro : les masques sont déjà comptés
+          // ci-dessus (≥ 3), et l'onglet des pièces nomme les types de pièce.
+          await expect(main).toContainText(MASQUE);
           await expect(liensPieces).toHaveCount(0);
+          await expect(page.getByRole("button", { name: "Agrandir", exact: true })).toHaveCount(0);
         }
         await capturer(page, `14-${c.role}-lecture`);
+        // Les deux liens du contrat vivent dans l'onglet « Contrat » de la fiche, pas dans l'onglet
+        // ouvert par défaut : on l'ouvre (`?onglet=contrat`), puis on revient à la fiche pour la suite.
+        await page.goto(`${fiche()}?onglet=contrat`, { waitUntil: "domcontentloaded" });
+        await expect(main).toContainText(/Contrat/, { timeout: 120_000 });
+        if (c.lit) await expect(liensContrat).toHaveCount(2);
+        else await expect(liensContrat).toHaveCount(0);
+        await page.goto(fiche(), { waitUntil: "domcontentloaded" });
+        await expect(main).toContainText(/E-mail/, { timeout: 120_000 });
       });
 
       await test.step("routes du contrat et de la pièce", async () => {
@@ -118,32 +134,30 @@ test.describe.serial("@apporteur parcours 14 — rôles devant une fiche", () =>
 
       await test.step("« Corriger les coordonnées » : super_admin seul", async () => {
         const lien = page.getByText("Corriger les coordonnées");
+        // La fiche doit être chargée avant de compter zéro (sinon 0 par absence de rendu).
+        await expect(main).toContainText(/E-mail/);
         if (c.corrige) await expect(lien).toHaveCount(1);
         else await expect(lien).toHaveCount(0);
       });
 
       if (c.lit && !c.engage) {
-        await test.step("refus d'écriture : décision, jugement de pièce et dépôt, rien ne change", async () => {
+        await test.step("pas de geste d'engagement : aucun bouton de décision, de jugement ni de dépôt", async () => {
+          // Depuis la refonte, la fiche ne MONTRE plus ces boutons à qui ne peut pas engager (avant, ils
+          // étaient visibles et refusés au clic par le serveur). Le refus serveur reste couvert par les
+          // tests d'actions ; ici on vérifie ce que voit la personne, et que rien n'a bougé.
           const avant = etatApporteur(ap.id);
-          // 1. Décision « À compléter » : refusée dès l'aperçu, aucun e-mail préparé.
-          await page.getByRole("button", { name: "À compléter", exact: true }).click();
-          await expect(page.getByText(REFUS_ENGAGER).first()).toBeVisible();
-          // 2. Jugement d'une pièce : « Conforme » refusé, la pièce reste « à vérifier ».
-          await page
-            .getByRole("button", { name: /^Marquer conforme/ })
-            .first()
-            .click();
-          await expect(page.getByText(REFUS_ENGAGER).first()).toBeVisible();
-          // 3. Dépôt d'une pièce : refusé, aucune pièce ajoutée.
-          await page
-            .locator("label", { hasText: "Choisir un fichier" })
-            .locator("input[type=file]")
-            .setInputFiles({
-              name: "intrus.pdf",
-              mimeType: "application/pdf",
-              buffer: Buffer.from("%PDF-1.4\n% intrus e2e\n%%EOF\n"),
-            });
-          await expect(page.getByText(REFUS_ENGAGER).first()).toBeVisible();
+          // La fiche est chargée (la visionneuse des pièces, côté client, a son bouton) : sans cette
+          // preuve, « 0 bouton » serait vrai d'une page encore vide.
+          await expect(
+            page.getByRole("button", { name: "Agrandir", exact: true }).first(),
+          ).toBeVisible({
+            timeout: 60_000,
+          });
+          await expect(page.getByRole("button", { name: "À compléter", exact: true })).toHaveCount(
+            0,
+          );
+          await expect(page.getByRole("button", { name: /^Marquer conforme/ })).toHaveCount(0);
+          await expect(page.locator("label", { hasText: "Choisir un fichier" })).toHaveCount(0);
           const apres = etatApporteur(ap.id);
           expect(apres.statut).toBe(avant.statut);
           expect(apres.pieces).toEqual(avant.pieces);

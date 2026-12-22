@@ -49,7 +49,7 @@ export const OREE_D_ANJOU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Orée d'Anjou et dans le val de Loire ?",
-      a: "Oui, Axion-IA.com intervient à Orée d'Anjou et dans tout le val de Loire entre Ancenis et Nantes (Mauges-sur-Loire, Montrevault-sur-Èvre, Le Loroux-Bottereau, Vallet). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Orée d'Anjou et dans tout le val de Loire entre Ancenis et Nantes (Mauges-sur-Loire, Montrevault-sur-Èvre, Le Loroux-Bottereau, Vallet). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "L'IA peut-elle aider les viticulteurs des coteaux-d'ancenis ?",
@@ -65,7 +65,7 @@ export const OREE_D_ANJOU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Orée d'Anjou ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Orée d'Anjou, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Orée d'Anjou, comme partout en France.",
     },
   ],
 };

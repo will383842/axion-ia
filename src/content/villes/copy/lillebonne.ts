@@ -49,7 +49,7 @@ export const LILLEBONNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Lillebonne et dans la vallee du Commerce ?",
-      a: "Oui, Axion-IA.com intervient a Lillebonne et dans toute la vallee du Commerce (Bolbec, Barentin, Port-Jerome-sur-Seine). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Lillebonne et dans toute la vallee du Commerce (Bolbec, Barentin, Port-Jerome-sur-Seine). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les commercants de Lillebonne ?",

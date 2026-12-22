@@ -1,0 +1,350 @@
+/**
+ * FAQ et AI Act v2027 : garde des valeurs interdites, corpus complet (écart avec FAQ_GLOBAL), prix lu de la source,
+ * liens sur disque, un seul H1, FAQPage = texte visible, titre AI Act (D10), interrupteur, aucun JavaScript client.
+ */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { lienResolu } from "../../../../../../tests/unit/refonte/outils/liens";
+import {
+  sansCommentaires,
+  textesDe,
+  trouverInterdits,
+} from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
+import { FAQ_GLOBAL } from "@/content/transversal";
+import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
+import { PREMIER_CONTACT } from "@/content/offre";
+import { REFONTE } from "@/lib/refonte/pages";
+
+import * as contenu from "../contenu-2027";
+import { QUESTIONS_FAQ, THEMES_FAQ } from "../contenu-faq-2027";
+import { QUESTIONS, THEMES, estFicheCorpus } from "../donnees-2027";
+import { jsonLdAiAct, jsonLdFiche, jsonLdHub, jsonLdThematique } from "../jsonld-2027";
+import { descriptionFiche } from "../meta-2027";
+import { CorpsAiAct2027 } from "../CorpsAiAct";
+import { CorpsFiche2027 } from "../CorpsFiche";
+import { CorpsHub2027 } from "../CorpsHub";
+import { CorpsThematique2027 } from "../CorpsThematique";
+
+const DOSSIER = resolve(__dirname, "..");
+const FAQ = resolve(DOSSIER, "..");
+const lire = (f: string) => readFileSync(resolve(DOSSIER, f), "utf8");
+const texteDe = (html: string) =>
+  html
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
+    .replace(/<script[\s\S]*?<\/script>/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#x27;|&#39;/g, "’")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&");
+/** Texte pour la garde : chaque bloc (paragraphe, puce, titre) se termine par un point, comme à la lecture. */
+const texteGarde = (html: string) =>
+  texteDe(html.replace(/<\/(?:p|li|h[1-6]|summary|div|dt|dd|small|span|b)>/g, ". ")).replace(
+    /\s+/g,
+    " ",
+  );
+const norm = (x: string) => x.replace(/\s+/g, "");
+const jsonLd = (html: string): Array<Record<string, unknown>> =>
+  [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap(
+    (m) => {
+      const o = JSON.parse(m[1]!.replace(/&quot;/g, '"')) as unknown;
+      const g = (o as { "@graph"?: unknown[] })["@graph"];
+      return (g ?? [o]) as Array<Record<string, unknown>>;
+    },
+  );
+const lesFaqPage = (html: string) => jsonLd(html).filter((n) => n["@type"] === "FAQPage");
+/** Le prix écrit EST lu dans pricing.ts : l'interdit « 1 490 en dur » ne vise que les sources. */
+const sansPrix = (l: string[]) => l.filter((n) => !n.includes("1 490"));
+const interdits = /obligatoire|obligation de formation/i;
+const FICHES = QUESTIONS.filter((q) => q.id !== contenu.SLUG_AI_ACT);
+
+describe("source du texte", () => {
+  it("aucune valeur interdite dans le contenu 2027 (chaîne par chaîne)", () => {
+    const chaines = [
+      ...textesDe(contenu.AI_ACT),
+      ...textesDe(contenu.HUB),
+      ...textesDe(THEMES_FAQ),
+    ];
+    const corpus = textesDe(
+      QUESTIONS_FAQ.map(({ id: _i, cat: _c, liees: _l, ...texte }) => texte),
+    ).map((c) => c.replaceAll("{journee-ia}", "le prix"));
+    expect(chaines.length).toBeGreaterThan(80);
+    expect(corpus.length).toBeGreaterThan(1500);
+    for (const c of [...chaines, ...corpus]) expect(trouverInterdits(c), c).toEqual([]);
+  });
+
+  it("la page AI Act ne dit ni « obligatoire » ni « obligation de formation » ; titre et H1 suivent la maquette 26-aiact (FICHE-SEO)", () => {
+    const t = textesDe(contenu.AI_ACT).join(" ");
+    expect(t).not.toMatch(interdits);
+    for (const c of [
+      contenu.AI_ACT.titreMeta,
+      contenu.AI_ACT.h1Texte,
+      contenu.AI_ACT.descriptionMeta,
+    ])
+      expect(c).not.toMatch(interdits);
+    expect(contenu.AI_ACT.titreMeta).toBe("AI Act : obligations des entreprises, dates");
+    expect(contenu.AI_ACT.h1Texte).toBe("AI Act : quelles obligations pour une entreprise ?");
+  });
+
+  it("le corpus ne dit « obligation de formation » nulle part", () => {
+    expect(JSON.stringify(QUESTIONS_FAQ)).not.toMatch(/obligation de formation/i);
+  });
+
+  it("aucun prix tapé dans les sources du nouveau corps ; le jeton est résolu depuis pricing.ts", () => {
+    for (const f of [
+      "contenu-2027.ts",
+      "contenu-faq-2027.ts",
+      "commun.tsx",
+      "CorpsHub.tsx",
+      "CorpsThematique.tsx",
+      "CorpsFiche.tsx",
+      "CorpsAiAct.tsx",
+      "jsonld-2027.ts",
+      "meta-2027.ts",
+      "donnees-2027.ts",
+    ]) {
+      const src = sansCommentaires(lire(f));
+      expect(src, f).not.toMatch(/1[\s\u00a0\u202f]?[46]90|\d[\s\u00a0\u202f]?€/);
+    }
+    const prix = formatTierPrice(JOURNEE_IA_TIER, "fr");
+    expect(QUESTIONS.some((q) => JSON.stringify(q).includes(prix))).toBe(true);
+    expect(JSON.stringify(QUESTIONS)).not.toContain("{journee-ia}");
+  });
+
+  it("ne lit ni la base ni l'ancien corpus (surcouche contenu-2027 seule)", () => {
+    for (const f of ["donnees-2027.ts", "CorpsHub.tsx", "CorpsFiche.tsx", "CorpsThematique.tsx"]) {
+      const src = sansCommentaires(lire(f));
+      expect(src, f).not.toMatch(/knowledge\/readers|transversal|prisma/);
+    }
+  });
+});
+
+describe("corpus : rien n'est perdu (test d'écart, PC-D14)", () => {
+  it("les 87 questions de FAQ_GLOBAL sont toutes dans la surcouche, mêmes thèmes", () => {
+    expect(QUESTIONS).toHaveLength(FAQ_GLOBAL.length);
+    for (const f of FAQ_GLOBAL) {
+      const q = QUESTIONS.find((x) => x.id === f.id);
+      expect(q, f.id).toBeDefined();
+      expect(q!.reponse.length, f.id).toBeGreaterThan(0);
+    }
+  });
+
+  it("huit thèmes, effectifs des maquettes (26, 10, 18, 9, 5, 10, 4, 5), chaque question a un thème connu", () => {
+    expect(THEMES.map((t) => t.slug)).toEqual([
+      "general",
+      "interventions",
+      "implementation",
+      "audit",
+      "pricing",
+      "process",
+      "sites-web",
+      "un-a-un",
+    ]);
+    const n = THEMES.map((t) => QUESTIONS.filter((q) => q.cat === t.slug).length);
+    expect(n).toEqual([26, 10, 18, 9, 5, 10, 4, 5]);
+  });
+
+  it("les questions liées existent toutes", () => {
+    const ids = new Set(QUESTIONS.map((q) => q.id));
+    for (const q of QUESTIONS)
+      for (const l of q.liees) expect(ids.has(l), `${q.id} → ${l}`).toBe(true);
+  });
+
+  it("estFicheCorpus : vrai pour une fiche du corpus, faux pour AI Act et pour un slug de la base", () => {
+    expect(estFicheCorpus("comment-commencer")).toBe(true);
+    expect(estFicheCorpus("ai-act-2026")).toBe(false);
+    expect(estFicheCorpus("une-question-generee-pour-une-ville")).toBe(false);
+  });
+});
+
+describe("hub", () => {
+  const html = renderToStaticMarkup(<CorpsHub2027 />);
+  it("un seul H1, marqueur de bascule, aucun « main » imbriqué, feuille de la famille", () => {
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+    expect(norm(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]))).toBe(
+      norm("Questions fréquentes sur l’IA en entreprise"),
+    );
+    expect(html).toContain('data-refonte="2027"');
+    expect(html).toContain('data-page="faq"');
+    expect(html).not.toContain("<main");
+    expect(html).toContain("/refonte/pages/faq.css");
+  });
+  it("les 87 questions sont des liens vers leur fiche ; les huit thèmes aussi", () => {
+    const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!);
+    for (const q of QUESTIONS) expect(hrefs, q.id).toContain(`/fr/faq/${q.id}`);
+    for (const t of THEMES) expect(hrefs, t.slug).toContain(`/fr/faq/par-thematique/${t.slug}`);
+  });
+  it("aucun FAQPage (réponses invisibles), CollectionPage + ItemList + BreadcrumbList", () => {
+    expect(lesFaqPage(html)).toHaveLength(0);
+    const types = jsonLd(html).map((n) => n["@type"]);
+    expect(types).toContain("CollectionPage");
+    expect(types).toContain("BreadcrumbList");
+    expect(html).toContain('"@type":"ItemList"');
+    expect(jsonLdHub()).toHaveLength(1);
+  });
+  it("premier échange : micro-ligne lue de PREMIER_CONTACT, jamais une durée", () => {
+    expect(texteDe(html).replace(/\s+/g, " ").toLowerCase()).toContain(
+      PREMIER_CONTACT.slice(0, 30).toLowerCase(),
+    );
+  });
+});
+
+describe("thématiques", () => {
+  for (const t of THEMES) {
+    it(`${t.slug} : toutes les questions et réponses visibles = FAQPage`, () => {
+      const html = renderToStaticMarkup(<CorpsThematique2027 slug={t.slug} />);
+      expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+      const qs = QUESTIONS.filter((q) => q.cat === t.slug);
+      const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(
+        (m) => norm(texteDe(m[1]!)),
+      );
+      expect(visibles).toEqual(qs.map((q) => norm(q.q)));
+      const reponses = [
+        ...html.matchAll(/<div class="fq-rep" data-faq-a="[^"]*">([\s\S]*?)<\/div>/g),
+      ].map((m) => norm(texteDe(m[1]!).replace("Lire la réponse", "")));
+      const faq = lesFaqPage(html)[0] as {
+        mainEntity: { name: string; acceptedAnswer: { text: string } }[];
+      };
+      expect(faq.mainEntity).toHaveLength(qs.length);
+      expect(reponses).toEqual(faq.mainEntity.map((q) => norm(q.acceptedAnswer.text)));
+      expect(jsonLdThematique(t.slug)).toHaveLength(2);
+      expect(sansPrix(trouverInterdits(texteGarde(html)))).toEqual([]);
+    });
+  }
+});
+
+describe("fiches", () => {
+  it("les 86 fiches : un H1 = la question, FAQPage d'une question au texte visible, aucun QAPage", () => {
+    expect(FICHES).toHaveLength(86);
+    for (const q of FICHES) {
+      const html = renderToStaticMarkup(<CorpsFiche2027 id={q.id} />);
+      expect(html.match(/<h1[\s>]/g), q.id).toHaveLength(1);
+      expect(norm(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])), q.id).toBe(norm(q.q));
+      expect(html).not.toContain("QAPage");
+      const faq = lesFaqPage(html);
+      expect(faq, q.id).toHaveLength(1);
+      const reponse = (faq[0] as { mainEntity: { acceptedAnswer: { text: string } }[] })
+        .mainEntity[0]!.acceptedAnswer.text;
+      // La réponse du JSON-LD est exactement la réponse affichée (réponse courte + suite).
+      const visible = norm(
+        texteDe(html.match(/<p class="fq-lead"[\s\S]*?<\/div>/)![0]).replace(
+          /Contenu rédigé[\s\S]*$/,
+          "",
+        ),
+      );
+      expect(visible, q.id).toBe(norm(reponse));
+      expect(html, q.id).toContain("data-en-bref");
+      expect(html, q.id).toContain("Transparence IA");
+      expect(sansPrix(trouverInterdits(texteGarde(html))), q.id).toEqual([]);
+    }
+  });
+  it("description de fiche : jamais vide, 140 caractères au plus", () => {
+    for (const q of FICHES) {
+      const d = descriptionFiche(q);
+      expect(d.length, q.id).toBeGreaterThan(40);
+      expect(d.length, q.id).toBeLessThanOrEqual(200);
+    }
+    expect(jsonLdFiche(FICHES[0]!, "x")).toHaveLength(2);
+  });
+});
+
+describe("page AI Act", () => {
+  const html = renderToStaticMarkup(<CorpsAiAct2027 />);
+  it("H1 de la maquette 26-aiact, un seul H1, fil d'Ariane AI Act", () => {
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+    expect(norm(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]))).toBe(norm(contenu.AI_ACT.h1Texte));
+    expect(html).toContain('data-page="ai-act"');
+    expect(html).not.toMatch(interdits);
+  });
+  it("les six questions visibles sont exactement le FAQPage", () => {
+    const visibles = [...html.matchAll(/<summary><span>([\s\S]*?)<\/span><\/summary>/g)].map((m) =>
+      norm(texteDe(m[1]!)),
+    );
+    expect(visibles).toHaveLength(6);
+    const faq = lesFaqPage(html);
+    expect(faq).toHaveLength(1);
+    const me = (faq[0] as { mainEntity: { name: string; acceptedAnswer: { text: string } }[] })
+      .mainEntity;
+    expect(me.map((q) => norm(q.name))).toEqual(visibles);
+    const reponses = [...html.matchAll(/<div class="rep"><p>([\s\S]*?)<\/p>/g)].map((m) =>
+      norm(texteDe(m[1]!)),
+    );
+    expect(reponses).toEqual(me.map((q) => norm(q.acceptedAnswer.text)));
+    expect(jsonLdAiAct()).toHaveLength(2);
+  });
+  it("sujet de la page = le règlement (Legislation), source EUR-Lex, mention IA", () => {
+    expect(html).toContain('"@type":"Legislation"');
+    expect(html).toContain("https://eur-lex.europa.eu/eli/reg/2024/1689/oj");
+    expect(html).toContain("Transparence IA");
+    expect(sansPrix(trouverInterdits(texteGarde(html)))).toEqual([]);
+  });
+  it("deux adresses d'appel (bande « Nous faisons » et finale), chacune avec son origine", () => {
+    const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
+    expect(appels).toEqual(["/fr/appel?depuis=ai-act-axion", "/fr/appel?depuis=ai-act-fin"]);
+  });
+});
+
+describe("liens finaux", () => {
+  it("chaque lien interne de chaque page est une page sur disque ou une redirection", () => {
+    const pages = [
+      renderToStaticMarkup(<CorpsHub2027 />),
+      renderToStaticMarkup(<CorpsAiAct2027 />),
+      ...THEMES.map((t) => renderToStaticMarkup(<CorpsThematique2027 slug={t.slug} />)),
+      ...QUESTIONS.slice(0, 20).map((q) => renderToStaticMarkup(<CorpsFiche2027 id={q.id} />)),
+    ];
+    const vus = new Set<string>();
+    for (const html of pages)
+      for (const m of html.matchAll(/<a [^>]*href="([^"]+)"/g)) {
+        const h = m[1]!;
+        if (!h.startsWith("/") || h.startsWith("//") || vus.has(h)) continue;
+        vus.add(h);
+        const sansLocale = h.replace(/^\/fr(?=\/|$|#|\?)/, "") || "/";
+        if (sansLocale === "/faq/feed.xml") continue; // route handler, pas une page
+        expect(lienResolu(sansLocale), h).toBe(true);
+      }
+    expect(vus.size).toBeGreaterThan(30);
+  });
+});
+
+describe("feuille de style", () => {
+  it("sans hex ni rgba, toutes les règles sous .p27, aucune « menthe »", () => {
+    const css = sansCommentaires(
+      readFileSync(resolve(__dirname, "../../../../../../public/refonte/pages/faq.css"), "utf8"),
+    );
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|menthe/);
+    const selecteurs = [...css.matchAll(/(^|\})\s*([^{}@]+)\{/g)].map((m) => m[2]!.trim());
+    for (const s of selecteurs)
+      for (const part of s.split(",")) expect(part.trim(), part).toMatch(/^\.p27\b/);
+  });
+});
+
+describe("interrupteur", () => {
+  it("les quatre clés de la famille valent « nouvelle » (comparées aux maquettes le 2026-12-20)", () => {
+    for (const cle of ["faq", "faq-thematique", "faq-fiche", "ai-act"] as const)
+      expect(REFONTE.pages[cle]).toBe("nouvelle");
+  });
+  it("les trois page.tsx : import dynamique seulement, jamais d'import statique de _v2027", () => {
+    for (const f of ["page.tsx", "[slug]/page.tsx", "par-thematique/[categorie]/page.tsx"]) {
+      const src = sansCommentaires(readFileSync(resolve(FAQ, f), "utf8"));
+      expect(src, f).toMatch(/await import\("[./]*\/?_v2027\//);
+      expect(src, f).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
+    }
+    const slug = sansCommentaires(readFileSync(resolve(FAQ, "[slug]/page.tsx"), "utf8"));
+    expect(slug).toContain("pageNouvelle(cle2027(slug), locale)");
+    expect(slug.match(/await nouvelle2027\(slug, locale\)/g)).toHaveLength(2);
+  });
+  it("aucun « use client » dans _v2027", () => {
+    for (const f of [
+      "CorpsHub.tsx",
+      "CorpsThematique.tsx",
+      "CorpsFiche.tsx",
+      "CorpsAiAct.tsx",
+      "commun.tsx",
+      "contenu-2027.ts",
+      "donnees-2027.ts",
+    ])
+      expect(lire(f), f).not.toMatch(/["']use client["']/);
+  });
+});

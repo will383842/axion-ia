@@ -60,7 +60,7 @@ export function FormulaireChallenge({ initial }: { initial: ValeursChallenge }) 
         defaultValue={v("titre")}
         hint="Le nom que l'apporteur lira. Il ne contient ni compte à rebours ni formule de pression."
       />
-      <div className="grid gap-[var(--space-admin-4)] md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-[var(--space-admin-4)] md:grid-cols-3 [&>*]:min-w-0">
         <AdminFormField
           label="Premier jour (heure de Paris)"
           name="debutLe"
@@ -83,7 +83,7 @@ export function FormulaireChallenge({ initial }: { initial: ValeursChallenge }) 
           hint="Obligatoire pour publier. Fixe jusqu'à quand le paiement du client compte pour la prime."
         />
       </div>
-      <div className="grid gap-[var(--space-admin-4)] md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-[var(--space-admin-4)] md:grid-cols-4 [&>*]:min-w-0">
         <AdminFormField
           label="Produit"
           name="produit"
@@ -124,7 +124,7 @@ export function FormulaireChallenge({ initial }: { initial: ValeursChallenge }) 
         defaultValue={v("reglement")}
         hint="Texte publié tel quel. Il dit que rien n'est attendu de l'apporteur. Figé à la publication."
       />
-      <fieldset className="flex flex-col gap-[var(--space-admin-2)] rounded-lg border p-3">
+      <fieldset className="flex min-w-0 flex-col gap-[var(--space-admin-2)] rounded-lg border p-3">
         <legend className="px-1 font-semibold">Cartes de l&apos;affiche (facultatif)</legend>
         <p className="text-[length:var(--text-admin-sm)]">
           Cochez ce qui est écrit dans le règlement. Chaque carte doit retrouver son article : sinon
@@ -156,7 +156,7 @@ export function FormulaireChallenge({ initial }: { initial: ValeursChallenge }) 
                 <select
                   name="virementRepere"
                   aria-label="Point de départ du délai"
-                  className="rounded border px-2 py-1"
+                  className="max-w-full min-w-0 rounded border px-2 py-1"
                   defaultValue={v("virementRepere") || "autofacture"}
                 >
                   {Object.entries(REPERES_VIREMENT).map(([val, lib]) => (

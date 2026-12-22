@@ -15,7 +15,7 @@ import type { MotifRefus, VerdictPorte } from "../types";
 import { corpsValide, mots, REPONSE_DIRECTE } from "./fixtures";
 
 const ON = { [DRAPEAU_POINT_FINAL]: "true" };
-const TITRE = "Comment démarrer avec l'IA dans une PME";
+const TITRE = "Démarrer avec l'IA dans une PME : les 4 premières étapes";
 const sansH1 = (h: string) => h.replace(/<h1\b[^>]*>[\s\S]*?<\/h1>\s*/i, "");
 const sansApports = (h: string) => h.replace(/<!--\/?apport[^>]*-->/g, "");
 
@@ -52,7 +52,6 @@ describe("mise_a_jour : un texte conforme est autorisé", () => {
     for (const id of ["B05", "B06", "B13"]) {
       expect(ids).toContain(id);
     }
-    expect(r.avertissements.every((m) => /toléré/.test(m.raison))).toBe(true);
   });
 
   it("le H1 de contrôle n'est pas écrit : le corps reçu n'est pas modifié", async () => {
@@ -71,19 +70,19 @@ describe("mise_a_jour : un texte conforme est autorisé", () => {
     );
     expect(r.action).toBe("autoriser");
     if (r.action === "autoriser") {
-      expect(r.avertissements.find((m) => m.id === "B07")?.raison).toMatch(/pas aggravé/);
+      expect(r.avertissements.find((m) => m.id === "B07")?.raison).toMatch(/apport/i);
     }
   });
 
-  it("nombre de H2 hérité (2 avant, 2 après) : toléré ; 2 avant, 1 après : refusé", async () => {
+  it("nombre de H2 hérité (2 avant, 2 après) : toléré ; 2 avant, 1 après : noté sans bloquer (C46)", async () => {
     const h2 = (n: number) => sansH1(corpsValide({ h2: n, motsParSection: Math.round(1500 / n) }));
     // texte DIFFÉRENT de l'ancien (B14 lit le corps seul : identique + date neuve est refusé)
     const ancien = sansH1(corpsValide({ h2: 2, motsParSection: 740 }));
     const ok = await lancer(entree({ corpsHtml: h2(2), corpsDejaPublie: ancien }));
     expect(ok.action).toBe("autoriser");
+    // C46 : un nombre de H2 hors fourchette est une cause LÉGÈRE de B11 (notée, jamais bloquante).
     const pire = await lancer(entree({ corpsHtml: h2(1), corpsDejaPublie: ancien }));
-    expect(pire.action).toBe("retenir");
-    expect(pire.action === "retenir" && pire.code).toContain("B11");
+    expect(pire.action).toBe("autoriser");
   });
 });
 
@@ -102,8 +101,15 @@ describe("mise_a_jour : un texte fautif reste refusé", () => {
     await refuse(entree({ corpsHtml: corps }), "B01");
   });
 
-  it("B11b : saut de niveau de titre", async () => {
-    await refuse(
+  /** C50 : la forme est notée, jamais refusée. */
+  const note = async (e: EntreePorteMiseAJour, id: string) => {
+    const r = await lancer(e);
+    expect(r.action).toBe("autoriser");
+    expect(r.action === "autoriser" && r.avertissements.map((m) => m.id)).toContain(id);
+  };
+
+  it("B11b : saut de niveau de titre : noté, jamais refusé (C50)", async () => {
+    await note(
       entree({ corpsHtml: entree().corpsHtml + "<h2>Fin</h2><h4>Saut</h4><p>x</p>" }),
       "B11b",
     );
@@ -113,14 +119,14 @@ describe("mise_a_jour : un texte fautif reste refusé", () => {
     await refuse(entree({ datePublished: null }), "B14");
   });
 
-  it("B08 : réponse directe absente ou trop courte", async () => {
-    await refuse(entree({ directAnswer: null }), "B08");
-    await refuse(entree({ directAnswer: "Trop court." }), "B08");
+  it("B08 : réponse directe absente ou trop courte : notée, jamais refusée (C50)", async () => {
+    await note(entree({ directAnswer: null }), "B08");
+    await note(entree({ directAnswer: "Trop court." }), "B08");
   });
 
-  it("B11c : réponse sous le H1 absente (le H1 de contrôle ne la fabrique pas)", async () => {
+  it("B11c : réponse sous le H1 absente : notée, jamais refusée (C50)", async () => {
     const corps = entree().corpsHtml.replace(/^<p>[\s\S]*?<\/p>\s*/, "");
-    await refuse(entree({ corpsHtml: corps }), "B11c");
+    await note(entree({ corpsHtml: corps }), "B11c");
   });
 
   it("B11 : texte trop court, même si l'ancien l'était aussi (défaut de mots jamais hérité)", async () => {
@@ -146,10 +152,10 @@ describe("mise_a_jour : un texte fautif reste refusé", () => {
 });
 
 describe("mise_a_jour : sans titre, le comportement d'avant est conservé", () => {
-  it("titre vide : pas de H1 de contrôle, B11a refuse", async () => {
+  it("titre vide : pas de H1 de contrôle, B11a est noté (forme), jamais refusé (C50)", async () => {
     const r = await lancer(entree({ titre: "" }));
-    expect(r.action).toBe("retenir");
-    expect(r.action === "retenir" && r.code).toContain("B11a");
+    expect(r.action).toBe("autoriser");
+    expect(r.action === "autoriser" && r.avertissements.map((m) => m.id)).toContain("B11a");
   });
 });
 
@@ -176,10 +182,14 @@ describe("décision : garde-fous des tolérances (verdicts construits)", () => {
   const cr = (id: string, statut: "echec" | "ok", raison: string | null, preuves: string[] = []) =>
     ({ id, classe: "derogeable", statut, raison, preuves }) as VerdictPorte["criteres"][number];
 
-  it("B05, B06, B13 en échec réel : refusés", () => {
-    for (const id of ["B05", "B06", "B13"]) {
+  it("B06 (doublon) en échec réel : refusé ; B05 et B13 en échec réel : de la forme, notés (C50)", () => {
+    expect(deciderModeMiseAJour(mk([m("B06", "echec", "défaut réel")]), "mise_a_jour").refuse).toBe(
+      true,
+    );
+    for (const id of ["B05", "B13"]) {
       const d = deciderModeMiseAJour(mk([m(id, "echec", "défaut réel")]), "mise_a_jour");
-      expect(d.refuse).toBe(true);
+      expect(d.refuse).toBe(false);
+      expect(d.avertissements.map((x) => x.id)).toContain(id);
     }
   });
 
@@ -198,41 +208,19 @@ describe("décision : garde-fous des tolérances (verdicts construits)", () => {
     }
   });
 
-  it("B07 : tolérance refusée si le défaut est nouveau, si aggravé, ou sans verdict d'avant", () => {
+  it("B07 : noté, jamais bloquant, avec ou sans verdict d'avant (une seule règle, C50)", () => {
     const motifB07 = m("B07", "echec", "Aucun apport");
     const apres = mk([motifB07], [cr("B07", "echec", "x", ["B : vérifié"])]);
-    // sans verdict d'avant
-    expect(deciderModeMiseAJour(apres, "mise_a_jour", { verdictCorpsSeul: apres }).refuse).toBe(
-      true,
-    );
-    // défaut absent avant (B07 ok dans le texte publié) : nouveau défaut
     const avantOk = mk([], [cr("B07", "ok", null, ["A : vérifié", "B : vérifié"])]);
-    expect(
-      deciderModeMiseAJour(apres, "mise_a_jour", { verdictCorpsSeul: apres, verdictAvant: avantOk })
-        .refuse,
-    ).toBe(true);
-    // aggravé : 1 vérifié avant, 0 après
-    const avant1 = mk([motifB07], [cr("B07", "echec", "x", ["B : vérifié"])]);
-    const apres0 = mk([motifB07], [cr("B07", "echec", "x", ["B : refus"])]);
-    expect(
-      deciderModeMiseAJour(apres0, "mise_a_jour", {
-        verdictCorpsSeul: apres0,
-        verdictAvant: avant1,
-      }).refuse,
-    ).toBe(true);
-    // même compte mais un type perdu (B avant, A après) : refusé
-    const apresA = mk([motifB07], [cr("B07", "echec", "x", ["A : vérifié"])]);
-    expect(
-      deciderModeMiseAJour(apresA, "mise_a_jour", {
-        verdictCorpsSeul: apresA,
-        verdictAvant: avant1,
-      }).refuse,
-    ).toBe(true);
-    // non aggravé : toléré
-    expect(
-      deciderModeMiseAJour(apres, "mise_a_jour", { verdictCorpsSeul: apres, verdictAvant: avant1 })
-        .refuse,
-    ).toBe(false);
+    for (const comparaison of [
+      undefined,
+      { verdictCorpsSeul: apres },
+      { verdictCorpsSeul: apres, verdictAvant: avantOk },
+    ]) {
+      const d = deciderModeMiseAJour(apres, "mise_a_jour", comparaison);
+      expect(d.refuse).toBe(false);
+      expect(d.avertissements.map((x) => x.id)).toContain("B07");
+    }
   });
 });
 

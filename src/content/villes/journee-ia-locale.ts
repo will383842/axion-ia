@@ -22,12 +22,36 @@ import { SURCHARGES_META } from "./surcharges-meta";
 import {
   CHEMIN_JOURNEE_IA,
   CONDITION_GARANTIE,
-  DELAI_RAPPORT_JOURS_OUVRES,
   GARANTIE_PHRASE,
   lienDiagnostic,
   RAPPORT_COMPLET,
   remplacerJetons,
 } from "@/content/journee-ia-commun";
+
+/**
+ * Les cinq départements et régions d'outre-mer. Décision du dirigeant du 17/12/2026 (D1 a) :
+ * aucun prix sur ces pages ; le tarif outre-mer ne s'écrit que dans les CGV (art. 47.5).
+ */
+export const REGIONS_OUTRE_MER: ReadonlySet<string> = new Set([
+  "guadeloupe",
+  "martinique",
+  "guyane",
+  "la-reunion",
+  "mayotte",
+]);
+
+/** Vrai pour une région (ou une ville de cette région) d'outre-mer. */
+export function estOutreMer(regionSlug: string): boolean {
+  return REGIONS_OUTRE_MER.has(regionSlug);
+}
+
+/** Ce que les pages d'outre-mer disent à la place du prix. */
+export const FORMULE_TARIF_OUTRE_MER = "Tarif adapté à votre territoire, sur demande.";
+
+/** La phrase de prix d'une page : le jeton en métropole, la formule « sur demande » outre-mer. */
+function phrasePrix(outreMer: boolean): string {
+  return outreMer ? FORMULE_TARIF_OUTRE_MER : "{{PRIX}}.";
+}
 
 /** Longueur maximale d'un `<title>` servi. */
 export const TITRE_MAX = 60;
@@ -151,11 +175,11 @@ export function titreVille(v: VilleLocale, homonyme = NOMS_HOMONYMES.has(v.nameF
 /** Meta description d'une page ville (≤ 155, le prix vient du jeton). */
 export function descriptionVille(v: VilleLocale): string {
   const texteMain = SURCHARGES_META[v.slug];
-  if (texteMain) return remplacerJetons(texteMain.description);
+  if (texteMain && !estOutreMer(v.region)) return remplacerJetons(texteMain.description);
   const a = aVille(v.nameFr);
   const dep = nomDepartement(v);
   const code = codeDepartement(v);
-  const suite = `une journée dans vos locaux, comme partout en France. Gains chiffrés sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. {{PRIX}}.`;
+  const suite = `une journée dans vos locaux, comme partout en France. Gains chiffrés en heures et en euros. ${phrasePrix(estOutreMer(v.region))}`;
   return premierQuiTient(
     [
       `Formation IA en entreprise ${a} (${dep}) : ${suite}`,
@@ -200,11 +224,13 @@ export function titreRegion(r: RegionLocale): string {
 export function descriptionRegion(r: RegionLocale): string {
   const en = enRegion(r);
   const { communes, departements } = faitsRegion(r);
-  const rapport = `Rapport chiffré sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. {{PRIX}}.`;
+  const rapport = `Rapport chiffré en heures et en euros. ${phrasePrix(estOutreMer(r.slug))}`;
   if (communes === 0) {
     return premierQuiTient(
       [
-        `Formation IA en entreprise ${en} : une journée dans vos locaux, où que vous soyez. Gains chiffrés sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. {{PRIX}}.`,
+        `Formation IA en entreprise ${en} : une journée dans vos locaux, où que vous soyez. Gains chiffrés en heures et en euros. ${phrasePrix(estOutreMer(r.slug))}`,
+        `Formation IA ${en} : une journée dans vos locaux. Gains chiffrés en heures et en euros. ${phrasePrix(estOutreMer(r.slug))}`,
+        `Journée IA ${en}, dans vos locaux. Rapport chiffré. ${phrasePrix(estOutreMer(r.slug))}`,
       ].map(remplacerJetons),
       DESCRIPTION_MAX,
     );
@@ -225,7 +251,7 @@ export const TITRE_HUB = `La Journée IA partout en France, chez vous${MARQUE}`;
 /** Meta description du hub. */
 export function descriptionHub(): string {
   return remplacerJetons(
-    `La Journée IA se tient dans vos locaux, partout en France : audit, vos équipes formées l’après-midi, rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. {{PRIX}}.`,
+    `La Journée IA se tient dans vos locaux, partout en France : audit, vos équipes formées l’après-midi, rapport chiffré. {{PRIX}}.`,
   );
 }
 
@@ -249,16 +275,16 @@ export function paragrapheHeroVille(
 ): string {
   const texteMain = v.slug ? SURCHARGES_META[v.slug] : undefined;
   if (texteMain) return texteMain.paragrapheHero;
-  return `La Journée IA se tient dans vos locaux ${aVille(v.nameFr)}, avec vos équipes, comme partout en France. Le matin, nous regardons comment votre entreprise travaille vraiment et repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`;
+  return `La Journée IA se tient dans vos locaux ${aVille(v.nameFr)}, avec vos équipes, comme partout en France. Le matin, nous regardons comment votre entreprise travaille vraiment et repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`;
 }
 
 /** Premier paragraphe visible d'une page région (aucune ville n'y est nommée). */
 export function paragrapheHeroRegion(r: RegionLocale): string {
   const { communes, departements } = faitsRegion(r);
-  const fin = `Le matin, nous repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`;
+  const fin = `Le matin, nous repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`;
   if (communes === 0) {
     // Texte validé (F-V2b §1.3 : E n° 1) : la même suite que le gabarit ville.
-    return `La Journée IA se tient dans vos locaux ${enRegion(r)}, avec vos équipes, comme partout en France. Le matin, nous regardons comment votre entreprise travaille vraiment et repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`;
+    return `La Journée IA se tient dans vos locaux ${enRegion(r)}, avec vos équipes, comme partout en France. Le matin, nous regardons comment votre entreprise travaille vraiment et repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`;
   }
   const en = enRegion(r);
   const En = en.charAt(0).toUpperCase() + en.slice(1);
@@ -319,9 +345,13 @@ export function enBrefVille(
     `Nous n’avons pas de bureau ${a} : nous venons dans votre entreprise, à la date fixée avec vous.`,
   );
   return [
-    `La Journée IA est une journée d’audit et de formation à l’IA que nous menons dans les locaux de votre entreprise ${a}, comme partout en France. Le matin, l’audit cartographie votre entreprise et repère vos plus gros gains, classés par priorité ; le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, les chiffre en heures et en euros. L’après-midi, vos équipes sont formées 4 heures sur leurs propres dossiers, avec une attestation par participant.`,
+    `La Journée IA est une journée d’audit et de formation à l’IA que nous menons dans les locaux de votre entreprise ${a}, comme partout en France. Le matin, l’audit cartographie votre entreprise et repère vos plus gros gains, classés par priorité ; le rapport les chiffre en heures et en euros. L’après-midi, vos équipes sont formées sur leurs propres tâches, avec une attestation par participant.`,
     local.join(" "),
-    remplacerJetons(`${RAPPORT_COMPLET} Prix : {{PRIX}}. ${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`),
+    remplacerJetons(
+      estOutreMer(v.region)
+        ? `${RAPPORT_COMPLET} ${FORMULE_TARIF_OUTRE_MER} ${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`
+        : `${RAPPORT_COMPLET} Prix : {{PRIX}}. ${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`,
+    ),
   ];
 }
 
@@ -331,15 +361,19 @@ export function faqVille(v: VilleLocale): ReadonlyArray<{ q: string; a: string }
   return [
     {
       q: `La Journée IA peut-elle se tenir dans nos locaux ${a} ?`,
-      a: `Oui. Nous venons dans votre entreprise ${a}, comme partout en France. Nous n’avons pas de bureau sur place : la journée se déroule chez vous, avec vos équipes et vos dossiers, à la date fixée avec vous pendant le Diagnostic IA gratuit de 45 minutes.`,
+      a: `Oui. Nous venons dans votre entreprise ${a}, comme partout en France. Nous n’avons pas de bureau sur place : la journée se déroule chez vous, avec vos équipes et vos dossiers, à la date fixée avec vous pendant l’échange gratuit et sans engagement.`,
     },
     {
       q: `Combien coûte la Journée IA ${a} ?`,
-      a: remplacerJetons(`La Journée IA coûte {{PRIX}}. ${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`),
+      a: remplacerJetons(
+        estOutreMer(v.region)
+          ? `${FORMULE_TARIF_OUTRE_MER} ${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`
+          : `La Journée IA coûte {{PRIX}}. ${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`,
+      ),
     },
     {
       q: "Comment se déroule la journée ?",
-      a: `Le matin, l’audit cartographie votre entreprise et repère vos plus gros gains, classés par priorité ; le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, les chiffre en heures et en euros. L’après-midi, vos équipes sont formées 4 heures sur leurs propres dossiers, avec une attestation par participant.`,
+      a: `Le matin, l’audit cartographie votre entreprise et repère vos plus gros gains, classés par priorité ; le rapport les chiffre en heures et en euros. L’après-midi, vos équipes sont formées sur leurs propres tâches, avec une attestation par participant.`,
     },
     {
       q: "Quand recevons-nous le rapport ?",
@@ -371,13 +405,15 @@ export function faqRegion(
     {
       id: "journee-ia-region-lieu",
       question: `La Journée IA est-elle possible ${en} ?`,
-      answer: `Oui. Nous menons la Journée IA ${en} comme partout en France, dans les locaux de votre entreprise. La date est fixée avec vous pendant le Diagnostic IA gratuit de 45 minutes.`,
+      answer: `Oui. Nous menons la Journée IA ${en} comme partout en France, dans les locaux de votre entreprise. La date est fixée avec vous pendant l’échange gratuit et sans engagement.`,
     },
     {
       id: "journee-ia-region-prix",
       question: `Combien coûte la Journée IA ${en} ?`,
       answer: remplacerJetons(
-        `La Journée IA coûte {{PRIX}}. ${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`,
+        estOutreMer(r.slug)
+          ? `${FORMULE_TARIF_OUTRE_MER} ${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`
+          : `La Journée IA coûte {{PRIX}}. ${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`,
       ),
     },
     {

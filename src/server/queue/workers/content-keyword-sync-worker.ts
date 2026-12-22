@@ -16,6 +16,7 @@
  * Sprint 12.6 (SerpAPI key).
  */
 
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import { Worker, type Job } from "bullmq";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import { prisma } from "@/lib/prisma";
@@ -94,7 +95,11 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
           publishedAt: { lte: recentThreshold },
           indexationTier: { in: ["tier_1_indexable", "tier_2_noindex_follow"] },
         },
-        include: { translations: { where: { locale: "fr" } } },
+        select: {
+          id: true,
+          isNews: true,
+          translations: { where: { locale: "fr" }, select: { slug: true } },
+        },
         take: 500,
         orderBy: { publishedAt: "desc" },
       });
@@ -173,6 +178,7 @@ export function startKeywordSyncWorker(): Worker {
     connection: { url: redisUrl },
     concurrency: 1,
     lockDuration: 120_000,
+    maxStartedAttempts: MAX_DEMARRAGES_CRON,
   });
   workerInstance.on("failed", (job, err) => {
     console.error(`[content-keyword-sync-worker] job ${job?.id} failed:`, err);

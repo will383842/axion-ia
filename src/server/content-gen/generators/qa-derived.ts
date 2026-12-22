@@ -16,6 +16,7 @@
  * - Un seul LLM call (pas de quality loop multi-pass — économie tokens)
  */
 
+import { REGLE_TITRES_PROMPT, decrireDefautsTitres } from "../shared/titre-unique";
 import { UnrecoverableError } from "bullmq";
 import { buildQAPageJsonLd } from "@/lib/seo-content-gen-factories";
 import { generate as routerGenerate } from "../providers/provider-router";
@@ -36,12 +37,15 @@ import { parseLlmJson } from "../shared/parse-llm-json";
 import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput, escapeSlugInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
+import { consigneDePasse, regleTitreActuel } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
 import { consigneAngle } from "../brand/positionnement";
+import { avecConsigneContenuUtile, consigneContenuUtile } from "../brand/consigne-contenu-utile";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { getGlossaryContext } from "../brand/glossary-context";
+import { blocFichesGuide } from "./branchement-guide";
 import { injectInternalLinks } from "../links/internal-link-catalog";
 import { injectExternalLinks } from "../links/external-links-injector";
 import { getIntentPromptAddendum } from "../shared/intent-prompt-adapter";
@@ -52,7 +56,7 @@ const MAX_QUALITY_ITERATIONS = 2;
 const BUDGET_CAP_USD = 0.08;
 
 const SYSTEM_PROMPT = injectBrandVoice(
-  `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe), partenaire IA de bout en bout des organisations françaises.
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), partenaire IA de bout en bout des organisations françaises.
 Produis une page FAQ détaillée en français optimisée AEO/GEO 2026. Règles absolues :
 - La question principale est fournie par l'utilisateur — tu DOIS y répondre directement.
 - directAnswer : OBLIGATOIREMENT 40 à 60 mots (idéal 45-55), réponse concise et actionnable (cible Google Featured Snippet). NE JAMAIS sous 40 mots : ajoute le « comment » concret jusqu'au plancher.
@@ -66,7 +70,7 @@ Produis une page FAQ détaillée en français optimisée AEO/GEO 2026. Règles a
 - 0 délai chiffré, 0 prix en dur.
 - 0 numéro de téléphone : utiliser uniquement contact@axion-ia.com.
 - INTERDIT (marketing-hype, doctrine §21 — un seul de ces mots fait REJETER le contenu) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Reste factuel et sobre.
-- "metaTitle": "OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute), keyword principal au tout début. NE JAMAIS sous 40 caractères : si trop court, ajoute une précision utile (bénéfice, secteur). NE PAS dépasser 49."
+${REGLE_TITRES_PROMPT}
 - "metaDescription": "OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + keyword naturel. NE JAMAIS sous 140 caractères : développe jusqu'à la fourchette. NE PAS dépasser 160."
 - "keyTakeaway": 1 à 2 phrases = LE point clé à retenir (synthèse autonome, citable telle quelle par une IA).
 - "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé dans le prompt utilisateur.
@@ -181,13 +185,14 @@ export const qaDerivedGenerator: Generator = {
     let lastTokensInput = 0;
     let lastTokensOutput = 0;
     let lastCitations: ReadonlyArray<{ url: string; title: string; publishedAt?: string }> = [];
-    let prevFeedback = input.improvementFeedback ?? "";
+    let prevFeedback = "";
     let lastPromptHash = ""; // P0-3 AI Act art. 50
     const glossaryContext = getGlossaryContext([question]);
 
     while (iteration < MAX_QUALITY_ITERATIONS) {
-      const feedbackSection = prevFeedback
-        ? `\n\n## Retour qualité passe précédente\n${prevFeedback}\nCorrige impérativement ces points.`
+      const retourDePasse = consigneDePasse(input.improvementFeedback, prevFeedback);
+      const feedbackSection = retourDePasse
+        ? `\n\n## Retour qualité passe précédente\n${retourDePasse}\nCorrige impérativement ces points.${regleTitreActuel(input)}`
         : "";
 
       const userPrompt = `Génère une page FAQ Axion-IA pour la question : "${safeQuestion}"
@@ -197,9 +202,11 @@ ${kbContext}
 ${externalLinksCtx.markdownSection}${feedbackSection}
 ${glossaryContext ? `\n${glossaryContext}` : ""}
 ${consigneAngle(input.jobId)}
-${sectionChiffresVerifies()}
+${sectionChiffresVerifies()}${blocFichesGuide(input)}
 ## Avis d'expert
 "expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
+${consigneContenuUtile("questions")}
+
 ## Output attendu (JSON)
 { title, metaTitle, metaDescription, slug, directAnswer, answerHtml, relatedFaq:[{q,a}×3-5], tags, keyTakeaway, expertTake }`;
 
@@ -214,7 +221,10 @@ ${sectionChiffresVerifies()}
           contentType: "qa_derived",
           role: "text",
           blogClaudeRole: "court",
-          systemPrompt: SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
+          systemPrompt: avecConsigneContenuUtile(
+            SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
+            "questions",
+          ),
           userPrompt,
           maxTokens: maxTokensChemin("qa_derived", 2048, 5_200),
           temperature: iteration === 0 ? 0.65 : 0.5,
@@ -245,10 +255,14 @@ ${sectionChiffresVerifies()}
       // Gate metaTitle LENIENT — si un mot-clé principal existe, le metaTitle
       // ne doit pas être vide et doit contenir le mot-clé (sinon snippet SERP
       // faible). Borné par MAX_QUALITY_ITERATIONS + BUDGET_CAP_USD (pas de boucle infinie).
-      if (input.primaryKeyword) {
+      {
         const mt = (parsed.metaTitle ?? "").trim();
-        if (mt.length < 15 || !mt.toLowerCase().includes(input.primaryKeyword.toLowerCase())) {
-          prevFeedback = `Le metaTitle "${mt || "(vide)"}" doit contenir le mot-clé "${input.primaryKeyword}" (40-49 caractères, sans « Axion-IA », mot-clé au début).`;
+        const mtSansMotCle = input.primaryKeyword
+          ? mt.length < 15 || !mt.toLowerCase().includes(input.primaryKeyword.toLowerCase())
+          : false;
+        const defautsTitres = decrireDefautsTitres(parsed, { motCle: input.primaryKeyword });
+        if (mtSansMotCle || defautsTitres.length > 0) {
+          prevFeedback = `Titres à corriger, sans rien couper (phrases entières) : metaTitle "${mt || "(vide)"}"${input.primaryKeyword ? ` doit contenir le mot-clé "${input.primaryKeyword}"` : ""} ; ${defautsTitres.join(" ; ") || "aucun autre défaut"}.`;
           if (accumulatedCostUsd >= BUDGET_CAP_USD) break;
           continue;
         }

@@ -13,6 +13,8 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 
+import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commission";
+import { signalerErreurReseau } from "./signaler";
 import { tableAbsente } from "./reservation-presentation";
 import { paiementIntegralLe } from "./paiement-integral";
 import { facturesClientDesLignes } from "./prime-challenge";
@@ -87,6 +89,7 @@ export async function lireEspaceCommissions(
     presentations.length > BORNE_PRESENTATIONS || commissions.length > BORNE_COMMISSIONS;
   const mesPresentations = presentations.slice(0, BORNE_PRESENTATIONS);
   const mesCommissions = commissions.slice(0, BORNE_COMMISSIONS);
+  const propres = new Set(mesPresentations.map((p) => p.id));
 
   // Pas de colonne apporteur ici : on lit par `presentationId` parmi les présentations ci-dessus.
   let reservations: Array<{
@@ -135,8 +138,43 @@ export async function lireEspaceCommissions(
     apporteurId,
   );
 
-  return assemblerEspaceCommissions({
+  // Appel d'origine en examen ou non retenu : le virement à venir ne compte pas ces lignes (jamais dit pourquoi).
+  // Même lecture, même traitement de la panne que `examen-commission.ts` : table ou colonne absente = rien en examen,
+  // toute autre panne est relancée. Aucune requête sans présentation sur les lignes lues.
+  const idsPresentations = [
+    ...new Set(mesCommissions.flatMap((c) => (c.presentationId ? [c.presentationId] : []))),
+  ];
+  // Même lecture que l'argent, étendue à l'affichage : aucune requête de plus. Une lecture en erreur ne casse pas la
+  // page : elle s'affiche comme sans examen, et l'erreur est signalée.
+  // Mais jamais un montant faux : sans lecture de l'examen, aucun « virement à venir » n'est affiché (il pourrait
+  // compter une ligne qui attend).
+  let examen: EtatExamenDetail | null = null;
+  let lectureExamenEnPanne = false;
+  try {
+    examen = await detailExamenPresentations(prisma, idsPresentations);
+  } catch (err) {
+    lectureExamenEnPanne = true;
+    signalerErreurReseau("espace commissions : lecture de l'examen impossible", err);
+  }
+  const presentationsSuspendues = new Set([
+    ...(examen?.enExamen ?? []),
+    ...(examen?.nonRetenues ?? []),
+  ]);
+
+  const vue = assemblerEspaceCommissions({
     apporteurId,
+    presentationsSuspendues,
+    // Seules les présentations de CET apporteur : la présentation d'un filleul n'y figure jamais (cf. assemblage).
+    ...(examen
+      ? {
+          examen: {
+            enCours: new Set([...examen.enExamen].filter((id) => propres.has(id))),
+            termines: new Set([...examen.maintenues].filter((id) => propres.has(id))),
+            // Jour d'ouverture : la date promise se calcule dans l'assemblage (`echeanceExamen`), avec l'autofacture.
+            ouvertures: new Map([...examen.ouvertLe].filter(([id]) => propres.has(id))),
+          },
+        }
+      : {}),
     regimeTva: dossier.regimeTva,
     regimes,
     paiementsIntegraux,
@@ -149,6 +187,7 @@ export async function lireEspaceCommissions(
     })),
     tronque,
   });
+  return lectureExamenEnPanne ? { ...vue, virements: [] } : vue;
 }
 
 /**

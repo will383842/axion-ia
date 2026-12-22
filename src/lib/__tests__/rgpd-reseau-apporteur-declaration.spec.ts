@@ -10,6 +10,9 @@ vi.mock("@/lib/prisma", () => ({
     // SIRET de l'établissement (2026-10-08) : aucun dans ces scénarios.
     apporteurReseauSiret: { findUnique: async () => null },
     apporteurReseau: { findUnique: (...a: unknown[]) => appFindUnique(...a) },
+    apporteurBlocageDeclaration: { findMany: async () => [] },
+    teamMemberDemandeAppel: { findMany: async () => [] },
+    apporteurIndisponibilite: { findMany: async () => [] },
     apporteurChangementEmail: {
       findMany: async () => [],
       findFirst: async () => null,
@@ -20,6 +23,7 @@ vi.mock("@/lib/prisma", () => ({
     pieceApporteur: { findMany: vi.fn().mockResolvedValue([]) },
   },
 }));
+vi.mock("@/lib/chiffrer-parole", () => ({ dechiffrerParoleOuNull: (v: string | null) => v }));
 vi.mock("@/lib/pii-crypto", () => ({
   decryptPii: (v: string | null) => (v ? v.replace(/^enc:/, "") : null),
 }));

@@ -49,7 +49,7 @@ export const MEXIMIEUX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Meximieux et plaine de l'Ain ?",
-      a: "Oui. Nous intervenons à Meximieux et dans toute la plaine de l'Ain (Miribel, Ambérieu, Pérouges), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Meximieux et dans toute la plaine de l'Ain (Miribel, Ambérieu, Pérouges), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires et industrielles ?",
@@ -65,7 +65,7 @@ export const MEXIMIEUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Meximieux ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

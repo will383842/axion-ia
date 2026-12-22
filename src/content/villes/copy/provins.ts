@@ -49,7 +49,7 @@ export const PROVINS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Provins et dans l'est Seine-et-Marne ?",
-      a: "Oui, Axion-IA.com intervient a Provins et dans tout l'est de la Seine-et-Marne. Nous intervenons sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Provins et dans tout l'est de la Seine-et-Marne. Nous intervenons dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme UNESCO et des spectacles medievaux ?",

@@ -44,6 +44,7 @@ import {
   urlDuFormulaire,
   reservationDirecteActive,
   CHAMPS,
+  PORTES,
   CHAMP_LOCALE,
   CHAMP_LEURRE,
   CHAMP_DEPUIS,
@@ -67,6 +68,7 @@ import {
 } from "@/server/calendly/choix-rendez-vous";
 import { formatsProposes } from "@/server/calendly/types-reservables";
 import { enregistrerArrivee } from "@/server/calendly/arrivee-ecriture";
+import { enregistrerDemande } from "@/server/calendly/demande-ecriture";
 import { enregistrerPageOrigine } from "@/server/calendly/page-origine-ecriture";
 
 /**
@@ -135,7 +137,10 @@ function saisieBrute(fd: FormData): Valeurs {
   const out: Record<string, string> = {};
   for (const [cle, v] of fd.entries()) {
     if (cle === CHAMP_LEURRE) continue;
-    if (typeof v === "string") out[cle] = v;
+    if (typeof v !== "string") continue;
+    // La porte est une liste fermée : une valeur forgée n'entre jamais dans le cookie de reprise.
+    if (cle === CHAMPS.porte && !PORTES.some((p) => p === v.trim())) continue;
+    out[cle] = v;
   }
   return out;
 }
@@ -346,6 +351,14 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
     await enregistrerArrivee({
       eventUri: r.eventUri,
       arrivee: readArriveeCookie(jar.get(UTM_COOKIE_NAME)?.value),
+    });
+    // Ce que le visiteur a écrit (entreprise, « un mot », porte) : chiffré, jamais bloquant, silencieux
+    // si la table n'est pas encore migrée. Rien n'est écrit quand l'ancien formulaire n'envoie rien.
+    await enregistrerDemande({
+      eventUri: r.eventUri,
+      entreprise: validation.demande.entreprise,
+      unMot: validation.demande.unMot,
+      porte: validation.demande.porte,
     });
     if (!r.numeroTransmis) {
       // 🔴 LE CHAMP OBLIGATOIRE N'A SERVI À RIEN, ET C'EST LE GENRE DE PANNE

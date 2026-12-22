@@ -30,8 +30,8 @@ export const MURS_ERIGNE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Mûrs-Erigné : diagnostic adapté aux professions libérales, PME tertiaires et commerçants du sud angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA à Mûrs-Erigné : diagnostic adapté aux professions libérales, PME tertiaires et commerçants du sud angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA à Mûrs-Erigné : diagnostic adapté aux professions libérales, PME tertiaires et commerçants du sud angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Mûrs-Erigné : diagnostic adapté aux professions libérales, PME tertiaires et commerçants du sud angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Mûrs-Erigné : formations pour cabinets, commerces et PME services. Ateliers pratiques adaptés aux professionnels du sud angevin.",
@@ -65,7 +65,7 @@ export const MURS_ERIGNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Mûrs-Erigné ?",
-      a: "Nos consultants seniors se déplacent dans vos locaux à Mûrs-Erigné. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés.",
+      a: "Nos spécialistes se déplacent dans vos locaux à Mûrs-Erigné. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés.",
     },
   ],
 };

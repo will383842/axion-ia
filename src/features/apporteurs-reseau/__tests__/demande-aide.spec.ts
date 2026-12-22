@@ -122,6 +122,15 @@ describe("la saisie est validée", () => {
     expect(h.enqueueEmail).not.toHaveBeenCalled();
   });
 
+  it.each(["", "   ", "\n\t \n"])(
+    "IMP-16 : question vide %j refusée, rien n'est envoyé",
+    async (vide) => {
+      const r = await demande({ sujet: "dossier", message: vide });
+      expect(r).toMatchObject({ ok: false, champ: "message", message: TEXTES_AIDE.messageCourt });
+      expect(h.enqueueEmail).not.toHaveBeenCalled();
+    },
+  );
+
   it("message trop long : refusé", async () => {
     const r = await demande({ sujet: "dossier", message: "a".repeat(2001) });
     expect(r).toMatchObject({ ok: false, champ: "message", message: TEXTES_AIDE.messageLong });

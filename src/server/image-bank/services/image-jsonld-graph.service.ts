@@ -2,7 +2,7 @@
  * image-jsonld-graph.service.ts — GAP-12 perfection 2026
  *
  * Construit le JSON-LD `@graph` chained sur chaque page image-bank :
- *   - Organization (Axion-IA)
+ *   - Organization (Axion-IA.com)
  *   - WebSite (search action)
  *   - WebPage (mainEntity = image)
  *   - BreadcrumbList
@@ -21,10 +21,11 @@ import { versionedImageUrl } from "../utils/paths";
 import { cleanImageTitle } from "../utils/title";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { BRAND } from "@/lib/brand";
-import { ORGANIZATION_SAME_AS } from "@/lib/seo";
+import { BRAND_LOGO, ORGANIZATION_SAME_AS } from "@/lib/seo";
 import { DESCRIPTION_ENTITE_EN, DESCRIPTION_ENTITE_FR } from "@/content/journee-ia-commun";
 
-const SITE_NAME = "Axion-IA";
+// Même nom que `buildOrganizationJsonLd` (seo.ts) : un @id = un seul nom.
+const SITE_NAME = `${BRAND.name}.com`;
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
 const ORG_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
@@ -84,12 +85,11 @@ function buildOrganization(args: { wikidataQid?: string; inLanguage: string }): 
     url: SITE_URL,
     logo: {
       "@type": "ImageObject",
-      // Logo carré officiel 512×512 (audit Knowledge Panel 2026-07-06).
-      // Avant : `/logo.png` = 404 (aucun fichier à la racine). Corrigé vers le
-      // vrai asset `public/logo-axion-ia.png`.
-      url: `${SITE_URL}/logo-axion-ia.png`,
-      width: 512,
-      height: 512,
+      // Logo rectangle officiel, version claire avec marges (décision de Will, 17/12/2026) :
+      // jamais le logo rond `logo-axion-ia.png`. Même source que `#logo` (`seo.ts`).
+      url: BRAND_LOGO.url,
+      width: BRAND_LOGO.width,
+      height: BRAND_LOGO.height,
     },
     description: args.inLanguage === "fr-FR" ? DESCRIPTION_ENTITE_FR : DESCRIPTION_ENTITE_EN,
     sameAs,
@@ -338,6 +338,9 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
             pageUrl: url,
             organizationId: ORG_ID,
           }),
+          // Un @id = un seul sens : le nœud Organization du graphe porte le nom ;
+          // le créateur n'en est ici que la référence, comme sur la fiche.
+          creator: { "@id": ORG_ID },
         },
       };
     });
@@ -363,8 +366,8 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
   const pageDescription =
     args.pageDescription ??
     (args.locale === "fr"
-      ? `Banque d'images ${moduleLabel} d'Axion-IA — ${args.totalImages} images sous licence CC BY 4.0.`
-      : `${moduleLabel} image bank by Axion-IA — ${args.totalImages} CC BY 4.0 licensed images.`);
+      ? `Banque d'images ${moduleLabel} d'Axion-IA.com — ${args.totalImages} images sous licence CC BY 4.0.`
+      : `${moduleLabel} image bank by Axion-IA.com — ${args.totalImages} CC BY 4.0 licensed images.`);
 
   const sections = args.sections ?? [{ name: pageName, url: args.pageUrl, images: args.images }];
   const listes = sections.map((section, i) => {

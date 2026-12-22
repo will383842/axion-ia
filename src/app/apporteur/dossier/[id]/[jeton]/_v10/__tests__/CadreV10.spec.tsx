@@ -143,13 +143,73 @@ describe("CadreV10 : carte d'identité", () => {
 });
 
 describe("CadreV10 : téléphone", () => {
-  it("barre du bas : 14 px, mêmes entrées que l'actuelle (sans « Mon compte » en menu à 5 entrées)", () => {
+  it("barre du bas : 18 px, quatre cases (Accueil, Entreprises, Commissions, Plus), nowrap, lettres non resserrées", () => {
     const bas = barre(cadre());
-    expect((bas.match(/<a /g) ?? []).length).toBe(4);
-    expect(bas).toContain("0.875rem");
+    const cases = [...bas.matchAll(/<a [^>]*>[\s\S]*?<\/a>|<button[^>]*>[\s\S]*?<\/button>/g)];
+    const libelles = cases
+      .slice(0, 4)
+      .map((m) => />([^<>]+)<\/span><\/(?:a|button)>/.exec(m[0])?.[1]);
+    expect(libelles).toEqual(["Accueil", "Entreprises", "Commissions", "Plus"]);
+    expect(bas).toContain("text-[1.125rem]");
+    expect(bas).toContain("font-semibold");
+    expect(bas).toContain("whitespace-nowrap");
+    expect(bas).toContain("tracking-normal");
+    expect(bas).not.toMatch(/text-\[1[0-7]px\]|text-\[13px\]|condensed|tracking-\[-/i);
     expect(bas).toContain("env(safe-area-inset-bottom)");
-    expect(bas).toContain("Commissions");
-    expect(bas).not.toContain("Compte");
+    expect(bas).not.toContain("Argent");
+  });
+
+  it("zoom 200 % (écran de 195 px) : barre du bas en une colonne, en-tête qui peut passer à la ligne, aucun débordement prévu", () => {
+    const html = cadre();
+    const bas = barre(html);
+    // Une colonne et une hauteur libre sous 240 px ; les 18 px et le nowrap restent.
+    expect(bas).toContain("max-[239px]:grid-cols-1");
+    expect(bas).toContain("max-[239px]:h-auto");
+    expect(bas).toContain("max-[239px]:flex-row");
+    expect(bas).toContain("whitespace-nowrap");
+    expect(bas).toContain("text-[1.125rem]");
+    // L'en-tête : unités en pixels (un texte agrandi ne double plus les cases), titre à 18 px.
+    const entete = /<header[\s\S]*?<\/header>/.exec(html)?.[0] ?? "";
+    expect(entete).toContain("h-[56px]");
+    expect(entete).toContain("px-[16px]");
+    expect(entete).not.toMatch(/\bh-14\b|\bsize-12\b|\bpx-4\b/);
+    expect(entete).toContain("text-[18px]");
+    // Le contenu laisse la place de la barre empilée.
+    expect(html).toContain("max-[239px]:pb-[calc(15rem+env(safe-area-inset-bottom))]");
+  });
+
+  it("« Plus » : une feuille native (dialog) qui porte les autres rubriques et la déconnexion", () => {
+    const bas = barre(cadre());
+    expect(bas).toContain("<dialog");
+    expect(bas).toContain('aria-haspopup="dialog"');
+    for (const adresse of ["/ma-page", "/supports", "/documents"])
+      expect(bas).toContain(`href="${BASE}${adresse}"`);
+    expect(bas).toContain("Mon compte");
+    expect(cadre()).toMatch(/<dialog[\s\S]*Se déconnecter \?[\s\S]*<\/dialog>/);
+  });
+
+  it("Mes supports n'est plus dans la barre (18 px : 4 cases) : un seul lien, dans la feuille « Plus »", () => {
+    const bas = barre(cadre());
+    expect(bas).not.toContain("Journée");
+    expect((bas.match(new RegExp(`href="${BASE}/supports"`, "g")) ?? []).length).toBe(1);
+  });
+
+  it("« Plus » est actif quand la page est hors barre ; « Commissions » quand c'est « factures »", () => {
+    expect(barre(cadre("documents"))).toMatch(/aria-current="page"[^>]*>[\s\S]*?Plus/);
+    expect(barre(cadre("factures"))).toMatch(/aria-current="page"[^>]*>[\s\S]*?Commissions/);
+  });
+
+  it("sur Mes supports, « Plus » est la seule case allumée", () => {
+    const bas = barre(cadre("supports"));
+    expect((bas.match(/aria-current="page"[^>]*>[\s\S]*?Plus/g) ?? []).length).toBeGreaterThan(0);
+    expect(bas).not.toMatch(/aria-current="page"[^>]*>[\s\S]*?Accueil/);
+  });
+
+  it("console : « Plus » est un <details> natif, sans bouton, sans déconnexion ni formulaire", () => {
+    const bas = barre(cadre("accueil", console_));
+    expect(bas).toContain("<details");
+    expect(bas).not.toContain("<dialog");
+    expect(bas).not.toMatch(/<button|<form|Se déconnecter/);
   });
 
   it("en-tête : initiales vers Mon compte, « Aide » seulement si l'onglet aide existe", () => {
@@ -163,7 +223,7 @@ describe("CadreV10 : téléphone", () => {
     expect(ancien).toContain(">Aide<");
   });
 
-  it("menu non simplifié : les pages hors barre du bas restent atteignables au pied de page", () => {
+  it("menu non simplifié : les pages hors barre du bas restent atteignables, dans « Plus »", () => {
     h.fiches = false;
     const html = cadre();
     for (const adresse of ["/factures", "/ma-page", "/aide"])

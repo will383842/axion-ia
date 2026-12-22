@@ -49,7 +49,7 @@ export const CORMELLES_LE_ROYAL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Cormelles-le-Royal et sud agglo Caen ?",
-      a: "Oui, Axion-IA.com intervient à Cormelles-le-Royal et toute l'agglomération caennaise sud (Ifs, Fleury-sur-Orne, Bretteville-sur-Laize). Consultants sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Cormelles-le-Royal et toute l'agglomération caennaise sud (Ifs, Fleury-sur-Orne, Bretteville-sur-Laize). Consultants dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires et prestataires informatiques ?",
@@ -65,7 +65,7 @@ export const CORMELLES_LE_ROYAL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Cormelles-le-Royal ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement direct sur site (bureau, commerce, cabinet). Périphérique Caen sud immédiat.",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement direct sur site (bureau, commerce, cabinet). Périphérique Caen sud immédiat.",
     },
   ],
 };

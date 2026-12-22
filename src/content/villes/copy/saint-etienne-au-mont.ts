@@ -49,7 +49,7 @@ export const SAINT_ETIENNE_AU_MONT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Saint-Etienne-au-Mont et dans l'agglo de Boulogne ?",
-      a: "Oui, Axion-IA.com intervient a Saint-Etienne-au-Mont et dans toute l'agglomeration boulonnaise (Boulogne-sur-Mer, Outreau, Le Portel, Wimille). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Saint-Etienne-au-Mont et dans toute l'agglomeration boulonnaise (Boulogne-sur-Mer, Outreau, Le Portel, Wimille). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA a Saint-Etienne-au-Mont ?",

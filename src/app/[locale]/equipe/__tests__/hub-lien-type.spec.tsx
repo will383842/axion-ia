@@ -4,6 +4,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ hubs: [] as unknown[] }));
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
 vi.mock("@/lib/equipe/hubs-type-lecture", () => ({ lireHubsIndexables: async () => h.hubs }));
 vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
 vi.mock("@/i18n/navigation", () => ({

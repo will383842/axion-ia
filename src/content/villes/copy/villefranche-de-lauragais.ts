@@ -49,7 +49,7 @@ export const VILLEFRANCHE_DE_LAURAGAIS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Villefranche-de-Lauragais ?",
-      a: "Oui, Axion-IA.com intervient à Villefranche-de-Lauragais et dans tout le Lauragais (Renneville, Gardouch, Saint-Rome, Nailloux, Castelnaudary, Revel). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Villefranche-de-Lauragais et dans tout le Lauragais (Renneville, Gardouch, Saint-Rome, Nailloux, Castelnaudary, Revel). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Villefranche-de-Lauragais ?",
@@ -69,7 +69,7 @@ export const VILLEFRANCHE_DE_LAURAGAIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Villefranche-de-Lauragais ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Demi-journée découverte ou journée atelier pratique selon le besoin.",
+      a: "Nous intervenons partout en France, dans vos locaux. Demi-journée découverte ou journée atelier pratique selon le besoin.",
     },
   ],
 };

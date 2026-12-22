@@ -49,11 +49,11 @@ export const PETITE_ROSSELLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Petite-Rosselle et dans l'agglo de Forbach ?",
-      a: "Oui, Axion-IA.com intervient à Petite-Rosselle et dans toute l'agglomération de Forbach (Stiring-Wendel, Behren-lès-Forbach, Schoeneck, Cocheren). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Petite-Rosselle et dans toute l'agglomération de Forbach (Stiring-Wendel, Behren-lès-Forbach, Schoeneck, Cocheren). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Petite-Rosselle  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Petite-Rosselle souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Petite-Rosselle souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les PME industrielles à Petite-Rosselle ?",
@@ -65,7 +65,7 @@ export const PETITE_ROSSELLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Petite-Rosselle ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

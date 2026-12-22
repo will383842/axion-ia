@@ -65,7 +65,7 @@ export const PERTUIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Pertuis ?",
-      a: "Nous intervenons partout en France, sur place ou à distance, dans vos locaux ou exploitations.",
+      a: "Nous intervenons partout en France, dans vos locaux ou exploitations.",
     },
   ],
 };

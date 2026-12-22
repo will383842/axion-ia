@@ -13,6 +13,7 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { AUTOMATISATIONS, getAutomatisationByLocaleSlug } from "@/content/automatisations";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { buildProductMetadata, buildServiceJsonLd, buildFaqJsonLd, SITE_URL } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -37,6 +38,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
+  if (await pageNouvelle("mise-en-place-fonction", locale)) {
+    const { metaFonction2027 } = await import("../../_v2027/meta-2027");
+    return avecApercu("mise-en-place-fonction", await metaFonction2027(slug));
+  }
   if (!hasLocale(routing.locales, locale)) return {};
   const cat = getAutomatisationByLocaleSlug(slug);
   if (!cat) return {};
@@ -52,6 +57,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function AutomatisationCategoryPage({ params }: Props) {
   const { locale, slug } = await params;
+  if (await pageNouvelle("mise-en-place-fonction", locale)) {
+    setRequestLocale(locale);
+    const { CorpsFonctionImp2027 } = await import("./_v2027/Corps");
+    return <CorpsFonctionImp2027 slug={slug} />;
+  }
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const loc = locale as Locale;
@@ -122,7 +132,7 @@ export default async function AutomatisationCategoryPage({ params }: Props) {
           id: `q-${slug}-delai`,
           question: "Combien de temps pour implémenter l'IA dans cette fonction ?",
           answer:
-            "De 2 semaines (automatisation simple via no-code) à 8 semaines (agent sur mesure intégré dans votre SI). Devis ferme à partir de 24-48 h selon la complexité du projet.",
+            "De quelques jours pour une automatisation simple à plusieurs mois pour une intégration complexe ; délai précisé au devis. Devis écrit, délai précisé au devis.",
         },
         {
           id: `q-${slug}-prerequis`,
@@ -142,7 +152,7 @@ export default async function AutomatisationCategoryPage({ params }: Props) {
           id: `q-${slug}-delay`,
           question: "How long to implement AI in this function?",
           answer:
-            "From 2 weeks (simple no-code automation) to 8 weeks (custom agent integrated into your IT systems). The first measurable result is visible from week 1 for quick-wins. Firm quote from 24-48 h depending on project complexity.",
+            "From a few days for a simple automation to several months for a complex integration; timeline set out in the quote. The first measurable result is visible from week 1 for quick-wins. Written quote, timeline set out in the quote.",
         },
         {
           id: `q-${slug}-prerequisites`,
@@ -236,8 +246,8 @@ export default async function AutomatisationCategoryPage({ params }: Props) {
         titleTail={isFr ? "" : " It's yours."}
         description={
           isFr
-            ? "Devis ferme avant de démarrer. Livraison entre 2 et 6 semaines selon la complexité. Formation incluse. Pas de maintenance mensuelle imposée."
-            : "Firm quote before kick-off. Delivery in 2 to 6 weeks depending on complexity. Training included. No imposed monthly maintenance."
+            ? "Devis écrit avant de démarrer. Délai précisé au devis. Formation incluse. Pas de maintenance mensuelle imposée."
+            : "Written quote before kick-off. Delivery in 2 to 6 weeks depending on complexity. Training included. No imposed monthly maintenance."
         }
         cta={
           <Cta href="/contact" size="lg">

@@ -230,7 +230,7 @@ export const ORANGE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Orange ?",
-      a: "Oui, Axion-IA.com intervient à Orange et dans tout le Haut-Vaucluse (Caderousse, Sérignan-du-Comtat, Piolenc, Courthézon). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Orange et dans tout le Haut-Vaucluse (Caderousse, Sérignan-du-Comtat, Piolenc, Courthézon). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Orange ?",

@@ -65,7 +65,7 @@ export const LOCHES_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Loches ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

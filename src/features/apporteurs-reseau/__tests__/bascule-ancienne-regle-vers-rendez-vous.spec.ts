@@ -119,6 +119,11 @@ function ok(row: Ligne, where: Ligne): boolean {
 const macrotache = () => new Promise((r) => setTimeout(r, 0));
 
 vi.mock("../file-attente", () => ({ passerFileAttente: vi.fn(async () => undefined) }));
+// L'examen de l'appel d'origine a ses propres tests (Postgres réel) : ici les tables de l'examen sont « absentes ».
+vi.mock("../examen-commission", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../examen-commission")>()),
+  examenDisponible: vi.fn(async () => false),
+}));
 vi.mock("@/lib/prisma", () => {
   const fake: Ligne = {
     presentationEntreprise: {
@@ -251,6 +256,8 @@ vi.mock("@/lib/prisma", () => {
     },
     devis: { findMany: vi.fn(async () => db.devis) },
     client: { findMany: vi.fn(async () => []) },
+    // Étape « pages-provisoires-masquees » du passage : aucune page provisoire dans cette base en mémoire.
+    teamMember: { findMany: vi.fn(async () => []) },
     $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) => {
       const avant = {
         pres: db.pres.map((x) => ({ ...x })),

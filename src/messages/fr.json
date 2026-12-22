@@ -574,8 +574,8 @@
         "options": {
           "TPE": "Indépendant / TPE (1-9)",
           "PME": "PME (10-249)",
-          "ETI": "ETI (250-4999)",
-          "GRANDE_ENTREPRISE": "Grande entreprise (5000+)"
+          "ETI": "250 à 4 999 personnes",
+          "GRANDE_ENTREPRISE": "5 000 personnes et plus"
         }
       },
       "sector": {
@@ -741,7 +741,7 @@
       },
       "q3": {
         "question": "Puis-je réutiliser ces chiffres ?",
-        "answer": "Oui, sous licence Creative Commons CC BY 4.0, en citant « Observatoire Axion-IA 2026 — axion-ia.com »."
+        "answer": "Oui, sous licence Creative Commons CC BY 4.0, en citant « Observatoire Axion-IA.com 2026 — axion-ia.com »."
       },
       "q4": {
         "question": "Quelle est la couverture de l'étude ?",

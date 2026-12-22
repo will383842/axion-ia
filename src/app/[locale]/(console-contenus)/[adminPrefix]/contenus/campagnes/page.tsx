@@ -1,0 +1,137 @@
+// Campagnes (lot L4 de F156) : trois groupes de cartes. Le cadre (menu + garde) vient du layout.
+// « + Nouvelle campagne » ouvre le panneau `#nouvelle` de cette page (F159) : formulaire simple, puis
+// récapitulatif calculé par le serveur. L'assistant complet reste accessible depuis le récapitulatif.
+import { auth } from "@/auth";
+import { Cadre } from "@/features/console-contenus/contrat-serveur";
+import { Cartes, type Campagne } from "@/features/console-contenus/campagnes/Cartes";
+import { Nouvelle, type ValeursFormulaire } from "@/features/console-contenus/campagnes/Nouvelle";
+import { Recap } from "@/features/console-contenus/campagnes/Recap";
+import {
+  lireContexteNouvelle,
+  regionsAvecVilles,
+} from "@/features/console-contenus/campagnes/lire-nouvelle";
+import {
+  assainirChamps,
+  champsDepuisPaires,
+  debutParDefaut,
+  lireEntrees,
+  planifierNouvelle,
+} from "@/features/console-contenus/campagnes/nouvelle-pure";
+import { aujourdhuiParis } from "@/features/console-contenus/dates-paris";
+import { lienConsole } from "@/features/console-contenus/liens";
+import { peutEcrire } from "@/server/auth/habilitations";
+import { listCampaigns } from "@/server/actions/content-gen/coverage";
+
+export const dynamic = "force-dynamic";
+
+// Pas de repli silencieux : une panne de lecture remonte à `error.tsx`.
+async function lireCampagnes(): Promise<Campagne[]> {
+  const [actives, finies] = await Promise.all([
+    listCampaigns({ view: "active", pageSize: 200 }),
+    listCampaigns({ view: "terminated", pageSize: 200 }),
+  ]);
+  return [...actives.rows, ...finies.rows];
+}
+
+type Requete = Record<string, string | string[] | undefined>;
+
+/** Lit les 5 champs de l'URL ; le récapitulatif n'est calculé que si le formulaire a été envoyé. */
+async function preparerNouvelle(requete: Requete, maintenant: Date) {
+  const champs = champsDepuisPaires(
+    Object.entries(requete).flatMap(([k, v]) =>
+      (Array.isArray(v) ? v : [v]).map((x) => [k, x] as const),
+    ),
+  );
+  const envoye = requete["recap"] !== undefined;
+  // Préremplissage : valeurs de l'URL revalidées par liste blanche (jamais recopiées brutes).
+  const sures = assainirChamps(champs);
+  const valeurs: ValeursFormulaire = {
+    theme: sures.theme ?? "",
+    familles: sures.famille ?? [],
+    region: sures.region ?? "",
+    nombre: sures.nombre ?? "",
+    rythme: sures.rythme ?? "",
+    debut: sures.debut || debutParDefaut(maintenant),
+  };
+  if (!envoye) return { valeurs, erreurs: [] as string[], entrees: null, plan: null };
+  const lecture = lireEntrees(champs, maintenant);
+  if (!lecture.ok) return { valeurs, erreurs: [...lecture.erreurs], entrees: null, plan: null };
+  const plan = planifierNouvelle(lecture.entrees, await lireContexteNouvelle(maintenant));
+  return { valeurs, erreurs: [] as string[], entrees: lecture.entrees, plan };
+}
+
+export default async function PageCampagnes({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ adminPrefix: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { adminPrefix } = await params;
+  const requete = (await searchParams) ?? {};
+  const premier = (v: string | string[] | undefined): string | undefined =>
+    Array.isArray(v) ? v[0] : v;
+  const erreur = premier(requete["erreur"])?.slice(0, 300);
+  const fait = premier(requete["fait"])?.slice(0, 300);
+  const ouvert = premier(requete["nouvelle"]) === "1";
+  const maintenant = new Date();
+  const session = (await auth()) as { user?: { role?: string | null } | null } | null;
+  const ecriture = peutEcrire(session?.user?.role ?? null);
+  const campagnes = await lireCampagnes();
+  const nouvelle = ouvert ? await preparerNouvelle(requete, maintenant) : null;
+  return (
+    <Cadre adminPrefix={adminPrefix} actif="campagnes">
+      <div className="cc-tete">
+        <h1>
+          Vos <em>campagnes</em>
+        </h1>
+        <a
+          className="cc-btn cc-btn-p"
+          href={`${lienConsole(adminPrefix, "campagnes", { nouvelle: 1 })}#nouvelle`}
+        >
+          + Nouvelle campagne
+        </a>
+      </div>
+      <p className="cc-date">
+        Une campagne = une série d&apos;articles sur un thème, écrits et publiés au fil des jours.
+      </p>
+      {fait ? (
+        <p role="status" className="cc-camp-ok">
+          <strong>Fait.</strong> {fait}
+        </p>
+      ) : null}
+      {erreur ? (
+        <p role="alert" className="cc-camp-erreur">
+          <strong>Action non faite.</strong> {erreur}
+        </p>
+      ) : null}
+      <div id="nouvelle">
+        {nouvelle ? (
+          <>
+            <Nouvelle
+              adminPrefix={adminPrefix}
+              valeurs={nouvelle.valeurs}
+              regions={regionsAvecVilles()}
+              erreurs={nouvelle.erreurs}
+              aujourdhui={aujourdhuiParis(maintenant)}
+            />
+            {nouvelle.entrees && nouvelle.plan ? (
+              <Recap
+                adminPrefix={adminPrefix}
+                entrees={nouvelle.entrees}
+                plan={nouvelle.plan}
+                ecriture={ecriture}
+              />
+            ) : null}
+          </>
+        ) : null}
+      </div>
+      <Cartes
+        campagnes={campagnes}
+        adminPrefix={adminPrefix}
+        ecriture={ecriture}
+        maintenant={maintenant}
+      />
+    </Cadre>
+  );
+}

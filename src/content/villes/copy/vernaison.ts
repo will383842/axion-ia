@@ -49,7 +49,7 @@ export const VERNAISON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vernaison et sud lyonnais ?",
-      a: "Oui, Axion-IA.com intervient à Vernaison et tout le sud lyonnais (Irigny limitrophe, Pierre-Bénite, Charly). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Vernaison et tout le sud lyonnais (Irigny limitrophe, Pierre-Bénite, Charly). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professions libérales ?",
@@ -65,7 +65,7 @@ export const VERNAISON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Vernaison ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Vernaison, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Vernaison, comme partout en France.",
     },
   ],
 };

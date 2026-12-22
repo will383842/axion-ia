@@ -1,0 +1,195 @@
+/*
+ * Confirmation v2027 : héros de la maquette 30-contact-recherche (maquette-confirmation.html, 19/12/2026) : centré, fond
+ * ivoire vers pêche, bande brique et mandarine en pied. Feuille STATIQUE, liée seulement quand la nouvelle version est
+ * rendue, chargée APRÈS contact-recherche.css. Règles sous `.p27`. Texte >= 16 px. Palette de la charte uniquement.
+ */
+.p27 .cr-hero {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 28px 0 clamp(60px, 4.5vw + 24px, 96px);
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg) 38%, var(--color-pep-peche) 100%);
+  box-shadow:
+    inset 0 -20px 0 var(--color-terracotta),
+    inset 0 -24px 0 var(--color-pep-mandarine);
+}
+.p27 .cr-hero .p27-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.p27 .cr-hero .p27-fil {
+  align-self: flex-start;
+  margin-bottom: var(--s-2);
+}
+.p27 .cr-hero .cr-conf {
+  justify-items: center;
+  max-width: none;
+  width: 100%;
+}
+.p27 .cr-hero .cr-coche {
+  width: 72px;
+  height: 72px;
+  margin: var(--s-4) 0;
+  box-shadow: 0 0 0 8px var(--color-terracotta-soft);
+}
+.p27 .cr-hero .cr-coche svg {
+  width: 38px;
+  height: 38px;
+}
+.p27 .cr-hero .p27-h--1 {
+  font-size: clamp(2.6rem, 1rem + 7.6vw, 5.75rem);
+  line-height: 1.05;
+  max-width: 12em;
+  margin-inline: auto;
+  text-wrap: balance;
+}
+.p27 .cr-hero .p27-acc {
+  position: relative;
+  display: inline-block;
+}
+.p27 .cr-hero .p27-acc::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.08em;
+  height: 0.2em;
+  background: no-repeat center / 100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C30 3 60 12 100 6S170 4 197 8' fill='none' stroke='%23ff5a1f' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+}
+.p27 .cr-hero .cr-appui {
+  margin: var(--s-4) auto 0;
+  max-width: 34ch;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  font-weight: 600;
+}
+.p27 .cr-hero .cr-frise {
+  margin: var(--s-6) auto 0;
+  max-width: 760px;
+}
+.p27 .cr-hero .cr-frise li {
+  position: relative;
+}
+.p27 .cr-hero .cr-frise li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  left: calc(50% + 32px);
+  width: calc(100% - 56px);
+  border-top: 3px dotted var(--color-sand-deep);
+}
+.p27 .cr-hero .cr-pic {
+  position: relative;
+  z-index: 1;
+  background: var(--color-paper);
+  border: 2px solid var(--color-sand-deep);
+}
+.p27 .cr-hero .cr-fait .cr-pic {
+  background: var(--color-terracotta);
+  border-color: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .cr-hero .cr-frise b {
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .cr-hero .cr-etat {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .cr-hero .cr-presse {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-6);
+}
+.p27 .cr-hero .cr-presse .p27-micro {
+  margin: 0;
+  max-width: 44ch;
+}
+@media (min-width: 768px) {
+  .p27 .cr-hero .cr-frise li:not(:last-child)::before {
+    top: 28px;
+    left: calc(50% + 38px);
+    width: calc(100% - 68px);
+  }
+  .p27 .cr-hero .cr-pic {
+    width: 56px;
+    height: 56px;
+  }
+  .p27 .cr-hero .cr-frise b {
+    font-size: 1.1875rem;
+  }
+}
+@media (max-width: 767px) {
+  .p27 .cr-hero .cr-etat {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .p27 .cr-hero .cr-presse {
+    width: 100%;
+  }
+  .p27 .cr-hero .cr-presse .p27-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Téléphone (maquettes du 19/12) : texte courant à 16 px, phrase d'appui à 16 px, micro-ligne du bouton hors écran (dans le HTML) */
+@media (max-width: 599px) {
+  .p27 {
+    --fs-body: 1rem;
+  }
+  .p27 .cr-hero {
+    padding-bottom: 36px;
+  }
+  .p27 section.p27-sec {
+    padding-block: 40px;
+  }
+  .p27 .cr-hero .cr-coche {
+    margin-block: var(--s-2);
+  }
+  .p27 .cr-hero .cr-appui {
+    font-size: 1rem;
+    max-width: none;
+    margin-top: var(--s-2);
+  }
+  .p27 .cr-hero .cr-frise {
+    margin-top: var(--s-2);
+  }
+  .p27 .cr-hero .cr-presse {
+    margin-top: var(--s-3);
+  }
+  .p27 .cr-hero .cr-presse .p27-micro {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+/* ───── Finition (22/12/2026) ───── */
+/* Le bouton portait deux flèches : celle du gabarit et celle que le socle ajoute à tout « p27-btn ». Une seule. */
+.p27 .cr-hero .cr-presse .p27-btn .cr-go {
+  display: none;
+}
+.p27 .cr-hero .p27-h--1 {
+  text-wrap: balance;
+}

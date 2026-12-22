@@ -49,7 +49,7 @@ export const CHAMPAGNE_SUR_SEINE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Champagne-sur-Seine ?",
-      a: "Oui, Axion-IA.com intervient à Champagne-sur-Seine et dans tout le sud Seine-et-Marne (Thomery, Avon, Fontainebleau, Moret-Loing-et-Orvanne). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Champagne-sur-Seine et dans tout le sud Seine-et-Marne (Thomery, Avon, Fontainebleau, Moret-Loing-et-Orvanne). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME industrielles de Champagne-sur-Seine ?",
@@ -65,7 +65,7 @@ export const CHAMPAGNE_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Champagne-sur-Seine ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes. Sessions en visio également possibles.",
+      a: "Nous intervenons partout en France. Intervention dans vos locaux, atelier pratique avec vos équipes. Sessions en visio également possibles.",
     },
   ],
 };

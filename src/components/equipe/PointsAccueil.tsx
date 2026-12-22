@@ -7,6 +7,7 @@
  */
 import { HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe";
 import type { Amas } from "./carte-donnees";
+import { MENTION_NOUVEL_ARRIVANT } from "@/lib/equipe/nouvel-arrivant";
 import { libelleRole } from "./libelle-role";
 
 /** Sous ce nombre de personnes, le prénom est écrit à côté de chaque point. */
@@ -128,10 +129,11 @@ export function PointsAccueil({
             ) : (
               a.personnes.map((f, i) => {
                 const d = decalages[i] ?? { x: 0, y: 0 };
-                const nom =
+                const base =
                   f.categorie === "apporteur"
                     ? `${f.nom}, ${libelleRole(f)}`
                     : `${f.nom}, ${libelleRole(f)}, ${a.lieux[f.slug] ?? a.libelle}`;
+                const nom = f.nouvelArrivant ? `${base}. ${MENTION_NOUVEL_ARRIVANT}` : base;
                 return (
                   <a
                     key={f.slug}
@@ -150,6 +152,15 @@ export function PointsAccueil({
                       className="bg-terracotta border-bg block rounded-full border-[3px] shadow-[0_0_0_1.5px_var(--color-mocha)]"
                       style={{ width: ROND, height: ROND }}
                     />
+                    {f.nouvelArrivant ? (
+                      // Point framboise avec anneau ivoire puis framboise : jamais la couleur seule.
+                      <span
+                        aria-hidden="true"
+                        data-nouvel-arrivant="true"
+                        className="absolute size-3 rounded-full bg-[var(--color-pep-framboise)] shadow-[0_0_0_2px_var(--color-bg),0_0_0_4px_var(--color-pep-framboise)]"
+                        style={{ top: CIBLE / 2 - ROND / 2 - 3, right: CIBLE / 2 - ROND / 2 - 3 }}
+                      />
+                    ) : null}
                   </a>
                 );
               })

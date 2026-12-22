@@ -19,6 +19,7 @@ import { KB_IMPLEMENTATIONS } from "@/server/content-gen/kb/implementations";
 import { KB_SITES_WEB_AUGMENTES } from "@/server/content-gen/kb/sites-web-augmentes";
 import { KB_VILLES_ALL } from "@/server/content-gen/kb/villes-facts";
 import type { KbFact } from "@/server/content-gen/kb/audits";
+import { DEBUT_SOURCE_AXION_RE } from "@/server/content-gen/shared/intitules-documents-internes";
 
 export type IngestSourceType = "kb_fact" | "faq" | "knowledge_entry" | "service_page";
 
@@ -40,6 +41,17 @@ const ALL_KB_FACTS: ReadonlyArray<KbFact> = [
   ...KB_VILLES_ALL,
 ];
 
+/** Source interne : document Axion-IA que le lecteur ne peut pas ouvrir (le nom ne doit pas sortir). */
+function sourceInterneAxion(source: string): boolean {
+  return DEBUT_SOURCE_AXION_RE.test(source);
+}
+
+/** Contexte transmis au modèle : le fait seul pour une source interne, la source nommée sinon. */
+function contexteDuFait(f: KbFact): string {
+  const base = `Fait sectoriel (${f.verticales.join("/")})`;
+  return sourceInterneAxion(f.source) ? base : `${base} — source : ${f.source}`;
+}
+
 /** Sources statiques (KbFacts) — pures, sans DB. Tokens prix résolus. */
 export function gatherKbFactSources(facts: ReadonlyArray<KbFact> = ALL_KB_FACTS): IngestSource[] {
   return facts.map((f) => ({
@@ -47,7 +59,7 @@ export function gatherKbFactSources(facts: ReadonlyArray<KbFact> = ALL_KB_FACTS)
     sourceRef: f.id,
     categorie: f.verticales[0] ?? "general",
     contenu: resolvePriceTokens(f.text, "fr"),
-    contexte: `Fait sectoriel (${f.verticales.join("/")}) — source : ${f.source}`,
+    contexte: contexteDuFait(f),
     confidentiality: "public" as KbConfidentiality,
   }));
 }

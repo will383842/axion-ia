@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { minutesOuvreesEntre } from "@/lib/heures-ouvrees";
 import {
   alerteSuiviSansSuite,
   choixSuiviValide,
@@ -17,7 +16,7 @@ import {
 
 // Mercredi 16 décembre 2026, 10 h 00 à Paris (UTC+1) = 09:00Z.
 const RECUE = new Date("2026-12-16T09:00:00Z");
-const FIN = new Date("2026-12-16T13:00:00Z"); // 14 h 00 Paris
+const FIN = new Date("2026-12-16T17:00:00Z"); // 18 h 00 Paris
 const min = (d: Date, m: number) => new Date(d.getTime() + m * 60_000);
 
 const base: ContexteAffectation = {
@@ -31,20 +30,23 @@ const base: ContexteAffectation = {
 };
 const evalue = (p: Partial<ContexteAffectation>) => evaluerAffectation({ ...base, ...p });
 
-describe("priorité de 4 heures ouvrées", () => {
-  it("4 h ouvrées exactement, en semaine", () => {
+describe("fin de priorité : l'heure limite de l'offre (18 h / 11 h)", () => {
+  it("reçue un jour ouvré de 9 h à 16 h : 18 h le même jour", () => {
     expect(finPriorite(RECUE)).toEqual(FIN);
-    expect(minutesOuvreesEntre(RECUE, FIN)).toBe(240);
   });
-  it("hors plage, le compteur attend l'ouverture ; le week-end ne compte pas", () => {
-    // Vendredi 18 déc. 18 h 00 Paris : 1 h reste le vendredi, 3 h le lundi → lundi 12 h 00 Paris.
-    expect(finPriorite(new Date("2026-12-18T17:00:00Z"))).toEqual(new Date("2026-12-21T11:00:00Z"));
-    // Samedi : première heure ouvrée = lundi 9 h → 13 h Paris.
-    expect(finPriorite(new Date("2026-12-19T10:00:00Z"))).toEqual(new Date("2026-12-21T12:00:00Z"));
+  it("reçue avant 9 h un jour ouvré : 11 h LE MÊME JOUR", () => {
+    // Mercredi 16 déc. 8 h Paris (07:00Z) → mercredi 16 déc. 11 h Paris (10:00Z).
+    expect(finPriorite(new Date("2026-12-16T07:00:00Z"))).toEqual(new Date("2026-12-16T10:00:00Z"));
+  });
+  it("hors plage ou week-end : 11 h le jour ouvré suivant", () => {
+    // Vendredi 18 déc. 18 h Paris → lundi 21 déc. 11 h Paris.
+    expect(finPriorite(new Date("2026-12-18T17:00:00Z"))).toEqual(new Date("2026-12-21T10:00:00Z"));
+    // Samedi → lundi 11 h Paris.
+    expect(finPriorite(new Date("2026-12-19T10:00:00Z"))).toEqual(new Date("2026-12-21T10:00:00Z"));
   });
   it("un jour férié ne compte pas (Noël 2026 : vendredi)", () => {
-    // Jeudi 24 déc. 18 h 00 Paris : 1 h le jeudi, puis lundi 28 déc. 9 h → 12 h Paris.
-    expect(finPriorite(new Date("2026-12-24T17:00:00Z"))).toEqual(new Date("2026-12-28T11:00:00Z"));
+    // Jeudi 24 déc. 18 h Paris → lundi 28 déc. 11 h Paris.
+    expect(finPriorite(new Date("2026-12-24T17:00:00Z"))).toEqual(new Date("2026-12-28T10:00:00Z"));
   });
 });
 
@@ -143,19 +145,19 @@ describe("premier geste", () => {
   });
   it("gardée reste gardée après la fin de la priorité", () => {
     expect(
-      evalue({ gestes: [pasJoint(239)], maintenant: min(RECUE, 24 * 60 * 3) }).affectation,
+      evalue({ gestes: [pasJoint(479)], maintenant: min(RECUE, 24 * 60 * 3) }).affectation,
     ).toBe("gardee");
   });
   it("geste à la minute exacte de la fin : compte ; une minute après : non", () => {
-    expect(evalue({ gestes: [joint(240)], maintenant: min(RECUE, 241) }).affectation).toBe(
+    expect(evalue({ gestes: [joint(480)], maintenant: min(RECUE, 481) }).affectation).toBe(
       "gardee",
     );
-    expect(evalue({ gestes: [joint(241)], maintenant: min(RECUE, 242) }).affectation).toBe(
+    expect(evalue({ gestes: [joint(481)], maintenant: min(RECUE, 482) }).affectation).toBe(
       "perdue",
     );
   });
   it("« prévu » ne garde pas : perdue à l'échéance", () => {
-    expect(evalue({ gestes: [prevu(10)], maintenant: min(RECUE, 241) })).toEqual({
+    expect(evalue({ gestes: [prevu(10)], maintenant: min(RECUE, 481) })).toEqual({
       affectation: "perdue",
       motif: "priorite_depassee_sans_geste",
     });

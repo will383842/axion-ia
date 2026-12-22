@@ -33,6 +33,7 @@ import { slugsCasNonConformes } from "@/server/content-gen/quality/controle-cas-
 import { SITE_URL } from "@/lib/seo";
 import { urlIllustrationArticle } from "@/lib/seo/illustration-article";
 import { escapeXml } from "@/lib/xml";
+import { estUrlPhotoUnsplash, photoAffichable } from "@/lib/images/photo-unsplash";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 3600;
@@ -43,10 +44,11 @@ interface Row {
   category: { slug: string } | null;
   featuredImage: string | null;
   featuredImageAltFr: string | null;
-  updatedAt: Date;
+  featuredImagePhotographerName: string | null;
+  featuredImagePhotographerUrl: string | null;
   publishedAt: Date | null;
   templateVariant: string | null;
-  translations: Array<{ slug: string; title: string }>;
+  translations: Array<{ slug: string; title: string; updatedAt: Date }>;
 }
 
 async function fetchArticles(): Promise<Row[]> {
@@ -60,10 +62,15 @@ async function fetchArticles(): Promise<Row[]> {
         category: { select: { slug: true } },
         featuredImage: true,
         featuredImageAltFr: true,
-        updatedAt: true,
+        featuredImagePhotographerName: true,
+        featuredImagePhotographerUrl: true,
         publishedAt: true,
         templateVariant: true,
-        translations: { where: { locale: "fr" }, select: { slug: true, title: true }, take: 1 },
+        translations: {
+          where: { locale: "fr" },
+          select: { slug: true, title: true, updatedAt: true },
+          take: 1,
+        },
       },
       orderBy: { publishedAt: "desc" },
       take: MAX_URLS,
@@ -115,9 +122,11 @@ const FENETRE_ACTUALITES_MS = 90 * 24 * 60 * 60 * 1000;
 
 interface LigneActualite {
   slug: string;
+  updatedAt: Date;
   article: {
     featuredImage: string | null;
-    updatedAt: Date;
+    featuredImagePhotographerName: string | null;
+    featuredImagePhotographerUrl: string | null;
     publishedAt: Date | null;
     category: { slug: string } | null;
   };
@@ -143,10 +152,12 @@ async function fetchActualites(): Promise<LigneActualite[]> {
       },
       select: {
         slug: true,
+        updatedAt: true,
         article: {
           select: {
             featuredImage: true,
-            updatedAt: true,
+            featuredImagePhotographerName: true,
+            featuredImagePhotographerUrl: true,
             publishedAt: true,
             category: { select: { slug: true } },
           },
@@ -158,6 +169,18 @@ async function fetchActualites(): Promise<LigneActualite[]> {
   } catch {
     return [];
   }
+}
+
+/**
+ * L'image d'en-tête est-elle sur la page ? Une photo Unsplash l'est seulement avec un crédit
+ * complet (`photoAffichable`) ; toute autre image (chemin local, autre hôte) ne change pas.
+ */
+function photoDeLaPage(
+  src: string | null,
+  credit: { nom: string | null; url: string | null },
+): boolean {
+  if (!src) return false;
+  return !estUrlPhotoUnsplash(src) || photoAffichable(src, credit);
 }
 
 function blocUrl(pageUrl: string, lastmod: string, imageUrl: string): string {
@@ -195,10 +218,14 @@ export async function GET(req?: Request): Promise<Response> {
     const pageUrl = `${SITE_URL}/fr/${segment}/${tr.slug}`;
     // Ancien article : sa photo. Nouvel article (sans photo) : l'illustration de sa rubrique,
     // la même que l'en-tête, l'og:image et le JSON-LD (une seule image par article, audit M1).
-    const imageUrl = a.featuredImage
-      ? absoluteImage(a.featuredImage)
+    // F122 : une photo Unsplash sans crédit complet n'est pas sur la page : on déclare l'illustration.
+    const imageUrl = photoDeLaPage(a.featuredImage, {
+      nom: a.featuredImagePhotographerName,
+      url: a.featuredImagePhotographerUrl,
+    })
+      ? absoluteImage(a.featuredImage as string)
       : absoluteImage(urlIllustrationArticle(a.category?.slug));
-    const lastmod = (a.updatedAt ?? a.publishedAt ?? new Date(0)).toISOString();
+    const lastmod = (tr.updatedAt ?? a.publishedAt ?? new Date(0)).toISOString();
 
     urlBlocks.push(blocUrl(pageUrl, lastmod, imageUrl));
   }
@@ -206,8 +233,13 @@ export async function GET(req?: Request): Promise<Response> {
   for (const t of actualites) {
     if (!t.slug || t.slug.includes("/")) continue;
     const a = t.article;
-    const imageUrl = absoluteImage(a.featuredImage ?? urlIllustrationArticle(a.category?.slug));
-    const lastmod = (a.updatedAt ?? a.publishedAt ?? new Date(0)).toISOString();
+    const imageUrl = photoDeLaPage(a.featuredImage, {
+      nom: a.featuredImagePhotographerName,
+      url: a.featuredImagePhotographerUrl,
+    })
+      ? absoluteImage(a.featuredImage as string)
+      : absoluteImage(urlIllustrationArticle(a.category?.slug));
+    const lastmod = (t.updatedAt ?? a.publishedAt ?? new Date(0)).toISOString();
     urlBlocks.push(blocUrl(`${SITE_URL}/fr/actualites/${t.slug}`, lastmod, imageUrl));
   }
 

@@ -18,6 +18,7 @@ import {
   type ApporteurMonde,
 } from "./outillage/campagne";
 
+const PREFIXE_E2E = "[e2e-16-espace-onglet-par-onglet]";
 test.describe.configure({ timeout: 300_000 });
 sauterSansBacASable();
 
@@ -64,7 +65,8 @@ const entreprise = "Dupont Conseil";
 const entrepriseLongue = "Société d'Exploitation des Établissements Martin et Fils";
 
 test.beforeAll(() => {
-  monde("purger-challenges");
+  // Cette spec ne crée aucun challenge : la purge de son préfixe est un filet (reste d'un run interrompu).
+  monde("purger-challenges", { prefixe: PREFIXE_E2E });
   ap = apporteurMonde("onglets");
   commissionDue(ap.id, entreprise);
 });
@@ -73,7 +75,9 @@ async function ouvrir(page: Page, chemin: string): Promise<void> {
   await refuserCookies(page);
   const r = await page.goto(ap.lien + chemin, { waitUntil: "domcontentloaded" });
   expect(r?.status(), chemin || "/").toBe(200);
-  await expect(page.locator("main, body").first()).toContainText("AXION", { timeout: 60_000 });
+  await expect(page.locator("main, body").first()).toContainText(/AXION|Axion-IA\.com/i, {
+    timeout: 60_000,
+  });
 }
 
 /** Largeur de défilement du document moins sa largeur visible : 0 = aucun défilement horizontal. */
@@ -101,7 +105,9 @@ test.describe("@apporteur parcours 16 — espace, téléphone", () => {
             "/stats",
             [/Mes statistiques/, /Entreprises déclarées\s*1/, /Entreprises validées\s*1/],
           ],
-          ["challenge", "/challenge", [/Challenge/, /Aucun challenge en cours/]],
+          // Les challenges d'AUTRES specs (08) peuvent être visibles en parallèle sur la même base : on ne
+          // vérifie plus l'état vide global, seulement que l'onglet s'affiche (ni erreur ni page vide).
+          ["challenge", "/challenge", [/Challenge/]],
           [
             "documents",
             "/documents",

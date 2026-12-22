@@ -102,6 +102,11 @@ import { notifyApresReponse } from "@/server/notifications/apres-reponse";
 import { destinataireAlertesClients } from "@/lib/destinataires-internes";
 import { alerteDemandeClientSubject } from "@/lib/email/templates/alerte-demande-client";
 import { sanitizeJobData } from "@/server/queue/lib/sanitize-job-data";
+// Apporteur actif : la page rattache la demande (le repli Axion-IA.com est testé dans contact-equipe.spec.ts).
+vi.mock("@/server/reviews/collaborateur-actif", () => ({
+  collaborateurSollicitable: async () => true,
+}));
+
 import { submitContactEquipeAction } from "../actions-equipe";
 
 const ETAT = { ok: false as const, error: "" };
@@ -171,7 +176,7 @@ describe("message écrit depuis la page d'un collaborateur : de bout en bout", (
     expect(lignes).toContain("Téléphone : +33639981234");
     expect(lignes).toContain("Ville du client : Lyon");
     expect(lignes).toContain("Collaborateur : Gaëlle Martin (gaelle-nantes)");
-    expect(lignes).toContain("apporteurId : app-1");
+    expect(lignes).toContain("Identifiant de l'apporteur : app-1");
     expect(lignes).toContain("Message :\nBonjour, une question complète.");
     expect(String(payload.consoleUrl)).toContain("apporteurs/app-1");
     expect(vi.mocked(notifyApresReponse).mock.calls[0]![0].payload).toMatchObject({
@@ -240,7 +245,9 @@ describe("message écrit depuis la page d'un collaborateur : de bout en bout", (
     const copie = h.enqueueEmail.mock.calls.find((c) => c[0] === "alerte-demande-client");
     expect(copie).toBeDefined();
     expect(copie![4].jobId).toBe("equipe-copie-interne-sub-1");
-    expect((copie![3].lignes as string[]).join("\n")).toContain("apporteurId : app-1");
+    expect((copie![3].lignes as string[]).join("\n")).toContain(
+      "Identifiant de l'apporteur : app-1",
+    );
     expect(vi.mocked(notifyApresReponse).mock.calls[0]![0].payload).toMatchObject({
       pageDe: "Gaëlle Martin · apporteur app-1",
       copieInterneMise: true,

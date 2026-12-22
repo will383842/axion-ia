@@ -49,7 +49,7 @@ export const BRETIGNOLLES_SUR_MER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bretignolles-sur-Mer ?",
-      a: "Oui, Axion-IA.com intervient à Bretignolles-sur-Mer et sur toute la côte de Lumière vendéenne (Saint-Gilles-Croix-de-Vie, Brem-sur-Mer, Saint-Hilaire-de-Riez). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bretignolles-sur-Mer et sur toute la côte de Lumière vendéenne (Saint-Gilles-Croix-de-Vie, Brem-sur-Mer, Saint-Hilaire-de-Riez). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Bretignolles-sur-Mer  : quel budget prévoir ?",

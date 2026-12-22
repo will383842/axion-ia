@@ -65,7 +65,7 @@ export const L_ARBRESLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à L'Arbresle ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à L'Arbresle, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à L'Arbresle, comme partout en France.",
     },
   ],
 };

@@ -50,13 +50,13 @@ export function arriveeDepuis(d: Date | null | undefined): ArriveeCollaborateur 
   };
 }
 
-/** « Collaboratrice d'Axion-IA.com » selon l'accord (neutre : les deux formes). */
+/** « Collaboratrice d'Axion-IA.com » selon l'accord (neutre : le masculin, comme le JSON-LD). */
 export function roleCollaborateur(accord: Accord): string {
   return accord === "f"
     ? "Collaboratrice d'Axion-IA.com"
     : accord === "m"
       ? "Collaborateur d'Axion-IA.com"
-      : "Collaboratrice ou collaborateur d'Axion-IA.com";
+      : "Collaborateur d'Axion-IA.com";
 }
 
 /** « Collaboratrice d'Axion-IA.com depuis décembre 2026 ». */

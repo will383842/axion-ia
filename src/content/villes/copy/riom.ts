@@ -49,7 +49,7 @@ export const RIOM_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Riom et nord Clermont ?",
-      a: "Oui, Axion-IA.com intervient à Riom et dans tout le nord de Clermont Métropole (Clermont, Volvic, Châtel-Guyon). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Riom et dans tout le nord de Clermont Métropole (Clermont, Volvic, Châtel-Guyon). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les acteurs tourisme patrimoine Renaissance ?",
@@ -65,7 +65,7 @@ export const RIOM_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Riom ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Riom, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Riom, comme partout en France.",
     },
   ],
 };

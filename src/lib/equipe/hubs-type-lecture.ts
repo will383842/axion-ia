@@ -69,7 +69,8 @@ export async function resoudreHubType(slug: string): Promise<HubResolu> {
       // G7 : pas de points ici (ce fichier reste lisible par le worker, sans `next/*`) : la carte du hub
       // vient de la source unique `lireCarteCollaborateurs`, branchée par la route (`avecCarteDuHub`).
       const membres = await listPublishedMembers();
-      const hub = composerHubType(type, membres);
+      const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
+      const hub = composerHubType(type, membres, [], logoPhoto);
       return hub.etat === "absent" ? null : { type: "hub", hub };
     }
     const anciennes = await lireAnciennesAdressesHub();
@@ -90,7 +91,8 @@ export async function lireHubsIndexables(): Promise<HubType[]> {
   try {
     if (!(await hubsParTypeAllume())) return [];
     const [types, membres] = await Promise.all([lireTypesCollaborateur(), listPublishedMembers()]);
-    return hubsIndexables(types, membres);
+    const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
+    return hubsIndexables(types, membres, logoPhoto);
   } catch {
     return [];
   }
@@ -107,7 +109,8 @@ export async function hubDuMembre(category: string): Promise<HubType | null> {
     const types = await lireTypesCollaborateur();
     const type = types.find((t) => t.slug === category);
     if (!type?.hubSlug) return null;
-    const hub = composerHubType(type, await listPublishedMembers());
+    const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
+    const hub = composerHubType(type, await listPublishedMembers(), [], logoPhoto);
     return hub.etat === "indexable" ? hub : null;
   } catch {
     return null;

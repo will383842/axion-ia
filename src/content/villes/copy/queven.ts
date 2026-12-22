@@ -49,7 +49,7 @@ export const QUEVEN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Quéven et dans l'agglomération de Lorient ?",
-      a: "Oui, Axion-IA.com intervient à Quéven et dans toute l'agglomération lorientaise (Lorient, Lanester, Hennebont, Ploemeur, Larmor-Plage, Guidel). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Quéven et dans toute l'agglomération lorientaise (Lorient, Lanester, Hennebont, Ploemeur, Larmor-Plage, Guidel). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME technologiques de Quéven ?",
@@ -57,7 +57,7 @@ export const QUEVEN_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Quéven  ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME quévenoises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME quévenoises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré.",
     },
     {
       q: "Quels services IA pour les artisans et professions libérales à Quéven ?",

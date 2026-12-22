@@ -285,9 +285,8 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
           "{prenom} fait partie de l'équipe d'Axion-IA.com et vous présente Axion-IA.com ; le devis est toujours établi par Axion-IA.com, que vous pouvez joindre directement.",
         paragraphes: [
           "{prenom} fait partie de l'équipe d'Axion-IA.com et vous présente Axion-IA.com. Vous n'avez rien à régler à {prenom} : le devis est toujours établi par Axion-IA.com.",
-          "En cas de doute, contactez Axion-IA.com directement : nous vous répondons.",
+          "En cas de doute, écrivez depuis cette page : votre message arrive aussi chez Axion-IA.com, qui vous répond.",
         ],
-        lien: { href: "/contact", libelle: "Contacter Axion-IA.com" },
       },
       {
         id: "devenir",
@@ -351,11 +350,6 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
     },
     chiffresAutorises: ["langues"],
     actions: [
-      {
-        libelle: "Réserver un Diagnostic IA avec Axion-IA.com",
-        href: "/appel",
-        variante: "primaire",
-      },
       { libelle: "Devenir collaborateur", href: "/devenir-commercial-ia", variante: "secondaire" },
     ],
     faq: [
@@ -373,14 +367,15 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
       },
       {
         id: "direct",
-        question: "Puis-je contacter Axion-IA.com sans passer par {prenom} ?",
+        question: "Axion-IA.com reçoit-il aussi mon message ?",
         answer:
-          "Oui, à tout moment : réservez un Diagnostic IA ou écrivez-nous directement, avec un interlocuteur unique.",
+          "Écrivez depuis cette page : votre message arrive aussi chez Axion-IA.com, qui vous répond avec un interlocuteur unique.",
       },
       {
         id: "doute",
         question: "Un doute sur un message reçu : que faire ?",
-        answer: "Contactez Axion-IA.com directement par la page contact : nous vous répondons.",
+        answer:
+          "Écrivez depuis cette page : votre message arrive aussi chez Axion-IA.com, qui vous répond.",
       },
     ],
   },

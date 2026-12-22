@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   dossier: { id: "x", prenom: "Marie", statut: "signe", restreint: undefined } as unknown,
   retirer: vi.fn(async (_id: string, _m: string) => ({ etat: "retiree" })),
   demandable: vi.fn(async () => true),
+  provisoire: false,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -37,6 +38,9 @@ vi.mock("@/features/apporteurs-reseau/page-equipe-lecture", () => ({
   lireVuePageEquipeV2: vi.fn(async () => ({ eligible: true, etat: h.etat })),
   pageEquipeDemandable: h.demandable,
 }));
+vi.mock("@/features/apporteurs-reseau/page-provisoire-espace", () => ({
+  pageProvisoireEnLigne: vi.fn(async () => h.provisoire),
+}));
 vi.mock("@/features/apporteurs-reseau/page-equipe-retrait", () => ({
   retirerPageEquipeDeLApporteur: h.retirer,
 }));
@@ -60,6 +64,7 @@ const params = Promise.resolve({ id: ID, jeton: "jeton-valide" });
 beforeEach(() => {
   vi.clearAllMocks();
   h.etat = "en_ligne";
+  h.provisoire = false;
   h.actif = true;
   h.dossier = { id: ID, prenom: "Marie", statut: "signe", restreint: undefined };
   h.retirer.mockResolvedValue({ etat: "retiree" });
@@ -88,6 +93,55 @@ describe("la page de confirmation", () => {
     expect(renderToStaticMarkup(await RetirerMaPage({ params }))).toContain(
       "Oui, retirer ma demande",
     );
+  });
+
+  it("page provisoire en ligne (aucune « Ma page » commencée) : le même geste est offert", async () => {
+    h.etat = "aucune";
+    h.provisoire = true;
+    const html = renderToStaticMarkup(await RetirerMaPage({ params }));
+    expect(html).toContain("<form");
+    expect(html).toContain("Oui, retirer ma page web");
+    expect(html).toContain(`href="/apporteur/dossier/${ID}/jeton-valide/ma-page"`);
+  });
+
+  it("page provisoire seule : ni photo effacée ni demandes reçues dans l'espace ; la vraie page garde son texte", async () => {
+    h.etat = "aucune";
+    h.provisoire = true;
+    const html = renderToStaticMarkup(await RetirerMaPage({ params }));
+    expect(html).toContain("Votre page sera retirée du site tout de suite");
+    expect(html).not.toContain("photo");
+    expect(html).not.toContain("demandes");
+    h.etat = "en_ligne";
+    h.provisoire = false;
+    const vraie = renderToStaticMarkup(await RetirerMaPage({ params }));
+    expect(vraie).toContain("votre photo publiée effacée");
+    expect(vraie).toContain("Les demandes déjà reçues");
+  });
+
+  it("page provisoire sans demande en cours : aucune mention d'une demande, ni promesse de nouvel accord", async () => {
+    h.etat = "aucune";
+    h.provisoire = true;
+    const html = renderToStaticMarkup(await RetirerMaPage({ params }));
+    expect(html).not.toContain("demande de page en cours");
+    expect(html).not.toContain("donner de nouveau votre accord");
+  });
+
+  it("page provisoire ET demande de page en cours : le texte dit que la demande est aussi annulée", async () => {
+    h.provisoire = true;
+    for (const etat of ["apercu_pret", "apercu_repli", "en_relecture"]) {
+      h.etat = etat;
+      const html = renderToStaticMarkup(await RetirerMaPage({ params }));
+      expect(html).toContain("Votre demande de page en cours sera aussi annulée.");
+      expect(html).toContain("Votre page sera retirée du site tout de suite.");
+      expect(html).not.toContain("donner de nouveau votre accord");
+    }
+  });
+
+  it("page provisoire et dossier restreint ou lien faux : l'écran neutre, aucun formulaire", async () => {
+    h.etat = "aucune";
+    h.provisoire = true;
+    h.dossier = { id: ID, prenom: "Marie", statut: "signe", restreint: true };
+    expect(renderToStaticMarkup(await RetirerMaPage({ params }))).not.toContain("<form");
   });
 
   it("aucune page à retirer ou lien faux : l'écran neutre, aucun formulaire", async () => {

@@ -226,7 +226,7 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Châtenay-Malabry ?",
-      a: "Oui, Axion-IA.com intervient à Châtenay-Malabry et dans les communes limitrophes : Antony, Sceaux, Clamart, Le Plessis-Robinson, Verrières-le-Buisson, sur site ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Châtenay-Malabry et dans les communes limitrophes : Antony, Sceaux, Clamart, Le Plessis-Robinson, Verrières-le-Buisson, dans vos locaux.",
     },
     {
       q: "Quels sont les tarifs pour une mission IA à Châtenay-Malabry ?",
@@ -242,7 +242,7 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention à Châtenay-Malabry ?",
-      a: "Audit sur place livré sous 5 jours ouvrés. Interventions sur site planifiables sous 2 semaines. Implémentations selon périmètre, généralement 4 à 8 semaines.",
+      a: "L'audit sur place donne lieu à un rapport écrit. Interventions sur site planifiables sous 2 semaines. Implémentations selon périmètre, généralement 4 à 8 semaines.",
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Châtenay-Malabry ?",

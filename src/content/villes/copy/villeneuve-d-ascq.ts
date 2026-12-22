@@ -233,11 +233,11 @@ export const VILLENEUVE_D_ASCQ_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous à Villeneuve-d'Ascq ?",
-      a: "Oui. Nous intervenons sur place à Villeneuve-d'Ascq, comme partout en France, ou à distance.",
+      a: "Oui. Nous intervenons sur place à Villeneuve-d'Ascq, comme partout en France.",
     },
     {
       q: "Quels délais pour un audit IA à Villeneuve-d'Ascq ?",
-      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Rapport d'audit sur place remis sous 7 jours après la visite sur site.",
+      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Rapport d'audit sur place remis après la visite sur site.",
     },
     {
       q: "Quelles communes voisines de Villeneuve-d'Ascq couvrez-vous ?",

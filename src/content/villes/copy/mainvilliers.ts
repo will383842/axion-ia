@@ -49,7 +49,7 @@ export const MAINVILLIERS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Mainvilliers et dans l'agglomération de Chartres ?",
-      a: "Oui, Axion-IA.com intervient à Mainvilliers et toute l'agglomération de Chartres (Lucé, Luisant, Lèves, Champhol). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Mainvilliers et toute l'agglomération de Chartres (Lucé, Luisant, Lèves, Champhol). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les entreprises des zones d'activités de Mainvilliers ?",
@@ -65,7 +65,7 @@ export const MAINVILLIERS_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Mainvilliers ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

@@ -65,7 +65,7 @@ export const STIRING_WENDEL_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Stiring-Wendel ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

@@ -32,7 +32,7 @@ export function photoFictive(): Promise<string> {
 
 /** Un rendu complet (satori + sharp) est lent sous couverture en CI : délai large pour tout le fichier. */
 export const delaiRendu = (): void => {
-  vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
+  vi.setConfig({ testTimeout: 90_000, hookTimeout: 90_000 });
 };
 
 /** Les couleurs de chaque famille (SPEC § 2) : celles de l'AUTRE ne doivent figurer nulle part. */

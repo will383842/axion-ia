@@ -49,7 +49,7 @@ export const POUSSAN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Poussan ?",
-      a: "Oui, Axion-IA.com intervient à Poussan et dans tout le bassin de Thau (Sète, Balaruc-les-Bains, Gigean, Bouzigues, Mèze). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Poussan et dans tout le bassin de Thau (Sète, Balaruc-les-Bains, Gigean, Bouzigues, Mèze). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Proposez-vous un audit IA pour les viticulteurs ?",

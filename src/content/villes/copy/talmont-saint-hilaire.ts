@@ -49,7 +49,7 @@ export const TALMONT_SAINT_HILAIRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Talmont-Saint-Hilaire et sur le littoral vendéen ?",
-      a: "Oui, Axion-IA.com intervient à Talmont-Saint-Hilaire et sur tout le littoral vendéen (Les Sables-d'Olonne, Jard-sur-Mer). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Talmont-Saint-Hilaire et sur tout le littoral vendéen (Les Sables-d'Olonne, Jard-sur-Mer). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les ostréiculteurs du port du Payré ?",
@@ -65,7 +65,7 @@ export const TALMONT_SAINT_HILAIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Talmont-Saint-Hilaire ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans votre exploitation, camping, hôtel ou commerce.",
+      a: "Nous intervenons partout en France, dans vos locaux. Déplacement sur site dans votre exploitation, camping, hôtel ou commerce.",
     },
   ],
 };

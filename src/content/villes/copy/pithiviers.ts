@@ -49,7 +49,7 @@ export const PITHIVIERS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Pithiviers et dans le Pithiverais ?",
-      a: "Oui, Axion-IA.com intervient a Pithiviers et dans tout le Pithiverais (Malesherbes, Puiseaux, Beaune-la-Rolande). Nous intervenons sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Pithiviers et dans tout le Pithiverais (Malesherbes, Puiseaux, Beaune-la-Rolande). Nous intervenons dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA a Pithiviers ?",

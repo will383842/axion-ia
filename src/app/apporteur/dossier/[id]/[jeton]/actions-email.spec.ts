@@ -20,6 +20,7 @@ const h = vi.hoisted(() => ({
   demander: vi.fn(),
   annuler: vi.fn(),
   lire: vi.fn(),
+  v10: false,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -37,6 +38,9 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
     h.lire();
     return h.dossierNul ? null : { id: ID, statut: h.statut, restreint: h.restreint };
   },
+}));
+vi.mock("@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10", () => ({
+  espaceV10Pour: () => h.v10,
 }));
 vi.mock("@/features/apporteurs-reseau/emprunt/garde-acte", () => ({
   refusActeEnEmprunt: vi.fn(async (_i: string, _j: string, acte: string) => {
@@ -75,6 +79,7 @@ beforeEach(() => {
   h.dossierNul = false;
   h.refusEmprunt = null;
   h.actes = [];
+  h.v10 = false;
   process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"] = "true";
   h.demander.mockResolvedValue({ ok: true, message: "x" });
   h.annuler.mockResolvedValue({ ok: true });
@@ -178,5 +183,32 @@ describe("annulerChangementEmailAction", () => {
     const u = await url(() => annulerChangementEmailAction(fd({ demandeId: "d1" })));
     expect(u).toContain("?email=emprunt#email");
     expect(h.annuler).not.toHaveBeenCalled();
+  });
+});
+
+describe("V10 : le retour mène à Mes documents, où la carte e-mail est affichée", () => {
+  it("V10 : demande, annulation et interrupteur éteint redirigent vers /documents", async () => {
+    h.v10 = true;
+    expect(await url(() => demanderChangementEmailAction(fd({ email: ADRESSE })))).toBe(
+      `/apporteur/dossier/${ID}/${JETON}/documents?email=envoye#email`,
+    );
+    expect(await url(() => annulerChangementEmailAction(fd({ demandeId: "d1" })))).toBe(
+      `/apporteur/dossier/${ID}/${JETON}/documents?email=annule#email`,
+    );
+    delete process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"];
+    expect(await url(() => demanderChangementEmailAction(fd({ email: ADRESSE })))).toBe(
+      `/apporteur/dossier/${ID}/${JETON}/documents?email=ferme#email`,
+    );
+  });
+
+  it("hors V10 : retour à la racine, comme avant", async () => {
+    h.v10 = false;
+    expect(await url(() => demanderChangementEmailAction(fd({ email: ADRESSE })))).toBe(
+      `/apporteur/dossier/${ID}/${JETON}?email=envoye#email`,
+    );
+    delete process.env["APPORTEUR_CHANGEMENT_EMAIL_ENABLED"];
+    expect(await url(() => annulerChangementEmailAction(fd({ demandeId: "d1" })))).toBe(
+      `/apporteur/dossier/${ID}/${JETON}?email=ferme#email`,
+    );
   });
 });

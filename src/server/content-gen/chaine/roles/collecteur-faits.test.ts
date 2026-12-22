@@ -73,6 +73,17 @@ const trois = () => [
 ];
 
 describe("collecterFaits (R3)", () => {
+  it("le prompt écrit « Axion-IA.com » et jamais « Axion-IA » seul", async () => {
+    let system = "";
+    const appel: AppelModele = async (requete) => {
+      system = requete.system;
+      return reponse(trois())(requete);
+    };
+    await collecterFaits(entree, appel, new CompteurCout());
+    expect(system).toContain("Axion-IA.com");
+    expect(system).not.toMatch(/Axion-IA(?!\.com)/);
+  });
+
   it("rend un dossier complet quand 3 sources distinctes, datées, à extrait exact", async () => {
     const r = await collecterFaits(entree, reponse(trois()), new CompteurCout());
     expect(r.verdict).toBe("dossier_complet");
@@ -259,5 +270,18 @@ describe("lignesContenuFait et chiffres vérifiés", () => {
     const raisons = r.ecartes.map((e) => e.raison);
     expect(raisons).toContain("url_non_lue");
     expect(raisons).toContain("enonce_hors_extrait");
+  });
+});
+
+describe("collecterFaits : faits retirés par l'appel (C34)", () => {
+  it("un fait retiré pour URL non lue va dans ecartes avec le motif url_non_lue", async () => {
+    const appel: AppelModele = async () => ({
+      texte: JSON.stringify({ faits: [fait()] }),
+      coutUsd: 0.4,
+      sources: pages,
+      retiresUrlNonLue: [{ enonce: "Fait à URL inventée" }],
+    });
+    const r = await collecterFaits(entree, appel, new CompteurCout());
+    expect(r.ecartes).toContainEqual({ enonce: "Fait à URL inventée", raison: "url_non_lue" });
   });
 });

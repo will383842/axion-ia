@@ -19,6 +19,7 @@
  */
 
 import { slugifyHeading } from "@/lib/knowledge/article-enrich";
+import { altEstAnglais } from "@/lib/image-alt-fr";
 
 function echapper(texte: string): string {
   return texte
@@ -63,16 +64,22 @@ function idsPresents(html: string): Set<string> {
  * Enveloppe chaque `<table>` dans une région défilante focusable et nommée.
  * Le nom vient de la `<caption>` (un `id` lui est posé au besoin) ; sinon une
  * `<caption class="sr-only">` portant `libelleNeutre` (déjà traduit) est insérée.
+ * `prefixeId` (facultatif) préfixe les `id` générés : à fournir quand une page rend plusieurs corps.
  */
-export function envelopperTableaux(html: string, libelleNeutre: string): string {
+export function envelopperTableaux(
+  html: string,
+  libelleNeutre: string,
+  options: { readonly prefixeId?: string } = {},
+): string {
   if (!html) return html;
   const pris = idsPresents(html);
   let n = 0;
+  const prefixe = options.prefixeId ?? "";
   const prochainId = (): string => {
     do n += 1;
-    while (pris.has(`cap-${n}`));
-    pris.add(`cap-${n}`);
-    return `cap-${n}`;
+    while (pris.has(`${prefixe}cap-${n}`));
+    pris.add(`${prefixe}cap-${n}`);
+    return `${prefixe}cap-${n}`;
   };
   const ouvrante = new RegExp(`^<table(?=[\\s>/])${ATTRS}>`, "i");
   const balises = /<(\/?)table(?=[\s>/])/gi;
@@ -211,4 +218,88 @@ export function marquerLiensExternes(html: string, libelle: string): string {
       return `<a${attrs}>${interieur}${mention}</a>`;
     },
   );
+}
+
+const ENTITES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+};
+
+function decoderEntites(texte: string): string {
+  return texte.replace(
+    /&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|([a-zA-Z]{2,6}));/g,
+    (m, d, h, n) => {
+      if (n) return ENTITES[n.toLowerCase()] ?? m;
+      const code = d ? Number(d) : parseInt(h as string, 16);
+      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+    },
+  );
+}
+
+/**
+ * Corps d'article affiché en français : l'alt anglais d'une `<img>` devient
+ * « Illustration : <texte du H2 qui précède> » (sans H2 : « Illustration : <titreRepli> », et
+ * sans titre de repli l'alt reste tel quel). Seul l'attribut `alt` est réécrit ; le reste du HTML
+ * est conservé à l'octet près. Deux images d'un article n'ont jamais le même alt de
+ * remplacement : les suivantes portent un numéro (« Illustration 2 : <H2> »). Un alt vide (image décorative) est conservé. Idempotente.
+ * Un seul balayage, sans retour arrière coûteux.
+ */
+export function franciserAlts(html: string, titreRepli?: string): string {
+  if (!html || !/<img(?=[\s>/])/i.test(html)) return html;
+  const balises = new RegExp(`<(h2|img)(?=[\\s>/])(${ATTRS})>`, "gi");
+  const fermeH2 = /<\/h2\s*>/gi;
+  let sortie = "";
+  let curseur = 0;
+  let dernierH2 = "";
+  const dejaVus = new Set<string>();
+  const prochainNumero = new Map<string, number>();
+  let plusDeFermeture = false;
+  let tag: RegExpExecArray | null;
+  while ((tag = balises.exec(html)) !== null) {
+    const nom = (tag[1] ?? "").toLowerCase();
+    if (nom === "h2") {
+      if (plusDeFermeture) continue;
+      fermeH2.lastIndex = balises.lastIndex;
+      const f = fermeH2.exec(html);
+      if (!f) {
+        plusDeFermeture = true;
+        continue;
+      }
+      dernierH2 = texteBrut(
+        decoderEntites(html.slice(balises.lastIndex, f.index).replace(/<[^>]*>/g, "")),
+      );
+      balises.lastIndex = f.index;
+      continue;
+    }
+    const attrs = tag[2] ?? "";
+    let cible: RegExpMatchArray | null = null;
+    for (const m of attrs.matchAll(/([^\s"'=<>/]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)) {
+      if ((m[1] ?? "").toLowerCase() === "alt") {
+        cible = m;
+        break;
+      }
+    }
+    if (!cible) continue;
+    const alt = decoderEntites(cible[2] ?? cible[3] ?? cible[4] ?? "").trim();
+    if (!alt) continue;
+    if (!altEstAnglais(alt)) {
+      dejaVus.add(alt);
+      continue;
+    }
+    const texte = dernierH2 || (titreRepli ?? "").trim();
+    if (!texte) continue;
+    let remplacement = `Illustration : ${texte}`;
+    let n = prochainNumero.get(texte) ?? 2;
+    while (dejaVus.has(remplacement)) remplacement = `Illustration ${n++} : ${texte}`;
+    prochainNumero.set(texte, n);
+    dejaVus.add(remplacement);
+    const debutAttr = tag.index + 1 + nom.length + (cible.index ?? 0);
+    sortie += html.slice(curseur, debutAttr) + `alt="${echapper(remplacement)}"`;
+    curseur = debutAttr + cible[0].length;
+  }
+  return sortie + html.slice(curseur);
 }

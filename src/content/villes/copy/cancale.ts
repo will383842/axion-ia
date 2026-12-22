@@ -53,7 +53,7 @@ export const CANCALE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Cancale  : quel budget prévoir ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE, PME ostréicoles, restaurateurs, hôteliers et commerçants cancalais, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE, PME ostréicoles, restaurateurs, hôteliers et commerçants cancalais, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA et un ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les ostréiculteurs et pêcheurs de Cancale ?",

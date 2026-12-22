@@ -49,7 +49,7 @@ export const SULLY_SUR_LOIRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Sully-sur-Loire et est-Loiret ?",
-      a: "Oui, Axion-IA.com intervient à Sully-sur-Loire et tout l'est-Loiret (Gien, Châteauneuf-sur-Loire, Ouzouer-sur-Loire, Saint-Père-sur-Loire). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Sully-sur-Loire et tout l'est-Loiret (Gien, Châteauneuf-sur-Loire, Ouzouer-sur-Loire, Saint-Père-sur-Loire). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme patrimonial (château de Sully UNESCO) ?",
@@ -65,7 +65,7 @@ export const SULLY_SUR_LOIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Sully-sur-Loire ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs transparents.",
+      a: "Nous intervenons partout en France, dans vos locaux. Tarifs transparents.",
     },
   ],
 };

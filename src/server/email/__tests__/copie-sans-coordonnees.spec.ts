@@ -51,4 +51,17 @@ describe("copie d'un e-mail qui transmet des coordonnées", () => {
     });
     expect(ecrit()).toContain("06 00 00 00 00");
   });
+
+  it("la copie interne d'une demande (alerte-demande-client) garde l'objet, jamais le contenu", async () => {
+    await enregistrerCopieEnvoi({
+      jobId: "j-3",
+      template: "alerte-demande-client",
+      subject: "Nouvelle demande",
+      html: "<p>Téléphone : 06 00 00 00 00</p>",
+      text: "Téléphone : 06 00 00 00 00",
+    });
+    expect(h.ecrire).toHaveBeenCalled();
+    expect(ecrit()).not.toContain("06 00 00 00 00");
+    expect(ecrit()).toContain("Nouvelle demande");
+  });
 });

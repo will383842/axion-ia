@@ -49,7 +49,7 @@ export const MOIRANS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Moirans et Pays voironnais ?",
-      a: "Oui. Nous intervenons à Moirans et dans tout le Pays voironnais / Sud Grésivaudan (Voiron, Tullins, Saint-Marcellin, La Buisse, Coublevie, Voreppe), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Moirans et dans tout le Pays voironnais / Sud Grésivaudan (Voiron, Tullins, Saint-Marcellin, La Buisse, Coublevie, Voreppe), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles du Voironnais ?",
@@ -65,7 +65,7 @@ export const MOIRANS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention ?",
-      a: "Sur place ou à distance, selon votre besoin.",
+      a: "Dans vos locaux, selon votre besoin.",
     },
   ],
 };

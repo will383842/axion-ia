@@ -49,7 +49,7 @@ export const LE_TEICH_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il au Teich ?",
-      a: "Oui, Axion-IA.com intervient au Teich et dans tout le sud Bassin d'Arcachon (Biganos, Mios, Gujan-Mestras, Arcachon). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient au Teich et dans tout le sud Bassin d'Arcachon (Biganos, Mios, Gujan-Mestras, Arcachon). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA au Teich ?",

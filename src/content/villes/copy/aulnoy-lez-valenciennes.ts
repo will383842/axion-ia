@@ -49,7 +49,7 @@ export const AULNOY_LEZ_VALENCIENNES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Aulnoy-lez-Valenciennes et dans le Valenciennois ?",
-      a: "Oui, Axion-IA.com intervient a Aulnoy-lez-Valenciennes et dans tout le Valenciennois (Valenciennes, Marly, Petite-Foret, Anzin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Aulnoy-lez-Valenciennes et dans tout le Valenciennois (Valenciennes, Marly, Petite-Foret, Anzin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les startups issues de l'UPHF ?",

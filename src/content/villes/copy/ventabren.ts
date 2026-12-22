@@ -49,7 +49,7 @@ export const VENTABREN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Ventabren et dans l'ouest aixois ?",
-      a: "Oui. Axion IA intervient partout en France, sur site ou à distance, y compris à Ventabren et dans l'ouest aixois. Nous accompagnons aussi les entreprises du technopôle de l'Arbois.",
+      a: "Oui. Axion IA intervient partout en France, dans vos locaux, y compris à Ventabren et dans l'ouest aixois. Nous accompagnons aussi les entreprises du technopôle de l'Arbois.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Ventabren  ?",
@@ -65,7 +65,7 @@ export const VENTABREN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Ventabren ?",
-      a: "Nos consultants interviennent sur site à Ventabren sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent sur site à Ventabren sous 5 jours ouvrés. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

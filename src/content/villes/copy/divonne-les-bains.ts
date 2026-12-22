@@ -49,7 +49,7 @@ export const DIVONNE_LES_BAINS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Divonne-les-Bains et pays de Gex ?",
-      a: "Oui. Nous intervenons à Divonne-les-Bains et dans tout le pays de Gex (Gex, Ferney-Voltaire, Saint-Genis-Pouilly, Prévessin-Moëns), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Divonne-les-Bains et dans tout le pays de Gex (Gex, Ferney-Voltaire, Saint-Genis-Pouilly, Prévessin-Moëns), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les acteurs tourisme thermal et casino ?",
@@ -65,7 +65,7 @@ export const DIVONNE_LES_BAINS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Divonne-les-Bains ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Divonne-les-Bains, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Divonne-les-Bains, comme partout en France.",
     },
   ],
 };

@@ -12,6 +12,7 @@ import { buildProductMetadata, buildWebPageJsonLd, SITE_URL } from "@/lib/seo";
 import { HANDICAP_PARTENAIRES } from "@/server/qualiopi/legal/legal-mentions";
 import { getReferentHandicapPublicStrict } from "@/server/qualiopi/config/referent-handicap-public";
 import { mesuresHandicapTextes } from "@/content/accessibilite/mesures-handicap";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 // ISR : le contact du référent handicap (ind. 26) est lu en configuration. Au
 // build (`stub.invalid`, ADR 0026) il vaut le repli générique ; la page se
@@ -31,7 +32,7 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  return buildProductMetadata({
+  const meta = await buildProductMetadata({
     locale,
     path: "/accessibilite",
     title:
@@ -40,10 +41,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : "Accessibility statement · Axion-IA.com",
     description:
       locale === "fr"
-        ? "Déclaration de conformité WCAG 2.2 AA, audits, voies de recours."
-        : "WCAG 2.2 AA conformance statement, audits, redress mechanisms.",
+        ? "Déclaration d'accessibilité d'Axion-IA.com : objectif WCAG 2.2 AA et RGAA 4.1, audit de conformité à venir, contenus connus et voies de recours."
+        : "Axion-IA.com accessibility statement: WCAG 2.2 AA and RGAA 4.1 target, conformance audit planned, known gaps and how to report a problem.",
     alternates: { fr: "/accessibilite", en: "/accessibility" },
   });
+  // Refonte 2027 : mêmes métadonnées ; noindex seulement en aperçu admin.
+  return (await pageNouvelle("accessibilite", locale)) ? avecApercu("accessibilite", meta) : meta;
 }
 
 export default async function AccessibilityPage({ params }: Props) {
@@ -131,6 +134,43 @@ export default async function AccessibilityPage({ params }: Props) {
     id: `${SITE_URL}/${loc}${canonicalPath}`,
     name: isFr ? "Déclaration d'accessibilité" : "Accessibility statement",
   });
+
+  // Refonte 2027 : mêmes textes, même JSON-LD WebPage, dans le cadre des pages de texte. L'ancien rendu suit, inchangé.
+  if (await pageNouvelle("accessibilite", locale)) {
+    const { CorpsAccessibilite2027 } = await import("./_v2027/CorpsAccessibilite");
+    return (
+      <CorpsAccessibilite2027
+        isFr={isFr}
+        chip={isFr ? "Conformité" : "Conformance"}
+        title={isFr ? "Déclaration" : "Accessibility"}
+        titleEm={isFr ? "d'accessibilité" : "statement"}
+        intro="WCAG 2.2 AA, RGAA 4.1, European Accessibility Act."
+        libelleMaj={isFr ? "Dernière mise à jour : " : "Last updated: "}
+        dateAffichee={isFr ? "6 mai 2026" : "May 6, 2026"}
+        dateIso="2026-05-06"
+        nomFil={breadcrumbItems[0]!.label}
+        chemin={canonicalPath}
+        sections={sections}
+        handicap={{
+          titre: isFr
+            ? "Accessibilité des formations & situation de handicap"
+            : "Training accessibility & disability",
+          intro: isFr
+            ? "Nous nous engageons à rendre nos formations accessibles à toutes et tous. Si vous êtes en situation de handicap ou avez des besoins spécifiques, notre référent handicap (indicateur 26 du Référentiel national qualité) étudie avec vous les aménagements possibles — écrivez-lui avant le début de la formation."
+            : "We are committed to making our training accessible to everyone. If you have a disability or specific needs, our disability officer will assess possible accommodations with you — please write to them before the training starts.",
+          libelleReferent: isFr ? "Référent handicap : " : "Disability officer: ",
+        }}
+        referent={referentHandicap}
+        mesures={mesures}
+        partenaires={HANDICAP_PARTENAIRES}
+        voirAussi={[
+          { href: "/contact", label: "Contact" },
+          { href: "/mentions-legales", label: isFr ? "Mentions légales" : "Legal notice" },
+        ]}
+        jsonLd={[webPageJsonLd]}
+      />
+    );
+  }
 
   return (
     <>

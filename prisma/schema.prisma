@@ -1849,6 +1849,7 @@ model AdminUser {
   emailsManuelsEcrits         EmailManuel[]         @relation("EmailManuelEcritPar")
   reservationsInterditesCreees  InterdictionReservation[] @relation("InterdictionReservationCreePar")
   reservationsInterditesLevees  InterdictionReservation[] @relation("InterdictionReservationLevePar")
+  codesSecours                  AdminCodeSecours[]
 
   @@index([role])
   @@index([status])
@@ -4719,6 +4720,19 @@ enum AdminInboxEntity {
   podcast_request
 
   @@map("admin_inbox_entity")
+}
+
+/// rgpd: technique — empreintes de codes de secours d'un compte d'administration ; aucune donnée d'un client ni d'un stagiaire ; supprimées avec le compte (cascade)
+model AdminCodeSecours {
+  id          String    @id @default(uuid()) @db.Uuid
+  adminUserId String    @map("admin_user_id") @db.Uuid
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  codeHash    String    @map("code_hash") @db.VarChar(255)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  usedAt      DateTime? @map("used_at")
+
+  @@unique([adminUserId, codeHash])
+  @@map("admin_codes_secours")
 }
 
 model AdminInboxRead {
@@ -16671,7 +16685,7 @@ enum RegimeTvaApporteur {
 }
 
 /// Un apporteur du réseau (démarrage manuel). Nom, e-mail, téléphone et IBAN
-/// sont CHIFFRÉS (`encryptPii`) ; l'e-mail porte en plus son empreinte de recherche.
+/// sont CHIFFRÉS (`chiffrer-parole`) ; l'e-mail porte en plus son empreinte de recherche.
 /// rgpd: dossier-client
 model ApporteurReseau {
   id                            String                @id @default(uuid()) @db.Uuid
@@ -16824,8 +16838,9 @@ model ApporteurReseauSiret {
 }
 
 /// Avenant 2.8 proposé à un apporteur déjà signé en 2.6 (#2512, lot S1). Table séparée SANS clé étrangère,
-/// comme `ApporteurReseauSiret` (fenêtre app/worker). Une seule ligne active par apporteur : index unique
-/// partiel SQL (statut IN propose, accepte, enregistre), non exprimable dans ce schéma.
+/// comme `ApporteurReseauSiret` (fenêtre app/worker). Deux index uniques partiels SQL, non exprimables dans ce
+/// schéma (migration 20261219230000) : une seule ligne EN COURS (statut IN propose, accepte) par apporteur, et une
+/// seule ligne `enregistre` par apporteur ET par `versionCible` (l'avenant n° 1 enregistré n'empêche plus le n° 2).
 /// `statut` : chaîne contrôlée par CHECK (propose | accepte | enregistre | decline | retire), pas d'enum Postgres.
 /// `enregistreAt` = date d'effet de l'avenant, fixée une seule fois.
 /// rgpd: dossier-client
@@ -20481,7 +20496,7 @@ model TeamPageInvitation {
 }
 
 /// Demande reçue par une page de collaborateur : une demande = une `Submission`. Sans clé étrangère.
-/// rgpd: technique — identifiants, SIRET/SIREN de l'établissement, dates et états ; aucun nom, téléphone ni message ; seule `affectation_empreinte_email` (empreinte HMAC de l'e-mail de l'interlocuteur, donnée pseudonymisée) est remise à NULL par eraseSubmissionsForEmail, comme `contact_email_hash` (la personne est dans submissions)
+/// rgpd: technique — identifiants, SIRET/SIREN de l'établissement, dates et états (dont état de l'option d'appel, prolongations, envoi C2, prise de l'appel, origine du SIRET, mise à l'écart de la campagne : codes et dates seulement) ; aucun nom, téléphone ni message ; seule `affectation_empreinte_email` (empreinte HMAC de l'e-mail de l'interlocuteur, donnée pseudonymisée) est remise à NULL par eraseSubmissionsForEmail, comme `contact_email_hash` (la personne est dans submissions)
 model TeamMemberDemande {
   id                        String    @id @default(uuid()) @db.Uuid
   submissionId              String    @unique @map("submission_id") @db.Uuid
@@ -20518,7 +20533,7 @@ model TeamMemberDemande {
   rappelPersonneAt          DateTime? @map("rappel_personne_at") @db.Timestamptz(3)
   /// Début du tour d'Axion-IA.com inscrit au journal.
   repriseAt                 DateTime? @map("reprise_at") @db.Timestamptz(3)
-  /// `echeance` | `will` | `sans_fenetre` | `email_non_remis` (texte, pas d'énumération Postgres)
+  /// `echeance` | `will` | `sans_fenetre` | `email_non_remis` | `garde_echue` | `indisponible` | `fausse_declaration` (texte, pas d'énumération Postgres)
   repriseMotif              String?   @map("reprise_motif") @db.VarChar(20)
   /// `systeme` ou identifiant d'administrateur, jamais un nom.
   reprisePar                String?   @map("reprise_par") @db.VarChar(64)
@@ -20528,6 +20543,55 @@ model TeamMemberDemande {
   affectationAt             DateTime? @map("affectation_at") @db.Timestamptz(3)
   /// Empreinte de recherche de l'e-mail de l'entreprise (`hashEmailForLookup`), jamais l'adresse. Pseudonymisée, donc effacée (NULL) avec la personne.
   affectationEmpreinteEmail String?   @map("affectation_empreinte_email") @db.VarChar(64)
+  /// Régime figé à la réception : `garde_v3` ; null = régimes actuels. Texte, pas d'énumération Postgres.
+  regime                    String?   @db.VarChar(20)
+  /// Heure limite pour rappeler le client (régime garde).
+  gardeJusquAt              DateTime? @map("garde_jusqu_at") @db.Timestamptz(3)
+  /// Heure annoncée au client.
+  promesseClientAt          DateTime? @map("promesse_client_at") @db.Timestamptz(3)
+  /// Rappel envoyé une heure avant la limite.
+  rappelGardeEnvoyeAt       DateTime? @map("rappel_garde_envoye_at") @db.Timestamptz(3)
+  /// `joint` | `message_laisse` (le clic lui-même reste `rappelPersonneAt`).
+  rappelPersonneIssue       String?   @map("rappel_personne_issue") @db.VarChar(20)
+  secondEssaiAvantAt        DateTime? @map("second_essai_avant_at") @db.Timestamptz(3)
+  secondEssaiAt             DateTime? @map("second_essai_at") @db.Timestamptz(3)
+  /// `joint` | `pas_joint`
+  secondEssaiIssue          String?   @map("second_essai_issue") @db.VarChar(20)
+  /// Code fermé : `AAAA-MM-JJ_matin` | `AAAA-MM-JJ_apres_midi` | `peu_importe`.
+  clientCreneau             String?   @map("client_creneau") @db.VarChar(40)
+  clientCreneauAt           DateTime? @map("client_creneau_at") @db.Timestamptz(3)
+  clientTemoinEnvoyeAt      DateTime? @map("client_temoin_envoye_at") @db.Timestamptz(3)
+  clientRienRecuAt          DateTime? @map("client_rien_recu_at") @db.Timestamptz(3)
+  /// `a_verifier` | `rien_a_signaler` | `fausse_declaration`
+  verification              String?   @db.VarChar(20)
+  verificationAt            DateTime? @map("verification_at") @db.Timestamptz(3)
+  /// Identifiant d'administrateur, jamais un nom.
+  verificationPar           String?   @map("verification_par") @db.VarChar(64)
+  derogationAt              DateTime? @map("derogation_at") @db.Timestamptz(3)
+  /// Identifiant d'administrateur, jamais un nom.
+  derogationPar             String?   @map("derogation_par") @db.VarChar(64)
+  /// 15 caractères au moins (garde en code), sans nom ni coordonnée.
+  derogationMotif           String?   @map("derogation_motif")
+  /// Fin de l'option ou de l'essai en cours. Une option échue GARDE la place (index partiel) tant que `appelEtat` n'a pas quitté `option`/`essai`.
+  appelJusquAt              DateTime? @map("appel_jusqu_at") @db.Timestamptz(3)
+  /// Nombre de prolongations : vide = 0 ; le plafond de 2 est tenu par le code, pas par la base.
+  appelProlongations        Int?      @map("appel_prolongations") @db.SmallInt
+  /// Identifiant du contact joint (sans clé étrangère).
+  appelContactId            String?   @map("appel_contact_id") @db.Uuid
+  /// État de l'option d'appel : `option` | `essai` | … (liste tenue par le code ; texte, pas d'énumération Postgres).
+  /// Une option échue garde la place tant que cet état n'a pas quitté `option`/`essai` : le code doit la libérer avant d'en poser une autre sur le même SIRET.
+  appelEtat                 String?   @map("appel_etat") @db.VarChar(16)
+  c2EnvoyeAt                DateTime? @map("c2_envoye_at") @db.Timestamptz(3)
+  campagneExclueAt          DateTime? @map("campagne_exclue_at") @db.Timestamptz(3)
+  campagneExclueMotif       String?   @map("campagne_exclue_motif") @db.VarChar(20)
+  /// Identifiant d'administrateur, jamais un nom.
+  campagneExcluePar         String?   @map("campagne_exclue_par") @db.VarChar(64)
+  /// Origine du SIRET : `saisi` | `suggestion` | `equipe` (liste tenue par le code) ; vide = ligne ancienne.
+  siretOrigine              String?   @map("siret_origine") @db.VarChar(12)
+  /// Envoi C2 demandé, avant la mise en file (`c2_envoye_at` = mis en file).
+  c2DemandeAt               DateTime? @map("c2_demande_at") @db.Timestamptz(3)
+  /// Date de la prise de l'appel.
+  appelPrisAt               DateTime? @map("appel_pris_at") @db.Timestamptz(3)
   /// `en_cours` | `devis` | `commande` | `sans_suite` | `deja_cliente` | `doublon`
   issue                     String    @default("en_cours") @db.VarChar(20)
   issueAt                   DateTime? @map("issue_at") @db.Timestamptz(3)
@@ -20544,7 +20608,51 @@ model TeamMemberDemande {
   @@index([repriseAt])
   @@index([affectation, affectationAt])
   @@index([affectationEmpreinteEmail])
+  @@index([gardeJusquAt])
+  // ⚠️ Index unique PARTIEL en SQL (migration `demandes_appel_reel`), que Prisma ne sait pas déclarer :
+  // `team_member_demandes_une_option_par_siret` sur (siret) `WHERE appel_etat IN ('option','essai')` (par établissement ; les lignes sans SIRET ne sont pas couvertes, c'est voulu).
+  @@index([appelEtat, appelJusquAt])
   @@map("team_member_demandes")
+}
+
+/// Interdiction de redéclarer une entreprise après une garde échue, une absence ou une fausse déclaration (60 jours, puis 6 mois). Sans clé étrangère.
+/// rgpd: technique — blocage d'un apporteur sur une entreprise (SIREN ou empreinte d'e-mail, motif fermé, dates, identifiant d'administrateur) ; aucun nom, aucune coordonnée, aucun texte libre de la personne
+model ApporteurBlocageDeclaration {
+  id             String    @id @default(uuid()) @db.Uuid
+  apporteurId    String    @map("apporteur_id") @db.Uuid
+  siren          String?   @db.Char(9)
+  /// `hashEmailForLookup` quand le SIREN manque, jamais l'adresse.
+  empreinteEmail String?   @map("empreinte_email") @db.VarChar(64)
+  demandeId      String    @unique @map("demande_id") @db.Uuid
+  /// `sans_clic` | `indisponible` | `fausse_declaration` (liste tenue par le code)
+  motif          String    @db.VarChar(30)
+  debutAt        DateTime  @map("debut_at") @db.Timestamptz(3)
+  finAt          DateTime  @map("fin_at") @db.Timestamptz(3)
+  sixMoisAt      DateTime? @map("six_mois_at") @db.Timestamptz(3)
+  leveAt         DateTime? @map("leve_at") @db.Timestamptz(3)
+  /// Identifiant d'administrateur, jamais un nom.
+  levePar        String?   @map("leve_par") @db.VarChar(64)
+  leveMotif      String?   @map("leve_motif")
+  creeAt         DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+
+  @@index([apporteurId, siren])
+  @@index([apporteurId, empreinteEmail])
+  @@index([finAt])
+  @@map("apporteur_blocages_declaration")
+}
+
+/// Jours d'absence d'un apporteur (jours de Paris, bornes comprises). Sans clé étrangère.
+/// rgpd: dossier-client — période d'absence d'un apporteur (dates seulement) ; aucun motif ni texte libre
+model ApporteurIndisponibilite {
+  id          String    @id @default(uuid()) @db.Uuid
+  apporteurId String    @map("apporteur_id") @db.Uuid
+  debutJour   DateTime  @map("debut_jour") @db.Date
+  finJour     DateTime  @map("fin_jour") @db.Date
+  creeAt      DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+  annuleeAt   DateTime? @map("annulee_at") @db.Timestamptz(3)
+
+  @@index([apporteurId, finJour])
+  @@map("apporteur_indisponibilites")
 }
 
 /// Réglage d'information d'une page. Aucune ligne = « active ». Sans clé étrangère.
@@ -20581,6 +20689,7 @@ model ApporteurAffectationForcee {
 
   @@index([apporteurId])
   @@index([siren])
+  @@index([demandeId])
   @@map("apporteur_affectations_forcees")
 }
 
@@ -20603,6 +20712,46 @@ model ApporteurPageProvisoireAccord {
   majAt           DateTime  @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
 
   @@map("apporteur_page_provisoire_accords")
+}
+
+/// Journal des déclarations d'appel d'une demande (essai ou contact) : une ligne = une déclaration, jamais modifiée sauf contrôle. Sans clé étrangère.
+/// rgpd: dossier-client — déclarations d'essai et de contact (dates, moyen, suite et motif en codes fermés), personne jointe, note et motif de contrôle CHIFFRÉS ; aucune statistique par apporteur
+/// ⚠️ Index unique PARTIEL en SQL (migration `demandes_appel_reel`), que Prisma ne sait pas déclarer :
+/// `team_member_demande_appels_remplace_une_fois` sur (remplace_id) `WHERE remplace_id IS NOT NULL`.
+model TeamMemberDemandeAppel {
+  id                   String    @id @default(uuid()) @db.Uuid
+  demandeId            String    @map("demande_id") @db.Uuid
+  apporteurId          String?   @map("apporteur_id") @db.Uuid
+  /// Valeur fermée tenue par le code.
+  auteur               String    @db.VarChar(10)
+  /// Identifiant d'administrateur, jamais un nom.
+  saisiPar             String?   @map("saisi_par") @db.VarChar(64)
+  nature               String    @db.VarChar(12)
+  faitAt               DateTime  @map("fait_at") @db.Timestamptz(3)
+  declareAt            DateTime  @default(now()) @map("declare_at") @db.Timestamptz(3)
+  moyen                String    @db.VarChar(20)
+  /// Chiffré.
+  personneJointe       String?   @map("personne_jointe")
+  suite                String?   @db.VarChar(20)
+  motifSansSuite       String?   @map("motif_sans_suite") @db.VarChar(20)
+  suiteAt              DateTime? @map("suite_at") @db.Timestamptz(3)
+  /// Chiffrée.
+  note                 String?
+  certificationVersion String?   @map("certification_version") @db.VarChar(20)
+  remplaceId           String?   @map("remplace_id") @db.Uuid
+  /// Clé d'envoi (UUID tiré par l'écran) : un même envoi rejoué ne crée pas deux lignes ; vide = ligne sans clé (deux NULL ne se heurtent pas).
+  cleEnvoi             String?   @map("cle_envoi") @db.Uuid
+  controle             String    @db.VarChar(16)
+  controleAt           DateTime? @map("controle_at") @db.Timestamptz(3)
+  /// Identifiant d'administrateur, jamais un nom.
+  controlePar          String?   @map("controle_par") @db.VarChar(64)
+  /// Chiffré.
+  controleMotif        String?   @map("controle_motif")
+
+  @@unique([demandeId, cleEnvoi], map: "team_member_demande_appels_demande_id_cle_envoi_key")
+  @@index([demandeId, declareAt])
+  @@index([controle, declareAt])
+  @@map("team_member_demande_appels")
 }
 
 /// Suivi d'une demande de page par la personne : un geste (joint, pas joint, prévu), son choix, une note facultative de 280 caractères au plus. Sans clé étrangère.
@@ -20920,6 +21069,27 @@ model RendezVousArrivee {
   createdAt    DateTime @default(now()) @map("created_at")
 
   @@map("rendez_vous_arrivees")
+}
+
+/// Ce que le visiteur a écrit dans le formulaire de rendez-vous (contrat du 16/12/2026) : son entreprise, « un mot »
+/// sur sa demande et la porte par laquelle il est venu. Écrite par l'action de réservation APRÈS le succès chez Calendly,
+/// une ligne par rendez-vous. L'entreprise et le mot sont CHIFFRÉS (`chiffrer-parole`) ; la porte est une liste fermée.
+/// Rattachée à la personne par `event_uri` (celui de `calendly_events`) : exportée (art. 15, `rgpd-dossier-client.ts`) et
+/// vidée avec elle (art. 17, `rgpd-erase.ts`). Aucune suppression automatique (ordre de Will) ; la ligne n'est jamais supprimée.
+/// rgpd: dossier-client
+model RendezVousDemande {
+  id                 String   @id @default(cuid())
+  /// URI de l'événement Calendly réservé (clé d'unicité : un rendez-vous, une demande).
+  eventUri           String   @unique @map("event_uri") @db.VarChar(255)
+  /// Entreprise ou organisation (≤ 120 caractères avant chiffrement), chiffrée par `chiffrer-parole`.
+  entrepriseChiffree String?  @map("entreprise_chiffree") @db.Text
+  /// « Un mot sur votre demande » (≤ 500 caractères avant chiffrement), chiffré par `chiffrer-parole`.
+  unMotChiffre       String?  @map("un_mot_chiffre") @db.Text
+  /// `rendez-vous` | `demande-diagnostic` ; NULL = formulaire d'avant les deux portes.
+  porte              String?  @db.VarChar(24)
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  @@map("rendez_vous_demandes")
 }
 
 /// Proposition de l'analyste hebdomadaire : rien ne s'applique seul (§ 7.4).
@@ -21250,6 +21420,39 @@ model SeoPageEmpreinte {
 
   @@index([modifieeLe], map: "seo_pages_empreintes_modifiee_le_idx")
   @@map("seo_pages_empreintes")
+}
+
+/// Dépenses de l'équipe d'agents SEO (V4-1) : une ligne par RÉSERVATION (un compte, un essai de passage).
+/// Créée au montant maximal AVANT toute dépense, sous verrou consultatif ; soldée au coût réel après.
+/// Montant compté = cout_usd s'il est connu, sinon reserve_usd (jamais soldée = comptée au maximum).
+/// Codes en TEXTE (aucune énumération Postgres) : mode routine|secours|essai ; compte A|B|C|forfait ;
+/// etat reservee|soldee. Aucune ligne n'est jamais supprimée ni mise à zéro.
+/// rgpd: technique — montants, jetons et identifiants de run GitHub ; aucune donnée sur une personne
+model SeoEquipeDepense {
+  id                  String    @id @default(cuid())
+  cleIdem             String    @unique @map("cle_idem") @db.VarChar(120)
+  semaine             String    @db.VarChar(8)
+  mode                String    @db.VarChar(20)
+  compte              String    @db.VarChar(10)
+  etat                String    @default("reservee") @db.VarChar(20)
+  reserveUsd          Decimal   @map("reserve_usd") @db.Decimal(10, 4)
+  coutUsd             Decimal?  @map("cout_usd") @db.Decimal(10, 4)
+  coutDeclareUsd      Decimal?  @map("cout_declare_usd") @db.Decimal(10, 4)
+  coutRecalculeUsd    Decimal?  @map("cout_recalcule_usd") @db.Decimal(10, 4)
+  jetonsEntree        BigInt    @default(0) @map("jetons_entree")
+  jetonsSortie        BigInt    @default(0) @map("jetons_sortie")
+  jetonsCacheEcriture BigInt    @default(0) @map("jetons_cache_ecriture")
+  jetonsCacheLecture  BigInt    @default(0) @map("jetons_cache_lecture")
+  parModele           Json?     @map("par_modele")
+  depassement         Boolean   @default(false)
+  alerte              String?   @db.VarChar(40)
+  runId               String?   @map("run_id") @db.VarChar(40)
+  reserveLe           DateTime  @default(now()) @map("reserve_le") @db.Timestamptz(3)
+  soldeLe             DateTime? @map("solde_le") @db.Timestamptz(3)
+
+  @@index([reserveLe], map: "seo_equipe_depenses_reserve_le_idx")
+  @@index([semaine, compte], map: "seo_equipe_depenses_semaine_compte_idx")
+  @@map("seo_equipe_depenses")
 }
 
 /// Journal des déploiements (P-obs-3a), alimenté par `api/internal/deploy-notify` sous SEO_JOURNAL_DEPLOIEMENTS_ENABLED.

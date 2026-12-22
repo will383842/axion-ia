@@ -403,6 +403,77 @@ describe("recalculerKeywordTracking", () => {
   });
 });
 
+describe("recalcul — lectures limitées par select", () => {
+  /** Tout appel findMany doit nommer ses champs, et aucun n'est un corps volumineux. */
+  const INTERDITS = ["content", "body", "html", "markdown", "faqJson", "directAnswer", "jsonLd"];
+  function verifier(tables: Array<{ nom: string; findMany: { mock: { calls: unknown[][] } } }>) {
+    let appels = 0;
+    for (const t of tables) {
+      for (const [args] of t.findMany.mock.calls as Array<[{ select?: Record<string, unknown> }]>) {
+        appels++;
+        expect(args.select, `${t.nom}.findMany sans select`).toBeDefined();
+        for (const cle of Object.keys(args.select!)) {
+          expect(
+            INTERDITS.some((i) => cle.toLowerCase().includes(i.toLowerCase())),
+            `${t.nom}.findMany lit ${cle}`,
+          ).toBe(false);
+        }
+      }
+    }
+    return appels;
+  }
+
+  it("recalculerSiteRoutes : chaque lecture porte un select sans corps", async () => {
+    const b = base();
+    pageJour(b, "2026-11-05", "/fr/blog/a", 2, 100, 4);
+    b.siteRoute.lignes.push({
+      id: "r1",
+      pathRendered: "/fr/blog/a/",
+      visibility: "public",
+      removedAt: null,
+      isIndexable: true,
+    });
+    await recalculerSiteRoutes(prismaDe(b), { maintenant: MAINTENANT });
+    const appels = verifier([
+      { nom: "siteRoute", findMany: b.siteRoute.findMany },
+      { nom: "gscImportRun", findMany: b.gscImportRun.findMany },
+      { nom: "gscPageJour", findMany: b.gscPageJour.findMany },
+    ]);
+    expect(appels).toBeGreaterThanOrEqual(3);
+  });
+
+  it("recalculerKeywordTracking : chaque lecture porte un select sans corps", async () => {
+    const b = base();
+    b.article.lignes.push({
+      id: "art1",
+      status: "published",
+      isNews: false,
+      templateVariant: null,
+      indexationTier: "tier_1_indexable",
+      publishedAt: new Date("2026-10-01T00:00:00Z"),
+      translations: [{ locale: "fr", slug: "mon-article" }],
+    });
+    b.gscRequete.lignes.push({ id: 1, texte: "formation ia" });
+    b.gscPageRequeteJour.lignes.push({
+      date: jourDate("2026-11-05"),
+      typeRecherche: "web",
+      chemin: "/fr/blog/mon-article",
+      requeteId: 1,
+      clics: 1,
+      impressions: 10,
+      positionSum: 30,
+    });
+    await recalculerKeywordTracking(prismaDe(b), { maintenant: MAINTENANT });
+    const appels = verifier([
+      { nom: "article", findMany: b.article.findMany },
+      { nom: "gscImportRun", findMany: b.gscImportRun.findMany },
+      { nom: "gscPageRequeteJour", findMany: b.gscPageRequeteJour.findMany },
+      { nom: "gscRequete", findMany: b.gscRequete.findMany },
+    ]);
+    expect(appels).toBeGreaterThanOrEqual(4);
+  });
+});
+
 describe("metriquesPageDepuisHistorique (tier-lifecycle)", () => {
   it("même forme que l'ancien appel, sur la fenêtre demandée (14 jours = les 14 derniers)", async () => {
     const b = base();

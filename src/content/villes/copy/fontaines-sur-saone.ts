@@ -49,7 +49,7 @@ export const FONTAINES_SUR_SAONE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Fontaines-sur-Saône et nord lyonnais ?",
-      a: "Oui, Axion-IA.com intervient à Fontaines-sur-Saône et tout le nord lyonnais (Neuville-sur-Saône limitrophe, Caluire-et-Cuire, Collonges-au-Mont-d'Or). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Fontaines-sur-Saône et tout le nord lyonnais (Neuville-sur-Saône limitrophe, Caluire-et-Cuire, Collonges-au-Mont-d'Or). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professions libérales fontainois ?",
@@ -65,7 +65,7 @@ export const FONTAINES_SUR_SAONE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Fontaines-sur-Saône ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Fontaines-sur-Saône, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Fontaines-sur-Saône, comme partout en France.",
     },
   ],
 };

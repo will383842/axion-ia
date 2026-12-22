@@ -49,7 +49,7 @@ export const MONDEVILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Mondeville et est agglomération Caen ?",
-      a: "Oui, Axion-IA.com intervient à Mondeville et toute l'agglomération caennaise est (Colombelles, Hérouville-Saint-Clair, Giberville, Démouville). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Mondeville et toute l'agglomération caennaise est (Colombelles, Hérouville-Saint-Clair, Giberville, Démouville). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les entreprises des zones d'activités de Mondeville ?",
@@ -65,7 +65,7 @@ export const MONDEVILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Mondeville ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Mondeville, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Mondeville, comme partout en France.",
     },
   ],
 };

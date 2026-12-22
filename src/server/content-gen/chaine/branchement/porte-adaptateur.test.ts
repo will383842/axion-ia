@@ -1,3 +1,4 @@
+import { auteurAffichePourPorte } from "@/lib/blog/auteur-article";
 import { describe, expect, it } from "vitest";
 import type { VerdictPorte as VerdictReel } from "../../porte-qualite/types";
 import { actionApresVerdict, publicationAutorisee } from "../contrat-porte";
@@ -35,7 +36,8 @@ describe("sortiePorteDepuisVerdict (conception § 6, test 15)", () => {
     expect(s.verdict).toBe("a_corriger");
     expect(s.criteres).toEqual([
       { id: "B01", etat: "ok", preuve: "", raison: "" },
-      { id: "B11a", etat: "echec", preuve: "a | b", raison: "H1 absent" },
+      // Lot porte : la porte ne localise rien, l'adaptateur transmet la section (B11 = page entière).
+      { id: "B11a", etat: "echec", preuve: "a | b", raison: "H1 absent", section: "global" },
       { id: "B11c", etat: "non_evalue", preuve: "", raison: "" },
     ]);
   });
@@ -91,7 +93,7 @@ describe("contenuPorteDepuisEntree", () => {
     expect(c).not.toBeNull();
     expect(c?.titre).toBe("Un titre");
     expect(c?.directAnswer).toBe("Réponse directe ici.");
-    expect(c?.auteur).toEqual({ nom: "Axion-IA", type: "Organization", reel: true });
+    expect(c?.auteur).toEqual(auteurAffichePourPorte());
     expect(c?.datePublished).toBe("2026-12-05");
   });
 

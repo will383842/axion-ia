@@ -49,7 +49,7 @@ export const LAVELANET_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Lavelanet et dans le Pays d'Olmes ?",
-      a: "Oui, Axion-IA.com intervient à Lavelanet et dans tout le Pays d'Olmes (Montségur, Laroque-d'Olmes, Mirepoix, Bélesta). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Lavelanet et dans tout le Pays d'Olmes (Montségur, Laroque-d'Olmes, Mirepoix, Bélesta). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME textile et industries reconverties ?",

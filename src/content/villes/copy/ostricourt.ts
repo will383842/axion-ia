@@ -30,8 +30,8 @@ export const OSTRICOURT_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Ostricourt : diagnostic adapté aux TPE artisans BTP, PME sous-traitance industrielle et logistique du bassin minier entre Douai et Lens. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Ostricourt : diagnostic adapté aux TPE artisans BTP, PME sous-traitance industrielle et logistique du bassin minier entre Douai et Lens. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Ostricourt : diagnostic adapté aux TPE artisans BTP, PME sous-traitance industrielle et logistique du bassin minier entre Douai et Lens. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Ostricourt : diagnostic adapté aux TPE artisans BTP, PME sous-traitance industrielle et logistique du bassin minier entre Douai et Lens. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Ostricourt : formations pratiques adaptées TPE/PME du bassin minier, ateliers outils IA métier logistique et BTP. Vos collaborateurs sont autonomes ensuite.",
@@ -49,11 +49,11 @@ export const OSTRICOURT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Ostricourt et dans le bassin minier ?",
-      a: "Oui, Axion-IA.com intervient à Ostricourt et dans tout le bassin minier entre Douai et Lens (Hénin-Beaumont, Carvin, Oignies). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Ostricourt et dans tout le bassin minier entre Douai et Lens (Hénin-Beaumont, Carvin, Oignies). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Ostricourt  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME d'Ostricourt souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME d'Ostricourt souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les entreprises logistique et transport sur l'axe A1 ?",
@@ -65,7 +65,7 @@ export const OSTRICOURT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Ostricourt ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Ostricourt est au carrefour du bassin minier. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Ostricourt est au carrefour du bassin minier. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

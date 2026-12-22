@@ -10,6 +10,7 @@ import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { JsonLd } from "@/components/marketing/JsonLd";
@@ -52,6 +53,9 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (locale !== "fr" || !hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("barometre", locale)) {
+    return avecApercu("barometre", await (await import("./_v2027/meta-2027")).metaBarometre2027());
+  }
   const meta = await buildProductMetadata({
     locale,
     path: BAROMETRE_PATH,
@@ -116,6 +120,10 @@ export default async function BarometrePage({ params }: Props) {
   const { locale } = await params;
   if (locale !== "fr" || !hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("barometre", locale)) {
+    const { CorpsBarometre2027 } = await import("./_v2027/Corps");
+    return <CorpsBarometre2027 />;
+  }
 
   const jsonLd = buildBarometreJsonLd(locale as Locale);
   const breadcrumbItems = [

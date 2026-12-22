@@ -43,11 +43,97 @@ interface Props {
   avecEmail: boolean;
   desactive?: boolean;
   valeurs?: ValeursInitiales;
+  /** Pages 2027 seulement : les champs facultatifs sont repliés. Absent/faux = affichage historique, inchangé. */
+  replie?: boolean;
 }
 
-export function ChampsAvisClient({ avecEmail, desactive = false, valeurs = {} }: Props) {
+export function ChampsAvisClient({
+  avecEmail,
+  desactive = false,
+  valeurs = {},
+  replie = false,
+}: Props) {
   const anneeCourante = new Date().getFullYear();
   const annees = Array.from({ length: 6 }, (_, i) => anneeCourante - i).filter((a) => a >= 2020);
+  const facultatifs = (
+    <>
+      <div className="md:col-span-2">
+        <label htmlFor="companyName" className={LABEL}>
+          Entreprise (facultatif)
+        </label>
+        <input
+          id="companyName"
+          name="companyName"
+          maxLength={200}
+          defaultValue={valeurs.entreprise ?? ""}
+          autoComplete="organization"
+          className={CHAMP}
+          disabled={desactive}
+        />
+        <label className="mt-2 flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            name="entrepriseAffichee"
+            className="mt-1 h-4 w-4"
+            disabled={desactive}
+          />
+          <span>Afficher le nom de mon entreprise avec mon avis</span>
+        </label>
+      </div>
+      <div>
+        <label htmlFor="authorRole" className={LABEL}>
+          Votre fonction (facultatif)
+        </label>
+        <input
+          id="authorRole"
+          name="authorRole"
+          maxLength={80}
+          className={CHAMP}
+          disabled={desactive}
+          placeholder="Par exemple : gérante"
+        />
+      </div>
+      <div>
+        <label htmlFor="companySize" className={LABEL}>
+          Taille de l&apos;entreprise (facultatif)
+        </label>
+        <select id="companySize" name="companySize" className={CHAMP} disabled={desactive}>
+          <option value="">—</option>
+          {TAILLES_ENTREPRISE.map((t) => (
+            <option key={t} value={t}>
+              {libelleTailleEntreprise(t)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label htmlFor="clientSector" className={LABEL}>
+          Secteur d&apos;activité (facultatif)
+        </label>
+        <select id="clientSector" name="clientSector" className={CHAMP} disabled={desactive}>
+          <option value="">—</option>
+          {CLIENT_SECTORS.map((s) => (
+            <option key={s.slug} value={s.slug}>
+              {s.emoji} {s.labelFr}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label htmlFor="city" className={LABEL}>
+          Ville (facultatif)
+        </label>
+        <input
+          id="city"
+          name="city"
+          maxLength={120}
+          autoComplete="address-level2"
+          className={CHAMP}
+          disabled={desactive}
+        />
+      </div>
+    </>
+  );
   return (
     <>
       <fieldset className="min-w-0 space-y-4">
@@ -214,82 +300,18 @@ export function ChampsAvisClient({ avecEmail, desactive = false, valeurs = {} }:
               </p>
             </div>
           ) : null}
-          <div className="md:col-span-2">
-            <label htmlFor="companyName" className={LABEL}>
-              Entreprise (facultatif)
-            </label>
-            <input
-              id="companyName"
-              name="companyName"
-              maxLength={200}
-              defaultValue={valeurs.entreprise ?? ""}
-              autoComplete="organization"
-              className={CHAMP}
-              disabled={desactive}
-            />
-            <label className="mt-2 flex items-start gap-2 text-sm">
-              <input
-                type="checkbox"
-                name="entrepriseAffichee"
-                className="mt-1 h-4 w-4"
-                disabled={desactive}
-              />
-              <span>Afficher le nom de mon entreprise avec mon avis</span>
-            </label>
-          </div>
-          <div>
-            <label htmlFor="authorRole" className={LABEL}>
-              Votre fonction (facultatif)
-            </label>
-            <input
-              id="authorRole"
-              name="authorRole"
-              maxLength={80}
-              className={CHAMP}
-              disabled={desactive}
-              placeholder="Par exemple : gérante"
-            />
-          </div>
-          <div>
-            <label htmlFor="companySize" className={LABEL}>
-              Taille de l&apos;entreprise (facultatif)
-            </label>
-            <select id="companySize" name="companySize" className={CHAMP} disabled={desactive}>
-              <option value="">—</option>
-              {TAILLES_ENTREPRISE.map((t) => (
-                <option key={t} value={t}>
-                  {libelleTailleEntreprise(t)}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="clientSector" className={LABEL}>
-              Secteur d&apos;activité (facultatif)
-            </label>
-            <select id="clientSector" name="clientSector" className={CHAMP} disabled={desactive}>
-              <option value="">—</option>
-              {CLIENT_SECTORS.map((s) => (
-                <option key={s.slug} value={s.slug}>
-                  {s.emoji} {s.labelFr}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="city" className={LABEL}>
-              Ville (facultatif)
-            </label>
-            <input
-              id="city"
-              name="city"
-              maxLength={120}
-              autoComplete="address-level2"
-              className={CHAMP}
-              disabled={desactive}
-            />
-          </div>
+          {replie ? null : facultatifs}
         </div>
+        {replie ? (
+          /* 2027 : champs facultatifs repliés (téléphone d'abord) ; ils restent dans le formulaire et sont envoyés même fermés. */
+          <details className="border-border-strong rounded-lg border">
+            {/* Le remplissage est sur le résumé : toute la ligne (et pas seulement le texte) ouvre le repli. */}
+            <summary className="text-fg min-h-11 cursor-pointer px-3.5 py-3 text-sm font-medium">
+              Précisions facultatives (entreprise, fonction, ville…)
+            </summary>
+            <div className="grid gap-4 px-3.5 pt-1 pb-4 md:grid-cols-2">{facultatifs}</div>
+          </details>
+        ) : null}
       </fieldset>
 
       <ChampPhoto desactive={desactive} avecType />

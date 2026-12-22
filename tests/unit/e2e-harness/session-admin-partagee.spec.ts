@@ -78,8 +78,8 @@ describe("le cache de session admin refuse de rendre ce qu'il ne peut pas garant
     const dossier = join(tmpdir(), "axion-e2e-session");
     mkdirSync(dossier, { recursive: true });
     const cle = `${a}|${PREFIXE}`.replace(/[^a-zA-Z0-9._-]/g, "_");
-    // 21 minutes : au-delà de la borne de 20 min du module.
-    const vieux = Date.now() - 21 * 60 * 1000;
+    // 61 minutes : au-delà de la borne de 60 min du module.
+    const vieux = Date.now() - 61 * 60 * 1000;
     writeFileSync(
       join(dossier, `${cle}.json`),
       JSON.stringify({ ecritLe: vieux, cookies: COOKIES }),
@@ -87,6 +87,20 @@ describe("le cache de session admin refuse de rendre ce qu'il ne peut pas garant
     );
 
     expect(lireSessionPartagee(a, PREFIXE)).toBeNull();
+  });
+
+  it("rend encore la session après 29 min — une suite de 28 min ne la perd pas en route (run 51026564508)", () => {
+    const a = adresseNeuve();
+    const dossier = join(tmpdir(), "axion-e2e-session");
+    mkdirSync(dossier, { recursive: true });
+    const cle = `${a}|${PREFIXE}`.replace(/[^a-zA-Z0-9._-]/g, "_");
+    writeFileSync(
+      join(dossier, `${cle}.json`),
+      JSON.stringify({ ecritLe: Date.now() - 29 * 60 * 1000, cookies: COOKIES }),
+      "utf8",
+    );
+
+    expect(lireSessionPartagee(a, PREFIXE)).toEqual(COOKIES);
   });
 
   it("🔴 ne rend JAMAIS la session d'une autre adresse ni d'un autre préfixe", () => {

@@ -49,11 +49,11 @@ export const FONTAINE_LES_DIJON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Fontaine-lès-Dijon ?",
-      a: "Oui, Axion-IA.com intervient à Fontaine-lès-Dijon et dans tout le nord dijonnais (Talant, Daix, Ahuy, Hauteville-lès-Dijon). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Fontaine-lès-Dijon et dans tout le nord dijonnais (Talant, Daix, Ahuy, Hauteville-lès-Dijon). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Fontaine-lès-Dijon  ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et professions libérales fontainoises, il inclut un diagnostic complet, une cartographie des cas d'usage IA et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et professions libérales fontainoises, il inclut un diagnostic complet, une cartographie des cas d'usage IA et un ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les cabinets médicaux à Fontaine-lès-Dijon ?",

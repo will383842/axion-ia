@@ -22,7 +22,7 @@ export function NewSessionForm(): React.ReactElement {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="bg-terracotta rounded-md px-4 py-2 text-sm font-semibold text-white"
+        className="bg-terracotta efb-t rounded-md px-4 py-2 text-sm font-semibold text-white"
       >
         + Nouvelle séance
       </button>
@@ -52,15 +52,15 @@ export function NewSessionForm(): React.ReactElement {
   }
 
   return (
-    <div className="border-border bg-sand space-y-3 rounded-lg border p-4">
-      <h2 className="text-mocha text-sm font-semibold">Nouvelle séance</h2>
+    <div className="border-border bg-sand efb-carte space-y-3 rounded-lg border p-4">
+      <h2 className="text-mocha efb-t text-sm font-semibold">Nouvelle séance</h2>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="text-mocha text-xs font-medium">
+        <label className="text-mocha efb-tp text-xs font-medium">
           Prestation
           <select
             value={slug}
             onChange={(e) => setSlug(e.target.value)}
-            className="border-border mt-1 block w-full rounded border px-2 py-1.5 text-sm"
+            className="border-border efb-champ efb-t mt-1 block w-full rounded border px-2 py-1.5 text-sm"
           >
             {COACHING_INTERVENTIONS.map((i) => (
               <option key={i.slug} value={i.slug}>
@@ -69,57 +69,57 @@ export function NewSessionForm(): React.ReactElement {
             ))}
           </select>
         </label>
-        <label className="text-mocha text-xs font-medium">
+        <label className="text-mocha efb-tp text-xs font-medium">
           Date de la séance
           <input
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="border-border mt-1 block w-full rounded border px-2 py-1.5 text-sm"
+            className="border-border efb-champ efb-t mt-1 block w-full rounded border px-2 py-1.5 text-sm"
           />
         </label>
-        <label className="text-mocha text-xs font-medium">
+        <label className="text-mocha efb-tp text-xs font-medium">
           Bénéficiaire (nom)
           <input
             type="text"
             value={nom}
             onChange={(e) => setNom(e.target.value)}
-            className="border-border mt-1 block w-full rounded border px-2 py-1.5 text-sm"
+            className="border-border efb-champ efb-t mt-1 block w-full rounded border px-2 py-1.5 text-sm"
           />
         </label>
-        <label className="text-mocha text-xs font-medium">
+        <label className="text-mocha efb-tp text-xs font-medium">
           Entreprise
           <input
             type="text"
             value={entreprise}
             onChange={(e) => setEntreprise(e.target.value)}
-            className="border-border mt-1 block w-full rounded border px-2 py-1.5 text-sm"
+            className="border-border efb-champ efb-t mt-1 block w-full rounded border px-2 py-1.5 text-sm"
           />
         </label>
-        <label className="text-mocha text-xs font-medium sm:col-span-2">
+        <label className="text-mocha efb-tp text-xs font-medium sm:col-span-2">
           E-mail bénéficiaire (optionnel)
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="border-border mt-1 block w-full rounded border px-2 py-1.5 text-sm"
+            className="border-border efb-champ efb-t mt-1 block w-full rounded border px-2 py-1.5 text-sm"
           />
         </label>
       </div>
-      {error ? <p className="text-error text-xs">{error}</p> : null}
+      {error ? <p className="text-error efb-tp text-xs">{error}</p> : null}
       <div className="flex gap-2">
         <button
           type="button"
           disabled={pending}
           onClick={submit}
-          className="bg-terracotta rounded-md px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="bg-terracotta efb-t rounded-md px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
         >
           {pending ? "Création…" : "Créer la séance"}
         </button>
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="text-fg-muted rounded-md px-3 py-2 text-sm hover:underline"
+          className="text-fg-muted efb-t rounded-md px-3 py-2 text-sm hover:underline"
         >
           Annuler
         </button>

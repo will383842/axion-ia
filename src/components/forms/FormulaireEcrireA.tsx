@@ -24,7 +24,7 @@ import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import type { IssueEquipe } from "@/lib/equipe/reussite-client";
 import {
   mentionTransmission,
-  motRappele,
+  rappelAnnonce,
   scinderNom,
   validerEcrireA,
   type Erreurs,
@@ -44,9 +44,11 @@ interface Props {
   action: (prev: UnifiedContactState, fd: FormData) => Promise<UnifiedContactState>;
   prenom: string;
   accord: AccordPersonne;
-  /** Promesse des 4 heures permise : ajoute la précision sous le champ SIRET. */
+  /** Information de la personne promise : ajoute la précision sous le champ SIRET. */
   promesse?: boolean;
   depuisAppel: string;
+  /** Page provisoire : le message reste chez Axion-IA.com (mention de transmission adaptée). */
+  provisoire?: boolean;
 }
 
 function Champ({
@@ -91,12 +93,14 @@ export function FormulaireEcrireA({
   accord,
   promesse = false,
   depuisAppel,
+  provisoire = false,
 }: Props) {
   const [erreurs, setErreurs] = React.useState<Erreurs>({});
   const [envoi, setEnvoi] = React.useState(false);
   const [erreurServeur, setErreurServeur] = React.useState<string | null>(null);
   const [issue, setIssue] = React.useState<IssueEquipe | null>(null);
   const [envoye, setEnvoye] = React.useState(false);
+  const [rappel, setRappel] = React.useState(false);
   const { token, widget, reset } = useTurnstileToken("unified-contact");
   // Seuls les id réellement rendus : un `aria-describedby` vers un id absent est une faute d'a11y.
   const lienErreur = (id: string, e?: string, aide = false) =>
@@ -148,6 +152,7 @@ export function FormulaireEcrireA({
         return;
       }
       setIssue(r.equipe ?? null);
+      setRappel(rappelAnnonce(donnees.get("rappel") === "on", valeurs.telephone));
       setEnvoye(true);
     } catch (err) {
       reset();
@@ -162,7 +167,15 @@ export function FormulaireEcrireA({
   }
 
   if (envoye) {
-    return <EcranEnvoye prenom={prenom} accord={accord} issue={issue} depuisAppel={depuisAppel} />;
+    return (
+      <EcranEnvoye
+        prenom={prenom}
+        accord={accord}
+        issue={issue}
+        depuisAppel={depuisAppel}
+        rappelSouhaite={rappel}
+      />
+    );
   }
 
   return (
@@ -237,7 +250,7 @@ export function FormulaireEcrireA({
           aria-describedby={lienErreur("ecrire-telephone", erreurs.telephone)}
         />
       </Champ>
-      <label className="flex items-start gap-3 text-sm" htmlFor="ecrire-rappel">
+      <label className="flex min-h-11 items-start gap-3 text-sm" htmlFor="ecrire-rappel">
         <input
           id="ecrire-rappel"
           type="checkbox"
@@ -245,7 +258,14 @@ export function FormulaireEcrireA({
           className="accent-terracotta mt-1 h-5 w-5 shrink-0"
         />
         <span>
-          Je souhaite, si possible, être {motRappele(accord)} par {prenom}
+          {provisoire ? (
+            <>J&apos;accepte d&apos;être rappelé(e) par Axion-IA.com au sujet de cette demande.</>
+          ) : (
+            <>
+              J&apos;accepte d&apos;être rappelé(e) par {prenom} ou par Axion-IA.com au sujet de
+              cette demande.
+            </>
+          )}
         </span>
       </label>
       <Champ id="ecrire-message" label="Votre message" requis erreur={erreurs.message}>
@@ -281,7 +301,7 @@ export function FormulaireEcrireA({
           >
             politique de confidentialité
           </Link>
-          . {mentionTransmission(prenom)}
+          . {mentionTransmission(prenom, provisoire)}
         </label>
       </div>
       {erreurs.consent ? (
@@ -310,7 +330,7 @@ export function FormulaireEcrireA({
         <Cta
           href="/appel"
           variant="outline"
-          size="sm"
+          size="md"
           className={classeEvenementAppel(depuisAppel)}
         >
           Réserver un appel

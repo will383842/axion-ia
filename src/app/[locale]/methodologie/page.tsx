@@ -43,6 +43,7 @@ import {
 } from "@/lib/seo";
 import { dateRoute } from "@/lib/seo/fraicheur";
 import { INTERVENTION_TIERS, getTierById } from "@/content/pricing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -51,6 +52,11 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("methodologie", locale)) {
+    const { metaMethodologie2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("methodologie", await metaMethodologie2027());
+  }
   return buildProductMetadata({
     locale,
     path: "/methodologie",
@@ -85,6 +91,11 @@ export default async function MethodologyPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("methodologie", locale)) {
+    const { CorpsMethodologie2027 } = await import("./_v2027/Corps");
+    return <CorpsMethodologie2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 

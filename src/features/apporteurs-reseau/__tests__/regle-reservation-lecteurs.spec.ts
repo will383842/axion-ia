@@ -27,6 +27,7 @@ describe("lecteurs de presentation_reservation.regle", () => {
     for (const f of [
       "passage-quotidien.ts",
       "rapprochement-rendez-vous.ts",
+      "reservation-presentation.ts",
       "validation-rendez-vous.ts",
     ]) {
       const src = lire(f);

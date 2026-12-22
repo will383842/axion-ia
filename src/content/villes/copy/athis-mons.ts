@@ -36,8 +36,8 @@ export const ATHIS_MONS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place 4 h à Athis-Mons dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, logistique Orly ou services, livré sous 5 jours ouvrés.",
-      en: "Audit sur place 4 h à Athis-Mons dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, logistique Orly ou services, livré sous 5 jours ouvrés.",
+      fr: "Audit sur place 4 h à Athis-Mons dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, logistique Orly ou services.",
+      en: "Audit sur place 4 h à Athis-Mons dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, logistique Orly ou services.",
     },
     interventions: {
       fr: "Formation 4 h dès {{price:intervention-4h|flat}} à Athis-Mons pour automatiser devis, relances clients et suivi terrain — code custom, pas de no-code.",
@@ -220,7 +220,7 @@ export const ATHIS_MONS_COPY: VilleCopy = {
           },
           {
             q: "Do you cover the towns around Athis-Mons?",
-            a: "Yes. Axion-IA.com works anywhere in France, on site or remotely, including across the Grand-Orly Seine Bièvre territory: Juvisy-sur-Orge, Paray-Vieille-Poste, Savigny-sur-Orge, Ablon-sur-Seine and Villeneuve-le-Roi.",
+            a: "Yes. Axion-IA.com works at your premises anywhere in France, including across the Grand-Orly Seine Bièvre territory: Juvisy-sur-Orge, Paray-Vieille-Poste, Savigny-sur-Orge, Ablon-sur-Seine and Villeneuve-le-Roi.",
           },
         ],
         guarantees:
