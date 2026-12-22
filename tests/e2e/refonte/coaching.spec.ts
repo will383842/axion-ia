@@ -85,7 +85,7 @@ test.describe("Coaching IA v2027, aperçu allumé", () => {
       await exigerForme(page);
 
       // La feuille de la page est réellement chargée (réponse 200) ET appliquée (style calculé du héros).
-      // (feuille écrite dans le HTML depuis VITESSE : `<style data-href>` ; repli `<link>` accepté)
+      // (feuille de page écrite dans le HTML : `<style data-feuille>` ; repli `<link>` accepté)
       expect(await feuilleAppliquee(page, "coaching.css")).toBe(true);
       const grille = await page.evaluate(
         () => getComputedStyle(document.querySelector(".cch-hero-in")!).display,

@@ -12,6 +12,7 @@ import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import {
   approveReview,
+  approveReviewEnForcant,
   approveReviewMalgreReserves,
   approveReviewMalgreScore,
   promoteToTier1,
@@ -134,6 +135,10 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
       formData.get("notes") ? String(formData.get("notes")) : undefined,
       empreinteVue(formData),
     );
+  }
+  async function approveEnForcant(_etat: ResultatAction | null, formData: FormData) {
+    "use server";
+    return approveReviewEnForcant(id, empreinteVue(formData));
   }
   async function approveDespiteReserves(_etat: ResultatAction | null, formData: FormData) {
     "use server";
@@ -430,6 +435,25 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
               Approuver et publier (visible sur Google)
             </SubmitButton>
           </FormulaireAvecRefus>
+        ) : null}
+
+        {estEnAttente ? (
+          <details className="mb-[var(--space-admin-6)]">
+            <summary className="admin-link">Approuver quand même</summary>
+            <FormulaireAvecRefus action={approveEnForcant}>
+              <p className="admin-meta-block">
+                Publie tout de suite, sans tenir compte de la porte qualité (ni la forme, ni le
+                fond). Seuls les interdits de publication de la marque restent bloquants. Votre nom
+                et la date sont notés sur la fiche.
+              </p>
+              {empreinteAffichee ? (
+                <input type="hidden" name="empreinteTexte" value={empreinteAffichee} />
+              ) : null}
+              <SubmitButton className="admin-button" pendingLabel="Publication…">
+                Oui, approuver et publier
+              </SubmitButton>
+            </FormulaireAvecRefus>
+          </details>
         ) : null}
 
         {estEnAttente && !sousSeuil && reserves && reserves.etat === "avec_reserve" ? (

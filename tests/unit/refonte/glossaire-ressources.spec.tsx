@@ -91,11 +91,9 @@ const h1 = (html: string) =>
   );
 
 describe("interrupteur", () => {
-  it("glossaire, fiche et ressources sont « nouvelle » ; barometre (non comparé) reste « ancienne »", () => {
+  it("glossaire, fiche, ressources et barometre (allumé au lot 3) sont « nouvelle »", () => {
     for (const [cle] of PAGES) {
-      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe(
-        cle === "barometre" ? "ancienne" : "nouvelle",
-      );
+      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("nouvelle");
     }
   });
   it("chaque page.tsx porte pageNouvelle(<clé>) et n'importe _v2027 qu'à la demande", () => {

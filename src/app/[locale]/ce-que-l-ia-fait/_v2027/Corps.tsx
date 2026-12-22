@@ -498,8 +498,6 @@ export function CorpsCasUsageHub2027() {
                 <li>
                   Pour les PME, des tâches qui reviennent chaque semaine, préparées pour vous.
                 </li>
-                <li>Pour les ETI, plusieurs équipes, des tâches communes à alléger.</li>
-                <li>Pour les grands groupes, des tâches précises, validées par vos équipes.</li>
                 <li>Pour les associations, plus de temps pour votre mission.</li>
                 <li>Pour les collectivités, plannings, appels d’offres et accueil du public.</li>
               </ul>

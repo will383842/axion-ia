@@ -9,6 +9,8 @@
  */
 import type { FichePublique, VilleConnue } from "@/lib/equipe";
 import { FondFranceSombre } from "@/components/carte-france/CarteFranceUnique";
+import { ChargeurZoom } from "@/components/carte-france/ChargeurZoom";
+import type { PointZoom } from "@/components/carte-france/zoom-logique";
 import { preparerCarte, type Amas, type DonneesCarte } from "../carte-donnees";
 import {
   COLLECTIVITES_OUTRE_MER,
@@ -166,6 +168,18 @@ function CarteTracee({
   const initial =
     filtreInitial !== "tous" && rolesPresents.includes(filtreInitial) ? filtreInitial : "tous";
   const rangDe = new Map(d.amas.flatMap((a) => a.personnes).map((f, i) => [f.slug, i] as const));
+  // Points zoomables : la métropole, à la position de leur ville (même forme que la carte des pages vitrines).
+  const pointsZoom: PointZoom[] = d.amas
+    .filter((a) => a.outreMer === null)
+    .flatMap((a) =>
+      a.personnes.map((f) => ({
+        id: f.slug,
+        x: a.centre.x,
+        y: a.centre.y,
+        lieu: a.libelle,
+        ancre: a.ancre,
+      })),
+    );
   const nbNouveaux = d.amas.flatMap((a) => a.personnes).filter((f) => f.nouvelArrivant).length;
 
   return (
@@ -204,7 +218,7 @@ function CarteTracee({
       <div className="cg">
         <div className="cw">
           <div className="cmap">
-            <div className="carte">
+            <div className="carte" data-cadre-carte="">
               <FondFranceSombre className="fr" />
               <PointsMetropole
                 donnees={d}
@@ -215,6 +229,7 @@ function CarteTracee({
                 siege={avecSiege}
                 fichesSiege={fichesSiege}
               />
+              {pointsZoom.length > 0 ? <ChargeurZoom points={pointsZoom} /> : null}
             </div>
             {afficherOutreMer ? (
               <EncartsOutreMer

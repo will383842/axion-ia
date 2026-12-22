@@ -356,7 +356,9 @@ export function CarteFranceGenerique({
               {ici ? <Epingle x={ici.x} y={ici.y} t={68} /> : null}
             </svg>
             {couche ? <div className="couche">{couche}</div> : null}
-            {zoom && zoom.length > 0 ? <ChargeurZoom points={zoom} /> : null}
+            {zoom && zoom.length > 0 ? (
+              <ChargeurZoom points={zoom} ancreListes={avecColonne ? `listes-${id}` : undefined} />
+            ) : null}
             {ici?.etiquette ? (
               <span
                 aria-hidden="true"
@@ -429,7 +431,7 @@ export function CarteFranceGenerique({
           ) : null}
         </div>
         {avecColonne ? (
-          <div>
+          <div id={`listes-${id}`}>
             {compteurs && compteurs.length > 0 ? (
               <dl
                 className={`m-0 grid gap-2.5 ${compteurs.length >= 3 ? "grid-cols-3" : "grid-cols-2"}`}

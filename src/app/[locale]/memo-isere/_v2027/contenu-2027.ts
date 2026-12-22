@@ -7,8 +7,8 @@ import { DOSSIER_COMPLET_PATH } from "@/lib/commercial-application/lead-apporteu
 
 export const CHEMIN = "/memo-isere";
 export const LANDING_MESURE = "apporteur-memo-isere";
-export const DATE_MAJ_ISO = "2026-12-19";
-export const DATE_MAJ_LISIBLE = "19 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-22";
+export const DATE_MAJ_LISIBLE = "22 décembre 2026";
 
 export const TITRE_META = "Apporteur d’affaires IA en Isère · Journée IA · Axion-IA.com";
 export const DESCRIPTION_META =
@@ -45,7 +45,14 @@ export const ETAPES = [
   { titre: "Vous êtes payé", appui: "Une commission, une fois la journée payée.", icone: "euro" },
 ] as const;
 
+export const TITRE_EN_BREF = "En bref";
 export const TITRE_FAUT = { avant: "Ce qu’il ", accent: "faut" } as const;
+export const COMMISSION = {
+  gros: "Une commission",
+  suite: "sur chaque Journée IA payée",
+  detail: "Le détail figure dans le contrat, à lire avant de signer. Aucun revenu n’est promis.",
+} as const;
+export const FINAL = { avant: "Trois minutes, ", accent: "sans CV" } as const;
 export const PUCES = ["Connaître des dirigeants", "Un SIREN actif", "Aucun CV"] as const;
 
 export const TITRE_FAQ = { avant: "Vos ", accent: "questions" } as const;

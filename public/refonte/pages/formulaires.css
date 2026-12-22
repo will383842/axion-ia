@@ -326,3 +326,17 @@
   font-size: 1rem;
   line-height: 1.5;
 }
+
+/* Score IA TPE-PME : la pastille du nom fait partie du h1 (titre lu en entier) ; elle se pose au-dessus du titre, à sa propre taille. */
+.p27[data-page="diagnostic"] .p27-h--1 .cr-chip {
+  display: flex;
+  width: fit-content;
+  font-family: var(--font-sans);
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+@media (max-width: 999px) {
+  .p27[data-page="diagnostic"] .p27-h--1 .cr-chip {
+    margin-inline: auto;
+  }
+}

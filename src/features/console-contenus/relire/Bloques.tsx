@@ -1,6 +1,6 @@
 // Fiches en attente SOUS le seuil de qualité (lot L2 de F156), section `#bloques`.
-// Pas d'« Approuver » ici : `approveReview` le refuserait de toute façon. On peut lire pourquoi,
-// ou écarter la fiche (motif obligatoire, confirmation). Aucune action de masse.
+// Pas d'« Approuver » ordinaire ici : `approveReview` le refuserait. On lit pourquoi (sur place), on peut
+// « Approuver quand même » (C52, une confirmation) ou écarter la fiche (motif obligatoire, confirmation). Aucune action de masse.
 // Pas de bouton « Réécrire » (présent sur la maquette) : la seule action de régénération du dépôt,
 // `regenerateArticle(articleId)`, vise un article DÉJÀ publié ; une fiche bloquée n'a qu'un job et une
 // revue, pas d'article. On ne l'invente pas : à brancher quand une action serveur existera pour un job.
@@ -9,6 +9,7 @@ import Link from "next/link";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
 import { cleFiche, lienFiche } from "../liens";
 import { ecarterDepuisConsole } from "./actions";
+import { ApprouverQuandMeme } from "./ApprouverQuandMeme";
 import type { FicheARelire } from "./donnees";
 import { Meta, Note, RefusFiche } from "./Liste";
 import { retenueLisible, type MessageRelire } from "./message";
@@ -65,12 +66,23 @@ export function Bloques({
                 ) : null}
               </div>
               <div className="cc-act">
-                <Link
-                  className="cc-btn cc-btn-s cc-sm cc-relire-btn"
-                  href={lienFiche(adminPrefix, cleFiche("j", f.jobId))}
-                >
-                  Voir pourquoi<span className="cc-sr"> « {f.titre} »</span>
-                </Link>
+                <details className="cc-menu-plus cc-relire-modifs">
+                  <summary className="cc-btn cc-btn-s cc-sm cc-relire-btn">
+                    Voir pourquoi<span className="cc-sr"> « {f.titre} »</span>
+                  </summary>
+                  <p className="cc-relire-pourquoi">
+                    {f.retenuePorte
+                      ? retenueLisible(f.retenuePorte)
+                      : `La note qualité (${f.note ?? "inconnue"}/100) est sous le seuil de ${seuil}/100.`}
+                  </p>
+                  <Link
+                    className="cc-btn cc-btn-s cc-sm cc-relire-btn"
+                    href={lienFiche(adminPrefix, cleFiche("j", f.jobId))}
+                  >
+                    Lire le texte<span className="cc-sr"> « {f.titre} »</span>
+                  </Link>
+                </details>
+                {peutEcrire ? <ApprouverQuandMeme fiche={f} /> : null}
                 {peutEcrire && f.reviewId ? (
                   <details className="cc-menu-plus">
                     <summary className="cc-btn cc-btn-n cc-sm cc-relire-btn">

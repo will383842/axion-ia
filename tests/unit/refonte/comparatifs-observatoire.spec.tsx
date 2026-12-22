@@ -135,9 +135,9 @@ beforeEach(() => {
 });
 
 describe("interrupteur", () => {
-  it("les trois clés de la famille valent « ancienne » sur main", () => {
+  it("les trois clés de la famille valent « nouvelle » (allumées, lot 3)", () => {
     for (const [cle] of PAGES)
-      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("ancienne");
+      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("nouvelle");
   });
   it("chaque page.tsx porte pageNouvelle(<clé>) et n'importe _v2027 qu'à la demande", () => {
     for (const [cle, f] of PAGES) {

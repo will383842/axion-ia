@@ -351,9 +351,10 @@ export async function rendreApercuReduit(
   // Chaque appelant attend SON tour et teste SON signal : un appelant abandonné ne prive jamais les suivants.
   await prendreTourApercu();
   try {
+    // Le signal d'abord : un appelant abandonné reçoit `null` même si le rendu d'un autre vient de finir.
+    if (opts.signal?.aborted) return null;
     const pendantLAttente = lireApercuMemoire(k);
     if (pendantLAttente) return pendantLAttente;
-    if (opts.signal?.aborted) return null;
     // Le dédoublonnage ne couvre que le rendu lui-même.
     const vol = apercusEnVol.find(([c]) => c === k)?.[1];
     if (vol) return await vol;
