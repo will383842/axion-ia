@@ -365,14 +365,14 @@ const FR: TextesPageGuide = {
     cartes: [
       {
         taille: "PME",
-        effectif: "10 à 49 salariés",
+        effectif: "Une ou deux équipes",
         duree: "L'essentiel en 45 minutes",
         lundi:
           "Chronométrez trois tâches répétitives d'une même équipe, testez-les en une heure, puis lancez un pilote de 90 jours sur la meilleure.",
       },
       {
         taille: "PME structurée",
-        effectif: "50 à 249 salariés",
+        effectif: "Plusieurs services",
         duree: "Structurer en 1 h 30",
         lundi:
           "Faites l'inventaire de l'IA de l'ombre (les usages non déclarés), direction par direction, puis chiffrez deux cas d'usage.",
@@ -592,14 +592,14 @@ const EN: TextesPageGuide = {
     cartes: [
       {
         taille: "SME",
-        effectif: "10 to 49 employees",
+        effectif: "One or two teams",
         duree: "The essentials in 45 minutes",
         lundi:
           "Time three repetitive tasks of one team, test them in one hour, then run a 90-day pilot on the best one.",
       },
       {
         taille: "Structured SME",
-        effectif: "50 to 249 employees",
+        effectif: "Several departments",
         duree: "Structure in 1 h 30",
         lundi:
           "Inventory shadow AI (undeclared uses), department by department, then cost two use cases.",

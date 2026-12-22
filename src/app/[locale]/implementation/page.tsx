@@ -215,7 +215,7 @@ export default async function ImplementationListing({ params }: Props) {
       ? "Automatiser votre entreprise avec l’IA · Axion-IA.com"
       : "Custom AI implementation & AI agents · Axion-IA.com",
     description: isFr
-      ? "Implémentation IA sur-mesure pour TPE et PME : agents IA, chatbots, automatisations, intégrations CRM/ERP. Du vrai code, à vous."
+      ? "Implémentation IA sur-mesure pour TPE, PME, associations et collectivités : agents IA, chatbots, automatisations, intégrations CRM/ERP. Du vrai code, à vous."
       : "Custom AI implementation for every company: AI agents, chatbots, automations, CRM/ERP integrations. Real code, yours.",
     speakable: true,
     ...(buildPrimaryImageOfPage("/implementation")

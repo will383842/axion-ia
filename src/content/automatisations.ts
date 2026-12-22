@@ -261,7 +261,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Targeted LinkedIn prospecting",
           benefit:
             "200 qualified prospects contacted each week with a personalized message, no dedicated rep.",
-          audience: "B2B SMB → mid-market",
+          audience: "B2B SMB",
         },
         {
           title: "Automatic inbound lead scoring",
@@ -392,7 +392,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "SEO article generation",
           benefit:
             "Your site climbs on Google on your industry keywords, without paying €1,500/month to an agency." /* price-exempt: competitor SEO agency cost, not an Axion-IA.com price */,
-          audience: "Small business → mid-market",
+          audience: "Small business → SMB",
         },
         {
           title: "Product visual creation",
@@ -583,7 +583,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Chatbot interne sur vos procédures",
           benefit:
             "Vos équipes obtiennent une réponse instantanée à toutes leurs questions RH/IT/paie. Plus de tickets, plus d'interruptions.",
-          audience: "PME (>30 personnes)",
+          audience: "PME",
         },
         {
           title: "Génération automatique de fiches de poste",
@@ -643,7 +643,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Internal chatbot on your procedures",
           benefit:
             "Your teams get instant answers to all HR/IT/payroll questions. No more tickets, no more interruptions.",
-          audience: "SMB → mid-market (>30 people)",
+          audience: "SMB",
         },
         {
           title: "Automatic job description generation",
@@ -758,7 +758,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Auto-updated AI dashboard",
           benefit:
             "Every morning, you see your business at a glance: revenue, margins, alerts, today's priorities.",
-          audience: "Small business → mid-market",
+          audience: "Small business → SMB",
         },
         {
           title: "Automatic customer analysis",

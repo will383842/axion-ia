@@ -52,7 +52,7 @@ const REASONS: ReadonlyArray<Reason> = [
     titleFr: "Toute la chaîne IA",
     titleEn: "The whole AI chain",
     bodyFr:
-      "De l'audit à l'implémentation : une même équipe maîtrise toute la chaîne, jusqu'à l'exécution.",
+      "De l'audit à l'implémentation : notre équipe maîtrise toute la chaîne, jusqu'à l'exécution.",
     bodyEn: "From audit to implementation: one team masters the whole chain, through to delivery.",
   },
   {

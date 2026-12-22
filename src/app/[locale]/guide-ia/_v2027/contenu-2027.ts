@@ -186,18 +186,18 @@ export const CHAPITRES_AUTRES = CHAPITRES.slice(4);
 export const PROFILS = [
   {
     nom: "TPE",
-    effectif: "moins de 10 salariés",
+    effectif: "Une petite équipe",
     lundi: "Mêmes pages, en plus court : le feu des données et la charte suffisent pour commencer.",
   },
   {
     nom: "PME",
-    effectif: "10 à 49 salariés",
+    effectif: "Une ou deux équipes",
     lundi:
       "Chronométrez trois tâches répétitives d’une même équipe, testez-les, puis lancez un premier essai de 90 jours sur la meilleure.",
   },
   {
     nom: "PME structurée",
-    effectif: "50 à 249 salariés",
+    effectif: "Plusieurs services",
     lundi:
       "Faites l’inventaire de l’IA de l’ombre (les usages non déclarés), direction par direction, puis chiffrez deux tâches précises.",
   },

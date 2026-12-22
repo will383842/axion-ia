@@ -951,7 +951,7 @@ export default async function FormationsHub({ params }: Props) {
                     },
                     {
                       t: "Adapté à toutes les tailles",
-                      d: "Programme calibré pour TPE (2-8 pers.) ou PME (9 à 250 pers.), mono-site ou multi-sites.",
+                      d: "Programme calibré pour votre structure : TPE, PME, association ou collectivité, mono-site ou multi-sites.",
                     },
                     {
                       t: "Assistants IA",
@@ -977,7 +977,7 @@ export default async function FormationsHub({ params }: Props) {
                     },
                     {
                       t: "Fits all company sizes",
-                      d: "Programme calibrated for small businesses (2-8 ppl), SMEs (9 to 250 ppl), single or multi-site.",
+                      d: "Programme calibrated for your organisation: small business, SME, association or local authority, single or multi-site.",
                     },
                     {
                       t: "Business automations",

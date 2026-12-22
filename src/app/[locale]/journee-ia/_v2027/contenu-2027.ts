@@ -125,7 +125,7 @@ export const PILIERS = [
     icone: "j-bouclier",
     gros: "Règles d’usage de l’IA",
     court: "incluses",
-    long: " : registre IA, preuves de formation : il vous aide à être en règle",
+    long: " : registre IA, preuves de formation : elles vous aident à être en règle",
     conditions: false,
   },
 ] as const;
