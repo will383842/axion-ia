@@ -243,7 +243,7 @@ export function HeroHub({
                       : `collaborateur${nbCollaborateurs > 1 ? "s" : ""}`}
                     {nbVilles > 0 ? (
                       <>
-                        <br />· {nbVilles}&nbsp;ville{nbVilles > 1 ? "s" : ""}
+                        <br />· {nbVilles}&nbsp;lieu{nbVilles > 1 ? "x" : ""}
                       </>
                     ) : null}
                   </span>

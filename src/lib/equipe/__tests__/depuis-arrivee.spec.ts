@@ -47,9 +47,7 @@ describe("mentionDepuis", () => {
   it("accord féminin, masculin, neutre", () => {
     expect(mentionDepuis("f", a)).toBe("Collaboratrice d'Axion-IA.com depuis décembre 2026");
     expect(mentionDepuis("m", a)).toBe("Collaborateur d'Axion-IA.com depuis décembre 2026");
-    expect(mentionDepuis("n", a)).toBe(
-      "Collaboratrice ou collaborateur d'Axion-IA.com depuis décembre 2026",
-    );
+    expect(mentionDepuis("n", a)).toBe("Collaborateur d'Axion-IA.com depuis décembre 2026");
   });
   it("sans date : rien", () => {
     expect(mentionDepuis("f", null)).toBeNull();

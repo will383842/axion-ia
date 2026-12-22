@@ -161,9 +161,9 @@ describe("gabaritProvisoire", () => {
   it("afficherVille sans ville connue : retombe sur le département", () => {
     expect(lieuAffiche({ ...dep, ville: null, afficherVille: true })).toBe("Haute-Savoie");
   });
-  it("la page générique porte « Collaborateur Axion-IA.com », jamais « apporteur » ni la ville", () => {
+  it("la page générique porte « Collaborateur d'Axion-IA.com », jamais « apporteur » ni la ville", () => {
     const g = gabaritProvisoire(dep, { signeAt });
-    expect(g.role).toBe("Collaborateur Axion-IA.com");
+    expect(g.role).toBe("Collaborateur d'Axion-IA.com");
     expect(JSON.stringify(g)).not.toMatch(/apporteur/i);
   });
   it("noindex, version du gabarit, date d'arrivée réelle", () => {

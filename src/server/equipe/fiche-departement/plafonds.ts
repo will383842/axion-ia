@@ -9,6 +9,7 @@
 // Pas de `server-only`, pas de `next/*` : lu par le worker.
 
 import { prisma } from "@/lib/prisma";
+import { lireDepensesUsd } from "../../seo-pilotage/lecture-unique/depenses";
 import { CLES_EQUIPE, lireValeur } from "../interrupteurs";
 import { computeClaudeCost } from "@/server/clients/claude-search";
 import { PRIX_RECHERCHE_USD } from "@/server/content-gen/clients/claude-search";
@@ -108,11 +109,7 @@ type TxFiches = Pick<typeof prisma, "siteSetting" | "costLedger" | "$executeRaw"
 export type DbReservation = { $transaction: <T>(fn: (tx: TxFiches) => Promise<T>) => Promise<T> };
 
 async function sommeDepuis(tx: TxFiches, depuis: Date): Promise<number> {
-  const r = await tx.costLedger.aggregate({
-    where: { role: ROLE_COUT_FICHE, timestamp: { gte: depuis } },
-    _sum: { costUsd: true },
-  });
-  return Number(r._sum.costUsd ?? 0);
+  return lireDepensesUsd(tx, { depuis, role: ROLE_COUT_FICHE });
 }
 
 async function interrupteurAllume(tx: TxFiches): Promise<boolean> {

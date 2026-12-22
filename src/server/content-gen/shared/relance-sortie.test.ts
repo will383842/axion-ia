@@ -100,6 +100,26 @@ describe("plafondRelancePour (même test que provider-router)", () => {
   });
 });
 
+describe("generateAvecRelance : relancesForme (C44)", () => {
+  it("relancesForme:false ne relance pas pour une méta hors norme ; le défaut relance toujours", async () => {
+    const horsNorme = rep(JSON.stringify({ metaDescription: "trop courte", directAnswer: "non" }));
+    const genOff = vi.fn().mockResolvedValue(horsNorme);
+    await generateAvecRelance(genOff, requete, { controleMeta: true, relancesForme: false });
+    expect(genOff).toHaveBeenCalledTimes(1);
+    const genDefaut = vi.fn().mockResolvedValue(horsNorme);
+    await generateAvecRelance(genDefaut, requete, { controleMeta: true });
+    expect(genDefaut.mock.calls.length).toBeGreaterThan(1);
+  });
+  it("relancesForme:false garde la relance d'une sortie tronquée", async () => {
+    const gen = vi
+      .fn()
+      .mockResolvedValueOnce(rep("{coupé", { tronque: true }))
+      .mockResolvedValueOnce(rep(jsonOk()));
+    await generateAvecRelance(gen, requete, { controleMeta: true, relancesForme: false });
+    expect(gen).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("generateAvecRelance", () => {
   it("un seul appel quand tout est conforme", async () => {
     const gen = vi.fn().mockResolvedValue(rep(jsonOk()));

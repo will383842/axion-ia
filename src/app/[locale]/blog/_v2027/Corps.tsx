@@ -25,6 +25,7 @@ import {
   libelleRubrique,
   teinteDe,
   type CarteArticle2027,
+  EtatVide,
 } from "./commun";
 import { collectionBlog2027, itemListBlog2027 } from "./jsonld-2027";
 import {
@@ -257,7 +258,11 @@ export async function CorpsBlog2027() {
               {suite.length > 0 ? (
                 <GrilleB articles={suite} />
               ) : (
-                <p>Les premiers articles arrivent bientôt.</p>
+                <EtatVide
+                  titre="Les premiers articles arrivent"
+                  texte="Le blog se remplit au fil des publications. Revenez très bientôt."
+                  lien={false}
+                />
               )}
               <p className="b-plus">
                 {totalPages > 1 ? (

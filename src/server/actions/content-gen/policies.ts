@@ -98,6 +98,8 @@ const ContentPoliciesSchema = z
     // C2 (2026-11) — autorisation de publier SANS relecture (retour arrière). Optionnelle :
     // absent = non autorisé. Les deux interrupteurs ci-dessus n'agissent que si elle vaut true.
     publicationSansRelectureAutorisee: z.boolean().optional(),
+    // C44 lot 2 (R7) : publication automatique des articles du blog. Absent = allumée.
+    publicationAutoBlog: z.boolean().optional(),
   })
   .strict();
 const LlmsTxtSchema = z.string().max(50_000);
@@ -397,6 +399,8 @@ export interface ContentPolicies {
    * d'auto-publication sont cochés (config enregistrée avant C2). Défaut : false.
    */
   readonly publicationSansRelectureAutorisee?: boolean;
+  /** C44 lot 2 (R7) : publication automatique du blog sans relecture ; absent = allumée, `false` la coupe. */
+  readonly publicationAutoBlog?: boolean;
 }
 
 const POLICIES_DEFAULTS: ContentPolicies = {

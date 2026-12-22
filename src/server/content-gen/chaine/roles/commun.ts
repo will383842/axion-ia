@@ -16,6 +16,7 @@
 import { z, type ZodType, type ZodTypeDef } from "zod";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { estAnnulationJob } from "../est-annulation-job";
+import { CODES_FOND } from "../fond-forme";
 
 export type RoleChaine =
   | "chercheur"
@@ -47,16 +48,18 @@ export function modeleAutorise(modele: string): boolean {
   return modele === MODELE_SONNET || modele === MODELE_OPUS;
 }
 
-/** Plafond de coût par contenu lancé (§ 4) : l'atteindre = abandon. */
+/** Plafond de coût par contenu lancé (§ 4). C44 : l'atteindre saute les étapes restantes, sans abandonner un article écrit. */
 export const PLAFOND_COUT_CONTENU_USD = 3;
-/** Réécritures ciblées au plus par contenu (§ 4). */
-export const MAX_REECRITURES = 2;
+/** C44 : plafond de coût par article, une seule valeur ; atteint, on saute la réécriture, on n'abandonne pas. */
+export const PLAFOND_COUT_ARTICLE_USD = 1.5;
+/** Réécritures ciblées de FOND au plus par contenu (C44 : une seule). */
+export const MAX_REECRITURES = 1;
 /**
  * Réécritures de FORME au plus par contenu : plafond distinct de MAX_REECRITURES, pour qu'un lot
  * de corrections non graves (réponse directe trop longue, longueur…) n'épuise pas les réécritures
  * de fond. Atteint, une correction de forme va en relecture humaine : jamais d'abandon.
  */
-export const MAX_REECRITURES_FORME = 2;
+export const MAX_REECRITURES_FORME = 0;
 
 /**
  * Plafond par rôle sur un contenu (réécritures comprises), calé sur les estimations du § 6.2
@@ -859,16 +862,7 @@ export function estGlobaleReecrivable(c: Correction): boolean {
  * Défauts GRAVES : jamais relâchés (chiffre ou fait non sourcé, prix ou promesse inventés, HTML interdit,
  * texte caché, lien inventé, « relu par » sans relecture, question inventée). Ils gardent le refus.
  */
-const PROBLEMES_GRAVES: ReadonlySet<string> = new Set([
-  "texte_cache",
-  "html_interdit",
-  "relu_sans_relecture",
-  "etiquette_diagnostic",
-  "chiffre_hors_dossier",
-  "chiffre_sans_source",
-  "lien_non_autorise",
-  "faq_question_inventee",
-]);
+export const PROBLEMES_GRAVES: ReadonlySet<string> = CODES_FOND;
 
 /** `regle_de_marque` : seul « cta_multiple » (un appel à l'action en trop) est un défaut de style non grave. */
 function estCtaSeul(c: Correction): boolean {
@@ -895,7 +889,10 @@ export function ctaSeulementDansIntroduction(a: {
 }
 
 export function estCorrectionGrave(c: Correction, demandeur?: string): boolean {
-  if (demandeur === "verificateur") return true;
+  // C44 : une correction demandée par la porte ne l'est plus que pour un critère de FOND (ou une note
+  // sous 70) : elle compte comme une réécriture de fond, jamais comme un lot de forme gratuit. Sans cela,
+  // le lot serait renvoyé en avertissement sans réécriture et la porte redemanderait la même chose.
+  if (demandeur === "verificateur" || demandeur === "porte") return true;
   if (c.probleme === "regle_de_marque") return !estCtaSeul(c);
   return PROBLEMES_GRAVES.has(c.probleme);
 }

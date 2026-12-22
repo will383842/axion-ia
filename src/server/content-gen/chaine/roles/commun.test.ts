@@ -50,9 +50,9 @@ describe("modèles par rôle (conception § 6.1)", () => {
 });
 
 describe("plafonds de la conception (§ 4)", () => {
-  it("3 $ par contenu lancé et 2 réécritures au plus", () => {
+  it("3 $ par contenu lancé et 1 réécriture au plus", () => {
     expect(PLAFOND_COUT_CONTENU_USD).toBe(3);
-    expect(MAX_REECRITURES).toBe(2);
+    expect(MAX_REECRITURES).toBe(1);
   });
   it("chaque plafond de rôle reste sous le plafond du contenu", () => {
     for (const v of Object.values(PLAFOND_ROLE_USD)) expect(v).toBeLessThanOrEqual(3);
