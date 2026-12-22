@@ -26,7 +26,7 @@ export function ficheProchaineEtape(): FicheTextes {
     apres: [{ type: "lignes", titre: "Ce dont nous avons ", accent: "parlé", nombre: 3 }],
     appel: {
       type: "mise-en-avant",
-      grand: "45",
+      grand: "Gratuit",
       sous: "gratuit",
       titre: "Premier échange gratuit",
       accent: "",

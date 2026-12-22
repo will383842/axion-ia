@@ -62,7 +62,7 @@ export function ficheServices(): FicheTextes {
     apres: [],
     appel: {
       type: "mise-en-avant",
-      grand: "45 min",
+      grand: "Gratuit",
       sous: "visio ou téléphone",
       titre: "Le ",
       accent: "premier échange",

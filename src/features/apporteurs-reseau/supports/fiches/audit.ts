@@ -75,8 +75,8 @@ export const DONNEES_AUDIT: DonneesAudit = {
     "Nous menons l’audit, puis nous vous restituons le rapport.",
   ],
   bande: [
-    { grand: "45", petit: " min", libelle: "Premier échange gratuit, sans engagement" },
-    { grand: "1 ", petit: "contact", libelle: "Le même, du premier échange à la restitution" },
+    { grand: "Gratuit", libelle: "Le premier échange, sans engagement" },
+    { grand: "Rapport", libelle: "Plan d’action chiffré et restitution orale" },
     { grand: "Sur devis", libelle: "Aucun montant affiché" },
   ],
 };
