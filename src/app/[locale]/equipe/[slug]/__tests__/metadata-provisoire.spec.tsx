@@ -27,7 +27,8 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/seo", () => ({
   SITE_URL: "https://axion-ia.com",
-  buildProductMetadata: vi.fn(async (o: { path: string }) => ({
+  buildProductMetadata: vi.fn(async (o: { path: string; description?: string }) => ({
+    description: o.description,
     alternates: { canonical: `https://axion-ia.com/fr${o.path}` },
     // Le gabarit du site rend `index` par défaut : la page provisoire doit le surcharger.
     robots: { index: true, follow: true },
@@ -52,13 +53,27 @@ const PROVISOIRE = {
 
 beforeEach(() => vi.clearAllMocks());
 
-describe("generateMetadata : page provisoire (D5)", () => {
-  it("noindex, follow ; canonique sur elle-même ; titre « Prénom, dans le département · Axion-IA.com » (D5)", async () => {
+describe("generateMetadata : page générique", () => {
+  it("index, follow ; canonique sur elle-même ; titre et description propres au prénom et au département ; pas d'image de partage", async () => {
     resoudre.mockResolvedValue(PROVISOIRE);
     const m = await generateMetadata({ params: params("marie-isere") });
-    expect(m.robots).toEqual({ index: false, follow: true });
+    expect(m.robots).toEqual({ index: true, follow: true });
     expect(m.alternates?.canonical).toBe("https://axion-ia.com/fr/equipe/marie-isere");
-    expect(m.title).toEqual({ absolute: "Marie, dans l'Isère · Axion-IA.com" });
-    expect(String(m.description)).not.toMatch(/provisoire/i);
+    const titre = (m.title as { absolute: string }).absolute;
+    expect(titre).toContain("Marie");
+    expect(String(m.description)).toContain("Marie");
+    expect(String(m.description)).not.toMatch(/provisoire|apporteur/i);
+    expect(JSON.stringify(m.openGraph ?? {})).not.toMatch(/api\/og\/equipe/);
+  });
+  it("un autre prénom, un autre département : un autre titre et une autre description", async () => {
+    resoudre.mockResolvedValue(PROVISOIRE);
+    const a = await generateMetadata({ params: params("marie-isere") });
+    resoudre.mockResolvedValue({
+      ...PROVISOIRE,
+      fiche: { ...PROVISOIRE.fiche, slug: "noe-vendee", prenom: "Noé", departementCode: "85" },
+    });
+    const b = await generateMetadata({ params: params("noe-vendee") });
+    expect(a.title).not.toEqual(b.title);
+    expect(a.description).not.toEqual(b.description);
   });
 });
