@@ -1,0 +1,383 @@
+/*
+ * « Demande de devis » v2027 (/fr/demande-devis) et sa confirmation : feuille PROPRE à ces deux pages, chargée après
+ * `contact-recherche.css` et `formulaires.css`. Idées visuelles : la feuille de devis qui s'écrit (demande) ; le trajet
+ * de la demande, en trois cartes en escalier sous une enveloppe ouverte (confirmation).
+ * Tout est sous `.p27[data-page="demande-devis"]`. Aucun hex, aucun rgba : jetons de la charte.
+ */
+
+/* ── Demande : le titre à gauche, la feuille de devis à côté ─────────────────────────────────────────────────── */
+.p27[data-page="demande-devis"] .dv-titre {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--s-2);
+  text-align: left;
+}
+.p27[data-page="demande-devis"] .dv-titre .p27-h--1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 1rem + 4.4vw, 4.25rem);
+}
+.p27[data-page="demande-devis"] .dv-titre .cr-appui {
+  grid-column: 1 / -1;
+  margin: var(--s-2) 0 0;
+}
+.p27[data-page="demande-devis"] .dv-fig {
+  position: relative;
+  width: 13em;
+  height: 14.5em;
+  margin: 0 0.6em 0 0;
+  font-size: 7.5px; /* la feuille est dessinée en em : même dessin, taille réglée ici */
+}
+.p27[data-page="demande-devis"] .dv-fig > span,
+.p27[data-page="demande-devis"] .dv-fig span span {
+  display: block;
+}
+.p27[data-page="demande-devis"] .dv-dos {
+  position: absolute;
+  inset: 0.6em -0.4em -0.2em 0.8em;
+  border-radius: 1.4em;
+  background: var(--color-pep-mandarine);
+  transform: rotate(7deg);
+}
+.p27[data-page="demande-devis"] .dv-feuille {
+  position: absolute;
+  inset: 0;
+  display: flex !important;
+  flex-direction: column;
+  gap: 1em;
+  padding: 1.5em 1.4em 1.3em;
+  border: 1px solid var(--color-border);
+  border-radius: 1.4em;
+  background: var(--color-paper);
+  box-shadow: 0 1.4em 2.4em -1.6em color-mix(in srgb, var(--color-mocha) 60%, transparent);
+  transform: rotate(-4deg);
+}
+.p27[data-page="demande-devis"] .dv-entete {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.9em;
+  border-bottom: 0.2em solid var(--color-ink);
+}
+.p27[data-page="demande-devis"] .dv-entete b {
+  font-size: 1.7em;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-ink);
+}
+.p27[data-page="demande-devis"] .dv-entete i {
+  width: 2.6em;
+  height: 0.7em;
+  border-radius: 1em;
+  background: var(--color-sand-deep);
+}
+.p27[data-page="demande-devis"] .dv-ligne {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+.p27[data-page="demande-devis"] .dv-ligne i {
+  height: 0.8em;
+  border-radius: 1em;
+  background: var(--color-sand-deep);
+}
+.p27[data-page="demande-devis"] .dv-ligne i:first-child {
+  flex: 0 1 58%;
+}
+.p27[data-page="demande-devis"] .dv-ligne i:last-child {
+  flex: 0 0 18%;
+  background: var(--color-pep-peche);
+}
+.p27[data-page="demande-devis"] .dv-ligne--2 i:first-child {
+  flex-basis: 44%;
+}
+.p27[data-page="demande-devis"] .dv-ligne--3 i:first-child {
+  flex-basis: 52%;
+}
+.p27[data-page="demande-devis"] .dv-total {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding: 0.8em 1em;
+  border-radius: 0.9em;
+  background: var(--color-mocha);
+}
+.p27[data-page="demande-devis"] .dv-total b {
+  font-size: 1.05em;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-mocha-fg);
+}
+.p27[data-page="demande-devis"] .dv-total i {
+  width: 3.4em;
+  height: 0.9em;
+  border-radius: 1em;
+  background: var(--color-pep-safran);
+}
+.p27[data-page="demande-devis"] .dv-sceau {
+  position: absolute;
+  top: -1.4em;
+  right: -2em;
+  display: grid !important;
+  place-items: center;
+  width: 5.6em;
+  height: 5.6em;
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-size: 0; /* au téléphone : une pastille pleine, le mot serait illisible */
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: center;
+  transform: rotate(12deg);
+}
+.p27[data-page="demande-devis"] .dv-fig .dv-sceau {
+  width: 4.4em;
+  height: 4.4em;
+  top: -1.2em;
+  right: -1.2em;
+}
+.p27[data-page="demande-devis"] .dv-crayon {
+  position: absolute;
+  right: -2.2em;
+  bottom: -1.4em;
+  width: 7em;
+  height: 7em;
+}
+.p27[data-page="demande-devis"] .dv-c-corps {
+  fill: var(--color-terracotta);
+}
+.p27[data-page="demande-devis"] .dv-c-bout {
+  fill: var(--color-mocha);
+}
+.p27[data-page="demande-devis"] .dv-c-mine {
+  fill: var(--color-pep-peche);
+  stroke: var(--color-mocha);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+@media (min-width: 1000px) {
+  .p27[data-page="demande-devis"] .dv-titre {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .p27[data-page="demande-devis"] .dv-titre .cr-appui {
+    grid-row: 2;
+    font-size: 1.375rem;
+  }
+  .p27[data-page="demande-devis"] .dv-fig {
+    grid-row: 3;
+    margin: var(--s-6) 0 var(--s-3) 12%;
+    font-size: 17px;
+  }
+  .p27[data-page="demande-devis"] .dv-fig .dv-sceau {
+    top: -1.6em;
+    right: -2.6em;
+    width: 5.6em;
+    height: 5.6em;
+    font-size: 1em;
+  }
+  .p27[data-page="demande-devis"] .dv-fig .dv-sceau {
+    font-size: 15px;
+  }
+}
+
+/* ── Confirmation : titre et bouton à gauche, trajet de la demande à droite ──────────────────────────────────── */
+.p27[data-page="demande-devis"] .dv-conf {
+  overflow: clip;
+  padding-block: var(--s-3) var(--s-6);
+  background:
+    radial-gradient(
+      circle at 88% 12%,
+      color-mix(in srgb, var(--color-pep-peche) 75%, transparent),
+      transparent 52%
+    ),
+    var(--color-bg);
+}
+.p27[data-page="demande-devis"] .dv-conf-g {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+.p27[data-page="demande-devis"] .dv-conf-t .p27-h--1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 1rem + 7vw, 6rem);
+}
+.p27[data-page="demande-devis"] .dv-conf-t .cr-appui {
+  margin: var(--s-2) 0 0;
+  max-width: min(24ch, 66%);
+  font-size: clamp(1.125rem, 1rem + 0.8vw, 1.625rem);
+  font-weight: 600;
+  color: var(--color-fg);
+}
+.p27[data-page="demande-devis"] .dv-conf-a {
+  margin: 0;
+  text-align: left;
+}
+.p27[data-page="demande-devis"] .dv-conf-a .p27-btn {
+  width: 100%;
+  justify-content: center;
+}
+.p27[data-page="demande-devis"] .dv-conf-a .p27-micro {
+  margin-top: var(--s-1);
+  max-width: 44ch;
+}
+.p27[data-page="demande-devis"] .dv-trajet {
+  position: relative;
+  padding-top: 0.5rem;
+}
+.p27[data-page="demande-devis"] .dv-env {
+  position: absolute;
+  top: -4.4rem;
+  right: -0.25rem;
+  width: 112px;
+  height: auto;
+  transform: rotate(9deg);
+}
+.p27[data-page="demande-devis"] .dv-e-lettre {
+  fill: var(--color-paper);
+  stroke: var(--color-mocha);
+  stroke-width: 4;
+}
+.p27[data-page="demande-devis"] .dv-e-trait {
+  fill: none;
+  stroke: var(--color-sand-deep);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+.p27[data-page="demande-devis"] .dv-e-rond {
+  fill: var(--color-terracotta);
+}
+.p27[data-page="demande-devis"] .dv-e-coche {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27[data-page="demande-devis"] .dv-e-fond {
+  fill: var(--color-pep-safran);
+  stroke: var(--color-mocha);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.p27[data-page="demande-devis"] .dv-e-pli {
+  fill: none;
+  stroke: var(--color-mocha);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.p27[data-page="demande-devis"] .dv-pas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.p27[data-page="demande-devis"] .dv-pas li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 88%;
+  min-height: 60px;
+  padding: 0.4rem 0.9rem 0.4rem 0.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  box-shadow: 0 12px 24px -18px color-mix(in srgb, var(--color-mocha) 55%, transparent);
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.p27[data-page="demande-devis"] .dv-pas li:nth-child(1) {
+  transform: rotate(-1.5deg);
+}
+.p27[data-page="demande-devis"] .dv-pas li:nth-child(2) {
+  margin-left: 6%;
+  transform: rotate(1deg);
+}
+.p27[data-page="demande-devis"] .dv-pas li:nth-child(3) {
+  margin-left: 12%;
+  transform: rotate(-0.8deg);
+}
+.p27[data-page="demande-devis"] .dv-pas b {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.p27[data-page="demande-devis"] .dv-etat {
+  flex: none;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-sand);
+  color: var(--color-fg-muted);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.p27[data-page="demande-devis"] .dv-pas li.dv-fait {
+  border-color: var(--color-mocha);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27[data-page="demande-devis"] .dv-fait .cr-pic {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27[data-page="demande-devis"] .dv-fait .dv-etat {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+@media (min-width: 900px) {
+  .p27[data-page="demande-devis"] .dv-conf {
+    padding-block: var(--s-4) var(--s-8);
+  }
+  .p27[data-page="demande-devis"] .dv-conf-g {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--s-6);
+    row-gap: var(--s-4);
+    align-items: start;
+    margin-top: var(--s-6);
+  }
+  .p27[data-page="demande-devis"] .dv-conf-t {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .p27[data-page="demande-devis"] .dv-conf-t .cr-appui {
+    max-width: 24ch;
+  }
+  .p27[data-page="demande-devis"] .dv-conf-a {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .p27[data-page="demande-devis"] .dv-conf-a .p27-btn {
+    width: auto;
+  }
+  .p27[data-page="demande-devis"] .dv-trajet {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    padding-top: 7.5rem;
+  }
+  .p27[data-page="demande-devis"] .dv-env {
+    top: -1.5rem;
+    right: 4%;
+    width: 220px;
+  }
+  .p27[data-page="demande-devis"] .dv-pas {
+    gap: 1.1rem;
+  }
+  .p27[data-page="demande-devis"] .dv-pas li {
+    width: 72%;
+    min-height: 76px;
+    padding: 0.6rem 1.25rem 0.6rem 0.6rem;
+    font-size: 1.25rem;
+  }
+  .p27[data-page="demande-devis"] .dv-pas li:nth-child(2) {
+    margin-left: 13%;
+  }
+  .p27[data-page="demande-devis"] .dv-pas li:nth-child(3) {
+    margin-left: 26%;
+  }
+}
