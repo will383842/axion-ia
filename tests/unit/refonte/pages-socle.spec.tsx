@@ -100,6 +100,18 @@ describe("interrupteur des pages", () => {
       "guide-ia",
       "avis",
       "avis-charte",
+      "audit-niveau",
+      "audit-demande",
+      "mise-en-place-brique",
+      "formations-metiers",
+      "interventions-demande",
+      "simulateur",
+      "landing-apporteurs",
+      "avis-fiche",
+      "avis-facette",
+      "avis-deposer",
+      "avis-donner",
+      "avis-collaborateur",
     ];
     // Les clés « ancienne » ne sont pas figées ici : elles se dérivent de pages.ts (toute clé hors liste).
     const cles = Object.keys(REFONTE.pages);
@@ -132,11 +144,11 @@ describe("choix.ts (sans mock de @/auth)", () => {
       vi.resetModules();
       vi.doMock("@/lib/refonte/apercu", () => ({ lireApercu: async () => apercu }));
       const { pageNouvelle: pn } = await import("@/lib/refonte/choix");
-      expect(await pn("audit-niveau", "fr")).toBe(apercu);
+      expect(await pn("presse-communique", "fr")).toBe(apercu);
       expect(await pn("tarifs", "fr")).toBe(true);
     }
     vi.doUnmock("@/lib/refonte/apercu");
-    const m = avecApercu("audit-niveau", { title: "x" });
+    const m = avecApercu("presse-communique", { title: "x" });
     expect(m.robots).toEqual({ index: false, follow: false });
     expect(m.title).toBe("x");
     // page allumée : métadonnées telles quelles, aucun noindex
@@ -186,6 +198,9 @@ describe("aucun JavaScript client ajouté", () => {
         // Exception voulue (allumage de /contact) : le formulaire court à 3 champs est un îlot client NOUVEAU ;
         // l'ancien formulaire complet reste intact pour l'ancienne page et ses autres usages.
         if (/[\\/]FormulaireContactCourt\.tsx$/.test(c)) continue;
+        // Exception voulue (CARTE-6, zoom de la carte de France) : deux îlots clients NOUVEAUX, chargés à la demande
+        // (arrivée dans l'écran ou première interaction), jamais dans le premier chargement.
+        if (/carte-france[\\/](ChargeurZoom|ZoomCarte)\.tsx$/.test(c)) continue;
         if (!dejaPresents.has(c)) fautes.push(`${route} : ${c}`);
       }
     }

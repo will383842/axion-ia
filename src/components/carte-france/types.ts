@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { FormePoint } from "@/lib/equipe";
+import type { PointZoom } from "./zoom-logique";
 
 /** Un repère de la carte, dans le repère du tracé (`projeter()` de `src/lib/equipe/geo.ts` : 1000 × 962). */
 export interface RepereCarte {
@@ -94,6 +95,8 @@ export interface PropsCarteGenerique {
   couche?: ReactNode;
   /** Feuille à rendre avec la carte (dédoublonnée par `href` quand deux cartes sont sur la page). */
   feuille?: { href: string; css: string };
+  /** Points zoomables (position du tracé + lieu) : active le zoom et le regroupement, chargés à la demande. */
+  zoom?: ReadonlyArray<PointZoom>;
   /** Contenu libre dans la colonne de droite (un lien, par exemple). */
   enPlus?: ReactNode;
   attributs?: Record<string, string>;

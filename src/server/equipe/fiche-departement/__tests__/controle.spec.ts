@@ -1167,3 +1167,83 @@ describe("LOCAL-1L : le contrôle lit toute la phrase", () => {
     expect(r.gardes).toEqual(["population"]);
   });
 });
+
+describe("LOCAL-6 : tests de plus pour la règle « autre unité »", () => {
+  const url = "https://www.insee.fr/fr/statistiques/1?geo=DEP-38";
+  const ctx: ContexteControle = { ...CTX, code: "38", nomDepartement: "Isère" };
+  const essai = (extrait: string, id: string, valeur: number, annee = 2021) =>
+    unChiffre({ url, extrait, id, valeur, annee, ctx });
+
+  it("refus : un chiffre faux dans la même unité (1 300 000 contre 1 280 000)", () => {
+    expect(essai("Isère (38) : 1 300 000 habitants en 2021", "population", 1280000).gardes).toEqual(
+      [],
+    );
+  });
+
+  it("refus : « 12 points » reste un nombre concurrent d'un taux en pourcentage", () => {
+    const e = "Isère (38) en 2021 : taux de chômage de 7,1 % ; 12 points";
+    expect(essai(e, "taux_chomage", 7.1).gardes).toEqual([]);
+  });
+
+  it("refus : « 5 000 entreprises créées » reste concurrent des créations d'entreprises", () => {
+    const e = "Isère (38) en 2021 : 4 000 créations d'entreprises ; 5 000 entreprises créées";
+    const r = essai(e, "creations_entreprises", 4000);
+    expect(r.gardes).toEqual([]);
+    // Motif exact du refus du chiffre (« seuil_non_atteint » n'est que la suite : plus aucun chiffre gardé).
+    expect(r.motifs.filter((m) => m.startsWith("chiffre_"))).toEqual([
+      "chiffre_plusieurs_valeurs_pour_l_indicateur",
+    ]);
+  });
+
+  it("accepté : « 95 000 entreprises » est un autre indicateur, 4 000 est le chiffre exact", () => {
+    const e = "Isère (38) en 2021 : 4 000 créations d'entreprises ; 95 000 entreprises";
+    expect(essai(e, "creations_entreprises", 4000).gardes).toEqual(["creations_entreprises"]);
+  });
+
+  it("accepté : « 120 000 emplois salariés » est un autre indicateur, 3 000 est le chiffre exact", () => {
+    const e = "Isère (38) en 2021 : 3 000 offres d'emploi ; 120 000 emplois salariés";
+    expect(essai(e, "offres_emploi", 3000).gardes).toEqual(["offres_emploi"]);
+  });
+
+  it("refus : offres d'emploi, chiffre faux malgré « 120 000 emplois salariés »", () => {
+    const e = "Isère (38) en 2021 : 3 000 offres d'emploi ; 120 000 emplois salariés";
+    expect(essai(e, "offres_emploi", 3500).gardes).toEqual([]);
+  });
+
+  it("refus : le chiffre contrôlé est le nombre du complément isolé (créations, 95 000 entreprises)", () => {
+    const e = "Isère (38) en 2021 : 4 000 créations d'entreprises ; 95 000 entreprises";
+    const r = essai(e, "creations_entreprises", 95000);
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs.some((m) => m.startsWith("chiffre_"))).toBe(true);
+  });
+
+  it("refus : le chiffre contrôlé est le nombre du complément isolé (offres, 120 000 emplois salariés)", () => {
+    const e = "Isère (38) en 2021 : 3 000 offres d'emploi ; 120 000 emplois salariés";
+    const r = essai(e, "offres_emploi", 120000);
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs.some((m) => m.startsWith("chiffre_"))).toBe(true);
+  });
+
+  it("accepté : complément hors phrase, dans le reste du bloc (porteMot ne compte pas un complément isolé)", () => {
+    const e = "Isère (38) en 2021 : 4 000 créations d'entreprises. 95 000 entreprises";
+    expect(essai(e, "creations_entreprises", 4000).gardes).toEqual(["creations_entreprises"]);
+  });
+
+  it("accepté : virgule décimale", () => {
+    expect(
+      essai("Isère (38) en 2021 : taux de chômage de 7,1 %", "taux_chomage", 7.1).gardes,
+    ).toEqual(["taux_chomage"]);
+  });
+
+  it("accepté : espace insécable dans « 1 280 000 »", () => {
+    expect(
+      essai("Isère (38) : 1\u00a0280\u00a0000 habitants en 2021", "population", 1280000).gardes,
+    ).toEqual(["population"]);
+  });
+
+  it("accepté : extrait sans point final", () => {
+    expect(essai("Isère (38) : 1 280 000 habitants en 2021", "population", 1280000).gardes).toEqual(
+      ["population"],
+    );
+  });
+});

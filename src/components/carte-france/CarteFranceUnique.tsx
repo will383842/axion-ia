@@ -17,6 +17,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe/geo";
 import type { FormePoint } from "@/lib/equipe";
 import { FOND_FRANCE_PATH } from "@/components/equipe/fond-france";
+import { ChargeurZoom } from "./ChargeurZoom";
 import { estUsage, proprietesUsage, type PropsUsage } from "./usages";
 import type { PropsCarteGenerique, RepereCarte, LegendeCarte } from "./types";
 
@@ -297,6 +298,7 @@ export function CarteFranceGenerique({
   attributs,
   couche,
   feuille,
+  zoom,
 }: PropsCarteGenerique) {
   const id = useId();
   const avecListes = Boolean(listes && listes.some((l) => l.items.length > 0));
@@ -354,6 +356,7 @@ export function CarteFranceGenerique({
               {ici ? <Epingle x={ici.x} y={ici.y} t={68} /> : null}
             </svg>
             {couche ? <div className="couche">{couche}</div> : null}
+            {zoom && zoom.length > 0 ? <ChargeurZoom points={zoom} /> : null}
             {ici?.etiquette ? (
               <span
                 aria-hidden="true"

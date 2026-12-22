@@ -59,8 +59,9 @@ const CAS = [
 ] as const;
 
 describe.each(CAS)("liste par $nom v2027", (c) => {
-  it("interrupteur éteint ; la page ne l'importe que dynamiquement", () => {
-    expect(REFONTE.pages[c.cle]).toBe("ancienne");
+  it("interrupteur allumé ; la page ne l'importe que dynamiquement", () => {
+    // Seule la liste « métiers » est allumée (lot 2) ; les autres listes restent éteintes.
+    expect(REFONTE.pages[c.cle]).toBe(c.cle === "formations-metiers" ? "nouvelle" : "ancienne");
     const src = readFileSync(resolve(RACINE, c.dossier, "page.tsx"), "utf8");
     expect(src).not.toMatch(/from\s+["'][^"']*_v2027/);
     expect(src).toMatch(/await import\(["'][^"']*_v2027/);

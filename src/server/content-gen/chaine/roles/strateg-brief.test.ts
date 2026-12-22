@@ -864,6 +864,17 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     expect(r2).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
   });
 
+  it("ne refuse plus quand seuls des résultats de recherche (sans texte) existent et que les faits sont présents", async () => {
+    const { appel } = espion({}, [
+      { url: "https://a.fr/1", titre: "A" },
+      { url: "https://b.fr/2", titre: "B" },
+      { url: "https://c.fr/3", titre: "C" },
+    ]);
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(r.verdict).not.toBe("pas_de_matiere");
+    expect(r.verdict).toBe("brief_pret");
+  });
+
   it("faits vides : signalé dans l'UNIQUE correction, jamais repris des questions (pas_de_matiere)", async () => {
     const { appel, vus } = espion({ faitsACollecter: [] });
     const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
@@ -934,10 +945,7 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     const appel: AppelModele = async () => ({
       texte: JSON.stringify(sortie()),
       coutUsd: 0.3,
-      sources: [
-        { url: "https://a.fr/1", titre: "A", texte: "  " },
-        { url: "https://b.fr/2", titre: "B" },
-      ],
+      sources: [{ url: "https://a.fr/1", titre: "A", texte: "  " }],
       erreursLecture: ["url_not_accessible", "url_not_accessible", "too_many_requests"],
       arret: "end_turn",
     });
@@ -946,7 +954,7 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     if (r.verdict === "pas_de_matiere") {
       expect(r.raison).toContain("pages lues avec texte : 0");
       expect(r.raison).toContain("pages lues sans texte : 1");
-      expect(r.raison).toContain("résultats de recherche non lus : 1");
+      expect(r.raison).toContain("résultats de recherche non lus : 0");
       expect(r.raison).toContain("erreurs web_fetch : 3 (url_not_accessible, too_many_requests)");
       expect(r.raison).toContain("faits à collecter : 1");
       expect(r.diagnostic).toContain("lectures de pages : pages lues avec texte : 0");

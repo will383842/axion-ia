@@ -75,7 +75,7 @@ const hub = (agg: unknown = null, liste = trois) =>
   );
 
 describe("interrupteurs", () => {
-  it("les clés avis et avis-charte sont allumées (autorisation de Will), les autres restent à « ancienne »", () => {
+  it("toutes les clés avis sont allumées (autorisation de Will, lots 1 et 2)", () => {
     const cles = Object.keys(REFONTE.pages).filter((k) => k.startsWith("avis"));
     expect(cles.sort()).toEqual(
       [
@@ -88,10 +88,7 @@ describe("interrupteurs", () => {
         "avis-fiche",
       ].sort(),
     );
-    for (const k of cles)
-      expect((REFONTE.pages as Record<string, string>)[k]).toBe(
-        k === "avis" || k === "avis-charte" ? "nouvelle" : "ancienne",
-      );
+    for (const k of cles) expect((REFONTE.pages as Record<string, string>)[k]).toBe("nouvelle");
   });
 });
 

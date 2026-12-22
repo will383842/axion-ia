@@ -523,6 +523,7 @@ export type ResultatStrateg =
 const CONSIGNE_SANS_NOTE = [
   "AUCUNE note de terrain n'existe pour ce sujet, et personne n'en fournira. Ta matière est UNIQUEMENT ce que tu lis dans des pages publiques et officielles (textes de loi, administrations, statistiques publiques, éditeurs).",
   "N'invente JAMAIS une expérience vécue, un client, un témoignage, un cas réel, ni un chiffre : un apport de type A est un exemple type étiqueté comme tel, un apport de type B cite une page que tu as lue.",
+  "Avant d'écrire le brief, LIS avec l'outil web_fetch au moins 2 des pages trouvées par web_search (les plus officielles) : un résultat de recherche seul ne suffit pas. pagesLues ne cite que des pages réellement ouvertes avec web_fetch.",
   "L'angle et les sources du bloc plan-* sont une HYPOTHÈSE éditoriale à vérifier dans les pages lues, jamais un constat. Si les pages lues n'étayent pas cette hypothèse, construis l'angle avec ce que tu as lu (voir la consigne du sujet du plan) ; ne réponds « pas_d_angle » (avec aucuneSourcePublique à true) que si tu ne trouves AUCUNE source publique exploitable.",
   "Remplis faitsACollecter (OBLIGATOIRE, jamais vide) avec les questions factuelles dont la réponse figure dans des sources officielles.",
 ].join("\n");
@@ -894,10 +895,11 @@ export async function strategeBrief(
     });
   }
   if (sansNotePlan) {
-    // Sans note, la matière doit être réelle : au moins une page lue par le code (texte non vide)
-    // et au moins un fait à collecter. Sinon rien n'étaie le sujet : refus, sans réécrire l'angle
-    // (jamais de fait tiré des questions du brief : cela masquerait un vrai refus).
-    if (bilan.avecTexte === 0 || (s.faitsACollecter ?? []).length === 0) {
+    // Ordre du propriétaire du 21/12 : « beaucoup moins de contrôles, seul le fond grave bloque ».
+    // On ne refuse que sans aucune source web (ni page lue, ni résultat de recherche) ou sans fait
+    // à collecter. Des résultats de recherche non lus suffisent : la vérification des faits est
+    // faite plus loin par le vérificateur. Jamais de fait tiré des questions du brief.
+    if ((bilan.avecTexte === 0 && bilan.nonLues === 0) || (s.faitsACollecter ?? []).length === 0) {
       return avec({
         verdict: "pas_de_matiere",
         raison: `Aucune note de terrain et aucune source publique exploitable lue pour ce sujet du plan. ${libelleBilan(bilan, (s.faitsACollecter ?? []).length)}`,

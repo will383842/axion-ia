@@ -9,6 +9,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: { teamMember: { findMany: base.findMany }, siteSetting: { findMany: base.reglages } },
 }));
 
+import { LIENS_FICHES_FONDATEUR } from "@/content/photos-fondateur-pages";
 import { PHOTOS_PRESSE_FONDATEUR } from "@/content/presse-photos-fondateur";
 import { SITE_URL } from "@/lib/seo";
 import { GET } from "../route";
@@ -192,14 +193,12 @@ describe("GET /sitemaps/images-equipe.xml", () => {
     expect(xml).toContain(
       `<image:loc>${SITE_URL}/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif</image:loc>`,
     );
-    // Décision du 22/12/2026 : le portrait « home » et les portraits 10 à 15 sont annoncés avec la fiche.
-    expect(xml).toContain(
-      `<image:loc>${SITE_URL}/illustrations/home-founder-william.avif</image:loc>`,
-    );
-    for (const n of [10, 11, 12, 13, 14, 15])
-      expect(xml).toContain(
-        `/illustrations/equipe-fondateur/williams-jullin-portrait-${n}-400.avif`,
-      );
+    // 22/12/2026 : le plan annonce les vignettes réellement affichées par la fiche, plus les portraits retirés.
+    expect(LIENS_FICHES_FONDATEUR).toHaveLength(14);
+    for (const l of LIENS_FICHES_FONDATEUR)
+      expect(xml).toContain(`<image:loc>${SITE_URL}${l.vignette}</image:loc>`);
+    expect(xml).not.toContain("home-founder-william");
+    expect(xml).not.toContain("/illustrations/equipe-fondateur/");
   });
 
   it("n'annonce pas le portrait professionnel avec /fr/appel (qui ne l'affiche plus)", async () => {

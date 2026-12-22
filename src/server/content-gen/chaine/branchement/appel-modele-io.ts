@@ -139,6 +139,9 @@ function enOutils(requete: RequeteModele): Array<Record<string, unknown>> {
       name: "web_fetch",
       max_uses: Math.max(1, requete.maxLectures ?? 1),
       max_content_tokens: JETONS_PAR_LECTURE_CHAINE,
+      // Sans cela, les lectures passent par l'exécution de code (filtrage dynamique) : elles ne
+      // reviennent pas en blocs directs et le code ne voit aucun texte de page.
+      allowed_callers: ["direct"],
     });
   }
   return outils;
