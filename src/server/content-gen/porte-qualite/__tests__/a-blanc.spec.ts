@@ -48,10 +48,11 @@ function sortie(surcharge: Record<string, unknown> = {}): Record<string, unknown
   };
 }
 
+// C46 : la longueur du metaTitle n'est plus bloquante (notée) ; le résidu Markdown l'est toujours.
 const fautive = (): Record<string, unknown> =>
   sortie({
     metaTitle: "IA générative : ce que change la nouvelle règle européenne", // 58 car.
-    bodyHtml: corps("<p>En bref</p>", ""),
+    bodyHtml: corps("<p>En bref</p><p>Un mot **important** resté tel quel.</p>", ""),
   });
 
 const base = {
@@ -66,7 +67,7 @@ const base = {
 const ids = (e: { echecs: { id: string }[] }) => e.echecs.map((x) => x.id);
 
 describe("evaluerTexteABlanc", () => {
-  it("une actu sans apport, au metaTitle trop long et au premier <p> de 2 mots échoue sur B07, B11, B11c", () => {
+  it("une actu sans apport, à résidu Markdown et au premier <p> de 2 mots échoue sur B07, B11, B11c", () => {
     const s = fautive();
     expect((s.metaTitle as string).length).toBeGreaterThan(49);
     const r = evaluerTexteABlanc({
@@ -74,7 +75,21 @@ describe("evaluerTexteABlanc", () => {
       sortie: preparerSortiePourPorte("blog_from_rss", s, null, []).jugee,
     });
     expect(ids(r)).toEqual(["B07", "B11", "B11c"]);
+    expect(r.echecs.find((e) => e.id === "B11")!.raison).toMatch(/Markdown/);
     expect(r.inexploitable).toBe(false);
+  });
+
+  it("C46 : un metaTitle trop long, seul défaut, ne rend aucun échec", () => {
+    const r = evaluerTexteABlanc({
+      ...base,
+      sortie: preparerSortiePourPorte(
+        "blog_from_rss",
+        sortie({ metaTitle: "IA générative : ce que change la nouvelle règle européenne" }),
+        null,
+        [],
+      ).jugee,
+    });
+    expect(r.echecs).toEqual([]);
   });
 
   it("une actu conforme ne rend aucun échec", () => {

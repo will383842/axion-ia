@@ -21,7 +21,7 @@ import { contexteValide, LIENS_SAINS, mots } from "./fixtures";
 const NOW = new Date("2026-12-21T10:00:00Z");
 const ON = { [DRAPEAU_POINT_FINAL]: "true" };
 const MOTIF =
-  "Relu à la main : le titre de la page est un peu long mais fidèle, publication assumée.";
+  "Relu à la main : une mise en forme reste à reprendre mais le texte est fidèle, publication assumée.";
 const META =
   "Ce que change la nouvelle règle européenne pour une PME : les obligations, les délais et les premiers gestes à adopter dès ce trimestre.";
 const LIENS =
@@ -53,15 +53,13 @@ function sortie(surcharge: Record<string, unknown> = {}): Record<string, unknown
     ...surcharge,
   };
 }
-// Forme seule : titre de page trop long (B11, cause de forme).
-const FORME = () =>
-  sortie({ metaTitle: "IA générative : ce que change la nouvelle règle européenne" });
-// Forme + fond : le titre de page est trop long ET plus aucune source externe.
-const FORME_ET_FOND = () =>
-  sortie({
-    metaTitle: "IA générative : ce que change la nouvelle règle européenne",
-    bodyHtml: corps(`<p>${mots(30)}</p>`, ""),
-  });
+// Résidu Markdown dans le corps : cause de forme ENCORE bloquante (C46 : une longueur de titre
+// de page est désormais légère, notée sans bloquer, donc ne sert plus d'exemple de forme seule).
+const RESIDU_MD = "<p>Un mot **important** resté tel quel.</p>";
+// Forme seule : résidu Markdown (B11, cause de forme bloquante).
+const FORME = () => sortie({ bodyHtml: corps(`<p>${mots(30)}</p>${RESIDU_MD}`) });
+// Forme + fond : résidu Markdown ET plus aucune source externe.
+const FORME_ET_FOND = () => sortie({ bodyHtml: corps(`<p>${mots(30)}</p>${RESIDU_MD}`, "") });
 
 const base = {
   contentType: "blog_from_rss",
@@ -84,17 +82,16 @@ describe("liste fermée", () => {
 });
 
 describe("analyse : forme seule ou non", () => {
-  it("titre de page trop long : B11 de forme seule", () => {
+  it("résidu Markdown : B11 de forme seule", () => {
     const r = aBlanc(FORME());
     expect(r.echecs.map((e) => e.id)).toEqual(["B11"]);
     expect(r.forme).toMatchObject({ seule: true, criteres: ["B11"] });
   });
 
-  it("sans apport, accroche courte et titre trop long : B07, B11, B11c, forme seule", () => {
+  it("sans apport, accroche courte et résidu Markdown : B07, B11, B11c, forme seule", () => {
     const r = aBlanc(
       sortie({
-        metaTitle: "IA générative : ce que change la nouvelle règle européenne",
-        bodyHtml: corps("<p>En bref</p>").replace(APPORTS, ""),
+        bodyHtml: corps(`<p>En bref</p>${RESIDU_MD}`).replace(APPORTS, ""),
       }),
     );
     expect(r.forme).toMatchObject({ seule: true, criteres: ["B07", "B11", "B11c"] });
