@@ -1,7 +1,8 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { GalleryGrid } from "@/components/galerie/GalleryGrid";
+import { taillesVignetteFiche } from "@/lib/galerie/cadre-fiche";
 import { imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { titreAffiche } from "@/server/image-bank/utils/titre-affiche";
 import { estSousDroitsReserves } from "@/server/image-bank/droits-reserves";
@@ -100,6 +101,64 @@ export function GrilleImages2027({
                 </p>
               </figcaption>
             </figure>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
+ * Cadre UNIQUE des pages d'image : même taille quel que soit le format (bannière, carré, affiche, portrait, logo).
+ * La place est réservée par la feuille (`aspect-ratio`, CLS = 0) ; `--l` et `--h` (dimensions réelles) donnent à l'image
+ * sa taille exacte dans le cadre : entière, jamais rognée, déformée ni agrandie au-delà de sa taille.
+ */
+export function CadreImage2027({
+  largeur,
+  hauteur,
+  vignette = false,
+  children,
+}: {
+  largeur: number;
+  hauteur: number;
+  vignette?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      className={vignette ? "gf-cadre gf-cadre--vignette" : "gf-cadre"}
+      style={{ "--l": largeur, "--h": hauteur } as CSSProperties}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** Images voisines d'une fiche : un seul lien par image (vignette et titre), cadre carré identique pour toutes. */
+export function Voisines2027({ images }: { images: ReadonlyArray<ImageGalerie> }) {
+  return (
+    <ul className="gf-voisines">
+      {images.map((img) => {
+        const t = img.translations[0];
+        if (!t) return null;
+        const titre = titreAffiche(t.title, img);
+        const largeur = img.width || 1200;
+        const hauteur = img.height || 1200;
+        return (
+          <li key={img.id}>
+            <Link href={`/fr/galerie/${t.slug}`} prefetch={false}>
+              <CadreImage2027 largeur={largeur} hauteur={hauteur} vignette>
+                <Image
+                  src={srcImage(img)}
+                  alt={t.alt ?? titre}
+                  width={largeur}
+                  height={hauteur}
+                  sizes={taillesVignetteFiche(largeur, hauteur)}
+                />
+              </CadreImage2027>
+              {/* Espace insécable : jamais « : » ou « ? » seul en début de ligne sur une vignette étroite. */}
+              <span className="gf-voisine-t">{titre.replace(/ ([:;?!»])/g, "\u00a0$1")}</span>
+            </Link>
           </li>
         );
       })}

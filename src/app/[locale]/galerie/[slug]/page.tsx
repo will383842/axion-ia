@@ -15,7 +15,11 @@ import { ficheSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { sansGrenobleHorsSaFiche } from "@/lib/galerie/sans-grenoble";
 import { FOUNDER } from "@/lib/brand";
 import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
-import { estSousDroitsReserves, mentionDroitsReserves } from "@/server/image-bank/droits-reserves";
+import {
+  estSousDroitsReserves,
+  mentionDroitsReserves,
+  montreLeFondateur,
+} from "@/server/image-bank/droits-reserves";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
 import { liensDeFiche } from "@/server/image-bank/services/image-liens.service";
@@ -32,6 +36,7 @@ import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { cleanImageTitle } from "@/server/image-bank/utils/title";
 import { avecTextesFondateur } from "@/content/galerie/textes-photos-fondateur";
+import { taillesImageFiche } from "@/lib/galerie/cadre-fiche";
 import { ficheFinie } from "@/server/image-bank/utils/finitions";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { CONTEXTE_MODULE_FR } from "../hub-contenu";
@@ -275,7 +280,11 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   // `contentUrl` absolu serait refusé par `images.remotePatterns`.
   const heroWidth = image.width ?? 1280;
   const heroHeight = image.height ?? 720;
-  const heroSizes = "(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 1120px";
+  // Gabarit 2027 : cadre de même taille pour toutes les images, donc largeur affichée selon le format.
+  const gabarit2027 = await pageNouvelle("galerie-fiche", locale);
+  const heroSizes = gabarit2027
+    ? taillesImageFiche(heroWidth, heroHeight)
+    : "(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 1120px";
   const heroOptimisationSrc = withImageVersion(
     /^https?:\/\//.test(image.filePath)
       ? image.filePath
@@ -382,7 +391,8 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     ? isFr
       ? "Tous droits réservés"
       : "All rights reserved"
-    : (image.licenseType ?? "CC BY 4.0");
+    : // La base stocke le code « cc-by-4.0 » : on affiche le nom de la licence.
+      (image.licenseType ?? "CC BY 4.0").replace(/^cc-by-4\.0$/i, "CC BY 4.0");
   const faqItems = buildImageFaqItems({
     attribution,
     licenseLabel,
@@ -414,9 +424,12 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   const etiquette = "text-fg-soft mb-2 text-base font-semibold tracking-wide uppercase";
   const intituleBloc = "mb-4 font-serif text-2xl font-medium text-balance text-fg sm:text-3xl";
 
-  if (await pageNouvelle("galerie-fiche", locale)) {
+  if (gabarit2027) {
     const { CorpsFicheGalerie2027 } = await import("../_v2027/CorpsFiche");
     const fondateur = imageShowsFounder({ slug: image.slug, licenseType: image.licenseType });
+    // Toute image où il paraît (portraits et mises en situation) : ton de portrait de presse. La signature et la
+    // licence, elles, ne changent que pour ses photos réservées (`fondateur` ci-dessus).
+    const portrait = montreLeFondateur({ slug: image.slug ?? tr.slug });
     const details = [
       ...(image.width && image.height
         ? [{ nom: "Dimensions", valeur: `${image.width} × ${image.height} pixels` }]
@@ -496,9 +509,18 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         faq={faqItems.map((f) => ({ q: f.question, r: f.answer }))}
         liens={liens}
         voisines={related.slice(0, 8)}
-        graphe={(pageGraph["@graph"] as Record<string, unknown>[]).filter(
-          (n) => n["@type"] !== "BreadcrumbList" && n["@type"] !== "FAQPage",
-        )}
+        fondateur={
+          portrait
+            ? { nom: FOUNDER.fullName, href: `/${FOUNDER.pageLocale}${FOUNDER.pagePath}` }
+            : null
+        }
+        graphe={(pageGraph["@graph"] as Record<string, unknown>[])
+          .filter((n) => n["@type"] !== "BreadcrumbList" && n["@type"] !== "FAQPage")
+          .map((n) => {
+            // Le résumé n'est pas affiché sur ces pages : `abstract` ne décrit donc rien de visible.
+            if (!portrait || n["@type"] !== "ImageObject") return n;
+            return Object.fromEntries(Object.entries(n).filter(([cle]) => cle !== "abstract"));
+          })}
       />
     );
   }

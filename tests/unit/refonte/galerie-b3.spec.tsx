@@ -288,16 +288,13 @@ describe("textes existants repris par la version 2027", () => {
   });
 });
 
-describe("feuille de la famille", () => {
-  const css = lire("public/refonte/pages/galerie-guides-stack.css").replace(
-    /\/\*[\s\S]*?\*\//g,
-    "",
-  );
+describe.each(["galerie-guides-stack", "galerie-fiche"])("feuille %s", (feuille) => {
+  const css = lire(`public/refonte/pages/${feuille}.css`).replace(/\/\*[\s\S]*?\*\//g, "");
   it("aucun hex ni rgba, toutes les règles sous .p27", () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
     const hors = [...css.matchAll(/([^{}@]+)\{/g)]
       .map((m) => (m[1] ?? "").trim())
-      .filter((s) => s && !/^(?:from|to|\d+%|media\b.*)$/.test(s))
+      .filter((s) => s && !/^(?:from|to|\d+%|(?:media|supports)\b.*)$/.test(s))
       .map((s) => s.replace(/\([^)]*\)/g, "()"))
       .flatMap((s) => s.split(","))
       .map((s) => s.trim())

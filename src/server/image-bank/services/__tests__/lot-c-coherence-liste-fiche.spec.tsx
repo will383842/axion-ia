@@ -144,7 +144,7 @@ describe("lot C — (b) logo : name = H1 = nom des grilles", () => {
       <GalleryGrid
         images={[{ ...logoImage, lqipDataUri: null, translations: [tr("logo", titre)] }] as never}
         locale="fr"
-        baseUrl={SITE}
+        cdnUrl={SITE}
       />,
     );
     expect(html).toContain(h1);

@@ -37,6 +37,15 @@ export function estPhotoFondateur(image: {
   return typeof slug === "string" && slug.startsWith(PREFIXE_SLUG_PHOTO_FONDATEUR);
 }
 
+/**
+ * Vrai si le fondateur PARAÎT sur l'image, quelle que soit sa licence : ses photos (`williams-jullin-…`) et les
+ * 7 mises en situation (`axion-ia-williams-jullin-…`). Ne règle que le ton de la page, jamais la signature ni les
+ * droits (voir `estPhotoFondateur`).
+ */
+export function montreLeFondateur(image: { slug?: string | null }): boolean {
+  return /^(?:axion-ia-)?williams-jullin-/.test(image.slug ?? "");
+}
+
 export function mentionDroitsReserves(titulaire: string, annee: number, langue: LangueMention) {
   return langue === "fr"
     ? `© ${annee} ${titulaire} — Tous droits réservés.`

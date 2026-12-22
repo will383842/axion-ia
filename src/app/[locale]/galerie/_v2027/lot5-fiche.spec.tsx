@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { SITE_URL } from "@/lib/seo";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
-import { CorpsFicheGalerie2027 } from "./CorpsFiche";
+import { CorpsFicheGalerie2027, type PropsFicheGalerie2027 } from "./CorpsFiche";
 
 const SITE = SITE_URL;
 
@@ -49,7 +49,7 @@ function rendre(sur: Record<string, unknown> = {}) {
         voisines: [],
         graphe: [],
         ...sur,
-      } as never)}
+      } as unknown as PropsFicheGalerie2027)}
     />,
   );
 }
