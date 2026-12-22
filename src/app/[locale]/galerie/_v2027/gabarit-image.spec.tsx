@@ -19,6 +19,7 @@ vi.mock("react-dom", async (original) => {
 });
 
 import ImageDetailPublicPage from "../[slug]/page";
+import { TEXTES_PHOTOS_FONDATEUR } from "@/content/galerie/textes-photos-fondateur";
 import { montreLeFondateur } from "@/server/image-bank/droits-reserves";
 
 const DESCRIPTION =
@@ -161,11 +162,13 @@ describe("structure de la page", () => {
     expect(bloc.match(/<p>/g)?.length).toBeGreaterThan(1);
     expect(bloc).not.toContain(DESCRIPTION);
   });
-  it("en tête, une seule phrase ; la suite du résumé ouvre « À propos », sans répétition", async () => {
-    const { visible } = await rendre({ aiSummary: "Première phrase. Deuxième phrase du résumé." });
-    expect(visible).toMatch(/data-en-bref="true">Première phrase\.<\/p>/);
-    expect(visible.split("Première phrase.")).toHaveLength(2);
-    expect(visible.split("Deuxième phrase du résumé.")).toHaveLength(2);
+  it("en tête, le résumé court entier ; « À propos » ne commence pas par un pronom orphelin", async () => {
+    const resume =
+      "Un brouillon de devis peut être préparé par l'IA. Axion-IA.com le met en place sur mesure.";
+    const { visible } = await rendre({ aiSummary: resume });
+    expect(visible).toContain(`data-en-bref="true">${resume}</p>`);
+    expect(visible.split("le met en place sur mesure.")).toHaveLength(2);
+    expect(visible).toMatch(/id="description"[\s\S]*?<p>Le dirigeant est assis à une table\./);
   });
   it("téléphone : tout ce qui suit le bouton est dans un details fermé, aucun bloc hors pli", async () => {
     const { visible } = await rendre();
@@ -188,7 +191,10 @@ describe("structure de la page", () => {
   });
   it("sans résumé : la description ouvre la page et n'est pas répétée plus bas", async () => {
     const { visible } = await rendre({ aiSummary: null });
-    expect(visible).toMatch(/data-en-bref="true">Le dirigeant est assis à une table\./);
+    expect(visible).toMatch(
+      /data-en-bref="true">Le dirigeant est assis à une table\. Devant lui, [^<]*portable\.<\/p>/,
+    );
+    expect(visible).toMatch(/id="description"[\s\S]*?<p>Derrière, des cloisons/);
     expect(visible.split("Le dirigeant est assis à une table.")).toHaveLength(2);
   });
 });
@@ -340,4 +346,37 @@ describe("images voisines", () => {
     expect(bloc.match(/loading="lazy"/g)).toHaveLength(2);
     expect(bloc).toContain("--l:900;--h:1600");
   });
+  it.each([
+    ["williams-jullin-", "axion-ia-williams-jullin-", 6],
+    ["axion-ia-williams-jullin-", "williams-jullin-", 6],
+  ])(
+    "fondateur (%s) : un nom par vignette, seulement des images du même genre",
+    async (genre, autre, combien) => {
+      const slugs = [
+        ...Object.keys(TEXTES_PHOTOS_FONDATEUR),
+        "axion-ia-devis-banniere",
+        "axion-ia-accueil-client-banniere",
+      ];
+      const slug = slugs.find((s) => s.startsWith(genre))!;
+      bd.findMany.mockResolvedValue(
+        slugs
+          .filter((s) => s !== slug)
+          .map((s) => ({
+            ...fiche({ slug: s }).image,
+            id: s,
+            translations: [fiche({ slug: s, title: "Portrait", alt: "Portrait" })],
+          })),
+      );
+      const { visible } = await rendre({ slug });
+      const bloc = /class="gf-voisines">([\s\S]*?)<\/ul>/.exec(visible)?.[1] ?? "";
+      const liens = [...bloc.matchAll(/href="\/fr\/galerie\/([^"]+)"/g)].map((m) => m[1]!);
+      const noms = [...bloc.matchAll(/class="gf-voisine-t">([^<]+)</g)].map((m) => m[1]!);
+      const alts = [...bloc.matchAll(/alt="([^"]+)"/g)].map((m) => m[1]!);
+      expect(liens).toHaveLength(combien);
+      expect(liens.every((l) => l.startsWith(genre) && !l.startsWith(autre))).toBe(true);
+      expect(new Set(noms).size).toBe(combien);
+      expect(new Set(alts).size).toBe(combien);
+      expect([...noms, ...alts]).not.toContain("Portrait");
+    },
+  );
 });

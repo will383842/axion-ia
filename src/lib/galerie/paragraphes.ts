@@ -28,6 +28,44 @@ export function phrases(texte: string): string[] {
   return liste;
 }
 
+/** Longueur du texte posé sous le titre : un résumé de deux phrases courtes y tient entier. */
+export const MOTS_EN_TETE = 34;
+
+/**
+ * Phrase qui ne se comprend qu'à la suite de la précédente : pronom sujet (« Il… », « Elle… »), pronom complément
+ * (« Axion-IA.com le met en place », « Vous le contrôlez »), possessif (« Sa mise en place… »), « Devant lui… ».
+ */
+const DEPENDANTE = new RegExp(
+  [
+    "^(?:Ils?|Elles?|On|Cela|Ceci|Celui|Celle|Celles|Ceux|C['’]est|Ce (?:n['’]est|sont|qui|que)|Son|Sa|Ses|Leurs?)(?![\\p{L}-])",
+    "^(?:Axion-IA(?:\\.com)?|Vous|Nous) (?:(?:ne )?(?:les?|la|lui|leur|en|y) |l['’])",
+    "^(?:[\\p{L}'’-]+ ){1,3}(?:lui|elles?|eux)(?![\\p{L}-])",
+  ].join("|"),
+  "u",
+);
+
+export const estDependante = (phrase: string): boolean => DEPENDANTE.test(phrase);
+
+/**
+ * Texte posé sous le titre (`tete`) et ce qui reste à lire plus bas (`suite`), sans qu'aucune suite ne commence par un
+ * pronom orphelin. Un résumé court reste entier : sa deuxième phrase dépend presque toujours de la première. Sinon, la
+ * première phrase, avec celles qui en dépendent. Si l'ensemble devient trop long, la légende ouvre la page et le texte
+ * reste entier plus bas. Aucun mot n'est changé.
+ */
+export function chapeau(texte: string, legende?: string | null): { tete: string; suite: string } {
+  const net = texte.trim();
+  if (mots(net) <= MOTS_EN_TETE) return { tete: net, suite: "" };
+  const liste = phrases(net);
+  // Coupe dans le texte d'origine : ses retours à la ligne restent.
+  const fin = (k: number) => liste.slice(0, k).reduce((p, x) => net.indexOf(x, p) + x.length, 0);
+  let n = 1;
+  while (n < liste.length && estDependante(liste[n]!)) n++;
+  const tete = net.slice(0, fin(n));
+  if (n > 1 && mots(tete) > MOTS_EN_TETE && legende?.trim())
+    return { tete: legende.trim(), suite: net };
+  return { tete, suite: net.slice(fin(n)).trim() };
+}
+
 /** Paragraphes de 40 mots au plus. Les retours à la ligne déjà présents en base sont respectés. */
 export function enParagraphes(texte: string | null | undefined): string[] {
   if (!texte?.trim()) return [];

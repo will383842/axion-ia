@@ -13,7 +13,8 @@
   --gf-a: var(--color-pep-safran);
   --gf-b: var(--color-pep-peche);
   --gf-c: var(--color-terracotta);
-  padding-block: 24px var(--s-4);
+  /* 40 px : la pilule de type dépasse le cadre de 20 px, il lui reste de l'air sous l'en-tête. */
+  padding-block: 40px var(--s-4);
   background: var(--color-bg);
 }
 .p27 .gf-page[data-teinte="interventions"] {
@@ -665,7 +666,7 @@
   text-underline-offset: 4px;
 }
 .p27 .gf-toutes {
-  margin: var(--s-1) 0 0;
+  margin: var(--s-2) 0 0;
 }
 /* Bandeau d'appel : à l'ordinateur seulement ; au téléphone, le pied de page porte déjà le même appel juste après. */
 @media (max-width: 1023px) {
@@ -797,6 +798,15 @@
   .p27 .gf-voisines {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--s-4) var(--s-3);
+  }
+  /* Six images (pages du fondateur) : deux rangées pleines, pas de trou. */
+  .p27 .gf-voisines:not(:has(> :nth-child(7))):has(> :nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .p27 .gf-voisines:not(:has(> :nth-child(7))):has(> :nth-child(5)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 @media (prefers-reduced-motion: no-preference) {

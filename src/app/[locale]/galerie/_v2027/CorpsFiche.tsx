@@ -7,7 +7,7 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { FinNuit2027, Icone2027, type Picto } from "@/components/pages-2027/ressources/commun";
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
-import { enParagraphes, phrases } from "@/lib/galerie/paragraphes";
+import { chapeau, enParagraphes } from "@/lib/galerie/paragraphes";
 import { motAccent, texteFini } from "@/lib/galerie/typographie";
 import { SITE_URL } from "@/lib/seo";
 import { dateLongue } from "@/app/[locale]/actualites/_v2027/commun";
@@ -21,7 +21,7 @@ export interface PropsFicheGalerie2027 {
   alt: string;
   /** Rubrique de l'image (`image.module`) : règle seulement les couleurs du cadre (charte § 10.3). */
   teinte?: string | null;
-  /** Résumé « en bref » : sa première phrase ouvre la page. À défaut, celle de la description, puis la légende. */
+  /** Résumé « en bref » : il ouvre la page (voir `chapeau`). À défaut, le début de la description, puis la légende. */
   bref: string | null;
   legende: string | null;
   description: string | null;
@@ -137,16 +137,17 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
         ? "Photo"
         : "Illustration";
 
-  // UNE phrase en tête ; la suite du résumé, puis la description, dans « À propos ». Rien n'est écrit deux fois.
+  // En tête : le résumé s'il est court, sinon sa première phrase ; le reste dans « À propos », qui ne commence jamais par
+  // un pronom orphelin. Rien n'est écrit deux fois.
   const description = p.description?.trim() ?? "";
   const source = (fondateur ? "" : (p.bref?.trim() ?? "")) || description;
-  const premiere = phrases(source)[0] ?? "";
+  const { tete, suite } = chapeau(source, p.legende);
   const bref =
-    premiere ||
+    tete ||
     p.legende ||
     "Une image de la galerie d’Axion-IA.com, avec son crédit et ses dimensions.";
-  const reste = source.slice(premiere.length).trim();
-  const corps = enParagraphes(source === description ? reste : `${reste} ${description}`);
+  // Résumé et description restent deux textes : jamais fondus dans un même paragraphe.
+  const corps = enParagraphes(source === description ? suite : `${suite}\n${description}`);
 
   const h1 = motAccent(p.titre);
   const sujets = [...new Set([...p.sujets, ...p.etiquettes])];

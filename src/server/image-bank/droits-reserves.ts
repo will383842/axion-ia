@@ -46,6 +46,15 @@ export function montreLeFondateur(image: { slug?: string | null }): boolean {
   return /^(?:axion-ia-)?williams-jullin-/.test(image.slug ?? "");
 }
 
+/**
+ * Genre d'une image où il paraît : vraie photo (`williams-jullin-…`) ou mise en situation (`axion-ia-williams-jullin-…`).
+ * `null` pour toute autre image. Sert aux « Images voisines » : ces pages ne montrent que des images du même genre.
+ */
+export function genrePhotoFondateur(slug: string | null | undefined): "photo" | "situation" | null {
+  if (!slug || !montreLeFondateur({ slug })) return null;
+  return slug.startsWith(PREFIXE_SLUG_PHOTO_FONDATEUR) ? "photo" : "situation";
+}
+
 export function mentionDroitsReserves(titulaire: string, annee: number, langue: LangueMention) {
   return langue === "fr"
     ? `© ${annee} ${titulaire} — Tous droits réservés.`
