@@ -149,9 +149,9 @@
     "fiche": {
       "title": "Williams Jullin en entretien dans un établissement de santé",
       "alt": "Williams Jullin en pull marine, une main ouverte, devant un classeur ouvert ; au fond du couloir, des personnes en blouse",
-      "caption": "Williams Jullin, fondateur d'Axion-IA.com, pendant un entretien dans un établissement de santé.",
+      "caption": "Williams Jullin, fondateur d'Axion-IA.com, parle à une table, un classeur ouvert devant lui.",
       "description": "Assis à une table, Williams Jullin accompagne ses mots d'un geste de la main. Il porte un pull marine à col en V sur une chemise claire. Devant lui, un classeur ouvert montre des tableaux en couleurs, près d'un ordinateur portable. Une autre main, au bord gauche, tient un stylo. Au fond du couloir, des personnes en blouse sont floues.",
-      "aiSummary": "Dans un établissement de santé, Williams Jullin, fondateur d'Axion-IA.com, parle à une table. Un classeur est ouvert devant lui.",
+      "aiSummary": "À une table, au bord d'un couloir d'établissement de santé, Williams Jullin, fondateur d'Axion-IA.com, parle devant un classeur ouvert.",
       "metaTitle": "Williams Jullin, entretien en milieu de santé · Axion-IA.com",
       "metaDescription": "Un classeur ouvert devant lui, Williams Jullin, fondateur d'Axion-IA.com, parle avec un geste de la main, dans un couloir d'établissement de santé.",
       "ogTitle": "Williams Jullin autour d'un classeur ouvert",
@@ -167,6 +167,10 @@
         {
           "question": "Y a-t-il quelqu'un d'autre à cette table ?",
           "reponse": "Oui. On voit seulement une main qui tient un stylo, au bord gauche."
+        },
+        {
+          "question": "Sait-on de quel établissement de santé il s'agit ?",
+          "reponse": "Non. L'image ne donne pas son nom et ne désigne aucun client."
         }
       ]
     }
