@@ -482,9 +482,9 @@ export async function effacerDefinitivement(entree: {
       // D9 : seule l'empreinte de l'adresse survit à l'effacement (jamais le slug).
       // Une page provisoire n'a jamais de `publishedAt` mais a été publique (adresse partagée, QR) : son adresse ne
       // doit pas être redonnée à une autre personne, les liens déjà partagés la montreraient.
-      if (aEteEnLigne(m)) {
-        await noterRedirection(tx, m.slug, "effacement");
-      }
+      // Les anciennes adresses (page déplacée) ont toutes été en ligne et partent avec la ligne : notées aussi.
+      const adresses = new Set([...(aEteEnLigne(m) ? [m.slug] : []), ...m.previousSlugs]);
+      for (const adresse of adresses) await noterRedirection(tx, adresse, "effacement");
       // L'accord éventuel de la page provisoire tombe avec la fiche : sans cela, le filet quotidien
       // (`rattraperPagesProvisoires`) recréerait la page.
       if (m.apporteurReseauId) {

@@ -1,12 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { teamMember, authorProfile, teamMemberRedirection } = vi.hoisted(() => ({
-  teamMember: { findFirst: vi.fn(), findMany: vi.fn() },
-  authorProfile: { findUnique: vi.fn() },
-  teamMemberRedirection: { findUnique: vi.fn(), createMany: vi.fn() },
-}));
+const { teamMember, authorProfile, teamMemberRedirection, teamMemberType, siteSetting } =
+  vi.hoisted(() => ({
+    teamMember: { findFirst: vi.fn(), findMany: vi.fn() },
+    authorProfile: { findUnique: vi.fn() },
+    teamMemberRedirection: { findUnique: vi.fn(), createMany: vi.fn() },
+    teamMemberType: { findFirst: vi.fn() },
+    siteSetting: { findUnique: vi.fn() },
+  }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { teamMember, authorProfile, teamMemberRedirection, $queryRaw: vi.fn() },
+  prisma: {
+    teamMember,
+    authorProfile,
+    teamMemberRedirection,
+    teamMemberType,
+    siteSetting,
+    $queryRaw: vi.fn(),
+  },
 }));
 const lireFicheProvisoire = vi.hoisted(() => vi.fn(async (_slug: string) => null as unknown));
 vi.mock("../provisoire-lecture", () => ({ lireFicheProvisoire }));
@@ -24,6 +34,8 @@ beforeEach(() => {
   process.env["DATABASE_URL"] = "postgresql://u:p@db.example:5432/x";
   process.env["PII_EMPREINTE_SECRET"] = "secret-de-test-redirections";
   teamMemberRedirection.findUnique.mockResolvedValue(null);
+  teamMemberType.findFirst.mockResolvedValue(null);
+  siteSetting.findUnique.mockResolvedValue(null);
   lireFicheProvisoire.mockResolvedValue(null);
 });
 afterEach(() => {
@@ -149,10 +161,8 @@ describe("ordre de résolution de /equipe/[slug]", () => {
     expect((await resoudreFicheEquipe("manon"))?.type).toBe("auteur");
   });
 
-  it("sinon null : AuthorProfile inactif ou absent", async () => {
+  it("sinon null : aucun AuthorProfile", async () => {
     teamMember.findFirst.mockResolvedValue(null);
-    authorProfile.findUnique.mockResolvedValue({ slug: "x", isActive: false });
-    expect(await resoudreFicheEquipe("x")).toBeNull();
     authorProfile.findUnique.mockResolvedValue(null);
     expect(await resoudreFicheEquipe("y")).toBeNull();
   });
@@ -251,6 +261,39 @@ describe("ordre de résolution de /equipe/[slug]", () => {
     teamMemberRedirection.findUnique.mockResolvedValue({ id: "r1" });
     expect((await resoudreFicheEquipe("camille"))?.type).toBe("membre");
     expect(teamMemberRedirection.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("page d'auteur désactivée → retire (307 gardé)", async () => {
+    teamMember.findFirst.mockResolvedValue(null);
+    authorProfile.findUnique.mockResolvedValue({ slug: "manon", isActive: false });
+    expect(await resoudreFicheEquipe("manon")).toEqual({ type: "retire" });
+  });
+
+  describe("adresse d'un hub par type qui n'est plus servi", () => {
+    beforeEach(() => {
+      teamMember.findFirst.mockResolvedValue(null);
+      authorProfile.findUnique.mockResolvedValue(null);
+    });
+
+    it("adresse actuelle, type désactivé compris (aucun filtre sur `actif`) → retire", async () => {
+      teamMemberType.findFirst.mockResolvedValue({ slug: "apporteur" });
+      expect(await resoudreFicheEquipe("mise-en-relation")).toEqual({ type: "retire" });
+      expect(teamMemberType.findFirst.mock.calls[0]![0].where).toEqual({
+        hubSlug: "mise-en-relation",
+      });
+    });
+
+    it("ancienne adresse d'un hub → retire ; adresse inconnue → null (404)", async () => {
+      siteSetting.findUnique.mockResolvedValue({ value: { adresses: { ancien: "apporteur" } } });
+      expect(await resoudreFicheEquipe("ancien")).toEqual({ type: "retire" });
+      expect(await resoudreFicheEquipe("inconnu")).toBeNull();
+      expect(await resoudreFicheEquipe("constructor")).toBeNull();
+    });
+
+    it("lecture en panne : l'erreur remonte, jamais un 404", async () => {
+      teamMemberType.findFirst.mockRejectedValue(new Error("panne"));
+      await expect(resoudreFicheEquipe("mise-en-relation")).rejects.toThrow("panne");
+    });
   });
 
   it("un AuthorProfile actif n'est jamais redirigé", async () => {

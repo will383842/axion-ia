@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 const ETAT: Record<EtatHubType, { texte: string; tone: "neutral" | "warning" | "success" }> = {
-  absent: { texte: "Absent (404)", tone: "neutral" },
+  absent: { texte: "Absent (renvoi vers le contact)", tone: "neutral" },
   noindex: { texte: "Aperçu, non indexé", tone: "warning" },
   indexable: { texte: "En ligne, indexé", tone: "success" },
 };

@@ -156,7 +156,12 @@ describe("page d'un hub par type", () => {
     );
   });
 
-  it("interrupteur éteint ou hub absent (lecteur `null`) : résolution d'avant → adresse jamais en ligne, 404", async () => {
+  it("interrupteur éteint ou hub absent (lecteur `null`) : la résolution décide, 307 pour une adresse de hub, 404 sinon", async () => {
+    m.fiche.mockResolvedValue({ type: "retire" });
+    await expect(Page({ params: params("mise-en-relation") })).rejects.toThrow(
+      "NEXT_REDIRECT /fr/contact?depuis=relais-equipe#formulaire",
+    );
+    m.fiche.mockResolvedValue(null);
     await expect(Page({ params: params("mise-en-relation") })).rejects.toThrow("NEXT_NOT_FOUND");
     expect(m.fiche).toHaveBeenCalledWith("mise-en-relation");
   });
