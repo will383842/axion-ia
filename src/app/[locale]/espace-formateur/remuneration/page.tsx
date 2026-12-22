@@ -64,6 +64,7 @@ import { listRelevesDuFormateur } from "@/server/qualiopi/remuneration/queries";
 import { lireRemunerationDuFormateur } from "@/server/qualiopi/remuneration/pilotage-formateurs";
 import { CoquilleFormateur } from "../_coquille";
 import { HabillageFormateurB } from "../_habillage-b";
+import { pageNouvelle } from "@/lib/refonte/choix";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -168,6 +169,26 @@ export default async function RemunerationFormateurPage({
     comportement historique : on ne devine pas un statut.
   */
   const surPaie = moi !== null && moi.statut !== "sous_traitant";
+
+  // Refonte 2027 : vue « reçu » derrière la clé « espace-formateur » (mêmes données, aucun montant recalculé).
+  if (await pageNouvelle("espace-formateur", "fr")) {
+    const { Honoraires2027 } = await import("./_v2027/Honoraires");
+    return (
+      <CoquilleFormateur section="remuneration">
+        <Honoraires2027
+          surPaie={surPaie}
+          moi={moi}
+          releves={releves}
+          aLaMission={aLaMission}
+          enAttenteAttestation={enAttenteAttestation}
+          messageAttenteAttestation={MESSAGE_ATTENTE_ATTESTATION}
+          motifsIban={motifsIban}
+          retour={retour}
+          desaccordOuvert={sp.desaccord}
+        />
+      </CoquilleFormateur>
+    );
+  }
 
   return (
     <CoquilleFormateur section="remuneration">

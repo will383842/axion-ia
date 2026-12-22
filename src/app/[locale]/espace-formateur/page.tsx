@@ -155,6 +155,28 @@ export default async function EspaceFormateurAccueilPage({
   const aSigner =
     lettres.filter((l) => l.peutAgir).length + contrats.filter((c) => c.peutAgir).length;
 
+  // Refonte 2027 : vue « compteur » derrière la clé « espace-formateur » (mêmes données, mêmes actions).
+  if (nouvelle) {
+    const { AFaire2027 } = await import("./_v2027/AFaire");
+    return (
+      <CoquilleFormateur section="accueil" aSigner={aSigner}>
+        <AFaire2027
+          phrase={`${
+            missions.length > 0
+              ? `${missions.length} proposition${missions.length > 1 ? "s" : ""} de mission attend${missions.length > 1 ? "ent" : ""} votre réponse. `
+              : ""
+          }${resume(aSigner, echeances.length)}`}
+          missions={missions}
+          chiffrees={chiffrees}
+          echeances={echeances}
+          contrats={contrats}
+          lettres={lettres}
+          aSigner={aSigner}
+        />
+      </CoquilleFormateur>
+    );
+  }
+
   return (
     <CoquilleFormateur section="accueil" aSigner={aSigner}>
       <HabillageC
