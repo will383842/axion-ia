@@ -51,6 +51,11 @@ describe("fond de carte", () => {
 });
 
 describe("preparerCarte", () => {
+  it("département seul : le nom du département, jamais le chef-lieu", () => {
+    const d = preparerCarte([fiche({ slug: "a", departement: "85" })]);
+    expect(d.regions.flatMap((r) => r.villes.map((v) => v.libelle))).toEqual(["Vendée"]);
+    expect(d.amas.map((x) => x.libelle).join("|")).not.toContain("Roche");
+  });
   it("couronne : 3 personnes d'une même ville partagent un point et 3 décalages", () => {
     const d = preparerCarte([
       fiche({ slug: "a", ville: "Lyon", departement: "69" }),
@@ -156,9 +161,7 @@ describe("CarteFrance (rendu HTML)", () => {
     const liens = c.querySelectorAll("svg a");
     expect(liens).toHaveLength(4);
     const paul = c.querySelector("svg a[href='/fr/equipe/paul']")!;
-    expect(paul.getAttribute("aria-label")).toBe(
-      "Paul, Collaborateur Axion-IA.com à Nice",
-    );
+    expect(paul.getAttribute("aria-label")).toBe("Paul, Collaborateur Axion-IA.com à Nice");
     expect(paul.querySelector("title")?.textContent).toBe(
       "Paul, Collaborateur Axion-IA.com à Nice",
     );
