@@ -161,7 +161,7 @@ export const FICHE_CLERMONT_FERRAND: FicheLocale = {
       },
       {
         texte:
-          "Michelin a fait de Clermont-Ferrand sa ville d’attache à partir de 1889, et son siège s’y trouve toujours ; L’Aventure Michelin, ouverte le 23 janvier 2009 sur le site de Cataroux, raconte cette histoire industrielle.",
+          "Michelin a fait de Clermont-Ferrand sa ville d’attache dès 1889, et son siège s’y trouve toujours ; L’Aventure Michelin, ouverte le 23 janvier 2009 sur le site de Cataroux, raconte cette histoire industrielle.",
         sources: [
           "https://laventure.michelin.com/wp-content/uploads/2026/02/Dossier-de-Presse-LAventure-Michelin-2025.pdf",
         ],

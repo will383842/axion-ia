@@ -174,7 +174,7 @@ export const FICHE_NANCY: FicheLocale = {
       },
       {
         texte:
-          "La Bergamote de Nancy (IGP) est un bonbon dur, carré et ambré, fait uniquement de sucre, de sirop de glucose et d’essence naturelle de bergamote ; l’INAO la présente comme la première confiserie française à avoir reçu l’IGP, en 1996. En décembre, la ville se tourne vers saint Nicolas, que René II fit patron de la Lorraine après la bataille de Nancy de 1477 : le ministère de la Culture consacre une fiche d’inventaire du patrimoine culturel immatériel à ces fêtes, que la Ville coordonne.",
+          "La Bergamote de Nancy (IGP) est un bonbon dur, carré et ambré, fait uniquement de sucre, de sirop de glucose et d’essence naturelle de bergamote ; l’INAO la présente comme la première confiserie française à avoir reçu l’IGP, en 1996. En décembre, la ville se tourne vers saint Nicolas, que René II fit saint protecteur de la Lorraine après la bataille de Nancy de 1477 : le ministère de la Culture consacre une fiche d’inventaire du patrimoine culturel immatériel à ces fêtes, que la Ville coordonne.",
         sources: [
           "https://www.inao.gouv.fr/node/5706/printable/pdf",
           "https://extranet.inao.gouv.fr/fichier/3-CDCIGPBergamoteNancyQCOMUE042018.pdf",
