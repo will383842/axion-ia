@@ -31,12 +31,12 @@ export function raisonDeNePasChercher(etat: EtatFiche | null, maintenant: Date):
   if (!etat) return null;
   if (etat.statut === "published") return "deja_publiee";
   if (etat.statut === "archived") return "archivee";
-  const c = etat.fiche?.controle;
-  if (c) {
-    if (c.essais >= ESSAIS_MAX) return "essais_epuises";
-    if (c.prochainEssaiLe && new Date(c.prochainEssaiLe).getTime() > maintenant.getTime()) {
-      return "essai_pas_encore_du";
-    }
+  // Brouillon dont la fiche est illisible : le compteur d'essais est perdu, un humain décide.
+  if (!etat.fiche) return "essais_epuises";
+  const c = etat.fiche.controle;
+  if (c.essais >= ESSAIS_MAX) return "essais_epuises";
+  if (c.prochainEssaiLe && new Date(c.prochainEssaiLe).getTime() > maintenant.getTime()) {
+    return "essai_pas_encore_du";
   }
   return null;
 }

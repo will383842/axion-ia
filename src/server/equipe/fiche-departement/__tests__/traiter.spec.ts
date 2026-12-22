@@ -7,7 +7,11 @@ vi.mock("@/lib/redis", () => ({ redis: {} }));
 import { ErreurRecherche } from "../appel-recherche";
 import type { FicheDepartement } from "../schema";
 import type { EtatFiche } from "../stockage";
-import { traiterFicheDepartement, type DependancesTraitement } from "../traiter";
+import {
+  raisonDeNePasChercher,
+  traiterFicheDepartement,
+  type DependancesTraitement,
+} from "../traiter";
 import { prendreVerrouFiche } from "../verrou";
 
 const MAINTENANT = new Date("2026-12-21T10:00:00Z");
@@ -180,7 +184,7 @@ describe("traiterFicheDepartement", () => {
     expect(appels.liberer).toHaveBeenCalledWith("r1");
     expect(appels.solder).not.toHaveBeenCalled();
     expect(appels.solderCoupure).not.toHaveBeenCalled();
-    const [fiche, statut] = appels.enregistrer.mock.calls[0] as unknown as [
+    const [fiche, statut] = appels.enregistrer.mock.calls.at(-1) as unknown as [
       { controle: { motifs: string[]; essais: number; prochainEssaiLe: string } },
       string,
     ];
@@ -198,7 +202,10 @@ describe("traiterFicheDepartement", () => {
     appels.rechercher.mockRejectedValueOnce(new ErreurRecherche("cles_indisponibles", false));
     expect(await traiterFicheDepartement("38", deps)).toBe("cles_indisponibles");
     expect(appels.liberer).toHaveBeenCalledWith("r1");
-    expect(appels.enregistrer).not.toHaveBeenCalled();
+    // L'essai compté d'avance est rendu : dernière écriture = brouillon à zéro essai, sans délai.
+    const [fiche] = appels.enregistrer.mock.calls.at(-1) as unknown as [FicheDepartement];
+    expect(fiche.controle.essais).toBe(0);
+    expect(fiche.controle.prochainEssaiLe).toBeNull();
     expect(appels.rafraichir).not.toHaveBeenCalled();
   });
 
@@ -349,12 +356,13 @@ describe("traiterFicheDepartement", () => {
 
   it("enregistrement qui lève après un appel payé : essai compté et délai posé, sans double solde", async () => {
     const { appels, deps } = monter();
+    appels.enregistrer.mockResolvedValueOnce({ ecrit: true, statut: "draft" } as never);
     appels.enregistrer.mockRejectedValueOnce(new Error("base HS"));
     expect(await traiterFicheDepartement("38", deps)).toBe("erreur_appel");
     expect(appels.solder).toHaveBeenCalledTimes(1);
     expect(appels.solderCoupure).not.toHaveBeenCalled();
-    expect(appels.enregistrer).toHaveBeenCalledTimes(2);
-    const [fiche, statut] = appels.enregistrer.mock.calls[1] as unknown as [
+    expect(appels.enregistrer).toHaveBeenCalledTimes(3);
+    const [fiche, statut] = appels.enregistrer.mock.calls[2] as unknown as [
       FicheDepartement,
       string,
     ];
@@ -367,10 +375,11 @@ describe("traiterFicheDepartement", () => {
 
   it("enregistrement refusé après un appel payé : essai compté et délai posé", async () => {
     const { appels, deps } = monter();
+    appels.enregistrer.mockResolvedValueOnce({ ecrit: true, statut: "draft" } as never);
     appels.enregistrer.mockResolvedValueOnce({ ecrit: false, raison: "forme_invalide" } as never);
     expect(await traiterFicheDepartement("38", deps)).toBe("ecriture_refusee");
-    expect(appels.enregistrer).toHaveBeenCalledTimes(2);
-    const [fiche, statut] = appels.enregistrer.mock.calls[1] as unknown as [
+    expect(appels.enregistrer).toHaveBeenCalledTimes(3);
+    const [fiche, statut] = appels.enregistrer.mock.calls[2] as unknown as [
       FicheDepartement,
       string,
     ];
@@ -386,6 +395,7 @@ describe("traiterFicheDepartement", () => {
         throw new Error("contrôle HS");
       },
     });
+    appels.enregistrer.mockResolvedValueOnce({ ecrit: true, statut: "draft" } as never);
     appels.enregistrer.mockRejectedValue(new Error("base HS"));
     expect(await traiterFicheDepartement("38", deps)).toBe("panne");
     expect(appels.solder).toHaveBeenCalledTimes(1);
@@ -422,6 +432,64 @@ describe("traiterFicheDepartement", () => {
       nomDepartement: "Isère",
       reservation: { ok: true, id: "r1", reserveUsd: 1.5 },
     });
+  });
+
+  it("plantage pendant l'appel : l'essai est déjà compté (brouillon « en cours » écrit avant l'appel)", async () => {
+    const { appels, deps } = monter();
+    let ecritAvantAppel: FicheDepartement | null = null;
+    appels.rechercher.mockImplementationOnce((async () => {
+      ecritAvantAppel = (appels.enregistrer.mock.calls[0] as unknown[])[0] as FicheDepartement;
+      throw new Error("processus tué");
+    }) as never);
+    // Le processus ne revient jamais : on ne regarde que l'état laissé avant l'appel.
+    await traiterFicheDepartement("38", deps);
+    const f = ecritAvantAppel as unknown as FicheDepartement;
+    expect(f.controle.essais).toBe(1);
+    expect(f.controle.prochainEssaiLe).toBe(
+      new Date(MAINTENANT.getTime() + 7 * 86_400_000).toISOString(),
+    );
+    expect(f.controle.motifs).toEqual(["en_cours"]);
+    // Départ à 2 essais faits : le plantage laisse 3, donc plus aucun appel au passage suivant.
+    expect(
+      raisonDeNePasChercher(
+        { statut: "draft", fiche: { ...f, controle: { ...f.controle, essais: 3 } } },
+        MAINTENANT,
+      ),
+    ).toBe("essais_epuises");
+  });
+
+  it("le résultat reprend le compteur déjà incrémenté (jamais + 2)", async () => {
+    const { appels, deps } = monter();
+    await traiterFicheDepartement("38", deps);
+    const essais = appels.enregistrer.mock.calls.map(
+      (c) => (c as unknown as [FicheDepartement])[0].controle.essais,
+    );
+    expect(essais).toEqual([1, 1]);
+  });
+
+  it("écriture « en cours » qui échoue : aucun appel, réservation libérée", async () => {
+    const { appels, deps } = monter();
+    appels.enregistrer.mockRejectedValue(new Error("base HS"));
+    expect(await traiterFicheDepartement("38", deps)).toBe("ecriture_refusee");
+    expect(appels.rechercher).not.toHaveBeenCalled();
+    expect(appels.liberer).toHaveBeenCalledWith("r1");
+    expect(appels.solder).not.toHaveBeenCalled();
+    expect(appels.liberer_verrou).toHaveBeenCalledTimes(1);
+  });
+
+  it("écriture « en cours » refusée : aucun appel, réservation libérée", async () => {
+    const { appels, deps } = monter();
+    appels.enregistrer.mockResolvedValue({ ecrit: false, raison: "archivee" } as never);
+    expect(await traiterFicheDepartement("38", deps)).toBe("ecriture_refusee");
+    expect(appels.rechercher).not.toHaveBeenCalled();
+    expect(appels.liberer).toHaveBeenCalledWith("r1");
+  });
+
+  it("brouillon illisible (fiche null) : arrêt, aucun appel", async () => {
+    const { appels, deps } = monter({ lireEtat: async () => ({ statut: "draft", fiche: null }) });
+    expect(await traiterFicheDepartement("38", deps)).toBe("essais_epuises");
+    expect(appels.reserver).not.toHaveBeenCalled();
+    expect(appels.rechercher).not.toHaveBeenCalled();
   });
 });
 

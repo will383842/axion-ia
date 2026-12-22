@@ -146,9 +146,7 @@ export async function traiterFicheDepartement(
     const solderCoupure = deps.solderCoupure ?? solderCoupureFiche;
     const liberer = deps.liberer ?? libererCoutFiche;
     const enregistrer = deps.enregistrer ?? enregistrerFiche;
-    // `appelParti` : vrai dès que l'appel payant peut être parti (en cas de doute, vrai).
     // `solde` : vrai dès que la réservation a été soldée ou libérée (jamais deux fois).
-    let appelParti = false;
     let solde = false;
     const ecrireEchec = async (motif: string): Promise<boolean> => {
       try {
@@ -163,10 +161,33 @@ export async function traiterFicheDepartement(
       }
     };
 
+    // 5 bis. Essai compté AVANT l'appel payant : brouillon « en cours » (essais + 1, nouvel essai dans 7 jours).
+    // Un worker tué pendant l'appel ne permet ainsi jamais plus de ESSAIS_MAX appels payants. Écriture
+    // impossible : réservation libérée, aucun appel. Le résultat reprend ce même compteur (jamais + 2).
+    if (!(await ecrireEchec("en_cours"))) {
+      try {
+        await liberer(reservation.id);
+      } catch {
+        // Rien de plus à tenter.
+      }
+      journal(code, "ecriture_en_cours_refusee");
+      return "ecriture_refusee";
+    }
+    const restaurer = async (): Promise<void> => {
+      try {
+        const avantFiche: FicheDepartement = etat?.fiche ?? {
+          ...ficheVide(code, [], 0, maintenant),
+          controle: { le: maintenant.toISOString(), essais: 0, prochainEssaiLe: null, motifs: [] },
+        };
+        await enregistrer(avantFiche, "draft", maintenant);
+      } catch {
+        // Le compteur reste incrémenté : côté prudent.
+      }
+    };
+
     try {
       // 6. Appel.
       let resultat;
-      appelParti = true;
       try {
         resultat = await (deps.rechercher ?? rechercherFicheDepartement)({
           code,
@@ -183,6 +204,8 @@ export async function traiterFicheDepartement(
           solde = true;
           // Aucune clé utilisable : rien n'a été dépensé et ce n'est pas un essai manqué.
           if (motif === "cles_indisponibles") {
+            // L'essai compté d'avance est rendu : fiche d'avant restaurée, ou brouillon à zéro essai.
+            await restaurer();
             journal(code, "cles_indisponibles");
             return "cles_indisponibles";
           }
@@ -257,17 +280,8 @@ export async function traiterFicheDepartement(
       journal(code, `brouillon ${controle.motifs.slice(0, 5).join(",")}`);
       return "brouillon";
     } catch {
-      // Panne après la réservation : jamais de réservation laissée au maximum sans raison, jamais d'appel
-      // payé sans essai compté.
-      if (!appelParti) {
-        try {
-          await liberer(reservation.id);
-        } catch {
-          // Rien de plus à tenter.
-        }
-        journal(code, "panne_avant_appel");
-        return "panne";
-      }
+      // Panne après la réservation : l'essai est déjà compté (5 bis) ; la réservation n'est jamais laissée
+      // libre si l'appel a pu partir.
       if (!solde) {
         try {
           await solderCoupure(reservation.id, reservation.reserveUsd);
