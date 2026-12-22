@@ -40,6 +40,9 @@ export const CSS_SCENE = `
 .cfu-scene .cfu-calque .pt[data-fondu]{opacity:0;visibility:hidden;pointer-events:none;transition:left .25s ease-out,top .25s ease-out,transform .25s ease-out,opacity .2s,visibility 0s .25s}
 .cfu-scene[data-niveau]:not([data-niveau="1"]) :is(.couronne,.lyl,.bulle2,.pt[data-role="all"]:not([data-siege])){opacity:0;visibility:hidden;pointer-events:none}
 .cfu-calque :is(.couronne,.lyl,.bulle2){transition:opacity .2s}
+.cfu-calque .couronne{scale:calc(1 / var(--zk,1))}
+.cfu-scene .cfu-calque .lyl .vl{right:calc(var(--dc,36px) + 6px)}
+.cfu-scene .cfu-calque .couronne b{right:-6px;top:-6px}
 .cfu-scene:not([data-niveau]) .pt[data-hors-couronne],.cfu-scene[data-niveau="1"] .pt[data-hors-couronne]{opacity:0;visibility:hidden;pointer-events:none}
 .cfu-nom{position:absolute;left:var(--dn,10px);top:-10px;white-space:nowrap;background:color-mix(in srgb,var(--color-ink) 88%,transparent);color:var(--color-mocha-fg);font-weight:800;font-size:.75rem;line-height:1.1;padding:3px 8px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .2s}
 .cfu-nom.g,.cfu-nom[data-cote]{left:auto;right:var(--dn,10px)}

@@ -1,7 +1,7 @@
 // Zoom de la carte du hub (CARTE-14) : cadre, points et boutons fournis à l'îlot de zoom. Données FICTIVES.
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import type { FichePublique } from "@/lib/equipe";
 
@@ -65,7 +65,7 @@ describe("CarteHub : zoom", () => {
     expect(screen.getByRole("button", { name: "Dézoomer" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Recentrer/ })).toBeTruthy();
     fireEvent.click(zoomer);
-    expect(calque.style.transform).toContain("scale(2");
+    await waitFor(() => expect(calque.style.transform).toContain("scale(2"));
     expect(calque.querySelector("svg")!.getAttribute("viewBox")).toBe(avant);
   });
 

@@ -354,6 +354,15 @@ export default function ZoomCarte({
         if (b.bottom > cadre.top + 1 && b.top < cadre.bottom - 1)
           prises.push({ x: b.left, y: cadre.top, l: b.width * 1.06, h: cadre.height });
       }
+      // Aucun nom ne recouvre une couronne ni une pastille visible.
+      const disques =
+        d.niveau === 1
+          ? ".couronne"
+          : ".cfu-groupe:not([data-inactif]) :is(.cfu-anneau, .cfu-pastille)";
+      for (const disque of calque.querySelectorAll<HTMLElement>(disques)) {
+        const b = disque.getBoundingClientRect();
+        if (b.width > 0) prises.push({ x: b.left, y: b.top, l: b.width, h: b.height });
+      }
       // Du plus important au moins important ; un nom gêné essaie l'autre côté de son point avant d'être masqué.
       for (const c of ordonnerEtiquettes(candidats, d.niveau)) {
         let r = c.rect;
@@ -724,13 +733,21 @@ export default function ZoomCarte({
   }, [points]);
 
   // ── Place des points à chaque palier : ×1 = le rendu du serveur ; au-delà, seul, en couronne ou fondu ──────
-  const origines = useRef(new Map<HTMLElement, { left: string; top: string }>());
+  const origines = useRef(
+    new Map<HTMLElement, { left: string; top: string; ex: string; ey: string }>(),
+  );
   useLayoutEffect(() => {
     const calque = racine.current?.parentElement?.querySelector<HTMLElement>("[data-calque]");
     if (!calque) return;
     const memo = origines.current;
     const placer = (el: HTMLElement, x: string, y: string, ex = 0, ey = 0, fondu = false) => {
-      if (!memo.has(el)) memo.set(el, { left: el.style.left, top: el.style.top });
+      if (!memo.has(el))
+        memo.set(el, {
+          left: el.style.left,
+          top: el.style.top,
+          ex: el.style.getPropertyValue("--ex"),
+          ey: el.style.getPropertyValue("--ey"),
+        });
       el.style.left = x;
       el.style.top = y;
       if (ex || ey) {
@@ -744,7 +761,7 @@ export default function ZoomCarte({
     };
     const remettre = (el: HTMLElement) => {
       const o = memo.get(el);
-      if (o) placer(el, o.left, o.top);
+      if (o) placer(el, o.left, o.top, parseFloat(o.ex) || 0, parseFloat(o.ey) || 0);
     };
     const parPoint = new Map<string, HTMLElement>();
     for (const el of calque.querySelectorAll<HTMLElement>("[data-point]"))
@@ -781,8 +798,10 @@ export default function ZoomCarte({
       for (const [el, o] of memo) {
         el.style.left = o.left;
         el.style.top = o.top;
-        el.style.removeProperty("--ex");
-        el.style.removeProperty("--ey");
+        if (o.ex) el.style.setProperty("--ex", o.ex);
+        else el.style.removeProperty("--ex");
+        if (o.ey) el.style.setProperty("--ey", o.ey);
+        else el.style.removeProperty("--ey");
         el.removeAttribute("data-fondu");
       }
       memo.clear();
@@ -889,7 +908,7 @@ export default function ZoomCarte({
                     <span
                       className="cfu-anneau"
                       aria-hidden="true"
-                      style={{ width: 2 * rayon + 48, height: 2 * rayon + 48 }}
+                      style={{ width: 2 * rayon + 44, height: 2 * rayon + 44 }}
                     >
                       <b>{n}</b>
                     </span>
