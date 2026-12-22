@@ -12,6 +12,7 @@ import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
+import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { getIndexableRegions } from "@/content/regions";
 
@@ -27,6 +28,15 @@ import { grapheIntervention2027 } from "./jsonld-intervention";
 
 /** Remplace `{prix}` par le prix public de la Journée IA (aucun montant écrit dans les textes). */
 export const avecPrix = (t: string): string => t.replaceAll("{prix}", PRIX_JOURNEE_IA);
+
+/**
+ * H1 d'une intervention : l'espace devant les deux-points devient insécable, pour que le signe ne commence jamais
+ * une ligne (sans effet si le texte le porte déjà).
+ */
+export function h1Insecable(h1: ConfigIntervention["h1"]): TexteAccent {
+  if (typeof h1 === "string") return h1.replace(" :", "\u00a0:");
+  return h1.avant === undefined ? h1 : { ...h1, avant: h1.avant.replace(" :", "\u00a0:") };
+}
 
 /** Pages d'intervention voisines (liens de l'ancienne page, gardés) ; l'audit en dernier. */
 const VOISINES: ReadonlyArray<{ slug: ConfigIntervention["slug"]; href: string; nom: string }> = [

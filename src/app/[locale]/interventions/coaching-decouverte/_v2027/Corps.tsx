@@ -19,6 +19,7 @@ import {
   ComparerIntervention,
   EnBrefIntervention,
   PiedIntervention,
+  h1Insecable,
 } from "./PiedIntervention";
 import { SEMAINE, SUITE_DECOUVERTE } from "./scene-2027";
 
@@ -61,7 +62,7 @@ export function CorpsDecouverte2027(): ReactNode {
               ]}
             />
             <p className="cd-chip">{C.chip}</p>
-            <Titre niveau={1} texte={C.h1} id="hero-heading" />
+            <Titre niveau={1} texte={h1Insecable(C.h1)} id="hero-heading" />
             <p className="cd-appui">{C.appui}</p>
           </div>
 

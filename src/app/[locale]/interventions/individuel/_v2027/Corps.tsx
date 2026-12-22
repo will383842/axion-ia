@@ -19,6 +19,7 @@ import {
   ComparerIntervention,
   EnBrefIntervention,
   PiedIntervention,
+  h1Insecable,
 } from "../../coaching-decouverte/_v2027/PiedIntervention";
 import { CONFIG_INDIVIDUEL as C } from "./contenu-2027";
 import { SceneTable } from "./Scene";
@@ -43,7 +44,7 @@ export function CorpsIndividuel2027(): ReactNode {
               ]}
             />
             <p className="in-chip">{C.chip}</p>
-            <Titre niveau={1} texte={C.h1} id="hero-heading" />
+            <Titre niveau={1} texte={h1Insecable(C.h1)} id="hero-heading" />
             <p className="in-appui">{C.appui}</p>
           </div>
 
