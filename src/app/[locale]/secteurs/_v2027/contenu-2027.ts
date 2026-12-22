@@ -183,7 +183,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
       },
       {
         q: "Cela convient-il à une petite entreprise du bâtiment ?",
-        r: "Oui, la Journée IA convient à une petite entreprise du bâtiment. Elle se déroule chez vous, avec vous et vos équipes, que vous soyez trois ou cinquante. Les tâches examinées sont les vôtres : plannings, pièces d’appel d’offres, gestion des échéances. Le déroulé tient compte de vos contraintes de chantier, pas d’un modèle pensé pour les grands groupes.",
+        r: "Oui, la Journée IA convient à une petite entreprise du bâtiment. Elle se déroule chez vous, avec vous et vos équipes, que vous soyez trois ou cinquante. Les tâches examinées sont les vôtres : plannings, pièces d’appel d’offres, gestion des échéances. Le déroulé tient compte de vos contraintes de chantier, pas d’un modèle tout fait.",
       },
       {
         q: "Les équipes sur les chantiers sont-elles concernées ?",

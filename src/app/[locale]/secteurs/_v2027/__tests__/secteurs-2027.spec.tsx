@@ -242,12 +242,14 @@ describe("pages rendues", () => {
   it("fil d'Ariane visible ; photo de fiche avec texte alternatif, dimensions fixes ; rien de déformé", () => {
     for (const { nom, html } of toutes)
       expect(html, nom).toMatch(/class="(?:p27-fil|sc-fil(?: long)?)"/);
+    // Passe du 22/12/2026 : la fiche n'a plus de photo Unsplash. Son visuel est le tableau de bord du métier,
+    // dessiné aux jetons de la charte, qui liste les vraies tâches de la fiche (décor, masqué aux lecteurs d'écran).
     for (const { s, html } of fiches) {
-      expect(html, s.slug).toContain(`alt="${s.alt}"`);
-      expect(html, s.slug).toMatch(/width="1200"[^>]*height="750"/);
-      expect(html, s.slug).toContain(`/refonte/secteurs/${s.slug}-1200.webp`);
-      // crédit Unsplash rendu (CGU), lien en cible externe sécurisée
-      expect(html, s.slug).toContain(`href="${s.credit.url.replace(/&/g, "&amp;")}"`);
+      expect(html, s.slug).toContain('class="sf-tb" aria-hidden="true"');
+      expect(html, s.slug).toContain(`<b>${s.taches[0]!.titre.replace(/’/g, "’")}</b>`);
+      expect(html, s.slug).not.toMatch(/\/refonte\/secteurs\/[a-z_]+-(?:96|640|1200)\.webp/);
+      expect(html, s.slug).not.toMatch(/unsplash/i);
+      expect(html, s.slug).toContain("/refonte/pages/secteur-fiche.css");
     }
     for (const img of hub.match(/<img[^>]*>/g) ?? []) {
       expect(img).toMatch(/width="\d+"/);
@@ -301,7 +303,8 @@ describe("conformité à la maquette du 19/12", () => {
       expect(texteGarde(html), nom).toContain("Des heures rendues dans votre métier ? Parlons-en.");
       expect(texteGarde(html), nom).toContain("sous la responsabilité de Williams Jullin");
       expect(html, nom).toContain('href="/fr/equipe/williams"');
-      if (html.includes('class="nuit"')) expect(html, nom).toMatch(/Crédits photos \(Unsplash\)/);
+      // Seule la vue d'ensemble garde des photos, donc leurs crédits ; fiches et activités n'en ont plus.
+      if (nom === "hub") expect(html, nom).toMatch(/Crédits photos \(Unsplash\)/);
       else expect(html, nom).not.toMatch(/unsplash|Crédits photos/i);
     }
   });
