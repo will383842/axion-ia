@@ -503,6 +503,9 @@ function versHubImage(i: ImageLue) {
     slugCanonique: i.slug,
     // filePath = source de vérité du contentUrl JSON-LD (cf. buildGalleryHubGraph).
     filePath: i.filePath,
+    // `name` et `thumbnailUrl` de l'ImageObject de la liste (vignette absente = propriété omise).
+    title: i.translations[0]?.title ?? null,
+    thumbnailPath: i.thumbnailPath,
     width: i.width,
     height: i.height,
     // D3 — empreinte de contenu portée par l'URL (`?v=…`), déjà en base.

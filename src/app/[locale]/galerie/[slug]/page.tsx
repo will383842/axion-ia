@@ -151,8 +151,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       images: [
         {
           url: ogImageUrl,
-          width: 1200,
-          height: 630,
+          // Taille réelle : celle du fichier servi pour une image de la galerie ; 1200 × 630
+          // seulement pour la variante `og.webp` du CDN, qui est bien à cette taille.
+          ...(isSlugBased && tr.image.width && tr.image.height
+            ? { width: tr.image.width, height: tr.image.height }
+            : { width: 1200, height: 630 }),
+          ...(isSlugBased ? { type: typeMimeImage(tr.image.fileFormat, tr.image.filePath) } : {}),
           alt: tr.alt,
         },
       ],
@@ -1031,6 +1035,13 @@ function getModuleContext(
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
+
+/** Type MIME déclaré pour `og:image` : le format de la fiche, à défaut l'extension du fichier. */
+function typeMimeImage(format: string | null | undefined, filePath: string): string {
+  const brut = (format || filePath.split("?")[0]?.split(".").pop() || "webp").toLowerCase();
+  const ext = brut === "jpg" ? "jpeg" : brut;
+  return `image/${ext}`;
+}
 
 function calcRatio(w: number, h: number): string {
   const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));

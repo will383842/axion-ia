@@ -15,6 +15,7 @@ export function Faq({
   jsonLd = true,
   premiereOuverte = false,
   autresApres,
+  auteurId,
 }: {
   id: string;
   questions: ReadonlyArray<QuestionFaq>;
@@ -22,6 +23,8 @@ export function Faq({
   premiereOuverte?: boolean;
   /** Voir `FaqListe` : nombre de questions dépliables d'emblée au téléphone. */
   autresApres?: number;
+  /** `@id` de l'auteur du FAQPage : celui que la page signe. Par défaut, le fondateur (inchangé). */
+  auteurId?: string;
 }) {
   return (
     <>
@@ -34,7 +37,10 @@ export function Faq({
       {jsonLd ? (
         <JsonLd
           graphe={[
-            buildFaqJsonLd({ items: questions.map((x) => ({ question: x.q, answer: x.r })) }),
+            buildFaqJsonLd({
+              items: questions.map((x) => ({ question: x.q, answer: x.r })),
+              ...(auteurId ? { authorId: auteurId } : {}),
+            }),
           ]}
         />
       ) : null}

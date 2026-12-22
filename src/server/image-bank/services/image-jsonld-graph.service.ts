@@ -21,6 +21,7 @@ import { versionedImageUrl } from "../utils/paths";
 import { cleanImageTitle } from "../utils/title";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { BRAND } from "@/lib/brand";
+import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { BRAND_LOGO, ORGANIZATION_SAME_AS } from "@/lib/seo";
 import { DESCRIPTION_ENTITE_EN, DESCRIPTION_ENTITE_FR } from "@/content/journee-ia-commun";
 
@@ -49,6 +50,10 @@ export type ImageDetailGraphArgs = {
 
 export type HubImage = Pick<ImageAsset, "id" | "slug" | "filePath" | "width" | "height"> &
   Partial<Omit<SourceLicence, "id">> & {
+    /** Titre affiché de l'image (`name`) ; absent = `name` omis, jamais écrit vide. */
+    title?: string | null;
+    /** Vignette (`thumbnailUrl`) ; absente pour les anciennes images : alors omise. */
+    thumbnailPath?: string | null;
     fileHash?: string | null;
     updatedAt?: Date | null;
   };
@@ -128,7 +133,9 @@ function buildWebSite(args: { inLanguage: string }): SchemaOrgNode {
     name: SITE_NAME,
     url: SITE_URL,
     publisher: { "@id": ORG_ID },
-    inLanguage: ["fr-FR", "en-US"],
+    // Seules les langues réellement servies : tant que l'anglais est coupé (301 → FR),
+    // `en-US` ne figure pas (même interrupteur que les hreflang).
+    inLanguage: isEnLocaleDisabled() ? ["fr-FR"] : ["fr-FR", "en-US"],
     potentialAction: {
       "@type": "SearchAction",
       target: {
@@ -165,10 +172,11 @@ function buildWebPage(args: {
     // (`/#organization`) → consolide le graphe et la confiance (qui publie ?).
     author: { "@id": ORG_ID },
     publisher: { "@id": ORG_ID },
-    // Speakable au niveau WebPage (cible privilégiée de Google pour la voix /
-    // AEO) — selectors alignés sur le DOM réel de la page détail.
+    // Speakable au niveau WebPage (`speakable` n'existe pas sur ImageObject) :
+    // chaque sélecteur vise un élément réellement rendu par la fiche 2027
+    // (`h1`, `[data-en-bref]` = « En bref », `figcaption`). Un test le vérifie.
     speakable: buildSpeakableSpecification({
-      selectors: ["h1", "figcaption", ".image-description", ".image-about"],
+      selectors: ["h1", "[data-en-bref]", "figcaption"],
     }),
     ...(args.datePublished ? { datePublished: args.datePublished.toISOString() } : {}),
     ...(args.dateModified ? { dateModified: args.dateModified.toISOString() } : {}),
@@ -313,10 +321,14 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
           "@type": "ImageObject",
           "@id": id,
           url,
+          ...(img.title?.trim() ? { name: cleanImageTitle(img.title) } : {}),
           // P0 2026-06-14 — l'ancien `/image-bank/{id}/image-md.webp` renvoyait 404.
           // G0 2026-11-29 — `filePath` est la SEULE source de vérité du fichier servi
           // (même URL que le détail et le sitemap). D3 — `?v=<empreinte>` comme eux.
           contentUrl: versionedImageUrl(SITE_URL, img.filePath, img),
+          ...(img.thumbnailPath
+            ? { thumbnailUrl: versionedImageUrl(SITE_URL, img.thumbnailPath, img) }
+            : {}),
           width: img.width,
           height: img.height,
           // Crédit et licence à chaque usage de l'image, calculés par la MÊME
