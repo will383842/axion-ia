@@ -64,16 +64,22 @@ function idsPresents(html: string): Set<string> {
  * Enveloppe chaque `<table>` dans une région défilante focusable et nommée.
  * Le nom vient de la `<caption>` (un `id` lui est posé au besoin) ; sinon une
  * `<caption class="sr-only">` portant `libelleNeutre` (déjà traduit) est insérée.
+ * `prefixeId` (facultatif) préfixe les `id` générés : à fournir quand une page rend plusieurs corps.
  */
-export function envelopperTableaux(html: string, libelleNeutre: string): string {
+export function envelopperTableaux(
+  html: string,
+  libelleNeutre: string,
+  options: { readonly prefixeId?: string } = {},
+): string {
   if (!html) return html;
   const pris = idsPresents(html);
   let n = 0;
+  const prefixe = options.prefixeId ?? "";
   const prochainId = (): string => {
     do n += 1;
-    while (pris.has(`cap-${n}`));
-    pris.add(`cap-${n}`);
-    return `cap-${n}`;
+    while (pris.has(`${prefixe}cap-${n}`));
+    pris.add(`${prefixe}cap-${n}`);
+    return `${prefixe}cap-${n}`;
   };
   const ouvrante = new RegExp(`^<table(?=[\\s>/])${ATTRS}>`, "i");
   const balises = /<(\/?)table(?=[\s>/])/gi;
