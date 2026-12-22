@@ -389,10 +389,18 @@ function nombresDe(texte: string): Nombre[] {
       code:
         /^\d{1,3}$/.test(brut) &&
         /\(\s*$/.test(texte.slice(0, debut)) &&
-        /^\s*\)/.test(texte.slice(debut + brut.length)),
+        /^\s*[ab]?\s*\)/.test(texte.slice(debut + brut.length)),
     });
   }
   return r;
+}
+
+/** Phrases d'un extrait (coupe sur . ; ! ? et fin de ligne, pas sur le point d'un nombre « 1.280.000 »). */
+function phrasesDe(extrait: string): string[] {
+  return sansAccents(extrait)
+    .split(/[\n\r;!?]+|(?<!\d)\.|\.(?!\d)/)
+    .map((x) => normaliser(x))
+    .filter((x) => x.length > 0);
 }
 
 /** Propositions d'un extrait : phrase, ligne, virgule suivie d'une espace, point-virgule et « et ». */
@@ -468,6 +476,8 @@ const MARQUEURS_SOUS_ENSEMBLE: readonly string[] = [
   "femmes",
   "hommes",
   "jeunes",
+  "soit",
+  "prefecture",
 ];
 
 /** Mots (préfixes) interdits dans la proposition, par indicateur : ils changent ce que le nombre mesure. */
@@ -570,7 +580,9 @@ function motifRenforce(
 // ── Liste blanche de tournures (LOCAL-1K) ─────────────────────────────────────
 
 /** Contexte utile à la liste blanche : nom du département et communes connues. */
-type ContexteTournure = Pick<ContexteControle, "nomDepartement" | "villesDuDepartement">;
+type ContexteTournure = Pick<ContexteControle, "nomDepartement" | "villesDuDepartement"> & {
+  code?: string;
+};
 
 /** Échelles autres que le département, variations et autres unités (préfixes de mots, sans accents). */
 const ECHELLES_REFUSEES: readonly string[] = [
@@ -646,7 +658,7 @@ function prefixeDans(texte: string, prefixes: readonly string[]): boolean {
 const NOMBRE_PLACE = "§";
 
 /** Motif des morceaux permis autour d'une tournure (texte normalisé, sans accents). */
-function morceauxPermis(nomDepartement: string): string {
+function morceauxPermis(nomDepartement: string, code?: string): string {
   const nom = motsDeNom(normaliser(sansAccents(nomDepartement))).replace(/(?:\\ |-)+/g, "[ -]");
   const mots = [
     "est de",
@@ -670,7 +682,7 @@ function morceauxPermis(nomDepartement: string): string {
     "dans",
   ].map((m) => `${m.replace(/ /g, "\\s+")}(?![a-z])`);
   const parts = [
-    "\\(\\s*\\d{1,3}[ab]?\\s*\\)",
+    ...(code ? [`\\(\\s*${motsDeNom(normaliser(code))}\\s*\\)`] : []),
     "au\\s+1(?:er)?\\s+janvier\\s+\\d{4}(?!\\d)",
     "en\\s+\\d{4}(?!\\d)",
     ...(nom.length > 0 ? [`${nom}(?![a-z])`] : []),
@@ -740,30 +752,62 @@ function motifListeBlanche(
   n: Nombre,
   valeur: number,
   ctx: ContexteTournure | undefined,
+  phrase: string = texte,
 ): string | null {
   if (id === "taux_chomage" && !(valeur < 100)) return "chiffre_tournure_non_reconnue";
   // Variation : signe collé au nombre.
   if (/[+\-\u2212\u2013]\s*$/.test(texte.slice(Math.max(0, n.debut - 1), n.debut)))
     return "chiffre_tournure_non_reconnue";
   const nomDep = ctx ? normaliser(sansAccents(ctx.nomDepartement)) : "";
-  // Le nom du département et « s'élève à » sont retirés avant de chercher échelles, variations et unités.
-  let nu = texte;
-  if (nomDep.length > 0)
-    nu = nu.replace(new RegExp(`(?<![a-z])${motsDeNom(nomDep)}(?![a-z])`, "g"), " ");
-  nu = nu.replace(/s'eleve a/g, " ");
-  if (prefixeDans(nu, ECHELLES_REFUSEES) || /(?<![a-z])l'est(?![a-z])/.test(nu))
-    return "chiffre_echelle_autre_que_le_departement";
-  if (prefixeDans(nu, VARIATIONS_REFUSEES)) return "chiffre_variation";
+  // Le nom du département, son code et « s'élève à » sont retirés avant de chercher échelles, variations et unités.
+  const epure = (t: string): string => {
+    let r = t;
+    if (nomDep.length > 0)
+      r = r.replace(new RegExp(`(?<![a-z])${motsDeNom(nomDep)}(?![a-z])`, "g"), " ");
+    if (ctx?.code)
+      r = r.replace(new RegExp(`\\(\\s*${motsDeNom(normaliser(ctx.code))}\\s*\\)`, "g"), " ");
+    return r.replace(/s'eleve a/g, " ");
+  };
   const unites =
     id === "etablissements" ? UNITES_REFUSEES.filter((u) => u !== "actif") : UNITES_REFUSEES;
-  if (prefixeDans(nu, unites)) return "chiffre_autre_unite";
-  for (const v of ctx?.villesDuDepartement ?? []) {
-    const nomVille = normaliser(sansAccents(v.nom));
-    if (nomVille.length > 1 && new RegExp(`(?<![a-z])${motsDeNom(nomVille)}(?![a-z])`).test(nu))
-      return "chiffre_commune_dans_la_proposition";
+  // LOCAL-1L : les refus portent sur la proposition ET sur la phrase entière qui contient le nombre.
+  for (const t of phrase === texte ? [texte] : [texte, phrase]) {
+    const nu = epure(t);
+    if (prefixeDans(nu, ECHELLES_REFUSEES) || /(?<![a-z])l'est(?![a-z])/.test(nu))
+      return "chiffre_echelle_autre_que_le_departement";
+    if (prefixeDans(nu, VARIATIONS_REFUSEES)) return "chiffre_variation";
+    if (prefixeDans(nu, unites)) return "chiffre_autre_unite";
+    if (MARQUEURS_SOUS_ENSEMBLE.some((m) => contientMotEntier(nu, m)))
+      return "chiffre_sous_ensemble";
+    for (const v of ctx?.villesDuDepartement ?? []) {
+      const nomVille = normaliser(sansAccents(v.nom));
+      if (nomVille.length > 1 && new RegExp(`(?<![a-z])${motsDeNom(nomVille)}(?![a-z])`).test(nu))
+        return "chiffre_commune_dans_la_proposition";
+    }
+  }
+  const F = `(?:(?:${morceauxPermis(ctx?.nomDepartement ?? "", ctx?.code)})\\s*)*`;
+  // Les autres propositions de la phrase ne contiennent que des morceaux permis.
+  if (phrase !== texte) {
+    const seul = new RegExp(`^\\s*${F}\\s*$`);
+    let propre = false;
+    for (const q of propositionsDe(phrase)) {
+      if (q === texte && !propre) {
+        propre = true;
+        continue;
+      }
+      if (seul.test(q)) continue;
+      // Série (« 11 400 en 2022 ») ou clause complète d'un indicateur (« 95 000 entreprises ») : permises.
+      const nb = nombresDe(q).find((x) => !x.annee && !x.code);
+      if (nb) {
+        const m = `${q.slice(0, nb.debut)}${NOMBRE_PLACE}${q.slice(nb.fin)}`;
+        const serie =
+          new RegExp(`^\\s*${F}${NOMBRE_PLACE}\\s*${F}\\s*$`).test(m) && /en \d{4}/.test(q);
+        if (serie || IDS_CHIFFRES.some((i) => tournuresDe(i, F).some((r) => r.test(m)))) continue;
+      }
+      return "chiffre_tournure_non_reconnue";
+    }
   }
   const masque = `${texte.slice(0, n.debut)}${NOMBRE_PLACE}${texte.slice(n.fin)}`;
-  const F = `(?:(?:${morceauxPermis(ctx?.nomDepartement ?? "")})\\s*)*`;
   if (tournuresDe(id, F).some((r) => r.test(masque))) return null;
   return "chiffre_tournure_non_reconnue";
 }
@@ -788,6 +832,7 @@ export function motifValeurIndicateur(
   const propres = REGLES_CHIFFRES[id].mots;
   const toutes = IDS_CHIFFRES.flatMap((i) => REGLES_CHIFFRES[i].mots);
   const props = propositionsDe(extrait);
+  const phrases = phrasesDe(extrait);
   // Une valeur écrite à plusieurs endroits suffit si UN seul endroit est bien rattaché ; sinon le premier motif.
   let premierMotif: string | null = null;
   for (let i = 0; i < props.length; i++) {
@@ -850,7 +895,8 @@ export function motifValeurIndicateur(
     }
     let motifBlanc: string | null = "chiffre_tournure_non_reconnue";
     for (const c of candidats) {
-      const m = motifListeBlanche(id, texte, c, valeur, ctx);
+      const phrase = phrases.find((ph) => ph.includes(texte)) ?? texte;
+      const m = motifListeBlanche(id, texte, c, valeur, ctx, phrase);
       if (m === null) {
         motifBlanc = null;
         break;
