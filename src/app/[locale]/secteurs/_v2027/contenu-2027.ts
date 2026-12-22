@@ -577,7 +577,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
     h1: "L’IA pour les artisans : moins d’administratif le soir",
     titreMeta: "IA pour artisans et TPE de services · Axion-IA.com",
     descriptionMeta:
-      "Agenda, fournitures, messages manqués, avis : l’IA les prépare, vous validez. Journée IA chez vous, partout en France, pour artisans et TPE de services.",
+      "Agenda, messages manqués, avis : l’IA les prépare, vous validez. Journée IA dans vos locaux, partout en France, pour artisans et TPE de services.",
     reponse:
       "Axion-IA.com forme les artisans et les TPE de services à l’IA, dans vos locaux, partout en France. Agenda, messages manqués, avis : l’IA les prépare, vous validez. Rien ne part sans vous.",
     audience: "artisans, TPE de services",

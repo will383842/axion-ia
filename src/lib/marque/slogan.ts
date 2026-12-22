@@ -15,3 +15,16 @@ export const LIGNE_INFO_AXION_LIEN = "toutes nos régions";
 
 /** Ligne d'information placée sous le slogan. */
 export const LIGNE_INFO_AXION = `${LIGNE_INFO_AXION_AMORCE}${LIGNE_INFO_AXION_LIEN}`;
+
+/** Slogan en anglais : la seule source pour les pages et les textes d'image en anglais. */
+export const SLOGAN_AXION_EN =
+  "Results in your accounts, not AI promises. We transform your business. AI is the means.";
+
+/** Début de la ligne d'information en anglais, avant le lien (espace finale comprise). */
+export const LIGNE_INFO_AXION_EN_AMORCE = "Everywhere in France, on your premises: ";
+
+/** Libellé du lien de la ligne d'information en anglais. */
+export const LIGNE_INFO_AXION_EN_LIEN = "all our regions";
+
+/** Ligne d'information en anglais. */
+export const LIGNE_INFO_AXION_EN = `${LIGNE_INFO_AXION_EN_AMORCE}${LIGNE_INFO_AXION_EN_LIEN}`;

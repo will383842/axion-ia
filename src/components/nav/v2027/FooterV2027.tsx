@@ -8,7 +8,12 @@ import { Link } from "@/i18n/navigation";
 import { MENTION_NON_AGREMENT, NDA_NUMERO } from "@/server/qualiopi/legal/legal-mentions";
 import { BRAND } from "@/lib/brand";
 import { EMAIL_LEGAL } from "@/lib/email/legal-footer";
-import { LIGNE_INFO_AXION_AMORCE, SLOGAN_AXION } from "@/lib/marque/slogan";
+import {
+  LIGNE_INFO_AXION_AMORCE,
+  LIGNE_INFO_AXION_EN_AMORCE,
+  SLOGAN_AXION,
+  SLOGAN_AXION_EN,
+} from "@/lib/marque/slogan";
 import { ROUTES } from "@/lib/routes";
 import { avisPublies } from "@/server/reviews/presence";
 import { FeuilleNav2027 } from "./FeuilleNav2027";
@@ -141,9 +146,9 @@ export async function FooterV2027() {
               className="pd-logo"
             />
           </Link>
-          <p className="pd-baseline">{isFr ? SLOGAN_AXION : "AI prepares, you approve."}</p>
+          <p className="pd-baseline">{isFr ? SLOGAN_AXION : SLOGAN_AXION_EN}</p>
           <p className="pd-regions">
-            {isFr ? LIGNE_INFO_AXION_AMORCE : "Everywhere in France, at your premises: "}
+            {isFr ? LIGNE_INFO_AXION_AMORCE : LIGNE_INFO_AXION_EN_AMORCE}
             <Link href={REGIONS.href as never} prefetch={false} className="pd-fort">
               {l(REGIONS)}
             </Link>
