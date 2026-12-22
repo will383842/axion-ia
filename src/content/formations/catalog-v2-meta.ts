@@ -172,7 +172,7 @@ export const FORMATION_GAMMES_META: ReadonlyArray<GammeMeta> = [
     slug: "agents",
     labelFr: "Agents & Automatisations",
     taglineFr:
-      "Vos équipes créent leurs propres automatisations en code source qui appartient à l'entreprise — sans savoir coder, zéro abonnement. Groupes limités à 12.",
+      "Vos équipes créent leurs propres automatisations en code source qui appartient à l'entreprise — sans savoir coder. Groupes limités à 12.",
     accent: "sage",
     thematique: true,
   },
