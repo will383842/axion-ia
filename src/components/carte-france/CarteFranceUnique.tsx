@@ -357,10 +357,7 @@ export function CarteFranceGenerique({
             </svg>
             {couche ? <div className="couche">{couche}</div> : null}
             {zoom && zoom.length > 0 ? (
-              <ChargeurZoom
-                points={zoom}
-                ancreListes={avecColonne ? `listes-${id}` : undefined}
-              />
+              <ChargeurZoom points={zoom} ancreListes={avecColonne ? `listes-${id}` : undefined} />
             ) : null}
             {ici?.etiquette ? (
               <span
