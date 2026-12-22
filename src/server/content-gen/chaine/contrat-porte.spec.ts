@@ -448,10 +448,11 @@ describe("actionApresVerdict", () => {
   });
 
   it("échec non évalué + échec réel : on traite l'échec réel", () => {
-    const s = sortie("bloque", [
-      { id: "B04", etat: "non_evalue", preuve: "", raison: "" },
-      echec("B10", { section: "fin" }),
-    ], 65);
+    const s = sortie(
+      "bloque",
+      [{ id: "B04", etat: "non_evalue", preuve: "", raison: "" }, echec("B10", { section: "fin" })],
+      65,
+    );
     expect(actionApresVerdict(s, debut).action).toBe("reecrire");
   });
 
@@ -483,9 +484,18 @@ describe("actionApresVerdict", () => {
       "B10",
     ]);
     // sous 70 : ancien chemin ; un critère de FOND en échec : jamais le raccourci
-    expect(actionApresVerdict(sortie("bloque", [echec("B10", { section: "fin" })], 60), debut).action).toBe("reecrire");
     expect(
-      actionApresVerdict(sortie("a_corriger", [echec("B10", { section: "fin" }), echec("B01", { section: "h2-1" })], 80), debut).action,
+      actionApresVerdict(sortie("bloque", [echec("B10", { section: "fin" })], 60), debut).action,
+    ).toBe("reecrire");
+    expect(
+      actionApresVerdict(
+        sortie(
+          "a_corriger",
+          [echec("B10", { section: "fin" }), echec("B01", { section: "h2-1" })],
+          80,
+        ),
+        debut,
+      ).action,
     ).toBe("reecrire");
   });
 

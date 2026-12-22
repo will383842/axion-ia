@@ -852,10 +852,16 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           }
           if (critique.verdict === "illisible") {
             // C44 : illisible après la relance du rôle : l'article d'avant est gardé, la chose est notée.
-            await journal("critique", `avertissement : critique illisible, article gardé (${critique.raison})`);
+            await journal(
+              "critique",
+              `avertissement : critique illisible, article gardé (${critique.raison})`,
+            );
           } else if (critique.verdict === "abandonner" && !codeRefusEstFond(critique.codeRefus)) {
             // C44 : l'expert n'abandonne que pour le FOND ; un motif de forme devient un avertissement.
-            await journal("critique", `avertissement : motif de forme (${critique.codeRefus ?? "autre"}), article gardé`);
+            await journal(
+              "critique",
+              `avertissement : motif de forme (${critique.codeRefus ?? "autre"}), article gardé`,
+            );
           } else if (critique.verdict === "abandonner") {
             throw new Abandon(
               critique.codeRefus ?? "autre",
@@ -875,7 +881,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             demandeur = "expert";
             if (aCorriger.length === 0) {
               // C44 : rien de localisé à réécrire : avertissement, la chaîne continue.
-              await journal("critique", "avertissement : réécriture demandée sans correction localisée");
+              await journal(
+                "critique",
+                "avertissement : réécriture demandée sans correction localisée",
+              );
             } else continue;
           }
         }
@@ -907,7 +916,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
                 "verificateur",
               );
             }
-            await journal("verifie", "avertissement : vérification en défaut de forme sans correction localisée");
+            await journal(
+              "verifie",
+              "avertissement : vérification en défaut de forme sans correction localisée",
+            );
           } else continue;
         }
 
@@ -916,12 +928,18 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         const edition = await editerForme({ ...entreeRedaction, article }, ports.appel, compteur);
         if (edition.verdict === "illisible") {
           // C44 : édition illisible : on garde l'article d'avant l'édition, noté.
-          await journal("edite", `avertissement : édition illisible, article gardé (${edition.raison})`);
+          await journal(
+            "edite",
+            `avertissement : édition illisible, article gardé (${edition.raison})`,
+          );
         } else {
           article = articleMarqueNormalisee(edition.article);
           articleCourant = article;
         }
-        const renvoi = edition.verdict === "illisible" ? [] : [...edition.renvoiR4, ...edition.problemesResiduels];
+        const renvoi =
+          edition.verdict === "illisible"
+            ? []
+            : [...edition.renvoiR4, ...edition.problemesResiduels];
         // SEO : les corrections rejoignent la MÊME passe de réécriture ; seule une liste vide
         // autorise une correction ciblée de plus (une fois, sous le plafond de réécritures).
         const seo = controlerSeo({
@@ -1044,7 +1062,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           : COUT_MAX_PORTE_DEFAUT_USD;
       if (total() + reservePorte > PLAFOND_COUT_ARTICLE_USD) {
         // C44 : le plafond ne fait pas perdre un article écrit ; la porte reste le juge du FOND.
-        await journal("porte", `plafond de coût (${PLAFOND_COUT_ARTICLE_USD} $) : plus de réécriture, la porte juge`);
+        await journal(
+          "porte",
+          `plafond de coût (${PLAFOND_COUT_ARTICLE_USD} $) : plus de réécriture, la porte juge`,
+        );
       }
       let appelPorte: ResultatAppelPorte;
       if (verdictRepris !== null) {
@@ -1063,7 +1084,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       // Le coût réel de la porte peut dépasser la réserve : le plafond atteint = abandon, quel que
       // soit le verdict (un contenu « publiable » à 3 $ ou plus n'entre pas en relecture).
       if (total() >= PLAFOND_COUT_ARTICLE_USD) {
-        await journal("porte", "plafond de coût atteint par la porte : verdict gardé, aucune réécriture");
+        await journal(
+          "porte",
+          "plafond de coût atteint par la porte : verdict gardé, aucune réécriture",
+        );
       }
       if (appelPorte.etat !== "ok") {
         await journal("porte", `en attente : ${appelPorte.message}`);
@@ -1174,7 +1198,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             ),
           );
           formeSeule = true;
-          await journal("porte", `avertissements de forme, FOND sans écart : ${action.criteres.join(", ")}`);
+          await journal(
+            "porte",
+            `avertissements de forme, FOND sans écart : ${action.criteres.join(", ")}`,
+          );
           return deposer();
         case "reporter":
           await journal("porte", "reporté (plafond du jour ou coupe-circuit)");
@@ -1616,9 +1643,15 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
             await journal("critique", `verdict ${critique.verdict}, q7 ${critique.notes.q7}`);
           }
           if (critique.verdict === "illisible") {
-            await journal("critique", `avertissement : critique illisible, article gardé (${critique.raison})`);
+            await journal(
+              "critique",
+              `avertissement : critique illisible, article gardé (${critique.raison})`,
+            );
           } else if (critique.verdict === "abandonner" && !codeRefusEstFond(critique.codeRefus)) {
-            await journal("critique", `avertissement : motif de forme (${critique.codeRefus ?? "autre"}), article gardé`);
+            await journal(
+              "critique",
+              `avertissement : motif de forme (${critique.codeRefus ?? "autre"}), article gardé`,
+            );
           } else if (critique.verdict === "abandonner") {
             throw new Abandon(
               critique.codeRefus ?? "autre",
@@ -1635,7 +1668,10 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
             await journal("critique", "avertissement q7_basse : plafond de réécritures atteint");
           } else if (critique.verdict === "reecrire") {
             if (critique.corrections.length === 0) {
-              await journal("critique", "avertissement : réécriture demandée sans correction localisée");
+              await journal(
+                "critique",
+                "avertissement : réécriture demandée sans correction localisée",
+              );
             } else if (demander(critique.corrections, "expert")) continue;
           }
         }
@@ -1664,7 +1700,10 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
                 "verificateur",
               );
             }
-            await journal("verifie", "avertissement : vérification en défaut de forme sans correction localisée");
+            await journal(
+              "verifie",
+              "avertissement : vérification en défaut de forme sans correction localisée",
+            );
           } else if (demander(verif.corrections, "verificateur")) continue;
         }
 
@@ -1672,12 +1711,18 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         await aller("edite");
         const edition = await editerForme({ ...entreeRedaction, article }, ports.appel, compteur);
         if (edition.verdict === "illisible") {
-          await journal("edite", `avertissement : édition illisible, article gardé (${edition.raison})`);
+          await journal(
+            "edite",
+            `avertissement : édition illisible, article gardé (${edition.raison})`,
+          );
         } else {
           // Le texte de l'auteur n'est jamais modifié en silence : l'écart de marque est signalé.
           article = edition.article;
         }
-        const renvoi = edition.verdict === "illisible" ? [] : [...edition.renvoiR4, ...edition.problemesResiduels];
+        const renvoi =
+          edition.verdict === "illisible"
+            ? []
+            : [...edition.renvoiR4, ...edition.problemesResiduels];
         if (JSON.stringify(articleMarqueNormalisee(article)) !== JSON.stringify(article)) {
           const marque: CorrectionARelire = {
             section: "global",
@@ -1737,7 +1782,10 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           : COUT_MAX_PORTE_DEFAUT_USD;
       if (total() + reservePorte > PLAFOND_COUT_ARTICLE_USD) {
         // C44 : le plafond ne fait pas perdre un article écrit ; la porte reste le juge du FOND.
-        await journal("porte", `plafond de coût (${PLAFOND_COUT_ARTICLE_USD} $) : plus de réécriture, la porte juge`);
+        await journal(
+          "porte",
+          `plafond de coût (${PLAFOND_COUT_ARTICLE_USD} $) : plus de réécriture, la porte juge`,
+        );
       }
       let appelPorte: ResultatAppelPorte;
       try {
@@ -1748,7 +1796,10 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       }
       if (typeof appelPorte.coutUsd === "number") compteur.ajouterExterne(appelPorte.coutUsd);
       if (total() >= PLAFOND_COUT_ARTICLE_USD) {
-        await journal("porte", "plafond de coût atteint par la porte : verdict gardé, aucune réécriture");
+        await journal(
+          "porte",
+          "plafond de coût atteint par la porte : verdict gardé, aucune réécriture",
+        );
       }
       if (appelPorte.etat !== "ok") {
         await journal("porte", `en attente : ${appelPorte.message}`);
@@ -1859,7 +1910,10 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
               (c) => c.etat === "echec" && (action.criteres as readonly string[]).includes(c.id),
             ),
           );
-          await journal("porte", `avertissements de forme, FOND sans écart : ${action.criteres.join(", ")}`);
+          await journal(
+            "porte",
+            `avertissements de forme, FOND sans écart : ${action.criteres.join(", ")}`,
+          );
           return await deposer();
         case "reporter":
           await journal("porte", "reporté (plafond du jour ou coupe-circuit)");

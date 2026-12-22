@@ -18,7 +18,10 @@ export function reparerFormeAvantPorte(
   contentType: string,
 ): ResultatReparationPorte {
   const base = reparerFormeQualite(entree, contentType);
-  const meca = reparerMecaniquement({ article: base.article, metaDescription: base.metaDescription });
+  const meca = reparerMecaniquement({
+    article: base.article,
+    metaDescription: base.metaDescription,
+  });
   if (meca.reparations.length === 0) return base;
   return {
     ...base,

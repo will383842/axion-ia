@@ -16,7 +16,9 @@ describe("réparation mécanique (C44)", () => {
     expect(couperMetaDescription("Courte.")).toBe("Courte.");
   });
   it("retire un H1 et les résidus markdown, rétrograde les H2 au-delà de 8", () => {
-    const h2 = Array.from({ length: 10 }, (_, i) => `<h2>Titre ${i}</h2><p>**gras** ${i}</p>`).join("");
+    const h2 = Array.from({ length: 10 }, (_, i) => `<h2>Titre ${i}</h2><p>**gras** ${i}</p>`).join(
+      "",
+    );
     const r = reparerMecaniquement({
       article: article(`<h1>Doublon</h1>${h2}`) as never,
       metaDescription: "x".repeat(200),
@@ -37,7 +39,10 @@ describe("réparation mécanique (C44)", () => {
     );
   });
   it("texte conforme : aucune réparation", () => {
-    const r = reparerMecaniquement({ article: article("<h2>A</h2><p>b</p>") as never, metaDescription: "ok" });
+    const r = reparerMecaniquement({
+      article: article("<h2>A</h2><p>b</p>") as never,
+      metaDescription: "ok",
+    });
     expect(r.reparations).toEqual([]);
   });
 });

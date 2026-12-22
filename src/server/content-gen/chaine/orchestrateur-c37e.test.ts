@@ -178,7 +178,9 @@ describe("C37e : porte de la voie de reprise (tolérables, comme la voie princip
     expect(r.issue).toBe("a_relire");
     expect(reecrireSections).toHaveBeenCalledTimes(0);
     expect(deposes[0]).toMatchObject({
-      correctionsARelire: expect.arrayContaining([expect.objectContaining({ demandeePar: "porte" })]),
+      correctionsARelire: expect.arrayContaining([
+        expect.objectContaining({ demandeePar: "porte" }),
+      ]),
     });
     expect(refus.every((x) => x.code !== "plafond_atteint")).toBe(true);
   });

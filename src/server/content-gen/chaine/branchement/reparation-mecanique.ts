@@ -53,9 +53,7 @@ export function reparerMecaniquement(entree: EntreeMecanique): SortieMecanique {
     reparations.push("h1_dans_le_corps_retire");
   }
   if (/\*\*[^*\n<]+\*\*|^\s*#{1,6}\s+\S/m.test(corps)) {
-    corps = corps
-      .replace(/\*\*([^*\n<]+)\*\*/g, "$1")
-      .replace(/^[ \t]*#{1,6}[ \t]+(?=\S)/gm, "");
+    corps = corps.replace(/\*\*([^*\n<]+)\*\*/g, "$1").replace(/^[ \t]*#{1,6}[ \t]+(?=\S)/gm, "");
     reparations.push("residus_markdown_retires");
   }
   let n = 0;
