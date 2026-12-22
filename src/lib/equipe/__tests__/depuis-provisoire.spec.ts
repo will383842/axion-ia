@@ -26,7 +26,7 @@ describe("page générique = gabarit membre v2", () => {
     expect((contenu.sectionsCategorie ?? []).length + contenu.identite.length).toBeGreaterThan(0);
     const texte = JSON.stringify(contenu);
     expect(texte).not.toMatch(/apporteur/i);
-    expect(libelleRole(pub!)).toBe("Collaborateur Axion-IA.com dans la Vendée");
+    expect(libelleRole(pub!)).toBe("Collaborateur d'Axion-IA.com dans la Vendée");
   });
   it("affiche « depuis <mois année> » issu de la contresignature", () => {
     const { contenu } = ficheDepuisProvisoire(base);

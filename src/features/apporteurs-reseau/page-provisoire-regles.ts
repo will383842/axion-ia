@@ -72,7 +72,7 @@ export function prenomAvecMajuscule(prenom: string): string {
 }
 
 /** Intitulé public de la page générique (jamais le mot « apporteur »). */
-export const ROLE_PROVISOIRE = "Collaborateur Axion-IA.com";
+export const ROLE_PROVISOIRE = "Collaborateur d'Axion-IA.com";
 
 /** Version du gabarit de texte de la page (`TeamMember.provisoireGabarit`). */
 export const GABARIT_PROVISOIRE = "provisoire-v1";

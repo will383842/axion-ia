@@ -28,7 +28,7 @@ describe("politique : section « Page des collaborateurs sur notre site »", () 
     expect(t).toContain("intérêt légitime");
     expect(t).toContain("6.1.f");
     expect(t).toContain("dès que votre contrat est signé par les deux parties");
-    expect(t).toContain("Collaborateur Axion-IA.com");
+    expect(t).toContain("Collaborateur d'Axion-IA.com");
   });
 
   it("FR : retrait à tout moment, sans motif ni conséquence sur le contrat ; pas de limite de 90 jours", () => {
