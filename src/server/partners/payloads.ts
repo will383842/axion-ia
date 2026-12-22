@@ -136,6 +136,8 @@ export type DevisPourEvenement = Pick<
   | "acceptedAt"
   | "createdAt"
   | "updatedAt"
+  // Lu pour le calcul de commission seulement : ne traverse pas.
+  | "journeeIa"
 > & {
   /** `Devis.lignes` est du JSON LIBRE en base : rien n'en garantit la forme. */
   readonly lignes: unknown;
@@ -412,6 +414,7 @@ function ligneDevis(
   brute: unknown,
   index: number,
   activite: ActiviteFacturation | null,
+  journeeIa: boolean,
   prixPublics: ReadonlyMap<string, number | null>,
   dureesOffres: ReadonlyMap<string, number | null>,
 ): LigneDevisEvenement {
@@ -449,7 +452,15 @@ function ligneDevis(
     offreCode === null
       ? null
       : prixReferenceDeLaLigne(prixPublics.get(offreCode) ?? null, quantite);
-  const commission = resoudreCommission({ activite, jours, montantHtCents, prixReferenceHtCents });
+  const commission = resoudreCommission({
+    activite,
+    jours,
+    sessions: quantite,
+    montantHtCents,
+    prixReferenceHtCents,
+    ligne: brute,
+    journeeIa,
+  });
 
   return {
     designation,
@@ -534,7 +545,7 @@ export function payloadDevisSigne({
     montantTotalHtCents: devis.montantTotalHtCents,
     signeLe,
     lignes: devis.lignes.map((brute, i) =>
-      ligneDevis(brute, i, activite, prixPublics, dureesOffres),
+      ligneDevis(brute, i, activite, devis.journeeIa, prixPublics, dureesOffres),
     ),
   });
 }

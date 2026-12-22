@@ -1,5 +1,12 @@
 /**
- * commission.ts — la résolution de commission, fonction PURE dérivée de `pricing.ts`.
+ * commission.ts — la résolution de commission, fonction PURE : le CALCUL est celui du moteur du
+ * réseau d'apporteurs (`apporteurs-reseau/regles.ts`), les identifiants viennent de `pricing.ts`.
+ *
+ * 🔑 AUCUNE FORMULE ICI (forfait, taux, prorata, arrondi, exclusion) : une seconde formule finit
+ * toujours par diverger de la première. Ce module RECONNAÎT la ligne (palier, sessions, récurrent)
+ * puis interroge le moteur, sous CHAQUE grille de contrat : l'événement ne connaît pas l'apporteur,
+ * donc pas son contrat. Un montant n'est annoncé que s'il est le même sous toutes les grilles ;
+ * sinon la ligne part « à qualifier ».
  *
  * REQ-INT-006 : « calculé dans axionia par une fonction pure dérivée de pricing.ts ;
  * Partners ne contient aucune copie de la grille. » Ce module est le seul endroit où
@@ -11,8 +18,8 @@
  * commission sur tous les paliers pluri-journées, parce que le palier porte déjà la
  * durée : « Formation 2 jours » vaut 1 000 € dans la grille — c'est-à-dire 500 €
  * la journée, deux journées. Multiplier une seconde fois par 2 rend 2 000 €.
- * `jours` sert à IDENTIFIER LE PALIER, et à rien d'autre. Il n'apparaît dans aucune
- * multiplication de ce fichier, et le test frontière le vérifie.
+ * `jours` sert à IDENTIFIER LE PALIER, et à rien d'autre. Il ne multiplie aucune commission
+ * dans ce fichier, et le test frontière le vérifie.
  *
  * 🔑 AUCUN CAS NE REND ZÉRO, AUCUN CAS NE LÈVE. REQ-DM-015 est explicite : « un cas
  * sans barème produit le blocage "barème indéfini", jamais 0 ni une exception ». Un
@@ -26,6 +33,16 @@ import {
   commissionFormation,
   type CommercialCommission,
 } from "@/content/pricing";
+import {
+  baseHorsLignesRecurrentes,
+  calculerCommissionSelonGrille,
+  GRILLE_DE_LA_VERSION,
+  JOURNEES_MIN_FORMATION_LONGUE,
+  PALIERS_FORMATION,
+  PALIERS_FORMATION_LONGUE,
+  type CalculCommission,
+  type GrilleCommission,
+} from "@/features/apporteurs-reseau/regles";
 
 /** Les cinq valeurs de l'enum Prisma `ActiviteFacturation`. */
 export type ActiviteFacturation = "formation" | "un_a_un" | "audit" | "implementation" | "site_web";
@@ -33,18 +50,25 @@ export type ActiviteFacturation = "formation" | "un_a_un" | "audit" | "implement
 export type EntreeCommission = {
   /** Nullable : une ligne de devis peut ne porter aucune activité (`Devis.activite?`). */
   readonly activite: ActiviteFacturation | null;
-  /**
-   * Le nombre de journées. Formation (contrat 2.3, A1.1) : 500 € PAR JOURNÉE — c'est le taux
-   * journalier qui est multiplié, jamais le forfait d'un palier (A-2 : 2 jours = 1 000 €).
-   */
+  /** Formation : le nombre TOTAL de journées de la ligne (durée d'une session × sessions). */
   readonly jours: number | null;
+  /**
+   * Formation : le nombre de sessions identiques entre lesquelles `jours` se répartit (1 par
+   * défaut). Trois sessions d'une journée ne sont pas une formation de trois jours : le moteur
+   * leur applique deux règles différentes.
+   */
+  readonly sessions?: number;
   readonly montantHtCents: number;
   /**
    * Prix PUBLIC de référence de la ligne, en centimes HT (`prixReferenceDeLaLigne`). Formation :
-   * il porte le prorata de remise de l'art. 4.1 bis, comme le moteur. Absent : la commission
-   * d'une formation n'est pas calculée (aucun montant inventé), elle est bloquée « à qualifier ».
+   * il identifie, avec la durée, le palier du moteur. Absent, ou étranger à la grille du moteur :
+   * aucun montant inventé, la ligne est bloquée « à qualifier ».
    */
   readonly prixReferenceHtCents?: number | null;
+  /** La ligne du devis telle quelle : le moteur y reconnaît les prestations récurrentes. */
+  readonly ligne?: unknown;
+  /** Le devis est marqué Journée IA (`Devis.journeeIa`), comme au passage quotidien du moteur. */
+  readonly journeeIa?: boolean;
 };
 
 export type ResolutionCommission = {
@@ -105,7 +129,7 @@ export const GRILLE_VERSION = versionDeLaGrille(COMMERCIAL_COMMISSIONS);
  * `jours` identifie.
  *
  * Formation : l'id RANGE la ligne dans une famille de la grille (`-4h` sous 1 jour, `-1j`
- * sous 2, `-2j` sous 3, `-3j` au-delà) ; le MONTANT et le LIBELLÉ suivent les journées
+ * sous 2, `-2j` sous 3, `-3j` au-delà) ; le MONTANT vient du moteur et le LIBELLÉ des journées
  * réellement vendues (« Formation — 4 journées (500 € par journée) »), jamais la famille.
  */
 function idPourActivite(activite: ActiviteFacturation, jours: number | null): string | null {
@@ -128,10 +152,9 @@ function idPourActivite(activite: ActiviteFacturation, jours: number | null): st
     case "implementation":
       return "com-integration";
     case "site_web":
-      // La grille ne porte AUCUNE entrée pour le site web. C'est un fait mesuré, pas
-      // un oubli de ce module : la vente de site web n'est pas commissionnée par la
-      // grille publiée. Le verdict est donc un blocage, et le test le prouve contre
-      // la grille réelle.
+      // La grille publiée ne porte AUCUNE entrée pour le site web, et le moteur ne le
+      // commissionne que sous certains contrats : le verdict est un blocage, et le test
+      // le prouve contre la grille réelle.
       return null;
   }
 }
@@ -154,18 +177,72 @@ function bloquee(commissionId: string | null): ResolutionCommission {
   };
 }
 
+/** Les grilles de contrat connues du moteur, dédoublonnées. */
+const GRILLES: ReadonlyArray<GrilleCommission> = [...new Set(Object.values(GRILLE_DE_LA_VERSION))];
+
+/** Le suffixe des paliers du moteur (`formation-generale-1j`), par durée d'UNE session. */
+const SUFFIXE_PAR_DUREE: ReadonlyMap<number, string> = new Map([
+  [0.5, "-4h"],
+  [1, "-1j"],
+  [2, "-2j"],
+]);
+
 /**
- * Le verdict de commission d'une ligne.
- *
- * `flat` = `flatEur × 100` — UNE FOIS par commande portant le palier.
- * `percent` = `floor(percent × montantHtCents / 100)`, comme le moteur.
- * Formation = 500 € × journées (contrat 2.3, A1.1).
- * `scale`, ou barème introuvable → `bloquee` / `a_qualifier`.
+ * Le palier du moteur et sa quantité, reconnus par la durée d'une session ET le prix public de la
+ * ligne. Deux familles au même prix (générale, métier) ont le même forfait : la première convient.
+ * `null` si rien ne correspond exactement : un palier ne se devine pas.
+ */
+function palierDuMoteur(e: EntreeCommission): { palier: string; quantite: number } | null {
+  const sessions = e.sessions ?? 1;
+  const reference = e.prixReferenceHtCents ?? null;
+  if (e.jours === null || reference === null) return null;
+  // Au-delà de 99, le moteur ramène la quantité à 1 : il ne sait pas la compter.
+  if (!Number.isInteger(sessions) || sessions < 1 || sessions > 99) return null;
+  const duree = e.jours / sessions;
+  if (duree >= JOURNEES_MIN_FORMATION_LONGUE) {
+    // Formation longue : la quantité du moteur est le nombre de journées d'UNE formation.
+    if (sessions !== 1) return null;
+    const longue = PALIERS_FORMATION_LONGUE.find((p) => p.prixJourCents * duree === reference);
+    return longue ? { palier: longue.id, quantite: duree } : null;
+  }
+  const suffixe = SUFFIXE_PAR_DUREE.get(duree);
+  if (suffixe === undefined) return null;
+  const court = PALIERS_FORMATION.find(
+    (p) => p.id.endsWith(suffixe) && p.prixCents * sessions === reference,
+  );
+  return court ? { palier: court.id, quantite: sessions } : null;
+}
+
+/** Le montant du moteur s'il est le MÊME sous toutes les grilles de contrat, sinon `null`. */
+function montantCommun(calcul: (grille: GrilleCommission) => CalculCommission): number | null {
+  const montants = new Set(
+    GRILLES.map((grille) => {
+      const c = calcul(grille);
+      return c.statut === "calculee" ? c.montantCents : null;
+    }),
+  );
+  const [montant] = montants;
+  return montants.size === 1 && montant !== undefined ? montant : null;
+}
+
+/**
+ * Le verdict de commission d'une ligne : le montant du moteur, ou `bloquee` / `a_qualifier` quand
+ * le moteur ne calcule rien seul, quand il ne doit rien (récurrent), ou quand le montant dépend du
+ * contrat signé par l'apporteur (individuel, site web, formation longue, Journée IA).
  */
 export function resoudreCommission(e: EntreeCommission): ResolutionCommission {
   if (e.activite === null) return bloquee(null);
+  const activite = e.activite;
 
-  const id = idPourActivite(e.activite, e.jours);
+  // Journée IA : le moteur la traite à part, selon la grille signée (hors grille en v2), et la
+  // grille publiée ne porte aucun identifiant pour elle. Jamais le taux de l'activité du devis.
+  if (e.journeeIa === true) return bloquee(null);
+
+  // Abonnement, maintenance, hébergement, licence : hors de la base commissionnable du moteur.
+  const base = baseHorsLignesRecurrentes(e.montantHtCents, [e.ligne]);
+  if (base < e.montantHtCents) return bloquee(null);
+
+  const id = idPourActivite(activite, e.jours);
   if (id === null) return bloquee(null);
 
   const entree = COMMERCIAL_COMMISSIONS.find((c) => c.id === id);
@@ -175,55 +252,24 @@ export function resoudreCommission(e: EntreeCommission): ResolutionCommission {
     return bloquee(null);
   }
 
-  // FORMATION — contrat 2.3, A1.1 (décision de Will, 2026-10-07) : 500 € PAR JOURNÉE vendue,
-  // sans limite (5 journées = 2 500 €), la demi-journée à 250 €. C'est la règle du moteur
-  // (`regles.ts`). A-2 reste vrai : le montant est le TAUX JOURNALIER × les journées, jamais un
-  // forfait de palier multiplié une seconde fois (2 jours = 1 000 €, pas 2 000 €).
-  if (e.activite === "formation" && e.jours !== null) {
-    // Prorata de remise (art. 4.1 bis), À L'IDENTIQUE du moteur (`regles.ts`) : au prix public
-    // ou plus cher → le forfait ; moins cher → forfait × prix facturé ÷ prix public, arrondi
-    // à l'inférieur. Jamais au-delà du forfait, jamais au-delà de la facture.
-    const reference = e.prixReferenceHtCents ?? null;
-    if (reference === null || !(reference > 0)) return bloquee(id);
-    const forfaitCents = Math.round(commissionFormation(e.jours) * 100);
-    const ht = Math.max(0, e.montantHtCents);
-    return {
-      statut: "calculee",
-      commissionId: id,
-      montantCents: ht >= reference ? forfaitCents : Math.floor((forfaitCents * ht) / reference),
-      motifBlocage: null,
-      libelleCommission: libelleFormation(e.jours),
-      grilleVersion: GRILLE_VERSION,
-    };
-  }
+  const formation = activite === "formation" ? palierDuMoteur(e) : null;
+  const montantCents = montantCommun((grille) =>
+    calculerCommissionSelonGrille({
+      grille,
+      activite,
+      factureHtCents: base,
+      ...(formation ?? {}),
+    }),
+  );
+  if (montantCents === null) return bloquee(id);
 
-  if (entree.kind === "flat") {
-    if (entree.flatEur === undefined) return bloquee(id);
-    // ⚠️ `e.jours` N'APPARAÎT PAS dans cette ligne. C'est le correctif A-2.
-    return {
-      statut: "calculee",
-      commissionId: id,
-      montantCents: entree.flatEur * 100,
-      motifBlocage: null,
-      libelleCommission: entree.labelFr,
-      grilleVersion: GRILLE_VERSION,
-    };
-  }
-
-  if (entree.kind === "percent") {
-    if (entree.percent === undefined) return bloquee(id);
-    return {
-      statut: "calculee",
-      commissionId: id,
-      // À l'inférieur, comme le moteur (`regles.ts`) : un centime n'est jamais arrondi au-dessus.
-      montantCents: Math.floor((entree.percent * e.montantHtCents) / 100),
-      motifBlocage: null,
-      libelleCommission: entree.labelFr,
-      grilleVersion: GRILLE_VERSION,
-    };
-  }
-
-  // `scale` : montant non public, détaillé après candidature. Rien à calculer ici —
-  // et surtout pas un zéro, qui se lirait comme « aucune commission due ».
-  return bloquee(id);
+  return {
+    statut: "calculee",
+    commissionId: id,
+    montantCents,
+    motifBlocage: null,
+    libelleCommission:
+      activite === "formation" && e.jours !== null ? libelleFormation(e.jours) : entree.labelFr,
+    grilleVersion: GRILLE_VERSION,
+  };
 }

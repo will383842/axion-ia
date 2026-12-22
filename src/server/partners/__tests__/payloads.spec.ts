@@ -346,6 +346,7 @@ describe("REQ-INT-006 + REQ-DM-040 — `devis.signe`", () => {
     acceptedAt: new Date("2026-02-14T15:00:00.000Z"),
     createdAt: new Date("2026-02-01T15:00:00.000Z"),
     updatedAt: new Date("2026-02-14T15:00:00.000Z"),
+    journeeIa: false,
     lignes: [
       {
         designation: "Formation IA 2 jours",
@@ -517,6 +518,35 @@ describe("REQ-INT-006 + REQ-DM-040 — `devis.signe`", () => {
     expect(p.lignes).toHaveLength(1);
     expect(p.lignes[0]?.commission.statut).toBe("bloquee");
     expect(p.lignes[0]?.commission.motifBlocage).toBe("a_qualifier");
+  });
+
+  it("devis d'intégration avec maintenance : seule la mise en service est commissionnée", () => {
+    const p = payloadDevisSigne({
+      devis: {
+        ...devis,
+        activite: "implementation",
+        montantTotalHtCents: 1_100_000,
+        lignes: [
+          { designation: "Mise en service", quantite: 1, prixUnitaireHtCents: 1_000_000 },
+          { designation: "Maintenance annuelle", quantite: 1, prixUnitaireHtCents: 100_000 },
+        ],
+      },
+      client: clientEntreprise,
+      prixPublics: SANS_PRIX,
+      dureesOffres: SANS_DUREE,
+    });
+    expect(p.lignes.map((l) => l.commission.montantCents)).toEqual([150_000, null]);
+  });
+
+  it("devis marqué Journée IA : ligne bloquée, et le marqueur ne traverse pas", () => {
+    const p = payloadDevisSigne({
+      devis: { ...devis, activite: "audit", journeeIa: true },
+      client: clientEntreprise,
+      prixPublics: SANS_PRIX,
+      dureesOffres: SANS_DUREE,
+    });
+    expect(p.lignes[0]?.commission.statut).toBe("bloquee");
+    expect(JSON.stringify(p)).not.toContain("journeeIa");
   });
 
   it("un devis NON signé lève : `devis.signe` n'est pas `devis.envoye`", () => {
