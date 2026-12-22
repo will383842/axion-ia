@@ -411,6 +411,23 @@ function propositionsDe(extrait: string): string[] {
     .filter((x) => x.length > 0);
 }
 
+/**
+ * LOCAL-1M : la phrase qui contient la proposition `i`, choisie par POSITION (la n-ième proposition identique),
+ * jamais par inclusion de texte (« 1 450 000 » contient « 450 000 »).
+ */
+function phraseDe(phrases: string[], props: string[], i: number): string {
+  const rang = props.slice(0, i).filter((p) => p === props[i]).length;
+  let vu = 0;
+  for (const ph of phrases) {
+    for (const q of propositionsDe(ph)) {
+      if (q !== props[i]) continue;
+      if (vu === rang) return ph;
+      vu++;
+    }
+  }
+  return props[i]!;
+}
+
 interface Occurrence {
   debut: number;
   fin: number;
@@ -753,6 +770,7 @@ function motifListeBlanche(
   valeur: number,
   ctx: ContexteTournure | undefined,
   phrase: string = texte,
+  annee?: number,
 ): string | null {
   if (id === "taux_chomage" && !(valeur < 100)) return "chiffre_tournure_non_reconnue";
   // Variation : signe collé au nombre.
@@ -800,9 +818,15 @@ function motifListeBlanche(
       const nb = nombresDe(q).find((x) => !x.annee && !x.code);
       if (nb) {
         const m = `${q.slice(0, nb.debut)}${NOMBRE_PLACE}${q.slice(nb.fin)}`;
-        const serie =
-          new RegExp(`^\\s*${F}${NOMBRE_PLACE}\\s*${F}\\s*$`).test(m) && /en \d{4}/.test(q);
-        if (serie || IDS_CHIFFRES.some((i) => tournuresDe(i, F).some((r) => r.test(m)))) continue;
+        const forme = new RegExp(`^\\s*${F}${NOMBRE_PLACE}\\s*${F}\\s*$`).test(m);
+        const anneeSerie = /en (\d{4})/.exec(q);
+        // LOCAL-1M : une série n'est permise qu'APRÈS la proposition du nombre contrôlé, avec une autre année.
+        if (forme && anneeSerie) {
+          if (!propre || (annee !== undefined && Number(anneeSerie[1]) === annee))
+            return "chiffre_plusieurs_valeurs_pour_l_indicateur";
+          continue;
+        }
+        if (IDS_CHIFFRES.some((i) => tournuresDe(i, F).some((r) => r.test(m)))) continue;
       }
       return "chiffre_tournure_non_reconnue";
     }
@@ -895,8 +919,7 @@ export function motifValeurIndicateur(
     }
     let motifBlanc: string | null = "chiffre_tournure_non_reconnue";
     for (const c of candidats) {
-      const phrase = phrases.find((ph) => ph.includes(texte)) ?? texte;
-      const m = motifListeBlanche(id, texte, c, valeur, ctx, phrase);
+      const m = motifListeBlanche(id, texte, c, valeur, ctx, phraseDe(phrases, props, i), annee);
       if (m === null) {
         motifBlanc = null;
         break;

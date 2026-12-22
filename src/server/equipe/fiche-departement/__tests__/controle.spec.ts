@@ -905,6 +905,16 @@ describe("LOCAL-1J : unicité, sous-ensembles, compléments, mots interdits", ()
   ])("refus : %s", (extrait, id, valeur, annee) => {
     expect(essai(extrait, id, valeur, annee).gardes).toEqual([]);
   });
+  it.each([
+    ["Isère (38) : 1 280 000 en 2021, 450 000 habitants en 2021", "population", 450000],
+    ["Isère (38) en 2021 : 1 280 000, 450 000 habitants", "population", 450000],
+    ["Isère (38) : 12 000 en 2021, 3 000 offres d'emploi en 2021", "offres_emploi", 3000],
+    ["Isère (38) : 95 000 en 2021, 3 000 entreprises en 2021", "entreprises", 3000],
+  ])("LOCAL-1M, série placée avant l'indicateur : refus : %s", (extrait, id, valeur) => {
+    const r = unChiffre({ url, extrait, ctx: ctxDep("38", "Isère"), id, valeur, annee: 2021 });
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs).toContain("chiffre_plusieurs_valeurs_pour_l_indicateur");
+  });
   it("deux valeurs sans année distincte : les deux sont refusées", () => {
     const e = `Dans ${D} en 2024 : 1 280 000 habitants ; population légale : 1 300 000 habitants`;
     expect(essai(e, "population", 1280000, 2024).motifs).toContain(
