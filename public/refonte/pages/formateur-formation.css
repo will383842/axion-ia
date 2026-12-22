@@ -48,7 +48,8 @@
   color: var(--color-mocha-fg-muted);
 }
 .p27 .fn .fn-h1 {
-  font-size: clamp(1.625rem, 1.1rem + 2.6vw, 3.25rem);
+  /* Les intitulés de formation sont longs : plafond bas, pour tenir en trois lignes à l'ordinateur. */
+  font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.625rem);
   line-height: 1.04;
   letter-spacing: -0.035em;
   color: var(--color-mocha-fg);

@@ -26,12 +26,14 @@ const FEUILLES = [
   "formateur-honoraires",
   "formateur-dossier",
   "formateur-mission",
+  "formateur-mission-accueil",
   "formateur-porte",
 ];
 
 /** Page, vue chargée à la demande, clé lue. */
 const PAGES: ReadonlyArray<[string, string, string]> = [
   ["page.tsx", "./_v2027/AFaire", "espace-formateur"],
+  ["page.tsx", "./_v2027/MissionAccueil", "espace-formateur"],
   ["sessions/page.tsx", "./_v2027/Formations", "espace-formateur"],
   ["sessions/[id]/page.tsx", "./_v2027/Formation", "espace-formateur"],
   ["seances/page.tsx", "./_v2027/Suivis", "espace-formateur"],

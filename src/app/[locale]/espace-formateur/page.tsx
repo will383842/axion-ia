@@ -99,6 +99,17 @@ export default async function EspaceFormateurAccueilPage({
     /^[0-9a-f-]{36}$/i.test(sp.mission) &&
     (await interrupteurAllume("choix_cartes"))
   ) {
+    // Refonte 2027 : même composant, même lecture, posé sur « le coupon » (habillage seulement).
+    if (nouvelle) {
+      const { MissionAccueil2027 } = await import("./_v2027/MissionAccueil");
+      return (
+        <CoquilleFormateur section="accueil">
+          <MissionAccueil2027>
+            <VueMission trainerId={trainerId} id={sp.mission} sp={sp} />
+          </MissionAccueil2027>
+        </CoquilleFormateur>
+      );
+    }
     return (
       <CoquilleFormateur section="accueil">
         <HabillageFormateurB />

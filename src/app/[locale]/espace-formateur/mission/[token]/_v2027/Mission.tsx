@@ -176,7 +176,12 @@ export function Mission2027({
                       proposition={chiffree}
                       echeance={mission.echeanceReponseAt}
                     />
-                    <p className="fm-liberte">{PHRASE_LIBERTE}</p>
+                    {/* Le formulaire de réponse dit déjà cette phrase (refus libre, proposition ouverte) : pas deux fois. */}
+                    {refusLibre &&
+                    mission.statut === "en_attente" &&
+                    !mission.delaiDepasse ? null : (
+                      <p className="fm-liberte">{PHRASE_LIBERTE}</p>
+                    )}
                   </div>
                 ) : null}
 

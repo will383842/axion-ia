@@ -153,8 +153,10 @@
   color: var(--color-fg-soft);
 }
 @media (min-width: 900px) {
+  /* Ordinateur : la réponse est sous le pli à 900 px de haut ; le bouton reste, à sa largeur. */
   .p27 .fm .fm-btn {
-    display: none;
+    width: auto;
+    margin-top: 8px;
   }
   .p27 .fm-grille {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);

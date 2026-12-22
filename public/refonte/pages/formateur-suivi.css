@@ -100,8 +100,24 @@
 }
 .p27 .fd-editeur {
   margin-top: 24px;
+  padding: 18px 16px;
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-sand-deep);
+}
+/* L'éditeur est le composant de l'espace, inchangé : ici, seulement des cibles de 44 px pour le pouce. */
+.p27 .fd-editeur button,
+.p27 .fd-editeur select,
+.p27 .fd-editeur input:not([type="checkbox"], [type="radio"]) {
+  min-height: 44px;
+}
+.p27 .fd-editeur button {
+  min-width: 44px;
 }
 @media (min-width: 900px) {
+  .p27 .fd-editeur {
+    padding: 26px 28px;
+  }
   .p27 .fd-hero {
     gap: 24px 28px;
   }

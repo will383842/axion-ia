@@ -110,6 +110,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  /* La flèche ronde occupe le coin : le numéro passe à la ligne plutôt que dessous. */
+  padding-right: 52px;
+  min-height: 44px;
 }
 .p27 .ff-num {
   font-size: 0.875rem;
