@@ -10,7 +10,8 @@
  * pastilles. React ne rend que ce qui change par PALIER (×1, ×2, ×4, ×8) : groupes, boutons, annonce.
  *
  * Gestes : boutons + / − / Recentrer, double-clic et double-toucher (palier suivant, sous le point), Ctrl ou ⌘ +
- * molette et pincement du pavé (la molette seule fait défiler la page, un voile le dit), deux doigts pour
+ * molette et pincement du pavé (la molette seule fait défiler la page ; un voile le dit, une fois par passage du
+ * curseur et seulement s'il s'arrête sur la carte : jamais pendant un simple défilement de la page), deux doigts pour
  * déplacer et pincer (un doigt fait défiler la page), glisser à la souris avec une légère inertie, clavier
  * (+ − 0 et flèches). `prefers-reduced-motion` : aucune animation.
  * Démontage : tout est remis comme le serveur l'a rendu.
@@ -58,6 +59,8 @@ import {
 const INTERACTIF = "a, button, input, label, select, textarea, summary";
 const GRANDES_VILLES = 10;
 const DUREE_VOILE_MS = 1500;
+/** Le voile de la molette n'apparaît que si la molette s'est tue ce temps-là, le curseur encore sur la carte. */
+const DELAI_VOILE_MOLETTE_MS = 300;
 
 const reduit = (): boolean =>
   typeof window !== "undefined" &&
@@ -187,6 +190,10 @@ export default function ZoomCarte({
     let minuteurRangement = 0;
     let minuteurVoile = 0;
     let minuteurPince = 0;
+    let minuteurMolette = 0;
+    let minuteurAvale = 0;
+    /** Le voile de la molette a déjà été montré pendant ce passage du curseur sur la carte. */
+    let voileMoletteVu = false;
 
     const taille = (): Calque => ({ l: calque.offsetWidth, h: calque.offsetHeight });
     const centre = (): { x: number; y: number } => {
@@ -417,11 +424,22 @@ export default function ZoomCarte({
     // ── Molette et pincement du pavé tactile ─────────────────────────────────────────────────────────────────
     const onWheel = (e: WheelEvent) => {
       if (!(e.ctrlKey || e.metaKey)) {
-        // La page défile normalement ; on dit seulement comment zoomer.
-        montrerVoile("molette");
+        // La page défile normalement. On dit comment zoomer, mais jamais pendant un défilement qui ne fait que
+        // traverser la carte : seulement quand la molette s'est tue, si le curseur est encore sur la carte, et
+        // une seule fois par passage.
+        window.clearTimeout(minuteurMolette);
+        if (voileMoletteVu) return;
+        const { clientX: x, clientY: y } = e;
+        minuteurMolette = window.setTimeout(() => {
+          const r = zone.getBoundingClientRect();
+          if (x < r.left || x > r.right || y < r.top || y > r.bottom) return;
+          voileMoletteVu = true;
+          montrerVoile("molette");
+        }, DELAI_VOILE_MOLETTE_MS);
         return;
       }
       e.preventDefault();
+      window.clearTimeout(minuteurMolette);
       setVoile(null);
       const point = ancre(e.clientX, e.clientY);
       const cran = e.deltaMode !== 0 || (Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY));
@@ -434,6 +452,11 @@ export default function ZoomCarte({
       suivre(zoomerSur(base, base.k * Math.exp(-e.deltaY / 100), point));
       window.clearTimeout(minuteurPince);
       minuteurPince = window.setTimeout(() => relacher(), 160);
+    };
+    const onPointerLeave = () => {
+      // Fin du passage : le voile pourra être montré de nouveau au prochain.
+      window.clearTimeout(minuteurMolette);
+      voileMoletteVu = false;
     };
     // Safari : pincement du pavé par événements `gesture*`.
     let kGeste = 1;
@@ -491,10 +514,18 @@ export default function ZoomCarte({
       if (!glisse || e.pointerId !== glisse.id) return;
       const aGlisse = glisse.parcouru >= 4;
       glisse = null;
-      zone.removeAttribute("data-glisse");
+      if (zone.hasAttribute("data-glisse")) {
+        zone.removeAttribute("data-glisse");
+        try {
+          if (zone.hasPointerCapture?.(e.pointerId)) zone.releasePointerCapture(e.pointerId);
+        } catch {
+          // Capture déjà rendue par le navigateur.
+        }
+      }
       if (!aGlisse) return;
       avale = true;
-      window.setTimeout(() => (avale = false), 0);
+      window.clearTimeout(minuteurAvale);
+      minuteurAvale = window.setTimeout(() => (avale = false), 0);
       const debut = traces[0];
       const duree = debut ? e.timeStamp - debut.t : 0;
       const vx = debut && duree > 0 ? (e.clientX - debut.x) / duree : 0;
@@ -665,6 +696,7 @@ export default function ZoomCarte({
     ro?.observe(scene);
     section?.addEventListener("change", lireFiltre);
     zone.addEventListener("wheel", onWheel, { passive: false });
+    zone.addEventListener("pointerleave", onPointerLeave);
     zone.addEventListener("gesturestart", onGestureStart);
     zone.addEventListener("gesturechange", onGestureChange);
     zone.addEventListener("gestureend", onGestureEnd);
@@ -686,10 +718,13 @@ export default function ZoomCarte({
       window.clearTimeout(minuteurRangement);
       window.clearTimeout(minuteurVoile);
       window.clearTimeout(minuteurPince);
+      window.clearTimeout(minuteurMolette);
+      window.clearTimeout(minuteurAvale);
       moteur.current = null;
       ro?.disconnect();
       section?.removeEventListener("change", lireFiltre);
       zone.removeEventListener("wheel", onWheel);
+      zone.removeEventListener("pointerleave", onPointerLeave);
       zone.removeEventListener("gesturestart", onGestureStart);
       zone.removeEventListener("gesturechange", onGestureChange);
       zone.removeEventListener("gestureend", onGestureEnd);

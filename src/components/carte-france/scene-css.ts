@@ -5,7 +5,10 @@
  *
  * Principe du zoom net : le calque reçoit `transform: translate() scale(k)` ; la scène porte `--zk` (= k). Tout ce
  * qui doit garder sa taille à l'écran se contre-met à l'échelle avec `scale: calc(1 / var(--zk))` : points,
- * étiquettes, pastilles, repères, grains de la trame ; l'épaisseur du contour est divisée de même.
+ * étiquettes, pastilles, repères, grains de la trame.
+ * Contour : 2 px à l'écran par la feuille SEULE (aucun `vector-effect` dans la scène). Son épaisseur, en unités
+ * du tracé, vaut 2 px divisés par l'échelle du dessin (hauteur du calque `--hc` / 962, rapport sans unité obtenu
+ * par `tan(atan2())`) et par le zoom `--zk`. Ce calcul ne dépend d'aucune règle propre à un moteur.
  * Sans JavaScript, `--zk` vaut 1 : le rendu du serveur est la vue d'ensemble.
  */
 export const CSS_SCENE = `
@@ -28,9 +31,9 @@ export const CSS_SCENE = `
 .cfu-scene[data-zoome]{overflow:hidden;overflow:clip}
 .cfu-calque{--m:12px;--bas:56px;--hc:min(calc(100cqh - 2 * var(--m) - var(--bas)),calc((100cqw - 2 * var(--m)) * .962));position:absolute;height:var(--hc);width:calc(var(--hc) * 1000 / 962);left:calc(50cqw - var(--hc) * 500 / 962);top:calc(50cqh - var(--bas) / 2 - var(--hc) / 2);transform-origin:0 0}
 .cfu-calque>svg{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;overflow:visible}
-.cfu-contour{stroke-width:calc(2px / var(--zk,1))}
+.cfu-calque .cfu-contour{stroke-width:calc(2px / (tan(atan2(var(--hc),962px)) * var(--zk,1)))}
 .cfu-grain{transform:scale(calc(1 / var(--zk,1)))}
-[data-trame]{transition:opacity .2s}
+.cfu-calque [data-trame]{transition:opacity .2s}
 .cfu-scene[data-niveau] [data-trame]{opacity:0}
 .cfu-scene[data-niveau="1"] [data-trame="1"],.cfu-scene[data-niveau="2"] [data-trame="2"],.cfu-scene[data-niveau="4"] [data-trame="4"],.cfu-scene[data-niveau="8"] [data-trame="8"]{opacity:1}
 .cfu-rep,.cfu-fixe,.cfu-calque .pt,.cfu-calque .lyl{scale:calc(1 / var(--zk,1))}
@@ -74,8 +77,8 @@ export const CSS_SCENE = `
 .cfu-btn:is(:hover,:focus-visible) .cfu-bulle{opacity:1}
 .cfu-voile{position:absolute;left:50%;top:50%;translate:-50% -50%;max-width:calc(100% - 32px);padding:10px 16px;border-radius:999px;background:color-mix(in srgb,var(--color-ink) 90%,transparent);color:var(--color-mocha-fg);font:800 1rem/1.25 inherit;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
 .cfu-voile[data-vu]{opacity:1}
-[data-zone-zoom][data-zoome]{cursor:grab}
-[data-zone-zoom][data-glisse]{cursor:grabbing;user-select:none}
+:is(.cfu,.cfu-scene)[data-zone-zoom][data-zoome]{cursor:grab}
+:is(.cfu,.cfu-scene)[data-zone-zoom][data-glisse]{cursor:grabbing;user-select:none}
 .cfu-hub{aspect-ratio:1/1.08;border-radius:inherit}
 @media (min-width:700px){.cfu-hub{aspect-ratio:4/3}.cfu-hub .cfu-calque{--m:20px;--bas:0px}.cfu-hub .cfu-cmd{flex-direction:column;gap:6px;right:16px;bottom:16px}.cfu-hub .cfu-btn .cfu-bulle{display:block}}
 @container cfu (min-width:600px){
@@ -104,6 +107,6 @@ export const CSS_SCENE = `
 .cfu-cmd{right:20px;bottom:20px}
 }
 @media (prefers-reduced-motion:reduce){
-.cfu-scene .cfu-calque .pt,.cfu-groupe,.cfu-nom,.cfu-voile,[data-trame],.cfu-calque :is(.couronne,.lyl,.bulle2,.vl){transition:none!important}
+.cfu-scene .cfu-calque .pt,.cfu-groupe,.cfu-nom,.cfu-voile,.cfu-calque [data-trame],.cfu-calque :is(.couronne,.lyl,.bulle2,.vl){transition:none!important}
 }
 `;

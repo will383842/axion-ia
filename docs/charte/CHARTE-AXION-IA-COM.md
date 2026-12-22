@@ -2993,21 +2993,21 @@ Les listes (régions, personnes) suivent en pied de panneau : elles sont l'équi
 
 - Paliers : ×1, ×2, ×4, ×8. Animation de 250 ms avec amorti, ancrée sous le curseur ou les doigts ; aucune avec `prefers-reduced-motion`.
 - Un seul calque (dessin + points) est transformé (`translate() scale()`), image par image, sans passer par React. `will-change` seulement pendant le geste.
-- Tout garde sa taille à l'écran, de ×1 à ×8 : contour de 2 px, grains de la trame (la trame est redessinée à chaque palier, les grains du palier précédent restent à leur place), points de rôle, pastilles (44 px), noms (0,75 rem).
+- Tout garde sa taille à l'écran, de ×1 à ×8 : contour de 2 px (par la feuille seule, sans `vector-effect` dans la scène), grains de la trame (la trame est redessinée à chaque palier, les grains du palier précédent restent à leur place), points de rôle, pastilles (44 px), noms (0,75 rem).
 - Sous ×1,05 la vue revient exactement à la vue d'ensemble. Au-delà des bornes la carte résiste puis revient : jamais de butée sèche, jamais de glissement latéral au dézoom.
 
 **Gestes**
 
-| Geste                                                                                                 | Effet                                                                                               |
-| ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Boutons « + », « − », « Recentrer » (44 px, en bas à droite, info-bulle, état désactivé en pointillé) | Palier suivant, palier précédent, vue d'ensemble. Un indicateur « ×2 » donne le niveau.             |
-| Molette seule                                                                                         | La page défile. Un voile dit 1,5 s « Ctrl + molette pour zoomer » (« ⌘ » sur Mac).                  |
-| Ctrl ou ⌘ + molette ; pincement du pavé tactile                                                       | Zoom sous le curseur (un cran = un palier ; le pincement est continu).                              |
-| Double-clic, double-toucher                                                                           | Palier suivant, sur le point visé.                                                                  |
-| Glisser (carte zoomée)                                                                                | Déplace la carte, main ouverte puis fermée, légère inertie.                                         |
-| Un doigt                                                                                              | La page défile, toujours. Sur la carte zoomée, un voile dit « Deux doigts pour déplacer la carte ». |
-| Deux doigts                                                                                           | Déplacent et pincent.                                                                               |
-| Clavier (focus visible sur la carte)                                                                  | + et − : paliers ; 0 : vue d'ensemble ; flèches : déplacement. Tab n'est jamais capté.              |
+| Geste                                                                                                 | Effet                                                                                                                                                                                                                         |
+| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Boutons « + », « − », « Recentrer » (44 px, en bas à droite, info-bulle, état désactivé en pointillé) | Palier suivant, palier précédent, vue d'ensemble. Un indicateur « ×2 » donne le niveau.                                                                                                                                       |
+| Molette seule                                                                                         | La page défile. Si le curseur reste sur la carte une fois la molette arrêtée, un voile dit 1,5 s « Ctrl + molette pour zoomer » (« ⌘ » sur Mac), une seule fois par passage ; jamais pendant un simple défilement de la page. |
+| Ctrl ou ⌘ + molette ; pincement du pavé tactile                                                       | Zoom sous le curseur (un cran = un palier ; le pincement est continu).                                                                                                                                                        |
+| Double-clic, double-toucher                                                                           | Palier suivant, sur le point visé.                                                                                                                                                                                            |
+| Glisser (carte zoomée)                                                                                | Déplace la carte, main ouverte puis fermée, légère inertie.                                                                                                                                                                   |
+| Un doigt                                                                                              | La page défile, toujours. Sur la carte zoomée, un voile dit « Deux doigts pour déplacer la carte ».                                                                                                                           |
+| Deux doigts                                                                                           | Déplacent et pincent.                                                                                                                                                                                                         |
+| Clavier (focus visible sur la carte)                                                                  | + et − : paliers ; 0 : vue d'ensemble ; flèches : déplacement. Tab n'est jamais capté.                                                                                                                                        |
 
 **Lisibilité en zoom**
 
