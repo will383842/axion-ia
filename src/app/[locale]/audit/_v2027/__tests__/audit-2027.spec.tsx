@@ -103,7 +103,7 @@ describe("rendu des quatre pages", () => {
       hub: ["audit-hub", "audit IA en entreprise"],
       cible: ["audit-niveau", "Audit IA d’un service"],
       "strategique-pme": ["audit-niveau", "Audit stratégique IA"],
-      "strategique-eti": ["audit-niveau", "ETI et grands groupes"],
+      "strategique-eti": ["audit-niveau", "audit stratégique multi-sites"],
     };
     for (const [nom, html] of Object.entries(pages)) {
       expect(html.match(/<h1[\s>]/g), nom).toHaveLength(1);
