@@ -9,6 +9,7 @@
 // Pas de `server-only`, pas de `next/*` : lu par le worker.
 
 import { prisma } from "@/lib/prisma";
+import { CLES_EQUIPE, lireValeur } from "../interrupteurs";
 import { computeClaudeCost } from "@/server/clients/claude-search";
 import { PRIX_RECHERCHE_USD } from "@/server/content-gen/clients/claude-search";
 
@@ -98,7 +99,7 @@ export const debutDuMoisFiches = (m: Date = new Date()): Date => minuitParis(m, 
 
 // ── Réservation ───────────────────────────────────────────────────────────────
 
-export type MotifRefus = "plafond_absent" | "plafond_jour" | "plafond_mois";
+export type MotifRefus = "interrupteur_eteint" | "plafond_absent" | "plafond_jour" | "plafond_mois";
 
 export type Reservation =
   { ok: true; id: string; reserveUsd: number } | { ok: false; motif: MotifRefus };
@@ -114,6 +115,15 @@ async function sommeDepuis(tx: TxFiches, depuis: Date): Promise<number> {
   return Number(r._sum.costUsd ?? 0);
 }
 
+async function interrupteurAllume(tx: TxFiches): Promise<boolean> {
+  try {
+    const l = await tx.siteSetting.findUnique({ where: { key: CLES_EQUIPE.fichesDepartement } });
+    return lireValeur(l?.value).actif;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Réserve le coût MAXIMAL d'un appel : une ligne `CostLedger` au coût `parAppelUsd`, sous verrou consultatif
  * (deux réservations simultanées ne dépassent donc jamais le plafond). À appeler AVANT tout appel facturable.
@@ -125,6 +135,10 @@ export async function reserverCoutFiche(
 ): Promise<Reservation> {
   return db.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('fiche_departement_cap'))`;
+    // L'interrupteur est relu ICI, sous le verrou et sans cache : éteint entre le choix de la fiche et la
+    // réservation (ou lecture en échec) = refus, aucune ligne écrite.
+    if (!(await interrupteurAllume(tx)))
+      return { ok: false, motif: "interrupteur_eteint" } as const;
     const plafonds = await lirePlafondsFiches(tx);
     if (plafonds.parAppelUsd <= 0) return { ok: false, motif: "plafond_absent" } as const;
     if (

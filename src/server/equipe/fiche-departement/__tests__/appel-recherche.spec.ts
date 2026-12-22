@@ -9,7 +9,11 @@ import {
   construireMessage,
   pagesDeLaReponse,
   pireCoutTour,
-  JETONS_PAR_LECTURE,
+  JETONS_ENTREE_DEPART,
+  JETONS_PAR_OUTIL,
+  JETONS_PAR_RECHERCHE,
+  MAX_RECHERCHES,
+  MAX_LECTURES,
   MAX_TOKENS,
   urlsDepart,
   rechercherFicheDepartement,
@@ -374,7 +378,7 @@ describe("plafond par appel avant chaque reprise (point 3)", () => {
     ) as unknown as typeof fetch;
     const e = (await lancer(f, undefined, {
       plafondParAppelUsd: 0.5,
-      coutReel: () => 0.5,
+      coutReel: (u) => (u.jetonsEntree > 0 ? 0.5 : 0),
     }).catch((x: unknown) => x)) as ErreurRecherche;
     expect(e).toMatchObject({ code: "plafond_appel", facturable: true, coupure: false });
     expect(e.usage.jetonsEntree).toBe(1000);
@@ -389,44 +393,99 @@ describe("plafond par appel avant chaque reprise (point 3)", () => {
   });
 });
 
-describe("plafond par appel : borne sur le pire coût du tour suivant", () => {
+describe("plafond par appel : borne cumulative du tour", () => {
   // Coût fictif lisible : 1 USD par million de jetons d'entrée, 1 par million de sortie, 0,01 par recherche.
   const cout = (u: UsageCumule) =>
     u.jetonsEntree / 1e6 + u.jetonsSortie / 1e6 + u.recherches * 0.01;
-  it("pireCoutTour : suite + lectures restantes + sortie maximale + recherches restantes", () => {
+  it("constantes : une recherche ajoute 20 000 jetons, un outil au plus le plus grand des deux", () => {
+    expect(JETONS_PAR_RECHERCHE).toBe(20_000);
+    expect(JETONS_PAR_OUTIL).toBe(20_000);
+    expect(JETONS_ENTREE_DEPART).toBe(4_000);
+  });
+  it("pireCoutTour : valeur calculée à la main (N = 5, départ 10 500)", () => {
+    // N = 2 recherches + 3 lectures = 5. Entrée = 6 × 10 500 + 20 000 × (5×6/2) = 63 000 + 300 000 = 363 000.
+    // Coût = 0,363 + sortie 4 000 → 0,004 + 2 recherches → 0,02 = 0,387.
     const p = pireCoutTour(
       cout,
       { jetonsEntree: 10_000, jetonsSortie: 500 },
       { recherches: 2, lectures: 3 },
     );
-    expect(p).toBeCloseTo((10_500 + 3 * JETONS_PAR_LECTURE + MAX_TOKENS) / 1e6 + 0.02, 9);
+    expect(p).toBeCloseTo(0.387, 9);
   });
-  it("coût atteint sous le plafond mais pire tour au-dessus : pas de reprise (arrêt propre)", async () => {
+  it("pireCoutTour : en reprise, le dernier résultat d'outil est compté dans le départ", () => {
+    // Départ = 10 500 + 20 000 = 30 500 : entrée = 6 × 30 500 + 300 000 = 483 000 → 0,483 + 0,004 + 0,02.
+    const p = pireCoutTour(
+      cout,
+      { jetonsEntree: 10_000, jetonsSortie: 500 },
+      { recherches: 2, lectures: 3 },
+      true,
+    );
+    expect(p).toBeCloseTo(0.507, 9);
+  });
+  it("pireCoutTour : premier tour, départ fixe et budget complet (N = 12)", () => {
+    // Entrée = 13 × 4 000 + 20 000 × 78 = 52 000 + 1 560 000 = 1 612 000 → 1,612 + 0,004 + 0,06 = 1,676.
+    expect(
+      pireCoutTour(
+        cout,
+        { jetonsEntree: 0, jetonsSortie: 0 },
+        { recherches: MAX_RECHERCHES, lectures: MAX_LECTURES },
+      ),
+    ).toBeCloseTo(1.676, 9);
+  });
+  it("plus un outil n'est proposé : la borne se réduit à un seul passage", () => {
+    // N = 0 : entrée = départ seul.
+    expect(
+      pireCoutTour(
+        cout,
+        { jetonsEntree: 6_000, jetonsSortie: 100 },
+        { recherches: 0, lectures: 0 },
+      ),
+    ).toBeCloseTo(6_100 / 1e6 + MAX_TOKENS / 1e6, 9);
+  });
+  it("borne au-dessus du plafond par appel : refus, aucune demande, jamais max(plafond, borne)", async () => {
+    const f = vi.fn(async () => reponse(fin())) as unknown as typeof fetch;
+    // Borne du tour 0 = 1,676 : un plafond de 1,6 est refusé même si le coût réel serait bien moindre.
+    const e = (await lancer(f, undefined, { plafondParAppelUsd: 1.6, coutReel: cout }).catch(
+      (x: unknown) => x,
+    )) as ErreurRecherche;
+    expect(e).toMatchObject({ code: "plafond_appel", facturable: false, coupure: false });
+    expect(f).not.toHaveBeenCalled();
+  });
+  it("borne égale au plafond : le tour part", async () => {
+    const f = vi.fn(async () => reponse(fin())) as unknown as typeof fetch;
+    await expect(
+      lancer(f, undefined, { plafondParAppelUsd: 1.676001, coutReel: cout }),
+    ).resolves.toBeDefined();
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+  it("coût atteint + borne de la reprise au-dessus du plafond : pas de reprise (arrêt propre)", async () => {
     const f = vi.fn(async () =>
       reponse(fin({ stop_reason: "pause_turn" })),
     ) as unknown as typeof fetch;
-    // Atteint ≈ 0,0012 + 0,02 ; pire tour ≈ 0,0012 + 6×15 000/1e6 + 0,004 + 0,06 : dépasse 0,1.
-    const e = (await lancer(f, undefined, { plafondParAppelUsd: 0.1, coutReel: cout }).catch(
+    // Coût fictif qui ajoute 1 USD dès qu'il y a de l'entrée : tour 0 (jetons nuls au départ) 1,676 + 1 ;
+    // la reprise coûte plus que le plafond 3 : atteint 1,0212 + borne 2,408 = 3,43.
+    const avecFixe = (u: UsageCumule) => cout(u) + (u.jetonsEntree > 0 ? 1 : 0);
+    const e = (await lancer(f, undefined, { plafondParAppelUsd: 3, coutReel: avecFixe }).catch(
       (x: unknown) => x,
     )) as ErreurRecherche;
     expect(e).toMatchObject({ code: "plafond_appel", facturable: true, coupure: false });
     expect((f as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
   });
-  it("coût atteint + pire tour sous le plafond : la reprise a lieu", async () => {
+  it("coût atteint + borne sous le plafond : la reprise a lieu", async () => {
     const reponses = [reponse(fin({ stop_reason: "pause_turn" })), reponse(fin())];
     const f = vi.fn(async () => reponses.shift()!) as unknown as typeof fetch;
     await expect(
-      lancer(f, undefined, { plafondParAppelUsd: 1, coutReel: cout }),
+      lancer(f, undefined, { plafondParAppelUsd: 5, coutReel: cout }),
     ).resolves.toBeDefined();
   });
-  it("coupure pendant une reprise : l'erreur porte coût atteint + pire coût du tour coupé", async () => {
+  it("coupure pendant une reprise : l'erreur porte coût atteint + borne du tour coupé", async () => {
     const reponses = [reponse(fin({ stop_reason: "pause_turn" }))];
     const f = vi.fn(async () => {
       const r = reponses.shift();
       if (r) return r;
       throw new Error("réseau");
     }) as unknown as typeof fetch;
-    const e = (await lancer(f, undefined, { plafondParAppelUsd: 1, coutReel: cout }).catch(
+    const e = (await lancer(f, undefined, { plafondParAppelUsd: 5, coutReel: cout }).catch(
       (x: unknown) => x,
     )) as ErreurRecherche;
     expect(e).toMatchObject({ coupure: true, facturable: true });
@@ -435,9 +494,22 @@ describe("plafond par appel : borne sur le pire coût du tour suivant", () => {
       cout,
       { jetonsEntree: 1000, jetonsSortie: 200 },
       { recherches: 4, lectures: 6 },
+      true,
     );
     expect(e.coutAuMoinsUsd).toBeCloseTo(atteint + pire, 9);
     expect(e.coutAuMoinsUsd).toBeGreaterThan(atteint);
+  });
+});
+
+describe("plafond par appel : comparé aussi avant le tour 0", () => {
+  it("borne du tour 0 au-dessus du plafond : aucune requête, erreur non facturable", async () => {
+    const f = vi.fn(async () => reponse(fin())) as unknown as typeof fetch;
+    const e = (await lancer(f, undefined, {
+      plafondParAppelUsd: 0.01,
+      coutReel: (u) => u.jetonsEntree / 1e6 + u.jetonsSortie / 1e6 + u.recherches * 0.01,
+    }).catch((x: unknown) => x)) as ErreurRecherche;
+    expect(e).toMatchObject({ code: "plafond_appel", facturable: false, coupure: false });
+    expect(f).not.toHaveBeenCalled();
   });
 });
 
@@ -593,6 +665,22 @@ describe("rotation commune des clés", () => {
     });
     expect(cles(f)).toEqual(["cle-1", "cle-1"]);
   });
+  it("crédit épuisé en reprise : clé marquée dans l'état partagé, usage rendu, aucun appel suivant", async () => {
+    const reponses = [
+      reponse(fin({ stop_reason: "pause_turn" })),
+      reponse({ error: { type: "x" } }, { statut: 402 }),
+    ];
+    const f = vi.fn(async () => reponses.shift() ?? reponse(fin())) as unknown as typeof fetch;
+    const etat = creerEtatCles({ journal: () => undefined });
+    const deps = { fetch: f, env: ENV3, etat, coutReel: () => 0 };
+    const p = { code: "01", nomDepartement: "Ain", urls: URLS, plafondParAppelUsd: 1 };
+    const e: unknown = await rechercherFicheDepartement(p, deps).catch((x: unknown) => x);
+    expect(e).toMatchObject({ code: "credit_epuise", facturable: true, coupure: false });
+    expect((e as ErreurRecherche).usage.jetonsEntree).toBe(1000);
+    expect(await etat.motif(1)).toBe("epuisee");
+    await rechercherFicheDepartement(p, deps).catch(() => undefined);
+    expect(cles(f)).toEqual(["cle-1", "cle-1", "cle-2"]);
+  });
   it("après un premier succès, la clé qui a répondu est gardée à chaque reprise (même après un changement)", async () => {
     const reponses = [
       reponse({ error: { type: "x" } }, { statut: 402 }),
@@ -609,7 +697,12 @@ describe("rotation commune des clés", () => {
     const tx = {
       $executeRaw: async () => 0,
       siteSetting: {
-        findUnique: async () => ({ value: { jourUsd: 3, moisUsd: 10, parAppelUsd: 2 } }),
+        findUnique: async ({ where }: { where: { key: string } }) => ({
+          value:
+            where.key === "equipe.fiches_departement"
+              ? { actif: true, depuis: "2026-12-01T00:00:00.000Z" }
+              : { jourUsd: 3, moisUsd: 10, parAppelUsd: 2 },
+        }),
       },
       costLedger: {
         aggregate: async () => ({ _sum: { costUsd: 0 } }),
@@ -626,5 +719,52 @@ describe("rotation commune des clés", () => {
     await lancer(f, undefined, { env: ENV3 });
     expect(cles(f)).toHaveLength(3);
     expect(creations).toHaveLength(1);
+  });
+});
+
+describe("plafond par appel pris sur la réservation", () => {
+  const cout = (u: UsageCumule) =>
+    u.jetonsEntree / 1e6 + u.jetonsSortie / 1e6 + u.recherches * 0.01;
+  const appeler = (
+    f: typeof fetch,
+    plafonds: Partial<Parameters<typeof rechercherFicheDepartement>[0]>,
+  ) =>
+    rechercherFicheDepartement(
+      { code: "01", nomDepartement: "Ain", urls: URLS, ...plafonds },
+      {
+        fetch: f,
+        env: ENV,
+        etat: creerEtatCles({ journal: () => undefined }),
+        coutReel: cout,
+      },
+    );
+  it("le montant réservé est le plafond : sous la borne, aucune requête", async () => {
+    const f = vi.fn(async () => reponse(fin())) as unknown as typeof fetch;
+    const e = await appeler(f, {
+      reservation: { ok: true, id: "r1", reserveUsd: 1.6 },
+      plafondParAppelUsd: 100,
+    }).catch((x: unknown) => x);
+    expect(e).toMatchObject({ code: "plafond_appel", facturable: false });
+    expect(f).not.toHaveBeenCalled();
+  });
+  it("réservation suffisante (ou seulement `reserveUsd`) : l'appel a lieu", async () => {
+    const f = vi.fn(async () => reponse(fin())) as unknown as typeof fetch;
+    await expect(appeler(f, { reservation: { reserveUsd: 5 } })).resolves.toBeDefined();
+    await expect(
+      appeler(f, { reservation: { ok: true, id: "r1", reserveUsd: 5 } }),
+    ).resolves.toBeDefined();
+    expect(f).toHaveBeenCalledTimes(2);
+  });
+  it("réservation refusée, ou ni réservation ni plafond : aucune requête", async () => {
+    const f = vi.fn(async () => reponse(fin())) as unknown as typeof fetch;
+    await expect(
+      appeler(f, { reservation: { ok: false, motif: "plafond_jour" }, plafondParAppelUsd: 100 }),
+    ).rejects.toMatchObject({ code: "plafond_appel", facturable: false });
+    await expect(appeler(f, {})).rejects.toMatchObject({ code: "plafond_appel" });
+    expect(f).not.toHaveBeenCalled();
+  });
+  it("ancienne forme `plafondParAppelUsd` toujours acceptée", async () => {
+    const f = vi.fn(async () => reponse(fin())) as unknown as typeof fetch;
+    await expect(appeler(f, { plafondParAppelUsd: 5 })).resolves.toBeDefined();
   });
 });

@@ -13,8 +13,8 @@
 //    jamais un nom de personne, un e-mail ou un identifiant ;
 //  - les pages lues sont conservées sur TOUTES les reprises (`pause_turn`, 3 au plus), délai total 240 s ;
 //  - le budget de recherches et de lectures vaut pour l'appel ENTIER, reprises comprises (un outil épuisé n'est
-//    plus proposé) ; avant chaque reprise, coût déjà atteint + PIRE coût du tour suivant doit tenir sous le
-//    plafond par appel (`pireCoutTour`) ;
+//    plus proposé) ; avant CHAQUE tour (le premier compris), coût déjà atteint + borne cumulative du tour doit tenir sous le
+//    plafond par appel (`pireCoutTour`) ; sinon aucune demande ne part ;
 //  - dépense : `facturable` vaut vrai dès qu'une demande est partie et n'a pas été refusée par l'API (4xx).
 //    Seul un refus 4xx, ou rien d'envoyé, permet de libérer la réservation ; une demande coupée (délai, erreur
 //    inconnue, 5xx) laisse la réservation AU MAXIMUM (`coupure` = vrai : ne pas solder).
@@ -23,9 +23,15 @@
 
 import { DOMAINES_AUTORISES } from "./domaines";
 import { ProviderError } from "@/server/content-gen/providers/IProvider";
-import type { EnvCles, EtatCles } from "@/server/content-gen/providers/anthropic-keys";
+import {
+  creerEtatCles,
+  listerCles,
+  type EnvCles,
+  type EtatCles,
+} from "@/server/content-gen/providers/anthropic-keys";
 import { appelerAnthropicAvecCles } from "@/server/content-gen/providers/anthropic-rotation-partagee";
 import type { PageLue } from "./controle";
+import type { Reservation } from "./plafonds";
 import { METIERS } from "./metiers";
 import { CLES_SECTEURS, IDS_CHIFFRES } from "./schema";
 
@@ -43,17 +49,36 @@ const URL_API = "https://api.anthropic.com/v1/messages";
 const VERSION_API = "2023-06-01";
 
 /**
- * Pire coût (USD) du prochain tour : la suite renvoyée en entrée (entrée et sortie du dernier tour) + toutes les
- * lectures restantes à `JETONS_PAR_LECTURE`, la sortie maximale, et toutes les recherches restantes payées.
+ * Jetons qu'ajoute une recherche à la conversation (les résultats de `web_search` n'ont pas de limite propre :
+ * constante prudente, volontairement haute).
+ */
+export const JETONS_PAR_RECHERCHE = 20_000;
+/** Jetons ajoutés par un outil serveur, quel qu'il soit : le plus grand des deux. */
+export const JETONS_PAR_OUTIL = Math.max(JETONS_PAR_LECTURE, JETONS_PAR_RECHERCHE);
+/** Entrée d'un tour qui n'a encore rien reçu : consigne, structure de sortie, outils, message. */
+export const JETONS_ENTREE_DEPART = 4_000;
+
+/**
+ * Borne HAUTE du coût (USD) du prochain tour, cumulative. Dans une même réponse l'API enchaîne les outils
+ * serveur et refacture à chaque passage tout le contexte accumulé : avec N = lectures + recherches restantes,
+ * l'entrée facturée est au plus la somme, pour k = 0..N, de (entrée de départ + k × `JETONS_PAR_OUTIL`).
+ * L'entrée de départ est celle du dernier tour (entrée + sortie), plus, en reprise, le dernier résultat d'outil
+ * qui suit la dernière génération ; au premier tour, `JETONS_ENTREE_DEPART`. La sortie est au plus `MAX_TOKENS`
+ * et toutes les recherches restantes sont payées.
  */
 export function pireCoutTour(
   cout: (u: UsageCumule) => number,
   dernier: { jetonsEntree: number; jetonsSortie: number },
   restant: { recherches: number; lectures: number },
+  enReprise: boolean = false,
 ): number {
+  const n = restant.recherches + restant.lectures;
+  const depart =
+    Math.max(JETONS_ENTREE_DEPART, dernier.jetonsEntree + dernier.jetonsSortie) +
+    (enReprise ? JETONS_PAR_OUTIL : 0);
+  const entree = (n + 1) * depart + JETONS_PAR_OUTIL * ((n * (n + 1)) / 2);
   return cout({
-    jetonsEntree:
-      dernier.jetonsEntree + dernier.jetonsSortie + restant.lectures * JETONS_PAR_LECTURE,
+    jetonsEntree: entree,
     jetonsSortie: MAX_TOKENS,
     recherches: restant.recherches,
     lectures: 0,
@@ -414,6 +439,25 @@ async function coutParDefaut(): Promise<(u: UsageCumule) => number> {
     });
 }
 
+let etatCommun: EtatCles | undefined;
+
+/** Marque épuisée la clé gardée, comme le fait la rotation (seulement s'il y a plusieurs clés). */
+async function marquerEpuisee(cle: string, env: EnvCles, etatInjecte: EtatCles | undefined) {
+  try {
+    const cles = listerCles(env, "content_gen");
+    const retenue = cles.find((c) => c.cle === cle);
+    if (!retenue || cles.length < 2) return;
+    let etat = etatInjecte ?? etatCommun;
+    if (!etat) {
+      const { redis } = await import("@/lib/redis");
+      etat = etatCommun = creerEtatCles({ redis });
+    }
+    await etat.marquer(retenue.index, "epuisee");
+  } catch {
+    // le marquage est un plus : l'erreur d'origine reste celle rendue
+  }
+}
+
 /**
  * Une demande, avec la rotation commune des clés TANT QU'AUCUNE réponse n'a réussi (`fixe.cle` vide) ; ensuite
  * la clé qui a répondu est la seule utilisée. L'erreur remise à la rotation porte le statut HTTP d'origine ;
@@ -425,7 +469,19 @@ async function demande(
   restantMs: number,
   fixe: { cle: string | null },
 ): Promise<{ json: ReponseApi }> {
-  if (fixe.cle !== null) return appelerUneFois(fixe.cle, corps, deps, restantMs);
+  if (fixe.cle !== null) {
+    const gardee = fixe.cle;
+    try {
+      return await appelerUneFois(gardee, corps, deps, restantMs);
+    } catch (e) {
+      // Crédit épuisé en reprise : même marque qu'au premier appel, pour que les fiches suivantes ne relancent
+      // pas d'appel avec cette clé. Pas de changement de clé ici ; l'erreur est rendue telle quelle.
+      if (e instanceof ErreurRecherche && e.code === "credit_epuise") {
+        await marquerEpuisee(gardee, deps.env, deps.etat);
+      }
+      throw e;
+    }
+  }
   try {
     return await appelerAnthropicAvecCles(
       async (cle) => {
@@ -453,6 +509,18 @@ async function demande(
   }
 }
 
+function plafondDeLAppel(
+  reservation: Reservation | { reserveUsd: number } | undefined,
+  ancien: number | undefined,
+): number {
+  if (reservation !== undefined) {
+    if ("ok" in reservation && !reservation.ok) return 0;
+    const v = reservation.reserveUsd;
+    return typeof v === "number" && Number.isFinite(v) ? v : 0;
+  }
+  return typeof ancien === "number" && Number.isFinite(ancien) ? ancien : 0;
+}
+
 /**
  * Lance la recherche avec la rotation commune des clés (voir `demande`). Les plafonds par appel, par jour et par
  * mois sont tenus par l'appelant : un seul compteur pour l'ensemble des clés.
@@ -462,8 +530,13 @@ export async function rechercherFicheDepartement(
     code: string;
     nomDepartement: string;
     urls?: readonly string[];
-    /** Plafond par appel (USD), celui de `lirePlafondsFiches` : atteint avant une reprise = arrêt propre. */
-    plafondParAppelUsd: number;
+    /**
+     * La réservation faite avant l'appel (`reserverCoutFiche`) : son montant EST le plafond par appel. Une
+     * réservation refusée vaut un plafond nul (aucune demande). Prioritaire sur `plafondParAppelUsd`.
+     */
+    reservation?: Reservation | { reserveUsd: number };
+    /** Ancienne forme (compatibilité) : plafond par appel (USD) lu à part. Ignoré si `reservation` est donnée. */
+    plafondParAppelUsd?: number;
   },
   deps: DependancesAppel = {},
 ): Promise<ResultatRecherche> {
@@ -477,6 +550,7 @@ export async function rechercherFicheDepartement(
   const maintenant = deps.maintenant ?? Date.now;
   const debut = maintenant();
   const urls = p.urls ?? urlsDepart(p.code);
+  const plafondAppelUsd = plafondDeLAppel(p.reservation, p.plafondParAppelUsd);
 
   const usage: UsageCumule = { jetonsEntree: 0, jetonsSortie: 0, recherches: 0, lectures: 0 };
   const pages: PageLue[] = [];
@@ -494,12 +568,11 @@ export async function rechercherFicheDepartement(
       lectures: Math.max(0, MAX_LECTURES - usage.lectures),
     };
     // Borne du tour qui part : coût déjà atteint + pire coût de ce tour.
-    const coutAuMoins = cout(usage) + pireCoutTour(cout, dernier, restantOutils);
-    if (tour > 0 || suite.length > 0) {
-      // Reprise : le pire coût du tour doit tenir sous le plafond par appel AVANT de repartir.
-      if (!(p.plafondParAppelUsd > 0) || coutAuMoins > p.plafondParAppelUsd) {
-        throw new ErreurRecherche("plafond_appel", true, usage);
-      }
+    const coutAuMoins = cout(usage) + pireCoutTour(cout, dernier, restantOutils, suite.length > 0);
+    // Le plafond par appel est comparé AVANT chaque tour, le premier compris : si la borne ne tient pas, aucune
+    // demande ne part (rien d'envoyé = non facturable au tour 0 ; sinon le cumul déjà payé reste facturable).
+    if (!(plafondAppelUsd > 0) || coutAuMoins > plafondAppelUsd) {
+      throw new ErreurRecherche("plafond_appel", facturable, usage);
     }
     let json: ReponseApi;
     try {

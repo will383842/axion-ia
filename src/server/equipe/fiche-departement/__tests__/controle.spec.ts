@@ -5,7 +5,7 @@ import {
   type ContexteControle,
   type PageLue,
 } from "../controle";
-import { CLES_SECTEURS } from "../schema";
+import { CLES_SECTEURS, FicheDepartementSchema } from "../schema";
 
 const MAINTENANT = new Date("2026-12-21T10:00:00.000Z");
 const CTX: ContexteControle = {
@@ -29,13 +29,20 @@ const E_ENT = "Nombre d'entreprises dans l'Ain en 2023 : 52 300";
 const E_METIER =
   "Métiers en tension dans l'Ain : aide-soignant, soudeur, conducteur de poids lourd";
 
+// Un extrait par secteur : chacun nomme son secteur (LOCAL-1F).
+const E_SECT = [
+  "Dans l'Ain, la banque et l'assurance emploient de nombreux salariés",
+  "Dans l'Ain, le conseil aux entreprises progresse chaque année",
+  "Dans l'Ain, le numérique et l'édition de logiciels se développent",
+];
+
 function pages(surcharge: Partial<Record<string, string | null>> = {}): PageLue[] {
   return [
     {
       url: URL1,
       texte: `Ain. ${E_POP}. ${E_ENT}. Chiffres de 2024, 2023, 2019 et 2027.${REMPLISSAGE}`,
     },
-    { url: URL2, texte: `Emploi dans l'Ain. ${E_METIER}.${REMPLISSAGE}` },
+    { url: URL2, texte: `Emploi dans l'Ain. ${E_METIER}. ${E_SECT.join(". ")}.${REMPLISSAGE}` },
   ].map((p) => (p.url in surcharge ? { ...p, texte: surcharge[p.url] ?? null } : p));
 }
 
@@ -44,9 +51,9 @@ const p = (url: string, extrait: string) => ({ url, organisme: "Insee", extrait 
 function brutOk(): Record<string, unknown> {
   return {
     secteurs: [
-      { cle: CLES_SECTEURS[0], preuve: p(URL2, E_METIER) },
-      { cle: CLES_SECTEURS[1], preuve: p(URL2, E_METIER) },
-      { cle: CLES_SECTEURS[2], preuve: p(URL2, E_METIER) },
+      { cle: CLES_SECTEURS[0], preuve: p(URL2, E_SECT[0]!) },
+      { cle: CLES_SECTEURS[1], preuve: p(URL2, E_SECT[1]!) },
+      { cle: CLES_SECTEURS[2], preuve: p(URL2, E_SECT[2]!) },
     ],
     metiers: [
       { libelle: "aide-soignant", preuve: p(URL2, E_METIER) },
@@ -632,14 +639,19 @@ describe("point 15 : un contrôle strict mais utilisable (extraits réalistes ty
       "Métiers en tension dans l'Isère : aide-soignant, soudeur, conducteur de poids lourd";
     const eC = "Taux de chômage en 2025 : 6,2 %";
     const eP = "Population de l'Isère en 2022 : 1 280 000 habitants";
+    const eS = [
+      "Dans l'Isère, la banque et l'assurance emploient de nombreux salariés",
+      "Dans l'Isère, le conseil aux entreprises progresse chaque année",
+      "Dans l'Isère, le numérique et l'édition de logiciels se développent",
+    ];
     const u1 = url38("2011101");
     const u2 = "https://www.francetravail.org/statistiques/isere";
     const pl: PageLue[] = [
       { url: u1, texte: `Isère. ${eC}. ${eP}.${FILL}` },
-      { url: u2, texte: `Emploi en Isère. ${eM}.${FILL}` },
+      { url: u2, texte: `Emploi en Isère. ${eM}. ${eS.join(". ")}.${FILL}` },
     ];
     const brut = {
-      secteurs: [0, 1, 2].map((i) => ({ cle: CLES_SECTEURS[i], preuve: p(u2, eM) })),
+      secteurs: [0, 1, 2].map((i) => ({ cle: CLES_SECTEURS[i], preuve: p(u2, eS[i]!) })),
       metiers: ["aide-soignant", "soudeur", "conducteur de poids lourd"].map((l) => ({
         libelle: l,
         preuve: p(u2, eM),
@@ -674,5 +686,128 @@ describe("point 15 : un contrôle strict mais utilisable (extraits réalistes ty
       "Conducteur de poids lourd / conductrice de poids lourd",
     ]);
     expect(r.fiche.secteurs[0]!.preuve.organisme).toBe("France Travail");
+  });
+});
+
+describe("controlerFiche : plafonds du schéma (LOCAL-1F)", () => {
+  it("13 villes du référentiel : coupé à 12, la fiche reste relisible", () => {
+    const villes = Array.from({ length: 13 }, (_, i) => ({
+      nom: `Commune Numero${"abcdefghijklm"[i]}`,
+    }));
+    const ctx = { ...CTX, villesDuDepartement: villes };
+    const brut = { ...brutOk(), villes: villes.map((v) => ({ nom: v.nom, preuve: null })) };
+    const r = run(brut, pages(), ctx);
+    expect(r.fiche.villes).toHaveLength(12);
+    expect(FicheDepartementSchema.safeParse(r.fiche).success).toBe(true);
+  });
+  it("essais borné à 100", () => {
+    const r = run(brutOk(), pages(), { ...CTX, essais: 5000 });
+    expect(r.fiche.controle.essais).toBe(100);
+    expect(FicheDepartementSchema.safeParse(r.fiche).success).toBe(true);
+  });
+});
+
+describe("controlerFiche : secteur prouvé (LOCAL-1F)", () => {
+  it("secteur refusé si l'extrait ne le cite pas (extrait de métier pour « Santé & Biotech »)", () => {
+    const b = brutOk();
+    (b.secteurs as unknown[]).push({ cle: "sante-et-biotech", preuve: p(URL2, E_METIER) });
+    const r = run(b);
+    expect(r.motifs).toContain("secteur_absent_de_l_extrait");
+    expect(r.fiche.secteurs.map((s) => s.cle)).not.toContain("sante-et-biotech");
+    expect(r.fiche.secteurs).toHaveLength(3);
+  });
+  it("trois secteurs sur un même extrait qui n'en cite qu'un : un seul retenu", () => {
+    const b = brutOk();
+    b.secteurs = [0, 1, 2].map((i) => ({ cle: CLES_SECTEURS[i], preuve: p(URL2, E_SECT[0]!) }));
+    const r = run(b);
+    expect(r.fiche.secteurs.map((s) => s.cle)).toEqual([CLES_SECTEURS[0]]);
+    expect(r.publiable).toBe(false);
+  });
+});
+
+describe("valeurDansExtrait : décimale nulle (LOCAL-1F)", () => {
+  it("7 est trouvé dans « 7,0 % », mais pas 70 ni 7,5", () => {
+    expect(valeurDansExtrait(7, "Taux de chômage : 7,0 %")).toBe(true);
+    expect(valeurDansExtrait(7, "Taux de chômage : 70,0 %")).toBe(false);
+    expect(valeurDansExtrait(7, "Taux de chômage : 7,5 %")).toBe(false);
+  });
+});
+
+describe("point 3 : le chiffre est rattaché à SON indicateur (LOCAL-1H)", () => {
+  const url = U("1?geo=DEP-01");
+  const essai = (
+    extrait: string,
+    id: "population" | "entreprises" | "creations_entreprises" | "taux_chomage",
+    valeur: number,
+    annee: number,
+  ) => unChiffre({ url, extrait, id, valeur, annee });
+
+  it("la valeur ne peut pas être l'année elle-même", () => {
+    const e = "En 2021, 2 500 créations d'entreprises dans l'Ain";
+    const r = essai(e, "creations_entreprises", 2021, 2021);
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs).toContain("chiffre_valeur_est_l_annee");
+    expect(essai(e, "creations_entreprises", 2500, 2021).gardes).toEqual(["creations_entreprises"]);
+  });
+  it("une valeur égale à l'année reste possible si elle est écrite ailleurs que comme l'année", () => {
+    const e = "Dans l'Ain en 2021 : 2 021 entreprises";
+    expect(essai(e, "entreprises", 2021, 2021).gardes).toEqual(["entreprises"]);
+  });
+  it("deux indicateurs dans la même phrase : la valeur d'un autre indicateur est refusée", () => {
+    const e = "Dans l'Ain en 2024 : 1 280 000 habitants et 95 000 entreprises";
+    const r = essai(e, "entreprises", 1280000, 2024);
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs).toEqual(
+      expect.arrayContaining([expect.stringMatching(/^chiffre_(valeur_hors|autre_indicateur)/)]),
+    );
+    expect(essai(e, "entreprises", 95000, 2024).gardes).toEqual(["entreprises"]);
+    expect(essai(e, "population", 1280000, 2024).gardes).toEqual(["population"]);
+    expect(essai(e, "population", 95000, 2024).gardes).toEqual([]);
+  });
+  it("deux indicateurs séparés par une virgule : chacun garde sa valeur ; mêlés dans une proposition : refusé", () => {
+    const r = essai(
+      "Dans l'Ain en 2024 : 1 280 000 habitants, dont 95 000 entreprises",
+      "population",
+      1280000,
+      2024,
+    );
+    expect(r.gardes).toEqual(["population"]);
+  });
+  it("un autre nombre plus proche du mot-clé : refusé ; code du département et années ignorés", () => {
+    const e = "Dans l'Ain (01), chômage en 2024 : 6,2 % (contre 7,1 % en moyenne nationale)";
+    expect(essai(e, "taux_chomage", 6.2, 2024).gardes).toEqual(["taux_chomage"]);
+    const r = essai(e, "taux_chomage", 7.1, 2024);
+    expect(r.gardes).toEqual([]);
+    expect(r.motifs).toContain("chiffre_autre_nombre_plus_proche_de_l_indicateur");
+  });
+  it("« créations d'entreprises » n'est pas un autre indicateur pour les créations", () => {
+    const e = "Dans l'Ain en 2024 : 2 500 créations d'entreprises";
+    expect(essai(e, "creations_entreprises", 2500, 2024).gardes).toEqual(["creations_entreprises"]);
+    // Mais ce nombre n'est pas celui des entreprises.
+    expect(essai(e, "entreprises", 2500, 2024).gardes).toEqual([]);
+  });
+});
+
+describe("secteur : mot entier, jamais un bout de mot (LOCAL-1H)", () => {
+  const avec = (cle: string, extrait: string) => {
+    const b = brutOk();
+    b.secteurs = [{ cle, preuve: p(URL2, extrait) }];
+    return run(b, pages({ [URL2]: `${extrait}.${REMPLISSAGE}` }));
+  };
+  it("« tech » ne trouve pas « technicien » ; « tech » seul, « la Tech » ou « numerique » passent", () => {
+    const cle = "tech-et-edition-logicielle";
+    const r = avec(cle, "Dans l'Ain, le métier de technicien de maintenance est recherché");
+    expect(r.fiche.secteurs).toEqual([]);
+    expect(r.motifs).toContain("secteur_absent_de_l_extrait");
+    expect(avec(cle, "Dans l'Ain, la tech progresse chaque année").fiche.secteurs).toHaveLength(1);
+    expect(avec(cle, "Dans l'Ain, les logiciels se développent").fiche.secteurs).toHaveLength(1);
+  });
+  it("« credit » ne trouve plus un nom de banque ; « crédit bancaire » et « banques » passent", () => {
+    const cle = "banque-finance-et-assurance";
+    const r = avec(cle, "Dans l'Ain, l'agence du Crédit Agricole recrute un conseiller");
+    expect(r.fiche.secteurs).toEqual([]);
+    expect(r.motifs).toContain("secteur_absent_de_l_extrait");
+    expect(avec(cle, "Dans l'Ain, le crédit bancaire progresse").fiche.secteurs).toHaveLength(1);
+    expect(avec(cle, "Dans l'Ain, les banques recrutent").fiche.secteurs).toHaveLength(1);
   });
 });

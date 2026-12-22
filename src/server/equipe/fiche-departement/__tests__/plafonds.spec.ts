@@ -15,6 +15,7 @@ import {
   solderCoupureFiche,
   type DbReservation,
 } from "../plafonds";
+import { CLES_EQUIPE } from "../../interrupteurs";
 
 interface Ligne {
   id: string;
@@ -24,17 +25,22 @@ interface Ligne {
   timestamp: Date;
 }
 
+const INTERRUPTEUR_ALLUME = { actif: true, depuis: "2026-12-01T00:00:00.000Z" };
+
 /** Faux accès base : `$transaction` sérialise les transactions, comme le verrou consultatif. */
-function fauxDb(valeur: unknown) {
+function fauxDb(valeur: unknown, interrupteur: unknown = INTERRUPTEUR_ALLUME) {
   const lignes: Ligne[] = [];
   let verrou: Promise<unknown> = Promise.resolve();
   let n = 0;
   const tx = {
     $executeRaw: vi.fn(async () => 0),
     siteSetting: {
-      findUnique: vi.fn(async ({ where }: { where: { key: string } }) =>
-        where.key === CLE_PLAFONDS_FICHES && valeur !== undefined ? { value: valeur } : null,
-      ),
+      findUnique: vi.fn(async ({ where }: { where: { key: string } }) => {
+        if (where.key === CLES_EQUIPE.fichesDepartement) {
+          return interrupteur === null ? null : { value: interrupteur };
+        }
+        return where.key === CLE_PLAFONDS_FICHES && valeur !== undefined ? { value: valeur } : null;
+      }),
     },
     costLedger: {
       aggregate: vi.fn(
@@ -98,6 +104,25 @@ describe("lecture des plafonds", () => {
 });
 
 describe("réservation", () => {
+  it("interrupteur éteint, absent ou illisible : refus, aucune ligne écrite", async () => {
+    for (const etat of [null, { actif: false, depuis: "2026-12-01T00:00:00.000Z" }, "x"]) {
+      const { db, lignes } = fauxDb(VALEUR, etat);
+      expect(await reserverCoutFiche("01", MAINTENANT, db)).toEqual({
+        ok: false,
+        motif: "interrupteur_eteint",
+      });
+      expect(lignes).toHaveLength(0);
+    }
+  });
+  it("lecture de l'interrupteur en échec : refus", async () => {
+    const { db, tx, lignes } = fauxDb(VALEUR);
+    tx.siteSetting.findUnique.mockRejectedValueOnce(new Error("HS"));
+    expect(await reserverCoutFiche("01", MAINTENANT, db)).toMatchObject({
+      ok: false,
+      motif: "interrupteur_eteint",
+    });
+    expect(lignes).toHaveLength(0);
+  });
   it("plafond absent = refus, aucune ligne écrite", async () => {
     const { db, lignes } = fauxDb(undefined);
     expect(await reserverCoutFiche("01", MAINTENANT, db)).toEqual({
