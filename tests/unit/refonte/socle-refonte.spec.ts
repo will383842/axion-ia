@@ -177,8 +177,7 @@ describe("interrupteur", () => {
       "visibilite-entreprise",
       "confirmation-newsletter",
       // Lot 6 :
-      "actualites",
-      "actualite",
+      "interventions",
     ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");
