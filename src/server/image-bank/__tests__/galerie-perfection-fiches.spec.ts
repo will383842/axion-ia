@@ -125,7 +125,7 @@ describe("galerie : corpus des fiches", () => {
       if (f.metaDescription.length < 70 || f.metaDescription.length > 170) {
         hors.push(`${f.slug} : metaDescription ${f.metaDescription.length}`);
       }
-      if (f.alt.length > 300) hors.push(`${f.slug} : alt ${f.alt.length}`);
+      if (f.alt.length > 255) hors.push(`${f.slug} : alt ${f.alt.length}`);
     }
     expect(hors).toEqual([]);
   });
