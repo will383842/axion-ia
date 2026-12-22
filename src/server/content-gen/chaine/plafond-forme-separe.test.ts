@@ -152,34 +152,31 @@ const verifGrave = {
   codeRefus: null,
 } as never;
 
-describe("Plafond de forme séparé (réécritures de forme et de fond)", () => {
-  it("(a) deux réécritures de forme puis un défaut grave du vérificateur : la réécriture de fond a lieu, pas d'abandon", async () => {
+describe("C44 : la forme ne coûte aucune réécriture ; le fond en a une seule", () => {
+  it("(a) un défaut de forme n'appelle pas le modèle ; un défaut grave du vérificateur déclenche l'unique réécriture de fond", async () => {
     vi.mocked(redigerArticle).mockResolvedValue(avecProblemes([forme]));
-    vi.mocked(reecrireSections)
-      .mockResolvedValueOnce(avecProblemes([forme]))
-      .mockResolvedValueOnce(avecProblemes([]))
-      .mockResolvedValue(avecProblemes([]));
+    vi.mocked(reecrireSections).mockResolvedValue(avecProblemes([]));
     vi.mocked(verifierFaits).mockResolvedValueOnce(verifGrave);
     const { p, refus } = ports(async () => porteOk);
     const r = await lancerContenu(besoin, p);
     expect(r.issue).toBe("a_relire");
-    expect(reecrireSections).toHaveBeenCalledTimes(3);
+    expect(reecrireSections).toHaveBeenCalledTimes(1);
     expect(refus.every((x) => x.code !== "plafond_atteint")).toBe(true);
   });
 
-  it("(b) trois lots de forme : le troisième va en relecture humaine, jamais un abandon", async () => {
+  it("(b) lots de forme : aucune réécriture, avertissement joint, jamais un abandon", async () => {
     vi.mocked(redigerArticle).mockResolvedValue(avecProblemes([forme]));
     vi.mocked(reecrireSections).mockResolvedValue(avecProblemes([forme]));
     const { p, deposes } = ports(async () => porteOk);
     const r = await lancerContenu(besoin, p);
     expect(r.issue).toBe("a_relire");
-    expect(reecrireSections).toHaveBeenCalledTimes(2);
+    expect(reecrireSections).toHaveBeenCalledTimes(0);
     expect(deposes[0]).toMatchObject({
       correctionsARelire: [expect.objectContaining({ probleme: "trop vague" })],
     });
   });
 
-  it("(c) trois défauts graves : abandon plafond_atteint, comme avant", async () => {
+  it("(c) deux défauts graves : une réécriture, puis abandon plafond_atteint (le fond bloque)", async () => {
     vi.mocked(reecrireSections).mockResolvedValue(avecProblemes([]));
     vi.mocked(verifierFaits).mockResolvedValue(verifGrave);
     const { p, deposes } = ports(async () => porteOk);
@@ -187,14 +184,12 @@ describe("Plafond de forme séparé (réécritures de forme et de fond)", () => 
       issue: "abandonne",
       code: "plafond_atteint",
     });
-    expect(reecrireSections).toHaveBeenCalledTimes(2);
+    expect(reecrireSections).toHaveBeenCalledTimes(1);
     expect(deposes).toHaveLength(0);
   });
 
-  it("voie de reprise : deux réécritures de forme puis un défaut grave : réécriture de fond, pas d'abandon", async () => {
-    vi.mocked(reecrireSections)
-      .mockResolvedValueOnce(avecProblemes([forme]))
-      .mockResolvedValue(avecProblemes([]));
+  it("voie de reprise : forme sans réécriture, défaut grave : une réécriture de fond, pas d'abandon", async () => {
+    vi.mocked(reecrireSections).mockResolvedValue(avecProblemes([]));
     vi.mocked(critiquerArticle).mockResolvedValueOnce({
       verdict: "reecrire",
       notes: {},
@@ -205,7 +200,23 @@ describe("Plafond de forme séparé (réécritures de forme et de fond)", () => 
     const { p, refus } = ports(async () => porteOk);
     const r = await lancerRelecture(depose, p);
     expect(r.issue).toBe("a_relire");
-    expect(reecrireSections).toHaveBeenCalledTimes(3);
+    expect(reecrireSections).toHaveBeenCalledTimes(1);
     expect(refus.every((x) => x.code !== "plafond_atteint")).toBe(true);
+  });
+
+  it("plafond de coût 1,5 $ atteint à la porte, FOND sans écart : l'article n'est pas abandonné (déposé avec ses avertissements de forme)", async () => {
+    const echecForme = { id: "B10", etat: "echec", preuve: "p", raison: "appel", section: "fin" };
+    const { p, deposes } = ports(async () => ({
+      etat: "ok",
+      sortie: sortie("a_corriger", 78, [echecForme as ResultatCritere]),
+      coutUsd: 1.6,
+    }));
+    const r = await lancerContenu(besoin, p);
+    expect(r.issue).toBe("a_relire");
+    expect(deposes).toHaveLength(1);
+    expect(deposes[0]).toMatchObject({
+      relectureObligatoire: false,
+      correctionsARelire: [expect.objectContaining({ probleme: expect.stringContaining("B10") })],
+    });
   });
 });
