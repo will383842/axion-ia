@@ -36,9 +36,10 @@ describe("configuration réelle des vagues", () => {
     expect(verifier([...VAGUES])).toEqual([]);
   });
 
-  it("aucune vague n'est publiée : la première est seulement proposée", () => {
-    expect(VAGUES.every((v) => !v.publiee)).toBe(true);
-    expect(idsPublies(VAGUES)).toEqual([]);
+  it("seule la vague 1 est publiée, et chacun de ses cas a un contenu enrichi publiable", () => {
+    expect(VAGUES.map((v) => v.publiee)).toEqual([true, false]);
+    expect(idsPublies(VAGUES)).toEqual(["AA-09"]);
+    for (const id of idsPublies(VAGUES)) expect(idsPretsAPublier(), id).toContain(id);
   });
 
   it("aucune remarque de droit n'est levée", () => {
@@ -64,8 +65,8 @@ describe("configuration réelle des vagues", () => {
   });
 });
 
-describe("première vague proposée", () => {
-  const premiere = VAGUES[0]!.cas.map((id) => parId.get(id)!);
+describe("les 40 cas choisis au départ (vague 1 publiée et vague 2 proposée)", () => {
+  const premiere = VAGUES.flatMap((v) => [...v.cas]).map((id) => parId.get(id)!);
 
   it("compte 40 cas, tous au catalogue", () => {
     expect(premiere).toHaveLength(40);
@@ -151,11 +152,11 @@ describe("ce qui est public", () => {
   const deuxVagues = [vague("v1", [a!, b!], true), vague("v2", [c!], false)];
   const slug = (id: string) => parId.get(id)!.slug;
 
-  it("clé absente de pages.ts : lue « ancienne », rien n'est public", () => {
-    expect(valeurCleCasConcrets()).toBe("ancienne");
-    expect(casConcretsAllumes()).toBe(false);
-    expect(casPublies()).toEqual([]);
-    expect(casPublieParSlug(slug(VAGUES[0]!.cas[0]!))).toBeNull();
+  it("état réel : clé allumée, les cas de la vague 1 sont publics, ceux de la vague 2 répondent 404", () => {
+    expect(valeurCleCasConcrets()).toBe("nouvelle");
+    expect(casConcretsAllumes()).toBe(true);
+    expect(casPublies().map((x) => x.id)).toEqual([...VAGUES[0]!.cas]);
+    for (const id of VAGUES[1]!.cas) expect(casPublieParSlug(slug(id)), id).toBeNull();
   });
 
   it("la clé se lit avec repli sur « ancienne »", () => {
@@ -183,7 +184,8 @@ describe("ce qui est public", () => {
   });
 
   it("clé allumée, aucune vague publiée : rien de public", () => {
-    expect(casPublies({ allume: true, vagues: [...VAGUES] })).toEqual([]);
+    const eteintes = VAGUES.map((v) => ({ ...v, publiee: false }));
+    expect(casPublies({ allume: true, vagues: eteintes })).toEqual([]);
   });
 
   it("une vague publiée sans contenu enrichi pour un cas empêche toute publication", () => {
@@ -206,7 +208,7 @@ describe("ce qui est public", () => {
     );
   });
 
-  it("la première vague ne peut pas encore être publiée : son contenu enrichi n'est pas livré", () => {
+  it("la vague 2 ne peut pas encore être publiée : son contenu enrichi n'est pas livré", () => {
     const publiee = VAGUES.map((v) => ({ ...v, publiee: true }));
     expect(() => casPublies({ allume: true, vagues: publiee })).toThrow(
       /sans contenu enrichi publiable/,

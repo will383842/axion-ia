@@ -46,23 +46,23 @@ export const CAS_EN_ATTENTE_SOURCE_OFFICIELLE: ReadonlyArray<string> = [
 export const DROIT_VERIFIE: ReadonlyArray<{ id: string; date: string; verification: string }> = [];
 
 /**
- * Les vagues. La première est PROPOSÉE (40 cas variés), pas activée : elle reste `publiee: false` tant que le
- * contenu enrichi de ses 40 cas n'est pas livré (règle 6). Au 22/12, un seul l'est : AA-09.
- * Contenus enrichis déjà branchés hors de cette vague : AA-14, OC-18, CV-11 (publiables) et AA-11 (retenu : son
+ * Les vagues. Les 40 cas choisis au départ (aucun cas à remarque de droit, aucun mot interdit en public, pas deux cas
+ * voisins, tous les gains) sont répartis selon la règle 6 :
+ * - `vague-1`, publiée : le seul des 40 qui a un contenu enrichi publiable au 22/12, AA-09 ;
+ * - `vague-2`, proposée : les 39 autres. À publier quand leurs fichiers seront livrés dans `enrichis/`.
+ * Contenus enrichis déjà branchés hors de ces vagues : AA-14, OC-18, CV-11 (publiables) et AA-11 (retenu : son
  * texte contient « offerts », mot interdit en public). Les mettre en ligne = les inscrire dans une vague.
- * Choix : aucun cas à remarque de droit, aucun mot interdit en public, pas deux cas voisins, tous les gains,
- * quatorze familles de secteurs, toutes les tailles, des associations et des collectivités.
  */
 export const VAGUES: ReadonlyArray<Vague> = [
+  { nom: "vague-1", publiee: true, date: "2026-12-22", cas: ["AA-09"] },
   {
-    nom: "vague-1",
+    nom: "vague-2",
     publiee: false,
     date: "2026-12-22",
     cas: [
       "IS-15",
       "MC-19",
       "OC-52",
-      "AA-09",
       "G-27",
       "OR-03",
       "PI-02",
