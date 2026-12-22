@@ -64,12 +64,13 @@ describe("CarteHub : zoom", () => {
     expect(cadre.querySelector(":scope > svg")!.getAttribute("viewBox")).not.toBe(avant);
   });
 
-  it("les libellés des points suivent le genre connu, et gardent la forme double si inconnu", () => {
+  it("les libellés des points suivent le genre connu, et disent « Collaborateur » si inconnu", () => {
     const { container } = render(<CarteHub fiches={FICHES} jsonLd={false} />);
     const noms = (s: string) =>
       container.querySelector(`[data-point="${s}"] a.dot`)!.getAttribute("aria-label")!;
     expect(noms("alice")).toContain("Collaboratrice,");
     expect(noms("bruno")).toContain("Collaborateur,");
-    expect(noms("chloe")).toContain("Collaboratrice ou collaborateur");
+    expect(noms("chloe")).toContain("Collaborateur,");
+    expect(noms("chloe")).not.toMatch(/collaboratrice/i);
   });
 });
