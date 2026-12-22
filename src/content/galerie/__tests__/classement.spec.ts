@@ -18,12 +18,17 @@ const FICHES: Array<{ slug: string; module: string }> = JSON.parse(
   readFileSync(join(RACINE, "docs/image-bank/williams/fiches.json"), "utf8"),
 );
 
+const lireLot = (dossier: string): Array<{ slug: string; module: string }> =>
+  JSON.parse(readFileSync(join(RACINE, "docs/image-bank", dossier, "fiches.json"), "utf8"));
+const FICHES_LOTS_2026_12 = [lireLot("banque-2026-12"), lireLot("banque-services-2026-12")].flat();
+
 const ENTREES = [...SEED.matchAll(/slug: "([^"]+)",\s*module: "([^"]+)"/g)].map(
   (m) => [m[1] as string, m[2] as string] as const,
 );
 const MODULE_GRAINE = new Map<string, string>([
   ...ENTREES,
   ...FICHES.map((f) => [f.slug, f.module] as const),
+  ...FICHES_LOTS_2026_12.map((f) => [f.slug, f.module] as const),
 ]);
 const EN_RETRAIT = "axion-ia-williams-jullin-portrait-salle-de-reunion";
 
@@ -35,8 +40,8 @@ const IMPLEMENTATIONS_PUBLIEES = new Set(
 );
 
 describe("classement de la banque d'images", () => {
-  it("chaque image « mise en place » publiée a exactement un thème, et il y en a 82", () => {
-    expect(IMPLEMENTATIONS_PUBLIEES.size).toBe(82);
+  it("chaque image « mise en place » publiée a exactement un thème, et il y en a 91 (82 + 9 des lots 2026-12)", () => {
+    expect(IMPLEMENTATIONS_PUBLIEES.size).toBe(91);
     expect(Object.keys(THEME_DES_IMAGES).sort()).toEqual([...IMPLEMENTATIONS_PUBLIEES].sort());
   });
 
