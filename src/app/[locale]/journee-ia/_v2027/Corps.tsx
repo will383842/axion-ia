@@ -565,6 +565,11 @@ export async function CorpsJourneeIA2027() {
         </div>
       </section>
 
+      <ImagesGalerieService
+        fiches={fichesGalerie}
+        titre={{ avant: "La Journée IA ", accent: "en images" }}
+        fond="sable"
+      />
       {/* 9. Appel final : la scène de nuit de la maquette 17 (lune et fenêtre) */}
       <section className="nuit" id="appel-final" aria-labelledby="t-final">
         <div className="in">
@@ -598,7 +603,6 @@ export async function CorpsJourneeIA2027() {
         />
         {/* eslint-enable @next/next/no-img-element */}
       </section>
-      <ImagesGalerieService fiches={fichesGalerie} />
     </CadrePage2027>
   );
 }

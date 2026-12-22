@@ -394,6 +394,10 @@ export async function CorpsCoaching2027() {
         </div>
       </Section>
 
+      <ImagesGalerieService
+        fiches={fichesGalerie}
+        titre={{ avant: "Le Coaching IA ", accent: "en images" }}
+      />
       {/* 9. Appel final : scène de nuit, liste de tâches à cocher à droite */}
       <BandeauNuit
         classe="cch-nuit"
@@ -414,7 +418,6 @@ export async function CorpsCoaching2027() {
           {APPEL_FINAL.ecrire.libelle}
         </Link>
       </BandeauNuit>
-      <ImagesGalerieService fiches={fichesGalerie} />
       <BarreAppelPouce depuis="coaching-pouce" />
     </CadrePage2027>
   );

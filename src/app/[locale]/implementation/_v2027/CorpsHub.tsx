@@ -216,9 +216,12 @@ export async function CorpsHub2027() {
         <FaqMp id="faq-mise-en-place" questions={faqHub()} />
       </Bande>
 
+      <ImagesGalerieService
+        fiches={fichesGalerie}
+        titre={{ avant: "La mise en place ", accent: "en images" }}
+      />
       <AppelFinal titre={HUB.h2Fin} depuis="mise-en-place-fin" liens={HUB.liensFin} />
       <Maj />
-      <ImagesGalerieService fiches={fichesGalerie} />
     </CadrePage2027>
   );
 }
