@@ -4,6 +4,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 
+import { appelSurErreur } from "@/features/apporteurs-reseau/appel-sur";
 import {
   envoyerQuestionnaireAction,
   renvoyerQuestionnaireAction,
@@ -45,8 +46,12 @@ export function InvitationsQuestionnaire({
 
   function executer(action: () => Promise<{ ok: boolean; erreur?: string }>, succes: string) {
     demarrer(async () => {
-      const r = await action();
-      setMessage(r.ok ? { ok: true, texte: succes } : { ok: false, texte: r.erreur ?? "Échec." });
+      const r = await appelSurErreur(action);
+      setMessage(
+        r.ok
+          ? { ok: true, texte: succes }
+          : { ok: false, texte: r.erreur ?? "La demande n'a pas abouti. Réessayez." },
+      );
       if (r.ok) router.refresh();
     });
   }

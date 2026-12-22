@@ -13,7 +13,26 @@ export async function appelSur<T extends { ok: boolean; message?: string }>(
   try {
     return await appel();
   } catch {
-    const horsLigne = typeof navigator !== "undefined" && navigator.onLine === false;
-    return { ok: false, message: horsLigne ? MESSAGE_HORS_LIGNE : MESSAGE_ERREUR_SERVEUR };
+    return { ok: false, message: messageCoupure() };
+  }
+}
+
+/** Le message exact d'un appel qui a levé : hors ligne, ou erreur du serveur. */
+export function messageCoupure(): string {
+  const horsLigne = typeof navigator !== "undefined" && navigator.onLine === false;
+  return horsLigne ? MESSAGE_HORS_LIGNE : MESSAGE_ERREUR_SERVEUR;
+}
+
+/** Issue d'un appel qui a LEVÉ : `coupure` le distingue d'un refus rendu par le serveur. */
+export type Coupure = { ok: false; erreur: string; champs?: undefined; coupure: true };
+
+/** Comme `appelSur`, pour les actions de « Collaborateurs », dont le refus porte `erreur`. */
+export async function appelSurErreur<T extends { ok: boolean }>(
+  appel: () => Promise<T>,
+): Promise<T | Coupure> {
+  try {
+    return await appel();
+  } catch {
+    return { ok: false, erreur: messageCoupure(), coupure: true };
   }
 }
