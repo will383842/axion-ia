@@ -1077,6 +1077,7 @@ async function semerFiches(db, fiches, journal = console) {
           publishedAt: new Date(),
           isFeatured: false,
           module: entree.module,
+          subModule: entree.subModule || null,
           targetCity: entree.villeSlug || null,
           requiresHumanReview: false,
           watermarkEnabled: false,
@@ -1109,7 +1110,7 @@ async function main() {
 
 /**
  * Portée du semis : « toutes » (défaut, comportement historique) ou
- * « nouvelles-seulement » (le lot Williams, en création seule : les 133 anciennes
+ * « nouvelles-seulement » (les fiches des lots — Williams et les 4 lots supplémentaires —, en création seule : les 133 anciennes
  * images ne sont ni lues en écriture, ni upsertées — leur bloc update remettrait
  * isPublished à true et réécrirait des chemins). Toute autre valeur est refusée.
  */
@@ -1238,7 +1239,7 @@ async function seed(prisma, portee = "toutes") {
 
   console.log(`\n── Récap : ${upserted} upserted, ${errors} erreurs ──`);
 
-  console.log("\n🌱 Lot « Mise en situation » (création seule)");
+  console.log("\n🌱 Lots de fiches : Williams + 4 lots supplémentaires (création seule)");
   const bilan = await semerFiches(prisma, lireToutesLesFiches());
   console.log(
     `── Lot : ${bilan.crees} créées, ${bilan.ignores} déjà présentes, ${bilan.attente} en attente, ${bilan.erreurs} erreurs ──`,

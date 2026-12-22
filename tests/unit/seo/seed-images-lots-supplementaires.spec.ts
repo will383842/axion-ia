@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- lecture brute des fiches JSON */
 // @vitest-environment node
 //
 // Les 4 lots de fiches de la galerie (banque 2026-12, transformation, architecte IA, services)
@@ -20,7 +21,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 type Lot = { dossier: string; nom: string };
-type Fiche = { slug: string };
+type Fiche = { slug: string; subModule?: string | null; fiche?: Record<string, unknown> };
 const chargerSeed = () =>
   createRequire(import.meta.url)(join(process.cwd(), "scripts", "seed-images.cjs")) as {
     LOTS_SUPPLEMENTAIRES: Lot[];
@@ -49,13 +50,17 @@ function fauxClient() {
   const images = new Map<string, { id: string }>();
   const traductions = new Set<string>();
   const appels: string[] = [];
+  const creations: Array<Record<string, unknown>> = [];
   return {
     images,
+    traductions,
     appels,
+    creations,
     imageAsset: {
       findUnique: async ({ where }: { where: { slug: string } }) => images.get(where.slug) ?? null,
       create: async ({ data }: { data: { slug: string } }) => {
         appels.push("create");
+        creations.push(data);
         images.set(data.slug, { id: `id-${data.slug}` });
         traductions.add(`id-${data.slug}`);
       },
@@ -112,6 +117,7 @@ describe("lots supplémentaires de la galerie", () => {
     const db = fauxClient();
     const un = await seed.semerFiches(db, fiches, MUET);
     expect(un.erreurs).toBe(0);
+    expect(un.attente).toBe(0);
     expect(un.crees + un.attente).toBe(fiches.length);
     expect(db.appels.filter((a) => /update|upsert/.test(a))).toEqual([]);
     const ecritures = db.appels.length;
@@ -125,11 +131,14 @@ describe("lots supplémentaires de la galerie", () => {
   it("un slug déjà en base n'est jamais modifié", async () => {
     const fiches = seed.lireToutesLesFiches();
     const db = fauxClient();
-    db.images.set(fiches[10].slug, { id: "id-existant" });
-    const b = await seed.semerFiches(db, [fiches[10]], MUET);
-    expect(b.ignores + b.crees).toBe(1);
-    expect(db.appels.filter((a) => /update|upsert/.test(a))).toEqual([]);
-    expect(db.images.get(fiches[10].slug)).toEqual({ id: "id-existant" });
+    const existante = fiches[10]!;
+    db.images.set(existante.slug, { id: "id-existant" });
+    db.traductions.add("id-existant"); // traduction FR déjà en base
+    const b = await seed.semerFiches(db, [existante], MUET);
+    expect(b.ignores).toBe(1);
+    expect(b.crees).toBe(0);
+    expect(db.appels).toEqual([]); // ni create, ni create-traduction, ni update, ni upsert
+    expect(db.images.get(existante.slug)).toEqual({ id: "id-existant" });
   });
 
   it("un lot absent est ignoré sans erreur ; un slug repris par un autre lot : le premier gagne", () => {
@@ -152,11 +161,11 @@ describe("lots supplémentaires de la galerie", () => {
       const services = lireLot("banque-services-2026-12");
       writeFileSync(
         join(copie, "fiches-services-2026-12.json"),
-        JSON.stringify([{ ...services[0], slug: williams[0].slug }, ...services]),
+        JSON.stringify([{ ...services[0]!, slug: williams[0]!.slug }, ...services]),
       );
       const slugs = s.lireToutesLesFiches().map((e) => e.slug);
       expect(slugs).toHaveLength(williams.length + services.length);
-      expect(slugs.filter((x) => x === williams[0].slug)).toHaveLength(1);
+      expect(slugs.filter((x) => x === williams[0]!.slug)).toHaveLength(1);
     } finally {
       rmSync(dossier, { recursive: true, force: true });
     }
@@ -167,9 +176,88 @@ describe("lots supplémentaires de la galerie", () => {
     for (const l of seed.LOTS_SUPPLEMENTAIRES) {
       expect(y).toContain(`${l.dossier}:${l.nom.replace(/\.json$/, "")}`);
     }
-    expect(y).toMatch(
-      /scp[\s\S]*docs\/image-bank\/\$DOSSIER\/fiches\.json[\s\S]*\/tmp\/\$NOM\.json/,
+    // La boucle (for … done) doit contenir scp ET docker cp, pour chacun des 4 noms.
+    const boucle = /for LOT in ([^;]+); do([\s\S]*?)\n\s*done/.exec(y);
+    expect(boucle, "boucle de copie des lots").not.toBeNull();
+    const [, liste, corps] = boucle!;
+    const paires = liste!.trim().split(/\s+/);
+    expect(paires).toEqual(
+      seed.LOTS_SUPPLEMENTAIRES.map((l) => `${l.dossier}:${l.nom.replace(/\.json$/, "")}`),
     );
-    expect(y).toMatch(/docker cp \/tmp\/\$NOM\.json '\$CONTAINER':\/tmp\/\$NOM\.json/);
+    expect(corps).toMatch(
+      /scp [\s\S]*docs\/image-bank\/\$DOSSIER\/fiches\.json[\s\S]*\/tmp\/\$NOM\.json/,
+    );
+    expect(corps).toMatch(/docker cp \/tmp\/\$NOM\.json '\$CONTAINER':\/tmp\/\$NOM\.json/);
+    expect(y).toContain("$NB_LOTS lot(s) de fiches copiés");
+  });
+
+  it("subModule est écrit à la création (valeur de la fiche, sinon null)", async () => {
+    const [avec, sans] = [
+      { slug: "axion-ia-x-banniere", module: "m", subModule: "sous-mod", width: 10, height: 10 },
+      { slug: "axion-ia-y-banniere", module: "m", width: 10, height: 10 },
+    ].map((e) => ({ ...e, copyright: "c", fiche: { title: "t", alt: "a" } }));
+    const db = fauxClient();
+    const b = await seed.semerFiches(db, [avec, sans], MUET);
+    expect(b.crees + b.attente).toBe(2);
+    if (b.attente === 0) {
+      expect(db.creations.map((c) => c.subModule)).toEqual(["sous-mod", null]);
+    }
+  });
+
+  it("chaque champ de chaque fiche tient dans sa colonne Prisma (@db.VarChar lus dans le schéma)", () => {
+    const schema = readFileSync(join(RACINE, "prisma/schema.prisma"), "utf8");
+    const bloc = (nom: string) =>
+      new RegExp(`model ${nom} \\{([\\s\\S]*?)\\n\\}`).exec(schema)![1]!;
+    const maxi = (modele: string, champ: string): number => {
+      const m = new RegExp(`^\\s*${champ}\\s+\\S+\\s.*@db\\.VarChar\\((\\d+)\\)`, "m").exec(
+        bloc(modele),
+      );
+      expect(m, `${modele}.${champ} VarChar`).not.toBeNull();
+      return Number(m![1]);
+    };
+    const traduction = [
+      "title",
+      "alt",
+      "caption",
+      "metaTitle",
+      "metaDescription",
+      "ogTitle",
+      "ogDescription",
+      "embedTitle",
+    ];
+    const limites = {
+      traduction: Object.fromEntries(traduction.map((c) => [c, maxi("ImageAssetTranslation", c)])),
+      slug: maxi("ImageAsset", "slug"),
+      slugTraduction: maxi("ImageAssetTranslation", "slug"),
+      keywordsPrimary: maxi("ImageAsset", "keywordsPrimary"),
+      module: maxi("ImageAsset", "module"),
+      subModule: maxi("ImageAsset", "subModule"),
+      targetCity: maxi("ImageAsset", "targetCity"),
+      copyrightHolder: maxi("ImageAsset", "copyrightHolder"),
+    };
+    const dossiers = [...Object.keys(ATTENDU), "williams"];
+    const hors: string[] = [];
+    let total = 0;
+    for (const dossier of dossiers) {
+      for (const e of lireLot(dossier) as unknown as Array<Record<string, any>>) {
+        total++;
+        const verifier = (champ: string, v: unknown, max: number) => {
+          if (typeof v === "string" && v.length > max) {
+            hors.push(`${e.slug} : ${champ} ${v.length} > ${max}`);
+          }
+        };
+        verifier("slug", e.slug, Math.min(limites.slug, limites.slugTraduction));
+        verifier("module", e.module, limites.module);
+        verifier("subModule", e.subModule, limites.subModule);
+        verifier("villeSlug", e.villeSlug, limites.targetCity);
+        verifier("copyright", e.copyright, limites.copyrightHolder);
+        verifier("keywordsPrimary", e.fiche.keywordsPrimary, limites.keywordsPrimary);
+        for (const [champ, max] of Object.entries(limites.traduction)) {
+          verifier(champ, e.fiche[champ], max);
+        }
+      }
+    }
+    expect(total).toBe(68 + 7);
+    expect(hors).toEqual([]);
   });
 });
