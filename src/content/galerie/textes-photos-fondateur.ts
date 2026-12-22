@@ -213,8 +213,7 @@ export interface TextesAffichables {
 }
 
 /** Remplace les textes d'une fiche connue de la table ; toute autre fiche passe telle quelle. */
-export function avecTextesFondateur<T extends TextesAffichables>(fiche: T | null | undefined): T {
-  if (!fiche) return fiche as T;
+export function avecTextesFondateur<T extends TextesAffichables>(fiche: T): T {
   const t = TEXTES_PHOTOS_FONDATEUR[fiche.slug];
   if (!t) return fiche;
   return {
