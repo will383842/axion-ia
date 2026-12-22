@@ -51,7 +51,7 @@ import {
 import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
 import type { ConsignesRedaction } from "./roles/consignes-editoriales";
 import type { ExemplesRecents } from "./roles/exemples-recents";
-import { critiquerArticle } from "./roles/expert-critique";
+import { critiquerArticle, type ResultatExpert } from "./roles/expert-critique";
 import { secteurPourCritique } from "./roles/secteur-critique";
 import { editerForme } from "./roles/editeur-forme";
 import {
@@ -347,6 +347,20 @@ function codeRefusEstFond(code: CodeRefus | null | undefined): boolean {
   return CODES_REFUS_FOND.has(code) || classerFondForme(code) === "fond";
 }
 
+/**
+ * C44 : l'expert abandonne pour le FOND dès que la question 3 (chiffre crédible et sourcé) est sous 3,
+ * ou qu'un conseil « faire seul » (règle de doctrine) est relevé, quel que soit le code de la question
+ * la plus faible. Les autres corrections de l'expert restent des avertissements (voulu).
+ */
+/** Note sous laquelle q3 abandonne (= NOTE_MIN_REFUS de l'expert ; recopiée : le rôle est mocké dans les tests). */
+const NOTE_Q3_MIN_ABANDON = 3;
+function abandonFondExpert(critique: ResultatExpert): CodeRefus | null {
+  if (critique.verdict === "illisible" || critique.verdict === "ok") return null;
+  if (critique.corrections.some((c) => c.probleme === "conseil_faire_seul")) return "doctrine";
+  if (critique.notes.q3 < NOTE_Q3_MIN_ABANDON) return "fait_non_source";
+  return null;
+}
+
 function sectionDePorte(section: string): Correction["section"] {
   const s = section.trim();
   if (/^\d+$/.test(s)) return Number(s);
@@ -451,7 +465,6 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   let demandeur: LigneRefusChaine["role"] = "redacteur";
   let etat: EtatContenu = "besoin";
   /** SEO : une seule tentative de correction ; chaque constat n'est journalisé qu'une fois. */
-  let seoReecritureTentee = false;
   let seoJournalises = new Set<string>();
   /**
    * Passe SEO SEULE (aucune autre correction en attente) : copie de l'article d'avant la passe et
@@ -760,7 +773,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             `plafond de coût (${PLAFOND_COUT_ARTICLE_USD} $) : réécriture sautée, à relire : ${aCorriger.map((c) => c.probleme).join(", ")}`,
           );
           aCorriger = [];
-          auPorte = true;
+          // C44 : jamais `auPorte` quand la demande vient du rédacteur (texte réécrit, critique et
+          // vérificateur à passer) ; l'expert saute sa critique une fois, comme à la branche de tri.
+          if (demandeur === "expert") sautCritique = true;
+          else if (demandeur !== "redacteur") auPorte = true;
           continue;
         }
         exigerReecriture(aCorriger);
@@ -856,6 +872,15 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
               "critique",
               `avertissement : critique illisible, article gardé (${critique.raison})`,
             );
+          } else if (
+            abandonFondExpert(critique) !== null &&
+            !(critique.verdict === "abandonner" && codeRefusEstFond(critique.codeRefus))
+          ) {
+            throw new Abandon(
+              abandonFondExpert(critique) ?? "autre",
+              "Expert : chiffre non crédible ou conseil de faire seul (FOND)",
+              "expert",
+            );
           } else if (critique.verdict === "abandonner" && !codeRefusEstFond(critique.codeRefus)) {
             // C44 : l'expert n'abandonne que pour le FOND ; un motif de forme devient un avertissement.
             await journal(
@@ -932,6 +957,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             "edite",
             `avertissement : édition illisible, article gardé (${edition.raison})`,
           );
+          // C44 : la marque est normalisée aussi sur l'article gardé (« Axion IA » → « Axion-IA.com »).
+          article = articleMarqueNormalisee(article);
+          articleCourant = article;
         } else {
           article = articleMarqueNormalisee(edition.article);
           articleCourant = article;
@@ -972,7 +1000,6 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         }
         if (renvoi.length > 0 || seoPossible) {
           if (seoPossible) {
-            seoReecritureTentee = true;
             if (renvoi.length === 0) {
               seoRepli = { article, constats: seo.filter((c) => c.niveau === "corriger") };
               seoPasseEnCours = true;
@@ -1586,7 +1613,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
             `plafond de coût (${PLAFOND_COUT_ARTICLE_USD} $) : réécriture sautée, à relire : ${aCorriger.map((c) => c.probleme).join(", ")}`,
           );
           aCorriger = [];
-          auPorte = true;
+          // C44 : jamais `auPorte` quand la demande vient du rédacteur ; l'expert saute sa critique une fois.
+          apresAbsenceDeCorrection();
           continue;
         }
         exigerReecriture(aCorriger);
@@ -1646,6 +1674,15 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
             await journal(
               "critique",
               `avertissement : critique illisible, article gardé (${critique.raison})`,
+            );
+          } else if (
+            abandonFondExpert(critique) !== null &&
+            !(critique.verdict === "abandonner" && codeRefusEstFond(critique.codeRefus))
+          ) {
+            throw new Abandon(
+              abandonFondExpert(critique) ?? "autre",
+              "Expert : chiffre non crédible ou conseil de faire seul (FOND)",
+              "expert",
             );
           } else if (critique.verdict === "abandonner" && !codeRefusEstFond(critique.codeRefus)) {
             await journal(

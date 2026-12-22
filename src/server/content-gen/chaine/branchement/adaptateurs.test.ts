@@ -420,3 +420,15 @@ describe("contextePlanDepuisSujet : situations du catalogue (CONTENU_SITUATIONS_
     expect(contextePlanDepuisSujet(sujet())).not.toHaveProperty("situations");
   });
 });
+
+describe("sortieDepuisContenu : relecture obligatoire (C44)", () => {
+  const s = sujet();
+  it("transmet le marqueur quand un défaut de fond n'a pas été corrigé", () => {
+    const r = sortieDepuisContenu(contenu({ relectureObligatoire: true }), s);
+    expect(r.chaine.relectureObligatoire).toBe(true);
+  });
+  it("ne pose rien sinon", () => {
+    const r = sortieDepuisContenu(contenu({ relectureObligatoire: false }), s);
+    expect(r.chaine).not.toHaveProperty("relectureObligatoire");
+  });
+});

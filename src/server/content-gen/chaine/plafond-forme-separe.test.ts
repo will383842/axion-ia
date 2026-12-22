@@ -22,6 +22,7 @@ import { verifierFaits } from "./roles/verificateur-faits";
 import { editerForme } from "./roles/editeur-forme";
 import type { ResultatAppelPorte, ResultatCritere, SortiePorte } from "./contrat-porte";
 import { CRITERES_BLOQUANTS } from "./codes-refus";
+import type { CompteurCout } from "./roles/commun";
 
 const article = {
   directAnswer: "Réponse sur kw.",
@@ -218,5 +219,113 @@ describe("C44 : la forme ne coûte aucune réécriture ; le fond en a une seule"
       relectureObligatoire: false,
       correctionsARelire: [expect.objectContaining({ probleme: expect.stringContaining("B10") })],
     });
+  });
+});
+
+describe("C44 : plafond de coût et FOND non corrigé", () => {
+  const gravePrix = {
+    section: 0,
+    probleme: "chiffre_hors_dossier",
+    attendu: "Retirer ce chiffre",
+  };
+
+  it("correction grave du vérificateur au plafond : relecture obligatoire, jamais publiable seul", async () => {
+    vi.mocked(verifierFaits).mockImplementationOnce((async (
+      _e: unknown,
+      _a: unknown,
+      c: CompteurCout,
+    ) => {
+      c.ajouterExterne(1.6);
+      return {
+        verdict: "a_corriger",
+        tableau: [],
+        corrections: [gravePrix],
+        liensMorts: [],
+        codeRefus: "fait_non_source",
+      };
+    }) as never);
+    const { p, deposes } = ports(async () => porteOk);
+    const r = await lancerContenu(besoin, p);
+    expect(r.issue).toBe("a_relire");
+    expect(reecrireSections).not.toHaveBeenCalled();
+    expect(deposes[0]).toMatchObject({
+      relectureObligatoire: true,
+      correctionsARelire: [expect.objectContaining({ probleme: "chiffre_hors_dossier" })],
+    });
+  });
+
+  it("demande du rédacteur au plafond : la critique et le vérificateur passent encore (jamais auPorte)", async () => {
+    vi.mocked(redigerArticle).mockImplementation((async (
+      _e: unknown,
+      _a: unknown,
+      c: CompteurCout,
+    ) => {
+      c.ajouterExterne(1.6);
+      return {
+        verdict: "redige",
+        article,
+        problemes: [{ section: 0, probleme: "lien_non_autorise", attendu: "Retirer le lien" }],
+      };
+    }) as never);
+    const { p, deposes } = ports(async () => porteOk);
+    const r = await lancerContenu(besoin, p);
+    expect(r.issue).toBe("a_relire");
+    expect(deposes[0]).toMatchObject({ relectureObligatoire: true });
+    expect(critiquerArticle).toHaveBeenCalled();
+    expect(verifierFaits).toHaveBeenCalled();
+  });
+});
+
+describe("C44 : expert, abandon fond sur q3 faible ou conseil faire seul", () => {
+  it("q3 < 3 : abandon, même quand la question la plus faible est de forme (code generique)", async () => {
+    vi.mocked(critiquerArticle).mockResolvedValue({
+      verdict: "reecrire",
+      notes: { q1: 1, q3: 1 },
+      corrections: [{ section: "global", probleme: "note insuffisante", attendu: "x" }],
+      codeRefus: "generique",
+    } as never);
+    const { p } = ports(async () => porteOk);
+    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "abandonne" });
+  });
+
+  it("conseil_faire_seul : abandon (doctrine)", async () => {
+    vi.mocked(critiquerArticle).mockResolvedValue({
+      verdict: "reecrire",
+      notes: { q3: 4 },
+      corrections: [{ section: 0, probleme: "conseil_faire_seul", attendu: "x" }],
+      codeRefus: "generique",
+    } as never);
+    const { p } = ports(async () => porteOk);
+    expect(await lancerContenu(besoin, p)).toMatchObject({
+      issue: "abandonne",
+      code: "doctrine",
+    });
+  });
+
+  it("autre correction de l'expert : avertissement, pas d'abandon", async () => {
+    vi.mocked(critiquerArticle).mockResolvedValue({
+      verdict: "reecrire",
+      notes: { q3: 4 },
+      corrections: [{ section: "global", probleme: "style", attendu: "x" }],
+      codeRefus: "generique",
+    } as never);
+    const { p } = ports(async () => porteOk);
+    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "a_relire" });
+  });
+});
+
+describe("C44 : éditeur illisible, la marque est normalisée sur l'article gardé", () => {
+  it("« Axion IA » devient « Axion-IA.com »", async () => {
+    const fautif = { ...article, directAnswer: "Axion IA répond à kw." };
+    vi.mocked(redigerArticle).mockResolvedValue({
+      verdict: "redige",
+      article: fautif,
+      problemes: [],
+    } as never);
+    vi.mocked(editerForme).mockResolvedValue({ verdict: "illisible", raison: "x" } as never);
+    const { p, deposes } = ports(async () => porteOk);
+    await lancerContenu(besoin, p);
+    expect(JSON.stringify(deposes[0])).toContain("Axion-IA.com répond");
+    expect(JSON.stringify(deposes[0])).not.toContain("Axion IA répond");
   });
 });

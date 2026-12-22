@@ -39,7 +39,8 @@ export const PLAFOND_COUT_USD = 1.5;
 
 /**
  * C44 : critères bloquants dont l'échec est du FOND (doctrine et marque, faits, prix, sources
- * réglementaires, texte caché). Tout autre critère est de FORME : avertissement, jamais un refus.
+ * réglementaires, texte caché, auteur et dates honnêtes (B14), apport original = matière (B07)).
+ * Tout autre critère est de FORME : avertissement, jamais un refus.
  */
 export const CRITERES_FOND: ReadonlyArray<CritereBloquant> = [
   "B01",
@@ -47,7 +48,24 @@ export const CRITERES_FOND: ReadonlyArray<CritereBloquant> = [
   "B03",
   "B04",
   "B06",
+  "B07",
+  "B14",
   "B15",
+];
+/**
+ * Liste FERMÉE des critères de FORME. Un test refuse tout critère « dur » du registre absent de
+ * `CRITERES_FOND` ET de cette liste : un nouveau critère « dur » doit être classé à la main.
+ * B09 et B12 (« dur ») ne sont pas encore branchés : à passer en FOND le jour où ils le seront.
+ */
+export const CRITERES_FORME: ReadonlyArray<CritereBloquant> = [
+  "B05",
+  "B08",
+  "B09",
+  "B10",
+  "B11",
+  "B12",
+  "B13",
+  "B16",
 ];
 export const estCritereFond = (id: CritereBloquant): boolean => CRITERES_FOND.includes(id);
 

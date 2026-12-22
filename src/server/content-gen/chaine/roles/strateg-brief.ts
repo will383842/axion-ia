@@ -727,9 +727,16 @@ function texteCompletDe(s: Sortie): string {
 
 export async function strategeBrief(
   e: EntreeStrateg,
-  appel: AppelModele,
+  appelBrut: AppelModele,
   compteur: CompteurCout,
 ): Promise<ResultatStrateg> {
+  // C44 : appels payants comptés. Règle : UNE redemande de qualité (angle OU brief) au total, la
+  // correction JSON de la 1re lecture comptant pour la redemande de brief.
+  let nbAppels = 0;
+  const appel: AppelModele = (requete) => {
+    nbAppels += 1;
+    return appelBrut(requete);
+  };
   // Filtres sans appel : les moins chers.
   const noteSuffisante =
     !!e.noteTerrain && e.noteTerrain.trim().length >= NOTE_TERRAIN_MIN_CARACTERES;
@@ -769,6 +776,7 @@ export async function strategeBrief(
     maxRecherches: 5,
     maxLectures: 5,
   });
+  const appelsAvantLecture = nbAppels;
   // Trace propre à cet appel, passée par fermeture aux schémas (aucun état global).
   const traceFaqIgnorees: string[] = [];
   const traceMetier: string[] = [];
@@ -900,8 +908,11 @@ export async function strategeBrief(
   const premier = valider(e, s, intention, reponse.sources ?? []);
   // Brief incomplet ou refusé par le schéma : UNE seule redemande au stratège, avec la liste des
   // problèmes, sous les plafonds de coût (un plafond atteint ou une erreur d'appel garde le refus).
+  // La réparation JSON de la 1re lecture (appel de plus) compte : pas de redemande de brief ensuite.
+  const reparationJsonFaite = nbAppels > appelsAvantLecture;
   if (
     !relanceFaite &&
+    !reparationJsonFaite &&
     premier.verdict === "brief_invalide" &&
     premier.problemes.some(
       (p) => p === "champs_manquants" || p === "brief_schema" || p === "h2_nombre",

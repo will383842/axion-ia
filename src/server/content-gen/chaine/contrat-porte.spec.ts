@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { CRITERES_BLOQUANTS, estCodeRefus } from "./codes-refus";
+import { CLASSES_PAR_ID } from "../porte-qualite/registre";
 import {
   AVERTISSEMENTS,
   CLASSE_CRITERE,
+  CRITERES_FOND,
+  CRITERES_FORME,
   MAX_REECRITURES,
   PLAFOND_COUT_USD,
   SEUIL_BLOQUE,
@@ -701,5 +704,26 @@ describe("publicationAutorisee (échec fermé)", () => {
     expect(publicationAutorisee({ etat: "ok", sortie: sortie("publiable", [], Number.NaN) })).toBe(
       false,
     );
+  });
+});
+
+describe("C44 : classement FOND / FORME des critères", () => {
+  it("tout critère « dur » du registre est classé : FOND ou liste fermée FORME", () => {
+    const classes = Object.entries(CLASSES_PAR_ID);
+    const durs = classes.filter(([, c]) => c === "dur").map(([id]) => id);
+    const classes_ = new Set<string>([...CRITERES_FOND, ...CRITERES_FORME]);
+    const manquants = durs.filter((id) => !classes_.has(id));
+    expect(manquants).toEqual([]);
+  });
+
+  it("aucun critère n'est à la fois FOND et FORME", () => {
+    const fond = new Set<string>(CRITERES_FOND);
+    expect(CRITERES_FORME.filter((id) => fond.has(id))).toEqual([]);
+  });
+
+  it("B14 (auteur et dates) et B07 (apport original) sont du FOND ; B05 reste FORME", () => {
+    expect(CRITERES_FOND).toContain("B14");
+    expect(CRITERES_FOND).toContain("B07");
+    expect(CRITERES_FORME).toContain("B05");
   });
 });

@@ -61,6 +61,9 @@ import { creerAppelModeleChaine } from "./appel-modele-io";
 import { lireExemplesRecentsSecteur } from "./exemples-io";
 import { contenuPorteDepuisEntree, sortiePorteDepuisVerdict } from "./porte-adaptateur";
 
+/** C44 : note de la fiche de relecture quand un défaut de FOND n'a pas pu être réécrit. */
+export const NOTE_RELECTURE_OBLIGATOIRE = "[C44] fond non corrigé, relecture humaine";
+
 const SITE_DEFAUT = "https://axion-ia.com";
 const DELAI_LIEN_MS = 5000;
 const REDIRECTIONS_MAX = 3;
@@ -615,11 +618,20 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
     journaliser: (e) => journaliser(jobId, e),
     // Sur la voie API, le worker continue avec la sortie et pose lui-même `needs_review` et la
     // fiche de relecture : ce port ne confirme que le brief (idempotent), ne dépose rien.
-    deposerEnRelecture: async () => {
+    deposerEnRelecture: async (contenu) => {
       await prisma.contenuBrief.updateMany({
         where: { jobId, statut: "brouillon" },
         data: { statut: "valide" },
       });
+      // C44 : un défaut de FOND non corrigé impose la relecture humaine : la fiche est posée tout de
+      // suite, en attente, avec sa note. Le worker la retrouve ensuite (conflit d'unicité toléré).
+      if (contenu.relectureObligatoire) {
+        await prisma.reviewQueue.upsert({
+          where: { jobId },
+          create: { jobId, status: "pending", reviewNotes: NOTE_RELECTURE_OBLIGATOIRE },
+          update: { reviewNotes: NOTE_RELECTURE_OBLIGATOIRE },
+        });
+      }
     },
     relireBrief: () => relireBrief(jobId),
     relireFaits: () => relireFaits(jobId),
