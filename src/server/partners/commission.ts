@@ -21,10 +21,31 @@
  * `jours` sert à IDENTIFIER LE PALIER, et à rien d'autre. Il ne multiplie aucune commission
  * dans ce fichier, et le test frontière le vérifie.
  *
- * 🔑 AUCUN CAS NE REND ZÉRO, AUCUN CAS NE LÈVE. REQ-DM-015 est explicite : « un cas
+ * 🔑 AUCUN CAS SANS BARÈME NE REND ZÉRO, AUCUN CAS NE LÈVE. REQ-DM-015 est explicite : « un cas
  * sans barème produit le blocage "barème indéfini", jamais 0 ni une exception ». Un
  * zéro se confond avec une commission nulle légitime ; une exception fait perdre
  * l'événement. Un verdict `bloquee` remonte en console et se traite à la main.
+ * Le seul zéro possible est cette commission nulle légitime : une ligne reconnue mais offerte
+ * (prix nul), ou d'un montant si faible que l'arrondi au centime donne zéro. Elle sort
+ * `calculee` à zéro, comme dans le moteur.
+ *
+ * ── Écart avec le moteur sur une commande de plusieurs lignes ─────────────────────────────────
+ * Le moteur arrondit UNE fois, sur le HT de la commande ; ici chaque ligne est arrondie. Pour des
+ * lignes de même activité (et de même palier en formation), la somme transmise s'écarte du moteur
+ * d'au plus un demi-centime par ligne, plus un demi-centime pour la commande. Ce n'est vrai en
+ * formation que parce que `payloadDevisSigne` bloque les devis où une ligne sous son prix public
+ * côtoie une ligne au-dessus du sien ou sans prix public : le moteur y compense l'une par l'autre,
+ * un calcul ligne à ligne ne le peut pas.
+ *
+ * ── Ce que l'événement ne sait pas : contrôles à faire côté Partners AVANT l'ouverture du canal ──
+ * L'événement ne connaît pas l'apporteur ; un montant `calculee` n'est donc pas encore un dû.
+ *  - Version du contrat signé : seules les grilles CONNUES du moteur sont comparées ici. Si la
+ *    version signée est inconnue, le moteur ne calcule rien et alerte ; Partners doit faire pareil
+ *    et ne pas retenir le montant reçu.
+ *  - Même SIREN : le client du devis n'est pas l'entreprise de l'apporteur.
+ *  - Protection : la commande est couverte par une déclaration de l'apporteur encore protégée.
+ *  - Une seule commission par commande.
+ *  - Avoirs : un avoir réduit ou annule la commission de la commande.
  */
 import { createHash } from "node:crypto";
 
@@ -122,6 +143,13 @@ export function versionDeLaGrille(grille: ReadonlyArray<CommercialCommission>): 
   return createHash("sha256").update(canonique, "utf8").digest("hex").slice(0, 12);
 }
 
+/**
+ * ⚠️ À DÉCIDER AVEC PARTNERS AVANT L'OUVERTURE DU CANAL : cette empreinte ne couvre que
+ * `pricing.ts`. Les règles de calcul viennent du moteur ; si elles changent seules, le montant
+ * change et l'empreinte non. Piste : y inclure les constantes du moteur et un numéro de règle, puis
+ * republier la grille. Sans effet tant que rien n'a été émis. D'ici là, Partners suit le verdict
+ * de l'événement et ne recalcule rien depuis la grille publiée.
+ */
 export const GRILLE_VERSION = versionDeLaGrille(COMMERCIAL_COMMISSIONS);
 
 /**
@@ -166,7 +194,8 @@ function libelleFormation(jours: number): string {
   return `Formation — ${n} ${mot} (${commissionFormation(1)} € par journée)`;
 }
 
-function bloquee(commissionId: string | null): ResolutionCommission {
+/** Le verdict « à qualifier », sans montant. `commissionId` nomme l'entrée de grille si on la connaît. */
+export function bloquee(commissionId: string | null): ResolutionCommission {
   return {
     statut: "bloquee",
     commissionId,
@@ -238,10 +267,6 @@ export function resoudreCommission(e: EntreeCommission): ResolutionCommission {
   // grille publiée ne porte aucun identifiant pour elle. Jamais le taux de l'activité du devis.
   if (e.journeeIa === true) return bloquee(null);
 
-  // Abonnement, maintenance, hébergement, licence : hors de la base commissionnable du moteur.
-  const base = baseHorsLignesRecurrentes(e.montantHtCents, [e.ligne]);
-  if (base < e.montantHtCents) return bloquee(null);
-
   const id = idPourActivite(activite, e.jours);
   if (id === null) return bloquee(null);
 
@@ -251,6 +276,10 @@ export function resoudreCommission(e: EntreeCommission): ResolutionCommission {
     // blocage, pas une exception — l'événement doit partir et l'anomalie se voir.
     return bloquee(null);
   }
+
+  // Abonnement, maintenance, hébergement, licence : hors de la base commissionnable du moteur.
+  const base = baseHorsLignesRecurrentes(e.montantHtCents, [e.ligne]);
+  if (base < e.montantHtCents) return bloquee(id);
 
   const formation = activite === "formation" ? palierDuMoteur(e) : null;
   const montantCents = montantCommun((grille) =>

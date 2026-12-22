@@ -191,6 +191,8 @@ describe("REQ-DM-015 — les cinq valeurs d'ActiviteFacturation sont couvertes",
       ligne: { designation: "Maintenance mensuelle", quantite: 1, prixUnitaireHtCents: 50_000 },
     });
     expect(r.statut).toBe("bloquee");
+    // L'entrée de grille est connue : la ligne bloquée la porte, comme les autres blocages.
+    expect(r.commissionId).toBe("com-integration");
     expect(r.montantCents).toBeNull();
   });
 
@@ -231,7 +233,40 @@ describe("REQ-DM-015 — les cinq valeurs d'ActiviteFacturation sont couvertes",
     expect(r.motifBlocage).toBe("a_qualifier");
   });
 
-  it("aucun cas ne LÈVE et aucun ne rend 0 : les cinq activités rendent un verdict", () => {
+  it("une ligne offerte (prix nul) sort calculée à zéro, comme le moteur ; jamais une exception", () => {
+    const r = resoudreCommission({ activite: "audit", jours: null, montantHtCents: 0 });
+    const moteur = calculerCommissionSelonGrille({
+      grille: "v3",
+      activite: "audit",
+      factureHtCents: 0,
+    });
+    expect(r.statut).toBe("calculee");
+    expect(r.montantCents).toBe(0);
+    expect(moteur).toMatchObject({ statut: "calculee", montantCents: 0 });
+  });
+
+  it("une quantité de sessions FRACTIONNAIRE : le moteur ne sait pas la compter → bloquée", () => {
+    const p = PALIERS_FORMATION.find((x) => x.id.endsWith("-1j"))!;
+    const ligne = (sessions: number) =>
+      resoudreCommission({
+        activite: "formation",
+        jours: sessions,
+        sessions,
+        montantHtCents: p.prixCents * sessions,
+        prixReferenceHtCents: p.prixCents * sessions,
+      });
+    for (const sessions of [0.5, 1.5, 2.5]) {
+      expect(ligne(sessions), `${sessions} session(s)`).toMatchObject({
+        statut: "bloquee",
+        motifBlocage: "a_qualifier",
+        montantCents: null,
+      });
+    }
+    // Contre-témoin : la même ligne, en sessions entières, est calculée.
+    expect(ligne(2).statut).toBe("calculee");
+  });
+
+  it("aucun cas ne LÈVE, et une ligne facturée ne rend pas 0 : les cinq activités rendent un verdict", () => {
     for (const activite of [
       "formation",
       "un_a_un",

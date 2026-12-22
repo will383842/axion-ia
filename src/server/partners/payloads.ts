@@ -41,6 +41,7 @@ import type {
   Submission,
 } from "../../../prisma/generated/client";
 import {
+  bloquee,
   resoudreCommission,
   type ActiviteFacturation,
   type ResolutionCommission,
@@ -504,6 +505,25 @@ export function payloadDevisEmis({
   });
 }
 
+/**
+ * Formation : le moteur calcule la remise sur le HT de la COMMANDE, ici elle l'est ligne à ligne.
+ * Les deux s'accordent (à l'arrondi près, cf. l'en-tête de `commission.ts`) sauf quand une ligne
+ * est sous son prix public et qu'une autre, de montant non nul, est au-dessus du sien ou n'en a
+ * pas : le moteur compense l'une par l'autre, la somme des lignes serait trop basse. Aucun
+ * montant n'est alors annoncé, toutes les lignes partent « à qualifier ».
+ */
+function remiseCompenseeParUneAutreLigne(lignes: ReadonlyArray<LigneDevisEvenement>): boolean {
+  const sousLePrixPublic = lignes.some(
+    (l) => l.prixReferenceHtCents !== null && l.montantHtCents < l.prixReferenceHtCents,
+  );
+  const auDessusOuSansPrixPublic = lignes.some(
+    (l) =>
+      l.montantHtCents !== 0 &&
+      (l.prixReferenceHtCents === null || l.montantHtCents > l.prixReferenceHtCents),
+  );
+  return sousLePrixPublic && auDessusOuSansPrixPublic;
+}
+
 export function payloadDevisSigne({
   devis,
   client,
@@ -536,6 +556,11 @@ export function payloadDevisSigne({
   }
 
   const activite = devis.activite as ActiviteFacturation | null;
+  const lignes = devis.lignes.map((brute, i) =>
+    ligneDevis(brute, i, activite, devis.journeeIa, prixPublics, dureesOffres),
+  );
+  // Une ligne ne peut pas remplir les deux conditions à la fois : il en faut bien deux.
+  const aQualifier = activite === "formation" && remiseCompenseeParUneAutreLigne(lignes);
 
   return verifieLaFrontiere("devis.signe", {
     devisId: devis.id,
@@ -544,9 +569,9 @@ export function payloadDevisSigne({
     activite,
     montantTotalHtCents: devis.montantTotalHtCents,
     signeLe,
-    lignes: devis.lignes.map((brute, i) =>
-      ligneDevis(brute, i, activite, devis.journeeIa, prixPublics, dureesOffres),
-    ),
+    lignes: aQualifier
+      ? lignes.map((l) => ({ ...l, commission: bloquee(l.commissionId) }))
+      : lignes,
   });
 }
 
