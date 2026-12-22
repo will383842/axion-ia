@@ -100,8 +100,11 @@ describe("CarteFranceUnique : propriétés génériques", () => {
     expect(html).toContain("<dt");
     expect(html).toContain('aria-label="Légende de la carte"');
     expect(html).toContain('aria-label="Outre-mer"');
-    expect(html).toContain("max-w-[22rem]");
-    expect(html).not.toContain("rounded-3xl");
+    expect(html).toContain('data-taille="petite"');
+    expect(html).toContain('data-fond="transparent"');
+    // Dès qu'elle porte du texte, la carte prend le format de référence (panneau large).
+    expect(html).toContain("cfu-large");
+    expect(nu).toContain("cfu-simple");
   });
 
   it("décoratif : aria-hidden, aucun équivalent texte ajouté", () => {

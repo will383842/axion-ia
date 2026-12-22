@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { FormePoint } from "@/lib/equipe";
-import type { PointZoom } from "./zoom-logique";
+import type { EtiquetteVille, PointZoom } from "./zoom-logique";
 
 /** Un repère de la carte, dans le repère du tracé (`projeter()` de `src/lib/equipe/geo.ts` : 1000 × 962). */
 export interface RepereCarte {
@@ -85,7 +85,10 @@ export interface PropsCarteGenerique {
   compteurs?: ReadonlyArray<CompteurCarte>;
   outreMer?: ReadonlyArray<EncartOutreMer>;
   listes?: ReadonlyArray<ListeCarte>;
-  /** Largeur du dessin : petite 22 rem, moyenne 35 rem, grande 40 rem (défaut). */
+  /**
+   * Largeur du dessin SEUL (carte sans compteur, légende ni liste) : petite 22 rem, moyenne 35 rem, grande 40 rem
+   * (défaut). Dès que la carte porte du texte, elle prend le format de référence (panneau large) et l'ignore.
+   */
   taille?: "petite" | "moyenne" | "grande";
   /** `panneau` (défaut) : le composant porte son fond sombre ; `transparent` : posé sur une section déjà sombre. */
   fond?: "panneau" | "transparent";
@@ -95,9 +98,13 @@ export interface PropsCarteGenerique {
   couche?: ReactNode;
   /** Feuille à rendre avec la carte (dédoublonnée par `href` quand deux cartes sont sur la page). */
   feuille?: { href: string; css: string };
-  /** Points zoomables (position du tracé + lieu) : active le zoom et le regroupement, chargés à la demande. */
+  /** Personnes zoomables (position de leur ville + lieu) : regroupées en couronnes et pastilles quand on zoome. */
   zoom?: ReadonlyArray<PointZoom>;
-  /** Contenu libre dans la colonne de droite (un lien, par exemple). */
+  /** Noms de villes montrés en zoomant (siège, grandes villes, villes d'un repère). */
+  etiquettes?: ReadonlyArray<EtiquetteVille>;
+  /** Intitulé du volet des listes (ex. « Voir les 13 régions et les 8 personnes »). */
+  resumeListes?: string;
+  /** Contenu libre dans la colonne de texte, sous la légende (un lien, par exemple). */
   enPlus?: ReactNode;
   attributs?: Record<string, string>;
 }

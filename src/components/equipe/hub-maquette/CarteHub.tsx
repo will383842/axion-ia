@@ -8,9 +8,12 @@
  * des liens avec leur nom de ville.
  */
 import type { FichePublique, VilleConnue } from "@/lib/equipe";
-import { FondFranceSombre } from "@/components/carte-france/CarteFranceUnique";
+import {
+  FeuilleCarteReference,
+  FondFranceSombre,
+} from "@/components/carte-france/CarteFranceUnique";
 import { ChargeurZoom } from "@/components/carte-france/ChargeurZoom";
-import type { PointZoom } from "@/components/carte-france/zoom-logique";
+import { etiquettesDeReference, pointsZoomDe } from "@/components/carte-france/usages";
 import { preparerCarte, type Amas, type DonneesCarte } from "../carte-donnees";
 import {
   COLLECTIVITES_OUTRE_MER,
@@ -168,18 +171,8 @@ function CarteTracee({
   const initial =
     filtreInitial !== "tous" && rolesPresents.includes(filtreInitial) ? filtreInitial : "tous";
   const rangDe = new Map(d.amas.flatMap((a) => a.personnes).map((f, i) => [f.slug, i] as const));
-  // Points zoomables : la métropole, à la position de leur ville (même forme que la carte des pages vitrines).
-  const pointsZoom: PointZoom[] = d.amas
-    .filter((a) => a.outreMer === null)
-    .flatMap((a) =>
-      a.personnes.map((f) => ({
-        id: f.slug,
-        x: a.centre.x,
-        y: a.centre.y,
-        lieu: a.libelle,
-        ancre: a.ancre,
-      })),
-    );
+  // Personnes zoomables : même calcul que la carte des pages vitrines (chacune à la position de sa ville).
+  const pointsZoom = pointsZoomDe(d);
   const nbNouveaux = d.amas.flatMap((a) => a.personnes).filter((f) => f.nouvelArrivant).length;
 
   return (
@@ -218,18 +211,24 @@ function CarteTracee({
       <div className="cg">
         <div className="cw">
           <div className="cmap">
-            <div className="carte" data-cadre-carte="">
-              <FondFranceSombre className="fr" />
-              <PointsMetropole
-                donnees={d}
-                idCarte={idListe}
-                hrefFiche={hrefFiche}
-                miniFiches={miniFiches}
-                rangDe={rangDe}
-                siege={avecSiege}
-                fichesSiege={fichesSiege}
-              />
-              {pointsZoom.length > 0 ? <ChargeurZoom points={pointsZoom} /> : null}
+            {/* La zone de zoom (le cadre arrondi) et, dedans, le calque que le zoom déplace : tracé + points. */}
+            <div className="carte" data-zone-carte="">
+              <FeuilleCarteReference />
+              <div data-cadre-carte="" style={{ position: "absolute", inset: 0 }}>
+                <FondFranceSombre className="fr" />
+                <PointsMetropole
+                  donnees={d}
+                  idCarte={idListe}
+                  hrefFiche={hrefFiche}
+                  miniFiches={miniFiches}
+                  rangDe={rangDe}
+                  siege={avecSiege}
+                  fichesSiege={fichesSiege}
+                />
+              </div>
+              {pointsZoom.length > 0 ? (
+                <ChargeurZoom points={pointsZoom} etiquettes={etiquettesDeReference()} />
+              ) : null}
             </div>
             {afficherOutreMer ? (
               <EncartsOutreMer

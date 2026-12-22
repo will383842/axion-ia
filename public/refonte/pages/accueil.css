@@ -332,7 +332,6 @@
 .p27 .qui h3{margin-top:var(--s-4);font-size:1.5rem}
 .p27 .cit{font-size:1.375rem;margin-inline:auto;text-align:center}}
 .p27 .sable{background:var(--color-sand)}
-.p27 .fr-grid{display:grid;grid-template-columns:minmax(0,620px) 1fr;gap:var(--s-8);align-items:center}
 .p27 .regs-d{margin-top:var(--s-5)}
 .p27 .regs-d summary{list-style:none;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:10px;font:700 0.9375rem/1 var(--font-sans)}
 .p27 .regs-d summary::-webkit-details-marker{display:none}
@@ -344,7 +343,6 @@
 .p27 .regs a:hover{color:var(--color-terracotta)}
 .p27 .sable .lien-fl{margin-top:var(--s-4)}
 @media(prefers-reduced-motion:no-preference){@keyframes a27-pulse-nv{0%{transform:scale(1);opacity:1}100%{transform:scale(2.2);opacity:0}}}
-@media(max-width:999px){.p27 .fr-grid{grid-template-columns:1fr;gap:var(--s-6)}}
 .p27 .ex-i{margin-left:8px;font:700 0.875rem/1 var(--font-sans);color:var(--color-terracotta);border:1px solid var(--color-terracotta);border-radius:999px;padding:4px 10px}
 .p27 .faq{position:relative}
 .p27 .b12-g{display:grid;gap:var(--s-6)}
@@ -398,7 +396,6 @@
 .p27 details.plie::details-content{content-visibility:visible;display:block}}
 .p27 #gains{padding-bottom:0}
 .p27 #gains .bloc-prix{margin-bottom:var(--sec-v)}
-@media(min-width:1000px){.p27 .fr-tx{min-height:480px}}
 .p27 .pc{position:relative;display:flex;flex-direction:column;background:var(--color-paper);border:1px solid var(--color-sand-deep);border-radius:24px;overflow:hidden;box-shadow:var(--ombre-1);transition:transform .2s var(--ease),box-shadow .2s var(--ease);min-width:0}
 .p27 .pc:hover{transform:translateY(-4px);box-shadow:var(--ombre-2)}
 .p27 .pc:focus-within{outline:3px solid var(--color-terracotta);outline-offset:3px}
@@ -546,7 +543,6 @@
 .p27{font-size:1rem;line-height:1.5;overflow-x:clip}
 .p27 *,.p27 *::before,.p27 *::after{box-sizing:border-box}
 .p27 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.p27 .fr-grid.sans-carte{grid-template-columns:1fr}
 .p27 .carte-w{position:relative}
 .p27 .carte-w .text-sm,.p27 .carte-w [class*="text-[15px]"]{font-size:1rem}
 .p27 .b12-l nav{margin-top:var(--s-5)}
@@ -585,23 +581,15 @@
 .p27 .bv-l{display:grid;gap:12px;margin-top:var(--s-5);padding:0;list-style:none}
 .p27 .bv-l li{background:color-mix(in srgb,var(--color-mocha-fg) 10%,transparent);border-radius:16px;padding:16px 20px;font:700 1rem/1.4 var(--font-sans)}
 @media(min-width:900px){.p27 .bv-l{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.p27 .bv-l li{padding:20px 24px}}
-/* Section « Chez vous, partout en France » : carte grande à gauche (~64 %), colonne de texte compacte à droite. .sans-carte ne change pas. */
-@media(min-width:1000px){
-.p27 .fr-grid:not(.sans-carte){grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:var(--s-6);align-items:center}
-.p27 .fr-grid:not(.sans-carte) .carte-w{width:100%;min-width:0}
-.p27 .fr-grid:not(.sans-carte) .carte-w figure{max-width:none}
-.p27 .fr-grid:not(.sans-carte) .carte-w figure .relative.mx-auto{max-width:none}
-.p27 .fr-grid:not(.sans-carte) .carte-w ul[aria-label="Régions"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%}
-.p27 .fr-grid:not(.sans-carte) .fr-tx{min-height:0;align-self:center}
-.p27 .fr-grid:not(.sans-carte) .fr-tx h2{font-size:clamp(1.5rem,2.2vw,2rem);line-height:1.2}
-.p27 .fr-grid:not(.sans-carte) .fr-tx h2 br{display:none}
-.p27 .fr-grid:not(.sans-carte) .regs-d{margin-top:var(--s-3)}
-.p27 .fr-grid:not(.sans-carte) .regs-d summary{font-size:0.875rem}
-.p27 .fr-grid:not(.sans-carte) .regs{columns:1;margin-top:var(--s-2)}
-.p27 .fr-grid:not(.sans-carte) .regs a{font-size:0.9375rem;min-height:44px}
-.p27 .fr-grid:not(.sans-carte) .lien-fl{margin-top:var(--s-3);font-size:0.9375rem}}
-/* Mobile : version allégée, sans les pastilles de régions de la carte (la liste repliée « Les régions » reste). */
-@media(max-width:999px){.p27 .fr-grid:not(.sans-carte) .carte-w ul[aria-label="Régions"]{display:none}}
+/* Section « Chez vous, partout en France » : le titre et son lien, puis LA carte de référence sur toute la largeur
+   (panneau 16/9 à l'ordinateur, voir la charte, section « Carte de France »), puis les régions repliées. */
+.p27 .fr-large{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-5)}
+.p27 .fr-tete{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s-3) var(--s-6)}
+.p27 .fr-tete .lien-fl{margin-top:0}
+.p27 .fr-large .carte-w{min-width:0}
+.p27 .fr-large .regs-d{margin-top:0}
+@media(min-width:700px){.p27 .fr-large .regs{columns:3}}
+@media(min-width:1100px){.p27 .fr-large{gap:var(--s-6)}.p27 .fr-large .regs{columns:6;column-gap:24px}}
 /* Finition (22/12). Pastille du héros : à l'ordinateur, la seconde phrase reste d'un bloc (plus de « Audit » seul en fin de ligne). */
 @media(min-width:768px){.p27 .hero .pill-j .pill-l{display:inline-block}}
 

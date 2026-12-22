@@ -6,7 +6,8 @@
  * Rendue UNE fois par page : `<style href precedence>` (React la dédoublonne si deux cartes sont sur la page).
  * Aucun JavaScript : survol et focus (`:hover`, `:focus-within`), appui tactile par bouton radio caché (`.tact-r`).
  * La petite fiche est toujours tenue DANS le cadre de la carte (calcul en `cqw` autour de `--px`, la position du
- * point en pour cent) : jamais coupée au bord, à 1440 px comme à 390 px, sans défilement horizontal.
+ * point en pour cent) : jamais coupée au bord, à 1440 px comme à 390 px, sans défilement horizontal. Carte zoomée :
+ * l'îlot donne la position réelle du point (`--fx`) et la largeur de la zone (`--fl`), le même calcul s'applique.
  */
 export const CSS_CARTE_PERSONNES = `
 .cpers{--sz:26px;--fw:214px;--pm:8px}
@@ -45,7 +46,7 @@ export const CSS_CARTE_PERSONNES = `
 .cpers .nv-pt{position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:var(--color-pep-framboise-vif);box-shadow:0 0 0 2px var(--color-pep-framboise-soft),0 0 0 4px var(--color-pep-framboise-vif);pointer-events:none}
 .cpers .siege-halo{position:absolute;inset:5px;border-radius:50%;border:2px dashed var(--color-terracotta);pointer-events:none}
 .cpers .siege-vl{font-weight:800}
-.cpers .fiche{display:none;position:absolute;z-index:30;width:var(--fw);max-width:calc(100cqw - 2 * var(--pm));background:var(--color-mocha-fg);color:var(--color-fg);border-radius:22px;padding:12px 14px 6px;box-shadow:0 28px 50px -18px color-mix(in srgb,var(--color-ink) 80%,transparent);left:clamp(var(--pm) - var(--px) * 1cqw,-1 * var(--fw) / 2,100cqw - var(--fw) - var(--pm) - var(--px) * 1cqw);text-align:left;white-space:normal}
+.cpers .fiche{display:none;position:absolute;z-index:30;width:var(--fw);max-width:calc(100cqw - 2 * var(--pm));background:var(--color-mocha-fg);color:var(--color-fg);border-radius:22px;padding:12px 14px 6px;box-shadow:0 28px 50px -18px color-mix(in srgb,var(--color-ink) 80%,transparent);left:clamp(var(--pm) - var(--fx,calc(var(--px) * 1cqw)),-1 * var(--fw) / 2,var(--fl,100cqw) - var(--fw) - var(--pm) - var(--fx,calc(var(--px) * 1cqw)));text-align:left;white-space:normal}
 .cpers .pt.dn .fiche{top:24px}
 .cpers .pt.up .fiche{bottom:24px}
 .cpers .pt:hover .fiche,.cpers .pt:focus-within .fiche,.cpers .pt:has(.tact-r:checked) .fiche{display:block}

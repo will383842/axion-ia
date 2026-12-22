@@ -21,7 +21,11 @@ import {
 } from "../../../../../tests/unit/refonte/outils/garde-valeurs";
 import { lienResolu } from "../../../../../tests/unit/refonte/outils/liens";
 
-vi.mock("@/lib/equipe/carte-source", () => ({ lireEquipeAccueil: async () => [] }));
+vi.mock("@/lib/equipe/carte-source", () => ({
+  lireEquipeAccueil: async () => [],
+  // Construction sans base : aucune fiche, la lecture le dit.
+  lireEquipeAccueilAvecEtat: async () => ({ etat: "base-absente", fiches: [] }),
+}));
 // composant serveur asynchrone (lecture des articles en base) : remplacé par un nœud synchrone pour le rendu statique
 vi.mock("@/components/home/DerniersArticlesBlog", () => ({
   DerniersArticlesBlog: () => null,
@@ -67,7 +71,13 @@ describe("accueil v2027 : valeurs interdites", () => {
   });
 
   it("le HTML rendu : aucune forme interdite", async () => {
-    expect(sansPrixRendu(trouverInterdits(texteVisible(await rendu())))).toEqual([]);
+    // Hors de cette règle : la carte de référence, composant partagé qui nomme le siège (« Siège · Grenoble »,
+    // brief qualité du 22/12 : Grenoble n'est jamais caché). La règle vise les textes écrits pour cette page.
+    const html = (await rendu()).replace(
+      /<figure[^>]*data-carte-france-unique[\s\S]*?<\/figure>/g,
+      "",
+    );
+    expect(sansPrixRendu(trouverInterdits(texteVisible(html)))).toEqual([]);
   });
 
   it("le prix, le seuil et le délai viennent des sources (rien de retapé)", async () => {
@@ -326,14 +336,24 @@ describe("accueil v2027 : feuille et images", () => {
     }
   });
 
-  it("sans fiche (build stub) : la section France garde sa grille (classe « fr-grid sans-carte »)", async () => {
+  it("sans fiche (construction sans base) : la section France montre QUAND MÊME la carte de référence, celle des régions", async () => {
     const html = await rendu();
-    expect(html).toContain("in fr-grid sans-carte");
-    expect(html).not.toContain("fr-gridsans-carte");
+    const section = html.slice(html.indexOf('id="france"'), html.indexOf('id="faq"'));
+    expect(section).toContain("data-carte-france-unique");
+    expect(section).toContain("data-carte-sans-fiche");
+    expect(section).toContain("data-zone-carte"); // la zone de zoom
+    expect((section.match(/data-repere="/g) ?? []).length).toBe(13); // une région, un repère
+    expect(section).toContain("Siège · Grenoble");
+    expect(section).not.toContain("sans-carte"); // plus jamais de section sans carte
+    expect(html).not.toContain("fr-grid");
   });
 
   it("aucun style en ligne autre que les variables de rang (--k, --col, --row)", async () => {
-    const html = await rendu();
+    // La carte de référence est un composant partagé : ses positions (pour cent du tracé) sont hors de cette règle.
+    const html = (await rendu()).replace(
+      /<figure[^>]*data-carte-france-unique[\s\S]*?<\/figure>/g,
+      "",
+    );
     for (const s of html.matchAll(/style="([^"]*)"/g)) {
       expect(s[1], s[1]).toMatch(/^(?:--(?:k|col|row):\d+;?)+$/);
     }

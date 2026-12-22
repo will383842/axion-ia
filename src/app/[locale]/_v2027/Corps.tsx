@@ -14,7 +14,7 @@ import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { DATE_MISE_A_JOUR_JOURNEE_IA } from "@/content/journee-ia-commun";
-import { lireEquipeAccueil } from "@/lib/equipe/carte-source";
+import { lireEquipeAccueilAvecEtat } from "@/lib/equipe/carte-source";
 import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 import { CHEMIN_APPEL, classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import { DerniersArticlesBlog } from "@/components/home/DerniersArticlesBlog";
@@ -102,14 +102,14 @@ export async function CorpsAccueil2027() {
   // Image du héros (LCP) : annoncée dans <head>, la bonne seulement selon la largeur (comme la maquette).
   preload(HERO_TELEPHONE, { as: "image", fetchPriority: "high", media: "(max-width:767px)" });
   preload(HERO_ORDINATEUR, { as: "image", fetchPriority: "high", media: "(min-width:768px)" });
-  // Équipe publiée, même lecture que l'ancienne page (base absente ou stub : liste vide).
-  const fiches = await lireEquipeAccueil();
+  // Équipe publiée. Base absente (image construite sans base) ou en panne : la liste est vide, la lecture n'entre
+  // pas dans le cache et la page est refaite aussitôt en ligne (`lireEquipeAccueilAvecEtat`).
+  const { fiches } = await lireEquipeAccueilAvecEtat();
   const miniFiches = await lireMiniFichesCarte();
-  // Une seule carte : `CarteFranceUnique`. Aucune fiche publiée (base absente ou vide) : pas de carte.
-  const carte =
-    fiches.length > 0 ? (
-      <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
-    ) : null;
+  // Une seule carte, TOUJOURS rendue : `CarteFranceUnique`. Sans personne à placer, elle montre les régions.
+  const carte = (
+    <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
+  );
   return (
     <CadrePage2027 cle="accueil">
       <FeuillePage2027 cle="accueil" />
@@ -1712,107 +1712,12 @@ export async function CorpsAccueil2027() {
         </div>
       </section>
       <section className="band sable" id="france" aria-labelledby="t-france">
-        <div className={carte ? "in fr-grid" : "in fr-grid sans-carte"}>
-          {carte ? <div className="carte-w">{carte}</div> : null}
-          <div className="fr-tx">
+        {/* Le titre et son lien au-dessus, la carte de référence sur toute la largeur, les régions dessous. */}
+        <div className="in fr-large">
+          <div className="fr-tete">
             <h2 className="h2" id="t-france">
               Chez vous, partout en <em className="acc">France</em>
             </h2>
-            <details className="regs-d">
-              <summary>Les régions</summary>
-              <ul className="regs" aria-label="Régions">
-                <li>
-                  <Link href="/fr/implantations/ile-de-france" prefetch={false}>
-                    Île-de-France
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/fr/implantations/auvergne-rhone-alpes" prefetch={false}>
-                    Auvergne-Rhône-Alpes
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/fr/implantations/provence-alpes-cote-d-azur" prefetch={false}>
-                    Provence-Alpes-Côte d’Azur
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/fr/implantations/occitanie" prefetch={false}>
-                    Occitanie
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/fr/implantations/nouvelle-aquitaine" prefetch={false}>
-                    Nouvelle-Aquitaine
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/fr/implantations/hauts-de-france" prefetch={false}>
-                    Hauts-de-France
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/fr/implantations/grand-est" prefetch={false}>
-                    Grand Est
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/fr/implantations/pays-de-la-loire" prefetch={false}>
-                    Pays de la Loire
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/fr/implantations/bretagne" prefetch={false}>
-                    Bretagne
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/fr/implantations/normandie" prefetch={false}>
-                    Normandie
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/fr/implantations/bourgogne-franche-comte" prefetch={false}>
-                    Bourgogne-Franche-Comté
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/fr/implantations/centre-val-de-loire" prefetch={false}>
-                    Centre-Val de Loire
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/fr/implantations/corse" prefetch={false}>
-                    Corse
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/fr/implantations/guadeloupe" prefetch={false}>
-                    Guadeloupe
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/fr/implantations/martinique" prefetch={false}>
-                    Martinique
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/fr/implantations/guyane" prefetch={false}>
-                    Guyane
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/fr/implantations/la-reunion" prefetch={false}>
-                    La Réunion
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/fr/implantations/mayotte" prefetch={false}>
-                    Mayotte
-                  </Link>
-                </li>
-              </ul>
-            </details>
             <Link className="lien-fl" href="/fr/implantations" prefetch={false}>
               Où nous intervenons{" "}
               <svg aria-hidden="true" focusable="false">
@@ -1820,6 +1725,102 @@ export async function CorpsAccueil2027() {
               </svg>
             </Link>
           </div>
+          <div className="carte-w">{carte}</div>
+          <details className="regs-d">
+            <summary>Les régions</summary>
+            <ul className="regs" aria-label="Régions">
+              <li>
+                <Link href="/fr/implantations/ile-de-france" prefetch={false}>
+                  Île-de-France
+                </Link>
+              </li>
+              <li>
+                <Link href="/fr/implantations/auvergne-rhone-alpes" prefetch={false}>
+                  Auvergne-Rhône-Alpes
+                </Link>
+              </li>
+              <li>
+                <Link href="/fr/implantations/provence-alpes-cote-d-azur" prefetch={false}>
+                  Provence-Alpes-Côte d’Azur
+                </Link>
+              </li>
+              <li>
+                <Link href="/fr/implantations/occitanie" prefetch={false}>
+                  Occitanie
+                </Link>
+              </li>
+              <li>
+                <Link href="/fr/implantations/nouvelle-aquitaine" prefetch={false}>
+                  Nouvelle-Aquitaine
+                </Link>
+              </li>
+              <li>
+                <Link href="/fr/implantations/hauts-de-france" prefetch={false}>
+                  Hauts-de-France
+                </Link>
+              </li>
+              <li>
+                <Link href="/fr/implantations/grand-est" prefetch={false}>
+                  Grand Est
+                </Link>
+              </li>
+              <li>
+                <Link href="/fr/implantations/pays-de-la-loire" prefetch={false}>
+                  Pays de la Loire
+                </Link>
+              </li>
+              <li>
+                <Link href="/fr/implantations/bretagne" prefetch={false}>
+                  Bretagne
+                </Link>
+              </li>
+              <li>
+                <Link href="/fr/implantations/normandie" prefetch={false}>
+                  Normandie
+                </Link>
+              </li>
+              <li>
+                <Link href="/fr/implantations/bourgogne-franche-comte" prefetch={false}>
+                  Bourgogne-Franche-Comté
+                </Link>
+              </li>
+              <li>
+                <Link href="/fr/implantations/centre-val-de-loire" prefetch={false}>
+                  Centre-Val de Loire
+                </Link>
+              </li>
+              <li>
+                <Link href="/fr/implantations/corse" prefetch={false}>
+                  Corse
+                </Link>
+              </li>
+              <li>
+                <Link href="/fr/implantations/guadeloupe" prefetch={false}>
+                  Guadeloupe
+                </Link>
+              </li>
+              <li>
+                <Link href="/fr/implantations/martinique" prefetch={false}>
+                  Martinique
+                </Link>
+              </li>
+              <li>
+                <Link href="/fr/implantations/guyane" prefetch={false}>
+                  Guyane
+                </Link>
+              </li>
+              <li>
+                <Link href="/fr/implantations/la-reunion" prefetch={false}>
+                  La Réunion
+                </Link>
+              </li>
+              <li>
+                <Link href="/fr/implantations/mayotte" prefetch={false}>
+                  Mayotte
+                </Link>
+              </li>
+            </ul>
+          </details>
         </div>
       </section>
       <section className="band faq" id="faq" aria-labelledby="t-faq">

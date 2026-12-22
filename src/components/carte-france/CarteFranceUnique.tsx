@@ -4,9 +4,12 @@
  * France » des fiches collaborateur ; il n'existe nulle part ailleurs : tout autre fichier de `src` qui voudrait
  * dessiner `FOND_FRANCE_PATH` passe par ce composant (garde : `__tests__/aucune-autre-carte.spec.ts`).
  *
- * - Composant SERVEUR, aucun JavaScript client, aucune feuille : les styles sont portés ici (attributs SVG et
- *   classes utilitaires), les couleurs viennent des jetons de `globals.css`. Dans une fiche, `--s` (solaire) et
- *   `--v` (vif) de la palette de la fiche priment ; ailleurs, défaut = palette « collaboratrice » (or / prune).
+ * - Composant SERVEUR. Format de référence (charte, section « Carte de France ») : un panneau sombre LARGE, la
+ *   France à droite, les compteurs, la légende et les liens à gauche dans le panneau ; la feuille est
+ *   `carte-reference-css.ts`, les couleurs viennent des jetons de `globals.css`. Dans une fiche, `--s` (solaire)
+ *   et `--v` (vif) de la palette de la fiche priment ; ailleurs, défaut = palette « collaboratrice » (or / prune).
+ * - Le zoom (îlot client `ZoomCarte`) est chargé en différé par `ChargeurZoom` : le rendu du serveur EST la vue
+ *   d'ensemble, rien ne bouge à son arrivée. Sans JavaScript, la carte et ses listes restent entières.
  * - Identifiants SVG uniques (`useId`) : deux cartes sur une même page ne se marchent pas dessus.
  * - Équivalent texte : la liste des repères (liens compris) est toujours dans le DOM (visible via `listes`,
  *   sinon réservée aux lecteurs d'écran) ; le dessin porte un `<title>` ; les compteurs sont une vraie `<dl>`.
@@ -17,6 +20,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe/geo";
 import type { FormePoint } from "@/lib/equipe";
 import { FOND_FRANCE_PATH } from "@/components/equipe/fond-france";
+import { CSS_CARTE_REFERENCE, HREF_FEUILLE_CARTE } from "./carte-reference-css";
 import { ChargeurZoom } from "./ChargeurZoom";
 import { estUsage, proprietesUsage, type PropsUsage } from "./usages";
 import type { PropsCarteGenerique, RepereCarte, LegendeCarte } from "./types";
@@ -46,6 +50,15 @@ const LARGEURS = {
   grande: "max-w-[40rem]",
 } as const;
 
+/** La feuille de la carte de référence et de son zoom : une fois par page, quel que soit le nombre de cartes. */
+export function FeuilleCarteReference() {
+  return (
+    <style href={HREF_FEUILLE_CARTE} precedence="carte-reference">
+      {CSS_CARTE_REFERENCE}
+    </style>
+  );
+}
+
 const nettoyer = (id: string): string => id.replace(/[^a-zA-Z0-9_-]/g, "");
 
 /** Position en pour cent de la carte. */
@@ -60,18 +73,32 @@ export function DessinFranceSombre({ idBase }: { idBase: string }) {
   return (
     <>
       <defs>
-        <pattern id={idMotif} width="14" height="14" patternUnits="userSpaceOnUse">
-          <circle cx="7" cy="7" r="2.2" fill={SOLAIRE} fillOpacity=".6" />
+        {/* Tuile décalée d'un demi-pas : les points tombent sur les multiples du pas, et y restent quand le zoom
+            divise le pas par deux. Le rayon suit `1 / zoom` (classe `cfu-grain`) : taille constante à l'écran. */}
+        <pattern
+          id={idMotif}
+          x="-7"
+          y="-7"
+          width="14"
+          height="14"
+          patternUnits="userSpaceOnUse"
+          data-trame=""
+        >
+          <circle className="cfu-grain" cx="7" cy="7" r="2.2" fill={SOLAIRE} fillOpacity=".6" />
         </pattern>
       </defs>
+      {/* Contour : épaisseur fixe à l'écran (`non-scaling-stroke`, puis `1 / zoom` par la classe `cfu-contour`). */}
       <path
+        className="cfu-contour"
         d={FOND_FRANCE_PATH}
         fill={FOND_SILHOUETTE}
         stroke={SOLAIRE}
-        strokeWidth="3"
+        strokeWidth="2.25"
         strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+        data-contour=""
       />
-      <path d={FOND_FRANCE_PATH} fill={`url(#${idMotif})`} />
+      <path d={FOND_FRANCE_PATH} fill={`url(#${idMotif})`} data-trame-fond="" />
     </>
   );
 }
@@ -187,19 +214,18 @@ function Repere({ r, decoratif }: { r: RepereCarte; decoratif: boolean }) {
 function Epingle({ x, y, t }: { x: number; y: number; t: number }) {
   const k = t / 36;
   return (
-    <g
-      data-ici-epingle=""
-      transform={`translate(${x - 18 * k} ${y - 33 * k}) scale(${k})`}
-      aria-hidden="true"
-    >
-      <path
-        d="M18 33C9 23 6 18 6 13.5a12 12 0 0 1 24 0C30 18 27 23 18 33Z"
-        fill={SOLAIRE}
-        stroke={IVOIRE_FOND}
-        strokeWidth="2.4"
-        strokeLinejoin="round"
-      />
-      <circle cx="18" cy="13.5" r="4.6" fill={ENCRE} />
+    // Deux groupes : celui du dehors se contre-met à l'échelle autour de la pointe (classe `cfu-epingle`).
+    <g className="cfu-epingle" aria-hidden="true">
+      <g data-ici-epingle="" transform={`translate(${x - 18 * k} ${y - 33 * k}) scale(${k})`}>
+        <path
+          d="M18 33C9 23 6 18 6 13.5a12 12 0 0 1 24 0C30 18 27 23 18 33Z"
+          fill={SOLAIRE}
+          stroke={IVOIRE_FOND}
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
+        <circle cx="18" cy="13.5" r="4.6" fill={ENCRE} />
+      </g>
     </g>
   );
 }
@@ -278,7 +304,7 @@ function MarqueLegende({ l }: { l: LegendeCarte }) {
 }
 
 const CLASSE_PUCE =
-  "inline-flex min-h-12 items-center gap-2 rounded-full px-3 py-2 text-base font-semibold no-underline";
+  "inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-1.5 text-base font-semibold no-underline";
 const PUCE_NEUTRE = `${CLASSE_PUCE} border border-[var(--color-mocha-fg-muted)] text-[var(--color-mocha-fg)]`;
 const PUCE_PRESENTE = `${CLASSE_PUCE} bg-[var(--color-terracotta-on-mocha)] text-[var(--color-ink)]`;
 const PUCE_LIBRE = `${CLASSE_PUCE} border border-dashed border-[var(--color-mocha-fg-muted)] text-[var(--color-mocha-fg)]`;
@@ -299,215 +325,228 @@ export function CarteFranceGenerique({
   couche,
   feuille,
   zoom,
+  etiquettes,
+  resumeListes,
 }: PropsCarteGenerique) {
   const id = useId();
   const avecListes = Boolean(listes && listes.some((l) => l.items.length > 0));
-  const avecColonne = Boolean(
-    (compteurs && compteurs.length > 0) || (legende && legende.length > 0) || avecListes || enPlus,
-  );
+  const avecCompteurs = Boolean(compteurs && compteurs.length > 0);
+  const avecOutreMer = Boolean(outreMer && outreMer.length > 0);
+  const avecBas = Boolean((legende && legende.length > 0) || avecOutreMer || enPlus);
+  // Format de référence (large) dès que la carte porte du texte à côté d'elle ; sinon le dessin seul.
+  const large = avecCompteurs || avecBas || avecListes;
   const sty = (x: number, y: number): CSSProperties => ({
     left: `${pct(x, LARGEUR_CARTE).toFixed(1)}%`,
     top: `${pct(y, HAUTEUR_CARTE).toFixed(1)}%`,
   });
   const decalX = ici ? pct(ici.x, LARGEUR_CARTE) : 0;
-  const panneau =
-    fond === "panneau"
-      ? "rounded-3xl bg-[var(--color-mocha)] p-6 text-[var(--color-mocha-fg)] sm:p-10"
-      : "";
+  const idListes = `listes-${nettoyer(id)}`;
+  // Le zoom : toute carte qui n'est pas un simple décor. Les points des personnes sont facultatifs.
+  const avecZoom = !decoratif && (large || Boolean(zoom && zoom.length > 0));
+  const nbLiens = (listes ?? []).reduce((n, l) => n + l.items.length, 0);
+  // « Vous êtes ici » ou le siège : en zoomant, son nom est placé avec les autres (jamais recouvert).
+  const noms =
+    ici?.etiquette && !(etiquettes ?? []).some((e) => e.genre === "siege")
+      ? [
+          ...(etiquettes ?? []),
+          { id: "ici", nom: ici.etiquette, x: ici.x, y: ici.y, genre: "siege" as const },
+        ]
+      : (etiquettes ?? []);
   return (
     <figure
-      className={`@container m-0 mx-auto w-full max-w-6xl ${panneau} ${couche ? "cpers" : ""}`}
+      className={`cfu ${large ? "cfu-large" : "cfu-simple"} ${couche ? "cpers" : ""}`.trim()}
       data-carte-france-unique=""
+      data-fond={fond}
+      data-taille={taille}
       {...attributs}
     >
+      <FeuilleCarteReference />
       {feuille ? (
         <style href={feuille.href} precedence="carte-personnes">
           {feuille.css}
         </style>
       ) : null}
-      <div
-        className={
-          avecColonne
-            ? "grid items-center gap-8 @4xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] @4xl:gap-12"
-            : ""
-        }
-      >
-        <div>
-          {/* UN seul cadre : le tracé et la couche de points (en pour cent) remplissent la MÊME boîte, au ratio du
-              repère de `projeter()`. Une règle de page qui plafonne la largeur du <svg> ne peut plus le décaler. */}
-          <div
-            className={`relative mx-auto w-full ${LARGEURS[taille]}`}
-            style={{ aspectRatio: `${LARGEUR_CARTE} / ${HAUTEUR_CARTE}` }}
-            data-cadre-carte=""
-          >
-            <svg
-              viewBox={`0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`}
-              {...(decoratif
-                ? { "aria-hidden": "true" as const, focusable: "false" as const }
-                : { role: "img", "aria-label": titre })}
-              className="absolute inset-0 block h-full w-full"
-              style={{ maxWidth: "none" }}
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <DessinFranceSombre idBase={id} />
-              {reperes.map((r) => (
-                <Repere key={r.id} r={r} decoratif={decoratif} />
-              ))}
-              {ici ? <Epingle x={ici.x} y={ici.y} t={68} /> : null}
-            </svg>
-            {couche ? <div className="couche">{couche}</div> : null}
-            {zoom && zoom.length > 0 ? (
-              <ChargeurZoom points={zoom} ancreListes={avecColonne ? `listes-${id}` : undefined} />
-            ) : null}
-            {ici?.etiquette ? (
-              <span
-                aria-hidden="true"
-                data-ici-etiquette=""
-                className="pointer-events-none absolute z-10 max-w-full rounded-full bg-[var(--s,var(--color-pep-or))] px-2.5 py-[3px] text-[0.9375rem] leading-tight font-extrabold whitespace-nowrap text-[var(--color-fg)]"
-                style={{
-                  ...sty(ici.x, ici.y),
-                  marginTop: "-80px",
-                  transform: `translate(-${decalX.toFixed(1)}%, -100%)`,
-                }}
-              >
-                {ici.etiquette}
-              </span>
-            ) : null}
-          </div>
-          {outreMer && outreMer.length > 0 ? (
-            <ul
-              className={`${couche ? "cpers-om" : ""} m-0 mx-auto mt-4 grid w-full list-none grid-cols-3 gap-2 p-0 sm:grid-cols-5 ${LARGEURS[taille]}`}
-              aria-label="Outre-mer"
-            >
-              {outreMer.map((d) => {
-                const dessin = (
-                  <>
-                    <svg
-                      viewBox="0 0 100 80"
-                      aria-hidden="true"
-                      focusable="false"
-                      className="w-full"
-                    >
-                      <path
-                        d={d.silhouette}
-                        fill={d.present ? SOLAIRE : FOND_SILHOUETTE}
-                        stroke={SOLAIRE}
-                        strokeWidth="1.5"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                    <span className="text-center text-base leading-tight font-semibold break-words">
-                      {d.nom}
-                    </span>
-                  </>
-                );
-                return (
-                  <li
-                    key={d.code}
-                    className="list-none"
-                    style={
-                      d.centres
-                        ? ({ "--pc3": d.centres.c3, "--pc5": d.centres.c5 } as CSSProperties)
-                        : undefined
-                    }
-                  >
-                    {d.href ? (
-                      <a
-                        href={d.href}
-                        className="flex min-h-12 flex-col items-center justify-start gap-1 text-[var(--color-mocha-fg)] no-underline"
-                      >
-                        {dessin}
-                      </a>
-                    ) : (
-                      <div className="flex min-h-12 flex-col items-center justify-start gap-1 text-[var(--color-mocha-fg)]">
-                        {dessin}
-                      </div>
-                    )}
-                    {d.points}
-                  </li>
-                );
-              })}
-            </ul>
-          ) : null}
-        </div>
-        {avecColonne ? (
-          <div id={`listes-${id}`}>
-            {compteurs && compteurs.length > 0 ? (
+      <div className="cfu-pan">
+        <div className="cfu-vue">
+          {avecCompteurs && compteurs ? (
+            <div className="cfu-haut">
               <dl
-                className={`m-0 grid gap-2.5 ${compteurs.length >= 3 ? "grid-cols-3" : "grid-cols-2"}`}
+                className={`cfu-compteurs m-0 grid gap-2.5 ${compteurs.length >= 3 ? "grid-cols-3" : "grid-cols-2"}`}
                 aria-label="Axion-IA.com en chiffres"
               >
                 {compteurs.map((c) => (
                   <div key={c.libelle} className="flex flex-col-reverse gap-1.5">
                     <dt className="text-base font-bold">{c.libelle}</dt>
-                    <dd className="m-0 text-[clamp(3.25rem,2rem+5vw,5.5rem)] leading-[.85] font-extrabold tracking-[-0.05em] text-[var(--color-terracotta-on-mocha)] [font-variant-numeric:lining-nums]">
+                    <dd className="m-0 leading-[.85] font-extrabold tracking-[-0.05em] text-[var(--color-terracotta-on-mocha)] [font-variant-numeric:lining-nums]">
                       {c.valeur}
                     </dd>
                   </div>
                 ))}
               </dl>
-            ) : null}
-            {legende && legende.length > 0 ? (
-              <ul
-                className="my-[22px] grid list-none gap-2.5 p-0 text-lg font-bold"
-                aria-label="Légende de la carte"
+            </div>
+          ) : null}
+          {/* La ZONE de zoom (tout le panneau au format large) et, dedans, le CALQUE : le tracé et la couche de
+              points remplissent la même boîte, au ratio du repère de `projeter()`. Le zoom déplace ce calque. */}
+          <div className="cfu-scene" data-zone-carte="">
+            <div className="cfu-calque" data-cadre-carte="">
+              <svg
+                viewBox={`0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`}
+                {...(decoratif
+                  ? { "aria-hidden": "true" as const, focusable: "false" as const }
+                  : { role: "img", "aria-label": titre })}
+                className="cfu-dessin"
+                xmlns="http://www.w3.org/2000/svg"
               >
-                {legende.map((l) => (
-                  <li key={l.libelle} className="flex items-center gap-3">
-                    <MarqueLegende l={l} />
-                    {l.libelle}
-                  </li>
+                <DessinFranceSombre idBase={id} />
+                {reperes.map((r) => (
+                  <Repere key={r.id} r={r} decoratif={decoratif} />
                 ))}
-              </ul>
+                {ici ? <Epingle x={ici.x} y={ici.y} t={68} /> : null}
+              </svg>
+              {couche ? <div className="couche">{couche}</div> : null}
+              {ici?.etiquette ? (
+                <span className="cfu-ancre" style={sty(ici.x, ici.y)} aria-hidden="true">
+                  <span
+                    data-ici-etiquette=""
+                    className="cfu-ici"
+                    style={{ transform: `translateX(-${decalX.toFixed(1)}%)` }}
+                  >
+                    {ici.etiquette}
+                  </span>
+                </span>
+              ) : null}
+            </div>
+            {avecZoom ? (
+              <ChargeurZoom
+                points={zoom ?? []}
+                etiquettes={noms}
+                ancreListes={avecListes ? idListes : undefined}
+              />
             ) : null}
-            {listes?.map((l) =>
-              l.items.length > 0 ? (
-                <ul
-                  key={l.libelle}
-                  className="m-0 mt-4 flex list-none flex-wrap gap-2 p-0"
-                  aria-label={l.libelle}
-                >
-                  {l.items.map((p) => {
-                    const classe =
-                      p.etat === "present"
-                        ? PUCE_PRESENTE
-                        : p.etat === "libre"
-                          ? PUCE_LIBRE
-                          : PUCE_NEUTRE;
-                    const contenu = (
+          </div>
+          {avecBas ? (
+            <div className="cfu-bas">
+              {legende && legende.length > 0 ? (
+                <ul className="cfu-legende" aria-label="Légende de la carte">
+                  {legende.map((l) => (
+                    <li key={l.libelle}>
+                      <MarqueLegende l={l} />
+                      {l.libelle}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {enPlus}
+              {outreMer && outreMer.length > 0 ? (
+                <ul className={`cfu-om ${couche ? "cpers-om" : ""}`.trim()} aria-label="Outre-mer">
+                  {outreMer.map((d) => {
+                    const dessin = (
                       <>
-                        {p.etat === "present" || p.etat === "libre" ? (
-                          <span aria-hidden="true">{p.etat === "present" ? "●" : "○"}</span>
-                        ) : null}
-                        {p.texte}
-                        {p.precision ? <span className="sr-only">{p.precision}</span> : null}
+                        <svg viewBox="0 0 100 80" aria-hidden="true" focusable="false">
+                          <path
+                            d={d.silhouette}
+                            fill={d.present ? SOLAIRE : FOND_SILHOUETTE}
+                            stroke={SOLAIRE}
+                            strokeWidth="1.5"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                        <span className="cfu-om-nom">{d.nom}</span>
                       </>
                     );
                     return (
                       <li
-                        key={p.id}
-                        id={p.ancre}
-                        data-region={p.id}
-                        data-etat={
-                          p.etat === "present" ? "present" : p.etat === "libre" ? "libre" : "lien"
+                        key={d.code}
+                        className="list-none"
+                        style={
+                          d.centres
+                            ? ({ "--pc3": d.centres.c3, "--pc5": d.centres.c5 } as CSSProperties)
+                            : undefined
                         }
-                        className={p.href ? "list-none" : classe}
                       >
-                        {p.href ? (
-                          <a href={p.href} className={classe}>
-                            {contenu}
+                        {d.href ? (
+                          <a
+                            href={d.href}
+                            className="flex min-h-11 flex-col items-center justify-start gap-1 text-[var(--color-mocha-fg)] no-underline"
+                          >
+                            {dessin}
                           </a>
                         ) : (
-                          contenu
+                          <div className="flex min-h-11 flex-col items-center justify-start gap-1 text-[var(--color-mocha-fg)]">
+                            {dessin}
+                          </div>
                         )}
+                        {d.points}
                       </li>
                     );
                   })}
                 </ul>
-              ) : null,
-            )}
-            {enPlus}
-          </div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+        {avecListes && listes ? (
+          // Les listes (régions, personnes) : l'équivalent en vrais liens de la carte. Repliées pour que le
+          // panneau garde son format ; tous les liens restent dans la page, ouverte ou non.
+          <details className="cfu-listes" id={idListes} data-listes-carte="">
+            <summary>{resumeListes ?? `Voir la liste (${nbLiens})`}</summary>
+            <div className="cfu-listes-in">
+              {listes.map((l) =>
+                l.items.length > 0 ? (
+                  <div key={l.libelle}>
+                    <p className="cfu-titre-liste" aria-hidden="true">
+                      {l.libelle}
+                    </p>
+                    <ul
+                      className="m-0 mt-2 flex list-none flex-wrap gap-2 p-0"
+                      aria-label={l.libelle}
+                    >
+                      {l.items.map((p) => {
+                        const classe =
+                          p.etat === "present"
+                            ? PUCE_PRESENTE
+                            : p.etat === "libre"
+                              ? PUCE_LIBRE
+                              : PUCE_NEUTRE;
+                        const contenu = (
+                          <>
+                            {p.etat === "present" || p.etat === "libre" ? (
+                              <span aria-hidden="true">{p.etat === "present" ? "●" : "○"}</span>
+                            ) : null}
+                            {p.texte}
+                            {p.precision ? <span className="sr-only">{p.precision}</span> : null}
+                          </>
+                        );
+                        return (
+                          <li
+                            key={p.id}
+                            id={p.ancre}
+                            data-region={p.id}
+                            data-etat={
+                              p.etat === "present"
+                                ? "present"
+                                : p.etat === "libre"
+                                  ? "libre"
+                                  : "lien"
+                            }
+                            className={p.href ? "list-none" : classe}
+                          >
+                            {p.href ? (
+                              <a href={p.href} className={classe}>
+                                {contenu}
+                              </a>
+                            ) : (
+                              contenu
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ) : null,
+              )}
+            </div>
+          </details>
         ) : null}
       </div>
       {!decoratif && !avecListes && reperes.length > 0 ? (
@@ -525,8 +564,9 @@ export type PropsCarteFranceUnique = PropsCarteGenerique | PropsUsage;
 
 /**
  * Point d'entrée unique. Deux façons de l'appeler : les propriétés génériques (repères, « vous êtes ici », légende,
- * compteurs, outre-mer, tailles), ou `usage="regions" | "collaborateurs"` pour les deux cartes des pages vitrines
- * (les données viennent alors de `./usages`).
+ * compteurs, outre-mer), ou `usage="regions" | "collaborateurs"` pour les cartes des pages vitrines (les données
+ * viennent alors de `./usages`). `usage="collaborateurs"` sans aucune fiche placée rend la carte des régions :
+ * une page ne montre jamais un bloc vide à la place de la carte.
  */
 export function CarteFranceUnique(props: PropsCarteFranceUnique) {
   const id = nettoyer(useId());

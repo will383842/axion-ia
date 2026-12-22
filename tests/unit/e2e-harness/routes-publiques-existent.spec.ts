@@ -127,6 +127,9 @@ const HORS_AUDIT = [
   "/ce-que-l-ia-fait",
   // Questionnaire du Baromètre 2027 : noindex, collecte temporaire.
   "/questionnaire-barometre-ia-2027",
+  // Démonstration interne de la carte de référence (fiches fictives, contrôle à l'écran de `tests/carte-reference/`) :
+  // 404 sans `CARTE_DEMO=1` dans l'environnement du serveur, donc 404 en production et dans la suite E2E.
+  "/design/carte-reference",
 ];
 
 /** Chemins des pages statiques rendues sous `[locale]` (segments dynamiques exclus). */

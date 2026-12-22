@@ -43,25 +43,32 @@ const fiche = (slug: string, departement: string, accord: "f" | "m" | "n"): Fich
 const FICHES = [fiche("alice", "38", "f"), fiche("bruno", "69", "m"), fiche("chloe", "13", "n")];
 
 describe("CarteHub : zoom", () => {
-  it("le cadre porte data-cadre-carte, le tracé et les points du serveur", () => {
+  it("la zone de zoom contient le calque : le tracé et les points du serveur", () => {
     const { container } = render(<CarteHub fiches={FICHES} jsonLd={false} />);
-    const cadre = container.querySelector<HTMLElement>("[data-cadre-carte]");
-    expect(cadre).not.toBeNull();
-    expect(cadre!.querySelector(":scope > svg")).not.toBeNull();
-    expect(cadre!.querySelectorAll(".pt[data-point]")).toHaveLength(FICHES.length);
+    const zone = container.querySelector<HTMLElement>(".carte[data-zone-carte]");
+    expect(zone).not.toBeNull();
+    const calque = zone!.querySelector<HTMLElement>(":scope > [data-cadre-carte]");
+    expect(calque).not.toBeNull();
+    expect(calque!.querySelector(":scope > svg.fr")).not.toBeNull();
+    expect(calque!.querySelectorAll(".pt[data-point]")).toHaveLength(FICHES.length);
   });
 
-  it("à la première interaction, les trois boutons apparaissent et Zoomer change le viewBox", async () => {
+  it("à la première interaction, les trois boutons apparaissent et Zoomer déplace le calque (jamais le viewBox)", async () => {
     const { container } = render(<CarteHub fiches={FICHES} jsonLd={false} />);
-    const cadre = container.querySelector<HTMLElement>("[data-cadre-carte]")!;
-    const avant = cadre.querySelector(":scope > svg")!.getAttribute("viewBox");
-    fireEvent.pointerEnter(cadre);
-    fireEvent.focusIn(cadre);
+    const zone = container.querySelector<HTMLElement>("[data-zone-carte]")!;
+    const calque = zone.querySelector<HTMLElement>("[data-cadre-carte]")!;
+    const viewBox = calque.querySelector("svg")!.getAttribute("viewBox");
+    fireEvent.pointerEnter(zone);
+    fireEvent.focusIn(zone);
     const zoomer = await screen.findByRole("button", { name: "Zoomer" });
     expect(screen.getByRole("button", { name: "Dézoomer" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Vue d'ensemble" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Recentrer" })).toBeTruthy();
     fireEvent.click(zoomer);
-    expect(cadre.querySelector(":scope > svg")!.getAttribute("viewBox")).not.toBe(avant);
+    expect(calque.style.transform).toContain("scale(2.0000)");
+    expect(zone.hasAttribute("data-zoome")).toBe(true);
+    expect(calque.querySelector("svg")!.getAttribute("viewBox")).toBe(viewBox);
+    fireEvent.click(screen.getByRole("button", { name: "Recentrer" }));
+    expect(calque.style.transform).toBe("");
   });
 
   it("les libellés des points suivent le genre connu, et gardent la forme double si inconnu", () => {

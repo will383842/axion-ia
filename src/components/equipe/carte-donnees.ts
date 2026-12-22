@@ -40,6 +40,12 @@ export interface Amas {
   lieux: Readonly<Record<string, string>>;
   /** Centre du groupe sur la carte (ou dans l'encart). */
   centre: PointCarte;
+  /**
+   * Position de la ville de chaque personne (slug → point), en métropole : la même que `centre` sauf quand des
+   * villes voisines ont été fusionnées. Le zoom de la carte s'en sert pour les séparer ; le rendu du serveur
+   * (vue d'ensemble) ne l'utilise pas.
+   */
+  positions: Readonly<Record<string, PointCarte>>;
   personnes: ReadonlyArray<FichePublique>;
   /** Positions de la couronne (relatives au centre) ; `null` au-delà de `COURONNE_MAX` : point « +N ». */
   decalages: PointCarte[] | null;
@@ -217,6 +223,7 @@ export function preparerCarte(
             : (regionDe.get(premier.dep)?.libelle ?? lieuDe(premier)),
         lieux: Object.fromEntries(g.ps.map((p) => [p.f.slug, lieuDe(p)])),
         centre,
+        positions: Object.fromEntries(g.ps.map((p) => [p.f.slug, p.pos ?? centre])),
         personnes: g.ps.map((p) => p.f),
         decalages: decalagesCouronne(
           g.ps.length,

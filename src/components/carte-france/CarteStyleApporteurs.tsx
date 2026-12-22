@@ -81,6 +81,18 @@ export function CarteStyleApporteurs({
     etat: "neutre",
   }));
   const outreMer: EncartOutreMer[] = (territoires ?? []).map((t) => ({ ...t }));
+  // Les chiffres du panneau, comptés sur les repères eux-mêmes (rien de saisi à la main).
+  const presentes = reperes.filter((r) => r.present).length;
+  const libres = reperes.length - presentes;
+  const compteurs = legende
+    ? [
+        {
+          libelle: presentes > 1 ? "régions déjà couvertes" : "région déjà couverte",
+          valeur: presentes,
+        },
+        { libelle: libres > 1 ? "régions à ouvrir" : "région à ouvrir", valeur: libres },
+      ]
+    : [];
   return (
     <CarteFranceUnique
       titre={ariaLabel}
@@ -96,6 +108,16 @@ export function CarteStyleApporteurs({
         { libelle: "Collaborateurs présents", items: gens },
       ]}
       outreMer={outreMer}
+      compteurs={compteurs}
+      etiquettes={reperes.map((r) => ({
+        id: `nom-${r.slug}`,
+        nom: pastilles.find((p) => p.slug === r.slug)?.nom ?? r.libelle,
+        x: r.x,
+        y: r.y,
+        genre: "ville" as const,
+        avecPoint: true,
+      }))}
+      resumeListes={`Voir la liste : ${liste.length} régions${gens.length > 0 ? `, ${gens.length} personne${gens.length > 1 ? "s" : ""}` : ""}`}
       taille={grande ? "grande" : "petite"}
       legende={
         legende

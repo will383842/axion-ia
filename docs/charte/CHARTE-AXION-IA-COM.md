@@ -4192,6 +4192,55 @@ Une pastille SOUS le titre (jamais au-dessus) : un mot, le libellé de la rubriq
 
 ---
 
+## 12 bis. Carte de France de référence
+
+Il existe **une seule carte de France** sur le site : le composant `CarteFranceUnique` (`src/components/carte-france/`). Accueil, pages de prestations, fiches de collaborateur, page des apporteurs d'affaires, page Équipe : toutes passent par lui. Aucune page ne dessine sa propre France (garde : `__tests__/aucune-autre-carte.spec.ts`). Le bloc B11 (§ 8 bis) en montre le dessin ; cette section en fixe le format, les tailles et les gestes.
+
+### Format : un panneau sombre, large
+
+Le format suit la largeur du **conteneur** de la carte, jamais celle de l'écran.
+
+| Conteneur                   | Panneau                                 | France                                                     | Compteurs, légende, liens                                                |
+| --------------------------- | --------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 900 px et plus (ordinateur) | ratio 16/9, largeur maximale 1280 px    | à droite, sur toute la hauteur (au moins 560 px à 1440 px) | DANS le panneau, à gauche ; un dégradé les garde lisibles quand on zoome |
+| 600 à 899 px (tablette)     | compteurs au-dessus, carte au ratio 4/3 | centrée                                                    | compteurs sur une ligne, légende sur deux colonnes sous la carte         |
+| moins de 600 px (téléphone) | pleine largeur                          | sur toute la largeur, ratio proche de 1/1                  | compteurs sur une ligne de 3 au-dessus, légende dessous, rien ne déborde |
+
+- Fond du panneau : `--color-mocha`, coins de 28 px. Silhouette : contour or de 2,25 px et trame de points or, tous deux **à taille constante à l'écran**, quel que soit le zoom.
+- Les chiffres (personnes, rôles, régions) gardent leur style : très grands, `--color-terracotta-on-mocha`, libellé dessous.
+- Les listes (régions, personnes) sont dans un volet replié sous le panneau : tous les liens restent dans la page.
+- Sans personne à placer (ou base absente au moment du rendu), la carte montre les régions, leurs préfectures et le siège. Une page n'affiche jamais un bloc vide à la place de la carte.
+- La zone de zoom est le panneau entier à l'ordinateur, la carte seule ailleurs.
+
+### Zoom : net à tous les paliers
+
+- Quatre paliers : ×1, ×2, ×4, ×8. Un changement de palier dure 250 ms, avec amorti, ancré sous le curseur ou sous les doigts. Aucune animation si `prefers-reduced-motion`.
+- Les repères, les pastilles et les noms de villes gardent leur taille à l'écran. Rien ne grossit, rien ne devient flou.
+- La vue d'ensemble est le rendu du serveur, intact. Sous ×1,05 la carte y revient exactement, par une animation ; elle ne glisse jamais sur le côté.
+- Noms de villes : le siège (« Siège · Grenoble ») est toujours nommé ; les villes qui portent un repère dès que la place existe ; les grandes villes à partir de ×2 ; à ×4 toutes les villes d'un repère. Deux noms ne se recouvrent jamais : le moins important est masqué.
+- Groupes : jusqu'à six personnes, une couronne de points autour de leur ville, avec leur nombre ; au-delà, une pastille chiffrée. Les groupes se scindent et se regroupent en fondu, avec déplacement. Un clic sur une pastille cadre ses membres avec une marge ; au zoom maximum, elle ouvre la liste de la ville.
+
+### Gestes
+
+| Geste                                  | Effet                                                                                                     |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Boutons « + », « − », « Recentrer »    | 44 px, en bas à droite, info-bulle et libellé accessible, état inactif visible ; niveau affiché (« ×2 »)  |
+| Molette seule                          | la page défile ; un voile dit 1,5 s « Ctrl + molette pour zoomer » (« ⌘ » sur Mac)                        |
+| Ctrl ou ⌘ + molette, pincement du pavé | zoom sous le curseur                                                                                      |
+| Double-clic, double-toucher            | palier suivant, sur le point visé                                                                         |
+| Glisser (souris)                       | déplace la carte zoomée, main ouverte puis fermée, inertie légère                                         |
+| Un doigt                               | fait défiler la page, toujours ; sur la carte zoomée, un voile dit « Deux doigts pour déplacer la carte » |
+| Deux doigts                            | déplacent et pincent                                                                                      |
+| Clavier                                | « + », « − », « 0 » (vue d'ensemble), flèches ; focus visible                                             |
+
+### Technique
+
+- Le zoom est un îlot chargé en différé, à l'arrivée de la carte dans l'écran : rien dans le premier chargement, aucun effet sur le LCP, aucun décalage de mise en page à son arrivée (CLS 0).
+- Sans JavaScript, la carte et ses listes sont entières.
+- Contrôle à l'écran : `tests/carte-reference/` (captures à 1440 et 390 px, mesures sur les pixels).
+
+---
+
 ## 13. Déclinaisons par support
 
 Chaque support a sa mini-grille. Ce qui est marqué **[À VALIDER]** est une proposition tirée de la maquette du hub, faute de source existante (liste au § 21).

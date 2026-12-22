@@ -128,9 +128,15 @@ describe("un seul cadre pour le tracé et les points (CarteFranceUnique)", () =>
     const html = renderToStaticMarkup(
       createElement(CarteFranceUnique, { usage: "collaborateurs", fiches: [] }),
     );
-    expect(html).toContain(`aspect-ratio:${LARGEUR_CARTE} / ${HAUTEUR_CARTE}`);
+    // Le calque porte le ratio du repère ; le tracé le remplit (classe `cfu-dessin` : position absolue, 100 %).
+    expect(html).toContain(
+      `.cfu-calque{position:absolute;left:0;top:0;width:100%;aspect-ratio:${LARGEUR_CARTE}/${HAUTEUR_CARTE}`,
+    );
     expect(html).toMatch(
-      /<svg[^>]*class="absolute inset-0 block h-full w-full"[^>]*style="max-width:none"/,
+      /<div class="cfu-calque" data-cadre-carte="">\s*<svg[^>]*class="cfu-dessin"/,
+    );
+    expect(html).toContain(
+      ".cfu-dessin{position:absolute;inset:0;display:block;width:100%;height:100%",
     );
   });
 });

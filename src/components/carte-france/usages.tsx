@@ -1,9 +1,14 @@
 /**
  * Données des deux usages « vitrine » de la carte (régions ; collaborateurs présents), traduites en propriétés de
- * `CarteFranceUnique`. Aucune notion de dessin ici : tout part vers le composant central.
+ * `CarteFranceUnique`. Aucune notion de dessin ici : tout part vers le composant central. Sans personne à placer,
+ * l'usage « collaborateurs » rend la carte des régions : la page a toujours une carte.
  */
 import { REGIONS } from "@/content/regions";
-import { estPlacable, preparerCarte } from "@/components/equipe/carte-donnees";
+import {
+  estPlacable,
+  preparerCarte,
+  type DonneesCarte as DonneesCarteLue,
+} from "@/components/equipe/carte-donnees";
 import { CSS_CARTE_PERSONNES } from "@/components/equipe/hub-maquette/carte-personnes-css";
 import {
   LIBELLE_ROLE_PLURIEL,
@@ -14,14 +19,21 @@ import {
 } from "@/components/equipe/hub-maquette/NoyauCarte";
 import { Marque, ROLE_DE, ROLES_ORDRE } from "@/components/equipe/hub-maquette/roles";
 import { COLLECTIVITES_OUTRE_MER } from "@/components/equipe/outre-mer-donnees";
-import { SIEGE } from "@/lib/equipe/siege";
+import { SIEGE, positionSiege } from "@/lib/equipe/siege";
+import { villesPhares } from "@/lib/equipe/villes-phares";
 import { TERRITOIRES_DROM } from "@/components/equipe/outre-mer-donnees";
 import { projeter } from "@/lib/equipe/geo";
 import { codeDepartementConnu } from "@/lib/equipe/presence";
 import type { FichePublique } from "@/lib/equipe";
 
-import type { PointZoom } from "./zoom-logique";
-import type { EncartOutreMer, ItemListeCarte, PropsCarteGenerique, RepereCarte } from "./types";
+import type { EtiquetteVille, PointZoom } from "./zoom-logique";
+import type {
+  CompteurCarte,
+  EncartOutreMer,
+  ItemListeCarte,
+  PropsCarteGenerique,
+  RepereCarte,
+} from "./types";
 
 export type PropsUsage =
   | { usage: "regions" }
@@ -56,10 +68,60 @@ function outreMer(presents: ReadonlySet<string>, avecEtat: boolean): EncartOutre
   }));
 }
 
+const pluriel = (n: number, mot: string): string => (n > 1 ? `${mot}s` : mot);
+
+/**
+ * Noms de villes montrés en zoomant, communs à toutes les cartes : le siège (toujours nommé), les grandes villes
+ * (les plus peuplées parmi celles qui ont une page), puis les préfectures de région. Positions : `projeter()`.
+ */
+export function etiquettesDeReference(): EtiquetteVille[] {
+  const siege = positionSiege();
+  const grandes: EtiquetteVille[] = villesPhares().flatMap((v) =>
+    v.point
+      ? [
+          {
+            id: `ville-${v.slug}`,
+            nom: v.nom,
+            x: v.point.x,
+            y: v.point.y,
+            genre: "grande" as const,
+            poids: v.population,
+          },
+        ]
+      : [],
+  );
+  const dejaLa = new Set(grandes.map((g) => g.nom));
+  const prefectures: EtiquetteVille[] = METROPOLE.flatMap((r) => {
+    const p = position(r.geo.lat, r.geo.lon);
+    return p && !dejaLa.has(r.prefecture)
+      ? [{ id: `pref-${r.slug}`, nom: r.prefecture, ...p, genre: "ville" as const, poids: 1 }]
+      : [];
+  });
+  return [
+    ...(siege
+      ? [
+          {
+            id: "siege",
+            nom: `${SIEGE.libelle} · ${SIEGE.ville}`,
+            x: siege.x,
+            y: siege.y,
+            genre: "siege" as const,
+          },
+        ]
+      : []),
+    ...grandes,
+    ...prefectures,
+  ];
+}
+
+/**
+ * La carte des régions : un repère par région métropolitaine (sa préfecture), l'outre-mer, les chiffres du
+ * territoire couvert. C'est aussi la carte rendue quand aucune personne n'est à placer : jamais un bloc vide.
+ */
 function regions(): PropsCarteGenerique {
   const reperes: RepereCarte[] = METROPOLE.flatMap((r) => {
     const p = position(r.geo.lat, r.geo.lon);
-    return p ? [{ id: r.slug, ...p, libelle: r.nameFr, etat: "neutre" as const }] : [];
+    return p ? [{ id: r.slug, ...p, libelle: r.nameFr, etat: "neutre" as const, taille: 34 }] : [];
   });
   const items: ItemListeCarte[] = METROPOLE.map((r) => ({
     id: r.slug,
@@ -67,12 +129,30 @@ function regions(): PropsCarteGenerique {
     etat: "neutre",
     href: adresse(`/implantations/${r.slug}`),
   }));
+  const siege = positionSiege();
+  const nbDepartements = REGIONS.reduce((n, r) => n + r.departements.length, 0);
+  const compteurs: CompteurCarte[] = [
+    { libelle: "régions", valeur: REGIONS.length },
+    { libelle: "départements", valeur: nbDepartements },
+  ];
+  // Les repères sont aux préfectures : elles sont nommées dès qu'on zoome.
+  const etiquettes = etiquettesDeReference().map((e) =>
+    reperes.some((r) => Math.hypot(r.x - e.x, r.y - e.y) < 6) ? { ...e, avecPoint: true } : e,
+  );
   return {
-    titre: "Carte de France : les treize régions",
+    titre: "Carte de France : Axion-IA.com intervient dans toutes les régions",
     reperes,
+    ici: siege ? { ...siege, etiquette: `${SIEGE.libelle} · ${SIEGE.ville}` } : null,
+    compteurs,
+    legende: [
+      { libelle: "Une région, sa préfecture" },
+      { libelle: `${SIEGE.libelle} · ${SIEGE.ville}`, ici: true },
+    ],
+    etiquettes,
     outreMer: outreMer(new Set(), false),
     attributs: { "data-carte-regions": "" },
     listes: [{ libelle: "Régions", items }],
+    resumeListes: `Voir les ${items.length} régions de métropole`,
   };
 }
 
@@ -84,6 +164,11 @@ function collaborateurs(
 ): PropsCarteGenerique {
   // MÊME calcul que le hub : positions, groupes (deux personnes au même endroit), `estPlacable`, outre-mer.
   const d = preparerCarte(fiches, [], { avecDirigeant: false });
+  // Personne à placer (base absente au moment du rendu, ou aucune fiche publiée) : la carte des régions.
+  if (d.total === 0) {
+    const r = regions();
+    return { ...r, attributs: { ...r.attributs, "data-carte-sans-fiche": "" } };
+  }
   const placees = d.amas.flatMap((a) => a.personnes);
   const rangDe = new Map(placees.map((f, i) => [f.slug, i] as const));
   const parRegion = new Set<string>();
@@ -151,10 +236,7 @@ function collaborateurs(
   const rolesPresents = ROLES_ORDRE.filter((r) => nombre(r) > 0);
   const ouverts = rolesOuvertsDe(placees);
   const legende = (
-    <ul
-      className="lg my-[22px] grid list-none gap-2.5 p-0 text-lg font-bold"
-      aria-label="Légende de la carte"
-    >
+    <ul className="lg cfu-legende" aria-label="Légende de la carte">
       {rolesPresents.map((r) => (
         <li key={r} className={`flex items-center gap-3 c-${r}`}>
           <Marque role={r} enLigne />
@@ -197,19 +279,14 @@ function collaborateurs(
       ) : null}
     </>
   );
-  // Points zoomables : la métropole, à la position de leur ville (jamais décalée en couronne).
-  const zoom: PointZoom[] = d.amas
-    .filter((a) => a.outreMer === null)
-    .flatMap((a) =>
-      a.personnes.map((f) => ({
-        id: f.slug,
-        x: a.centre.x,
-        y: a.centre.y,
-        lieu: a.libelle,
-        ancre: a.ancre,
-      })),
-    );
+  const zoom = pointsZoomDe(d);
   const nbRegions = parRegion.size;
+  const nbRoles = rolesPresents.length + ouverts.length;
+  const compteurs: CompteurCarte[] = [
+    { libelle: pluriel(d.total, "personne"), valeur: d.total },
+    { libelle: pluriel(nbRoles, "rôle"), valeur: nbRoles },
+    { libelle: pluriel(d.regions.length, "région"), valeur: d.regions.length },
+  ];
   return {
     titre: `Carte de France : ${d.total} personne${d.total > 1 ? "s" : ""} d'Axion-IA.com, dans ${nbRegions} région${nbRegions > 1 ? "s" : ""}, chacune à sa ville`,
     reperes: [],
@@ -225,15 +302,39 @@ function collaborateurs(
       />
     ),
     zoom,
-    feuille: { href: "carte-personnes-v1", css: CSS_CARTE_PERSONNES },
+    etiquettes: etiquettesDeReference(),
+    compteurs,
+    feuille: { href: "carte-personnes-v2", css: CSS_CARTE_PERSONNES },
     outreMer: encarts,
     attributs: { "data-carte-regions": "", "data-carte-personnes": "" },
     listes: [
       { libelle: "Régions", items },
       { libelle: "Collaborateurs présents", items: personnes },
     ],
+    resumeListes: `Voir la liste : ${personnes.length} ${pluriel(personnes.length, "personne")}, ${items.length} régions`,
     enPlus,
   };
+}
+
+/**
+ * Personnes zoomables d'une carte préparée : la métropole, chacune à la position de SA ville (jamais décalée en
+ * couronne, et distincte de celle d'une ville voisine fusionnée en vue d'ensemble : le zoom les sépare).
+ */
+export function pointsZoomDe(d: DonneesCarteLue): PointZoom[] {
+  return d.amas
+    .filter((a) => a.outreMer === null)
+    .flatMap((a) =>
+      a.personnes.map((f) => {
+        const p = a.positions[f.slug] ?? a.centre;
+        return {
+          id: f.slug,
+          x: p.x,
+          y: p.y,
+          lieu: a.lieux[f.slug] ?? a.libelle,
+          ancre: a.ancre,
+        };
+      }),
+    );
 }
 
 export function proprietesUsage(p: PropsUsage, idCarte = "carte"): PropsCarteGenerique {
