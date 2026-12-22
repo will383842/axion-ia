@@ -68,14 +68,16 @@ const base = {
 const ids = (e: { echecs: { id: string }[] }) => e.echecs.map((x) => x.id);
 
 describe("evaluerTexteABlanc", () => {
-  it("une actu sans apport, à résidu Markdown et au premier <p> de 2 mots échoue sur B07, B11, B11c", () => {
+  it("C50 : une actu sans apport, à résidu Markdown et au premier <p> de 2 mots : seul le FOND (B11 Markdown) retient ; B07 et B11c sont notés", () => {
     const s = fautive();
     expect((s.metaTitle as string).length).toBeGreaterThan(49);
     const r = evaluerTexteABlanc({
       ...base,
       sortie: preparerSortiePourPorte("blog_from_rss", s, null, []).jugee,
     });
-    expect(ids(r)).toEqual(["B07", "B11", "B11c"]);
+    expect(ids(r)).toEqual(["B11"]);
+    expect(r.notesForme?.join(" ")).toMatch(/B07/);
+    expect(r.notesForme?.join(" ")).toMatch(/B11c/);
     expect(r.echecs.find((e) => e.id === "B11")!.raison).toMatch(/Markdown/);
     expect(r.inexploitable).toBe(false);
   });

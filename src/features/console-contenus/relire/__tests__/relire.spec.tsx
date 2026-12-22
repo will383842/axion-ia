@@ -279,7 +279,7 @@ describe("refus visible sous la fiche concernée (C39)", () => {
   });
 });
 
-describe("« Publier quand même » (retenue de forme seule)", () => {
+describe("C50 : un refus de fond s'affiche, jamais de « Publier quand même »", () => {
   const retenue = (code: string) => ({
     ...ligne("9", "blog_from_rss", 90),
     errorMessage: code,
@@ -295,19 +295,17 @@ describe("« Publier quand même » (retenue de forme seule)", () => {
       />,
     );
 
-  it("retenue B07 + B11 : un <details> avec motif obligatoire et explication en mots simples", () => {
-    const h = html("porte_a_corriger:B07,B11");
-    expect(h).toContain("Publier quand même");
-    expect(h).toContain("<details");
-    expect(h).toMatch(/name="motif"[^>]*required|required[^>]*name="motif"/);
-    expect(h).toContain("n&#x27;apporte pas assez d&#x27;éléments originaux");
-    expect(h).toContain("pas pour un fait ni un prix");
+  it("retenue de FOND (B03) : la ligne est gardée, son motif se lit, aucun bouton de contournement", () => {
+    const h = html("porte_bloque:B03");
+    expect(h).toContain("cc-relire-porte");
+    expect(h).toMatch(/prix|fait/i);
+    expect(h).not.toContain("Publier quand même");
+    expect(h).not.toContain('name="motif"');
   });
-  it("retenue qui touche un autre critère : pas de bouton", () => {
-    expect(html("porte_a_corriger:B03,B11")).not.toContain("Publier quand même");
-  });
-  it("fiche sans retenue ou sans droit d'écrire : pas de bouton", () => {
-    expect(html("porte_a_corriger:B11", false)).not.toContain("Publier quand même");
+  it("aucune ligne, avec ou sans droit d'écrire, n'offre « Publier quand même »", () => {
+    for (const peutEcrire of [true, false]) {
+      expect(html("porte_a_corriger:B07,B11", peutEcrire)).not.toContain("Publier quand même");
+    }
     expect(
       renderToStaticMarkup(
         <Liste adminPrefix="adm" fiches={FICHES} seuil={75} maintenant={MAINTENANT} peutEcrire />,
