@@ -1260,7 +1260,8 @@ async function executePublishPipeline(
       );
       // Un article déjà EN LIGNE (relance) n'est jamais remis en attente par cette porte :
       // elle protège la première publication, pas une page déjà servie.
-      if (enforced && existingArticle?.status !== "published") {
+      // « Approuver quand même » (C52) : l'admin force, la porte de complétude ne retient pas (le défaut reste journalisé).
+      if (enforced && !forcee && existingArticle?.status !== "published") {
         await markPublishJobFailed(reviewQueueId, `quality_gate: ${gate.reasons.join(" ; ")}`);
         await retirerFicheApprouvee(
           reviewQueueId,

@@ -158,5 +158,7 @@ describe("worker de publication : ne re-bloque pas une revue forcée", () => {
     expect(src).toMatch(/const forcee = estApprobationForcee\(/);
     expect(src).toMatch(/decisionFactCheck === "quarantaine" && !forcee/);
     expect(src).toMatch(/if \(!existingArticle && !forcee\) \{\s*\/\/ Les générateurs habituels/);
+    // La porte de complétude (« citations externes insuffisantes », etc.) ne retient pas non plus une revue forcée.
+    expect(src).toMatch(/enforced && !forcee && existingArticle\?\.status !== "published"/);
   });
 });
