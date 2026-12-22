@@ -962,6 +962,429 @@ function lireToutesLesFiches() {
   return toutes;
 }
 
+/**
+ * Les fiches des 4 lots supplémentaires SEULEMENT (pas Williams), pour la portée
+ * « maj-textes-lots ». SEED_FICHES_FILE = un seul fichier (tests).
+ */
+function lireFichesDesLots() {
+  if (process.env.SEED_FICHES_FILE) return lireFiches();
+  const vues = new Set();
+  const lots = [];
+  for (const lot of LOTS_SUPPLEMENTAIRES) {
+    for (const chemin of [
+      path.join(__dirname, lot.nom), // conteneur : à côté du script (/tmp)
+      path.join(__dirname, "..", "docs", "image-bank", lot.dossier, "fiches.json"), // dépôt
+    ]) {
+      if (!fs.existsSync(chemin)) continue;
+      for (const e of JSON.parse(fs.readFileSync(chemin, "utf8"))) {
+        if (vues.has(e.slug)) continue;
+        vues.add(e.slug);
+        lots.push(e);
+      }
+      break;
+    }
+  }
+  return lots;
+}
+
+/**
+ * Les 4 lots, un par un, pour valider chacun AVANT toute écriture : `fiches` vaut `null`
+ * si le lot est absent. Un JSON illisible lève (rien n'est écrit). SEED_FICHES_FILE = un
+ * seul lot (tests).
+ */
+function lireLotsDesLots() {
+  if (process.env.SEED_FICHES_FILE) {
+    return [{ nom: "SEED_FICHES_FILE", fiches: lireFiches() }];
+  }
+  return LOTS_SUPPLEMENTAIRES.map((lot) => {
+    for (const chemin of [
+      path.join(__dirname, lot.nom), // conteneur : à côté du script (/tmp)
+      path.join(__dirname, "..", "docs", "image-bank", lot.dossier, "fiches.json"), // dépôt
+    ]) {
+      if (fs.existsSync(chemin)) {
+        return { nom: lot.dossier, fiches: JSON.parse(fs.readFileSync(chemin, "utf8")) };
+      }
+    }
+    return { nom: lot.dossier, fiches: null };
+  });
+}
+
+// ─── Portée « maj-textes-lots » : mise à jour CIBLÉE des textes des fiches des lots ───
+//
+// Les 68 fiches des 4 lots sont créées en base par `semerFiches` (création seule : une
+// fiche existante n'est jamais modifiée). Quand les textes du dépôt sont corrigés, cette
+// portée les reporte en base, et RIEN D'AUTRE :
+//  - seulement les slugs des 4 lots (jamais Williams, jamais une ancienne image) ;
+//  - seulement les champs de texte : titre, titre et description méta, titre et description
+//    OpenGraph, titre d'intégration, alt, légende, résumé, description, FAQ (traduction fr),
+//    mots-clés (image) ; `updatedAt` de l'image est touché si seule la traduction change ;
+//  - rien n'est créé : une image ou une traduction fr absente est ignorée ;
+//  - ni `isPublished`, ni `isActive`, ni dimensions, ni chemins, ni licence, ni liens ;
+//  - une fiche CACHÉE (image inactive ou supprimée, traduction non publiée, slug de
+//    `images-masquees.ts`) est sautée et comptée à part ;
+//  - TOUS les lots sont validés avant la première lecture en base, et le moindre défaut
+//    refuse tout (lot absent ou vide, slug, champ vide ou de mauvais type, longueur de
+//    colonne, forme de la FAQ) : jamais de `null` ni de vide écrit ;
+//  - une fiche déjà identique n'est pas réécrite (donc `updatedAt` ne bouge pas) ;
+//  - mode à blanc (`--a-blanc` ou SEED_A_BLANC=true) : affiche avant → après de chaque
+//    champ, n'écrit rien ;
+//  - les valeurs d'AVANT sont écrites dans un fichier JSON (SEED_SAUVEGARDE, défaut
+//    /tmp/sauvegarde-maj-textes-lots.json) avant toute écriture ; `--sauvegarde-seule`
+//    n'écrit que ce fichier (le workflow le publie en artefact, puis lance l'écriture) ;
+//  - toutes les écritures tiennent dans UNE transaction, relue avant validation.
+// Garde : `tests/unit/seo/seed-images-maj-textes-lots.spec.ts`.
+const CHAMPS_TEXTE_TRADUCTION = [
+  "title",
+  "alt",
+  "caption",
+  "description",
+  "aiSummary",
+  "metaTitle",
+  "metaDescription",
+  "ogTitle",
+  "ogDescription",
+  "embedTitle",
+  "faq",
+];
+const CHAMPS_TEXTE_IMAGE = ["keywordsPrimary", "keywordsSecondary"];
+/** Champ texte → longueur maximale de la colonne (`null` : texte libre). */
+const COLONNES_TEXTE = {
+  title: 255,
+  alt: 255,
+  caption: 500,
+  description: null,
+  aiSummary: null,
+  metaTitle: 255,
+  metaDescription: 255,
+  ogTitle: 255,
+  ogDescription: 255,
+  embedTitle: 255,
+  keywordsPrimary: 255,
+};
+const SAUVEGARDE_DEFAUT = "/tmp/sauvegarde-maj-textes-lots.json";
+
+const estTexteNonVide = (v) => typeof v === "string" && v.trim() !== "";
+
+/** Refus du passage entier : `defauts` liste tout ce qui est faux. */
+class RefusLots extends Error {
+  constructor(defauts) {
+    super(`REFUS (${defauts.length} défaut(s), rien n'est écrit) :\n  - ${defauts.join("\n  - ")}`);
+    this.name = "RefusLots";
+    this.defauts = defauts;
+  }
+}
+
+/**
+ * Tous les défauts des lots, sans en écarter un seul. `lots` : sortie de `lireLotsDesLots`
+ * (contrôle lot absent / vide) ; absent = on ne contrôle que les fiches.
+ */
+function defautsDesLots(fiches, lots) {
+  const defauts = [];
+  for (const lot of lots ?? []) {
+    if (lot.fiches === null) defauts.push(`lot « ${lot.nom} » absent`);
+    else if (!Array.isArray(lot.fiches) || lot.fiches.length === 0) {
+      defauts.push(`lot « ${lot.nom} » vide`);
+    }
+  }
+  if (!Array.isArray(fiches) || fiches.length === 0) {
+    defauts.push("aucune fiche à traiter");
+    return defauts;
+  }
+  const vus = new Set();
+  fiches.forEach((e, i) => {
+    const slug = e && estTexteNonVide(e.slug) ? e.slug : null;
+    const nom = slug ?? `fiche n°${i + 1}`;
+    if (!slug) defauts.push(`${nom} : slug manquant`);
+    else if (vus.has(slug)) defauts.push(`${nom} : slug en double`);
+    else vus.add(slug);
+    const f = e ? e.fiche : null;
+    if (!f || typeof f !== "object" || Array.isArray(f)) {
+      defauts.push(`${nom} : objet « fiche » manquant`);
+      return;
+    }
+    for (const [champ, max] of Object.entries(COLONNES_TEXTE)) {
+      const v = f[champ];
+      if (!estTexteNonVide(v)) defauts.push(`${nom} : « ${champ} » vide, absent ou pas un texte`);
+      else if (max && [...v].length > max) {
+        defauts.push(`${nom} : « ${champ} » trop long (${[...v].length} > ${max})`);
+      }
+    }
+    if (
+      !Array.isArray(f.keywordsSecondary) ||
+      f.keywordsSecondary.length === 0 ||
+      !f.keywordsSecondary.every(estTexteNonVide)
+    ) {
+      defauts.push(`${nom} : « keywordsSecondary » doit être une liste de textes non vides`);
+    }
+    const faqOk =
+      Array.isArray(f.faq) &&
+      f.faq.length > 0 &&
+      f.faq.every(
+        (q) =>
+          q !== null &&
+          typeof q === "object" &&
+          Object.keys(q).sort().join(",") === "question,reponse" &&
+          estTexteNonVide(q.question) &&
+          estTexteNonVide(q.reponse),
+      );
+    if (!faqOk)
+      defauts.push(`${nom} : « faq » doit être une liste non vide de {question, reponse}`);
+  });
+  return defauts;
+}
+
+/**
+ * Slugs des images CACHÉES de `src/content/galerie/images-masquees.ts`, lus dans le
+ * fichier (le workflow le copie à côté du script ; docs/ et src/ ne sont pas dans l'image).
+ * Fichier absent ou sans slug : refus (on ne sait pas ce qu'il faut épargner).
+ */
+function lireSlugsMasques() {
+  for (const chemin of [
+    path.join(__dirname, "images-masquees.ts"), // conteneur : à côté du script (/tmp)
+    path.join(__dirname, "..", "src", "content", "galerie", "images-masquees.ts"), // dépôt
+  ]) {
+    if (!fs.existsSync(chemin)) continue;
+    const source = fs.readFileSync(chemin, "utf8");
+    const prefixe = (/const A = "([^"]*)"/.exec(source) || [])[1] ?? "";
+    const slugs = [...source.matchAll(/^\s*slug:\s*(?:`([^`]+)`|"([^"]+)")/gm)].map((m) =>
+      (m[1] ?? m[2]).split("$" + "{A}").join(prefixe),
+    );
+    if (slugs.length === 0) throw new RefusLots(["liste des images masquées illisible (0 slug)"]);
+    return new Set(slugs);
+  }
+  throw new RefusLots(["liste des images masquées introuvable (images-masquees.ts)"]);
+}
+
+/** JSON canonique (clés triées) : jsonb ne garde pas l'ordre des clés. */
+function canonique(valeur) {
+  if (valeur === undefined || valeur === null) return "null";
+  if (Array.isArray(valeur)) return `[${valeur.map(canonique).join(",")}]`;
+  if (typeof valeur === "object") {
+    return `{${Object.keys(valeur)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${canonique(valeur[k])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(valeur);
+}
+
+/**
+ * Ce que la fiche du dépôt change dans la ligne lue en base : { image, traduction }.
+ * La fiche est supposée validée (`defautsDesLots`) : jamais de `null` ni de vide écrit.
+ */
+function ecartsDeTextes(entree, image, traduction) {
+  const voulu = entree.fiche;
+  const ecart = (champs, ligne) => {
+    const diff = {};
+    for (const c of champs) {
+      if (canonique(voulu[c]) !== canonique(ligne[c])) diff[c] = voulu[c];
+    }
+    return diff;
+  };
+  return {
+    image: ecart(CHAMPS_TEXTE_IMAGE, image),
+    traduction: ecart(CHAMPS_TEXTE_TRADUCTION, traduction),
+  };
+}
+
+async function lireLignes(db, slug) {
+  const image = await db.imageAsset.findUnique({
+    where: { slug },
+    select: {
+      id: true,
+      keywordsPrimary: true,
+      keywordsSecondary: true,
+      isActive: true,
+      deletedAt: true,
+    },
+  });
+  if (!image) return null;
+  const traduction = await db.imageAssetTranslation.findUnique({
+    where: { imageId_languageCode: { imageId: image.id, languageCode: "fr" } },
+    select: {
+      id: true,
+      isPublished: true,
+      title: true,
+      alt: true,
+      caption: true,
+      description: true,
+      aiSummary: true,
+      metaTitle: true,
+      metaDescription: true,
+      ogTitle: true,
+      ogDescription: true,
+      embedTitle: true,
+      faq: true,
+    },
+  });
+  return traduction ? { image, traduction } : null;
+}
+
+/** Fiche cachée : image inactive ou supprimée, traduction non publiée, ou slug masqué. */
+function estCachee(slug, lignes, masquees) {
+  return (
+    masquees.has(slug) ||
+    lignes.image.isActive !== true ||
+    (lignes.image.deletedAt !== null && lignes.image.deletedAt !== undefined) ||
+    lignes.traduction.isPublished !== true
+  );
+}
+
+const montrer = (v) => JSON.stringify(v ?? null);
+
+/** Les valeurs d'avant des seuls champs qui changent. */
+const valeursAvant = (ligne, diff) =>
+  Object.fromEntries(Object.keys(diff).map((c) => [c, ligne[c] ?? null]));
+
+/**
+ * Reporte en base les textes des fiches des lots. `aBlanc` : aucune écriture.
+ * `lots` : lots lus un à un (contrôle absent / vide). `sauvegardeSeule` : écrit le fichier
+ * des valeurs d'avant puis s'arrête. Lève `RefusLots` au moindre défaut des lots.
+ * Rend { total, lues, absentes, cachees, aModifier, modifiees, inchangees, restantes, erreurs }.
+ */
+async function majTextesLots(
+  db,
+  fiches,
+  {
+    aBlanc = false,
+    journal = console,
+    lots,
+    masquees,
+    sauvegarde = SAUVEGARDE_DEFAUT,
+    sauvegardeSeule = false,
+    maintenant = () => new Date(),
+  } = {},
+) {
+  // 1. Tout valider AVANT la première lecture, a fortiori la première écriture.
+  const defauts = defautsDesLots(fiches, lots);
+  if (defauts.length > 0) throw new RefusLots(defauts);
+  const aEcrire = !aBlanc && !sauvegardeSeule;
+  if (aEcrire && typeof db.$transaction !== "function") {
+    throw new RefusLots(["client sans $transaction : écriture refusée"]);
+  }
+  const caches = masquees ?? lireSlugsMasques();
+
+  const bilan = {
+    total: fiches.length,
+    lues: 0,
+    absentes: 0,
+    cachees: 0,
+    aModifier: 0,
+    modifiees: 0,
+    inchangees: 0,
+    restantes: 0,
+    erreurs: 0,
+  };
+
+  // 2. Lecture seule : ce qui changerait, avec les valeurs d'avant.
+  const plan = [];
+  for (const entree of fiches) {
+    try {
+      const lignes = await lireLignes(db, entree.slug);
+      if (!lignes) {
+        bilan.absentes++;
+        journal.log(`  … [${entree.module}] ${entree.slug} (absente en base : rien créé)`);
+        continue;
+      }
+      bilan.lues++;
+      if (estCachee(entree.slug, lignes, caches)) {
+        bilan.cachees++;
+        journal.log(`  ∅ [${entree.module}] ${entree.slug} (cachée : ignorée)`);
+        continue;
+      }
+      const ecarts = ecartsDeTextes(entree, lignes.image, lignes.traduction);
+      if (Object.keys(ecarts.image).length + Object.keys(ecarts.traduction).length === 0) {
+        bilan.inchangees++;
+        continue;
+      }
+      bilan.aModifier++;
+      plan.push({
+        entree,
+        imageId: lignes.image.id,
+        traductionId: lignes.traduction.id,
+        ecarts,
+        avant: {
+          image: valeursAvant(lignes.image, ecarts.image),
+          traduction: valeursAvant(lignes.traduction, ecarts.traduction),
+        },
+      });
+    } catch (err) {
+      journal.error(`  ✗ [${entree.module}] ${entree.slug}: ${err.message}`);
+      bilan.erreurs++;
+    }
+  }
+
+  // 3. Avant → après de chaque champ de chaque fiche.
+  for (const p of plan) {
+    journal.log(`  ~ [${p.entree.module}] ${p.entree.slug}`);
+    for (const t of ["image", "traduction"]) {
+      for (const [champ, apres] of Object.entries(p.ecarts[t])) {
+        journal.log(`      ${champ} : ${montrer(p.avant[t][champ])} → ${montrer(apres)}`);
+      }
+    }
+  }
+  if (aBlanc || bilan.erreurs > 0) return bilan; // une lecture en erreur interdit d'écrire
+
+  // 4. Sauvegarde des valeurs d'avant, relue, AVANT toute écriture.
+  if (plan.length > 0 || sauvegardeSeule) {
+    const contenu = {
+      version: 1,
+      date: maintenant().toISOString(),
+      portee: "maj-textes-lots",
+      fiches: plan.map((p) => ({
+        slug: p.entree.slug,
+        imageId: p.imageId,
+        traductionId: p.traductionId,
+        avant: p.avant,
+      })),
+    };
+    fs.writeFileSync(sauvegarde, JSON.stringify(contenu, null, 2));
+    const relue = JSON.parse(fs.readFileSync(sauvegarde, "utf8"));
+    if (!Array.isArray(relue.fiches) || relue.fiches.length !== plan.length) {
+      throw new RefusLots(["sauvegarde des valeurs d'avant illisible : aucune écriture"]);
+    }
+    journal.log(`  💾 valeurs d'avant de ${plan.length} fiche(s) : ${sauvegarde}`);
+  }
+  if (sauvegardeSeule || plan.length === 0) return bilan;
+
+  // 5. Écritures : UNE transaction, relue avant validation (sinon retour arrière complet).
+  try {
+    await db.$transaction(
+      async (tx) => {
+        for (const p of plan) {
+          // La date de la page, du JSON-LD et du plan d'images lit `ImageAsset.updatedAt`.
+          await tx.imageAsset.update({
+            where: { id: p.imageId },
+            data: { ...p.ecarts.image, updatedAt: maintenant() },
+          });
+          if (Object.keys(p.ecarts.traduction).length > 0) {
+            await tx.imageAssetTranslation.update({
+              where: { id: p.traductionId },
+              data: p.ecarts.traduction,
+            });
+          }
+          const apres = await lireLignes(tx, p.entree.slug);
+          const reste = apres ? ecartsDeTextes(p.entree, apres.image, apres.traduction) : null;
+          if (
+            !reste ||
+            Object.keys(reste.image).length + Object.keys(reste.traduction).length > 0
+          ) {
+            bilan.restantes++;
+            throw new Error(`écart restant après écriture : ${p.entree.slug}`);
+          }
+        }
+      },
+      { timeout: 120000, maxWait: 30000 },
+    );
+    bilan.modifiees = plan.length;
+    journal.log(`  ✓ ${plan.length} fiche(s) mises à jour dans une transaction`);
+  } catch (err) {
+    journal.error(`  ✗ transaction annulée, rien n'est écrit : ${err.message}`);
+    bilan.erreurs++;
+  }
+  return bilan;
+}
+
 function pgcd(a, b) {
   return b === 0 ? a : pgcd(b, a % b);
 }
@@ -1102,7 +1525,10 @@ async function main() {
   const { PrismaClient } = require("/app/prisma/generated/client");
   const prisma = new PrismaClient();
   try {
-    await seed(prisma, lirePortee());
+    await seed(prisma, lirePortee(), {
+      aBlanc: lireABlanc(),
+      sauvegardeSeule: lireSauvegardeSeule(),
+    });
   } finally {
     await prisma.$disconnect();
   }
@@ -1110,20 +1536,39 @@ async function main() {
 
 /**
  * Portée du semis : « toutes » (défaut, comportement historique) ou
- * « nouvelles-seulement » (les fiches des lots — Williams et les 4 lots supplémentaires —, en création seule : les 133 anciennes
+ * « nouvelles-seulement » ou « maj-textes-lots » (voir plus haut : textes seuls des 68 fiches des lots). « nouvelles-seulement » (les fiches des lots — Williams et les 4 lots supplémentaires —, en création seule : les 133 anciennes
  * images ne sont ni lues en écriture, ni upsertées — leur bloc update remettrait
  * isPublished à true et réécrirait des chemins). Toute autre valeur est refusée.
  */
+const PORTEES = ["toutes", "nouvelles-seulement", "maj-textes-lots"];
+
 function lirePortee(env = process.env, argv = process.argv) {
   const arg = argv.find((a) => a.startsWith("--portee="));
   const valeur = (arg ? arg.slice("--portee=".length) : env.SEED_PORTEE) || "toutes";
-  if (valeur !== "toutes" && valeur !== "nouvelles-seulement") {
-    throw new Error(`portée inconnue : « ${valeur} » (toutes | nouvelles-seulement)`);
+  if (!PORTEES.includes(valeur)) {
+    throw new Error(`portée inconnue : « ${valeur} » (${PORTEES.join(" | ")})`);
   }
   return valeur;
 }
 
-async function seed(prisma, portee = "toutes") {
+/** Chemin du fichier des valeurs d'avant : `--sauvegarde=` ou SEED_SAUVEGARDE. */
+function lireSauvegarde(env = process.env, argv = process.argv) {
+  const arg = argv.find((a) => a.startsWith("--sauvegarde="));
+  return (arg ? arg.slice("--sauvegarde=".length) : env.SEED_SAUVEGARDE) || SAUVEGARDE_DEFAUT;
+}
+
+/** `--sauvegarde-seule` : écrit les valeurs d'avant, aucune écriture en base. */
+function lireSauvegardeSeule(argv = process.argv) {
+  return argv.includes("--sauvegarde-seule");
+}
+
+/** Mode à blanc : `--a-blanc` ou SEED_A_BLANC=true. Ne sert qu'à la portée « maj-textes-lots ». */
+function lireABlanc(env = process.env, argv = process.argv) {
+  return argv.includes("--a-blanc") || env.SEED_A_BLANC === "true";
+}
+
+async function seed(prisma, portee = "toutes", { aBlanc = false, sauvegardeSeule = false } = {}) {
+  if (portee === "maj-textes-lots") return seedMajTextesLots(prisma, aBlanc, sauvegardeSeule);
   console.log("🌱 Axion-IA Image Bank — Seeder CJS 133 images\n");
   let upserted = 0,
     errors = 0;
@@ -1248,8 +1693,54 @@ async function seed(prisma, portee = "toutes") {
   if (errors > 0) process.exit(1);
 }
 
+/** Portée « maj-textes-lots » : aucune ancienne image, aucune création, textes seuls. */
+async function seedMajTextesLots(prisma, aBlanc, sauvegardeSeule = false) {
+  console.log(
+    `🌱 Axion-IA Image Bank — portée « maj-textes-lots »${aBlanc ? " (À BLANC : aucune écriture)" : ""}${sauvegardeSeule ? " (SAUVEGARDE SEULE : aucune écriture en base)" : ""} : textes des fiches des lots seulement ; anciennes images et autres champs intacts.`,
+  );
+  let bilan;
+  try {
+    const lots = lireLotsDesLots();
+    const fiches = lots.flatMap((l) => (Array.isArray(l.fiches) ? l.fiches : []));
+    console.log(`Avant : ${fiches.length} fiche(s) des lots lues dans le dépôt.`);
+    bilan = await majTextesLots(prisma, fiches, {
+      aBlanc,
+      lots,
+      sauvegardeSeule,
+      sauvegarde: lireSauvegarde(),
+    });
+  } catch (err) {
+    console.error(`✗ ${err.message}`);
+    process.exit(1);
+    return;
+  }
+  console.log(
+    `── Avant : ${bilan.aModifier} fiche(s) à mettre à jour sur ${bilan.total} (${bilan.inchangees} déjà à jour, ${bilan.cachees} cachées ignorées, ${bilan.absentes} absentes en base) ──`,
+  );
+  console.log(
+    `── Après : ${bilan.modifiees} fiche(s) modifiée(s)${aBlanc ? " (à blanc : 0 écriture)" : ""}, ${bilan.restantes} écart(s) restant(s), ${bilan.erreurs} erreur(s) ──`,
+  );
+  if (bilan.lues === 0) {
+    console.error("✗ Aucune fiche lue en base : le passage ne prouve rien.");
+    process.exit(1);
+    return;
+  }
+  if (bilan.erreurs > 0 || bilan.restantes > 0) process.exit(1);
+}
+
 module.exports = {
   geometrie,
+  majTextesLots,
+  ecartsDeTextes,
+  defautsDesLots,
+  lireSlugsMasques,
+  lireLotsDesLots,
+  lireFichesDesLots,
+  lireABlanc,
+  lireSauvegarde,
+  lireSauvegardeSeule,
+  RefusLots,
+  PORTEES,
   semerFiches,
   lireFiches,
   lireToutesLesFiches,
