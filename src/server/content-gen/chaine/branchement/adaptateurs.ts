@@ -84,10 +84,9 @@ export function gabaritDuSujet(sujet: SujetPlan365): Gabarit | null {
 
 export function contextePlanDepuisSujet(sujet: SujetPlan365): ContextePlan365 {
   const ids = sujet.realisationIds ?? [];
-  const situations =
-    situationsActives() && ids.length > 0
-      ? serialiserSituations(REALISATIONS.filter((r) => ids.includes(r.id)))
-      : "";
+  const fiches =
+    situationsActives() && ids.length > 0 ? REALISATIONS.filter((r) => ids.includes(r.id)) : [];
+  const situations = serialiserSituations(fiches);
   return {
     angle: sujet.angle?.trim() ? sujet.angle.trim() : null,
     longueurCible: typeof sujet.longueurCible === "number" ? sujet.longueurCible : null,
@@ -96,7 +95,7 @@ export function contextePlanDepuisSujet(sujet: SujetPlan365): ContextePlan365 {
     sourcesOfficielles: [...(sujet.sourcesOfficielles ?? [])],
     ...(sujet.motCle?.trim() ? { motCle: sujet.motCle.trim() } : {}),
     ...(sujet.metaTitre?.trim() ? { metaTitreImpose: sujet.metaTitre.trim() } : {}),
-    ...(situations ? { situations } : {}),
+    ...(situations ? { situations, situationsIds: fiches.map((r) => r.id) } : {}),
   };
 }
 

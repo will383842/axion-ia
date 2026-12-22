@@ -83,28 +83,91 @@ export function fraisFixesOutilsUsd(modele: string, requete: RequeteModele): num
   return Math.max(0, estimerCoutMax(modele, requete) - estimerCoutMax(modele, sansOutils));
 }
 
-/** Pages RÉELLEMENT lues par `web_fetch` (texte), puis résultats de recherche (sans texte). */
-export function sourcesDeLaReponse(reponse: ReponseMessages): SourceLue[] {
-  const parUrl = new Map<string, SourceLue>();
-  for (const [url, titre] of sourcesDeLaRecherche(reponse).sources) {
-    parUrl.set(url, { url, titre });
-  }
+/** Document rendu par `web_fetch` : texte brut (`source.type` « text ») ou fichier encodé (« base64 », PDF). */
+interface DocumentLu {
+  readonly url: string;
+  readonly titre?: string;
+  readonly typeSource: string;
+  readonly mediaType: string;
+  readonly data: string;
+}
+
+function documentsLus(reponse: ReponseMessages): DocumentLu[] {
+  const docs: DocumentLu[] = [];
   for (const bloc of reponse.content) {
     if (bloc.type !== "web_fetch_tool_result") continue;
     const c = bloc.content as
       | {
           type?: unknown;
           url?: unknown;
-          content?: { title?: unknown; source?: { data?: unknown } };
+          content?: {
+            title?: unknown;
+            source?: { type?: unknown; media_type?: unknown; data?: unknown };
+          };
         }
       | undefined;
     if (!c || c.type !== "web_fetch_result" || !urlValide(c.url)) continue;
-    const data = c.content?.source?.data;
-    const titre =
-      typeof c.content?.title === "string" ? c.content.title : (parUrl.get(c.url)?.titre ?? "");
-    parUrl.set(c.url, { url: c.url, titre, texte: typeof data === "string" ? data : "" });
+    const src = c.content?.source;
+    docs.push({
+      url: c.url,
+      ...(typeof c.content?.title === "string" ? { titre: c.content.title } : {}),
+      typeSource: typeof src?.type === "string" ? src.type : "text",
+      mediaType: typeof src?.media_type === "string" ? src.media_type : "",
+      data: typeof src?.data === "string" ? src.data : "",
+    });
+  }
+  return docs;
+}
+
+const estPdf = (d: DocumentLu) =>
+  d.typeSource === "base64" && d.mediaType.toLowerCase().includes("pdf");
+
+/**
+ * Texte d'un document lu, SANS extraction PDF : « text » = tel quel ; « base64 » texte (text/*) =
+ * décodé ; un PDF (ou tout autre binaire) = « » ici, jamais le base64 pris pour du texte (il
+ * fausserait le décompte des pages lues et n'aurait jamais d'extrait retrouvable). Le PDF est
+ * extrait par `sourcesDeLaReponseAvecPdf`.
+ */
+function texteDuDocument(d: DocumentLu): string {
+  if (d.typeSource !== "base64") return d.data;
+  if (d.mediaType.toLowerCase().startsWith("text/")) {
+    return Buffer.from(d.data, "base64").toString("utf8");
+  }
+  return "";
+}
+
+/** Pages RÉELLEMENT lues par `web_fetch` (texte), puis résultats de recherche (sans texte). */
+export function sourcesDeLaReponse(reponse: ReponseMessages): SourceLue[] {
+  const parUrl = new Map<string, SourceLue>();
+  for (const [url, titre] of sourcesDeLaRecherche(reponse).sources) {
+    parUrl.set(url, { url, titre });
+  }
+  for (const d of documentsLus(reponse)) {
+    parUrl.set(d.url, {
+      url: d.url,
+      titre: d.titre ?? parUrl.get(d.url)?.titre ?? "",
+      texte: texteDuDocument(d),
+    });
   }
   return [...parUrl.values()];
+}
+
+/**
+ * Comme `sourcesDeLaReponse`, avec le texte des PDF lus par `web_fetch` (document base64 : extrait par
+ * `unpdf`). Un PDF illisible reste « sans texte » (jamais d'exception, jamais de texte inventé).
+ */
+export async function sourcesDeLaReponseAvecPdf(reponse: ReponseMessages): Promise<SourceLue[]> {
+  const sources = sourcesDeLaReponse(reponse);
+  const pdfs = documentsLus(reponse).filter(estPdf);
+  if (pdfs.length === 0) return sources;
+  const { pdfBufferToText } = await import("@/server/press/pdf-extract");
+  for (const d of pdfs) {
+    const i = sources.findIndex((s) => s.url === d.url);
+    if (i < 0 || d.data === "") continue;
+    const texte = await pdfBufferToText(Buffer.from(d.data, "base64"));
+    sources[i] = { ...sources[i]!, texte };
+  }
+  return sources;
 }
 
 /**
@@ -268,7 +331,7 @@ export function creerAppelModeleChaine(
     return {
       texte,
       coutUsd,
-      sources: sourcesDeLaReponse(reponse),
+      sources: await sourcesDeLaReponseAvecPdf(reponse),
       arret: reponse.stop_reason ?? null,
       erreursLecture: erreursLectureDeLaReponse(reponse),
     };
