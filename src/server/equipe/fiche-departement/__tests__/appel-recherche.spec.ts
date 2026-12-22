@@ -721,3 +721,50 @@ describe("rotation commune des clés", () => {
     expect(creations).toHaveLength(1);
   });
 });
+
+describe("plafond par appel pris sur la réservation", () => {
+  const cout = (u: UsageCumule) =>
+    u.jetonsEntree / 1e6 + u.jetonsSortie / 1e6 + u.recherches * 0.01;
+  const appeler = (
+    f: typeof fetch,
+    plafonds: Partial<Parameters<typeof rechercherFicheDepartement>[0]>,
+  ) =>
+    rechercherFicheDepartement(
+      { code: "01", nomDepartement: "Ain", urls: URLS, ...plafonds },
+      {
+        fetch: f,
+        env: ENV,
+        etat: creerEtatCles({ journal: () => undefined }),
+        coutReel: cout,
+      },
+    );
+  it("le montant réservé est le plafond : sous la borne, aucune requête", async () => {
+    const f = vi.fn(async () => reponse(fin())) as unknown as typeof fetch;
+    const e = await appeler(f, {
+      reservation: { ok: true, id: "r1", reserveUsd: 1.6 },
+      plafondParAppelUsd: 100,
+    }).catch((x: unknown) => x);
+    expect(e).toMatchObject({ code: "plafond_appel", facturable: false });
+    expect(f).not.toHaveBeenCalled();
+  });
+  it("réservation suffisante (ou seulement `reserveUsd`) : l'appel a lieu", async () => {
+    const f = vi.fn(async () => reponse(fin())) as unknown as typeof fetch;
+    await expect(appeler(f, { reservation: { reserveUsd: 5 } })).resolves.toBeDefined();
+    await expect(
+      appeler(f, { reservation: { ok: true, id: "r1", reserveUsd: 5 } }),
+    ).resolves.toBeDefined();
+    expect(f).toHaveBeenCalledTimes(2);
+  });
+  it("réservation refusée, ou ni réservation ni plafond : aucune requête", async () => {
+    const f = vi.fn(async () => reponse(fin())) as unknown as typeof fetch;
+    await expect(
+      appeler(f, { reservation: { ok: false, motif: "plafond_jour" }, plafondParAppelUsd: 100 }),
+    ).rejects.toMatchObject({ code: "plafond_appel", facturable: false });
+    await expect(appeler(f, {})).rejects.toMatchObject({ code: "plafond_appel" });
+    expect(f).not.toHaveBeenCalled();
+  });
+  it("ancienne forme `plafondParAppelUsd` toujours acceptée", async () => {
+    const f = vi.fn(async () => reponse(fin())) as unknown as typeof fetch;
+    await expect(appeler(f, { plafondParAppelUsd: 5 })).resolves.toBeDefined();
+  });
+});

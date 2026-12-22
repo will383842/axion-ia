@@ -31,6 +31,7 @@ import {
 } from "@/server/content-gen/providers/anthropic-keys";
 import { appelerAnthropicAvecCles } from "@/server/content-gen/providers/anthropic-rotation-partagee";
 import type { PageLue } from "./controle";
+import type { Reservation } from "./plafonds";
 import { METIERS } from "./metiers";
 import { CLES_SECTEURS, IDS_CHIFFRES } from "./schema";
 
@@ -508,6 +509,18 @@ async function demande(
   }
 }
 
+function plafondDeLAppel(
+  reservation: Reservation | { reserveUsd: number } | undefined,
+  ancien: number | undefined,
+): number {
+  if (reservation !== undefined) {
+    if ("ok" in reservation && !reservation.ok) return 0;
+    const v = reservation.reserveUsd;
+    return typeof v === "number" && Number.isFinite(v) ? v : 0;
+  }
+  return typeof ancien === "number" && Number.isFinite(ancien) ? ancien : 0;
+}
+
 /**
  * Lance la recherche avec la rotation commune des clés (voir `demande`). Les plafonds par appel, par jour et par
  * mois sont tenus par l'appelant : un seul compteur pour l'ensemble des clés.
@@ -517,8 +530,13 @@ export async function rechercherFicheDepartement(
     code: string;
     nomDepartement: string;
     urls?: readonly string[];
-    /** Plafond par appel (USD), celui de `lirePlafondsFiches` : atteint avant une reprise = arrêt propre. */
-    plafondParAppelUsd: number;
+    /**
+     * La réservation faite avant l'appel (`reserverCoutFiche`) : son montant EST le plafond par appel. Une
+     * réservation refusée vaut un plafond nul (aucune demande). Prioritaire sur `plafondParAppelUsd`.
+     */
+    reservation?: Reservation | { reserveUsd: number };
+    /** Ancienne forme (compatibilité) : plafond par appel (USD) lu à part. Ignoré si `reservation` est donnée. */
+    plafondParAppelUsd?: number;
   },
   deps: DependancesAppel = {},
 ): Promise<ResultatRecherche> {
@@ -532,6 +550,7 @@ export async function rechercherFicheDepartement(
   const maintenant = deps.maintenant ?? Date.now;
   const debut = maintenant();
   const urls = p.urls ?? urlsDepart(p.code);
+  const plafondAppelUsd = plafondDeLAppel(p.reservation, p.plafondParAppelUsd);
 
   const usage: UsageCumule = { jetonsEntree: 0, jetonsSortie: 0, recherches: 0, lectures: 0 };
   const pages: PageLue[] = [];
@@ -552,7 +571,7 @@ export async function rechercherFicheDepartement(
     const coutAuMoins = cout(usage) + pireCoutTour(cout, dernier, restantOutils, suite.length > 0);
     // Le plafond par appel est comparé AVANT chaque tour, le premier compris : si la borne ne tient pas, aucune
     // demande ne part (rien d'envoyé = non facturable au tour 0 ; sinon le cumul déjà payé reste facturable).
-    if (!(p.plafondParAppelUsd > 0) || coutAuMoins > p.plafondParAppelUsd) {
+    if (!(plafondAppelUsd > 0) || coutAuMoins > plafondAppelUsd) {
       throw new ErreurRecherche("plafond_appel", facturable, usage);
     }
     let json: ReponseApi;
