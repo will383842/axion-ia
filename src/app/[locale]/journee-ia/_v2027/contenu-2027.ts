@@ -307,15 +307,15 @@ export const CONDITIONS = {
   ],
 } as const;
 
-// ── Chez vous, du dirigeant seul à la PME ────────────────────────────────────────────────────────────────────
+// ── Chez vous, de l'artisan à la collectivité ───────────────────────────────────────────────────────────────────────
 
 export const STRUCTURES = {
-  titre: { avant: "Chez vous, du dirigeant seul à la ", accent: "PME" },
-  alt: "Six structures côte à côte, de la boutique d’artisan à l’administration.",
+  titre: { avant: "Chez vous, de l’artisan à la ", accent: "collectivité" },
+  alt: "Six structures côte à côte, de la boutique d’artisan aux immeubles de bureaux.",
   ligne1: [
     { nom: "Artisan", exemple: "Bons d’intervention." },
-    { nom: "TPE", exemple: "Rapports mensuels." },
-    { nom: "PME", exemple: "Veille réglementaire." },
+    { nom: "TPE", exemple: "Planning de la semaine." },
+    { nom: "PME", exemple: "Rapports mensuels." },
   ],
   ligne2: [
     { nom: "Association", exemple: "Subventions." },

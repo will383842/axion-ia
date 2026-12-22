@@ -559,7 +559,7 @@ export const DEMANDE = {
     },
     {
       q: "Une association ou une collectivité peut-elle demander un audit ?",
-      r: "Oui. L’audit s’adresse aux entreprises, associations, collectivités et organisations, de la plus petite à la plus grande. Indiquez votre secteur et ce que vous aimeriez regarder en priorité : nous adaptons le niveau d’audit et le devis à votre situation, sans engagement de votre part.",
+      r: "Oui. L’audit s’adresse aux entreprises, aux associations et aux collectivités. Indiquez votre secteur et ce que vous aimeriez regarder en priorité : nous adaptons le niveau d’audit et le devis à votre situation, sans engagement de votre part.",
     },
     {
       q: "Que deviennent les informations que j’indique ?",

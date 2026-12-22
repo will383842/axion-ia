@@ -281,7 +281,7 @@ export default async function CaseStudiesListing({ params }: Props) {
         <Container className="max-w-3xl">
           <p className="text-fg-soft text-lg leading-relaxed">
             {isFr
-              ? `Chaque cas publié ici représente une mission Axion-IA.com réellement livrée. Aucune fabrication, aucun pilote théorique. Les noms des clients sont anonymisés à leur demande, mais les chiffres, les délais et la méthode sont fidèles à la réalité du terrain. Vous y verrez des contextes très différents — TPE artisanale, PME industrielle, PME du commerce — parce que la méthode Axion-IA.com s'adapte à chaque échelle, à condition de cadrer le bon sujet. Si un cas vous parle, on peut sans doute reproduire l'approche chez vous : commencez par un audit ou par le format collectif (1 journée) pour vérifier.`
+              ? `Chaque cas publié ici représente une mission Axion-IA.com réellement livrée. Aucune fabrication, aucun pilote théorique. Les noms des clients sont anonymisés à leur demande, mais les chiffres, les délais et la méthode sont fidèles à la réalité du terrain. Vous y verrez des contextes très différents, de la TPE artisanale à la PME industrielle, parce que la méthode Axion-IA.com s'adapte à chaque échelle, à condition de cadrer le bon sujet. Si un cas vous parle, on peut sans doute reproduire l'approche chez vous : commencez par un audit ou par le format collectif (1 journée) pour vérifier.`
               : `Each case study here represents an Axion-IA.com engagement actually delivered. No fabrication, no theoretical pilot. Client names are anonymised on request, but the numbers, timelines and methodology mirror the real fieldwork. You'll see very different contexts — small artisan business, industrial SME, retail SME — because the Axion-IA.com method adapts to each scale, provided the right scope is framed. If a case resonates, we can probably reproduce the approach for you: start with an audit or the group format to validate.`}
           </p>
         </Container>
@@ -299,7 +299,7 @@ export default async function CaseStudiesListing({ params }: Props) {
                 </CardTitle>
                 <CardDescription>
                   {isFr
-                    ? "TPE, PME. Chacune a sa logique : volume, gouvernance, vélocité décision."
+                    ? "TPE, PME, association, collectivité. Chacune a sa logique : volume, gouvernance, vélocité décision."
                     : "Small business, SME. Each has its logic: volume, governance, decision velocity."}
                 </CardDescription>
               </CardHeader>

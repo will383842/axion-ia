@@ -182,7 +182,7 @@ export const CHAPITRES = [
 export const CHAPITRES_VISIBLES = CHAPITRES.slice(0, 4);
 export const CHAPITRES_AUTRES = CHAPITRES.slice(4);
 
-/** Quatre parcours selon la taille ou la structure (maquette du 19/12). Aucune durée de lecture. */
+/** Deux parcours affichés, TPE et PME (public du site). Aucune durée de lecture. */
 export const PROFILS = [
   {
     nom: "TPE",
@@ -194,18 +194,6 @@ export const PROFILS = [
     effectif: "Une ou deux équipes",
     lundi:
       "Chronométrez trois tâches répétitives d’une même équipe, testez-les, puis lancez un premier essai de 90 jours sur la meilleure.",
-  },
-  {
-    nom: "PME structurée",
-    effectif: "Plusieurs services",
-    lundi:
-      "Faites l’inventaire de l’IA de l’ombre (les usages non déclarés), direction par direction, puis chiffrez deux tâches précises.",
-  },
-  {
-    nom: "Association, collectivité",
-    effectif: "salariés, agents ou bénévoles",
-    lundi:
-      "Triez vos premiers essais : indicateur, valeur de départ, date de décision, coût complet. Gardez ceux qui ont un indicateur et une date.",
   },
 ] as const;
 

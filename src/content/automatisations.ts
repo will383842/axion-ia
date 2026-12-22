@@ -2,7 +2,7 @@
 // Page /implementation : 8 cartes en entrée, chaque slug a sa page dédiée.
 // Promesse forte : forfait fixe, pas de maintenance mensuelle imposée,
 // bénéfice ressenti dès la livraison. Langage non-technique pour visiteurs
-// non-informés (artisan → grand compte). Source design lock : titleEm
+// non-informés (artisan → PME). Source design lock : titleEm
 // terracotta italique, FR canonique, EN miroir.
 
 export type AutomatisationSlug =
@@ -200,7 +200,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Prospection LinkedIn ciblée",
           benefit:
             "200 prospects qualifiés contactés chaque semaine avec un message personnalisé, sans commercial dédié.",
-          audience: "B2B PME",
+          audience: "B2B, TPE, PME",
         },
         {
           title: "Scoring automatique des leads entrants",
@@ -331,7 +331,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Génération d'articles SEO",
           benefit:
             "Votre site remonte sur Google sur vos mots-clés métier, sans payer 1 500 €/mois à une agence." /* price-exempt: coût agence SEO concurrente, pas un tarif Axion-IA.com */,
-          audience: "PME",
+          audience: "TPE, PME",
         },
         {
           title: "Création de visuels produits",
@@ -594,7 +594,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Onboarding automatisé d'un nouveau salarié",
           benefit:
             "Parcours J-1 / J+1 / J+7 / J+30 envoyé automatiquement. Plus aucun nouveau perdu les premiers jours.",
-          audience: "PME",
+          audience: "TPE, PME",
         },
         {
           title: "Gestion intelligente des plannings et congés",
@@ -696,7 +696,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Tableau de bord IA mis à jour automatiquement",
           benefit:
             "Chaque matin, vous voyez votre boîte en un coup d'œil : CA, marges, alertes, points à traiter aujourd'hui.",
-          audience: "PME",
+          audience: "TPE, PME",
         },
         {
           title: "Analyse client automatique",
@@ -952,7 +952,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Chatbot interne RH / IT / paie / procédures",
           benefit:
             "Vos équipes obtiennent une réponse instantanée à toutes leurs questions internes. Plus d'interruptions, plus de tickets.",
-          audience: "PME",
+          audience: "TPE, PME",
         },
         {
           title: "Résumé automatique des réunions de direction",
@@ -970,7 +970,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Recherche intelligente dans la base documentaire",
           benefit:
             "Vos équipes trouvent vite ce qu'elles cherchaient longtemps dans Drive ou SharePoint.",
-          audience: "PME",
+          audience: "TPE, PME",
         },
         {
           title: "Assistant procédures qualité et conformité",

@@ -43,7 +43,7 @@ export function jsonLdAuditHub2027() {
   const liste = buildItemListJsonLd({
     locale: "fr",
     path: CHEMIN_HUB,
-    name: "Les trois niveaux d’audit IA",
+    name: "Les deux niveaux d’audit IA",
     items: HUB.niveaux.cartes.map((c, i) => ({
       position: i + 1,
       name: c.nom,

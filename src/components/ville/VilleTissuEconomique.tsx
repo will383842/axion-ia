@@ -145,7 +145,7 @@ export function VilleTissuEconomique({ ville, isFr }: VilleTissuEconomiqueProps)
     : `Secteurs B2B et leviers IA à ${ville.nameFr}`;
 
   const description = isFr
-    ? `Vue d'ensemble des secteurs B2B représentés à ${ville.nameFr} et leurs leviers IA prioritaires. Axion-IA.com accompagne les TPE et PME sans biais sectoriel.`
+    ? `Vue d'ensemble des secteurs B2B représentés à ${ville.nameFr} et leurs leviers IA prioritaires. Nous accompagnons les TPE, les PME, les associations et les collectivités, tous secteurs.`
     : `Overview of B2B sectors active in ${ville.nameEn ?? ville.nameFr} and their priority AI levers. Our consultancy supports very small businesses, SMEs, associations and local authorities with no sector bias.`;
 
   return (
@@ -216,8 +216,8 @@ export function VilleTissuEconomique({ ville, isFr }: VilleTissuEconomiqueProps)
 
         <p className="text-fg-muted mt-6 text-xs leading-relaxed">
           {isFr
-            ? "Les opportunités présentées sont génériques par secteur ; nous calibrons chaque mission selon votre taille (TPE / PME) et vos données réelles lors de l'audit IA Flash."
-            : "Opportunities shown are sector-generic; each engagement is tailored to your company size (VSE / SME / multi-site) and real data during the Flash AI audit."}
+            ? "Les opportunités présentées sont génériques par secteur ; nous calibrons chaque mission selon votre taille et vos données réelles lors de l'audit IA Flash."
+            : "Opportunities shown are sector-generic; each engagement is tailored to your company size (VSE / SME) and real data during the Flash AI audit."}
         </p>
       </div>
     </section>
