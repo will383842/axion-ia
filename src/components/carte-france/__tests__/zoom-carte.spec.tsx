@@ -269,4 +269,31 @@ describe("CARTE-7 : personne n'est inaccessible", () => {
     expect(svg.getAttribute("viewBox")).not.toBe(avant);
     expect(fleche("Tab")).toBe(false);
   });
+
+  it("lever un doigt : le doigt levé ne déplace plus rien, celui qui reste glisse", () => {
+    const { container } = cadre(true);
+    const c = container.firstElementChild as HTMLElement;
+    const svg = container.querySelector("svg")!;
+    c.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: L, height: 400, right: L, bottom: 400, x: 0, y: 0 }) as DOMRect;
+    fireEvent.click(screen.getByRole("button", { name: "Zoomer" }));
+    // jsdom ignore clientX/clientY sur les événements pointeur : un MouseEvent les porte.
+    const geste = (type: string, pointerId: number, clientX = 0, clientY = 0) =>
+      act(() => {
+        const e = new MouseEvent(type, { bubbles: true, clientX, clientY });
+        Object.defineProperty(e, "pointerId", { value: pointerId });
+        c.dispatchEvent(e);
+      });
+    geste("pointerdown", 1, 100, 100);
+    geste("pointerdown", 2, 200, 100);
+    const vuePincee = svg.getAttribute("viewBox");
+    geste("pointermove", 2, 300, 100); // pincer : la vue change
+    const apresPincee = svg.getAttribute("viewBox");
+    expect(apresPincee).not.toBe(vuePincee);
+    geste("pointerup", 2);
+    geste("pointermove", 2, 400, 100); // doigt levé : ignoré
+    expect(svg.getAttribute("viewBox")).toBe(apresPincee);
+    geste("pointermove", 1, 140, 100); // doigt restant : glisse
+    expect(svg.getAttribute("viewBox")).not.toBe(apresPincee);
+  });
 });

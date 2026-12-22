@@ -253,7 +253,9 @@ export default function ZoomCarte({ points }: { points: ReadonlyArray<PointZoom>
         const d = Math.hypot(a!.x - b!.x, a!.y - b!.y);
         if (distance > 0 && d > 0) {
           const milieu = fraction((a!.x + b!.x) / 2, (a!.y + b!.y) / 2);
-          setVue((v) => zoomerPar(v, d / distance, milieu));
+          // Facteur figé ici : la mise à jour s'exécute plus tard, quand `distance` a déjà changé.
+          const facteur = d / distance;
+          setVue((v) => zoomerPar(v, facteur, milieu));
         }
         distance = d;
         deplace += 10;
