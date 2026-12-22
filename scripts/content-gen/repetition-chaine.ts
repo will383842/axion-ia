@@ -92,6 +92,7 @@ import {
 import { editerForme } from "@/server/content-gen/chaine/roles/editeur-forme";
 import { critiquerArticle } from "@/server/content-gen/chaine/roles/expert-critique";
 import { redigerArticle, type ArticleRedige } from "@/server/content-gen/chaine/roles/redacteur";
+import { GABARITS, type Gabarit } from "@/server/content-gen/chaine/roles/structure-hn";
 import {
   PREFIXE_REFERENCE_PLAN365,
   strategeBrief,
@@ -380,6 +381,9 @@ export function besoinRepetition(sujet: SujetPlan365, contenuId: string): Besoin
     longueurCible: typeof sujet.longueurCible === "number" ? sujet.longueurCible : null,
     liensInternes: liensInternes(sujet),
     sourcesOfficielles: [...(sujet.sourcesOfficielles ?? [])],
+    ...((GABARITS as ReadonlyArray<string>).includes(sujet.modele)
+      ? { gabaritImpose: sujet.modele as Gabarit }
+      : {}),
     ...(sujet.motCle?.trim() ? { motCle: sujet.motCle.trim() } : {}),
     ...(sujet.metaTitre?.trim() ? { metaTitreImpose: sujet.metaTitre.trim() } : {}),
   };
