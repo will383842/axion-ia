@@ -573,12 +573,14 @@ describe("point 14 : extraits sans donnée de personne ni de société", () => {
     expect(r.motifs).toContain("chiffre_extrait_donnees_personnelles");
   });
   it("le pronom « me » et un mot en minuscules ne sont pas une civilité", () => {
-    expect(
-      unChiffre({
-        url,
-        extrait: "Population de l'Ain en 2024 : 679 000 habitants, ce qui me semble sa croissance",
-      }).gardes,
-    ).toEqual(["population"]);
+    // LOCAL-1L : la phrase entière doit être faite de morceaux permis ; ce commentaire libre est refusé pour
+    // sa tournure, plus pour une civilité.
+    const r = unChiffre({
+      url,
+      extrait: "Population de l'Ain en 2024 : 679 000 habitants, ce qui me semble sa croissance",
+    });
+    expect(r.motifs).not.toContain("extrait_donnees_personnelles");
+    expect(r.gardes).toEqual([]);
   });
 });
 
@@ -771,7 +773,15 @@ describe("point 3 : le chiffre est rattaché à SON indicateur (LOCAL-1H)", () =
       1280000,
       2024,
     );
-    expect(r.gardes).toEqual(["population"]);
+    // LOCAL-1L : « dont » marque un sous-ensemble ; refusé pour toute la phrase (moins de chiffres plutôt qu'un faux).
+    expect(r.gardes).toEqual([]);
+    const s = essai(
+      "Dans l'Ain en 2024 : 1 280 000 habitants, 95 000 entreprises",
+      "population",
+      1280000,
+      2024,
+    );
+    expect(s.gardes).toEqual(["population"]);
   });
   it("un autre nombre plus proche du mot-clé : refusé ; code du département et années ignorés", () => {
     const e = "Dans l'Ain (01), chômage en 2024 : 6,2 % (contre 7,1 % en moyenne nationale)";
@@ -1022,6 +1032,76 @@ describe("LOCAL-1K : liste blanche de tournures par indicateur", () => {
       ctx: ctxNord,
       valeur: 2600000,
       annee: 2021,
+    });
+    expect(r.gardes).toEqual(["population"]);
+  });
+});
+
+describe("LOCAL-1L : le contrôle lit toute la phrase", () => {
+  const url = "https://www.insee.fr/fr/statistiques/1?geo=DEP-38";
+  const ctx: ContexteControle = {
+    ...CTX,
+    code: "38",
+    nomDepartement: "Isère",
+    villesDuDepartement: [
+      { nom: "Grenoble" },
+      { nom: "Vienne" },
+      { nom: "Voiron" },
+      { nom: "Échirolles" },
+    ],
+  };
+  const essai = (extrait: string, id: string, valeur: number, annee = 2021) =>
+    unChiffre({ url, extrait, id, valeur, annee, ctx });
+
+  it.each([
+    [
+      "population",
+      "Grenoble, préfecture de l'Isère (38), compte 160 000 habitants en 2021",
+      160000,
+    ],
+    ["population", "Grenoble-Alpes Métropole, en Isère (38) : 450 000 habitants en 2021", 450000],
+    ["population", "Isère (38) : 450 000 habitants en 2021, dans la métropole grenobloise", 450000],
+    ["population", "À Grenoble, en Isère (38), 160 000 habitants en 2021", 160000],
+    ["population", "Isère (38) : 450 000 habitants en 2021, soit un tiers du département", 450000],
+    ["population", "Isère (38) : la population progresse, 12 000 habitants en 2021", 12000],
+    ["emploi_salarie", "Isère (38) : industrie, 80 000 salariés en 2021", 80000],
+    ["emploi_salarie", "Isère (38) : 80 000 salariés en 2021 et dans l'industrie", 80000],
+    ["offres_emploi", "Isère (38) : intérim, 3 000 offres d'emploi en 2021", 3000],
+    ["taux_chomage", "Isère (38) : jeunes de moins de 25 ans, 18,5 % de chômage en 2021", 18.5],
+    ["taux_chomage", "Isère (38) en 2021 : taux de chômage de 7,1 %, en France", 7.1],
+    ["entreprises", "Isère (38) : industrie, 3 000 entreprises en 2021", 3000],
+    ["etablissements", "Isère (38) : santé, 3 000 établissements en 2021", 3000],
+    [
+      "creations_entreprises",
+      "Isère (38) : micro-entrepreneurs, 3 000 créations d'entreprises en 2021",
+      3000,
+    ],
+    [
+      "creations_entreprises",
+      "Isère (38) : 3 000 créations d'entreprises en 2021, dont micro-entreprises",
+      3000,
+    ],
+    ["population", "Isère (38) : 120 000 habitants (69) en 2021", 120000],
+  ])("refusé : %s, « %s »", (id, extrait, valeur) => {
+    expect(essai(extrait, id, valeur).gardes).toEqual([]);
+  });
+
+  it.each([
+    "Isère (38) : 1 280 000 habitants en 2021",
+    "Isère (38) : 1 280 000 habitants au 1er janvier 2021",
+  ])("accepté : « %s »", (extrait) => {
+    expect(essai(extrait, "population", 1280000).gardes).toEqual(["population"]);
+  });
+
+  it("le code du département est insensible à la casse (2A)", () => {
+    const c: ContexteControle = { ...ctx, code: "2A", nomDepartement: "Corse-du-Sud" };
+    const r = unChiffre({
+      url: "https://www.insee.fr/fr/statistiques/1?geo=DEP-2A",
+      extrait: "Corse-du-Sud (2a) : 160 000 habitants en 2021",
+      id: "population",
+      valeur: 160000,
+      annee: 2021,
+      ctx: c,
     });
     expect(r.gardes).toEqual(["population"]);
   });
