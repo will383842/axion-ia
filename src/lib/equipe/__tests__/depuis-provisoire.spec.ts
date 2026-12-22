@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ficheDepuisProvisoire } from "../depuis-provisoire";
 import { fichePublique } from "..";
+import { libelleRole } from "../libelle-role";
 import type { FicheProvisoirePublique } from "../provisoire-lecture";
 
 const base: FicheProvisoirePublique = {
@@ -25,7 +26,7 @@ describe("page générique = gabarit membre v2", () => {
     expect((contenu.sectionsCategorie ?? []).length + contenu.identite.length).toBeGreaterThan(0);
     const texte = JSON.stringify(contenu);
     expect(texte).not.toMatch(/apporteur/i);
-    expect(texte).toMatch(/Collaborateur/);
+    expect(libelleRole(pub!)).toBe("Collaborateur Axion-IA.com dans la Vendée");
   });
   it("affiche « depuis <mois année> » issu de la contresignature", () => {
     const { contenu } = ficheDepuisProvisoire(base);
@@ -33,7 +34,12 @@ describe("page générique = gabarit membre v2", () => {
   });
   it("titre et description propres à chaque prénom", () => {
     const a = ficheDepuisProvisoire(base).contenu;
-    const b = ficheDepuisProvisoire({ ...base, slug: "noe", prenom: "Noé", departementCode: "29" }).contenu;
+    const b = ficheDepuisProvisoire({
+      ...base,
+      slug: "noe",
+      prenom: "Noé",
+      departementCode: "29",
+    }).contenu;
     expect(a.titreSeo).toContain("Alix");
     expect(b.titreSeo).toContain("Noé");
     expect(a.metaDescription).not.toBe(b.metaDescription);
