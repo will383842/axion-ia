@@ -53,7 +53,6 @@ const DETTE: Readonly<Record<string, number>> = {
   "src/app/[locale]/secteurs/page.tsx": 176,
   "src/app/[locale]/audit/demande/page.tsx": 190,
   "src/app/[locale]/interventions/dirigeants/page.tsx": 169,
-  "src/app/[locale]/implementation/par-fonction/page.tsx": 165,
   "src/app/[locale]/implementation/par-techno/page.tsx": 164,
 
   // ── Amorçage du périmètre `src/content/**`, 2026-08-27 ───────────────────

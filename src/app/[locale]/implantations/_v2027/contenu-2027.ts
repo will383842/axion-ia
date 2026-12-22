@@ -102,7 +102,7 @@ export const FAQ_HUB: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Pour quelles organisations ?",
-    r: "Entreprises, associations, collectivités, administrations et organisations : de la TPE à la PME.",
+    r: "Entreprises, de la TPE à la PME, associations, fédérations, collectivités et administrations.",
   },
   {
     q: "Comment réserver ?",
