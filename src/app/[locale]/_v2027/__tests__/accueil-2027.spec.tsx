@@ -36,13 +36,34 @@ async function rendu(): Promise<string> {
   return renderToStaticMarkup(await CorpsAccueil2027());
 }
 /**
- * La page SANS la carte de référence. Depuis le 22/12/2026 une carte s'affiche toujours sur l'accueil (sans fiche :
- * villes et régions, siège nommé). C'est le composant commun `CarteFranceUnique` : son texte (« Siège · Grenoble »,
- * demandé nommé par le dirigeant) et ses styles en ligne (positions des repères) relèvent de la charte de la carte,
- * pas des règles de CETTE page.
+ * La carte de référence reste CONTRÔLÉE comme le reste de la page (depuis le 22/12/2026 elle s'affiche toujours sur
+ * l'accueil : sans fiche, villes et régions, siège nommé). Seules deux exceptions, étroites et justifiées, existent.
  */
-const sansCarte = (html: string) =>
-  html.replace(/<figure[^>]*data-carte-france-unique[\s\S]*?<\/figure>/g, " ");
+const FIGURE_CARTE = /<figure[^>]*data-carte-france-unique[\s\S]*?<\/figure>/g;
+/**
+ * Exception 1 (formes interdites) : le libellé du siège dans la légende de la carte, demandé nommé par le dirigeant
+ * (charte, B11 bis : « le siège (Grenoble) reste visible et nommé »). Rien d'autre n'est retiré : le reste du texte
+ * de la carte, et le même mot partout ailleurs dans la page, passent par la garde.
+ */
+const LIBELLE_SIEGE = "Siège · Grenoble";
+const sansLibelleSiege = (html: string) =>
+  html.replace(FIGURE_CARTE, (figure) => figure.split(LIBELLE_SIEGE).join("Siège"));
+/**
+ * Exception 2 (styles en ligne) : dans la carte seulement, la POSITION d'un élément posé sur le dessin, qui ne peut
+ * pas vivre dans une feuille (une valeur par ville). Forme exacte exigée, élément par élément :
+ *  - nom d'une ville ou point d'une personne (`.cfu-fixe`, `.pt`) : `left` et `top` en pourcentage ;
+ *  - repère d'une région (`g.cfu-rep`) : centre de sa contre-échelle, en unités du tracé.
+ */
+const POSITIONS_CARTE: ReadonlyArray<{ balise: RegExp; style: RegExp }> = [
+  {
+    balise: /^<(?:span|div)\b[^>]*\bclass="(?:cfu-fixe|pt)(?: [^"]*)?"/,
+    style: /^left:\d+(?:\.\d+)?%;top:\d+(?:\.\d+)?%$/,
+  },
+  {
+    balise: /^<g\b[^>]*\bclass="cfu-rep"/,
+    style: /^transform-origin:\d+(?:\.\d+)?px \d+(?:\.\d+)?px$/,
+  },
+];
 /** Texte visible : un saut de ligne aux limites de blocs, une espace pour les balises en ligne. */
 const texteVisible = (html: string) =>
   html
@@ -75,7 +96,23 @@ describe("accueil v2027 : valeurs interdites", () => {
   });
 
   it("le HTML rendu : aucune forme interdite", async () => {
-    expect(sansPrixRendu(trouverInterdits(texteVisible(sansCarte(await rendu()))))).toEqual([]);
+    const html = await rendu();
+    expect(sansPrixRendu(trouverInterdits(texteVisible(sansLibelleSiege(html))))).toEqual([]);
+  });
+
+  it("la carte de référence est contrôlée elle aussi : seule exception, le libellé du siège, une fois", async () => {
+    const html = await rendu();
+    const figures = html.match(FIGURE_CARTE) ?? [];
+    expect(figures).toHaveLength(1);
+    const carte = figures[0]!;
+    // La carte a bien du texte soumis à la garde (villes, régions, outre-mer).
+    expect(texteVisible(carte)).toContain("Villes où nous intervenons");
+    expect(carte.split(LIBELLE_SIEGE)).toHaveLength(2);
+    // Sans l'exception, la garde voit le siège : elle regarde donc bien dans la carte.
+    expect(trouverInterdits(texteVisible(carte))).toEqual(["Grenoble"]);
+    expect(trouverInterdits(texteVisible(sansLibelleSiege(carte)))).toEqual([]);
+    // Hors de la carte, le mot reste interdit : l'exception ne s'étend pas à la page.
+    expect(html.replace(FIGURE_CARTE, " ")).not.toContain("Grenoble");
   });
 
   it("le prix, le seuil et le délai viennent des sources (rien de retapé)", async () => {
@@ -391,11 +428,25 @@ describe("accueil v2027 : feuille et images", () => {
     expect(carte).toContain('href="/fr/implantations/');
   });
 
-  it("aucun style en ligne autre que les variables de rang (--k, --col, --row), hors carte de référence", async () => {
-    const html = sansCarte(await rendu());
-    for (const s of html.matchAll(/style="([^"]*)"/g)) {
-      expect(s[1], s[1]).toMatch(/^(?:--(?:k|col|row):\d+;?)+$/);
+  it("aucun style en ligne autre que les variables de rang (--k, --col, --row) ; dans la carte, seules les positions sur le dessin", async () => {
+    const html = await rendu();
+    const carte = (html.match(FIGURE_CARTE) ?? [])[0]!;
+    const debutCarte = html.indexOf(carte);
+    const finCarte = debutCarte + carte.length;
+    let positions = 0;
+    for (const m of html.matchAll(/<[a-zA-Z][^<>]*?\sstyle="([^"]*)"/g)) {
+      const style = m[1]!;
+      const dansCarte = m.index >= debutCarte && m.index < finCarte;
+      const position =
+        dansCarte && POSITIONS_CARTE.some((p) => p.balise.test(m[0]) && p.style.test(style));
+      if (position) positions += 1;
+      else expect(style, m[0]).toMatch(/^(?:--(?:k|col|row):\d+;?)+$/);
     }
+    // L'exception sert vraiment (sinon elle serait à retirer) et ne couvre rien hors de la carte.
+    expect(positions).toBeGreaterThan(0);
+    expect(html.match(/style="/g)).toHaveLength(
+      [...html.matchAll(/<[a-zA-Z][^<>]*?\sstyle="/g)].length,
+    );
   });
 
   it("onglets des 40 tâches : boutons radio NON contrôlés (defaultChecked), sinon le clic ne change rien après hydratation", () => {

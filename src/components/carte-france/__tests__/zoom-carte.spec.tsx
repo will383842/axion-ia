@@ -1,13 +1,14 @@
 // Zoom de la carte de référence : paliers, calque transformé (jamais le viewBox), bornes douces, gestes, groupes,
-// étiquettes sans chevauchement, repli sans JavaScript. Données FICTIVES.
+// étiquettes sans chevauchement, repli sans JavaScript ; gestes tactiles (pincement, deux doigts, double-toucher,
+// un doigt qui ne capte jamais la page). Données FICTIVES.
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import type { FichePublique } from "@/lib/equipe";
 import { HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe/geo";
-import { CarteFranceUnique } from "../CarteFranceUnique";
+import { CarteFranceUnique, DessinFranceSombre } from "../CarteFranceUnique";
 import { CSS_SCENE } from "../scene-css";
 import ZoomCarte from "../ZoomCarte";
 import {
@@ -82,7 +83,32 @@ class PointeurFactice extends MouseEvent {
 }
 Object.defineProperty(globalThis, "PointerEvent", { value: PointeurFactice, configurable: true });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+/**
+ * Événement tactile factice (jsdom ne fabrique pas de `Touch`) : `doigts` = les doigts encore posés, `leves` = ceux
+ * que l'événement concerne (par défaut les mêmes), `t` = l'heure de l'événement en millisecondes.
+ */
+function toucher(
+  cible: Element,
+  type: "touchstart" | "touchmove" | "touchend" | "touchcancel",
+  doigts: ReadonlyArray<readonly [number, number]>,
+  o: { t?: number; leves?: ReadonlyArray<readonly [number, number]> } = {},
+): Event {
+  const e = new Event(type, { bubbles: true, cancelable: true });
+  const liste = (pts: ReadonlyArray<readonly [number, number]>) =>
+    pts.map(([clientX, clientY]) => ({ clientX, clientY }));
+  Object.defineProperty(e, "touches", { value: liste(doigts) });
+  Object.defineProperty(e, "changedTouches", { value: liste(o.leves ?? doigts) });
+  Object.defineProperty(e, "timeStamp", { value: o.t ?? 0 });
+  act(() => {
+    cible.dispatchEvent(e);
+  });
+  return e;
+}
 
 describe("paliers et bornes (logique pure)", () => {
   it("quatre paliers ×1, ×2, ×4, ×8 ; suivant et précédent vont de l'un à l'autre", () => {
@@ -354,13 +380,82 @@ describe("îlot de zoom : calque, boutons, clavier", () => {
 });
 
 describe("îlot de zoom : molette, double-clic, glisser", () => {
-  it("molette SANS Ctrl : la page défile (rien n'est capté) et un voile dit comment zoomer", () => {
+  /** La zone de zoom occupe un vrai rectangle à l'écran ; `haut` la déplace (la page a défilé). */
+  const placerZone = (zone: HTMLElement, haut = 0) => {
+    zone.getBoundingClientRect = () =>
+      ({ left: 0, top: haut, right: 800, bottom: haut + 600, width: 800, height: 600 }) as DOMRect;
+  };
+  const attendre = (ms: number) =>
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+
+  it("molette SANS Ctrl : la page défile (rien n'est capté) ; le voile n'arrive que si le curseur RESTE sur la carte", () => {
+    vi.useFakeTimers();
     const { zone, calque, scene } = monter();
-    expect(fireEvent.wheel(zone, { deltaY: 120 })).toBe(true);
-    expect(calque.style.transform).toBe("");
+    placerZone(zone);
     const voile = scene.querySelector<HTMLElement>("[data-voile]")!;
+    expect(fireEvent.wheel(zone, { deltaY: 120, clientX: 400, clientY: 300 })).toBe(true);
+    expect(calque.style.transform).toBe("");
+    // Rien tout de suite : la molette tourne encore peut-être.
+    expect(voile.hasAttribute("data-vu")).toBe(false);
+    attendre(200);
+    fireEvent.wheel(zone, { deltaY: 120, clientX: 400, clientY: 300 });
+    attendre(200);
+    // 400 ms après le premier cran, mais 200 ms seulement après le dernier : toujours rien.
+    expect(voile.hasAttribute("data-vu")).toBe(false);
+    attendre(150);
     expect(voile.hasAttribute("data-vu")).toBe(true);
     expect(voile.textContent).toMatch(/(Ctrl|⌘) \+ molette pour zoomer/);
+    attendre(1500);
+    expect(voile.hasAttribute("data-vu")).toBe(false);
+  });
+
+  it("simple défilement de la page : la carte est passée sous le curseur puis repartie, le voile ne clignote pas", () => {
+    vi.useFakeTimers();
+    const { zone, scene } = monter();
+    placerZone(zone);
+    const voile = scene.querySelector<HTMLElement>("[data-voile]")!;
+    for (let i = 0; i < 6; i += 1) {
+      fireEvent.wheel(zone, { deltaY: 120, clientX: 400, clientY: 300 });
+      expect(voile.hasAttribute("data-vu")).toBe(false);
+      attendre(60);
+    }
+    // La page a défilé : la carte n'est plus sous le curseur quand la molette s'arrête.
+    placerZone(zone, -900);
+    attendre(2000);
+    expect(voile.hasAttribute("data-vu")).toBe(false);
+  });
+
+  it("voile de la molette : une seule fois par passage du curseur sur la carte", () => {
+    vi.useFakeTimers();
+    const { zone, scene } = monter();
+    placerZone(zone);
+    const voile = scene.querySelector<HTMLElement>("[data-voile]")!;
+    const molette = () => {
+      fireEvent.wheel(zone, { deltaY: 120, clientX: 400, clientY: 300 });
+      attendre(350);
+    };
+    molette();
+    expect(voile.hasAttribute("data-vu")).toBe(true);
+    attendre(1500);
+    molette();
+    expect(voile.hasAttribute("data-vu")).toBe(false);
+    // Le curseur sort puis revient : nouveau passage.
+    fireEvent.pointerLeave(zone);
+    molette();
+    expect(voile.hasAttribute("data-vu")).toBe(true);
+  });
+
+  it("Ctrl + molette juste après une molette seule : on zoome, le voile ne vient pas par-dessus", () => {
+    vi.useFakeTimers();
+    const { zone, calque, scene } = monter();
+    placerZone(zone);
+    fireEvent.wheel(zone, { deltaY: 120, clientX: 400, clientY: 300 });
+    fireEvent.wheel(zone, { deltaY: -120, ctrlKey: true, clientX: 400, clientY: 300 });
+    attendre(1000);
+    expect(calque.style.transform).toContain("scale(2.0000)");
+    expect(scene.querySelector("[data-voile]")!.hasAttribute("data-vu")).toBe(false);
   });
 
   it("Ctrl + molette : un cran = un palier, la page ne défile pas", () => {
@@ -402,12 +497,408 @@ describe("îlot de zoom : molette, double-clic, glisser", () => {
     expect(fireEvent.click(zone)).toBe(false);
   });
 
+  it("glisser : le pointeur est capturé au premier mouvement, puis libéré au lâcher (et à l'annulation)", () => {
+    const { zone, bouton } = monter();
+    const tenus = new Set<number>();
+    const capturer = vi.fn((id: number) => void tenus.add(id));
+    const liberer = vi.fn((id: number) => void tenus.delete(id));
+    Object.assign(zone, {
+      setPointerCapture: capturer,
+      releasePointerCapture: liberer,
+      hasPointerCapture: (id: number) => tenus.has(id),
+    });
+    fireEvent.click(bouton("Zoomer"));
+    fireEvent.pointerDown(zone, { pointerId: 7, button: 0, clientX: 300, clientY: 300 });
+    // Un appui sans mouvement ne capture rien : un clic reste un clic.
+    expect(capturer).not.toHaveBeenCalled();
+    fireEvent.pointerMove(zone, { pointerId: 7, clientX: 280, clientY: 290 });
+    fireEvent.pointerMove(zone, { pointerId: 7, clientX: 260, clientY: 280 });
+    expect(capturer).toHaveBeenCalledTimes(1);
+    expect(capturer).toHaveBeenCalledWith(7);
+    expect(tenus.has(7)).toBe(true);
+    fireEvent.pointerUp(zone, { pointerId: 7, clientX: 260, clientY: 280 });
+    expect(liberer).toHaveBeenCalledWith(7);
+    expect(tenus.size).toBe(0);
+    expect(zone.hasAttribute("data-glisse")).toBe(false);
+
+    // Geste annulé par le navigateur : même libération.
+    fireEvent.pointerDown(zone, { pointerId: 9, button: 0, clientX: 300, clientY: 300 });
+    fireEvent.pointerMove(zone, { pointerId: 9, clientX: 250, clientY: 300 });
+    expect(tenus.has(9)).toBe(true);
+    fireEvent.pointerCancel(zone, { pointerId: 9, clientX: 250, clientY: 300 });
+    expect(tenus.size).toBe(0);
+    expect(zone.hasAttribute("data-glisse")).toBe(false);
+  });
+
+  it("un autre pointeur ne déplace ni ne termine le glissement en cours", () => {
+    const { zone, calque, bouton } = monter();
+    fireEvent.click(bouton("Zoomer"));
+    fireEvent.pointerDown(zone, { pointerId: 1, button: 0, clientX: 300, clientY: 300 });
+    fireEvent.pointerMove(zone, { pointerId: 1, clientX: 260, clientY: 280 });
+    const pendant = calque.style.transform;
+    fireEvent.pointerMove(zone, { pointerId: 2, clientX: 10, clientY: 10 });
+    fireEvent.pointerUp(zone, { pointerId: 2, clientX: 10, clientY: 10 });
+    expect(calque.style.transform).toBe(pendant);
+    expect(zone.hasAttribute("data-glisse")).toBe(true);
+  });
+
+  it("démontage juste après un glissement : aucun minuteur ne reste en attente", () => {
+    vi.useFakeTimers();
+    const { zone, bouton, unmount } = monter();
+    fireEvent.click(bouton("Zoomer"));
+    fireEvent.pointerDown(zone, { pointerId: 1, button: 0, clientX: 300, clientY: 300 });
+    fireEvent.pointerMove(zone, { pointerId: 1, clientX: 260, clientY: 280 });
+    fireEvent.pointerUp(zone, { pointerId: 1, clientX: 260, clientY: 280 });
+    fireEvent.wheel(zone, { deltaY: 120 });
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("non zoomée, glisser ne capte rien (la page reste libre)", () => {
     const { zone, calque } = monter();
     fireEvent.pointerDown(zone, { pointerId: 1, button: 0, clientX: 300, clientY: 300 });
     fireEvent.pointerMove(zone, { pointerId: 1, clientX: 200, clientY: 200 });
     expect(zone.hasAttribute("data-glisse")).toBe(false);
     expect(calque.style.transform).toBe("");
+  });
+});
+
+describe("îlot de zoom : tactile", () => {
+  const voileDe = (scene: HTMLElement) => scene.querySelector<HTMLElement>("[data-voile]")!;
+
+  it("pincement à deux doigts : zoom continu, ancré entre les doigts, la page ne bouge pas", () => {
+    const { zone, calque, scene } = monter();
+    // Deux doigts écartés de 100 px, milieu en (250, 300).
+    const debut = toucher(zone, "touchstart", [
+      [200, 300],
+      [300, 300],
+    ]);
+    expect(debut.defaultPrevented).toBe(true);
+    // Écartés de 200 px autour du même milieu : ×2, le point sous le milieu n'a pas bougé.
+    const ecart = toucher(zone, "touchmove", [
+      [150, 300],
+      [350, 300],
+    ]);
+    expect(ecart.defaultPrevented).toBe(true);
+    expect(calque.style.transform).toBe("translate(-250.00px, -300.00px) scale(2.0000)");
+    expect(scene.style.getPropertyValue("--zk")).toBe("2.0000");
+    // Écart intermédiaire : le zoom suit les doigts, sans attendre un palier.
+    toucher(zone, "touchmove", [
+      [175, 300],
+      [325, 300],
+    ]);
+    expect(calque.style.transform).toContain("scale(1.5000)");
+    toucher(zone, "touchmove", [
+      [150, 300],
+      [350, 300],
+    ]);
+    toucher(zone, "touchend", [], {
+      leves: [
+        [150, 300],
+        [350, 300],
+      ],
+    });
+    expect(calque.style.transform).toBe("translate(-250.00px, -300.00px) scale(2.0000)");
+    expect(scene.hasAttribute("data-zoome")).toBe(true);
+    expect(calque.style.willChange).toBe("");
+  });
+
+  it("pincement refermé sous la vue d'ensemble : retour exact à l'identité au lâcher", () => {
+    const { zone, calque } = monter();
+    toucher(zone, "touchstart", [
+      [150, 300],
+      [350, 300],
+    ]);
+    toucher(zone, "touchmove", [
+      [200, 300],
+      [300, 300],
+    ]);
+    expect(calque.style.transform).toMatch(/scale\(0\.\d+\)/);
+    toucher(zone, "touchend", []);
+    expect(calque.style.transform).toBe("");
+  });
+
+  it("déplacement à deux doigts : la carte zoomée suit les doigts, sans changer d'échelle", () => {
+    const { zone, calque, bouton } = monter();
+    fireEvent.click(bouton("Zoomer"));
+    expect(calque.style.transform).toBe("translate(-280.00px, -269.00px) scale(2.0000)");
+    toucher(zone, "touchstart", [
+      [200, 300],
+      [300, 300],
+    ]);
+    const glisse = toucher(zone, "touchmove", [
+      [160, 270],
+      [260, 270],
+    ]);
+    expect(glisse.defaultPrevented).toBe(true);
+    expect(calque.style.transform).toBe("translate(-320.00px, -299.00px) scale(2.0000)");
+    toucher(zone, "touchend", []);
+    expect(calque.style.transform).toBe("translate(-320.00px, -299.00px) scale(2.0000)");
+  });
+
+  it("deux doigts au-delà du bord : la carte résiste, puis revient dans ses bornes au lâcher", () => {
+    const { zone, calque, bouton } = monter();
+    fireEvent.click(bouton("Zoomer"));
+    toucher(zone, "touchstart", [
+      [200, 300],
+      [300, 300],
+    ]);
+    toucher(zone, "touchmove", [
+      [700, 300],
+      [800, 300],
+    ]);
+    const tx = Number(/translate\((-?[\d.]+)px/.exec(calque.style.transform)![1]);
+    // Demandé : -280 + 500 = 220 px au-delà du bord gauche ; obtenu : un dépassement réduit.
+    expect(tx).toBeGreaterThan(0);
+    expect(tx).toBeLessThan(220);
+    toucher(zone, "touchend", []);
+    expect(calque.style.transform).toBe("translate(0.00px, -269.00px) scale(2.0000)");
+  });
+
+  it("double-toucher : palier suivant sous le doigt ; jamais sur un lien, ni deux touchers éloignés ou lents", () => {
+    const { zone, calque, container } = monter();
+    const toucherBref = (cible: Element, x: number, y: number, t: number) => {
+      const debut = toucher(cible, "touchstart", [[x, y]], { t });
+      toucher(cible, "touchend", [], { t: t + 60, leves: [[x, y]] });
+      return debut;
+    };
+    // Sur un lien : le lien garde ses deux touchers.
+    const lien = container.querySelector("a.dot")!;
+    toucherBref(lien, 100, 100, 0);
+    toucherBref(lien, 100, 100, 200);
+    expect(calque.style.transform).toBe("");
+    // Deux touchers trop éloignés l'un de l'autre.
+    toucherBref(zone, 100, 100, 1000);
+    toucherBref(zone, 200, 100, 1200);
+    expect(calque.style.transform).toBe("");
+    // Deux touchers trop espacés dans le temps.
+    toucherBref(zone, 100, 100, 3000);
+    toucherBref(zone, 100, 100, 3600);
+    expect(calque.style.transform).toBe("");
+    // Double-toucher : ×2, ancré sous le doigt.
+    toucherBref(zone, 100, 100, 5000);
+    expect(toucherBref(zone, 104, 98, 5200).defaultPrevented).toBe(false);
+    expect(calque.style.transform).toBe("translate(-104.00px, -98.00px) scale(2.0000)");
+    // Encore : ×4, puis ×8, puis plus rien (zoom maximal).
+    toucherBref(zone, 104, 98, 6000);
+    toucherBref(zone, 104, 98, 6200);
+    expect(calque.style.transform).toContain("scale(4.0000)");
+    toucherBref(zone, 104, 98, 7000);
+    toucherBref(zone, 104, 98, 7200);
+    expect(calque.style.transform).toContain("scale(8.0000)");
+    const auMax = calque.style.transform;
+    toucherBref(zone, 104, 98, 8000);
+    toucherBref(zone, 104, 98, 8200);
+    expect(calque.style.transform).toBe(auMax);
+  });
+
+  it("un doigt ne capte JAMAIS le défilement de la page : ni à la vue d'ensemble, ni carte zoomée", () => {
+    const { zone, calque, scene, bouton } = monter();
+    const unDoigt = () => [
+      toucher(zone, "touchstart", [[300, 300]], { t: 0 }),
+      toucher(zone, "touchmove", [[300, 260]], { t: 40 }),
+      toucher(zone, "touchmove", [[300, 180]], { t: 80 }),
+      toucher(zone, "touchend", [], { t: 120, leves: [[300, 180]] }),
+    ];
+    for (const e of unDoigt()) expect(e.defaultPrevented).toBe(false);
+    expect(calque.style.transform).toBe("");
+    // Vue d'ensemble : aucun voile, la page défile simplement.
+    expect(voileDe(scene).hasAttribute("data-vu")).toBe(false);
+
+    fireEvent.click(bouton("Zoomer"));
+    const zoomee = calque.style.transform;
+    for (const e of unDoigt()) expect(e.defaultPrevented).toBe(false);
+    expect(calque.style.transform).toBe(zoomee);
+  });
+
+  it("voile « Deux doigts » : un doigt qui glisse sur la carte ZOOMÉE dit comment la déplacer, 1,5 s", () => {
+    vi.useFakeTimers();
+    const { zone, scene, bouton } = monter();
+    fireEvent.click(bouton("Zoomer"));
+    toucher(zone, "touchstart", [[300, 300]]);
+    // Un simple tremblement du doigt ne montre rien.
+    toucher(zone, "touchmove", [[304, 305]]);
+    expect(voileDe(scene).hasAttribute("data-vu")).toBe(false);
+    toucher(zone, "touchmove", [[300, 340]]);
+    expect(voileDe(scene).hasAttribute("data-vu")).toBe(true);
+    expect(voileDe(scene).textContent).toBe("Deux doigts pour déplacer la carte");
+    expect(voileDe(scene).getAttribute("aria-hidden")).toBe("true");
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(voileDe(scene).hasAttribute("data-vu")).toBe(false);
+    // Le second doigt arrive : le voile s'efface tout de suite.
+    toucher(zone, "touchstart", [[300, 300]]);
+    toucher(zone, "touchmove", [[300, 340]]);
+    expect(voileDe(scene).hasAttribute("data-vu")).toBe(true);
+    toucher(zone, "touchstart", [
+      [300, 340],
+      [400, 340],
+    ]);
+    expect(voileDe(scene).hasAttribute("data-vu")).toBe(false);
+  });
+
+  it("lever un doigt pendant un pincement : la carte reste où elle est, le doigt restant glisse sans la déplacer", () => {
+    const { zone, calque, scene } = monter();
+    toucher(zone, "touchstart", [
+      [200, 300],
+      [300, 300],
+    ]);
+    toucher(zone, "touchmove", [
+      [150, 300],
+      [350, 300],
+    ]);
+    // Un doigt se lève : fin du pincement, la vue est posée.
+    toucher(zone, "touchend", [[150, 300]], { leves: [[350, 300]] });
+    const posee = calque.style.transform;
+    expect(posee).toBe("translate(-250.00px, -300.00px) scale(2.0000)");
+    expect(calque.style.willChange).toBe("");
+    // Le doigt restant glisse : la carte ne saute pas, rien n'est capté, aucun voile ne clignote.
+    const suite = [
+      toucher(zone, "touchmove", [[150, 240]], { t: 50 }),
+      toucher(zone, "touchmove", [[150, 120]], { t: 90 }),
+      toucher(zone, "touchend", [], { t: 130, leves: [[150, 120]] }),
+    ];
+    for (const e of suite) expect(e.defaultPrevented).toBe(false);
+    expect(calque.style.transform).toBe(posee);
+    expect(voileDe(scene).hasAttribute("data-vu")).toBe(false);
+    // Et ce lever de doigt ne compte pas comme le premier toucher d'un double-toucher.
+    toucher(zone, "touchstart", [[150, 120]], { t: 200 });
+    toucher(zone, "touchend", [], { t: 240, leves: [[150, 120]] });
+    expect(calque.style.transform).toBe(posee);
+  });
+
+  it("le second doigt revient après un lever : le pincement reprend de la vue posée, sans saut", () => {
+    const { zone, calque } = monter();
+    toucher(zone, "touchstart", [
+      [200, 300],
+      [300, 300],
+    ]);
+    toucher(zone, "touchmove", [
+      [150, 300],
+      [350, 300],
+    ]);
+    toucher(zone, "touchend", [[150, 300]], { leves: [[350, 300]] });
+    toucher(zone, "touchstart", [
+      [150, 300],
+      [250, 300],
+    ]);
+    expect(calque.style.transform).toBe("translate(-250.00px, -300.00px) scale(2.0000)");
+    toucher(zone, "touchmove", [
+      [100, 300],
+      [300, 300],
+    ]);
+    expect(calque.style.transform).toContain("scale(4.0000)");
+  });
+
+  it("geste tactile annulé par le navigateur : la carte revient dans ses bornes, rien ne reste en cours", () => {
+    const { zone, calque } = monter();
+    toucher(zone, "touchstart", [
+      [200, 300],
+      [300, 300],
+    ]);
+    toucher(zone, "touchmove", [
+      [150, 300],
+      [350, 300],
+    ]);
+    toucher(zone, "touchcancel", []);
+    expect(calque.style.transform).toBe("translate(-250.00px, -300.00px) scale(2.0000)");
+    expect(calque.style.willChange).toBe("");
+    // Un doigt seul ensuite : plus aucun pincement en cours.
+    expect(toucher(zone, "touchmove", [[10, 10]]).defaultPrevented).toBe(false);
+    expect(calque.style.transform).toBe("translate(-250.00px, -300.00px) scale(2.0000)");
+  });
+});
+
+/** Scène dont une ville n'a AUCUN point rendu par le serveur : seulement son lien « +N » vers la liste. */
+function SceneSansPoint({ points, plus }: { points: PointZoom[]; plus: string }) {
+  return (
+    <section data-zone-zoom="">
+      <div className="cfu-scene" data-cadre-carte="">
+        <div className="cfu-calque" data-calque="">
+          <svg viewBox={`0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`} />
+          <div className="couche">
+            <a className="bulle2" href={`#${points[0]!.ancre}`} data-plus="">
+              {plus}
+            </a>
+          </div>
+          <div data-pastilles="" />
+        </div>
+        <ZoomCarte points={points} />
+      </div>
+    </section>
+  );
+}
+
+describe("îlot de zoom : ville sans point rendu par le serveur (« +N »)", () => {
+  const actives = (c: HTMLElement) =>
+    c.querySelectorAll<HTMLElement>(".cfu-groupe:not([data-inactif]) [data-pastille]");
+
+  it("à ×1 le lien « +N » du serveur mène à la liste ; l'îlot n'ajoute ni ne retire rien", () => {
+    const trois = Array.from({ length: 3 }, (_, i) => pt(`m${i}`, 520, 250, "Paris"));
+    const { container } = render(<SceneSansPoint points={trois} plus="+3" />);
+    const lien = container.querySelector<HTMLAnchorElement>("a[data-plus]")!;
+    expect(lien.getAttribute("href")).toBe("#liste-Paris");
+    expect(lien.textContent).toBe("+3");
+    expect(actives(container)).toHaveLength(0);
+    expect(container.querySelectorAll("[data-point]")).toHaveLength(0);
+  });
+
+  it("même ville, trois personnes sans point : jamais de couronne vide, une pastille LIEN à chaque palier jusqu'à ×8", () => {
+    const trois = Array.from({ length: 3 }, (_, i) => pt(`m${i}`, 520, 250, "Paris"));
+    const { container } = render(<SceneSansPoint points={trois} plus="+3" />);
+    for (const k of [2, 4, 8]) {
+      fireEvent.click(screen.getByRole("button", { name: "Zoomer" }));
+      const [pastille, ...autres] = [...actives(container)];
+      expect(autres).toHaveLength(0);
+      expect(pastille!.tagName).toBe("A");
+      expect(pastille!.getAttribute("href")).toBe("#liste-Paris");
+      expect(pastille!.textContent).toBe("3");
+      expect(pastille!.getAttribute("aria-label")).toBe(
+        "3 collaborateurs autour de Paris : voir la liste",
+      );
+      expect(pastille!.hasAttribute("tabindex")).toBe(false);
+      // Aucune couronne : ses membres n'auraient aucun point à y poser.
+      expect(
+        container.querySelector('.cfu-groupe:not([data-inactif])[data-groupe="couronne"]'),
+      ).toBeNull();
+      expect(container.querySelector<HTMLElement>("[data-cadre-carte]")!.dataset.niveau).toBe(
+        String(k),
+      );
+    }
+    expect(screen.getByRole("button", { name: "Zoomer" })).toHaveProperty("disabled", true);
+  });
+
+  it("villes voisines sans point : bouton « zoomer sur ce groupe » tant qu'un zoom peut les séparer, lien au zoom maximal", () => {
+    const voisins = [pt("a", 500, 500, "Lyon"), pt("b", 503, 500, "Villeurbanne")];
+    const { container } = render(<SceneSansPoint points={voisins} plus="+2" />);
+    fireEvent.click(screen.getByRole("button", { name: "Zoomer" }));
+    const aDeux = actives(container)[0]!;
+    expect(aDeux.tagName).toBe("BUTTON");
+    expect(aDeux.getAttribute("aria-label")).toContain("zoomer sur ce groupe");
+    fireEvent.click(screen.getByRole("button", { name: "Zoomer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Zoomer" }));
+    // ×8 : plus rien ne peut les séparer et ils n'ont pas de point : la pastille ouvre la liste.
+    const auMax = actives(container);
+    expect(auMax).toHaveLength(1);
+    expect(auMax[0]!.tagName).toBe("A");
+    expect(auMax[0]!.getAttribute("href")).toBe("#liste-Lyon");
+    expect(auMax[0]!.textContent).toBe("2");
+  });
+
+  it("une personne seule sans point : une pastille « 1 » qui mène à la liste, jamais un point fantôme", () => {
+    const { container } = render(
+      <SceneSansPoint points={[pt("seule", 300, 300, "Tours")]} plus="+1" />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Zoomer" }));
+    const [pastille, ...autres] = [...actives(container)];
+    expect(autres).toHaveLength(0);
+    expect(pastille!.tagName).toBe("A");
+    expect(pastille!.getAttribute("href")).toBe("#liste-Tours");
+    expect(pastille!.getAttribute("aria-label")).toBe(
+      "1 collaborateur autour de Tours : voir la liste",
+    );
   });
 });
 
@@ -494,11 +985,74 @@ describe("îlot de zoom : groupes et repli", () => {
 
 describe("feuille de la scène : taille constante à l'écran et formats", () => {
   it("contour, grains, points et pastilles sont contre-mis à l'échelle par --zk", () => {
-    expect(CSS_SCENE).toContain(".cfu-contour{stroke-width:calc(2px / var(--zk,1))}");
+    // Contour : la feuille seule, divisée par l'échelle du dessin (hauteur du calque / 962) ET par le zoom.
+    expect(CSS_SCENE).toContain(
+      ".cfu-calque .cfu-contour{stroke-width:calc(2px / (tan(atan2(var(--hc),962px)) * var(--zk,1)))}",
+    );
     expect(CSS_SCENE).toContain(".cfu-grain{transform:scale(calc(1 / var(--zk,1)))}");
     expect(CSS_SCENE).toMatch(
       /\.cfu-rep,\.cfu-fixe,\.cfu-calque \.pt[^{]*\{scale:calc\(1 \/ var\(--zk,1\)\)\}/,
     );
+  });
+
+  it("contour : UN seul mécanisme par contexte (jamais `vector-effect` ET la feuille sur le même tracé)", () => {
+    const fiche = { slug: "ana", nom: "ana", initiales: "X", categorie: "apporteur", accord: "f" };
+    const scene = renderToStaticMarkup(
+      <CarteFranceUnique
+        usage="collaborateurs"
+        fiches={[
+          {
+            ...fiche,
+            fonction: "",
+            reponseQui: "",
+            estDirigeantPrincipal: false,
+            afficherSurCarte: true,
+            departement: "69",
+          } as FichePublique,
+        ]}
+      />,
+    );
+    const contours = scene.match(/<path[^>]*data-contour=""[^>]*>/g) ?? [];
+    expect(contours.length).toBeGreaterThan(0);
+    for (const c of contours) {
+      // Dans la scène zoomable : la feuille, sans `vector-effect`.
+      expect(c).toContain('class="cfu-contour"');
+      expect(c).not.toContain("vector-effect");
+    }
+    // Dessin fixe (jamais transformé) : `vector-effect` seul, hors de portée de la règle de la feuille.
+    const fixe = renderToStaticMarkup(
+      <svg viewBox={`0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`}>
+        <DessinFranceSombre idBase="t" />
+      </svg>,
+    );
+    const contourFixe = /<path[^>]*data-contour=""[^>]*>/.exec(fixe)![0];
+    expect(contourFixe).toContain('vector-effect="non-scaling-stroke"');
+    expect(contourFixe).not.toContain("cfu-contour");
+    expect(CSS_SCENE.match(/cfu-contour/g)).toHaveLength(1);
+  });
+
+  it("aucun sélecteur nu : chaque règle de la feuille commence dans la carte (.cfu…)", () => {
+    const sansMedia = CSS_SCENE.replace(/@(container|media)[^{]*\{/g, "");
+    // Découpe aux virgules de premier niveau seulement (pas celles de `:is(…)` ou `:not(…)`).
+    const decouper = (liste: string): string[] => {
+      const morceaux: string[] = [];
+      let niveau = 0;
+      let courant = "";
+      for (const c of liste) {
+        if (c === "(") niveau += 1;
+        if (c === ")") niveau -= 1;
+        if (c === "," && niveau === 0) {
+          morceaux.push(courant.trim());
+          courant = "";
+        } else courant += c;
+      }
+      return [...morceaux, courant.trim()];
+    };
+    const selecteurs = [...sansMedia.matchAll(/(?:^|\})\s*([^{}]+)\{/g)].flatMap((m) =>
+      decouper(m[1]!),
+    );
+    expect(selecteurs.length).toBeGreaterThan(60);
+    for (const sel of selecteurs) expect(sel, sel).toMatch(/^(\.cfu|:is\(\.cfu)/);
   });
 
   it("formats : 1/1 environ en mobile, 4/3 en tablette, 16/9 à partir de 900 px, 1280 px au plus", () => {

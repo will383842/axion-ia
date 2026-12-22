@@ -64,12 +64,24 @@ const PALIERS_TRAME = [1, 2, 4, 8] as const;
  * Le seul dessin de la silhouette : contour + trame de points. À poser DANS un `<svg viewBox="0 0 1000 962">`.
  * `idBase` rend les identifiants uniques (utiliser `useId()`).
  *
- * Net à tous les zooms : le contour garde son épaisseur à l'écran (`vector-effect` + `--zk`), les grains de la
- * trame gardent leur taille (`.cfu-grain`), et la trame est redessinée par palier : une trame par palier, de pas
- * divisé par 2, 4, 8, calée pour que les grains du palier précédent restent à leur place. Hors de la carte de
- * référence (aucune feuille, aucun zoom), seule la trame ×1 se voit.
+ * Net à tous les zooms : le contour garde 2 px à l'écran, les grains de la trame gardent leur taille
+ * (`.cfu-grain`), et la trame est redessinée par palier : une trame par palier, de pas divisé par 2, 4, 8, calée
+ * pour que les grains du palier précédent restent à leur place. Hors de la carte de référence (aucune feuille,
+ * aucun zoom), seule la trame ×1 se voit.
+ *
+ * Épaisseur du contour : UN seul mécanisme par contexte, jamais les deux.
+ *  - `zoomable` (la scène de la carte de référence) : la feuille seule (`.cfu-calque .cfu-contour`), qui divise
+ *    l'épaisseur par l'échelle du dessin et par le zoom. Aucun `vector-effect` : selon le moteur, il compte ou non
+ *    la transformation CSS du calque, et le cumul donnait 2/k px.
+ *  - sinon (dessin fixe, jamais transformé) : `vector-effect="non-scaling-stroke"` seul, sans règle de feuille.
  */
-export function DessinFranceSombre({ idBase }: { idBase: string }) {
+export function DessinFranceSombre({
+  idBase,
+  zoomable = false,
+}: {
+  idBase: string;
+  zoomable?: boolean | undefined;
+}) {
   const base = nettoyer(idBase);
   const idDecoupe = `${base}-fr`;
   return (
@@ -101,13 +113,14 @@ export function DessinFranceSombre({ idBase }: { idBase: string }) {
       </defs>
       <path
         d={FOND_FRANCE_PATH}
-        className="cfu-contour"
         data-contour=""
         fill={FOND_SILHOUETTE}
         stroke={SOLAIRE}
         strokeWidth="2"
         strokeLinejoin="round"
-        vectorEffect="non-scaling-stroke"
+        {...(zoomable
+          ? { className: "cfu-contour" }
+          : { vectorEffect: "non-scaling-stroke" as const })}
       />
       {PALIERS_TRAME.map((n) => (
         <rect
@@ -412,7 +425,7 @@ export function SceneCarte({
             : { role: "img", "aria-label": titre })}
           xmlns="http://www.w3.org/2000/svg"
         >
-          <DessinFranceSombre idBase={id} />
+          <DessinFranceSombre idBase={id} zoomable />
           {reperes.map((r) => (
             <Repere key={r.id} r={r} decoratif={decoratif} />
           ))}

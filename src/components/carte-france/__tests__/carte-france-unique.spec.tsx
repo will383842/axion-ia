@@ -35,7 +35,9 @@ describe("CarteFranceUnique : usages « vitrine »", () => {
     expect(compte(regions, /<pattern /g)).toBe(4);
     expect(compte(regions, /data-trame="[248]"[^>]*opacity="0"/g)).toBe(3);
     // Contour à épaisseur constante à l'écran, et un seul calque transformable par carte.
-    expect(regions).toContain('vector-effect="non-scaling-stroke"');
+    expect(regions).toMatch(/<path[^>]*data-contour=""[^>]*class="cfu-contour"/);
+    // Dans la scène, l'épaisseur vient de la feuille seule : jamais `vector-effect` en plus (2/k px selon le moteur).
+    expect(regions).not.toContain("vector-effect");
     expect(compte(regions, /data-calque=""/g)).toBe(1);
     expect(regions).not.toContain("<script");
     expect(regions).not.toContain("pep-creme-abricot");
