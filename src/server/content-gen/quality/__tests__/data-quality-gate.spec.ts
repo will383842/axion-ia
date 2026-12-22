@@ -49,6 +49,30 @@ describe("validateDataQuality", () => {
     expect(r.reasons.join(" ")).toMatch(/expert/);
   });
 
+  it("C50 : actualité avec lien source, 1/2 citations = forme notée, ne retient pas", () => {
+    const base = {
+      contentType: "blog_from_rss",
+      keyTakeaway: null,
+      expertQuote: null,
+      faqJson: faq(4),
+      directAnswer: words(45),
+      citationsEnForme: true,
+    };
+    const un = validateDataQuality({ ...base, citationCount: 1 });
+    expect(un.ok).toBe(true);
+    expect(un.reasons).toEqual([]);
+    expect(un.notes.join(" ")).toContain("citations externes insuffisantes (1/2)");
+    // Le drapeau ne rend pas les autres manques (FAQ) non bloquants.
+    expect(validateDataQuality({ ...base, faqJson: faq(1), citationCount: 1 }).ok).toBe(false);
+    // Sans le drapeau (actualité sans lien source, C28) ou pour un blog : toujours bloquant.
+    expect(validateDataQuality({ ...base, citationsEnForme: false, citationCount: 0 }).ok).toBe(
+      false,
+    );
+    expect(
+      validateDataQuality({ ...completeBlog, citationCount: 1, citationsEnForme: true }).ok,
+    ).toBe(false);
+  });
+
   it("n'exige PAS point clé/expert pour la veille (blog_from_rss)", () => {
     const r = validateDataQuality({
       contentType: "blog_from_rss",
