@@ -145,7 +145,7 @@ export function jsonLdListe(entree: {
   dateModification: string;
   /** Le hub seul porte l'identifiant `#collectionpage` cité par les cas. */
   estLeHub: boolean;
-  questions?: ReadonlyArray<{ q: string; r: string }>;
+  questions?: ReadonlyArray<{ q: string; r: string }> | undefined;
 }): ReadonlyArray<Noeud> {
   const { url } = entree;
   const graphe: Noeud[] = [
