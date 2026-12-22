@@ -70,12 +70,12 @@ export function pireCoutTour(
   cout: (u: UsageCumule) => number,
   dernier: { jetonsEntree: number; jetonsSortie: number },
   restant: { recherches: number; lectures: number },
-  enReprise: boolean = false,
+  enReprise: boolean | number = false,
 ): number {
   const n = restant.recherches + restant.lectures;
   const depart =
     Math.max(JETONS_ENTREE_DEPART, dernier.jetonsEntree + dernier.jetonsSortie) +
-    (enReprise ? JETONS_PAR_OUTIL : 0);
+    JETONS_PAR_OUTIL * (enReprise === true ? 1 : Math.max(0, Number(enReprise) || 0));
   const entree = (n + 1) * depart + JETONS_PAR_OUTIL * ((n * (n + 1)) / 2);
   return cout({
     jetonsEntree: entree,
@@ -559,6 +559,8 @@ export async function rechercherFicheDepartement(
   let facturable = false;
   const cout = deps.coutReel ?? (await coutParDefaut());
   const dernier = { jetonsEntree: 0, jetonsSortie: 0 };
+  /** Outils serveur (recherches + lectures) de la dernière réponse mise en suite. */
+  let outilsDerniereReponse = 0;
 
   for (let tour = 0; tour <= MAX_REPRISES; tour++) {
     const restant = DELAI_TOTAL_MS - (maintenant() - debut);
@@ -568,7 +570,14 @@ export async function rechercherFicheDepartement(
       lectures: Math.max(0, MAX_LECTURES - usage.lectures),
     };
     // Borne du tour qui part : coût déjà atteint + pire coût de ce tour.
-    const coutAuMoins = cout(usage) + pireCoutTour(cout, dernier, restantOutils, suite.length > 0);
+    const coutAuMoins =
+      cout(usage) +
+      pireCoutTour(
+        cout,
+        dernier,
+        restantOutils,
+        suite.length > 0 ? Math.max(1, outilsDerniereReponse) : false,
+      );
     // Le plafond par appel est comparé AVANT chaque tour, le premier compris : si la borne ne tient pas, aucune
     // demande ne part (rien d'envoyé = non facturable au tour 0 ; sinon le cumul déjà payé reste facturable).
     if (!(plafondAppelUsd > 0) || coutAuMoins > plafondAppelUsd) {
@@ -628,6 +637,7 @@ export async function rechercherFicheDepartement(
     dernier.jetonsSortie = u.output_tokens ?? 0;
     usage.recherches += recherches(json);
     usage.lectures += lectures(json);
+    outilsDerniereReponse = recherches(json) + lectures(json);
     pages.push(...pagesDeLaReponse(json.content ?? []));
 
     if (json.stop_reason === "refusal") throw new ErreurRecherche("refus", true, usage);
