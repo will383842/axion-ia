@@ -65,6 +65,7 @@ export function CorpsAppel2027({
   return (
     <CadrePage2027 cle="appel">
       <FeuillePage2027 cle={FEUILLE_APPEL} />
+      <FeuillePage2027 cle="appel-premier-ecran" />
       <div className="rdm">
         <Sprite />
         <section className="hero" aria-labelledby="hero-heading">

@@ -313,3 +313,7 @@
     animation: none;
   }
 }
+/* Le rond et les pastilles dépassent de la carte : la bande du héros les coupe, la page ne défile jamais de côté. */
+.p27[data-page="diagnostic"] .p27-sec--peche {
+  overflow: clip;
+}

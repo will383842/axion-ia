@@ -60,6 +60,14 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
   // Un seul rendez-vous public (r10) : l'ancien « échange projet » montre le corps du
   // Diagnostic IA (cf. /appel), son titre doit dire la même chose.
   const choix = brut === "projet" ? "diagnostic" : brut;
+  // Version 2027 du rendez-vous public : le titre de l'onglet dit « Réserver un appel », comme le H1 de la page
+  // (l'étiquette interne du type de rendez-vous n'est pas un texte public). Les rendez-vous privés ne changent pas.
+  if (choix === "diagnostic" && (await pageNouvelle("appel", locale))) {
+    return {
+      title: { absolute: "Réserver un appel · Axion-IA.com" },
+      robots: { index: false, follow: false },
+    };
+  }
   return {
     title: { absolute: `${configDuChoix(choix).nom} · réservation · Axion-IA.com` },
     robots: { index: false, follow: false },
