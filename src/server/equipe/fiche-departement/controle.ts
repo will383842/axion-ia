@@ -161,6 +161,13 @@ export const NOMS_AMBIGUS: ReadonlySet<string> = new Set([
 const MOT_ENTIER = (n: string, drapeaux = "u") =>
   new RegExp(`(?<![\\p{L}\\d-])${motsDeNom(n)}(?![\\p{L}\\d-])`, drapeaux);
 
+/** Mot-clé de secteur : mot entier (pluriel en -s ou -x admis), jamais le début ou le milieu d'un autre mot. */
+function motSecteurDansTexte(mot: string, texteSansAccents: string): boolean {
+  return new RegExp(`(?<![\\p{L}\\d-])${motsDeNom(mot)}[sx]?(?![\\p{L}\\d-])`, "u").test(
+    texteSansAccents,
+  );
+}
+
 /** Le nom propre du département (sans accents, en minuscules) est un mot entier de l'extrait. */
 function extraitCiteLeNom(extrait: string, nom: string): boolean {
   const n = normaliser(sansAccents(nom));
@@ -548,7 +555,7 @@ export function controlerFiche(
     }
     // Le secteur doit être nommé dans l'extrait (sinon n'importe quel passage sur le département suffirait).
     const sansAcc = normaliser(sansAccents(v.preuve.extrait));
-    if (!(MOTS_SECTEURS[o.cle] ?? []).some((mot) => sansAcc.includes(mot))) {
+    if (!(MOTS_SECTEURS[o.cle] ?? []).some((mot) => motSecteurDansTexte(mot, sansAcc))) {
       refuser("secteur_absent_de_l_extrait");
       continue;
     }

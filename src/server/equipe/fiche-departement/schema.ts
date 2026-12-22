@@ -45,7 +45,7 @@ export const CLES_SECTEURS: readonly [string, ...string[]] = (() => {
 
 /**
  * Mots-clés par secteur (table fermée, écrite par nous ; sans accents, minuscules) : UN au moins doit figurer
- * dans l'extrait, sinon la preuve ne parle pas du secteur. Même principe que `REGLES_CHIFFRES.mots`.
+ * dans l'extrait, comme MOT ENTIER (pluriel en -s ou -x admis ; « tech » ne trouve pas « technicien »), sinon la preuve ne parle pas du secteur. Même principe que `REGLES_CHIFFRES.mots`.
  */
 export const MOTS_SECTEURS: Readonly<Record<string, readonly string[]>> = {
   "banque-finance-et-assurance": [
@@ -54,7 +54,7 @@ export const MOTS_SECTEURS: Readonly<Record<string, readonly string[]>> = {
     "finance",
     "financier",
     "assurance",
-    "credit",
+    "credit bancaire",
   ],
   "conseil-et-services-aux-entreprises": [
     "conseil",
@@ -80,7 +80,16 @@ export const MOTS_SECTEURS: Readonly<Record<string, readonly string[]>> = {
     "metallurgie",
     "mecanique",
   ],
-  "sante-et-biotech": ["sante", "biotech", "hospitalier", "medical", "clinique", "soin", "hopital"],
+  "sante-et-biotech": [
+    "sante",
+    "biotech",
+    "hospitalier",
+    "medical",
+    "clinique",
+    "soin",
+    "hopital",
+    "hopitaux",
+  ],
   "edition-medias-et-communication": [
     "edition",
     "media",

@@ -787,3 +787,27 @@ describe("point 3 : le chiffre est rattaché à SON indicateur (LOCAL-1H)", () =
     expect(essai(e, "entreprises", 2500, 2024).gardes).toEqual([]);
   });
 });
+
+describe("secteur : mot entier, jamais un bout de mot (LOCAL-1H)", () => {
+  const avec = (cle: string, extrait: string) => {
+    const b = brutOk();
+    b.secteurs = [{ cle, preuve: p(URL2, extrait) }];
+    return run(b, pages({ [URL2]: `${extrait}.${REMPLISSAGE}` }));
+  };
+  it("« tech » ne trouve pas « technicien » ; « tech » seul, « la Tech » ou « numerique » passent", () => {
+    const cle = "tech-et-edition-logicielle";
+    const r = avec(cle, "Dans l'Ain, le métier de technicien de maintenance est recherché");
+    expect(r.fiche.secteurs).toEqual([]);
+    expect(r.motifs).toContain("secteur_absent_de_l_extrait");
+    expect(avec(cle, "Dans l'Ain, la tech progresse chaque année").fiche.secteurs).toHaveLength(1);
+    expect(avec(cle, "Dans l'Ain, les logiciels se développent").fiche.secteurs).toHaveLength(1);
+  });
+  it("« credit » ne trouve plus un nom de banque ; « crédit bancaire » et « banques » passent", () => {
+    const cle = "banque-finance-et-assurance";
+    const r = avec(cle, "Dans l'Ain, l'agence du Crédit Agricole recrute un conseiller");
+    expect(r.fiche.secteurs).toEqual([]);
+    expect(r.motifs).toContain("secteur_absent_de_l_extrait");
+    expect(avec(cle, "Dans l'Ain, le crédit bancaire progresse").fiche.secteurs).toHaveLength(1);
+    expect(avec(cle, "Dans l'Ain, les banques recrutent").fiche.secteurs).toHaveLength(1);
+  });
+});
