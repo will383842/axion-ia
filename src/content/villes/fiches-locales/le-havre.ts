@@ -180,7 +180,7 @@ export const FICHE_LE_HAVRE: FicheLocale = {
     },
     {
       q: "Votre équipe se déplace-t-elle dans les communes de l’agglomération havraise ?",
-      a: "Oui : 54 communes composent la communauté urbaine, de Sainte-Adresse à Rogerville, et aucune n’est écartée. Il n’existe pas d’adresse havraise de notre côté : c’est l’équipe qui franchit votre porte. Lieu et date se règlent au cours du Diagnostic IA gratuit de 45 minutes, sans engagement. Le déroulé reste celui proposé partout en France.",
+      a: "Oui : 54 communes composent la communauté urbaine, de Sainte-Adresse à Rogerville, et aucune n’est écartée. Il n’existe pas d’adresse havraise de notre côté : c’est l’équipe qui franchit votre porte. Lieu et date se règlent au cours du premier échange gratuit, sans engagement. Le déroulé reste celui proposé partout en France.",
     },
     {
       q: "Quels établissements publics sont cités pour Le Havre ?",
