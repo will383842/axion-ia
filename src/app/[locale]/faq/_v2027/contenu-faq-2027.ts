@@ -907,13 +907,13 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "Un audit IA d’entreprise est un diagnostic qui cartographie vos processus existants, identifie les opportunités d’automatisation ou d’assistance par l’IA, les scores sur deux axes — ROI estimé et complexité technique —, chiffre chacune en effort, coût et délai, puis livre un plan d’implémentation priorisé.",
       "Il existe quatre niveaux, calibrés sur la taille et le périmètre.",
-      "Le livrable est toujours un document écrit — de 8 à 15 pages pour l’audit sur place, jusqu’à 60 à 80 pages pour l’audit Stratégique le plus étendu — accompagné d’une restitution orale. Chaque recommandation est cadrée RGPD (où sont les données, qui y accède, sur quelle base juridique) et vérifiée au regard de l’AI Act 2026.",
+      "Le livrable est toujours un document écrit — de 8 à 15 pages pour l’audit sur place, jusqu’à 60 à 80 pages pour l’audit Stratégique le plus étendu — accompagné d’une restitution orale. Chaque recommandation est cadrée RGPD (où sont les données, qui y accède, sur quelle base juridique).",
     ],
     points: [
       "Cartographie des processus, puis scoring ROI et complexité de chaque opportunité",
       "Plusieurs niveaux : sur place (TPE), Ciblé, Stratégique",
       "Livrable écrit de 8-15 à 60-80 pages selon le niveau, plus une restitution",
-      "Chaque recommandation cadrée RGPD et vérifiée au regard de l’AI Act 2026",
+      "Chaque recommandation cadrée RGPD : où sont les données, qui y accède",
     ],
     chiffres: [
       {
