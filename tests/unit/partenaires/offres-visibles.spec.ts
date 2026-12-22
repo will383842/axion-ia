@@ -70,8 +70,7 @@ describe("offres de parrainage", () => {
   });
 
   it("liens en https, aucun secret", () => {
-    for (const o of OFFRES_PARRAINAGE)
-      expect(o.lien === "" || o.lien.startsWith("https://")).toBe(true);
+    for (const o of OFFRES_PARRAINAGE) expect(o.lien.startsWith("https://")).toBe(true);
     expect(OFFRE_SYSTEME_IO.lien.startsWith("https://")).toBe(true);
   });
 
