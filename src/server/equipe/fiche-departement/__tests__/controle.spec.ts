@@ -1187,7 +1187,32 @@ describe("LOCAL-6 : tests de plus pour la règle « autre unité »", () => {
 
   it("refus : « 5 000 entreprises créées » reste concurrent des créations d'entreprises", () => {
     const e = "Isère (38) en 2021 : 4 000 créations d'entreprises ; 5 000 entreprises créées";
-    expect(essai(e, "creations_entreprises", 4000).gardes).toEqual([]);
+    const r = essai(e, "creations_entreprises", 4000);
+    expect(r.gardes).toEqual([]);
+    // Motif exact du refus du chiffre (« seuil_non_atteint » n'est que la suite : plus aucun chiffre gardé).
+    expect(r.motifs.filter((m) => m.startsWith("chiffre_"))).toEqual([
+      "chiffre_plusieurs_valeurs_pour_l_indicateur",
+    ]);
+  });
+
+  it("accepté : « 95 000 entreprises » est un autre indicateur, 4 000 est le chiffre exact", () => {
+    const e = "Isère (38) en 2021 : 4 000 créations d'entreprises ; 95 000 entreprises";
+    expect(essai(e, "creations_entreprises", 4000).gardes).toEqual(["creations_entreprises"]);
+  });
+
+  it("accepté : « 120 000 emplois salariés » est un autre indicateur, 3 000 est le chiffre exact", () => {
+    const e = "Isère (38) en 2021 : 3 000 offres d'emploi ; 120 000 emplois salariés";
+    expect(essai(e, "offres_emploi", 3000).gardes).toEqual(["offres_emploi"]);
+  });
+
+  it("refus : offres d'emploi, chiffre faux malgré « 120 000 emplois salariés »", () => {
+    const e = "Isère (38) en 2021 : 3 000 offres d'emploi ; 120 000 emplois salariés";
+    expect(essai(e, "offres_emploi", 3500).gardes).toEqual([]);
+  });
+
+  it("accepté : complément hors phrase, dans le reste du bloc (porteMot ne compte pas un complément isolé)", () => {
+    const e = "Isère (38) en 2021 : 4 000 créations d'entreprises. 95 000 entreprises";
+    expect(essai(e, "creations_entreprises", 4000).gardes).toEqual(["creations_entreprises"]);
   });
 
   it("accepté : virgule décimale", () => {
