@@ -91,12 +91,14 @@ describe("interrupteur", () => {
 describe.each(NOMS)("rendu de l'annexe %s", (a) => {
   const html = rendu(a);
 
-  it("un seul H1 de la maquette, marqueur data-refonte, feuille de la landing, pas de <main>", () => {
+  it("un seul H1 de la maquette, marqueur data-refonte, feuille de la landing, aucun repère « main »", () => {
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])).toContain("Présentez. Soyez payé.");
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain("/refonte/pages/landing-apporteurs.css");
-    expect(html).not.toContain("<main");
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    expect(doc.querySelectorAll("h1")).toHaveLength(1); // le rendu est bien analysé
+    expect(doc.querySelectorAll('main, [role="main"]')).toHaveLength(0);
   });
 
   it("ni fil d'Ariane ni données structurées (page noindex, la principale garde le référencement)", () => {
