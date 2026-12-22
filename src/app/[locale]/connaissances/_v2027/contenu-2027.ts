@@ -6,7 +6,7 @@ export const TITRE_CONNAISSANCES_2027 = "Base de connaissances IA pour décideur
 export const TITRE_CONNAISSANCES_PAGE_2027 = "Base de connaissances IA";
 
 export const DESCRIPTION_CONNAISSANCES_2027 =
-  "Chiffres sourcés, méthodes et comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan au grand groupe. Des réponses simples.";
+  "Chiffres sourcés, méthodes et comparatifs sur l’IA en entreprise, pour les dirigeants d’entreprise, d’association et de collectivité. Des réponses simples.";
 
 export const BREF_CONNAISSANCES_2027 =
   "La base de connaissances d’Axion-IA.com rassemble des chiffres sourcés, des méthodes, des comparatifs et des définitions sur l’IA en entreprise, pour décider simplement. Chaque fiche cite ses sources et sa date de consultation.";

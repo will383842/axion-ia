@@ -38,7 +38,7 @@ const FAQS_BY_SERVICE: Record<
       id: "audit-paris",
       fr: {
         q: "Réalisez-vous des audits IA à Paris et en Île-de-France ?",
-        a: "Oui. Nous intervenons à Paris et dans toute l'Île-de-France, dans vos locaux. Quatre niveaux d'audit sont disponibles selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre, sur devis.",
+        a: "Oui. Nous intervenons à Paris et dans toute l'Île-de-France, dans vos locaux. L'audit ciblé regarde un service, l'audit stratégique en regarde plusieurs ; chacun se chiffre sur devis écrit, après un échange.",
       },
       en: {
         q: "Do you run AI audits in Paris and Greater Paris?",
@@ -154,7 +154,7 @@ const FAQS_BY_SERVICE: Record<
       id: "codage-paris",
       fr: {
         q: "Développez-vous des plateformes IA à Paris et en Île-de-France ?",
-        a: "Oui, nous développons pour des entreprises de Paris et de toute l'Île-de-France. Nous intervenons aussi bien pour des startups que pour des TPE, PME et ETI. Les projets se déroulent en mode hybride : kick-off et démos sur site, développement en sprint à distance.",
+        a: "Oui, nous développons pour des entreprises de Paris et de toute l'Île-de-France. Nous intervenons aussi bien pour des startups que pour des TPE et des PME. Les projets se déroulent en mode hybride : kick-off et démos sur site, développement en sprint à distance.",
       },
       en: {
         q: "Do you build AI platforms in Paris and Greater Paris?",

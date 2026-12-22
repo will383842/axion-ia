@@ -180,7 +180,7 @@ export default async function CaseStudiesListing({ params }: Props) {
           <HeroBadge className="mb-8 sm:mb-10">
             <span aria-hidden="true" className="bg-sage inline-block h-1.5 w-1.5 rounded-full" />
             {isFr
-              ? "Cas réels · de l'artisan au grand groupe"
+              ? "Cas réels · de l'artisan à la PME"
               : "Real cases · from artisans to large groups"}
           </HeroBadge>
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 xl:gap-16">
@@ -284,7 +284,7 @@ export default async function CaseStudiesListing({ params }: Props) {
                 </CardTitle>
                 <CardDescription>
                   {isFr
-                    ? "PME, ETI, grand groupe, TPE. Chacune a sa logique : volume, gouvernance, vélocité décision."
+                    ? "TPE, PME, association, collectivité. Chacune a sa logique : volume, gouvernance, vélocité décision."
                     : "Small, SME, mid-cap, large account. Each has its logic: volume, governance, decision velocity."}
                 </CardDescription>
               </CardHeader>
