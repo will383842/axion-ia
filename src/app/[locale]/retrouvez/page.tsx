@@ -10,8 +10,10 @@ import { notFound } from "next/navigation";
 
 import { routing } from "@/i18n/routing";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import type { PageRefonte } from "@/lib/refonte/pages";
 
-import { CLE } from "./_v2027/contenu-2027";
+/** Clé proposée, absente de `pages.ts` (réservé) : page fermée tant qu'elle n'est pas « nouvelle ». Même valeur que `CLE` de `_v2027`. */
+const CLE = "retrouvez" as PageRefonte;
 
 interface Props {
   params: Promise<{ locale: string }>;
