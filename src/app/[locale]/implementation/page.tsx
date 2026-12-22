@@ -79,7 +79,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description:
       loc === "fr"
         ? "Appels d’offres, notes de frais, service client : nous automatisons vos tâches qui reviennent avec l’IA, reliée à vos outils actuels. Sur devis écrit."
-        : "Custom AI implementation for every company: AI agents, chatbots, automations, CRM/ERP integrations. Real code, yours, no subscription.",
+        : "Custom AI implementation for every company: AI agents, chatbots, automations, CRM/ERP integrations. Real code, yours.",
     ...partageCarte("implementation-ia", SITE_URL),
   });
 }
@@ -128,8 +128,8 @@ export default async function ImplementationListing({ params }: Props) {
         ? "Implémentation IA opérationnelle & agents IA · Axion-IA.com"
         : "Operational AI implementation & AI agents · Axion-IA.com",
       description: isFr
-        ? "Implémentation IA opérationnelle sur-mesure : agents IA conversationnels, chatbots, automatisation des processus, intégration CRM/ERP, traitement de documents et IA custom. Du code livré, à vous, sans abonnement. Partout en France."
-        : "Custom operational AI implementation: conversational AI agents, chatbots, process automation, CRM/ERP integration, document processing and custom AI. Code delivered, yours, no subscription. Across France.",
+        ? "Implémentation IA opérationnelle sur-mesure : agents IA conversationnels, chatbots, automatisation des processus, intégration CRM/ERP, traitement de documents et IA custom. Du code livré, à vous. Partout en France."
+        : "Custom operational AI implementation: conversational AI agents, chatbots, process automation, CRM/ERP integration, document processing and custom AI. Code delivered, yours. Across France.",
       serviceType: "AI implementation",
       areasServed: buildServiceAreasServed(loc),
     }),
@@ -188,8 +188,8 @@ export default async function ImplementationListing({ params }: Props) {
       {
         name: isFr ? "Mise en production" : "Go-live",
         text: isFr
-          ? "Recette, mise en production sur vos outils et formation des équipes. Le code et la documentation vous sont livrés ; vous faites évoluer à la demande, sans abonnement imposé."
-          : "QA, go-live on your tools and team training. Code and docs are delivered to you; you evolve on demand, with no imposed subscription.",
+          ? "Recette, mise en production sur vos outils et formation des équipes. Le code et la documentation vous sont livrés ; vous faites évoluer à la demande."
+          : "QA, go-live on your tools and team training. Code and docs are delivered to you; you evolve on demand.",
       },
     ],
   });
@@ -215,8 +215,8 @@ export default async function ImplementationListing({ params }: Props) {
       ? "Automatiser votre entreprise avec l’IA · Axion-IA.com"
       : "Custom AI implementation & AI agents · Axion-IA.com",
     description: isFr
-      ? "Implémentation IA sur-mesure pour TPE, PME, ETI et grands groupes : agents IA, chatbots, automatisations, intégrations CRM/ERP. Du vrai code, à vous, sans abonnement."
-      : "Custom AI implementation for every company: AI agents, chatbots, automations, CRM/ERP integrations. Real code, yours, no subscription.",
+      ? "Implémentation IA sur-mesure pour TPE et PME : agents IA, chatbots, automatisations, intégrations CRM/ERP. Du vrai code, à vous."
+      : "Custom AI implementation for every company: AI agents, chatbots, automations, CRM/ERP integrations. Real code, yours.",
     speakable: true,
     ...(buildPrimaryImageOfPage("/implementation")
       ? { extra: { primaryImageOfPage: buildPrimaryImageOfPage("/implementation") } }
