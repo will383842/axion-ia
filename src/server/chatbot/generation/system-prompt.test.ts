@@ -8,6 +8,7 @@ import {
   defaultSystemRules,
 } from "@/server/chatbot/generation/system-prompt";
 import { DEFAULT_TENANT_SETTINGS } from "@/server/chatbot/constants";
+import { SLOGAN_AXION_LONG } from "@/lib/marque/slogan";
 import type { ResolvedTenant } from "@/server/chatbot/tenant";
 import type { RetrievedChunk } from "@/server/chatbot/retrieval/hybrid-search";
 
@@ -79,9 +80,7 @@ describe("T-07 assembleSystemPrompt", () => {
 
   it("porte le message principal, la Journée IA et l'échange gratuit, sans durée citée", () => {
     const p = defaultRules();
-    expect(p).toContain(
-      "Nous transformons votre entreprise pour qu'elle gagne plus et dépense mieux",
-    );
+    expect(p).toContain(SLOGAN_AXION_LONG);
     expect(p).toContain("L'IA et les automatisations sont des moyens");
     expect(p).toContain("La Journée IA");
     expect(p).toContain("un échange, en visio ou par téléphone, gratuit, sans engagement");

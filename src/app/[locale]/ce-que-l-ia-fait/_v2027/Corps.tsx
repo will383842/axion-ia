@@ -11,6 +11,7 @@ import Link from "next/link";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
 
 import { CONDITION, MICRO_APPEL, MentionProduction, PRIX_HT, REGLE_COURTE } from "./commun";
 import { SpriteHub } from "./sprites";
@@ -824,6 +825,7 @@ export function CorpsCasUsageHub2027() {
           <h2 className="hb-h2 hb-h2-c" id="t-appel">
             Parlons de votre tâche
           </h2>
+          <p className="hb-gain">{SLOGAN_AXION_COURT}</p>
           <Link className="btn-p clair" href="/fr/appel?depuis=ce-que-l-ia-fait" prefetch={false}>
             {"Réserver un appel "}
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20">

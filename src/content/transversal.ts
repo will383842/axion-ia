@@ -57,12 +57,12 @@ export const ABOUT_TIMELINE = [
     fr: {
       title: "Création d'Axion-IA.com",
       description:
-        "Lancement d'Axion-IA.com et de la plateforme axion-ia.com — mobile-first, multilingue FR/EN.",
+        "Lancement de la start-up et de la plateforme axion-ia.com — mobile-first, multilingue FR/EN.",
     },
     en: {
       title: "Axion-IA.com founded",
       description:
-        "Axion-IA.com launched with the axion-ia.com platform — mobile-first, FR/EN multilingual.",
+        "Start-up launched with the axion-ia.com platform — mobile-first, FR/EN multilingual.",
     },
   },
 ] as const;
@@ -342,9 +342,9 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Qu'est-ce qu'Axion-IA.com ?",
       answer:
-        "Axion-IA.com accompagne les TPE, PME, associations, fédérations, collectivités et administrations en France. Concrètement : des intervenants seniors qui viennent travailler sur vos outils, vos données et vos dossiers réels, plutôt que de livrer une présentation sur l'intelligence artificielle.\n\nL'offre tient en cinq prestations. Les Formations IA, en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants. Le Coaching IA 1-to-1, une journée de 7 à 8 heures avec une seule personne, sur son poste. L'Audit IA, qui cartographie vos process et chiffre les opportunités, sur quatre niveaux. L'Implémentation IA, qui met en production les automatisations retenues. Et les Sites web & SaaS IA, pour greffer chatbot, recherche sémantique ou agents sur votre plateforme.\n\nNous intervenons dans vos locaux, partout en France, ou à distance. L'échange démarre par un premier échange gratuit, en visio ou par téléphone, et le devis suit sous 48 heures ouvrées.",
+        "Axion-IA.com est une start-up française de l'IA en entreprise. Concrètement : des intervenants seniors qui viennent travailler sur vos outils, vos données et vos dossiers réels, plutôt que de livrer une présentation sur l'intelligence artificielle.\n\nL'offre tient en cinq prestations. Les Formations IA, en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants. Le Coaching IA 1-to-1, une journée de 7 à 8 heures avec une seule personne, sur son poste. L'Audit IA, qui cartographie vos process et chiffre les opportunités, sur quatre niveaux. L'Implémentation IA, qui met en production les automatisations retenues. Et les Sites web & SaaS IA, pour greffer chatbot, recherche sémantique ou agents sur votre plateforme.\n\nNous intervenons partout en France, sur site ou à distance. L'échange démarre par un Diagnostic IA de 45 minutes, sans engagement, et le devis suit sous 48 heures ouvrées.",
       keyPoints: [
-        "Accompagnement basé en France, intervenants seniors",
+        "Start-up française de l'IA en entreprise, intervenants seniors",
         "Cinq prestations : formations, coaching 1-to-1, audit, implémentation, sites web & SaaS IA",
         "On travaille sur vos outils et vos données réelles, pas sur des cas d'école",
         "Partout en France, sur site ou à distance",
@@ -352,7 +352,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       ],
       facts: [
         { figure: "5", label: "prestations au catalogue" },
-        { figure: "13", label: "régions" },
         { figure: "48 h", label: "ouvrées pour le devis" },
       ],
       nuances: [
@@ -376,7 +375,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "What is Axion-IA.com?",
       answer:
-        "Axion-IA.com supports small and mid-sized businesses, associations and public bodies, based in France. We work across several modules: on-site interventions, audit, AI implementation, 1-to-1 support, and websites and SaaS augmented with AI.",
+        "Axion-IA.com is a French start-up for AI in business. We work across several modules: on-site interventions, audit, AI implementation, 1-to-1 support, and websites and SaaS augmented with AI.",
     },
   },
   {

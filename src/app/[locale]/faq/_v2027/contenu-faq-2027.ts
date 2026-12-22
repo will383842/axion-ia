@@ -254,12 +254,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "general",
     q: "Qu’est-ce qu’Axion-IA.com\u00a0?",
     reponse: [
-      "Axion-IA.com accompagne les TPE, PME, associations, fédérations, collectivités et administrations en France. Concrètement : des intervenants seniors qui viennent travailler sur vos outils, vos données et vos dossiers réels, plutôt que de livrer une présentation sur l’intelligence artificielle.",
+      "Axion-IA.com est une start-up française de l’IA en entreprise. Concrètement : des intervenants seniors qui viennent travailler sur vos outils, vos données et vos dossiers réels, plutôt que de livrer une présentation sur l’intelligence artificielle.",
       "L’offre tient en cinq prestations. Les Formations IA, en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants. Le Coaching IA, une journée de 7 à 8 heures avec une seule personne, sur son poste. L’Audit IA, qui cartographie vos process et chiffre les opportunités, sur quatre niveaux. La Mise en place de l’IA, qui met en production les automatisations retenues. Et les Sites web IA, pour greffer chatbot, recherche sémantique ou agents sur votre plateforme.",
       "Nous intervenons dans vos locaux, partout en France, ou à distance pour les formations et le coaching. Le premier échange, gratuit, se fait en visio ou par téléphone.",
     ],
     points: [
-      "Accompagnement basé en France, intervenants seniors",
+      "Start-up française de l’IA en entreprise, intervenants seniors",
       "Cinq prestations : formations, coaching IA, audit, mise en place de l’IA, sites web IA",
       "On travaille sur vos outils et vos données réelles, pas sur des cas d’école",
     ],
