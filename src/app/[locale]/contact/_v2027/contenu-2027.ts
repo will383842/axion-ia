@@ -78,5 +78,5 @@ export const LIENS_FAQ: ReadonlyArray<{ href: string; nom: string }> = [
 
 export const FIL = [
   { nom: "Accueil", href: "/" },
-  { nom: "Nous contacter", href: CHEMIN },
+  { nom: "Nous écrire", href: CHEMIN },
 ] as const;

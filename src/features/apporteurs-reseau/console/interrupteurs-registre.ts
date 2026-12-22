@@ -31,6 +31,7 @@ export const MESSAGE_RISQUE: Readonly<Record<NatureRisque, string>> = {
 export const RISQUES_EQUIPE: Readonly<Partial<Record<CleEquipe, NatureRisque>>> = {
   [CLES_EQUIPE.affectationForcee]: "argent",
   [CLES_EQUIPE.affectationAutoPage]: "argent",
+  [CLES_EQUIPE.fichesDepartement]: "argent",
   [CLES_EQUIPE.accordV3]: "argent",
   [CLES_EQUIPE.invitationAuto]: "envois",
   [CLES_EQUIPE.rappels]: "envois",
@@ -81,6 +82,9 @@ export const THEME_EQUIPE: Readonly<Record<CleEquipe, ThemeEquipe>> = {
   [C.accordV3]: "redaction",
   [C.accordProvisoireSignature]: "provisoire",
   [C.pageProvisoire]: "provisoire",
+  [C.fichesDepartement]: "provisoire",
+  [C.fichesDepartementAffichage]: "provisoire",
+  [C.pagesGeneriquesRetirees]: "provisoire",
   [C.provisoireSurCarte]: "provisoire",
   [C.informerCollaborateur]: "demandes",
   [C.relancesEntreprise]: "demandes",
@@ -116,6 +120,22 @@ export const NON_BRANCHES: ReadonlySet<CleEquipe> = new Set<CleEquipe>([
   C.suiviDemandePage,
   C.accordV3,
   C.affectationAutoPage,
+  // Socle seul (lot 1) : les lecteurs arrivent avec les lots suivants ; retirer chaque clé au branchement.
+  C.fichesDepartement,
+  C.fichesDepartementAffichage,
+]);
+
+/** Mention affichée sur l'écran « Interrupteurs » pour une clé ou une variable que rien ne lit (audit du 21/12/2026). */
+export const MENTION_NON_BRANCHE = "Pas encore branché : sans effet";
+
+/**
+ * Variables `APPORTEUR_*` sans aucun lecteur dans le code (vérifié le 21/12/2026 : seules leur définition ici et des
+ * commentaires les citent). Les allumer dans Coolify ne change rien. À retirer d'ici dès qu'un lecteur est branché.
+ */
+export const VARIABLES_NON_BRANCHEES: ReadonlySet<string> = new Set([
+  "APPORTEUR_ESPACE_DEMARRAGE_ENABLED",
+  "APPORTEUR_PILOTAGE_CONSOLE_ENABLED",
+  "APPORTEUR_RETOURS_ENABLED",
 ]);
 
 /** Sous-réglages (hors liste fermée), lus seulement : le parent doit être allumé pour qu'ils comptent. */

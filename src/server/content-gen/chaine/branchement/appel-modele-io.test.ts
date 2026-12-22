@@ -3,6 +3,10 @@
  * Aucun réseau, aucune base : réservation, appel et solde sont injectés. Chiffres FICTIFS.
  */
 import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/server/press/pdf-extract", () => ({
+  pdfBufferToText: vi.fn(async (b: Buffer) => `PDF:${b.toString("utf8")}`),
+}));
 import { BlogClaudeRefusError } from "../../providers/blog-claude";
 import type { GenerationRequest } from "../../providers/IProvider";
 import { FactCheckClaudeError, type ReponseMessages } from "../../clients/claude-search";
@@ -12,6 +16,9 @@ import {
   fraisFixesOutilsUsd,
   roleBlogDeChaine,
   type DependancesAppelChaine,
+  erreursLectureDeLaReponse,
+  sourcesDeLaReponse,
+  sourcesDeLaReponseAvecPdf,
 } from "./appel-modele-io";
 
 const ENV_OK = { DATABASE_URL: "postgresql://u:p@db.interne:5432/axion" };
@@ -138,8 +145,19 @@ describe("L1 test 10 : réserver avant, solder au coût réel, écrire le rôle"
     );
     const corps = m.appeler.mock.calls[0]![0] as { tools: Array<Record<string, unknown>> };
     expect(corps.tools).toEqual([
-      { type: "web_search_20260318", name: "web_search", max_uses: 5 },
-      { type: "web_fetch_20260318", name: "web_fetch", max_uses: 5, max_content_tokens: 8000 },
+      {
+        type: "web_search_20260318",
+        name: "web_search",
+        max_uses: 5,
+        allowed_callers: ["direct"],
+      },
+      {
+        type: "web_fetch_20260318",
+        name: "web_fetch",
+        max_uses: 5,
+        max_content_tokens: 8000,
+        allowed_callers: ["direct"],
+      },
     ]);
     expect(m.appeler.mock.calls[0]![0]).not.toHaveProperty("temperature");
   });
@@ -261,5 +279,77 @@ describe("L1 test 12 : sous stub.invalid, éteint sans requête", () => {
     expect(m.reserver).not.toHaveBeenCalled();
     expect(m.appeler).not.toHaveBeenCalled();
     expect(m.solder).not.toHaveBeenCalled();
+  });
+});
+
+describe("C27quater : erreurs de lecture web_fetch comptées", () => {
+  it("rend les codes d'erreur des web_fetch_tool_result en échec, jamais en silence", () => {
+    const reponse = {
+      content: [
+        {
+          type: "web_fetch_tool_result",
+          content: { type: "web_fetch_tool_error", error_code: "url_not_accessible" },
+        },
+        { type: "web_fetch_tool_result", content: { type: "web_fetch_tool_error" } },
+        {
+          type: "web_fetch_tool_result",
+          content: { type: "web_fetch_result", url: "https://a.fr/1" },
+        },
+      ],
+    } as unknown as Parameters<typeof erreursLectureDeLaReponse>[0];
+    expect(erreursLectureDeLaReponse(reponse)).toEqual(["url_not_accessible", "inconnu"]);
+  });
+});
+
+describe("C45 : documents web_fetch non texte", () => {
+  const doc = (url: string, source: Record<string, unknown>) => ({
+    type: "web_fetch_tool_result",
+    content: { type: "web_fetch_result", url, content: { title: "T", source } },
+  });
+  const rep = (...blocs: unknown[]) => ({ content: blocs }) as unknown as ReponseMessages;
+  const b64 = (t: string) => Buffer.from(t, "utf8").toString("base64");
+
+  it("source « text » : texte tel quel ; base64 text/* : décodé", () => {
+    const r = sourcesDeLaReponse(
+      rep(
+        doc("https://a.fr/1", { type: "text", media_type: "text/plain", data: "bonjour" }),
+        doc("https://a.fr/2", { type: "base64", media_type: "text/plain", data: b64("décodé") }),
+      ),
+    );
+    expect(r.map((x) => x.texte)).toEqual(["bonjour", "décodé"]);
+  });
+
+  it("PDF base64 : jamais pris pour du texte (sans texte en synchrone)", () => {
+    const r = sourcesDeLaReponse(
+      rep(
+        doc("https://a.fr/p.pdf", {
+          type: "base64",
+          media_type: "application/pdf",
+          data: b64("%PDF"),
+        }),
+      ),
+    );
+    expect(r).toEqual([{ url: "https://a.fr/p.pdf", titre: "T", texte: "" }]);
+  });
+
+  it("source ni « text » ni « base64 » : data jamais rangé dans texte", () => {
+    const r = sourcesDeLaReponse(
+      rep(doc("https://a.fr/x", { type: "url", media_type: "application/pdf", data: "AAAA" })),
+    );
+    expect(r).toEqual([{ url: "https://a.fr/x", titre: "T", texte: "" }]);
+  });
+
+  it("PDF base64 : texte extrait par sourcesDeLaReponseAvecPdf", async () => {
+    const r = await sourcesDeLaReponseAvecPdf(
+      rep(
+        doc("https://a.fr/p.pdf", {
+          type: "base64",
+          media_type: "application/pdf",
+          data: b64("loi"),
+        }),
+        doc("https://a.fr/1", { type: "text", media_type: "text/plain", data: "page" }),
+      ),
+    );
+    expect(r.map((x) => x.texte)).toEqual(["PDF:loi", "page"]);
   });
 });

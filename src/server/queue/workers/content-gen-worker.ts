@@ -62,6 +62,7 @@ import {
   rendreFicheSansEchec,
   statutSortieSelonFiche,
 } from "@/server/content-gen/quality/demande-humaine-io";
+import { estEssaiPlan2027 } from "@/server/content-gen/plan-365/marqueur-essai";
 import { chaineDoitTraiter } from "@/server/content-gen/chaine/branchement/selection";
 import {
   chercherDoublonActualite,
@@ -99,6 +100,7 @@ import {
 import { detecterInterditsSurface } from "@/lib/contenu/interdits-publication";
 import {
   evaluerBarrieresRelecture,
+  separerBarrieres,
   observerTutoiement,
 } from "@/server/content-gen/quality/barrieres-publication";
 import {
@@ -154,7 +156,15 @@ import { PLAFOND_COUT_ARTICLE_USD } from "@/server/content-gen/equipe/redacteur-
 import { enqueuePublish } from "@/server/content-gen/publication/enfiler-publication";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
 import { reporterBorne } from "./lib-report-borne";
-import { plafondJourUsdEffectif } from "@/server/content-gen/queue/plafond-jour";
+import {
+  depenseDuJourParisUsd,
+  plafondJourUsdEffectif,
+} from "@/server/content-gen/queue/plafond-jour";
+import {
+  leverBlocageJour,
+  signalerBlocageJour,
+  signalerSeuilJour,
+} from "@/server/content-gen/alertes-budget";
 import { reserverPlafondJour } from "@/server/content-gen/queue/reports-et-reservation";
 import { portReservationJourReel } from "@/server/content-gen/queue/reservation-jour-io";
 import { sweepNeedsReviewSansFiche } from "@/server/content-gen/recovery/backlog-recovery";
@@ -213,6 +223,7 @@ import {
   garantirLiensInternes,
   reponseDirecteTropLongue,
 } from "@/server/content-gen/porte-qualite/preparer-sortie";
+import { reparerFormeSansRisque } from "@/server/content-gen/quality/reparer-forme";
 import { getCatalogue } from "@/server/content-gen/links/internal-link-catalog";
 // Fix 2026-08-15 (audit e2e, C2) — politique de retries partagée pour les files
 // créées à la volée (sans elle : attempts=1, un throw kill-switch tuait le job).
@@ -804,15 +815,25 @@ async function processJobInterne(
   const portReservation = portReservationJourReel();
   let reservationJourPosee = false;
   if (!brouillonDejaPaye) {
+    const plafondJourEffectif = await plafondJourUsdEffectif(process.env);
     const verdictJour = await reserverPlafondJour(
       portReservation,
       contentGenJobId,
       PLAFOND_COUT_ARTICLE_USD,
-      await plafondJourUsdEffectif(process.env),
+      plafondJourEffectif,
     );
     if (verdictJour.reserve) {
       reservationJourPosee = true;
+      // C33 — efface la bannière « bloqué » (si elle était affichée), puis avertit à 80 % (une fois
+      // par jour) ; ne change jamais la décision.
+      void leverBlocageJour()
+        .then(() => signalerSeuilJour(plafondJourEffectif, () => depenseDuJourParisUsd()))
+        .catch(() => undefined);
     } else {
+      // C33 — dit tout de suite qu'un budget bloque (une alerte par jour et par budget).
+      await signalerBlocageJour(verdictJour.motif, plafondJourEffectif, () =>
+        depenseDuJourParisUsd(),
+      ).catch(() => undefined);
       await logStep(contentGenJobId, "validation", verdictJour.message, {
         issue: "plafond_jour",
         motif: verdictJour.motif,
@@ -1024,6 +1045,8 @@ async function processJobInterne(
     // F117b — erreur de base avalée par le sélecteur, gardée pour la sonde ci-dessous.
     let erreurBaseSelecteur: unknown;
     let erreurBaseSignalee = false;
+    // C31 — sujets de campagne sautés par l'anti-doublon pendant ce tirage (diagnostic).
+    let sujetsSautesDoublon = 0;
     // F129 — sujet résolu dans un module sans file ni base (`resoudreSujet`) : réécriture, reprise et
     // refresh ne tirent jamais de mot-clé ; seul un job sans sujet à sa première génération sélectionne.
     const sujet = await resoudreSujet({
@@ -1081,6 +1104,9 @@ async function processJobInterne(
           },
           vertical: campaignSector,
           contentType,
+          surSujetsSautes: (n) => {
+            sujetsSautesDoublon = n;
+          },
           jobId: dbJob.id,
           ...(cityRef ? { city: cityRef } : {}),
           ...(dbJob.campaignId ? { campaignId: dbJob.campaignId } : {}),
@@ -1130,6 +1156,7 @@ async function processJobInterne(
           ...(selected.clusterId ? { clusterId: selected.clusterId } : {}),
           ...(selected.searchIntent ? { keywordIntent: selected.searchIntent } : {}),
           ...(intentOverridden ? { intentOverriddenTo: effectiveIntent } : {}),
+          ...(sujetsSautesDoublon > 0 ? { sujetsSautesDoublon } : {}),
         });
       }
       // F117 — vivier épuisé : plus aucun mot-clé et aucun sujet fourni. On arrête AVANT
@@ -1314,6 +1341,11 @@ async function processJobInterne(
     const rssItemLink =
       contentType === "blog_from_rss" && typeof inputPayload["rssLink"] === "string"
         ? inputPayload["rssLink"]
+        : undefined;
+
+    const rssItemPublishedAt =
+      contentType === "blog_from_rss" && typeof inputPayload["rssPubDate"] === "string"
+        ? inputPayload["rssPubDate"]
         : undefined;
 
     // 2026-06-15 — Résout un éventuel ContentTemplate (éditable console
@@ -1740,6 +1772,7 @@ async function processJobInterne(
         ...(rssItemTitle ? { rssItemTitle } : {}),
         ...(rssItemSummary ? { rssItemSummary } : {}),
         ...(rssItemLink ? { rssItemLink } : {}),
+        ...(rssItemPublishedAt ? { rssItemPublishedAt } : {}),
       });
     };
     let output: GeneratorOutput;
@@ -1750,6 +1783,7 @@ async function processJobInterne(
         jobId: contentGenJobId,
         contentType,
         sujet: sujetChaine,
+        essai: estEssaiPlan2027(inputPayload),
       });
       // La chaîne peut avaler l'erreur d'annulation (porte « en attente », abandon « autre ») :
       // on relit l'état avant d'agir sur son issue.
@@ -2156,6 +2190,27 @@ async function processJobInterne(
             contentGenJobId,
             "intent_enforcement",
             "Liens internes complétés (3 pages)",
+          );
+        }
+      }
+      // C40 : la forme se corrige seule juste avant la porte (metaTitle, méta, réponse sous le H1).
+      // Texte déjà présent seulement ; le fond reste jugé tel quel. Jamais sur un texte corrigé à la main.
+      if (estArticleDeBlog(contentType) && !corrigeParHumain) {
+        const forme = reparerFormeSansRisque(output as unknown as Record<string, unknown>, {
+          contentType,
+        });
+        if (forme.erreur !== undefined) {
+          await logStep(
+            contentGenJobId,
+            "intent_enforcement",
+            `Réparation de forme ignorée (erreur) : ${forme.erreur}`,
+          ).catch(() => undefined);
+        } else if (forme.reparations.length > 0) {
+          output = forme.sortie as unknown as typeof output;
+          await logStep(
+            contentGenJobId,
+            "intent_enforcement",
+            `Forme réparée avant la porte : ${forme.reparations.join(", ")}`,
           );
         }
       }
@@ -2679,14 +2734,31 @@ async function processJobInterne(
     });
     if (barriereJourneeIa) barrieresRelecture.push(barriereJourneeIa);
 
-    const barrieresFail = barrieresRelecture.length > 0;
+    // C44 lot 2 : seules les barrières de FOND retiennent ; les autres sont notées au journal.
+    const { bloquantes: barrieresBloquantes, avertissements: barrieresAvertissements } =
+      separerBarrieres(barrieresRelecture);
+    const barrieresFail = barrieresBloquantes.length > 0;
+    if (barrieresAvertissements.length > 0) {
+      await logStep(
+        contentGenJobId,
+        "validation",
+        `Avertissements (n'empêchent pas la publication) : ${barrieresAvertissements.map((b) => b.code).join(", ")}`,
+        {
+          avertissements: barrieresAvertissements.map((b) => ({
+            code: b.code,
+            libelle: b.libelle,
+            ...(b.detail ?? {}),
+          })),
+        },
+      );
+    }
     if (barrieresFail) {
       await logStep(
         contentGenJobId,
         "validation",
-        `Barrières de relecture : ${barrieresRelecture.map((b) => b.code).join(", ")}`,
+        `Barrières de relecture : ${barrieresBloquantes.map((b) => b.code).join(", ")}`,
         {
-          barrieres: barrieresRelecture.map((b) => ({
+          barrieres: barrieresBloquantes.map((b) => ({
             code: b.code,
             libelle: b.libelle,
             ...(b.detail ?? {}),
@@ -2876,7 +2948,7 @@ async function processJobInterne(
         blockCauses.push(
           "Doctrine (mots interdits : Qualiopi, CPF, financement, partenariat, garanti, SIREN, prix…)",
         );
-      for (const b of barrieresRelecture) blockCauses.push(b.libelle);
+      for (const b of barrieresBloquantes) blockCauses.push(b.libelle);
       if (benefitFail) blockCauses.push("Bénéfice concret insuffisant");
       // Fix 2026-08-15 — le journal annonçait un déclassement « en noindex »
       // qui n'a plus lieu à la publication : `content-publish-worker.ts` force
@@ -3088,6 +3160,11 @@ async function processJobInterne(
     // Annulé par un humain puis relancé sans fiche : la marque est lue en BASE (jamais dans
     // `job.data`, que la relance ne porte pas toujours) et impose la relecture humaine.
     if (relectureHumaineExigee(dbJob.inputPayload)) nextStatus = "needs_review";
+    // Article test du plan 2027 (C24) : brouillon, jamais approuvé ni publié par un score ou un
+    // interrupteur, même par la chaîne. Lu en BASE comme la marque ci-dessus.
+    if (estEssaiPlan2027(dbJob.inputPayload) || estEssaiPlan2027(inputPayload)) {
+      nextStatus = "needs_review";
+    }
 
     // Dépense de CETTE exécution (coût du job + boucle qualité). Équipe allumée, le registre est
     // cumulatif sur toutes les passes du job : on prend max(somme déclarée par cette exécution,

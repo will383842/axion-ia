@@ -1,9 +1,23 @@
+import { GABARITS_REGLES } from "./structure-hn";
+import { H2_MAX, H2_MIN } from "../../quality/seo-avant-publication";
 import { describe, expect, it, vi } from "vitest";
 import { briefSchema } from "../../equipe/brief";
 import { CONSIGNE_EXEMPLES_RECENTS } from "./exemples-recents";
 import { CompteurCout, type AppelModele, type SourceLue } from "./commun";
+import { SYSTEM_COLLECTEUR, schemaSortieCollecteur } from "./collecteur-faits";
+import { SYSTEM_VERIFICATEUR, schemaSortieVerificateur } from "./verificateur-faits";
+import { SYSTEM_EXPERT, schemaSortieExpert } from "./expert-critique";
 import { META_TITLE_RULE } from "../../shared/titre-unique";
-import { estBesoinPlan365, strategeBrief, type EntreeStrateg } from "./strateg-brief";
+import {
+  EXEMPLE_JSON_STRATEG,
+  SYSTEM_STRATEG,
+  estBesoinPlan365,
+  normaliserFormeSortie,
+  schemaSortieStrateg,
+  strategeBrief,
+  type EntreeStrateg,
+  type ResultatStrateg,
+} from "./strateg-brief";
 
 const texte = (n: number) => Array.from({ length: n }, (_, i) => `mot${i}`).join(" ");
 const sources: SourceLue[] = [
@@ -185,6 +199,40 @@ describe("strategeBrief (R2)", () => {
       pageProprietaire: null,
       signaler: true,
     });
+  });
+
+  it("C27bis : l'intention « informationnelle » est normalisée, le brief n'est plus rejeté", async () => {
+    const r = await strategeBrief(
+      entree(),
+      appelant({ intention: "informationnelle" }),
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") expect(r.brief.intention).toBe("information"); // « informational » du schéma, converti en « information » pour le brief
+  });
+
+  it("C27bis : une intention inconnue reste refusée (après l'unique correction)", async () => {
+    const appel = vi.fn(appelant({ intention: "fantaisiste" }));
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(r.verdict).toBe("illisible");
+    expect(appel).toHaveBeenCalledTimes(2);
+  });
+
+  it("C27bis : JSON hors schéma corrigé au 2e appel, coût des deux appels compté", async () => {
+    const reponses = [
+      JSON.stringify(sortie({ intention: "fantaisiste" })),
+      JSON.stringify(sortie()),
+    ];
+    const appel = vi.fn<AppelModele>(async () => ({
+      texte: reponses.shift()!,
+      coutUsd: 0.2,
+      sources,
+    }));
+    const compteur = new CompteurCout();
+    const r = await strategeBrief(entree(), appel, compteur);
+    expect(r.verdict).toBe("brief_pret");
+    expect(appel).toHaveBeenCalledTimes(2);
+    expect(compteur.parRole.strateg).toBeCloseTo(0.4);
   });
 
   it("rejette une sortie illisible sans lever", async () => {
@@ -370,14 +418,18 @@ describe("strategeBrief (R2)", () => {
     if (r.verdict === "brief_pret") expect(r.structure.pagesLues).toHaveLength(3);
   });
 
-  it("refuse un écart de format non justifié (F-2) et l'accepte justifié", async () => {
+  it("écart de format non justifié (F-2) : avertissement et justification écrite par le code ; justifié : gardé", async () => {
     const forum = [
       { url: "https://a.fr/1", format: "forum" },
       { url: "https://b.fr/2", format: "forum" },
       { url: "https://c.fr/3", format: "forum" },
     ];
     const non = await strategeBrief(entree(), appelant({ pagesLues: forum }), new CompteurCout());
-    expect(non).toMatchObject({ verdict: "brief_invalide" });
+    expect(non).toMatchObject({ verdict: "brief_pret" });
+    if (non.verdict === "brief_pret") {
+      expect(non.avertissements).toContain("ecart_format_non_justifie");
+      expect(non.structure.ecartFormat).toContain("pages lues au format forum");
+    }
     const oui = await strategeBrief(
       entree(),
       appelant({
@@ -389,7 +441,7 @@ describe("strategeBrief (R2)", () => {
     expect(oui.verdict).toBe("brief_pret");
   });
 
-  it("refuse un plan aux titres génériques ou un H1 sans le mot-clé", async () => {
+  it("un plan aux titres génériques ou un H1 sans le mot-clé : brief accepté avec avertissements", async () => {
     const r = await strategeBrief(
       entree(),
       appelant({
@@ -417,11 +469,11 @@ describe("strategeBrief (R2)", () => {
       }),
       new CompteurCout(),
     );
-    expect(r).toMatchObject({ verdict: "brief_invalide" });
-    if (r.verdict === "brief_invalide") expect(r.problemes).toContain("h2_generique");
+    expect(r).toMatchObject({ verdict: "brief_pret" });
+    if (r.verdict === "brief_pret") expect(r.avertissements).toContain("h2_generique");
   });
 
-  it("refuse une question du brief qu'aucune section ni la FAQ ne couvre (L-4)", async () => {
+  it("une question qu'aucune section ni la FAQ ne couvre (L-4) est ajoutée à la FAQ prévue, avec avertissement", async () => {
     const r = await strategeBrief(
       entree(),
       appelant({
@@ -454,8 +506,11 @@ describe("strategeBrief (R2)", () => {
       }),
       new CompteurCout(),
     );
-    expect(r).toMatchObject({ verdict: "brief_invalide" });
-    if (r.verdict === "brief_invalide") expect(r.problemes).toContain("question_non_couverte");
+    expect(r).toMatchObject({ verdict: "brief_pret" });
+    if (r.verdict === "brief_pret") {
+      expect(r.avertissements).toContain("question_non_couverte");
+      expect(r.structure.faqPrevue.length).toBeGreaterThan(0);
+    }
   });
 
   it("exige au moins 2 apports distincts dont un B ou C (B07) ; D seulement si une donnée réelle existe", async () => {
@@ -502,12 +557,17 @@ describe("strategeBrief (R2)", () => {
       new CompteurCout(),
     );
     expect(mal).toMatchObject({ verdict: "brief_invalide" });
+    // FORME : un lien vers /appel n'est jamais gardé, mais il ne jette plus le brief.
     const lien = await strategeBrief(
       entree(),
-      appelant({ liensInternes: ["/fr/appel"] }),
+      appelant({ liensInternes: ["/fr/appel", "/fr/contact"] }),
       new CompteurCout(),
     );
-    expect(lien).toMatchObject({ verdict: "brief_invalide" });
+    expect(lien).toMatchObject({ verdict: "brief_pret" });
+    if (lien.verdict === "brief_pret") {
+      expect(lien.structure.liensInternes).toEqual(["/fr/contact"]);
+      expect(lien.avertissements).toContain("lien_interne_invalide");
+    }
     const ok = await strategeBrief(
       entree(),
       appelant({
@@ -610,6 +670,43 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     return { appel, vus };
   };
 
+  it("type du titre : le gabarit du plan est imposé, la fourchette vient de ce gabarit et non du choix du modèle", async () => {
+    const lire = async (gabaritImpose?: "comparatif") => {
+      // Moins de 3 pages exploitables : la fourchette retombe sur le repli du gabarit.
+      const { appel } = espion({
+        gabaritCible: "analyse",
+        pagesLues: ["a.fr/1", "b.fr/2"].map((u) => ({ url: `https://${u}`, format: "analyse" })),
+      });
+      const r = await strategeBrief(
+        entreePlan({
+          contextePlan: {
+            angle: null,
+            longueurCible: null,
+            liensInternes: [],
+            sourcesOfficielles: [],
+            ...(gabaritImpose ? { gabaritImpose } : {}),
+          },
+        }),
+        appel,
+        new CompteurCout(),
+      );
+      if (r.verdict !== "brief_pret") throw new Error(r.verdict);
+      return r.structure;
+    };
+    const sans = await lire();
+    const avec = await lire("comparatif");
+    expect(sans.gabaritCible).toBe("analyse");
+    expect(avec.gabaritCible).toBe("comparatif");
+    expect(sans.fourchetteMots).toMatchObject({
+      min: GABARITS_REGLES.analyse.repliMin,
+      max: GABARITS_REGLES.analyse.repliMax,
+    });
+    expect(avec.fourchetteMots).toMatchObject({
+      min: GABARITS_REGLES.comparatif.repliMin,
+      max: GABARITS_REGLES.comparatif.repliMax,
+    });
+  });
+
   it("mot-clé du plan : imposé par le code, donné au prompt, et le mot-clé du modèle est ignoré", async () => {
     const { appel, vus } = espion({ motCle: "inventé par le modèle" });
     const r = await strategeBrief(
@@ -680,17 +777,17 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     };
   };
 
-  it("SANS mot-clé de plan : h1_sans_mot_cle et motcle_exact_trop_present restent des REFUS", async () => {
+  it("SANS mot-clé de plan : h1_sans_mot_cle et motcle_exact_trop_present avertissent aussi (forme)", async () => {
     const sans = espion({ motCle: "télétravail hybride" });
     const r = await strategeBrief(planAvec(undefined), sans.appel, new CompteurCout());
-    expect(r.verdict).toBe("brief_invalide");
-    if (r.verdict === "brief_invalide") expect(r.problemes).toContain("h1_sans_mot_cle");
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") expect(r.avertissements).toContain("h1_sans_mot_cle");
 
     const trop = espion(planTropDeMotCle());
     const r2 = await strategeBrief(planAvec(undefined), trop.appel, new CompteurCout());
-    expect(r2.verdict).toBe("brief_invalide");
-    if (r2.verdict === "brief_invalide")
-      expect(r2.problemes).toContain("motcle_exact_trop_present");
+    expect(r2.verdict).toBe("brief_pret");
+    if (r2.verdict === "brief_pret")
+      expect(r2.avertissements).toContain("motcle_exact_trop_present");
   });
 
   it("mot-clé imposé : motcle_exact_trop_present devient un avertissement", async () => {
@@ -703,10 +800,11 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     }
   });
 
-  it("mot-clé fait d'espaces : ancien comportement (celui du modèle, refus conservés)", async () => {
+  it("mot-clé fait d'espaces : le mot-clé du modèle est utilisé (h1_sans_mot_cle avertit)", async () => {
     const { appel } = espion({ motCle: "télétravail hybride" });
     const r = await strategeBrief(planAvec("   "), appel, new CompteurCout());
-    expect(r.verdict).toBe("brief_invalide");
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") expect(r.avertissements).toContain("h1_sans_mot_cle");
     const ok = espion();
     const r2 = await strategeBrief(planAvec("   "), ok.appel, new CompteurCout());
     expect(r2.verdict).toBe("brief_pret");
@@ -766,10 +864,101 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     expect(r2).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
   });
 
-  it("refuse toujours si le brief ne prévoit aucun fait à collecter", async () => {
-    const { appel } = espion({ faitsACollecter: [] });
+  it("ne refuse plus quand seuls des résultats de recherche (sans texte) existent et que les faits sont présents", async () => {
+    const { appel } = espion({}, [
+      { url: "https://a.fr/1", titre: "A" },
+      { url: "https://b.fr/2", titre: "B" },
+      { url: "https://c.fr/3", titre: "C" },
+    ]);
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(r.verdict).not.toBe("pas_de_matiere");
+    expect(r.verdict).toBe("brief_pret");
+  });
+
+  it("faits vides : signalé dans l'UNIQUE correction, jamais repris des questions (pas_de_matiere)", async () => {
+    const { appel, vus } = espion({ faitsACollecter: [] });
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    // 1 appel du rôle + 1 seule correction JSON, aucun appel de plus.
+    expect(vus).toHaveLength(2);
+    expect(vus[1]!.user).toContain("faitsACollecter obligatoire");
+    expect(r).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
+    expect(r.verdict).not.toBe("brief_pret");
+  });
+
+  it("correction qui répare la forme mais garde les faits vides : pas_de_matiere, pas illisible", async () => {
+    let n = 0;
+    const appel: AppelModele = async () => {
+      n += 1;
+      // 1re réponse : hors forme ET faits vides ; correction : forme réparée, faits toujours vides.
+      const corps =
+        n === 1
+          ? { ...sortie({ faitsACollecter: [] }), champInconnu: 1 }
+          : sortie({ faitsACollecter: [] });
+      return { texte: JSON.stringify(corps), coutUsd: 0.3, sources };
+    };
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(n).toBe(2);
+    expect(r).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
+  });
+
+  it("faitsACollecter de 25 éléments dont un de 400 caractères : normalisé sans correction", async () => {
+    const faits = Array.from({ length: 25 }, (_, i) => `Fait n° ${i} à collecter`);
+    faits[0] = `${"mot ".repeat(100)}fin.`;
+    const { appel, vus } = espion({ faitsACollecter: faits });
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(vus).toHaveLength(1);
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.faitsACollecter).toHaveLength(20);
+      expect(r.structure.faitsACollecter.every((f) => f.length <= 300)).toBe(true);
+    }
+  });
+
+  it("normaliserFormeSortie : faqPrevue, question courte (< 15 car.) non appariée par sous-chaîne", () => {
+    const o = normaliserFormeSortie({
+      questions: [{ question: "Quel délai de paiement maximal ?" }, { question: "Quand ?" }],
+      // « délai » est contenu dans la 1re question mais fait moins de 15 caractères ;
+      // « quand » (question courte) est contenu dans le texte long : pas d'appariement non plus.
+      faqPrevue: [
+        "délai",
+        "Quand faut-il payer la facture du client ?",
+        "Quel délai de paiement maximal ?",
+      ],
+    }) as { faqPrevue: unknown };
+    expect(o.faqPrevue).toEqual([0]);
+  });
+
+  it("faits vides et aucune question factuelle : pas_de_matiere, diagnostic séparé", async () => {
+    const q = [
+      { question: QUESTION, origine: "plan-editorial", reference: "plan n° 12", principale: true },
+    ];
+    const { appel } = espion({ faitsACollecter: [], questions: q, planHn: [] });
     const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
     expect(r).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
+    if (r.verdict === "pas_de_matiere") {
+      expect(r.raison).toContain("pages lues avec texte : 3");
+      expect(r.raison).toContain("faits à collecter : 0");
+    }
+  });
+
+  it("pas_de_matiere : pages avec texte, sans texte et codes d'erreur web_fetch comptés à part", async () => {
+    const appel: AppelModele = async () => ({
+      texte: JSON.stringify(sortie()),
+      coutUsd: 0.3,
+      sources: [{ url: "https://a.fr/1", titre: "A", texte: "  " }],
+      erreursLecture: ["url_not_accessible", "url_not_accessible", "too_many_requests"],
+      arret: "end_turn",
+    });
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(r.verdict).toBe("pas_de_matiere");
+    if (r.verdict === "pas_de_matiere") {
+      expect(r.raison).toContain("pages lues avec texte : 0");
+      expect(r.raison).toContain("pages lues sans texte : 1");
+      expect(r.raison).toContain("résultats de recherche non lus : 0");
+      expect(r.raison).toContain("erreurs web_fetch : 3 (url_not_accessible, too_many_requests)");
+      expect(r.raison).toContain("faits à collecter : 1");
+      expect(r.diagnostic).toContain("lectures de pages : pages lues avec texte : 0");
+    }
   });
 
   it("garde les apports B07 : pas de chiffre sourcé ni d'angle PME, pas de brief", async () => {
@@ -914,6 +1103,40 @@ describe("strategeBrief (R2) : vraies pages du site (lot 6)", () => {
     }
   });
 
+  it("B13 : complète jusqu'à 3 liens utilisables depuis les pages réelles, sans lien interdit ni page d'offre", async () => {
+    const { appel } = espion({ liensInternes: ["/fr/glossaire/hallucination", "/fr/journee-ia"] });
+    const r = await strategeBrief(
+      entree({
+        pagesReelles: [
+          "/appel",
+          "/fr/journee-ia",
+          "/fr/contact",
+          "/fr/glossaire/hallucination",
+          "/fr/notes-de-frais",
+          "/fr/glossaire/ia-generative",
+          "/fr/formations",
+        ],
+        contextePlan: {
+          angle: null,
+          longueurCible: null,
+          liensInternes: ["/fr/glossaire/hallucination", "/fr/journee-ia"],
+          sourcesOfficielles: [],
+        },
+      }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.liensInternes).toEqual([
+        "/fr/glossaire/hallucination",
+        "/fr/journee-ia",
+        "/fr/notes-de-frais",
+        "/fr/glossaire/ia-generative",
+      ]);
+    }
+  });
+
   it("une URL absolue du site est gardée en /fr/… (brief_pret) ; un autre domaine est retiré", async () => {
     const { appel } = espion({
       liensInternes: ["https://axion-ia.com/fr/notes-de-frais/?a=1", "https://autre.com/fr/x"],
@@ -954,21 +1177,28 @@ describe("strategeBrief (R2) : vraies pages du site (lot 6)", () => {
     warn.mockRestore();
   });
 
-  it("sans pagesReelles, une URL absolue du site est normalisée (brief_pret), un autre domaine reste refusé", async () => {
+  it("sans pagesReelles, une URL absolue du site est normalisée (brief_pret), un autre domaine est retiré (avertissement)", async () => {
     const ok = espion({ liensInternes: ["https://axion-ia.com/fr/contact/?a=1"] });
     const r = await strategeBrief(entree(), ok.appel, new CompteurCout());
     expect(r.verdict).toBe("brief_pret");
     if (r.verdict === "brief_pret") expect(r.structure.liensInternes).toEqual(["/fr/contact"]);
     const ko = espion({ liensInternes: ["https://autre.com/fr/x"] });
-    expect(await strategeBrief(entree(), ko.appel, new CompteurCout())).toMatchObject({
-      verdict: "brief_invalide",
-    });
+    const rko = await strategeBrief(entree(), ko.appel, new CompteurCout());
+    expect(rko.verdict).toBe("brief_pret");
+    if (rko.verdict === "brief_pret") {
+      expect(rko.structure.liensInternes).toEqual([]);
+      expect(rko.avertissements).toContain("lien_interne_invalide");
+    }
   });
 
-  it("sans pagesReelles, un lien invalide est toujours refusé comme avant", async () => {
+  it("sans pagesReelles, un lien /appel est retiré avec avertissement, jamais gardé", async () => {
     const { appel } = espion({ liensInternes: ["/appel"] });
     const r = await strategeBrief(entree(), appel, new CompteurCout());
-    expect(r).toMatchObject({ verdict: "brief_invalide" });
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.liensInternes).not.toContain("/appel");
+      expect(r.avertissements).toContain("lien_interne_invalide");
+    }
   });
 });
 
@@ -1148,5 +1378,722 @@ describe("strategeBrief : situations du catalogue (plan-situations)", () => {
     const user = await promptDe(plan({}));
     expect(user).not.toContain("plan-situations");
     expect(user).not.toContain("Situations concrètes liées au sujet");
+  });
+});
+
+// ── C27ter : diagnostic, verdict intangible, angle construit pour les titres du plan ─────────────
+import { CONSIGNE_ANGLE_PLAN } from "./strateg-brief";
+import { EXTRAIT_BRUT_MAX, lireJsonAvecUneCorrection } from "./commun";
+import { z } from "zod";
+
+const besoinPlan = {
+  question: QUESTION,
+  origine: "plan-editorial" as const,
+  reference: "plan365:v1:abc123",
+};
+const entreePlan = () =>
+  entree({
+    besoin: besoinPlan,
+    noteTerrain: null,
+    questionsConnues: [
+      besoinPlan,
+      {
+        question: "Quels justificatifs faut-il conserver ?",
+        origine: "search-console",
+        reference: "requête 1",
+      },
+      {
+        question: "Combien de temps faut-il pour déployer ?",
+        origine: "search-console",
+        reference: "requête 2",
+      },
+    ],
+  });
+
+/** Appelant à réponses successives ; garde les requêtes pour les contrôler. */
+function sequence(reponses: Array<Record<string, unknown> | string>, src: SourceLue[] = sources) {
+  const requetes: Array<{ outils?: unknown; system: string; user: string }> = [];
+  const appel: AppelModele = async (r) => {
+    requetes.push({ outils: r.outils, system: r.system, user: r.user });
+    const rep = reponses[Math.min(requetes.length - 1, reponses.length - 1)]!;
+    return {
+      texte: typeof rep === "string" ? rep : JSON.stringify(rep),
+      coutUsd: 0.1,
+      sources: src,
+    };
+  };
+  return { appel, requetes };
+}
+
+describe("raison obligatoire (schéma et prompt alignés)", () => {
+  it("pas_d_angle et intention_hors_article exigent une raison ; brief non", () => {
+    expect(schemaSortieStrateg.safeParse({ verdict: "pas_d_angle" }).success).toBe(false);
+    expect(schemaSortieStrateg.safeParse({ verdict: "intention_hors_article" }).success).toBe(
+      false,
+    );
+    expect(schemaSortieStrateg.safeParse({ verdict: "pas_d_angle", raison: "  " }).success).toBe(
+      false,
+    );
+    expect(schemaSortieStrateg.safeParse({ verdict: "pas_d_angle", raison: "r" }).success).toBe(
+      true,
+    );
+    expect(schemaSortieStrateg.safeParse({ verdict: "brief" }).success).toBe(true);
+  });
+  it("le prompt énumère raison comme obligatoire, et aucuneSourcePublique", () => {
+    expect(SYSTEM_STRATEG).toMatch(
+      /raison : OBLIGATOIRE pour pas_d_angle et intention_hors_article/,
+    );
+    expect(SYSTEM_STRATEG).toContain("aucuneSourcePublique");
+  });
+  it("un pas_d_angle sans raison est corrigé SANS changer le verdict (raison complétée)", async () => {
+    const { appel, requetes } = sequence([
+      { verdict: "pas_d_angle" },
+      { verdict: "pas_d_angle", raison: "Les concurrents disent déjà tout." },
+    ]);
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(requetes).toHaveLength(2);
+    expect(r).toMatchObject({
+      verdict: "pas_d_angle",
+      raison: "Les concurrents disent déjà tout.",
+    });
+  });
+});
+
+describe("correction JSON : le verdict lisible dans la 1re réponse ne change pas", () => {
+  it("1re réponse « brief » hors schéma, correction « pas_d_angle » : correction REJETÉE → illisible", async () => {
+    const { appel, requetes } = sequence([
+      sortie({ intention: "inconnue-xyz" }),
+      { verdict: "pas_d_angle", raison: "inventé par la correction" },
+    ]);
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(requetes).toHaveLength(2);
+    expect(r.verdict).toBe("illisible");
+    if (r.verdict !== "illisible") return;
+    expect(r.raison).toMatch(/correction rejetée.*verdict/);
+    expect(r.diagnostic).toContain("erreur de schéma (1re lecture)");
+  });
+
+  it("lireJsonAvecUneCorrection : champ intangible changé = rejet ; inchangé = accepté", async () => {
+    const schema = z.object({ verdict: z.string(), n: z.number() }).strict();
+    const rep = { texte: '{"verdict":"ok","n":"x"}', coutUsd: 0.01 };
+    const parAppel =
+      (texte: string): AppelModele =>
+      async () => ({ texte, coutUsd: 0.01 });
+    const rejet = await lireJsonAvecUneCorrection(
+      parAppel('{"verdict":"abandonner","n":1}'),
+      new CompteurCout(),
+      "expert",
+      rep,
+      schema,
+      1000,
+      { champsIntangibles: ["verdict"] },
+    );
+    expect(rejet.ok).toBe(false);
+    const accepte = await lireJsonAvecUneCorrection(
+      parAppel('{"verdict":"OK","n":1}'),
+      new CompteurCout(),
+      "expert",
+      rep,
+      schema,
+      1000,
+      { champsIntangibles: ["verdict"] },
+    );
+    expect(accepte).toMatchObject({ ok: true, valeur: { verdict: "OK", n: 1 } });
+    // Sans l'option, comportement inchangé.
+    const libre = await lireJsonAvecUneCorrection(
+      parAppel('{"verdict":"abandonner","n":1}'),
+      new CompteurCout(),
+      "expert",
+      rep,
+      schema,
+      1000,
+    );
+    expect(libre.ok).toBe(true);
+  });
+});
+
+describe("pas_d_angle sur un titre du plan : angle construit, une seule relance", () => {
+  const pasAngle = { verdict: "pas_d_angle", raison: "Les concurrents couvrent tout." };
+
+  it("le prompt d'un titre du plan réserve pas_d_angle à « aucune source publique »", async () => {
+    const { appel, requetes } = sequence([sortie()]);
+    await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(requetes[0]!.system).toContain(CONSIGNE_ANGLE_PLAN);
+    expect(CONSIGNE_ANGLE_PLAN).toMatch(/exemple type CLAIREMENT étiqueté/);
+    expect(CONSIGNE_ANGLE_PLAN).toMatch(/jamais présenté comme un cas client réel/);
+    // Un besoin hors plan garde le prompt d'avant.
+    const hors = sequence([sortie()]);
+    await strategeBrief(entree(), hors.appel, new CompteurCout());
+    expect(hors.requetes[0]!.system).not.toContain(CONSIGNE_ANGLE_PLAN);
+  });
+
+  it("pas_d_angle non justifié + pages lues : UNE relance sans outil web, qui peut rendre un brief", async () => {
+    const { appel, requetes } = sequence([pasAngle, sortie()]);
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(requetes).toHaveLength(2);
+    expect(requetes[1]!.outils).toBeUndefined();
+    expect(requetes[1]!.user).toContain("reponse-precedente");
+    expect(requetes[1]!.user).toContain("page-lue https://a.fr/1");
+    expect(r.verdict).toBe("brief_pret");
+  });
+
+  it("la relance qui répond encore pas_d_angle non justifié : abandon, jamais une 2e relance", async () => {
+    const { appel, requetes } = sequence([pasAngle]);
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(requetes).toHaveLength(2);
+    expect(r).toMatchObject({ verdict: "pas_d_angle", codeRefus: "pas_d_angle" });
+    if (r.verdict === "pas_d_angle") expect(r.diagnostic).toContain("relance ciblée");
+  });
+
+  it("aucuneSourcePublique: true : pas_d_angle admis, aucune relance", async () => {
+    const { appel, requetes } = sequence([{ ...pasAngle, aucuneSourcePublique: true }]);
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(requetes).toHaveLength(1);
+    expect(r.verdict).toBe("pas_d_angle");
+  });
+
+  it("aucune page lue par le code : « aucune source » est établi, aucune relance payée", async () => {
+    const { appel, requetes } = sequence([pasAngle], []);
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(requetes).toHaveLength(1);
+    expect(r.verdict).toBe("pas_d_angle");
+  });
+
+  it("hors plan : pas_d_angle reste un abandon direct (une seule requête)", async () => {
+    const { appel, requetes } = sequence([pasAngle]);
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(requetes).toHaveLength(1);
+    expect(r.verdict).toBe("pas_d_angle");
+  });
+
+  it("plafond de coût du rôle atteint : pas de relance, l'abandon d'origine reste (rien hors plafond)", async () => {
+    let n = 0;
+    const appel: AppelModele = async () => {
+      n++;
+      return { texte: JSON.stringify(pasAngle), coutUsd: 0.85, sources };
+    };
+    const compteur = new CompteurCout();
+    const r = await strategeBrief(entreePlan(), appel, compteur);
+    expect(n).toBe(1);
+    expect(r).toMatchObject({ verdict: "pas_d_angle" });
+    if (r.verdict === "pas_d_angle") expect(r.diagnostic).toContain("relance ciblée non lancée");
+    expect(compteur.parRole.strateg ?? 0).toBeLessThanOrEqual(0.9 + 1e-9);
+  });
+});
+
+describe("diagnostic des abandons : extrait borné et sans secret", () => {
+  it("garde l'erreur de schéma et un extrait de 8 000 caractères au plus, secret masqué", async () => {
+    const secret = "sk-ant-api03-ABCDEFGHIJKLMNOP";
+    const long = `{"verdict":"brief","intention":"inconnue-xyz","angleUnique":"${secret} ${"a".repeat(8000)}"}`;
+    const { appel } = sequence([long, long]);
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(r.verdict).toBe("illisible");
+    if (r.verdict !== "illisible") return;
+    const d = r.diagnostic!;
+    expect(d).toContain("erreur de schéma (1re lecture) : JSON hors schéma");
+    expect(d).not.toContain(secret);
+    const extrait = d.split("caractères au plus) :\n")[1]!;
+    expect(extrait.length).toBeLessThanOrEqual(EXTRAIT_BRUT_MAX);
+  });
+
+  it("un pas_d_angle lu proprement garde quand même l'extrait de la réponse", async () => {
+    const { appel } = sequence([{ verdict: "pas_d_angle", raison: "raison A" }]);
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(r).toMatchObject({ verdict: "pas_d_angle" });
+    if (r.verdict === "pas_d_angle") {
+      expect(r.diagnostic).toContain("conforme au schéma");
+      expect(r.diagnostic).toContain("raison A");
+    }
+  });
+});
+
+describe("défauts de forme corrigés dans valider", () => {
+  it("question principale non marquée : rattachée à la question du besoin, pas d'abandon", async () => {
+    const q = (sortie().questions as Array<Record<string, unknown>>).map((x) => ({
+      ...x,
+      principale: undefined,
+    }));
+    const r = await strategeBrief(entree(), appelant({ questions: q }), new CompteurCout());
+    expect(r.verdict).toBe("brief_pret");
+  });
+
+  it("H1 oublié sur un titre du plan : repris de la question du besoin", async () => {
+    const o = { ...sortie() } as Record<string, unknown>;
+    delete o.h1;
+    const { appel } = sequence([o]);
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") expect(r.structure.h1).toBe(QUESTION);
+  });
+});
+
+describe("C27quater : réponse de la forme réelle vue en production", () => {
+  it("brief valide malgré lecteur.secteur, angle trop long, 7 pages lues, blocAttendu long, faqPrevue en chaînes", async () => {
+    const reponse = sortie({
+      lecteur: { profil: "pme", secteur: "services", description: "dirigeant de PME de services" },
+      angleUnique: `${"Les pages concurrentes oublient la formation des référents internes. ".repeat(10)}`,
+      pagesLues: Array.from({ length: 7 }, (_, i) => ({
+        url: i < 3 ? sources[i]!.url : `https://a.fr/extra${i}`,
+        format: "analyse",
+      })),
+      planHn: [
+        {
+          type: "informatif",
+          intitule: "Quels frais peut-on automatiser en premier ?",
+          question: null,
+          blocAttendu: "liste ".repeat(40),
+        },
+        {
+          type: "informatif",
+          intitule: "Quels justificatifs faut-il conserver ?",
+          question: 1,
+          blocAttendu: "liste",
+        },
+        {
+          type: "informatif",
+          intitule: "Combien de temps faut-il pour déployer ?",
+          question: 2,
+          blocAttendu: "liste",
+        },
+        {
+          type: "informatif",
+          intitule: "Comment former deux référents internes ?",
+          question: null,
+          blocAttendu: null,
+        },
+      ],
+      faqPrevue: [
+        "Quels justificatifs faut-il conserver ?",
+        "Une question inconnue du brief entier",
+      ],
+    });
+    const appel = vi.fn<AppelModele>(async () => ({
+      texte: JSON.stringify(reponse),
+      coutUsd: 0.3,
+      sources,
+    }));
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    // Aucune correction payée : la forme est normalisée par le code.
+    expect(appel).toHaveBeenCalledTimes(1);
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") {
+      expect(r.structure.lecteur.metier).toBe("services");
+      expect(r.structure.angleUnique.length).toBeLessThanOrEqual(500);
+      expect(r.structure.planHn[0]!.blocAttendu!.length).toBeLessThanOrEqual(100);
+      expect(r.structure.faqPrevue).toEqual([1]);
+    }
+  });
+
+  it("trace des questions ignorées : deux strategeBrief en parallèle ne se mélangent pas", async () => {
+    const repondre = (ignoree: string) =>
+      sequence([sortie({ verdict: "pas_d_angle", raison: "r", faqPrevue: [ignoree] })]).appel;
+    const [a, b] = await Promise.all([
+      strategeBrief(entree(), repondre("Question ignorée AAAAAAAAAA ?"), new CompteurCout()),
+      strategeBrief(entree(), repondre("Question ignorée BBBBBBBBBB ?"), new CompteurCout()),
+    ]);
+    const diag = (r: ResultatStrateg) => ("diagnostic" in r ? (r.diagnostic ?? "") : "");
+    expect(diag(a)).toContain("AAAAAAAAAA");
+    expect(diag(a)).not.toContain("BBBBBBBBBB");
+    expect(diag(b)).toContain("BBBBBBBBBB");
+    expect(diag(b)).not.toContain("AAAAAAAAAA");
+  });
+
+  it("trace des questions ignorées : une question n'apparaît qu'une fois même si la lecture est rejouée", async () => {
+    // Titre du plan sans note, faits vides : lecture, correction puis repli rejouent la normalisation.
+    const { appel } = sequence([
+      sortie({ faitsACollecter: [], faqPrevue: ["Question ignorée CCCCCCCCCC ?"] }),
+    ]);
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    const diag = (r as { diagnostic?: string }).diagnostic ?? "";
+    // L'extrait brut de la réponse peut citer la question : on ne compte que la ligne de trace.
+    const ligne = diag.split("\n").find((l) => l.startsWith("faqPrevue :")) ?? "";
+    expect(ligne).toContain("1 question(s) ignorée(s)");
+    expect(ligne.split("CCCCCCCCCC")).toHaveLength(2);
+  });
+
+  it("l'exemple JSON de la consigne passe le schéma et la consigne le contient", () => {
+    expect(schemaSortieStrateg.safeParse(EXEMPLE_JSON_STRATEG).success).toBe(true);
+    expect(SYSTEM_STRATEG).toContain(JSON.stringify(EXEMPLE_JSON_STRATEG));
+    expect(SYSTEM_STRATEG).toContain("faitsACollecter : OBLIGATOIRE et NON VIDE");
+  });
+
+  it("normaliserFormeSortie : metier présent gardé, faqPrevue numérique inchangé", () => {
+    const o = normaliserFormeSortie({
+      lecteur: { profil: "pme", metier: "dirigeant" },
+      faqPrevue: [2, "3", 2],
+    }) as { lecteur: unknown; faqPrevue: unknown };
+    expect(o.lecteur).toEqual({ profil: "pme", metier: "dirigeant" });
+    expect(o.faqPrevue).toEqual([2, 3]);
+  });
+
+  it("réponse tronquée (max_tokens) : signalée dans le diagnostic d'abandon", async () => {
+    const appel: AppelModele = async () => ({
+      texte: '{"verdict":"brief","angleUnique":"abc',
+      coutUsd: 0.3,
+      sources,
+      arret: "max_tokens",
+    });
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(r.verdict).toBe("illisible");
+    if (r.verdict === "illisible") expect(r.diagnostic).toContain("max_tokens (réponse TRONQUÉE");
+  });
+});
+
+describe("exemples JSON des prompts des autres rôles", () => {
+  const exempleDe = (system: string): unknown => {
+    const debut = system.indexOf("Exemple : ");
+    expect(debut).toBeGreaterThanOrEqual(0);
+    const fin = system.lastIndexOf("}");
+    return JSON.parse(system.slice(debut + "Exemple : ".length, fin + 1));
+  };
+  it("collecteur-faits, verificateur-faits et expert-critique : l'exemple respecte le schéma Zod", () => {
+    const cas: Array<[string, string, { safeParse: (v: unknown) => { success: boolean } }]> = [
+      ["collecteur", SYSTEM_COLLECTEUR, schemaSortieCollecteur],
+      ["verificateur", SYSTEM_VERIFICATEUR, schemaSortieVerificateur],
+      ["expert", SYSTEM_EXPERT, schemaSortieExpert],
+    ];
+    for (const [nom, system, schema] of cas) {
+      const r = schema.safeParse(exempleDe(system));
+      expect(r.success, nom).toBe(true);
+    }
+  });
+});
+
+describe("C27sexies : les 3 refus vus en production sur le stratège", () => {
+  const longAngle = "Les pages concurrentes oublient la formation des référents internes. ".repeat(
+    12,
+  );
+
+  it("(1) intention « informationnelle » (et casse) : brief prêt, un seul appel", async () => {
+    const appel = vi.fn<AppelModele>(async () => ({
+      texte: JSON.stringify(sortie({ intention: "Informationnelle" })),
+      coutUsd: 0.3,
+      sources,
+    }));
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(appel).toHaveBeenCalledTimes(1);
+    expect(r.verdict).toBe("brief_pret");
+  });
+
+  it("(3) metier manquant + clés en trop + angle > 500 + 7 pages lues : UNE seule correction, puis brief prêt", async () => {
+    const fautive = sortie({
+      commentaire: "clé en trop",
+      lecteur: { profil: "pme", poste: "dirigeant", extra: 1 },
+      angleUnique: longAngle,
+      pagesLues: Array.from({ length: 7 }, (_, i) => ({
+        url: i < 3 ? sources[i]!.url : `https://a.fr/extra${i}`,
+        format: "analyse",
+        note: "en trop",
+      })),
+    });
+    const { appel, requetes } = sequence([fautive, sortie({ angleUnique: longAngle })]);
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    // metier OBLIGATOIRE manquant : redemandé UNE fois, dans l'unique correction existante.
+    expect(requetes).toHaveLength(2);
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict === "brief_pret") expect(r.structure.angleUnique.length).toBeLessThanOrEqual(500);
+  });
+
+  it("clés en trop seules (racine, lecteur, pages, questions) : retirées et notées, aucun appel de plus", async () => {
+    const reponse = sortie({
+      commentaire: "en trop",
+      lecteur: { profil: "pme", metier: "dirigeant de PME", secteur2: "x" },
+      pagesLues: sources.map((src) => ({ url: src.url, format: "analyse", note: "x" })),
+    });
+    const { appel, requetes } = sequence([reponse]);
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(requetes).toHaveLength(1);
+    expect(r.verdict).toBe("brief_pret");
+  });
+
+  it("(2) pas_d_angle : ne vient que d'un verdict explicite ; un brief mal formé n'y mène jamais", async () => {
+    // Forme fautive (angle de 900 caractères, clé en trop) mais verdict « brief » : jamais pas_d_angle.
+    const { appel } = sequence([sortie({ angleUnique: longAngle, zzz: 1 })]);
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(r.verdict).toBe("brief_pret");
+    // Verdict explicite du modèle : conservé tel quel, avec sa raison.
+    const { appel: appel2 } = sequence([
+      { verdict: "pas_d_angle", raison: "rien de nouveau à dire" },
+    ]);
+    const r2 = await strategeBrief(entree(), appel2, new CompteurCout());
+    expect(r2).toMatchObject({ verdict: "pas_d_angle", raison: "rien de nouveau à dire" });
+  });
+
+  it("RESTE STRICT : un vrai pas_de_matiere (titre du plan, aucune page lue ni fait) n'est jamais masqué", async () => {
+    const { appel } = sequence([sortie({ faitsACollecter: [] })], []);
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(r.verdict).toBe("pas_de_matiere");
+    const r2 = await strategeBrief(entree({ noteTerrain: null }), appelant(), new CompteurCout());
+    expect(r2.verdict).toBe("pas_de_matiere");
+  });
+});
+
+describe("normaliserFormeSortie : trace du métier du lecteur rempli", () => {
+  it("note la correction quand metier vient de secteur ou description, et pas sinon", () => {
+    const trace: string[] = [];
+    const sortie = normaliserFormeSortie({ lecteur: { secteur: "BTP" } }, undefined, trace) as {
+      lecteur: { metier: string };
+    };
+    expect(sortie.lecteur.metier).toBe("BTP");
+    expect(trace).toHaveLength(1);
+    const autre: string[] = [];
+    normaliserFormeSortie({ lecteur: { metier: "Dirigeant", secteur: "BTP" } }, undefined, autre);
+    expect(autre).toHaveLength(0);
+  });
+});
+
+// ── C43 : la FORME se corrige seule ou avertit ; le FOND reste strict ──────────────────────────────
+describe("strategeBrief (C43) : forme assouplie, fond strict", () => {
+  const forum = ["a", "b", "c"].map((x, i) => ({
+    url: `https://${x}.fr/${i + 1}`,
+    format: "forum",
+  }));
+  const pret = (r: Awaited<ReturnType<typeof strategeBrief>>) => {
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict !== "brief_pret") throw new Error("brief attendu");
+    return r;
+  };
+
+  it("écart de format avec gabarit imposé par le plan : justification par défaut lisible", async () => {
+    const e = entree({
+      contextePlan: {
+        angle: null,
+        longueurCible: null,
+        liensInternes: [],
+        sourcesOfficielles: [],
+        gabaritImpose: "analyse",
+      },
+    });
+    const r = pret(await strategeBrief(e, appelant({ pagesLues: forum }), new CompteurCout()));
+    expect(r.avertissements).toContain("ecart_format_non_justifie");
+    expect(r.structure.ecartFormat).toBe(
+      "Format du gabarit imposé par le plan ; pages lues au format forum",
+    );
+  });
+
+  it("question_inconnue : la référence du H2 passe à null, avec avertissement", async () => {
+    const base = sortie().planHn;
+    const r = pret(
+      await strategeBrief(
+        entree(),
+        appelant({ planHn: [{ ...base[0]!, question: 99 }, ...base.slice(1)] }),
+        new CompteurCout(),
+      ),
+    );
+    expect(r.structure.planHn[0]!.question).toBeNull();
+    expect(r.avertissements).toContain("question_inconnue");
+  });
+
+  it("faq_questions_insuffisantes : gabarit libre → bascule sur « guide » ; gabarit imposé → avertissement seul", async () => {
+    const libre = pret(
+      await strategeBrief(entree(), appelant({ gabaritCible: "faq" }), new CompteurCout()),
+    );
+    expect(libre.structure.gabaritCible).toBe("guide");
+    expect(libre.avertissements).toContain("faq_questions_insuffisantes");
+    const impose = pret(
+      await strategeBrief(
+        entree({
+          contextePlan: {
+            angle: null,
+            longueurCible: null,
+            liensInternes: [],
+            sourcesOfficielles: [],
+            gabaritImpose: "faq",
+          },
+        }),
+        appelant({ gabaritCible: "faq" }),
+        new CompteurCout(),
+      ),
+    );
+    expect(impose.structure.gabaritCible).toBe("faq");
+    expect(impose.avertissements).toContain("faq_questions_insuffisantes");
+  });
+
+  const gabaritImposeDe = (g: string) => ({
+    contextePlan: {
+      angle: null,
+      longueurCible: null,
+      liensInternes: [],
+      sourcesOfficielles: [],
+      gabaritImpose: g as never,
+    },
+  });
+  const h2 = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      type: "informatif",
+      intitule: `Quelle étape numéro ${i + 1} faut-il prévoir ?`,
+      question: null,
+      blocAttendu: null,
+    }));
+
+  it.each([2, 12])(
+    "gabarit imposé « guide » avec %i H2 : UNE redemande, puis refus si le plan reste hors bornes",
+    async (n) => {
+      const { appel, requetes } = sequence([sortie({ planHn: h2(n) })]);
+      const r = await strategeBrief(entree(gabaritImposeDe("guide")), appel, new CompteurCout());
+      expect(requetes).toHaveLength(2);
+      expect(requetes[1]!.user).toContain(`entre ${H2_MIN} et ${H2_MAX} H2`);
+      expect(r.verdict).toBe("brief_invalide");
+      if (r.verdict === "brief_invalide") expect(r.problemes).toContain("h2_nombre");
+    },
+  );
+
+  it("redemande qui rend 5 H2 : brief_pret, sans coupe automatique", async () => {
+    const { appel, requetes } = sequence([sortie({ planHn: h2(12) }), sortie({ planHn: h2(5) })]);
+    const r = pret(
+      await strategeBrief(entree(gabaritImposeDe("guide")), appel, new CompteurCout()),
+    );
+    expect(requetes).toHaveLength(2);
+    expect(r.structure.planHn).toHaveLength(5);
+  });
+
+  it("bascule faq → guide avec 1 H2 : pas de brief_pret sans redemande", async () => {
+    const { appel, requetes } = sequence([sortie({ gabaritCible: "faq", planHn: h2(1) })]);
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(requetes).toHaveLength(2);
+    expect(r.verdict).toBe("brief_invalide");
+    const ok = sequence([
+      sortie({ gabaritCible: "faq", planHn: h2(1) }),
+      sortie({ gabaritCible: "faq", planHn: h2(4) }),
+    ]);
+    const r2 = pret(await strategeBrief(entree(), ok.appel, new CompteurCout()));
+    expect(r2.structure.gabaritCible).toBe("guide");
+  });
+
+  it("dans les bornes de la porte mais hors du gabarit : simple avertissement h2_nombre", async () => {
+    // « definition » prévoit 3 à 6 H2 : 8 H2 sont dans la porte (3-8), hors de la préférence du gabarit.
+    const r = pret(
+      await strategeBrief(
+        entree(),
+        appelant({ planHn: h2(8), gabaritCible: "definition" }),
+        new CompteurCout(),
+      ),
+    );
+    expect(r.avertissements).toContain("h2_nombre");
+  });
+
+  it("aucune fourchette rendue n'a un maximum sous 60 + 100 × nbH2", async () => {
+    for (const g of ["analyse", "guide", "definition", "cas", "chiffres"]) {
+      for (let n = 0; n <= 14; n++) {
+        const r = await strategeBrief(
+          entree(),
+          appelant({ planHn: h2(n), gabaritCible: g }),
+          new CompteurCout(),
+        );
+        if (r.verdict === "brief_pret")
+          expect(r.structure.fourchetteMots.max).toBeGreaterThanOrEqual(60 + 100 * n);
+      }
+    }
+  });
+
+  it("h1 avec « | » ou « Axion-IA » : refusé (règle de marque), sans redemande", async () => {
+    for (const h1 of [
+      "Automatiser les notes de frais | Axion-IA pour les PME",
+      "Automatiser les notes de frais avec Axion-IA dans une PME",
+    ]) {
+      const { appel, requetes } = sequence([sortie({ h1 })]);
+      const r = await strategeBrief(entree(), appel, new CompteurCout());
+      expect(r.verdict).toBe("brief_invalide");
+      expect(requetes).toHaveLength(1);
+    }
+  });
+
+  it("avec pagesReelles : un lien /fr/appel ou calendly n'est jamais gardé", async () => {
+    const r = pret(
+      await strategeBrief(
+        entree({ pagesReelles: ["/fr/notes-de-frais", "/fr/appel"] }),
+        appelant({
+          liensInternes: ["/fr/appel", "https://calendly.com/x/30min", "/fr/notes-de-frais"],
+        }),
+        new CompteurCout(),
+      ),
+    );
+    for (const l of r.structure.liensInternes) {
+      expect(l).not.toMatch(/appel|calendly/);
+    }
+  });
+
+  it("un retrait qui laisse moins de 3 liens est dit dans l'avertissement", async () => {
+    const r = pret(
+      await strategeBrief(
+        entree(),
+        appelant({ liensInternes: ["/appel", "/fr/contact"] }),
+        new CompteurCout(),
+      ),
+    );
+    expect(r.avertissements).toContain("lien_interne_invalide");
+    expect(
+      (r.avertissements ?? []).some((a) => a.startsWith("liens_internes_sous_le_minimum")),
+    ).toBe(true);
+  });
+
+  it("question_non_couverte : l'index exact de la question est ajouté à faqPrevue", async () => {
+    const base = sortie().planHn;
+    const r = pret(
+      await strategeBrief(
+        entree(),
+        appelant({
+          planHn: base.map((p) => ({ ...p, question: p.question === 2 ? null : p.question })),
+        }),
+        new CompteurCout(),
+      ),
+    );
+    expect(r.avertissements).toContain("question_non_couverte");
+    expect(r.structure.faqPrevue).toEqual([2]);
+  });
+
+  it("brief_schema déclenche la redemande unique", async () => {
+    const { appel, requetes } = sequence([sortie()]);
+    const r = await strategeBrief(
+      entree({ urlSite: "http://axion-ia.com" }),
+      appel,
+      new CompteurCout(),
+    );
+    expect(requetes).toHaveLength(2);
+    expect(requetes[1]!.user).toContain("brief_schema");
+    expect(r.verdict).toBe("brief_invalide");
+  });
+
+  it("FOND : une règle de marque ou l'absence de matière bloquent toujours", async () => {
+    const marque = await strategeBrief(
+      entree(),
+      appelant({ angleUnique: `Nous venons dans vos locaux à ${VILLE}.` }),
+      new CompteurCout(),
+    );
+    expect(marque.verdict).toBe("brief_invalide");
+    const matiere = await strategeBrief(
+      entree(),
+      appelant({ apportsReserves: [{ type: "A", description: "x" }] }),
+      new CompteurCout(),
+    );
+    expect(matiere).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
+  });
+
+  it("champs_manquants : UNE redemande au stratège (sans outil web), puis le brief est accepté", async () => {
+    const { angleUnique: _a, ...incomplet } = sortie();
+    const { appel, requetes } = sequence([incomplet, sortie()]);
+    const r = pret(await strategeBrief(entree(), appel, new CompteurCout()));
+    expect(requetes).toHaveLength(2);
+    expect(requetes[1]!.outils).toBeUndefined();
+    expect(requetes[1]!.user).toContain("champs_manquants");
+    expect(r.structure.angleUnique).not.toBe("");
+  });
+
+  it("C44 : réparation JSON déjà faite, puis brief incomplet : aucune redemande de brief de plus", async () => {
+    const { angleUnique: _a, ...incomplet } = sortie();
+    // 1re réponse hors schéma (métier absent) -> réparation JSON (2e appel) -> brief incomplet : pas de 3e appel.
+    const fautive = sortie({ lecteur: { profil: "pme", poste: "dirigeant" } });
+    const { appel, requetes } = sequence([fautive, incomplet, sortie()]);
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(requetes).toHaveLength(2);
+    expect(r.verdict).toBe("brief_invalide");
+  });
+
+  it("champs_manquants deux fois : une seule redemande, jamais plus, puis refus", async () => {
+    const { angleUnique: _a, ...incomplet } = sortie();
+    const { appel, requetes } = sequence([incomplet]);
+    const r = await strategeBrief(entree(), appel, new CompteurCout());
+    expect(requetes).toHaveLength(2);
+    expect(r.verdict).toBe("brief_invalide");
   });
 });

@@ -8,6 +8,7 @@ import {
   feuilleAppliquee,
   pageAllumee,
   robotsAttendu,
+  exigerForme,
 } from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
@@ -81,69 +82,10 @@ test.describe("Coaching IA v2027, aperçu allumé", () => {
       );
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/fr\/un-a-un$/);
 
-      const deborde = await page.evaluate(
-        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-      );
-      expect(deborde).toBe(false);
-
-      // Texte courant : jamais sous 16 px (hors décors masqués).
-      const petits = await page.evaluate(() => {
-        const trop: string[] = [];
-        for (const el of document.querySelectorAll<HTMLElement>(
-          ".p27 :is(p,li,a,span,b,summary,small)",
-        )) {
-          if (!el.childNodes.length || !el.offsetParent) continue;
-          const aTexte = [...el.childNodes].some(
-            (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0,
-          );
-          if (!aTexte) continue;
-          const px = parseFloat(getComputedStyle(el).fontSize);
-          if (px < 16) trop.push(`${el.tagName}.${el.className} ${px}px`);
-        }
-        return trop.slice(0, 5);
-      });
-      expect(petits).toEqual([]);
-
-      // Images : aucune déformée (ratio affiché = ratio naturel, à 2 % près).
-      const deformees = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLImageElement>(".p27 img")]
-          .filter((i) => i.naturalWidth > 0 && getComputedStyle(i).objectFit !== "cover")
-          .filter((i) => {
-            const b = i.getBoundingClientRect();
-            if (b.width === 0) return false;
-            return Math.abs(b.width / b.height - i.naturalWidth / i.naturalHeight) > 0.02;
-          })
-          .map((i) => i.getAttribute("src")),
-      );
-      expect(deformees).toEqual([]);
-
-      // Aucun élément visible ne dépasse la largeur de l'écran. Seule exception : le contenu d'un défilement horizontal
-      // voulu (`overflow-x: auto|scroll`, ex. les quatre temps en cartes sur téléphone, `.cch-etapes`) dont le conteneur,
-      // lui, tient dans l'écran. Le conteneur est donc contrôlé comme tout élément : s'il déborde, c'est un échec.
-      const debordants = await page.evaluate(() => {
-        const w = document.documentElement.clientWidth;
-        const dansDefilementContenu = (e: HTMLElement) => {
-          for (let a = e.parentElement; a; a = a.parentElement) {
-            const ox = getComputedStyle(a).overflowX;
-            if (ox !== "auto" && ox !== "scroll") continue;
-            const r = a.getBoundingClientRect();
-            return r.right <= w + 1 && r.left >= -1;
-          }
-          return false;
-        };
-        return [...document.querySelectorAll<HTMLElement>(".p27 *")]
-          .filter((e) => !dansDefilementContenu(e))
-          .filter((e) => {
-            const b = e.getBoundingClientRect();
-            return b.width > 0 && (b.right > w + 1 || b.left < -1);
-          })
-          .slice(0, 5)
-          .map((e) => `${e.tagName}.${e.className}`);
-      });
-      expect(debordants).toEqual([]);
+      await exigerForme(page);
 
       // La feuille de la page est réellement chargée (réponse 200) ET appliquée (style calculé du héros).
-      // (feuille écrite dans le HTML depuis VITESSE : `<style data-href>` ; repli `<link>` accepté)
+      // (feuille de page écrite dans le HTML : `<style data-feuille>` ; repli `<link>` accepté)
       expect(await feuilleAppliquee(page, "coaching.css")).toBe(true);
       const grille = await page.evaluate(
         () => getComputedStyle(document.querySelector(".cch-hero-in")!).display,

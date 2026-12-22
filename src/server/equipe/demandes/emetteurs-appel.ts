@@ -82,6 +82,7 @@ const SELECTION = {
   affectation: true,
   c2DemandeAt: true,
   c2EnvoyeAt: true,
+  rappelSouhaite: true,
 } as const;
 
 async function lireLigne(demandeId: string) {
@@ -159,6 +160,7 @@ export async function emettreOffre(
     payload: charge(l.id, l.gardeJusquAt, {
       entreprise: nom,
       limite: libelleLimiteAppel(l.gardeJusquAt),
+      rappelSouhaite: l.rappelSouhaite,
     }),
     entityType: "ApporteurReseau",
     entityId: l.apporteurId,

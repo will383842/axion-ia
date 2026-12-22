@@ -22,7 +22,8 @@ import {
 
 /** Base qui réunit TOUTES les conditions du § 5 : 50 contenus, 50 accords, un abandon relu. */
 const BASE: EntreePublicationAuto = {
-  type: "blog_article",
+  // C44 lot 2 (R7) : le blog n'a plus ce verrou ; ces tests visent un type qui le garde (réseaux, e-mails).
+  type: "linkedin_post",
   relusHumains: 50,
   accords: 50,
   abandonsRelus: 1,
@@ -177,7 +178,7 @@ describe("routerPublicationAuto", () => {
   it("interrupteur du type allumé et conditions réunies : automatique", () => {
     const r = routerPublicationAuto({
       ...BASE,
-      config: { blog_article: { actif: true } },
+      config: { linkedin_post: { actif: true } },
     });
     expect(r.destination).toBe("automatique");
     expect(r.raisons).toEqual([]);
@@ -249,5 +250,29 @@ describe("verifierBasculeRelecture", () => {
     );
     expect(r.bascule).toBe(false);
     expect(d.enregistrerRelecture).not.toHaveBeenCalled();
+  });
+});
+
+describe("C44 lot 2 (R7) : le blog n'est plus soumis aux 50 relectures", () => {
+  const SANS_RELECTURE = {
+    ...BASE,
+    type: "blog_article",
+    relusHumains: 0,
+    accords: 0,
+    abandonsRelus: 0,
+    indicateursPorteVerts: false,
+    tirage: 0.99,
+  };
+  it("blog : aucune relecture, aucun abandon relu, indicateurs non verts : automatique", () => {
+    expect(evaluerPublicationAuto(SANS_RELECTURE).auto).toBe(true);
+  });
+  it("blog : l'interrupteur éteint garde la relecture, le sujet sensible aussi", () => {
+    expect(evaluerPublicationAuto({ ...SANS_RELECTURE, activeParWill: false }).auto).toBe(false);
+    expect(evaluerPublicationAuto({ ...SANS_RELECTURE, sujetSensible: true }).auto).toBe(false);
+  });
+  it("réseaux sociaux et e-mails gardent le verrou", () => {
+    for (const type of ["linkedin_post", "email_newsletter"]) {
+      expect(evaluerPublicationAuto({ ...SANS_RELECTURE, type }).auto).toBe(false);
+    }
   });
 });

@@ -145,3 +145,40 @@ describe("jour du rappel dans l'accusé différé", () => {
     expect(equipeEnvoye()).not.toHaveProperty("rappelLe");
   });
 });
+
+describe("accusé différé sous le régime garde + appel [D10]", () => {
+  const lundi21 = () => ({
+    ...demande(),
+    submittedAt: new Date(Date.UTC(2026, 11, 21, 14, 30)),
+  });
+  const ligneAppel = (promesseClientAt: Date | null) =>
+    h.demande.mockResolvedValue({
+      memberId: "m-1",
+      informe: "avec_coordonnees",
+      rappelSouhaite: true,
+      transmiseAt: null,
+      regime: "appel_v4",
+      promesseClientAt,
+    });
+
+  it("promesse vers 19 h : mardi 22 décembre (et non lundi, fenêtre ancienne)", async () => {
+    h.findUnique.mockResolvedValue(lundi21());
+    ligneAppel(new Date(Date.UTC(2026, 11, 21, 18, 0)));
+    await envoyerAccuseDiffere(SUB);
+    expect(equipeEnvoye().rappelLe).toBe("mardi 22 décembre");
+  });
+
+  it("promesse la veille d'un week-end après 18 h : lundi", async () => {
+    h.findUnique.mockResolvedValue(lundi21());
+    ligneAppel(new Date(Date.UTC(2026, 11, 18, 18, 0)));
+    await envoyerAccuseDiffere(SUB);
+    expect(equipeEnvoye().rappelLe).toBe("lundi 21 décembre");
+  });
+
+  it("heure non écrite : phrase sans jour, l'accusé part", async () => {
+    h.findUnique.mockResolvedValue(lundi21());
+    ligneAppel(null);
+    expect(await envoyerAccuseDiffere(SUB)).toBe(true);
+    expect(equipeEnvoye()).not.toHaveProperty("rappelLe");
+  });
+});

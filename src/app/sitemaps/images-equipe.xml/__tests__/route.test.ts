@@ -9,6 +9,8 @@ vi.mock("@/lib/prisma", () => ({
   prisma: { teamMember: { findMany: base.findMany }, siteSetting: { findMany: base.reglages } },
 }));
 
+import { LIENS_FICHES_FONDATEUR } from "@/content/photos-fondateur-pages";
+import { PHOTOS_PRESSE_FONDATEUR } from "@/content/presse-photos-fondateur";
 import { SITE_URL } from "@/lib/seo";
 import { GET } from "../route";
 import { viderCacheInterrupteursEquipe } from "@/server/equipe/interrupteurs";
@@ -160,6 +162,15 @@ describe("GET /sitemaps/images-equipe.xml", () => {
     );
   });
 
+  it("les portraits de presse sont rattachés à une page qui répond", async () => {
+    base.findMany.mockResolvedValue([]);
+    const xml = await (await GET()).text();
+    expect(xml).toMatch(/\/fr\/presse(\/kit-media)?<\/loc>/);
+    for (const p of PHOTOS_PRESSE_FONDATEUR) {
+      expect(xml).toContain(`<image:loc>${SITE_URL}${p.src}</image:loc>`);
+    }
+  });
+
   it("une fiche pauvre (aucun élément propre) reste dans le plan, jamais cachée", async () => {
     base.findMany.mockResolvedValue([indexable, nonIndexable]);
     const xml = await (await GET()).text();
@@ -182,7 +193,19 @@ describe("GET /sitemaps/images-equipe.xml", () => {
     expect(xml).toContain(
       `<image:loc>${SITE_URL}/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif</image:loc>`,
     );
+    // 22/12/2026 : le plan annonce les vignettes réellement affichées par la fiche, plus les portraits retirés.
+    expect(LIENS_FICHES_FONDATEUR).toHaveLength(14);
+    for (const l of LIENS_FICHES_FONDATEUR)
+      expect(xml).toContain(`<image:loc>${SITE_URL}${l.vignette}</image:loc>`);
     expect(xml).not.toContain("home-founder-william");
+    expect(xml).not.toContain("/illustrations/equipe-fondateur/");
+  });
+
+  it("n'annonce pas le portrait professionnel avec /fr/appel (qui ne l'affiche plus)", async () => {
+    base.findMany.mockResolvedValue([]);
+    const xml = await (await GET()).text();
+    expect(xml).not.toContain("/fr/appel");
+    expect(xml).not.toContain("portrait-professionnel");
   });
 
   it("base du build (stub) : Williams seul, sans appeler la base", async () => {

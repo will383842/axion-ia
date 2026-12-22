@@ -233,3 +233,40 @@
 .p27[data-page="ressources"] .gr-flux p {
   font-size: 1rem;
 }
+.p27[data-page="ressources"] .gr-suite{margin-top:20px}
+.p27[data-page="ressources"] .gr-suite summary{cursor:pointer;display:inline-flex;align-items:center;min-height:48px;font:800 1rem/1.2 var(--font-sans);color:var(--color-terracotta-deep)}
+.p27[data-page="ressources"] .gr-suite-liste{display:grid;gap:4px 24px;margin-top:8px;padding:0;list-style:none}
+.p27[data-page="ressources"] .gr-suite-liste a{display:inline-flex;align-items:center;min-height:44px;color:inherit}
+@media (min-width:900px){.p27[data-page="ressources"] .gr-suite-liste{grid-template-columns:repeat(2,1fr)}}
+
+/*
+ * Finition D (22/12/2026), hub des ressources.
+ * Cartes des dernières publications : la date se coupait en trois lignes au téléphone (« 18 / NOVEMBRE / 2026 ») ;
+ * elle reste d'un bloc et passe sous l'étiquette quand la place manque. Cartes du défilement à la même hauteur.
+ */
+.p27[data-page="ressources"] .gr-flux .gr-meta time{white-space:nowrap}
+.p27[data-page="ressources"] .gr-flux li{transition:border-color .18s var(--ease-out-editorial),transform .18s var(--ease-out-editorial),box-shadow .18s var(--ease-out-editorial)}
+.p27[data-page="ressources"] .gr-flux li:has(a:focus-visible){border-color:var(--color-terracotta)}
+.p27[data-page="ressources"] .gr-flux p{text-wrap:pretty}
+@media (hover:hover){
+.p27[data-page="ressources"] .gr-flux li:hover{transform:translateY(-2px);box-shadow:0 18px 36px -20px color-mix(in srgb,var(--color-mocha) 30%,transparent)}
+}
+@media (max-width:767px){
+.p27[data-page="ressources"] .gr-flux{align-items:stretch}
+.p27[data-page="ressources"] .gr-flux .gr-meta{flex-wrap:wrap;row-gap:8px}
+}
+/* État vide (aucune publication) : la phrase collait au titre. */
+.p27[data-page="ressources"] #recentes h2+p{margin-top:16px;color:var(--color-fg-soft)}
+/* « Toutes les publications » : un repli sans signe ne se lisait pas comme un bouton. Signe « + » qui tourne (charte D22). */
+.p27[data-page="ressources"] .gr-suite summary{gap:10px;list-style:none}
+.p27[data-page="ressources"] .gr-suite summary::-webkit-details-marker{display:none}
+.p27[data-page="ressources"] .gr-suite summary::after{content:"";flex:none;width:14px;height:14px;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 100% no-repeat;transition:rotate .18s var(--ease-out-editorial)}
+.p27[data-page="ressources"] .gr-suite[open] summary::after{rotate:45deg}
+.p27[data-page="ressources"] .gr-suite summary:focus-visible{outline:3px solid var(--color-terracotta);outline-offset:4px;border-radius:8px}
+/* Liens de fin de section : rapprochés (ils flottaient à 70 px l'un de l'autre). */
+.p27[data-page="ressources"] .gr-rss+.gr-rss{margin-top:4px}
+.p27[data-page="ressources"] .gr-rss .gr-lf{min-height:44px}
+@media (prefers-reduced-motion:reduce){
+.p27[data-page="ressources"] .gr-flux li,.p27[data-page="ressources"] .gr-suite summary::after{transition:none}
+.p27[data-page="ressources"] .gr-flux li:hover{transform:none}
+}

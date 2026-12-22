@@ -1,0 +1,194 @@
+/*
+ * « Supprimer ma candidature » v2027 : page courte, à données personnelles. Feuille STATIQUE, sous `.p27`, jetons de
+ * globals.css, aucun hex, aucun rgba. Chargée après `candidature-formulaire.css` (pastille, formes des illustrations).
+ * Texte ≥ 16 px ; bouton de 56 px ; dimensions réservées (CLS 0).
+ */
+.p27 .csu.cfo-zone {
+  padding-top: var(--s-3);
+  min-height: 72vh;
+  background: var(--color-sand);
+}
+.p27 .csu--vide.cfo-zone {
+  background: var(--color-bg);
+}
+.p27 .csu-g {
+  display: grid;
+  gap: var(--s-3);
+}
+.p27 .csu-t {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px;
+  column-gap: var(--s-2);
+  align-items: center;
+}
+.p27 .csu-t .cfo-kick {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.p27 .csu .p27-h--1 {
+  font-size: clamp(2rem, 1.3rem + 3.2vw, 4rem);
+}
+.p27 .csu-appui {
+  grid-column: 1 / -1;
+  margin: var(--s-2) 0 0;
+  max-width: 40ch;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-fg-soft);
+}
+.p27 .csu-fig {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+  margin: 0;
+}
+.p27 .csu-chemise {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transform: rotate(-4deg);
+}
+.p27 .csu-poste {
+  display: none;
+}
+.p27 .csu-c {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+  justify-items: start;
+  padding: var(--s-3) var(--s-2);
+  border-radius: 28px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  box-shadow: 6px 8px 0 var(--color-mocha);
+  font-size: 1rem;
+}
+.p27 .csu-c p {
+  margin: 0;
+}
+.p27 .csu-c::before {
+  content: none;
+}
+.p27 .csu-definitif strong {
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+}
+.p27 .csu-resultat {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+  padding: var(--s-2);
+  border-radius: 18px;
+  background: var(--color-sand);
+}
+.p27 .csu--vide .csu-resultat {
+  background: var(--color-rdv-ok-fond);
+  color: var(--color-rdv-ok-texte);
+}
+.p27 .csu-resultat b {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.p27 .csu-alerte {
+  width: 100%;
+  padding: var(--s-2);
+  border: 2px solid var(--color-rdv-erreur);
+  border-radius: 18px;
+  background: var(--color-rdv-erreur-fond);
+  color: var(--color-rdv-erreur-texte);
+  font-weight: 700;
+}
+.p27 .csu-c form {
+  width: 100%;
+}
+.p27 .csu-btn {
+  width: 100%;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+.p27 .csu-c a:not(.p27-btn) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+  text-underline-offset: 4px;
+}
+/* Le poste concerné : écrit sur l'onglet du dossier à l'ordinateur, en encadré au téléphone */
+.p27 .csu-poste--mobile {
+  display: grid;
+  width: 100%;
+  padding: var(--s-2);
+  border: 2px dashed var(--color-border-strong);
+  border-radius: 18px;
+}
+.p27 .csu-poste span,
+.p27 .csu-poste--mobile span {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--color-fg-muted);
+}
+.p27 .csu-poste b,
+.p27 .csu-poste--mobile b {
+  font-size: 1.125rem;
+  line-height: 1.25;
+  font-weight: 800;
+  text-wrap: balance;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .csu-feuilles {
+    animation: csu-depasse 0.9s ease-out both;
+  }
+  @keyframes csu-depasse {
+    from {
+      transform: translateY(46px);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+}
+@media (min-width: 768px) {
+  .p27 .csu-c {
+    padding: var(--s-4);
+    box-shadow: 12px 14px 0 var(--color-mocha);
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .csu.cfo-zone {
+    padding-top: var(--s-6);
+  }
+  .p27 .csu-g {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-8);
+    align-items: center;
+  }
+  .p27 .csu-t {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .p27 .csu-fig {
+    grid-column: 1;
+    grid-row: auto;
+    width: min(100%, 420px);
+    margin-top: var(--s-4);
+  }
+  .p27 .csu-poste {
+    position: absolute;
+    left: 12%;
+    right: 14%;
+    top: 55%;
+    display: grid;
+    padding: 0.7rem 1rem;
+    border-radius: 14px;
+    background: var(--color-bg);
+    transform: rotate(-4deg);
+  }
+  .p27 .csu-poste--mobile {
+    display: none;
+  }
+  .p27 .csu-btn {
+    width: auto;
+  }
+}

@@ -17,6 +17,12 @@ function b11(sortie: Record<string, unknown>, contentType: string) {
   return v.criteres.find((x) => x.id === "B11")!;
 }
 
+/** C46 : cause légère = B11 non bloquant, motif noté « À améliorer (non bloquant) : … ». */
+function noteLegere(r: { statut: string; preuves: readonly string[] }): string {
+  expect(r.statut).not.toBe("echec");
+  return r.preuves.filter((p) => p.startsWith("À améliorer (non bloquant) : ")).join(" ");
+}
+
 const CLE = "Commencez par une seule tâche répétitive, mesurez le gain, puis étendez.";
 const corps = corpsValide().replace(/<h1>.*?<\/h1>/, "");
 
@@ -89,7 +95,7 @@ describe("B11 : le contenu valide n'est jamais refusé", () => {
     }
   });
 
-  it("un H1 de 44 ou de 71 caractères est retenu, un H1 de 60 passe", () => {
+  it("un H1 de 44 ou de 71 caractères est noté sans bloquer (C46), un H1 de 60 passe", () => {
     const base = {
       metaTitle: "Guide pilier IA en PME : par où commencer",
       metaDescription: metaDescriptionDepuis(mots(50)),
@@ -99,12 +105,12 @@ describe("B11 : le contenu valide n'est jamais refusé", () => {
     };
     const h1 = (n: number) =>
       "Automatiser la facturation d'une PME de services".padEnd(n, "x").slice(0, n);
-    expect(b11({ ...base, title: h1(44) }, "blog_article").raison).toMatch(/\(H1\).*44/);
-    expect(b11({ ...base, title: h1(71) }, "blog_article").raison).toMatch(/\(H1\).*71/);
+    expect(noteLegere(b11({ ...base, title: h1(44) }, "blog_article"))).toMatch(/\(H1\).*44/);
+    expect(noteLegere(b11({ ...base, title: h1(71) }, "blog_article"))).toMatch(/\(H1\).*71/);
     expect(b11({ ...base, title: h1(60) }, "blog_article").statut).toBe("ok");
   });
 
-  it("le défaut reste refusé : metaTitle trop long ou avec la marque", () => {
+  it("le défaut reste noté (non bloquant, C46) : metaTitle trop long ou avec la marque", () => {
     const base = {
       title: "Un titre de page de taille normale pour la PME",
       metaDescription: metaDescriptionDepuis(mots(50)),
@@ -112,10 +118,13 @@ describe("B11 : le contenu valide n'est jamais refusé", () => {
       keyTakeaway: CLE,
       bodyHtml: corps,
     };
-    expect(b11({ ...base, metaTitle: "x".repeat(60) }, "blog_article").raison).toMatch(/metaTitle/);
+    expect(noteLegere(b11({ ...base, metaTitle: "x".repeat(60) }, "blog_article"))).toMatch(
+      /metaTitle/,
+    );
     expect(
-      b11({ ...base, metaTitle: "Démarrer avec Axion-IA en PME dès demain" }, "blog_article")
-        .raison,
+      noteLegere(
+        b11({ ...base, metaTitle: "Démarrer avec Axion-IA en PME dès demain" }, "blog_article"),
+      ),
     ).toMatch(/marque/);
   });
 

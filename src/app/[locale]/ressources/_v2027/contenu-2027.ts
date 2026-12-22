@@ -61,7 +61,7 @@ export function chiffresBande() {
   ];
 }
 
-/** Dix portes vers les autres ressources (toutes existent : vérifié par test), avec le picto de la maquette. */
+/** Onze portes vers les autres ressources (toutes existent : vérifié par test), avec le picto de la maquette. */
 export const TOUTES_2027: ReadonlyArray<{
   href: string;
   titre: string;
@@ -95,5 +95,6 @@ export const TOUTES_2027: ReadonlyArray<{
   },
   { href: "/fr/comparaisons", titre: "Comparatifs", teinte: "gr-tt-sable", picto: "courbe" },
   { href: "/fr/observatoire-ia", titre: "Observatoire IA", teinte: "gr-tt-encre", picto: "globe" },
+  { href: "/fr/galerie", titre: "Banque d’images", teinte: "gr-tt-sable", picto: "grille" },
   { href: "/fr/presse", titre: "Presse", teinte: "gr-tt-prune", picto: "courrier" },
 ];

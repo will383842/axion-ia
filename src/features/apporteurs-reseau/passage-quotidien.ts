@@ -122,6 +122,7 @@ import {
 import { regenererAvoirsSansPiece } from "./manquement";
 import { alerterHorsGrille } from "./hors-grille";
 import { controlerRegistreApporteurs } from "./controle-registre";
+import { entrepriseApporteurBloquee } from "./registre-apporteur-actif";
 import { completerRegistresManquants } from "./registre-presentation";
 import { commissionJourneeIaSelonGrille } from "./journee-ia-grille";
 import { chiffrerPiecesEnClair } from "./pieces-chiffrement";
@@ -500,6 +501,7 @@ type NomEtape =
   | "pages-equipe-fin-contrat"
   | "pages-provisoires"
   | "pages-provisoires-masquees"
+  | "fiches-departement"
   | "pages-equipe-invitations"
   | "pages-equipe-rappels"
   | "a-verifier-en-retard"
@@ -582,7 +584,17 @@ async function passer(
         );
       },
     ],
-    // Page provisoire masquée (90 jours, préavis, accord retiré) : point de carte retiré, cache de la carte expiré.
+    // Fiche locale par département : filet des fiches manquantes, 5 départements par passage (éteint par défaut :
+    // `equipe.fiches_departement`). APRÈS les pages provisoires : ce sont elles qui désignent les départements.
+    [
+      "fiches-departement",
+      async () => {
+        const { demanderFichesManquantes } =
+          await import("@/server/equipe/fiche-departement/filet");
+        await demanderFichesManquantes();
+      },
+    ],
+    // Page provisoire masquée (préavis, accord retiré, dossier plus contresigné) : point de carte retiré, cache de la carte expiré.
     [
       "pages-provisoires-masquees",
       async () => {
@@ -2112,6 +2124,30 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       await alerterAAttribuer(commande.factureCleId, siren, maintenant, aOuvrir.motif);
       continue;
     }
+    if (!deja.has(f.id, p.apporteurId, false, commande)) {
+      // Aucune commission sans SIREN actif (les deux chemins). Rien n'est marqué ni supprimé : la
+      // commission naîtra au passage suivant, quand l'entreprise redevient active ou qu'un justificatif
+      // conforme arrive. Le relevé a jusqu'à 7 jours de retard, rattrapé par l'autofacture.
+      try {
+        if (await entrepriseApporteurBloquee(prisma, p.apporteurId, maintenant)) {
+          await alerteInterne({
+            jobId: `apporteur-commission-registre-ferme-${commande.factureCleId}-${p.apporteurId}`,
+            code: "apporteur_commission_registre_ferme",
+            titre:
+              "Commission en attente : l'entreprise de l'apporteur n'est plus active au registre",
+            message:
+              "Une commande payée porte une commission dont l'apporteur a une entreprise fermée au registre public, sans justificatif d'immatriculation récent. Aucune commission n'a été créée. Elle naîtra au prochain passage si l'entreprise redevient active ou si un justificatif conforme est jugé.",
+            cibleType: "FactureFormation",
+            cibleId: commande.factureCleId,
+            maintenant,
+          });
+          continue;
+        }
+      } catch (err) {
+        signalerErreurReseau("contrôle du registre de l'apporteur avant écriture (lecture)", err);
+        continue;
+      }
+    }
     if (grille === null)
       // ESCALADE, jamais un 0 € silencieux : la ligne naît « à qualifier » (ci-dessous) et Williams
       // est prévenu une fois.
@@ -2160,7 +2196,7 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       continue;
     }
     if (!deja.has(f.id, p.apporteurId, false, commande)) {
-      // Dernier contrôle JUSTE avant l'écriture, sur le chemin direct comme sous le verrou (relu là avec `tx`).
+      // Contrôle du SIREN JUSTE avant l'écriture, sur le chemin direct comme sous le verrou (relu là avec `tx`). La garde registre ci-dessus est lue juste avant, hors transaction.
       if (!controles) {
         try {
           if (
@@ -2307,6 +2343,28 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
         continue;
     } catch (err) {
       signalerErreurReseau("contrôle du SIREN du parrain (lecture)", err);
+      continue;
+    }
+    // Même garde registre que pour l'apporteur direct : pas de part de parrain si l'entreprise du
+    // PARRAIN est fermée au registre sans justificatif récent. Rien n'est écrit ni marqué : la part
+    // naîtra au passage suivant (`deja` reste faux). Lecture en panne : on passe, sans alerte.
+    try {
+      if (await entrepriseApporteurBloquee(prisma, parrainId, maintenant)) {
+        await alerteInterne({
+          jobId: `apporteur-commission-registre-ferme-parrain-${commande.factureCleId}-${parrainId}`,
+          code: "apporteur_commission_registre_ferme",
+          titre:
+            "Part de parrainage en attente : l'entreprise du parrain n'est plus active au registre",
+          message:
+            "Une commande payée porte une part de parrainage dont le parrain a une entreprise fermée au registre public, sans justificatif d'immatriculation récent. Aucune part n'a été créée. Elle naîtra au prochain passage si l'entreprise redevient active ou si un justificatif conforme est jugé.",
+          cibleType: "FactureFormation",
+          cibleId: commande.factureCleId,
+          maintenant,
+        });
+        continue;
+      }
+    } catch (err) {
+      signalerErreurReseau("contrôle du registre du parrain avant écriture (lecture)", err);
       continue;
     }
     try {
@@ -2870,7 +2928,7 @@ async function etapeReservationsSansRendezVous(
         // Point des 10 jours à l'APPORTEUR (éteint par défaut) : une seule fois, sur deux passages
         // (clé stable + `dejaEnvoye`). N'écrit rien à Williams en plus : l'alerte ci-dessus reste.
         // Pas si un rendez-vous est déjà pris (pas encore tenu) : « aucun rendez-vous » serait faux.
-        if (!l.rendezVousPrisAt) await envoyerRappelDixJours(p.id);
+        if (!l.rendezVousPrisAt) await envoyerRappelDixJours(p.id, maintenant);
       }
       if (lignes.length < PAGE_ECHEANCES) break;
       const der = lignes[lignes.length - 1]!;
@@ -3086,7 +3144,7 @@ async function traiterUneReservationEchue(
       bilan.reservationsEchues += 1;
       await alerterReservationEchue(p.id, p.denomination, l.reserveeJusquAt, maintenant);
       // « La réservation est terminée. Ce n'est jamais un manquement. » (éteint par défaut ; une fois).
-      await envoyerFinReservation(p.id);
+      await envoyerFinReservation(p.id, maintenant);
     }
   } catch (err) {
     if (!(err instanceof Annule)) throw err;
@@ -3138,7 +3196,7 @@ async function rattraperAlertesEchues(maintenant: Date): Promise<void> {
     if (p) {
       await alerterReservationEchue(p.id, p.denomination, l.reserveeJusquAt, maintenant);
       // Rattrapage de l'e-mail de fin (idempotent : clé stable + `dejaEnvoye`).
-      await envoyerFinReservation(p.id);
+      await envoyerFinReservation(p.id, maintenant);
     }
   }
 }

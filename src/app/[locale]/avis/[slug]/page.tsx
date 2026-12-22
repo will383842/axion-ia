@@ -21,6 +21,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { BadgeCheck, ArrowRight, Quote, MapPin, Building2, Briefcase, Star } from "lucide-react";
 import { routing } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
@@ -77,6 +78,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const review = await getReviewBySlug(slug);
   if (!review) {
     return { robots: { index: false, follow: false } };
+  }
+  if (await pageNouvelle("avis-fiche", locale)) {
+    const { metaFiche2027 } = await import("../_v2027/meta-2027");
+    return avecApercu("avis-fiche", await metaFiche2027(review));
   }
   const author = reviewAuthorName(review);
   const title = review.title
@@ -174,6 +179,27 @@ export default async function AvisDetailPage({ params }: Props) {
   }
 
   const showContext = Boolean(contextPhrase) || facetLinks.length > 0;
+
+  if (await pageNouvelle("avis-fiche", locale)) {
+    const { CorpsFiche2027 } = await import("../_v2027/CorpsFiche");
+    // Liens de facettes en chaînes (la page v2027 pose le préfixe de locale elle-même).
+    const lien = (h: (typeof facetLinks)[number]["href"]): string => {
+      if (typeof h === "string") return `/fr${h}`;
+      const params = ("params" in h ? h.params : {}) as Record<string, string>;
+      const chemin = String(h.pathname).replace(/\[(\w+)\]/g, (_, k: string) => params[k] ?? "");
+      return `/fr${chemin}`;
+    };
+    return (
+      <CorpsFiche2027
+        r={review}
+        slug={slug}
+        ville={cityLabel}
+        contexte={contextPhrase}
+        facettes={facetLinks.map((f) => ({ key: f.key, href: lien(f.href), label: f.label }))}
+        similaires={related}
+      />
+    );
+  }
 
   return (
     <>

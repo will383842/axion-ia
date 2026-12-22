@@ -211,6 +211,12 @@ export function VisuelTroisVoies() {
       width="560"
       height="440"
     >
+      <defs>
+        <linearGradient id="cx-hg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="var(--color-paper)" />
+          <stop offset="1" stopColor="var(--color-hm-france-milieu)" />
+        </linearGradient>
+      </defs>
       <path
         d="M92 220C200 220 220 78 360 78M92 220H360M92 220C200 220 220 362 360 362"
         fill="none"
@@ -233,7 +239,7 @@ export function VisuelTroisVoies() {
         width="180"
         height="112"
         rx="28"
-        fill="var(--color-paper)"
+        fill="url(#cx-hg)"
         stroke="var(--color-sand-deep)"
         strokeWidth="2"
       />

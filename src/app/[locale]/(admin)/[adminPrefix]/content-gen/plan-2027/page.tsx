@@ -13,7 +13,6 @@ import { GENERATION_JOUR_DEFAUT } from "@/server/content-gen/plafonds-console";
 import {
   BORNES_BUDGET_JOUR_USD,
   BORNES_PLAFOND_GENERAL,
-  ID_ARTICLE_TEST_2027,
   PLAN_PAR_JOUR,
 } from "@/server/content-gen/plan-365/reglages-console";
 import {
@@ -209,12 +208,13 @@ export default async function Plan2027Page({ params }: PageProps): Promise<React
       <AdminCard>
         <h2>Article test</h2>
         <p>
-          Un seul titre ({ID_ARTICLE_TEST_2027}), jamais publié : il reste en brouillon pour
-          relecture. Il ne prend ni place du plan ni place de la voie API. Réservé au super
-          administrateur. Tant que l&apos;essai est en attente de relecture, {ID_ARTICLE_TEST_2027}{" "}
-          est retiré du plan (il n&apos;y sera pas écrit une seconde fois). L&apos;essai passe par
-          l&apos;ancien générateur : il ne teste PAS la chaîne éditoriale. Un essai échoué ou annulé
-          peut être relancé.
+          Un seul titre (le premier titre prioritaire encore sans job), jamais publié : il reste en
+          brouillon pour relecture. Il ne prend ni place du plan ni place de la voie API. Réservé au
+          super administrateur. Tant que l&apos;essai est en attente de relecture, son titre est
+          retiré du plan (il n&apos;y sera pas écrit une seconde fois). L&apos;essai passe par la
+          chaîne éditoriale 2027 quand elle est allumée (interrupteurs du serveur et de la console),
+          sinon par l&apos;ancien générateur ; dans les deux cas il reste un brouillon et n&apos;est
+          jamais publié. Un essai échoué ou annulé peut être relancé.
           {e.essai.statut ? ` Dernier état : ${e.essai.statut}.` : ""}
         </p>
         <BoutonArticleTest peutEcrire={peutEcrire} enCours={e.essai.enCours} />

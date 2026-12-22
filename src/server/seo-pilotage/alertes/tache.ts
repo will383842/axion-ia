@@ -59,6 +59,10 @@ import {
   alertesPagesEnPanne,
   alertesSortiesPlan,
   type SortiesPlanLues,
+  alertesMotifsJour,
+  type JournalMotifsLu,
+  alertesTitresDescriptions,
+  type TitresDescriptionsLus,
   type StatsExplorationLues,
   type Alerte,
   type Depense,
@@ -66,6 +70,12 @@ import {
   type PageEnPanne,
   type RunCollecte,
 } from "./detecteurs";
+import { motifsJourActif } from "../motifs/compte-jour";
+import { lireJournalMotifs } from "../lecture-unique/motifs";
+import {
+  CLE_TITRES_DESCRIPTIONS,
+  lireEtatTitres,
+} from "@/server/site-explorer/titres-descriptions";
 
 /** P-mesure-4 : interrupteur des alertes de valeur (éteint par défaut, comparaison exacte). */
 export function alertesValeurActives(
@@ -468,6 +478,37 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     };
   });
 
+  // K5 : le même journal que la console et l'alerte Telegram ; éteint avec `SEO_MOTIFS_JOUR_ENABLED`.
+  const motifs = await sans<JournalMotifsLu | null>(async () => {
+    if (!motifsJourActif(env)) return null;
+    const j = await lireJournalMotifs(d.prisma);
+    return j
+      ? {
+          jour: j.jour,
+          etatInitial: j.etatInitial,
+          nouveaux: j.nouveaux,
+          entrees: j.entrees.nombre,
+        }
+      : null;
+  });
+
+  // R10 : instantané du worker d'anomalies (titres, descriptions, gabarits) ; illisible = silence.
+  const titres = await sans<TitresDescriptionsLus | null>(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({
+      where: { key: CLE_TITRES_DESCRIPTIONS },
+    });
+    const e = lireEtatTitres(ligne?.value ?? null);
+    if (!e) return null;
+    return {
+      calculeLe: e.calculeLe,
+      familles: Object.entries(e.familles).map(([famille, f]) => ({
+        famille,
+        defauts: f.defauts,
+      })),
+      gabarits: e.gabarits,
+    };
+  });
+
   const [pages, depense] = await Promise.all([
     sans(() => sonderPages(fetcher, pause)),
     sans(() => (d.lireDepense ?? (() => lireDepenseReelle(d.prisma, maintenant)))()),
@@ -518,6 +559,8 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesRobotsIaRefuses(refusRobotsIa, maintenant),
     ...robotsDiff,
     ...alertesCollecte(runs, maintenant),
+    ...alertesMotifsJour(motifs, maintenant),
+    ...alertesTitresDescriptions(titres, maintenant),
     ...alertesDepense(depense),
     ...valeurs,
   ];

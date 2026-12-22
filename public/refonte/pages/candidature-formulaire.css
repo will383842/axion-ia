@@ -1,0 +1,258 @@
+/*
+ * Pages à formulaire de candidature v2027 (postuler, candidature spontanée, compléter, supprimer, dossier apporteur) :
+ * mise en deux zones, « feuille » du formulaire, repères. Feuille STATIQUE, liée seulement quand un nouveau corps est
+ * rendu. Règles sous `.p27`, jetons de globals.css, aucun hex, aucun rgba. Les formulaires sont les composants
+ * existants : seule leur enveloppe est habillée ici (champs de 52 px au moins, texte ≥ 16 px, focus visible).
+ */
+.p27 .cfo-zone {
+  padding-block: var(--s-2) var(--sec-v);
+  overflow: clip;
+  background: var(--color-bg);
+}
+.p27 .cfo-g {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-1);
+}
+.p27 .cfo-t {
+  min-width: 0;
+}
+.p27 .cfo-tete {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px;
+  gap: var(--s-2);
+  align-items: center;
+}
+.p27 .cfo-kick {
+  display: inline-block;
+  margin: 0 0 var(--s-1);
+  padding: 0.4rem 0.95rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  color: var(--color-terracotta-deep);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.p27 .cfo-zone .p27-h--1 {
+  margin: 0;
+  font-size: clamp(2rem, 1.3rem + 3.2vw, 4rem);
+}
+.p27 .cfo-zone .p27-acc {
+  display: block;
+}
+.p27 .cfo-fig {
+  margin: 0;
+}
+.p27 .cfo-fig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.p27 .cfo-appui {
+  margin-top: var(--s-2);
+  max-width: 44ch;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .cfo-appui p {
+  margin: 0;
+}
+.p27 .cfo-appui strong {
+  color: var(--color-fg);
+  font-weight: 800;
+}
+.p27 .cfo-reperes {
+  display: flex;
+  gap: 0.5rem;
+  margin: var(--s-2) calc(var(--gutter) * -1) 0;
+  padding: 2px var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+  list-style: none;
+}
+.p27 .cfo-reperes li {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 0.95rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.p27 .cfo-reperes .car-pic {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--color-terracotta);
+}
+
+/* La feuille du formulaire : papier, coin replié, ombre pleine décalée */
+.p27 .cfo-feuille {
+  position: relative;
+  min-width: 0;
+  padding: var(--s-3) var(--s-2);
+  border-radius: 28px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  box-shadow: 6px 8px 0 var(--color-terracotta);
+  font-size: 1rem;
+  line-height: 1.5;
+  scroll-margin-top: 96px;
+}
+.p27 .cfo-feuille::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 28px;
+  width: 92px;
+  height: 24px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-pep-safran) 82%, transparent);
+  transform: rotate(-4deg);
+}
+.p27 .cfo-feuille input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]),
+.p27 .cfo-feuille select,
+.p27 .cfo-feuille textarea {
+  min-height: 52px;
+  border-radius: 16px;
+  border-width: 2px;
+  border-color: var(--color-border-field);
+  background: var(--color-bg);
+  font-size: 1rem;
+}
+.p27 .cfo-feuille input:focus-visible,
+.p27 .cfo-feuille select:focus-visible,
+.p27 .cfo-feuille textarea:focus-visible {
+  border-color: var(--color-terracotta);
+  box-shadow: 0 0 0 5px var(--color-terracotta-soft);
+}
+.p27 .cfo-feuille button[type="submit"] {
+  min-height: 56px;
+  border-radius: var(--radius-pill);
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+.p27 .cfo-feuille label {
+  font-size: 1rem;
+}
+
+@media (min-width: 768px) {
+  .p27 .cfo-feuille {
+    padding: var(--s-4);
+    box-shadow: 12px 14px 0 var(--color-terracotta);
+  }
+  .p27 .cfo-tete {
+    grid-template-columns: minmax(0, 1fr) 160px;
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .cfo-g {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--s-6);
+    align-items: start;
+    margin-top: var(--s-3);
+  }
+  .p27 .cfo-t {
+    position: sticky;
+    top: 96px;
+  }
+  .p27 .cfo-t {
+    display: grid;
+    justify-items: start;
+  }
+  .p27 .cfo-tete {
+    display: contents;
+  }
+  .p27 .cfo-fig {
+    order: 5;
+    width: min(100%, 300px);
+    margin-top: var(--s-3);
+  }
+  .p27 .cfo-appui {
+    font-size: 1.25rem;
+  }
+  .p27 .cfo-reperes {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+}
+
+/* Formes des illustrations : chaque forme prend un jeton (aucune couleur écrite dans le SVG) */
+.p27 .cfo-s-blanc {
+  fill: var(--color-paper);
+}
+.p27 .cfo-s-ivoire {
+  fill: var(--color-bg);
+}
+.p27 .cfo-s-sable {
+  fill: var(--color-sand-deep);
+}
+.p27 .cfo-s-peche {
+  fill: var(--color-pep-peche);
+}
+.p27 .cfo-s-peche-douce {
+  fill: var(--color-terracotta-soft);
+}
+.p27 .cfo-s-safran {
+  fill: var(--color-pep-safran);
+}
+.p27 .cfo-s-jaune {
+  fill: var(--color-pep-jaune-clair);
+}
+.p27 .cfo-s-brique {
+  fill: var(--color-terracotta);
+}
+.p27 .cfo-s-brique-fonce {
+  fill: var(--color-terracotta-deep);
+}
+.p27 .cfo-s-mocha {
+  fill: var(--color-mocha);
+}
+.p27 .cfo-s-lime {
+  fill: var(--color-pep-lime);
+}
+.p27 .cfo-s-trait {
+  fill: var(--color-border-strong);
+}
+.p27 .cfo-s-ligne {
+  fill: none;
+  stroke: var(--color-mocha);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .cfo-s-ligne--brique {
+  stroke: var(--color-terracotta);
+}
+.p27 .cfo-s-ligne--clair {
+  stroke: var(--color-paper);
+}
+.p27 .cfo-s-pointille {
+  fill: none;
+  stroke: var(--color-terracotta);
+  stroke-width: 4;
+  stroke-dasharray: 3 11;
+  stroke-linecap: round;
+}
+.p27 .cfo-s-mot {
+  fill: var(--color-terracotta-deep);
+  font-family: inherit;
+  font-weight: 800;
+}
+.p27 .cfo-s-mot--clair {
+  fill: var(--color-paper);
+}
+.p27 .cfo-s-mot--encre {
+  fill: var(--color-ink);
+}

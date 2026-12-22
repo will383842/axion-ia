@@ -9,49 +9,118 @@ const fiche = (slug: string, nom: string, departement: string, ville?: string) =
     nom,
     departement,
     ville,
+    categorie: "apporteur",
+    accord: "f",
     afficherSurCarte: true,
     estDirigeantPrincipal: false,
   }) as never;
 
-describe("CarteFranceUnique : style apporteurs d'affaires", () => {
+const compte = (html: string, re: RegExp) => (html.match(re) ?? []).length;
+
+describe("CarteFranceUnique : usages « vitrine »", () => {
   const regions = renderToStaticMarkup(<CarteFranceUnique usage="regions" />);
 
-  it("régions : 13 repères en anneau, 13 pastilles-liens, 5 territoires d'outre-mer, rien d'affirmé sur une présence", () => {
-    expect((regions.match(/<circle /g) ?? []).length).toBe(13);
-    expect((regions.match(/data-etat="lien"/g) ?? []).length).toBe(13);
+  it("régions : 13 repères, 13 pastilles-liens, 5 territoires d'outre-mer, rien d'affirmé sur une présence", () => {
+    expect(compte(regions, /data-repere="/g)).toBe(13);
+    expect(compte(regions, /data-etat="lien"/g)).toBe(13);
     expect(regions).toContain('aria-label="Outre-mer"');
     expect(regions).not.toContain("Place libre");
     expect(regions).not.toContain("Déjà présent");
-    expect(regions).not.toContain('fill="var(--color-terracotta)"');
   });
 
-  it("aucun cadre sombre, dégradé, trame ni étiquette sur la carte", () => {
-    for (const html of [regions]) {
-      expect(html).not.toMatch(
-        /linearGradient|radialGradient|cu-fond|cu-pin|mocha\)"?\s*;?\s*background/,
-      );
-      expect(html).toContain("var(--color-pep-creme-abricot)");
-      expect(html).toContain('stroke="var(--color-border)"');
-      expect(html).not.toMatch(/<text/);
-    }
+  it("dessin de la carte unique : fond sombre, trame de points, contour, aucun JavaScript", () => {
+    expect(regions).toContain("var(--color-mocha)");
+    expect(regions).toContain("<pattern");
+    expect(compte(regions, /<pattern /g)).toBe(1);
+    expect(regions).not.toContain("<script");
+    expect(regions).not.toContain("pep-creme-abricot");
   });
 
-  it("collaborateurs : repère plein terracotta, pastille pleine ●, aucune légende, personne en pastille", () => {
+  it("collaborateurs : un point par personne (à sa ville), plus aucun rond régional, pastilles et liens conservés", () => {
     const html = renderToStaticMarkup(
       <CarteFranceUnique
         usage="collaborateurs"
         fiches={[fiche("ana", "Ana", "38", "Voiron"), fiche("li", "Li", "974")]}
       />,
     );
-    expect((html.match(/fill="var\(--color-terracotta\)"/g) ?? []).length).toBeGreaterThanOrEqual(
-      2,
-    );
-    expect((html.match(/data-etat="present"/g) ?? []).length).toBe(1);
-    expect((html.match(/data-etat="lien"/g) ?? []).length).toBe(12);
+    expect(compte(html, /data-repere="/g)).toBe(0); // aucun rond au centre d'une région
+    expect(compte(html, /data-etat="present"/g)).toBe(1); // la région de la personne en métropole
+    expect(compte(html, /data-region="[^"]+" data-etat="lien"/g)).toBe(14); // 12 régions + les deux personnes (outre-mer compris)
     expect(html).not.toContain("Déjà présent");
     expect(html).not.toContain("Place libre");
-    expect(html).not.toContain("place libre");
     expect(html).toContain('href="/fr/equipe/ana"');
-    expect(html).not.toContain('/fr/equipe/li"><span');
+    expect(html).toContain('href="/fr/equipe/li"'); // la personne d'outre-mer a elle aussi son point et son lien
+    expect(html).toContain('href="/fr/equipe/li"'); // la personne d'outre-mer a elle aussi son point et son lien
+    expect(compte(html, /data-point="/g)).toBe(2); // Ana et Li : un point chacune
+  });
+});
+
+describe("CarteFranceUnique : propriétés génériques", () => {
+  const base = {
+    titre: "Carte de test",
+    reperes: [
+      { id: "a", x: 500, y: 400, libelle: "Lyon", href: "/fr/lyon" },
+      { id: "b", x: 300, y: 300, libelle: "Nantes", forme: "carre" as const, couleur: "red" },
+      { id: "c", x: 200, y: 500, libelle: "Brest", etat: "libre" as const },
+    ],
+  };
+
+  it("repères : lien, forme, couleur, état ; équivalent texte accessible", () => {
+    const html = renderToStaticMarkup(<CarteFranceUnique {...base} />);
+    expect(html).toContain('role="img"');
+    expect(html).toContain('aria-label="Carte de test"');
+    expect(html).toContain('href="/fr/lyon"');
+    expect(html).toContain("<rect");
+    expect(html).toContain('fill="red"');
+    expect(html).toContain('stroke-dasharray="6 5"');
+    expect(html).toMatch(/<ul class="sr-only" aria-label="Repères de la carte">/);
+    for (const v of ["Lyon", "Nantes", "Brest"]) expect(html).toContain(`>${v}</`);
+  });
+
+  it("« vous êtes ici », compteurs, légende et outre-mer sont optionnels et rendus tels quels", () => {
+    const nu = renderToStaticMarkup(<CarteFranceUnique {...base} />);
+    expect(nu).not.toContain("data-ici-epingle");
+    expect(nu).not.toContain("<dl");
+    expect(nu).not.toContain("Légende");
+    expect(nu).not.toContain("Outre-mer");
+    const html = renderToStaticMarkup(
+      <CarteFranceUnique
+        {...base}
+        ici={{ x: 500, y: 400, etiquette: "Camille · vous êtes ici" }}
+        compteurs={[{ libelle: "villes", valeur: 3 }]}
+        legende={[{ libelle: "Vous êtes ici", ici: true }]}
+        outreMer={[{ code: "974", nom: "La Réunion", silhouette: "M0 0L10 10", present: true }]}
+        taille="petite"
+        fond="transparent"
+      />,
+    );
+    expect(html).toContain("data-ici-epingle");
+    expect(html).toContain("Camille · vous êtes ici");
+    expect(html).toContain("<dl");
+    expect(html).toContain("<dt");
+    expect(html).toContain('aria-label="Légende de la carte"');
+    expect(html).toContain('aria-label="Outre-mer"');
+    expect(html).toContain("max-w-[22rem]");
+    expect(html).not.toContain("rounded-3xl");
+  });
+
+  it("décoratif : aria-hidden, aucun équivalent texte ajouté", () => {
+    const html = renderToStaticMarkup(<CarteFranceUnique {...base} decoratif />);
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).not.toContain("sr-only");
+    expect(html).not.toContain('role="img"');
+  });
+
+  it("deux cartes sur une même page : identifiants de motif distincts", () => {
+    const html = renderToStaticMarkup(
+      <>
+        <CarteFranceUnique {...base} />
+        <CarteFranceUnique {...base} />
+      </>,
+    );
+    const ids = Array.from(html.matchAll(/<pattern id="([^"]+)"/g)).map((m) => m[1]);
+    expect(ids).toHaveLength(2);
+    expect(new Set(ids).size).toBe(2);
+    for (const id of ids) expect(html).toContain(`url(#${id})`);
   });
 });

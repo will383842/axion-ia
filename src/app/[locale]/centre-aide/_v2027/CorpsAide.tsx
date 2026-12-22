@@ -51,41 +51,56 @@ function Illustration() {
   return (
     <svg
       className="ai-ill"
-      viewBox="0 0 320 240"
+      viewBox="0 0 320 280"
       width="320"
-      height="240"
+      height="280"
       aria-hidden="true"
       focusable="false"
     >
       <rect
-        x="40"
+        x="30"
         y="30"
-        width="240"
-        height="170"
-        rx="18"
+        width="190"
+        height="120"
+        rx="26"
         fill="var(--color-paper)"
         stroke="var(--color-mocha)"
         strokeWidth="4"
       />
-      <rect x="64" y="58" width="120" height="14" rx="7" fill="var(--color-terracotta)" />
-      <rect x="64" y="88" width="190" height="10" rx="5" fill="var(--color-sand-deep)" />
-      <rect x="64" y="110" width="190" height="10" rx="5" fill="var(--color-sand-deep)" />
-      <rect x="64" y="132" width="140" height="10" rx="5" fill="var(--color-sand-deep)" />
-      <circle
-        cx="244"
-        cy="176"
-        r="30"
+      <path
+        d="M70 150l-6 38 40-38"
+        fill="var(--color-paper)"
+        stroke="var(--color-mocha)"
+        strokeWidth="4"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M105 82c0-12 9-20 21-20s21 7 21 18c0 9-6 13-12 17-5 3-7 6-7 12m0 12v3"
+        fill="none"
+        stroke="var(--color-terracotta)"
+        strokeWidth="11"
+        strokeLinecap="round"
+      />
+      <rect
+        x="120"
+        y="160"
+        width="170"
+        height="92"
+        rx="24"
         fill="var(--color-pep-safran)"
         stroke="var(--color-mocha)"
         strokeWidth="4"
       />
       <path
-        d="M233 168c0-8 6-12 12-12s12 4 12 11c0 9-12 9-12 17m0 8v2"
+        d="m150 206 16 16 34-36"
         fill="none"
         stroke="var(--color-mocha)"
-        strokeWidth="5"
+        strokeWidth="7"
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
+      <rect x="214" y="200" width="56" height="9" rx="4.5" fill="var(--color-mocha)" />
+      <rect x="214" y="218" width="40" height="9" rx="4.5" fill="var(--color-mocha)" />
     </svg>
   );
 }
@@ -153,7 +168,7 @@ export function CorpsHubAide2027({ articles }: { articles: ReadonlyArray<Article
     <CadrePage2027 cle="aide">
       <FeuillePage2027 cle="aide" />
       <JsonLd graphe={[pageJsonLd, liste]} />
-      <section className="ai-hero" aria-labelledby="ai-h1">
+      <section className="ai-hero ai-hero--hub" aria-labelledby="ai-h1">
         <div className="p27-in ai-hero-g">
           <div>
             <FilAriane
@@ -454,7 +469,7 @@ export function CorpsArticleAide2027({
               {s.blocs.map((b) => (
                 <div key={b.titre.avant + b.titre.accent}>
                   <Titre niveau={2} texte={b.titre} />
-                  <ol className={`ai-et${b.numerote ? "" : "ai-et--sans-n"}`}>
+                  <ol className={b.numerote ? "ai-et" : "ai-et ai-et--sans-n"}>
                     {b.items.map((it) => (
                       <li key={it.titre}>
                         <span className={`ai-pt tt-${it.teinte}`}>

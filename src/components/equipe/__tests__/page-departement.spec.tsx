@@ -7,6 +7,7 @@ const lecture = vi.hoisted(() => ({
   membres: [] as unknown[],
   erreur: null as Error | null,
   provisoires: [] as Array<{ slug: string; prenom: string; ville: string | null }>,
+  generiques: [] as Array<{ slug: string; prenom: string }>,
 }));
 
 vi.mock("@/lib/equipe/collaborateurs", () => ({
@@ -16,6 +17,7 @@ vi.mock("@/lib/equipe/collaborateurs", () => ({
 // D3 : la lecture réelle (interrupteurs, cache, base) est testée à part ; ici, ce qu'elle rend.
 vi.mock("@/lib/equipe/carte-source", () => ({
   lireProvisoiresDuDepartement: async () => lecture.provisoires,
+  lireGeneriquesDuDepartement: async () => lecture.generiques,
 }));
 vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
 vi.mock("next/navigation", () => ({
@@ -109,6 +111,7 @@ afterEach(() => {
   lecture.membres = [];
   lecture.erreur = null;
   lecture.provisoires = [];
+  lecture.generiques = [];
 });
 
 describe("page département", () => {
@@ -178,8 +181,12 @@ describe("page département", () => {
     expect(fil.itemListElement[3]?.item).toMatch(/\/fr\/implantations\/bretagne\/departement\/35$/);
   });
 
-  it("D3 : une page provisoire visible du département y figure (lien), hors ItemList", async () => {
+  it("D3 : une page provisoire visible du département y figure (lien) et dans l'ItemList (LOCAL-4)", async () => {
     lecture.membres = [membre("alice", "35")];
+    lecture.generiques = [
+      { slug: "carla-ille-et-vilaine", prenom: "Carla" },
+      { slug: "alice", prenom: "Alice" },
+    ];
     lecture.provisoires = [
       { slug: "carla-ille-et-vilaine", prenom: "Carla", ville: null },
       { slug: "dora-rennes", prenom: "Dora", ville: "Rennes" },
@@ -192,10 +199,16 @@ describe("page département", () => {
     );
     expect(bloc?.querySelector('a[href="/equipe/dora-rennes"]')?.textContent).toBe("Dora, Rennes");
     expect(r.texte).not.toMatch(/provisoire/i);
-    // Pages en `noindex` : jamais dans la liste structurée de la page indexée.
-    const liste = r.ld.find((n) => n["@type"] === "ItemList") as { numberOfItems: number };
-    expect(liste.numberOfItems).toBe(1);
-    expect(JSON.stringify(r.ld)).not.toContain("carla");
+    // Pages génériques visibles = indexables : dans la liste structurée, une adresse une seule fois.
+    const liste = r.ld.find((n) => n["@type"] === "ItemList") as {
+      numberOfItems: number;
+      itemListElement: Array<{ url: string }>;
+    };
+    expect(liste.numberOfItems).toBe(2);
+    expect(liste.itemListElement.map((e) => e.url.split("/equipe/")[1])).toEqual([
+      "alice",
+      "carla-ille-et-vilaine",
+    ]);
   });
 
   it("D3 : interrupteurs éteints (lecture vide) : aucune section, aucune trace", async () => {

@@ -2,7 +2,7 @@
  * Configuration centrale du parrainage du blog 2027 : Finom, BoursoBank, Systeme.io.
  * Source unique des textes, des liens et des primes ; aucun secret (les liens de parrainage sont publics).
  * Pas de logo : le nom reste en texte (F160 § 7, pas d'accord écrit des marques).
- * Un lien vide = l'offre n'existe pas encore : BoursoBank l'est tant que Will n'a pas donné son lien (mode « solo »).
+ * Un lien vide = l'offre n'existe pas (mode « solo », Finom seul).
  */
 
 export interface OffrePartenaire {
@@ -46,8 +46,7 @@ export const OFFRES_PARRAINAGE = [
   {
     id: "boursobank",
     actif: true,
-    // VIDE à dessein : tant que Will n'a pas donné le lien, l'offre est absente et le mode reste « solo ».
-    lien: "",
+    lien: "https://bour.so/p/z5r0az5HVtX",
     nom: "BoursoBank",
     cible: "perso",
     nature: "Banque en ligne, compte personnel",

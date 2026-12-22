@@ -37,7 +37,7 @@ export const BLOG_ACCUEIL = {
 /** Les prestations de l'ItemList (JSON-LD). Le Bras droit IA n'y figure pas : c'est un outil, pas une prestation. */
 export const PRESTATIONS = [
   { nom: "La Journ\u00e9e IA", href: "/journee-ia" },
-  { nom: "Audit IA", href: "/audit" },
+  { nom: "Audit IA approfondi", href: "/audit" },
   { nom: "Formations IA pour vos \u00e9quipes", href: "/formations" },
   { nom: "Mise en place de l\u2019IA", href: "/implementation" },
   { nom: "Coaching IA un \u00e0 un", href: "/un-a-un" },

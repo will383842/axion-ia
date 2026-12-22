@@ -190,6 +190,8 @@
   -webkit-text-stroke: 2px color-mix(in srgb, var(--fq-texte, currentColor) 35%, transparent);
   pointer-events: none;
 }
+/* chiffre décoratif passé par `data-n` : contenu CSS posé UNE fois, par `.p27 .fq-n::after` plus bas (deux pseudo-éléments
+   l'écrivaient en double : « 1818 », « 99 ») */
 @media (min-width: 768px) {
   .p27 .fq-tuiles {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3157,4 +3159,11 @@
 .p27 .fq-k-ia,
 .p27 .fq-k-lies small {
   font-size: 1rem;
+}
+
+/* Finition D (22/12/2026). Très petits écrans (320 à 359 px) : le chiffre décoratif des tuiles passait sous le pictogramme. */
+@media (max-width: 359px) {
+  .p27 .fq-tuiles .fq-n {
+    font-size: 3rem;
+  }
 }

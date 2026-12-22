@@ -6,7 +6,7 @@
 
 import {
   contenusApiParJour,
-  FILE_RELECTURE_MAX,
+  fileRelectureMax,
   RESERVE_PILOTAGE_JOUR_USD,
   type ReglageChaine,
 } from "../chaine/journee";
@@ -39,6 +39,8 @@ export function reglageChaineModifie(
   return {
     actif: changement.actif ?? avant.actif,
     sujetsParJour: avant.sujetsParJour,
+    // Le réglage de file de relecture (C31) survit à un changement d'interrupteur ou de plafond.
+    ...(avant.fileRelectureMax !== undefined ? { fileRelectureMax: avant.fileRelectureMax } : {}),
     ...(changement.contenusApiParJour !== undefined
       ? { contenusApiParJour: changement.contenusApiParJour }
       : avant.contenusApiParJour !== undefined
@@ -200,8 +202,8 @@ export function plafondEffectifPlan(e: EntreesPlafondEffectif): PlafondEffectifP
     },
     {
       nom: "File de relecture",
-      valeur: Math.max(0, FILE_RELECTURE_MAX - e.enAttenteRelecture),
-      detail: `${e.enAttenteRelecture} contenu(x) en attente sur ${FILE_RELECTURE_MAX} : on ne produit pas plus vite qu'on ne relit.`,
+      valeur: Math.max(0, fileRelectureMax(e.reglageChaine) - e.enAttenteRelecture),
+      detail: `${e.enAttenteRelecture} contenu(x) en attente sur ${fileRelectureMax(e.reglageChaine)} : on ne produit pas plus vite qu'on ne relit.`,
     },
     e.voie.voie === "chaine"
       ? {

@@ -21,6 +21,10 @@ import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
 import { OG_LARGEUR_MINIMALE_GRANDE_CARTE } from "@/lib/og-format";
 import type { SiteRouteAnomalyDetectorJobData } from "../types";
+import {
+  releverTitresDescriptions,
+  titresDescriptionsActif,
+} from "@/server/site-explorer/titres-descriptions";
 
 function isStubBuild(): boolean {
   return process.env["DATABASE_URL"]?.includes("stub.invalid") ?? false;
@@ -441,6 +445,25 @@ export function startSiteRouteAnomalyDetectorWorker() {
           `og_petite=${stats.og_image_trop_petite} og_dims=${stats.og_dimensions_mensongeres} ` +
           `og_tierce=${stats.og_image_tierce}`,
       );
+
+      // ── 11) Titres, descriptions, contenu (R10) ─────────────────────────────
+      // Instantané `seo:titres-descriptions` lu par les alertes et par K10. Éteint sauf
+      // CONTENT_PILOTAGE_ALERTES="true" ; un échec ici ne casse jamais les anomalies déjà écrites.
+      if (titresDescriptionsActif()) {
+        try {
+          const etat = await releverTitresDescriptions(prisma as never, new Date());
+          console.log(
+            `[site-route-anomaly-detector] titres-descriptions : ${etat.pagesAnalysees} pages, ` +
+              `${etat.gabarits.length} gabarit(s) en défaut`,
+          );
+        } catch (err) {
+          console.error(
+            `[site-route-anomaly-detector] titres-descriptions en échec : ${
+              err instanceof Error ? err.message : String(err)
+            }`,
+          );
+        }
+      }
     },
     {
       connection: getBullConnectionOrThrow(),

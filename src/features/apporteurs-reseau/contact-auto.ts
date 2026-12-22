@@ -113,6 +113,8 @@ export async function programmerContactAuto(
   if (!contactAutoActif() || !apporteurCronsQueue) return false;
   try {
     // Pas de tâche pour le contrat 2.6, ni pour une déclaration née écartée : rien n'y partirait.
+    // `d.regle` vient de `chargerDonneesEnvoi`, qui ramène « reservation » (2.11) à « rendez_vous » :
+    // la valeur « reservation » n'arrive jamais ici, la 2.11 est donc bien traitée comme la 2.8.
     const d = await chargerDonneesEnvoi(presentationId);
     if (!d || d.statut !== "reservee" || d.regle !== "rendez_vous" || estEssai(d)) return false;
     await apporteurCronsQueue.add(
@@ -228,6 +230,7 @@ export async function passerContactAuto(
   if (d.statut !== "reservee" || d.contactEnvoyeAt !== null) return "deja";
   if (await dejaEnvoye(`entreprise-contact-apporteur-${presentationId}`)) return "deja";
   // Jamais le contrat 2.6 : seule la règle par rendez-vous / réservation envoie automatiquement.
+  // (`d.regle` est déjà ramenée de « reservation » à « rendez_vous » par `chargerDonneesEnvoi`.)
   if (d.regle !== "rendez_vous") return "regle-2-6";
   // Dossier d'essai : ni e-mail, ni trace, ni changement de statut.
   if (estEssai(d)) return "essai";

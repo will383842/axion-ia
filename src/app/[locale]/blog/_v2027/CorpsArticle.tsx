@@ -9,9 +9,16 @@ import {
   urlUnsplashLargeur,
 } from "@/lib/images/photo-unsplash";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+import type { GabaritArticle } from "@/server/content-gen/blog/gabarits";
+import { LIBELLE_GABARIT_2027 } from "./gabarit-presentation";
+import { EncartSystemeIo } from "@/components/partenaires/EncartSystemeIo";
+import { EncartParrainage, FinParrainage } from "@/components/partenaires/EncartsParrainage";
+import { placerEncarts } from "@/lib/partenaires/placement";
+import { parrainageActif } from "@/lib/partenaires/offres-visibles";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
-import { FOUNDER_PERSON_ID } from "@/lib/brand";
-import { buildFaqJsonLd } from "@/lib/seo";
+import { PartageArticle } from "@/components/pages-2027/socle/PartageArticle";
+import { FOUNDER, FOUNDER_PERSON_ID } from "@/lib/brand";
+import { buildFaqJsonLd, SITE_URL } from "@/lib/seo";
 import {
   Feuille2027,
   dateLongue,
@@ -33,6 +40,20 @@ import {
   altScene,
   sceneDe,
 } from "./nv";
+
+/** Compléments déclarés par la page : chaque nœud se rend seul (null ou composant vide = rien). */
+export interface ComplementsArticle2027 {
+  /** Point clé (`Article.keyTakeaway`), texte brut. */
+  readonly keyTakeaway?: string | null;
+  /** Citation d'expert (composant existant, signée « Point de vue d'Axion-IA.com »). */
+  readonly citation?: ReactNode;
+  /** Lien vers la page ville liée à l'article. */
+  readonly ville?: { href: string; nom: string } | null;
+  /** Infographies de la page (images avec texte alternatif français). */
+  readonly infographies?: ReactNode;
+  /** People Also Ask (questions d'autres articles ; aucun JSON-LD propre). */
+  readonly questions?: ReactNode;
+}
 
 export interface PropsArticle2027 {
   /** Adresse de l'article (choix de l'illustration). */
@@ -69,6 +90,12 @@ export interface PropsArticle2027 {
     hauteur?: number | null;
   } | null;
   readonly jsonLd: ReadonlyArray<Record<string, unknown>>;
+  /** Aperçu de la console (lecture seule) : aucun JSON-LD (fil d'Ariane compris). Absent sur le site. */
+  readonly apercu?: boolean;
+  /** Gabarit détecté (drapeau BLOG_GABARITS_V2 allumé seulement) : data-gabarit + pastille. Absent = rendu d'avant. */
+  readonly gabarit?: GabaritArticle;
+  /** JSON-LD propre au gabarit (HowTo du guide, ItemList du comparatif), ajouté au graphe de la page. */
+  readonly jsonLdGabarit?: ReadonlyArray<Record<string, unknown>>;
   readonly fil: ReadonlyArray<{ nom: string; href: string }>;
   readonly sources: ReadonlyArray<ArticleSourceItem>;
   readonly sourcesVerifiees: Date | null;
@@ -80,8 +107,12 @@ export interface PropsArticle2027 {
   readonly lies: ReadonlyArray<CarteArticle2027>;
   /** Alternative markdown pour les moteurs (articles indexables seulement), comme l'ancien rendu. */
   readonly markdown: { href: string; title: string } | null;
-  /** Non affiché en v2027 (absent de la maquette : infographies, questions associées). Conservé pour la page. */
-  readonly complements: ReactNode;
+  /** Compléments de l'article, chacun rendu à sa place ; un complément absent ne rend rien. */
+  readonly complements: ComplementsArticle2027 | null;
+  /** Maillage vers les pages qui vendent, rendu juste avant l'appel final. */
+  readonly liensCommerciaux?: ReactNode;
+  /** Horloge injectée pour les primes affichées (défaut : maintenant). */
+  readonly maintenant?: Date;
   /** Non affiché en v2027 (absent de la maquette : vidéo, lettre, liens commerciaux). Conservé pour la page. */
   readonly fin: ReactNode;
 }
@@ -92,9 +123,14 @@ export interface PropsArticle2027 {
  */
 /** Corps du générateur → sections numérotées de la maquette (`details.a-sec`), sans modifier le texte. */
 export function sectionner(html: string): string {
+  return sectionnerDepuis(html, 0).html;
+}
+
+/** Comme `sectionner`, en reprenant la numérotation à `depart` (segments d'un corps coupé pour les encarts). */
+function sectionnerDepuis(html: string, depart: number): { html: string; n: number } {
   const morceaux = html.split(/(?=<h2[\s>])/i);
   const intro = morceaux[0] && !/^<h2[\s>]/i.test(morceaux[0]) ? morceaux.shift() : "";
-  let n = 0;
+  let n = depart;
   const sections = morceaux.map((m) => {
     const mt = /^<h2([^>]*)>([\s\S]*?)<\/h2>/i.exec(m);
     if (!mt) return m;
@@ -114,7 +150,10 @@ export function sectionner(html: string): string {
     x
       .replace(/<blockquote[^>]*>/gi, '<aside class="a-cit" aria-label="À retenir">')
       .replace(/<\/blockquote>/gi, "</aside>");
-  return (intro ? `<div class="a-txt">${cit(intro)}</div>` : "") + cit(sections.join(""));
+  return {
+    html: (intro ? `<div class="a-txt">${cit(intro)}</div>` : "") + cit(sections.join("")),
+    n,
+  };
 }
 
 export function CorpsArticle2027(p: PropsArticle2027) {
@@ -143,6 +182,39 @@ export function CorpsArticle2027(p: PropsArticle2027) {
   const scene = sceneDe(p.slug ?? null, p.categorySlug);
   const dernier = p.fil[p.fil.length - 1];
   const filNav = p.fil.map((it, i) => (rubriqueLiee && i === 2 ? { ...it, nom: rubriqueNom } : it));
+  const pastilleGabarit = p.gabarit ? LIBELLE_GABARIT_2027[p.gabarit] : null;
+  // Encarts partenaires : jamais dans la colonne collante (`.a-som`), seulement dans `.a-main`.
+  // Interrupteur PARRAINAGE_BLOC=off : corps rendu d'un seul tenant, comme avant.
+  const maintenant = p.maintenant ?? new Date();
+  const placement = parrainageActif()
+    ? placerEncarts({ html: p.html, gabarit: p.gabarit ?? "analyse" })
+    : null;
+  const corpsEnSegments = (): ReactNode => {
+    if (!placement) {
+      return <div id="corps-article" dangerouslySetInnerHTML={{ __html: sectionner(p.html) }} />;
+    }
+    let n = 0;
+    const noeuds: ReactNode[] = [];
+    placement.segments.forEach((seg, k) => {
+      const r = sectionnerDepuis(seg, n);
+      n = r.n;
+      noeuds.push(
+        <div
+          key={`seg-${k}`}
+          {...(k === 0 ? { id: "corps-article" } : {})}
+          style={{ display: "contents" }}
+          dangerouslySetInnerHTML={{ __html: r.html }}
+        />,
+      );
+      if (placement.finomApres === k) {
+        noeuds.push(<EncartParrainage key="encart-finom" maintenant={maintenant} />);
+      }
+      if (placement.systemeApres === k) {
+        noeuds.push(<EncartSystemeIo key="encart-systemeio" maintenant={maintenant} />);
+      }
+    });
+    return <>{noeuds}</>;
+  };
   const faq = (p.faqItems ?? []).map((x) => ({ q: x.question, r: x.answer }));
 
   const dimensionsPhoto =
@@ -166,6 +238,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
       <JsonLd
         graphe={[
           ...p.jsonLd,
+          ...(p.jsonLdGabarit ?? []),
           ...(faq.length > 0 && !p.faqSansJsonLd
             ? [
                 buildFaqJsonLd({
@@ -192,10 +265,10 @@ export function CorpsArticle2027(p: PropsArticle2027) {
         />
       ) : null}
       <div className="bgp blog-pg">
-        <article>
+        <article {...(p.gabarit ? { "data-gabarit": p.gabarit } : {})}>
           <header className="band a-top" aria-labelledby="hero-heading">
             <div className="in">
-              <FilB items={filNav} />
+              <FilB items={filNav} sansJsonLd={p.apercu === true} />
               <Link className="a-retour" href="/fr/blog" prefetch={false}>
                 <Ico id="i-back" /> Le blog
               </Link>
@@ -213,6 +286,13 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                   <span className={`b-kick tt-${teinteDe(p.categorySlug)}`}>{rubriqueNom}</span>
                 )}
               </p>
+              {pastilleGabarit ? (
+                <p>
+                  <span className="b-kick" data-pastille-gabarit style={{ fontSize: 16 }}>
+                    {pastilleGabarit}
+                  </span>
+                </p>
+              ) : null}
               <h1 className="a-h1" id="hero-heading">
                 {p.titre}
               </h1>
@@ -319,6 +399,12 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                   </nav>
                 ) : null}
                 <div className="a-main">
+                  {p.complements?.keyTakeaway?.trim() ? (
+                    <aside className="a-ess" data-aeo="key-point" data-en-bref>
+                      <h2>Point clé</h2>
+                      <p>{p.complements.keyTakeaway.trim()}</p>
+                    </aside>
+                  ) : null}
                   {p.essentiel ? (
                     <section className="a-ess" aria-labelledby="t-ess">
                       <h2 id="t-ess">L’essentiel</h2>
@@ -338,10 +424,21 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                       )}
                     </section>
                   ) : null}
-                  <div
-                    id="corps-article"
-                    dangerouslySetInnerHTML={{ __html: sectionner(p.html) }}
-                  />
+                  {corpsEnSegments()}
+                  {placement ? (
+                    <FinParrainage maintenant={maintenant} cible={placement.finCible} />
+                  ) : null}
+                  {p.complements?.citation}
+                  {p.complements?.ville ? (
+                    <p className="a-ia">
+                      Cet article concerne{" "}
+                      <Link href={p.complements.ville.href} prefetch={false}>
+                        l’IA à {p.complements.ville.nom}
+                      </Link>{" "}
+                      : voir la page locale.
+                    </p>
+                  ) : null}
+                  {p.complements?.infographies}
                   <p className="a-ia">
                     <strong>Rédaction.</strong> Article rédigé avec l’aide d’une IA générative, sous
                     la direction de{" "}
@@ -354,6 +451,14 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                     </Link>
                     .
                   </p>
+                  {p.slug ? (
+                    <PartageArticle
+                      url={`${SITE_URL}/fr/blog/${p.slug}`}
+                      titre={p.titre}
+                      auteurNom={p.auteur.nom}
+                      auteurLinkedin={FOUNDER.linkedin}
+                    />
+                  ) : null}
                   {p.voisins.prev || p.voisins.next ? (
                     <nav className="a-pn" aria-label="Articles précédent et suivant">
                       {p.voisins.prev ? (
@@ -387,6 +492,8 @@ export function CorpsArticle2027(p: PropsArticle2027) {
           </section>
         ) : null}
 
+        {p.complements?.questions}
+
         {p.sources.length > 0 ? (
           <div className="bl-pied p27-in">
             <ArticleSources
@@ -408,6 +515,8 @@ export function CorpsArticle2027(p: PropsArticle2027) {
           </section>
         ) : null}
 
+        {p.liensCommerciaux}
+
         <NuitB
           depuis="blog-article"
           titre={
@@ -416,6 +525,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
             </>
           }
         />
+        {/* Barre mobile (BarreParrainage) retirée de cette PR : son recouvrement du pied fait échouer axe (contraste) à 390 et 768 px. À reprendre à part. */}
       </div>
     </CadrePage2027>
   );

@@ -21,6 +21,9 @@ import {
 } from "@/lib/seo/sitemap-erreur";
 import { SITEMAP_CACHE_HEADER } from "@/server/image-bank/constants";
 import { escapeXml } from "@/lib/xml";
+import { REFONTE, type ChoixRefonte } from "@/lib/refonte/pages";
+import { LIENS_FICHES_FONDATEUR } from "@/content/photos-fondateur-pages";
+import { PHOTOS_PRESSE_FONDATEUR } from "@/content/presse-photos-fondateur";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,7 +44,8 @@ export async function GET(): Promise<Response> {
   // État du logo lu une fois : la même adresse que le héros et le JSON-LD de chaque page.
   const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
   const entrees: string[] = [];
-  // Williams est statique (aucune base) : son portrait, à nom de fichier propre, figure toujours au plan.
+  // Williams est statique (aucune base) : son portrait, à nom de fichier propre, figure toujours au plan,
+  // suivi des vignettes que sa fiche affiche réellement (mêmes adresses que les `<img>` de la page).
   const williams = ficheDepuisWilliams().fiche;
   // `lastmod` du fondateur : la même date que `equipe.xml` (dernière révision réelle de ses textes).
   const lastmodFondateur = new Date(
@@ -49,9 +53,24 @@ export async function GET(): Promise<Response> {
   ).toISOString();
   if (williams.photo) {
     entrees.push(
-      `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${williams.slug}`)}</loc>\n    <lastmod>${escapeXml(lastmodFondateur)}</lastmod>\n    <image:image>\n      <image:loc>${escapeXml(`${SITE_URL}${williams.photo.src}`)}</image:loc>\n      <image:caption>${escapeXml(williams.photo.alt)}</image:caption>\n      <image:title>${escapeXml(williams.photo.alt)}</image:title>\n    </image:image>\n  </url>`,
+      `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${williams.slug}`)}</loc>\n    <lastmod>${escapeXml(lastmodFondateur)}</lastmod>\n    <image:image>\n      <image:loc>${escapeXml(`${SITE_URL}${williams.photo.src}`)}</image:loc>\n      <image:caption>${escapeXml(williams.photo.alt)}</image:caption>\n      <image:title>${escapeXml(williams.photo.alt)}</image:title>\n    </image:image>\n${LIENS_FICHES_FONDATEUR.map(
+        (p) =>
+          `    <image:image>\n      <image:loc>${escapeXml(`${SITE_URL}${p.vignette}`)}</image:loc>\n      <image:caption>${escapeXml(p.alt)}</image:caption>\n      <image:title>${escapeXml(p.alt)}</image:title>\n    </image:image>`,
+      ).join("\n")}\n  </url>`,
     );
   }
+  // Photos de presse du fondateur (copies sous /images/presse/, non cachées de Google), rattachées à la
+  // page qui les montre ET qui répond : le kit média n'existe que si la refonte « presse » est allumée.
+  const pagePresse =
+    (REFONTE.pages.presse as ChoixRefonte) === "nouvelle" ? "/fr/presse/kit-media" : "/fr/presse";
+  entrees.push(
+    `  <url>\n    <loc>${escapeXml(`${SITE_URL}${pagePresse}`)}</loc>\n    <lastmod>${escapeXml(lastmodFondateur)}</lastmod>\n${PHOTOS_PRESSE_FONDATEUR.map(
+      (ph) =>
+        `    <image:image>\n      <image:loc>${escapeXml(`${SITE_URL}${ph.src}`)}</image:loc>\n      <image:caption>${escapeXml(ph.alt)}</image:caption>\n      <image:title>${escapeXml(ph.alt)}</image:title>\n    </image:image>`,
+    ).join("\n")}\n  </url>`,
+  );
+  // Le portrait professionnel (veste beige) n'est plus annoncé : /fr/appel (refonte) ne l'affiche plus en <img>,
+  // les pages presse ne le proposent qu'en téléchargement.
   for (const m of membres) {
     // Une photo non validée a déjà été retirée par `sansChampsDeValidation` : pas de photo, pas d'entrée.
     const fiche = ficheDepuisMembre(m, { logoPhoto }).fiche;

@@ -113,7 +113,7 @@ describe("Person v2", () => {
     });
     expect(noeuds(hom).person.jobTitle).toBe("Collaborateur d'Axion-IA.com");
     const n = membre({ categoryAnswers: { commun: {}, categorie: {} } });
-    expect(noeuds(n).person.jobTitle).toBe("Collaboratrice ou collaborateur d'Axion-IA.com");
+    expect(noeuds(n).person.jobTitle).toBe("Collaborateur d'Axion-IA.com");
   });
 
   it("knowsLanguage égal aux langues affichées", () => {

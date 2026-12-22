@@ -58,8 +58,8 @@ vi.mock("../providers/blog-claude-ledger", async () => {
   }
   return {
     BLOG_TYPES: new Set(["blog_article", "blog_from_keywords", "blog_from_title", "blog_from_rss"]),
-    BORNE_DURE_JOUR_USD: 20,
-    BORNE_DURE_MOIS_USD: 300,
+    BORNE_DURE_JOUR_USD: 100,
+    BORNE_DURE_MOIS_USD: 1000,
     BlogClaudeRefusError,
     jourParis: () => "2026-01-01",
     reserverCout: vi.fn(),

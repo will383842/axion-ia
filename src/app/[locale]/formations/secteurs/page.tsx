@@ -22,6 +22,7 @@ import {
 } from "@/content/formations/catalog-v2";
 import { PRIX_PUBLICS_AFFICHES, formatMontantPublic } from "@/content/pricing";
 import { buildProductMetadata } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 export const revalidate = 3600;
 
@@ -36,6 +37,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("formations-secteurs", locale)) {
+    return avecApercu(
+      "formations-secteurs",
+      await (await import("./_v2027/meta-2027")).metaSecteurs2027(),
+    );
+  }
   const formations = getFormationsV2ByCategorie("secteur");
   const prix = formations
     .map((f) => getFormationV2EntryPrice(f))
@@ -59,6 +66,15 @@ export default async function FormationsSecteursPage({ params }: { params: Promi
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("formations-secteurs", locale)) {
+    const { CorpsSecteurs2027 } = await import("./_v2027/CorpsSecteurs");
+    return (
+      <>
+        <CorpsSecteurs2027 />
+        <InfographiesDeLaPage chemin="/fr/formations/secteurs" locale={locale} />
+      </>
+    );
+  }
 
   return (
     <>

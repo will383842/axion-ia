@@ -1,0 +1,492 @@
+/*
+ * Pages de texte v2027 hors gabarit légal (accessibilité, sous-processeurs) : compléments à `legal.css`, servis comme
+ * FICHIER STATIQUE, liés seulement si la nouvelle version est rendue. Toutes les règles sont sous `.p27`.
+ * Aucun hex, aucun rgba : jetons de globals.css. Mobile d'abord : texte >= 16 px, cibles tactiles >= 44 px, aucune largeur fixe.
+ */
+.p27 .t-seul {
+  grid-template-columns: minmax(0, 1fr);
+}
+.p27 .t-seul .l-intro {
+  max-width: 62ch;
+}
+.p27 .t-maj {
+  margin: var(--s-2) 0 0;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+
+/* Titres et listes dans le corps d'une rubrique */
+.p27 .l-txt h3 {
+  margin: var(--s-2) 0 0;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.p27 .l-txt ul,
+.p27 .l-txt ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.4rem;
+  max-width: 66ch;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.p27 .l-txt .t-besoins {
+  list-style: none;
+  padding-left: 0;
+  gap: var(--s-2);
+}
+.p27 .l-txt .t-besoins > li > p {
+  font-weight: 800;
+}
+.p27 .l-txt a,
+.p27 .t-lien {
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.p27 .l-txt a:hover,
+.p27 .t-lien:hover {
+  color: var(--color-terracotta);
+}
+
+/* Sous-processeurs : chiffres, sommaire, cartes */
+.p27 .t-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+}
+@media (min-width: 900px) {
+  .p27 .t-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.p27 .t-stat {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: var(--s-2) var(--s-3);
+  background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 22px;
+}
+.p27 .t-stat dt {
+  margin-top: var(--s-1);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .t-stat dd {
+  margin: 0;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--color-terracotta-deep);
+}
+.p27 .t-intro {
+  margin: 0 0 var(--s-2);
+  max-width: 62ch;
+}
+.p27 .t-aller {
+  margin-top: var(--s-3);
+}
+.p27 .t-aller p {
+  margin: 0 0 var(--s-1);
+  font-size: var(--fs-small);
+  font-weight: 800;
+}
+.p27 .t-aller ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .t-aller a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-sand-deep);
+  background: var(--color-paper);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--color-fg);
+}
+.p27 .t-aller a:hover {
+  border-color: var(--color-terracotta);
+  color: var(--color-terracotta-deep);
+}
+.p27 .t-grille {
+  display: grid;
+  gap: var(--s-2);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  .p27 .t-grille--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .p27 .t-grille--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.p27 .t-carte {
+  min-width: 0;
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 22px;
+  overflow-wrap: anywhere;
+}
+.p27 .t-carte h3,
+.p27 .t-carte h4 {
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.p27 .t-carte h3 {
+  font-size: 1.25rem;
+}
+.p27 .t-carte h4 {
+  margin-top: var(--s-2);
+  font-size: 1.0625rem;
+}
+.p27 .t-carte p {
+  margin: var(--s-1) 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.p27 .t-cat {
+  scroll-margin-top: 5.5rem;
+}
+.p27 .t-cat + .t-cat {
+  margin-top: var(--s-6);
+}
+.p27 .t-cat h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px var(--s-2);
+  margin: 0;
+  font-size: var(--fs-h3);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  border-left: 6px solid var(--color-terracotta);
+  padding-left: var(--s-2);
+  padding-right: var(--s-1);
+  overflow-wrap: anywhere;
+}
+.p27 .t-cat h2 span {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .t-cat-i {
+  margin: var(--s-1) 0 var(--s-3);
+  padding-left: calc(var(--s-2) + 6px);
+  max-width: 62ch;
+}
+.p27 .t-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-1);
+}
+.p27 .t-lieu {
+  margin: 4px 0 0;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .t-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: var(--s-2) 0;
+}
+.p27 .t-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-sand);
+  color: var(--color-fg);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.p27 .t-pill::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-border-strong);
+}
+.p27 .t-pill--ok {
+  background: var(--color-pep-vert-soft);
+  color: var(--color-pep-vert);
+}
+.p27 .t-pill--ok::before {
+  background: var(--color-pep-vert);
+}
+.p27 .t-pill--info {
+  background: var(--color-pep-or-soft);
+  color: var(--color-fg);
+}
+.p27 .t-pill--info::before {
+  background: var(--color-pep-or);
+}
+.p27 .t-pill--attente {
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+}
+.p27 .t-pill--attente::before {
+  background: var(--color-terracotta);
+}
+.p27 .t-pill--histo {
+  background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep);
+}
+.p27 .t-champs {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+}
+@media (min-width: 640px) {
+  .p27 .t-champs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p27 .t-champs .t-large-c {
+    grid-column: 1 / -1;
+  }
+}
+.p27 .t-champs dt {
+  font-size: var(--fs-small);
+  font-weight: 800;
+  color: var(--color-fg-soft);
+}
+.p27 .t-champs dd {
+  margin: 2px 0 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.p27 .t-doc {
+  margin: var(--s-2) 0 0;
+}
+.p27 .t-faq > div {
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--color-sand-deep);
+}
+.p27 .t-faq h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.p27 .t-faq p {
+  margin: var(--s-1) 0 0;
+  max-width: 66ch;
+  line-height: 1.65;
+}
+@media print {
+  .p27 .t-aller {
+    display: none !important;
+  }
+}
+
+/* Mots techniques entre accents graves dans les textes des fiches : rendus en code, jamais les accents à l'écran */
+.p27 .t-carte code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--color-sand);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+/* Pastille d'ouverture : respiration sous le fil d'Ariane (elle lui collait) */
+.p27 .t-seul .l-chip {
+  margin-top: var(--s-3);
+}
+
+/* Rubriques de texte (accessibilité) : cartes à la largeur de lecture des paragraphes (66 caractères),
+   au lieu de 62 rem où la moitié droite restait vide à 1440 px. */
+.p27 .l-1c:has(.l-secs) {
+  max-width: 50rem;
+}
+
+/* ───── Finition (22/12/2026) ───── */
+/* Titres et listes du corps : la remise à zéro du site retirait la graisse des titres et les puces des listes. */
+.p27 .l-txt h3 {
+  margin-top: var(--s-3);
+  font-weight: 800;
+}
+.p27 .l-txt ul {
+  list-style: disc;
+}
+.p27 .l-txt ol {
+  list-style: decimal;
+}
+.p27 .l-txt li::marker {
+  color: var(--color-terracotta);
+  font-weight: 800;
+}
+/* Besoins : une carte par situation, deux colonnes dès 700 px (la liste nue courait sur deux écrans). */
+.p27 .l-txt .t-besoins {
+  max-width: none;
+  gap: 12px;
+}
+@media (min-width: 700px) {
+  .p27 .l-txt .t-besoins {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.p27 .l-txt .t-besoins > li {
+  padding: var(--s-2) 20px;
+  border-radius: 18px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-sand-deep);
+}
+.p27 .l-txt .t-besoins > li > p {
+  margin-bottom: 8px;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+.p27 .l-txt .t-besoins ul {
+  gap: 4px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+/* Étapes du circuit : pastilles numérotées reliées, au lieu d'une liste sans numéro. */
+.p27 .l-txt .t-etapes {
+  list-style: none;
+  padding-left: 0;
+  gap: 0;
+  counter-reset: etape;
+}
+.p27 .l-txt .t-etapes > li {
+  counter-increment: etape;
+  position: relative;
+  min-height: 44px;
+  padding: 6px 0 18px 56px;
+}
+.p27 .l-txt .t-etapes > li::before {
+  content: counter(etape);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-weight: 800;
+}
+.p27 .l-txt .t-etapes > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: 44px;
+  bottom: 4px;
+  width: 2px;
+  background: var(--color-sand-deep);
+}
+/* Pastilles : sur deux lignes, le rayon « pilule » faisait une gélule difforme. */
+.p27 .t-pill {
+  border-radius: 14px;
+  text-align: left;
+}
+.p27 .t-tete .t-pill {
+  flex: none;
+  white-space: nowrap;
+}
+/* Fiches des sous-traitants : repliées au téléphone, dépliées dès 768 px (texte toujours dans le HTML). */
+.p27 article.t-carte summary {
+  list-style: none;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--s-2);
+  min-height: 44px;
+  margin: calc(var(--s-3) * -1);
+  padding: var(--s-3);
+  border-radius: 22px;
+}
+.p27 article.t-carte summary::-webkit-details-marker {
+  display: none;
+}
+.p27 article.t-carte summary > .t-tete,
+.p27 article.t-carte summary > .t-lieu {
+  grid-column: 1;
+}
+.p27 article.t-carte summary > .pl {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.p27 article.t-carte summary:focus-visible {
+  outline: 3px solid var(--color-terracotta-deep);
+  outline-offset: -3px;
+}
+.p27 .t-fiche-c {
+  padding-top: var(--s-2);
+}
+.p27 article.t-carte details[open] > summary {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+@supports selector(::details-content) {
+  @media (min-width: 768px) {
+    .p27 article.t-carte details::details-content {
+      content-visibility: visible;
+      display: block;
+    }
+    .p27 article.t-carte summary {
+      cursor: default;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .p27 article.t-carte summary > .pl {
+      display: none;
+    }
+  }
+}
+.p27 .t-cat:target h2 {
+  border-left-color: var(--color-pep-safran);
+}
+/* Chiffres « En bref » : survol sobre des liens d'ancre. */
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .t-aller a {
+    transition:
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+}
+/* Questions fréquentes : longueur de ligne (70 à 75 caractères). */
+.p27 .t-faq p,
+.p27 .t-intro,
+.p27 .t-cat-i {
+  max-width: 38rem;
+}
+@media print {
+  .p27 article.t-carte details > :not(summary) {
+    display: block !important;
+  }
+}

@@ -1,8 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import { NOMBRE_VILLES_PHARES } from "@/lib/equipe/villes-phares";
 import { Container } from "@/components/layout/Container";
-import { FOND_FRANCE_PATH } from "../fond-france";
-import { HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe/geo";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 
 /**
  * Bloc « Partout en France » (GEO local). Composant serveur, props typées localement.
@@ -70,29 +69,18 @@ export function PartoutEnFrance({
           <p className="text-fg mt-3 max-w-3xl text-base font-medium">{phraseLieu}</p>
         ) : null}
         <div className="mt-10 grid items-start gap-10 lg:mt-14 lg:grid-cols-[minmax(0,2fr)_3fr]">
-          <svg
-            viewBox={`0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`}
-            className="mx-auto hidden max-h-[26rem] w-full lg:block"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path
-              d={FOND_FRANCE_PATH}
-              className="fill-paper stroke-border-strong"
-              strokeWidth="3"
+          <div className="hidden lg:block">
+            <CarteFranceUnique
+              decoratif
+              titre="Carte de France : les villes où Axion-IA.com intervient"
+              taille="moyenne"
+              reperes={liste.flatMap((v) =>
+                v.point
+                  ? [{ id: v.slug, x: v.point.x, y: v.point.y, libelle: v.nom, taille: 26 }]
+                  : [],
+              )}
             />
-            {liste.map((v) =>
-              v.point ? (
-                <circle
-                  key={v.slug}
-                  cx={v.point.x}
-                  cy={v.point.y}
-                  r="11"
-                  className="fill-terracotta"
-                />
-              ) : null,
-            )}
-          </svg>
+          </div>
           <div>
             {regions.length > 0 ? (
               <ul className="flex flex-wrap gap-2">

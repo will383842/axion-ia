@@ -20,6 +20,7 @@ import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-
 import { empreinte, texteDuContrat } from "@/features/apporteurs-reseau/contrat-pdf";
 import {
   dateFrancaise,
+  dateHeureParis,
   etatDeLaPage,
   valeursDuContrat,
 } from "@/features/apporteurs-reseau/signature-regles";
@@ -106,9 +107,13 @@ export default async function AvenantPage({ params }: PageProps) {
     // la date d'effet fixée, seule celle-ci est annoncée : pas de renvoi à un e-mail qui
     // contredirait la date affichée.
     const enregistre = avenant.enregistreAt !== null;
-    const ligne = avenant.enregistreAt
+    const suite = avenant.enregistreAt
       ? `Elle prend effet le ${dateFrancaise(avenant.enregistreAt)}.`
       : `Merci. La version ${avenant.versionCible} de votre contrat s'appliquera à partir de la date d'effet qu'Axion-IA.com vous indiquera par e-mail.`;
+    // La personne retrouve ce qu'elle a fait : la date et l'heure (Paris) de son acceptation, si elles existent.
+    const ligne = avenant.accepteAt
+      ? `Vous l'avez accepté le ${dateHeureParis(avenant.accepteAt)}. ${suite}`
+      : suite;
     return (
       <Coquille titre={titre}>
         <EcranEtat
@@ -231,7 +236,7 @@ export default async function AvenantPage({ params }: PageProps) {
             tabIndex={0}
             role="region"
             aria-label={titreContrat}
-            className="bg-paper border-border focus-visible:outline-terracotta mt-3 max-h-[55vh] overflow-y-auto rounded-2xl border p-4 focus-visible:outline-2"
+            className="bg-paper border-border focus-visible:outline-terracotta mt-3 max-h-[max(55vh,24rem)] overflow-y-auto rounded-2xl border p-4 focus-visible:outline-2"
           >
             <ContratLisible texte={texteContrat} tableauxAuClavier={deux} />
           </div>

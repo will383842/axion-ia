@@ -1,0 +1,307 @@
+/*
+ * Espace formateur v2027, « Mon dossier ». Idée visuelle : LE CLASSEUR (chemises empilées à onglet). Fichier STATIQUE ;
+ * règles sous `.p27 .fo`. Aucun hex, aucun rgb : jetons de globals.css. Champs à 16 px (pas de zoom au téléphone).
+ */
+.p27 .fo-hero {
+  display: grid;
+  gap: 22px;
+}
+.p27 .fo-hero-t {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+.p27 .fo-phrase {
+  max-width: 48ch;
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .fo .fo-btn {
+  width: 100%;
+}
+/* Les chemises : trois cartons décalés, celui du dessus porte le chiffre. */
+.p27 .fo-classeur {
+  position: relative;
+  height: 150px;
+  margin: 14px 10px 0;
+}
+.p27 .fo-chemise {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px 22px 22px 22px;
+}
+.p27 .fo-chemise::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 0;
+  width: 38%;
+  height: 16px;
+  border-radius: 12px 12px 0 0;
+  background: inherit;
+}
+.p27 .fo-chemise--3 {
+  background: var(--color-sand-deep);
+  rotate: 4deg;
+  translate: 8px -6px;
+}
+.p27 .fo-chemise--2 {
+  background: var(--color-terracotta-soft);
+  rotate: -3deg;
+  translate: -4px -2px;
+}
+.p27 .fo-chemise--2::before {
+  left: 30%;
+}
+.p27 .fo-chemise--1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: center;
+  gap: 0 12px;
+  padding: 14px 22px;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .fo-chemise--1::before {
+  left: 58%;
+}
+.p27 .fo-chemise--1 b {
+  font: 800 5rem / 0.9 var(--font-sans);
+  letter-spacing: -0.06em;
+  color: var(--color-terracotta-on-mocha);
+  font-variant-numeric: tabular-nums;
+}
+.p27 .fo-chemise--1 > span {
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+.p27 .fo-chemise--1 small {
+  flex-basis: 100%;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--color-mocha-fg-muted);
+}
+.p27 .fo-chemise-pic {
+  width: 64px;
+  height: 64px;
+  margin: auto;
+  color: var(--color-terracotta-on-mocha);
+}
+
+/* Pièces : une chemise par pièce, l'onglet dit s'il y a un geste. */
+.p27 .fo .fo-pieces {
+  display: grid;
+  align-items: start;
+  gap: 30px 18px;
+  padding-top: 14px;
+}
+.p27 .fo-piece {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 20px 18px 18px;
+  border-radius: 4px 22px 22px 22px;
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-sand-deep);
+  scroll-margin-top: 110px;
+}
+.p27 .fo-onglet {
+  position: absolute;
+  top: -22px;
+  left: -1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 14px;
+  border-radius: 12px 12px 0 0;
+  background: var(--color-sand-deep);
+  color: var(--color-fg);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+.p27 .fo-onglet .fv-pic {
+  width: 16px;
+  height: 16px;
+}
+.p27 .fo-piece--geste {
+  box-shadow: 0 0 0 2px var(--color-terracotta);
+}
+.p27 .fo-piece--geste .fo-onglet {
+  left: -2px;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .fo-etat {
+  color: var(--color-fg-soft);
+  font-weight: 600;
+}
+.p27 .fo-depot summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.p27 .fo-depot[open] summary {
+  color: var(--color-fg);
+  text-decoration: none;
+}
+/* Formulaires : mêmes champs, habillés à la charte (56 px, contour 2 px, 16 px). */
+.p27 .fo .fo-form {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: 6px;
+}
+.p27 .fo-form label {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  font-weight: 800;
+}
+.p27 .fo-form input[type="text"],
+.p27 .fo-form input[type="date"],
+.p27 .fo-form textarea {
+  width: 100%;
+  max-width: 480px;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 2px solid var(--color-border-field);
+  border-radius: 18px;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font: 600 1rem var(--font-sans);
+}
+.p27 .fo-form input[type="date"] {
+  max-width: 240px;
+}
+.p27 .fo-form :is(input, textarea):focus-visible {
+  border-color: var(--color-terracotta);
+  outline: 3px solid var(--color-mocha);
+  outline-offset: 3px;
+}
+.p27 .fo-form input[type="file"] {
+  width: 100%;
+  max-width: 480px;
+  padding: 10px;
+  border: 2px dashed var(--color-border-field);
+  border-radius: 18px;
+  background: var(--color-bg);
+  font: 600 1rem var(--font-sans);
+  color: var(--color-fg);
+}
+.p27 .fo-form input[type="file"]::file-selector-button {
+  min-height: 40px;
+  margin-right: 12px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font: 800 0.9375rem var(--font-sans);
+  cursor: pointer;
+}
+.p27 .fo .fo-envoi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font: 800 1rem var(--font-sans);
+  cursor: pointer;
+}
+.p27 .fo .fo-envoi:hover {
+  background: var(--color-terracotta-deep);
+}
+.p27 .fo-nda,
+.p27 .fo-fiche {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--color-sand);
+}
+.p27 .fo-coord > .fv-note {
+  margin: 10px 0 16px;
+}
+.p27 .fo-duo {
+  display: grid;
+  gap: 14px;
+}
+.p27 .fo-fiche .fv-h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.p27 .fo-fiche .fv-pic {
+  color: var(--color-terracotta-deep);
+}
+@media (min-width: 600px) {
+  .p27 .fo .fo-btn,
+  .p27 .fo .fo-envoi {
+    width: auto;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .fo-hero {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: 64px;
+    min-height: 400px;
+  }
+  .p27 .fo-hero-t {
+    gap: 18px;
+  }
+  .p27 .fo-phrase {
+    font-size: 1.125rem;
+  }
+  .p27 .fo-classeur {
+    height: 280px;
+    margin: 24px 28px 0 0;
+  }
+  .p27 .fo-chemise {
+    border-radius: 8px 36px 36px 36px;
+  }
+  .p27 .fo-chemise::before {
+    top: -22px;
+    height: 24px;
+    border-radius: 16px 16px 0 0;
+  }
+  .p27 .fo-chemise--1 {
+    padding: 28px 40px;
+  }
+  .p27 .fo-chemise--1 b {
+    font-size: 10rem;
+  }
+  .p27 .fo-chemise--1 > span {
+    font-size: 2rem;
+  }
+  .p27 .fo-chemise--1 small {
+    font-size: 1.125rem;
+  }
+  .p27 .fo .fo-pieces {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 24px;
+  }
+  .p27 .fo-piece {
+    padding: 26px 26px 22px;
+  }
+  .p27 .fo-duo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

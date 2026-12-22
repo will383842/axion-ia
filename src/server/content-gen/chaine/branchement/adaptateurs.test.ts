@@ -54,6 +54,7 @@ describe("besoinDepuisSujetPlan365", () => {
     expect(b.strateg.contextePlan).toEqual({
       angle: "Hypothèse éditoriale : le temps de relecture, pas la saisie, est le vrai coût.",
       longueurCible: 1500,
+      gabaritImpose: "guide",
       liensInternes: ["/fr/implementation/processus", "/fr/glossaire/assistant-ia"],
       sourcesOfficielles: ["Baromètre France Num 2026 (DGE)"],
       motCle: sujet().motCle,
@@ -65,6 +66,13 @@ describe("besoinDepuisSujetPlan365", () => {
       sujet({ metaTitre: "Automatiser vos notes de frais sans saisie" }),
     );
     expect(c.metaTitreImpose).toBe("Automatiser vos notes de frais sans saisie");
+  });
+
+  it("type du titre : le modèle du plan devient le gabarit imposé (comparatif), un modèle inconnu n'impose rien", () => {
+    expect(contextePlanDepuisSujet(sujet({ modele: "comparatif" })).gabaritImpose).toBe(
+      "comparatif",
+    );
+    expect("gabaritImpose" in contextePlanDepuisSujet(sujet({ modele: "inconnu" }))).toBe(false);
   });
 
   it("metaTitre du CSV absent : metaTitreImpose est omis (clé absente)", () => {
@@ -80,6 +88,7 @@ describe("besoinDepuisSujetPlan365", () => {
     expect(besoinDepuisSujetPlan365(nu, "j").strateg.contextePlan).toEqual({
       angle: null,
       longueurCible: null,
+      gabaritImpose: "guide",
       liensInternes: [],
       sourcesOfficielles: [],
       motCle: sujet().motCle,
@@ -372,6 +381,21 @@ describe("sortieDepuisContenu", () => {
   });
 });
 
+describe("sortieDepuisContenu : sources réellement lues (C28)", () => {
+  it("garde dans « Sources » un fait lu même si le corps ne le cite pas par href", () => {
+    const c = contenu();
+    const lu = {
+      ...c.faits[0]!,
+      url: "https://www.legifrance.gouv.fr/loi-lue",
+      editeur: "Légifrance",
+    };
+    const r = sortieDepuisContenu({ ...c, faits: [...c.faits, lu] }, sujet());
+    expect(r.bodyHtml).toContain('<section id="sources-axion">');
+    expect(r.bodyHtml).toContain("https://www.legifrance.gouv.fr/loi-lue");
+    expect(r.bodyHtml).toContain("https://www.insee.fr/a");
+  });
+});
+
 describe("contextePlanDepuisSujet : situations du catalogue (CONTENU_SITUATIONS_V1)", () => {
   afterEach(() => vi.unstubAllEnvs());
   const fiche = REALISATIONS.find((r) => r.pourQui.trim() !== "" && r.ligneDevis.trim() !== "")!;
@@ -394,5 +418,17 @@ describe("contextePlanDepuisSujet : situations du catalogue (CONTENU_SITUATIONS_
   it("allumé sans identifiant : pas de champ", () => {
     vi.stubEnv("CONTENU_SITUATIONS_V1", "true");
     expect(contextePlanDepuisSujet(sujet())).not.toHaveProperty("situations");
+  });
+});
+
+describe("sortieDepuisContenu : relecture obligatoire (C44)", () => {
+  const s = sujet();
+  it("transmet le marqueur quand un défaut de fond n'a pas été corrigé", () => {
+    const r = sortieDepuisContenu(contenu({ relectureObligatoire: true }), s);
+    expect(r.chaine.relectureObligatoire).toBe(true);
+  });
+  it("ne pose rien sinon", () => {
+    const r = sortieDepuisContenu(contenu({ relectureObligatoire: false }), s);
+    expect(r.chaine).not.toHaveProperty("relectureObligatoire");
   });
 });

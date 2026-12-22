@@ -20,11 +20,14 @@ export interface FiltreDepenses {
   readonly depuis?: Date;
   /** Dépenses d'un seul travail de génération. */
   readonly jobId?: string;
+  /** Dépenses d'un seul rôle (colonne `role`). */
+  readonly role?: string;
 }
 
 function ou(f: FiltreDepenses): Prisma.CostLedgerWhereInput {
   return {
     ...(f.jobId === undefined ? {} : { jobId: f.jobId }),
+    ...(f.role === undefined ? {} : { role: f.role }),
     ...(f.depuis === undefined ? {} : { timestamp: { gte: f.depuis } }),
   };
 }

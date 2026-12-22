@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -13,6 +14,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("interventions", locale)) {
+    return avecApercu(
+      "interventions",
+      await (await import("./_v2027/meta-2027")).metaDecouverte2027(),
+    );
+  }
   const loc: "fr" | "en" = locale === "fr" ? "fr" : "en";
   return buildProductMetadata({
     locale,
@@ -36,5 +43,9 @@ export default async function CoachingDecouvertePage({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("interventions", locale)) {
+    const { CorpsDecouverte2027 } = await import("./_v2027/Corps");
+    return <CorpsDecouverte2027 />;
+  }
   return <IndividualCoachingPage slug="coaching-decouverte" locale={locale as Locale} />;
 }

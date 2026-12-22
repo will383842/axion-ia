@@ -593,3 +593,261 @@
   width: 20px;
   height: 20px;
 }
+
+/* ───── Hub : alignement sur la maquette maquette-aide-hub (20/12/2026) ───── */
+.p27 .ai-hero--hub .p27-h--1 {
+  margin-top: var(--s-3);
+  max-width: 18ch;
+  font: 800 clamp(2rem, 1rem + 4.6vw, 4.25rem) / 1.02 var(--font-sans);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  overflow-wrap: normal;
+}
+.p27 .ai-hero--hub .p27-acc {
+  font-size: 1.04em;
+}
+.p27 .ai-hero--hub .ai-intro {
+  margin-top: var(--s-3);
+  max-width: 58ch;
+  font-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem);
+  line-height: 1.5;
+}
+.p27 .ai-hero--hub .ai-chiffres {
+  gap: var(--s-3) var(--s-6);
+  margin-top: var(--s-4);
+}
+.p27 .ai-hero--hub .ai-chiffres li {
+  gap: 2px;
+}
+.p27 .ai-hero--hub .ai-chiffres b {
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--color-terracotta-deep);
+}
+.p27 .ai-hero--hub .ai-rech {
+  margin-top: var(--s-4);
+}
+.p27 .ai-hero--hub .ai-vis {
+  max-width: 340px;
+}
+@media (min-width: 900px) {
+  .p27 .ai-hero--hub {
+    padding-block: var(--s-3) var(--s-6);
+  }
+  .p27 .ai-hero--hub .ai-hero-g {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: var(--s-8);
+  }
+}
+/* tuiles de thèmes : la teinte du thème l'emporte sur le fond générique des cartes */
+.p27 a.tt-safran {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 a.tt-peche {
+  background: var(--color-terracotta-soft);
+  color: var(--color-fg);
+}
+.p27 a.tt-mocha {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 a.tt-brique {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 a.tt-sable {
+  background: var(--color-sand-deep);
+  color: var(--color-fg);
+}
+.p27 a.tt-encre {
+  background: var(--color-ink);
+  color: var(--color-mocha-fg);
+}
+.p27 .ai-tuiles a.tt-mocha .ai-ic,
+.p27 .ai-tuiles a.tt-encre .ai-ic,
+.p27 .ai-tuiles a.tt-brique .ai-ic {
+  background: color-mix(in srgb, var(--color-paper) 18%, transparent);
+  color: var(--color-mocha-fg);
+}
+.p27 .ai-btn {
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+  box-shadow: 0 10px 24px -12px var(--color-ink);
+}
+.p27 .ai-btn:hover {
+  background: var(--color-mocha-fg);
+}
+.p27 .ai-tuiles a .ai-tx,
+.p27 .ai-tuiles a b {
+  color: inherit;
+}
+/* Hub, téléphone : deux colonnes de thèmes, introduction sur trois lignes, petite illustration (maquette) */
+@media (max-width: 899px) {
+  .p27 .ai-tuiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .p27 .ai-tuiles a {
+    min-height: 150px;
+    padding: 18px;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .ai-tuiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+@media (max-width: 767px) {
+  .p27 .ai-hero--hub .ai-intro {
+    font-size: 1rem;
+  }
+  .p27 .ai-hero--hub .ai-vis {
+    display: block;
+    max-width: 150px;
+  }
+}
+.p27 .ai-hero--hub ~ .ai-sec .p27-h--2 {
+  font: 800 clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem) / 1.1 var(--font-sans);
+  letter-spacing: -0.03em;
+  margin-bottom: var(--s-3);
+}
+@media (max-width: 767px) {
+  .p27 #a-liste .ai-ex {
+    display: none;
+  }
+  .p27 #a-liste a {
+    min-height: 64px;
+  }
+}
+
+/* ───── Finition (22/12/2026) ───── */
+/* Repères du bandeau : l'écart utilisait un jeton absent du socle (« --s-5 »), donc aucun écart : « de lecture »
+   et « mise à jour » se touchaient. Chiffres en brique comme la maquette. */
+.p27 .ai-chiffres {
+  gap: var(--s-2) var(--s-4);
+}
+.p27 .ai-chiffres li {
+  gap: 2px;
+}
+.p27 .ai-chiffres b {
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--color-terracotta-deep);
+}
+/* Lien de l'auteur : zone de toucher agrandie sans décaler la ligne (le remplissage vertical d'un lien en ligne
+   ne déplace rien). */
+.p27 .ai-chiffres a {
+  padding-block: 12px;
+  color: var(--color-fg);
+}
+/* Titre d'article : pas de mot seul en dernière ligne, pas de coupure au milieu d'un mot. */
+.p27 .ai-hero .p27-h--1 {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.p27 .ai-hero:not(.ai-hero--hub) .p27-h--1 {
+  max-width: 20ch;
+  font-size: clamp(2rem, 1.2rem + 3.4vw, 3.75rem);
+  line-height: 1.04;
+}
+/* Corps de l'article : aligné sur le bord gauche du bandeau (la colonne partait du milieu de la page). */
+.p27 .ai-art {
+  max-width: var(--container);
+}
+.p27 .ai-art > * {
+  width: 100%;
+  max-width: 52rem;
+}
+.p27 .ai-corps p,
+.p27 .ai-ia p {
+  max-width: 38rem;
+}
+.p27 .ai-bref {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.p27 .ai-txt .p27-h--2 {
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+}
+.p27 .ai-ia {
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.p27 .ai-ia summary {
+  list-style: none;
+}
+.p27 .ai-ia summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .ai-ia summary::after {
+  content: "";
+  margin-left: auto;
+  width: 10px;
+  height: 10px;
+  border-right: 2.5px solid var(--color-terracotta);
+  border-bottom: 2.5px solid var(--color-terracotta);
+  transform: rotate(45deg);
+}
+.p27 .ai-ia[open] summary::after {
+  transform: rotate(-135deg);
+}
+/* Cartes de questions : le texte prend la place, la flèche reste à droite. */
+.p27 .ai-liste a > .ai-tx,
+.p27 .ai-liste a > span:not(.ai-pt) {
+  flex: 1;
+  min-width: 0;
+}
+/* Survol et focus : même langage que le reste du site, sans mouvement si l'appareil le demande. */
+.p27 .ai-liste a:hover,
+.p27 .ai-plus a:hover {
+  border-color: var(--color-terracotta);
+}
+.p27 .ai-rech input:focus-visible {
+  outline: 3px solid var(--color-terracotta);
+  outline-offset: 3px;
+}
+.p27 .ai-tuiles a:focus-visible,
+.p27 .ai-liste a:focus-visible,
+.p27 .ai-plus a:focus-visible {
+  outline: 3px solid var(--color-terracotta-deep);
+  outline-offset: 3px;
+}
+.p27 .ai-tuiles a.tt-brique:focus-visible,
+.p27 .ai-tuiles a.tt-mocha:focus-visible,
+.p27 .ai-tuiles a.tt-encre:focus-visible {
+  outline-color: var(--color-pep-safran);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .ai-tuiles a,
+  .p27 .ai-liste a,
+  .p27 .ai-plus a {
+    transition:
+      transform 0.18s ease,
+      border-color 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+  .p27 .ai-tuiles a:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px -18px var(--color-ink);
+  }
+  .p27 .ai-liste a > svg,
+  .p27 .ai-plus a > svg,
+  .p27 .ai-tuiles small svg {
+    transition: transform 0.18s ease;
+  }
+  .p27 .ai-liste a:hover > svg,
+  .p27 .ai-plus a:hover > svg,
+  .p27 .ai-tuiles a:hover small svg {
+    transform: translateX(4px);
+  }
+}
+/* Étiquette de thème des cartes : 13 px, sous le plancher de lecture. 14 px. */
+.p27 .ai-liste small {
+  font-size: 0.875rem;
+}

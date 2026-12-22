@@ -24,6 +24,7 @@ interface PoliciesConfig {
   rssMaxAgeDays: number;
   newsAutoPublish: boolean;
   publicationSansRelectureAutorisee?: boolean;
+  publicationAutoBlog?: boolean;
 }
 
 interface Props {
@@ -91,6 +92,7 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
       rssMaxAgeDays: valeurs.rssMaxAgeDays!,
       newsAutoPublish: formData.get("newsAutoPublish") === "on",
       publicationSansRelectureAutorisee: formData.get("publicationSansRelectureAutorisee") === "on",
+      publicationAutoBlog: formData.get("publicationAutoBlog") === "on",
     });
   }
 
@@ -189,6 +191,21 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
 
       <AdminCard>
         <FormulaireAction action={save} messageSucces="Réglages enregistrés.">
+          <div className="admin-field">
+            <label className="admin-label">
+              <input
+                type="checkbox"
+                name="publicationAutoBlog"
+                defaultChecked={cfg.publicationAutoBlog !== false}
+              />{" "}
+              Publication automatique des articles du BLOG (allumée par défaut). Un article du blog
+              qui passe le fond (marque, faits sourcés, interdits, prix) se publie sans relecture
+              humaine, à la cadence habituelle. Décochez pour couper : les articles du blog
+              reviennent alors en relecture. Les réseaux sociaux et les e-mails ne sont pas
+              concernés.
+            </label>
+          </div>
+
           <div className="admin-field">
             <label className="admin-label">
               <input

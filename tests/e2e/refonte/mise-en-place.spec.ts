@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import {
   activerApercu,
   axeSansErreur,
@@ -6,6 +6,7 @@ import {
   pageAllumee,
   robotsAttendu,
   verifierLiensDuMain,
+  exigerForme,
 } from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
@@ -42,34 +43,6 @@ const LARGEURS = [
   { nom: "Galaxy S", width: 360, height: 740 },
 ] as const;
 
-async function sansDebordement(page: Page) {
-  const ecart = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(ecart).toBeLessThanOrEqual(0);
-}
-
-/** Aucun texte visible sous 16 px au téléphone (hors SVG décoratifs). */
-async function texteAuMoins16px(page: Page) {
-  const trop = await page.evaluate(() => {
-    const out: string[] = [];
-    const racine = document.querySelector(".p27");
-    if (!racine) return ["racine .p27 absente"];
-    const walker = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      const t = n.textContent?.trim();
-      const el = n.parentElement;
-      if (!t || !el || el.closest("svg,script,style,[aria-hidden='true']")) continue;
-      const r = el.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) continue;
-      const px = parseFloat(getComputedStyle(el).fontSize);
-      if (px < 16) out.push(`${Math.round(px)} px : ${t.slice(0, 40)}`);
-    }
-    return out;
-  });
-  expect(trop).toEqual([]);
-}
-
 test.describe("aperçu allumé", () => {
   test.beforeEach(async ({ page }) => {
     await activerApercu(page);
@@ -102,8 +75,7 @@ test.describe("aperçu allumé", () => {
       }) => {
         await page.setViewportSize({ width: l.width, height: l.height });
         await page.goto(p.chemin);
-        await sansDebordement(page);
-        if (l.width <= 768) await texteAuMoins16px(page);
+        await exigerForme(page);
         // aucune image déformée : les images rendues gardent leur rapport naturel
         const deformees = await page.evaluate(() =>
           [...document.querySelectorAll(".p27 img")]
@@ -126,12 +98,12 @@ test.describe("aperçu allumé", () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/fr/implementation/par-fonction/service-client");
-    const questions = page.locator(".mp-faq details[name]");
-    await questions.nth(0).locator("summary").focus();
-    await page.keyboard.press("Enter");
+    const questions = page.locator(".p27-faq details[name]");
+    // La première réponse est ouverte dès le chargement (réponse directe visible) : on ouvre la deuxième au clavier.
     await expect(questions.nth(0)).toHaveAttribute("open", "");
     await questions.nth(1).locator("summary").focus();
     await page.keyboard.press("Enter");
+    await expect(questions.nth(1)).toHaveAttribute("open", "");
     await expect(questions.nth(0)).not.toHaveAttribute("open", "");
   });
 });
@@ -152,7 +124,12 @@ test(
       if (pageAllumee(cle)) {
         expect(html).toContain('data-refonte="2027"');
         expect(html).toContain(`data-page="${cle}"`);
-        expect(html).toContain("/refonte/pages/mise-en-place.css");
+        // Les fonctions ont leur feuille (famille « Implémentation, sous-pages ») ; le hub garde la sienne.
+        expect(html).toContain(
+          cle === "mise-en-place"
+            ? "/refonte/pages/mise-en-place.css"
+            : "/refonte/pages/implementation-fonction.css",
+        );
         await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
           "content",
           robotsAttendu(cle),

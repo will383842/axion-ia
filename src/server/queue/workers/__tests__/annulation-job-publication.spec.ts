@@ -101,7 +101,14 @@ vi.mock("@/server/content-gen/plan-365/plan-365-io", async (importOriginal) => (
   ...(await importOriginal<Record<string, unknown>>()),
   planAllumePourPublicationIo: planAllumeMock,
 }));
-vi.mock("@/server/actions/content-gen/_settings", () => ({ readContentGenConfig: readConfigMock }));
+vi.mock("@/server/actions/content-gen/_settings", () => ({
+  readContentGenConfig: readConfigMock,
+  // Variante stricte (C44 lot 2) : même source ; « ligne absente » = défaut rendu tel quel.
+  readContentGenConfigStricte: async (k: string, def: unknown) => {
+    const v = await readConfigMock(k, def);
+    return { lecture: "ok", valeur: v, ligneAbsente: v === def };
+  },
+}));
 // Coupe-circuit lu en fail-safe par le worker (#4085) : ici, éteint.
 vi.mock("@/server/content-gen/config-store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/server/content-gen/config-store")>()),
@@ -151,8 +158,16 @@ const JOB = {
 const POLITIQUE_LIBRE = {
   publicationSansRelectureAutorisee: true,
   factoryAutoPublishAllBlogTypes: true,
+  // C44 lot 2 (R7) : interrupteur du blog coupé, ces tests figent la relecture d’avant.
+  publicationAutoBlog: false,
 };
-const publiable = { verdict: "publiable", motifs: [], criteres: [{ id: "B01", statut: "ok" }] };
+const publiable = {
+  verdict: "publiable",
+  note: 100,
+  seuilsFiges: { seuilBloque: 70, seuilPublication: 85 },
+  motifs: [],
+  criteres: [{ id: "B01", statut: "ok" }],
+};
 const ANNULATION = new Date("2026-12-02T08:00:00.000Z");
 
 function revue(opts: {

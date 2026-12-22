@@ -10,6 +10,7 @@ import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
 import { buildProductMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -18,6 +19,11 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("demande-devis", locale)) {
+    const { metaConfirmationDevis2027 } = await import("../_v2027/meta-2027");
+    return avecApercu("demande-devis", await metaConfirmationDevis2027());
+  }
   const isFr = locale === "fr";
   const base = await buildProductMetadata({
     locale,
@@ -40,6 +46,11 @@ export default async function ConfirmationPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("demande-devis", locale)) {
+    const { CorpsConfirmationDevis2027 } = await import("../_v2027/Corps");
+    return <CorpsConfirmationDevis2027 />;
+  }
   const isFr = locale === "fr";
 
   return (

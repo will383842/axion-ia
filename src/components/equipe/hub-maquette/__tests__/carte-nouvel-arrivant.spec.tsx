@@ -34,8 +34,8 @@ describe("CarteHub : nouvel arrivant", () => {
 
   it("la mention est dans la mini-fiche, la liste texte et la légende", () => {
     const { container } = render(<CarteHub fiches={AVEC} jsonLd={false} miniFiches />);
-    expect(container.querySelector("#mf-alice .nv-txt")?.textContent).toBe(MENTION);
-    expect(container.querySelector("#mf-bruno .nv-txt")).toBeNull();
+    expect(container.querySelector("#carte-mf-alice .nv-txt")?.textContent).toBe(MENTION);
+    expect(container.querySelector("#carte-mf-bruno .nv-txt")).toBeNull();
     expect(container.querySelector(".liste .nv-l")?.textContent).toBe(MENTION);
     expect(container.querySelectorAll(".liste .nv-l")).toHaveLength(1);
     expect(container.querySelector(".leg li.nv-leg")?.textContent).toContain(MENTION);

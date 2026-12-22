@@ -15,6 +15,7 @@ import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027"
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { DATE_MISE_A_JOUR_JOURNEE_IA } from "@/content/journee-ia-commun";
 import { lireEquipeAccueil } from "@/lib/equipe/carte-source";
+import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 import { CHEMIN_APPEL, classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import { DerniersArticlesBlog } from "@/components/home/DerniersArticlesBlog";
 import { BLOG_ACCUEIL, FAQ, resoudre } from "./contenu-2027";
@@ -46,6 +47,65 @@ function avecLiens(r: string): ReactNode[] {
   });
 }
 
+/** Les quatre gains du premier écran : mots de dirigeant, aucun chiffre. `baisse` retourne la flèche vers le bas. */
+const GAINS_HERO: ReadonlyArray<{ titre: string; texte: string; baisse?: boolean }> = [
+  { titre: "Rentabilité", texte: "Moins de ressaisies, moins d’oublis." },
+  { titre: "Productivité", texte: "Des heures rendues chaque semaine." },
+  { titre: "Charges", texte: "Moins d’heures payées à recopier.", baisse: true },
+  { titre: "Chiffre d’affaires", texte: "Des demandes qui ne restent plus sans réponse." },
+];
+
+/**
+ * Les six prestations de la grille bento (mêmes liens et mêmes noms que l'ItemList). `cle` = fichier de l'image.
+ * Chaque carte se lit seule : son gain, son lien. `devis` = la ligne de prix d'une offre chiffrée sur devis.
+ * L'audit IA approfondi est une offre à part : ni montant, ni durée, ni délai ; la Journée IA n'est pas cet audit.
+ */
+const CARTES_OFFRE: ReadonlyArray<{
+  cle: string;
+  href: string;
+  titre: string;
+  texte: string;
+  devis?: string;
+}> = [
+  {
+    cle: "journee-ia",
+    href: "/fr/journee-ia",
+    titre: "La Journée IA",
+    texte: "Audit le matin, formation l’après-midi.",
+  },
+  {
+    cle: "audit",
+    href: "/fr/audit",
+    titre: "Audit IA approfondi",
+    texte: "Savoir où votre entreprise gagne de la marge et du temps.",
+    devis: "Sur devis, après un échange",
+  },
+  {
+    cle: "formations",
+    href: "/fr/formations",
+    titre: "Formations IA pour vos équipes",
+    texte: "Plus d’activité avec la même équipe, formée à bien utiliser l’IA.",
+  },
+  {
+    cle: "mise-en-place",
+    href: "/fr/implementation",
+    titre: "Mise en place de l’IA",
+    texte: "Vos tâches répétitives automatisées, l’IA branchée sur vos outils.",
+  },
+  {
+    cle: "coaching-ia",
+    href: "/fr/un-a-un",
+    titre: "Coaching IA",
+    texte: "Un expert, en tête-à-tête, sur vos vraies tâches.",
+  },
+  {
+    cle: "sites-web-ia",
+    href: "/fr/sites-web-augmentes",
+    titre: "Sites web IA",
+    texte: "Votre site répond à vos clients, même le soir.",
+  },
+];
+
 const HERO_TELEPHONE = "/refonte/pages/accueil/visuels/dir-a/hero-m.svg";
 const HERO_ORDINATEUR = "/refonte/pages/accueil/visuels/dir-a/hero-d.svg";
 
@@ -55,55 +115,50 @@ export async function CorpsAccueil2027() {
   preload(HERO_ORDINATEUR, { as: "image", fetchPriority: "high", media: "(min-width:768px)" });
   // Équipe publiée, même lecture que l'ancienne page (base absente ou stub : liste vide).
   const fiches = await lireEquipeAccueil();
+  const miniFiches = await lireMiniFichesCarte();
   // Une seule carte : `CarteFranceUnique`. Aucune fiche publiée (base absente ou vide) : pas de carte.
   const carte =
-    fiches.length > 0 ? <CarteFranceUnique usage="collaborateurs" fiches={fiches} /> : null;
+    fiches.length > 0 ? (
+      <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
+    ) : null;
   return (
     <CadrePage2027 cle="accueil">
       <FeuillePage2027 cle="accueil" />
       <SpriteAccueil />
-      <section className="hero" aria-labelledby="hero-heading">
-        <div className="in hero-g">
-          <div className="hero-tx">
+      {/* 1. Premier écran : le gain en gros, la maison en coupe, un bouton. L'étiquette de prix chevauche le visuel. */}
+      <section className="hx" aria-labelledby="hero-heading">
+        <div className="in hx-g">
+          <div className="hx-tx">
             <p className="chip">
-              Entreprises <i>·</i> associations <i>·</i> collectivités <i>·</i> administrations
+              Entreprises&nbsp;<i>·</i> associations&nbsp;<i>·</i> collectivités&nbsp;<i>·</i>{" "}
+              administrations
             </p>
-            <h1 className="h1" id="hero-heading">
-              <span>
-                <span className="gp">Mettez l’IA</span> <span className="gp">au travail</span>{" "}
+            <h1 className="h1 hx-h1" id="hero-heading">
+              <span className="hx-gain">
                 <span className="gp">
-                  chez{" "}
-                  <span className="soul">
-                    <em className="acc">vous</em>
-                    <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
-                      <path
-                        d="M3 9C30 3 60 12 100 6S170 4 197 8"
-                        fill="none"
-                        stroke="var(--color-pep-braise)"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        vectorEffect="non-scaling-stroke"
-                      />
-                    </svg>
+                  Plus de{" "}
+                  <span className="nw">
+                    <span className="soul">
+                      <em className="acc">rentabilité</em>
+                      <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+                        <path
+                          d="M3 9C30 3 60 12 100 6S170 4 197 8"
+                          fill="none"
+                          stroke="var(--color-pep-braise)"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                          vectorEffect="non-scaling-stroke"
+                        />
+                      </svg>
+                    </span>
+                    ,
                   </span>
-                  .
-                </span>
-              </span>
+                </span>{" "}
+                <span className="gp">moins de charges.</span>
+              </span>{" "}
+              <span className="hx-moyen">Mettez l’IA au travail chez vous.</span>
             </h1>
-            <Link className="pill-j" href="/fr/journee-ia" prefetch={false}>
-              <span>
-                <b>Pour commencer{"\u202f"}:</b> la&nbsp;Journée&nbsp;IA. Audit le matin, formation
-                l’après-midi.
-              </span>
-              <svg aria-hidden="true" focusable="false">
-                <use href="#i-arrow" />
-              </svg>
-            </Link>
-            <p className="ensuite">
-              <b>Ensuite, seul ou avec nous{"\u202f"}:</b> mise en place, formations, coaching,
-              sites web.
-            </p>
-            <div className="hero-act">
+            <div className="hx-act">
               <Link
                 className={`btn-p ${classeEvenementAppel("accueil-hero")}`}
                 href={CHEMIN_APPEL_FR}
@@ -119,7 +174,8 @@ export async function CorpsAccueil2027() {
               </p>
             </div>
           </div>
-          <div className="hero-vis">
+          <div className="hx-vis">
+            <i className="hx-aplat" aria-hidden="true"></i>
             <picture>
               <source media="(max-width:767px)" srcSet={HERO_TELEPHONE} width="390" height="400" />
               <img
@@ -131,160 +187,74 @@ export async function CorpsAccueil2027() {
                 decoding="sync"
               />
             </picture>
+            <Link className="hx-prix" href="/fr/journee-ia" prefetch={false}>
+              <span className="hx-prix-s">Pour commencer</span>
+              <b>La Journée IA</b>
+              <span className="hx-prix-n">{PRIX}</span>
+              <svg aria-hidden="true" focusable="false">
+                <use href="#i-arrow" />
+              </svg>
+            </Link>
           </div>
         </div>
+        <ul className="in hx-gains" role="list" aria-label="Ce que vous y gagnez">
+          {GAINS_HERO.map((g, k) => (
+            <li
+              key={g.titre}
+              className={g.baisse ? "hg hg-bas" : "hg"}
+              style={{ "--k": k } as CSSProperties}
+            >
+              <svg className="hg-f" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <circle cx="24" cy="24" r="24" />
+                <path d="M15 33L33 15M19 15h14v14" />
+              </svg>
+              <b>{g.titre}</b>
+              <span>{g.texte}</span>
+            </li>
+          ))}
+        </ul>
       </section>
+      {/* 2. Les six prestations en grille bento : la Journée IA en grande tuile, les autres de tailles inégales. */}
       <section className="band faisons" id="offre" aria-labelledby="t-offre">
         <div className="in">
           <h2 className="h2 petit" id="t-offre">
             Ce que nous faisons <em className="acc">pour vous</em>
           </h2>
-          <ul className="rang" role="list" aria-label="Nos 6 prestations, faites défiler de côté">
-            <li className="pc ved" style={{ "--k": 0 } as CSSProperties}>
-              <span className="pc-tag">Pour commencer</span>
-              <img
-                className="pc-img"
-                src="/refonte/pages/accueil/visuels/dir-a/carte-journee-ia.svg"
-                alt=""
-                width="480"
-                height="320"
-                loading="eager"
-                decoding="async"
-              />
-              <div className="pc-b">
-                <h3 className="pc-t">
-                  <Link href="/fr/journee-ia" prefetch={false}>
-                    La Journée IA
-                  </Link>
-                </h3>
-                <p>Audit le matin, formation l’après-midi.</p>
-                <span className="pc-va" aria-hidden="true">
-                  <svg aria-hidden="true" focusable="false">
-                    <use href="#i-arrow" />
-                  </svg>
-                </span>
-              </div>
-            </li>
-            <li className="pc" style={{ "--k": 1 } as CSSProperties}>
-              <img
-                className="pc-img"
-                src="/refonte/pages/accueil/visuels/dir-a/carte-audit.svg"
-                alt=""
-                width="480"
-                height="320"
-                loading="eager"
-                decoding="async"
-              />
-              <div className="pc-b">
-                <h3 className="pc-t">
-                  <Link href="/fr/audit" prefetch={false}>
-                    Audit IA
-                  </Link>
-                </h3>
-                <p>Des résultats chiffrés&nbsp;: heures, euros, priorités.</p>
-                <span className="pc-va" aria-hidden="true">
-                  <svg aria-hidden="true" focusable="false">
-                    <use href="#i-arrow" />
-                  </svg>
-                </span>
-              </div>
-            </li>
-            <li className="pc" style={{ "--k": 2 } as CSSProperties}>
-              <img
-                className="pc-img"
-                src="/refonte/pages/accueil/visuels/dir-a/carte-formations.svg"
-                alt=""
-                width="480"
-                height="320"
-                loading="lazy"
-                decoding="async"
-              />
-              <div className="pc-b">
-                <h3 className="pc-t">
-                  <Link href="/fr/formations" prefetch={false}>
-                    Formations IA pour vos équipes
-                  </Link>
-                </h3>
-                <p>Vos équipes formées, y compris sur l’AI&nbsp;Act.</p>
-                <span className="pc-va" aria-hidden="true">
-                  <svg aria-hidden="true" focusable="false">
-                    <use href="#i-arrow" />
-                  </svg>
-                </span>
-              </div>
-            </li>
-            <li className="pc" style={{ "--k": 3 } as CSSProperties}>
-              <img
-                className="pc-img"
-                src="/refonte/pages/accueil/visuels/dir-a/carte-mise-en-place.svg"
-                alt=""
-                width="480"
-                height="320"
-                loading="lazy"
-                decoding="async"
-              />
-              <div className="pc-b">
-                <h3 className="pc-t">
-                  <Link href="/fr/implementation" prefetch={false}>
-                    Mise en place de l’IA
-                  </Link>
-                </h3>
-                <p>L’IA branchée sur vos outils, au service de vos clients.</p>
-                <span className="pc-va" aria-hidden="true">
-                  <svg aria-hidden="true" focusable="false">
-                    <use href="#i-arrow" />
-                  </svg>
-                </span>
-              </div>
-            </li>
-            <li className="pc" style={{ "--k": 4 } as CSSProperties}>
-              <img
-                className="pc-img"
-                src="/refonte/pages/accueil/visuels/dir-a/carte-coaching-ia.svg"
-                alt=""
-                width="480"
-                height="320"
-                loading="lazy"
-                decoding="async"
-              />
-              <div className="pc-b">
-                <h3 className="pc-t">
-                  <Link href="/fr/un-a-un" prefetch={false}>
-                    Coaching IA
-                  </Link>
-                </h3>
-                <p>Un expert, en tête-à-tête, sur vos vraies tâches.</p>
-                <span className="pc-va" aria-hidden="true">
-                  <svg aria-hidden="true" focusable="false">
-                    <use href="#i-arrow" />
-                  </svg>
-                </span>
-              </div>
-            </li>
-            <li className="pc" style={{ "--k": 5 } as CSSProperties}>
-              <img
-                className="pc-img"
-                src="/refonte/pages/accueil/visuels/dir-a/carte-sites-web-ia.svg"
-                alt=""
-                width="480"
-                height="320"
-                loading="lazy"
-                decoding="async"
-              />
-              <div className="pc-b">
-                <h3 className="pc-t">
-                  <Link href="/fr/sites-web-augmentes" prefetch={false}>
-                    Sites web IA
-                  </Link>
-                </h3>
-                <p>Votre site répond à vos clients, même le soir.</p>
-                <span className="pc-va" aria-hidden="true">
-                  <svg aria-hidden="true" focusable="false">
-                    <use href="#i-arrow" />
-                  </svg>
-                </span>
-              </div>
-            </li>
+          <p className="f-seul">Chaque offre se prend seule, ou avec les autres.</p>
+          <ul className="bento" role="list" aria-label="Nos 6 prestations">
+            {CARTES_OFFRE.map((c, k) => (
+              <li
+                key={c.href}
+                className={k === 0 ? "pc ved" : `pc pc-${c.cle}`}
+                style={{ "--k": k } as CSSProperties}
+              >
+                {k === 0 ? <span className="pc-tag">Pour commencer</span> : null}
+                <img
+                  className="pc-img"
+                  src={`/refonte/pages/accueil/visuels/dir-a/carte-${c.cle}.svg`}
+                  alt=""
+                  width="480"
+                  height="320"
+                  loading={k < 2 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+                <div className="pc-b">
+                  <h3 className="pc-t">
+                    <Link href={c.href} prefetch={false}>
+                      {c.titre}
+                    </Link>
+                  </h3>
+                  <p>{c.texte}</p>
+                  {k === 0 ? <p className="pc-prix">{PRIX}</p> : null}
+                  {c.devis ? <p className="pc-devis">{c.devis}</p> : null}
+                  <span className="pc-va" aria-hidden="true">
+                    <svg aria-hidden="true" focusable="false">
+                      <use href="#i-arrow" />
+                    </svg>
+                  </span>
+                </div>
+              </li>
+            ))}
           </ul>
         </div>
       </section>
@@ -392,7 +362,7 @@ export async function CorpsAccueil2027() {
                 Sinon, la journée est remboursée{" "}
                 <span className="nw">
                   <b>intégralement</b>.
-                  <Link className="ast" href="/fr/journee-ia#prix" prefetch={false}>
+                  <Link className="ast" href="/fr/journee-ia#conditions" prefetch={false}>
                     *<span className="sr"> : conditions de remboursement</span>
                   </Link>
                 </span>

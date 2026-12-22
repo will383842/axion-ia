@@ -39,6 +39,7 @@ import {
   lireVirementsAFaire,
   PREFIXE_MOTIF_SOLDE_NEGATIF,
 } from "@/features/apporteurs-reseau/facturation";
+import { anneesDas2Proposees } from "@/features/apporteurs-reseau/annees-das2";
 import { dateFr, etatEcheances, jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import {
   euros,
@@ -293,7 +294,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
             </Link>
             {/* L'export DAS2 exige le droit « facturer » : sans lui, la route répond 403. */}
             {peutPayer
-              ? [annee - 1, annee].map((a) => (
+              ? anneesDas2Proposees(annee).map((a) => (
                   <a key={a} href={`${base}/export?annee=${a}`} className="admin-button-secondary">
                     Versements {a} (DAS2)
                   </a>

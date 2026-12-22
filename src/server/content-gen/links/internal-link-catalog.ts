@@ -77,6 +77,16 @@ const STATIC_CATALOG: readonly InternalLinkEntry[] = [
     keywords: ["contact", "devis", "rendez-vous", "prise de contact"],
   },
   {
+    topic: "diagnostic IA gratuit",
+    url: "/diagnostic",
+    keywords: ["diagnostic gratuit", "diagnostic de maturité IA", "diagnostic de votre entreprise"],
+  },
+  {
+    topic: "tarifs Axion-IA",
+    url: "/tarifs",
+    keywords: ["nos tarifs", "grille tarifaire", "tarifs des interventions"],
+  },
+  {
     topic: "demande de devis IA",
     url: "/demande-devis",
     keywords: ["tarif", "prix", "coût", "budget IA", "tarification", "devis"],

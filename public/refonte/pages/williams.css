@@ -1,0 +1,83 @@
+/*
+ * Fiche du fondateur v2027 (/fr/equipe/williams) : jetons de la palette du fondateur (charte § 5.5).
+ *
+ * Pourquoi : les composants de la fiche (`.fv4`) lisent `--hA`, `--p-vif`, `--s`… posés seulement sous `[data-fiche]`
+ * (palettes « elle » / « lui »). Sur cette page le rendu direct n'a pas cette racine : les jetons étaient vides, le
+ * héros sans fond (phrase d'accroche en sable sur ivoire, 1,2:1) et des titres sans couleur. On les pose ici, sous le
+ * cadre de la page, avec la palette du fondateur (terracotta, doré, nuit), sans toucher aux feuilles du socle.
+ * Aucun hex, aucun rgba : jetons de globals.css.
+ */
+.p27[data-page="equipe-williams"] .fv4 {
+  --p-fond: var(--color-bg);
+  --p-vif: var(--color-pep-fondateur-terracotta);
+  --p-solaire: var(--color-pep-fondateur-or);
+  --p-tendre: var(--color-terracotta-soft);
+  --p-nuit: var(--color-pep-fondateur-nuit);
+  --p-encre: var(--color-fg);
+  --halo-a: color-mix(in srgb, var(--color-pep-fondateur-terracotta) 70%, transparent);
+  --halo-b: color-mix(in srgb, var(--color-pep-fondateur-or) 35%, transparent);
+  --halo-c: color-mix(in srgb, var(--color-pep-fondateur-terracotta) 55%, transparent);
+  --halo-t: color-mix(in srgb, var(--color-pep-fondateur-or) 25%, transparent);
+  --hA: color-mix(in srgb, var(--color-pep-fondateur-terracotta) 75%, transparent);
+  --hB: color-mix(in srgb, var(--color-pep-fondateur-or) 30%, transparent);
+  --hC: color-mix(in srgb, var(--color-pep-fondateur-terracotta-fonce) 80%, transparent);
+}
+
+/* Héros sombre : l'accroche en ivoire sur mocha (≥ 12:1), jamais la couleur du jeton `--sable` hors de ce fond. */
+.p27[data-page="equipe-williams"] .fv4 .hero .acc {
+  color: var(--color-mocha-fg);
+}
+
+/* Bouton secondaire du héros (variante « outline » : texte ivoire posé sur un fond clair translucide, ≈ 2:1) :
+   pilule ivoire pleine, texte encre. */
+.p27[data-page="equipe-williams"] .fv4 .hero .actions [data-cta$="-hero-contact"] {
+  background: var(--color-paper);
+  color: var(--color-fg);
+  border-color: var(--color-paper);
+}
+
+/* Téléphone : la barre fixe du bas portait deux boutons (≈ 110 px) et couvrait le premier paragraphe. Un seul bouton
+   compact (le rendez-vous) ; « Écrire » reste dans le menu, la barre de contact et la section de fin de page. */
+@media (max-width: 599px) {
+  .p27[data-page="equipe-williams"] .fv4 .hero .actions [data-cta$="-hero-contact"] {
+    display: none;
+  }
+  .p27[data-page="equipe-williams"] .fv4 .hero .actions {
+    padding-block: 6px calc(6px + env(safe-area-inset-bottom));
+  }
+  .p27[data-page="equipe-williams"] .fv4 .hero .actions .btn {
+    min-height: 44px;
+  }
+  .p27[data-page="equipe-williams"] .fv4 {
+    padding-bottom: calc(60px + env(safe-area-inset-bottom));
+  }
+}
+
+/*
+ * Sections en classes Tailwind posées DANS `.fv4` (parcours, « Pour qui », villes) : la remise à zéro de la fiche
+ * (`:where(.fv4 h2)`, `:where(.fv4 p)`…) n'est pas en couche, donc elle l'emporte sur les utilitaires (en couche) : titre
+ * à 62 px en Fraunces 800 interligne 1, marges d'espacement perdues (« Et tous les autres secteurs » collé aux
+ * pastilles). On rend aux utilitaires ce que la remise leur a pris, sous le cadre de cette page seulement.
+ */
+.p27[data-page="equipe-williams"] .fv4 h2.font-serif {
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.p27[data-page="equipe-williams"] .fv4 [class~="mt-2"] {
+  margin-top: calc(var(--spacing) * 2);
+}
+.p27[data-page="equipe-williams"] .fv4 [class~="mt-3"] {
+  margin-top: calc(var(--spacing) * 3);
+}
+.p27[data-page="equipe-williams"] .fv4 [class~="mt-4"] {
+  margin-top: calc(var(--spacing) * 4);
+}
+.p27[data-page="equipe-williams"] .fv4 [class~="mt-6"] {
+  margin-top: calc(var(--spacing) * 6);
+}
+.p27[data-page="equipe-williams"] .fv4 [class~="mt-8"] {
+  margin-top: calc(var(--spacing) * 8);
+}

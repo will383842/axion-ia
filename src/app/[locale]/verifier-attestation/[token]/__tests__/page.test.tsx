@@ -40,6 +40,8 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
+vi.mock("@/lib/refonte/choix", () => ({ pageNouvelle: async () => false }));
+
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import VerifierAttestationPage from "../page";

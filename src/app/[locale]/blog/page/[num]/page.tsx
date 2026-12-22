@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { BlogListingView, buildBlogListingMetadata } from "../../_views/BlogListingView";
 
 // Pagination du hub /blog par CHEMIN — `/blog/page/2`, `/blog/page/3`, …
@@ -74,6 +75,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, num } = await params;
   const page = parseCanonicalPageNum(num);
   if (page === null || page === "one") return {};
+  if (await pageNouvelle("blog", locale)) {
+    const { blogPagePath } = await import("@/components/blog/BlogPagination");
+    const { metaHubBlog2027 } = await import("../../_v2027/meta-2027");
+    return avecApercu("blog", await metaHubBlog2027(page, blogPagePath(page)));
+  }
   return buildBlogListingMetadata(locale, page);
 }
 
@@ -82,6 +88,10 @@ export default async function BlogListingPaged({ params }: Props) {
   const page = parseCanonicalPageNum(num);
   if (page === "one") permanentRedirect(`/${locale}/blog`);
   if (page === null) notFound();
+  if (await pageNouvelle("blog", locale)) {
+    const { CorpsBlogPage2027 } = await import("../../_v2027/CorpsPage");
+    return <CorpsBlogPage2027 page={page} />;
+  }
   // Hors bornes (page > totalPages) → notFound() DANS la vue (elle seule
   // connaît le compte d'articles DB du moment).
   return <BlogListingView locale={locale} currentPageRequested={page} />;

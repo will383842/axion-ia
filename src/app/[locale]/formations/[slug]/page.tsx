@@ -34,7 +34,7 @@ import { getPublicFormationBySlug } from "@/server/qualiopi/formations/formation
 import { LEGAL_MENTIONS } from "@/server/qualiopi/legal/legal-mentions";
 import { getQualiopiConfig } from "@/server/qualiopi/config/site-settings";
 import { getReferentHandicapPublic } from "@/server/qualiopi/config/referent-handicap-public";
-import { isRegimeTva, mentionTva, REGIME_TVA_DEFAUT } from "@/server/qualiopi/legal/tva";
+import { mentionTva, regimeTvaDepuisConfig } from "@/server/qualiopi/legal/tva";
 import { resolveOffrePriceLabel } from "@/server/qualiopi/offres/pricing-resolver";
 import { FORMATIONS_V2, getFormationV2 } from "@/content/formations/catalog-v2";
 import { DELAI_ACCES_VALEUR } from "@/content/formations/delai-acces";
@@ -254,9 +254,7 @@ export default async function FormationSlugPage({ params }: { params: Promise<Pa
   // `mentionTva` rend `null` pour le régime assujetti : aucune mention à porter,
   // ce qui est correct — un prix HT assujetti n'appelle pas de mention spéciale.
   const regimeTvaConfig = await getQualiopiConfig("regime_tva");
-  const mentionTvaPublique = mentionTva(
-    isRegimeTva(regimeTvaConfig) ? regimeTvaConfig : REGIME_TVA_DEFAUT,
-  );
+  const mentionTvaPublique = mentionTva(regimeTvaDepuisConfig(regimeTvaConfig));
 
   // Modalités : fusion modalite Formation + modalites[] OffreSite.
   const modalitesOffreSite: string[] = Array.isArray(f.offreSite.modalites)

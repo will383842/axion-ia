@@ -27,6 +27,7 @@ import { situationsActives } from "../../prompt-augmentation";
 import { REALISATIONS } from "../../../realisations-concretes/donnees.generated";
 import { serialiserSituations } from "../../../realisations-concretes/selection";
 import type { Besoin, ContenuARelire } from "../orchestrateur";
+import { pointCleDepuis } from "../contrat-porte";
 import { hrefInterdit, type RoleChaine } from "../roles/commun";
 import { PREFIXE_REFERENCE_PLAN365, type ContextePlan365 } from "../roles/strateg-brief";
 import {
@@ -34,6 +35,7 @@ import {
   extraireUniteEntiere,
   type SourceMetaTitre,
 } from "../../shared/titre-unique";
+import { GABARITS, type Gabarit } from "../roles/structure-hn";
 import { slugSeo } from "./slug-seo";
 
 /** Marqueur du fact-check Claude en aval : la chaîne ne le pose JAMAIS (conception § 3.5). */
@@ -73,20 +75,27 @@ export function liensInternesDuPlan(sujet: SujetPlan365): string[] {
   return sortie;
 }
 
+/** Gabarit du type du titre (`modele`), seulement s'il figure dans le catalogue des gabarits. */
+export function gabaritDuSujet(sujet: SujetPlan365): Gabarit | null {
+  return (GABARITS as ReadonlyArray<string>).includes(sujet.modele)
+    ? (sujet.modele as Gabarit)
+    : null;
+}
+
 export function contextePlanDepuisSujet(sujet: SujetPlan365): ContextePlan365 {
   const ids = sujet.realisationIds ?? [];
-  const situations =
-    situationsActives() && ids.length > 0
-      ? serialiserSituations(REALISATIONS.filter((r) => ids.includes(r.id)))
-      : "";
+  const fiches =
+    situationsActives() && ids.length > 0 ? REALISATIONS.filter((r) => ids.includes(r.id)) : [];
+  const situations = serialiserSituations(fiches);
   return {
     angle: sujet.angle?.trim() ? sujet.angle.trim() : null,
     longueurCible: typeof sujet.longueurCible === "number" ? sujet.longueurCible : null,
+    ...(gabaritDuSujet(sujet) ? { gabaritImpose: gabaritDuSujet(sujet)! } : {}),
     liensInternes: liensInternesDuPlan(sujet),
     sourcesOfficielles: [...(sujet.sourcesOfficielles ?? [])],
     ...(sujet.motCle?.trim() ? { motCle: sujet.motCle.trim() } : {}),
     ...(sujet.metaTitre?.trim() ? { metaTitreImpose: sujet.metaTitre.trim() } : {}),
-    ...(situations ? { situations } : {}),
+    ...(situations ? { situations, situationsIds: fiches.map((r) => r.id) } : {}),
   };
 }
 
@@ -128,6 +137,11 @@ export interface SortieChaine {
   readonly reecritures: number;
   readonly note: number;
   readonly versionPorte: string;
+  /**
+   * C44 : posé (à `true`) quand un défaut de FOND n'a pas pu être réécrit : relecture humaine
+   * obligatoire, jamais de publication automatique. Marqueur à lire par la publication (lot 2).
+   */
+  readonly relectureObligatoire?: true;
   /** Nombres et codes seulement, jamais de texte de contenu. */
   readonly journal: ReadonlyArray<string>;
 }
@@ -243,10 +257,11 @@ export function sortieDepuisContenu(
     vus.add(f.url);
     sources.push({ url: f.url, title: echapperHtml(f.editeur ?? hoteDe(f.url)) });
   }
-  const bodyHtml = appendSourcesSection(sansInterdits.html, sources);
+  const bodyHtml = appendSourcesSection(sansInterdits.html, sources, null, { toutesLues: true });
   const bodyText = texteBrut(bodyHtml);
   const wordCount = bodyText.split(/\s+/).filter(Boolean).length;
 
+  const pointCle = pointCleDepuis(contenu.article.directAnswer);
   const faq = contenu.article.faq.map((f) => ({ question: f.question, answer: f.answer }));
   const internalLinkCount = (bodyHtml.match(/<a\b[^>]*href="\/[^"]*"/gi) ?? []).length;
   const citationCount = (bodyHtml.match(/<a\b[^>]*href="https?:\/\//gi) ?? []).length;
@@ -259,7 +274,7 @@ export function sortieDepuisContenu(
     auxBodyText: buildAuxBodyText({
       directAnswer: contenu.article.directAnswer,
       faq: faq.map((f) => ({ q: f.question, a: f.answer })),
-      keyTakeaway: undefined,
+      keyTakeaway: pointCle,
     }),
     directAnswer: contenu.article.directAnswer,
     faqCount: faq.length,
@@ -278,6 +293,8 @@ export function sortieDepuisContenu(
     metaDescription: contenu.metaDescription,
     slug,
     directAnswer: contenu.article.directAnswer,
+    // B11 exige un point clé de 5 mots ; il est tiré de la réponse directe (aucun mot ajouté).
+    ...(pointCle !== undefined ? { keyTakeaway: pointCle } : {}),
     bodyHtml,
     bodyText,
     faq,
@@ -302,6 +319,7 @@ export function sortieDepuisContenu(
       reecritures: contenu.reecrituresFaites,
       note: contenu.note,
       versionPorte: contenu.versionPorte,
+      ...(contenu.relectureObligatoire ? { relectureObligatoire: true as const } : {}),
       journal,
     },
   };

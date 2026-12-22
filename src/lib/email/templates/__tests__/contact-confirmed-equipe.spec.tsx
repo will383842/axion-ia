@@ -4,7 +4,7 @@
 import { render } from "@react-email/render";
 import { describe, expect, it } from "vitest";
 
-import { EMAIL_LEGAL } from "@/lib/email/legal-footer";
+import { EMAIL_LEGAL, EMAIL_SIGNATURE } from "@/lib/email/legal-footer";
 
 import { avecDonneesRendu } from "../_layout";
 import { ContactConfirmedEmail, contactConfirmedSubject } from "../contact-confirmed";
@@ -110,5 +110,27 @@ describe("accusé client : aucun mot interdit (audit constat 1)", () => {
       const { text } = await rendre({ ...BASE, equipe: { ...EQUIPE, accord } });
       expect(text).not.toMatch(/réseau|mise en relation/i);
     }
+  });
+});
+
+describe("correctifs B (recette apporteurs du 2026-12-21)", () => {
+  it("« Bonjour … » vient AVANT la référence, avec ou sans `equipe`", async () => {
+    for (const payload of [BASE, { ...BASE, equipe: EQUIPE }]) {
+      const { text } = await rendre(payload);
+      const bonjour = text.indexOf("Bonjour Monsieur Martin,");
+      const reference = text.indexOf("Référence : ");
+      expect(bonjour).toBeGreaterThanOrEqual(0);
+      expect(bonjour).toBeLessThan(reference);
+      expect(text.match(/Bonjour Monsieur Martin,/g)).toHaveLength(1);
+    }
+  });
+
+  it("signature et pied écrivent « Axion-IA.com » ; la raison sociale de la mention légale reste", async () => {
+    const { text } = await rendre({ ...BASE, equipe: EQUIPE });
+    expect(EMAIL_SIGNATURE.roleFr).toBe("Fondateur & CEO · Axion-IA.com");
+    expect(EMAIL_SIGNATURE.roleEn).toBe("Founder & CEO · Axion-IA.com");
+    expect(text).not.toMatch(/Axion-IA(?!\.com)\b/);
+    expect(text).toContain(`${EMAIL_LEGAL.legalName} ·`);
+    expect(text).toMatch(/© \d{4} Axion-IA\.com/);
   });
 });

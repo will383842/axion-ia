@@ -7,7 +7,7 @@ export const RUBAN_OFFRES = [
   "Formation",
   "Intégration",
   "Coaching",
-  "Diagnostic IA",
+  "Audit IA",
   "Automatisation",
 ] as const;
 export const RUBAN_LIEUX = [

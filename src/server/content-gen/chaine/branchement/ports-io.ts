@@ -39,6 +39,7 @@ import type {
 } from "../orchestrateur";
 import type { EntreePorte, ResultatAppelPorte, SortiePorte } from "../contrat-porte";
 import type { ArticleRedige } from "../roles/redacteur";
+import { leverBlocageJour, signalerBlocageJour } from "../../alertes-budget";
 import {
   depenseDuJourParisUsd,
   plafondJourUsdEffectif,
@@ -55,9 +56,13 @@ import { pagesProchesDuTitre } from "../roles/pages-reelles";
 import { hotesSiteChaine, pagesReellesActif } from "./pages-reelles-env";
 // Copie TS du `pageExiste` du lot 5 (le worker n'embarque pas `scripts/`), gardée en parité par test.
 import { pageExiste } from "./page-existe";
+import { reparerFormeAvantPorte } from "./reparation-forme";
 import { creerAppelModeleChaine } from "./appel-modele-io";
 import { lireExemplesRecentsSecteur } from "./exemples-io";
 import { contenuPorteDepuisEntree, sortiePorteDepuisVerdict } from "./porte-adaptateur";
+
+/** C44 : note de la fiche de relecture quand un défaut de FOND n'a pas pu être réécrit. */
+export const NOTE_RELECTURE_OBLIGATOIRE = "[C44] fond non corrigé, relecture humaine";
 
 const SITE_DEFAUT = "https://axion-ia.com";
 const DELAI_LIEN_MS = 5000;
@@ -351,12 +356,17 @@ async function relireReprise(jobId: string): Promise<RepriseApresEcriture | null
 
 /** R4 — plafonds testés avant la première écriture : motif d'un report, sinon `null`. */
 async function verifierAvantEcriture(): Promise<string | null> {
-  const jour = await verifierPlafondJour(
-    () => depenseDuJourParisUsd(),
-    await plafondJourUsdEffectif(process.env),
-    false,
-  );
-  if (jour.retenu) return jour.message;
+  const plafondJour = await plafondJourUsdEffectif(process.env);
+  const jour = await verifierPlafondJour(() => depenseDuJourParisUsd(), plafondJour, false);
+  if (jour.retenu) {
+    // C33 — dit qu'un budget bloque (une alerte par jour et par budget) ; ne change pas le report.
+    await signalerBlocageJour(jour.motif, plafondJour, () => depenseDuJourParisUsd()).catch(
+      () => undefined,
+    );
+    return jour.message;
+  }
+  // C33 — le plafond du jour laisse passer : efface la bannière « bloqué » (sans écriture si absente).
+  await leverBlocageJour().catch(() => undefined);
   try {
     const vue = await lireVueCoupeCircuitIo();
     if (vue.interrupteurActif && vue.etat.etat === "ok" && vue.etat.valeur.actif) {
@@ -602,16 +612,26 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
     pagesReelles: (titre) =>
       pagesProchesDuTitre(carteOuLever().carte, titre, undefined, existe, hotesSite),
     testerLien: (url) => testerLienExterne(url),
+    reparerAvantPorte: (entree) => reparerFormeAvantPorte(entree, contentType),
     appelerPorte: (entree) => appelerPorteReelle(jobId, contentType, entree),
     enregistrerRefus: (l) => enregistrerRefus(jobId, l),
     journaliser: (e) => journaliser(jobId, e),
     // Sur la voie API, le worker continue avec la sortie et pose lui-même `needs_review` et la
     // fiche de relecture : ce port ne confirme que le brief (idempotent), ne dépose rien.
-    deposerEnRelecture: async () => {
+    deposerEnRelecture: async (contenu) => {
       await prisma.contenuBrief.updateMany({
         where: { jobId, statut: "brouillon" },
         data: { statut: "valide" },
       });
+      // C44 : un défaut de FOND non corrigé impose la relecture humaine : la fiche est posée tout de
+      // suite, en attente, avec sa note. Le worker la retrouve ensuite (conflit d'unicité toléré).
+      if (contenu.relectureObligatoire) {
+        await prisma.reviewQueue.upsert({
+          where: { jobId },
+          create: { jobId, status: "pending", reviewNotes: NOTE_RELECTURE_OBLIGATOIRE },
+          update: { reviewNotes: NOTE_RELECTURE_OBLIGATOIRE },
+        });
+      }
     },
     relireBrief: () => relireBrief(jobId),
     relireFaits: () => relireFaits(jobId),
