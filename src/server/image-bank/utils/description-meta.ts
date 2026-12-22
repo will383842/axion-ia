@@ -10,11 +10,12 @@ export function plafonnerDescriptionMeta(
 ): string {
   const propre = texte.replace(/\s+/g, " ").trim();
   if (propre.length <= max) return propre;
+  // Fin de phrase : dernier . ! ? dans les `max` premiers signes, suivi d'un espace
+  // (la tranche de max + 1 signes ne sert qu'à voir ce qui suit le dernier signe gardé).
   const tranche = propre.slice(0, max + 1);
-  // Fin de phrase : dernier . ! ? suivi d'un espace ou de la fin de la tranche.
   let fin = -1;
-  for (let i = tranche.length - 1; i >= 0; i--) {
-    if (/[.!?]/.test(tranche[i] ?? "") && (i === tranche.length - 1 || tranche[i + 1] === " ")) {
+  for (let i = max - 1; i >= 0; i--) {
+    if (/[.!?]/.test(tranche[i] ?? "") && tranche[i + 1] === " ") {
       fin = i;
       break;
     }

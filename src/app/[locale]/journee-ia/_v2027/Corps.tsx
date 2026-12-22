@@ -48,6 +48,8 @@ import {
   STRUCTURES,
   type QuestionJournee,
 } from "./contenu-2027";
+import { ImagesGalerieService } from "@/components/galerie/ImagesGalerieService";
+import { fichesGaleriePourService } from "@/server/image-bank/liens-croises";
 import { jsonLdJourneeIa2027 } from "./jsonld-2027";
 
 const BASE = "/refonte/pages/journee-ia";
@@ -139,6 +141,7 @@ function QuestionFaq({ q, ouverte = false }: { q: QuestionJournee; ouverte?: boo
 }
 
 export async function CorpsJourneeIA2027() {
+  const fichesGalerie = await fichesGaleriePourService(["audits", "interventions"]);
   // « Manrope 2027 » (`@font-face` de la feuille de la page) n'est découverte qu'avec la feuille : sans ce préchargement
   // elle arrive après le premier affichage et le premier écran glisse au changement de police (titres en 800, piliers,
   // prix : CLS mesuré de 0,06 à 0,09 à l'ordinateur). Même fichier que celui du site : aucun octet de plus.
@@ -595,6 +598,7 @@ export async function CorpsJourneeIA2027() {
         />
         {/* eslint-enable @next/next/no-img-element */}
       </section>
+      <ImagesGalerieService fiches={fichesGalerie} />
     </CadrePage2027>
   );
 }

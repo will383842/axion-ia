@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { ImagesGalerieServiceBloc } from "@/components/galerie/ImagesGalerieService";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { partageCarte } from "@/lib/images/cartes";
 
@@ -291,8 +290,6 @@ export default async function AuditHub({ params }: Props) {
       <VisibiliteCallout isFr={isFr} />
 
       <AuditCtaBlock isFr={isFr} />
-
-      <ImagesGalerieServiceBloc modules={["audits"]} />
 
       {/* STICKY CTA MOBILE */}
       <StickyMobileCta
