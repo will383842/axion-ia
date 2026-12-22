@@ -32,7 +32,7 @@ import {
   imageShowsFounder,
   resolveCreditHolder,
 } from "@/server/image-bank/services/image-seo.service";
-import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
+import { isGalleryPageIndexable, slugCanoniqueJumelle } from "@/server/image-bank/indexabilite";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { cleanImageTitle } from "@/server/image-bank/utils/title";
 import { avecTextesFondateur, faqFicheFondateur } from "@/content/galerie/textes-photos-fondateur";
@@ -99,7 +99,25 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const otherTr = tr.image.translations.find((t) => t.languageCode === otherLocale);
   const otherSlug = otherTr?.slug ?? tr.slug;
   // Canonical FR (toujours) — EN désactivé, FR seul indexable.
-  const frHreflang = `${siteUrl}/fr/galerie/${locale === "fr" ? tr.slug : otherSlug}`;
+  const frSlug = locale === "fr" ? tr.slug : otherSlug;
+  // Image jumelle (`images-jumelles.ts`) : la canonique est la fiche principale, si elle est en ligne.
+  const principale = await slugCanoniqueJumelle(frSlug, (slugLu) =>
+    prisma.imageAssetTranslation.findFirst({
+      where: {
+        slug: slugLu,
+        languageCode: "fr",
+        isPublished: true,
+        image: { isActive: true, deletedAt: null, publishedAt: { not: null } },
+      },
+      select: {
+        slug: true,
+        description: true,
+        aiSummary: true,
+        image: { select: { module: true, targetCity: true, geoPlacename: true } },
+      },
+    }),
+  );
+  const frHreflang = `${siteUrl}/fr/galerie/${principale ?? frSlug}`;
 
   // OG image: slug-based → public image, UUID-based → CDN og variant
   const isSlugBased = tr.image.filePath && !tr.image.filePath.startsWith("/image-bank");
@@ -137,14 +155,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       // résiduelles /en/gallery/* en GSC). EN désactivé → canonique FR ;
       // EN réactivé → chaque locale redevient auto-canonique (symétrique du
       // gating `languages` ci-dessous).
-      canonical: isEnLocaleDisabled() ? frHreflang : `${siteUrl}/${locale}/${segment}/${tr.slug}`,
+      canonical:
+        isEnLocaleDisabled() || principale
+          ? frHreflang
+          : `${siteUrl}/${locale}/${segment}/${tr.slug}`,
       // EN désactivé (301→FR) : ne PAS émettre l'alternate `en-US` — sinon on
       // signale à Google ~133 URLs /en/gallery/* qui ne font que 301, gaspillant
       // du crawl-budget (audit GSC A-04). Aligné sur le hub + le sitemap images.
       // Togglable : si EN_LOCALE_ENABLED=true, l'alternate EN est ré-émis.
       languages: {
         "fr-FR": frHreflang,
-        ...(isEnLocaleDisabled()
+        ...(isEnLocaleDisabled() || principale
           ? {}
           : { "en-US": `${siteUrl}/en/gallery/${locale === "en" ? tr.slug : otherSlug}` }),
         "x-default": frHreflang,
@@ -155,7 +176,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: tr.ogDescription ?? tr.caption ?? tr.alt,
       type: "article",
       locale: locale === "fr" ? "fr_FR" : "en_US",
-      url: `${siteUrl}/${locale}/${segment}/${tr.slug}`,
+      url: principale ? frHreflang : `${siteUrl}/${locale}/${segment}/${tr.slug}`,
       images: [
         {
           url: ogImageUrl,

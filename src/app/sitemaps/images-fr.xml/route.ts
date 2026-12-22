@@ -36,7 +36,7 @@ import {
   SITEMAP_CACHE_HEADER,
   SITEMAP_CHUNK_SIZE,
 } from "@/server/image-bank/constants";
-import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
+import { isGalleryPageIndexable, slugCanoniqueJumelle } from "@/server/image-bank/indexabilite";
 import { pageUrlFor, versionedImageUrl } from "@/server/image-bank/utils/paths";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 import { escapeXml } from "@/lib/xml";
@@ -208,11 +208,20 @@ export async function GET(): Promise<Response> {
     );
   }
 
+  const fichesFr = new Map(
+    rows.flatMap((image) => {
+      const tr = image.translations.find((t) => t.languageCode === LANG);
+      return tr ? [[tr.slug, { ...tr, image }] as const] : [];
+    }),
+  );
+
   for (const image of rows) {
     const langTr = image.translations.find((t) => t.languageCode === LANG);
     if (!langTr) continue;
     // S2-1 : même règle que la page `/galerie/[slug]` (noindex ⇒ hors plan du site).
     if (!isGalleryPageIndexable(LANG, langTr, image)) continue;
+    // Image jumelle : sa canonique est la fiche principale, seule annoncée (page et image).
+    if (await slugCanoniqueJumelle(langTr.slug, (s) => fichesFr.get(s) ?? null)) continue;
 
     const pageUrl = pageUrlFor(SITE_URL, LANG, langTr.slug);
     // D3 — même URL verrouillée par l'empreinte que le DOM et le JSON-LD.
