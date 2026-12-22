@@ -1,4 +1,5 @@
 import { REGIONS } from "@/content/regions";
+import { lieuDuDepartement } from "@/lib/equipe/lieu-departement";
 import { COLLECTIVITES_OUTRE_MER, type CodeCollectivite } from "./outre-mer-donnees";
 import {
   HAUTEUR_CARTE,
@@ -146,7 +147,7 @@ export function preparerCarte(
     const cleVille = `${p.dep || "x"}-${slugifier(p.ville) || "departement"}`;
     const villes_ = parRegion.get(reg.cle) ?? new Map();
     const v = villes_.get(cleVille) ?? {
-      libelle: p.ville || `Département ${p.dep}`,
+      libelle: p.ville || lieuDuDepartement(p.dep) || "Autres localisations",
       ancre: `equipe-ville-${cleVille}`,
       personnes: [],
     };
@@ -205,7 +206,8 @@ export function preparerCarte(
           ? `equipe-region-${regionCleDe(premier)}`
           : "equipe-liste";
     const lieuDe = (p: Place) =>
-      p.ville || (p.outreMer ? (regionDe.get(p.outreMer)?.libelle ?? "") : `département ${p.dep}`);
+      p.ville ||
+      (p.outreMer ? (regionDe.get(p.outreMer)?.libelle ?? "") : (lieuDuDepartement(p.dep) ?? ""));
     return [
       {
         ancre,

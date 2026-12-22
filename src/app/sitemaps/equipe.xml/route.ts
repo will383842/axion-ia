@@ -6,6 +6,7 @@
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisWilliams } from "@/lib/equipe/adaptateurs";
 import { membresIndexablesEquipe } from "@/lib/equipe/hub";
+import { listFichesProvisoires } from "@/lib/equipe/provisoire-lecture";
 import { FONDATEUR_V8_REVISION_DATE } from "@/content/equipe/fondateur-v8";
 import { WILLIAMS_REVISION_DATE } from "@/content/equipe/williams";
 import { SITE_URL } from "@/lib/seo";
@@ -21,6 +22,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(): Promise<Response> {
   let membres: Awaited<ReturnType<typeof listPublishedMembers>> = [];
+  let provisoires: Awaited<ReturnType<typeof listFichesProvisoires>> = [];
   try {
     membres = membresIndexablesEquipe(await listPublishedMembers());
   } catch (err) {
@@ -30,6 +32,14 @@ export async function GET(): Promise<Response> {
       `[sitemap-equipe] ${new SitemapDbIndisponibleError("equipe").message} — réponse 503`,
     );
     return reponseSitemap503();
+  }
+
+  // Pages génériques (interrupteur `equipe.page_provisoire` éteint : aucune), à la suite des pages complètes.
+  // Lecture isolée : une erreur ici ne retire pas le reste du plan du site.
+  try {
+    provisoires = await listFichesProvisoires();
+  } catch {
+    provisoires = [];
   }
 
   const williams = ficheDepuisWilliams().fiche.slug;
@@ -49,6 +59,14 @@ export async function GET(): Promise<Response> {
       m.updatedAt instanceof Date && !Number.isNaN(m.updatedAt.getTime()) ? m.updatedAt : null;
     entrees.push(
       `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${m.slug}`)}</loc>${date ? `\n    <lastmod>${date.toISOString()}</lastmod>` : ""}\n  </url>`,
+    );
+  }
+
+  for (const p of provisoires) {
+    if (vus.has(p.slug)) continue;
+    vus.add(p.slug);
+    entrees.push(
+      `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${p.slug}`)}</loc>\n    <lastmod>${p.provisoireEnLigneAt.toISOString()}</lastmod>\n  </url>`,
     );
   }
 

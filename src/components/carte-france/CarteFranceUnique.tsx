@@ -331,13 +331,20 @@ export function CarteFranceGenerique({
         }
       >
         <div>
-          <div className={`relative mx-auto w-full ${LARGEURS[taille]}`}>
+          {/* UN seul cadre : le tracé et la couche de points (en pour cent) remplissent la MÊME boîte, au ratio du
+              repère de `projeter()`. Une règle de page qui plafonne la largeur du <svg> ne peut plus le décaler. */}
+          <div
+            className={`relative mx-auto w-full ${LARGEURS[taille]}`}
+            style={{ aspectRatio: `${LARGEUR_CARTE} / ${HAUTEUR_CARTE}` }}
+            data-cadre-carte=""
+          >
             <svg
               viewBox={`0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`}
               {...(decoratif
                 ? { "aria-hidden": "true" as const, focusable: "false" as const }
                 : { role: "img", "aria-label": titre })}
-              className="block h-auto w-full"
+              className="absolute inset-0 block h-full w-full"
+              style={{ maxWidth: "none" }}
               xmlns="http://www.w3.org/2000/svg"
             >
               <DessinFranceSombre idBase={id} />

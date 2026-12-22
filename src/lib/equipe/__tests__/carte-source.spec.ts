@@ -148,7 +148,8 @@ describe("lireCarteCollaborateurs : source unique de la carte", () => {
     const carte = preparerCarte(fiches);
     // Deux villes différentes masquées : un seul lieu, celui du département (jamais deux positions de ville).
     expect(carte.amas).toHaveLength(1);
-    expect(carte.amas[0]!.libelle).toMatch(/38/);
+    // Jamais « département 38 » : le nom du département.
+    expect(carte.amas[0]!.libelle).toBe("Isère");
   });
 
   it("nouvel arrivant : le booléen est posé sur la seule fiche concernée, sans date", async () => {
