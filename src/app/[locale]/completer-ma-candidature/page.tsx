@@ -8,6 +8,11 @@ import { CompleterCandidatureForm } from "@/components/forms/CompleterCandidatur
 import { DeposerVideos } from "@/components/forms/DeposerVideos";
 import { isVideoFamilyOffer } from "@/lib/careers/video-editor-offer";
 import { chargerDossierComplement } from "@/features/job-application/complement";
+import { pageNouvelle } from "@/lib/refonte/choix";
+import type { PageRefonte } from "@/lib/refonte/pages";
+
+/** Clé proposée, absente de `pages.ts` (réservé) : sans elle, la version 2027 ne se voit qu'en aperçu admin. Même valeur que dans `_v2027/cles.ts`. */
+const CLE_COMPLETER = "completer-candidature" as PageRefonte;
 
 // Compléter sa candidature en ligne (demande Will 2026-09-28).
 //
@@ -41,6 +46,26 @@ export default async function CompleterCandidaturePage({ params, searchParams }:
   setRequestLocale(locale);
 
   const dossier = await chargerDossierComplement(jeton);
+
+  // Refonte 2027 : nouvelle présentation derrière la clé « completer-candidature ». Même lecture du jeton, mêmes
+  // formulaires, mêmes props ; la page reste `noindex, nofollow`.
+  if (await pageNouvelle(CLE_COMPLETER, locale)) {
+    const { CorpsCompleterCandidature2027, CorpsLienInvalide2027 } = await import("./_v2027/Corps");
+    if (!dossier.ok) return <CorpsLienInvalide2027 expire={dossier.reason === "expired"} />;
+    return (
+      <CorpsCompleterCandidature2027
+        prenom={dossier.prenom}
+        poste={dossier.poste.split(" — ")[0] ?? dossier.poste}
+      >
+        <CompleterCandidatureForm
+          jeton={jeton ?? ""}
+          questions={dossier.questions}
+          reponses={dossier.reponses}
+        />
+        {isVideoFamilyOffer(dossier.offreSlug) ? <DeposerVideos jeton={jeton ?? ""} /> : null}
+      </CorpsCompleterCandidature2027>
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-md px-4 pt-6 pb-12 sm:pt-10">

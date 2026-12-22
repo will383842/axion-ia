@@ -41,6 +41,11 @@ import { listPublishedJobOffers } from "@/lib/careers/job-offers";
 import { WORKMODE_LABELS, isNew, salaryLabel } from "@/lib/careers/format";
 import { OffersEmbedPromo } from "@/components/careers/OffersEmbedPromo";
 import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import type { PageRefonte } from "@/lib/refonte/pages";
+
+/** Clé proposée, absente de `pages.ts` (réservé) : sans elle, la version 2027 ne se voit qu'en aperçu admin. Même valeur que dans `_v2027/cles.ts`. */
+const CLE_CARRIERES = "carrieres" as PageRefonte;
 
 export const revalidate = 3600;
 
@@ -64,6 +69,15 @@ export async function generateMetadata({
   });
   // FR-only : EN désactivé → noindex explicite (ceinture + bretelles avec le 301).
   if (!isFr) return { ...base, robots: { index: false, follow: true } };
+  // Refonte 2027 : mêmes balises ; en aperçu admin (clé pas encore « nouvelle »), `noindex, nofollow`.
+  if (await pageNouvelle(CLE_CARRIERES, locale)) {
+    if (process.env.DATABASE_URL?.includes("stub.invalid")) return avecApercu(CLE_CARRIERES, base);
+    const publiees = await listPublishedJobOffers();
+    return avecApercu(
+      CLE_CARRIERES,
+      publiees.length === 0 ? { ...base, robots: { index: false, follow: true } } : base,
+    );
+  }
   // Anti-yoyo (audit indexation 2026-06-17) : au build GH Actions
   // (DATABASE_URL=stub.invalid), `listPublishedJobOffers()` renvoie [] → on figerait
   // un `noindex` dans la page pré-rendue (exposé à Googlebot 0-1h post-deploy avant
@@ -130,6 +144,21 @@ export default async function CarrieresHubPage({
       ? { pathname: "/carrieres", query }
       : { pathname: "/carrieres" };
   };
+
+  // Refonte 2027 : nouveau corps (présentation seule) derrière la clé « carrieres » ; mêmes offres, mêmes filtres,
+  // même JSON-LD. L'ancien code suit, inchangé.
+  if (await pageNouvelle(CLE_CARRIERES, locale)) {
+    const { CorpsCarrieres2027 } = await import("./_v2027/Corps");
+    return (
+      <CorpsCarrieres2027
+        toutes={all}
+        offres={offers}
+        filtres={sp}
+        villes={CAREER_CITIES.filter((city) => city !== "Grenoble")}
+        itemList={itemList}
+      />
+    );
+  }
 
   return (
     <>
