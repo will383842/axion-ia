@@ -7,13 +7,7 @@ vi.mock("./roles/expert-critique", () => ({ critiquerArticle: vi.fn() }));
 vi.mock("./roles/verificateur-faits", () => ({ verifierFaits: vi.fn() }));
 vi.mock("./roles/editeur-forme", () => ({ editerForme: vi.fn() }));
 
-import {
-  lancerContenu,
-  lancerRelecture,
-  type ArticleDepose,
-  type Besoin,
-  type PortsChaine,
-} from "./orchestrateur";
+import { lancerContenu, type Besoin, type PortsChaine } from "./orchestrateur";
 import { strategeBrief } from "./roles/strateg-brief";
 import { collecterFaits } from "./roles/collecteur-faits";
 import { redigerArticle, reecrireSections } from "./roles/redacteur";
@@ -22,7 +16,6 @@ import { verifierFaits } from "./roles/verificateur-faits";
 import { editerForme } from "./roles/editeur-forme";
 import type { ResultatAppelPorte, ResultatCritere, SortiePorte } from "./contrat-porte";
 import { CRITERES_BLOQUANTS } from "./codes-refus";
-import type { CompteurCout } from "./roles/commun";
 
 const article = {
   directAnswer: "Réponse sur kw.",
