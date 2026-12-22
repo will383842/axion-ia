@@ -18,15 +18,16 @@ export function notesApprobationForcee(le: Date): string {
 
 /**
  * Vrai si la publication d'une fiche doit ignorer la porte qualité : une personne a approuvé
- * (`reviewedBy`) ET soit le job porte `forcer: true`, soit la trace est dans `reviewNotes` (cas d'un
- * rattrapage qui reconstruit le job sans le drapeau). Jamais sans approbation humaine.
+ * (`reviewedBy`) ET le job porte `forcer: true`. Jamais sans approbation humaine.
+ *
+ * Le texte de `reviewNotes` n'est PAS une preuve : le champ « notes » d'`approveReview` est libre,
+ * donc la trace y est fabricable (relecture Opus de #4462). Un rattrapage qui reconstruit le job
+ * sans le drapeau ne bénéficie donc pas du forçage : c'est l'échec sûr.
  */
 export function estApprobationForcee(p: {
   forcer?: boolean | null;
   reviewedBy: string | null | undefined;
-  reviewNotes: string | null | undefined;
+  reviewNotes?: string | null | undefined;
 }): boolean {
-  if (!p.reviewedBy) return false;
-  if (p.forcer === true) return true;
-  return typeof p.reviewNotes === "string" && p.reviewNotes.startsWith(MARQUEUR_APPROBATION_FORCEE);
+  return Boolean(p.reviewedBy) && p.forcer === true;
 }

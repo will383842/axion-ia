@@ -139,11 +139,15 @@ describe("approveReviewEnForcant (C52)", () => {
 });
 
 describe("worker de publication : ne re-bloque pas une revue forcée", () => {
-  it("estApprobationForcee : drapeau du job OU trace dans reviewNotes, jamais sans approbation humaine", () => {
+  it("estApprobationForcee : seul le drapeau du job compte, jamais sans approbation humaine ni sur une note fabriquée", () => {
     const trace = notesApprobationForcee(new Date("2026-12-22T10:00:00Z"));
     expect(trace).toBe("Approuvé en forçant par l'admin le 22/12/2026");
     expect(estApprobationForcee({ forcer: true, reviewedBy: "u-1", reviewNotes: null })).toBe(true);
-    expect(estApprobationForcee({ reviewedBy: "u-1", reviewNotes: trace })).toBe(true);
+    // Note fabriquée par un éditeur via le champ libre d'approveReview : plus de forçage (Opus, #4462).
+    expect(estApprobationForcee({ reviewedBy: "u-1", reviewNotes: trace })).toBe(false);
+    expect(
+      estApprobationForcee({ forcer: false, reviewedBy: "u-1", reviewNotes: trace.toUpperCase() }),
+    ).toBe(false);
     expect(estApprobationForcee({ forcer: true, reviewedBy: null, reviewNotes: trace })).toBe(
       false,
     );
