@@ -469,9 +469,9 @@ export async function updatePolicies(input: ContentPolicies): Promise<ResultatAc
 // /settings/llms-txt
 // ────────────────────────────────────────────────────────────────────
 
-const LLMS_TXT_DEFAULT = `# Axion-IA — Cabinet IA opérationnel français
+const LLMS_TXT_DEFAULT = `# Axion-IA.com, start-up française de l'IA en entreprise
 
-> Cabinet IA opérationnel français pour TPE, PME, ETI et grands comptes.
+> Start-up française de l'IA en entreprise, pour les TPE et les PME.
 > Auteur principal : Manon (IA disclosed, doctrine éditoriale v2.1).
 > Périmètre : audit IA, intervention, implémentation, conseil stratégique.
 

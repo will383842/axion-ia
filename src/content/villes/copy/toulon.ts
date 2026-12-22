@@ -635,7 +635,7 @@ export const TOULON_COPY: VilleCopy = {
           {
             step: "Entretien de positionnement",
             detail:
-              "Un premier échange (45 min à distance ou en présentiel à Toulon) pour cartographier votre niveau IA actuel, vos objectifs prioritaires, votre secteur métier (naval, maritime, services, tourisme, BTP) et les cas d'usage sur lesquels vous voulez progresser. Programme personnalisé remis ensuite.",
+              "Un premier échange (à distance ou en présentiel à Toulon) pour cartographier votre niveau IA actuel, vos objectifs prioritaires, votre secteur métier (naval, maritime, services, tourisme, BTP) et les cas d'usage sur lesquels vous voulez progresser. Programme personnalisé remis ensuite.",
           },
           {
             step: "Séances sur mesure",

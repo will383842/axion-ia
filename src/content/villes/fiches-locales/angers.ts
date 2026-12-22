@@ -134,7 +134,7 @@ export const FICHE_ANGERS: FicheLocale = {
       "Angers compte 4 602 établissements employeurs privés et 54 105 salariés au 31 décembre 2025 (Urssaf). Les activités scientifiques et techniques arrivent premières (951), le commerce deuxième (890), les autres services troisièmes (655). Dernier du quatuor, le bloc privé administration-enseignement-santé n’a que 575 établissements mais 14 704 salariés, le plus gros effectif de ces quatre secteurs. L’information et la communication y emploie 2 092 personnes dans 166 établissements.",
     ecosysteme:
       "Le végétal sert de fil conducteur à l’écosystème angevin : Végépolys Valley se décrit comme un pôle de compétitivité du végétal, qui relie entreprises, recherche et formation. L’Université d’Angers et l’ESA, école supérieure des agricultures qui va du BTS à l’école d’ingénieurs, complètent le tableau. Ces trois organismes servent de balises ; aucun n’a conclu d’accord avec nous.",
-    zone: "Angers Loire Métropole, communauté urbaine de 29 communes et 312 612 habitants, s’étend d’Avrillé à Bouchemaine, avec Beaucouzé et Béhuard sur le trajet. Nous nous rendons dans la salle de réunion de votre entreprise, en ville ou en périphérie, sans bureau d’attache en Anjou. Un appel de 45 minutes, offert, tranche le lieu, le jour et le nombre de participants.",
+    zone: "Angers Loire Métropole, communauté urbaine de 29 communes et 312 612 habitants, s’étend d’Avrillé à Bouchemaine, avec Beaucouzé et Béhuard sur le trajet. Nous nous rendons dans la salle de réunion de votre entreprise, en ville ou en périphérie, sans bureau d’attache en Anjou. Un premier échange gratuit tranche le lieu, le jour et le nombre de participants.",
   },
   faqLocale: [
     {
@@ -143,7 +143,7 @@ export const FICHE_ANGERS: FicheLocale = {
     },
     {
       q: "Intervenez-vous jusqu’à Avrillé, Beaucouzé ou Bouchemaine ?",
-      a: "Oui, partout dans la communauté urbaine, qui rassemble 29 communes. Aucun bureau n’existe en Maine-et-Loire : nous venons dans vos locaux. Le premier appel gratuit de 45 minutes établit le jour et l’adresse, avant que vous ne preniez la moindre décision. Le déroulé reste celui proposé dans toutes les villes de France.",
+      a: "Oui, partout dans la communauté urbaine, qui rassemble 29 communes. Aucun bureau n’existe en Maine-et-Loire : nous venons dans vos locaux. Le premier appel gratuit établit le jour et l’adresse, avant que vous ne preniez la moindre décision. Le déroulé reste celui proposé dans toutes les villes de France.",
     },
     {
       q: "Quels organismes servent de repères à Angers ?",

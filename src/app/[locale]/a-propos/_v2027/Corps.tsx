@@ -221,7 +221,7 @@ export async function CorpsAPropos2027() {
         </div>
       </Section>
 
-      {/* 5. L'IA prépare, vous validez */}
+      {/* 5. La méthode : l'IA prépare le travail, vous le validez */}
       <Section id="methode" etiquette="t-meth">
         <Titre niveau={2} id="t-meth" texte={METHODE.titre} />
         <ol className="apr-schema" aria-label="De votre tâche à votre validation">
