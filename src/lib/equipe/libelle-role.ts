@@ -28,9 +28,5 @@ export function libelleRole(
  */
 export function libelleRoleAccorde(f: Pick<FichePublique, "categorie" | "accord">): string {
   if (f.categorie !== "apporteur") return CATEGORIES[f.categorie].libelleSingulier;
-  return f.accord === "f"
-    ? "Collaboratrice"
-    : f.accord === "m"
-      ? "Collaborateur"
-      : "Collaboratrice ou collaborateur";
+  return f.accord === "f" ? "Collaboratrice" : f.accord === "m" ? "Collaborateur" : "Collaborateur";
 }

@@ -70,6 +70,6 @@ describe("CarteHub : zoom", () => {
       container.querySelector(`[data-point="${s}"] a.dot`)!.getAttribute("aria-label")!;
     expect(noms("alice")).toContain("Collaboratrice,");
     expect(noms("bruno")).toContain("Collaborateur,");
-    expect(noms("chloe")).toContain("Collaboratrice ou collaborateur");
+    expect(noms("chloe")).toContain("Collaborateur");
   });
 });
