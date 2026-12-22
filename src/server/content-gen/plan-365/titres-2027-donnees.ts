@@ -18,7 +18,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     titreDate: false,
     prioritaire: true,
     angle:
-      "Informer : où lire les avis de marché et les profils d'acheteur, quelles pièces préparer. L'IA prépare, vous validez. Ne jamais présenter l'IA comme un moyen de gagner ni citer un taux de réussite.",
+      "Informer : où lire les avis de marché et les profils d'acheteur, quelles pièces préparer. Vous gardez la décision finale. Ne jamais présenter l'IA comme un moyen de gagner ni citer un taux de réussite.",
     liensInternes: [
       "/fr/implementation/documents",
       "/fr/implementation/par-fonction/administratif",
@@ -46,7 +46,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     titreDate: false,
     prioritaire: true,
     angle:
-      "Informer : quelles pièces préparer avant la date limite et qui les valide chez vous. L'IA prépare, vous validez. Ne jamais présenter l'IA comme un moyen de gagner ni citer un taux de réussite.",
+      "Informer : quelles pièces préparer avant la date limite et qui les valide chez vous. Vous gardez la décision finale. Ne jamais présenter l'IA comme un moyen de gagner ni citer un taux de réussite.",
     liensInternes: [
       "/fr/implementation/documents",
       "/fr/implementation/par-fonction/administratif",

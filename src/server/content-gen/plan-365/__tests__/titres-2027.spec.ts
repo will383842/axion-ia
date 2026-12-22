@@ -25,6 +25,10 @@ import type { SujetPlan365 } from "../types";
 const PROMESSE =
   /\b(garanti(?:t|r|ssons|ssez)?|résultats? garantis?|sans risque|doubl\w+ (?:votre|vos)|multipli\w+|x ?\d|\d+ ?%|taux de réussite|en quelques secondes|vendre plus|et les gagner|gagner en marge|gagner de l'argent|gagner plus)\b|(?<!retenue de |sous )\bgarantie\b|\d+ ?(?:€|euros?|k€)/i;
 
+/** Anciens slogans, supprimés partout (décision de Will, 2026-12-22). */
+const ANCIENS_SLOGANS =
+  /l['’]IA prépare, vous validez|partenaire IA de bout en bout|cabinet IA opérationnel|de l['’]idée à l['’]impact/i;
+
 const racine = join(__dirname, "../../../../..");
 const csv = readFileSync(join(racine, "docs/contenu/titres-2027-priorite.csv"), "utf8");
 
@@ -179,11 +183,27 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     expect("Réparations sous garantie au garage : aucun dossier oublié").not.toMatch(PROMESSE);
   });
 
+  it("anciens slogans supprimés : absents des titres, meta_titres et angles", () => {
+    for (const s of sujets)
+      for (const texte of [s.question, s.metaTitre ?? "", s.angle ?? ""])
+        expect(texte, s.id).not.toMatch(ANCIENS_SLOGANS);
+    // Le filtre rougit bien, avec l'apostrophe droite comme avec la courbe.
+    for (const slogan of [
+      "L'IA prépare, vous validez",
+      "L’IA prépare, vous validez",
+      "Partenaire IA de bout en bout",
+      "Cabinet IA opérationnel",
+      "De l'idée à l'impact",
+      "De l’idée à l’impact",
+    ])
+      expect(slogan).toMatch(ANCIENS_SLOGANS);
+  });
+
   it("C496 et C497 : informer, jamais gagner ni taux de réussite ; sources BOAMP et profils d'acheteur", () => {
     for (const id of ["C496", "C497"]) {
       const s = sujets.find((x) => x.id === id)!;
       expect(s.angle).toMatch(/^Informer/);
-      expect(s.angle).toMatch(/l'IA prépare, vous validez/i);
+      expect(s.angle).toMatch(/vous gardez la décision finale/i);
       expect(s.angle).toMatch(/ne jamais présenter l'IA comme un moyen de gagner/i);
       expect((s.sourcesOfficielles ?? []).join(" ")).toMatch(/BOAMP/);
       expect((s.sourcesOfficielles ?? []).join(" ")).toMatch(/Profils d'acheteur/);
