@@ -25,7 +25,7 @@ export function PageCas(donnees: DonneesPageCas) {
   const Corps = GABARITS[gabaritDuGain(donnees.cas.gain_principal)];
   return (
     <>
-      <JsonLd graphe={jsonLdCas(donnees.cas, donnees.dates)} />
+      <JsonLd graphe={jsonLdCas(donnees.cas, donnees.dates, donnees.enrichi)} />
       <Corps {...donnees} />
     </>
   );

@@ -9,6 +9,12 @@ export interface ReglesVagues {
   derniereVague: ReadonlyArray<string>;
   enAttente: ReadonlyArray<string>;
   droitVerifie: ReadonlyArray<string>;
+  /**
+   * Cas dont le contenu enrichi existe et peut être publié. Si la règle est donnée, une vague `publiee: true` ne
+   * peut contenir que ces cas : un cas sans contenu enrichi valide n'est jamais mis en ligne (modèle GEO).
+   * Absente : règle non vérifiée (tests des autres règles).
+   */
+  pretsAPublier?: ReadonlyArray<string> | undefined;
 }
 
 /** Vrai si le cas porte une remarque de droit non vide. */
@@ -55,6 +61,8 @@ export function verifierVagues(
       if (motif) defauts.push(`${id} (${v.nom}) : ${motif}`);
       if (regles.derniereVague.includes(id) && i !== derniere)
         defauts.push(`${id} (${v.nom}) : ce cas ne se publie que dans la dernière vague`);
+      if (v.publiee && regles.pretsAPublier && !regles.pretsAPublier.includes(id))
+        defauts.push(`${id} (${v.nom}) : vague publiée sans contenu enrichi publiable pour ce cas`);
     }
   });
   return defauts;

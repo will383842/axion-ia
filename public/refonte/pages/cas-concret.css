@@ -451,7 +451,12 @@
 /* 3. Le moyen et les étapes */
 .p27 .cc-moyen {
   display: grid;
+  /* Une colonne bornée : la chaîne d'étapes défile DANS sa colonne, elle n'élargit jamais la page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-4);
+}
+.p27 .cc-moyen > * {
+  min-width: 0;
 }
 .p27 .cc-etapes-h {
   margin: 0 0 var(--s-2);
@@ -1515,4 +1520,420 @@
   .p27.cc--compte .cc-visuel--compte {
     padding-top: 30px;
   }
+}
+
+/* ══ Pages à contenu enrichi (spécification GEO) : définition, démonstration, chiffre public, conditions ══════════ */
+
+/* La définition, juste sous la réponse directe ; « pour qui » en une ligne, sans titre */
+.p27 .cc-def {
+  grid-column: 1 / -1;
+  margin: 0;
+  max-width: 62ch;
+  padding-left: var(--s-2);
+  border-left: 4px solid var(--color-terracotta);
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.p27 .cc-pastilles--qui {
+  grid-column: 1 / -1;
+}
+@media (min-width: 768px) {
+  .p27 .cc-def,
+  .p27 .cc-pastilles--qui {
+    grid-column: 2;
+  }
+}
+
+/* La preuve par l'exemple : l'image d'abord, puis le tableau */
+.p27 .cc-demo {
+  display: grid;
+  gap: var(--s-3);
+}
+.p27 .cc-demo > * {
+  min-width: 0;
+}
+.p27 .cc-fictif {
+  display: table;
+  margin: 0 0 var(--s-2);
+  padding: 0.3rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  transform: rotate(-2deg);
+}
+.p27 .cc-demo-tete .p27-h--2 {
+  margin: 0;
+}
+.p27 .cc-demo-img {
+  margin: 0;
+  padding: var(--s-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: 0 22px 44px -28px color-mix(in srgb, var(--color-mocha) 55%, transparent);
+}
+.p27 .cc-demo-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+}
+.p27 .cc-demo-img figcaption {
+  padding: 0.6rem 0.5rem 0.25rem;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--color-fg-soft);
+}
+.p27 .cc-demo-ent h3 {
+  margin: 0 0 0.5rem;
+  font-size: var(--fs-small);
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .cc-demo-ent ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .cc-demo-ent ul + h3 {
+  margin-top: var(--s-3);
+}
+.p27 .cc-demo-ent li {
+  position: relative;
+  padding-left: 1.5rem;
+}
+.p27 .cc-demo-ent li::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.6em;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+}
+.p27 .cc-demo-regles li {
+  font-weight: 700;
+}
+.p27 .cc-demo-regles li::before {
+  border-radius: 2px;
+  background: var(--color-mocha);
+}
+.p27 .cc-demo-tab {
+  padding: var(--s-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.p27 .cc-tab {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+}
+.p27 .cc-tab caption {
+  padding-bottom: var(--s-2);
+  font-size: var(--fs-h3);
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: left;
+  text-wrap: balance;
+  caption-side: top;
+}
+.p27 .cc-tab th,
+.p27 .cc-tab td {
+  padding: 0.75rem;
+  border-top: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+.p27 .cc-tab thead th {
+  border-top: 0;
+  background: var(--color-sand);
+  font-weight: 800;
+}
+.p27 .cc-tab thead th:first-child {
+  border-radius: 12px 0 0 12px;
+}
+.p27 .cc-tab thead th:last-child {
+  border-radius: 0 12px 12px 0;
+}
+.p27 .cc-tab tbody th {
+  font-weight: 800;
+}
+.p27 .cc-tab tbody tr:first-child > * {
+  border-top: 0;
+}
+.p27 .cc-demo-lecture {
+  margin: var(--s-3) 0 0;
+  max-width: 70ch;
+  padding-left: var(--s-2);
+  border-left: 4px solid var(--color-pep-safran);
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.p27 .cc-demo-role {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-weight: 600;
+}
+.p27 .cc-demo-role span {
+  font-size: var(--fs-small);
+  font-weight: 800;
+  color: var(--color-terracotta-on-mocha);
+}
+/* Téléphone : chaque ligne du tableau devient une fiche ; le nom de la colonne précède la valeur */
+@media (max-width: 699px) {
+  .p27 .cc-tab,
+  .p27 .cc-tab caption,
+  .p27 .cc-tab tbody,
+  .p27 .cc-tab tr,
+  .p27 .cc-tab th,
+  .p27 .cc-tab td {
+    display: block;
+  }
+  .p27 .cc-tab thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .p27 .cc-tab caption {
+    padding-bottom: 0;
+  }
+  .p27 .cc-tab tbody tr {
+    margin-top: var(--s-2);
+    padding: var(--s-2);
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    background: var(--color-bg);
+  }
+  .p27 .cc-tab tbody th {
+    padding: 0 0 0.5rem;
+    border: 0;
+    font-size: var(--fs-body);
+  }
+  .p27 .cc-tab tbody td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-2);
+    padding: 0.45rem 0;
+    border-top: 1px solid var(--color-border);
+    font-weight: 700;
+    text-align: right;
+  }
+  .p27 .cc-tab tbody tr:first-child > td {
+    border-top: 1px solid var(--color-border);
+  }
+  .p27 .cc-tab tbody td::before {
+    content: attr(data-col);
+    flex: none;
+    max-width: 45%;
+    font-weight: 600;
+    color: var(--color-fg-soft);
+    text-align: left;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .cc-demo {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: start;
+    gap: var(--s-4) var(--s-6);
+  }
+  .p27 .cc-demo-tete,
+  .p27 .cc-demo-ent {
+    grid-column: 1;
+  }
+  .p27 .cc-demo-img {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    transform: rotate(1.2deg);
+  }
+  .p27 .cc-demo-tab,
+  .p27 .cc-demo-role {
+    grid-column: 1 / -1;
+  }
+  .p27 .cc-demo-tab {
+    padding: var(--s-3);
+  }
+  .p27 .cc-demo-role {
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: var(--s-3);
+  }
+}
+
+/* Le problème vécu : la scène seule (contenu enrichi), ou le chiffre public quand le cas en a un */
+.p27 .cc-tache--scene {
+  padding: var(--s-1);
+  border: 1px solid var(--color-border);
+  background: var(--color-paper);
+}
+.p27 .cc-tache--scene .cc-scene--petite {
+  margin-bottom: 0;
+}
+.p27 .cc-chiffre {
+  align-self: start;
+  margin: 0;
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .cc-chiffre-v {
+  margin: 0;
+  font-size: clamp(2.5rem, 1.5rem + 4vw, 4.25rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .cc-chiffre-p {
+  margin: var(--s-2) 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+.p27 .cc-chiffre figcaption {
+  font-size: var(--fs-small);
+  color: var(--color-mocha-fg);
+}
+.p27 .cc-chiffre a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 800;
+  color: var(--color-mocha-fg);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+@media (min-width: 900px) {
+  .p27 .cc-chiffre {
+    transform: rotate(1.5deg);
+  }
+}
+
+/* Conditions : ce qu'il faut au départ, quand cela ne marche pas */
+.p27 .cc-cond {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+}
+.p27 .cc-cond-c {
+  padding: var(--s-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.p27 .cc-cond-c--lim {
+  border-color: transparent;
+  background: var(--color-terracotta-soft);
+}
+.p27 .cc-cond-c h3 {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-h3);
+  font-weight: 800;
+}
+.p27 .cc-cond-c ul {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .cc-cond-c li {
+  position: relative;
+  padding-left: 2.1rem;
+}
+.p27 .cc-cond-c li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.15em;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--color-pep-vert);
+}
+.p27 .cc-cond-c li::after {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  top: calc(0.15em + 0.28rem);
+  width: 0.38rem;
+  height: 0.7rem;
+  border: solid var(--color-paper);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.p27 .cc-cond-c--lim li::before {
+  background: var(--color-terracotta);
+}
+.p27 .cc-cond-c--lim li::after {
+  left: 0.62rem;
+  top: calc(0.15em + 0.32rem);
+  width: 0;
+  height: 0.76rem;
+  border-width: 0 2px 0 0;
+  transform: none;
+}
+@media (min-width: 900px) {
+  .p27 .cc-cond {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: var(--s-4);
+  }
+  .p27 .cc-cond-c--pre {
+    transform: rotate(-1deg);
+  }
+  .p27 .cc-cond-c--lim {
+    margin-top: var(--s-4);
+    transform: rotate(0.6deg);
+  }
+}
+
+/* Cas proches en liens texte, offres en noms seuls, signature */
+.p27 .cc-liens {
+  display: grid;
+  gap: 0.25rem;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .cc-liens a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1.1875rem;
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.p27 .cc-liens a:hover {
+  color: var(--color-terracotta);
+}
+.p27 .cc-offres-h {
+  margin: 0 0 var(--s-1);
+  font-size: var(--fs-h3);
+  font-weight: 800;
+}
+.p27 .cc-forma .p27-h--3 {
+  margin: 0 0 var(--s-1);
+}
+/* L'étiquette « Aujourd'hui » dépasse au-dessus de sa carte : un titre sur deux lignes ne doit pas la toucher. */
+.p27 .cc-sit-t .p27-h--2 + .cc-vecu {
+  margin-top: var(--s-4);
 }

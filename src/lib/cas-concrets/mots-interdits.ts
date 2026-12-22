@@ -26,6 +26,8 @@ export const TOURNURES_INTERDITES: ReadonlyArray<{ nom: string; motif: RegExp }>
   { nom: "patron", motif: /\bpatron(ne)?s?\b/i },
   { nom: "suppression de postes", motif: /suppression(s)? de postes?|licenci/i },
   { nom: "l'IA vous sauve", motif: /vous sauve|[ée]viter la faillite/i },
+  { nom: "AI Act", motif: /\bAI Act\b|\bIA Act\b/i },
+  { nom: "Tour France IA", motif: /Tour (de )?France IA/i },
 ];
 
 /** Noms des tournures interdites trouvées dans un texte. */

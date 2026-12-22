@@ -67,8 +67,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const cas2027 = await casPublie2027(locale, slug);
   if (cas2027) {
-    const { metaCas } = await import("../_v2027/meta");
-    return metaCas(cas2027);
+    const [{ metaCas }, { enrichiParId }] = await Promise.all([
+      import("../_v2027/meta"),
+      import("@/lib/cas-concrets/chargeur-enrichis"),
+    ]);
+    return metaCas(cas2027, enrichiParId(cas2027.id));
   }
   if (!CAS_CONCRETS_AFFICHES) return {};
   const cs = getCaseStudy(slug);

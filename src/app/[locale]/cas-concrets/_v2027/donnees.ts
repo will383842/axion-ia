@@ -18,6 +18,7 @@ import {
   versCarte,
   type Filtres,
 } from "@/lib/cas-concrets/liste";
+import { enrichiParId } from "@/lib/cas-concrets/chargeur-enrichis";
 import { prochesDuCas } from "@/lib/cas-concrets/proches";
 import { casPublies, dateDernierePublication, datesDuCas } from "@/lib/cas-concrets/publication";
 import type { CasConcret, Gain } from "@/lib/cas-concrets/types";
@@ -30,6 +31,7 @@ export function donneesPageCas(cas: CasConcret): DonneesPageCas {
     cas,
     proches: prochesDuCas(cas, casPublies()).map((c) => (c ? versCarte(c) : null)),
     dates: datesDuCas(cas.id),
+    enrichi: enrichiParId(cas.id),
   };
 }
 

@@ -8,6 +8,8 @@ import { casConcretsAllumes, valeurCleCasConcrets } from "../cle";
 import { secteursDuCas, fonctionsDuCas } from "../facettes";
 import { sontVoisins } from "../liste";
 import { tournuresInterditesDuCas } from "../mots-interdits";
+import { enrichiParId, idsEnrichis, idsPretsAPublier } from "../chargeur-enrichis";
+import { motifNonPubliable } from "../enrichi";
 import { REGLES, casPublieParSlug, casPublies, estPublie } from "../publication";
 import { aRemarqueDeDroit, idsPublies, motifExclusion, verifierVagues } from "../vagues";
 import {
@@ -144,7 +146,8 @@ describe("règles des vagues", () => {
 });
 
 describe("ce qui est public", () => {
-  const [a, b, c] = libres;
+  // Seuls des cas à contenu enrichi publiable peuvent figurer dans une vague publiée (règle 6).
+  const [a, b, c] = ["AA-09", "AA-14", "OC-18"];
   const deuxVagues = [vague("v1", [a!, b!], true), vague("v2", [c!], false)];
   const slug = (id: string) => parId.get(id)!.slug;
 
@@ -181,6 +184,43 @@ describe("ce qui est public", () => {
 
   it("clé allumée, aucune vague publiée : rien de public", () => {
     expect(casPublies({ allume: true, vagues: [...VAGUES] })).toEqual([]);
+  });
+
+  it("une vague publiée sans contenu enrichi pour un cas empêche toute publication", () => {
+    const sansEnrichi = libres.find((id) => !idsEnrichis().includes(id))!;
+    expect(() =>
+      casPublies({ allume: true, vagues: [vague("v1", [a!, sansEnrichi], true)] }),
+    ).toThrow(/sans contenu enrichi publiable/);
+    // La même vague, seulement PROPOSÉE, reste valide : la règle ne vaut qu'à la mise en ligne.
+    expect(casPublies({ allume: true, vagues: [vague("v1", [a!, sansEnrichi], false)] })).toEqual(
+      [],
+    );
+  });
+
+  it("un contenu enrichi qui porte une tournure interdite n'est pas publiable (AA-11 : « offert »)", () => {
+    expect(idsEnrichis().sort()).toEqual(["AA-09", "AA-11", "AA-14", "CV-11", "OC-18"]);
+    expect(idsPretsAPublier().sort()).toEqual(["AA-09", "AA-14", "CV-11", "OC-18"]);
+    expect(motifNonPubliable(enrichiParId("AA-11")!)).toMatch(/offert/);
+    expect(() => casPublies({ allume: true, vagues: [vague("v1", ["AA-11"], true)] })).toThrow(
+      /sans contenu enrichi publiable/,
+    );
+  });
+
+  it("la première vague ne peut pas encore être publiée : son contenu enrichi n'est pas livré", () => {
+    const publiee = VAGUES.map((v) => ({ ...v, publiee: true }));
+    expect(() => casPublies({ allume: true, vagues: publiee })).toThrow(
+      /sans contenu enrichi publiable/,
+    );
+  });
+
+  it("un cas publié porte ses textes réécrits et ses questions longues", () => {
+    const etat = { allume: true, vagues: [vague("v1", [a!], true)] };
+    const publie = casPublieParSlug(slug(a!), etat)!;
+    const e = enrichiParId(a!)!;
+    expect(publie.titre).toBe(e.textes_reecrits.titre);
+    expect(publie.resume_court).toBe(e.textes_reecrits.resume_court);
+    expect(publie.questions).toEqual(e.questions_longues);
+    expect(publie.titre).not.toBe(parId.get(a!)!.titre);
   });
 
   it("une configuration qui viole une règle empêche toute publication", () => {

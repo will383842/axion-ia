@@ -2,8 +2,9 @@
 // Un cas hors vague publiée n'y figure jamais. Clé « cas-concrets » éteinte, ou aucun cas publié : 404
 // (jamais un plan vide). Français seulement. Les vues filtrées (noindex) n'y sont pas.
 //
-// ⚠️ Ce plan n'est PAS encore déclaré dans `sitemap-index.xml` : c'est une ligne à ajouter à l'allumage
-// (`CUSTOM_SITEMAPS`, gardée par `planCasConcrets().length > 0`), avec l'accord de la session SEO.
+// Ce plan est déclaré dans `sitemap-index.xml` (`CUSTOM_SITEMAPS`), sous la même condition : au moins une entrée.
+// Les pages de cas publiées entrent donc au plan du site par ce fichier, sans passer par `app/sitemap.ts` ni par
+// `src/lib/seo/fraicheur.ts` : leur date vient de leur vague (ou du contenu enrichi), pas des familles éditoriales.
 
 import { planCasConcrets, xmlPlan } from "@/lib/cas-concrets/plan";
 

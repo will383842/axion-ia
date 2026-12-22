@@ -39,6 +39,16 @@ export const LIBELLES = {
   enBref: "En bref",
   extrait: "Vos comptes",
   avant: "Aujourd'hui",
+  /* Pages à contenu enrichi (spécification GEO) : libellés courts, comptés dans les mots communs. */
+  fictif: "Données fictives",
+  demoEntree: "Au départ",
+  demoRegle: "La règle",
+  demoRole: "Ce que fait l'IA",
+  prerequis: "Ce qu'il faut au départ",
+  limites: "Quand cela ne marche pas",
+  source: "Source :",
+  publieLe: "publié le",
+  consulteLe: "consulté le",
 } as const;
 
 /** Suite de la réponse courte : qui, où. Le résumé du cas vient avant, tel quel. */

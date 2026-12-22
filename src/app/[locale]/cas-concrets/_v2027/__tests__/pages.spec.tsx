@@ -45,7 +45,7 @@ import { SITE_URL } from "@/lib/site-url";
 const RACINE = path.resolve(__dirname, "../../../../../..");
 const catalogue = tousLesCas();
 const parId = new Map(catalogue.map((c) => [c.id, c]));
-const vague = VAGUES[0]!.cas.map((id) => parId.get(id)!);
+const vague = VAGUES.find((v) => v.nom === "vague-1")!.cas.map((id) => parId.get(id)!);
 const dates = { publication: "2027-01-05", modification: "2027-01-05" };
 const unParGain = GAINS.map((g) => vague.find((c) => c.gain_principal === g)!);
 
@@ -237,8 +237,8 @@ describe("JSON-LD d'un cas", () => {
 
 describe("métadonnées tirées du cas", () => {
   it("titres et descriptions uniques sur tout le catalogue", () => {
-    expect(new Set(catalogue.map(titreMeta)).size).toBe(catalogue.length);
-    expect(new Set(catalogue.map(descriptionMeta)).size).toBe(catalogue.length);
+    expect(new Set(catalogue.map((c) => titreMeta(c))).size).toBe(catalogue.length);
+    expect(new Set(catalogue.map((c) => descriptionMeta(c))).size).toBe(catalogue.length);
   });
 
   it("le titre est celui du cas ; la marque suit seulement si l'ensemble tient en 60 caractères", () => {

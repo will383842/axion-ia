@@ -6,6 +6,8 @@
  */
 import {
   BlocAppel,
+  BlocConditions,
+  BlocDemonstration,
   BlocFormation,
   BlocGain,
   BlocMain,
@@ -18,6 +20,7 @@ import {
   EnBref,
   Fil,
   TexteHero,
+  demonstrationApresSituation,
   type DonneesPageCas,
 } from "../blocs";
 import { VisuelEquipe } from "../visuels";
@@ -42,28 +45,34 @@ function MemeEquipe() {
   );
 }
 
-export function GabaritEquipe({ cas, proches, dates }: DonneesPageCas) {
+export function GabaritEquipe({ cas, proches, dates, enrichi }: DonneesPageCas) {
+  // La démonstration suit le gain ; pour un échange ou un contrôle, le problème vécu passe avant (modèle § 4).
+  const apres = demonstrationApresSituation(enrichi);
+  const demo = <BlocDemonstration cas={cas} enrichi={enrichi} fond="sable" />;
   return (
     <CadreCas gabarit="equipe">
       <section className="cc-hero" aria-labelledby="hero-heading">
         <div className="p27-in">
           <Fil cas={cas} />
           <div className="cc-hero-g">
-            <TexteHero cas={cas} />
+            <TexteHero cas={cas} enrichi={enrichi} />
             <VisuelEquipe cas={cas} />
           </div>
         </div>
       </section>
-      <EnBref cas={cas} />
-      <BlocGain cas={cas} decor={<MemeEquipe />} />
-      <BlocFormation cas={cas} fond="safran" />
-      <BlocSituation cas={cas} fond="sable" scene />
-      <BlocMoyen cas={cas} forme="bento" />
-      <BlocMain cas={cas} fond="peche" />
-      <BlocPourQui cas={cas} />
-      <BlocQuestions cas={cas} fond="sable" />
-      <BlocProches cas={cas} proches={proches} />
-      <BlocAppel cas={cas} dates={dates} fond="mocha" />
+      <EnBref cas={cas} enrichi={enrichi} />
+      <BlocGain cas={cas} enrichi={enrichi} decor={<MemeEquipe />} />
+      {apres ? null : demo}
+      <BlocFormation cas={cas} enrichi={enrichi} fond="safran" />
+      <BlocSituation cas={cas} enrichi={enrichi} fond="sable" scene />
+      {apres ? demo : null}
+      <BlocMoyen cas={cas} enrichi={enrichi} forme="bento" />
+      <BlocConditions enrichi={enrichi} fond="sable" />
+      <BlocMain cas={cas} enrichi={enrichi} fond="peche" />
+      <BlocPourQui cas={cas} enrichi={enrichi} />
+      <BlocQuestions cas={cas} enrichi={enrichi} fond="sable" />
+      <BlocProches cas={cas} enrichi={enrichi} proches={proches} />
+      <BlocAppel cas={cas} enrichi={enrichi} dates={dates} fond="mocha" />
     </CadreCas>
   );
 }

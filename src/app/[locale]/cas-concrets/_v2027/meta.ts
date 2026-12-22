@@ -13,15 +13,15 @@ import {
   imagePartage,
   titreMeta,
 } from "@/lib/cas-concrets/seo";
-import type { CasConcret } from "@/lib/cas-concrets/types";
+import type { CasConcret, CasEnrichi } from "@/lib/cas-concrets/types";
 import { SITE_URL } from "@/lib/site-url";
 
 import { HUB } from "./textes";
 
-export async function metaCas(cas: CasConcret): Promise<Metadata> {
-  const titre = titreMeta(cas);
-  const description = descriptionMeta(cas);
-  const image = imagePartage(cas);
+export async function metaCas(cas: CasConcret, enrichi?: CasEnrichi | null): Promise<Metadata> {
+  const titre = titreMeta(cas, enrichi);
+  const description = descriptionMeta(cas, enrichi);
+  const image = imagePartage(cas, enrichi);
   const meta = await buildProductMetadata({
     locale: "fr",
     path: cheminCas(cas.slug),
@@ -34,7 +34,7 @@ export async function metaCas(cas: CasConcret): Promise<Metadata> {
     ogImageAlt: image.alt,
     seulementFr: true,
   });
-  // Le résumé du cas est repris EN ENTIER (une phrase) : jamais coupé par « … ».
+  // La description (résumé du cas ou description enrichie) est reprise EN ENTIER : jamais coupée par « … ».
   return {
     ...meta,
     title: { absolute: titre },

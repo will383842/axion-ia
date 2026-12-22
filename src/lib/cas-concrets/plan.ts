@@ -4,6 +4,7 @@
  */
 import "server-only";
 
+import { enrichiParId } from "@/lib/cas-concrets/chargeur-enrichis";
 import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
 import { casPublies, datesDuCas, dateDernierePublication } from "@/lib/cas-concrets/publication";
 import { URL_HUB, imagePartage, urlCas } from "@/lib/cas-concrets/seo";
@@ -24,7 +25,7 @@ export function planCasConcrets(): EntreePlan[] {
     ...publies.map((c) => ({
       loc: urlCas(c.slug),
       lastmod: datesDuCas(c.id).modification,
-      image: imagePartage(c).url,
+      image: imagePartage(c, enrichiParId(c.id)).url,
     })),
   ];
 }

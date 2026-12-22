@@ -9,9 +9,10 @@
 import { SITE_URL } from "@/lib/site-url";
 
 import { altScene, sceneDuDecor, type Scene } from "./decors";
+import { AUTEUR_CAS, cheminImageExemple } from "./enrichi";
 import { NOM_GAIN } from "./facettes";
 import type { CarteCas } from "./liste";
-import type { CasConcret } from "./types";
+import type { CasConcret, CasEnrichi } from "./types";
 
 export const MARQUE = "Axion-IA.com";
 export const SUFFIXE_TITRE = ` · ${MARQUE}`;
@@ -27,15 +28,25 @@ export const cheminCas = (slug: string): string => `/cas-concrets/${slug}`;
 export const urlCas = (slug: string): string => `${SITE_URL}/fr${cheminCas(slug)}`;
 export const URL_HUB = `${SITE_URL}/fr/cas-concrets`;
 
-/** Titre de l'onglet : le titre du cas, suivi de la marque si l'ensemble tient en 60 caractères. */
-export function titreMeta(cas: Pick<CasConcret, "titre">): string {
-  const avecMarque = `${cas.titre}${SUFFIXE_TITRE}`;
-  return avecMarque.length <= TITRE_MAX ? avecMarque : cas.titre;
+type Enrichi = CasEnrichi | null | undefined;
+
+/** Le titre de la page (H1, `name`, `headline`) : la question du contenu enrichi, sinon le titre du cas. */
+export const titrePage = (cas: Pick<CasConcret, "titre">, enrichi?: Enrichi): string =>
+  enrichi?.titre_question ?? cas.titre;
+
+/**
+ * Titre de l'onglet : le titre de la page, suivi de la marque si l'ensemble tient en 60 caractères.
+ * Avec un contenu enrichi, c'est la même question que le H1 (60 caractères au plus par le schéma : jamais coupée).
+ */
+export function titreMeta(cas: Pick<CasConcret, "titre">, enrichi?: Enrichi): string {
+  const titre = titrePage(cas, enrichi);
+  const avecMarque = `${titre}${SUFFIXE_TITRE}`;
+  return avecMarque.length <= TITRE_MAX ? avecMarque : titre;
 }
 
-/** Description : le résumé court du cas, tel quel (une phrase, le gain d'abord). */
-export function descriptionMeta(cas: Pick<CasConcret, "resume_court">): string {
-  return cas.resume_court;
+/** Description : celle du contenu enrichi, sinon le résumé court du cas, tel quel. */
+export function descriptionMeta(cas: Pick<CasConcret, "resume_court">, enrichi?: Enrichi): string {
+  return enrichi?.meta_description ?? cas.resume_court;
 }
 
 export interface ImagePartage {
@@ -49,7 +60,21 @@ export interface ImagePartage {
 export const cheminImageScene = (scene: Scene): string =>
   `/images/cas-concrets/partage-${scene}-1200x630.png`;
 
-export function imagePartage(cas: Pick<CasConcret, "decor">): ImagePartage {
+/**
+ * Image de la page (partage, JSON-LD, plan du site). Avec un contenu enrichi : l'image de l'exemple, fabriquée
+ * à partir des données fictives de la page, et son texte alternatif. Sinon : l'image de la scène.
+ */
+export function imagePartage(
+  cas: Pick<CasConcret, "decor" | "slug">,
+  enrichi?: Enrichi,
+): ImagePartage {
+  if (enrichi)
+    return {
+      url: `${SITE_URL}${cheminImageExemple(cas.slug)}`,
+      largeur: 1200,
+      hauteur: 630,
+      alt: enrichi.image.alt,
+    };
   return {
     url: `${SITE_URL}${cheminImageScene(sceneDuDecor(cas.decor))}`,
     largeur: 1200,
@@ -66,17 +91,31 @@ export interface DatesPage {
 
 type Noeud = Record<string, unknown>;
 
-/** Graphe JSON-LD d'une page de cas. Le fil d'Ariane est émis par le composant `FilAriane` (même `@id`). */
-export function jsonLdCas(cas: CasConcret, dates: DatesPage): ReadonlyArray<Noeud> {
+/**
+ * Graphe JSON-LD d'une page de cas. Le fil d'Ariane est émis par le composant `FilAriane` (même `@id`).
+ *
+ * Tout ce qui est balisé est AFFICHÉ sur la page, dans les mêmes mots. Avec un contenu enrichi :
+ * titre = la question (H1), description = la réponse directe, `about` = la définition, `hasPart` = le tableau de la
+ * démonstration (son `<caption>`), auteur = la signature. `citation` n'existe QUE si le cas a un chiffre public :
+ * `chiffre_public: null` ne produit aucune clé, ni vide ni zéro. Jamais de `reviewedBy`.
+ */
+export function jsonLdCas(
+  cas: CasConcret,
+  dates: DatesPage,
+  enrichi?: Enrichi,
+): ReadonlyArray<Noeud> {
   const url = urlCas(cas.slug);
-  const image = imagePartage(cas);
+  const image = imagePartage(cas, enrichi);
+  const nom = titrePage(cas, enrichi);
+  const description = enrichi?.reponse_directe ?? cas.resume_court;
+  const chiffre = enrichi?.chiffre_public ?? null;
   const graphe: Noeud[] = [
     {
       "@type": "WebPage",
       "@id": `${url}#webpage`,
       url,
-      name: cas.titre,
-      description: cas.resume_court,
+      name: nom,
+      description,
       inLanguage: "fr-FR",
       isPartOf: { "@id": SITE_ID },
       breadcrumb: { "@id": `${url}#breadcrumb` },
@@ -87,14 +126,27 @@ export function jsonLdCas(cas: CasConcret, dates: DatesPage): ReadonlyArray<Noeu
       mainEntity: { "@id": `${url}#article` },
       speakable: {
         "@type": "SpeakableSpecification",
-        cssSelector: ["#hero-heading", "[data-en-bref]"],
+        cssSelector: enrichi
+          ? ["#hero-heading", "[data-en-bref]", "[data-definition]"]
+          : ["#hero-heading", "[data-en-bref]"],
       },
+      ...(enrichi
+        ? {
+            hasPart: {
+              "@type": "Table",
+              "@id": `${url}#demonstration`,
+              name: enrichi.demonstration.sortie.titre,
+              cssSelector: "#cc-demo-tableau",
+            },
+          }
+        : {}),
     },
     {
       "@type": "Article",
       "@id": `${url}#article`,
-      headline: cas.titre.slice(0, 110),
-      description: cas.resume_court,
+      headline: nom.slice(0, 110),
+      ...(enrichi ? { alternativeHeadline: cas.titre } : {}),
+      description,
       // Le cas est un exemple type : on le dit aussi aux moteurs, dans les mots de la page.
       disambiguatingDescription: MENTION_EXEMPLE,
       genre: "Exemple type",
@@ -104,9 +156,32 @@ export function jsonLdCas(cas: CasConcret, dates: DatesPage): ReadonlyArray<Noeu
       image: { "@id": `${url}#image` },
       datePublished: dates.publication,
       dateModified: dates.modification,
-      author: { "@id": ORGANISATION_ID },
+      author: enrichi
+        ? { "@type": "Person", "@id": AUTEUR_CAS.id, name: AUTEUR_CAS.nom, url: AUTEUR_CAS.url }
+        : { "@id": ORGANISATION_ID },
       publisher: { "@id": ORGANISATION_ID },
       isPartOf: { "@id": `${URL_HUB}#collectionpage` },
+      ...(enrichi
+        ? {
+            about: {
+              "@type": "DefinedTerm",
+              "@id": `${url}#definition`,
+              name: enrichi.requete_principale,
+              description: enrichi.definition,
+            },
+          }
+        : {}),
+      ...(chiffre
+        ? {
+            citation: {
+              "@type": "CreativeWork",
+              name: chiffre.titre,
+              url: chiffre.url,
+              datePublished: chiffre.publie_le,
+              publisher: { "@type": "Organization", name: chiffre.source },
+            },
+          }
+        : {}),
     },
     {
       "@type": "ImageObject",
@@ -116,7 +191,8 @@ export function jsonLdCas(cas: CasConcret, dates: DatesPage): ReadonlyArray<Noeu
       encodingFormat: "image/png",
       width: image.largeur,
       height: image.hauteur,
-      caption: image.alt,
+      caption: enrichi?.image.legende ?? image.alt,
+      ...(enrichi ? { description: image.alt } : {}),
     },
   ];
   if (cas.questions.length > 0) {

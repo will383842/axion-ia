@@ -11,7 +11,10 @@
  *   2. CV-32, TR-14, AO-42 et SP-15 ne figurent dans AUCUNE vague (vérification sur source officielle en attente) ;
  *   3. un cas dont `a_verifier_droit` n'est pas vide est exclu, sauf s'il est inscrit dans `DROIT_VERIFIE` ;
  *   4. un cas ne figure que dans une vague, et il existe au catalogue ;
- *   5. une vague n'est publiée que si toutes les précédentes le sont.
+ *   5. une vague n'est publiée que si toutes les précédentes le sont ;
+ *   6. une vague ne passe à `publiee: true` que si CHACUN de ses cas a un contenu enrichi publiable
+ *      (`src/content/cas-concrets/enrichis/`, spécification GEO, chargé par `chargeur-enrichis.ts`) : sans lui,
+ *      la configuration est refusée et rien n'est mis en ligne.
  */
 
 export interface Vague {
@@ -43,7 +46,10 @@ export const CAS_EN_ATTENTE_SOURCE_OFFICIELLE: ReadonlyArray<string> = [
 export const DROIT_VERIFIE: ReadonlyArray<{ id: string; date: string; verification: string }> = [];
 
 /**
- * Les vagues. La première est PROPOSÉE (40 cas variés), pas activée.
+ * Les vagues. La première est PROPOSÉE (40 cas variés), pas activée : elle reste `publiee: false` tant que le
+ * contenu enrichi de ses 40 cas n'est pas livré (règle 6). Au 22/12, un seul l'est : AA-09.
+ * Contenus enrichis déjà branchés hors de cette vague : AA-14, OC-18, CV-11 (publiables) et AA-11 (retenu : son
+ * texte contient « offerts », mot interdit en public). Les mettre en ligne = les inscrire dans une vague.
  * Choix : aucun cas à remarque de droit, aucun mot interdit en public, pas deux cas voisins, tous les gains,
  * quatorze familles de secteurs, toutes les tailles, des associations et des collectivités.
  */

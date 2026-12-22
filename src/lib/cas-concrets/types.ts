@@ -119,3 +119,118 @@ export const schemaRedirection = z
   .strict();
 
 export type RedirectionCas = z.infer<typeof schemaRedirection>;
+
+/* ── Contenu enrichi d'un cas (spécification GEO, `geo/cas-concrets-geo/MODELE-PAGE-GEO.md`) ─────────────────────── */
+
+export const FORMES_DEMONSTRATION = [
+  "echange",
+  "document",
+  "suivi",
+  "organisation",
+  "controle",
+  "chiffres",
+] as const;
+
+const dateIso = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+/** Chiffre public sourcé. `null` dans le fichier = AUCUN bloc chiffre sur la page (ni vide, ni zéro). */
+export const schemaChiffrePublic = z
+  .object({
+    /** La phrase affichée ; elle nomme sa source. */
+    phrase: texte,
+    valeur: texte,
+    periode: texte,
+    source: texte,
+    titre: texte,
+    url: z.string().url(),
+    publie_le: dateIso,
+    consulte_le: dateIso,
+    /** Passage de la source, mot pour mot (preuve ; non affiché). */
+    extrait: texte,
+  })
+  .strict();
+export type ChiffrePublic = z.infer<typeof schemaChiffrePublic>;
+
+/** Tableau de la démonstration. `titre` = le `<caption>` : il se comprend seul et dit « exemple fictif ». */
+export const schemaSortieDemonstration = z
+  .object({
+    titre: texte,
+    colonnes: z.array(texte).min(2).max(5),
+    lignes: z.array(z.array(texte).min(2).max(5)).min(1),
+  })
+  .strict()
+  .refine((s) => s.lignes.every((l) => l.length === s.colonnes.length), {
+    message: "chaque ligne du tableau doit avoir autant de cellules que de colonnes",
+  });
+
+const TEXTES_REECRITS = {
+  titre: texte,
+  resume_court: texte,
+  ce_que_ca_change: texte,
+  situation_depart: texte,
+  moyen: texte,
+  etapes: z.array(texte).min(1),
+  validation_humaine: texte,
+  formation_associee: texte,
+};
+
+export const schemaEnrichi = z
+  .object({
+    id: z.string().regex(MOTIF_ID),
+    requete_principale: texte,
+    /** Le H1 et le titre d'onglet : la question tapée, 60 caractères au plus (jamais coupée). */
+    titre_question: texte.max(60),
+    meta_description: texte,
+    reponse_directe: texte,
+    /** Une phrase autonome, affichée juste sous la réponse directe. */
+    definition: texte,
+    intertitres: z
+      .object({
+        gain: texte,
+        demonstration: texte,
+        situation: texte,
+        moyen: texte,
+        conditions: texte,
+        validation: texte,
+        questions: texte,
+      })
+      .strict(),
+    forme: z.enum(FORMES_DEMONSTRATION),
+    role_ia: texte,
+    demonstration: z
+      .object({
+        entree: z.array(texte).min(1),
+        traitement: z.array(texte).min(1),
+        sortie: schemaSortieDemonstration,
+        lecture: texte,
+      })
+      .strict(),
+    prerequis: z.array(texte).min(1),
+    limites: z.array(texte).min(1),
+    questions_longues: z.array(schemaQuestion).min(1),
+    chiffre_public: schemaChiffrePublic.nullable(),
+    /** Pourquoi `chiffre_public` est `null` (note de rédaction, jamais affichée). */
+    motif: texte.optional(),
+    a_verifier_droit: z.string().nullable().optional(),
+    liens: z.object({ situation: z.string().nullable(), article: z.string().nullable() }).strict(),
+    image: z
+      .object({
+        alt: texte,
+        legende: texte,
+        lignes: z
+          .array(z.tuple([texte, texte]))
+          .min(2)
+          .max(4),
+        decisive: z.number().int().min(0),
+      })
+      .strict(),
+    /** Lu mais JAMAIS affiché ni balisé : pas de ligne « Relu par » sans relecture réelle (modèle § 6). */
+    relecteur: z.object({ nom: texte, role: texte, lu_le: dateIso }).strict().nullable(),
+    publie_le: dateIso.nullable(),
+    modifie_le: dateIso.nullable(),
+    /** Textes du catalogue réécrits : la page affiche le texte réécrit, jamais l'original (modèle § 11.1). */
+    textes_reecrits: z.object(TEXTES_REECRITS).partial().strict(),
+  })
+  .strict();
+
+export type CasEnrichi = z.infer<typeof schemaEnrichi>;
