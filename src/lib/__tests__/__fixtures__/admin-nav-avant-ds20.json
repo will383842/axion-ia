@@ -13,6 +13,12 @@
       "group": "visibilite"
     },
     {
+      "href": "/fr/p/presence",
+      "label": "Présence du jour",
+      "icon": "MessagesSquare",
+      "group": "visibilite"
+    },
+    {
       "href": "/fr/p",
       "label": "Tableau de bord",
       "icon": "LayoutDashboard",
@@ -1148,6 +1154,12 @@
       "href": "/fr/p/backlinks",
       "label": "Backlinks",
       "icon": "Link2",
+      "group": "visibilite"
+    },
+    {
+      "href": "/fr/p/presence",
+      "label": "Présence du jour",
+      "icon": "MessagesSquare",
       "group": "visibilite"
     },
     {

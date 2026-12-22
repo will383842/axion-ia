@@ -240,7 +240,8 @@ describe("buildAdminNav SSOT", () => {
     // F155 (2026-12-20) : −37 entrées du générateur de contenu (groupe `content_gen`, hors
     // « Questionnaire Baromètre 2027 » passé dans `content`), +1 « Console contenus » : 201 − 37 + 1 = 165.
     // Puis −1 : « Console contenus » devient l'entrée épinglée « Générateur de contenus » (hors groupes).
-    expect(items.length).toBe(164);
+    // +1 « Présence du jour » (2026-12-22, sous Backlinks) : 164 + 1 = 165.
+    expect(items.length).toBe(165);
   });
 
   it("prefixes all INTERNAL hrefs with /fr/<adminPrefix>", () => {
@@ -866,6 +867,7 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/planning/previsionnel",
   "/commandes",
   "/backlinks",
+  "/presence",
   "/contacts",
   "/contacts/a-traiter",
   "/contacts/appels",

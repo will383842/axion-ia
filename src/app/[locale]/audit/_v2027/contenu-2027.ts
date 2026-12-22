@@ -215,7 +215,11 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
     descriptionMeta:
       "Un service perd des heures ? L’audit IA repère les tâches que l’IA peut prendre, les compare et chiffre le plan pour votre budget. Sur devis écrit.",
     ogAlt: "Audit IA d’un service : un plan chiffré en main, sur devis.",
-    h1: { avant: "Audit IA d’un service : un plan ", accent: "chiffré", apres: " en main." },
+    h1: {
+      avant: "Où gagner en ",
+      accent: "marge",
+      apres: " ? L’audit IA d’un service le chiffre.",
+    },
     appui: "Un service passé au crible, un plan chiffré à la clé.",
     pastilles: ["Un service", "Sur site ou à distance", "Sur devis"],
     enBref:
@@ -318,9 +322,9 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
       "Plusieurs services pourraient gagner du temps avec l’IA : par où commencer ? Nous les auditons et chiffrons un plan d’action pour votre direction. Sur devis.",
     ogAlt: "Audit stratégique IA : un plan chiffré pour la direction, sur devis.",
     h1: {
-      avant: "Audit stratégique IA : un plan ",
-      accent: "chiffré",
-      apres: " pour la direction.",
+      avant: "Décidez où investir, ",
+      accent: "chiffres en main",
+      apres: " : l’audit stratégique IA.",
     },
     appui: "Plusieurs services regardés ensemble, une feuille de route commune.",
     pastilles: ["Plusieurs services", "Sur site ou à distance", "Sur devis"],
