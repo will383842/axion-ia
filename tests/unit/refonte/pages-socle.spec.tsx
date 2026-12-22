@@ -170,6 +170,9 @@ describe("aucun JavaScript client ajouté", () => {
         // Exception voulue (allumage de /contact) : le formulaire court à 3 champs est un îlot client NOUVEAU ;
         // l'ancien formulaire complet reste intact pour l'ancienne page et ses autres usages.
         if (/[\\/]FormulaireContactCourt\.tsx$/.test(c)) continue;
+        // Exception voulue (CARTE-6, zoom de la carte de France) : deux îlots clients NOUVEAUX, chargés à la demande
+        // (arrivée dans l'écran ou première interaction), jamais dans le premier chargement.
+        if (/carte-france[\\/](ChargeurZoom|ZoomCarte)\.tsx$/.test(c)) continue;
         if (!dejaPresents.has(c)) fautes.push(`${route} : ${c}`);
       }
     }
