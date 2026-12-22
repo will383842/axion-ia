@@ -14,7 +14,7 @@ export function FaqListe({
   questions,
   premiereOuverte = false,
   autresApres,
-  rendu = (t) => t,
+  rendu,
 }: {
   id: string;
   questions: ReadonlyArray<QuestionFaq>;
@@ -34,9 +34,11 @@ export function FaqListe({
   const autres = questions.slice(coupe);
   const ligne = (x: QuestionFaq, i: number) => (
     <details key={x.q} name={id} open={premiereOuverte && i === 0 ? true : undefined}>
-      <summary data-faq-q>{rendu(x.q)}</summary>
+      {/* `summary` est en `flex` : une question mise en forme (texte et `<span>` de la marque) y ferait une colonne par
+          morceau. Elle tient donc dans UN seul élément. Sans `rendu`, un seul texte : rien ne change. */}
+      <summary data-faq-q>{rendu ? <span>{rendu(x.q)}</span> : x.q}</summary>
       <p className="p27-rep" data-faq-a>
-        {rendu(x.r)}
+        {rendu ? rendu(x.r) : x.r}
       </p>
     </details>
   );

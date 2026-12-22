@@ -13,6 +13,7 @@ import { SITE_URL } from "@/lib/seo";
 import { dateLongue } from "@/app/[locale]/actualites/_v2027/commun";
 import { FIN_FICHE_2027 } from "./contenu-2027";
 import { CadreImage2027, Voisines2027, type ImageGalerie } from "./commun";
+import { OuvrirEnGrand, VueEnGrand } from "./VueEnGrand";
 
 export interface PropsFicheGalerie2027 {
   titre: string;
@@ -170,8 +171,8 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
       >
         <div className="p27-in gf-grille">
           <figure className="gf-fig">
-            <CadreImage2027 largeur={p.largeur} hauteur={p.hauteur}>
-              <a className="gf-zoom" href={p.src}>
+            <span className="gf-vitrine">
+              <CadreImage2027 largeur={p.largeur} hauteur={p.hauteur}>
                 {/* Même adresse que le JSON-LD (`contentUrl`) : une seule URL pour le visuel et les données. Pas de
                     `<picture>` : `/_next/image` choisit déjà AVIF ou WebP, et React ne précharge en tête du HTML
                     (avant la feuille de style) qu'une image `fetchPriority="high"` posée seule. */}
@@ -186,8 +187,14 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
                   fetchPriority="high"
                   decoding="async"
                 />
-              </a>
-            </CadreImage2027>
+              </CadreImage2027>
+              <OuvrirEnGrand classe="gf-zoom" src={p.src}>
+                <span className="gf-signe">
+                  <Icone2027 nom="loupe" />
+                  <span>Voir en grand</span>
+                </span>
+              </OuvrirEnGrand>
+            </span>
             <p className="gf-type">{type}</p>
             <figcaption>
               <details className="gf-leg">
@@ -220,10 +227,10 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
               <div className="gf-actions">
                 {reserve ? (
                   <>
-                    <a className="gf-btn" href={p.src}>
+                    <OuvrirEnGrand classe="gf-btn" src={p.src}>
                       <Icone2027 nom="loupe" />
                       Voir en grand
-                    </a>
+                    </OuvrirEnGrand>
                     <a className="gf-lien" href="#droits">
                       Droits de l’image
                     </a>
@@ -239,9 +246,9 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
                       <Icone2027 nom="telecharger" />
                       Télécharger JPG
                     </a>
-                    <a className="gf-lien" href={p.src}>
+                    <OuvrirEnGrand classe="gf-lien" src={p.src}>
                       Voir en grand
-                    </a>
+                    </OuvrirEnGrand>
                   </>
                 )}
               </div>
@@ -431,6 +438,14 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
             ) : null}
           </div>
         </div>
+        <VueEnGrand
+          src={p.src}
+          alt={p.alt}
+          titre={p.titre}
+          largeur={p.largeur}
+          hauteur={p.hauteur}
+          lienFichier={!p.reservee}
+        />
       </article>
 
       <div className="gf-bas">

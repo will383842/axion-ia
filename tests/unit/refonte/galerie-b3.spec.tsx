@@ -286,17 +286,25 @@ describe("textes existants repris par la version 2027", () => {
   });
 });
 
-describe.each(["galerie-guides-stack", "galerie-fiche"])("feuille %s", (feuille) => {
-  const css = lire(`public/refonte/pages/${feuille}.css`).replace(/\/\*[\s\S]*?\*\//g, "");
-  it("aucun hex ni rgba, toutes les règles sous .p27", () => {
-    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
-    const hors = [...css.matchAll(/([^{}@]+)\{/g)]
-      .map((m) => (m[1] ?? "").trim())
-      .filter((s) => s && !/^(?:from|to|\d+%|(?:media|supports)\b.*)$/.test(s))
-      .map((s) => s.replace(/\([^)]*\)/g, "()"))
-      .flatMap((s) => s.split(","))
-      .map((s) => s.trim())
-      .filter((s) => s && !s.startsWith(".p27"));
-    expect(hors).toEqual([]);
-  });
-});
+describe.each(["galerie-guides-stack", "galerie-fiche", "galerie-fiche-vue"])(
+  "feuille %s",
+  (feuille) => {
+    const css = lire(`public/refonte/pages/${feuille}.css`).replace(/\/\*[\s\S]*?\*\//g, "");
+    it("aucun hex ni rgba, toutes les règles sous .p27", () => {
+      expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
+      // Seule exception : figer la page pendant que la vue agrandie, qui n'existe que sur ces pages, est ouverte.
+      const sansVueOuverte = css.replace(
+        /(?:^|\s)(?::root|body):has\(\.gf-vue:popover-open\)/g,
+        " .p27",
+      );
+      const hors = [...sansVueOuverte.matchAll(/([^{}@]+)\{/g)]
+        .map((m) => (m[1] ?? "").trim())
+        .filter((s) => s && !/^(?:from|to|\d+%|(?:media|supports)\b.*)$/.test(s))
+        .map((s) => s.replace(/\([^)]*\)/g, "()"))
+        .flatMap((s) => s.split(","))
+        .map((s) => s.trim())
+        .filter((s) => s && !s.startsWith(".p27"));
+      expect(hors).toEqual([]);
+    });
+  },
+);

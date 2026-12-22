@@ -172,10 +172,12 @@ describe("structure de la page", () => {
   });
   it("téléphone : tout ce qui suit le bouton est dans un details fermé, aucun bloc hors pli", async () => {
     const { visible } = await rendre();
-    const apres = visible.slice(
-      visible.indexOf("Voir en grand"),
-      visible.indexOf('<section id="appel-final"'),
-    );
+    const apres = visible
+      .slice(visible.indexOf("Télécharger JPG"), visible.indexOf('<section id="appel-final"'))
+      // Vue agrandie : fermée, elle n'est pas affichée.
+      .replace(/<dialog[\s\S]*?<\/dialog>/, "")
+      // Repli des navigateurs sans `popover` : jamais affiché en même temps que le bouton.
+      .replace(/<a class="[^"]*gf-repli"[\s\S]*?<\/a>/g, "");
     const horsPlis = (html: string) => {
       let niveau = 0;
       let dehors = "";
@@ -186,7 +188,7 @@ describe("structure de la page", () => {
       }
       return dehors.trim();
     };
-    expect(horsPlis(apres)).toBe("Voir en grand");
+    expect(horsPlis(apres)).toBe("Télécharger JPGVoir en grand");
     expect(apres).not.toMatch(/<details[^>]* open/);
   });
   it("sans résumé : la description ouvre la page et n'est pas répétée plus bas", async () => {
@@ -196,6 +198,90 @@ describe("structure de la page", () => {
     );
     expect(visible).toMatch(/id="description"[\s\S]*?<p>Derrière, des cloisons/);
     expect(visible.split("Le dirigeant est assis à une table.")).toHaveLength(2);
+  });
+});
+
+describe("« Voir en grand » : vue agrandie sans JavaScript", () => {
+  const ouvrir =
+    /<button type="button" class="([^"]*)gf-ouvrir" popoverTarget="vue-en-grand"[^>]*>/gi;
+  const vue = (html: string) => /<dialog[\s\S]*?<\/dialog>/.exec(html)?.[0] ?? "";
+
+  it.each([
+    ["libre", {}],
+    ["réservée", { licenseType: "all-rights-reserved" }],
+    ["logo", { module: "logo" }],
+  ])(
+    "%s : deux boutons d'ouverture, chacun avec son lien direct vers le fichier",
+    async (_n, image) => {
+      const { visible } = await rendre({}, image);
+      const boutons = [...visible.matchAll(ouvrir)];
+      expect(boutons).toHaveLength(2);
+      const replis = [...visible.matchAll(/<a class="[^"]*gf-repli" href="([^"]*)"/g)];
+      expect(replis).toHaveLength(2);
+      for (const r of replis) expect(r[1]).toMatch(/\/images\/a\.webp\?v=/);
+    },
+  );
+
+  it("une seule vue, nommée, fermée au départ ; Fermer est le premier élément qui prend le focus", async () => {
+    const { visible } = await rendre();
+    expect(visible.match(/<dialog/g)).toHaveLength(1);
+    expect(vue(visible)).toMatch(
+      /^<dialog id="vue-en-grand" popover="auto"[^>]* aria-labelledby="vue-en-grand-titre"/,
+    );
+    expect(vue(visible)).not.toMatch(/^<dialog[^>]* open/);
+    const prenables = [...vue(visible).matchAll(/<(?:button|a|input)\b[^>]*>/g)]
+      .map((m) => m[0])
+      .filter((b) => !/tabindex="-1"/i.test(b));
+    expect(prenables[0]).toContain('class="gf-fermer"');
+    expect(prenables[0]).toMatch(/popoverTargetAction="hide"/i);
+  });
+
+  it("la grande image n'est demandée qu'à l'ouverture, et n'est jamais préchargée", async () => {
+    const { visible } = await rendre();
+    const img = /<img[^>]*>/.exec(vue(visible))?.[0] ?? "";
+    expect(img).toContain('loading="lazy"');
+    expect(img).toMatch(/src="[^"]*\/images\/a\.webp\?v=/);
+    expect(img).toContain(`alt="Alt de l'image"`);
+    expect(img).not.toContain("fetchPriority");
+  });
+
+  it("les règles de la vue sont écrites après l'image de la page, juste avant la vue (LCP)", async () => {
+    const { html } = await rendre();
+    const feuille = html.indexOf('data-feuille="/refonte/pages/galerie-fiche-vue.css"');
+    expect(feuille).toBeGreaterThan(html.indexOf("</h1>"));
+    expect(feuille).toBeLessThan(html.indexOf("<dialog"));
+    expect(html.slice(0, html.indexOf('<figure class="gf-fig"'))).not.toContain(".gf-vue");
+  });
+
+  it("photo réservée : la vue ne propose pas le fichier", async () => {
+    const libre = await rendre();
+    expect(vue(libre.visible)).toContain("Ouvrir le fichier");
+    const reservee = await rendre({}, { licenseType: "all-rights-reserved" });
+    expect(vue(reservee.visible)).not.toContain("Ouvrir le fichier");
+  });
+});
+
+describe("questions fréquentes", () => {
+  it("une question qui porte la marque tient dans UN seul élément du `summary` (sinon, trois colonnes)", async () => {
+    const { html } = await rendre({
+      faq: [
+        {
+          question: "Que propose Axion-IA.com pour les devis ?",
+          reponse: "Un essai sur vos devis.",
+        },
+        { question: "Qui relit le brouillon du devis ?", reponse: "Une personne de votre équipe." },
+      ],
+    });
+    const questions = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)];
+    expect(questions.length).toBeGreaterThan(0);
+    const boite = document.createElement("div");
+    for (const q of questions) {
+      boite.innerHTML = q[1]!;
+      expect(boite.childNodes).toHaveLength(1);
+    }
+    expect(questions.some((q) => q[1]!.includes('<span class="nw">Axion-IA.com</span>'))).toBe(
+      true,
+    );
   });
 });
 

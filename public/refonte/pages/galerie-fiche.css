@@ -86,19 +86,68 @@
     aspect-ratio: 5 / 4;
   }
 }
+/* « Voir en grand » : le cadre entier est le bouton, posé au-dessus de l'image (la pastille en est le signe visible). */
+.p27 .gf-vitrine {
+  position: relative;
+  display: block;
+}
 .p27 .gf-zoom {
-  display: grid;
-  place-items: center;
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
-  min-height: 0;
   cursor: zoom-in;
-  border-radius: 16px;
+  border-radius: 28px;
 }
 .p27 .gf-zoom:focus-visible {
   outline-color: var(--color-mocha);
-  outline-offset: 0;
 }
+/* À cheval sur le bas du cadre, sur la même ligne que le bouton « i » : elle ne cache pas l'image */
+.p27 .gf-signe {
+  position: absolute;
+  right: 64px;
+  bottom: -34px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 44px;
+  padding: 0 1rem 0 0.75rem;
+  box-sizing: border-box;
+  background: var(--color-paper);
+  border: 2px solid var(--color-mocha);
+  border-radius: var(--radius-pill);
+  color: var(--color-mocha);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.p27 .gf-signe svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.p27 .gf-zoom:hover .gf-signe {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .gf-ouvrir {
+  cursor: pointer;
+}
+.p27 .gf-ouvrir.gf-zoom {
+  cursor: zoom-in;
+}
+/* Un seul des deux est affiché : le bouton, ou le lien direct vers le fichier si le navigateur ignore `popover`. */
+@supports selector(:popover-open) {
+  .p27 .gf-repli {
+    display: none !important;
+  }
+}
+@supports not selector(:popover-open) {
+  .p27 .gf-ouvrir {
+    display: none !important;
+  }
+}
+
 /* Taille exacte de l'image dans le cadre : entière, à ses proportions, jamais agrandie au-delà de sa taille.
    Première ligne : navigateurs sans unités de conteneur (image entière aussi, par object-fit). */
 .p27 .gf-cadre img {
@@ -165,7 +214,7 @@
   margin: 0;
 }
 .p27 .gf-leg p:first-of-type {
-  padding: 12px 64px 0 0;
+  padding: 44px 0 0;
 }
 /* Téléphone : bouton rond « i » à cheval sur le bas du cadre ; il ouvre la légende sous l'image */
 .p27 .gf-leg > summary {
@@ -711,6 +760,9 @@
     top: -14px;
     left: 24px;
   }
+  .p27 .gf-zoom {
+    border-radius: 36px;
+  }
   .p27 .gf-intro .p27-h {
     font-size: clamp(2.375rem, 0.9rem + 2.3vw, 3.25rem);
     line-height: 1.02;
@@ -732,8 +784,13 @@
       content-visibility: visible;
       display: block;
     }
+    /* Le bouton « i » a disparu : la pastille prend sa place, la légende commence à sa gauche. */
+    .p27 .gf-signe {
+      right: 24px;
+      bottom: -24px;
+    }
     .p27 .gf-leg p:first-of-type {
-      padding-right: 0;
+      padding: 12px 200px 0 0;
     }
     .p27 .gf-leg > summary,
     .p27 .gf-situer > summary {
