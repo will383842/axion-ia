@@ -984,7 +984,7 @@ const LOTS_SUPPLEMENTAIRES = [
  * Le fichier est dans `private/`, la partie du dépôt que l'image Docker embarque : aucune copie à
  * ajouter au workflow, mais il faut une mise en ligne avant le passage (absent = refus de tout).
  * Il est produit par `scripts/image-bank/anciennes-fiches.cjs`. Les 14 fiches du fondateur y sont
- * (textes seuls) ; les images cachées en sont exclues. Garde : `tests/unit/seo/seed-images-anciennes-fiches.spec.ts`.
+ * (textes seuls) ; les images cachées en sont exclues. Garde : `src/server/image-bank/__tests__/seed-images-anciennes-fiches.spec.ts`.
  */
 const LOT_ANCIENNES = "anciennes-fiches";
 const FICHIER_ANCIENNES = path.join("image-bank", "anciennes-fiches.json");
@@ -1081,7 +1081,7 @@ function lireLotsDesLots() {
 // Les 68 fiches des 4 lots sont créées en base par `semerFiches` (création seule : une
 // fiche existante n'est jamais modifiée). Quand les textes du dépôt sont corrigés, cette
 // portée les reporte en base, et RIEN D'AUTRE :
-//  - seulement les slugs des 4 lots et des anciennes fiches reprises (`LOT_ANCIENNES`), dont
+//  - seulement les slugs des lots et des anciennes fiches reprises (`LOT_ANCIENNES`), dont
 //    celles du fondateur ;
 //  - seulement les champs de texte : titre, titre et description méta, titre et description
 //    OpenGraph, titre d'intégration, alt, légende, résumé, description, FAQ (traduction fr),
