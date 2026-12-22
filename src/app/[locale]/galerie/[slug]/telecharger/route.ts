@@ -26,14 +26,18 @@ import { imageWatermarkService } from "@/server/image-bank/services/image-waterm
 import { hashImageBankIp } from "@/server/image-bank/utils/ip-hash";
 import { getStorageBasePath } from "@/server/image-bank/utils/paths";
 import { ipDepuisEntetes } from "@/lib/client-ip";
-import { imageEstUnLogo } from "@/content/galerie/classement";
 import {
   estSousDroitsReserves,
   libelleDroitsReserves,
+  licenceAffichee,
   mentionDroitsReserves,
 } from "@/server/image-bank/droits-reserves";
-import { resolveCreditHolder } from "@/server/image-bank/services/image-seo.service";
+import {
+  resolveCreditHolder,
+  resolveCreditLine,
+} from "@/server/image-bank/services/image-seo.service";
 import { copyrightNoticeBanque, xmpBanque } from "@/server/image-bank/xmp-banque";
+import { ajouterXmpWebp } from "@/server/image-bank/xmp-webp";
 import { DEFAULT_LICENSE_TYPE, DEFAULT_LICENSE_URL } from "@/server/image-bank/constants";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
@@ -133,17 +137,47 @@ export async function GET(
     }
   }
 
+  // Licence qui fait foi : un logo est réservé même si sa ligne en base dit encore CC BY.
+  const licence = licenceAffichee({ slug, module: image.module, licenseType: image.licenseType });
+  const reservee = estSousDroitsReserves({ licenseType: licence });
+
   // ── Watermark (WebP uniquement, avant conversion éventuelle) ──────────────────
   let outputBuffer: Buffer = buffer;
   if (image.watermarkEnabled && withWatermark && format !== "jpeg" && format !== "jpg") {
     outputBuffer = await imageWatermarkService.apply(buffer, {
       position: "bottom-right",
       opacity: 0.65,
-      // Logo : le filigrane ne doit pas annoncer une licence libre.
-      ...(imageEstUnLogo({ slug, module: image.module }) || estSousDroitsReserves(image)
+      // Logo ou image réservée : le filigrane ne doit pas annoncer une licence libre.
+      ...(reservee
         ? { text: `© ${new Date().getFullYear()} Axion IA SAS — tous droits réservés` }
         : {}),
     });
+  }
+
+  // Image réservée : le fichier remis porte toujours sa mention de droits (XMP), jamais CC BY. Le
+  // XMP du fichier source est repris, sauf s'il annonce une licence libre (logo déposé par la console).
+  let xmpDroits: string | null = null;
+  if (reservee) {
+    const sharp = (await import("sharp")).default;
+    const source = (await sharp(buffer).metadata()).xmp?.toString("utf8");
+    const titulaire = resolveCreditHolder(image.copyrightHolder);
+    xmpDroits =
+      source && !/creativecommons|CC[ -]BY/i.test(source)
+        ? source
+        : xmpBanque({
+            creditText: resolveCreditLine(image.copyrightHolder),
+            createur: titulaire,
+            titulaire,
+            copyrightNotice: mentionDroitsReserves(
+              titulaire,
+              (image.publishedAt ?? image.updatedAt ?? image.createdAt).getFullYear(),
+              "fr",
+              licence,
+            ),
+            droitsReserves: true,
+            conditions: libelleDroitsReserves(licence, "fr"),
+            ficheUrl: `https://axion-ia.com/${locale}/galerie/${slug}`,
+          });
   }
 
   // ── Conversion JPEG on-the-fly si demandée ────────────────────────────────────
@@ -154,32 +188,33 @@ export async function GET(
     const sharp = (await import("sharp")).default;
     let jpeg = sharp(buffer).jpeg({ quality: 92 });
     // Le JPG garde ses métadonnées de crédit (XMP), droits réservés ou CC BY : sans cela, la
-    // conversion les efface et le fichier circule sans mention ni licence.
-    {
-      const reserve = estSousDroitsReserves(image);
+    // conversion les efface et le fichier circule sans mention ni licence. Pour une image réservée
+    // (logo compris), `xmpDroits` fait foi : jamais la licence lue en base ni celle du fichier.
+    let xmp = xmpDroits;
+    if (!xmp) {
       const xmpSource = (await sharp(buffer).metadata()).xmp;
       const titulaire = resolveCreditHolder(image.copyrightHolder);
       const date = image.publishedAt ?? image.updatedAt ?? image.createdAt;
-      const licence = (image.licenseType ?? DEFAULT_LICENSE_TYPE)
+      const licenceLibre = (licence ?? DEFAULT_LICENSE_TYPE)
         .toUpperCase()
         .replace("CC-BY-4.0", "CC BY 4.0");
-      const xmp = xmpSource
+      xmp = xmpSource
         ? xmpSource.toString("utf8")
         : xmpBanque({
-            creditText: titulaire,
-            copyrightNotice: reserve
-              ? mentionDroitsReserves(titulaire, date.getFullYear(), "fr", image.licenseType)
-              : copyrightNoticeBanque(titulaire, date.getFullYear(), licence),
-            ...(reserve
-              ? { droitsReserves: true, conditions: libelleDroitsReserves(image.licenseType, "fr") }
-              : { licenseUrl: DEFAULT_LICENSE_URL }),
+            creditText: resolveCreditLine(image.copyrightHolder),
+            createur: titulaire,
+            titulaire,
+            copyrightNotice: copyrightNoticeBanque(titulaire, date.getFullYear(), licenceLibre),
+            licenseUrl: DEFAULT_LICENSE_URL,
             ficheUrl: `https://axion-ia.com/${locale}/galerie/${slug}`,
           });
-      jpeg = jpeg.withXmp(xmp);
     }
+    jpeg = jpeg.withXmp(xmp);
     outputBuffer = await jpeg.toBuffer();
     contentType = "image/jpeg";
     fileExtension = "jpg";
+  } else if (xmpDroits && outputBuffer.toString("latin1", 8, 12) === "WEBP") {
+    outputBuffer = ajouterXmpWebp(outputBuffer, xmpDroits); // conteneur seul : pixels inchangés
   }
 
   // ── Tracking download (non-blocking) ─────────────────────────────────────────

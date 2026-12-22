@@ -9,6 +9,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { libellePublic } from "@/app/[locale]/galerie/filtres";
+import { estSousLicenceLibre } from "@/server/image-bank/droits-reserves";
 import { isValidModule } from "@/server/image-bank/taxonomy";
 import { cleanImageTitle } from "@/server/image-bank/utils/title";
 import { imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
@@ -136,7 +137,7 @@ export function GalleryGrid({
                   />
                   {/* Badge CC BY 4.0 : teaser presse seulement. Le hub dit la licence en
                       tête de page ; un badge de moins de 16 px n'y est pas toléré. */}
-                  {isCompact && (
+                  {isCompact && estSousLicenceLibre({ ...img, slug: t.slug }) && (
                     <span className="absolute right-2 bottom-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">
                       CC BY 4.0
                     </span>

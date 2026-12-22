@@ -16,6 +16,7 @@ import {
   DEFAULT_ACCESSIBILITY_FEATURES,
   DEFAULT_ACCESSIBILITY_HAZARD,
   DEFAULT_COPYRIGHT_HOLDER,
+  DEFAULT_CREDIT_TEXT,
   DEFAULT_LICENSE_TYPE,
   DEFAULT_LICENSE_URL,
   resolveCopyrightHolder,
@@ -31,12 +32,11 @@ import type { SeoScoreBreakdown } from "../types";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
 import { cleanImageTitle } from "../utils/title";
-import { imageEstUnLogo } from "@/content/galerie/classement";
+import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
 import {
   estPhotoFondateur,
   estSousDroitsReserves,
   mentionDroitsReserves,
-  mentionLogo,
 } from "../droits-reserves";
 
 /**
@@ -44,12 +44,25 @@ import {
  * d'attribution visible). Titulaire par défaut → société légale « Axion IA SAS » ;
  * titulaire réel (photographe, tiers) → conservé tel quel.
  */
-/** Crédit des images génériques (décision de Will, 02/12/2026). */
+/** Titulaire des droits et créateur des images de la banque (décision de Will, 02/12/2026). */
 export const CREDIT_ORGANISATION = "Axion IA SAS";
 
 export function resolveCreditHolder(raw?: string | null): string {
   const holder = resolveCopyrightHolder(raw);
-  return holder === DEFAULT_COPYRIGHT_HOLDER ? CREDIT_ORGANISATION : holder;
+  // « AXION IA SAS » (ancienne saisie) est la même société : une seule graphie affichée.
+  return holder === DEFAULT_COPYRIGHT_HOLDER ||
+    holder.toUpperCase() === CREDIT_ORGANISATION.toUpperCase()
+    ? CREDIT_ORGANISATION
+    : holder;
+}
+
+/**
+ * Ligne de crédit affichée (page, `creditText`, `photoshop:Credit` des fichiers) : la marque
+ * « Axion-IA.com » quand la société est titulaire (décision de Will, 22/12/2026), sinon le tiers.
+ */
+export function resolveCreditLine(raw?: string | null): string {
+  const holder = resolveCreditHolder(raw);
+  return holder === CREDIT_ORGANISATION ? DEFAULT_CREDIT_TEXT : holder;
 }
 
 /**
@@ -104,8 +117,9 @@ export function proprietesLicence(args: {
 }): Record<string, unknown> {
   const { image } = args;
   const creditHolder = resolveCreditHolder(image.copyrightHolder);
+  const creditText = resolveCreditLine(image.copyrightHolder);
   const referenceDate = image.publishedAt ?? image.updatedAt ?? image.createdAt;
-  // Logo d'Axion IA : tous droits réservés. Ni licence, ni page d'acquisition, ni crédit à reprendre.
+  // Logo d'Axion IA : tous droits réservés. Ni licence, ni page d'acquisition.
   const logo = imageEstUnLogo(image);
   // Photo sous « tous droits réservés » (ex. photos du fondateur) : mêmes règles que le logo pour
   // la licence (aucune `license`, aucune `acquireLicensePage`), mais le crédit reste donné.
@@ -131,7 +145,7 @@ export function proprietesLicence(args: {
     },
     copyrightYear: referenceDate.getFullYear(),
     copyrightNotice: logo
-      ? `© ${referenceDate.getFullYear()} ${creditHolder} — ${mentionLogo(image.licenseType)}`
+      ? `© ${referenceDate.getFullYear()} ${creditHolder} — ${MENTION_LOGO_DROITS_RESERVES}`
       : reservee
         ? mentionDroitsReserves(
             creditHolder,
@@ -140,15 +154,13 @@ export function proprietesLicence(args: {
             image.licenseType,
           )
         : buildCopyrightNotice(image, referenceDate, args.locale),
-    ...(logo
+    creditText,
+    ...(logo || reservee
       ? {}
-      : reservee
-        ? { creditText: creditHolder }
-        : {
-            license: image.licenseUrl || DEFAULT_LICENSE_URL,
-            acquireLicensePage: args.pageUrl,
-            creditText: creditHolder,
-          }),
+      : {
+          license: image.licenseUrl || DEFAULT_LICENSE_URL,
+          acquireLicensePage: args.pageUrl,
+        }),
   };
 }
 

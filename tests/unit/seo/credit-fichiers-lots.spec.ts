@@ -45,7 +45,8 @@ describe.each(lots)("lot %s : fichiers crédités", (lot) => {
       const { licenseUrl } = licenceDe(f);
       return !(
         xmp.includes(`${f.copyright} — `) &&
-        /<photoshop:Credit>[^<]+<\/photoshop:Credit>/.test(xmp) &&
+        xmp.includes("<photoshop:Credit>Axion-IA.com</photoshop:Credit>") &&
+        xmp.includes("<plus:CopyrightOwnerName>Axion IA SAS</plus:CopyrightOwnerName>") &&
         (licenseUrl
           ? xmp.includes(`<xmpRights:WebStatement>${licenseUrl}</xmpRights:WebStatement>`)
           : !/WebStatement|creativecommons/.test(xmp) && xmp.includes("UsageTerms"))

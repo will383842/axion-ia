@@ -25,12 +25,18 @@ import { enqueueImageBankEnrich } from "@/server/queue/queues";
 import { slugify } from "@/lib/slug";
 import { SITE_URL } from "@/lib/site-url";
 import { DEFAULT_LICENSE_URL } from "@/server/image-bank/constants";
-import { resolveCreditHolder } from "@/server/image-bank/services/image-seo.service";
+import {
+  resolveCreditHolder,
+  resolveCreditLine,
+} from "@/server/image-bank/services/image-seo.service";
 import { pageUrlFor } from "@/server/image-bank/utils/paths";
 import { copyrightNoticeBanque, xmpBanque } from "@/server/image-bank/xmp-banque";
 import {
   champsLicenceImport,
   LICENCE_TOUS_DROITS_RESERVES,
+  estSousDroitsReserves,
+  libelleDroitsReserves,
+  licenceAffichee,
   mentionDroitsReserves,
 } from "@/server/image-bank/droits-reserves";
 
@@ -115,20 +121,29 @@ export async function uploadImageAction(formData: FormData): Promise<UploadActio
     // Mêmes valeurs que le JSON-LD de la fiche (`creditText`, `copyrightNotice`, `license`) ;
     // l'année est celle de la création, donc celle de `copyrightYear` (publishedAt ?? createdAt).
     const slugFiche = slugifyAscii(meta.title);
-    const droitsReserves = meta.licenseType === LICENCE_TOUS_DROITS_RESERVES;
+    // Un logo (dossier « Logos ») est toujours réservé, même sans choix de licence.
+    const licence = licenceAffichee({
+      slug: slugFiche,
+      module: resolvedModule ?? null,
+      licenseType: meta.licenseType ?? null,
+    });
+    const droitsReserves = estSousDroitsReserves({ licenseType: licence });
     const titulaire = resolveCreditHolder(meta.copyrightHolder);
     const imported = await imageImportService.importImage({
       buffer,
       mimetype: file.type,
       originalFilename: file.name,
       xmp: xmpBanque({
-        creditText: titulaire,
+        creditText: resolveCreditLine(meta.copyrightHolder),
+        titulaire,
         copyrightNotice: droitsReserves
-          ? mentionDroitsReserves(titulaire, new Date().getFullYear(), "fr")
+          ? mentionDroitsReserves(titulaire, new Date().getFullYear(), "fr", licence)
           : copyrightNoticeBanque(titulaire, new Date().getFullYear()),
-        ...(droitsReserves ? { droitsReserves: true } : { licenseUrl: DEFAULT_LICENSE_URL }),
+        ...(droitsReserves
+          ? { droitsReserves: true, conditions: libelleDroitsReserves(licence, "fr") }
+          : { licenseUrl: DEFAULT_LICENSE_URL }),
         ficheUrl: pageUrlFor(SITE_URL, "fr", slugFiche),
-        ...(meta.photographerName ? { createur: meta.photographerName } : {}),
+        createur: meta.photographerName ?? titulaire,
       }),
     });
 

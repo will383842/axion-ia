@@ -15,7 +15,8 @@ Dans `docs/image-bank/<lot>/fiches.json`, champ facultatif `licence`, à côté 
 | `all-rights-reserved-press` | Tous droits réservés, usage de presse et de citation autorisé | vide                 |
 
 - **Champ absent** : `cc-by-4.0`. Pour un logo (`module: "logo"`) : `all-rights-reserved-press`.
-- **Refusé** : une valeur inconnue, ou un logo en `cc-by-4.0`. La fiche n'est pas créée ; l'import
+- **Refusé** : une valeur inconnue, ou un logo avec une autre valeur que
+  `all-rights-reserved-press`. La fiche n'est pas créée ; l'import
   automatique refuse tout le passage dès l'essai à blanc.
 - **Aucune migration** : `licenseType` est une colonne de texte, `licenseUrl` accepte le vide.
 - La fiche, sa FAQ et le JSON-LD reprennent la même phrase (`droits-reserves.ts`). Pour une image
@@ -23,7 +24,15 @@ Dans `docs/image-bank/<lot>/fiches.json`, champ facultatif `licence`, à côté 
   déclare aucune licence pour la galerie.
 
 Le semis ne crée que des fiches absentes : changer `licence` ne modifie pas une image déjà en base.
-Les anciens logos y restent notés `cc-by-4.0`, mais le site les affiche « tous droits réservés ».
+Les anciens logos y restent notés `cc-by-4.0`, mais le site affiche tous les logos de la même façon :
+« tous droits réservés, usage de presse et de citation autorisé » (`licenceAffichee`, règle
+d'affichage : page, FAQ, JSON-LD, badges et fichiers téléchargés).
+
+## Titulaire et crédit
+
+- **Titulaire des droits** : « Axion IA SAS » (`copyrightHolder`, `copyrightNotice`, « © »).
+- **Ligne de crédit** : « Axion-IA.com » (`creditText`, crédit affiché, `photoshop:Credit`).
+- Image d'un tiers : son nom aux deux endroits.
 
 ## Crédit dans les fichiers
 
@@ -32,11 +41,11 @@ npx tsx scripts/image-bank/crediter-lots.mts                          # essai, r
 npx tsx scripts/image-bank/crediter-lots.mts --appliquer --annee=2026
 ```
 
-À lancer après l'ajout d'un lot. Le script écrit dans chaque `.webp`, `-thumb.webp` et `.avif` sans
-crédit les champs IPTC au format XMP : titulaire (`plus:CopyrightOwner`, `dc:rights`), crédit
+À lancer après l'ajout d'un lot. Le script écrit dans chaque `.webp`, `-thumb.webp` et `.avif` les champs IPTC au format XMP : titulaire (`plus:CopyrightOwner`, `dc:rights`), crédit
 « Axion-IA.com » (`photoshop:Credit`), adresse de licence (`xmpRights:WebStatement`) et adresse de
 la fiche. Pour une image réservée, les conditions d'usage (`xmpRights:UsageTerms`) remplacent
-l'adresse de licence. Rien n'est ré-encodé, et un fichier déjà crédité n'est jamais réécrit.
+l'adresse de licence. Rien n'est ré-encodé. Un fichier déjà juste n'est pas
+réécrit ; un ancien crédit est corrigé dans un WebP, son année gardée.
 
 Il met aussi à jour `empreintes-fichiers-lots.json` (SHA-256 de chaque fichier). Pour une image déjà
 en base, `fileHash` se met à jour avec `scripts/image-bank/corriger-dimensions.cjs`.

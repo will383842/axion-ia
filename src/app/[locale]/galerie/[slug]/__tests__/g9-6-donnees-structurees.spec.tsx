@@ -208,7 +208,7 @@ describe("G9-6 — signature et mention de droits", () => {
   it("copyrightNotice en français avec année, créateur Organization", async () => {
     const image = graphe(await rendre()).find((n) => n["@type"] === "ImageObject");
     expect(image?.copyrightNotice).toBe("© 2026 Axion IA SAS — Licence CC BY 4.0");
-    expect(image?.creditText).toBe("Axion IA SAS");
+    expect(image?.creditText).toBe("Axion-IA.com");
     expect((image?.copyrightHolder as Record<string, unknown>).name).toBe("Axion IA SAS");
     const creator = image?.creator as Record<string, unknown>;
     expect(creator).toEqual({ "@id": "https://axion-ia.com/#organization" });

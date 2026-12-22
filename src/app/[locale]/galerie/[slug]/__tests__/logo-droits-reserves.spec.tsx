@@ -139,7 +139,7 @@ describe("fiche d'un logo : tous droits réservés", () => {
     expect(image).toBeDefined();
     expect(image).not.toHaveProperty("license");
     expect(image).not.toHaveProperty("acquireLicensePage");
-    expect(image).not.toHaveProperty("creditText");
+    expect(image?.creditText).toBe("Axion-IA.com");
     expect(String(image?.copyrightNotice)).toContain("tous droits réservés");
     expect(JSON.stringify(image)).not.toMatch(/CC BY|creativecommons/i);
   });
@@ -153,26 +153,30 @@ describe("fiche d'un logo : tous droits réservés", () => {
 const PRESSE = "tous droits réservés, usage de presse et de citation autorisé.";
 
 describe.each([
-  ["fiche actuelle", false],
-  ["fiche 2027", true],
-])("logo officiel, usage de presse autorisé : %s", (_n, nouvelle) => {
+  ["fiche actuelle, nouveau logo", false, "all-rights-reserved-press"],
+  ["fiche actuelle, ancien logo noté CC BY en base", false, "cc-by-4.0"],
+  ["fiche 2027, nouveau logo", true, "all-rights-reserved-press"],
+  ["fiche 2027, ancien logo noté CC BY en base", true, "cc-by-4.0"],
+])("logo, usage de presse autorisé : %s", (_n, nouvelle, licence) => {
   it("page, FAQ et JSON-LD disent la même chose, sans licence libre", async () => {
     refonte.nouvelle = nouvelle;
     const html = await rendre(
       "axion-ia-logo-officiel-cercle-orange-fond-blanc-avatar-profil",
       "logo",
-      "all-rights-reserved-press",
+      licence,
     );
     const visible = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
-    expect(visible).toContain(`Logo Axion-IA.com : ${PRESSE}`);
-    expect(visible).not.toContain(MENTION_LOGO_DROITS_RESERVES);
-    expect(html).not.toMatch(/CC BY|creativecommons|librement/i);
+    expect(MENTION_LOGO_DROITS_RESERVES).toBe(`Logo Axion-IA.com : ${PRESSE}`);
+    expect(visible).toContain(MENTION_LOGO_DROITS_RESERVES);
+    expect(html).not.toMatch(/CC[ -]BY|creativecommons|librement/i);
     const image = noeudImage(html);
     expect(image?.copyrightNotice).toBe(`© 2026 Axion IA SAS — Logo Axion-IA.com : ${PRESSE}`);
+    expect((image?.copyrightHolder as Record<string, unknown>).name).toBe("Axion IA SAS");
+    expect(image?.creditText).toBe("Axion-IA.com");
     expect(image).not.toHaveProperty("license");
     expect(image).not.toHaveProperty("acquireLicensePage");
     // La réponse de la FAQ structurée est la phrase affichée.
-    expect(html.split(`Logo Axion-IA.com : ${PRESSE}`).length).toBeGreaterThan(4);
+    expect(html.split(MENTION_LOGO_DROITS_RESERVES).length).toBeGreaterThan(4);
   });
 });
 
@@ -186,7 +190,7 @@ describe("fiche d'une image qui n'est pas un logo : licence inchangée", () => {
     const image = noeudImage(html);
     expect(image?.license).toBeTruthy();
     expect(image?.acquireLicensePage).toBe("https://axion-ia.com/fr/galerie/audit-ia-pme");
-    expect(image?.creditText).toBe("Axion IA SAS");
+    expect(image?.creditText).toBe("Axion-IA.com");
     expect(image?.copyrightNotice).toBe("© 2026 Axion IA SAS — Licence CC BY 4.0");
   });
 });
