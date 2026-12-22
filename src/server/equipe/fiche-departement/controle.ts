@@ -374,7 +374,7 @@ interface Nombre {
 /** Les nombres d'un texte (sans accents, minuscules), avec leur position. Mêmes écritures que `valeurDansExtrait`. */
 function nombresDe(texte: string): Nombre[] {
   const r: Nombre[] = [];
-  const re = /\d{1,3}(?:[ .]\d{3})+(?:,\d+)?(?!\d)|\d+(?:[.,]\d+)?/g;
+  const re = /\d{1,3}(?:[ .]\d{3})+(?:,\d+)?(?!\d)|(?<!km)\d+(?:[.,]\d+)?/g; // LOCAL-1O : le « 2 » de « km2 » n'est pas un nombre.
   for (const m of texte.matchAll(re)) {
     const brut = m[0];
     const debut = m.index ?? 0;
@@ -405,10 +405,13 @@ function phrasesDe(extrait: string): string[] {
 
 /** Propositions d'un extrait : phrase, ligne, virgule suivie d'une espace, point-virgule et « et ». */
 function propositionsDe(extrait: string): string[] {
-  return sansAccents(extrait)
-    .split(/[\n\r;]+|(?<=[.!?])\s+|,\s+|\s+et\s+/)
-    .map((x) => normaliser(x))
-    .filter((x) => x.length > 0);
+  return (
+    sansAccents(extrait)
+      .split(/[\n\r;]+|(?<=[.!?])\s+|,\s+|\s+et\s+/)
+      // LOCAL-1O : le point qui clôt une phrase n'appartient pas à la proposition (« 2021. » = « 2021 »).
+      .map((x) => normaliser(x).replace(/(?<=\d|[a-z])[.!?]+$/, ""))
+      .filter((x) => x.length > 0)
+  );
 }
 
 /**
@@ -520,10 +523,38 @@ function contientMotEntier(texte: string, mot: string): boolean {
   return new RegExp(`(?<![a-z])${motsDeNom(mot)}(?![a-z])`).test(texte);
 }
 
+/** LOCAL-1O : unités et noms (liste fermée, minuscules, sans accents) qui ne sont jamais ceux d'un indicateur du registre. */
+const UNITES_SANS_RAPPORT: readonly string[] = [
+  "habitants? par km(?:²|2)",
+  "habitants?\\s*/\\s*km(?:²|2)",
+  "hab\\.?\\s*/\\s*km(?:²|2)",
+  "communes?",
+  "km(?:²|2)",
+];
+
+/**
+ * LOCAL-1O : le nombre est suivi d'une unité ou d'un nom qui n'est PAS celui de l'indicateur `id` (communes, km²,
+ * densité, mot-clé d'un AUTRE indicateur) : ce n'est pas une valeur concurrente. Sans unité, ou avec le mot-clé
+ * de `id`, le nombre reste concurrent.
+ */
+function aUneAutreUnite(texte: string, n: Nombre, id: IdChiffre): boolean {
+  const suite = texte.slice(n.fin);
+  const mots = IDS_CHIFFRES.filter((i) => i !== id).flatMap((i) => REGLES_CHIFFRES[i].mots);
+  const fermee = [...UNITES_SANS_RAPPORT, ...mots.map((m) => `${motsDeNom(m)}[a-z]*`)];
+  if (!new RegExp(`^\\s*(?:${fermee.join("|")})(?![a-z])`).test(suite)) return false;
+  // Le mot-clé du même indicateur (« habitants par km² » mis à part) garde sa valeur concurrente.
+  const propres = REGLES_CHIFFRES[id].mots;
+  const densite = /^\s*(?:habitants?|hab\.?)\s*(?:par|\/)\s*km(?:²|2)/.test(suite);
+  if (densite) return true;
+  return !propres.some((m) => new RegExp(`^\\s*${motsDeNom(m)}`).test(suite));
+}
+
 /** Nombres d'une proposition qui peuvent être une valeur d'indicateur : ni année, ni code de département, ni jour de date. */
-function valeursPossibles(texte: string): number[] {
+function valeursPossibles(texte: string, id: IdChiffre): number[] {
   return nombresDe(texte)
-    .filter((n) => !n.annee && !n.code && !MOIS.test(texte.slice(n.fin)))
+    .filter(
+      (n) => !n.annee && !n.code && !MOIS.test(texte.slice(n.fin)) && !aUneAutreUnite(texte, n, id),
+    )
     .map((n) => n.valeur);
 }
 
@@ -576,7 +607,7 @@ function motifRenforce(
       occurrencesDeMots(pj, toutes).length === 0 &&
       occurrencesDeMots(props[kj]!, REGLES_CHIFFRES[id].mots).length > 0;
     if (!porteMot && !serie) continue;
-    for (const v of valeursPossibles(pj)) {
+    for (const v of valeursPossibles(pj, id)) {
       if (v === valeur) continue;
       autres.set(v, [...(autres.get(v) ?? []), pj]);
     }
@@ -824,7 +855,10 @@ function motifListeBlanche(
       const dansPhrase = k >= 0;
       if (dansPhrase) restePhrase.splice(k, 1);
       if (seul.test(q)) continue;
-      const nb = nombresDe(q).find((x) => !x.annee && !x.code);
+      const nb = nombresDe(q).find((x) => !x.annee && !x.code && !aUneAutreUnite(q, x, id));
+      // LOCAL-1O : un nombre suivi d'une autre unité (communes, km², densité, autre indicateur) n'est pas concurrent.
+      if (!nb && nombresDe(q).some((x) => !x.annee && !x.code && aUneAutreUnite(q, x, id)))
+        continue;
       if (!dansPhrase) {
         // Reste du bloc : seule une valeur concurrente de CET indicateur est refusée.
         if (!nb) continue;
@@ -920,7 +954,12 @@ export function motifValeurIndicateur(
       const dist = (n: Nombre) => Math.min(...hits.map((h) => ecart(h, n)));
       const dValeur = Math.min(...candidats.map(dist));
       const concurrent = nombres.some(
-        (n) => !candidats.includes(n) && !n.annee && !n.code && dist(n) < dValeur,
+        (n) =>
+          !candidats.includes(n) &&
+          !n.annee &&
+          !n.code &&
+          !aUneAutreUnite(texte, n, id) &&
+          dist(n) < dValeur,
       );
       if (concurrent) {
         premierMotif ??= "chiffre_autre_nombre_plus_proche_de_l_indicateur";

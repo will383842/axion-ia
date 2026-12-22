@@ -933,6 +933,39 @@ describe("LOCAL-1J : unicité, sous-ensembles, compléments, mots interdits", ()
     expect(r.gardes).toEqual([]);
     expect(r.motifs).toContain("chiffre_plusieurs_valeurs_pour_l_indicateur");
   });
+  it.each([
+    "Le département compte 512 communes. Isère (38) : 1 280 000 habitants en 2021",
+    "Isère (38) : 1 280 000 habitants en 2021. Superficie : 7 431 km²",
+    "Isère (38) : 1 280 000 habitants en 2021. Superficie : 7 431 km2",
+    "Isère (38) : 1 280 000 habitants en 2021. Densité : 172 habitants par km²",
+    "Isère (38) : 1 280 000 habitants en 2021. Densité : 172 hab./km²",
+    "Isère (38) : 1 280 000 habitants en 2021. En 2015 : 1 250 000 habitants",
+  ])("LOCAL-1O, tournure vraie avec un nombre sans rapport : acceptée : %s", (extrait) => {
+    const r = unChiffre({
+      url,
+      extrait,
+      ctx: ctxDep("38", "Isère"),
+      id: "population",
+      valeur: 1280000,
+      annee: 2021,
+    });
+    expect(r.motifs.filter((m) => m.startsWith("chiffre_"))).toEqual([]);
+    expect(r.gardes).toHaveLength(1);
+  });
+  it.each([
+    "Isère (38) : 450 000 habitants en 2021. Superficie : 1 280 000",
+    "Isère (38) : 1 280 000 habitants en 2021. En 2021 : 450 000 habitants",
+  ])("LOCAL-1O, valeur sans unité ou même année : refus : %s", (extrait) => {
+    const r = unChiffre({
+      url,
+      extrait,
+      ctx: ctxDep("38", "Isère"),
+      id: "population",
+      valeur: extrait.startsWith("Isère (38) : 450") ? 450000 : 1280000,
+      annee: 2021,
+    });
+    expect(r.gardes).toEqual([]);
+  });
   it("deux valeurs sans année distincte : les deux sont refusées", () => {
     const e = `Dans ${D} en 2024 : 1 280 000 habitants ; population légale : 1 300 000 habitants`;
     expect(essai(e, "population", 1280000, 2024).motifs).toContain(
