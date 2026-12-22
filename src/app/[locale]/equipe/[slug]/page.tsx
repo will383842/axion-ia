@@ -71,6 +71,7 @@ import {
   lireNouveauxArrivants,
   resoudreFicheEquipe as resoudreSansCache,
 } from "@/lib/equipe/collaborateurs";
+import { construireContenuGeneriqueLocal } from "@/lib/equipe/contenu-generique-local";
 import { lireFicheDepartementAffichee } from "@/lib/equipe/fiche-departement-lecture";
 import { nomDepartementAffiche } from "@/lib/equipe/zone-departement";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
@@ -273,7 +274,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       profil: { prenom: publique.nom },
       seulementFr: true,
     });
-    return { ...meta, title: { absolute: contenu.titreSeo }, robots: { index: true, follow: true } };
+    return {
+      ...meta,
+      title: { absolute: contenu.titreSeo },
+      robots: { index: true, follow: true },
+    };
   }
 
   if (resolu.type === "membre") {
@@ -544,6 +549,20 @@ export default async function PublicAuthorPage({ params }: Props) {
     if (!publique) redirect(CIBLE_REPLI);
     const carteFrance = await carteDesMembres();
     const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
+    // LOCAL-4 : contenu propre à la personne, seulement si la fiche du département est lisible (sinon rien).
+    const ficheLocale = await lireFicheDepartementAffichee(resolu.fiche.departementCode);
+    const contenuLocal = ficheLocale
+      ? construireContenuGeneriqueLocal({
+          slug: publique.slug,
+          prenom: resolu.fiche.prenom,
+          code: ficheLocale.code,
+          clesSecteurs: ficheLocale.secteurs.map((x) => x.cle),
+        })
+      : null;
+    const SectionLocale = contenuLocal
+      ? (await import("@/components/equipe/fiche-departement/FicheDepartement"))
+          .SectionGeneriqueLocale
+      : null;
     return (
       <>
         <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu, { hub: null })} />
@@ -558,6 +577,9 @@ export default async function PublicAuthorPage({ params }: Props) {
             {...(carteFrance ? { carteFrance } : {})}
           />
         </FicheAvecPalette>
+        {contenuLocal && SectionLocale && ficheLocale ? (
+          <SectionLocale contenu={contenuLocal} code={ficheLocale.code} />
+        ) : null}
       </>
     );
   }

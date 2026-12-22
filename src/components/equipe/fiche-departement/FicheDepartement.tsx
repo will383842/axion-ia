@@ -13,6 +13,7 @@ import { getRegionByDepartement, getVilleCore, isVilleIndexable } from "@/conten
 import { Link } from "@/i18n/navigation";
 import { localiserDansDepartement } from "@/lib/equipe/departements";
 import { Container } from "@/components/layout/Container";
+import type { ContenuGeneriqueLocal } from "@/lib/equipe/contenu-generique-local";
 import {
   cleSecteurDepuisLibelle,
   type FicheDepartement as Fiche,
@@ -38,7 +39,7 @@ function secteursAffichables(fiche: Fiche): string[] {
   return liste;
 }
 
-function cheminDepartement(code: string) {
+export function cheminDepartement(code: string) {
   const region = getRegionByDepartement(code);
   return region
     ? ({
@@ -203,6 +204,54 @@ export function FicheDepartementResume({
               className="text-terracotta inline-flex min-h-11 items-center text-base font-semibold underline"
             >
               {`Voir le département : ${nomDepartement}`}
+            </Link>
+          </p>
+        ) : null}
+      </Container>
+    </section>
+  );
+}
+
+/** Page générique d'une personne (LOCAL-4) : introduction, 3 secteurs avec un usage, lien vers les chiffres. Aucun chiffre ici. */
+export function SectionGeneriqueLocale({
+  contenu,
+  code,
+}: {
+  contenu: ContenuGeneriqueLocal;
+  code: string;
+}) {
+  const lien = cheminDepartement(code);
+  return (
+    <section
+      aria-labelledby="generique-locale-titre"
+      data-generique-locale
+      className="bg-sand py-10 sm:py-12"
+    >
+      <Container>
+        <h2
+          id="generique-locale-titre"
+          className="text-fg text-2xl leading-tight font-extrabold tracking-[-0.02em]"
+        >
+          {contenu.titre}
+        </h2>
+        <p className="text-fg-soft mt-3 max-w-3xl text-base leading-relaxed">
+          {contenu.introduction}
+        </p>
+        <ul className="mt-6 grid gap-4 md:grid-cols-3">
+          {contenu.secteurs.map((s) => (
+            <li key={s.libelle} className="bg-paper border-sand-deep rounded-2xl border p-5">
+              <h3 className="text-fg text-base font-bold">{s.libelle}</h3>
+              <p className="text-fg-soft mt-2 text-sm leading-relaxed">{s.usage}</p>
+            </li>
+          ))}
+        </ul>
+        {lien ? (
+          <p className="mt-6">
+            <Link
+              href={lien}
+              className="text-terracotta inline-flex min-h-11 items-center text-base font-semibold underline"
+            >
+              {contenu.lienLibelle}
             </Link>
           </p>
         ) : null}
