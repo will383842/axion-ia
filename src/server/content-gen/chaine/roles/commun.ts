@@ -760,7 +760,7 @@ export const REGLES_MARQUE_PROMPT = [
   "Aucune promesse sur les marchés publics ou les appels d'offres.",
   "Un seul appel à l'action par contenu (le bloc du gabarit est celui-là) : aucun lien de contact, de devis, de rendez-vous, d'inscription ou de journée IA dans le texte ; les liens d'information restent permis.",
   `Premier pas unique : un échange avec une personne de l'équipe (${PREMIER_CONTACT}), par la page contact ; jamais l'étiquette « Diagnostic IA », jamais de durée. Jamais de lien /appel, de Calendly, de réservation ou de paiement en ligne.`,
-  "Public : toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans pourcentage ni priorité ; écris pour LE PUBLIC VISÉ par ce contenu et son secteur. Axion-IA.com s'occupe de la mise en place : ne jamais conseiller au lecteur de la faire seul.",
+  "Public : TPE et PME de tous les métiers, associations, fédérations, groupements, collectivités et administrations, sans pourcentage ni priorité ; écris pour LE PUBLIC VISÉ par ce contenu et son secteur. Axion-IA.com s'occupe de la mise en place : ne jamais conseiller au lecteur de la faire seul.",
 ].join("\n- ");
 
 // Promesse d'obtenir un marché public : verbe de réussite + objet direct (déterminant, adjectif et

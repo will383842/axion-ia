@@ -1,6 +1,6 @@
 // S10 « Merci pour notre échange » (clé `prochaine-etape`, A5 148 × 210 mm, « pack de départ » imprimé ×50) : la
 // page est dessinée d'après la maquette validée par Will (`S10-prochaine-etape`) : hero sombre avec son anneau,
-// bande safran portant le Diagnostic IA gratuit, trois lignes à remplir à la main, contact QR à gauche (mocha,
+// bande safran portant le premier échange gratuit, trois lignes à remplir à la main, contact QR à gauche (mocha,
 // pastille safran, arche braise), pied brique.
 
 import { Text, View } from "@react-pdf/renderer";

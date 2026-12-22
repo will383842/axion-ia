@@ -29,7 +29,7 @@ const FORMATION_JOUR_CTA_PRICE = formatPricePublic(
 // Doctrine commune partagée par les 12 (rappel doctrine Manon brand-voice
 // + AI Act art. 50 disclosure + interdiction superlatifs marketing creux).
 const DOCTRINE_COMMUNE = `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte).
-Cabinet IA opérationnel français. Doctrine v2.5 stricte :
+Axion-IA.com transforme l'entreprise ; l'IA est le moyen. Doctrine v2.5 stricte :
 - Axion-IA-centric ≥ 90 % (méthodologie + exemples chiffrés présentés comme des simulations + tarifs SSOT)
 - Anti-doorway HCU 2024 : angle unique par contenu
 - Mots bannis : "révolutionner", "disruptif", "game-changer", "innovation", "transformation digitale"
@@ -128,7 +128,7 @@ const ALTERNATIVE_TO_CONFIG = buildConfig(
 Présente 4-5 CATÉGORIES d'alternatives GÉNÉRIQUES pour adresser le besoin IA —
 jamais un outil/produit/société réel : faire soi-même en interne, adopter un SaaS
 généraliste, passer par une agence web, recruter un profil IA, mandater un grand
-cabinet généraliste. L'approche Axion-IA (cabinet IA opérationnel) en position 1
+cabinet généraliste. L'approche d'Axion-IA.com en position 1
 (plus opérationnelle), chaque catégorie avec forces/limites neutres. INTERDIT
 ABSOLU de nommer une marque, un produit, un outil ou une société tierce réelle
 (zéro invention, zéro risque juridique). <table> récapitulatif comparatif

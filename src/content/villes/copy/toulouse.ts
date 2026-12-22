@@ -638,7 +638,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           {
             step: "Entretien de positionnement",
             detail:
-              "Un premier échange (45 min à distance ou sur site à Toulouse) pour cartographier votre niveau IA actuel, vos objectifs prioritaires, votre secteur (aérospatiale, IoT, agroalimentaire, services) et vos cas d'usage cibles. Pour les profils aérospatiaux, nous précisons en amont les contraintes de confidentialité applicables.",
+              "Un premier échange (à distance ou sur site à Toulouse) pour cartographier votre niveau IA actuel, vos objectifs prioritaires, votre secteur (aérospatiale, IoT, agroalimentaire, services) et vos cas d'usage cibles. Pour les profils aérospatiaux, nous précisons en amont les contraintes de confidentialité applicables.",
           },
           {
             step: "Séances sur mesure dans votre contexte",
