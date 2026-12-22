@@ -140,7 +140,13 @@ describe("L1 test 10 : réserver avant, solder au coût réel, écrire le rôle"
     const corps = m.appeler.mock.calls[0]![0] as { tools: Array<Record<string, unknown>> };
     expect(corps.tools).toEqual([
       { type: "web_search_20260318", name: "web_search", max_uses: 5 },
-      { type: "web_fetch_20260318", name: "web_fetch", max_uses: 5, max_content_tokens: 8000 },
+      {
+        type: "web_fetch_20260318",
+        name: "web_fetch",
+        max_uses: 5,
+        max_content_tokens: 8000,
+        allowed_callers: ["direct"],
+      },
     ]);
     expect(m.appeler.mock.calls[0]![0]).not.toHaveProperty("temperature");
   });
