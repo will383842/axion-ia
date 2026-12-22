@@ -192,11 +192,12 @@ describe("C40 : réparation de forme avant la porte de la chaîne", () => {
     expect(jugees[0]!.corps).toContain(depose.article.bodyHtml);
   });
 
-  it("sans l'appel à reparerForme, la même sortie est refusée (le test rougit si on le retire)", async () => {
+  it("sans l'appel à reparerForme, les défauts de forme restent en avertissements (C44 : déposé, plus refusé)", async () => {
     monterArticleAReparer();
     const { p, deposes } = ports(false);
     const r = await lancerContenu(besoin, p);
-    expect(deposes).toHaveLength(0);
+    expect(deposes).toHaveLength(1);
+    expect(r.issue === "a_relire" && r.contenu.correctionsARelire).toBeDefined();
     expect(r.issue === "a_relire" && r.contenu.correctionsARelire).not.toEqual([]);
   });
 
