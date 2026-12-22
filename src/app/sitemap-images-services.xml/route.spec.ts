@@ -20,6 +20,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { estFichierPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { GET } from "./route";
 
 const CLE = "QUALIOPI_CERTIFICATION_OBTENUE";
@@ -70,5 +71,16 @@ describe("🔴 sitemap images — la page de certification suit le drapeau", () 
     // Non-vacuité : un sitemap réduit à son enveloppe passerait les deux
     // premières assertions sans rien prouver.
     expect(xml.split("<image:loc>").length - 1).toBeGreaterThan(20);
+  });
+});
+
+describe("photos du fondateur : tous droits réservés", () => {
+  it("aucun portrait ne porte de licence, les autres images gardent la leur", async () => {
+    const blocs = (await (await GET()).text()).split("<image:image>").slice(1);
+    const loc = (b: string) => /<image:loc>([^<]+)/.exec(b)?.[1] ?? "";
+    const portraits = blocs.filter((b) => estFichierPhotoDuFondateur(loc(b)));
+    expect(portraits.length).toBeGreaterThan(20);
+    expect(portraits.filter((b) => b.includes("<image:license>"))).toEqual([]);
+    expect(blocs.some((b) => b.includes("<image:license>"))).toBe(true);
   });
 });

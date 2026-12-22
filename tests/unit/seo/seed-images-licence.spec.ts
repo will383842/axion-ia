@@ -66,11 +66,11 @@ describe("licence écrite par le semis", () => {
     });
   });
 
-  it("photo du fondateur sans champ : réservée, usage de presse", async () => {
+  it("photo du fondateur sans champ : réservée, sans autorisation de presse", async () => {
     const db = base();
     await seed.semerFiches(db, [{ ...photoFondateur, licence: undefined }], muet);
     expect(db.creees[0]).toMatchObject({
-      licenseType: LICENCE_DROITS_RESERVES_PRESSE,
+      licenseType: LICENCE_TOUS_DROITS_RESERVES,
       licenseUrl: null,
     });
   });
@@ -81,6 +81,11 @@ describe("licence écrite par le semis", () => {
     ["clé héritée d'Object", { ...modele, licence: "toString" }, /inconnue/],
     ["logo sous CC BY", { ...logo, licence: "cc-by-4.0" }, /logo/],
     ["photo du fondateur sous CC BY", { ...photoFondateur, licence: "cc-by-4.0" }, /fondateur/],
+    [
+      "photo du fondateur avec usage de presse",
+      { ...photoFondateur, licence: "all-rights-reserved-press" },
+      /fondateur/,
+    ],
     ["logo sans usage de presse", { ...logo, licence: "all-rights-reserved" }, /logo/],
   ])("refus sans création : %s", async (_n, entree, motif) => {
     const { bilan, creee } = await semer(entree);
@@ -109,7 +114,12 @@ describe("licence écrite par le semis", () => {
     // Anciens logos comme les nouveaux : même licence. Les autres anciennes images n'ont pas bougé.
     expect(
       logos.filter(
-        (i) => i.licenseType !== LICENCE_DROITS_RESERVES_PRESSE || i.licenseUrl !== null,
+        (i) =>
+          i.licenseUrl !== null ||
+          i.licenseType !==
+            (estPhotoDuFondateur(i)
+              ? LICENCE_TOUS_DROITS_RESERVES
+              : LICENCE_DROITS_RESERVES_PRESSE),
       ),
     ).toEqual([]);
     const autres = db.creees.filter((i) => !reservee(i));

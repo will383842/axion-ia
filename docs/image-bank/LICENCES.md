@@ -14,11 +14,10 @@ Dans `docs/image-bank/<lot>/fiches.json`, champ facultatif `licence`, à côté 
 | `all-rights-reserved`       | Tous droits réservés                                          | vide                 |
 | `all-rights-reserved-press` | Tous droits réservés, usage de presse et de citation autorisé | vide                 |
 
-- **Champ absent** : `cc-by-4.0`. Pour un logo (`module: "logo"`) ou une photo du fondateur :
-  `all-rights-reserved-press`.
+- **Champ absent** : `cc-by-4.0`. Pour un logo (`module: "logo"`) : `all-rights-reserved-press`.
+  Pour une photo du fondateur : `all-rights-reserved`.
 - **Refusé** : une valeur inconnue, ou un logo ou une photo du fondateur avec une autre valeur que
-  `all-rights-reserved-press`. La fiche n'est pas créée ; l'import
-  automatique refuse tout le passage dès l'essai à blanc.
+  la sienne. La fiche n'est pas créée ; l'import automatique refuse tout le passage dès l'essai à blanc.
 - **Aucune migration** : `licenseType` est une colonne de texte, `licenseUrl` accepte le vide.
 - La fiche, sa FAQ et le JSON-LD reprennent la même phrase (`droits-reserves.ts`). Pour une image
   réservée, le JSON-LD ne porte ni `license`, ni `acquireLicensePage`. Le plan du site d'images ne
@@ -31,7 +30,9 @@ d'affichage : page, FAQ, JSON-LD, badges et fichiers téléchargés).
 
 ## Photos du fondateur
 
-Décision du 22/12/2026 : toute photo où apparaît Williams Jullin suit la même règle que les logos.
+Décision du 22/12/2026 : toute photo où apparaît Williams Jullin est « tous droits réservés », sans
+autorisation de presse ni de citation ajoutée, comme le disent les mentions légales. Hors de la galerie
+(`/illustrations/…`), les pages et le plan d'images des services ne la déclarent pas non plus en CC BY.
 Les photos sont nommées une par une dans `src/content/galerie/photos-fondateur.ts` ; aucune
 reconnaissance de visage. **Pour en ajouter une** : son slug dans cette liste, puis ses fichiers hors
 lot dans `fichiers-photos-fondateur.ts`, puis `crediter-lots.mts`. Une photo déposée par la console
@@ -59,5 +60,8 @@ réécrit ; un ancien crédit est corrigé dans un WebP, son année gardée.
 
 Il traite aussi les photos du fondateur hors lots (vignettes des portraits et espace presse, JPG compris).
 
-Il met aussi à jour `empreintes-fichiers-lots.json` (SHA-256 de chaque fichier). Pour une image déjà
+Le JPG téléchargé d'une ancienne image CC BY porte le crédit « Axion-IA.com », même si son fichier
+d'origine, non modifié, dit « Axion IA SAS ».
+
+Le script met aussi à jour `empreintes-fichiers-lots.json` (SHA-256 de chaque fichier). Pour une image déjà
 en base, `fileHash` se met à jour avec `scripts/image-bank/corriger-dimensions.cjs`.

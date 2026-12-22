@@ -33,12 +33,17 @@ import {
   mentionDroitsReserves,
 } from "@/server/image-bank/droits-reserves";
 import {
+  CREDIT_ORGANISATION,
   resolveCreditHolder,
   resolveCreditLine,
 } from "@/server/image-bank/services/image-seo.service";
 import { copyrightNoticeBanque, xmpBanque } from "@/server/image-bank/xmp-banque";
 import { ajouterXmpWebp } from "@/server/image-bank/xmp-webp";
-import { DEFAULT_LICENSE_TYPE, DEFAULT_LICENSE_URL } from "@/server/image-bank/constants";
+import {
+  DEFAULT_CREDIT_TEXT,
+  DEFAULT_LICENSE_TYPE,
+  DEFAULT_LICENSE_URL,
+} from "@/server/image-bank/constants";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 const RATE_LIMIT_MAX = 10;
@@ -47,6 +52,19 @@ const RATE_LIMIT_KEY_PREFIX = "image-bank:download:ip:";
 
 const ALLOWED_VARIANTS = ["sm", "md", "lg", "xl", "original"] as const;
 type VariantKey = (typeof ALLOWED_VARIANTS)[number];
+
+/**
+ * Les anciennes images CC BY portent « Axion IA SAS » en ligne de crédit : le JPG remis dit
+ * « Axion-IA.com », comme la page. Le fichier d'origine n'est pas touché ; le titulaire (`dc:rights`)
+ * et le crédit d'un tiers sont gardés.
+ */
+function avecLigneDeCredit(xmp: string): string {
+  return xmp.replace(
+    /(<photoshop:Credit>)([^<]*)(<\/photoshop:Credit>)/g,
+    (_tout, avant: string, credit: string, apres: string) =>
+      `${avant}${resolveCreditHolder(credit) === CREDIT_ORGANISATION ? DEFAULT_CREDIT_TEXT : credit}${apres}`,
+  );
+}
 
 export async function GET(
   request: NextRequest,
@@ -161,16 +179,18 @@ export async function GET(
 
   // Image réservée : le fichier remis porte toujours sa mention de droits (XMP), jamais CC BY. Le
   // XMP du fichier source est repris, sauf s'il annonce une licence libre (dépôt par la console) ou
-  // d'autres conditions que la fiche (portrait dont le fichier ne dit pas l'usage de presse).
+  // d'autres conditions que la fiche (usage de presse absent d'un logo, ou resté sur un portrait).
   let xmpDroits: string | null = null;
   if (reservee) {
     const sharp = (await import("sharp")).default;
     const source = (await sharp(buffer).metadata()).xmp?.toString("utf8");
     const titulaire = resolveCreditHolder(image.copyrightHolder);
+    const libelle = libelleDroitsReserves(licence, "fr");
     xmpDroits =
       source &&
       !/creativecommons|CC[ -]BY/i.test(source) &&
-      source.includes(libelleDroitsReserves(licence, "fr"))
+      source.includes(libelle) &&
+      /usage de presse/i.test(source) === /usage de presse/i.test(libelle)
         ? source
         : xmpBanque({
             creditText: resolveCreditLine(image.copyrightHolder),
@@ -183,7 +203,7 @@ export async function GET(
               licence,
             ),
             droitsReserves: true,
-            conditions: libelleDroitsReserves(licence, "fr"),
+            conditions: libelle,
             ficheUrl: `https://axion-ia.com/${locale}/galerie/${slug}`,
           });
   }
@@ -207,7 +227,7 @@ export async function GET(
         .toUpperCase()
         .replace("CC-BY-4.0", "CC BY 4.0");
       xmp = xmpSource
-        ? xmpSource.toString("utf8")
+        ? avecLigneDeCredit(xmpSource.toString("utf8"))
         : xmpBanque({
             creditText: resolveCreditLine(image.copyrightHolder),
             createur: titulaire,

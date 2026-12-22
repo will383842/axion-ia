@@ -14,7 +14,7 @@ import { estPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 export const LICENCE_TOUS_DROITS_RESERVES = "all-rights-reserved";
 
 /**
- * Tous droits réservés, usage de presse et de citation autorisé (logos, photos du fondateur). Valeur
+ * Tous droits réservés, usage de presse et de citation autorisé : les LOGOS seulement. Valeur
  * de texte de la colonne `licenseType` : aucune migration. Posée par `scripts/seed-images.cjs`
  * (champ `licence` des fiches, documenté dans `docs/image-bank/LICENCES.md`).
  */
@@ -37,10 +37,11 @@ export function estSousDroitsReserves(image: { licenseType?: string | null }): b
 }
 
 /**
- * Licence qui fait foi à l'affichage. Un logo d'Axion IA et une photo du fondateur sont TOUJOURS
- * « tous droits réservés, usage de presse et de citation autorisé », même si leur ligne en base dit
- * encore `cc-by-4.0` : règle d'affichage, sans écriture en base. Toute autre image garde la valeur
- * de sa colonne. `slugCanonique` : slug de l'image, quand `slug` est celui d'une traduction.
+ * Licence qui fait foi à l'affichage, même si la ligne en base dit encore `cc-by-4.0` : règle
+ * d'affichage, sans écriture en base. Une photo du fondateur est « tous droits réservés », sans
+ * autorisation de presse ni de citation (mentions légales, « Licence des images ») ; un logo d'Axion IA
+ * est « tous droits réservés, usage de presse et de citation autorisé ». Toute autre image garde la
+ * valeur de sa colonne. `slugCanonique` : slug de l'image, quand `slug` est celui d'une traduction.
  */
 export function licenceAffichee(image: {
   slug?: string | null;
@@ -48,9 +49,8 @@ export function licenceAffichee(image: {
   module?: string | null;
   licenseType?: string | null;
 }): string | null {
-  return imageEstUnLogo(image) || estPhotoDuFondateur(image)
-    ? LICENCE_DROITS_RESERVES_PRESSE
-    : (image.licenseType ?? null);
+  if (estPhotoDuFondateur(image)) return LICENCE_TOUS_DROITS_RESERVES;
+  return imageEstUnLogo(image) ? LICENCE_DROITS_RESERVES_PRESSE : (image.licenseType ?? null);
 }
 
 /** Le badge « CC BY » n'est permis que là : jamais sur un logo ni sur une image réservée. */

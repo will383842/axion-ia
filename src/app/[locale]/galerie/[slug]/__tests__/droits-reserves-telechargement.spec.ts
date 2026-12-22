@@ -70,21 +70,66 @@ beforeEach(async () => {
   bd.fichier = await pixels().webp().toBuffer();
 });
 
-describe("fichier source réservé sans l'usage de presse", () => {
-  it("photo du fondateur : le JPG dit la même chose que la fiche", async () => {
+describe("fichier source réservé, mais à d'autres conditions que la fiche", () => {
+  it("photo du fondateur : le JPG n'autorise ni la presse ni la citation", async () => {
     bd.image = { ...image("all-rights-reserved"), slug: "williams-jullin-portrait-a-son-bureau" };
     bd.fichier = await pixels()
       .withXmp(
         xmpBanque({
           creditText: "Axion IA SAS",
-          copyrightNotice: "© 2026 Axion IA SAS — Tous droits réservés.",
+          copyrightNotice:
+            "© 2026 Axion IA SAS — Tous droits réservés, usage de presse et de citation autorisé.",
           droitsReserves: true,
+          conditions: "Tous droits réservés, usage de presse et de citation autorisé",
           ficheUrl: "https://axion-ia.com/fr/galerie/x",
         }),
       )
       .webp()
       .toBuffer();
-    expect(await jpg()).toContain("Tous droits réservés, usage de presse et de citation autorisé");
+    const xmp = await jpg();
+    expect(xmp).toContain("© 2026 Axion IA SAS — Tous droits réservés.");
+    expect(xmp).not.toMatch(/usage de presse|citation/);
+  });
+});
+
+describe("JPG d'une ancienne image CC BY : crédit « Axion-IA.com »", () => {
+  const ancien = (creditText: string) =>
+    pixels()
+      .withXmp(
+        xmpBanque({
+          creditText,
+          copyrightNotice: `© 2025 ${creditText} — Licence CC BY 4.0`,
+          licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+          ficheUrl: "https://axion-ia.com/fr/galerie/x",
+        }),
+      )
+      .webp()
+      .toBuffer();
+
+  it("la ligne de crédit change, le titulaire, l'année et la licence restent", async () => {
+    bd.image = image("cc-by-4.0", "audits");
+    bd.fichier = await ancien("Axion IA SAS");
+    const xmp = await jpg();
+    expect(xmp).toContain("<photoshop:Credit>Axion-IA.com</photoshop:Credit>");
+    expect(xmp).not.toContain("<photoshop:Credit>Axion IA SAS");
+    expect(xmp).toContain("© 2025 Axion IA SAS — Licence CC BY 4.0");
+    expect(xmp).toContain("creativecommons.org/licenses/by/4.0/");
+  });
+
+  it("un vrai fichier de la banque, tel qu'il est servi", async () => {
+    const { readFileSync } = await vi.importActual<typeof import("node:fs")>("node:fs");
+    bd.image = image("cc-by-4.0", "implementations");
+    bd.fichier = readFileSync(
+      "public/images/axion-ia-5-heures-saisie-supprimees-gain-temps-entreprise-ia-banniere.webp",
+    );
+    expect(bd.fichier.toString("latin1")).toContain("<photoshop:Credit>Axion IA SAS<");
+    expect(await jpg()).toContain("<photoshop:Credit>Axion-IA.com</photoshop:Credit>");
+  });
+
+  it("le crédit d'un tiers est gardé", async () => {
+    bd.image = image("cc-by-4.0", "audits");
+    bd.fichier = await ancien("Jeanne Photo");
+    expect(await jpg()).toContain("<photoshop:Credit>Jeanne Photo</photoshop:Credit>");
   });
 });
 
@@ -126,43 +171,47 @@ describe("JPG d'une image à droits réservés", () => {
 });
 
 describe.each([
-  ["logo", "logo", SLUG],
-  ["photo du fondateur", "audits", "axion-ia-williams-jullin-reunion-dirigeant"],
-])("téléchargement : %s noté CC BY en base, jamais de licence libre", (_o, module, slug) => {
-  const source = () =>
-    pixels()
-      .withXmp(
-        xmpBanque({
-          creditText: "Axion-IA.com",
-          copyrightNotice: "© 2026 Axion IA SAS — Licence CC BY 4.0",
-          licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
-          ficheUrl: "https://axion-ia.com/fr/galerie/x",
-        }),
-      )
-      .webp({ lossless: true })
-      .toBuffer();
+  ["logo", "logo", "axion-ia-logo-x", true],
+  ["photo du fondateur", "audits", "axion-ia-williams-jullin-reunion-dirigeant", false],
+])(
+  "téléchargement : %s noté CC BY en base, jamais de licence libre",
+  (_o, module, slug, presse) => {
+    const source = () =>
+      pixels()
+        .withXmp(
+          xmpBanque({
+            creditText: "Axion-IA.com",
+            copyrightNotice: "© 2026 Axion IA SAS — Licence CC BY 4.0",
+            licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+            ficheUrl: "https://axion-ia.com/fr/galerie/x",
+          }),
+        )
+        .webp({ lossless: true })
+        .toBuffer();
 
-  it.each([
-    ["JPG, fichier sans crédit", "?format=jpeg", false],
-    ["JPG, fichier qui annonce CC BY", "?format=jpeg", true],
-    ["WebP, fichier sans crédit", "?watermark=false", false],
-    ["WebP, fichier qui annonce CC BY", "?watermark=false", true],
-  ])("%s", async (_n, requete, avecCcBy) => {
-    bd.image = image("cc-by-4.0", module);
-    if (avecCcBy) bd.fichier = await source();
-    const res = await GET(
-      new Request(`https://axion-ia.com/fr/galerie/${slug}/telecharger${requete}`) as never,
-      { params: Promise.resolve({ locale: "fr" as const, slug }) },
-    );
-    const sortie = Buffer.from(await res.arrayBuffer());
-    expect(sortie.toString("latin1")).not.toMatch(/creativecommons|CC BY|WebStatement/);
-    const xmp = (await sharp(sortie).metadata()).xmp?.toString("utf8");
-    expect(xmp).toContain("Tous droits réservés, usage de presse et de citation autorisé");
-    expect(xmp).toContain("<photoshop:Credit>Axion-IA.com</photoshop:Credit>");
-    expect(xmp).toContain("<plus:CopyrightOwnerName>Axion IA SAS</plus:CopyrightOwnerName>");
-    if (res.headers.get("Content-Type") === "image/webp") {
-      const brut = (b: Buffer) => sharp(b).raw().toBuffer();
-      expect((await brut(sortie)).equals(await brut(bd.fichier as Buffer))).toBe(true);
-    }
-  });
-});
+    it.each([
+      ["JPG, fichier sans crédit", "?format=jpeg", false],
+      ["JPG, fichier qui annonce CC BY", "?format=jpeg", true],
+      ["WebP, fichier sans crédit", "?watermark=false", false],
+      ["WebP, fichier qui annonce CC BY", "?watermark=false", true],
+    ])("%s", async (_n, requete, avecCcBy) => {
+      bd.image = image("cc-by-4.0", module);
+      if (avecCcBy) bd.fichier = await source();
+      const res = await GET(
+        new Request(`https://axion-ia.com/fr/galerie/${slug}/telecharger${requete}`) as never,
+        { params: Promise.resolve({ locale: "fr" as const, slug }) },
+      );
+      const sortie = Buffer.from(await res.arrayBuffer());
+      expect(sortie.toString("latin1")).not.toMatch(/creativecommons|CC BY|WebStatement/);
+      const xmp = (await sharp(sortie).metadata()).xmp?.toString("utf8");
+      expect(xmp).toContain("Tous droits réservés");
+      expect(xmp?.includes("usage de presse et de citation autorisé")).toBe(presse);
+      expect(xmp).toContain("<photoshop:Credit>Axion-IA.com</photoshop:Credit>");
+      expect(xmp).toContain("<plus:CopyrightOwnerName>Axion IA SAS</plus:CopyrightOwnerName>");
+      if (res.headers.get("Content-Type") === "image/webp") {
+        const brut = (b: Buffer) => sharp(b).raw().toBuffer();
+        expect((await brut(sortie)).equals(await brut(bd.fichier as Buffer))).toBe(true);
+      }
+    });
+  },
+);

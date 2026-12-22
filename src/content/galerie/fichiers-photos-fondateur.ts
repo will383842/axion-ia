@@ -1,7 +1,7 @@
 /**
  * Fichiers du fondateur servis ou téléchargeables HORS des lots de `docs/image-bank` : vignettes des
  * portraits de la galerie et photos de l'espace presse. `scripts/image-bank/crediter-lots.mts` y écrit
- * la mention « tous droits réservés, usage de presse et de citation autorisé ».
+ * la mention « tous droits réservés ».
  * Chemin sous `public/`, puis page à citer sous `https://axion-ia.com/fr/`.
  */
 const PORTRAITS = {
