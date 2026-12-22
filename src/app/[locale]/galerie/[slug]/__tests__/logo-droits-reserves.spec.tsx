@@ -37,8 +37,9 @@ vi.mock("@/lib/i18n/en-to-fr-redirect", () => ({ isEnLocaleDisabled: () => true 
 import ImageDetailPublicPage from "../page";
 import { MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
 
+const refonte = vi.hoisted(() => ({ nouvelle: false }));
 vi.mock("@/lib/refonte/choix", () => ({
-  pageNouvelle: async () => false,
+  pageNouvelle: async () => refonte.nouvelle,
   avecApercu: (_: string, meta: unknown) => meta,
 }));
 
@@ -97,11 +98,14 @@ function traduction() {
   };
 }
 
-async function rendre(slug: string, module: string): Promise<string> {
+async function rendre(slug: string, module: string, licence = "CC BY 4.0"): Promise<string> {
   SLUG = slug;
   PARAMS = Promise.resolve({ locale: "fr" as const, slug });
   const base = traduction();
-  bd.findFirst.mockResolvedValue({ ...base, image: { ...base.image, module } });
+  bd.findFirst.mockResolvedValue({
+    ...base,
+    image: { ...base.image, module, licenseType: licence },
+  });
   return renderToStaticMarkup((await ImageDetailPublicPage({ params: PARAMS })) as ReactNode);
 }
 
@@ -112,6 +116,7 @@ function noeudImage(html: string): Record<string, unknown> | undefined {
 }
 
 beforeEach(() => {
+  refonte.nouvelle = false;
   bd.findFirst.mockReset();
   bd.findMany.mockReset().mockResolvedValue([]);
 });
@@ -142,6 +147,32 @@ describe("fiche d'un logo : tous droits réservés", () => {
   it("un slug du classement est reconnu même si le module en base n'est pas « logo »", async () => {
     const html = await rendre("axion-ia-icone-app-transparent", "autre");
     expect(noeudImage(html)).not.toHaveProperty("license");
+  });
+});
+
+const PRESSE = "tous droits réservés, usage de presse et de citation autorisé.";
+
+describe.each([
+  ["fiche actuelle", false],
+  ["fiche 2027", true],
+])("logo officiel, usage de presse autorisé : %s", (_n, nouvelle) => {
+  it("page, FAQ et JSON-LD disent la même chose, sans licence libre", async () => {
+    refonte.nouvelle = nouvelle;
+    const html = await rendre(
+      "axion-ia-logo-officiel-cercle-orange-fond-blanc-avatar-profil",
+      "logo",
+      "all-rights-reserved-press",
+    );
+    const visible = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
+    expect(visible).toContain(`Logo Axion-IA.com : ${PRESSE}`);
+    expect(visible).not.toContain(MENTION_LOGO_DROITS_RESERVES);
+    expect(html).not.toMatch(/CC BY|creativecommons|librement/i);
+    const image = noeudImage(html);
+    expect(image?.copyrightNotice).toBe(`© 2026 Axion IA SAS — Logo Axion-IA.com : ${PRESSE}`);
+    expect(image).not.toHaveProperty("license");
+    expect(image).not.toHaveProperty("acquireLicensePage");
+    // La réponse de la FAQ structurée est la phrase affichée.
+    expect(html.split(`Logo Axion-IA.com : ${PRESSE}`).length).toBeGreaterThan(4);
   });
 });
 

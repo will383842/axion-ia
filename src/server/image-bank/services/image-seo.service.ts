@@ -31,11 +31,12 @@ import type { SeoScoreBreakdown } from "../types";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
 import { cleanImageTitle } from "../utils/title";
-import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
+import { imageEstUnLogo } from "@/content/galerie/classement";
 import {
   estPhotoFondateur,
   estSousDroitsReserves,
   mentionDroitsReserves,
+  mentionLogo,
 } from "../droits-reserves";
 
 /**
@@ -130,9 +131,14 @@ export function proprietesLicence(args: {
     },
     copyrightYear: referenceDate.getFullYear(),
     copyrightNotice: logo
-      ? `© ${referenceDate.getFullYear()} ${creditHolder} — ${MENTION_LOGO_DROITS_RESERVES}`
+      ? `© ${referenceDate.getFullYear()} ${creditHolder} — ${mentionLogo(image.licenseType)}`
       : reservee
-        ? mentionDroitsReserves(creditHolder, referenceDate.getFullYear(), args.locale)
+        ? mentionDroitsReserves(
+            creditHolder,
+            referenceDate.getFullYear(),
+            args.locale,
+            image.licenseType,
+          )
         : buildCopyrightNotice(image, referenceDate, args.locale),
     ...(logo
       ? {}

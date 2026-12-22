@@ -25,6 +25,10 @@ export interface CreditBanque {
   readonly licenseUrl?: string;
   /** Tous droits réservés : ni `WebStatement`, mais `Marked` et `UsageTerms`. */
   readonly droitsReserves?: boolean;
+  /** Texte de `UsageTerms` si droits réservés ; à défaut, « Tous droits réservés ». */
+  readonly conditions?: string;
+  /** Titulaire des droits (`plus:CopyrightOwner`), s'il doit être nommé à part du crédit. */
+  readonly titulaire?: string;
   /** URL absolue de la fiche de l'image. */
   readonly ficheUrl: string;
   /** Créateur ; à défaut, `creditText`. */
@@ -46,9 +50,14 @@ export function xmpBanque(c: CreditBanque): string {
     ...(c.droitsReserves || !c.licenseUrl
       ? [
           "<xmpRights:Marked>True</xmpRights:Marked>",
-          alt("xmpRights:UsageTerms", "Tous droits réservés"),
+          alt("xmpRights:UsageTerms", c.conditions ?? "Tous droits réservés"),
         ]
       : [`<xmpRights:WebStatement>${echapper(c.licenseUrl)}</xmpRights:WebStatement>`]),
+    ...(c.titulaire
+      ? [
+          `<plus:CopyrightOwner><rdf:Seq><rdf:li rdf:parseType="Resource"><plus:CopyrightOwnerName>${echapper(c.titulaire)}</plus:CopyrightOwnerName></rdf:li></rdf:Seq></plus:CopyrightOwner>`,
+        ]
+      : []),
     `<plus:Licensor><rdf:Seq><rdf:li rdf:parseType="Resource"><plus:LicensorURL>${echapper(c.ficheUrl)}</plus:LicensorURL></rdf:li></rdf:Seq></plus:Licensor>`,
     "</rdf:Description>",
     "</rdf:RDF>",

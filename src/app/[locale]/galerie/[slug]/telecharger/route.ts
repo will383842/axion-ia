@@ -27,7 +27,11 @@ import { hashImageBankIp } from "@/server/image-bank/utils/ip-hash";
 import { getStorageBasePath } from "@/server/image-bank/utils/paths";
 import { ipDepuisEntetes } from "@/lib/client-ip";
 import { imageEstUnLogo } from "@/content/galerie/classement";
-import { estSousDroitsReserves, mentionDroitsReserves } from "@/server/image-bank/droits-reserves";
+import {
+  estSousDroitsReserves,
+  libelleDroitsReserves,
+  mentionDroitsReserves,
+} from "@/server/image-bank/droits-reserves";
 import { resolveCreditHolder } from "@/server/image-bank/services/image-seo.service";
 import { copyrightNoticeBanque, xmpBanque } from "@/server/image-bank/xmp-banque";
 import { DEFAULT_LICENSE_TYPE, DEFAULT_LICENSE_URL } from "@/server/image-bank/constants";
@@ -164,9 +168,11 @@ export async function GET(
         : xmpBanque({
             creditText: titulaire,
             copyrightNotice: reserve
-              ? mentionDroitsReserves(titulaire, date.getFullYear(), "fr")
+              ? mentionDroitsReserves(titulaire, date.getFullYear(), "fr", image.licenseType)
               : copyrightNoticeBanque(titulaire, date.getFullYear(), licence),
-            ...(reserve ? { droitsReserves: true } : { licenseUrl: DEFAULT_LICENSE_URL }),
+            ...(reserve
+              ? { droitsReserves: true, conditions: libelleDroitsReserves(image.licenseType, "fr") }
+              : { licenseUrl: DEFAULT_LICENSE_URL }),
             ficheUrl: `https://axion-ia.com/${locale}/galerie/${slug}`,
           });
       jpeg = jpeg.withXmp(xmp);

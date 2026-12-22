@@ -34,6 +34,8 @@ export interface PropsFicheGalerie2027 {
   /** Mention complète à copier (licence, source) ou mention de droits réservés. */
   attribution: string;
   licence: string;
+  /** Image réservée hors logo : ce qui est permis, avant la mention à recopier. */
+  consigneDroits?: string;
   /** Adresse du texte de la licence (CC BY) : lien conservé comme sur l'ancienne fiche ; absente pour logo et droits réservés. */
   licenceHref?: string | undefined;
   telechargerJpeg: string;
@@ -222,7 +224,8 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
           <p>
             {p.logo
               ? p.attribution
-              : "Cette image n’est pas réutilisable sans autorisation écrite. Mention de droits :"}
+              : (p.consigneDroits ??
+                "Cette image n’est pas réutilisable sans autorisation écrite. Mention de droits :")}
           </p>
         ) : (
           <p>Réutilisez cette image librement en créditant :</p>

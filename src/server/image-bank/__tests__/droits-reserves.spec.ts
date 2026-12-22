@@ -5,9 +5,12 @@ import { proprietesLicence } from "../services/image-seo.service";
 import { xmpBanque } from "../xmp-banque";
 import {
   champsLicenceImport,
+  consigneDroitsReserves,
   estPhotoFondateur,
   estSousDroitsReserves,
+  LICENCE_DROITS_RESERVES_PRESSE,
   LICENCE_TOUS_DROITS_RESERVES,
+  libelleDroitsReserves,
   mentionDroitsReserves,
   photosEnDouble,
 } from "../droits-reserves";
@@ -48,6 +51,28 @@ describe("droits réservés : reconnaissance", () => {
       "© 2026 Axion IA SAS — Tous droits réservés.",
     );
     expect(mentionDroitsReserves("Axion IA SAS", 2026, "en")).toContain("All rights reserved");
+  });
+  it("usage de presse autorisé : réservé, et dit partout de la même façon", () => {
+    const l = LICENCE_DROITS_RESERVES_PRESSE;
+    const phrase = "Tous droits réservés, usage de presse et de citation autorisé";
+    expect(estSousDroitsReserves({ licenseType: l })).toBe(true);
+    expect(libelleDroitsReserves(l, "fr")).toBe(phrase);
+    expect(mentionDroitsReserves("Axion IA SAS", 2026, "fr", l)).toBe(
+      `© 2026 Axion IA SAS — ${phrase}.`,
+    );
+    expect(consigneDroitsReserves(l, "fr")).toMatch(/^Usage de presse et de citation autorisé/);
+    expect(consigneDroitsReserves(LICENCE_TOUS_DROITS_RESERVES, "fr")).toContain(
+      "sans autorisation écrite",
+    );
+    const x = xmpBanque({
+      creditText: "Axion-IA.com",
+      copyrightNotice: "©",
+      droitsReserves: true,
+      conditions: libelleDroitsReserves(l, "fr"),
+      ficheUrl: PAGE,
+    });
+    expect(x).toContain(phrase);
+    expect(x).not.toContain("WebStatement");
   });
   it("champs d'import : défaut inchangé, réservé sans URL de licence", () => {
     expect(champsLicenceImport({})).toEqual({});
