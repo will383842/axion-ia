@@ -11,7 +11,7 @@ export const DESCRIPTION_META =
   "Questionnaire du Baromètre 2027 de l’IA dans les entreprises : 14 questions fermées et 2 questions ouvertes, 5 minutes au plus, réponses anonymes.";
 
 export const SURTITRE = "Baromètre 2027 · 5 minutes";
-export const H1 = { avant: "L’IA dans les entreprises : ", accent: "votre avis" } as const;
+export const H1 = { avant: "L’IA dans les entreprises\u00a0: ", accent: "votre avis" } as const;
 export const APPUI = "14 questions fermées, 2 questions ouvertes.";
 export const EN_BREF =
   "Questionnaire du Baromètre 2027 de l’IA dans les entreprises : 14 questions fermées et 2 questions ouvertes, 5 minutes au plus. Vos réponses sont anonymes : ni nom, ni entreprise, ni coordonnées. Elles servent uniquement à des statistiques. Vous pouvez les retirer à tout moment avec votre code de retrait.";
@@ -25,3 +25,9 @@ export const FIL = [
   { nom: "Baromètre 2027", href: "/observatoire-ia" },
   { nom: "Questionnaire", href: CHEMIN },
 ] as const;
+
+/** Premier écran « le cadran » : bouton, lien discret, étiquettes du cadran, titre du bloc d'information. */
+export const BOUTON = "Répondre aux questions";
+export const LIEN_RETRAIT = "Retirer mes réponses";
+export const CADRAN = { temps: "5 minutes au plus", nombre: "16", unite: "questions" } as const;
+export const TITRE_INFO = { avant: "Ce que deviennent ", accent: "vos réponses" } as const;

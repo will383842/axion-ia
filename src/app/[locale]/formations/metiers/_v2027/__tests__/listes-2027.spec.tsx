@@ -73,7 +73,12 @@ describe.each(CAS)("liste par $nom v2027", (c) => {
     expect(c.html).toContain('data-refonte="2027"');
     expect(c.html).toContain("/refonte/pages/formations.css");
     expect(c.html).toContain("/refonte/pages/formations-listes.css");
-    expect(c.html).toContain("/refonte/pages/formations/carte-formations.svg");
+    // Chaque liste a son propre visuel de héros : la carte pour « métiers », la rue des enseignes pour « secteurs ».
+    expect(c.html).toContain(
+      c.cle === "formations-secteurs"
+        ? 'class="fs-enseigne"'
+        : "/refonte/pages/formations/carte-formations.svg",
+    );
     expect(c.html).toContain("/refonte/pages/formations/nuit-d.svg");
     expect(c.html).toContain("data-en-bref");
   });

@@ -1,0 +1,587 @@
+/*
+ * Formations IA par secteur (/fr/formations/secteurs) v2027, « la rue des enseignes » : feuille propre à la page,
+ * servie comme fichier statique et liée seulement par cette page. Elle s'ajoute à `formations.css` (appel final, FAQ).
+ * Tout est sous `.p27`, classes `fs-`. Aucun hex, aucun rgba : jetons de la charte. Cibles tactiles ≥ 44 px.
+ */
+
+/* ---------- Premier écran ---------- */
+.p27 .fs-hero {
+  overflow: clip;
+  padding-block: var(--s-2) var(--s-4);
+  background:
+    radial-gradient(
+      circle at 8% 96%,
+      color-mix(in srgb, var(--color-pep-peche) 70%, transparent),
+      transparent 46%
+    ),
+    var(--color-bg);
+}
+.p27 .fs-hero-g {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "tete" "rue" "actions";
+  gap: var(--s-2);
+}
+.p27 .fs-tete {
+  grid-area: tete;
+  min-width: 0;
+}
+.p27 .fs-chip {
+  display: inline-flex;
+  margin: var(--s-1) 0 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .fs-hero .p27-h--1 {
+  margin: var(--s-1) 0 0;
+  font-size: clamp(1.875rem, 1rem + 3.9vw, 4.25rem);
+  line-height: 1.02;
+  max-width: 14ch;
+  text-wrap: balance;
+}
+.p27 .fs-appui {
+  margin: var(--s-1) 0 0;
+  max-width: 32ch;
+  font-size: clamp(1.0625rem, 1rem + 0.45vw, 1.375rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-fg-muted);
+}
+.p27 .fs-actions {
+  grid-area: actions;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+/* La rue : une tringle, des enseignes suspendues à des hauteurs inégales. */
+.p27 .fs-rue {
+  grid-area: rue;
+  position: relative;
+  padding-top: 14px;
+}
+.p27 .fs-rue::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -4%;
+  right: -4%;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--color-mocha);
+  box-shadow: 0 6px 12px -6px color-mix(in srgb, var(--color-mocha) 60%, transparent);
+}
+.p27 .fs-rue ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .fs-rue li {
+  --corde: 14px;
+  --r: 0deg;
+  position: relative;
+  min-width: 0;
+  padding-top: var(--corde);
+}
+/* Les deux cordes de l'enseigne. */
+.p27 .fs-rue li::before,
+.p27 .fs-rue li::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 3px;
+  height: calc(var(--corde) + 6px);
+  background: var(--color-mocha);
+}
+.p27 .fs-rue li::before {
+  left: 22%;
+}
+.p27 .fs-rue li::after {
+  right: 22%;
+}
+.p27 .fs-rue li:nth-child(n + 3) {
+  --corde: 8px;
+}
+.p27 .fs-rue li:nth-child(n + 3)::before,
+.p27 .fs-rue li:nth-child(n + 3)::after {
+  top: -4px;
+  height: calc(var(--corde) + 10px);
+}
+.p27 .fs-enseigne {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 6px 10px 6px 6px;
+  border: 2px solid var(--color-mocha);
+  border-radius: 14px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+  text-decoration: none;
+  box-shadow: 3px 3px 0 var(--color-mocha);
+  transform: rotate(var(--r));
+  transform-origin: 50% -20px;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.p27 .fs-enseigne b {
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.p27 .fs-enseigne .fs-pic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--color-pep-peche);
+  color: var(--color-ink);
+}
+.p27 .fs-enseigne .fs-pic svg {
+  width: 22px;
+  height: 22px;
+}
+.p27 .fs-rue li:nth-child(4n + 2) .fs-enseigne {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .fs-rue li:nth-child(4n + 2) .fs-pic {
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+}
+.p27 .fs-rue li:nth-child(4n + 3) .fs-enseigne {
+  background: var(--color-pep-safran);
+}
+.p27 .fs-rue li:nth-child(4n + 3) .fs-pic {
+  background: var(--color-paper);
+}
+.p27 .fs-rue li:nth-child(4n + 4) .fs-enseigne {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .fs-rue li:nth-child(4n + 4) .fs-pic {
+  background: var(--color-pep-safran);
+}
+.p27 .fs-enseigne:hover {
+  transform: rotate(calc(var(--r) + 3deg));
+}
+.p27 .fs-enseigne:focus-visible {
+  outline: 3px solid var(--color-terracotta);
+  outline-offset: 3px;
+}
+@media (min-width: 900px) {
+  .p27 .fs-hero {
+    padding-bottom: var(--s-6);
+  }
+  .p27 .fs-hero-g {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-areas: "tete rue" "actions rue";
+    grid-template-rows: auto 1fr;
+    column-gap: var(--s-6);
+    row-gap: var(--s-3);
+    align-items: start;
+    margin-top: var(--s-2);
+  }
+  .p27 .fs-tete {
+    align-self: end;
+  }
+  .p27 .fs-rue {
+    align-self: center;
+    padding-top: 18px;
+  }
+  .p27 .fs-rue::before {
+    height: 18px;
+  }
+  .p27 .fs-rue ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 14px;
+  }
+  .p27 .fs-rue li:nth-child(1) {
+    --corde: 44px;
+    --r: -2deg;
+  }
+  .p27 .fs-rue li:nth-child(2) {
+    --corde: 86px;
+    --r: 1.5deg;
+  }
+  .p27 .fs-rue li:nth-child(3) {
+    --corde: 30px;
+    --r: 2deg;
+  }
+  .p27 .fs-rue li:nth-child(4) {
+    --corde: 68px;
+    --r: -1.5deg;
+  }
+  .p27 .fs-rue li:nth-child(n + 5) {
+    --corde: 34px;
+  }
+  .p27 .fs-rue li:nth-child(5) {
+    --r: 1.5deg;
+    margin-top: 42px;
+  }
+  .p27 .fs-rue li:nth-child(6) {
+    --r: -2deg;
+  }
+  .p27 .fs-rue li:nth-child(7) {
+    --r: -1deg;
+    margin-top: 56px;
+  }
+  .p27 .fs-rue li:nth-child(8) {
+    --r: 2deg;
+    margin-top: 18px;
+  }
+  .p27 .fs-rue li:nth-child(n + 3)::before,
+  .p27 .fs-rue li:nth-child(n + 3)::after {
+    top: 0;
+    height: calc(var(--corde) + 6px);
+  }
+  .p27 .fs-rue li:nth-child(n + 5)::before,
+  .p27 .fs-rue li:nth-child(n + 5)::after {
+    top: -8px;
+    height: calc(var(--corde) + 14px);
+  }
+  .p27 .fs-enseigne {
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    min-height: 132px;
+    padding: 14px 8px;
+    border-width: 3px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 5px 5px 0 var(--color-mocha);
+  }
+  .p27 .fs-enseigne b {
+    font-size: clamp(0.875rem, 0.6rem + 0.5vw, 1.0625rem);
+  }
+  .p27 .fs-enseigne .fs-pic {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+  }
+  .p27 .fs-enseigne .fs-pic svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+@media (max-width: 767px) {
+  .p27 .fs-actions {
+    align-items: stretch;
+    text-align: center;
+  }
+  .p27 .fs-actions .p27-btn {
+    justify-content: center;
+  }
+}
+
+/* ---------- La liste : tuiles numérotées, tailles inégales ---------- */
+.p27 .fs-entete {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .fs-entete .p27-h--2 {
+  margin-bottom: 0;
+}
+.p27 .fs-bref {
+  margin: 0;
+  max-width: 62ch;
+  padding-left: var(--s-2);
+  border-left: 4px solid var(--color-terracotta);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--color-fg-soft);
+}
+.p27 .fs-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: fs-tuile;
+}
+.p27 .fs-grille > li {
+  min-width: 0;
+  display: grid;
+  counter-increment: fs-tuile;
+}
+.p27 .fs-num::before {
+  content: counter(fs-tuile, decimal-leading-zero);
+}
+.p27 .fs-tuile {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px var(--s-2);
+  padding: var(--s-2);
+  border-radius: 22px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+  text-decoration: none;
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--color-mocha) 6%, transparent),
+    0 10px 30px -14px color-mix(in srgb, var(--color-mocha) 22%, transparent);
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.p27 .fs-tuile:hover {
+  transform: translateY(-4px) rotate(-0.6deg);
+}
+.p27 .fs-tuile:focus-visible {
+  outline: 3px solid var(--color-terracotta);
+  outline-offset: 3px;
+}
+.p27 .fs-num {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  font-family: "Fraunces", "Fraunces Fallback", Georgia, serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-terracotta);
+}
+.p27 .fs-tuile .fs-pic {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+}
+.p27 .fs-tuile .fs-pic svg {
+  width: 30px;
+  height: 30px;
+}
+.p27 .fs-tt {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding-right: 2.5rem;
+}
+.p27 .fs-tt b {
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.p27 .fs-tt span {
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--color-fg-soft);
+}
+.p27 .fs-go {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .fs-go svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.18s;
+}
+.p27 .fs-tuile:hover .fs-go svg {
+  transform: translateX(4px);
+}
+/* Deux tuiles sur huit sont sombres, une est safran : le rythme n'est jamais le même sur deux rangées. */
+.p27 .fs-grille > li:nth-child(8n + 1) .fs-tuile,
+.p27 .fs-grille > li:nth-child(8n + 7) .fs-tuile {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .fs-grille > li:nth-child(8n + 1) .fs-tt span,
+.p27 .fs-grille > li:nth-child(8n + 7) .fs-tt span {
+  color: var(--color-mocha-fg-muted);
+}
+.p27 .fs-grille > li:nth-child(8n + 1) :is(.fs-num, .fs-go),
+.p27 .fs-grille > li:nth-child(8n + 7) :is(.fs-num, .fs-go) {
+  color: var(--color-pep-safran);
+}
+.p27 .fs-grille > li:nth-child(8n + 1) .fs-pic,
+.p27 .fs-grille > li:nth-child(8n + 7) .fs-pic {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 .fs-grille > li:nth-child(8n + 8) .fs-tuile {
+  background: var(--color-pep-peche);
+}
+.p27 .fs-grille > li:nth-child(8n + 8) .fs-pic {
+  background: var(--color-paper);
+}
+.p27 .fs-grille > li:nth-child(8n + 4) .fs-tuile {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 .fs-grille > li:nth-child(8n + 4) :is(.fs-num, .fs-go, .fs-tt span) {
+  color: var(--color-ink);
+}
+.p27 .fs-grille > li:nth-child(8n + 4) .fs-pic {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+@media (min-width: 640px) {
+  .p27 .fs-grille {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .fs-grille {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .p27 .fs-grille > li {
+    grid-column: span 2;
+  }
+  .p27 .fs-grille > li:nth-child(8n + 1),
+  .p27 .fs-grille > li:nth-child(8n + 7) {
+    grid-column: span 4;
+  }
+  .p27 .fs-grille > li:nth-child(8n + 8) {
+    grid-column: span 6;
+  }
+  .p27 .fs-grille > li:nth-child(8n + 8) .fs-tuile {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .p27 .fs-grille > li:nth-child(8n + 8) .fs-go {
+    grid-column: auto;
+    margin: 0 3rem 0 0;
+  }
+  .p27 .fs-tuile {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding: var(--s-3);
+    gap: var(--s-1);
+  }
+  .p27 .fs-grille > li:nth-child(8n + 1) .fs-tt b,
+  .p27 .fs-grille > li:nth-child(8n + 7) .fs-tt b {
+    font-size: clamp(2rem, 1.2rem + 2vw, 3rem);
+  }
+  .p27 .fs-go {
+    margin-top: auto;
+  }
+}
+.p27 .fs-croise {
+  margin: var(--s-3) 0 0;
+}
+.p27 .fs-croise a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .fs-croise svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- Les règles du secteur : trois notes épinglées ---------- */
+.p27 .fs-regles {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .fs-regles li {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: var(--s-3);
+  border-radius: 22px;
+  background: var(--color-sand);
+}
+.p27 .fs-regles li:nth-child(2) {
+  background: var(--color-pep-peche);
+}
+.p27 .fs-regles li:nth-child(3) {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .fs-regles li:nth-child(3) a {
+  color: var(--color-pep-safran);
+}
+.p27 .fs-regles .fs-pic {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+}
+.p27 .fs-regles .fs-pic svg {
+  width: 28px;
+  height: 28px;
+}
+.p27 .fs-regles b {
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.p27 .fs-regles span:not(.fs-pic) {
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+.p27 .fs-regles a {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (min-width: 768px) {
+  .p27 .fs-regles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+  .p27 .fs-regles li:nth-child(1) {
+    transform: rotate(-1.5deg);
+  }
+  .p27 .fs-regles li:nth-child(2) {
+    margin-top: var(--s-3);
+    transform: rotate(1deg);
+  }
+  .p27 .fs-regles li:nth-child(3) {
+    transform: rotate(-0.5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p27 .fs-enseigne,
+  .p27 .fs-tuile,
+  .p27 .fs-go svg {
+    transition: none;
+  }
+  .p27 .fs-enseigne:hover {
+    transform: rotate(var(--r));
+  }
+  .p27 .fs-tuile:hover {
+    transform: none;
+  }
+}

@@ -1,0 +1,266 @@
+/*
+ * Questionnaire du Baromètre (/fr/questionnaire-barometre-ia-2027) v2027, « le cadran » : feuille propre à la page,
+ * servie comme fichier statique et liée seulement par cette page. Elle s'ajoute à `contact-recherche.css` et à
+ * `formulaires.css` (le formulaire et le retrait ne sont pas touchés). Tout est sous `.p27`, classes `qb-`.
+ * Aucun hex, aucun rgba : jetons de la charte. Cibles tactiles ≥ 44 px ; le cadran a ses dimensions (CLS 0).
+ */
+.p27 .qb-hero {
+  overflow: clip;
+  padding-block: var(--s-2) var(--s-4);
+  background:
+    radial-gradient(
+      circle at 86% 20%,
+      color-mix(in srgb, var(--color-pep-peche) 80%, transparent),
+      transparent 52%
+    ),
+    var(--color-bg);
+}
+.p27 .qb-hero-g {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "tete" "cadran" "actions";
+  gap: var(--s-2);
+}
+.p27 .qb-tete {
+  grid-area: tete;
+  min-width: 0;
+}
+.p27 .qb-hero .p27-h--1 {
+  margin: var(--s-1) 0 0;
+  font-size: clamp(2rem, 1rem + 4.4vw, 4.5rem);
+  max-width: 13ch;
+  text-wrap: balance;
+}
+.p27 .qb-appui {
+  margin: var(--s-1) 0 0;
+  max-width: 30ch;
+  font-size: clamp(1.0625rem, 1rem + 0.45vw, 1.375rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-fg-muted);
+}
+.p27 .qb-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+}
+.p27 .qb-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+/* Le cadran : trois plages, des graduations, une aiguille qui se pose. */
+.p27 .qb-cadran {
+  grid-area: cadran;
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+  padding: var(--s-2) var(--s-2) 0;
+  border-radius: 999px 999px 28px 28px;
+  background: var(--color-paper);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--color-mocha) 6%, transparent),
+    0 26px 50px -24px color-mix(in srgb, var(--color-mocha) 38%, transparent);
+}
+.p27 .qb-cadran svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.p27 .qb-arc {
+  fill: none;
+  stroke-width: 34;
+}
+.p27 .qb-arc--1 {
+  stroke: var(--color-sand-deep);
+}
+.p27 .qb-arc--2 {
+  stroke: var(--color-pep-safran);
+}
+.p27 .qb-arc--3 {
+  stroke: var(--color-terracotta);
+}
+.p27 .qb-grad {
+  stroke: var(--color-mocha);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.p27 .qb-aiguille {
+  fill: var(--color-ink);
+  transform-origin: 200px 210px;
+  transform: rotate(38deg);
+  animation: qb-pose 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes qb-pose {
+  from {
+    transform: rotate(-78deg);
+  }
+  70% {
+    transform: rotate(46deg);
+  }
+  to {
+    transform: rotate(38deg);
+  }
+}
+.p27 .qb-moyeu {
+  fill: var(--color-mocha);
+}
+.p27 .qb-moyeu-c {
+  fill: var(--color-pep-safran);
+}
+.p27 .qb-etiq {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.p27 .qb-etiq--temps {
+  top: 4%;
+  right: -2%;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  transform: rotate(6deg);
+  box-shadow: 3px 3px 0 var(--color-ink);
+}
+.p27 .qb-etiq--nb {
+  left: 4%;
+  bottom: 8%;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-size: 0.9375rem;
+  transform: rotate(-5deg);
+}
+.p27 .qb-etiq--nb b {
+  font-size: 1.5em;
+  color: var(--color-pep-safran);
+}
+@media (min-width: 900px) {
+  .p27 .qb-hero {
+    padding-bottom: var(--s-6);
+  }
+  .p27 .qb-hero-g {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    grid-template-areas: "tete cadran" "actions cadran";
+    grid-template-rows: auto 1fr;
+    column-gap: var(--s-6);
+    row-gap: var(--s-3);
+    align-items: start;
+    margin-top: var(--s-3);
+  }
+  .p27 .qb-tete {
+    align-self: end;
+  }
+  .p27 .qb-cadran {
+    align-self: center;
+    padding: var(--s-4) var(--s-4) var(--s-1);
+  }
+  .p27 .qb-etiq--temps,
+  .p27 .qb-etiq--nb {
+    font-size: 1.125rem;
+  }
+}
+@media (max-width: 767px) {
+  .p27 .qb-cadran {
+    max-width: 320px;
+  }
+  .p27 .qb-actions .p27-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .p27 .qb-lien {
+    margin-inline: auto;
+  }
+}
+
+/* ---------- Ce que deviennent les réponses ---------- */
+.p27 .qb-info {
+  display: grid;
+  gap: var(--s-3);
+  max-width: 860px;
+}
+.p27 .qb-info .p27-h--2 {
+  margin-bottom: 0;
+}
+.p27 .qb-puces {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .qb-puces li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 72px;
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
+  border-radius: 20px;
+  background: var(--color-paper);
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.2;
+  box-shadow: 0 10px 30px -18px color-mix(in srgb, var(--color-mocha) 30%, transparent);
+}
+.p27 .qb-puces li:nth-child(2) {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .qb-puces li:nth-child(3) {
+  background: var(--color-pep-peche);
+}
+.p27 .qb-puces svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.p27 .qb-puce-n {
+  position: absolute;
+  top: -12px;
+  left: 16px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+.p27 .qb-bref {
+  margin: 0;
+  text-align: left;
+}
+@media (min-width: 768px) {
+  .p27 .qb-puces {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .p27 .qb-puces li:nth-child(1) {
+    transform: rotate(-1.5deg);
+  }
+  .p27 .qb-puces li:nth-child(3) {
+    transform: rotate(1.5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p27 .qb-aiguille {
+    animation: none;
+  }
+}

@@ -24,7 +24,7 @@ export const QUESTIONS_RUBRIQUES: Readonly<Record<string, { question: string; ga
   },
   "blog-formations-ia": {
     question: "Mon équipe peut-elle produire plus ?",
-    gain: "Plus d’activité avec la même équipe.",
+    gain: "Plus d’activité sans recruter.",
   },
   "blog-implementations-ia": {
     question: "Que ne plus faire à la main ?",
@@ -51,6 +51,6 @@ export const FAQ_RUBRIQUES = [
   },
   {
     q: "Pour qui sont écrits ces articles ?",
-    r: "Pour les dirigeants de TPE et de PME, d’associations, de fédérations, de collectivités et d’administrations. Aucune connaissance technique n’est nécessaire : l’IA y est un moyen, le sujet est votre activité.",
+    r: "Pour les dirigeants d’entreprise, de la personne seule à la PME, et pour ceux d’associations, de fédérations, de collectivités et d’administrations. Aucune connaissance technique n’est nécessaire : l’IA y est un moyen, le sujet est votre activité.",
   },
 ] as const;
