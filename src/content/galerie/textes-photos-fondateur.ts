@@ -5,8 +5,7 @@
  *
  * Lus À L'AFFICHAGE par `avecTextesFondateur` (page `/galerie/[slug]`) : rien n'est écrit en base.
  * Les textes de la base restent la source pour toute fiche absente de cette table.
- * Les 7 fiches `williams-jullin-*` (droits réservés) dont les fichiers ne sont pas dans le dépôt
- * ne figurent pas ici : leurs slugs et leurs images vivent en base (voir la description de la PR).
+ * Les 7 fiches `williams-jullin-*` vivent en base : leurs vignettes viennent de la banque.
  */
 
 export interface TextesPhotoFondateur {
@@ -112,6 +111,92 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
       "Mise en situation : Williams Jullin, fondateur d'Axion-IA.com, en visite d'un atelier industriel.",
     description:
       "Williams Jullin, fondateur d'Axion-IA.com, parcourt un atelier industriel en chemise bleu clair et jean. Il tient une tablette et tend le bras pour désigner un poste, tandis qu'un interlocuteur marche à ses côtés. Au sol, un marquage jaune ; au fond, des machines. Le visuel illustre la visite sur place, qui précède tout audit.",
+  },
+  "williams-jullin-portrait-sur-une-terrasse": {
+    title: "Portrait de Williams Jullin sur une terrasse, en chemise vert-de-gris",
+    metaTitle: "Williams Jullin sur une terrasse, portrait · Axion-IA.com",
+    metaDescription:
+      "Portrait de face de Williams Jullin, fondateur d'Axion-IA.com, en chemise vert-de-gris, sur une terrasse en pierre claire devant un olivier.",
+    ogDescription:
+      "Williams Jullin, fondateur d'Axion-IA.com, photographié de face sur une terrasse en pierre claire.",
+    alt: "Williams Jullin, fondateur d'Axion-IA.com, de face en chemise vert-de-gris, sur une terrasse avec un olivier en pot",
+    caption: "Williams Jullin, fondateur d'Axion-IA.com, de face sur une terrasse.",
+    description:
+      "Ce portrait montre Williams Jullin, fondateur d'Axion-IA.com, de face et cadré aux épaules. Il porte une chemise vert-de-gris. Derrière lui, un olivier dans un grand pot, des murs de pierre claire et quelques marches, sous une lumière d'été.",
+  },
+  "williams-jullin-portrait-en-chemise-noire": {
+    title: "Williams Jullin en chemise sombre, face à un paysage de collines",
+    metaTitle: "Williams Jullin en chemise sombre, portrait · Axion-IA.com",
+    metaDescription:
+      "Williams Jullin, fondateur d'Axion-IA.com, en chemise sombre au col ouvert, devant des lauriers roses en fleur et des collines au loin.",
+    ogDescription:
+      "Williams Jullin, fondateur d'Axion-IA.com, en chemise sombre devant des lauriers roses et des collines.",
+    alt: "Williams Jullin, fondateur d'Axion-IA.com, en chemise sombre au col ouvert, la tête légèrement inclinée, devant des fleurs roses et des collines",
+    caption:
+      "Williams Jullin, fondateur d'Axion-IA.com, devant des lauriers roses et des collines.",
+    description:
+      "Williams Jullin, fondateur d'Axion-IA.com, porte une chemise sombre au col ouvert et regarde l'objectif, la tête légèrement inclinée. À gauche, des lauriers roses ; au fond, des collines dans une brume claire ; à droite, un pilier de pierre.",
+  },
+  "williams-jullin-portrait-a-son-bureau": {
+    title: "Williams Jullin assis à son bureau, les mains jointes",
+    metaTitle: "Williams Jullin à son bureau, chemise blanche · Axion-IA.com",
+    metaDescription:
+      "Williams Jullin, fondateur d'Axion-IA.com, en chemise blanche, assis à un bureau, les mains jointes devant un ordinateur portable et un carnet.",
+    ogDescription:
+      "Williams Jullin, fondateur d'Axion-IA.com, en chemise blanche à son bureau, devant un ordinateur portable.",
+    alt: "Williams Jullin, fondateur d'Axion-IA.com, en chemise blanche, assis à un bureau, les mains jointes près d'un ordinateur portable et d'un carnet",
+    caption: "Williams Jullin, fondateur d'Axion-IA.com, assis à son bureau.",
+    description:
+      "Williams Jullin, fondateur d'Axion-IA.com, est assis dans un fauteuil noir, en chemise blanche aux manches retroussées. Sur le bureau en bois : un ordinateur portable, un carnet et un stylo. Derrière lui, une fenêtre, une plante et une bibliothèque.",
+  },
+  "williams-jullin-portrait-pres-d-un-muret-de-pierre": {
+    title: "Williams Jullin accoudé à un muret de pierre",
+    metaTitle: "Williams Jullin près d'un muret de pierre · Axion-IA.com",
+    metaDescription:
+      "Williams Jullin, fondateur d'Axion-IA.com, en chemise bleu clair et pantalon beige, accoudé à un muret de pierre près d'un arbuste à fleurs blanches.",
+    ogDescription:
+      "Williams Jullin, fondateur d'Axion-IA.com, accoudé à un muret de pierre dans un jardin.",
+    alt: "Williams Jullin, fondateur d'Axion-IA.com, en chemise bleu clair et pantalon beige, le coude posé sur un muret de pierre, une main dans la poche",
+    caption: "Williams Jullin, fondateur d'Axion-IA.com, accoudé à un muret de pierre.",
+    description:
+      "Cadré à mi-jambes, Williams Jullin, fondateur d'Axion-IA.com, pose un coude sur un vieux muret et garde une main dans la poche. Chemise bleu clair, ceinture brune, pantalon beige. Autour de lui, des fleurs blanches, des volets verts et un pot en terre cuite.",
+  },
+  "williams-jullin-portrait-au-bord-de-la-mer": {
+    title: "Portrait de Williams Jullin en bord de mer",
+    metaTitle: "Williams Jullin au bord de la mer, portrait · Axion-IA.com",
+    metaDescription:
+      "Portrait de Williams Jullin, fondateur d'Axion-IA.com, en chemise bleu ciel, au bord de la mer, sous des arbres, devant une côte rocheuse.",
+    ogDescription:
+      "Williams Jullin, fondateur d'Axion-IA.com, en chemise bleu ciel sur une côte boisée.",
+    alt: "Williams Jullin, fondateur d'Axion-IA.com, de face en chemise bleu ciel, avec la mer et une côte boisée en arrière-plan",
+    caption: "Williams Jullin, fondateur d'Axion-IA.com, sur une côte boisée au bord de la mer.",
+    description:
+      "Williams Jullin, fondateur d'Axion-IA.com, est photographié de face, en chemise bleu ciel. À gauche, la mer et des rochers ; au fond, une pointe couverte de végétation ; au-dessus de lui, le feuillage des arbres.",
+  },
+  "williams-jullin-entretien-en-etablissement-de-sante": {
+    title: "Williams Jullin en entretien dans un établissement de santé",
+    metaTitle: "Williams Jullin, entretien en milieu de santé · Axion-IA.com",
+    metaDescription:
+      "Williams Jullin, fondateur d'Axion-IA.com, en pull marine, explique d'un geste de la main, à une table avec un classeur ouvert, dans un couloir d'hôpital.",
+    ogDescription:
+      "Williams Jullin, fondateur d'Axion-IA.com, en discussion autour d'un classeur dans un établissement de santé.",
+    alt: "Williams Jullin, fondateur d'Axion-IA.com, en pull marine, la main ouverte, devant un classeur et un ordinateur, des soignantes à l'arrière-plan",
+    caption:
+      "Williams Jullin, fondateur d'Axion-IA.com, en entretien dans un établissement de santé.",
+    description:
+      "Assis à une table, Williams Jullin, fondateur d'Axion-IA.com, accompagne son propos d'un geste de la main. Devant lui, un classeur ouvert sur des plannings en couleurs et un ordinateur portable. Au fond du couloir, des soignantes en blouse.",
+  },
+  "williams-jullin-reunion-de-travail-en-salle-de-reunion": {
+    title: "Williams Jullin en réunion de travail autour d'une table",
+    metaTitle: "Williams Jullin en réunion de travail · Axion-IA.com",
+    metaDescription:
+      "Photo prise à bout de bras par Williams Jullin, fondateur d'Axion-IA.com, en réunion : table en bois, ordinateur, carnet et écran au mur.",
+    ogDescription:
+      "Williams Jullin, fondateur d'Axion-IA.com, en réunion de travail dans une salle vitrée.",
+    alt: "Williams Jullin, fondateur d'Axion-IA.com, en pull marine, se photographie en salle de réunion, un autre participant assis derrière lui",
+    caption: "Williams Jullin, fondateur d'Axion-IA.com, pendant une réunion de travail.",
+    description:
+      "Williams Jullin, fondateur d'Axion-IA.com, prend la photo à bout de bras dans une salle de réunion vitrée. Sur la table en bois : un ordinateur portable, un carnet, un téléphone et un gobelet. Un autre participant est assis derrière lui, sous un écran qui affiche un schéma.",
   },
 };
 

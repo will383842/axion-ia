@@ -10,7 +10,7 @@ const entrees = Object.entries(TEXTES_PHOTOS_FONDATEUR);
 const pub = (rel: string) => path.join(process.cwd(), "public", rel);
 
 describe("textes des fiches photos du fondateur", () => {
-  it("couvre les 7 fiches historiques", () => expect(entrees).toHaveLength(7));
+  it("couvre les 14 fiches du fondateur", () => expect(entrees).toHaveLength(14));
 
   it.each(entrees)("%s : nommé et signé, sans mot interdit", (_slug, t) => {
     for (const v of Object.values(t)) {
@@ -61,7 +61,8 @@ describe("textes des fiches photos du fondateur", () => {
   });
 
   it("les fichiers affichés existent", () => {
-    for (const l of LIENS_FICHES_FONDATEUR) expect(existsSync(pub(l.vignette))).toBe(true);
+    for (const l of LIENS_FICHES_FONDATEUR.filter((f) => f.vignette.startsWith("/images/")))
+      expect(existsSync(pub(l.vignette))).toBe(true);
     for (const p of PORTRAITS_STABLES) expect(existsSync(pub(p.src))).toBe(true);
     expect(PORTRAITS_STABLES).toHaveLength(7);
   });

@@ -44,14 +44,57 @@ const LARGEUR_VIGNETTE: Readonly<Record<string, number>> = {
   "axion-ia-williams-jullin-discussion-atelier-bureau": 320,
 };
 
+/** Fiches dont l'image vit en base : vignette servie par la banque, dimensions mesurées. */
+const VIGNETTES_BANQUE: Readonly<Record<string, { id: string; largeur: number; hauteur: number }>> =
+  {
+    "williams-jullin-portrait-sur-une-terrasse": {
+      id: "6fe1d551-3c1f-43a7-86c2-d882aa7ca640",
+      largeur: 300,
+      hauteur: 400,
+    },
+    "williams-jullin-portrait-en-chemise-noire": {
+      id: "a338f72b-f23f-4d82-a40e-752ac5a08bdd",
+      largeur: 300,
+      hauteur: 285,
+    },
+    "williams-jullin-portrait-a-son-bureau": {
+      id: "d80f040a-ec52-474d-9c3e-d9e51d550a5d",
+      largeur: 300,
+      hauteur: 400,
+    },
+    "williams-jullin-portrait-pres-d-un-muret-de-pierre": {
+      id: "c86ddda4-4053-404e-97c9-c71efa669dfc",
+      largeur: 300,
+      hauteur: 300,
+    },
+    "williams-jullin-portrait-au-bord-de-la-mer": {
+      id: "e6d058d9-af04-4d54-9cbd-53070546305c",
+      largeur: 300,
+      hauteur: 300,
+    },
+    "williams-jullin-entretien-en-etablissement-de-sante": {
+      id: "447a6f2f-4306-4cb8-94e5-6527b37690b3",
+      largeur: 300,
+      hauteur: 390,
+    },
+    "williams-jullin-reunion-de-travail-en-salle-de-reunion": {
+      id: "ed9225e0-0828-46dd-8e57-7b5896f2b7d3",
+      largeur: 300,
+      hauteur: 400,
+    },
+  };
+
 /** Fiches galerie des photos du fondateur dont les textes sont écrits dans le code. */
 export const LIENS_FICHES_FONDATEUR: ReadonlyArray<LienFicheFondateur> = Object.entries(
   TEXTES_PHOTOS_FONDATEUR,
-).map(([slug, t]) => ({
-  href: `/fr/galerie/${slug}`,
-  vignette: `/images/${slug}-thumb.webp`,
-  alt: t.alt,
-  libelle: t.title,
-  largeur: LARGEUR_VIGNETTE[slug] ?? 267,
-  hauteur: 400,
-}));
+).map(([slug, t]) => {
+  const banque = VIGNETTES_BANQUE[slug];
+  return {
+    href: `/fr/galerie/${slug}`,
+    vignette: banque ? `/image-bank/${banque.id}/thumb.webp` : `/images/${slug}-thumb.webp`,
+    alt: t.alt,
+    libelle: t.title,
+    largeur: banque?.largeur ?? LARGEUR_VIGNETTE[slug] ?? 267,
+    hauteur: banque?.hauteur ?? 400,
+  };
+});
