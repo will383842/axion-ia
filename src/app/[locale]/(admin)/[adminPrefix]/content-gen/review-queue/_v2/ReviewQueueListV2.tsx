@@ -18,6 +18,7 @@ import {
 import type { AdminTableColumn } from "@/components/admin/ui";
 import {
   approveReview,
+  approveReviewEnForcant,
   listReviewPaginated,
   rejectReview,
 } from "@/server/actions/content-gen/review";
@@ -26,6 +27,7 @@ import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { formatDateFr } from "@/lib/format-date-fr";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
+import { motifRetenuePorte } from "@/server/content-gen/porte-qualite/libelles";
 import { seuilMinDepuisReglage } from "@/server/content-gen/quality/reglages-boucle-defauts";
 import {
   REVIEW_STATUS_LABELS_FR,
@@ -74,6 +76,10 @@ export async function ReviewQueueListV2({
     // Le refus (sous le seuil, etc.) est renvoyé et affiché dans le formulaire, jamais ignoré.
     return approveReview(String(formData.get("id")));
   }
+  async function approveEnForcant(_etat: ResultatAction | null, formData: FormData) {
+    "use server";
+    return approveReviewEnForcant(String(formData.get("id")));
+  }
   async function reject(_etat: ResultatAction | null, formData: FormData) {
     "use server";
     // Fiche déjà traitée : le refus est renvoyé et affiché, jamais ignoré.
@@ -92,11 +98,21 @@ export async function ReviewQueueListV2({
     {
       key: "title",
       header: "Titre",
-      cell: (r) => (
-        <Link href={`${base}/${r.id}`} className="admin-link">
-          {r.jobTitle ?? "Titre indisponible"}
-        </Link>
-      ),
+      cell: (r) => {
+        const motif = r.status === "pending" ? motifRetenuePorte(r.reviewNotes) : null;
+        return (
+          <>
+            <Link href={`${base}/${r.id}`} className="admin-link">
+              {r.jobTitle ?? "Titre indisponible"}
+            </Link>
+            {motif ? (
+              <p role="status" className="admin-meta-block">
+                {motif}
+              </p>
+            ) : null}
+          </>
+        );
+      },
     },
     {
       key: "type",
@@ -175,9 +191,28 @@ export async function ReviewQueueListV2({
               {r.status === "pending" ? (
                 <>
                   {typeof r.jobQualityScore === "number" && r.jobQualityScore < seuilMin ? (
-                    <span className="admin-meta" title={`Note sous le seuil (${seuilMin})`}>
-                      Sous le seuil ({seuilMin}) — voir le détail
-                    </span>
+                    <>
+                      <span className="admin-meta" title={`Note sous le seuil (${seuilMin})`}>
+                        Sous le seuil ({seuilMin}) : la note est trop basse pour l&apos;approbation
+                        ordinaire.
+                      </span>{" "}
+                      <details className="inline">
+                        <summary className="admin-link">Approuver quand même</summary>
+                        <FormulaireAvecRefus action={approveEnForcant} className="inline">
+                          <input type="hidden" name="id" value={r.id} />
+                          <span className="admin-meta">
+                            Publie sans tenir compte de la porte qualité.{" "}
+                          </span>
+                          <SubmitButton
+                            variant="ghost"
+                            pendingLabel="Publication…"
+                            ariaLabel={`Approuver quand même la review ${r.id}`}
+                          >
+                            Oui, approuver et publier
+                          </SubmitButton>
+                        </FormulaireAvecRefus>
+                      </details>
+                    </>
                   ) : (
                     <FormulaireAvecRefus
                       action={approve}

@@ -63,5 +63,5 @@ export const CONFIG_INDIVIDUEL: ConfigIntervention = {
   ],
   titreMeta: "Coaching IA 1-to-1 · managers, indépendants · Axion-IA.com",
   description:
-    "Coaching IA personnel 1-to-1 pour managers et indépendants. Format adapté à votre besoin, sur devis. Diagnostic IA de 45 min, devis sous 48 h.",
+    "Coaching IA personnel 1-to-1 pour managers et indépendants. Format adapté à votre besoin, sur devis, après un échange gratuit et sans engagement.",
 };

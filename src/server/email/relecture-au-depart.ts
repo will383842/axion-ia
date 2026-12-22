@@ -106,7 +106,17 @@ const relireInvitationPageRang0: LecteurAuDepart = async (job) => {
   const estRang0 =
     (p.variante === undefined || p.variante === "invitation") &&
     (p.rappel === undefined || p.rappel === 0);
-  if (!estRang0) return null;
+  if (!estRang0) {
+    // Rappels (rang 1 et 2) de l'invitation : l'interrupteur `equipe.rappels`, lu à la programmation, est relu
+    // aussi au départ (éteint entre-temps = rien ne part). Accord v2 : inchangé. Base muette : l'erreur remonte.
+    const estRappel =
+      (p.variante === undefined || p.variante === "invitation") &&
+      (p.rappel === 1 || p.rappel === 2);
+    if (estRappel && !(await interrupteurEquipeActif(CLES_EQUIPE.rappels))) {
+      return "rappel d'invitation : rappels éteints (equipe.rappels)";
+    }
+    return null;
+  }
   if (job.entityType !== "ApporteurReseau" || !job.entityId) return null;
   const e = await eligibiliteInvitationPage(job.entityId);
   if (!e.ok) return `invitation à créer sa page : plus d'actualité (${e.motif})`;

@@ -162,6 +162,20 @@ describe("interrupteur", () => {
       "avis-deposer",
       "avis-donner",
       "avis-collaborateur",
+      // Lot 3 :
+      "formations-secteurs",
+      "barometre",
+      "comparatifs",
+      "comparatif-fiche",
+      "observatoire",
+      "erreur",
+      "cas-usage-hub",
+      "cas-usage",
+      "demande-devis",
+      "podcast",
+      "memo-isere",
+      "visibilite-entreprise",
+      "confirmation-newsletter",
     ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");

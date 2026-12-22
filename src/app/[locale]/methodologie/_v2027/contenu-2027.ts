@@ -38,7 +38,8 @@ export const FIL = [
 export const PUBLICS = ["Entreprises", "associations", "collectivités", "administrations"] as const;
 
 export const H1 = {
-  avant: "Notre méthode : de l’audit aux gains ",
+  // Espace insécable avant « : » : le signe passait seul en tête de la deuxième ligne.
+  avant: "Notre méthode\u00a0: de l’audit aux gains ",
   accent: "mesurés",
 } as const;
 
@@ -174,5 +175,5 @@ export const FAQ: ReadonlyArray<QuestionFaq> = [
 // ── Dernier écran ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const APPEL_FINAL = {
-  titre: { avant: "Des gains mesurés ? ", accent: "Parlons-en." },
+  titre: { avant: "Des gains mesurés\u202f? ", accent: "Parlons-en." },
 } as const;

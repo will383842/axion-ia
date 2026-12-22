@@ -89,8 +89,11 @@ export const CLES_EQUIPE = {
   fichesDepartement: "equipe.fiches_departement",
   /** Fiche locale par département : l'affichage sur les pages. Éteint par défaut. */
   fichesDepartementAffichage: "equipe.fiches_departement_affichage",
-  /** Pages génériques : index, plan du site et liste de la page Équipe. Éteint par défaut. */
-  pagesGeneriquesIndexees: "equipe.pages_generiques_indexees",
+  /**
+   * COUPE-CIRCUIT : retire les pages génériques de Google (noindex, hors plan du site, hors ItemList). Éteint par
+   * défaut : les pages génériques sont indexées. Ne sert qu'à éteindre ; il ne touche pas à la liste visible.
+   */
+  pagesGeneriquesRetirees: "equipe.pages_generiques_retirees",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
@@ -142,11 +145,6 @@ export const PREREQUIS_ALLUMAGE: Readonly<
   [REGLAGES_EQUIPE.examenPagesRelectureEcriture]: CLES_EQUIPE.examenPages,
   [REGLAGES_EQUIPE.photoAutoVision]: CLES_EQUIPE.photoAuto,
   [CLES_EQUIPE.provisoireSurCarte]: CLES_EQUIPE.pageProvisoire,
-  // Une valeur peut être une liste : TOUS les parents doivent être allumés.
-  [CLES_EQUIPE.pagesGeneriquesIndexees]: [
-    CLES_EQUIPE.fichesDepartementAffichage,
-    CLES_EQUIPE.pageProvisoire,
-  ],
 };
 
 /**
@@ -426,11 +424,12 @@ export const LIBELLES_INTERRUPTEURS: Record<
       "la page du département et les pages des personnes montrent la fiche locale publiée (secteurs, métiers, villes, chiffres sourcés)",
     eteint: "aucune fiche affichée : pages inchangées",
   },
-  [CLES_EQUIPE.pagesGeneriquesIndexees]: {
-    nom: "Pages génériques dans Google",
+  [CLES_EQUIPE.pagesGeneriquesRetirees]: {
+    nom: "Retirer les pages génériques de Google (coupe-circuit)",
     allume:
-      "une page générique dont le département a une fiche affichée devient indexable ; elle entre dans le plan du site et dans les listes (demande l'affichage des fiches et la page provisoire)",
-    eteint: "les pages génériques restent hors des moteurs de recherche",
+      "les pages génériques passent en noindex et sortent du plan du site et des listes pour les moteurs ; elles restent visibles sur le site",
+    eteint:
+      "les pages génériques sont indexées, dans le plan du site et dans les listes (état normal)",
   },
   [CLES_EQUIPE.nouvelArrivant]: {
     nom: "Mention « Vient de rejoindre Axion-IA.com »",

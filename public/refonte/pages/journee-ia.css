@@ -163,3 +163,98 @@ body:has(.p27[data-page="journee-ia"]) .pd-appel {
 .p27 .jia-vient {
   grid-template-columns: minmax(0, 1fr);
 }
+
+/* ── Finition visuelle (22/12/2026) : affinages, aucun texte ni prix changé ── */
+/* Piliers, tablette et ordinateur : « 10 000 € » et « Jusqu'à 15 » tiennent sur une ligne à toute largeur
+   (le « € » et le « 15 » partaient seuls entre 768 et 1 300 px). */
+@media (min-width: 768px) {
+  .p27 .p1 .pt b,
+  .p27 .p2 .pt b {
+    font-size: clamp(1.5rem, 3.55vw, 3.5rem);
+    white-space: nowrap;
+  }
+}
+/* Renvois « * » et « ** » : en ligne, donc collés au mot qui précède (plus d'astérisque seul en début de ligne) ;
+   la zone de toucher reste haute de 44 px par le remplissage. */
+.p27 a.ast,
+.p27 .pil a.ast,
+.p27 .g-4 .gt a.ast {
+  display: inline;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 -16px 0 0;
+  padding: 14px 16px 14px 3px;
+  text-align: left;
+}
+/* Tampon : un léger redressement au survol, il se lit comme un lien. */
+.p27 .tampon {
+  transition: transform 0.2s var(--ease, ease);
+}
+.p27 .tampon:hover {
+  transform: rotate(-4deg) scale(1.04);
+}
+/* Onglets du déroulé : état de survol (ils n'en avaient pas). */
+.p27 .cadran a {
+  transition:
+    background-color 0.15s var(--ease, ease),
+    color 0.15s var(--ease, ease);
+}
+.p27 .cadran a:hover {
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+}
+/* Note sous le bouton : le lien est souligné (il ne se distinguait pas du texte) et reste en ligne, pour un interligne
+   régulier quand la note passe sur plusieurs lignes. */
+.p27 .g-note a {
+  display: inline;
+  padding-block: 12px;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.p27 .g-note a:hover {
+  text-decoration-thickness: 2.5px;
+}
+/* Le Bras droit IA, ordinateur : titre, phrase, note et lien forment une seule colonne, à la hauteur du visuel
+   (un vide de 160 px séparait la phrase de la note). */
+@media (min-width: 900px) {
+  .p27 .bras .in {
+    grid-template-rows: auto auto auto 1fr;
+  }
+  .p27 .bras .bd-vis {
+    grid-row: 1 / span 4;
+  }
+  .p27 .bras .evol {
+    grid-column: 1;
+    grid-row: 3;
+    margin-top: var(--s-5);
+  }
+  .p27 .bras .evol-l {
+    grid-column: 1;
+    grid-row: 4;
+    align-self: start;
+  }
+}
+/* « Qui vient chez vous » : même fond que les sections voisines, dont les marges s'additionnaient (176 px de vide
+   au-dessus et au-dessous sur téléphone). La carte garde la marge de ses voisines. */
+.p27 section.band.vient {
+  padding-block: 0;
+}
+/* Contour de focus : la brique ne se voit pas assez sur les fonds sombres, safran ou brique. */
+.p27 .encre :focus-visible,
+.p27 .nuit :focus-visible,
+.p27 .vient :focus-visible {
+  outline-color: var(--color-pep-safran);
+}
+.p27 .safran :focus-visible {
+  outline-color: var(--color-ink);
+}
+.p27 .pil.p1 :focus-visible {
+  outline-color: var(--color-pep-jaune-clair);
+}
+/* Sous la liste des questions : le lien ne touche plus le cadre « Autres questions » sur téléphone. */
+@media (max-width: 767px) {
+  .p27 #faq .plus {
+    margin-top: 8px;
+  }
+}

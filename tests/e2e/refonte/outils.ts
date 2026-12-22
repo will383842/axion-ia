@@ -57,20 +57,60 @@ export async function verifierLiensDuMain(
 export async function axeSansErreur(page: Page): Promise<void> {
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   const graves = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-  expect(graves.map((v) => v.id)).toEqual([]);
+  // Le détail de chaque nœud (cible, message, éléments empilés au centre) est dans le message : « color-contrast » seul ne dit pas où.
+  const detail = async (v: (typeof graves)[number]): Promise<string> => {
+    const nœuds = await Promise.all(
+      v.nodes.map(async (n) => {
+        const dessus = await page
+          .evaluate(
+            (sel) => {
+              const e = document.querySelector(sel);
+              if (!e) return "";
+              // Comme axe : le nœud est amené à l'écran avant la lecture de ce qui l'empile.
+              const avant = window.scrollY;
+              e.scrollIntoView({ block: "center" });
+              const r = e.getBoundingClientRect();
+              const pile = document
+                .elementsFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+                .slice(0, 4)
+                .map((x) => {
+                  const f = getComputedStyle(x);
+                  return `${x.tagName.toLowerCase()}.${String(x.className).slice(0, 30)}(${f.position},${f.backgroundColor})`;
+                })
+                .join(" > ");
+              window.scrollTo(0, avant);
+              return pile;
+            },
+            String(n.target[n.target.length - 1]),
+          )
+          .catch(() => "");
+        return `${n.target.join(" ")} : ${n.any[0]?.message ?? ""} [dessus : ${dessus}]`.slice(
+          0,
+          380,
+        );
+      }),
+    );
+    return `${v.id} ${nœuds.join(" | ")}`;
+  };
+  expect(await Promise.all(graves.map(detail))).toEqual([]);
 }
 
 /**
  * La feuille v2027 `fragment` (ex. `"journee-ia.css"`, `"/appel.css"`) est présente ET non vide.
- * Depuis VITESSE (feuille-en-ligne.tsx) elle est écrite en `<style data-href="…">` : React peut regrouper plusieurs
- * `href` séparés par des espaces dans un seul `data-href`, d'où la comparaison par jeton. Le repli `<link rel="stylesheet">`
- * (lecture du fichier impossible côté serveur) reste accepté. Faux si rien ne correspond : l'assertion peut échouer.
+ * Elle est écrite dans le HTML (feuille-en-ligne.tsx), sous deux formes :
+ * - feuille de PAGE : `<style data-feuille="/refonte/pages/<cle>.css">`, laissée dans la page (jamais remontée) ;
+ * - socle et nav : `<style data-href="…">` remonté dans `<head>` ; React peut regrouper plusieurs `href` séparés par
+ *   des espaces dans un seul `data-href`, d'où la comparaison par jeton.
+ * Le repli `<link rel="stylesheet">` (lecture du fichier impossible côté serveur) reste accepté.
+ * Faux si rien ne correspond : l'assertion peut échouer.
  */
 export async function feuilleAppliquee(page: Page, fragment: string): Promise<boolean> {
   return page.evaluate((f) => {
-    const enLigne = [...document.querySelectorAll<HTMLStyleElement>("style[data-href]")].some(
+    const enLigne = [
+      ...document.querySelectorAll<HTMLStyleElement>("style[data-feuille], style[data-href]"),
+    ].some(
       (s) =>
-        (s.getAttribute("data-href") ?? "")
+        (s.getAttribute("data-feuille") ?? s.getAttribute("data-href") ?? "")
           .split(/\s+/)
           .some((h) => h !== "" && h.split("?")[0]!.includes(f)) &&
         (s.textContent ?? "").trim().length > 0 &&
@@ -190,6 +230,8 @@ export interface OptionsForme {
   exclure?: string;
   /** Sélecteur d'éléments hors du seul contrôle « hors de l'écran » (carrousels à défilement voulu dont le conteneur déborde lui-même). */
   exclureDebord?: string;
+  /** Sélecteur d'éléments hors du seul contrôle de taille de texte (dérogation écrite : encarts partenaires, `.pa-mini` en 0,75 rem). */
+  exclureTaille?: string;
 }
 
 export interface DefautsForme {
@@ -210,7 +252,7 @@ export interface DefautsForme {
  */
 export async function mesurerForme(page: Page, options: OptionsForme = {}): Promise<DefautsForme> {
   return page.evaluate(
-    ({ racineSel, exclure, exclureDebord }) => {
+    ({ racineSel, exclure, exclureDebord, exclureTaille }) => {
       const minimum = window.innerWidth < 768 ? 16 : 14; // même règle que `tailleMinimaleTexte`
       const racine = document.querySelector(racineSel) ?? document.body;
       const hors = (e: Element) =>
@@ -235,6 +277,7 @@ export async function mesurerForme(page: Page, options: OptionsForme = {}): Prom
         const el = n.parentElement;
         const t = (n.textContent ?? "").replace(/[\s\u00a0\u202f]+/g, " ").trim();
         if (!el || t === "" || hors(el) || !visible(el)) continue;
+        if (exclureTaille !== "" && el.closest(exclureTaille)) continue;
         const px = parseFloat(getComputedStyle(el).fontSize);
         if (px < minimum - 0.01) petits.push(`${decrire(el)} ${px}px « ${t.slice(0, 30)} »`);
       }
@@ -299,6 +342,7 @@ export async function mesurerForme(page: Page, options: OptionsForme = {}): Prom
       racineSel: options.racine ?? ".p27",
       exclure: options.exclure ?? "",
       exclureDebord: options.exclureDebord ?? "",
+      exclureTaille: options.exclureTaille ?? "",
     },
   );
 }

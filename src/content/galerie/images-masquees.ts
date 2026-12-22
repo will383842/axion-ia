@@ -17,6 +17,8 @@
  * « 80 % traités auto ») ne suffit PAS non plus : décision du propriétaire, les images
  * chiffrées restent indexées ; l'ancien motif `chiffres-sans-source` est retiré.
  *
+ * 23 images remises en ligne le 22/12/2026 par décision du propriétaire.
+ *
  * Retour arrière : retirer la ligne (la page redevient indexable si elle l'est
  * par ailleurs). Aucune donnée en base n'est touchée.
  * Edge-safe : littéral pur, aucun import.
@@ -80,19 +82,9 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
     detail: "« 100 % gagnant »",
   },
   {
-    slug: `${A}gestion-stocks-boucherie-zero-rupture-zero-surstock-ia-carre`,
-    motif: "promesse-garantie",
-    detail: "« Aucune rupture », « Ni rupture ni surstock », « qualité garantie »",
-  },
-  {
     slug: `${A}cas-concret-saisie-commandes-unique-zero-erreur-carre`,
     motif: "promesse-garantie",
     detail: "« Risque erreur : zéro », « Zéro erreur » (ancien slug : traitement-reclamations)",
-  },
-  {
-    slug: `${A}cas-concret-traitement-reclamations-clients-ia-rapid-resolution-carre`,
-    motif: "promesse-garantie",
-    detail: "Ancien slug de saisie-commandes-unique-zero-erreur (renommage G9-3)",
   },
 
   {
@@ -102,21 +94,9 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
       "Logos LinkedIn, X, Facebook, Instagram, TikTok (marques de tiers) ; « 73 % des décideurs… » sans source",
   },
   {
-    slug: `${A}cas-concret-reporting-performance-hebdomadaire-automatique-carre`,
-    motif: "marque-tiers",
-    detail:
-      "Ancien slug de contenu-1-idee-5-posts (renommage G9-3) — logos de réseaux sociaux (marques de tiers)",
-  },
-  {
     slug: `${A}cas-concret-chatbot-service-client-24h-carre`,
     motif: "marque-tiers",
     detail: "Logo Telegram (marque de tiers) sur l'alerte « Intervention requise »",
-  },
-  {
-    slug: `${A}cas-concret-approvisionnements-fournisseurs-ia-zero-rupture-carre`,
-    motif: "marque-tiers",
-    detail:
-      "Ancien slug de chatbot-service-client-24h (renommage G9-3) — logo Telegram (marque de tiers)",
   },
 
   // — Marque ou couverture d'un tiers —
@@ -128,31 +108,11 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
 
   // — Image coupée ou illisible —
   {
-    slug: `${A}audit-ia-analyse-processus-entreprise-consultant-banniere`,
-    motif: "image-coupee",
-    detail: "Titre et textes tronqués à gauche et à droite",
-  },
-  {
     slug: `${A}catalogue-services-ia-b2b-consulting-formation-france-banniere`,
     motif: "image-coupee",
     detail: "Titre et cartes tronqués à gauche et à droite",
   },
-  {
-    slug: `${A}audit-ia-evaluation-maturite-digitale-entreprise-banniere`,
-    motif: "image-coupee",
-    detail: "Titre et cartes tronqués à gauche et à droite",
-  },
-  {
-    slug: `${A}architecture-groupe-international-consolidation-financiere-rh-banniere`,
-    motif: "image-coupee",
-    detail: "Coupée en haut et en bas, texte illisible, chiffres d'effectifs fictifs",
-  },
   // — G9-11 (BILAN-235, §4.1) : 38 images supplémentaires, hors « douteux » et « modéré » —
-  {
-    slug: `${A}analyse-contrat-clauses-risque-68-pages-2-minutes-ia-banniere`,
-    motif: "image-coupee",
-    detail: `bas coupé (bouton tronqué sous « En 2 minutes. ») ; « 68 pages. Les 3 clauses à risque. En 2 minutes. » [image-coupee + chiffres-sans-source]`,
-  },
   {
     slug: `${A}audit-ia-votre-avance-concurrents-benchmark-carre`,
     motif: "promesse-garantie",
@@ -164,29 +124,14 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
     detail: `logos Google Drive, WhatsApp, Word ; « Recherche: 23 min », « Trouvé — 3 secondes » [marque-tiers + chiffres-sans-source]`,
   },
   {
-    slug: `${A}cas-concret-gestion-stocks-prevision-commandes-automatiques-carre`,
-    motif: "marque-tiers",
-    detail: `Ancien slug de cas-concret-classement-automatique-documents-carre (renommage G9-3)`,
-  },
-  {
     slug: `${A}cas-concret-veille-concurrentielle-digest-quotidien-alertes-marche-carre`,
     motif: "marque-tiers",
     detail: `847 sources, « 0 heure passée », 15 %, total incohérent (234+89+45+12+3+1 = 384), logo LinkedIn [chiffres-sans-source + marque-tiers]`,
   },
   {
-    slug: `${A}crm-scoring-contacts-action-automatique-bon-moment-banniere`,
-    motif: "image-coupee",
-    detail: `bas de l'image tronqué (« PROCHAINE ACTION RECOMMANDÉE ») ; chiffres de maquette « 12,847 contacts »`,
-  },
-  {
     slug: `${A}dirigeant-1to1-15h-liberees-35-efficacite-25-productivite-infographie`,
     motif: "fausse-equipe",
     detail: `« +15H », « +35% », « -20% de coûts » sourcés « ÉTUDES INTERNES & CAS CLIENTS AXION-IA » ; « VOTRE EXPERT AXION-IA » sur une photo [chiffres-sans-source + fausse-equipe]`,
-  },
-  {
-    slug: `${A}dispatch-interventions-carte-technicien-bon-endroit-ia-banniere`,
-    motif: "image-coupee",
-    detail: `cartes techniciens coupées, bandeau « JOURNAL AUTO-DISPATCH » tronqué`,
   },
   {
     slug: `${A}equipe-ia-service-humain-12-personnes-photo-groupe`,
@@ -197,16 +142,6 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
     slug: `${A}formation-ia-benefices-premier-jour-formateur-photo-carre`,
     motif: "promesse-garantie",
     detail: `« impact mesurable dès le premier jour », « transformez vos résultats dès demain »`,
-  },
-  {
-    slug: `${A}generation-contenu-6-formats-4-minutes-brief-ia-infographie`,
-    motif: "marque-tiers",
-    detail: `« TEMPS TOTAL 4 min 12 sec » ; logos WordPress, LinkedIn, X, YouTube, Canva [chiffres-sans-source + marque-tiers]`,
-  },
-  {
-    slug: `${A}gestion-factures-comptabilite-capture-extraction-validation-ia-banniere`,
-    motif: "image-coupee",
-    detail: `logo Axion-IA.com rogné (seul « .com » visible) ; faux écran « Acme Corporation », « Total Amount $2,45M » [image-coupee + chiffres-sans-source]`,
   },
   {
     slug: `${A}graphique-adoption-ia-72-pourcent-2024-mckinsey-dataviz`,
@@ -304,61 +239,11 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
     detail: `texte tronqué aux bords gauche et droit, logo coupé`,
   },
   {
-    slug: `${A}personnalisation-temps-reel-2847-visiteurs-experience-unique-ia-banniere`,
-    motif: "image-coupee",
-    detail: `« TAUX CONVERSION +34% », « € 1,287,643 » ; haut et bas coupés [chiffres-sans-source + image-coupee]`,
-  },
-  {
     slug: `${A}photo-atelier-ia-groupe-collaborateurs-ordinateurs-ecrans`,
     motif: "marque-tiers",
     detail: `écran projeté « Découvrir Claude : l'IA d'Anthropic », logo Claude`,
   },
-  {
-    slug: `${A}pipeline-lead-ia-zero-intervention-humaine-7-etapes-banniere`,
-    motif: "promesse-garantie",
-    detail: `« Avant : 45 min/lead… Après : 0 min/lead », « Zéro intervention humaine » [chiffres-sans-source + promesse-garantie]`,
-  },
-  {
-    slug: `${A}recrutement-ia-8-semaines-a-3-semaines-80-pourcent-automatise-banniere`,
-    motif: "image-coupee",
-    detail: `cadre du bas tronqué ; « 8 semaines → 3 semaines », « 80 % » annoncés par le slug`,
-  },
-  {
-    slug: `${A}tableau-bord-boucherie-zero-invendu-zero-rupture-zero-calcul-carre`,
-    motif: "promesse-garantie",
-    detail: `« Zéro invendu. Zéro rupture. Zéro calcul. » ; balance « BIZERBA » [promesse-garantie + marque-tiers]`,
-  },
-  {
-    slug: `${A}tampon-validation-encre-terracotta-automatisation-documents-banniere`,
-    motif: "image-coupee",
-    detail: `logo coupé en haut à gauche (seul « .com » lisible)`,
-  },
-  {
-    slug: `${A}veille-concurrentielle-847-sources-12-signaux-ia-banniere`,
-    motif: "image-coupee",
-    detail: `image rognée en haut et en bas ; concurrents inventés (TechNova, DataSphere…), « Levée de fonds de 15M€ » [image-coupee + chiffres-sans-source]`,
-  },
-  {
-    slug: `${A}veille-marches-publics-47000-sources-opportunites-ia-banniere`,
-    motif: "promesse-garantie",
-    detail: `« 47,000 sources », « Estimation de succès 94% », « Aucun appel d'offres manqué » ; sigle BOAMP [chiffres-sans-source + promesse-garantie]`,
-  },
   // — Lot 1b : hors charte (prix ou montant lisible dans l'image) —
-  {
-    slug: `${A}reduction-dechets-viande-300-a-47-euros-reassort-ia-carre`,
-    motif: "hors-charte",
-    detail: "« 300 € de viande jetée chaque semaine », « 47 € après automatisation »",
-  },
-  {
-    slug: `${A}relance-clients-nuit-virement-3200-euros-ia-carre`,
-    motif: "hors-charte",
-    detail: "Notification bancaire « Virement reçu 3 200 € »",
-  },
-  {
-    slug: `${A}reporting-executif-ca-1248000-euros-marge-leads-ia-banniere`,
-    motif: "hors-charte",
-    detail: "« CA semaine 1,248,000 € », courbe en € et « Impact estimé : -18K € »",
-  },
 ];
 
 const SLUGS_MASQUES: ReadonlySet<string> = new Set(IMAGES_MASQUEES.map((i) => i.slug));

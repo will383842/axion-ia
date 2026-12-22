@@ -15,6 +15,9 @@ import { getSessionForFormateur } from "@/server/formateur/queries";
 import { SeanceEditor } from "@/components/espace-formateur/SeanceEditor";
 import { coachingInterventionLabel } from "@/server/formateur/coaching-options";
 import { FORMATEUR_BASE_PATH } from "@/server/formateur/routes";
+import { pageNouvelle } from "@/lib/refonte/choix";
+
+const dateLongue = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
 
 // Sérialise les types Prisma non transférables au client (Decimal, Date).
 function toNum(v: unknown): number | null {
@@ -96,6 +99,30 @@ export default async function SeancePage({
       engagement: j.engagement,
     })),
   };
+
+  // Refonte 2027 : vue « fil des livrables » derrière la clé « espace-formateur » (même éditeur, mêmes données).
+  if (await pageNouvelle("espace-formateur", "fr")) {
+    const { Suivi2027 } = await import("./_v2027/Suivi");
+    return (
+      <CoquilleFormateur section="accompagnements">
+        <Suivi2027
+          titre={coachingInterventionLabel(s.interventionSlug)}
+          beneficiaireNom={s.beneficiaireNom}
+          beneficiaireEntreprise={s.beneficiaireEntreprise}
+          dateLisible={dateLongue.format(s.dateSeance)}
+          etapes={{
+            cartographie: s.cartographie !== null,
+            optimisations: s.optimisations.length,
+            plan: s.plan !== null,
+            comptesRendus: s.comptesRendus.length,
+            journaux: s.journaux.length,
+          }}
+        >
+          <SeanceEditor session={data} />
+        </Suivi2027>
+      </CoquilleFormateur>
+    );
+  }
 
   return (
     <CoquilleFormateur section="accompagnements">

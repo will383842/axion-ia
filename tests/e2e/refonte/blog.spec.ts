@@ -22,7 +22,7 @@ const PAGES = [
   {
     chemin: "/fr/blog/categorie/blog-implementations-ia",
     cle: "blog-rubrique",
-    h1: "Gagner du temps avec l’IA : les articles pratiques",
+    h1: "Gagner du temps et de la marge avec l’IA",
   },
 ] as const;
 const LARGEURS = [390, 768, 1440] as const;
@@ -46,7 +46,8 @@ async function controlesCommuns(
     robotsAttendu(cle, { dependDesDonnees: cle !== "blog" }),
   );
 
-  await exigerForme(page);
+  // Encarts partenaires (C51) : tailles de la dérogation de Will du 20/12 (en-tête de partenaires.css), hors contrôle de taille seulement.
+  await exigerForme(page, { exclureTaille: ".pa-encart, .pa-fin, .sy-enc, .pa-barre" });
 
   if (largeur === 390) {
     const basses = await page.evaluate(() =>

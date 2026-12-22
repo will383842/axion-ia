@@ -263,11 +263,54 @@ describe("CARTE-7 : personne n'est inaccessible", () => {
     };
     expect(fleche("ArrowRight")).toBe(false); // ×1 : la page garde les flèches
     fireEvent.click(screen.getByRole("button", { name: "Zoomer" }));
-    expect(c.tabIndex).toBe(0);
     const avant = svg.getAttribute("viewBox");
     expect(fleche("ArrowLeft")).toBe(true);
     expect(svg.getAttribute("viewBox")).not.toBe(avant);
     expect(fleche("Tab")).toBe(false);
+  });
+
+  it("CARTE-8 : le cadre zoomé n'a ni tabindex ni aria-label ; les flèches marchent depuis un bouton", () => {
+    const { container } = cadre(true);
+    const c = container.firstElementChild as HTMLElement;
+    fireEvent.click(screen.getByRole("button", { name: "Zoomer" }));
+    expect(c.getAttribute("tabindex")).toBe("-1"); // celui posé par le test, jamais « 0 »
+    expect(c.hasAttribute("aria-label")).toBe(false);
+    const svg = container.querySelector("svg")!;
+    const avant = svg.getAttribute("viewBox");
+    const bouton = screen.getByRole("button", { name: "Zoomer" });
+    bouton.focus();
+    const e = new KeyboardEvent("keydown", { key: "ArrowLeft", cancelable: true, bubbles: true });
+    act(() => {
+      bouton.dispatchEvent(e);
+    });
+    expect(e.defaultPrevented).toBe(true);
+    expect(svg.getAttribute("viewBox")).not.toBe(avant);
+  });
+
+  it("CARTE-8 : au zoom maximum, une pastille de plusieurs villes mène à la liste générale", () => {
+    const deux = [
+      { ...pt("a", 500, 500, "Ville"), ancre: "ville-x" },
+      { ...pt("b", 500, 500, "Autre"), ancre: "ville-y" },
+    ];
+    const rendre = (pts: typeof deux) =>
+      render(
+        <div data-cadre-carte="" tabIndex={-1}>
+          <svg viewBox={`0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`} />
+          {pts.map((p) => (
+            <div key={p.id} className="pt" data-point={p.id} />
+          ))}
+          <ZoomCarte points={pts} ancreListes="listes-z" />
+        </div>,
+      );
+    rendre(deux);
+    expect(screen.getByRole("link", { name: /2 collaborateurs/ }).getAttribute("href")).toBe(
+      "#listes-z",
+    );
+    cleanup();
+    rendre([deux[0]!, { ...deux[1]!, ancre: "ville-x", lieu: "Ville" }]);
+    expect(screen.getByRole("link", { name: /2 collaborateurs/ }).getAttribute("href")).toBe(
+      "#ville-x",
+    );
   });
 
   it("lever un doigt : le doigt levé ne déplace plus rien, celui qui reste glisse", () => {

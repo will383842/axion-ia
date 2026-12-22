@@ -1570,14 +1570,14 @@ describe("pas_d_angle sur un titre du plan : angle construit, une seule relance"
     let n = 0;
     const appel: AppelModele = async () => {
       n++;
-      return { texte: JSON.stringify(pasAngle), coutUsd: 0.55, sources };
+      return { texte: JSON.stringify(pasAngle), coutUsd: 0.85, sources };
     };
     const compteur = new CompteurCout();
     const r = await strategeBrief(entreePlan(), appel, compteur);
     expect(n).toBe(1);
     expect(r).toMatchObject({ verdict: "pas_d_angle" });
     if (r.verdict === "pas_d_angle") expect(r.diagnostic).toContain("relance ciblée non lancée");
-    expect(compteur.parRole.strateg ?? 0).toBeLessThanOrEqual(0.6 + 1e-9);
+    expect(compteur.parRole.strateg ?? 0).toBeLessThanOrEqual(0.9 + 1e-9);
   });
 });
 

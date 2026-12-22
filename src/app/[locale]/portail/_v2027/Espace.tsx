@@ -93,7 +93,7 @@ export function AFaire2027({
   );
   return (
     <>
-      <EnTete titre={{ avant: "Bonjour ", accent: prenom }} phrase={phrase} />
+      <EnTete scene="afaire" titre={{ avant: "Bonjour ", accent: prenom }} phrase={phrase} />
       {actions.length === 0 ? (
         <>
           <Etat
@@ -153,6 +153,7 @@ export function Formations2027({ espace }: { espace: EspaceStagiaire }) {
   return (
     <>
       <EnTete
+        scene="formations"
         titre={{ avant: "Mes ", accent: "formations" }}
         phrase="Les formations auxquelles vous êtes inscrit(e), et leurs dates."
       />
@@ -264,6 +265,7 @@ export function Documents2027({
     <>
       <Segment locale={locale} actif="documents" supportsOuverts={supportsOuverts} />
       <EnTete
+        scene="documents"
         titre={{ avant: "Mes ", accent: "documents" }}
         phrase="Vos attestations et les documents de votre formation."
       />
@@ -375,6 +377,7 @@ export function Supports2027({
     <>
       <Segment locale={locale} actif="supports" supportsOuverts />
       <EnTete
+        scene="supports"
         titre={{ avant: "Mes ", accent: "supports" }}
         phrase="Les supports de votre formation, à relire quand vous voulez."
       />
@@ -439,7 +442,7 @@ export function Compte2027({
 }) {
   return (
     <>
-      <EnTete titre={{ avant: "Mon ", accent: "compte" }} phrase={nom} />
+      <EnTete scene="compte" titre={{ avant: "Mon ", accent: "compte" }} phrase={nom} />
       <div className="grid2">
         <div>
           <section className="card" aria-labelledby="c-adapt">

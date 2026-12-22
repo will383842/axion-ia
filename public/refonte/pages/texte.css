@@ -329,3 +329,164 @@
 .p27 .l-1c:has(.l-secs) {
   max-width: 50rem;
 }
+
+/* ───── Finition (22/12/2026) ───── */
+/* Titres et listes du corps : la remise à zéro du site retirait la graisse des titres et les puces des listes. */
+.p27 .l-txt h3 {
+  margin-top: var(--s-3);
+  font-weight: 800;
+}
+.p27 .l-txt ul {
+  list-style: disc;
+}
+.p27 .l-txt ol {
+  list-style: decimal;
+}
+.p27 .l-txt li::marker {
+  color: var(--color-terracotta);
+  font-weight: 800;
+}
+/* Besoins : une carte par situation, deux colonnes dès 700 px (la liste nue courait sur deux écrans). */
+.p27 .l-txt .t-besoins {
+  max-width: none;
+  gap: 12px;
+}
+@media (min-width: 700px) {
+  .p27 .l-txt .t-besoins {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.p27 .l-txt .t-besoins > li {
+  padding: var(--s-2) 20px;
+  border-radius: 18px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-sand-deep);
+}
+.p27 .l-txt .t-besoins > li > p {
+  margin-bottom: 8px;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+.p27 .l-txt .t-besoins ul {
+  gap: 4px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+/* Étapes du circuit : pastilles numérotées reliées, au lieu d'une liste sans numéro. */
+.p27 .l-txt .t-etapes {
+  list-style: none;
+  padding-left: 0;
+  gap: 0;
+  counter-reset: etape;
+}
+.p27 .l-txt .t-etapes > li {
+  counter-increment: etape;
+  position: relative;
+  min-height: 44px;
+  padding: 6px 0 18px 56px;
+}
+.p27 .l-txt .t-etapes > li::before {
+  content: counter(etape);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-weight: 800;
+}
+.p27 .l-txt .t-etapes > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: 44px;
+  bottom: 4px;
+  width: 2px;
+  background: var(--color-sand-deep);
+}
+/* Pastilles : sur deux lignes, le rayon « pilule » faisait une gélule difforme. */
+.p27 .t-pill {
+  border-radius: 14px;
+  text-align: left;
+}
+.p27 .t-tete .t-pill {
+  flex: none;
+  white-space: nowrap;
+}
+/* Fiches des sous-traitants : repliées au téléphone, dépliées dès 768 px (texte toujours dans le HTML). */
+.p27 article.t-carte summary {
+  list-style: none;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--s-2);
+  min-height: 44px;
+  margin: calc(var(--s-3) * -1);
+  padding: var(--s-3);
+  border-radius: 22px;
+}
+.p27 article.t-carte summary::-webkit-details-marker {
+  display: none;
+}
+.p27 article.t-carte summary > .t-tete,
+.p27 article.t-carte summary > .t-lieu {
+  grid-column: 1;
+}
+.p27 article.t-carte summary > .pl {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.p27 article.t-carte summary:focus-visible {
+  outline: 3px solid var(--color-terracotta-deep);
+  outline-offset: -3px;
+}
+.p27 .t-fiche-c {
+  padding-top: var(--s-2);
+}
+.p27 article.t-carte details[open] > summary {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+@supports selector(::details-content) {
+  @media (min-width: 768px) {
+    .p27 article.t-carte details::details-content {
+      content-visibility: visible;
+      display: block;
+    }
+    .p27 article.t-carte summary {
+      cursor: default;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .p27 article.t-carte summary > .pl {
+      display: none;
+    }
+  }
+}
+.p27 .t-cat:target h2 {
+  border-left-color: var(--color-pep-safran);
+}
+/* Chiffres « En bref » : survol sobre des liens d'ancre. */
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .t-aller a {
+    transition:
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+}
+/* Questions fréquentes : longueur de ligne (70 à 75 caractères). */
+.p27 .t-faq p,
+.p27 .t-intro,
+.p27 .t-cat-i {
+  max-width: 38rem;
+}
+@media print {
+  .p27 article.t-carte details > :not(summary) {
+    display: block !important;
+  }
+}

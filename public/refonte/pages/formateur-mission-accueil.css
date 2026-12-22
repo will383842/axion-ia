@@ -1,0 +1,137 @@
+/*
+ * Espace formateur v2027, une mission ouverte depuis l'accueil (`?mission=<id>`). Idée visuelle : LE COUPON (talon
+ * mocha perforé, fiche sur papier). Fichier STATIQUE ; règles sous `.p27 .fq`. Aucun hex, aucun rgb : jetons de
+ * globals.css. Le contenu est le composant de l'espace, inchangé : ces règles l'habillent sans toucher son balisage.
+ */
+.p27 .fq-coupon {
+  display: grid;
+  max-width: 980px;
+  border-radius: 28px;
+  background: var(--color-paper);
+  box-shadow:
+    0 0 0 1px var(--color-sand-deep),
+    0 22px 34px -26px var(--color-mocha);
+}
+.p27 .fq-talon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px 18px;
+  border-radius: 28px 28px 0 0;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+/* Perforation : des ronds de la couleur du papier mordent le bord du talon. */
+.p27 .fq-talon::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: -6px;
+  height: 12px;
+  background: radial-gradient(circle at 50% 50%, var(--color-paper) 0 5px, transparent 6px) 0 0 / 20px 12px
+    repeat-x;
+}
+.p27 .fq-rond {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-terracotta-on-mocha);
+  color: var(--color-mocha);
+  rotate: -8deg;
+}
+.p27 .fq-mot {
+  font: 800 1.125rem / 1 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .fq-corps {
+  min-width: 0;
+  padding: 18px 18px 22px;
+}
+/* Retour vers « À faire » : un lien isolé, donc une cible de 44 px. */
+.p27 .fq-corps > a:first-child {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-terracotta-deep);
+}
+.p27 .fq .fq-corps > h1 {
+  margin: 2px 0 0;
+  font: 800 clamp(1.75rem, 1.25rem + 2.2vw, 2.75rem) / 1.04 var(--font-sans);
+  letter-spacing: -0.035em;
+  color: var(--color-fg);
+  text-wrap: balance;
+}
+.p27 .fq-corps dl {
+  border-color: var(--color-sand-deep);
+  border-radius: 18px;
+  background: var(--color-bg);
+}
+.p27 .fq-corps dl dd {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-fg);
+}
+.p27 .fq-corps [role="status"],
+.p27 .fq-corps details {
+  border-color: transparent;
+  border-radius: 18px;
+  background: var(--color-sand);
+}
+.p27 .fq-corps div[role="status"] {
+  border-left: 8px solid var(--color-terracotta);
+}
+.p27 .fq-corps p[role="status"] {
+  padding: 14px 16px;
+}
+.p27 .fq-corps button[type="submit"] {
+  min-height: 52px;
+  border-radius: var(--radius-pill);
+  font-size: 1rem;
+}
+.p27 .fq-corps summary {
+  min-height: 44px;
+  align-content: center;
+}
+@media (min-width: 900px) {
+  /* Le coupon passe à l'horizontale : talon à gauche, perforation verticale. */
+  .p27 .fq-coupon {
+    grid-template-columns: 132px minmax(0, 1fr);
+  }
+  .p27 .fq-talon {
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    padding: 28px 16px;
+    border-radius: 28px 0 0 28px;
+  }
+  .p27 .fq-talon::after {
+    left: auto;
+    right: -6px;
+    top: 16px;
+    bottom: 16px;
+    width: 12px;
+    height: auto;
+    background-size: 12px 20px;
+    background-repeat: repeat-y;
+  }
+  .p27 .fq-rond {
+    width: 64px;
+    height: 64px;
+  }
+  .p27 .fq-mot {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    font-size: 1.375rem;
+  }
+  .p27 .fq-corps {
+    padding: 28px 34px 32px;
+  }
+}

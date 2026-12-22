@@ -574,8 +574,8 @@
         "options": {
           "TPE": "Indépendant / TPE (1-9)",
           "PME": "PME (10-249)",
-          "ETI": "ETI (250-4999)",
-          "GRANDE_ENTREPRISE": "Grande entreprise (5000+)"
+          "ETI": "250 à 4 999 personnes",
+          "GRANDE_ENTREPRISE": "5 000 personnes et plus"
         }
       },
       "sector": {
