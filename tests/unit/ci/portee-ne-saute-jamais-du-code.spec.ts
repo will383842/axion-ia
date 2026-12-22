@@ -165,7 +165,7 @@ function pagesSeulement(fichiers: string[], opts: Parameters<typeof portee>[1] =
 const TOUT: Resultat = { lourd: "true", e2e: "true" };
 
 describe("portee — contrôle allégé « pages seulement » : LISTE BLANCHE, fail-closed", () => {
-  const PAGES = { pages: "true", tranches: "2 7" };
+  const PAGES = { pages: "true", tranches: "2 7 8" };
   const COMPLET = { pages: "false", tranches: "1 2 3 4 5" };
 
   it.each([
