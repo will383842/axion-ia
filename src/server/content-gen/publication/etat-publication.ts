@@ -18,6 +18,7 @@ export interface EtatPublication {
   readonly motif?: string;
 }
 
+const MOTIF_REPORT_COURT = "nouvelle tentative ou pause d'urgence, reprise sous une heure";
 const MOTIF_REPORT =
   "plafond du jour atteint ou hors plage de publication (reprise au prochain 8 h, heure de Paris)";
 
@@ -65,11 +66,16 @@ export async function etatPublication(
         }
         const state = await avecDelai(job.getState(), "getState");
         if (state === "delayed") {
-          const fin =
-            job.processedOn && job.delay && job.delay > 0
-              ? new Date(job.processedOn + job.delay)
-              : prochain8hParis();
-          sortie.set(id, { etat: "reportee", reporteeJusqua: fin, motif: MOTIF_REPORT });
+          const delaiConnu = !!job.processedOn && !!job.delay && job.delay > 0;
+          const fin = delaiConnu ? new Date(job.processedOn! + job.delay!) : prochain8hParis();
+          // Le plafond et la fenêtre reportent jusqu'à un 8 h (au moins une heure) ;
+          // la pause d'urgence (15 min) et les nouvelles tentatives sont plus courtes.
+          const court = delaiConnu && job.delay! < 3_600_000;
+          sortie.set(id, {
+            etat: "reportee",
+            reporteeJusqua: fin,
+            motif: court ? MOTIF_REPORT_COURT : MOTIF_REPORT,
+          });
         } else if (state === "active") {
           sortie.set(id, { etat: "en_cours" });
         } else if (state === "waiting" || state === "prioritized" || state === "waiting-children") {

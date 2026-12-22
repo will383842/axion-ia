@@ -36,6 +36,12 @@ describe("etatPublication", () => {
     expect(r.get("e")?.etat).toBe("absente");
   });
 
+  it("report court (pause d'urgence) : pas présenté comme plafond", async () => {
+    getJob.mockResolvedValue(job("delayed", { processedOn: Date.now(), delay: 900_000 }));
+    const r = await etatPublication(["y"]);
+    expect(r.get("y")?.motif).not.toContain("plafond");
+  });
+
   it("report sans durée lisible : déduit le prochain 8 h Paris", async () => {
     getJob.mockResolvedValue(job("delayed"));
     const r = await etatPublication(["x"]);
