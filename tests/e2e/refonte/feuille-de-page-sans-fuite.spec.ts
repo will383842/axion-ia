@@ -35,7 +35,9 @@ test("/fr, puis /fr/implementation, puis retour à /fr par un lien : la section 
   const bras = page.locator(".p27 .bras-v");
   await expect(bras).toHaveCount(1);
   await expect(bras).toHaveCSS("background-color", ENCRE);
-  await page.waitForLoadState("networkidle"); // hydratation : les clics doivent être pris par le routeur
+  // Hydratation : les clics doivent être pris par le routeur. Délai borné (une page qui ne se tait jamais ne doit pas
+  // consommer le budget du test) ; si l'hydratation n'est pas finie, le contrôle « sans rechargement » le dira.
+  await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
   await page.evaluate(() => {
     (window as unknown as { __depart?: boolean }).__depart = true;
   });
