@@ -56,7 +56,7 @@ export function roleCollaborateur(accord: Accord): string {
     ? "Collaboratrice d'Axion-IA.com"
     : accord === "m"
       ? "Collaborateur d'Axion-IA.com"
-      : "Collaboratrice ou collaborateur d'Axion-IA.com";
+      : "Collaborateur Axion-IA.com";
 }
 
 /** « Collaboratrice d'Axion-IA.com depuis décembre 2026 ». */

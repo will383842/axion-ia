@@ -88,7 +88,7 @@ function jobTitleV2(accord: FichePublique["accord"]): string {
     ? "Collaboratrice d'Axion-IA.com"
     : accord === "m"
       ? "Collaborateur d'Axion-IA.com"
-      : "Collaboratrice ou collaborateur d'Axion-IA.com";
+      : "Collaborateur d'Axion-IA.com";
 }
 
 function departementSansArticle(code: string | undefined): string | null {
