@@ -22,7 +22,9 @@
     height: auto;
   }
   .p27 .rdm .hero .hero-t .h1 {
-    max-width: 7.2ch; /* « Réserver » puis « un appel » : le titre laisse sa place au visuel */
+    /* « Réserver » puis « un appel » : le titre laisse sa place au visuel. En em, jamais en ch : le « 0 » de la police
+       de repli est plus étroit, le titre prenait une 3e ligne sans la police et les portes bougeaient de 35 px (CLS). */
+    max-width: 4.85em;
     line-height: 1.02;
   }
 }
