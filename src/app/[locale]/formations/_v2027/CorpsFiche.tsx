@@ -38,7 +38,7 @@ function TitreAvant({ texte }: { texte: string }) {
     <>
       {morceaux.map((m, i) =>
         i % 2 === 1 ? (
-          <span className="fo-nb" key={m}>
+          <span className="fo-nb" key={i}>
             {m}
           </span>
         ) : (

@@ -56,7 +56,7 @@ export function HerosFiche2027({
             {debut}
             {titre.endsWith(fin) ? (
               <>
-                {" : "}
+                {"\u00a0: "}
                 <em className="p27-acc">définition simple</em>
               </>
             ) : null}

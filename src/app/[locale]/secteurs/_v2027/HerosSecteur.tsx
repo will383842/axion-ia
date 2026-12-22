@@ -54,7 +54,7 @@ export function TableauSecteur({
             <i />
             <i />
           </span>
-          <span>Vous relisez, vous décidez</span>
+          <span>Vous gardez la main sur chaque décision</span>
         </div>
       </div>
       <span className="sf-socle" />
@@ -100,7 +100,8 @@ export function HerosSecteur({ s }: { s: Secteur2027 }) {
                 <>
                   {debut ? <T>{debut}</T> : null}
                   <span className="sf-nb">
-                    <T>{dernier}</T> :
+                    <T>{dernier}</T>
+                    {"\u00a0:"}
                   </span>{" "}
                   <em className="acc">
                     <T>{apres}</T>
@@ -110,7 +111,9 @@ export function HerosSecteur({ s }: { s: Secteur2027 }) {
                 <T>{s.h1}</T>
               )}
             </h1>
-            <p className="sf-appui">L’IA prépare, vous relisez et vous décidez.</p>
+            <p className="sf-appui">
+              {"Les tâches de votre métier, préparées pour vous\u00a0: vous gardez la main."}
+            </p>
             <div className="sc-act">
               <BoutonPlein depuis={`secteur-${s.slug}`} />
               <a className="lien-fl" href="#taches">

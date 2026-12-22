@@ -43,6 +43,8 @@ export function CorpsFiche2027({ id }: { id: string }) {
   const precedente =
     dansTheme.length > 1 ? dansTheme[(rang - 1 + dansTheme.length) % dansTheme.length] : undefined;
   const teinte = TEINTE_THEME[q.cat] ?? "sable";
+  // Hors de l'attribut `className` : le tri des classes de Prettier y retire l'espace de « " ff-seul" » (22/12/2026).
+  const classeColonnes = suite.length > 0 && q.points.length > 0 ? "fq-2c" : "fq-2c ff-seul";
 
   return (
     <CadrePage2027 cle="faq-fiche">
@@ -88,10 +90,12 @@ export function CorpsFiche2027({ id }: { id: string }) {
             </div>
             <div className="ff-act">
               <BoutonAppel depuis={`faq-${q.cat}-fiche-heros`} />
-              <a className="ff-suite" href="#reponse">
-                {suite.length > 0 ? "La suite de la réponse" : "Ce qu’il faut retenir"}{" "}
-                <span aria-hidden="true">↓</span>
-              </a>
+              {suite.length > 0 || q.points.length > 0 ? (
+                <a className="ff-suite" href="#reponse">
+                  {suite.length > 0 ? "La suite de la réponse" : "Ce qu’il faut retenir"}{" "}
+                  <span aria-hidden="true">↓</span>
+                </a>
+              ) : null}
             </div>
             <div className="ff-date">
               <DateMaj iso={DATE_MAJ_ISO} lisible={DATE_MAJ_LISIBLE} />
@@ -101,7 +105,7 @@ export function CorpsFiche2027({ id }: { id: string }) {
       </section>
 
       <Section id="reponse" etiquette="titre-reponse">
-        <div className={`fq-2c${suite.length > 0 && q.points.length > 0 ? "" : "ff-seul"}`}>
+        <div className={classeColonnes}>
           {suite.length > 0 ? (
             <div>
               <Titre
@@ -133,6 +137,14 @@ export function CorpsFiche2027({ id }: { id: string }) {
               </ul>
               <PointsDefilement n={q.points.length} />
             </aside>
+          ) : null}
+          {/* Ni suite ni points : la section garde un titre, visé par son `aria-labelledby`. */}
+          {suite.length === 0 && q.points.length === 0 ? (
+            <Titre
+              niveau={2}
+              texte={{ avant: "À propos de cette ", accent: "réponse" }}
+              id="titre-reponse"
+            />
           ) : null}
           {suite.length === 0 ? <MentionIA repliable /> : null}
         </div>
