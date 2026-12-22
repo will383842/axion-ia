@@ -166,14 +166,16 @@ describe("tout rôle qui lit du JSON envoie son schéma", () => {
     for (const { f, texte } of sources) {
       for (const m of texte.matchAll(/appelerRole\(appel, compteur, "\w+", \{/g)) {
         appels++;
-        const bloc = texte.slice(m.index, texte.indexOf("\n  });", m.index));
+        const debutLigne = texte.lastIndexOf("\n", m.index) + 1;
+        const indent = /^\s*/.exec(texte.slice(debutLigne))?.[0] ?? "";
+        const bloc = texte.slice(m.index, texte.indexOf(`\n${indent}});`, m.index));
         expect(bloc, `${f} : un nouveau rôle JSON doit fournir son schéma`).toContain(
           "schemaJson: schemaJsonDe(",
         );
       }
     }
-    // 8 rôles, 11 appels (rédacteur ×2, stratège ×2, collecteur ×2) : un compte qui baisse signale un appel perdu de vue.
-    expect(appels).toBe(11);
+    // 8 rôles, 12 appels (rédacteur ×2, stratège ×3 dont la redemande de forme, collecteur ×2) : un compte qui baisse signale un appel perdu de vue.
+    expect(appels).toBe(12);
   });
 
   it("la correction unique renvoie aussi le schéma", () => {

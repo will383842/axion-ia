@@ -1024,6 +1024,7 @@ async function redemanderBrief(
         encadrerDonnees("reponse-precedente", texteAvant.slice(0, PAGE_RELANCE_MAX_CARACTERES)),
       ].join("\n\n"),
       maxTokens: MAX_TOKENS_STRATEG,
+      schemaJson: schemaJsonDe(schema),
     });
     return lireJson(reponse.texte, schema, { preparer: normaliserFormeSortie });
   } catch (err) {
