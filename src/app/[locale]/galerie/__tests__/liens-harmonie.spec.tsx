@@ -187,6 +187,12 @@ describe("lot 8 — titres", () => {
     expect(cleanImageTitle("Logo — Axion-IA.com", { logo: true })).toBe("Logo — Axion-IA.com");
   });
 
+  it("retire d'un logo le reste de gabarit « | Axion-IA », entier ou coupé", () => {
+    for (const t of ["Logo sur fond blanc | Axion-IA", "Logo sur fond blanc | Axio"]) {
+      expect(cleanImageTitle(t, { logo: true })).toBe("Logo sur fond blanc");
+    }
+  });
+
   it("les titres des vues tiennent en 60 signes, marque comprise", () => {
     const vues = [
       HUB_GENERAL_FR,
