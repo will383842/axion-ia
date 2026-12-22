@@ -162,6 +162,22 @@ describe("interrupteur", () => {
       "avis-deposer",
       "avis-donner",
       "avis-collaborateur",
+      // Allumage lot 4 : carrières et candidatures, apporteurs, livres, départements.
+      "carrieres",
+      "carriere-offre",
+      "carriere-postuler",
+      "candidature-spontanee",
+      "carrieres-widget",
+      "carrieres-widget-builder",
+      "completer-candidature",
+      "candidature-supprimer",
+      "apporteur-dossier",
+      "apporteur-commissions",
+      "apporteur-video",
+      "apporteur-video-merci",
+      "livres",
+      "livre-fiche",
+      "departement",
     ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");

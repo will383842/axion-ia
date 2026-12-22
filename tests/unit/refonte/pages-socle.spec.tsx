@@ -110,6 +110,22 @@ describe("interrupteur des pages", () => {
       "avis-deposer",
       "avis-donner",
       "avis-collaborateur",
+      // Allumage lot 4 : carrières et candidatures, apporteurs, livres, départements.
+      "carrieres",
+      "carriere-offre",
+      "carriere-postuler",
+      "candidature-spontanee",
+      "carrieres-widget",
+      "carrieres-widget-builder",
+      "completer-candidature",
+      "candidature-supprimer",
+      "apporteur-dossier",
+      "apporteur-commissions",
+      "apporteur-video",
+      "apporteur-video-merci",
+      "livres",
+      "livre-fiche",
+      "departement",
     ];
     // Les clés « ancienne » ne sont pas figées ici : elles se dérivent de pages.ts (toute clé hors liste).
     const cles = Object.keys(REFONTE.pages);

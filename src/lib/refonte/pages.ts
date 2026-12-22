@@ -148,6 +148,24 @@ export const REFONTE = {
     "appel-reporter": "nouvelle",
     "presse-communique": "ancienne",
     "preferences-cookies": "nouvelle",
+    // Allumage lot 4 : carrières et candidatures (#4427), puis apporteurs, livres et départements (#4422).
+    // ⚠ `carrieres` et `carriere-offre` vont ensemble (mêmes cartes d'offre), `carriere-postuler` et
+    // `candidature-spontanee` aussi.
+    carrieres: "nouvelle",
+    "carriere-offre": "nouvelle",
+    "carriere-postuler": "nouvelle",
+    "candidature-spontanee": "nouvelle",
+    "carrieres-widget": "nouvelle",
+    "carrieres-widget-builder": "nouvelle",
+    "completer-candidature": "nouvelle",
+    "candidature-supprimer": "nouvelle",
+    "apporteur-dossier": "nouvelle",
+    "apporteur-commissions": "nouvelle",
+    "apporteur-video": "nouvelle",
+    "apporteur-video-merci": "nouvelle",
+    livres: "nouvelle",
+    "livre-fiche": "nouvelle",
+    departement: "nouvelle",
   },
 } as const;
 
