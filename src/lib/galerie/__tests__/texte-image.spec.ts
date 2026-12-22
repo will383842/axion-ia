@@ -1,0 +1,84 @@
+// @vitest-environment node
+/** Transcriptions versionnées du texte gravé dans les images : lecture, refus, et contenu du fichier. */
+import { existsSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import transcriptions from "@/content/galerie/textes-des-images.json";
+import { cibleSlugGalerie, SLUG_HISTORIQUE } from "@/lib/galerie/redirections-g9-3";
+import { FORBIDDEN_CLAIMS } from "@/server/image-bank/utils/forbidden-claims";
+import {
+  avecTexteImage,
+  indexer,
+  texteDeLImage,
+  type TranscriptionImage,
+} from "@/lib/galerie/texte-image";
+
+const LISTE: ReadonlyArray<TranscriptionImage> = transcriptions;
+
+describe("lecture", () => {
+  it("slug inconnu : rien, et la fiche passe telle quelle", () => {
+    expect(texteDeLImage({ slug: "slug-inconnu", embeddedText: null })).toBeNull();
+    expect(texteDeLImage({ slug: "slug-inconnu", embeddedText: "  \n " })).toBeNull();
+    const fiche = { slug: "slug-inconnu", embeddedText: null };
+    expect(avecTexteImage(fiche)).toBe(fiche);
+  });
+  it("sans entrée versionnée, le texte de la base sert encore, une ligne par bloc", () => {
+    expect(texteDeLImage({ slug: "x", embeddedText: "Un titre\n\nUn détail " })).toEqual({
+      lignes: ["Un titre", "Un détail"],
+      promesse: false,
+    });
+    expect(texteDeLImage({ slug: "x", embeddedText: "ROI garanti" })?.promesse).toBe(true);
+  });
+  it("le fichier versionné passe avant la base", () => {
+    const e = LISTE[0]!;
+    expect(texteDeLImage({ slug: e.slug, embeddedText: "ancien" })?.lignes).toEqual(e.lignes);
+  });
+  it("données structurées : même texte que le bloc ; rien si le visuel promet un résultat", () => {
+    for (const promesse of [true, false]) {
+      const e = LISTE.find((x) => (x.promesse ?? false) === promesse)!;
+      expect(avecTexteImage({ slug: e.slug, embeddedText: "ancien" }).embeddedText).toBe(
+        promesse ? null : e.lignes.join("\n"),
+      );
+    }
+  });
+});
+
+describe("indexer refuse", () => {
+  it("un slug en double", () => {
+    expect(() =>
+      indexer([
+        { slug: "a", lignes: ["x"] },
+        { slug: "a", lignes: ["y"] },
+      ]),
+    ).toThrow("en double : a");
+  });
+  it.each([[[]], [[""]], [["x", "  "]]])("un texte vide : %j", (lignes) => {
+    expect(() => indexer([{ slug: "a", lignes }])).toThrow("vide : a");
+  });
+});
+
+describe("textes-des-images.json", () => {
+  it("slugs triés, publics (ni doublon redirigé ni ancien nom), et fichier image présent", () => {
+    const slugs = LISTE.map((e) => e.slug);
+    expect(slugs).toEqual([...new Set(slugs)].sort());
+    for (const slug of slugs) {
+      expect(cibleSlugGalerie(slug), slug).toBeNull();
+      expect(existsSync(`public/images/${SLUG_HISTORIQUE[slug] ?? slug}.webp`), slug).toBe(true);
+    }
+  });
+  it("texte brut, espaces propres, et plus que le nom de la marque", () => {
+    for (const { slug, lignes } of LISTE) {
+      for (const l of lignes) {
+        expect(l, slug).toBe(l.trim());
+        expect(l, slug).not.toMatch(/<\/?[a-z]|\*\*\w| {2,}|illisible/i);
+      }
+      expect(
+        lignes.some((l) => !/^Axion-IA(\.com)?$/.test(l)),
+        slug,
+      ).toBe(true);
+    }
+  });
+  it("tout visuel qui porte un montant, une garantie ou un gain chiffré est marqué « promesse »", () => {
+    const oublis = LISTE.filter((e) => !e.promesse && FORBIDDEN_CLAIMS.test(e.lignes.join("\n")));
+    expect(oublis.map((e) => e.slug)).toEqual([]);
+  });
+});

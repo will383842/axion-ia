@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { FinNuit2027, Icone2027, type Picto } from "@/components/pages-2027/ressources/commun";
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { chapeau, enParagraphes } from "@/lib/galerie/paragraphes";
+import type { TexteImage } from "@/lib/galerie/texte-image";
 import { motAccent, texteFini } from "@/lib/galerie/typographie";
 import { SITE_URL } from "@/lib/seo";
 import { dateLongue } from "@/app/[locale]/actualites/_v2027/commun";
@@ -25,7 +26,8 @@ export interface PropsFicheGalerie2027 {
   bref: string | null;
   legende: string | null;
   description: string | null;
-  texteImage: string | null;
+  /** Texte gravé dans l'image, ou `null` : pas de bloc. */
+  texteImage: TexteImage | null;
   /** Image principale : l'adresse déclarée en JSON-LD, ses variantes et ses dimensions réelles. */
   src: string;
   srcSet: string | undefined;
@@ -247,7 +249,7 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
               </div>
             </header>
 
-            {corps.length > 0 || p.texteImage || fondateur ? (
+            {corps.length > 0 || fondateur ? (
               <Bloc
                 id="description"
                 icone="crayon"
@@ -257,17 +259,27 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
                 {corps.map((t) => (
                   <p key={t}>{texteFini(t)}</p>
                 ))}
-                {p.texteImage ? (
-                  <div className="gf-ocr">
-                    <h3>Ce que dit l’image</h3>
-                    <p>{p.texteImage}</p>
-                  </div>
-                ) : null}
                 {fondateur ? (
                   <p>
                     <Link className="gf-lien" href={fondateur.href} prefetch={false}>
                       Qui est {fondateur.nom}
                     </Link>
+                  </p>
+                ) : null}
+              </Bloc>
+            ) : null}
+
+            {p.texteImage ? (
+              <Bloc id="texte-image" icone="copie" avant="Ce que dit " accent="l’image">
+                <blockquote className="gf-ocr">
+                  {p.texteImage.lignes.map((l, i) => (
+                    <p key={i}>{texteFini(l)}</p>
+                  ))}
+                </blockquote>
+                {p.texteImage.promesse ? (
+                  <p className="gf-ocr-note">
+                    Texte cité tel qu’il figure sur le visuel. Ce n’est pas un engagement de
+                    résultat.
                   </p>
                 ) : null}
               </Bloc>

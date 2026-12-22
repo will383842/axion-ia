@@ -274,6 +274,41 @@ describe("fondateur : questions neutres, droits, auteur", () => {
   });
 });
 
+describe("« Ce que dit l'image »", () => {
+  const bloc = (html: string) =>
+    /<section id="texte-image"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+
+  it("aucun texte : aucun bloc", async () => {
+    const { visible } = await rendre();
+    expect(visible).not.toContain('id="texte-image"');
+    expect(visible).not.toContain("Ce que dit");
+  });
+  it("texte neutre : dans le HTML, replié au téléphone, après la description, sans mise en garde", async () => {
+    const { visible, jsonld } = await rendre({ embeddedText: "Comprendre\nFormer <b>" });
+    const b = bloc(visible);
+    expect(b).toContain('<details class="gf-pli">');
+    expect(b).toMatch(/<h2[^>]*>Ce que dit <em[^>]*>l’image<\/em><\/h2>/);
+    expect(b).toContain("<blockquote");
+    expect(b).toContain("<p>Comprendre</p><p>Former &lt;b&gt;</p>");
+    expect(b).not.toContain("engagement");
+    expect(b).not.toContain("Le dirigeant est assis");
+    expect(visible.split("<p>Comprendre</p>")).toHaveLength(2);
+    expect(visible.indexOf('id="description"')).toBeLessThan(visible.indexOf('id="texte-image"'));
+    expect(jsonld.find((n) => n["@type"] === "ImageObject")?.text).toBe("Comprendre\nFormer <b>");
+  });
+  it("image qui promet un résultat : citée, avec la mise en garde, hors des données structurées", async () => {
+    const slug = "axion-ia-cas-concret-saisie-commandes-unique-zero-erreur-carre";
+    const { visible } = await rendre({ slug });
+    expect(bloc(visible)).toMatch(/<blockquote[\s\S]*Zéro erreur\.[\s\S]*<\/blockquote>/);
+    expect(bloc(visible)).toContain("Ce n’est pas un engagement de résultat.");
+    const garanti = await rendre({
+      slug: "axion-ia-audit-ia-choix-rentable-benefices-immediats-roi-garanti-carre",
+    });
+    expect(bloc(garanti.visible)).toMatch(/garanti/i);
+    expect(garanti.jsonld.find((n) => n["@type"] === "ImageObject")).not.toHaveProperty("text");
+  });
+});
+
 describe("typographie", () => {
   it("nom de marque entier et insécable, signes doubles jamais seuls en début de ligne", async () => {
     bd.findFirst.mockResolvedValue(

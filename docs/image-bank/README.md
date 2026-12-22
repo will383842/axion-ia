@@ -28,6 +28,21 @@ audits, implementations).
 
 **2 sub-sitemaps** Image Sitemap 1.1 : `/sitemaps/images-{fr,en}.xml`.
 
+## Texte gravé dans les images (« Ce que dit l'image »)
+
+`src/content/galerie/textes-des-images.json` : une entrée par slug public, lue à l'œil sur
+l'image, une ligne par bloc de sens. Affichée par la page `/galerie/[slug]`
+(`src/lib/galerie/texte-image.ts`), avant le champ `embeddedText` de la base ; rien n'est écrit
+en base. Ajouter une image à texte = ajouter une entrée (slugs triés).
+
+- Mot pour mot, fautes gravées comprises ; seules les capitales de mise en page passent en casse
+  de phrase. `…` : texte coupé au bord de l'image ; `[…]` : mots illisibles.
+- `promesse: true` si le visuel annonce un résultat, un chiffre, un prix ou un délai : la page le
+  cite et dit que ce n'est pas un engagement.
+- Pas d'entrée pour une image sans texte ou qui ne porte que le nom de la marque.
+
+`docs/image-bank/transcriptions.json` reste la source du script d'écriture en base.
+
 ## Quick start
 
 ```bash
