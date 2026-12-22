@@ -422,6 +422,16 @@ describe("plafond par appel : borne cumulative du tour", () => {
     );
     expect(p).toBeCloseTo(0.507, 9);
   });
+  it("pireCoutTour : en reprise, un résultat par outil de la dernière réponse (3 outils)", () => {
+    // Départ = 10 500 + 3 × 20 000 = 70 500 : entrée = 6 × 70 500 + 300 000 = 723 000 → 0,723 + 0,004 + 0,02.
+    const p = pireCoutTour(
+      cout,
+      { jetonsEntree: 10_000, jetonsSortie: 500 },
+      { recherches: 2, lectures: 3 },
+      3,
+    );
+    expect(p).toBeCloseTo(0.747, 9);
+  });
   it("pireCoutTour : premier tour, départ fixe et budget complet (N = 12)", () => {
     // Entrée = 13 × 4 000 + 20 000 × 78 = 52 000 + 1 560 000 = 1 612 000 → 1,612 + 0,004 + 0,06 = 1,676.
     expect(
@@ -494,7 +504,7 @@ describe("plafond par appel : borne cumulative du tour", () => {
       cout,
       { jetonsEntree: 1000, jetonsSortie: 200 },
       { recherches: 4, lectures: 6 },
-      true,
+      2, // deux recherches dans la dernière réponse
     );
     expect(e.coutAuMoinsUsd).toBeCloseTo(atteint + pire, 9);
     expect(e.coutAuMoinsUsd).toBeGreaterThan(atteint);
