@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
-import { cleanImageTitle } from "@/server/image-bank/utils/title";
+import { titreAffiche } from "@/server/image-bank/utils/titre-affiche";
 import { estSousDroitsReserves } from "@/server/image-bank/droits-reserves";
 
 /** Image lue avec sa traduction : le contrat de `GalleryGrid`, repris tel quel. */
@@ -61,7 +61,7 @@ export function GrilleImages2027({
       {images.map((img, i) => {
         const t = img.translations[0];
         if (!t) return null;
-        const titre = cleanImageTitle(t.title);
+        const titre = titreAffiche(t.title, img);
         const href = `/fr/galerie/${t.slug}`;
         const logo = img.module === "logo";
         // « CC BY » seulement si l'image n'est ni un logo ni sous droits réservés.

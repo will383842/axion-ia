@@ -18,7 +18,8 @@
 import type { ImageAsset, ImageAssetTranslation } from "../../../../prisma/generated/client";
 import { buildImageObjectJsonLd, proprietesLicence, type SourceLicence } from "./image-seo.service";
 import { versionedImageUrl } from "../utils/paths";
-import { cleanImageTitle } from "../utils/title";
+import { titreAffiche } from "../utils/titre-affiche";
+import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { BRAND } from "@/lib/brand";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
@@ -264,7 +265,10 @@ export function buildImageDetailGraph(args: ImageDetailGraphArgs): {
     buildWebSite({ inLanguage }),
     buildWebPage({
       pageUrl: args.pageUrl,
-      pageName: cleanImageTitle(args.translation.metaTitle ?? args.translation.title ?? ""),
+      pageName: titreAffiche(
+        args.translation.metaTitle ?? args.translation.title ?? "",
+        args.image,
+      ),
       pageDescription: args.translation.metaDescription ?? args.translation.caption ?? "",
       inLanguage,
       imageId: `${args.pageUrl}#image`,
@@ -294,6 +298,35 @@ export function buildImageDetailGraph(args: ImageDetailGraphArgs): {
   };
 }
 
+/** Créateur d'une image de la liste : identique à celui de sa fiche (Person du fondateur ou référence à l'Organization). */
+function createurDeListe(img: HubImage): unknown {
+  const { creator } = proprietesLicence({
+    image: {
+      id: img.id,
+      copyrightHolder: img.copyrightHolder ?? null,
+      licenseType: img.licenseType ?? null,
+      licenseUrl: img.licenseUrl ?? null,
+      publishedAt: img.publishedAt ?? null,
+      updatedAt: img.updatedAt ?? null,
+      createdAt: img.createdAt ?? img.publishedAt ?? img.updatedAt ?? new Date(0),
+      slug: img.slug,
+      slugCanonique: img.slugCanonique ?? null,
+      module: img.module ?? null,
+    },
+    locale: "fr",
+    pageUrl: "",
+    organizationId: ORG_ID,
+  }) as { creator: Record<string, unknown> };
+  return creator["@id"] === FOUNDER_PERSON_ID ? creator : { "@id": ORG_ID };
+}
+
+/** Adresse réelle de la page de service de chaque module (`src/i18n/routing.ts`). */
+const PAGE_SERVICE: Record<"audits" | "implementations" | "interventions", string> = {
+  audits: "audit",
+  implementations: "implementation",
+  interventions: "interventions",
+};
+
 /**
  * Page hub `/[locale]/galerie/{module}/` — @graph CollectionPage + ItemList.
  */
@@ -321,7 +354,7 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
           "@type": "ImageObject",
           "@id": id,
           url,
-          ...(img.title?.trim() ? { name: cleanImageTitle(img.title) } : {}),
+          ...(img.title?.trim() ? { name: titreAffiche(img.title, img) } : {}),
           // P0 2026-06-14 — l'ancien `/image-bank/{id}/image-md.webp` renvoyait 404.
           // G0 2026-11-29 — `filePath` est la SEULE source de vérité du fichier servi
           // (même URL que le détail et le sitemap). D3 — `?v=<empreinte>` comme eux.
@@ -350,9 +383,9 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
             pageUrl: url,
             organizationId: ORG_ID,
           }),
-          // Un @id = un seul sens : le nœud Organization du graphe porte le nom ;
-          // le créateur n'en est ici que la référence, comme sur la fiche.
-          creator: { "@id": ORG_ID },
+          // Même créateur que la fiche (même @id). Organization : simple référence au nœud du
+          // graphe ; photo du fondateur : la Person, telle que la fiche la décrit.
+          creator: createurDeListe(img),
         },
       };
     });
@@ -416,7 +449,7 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
         about: args.hubModule
           ? {
               "@type": "Service",
-              "@id": `${SITE_URL}/${args.locale}/${args.hubModule}#service`,
+              "@id": `${SITE_URL}/${args.locale}/${PAGE_SERVICE[args.hubModule]}#service`,
               name: moduleLabel,
               provider: { "@id": ORG_ID },
             }

@@ -10,7 +10,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { libellePublic } from "@/app/[locale]/galerie/filtres";
 import { isValidModule } from "@/server/image-bank/taxonomy";
-import { cleanImageTitle } from "@/server/image-bank/utils/title";
+import { titreAffiche } from "@/server/image-bank/utils/titre-affiche";
 import { imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import type { ImageAsset, ImageAssetTranslation } from "../../../prisma/generated/client";
 
@@ -148,7 +148,7 @@ export function GalleryGrid({
                   <p
                     className={`text-fg line-clamp-2 leading-snug font-semibold ${isCompact ? "text-xs" : "text-base"}`}
                   >
-                    {cleanImageTitle(t.title)}
+                    {titreAffiche(t.title, img)}
                   </p>
                   {!isSection && img.module && badgeModule(img.module, locale) && (
                     <span
