@@ -1214,7 +1214,34 @@ async function executePublishPipeline(
       faqJson,
       directAnswer,
       citationCount: gateCitationCount,
+      // Actualité avec lien source : une seule source est normale, le manque est noté, jamais bloquant.
+      citationsEnForme:
+        cgJob.contentType === "blog_from_rss" && output.sourceActualiteAbsente !== true,
     });
+    if (gate.notes.length > 0) {
+      await logStep(
+        cgJob.id,
+        "validation",
+        `Défauts de forme notés (complétude) : ${gate.notes.join(" ; ")}`,
+        { avertissements_completude: gate.notes },
+      );
+      try {
+        await prisma.reviewQueue.update({
+          where: { id: reviewQueueId },
+          data: {
+            reviewNotes: [
+              review.reviewNotes?.slice(0, 500),
+              `À améliorer (non bloquant) : ${gate.notes.join(" ; ")}`,
+            ]
+              .filter(Boolean)
+              .join("\n")
+              .slice(0, 2000),
+          },
+        });
+      } catch {
+        // La note est une aide à la relecture : sa perte ne retient jamais une publication.
+      }
+    }
     if (!gate.ok) {
       const enforced = process.env.CONTENT_QUALITY_GATE_ENABLED === "true";
       await logStepError(
