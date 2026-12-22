@@ -56,7 +56,7 @@ export const FAQ_IMAGES: Record<string, FaqImage> = {
     altFr:
       "Réunion autour d'une longue table en bois : plusieurs personnes prennent des notes, carnets posés devant elles",
     altEn:
-      "Axion-IA.com team in a meeting — French operational AI consultancy supporting small businesses, SMEs, mid-caps and large enterprises in their AI transformation.",
+      "Axion-IA.com team in a meeting — French operational AI consultancy supporting small businesses, SMEs, associations and local authorities in their AI transformation.",
     width: W,
     height: H,
   },

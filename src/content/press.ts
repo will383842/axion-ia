@@ -382,7 +382,7 @@ export const PRESS_RELEASES: ReadonlyArray<PressRelease> = [
     fr: {
       title: "Axion-IA.com publie sa méthode en quatre étapes",
       dek: "Cadrage, démonstration, plan chiffré, mise en production — pour passer de l'idée IA au déploiement opérationnel sans POC perdu.",
-      body: "Axion-IA.com détaille pour la presse sa méthode propriétaire en quatre étapes. Étape 1 : Diagnostic IA gratuit de 45 minutes pour qualifier le besoin. Étape 2 : démonstration sur site ou à distance, sur les vraies données du client. Étape 3 : plan chiffré et classé par priorité. Étape 4 : mise en production. À chaque étape, le dirigeant décide de continuer ou d'arrêter, à partir de ce qu'il a vu sur ses propres dossiers.",
+      body: "Axion-IA.com détaille pour la presse sa méthode propriétaire en quatre étapes. Étape 1 : un premier échange gratuit pour qualifier le besoin. Étape 2 : démonstration sur site ou à distance, sur les vraies données du client. Étape 3 : plan chiffré et classé par priorité. Étape 4 : mise en production. À chaque étape, le dirigeant décide de continuer ou d'arrêter, à partir de ce qu'il a vu sur ses propres dossiers.",
     },
     en: {
       title: "Axion-IA.com publishes its four-step method",
@@ -496,12 +496,12 @@ const ALL_PRESS_FAQ: ReadonlyArray<PressFaqEntry> = [
     fr: {
       question: "Qui sont vos clients types ?",
       answer:
-        "Axion-IA.com accompagne tous types d'entreprises — artisans, TPE, PME, ETI, grandes organisations. La méthode s'adapte à l'échelle, mais reste identique : démo sur données réelles, plan chiffré, mise en production rapide.",
+        "Axion-IA.com accompagne tous types d'entreprises — artisans, TPE, PME, associations, fédérations, collectivités, administrations. La méthode s'adapte à l'échelle, mais reste identique : démo sur données réelles, plan chiffré, mise en production rapide.",
     },
     en: {
       question: "Who are your typical clients?",
       answer:
-        "Axion-IA.com serves companies of all sizes — sole traders, small businesses, SMEs, mid-caps, large organizations. The method adapts to scale but remains identical: demo on real data, costed plan, fast production deployment.",
+        "Axion-IA.com serves companies of all sizes — sole traders, small businesses, SMEs, associations, federations, local authorities, public administrations. The method adapts to scale but remains identical: demo on real data, costed plan, fast production deployment.",
     },
   },
   {

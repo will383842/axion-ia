@@ -17,7 +17,7 @@ export const HUB_TITRE = "L'équipe d'Axion-IA.com";
 export const HUB_META_TITRE = "L’équipe d’Axion-IA.com : le fondateur et les collaborateurs";
 
 export const HUB_META_DESCRIPTION =
-  "Qui travaille chez Axion-IA.com ? Williams Jullin, fondateur, et des collaborateurs. Interlocuteur unique, équipe complète, partout en France.";
+  "Qui travaille chez Axion-IA.com ? Williams Jullin, fondateur, et des collaborateurs. Une équipe complète, partout en France.";
 
 /** Réponse auto-portante (AEO) : première phrase = nom + nature + cible + périmètre. */
 export const HUB_REPONSE = `Axion-IA.com est une start-up française fondée par ${FOUNDER.fullName}. Ses collaborateurs aident les dirigeants à gagner du temps grâce à l’IA, partout en France : vous avez un interlocuteur Axion-IA.com : la personne qui répond à votre premier échange et suit votre dossier, toujours la même, de la première prise de contact jusqu’à la mise en place. Derrière lui, plusieurs personnes de l’équipe interviennent sur votre dossier pour une qualité optimale.`;

@@ -61,7 +61,7 @@ const SUB_PME_20_50 = subTierOf(AUDIT_STRATEGIQUE_PME_SUB_TIERS, "audit-strategi
 const SUB_PME_50_250 = subTierOf(AUDIT_STRATEGIQUE_PME_SUB_TIERS, "audit-strategique-pme-50-250");
 
 // Aucun montant dans la prose (R5a, décision n°7) : les audits sont sur devis.
-// L'ETI est un plancher (`isFromPrice`), pas un prix ferme — d'où le sous-tier
+// Ce niveau est un plancher (`isFromPrice`), pas un prix ferme — d'où le sous-tier
 // complet et non juste son montant : la carte lit le flag depuis la SSOT.
 const SUB_ETI_BASE = subTierOf(AUDIT_STRATEGIQUE_ETI_SUB_TIERS, "audit-strategique-eti-base");
 
@@ -373,7 +373,7 @@ const CIBLE_FAQ: ReadonlyArray<AuditFaq> = [
   {
     qFr: "Quelle différence entre les 3 sous-tiers Solo / Standard / Avancé ?",
     qEn: "What's the difference between Solo / Standard / Advanced sub-tiers?",
-    aFr: `Solo : à distance, périmètre simple, 1 sous-fonction d'un département. Standard : mix site + visio, 1 département complet. Avancé : service complexe, multi-acteurs, intégrations techniques approfondies. Chaque niveau est chiffré sur devis, après un rendez-vous gratuit de 45 minutes qui permet de choisir ensemble.`,
+    aFr: `Solo : à distance, périmètre simple, 1 sous-fonction d'un département. Standard : mix site + visio, 1 département complet. Avancé : service complexe, multi-acteurs, intégrations techniques approfondies. Chaque niveau est chiffré sur devis, après un premier échange gratuit qui permet de choisir ensemble.`,
     aEn: `Solo: remote, simple scope, 1 sub-function of a department. Standard: mix on-site + remote, 1 full department. Advanced: complex service, multi-stakeholder, deep technical integrations. Each level is quoted on request, after a free 45-minute meeting that helps choose together.`,
   },
   {
@@ -637,10 +637,10 @@ const ETI_SCHEDULE: ReadonlyArray<AuditScheduleItem> = [
 
 const ETI_FAQ: ReadonlyArray<AuditFaq> = [
   {
-    qFr: `Pourquoi un audit ETI est-il chiffré sur devis ?`,
-    qEn: `Why is a mid-cap audit quoted on request?`,
-    aFr: "Un audit ETI 1-2 BU mobilise 9 semaines de cadrage, 20-30 interviews, et quatre livrables board-ready (note stratégique, business cases, plan d'investissement chiffré, kit de gouvernance). À cette échelle, un programme IA se chiffre couramment en centaines de milliers sur deux ans : l'audit sert précisément à instruire cette décision avant de l'engager, pas à la commenter après.",
-    aEn: "A 1-2 BU mid-cap audit mobilises 9 weeks of framing, 20-30 interviews, and four board-ready deliverables (strategic note, business cases, costed investment plan, governance kit). At that scale an AI programme commonly runs into the hundreds of thousands over two years: the audit exists to inform that decision before it is committed, not to comment on it afterwards.",
+    qFr: `Pourquoi l’audit stratégique multi-sites est-il chiffré sur devis ?`,
+    qEn: `Why is the multi-site strategic audit quoted on request?`,
+    aFr: "Un audit multi-sites 1-2 BU mobilise 9 semaines de cadrage, 20-30 interviews, et quatre livrables board-ready (note stratégique, business cases, plan d'investissement chiffré, kit de gouvernance). À cette échelle, un programme IA se chiffre couramment en centaines de milliers sur deux ans : l'audit sert précisément à instruire cette décision avant de l'engager, pas à la commenter après.",
+    aEn: "A 1-2 BU multi-site audit mobilises 9 weeks of framing, 20-30 interviews, and four board-ready deliverables (strategic note, business cases, costed investment plan, governance kit). At that scale an AI programme commonly runs into the hundreds of thousands over two years: the audit exists to inform that decision before it is committed, not to comment on it afterwards.",
   },
   {
     qFr: "Qu'est-ce qui est remis au board, concrètement ?",
@@ -665,16 +665,16 @@ const ETI_FAQ: ReadonlyArray<AuditFaq> = [
 const ETI_SUB_TIERS: ReadonlyArray<AuditSubTierCard> = [
   {
     subTierId: "audit-strategique-eti-base",
-    labelFr: "ETI · 1-2 BU · 1-2 sites",
-    labelEn: "Mid-cap · 1-2 BU · 1-2 sites",
+    labelFr: "1-2 BU · 1-2 sites",
+    labelEn: "1-2 BU · 1-2 sites",
     rangeFr: "3-4 services majeurs",
     rangeEn: "3-4 major services",
     priceLabelFr: formatSubTierPrice(SUB_ETI_BASE, "fr"),
     priceLabelEn: formatSubTierPrice(SUB_ETI_BASE, "en", { compact: true }),
     bodyFr:
-      "Audit stratégique pour ETI 1-2 BU. 9 semaines, 20-30 interviews, plan 60-80 pages et quatre pièces board-ready (note de cadrage, tableau d'arbitrage, business cases, plan d'investissement) + kit de gouvernance. Restitution COMEX + board.",
+      "Audit stratégique multi-sites, 1-2 BU. 9 semaines, 20-30 interviews, plan 60-80 pages et quatre pièces board-ready (note de cadrage, tableau d'arbitrage, business cases, plan d'investissement) + kit de gouvernance. Restitution COMEX + board.",
     bodyEn:
-      "Strategic audit for 1-2 BU mid-cap. 9 weeks, 20-30 interviews, 60-80 page plan and four board-ready pieces (framing note, arbitration table, business cases, investment plan) + governance kit. EXCOM + board restitution.",
+      "Multi-site strategic audit, 1-2 BU. 9 weeks, 20-30 interviews, 60-80 page plan and four board-ready pieces (framing note, arbitration table, business cases, investment plan) + governance kit. EXCOM + board restitution.",
     ctaType: "contact",
     contactObject: "audit-strategique-eti-base",
     isFeatured: true,
@@ -959,8 +959,8 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
   },
   "audit-strategique-eti": {
     tier: "audit-strategique-eti",
-    titleFr: "Audit Stratégique ETI",
-    titleEn: "Mid-cap Strategic audit",
+    titleFr: "Audit stratégique multi-sites",
+    titleEn: "Multi-site strategic audit",
     titleEmFr: "transverse · gouvernance · board-ready",
     titleEmEn: "transverse · governance · board-ready",
     infoCard: {
@@ -970,21 +970,21 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
       durationEn: "9 weeks (multi-BU on request)",
       formatFr: "Multi-sites · restitution COMEX + board",
       formatEn: "Multi-site · EXCOM + board read-out",
-      audienceFr: "ETI 250-5000 salariés & grandes entreprises",
-      audienceEn: "Mid-caps 250-5000 staff & large enterprises",
+      audienceFr: "Organisations à plusieurs sites ou plusieurs métiers",
+      audienceEn: "Organisations with several sites or several business lines",
       deliverableFr:
         "Plan 60-80 pages + note de cadrage, tableau d'arbitrage, business cases, plan d'investissement, kit de gouvernance — restitution COMEX + board",
       deliverableEn:
         "60-80 page plan + framing note, arbitration table, business cases, investment plan, governance kit — EXCOM + board restitution",
     },
-    h1Fr: "Audit IA ETI et grand groupe :",
+    h1Fr: "Audit stratégique multi-sites :",
     h1EmFr: "décider avec un plan chiffré",
     metaDescriptionFr:
       "Plusieurs métiers, plusieurs sites : où lancer l’IA ? Un audit chiffré par activité, un plan d’investissement et une charte d’usage. Sur devis écrit.",
     reponseDirecteFr:
-      "L’audit IA ETI et grand groupe aide votre direction à arbitrer : où engager l’IA, dans quel ordre, avec quel budget. Nos collaborateurs auditent plusieurs activités et remettent une cartographie chiffrée, un dossier par opportunité, un plan d’investissement et une charte d’usage. Sur devis, selon le nombre d’activités.",
-    promiseFr: `Audit IA transverse pour ETI (250-5000 salariés) et grandes entreprises. Cartographie multi-BU chiffrée, note de cadrage stratégique, tableau d'arbitrage, business case par opportunité, plan d'investissement 18-36 mois et kit de gouvernance rédigé (charte, RACI, comité) : quatre pièces qui passent en séance sans être reformatées. Conformité AI Act 2026 + RGPD + sectoriel. Sur devis, selon le nombre de BU.`,
-    promiseEn: `Transverse AI audit for mid-cap (250-5000 staff) and large enterprises. Costed multi-BU mapping, strategic framing note, arbitration table, business case per opportunity, 18-36 month investment plan and a written governance kit (charter, RACI, committee): four pieces that go to the meeting without reformatting. 2026 AI Act + GDPR + sector compliance. On request, depending on the number of BUs.`,
+      "L’audit stratégique multi-sites aide votre direction à arbitrer : où engager l’IA, dans quel ordre, avec quel budget. Nos collaborateurs auditent plusieurs activités et remettent une cartographie chiffrée, un dossier par opportunité, un plan d’investissement et une charte d’usage. Sur devis, selon le nombre d’activités.",
+    promiseFr: `Audit IA transverse pour organisations à plusieurs sites ou plusieurs métiers. Cartographie multi-BU chiffrée, note de cadrage stratégique, tableau d'arbitrage, business case par opportunité, plan d'investissement 18-36 mois et kit de gouvernance rédigé (charte, RACI, comité) : quatre pièces qui passent en séance sans être reformatées. Conformité AI Act 2026 + RGPD + sectoriel. Sur devis, selon le nombre de BU.`,
+    promiseEn: `Transverse AI audit for organisations with several sites or several business lines. Costed multi-BU mapping, strategic framing note, arbitration table, business case per opportunity, 18-36 month investment plan and a written governance kit (charter, RACI, committee): four pieces that go to the meeting without reformatting. 2026 AI Act + GDPR + sector compliance. On request, depending on the number of BUs.`,
     chipsFr: [
       "Cartographie multi-BU chiffrée",
       "Kit de gouvernance rédigé",
@@ -996,29 +996,29 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
     scheduleEyebrowFr: "Déroulé type · 9 semaines",
     scheduleEyebrowEn: "Standard flow · 9 weeks",
     scheduleDescriptionFr:
-      "Une mission stratégique ETI se déroule en 3 phases sur 9 semaines, avec restitution COMEX + board incluse.",
+      "Une mission stratégique multi-sites se déroule en 3 phases sur 9 semaines, avec restitution COMEX + board incluse.",
     scheduleDescriptionEn:
-      "A strategic mid-cap mission unfolds in 3 phases over 9 weeks, with EXCOM + board restitution included.",
+      "A multi-site strategic mission unfolds in 3 phases over 9 weeks, with EXCOM + board restitution included.",
     subTiers: ETI_SUB_TIERS,
     faq: ETI_FAQ,
-    ctaPrimaryLabelFr: "Demander un cadrage ETI",
-    ctaPrimaryLabelEn: "Request a mid-cap framing",
+    ctaPrimaryLabelFr: "Demander un cadrage",
+    ctaPrimaryLabelEn: "Request a framing",
     heroImage: {
       src: "/images/axion-ia-audit-ia-avantage-competitif-decisions-resultats-banniere.webp",
       altFr:
-        "Audit IA transverse pour ETI et grandes entreprises — gouvernance IA, cartographie multi-BU et livrables board-ready pour transformer l'IA en avantage compétitif durable.",
+        "Audit IA transverse pour organisations à plusieurs sites — gouvernance IA, cartographie multi-BU et livrables board-ready pour transformer l'IA en avantage compétitif durable.",
       altEn:
-        "Transverse AI audit for mid-caps and large enterprises — AI governance, multi-BU mapping and board-ready deliverables to turn AI into a lasting competitive advantage.",
+        "Transverse AI audit for multi-site organisations — AI governance, multi-BU mapping and board-ready deliverables to turn AI into a lasting competitive advantage.",
     },
     heroMetaFr: "9 semaines · multi-BU · gouvernance + comité de pilotage",
     heroMetaEn: "9 weeks · multi-BU · governance + steering committee",
     forWhomFr: [
-      "ETI de 250 à 5000 salariés & grandes entreprises",
+      "Organisations à plusieurs sites ou plusieurs métiers",
       "Organisations multi-sites, multi-BU",
       "Comités exécutifs avec enjeux de gouvernance & conformité",
     ],
     forWhomEn: [
-      "Mid-caps of 250 to 5000 staff & large enterprises",
+      "Organisations with several sites or several business lines",
       "Multi-site, multi-BU organisations",
       "Executive committees with governance & compliance stakes",
     ],
