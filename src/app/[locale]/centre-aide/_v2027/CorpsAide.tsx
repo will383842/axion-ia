@@ -20,6 +20,7 @@ import {
   buildQAPageJsonLd,
 } from "@/lib/seo";
 import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
+import { dateRoute } from "@/lib/seo/fraicheur";
 import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 
 import { FINALE_AIDE, HUB_AIDE, MAJ_AIDE } from "./contenu-2027";
@@ -397,7 +398,8 @@ export function CorpsArticleAide2027({
     slug: a.slug,
     locale: "fr",
     publishedAt: SITE_EDITORIAL_DATE,
-    updatedAt: SITE_EDITORIAL_DATE,
+    // Audit S5 : la date de mise à jour déclarée est celle que l'article montre (`MAJ_AIDE`), même source.
+    updatedAt: dateRoute("/centre-aide/[slug]"),
     urlSegment: "centre-aide",
     section: a.categorie,
   });

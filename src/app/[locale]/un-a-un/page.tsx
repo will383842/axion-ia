@@ -14,6 +14,7 @@
 // CTAs alignés sur /interventions/collectives : primary « Réserver un appel »
 // (/appel) + outline « Nous écrire » (/contact).
 
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -235,7 +236,7 @@ export default async function UnAUnHubPage({ params }: Props) {
     description: isFr
       ? "Hub du coaching IA individuel Axion-IA.com : deux formules (dirigeant ou collaborateur clé), 1 journée en tête-à-tête, livrable personnalisé (délai précisé au devis), partout en France."
       : "Hub of Axion-IA.com individual AI coaching: two formats (executive or key team member), 1 one-on-one day, personalised deliverable (timing set in the quote), anywhere in France.",
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     extra: { primaryImageOfPage: buildPrimaryImageOfPage("/un-a-un") },
   });
 

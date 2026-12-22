@@ -1,3 +1,4 @@
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
@@ -142,7 +143,7 @@ export default async function CaseStudiesListing({ params }: Props) {
     description: isFr
       ? "Études de cas IA opérationnelle : industrie, juridique, retail, banque, artisanat. Résultats chiffrés, témoignages, contexte."
       : "Operational AI case studies: industry, legal, retail, banking, trades. Numerical results, testimonials, context.",
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     ...(buildPrimaryImageOfPage("/cas-concrets")
       ? { extra: { primaryImageOfPage: buildPrimaryImageOfPage("/cas-concrets") } }
       : {}),

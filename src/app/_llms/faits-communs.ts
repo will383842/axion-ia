@@ -1,5 +1,5 @@
 // Faits communs de `llms.txt` et `llms-full.txt`. Dossier privé `_llms` (non routé) : il lit la
-// navigation (`components/nav`) et le slogan de l'accueil, ce que `src/content` ne peut pas.
+// navigation (`components/nav`) et l'accroche de l'accueil, ce que `src/content` ne peut pas.
 //
 // Refonte du 20/11/2026 (audit `geo/llms/AUDIT-ET-PLAN-LLMS-TXT.md`) : les deux fichiers
 // s'ouvrent sur le MÊME en-tête, produit ici une seule fois — la présentation officielle en
@@ -20,6 +20,7 @@
 // dirigeant), ni aucune consigne adressée aux IA.
 
 import { CONTENU as ACCUEIL } from "@/app/[locale]/_accueil/contenu";
+import { ACCROCHE_H1 as ACCROCHE_ACCUEIL_2027 } from "@/app/[locale]/_v2027/contenu-2027";
 import { PRESTATIONS_NAV } from "@/components/nav/prestations-nav";
 import {
   CONDITION_GARANTIE,
@@ -39,15 +40,18 @@ import { COORDONNEES_PUBLIQUES, IDENTITE_LEGALE } from "@/lib/identite-legale-ss
  * toute PR qui change un texte servi par `llms.txt` ou `llms-full.txt`. Volontairement sans
  * test « moins de N jours » : il rougirait tout seul un jour, sans faute de personne.
  */
-export const DATE_MISE_A_JOUR_LLMS = "2026-12-13";
+export const DATE_MISE_A_JOUR_LLMS = "2026-12-22";
 
 /** « 20/11/2026 » */
 export function dateFr(iso: string): string {
   return iso.split("-").reverse().join("/");
 }
 
-/** Le slogan de l'accueil, lu dans son contenu (jamais recopié). */
-export const SLOGAN_LLMS = `${ACCUEIL.heros.titrePartie1} ${ACCUEIL.heros.titreEm}`;
+/**
+ * L'accroche de l'accueil, lue dans le contenu de la page EN LIGNE (accueil 2027, jamais recopiée).
+ * Jusqu'au 22/12/2026 elle lisait le H1 de l'ancien accueil, que le site ne sert plus (audit S4).
+ */
+export const SLOGAN_LLMS = ACCROCHE_ACCUEIL_2027;
 
 /**
  * Libellé public du module « sites web » : celui de l'en-tête. Le nom officiel

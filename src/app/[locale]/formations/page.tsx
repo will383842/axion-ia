@@ -5,6 +5,7 @@
 // « par métier » (9) et « par secteur d'activité » (8). Le séminaire est
 // présenté À PART, la formule mensuelle/bi-mensuelle est conservée. Prix
 // PUBLICS par groupe, dérivés de la matrice pricing.ts (jamais en dur).
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import { partageCarte } from "@/lib/images/cartes";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
@@ -275,7 +276,7 @@ export default async function FormationsHub({ params }: Props) {
     description: isFr
       ? `Hub des formations IA opérationnelles Axion-IA.com : ${offresGenerales.length} offres générales, ${metiers.length} formations par métier, ${secteurs.length} formations par secteur d'activité, séminaire entreprise et formule mensuelle. Prix par groupe (2 à 15 pers.), sur devis.`
       : "Hub of Axion-IA.com operational AI trainings: general offers, role-specific and industry-specific programmes, company seminar and recurring monthly formula. Priced per group (2-15 people).",
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     ...(buildPrimaryImageOfPage("/formations")
       ? { extra: { primaryImageOfPage: buildPrimaryImageOfPage("/formations") } }
       : {}),

@@ -12,7 +12,10 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { ContactFormDepuis } from "@/components/forms/ContactFormDepuis";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { buildFaqJsonLd, buildProductMetadata, SITE_URL } from "@/lib/seo";
-import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
+import {
+  SELECTEURS_SPEAKABLE_ANCIENNES_PAGES,
+  buildSpeakableSpecification,
+} from "@/lib/seo/speakable-universal";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
@@ -220,7 +223,9 @@ export default async function Contact({ params }: Props) {
       },
     },
     // Speakable AEO — ContactPage est un sous-type WebPage : propriété valide.
-    speakable: buildSpeakableSpecification(),
+    speakable: buildSpeakableSpecification({
+      selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES,
+    }),
   } as const;
 
   // FAQPage émise SÉPARÉMENT du ContactPage, et non fondue dedans : `mainEntity`

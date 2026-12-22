@@ -5,6 +5,7 @@
 // mobile), alimenté par `getFormationsV2ByCategorie`. Contenu 100 % FR
 // (EN 301→FR). Prix publics dérivés de la matrice — jamais en dur.
 
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import type { Locale } from "@/i18n/routing";
@@ -138,7 +139,7 @@ export function FormationCategorieListing({ categorie, locale }: Props): ReactNo
     path,
     name: meta.labelFr,
     description: meta.taglineFr,
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
   });
 
   // Course par formation de la catégorie (AEO : « formation IA RH », etc.).

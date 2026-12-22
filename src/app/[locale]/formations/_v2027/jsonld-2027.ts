@@ -12,6 +12,12 @@ import { DATE_MAJ_2027, HUB } from "./contenu-2027";
 import { nomPublic, type FicheDonnees } from "./fiche-donnees";
 
 /**
+ * Zones lisibles à voix haute : le H1 des pages Formations porte `id="fm-h1"` (pas `hero-heading`), et le bloc
+ * « En bref » est marqué `data-en-bref`. Passées explicitement : chaque sélecteur désigne un élément rendu (audit S9).
+ */
+const SELECTEURS_LUS = ["#fm-h1", "[data-en-bref]"] as const;
+
+/**
  * JSON-LD du hub : CollectionPage (speakable), Service SANS Offer (« sur devis »), ItemList des formations.
  * Le fil d'Ariane et la FAQ portent leur propre JSON-LD (composants du socle).
  */
@@ -24,7 +30,7 @@ export function grapheHub2027(): Array<Record<string, unknown>> {
       name: HUB.h1Texte,
       description: HUB.description,
       dateModified: DATE_MAJ_2027,
-      speakable: true,
+      speakable: { selectors: SELECTEURS_LUS },
       breadcrumb: { "@id": `${SITE_URL}/fr/formations#breadcrumb` },
     }),
     buildServiceJsonLd({
@@ -70,7 +76,7 @@ export function grapheFiche2027(d: FicheDonnees): Array<Record<string, unknown>>
       name: d.h1Texte,
       description: d.metaDescription,
       dateModified: DATE_MAJ_2027,
-      speakable: true,
+      speakable: { selectors: SELECTEURS_LUS },
       mainEntity: { "@id": `${SITE_URL}/fr${path}#course` },
       breadcrumb: { "@id": `${SITE_URL}/fr${path}#breadcrumb` },
     }),

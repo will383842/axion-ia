@@ -40,6 +40,11 @@ import {
 } from "@/app/_llms/blog";
 import { ligneInfographiesLlms, pagesAvecInfographiesPourLlms } from "@/app/_llms/infographies";
 import {
+  PAGES_PUBLICS_ET_SECTEURS,
+  PAGES_REFERENCE_EN_BREF,
+  lignesEnBrefLlms,
+} from "@/app/_llms/pages-en-bref";
+import {
   MAX_COLLABORATEURS_LLMS_COURT,
   collaborateursPourLlms,
   hubsTypePourLlms,
@@ -111,6 +116,14 @@ export async function construireLlmsTxt(): Promise<{ texte: string; blogIndispon
     videosListe &&
     `${videosListe}- [Plan du site des vidéos](${SITE_URL}/sitemap-videos.xml): liste des vidéos publiées.\n`;
 
+  // Pages 2027 en ligne : une ligne par page, texte du bloc « En bref » de la page (audit S4).
+  const lignesPublics = lignesEnBrefLlms(PAGES_PUBLICS_ET_SECTEURS, SITE_URL)
+    .map((l) => `\n${l}`)
+    .join("");
+  const lignesReference = lignesEnBrefLlms(PAGES_REFERENCE_EN_BREF, SITE_URL)
+    .map((l) => `${l}\n`)
+    .join("");
+
   const body = `${enteteLlms(SITE_URL)}
 
 ${parOuCommencerLlms(SITE_URL)}
@@ -119,7 +132,7 @@ ${parOuCommencerLlms(SITE_URL)}
 
 ${lignesJournee}
 
-${sectionPrestationsLlms(SITE_URL)}
+${sectionPrestationsLlms(SITE_URL)}${lignesPublics}
 
 ${sectionQuestionsCourtesLlms(SITE_URL)}
 
@@ -131,7 +144,7 @@ ${ligneGlossaireLlms(SITE_URL)}
 - [Base de connaissances](${SITE_URL}/fr/connaissances): fiches sourcées.
 - [Guide IA entreprise 2026](${SITE_URL}/fr/guide-ia): guide PDF gratuit de ${GUIDE_IA_PAGES} pages : usages, coûts, données, AI Act, retour sur investissement.
 - [Actualités IA](${SITE_URL}/fr/actualites): veille pour les dirigeants. Version texte (articles indexables seulement) : ${SITE_URL}/api/markdown/actualites/{slug}.
-${ligneCasConcrets}${ligneAvis}
+${lignesReference}${ligneCasConcrets}${ligneAvis}
 ## Qui sommes-nous, contact
 
 - [À propos](${SITE_URL}/fr/a-propos): Axion-IA.com, start-up française, et sa façon de travailler.

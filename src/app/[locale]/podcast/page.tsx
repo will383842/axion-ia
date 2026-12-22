@@ -10,6 +10,7 @@
  * (consentement + Turnstile + soumission). JSON-LD : WebPage.
  */
 
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import type { Metadata } from "next";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -65,7 +66,7 @@ export default async function PodcastPage({ params }: Props) {
     path: PAGE_PATH,
     name: t("meta.title"),
     description: t("meta.description"),
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
   });
 
   const steps = [

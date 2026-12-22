@@ -9,6 +9,7 @@
 // AUCUN prix en dur (matrice pricing.ts). AUCUN avis/note fabriqué (E-E-A-T).
 // Financement gaté Phase B (jamais logo OPCO/FT, jamais CPF).
 
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import { altSecteur } from "@/content/secteurs/alt-secteurs";
 import type { ReactNode } from "react";
 import Image from "next/image";
@@ -313,7 +314,7 @@ export function FormationDetailPage({
     description: f.accrocheFr,
     serviceType: "AI training",
     area: "Worldwide",
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
   });
   const courseJsonLd = {
     ...buildCourseJsonLd({

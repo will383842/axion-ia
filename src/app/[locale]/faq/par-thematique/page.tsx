@@ -1,3 +1,4 @@
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -103,7 +104,7 @@ export default async function FaqTopicsPage({ params }: Props) {
     description: isFr
       ? "Les thématiques de la FAQ Axion-IA.com : interventions et formations IA, implémentation, audit, tarifs, process, RGPD, sites web, coaching 1-to-1."
       : "Axion-IA.com FAQ topics: AI sessions and training, implementation, audit, pricing, process, GDPR, websites, 1-to-1 coaching.",
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     extra: {
       about: { "@id": `${SITE_URL}/#organization` },
       ...(buildPrimaryImageOfPage("/faq/par-thematique")

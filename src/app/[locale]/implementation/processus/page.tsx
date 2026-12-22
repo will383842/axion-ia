@@ -1,3 +1,4 @@
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -79,7 +80,7 @@ export default async function ProcessusPage({ params }: Props) {
     path: "/implementation/processus",
     name: copy.metaSeo.title,
     description: copy.metaSeo.description,
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     ...(buildPrimaryImageOfPage("/implementation/processus")
       ? { extra: { primaryImageOfPage: buildPrimaryImageOfPage("/implementation/processus") } }
       : {}),

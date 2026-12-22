@@ -9,6 +9,7 @@
  * seulement s'il existe au moins un avis publié. Page TOUJOURS ouverte (200).
  */
 
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -72,7 +73,7 @@ export default async function DeposerAvisPage({ params }: Props) {
     name: "Déposer un avis client · Axion-IA.com",
     description:
       "Formulaire de dépôt d'un avis client Axion-IA.com, vérifié avant publication (RGPD).",
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
   });
 
   const steps = [

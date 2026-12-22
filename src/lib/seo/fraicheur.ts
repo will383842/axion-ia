@@ -27,6 +27,12 @@ import { DATE_MISE_A_JOUR_CARTOGRAPHIE } from "@/content/cartographie-date";
 import { DATE_MISE_A_JOUR_PRIX_AUDIT_IA } from "@/content/prix-audit-ia-date";
 import { DATE_MISE_A_JOUR_JOURNEE_IA } from "@/content/journee-ia-commun";
 import { HUB_DATE_MAJ } from "@/content/equipe/hub";
+import {
+  DATE_MAJ_ACCESSIBILITE,
+  DATE_MAJ_ARTICLES_AIDE,
+  DATE_MAJ_OBSERVATOIRE_2027,
+} from "@/content/dates-editoriales-pages";
+import { REFONTE } from "@/lib/refonte/pages";
 
 /**
  * Date éditoriale FIGÉE (audit fraîcheur 2026-06-08) — dernier repli quand le
@@ -57,6 +63,17 @@ export const DATES_EDITORIALES: Readonly<Record<string, string>> = {
   "/prix-audit-ia": DATE_MISE_A_JOUR_PRIX_AUDIT_IA,
   // Simulateur de gains : contenu refait sur la maquette du 16 décembre 2026 (date montrée par `<time>` sur /fr/roi).
   "/roi": "2026-12-16T00:00:00.000Z",
+  // Audit SEO/GEO du 22/12/2026 (S5) : trois pages affichaient une date et en déclaraient une autre.
+  // Déclaration d'accessibilité : « 6 mai 2026 », montrée par les deux versions de la page.
+  "/accessibilite": DATE_MAJ_ACCESSIBILITE,
+  // Articles du centre d'aide (version 2027) : la date du `<time>` de chaque article. Clé de la
+  // route dynamique : lue par `dateRoute`, jamais par `cleDeChemin` (qui ignore les clés à crochets).
+  "/centre-aide/[slug]": DATE_MAJ_ARTICLES_AIDE,
+  // Observatoire : seule la version 2027 montre cette date. Tant que sa clé est éteinte, la page en
+  // ligne n'affiche aucune date de mise à jour : son `<lastmod>` reste celui du manifeste git.
+  ...((REFONTE.pages as Readonly<Record<string, string>>)["observatoire"] === "nouvelle"
+    ? { "/observatoire-ia": DATE_MAJ_OBSERVATOIRE_2027 }
+    : {}),
 };
 
 /** Date réelle d'une famille de contenu (`CONTENT_FRESHNESS`), sinon la baseline. */

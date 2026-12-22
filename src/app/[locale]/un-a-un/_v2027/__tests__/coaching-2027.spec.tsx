@@ -115,9 +115,12 @@ describe("rendu du corps", () => {
   it("deux boutons d'appel (héros, fin), vers /fr/appel avec l'origine", async () => {
     const html = await rendu();
     const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
-    expect(appels.filter((a) => a?.includes("coaching-heros"))).toHaveLength(1);
-    expect(appels.filter((a) => a?.includes("coaching-fin"))).toHaveLength(1);
-    for (const a of appels) expect(a).toMatch(/^\/fr\/appel\?depuis=coaching-/);
+    // H10 : lien nu ; l'origine part dans l'événement Plausible « Appel clic » (classe du lien).
+    for (const depuis of ["coaching-heros", "coaching-fin"]) {
+      expect(html.split(`plausible-event-depuis=${depuis}"`), depuis).toHaveLength(2);
+    }
+    expect(appels.length).toBeGreaterThanOrEqual(2);
+    for (const a of appels) expect(a).toBe("/fr/appel");
   });
 
   it("chaque lien interne est une page sur disque ou une redirection ; les régions de l'ancienne page restent liées", async () => {
@@ -199,12 +202,13 @@ describe("rendu du corps", () => {
     expect(html).toMatch(/<figure class="cch-vis" aria-hidden="true">/);
   });
 
-  it("carte : le composant existant, sans outre-mer, avec appel daté", () => {
+  it("carte : le composant existant, sans outre-mer, appel en lien nu (H10)", () => {
     const src = lire("Corps.tsx");
     expect(src).toContain("<CarteHub");
     expect(src).toContain('taille="vignette"');
     expect(src).toContain("outreMer={false}");
-    expect(src).toContain("depuis=coaching-carte");
+    expect(src).toContain('appelHref="/fr/appel"');
+    expect(src).not.toMatch(/\/appel\?depuis=/);
   });
 });
 

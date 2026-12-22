@@ -12,6 +12,7 @@
  *   `/fr/actualites/<slug>` mais le hub manquait → silo orphelin SEO.
  */
 
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -206,7 +207,7 @@ export default async function ActualitesHub({ params }: Props) {
     // Perplexity / Claude / AI Overviews (parité hub /blog, audit AEO 2026-07-03).
     abstract:
       "Ces actualités expliquent, sans jargon, les nouveautés de l’IA qui changent les décisions d’un dirigeant de TPE, de PME ou d’ETI : nouveaux outils, évolutions des grands acteurs. Chaque brève cite sa source. Pas d’effet de mode : seulement ce qui compte pour votre entreprise.",
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     mainEntity: { "@id": `${SITE_URL}/fr/actualites#itemlist` },
     hasPart: items.slice(0, 12).map((item) => ({
       "@type": "NewsArticle",

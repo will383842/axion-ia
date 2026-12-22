@@ -14,8 +14,8 @@
  * schema page-level :
  *   - buildSpeakableSpecification(cssSelectors | xpath) → propriété brute
  *   - injectSpeakableInto(schemaObj, selectors) → spread propriété sur schema
- *   - DEFAULT_SPEAKABLE_SELECTORS : CSS selectors canoniques Axion-IA.com
- *     (h1, [itemprop="text"] qui couvre direct-answer 40-80 mots, .speakable)
+ *   - DEFAULT_SPEAKABLE_SELECTORS : les deux sélecteurs que les pages rendent vraiment
+ *     (`#hero-heading` = le H1, `[data-en-bref]` = le bloc « En bref »)
  */
 
 interface SpeakableSpec {
@@ -25,17 +25,34 @@ interface SpeakableSpec {
 }
 
 /**
- * Selectors CSS par défaut Axion-IA.com — ciblent les éléments hautement citables
- * par les LLMs vocaux (titre + direct-answer + sections marquées explicitement).
+ * Sélecteurs CSS par défaut Axion-IA.com : le titre de la page et sa réponse directe.
+ *
+ * Audit SEO/GEO du 22/12/2026 (S9) : le défaut portait cinq sélecteurs hérités qui ne désignaient
+ * plus rien sur les pages 2027 (`[itemprop="text"]`, `.speakable`, `.direct-answer`,
+ * `#axion-direct-answer`, `[data-answer]`), et `h1`. Un `speakable` ne déclare que ce que la page
+ * rend (norme, point « chaque sélecteur existe ») : restent les deux sélecteurs vivants. Une page
+ * qui a d'autres zones à lire les passe explicitement (`selectors`).
  */
 export const DEFAULT_SPEAKABLE_SELECTORS: ReadonlyArray<string> = [
+  "#hero-heading",
+  "[data-en-bref]",
+];
+
+/**
+ * Sélecteurs des pages d'AVANT la refonte 2027 : l'ancien défaut, au caractère près. Leur balisage
+ * rend ces cibles (`h1`, `.direct-answer`, `#axion-direct-answer`, `[data-answer]`…) et ne porte ni
+ * `#hero-heading` ni `[data-en-bref]`. Chaque ancienne page le passe donc explicitement : son
+ * JSON-LD ne change pas d'un caractère quand le défaut est réduit. À ne JAMAIS passer depuis un
+ * dossier `_v2027` (verrouillé par `speakable-universal.spec.ts`).
+ */
+export const SELECTEURS_SPEAKABLE_ANCIENNES_PAGES: ReadonlyArray<string> = [
   "h1",
   '[itemprop="text"]',
   ".speakable",
   ".direct-answer",
   // Pages éditoriales (villes, hubs) : la réponse directe porte l'id
   // `#axion-direct-answer` et/ou `[data-answer]` (pas la classe .direct-answer,
-  // réservée au content-gen). On cible les deux pour éviter un sélecteur fantôme.
+  // réservée au content-gen).
   "#axion-direct-answer",
   "[data-answer]",
 ];

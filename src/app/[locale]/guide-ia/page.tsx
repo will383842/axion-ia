@@ -21,6 +21,7 @@
 // deux formulaires partagent le même îlot client ; aperçus en `lazy`, carrousel
 // en `scroll-snap` CSS ; seule la couverture est préchargée (élément LCP).
 
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Image from "next/image";
@@ -178,7 +179,7 @@ export default async function AiGuidePage({ params }: Props) {
     path: "/guide-ia",
     name: t.meta.title,
     description: t.meta.description,
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     ...(primaryImage ? { extra: { primaryImageOfPage: primaryImage } } : {}),
   });
   const faqJsonLd = buildFaqJsonLd({

@@ -360,7 +360,7 @@ export async function CorpsCoaching2027() {
                   jsonLd={false}
                   idListe="carte-coaching"
                   outreMer={false}
-                  appelHref="/fr/appel?depuis=coaching-carte"
+                  appelHref="/fr/appel"
                 />
               </HubShell>
             </div>

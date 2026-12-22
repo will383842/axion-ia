@@ -1,3 +1,4 @@
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import type { Metadata } from "next";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { setRequestLocale } from "next-intl/server";
@@ -79,7 +80,7 @@ export default async function AuditStrategiqueEtiPage({ params }: Props) {
       ? "Audit IA ETI et grand groupe : plan et règles"
       : "Mid-cap Strategic AI audit · Axion-IA.com",
     description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     ...(buildPrimaryImageOfPage("/audit/strategique-eti")
       ? { extra: { primaryImageOfPage: buildPrimaryImageOfPage("/audit/strategique-eti") } }
       : {}),

@@ -5,6 +5,7 @@
 // ni page dédiée, ni podcast, ni relais : rien de cela n'est construit ni décidé.
 // Server Component pur (Web Vitals) ; seul StickyMobileCta porte du JS.
 
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
@@ -100,7 +101,7 @@ export default async function VisibiliteClient({ params }: Props) {
     description: isFr
       ? "Votre entreprise présentée sur Axion-IA.com, avec un lien vers votre site, sur accord écrit."
       : "Your company featured on Axion-IA.com, with a link to your website, by written agreement.",
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     ...(primaryImage ? { extra: { primaryImageOfPage: primaryImage } } : {}),
   });
 

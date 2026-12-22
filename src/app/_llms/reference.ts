@@ -45,7 +45,23 @@ export function deuxPremieresPhrases(texte: string): string {
   return phrasesDe(texte).slice(0, 2).join(" ");
 }
 
-const reponse = (id: string): string => remplacerJetons(QUESTIONS_REFERENCE[id]?.reponse ?? "");
+/**
+ * Durées que les pages 2027 des formations et du coaching ne donnent plus (audit SEO/GEO du
+ * 22/12/2026, S4) : retirées du texte SERVI par les deux fichiers, sans toucher à la source
+ * (`questions-reference.ts`, lue aussi par des pages). Un moteur ne lit ainsi qu'une version.
+ * Les rythmes des contrats (« par mois, sur 6 ou 12 mois ») ne sont pas des durées de séance : gardés.
+ */
+const DUREES_RETIREES = [" (de 4 heures à 2 jours)", " (7 à 8 heures)"] as const;
+
+/** Le texte, sans les durées que les pages en ligne ne donnent plus. */
+export function sansDureesRetirees(texte: string): string {
+  return DUREES_RETIREES.reduce((t, d) => t.replaceAll(d, ""), texte);
+}
+
+/** La réponse d'une question de référence telle que ces fichiers la servent (jetons résolus). */
+const texteServi = (brut: string): string => sansDureesRetirees(remplacerJetons(brut));
+
+const reponse = (id: string): string => texteServi(QUESTIONS_REFERENCE[id]?.reponse ?? "");
 const phrase = (id: string, rang: number): string => phrasesDe(reponse(id))[rang] ?? "";
 
 interface OffreLlms {
@@ -101,7 +117,7 @@ const OFFRES: readonly OffreLlms[] = [
     nom: "Formations IA",
     section: "prestations",
     definition: () =>
-      `Formations IA pour les équipes d’une entreprise, sur site ou à distance, de 4 heures à 2 jours, en groupe (${EFFECTIF_PLAGE_FR}) : elles changent les pratiques des équipes sur leurs propres dossiers.`,
+      `Formations IA pour les équipes d’une entreprise, sur site ou à distance, en groupe (${EFFECTIF_PLAGE_FR}) : elles changent les pratiques des équipes sur leurs propres dossiers.`,
     questionId: "ref-formation-prix",
   },
   {
@@ -195,7 +211,7 @@ export function questionsCourtesLlms(siteUrl: string) {
   return QUESTIONS_COURTES.filter((q) => routeExiste(q.cle)).flatMap((q) => {
     const ref = QUESTIONS_REFERENCE[q.id];
     if (!ref) return [];
-    const toutes = phrasesDe(remplacerJetons(ref.reponse));
+    const toutes = phrasesDe(texteServi(ref.reponse));
     const [a, b] = q.rangs ?? [0, 1];
     const texte = [toutes[a], toutes[b]].filter(Boolean).join(" ");
     return propreLlms(`${ref.question} ${texte}`)
@@ -257,7 +273,7 @@ export function sectionQuestionsCompletesLlms(siteUrl: string): string {
   const l: string[] = ["## Questions de dirigeants : réponses complètes", ""];
   for (const q of Object.values(QUESTIONS_REFERENCE)) {
     if (QUESTIONS_HORS_LLMS.has(q.id)) continue;
-    const complete = remplacerJetons(q.reponse);
+    const complete = texteServi(q.reponse);
     const texte = propreLlms(`${q.question} ${complete}`) ? complete : courtes.get(q.id);
     if (!texte) continue;
     const cle = PAGE_DE_LA_QUESTION[q.id];

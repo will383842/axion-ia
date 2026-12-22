@@ -29,7 +29,10 @@ import {
   SITE_URL,
 } from "@/lib/seo";
 import { dateRoute } from "@/lib/seo/fraicheur";
-import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
+import {
+  SELECTEURS_SPEAKABLE_ANCIENNES_PAGES,
+  buildSpeakableSpecification,
+} from "@/lib/seo/speakable-universal";
 // Prix formation dérivé du SSOT (jamais hardcodé) — même entrée de gamme que la
 // page /tarifs vers laquelle la réponse renvoie (audit FAQ prix 2026-07-06).
 // Nom du fondateur via SSOT `FOUNDER` (displayName « Williams ») — Q/R PAA entité.
@@ -149,7 +152,9 @@ export default async function About({ params }: Props) {
     about: { "@id": `${SITE_URL}/#organization` },
     // Speakable AEO — AboutPage est un sous-type WebPage : la propriété est valide
     // ici (défaut = h1 + [itemprop=text] + .speakable, présents dans le hero).
-    speakable: buildSpeakableSpecification(),
+    speakable: buildSpeakableSpecification({
+      selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES,
+    }),
   } as const;
 
   // FAQ AEO / PAA — Q/R factuelles citables sur l'entité Axion-IA.com (définition,

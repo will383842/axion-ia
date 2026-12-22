@@ -12,6 +12,7 @@
  * Aucun montant : prix retirés de la metadata, du Service JSON-LD et du HowTo.
  */
 
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import { partageCarte } from "@/lib/images/cartes";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import type { Metadata } from "next";
@@ -217,7 +218,7 @@ export default async function ImplementationListing({ params }: Props) {
     description: isFr
       ? "Implémentation IA sur-mesure pour TPE, PME, ETI et grands groupes : agents IA, chatbots, automatisations, intégrations CRM/ERP. Du vrai code, à vous, sans abonnement."
       : "Custom AI implementation for every company: AI agents, chatbots, automations, CRM/ERP integrations. Real code, yours, no subscription.",
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     ...(buildPrimaryImageOfPage("/implementation")
       ? { extra: { primaryImageOfPage: buildPrimaryImageOfPage("/implementation") } }
       : {}),

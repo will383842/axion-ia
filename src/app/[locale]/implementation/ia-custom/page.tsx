@@ -1,3 +1,4 @@
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -82,7 +83,7 @@ export default async function IaCustomPage({ params }: Props) {
     path: "/implementation/ia-custom",
     name: copy.metaSeo.title,
     description: copy.metaSeo.description,
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     extra: { primaryImageOfPage: buildPrimaryImageOfPage("/implementation/ia-custom") },
   });
   const jsonLd = [

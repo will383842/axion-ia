@@ -189,11 +189,13 @@ describe("pages rendues", () => {
     expect(vus.size).toBeGreaterThan(20);
   });
 
-  it("une seule adresse d'appel préchargée par page (prefetch désactivé) et aucun lien d'appel sans « depuis »", () => {
+  it("une seule adresse d'appel préchargée par page (prefetch désactivé) et aucun lien d'appel avec « ?depuis= » (H10)", () => {
     for (const { nom, html } of toutes) {
       const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]!);
       expect(appels.length, nom).toBeGreaterThanOrEqual(1);
-      for (const a of appels) expect(a, nom).toMatch(/\?depuis=/);
+      // H10 : lien nu ; l'emplacement part dans l'événement Plausible « Appel clic ».
+      for (const a of appels) expect(a, nom).toBe("/fr/appel");
+      expect(html, nom).toContain("plausible-event-name=Appel+clic plausible-event-depuis=");
     }
   });
 

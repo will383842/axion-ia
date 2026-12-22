@@ -1,3 +1,4 @@
+import { SELECTEURS_SPEAKABLE_ANCIENNES_PAGES } from "@/lib/seo/speakable-universal";
 import type { Metadata } from "next";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { partageCarte } from "@/lib/images/cartes";
@@ -165,7 +166,7 @@ export default async function AuditHub({ params }: Props) {
     description: isFr
       ? "Audit IA en entreprise partout en France : nous cartographions où l'IA vous fait gagner du temps et de l'argent. Point de départ recommandé : La Journée IA."
       : "Enterprise AI audit across France: we map where AI saves you time and money, and you leave with a costed, prioritised action plan.",
-    speakable: true,
+    speakable: { selectors: SELECTEURS_SPEAKABLE_ANCIENNES_PAGES },
     ...(buildPrimaryImageOfPage("/audit")
       ? { extra: { primaryImageOfPage: buildPrimaryImageOfPage("/audit") } }
       : {}),

@@ -28,6 +28,9 @@ export const DESCRIPTION_META =
 export const OG_EYEBROW = "La Journ\u00e9e IA, dans vos locaux";
 export const OG_IMAGE_ALT = `${NOM_PAGE} \u00b7 ${OG_EYEBROW}`;
 
+/** Phrase d'accroche du H1 (seconde ligne du héros). Lue aussi par `llms.txt` (`SLOGAN_LLMS`) : une seule source. */
+export const ACCROCHE_H1 = "Mettez l’IA au travail chez vous.";
+
 /** Bloc « derniers articles » (liens internes vers le blog, depuis la page la plus visitée). */
 export const BLOG_ACCUEIL = {
   titre: "Derniers articles du blog",
