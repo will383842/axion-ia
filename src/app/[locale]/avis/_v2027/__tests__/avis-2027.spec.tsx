@@ -134,6 +134,8 @@ describe("facette et fiche", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).not.toContain("AggregateRating");
     expect(html).toContain("CollectionPage");
+    // La liste est plafonnée à 48 avis : le lien n'annonce pas de nombre.
+    expect(html).toMatch(/href="#av-liste">Lire les avis<\/a>/);
     // Famille « avis et presse » (22/12) : clé et feuilles propres, les trois liens de maillage, un seul bouton plein.
     expect(html).toContain('data-page="avis-facette"');
     for (const lien of ["/fr/avis", "/fr/avis/charte", "/fr/avis/deposer"])
@@ -184,6 +186,20 @@ describe("facette et fiche", () => {
     expect(html).not.toContain('class="p27-nuit');
     // La note affichée en grand est celle de CET avis (4), jamais une moyenne.
     expect(html).toMatch(/class="avf-note-n"><b>4<\/b>/);
+  });
+  it("fiche : la prestation garde « IA » en majuscules dans la phrase d'appui", () => {
+    const html = renderToStaticMarkup(
+      <CorpsFiche2027
+        r={avis(1, { offre: "journee_ia" })}
+        slug="avis-1"
+        ville={null}
+        contexte={null}
+        facettes={[]}
+        similaires={[]}
+      />,
+    );
+    expect(html).toContain(" pour journée IA");
+    expect(html).not.toContain("journée ia");
   });
 });
 

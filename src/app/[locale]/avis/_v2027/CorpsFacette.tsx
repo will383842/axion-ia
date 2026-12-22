@@ -89,7 +89,7 @@ export function CorpsFacette2027({
               <div className="avm-actions">
                 <BoutonAppel depuis="avis-facette" />
                 <a className="avm-lien" href="#av-liste">
-                  Lire les {total} avis
+                  Lire les avis
                 </a>
               </div>
             </div>

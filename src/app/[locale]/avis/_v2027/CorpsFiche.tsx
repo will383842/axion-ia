@@ -88,7 +88,9 @@ export function CorpsFiche2027({
               <p className="avm-appui" data-en-bref>
                 {auteur} attribue la note de {r.rating}/5 à{" "}
                 <span className="avm-nb">Axion-IA.com</span>
-                {offre ? ` pour ${offre.libelle.toLowerCase()}` : ""}
+                {offre
+                  ? ` pour ${offre.libelle.charAt(0).toLowerCase() + offre.libelle.slice(1)}`
+                  : ""}
                 {ville ? `, à ${ville}` : ""}.
               </p>
               <div className="avm-actions">

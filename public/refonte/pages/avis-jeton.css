@@ -131,9 +131,9 @@
   max-width: none;
   margin: 0;
 }
-/* Aides du formulaire (composants partagés, 12 px d'origine) : 14 px au minimum sur les pages 2027 seulement. */
+/* Aides du formulaire (composants partagés, 12 px d'origine) : 16 px au téléphone, 14 px dès 768 px, sur les pages 2027 seulement. */
 .p27 .avj-form .text-xs {
-  font-size: 0.875rem;
+  font-size: 1rem;
   line-height: 1.45;
 }
 .p27 .avj-form button[type="submit"] {
@@ -155,6 +155,9 @@
   }
   .p27 .avj-form {
     padding: var(--s-4);
+  }
+  .p27 .avj-form .text-xs {
+    font-size: 0.875rem;
   }
 }
 @media (min-width: 1000px) {

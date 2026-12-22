@@ -85,13 +85,13 @@
   display: grid;
   place-items: center;
   align-content: center;
-  width: 118px;
-  height: 118px;
+  width: 146px;
+  height: 146px;
   border: 3px double var(--color-terracotta-deep);
   border-radius: 50%;
   background: var(--color-paper);
   color: var(--color-terracotta-deep);
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 800;
   line-height: 1.15;
   text-align: center;
@@ -100,7 +100,7 @@
 .p27 .cm-tampon b {
   display: block;
   max-width: 8ch;
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 @media (min-width: 900px) {
   .p27 .cm-hero {

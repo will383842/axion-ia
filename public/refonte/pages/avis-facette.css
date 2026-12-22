@@ -23,12 +23,12 @@
   display: grid;
   place-items: center;
   align-content: center;
-  width: 98px;
-  height: 98px;
+  width: 108px;
+  height: 108px;
   border-radius: 50%;
   background: var(--color-mocha);
   color: var(--color-mocha-fg);
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 800;
   line-height: 1.1;
   text-align: center;
@@ -79,7 +79,7 @@
   border-radius: 12px;
   background: var(--color-paper);
   color: var(--color-terracotta-deep);
-  font-size: clamp(0.875rem, 3.4vw, 1.25rem);
+  font-size: clamp(1rem, 3.4vw, 1.25rem);
   white-space: normal;
   box-shadow: var(--shadow-card);
 }
@@ -93,13 +93,23 @@
   border-radius: 12px;
   background: var(--color-paper);
   color: var(--color-terracotta-deep);
-  font-size: clamp(0.875rem, 3vw, 1.0625rem);
+  font-size: clamp(1rem, 3vw, 1.0625rem);
   white-space: normal;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   box-shadow: var(--shadow-card);
   transform: rotate(-5deg);
+}
+/* Téléphone : texte à 16 px, donc enseigne et étiquette plus larges (aucun nom coupé dès 320 px) */
+@media (max-width: 767px) {
+  .p27 .avq-hero--secteur .avq-repere {
+    width: 42%;
+  }
+  .p27 .avq-hero--service .avq-repere {
+    width: max-content;
+    max-width: 58%;
+  }
 }
 @media (min-width: 900px) {
   .p27 .avq-scene {
