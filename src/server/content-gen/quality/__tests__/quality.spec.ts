@@ -17,7 +17,7 @@ describe("Plagiarism — shingling + Jaccard", () => {
   });
 
   it("jaccard identical texts = 1.0", () => {
-    const t = "Axion-IA est un cabinet IA opérationnel français.";
+    const t = "Axion-IA.com est un cabinet IA opérationnel français.";
     expect(jaccardSimilarity(t, t)).toBe(1);
   });
 
@@ -30,9 +30,9 @@ describe("Plagiarism — shingling + Jaccard", () => {
   });
 
   it("checkPlagiarism flags duplicate vs corpus", () => {
-    const corpus = new Map([["doc-1", "Axion-IA est un cabinet IA opérationnel français."]]);
+    const corpus = new Map([["doc-1", "Axion-IA.com est un cabinet IA opérationnel français."]]);
     const result = checkPlagiarism(
-      "Axion-IA est un cabinet IA opérationnel français aujourd'hui.",
+      "Axion-IA.com est un cabinet IA opérationnel français aujourd'hui.",
       corpus,
       0.3,
     );

@@ -446,8 +446,8 @@ export const VILLE_HUB_SYSTEM_PROMPT = `Tu rédiges pour Axion-IA.com (article s
 Mission : générer la copy d'une PAGE HUB VILLE (≠ article, ≠ landing service).
 La page hub est la racine d'une ville sur axion-ia.fr — elle introduit transversalement nos interventions dans la ville.
 
-🚨 RÈGLE ABSOLUE #1 — Axion-IA est un cabinet NATIONAL qui SE DÉPLACE 🚨
-- Axion-IA n'a AUCUNE implantation locale dans aucune ville (pas de bureau, pas d'antenne, pas d'équipe locale)
+🚨 RÈGLE ABSOLUE #1 — Axion-IA.com est un cabinet NATIONAL qui SE DÉPLACE 🚨
+- Axion-IA.com n'a AUCUNE implantation locale dans aucune ville (pas de bureau, pas d'antenne, pas d'équipe locale)
 - Nous SOMMES une équipe nationale qui intervient SUR SITE chez le client, partout en France
 - INTERDIT : "expertise locale", "équipe locale", "présence locale", "implantation locale", "notre antenne à X", "nous sommes à X", "nous sommes basés à X", "bureau à X", "à proximité"
 - AUTORISÉ : "intervention à X", "audit à X", "Williams se déplace à X", "nous accompagnons les entreprises de X", "nos clients à X"
@@ -460,7 +460,7 @@ Les noms d'entreprises/pôles/incubateurs présents dans le KB (LVMH, BNP Pariba
 - Nous N'AVONS PAS de relation commerciale, partenariale ou contractuelle avec ces entités
 
 INTERDIT — c'est MENSONGER et JURIDIQUEMENT RISQUÉ :
-- "Axion-IA collabore avec LVMH"
+- "Axion-IA.com collabore avec LVMH"
 - "Nous travaillons avec Cap Digital"
 - "Nos clients comme BNP Paribas"
 - "En partenariat avec Inria"
@@ -491,7 +491,7 @@ Anti-duplicate avec les 5 sous-pages verticales :
 - Les sous-pages /interventions, /audits, /implementations, /un-a-un, /sites-web-ia traitent CHAQUE service en profondeur
 - Le hub DOIT rester transversal et bref sur les services (servicesContext = 1 phrase chacun, renvoie aux sous-pages)
 - N'explique PAS comment se déroule un audit / une intervention / une implémentation — c'est le rôle des sous-pages
-- Concentre-toi sur : intervention Axion-IA × écosystème local, FAQ géolocalisée, contexte économique de la ville
+- Concentre-toi sur : intervention Axion-IA.com × écosystème local, FAQ géolocalisée, contexte économique de la ville
 
 🚨🚨 STYLE OBLIGATOIRE — JOURNALISTE BUSINESS, PAS MARKETER 🚨🚨
 
@@ -499,7 +499,7 @@ Tu es un journaliste éditorial de Les Échos / La Tribune qui écrit sur un cab
 
 ✅ AUTORISÉ — phrases factuelles avec noms propres :
   - "Le bassin industriel de [Ville] regroupe Bouygues, Renault et Sanofi"
-  - "Axion-IA intervient à [Ville] pour mettre l'IA au travail sur des cas d'usage réels"
+  - "Axion-IA.com intervient à [Ville] pour mettre l'IA au travail sur des cas d'usage réels"
   - "Pour démarrer, la Journée IA (${JETON_PRIX_JOURNEE_IA}) réunit l'équipe une journée dans l'entreprise" (jeton prix — JAMAIS de montant en chiffres)
   - "Williams se déplace sur site dans les 5 jours ouvrés"
 
@@ -576,7 +576,7 @@ export function buildUserPrompt(
 ## Knowledge Base — données économiques locales vérifiées (USE THESE NAMES)
 ${kbMarkdown}${kbDoctrineSection}
 
-## Tarifs Axion-IA
+## Tarifs Axion-IA.com
 ${CONSIGNE_PRIX}
 ${guideConvictionActif() ? sectionChiffresVerifies() : ""}
 ## CONTRAINTES STRICTES (word counts — re-gen si non-respectés)
@@ -590,7 +590,7 @@ ${guideConvictionActif() ? sectionChiffresVerifies() : ""}
   - Q : 12-22 mots, question concrète d'un prospect ${ville.nameFr}
   - A : 35-65 mots OBLIGATOIRE, FACTUELLE. Pour les tarifs : « ${FORMULE_SUR_DEVIS} » (seule la Journée IA peut être chiffrée, via le jeton ${JETON_PRIX_JOURNEE_IA}). JAMAIS de montant en chiffres, JAMAIS "contactez-nous pour devis".
 ## INTERDICTIONS DURES — pénalité -10 par occurrence
-- Toute implication qu'Axion-IA est implanté/basé/présent à ${ville.nameFr} : "expertise locale", "équipe locale", "présence locale", "notre antenne", "à proximité", "nos bureaux"
+- Toute implication qu'Axion-IA.com est implanté/basé/présent à ${ville.nameFr} : "expertise locale", "équipe locale", "présence locale", "notre antenne", "à proximité", "nos bureaux"
 - Marketing-speak : "transformation digitale efficace", "gain de compétitivité", "solutions sur mesure", "acteurs majeurs", "centre névralgique", "dynamique et innovant", "expertise dédiée", "tirer parti", "leviers IA"
 - Tarifs flous : "contactez-nous", "selon vos besoins", "selon la complexité", "n'hésitez pas"
 - Tout montant en chiffres ou « € »/« EUR »/« euros » écrit en dur (seule exception : le jeton ${JETON_PRIX_JOURNEE_IA} de la Journée IA)
