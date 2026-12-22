@@ -212,7 +212,10 @@ export async function lireSourcesQuestionsConnues(
   const env = opts.env ?? process.env;
   const vide: SourcesQuestionsConnues = { requetesSearchConsole: [], besoinsReserve: [] };
   if (!chaineAllumee(env)) return vide;
-  const requetes = await lireRequetesSearchConsole(prisma, { env, maintenant: opts.maintenant });
+  const requetes = await lireRequetesSearchConsole(prisma, {
+    env,
+    ...(opts.maintenant ? { maintenant: opts.maintenant } : {}),
+  });
   let besoins: SourcesQuestionsConnues["besoinsReserve"] = [];
   try {
     const lus = await prisma.contenuBesoin.findMany({
