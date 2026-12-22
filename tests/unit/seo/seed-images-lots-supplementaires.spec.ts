@@ -172,10 +172,12 @@ describe("lots supplémentaires de la galerie", () => {
       >;
       // aucun lot supplémentaire : seul Williams, pas d'erreur
       expect(s.lireToutesLesFiches().map((e) => e.slug)).toEqual(williams.map((e) => e.slug));
-      // « maj-textes-lots » : un lot obligatoire absent est signalé, le lot facultatif non
-      expect(s.lireLotsDesLots().map((l) => [l.nom, l.fiches])).toEqual(
-        seed.LOTS_SUPPLEMENTAIRES.filter((l) => !l.facultatif).map((l) => [l.dossier, null]),
-      );
+      // « maj-textes-lots » : un lot obligatoire absent est signalé, comme les anciennes fiches ;
+      // le lot facultatif non
+      expect(s.lireLotsDesLots().map((l) => [l.nom, l.fiches])).toEqual([
+        ...seed.LOTS_SUPPLEMENTAIRES.filter((l) => !l.facultatif).map((l) => [l.dossier, null]),
+        ["anciennes-fiches", null],
+      ]);
       // présent, le lot facultatif est lu comme les autres
       const nouvelle = { slug: "axion-ia-nouvelle-du-lot-cas-logos" };
       writeFileSync(join(copie, "fiches-cas-logos-2026-12.json"), JSON.stringify([nouvelle]));
