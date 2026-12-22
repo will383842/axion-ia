@@ -52,11 +52,6 @@ export const OFFRES_ORGANISATION: ReadonlyArray<OffreOrganisation> = [
     chemin: "/implementation",
     famille: "Mise en place de l'IA",
   },
-  {
-    palier: palier(IMPLEMENTATION_TIERS, "impl-mission-eti"),
-    chemin: "/implementation",
-    famille: "Mise en place de l'IA",
-  },
 ];
 
 /**
