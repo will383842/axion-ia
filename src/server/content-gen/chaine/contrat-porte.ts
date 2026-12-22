@@ -32,10 +32,42 @@ const estNonBrancheTolere = (id: string): boolean => NON_BRANCHES_TOLERES.includ
 export const SEUIL_PUBLICATION_DEPART = 85;
 /** Sous cette note, le verdict est `bloque`. */
 export const SEUIL_BLOQUE = 70;
-/** Réécritures ciblées au plus par contenu (3 passages au total). */
-export const MAX_REECRITURES = 2;
-/** Plafond de coût par contenu lancé, en dollars. Même compteur que la chaîne. */
-export const PLAFOND_COUT_USD = 3;
+/** C44 : une seule réécriture de FOND par contenu (2 passages au total). Module pur : valeur dupliquée de roles/commun.ts, verrouillée par plafonds-figes.test.ts. */
+export const MAX_REECRITURES = 1;
+/** C44 : plafond de coût par article, en dollars (= PLAFOND_COUT_ARTICLE_USD de roles/commun.ts). Atteint, on saute la réécriture. */
+export const PLAFOND_COUT_USD = 1.5;
+
+/**
+ * C44 : critères bloquants dont l'échec est du FOND (doctrine et marque, faits, prix, sources
+ * réglementaires, texte caché, auteur et dates honnêtes (B14), apport original = matière (B07)).
+ * Tout autre critère est de FORME : avertissement, jamais un refus.
+ */
+export const CRITERES_FOND: ReadonlyArray<CritereBloquant> = [
+  "B01",
+  "B02",
+  "B03",
+  "B04",
+  "B06",
+  "B07",
+  "B14",
+  "B15",
+];
+/**
+ * Liste FERMÉE des critères de FORME. Un test refuse tout critère « dur » du registre absent de
+ * `CRITERES_FOND` ET de cette liste : un nouveau critère « dur » doit être classé à la main.
+ * B09 et B12 (« dur ») ne sont pas encore branchés : à passer en FOND le jour où ils le seront.
+ */
+export const CRITERES_FORME: ReadonlyArray<CritereBloquant> = [
+  "B05",
+  "B08",
+  "B09",
+  "B10",
+  "B11",
+  "B12",
+  "B13",
+  "B16",
+];
+export const estCritereFond = (id: CritereBloquant): boolean => CRITERES_FOND.includes(id);
 
 export const VERDICTS_PORTE = ["publiable", "a_corriger", "bloque"] as const;
 export type VerdictPorte = (typeof VERDICTS_PORTE)[number];
@@ -428,6 +460,11 @@ export type ActionApresVerdict =
   /** Bloquant dérogeable seul (B05, B06, B07) : un humain tranche (dérogation motivée, fusion ou abandon). */
   | { readonly action: "derogation_ou_fusion"; readonly criteres: readonly CritereBloquant[] }
   | { readonly action: "reecrire"; readonly corrections: readonly CorrectionLocalisee[] }
+  /** C44 : seuls des critères de FORME en échec, note ≥ 70 : on dépose avec avertissements, sans réécriture payante. */
+  | {
+      readonly action: "publier_apres_avertissements";
+      readonly criteres: readonly CritereBloquant[];
+    }
   | { readonly action: "abandonner"; readonly code: CodeRefus };
 
 /**
@@ -475,6 +512,19 @@ export function actionApresVerdict(sortie: SortiePorte, etat: EtatCycle): Action
     // Cette relecture est un autre chemin que `publicationAutorisee` (qui exige B04 « ok »).
     // Seulement si la note le permet : un contenu faible n'est jamais envoyé « faute de mieux ».
     if (sortie.note >= SEUIL_PUBLICATION_DEPART) return { action: "relecture_humaine" };
+  }
+  // C44 : seuls des échecs de FORME (corrigeables ou dérogeables), aucun critère non évalué, note ≥ 70 :
+  // avertissements, ni réécriture payante ni attente humaine.
+  if (
+    echecs.length > 0 &&
+    nonEvalues.length === 0 &&
+    sortie.note >= SEUIL_BLOQUE &&
+    echecs.every((d) => !estCritereFond(d.id))
+  ) {
+    return {
+      action: "publier_apres_avertissements",
+      criteres: [...new Set(echecs.map((d) => d.id))],
+    };
   }
   const aCorriger = echecs.filter((d) => CLASSE_CRITERE[d.id] !== "derogeable");
   // Une dérogation ne consomme aucune réécriture : elle passe avant le plafond.
