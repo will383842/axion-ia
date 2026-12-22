@@ -10,17 +10,15 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { Faq } from "@/components/pages-2027/socle/Faq";
-import {
-  FaqRetrouvee,
-  QUESTIONS_D_EMBLEE,
-  cleQuestion,
-  repartirFaq,
-} from "@/components/pages-2027/socle/FaqRetrouvee";
+import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
+import { CorpsAPropos2027 } from "@/app/[locale]/a-propos/_v2027/Corps";
 import { FAQ as FAQ_A_PROPOS } from "@/app/[locale]/a-propos/_v2027/contenu-2027";
 import { FAQ_RETROUVEE_A_PROPOS } from "@/app/[locale]/a-propos/_v2027/faq-retrouvee-2027";
+import { CorpsAuditHub2027 } from "@/app/[locale]/audit/_v2027/Corps";
 import { HUB as HUB_AUDIT } from "@/app/[locale]/audit/_v2027/contenu-2027";
 import { FAQ_RETROUVEE_AUDIT } from "@/app/[locale]/audit/_v2027/faq-retrouvee-2027";
 import { CorpsFormationFiche2027 } from "@/app/[locale]/formations/_v2027/CorpsFiche";
@@ -28,15 +26,14 @@ import { CorpsFormations2027 } from "@/app/[locale]/formations/_v2027/CorpsHub";
 import { FAQ_HUB } from "@/app/[locale]/formations/_v2027/contenu-2027";
 import { FAQ_RETROUVEE_FORMATIONS } from "@/app/[locale]/formations/_v2027/faq-retrouvee-hub-2027";
 import { listeSlugsFiches, preparerFiche } from "@/app/[locale]/formations/_v2027/fiche-donnees";
-import { faqRetrouveeFiche } from "@/app/[locale]/formations/_v2027/fiche-faq-retrouvee";
+import { faqRetrouveeFiche, propre } from "@/app/[locale]/formations/_v2027/fiche-faq-retrouvee";
 import { CorpsHub2027 } from "@/app/[locale]/implementation/_v2027/CorpsHub";
 import { faqHub } from "@/app/[locale]/implementation/_v2027/contenu-2027";
 import { FAQ_RETROUVEE_HUB } from "@/app/[locale]/implementation/_v2027/faq-retrouvee-2027";
+import { CorpsJourneeIA2027 } from "@/app/[locale]/journee-ia/_v2027/Corps";
 import { FAQ_VISIBLES } from "@/app/[locale]/journee-ia/_v2027/contenu-2027";
-import {
-  FAQ_JOURNEE,
-  FAQ_RETROUVEE_JOURNEE,
-} from "@/app/[locale]/journee-ia/_v2027/faq-retrouvee-2027";
+import { FAQ_RETROUVEE_JOURNEE } from "@/app/[locale]/journee-ia/_v2027/faq-retrouvee-2027";
+import { CorpsMethodologie2027 } from "@/app/[locale]/methodologie/_v2027/Corps";
 import { FAQ as FAQ_METHODE } from "@/app/[locale]/methodologie/_v2027/contenu-2027";
 import { FAQ_RETROUVEE_METHODE } from "@/app/[locale]/methodologie/_v2027/faq-retrouvee-2027";
 
@@ -175,16 +172,6 @@ describe("socle Faq : les questions du bas entrent dans la MÊME FAQPage, sans �
       "Question du bas ?",
     ]);
   });
-
-  it("repartirFaq : trois questions en haut, la suite en bas, jamais deux fois la même question", () => {
-    const qr = (...qs: string[]): QR[] => qs.map((q) => ({ q, r: "réponse" }));
-    const { haut, bas } = repartirFaq(
-      qr("L’audit ?", "B ?", "C ?", "D ?"),
-      qr("L'audit\u00a0?", "d ?", "E ?", "E ?"),
-    );
-    expect(haut.map((x) => x.q)).toEqual(["L’audit ?", "B ?", "C ?"]);
-    expect(bas.map((x) => x.q)).toEqual(["D ?", "E ?"]);
-  });
 });
 
 describe("textes remis, page par page", () => {
@@ -205,8 +192,16 @@ describe("textes remis, page par page", () => {
         "FAQ_RETROUVEE_AUDIT",
         "enPlus={FAQ_RETROUVEE_AUDIT}",
       ],
-      ["src/app/[locale]/implementation/_v2027/CorpsHub.tsx", "faq.bas", "enPlus={faq.bas}"],
-      ["src/app/[locale]/formations/_v2027/CorpsHub.tsx", "FAQ.bas", "enPlus={FAQ.bas}"],
+      [
+        "src/app/[locale]/implementation/_v2027/CorpsHub.tsx",
+        "FAQ_RETROUVEE_HUB",
+        "enPlus={FAQ_RETROUVEE_HUB}",
+      ],
+      [
+        "src/app/[locale]/formations/_v2027/CorpsHub.tsx",
+        "FAQ_RETROUVEE_FORMATIONS",
+        "enPlus={FAQ_RETROUVEE_FORMATIONS}",
+      ],
       [
         "src/app/[locale]/methodologie/_v2027/Corps.tsx",
         "FAQ_RETROUVEE_METHODE",
@@ -217,71 +212,127 @@ describe("textes remis, page par page", () => {
         "FAQ_RETROUVEE_A_PROPOS",
         "enPlus={FAQ_RETROUVEE_A_PROPOS}",
       ],
-      ["src/app/[locale]/formations/_v2027/CorpsFiche.tsx", "faq.bas", "enPlus={faq.bas}"],
+      ["src/app/[locale]/formations/_v2027/CorpsFiche.tsx", "faqBas", "enPlus={faqBas}"],
     ];
     for (const [fichier, liste, emetteur] of fichiers) {
       const src = lire(fichier);
       expect(src, fichier).toContain(emetteur);
       expect(src, fichier).toMatch(new RegExp(`<FaqRetrouvee[^>]*questions=\\{${liste}\\}`));
-      // Le bloc est le dernier contenu du corps : rien d'autre qu'une feuille ou un JSON-LD ne le suit.
+      // Le bloc est le dernier contenu du corps : seuls une feuille, un JSON-LD ou la ligne « mise à jour » (`Maj`) le le suit.
       const apres = src.slice(src.lastIndexOf("<FaqRetrouvee"));
       const suite = apres.slice(apres.indexOf("/>") + 2, apres.indexOf("</CadrePage2027>"));
-      expect(suite.replace(/<(?:JsonLd|FeuillePage2027)[^>]*\/>/g, "").trim(), fichier).toBe("");
+      expect(suite.replace(/<(?:JsonLd|FeuillePage2027|Maj)[^>]*\/>/g, "").trim(), fichier).toBe(
+        "",
+      );
     }
     // Journée IA : la FAQPage est faite par son propre fichier de données structurées.
     expect(lire("src/app/[locale]/journee-ia/_v2027/jsonld-2027.ts")).toContain(
-      "[...FAQ_JOURNEE.haut, ...FAQ_JOURNEE.bas]",
+      "[...FAQ_VISIBLES, ...FAQ_RETROUVEE_JOURNEE]",
     );
     expect(lire("src/app/[locale]/journee-ia/_v2027/Corps.tsx")).toMatch(
-      /<FaqRetrouvee[^>]*questions=\{FAQ_JOURNEE\.bas\}/,
+      /<FaqRetrouvee[^>]*questions=\{FAQ_RETROUVEE_JOURNEE\}/,
     );
   });
 });
 
-describe("un seul bloc replié et aucune question répétée, page par page", () => {
-  /** Questions affichées, dans l'ordre, et questions de l'unique FAQPage. */
-  function lireFaq(html: string) {
-    const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(
-      (m) => cleQuestion(m[1]!.replace(/&#x27;/g, "'").replace(/&amp;/g, "&")),
+/** Questions du haut de page, telles que sur `main` avant ce lot : la maquette fait foi, aucune n'est déplacée en bas. */
+const NOMBRE_EN_HAUT: Readonly<Record<string, number>> = {
+  "/fr/audit": 7,
+  "/fr/implementation": 7,
+  "/fr/journee-ia": 8,
+  "/fr/formations": 7,
+  "/fr/methodologie": 7,
+  "/fr/a-propos": 8,
+};
+
+describe("le haut des pages ne change pas : toutes ses questions y restent, avec leur repli d'origine", () => {
+  /** Même question à la casse, à la ponctuation, aux espaces et aux apostrophes près. */
+  const cleQuestion = (q: string) => q.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  const cles = (liste: ReadonlyArray<QR>) => liste.map((x) => cleQuestion(x.q));
+  const questionsDe = (html: string) =>
+    [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map((m) =>
+      cleQuestion(m[1]!.replace(/&#x27;/g, "'").replace(/&amp;/g, "&")),
     );
+
+  function controlerRendu(
+    nom: string,
+    html: string,
+    haut: ReadonlyArray<QR>,
+    bas: ReadonlyArray<QR>,
+  ) {
+    expect(html.match(/data-faq-retrouvee/g), nom).toHaveLength(1);
+    const coupe = html.indexOf("data-faq-retrouvee");
+    expect(questionsDe(html.slice(0, coupe)), `${nom} · haut`).toEqual(cles(haut));
+    expect(questionsDe(html.slice(coupe)), `${nom} · bas`).toEqual(cles(bas));
+    const toutes = cles([...haut, ...bas]);
+    expect(new Set(toutes).size, `${nom} · répétition`).toBe(toutes.length);
     const pages = [
       ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
     ]
       .map((m) => JSON.parse(m[1]!) as { "@graph"?: unknown[] })
       .flatMap((j) => (j["@graph"] ?? [j]) as { "@type": string; mainEntity: { name: string }[] }[])
       .filter((n) => n["@type"] === "FAQPage");
-    return { visibles, pages };
-  }
-  function controlerRendu(nom: string, html: string) {
-    const { visibles, pages } = lireFaq(html);
     expect(pages, nom).toHaveLength(1);
     expect(
       pages[0]!.mainEntity.map((x) => cleQuestion(x.name)),
-      nom,
-    ).toEqual(visibles);
-    expect(new Set(visibles).size, nom).toBe(visibles.length);
-    expect(html.match(/data-faq-retrouvee/g), nom).toHaveLength(1);
-    // Aucun autre repli de questions (« Plus de questions », « Autres questions ») au-dessus du bloc du bas.
-    const haut = html.slice(0, html.indexOf("data-faq-retrouvee"));
-    expect(haut, nom).not.toMatch(/<summary>(?:Plus de|Autres) questions<\/summary>/);
-    expect(haut.match(/<summary data-faq-q/g)?.length, nom).toBeLessThanOrEqual(QUESTIONS_D_EMBLEE);
+      `${nom} · FAQPage`,
+    ).toEqual(toutes);
   }
 
-  it("/fr/implementation et /fr/formations", () => {
-    controlerRendu("/fr/implementation", renderToStaticMarkup(<CorpsHub2027 />));
-    controlerRendu("/fr/formations", renderToStaticMarkup(<CorpsFormations2027 />));
+  /** Questions rangées dans le repli du téléphone (`libelle`), dans la partie haute de la page. */
+  function dansLeRepli(html: string, libelle: string) {
+    const haut = html.slice(0, html.indexOf("data-faq-retrouvee"));
+    const morceaux = haut.split(`<summary>${libelle}</summary>`);
+    expect(morceaux, libelle).toHaveLength(2);
+    return questionsDe(morceaux[1]!).length;
+  }
+
+  const rendus: Readonly<Record<string, () => ReactElement | Promise<ReactElement>>> = {
+    "/fr/audit": CorpsAuditHub2027,
+    "/fr/implementation": CorpsHub2027,
+    "/fr/journee-ia": CorpsJourneeIA2027,
+    "/fr/formations": CorpsFormations2027,
+    "/fr/methodologie": CorpsMethodologie2027,
+    "/fr/a-propos": CorpsAPropos2027,
+  };
+
+  for (const { nom, haut, bas } of PAGES) {
+    it(`${nom} : ${NOMBRE_EN_HAUT[nom]} questions en haut, FAQPage = haut + bas`, async () => {
+      expect(haut).toHaveLength(NOMBRE_EN_HAUT[nom]!);
+      controlerRendu(nom, renderToStaticMarkup(await rendus[nom]!()), haut, bas);
+    });
+  }
+
+  it("les fiches formation : les questions de la fiche restent toutes en haut", () => {
+    for (const slug of listeSlugsFiches()) {
+      const d = preparerFiche(slug)!;
+      const html = renderToStaticMarkup(<CorpsFormationFiche2027 slug={slug} />);
+      controlerRendu(slug, html, d.faq, faqRetrouveeFiche(d));
+      if (d.faq.length > 3)
+        expect(dansLeRepli(html, "Plus de questions"), slug).toBe(d.faq.length - 3);
+    }
   });
 
-  it("les fiches formation", () => {
-    for (const slug of listeSlugsFiches())
-      controlerRendu(slug, renderToStaticMarkup(<CorpsFormationFiche2027 slug={slug} />));
+  it("repli d'origine : 3 questions d'emblée au téléphone (Journée IA, formations), 1 (mise en place)", async () => {
+    const journee = renderToStaticMarkup(await CorpsJourneeIA2027());
+    expect(journee).toContain('<details class="autres" id="autres-q">');
+    expect(dansLeRepli(journee, "Autres questions")).toBe(8 - 3);
+    expect(dansLeRepli(renderToStaticMarkup(<CorpsFormations2027 />), "Plus de questions")).toBe(
+      7 - 3,
+    );
+    expect(renderToStaticMarkup(<CorpsHub2027 />)).toContain("<summary>Autres questions</summary>");
   });
 
-  it("/fr/journee-ia : 3 en haut, 11 en bas, aucune répétée", () => {
-    const toutes = [...FAQ_JOURNEE.haut, ...FAQ_JOURNEE.bas].map((x) => cleQuestion(x.q));
-    expect(FAQ_JOURNEE.haut).toHaveLength(QUESTIONS_D_EMBLEE);
-    expect(toutes).toHaveLength(FAQ_VISIBLES.length + FAQ_RETROUVEE_JOURNEE.length);
-    expect(new Set(toutes).size).toBe(toutes.length);
+  it("le repli n'agit qu'au téléphone : dès 768 px, son titre est caché et ses questions sont visibles", () => {
+    const css = lire("public/refonte/pages/journee-ia.css");
+    expect(css).toMatch(
+      /@media\(min-width:768px\)\{\.p27 \.autres>summary\{display:none\}\.p27 \.autres::details-content\{content-visibility:visible/,
+    );
+  });
+
+  it("mise en place : le bloc du bas vient avant la ligne « mise à jour »", () => {
+    const html = renderToStaticMarkup(<CorpsHub2027 />);
+    expect(html.lastIndexOf("mp-maj")).toBeGreaterThan(html.indexOf("data-faq-retrouvee"));
   });
 
   it("une fiche ne pose pas deux fois la même question sous deux formes", () => {
@@ -311,6 +362,21 @@ describe("fiches formation : questions de gabarit de l'ancienne fiche, une liste
         /^Quelle différence entre la formation « .+ » et la Journée IA \?$/,
       );
     }
+  });
+
+  it("un sujet écarté est refusé dans l'intitulé comme dans la réponse", () => {
+    const saine =
+      "La session réunit vos équipes autour de leurs propres dossiers, avec des exercices choisis avec vous et une méthode commune à tout le groupe.";
+    const q = "Comment se passe la session ?";
+    expect(propre(q, saine)).toEqual({ q, r: saine });
+    for (const intitule of [
+      "Quel est le tarif de la session ?",
+      "Le financement est-il possible ?",
+      "Combien de temps faut-il prévoir ?",
+      "Que dit l'AI Act ?",
+    ])
+      expect(propre(intitule, saine), intitule).toBeNull();
+    expect(propre(q, `${saine} La formation est certifiée.`)).toBeNull();
   });
 
   it("aucune durée, aucun prix, aucun texte sur l'AI Act ne revient par ce bloc", () => {

@@ -16,7 +16,7 @@ import type { QuestionFaq } from "@/components/pages-2027/socle/Faq";
 
 import { epurer, phraseOk, type FicheDonnees } from "./fiche-donnees";
 
-/** Jamais remis en bas : prix, financement, durée, AI Act, mentions de certification. */
+/** Jamais remis en bas, dans l'intitulé comme dans la réponse : prix, financement, durée, AI Act, mentions de certification. */
 const HORS_BLOC =
   /prix|tarif|co[uû]t|financement|finan[cç]able|financée?s?\b|dur[ée]e|combien de temps|\d\s*heures?\b|\bjours?\b|qualiopi|certifi|opco|cpf|ai act|article 4/i;
 
@@ -31,11 +31,12 @@ function typo(t: string): string {
     .trim();
 }
 
-function propre(q: string, r: string): QuestionFaq | null {
+/** Question prête à afficher, ou `null` si l'intitulé ou la réponse porte un sujet écarté (`HORS_BLOC`). */
+export function propre(q: string, r: string): QuestionFaq | null {
   if (!phraseOk(q)) return null;
   const brute = typo(epurer(r));
   const reponse = brute && !/[.!?…]$/.test(brute) ? `${brute}.` : brute;
-  if (HORS_BLOC.test(reponse) || reponse.split(/\s+/).length < MOTS_MIN) return null;
+  if (HORS_BLOC.test(`${q} ${reponse}`) || reponse.split(/\s+/).length < MOTS_MIN) return null;
   return { q: typo(q), r: reponse };
 }
 
@@ -91,7 +92,7 @@ export function faqRetrouveeFiche(d: FicheDonnees): ReadonlyArray<QuestionFaq> {
   if (!f || d.faq.length === 0) return [];
   const enHaut = new Set(d.faq.map((x) => typo(x.q)));
   const duCatalogue = f.faqs
-    .filter((x) => !HORS_BLOC.test(x.question) && !/journ[ée]e ia/i.test(x.question))
+    .filter((x) => !/journ[ée]e ia/i.test(x.question))
     .map((x) => propre(x.question, x.reponse));
   const dejaTraites = MEMES_SUJETS.filter((s) => d.faq.some((x) => s.haut.test(x.q)));
   const duGabarit = gabarit(f, d).filter(

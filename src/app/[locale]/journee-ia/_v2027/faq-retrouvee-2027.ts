@@ -5,9 +5,7 @@
  * Journée IA. Non remises : « Quand recevons-nous le rapport ? » (à trancher par Will) et « Combien coûte un audit IA
  * pour une PME ? » (posée sur `/fr/audit` ; ici elle doublait « Combien coûte la Journée IA ? »).
  */
-import { repartirFaq } from "@/components/pages-2027/socle/FaqRetrouvee";
-
-import { FAQ_VISIBLES, type QuestionJournee } from "./contenu-2027";
+import type { QuestionJournee } from "./contenu-2027";
 
 const Q = "\u00a0?";
 
@@ -39,6 +37,3 @@ export const FAQ_RETROUVEE_JOURNEE: ReadonlyArray<QuestionJournee> = [
     r: "Non, la Journée IA ne demande aucune connaissance de l’IA. La formation part des tâches de vos équipes, pas de la technique. Ceux qui n’ont jamais utilisé l’IA démarrent à leur rythme ; ceux qui l’utilisent déjà repartent avec une méthode et des règles communes. Aucun logiciel à apprendre avant la journée.",
   },
 ];
-
-/** FAQ de la page : `haut` dans la section, `bas` dans le bloc du bas. Même liste pour l'affichage et le FAQPage. */
-export const FAQ_JOURNEE = repartirFaq(FAQ_VISIBLES, FAQ_RETROUVEE_JOURNEE);

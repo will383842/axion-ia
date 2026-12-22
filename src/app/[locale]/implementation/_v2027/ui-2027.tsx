@@ -226,8 +226,7 @@ export function FaqMp({
   /** Questions affichées plus bas par `FaqRetrouvee` : ajoutées au MÊME FAQPage, jamais affichées ici. */
   enPlus?: ReadonlyArray<QuestionFaq>;
 }) {
-  // Avec un bloc « Autres questions » en bas de page, aucun second repli ici.
-  const VISIBLES = enPlus.length > 0 ? questions.length : 1;
+  const VISIBLES = 1;
   const dernier = questions.length - 1;
   const item = (x: QuestionFaq, i: number) => {
     const morceaux = lienDevis && i === dernier ? x.r.split(LIEN_DEVIS.libelle) : [x.r];

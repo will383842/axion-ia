@@ -404,6 +404,9 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionJournee> = [
   },
 ];
 
+/** Nombre de questions montrées d'emblée ; les autres sont sous « Autres questions » (repliées au téléphone seulement). */
+export const FAQ_VISIBLES_D_EMBLEE = 3;
+
 export const FAQ_TITRE = { avant: "Questions fréquentes sur la Journée ", accent: "IA" } as const;
 export const FAQ_PLUS = {
   href: "/fr/faq",
