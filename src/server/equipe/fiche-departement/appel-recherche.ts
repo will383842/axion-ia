@@ -531,11 +531,10 @@ export async function rechercherFicheDepartement(
     };
     // Borne du tour qui part : coût déjà atteint + pire coût de ce tour.
     const coutAuMoins = cout(usage) + pireCoutTour(cout, dernier, restantOutils);
-    if (tour > 0 || suite.length > 0) {
-      // Reprise : le pire coût du tour doit tenir sous le plafond par appel AVANT de repartir.
-      if (!(p.plafondParAppelUsd > 0) || coutAuMoins > p.plafondParAppelUsd) {
-        throw new ErreurRecherche("plafond_appel", true, usage);
-      }
+    // Le plafond par appel est comparé AVANT chaque tour, le premier compris : si la borne ne tient pas, aucune
+    // demande ne part (rien d'envoyé = non facturable au tour 0 ; sinon le cumul déjà payé reste facturable).
+    if (!(p.plafondParAppelUsd > 0) || coutAuMoins > p.plafondParAppelUsd) {
+      throw new ErreurRecherche("plafond_appel", facturable, usage);
     }
     let json: ReponseApi;
     try {
