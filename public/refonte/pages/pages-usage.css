@@ -99,6 +99,11 @@
   .esp .sh-stag .grid2-bas { margin-top: 28px; }
 }
 
+/* Rouges hors charte des anciens composants du portail (suppression de données, erreurs) : jeton framboise. */
+.esp .text-red-600, .esp .text-red-700 { color: var(--color-pep-framboise); }
+.esp .border-red-200 { border-color: var(--color-pep-framboise); }
+.esp .hover\:bg-red-50:hover { background: var(--color-pep-framboise-soft); }
+
 /* Mouvement sobre : la scène se pose, puis ne bouge plus. Coupé si l'utilisateur le demande. */
 @media (prefers-reduced-motion: no-preference) {
   .esp .us-vis .us-scene, .esp .us-scene--tete { animation: us-pose 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }

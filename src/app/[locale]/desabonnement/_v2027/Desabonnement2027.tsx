@@ -33,6 +33,7 @@ export function Desabonnement2027({
   return (
     <PageDonnees2027 cle="desabonnement">
       <HeroDonnees2027
+        scene="desabonnement"
         nomPage="Désabonnement"
         chemin="/desabonnement"
         chip="RGPD · RFC 8058"
@@ -46,6 +47,22 @@ export function Desabonnement2027({
           { gros: "1 clic", legende: "pour confirmer" },
           { gros: "0", legende: "justification demandée" },
         ]}
+        {...(hasToken && status !== "ok"
+          ? {
+              actions: (
+                <form action="/api/unsubscribe" method="POST" className="f">
+                  <div className="x-actions">
+                    <button type="submit" className="p27-btn">
+                      {estOpposition ? "Ne plus être sollicité" : "Confirmer le désabonnement"}
+                    </button>
+                    <Link className="l-bt" href="/fr" prefetch={false}>
+                      Annuler
+                    </Link>
+                  </div>
+                </form>
+              ),
+            }
+          : {})}
       />
       <section className="x-bloc">
         <div className="p27-in x-colonne">
@@ -61,16 +78,6 @@ export function Desabonnement2027({
                   ? "Cliquez sur le bouton ci-dessous pour ne plus recevoir de sollicitations commerciales d’Axion-IA.com. Les e-mails liés à un dossier en cours (convocation, facture, accès) continuent d’arriver."
                   : "Cliquez sur le bouton ci-dessous pour confirmer votre désabonnement. Le traitement est instantané et définitif pour la liste concernée."}
               </p>
-              <form action="/api/unsubscribe" method="POST" className="f">
-                <div className="x-actions">
-                  <button type="submit" className="p27-btn">
-                    {estOpposition ? "Ne plus être sollicité" : "Confirmer le désabonnement"}
-                  </button>
-                  <Link className="l-bt" href="/fr" prefetch={false}>
-                    Annuler
-                  </Link>
-                </div>
-              </form>
               <p className="aide">
                 Vous pouvez toujours nous écrire à{" "}
                 <a className="x-lien" href={`mailto:${MAIL}`}>

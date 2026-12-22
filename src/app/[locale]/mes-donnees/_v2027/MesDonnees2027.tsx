@@ -14,6 +14,7 @@ export function MesDonnees2027() {
   return (
     <PageDonnees2027 cle="mes-donnees">
       <HeroDonnees2027
+        scene="mesDonnees"
         nomPage="Mes données"
         chemin="/mes-donnees"
         chip="RGPD · GDPR"

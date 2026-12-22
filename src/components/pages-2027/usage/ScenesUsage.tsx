@@ -1,5 +1,5 @@
 /**
- * Scènes des pages d'usage v2027 (portail stagiaire, espace ressources, données personnelles, maintenance) :
+ * Scènes des pages d'usage v2027 (portail stagiaire, espace ressources, données personnelles) :
  * une illustration PROPRE À CHAQUE PAGE, dessinée en SVG dans le HTML (aucun fichier d'image, aucun JavaScript,
  * aucune requête). Objets de travail seulement (badge, feuille d'émargement, devis, classeur, tableau de suivi) :
  * ni maison, ni salon, ni jardin. Couleurs : jetons de la charte, jamais un code écrit en dur.
@@ -755,54 +755,6 @@ const SCENES = {
         fill={C.mocha}
       />
       <rect x="170" y="256" width="60" height="10" rx="5" fill={C.safran} />
-    </>
-  ),
-
-  /* Maintenance : l'atelier. Un rouage, une clé, la barre d'avancement. */
-  maintenance: (
-    <>
-      <Fond forme="galet" angle={-6} soleil={[322, 80]} />
-      <g transform="translate(168 150)">
-        {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
-          <rect
-            key={a}
-            x="-14"
-            y="-88"
-            width="28"
-            height="36"
-            rx="7"
-            fill={C.mocha}
-            transform={`rotate(${a})`}
-          />
-        ))}
-        <circle r="66" fill={C.mocha} />
-        <circle r="28" fill={C.peche} />
-      </g>
-      <g transform="rotate(38 270 190)">
-        <rect x="258" y="120" width="24" height="150" rx="10" fill={C.brique} {...TRAIT} />
-        <path d="M244 90a30 30 0 1 0 52 0v26h-52z" fill={C.brique} {...TRAIT} />
-      </g>
-      <rect x="84" y="258" width="232" height="30" rx="15" fill={C.papier} {...TRAIT} />
-      <rect x="92" y="266" width="140" height="14" rx="7" fill={C.safran} />
-    </>
-  ),
-
-  /* Confirmation de la lettre : la lettre glissée dans la bannette de l'entreprise, cochée. */
-  lettre: (
-    <>
-      <Fond angle={-4} soleil={[82, 82]} />
-      <g transform="rotate(4 200 120)">
-        <rect x="124" y="40" width="152" height="170" rx="12" fill={C.papier} {...TRAIT} />
-        <rect x="142" y="58" width="50" height="14" rx="7" fill={C.brique} />
-        <Lignes x={142} y={90} largeurs={[116, 100, 108, 76]} pas={17} />
-      </g>
-      <path
-        d="M74 176l126 84 126-84v96a14 14 0 0 1-14 14H88a14 14 0 0 1-14-14z"
-        fill={C.papier}
-        {...TRAIT}
-      />
-      <path d="M74 286l92-70M326 286l-92-70" fill="none" {...TRAIT} />
-      <Coche cx={312} cy={166} r={30} />
     </>
   ),
 } satisfies Record<string, ReactNode>;
