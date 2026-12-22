@@ -98,6 +98,9 @@ export function construireHubEquipe(
   logoPhoto: boolean = false,
   roles: ReadonlyMap<string, RoleOuvert> = new Map(),
   provisoires: ReadonlyArray<FicheProvisoirePublique> = [],
+  // Interrupteur « Pages génériques dans Google » : il ne commande que l'ItemList, jamais la liste visible.
+  // Éteint par défaut (comme en cas de panne de lecture).
+  generiquesIndexables: boolean = false,
 ): HubEquipe {
   const statiques = fichesStatiques();
   const deLaBase: Array<{ fiche: FichePublique; indexable: boolean }> = [];
@@ -117,7 +120,7 @@ export function construireHubEquipe(
     const base = fichePublique(ficheDepuisProvisoire(p).fiche);
     if (!base || base.slug !== p.slug || vus.has(base.slug)) continue;
     vus.add(base.slug);
-    deLaBase.push({ fiche: base, indexable: true });
+    deLaBase.push({ fiche: base, indexable: generiquesIndexables });
   }
   const toutes = [...statiques, ...deLaBase.map((d) => d.fiche)];
   const sections = categoriesOrdonnees()

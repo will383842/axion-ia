@@ -61,9 +61,12 @@ describe("pages génériques d'un département", () => {
     expect(await lireGeneriquesDuDepartement("38")).toEqual([]);
     indexables.mockResolvedValue(true);
     expect(await lireGeneriquesDuDepartement("38")).toEqual([{ slug: "alix-38", prenom: "Alix" }]);
-    // La liste Équipe (et la carte) ne lisent pas l'interrupteur.
+    // La LISTE visible de la page Équipe (et la carte) ne dépend pas de l'interrupteur : la page le lit
+    // seulement pour l'ItemList JSON-LD (dernier argument de `construireHubEquipe`).
     const equipe = readFileSync(join(process.cwd(), "src/app/[locale]/equipe/page.tsx"), "utf8");
-    expect(equipe).not.toContain("generiquesIndexables");
+    expect(equipe).toContain("generiquesIndexables");
+    expect(equipe).toMatch(/construireHubEquipe\([^)]*genIndexables[^)]*\)/);
+    expect(equipe).toContain("listFichesProvisoires().catch(() => [])");
     expect(equipe).not.toContain("pagesGeneriquesIndexees");
   });
   it("même personne, même réponse : plan du site, liste Équipe et département lisent la même source", () => {
