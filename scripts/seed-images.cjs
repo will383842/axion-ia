@@ -1676,7 +1676,7 @@ function geometrie(width, height) {
 // Champ `licence` d'une entrée de `fiches.json` (à côté de `module`), écrit tel quel dans les
 // colonnes de texte `licenseType` et `licenseUrl` : aucune migration. Absent : CC BY 4.0, sauf
 // un logo (module « logo »), réservé avec usage de presse et de citation autorisé. Une valeur
-// inconnue, ou un logo sous licence libre, est refusée. Le site lit les mêmes valeurs dans
+// inconnue, ou une autre licence pour un logo, est refusée. Le site lit les mêmes valeurs dans
 // `src/server/image-bank/droits-reserves.ts`. Mode d'emploi : docs/image-bank/LICENCES.md.
 // Garde : `tests/unit/seo/seed-images-licence.spec.ts`.
 const LICENCES = {
@@ -1685,6 +1685,9 @@ const LICENCES = {
   "all-rights-reserved-press": null,
 };
 
+/** Seule licence d'un logo : le site l'affiche ainsi quoi que dise la base. */
+const LICENCE_LOGO = "all-rights-reserved-press";
+
 /** Défaut du champ `licence`, ou `null` s'il est correct. */
 function defautDeLicence(entree) {
   const { licence } = entree;
@@ -1692,8 +1695,8 @@ function defautDeLicence(entree) {
   if (typeof licence !== "string" || !Object.hasOwn(LICENCES, licence)) {
     return `« licence » inconnue : ${JSON.stringify(licence)} (${Object.keys(LICENCES).join(" | ")})`;
   }
-  if (entree.module === "logo" && LICENCES[licence]) {
-    return `un logo ne peut pas être sous licence libre (« ${licence} »)`;
+  if (entree.module === "logo" && licence !== LICENCE_LOGO) {
+    return `un logo est toujours « ${LICENCE_LOGO} », jamais « ${licence} »`;
   }
   return null;
 }
@@ -1702,8 +1705,7 @@ function defautDeLicence(entree) {
 function licenceDe(entree) {
   const defaut = defautDeLicence(entree);
   if (defaut) throw new Error(defaut);
-  const licenseType =
-    entree.licence ?? (entree.module === "logo" ? "all-rights-reserved-press" : "cc-by-4.0");
+  const licenseType = entree.licence ?? (entree.module === "logo" ? LICENCE_LOGO : "cc-by-4.0");
   return { licenseType, licenseUrl: LICENCES[licenseType] };
 }
 
@@ -1746,10 +1748,7 @@ function depuisAncienne(entree) {
     image: {
       keywordsPrimary: entree.keywordsPrimary || null,
       copyrightHolder: "Axion-IA",
-      // Anciens logos : le site les dit déjà « tous droits réservés », sans usage autorisé.
-      ...licenceDe(
-        entree.module === "logo" ? { ...entree, licence: "all-rights-reserved" } : entree,
-      ),
+      ...licenceDe(entree),
       sourceType: entree.sourceType || (entree.module === "logo" ? "original" : "imported"),
       isAiGenerated: entree.isAiGenerated === true, // images importées par Will, pas générées
       targetCity: entree.targetCity || null,

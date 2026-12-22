@@ -255,8 +255,8 @@ describe("rendu serveur : fiche", () => {
         hauteur={100}
         logo
         reservee={false}
-        credit="Logo Axion IA : tous droits réservés."
-        attribution="Logo Axion IA : tous droits réservés."
+        credit="Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé."
+        attribution="Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé."
         licence="Tous droits réservés"
         telechargerJpeg="/j"
         telechargerWebp="/w"

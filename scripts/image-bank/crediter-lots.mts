@@ -1,16 +1,18 @@
 /**
  * Écrit le titulaire, le crédit et l'adresse de licence (champs IPTC en XMP) dans les fichiers des
- * lots de `docs/image-bank/<lot>/fiches.json` qui n'en ont pas, puis tient les empreintes à jour.
+ * lots de `docs/image-bank/<lot>/fiches.json`, puis tient les empreintes à jour.
  *
  *   npx tsx scripts/image-bank/crediter-lots.mts                          # essai : rien n'est écrit
  *   npx tsx scripts/image-bank/crediter-lots.mts --appliquer --annee=2026
  *
  * - Fichiers : `public/images/<slug>.webp`, `<slug>-thumb.webp` et `<slug>.avif`.
- * - Rejouable : un fichier qui porte déjà un XMP n'est jamais réécrit. Un 2e passage n'écrit rien.
+ * - Rejouable : un fichier dont le XMP est déjà juste n'est pas réécrit. Un 2e passage n'écrit rien.
+ * - Un ancien crédit est corrigé dans un WebP, en gardant son année. Dans un AVIF, il est signalé en
+ *   échec : `xmp-avif.ts` ne sait qu'ajouter.
  * - Pixels : seul le conteneur change, rien n'est ré-encodé. Chaque fichier est décodé avant et
  *   après ; au moindre écart de pixels ou de dimensions, il n'est pas remplacé.
  * - Licence : celle de la fiche (`licenceDe` de `seed-images.cjs`, la même qu'en base).
- * - `--annee` : année de publication, celle du `copyrightNotice` du JSON-LD.
+ * - `--annee` : pour un fichier sans crédit, année de publication, celle du `copyrightNotice` du JSON-LD.
  * - Empreintes : `docs/image-bank/empreintes-fichiers-lots.json` (SHA-256, la valeur que le semis
  *   écrit dans `fileHash`). Aucune écriture en base : pour les images déjà semées, passer ensuite
  *   `corriger-dimensions.cjs`.
@@ -60,7 +62,7 @@ if (inconnus.length > 0 || (appliquer && !annee)) {
   process.exit(2);
 }
 
-function xmpDe(fiche: Fiche): string {
+function xmpDe(fiche: Fiche, annee: number): string {
   const { licenseType, licenseUrl } = licenceDe(fiche);
   const reservee = estSousDroitsReserves({ licenseType });
   const slug = cibleSlugGalerie(fiche.slug) ?? fiche.slug;
@@ -87,7 +89,7 @@ async function decoder(fichier: Buffer): Promise<string> {
   return `${info.width}x${info.height}:${createHash("sha256").update(data).digest("hex")}`;
 }
 
-const bilan = { sans: 0, ecrits: 0, dejaCredites: 0, absents: 0, erreurs: 0 };
+const bilan = { aEcrire: 0, ecrits: 0, dejaCredites: 0, absents: 0, erreurs: 0 };
 const empreintes: Record<string, string> = {};
 
 async function traiter(fiche: Fiche, suffixe: string): Promise<void> {
@@ -100,12 +102,15 @@ async function traiter(fiche: Fiche, suffixe: string): Promise<void> {
   let fichier: Buffer = readFileSync(chemin);
   try {
     const avif = suffixe === ".avif";
-    if ((avif ? lireXmpAvif : lireXmpWebp)(fichier)) {
+    const present = (avif ? lireXmpAvif : lireXmpWebp)(fichier);
+    const anneePresente = Number(/© (20\d\d) /.exec(present ?? "")?.[1]);
+    const xmp = xmpDe(fiche, anneePresente || annee);
+    if (present === xmp) {
       bilan.dejaCredites++;
     } else {
-      bilan.sans++;
+      bilan.aEcrire++;
       if (appliquer) {
-        const sortie = (avif ? ajouterXmpAvif : ajouterXmpWebp)(fichier, xmpDe(fiche));
+        const sortie = (avif ? ajouterXmpAvif : ajouterXmpWebp)(fichier, xmp);
         const [avant, apres] = await Promise.all([decoder(fichier), decoder(sortie)]);
         if (avant !== apres) throw new Error("pixels ou dimensions différents : non remplacé");
         writeFileSync(`${chemin}.tmp`, sortie);
@@ -136,7 +141,7 @@ if (appliquer) {
   writeFileSync(EMPREINTES, `${JSON.stringify(triees, null, 2)}\n`);
 }
 console.log(
-  `${appliquer ? "APPLIQUÉ" : "ESSAI (rien n'est écrit)"} : ${bilan.sans} sans crédit, ` +
+  `${appliquer ? "APPLIQUÉ" : "ESSAI (rien n'est écrit)"} : ${bilan.aEcrire} à créditer, ` +
     `${bilan.ecrits} écrits, ${bilan.dejaCredites} déjà crédités, ${bilan.absents} absents, ` +
     `${bilan.erreurs} échecs.`,
 );

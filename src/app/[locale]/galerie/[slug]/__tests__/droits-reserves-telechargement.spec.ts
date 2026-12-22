@@ -37,11 +37,11 @@ import { xmpBanque } from "@/server/image-bank/xmp-banque";
 
 const SLUG = "williams-jullin-portrait";
 
-function image(licenseType: string) {
+function image(licenseType: string, module = "presse") {
   return {
     id: "img-1",
     filePath: "images/portrait.webp",
-    module: "presse",
+    module,
     licenseType,
     copyrightHolder: "Axion IA SAS",
     watermarkEnabled: false,
@@ -99,7 +99,49 @@ describe("JPG d'une image à droits réservés", () => {
     bd.image = image("CC BY 4.0");
     const xmp = await jpg();
     expect(xmp).toContain("Axion IA SAS");
+    expect(xmp).toContain("<photoshop:Credit>Axion-IA.com</photoshop:Credit>");
+    expect(xmp).toContain("<plus:CopyrightOwnerName>Axion IA SAS</plus:CopyrightOwnerName>");
+    expect(xmp).toContain("Licence CC BY 4.0");
     expect(xmp).toMatch(/creativecommons\.org\/licenses\/by/);
     expect(xmp).not.toContain("Tous droits réservés");
+  });
+});
+
+describe("téléchargement d'un logo noté CC BY en base : jamais de licence libre", () => {
+  const source = () =>
+    pixels()
+      .withXmp(
+        xmpBanque({
+          creditText: "Axion-IA.com",
+          copyrightNotice: "© 2026 Axion IA SAS — Licence CC BY 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+          ficheUrl: "https://axion-ia.com/fr/galerie/x",
+        }),
+      )
+      .webp({ lossless: true })
+      .toBuffer();
+
+  it.each([
+    ["JPG, fichier sans crédit", "?format=jpeg", false],
+    ["JPG, fichier qui annonce CC BY", "?format=jpeg", true],
+    ["WebP, fichier sans crédit", "?watermark=false", false],
+    ["WebP, fichier qui annonce CC BY", "?watermark=false", true],
+  ])("%s", async (_n, requete, avecCcBy) => {
+    bd.image = image("cc-by-4.0", "logo");
+    if (avecCcBy) bd.fichier = await source();
+    const res = await GET(
+      new Request(`https://axion-ia.com/fr/galerie/${SLUG}/telecharger${requete}`) as never,
+      { params: Promise.resolve({ locale: "fr" as const, slug: SLUG }) },
+    );
+    const sortie = Buffer.from(await res.arrayBuffer());
+    expect(sortie.toString("latin1")).not.toMatch(/creativecommons|CC BY|WebStatement/);
+    const xmp = (await sharp(sortie).metadata()).xmp?.toString("utf8");
+    expect(xmp).toContain("Tous droits réservés, usage de presse et de citation autorisé");
+    expect(xmp).toContain("<photoshop:Credit>Axion-IA.com</photoshop:Credit>");
+    expect(xmp).toContain("<plus:CopyrightOwnerName>Axion IA SAS</plus:CopyrightOwnerName>");
+    if (res.headers.get("Content-Type") === "image/webp") {
+      const brut = (b: Buffer) => sharp(b).raw().toBuffer();
+      expect((await brut(sortie)).equals(await brut(bd.fichier as Buffer))).toBe(true);
+    }
   });
 });

@@ -7,7 +7,6 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
-  estSousDroitsReserves,
   LICENCE_DROITS_RESERVES_PRESSE,
   LICENCE_TOUS_DROITS_RESERVES,
 } from "@/server/image-bank/droits-reserves";
@@ -70,6 +69,7 @@ describe("licence écrite par le semis", () => {
     ["valeur nulle", { ...modele, licence: null }, /inconnue/],
     ["clé héritée d'Object", { ...modele, licence: "toString" }, /inconnue/],
     ["logo sous CC BY", { ...logo, licence: "cc-by-4.0" }, /logo/],
+    ["logo sans usage de presse", { ...logo, licence: "all-rights-reserved" }, /logo/],
   ])("refus sans création : %s", async (_n, entree, motif) => {
     const { bilan, creee } = await semer(entree);
     expect(creee).toBeUndefined();
@@ -92,7 +92,18 @@ describe("licence écrite par le semis", () => {
     await seed.semerAnciennes(db, muet);
     const logos = db.creees.filter((i) => i.module === "logo");
     expect(logos.length).toBeGreaterThan(0);
-    expect(logos.filter((i) => !estSousDroitsReserves(i) || i.licenseUrl !== null)).toEqual([]);
+    // Anciens logos comme les nouveaux : même licence. Les autres anciennes images n'ont pas bougé.
+    expect(
+      logos.filter(
+        (i) => i.licenseType !== LICENCE_DROITS_RESERVES_PRESSE || i.licenseUrl !== null,
+      ),
+    ).toEqual([]);
+    const autres = db.creees.filter((i) => i.module !== "logo");
+    expect(
+      autres.filter(
+        (i) => i.licenseType !== DEFAULT_LICENSE_TYPE || i.licenseUrl !== DEFAULT_LICENSE_URL,
+      ),
+    ).toEqual([]);
   });
 
   it("les licences du semis sont celles que le site connaît", () => {

@@ -7,7 +7,7 @@
  * sont © AXION IA SAS, tous droits réservés : jamais CC BY.
  */
 
-import { MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
+import { imageEstUnLogo } from "@/content/galerie/classement";
 
 /** Valeur de `ImageAsset.licenseType` pour une image sous tous droits réservés. */
 export const LICENCE_TOUS_DROITS_RESERVES = "all-rights-reserved";
@@ -33,6 +33,24 @@ export function estSousDroitsReserves(image: { licenseType?: string | null }): b
     image.licenseType === LICENCE_TOUS_DROITS_RESERVES ||
     image.licenseType === LICENCE_DROITS_RESERVES_PRESSE
   );
+}
+
+/**
+ * Licence qui fait foi à l'affichage. Un logo d'Axion IA est TOUJOURS « tous droits réservés, usage
+ * de presse et de citation autorisé », même si sa ligne en base dit encore `cc-by-4.0` : règle
+ * d'affichage, sans écriture en base. Toute autre image garde la valeur de sa colonne.
+ */
+export function licenceAffichee(image: {
+  slug?: string | null;
+  module?: string | null;
+  licenseType?: string | null;
+}): string | null {
+  return imageEstUnLogo(image) ? LICENCE_DROITS_RESERVES_PRESSE : (image.licenseType ?? null);
+}
+
+/** Le badge « CC BY » n'est permis que là : jamais sur un logo ni sur une image réservée. */
+export function estSousLicenceLibre(image: Parameters<typeof licenceAffichee>[0]): boolean {
+  return !estSousDroitsReserves({ licenseType: licenceAffichee(image) });
 }
 
 /**
@@ -69,13 +87,6 @@ export function mentionDroitsReserves(
   licenseType?: string | null,
 ) {
   return `© ${annee} ${titulaire} — ${libelleDroitsReserves(licenseType, langue)}.`;
-}
-
-/** Phrase de droits d'un logo : celle du site, complétée si l'usage de presse est autorisé. */
-export function mentionLogo(licenseType: string | null | undefined): string {
-  return licenseType === LICENCE_DROITS_RESERVES_PRESSE
-    ? "Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé."
-    : MENTION_LOGO_DROITS_RESERVES;
 }
 
 /** Ce qu'on peut faire d'une image réservée (hors logo), avant la mention à recopier. */

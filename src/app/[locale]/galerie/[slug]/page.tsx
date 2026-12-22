@@ -14,13 +14,13 @@ import { lireAvecFiletSlug } from "@/lib/galerie/filet-slug-g9-3";
 import { ficheSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { sansGrenobleHorsSaFiche } from "@/lib/galerie/sans-grenoble";
 import { FOUNDER } from "@/lib/brand";
-import { imageEstUnLogo } from "@/content/galerie/classement";
+import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
 import {
   consigneDroitsReserves,
   estSousDroitsReserves,
   libelleDroitsReserves,
+  licenceAffichee,
   mentionDroitsReserves,
-  mentionLogo,
 } from "@/server/image-bank/droits-reserves";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
@@ -33,6 +33,7 @@ import {
 import {
   imageShowsFounder,
   resolveCreditHolder,
+  resolveCreditLine,
 } from "@/server/image-bank/services/image-seo.service";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
@@ -367,27 +368,40 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     ? (image.keywordsSecondary.filter((k) => typeof k === "string" && k.length > 0) as string[])
     : [];
   const creditHolder = resolveCreditHolder(image.copyrightHolder);
+  const ligneCredit = resolveCreditLine(image.copyrightHolder);
   const copyrightYear = (image.publishedAt ?? image.updatedAt ?? image.createdAt).getFullYear();
-  // Logo d'Axion IA : tous droits réservés, ni licence ni crédit à reprendre.
+  // Logo d'Axion IA : toujours réservé, usage de presse autorisé, quoi que dise la base.
   const logo = imageEstUnLogo({ slug: tr.slug, module: image.module });
-  const reservee = estSousDroitsReserves(image);
+  const licence = licenceAffichee({
+    slug: tr.slug,
+    module: image.module,
+    licenseType: image.licenseType,
+  });
+  const reservee = estSousDroitsReserves({ licenseType: licence });
   const langueDroits = isFr ? "fr" : "en";
   // Phrase de droits, unique : page, FAQ visible et JSON-LD la reprennent. `null` = licence libre.
   const mentionDroits = logo
-    ? mentionLogo(image.licenseType)
+    ? MENTION_LOGO_DROITS_RESERVES
     : reservee
-      ? mentionDroitsReserves(creditHolder, copyrightYear, langueDroits, image.licenseType)
+      ? mentionDroitsReserves(creditHolder, copyrightYear, langueDroits, licence)
       : null;
   const attribution =
     mentionDroits ??
-    `© ${copyrightYear} ${creditHolder} — « ${pageTitle} ». Licence CC BY 4.0. Source : ${pageUrl}`;
+    `${ligneCredit} — « ${pageTitle} ». © ${copyrightYear} ${creditHolder}. Licence CC BY 4.0. Source : ${pageUrl}`;
+  // Crédit court sous l'image : la ligne de crédit (`creditText` du JSON-LD), puis les droits.
+  const creditCourt = logo
+    ? MENTION_LOGO_DROITS_RESERVES
+    : `${isFr ? "Crédit :" : "Credit:"} ${ligneCredit} · ${
+        mentionDroits ??
+        `© ${copyrightYear} ${creditHolder} · ${isFr ? "Licence CC BY 4.0" : "CC BY 4.0 license"}`
+      }`;
 
   // G2 (D1) — FAQ courte (licence, citation). La liste est
   // l'unique source : le visible et le nœud `FAQPage` reprennent les mêmes
   // chaînes, mot pour mot.
   const licenseLabel = reservee
-    ? libelleDroitsReserves(image.licenseType, langueDroits)
-    : (image.licenseType ?? "CC BY 4.0");
+    ? libelleDroitsReserves(licence, langueDroits)
+    : (licence ?? "CC BY 4.0");
   const faqItems = buildImageFaqItems({
     attribution,
     licenseLabel,
@@ -452,14 +466,10 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         hauteur={heroHeight}
         logo={logo}
         reservee={reservee}
-        credit={mentionDroits ?? `© ${copyrightYear} ${creditHolder} · Licence CC BY 4.0`}
+        credit={creditCourt}
         attribution={attribution}
-        licence={
-          logo || reservee
-            ? libelleDroitsReserves(image.licenseType, "fr")
-            : `${licenseLabel}, avec crédit`
-        }
-        consigneDroits={consigneDroitsReserves(image.licenseType, "fr")}
+        licence={reservee ? libelleDroitsReserves(licence, "fr") : `${licenseLabel}, avec crédit`}
+        consigneDroits={consigneDroitsReserves(licence, "fr")}
         licenceHref={logo || reservee ? undefined : "https://creativecommons.org/licenses/by/4.0/"}
         telechargerJpeg={dlJpeg}
         telechargerWebp={dlWebp}
@@ -645,12 +655,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                 </span>
               )}
               {/* Crédit : même valeur que le JSON-LD (copyrightHolder / creditText). */}
-              <span className="text-fg-soft">
-                {mentionDroits ??
-                  (isFr
-                    ? `© ${copyrightYear} ${creditHolder} · Licence CC BY 4.0`
-                    : `© ${copyrightYear} ${creditHolder} · CC BY 4.0 license`)}
-              </span>
+              <span className="text-fg-soft">{creditCourt}</span>
             </figcaption>
             {/* Texte lu DANS l'image (OCR), bloc visible rendu serveur : chiffres et
                 listes citables sans JavaScript. Absent si le champ est vide. */}
@@ -840,7 +845,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                 <p>{mentionDroits}</p>
               ) : reservee ? (
                 <>
-                  <p className="mb-3">{consigneDroitsReserves(image.licenseType, langueDroits)}</p>
+                  <p className="mb-3">{consigneDroitsReserves(licence, langueDroits)}</p>
                   <code className="bg-sand border-fg-muted block rounded-lg border border-dashed p-3 font-mono text-base leading-relaxed [overflow-wrap:anywhere] select-all">
                     {attribution}
                   </code>
