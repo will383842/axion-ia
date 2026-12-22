@@ -100,6 +100,18 @@ describe("interrupteur des pages", () => {
       "guide-ia",
       "avis",
       "avis-charte",
+      "audit-niveau",
+      "audit-demande",
+      "mise-en-place-brique",
+      "formations-metiers",
+      "interventions-demande",
+      "simulateur",
+      "landing-apporteurs",
+      "avis-fiche",
+      "avis-facette",
+      "avis-deposer",
+      "avis-donner",
+      "avis-collaborateur",
     ];
     // Les clés « ancienne » ne sont pas figées ici : elles se dérivent de pages.ts (toute clé hors liste).
     const cles = Object.keys(REFONTE.pages);
@@ -132,11 +144,11 @@ describe("choix.ts (sans mock de @/auth)", () => {
       vi.resetModules();
       vi.doMock("@/lib/refonte/apercu", () => ({ lireApercu: async () => apercu }));
       const { pageNouvelle: pn } = await import("@/lib/refonte/choix");
-      expect(await pn("audit-niveau", "fr")).toBe(apercu);
+      expect(await pn("presse-communique", "fr")).toBe(apercu);
       expect(await pn("tarifs", "fr")).toBe(true);
     }
     vi.doUnmock("@/lib/refonte/apercu");
-    const m = avecApercu("audit-niveau", { title: "x" });
+    const m = avecApercu("presse-communique", { title: "x" });
     expect(m.robots).toEqual({ index: false, follow: false });
     expect(m.title).toBe("x");
     // page allumée : métadonnées telles quelles, aucun noindex
