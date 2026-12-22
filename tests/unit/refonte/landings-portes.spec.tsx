@@ -189,7 +189,12 @@ describe("technique", () => {
       const src = lire(f);
       expect(src, f).not.toMatch(/["']use client["']/);
     }
-    for (const feuille of ["landings-portes", "landing-indeed", "landing-leboncoin"]) {
+    for (const feuille of [
+      "landings-portes",
+      "landing-indeed",
+      "landing-leboncoin",
+      "landing-tour",
+    ]) {
       const css = lire(`public/refonte/pages/${feuille}.css`);
       expect(css, feuille).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
     }
@@ -215,6 +220,14 @@ describe("technique", () => {
     const html = renderToStaticMarkup(CorpsTour2027({}));
     expect(html).toContain("depuis=tdf-heros");
     expect(html).toContain("depuis=tdf-final");
-    expect(html.match(/data-tdf-cta/g)).toHaveLength(2);
+    expect(html).toContain("depuis=tdf-collant");
+    expect(html.match(/data-tdf-cta/g)).toHaveLength(3);
+    // La carte est celle du site, réutilisée : le dossier `carte-france` n'est pas recopié dans la page.
+    expect(lire("src/app/tour-france-ia/_v2027/visuels.tsx")).toContain(
+      'from "@/components/carte-france/CarteFranceUnique"',
+    );
+    expect(html).toContain('"@type":"FAQPage"');
+    expect(html).toContain('"@type":"BreadcrumbList"');
+    expect(html).not.toContain('"@type":"HowTo"');
   });
 });

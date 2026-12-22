@@ -8,29 +8,35 @@ import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 
 export const CLE_PAGE = "landing-tour" as const;
 export const CHEMIN = "/tour-france-ia";
-export const DATE_MAJ_ISO = "2026-12-19";
-export const DATE_MAJ_LISIBLE = "19 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-22";
+export const DATE_MAJ_LISIBLE = "22 décembre 2026";
 
 export const TITRE_META = "Tour France IA : une journée dans votre ville · Axion-IA.com";
 export const DESCRIPTION_META =
   "Une journée chez vous : un audit de votre activité, puis la formation de votre équipe à l’IA. Cinq entreprises par ville, après une visio.";
 
 export const SURTITRE = "Tour France IA";
-export const H1: TexteAccent = {
-  avant: "Tour France IA : une journée chez vous pour savoir ",
-  accent: "par où commencer",
-  apres: " avec l’IA",
-};
+/** Le nom du Tour reste en tête du H1 (lu par les moteurs et les lecteurs d'écran) ; à l'écran, c'est la pastille. */
+export const H1_PREFIXE = "Tour France IA : ";
+/** Ordre du 22/12 : le gain (la marge), puis la tâche (une journée chez vous) ; l'IA vient dans la phrase d'appui. */
+export const H1 = {
+  avant: "Une journée chez vous pour repérer où gagner de la ",
+  accent: "marge",
+} as const;
 export const HERO = {
-  court: "Audit, puis formation de votre équipe, chez vous.",
-  long: "Repérez où votre entreprise gagne du temps et de la marge : audit, puis formation de votre équipe, chez vous.",
+  court: "Un audit, puis votre équipe formée à l’IA.",
+  long: "Un audit de votre activité, puis votre équipe formée à l’IA, dans vos locaux.",
   enBref:
     "Le Tour France IA s’arrête dans votre ville : une journée chez vous, un audit de votre activité puis la formation de votre équipe à l’IA, animée par un spécialiste de l’équipe Axion-IA.com. Dans chaque ville, le Tour s’arrête chez cinq entreprises, après une visio.",
   micro: "Un échange en visio, sans engagement",
+  altCarte:
+    "Carte de France : le trajet du Tour France IA, d’une ville à l’autre, et l’étape « votre ville »",
+  billet: { etape: "Étape", ville: "Votre ville", places: "5 entreprises" },
 };
 export const LIBELLE_BOUTON = "Envoyer ma demande";
 
 export const TITRE_ETAPES: TexteAccent = { avant: "Les trois ", accent: "temps" };
+export const REPERES_ETAPES = ["Avant", "Le matin", "L’après-midi"] as const;
 export const ETAPES = [
   {
     titre: "Une visio",
@@ -53,6 +59,13 @@ export const TITRE_CONDITIONS: TexteAccent = { avant: "Les ", accent: "condition
 export const CONDITIONS =
   "Pour les 5 entreprises retenues par ville, après une visio, en échange d’un podcast chez vous. Votre ville s’ouvre dès 5 demandes.";
 export const LIEN_CONDITIONS = "Conditions générales";
+/** Les conditions, une idée par carte (mêmes faits que `CONDITIONS`, phrase gardée entière sous les cartes). */
+export const CONDITIONS_CARTES = [
+  { id: "places", gros: "5", titre: "entreprises par ville" },
+  { id: "visio", gros: "1", titre: "visio avant d’être retenu" },
+  { id: "podcast", gros: "1", titre: "podcast tourné chez vous, en échange" },
+] as const;
+export const TITRE_EN_BREF = "En bref";
 
 export const TITRE_FAQ: TexteAccent = { avant: "Vos ", accent: "questions" };
 export const FAQ = [
