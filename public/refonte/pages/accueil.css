@@ -602,3 +602,5 @@
 .p27 .fr-grid:not(.sans-carte) .lien-fl{margin-top:var(--s-3);font-size:0.9375rem}}
 /* Mobile : version allégée, sans les pastilles de régions de la carte (la liste repliée « Les régions » reste). */
 @media(max-width:999px){.p27 .fr-grid:not(.sans-carte) .carte-w ul[aria-label="Régions"]{display:none}}
+/* Finition (22/12). Pastille du héros : à l'ordinateur, la seconde phrase reste d'un bloc (plus de « Audit » seul en fin de ligne). */
+@media(min-width:768px){.p27 .hero .pill-j .pill-l{display:inline-block}}

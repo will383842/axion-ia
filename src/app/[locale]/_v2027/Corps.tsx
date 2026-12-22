@@ -70,7 +70,8 @@ export async function CorpsAccueil2027() {
         <div className="in hero-g">
           <div className="hero-tx">
             <p className="chip">
-              Entreprises <i>·</i> associations <i>·</i> collectivités <i>·</i> administrations
+              Entreprises&nbsp;<i>·</i> associations&nbsp;<i>·</i> collectivités&nbsp;<i>·</i>{" "}
+              administrations
             </p>
             <h1 className="h1" id="hero-heading">
               <span>
@@ -96,8 +97,8 @@ export async function CorpsAccueil2027() {
             </h1>
             <Link className="pill-j" href="/fr/journee-ia" prefetch={false}>
               <span>
-                <b>Pour commencer{"\u202f"}:</b> la&nbsp;Journée&nbsp;IA. Audit le matin, formation
-                l’après-midi.
+                <b>Pour commencer{"\u202f"}:</b> la&nbsp;Journée&nbsp;IA.{" "}
+                <span className="pill-l">Audit le matin, formation l’après-midi.</span>
               </span>
               <svg aria-hidden="true" focusable="false">
                 <use href="#i-arrow" />
