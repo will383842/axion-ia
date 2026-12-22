@@ -293,7 +293,7 @@ jobs:
           if git branch -r --contains HEAD 2>/dev/null | grep -q .; then echo "Rien à sauver : tout est déjà poussé."; exit 0; fi
           if [ "$(git rev-parse HEAD)" = "$base" ]; then echo "Rien à sauver."; exit 0; fi
           b="sauvetage/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          if git push -q origin "HEAD:refs/heads/$b"; then echo "::warning::Travail non poussé sauvé sur la branche $b"; else echo "::warning::Sauvetage impossible"; fi
+          if git push -q origin "HEAD:refs/heads/sauvetage/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"; then echo "::warning::Travail non poussé sauvé sur la branche $b"; else echo "::warning::Sauvetage impossible"; fi
 
       - name: Bilan (nombres seulement, aucun secret)
         if: always()
