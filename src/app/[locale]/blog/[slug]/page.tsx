@@ -103,6 +103,7 @@ import { FOUNDER, founderUrl } from "@/lib/brand";
 import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
 import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
 import { AUTEUR_ARTICLE, auteurArticleJsonLd, slugAuteurArticle } from "@/lib/blog/auteur-article";
+import { avecEditeurEtAuteur } from "../editeur-article";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
 import { dateLisible } from "@/lib/date-lisible";
 
@@ -491,7 +492,7 @@ export default async function BlogArticle({ params }: Props) {
   // (`@type` correct + author @id résolu par le nœud Person + AI Act riche +
   // image hero). Articles FS legacy (auteur humain réel) → helper générique
   // avec le vrai auteur (NE PAS attribuer à Manon).
-  const articleJsonLd = isDbHtml
+  const noeudArticle = isDbHtml
     ? buildBlogPostingEquipeJsonLd({
         title: view.title,
         // 🔴 GEO-044 (audit GEO/AEO 2026-08-14) — `view.excerpt` est VIDE sur les
@@ -558,6 +559,8 @@ export default async function BlogArticle({ params }: Props) {
           selectors: [".tldr-answer", '[data-aeo="tldr"]', ".faq-answer", '[data-aeo="answer"]'],
         }),
       };
+  // GEO-F — éditeur explicite (même `@id` que l'Organization du site) et auteur Person.
+  const articleJsonLd = avecEditeurEtAuteur(noeudArticle, view.author, loc);
 
   // 02/12/2026 — plus de nœud Person de la persona ni de byline persona : l'auteur est émis en
   // ligne dans le BlogPosting (`auteur`) et la signature visible est celle de Williams Jullin.
