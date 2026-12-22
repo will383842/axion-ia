@@ -36,6 +36,7 @@ import * as formateur from "@/app/[locale]/espace-formateur/connexion/_v2027/con
 import { PorteFormateur2027 } from "@/app/[locale]/espace-formateur/connexion/_v2027/PorteFormateur";
 import * as apporteur from "@/app/apporteur/dossier/retrouver/_v2027/contenu-2027";
 import { PorteApporteur2027 } from "@/app/apporteur/dossier/retrouver/_v2027/PorteApporteur";
+import { SITE_URL } from "@/lib/seo";
 import { REFONTE } from "@/lib/refonte/pages";
 
 const RACINE = resolve(__dirname, "../../..");
@@ -88,7 +89,7 @@ function pages(): Array<[string, string]> {
     ["indeed", renderToStaticMarkup(CorpsAnnonce2027({ source: "indeed" }))],
     ["leboncoin", renderToStaticMarkup(CorpsAnnonce2027({ source: "leboncoin" }))],
     ["tour", renderToStaticMarkup(CorpsTour2027({}))],
-    ["qr", htmlQrInactif()],
+    ["qr", htmlQrInactif("affiche-1")],
     ["porte formateur", renderToStaticMarkup(PorteFormateur2027({ erreur: "session" }))],
     ["porte apporteur", renderToStaticMarkup(PorteApporteur2027({ deconnecte: true }))],
   ];
@@ -162,12 +163,36 @@ describe("textes", () => {
     }
   });
 
-  it("la page QR inactive est un document noindex, sans montant ni script", () => {
-    const html = htmlQrInactif();
+  it("la page QR inactive est un document noindex, sans montant ni script exécutable", () => {
+    const html = htmlQrInactif("affiche-1");
     expect(html.startsWith("<!doctype html>")).toBe(true);
     expect(html).toContain('name="robots" content="noindex, nofollow"');
-    expect(html).not.toContain("<script");
+    expect(html).not.toMatch(/<script(?! type="application\/ld\+json">)/);
     expect(html).toContain("plus actif");
+    expect(html).toContain(`<link rel="canonical" href="${SITE_URL}/qr/affiche-1"/>`);
+    const ld = JSON.parse(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "null",
+    );
+    expect(ld["@graph"][0]).toMatchObject({
+      "@type": "WebPage",
+      url: `${SITE_URL}/qr/affiche-1`,
+    });
+  });
+
+  it("page QR : l'adresse demandée ne peut rien injecter dans le document", () => {
+    const html = htmlQrInactif(`"></script><img src=x onerror=alert(1)>`);
+    expect(html).not.toContain("<img");
+    expect(html.match(/<\/script>/g)).toHaveLength(1);
+  });
+
+  it("page QR (sans globals.css) : box-sizing posé, et chaque couleur égale au jeton de globals.css", () => {
+    const css = lire("public/refonte/pages/landing-qr.css");
+    expect(htmlQrInactif("a")).toContain("/refonte/pages/landing-qr.css");
+    expect(css).toContain("box-sizing: border-box");
+    const jetons = [...css.matchAll(/(--color-[\w-]+): (#[0-9a-f]{6});/g)];
+    expect(jetons.length).toBeGreaterThan(5);
+    const globals = lire("src/app/globals.css");
+    for (const [, nom, valeur] of jetons) expect(globals, nom).toContain(`${nom}: ${valeur};`);
   });
 
   it("les portes montrent le formulaire existant et leurs messages d'état", () => {
