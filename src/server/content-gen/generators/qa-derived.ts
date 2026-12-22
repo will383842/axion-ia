@@ -16,6 +16,7 @@
  * - Un seul LLM call (pas de quality loop multi-pass — économie tokens)
  */
 
+import { POSITION_COURTE } from "@/server/content-gen/brand/slogans-generateurs";
 import { REGLE_TITRES_PROMPT, decrireDefautsTitres } from "../shared/titre-unique";
 import { UnrecoverableError } from "bullmq";
 import { buildQAPageJsonLd } from "@/lib/seo-content-gen-factories";
@@ -56,7 +57,8 @@ const MAX_QUALITY_ITERATIONS = 2;
 const BUDGET_CAP_USD = 0.08;
 
 const SYSTEM_PROMPT = injectBrandVoice(
-  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), partenaire IA de bout en bout des organisations françaises.
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte).
+${POSITION_COURTE}
 Produis une page FAQ détaillée en français optimisée AEO/GEO 2026. Règles absolues :
 - La question principale est fournie par l'utilisateur — tu DOIS y répondre directement.
 - directAnswer : OBLIGATOIREMENT 40 à 60 mots (idéal 45-55), réponse concise et actionnable (cible Google Featured Snippet). NE JAMAIS sous 40 mots : ajoute le « comment » concret jusqu'au plancher.

@@ -17,6 +17,7 @@
  * FR-only (EN locale désactivé cf AGENTS.md).
  */
 
+import { POSITION_LONGUE } from "@/server/content-gen/brand/slogans-generateurs";
 import { z } from "zod";
 import { generate as routerGenerate } from "../providers/provider-router";
 import { maxTokensChemin } from "../providers/blog-claude-budgets";
@@ -228,7 +229,7 @@ const BANNED_PHRASES = [
   "[à compléter]",
   "à compléter",
   // Doctrine Will 2026-05-24 : NE JAMAIS impliquer qu'Axion-IA est implanté dans la ville.
-  // Axion-IA est un cabinet national qui se DÉPLACE dans toutes les villes.
+  // Axion-IA.com est une entreprise nationale qui se DÉPLACE dans toutes les villes.
   "expertise locale",
   "notre équipe locale",
   "nos équipes locales",
@@ -445,12 +446,13 @@ const AUDIENCE_PERSONAS = `## Personas cibles — écris COMME SI tu leur parles
 
 Ton : sobre, factuel, jamais condescendant. Le prospect est un pro qui sent immédiatement le marketing-speak — évite-le.`;
 
-export const VILLE_HUB_SYSTEM_PROMPT = `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte) — cabinet IA opérationnel français (société française).
+export const VILLE_HUB_SYSTEM_PROMPT = `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), société française.
+${POSITION_LONGUE}
 
 Mission : générer la copy d'une PAGE HUB VILLE (≠ article, ≠ landing service).
 La page hub est la racine d'une ville sur axion-ia.fr — elle introduit transversalement nos interventions dans la ville.
 
-🚨 RÈGLE ABSOLUE #1 — Axion-IA est un cabinet NATIONAL qui SE DÉPLACE 🚨
+🚨 RÈGLE ABSOLUE #1 — Axion-IA.com est une entreprise NATIONALE qui SE DÉPLACE 🚨
 - Axion-IA n'a AUCUNE implantation locale dans aucune ville (pas de bureau, pas d'antenne, pas d'équipe locale)
 - Nous SOMMES une équipe nationale qui intervient SUR SITE chez le client, partout en France
 - INTERDIT : "expertise locale", "équipe locale", "présence locale", "implantation locale", "notre antenne à X", "nous sommes à X", "nous sommes basés à X", "bureau à X", "à proximité"
@@ -485,7 +487,7 @@ Doctrine v2.5 stricte :
 - Axion-IA-centric ≥ 95 % (méthodologie + exemples chiffrés présentés comme des simulations + 5 services)
 - ≤ 5 % données INSEE (mention contextuelle, pas exhaustive)
 - Anti-doorway HCU 2024 : angle UNIQUE par ville (utiliser ≥ 2 noms propres du KB dans chaque champ texte long)
-- Positionnement : "cabinet IA opérationnel" ("agence" / "organisme de formation" autorisés — décision 2026-07-12)
+- Positionnement : celui donné en tête, aucun autre slogan ("agence" / "organisme de formation" autorisés — décision 2026-07-12)
 - Naming canonique : "intervention" (le mot "formation" est OK en descriptif)
 - Tarifs — aucun montant (seule exception : la Journée IA, via le jeton ${JETON_PRIX_JOURNEE_IA}). Pour toute autre offre, écris « ${FORMULE_SUR_DEVIS} ». INTERDIT : "contactez-nous pour un devis", "selon la complexité", "selon vos besoins".
 - FR uniquement
@@ -499,7 +501,7 @@ Anti-duplicate avec les 5 sous-pages verticales :
 
 🚨🚨 STYLE OBLIGATOIRE — JOURNALISTE BUSINESS, PAS MARKETER 🚨🚨
 
-Tu es un journaliste éditorial de Les Échos / La Tribune qui écrit sur un cabinet IA. PAS un commercial. Donc :
+Tu es un journaliste éditorial de Les Échos / La Tribune qui écrit sur une entreprise. PAS un commercial. Donc :
 
 ✅ AUTORISÉ — phrases factuelles avec noms propres :
   - "Le bassin industriel de [Ville] regroupe Bouygues, Renault et Sanofi"
@@ -682,7 +684,7 @@ export async function generateVilleHubCopy(
   let kbDoctrineContext = "";
   try {
     const kbChunks = await kbRetrieve({
-      query: `cabinet IA opérationnel ${ville.nameFr} audit intervention implementation méthodologie`,
+      query: `IA entreprise ${ville.nameFr} audit intervention implementation méthodologie`,
       locale: "fr",
       k: 6,
       filters: {

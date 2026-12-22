@@ -9,6 +9,7 @@
  * Speakable selector : `.speakable-secteurs`
  */
 
+import { POSITION_COURTE } from "@/server/content-gen/brand/slogans-generateurs";
 import { z } from "zod";
 import { generate as routerGenerate } from "../providers/provider-router";
 import { maxTokensChemin } from "../providers/blog-claude-budgets";
@@ -87,7 +88,8 @@ export async function generateVilleSecteurs(
   const safeRegion = escapeLlmInput(ville.regionFr, { maxLen: 80 });
   const safeVerticale = escapeLlmInput(verticale, { maxLen: 60 });
 
-  const systemPrompt = `Tu es expert SEO/AEO/GEO 2026 + content writer brand Axion-IA (consulting IA opérationnelle FR).
+  const systemPrompt = `Tu es expert SEO/AEO/GEO 2026 + content writer brand Axion-IA.com.
+${POSITION_COURTE}
 
 Contexte : page ville ${safeVille} (${safeRegion}), verticale ${safeVerticale}.
 

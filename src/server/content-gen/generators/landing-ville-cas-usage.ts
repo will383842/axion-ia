@@ -9,6 +9,7 @@
  * Speakable selector global : `.speakable-cas-usage`
  */
 
+import { POSITION_COURTE } from "@/server/content-gen/brand/slogans-generateurs";
 import { z } from "zod";
 import { generate as routerGenerate } from "../providers/provider-router";
 import { maxTokensChemin } from "../providers/blog-claude-budgets";
@@ -95,7 +96,8 @@ export async function generateVilleCasUsage(
   const safeRegion = escapeLlmInput(regionName, { maxLen: 80 });
   const safeVerticale = escapeLlmInput(verticale, { maxLen: 60 });
 
-  const systemPrompt = `Tu es expert SEO/AEO/GEO 2026 + content writer brand Axion-IA (consulting IA opérationnelle FR).
+  const systemPrompt = `Tu es expert SEO/AEO/GEO 2026 + content writer brand Axion-IA.com.
+${POSITION_COURTE}
 
 Contexte : page ville ${safeVille} (${safeRegion}), verticale ${safeVerticale}.
 
@@ -137,7 +139,7 @@ ${factsContext}
     {
       "title": "Titre court du cas d'usage",
       "description": "50-80 mots décrivant le cas concret sans nommer de client.",
-      "benefit": "Avant : [tâche manuelle]. Après : l'IA prépare, vous validez.",
+      "benefit": "Avant : [tâche manuelle]. Après : [ce qui change pour la personne].",
       "speakable_selector": ".speakable-cas-usage"
     }
   ]
