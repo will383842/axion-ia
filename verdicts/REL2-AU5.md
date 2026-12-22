@@ -1,5 +1,4 @@
 À CORRIGER
-
 Relecture finale de la PR #4524, commit `c650ccc9`, contre `origin/main` (`2bf2015f`). Un seul point bloquant.
 
 **Bloquant : une ancienne adresse d'une fiche effacée passe en 404.** `src/server/equipe/retrait/retrait.ts:485-487` (`effacerDefinitivement`) note l'empreinte de `m.slug` seulement, puis supprime la ligne : `previousSlugs` est perdu. Une page déplacée (changement de ville, D4/D10) puis effacée a donc son ancienne adresse en 404 (307 sur `main`), et cette adresse peut être redonnée à une autre personne.
