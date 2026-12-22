@@ -5,6 +5,7 @@
 // « par métier » (9) et « par secteur d'activité » (8). Le séminaire est
 // présenté À PART, la formule mensuelle/bi-mensuelle est conservée. Prix
 // PUBLICS par groupe, dérivés de la matrice pricing.ts (jamais en dur).
+import { ImagesGalerieServiceBloc } from "@/components/galerie/ImagesGalerieService";
 import { partageCarte } from "@/lib/images/cartes";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
@@ -1583,6 +1584,8 @@ export default async function FormationsHub({ params }: Props) {
         }
         tone="dark"
       />
+
+      <ImagesGalerieServiceBloc modules={["interventions"]} />
 
       {/* CTA mobile sticky (Sprint uniformisation 2026-05-24).
           Cohérence funnel 2026-06-03 (Will) — aligné sur /appel comme tout
