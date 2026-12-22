@@ -16,6 +16,14 @@ export function Feuille2027() {
   return <FeuillePage2027 cle={FEUILLE_FAMILLE} />;
 }
 
+/**
+ * Titre ou extrait venu de la base, prêt à l'affichage : espace insécable devant « : ; ? ! » et à l'intérieur des guillemets,
+ * pour qu'un signe ne parte jamais seul en début de ligne. Affichage seulement : le JSON-LD garde le texte d'origine.
+ */
+export function typoFr(t: string): string {
+  return t.replace(/ ([:;?!»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+}
+
 /** « 15 décembre 2026 » (UTC : la même date au build et à la requête). */
 export function dateLongue(d: Date | string): string {
   return new Date(d).toLocaleDateString("fr-FR", {

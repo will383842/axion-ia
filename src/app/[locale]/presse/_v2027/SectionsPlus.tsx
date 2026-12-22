@@ -3,7 +3,7 @@
  * Chaque section lit ses données à la source (étude, retombées, banque d'images, kit en console) et se tait quand il n'y a
  * rien de réel à montrer. Jamais de délai de réponse affiché.
  */
-import { ArrowRight, Download, ExternalLink, FileText, Mail } from "lucide-react";
+import { Download, ExternalLink, FileText, Mail } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -39,10 +39,7 @@ import {
   FORMULAIRE_SALLE,
   mailto,
 } from "./contenu-2027";
-
-function Fleche() {
-  return <ArrowRight className="pr-chev" aria-hidden="true" focusable="false" />;
-}
+import { typo } from "./Morceaux";
 
 // ── Filtres des communiqués ─────────────────────────────────────────────────────────────────────────────────────────
 
@@ -189,7 +186,7 @@ export async function Etude() {
       ) : null}
       <div className="pr-act">
         <Link className="p27-btn" href="/fr/observatoire-ia" prefetch={false}>
-          {tObs("press.seeAll")} <Fleche />
+          {tObs("press.seeAll")}
         </Link>
         {avecDonnees ? (
           <a className="pr-btn2" href={`${SITE_URL}/api/observatoire/export-csv`}>
@@ -219,7 +216,7 @@ export async function Retombees() {
             <p className="pr-cond">
               {c.outlet} · <time dateTime={c.publishedAt}>{fmtDate(c.publishedAt, "fr")}</time>
             </p>
-            <h3 className="pr-sujet">{c.title}</h3>
+            <h3 className="pr-sujet">{typo(c.title)}</h3>
             <a className="pr-dl sec" href={c.url} rel="noopener">
               {COUVERTURE.lire} <ExternalLink aria-hidden="true" focusable="false" />
             </a>
@@ -245,7 +242,7 @@ export async function BanqueImages() {
       <p className="pr-cond">{BANQUE.texte}</p>
       <div className="pr-act">
         <Link className="p27-btn" href="/fr/galerie" prefetch={false}>
-          {BANQUE.bouton} <Fleche />
+          {BANQUE.bouton}
         </Link>
       </div>
     </Section>

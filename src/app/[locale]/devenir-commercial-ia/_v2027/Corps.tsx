@@ -46,6 +46,11 @@ import {
 import { jsonLdLandingApporteurs2027 } from "./jsonld-2027";
 import { ICONES_COMMENCER, IllustrationHero, SCENES_ETAPES } from "./visuels";
 
+/** Libellé du bouton coupé avant son dernier mot (« Axion-IA.com »), pour le garder d'un seul tenant à l'écran. */
+const COUPE_LIBELLE = LIBELLE_BOUTON.lastIndexOf(" ") + 1;
+const LIBELLE_DEBUT = LIBELLE_BOUTON.slice(0, COUPE_LIBELLE);
+const LIBELLE_MARQUE = LIBELLE_BOUTON.slice(COUPE_LIBELLE);
+
 /** Bouton vers la réservation d'un échange apporteur (`?depuis=` = emplacement du clic, forme acceptée par `lireDepuis`). */
 function BoutonDevenir({ depuis, clair = false }: { depuis: string; clair?: boolean }) {
   return (
@@ -56,7 +61,11 @@ function BoutonDevenir({ depuis, clair = false }: { depuis: string; clair?: bool
       href={`${RESERVATION}?depuis=${depuis}`}
       prefetch={false}
     >
-      {LIBELLE_BOUTON}
+      {/* Un seul enfant (le bouton est un flex), et le nom de la marque ne se coupe jamais après son trait d'union. */}
+      <span className="lap-lib">
+        {LIBELLE_DEBUT}
+        <span className="lap-nb">{LIBELLE_MARQUE}</span>
+      </span>
     </Link>
   );
 }
