@@ -150,8 +150,8 @@ describe.each(CAS)("$nom", (cas) => {
     const net = (t: string) =>
       t
         .replace(/Score IA TPE-PME/g, "Score IA")
-        .replace(prixJourneeIa("fr"), "le prix")
-        .replace(prixJourneeIa("fr").replace(/\s+/g, " "), "le prix")
+        .replaceAll(prixJourneeIa("fr"), "le prix")
+        .replaceAll(prixJourneeIa("fr").replace(/\s+/g, " "), "le prix")
         .replace(/à partir de \d+ (?:répondants|réponses)/g, "dès un seuil")
         .replace(cas.cle === "questionnaire-barometre" ? /TPE et PME/g : /$^/g, "entreprises");
     for (const c of chaines) expect(trouverInterdits(net(c)), c).toEqual([]);
@@ -240,10 +240,16 @@ describe("textes sensibles", () => {
     expect(html).toContain('"@type":"WebApplication"');
     expect(html).toContain('"isAccessibleForFree":true');
   });
-  it("mémo : aucun montant, ancre #postuler, mesure conservée, aucune ville", () => {
+  // Reprise du 22/12/2026 : la commission s'affiche (interrupteur R7 allumé le 11/11), lue de pricing.ts ; les montants
+  // permis et leur prudence sont verrouillés par `memo-isere-2027.spec.tsx`. Ici : aucun montant TAPÉ, aucune ville.
+  it("mémo : aucun montant tapé, ancre #postuler, mesure conservée, aucune ville", () => {
     const html = rendre(<CorpsMemoIsere2027 />);
     expect(html).toContain('id="postuler"');
-    expect(texteDe(html)).not.toMatch(/\d[\s\u00a0]?€|Grenoble|Lyon/);
+    expect(texteDe(html)).not.toMatch(/Grenoble|Lyon/);
+    for (const f of ["Corps.tsx", "contenu-2027.ts"]) {
+      const src = sansCommentaires(readFileSync(resolve(APP, "memo-isere/_v2027", f), "utf8"));
+      expect(src, f).not.toMatch(/\d[\s\u00a0\u202f]?€|\b(?:500|1[\s\u00a0\u202f]?490)\b/);
+    }
     expect(html).toContain("depuis=memo-isere");
     expect(html).toContain("/devenir-commercial-ia/candidature?depuis=memo-isere");
   });
