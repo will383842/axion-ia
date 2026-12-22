@@ -4,8 +4,11 @@
  *
  * FOND = (a) sujet sans matière réelle ; (b) erreur de marque « Axion-IA.com » ; (c) fait, chiffre,
  * client ou témoignage inventé ou sans source ; (d) contenu interdit ou à risque juridique ;
- * (e) prix contraire à `src/lib/pricing.ts`. Tout le reste est FORME. Dans le doute : FOND.
- * Un code inconnu vaut FORME.
+ * (e) prix contraire à `src/lib/pricing.ts`. Tout le reste est FORME. Au classement, dans le doute : FOND.
+ * Exécution : un code absent des deux listes fermées (CODES_FOND, CODES_FORME) vaut FORME, pour ne
+ * jamais bloquer une publication sur un défaut de forme ; il est signalé par un `console.warn`
+ * (une fois par code). Le test d'exhaustivité (`fond-forme.spec.ts`) échoue tant qu'un code émis par
+ * la chaîne n'est dans aucune des deux listes : un code nouveau doit donc être classé avant la fusion.
  *
  * Une ligne par code (classement : raison) :
  *
@@ -31,6 +34,12 @@
  * faq_trop_courte        : FORME taille de la FAQ
  * plafond_atteint        : FORME limite de réécritures, pas un défaut
  * donnees_non_fiables, max_tokens, pause_turn, web_search, web_fetch : FORME incident technique
+ * marque_non_normalisee  : FOND  (b) « Axion IA » au lieu de « Axion-IA.com » (texte non modifié)
+ * marque_incomplete      : FOND  (b) nom de marque sans « .com » (avertissement, normalisé)
+ * meta-titre-marque      : FOND  (b) marque dans le metaTitle, ajoutée par le gabarit
+ * h1_marque_ou_separateur: FOND  (b) mélange marque ET séparateur « | » : classé FOND en bloc
+ * conseil_faire_seul     : FOND  (d) promesse fausse (« faites-le vous-même »), contraire à la doctrine
+ * Le reste des codes (refus C4, barrières, SEO, titres) : voir CODES_FOND et CODES_FORME ci-dessous.
  *
  * -- Critères de la porte (B01-B17, `porte-qualite/criteres/`)
  * B01 : FOND  doctrine et marque, interdits de publication
@@ -69,6 +78,34 @@ export const CODES_FOND: ReadonlySet<string> = new Set([
   "doctrine",
   "secteur_critique",
   "prix_contraire_pricing",
+  // Marque et doctrine
+  "marque_non_normalisee",
+  "marque_incomplete",
+  "meta-titre-marque",
+  "h1_marque_ou_separateur",
+  "conseil_faire_seul",
+  // Refus C4 (codes-refus.ts)
+  "pas_d_angle",
+  "chiffre_retire",
+  "apport_absent",
+  "generique",
+  "date_ou_auteur",
+  "lien_mort",
+  "plagiat",
+  // Barrières de publication et faits avant publication
+  "aucun-fait-de-base",
+  "fidelite-kb",
+  "fidelite-llm",
+  "fact-check-claude",
+  "journee-ia",
+  "equipe-editoriale",
+  "lien-hors-catalogue",
+  "reprise-source-rss",
+  "chiffre-sans-source-irreparable",
+  "trop-de-phrases-retirees",
+  // Refus de forçage sous le seuil
+  "interdit",
+  "faits",
   // Critères de la porte
   "B01",
   "B02",
@@ -81,8 +118,116 @@ export const CODES_FOND: ReadonlySet<string> = new Set([
   "B16",
 ]);
 
+/** Liste fermée des codes de FORME connus (ne bloquent jamais). */
+export const CODES_FORME: ReadonlySet<string> = new Set([
+  "cta_multiple",
+  "longueur_hors_fourchette",
+  "h2",
+  "h2_trop_peu",
+  "meta",
+  "meta_longueur",
+  "titre_trop_long",
+  "faq_trop_courte",
+  "plafond_atteint",
+  "donnees_non_fiables",
+  "max_tokens",
+  "pause_turn",
+  "web_search",
+  "web_fetch",
+  "faq_reponse_longueur",
+  "ordre_plan",
+  "ouverture_absente",
+  "ouverture_non_autonome",
+  "redite",
+  "section_dominante",
+  "section_trop_courte",
+  "reponse_directe_longueur",
+  "intention_couverte",
+  "doublon_semantique",
+  "doublon_plan",
+  "intention_non_respectee",
+  "non_actionnable",
+  "appel_incoherent",
+  "style",
+  "structure_titres",
+  "reponse_directe_absente",
+  "coupe_circuit",
+  "refus_humain",
+  "autre",
+  "h1_longueur",
+  "h1_sans_mot_cle",
+  "h2_doublon",
+  "h2_egal_h1",
+  "h2_generique",
+  "h2_longueur",
+  "h2_nombre",
+  "motcle_exact_trop_present",
+  "mot_cle_absent_reponse_directe",
+  "mot_cle_absent_h2",
+  "mot_cle_bourrage",
+  "secondaires_insuffisants",
+  "chiffre_sans_annee",
+  "h2_peu_de_questions",
+  "ni_liste_ni_tableau",
+  "liens_internes_insuffisants",
+  "mot_cle_trop_long",
+  "section-indisponible",
+  "sortie-tronquee",
+  "h2-hors-plan",
+  "soft-404",
+  "accroche-trop-proche",
+  "moins-de-850-mots",
+  "lisibilite-v2",
+  "image-hero",
+  "porte-qualite",
+  "lisibilite-paragraphes-longs",
+  "lisibilite-phrases-longues",
+  "lisibilite-sans-encadre",
+  "meta-titre-longueur",
+  "meta-titre-mot-cle",
+  "meta-description-longueur",
+  "h1-dans-le-corps",
+  "residu-markdown",
+  "h2-hors-bornes",
+  "residu_markdown",
+  "coverage_duplicate",
+  "coverage_missing",
+  "doublon_publie",
+  "h2_count",
+  "heading_level_skip",
+  "lone_h3",
+  "missing_h2",
+  "multiple_h1",
+  "question_hors_brief",
+  "subheading_before_h2",
+  "role",
+  "confirmation",
+  "motif",
+  "score",
+  "porte",
+  "plafond",
+  "B05",
+  "B06",
+  "B08",
+  "B10",
+  "B11",
+  "B11a",
+  "B11b",
+  "B11c",
+  "B12",
+  "B13",
+  "B17",
+]);
+
+const DEJA_SIGNALES = new Set<string>();
+
 export function classerFondForme(code: string): "fond" | "forme" {
-  return CODES_FOND.has(code) ? "fond" : "forme";
+  if (CODES_FOND.has(code)) return "fond";
+  if (!CODES_FORME.has(code) && !DEJA_SIGNALES.has(code)) {
+    DEJA_SIGNALES.add(code);
+    console.warn(`[fond-forme] code inconnu, classé FORME par défaut : « ${code} »`);
+  }
+  return "forme";
 }
 
 /** Vrai si aucun des codes n'est du fond (liste vide : vrai). */

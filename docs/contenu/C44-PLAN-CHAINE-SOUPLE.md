@@ -67,6 +67,16 @@ Classe : **F** = FOND (reste bloquant), **FO** = FORME (à assouplir). Coût : �
 | B16     | Relecture adverse                   | FOND       | problèmes P0 et listes biaisées, classé par doute              |
 | B17     | Coupe-circuit                       | FORME      | report, pas un défaut du contenu                               |
 
+Codes hors B01-B17 ajoutés après la relecture de la PR 4396 (`CODES_FOND` / `CODES_FORME`, liste fermée ; un code absent des deux vaut FORME à l'exécution avec un `console.warn`, et le test d'exhaustivité échoue) :
+
+| Code                      | Classe | Justification                                                               |
+| ------------------------- | ------ | --------------------------------------------------------------------------- |
+| `marque_non_normalisee`   | FOND   | « Axion IA » au lieu de « Axion-IA.com » (b)                                |
+| `marque_incomplete`       | FOND   | nom sans « .com » (b) ; avertissement, normalisé                            |
+| `meta-titre-marque`       | FOND   | marque dans le metaTitle (b)                                                |
+| `h1_marque_ou_separateur` | FOND   | mélange marque et séparateur « \| » : classé FOND en bloc                   |
+| `conseil_faire_seul`      | FOND   | détecte « faites-le vous-même », « sans prestataire » : promesse fausse (d) |
+
 ### 1.3 Publication (`queue/workers/content-publish-worker.ts`, 2557 lignes)
 
 Chaque ligne = mise en `needs_review` (fiche « pending », message au journal), sans publier.
