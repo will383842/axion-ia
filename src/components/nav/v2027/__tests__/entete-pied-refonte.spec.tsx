@@ -20,7 +20,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { REFONTE } from "@/lib/refonte/pages";
-import { LIGNE_INFO_AXION, SLOGAN_AXION } from "@/lib/marque/slogan";
+import { LIGNE_INFO_AXION, SLOGAN_AXION_LONG } from "@/lib/marque/slogan";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 type Href = string | { pathname: string; query?: Record<string, string> };
@@ -528,7 +528,7 @@ describe("pied de page — maquette v2027", () => {
     );
     expect(t).toContain("Prix hors taxes. Prestations réservées aux professionnels.");
     expect(t).toContain(LIGNE_INFO_AXION);
-    expect(t).toContain(SLOGAN_AXION);
+    expect(t).toContain(SLOGAN_AXION_LONG);
     expect(t).not.toContain("prépare, vous validez");
     expect(t).toContain("contact@axion-ia.com");
     expect(t).toContain("Centre d’aide");

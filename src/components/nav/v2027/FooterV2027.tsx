@@ -11,8 +11,8 @@ import { EMAIL_LEGAL } from "@/lib/email/legal-footer";
 import {
   LIGNE_INFO_AXION_AMORCE,
   LIGNE_INFO_AXION_EN_AMORCE,
-  SLOGAN_AXION,
-  SLOGAN_AXION_EN,
+  SLOGAN_AXION_LONG,
+  SLOGAN_AXION_LONG_EN,
 } from "@/lib/marque/slogan";
 import { ROUTES } from "@/lib/routes";
 import { avisPublies } from "@/server/reviews/presence";
@@ -146,7 +146,7 @@ export async function FooterV2027() {
               className="pd-logo"
             />
           </Link>
-          <p className="pd-baseline">{isFr ? SLOGAN_AXION : SLOGAN_AXION_EN}</p>
+          <p className="pd-baseline">{isFr ? SLOGAN_AXION_LONG : SLOGAN_AXION_LONG_EN}</p>
           <p className="pd-regions">
             {isFr ? LIGNE_INFO_AXION_AMORCE : LIGNE_INFO_AXION_EN_AMORCE}
             <Link href={REGIONS.href as never} prefetch={false} className="pd-fort">

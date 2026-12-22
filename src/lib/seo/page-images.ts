@@ -27,7 +27,6 @@
 // (aucune régression a11y/SEO). En cas de doute, la page est la référence.
 
 import { CLIENT_SECTORS } from "@/content/sectors";
-import { SLOGAN_AXION, SLOGAN_AXION_EN } from "@/lib/marque/slogan";
 import { altSecteur } from "@/content/secteurs/alt-secteurs";
 import {
   altIllustrationSecteur,
@@ -1185,8 +1184,8 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
       ),
       homeManifestImage(
         "why-02-cinq-metiers",
-        `Rien ne part sans votre accord. ${SLOGAN_AXION} — Axion-IA.com`,
-        `Nothing goes out without your approval. ${SLOGAN_AXION_EN} — Axion-IA.com`,
+        "Rien ne part sans votre accord : l'IA prépare, vous validez — Axion-IA.com",
+        "Nothing goes out without your approval: AI prepares, you validate — Axion-IA.com",
       ),
       homeManifestImage(
         "why-03-couverture",
