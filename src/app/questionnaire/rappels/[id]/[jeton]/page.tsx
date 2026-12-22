@@ -21,7 +21,7 @@ import { TEXTES_RAPPELS } from "./textes";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Rappels du questionnaire — Axion-IA",
+  title: "Rappels du questionnaire · Axion-IA.com",
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };

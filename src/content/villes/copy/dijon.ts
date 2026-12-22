@@ -650,7 +650,7 @@ export const DIJON_COPY: VilleCopy = {
           {
             step: "Diagnostic individuel",
             detail:
-              "Entretien de cadrage dédié (30-45 min) pour cerner votre profil, votre secteur dominant (viticulture, agro, pharma, services B2B), vos priorités et vos contraintes de confidentialité.",
+              "Entretien de cadrage dédié pour cerner votre profil, votre secteur dominant (viticulture, agro, pharma, services B2B), vos priorités et vos contraintes de confidentialité.",
           },
           {
             step: "Préparation sur-mesure",

@@ -22,7 +22,7 @@ function libelleDe(href: string): string | null {
   const ville = getVilleCore(href.split("/").pop() ?? "");
   // Grenoble n'est jamais citée hors de sa propre fiche.
   if (!ville || ville.slug === "grenoble") return null;
-  return `Axion-IA à ${ville.nameFr}`;
+  return `Axion-IA.com à ${ville.nameFr}`;
 }
 
 /** Les liens affichables d'une fiche : `[]` hors français ou si la valeur est invalide. */

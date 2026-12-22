@@ -643,7 +643,7 @@ export const LE_MANS_COPY: VilleCopy = {
           {
             step: "Diagnostic individuel",
             detail:
-              "Entretien de cadrage dédié (30-45 min) pour cerner votre profil, votre secteur dominant (assurance, automobile, industrie, services, recherche), vos priorités et contraintes de confidentialité.",
+              "Entretien de cadrage dédié pour cerner votre profil, votre secteur dominant (assurance, automobile, industrie, services, recherche), vos priorités et contraintes de confidentialité.",
           },
           {
             step: "Préparation sur-mesure",

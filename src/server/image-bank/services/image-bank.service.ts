@@ -29,6 +29,8 @@ import {
 import { ensureAsciiSlug } from "../utils/slug";
 import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
+import { SANS_IMAGES_MASQUEES, SLUGS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
+import { groupeDeProximite } from "@/content/galerie/classement";
 import { LICENCE_TOUS_DROITS_RESERVES } from "../droits-reserves";
 
 export interface CreateImageInput {
@@ -261,55 +263,82 @@ export class ImageBankService {
   }
 
   /**
-   * Images liées pour la page détail `/galerie/[slug]`.
+   * Images voisines pour la page détail `/galerie/[slug]`.
    *
-   * Objectif SEO : casser le clustering « Page en double » de Google en
-   * (1) différenciant chaque page détail par un set d'images voisines unique
-   * et (2) créant du maillage interne entre pages galerie (chemins de crawl).
-   * Priorité au même module métier ; complète avec les plus récentes/populaires
-   * si le module ne fournit pas assez d'images. Exclut toujours l'image courante.
+   * Maillage interne et différenciation anti-doublon : chaque fiche reçoit des voisines
+   * PROCHES de son sujet. Classement par ordre de priorité décroissante : (1) même famille ou
+   * même thème de la galerie (`groupeDeProximite`), (2) mots-clés communs, (3) même rubrique
+   * (`module`). Égalité départagée par le slug : même liste à chaque lecture, quel que soit
+   * l'ordre renvoyé par la base. Exclut l'image courante, les images retirées ET les images
+   * cachées (`images-masquees.ts`) : une image `noindex` n'est jamais liée depuis une autre.
    */
   async findRelatedImages(opts: {
     imageId: string;
     lang: ImageBankLocale;
     module?: string | null;
+    /** Slug de la fiche courante (famille et thème). */
+    slug?: string | null;
+    keywordsPrimary?: string | null;
+    keywordsSecondary?: unknown;
     limit?: number;
   }): Promise<(ImageAsset & { translations: ImageAssetTranslation[] })[]> {
-    const { imageId, lang, module, limit = 10 } = opts;
+    const { imageId, lang, module, slug, limit = 10 } = opts;
 
-    const base: Prisma.ImageAssetWhereInput = {
-      isActive: true,
-      deletedAt: null,
-      publishedAt: { not: null },
-      translations: { some: { languageCode: lang, isPublished: true } },
-      AND: [SANS_IMAGES_RETIREES],
-    };
-    const orderBy: Prisma.ImageAssetOrderByWithRelationInput[] = [
-      { isFeatured: "desc" },
-      { embedCount: "desc" },
-      { publishedAt: "desc" },
-    ];
-
-    const sameModule = module
-      ? await prisma.imageAsset.findMany({
-          where: { ...base, module, id: { not: imageId } },
-          include: { translations: { where: { languageCode: lang }, take: 1 } },
-          orderBy,
-          take: limit,
-        })
-      : [];
-
-    if (sameModule.length >= limit) return visuelsSansPrix(sameModule);
-
-    const excludeIds = [imageId, ...sameModule.map((i) => i.id)];
-    const filler = await prisma.imageAsset.findMany({
-      where: { ...base, id: { notIn: excludeIds } },
+    const pool = await prisma.imageAsset.findMany({
+      where: {
+        isActive: true,
+        deletedAt: null,
+        publishedAt: { not: null },
+        translations: { some: { languageCode: lang, isPublished: true } },
+        id: { not: imageId },
+        AND: [SANS_IMAGES_RETIREES, SANS_IMAGES_MASQUEES],
+      },
       include: { translations: { where: { languageCode: lang }, take: 1 } },
-      orderBy,
-      take: limit - sameModule.length,
+      orderBy: { publishedAt: "desc" },
+      take: 500,
     });
 
-    return visuelsSansPrix([...sameModule, ...filler]);
+    const motsDe = (primaire: unknown, secondaires: unknown): Set<string> => {
+      const brut = [
+        typeof primaire === "string" ? primaire : "",
+        ...(Array.isArray(secondaires) ? secondaires.filter((k) => typeof k === "string") : []),
+      ].join(" ");
+      return new Set(
+        brut
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .split(/[^a-z0-9]+/)
+          .filter((m) => m.length >= 4),
+      );
+    };
+    const groupe = groupeDeProximite(slug);
+    const mots = motsDe(opts.keywordsPrimary, opts.keywordsSecondary);
+
+    const classes = pool
+      .filter((c) => !SLUGS_IMAGES_MASQUEES.includes(c.translations[0]?.slug ?? ""))
+      .map((c) => {
+        const slugC = c.translations[0]?.slug ?? c.slug;
+        const communs = [...motsDe(c.keywordsPrimary, c.keywordsSecondary)].filter((m) =>
+          mots.has(m),
+        ).length;
+        return {
+          c,
+          slugC,
+          memeGroupe: groupe !== null && groupeDeProximite(slugC) === groupe ? 1 : 0,
+          communs,
+          memeRubrique: module && c.module === module ? 1 : 0,
+        };
+      })
+      .sort(
+        (x, y) =>
+          y.memeGroupe - x.memeGroupe ||
+          y.communs - x.communs ||
+          y.memeRubrique - x.memeRubrique ||
+          (x.slugC < y.slugC ? -1 : x.slugC > y.slugC ? 1 : 0),
+      );
+
+    return visuelsSansPrix(classes.slice(0, limit).map((e) => e.c));
   }
 
   async listGallery(opts: {

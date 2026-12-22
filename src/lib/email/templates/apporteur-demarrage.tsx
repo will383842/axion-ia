@@ -281,15 +281,15 @@ export const COPY_DEMARRAGE = {
     subject: (a: string) => (a ? `${a} m'a parlé de vous` : "On m'a parlé de vous"),
     title: "Faisons connaissance",
     preview:
-      "Quelques mots sur Axion-IA.com, et la possibilité d'un Diagnostic IA de 45 minutes, gratuit et sans engagement.",
+      "Quelques mots sur Axion-IA.com, et la possibilité d'un premier échange gratuit et sans engagement.",
     bonjour: (civ: string | null, nom: string | null, prenom: string) =>
       civ && nom ? `Bonjour ${civ} ${nom},` : bonjour(prenom),
     presentation: (a: string, e: string | null) =>
       `${a || "Une personne de notre réseau"} m'a parlé de votre intérêt pour l'intelligence artificielle${e ? ` chez ${e}` : ""}, et je me permets de vous écrire pour me présenter.`,
     quiSommesNous:
-      "Je dirige Axion-IA.com, un cabinet qui aide les entreprises à tirer parti de l'IA : former les équipes, repérer ce qui peut être automatisé, puis le mettre en place, de bout en bout.",
+      "Je dirige Axion-IA.com, un cabinet qui aide les entreprises à tirer parti de l'IA : former les équipes, repérer ce qui peut être automatisé, puis le mettre en place concrètement.",
     proposition:
-      "Si le sujet vous intéresse, je vous propose un Diagnostic IA de 45 minutes, en visio ou par téléphone, gratuit et sans engagement : vous me dites où vous en êtes, je vous dis ce qui est possible.",
+      "Si le sujet vous intéresse, je vous propose un premier échange, en visio ou par téléphone, gratuit et sans engagement : vous me dites où vous en êtes, je vous dis ce qui est possible.",
     info: (responsable: string, adresse: string) =>
       `Vos coordonnées nous ont été transmises par la personne citée plus haut. Qui les traite : ${responsable}, ${adresse}. ` +
       "Pourquoi : vous présenter nos services et suivre notre relation avec la personne qui nous a mis en relation. " +

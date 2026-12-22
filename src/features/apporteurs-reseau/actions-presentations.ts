@@ -491,7 +491,7 @@ export async function saisirRendezVousAction(_prev: EtatAction, fd: FormData): P
   if (canal !== "telephone" && canal !== "sur_place" && canal !== "annule_par_axion")
     return {
       etat: "erreur",
-      message: "Indiquez le type de rendez-vous : appel, sur place ou annulé par Axion IA.",
+      message: "Indiquez le type de rendez-vous : appel, sur place ou annulé par Axion-IA.com.",
     };
   const tenuAt = instantSaisi(texte(fd, "tenuLe"));
   if (!tenuAt) return { etat: "erreur", message: "Indiquez la date et l'heure du rendez-vous." };

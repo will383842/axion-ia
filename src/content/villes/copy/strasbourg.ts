@@ -649,7 +649,7 @@ export const STRASBOURG_COPY: VilleCopy = {
           {
             step: "Entretien de positionnement",
             detail:
-              "Un premier échange (45 min à distance ou en présentiel à Strasbourg) pour cartographier votre niveau IA actuel, vos objectifs prioritaires, votre secteur et votre langue de travail dominante. Pour les profils des institutions européennes, nous précisons en amont les contraintes de confidentialité et d'accès.",
+              "Un premier échange (à distance ou en présentiel à Strasbourg) pour cartographier votre niveau IA actuel, vos objectifs prioritaires, votre secteur et votre langue de travail dominante. Pour les profils des institutions européennes, nous précisons en amont les contraintes de confidentialité et d'accès.",
           },
           {
             step: "Séances sur mesure dans votre contexte",

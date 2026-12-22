@@ -436,3 +436,13 @@ export function imageEstUnLogo(image: { slug?: string | null; module?: string | 
   if (MODULE_DES_VITRINES_HORS_GRAINE[slug] === "logo") return true;
   return THEMES.some((t) => t.module === "logo" && (VITRINES[t.cle] ?? []).includes(slug));
 }
+
+/**
+ * Groupe de proximité d'une image pour les « Images voisines » : sa famille 2027
+ * (`FAMILLE_DES_IMAGES_2027`) ou, à défaut, son thème de mise en place (`THEME_DES_IMAGES`).
+ * `null` si l'image n'est classée dans aucun des deux. Les clés ne se recoupent pas.
+ */
+export function groupeDeProximite(slug: string | null | undefined): string | null {
+  if (!slug) return null;
+  return FAMILLE_DES_IMAGES_2027[slug] ?? THEME_DES_IMAGES[slug] ?? null;
+}

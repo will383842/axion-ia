@@ -42,7 +42,7 @@ export function QualifierAnnulation({ id }: { id: string }) {
           className="admin-button-secondary"
           disabled={enCours}
         >
-          Annulé par Axion IA
+          Annulé par Axion-IA.com
         </button>
         <button
           type="submit"
