@@ -238,7 +238,7 @@ export const GRENOBLE_COPY: VilleCopy = {
           },
           {
             q: "Do you work with Grenoble deep-tech spin-offs and start-ups?",
-            a: "Yes. We regularly support spin-offs from CEA-Leti, CNRS and UGA, French Tech in the Alps start-ups and Minalogic ventures. The AI audit, quoted after a free first conversation, adapts to these high-potential structures.",
+            a: "Yes. We regularly support spin-offs from CEA-Leti, CNRS and UGA, French Tech in the Alps start-ups and Minalogic ventures. The AI audit, quoted after a free first conversation, adapts to these high-potential structures and to the number of processes they want studied.",
           },
           {
             q: "Does my technical data stay confidential during the audit?",
