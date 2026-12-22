@@ -1,6 +1,6 @@
 /**
- * IMG-04 (code) — robots.txt et plan des images, avec les photos du fondateur cachées de Google
- * (#4328) et les en-têtes `/image-bank/…` (#4259).
+ * IMG-04 (code) — robots.txt et plan des images, avec les photos du fondateur visibles de Google
+ * (#4390, qui annule #4328) et les en-têtes `/image-bank/…` (#4259).
  *
  * Conclusion écrite sur `/api/og` : il SERT les images de partage (OG) de blog, actualités,
  * presse, implantations, connaissances, accueil… ; le fermer casserait tous les aperçus

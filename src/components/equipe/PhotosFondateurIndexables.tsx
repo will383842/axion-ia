@@ -48,8 +48,8 @@ export function LiensFichesFondateur({ titre = "Photos de Williams Jullin dans l
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={l.vignette}
-                width={267}
-                height={400}
+                width={l.largeur}
+                height={l.hauteur}
                 alt={l.alt}
                 loading="lazy"
                 decoding="async"

@@ -34,7 +34,15 @@ export interface LienFicheFondateur {
   vignette: string;
   alt: string;
   libelle: string;
+  /** Dimensions réelles de la vignette (hauteur 400) : évite tout décalage de mise en page. */
+  largeur: number;
+  hauteur: number;
 }
+
+/** Vignettes plus larges que le 267 × 400 habituel (mesuré sur les fichiers). */
+const LARGEUR_VIGNETTE: Readonly<Record<string, number>> = {
+  "axion-ia-williams-jullin-discussion-atelier-bureau": 320,
+};
 
 /** Fiches galerie des photos du fondateur dont les textes sont écrits dans le code. */
 export const LIENS_FICHES_FONDATEUR: ReadonlyArray<LienFicheFondateur> = Object.entries(
@@ -44,4 +52,6 @@ export const LIENS_FICHES_FONDATEUR: ReadonlyArray<LienFicheFondateur> = Object.
   vignette: `/images/${slug}-thumb.webp`,
   alt: t.alt,
   libelle: t.title,
+  largeur: LARGEUR_VIGNETTE[slug] ?? 267,
+  hauteur: 400,
 }));

@@ -202,6 +202,13 @@ describe("GET /sitemaps/images-equipe.xml", () => {
       );
   });
 
+  it("n'annonce pas le portrait professionnel avec /fr/appel (qui ne l'affiche plus)", async () => {
+    base.findMany.mockResolvedValue([]);
+    const xml = await (await GET()).text();
+    expect(xml).not.toContain("/fr/appel");
+    expect(xml).not.toContain("portrait-professionnel");
+  });
+
   it("base du build (stub) : Williams seul, sans appeler la base", async () => {
     process.env["DATABASE_URL"] = "postgresql://stub:stub@stub.invalid:5432/stub";
     const r = await GET();
