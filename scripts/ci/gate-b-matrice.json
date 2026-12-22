@@ -29,13 +29,18 @@
   "pages": [
     {
       "tranche": 2,
-      "total": 2,
-      "filtre": "tests/e2e/qualiopi/public-routes\\.spec"
+      "total": 3,
+      "filtre": "tests/e2e/(qualiopi/public-routes\\.spec|a11y\\.spec|smoke\\.spec|i18n\\.spec)"
     },
     {
       "tranche": 7,
-      "total": 2,
-      "filtre": "tests/e2e/(refonte/|a11y\\.spec|smoke\\.spec|i18n\\.spec)"
+      "total": 3,
+      "filtre": "tests/e2e/refonte/[a-g]"
+    },
+    {
+      "tranche": 8,
+      "total": 3,
+      "filtre": "tests/e2e/refonte/(?![a-g])"
     }
   ]
 }

@@ -26,6 +26,7 @@ import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { formatDateFr } from "@/lib/format-date-fr";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
+import { motifRetenuePorte } from "@/server/content-gen/porte-qualite/libelles";
 import { seuilMinDepuisReglage } from "@/server/content-gen/quality/reglages-boucle-defauts";
 import {
   REVIEW_STATUS_LABELS_FR,
@@ -92,11 +93,21 @@ export async function ReviewQueueListV2({
     {
       key: "title",
       header: "Titre",
-      cell: (r) => (
-        <Link href={`${base}/${r.id}`} className="admin-link">
-          {r.jobTitle ?? "Titre indisponible"}
-        </Link>
-      ),
+      cell: (r) => {
+        const motif = r.status === "pending" ? motifRetenuePorte(r.reviewNotes) : null;
+        return (
+          <>
+            <Link href={`${base}/${r.id}`} className="admin-link">
+              {r.jobTitle ?? "Titre indisponible"}
+            </Link>
+            {motif ? (
+              <p role="status" className="admin-meta-block">
+                {motif}
+              </p>
+            ) : null}
+          </>
+        );
+      },
     },
     {
       key: "type",

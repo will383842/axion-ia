@@ -58,11 +58,8 @@ describe("barrière « porte-qualite »", () => {
     expect(porteQualite(entree("", "blog_from_rss", false))).toEqual([]);
   });
 
-  it("actualité sans apport : barrière dont le libellé commence par « Retenue par la porte qualité : B07 »", () => {
-    const [b] = porteQualite(entree("", "blog_from_rss", true));
-    expect(b).toBeDefined();
-    expect(b!.libelle.startsWith("Retenue par la porte qualité : B07")).toBe(true);
-    expect((b!.detail as { ids: string[] }).ids).toContain("B07");
+  it("actualité sans apport (B07, forme) : aucune barrière, jamais retenue pour la forme (C50)", () => {
+    expect(porteQualite(entree("", "blog_from_rss", true))).toEqual([]);
   });
 
   it("autre type que l'actualité : hors périmètre, aucune barrière", () => {

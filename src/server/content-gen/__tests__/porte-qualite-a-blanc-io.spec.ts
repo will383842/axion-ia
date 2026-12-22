@@ -68,11 +68,12 @@ describe("porteABlancPourFiche", () => {
     expect(await porteABlancPourFiche("rev-1")).toEqual({ retenue: false });
   });
 
-  it("sortie RSS fautive : retenue avec B07, message lisible, AUCUNE écriture", async () => {
+  it("sortie RSS fautive : retenue sur le FOND (B11 : Markdown), pas sur B07 (forme), AUCUNE écriture", async () => {
     const r = await porteABlancPourFiche("rev-1");
     expect(r.retenue).toBe(true);
     if (r.retenue) {
-      expect(r.ids).toContain("B07");
+      expect(r.ids).toContain("B11");
+      expect(r.ids).not.toContain("B07");
       expect(r.message.startsWith("Retenue par la porte qualité :")).toBe(true);
       expect(r.message).toContain("Rien n'est approuvé.");
     }

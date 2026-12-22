@@ -38,35 +38,19 @@ export const MAX_REECRITURES = 1;
 export const PLAFOND_COUT_USD = 1.5;
 
 /**
- * C44 : critères bloquants dont l'échec est du FOND (doctrine et marque, faits, prix, sources
- * réglementaires, texte caché, auteur et dates honnêtes (B14), apport original = matière (B07)).
- * Tout autre critère est de FORME : avertissement, jamais un refus.
+ * C50 : une seule liste de FORME, celle de la décision unique (`porte-qualite/criteres-forme.ts`, copiée ici), plus
+ * B09, B11 et B12/B16 : B09, B12 et B16 ne sont pas branchés ; B11 est jugé cause par cause à
+ * l'approbation (`decider`), la chaîne le dépose avec avertissements. Tout autre critère est du FOND.
  */
-export const CRITERES_FOND: ReadonlyArray<CritereBloquant> = [
-  "B01",
-  "B02",
-  "B03",
-  "B04",
-  "B06",
-  "B07",
-  "B14",
-  "B15",
-];
-/**
- * Liste FERMÉE des critères de FORME. Un test refuse tout critère « dur » du registre absent de
- * `CRITERES_FOND` ET de cette liste : un nouveau critère « dur » doit être classé à la main.
- * B09 et B12 (« dur ») ne sont pas encore branchés : à passer en FOND le jour où ils le seront.
- */
-export const CRITERES_FORME: ReadonlyArray<CritereBloquant> = [
-  "B05",
-  "B08",
-  "B09",
-  "B10",
-  "B11",
-  "B12",
-  "B13",
-  "B16",
-];
+export const CRITERES_FORME: ReadonlyArray<CritereBloquant> = CRITERES_BLOQUANTS.filter((id) =>
+  // Copie VOLONTAIRE de `porte-qualite/criteres-forme.ts` (ce module n'importe que ses voisins) :
+  // `decision-unique-inventaire.spec.ts` garde les deux listes identiques.
+  ["B05", "B07", "B08", "B10", "B13", "B09", "B11", "B12", "B16"].includes(id),
+);
+/** Critères dont l'échec est du FOND : tout bloquant hors liste de forme, B17 (report) exclu. */
+export const CRITERES_FOND: ReadonlyArray<CritereBloquant> = CRITERES_BLOQUANTS.filter(
+  (id) => id !== "B17" && !CRITERES_FORME.includes(id),
+);
 export const estCritereFond = (id: CritereBloquant): boolean => CRITERES_FOND.includes(id);
 
 export const VERDICTS_PORTE = ["publiable", "a_corriger", "bloque"] as const;
