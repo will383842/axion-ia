@@ -57,7 +57,7 @@ export const CSS_SCENE = `
 .cfu-scene:not([data-zoom-pret]) .cfu-calque .pt.ly .vl{display:none}
 .cfu-scene:not([data-zoom-pret]) .cfu-calque .pt.siege .vl{display:block}
 .cfu-past{position:absolute;inset:0;pointer-events:none}
-.cfu-pastille{position:absolute;left:-22px;top:-22px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:3px solid var(--color-mocha-fg);background:var(--color-ink);color:var(--color-paper);font:800 1rem/1 inherit;text-decoration:none;cursor:pointer;pointer-events:auto;box-shadow:0 8px 16px -6px color-mix(in srgb,var(--color-ink) 70%,transparent)}
+.cfu-pastille{position:absolute;left:-22px;top:-22px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:3px solid var(--color-mocha-fg);background:var(--color-ink);color:var(--color-paper);font-weight:800;font-size:1rem;line-height:1;font-family:inherit;text-decoration:none;cursor:pointer;pointer-events:auto;box-shadow:0 8px 16px -6px color-mix(in srgb,var(--color-ink) 70%,transparent)}
 .cfu-pastille:focus-visible{outline:3px solid var(--color-pep-safran);outline-offset:2px}
 .cfu-groupe{transition:left .25s ease-out,top .25s ease-out,opacity .2s,visibility 0s}
 .cfu-groupe[data-inactif]{opacity:0;visibility:hidden;transition:left .25s ease-out,top .25s ease-out,opacity .2s,visibility 0s .25s}
@@ -66,15 +66,15 @@ export const CSS_SCENE = `
 .cfu-anneau b{position:absolute;right:-6px;top:-6px;width:26px;height:26px;border-radius:50%;background:var(--color-pep-safran);color:var(--color-ink);font-size:.875rem;line-height:1;display:grid;place-items:center;border:2px solid var(--color-mocha-fg)}
 .cfu-ui{position:absolute;inset:0;z-index:20;pointer-events:none;border-radius:inherit}
 .cfu-cmd{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:row;align-items:center;gap:8px}
-.cfu-niv{min-width:44px;padding:4px 6px;border-radius:999px;background:color-mix(in srgb,var(--color-ink) 82%,transparent);color:var(--color-mocha-fg);font:800 .875rem/1.2 inherit;text-align:center;font-variant-numeric:tabular-nums}
+.cfu-niv{min-width:44px;padding:4px 6px;border-radius:999px;background:color-mix(in srgb,var(--color-ink) 82%,transparent);color:var(--color-mocha-fg);font-weight:800;font-size:.875rem;line-height:1.2;font-family:inherit;text-align:center;font-variant-numeric:tabular-nums}
 .cfu-btn{pointer-events:auto;position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--color-mocha-fg);background:var(--color-ink);color:var(--color-paper);cursor:pointer;transition:background-color .15s,opacity .15s}
 .cfu-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .cfu-btn:hover:not(:disabled){background:var(--color-mocha-soft)}
 .cfu-btn:focus-visible{outline:3px solid var(--color-pep-safran);outline-offset:2px}
 .cfu-btn:disabled{opacity:.38;cursor:default;border-style:dashed}
-.cfu-btn .cfu-bulle{display:none;position:absolute;right:calc(100% + 8px);top:50%;translate:0 -50%;white-space:nowrap;padding:5px 9px;border-radius:8px;background:var(--color-ink);color:var(--color-mocha-fg);font:700 .8125rem/1.2 inherit;opacity:0;pointer-events:none;transition:opacity .15s}
+.cfu-btn .cfu-bulle{display:none;position:absolute;right:calc(100% + 8px);top:50%;translate:0 -50%;white-space:nowrap;padding:5px 9px;border-radius:8px;background:var(--color-ink);color:var(--color-mocha-fg);font-weight:700;font-size:.8125rem;line-height:1.2;font-family:inherit;opacity:0;pointer-events:none;transition:opacity .15s}
 .cfu-btn:is(:hover,:focus-visible) .cfu-bulle{opacity:1}
-.cfu-voile{position:absolute;left:50%;top:50%;translate:-50% -50%;max-width:calc(100% - 32px);padding:10px 16px;border-radius:999px;background:color-mix(in srgb,var(--color-ink) 90%,transparent);color:var(--color-mocha-fg);font:800 1rem/1.25 inherit;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+.cfu-voile{position:absolute;left:50%;top:50%;translate:-50% -50%;max-width:calc(100% - 32px);padding:10px 16px;border-radius:999px;background:color-mix(in srgb,var(--color-ink) 90%,transparent);color:var(--color-mocha-fg);font-weight:800;font-size:1rem;line-height:1.25;font-family:inherit;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
 .cfu-voile[data-vu]{opacity:1}
 :is(.cfu,.cfu-scene)[data-zone-zoom][data-zoome]{cursor:grab}
 :is(.cfu,.cfu-scene)[data-zone-zoom][data-glisse]{cursor:grabbing;user-select:none}

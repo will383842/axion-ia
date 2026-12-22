@@ -86,10 +86,13 @@ interface GroupeRendu extends Groupe {
 export default function ZoomCarte({
   points,
   ancreListes,
+  pageListes = "",
 }: {
   points: ReadonlyArray<PointZoom>;
   /** Ancre de la section qui contient les listes : repli d'une pastille de plusieurs villes. */
   ancreListes?: string | undefined;
+  /** Page qui porte les listes par ville ; absente : la page courante (ancre locale). */
+  pageListes?: string | undefined;
 }) {
   const racine = useRef<HTMLDivElement>(null);
   const indicateur = useRef<HTMLSpanElement>(null);
@@ -356,7 +359,8 @@ export default function ZoomCarte({
       const zoneLibre: Rect = { x: cadre.left, y: cadre.top, l: cadre.width, h: cadre.height };
       const prises: Rect[] = cmd ? [{ x: cmd.left, y: cmd.top, l: cmd.width, h: cmd.height }] : [];
       // Grand format : la colonne de texte recouvre la gauche de la scène ; aucun nom ne s'affiche dessous.
-      for (const bloc of zone.querySelectorAll<HTMLElement>(".cfu-tete, .cfu-infos, .cfu-om")) {
+      const panneau = scene.closest<HTMLElement>(".cfu-grille") ?? scene;
+      for (const bloc of panneau.querySelectorAll<HTMLElement>(".cfu-tete, .cfu-infos, .cfu-om")) {
         const b = bloc.getBoundingClientRect();
         if (b.bottom > cadre.top + 1 && b.top < cadre.bottom - 1)
           prises.push({ x: b.left, y: cadre.top, l: b.width * 1.06, h: cadre.height });
@@ -458,21 +462,29 @@ export default function ZoomCarte({
       window.clearTimeout(minuteurMolette);
       voileMoletteVu = false;
     };
-    // Safari : pincement du pavé par événements `gesture*`.
+    // Safari : pincement du pavé par événements `gesture*`. iOS les envoie AUSSI pendant un pincement tactile, en
+    // plus des `touch*` : dès qu'un doigt a touché la carte, seul le suivi tactile agit (jamais deux à la fois).
+    let tactile = false;
+    let geste = false;
     let kGeste = 1;
     const onGestureStart = (e: Event) => {
       e.preventDefault();
+      if (tactile) return;
+      geste = true;
       kGeste = vue.k;
       brut = vue;
     };
     const onGestureChange = (e: Event) => {
       e.preventDefault();
+      if (tactile || !geste) return;
       const g = e as Event & { scale?: number; clientX?: number; clientY?: number };
       const point = ancre(g.clientX ?? 0, g.clientY ?? 0);
       suivre(zoomerSur(brut, kGeste * (g.scale ?? 1), point));
     };
     const onGestureEnd = (e: Event) => {
       e.preventDefault();
+      if (tactile || !geste) return;
+      geste = false;
       relacher();
     };
 
@@ -570,6 +582,7 @@ export default function ZoomCarte({
       };
     };
     const onTouchStart = (e: TouchEvent) => {
+      tactile = true;
       if (e.touches.length === 2) {
         if (e.cancelable) e.preventDefault();
         cancelAnimationFrame(image);
@@ -939,7 +952,7 @@ export default function ZoomCarte({
                   ) : cible && (g.confondus || niveau === ZOOM_MAX) ? (
                     // Plus de scission possible : la pastille ouvre la liste de la ville (ou des villes).
                     <a
-                      href={`#${cible}`}
+                      href={`${pageListes}#${cible}`}
                       className="cfu-pastille"
                       data-pastille={n}
                       tabIndex={actif ? undefined : -1}

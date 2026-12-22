@@ -337,6 +337,7 @@ export function PointsMetropole({
   rangDe,
   siege,
   fichesSiege,
+  pageListes = "",
 }: {
   donnees: DonneesCarte;
   idCarte: string;
@@ -347,6 +348,8 @@ export function PointsMetropole({
   siege: boolean;
   /** Fiches parmi lesquelles trouver celle du responsable du siège (photo, accord). */
   fichesSiege: ReadonlyArray<FichePublique>;
+  /** Page qui porte la liste par ville ; absente : la page courante (ancre locale). */
+  pageListes?: string | undefined;
 }) {
   const metropole = d.amas.filter((a) => a.outreMer === null);
   const dejaPersonne = d.amas.some((a) =>
@@ -374,7 +377,7 @@ export function PointsMetropole({
               <div className="pt g" data-role="all" style={{ left: cx, top: cy }}>
                 <a
                   className="dot souris"
-                  href={`#${a.ancre}`}
+                  href={`${pageListes}#${a.ancre}`}
                   aria-label={`${a.personnes.length} collaborateurs à ${a.libelle} : voir la liste`}
                 >
                   <span className="plus" aria-hidden="true">{`+${a.personnes.length}`}</span>
@@ -423,7 +426,7 @@ export function PointsMetropole({
                 </span>
                 <a
                   className="bulle2"
-                  href={`#${a.ancre}`}
+                  href={`${pageListes}#${a.ancre}`}
                   aria-label={`${a.libelle}, ${a.personnes.length} collaborateurs : voir la liste de ${a.libelle}`}
                   style={{ left: cx, top: cy }}
                 >

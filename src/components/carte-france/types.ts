@@ -91,6 +91,12 @@ export interface PropsCarteGenerique {
   compteurs?: ReadonlyArray<CompteurCarte>;
   outreMer?: ReadonlyArray<EncartOutreMer>;
   listes?: ReadonlyArray<ListeCarte>;
+  /**
+   * La page porte déjà l'équivalent texte de la carte : ni listes, ni pied de panneau, ni liste cachée des repères.
+   */
+  sansListes?: boolean | undefined;
+  /** Page qui porte les listes par ville quand la carte n'en rend pas : cible des liens « voir la liste ». */
+  pageListes?: string | undefined;
   /** Conservé pour compatibilité : le format est celui du panneau de référence, il suit la largeur disponible. */
   taille?: "petite" | "moyenne" | "grande";
   /** `panneau` (défaut) : le composant porte son fond sombre ; `transparent` : posé sur une section déjà sombre. */

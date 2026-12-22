@@ -386,7 +386,9 @@ export interface PropsScene {
   classe?: string;
   /** Ancre de la section des listes de la page : repli d'une pastille de plusieurs villes. */
   ancreListes?: string | undefined;
-  /** La scène est elle-même la zone des gestes (hors panneau). */
+  /** Page qui porte les listes par ville ; absente : la page courante. */
+  pageListes?: string | undefined;
+  /** La scène est la zone des gestes : jamais le pied ni les listes (un double-clic sur leur texte le sélectionne). */
   zone?: boolean;
 }
 
@@ -403,6 +405,7 @@ export function SceneCarte({
   couche,
   zoom = [],
   ancreListes,
+  pageListes,
   classe,
   zone = false,
 }: PropsScene) {
@@ -457,7 +460,9 @@ export function SceneCarte({
           </span>
         ) : null}
       </div>
-      {zoom === false ? null : <ChargeurZoom points={zoom} ancreListes={ancreListes} />}
+      {zoom === false ? null : (
+        <ChargeurZoom points={zoom} ancreListes={ancreListes} pageListes={pageListes} />
+      )}
     </div>
   );
 }
@@ -470,6 +475,8 @@ export function CarteFranceGenerique({
   compteurs,
   outreMer,
   listes,
+  sansListes = false,
+  pageListes,
   fond = "panneau",
   decoratif = false,
   enPlus,
@@ -478,8 +485,8 @@ export function CarteFranceGenerique({
   feuille,
   zoom,
 }: PropsCarteGenerique) {
-  const id = useId();
-  const avecListes = Boolean(listes && listes.some((l) => l.items.length > 0));
+  const ancreListes = `listes-${nettoyer(useId())}`;
+  const avecListes = Boolean(!sansListes && listes && listes.some((l) => l.items.length > 0));
   const avecTete = Boolean(compteurs && compteurs.length > 0);
   const avecInfos = Boolean((legende && legende.length > 0) || enPlus);
   const avecOutreMer = Boolean(outreMer && outreMer.length > 0);
@@ -490,7 +497,6 @@ export function CarteFranceGenerique({
       data-fond={fond}
       data-carte-france-unique=""
       {...(avecPied ? { "data-pied": "" } : {})}
-      {...(decoratif ? {} : { "data-zone-zoom": "" })}
       {...attributs}
     >
       {feuille ? (
@@ -526,7 +532,9 @@ export function CarteFranceGenerique({
           ici={ici}
           couche={couche}
           zoom={decoratif ? false : (zoom ?? [])}
-          ancreListes={avecPied ? `listes-${id}` : undefined}
+          ancreListes={avecPied ? ancreListes : undefined}
+          pageListes={pageListes}
+          zone={!decoratif}
         />
         {avecInfos ? (
           <div className="cfu-infos">
@@ -605,7 +613,7 @@ export function CarteFranceGenerique({
         ) : null}
       </div>
       {avecPied ? (
-        <div className="cfu-pied" id={`listes-${id}`}>
+        <div className="cfu-pied" id={ancreListes}>
           {listes?.map((l) =>
             l.items.length > 0 ? (
               <ul
@@ -654,7 +662,7 @@ export function CarteFranceGenerique({
           )}
         </div>
       ) : null}
-      {!decoratif && !avecListes && reperes.length > 0 ? (
+      {!decoratif && !sansListes && !avecListes && reperes.length > 0 ? (
         <ul className="sr-only" aria-label="Repères de la carte">
           {reperes.map((r) => (
             <li key={r.id}>{r.href ? <a href={r.href}>{r.libelle}</a> : r.libelle}</li>

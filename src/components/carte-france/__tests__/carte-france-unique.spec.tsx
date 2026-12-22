@@ -44,7 +44,42 @@ describe("CarteFranceUnique : usages « vitrine »", () => {
   });
 
   it("CARTE-8 : la section des listes porte une ancre unique, celle d'une pastille de plusieurs villes", () => {
-    expect(compte(regions, /class="cfu-pied" id="listes-[^"]+"/g)).toBe(1);
+    expect(compte(regions, /class="cfu-pied" id="listes-[a-zA-Z0-9_-]+"/g)).toBe(1);
+  });
+
+  it("zone des gestes : la scène seule, jamais le panneau entier (ni pied ni listes)", () => {
+    expect(regions).toMatch(/<div class="cfu-scene"[^>]*data-zone-zoom=""/);
+    expect(compte(regions, /data-zone-zoom=""/g)).toBe(1);
+  });
+
+  it("`sansListes` : ni listes, ni pied, ni `data-pied` ; sans la propriété, rien ne change", () => {
+    // Sept personnes d'une même ville : au-delà de la couronne, un « +7 » qui mène à la liste.
+    const sept = Array.from({ length: 7 }, (_, i) => fiche(`p${i}`, `P${i}`, "38", "Voiron"));
+    const rendre = (sansListes?: boolean) => {
+      const o = sansListes ? { sansListes } : {};
+      return [
+        renderToStaticMarkup(<CarteFranceUnique usage="regions" {...o} />),
+        renderToStaticMarkup(<CarteFranceUnique usage="reference" {...o} />),
+        renderToStaticMarkup(
+          <CarteFranceUnique usage="collaborateurs" fiches={sept} hrefListe="/fr/equipe" {...o} />,
+        ),
+      ];
+    };
+    for (const html of rendre()) {
+      expect(compte(html, /class="cfu-pied"/g)).toBe(1);
+      expect(html).toMatch(/<figure[^>]*data-pied=""/);
+      expect(html).toContain('aria-label="Régions"');
+    }
+    for (const html of rendre(true)) {
+      expect(html).not.toContain('class="cfu-pied"');
+      expect(html).not.toMatch(/<figure[^>]*data-pied/);
+      expect(html).not.toContain('aria-label="Régions"');
+      expect(html).not.toContain("Repères de la carte");
+    }
+    // Aucun lien « +N » mort : ancre locale avec les listes, page de l'équipe sans elles.
+    expect(rendre()[2]).toContain('href="#equipe-ville-38-voiron"');
+    expect(rendre(true)[2]).toContain('href="/fr/equipe#equipe-ville-38-voiron"');
+    expect(rendre(true)[2]).not.toContain('href="#');
   });
 
   it("collaborateurs : un point par personne (à sa ville), plus aucun rond régional, pastilles et liens conservés", () => {

@@ -819,6 +819,62 @@ describe("îlot de zoom : tactile", () => {
   });
 });
 
+describe("îlot de zoom : événements `gesture*` de Safari", () => {
+  const geste = (cible: Element, type: string, scale: number): Event => {
+    const e = new Event(type, { bubbles: true, cancelable: true });
+    Object.assign(e, { scale, clientX: 250, clientY: 300 });
+    act(() => {
+      cible.dispatchEvent(e);
+    });
+    return e;
+  };
+
+  it("pavé tactile (aucun doigt sur l'écran) : zoom continu, puis relâchement", () => {
+    const { zone, calque } = monter();
+    geste(zone, "gesturestart", 1);
+    expect(geste(zone, "gesturechange", 2).defaultPrevented).toBe(true);
+    expect(calque.style.transform).toContain("scale(2.0000)");
+    expect(calque.style.willChange).toBe("transform");
+    geste(zone, "gestureend", 2);
+    expect(calque.style.willChange).toBe("");
+    expect(calque.style.transform).toContain("scale(2.0000)");
+  });
+
+  it("iOS : `touch*` ET `gesture*` pour le même pincement, un seul suivi agit et un seul relâchement a lieu", () => {
+    const { zone, calque, scene } = monter();
+    // Chaque relâchement range la scène, qui écrit alors `--lv` : c'est ce qu'on compte.
+    const ecrire = vi.spyOn(scene.style, "setProperty");
+    const rangements = () => ecrire.mock.calls.filter(([nom]) => nom === "--lv").length;
+    toucher(zone, "touchstart", [
+      [200, 300],
+      [300, 300],
+    ]);
+    geste(zone, "gesturestart", 1);
+    toucher(zone, "touchmove", [
+      [150, 300],
+      [350, 300],
+    ]);
+    const suivi = calque.style.transform;
+    expect(suivi).toBe("translate(-250.00px, -300.00px) scale(2.0000)");
+    // Le geste demande une autre échelle : la carte reste au suivi tactile, la page ne zoome pas.
+    expect(geste(zone, "gesturechange", 3).defaultPrevented).toBe(true);
+    expect(calque.style.transform).toBe(suivi);
+    // Fin du geste avant celle des doigts : rien n'est relâché.
+    const avant = rangements();
+    geste(zone, "gestureend", 3);
+    expect(rangements()).toBe(avant);
+    expect(calque.style.willChange).toBe("transform");
+    // Les doigts se lèvent : LE relâchement ; un `gestureend` arrivé après n'en fait pas un second.
+    toucher(zone, "touchend", []);
+    expect(rangements()).toBe(avant + 1);
+    expect(calque.style.willChange).toBe("");
+    geste(zone, "gesturechange", 3);
+    geste(zone, "gestureend", 3);
+    expect(rangements()).toBe(avant + 1);
+    expect(calque.style.transform).toBe(suivi);
+  });
+});
+
 /** Scène dont une ville n'a AUCUN point rendu par le serveur : seulement son lien « +N » vers la liste. */
 function SceneSansPoint({
   points,
@@ -904,6 +960,20 @@ describe("îlot de zoom : ville sans point rendu par le serveur (« +N »)", () 
     expect(auMax[0]!.tagName).toBe("A");
     expect(auMax[0]!.getAttribute("href")).toBe("#listes-z");
     expect(auMax[0]!.textContent).toBe("2");
+  });
+
+  it("carte sans listes : la pastille mène à la liste de la page qui la porte", () => {
+    const sept = Array.from({ length: 7 }, (_, i) => pt(`m${i}`, 520, 250, "Paris"));
+    const { container } = render(
+      <div data-cadre-carte="">
+        <div data-calque="">
+          <div data-pastilles="" />
+        </div>
+        <ZoomCarte points={sept} pageListes="/fr/equipe" />
+      </div>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Zoomer" }));
+    expect(actives(container)[0]!.getAttribute("href")).toBe("/fr/equipe#liste-Paris");
   });
 
   it("CARTE-8 : plusieurs villes, page sans section de listes : aucun lien vers une seule des villes", () => {
@@ -1056,6 +1126,17 @@ describe("feuille de la scène : taille constante à l'écran et formats", () =>
     expect(contourFixe).toContain('vector-effect="non-scaling-stroke"');
     expect(contourFixe).not.toContain("cfu-contour");
     expect(CSS_SCENE.match(/cfu-contour/g)).toHaveLength(1);
+  });
+
+  it("aucun raccourci `font` avec `inherit` : invalide, le navigateur ignorerait toute la déclaration", () => {
+    expect(CSS_SCENE.match(/font:[^;}]*\binherit\b/g)).toBeNull();
+    // Graisse et taille voulues, en propriétés séparées.
+    for (const c of ["pastille", "niv", "bulle", "voile"])
+      expect(CSS_SCENE).toMatch(
+        new RegExp(
+          `\\.cfu-${c}\\{[^}]*font-weight:\\d+;font-size:[\\d.]+rem;line-height:[\\d.]+;font-family:inherit`,
+        ),
+      );
   });
 
   it("aucun sélecteur nu : chaque règle de la feuille commence dans la carte (.cfu…)", () => {
