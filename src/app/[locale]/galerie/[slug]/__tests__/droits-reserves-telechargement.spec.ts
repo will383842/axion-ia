@@ -166,3 +166,20 @@ describe.each([
     }
   });
 });
+
+it("JPG d'un logo détouré : le tour transparent sort blanc, jamais noir", async () => {
+  bd.image = image("all-rights-reserved-press", "logo");
+  bd.fichier = await sharp({
+    create: { width: 8, height: 8, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+  })
+    .webp({ lossless: true })
+    .toBuffer();
+  const res = await GET(
+    new Request(`https://axion-ia.com/fr/galerie/${SLUG}/telecharger?format=jpeg`) as never,
+    { params: Promise.resolve({ locale: "fr" as const, slug: SLUG }) },
+  );
+  const brut = await sharp(Buffer.from(await res.arrayBuffer()))
+    .raw()
+    .toBuffer();
+  expect(Math.min(...brut)).toBeGreaterThan(250);
+});
