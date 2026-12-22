@@ -25,7 +25,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     title: "Williams Jullin échange dans un atelier lumineux",
     metaTitle: "Williams Jullin échange dans un atelier · Axion-IA.com",
     metaDescription:
-      "Williams Jullin, fondateur d'Axion-IA.com, veste beige et T-shirt blanc, explique de la main dans un atelier aux grandes baies vitrées, près d'un plan de travail en bois.",
+      "Williams Jullin, fondateur d'Axion-IA.com, en veste beige, explique de la main dans un atelier aux grandes baies vitrées, près d'un plan de travail en bois.",
     ogDescription:
       "Williams Jullin, fondateur d'Axion-IA.com, en veste beige, échange avec un interlocuteur dans un atelier lumineux.",
     alt: "Williams Jullin, fondateur d'Axion-IA.com, en veste beige sur un T-shirt blanc, la main levée pour expliquer, dans un atelier aux baies vitrées",
@@ -51,7 +51,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     title: "Journée IA en santé : visuel de présentation",
     metaTitle: "Journée IA en santé, avec Williams Jullin · Axion-IA.com",
     metaDescription:
-      "Visuel « Journée IA en santé » d'Axion-IA.com : Williams Jullin, fondateur, anime une réunion autour d'un écran sur l'audit, les cas d'usage et la formation des équipes.",
+      "Visuel « Journée IA en santé » d'Axion-IA.com : Williams Jullin, fondateur, anime une réunion sur l'audit, les cas d'usage et la formation des équipes.",
     ogDescription:
       "Journée IA en santé : audit, cas d'usage et formation des équipes, animée par Williams Jullin, fondateur d'Axion-IA.com.",
     alt: "Visuel « Journée IA en santé » : Williams Jullin, fondateur d'Axion-IA.com, en costume sombre, anime une réunion devant un écran et un tableau de papier",
@@ -77,7 +77,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     title: "Williams Jullin présente l'IA et le contrôle qualité",
     metaTitle: "Williams Jullin : IA et contrôle qualité · Axion-IA.com",
     metaDescription:
-      "Williams Jullin, fondateur d'Axion-IA.com, présente devant des équipes en tenue de travail un exemple d'IA appliquée au contrôle qualité d'une PME industrielle.",
+      "Williams Jullin, fondateur d'Axion-IA.com, présente à des équipes en tenue de travail un exemple d'IA pour le contrôle qualité d'une PME industrielle.",
     ogDescription:
       "Williams Jullin, fondateur d'Axion-IA.com, présente un exemple d'IA pour le contrôle qualité d'une PME industrielle.",
     alt: "Williams Jullin, fondateur d'Axion-IA.com, en blazer sombre, montre un écran « L'IA au service de notre PME industrielle » à des équipes en tenue de travail",
