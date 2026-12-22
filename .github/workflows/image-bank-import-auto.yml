@@ -4,6 +4,7 @@ name: Image Bank · Import des nouvelles images
 # deploy-coolify.yml quand le lot mis en ligne touche les images ; lançable à la main.
 # La portée est écrite en dur (`nouvelles-seulement`) : aucune entrée ne permet « toutes ».
 # Interrupteur : variable de dépôt IMPORT_IMAGES_AUTO (absente = éteint, essai, actif).
+# Mode d'emploi (allumer, rattraper un import manqué) : docs/runbooks/R39-import-images-interrupteur.md.
 
 on:
   workflow_dispatch:
@@ -147,12 +148,13 @@ jobs:
           set -euo pipefail
           ssh prod "docker exec '$NOM' node $DOSSIER/seed-images.cjs --portee=nouvelles-seulement --a-blanc --plafond=$PLAFOND 2>&1" \
             | tee essai.txt
-          plan=$(grep -E '^PLAN creations=[0-9]+ ' essai.txt) \
+          plan=$(grep -E '^PLAN creations=[0-9]+ .* attente=[0-9]+ ' essai.txt) \
             || { echo "::error::Plan illisible : rien n'est importé."; exit 1; }
           n=$(printf '%s\n' "$plan" | sed -E 's/^PLAN creations=([0-9]+) .*/\1/')
-          echo "creations=$n" >> "$GITHUB_OUTPUT"
+          attente=$(printf '%s\n' "$plan" | sed -E 's/.* attente=([0-9]+) .*/\1/')
+          printf 'creations=%s\nattente=%s\n' "$n" "$attente" >> "$GITHUB_OUTPUT"
           echo "$plan" >> "$GITHUB_STEP_SUMMARY"
-          case "$plan" in *" attente=0 "*) ;; *) echo "::warning::Fiches sans fichier image servi : $plan" ;; esac
+          [ "$attente" = 0 ] || echo "::warning::Fiches sans fichier image servi : $plan"
 
       - name: Import réel
         if: inputs.mode == 'reel' && steps.essai.outputs.creations != '0'
@@ -168,6 +170,16 @@ jobs:
           grep -qx "IMPORT creations=$ATTENDU" reel.txt \
             || { echo "::error::Le nombre créé diffère de l'essai ($ATTENDU)."; exit 1; }
           echo "$ATTENDU image(s) importée(s)." >> "$GITHUB_STEP_SUMMARY"
+
+      # Après l'import : les fiches complètes sont déjà créées, seule l'alerte part.
+      - name: Signaler les fiches en attente
+        if: inputs.mode == 'reel' && steps.essai.outputs.attente != '0'
+        env:
+          ATTENTE: ${{ steps.essai.outputs.attente }}
+        run: |
+          grep -F '(en attente :' essai.txt | tee -a "$GITHUB_STEP_SUMMARY" || true
+          echo "::error::$ATTENTE fiche(s) non créée(s), fichier image absent du site. Les autres sont importées."
+          exit 1
 
       - name: Nettoyer le conteneur
         if: always() && steps.conteneur.outputs.nom != ''
@@ -195,7 +207,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          corps="Import des nouvelles images arrêté (mode $MODE, commit ${SHA:0:9}). Le site est en ligne. Lire l'étape rouge : $LIEN"
+          corps="Import des nouvelles images arrêté ou incomplet (mode $MODE, commit ${SHA:0:9}). Le site est en ligne. Lire l'étape rouge : $LIEN"
           gh label create import-images-alerte --force --color B23F16 \
             --description "Import automatique des images en échec"
           numero=$(gh issue list --label import-images-alerte --state open --json number --jq '.[0].number // empty')
@@ -214,7 +226,7 @@ jobs:
           [ -n "$SECRET" ] || { echo "::warning::Secret absent, pas de Telegram."; exit 0; }
           # deployResult « skipped » : la route n'inscrit pas de faux échec au journal des mises en ligne.
           charge=$(jq -nc --arg sha "${SHA:0:8}-images" --arg lien "$LIEN" \
-            '{success:false,sha:$sha,branch:"main",actor:"import-images",subject:"Site EN LIGNE. Import des nouvelles images arrêté : voir le lien.",buildResult:"import images",deployResult:"skipped",runUrl:$lien}')
+            '{success:false,sha:$sha,branch:"main",actor:"import-images",subject:"Site EN LIGNE. Import des nouvelles images arrêté ou incomplet : voir le lien.",buildResult:"import images",deployResult:"skipped",runUrl:$lien}')
           curl -fsS -o /dev/null -m 20 -X POST https://axion-ia.com/api/internal/deploy-notify \
             -H "Content-Type: application/json" -H "X-Revalidate-Secret: $SECRET" --data "$charge" \
             || echo "::warning::Telegram non délivré, l'issue fait foi."
