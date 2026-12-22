@@ -177,65 +177,74 @@ export function CorpsSousProcesseurs2027(p: PropsCorpsSousProcesseurs): ReactNod
             <div className="t-grille t-grille--2">
               {g.fiches.map((s) => (
                 <article className="t-carte" key={s.name}>
-                  <div className="t-tete">
-                    <h3>{s.name}</h3>
-                    {s.statut === "attente" ? (
-                      <span className="t-pill t-pill--attente" title={s.titreAttente}>
-                        {isFr ? "Activation en attente" : "Pending activation"}
-                      </span>
-                    ) : s.statut === "historique" ? (
-                      <span className="t-pill t-pill--histo">
-                        {isFr ? "Historique" : "Historical"}
-                      </span>
-                    ) : (
-                      <span className="t-pill t-pill--ok">{isFr ? "Actif" : "Active"}</span>
-                    )}
-                  </div>
-                  <p className="t-lieu">{s.location}</p>
-                  <div className="t-pills">
-                    <Pastille b={s.dpa} />
-                    <Pastille b={s.transfert} />
-                  </div>
-                  <dl className="t-champs">
-                    <div className="t-large-c">
-                      <dt>{isFr ? "Finalité" : "Purpose"}</dt>
-                      <dd>
-                        <AvecCode texte={s.purpose} />
-                      </dd>
+                  {/* Fiche repliée au téléphone (25 fiches dépliées = 38 000 px), dépliée dès 768 px par la feuille :
+                      tout le texte reste dans le HTML. */}
+                  <details>
+                    <summary>
+                      <div className="t-tete">
+                        <h3>{s.name}</h3>
+                        {s.statut === "attente" ? (
+                          <span className="t-pill t-pill--attente" title={s.titreAttente}>
+                            {isFr ? "Activation en attente" : "Pending activation"}
+                          </span>
+                        ) : s.statut === "historique" ? (
+                          <span className="t-pill t-pill--histo">
+                            {isFr ? "Historique" : "Historical"}
+                          </span>
+                        ) : (
+                          <span className="t-pill t-pill--ok">{isFr ? "Actif" : "Active"}</span>
+                        )}
+                      </div>
+                      <p className="t-lieu">{s.location}</p>
+                      <span className="pl" aria-hidden="true" />
+                    </summary>
+                    <div className="t-fiche-c">
+                      <div className="t-pills">
+                        <Pastille b={s.dpa} />
+                        <Pastille b={s.transfert} />
+                      </div>
+                      <dl className="t-champs">
+                        <div className="t-large-c">
+                          <dt>{isFr ? "Finalité" : "Purpose"}</dt>
+                          <dd>
+                            <AvecCode texte={s.purpose} />
+                          </dd>
+                        </div>
+                        <div className="t-large-c">
+                          <dt>{isFr ? "Données traitées" : "Data processed"}</dt>
+                          <dd>
+                            <AvecCode texte={s.data} />
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>{isFr ? "Serveurs" : "Servers"}</dt>
+                          <dd>
+                            <AvecCode texte={s.servers} />
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>{isFr ? "Base légale" : "Legal basis"}</dt>
+                          <dd>
+                            <AvecCode texte={s.legalBasis} />
+                          </dd>
+                        </div>
+                      </dl>
+                      {s.documentationUrl ? (
+                        <p className="t-doc">
+                          <a
+                            className="t-lien"
+                            href={s.documentationUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {isFr
+                              ? "Documentation & DPA du prestataire\u00a0→"
+                              : "Provider documentation & DPA\u00a0→"}
+                          </a>
+                        </p>
+                      ) : null}
                     </div>
-                    <div className="t-large-c">
-                      <dt>{isFr ? "Données traitées" : "Data processed"}</dt>
-                      <dd>
-                        <AvecCode texte={s.data} />
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>{isFr ? "Serveurs" : "Servers"}</dt>
-                      <dd>
-                        <AvecCode texte={s.servers} />
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>{isFr ? "Base légale" : "Legal basis"}</dt>
-                      <dd>
-                        <AvecCode texte={s.legalBasis} />
-                      </dd>
-                    </div>
-                  </dl>
-                  {s.documentationUrl ? (
-                    <p className="t-doc">
-                      <a
-                        className="t-lien"
-                        href={s.documentationUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {isFr
-                          ? "Documentation & DPA du prestataire\u00a0→"
-                          : "Provider documentation & DPA\u00a0→"}
-                      </a>
-                    </p>
-                  ) : null}
+                  </details>
                 </article>
               ))}
             </div>

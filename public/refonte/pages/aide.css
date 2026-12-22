@@ -722,3 +722,132 @@
     min-height: 64px;
   }
 }
+
+/* ───── Finition (22/12/2026) ───── */
+/* Repères du bandeau : l'écart utilisait un jeton absent du socle (« --s-5 »), donc aucun écart : « de lecture »
+   et « mise à jour » se touchaient. Chiffres en brique comme la maquette. */
+.p27 .ai-chiffres {
+  gap: var(--s-2) var(--s-4);
+}
+.p27 .ai-chiffres li {
+  gap: 2px;
+}
+.p27 .ai-chiffres b {
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--color-terracotta-deep);
+}
+/* Lien de l'auteur : zone de toucher agrandie sans décaler la ligne (le remplissage vertical d'un lien en ligne
+   ne déplace rien). */
+.p27 .ai-chiffres a {
+  padding-block: 12px;
+  color: var(--color-fg);
+}
+/* Titre d'article : pas de mot seul en dernière ligne, pas de coupure au milieu d'un mot. */
+.p27 .ai-hero .p27-h--1 {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.p27 .ai-hero:not(.ai-hero--hub) .p27-h--1 {
+  max-width: 20ch;
+  font-size: clamp(2rem, 1.2rem + 3.4vw, 3.75rem);
+  line-height: 1.04;
+}
+/* Corps de l'article : aligné sur le bord gauche du bandeau (la colonne partait du milieu de la page). */
+.p27 .ai-art {
+  max-width: var(--container);
+}
+.p27 .ai-art > * {
+  width: 100%;
+  max-width: 52rem;
+}
+.p27 .ai-corps p,
+.p27 .ai-ia p {
+  max-width: 38rem;
+}
+.p27 .ai-bref {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.p27 .ai-txt .p27-h--2 {
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+}
+.p27 .ai-ia {
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.p27 .ai-ia summary {
+  list-style: none;
+}
+.p27 .ai-ia summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .ai-ia summary::after {
+  content: "";
+  margin-left: auto;
+  width: 10px;
+  height: 10px;
+  border-right: 2.5px solid var(--color-terracotta);
+  border-bottom: 2.5px solid var(--color-terracotta);
+  transform: rotate(45deg);
+}
+.p27 .ai-ia[open] summary::after {
+  transform: rotate(-135deg);
+}
+/* Cartes de questions : le texte prend la place, la flèche reste à droite. */
+.p27 .ai-liste a > .ai-tx,
+.p27 .ai-liste a > span:not(.ai-pt) {
+  flex: 1;
+  min-width: 0;
+}
+/* Survol et focus : même langage que le reste du site, sans mouvement si l'appareil le demande. */
+.p27 .ai-liste a:hover,
+.p27 .ai-plus a:hover {
+  border-color: var(--color-terracotta);
+}
+.p27 .ai-rech input:focus-visible {
+  outline: 3px solid var(--color-terracotta);
+  outline-offset: 3px;
+}
+.p27 .ai-tuiles a:focus-visible,
+.p27 .ai-liste a:focus-visible,
+.p27 .ai-plus a:focus-visible {
+  outline: 3px solid var(--color-terracotta-deep);
+  outline-offset: 3px;
+}
+.p27 .ai-tuiles a.tt-brique:focus-visible,
+.p27 .ai-tuiles a.tt-mocha:focus-visible,
+.p27 .ai-tuiles a.tt-encre:focus-visible {
+  outline-color: var(--color-pep-safran);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .ai-tuiles a,
+  .p27 .ai-liste a,
+  .p27 .ai-plus a {
+    transition:
+      transform 0.18s ease,
+      border-color 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+  .p27 .ai-tuiles a:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px -18px var(--color-ink);
+  }
+  .p27 .ai-liste a > svg,
+  .p27 .ai-plus a > svg,
+  .p27 .ai-tuiles small svg {
+    transition: transform 0.18s ease;
+  }
+  .p27 .ai-liste a:hover > svg,
+  .p27 .ai-plus a:hover > svg,
+  .p27 .ai-tuiles a:hover small svg {
+    transform: translateX(4px);
+  }
+}
+/* Étiquette de thème des cartes : 13 px, sous le plancher de lecture. 14 px. */
+.p27 .ai-liste small {
+  font-size: 0.875rem;
+}

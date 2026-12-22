@@ -184,3 +184,12 @@
     border: 0;
   }
 }
+
+/* ───── Finition (22/12/2026) ───── */
+/* Le bouton portait deux flèches : celle du gabarit et celle que le socle ajoute à tout « p27-btn ». Une seule. */
+.p27 .cr-hero .cr-presse .p27-btn .cr-go {
+  display: none;
+}
+.p27 .cr-hero .p27-h--1 {
+  text-wrap: balance;
+}
