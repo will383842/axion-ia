@@ -85,7 +85,7 @@ export const CLES_EQUIPE = {
   nouvelArrivant: "equipe.nouvel_arrivant",
   /** Console des demandes : écran « À appeler maintenant » (file des clients à appeler). Éteint par défaut. */
   consoleAppels: "equipe.console_appels",
-  /** Fiche locale par département : la recherche (compte A, sous plafonds). Éteint par défaut. */
+  /** Fiche locale par département : la recherche (compte désigné, sous plafonds). Éteint par défaut. */
   fichesDepartement: "equipe.fiches_departement",
   /** Fiche locale par département : l'affichage sur les pages. Éteint par défaut. */
   fichesDepartementAffichage: "equipe.fiches_departement_affichage",
