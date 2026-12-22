@@ -53,8 +53,7 @@ const REASONS: ReadonlyArray<Reason> = [
     titleEn: "The whole AI chain",
     bodyFr:
       "De l'audit à l'implémentation : une même équipe maîtrise toute la chaîne, jusqu'à l'exécution.",
-    bodyEn:
-      "From audit to implementation: one team masters the whole chain, through to delivery.",
+    bodyEn: "From audit to implementation: one team masters the whole chain, through to delivery.",
   },
   {
     icon: ShieldCheck,

@@ -508,7 +508,11 @@ const EN: TextesPageGuide = {
     promesse:
       "What an executive must know before deploying AI: uses, real costs, data, the AI Act, return on investment.",
     envoi: "Sent to you by email within minutes, free.",
-    reperes: ["13 ready-to-use tools", "Public sources cited", "Small businesses, SMEs, associations"],
+    reperes: [
+      "13 ready-to-use tools",
+      "Public sources cited",
+      "Small businesses, SMEs, associations",
+    ],
     altCouverture:
       "Cover of Axion-IA.com's Enterprise AI guide, September 2026 edition, for small businesses and SMEs (in French).",
   },
