@@ -27,6 +27,11 @@
 # Reprise : quand une CI lourde se termine (workflow_run), le job `reprise` relance la CI
 # annulée de la plus ancienne PR prête portant `attente-file`, si le plafond le permet.
 # Une seule PR relancée par passage.
+# Retouches de relecture : le garde n'annule que les runs de ci.yml (la reprise ne relance que
+# ci.yml : un autre workflow annulé resterait annulé pour toujours) ; et les deux jobs ne comptent
+# que les runs créés depuis moins de 6 h (des runs de ci.yml restent `queued` depuis des semaines,
+# sans jamais partir : ils fausseraient le compte pour toujours). La reprise ne relance qu'un run
+# `cancelled`.
 name: Garde de file (PR prête)
 
 on:
@@ -63,6 +68,9 @@ jobs:
           MAX_CI_LOURDES: '4'
         run: |
           set -uo pipefail
+          # Runs fantômes : on ne compte que les runs créés depuis moins de 6 h.
+          LIMITE=$(date -u -d '6 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          export LIMITE
 
           # Priorité : label lu par REST (le contexte d'événement peut être périmé).
           if ! labels=$(gh api "repos/$REPO/pulls/$PR" -q '[.labels[].name] | join(",")'); then
@@ -77,7 +85,7 @@ jobs:
           for etat in queued in_progress; do
             # Les runs de CETTE PR (même commit) ne comptent pas : ils démarrent avec elle.
             if ! ids=$(gh api "repos/$REPO/actions/runs?status=$etat&per_page=100" \
-                 -q '.workflow_runs[] | select(.head_sha != $ENV.HEAD_SHA) | .id'); then
+                 -q '.workflow_runs[] | select(.head_sha != $ENV.HEAD_SHA and .created_at > $ENV.LIMITE) | .id'); then
               echo "Mesure impossible : on laisse passer."
               exit 0
             fi
@@ -93,7 +101,7 @@ jobs:
           lourdes=0
           for etat in queued in_progress; do
             if ! n=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?status=$etat&event=pull_request&per_page=100" \
-                 -q '[.workflow_runs[] | select(.head_sha != $ENV.HEAD_SHA)] | length'); then
+                 -q '[.workflow_runs[] | select(.head_sha != $ENV.HEAD_SHA and .created_at > $ENV.LIMITE)] | length'); then
               echo "Mesure impossible : on laisse passer."
               exit 0
             fi
@@ -112,9 +120,9 @@ jobs:
           fi
 
           echo "::warning::File chargée ($taches jobs en attente, $lourdes CI lourdes) : la PR #$PR attend."
-          # (i) Annule la CI lourde déjà lancée pour ce commit (événement pull_request).
-          for run in $(gh api "repos/$REPO/actions/runs?head_sha=$HEAD_SHA&event=pull_request&per_page=50" \
-                 -q '.workflow_runs[] | select(.status != "completed" and .name != "Garde de file (PR prête)") | .id'); do
+          # (i) Annule la CI lourde (ci.yml seul : la reprise ne relance que lui) de ce commit.
+          for run in $(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$HEAD_SHA&event=pull_request&per_page=20" \
+                 -q '.workflow_runs[] | select(.status != "completed") | .id'); do
             gh run cancel "$run" -R "$REPO" || true
           done
           # (ii) Label d'attente, par REST.
@@ -144,10 +152,13 @@ jobs:
           MAX_CI_LOURDES: '4'
         run: |
           set -uo pipefail
+          # Runs fantômes : on ne compte que les runs créés depuis moins de 6 h.
+          LIMITE=$(date -u -d '6 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          export LIMITE
           lourdes=0
           for etat in queued in_progress; do
             if ! n=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?status=$etat&event=pull_request&per_page=100" \
-                 -q '.total_count'); then
+                 -q '[.workflow_runs[] | select(.created_at > $ENV.LIMITE)] | length'); then
               echo "Mesure impossible : on ne relance rien."
               exit 0
             fi
@@ -171,10 +182,14 @@ jobs:
             if [ "$draft" != "false" ]; then
               continue
             fi
-            run=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$sha&event=pull_request&per_page=1" \
-                  -q '.workflow_runs[0].id // empty') || run=""
+            res=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$sha&event=pull_request&per_page=1" \
+                  -q '.workflow_runs[0] // empty | [.id, .conclusion] | @tsv') || res=""
+            run=${res%%$'\t'*}
+            conclusion=${res##*$'\t'}
             gh api -X DELETE "repos/$REPO/issues/$pr/labels/attente-file" >/dev/null || true
-            if [ -n "$run" ]; then
+            if [ -n "$run" ] && [ "$conclusion" != "cancelled" ]; then
+              echo "PR #$pr : le run $run n'est pas annulé (conclusion « $conclusion ») : label retiré, pas de relance."
+            elif [ -n "$run" ]; then
               echo "Reprise de la PR #$pr : relance du run $run."
               gh run rerun "$run" -R "$REPO" || echo "::warning::Relance impossible pour le run $run."
             else
