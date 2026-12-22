@@ -22,6 +22,15 @@ const REPAREES: ReadonlyArray<readonly [string, number, number]> = [
   ["axion-ia-audit-ia-identification-gains-potentiels-automatisation-banniere", 1774, 887],
   ["axion-ia-catalogue-services-ia-b2b-consulting-formation-france-banniere", 1774, 887],
   ["axion-ia-methode-intervention-sur-mesure-objectifs-mesurables-banniere", 1774, 887],
+  ["axion-ia-analyse-contrat-clauses-risque-68-pages-2-minutes-ia-banniere", 1440, 1080],
+  ["axion-ia-crm-scoring-contacts-action-automatique-bon-moment-banniere", 1080, 1080],
+  ["axion-ia-dispatch-interventions-carte-technicien-bon-endroit-ia-banniere", 1080, 1080],
+  ["axion-ia-gestion-factures-comptabilite-capture-extraction-validation-ia-banniere", 1440, 1080],
+  ["axion-ia-personnalisation-temps-reel-2847-visiteurs-experience-unique-ia-banniere", 1536, 1024],
+  ["axion-ia-prevision-tresorerie-90-jours-zero-saisie-zero-surprise-banniere", 1440, 1080],
+  ["axion-ia-rapport-performance-hebdomadaire-automatique-lundi-matin-banniere", 1440, 1080],
+  ["axion-ia-tampon-validation-encre-terracotta-automatisation-documents-banniere", 1440, 1080],
+  ["axion-ia-veille-concurrentielle-847-sources-12-signaux-ia-banniere", 1080, 1080],
 ];
 
 const pixels = (image: ReturnType<typeof sharp>) =>
