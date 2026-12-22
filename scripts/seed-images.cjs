@@ -1064,7 +1064,14 @@ function lireLotsDesLots() {
 //  - les valeurs d'AVANT sont écrites dans un fichier JSON (SEED_SAUVEGARDE, défaut
 //    /tmp/sauvegarde-maj-textes-lots.json) avant toute écriture ; `--sauvegarde-seule`
 //    n'écrit que ce fichier (le workflow le publie en artefact, puis lance l'écriture) ;
-//  - toutes les écritures tiennent dans UNE transaction, relue avant validation.
+//  - toutes les écritures tiennent dans UNE transaction, relue avant validation ;
+//  - un texte RETOUCHÉ À LA MAIN n'est jamais écrasé : si un champ à changer porte en base
+//    une valeur que le dépôt n'a jamais écrite (`anciens-textes.json`), la fiche entière est
+//    sautée et comptée à part ;
+//  - verrou sur `updatedAt` de l'image et de la traduction : une ligne modifiée entre la
+//    lecture et l'écriture annule tout ;
+//  - retour arrière : `--portee=maj-textes-lots --retablir=<sauvegarde.json>` (essai avec
+//    `--a-blanc`), voir `retablirTextesLots`.
 // Garde : `tests/unit/seo/seed-images-maj-textes-lots.spec.ts`.
 const CHAMPS_TEXTE_TRADUCTION = [
   "title",
@@ -1201,6 +1208,41 @@ function canonique(valeur) {
   return JSON.stringify(valeur);
 }
 
+/** Empreinte courte d'une valeur de champ (`undefined` et `null` : même empreinte). */
+const empreinteTexte = (valeur) =>
+  createHash("sha256").update(canonique(valeur)).digest("hex").slice(0, 16);
+
+/**
+ * Empreintes de tous les textes que le dépôt a portés, par slug puis par champ. Fichier tenu
+ * par `scripts/image-bank/anciens-textes.cjs`. Absent ou illisible : refus (on ne saurait pas
+ * reconnaître une retouche). SEED_ANCIENS_TEXTES = un autre fichier (tests).
+ */
+function lireAnciensTextes() {
+  const chemin = [
+    process.env.SEED_ANCIENS_TEXTES,
+    path.join(__dirname, "anciens-textes.json"), // conteneur : à côté du script (/tmp)
+    path.join(__dirname, "..", "docs", "image-bank", "anciens-textes.json"), // dépôt
+  ].find((c) => c && fs.existsSync(c));
+  if (!chemin) throw new RefusLots(["liste des anciens textes introuvable (anciens-textes.json)"]);
+  let anciens;
+  try {
+    anciens = JSON.parse(fs.readFileSync(chemin, "utf8"));
+  } catch (err) {
+    throw new RefusLots([`liste des anciens textes illisible : ${err.message}`]);
+  }
+  if (!anciens || typeof anciens !== "object" || Object.keys(anciens).length === 0) {
+    throw new RefusLots(["liste des anciens textes vide"]);
+  }
+  return anciens;
+}
+
+/** Champs à changer dont la valeur en base n'est pas un ancien texte du dépôt. */
+function champsRetouches(anciens, slug, avant) {
+  return Object.entries({ ...avant.image, ...avant.traduction })
+    .filter(([champ, v]) => !(anciens[slug]?.[champ] ?? []).includes(empreinteTexte(v)))
+    .map(([champ]) => champ);
+}
+
 /**
  * Ce que la fiche du dépôt change dans la ligne lue en base : { image, traduction }.
  * La fiche est supposée validée (`defautsDesLots`) : jamais de `null` ni de vide écrit.
@@ -1225,6 +1267,7 @@ async function lireLignes(db, slug) {
     where: { slug },
     select: {
       id: true,
+      updatedAt: true,
       keywordsPrimary: true,
       keywordsSecondary: true,
       isActive: true,
@@ -1236,6 +1279,7 @@ async function lireLignes(db, slug) {
     where: { imageId_languageCode: { imageId: image.id, languageCode: "fr" } },
     select: {
       id: true,
+      updatedAt: true,
       isPublished: true,
       title: true,
       alt: true,
@@ -1269,11 +1313,18 @@ const montrer = (v) => JSON.stringify(v ?? null);
 const valeursAvant = (ligne, diff) =>
   Object.fromEntries(Object.keys(diff).map((c) => [c, ligne[c] ?? null]));
 
+/** Une écriture qui ne trouve plus sa ligne telle que lue lève : la transaction est annulée. */
+async function ecrireVerrouillee(table, slug, quoi, requete) {
+  const { count } = await table.updateMany(requete);
+  if (count !== 1) throw new Error(`${quoi} modifiée entre-temps : ${slug}`);
+}
+
 /**
  * Reporte en base les textes des fiches des lots. `aBlanc` : aucune écriture.
  * `lots` : lots lus un à un (contrôle absent / vide). `sauvegardeSeule` : écrit le fichier
  * des valeurs d'avant puis s'arrête. Lève `RefusLots` au moindre défaut des lots.
- * Rend { total, lues, absentes, cachees, aModifier, modifiees, inchangees, restantes, erreurs }.
+ * `anciens` : empreintes des anciens textes du dépôt (défaut : `lireAnciensTextes`).
+ * Rend { total, lues, absentes, cachees, retouchees, aModifier, modifiees, inchangees, restantes, erreurs }.
  */
 async function majTextesLots(
   db,
@@ -1283,6 +1334,7 @@ async function majTextesLots(
     journal = console,
     lots,
     masquees,
+    anciens,
     sauvegarde = SAUVEGARDE_DEFAUT,
     sauvegardeSeule = false,
     maintenant = () => new Date(),
@@ -1296,12 +1348,14 @@ async function majTextesLots(
     throw new RefusLots(["client sans $transaction : écriture refusée"]);
   }
   const caches = masquees ?? lireSlugsMasques();
+  const connus = anciens ?? lireAnciensTextes();
 
   const bilan = {
     total: fiches.length,
     lues: 0,
     absentes: 0,
     cachees: 0,
+    retouchees: 0,
     aModifier: 0,
     modifiees: 0,
     inchangees: 0,
@@ -1330,16 +1384,26 @@ async function majTextesLots(
         bilan.inchangees++;
         continue;
       }
+      const avant = {
+        image: valeursAvant(lignes.image, ecarts.image),
+        traduction: valeursAvant(lignes.traduction, ecarts.traduction),
+      };
+      const retouches = champsRetouches(connus, entree.slug, avant);
+      if (retouches.length > 0) {
+        bilan.retouchees++;
+        journal.log(
+          `  ✋ [${entree.module}] ${entree.slug} (retouchée à la main, sautée : ${retouches.join(", ")})`,
+        );
+        continue;
+      }
       bilan.aModifier++;
       plan.push({
         entree,
         imageId: lignes.image.id,
         traductionId: lignes.traduction.id,
+        lueLe: { image: lignes.image.updatedAt, traduction: lignes.traduction.updatedAt },
         ecarts,
-        avant: {
-          image: valeursAvant(lignes.image, ecarts.image),
-          traduction: valeursAvant(lignes.traduction, ecarts.traduction),
-        },
+        avant,
       });
     } catch (err) {
       journal.error(`  ✗ [${entree.module}] ${entree.slug}: ${err.message}`);
@@ -1358,17 +1422,23 @@ async function majTextesLots(
   }
   if (aBlanc || bilan.erreurs > 0) return bilan; // une lecture en erreur interdit d'écrire
 
-  // 4. Sauvegarde des valeurs d'avant, relue, AVANT toute écriture.
+  // 4. Sauvegarde des valeurs d'avant, relue, AVANT toute écriture. `ecritLe` : la date que
+  // l'écriture posera ; `null` si on ne fait que sauvegarder (le retour arrière garde alors
+  // la date de la ligne, faute de savoir si elle a bougé depuis).
+  const ecritLe = maintenant();
   if (plan.length > 0 || sauvegardeSeule) {
     const contenu = {
       version: 1,
-      date: maintenant().toISOString(),
+      date: ecritLe.toISOString(),
       portee: "maj-textes-lots",
+      ecritLe: aEcrire ? ecritLe.toISOString() : null,
       fiches: plan.map((p) => ({
         slug: p.entree.slug,
         imageId: p.imageId,
         traductionId: p.traductionId,
+        updatedAt: p.lueLe,
         avant: p.avant,
+        apres: p.ecarts,
       })),
     };
     fs.writeFileSync(sauvegarde, JSON.stringify(contenu, null, 2));
@@ -1386,14 +1456,15 @@ async function majTextesLots(
       async (tx) => {
         for (const p of plan) {
           // La date de la page, du JSON-LD et du plan d'images lit `ImageAsset.updatedAt`.
-          await tx.imageAsset.update({
-            where: { id: p.imageId },
-            data: { ...p.ecarts.image, updatedAt: maintenant() },
+          // Verrou : ni l'image ni la traduction n'ont bougé depuis la lecture.
+          await ecrireVerrouillee(tx.imageAsset, p.entree.slug, "image", {
+            where: { id: p.imageId, updatedAt: p.lueLe.image },
+            data: { ...p.ecarts.image, updatedAt: ecritLe },
           });
           if (Object.keys(p.ecarts.traduction).length > 0) {
-            await tx.imageAssetTranslation.update({
-              where: { id: p.traductionId },
-              data: p.ecarts.traduction,
+            await ecrireVerrouillee(tx.imageAssetTranslation, p.entree.slug, "traduction", {
+              where: { id: p.traductionId, updatedAt: p.lueLe.traduction },
+              data: { ...p.ecarts.traduction, updatedAt: ecritLe },
             });
           }
           const apres = await lireLignes(tx, p.entree.slug);
@@ -1411,6 +1482,125 @@ async function majTextesLots(
     );
     bilan.modifiees = plan.length;
     journal.log(`  ✓ ${plan.length} fiche(s) mises à jour dans une transaction`);
+  } catch (err) {
+    journal.error(`  ✗ transaction annulée, rien n'est écrit : ${err.message}`);
+    bilan.erreurs++;
+  }
+  return bilan;
+}
+
+/** Lit et contrôle une sauvegarde de `majTextesLots` : seuls les champs de texte sont permis. */
+function lireSauvegardeTextes(fichier) {
+  const s = JSON.parse(fs.readFileSync(fichier, "utf8"));
+  if (s?.portee !== "maj-textes-lots" || !Array.isArray(s.fiches) || s.fiches.length === 0) {
+    throw new RefusLots([`sauvegarde invalide ou vide : ${fichier}`]);
+  }
+  const permis = { image: CHAMPS_TEXTE_IMAGE, traduction: CHAMPS_TEXTE_TRADUCTION };
+  const defauts = [];
+  for (const f of s.fiches) {
+    const ok = Object.entries(permis).every(([t, champs]) => {
+      const avant = Object.keys(f?.avant?.[t] ?? { "?": 1 });
+      const apres = f?.apres?.[t] ?? {};
+      return (
+        f?.updatedAt?.[t] &&
+        avant.length === Object.keys(apres).length &&
+        avant.every((c) => champs.includes(c) && c in apres)
+      );
+    });
+    if (!ok || !f.slug || !f.imageId || !f.traductionId) {
+      defauts.push(`sauvegarde invalide : ${f?.slug ?? "fiche sans slug"}`);
+    }
+  }
+  if (defauts.length > 0) throw new RefusLots(defauts);
+  return s;
+}
+
+/**
+ * Retour arrière de « maj-textes-lots » : remet les textes d'avant de la sauvegarde.
+ *  - une fiche dont un seul de ces textes n'est plus celui que la portée a écrit est sautée
+ *    en entier et comptée « retouchée à la main » ;
+ *  - l'ancienne date n'est remise que si la ligne n'a pas bougé depuis l'écriture ; sinon la
+ *    date actuelle est gardée ;
+ *  - même verrou et même transaction unique que l'aller ; un 2e passage n'écrit rien.
+ * `nullJson` : valeur Prisma d'un JSON vide (`Prisma.DbNull`), un `null` nu étant refusé.
+ * Rend { total, aRetablir, retablies, dejaRetablies, retouchees, absentes, erreurs }.
+ */
+async function retablirTextesLots(
+  db,
+  fichier,
+  { aBlanc = false, journal = console, nullJson = null } = {},
+) {
+  const { fiches, ecritLe } = lireSauvegardeTextes(fichier);
+  if (!aBlanc && typeof db.$transaction !== "function") {
+    throw new RefusLots(["client sans $transaction : écriture refusée"]);
+  }
+  const bilan = {
+    total: fiches.length,
+    aRetablir: 0,
+    retablies: 0,
+    dejaRetablies: 0,
+    retouchees: 0,
+    absentes: 0,
+    erreurs: 0,
+  };
+  const TABLES = ["image", "traduction"];
+  const porte = (ligne, valeurs) =>
+    Object.entries(valeurs).every(([c, v]) => canonique(ligne[c]) === canonique(v));
+  const plan = [];
+  for (const f of fiches) {
+    const lignes = await lireLignes(db, f.slug);
+    if (!lignes || lignes.image.id !== f.imageId || lignes.traduction.id !== f.traductionId) {
+      bilan.absentes++;
+      journal.log(`  … ${f.slug} (absente en base : rien créé)`);
+    } else if (TABLES.every((t) => porte(lignes[t], f.avant[t]))) {
+      bilan.dejaRetablies++;
+    } else if (!TABLES.every((t) => porte(lignes[t], f.apres[t]))) {
+      bilan.retouchees++;
+      journal.log(`  ✋ ${f.slug} (retouchée à la main depuis, sautée)`);
+    } else {
+      bilan.aRetablir++;
+      plan.push({ f, lignes });
+      const champs = TABLES.flatMap((t) => Object.keys(f.avant[t]));
+      journal.log(`  ↩ ${f.slug} : ${champs.join(", ")}`);
+    }
+  }
+  if (aBlanc || plan.length === 0) return bilan;
+
+  const donnees = (f, t, ligne) => ({
+    ...Object.fromEntries(
+      Object.entries(f.avant[t]).map(([c, v]) => [
+        c,
+        v === null && (c === "faq" || c === "keywordsSecondary") ? nullJson : v,
+      ]),
+    ),
+    updatedAt:
+      ecritLe && ligne.updatedAt.getTime() === new Date(ecritLe).getTime()
+        ? new Date(f.updatedAt[t])
+        : ligne.updatedAt,
+  });
+  try {
+    await db.$transaction(
+      async (tx) => {
+        for (const { f, lignes } of plan) {
+          await ecrireVerrouillee(tx.imageAsset, f.slug, "image", {
+            where: { id: f.imageId, updatedAt: lignes.image.updatedAt },
+            data: donnees(f, "image", lignes.image),
+          });
+          if (Object.keys(f.avant.traduction).length > 0) {
+            await ecrireVerrouillee(tx.imageAssetTranslation, f.slug, "traduction", {
+              where: { id: f.traductionId, updatedAt: lignes.traduction.updatedAt },
+              data: donnees(f, "traduction", lignes.traduction),
+            });
+          }
+          const relues = await lireLignes(tx, f.slug);
+          if (!relues || !TABLES.every((t) => porte(relues[t], f.avant[t]))) {
+            throw new Error(`écart restant après retour arrière : ${f.slug}`);
+          }
+        }
+      },
+      { timeout: 120000, maxWait: 30000 },
+    );
+    bilan.retablies = plan.length;
   } catch (err) {
     journal.error(`  ✗ transaction annulée, rien n'est écrit : ${err.message}`);
     bilan.erreurs++;
@@ -1607,12 +1797,14 @@ async function semerAnciennes(db, journal = console, aBlanc = false) {
 
 async function main() {
   verifierArguments();
-  const { PrismaClient } = require("/app/prisma/generated/client");
+  const { Prisma, PrismaClient } = require("/app/prisma/generated/client");
   const prisma = new PrismaClient();
   try {
     await seed(prisma, lirePortee(), {
       aBlanc: lireABlanc(),
       sauvegardeSeule: lireSauvegardeSeule(),
+      retablir: lireRetablir(),
+      nullJson: Prisma.DbNull,
     });
   } finally {
     await prisma.$disconnect();
@@ -1651,10 +1843,22 @@ function lireSauvegardeSeule(argv = process.argv) {
   return argv.includes("--sauvegarde-seule");
 }
 
+/** `--retablir=<sauvegarde.json>` : retour arrière de « maj-textes-lots » ; `null` si absent. */
+function lireRetablir(argv = process.argv) {
+  const arg = argv.find((a) => a.startsWith("--retablir="));
+  if (!arg) return null;
+  const fichier = arg.slice("--retablir=".length);
+  if (!fichier) throw new Error("--retablir= exige un fichier");
+  return fichier;
+}
+
 /** Refuse un argument inconnu : un `--a-blanc` mal écrit lancerait sinon une vraie écriture. */
 function verifierArguments(argv = process.argv.slice(2)) {
   const inconnus = argv.filter(
-    (a) => !/^--(portee|sauvegarde)=/.test(a) && a !== "--a-blanc" && a !== "--sauvegarde-seule",
+    (a) =>
+      !/^--(portee|sauvegarde|retablir)=/.test(a) &&
+      a !== "--a-blanc" &&
+      a !== "--sauvegarde-seule",
   );
   if (inconnus.length > 0) throw new Error(`argument inconnu : ${inconnus.join(", ")}`);
 }
@@ -1667,8 +1871,14 @@ function lireABlanc(env = process.env, argv = process.argv) {
 async function seed(
   prisma,
   portee = PORTEE_DEFAUT,
-  { aBlanc = false, sauvegardeSeule = false } = {},
+  { aBlanc = false, sauvegardeSeule = false, retablir = null, nullJson = null } = {},
 ) {
+  if (retablir) {
+    if (portee !== "maj-textes-lots" || sauvegardeSeule) {
+      throw new Error("--retablir ne vaut que seul, avec la portée « maj-textes-lots »");
+    }
+    return seedRetablirTextes(prisma, retablir, { aBlanc, nullJson });
+  }
   if (portee === "maj-textes-lots") return seedMajTextesLots(prisma, aBlanc, sauvegardeSeule);
   if (sauvegardeSeule) {
     throw new Error("--sauvegarde-seule ne vaut que pour la portée « maj-textes-lots »");
@@ -1697,6 +1907,18 @@ async function seed(
   if (erreurs > 0) process.exit(1);
 }
 
+/** `--retablir=` : retour arrière de « maj-textes-lots ». Sortie 1 s'il reste des fiches sautées. */
+async function seedRetablirTextes(prisma, fichier, options) {
+  console.log(
+    `🌱 Retour arrière de « maj-textes-lots » depuis ${fichier}${options.aBlanc ? " (À BLANC : aucune écriture)" : ""}`,
+  );
+  const b = await retablirTextesLots(prisma, fichier, options);
+  console.log(
+    `── ${b.retablies} fiche(s) rétablie(s) sur ${b.total}${options.aBlanc ? ` (à blanc : ${b.aRetablir} à rétablir, 0 écriture)` : ""}, ${b.dejaRetablies} déjà rétablies, ${b.retouchees} retouchées à la main (sautées), ${b.absentes} absentes en base, ${b.erreurs} erreur(s) ──`,
+  );
+  if (b.erreurs + b.retouchees + b.absentes > 0) process.exit(1);
+}
+
 /** Portée « maj-textes-lots » : aucune ancienne image, aucune création, textes seuls. */
 async function seedMajTextesLots(prisma, aBlanc, sauvegardeSeule = false) {
   console.log(
@@ -1719,7 +1941,7 @@ async function seedMajTextesLots(prisma, aBlanc, sauvegardeSeule = false) {
     return;
   }
   console.log(
-    `── Avant : ${bilan.aModifier} fiche(s) à mettre à jour sur ${bilan.total} (${bilan.inchangees} déjà à jour, ${bilan.cachees} cachées ignorées, ${bilan.absentes} absentes en base) ──`,
+    `── Avant : ${bilan.aModifier} fiche(s) à mettre à jour sur ${bilan.total} (${bilan.inchangees} déjà à jour, ${bilan.cachees} cachées ignorées, ${bilan.retouchees} retouchées à la main (sautées), ${bilan.absentes} absentes en base) ──`,
   );
   console.log(
     `── Après : ${bilan.modifiees} fiche(s) modifiée(s)${aBlanc ? " (à blanc : 0 écriture)" : ""}, ${bilan.restantes} écart(s) restant(s), ${bilan.erreurs} erreur(s) ──`,
@@ -1740,7 +1962,13 @@ module.exports = {
   faitsDuFichier,
   fichiersDe,
   verifierArguments,
+  main,
   majTextesLots,
+  retablirTextesLots,
+  lireRetablir,
+  lireAnciensTextes,
+  empreinteTexte,
+  CHAMPS_TEXTE: [...CHAMPS_TEXTE_IMAGE, ...CHAMPS_TEXTE_TRADUCTION],
   ecartsDeTextes,
   defautsDesLots,
   lireSlugsMasques,

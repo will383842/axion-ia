@@ -3,7 +3,8 @@
 //
 // Portée « maj-textes-lots » du semis : met à jour les SEULS textes des fiches des 4 lots
 // déjà en base. Une ancienne image n'est jamais touchée, rien n'est créé, un second passage
-// n'écrit rien, le mode à blanc n'écrit rien.
+// n'écrit rien, le mode à blanc n'écrit rien. Un texte retouché à la main n'est jamais écrasé,
+// et le retour arrière (`--retablir=`) remet les textes d'avant.
 
 import { createRequire } from "node:module";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -18,8 +19,16 @@ const seed = createRequire(import.meta.url)(join(process.cwd(), "scripts", "seed
   seed: (
     db: unknown,
     portee?: string,
-    opts?: { aBlanc?: boolean; sauvegardeSeule?: boolean },
+    opts?: { aBlanc?: boolean; sauvegardeSeule?: boolean; retablir?: string | null },
   ) => Promise<void>;
+  retablirTextesLots: (
+    db: unknown,
+    fichier: string,
+    opts?: { aBlanc?: boolean; nullJson?: unknown; journal?: typeof MUET },
+  ) => Promise<Record<string, number>>;
+  lireRetablir: (argv?: string[]) => string | null;
+  empreinteTexte: (valeur: unknown) => string;
+  CHAMPS_TEXTE: string[];
   majTextesLots: (
     db: unknown,
     fiches: Entree[],
@@ -35,6 +44,7 @@ const seed = createRequire(import.meta.url)(join(process.cwd(), "scripts", "seed
     total: number;
     lues: number;
     cachees: number;
+    retouchees: number;
     absentes: number;
     aModifier: number;
     modifiees: number;
@@ -79,6 +89,25 @@ const CHAMPS_TRADUCTION = [
   "faq",
 ];
 
+/** Les « anciens textes du dépôt » de la base en mémoire, lus par le script comme le vrai fichier. */
+const ANCIENS: Record<string, unknown> = {
+  ...Object.fromEntries(CHAMPS_TRADUCTION.map((c) => [c, `ancien ${c}`])),
+  keywordsPrimary: "ancien mot-clé",
+  keywordsSecondary: ["ancien"],
+};
+process.env.SEED_ANCIENS_TEXTES = join(DOSSIER, "anciens-textes.json");
+writeFileSync(
+  process.env.SEED_ANCIENS_TEXTES,
+  JSON.stringify(
+    Object.fromEntries(
+      LOTS.map((e) => [
+        e.slug,
+        Object.fromEntries(Object.entries(ANCIENS).map(([c, v]) => [c, [seed.empreinteTexte(v)]])),
+      ]),
+    ),
+  ),
+);
+
 /** Base en mémoire : une image + sa traduction fr par fiche des lots, plus une ancienne image. */
 function fausseBase(
   options: {
@@ -117,6 +146,7 @@ function fausseBase(
       languageCode: "fr",
       isPublished: options.cachees?.[e.slug] !== "nonPubliee", // jamais modifiée par la portée
       slug: e.slug,
+      updatedAt: new Date("2020-02-02"),
       ...Object.fromEntries(CHAMPS_TRADUCTION.map((c) => [c, `ancien ${c}`])),
     });
   }
@@ -139,6 +169,19 @@ function fausseBase(
     select
       ? Object.fromEntries(Object.keys(select).map((k) => [k, structuredClone(ligne[k])]))
       : structuredClone(ligne);
+  const memeValeur = (x: any, y: any) =>
+    x instanceof Date && y instanceof Date ? x.getTime() === y.getTime() : x === y;
+  /** Comme Prisma : applique tout le `where`, et `updatedAt` avance s'il n'est pas donné. */
+  const ecrire = (table: string, lignes: Map<string, any>, { where, data }: any) => {
+    const visees = [...lignes.values()].filter((l) =>
+      Object.entries(where).every(([c, v]) => memeValeur(l[c], v)),
+    );
+    for (const l of visees) {
+      ecritures.push({ table, id: l.id, data });
+      if (!options.ecritureSansEffet) Object.assign(l, { updatedAt: new Date() }, data);
+    }
+    return { count: visees.length };
+  };
   const db: any = {
     ecritures,
     creations,
@@ -169,11 +212,7 @@ function fausseBase(
         const l = images.get(where.slug);
         return l ? lire(l, select) : null;
       },
-      update: async ({ where, data }: any) => {
-        const l = [...images.values()].find((i) => i.id === where.id);
-        ecritures.push({ table: "imageAsset", id: where.id, data });
-        if (!options.ecritureSansEffet) Object.assign(l, data);
-      },
+      updateMany: async (q: any) => ecrire("imageAsset", images, q),
       create: async () => {
         creations.push("imageAsset");
       },
@@ -186,13 +225,11 @@ function fausseBase(
         const l = traductions.get(where.imageId_languageCode.imageId);
         return l ? lire(l, select) : null;
       },
-      update: async ({ where, data }: any) => {
-        const l = [...traductions.values()].find((t) => t.id === where.id);
+      updateMany: async (q: any) => {
         if (options.echecTraductionNo && ++nbTraductionsEcrites === options.echecTraductionNo) {
           throw new Error("panne simulée");
         }
-        ecritures.push({ table: "translation", id: where.id, data });
-        if (!options.ecritureSansEffet) Object.assign(l, data);
+        return ecrire("translation", traductions, q);
       },
       create: async () => {
         creations.push("translation");
@@ -288,7 +325,7 @@ describe("portée « maj-textes-lots »", () => {
     const avant = db.ecritures.length;
     const slug = LOTS[0]!.slug;
     const tr = db.traductions.get(`img-${slug}`);
-    tr.alt = "texte modifié à la main en base";
+    tr.alt = "ancien alt";
     // jsonb ne garde pas l'ordre des clés : ce n'est pas un écart.
     tr.faq = tr.faq.map((q: any) => ({ reponse: q.reponse, question: q.question }));
     const bilan = await maj(db);
@@ -297,7 +334,7 @@ describe("portée « maj-textes-lots »", () => {
     // La traduction change seule : `alt` + la date de l'image (page, JSON-LD, plan d'images).
     expect(ecrit.map((w: any) => [w.table, Object.keys(w.data)])).toEqual([
       ["imageAsset", ["updatedAt"]],
-      ["translation", ["alt"]],
+      ["translation", ["alt", "updatedAt"]],
     ]);
   });
 
@@ -481,8 +518,8 @@ describe("maj-textes-lots : essai à blanc, sauvegarde, transaction", () => {
     const db = fausseBase();
     const sauvegarde = sauvegardeNeuve();
     let vuAvantEcriture: any = null;
-    const update = db.imageAsset.update;
-    db.imageAsset.update = async (a: any) => {
+    const update = db.imageAsset.updateMany;
+    db.imageAsset.updateMany = async (a: any) => {
       vuAvantEcriture ??= existsSync(sauvegarde)
         ? JSON.parse(readFileSync(sauvegarde, "utf8"))
         : "absent";
@@ -538,7 +575,7 @@ describe("maj-textes-lots : essai à blanc, sauvegarde, transaction", () => {
     await maj(db);
     const slug = LOTS[0]!.slug;
     db.images.get(slug).updatedAt = new Date("2020-01-01");
-    db.traductions.get(`img-${slug}`).alt = "autre";
+    db.traductions.get(`img-${slug}`).alt = "ancien alt";
     await maj(db);
     expect(db.images.get(slug).updatedAt.getFullYear()).toBeGreaterThanOrEqual(2026);
   });
@@ -548,6 +585,232 @@ describe("maj-textes-lots : essai à blanc, sauvegarde, transaction", () => {
     delete (db as any).$transaction;
     await expect(maj(db)).rejects.toThrow(REFUS);
     expect(db.ecritures).toEqual([]);
+  });
+});
+
+describe("maj-textes-lots : un texte retouché à la main n'est jamais écrasé", () => {
+  const slug = LOTS[0]!.slug;
+  const etat = (db: any) =>
+    structuredClone([[...db.images.entries()], [...db.traductions.entries()]]);
+
+  it("retouche d'un champ de la traduction : fiche entière sautée et comptée à part", async () => {
+    const db = fausseBase();
+    db.traductions.get(`img-${slug}`).title = "Titre corrigé à la main";
+    const lignes: string[] = [];
+    const sauvegarde = sauvegardeNeuve();
+    const bilan = await maj(db, LOTS, {
+      sauvegarde,
+      journal: { log: (m: string) => lignes.push(m), error: () => undefined },
+    });
+    expect(bilan).toMatchObject({ retouchees: 1, aModifier: 67, modifiees: 67, erreurs: 0 });
+    expect(db.traductions.get(`img-${slug}`)).toMatchObject({
+      title: "Titre corrigé à la main",
+      alt: "ancien alt",
+    });
+    expect(db.images.get(slug).keywordsPrimary).toBe("ancien mot-clé");
+    expect(lignes.join("\n")).toMatch(new RegExp(`${slug} \\(retouchée à la main.*title\\)`));
+    expect(readFileSync(sauvegarde, "utf8")).not.toContain(slug);
+  });
+
+  it("retouche des mots-clés de l'image : fiche sautée aussi", async () => {
+    const db = fausseBase();
+    db.images.get(slug).keywordsSecondary = ["mot-clé choisi à la main"];
+    expect(await maj(db)).toMatchObject({ retouchees: 1, modifiees: 67 });
+    expect(db.traductions.get(`img-${slug}`).title).toBe("ancien title");
+  });
+
+  it("à blanc : la retouche est comptée à part, pas dans « à modifier »", async () => {
+    const db = fausseBase();
+    db.traductions.get(`img-${slug}`).faq = [{ question: "À moi ?", reponse: "Oui." }];
+    expect(await maj(db, LOTS, { aBlanc: true })).toMatchObject({ retouchees: 1, aModifier: 67 });
+  });
+
+  it.each([
+    ["l'image", (db: any) => Object.assign(db.images.get(slug), { updatedAt: new Date() })],
+    [
+      "la traduction",
+      (db: any) =>
+        Object.assign(db.traductions.get(`img-${slug}`), {
+          alt: "alt retouché pendant le passage",
+          updatedAt: new Date(),
+        }),
+    ],
+  ])("verrou : %s modifiée entre la lecture et l'écriture annule tout", async (_nom, retoucher) => {
+    const db = fausseBase();
+    const transaction = db.$transaction;
+    let attendu: unknown;
+    db.$transaction = async (corps: any) => {
+      retoucher(db);
+      attendu = etat(db);
+      return transaction(corps);
+    };
+    const erreurs: string[] = [];
+    const bilan = await maj(db, LOTS, {
+      journal: { log: () => undefined, error: (m: string) => erreurs.push(m) },
+    });
+    expect(bilan).toMatchObject({ modifiees: 0, erreurs: 1 });
+    expect(erreurs.join()).toContain("modifiée entre-temps");
+    expect(etat(db)).toEqual(attendu);
+  });
+
+  it("liste des anciens textes absente ou vide : refus avant toute lecture", async () => {
+    const db = fausseBase();
+    const vide = join(DOSSIER, "anciens-vide.json");
+    writeFileSync(vide, "{}");
+    vi.stubEnv("SEED_ANCIENS_TEXTES", vide);
+    await expect(maj(db)).rejects.toThrow(REFUS);
+    vi.unstubAllEnvs();
+    expect(db.lectures).toBe(0);
+  });
+
+  it("anciens-textes.json connaît tous les textes actuels et le premier texte semé", () => {
+    const anciens = JSON.parse(
+      readFileSync(join(process.cwd(), "docs/image-bank/anciens-textes.json"), "utf8"),
+    ) as Record<string, Record<string, string[]>>;
+    const manquants = LOTS.flatMap((e) =>
+      seed.CHAMPS_TEXTE.filter(
+        (c) => !anciens[e.slug]?.[c]?.includes(seed.empreinteTexte(e.fiche[c])),
+      ).map((c) => `${e.slug} · ${c}`),
+    );
+    expect(manquants, "lancer : node scripts/image-bank/anciens-textes.cjs").toEqual([]);
+    // Texte d'avant #4498, semé en base par #4453.
+    expect(anciens["axion-ia-journee-ia-audit-formation-entreprise"]!.title).toContain(
+      seed.empreinteTexte("Journée IA : un audit le matin, vos équipes formées l'après-midi"),
+    );
+  });
+
+  it("le workflow copie anciens-textes.json à côté du script", () => {
+    const y = readFileSync(join(process.cwd(), ".github/workflows/image-bank-seed.yml"), "utf8");
+    expect(y).toContain("docker cp /tmp/anciens-textes.json '$CONTAINER':/tmp/anciens-textes.json");
+  });
+});
+
+describe("maj-textes-lots : retour arrière (--retablir)", () => {
+  const [a, b] = [LOTS[0]!.slug, LOTS[1]!.slug];
+  const etat = (db: any) =>
+    structuredClone([[...db.images.entries()], [...db.traductions.entries()]]);
+  const retablir = (db: unknown, fichier: string, options: Record<string, unknown> = {}) =>
+    seed.retablirTextesLots(db, fichier, { journal: MUET, ...options });
+  /** Base mise à jour par la portée, son état d'avant et sa sauvegarde. */
+  async function apresPassage() {
+    const db = fausseBase();
+    const avant = etat(db);
+    const sauvegarde = sauvegardeNeuve();
+    await maj(db, LOTS, { sauvegarde });
+    return { db, avant, sauvegarde };
+  }
+
+  it("remet textes et dates d'avant ; un 2e passage n'écrit rien", async () => {
+    const { db, avant, sauvegarde } = await apresPassage();
+    expect(etat(db)).not.toEqual(avant);
+    expect(await retablir(db, sauvegarde)).toMatchObject({ total: 68, retablies: 68, erreurs: 0 });
+    expect(etat(db)).toEqual(avant);
+    const n = db.ecritures.length;
+    expect(await retablir(db, sauvegarde)).toMatchObject({ retablies: 0, dejaRetablies: 68 });
+    expect(db.ecritures).toHaveLength(n);
+  });
+
+  it("à blanc : compte, n'écrit rien", async () => {
+    const { db, sauvegarde } = await apresPassage();
+    const avant = etat(db);
+    expect(await retablir(db, sauvegarde, { aBlanc: true })).toMatchObject({
+      aRetablir: 68,
+      retablies: 0,
+    });
+    expect(etat(db)).toEqual(avant);
+  });
+
+  it("un texte retouché depuis : fiche sautée et comptée, les autres rétablies", async () => {
+    const { db, sauvegarde } = await apresPassage();
+    db.traductions.get(`img-${a}`).alt = "retouché après le passage";
+    const fiche = structuredClone(db.traductions.get(`img-${a}`));
+    expect(await retablir(db, sauvegarde)).toMatchObject({ retouchees: 1, retablies: 67 });
+    expect(db.traductions.get(`img-${a}`)).toEqual(fiche);
+    expect(db.traductions.get(`img-${b}`).alt).toBe("ancien alt");
+  });
+
+  it("une date qui a bougé depuis l'écriture est gardée, les textes sont rétablis", async () => {
+    const { db, sauvegarde } = await apresPassage();
+    const plusTard = new Date("2030-01-01");
+    db.images.get(a).updatedAt = plusTard;
+    db.traductions.get(`img-${b}`).updatedAt = plusTard;
+    await retablir(db, sauvegarde);
+    expect(db.images.get(a)).toMatchObject({
+      keywordsPrimary: "ancien mot-clé",
+      updatedAt: plusTard,
+    });
+    expect(db.traductions.get(`img-${b}`)).toMatchObject({
+      alt: "ancien alt",
+      updatedAt: plusTard,
+    });
+    expect(db.images.get(b).updatedAt).toEqual(new Date("2020-01-01"));
+  });
+
+  it("depuis l'artefact (--sauvegarde-seule) : textes rétablis, date actuelle gardée", async () => {
+    const db = fausseBase();
+    const artefact = sauvegardeNeuve();
+    await maj(db, LOTS, { sauvegarde: artefact, sauvegardeSeule: true });
+    await maj(db);
+    const date = db.images.get(a).updatedAt;
+    expect(await retablir(db, artefact)).toMatchObject({ retablies: 68 });
+    expect(db.traductions.get(`img-${a}`).title).toBe("ancien title");
+    expect(db.images.get(a).updatedAt).toEqual(date);
+  });
+
+  it.each([
+    ["l'image", (db: any) => db.images.get(a)],
+    ["la traduction", (db: any) => db.traductions.get(`img-${a}`)],
+  ])("verrou : %s modifiée pendant le retour arrière annule tout", async (_nom, ligne) => {
+    const { db, sauvegarde } = await apresPassage();
+    const transaction = db.$transaction;
+    let attendu: unknown;
+    db.$transaction = async (corps: any) => {
+      ligne(db).updatedAt = new Date("2030-01-01");
+      attendu = etat(db);
+      return transaction(corps);
+    };
+    expect(await retablir(db, sauvegarde)).toMatchObject({ retablies: 0, erreurs: 1 });
+    expect(etat(db)).toEqual(attendu);
+  });
+
+  it("un JSON vide est remis avec la valeur Prisma prévue, jamais un null nu", async () => {
+    const { db, sauvegarde } = await apresPassage();
+    const s = JSON.parse(readFileSync(sauvegarde, "utf8"));
+    s.fiches = s.fiches.slice(0, 1);
+    s.fiches[0].avant.traduction.faq = null;
+    writeFileSync(sauvegarde, JSON.stringify(s));
+    const n = db.ecritures.length;
+    const vues: any[] = [];
+    const ecrire = db.imageAssetTranslation.updateMany;
+    db.imageAssetTranslation.updateMany = async (q: any) => (vues.push(q.data.faq), ecrire(q));
+    await retablir(db, sauvegarde, { nullJson: "DbNull" });
+    expect(vues).toEqual(["DbNull"]);
+    // La fausse base garde « DbNull » tel quel : la relecture le refuse et tout est annulé.
+    expect(db.ecritures).toHaveLength(n);
+  });
+
+  it("une sauvegarde qui touche un autre champ est refusée", async () => {
+    const { db, sauvegarde } = await apresPassage();
+    const s = JSON.parse(readFileSync(sauvegarde, "utf8"));
+    s.fiches[0].avant.traduction.isPublished = false;
+    s.fiches[0].apres.traduction.isPublished = true;
+    writeFileSync(sauvegarde, JSON.stringify(s));
+    const avant = etat(db);
+    await expect(retablir(db, sauvegarde)).rejects.toThrow(REFUS);
+    expect(etat(db)).toEqual(avant);
+  });
+
+  it("--retablir= : lu, exige un fichier et la portée maj-textes-lots", async () => {
+    expect(seed.lireRetablir([])).toBeNull();
+    expect(seed.lireRetablir(["--retablir=/tmp/x.json"])).toBe("/tmp/x.json");
+    expect(() => seed.lireRetablir(["--retablir="])).toThrow(/exige un fichier/);
+    const { db, avant, sauvegarde } = await apresPassage();
+    await expect(seed.seed(db, "nouvelles-seulement", { retablir: sauvegarde })).rejects.toThrow(
+      /--retablir/,
+    );
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    await seed.seed(db, "maj-textes-lots", { retablir: sauvegarde });
+    expect(etat(db)).toEqual(avant);
   });
 });
 

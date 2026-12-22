@@ -16,6 +16,7 @@
  * - `updatedAt` est conservé (l'image n'a pas changé, sa date ne doit pas mentir), sauf si une
  *   empreinte déjà écrite diffère du fichier : là, l'image a vraiment été remplacée.
  * - Une seule transaction, relue avant validation. Un 2e passage n'écrit rien.
+ * - Retour arrière : une date qui a bougé depuis l'écriture (retouche de la fiche) est gardée.
  *
  * Dans le conteneur, le script et `seed-images.cjs` sont copiés côte à côte dans /tmp
  * (workflow `image-bank-seed.yml`, portée « corriger-dimensions »).
@@ -80,8 +81,11 @@ function ecartsDe(ligne, racine) {
   return ecarts;
 }
 
-/** Écrit la sauvegarde sans jamais écraser un fichier existant, puis la relit. */
-function sauvegarder(fichier, plan) {
+/**
+ * Écrit la sauvegarde sans jamais écraser un fichier existant, puis la relit. `ecritLe` : la
+ * date que l'écriture posera sur les images remplacées ; `null` si on ne fait que sauvegarder.
+ */
+function sauvegarder(fichier, plan, ecritLe = null) {
   const lignes = plan.map((p) => ({
     id: p.ligne.id,
     slug: p.ligne.slug,
@@ -91,7 +95,7 @@ function sauvegarder(fichier, plan) {
   }));
   fs.writeFileSync(
     fichier,
-    JSON.stringify({ version: 1, date: new Date().toISOString(), lignes }, null, 2),
+    JSON.stringify({ version: 1, date: new Date().toISOString(), ecritLe, lignes }, null, 2),
     { flag: "wx" },
   );
   if (JSON.parse(fs.readFileSync(fichier, "utf8")).lignes.length !== plan.length) {
@@ -140,7 +144,8 @@ async function corriger(prisma, options, { journal, racine }) {
 
   if (options.sauvegardeSeule) sauvegarder(options.sauvegardeSeule, plan);
   else if (options.appliquer && plan.length > 0) {
-    sauvegarder(options.sauvegarde, plan);
+    const ecritLe = new Date();
+    sauvegarder(options.sauvegarde, plan, ecritLe);
     await prisma.$transaction(
       async (tx) => {
         for (const { ligne, ecarts } of plan) {
@@ -148,7 +153,7 @@ async function corriger(prisma, options, { journal, racine }) {
           // Verrou : la ligne n'a pas bougé depuis la lecture, sinon retour arrière complet.
           const r = await tx.imageAsset.updateMany({
             where: { id: ligne.id, filePath: ligne.filePath, updatedAt: ligne.updatedAt },
-            data: { ...ecarts, updatedAt: remplacee ? new Date() : ligne.updatedAt },
+            data: { ...ecarts, updatedAt: remplacee ? ecritLe : ligne.updatedAt },
           });
           if (r.count !== 1) throw new Error(`ligne modifiée entre-temps : ${ligne.slug}`);
           const relue = await tx.imageAsset.findUnique({
@@ -171,9 +176,13 @@ async function corriger(prisma, options, { journal, racine }) {
   return bilan;
 }
 
-/** Remet les valeurs d'avant, ligne par ligne, si elle porte encore ce que le script a écrit. */
+/**
+ * Remet les valeurs d'avant, ligne par ligne, si elle porte encore ce que le script a écrit.
+ * La date d'avant n'est remise que sur une ligne qui porte encore la date de l'écriture ; une
+ * date qui a bougé depuis (mots-clés retouchés, par exemple) est gardée.
+ */
 async function retablir(prisma, options, { journal }) {
-  const { lignes } = JSON.parse(fs.readFileSync(options.retablir, "utf8"));
+  const { lignes, ecritLe } = JSON.parse(fs.readFileSync(options.retablir, "utf8"));
   if (!Array.isArray(lignes)) throw new Error("sauvegarde invalide");
   const permis = new Set([...CHAMPS_FICHIER, ...CHAMPS_CHEMIN]);
   for (const l of lignes) {
@@ -188,10 +197,17 @@ async function retablir(prisma, options, { journal }) {
       journal.log(`  rétablirait ${l.slug}`);
       continue;
     }
-    const r = await prisma.imageAsset.updateMany({
-      where: { id: l.id, ...l.apres },
-      data: { ...l.avant, updatedAt: new Date(l.updatedAt) },
+    const actuelle = await prisma.imageAsset.findUnique({
+      where: { id: l.id },
+      select: { updatedAt: true },
     });
+    const intacte = ecritLe && actuelle?.updatedAt.getTime() === new Date(ecritLe).getTime();
+    const r = actuelle
+      ? await prisma.imageAsset.updateMany({
+          where: { id: l.id, ...l.apres, updatedAt: actuelle.updatedAt },
+          data: { ...l.avant, updatedAt: intacte ? new Date(l.updatedAt) : actuelle.updatedAt },
+        })
+      : { count: 0 };
     if (r.count === 1) bilan.retablies++;
     else {
       bilan.sautees++;

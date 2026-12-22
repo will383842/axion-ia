@@ -15,6 +15,7 @@ const seed = createRequire(import.meta.url)(join(process.cwd(), "scripts", "seed
     portee?: string,
     o?: { aBlanc?: boolean; sauvegardeSeule?: boolean },
   ) => Promise<void>;
+  main: () => Promise<void>;
   verifierArguments: (argv: string[]) => void;
   IMAGE_ENTRIES: { slug: string }[];
   lirePortee: (env?: Record<string, string>, argv?: string[]) => string;
@@ -83,6 +84,29 @@ describe("portée du semis", () => {
     await seed.seed(db, portee, { aBlanc: true });
     expect(db.appels.length).toBeGreaterThan(0);
     expect(db.appels.filter((a) => !a.endsWith("findUnique"))).toEqual([]);
+  });
+
+  it("à blanc : une image présente sans traduction FR ne reçoit aucune écriture", async () => {
+    const db = fauxClient();
+    db.imageAsset.findUnique = async () => {
+      db.appels.push("imageAsset.findUnique");
+      return { id: "x", isActive: true, deletedAt: null };
+    };
+    await seed.seed(db, "nouvelles-seulement", { aBlanc: true });
+    expect(db.appels.filter((a) => a === "translation.findUnique")).toHaveLength(
+      seed.lireToutesLesFiches().length,
+    );
+    expect(db.appels.filter((a) => !a.endsWith("findUnique"))).toEqual([]);
+  });
+
+  it("main() contrôle les arguments avant d'ouvrir la base", async () => {
+    const argv = process.argv;
+    process.argv = ["node", "seed-images.cjs", "--ablanc"];
+    try {
+      await expect(seed.main()).rejects.toThrow(/argument inconnu : --ablanc/);
+    } finally {
+      process.argv = argv;
+    }
   });
 
   it("--sauvegarde-seule hors « maj-textes-lots » est refusé (il écrirait pour de vrai)", async () => {

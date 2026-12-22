@@ -201,4 +201,55 @@ describe("corriger-dimensions", () => {
     expect(db.lignes[0]).toEqual(ligne("a"));
     expect(db.lignes[1].width).toBe(999);
   });
+
+  it("--retablir garde la date d'une fiche retouchée depuis, et sa retouche", async () => {
+    const db = base([ligne("a"), ligne("b")]);
+    await lancer(db, "--appliquer", "--sauvegarde", sauvegarde());
+    const retouche = new Date("2026-12-20T08:00:00.000Z");
+    Object.assign(db.lignes[0], { keywordsPrimary: "retouché", updatedAt: retouche });
+    expect(await lancer(db, "--retablir", sauvegarde(), "--appliquer")).toMatchObject({
+      retablies: 2,
+    });
+    expect(db.lignes[0]).toEqual(ligne("a", { keywordsPrimary: "retouché", updatedAt: retouche }));
+    expect(db.lignes[1]).toEqual(ligne("b"));
+  });
+
+  it("--retablir d'une image remplacée : date d'avant si rien n'a bougé, sinon date actuelle", async () => {
+    const avant = { fileHash: "0".repeat(64) };
+    const db = base([ligne("a", avant), ligne("b", avant)]);
+    await lancer(db, "--appliquer", "--sauvegarde", sauvegarde());
+    const retouche = new Date("2030-01-01T00:00:00.000Z");
+    db.lignes[1].updatedAt = retouche;
+    await lancer(db, "--retablir", sauvegarde(), "--appliquer");
+    expect(db.lignes).toEqual([ligne("a", avant), ligne("b", { ...avant, updatedAt: retouche })]);
+  });
+
+  it("--retablir : une ligne qui bouge entre la lecture et l'écriture est sautée", async () => {
+    const db = base([ligne("a")]);
+    await lancer(db, "--appliquer", "--sauvegarde", sauvegarde());
+    const retouche = new Date("2030-01-01T00:00:00.000Z");
+    const lire = db.imageAsset.findUnique;
+    db.imageAsset.findUnique = async (q: any) => {
+      const lue = { ...(await lire(q)) };
+      db.lignes[0].updatedAt = retouche;
+      return lue;
+    };
+    expect(await lancer(db, "--retablir", sauvegarde(), "--appliquer")).toMatchObject({
+      retablies: 0,
+      sautees: 1,
+    });
+    expect(db.lignes[0]).toMatchObject({ ...JUSTE, updatedAt: retouche });
+  });
+
+  it("relecture avant validation : une écriture sans effet annule tout", async () => {
+    const db = base([ligne("a"), ligne("b")]);
+    const ecrire = db.imageAsset.updateMany;
+    // La base répond « 1 ligne écrite » mais garde l'ancienne largeur de la 2e image.
+    db.imageAsset.updateMany = async (q: any) =>
+      ecrire(q.where.id === "id-b" ? { ...q, data: { ...q.data, width: 1200 } } : q);
+    await expect(lancer(db, "--appliquer", "--sauvegarde", sauvegarde())).rejects.toThrow(
+      /écart restant/,
+    );
+    expect(db.lignes).toEqual([ligne("a"), ligne("b")]);
+  });
 });
