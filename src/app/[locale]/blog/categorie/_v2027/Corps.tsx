@@ -8,7 +8,7 @@ import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { RUBRIQUES_BLOG_2027 } from "@/content/contenu-2027/blog";
-import { SITE_URL } from "@/lib/seo";
+import { buildFaqJsonLd, SITE_URL } from "@/lib/seo";
 import {
   getBlogCategoryCounts,
   getBlogLatestArticleDate,
@@ -80,6 +80,9 @@ export async function CorpsCategories2027() {
               name: r.libelle,
             })),
           },
+          buildFaqJsonLd({
+            items: FAQ_RUBRIQUES.map((x) => ({ question: x.q, answer: x.r })),
+          }),
         ]}
       />
       <div className="bgp blog-pg br">

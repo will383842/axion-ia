@@ -32,9 +32,15 @@ const INDEX_MAX = 300;
 /** Cartes larges de la grille (rang dans la liste sous la une) : elles cassent l'alignement des rangées. */
 const LARGES = new Set([0, 9]);
 
-/** Réponse courte de la page, propre à chaque numéro (citée par les moteurs de réponse). */
-export function brefPageBlog2027(page: number, de: number, a: number, total: number): string {
-  return `Page ${page} du blog d’Axion-IA.com : les articles ${de} à ${a} sur ${total}, du plus récent au plus ancien. Des guides, des analyses et des définitions pour les dirigeants qui veulent de meilleures marges et des charges plus légères, avec l’IA comme moyen.`;
+/** Réponse courte de la page, propre à chaque numéro (citée par les moteurs de réponse). `plage` est nulle sans article. */
+export function brefPageBlog2027(
+  page: number,
+  plage: { de: number; a: number; total: number } | null,
+): string {
+  const articles = plage
+    ? `les articles ${plage.de} à ${plage.a} sur ${plage.total}`
+    : "les articles";
+  return `Page ${page} du blog d’Axion-IA.com : ${articles}, du plus récent au plus ancien. Des guides, des analyses et des définitions pour les dirigeants qui veulent de meilleures marges et des charges plus légères, avec l’IA comme moyen.`;
 }
 
 function Visuel({
@@ -111,11 +117,10 @@ export async function CorpsBlogPage2027({ page }: { page: number }) {
   const chemin = blogPagePath(page);
   const precedent = page - 1 === 1 ? "/fr/blog" : `/fr${blogPagePath(page - 1)}`;
   const suivant = page < totalPages ? `/fr${blogPagePath(page + 1)}` : null;
+  // Pas de fourchette « articles X à Y sur Z » sans carte (page au-delà du total, au build stub).
   const bref = brefPageBlog2027(
     page,
-    debut + 1,
-    Math.max(debut + 1, debut + cartes.length),
-    Math.max(index.length, debut + cartes.length),
+    cartes.length > 0 ? { de: debut + 1, a: debut + cartes.length, total: index.length } : null,
   );
 
   return (

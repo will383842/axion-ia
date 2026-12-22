@@ -63,7 +63,9 @@ describe("blog v2027, vue d'ensemble des rubriques", () => {
     const html = renderToStaticMarkup(await CorpsCategories2027());
     expect(html).toContain('id="axion-direct-answer"');
     expect(html).toContain('"@type":"ItemList"');
-    expect(html).not.toContain("FAQPage");
+    // Un seul FAQPage, qui reprend les questions affichées.
+    expect(html.match(/"@type":"FAQPage"/g)).toHaveLength(1);
+    for (const x of FAQ_RUBRIQUES) expect(html).toContain(`"name":"${x.q}"`);
     expect(html).not.toContain("HowTo");
   });
 

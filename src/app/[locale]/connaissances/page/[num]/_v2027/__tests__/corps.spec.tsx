@@ -74,6 +74,11 @@ describe("connaissances v2027, page N", () => {
     expect(html).toContain('"position":96');
   });
 
+  it("la fiche vedette porte sa classe, séparée de la teinte", async () => {
+    const html = await rendre(2);
+    expect(html).toMatch(/class="kp-fiche kp-t--\w+ kp-fiche--vedette"/);
+  });
+
   it("chaîne précédent / suivant : page 2 renvoie au hub, la dernière page n'a pas de suivant", async () => {
     const deux = await rendre(2);
     expect(deux).toContain('<link rel="prev" href="/fr/connaissances"/>');
@@ -91,7 +96,11 @@ describe("connaissances v2027, page N", () => {
   it("hors bornes : 404 franc ; au build stub : coquille rendue (l'ISR repeuple)", async () => {
     await expect(rendre(4)).rejects.toThrow("NEXT_NOT_FOUND");
     vi.stubEnv("DATABASE_URL", "postgresql://stub:stub@stub.invalid:5432/stub");
-    await expect(rendre(4)).resolves.toContain("Aucune fiche sur cette page");
+    const vide = await rendre(4);
+    expect(vide).toContain("Aucune fiche sur cette page");
+    // Ni dans le texte visible ni dans le JSON-LD : aucune fourchette sans fiche.
+    expect(vide).not.toMatch(/fiches \d+ à \d+/);
+    expect(vide).toContain("Page 4 de la base de connaissances d’Axion-IA.com. Chaque fiche");
   });
 
   it("titre et description portent le numéro et tiennent dans les bornes ; aucun mot interdit", () => {

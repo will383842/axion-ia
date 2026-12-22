@@ -123,6 +123,13 @@ describe.each(CAS)("liste par $nom v2027", (c) => {
     expect(String(m.alternates?.canonical)).toContain(c.chemin);
   });
 
+  it("enseignes : aucun aria-label ne masque le texte visible (WCAG 2.5.3)", () => {
+    if (c.cle !== "formations-secteurs") return;
+    const enseignes = c.html.match(/<a class="fs-enseigne"[^>]*>/g) ?? [];
+    expect(enseignes).toHaveLength(getFormationsV2ByCategorie(c.categorie).length);
+    for (const a of enseignes) expect(a).not.toContain("aria-label");
+  });
+
   it("aucun nombre de formations écrit en dur dans le contenu", () => {
     const src = sansCommentaires(
       readFileSync(resolve(RACINE, c.dossier, "_v2027/contenu-2027.ts"), "utf8"),

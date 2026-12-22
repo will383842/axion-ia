@@ -74,8 +74,12 @@ function CarteFiche({ f, rang, vedette }: { f: Fiche; rang: number; vedette: boo
   const fait = vedette
     ? extractKeyFact({ type: f.type, title: f.title, excerpt: f.excerpt })
     : null;
+  // Classe assemblée hors du JSX : dans `className`, Prettier (extension Tailwind) retire l'espace devant la variante.
+  const classe = ["kp-fiche", `kp-t--${o.teinte}`, ...(vedette ? ["kp-fiche--vedette"] : [])].join(
+    " ",
+  );
   return (
-    <article className={`kp-fiche kp-t--${o.teinte}${vedette ? "kp-fiche--vedette" : ""}`}>
+    <article className={classe}>
       <p className="kp-onglet">
         <span className="kp-rang" aria-hidden="true">
           {rang}
@@ -119,11 +123,12 @@ export async function CorpsConnaissancesPage2027({ page }: { page: number }) {
   const precedent = `/fr${kbPagePath(page - 1)}`;
   const suivant = page < totalPages ? `/fr${kbPagePath(page + 1)}` : null;
   const maj = items.find((f) => f.publishedAt)?.publishedAt ?? null;
+  // Pas de fourchette « fiches X à Y sur Z » sans fiche (page au-delà du total, au build stub).
   const bref = brefKbPage2027(
     page,
-    debut + 1,
-    Math.max(debut + 1, debut + items.length),
-    Math.max(total, debut + items.length),
+    items.length > 0
+      ? { de: debut + 1, a: debut + items.length, total: Math.max(total, debut + items.length) }
+      : null,
   );
   const premiere = items[0];
   // Les onglets du tiroir : les types de fiche réellement présents sur la page, dans l'ordre d'apparition.

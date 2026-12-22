@@ -15,7 +15,6 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { getFormationsV2ByCategorie } from "@/content/formations/catalog-v2";
-import { nomPublic } from "../../_v2027/fiche-donnees";
 import { Fleche, Picto } from "../../metiers/_v2027/Pictos";
 import { grapheListe2027 } from "../../metiers/_v2027/jsonld-liste";
 import { CONFIG_SECTEURS as c } from "./contenu-2027";
@@ -27,7 +26,6 @@ export function CorpsSecteurs2027() {
   const n = formations.length;
   const secteurs = formations.map((f) => ({
     slug: f.slugFr,
-    nomComplet: nomPublic(f),
     nom: c.cartes[f.slugFr]?.nom ?? f.axeLabelFr ?? f.titreFr,
     appui: c.cartes[f.slugFr]?.appui ?? "",
     icone: c.cartes[f.slugFr]?.icone ?? "equipe",
@@ -62,7 +60,6 @@ export function CorpsSecteurs2027() {
                       className="fs-enseigne"
                       href={`/fr/formations/${s.slug}`}
                       prefetch={false}
-                      aria-label={s.nomComplet}
                     >
                       <span className="fs-pic">
                         <Picto nom={s.icone} />

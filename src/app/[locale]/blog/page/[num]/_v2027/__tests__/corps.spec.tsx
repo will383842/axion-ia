@@ -3,7 +3,7 @@
  * voisines), page 1 liée à l'adresse du hub, recherche vers /fr/recherche, illustrations jamais deux fois de suite,
  * titre et description propres à chaque numéro.
  */
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 const RUBRIQUES = ["blog-audits-ia", "blog-audits-ia", "blog-formations-ia", "blog-formations-ia"];
@@ -40,6 +40,8 @@ async function rendre(page: number) {
 }
 const nav = (html: string) => html.match(/<nav class="bp-pages"[\s\S]*?<\/nav>/)?.[0] ?? "";
 
+afterEach(() => vi.unstubAllEnvs());
+
 describe("blog v2027, page N", () => {
   it("un seul H1, qui porte le numéro de page ; réponse courte de 30 à 45 mots", async () => {
     const html = await rendre(5);
@@ -52,6 +54,14 @@ describe("blog v2027, page N", () => {
     const mots = bref.trim().split(/\s+/).length;
     expect(mots).toBeGreaterThanOrEqual(30);
     expect(mots).toBeLessThanOrEqual(45);
+  });
+
+  it("page au-delà du total, au build stub : aucune fourchette d'articles sans carte", async () => {
+    vi.stubEnv("DATABASE_URL", "postgresql://stub:stub@stub.invalid:5432/stub");
+    const html = await rendre(11);
+    expect(html).toContain("Les articles de cette page arrivent bientôt.");
+    expect(html).not.toMatch(/articles \d+ à \d+/);
+    expect(html).toContain("Page 11 du blog d’Axion-IA.com : les articles, du plus récent");
   });
 
   it("pagination numérotée : première (adresse du hub), dernière, voisines, page courante marquée", async () => {

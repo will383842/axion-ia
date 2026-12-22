@@ -15,12 +15,13 @@ export const h1KbPage2027 = (page: number) =>
     apres: `, page ${page}`,
   }) as const;
 
-export const h1TexteKbPage2027 = (page: number): string =>
-  `Base de connaissances IA : les fiches, page ${page}`;
-
-/** Réponse courte, propre à chaque numéro de page (30 à 45 mots). */
-export function brefKbPage2027(page: number, de: number, a: number, total: number): string {
-  return `Page ${page} de la base de connaissances d’Axion-IA.com : les fiches ${de} à ${a} sur ${total}. Chaque fiche donne un chiffre sourcé, une méthode, un comparatif ou une définition sur l’IA en entreprise, avec ses sources, pour décider simplement.`;
+/** Réponse courte, propre à chaque numéro de page (30 à 45 mots). `plage` est nulle quand la page n'a aucune fiche. */
+export function brefKbPage2027(
+  page: number,
+  plage: { de: number; a: number; total: number } | null,
+): string {
+  const fiches = plage ? ` : les fiches ${plage.de} à ${plage.a} sur ${plage.total}` : "";
+  return `Page ${page} de la base de connaissances d’Axion-IA.com${fiches}. Chaque fiche donne un chiffre sourcé, une méthode, un comparatif ou une définition sur l’IA en entreprise, avec ses sources, pour décider simplement.`;
 }
 
 /** Libellé court de l'onglet d'une fiche, et teinte de l'onglet (jetons de la charte, posés par la feuille). */
