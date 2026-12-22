@@ -87,7 +87,14 @@ vi.mock("@/server/content-gen/config-store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/server/content-gen/config-store")>()),
   readKillSwitchFailSafe: async () => ({ active: false }),
 }));
-vi.mock("@/server/actions/content-gen/_settings", () => ({ readContentGenConfig: readConfigMock }));
+vi.mock("@/server/actions/content-gen/_settings", () => ({
+  readContentGenConfig: readConfigMock,
+  // Variante stricte (C44 lot 2) : même source ; « ligne absente » = défaut rendu tel quel.
+  readContentGenConfigStricte: async (k: string, def: unknown) => {
+    const v = await readConfigMock(k, def);
+    return { lecture: "ok", valeur: v, ligneAbsente: v === def };
+  },
+}));
 vi.mock("@/server/content-gen/shared/generation-log", () => ({
   logStep: vi.fn().mockResolvedValue(undefined),
   logStepError: vi.fn().mockResolvedValue(undefined),
@@ -132,6 +139,8 @@ const JOB = {
 const POLITIQUE_LIBRE = {
   publicationSansRelectureAutorisee: true,
   factoryAutoPublishAllBlogTypes: true,
+  // C44 lot 2 (R7) : interrupteur du blog coupé, ces tests figent la voie « politique libre » d’avant.
+  publicationAutoBlog: false,
 };
 const publiable = { verdict: "publiable", motifs: [], criteres: [{ id: "B01", statut: "ok" }] };
 const ENV_VERIF: Record<string, string> = {

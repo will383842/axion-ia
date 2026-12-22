@@ -35,6 +35,26 @@ export const FORMULES_REFUSEES: readonly FormuleRefusee[] = [
   { formule: "l'IA vous sauve", raison: "jamais pour une entreprise en difficulté" },
 ];
 
+/**
+ * Parmi les formules refusées, celles qui touchent au FOND et restent BLOQUANTES même pour la publication
+ * souple du blog : une promesse (« l'IA vous sauve ») et une formule chiffrée (« de 0 à 236
+ * collaborateurs »). Les autres (ton, vocabulaire) passent en avertissement. Toute nouvelle formule de
+ * promesse ou chiffrée doit être ajoutée ici.
+ */
+export const FORMULES_REFUSEES_BLOQUANTES: ReadonlySet<string> = new Set([
+  "l'IA vous sauve",
+  "de 0 à 236 collaborateurs",
+]);
+
+/** Vrai si le code de faute (`formule-refusee:<formule>`) désigne une formule de FOND (bloquante). */
+export function formuleRefuseeEstBloquante(codeFaute: string): boolean {
+  const prefixe = "formule-refusee:";
+  return (
+    codeFaute.startsWith(prefixe) &&
+    FORMULES_REFUSEES_BLOQUANTES.has(codeFaute.slice(prefixe.length))
+  );
+}
+
 /** Refusée seulement dans un titre (titre, metaTitle, intertitres) : en corps, « chez vous » reste libre. */
 export const FORMULES_REFUSEES_TITRE: readonly FormuleRefusee[] = [
   { formule: "chez vous", raison: "refusée dans un titre" },
