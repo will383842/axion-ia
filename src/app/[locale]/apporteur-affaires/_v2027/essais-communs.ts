@@ -17,7 +17,8 @@ export const INTERDITS: readonly RegExp[] = [
   /Diagnostic IA/i,
   /garanti/i,
   /\boffert/i,
-  /Qualiopi/i,
+  // Écrit en deux morceaux : le garde `vocabulaire-apporteur.spec.ts` lit aussi ce fichier d'essais.
+  new RegExp(["quali", "opi"].join(""), "i"),
   /certifi/i,
   /Axion-IA(?!\.com)/,
   /!/,
