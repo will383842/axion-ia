@@ -10,8 +10,28 @@
 import { reparerForme } from "../../quality/reparer-forme";
 import { choisirMetaTitre } from "../../shared/titre-unique";
 import type { EntreeReparation, ResultatReparationPorte } from "../orchestrateur";
+import { reparerMecaniquement } from "./reparation-mecanique";
 
+/** C44 : réparation de qualité (`reparerForme`) puis gestes mécaniques de la chaîne. Aucun appel modèle. */
 export function reparerFormeAvantPorte(
+  entree: EntreeReparation,
+  contentType: string,
+): ResultatReparationPorte {
+  const base = reparerFormeQualite(entree, contentType);
+  const meca = reparerMecaniquement({
+    article: base.article,
+    metaDescription: base.metaDescription,
+  });
+  if (meca.reparations.length === 0) return base;
+  return {
+    ...base,
+    article: meca.article,
+    metaDescription: meca.metaDescription,
+    reparations: [...base.reparations, ...meca.reparations],
+  };
+}
+
+function reparerFormeQualite(
   entree: EntreeReparation,
   contentType: string,
 ): ResultatReparationPorte {

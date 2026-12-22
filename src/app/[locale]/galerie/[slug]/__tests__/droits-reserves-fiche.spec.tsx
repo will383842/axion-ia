@@ -41,8 +41,7 @@ vi.mock("@/lib/refonte/choix", () => ({
   avecApercu: (_: string, meta: unknown) => meta,
 }));
 
-// Slug sans préfixe « williams-jullin- » : ces fiches suivent la règle « hors Google » (21/12/2026).
-const SLUG = "portrait-atelier-presse";
+const SLUG = "williams-jullin-portrait-atelier";
 
 function traduction(licenseType: string) {
   return {

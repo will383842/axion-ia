@@ -123,7 +123,8 @@ describe("critiquerArticle (R5)", () => {
     expect(r.verdict).toBe("reecrire");
     if (r.verdict !== "illisible") {
       expect(r.corrections.map((c) => c.probleme)).toContain("conseil_faire_seul");
-      expect(r.codeRefus).toBe("non_actionnable");
+      // C44 : plus de forçage du code ; l'orchestrateur abandonne sur la correction elle-même.
+      expect(r.codeRefus).not.toBe("non_actionnable");
     }
   });
 

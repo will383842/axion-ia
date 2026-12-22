@@ -48,15 +48,15 @@ describe("IMG-03 : CORP des images de la banque", () => {
     );
   });
 
-  it("une photo du fondateur (nom parlant) n'a pas l'en-tête cross-origin", async () => {
+  it("une photo du fondateur (nom parlant) est servie en cross-origin comme les autres", async () => {
     const regles = (await config.headers?.()) as Regle[];
     for (const f of [
       "williams-jullin-portrait-0b7e1234-lg.webp",
       "axion-ia-williams-jullin-bureau-0b7e1234-og.webp",
     ]) {
-      expect(
-        valeurFinale(regles, `/image-bank/0b7e/${f}`, "cross-origin-resource-policy"),
-      ).not.toBe("cross-origin");
+      expect(valeurFinale(regles, `/image-bank/0b7e/${f}`, "cross-origin-resource-policy")).toBe(
+        "cross-origin",
+      );
     }
     expect(
       valeurFinale(

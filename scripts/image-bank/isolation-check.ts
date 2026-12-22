@@ -230,11 +230,6 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // seulement si `?v=` est présent).
   "src/app/image-bank/[id]/[file]/route.ts",
   "src/app/image-bank/[id]/[file]/route.test.ts",
-  // 2026-12-21 (photos du fondateur hors Google) : la même route pose `X-Robots-Tag: noindex` sur
-  // leurs fichiers ; ce test relit le dossier de stockage du module et la règle par préfixe.
-  "src/app/image-bank/[id]/[file]/photos-fondateur.test.ts",
-  // Le test de la règle par préfixe contrôle aussi `isGalleryPageIndexable` (indexation des fiches).
-  "src/content/galerie/__tests__/photos-fondateur-hors-google.spec.ts",
   // 2026-12-03 (contrôle central des doublons) : la source « FAQ galerie » lit le gabarit
   // de questions de `image-faq.service.ts` en lecture seule, pour vérifier qu'aucune autre
   // famille de pages ne reprend ses questions. Copier le texte le ferait diverger.

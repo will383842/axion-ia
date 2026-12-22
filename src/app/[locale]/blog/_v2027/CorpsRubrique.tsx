@@ -20,6 +20,7 @@ import {
   pastillesRubriques,
   photoDeCarte,
   type CarteArticle2027,
+  EtatVide,
 } from "./commun";
 import { facettesLiables } from "./Corps";
 import { FiltreRubrique } from "./FiltreRubrique";
@@ -133,7 +134,10 @@ export async function CorpsRubrique2027({ slug }: { slug: string }) {
         {articles.length > 0 ? (
           <GrilleArticles articles={articles} id="grille-rubrique" />
         ) : (
-          <p>Les premiers articles de cette rubrique arrivent bientôt.</p>
+          <EtatVide
+            titre="Cette rubrique se remplit"
+            texte="Les premiers articles de cette rubrique arrivent bientôt. Le reste du blog est déjà en ligne."
+          />
         )}
       </Section>
 
