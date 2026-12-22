@@ -255,7 +255,7 @@ describe("portée « maj-textes-lots »", () => {
       }
     }
     // Une ancienne image n'est ni lue en écriture ni modifiée.
-    expect(db.ecritures.filter((w) => /ancienne/.test(String(w.id)))).toEqual([]);
+    expect(db.ecritures.filter((w: any) => /ancienne/.test(String(w.id)))).toEqual([]);
     expect(db.images.get("axion-ia-ancienne-image").keywordsPrimary).toBe("intact");
     expect(db.traductions.get("img-ancienne").title).toBe("Ancienne fiche");
     // Les textes du dépôt sont bien en base, y compris la FAQ à 4 questions de banque-2026-12.
@@ -295,7 +295,7 @@ describe("portée « maj-textes-lots »", () => {
     expect(bilan.modifiees).toBe(1);
     const ecrit = db.ecritures.slice(avant);
     // La traduction change seule : `alt` + la date de l'image (page, JSON-LD, plan d'images).
-    expect(ecrit.map((w) => [w.table, Object.keys(w.data)])).toEqual([
+    expect(ecrit.map((w: any) => [w.table, Object.keys(w.data)])).toEqual([
       ["imageAsset", ["updatedAt"]],
       ["translation", ["alt"]],
     ]);
@@ -445,7 +445,7 @@ describe("maj-textes-lots : les fiches cachées ne sont pas touchées", () => {
     const db = fausseBase({ cachees: { [slug]: cas } });
     const bilan = await maj(db);
     expect(bilan).toMatchObject({ total: 68, cachees: 1, aModifier: 67, modifiees: 67 });
-    expect(db.ecritures.filter((w) => String(w.id).includes(slug))).toEqual([]);
+    expect(db.ecritures.filter((w: any) => String(w.id).includes(slug))).toEqual([]);
     expect(db.traductions.get(`img-${slug}`).title).toBe("ancien title");
   });
 
@@ -454,7 +454,7 @@ describe("maj-textes-lots : les fiches cachées ne sont pas touchées", () => {
     const db = fausseBase();
     const bilan = await maj(db, LOTS, { masquees: new Set([slug]) });
     expect(bilan).toMatchObject({ cachees: 1, modifiees: 67 });
-    expect(db.ecritures.filter((w) => String(w.id).includes(slug))).toEqual([]);
+    expect(db.ecritures.filter((w: any) => String(w.id).includes(slug))).toEqual([]);
   });
 
   it("la liste lue dans images-masquees.ts est exactement IMAGES_MASQUEES", () => {
