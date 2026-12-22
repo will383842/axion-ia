@@ -692,6 +692,10 @@
 .p27 .bento .pc-mise-en-place .pc-b p{color:var(--color-hm-ivoire-doux)}
 .p27 .bento .pc-mise-en-place:focus-within{outline-color:var(--color-terracotta)}
 .p27 .bento .pc-coaching-ia{background:var(--color-terracotta-soft)}
+/* chaque offre se prend seule : la ligne sous le titre ; la ligne « sur devis » en pied de carte */
+.p27 .faisons .h2.petit:has(+ .f-seul){margin-bottom:var(--s-2)}
+.p27 .faisons .f-seul{margin-bottom:var(--s-5);font:600 1.0625rem/1.35 var(--font-sans);color:var(--color-fg-soft);text-wrap:balance}
+.p27 .bento .pc .pc-b .pc-devis{margin-top:auto;padding-top:6px;font-weight:800;color:var(--color-terracotta-deep);overflow-wrap:anywhere}
 @media(min-width:900px){.p27 .bento{grid-template-columns:1.22fr 1.22fr 1fr 1fr 1fr;gap:16px}
 .p27 .bento .pc.ved{grid-column:1/3;grid-row:1/3}
 .p27 .bento .pc.ved .pc-img{flex:1;min-height:0;object-fit:cover}
