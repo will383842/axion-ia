@@ -13,6 +13,9 @@ export const BREF_GALERIE_2027 =
 
 export const PASTILLE_GALERIE_2027 = "Libres de droits · licence CC BY";
 
+/** Rubrique des logos : jamais « CC BY ». */
+export const PASTILLE_LOGOS_2027 = "Tous droits réservés · presse et citation";
+
 export const OG_ALT_GALERIE_2027 = "Banque d’images sur l’IA, Axion-IA.com";
 
 /** Les trois gestes de la licence (maquette) : réutiliser, créditer, adapter. */
