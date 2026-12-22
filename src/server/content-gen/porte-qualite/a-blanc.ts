@@ -9,7 +9,7 @@
 
 import { extraireApports, lireApportsConserves } from "./apports";
 import { LIBELLES_CRITERES } from "./libelles";
-import { analyserFormeSeule, type AnalyseForme } from "./derogation-forme";
+import { decider } from "./decision-unique";
 import { contenuDepuisSortie, contexteDepuisEnv } from "./observation";
 import { evaluerPorte } from "./porte";
 import {
@@ -86,8 +86,8 @@ export function evaluerTexteABlanc(entree: {
 }): {
   readonly echecs: EchecTexte[];
   readonly inexploitable: boolean;
-  /** La retenue est-elle de forme seule ? Jugée sur les critères du texte, comme `echecs`. */
-  readonly forme?: AnalyseForme;
+  /** Défauts de forme notés (« À améliorer (non bloquant) : … ») : ne retiennent jamais. */
+  readonly notesForme?: ReadonlyArray<string>;
 } {
   const { jugee } = preparerSortiePourPorte(
     entree.contentType,
@@ -99,25 +99,33 @@ export function evaluerTexteABlanc(entree: {
   if (!contenu) return { echecs: [], inexploitable: true };
   const contexte = contexteDepuisEnv(entree.reglages, entree.maintenant, entree.env);
   const verdict = evaluerPorte(contenu, contexte);
-  let echecs = echecsTexte(verdict);
   // Apport D : la donnée propre n'est pas connue à blanc, B07 n'est pas concluant ; le worker tranchera.
   const corps = typeof jugee.bodyHtml === "string" ? jugee.bodyHtml : "";
   const aUnD = [...lireApportsConserves(jugee.apportsMarques), ...extraireApports(corps)].some(
     (a) => a.type === "D",
   );
-  if (aUnD) echecs = echecs.filter((e) => e.id !== "B07");
-  // Forme seule : sur les seuls critères du texte (les autres demandent des sources réelles, absentes
-  // ici) ; le point final du worker rejoue tout, sources réelles comprises.
-  const idsEchecs = new Set(echecs.map((e) => e.id));
-  const forme =
-    echecs.length === 0 || idsEchecs.has("REGLAGES")
-      ? null
-      : analyserFormeSeule(
-          { ...verdict, motifs: verdict.motifs.filter((m) => idsEchecs.has(m.id)) },
-          contenu,
-          contexte,
-        );
-  return { echecs, inexploitable: false, ...(forme ? { forme } : {}) };
+  // Décision unique (C50) : la forme est notée, seul le fond retient. Jugée sur les seuls critères du
+  // texte (les autres demandent des sources réelles, absentes ici) ; le point final du worker rejoue tout,
+  // note comprise (ici la note n'est pas jugée : elle dépend de critères hors texte).
+  const motifs = verdict.motifs.filter(
+    (m) => (m.id === "REGLAGES" || CRITERES_TEXTE.has(m.id)) && !(aUnD && m.id === "B07"),
+  );
+  const d = decider(
+    {
+      ...verdict,
+      motifs,
+      criteres: verdict.criteres.filter((c) => c.id === "REGLAGES" || CRITERES_TEXTE.has(c.id)),
+      verdict: motifs.length === 0 ? "publiable" : verdict.verdict,
+      note: entree.reglages.seuilPublication,
+    },
+    contenu,
+    contexte,
+  );
+  const echecs: EchecTexte[] = d.motifsFond.map((m, i) => {
+    const id = d.criteresFond.find((c) => m.startsWith(`${c} : `)) ?? `F${i}`;
+    return { id, raison: m.startsWith(`${id} : `) ? m.slice(id.length + 3) : m };
+  });
+  return { echecs, inexploitable: false, notesForme: d.notesForme };
 }
 
 const LIMITE = 600;
