@@ -59,7 +59,7 @@ export function LiensFichesFondateur({ titre = "Photos de Williams Jullin dans l
                   className="h-auto w-full rounded-lg"
                 />
               ) : null}
-              <span className="text-sm underline">{l.libelle}</span>
+              <span className="text-base underline">{l.libelle}</span>
             </Link>
           </li>
         ))}
