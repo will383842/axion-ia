@@ -65,7 +65,7 @@ export function ficheServices(): FicheTextes {
       grand: "45 min",
       sous: "visio ou téléphone",
       titre: "Le ",
-      accent: "Diagnostic IA",
+      accent: "premier échange",
       fin: " gratuit",
       texte: "Un premier échange pour regarder votre situation, sans engagement.",
     },

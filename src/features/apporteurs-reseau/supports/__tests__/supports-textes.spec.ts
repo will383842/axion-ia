@@ -106,12 +106,10 @@ describe.each(FICHES)("textes de la fiche %s", (_cle, f) => {
       ).toBe(true);
     expect(formatTierPrice(JOURNEE_IA_TIER)).toMatch(/€/);
   });
-  it("l'appel à l'action est le Diagnostic IA gratuit de 45 minutes, sans engagement (hors S05, dont la maquette n'en porte pas)", () => {
+  it("l'appel à l'action est le premier échange gratuit, sans engagement (hors S05, dont la maquette n'en porte pas)", () => {
     if (f.cle === "formation") return;
-    expect(texte).toContain("Diagnostic IA");
+    expect(texte).toContain("premier échange");
     expect(texte).toContain("gratuit");
-    // « 45 minutes » (gabarit) ou « 45 min » (S02, mot pour mot de sa maquette)
-    expect(texte).toMatch(/45 min/);
     expect(texte).toMatch(/sans engagement/i);
   });
   it("la garantie est citée mot pour mot (apostrophes ’ comprises) là où la fiche la porte", () => {
@@ -148,7 +146,7 @@ describe("les services", () => {
     expect(f.avant[0]).not.toHaveProperty("garantie");
     expect(f.avant[0]).toMatchObject({ titre: "La Journée IA ", accent: "chez vous" });
   });
-  it("le Diagnostic IA de la maquette : 45 min, visio ou téléphone, sans engagement", () => {
+  it("le premier échange de la maquette : 45 min, visio ou téléphone, sans engagement", () => {
     expect(f.appel).toMatchObject({ grand: "45 min", sous: "visio ou téléphone" });
   });
 });
@@ -291,14 +289,14 @@ describe("la prochaine étape (S10, A5)", () => {
   it("format A5 ; textes de la maquette validée par Will (S10-prochaine-etape)", () => {
     expect(f.format).toBe("A5");
     expect(f.hero.avant + f.hero.accent).toBe("Merci pour notre échange");
-    expect(f.hero.chapo).toBe("La suite, si vous le souhaitez : un Diagnostic IA gratuit.");
+    expect(f.hero.chapo).toBe("La suite, si vous le souhaitez : un premier échange gratuit.");
     expect(f.appel).toMatchObject({
       grand: "45",
-      titre: "Diagnostic IA gratuit",
-      texte: "45 minutes, en visio ou au téléphone. Sans engagement.",
+      titre: "Premier échange gratuit",
+      texte: "En visio ou au téléphone. Sans engagement.",
     });
     expect(f.phraseQr).toBe(
-      "Scannez le code : vous arrivez sur ma page web, d’où vous réservez votre Diagnostic IA.",
+      "Scannez le code : vous arrivez sur ma page web, d’où vous réservez votre premier échange gratuit.",
     );
   });
   it("trois lignes à remplir à la main sous « Ce dont nous avons parlé »", () => {
