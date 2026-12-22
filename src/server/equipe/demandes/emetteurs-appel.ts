@@ -27,6 +27,9 @@ import { envoyer } from "@/features/apporteurs-reseau/envois";
 import { jobIdSansDeuxPoints, resultatDeLEnfilage } from "@/server/email/envoi-monde";
 import { enqueueEmail } from "@/server/queue/queues";
 import { VERSION_CHARGE_APPEL } from "@/lib/email/templates/demande-appel-noms";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { rappelGardeActif } from "./rappel-garde";
+import { heureRappelAvant } from "@/lib/equipe/garde-demande";
 
 export const REGIME_APPEL = "appel_v4";
 
@@ -449,6 +452,139 @@ export async function emettreReponseClient(
     entityType: "ApporteurReseau",
     entityId: l.apporteurId,
     jobId: `demande-appel-reponse-${replyId}`,
+  });
+  return aussiResultat(r);
+}
+
+// ── A2, A10a, A10b — e-mails de suivi, derrière `equipe.e_mails_demande_appel` ───────────────────────────────────
+
+/**
+ * L'interrupteur des trois e-mails de suivi : relu à CHAQUE envoi, éteint par défaut (clé absente, erreur ou build =
+ * éteint). Éteint : rien n'est mis en file, rien n'est écrit.
+ */
+export async function emailsSuiviAllumes(): Promise<boolean> {
+  try {
+    return await interrupteurEquipeActif(CLES_EQUIPE.emailsDemandeAppel);
+  } catch {
+    return false;
+  }
+}
+
+/** `jobId` du rappel de fin d'offre : un e-mail par demande. */
+export const jobIdRappelOffre = (demandeId: string): string =>
+  `demande-appel-rappel-offre-${demandeId}`;
+
+/**
+ * A2. Rappel avant la fin de l'offre, seulement si l'apporteur chargé de la demande l'a demandé (`rappelGardeActif`),
+ * que l'offre est encore ouverte (ni prise, ni reprise, ni essai) et que l'heure du rappel est venue. Un seul e-mail
+ * par demande (`jobId` stable). Les contrôles au départ relisent l'état au moment de l'envoi.
+ */
+export async function emettreRappelOffre(
+  demandeId: string,
+  maintenant: Date = new Date(),
+): Promise<ResultatEmission> {
+  if (!(await emailsSuiviAllumes())) return "ignore";
+  const l = await lireLigne(demandeId);
+  if (!l?.apporteurId || !l.gardeJusquAt || l.gardeJusquAt.getTime() <= maintenant.getTime()) {
+    return "ignore";
+  }
+  if (l.appelEtat !== null || l.appelPrisAt !== null || l.repriseAt !== null) return "ignore";
+  if (heureRappelAvant(l.gardeJusquAt).getTime() > maintenant.getTime()) return "ignore";
+  if (!(await rappelGardeActif(l.apporteurId))) return "ignore";
+  const destinataire = await adresseApporteur(l.apporteurId);
+  if (!destinataire) return "indisponible";
+  const r = await envoyer({
+    gabarit: "demande-appel-rappel-offre",
+    destinataire,
+    payload: charge(l.id, l.gardeJusquAt, {
+      entreprise: await nomEntreprise(l.submissionId),
+      limite: libelleLimiteAppel(l.gardeJusquAt),
+    }),
+    entityType: "ApporteurReseau",
+    entityId: l.apporteurId,
+    jobId: jobIdRappelOffre(l.id),
+  });
+  return aussiResultat(r);
+}
+
+const QUESTION_MAX = 500;
+const DECISION_MAX = 300;
+const MOTIF_MAX = 500;
+
+export const jobIdQuestionDeclaration = (appelId: string): string =>
+  `demande-appel-question-${appelId}`;
+export const jobIdDecisionDeclaration = (appelId: string): string =>
+  `demande-appel-decision-${appelId}`;
+
+/** La ligne du journal d'appel et sa demande (régime `appel_v4`), ou `null`. Jamais de charge reçue de l'appelant. */
+async function lireDeclaration(appelId: string) {
+  if (!UUID.test(appelId)) return null;
+  const a = await prisma.teamMemberDemandeAppel.findUnique({
+    where: { id: appelId },
+    select: { id: true, demandeId: true, apporteurId: true, declareAt: true, controleAt: true },
+  });
+  if (!a) return null;
+  const l = await lireLigne(a.demandeId);
+  if (!l) return null;
+  // L'apporteur qui a déclaré l'appel ; à défaut, celui chargé de la demande.
+  const apporteurId = a.apporteurId ?? l.apporteurId;
+  return apporteurId ? { appel: a, ligne: l, apporteurId } : null;
+}
+
+/**
+ * A10a. Une question de la console sur une déclaration d'appel pas encore tranchée. `question` est un texte écrit pour
+ * l'apporteur (jamais un motif interne). Un seul e-mail par ligne du journal (`jobId` stable).
+ */
+export async function emettreQuestionDeclaration(
+  appelId: string,
+  question: string,
+): Promise<ResultatEmission> {
+  if (!(await emailsSuiviAllumes())) return "ignore";
+  const texte = typeof question === "string" ? question.trim() : "";
+  if (!texte || texte.length > QUESTION_MAX) return "ignore";
+  const d = await lireDeclaration(appelId);
+  if (!d || d.appel.controleAt !== null) return "ignore";
+  const destinataire = await adresseApporteur(d.apporteurId);
+  if (!destinataire) return "indisponible";
+  const r = await envoyer({
+    gabarit: "demande-appel-question-declaration",
+    destinataire,
+    payload: charge(d.ligne.id, null, {
+      appelId: d.appel.id,
+      dateDeclaration: libelleJour(d.appel.declareAt),
+      question: texte,
+    }),
+    entityType: "ApporteurReseau",
+    entityId: d.apporteurId,
+    jobId: jobIdQuestionDeclaration(d.appel.id),
+  });
+  return aussiResultat(r);
+}
+
+/**
+ * A10b. La décision de la console sur une déclaration d'appel : `decision` et `motif` sont des textes écrits pour
+ * l'apporteur. Un seul e-mail par ligne du journal (`jobId` stable).
+ */
+export async function emettreDecisionDeclaration(
+  appelId: string,
+  decision: string,
+  motif: string,
+): Promise<ResultatEmission> {
+  if (!(await emailsSuiviAllumes())) return "ignore";
+  const dec = typeof decision === "string" ? decision.trim() : "";
+  const mot = typeof motif === "string" ? motif.trim() : "";
+  if (!dec || dec.length > DECISION_MAX || !mot || mot.length > MOTIF_MAX) return "ignore";
+  const d = await lireDeclaration(appelId);
+  if (!d) return "ignore";
+  const destinataire = await adresseApporteur(d.apporteurId);
+  if (!destinataire) return "indisponible";
+  const r = await envoyer({
+    gabarit: "demande-appel-decision-declaration",
+    destinataire,
+    payload: charge(d.ligne.id, null, { appelId: d.appel.id, decision: dec, motif: mot }),
+    entityType: "ApporteurReseau",
+    entityId: d.apporteurId,
+    jobId: jobIdDecisionDeclaration(d.appel.id),
   });
   return aussiResultat(r);
 }
