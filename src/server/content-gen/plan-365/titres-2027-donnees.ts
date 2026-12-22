@@ -681,7 +681,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     prioritaire: true,
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/service-client"],
-    metaTitre: "Répondeur d'entreprise sans appel perdu",
+    metaTitre: "Répondeur téléphonique entreprise : le guide",
     realisationIds: ["CV-04", "CV-49", "CV-02"],
   },
   {
@@ -1042,7 +1042,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     prioritaire: true,
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/administratif"],
-    metaTitre: "Phishing : former l'équipe avant la perte",
+    metaTitre: "Phishing en entreprise : former son équipe",
     realisationIds: ["IS-16", "IS-17", "IS-18"],
   },
   {
@@ -3655,7 +3655,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     prioritaire: true,
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/administratif"],
-    metaTitre: "Cyberassurance : être couvert après attaque",
+    metaTitre: "Cyberassurance entreprise : être bien couvert",
     realisationIds: ["IS-33"],
   },
   {
@@ -3807,7 +3807,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     prioritaire: true,
     angle: "",
     liensInternes: ["/fr/implementation/par-fonction/administratif"],
-    metaTitre: "Ouvrir un deuxième site, garder la main",
+    metaTitre: "Ouvrir un deuxième établissement avec méthode",
     realisationIds: ["MV-05", "MV-06"],
   },
   {
