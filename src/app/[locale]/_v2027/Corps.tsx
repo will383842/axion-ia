@@ -113,14 +113,17 @@ export async function CorpsAccueil2027() {
   // Image du héros (LCP) : annoncée dans <head>, la bonne seulement selon la largeur (comme la maquette).
   preload(HERO_TELEPHONE, { as: "image", fetchPriority: "high", media: "(max-width:767px)" });
   preload(HERO_ORDINATEUR, { as: "image", fetchPriority: "high", media: "(min-width:768px)" });
-  // Équipe publiée, même lecture que l'ancienne page (base absente ou stub : liste vide).
+  // Équipe publiée, même lecture que l'ancienne page. Base absente ou aucune fiche : liste vide.
   const fiches = await lireEquipeAccueil();
   const miniFiches = await lireMiniFichesCarte();
-  // Une seule carte : `CarteFranceUnique`. Aucune fiche publiée (base absente ou vide) : pas de carte.
+  // Une carte s'affiche TOUJOURS : la carte de référence (`CarteFranceUnique`), avec les personnes publiées, ou,
+  // sans fiche, avec les villes et régions où Axion-IA.com intervient. Jamais un bloc vide.
   const carte =
     fiches.length > 0 ? (
       <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
-    ) : null;
+    ) : (
+      <CarteFranceUnique usage="reference" />
+    );
   return (
     <CadrePage2027 cle="accueil">
       <FeuillePage2027 cle="accueil" />
@@ -1725,12 +1728,12 @@ export async function CorpsAccueil2027() {
         </div>
       </section>
       <section className="band sable" id="france" aria-labelledby="t-france">
-        <div className={carte ? "in fr-grid" : "in fr-grid sans-carte"}>
-          {carte ? <div className="carte-w">{carte}</div> : null}
+        <div className="in fr-grid">
+          <h2 className="h2 fr-titre" id="t-france">
+            Chez vous, partout en <em className="acc">France</em>
+          </h2>
+          <div className="carte-w">{carte}</div>
           <div className="fr-tx">
-            <h2 className="h2" id="t-france">
-              Chez vous, partout en <em className="acc">France</em>
-            </h2>
             <details className="regs-d">
               <summary>Les régions</summary>
               <ul className="regs" aria-label="Régions">

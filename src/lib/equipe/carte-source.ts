@@ -71,6 +71,41 @@ async function lirePointsProvisoiresSansEchec(): Promise<
   }
 }
 
+/**
+ * Durée de vie (secondes) d'une page rendue SANS la base : assez courte pour qu'elle soit refaite à la première
+ * visite après la mise en ligne, au lieu de rester une heure sans carte.
+ */
+export const REVALIDATE_SANS_BASE_S = 60;
+
+/**
+ * La base est-elle ABSENTE (et non vide) ? Vrai pendant la construction de l'image sur GitHub Actions :
+ * `DATABASE_URL` y vaut l'adresse factice « stub.invalid » (ADR 0026) et le client Prisma factice répond `[]` à
+ * toute lecture. Ce n'est pas « aucune fiche publiée », c'est « on ne sait pas ».
+ */
+export function baseAbsente(): boolean {
+  return process.env["DATABASE_URL"]?.includes("stub.invalid") === true;
+}
+
+/**
+ * Signale à Next que la page en cours de rendu a été faite sans la base (ou sur une lecture en échec) : sa durée
+ * de vie tombe à `REVALIDATE_SANS_BASE_S`. Aucune donnée n'est mise en cache ici : seule compte l'option
+ * `revalidate`, que Next reporte sur la page (la plus courte des durées lues pendant le rendu l'emporte).
+ *
+ * Cause corrigée (22/12/2026) : les pages construites à l'avance (accueil, /equipe, /journee-ia…) étaient rendues
+ * pendant la construction, avec la base factice, donc SANS carte, puis servies telles quelles pendant
+ * `revalidate = 3600`. Avec une mise en ligne à chaque fusion, l'heure ne s'écoulait presque jamais : la carte
+ * n'apparaissait pas. Les pages de personne, rendues à la demande avec la vraie base, l'affichaient.
+ */
+async function signalerRenduSansBase(): Promise<void> {
+  try {
+    await unstable_cache(async () => "sans-base", ["carte-rendu-sans-base", "v1"], {
+      revalidate: REVALIDATE_SANS_BASE_S,
+    })();
+  } catch {
+    // Hors rendu de page (test, script) : rien à raccourcir.
+  }
+}
+
 /** Cache de la carte : les fiches, et la fin des 90 jours de chaque page provisoire (relue à la lecture). */
 interface CarteEnCache {
   fiches: FichePublique[];
@@ -121,22 +156,39 @@ function sansProvisoiresEchues(
   );
 }
 
-async function lireFichesEnCache(): Promise<FichePublique[]> {
+/**
+ * Lecture commune aux deux caches de la carte. Trois issues, jamais confondues :
+ * - base absente (construction de l'image) : aucune lecture, RIEN n'est mis en cache, page à refaire vite ;
+ * - lecture en échec (base injoignable) : idem, la liste vide d'un échec n'entre jamais dans le cache ;
+ * - lecture réussie, même sans aucune fiche : mise en cache une heure sous l'étiquette de la carte.
+ */
+async function lireEnCacheOuSignaler(
+  lire: () => Promise<CarteEnCache>,
+  cle: string[],
+): Promise<FichePublique[]> {
+  if (baseAbsente()) {
+    await signalerRenduSansBase();
+    return [];
+  }
   try {
-    const lecture = unstable_cache(
-      async () => JSON.stringify(await lireToutesLesFiches()),
-      ["carte-collaborateurs", "v3"],
-      { tags: [ETIQUETTE_CARTE_COLLABORATEURS], revalidate: REVALIDATE_CARTE_S },
-    );
+    const lecture = unstable_cache(async () => JSON.stringify(await lire()), cle, {
+      tags: [ETIQUETTE_CARTE_COLLABORATEURS],
+      revalidate: REVALIDATE_CARTE_S,
+    });
     return sansProvisoiresEchues(JSON.parse(await lecture()) as CarteEnCache, new Date());
   } catch {
-    // Hors contexte de cache (test, script) ou base indisponible : lecture directe, sinon carte vide.
+    // Hors contexte de cache (test, script) ou base indisponible : lecture directe, sinon carte vide (non cachée).
     try {
-      return (await lireToutesLesFiches()).fiches;
+      return (await lire()).fiches;
     } catch {
+      await signalerRenduSansBase();
       return [];
     }
   }
+}
+
+async function lireFichesEnCache(): Promise<FichePublique[]> {
+  return lireEnCacheOuSignaler(lireToutesLesFiches, ["carte-collaborateurs", "v3"]);
 }
 
 export async function lireCarteCollaborateurs(
@@ -208,7 +260,8 @@ export async function avecCarteDuHub<H extends { fiches: ReadonlyArray<{ slug: s
  * Équipe de l'accueil : MÊME filtre que le plan des pages (`membresIndexablesEquipe`), puis `fichePublique`
  * (prénom seul, ville affichée seulement si la personne l'accepte). Aucune liste en dur : un nouveau
  * collaborateur publié apparaît à la publication (étiquette expirée) ou au plus tard 1 h après.
- * Base indisponible ou stub : `[]` (la section ne rend rien).
+ * Base absente ou indisponible : `[]`, jamais mis en cache ; la page affiche alors la carte de référence sans
+ * personne et sera refaite sous une minute (`signalerRenduSansBase`).
  */
 async function lireEquipeAccueilBrute(): Promise<CarteEnCache> {
   const [membres, points, provisoires] = await Promise.all([
@@ -246,19 +299,6 @@ async function lireEquipeAccueilBrute(): Promise<CarteEnCache> {
 }
 
 export async function lireEquipeAccueil(): Promise<FichePublique[]> {
-  try {
-    const lecture = unstable_cache(
-      async () => JSON.stringify(await lireEquipeAccueilBrute()),
-      ["equipe-accueil", "v4"],
-      { tags: [ETIQUETTE_CARTE_COLLABORATEURS], revalidate: REVALIDATE_CARTE_S },
-    );
-    // La fin des 90 jours est relue à chaque lecture ; `provisoireJusquau` ne sort jamais d'ici.
-    return sansProvisoiresEchues(JSON.parse(await lecture()) as CarteEnCache, new Date());
-  } catch {
-    try {
-      return (await lireEquipeAccueilBrute()).fiches;
-    } catch {
-      return [];
-    }
-  }
+  // La fin des 90 jours est relue à chaque lecture ; `provisoireJusquau` ne sort jamais d'ici.
+  return lireEnCacheOuSignaler(lireEquipeAccueilBrute, ["equipe-accueil", "v4"]);
 }

@@ -31,7 +31,12 @@ describe("CarteFranceUnique : usages « vitrine »", () => {
   it("dessin de la carte unique : fond sombre, trame de points, contour, aucun JavaScript", () => {
     expect(regions).toContain("var(--color-mocha)");
     expect(regions).toContain("<pattern");
-    expect(compte(regions, /<pattern /g)).toBe(1);
+    // Une trame par palier de zoom (×1, ×2, ×4, ×8) ; seule la trame ×1 se voit sans zoom.
+    expect(compte(regions, /<pattern /g)).toBe(4);
+    expect(compte(regions, /data-trame="[248]"[^>]*opacity="0"/g)).toBe(3);
+    // Contour à épaisseur constante à l'écran, et un seul calque transformable par carte.
+    expect(regions).toContain('vector-effect="non-scaling-stroke"');
+    expect(compte(regions, /data-calque=""/g)).toBe(1);
     expect(regions).not.toContain("<script");
     expect(regions).not.toContain("pep-creme-abricot");
   });
@@ -100,8 +105,9 @@ describe("CarteFranceUnique : propriétés génériques", () => {
     expect(html).toContain("<dt");
     expect(html).toContain('aria-label="Légende de la carte"');
     expect(html).toContain('aria-label="Outre-mer"');
-    expect(html).toContain("max-w-[22rem]");
-    expect(html).not.toContain("rounded-3xl");
+    // Format de référence : la taille ne se choisit plus, le panneau suit la largeur disponible.
+    expect(html).not.toContain("max-w-[22rem]");
+    expect(html).toContain('data-fond="transparent"');
   });
 
   it("décoratif : aria-hidden, aucun équivalent texte ajouté", () => {
@@ -119,8 +125,8 @@ describe("CarteFranceUnique : propriétés génériques", () => {
       </>,
     );
     const ids = Array.from(html.matchAll(/<pattern id="([^"]+)"/g)).map((m) => m[1]);
-    expect(ids).toHaveLength(2);
-    expect(new Set(ids).size).toBe(2);
+    expect(ids).toHaveLength(8);
+    expect(new Set(ids).size).toBe(8);
     for (const id of ids) expect(html).toContain(`url(#${id})`);
   });
 });

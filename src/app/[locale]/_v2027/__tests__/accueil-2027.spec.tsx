@@ -35,6 +35,14 @@ async function rendu(): Promise<string> {
   const { CorpsAccueil2027 } = await import("../Corps");
   return renderToStaticMarkup(await CorpsAccueil2027());
 }
+/**
+ * La page SANS la carte de référence. Depuis le 22/12/2026 une carte s'affiche toujours sur l'accueil (sans fiche :
+ * villes et régions, siège nommé). C'est le composant commun `CarteFranceUnique` : son texte (« Siège · Grenoble »,
+ * demandé nommé par le dirigeant) et ses styles en ligne (positions des repères) relèvent de la charte de la carte,
+ * pas des règles de CETTE page.
+ */
+const sansCarte = (html: string) =>
+  html.replace(/<figure[^>]*data-carte-france-unique[\s\S]*?<\/figure>/g, " ");
 /** Texte visible : un saut de ligne aux limites de blocs, une espace pour les balises en ligne. */
 const texteVisible = (html: string) =>
   html
@@ -67,7 +75,7 @@ describe("accueil v2027 : valeurs interdites", () => {
   });
 
   it("le HTML rendu : aucune forme interdite", async () => {
-    expect(sansPrixRendu(trouverInterdits(texteVisible(await rendu())))).toEqual([]);
+    expect(sansPrixRendu(trouverInterdits(texteVisible(sansCarte(await rendu()))))).toEqual([]);
   });
 
   it("le prix, le seuil et le délai viennent des sources (rien de retapé)", async () => {
@@ -370,14 +378,21 @@ describe("accueil v2027 : feuille et images", () => {
     }
   });
 
-  it("sans fiche (build stub) : la section France garde sa grille (classe « fr-grid sans-carte »)", async () => {
+  it("sans fiche (build stub) : la section France montre QUAND MÊME la carte de référence (villes, régions, siège)", async () => {
     const html = await rendu();
-    expect(html).toContain("in fr-grid sans-carte");
-    expect(html).not.toContain("fr-gridsans-carte");
+    expect(html).toContain('class="in fr-grid"');
+    expect(html).not.toContain("sans-carte");
+    const carte = html.match(/<figure[^>]*data-carte-france-unique[\s\S]*?<\/figure>/)?.[0] ?? "";
+    expect(carte).toContain("data-carte-reference");
+    expect(carte).toContain("data-cadre-carte");
+    expect(carte).toContain("Grenoble");
+    // Des repères de villes, et les régions en liens : jamais un bloc vide.
+    expect((carte.match(/data-repere=/g) ?? []).length).toBeGreaterThan(5);
+    expect(carte).toContain('href="/fr/implantations/');
   });
 
-  it("aucun style en ligne autre que les variables de rang (--k, --col, --row)", async () => {
-    const html = await rendu();
+  it("aucun style en ligne autre que les variables de rang (--k, --col, --row), hors carte de référence", async () => {
+    const html = sansCarte(await rendu());
     for (const s of html.matchAll(/style="([^"]*)"/g)) {
       expect(s[1], s[1]).toMatch(/^(?:--(?:k|col|row):\d+;?)+$/);
     }
