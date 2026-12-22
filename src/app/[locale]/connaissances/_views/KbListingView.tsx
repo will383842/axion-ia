@@ -67,7 +67,7 @@ export async function buildKbListingMetadata(locale: string, page: number): Prom
         ? `Base de connaissances IA${suffixe} · Axion-IA.com`
         : "Base de connaissances IA pour les décideurs · Axion-IA.com",
     description:
-      "Articles, méthodes et comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan au grand groupe. Des réponses simples, sans jargon.",
+      "Articles, méthodes et comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan à la PME. Des réponses simples, sans jargon.",
     alternates: { fr: kbPagePath(page), en: kbPagePath(page) },
   });
 }
@@ -151,7 +151,7 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
     inLanguage: "fr-FR",
     isPartOf: { "@id": `${SITE_URL}/fr#website` },
     description:
-      "Articles, méthodes et comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan au grand groupe. Des réponses simples, sans jargon.",
+      "Articles, méthodes et comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan à la PME. Des réponses simples, sans jargon.",
     speakable: { selectors: ["[data-aeo='kb-intro']"] },
     hasPart: items.slice(0, 12).map((item) => ({
       "@type": "Article",

@@ -87,7 +87,7 @@ export function CorpsFonction2027({ slug }: { slug: string }) {
             <span>tâches</span>
           </div>
         </div>
-        <p className="mp-intro">L’IA prépare, vous validez.</p>
+        <p className="mp-intro">Nous transformons votre entreprise. L’IA est le moyen.</p>
         <div className="mp-corps">
           <div className="mp-cards">
             {f.tuiles.map((t) => (
