@@ -14,6 +14,7 @@
 // CTAs alignés sur /interventions/collectives : primary « Réserver un appel »
 // (/appel) + outline « Nous écrire » (/contact).
 
+import { ImagesGalerieServiceBloc } from "@/components/galerie/ImagesGalerieService";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -1140,6 +1141,8 @@ export default async function UnAUnHubPage({ params }: Props) {
         }
         tone="dark"
       />
+
+      <ImagesGalerieServiceBloc modules={["un-a-un"]} />
 
       {/* CTA mobile sticky */}
       <StickyMobileCta

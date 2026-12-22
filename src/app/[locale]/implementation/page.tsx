@@ -12,6 +12,7 @@
  * Aucun montant : prix retirés de la metadata, du Service JSON-LD et du HowTo.
  */
 
+import { ImagesGalerieServiceBloc } from "@/components/galerie/ImagesGalerieService";
 import { partageCarte } from "@/lib/images/cartes";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import type { Metadata } from "next";
@@ -304,6 +305,8 @@ export default async function ImplementationListing({ params }: Props) {
       <ImplementationContactBand isFr={isFr} trackSuffix="-final" finale />
 
       <MisAJourLe locale={loc} chemin="/implementation" />
+
+      <ImagesGalerieServiceBloc modules={["implementations"]} />
 
       {/* CTA flottant mobile — visible < lg */}
       <StickyMobileCta

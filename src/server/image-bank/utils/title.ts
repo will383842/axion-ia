@@ -13,7 +13,7 @@ export const IMAGE_TITLE_MAX_LENGTH = 60;
  * Suffixe de gabarit retiré en fin de titre. Axion-IA reste le nom du site,
  * il n'a pas à être concaténé au titre de chaque image.
  */
-const BRAND_SUFFIX = /\s*(?:\||—|–|-|·)\s*Axion-IA\s*$/i;
+const BRAND_SUFFIX = /\s*(?:\||—|–|-|·)\s*Axion-IA(?:\.com)?\s*$/i;
 
 /**
  * G9-9 — même suffixe, mais tronqué en base à 60 signes : « … | Axio »,
@@ -74,11 +74,12 @@ function retirerDoublons(mots: string[]): string[] {
  *   - doublons de mots/expressions adjacents supprimés ;
  *   - coupé à ~60 signes sur une frontière de mot, sans mot de liaison final.
  */
-export function cleanImageTitle(titre: string): string {
-  const sansSuffixe = normaliser(titre)
-    .replace(BRAND_SUFFIX, "")
-    .replace(BRAND_SUFFIX_TRONQUE, "")
-    .trim();
+export function cleanImageTitle(titre: string, options: { logo?: boolean } = {}): string {
+  // Règle unique (audit 22/12/2026, lot 8) : pas de marque dans le titre d'une image,
+  // sauf pour les logos, dont le nom est la marque.
+  const sansSuffixe = options.logo
+    ? normaliser(titre)
+    : normaliser(titre).replace(BRAND_SUFFIX, "").replace(BRAND_SUFFIX_TRONQUE, "").trim();
   const mots = retirerDoublons(sansSuffixe.split(" ").filter(Boolean));
   let resultat = mots.join(" ");
 

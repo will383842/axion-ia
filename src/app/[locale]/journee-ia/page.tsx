@@ -12,6 +12,7 @@
 //
 // La langue anglaise est désactivée (proxy 301) : toute autre locale part vers /fr/journee-ia.
 
+import { ImagesGalerieServiceBloc } from "@/components/galerie/ImagesGalerieService";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Image from "next/image";
@@ -1027,6 +1028,8 @@ export default async function JourneeIaPage({ params }: Props) {
       </section>
 
       <BlocAvis portee={PORTEES["journee-ia"]} />
+
+      <ImagesGalerieServiceBloc modules={["audits", "interventions"]} />
 
       <StickyMobileCta
         href={lien("journee-ia-barre")}
