@@ -79,8 +79,8 @@ describe("toutes les routes de plans passent par l'assistant", () => {
     ...readdirSync(join(racine, "sitemaps")).map((d) => join(racine, "sitemaps", d, "route.ts")),
   ];
 
-  it("couvre les 20 routes attendues", () => {
-    expect(routes.length).toBe(20);
+  it("couvre les 21 routes attendues", () => {
+    expect(routes.length).toBe(21);
   });
 
   it.each(routes)("%s", (f) => {
