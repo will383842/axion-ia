@@ -50,8 +50,8 @@ export default async function ImplementationByTechPage({ params }: Props) {
   const { locale } = await params;
   if (await pageNouvelle("mise-en-place-index", locale)) {
     setRequestLocale(locale);
-    const { CorpsIndex2027 } = await import("../_v2027/CorpsIndex");
-    return <CorpsIndex2027 quel="techno" />;
+    const { CorpsParTechno2027 } = await import("./_v2027/Corps");
+    return <CorpsParTechno2027 />;
   }
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
