@@ -48,9 +48,9 @@ body:has(#pa-ferme:not(:checked)){padding-bottom:calc(64px + env(safe-area-inset
 /* La barre s'efface quand un encart est à l'écran ; navigateur sans ces animations et duo : pas de barre (2 boutons au plus). */
 @keyframes pa-cache{from,to{opacity:0;visibility:hidden}}
 @supports (animation-timeline:view()){@media(max-width:999px){
-body{timeline-scope:--pa-a,--pa-b,--pa-c}
-.pa-encart{view-timeline:--pa-a block}.sy-enc{view-timeline:--pa-b block}.pa-fin{view-timeline:--pa-c block}
-.pa-barre{animation:pa-cache linear,pa-cache linear,pa-cache linear;animation-timeline:--pa-a,--pa-b,--pa-c;animation-range:cover}}}
+body{timeline-scope:--pa-a,--pa-b,--pa-c,--pa-d}
+.pa-encart{view-timeline:--pa-a block}.sy-enc{view-timeline:--pa-b block}.pa-fin{view-timeline:--pa-c block}.pd-pied{view-timeline:--pa-d block}
+.pa-barre{animation:pa-cache linear,pa-cache linear,pa-cache linear,pa-cache linear;animation-timeline:--pa-a,--pa-b,--pa-c,--pa-d;animation-range:cover}}}
 @supports not (animation-timeline:view()){@media(max-width:999px){.pa-barre.duo{display:none}}}
 .pa-barre .pa-txt{flex:1;min-width:0;display:grid;gap:2px}
 .pa-barre b{font:800 1rem/1.1 var(--f);color:var(--color-ink)}
