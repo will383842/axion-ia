@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { avecTextesFondateur, TEXTES_PHOTOS_FONDATEUR } from "../textes-photos-fondateur";
-import { LIENS_FICHES_FONDATEUR, PORTRAITS_STABLES } from "../../photos-fondateur-pages";
+import { LIENS_FICHES_FONDATEUR, LIENS_FICHES_PRESSE } from "../../photos-fondateur-pages";
 
 const entrees = Object.entries(TEXTES_PHOTOS_FONDATEUR);
 const pub = (rel: string) => path.join(process.cwd(), "public", rel);
@@ -63,7 +63,11 @@ describe("textes des fiches photos du fondateur", () => {
   it("les fichiers affichés existent", () => {
     expect(LIENS_FICHES_FONDATEUR).toHaveLength(14);
     for (const l of LIENS_FICHES_FONDATEUR) expect(existsSync(pub(l.vignette))).toBe(true);
-    for (const p of PORTRAITS_STABLES) expect(existsSync(pub(p.src))).toBe(true);
-    expect(PORTRAITS_STABLES).toHaveLength(7);
+  });
+
+  it("pages presse : les quatre portraits déjà proposés au-dessus ne sont pas répétés", () => {
+    expect(LIENS_FICHES_PRESSE).toHaveLength(10);
+    for (const mot of ["muret-de-pierre", "chemise-noire", "a-son-bureau", "bord-de-la-mer"])
+      expect(LIENS_FICHES_PRESSE.some((l) => l.href.includes(mot))).toBe(false);
   });
 });

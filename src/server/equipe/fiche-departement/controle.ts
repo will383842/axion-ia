@@ -467,6 +467,28 @@ const COMPLEMENTS_ADMIS: Readonly<Partial<Record<IdChiffre, readonly string[]>>>
   offres_emploi: ["emploi"],
 };
 
+/** Formes dérivées du mot-clé propre qui, collées APRÈS le complément, le rattachent à l'indicateur (« entreprises créées »). */
+const DERIVES_APRES_COMPLEMENT: Readonly<Partial<Record<IdChiffre, readonly string[]>>> = {
+  creations_entreprises: ["cree"],
+};
+
+/** Le complément `c` suit de près (≤ ECART_COMPLEMENT) l'un des mots-clés propres `propres`. */
+function collePropre(c: Occurrence, propres: readonly Occurrence[]): boolean {
+  return propres.some((p) => p.fin <= c.debut && c.debut - p.fin <= ECART_COMPLEMENT);
+}
+
+/**
+ * Le complément `c` de `texte` est rattaché à l'indicateur `id` : il suit de près un de ses mots-clés propres, ou
+ * il est suivi de près d'une forme dérivée (« entreprises créées »). Un complément seul ne l'est jamais.
+ */
+function complementRattache(texte: string, id: IdChiffre, c: Occurrence): boolean {
+  const propres = occurrencesDeMots(texte, REGLES_CHIFFRES[id].mots);
+  if (collePropre(c, propres)) return true;
+  return occurrencesDeMots(texte, DERIVES_APRES_COMPLEMENT[id] ?? []).some(
+    (d) => d.debut >= c.fin && d.debut - c.fin <= ECART_COMPLEMENT,
+  );
+}
+
 /** Occurrences de mots-clés des AUTRES indicateurs, hors compléments du mot-clé propre (« créations d'entreprises »). */
 function motsAutresIndicateurs(texte: string, id: IdChiffre, propres: Occurrence[]): Occurrence[] {
   const autres = IDS_CHIFFRES.filter((i) => i !== id).flatMap((i) => REGLES_CHIFFRES[i].mots);
@@ -539,7 +561,17 @@ const UNITES_SANS_RAPPORT: readonly string[] = [
  */
 function aUneAutreUnite(texte: string, n: Nombre, id: IdChiffre): boolean {
   const suite = texte.slice(n.fin);
-  const mots = IDS_CHIFFRES.filter((i) => i !== id).flatMap((i) => REGLES_CHIFFRES[i].mots);
+  // Un mot complément admis (« entreprises » pour les créations d'entreprises) n'est neutralisé que s'il suit de
+  // près (≤ ECART_COMPLEMENT) un mot-clé PROPRE de `id` dans la proposition : la position compte, pas le préfixe.
+  const complements = occurrencesDeMots(texte, COMPLEMENTS_ADMIS[id] ?? []);
+  const debutSuite = n.fin + (/^\s*/.exec(suite)?.[0].length ?? 0);
+  const complementColle = complements.some(
+    (c) => c.debut === debutSuite && complementRattache(texte, id, c),
+  );
+  const siens = complementColle ? (COMPLEMENTS_ADMIS[id] ?? []).map(sansAccents) : [];
+  const mots = IDS_CHIFFRES.filter((i) => i !== id)
+    .flatMap((i) => REGLES_CHIFFRES[i].mots)
+    .filter((m) => !siens.some((c) => sansAccents(m).startsWith(c)));
   const fermee = [...UNITES_SANS_RAPPORT, ...mots.map((m) => `${motsDeNom(m)}[a-z]*`)];
   if (!new RegExp(`^\\s*(?:${fermee.join("|")})(?![a-z])`).test(suite)) return false;
   // Le mot-clé du même indicateur (« habitants par km² » mis à part) garde sa valeur concurrente.
@@ -862,7 +894,13 @@ function motifListeBlanche(
       if (!dansPhrase) {
         // Reste du bloc : seule une valeur concurrente de CET indicateur est refusée.
         if (!nb) continue;
-        const porteMot = occurrencesDeMots(q, motsPropres).length > 0;
+        // LOCAL-6 : un mot admis pour CET indicateur (« entreprises » pour les créations d'entreprises) compte
+        // comme son mot-clé : il n'en fait pas la valeur d'un autre indicateur.
+        const porteMot =
+          occurrencesDeMots(q, motsPropres).length > 0 ||
+          occurrencesDeMots(q, COMPLEMENTS_ADMIS[id] ?? []).some((c) =>
+            complementRattache(q, id, c),
+          );
         const autreIndicateur = !porteMot && occurrencesDeMots(q, motsToutes).length > 0;
         if (autreIndicateur) continue;
         if (!propre) return "chiffre_plusieurs_valeurs_pour_l_indicateur";

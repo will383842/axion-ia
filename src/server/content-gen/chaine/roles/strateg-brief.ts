@@ -377,7 +377,20 @@ export interface ContextePlan365 {
   readonly metaTitreImpose?: string;
   /** Bloc DÉJÀ sérialisé (`serialiserSituations`, filtre public F149) ; absent si l'interrupteur est éteint. */
   readonly situations?: string;
+  /** Identifiants des réalisations du catalogue dont `situations` est tirée (traçabilité de l'apport C). */
+  readonly situationsIds?: ReadonlyArray<string>;
 }
+
+/** Vrai pour un besoin du plan 365 dont le contexte porte des situations du catalogue (matière valable). */
+export function avecSituationsCatalogue(e: EntreeStrateg): boolean {
+  return estBesoinPlan365(e.besoin) && (e.contextePlan?.situations ?? "").trim() !== "";
+}
+
+/** Consigne ajoutée quand le bloc plan-situations est fourni : une matière valable, jamais un client réel. */
+export const CONSIGNE_SITUATIONS_CATALOGUE = [
+  "Le bloc plan-situations contient des exemples TYPES du catalogue Axion-IA.com : c'est une matière VALABLE, en plus des pages lues. Réserve-la en apport de type C (angle PME française : situation type) et appuie l'angle dessus.",
+  "Ces situations restent des exemples types, étiquetés comme tels : ne les présente JAMAIS comme un client réel ni comme un témoignage, et n'invente aucun client, aucun chiffre.",
+].join("\n");
 
 /**
  * Vrai pour un besoin né du plan 365, et lui seul : origine « plan » ET référence `plan365:v1:<id>`.
@@ -523,6 +536,7 @@ export type ResultatStrateg =
 const CONSIGNE_SANS_NOTE = [
   "AUCUNE note de terrain n'existe pour ce sujet, et personne n'en fournira. Ta matière est UNIQUEMENT ce que tu lis dans des pages publiques et officielles (textes de loi, administrations, statistiques publiques, éditeurs).",
   "N'invente JAMAIS une expérience vécue, un client, un témoignage, un cas réel, ni un chiffre : un apport de type A est un exemple type étiqueté comme tel, un apport de type B cite une page que tu as lue.",
+  "Avant d'écrire le brief, LIS avec l'outil web_fetch au moins 2 des pages trouvées par web_search (les plus officielles) : un résultat de recherche seul ne suffit pas. pagesLues ne cite que des pages réellement ouvertes avec web_fetch.",
   "L'angle et les sources du bloc plan-* sont une HYPOTHÈSE éditoriale à vérifier dans les pages lues, jamais un constat. Si les pages lues n'étayent pas cette hypothèse, construis l'angle avec ce que tu as lu (voir la consigne du sujet du plan) ; ne réponds « pas_d_angle » (avec aucuneSourcePublique à true) que si tu ne trouves AUCUNE source publique exploitable.",
   "Remplis faitsACollecter (OBLIGATOIRE, jamais vide) avec les questions factuelles dont la réponse figure dans des sources officielles.",
 ].join("\n");
@@ -747,6 +761,7 @@ export async function strategeBrief(
       verdict: "pas_de_matiere",
       raison: "Aucune note de terrain réelle ni constat anonymisé pour ce sujet.",
       codeRefus: "pas_de_matiere",
+      diagnostic: `refus avant tout appel : note de terrain absente ou de moins de ${NOTE_TERRAIN_MIN_CARACTERES} caractères, et besoin hors plan 365 (origine « ${e.besoin.origine} »)`,
     };
   }
   const deja = e.urlCouvrante(e.besoin.question);
@@ -760,9 +775,11 @@ export async function strategeBrief(
   }
 
   const planBesoin = estBesoinPlan365(e.besoin);
+  const avecSituations = avecSituationsCatalogue(e);
   const systemBase = [
     sansNotePlan ? `${SYSTEM_STRATEG}\n\n${CONSIGNE_SANS_NOTE}` : SYSTEM_STRATEG,
     ...(planBesoin ? [CONSIGNE_ANGLE_PLAN] : []),
+    ...(avecSituations ? [CONSIGNE_SITUATIONS_CATALOGUE] : []),
   ].join("\n\n");
   const systemComplet = avecConsignes(
     avecPagesReelles(e) ? `${systemBase}\n\n${CONSIGNE_PAGES_REELLES}` : systemBase,
@@ -893,19 +910,44 @@ export async function strategeBrief(
       codeRefus: "intention_couverte",
     });
   }
+  const notesCode: string[] = [];
   if (sansNotePlan) {
-    // Sans note, la matière doit être réelle : au moins une page lue par le code (texte non vide)
-    // et au moins un fait à collecter. Sinon rien n'étaie le sujet : refus, sans réécrire l'angle
-    // (jamais de fait tiré des questions du brief : cela masquerait un vrai refus).
-    if (bilan.avecTexte === 0 || (s.faitsACollecter ?? []).length === 0) {
+    // Ordre du propriétaire du 21/12 : « beaucoup moins de contrôles, seul le fond grave bloque ».
+    // On ne refuse que sans aucune source web (ni page lue, ni résultat de recherche) ou sans fait
+    // à collecter. Des résultats de recherche non lus suffisent : la vérification des faits est
+    // faite plus loin par le vérificateur. Jamais de fait tiré des questions du brief.
+    // Apport C (C44/C45) : des situations du catalogue fournies tiennent lieu de fait à collecter ;
+    // le collecteur cherche alors les faits depuis les questions du brief.
+    const nbFaits = (s.faitsACollecter ?? []).length;
+    if ((bilan.avecTexte === 0 && bilan.nonLues === 0) || (nbFaits === 0 && !avecSituations)) {
       return avec({
         verdict: "pas_de_matiere",
-        raison: `Aucune note de terrain et aucune source publique exploitable lue pour ce sujet du plan. ${libelleBilan(bilan, (s.faitsACollecter ?? []).length)}`,
+        raison: `Aucune note de terrain et aucune source publique exploitable lue pour ce sujet du plan. ${libelleBilan(bilan, nbFaits)}`,
         codeRefus: "pas_de_matiere",
       });
     }
+    if (nbFaits === 0) {
+      const questionsBrief = (s.questions ?? []).map((q) => q.question);
+      const questionsFaits = (questionsBrief.length > 0 ? questionsBrief : [e.besoin.question])
+        .slice(0, 20)
+        .map((q) => tronquerProprement(`Quelle source officielle datée répond à : ${q}`, 300));
+      s = { ...s, faitsACollecter: questionsFaits };
+      notesCode.push(
+        `faitsACollecter vide : ${questionsFaits.length} question(s) du brief confiée(s) au collecteur (situations du catalogue fournies)`,
+      );
+    }
   }
-  const premier = valider(e, s, intention, reponse.sources ?? []);
+  const premier = valider(e, s, intention, reponse.sources ?? [], notesCode);
+  const noterCode = () => {
+    const nouvelles = notesCode.splice(0);
+    const refus = nouvelles.filter((n) => n.startsWith("B07 refusé"));
+    const formes = nouvelles.filter((n) => !n.startsWith("B07 refusé"));
+    for (const r of refus) diagnostic += `\n${r}`;
+    if (formes.length > 0) {
+      diagnostic += `\nforme corrigée par le code (aucun abandon) : ${formes.join(" | ")}`;
+    }
+  };
+  noterCode();
   // Brief incomplet ou refusé par le schéma : UNE seule redemande au stratège, avec la liste des
   // problèmes, sous les plafonds de coût (un plafond atteint ou une erreur d'appel garde le refus).
   // La réparation JSON de la 1re lecture (appel de plus) compte : pas de redemande de brief ensuite.
@@ -932,7 +974,15 @@ export async function strategeBrief(
       const intentionRelue = relu.valeur.intention ?? intention;
       if (intentionRelue === "informational" || intentionRelue === "commercial_investigation") {
         diagnostic += `\nbrief redemandé une fois (problèmes : ${premier.problemes.join(", ")})`;
-        return avec(valider(e, relu.valeur, intentionRelue, reponse.sources ?? []));
+        const reponseRelue = valider(
+          e,
+          relu.valeur,
+          intentionRelue,
+          reponse.sources ?? [],
+          notesCode,
+        );
+        noterCode();
+        return avec(reponseRelue);
       }
     }
     diagnostic += `\nbrief redemandé une fois sans résultat utilisable (problèmes : ${premier.problemes.join(", ")})`;
@@ -1065,6 +1115,8 @@ function valider(
   sortieBrute: Sortie,
   intention: "informational" | "commercial_investigation",
   sourcesLues: ReadonlyArray<{ url: string; texte?: string }>,
+  /** Corrections de forme faites par le code et raisons détaillées d'un refus : versées au diagnostic. */
+  notes: string[] = [],
 ): ResultatStrateg {
   const problemes: string[] = [];
   const invalide = (raison: string): ResultatStrateg => ({
@@ -1297,11 +1349,30 @@ function valider(
   if (secondaires.length < 3) avertissements.push("secondaires_insuffisants");
 
   // Apports originaux (B07), réservés dès le brief.
-  const apports = (s.apportsReserves ?? []).filter(
-    (a) => a.type !== "D" || e.donneePropreDisponible,
-  );
+  const apports: Array<{ type: (typeof TYPES_APPORT)[number]; description: string }> = (
+    s.apportsReserves ?? []
+  ).filter((a) => a.type !== "D" || e.donneePropreDisponible);
+  // Plan 365 avec situations du catalogue : elles comptent comme un apport original de type C (angle PME
+  // française, exemple type étiqueté, jamais un client réel). Le modèle n'en a pas réservé : le code l'ajoute.
+  const situations = avecSituationsCatalogue(e);
+  if (situations && !apports.some((a) => a.type === "C")) {
+    const ids = e.contextePlan?.situationsIds ?? [];
+    apports.push({
+      type: "C",
+      description: tronquerProprement(
+        `Situations types du catalogue Axion-IA.com : ${ids.length > 0 ? ids.join(", ") : "catalogue"}`,
+        300,
+      ),
+    });
+    notes.push("apport C ajouté (situations types du catalogue)");
+    avertissements.push("apport_c_situations_catalogue_ajoute");
+  }
   const types = new Set(apports.map((a) => a.type));
   if (types.size < 2 || (!types.has("B") && !types.has("C"))) {
+    const avecTexte = sourcesLues.filter((p) => (p.texte ?? "").trim().length > 0).length;
+    notes.push(
+      `B07 refusé : apports reçus ${apports.length > 0 ? apports.map((a) => a.type).join(", ") : "aucun"} (${types.size} type(s) distinct(s)) ; pages lues avec texte : ${avecTexte} ; faits à collecter : ${(s.faitsACollecter ?? []).length} ; situations du catalogue : ${situations ? "oui" : "non"}`,
+    );
     return {
       verdict: "pas_de_matiere",
       raison:

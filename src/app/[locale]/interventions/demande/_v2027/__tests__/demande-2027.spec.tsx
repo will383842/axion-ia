@@ -26,8 +26,8 @@ const texte = html
   .replace(/&#x27;|&#39;/g, "’");
 
 describe("demande v2027", () => {
-  it("interrupteur éteint, page.tsx n'importe _v2027 qu'à la demande", () => {
-    expect(REFONTE.pages["interventions-demande"]).toBe("ancienne");
+  it("interrupteur allumé, page.tsx n'importe _v2027 qu'à la demande", () => {
+    expect(REFONTE.pages["interventions-demande"]).toBe("nouvelle");
     const src = readFileSync(
       resolve(RACINE, "src/app/[locale]/interventions/demande/page.tsx"),
       "utf8",

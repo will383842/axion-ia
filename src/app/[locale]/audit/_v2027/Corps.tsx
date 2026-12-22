@@ -9,6 +9,7 @@
  * UNIQUE du site (`CarteFranceUnique`, fiches lues dans la base) ; la maquette n'a pas de bloc « mise à jour » du JSON-LD.
  */
 import Link from "next/link";
+import { preload } from "react-dom";
 import { Fragment, type CSSProperties } from "react";
 
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
@@ -50,6 +51,14 @@ const PRIX_MONTANT = PRIX_HT.replace(/\s+HT$/, "");
 // ── Hub ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export async function CorpsAuditHub2027() {
+  // « Manrope 2027 » (`@font-face` de la feuille de la page) n'est découverte qu'avec la feuille : sans ce préchargement
+  // elle arrive après le premier affichage et le haut de page glisse au changement de police (CLS mesuré en local).
+  // Même fichier que celui du site : aucun octet de plus. Même modèle que la page contact.
+  preload("/refonte/polices/manrope-latin-var.woff2", {
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  });
   const { fiches } = await lireCarteCollaborateurs();
   const miniFiches = await lireMiniFichesCarte();
   return (

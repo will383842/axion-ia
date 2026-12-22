@@ -6,7 +6,23 @@
  * `lireCarteCollaborateurs()` : membres publiés seulement, jamais un prénom ni une ville écrits ici. Aucun témoignage,
  * logo, avis ni chiffre d'équipe. CSS : `public/refonte/pages/a-propos.css` (statique, sous `.p27`).
  */
-import { ArrowRight } from "lucide-react";
+import {
+  AppWindow,
+  ArrowRight,
+  Briefcase,
+  ChartColumn,
+  Check,
+  FileText,
+  House,
+  MapPin,
+  MessagesSquare,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  UserPlus,
+  Users,
+  Workflow,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -95,6 +111,12 @@ const ICONES: Record<IconeEquipe, ReactNode> = {
     </Forme>
   ),
 };
+
+/* Pictogrammes décoratifs (maquette 23), dans l'ordre des listes de `contenu-2027.ts` ; rendus côté serveur. */
+const ICONES_OFFRES = [House, Search, Users, Workflow, MessagesSquare, AppWindow] as const;
+const ICONES_SCHEMA = [FileText, Sparkles, Check] as const;
+const ICONES_PASTILLES = [MapPin, ChartColumn, ShieldCheck] as const;
+const ICONES_PORTES = [UserPlus, Briefcase] as const;
 
 function Fleche() {
   return <ArrowRight className="apr-fl" aria-hidden="true" focusable="false" />;
@@ -187,7 +209,7 @@ export async function CorpsAPropos2027() {
           <div>
             <Titre niveau={2} id="t-fond" texte={DIRIGE.titre} />
             <p className="apr-nom">{DIRIGE.nom}</p>
-            <p>{DIRIGE.role}</p>
+            <p className="apr-role">{DIRIGE.role}</p>
             <p className="apr-liens">
               <Link className="apr-lien" href={`/fr${DIRIGE.lien.href}`} prefetch={false}>
                 {DIRIGE.lien.libelle} <Fleche />
@@ -201,15 +223,29 @@ export async function CorpsAPropos2027() {
       <Section id="methode" etiquette="t-meth">
         <Titre niveau={2} id="t-meth" texte={METHODE.titre} />
         <ol className="apr-schema" aria-label="De votre tâche à votre validation">
-          {METHODE.schema.map((e) => (
-            <li key={e}>{e}</li>
-          ))}
+          {METHODE.schema.map((e, i) => {
+            const Icone = ICONES_SCHEMA[i] ?? Check;
+            return (
+              <li key={e}>
+                <span className="apr-sc-ic">
+                  <Icone aria-hidden="true" focusable="false" />
+                </span>
+                {e}
+              </li>
+            );
+          })}
         </ol>
         <p className="apr-valide">{METHODE.phrase}</p>
         <ul className="apr-pastilles">
-          {METHODE.pastilles.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
+          {METHODE.pastilles.map((p, i) => {
+            const Icone = ICONES_PASTILLES[i] ?? Check;
+            return (
+              <li key={p}>
+                <Icone aria-hidden="true" focusable="false" />
+                {p}
+              </li>
+            );
+          })}
         </ul>
       </Section>
 
@@ -217,19 +253,25 @@ export async function CorpsAPropos2027() {
       <Section fond="sable" id="offres" etiquette="t-off">
         <Titre niveau={2} id="t-off" texte={TITRE_OFFRES} />
         <ul className="apr-offres">
-          {OFFRES.map((o) => (
-            <li key={o.href}>
-              <Link className="apr-of" href={`/fr${o.href}`} prefetch={false}>
-                <span className="apr-nm">{o.nom}</span>
-                <span className="apr-sh">{o.phrase}</span>
-                {o.prix ? <span className="apr-px">{o.prix}</span> : null}
-                <span className="apr-dt">{o.detail}</span>
-                <span className="apr-go">
-                  Découvrir <Fleche />
-                </span>
-              </Link>
-            </li>
-          ))}
+          {OFFRES.map((o, i) => {
+            const Icone = ICONES_OFFRES[i] ?? House;
+            return (
+              <li key={o.href}>
+                <Link className="apr-of" href={`/fr${o.href}`} prefetch={false}>
+                  <span className="apr-of-ic">
+                    <Icone aria-hidden="true" focusable="false" />
+                  </span>
+                  <span className="apr-nm">{o.nom}</span>
+                  <span className="apr-sh">{o.phrase}</span>
+                  {o.prix ? <span className="apr-px">{o.prix}</span> : null}
+                  <span className="apr-dt">{o.detail}</span>
+                  <span className="apr-go">
+                    Découvrir <Fleche />
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </Section>
 
@@ -238,18 +280,27 @@ export async function CorpsAPropos2027() {
         <div className="apr-rej">
           <div>
             <Titre niveau={2} id="t-rej" texte={REJOINDRE.titre} />
-            <p>{REJOINDRE.appui}</p>
+            <p className="apr-rej-appui">{REJOINDRE.appui}</p>
             <ul className="apr-portes">
-              {REJOINDRE.portes.map((p) => (
-                <li key={p.href}>
-                  <Link className="apr-porte" href={`/fr${p.href}`} prefetch={false}>
-                    <strong>{p.nom}</strong>
-                    <span>{p.phrase}</span>
-                  </Link>
-                </li>
-              ))}
+              {REJOINDRE.portes.map((p, i) => {
+                const Icone = ICONES_PORTES[i] ?? UserPlus;
+                return (
+                  <li key={p.href}>
+                    <Link className="apr-porte" href={`/fr${p.href}`} prefetch={false}>
+                      <span className="apr-porte-ic">
+                        <Icone aria-hidden="true" focusable="false" />
+                      </span>
+                      <span className="apr-porte-t">
+                        <strong>{p.nom}</strong>
+                        <span>{p.phrase}</span>
+                      </span>
+                      <Fleche />
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
-            <p>{REJOINDRE.fin}</p>
+            <p className="apr-rej-fin">{REJOINDRE.fin}</p>
           </div>
           <div>
             <p className="apr-pas-t">{REJOINDRE.titrePas}</p>

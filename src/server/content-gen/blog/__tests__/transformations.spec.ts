@@ -37,6 +37,16 @@ describe("envelopperTableaux", () => {
     expect(out).not.toContain(LIBELLE);
   });
 
+  it("préfixe les id générés quand prefixeId est fourni, sans changer la sortie par défaut", () => {
+    const t = "<table><tr><td>a</td></tr></table>";
+    const out = envelopperTableaux(t, LIBELLE, { prefixeId: "apres-" });
+    expect(out).toContain('aria-labelledby="apres-cap-1"');
+    expect(out).toContain('id="apres-cap-1"');
+    expect(envelopperTableaux(t, LIBELLE, {})).toBe(envelopperTableaux(t, LIBELLE));
+    const deux = envelopperTableaux(t + t, LIBELLE, { prefixeId: "x-" });
+    expect(deux).toContain('id="x-cap-2"');
+  });
+
   it("conserve l'id d'une caption qui en a déjà un", () => {
     const out = envelopperTableaux('<table><caption id="mien">X</caption></table>', LIBELLE);
     expect(out).toContain('aria-labelledby="mien"');

@@ -56,7 +56,8 @@ describe("C37b (3) : point clé", () => {
     expect(c?.keyTakeaway).toBeTruthy();
     expect(c!.keyTakeaway!.split(/\s+/).length).toBeGreaterThanOrEqual(5);
     const r = evaluerB11(c!, ctx, REGLAGES_PAR_DEFAUT);
-    expect(r.raison ?? "").not.toMatch(/Point clé/);
+    // C46 : un point clé manquant serait noté dans les preuves (cause légère) : vérifier les deux.
+    expect([r.raison ?? "", ...r.preuves].join(" ")).not.toMatch(/Point clé/);
   });
 
   it("sans point clé (réponse directe vide), B11 le reproche : le défaut n'est pas masqué", () => {
@@ -65,6 +66,8 @@ describe("C37b (3) : point clé", () => {
       "blog_article",
       ctx.maintenant,
     );
-    expect(evaluerB11(c!, ctx, REGLAGES_PAR_DEFAUT).raison ?? "").toMatch(/Point clé/);
+    // C46 : cause légère, notée « À améliorer (non bloquant) » dans les preuves si rien d'autre ne bloque.
+    const r = evaluerB11(c!, ctx, REGLAGES_PAR_DEFAUT);
+    expect([r.raison ?? "", ...r.preuves].join(" ")).toMatch(/Point clé/);
   });
 });
