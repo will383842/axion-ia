@@ -1084,3 +1084,252 @@
     transform: translateY(110%);
   }
 }
+
+/* ===== Finition du 22/12/2026 : alignements, rythme, survols, défilement au téléphone ===== */
+/* Titres équilibrés, pas de mot ni de signe seul en fin de paragraphe. */
+.p27 .cch-pf h3,
+.p27 .cch-cm h3,
+.p27 .cch-etape h3,
+.p27 .cch-doc figcaption b {
+  text-wrap: balance;
+}
+.p27 .cch-etape p,
+.p27 .cch-bref p,
+.p27 .cch-appui,
+.p27 .cch-qs summary,
+.p27 .cch-rep p,
+.p27 .cch-act .p27-micro {
+  text-wrap: pretty;
+}
+
+/* Quatre temps (ordinateur) : les quatre titres sur la même ligne, quel que soit le nombre de lignes du texte. */
+@media (min-width: 900px) {
+  .p27 .cch-etape {
+    align-content: start;
+    row-gap: 12px;
+  }
+  .p27 .cch-etape h3 {
+    margin-top: 4px;
+  }
+  .p27 .cch-etape p {
+    margin: 0;
+    max-width: 30ch;
+  }
+}
+/* Quatre temps (téléphone) : la frise reste horizontale dans le défilement, le trait relie un jalon au suivant. */
+@media (max-width: 599px) {
+  .p27 .cch-etapes.cch-tel {
+    gap: 0;
+  }
+  .p27 .cch-etapes.cch-tel > .cch-etape {
+    flex: 0 0 72%;
+    grid-template-columns: 1fr;
+    align-content: start;
+    row-gap: 12px;
+    padding: 0 var(--s-2) 0 0;
+    scroll-snap-align: start;
+  }
+  .p27 .cch-etapes.cch-tel > .cch-etape::before {
+    left: 56px;
+    right: 0;
+    top: 27px;
+    bottom: auto;
+    border-left: 0;
+    border-top: 3px dashed var(--color-terracotta);
+  }
+  .p27 .cch-etapes.cch-tel .cch-jal {
+    grid-row: auto;
+  }
+  .p27 .cch-etapes.cch-tel h3 {
+    align-self: start;
+  }
+  .p27 .cch-etapes.cch-tel p {
+    margin: 0;
+  }
+  .p27 .cch-etapes.cch-tel > .cch-dern {
+    flex-basis: 60%;
+  }
+}
+
+/* Trois offres : silhouettes en rangées pleines (8 + 7, jamais une seule en bout de ligne), titres alignés. */
+.p27 .cch-cm {
+  position: relative;
+}
+.p27 .cch-pts {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 22px));
+  gap: 6px 4px;
+  min-height: 68px;
+  align-content: end;
+  margin-bottom: 4px;
+}
+.p27 .cch-pts svg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 20 / 28;
+}
+.p27 .cch-pts.cch-coaching {
+  grid-template-columns: 44px;
+}
+.p27 .cch-pts.cch-coaching svg {
+  width: 44px;
+  height: 62px;
+}
+.p27 .cch-ici {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+}
+.p27 .cch-pr {
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+/* Défilement des offres : départ et fin alignés sur la marge, la carte suivante s'annonce sans être coupée au hasard. */
+@media (max-width: 899px) {
+  .p27 .cch-cmp > .cch-cm {
+    scroll-snap-align: start;
+  }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .p27 .cch-cm {
+    flex-basis: 44%;
+  }
+}
+@media (max-width: 599px) {
+  .p27 .cch-tel {
+    scroll-padding-inline: var(--gutter);
+  }
+  .p27 .cch-cmp.cch-tel > .cch-cm {
+    flex-basis: 78%;
+  }
+}
+
+/* Liens fléchés et cartes : survol sobre (souris seulement), rien ne bouge si l'animation est réduite. */
+.p27 .cch-lien {
+  text-decoration-thickness: 1.5px;
+}
+.p27 .cch-lien .cch-fl {
+  transition: transform 0.18s ease;
+}
+.p27 .cch-lien:hover,
+.p27 .cch-lien-f:hover {
+  text-decoration-thickness: 3px;
+}
+.p27 .cch-lien:hover .cch-fl {
+  transform: translateX(4px);
+}
+.p27 .cch-cm:not(.cch-ici-c) {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .p27 .cch-cm:not(.cch-ici-c):hover {
+    transform: translateY(-4px);
+    border-color: var(--color-terracotta);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+/* Régions : pastilles régulières au lieu d'une suite de liens soulignés en escalier. */
+.p27 .cch-regions {
+  gap: 8px;
+  margin-top: var(--s-3);
+}
+.p27 .cch-regions a {
+  padding-inline: 16px;
+  border: 1px solid var(--color-sand-deep);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease;
+}
+.p27 .cch-regions a:hover {
+  border-color: var(--color-terracotta-deep);
+  background: var(--color-terracotta-soft);
+}
+/* Sans carte à afficher : le titre à gauche, les régions à droite, plus de demi-page vide. */
+@media (min-width: 900px) {
+  .p27 .cch-par:not(:has(.cch-carte)) {
+    grid-template-columns: 1fr;
+  }
+  .p27 .cch-par:not(:has(.cch-carte)) .cch-par-t {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    column-gap: var(--s-6);
+    align-items: start;
+  }
+  .p27 .cch-par:not(:has(.cch-carte)) .cch-par-t > * {
+    grid-column: 1;
+  }
+  .p27 .cch-par:not(:has(.cch-carte)) .cch-par-t > nav {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+  }
+  .p27 .cch-par:not(:has(.cch-carte)) .cch-regions {
+    margin-top: 0;
+  }
+}
+
+/* Questions : la ligne réagit au survol, le signe se remplit quand la réponse est ouverte. */
+.p27 .cch-qs details:not(.cch-autres) {
+  transition: border-color 0.18s ease;
+}
+.p27 .cch-qs details:not(.cch-autres):hover,
+.p27 .cch-qs details[open]:not(.cch-autres) {
+  border-color: var(--color-terracotta-deep);
+}
+.p27 .cch-qs summary {
+  line-height: 1.3;
+  padding-block: 8px;
+}
+.p27 .cch-qs details:not(.cch-autres) > summary::after {
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+.p27 .cch-qs details[open]:not(.cch-autres) > summary::after {
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+}
+.p27 .cch-autres > summary {
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+.p27 .cch-autres > summary:hover {
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p27 .cch-lien .cch-fl,
+  .p27 .cch-cm:not(.cch-ici-c),
+  .p27 .btn-p,
+  .p27 .btn-p svg {
+    transition: none;
+  }
+  .p27 .cch-lien:hover .cch-fl,
+  .p27 .btn-p:hover svg,
+  .p27 .cch-cm:not(.cch-ici-c):hover {
+    transform: none;
+  }
+}
+/* Très petits écrans : le titre tient sur trois lignes avec ou sans la police chargée (plus de saut de mise en page). */
+@media (max-width: 359px) {
+  .p27 .cch-hero .p27-h--1 {
+    font-size: 2.2rem;
+  }
+}
+/* Une barre de levier ne coupe jamais son mot. */
+.p27 .cch-bars li {
+  min-width: max-content;
+  white-space: nowrap;
+}

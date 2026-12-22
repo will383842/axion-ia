@@ -24,7 +24,12 @@ import {
 } from "@/content/villes/core";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { lireProvisoiresDuDepartement } from "@/lib/equipe/carte-source";
+import { FicheDepartement } from "@/components/equipe/fiche-departement/FicheDepartement";
+import { lireFicheDepartementAffichee } from "@/lib/equipe/fiche-departement-lecture";
+import {
+  lireGeneriquesDuDepartement,
+  lireProvisoiresDuDepartement,
+} from "@/lib/equipe/carte-source";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import {
   codeDepartementNormal,
@@ -102,10 +107,13 @@ export default async function DepartementPage({ params }: Props) {
   setRequestLocale(locale);
 
   const { code, region } = r;
-  const [membres, arrives] = await Promise.all([
+  const [membres, arrives, ficheLocale, generiques] = await Promise.all([
     lireMembres(),
-    // D3 : pages provisoires visibles (interrupteurs allumés seulement), hors JSON-LD (elles sont en `noindex`).
+    // D3 : pages provisoires visibles (interrupteurs allumés seulement) pour la section « arrivés récemment ».
     lireProvisoiresDuDepartement(code),
+    lireFicheDepartementAffichee(code),
+    // LOCAL-4 : pages génériques visibles, listées dans l'ItemList (elles sont indexables dès qu'elles sont visibles).
+    lireGeneriquesDuDepartement(code),
   ]);
   const zone = collaborateursDuDepartement(membres, code);
   // `resoudre` a déjà validé le code : `zone` ne peut pas être nul ici. Une rupture de cet
@@ -131,17 +139,25 @@ export default async function DepartementPage({ params }: Props) {
     { href: `/implantations/${region.slug}`, label: region.nameFr },
     { href: path, label: nom },
   ];
+  // Une adresse = une ligne : une page générique déjà remplacée par la page finale n'est pas comptée deux fois.
+  const dejaListes = new Set(zone.liste.map((c) => c.slug));
+  const elements = [
+    ...zone.liste.map((c) => ({ slug: c.slug, nom: c.fiche.nom })),
+    ...generiques
+      .filter((g) => !dejaListes.has(g.slug))
+      .map((g) => ({ slug: g.slug, nom: g.prenom })),
+  ];
   const jsonLd = [
     {
       "@type": "ItemList",
       "@id": `${url}#liste`,
       name: titreDepartement(code),
-      numberOfItems: zone.liste.length,
-      itemListElement: zone.liste.map((c, i) => ({
+      numberOfItems: elements.length,
+      itemListElement: elements.map((c, i) => ({
         "@type": "ListItem",
         position: i + 1,
         url: `${SITE_URL}/fr/equipe/${c.slug}`,
-        name: c.fiche.nom,
+        name: c.nom,
       })),
     },
     buildBreadcrumbJsonLd({
@@ -231,6 +247,8 @@ export default async function DepartementPage({ params }: Props) {
           ) : null}
         </Container>
       </section>
+
+      {ficheLocale ? <FicheDepartement fiche={ficheLocale} /> : null}
 
       <nav aria-label="Autour de ce département" className="bg-sand py-10">
         <Container>

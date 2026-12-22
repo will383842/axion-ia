@@ -13,6 +13,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
+import { preload } from "react-dom";
 
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
@@ -60,7 +61,8 @@ function Pic({ id, className }: { id: string; className?: string }) {
   );
 }
 
-/** Titre à mot d'accent : « avant <em class="acc">accent</em> après ». */
+/** Titre à mot d'accent : « avant <em class="acc">accent</em> après ». Le montant reste d'un seul tenant dans le HTML
+ *  (la garde des prix publics, tests/e2e/prix-publics.spec.ts, lit « 10 000 € » en entier). */
 function Accent({ t }: { t: { avant?: string; accent: string; apres?: string } }) {
   return (
     <>
@@ -137,6 +139,14 @@ function QuestionFaq({ q, ouverte = false }: { q: QuestionJournee; ouverte?: boo
 }
 
 export async function CorpsJourneeIA2027() {
+  // « Manrope 2027 » (`@font-face` de la feuille de la page) n'est découverte qu'avec la feuille : sans ce préchargement
+  // elle arrive après le premier affichage et le premier écran glisse au changement de police (titres en 800, piliers,
+  // prix : CLS mesuré de 0,06 à 0,09 à l'ordinateur). Même fichier que celui du site : aucun octet de plus.
+  preload("/refonte/polices/manrope-latin-var.woff2", {
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  });
   const { fiches } = await lireCarteCollaborateurs();
   const miniFiches = await lireMiniFichesCarte();
   const premieres = FAQ_VISIBLES.slice(0, FAQ_VISIBLES_D_EMBLEE);
@@ -180,7 +190,14 @@ export async function CorpsJourneeIA2027() {
                 <small aria-hidden="true">{PRIX_HERO.petit}</small>
               </p>
               <a className="tampon" href="#conditions" aria-label={PRIX_HERO.tamponAlt}>
-                <Image src={`${BASE}/tampon.svg`} width={140} height={140} alt="" unoptimized />
+                <Image
+                  src={`${BASE}/tampon.svg`}
+                  width={140}
+                  height={140}
+                  alt=""
+                  loading="eager"
+                  unoptimized
+                />
               </a>
               <div className="hero-act">
                 <BoutonAppel depuis="journee-ia-heros" classe="btn-p p27-btn" fleche={<Fleche />} />

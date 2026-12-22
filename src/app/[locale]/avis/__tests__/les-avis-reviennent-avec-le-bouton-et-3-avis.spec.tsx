@@ -11,6 +11,7 @@
 //   ≥ 5 avis       → note affichée ;
 //   /avis/deposer  → ouverte quel que soit le nombre d'avis.
 import type { ReactElement, ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { avisNonPublies, unAvis, type FauxAvis } from "./faux-prisma-avis";
 
@@ -235,18 +236,16 @@ describe("/avis/deposer — toujours ouvert", () => {
     poser(publies(n));
     const page = await DeposerAvisPage({ params });
     expect(page).toBeTruthy();
-    // Le lien vers le hub /avis ne figure que si le hub existe.
-    const liensHub = trouver(page, (e) => (e.props as { href?: unknown }).href === "/avis");
-    const fil = trouver(page, (e) => Array.isArray((e.props as { items?: unknown }).items));
-    const filVersHub = fil.some((e) =>
-      ((e.props as { items: { href: string }[] }).items ?? []).some((i) => i.href === "/avis"),
-    );
+    // Page allumée (clé « avis-deposer ») : le Corps reçoit `hubOuvert`, et le lien vers le hub /avis
+    // ne figure que si le hub existe (au moins 3 avis publiés).
+    const hubOuvert = (page as ReactElement<{ hubOuvert: boolean }>).props.hubOuvert;
+    expect(hubOuvert).toBe(n >= 3);
+    const html = renderToStaticMarkup(page as ReactElement);
+    const liensHub = html.match(/href="\/fr\/avis"/g) ?? [];
     if (n < 3) {
       expect(liensHub).toHaveLength(0);
-      expect(filVersHub).toBe(false);
     } else {
       expect(liensHub.length).toBeGreaterThan(0);
-      expect(filVersHub).toBe(true);
     }
   });
 });

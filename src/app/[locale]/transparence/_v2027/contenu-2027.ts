@@ -39,7 +39,7 @@ export const FIL = [
 export const PUCE = "Article 50 · règlement européen sur l’IA";
 
 export const H1 = {
-  avant: "Transparence IA : où nous utilisons ",
+  avant: "Transparence IA\u00a0: où nous utilisons ",
   accent: "l’IA",
 } as const;
 
@@ -131,7 +131,7 @@ export const FAQ: ReadonlyArray<QuestionFaq> = [
 // ── Dernier écran ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const FIN = {
-  titre: { avant: "Une question sur notre usage de ", accent: "l’IA", apres: " ?" },
+  titre: { avant: "Une question sur notre usage de ", accent: "l’IA", apres: "\u202f?" },
   appui: "L’équipe répond sans filtre d’IA.",
   contact: { href: "/fr/contact", libelle: "Nous écrire" },
 } as const;

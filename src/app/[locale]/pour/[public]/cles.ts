@@ -4,14 +4,12 @@ import type { PageRefonte } from "@/lib/refonte/pages";
 const CLES: Readonly<Record<string, PageRefonte>> = {
   tpe: "pour-tpe",
   pme: "pour-pme",
-  eti: "pour-eti",
-  "grands-groupes": "pour-grands-groupes",
   associations: "pour-associations",
   administrations: "pour-administrations",
   federations: "pour-federations",
 };
 
-/** Les sept publics, dans l'ordre des maquettes (aussi `PAGES_POUR`, testé). */
+/** Les cinq publics, dans l'ordre des maquettes (aussi `PAGES_POUR`, testé). */
 export const SLUGS_POUR: readonly string[] = Object.keys(CLES);
 
 export function clePourOuNull(slug: string): PageRefonte | null {

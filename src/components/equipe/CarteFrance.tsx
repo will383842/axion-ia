@@ -39,7 +39,7 @@ function Anneau() {
 }
 
 function intitule(f: FichePublique, amas: Amas): string {
-  // Un collaborateur : « Paul, Collaborateur Axion-IA.com à Nice » (le lieu est déjà dans le libellé).
+  // Un collaborateur : « Paul, Collaborateur d'Axion-IA.com à Nice » (accord neutre ; le lieu est déjà dans le libellé).
   const suite = f.nouvelArrivant ? `. ${MENTION_NOUVEL_ARRIVANT}` : "";
   if (f.categorie === "apporteur") return `${f.nom}, ${libelleRole(f)}${suite}`;
   const lieu = amas.lieux[f.slug] ?? amas.libelle;

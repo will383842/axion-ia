@@ -1,4 +1,4 @@
-// « L'IA pour <public> » (/fr/pour/tpe, pme, eti, grands-groupes, associations, administrations, federations).
+// « L'IA pour <public> » (/fr/pour/tpe, pme, associations, administrations, federations).
 //
 // Page neuve de la refonte 2027 : elle n'existe qu'en version v2027, derrière l'interrupteur de sa clé
 // (`REFONTE.pages["pour-<public>"]`). Clé à « ancienne » : 404 pour le public, aperçu admin seulement (noindex).

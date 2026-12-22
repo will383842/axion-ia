@@ -122,8 +122,6 @@ describe("interrupteur", () => {
       "cartographie",
       "pour-tpe",
       "pour-pme",
-      "pour-eti",
-      "pour-grands-groupes",
       "pour-associations",
       "pour-administrations",
       "pour-federations",
@@ -152,6 +150,18 @@ describe("interrupteur", () => {
       "guide-ia",
       "avis",
       "avis-charte",
+      "audit-niveau",
+      "audit-demande",
+      "mise-en-place-brique",
+      "formations-metiers",
+      "interventions-demande",
+      "simulateur",
+      "landing-apporteurs",
+      "avis-fiche",
+      "avis-facette",
+      "avis-deposer",
+      "avis-donner",
+      "avis-collaborateur",
     ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");

@@ -79,7 +79,31 @@ function motifMetaTitre(d: DefautMetaTitre, metaTitle: string): string {
 
 /** Raisons en français simple ; tableau vide = conforme. */
 export function controlerHabillage(c: ContenuPorte): string[] {
-  const raisons: string[] = [];
+  return controlerHabillageDetail(c).map((r) => r.raison);
+}
+
+/** Défauts du metaTitle LÉGERS (notés, jamais bloquants) : C46, ordre du 21/12. */
+const DEFAUTS_META_TITRE_LEGERS: ReadonlySet<DefautMetaTitre> = new Set<DefautMetaTitre>([
+  "longueur",
+  "marque",
+  "points_suspension",
+  "fin_mot_outil",
+  "mot_cle_loin",
+]);
+
+/**
+ * Même contrôle que `controlerHabillage`, chaque raison marquée `legere` (C46) : longueurs du H1,
+ * du metaTitle et de la méta-description, méta coupée, mot-clé loin, marque répétée, fin sur un mot
+ * outil, points de suspension = LÉGERS. Tout le reste (H1 ou metaTitle absent, rejet, doctrine,
+ * méta absente, réponse directe balisée, résidus Markdown) reste bloquant.
+ */
+export function controlerHabillageDetail(
+  c: ContenuPorte,
+): Array<{ raison: string; legere: boolean }> {
+  const detail: Array<{ raison: string; legere: boolean }> = [];
+  const noter = (raison: string, legere = false) => {
+    detail.push({ raison, legere });
+  };
 
   // Titres : les 21 types. Un refresh (`miseAJour`) garde ses titres.
   if (
@@ -88,12 +112,13 @@ export function controlerHabillage(c: ContenuPorte): string[] {
   ) {
     const titre = c.titre.trim();
     for (const d of verifierH1(titre)) {
-      raisons.push(
+      noter(
         d === "vide"
           ? "Le titre (H1) est absent."
           : d === "longueur"
             ? `Le titre (H1) fait ${titre.length} caractères : il en faut de ${TITRE_MIN} à ${TITRE_MAX}.`
             : "Le titre (H1) se termine par des points de suspension : à reformuler.",
+        d === "longueur" || d === "points_suspension",
       );
     }
     // Le `<title>` est `metaTitle` : longueur, marque et fin de phrase se jugent là, pas sur le H1.
@@ -109,28 +134,27 @@ export function controlerHabillage(c: ContenuPorte): string[] {
     const rejet = (c.champsSupplementaires.metaTitleRejet ?? "").trim();
     if (!metaTitle && rejet) {
       // Aucun candidat retenu : le vrai motif du refus, pas « à rédiger ».
-      raisons.push(rejet);
+      noter(rejet);
     } else {
       for (const d of verifierMetaTitre(metaTitle, { motCle })) {
-        raisons.push(motifMetaTitre(d, metaTitle));
+        noter(motifMetaTitre(d, metaTitle), DEFAUTS_META_TITRE_LEGERS.has(d));
       }
       if (metaTitle && codesDoctrineTitre(metaTitle).length > 0)
-        raisons.push(motifMetaTitre("doctrine", metaTitle));
+        noter(motifMetaTitre("doctrine", metaTitle));
     }
   }
 
   if (TYPES_ARTICLE.has(c.contentType) && c.miseAJour !== true) {
     const meta = (c.metaDescription ?? "").trim();
     if (meta.length === 0) {
-      raisons.push("La méta-description est absente.");
+      noter("La méta-description est absente.");
     } else if (meta.length < META_MIN || meta.length > META_MAX) {
-      raisons.push(
+      noter(
         `La méta-description fait ${meta.length} caractères : il en faut de ${META_MIN} à ${META_MAX}.`,
+        true,
       );
     } else if (!FIN_DE_PHRASE.test(meta)) {
-      raisons.push(
-        "La méta-description est coupée en cours de phrase (ni point ni fin de phrase).",
-      );
+      noter("La méta-description est coupée en cours de phrase (ni point ni fin de phrase).", true);
     }
   }
 
@@ -140,7 +164,7 @@ export function controlerHabillage(c: ContenuPorte): string[] {
     MARKDOWN_GRAS.test(reponse) ||
     MARKDOWN_TITRE_DEBUT.test(reponse.trim())
   ) {
-    raisons.push("La réponse directe contient des balises ou du Markdown : texte brut attendu.");
+    noter("La réponse directe contient des balises ou du Markdown : texte brut attendu.");
   }
 
   // Résidus Markdown : on lit le texte de chaque bloc, hors code (un `<pre>` peut montrer du Markdown).
@@ -150,7 +174,7 @@ export function controlerHabillage(c: ContenuPorte): string[] {
     .split("\n")
     .map((l) => l.trim());
   if (blocs.some((l) => MARKDOWN_TITRE_DEBUT.test(l) || MARKDOWN_GRAS.test(l))) {
-    raisons.push("Résidus Markdown dans le texte (« # » ou « ** » restés tels quels).");
+    noter("Résidus Markdown dans le texte (« # » ou « ** » restés tels quels).");
   }
-  return raisons;
+  return detail;
 }
