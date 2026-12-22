@@ -39,7 +39,8 @@ const BLOG = sansCommentaires(source("src/app/[locale]/blog/[slug]/page.tsx"));
 
 describe("image OG générée — le CDN doit pouvoir la garder (GEO-058)", () => {
   it("garde anti-test-vide : les deux sources sont lues", () => {
-    expect(OG.length).toBeGreaterThan(1000);
+    // La route rend désormais la carte du système d'images : le fichier est court.
+    expect(OG.length).toBeGreaterThan(300);
     expect(BLOG.length).toBeGreaterThan(1000);
   });
 

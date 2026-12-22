@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { FOUNDER } from "@/lib/brand";
-import { SITE_URL } from "@/lib/seo";
+import { urlCarteParDefaut } from "@/lib/seo";
 import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
 import { fetchPublicKbBySlug } from "@/lib/knowledge/public-fetch";
@@ -63,7 +63,7 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
     updatedAt: entry.updatedAt,
     section: "Connaissances IA",
     urlSegment: "connaissances",
-    imageUrl: `${SITE_URL}/api/og?title=${encodeURIComponent(entry.metaTitle ?? entry.title)}`,
+    imageUrl: urlCarteParDefaut(`/connaissances/${slug}`),
     imageAlt: entry.title,
     ...(entry.readingTime ? { readingTimeMinutes: entry.readingTime } : {}),
     ...(entry.wordCount ? { wordCount: entry.wordCount } : {}),

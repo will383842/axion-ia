@@ -10,80 +10,494 @@
  */
 import { getVilleCore } from "@/content/villes/core";
 import type { Rubrique } from "@/lib/images/charte";
-import type { DonneesEntree, Role } from "@/lib/images/regles";
+import { SCHEMAS, type DonneesEntree, type Motif, type Role } from "@/lib/images/regles";
 
 interface Regle {
   prefixes: readonly string[];
   role: Role;
   rubrique: Rubrique;
-  /** Titre de la rubrique (rôles à titre libre). */
+  /** Titre de la carte (≤ 8 mots), tiré du H1 ou de la méta de la page. */
   titre?: string;
   /** Un mot du titre, coloré et souligné. */
   accent?: string;
+  /** Motif choisi à la main : deux pages voisines n'ont jamais le même (charte § 10). */
+  motif?: Motif;
+  /** Mot de l'objet incliné des cartes « offre » (« Devis », « Simulateur »…). */
+  objet?: string;
 }
 
-/** Premier préfixe (segment entier) qui correspond gagne ; `"/"` seul vaut l'accueil. */
+/**
+ * Premier préfixe (segment entier) qui correspond gagne ; `"/"` seul vaut l'accueil.
+ *
+ * Une page de premier niveau a SA règle (titre unique) : aucune ne retombe sur la carte « marque »
+ * de l'accueil. Les sous-pages d'un préfixe reprennent la carte de leur rubrique. Verrouillé par
+ * `src/lib/seo/__tests__/cartes-par-page-uniques.spec.ts`.
+ */
 export const REGLES_PAR_CHEMIN: readonly Regle[] = [
   { prefixes: ["/"], role: "marque", rubrique: "audit" },
+
+  // ── Offres et services ──────────────────────────────────────────────────────────────────────
   {
-    prefixes: ["/audit", "/cartographie"],
+    prefixes: ["/audit"],
     role: "service",
-    rubrique: "metiers",
+    rubrique: "audit",
     titre: "L'audit IA de votre entreprise",
     accent: "audit",
+    motif: "arches",
+  },
+  {
+    prefixes: ["/cartographie"],
+    role: "service",
+    rubrique: "metiers",
+    titre: "Cartographier l'IA dans votre entreprise",
+    accent: "Cartographier",
+    motif: "galets",
   },
   {
     prefixes: ["/interventions", "/implementation"],
     role: "service",
-    rubrique: "metiers",
+    rubrique: "automatisation",
     titre: "L'IA mise en place dans votre entreprise",
     accent: "entreprise",
+    motif: "vagues",
   },
   {
-    prefixes: ["/formations", "/certification-qualiopi", "/un-a-un"],
+    prefixes: ["/automatisation"],
     role: "service",
-    rubrique: "metiers",
+    rubrique: "automatisation",
+    titre: "Automatiser les tâches avec l'IA",
+    accent: "Automatiser",
+    motif: "soleil",
+  },
+  {
+    prefixes: ["/formations"],
+    role: "service",
+    rubrique: "formation",
     titre: "Formations IA pour vos équipes",
     accent: "équipes",
+    motif: "soleil",
   },
   {
-    prefixes: ["/sites-web-augmentes", "/journee-ia"],
+    prefixes: ["/catalogue"],
     role: "service",
-    rubrique: "metiers",
-    titre: "Un accompagnement IA complet",
-    accent: "complet",
+    rubrique: "formation",
+    titre: "Le catalogue de nos formations IA",
+    accent: "catalogue",
+    motif: "galets",
   },
   {
-    prefixes: [
-      "/blog",
-      "/actualites",
-      "/connaissances",
-      "/guides",
-      "/guide-ia",
-      "/faq",
-      "/centre-aide",
-      "/glossaire",
-      "/comparaisons",
-      "/ressources",
-      "/cas-concrets",
-      "/observatoire-ia",
-      "/podcast",
-    ],
-    role: "article",
-    rubrique: "ressources",
-    titre: "L'IA expliquée aux dirigeants",
-    accent: "dirigeants",
+    prefixes: ["/certification-qualiopi"],
+    role: "service",
+    rubrique: "conseil",
+    titre: "La qualité de nos formations IA",
+    accent: "qualité",
+    motif: "arches",
   },
-  { prefixes: ["/implantations"], role: "ville", rubrique: "generale" },
   {
-    prefixes: ["/tarifs", "/prix-audit-ia", "/demande-devis", "/roi", "/simulateur"],
+    prefixes: ["/un-a-un"],
+    role: "service",
+    rubrique: "conseil",
+    titre: "Un coaching IA individuel pour dirigeants",
+    accent: "coaching",
+    motif: "vagues",
+  },
+  {
+    prefixes: ["/sites-web-augmentes"],
+    role: "service",
+    rubrique: "automatisation",
+    titre: "Des sites web augmentés par l'IA",
+    accent: "augmentés",
+    motif: "arches",
+  },
+  {
+    prefixes: ["/journee-ia"],
+    role: "service",
+    rubrique: "evenements",
+    titre: "Une journée IA pour démarrer",
+    accent: "journée",
+    motif: "soleil",
+  },
+  {
+    prefixes: ["/visibilite-entreprise"],
+    role: "service",
+    rubrique: "formation",
+    titre: "Présentez votre entreprise sur Axion-IA.com",
+    accent: "entreprise",
+    motif: "vagues",
+  },
+  {
+    prefixes: ["/diagnostic"],
+    role: "service",
+    rubrique: "audit",
+    titre: "Mesurez la maturité IA de votre entreprise",
+    accent: "maturité",
+    motif: "soleil",
+  },
+
+  // ── Offres commerciales (rôle « offre ») ────────────────────────────────────────────────────
+  {
+    prefixes: ["/tarifs"],
     role: "offre",
     rubrique: "generale",
     titre: "Les offres d'accompagnement IA",
     accent: "offres",
+    motif: "soleil",
+    objet: "Offres",
   },
-  { prefixes: ["/equipe"], role: "hub-equipe", rubrique: "formation" },
-  { prefixes: ["/carrieres"], role: "rejoindre", rubrique: "formation" },
+  {
+    prefixes: ["/prix-audit-ia"],
+    role: "offre",
+    rubrique: "audit",
+    titre: "Combien coûte un audit IA ?",
+    accent: "coûte",
+    motif: "arches",
+    objet: "Audit IA",
+  },
+  {
+    prefixes: ["/demande-devis"],
+    role: "offre",
+    rubrique: "conseil",
+    titre: "Demandez un devis sur mesure",
+    accent: "devis",
+    motif: "galets",
+    objet: "Devis",
+  },
+  {
+    prefixes: ["/roi"],
+    role: "offre",
+    rubrique: "metiers",
+    titre: "Calculez le retour de l'IA",
+    accent: "retour",
+    motif: "vagues",
+    objet: "Calcul",
+  },
+  {
+    prefixes: ["/simulateur"],
+    role: "offre",
+    rubrique: "automatisation",
+    titre: "Simulez votre projet IA",
+    accent: "Simulez",
+    motif: "galets",
+    objet: "Simulateur",
+  },
+
+  // ── Contenus et ressources ──────────────────────────────────────────────────────────────────
+  {
+    prefixes: ["/blog"],
+    role: "article",
+    rubrique: "ressources",
+    titre: "Le blog de l'IA en entreprise",
+    accent: "blog",
+    motif: "arches",
+  },
+  {
+    prefixes: ["/actualites"],
+    role: "article",
+    rubrique: "actualite",
+    titre: "L'actualité de l'IA décryptée",
+    accent: "actualité",
+    motif: "vagues",
+  },
+  {
+    prefixes: ["/connaissances"],
+    role: "article",
+    rubrique: "ressources",
+    titre: "Comprendre l'IA, fiche après fiche",
+    accent: "fiche",
+    motif: "galets",
+  },
+  {
+    prefixes: ["/guides"],
+    role: "article",
+    rubrique: "formation",
+    titre: "Des guides pour réussir avec l'IA",
+    accent: "guides",
+    motif: "soleil",
+  },
+  {
+    prefixes: ["/guide-ia"],
+    role: "article",
+    rubrique: "metiers",
+    titre: "Le guide de l'IA pour dirigeants",
+    accent: "guide",
+    motif: "arches",
+  },
+  {
+    prefixes: ["/faq"],
+    role: "article",
+    rubrique: "conseil",
+    titre: "Vos questions sur l'IA, nos réponses",
+    accent: "réponses",
+    motif: "vagues",
+  },
+  {
+    prefixes: ["/centre-aide"],
+    role: "article",
+    rubrique: "generale",
+    titre: "Le centre d'aide Axion-IA.com",
+    accent: "aide",
+    motif: "galets",
+  },
+  {
+    prefixes: ["/glossaire"],
+    role: "article",
+    rubrique: "ressources",
+    titre: "Le glossaire de l'IA en clair",
+    accent: "glossaire",
+    motif: "soleil",
+  },
+  {
+    prefixes: ["/comparaisons"],
+    role: "article",
+    rubrique: "audit",
+    titre: "Comparatifs IA, sans jargon",
+    accent: "Comparatifs",
+    motif: "galets",
+  },
+  {
+    prefixes: ["/stack-ia"],
+    role: "article",
+    rubrique: "automatisation",
+    titre: "Quels outils IA choisir en entreprise",
+    accent: "outils",
+    motif: "arches",
+  },
+  {
+    prefixes: ["/ressources"],
+    role: "article",
+    rubrique: "formation",
+    titre: "Ressources IA à télécharger",
+    accent: "télécharger",
+    motif: "vagues",
+  },
+  {
+    prefixes: ["/cas-concrets"],
+    role: "article",
+    rubrique: "metiers",
+    titre: "Des cas concrets d'IA en entreprise",
+    accent: "concrets",
+    motif: "soleil",
+  },
+  {
+    prefixes: ["/observatoire-ia"],
+    role: "article",
+    rubrique: "actualite",
+    titre: "L'observatoire de l'IA en entreprise",
+    accent: "observatoire",
+    motif: "galets",
+  },
+  {
+    prefixes: ["/podcast"],
+    role: "article",
+    rubrique: "evenements",
+    titre: "Le podcast Axion-IA.com",
+    accent: "podcast",
+    motif: "vagues",
+  },
+  {
+    prefixes: ["/methodologie"],
+    role: "article",
+    rubrique: "conseil",
+    titre: "Notre méthode en quatre temps",
+    accent: "méthode",
+    motif: "arches",
+  },
+  {
+    prefixes: ["/livres"],
+    role: "article",
+    rubrique: "ressources",
+    titre: "Nos livres sur l'IA en entreprise",
+    accent: "livres",
+    motif: "soleil",
+  },
+  {
+    prefixes: ["/galerie"],
+    role: "article",
+    rubrique: "ressources",
+    titre: "La banque d'images sur l'IA",
+    accent: "images",
+    motif: "vagues",
+  },
+  {
+    prefixes: ["/presse"],
+    role: "article",
+    rubrique: "actualite",
+    titre: "La salle de presse Axion-IA.com",
+    accent: "presse",
+    motif: "arches",
+  },
+  { prefixes: ["/implantations"], role: "ville", rubrique: "generale" },
+
+  // ── Équipe, recrutement, contact ────────────────────────────────────────────────────────────
+  { prefixes: ["/equipe"], role: "hub-equipe", rubrique: "formation", motif: "arches" },
+  {
+    prefixes: ["/carrieres"],
+    role: "rejoindre",
+    rubrique: "formation",
+    motif: "soleil",
+  },
+  {
+    prefixes: ["/devenir-commercial-ia", "/apporteur-affaires"],
+    role: "rejoindre",
+    rubrique: "conseil",
+    titre: "Devenez collaborateur Axion-IA.com",
+    accent: "collaborateur",
+    motif: "galets",
+  },
+  {
+    prefixes: ["/a-propos"],
+    role: "service",
+    rubrique: "generale",
+    titre: "Une start-up française dédiée à l'IA",
+    accent: "française",
+    motif: "vagues",
+  },
+  {
+    prefixes: ["/contact"],
+    role: "service",
+    rubrique: "conseil",
+    titre: "Écrivez à l'équipe Axion-IA.com",
+    accent: "Écrivez",
+    motif: "soleil",
+  },
+  {
+    prefixes: ["/appel"],
+    role: "service",
+    rubrique: "evenements",
+    titre: "Réservez un échange avec l'équipe",
+    accent: "échange",
+    motif: "arches",
+  },
+  {
+    prefixes: ["/avis"],
+    role: "service",
+    rubrique: "actualite",
+    titre: "Les avis de nos clients",
+    accent: "avis",
+    motif: "soleil",
+  },
+  {
+    prefixes: ["/retrouvez"],
+    role: "service",
+    rubrique: "actualite",
+    titre: "Retrouvez Axion-IA.com sur le web",
+    accent: "Retrouvez",
+    motif: "vagues",
+  },
+
+  // ── Confiance, transparence et pages légales ────────────────────────────────────────────────
+  {
+    prefixes: ["/transparence"],
+    role: "service",
+    rubrique: "actualite",
+    titre: "Notre transparence sur l'usage de l'IA",
+    accent: "transparence",
+    motif: "arches",
+  },
+  {
+    prefixes: ["/charte-editoriale"],
+    role: "service",
+    rubrique: "ressources",
+    titre: "Notre charte éditoriale",
+    accent: "charte",
+    motif: "soleil",
+  },
+  {
+    prefixes: ["/corrections"],
+    role: "service",
+    rubrique: "conseil",
+    titre: "Signalez une erreur, nous corrigeons",
+    accent: "corrigeons",
+    motif: "galets",
+  },
+  {
+    prefixes: ["/plan-du-site"],
+    role: "service",
+    rubrique: "generale",
+    titre: "Le plan du site Axion-IA.com",
+    accent: "plan",
+    motif: "arches",
+  },
+  {
+    prefixes: ["/sous-processeurs"],
+    role: "service",
+    rubrique: "audit",
+    titre: "Où vont vos données",
+    accent: "données",
+    motif: "galets",
+  },
+  {
+    prefixes: ["/accessibilite"],
+    role: "service",
+    rubrique: "formation",
+    titre: "L'accessibilité du site",
+    accent: "accessibilité",
+    motif: "arches",
+  },
+  {
+    prefixes: ["/mentions-legales"],
+    role: "service",
+    rubrique: "generale",
+    titre: "Les mentions légales du site",
+    accent: "légales",
+    motif: "soleil",
+  },
+  {
+    prefixes: ["/conditions-generales"],
+    role: "service",
+    rubrique: "audit",
+    titre: "Les conditions générales",
+    accent: "générales",
+    motif: "vagues",
+  },
+  {
+    prefixes: ["/politique-confidentialite"],
+    role: "service",
+    rubrique: "metiers",
+    titre: "Notre politique de confidentialité",
+    accent: "confidentialité",
+    motif: "vagues",
+  },
+  {
+    prefixes: ["/cookies"],
+    role: "service",
+    rubrique: "metiers",
+    titre: "Votre choix sur les cookies",
+    accent: "cookies",
+    motif: "arches",
+  },
+  {
+    prefixes: ["/rgpd"],
+    role: "service",
+    rubrique: "ressources",
+    titre: "Vos droits sur vos données",
+    accent: "droits",
+    motif: "galets",
+  },
+  {
+    prefixes: ["/politique-deplacement"],
+    role: "service",
+    rubrique: "evenements",
+    titre: "Notre politique de déplacement",
+    accent: "déplacement",
+    motif: "vagues",
+  },
+  {
+    prefixes: ["/reclamations"],
+    role: "service",
+    rubrique: "actualite",
+    titre: "Déposer une réclamation",
+    accent: "réclamation",
+    motif: "galets",
+  },
+  {
+    prefixes: ["/reglement-interieur"],
+    role: "service",
+    rubrique: "ressources",
+    titre: "Le règlement intérieur",
+    accent: "règlement",
+    motif: "arches",
+  },
 ];
 
 const dansPrefixe = (chemin: string, prefixe: string): boolean =>
@@ -101,6 +515,16 @@ const NEUTRE: CarteResolue = { role: "marque", donnees: {}, reconnu: false };
 /** Segments sûrs seulement : lettres minuscules, chiffres, tirets (pas de `..`, pas d'encodage). */
 const SEGMENT = /^[a-z0-9][a-z0-9-]{0,80}$/;
 
+/** Champs communs d'une règle : titre, accent, rubrique et motif (jamais fixés par l'URL). */
+function champsDeRegle(regle: Regle): Record<string, unknown> {
+  const champs: Record<string, unknown> = { rubrique: regle.rubrique };
+  if (regle.titre) champs["titre"] = regle.titre;
+  if (regle.accent) champs["accent"] = regle.accent;
+  if (regle.motif) champs["visuel"] = { type: "motif", motif: regle.motif };
+  if (regle.objet) champs["objet"] = regle.objet;
+  return champs;
+}
+
 /** Rôle, données et titre de la carte d'une page, depuis son chemin sans locale. */
 export function carteDuChemin(segments: readonly string[]): CarteResolue {
   if (segments.length > 6 || !segments.every((s) => SEGMENT.test(s))) return NEUTRE;
@@ -109,9 +533,6 @@ export function carteDuChemin(segments: readonly string[]): CarteResolue {
   if (!regle) return NEUTRE;
   const { role, rubrique } = regle;
   if (role === "marque") return { role, donnees: {}, reconnu: true };
-  if (role === "hub-equipe" || role === "rejoindre") {
-    return { role, donnees: { rubrique }, reconnu: true };
-  }
   if (role === "ville") {
     // /implantations/<région>/<ville> : le nom vient des données du site, jamais du slug.
     const ville = segments.length === 3 ? getVilleCore(segments[2]!)?.nameFr : undefined;
@@ -126,7 +547,18 @@ export function carteDuChemin(segments: readonly string[]): CarteResolue {
   }
   return {
     role,
-    donnees: { titre: regle.titre, accent: regle.accent, rubrique } as DonneesEntree<Role>,
+    donnees: champsDeRegle(regle) as DonneesEntree<Role>,
     reconnu: true,
   };
+}
+
+/**
+ * Titre affiché sur la carte d'un chemin (valeurs par défaut du rôle comprises), ou le nom de la ville
+ * pour une carte « ville ». Sert à vérifier que deux pages n'ont jamais la même carte.
+ */
+export function titreDeCarte(carte: CarteResolue): string {
+  const lu = SCHEMAS[carte.role].safeParse(carte.donnees);
+  if (!lu.success) return "";
+  const d = lu.data as { titre?: string; ville?: string };
+  return d.titre ?? d.ville ?? "";
 }

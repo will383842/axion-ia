@@ -29,7 +29,7 @@ import { buildLocalBusinessSameAsFR } from "@/lib/seo/local-citations";
 import { SITE_URL } from "@/lib/site-url";
 import { OG_IMAGE_LARGEUR, OG_IMAGE_HAUTEUR } from "@/lib/og-format";
 import { surchargeOgPour } from "@/server/seo/og-overrides";
-import { IMAGES_VERSION } from "@/lib/images/cache";
+import { VERSION_CARTES_PAGE } from "@/lib/images/cache";
 import { PRIX_PUBLICS_AFFICHES } from "@/content/pricing";
 import { buildOffresOrganisation } from "@/lib/seo/organisation-offres";
 export { SITE_URL };
@@ -619,7 +619,7 @@ export async function buildProductMetadata({
 export function urlCarteParDefaut(path: string): string {
   const chemin = (path.split("?")[0] ?? "").split("#")[0] ?? "";
   const propre = chemin.replace(/\/+$/, "");
-  return `${SITE_URL}/api/og/carte/page${propre.startsWith("/") ? propre : ""}?v=${IMAGES_VERSION}`;
+  return `${SITE_URL}/api/og/carte/page${propre.startsWith("/") ? propre : ""}?v=${VERSION_CARTES_PAGE}`;
 }
 
 /**
@@ -1673,7 +1673,7 @@ export function buildArticleJsonLd({
 }: ArticleJsonLdInput) {
   const isFr = locale === "fr";
   const url = `${SITE_URL}/${locale}${path}`;
-  const resolvedImage = image ?? `${SITE_URL}/api/og?title=${encodeURIComponent(headline)}`;
+  const resolvedImage = image ?? urlCarteParDefaut(path);
   return {
     "@context": "https://schema.org",
     "@type": "Article",

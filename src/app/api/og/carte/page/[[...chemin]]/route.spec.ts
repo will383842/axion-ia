@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import { CACHE_NON_VERSIONNE, CACHE_VERSIONNE, IMAGES_VERSION } from "@/lib/images/cache";
+import { CACHE_NON_VERSIONNE, CACHE_VERSIONNE, VERSION_CARTES_PAGE } from "@/lib/images/cache";
 import { urlCarteParDefaut } from "@/lib/seo";
 
 import { GET } from "./route";
@@ -22,10 +22,32 @@ describe("GET /api/og/carte/page/[[...chemin]]", () => {
   }, 30_000);
 
   it("chemin inconnu : carte neutre, jamais de cache immuable", async () => {
-    const r = await appeler(`https://x.test/api/og/carte/page/inconnue?v=${IMAGES_VERSION}`);
+    const r = await appeler(`https://x.test/api/og/carte/page/inconnue?v=${VERSION_CARTES_PAGE}`);
     expect(r.status).toBe(200);
     expect(r.headers.get("cache-control")).toBe(CACHE_NON_VERSIONNE);
   }, 30_000);
+
+  it("les pages qui retombaient sur la carte de l'accueil rendent leur propre carte", async () => {
+    const accueil = Buffer.from(
+      await (
+        await appeler(`https://x.test/api/og/carte/page?v=${VERSION_CARTES_PAGE}`)
+      ).arrayBuffer(),
+    );
+    const vues: Buffer[] = [accueil];
+    for (const chemin of ["a-propos", "devenir-commercial-ia", "contact", "automatisation"]) {
+      const r = await appeler(
+        `https://x.test/api/og/carte/page/${chemin}?v=${VERSION_CARTES_PAGE}`,
+      );
+      expect(r.status).toBe(200);
+      expect(r.headers.get("cache-control")).toBe(CACHE_VERSIONNE);
+      const octets = Buffer.from(await r.arrayBuffer());
+      expect(
+        vues.some((v) => v.equals(octets)),
+        chemin,
+      ).toBe(false);
+      vues.push(octets);
+    }
+  }, 60_000);
 
   it("version périmée : revalidation, pas de cache d'un an", async () => {
     const r = await appeler("https://x.test/api/og/carte/page/blog/x?v=0");

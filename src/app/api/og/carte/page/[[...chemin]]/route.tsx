@@ -4,7 +4,7 @@
 // portent cette URL telle quelle. Chemin inconnu : carte « marque » neutre (200), sans cache
 // immuable. Runtime nodejs (polices et logo lus par readFile). Aucun import de @/env.
 import { rendreImage } from "@/lib/images";
-import { estVersionnee } from "@/lib/images/cache";
+import { estVersionneeCartePage } from "@/lib/images/cache";
 import { carteDuChemin } from "@/lib/seo/carte-par-chemin";
 
 export const runtime = "nodejs";
@@ -15,7 +15,7 @@ export async function GET(
 ): Promise<Response> {
   const { chemin } = await params;
   const carte = carteDuChemin(chemin ?? []);
-  const versionnee = estVersionnee(new URL(request.url).searchParams.get("v"));
+  const versionnee = estVersionneeCartePage(new URL(request.url).searchParams.get("v"));
   return rendreImage(carte.role, carte.donnees as never, "partage", {
     versionnee,
     repli: !carte.reconnu,
