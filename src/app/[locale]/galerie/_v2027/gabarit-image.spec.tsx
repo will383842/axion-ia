@@ -20,6 +20,7 @@ vi.mock("react-dom", async (original) => {
 
 import ImageDetailPublicPage from "../[slug]/page";
 import { TEXTES_PHOTOS_FONDATEUR } from "@/content/galerie/textes-photos-fondateur";
+import { SCRIPT_CHOIX_ATTENDU } from "@/lib/galerie/choix-cookies-attendu";
 import { montreLeFondateur } from "@/server/image-bank/droits-reserves";
 
 const DESCRIPTION =
@@ -155,6 +156,14 @@ describe("structure de la page", () => {
     const places = reperes.map((r) => visible.indexOf(r));
     expect(places).not.toContain(-1);
     expect(places).toEqual([...places].sort((a, b) => a - b));
+  });
+  it("bandeau cookies : le script qui réserve sa place passe avant l'image, dans la fiche", async () => {
+    const { html } = await rendre();
+    // Après l'image, la page serait déjà peinte et le bouton se déplacerait (CLS).
+    expect(html).toContain(
+      `><script>${SCRIPT_CHOIX_ATTENDU}</script><div class="p27-in gf-grille">`,
+    );
+    expect(html).toMatch(/<article class="gf-page"[^>]*><script>/);
   });
   it("description en plusieurs paragraphes, jamais un bloc", async () => {
     const { visible } = await rendre();

@@ -34,7 +34,7 @@ import {
 } from "@/server/image-bank/services/image-seo.service";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
-import { cleanImageTitle } from "@/server/image-bank/utils/title";
+import { titreAffiche } from "@/server/image-bank/utils/titre-affiche";
 import { avecTextesFondateur, faqFicheFondateur } from "@/content/galerie/textes-photos-fondateur";
 import { ficheMarquee, insecables, marqueEntiere } from "@/lib/galerie/typographie";
 import { taillesImageFiche } from "@/lib/galerie/cadre-fiche";
@@ -122,7 +122,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     // G2 (D1) — `<title>` propre : ni doublon, ni suffixe de gabarit. `absolute`
     // évite le `template: "%s · Axion-IA.com"` du layout, qui rallongeait le titre
     // au-delà des ~60 signes utiles.
-    title: { absolute: cleanImageTitle(tr.metaTitle ?? tr.title) },
+    title: { absolute: titreAffiche(tr.metaTitle ?? tr.title, tr.image) },
     description: tr.metaDescription ?? tr.caption ?? tr.alt,
     authors: [{ name: "Axion-IA.com", url: siteUrl }],
     creator: "Axion-IA.com",
@@ -253,7 +253,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             },
           ]
         : []),
-      { name: cleanImageTitle(tr.title), url: pageUrl },
+      { name: titreAffiche(tr.title, image), url: pageUrl },
     ],
   });
 
@@ -341,7 +341,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
 
   const isFr = locale === "fr";
   // G2 (D1) — même titre nettoyé pour `<h1>` et pour `<title>`.
-  const pageTitle = cleanImageTitle(tr.title);
+  const pageTitle = titreAffiche(tr.title, image);
 
   // Dates lisibles (E-E-A-T fraîcheur) — formatées côté serveur (Server Component,
   // pas de risque d'hydration mismatch).
