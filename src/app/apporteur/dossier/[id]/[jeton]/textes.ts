@@ -13,7 +13,7 @@ export const ETAPES = ["Vous", "Votre activité", "Vos pièces", "Votre contrat"
 
 export const TEXTES = {
   marque: "Axion-IA.com",
-  surtitre: "Votre espace apporteur Axion IA",
+  surtitre: "Votre espace apporteur Axion-IA.com",
   bonjour: (prenom: string) => (prenom ? `Bonjour ${prenom}` : "Bonjour"),
   etapeNsur4: (n: number) => `Étape ${n} sur 4`,
   duree: "Environ 10 minutes · vous pouvez reprendre plus tard",
