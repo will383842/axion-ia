@@ -345,8 +345,10 @@ export const AUDIT_TIERS: ReadonlyArray<PricingTier> = [
     // Will 2026-06-03 — passage de 12 000 € à « À partir de 1 900 € · sur devis ».
     priceMin: 1900,
     subTiers: AUDIT_STRATEGIQUE_ETI_SUB_TIERS,
-    descriptionFr: "Audit transverse + gouvernance IA pour organisations à plusieurs sites ou plusieurs métiers.",
-    descriptionEn: "Transverse audit + AI governance for organisations with several sites or business lines.",
+    descriptionFr:
+      "Audit transverse + gouvernance IA pour organisations à plusieurs sites ou plusieurs métiers.",
+    descriptionEn:
+      "Transverse audit + AI governance for organisations with several sites or business lines.",
     audienceSizes: ["eti", "grande-entreprise"],
   },
 ];

@@ -179,9 +179,7 @@ export default async function CaseStudiesListing({ params }: Props) {
           {/* Eyebrow → pastille centrée sur la page, au-dessus de la grille. */}
           <HeroBadge className="mb-8 sm:mb-10">
             <span aria-hidden="true" className="bg-sage inline-block h-1.5 w-1.5 rounded-full" />
-            {isFr
-              ? "Cas réels · de l'artisan à la PME"
-              : "Real cases · from artisans to SMEs"}
+            {isFr ? "Cas réels · de l'artisan à la PME" : "Real cases · from artisans to SMEs"}
           </HeroBadge>
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 xl:gap-16">
             {/* Colonne gauche — eyebrow + titre + description */}
