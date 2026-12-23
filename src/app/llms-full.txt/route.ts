@@ -251,6 +251,14 @@ ${APPORTEURS_QUESTIONS_LLMS.map((q) => `**${q.question}** ${q.reponse}`).join("\
 
 Pages : ${SITE_URL}/fr/devenir-commercial-ia · dossier de 3 minutes : ${SITE_URL}/fr/devenir-commercial-ia/candidature
 ${sectionBlog}${sectionVideos}
+## Versions texte (Markdown)
+
+Les pages indexables de ces rubriques existent aussi en texte brut ; remplacer {slug} par la fin de l’adresse de la page (404 pour une page non indexée).
+
+${["blog", "actualites", "guides", "centre-aide", "faq", "glossaire", "connaissances"]
+  .map((type) => `- Version texte, /fr/${type}/{slug} : ${SITE_URL}/api/markdown/${type}/{slug}`)
+  .join("\n")}
+
 ## Observatoire
 
 ${ligneObservatoireLlms(SITE_URL)}
