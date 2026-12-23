@@ -177,3 +177,54 @@ describe("écran « À appeler maintenant » : rendu", () => {
     expect(h).not.toMatch(/#[0-9a-fA-F]{3,6}\b/);
   });
 });
+
+describe("demandes de test : repliées, jamais perdues", () => {
+  const vraie = carte({ id: "v", entreprise: "Vraie Société" });
+  const essai = carte({ id: "t", entreprise: "Société Essai", test: true });
+
+  it("les vraies restent dans la liste ; les tests sont dans un bloc replié, avec leur nombre et leur nom", () => {
+    const h = rendre(file({ aAppeler: [essai, vraie] }));
+    const [liste, repli = ""] = h.split("<details");
+    expect(liste).toContain("Vraie Société");
+    expect(liste).not.toContain("Société Essai");
+    expect(repli).toContain("Demandes de test (1) : Société Essai");
+    expect(repli).toContain("Voir la fiche");
+    expect(h).not.toContain("<details open");
+  });
+
+  it("seulement des tests : la phrase de liste vide, et le bloc replié", () => {
+    const h = rendre(file({ chezApporteur: [{ ...essai, section: "chez_apporteur" }] }));
+    expect(h).toContain("Aucun client à appeler");
+    expect(h).toContain("Demandes de test (1)");
+    expect(h).not.toContain("Chez un apporteur");
+  });
+
+  const retard = { texte: "Promis avant 18 h · dépassé de 40 min", depasse: true };
+
+  it("un test en retard : le bloc est ouvert et le résumé le dit (singulier)", () => {
+    const h = rendre(
+      file({ aAppeler: [{ ...essai, delai: retard }, carte({ id: "t2", test: true })] }),
+    );
+    expect(h).toMatch(/<details[^>]* open=""/);
+    expect(h).toContain("Demandes de test (2), dont 1 en retard : ");
+  });
+
+  it("deux tests en retard : pluriel", () => {
+    const h = rendre(
+      file({
+        aAppeler: [{ ...essai, delai: retard }, carte({ id: "t2", test: true, delai: retard })],
+      }),
+    );
+    expect(h).toContain("Demandes de test (2), dont 2 en retard : ");
+  });
+
+  it("aucun test en retard (même si une vraie l'est) : replié, sans compteur", () => {
+    const h = rendre(file({ aAppeler: [essai, { ...vraie, delai: retard }] }));
+    expect(h).not.toMatch(/<details[^>]* open/);
+    expect(h).not.toContain("en retard");
+  });
+
+  it("aucun test : aucun bloc", () => {
+    expect(rendre(file({ aAppeler: [vraie] }))).not.toContain("<details");
+  });
+});

@@ -28,6 +28,12 @@ vi.mock("@/server/equipe/retrait/retrait", () => ({
   effacerDefinitivement: vi.fn(),
   retirerUnConsentement: vi.fn(),
 }));
+vi.mock("@/server/equipe/examen/dossier", () => ({
+  construireDossierPage: async () => ({
+    empreinte: "A",
+    etatGardes: { textesPersonne: [], textesPage: [], villePropre: null },
+  }),
+}));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
     teamMember: m.tm,
@@ -36,16 +42,21 @@ vi.mock("@/lib/prisma", () => {
     city: m.city,
     authorProfile: m.ap,
     apporteurReseau: m.apporteur,
+    teamPageRefus: { findUnique: async () => null },
+    teamMemberRedirection: { findUnique: async () => null },
+    teamMemberType: { findFirst: async () => null },
     $transaction: async (cb: (tx: unknown) => unknown) => cb(prisma),
   };
   return { prisma };
 });
 
+import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
 import { enregistrerEnBrouillon, refuserFiche, validerEtPublier } from "../a-valider";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const VERSION = "2026-11-01T00:00:00.000Z";
 const CONSENT = new Date("2026-11-20T10:00:00.000Z");
+const V2 = TEAM_CONSENT_VERSIONS.publication.apporteurV2.version;
 
 const membre = (over: Record<string, unknown> = {}) => ({
   id: ID,
@@ -100,6 +111,7 @@ beforeEach(() => {
   m.remettreLien.mockResolvedValue({ ok: true });
   m.envoyerRefus.mockResolvedValue("enfile");
   m.apporteur.findUnique.mockResolvedValue({ email: "chiffre" });
+  m.ap.findUnique.mockResolvedValue(null);
   m.decrypt.mockReturnValue("marie@exemple.fr");
 });
 
@@ -165,7 +177,7 @@ describe("mise en ligne : refus avant toute écriture (PUB-1a)", () => {
     expect(m.ev.create).not.toHaveBeenCalled();
   });
 
-  it("B1 : ville non consentie dans l'adresse figée : refus AVANT toute écriture", async () => {
+  it("ville non consentie dans l'adresse : publiée sous une adresse sans ville", async () => {
     m.tm.findUnique.mockResolvedValue(
       membre({
         category: "apporteur",
@@ -177,10 +189,7 @@ describe("mise en ligne : refus avant toute écriture (PUB-1a)", () => {
       }),
     );
     const r = await validerEtPublier(ID, fiche(), VERSION);
-    expect(r.ok).toBe(false);
-    expect(!r.ok && r.erreur).toContain("slug_ville_non_consentie");
-    expect(m.tm.updateMany).not.toHaveBeenCalled();
-    expect(m.ev.create).not.toHaveBeenCalled();
+    expect(r).toMatchObject({ ok: true, slug: "marie-isere", adresseCorrigee: true });
   });
 
   it("fiche en_apercu : rien n'est écrit", async () => {
@@ -206,14 +215,20 @@ describe("publication", () => {
     expect(m.tm.updateMany).not.toHaveBeenCalled();
   });
 
-  it("refuse un lien LinkedIn sans consentement LinkedIn", async () => {
+  it("lien LinkedIn sans consentement LinkedIn : publiée, avec un avis", async () => {
     const r = await validerEtPublier(
       ID,
       fiche({ linkedinUrl: "https://www.linkedin.com/in/julie-d" }),
       VERSION,
     );
-    expect(r.ok).toBe(false);
-    expect(m.tm.updateMany).not.toHaveBeenCalled();
+    expect(r.ok).toBe(true);
+    expect(r.ok && r.avis).toContain("Lien LinkedIn sans accord LinkedIn : il n'est pas affiché.");
+  });
+
+  it("point de carte sans lieu : retiré, la fiche est publiée", async () => {
+    const r = await validerEtPublier(ID, fiche({ showOnMap: true }), VERSION);
+    expect(r.ok).toBe(true);
+    expect(m.tm.updateMany.mock.calls[0]![0].data.showOnMap).toBe(false);
   });
 
   it("ne laisse pas le formulaire accorder un consentement", async () => {
@@ -227,9 +242,31 @@ describe("publication", () => {
     expect(m.tm.updateMany).not.toHaveBeenCalled();
   });
 
+  it("l'enregistrement change la version, la mise en ligne ne se refuse pas toute seule", async () => {
+    const ecrite = new Date("2026-11-30T08:00:00.000Z");
+    let enregistree = false;
+    m.tm.findUnique.mockImplementation(async () =>
+      membre(enregistree ? { updatedAt: ecrite } : {}),
+    );
+    m.tm.updateMany.mockImplementation(async () => {
+      enregistree = true;
+      return { count: 1 };
+    });
+    expect(await validerEtPublier(ID, fiche(), VERSION)).toMatchObject({ ok: true });
+  });
+
   it("publie, journalise, revalide la fiche, le hub et le plan du site", async () => {
     const r = await validerEtPublier(ID, fiche(), VERSION);
-    expect(r).toEqual({ ok: true, slug: "julie", lienRetrait: "ok" });
+    expect(r).toEqual({
+      ok: true,
+      slug: "julie",
+      lienRetrait: "ok",
+      moteurs: { indexnow: "non_tente", bing: "non_tente" },
+      annonceEteinte: true,
+      avis: [],
+      adresseCorrigee: false,
+      planDuSite: expect.any(Boolean),
+    });
     const actions = m.ev.create.mock.calls.map((c) => c[0].data.action);
     expect(actions).toContain("publication");
     const statuts = m.tm.updateMany.mock.calls.map((c) => c[0].data.status).filter(Boolean);
@@ -250,7 +287,16 @@ describe("publication", () => {
   it("lien de retrait en échec d'envoi : rapporté sans défaire la publication", async () => {
     m.remettreLien.mockResolvedValue({ ok: false, raison: "envoi" });
     const r = await validerEtPublier(ID, fiche(), VERSION);
-    expect(r).toEqual({ ok: true, slug: "julie", lienRetrait: "echec_envoi" });
+    expect(r).toEqual({
+      ok: true,
+      slug: "julie",
+      lienRetrait: "echec_envoi",
+      moteurs: { indexnow: "non_tente", bing: "non_tente" },
+      annonceEteinte: true,
+      avis: [],
+      adresseCorrigee: false,
+      planDuSite: expect.any(Boolean),
+    });
     expect(m.sub.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ status: "appliquee" }) }),
     );
@@ -379,11 +425,17 @@ describe("fiche liée à un apporteur : photo validée exigée (lot 39, PR 6)", 
       ...over,
     });
 
-  it("publication refusée tant que photo_validee_at est vide, sans rien écrire", async () => {
-    m.tm.findUnique.mockResolvedValue(liee());
+  it("« Valider » valide aussi la photo affichée", async () => {
+    m.tm.findUnique.mockResolvedValue(liee({ publicationConsentVersion: V2 }));
     const r = await validerEtPublier(ID, fiche({ category: "apporteur" }), VERSION);
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.erreur).toMatch(/photo/i);
+    expect(r.ok).toBe(true);
+    expect(m.ev.create.mock.calls.map((c) => c[0].data.action)).toContain("photo_validee");
+  });
+
+  it("photo à refaire : refusée, sans rien écrire", async () => {
+    m.tm.findUnique.mockResolvedValue(liee({ photoEtat: "a_refaire" }));
+    const r = await validerEtPublier(ID, fiche({ category: "apporteur" }), VERSION);
+    expect(!r.ok && r.erreur).toContain("Vous avez demandé une autre photo");
     expect(m.tm.updateMany).not.toHaveBeenCalled();
   });
 
