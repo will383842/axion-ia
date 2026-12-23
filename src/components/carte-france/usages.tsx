@@ -346,7 +346,11 @@ function collaborateurs(
   const encarts: EncartOutreMer[] = outreMer(drom, true).map((t, i) => ({
     ...t,
     points: pointsOM(t.code, "d"),
-    centres: { c3: ((i % 3) + 0.5) * (100 / 3), c5: ((i % 5) + 0.5) * 20 },
+    centres: {
+      c2: ((i % 2) + 0.5) * 50,
+      c3: ((i % 3) + 0.5) * (100 / 3),
+      c5: ((i % 5) + 0.5) * 20,
+    },
   }));
   const collectivites = sansOutreMer
     ? []

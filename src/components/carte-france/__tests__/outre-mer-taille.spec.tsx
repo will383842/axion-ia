@@ -4,6 +4,8 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { CSS_CARTE_PERSONNES } from "@/components/equipe/hub-maquette/carte-personnes-css";
+
 import { CarteFranceUnique } from "../CarteFranceUnique";
 import { CSS_SCENE } from "../scene-css";
 
@@ -49,5 +51,43 @@ describe("noms d'outre-mer : jamais sous 16 px", () => {
         expect(taille, selecteur).toBe("1rem");
       expect(corps, selecteur).not.toMatch(/(?:^|;)(?:font|zoom|scale|transform):/);
     }
+  });
+
+  // Mesure à l'écran, page par page : `tests/e2e/carte-partout-la-meme.spec.ts`. Ici, le calcul de la feuille.
+  it("chaque colonne garde la place du mot le plus long, à toute largeur de carte (288 à 1280 px)", () => {
+    const MOT_LE_PLUS_LONG = 93; // « Guadeloupe », Manrope 600 à 16 px : 92,9 px mesurés.
+    const [base = "", p340 = "", p600 = "", p900 = ""] = CSS_SCENE.split(
+      /@container cfu \(min-width:(?:340|600|900)px\)/,
+    );
+    const colonnes = (css: string) =>
+      Number(css.match(/\.cfu-om>ul\{[^}]*repeat\((\d),minmax\(0,1fr\)\)/)?.[1]);
+    expect([base, p340, p600, p900].map(colonnes)).toEqual([2, 3, 5, 3]);
+    for (let carte = 288; carte <= 1280; carte++) {
+      const [bloc, place] =
+        carte >= 900
+          ? [p900, Math.min(carte * 0.38 - 40, 320)]
+          : carte >= 600
+            ? [p600, Math.min(carte - 64, 512)]
+            : [carte >= 340 ? p340 : base, Math.min(carte - 40, 512)];
+      const n = colonnes(bloc);
+      expect((place - (n - 1) * 8) / n, `carte de ${carte} px`).toBeGreaterThanOrEqual(
+        MOT_LE_PLUS_LONG,
+      );
+    }
+  });
+
+  it("la petite fiche d'outre-mer suit les mêmes paliers de colonnes", () => {
+    const paliers = Array.from(
+      CSS_CARTE_PERSONNES.matchAll(
+        /(?:min-width:(\d+)px\)\{)?\.cpers \.cpers-om \.pt\.omr\{--px:var\(--pc(\d),50\)\}/g,
+      ),
+      (m) => [m[1] ?? "0", m[2]],
+    );
+    expect(paliers).toEqual([
+      ["0", "2"],
+      ["340", "3"],
+      ["600", "5"],
+      ["900", "3"],
+    ]);
   });
 });

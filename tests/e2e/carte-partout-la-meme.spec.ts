@@ -7,6 +7,7 @@
  *  4. sur mobile, chaque cible de la carte fait au moins 44 px ;
  *  5. le zoom de la carte de référence arrive ;
  *  6. les noms affichés ne se recouvrent pas, deux à deux, avant comme après l'arrivée du zoom.
+ *  7. aucun nom d'outre-mer n'est coupé au milieu d'un mot, de 320 à 1920 px, sur les pages qui montrent la carte.
  *
  * `/fr/devenir-commercial-ia` ne porte la carte que si l'interrupteur `equipe.page_rejoindre` est allumé (page en
  * ISR : un test ne peut pas l'allumer, cf. `equipe-rejoindre.spec.ts`). Éteint, ce test est SAUTÉ, raison affichée.
@@ -228,5 +229,53 @@ for (const largeur of [320, 390, 768, 1440]) {
         point.getByRole("link", { name: nom }).or(point.getByRole("radio", { name: nom })),
       ).toHaveCount(1);
     });
+  });
+}
+
+/** Largeurs de la demande, plus celles où la grille change de nombre de colonnes (carte de 340, 600 et 900 px). */
+const LARGEURS_OUTRE_MER = [320, 360, 390, 639, 640, 768, 960, 1024, 1280, 1440, 1920];
+
+for (const url of [
+  "/fr",
+  "/fr/a-propos",
+  "/fr/equipe",
+  "/fr/journee-ia",
+  "/fr/sites-web-augmentes",
+  DEMO,
+]) {
+  test(`${url} : aucun nom d'outre-mer coupé, de 320 à 1920 px`, async ({ page }) => {
+    await aller(page, url);
+    const listes = page.locator("[data-carte-france-unique] .cfu-om > ul");
+    // La démonstration porte toujours l'encart : la mesure ne peut pas être vide partout.
+    if (url === DEMO) expect(await listes.count()).toBeGreaterThan(0);
+    test.skip((await listes.count()) === 0, "page servie sans encart d'outre-mer : rien à mesurer");
+    await page.evaluate(() => document.fonts.ready);
+    for (const largeur of LARGEURS_OUTRE_MER) {
+      await page.setViewportSize({ width: largeur, height: 900 });
+      const defauts = await listes.evaluateAll((uls) =>
+        uls.flatMap((ul) => {
+          const carte = ul.closest("[data-carte-france-unique]")!.getBoundingClientRect();
+          const cadre = ul.getBoundingClientRect();
+          const noms = [...ul.querySelectorAll<HTMLElement>(".cfu-om-nom")].flatMap((e) => {
+            const texte = document.createRange();
+            texte.selectNodeContents(e);
+            const lignes = new Set([...texte.getClientRects()].map((r) => Math.round(r.top))).size;
+            const permises = e.textContent === "La Réunion" ? 2 : 1;
+            return lignes > permises || e.scrollWidth > e.clientWidth
+              ? [`${e.textContent} : ${lignes} ligne(s), ${e.scrollWidth}/${e.clientWidth} px`]
+              : [];
+          });
+          const dessins = [...ul.querySelectorAll("svg")].map(
+            (e) => e.getBoundingClientRect().width,
+          );
+          if (Math.max(...dessins) - Math.min(...dessins) > 0.5)
+            noms.push("silhouettes de tailles différentes");
+          if (cadre.left < carte.left || cadre.right > carte.right || cadre.bottom > carte.bottom)
+            noms.push("l'encart déborde de la carte");
+          return noms;
+        }),
+      );
+      expect(defauts, `à ${largeur} px`).toEqual([]);
+    }
   });
 }
