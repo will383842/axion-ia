@@ -445,7 +445,7 @@ export const FRAICHEUR_SORTIES_PLAN_JOURS = 2;
 /** Procédure écrite dans l'alerte : le refus ne se lève jamais seul, c'est voulu. */
 const ACTION_REAMORCAGE =
   "Ouvrir /sitemap-index.xml et le dernier déploiement. Si le plan est bien tombé par erreur, corriger le site : la référence n'a pas bougé et le prochain plan sain reprend seul. " +
-  "Si la chute est voulue et constatée (retrait de pages décidé), réamorcer la référence : appeler reamorcerRegistreDisparues (src/server/seo-pilotage/inventaire/registre-disparues.ts), " +
+  "Si la chute est voulue et constatée (retrait de pages décidé), réamorcer la référence : appeler reamorcerRegistreDisparues (script scripts/seo/reamorcer-registre-disparues.ts, avec --confirmer), " +
   "qui remet dernierTotal à 0 dans la valeur seo_registre_urls_disparues de ContentGenConfig (la liste des sorties est gardée) ; le prochain passage de l'inventaire posera la nouvelle référence sans rien inscrire comme disparu.";
 
 export function alertesSortiesPlan(s: SortiesPlanLues | null, maintenant: Date): Alerte[] {
@@ -481,7 +481,8 @@ export function alertesSortiesPlan(s: SortiesPlanLues | null, maintenant: Date):
       cle: "plan-vide",
       titre: "Le plan du site est vide",
       quoi: "Le registre des URL sorties du plan a lu un plan sans aucune adresse : rien n'a été conclu ce jour-là.",
-      action: ACTION_REAMORCAGE,
+      action:
+        "Un plan vide est une panne du site : ouvrir /sitemap-index.xml, chaque sous-plan et le dernier déploiement, puis corriger. La référence n'a pas bougé : le prochain plan sain reprend seul.",
     });
   }
   if (frais(s.jour) && s.sortiesDuJour > SEUIL_SORTIES_PAR_JOUR) {
