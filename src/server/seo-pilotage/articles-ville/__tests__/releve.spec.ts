@@ -20,6 +20,23 @@ describe("villeDuSlug", () => {
   });
 });
 
+describe("villeDuSlug : adresses de la chaîne, mots vides retirés", () => {
+  const communes = new Map(
+    ["aix-en-provence", "le-mans", "pont-l-eveque", "pont-eveque"].map((s) => [
+      s,
+      { nom: s, region: "r" },
+    ]),
+  );
+  it("retrouve la commune dont l'adresse a perdu « en », « le »…", () => {
+    expect(villeDuSlug("formation-ia-aix-provence", communes)).toBe("aix-en-provence");
+    expect(villeDuSlug("formation-ia-mans", communes)).toBe("le-mans");
+    expect(villeDuSlug("formation-ia-aix-en-provence", communes)).toBe("aix-en-provence");
+  });
+  it("une commune réelle l'emporte sur la forme courte d'une autre", () => {
+    expect(villeDuSlug("formation-ia-pont-eveque", communes)).toBe("pont-eveque");
+  });
+});
+
 describe("releverArticlesVille", () => {
   const r = releverArticlesVille(
     [

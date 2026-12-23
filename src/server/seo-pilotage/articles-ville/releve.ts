@@ -2,13 +2,15 @@
  * P-dc-5 : relevé des articles « mot-clé + ville », pour la décision de Will (enrichir, fusionner ou
  * laisser). LECTURE SEULE : rien n'est modifié, redirigé ni dépublié.
  *
- * - Repérage : l'adresse française de l'article FINIT par le nom d'une commune. Une commune qui porte
+ * - Repérage : l'adresse française de l'article FINIT par le nom d'une commune, entier ou sans ses
+ *   mots vides (forme produite par la chaîne). Une commune qui porte
  *   un nom courant peut donc être repérée à tort : la liste est affichée pour être vérifiée.
  * - Similitude : part des suites de 6 mots d'un article retrouvées dans l'article « ville » le plus
  *   proche. Texte trop court : « non mesurée », jamais 0 %.
  * - ÉTEINT PAR DÉFAUT : sans `SEO_ARTICLES_VILLE_ENABLED="true"` exact, aucune lecture.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
+import { slugSeo } from "@/server/content-gen/chaine/branchement/slug-seo";
 import { shingles } from "@/server/content-gen/quality/plagiarism";
 
 export const MOTS_PAR_SUITE = 6;
@@ -55,12 +57,31 @@ export interface ReleveArticlesVille {
   readonly articles: ReadonlyArray<LigneArticleVille>;
 }
 
+/**
+ * La chaîne retire les mots vides des adresses (`slugSeo`) : « aix-en-provence » y devient
+ * « aix-provence » et « le-mans », « mans ». Forme courte vers commune, calculée une fois.
+ */
+const formesCourtes = new WeakMap<Communes, ReadonlyMap<string, string>>();
+
+function formesCourtesDe(communes: Communes): ReadonlyMap<string, string> {
+  let formes = formesCourtes.get(communes);
+  if (!formes) {
+    formes = new Map([...communes.keys()].map((slug) => [slugSeo(slug), slug]));
+    formesCourtes.set(communes, formes);
+  }
+  return formes;
+}
+
 export function villeDuSlug(slug: string, communes: Communes): string | null {
   const mots = slug.split("-");
+  const courtes = formesCourtesDe(communes);
   // Du suffixe le plus long au plus court : « saint-priest » avant « priest ».
   for (let i = 0; i < mots.length; i += 1) {
     const fin = mots.slice(i).join("-");
+    // Le nom exact d'une commune l'emporte sur la forme courte d'une autre.
     if (communes.has(fin)) return fin;
+    const courte = courtes.get(fin);
+    if (courte !== undefined) return courte;
   }
   return null;
 }
