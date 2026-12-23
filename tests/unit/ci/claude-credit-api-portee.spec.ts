@@ -9,8 +9,10 @@
  * robot se comporte comme avant. Allumé (« true » exact), l'agent est isolé.
  */
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
@@ -179,6 +181,119 @@ describe("Claude (crédit API) — portée de l'agent (P-autonomie-12)", () => {
 
     it("le Verdict ne lance pas git dans le dépôt de l'agent", () => {
       expect(etape("Verdict")).toMatch(/git init -q "\$verif"; cd "\$verif"/);
+    });
+  });
+
+  it("le job ne demande jamais `pull-requests: write` (le robot n'ouvre ni n'arme aucune PR)", () => {
+    expect(YAML).not.toMatch(/pull-requests: write/);
+    expect(YAML).toMatch(/pull-requests: read/);
+  });
+
+  it("le shell et GitHub lisent le drapeau de la même façon (« TRUE » compris)", () => {
+    // `==` d'une expression GitHub ignore la casse, `[ = ]` du shell non : la valeur brute donnerait
+    // un agent sans jeton mais NON isolé (sudo), suivi d'une étape qui tient le jeton.
+    expect(YAML).toContain(
+      "AGENT_ISOLE: ${{ vars.CREDIT_API_AGENT_ISOLE == 'true' && 'true' || 'false' }}",
+    );
+  });
+
+  describe("poussée contrôlée, jouée pour de vrai sur un dépôt distant factice", () => {
+    const EMAIL = "robot-essai@exemple.invalid";
+
+    /** Joue le script de l'étape ; `ecrire` prépare la branche `seo/essai` de l'agent. Rend les branches du distant. */
+    function jouer(fichiers: string[], orpheline = false) {
+      const racine = mkdtempSync(join(tmpdir(), "poussee-"));
+      try {
+        const git = (dossier: string, ...args: string[]) => {
+          const r = spawnSync("git", ["-C", dossier, ...args], {
+            encoding: "utf8",
+            env: {
+              ...process.env,
+              GIT_CONFIG_GLOBAL: "/dev/null",
+              GIT_AUTHOR_NAME: "robot",
+              GIT_AUTHOR_EMAIL: EMAIL,
+              GIT_COMMITTER_NAME: "robot",
+              GIT_COMMITTER_EMAIL: EMAIL,
+            },
+          });
+          expect(r.status, `git ${args.join(" ")} : ${r.stderr}`).toBe(0);
+          return r.stdout.trim();
+        };
+        const distant = join(racine, "distant.git");
+        const agent = join(racine, "agent");
+        const temp = join(racine, "temp");
+        for (const d of [distant, agent, temp]) mkdirSync(d);
+        git(distant, "init", "-q", "--bare", "-b", "main");
+        git(agent, "init", "-q", "-b", "main");
+        writeFileSync(join(agent, "base.txt"), "base");
+        git(agent, "add", ".");
+        git(agent, "commit", "-qm", "base");
+        git(agent, "push", "-q", distant, "main");
+        const sha = git(agent, "rev-parse", "HEAD");
+        git(agent, "checkout", "-q", ...(orpheline ? ["--orphan"] : ["-b"]), "seo/essai");
+        for (const f of fichiers) {
+          mkdirSync(dirname(join(agent, f)), { recursive: true });
+          writeFileSync(join(agent, f), "x");
+        }
+        git(agent, "add", "-A", "-f");
+        git(agent, "commit", "-qm", "travail");
+        const paquet = join(temp, "livraison.bundle");
+        git(agent, "bundle", "create", "-q", paquet, "--branches", `^${sha}`);
+
+        writeFileSync(join(temp, "robot-email.txt"), EMAIL);
+        writeFileSync(join(temp, "robot-debut.txt"), "0");
+        writeFileSync(join(temp, "diagnostic.sh"), "arreter_agent() { return 0; }\n");
+        const evenement = join(temp, "evenement.json");
+        writeFileSync(evenement, JSON.stringify({ inputs: { consigne: "Pousse seo/essai." } }));
+        const config = join(temp, "gitconfig");
+        writeFileSync(
+          config,
+          `[url "file://${distant}"]\n\tinsteadOf = https://github.com/essai/essai.git\n`,
+        );
+        const corps = etape("Pousser les branches commitées").split(/\n {8}run: \|\n/)[1] ?? "";
+        // Le paquet est déjà là : la partie « sudo -u agent-claude » n'existe que sur le runner.
+        const script = corps.replace(/^ {10}/gm, "").replace('rm -f "$paquet"\n', "\n");
+        const r = spawnSync("bash", ["-e", "-c", script], {
+          encoding: "utf8",
+          cwd: temp,
+          env: {
+            PATH: process.env["PATH"] ?? "",
+            HOME: temp,
+            NODE_ENV: "test",
+            RUNNER_TEMP: temp,
+            GITHUB_REPOSITORY: "essai/essai",
+            GITHUB_EVENT_PATH: evenement,
+            GITHUB_OUTPUT: join(temp, "sortie"),
+            GITHUB_SHA: sha,
+            GH_TOKEN: "factice",
+            GIT_CONFIG_GLOBAL: config,
+            GIT_CONFIG_SYSTEM: "/dev/null",
+          },
+        });
+        const branches = git(distant, "for-each-ref", "--format=%(refname:short)").split("\n");
+        return { code: r.status, sortie: r.stdout + r.stderr, branches };
+      } finally {
+        rmSync(racine, { recursive: true, force: true });
+      }
+    }
+
+    it("une branche normale est poussée", () => {
+      const r = jouer(["src/a.ts"]);
+      expect(r.sortie).toContain("Poussée : seo/essai");
+      expect(r.code).toBe(0);
+      expect(r.branches).toEqual(["main", "seo/essai"]);
+    });
+
+    it("un chemin interdit n'est pas poussé", () => {
+      const r = jouer(["prisma/migrations/1/migration.sql"]);
+      expect(r.code).toBe(1);
+      expect(r.branches).toEqual(["main"]);
+    });
+
+    it("une branche SANS ancêtre commun avec main n'est pas poussée (diff illisible = refus)", () => {
+      const r = jouer([".claude/settings.json", "prisma/migrations/1/migration.sql"], true);
+      expect(r.code).toBe(1);
+      expect(r.branches).toEqual(["main"]);
     });
   });
 

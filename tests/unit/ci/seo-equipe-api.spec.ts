@@ -1808,7 +1808,10 @@ describe("P-autonomie-3 : bac à sable réel de la CLI, derrière un drapeau ét
 
   it("le drapeau n'est allumé que par la valeur « true » exacte", () => {
     expect(blocDe("bac")).toContain("vars.SEO_EQUIPE_BAC_A_SABLE == 'true'");
-    expect(blocDe("passage")).toContain("BAC_A_SABLE: ${{ vars.SEO_EQUIPE_BAC_A_SABLE }}");
+    // Normalisé : GitHub ignore la casse, pas le shell (« TRUE » lancerait l'agent sans bac à sable).
+    expect(blocDe("passage")).toContain(
+      "BAC_A_SABLE: ${{ vars.SEO_EQUIPE_BAC_A_SABLE == 'true' && 'true' || 'false' }}",
+    );
     expect(passage).toContain('[ "${BAC_A_SABLE:-}" = "true" ]');
   });
 

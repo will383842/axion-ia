@@ -53,7 +53,9 @@ permissions:
 env:
   NODE_VERSION: "24"
   PNPM_VERSION: 10.33.4
-  AGENT_ISOLE: ${{ vars.CREDIT_API_AGENT_ISOLE }}
+  # Normalisé : « == » d'une expression GitHub ignore la casse, « [ = ] » du shell non. La valeur brute « TRUE »
+  # donnerait un agent NON isolé (avec sudo) suivi d'une étape qui tient le jeton.
+  AGENT_ISOLE: ${{ vars.CREDIT_API_AGENT_ISOLE == 'true' && 'true' || 'false' }}
 
 jobs:
   claude:
@@ -62,7 +64,7 @@ jobs:
     timeout-minutes: 150
     permissions:
       contents: write
-      pull-requests: write
+      pull-requests: read # le robot n'ouvre, n'arme et ne commente aucune PR
     steps:
       - uses: actions/checkout@v6
         with:
@@ -418,12 +420,17 @@ jobs:
             if ! grep -Fxq -- "$b" <<<"$jetons"; then
               echo "::error::La branche $b n'est pas celle que la consigne demande : rien n'est poussé."; refus=1; continue
             fi
+            # Échec FERMÉ : une branche sans ancêtre commun avec main (« --orphan ») fait échouer le diff, et une
+            # liste vide passerait pour « aucun chemin interdit ».
+            if ! git diff --name-only --no-renames -z "refs/remotes/origin/main...$ref" > "$RUNNER_TEMP/chemins-branche" 2>/dev/null; then
+              echo "::error::Diff illisible pour la branche $b (aucun ancêtre commun avec main ?) : rien n'est poussé."; refus=1; continue
+            fi
             interdit=0
             while IFS= read -r -d '' p; do
               case "$p" in
                 .github/*|.claude/*|prisma/migrations/*|.secrets/*|.env|.env.*|*/.env|*/.env.*) interdit=1 ;;
               esac
-            done < <(git diff --name-only --no-renames -z "refs/remotes/origin/main...$ref")
+            done < "$RUNNER_TEMP/chemins-branche"
             if [ "$interdit" = "1" ]; then
               echo "::error::Chemin interdit dans la branche $b (.github, .claude, prisma/migrations, .env*, .secrets) : rien n'est poussé."; refus=1; continue
             fi
