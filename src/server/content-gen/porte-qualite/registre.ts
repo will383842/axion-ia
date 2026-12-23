@@ -5,6 +5,7 @@
 
 import { evaluerB08, evaluerB11 } from "./criteres/completude";
 import { evaluerB01, evaluerB03 } from "./criteres/doctrine";
+import { NOTES_GEO_LISTE } from "./criteres/geo";
 import { evaluerB13 } from "./criteres/maillage";
 import { evaluerB07 } from "./criteres/apport";
 import { evaluerB05 } from "./criteres/intention";
@@ -149,3 +150,13 @@ export const CRITERES: ReadonlyArray<Critere> = Object.freeze([
     evaluer: (c) => evaluerB15(c),
   }),
 ]);
+
+/**
+ * Notes GEO G1 à G8 (C54, C60, C67) : SIGNAL SEULEMENT. Volontairement hors de `CRITERES` : elles n'entrent
+ * ni dans le verdict, ni dans la note, ni dans les motifs de refus. `decision-unique.ts` les écrit dans
+ * les notes de forme (« À améliorer (non bloquant) »), la console les affiche, aucune ne retient un article.
+ */
+export function notesGeo(): typeof NOTES_GEO_LISTE {
+  // Lecture différée : `geo.ts` importe `quality/file-maj-articles`, qui remonte jusqu'ici (cycle d'imports).
+  return NOTES_GEO_LISTE;
+}

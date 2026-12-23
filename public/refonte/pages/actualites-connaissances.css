@@ -440,7 +440,19 @@
 }
 .p27 .ac-art ul,
 .p27 .ac-art ol {
-  padding-left: 1.25rem;
+  padding-left: 1.5rem;
+}
+.p27 .ac-art ul,
+.p27 .ac-boite ul {
+  list-style: disc;
+}
+.p27 .ac-art ol,
+.p27 .ac-boite ol,
+.p27 .ac-som ol {
+  list-style: decimal;
+}
+.p27 .ac-art li::marker {
+  color: var(--color-terracotta-deep);
 }
 .p27 .ac-art a {
   color: var(--color-terracotta-deep);
