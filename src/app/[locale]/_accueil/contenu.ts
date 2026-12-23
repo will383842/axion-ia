@@ -178,8 +178,9 @@ export const CONTENU = {
   // Dans l'ordre de la maquette ; `slot` = clé de `HOME_IMAGES`.
   raisons: [
     {
-      titre: "Un seul interlocuteur.",
-      texte: "Une même personne suit votre dossier, de l’audit à la mise en place.",
+      titre: "Une équipe qui connaît votre dossier.",
+      texte:
+        "Du premier échange à la mise en place, la même équipe suit votre entreprise et vos chiffres.",
       slot: "why-04-meme-expert",
     },
     {
