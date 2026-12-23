@@ -70,3 +70,44 @@
 .p27 .sc-pg .p27-in>.sc-hero{padding-block:0;overflow:visible}
 .p27 .sc-pg .p27-in>.sc-hero .p27-h{margin-block:var(--s-4)}
 @media(min-width:900px){.p27 .sc-pg .p27-in>.sc-hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s-6);align-items:center}}
+
+/* ===== Finition (22/12/2026) : règles propres aux pages « pour » (classes `pub-*` ou héros `.p27-in>.sc-hero`). ===== */
+/* Héros : taille du h1 de la maquette (`sc-h1 long`). Le h1 du socle montait à 80 px : cinq lignes à 1 440 px pour « Fédérations… ». */
+.p27 .sc-pg .p27-in>.sc-hero h1.p27-h{font-size:clamp(1.9rem,.9rem + 3.6vw,3.2rem);line-height:1.02;letter-spacing:-.045em;max-width:21ch;overflow-wrap:break-word}
+@media(max-width:767px){.p27 .sc-pg .p27-in>.sc-hero h1.p27-h{font-size:clamp(1.55rem,.6rem + 6.2vw,2.4rem)}}
+/* « En bref » : ici un <p> (pas le <details> des secteurs), resté sans règle : 16 px collé au titre. Réglages de la maquette. */
+.p27 .sc-pg p.sc-bref{font:500 clamp(1.0625rem,.98rem + .35vw,1.25rem)/1.5 var(--font-sans);max-width:50ch;margin-top:var(--s-4);text-wrap:pretty}
+.p27 .sc-pg .p27-in>.sc-hero .sc-micro{max-width:60ch;text-wrap:pretty}
+/* Sous 900 px le héros n'est pas une grille : l'image touchait la ligne « Un échange… ». */
+@media(max-width:899px){.p27 .sc-pg .p27-in>.sc-hero .pub-ill{margin-top:var(--s-5)}}
+/* Gains, de 768 à 1 099 px : 3 + 2 cartes qui remplissent la ligne (2 colonnes laissaient la 5e carte seule). */
+@media(min-width:768px) and (max-width:1099px){
+.p27 .sc-pg .pub-gains{grid-template-columns:repeat(6,minmax(0,1fr))}
+.p27 .sc-pg .pub-gains li{grid-column:span 2}
+.p27 .sc-pg .pub-gains li:nth-child(n+4){grid-column:span 3}
+}
+/* FAQ : réglages de la maquette (`sc-qr`) posés sur l'accordéon du socle. */
+.p27 .sc-pg .pub-faq .sc-faq{max-width:900px;margin-top:var(--s-5)}
+.p27 .sc-pg .pub-faq .p27-faq{gap:12px}
+.p27 .sc-pg .pub-faq .p27-faq details{border:0;border-radius:18px;padding:0}
+.p27 .sc-pg .pub-faq .p27-faq summary{list-style:none;gap:14px;min-height:64px;padding:12px 18px;border-radius:18px;font:800 clamp(1.0625rem,.98rem + .4vw,1.25rem)/1.25 var(--font-sans);letter-spacing:-.015em}
+.p27 .sc-pg .pub-faq .p27-faq summary::-webkit-details-marker{display:none}
+.p27 .sc-pg .pub-faq .p27-faq summary::after{content:"+";margin-left:auto;flex:none;font:700 1.75rem/1 var(--font-sans);color:var(--color-terracotta)}
+.p27 .sc-pg .pub-faq .p27-faq details[open]>summary::after{content:"–"}
+.p27 .sc-pg .pub-faq .p27-faq .p27-rep{margin:0;padding:0 18px 18px;font:500 1.0625rem/1.55 var(--font-sans);max-width:62ch}
+.p27 .sc-pg .pub-faq .p27-faq summary:focus-visible{outline:3px solid var(--color-pep-safran);outline-offset:3px}
+@media(max-width:767px){
+.p27 .sc-pg .pub-faq .p27-faq summary{padding:12px 16px}
+.p27 .sc-pg .pub-faq .p27-faq .p27-rep{padding:0 16px 16px}
+}
+@media(min-width:1100px){
+.p27 .sc-pg .pub-faq{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:var(--s-8);align-items:start}
+.p27 .sc-pg .pub-faq .sc-faq{margin-top:0}
+.p27 .sc-pg .pub-faq .sc-qv{display:block;margin-top:var(--s-5)}
+}
+/* Autres publics au téléphone : les six pastilles passent à la ligne (le défilement horizontal coupait la 4e au bord, sans indice). */
+@media(max-width:767px){.p27 .sc-pg .sc-pills.pub-pills{flex-wrap:wrap;overflow:visible;margin-inline:0;padding:0;scroll-snap-type:none;gap:8px}}
+/* Carrousels au téléphone : « Faites défiler » centré sous les points (à gauche il chevauchait les points à 320 px et paraissait décalé). */
+@media(max-width:767px){@supports (scroll-marker-group:after){.p27 .sc-pg .pub-gains+.m-v,.p27 .sc-pg .sc-tk.q6+.m-v{text-align:center;margin-top:6px}}}
+/* Focus sur fond mocha (héros, Bras droit, FAQ) : la brique sur mocha restait sous 3:1, anneau safran comme dans la maquette. */
+.p27 .sc-pg .p27-sec--mocha :focus-visible{outline-color:var(--color-pep-safran)}

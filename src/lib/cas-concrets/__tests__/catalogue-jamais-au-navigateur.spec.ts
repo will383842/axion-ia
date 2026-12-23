@@ -25,7 +25,11 @@ const estClient = (code: string) => /^\s*["']use client["']/m.test(code.slice(0,
 
 describe("le catalogue reste côté serveur", () => {
   it("le chargeur et la publication portent server-only", () => {
-    for (const f of ["src/lib/cas-concrets/chargeur.ts", "src/lib/cas-concrets/publication.ts"])
+    for (const f of [
+      "src/lib/cas-concrets/chargeur.ts",
+      "src/lib/cas-concrets/chargeur-enrichis.ts",
+      "src/lib/cas-concrets/publication.ts",
+    ])
       expect(lire(f), f).toMatch(/^import "server-only";$/m);
   });
 
@@ -34,6 +38,14 @@ describe("le catalogue reste côté serveur", () => {
       (f) => !f.includes("__tests__") && /content\/cas-concrets\/[\w-]+\.json/.test(lire(f)),
     );
     expect(importeurs).toEqual(["src/lib/cas-concrets/chargeur.ts"]);
+  });
+
+  it("seul le chargeur des contenus enrichis importe les fichiers enrichis", () => {
+    const importeurs = SOURCES.filter(
+      (f) =>
+        !f.includes("__tests__") && /require\([^)]*content\/cas-concrets\/enrichis\//.test(lire(f)),
+    );
+    expect(importeurs).toEqual(["src/lib/cas-concrets/chargeur-enrichis.ts"]);
   });
 
   it("aucun composant client n'importe le catalogue, le chargeur ni la publication", () => {

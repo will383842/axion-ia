@@ -1,0 +1,117 @@
+{
+  "id": "PI-28",
+  "requete_principale": "remplaçant pour un créneau vide",
+  "titre_question": "Trouver un remplaçant pour un créneau vide avec l'IA ?",
+  "meta_description": "Trouver un remplaçant pour un créneau vide avec l'IA : compétence voulue, personnes disponibles et choix de la responsable. Exemple fictif.",
+  "reponse_directe": "L'IA peut vous aider à trouver un remplaçant pour un créneau vide, en listant les personnes qui se sont dites disponibles et ont la compétence voulue. Axion-IA.com met en place ce planning ; la responsable choisit, puis la personne choisie accepte la demande.",
+  "definition": "Trouver un remplaçant pour un créneau vide consiste à proposer ce créneau à une personne disponible qui sait tenir le poste, et à recueillir son accord.",
+  "intertitres": {
+    "gain": "Regarder l'équipe avant d'appeler ailleurs",
+    "demonstration": "Un service du samedi, deux personnes possibles",
+    "situation": "Six appels depuis son lit",
+    "moyen": "Des disponibilités à la proposition",
+    "conditions": "Quand la liste ne suffit pas",
+    "validation": "Qui choisit, et qui accepte ?",
+    "questions": "Vos questions sur les créneaux à pourvoir"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA repère le créneau vide, liste les personnes ayant indiqué leur disponibilité et la compétence voulue, puis prépare la demande.",
+  "demonstration": {
+    "entree": [
+      "Date du jour : 8 mars 2027. Créneau vide : service en salle, samedi 13 mars, 11 h à 15 h.",
+      "Compétence voulue : service en salle.",
+      "Disponibles le 13 mars : Amel (salle), Bruno (cuisine), Chloé (salle).",
+      "David (salle) est indisponible le 13 mars. Liste par ordre alphabétique."
+    ],
+    "traitement": [
+      "Personne proposée = disponible le 13 mars et compétence « salle ».",
+      "La demande part après le choix de la responsable."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : créneau de salle à pourvoir le 13 mars",
+      "colonnes": ["Personne", "Disponible", "Compétence", "Proposée"],
+      "lignes": [
+        ["Amel", "Oui", "Salle", "Oui"],
+        ["Bruno", "Oui", "Cuisine", "Non"],
+        ["Chloé", "Oui", "Salle", "Oui"],
+        ["David", "Non", "Salle", "Non"]
+      ]
+    },
+    "lecture": "Amel et Chloé correspondent au créneau. La responsable choisit l'une d'elles, envoie la demande préparée, et le créneau reste vide tant que la personne choisie n'a pas accepté."
+  },
+  "prerequis": [
+    "Des disponibilités indiquées par chacun et tenues à jour.",
+    "Les compétences de chaque poste notées en mots simples.",
+    "Une responsable désignée pour choisir et envoyer la demande."
+  ],
+  "limites": [
+    "Une disponibilité ancienne peut ne plus être vraie au moment de l'appel.",
+    "Si personne n'est disponible, la liste reste vide et il faut chercher ailleurs.",
+    "La liste ignore ce qui n'est pas saisi, comme une envie d'apprendre un poste."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les volontaires sont-ils classés par l'IA ?",
+      "reponse": "Non, les volontaires ne reçoivent ni note ni classement de l'IA. La liste montre les personnes disponibles qui ont la compétence voulue, dans un ordre neutre comme l'alphabet. La responsable choisit avec sa connaissance de l'équipe, puis la personne sollicitée répond."
+    },
+    {
+      "question": "Le planning indique-t-il pourquoi une personne manque ?",
+      "reponse": "Non, seule l'indisponibilité figure au planning, jamais sa raison. La responsable voit qu'un créneau est à pourvoir et qui peut le prendre. Les explications éventuelles se traitent en dehors de cet outil, avec la personne concernée et de la manière habituelle dans votre entreprise."
+    },
+    {
+      "question": "Comment recueillir les disponibilités de l'équipe ?",
+      "reponse": "Les disponibilités se recueillent par un message court ou un formulaire que chacun remplit à son rythme, à la date convenue. Demandez les jours et les plages proposés, sans explication. Rappelez la mise à jour régulièrement, et laissez chacun corriger sa réponse à tout moment."
+    },
+    {
+      "question": "Que se passe-t-il si la personne ne répond pas ?",
+      "reponse": "Une demande sans réponse laisse le créneau affiché comme vide, et non comme pourvu. La responsable peut appeler la personne ou proposer le créneau à une autre de la liste. Fixez une heure de retour dans le message pour savoir quand passer à la suite."
+    },
+    {
+      "question": "Que faire quand aucun volontaire ne correspond ?",
+      "reponse": "Quand aucun volontaire ne correspond, la liste le montre tout de suite, ce qui laisse le temps de choisir une autre solution. La responsable peut ajuster le service, demander une aide extérieure ou appeler une agence d'intérim. L'outil ne choisit aucune de ces options à sa place."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Créneau vide fictif du 13 mars, mis en couleur ; Amel et Chloé y sont toutes deux proposées.",
+    "legende": "Données fictives : deux personnes correspondent au créneau vide.",
+    "lignes": [
+      ["Créneau vide", "13 mars"],
+      ["Amel", "Proposée"],
+      ["Chloé", "Proposée"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les personnes disponibles listées pour chaque créneau vide",
+    "resume_court": "Pour un créneau vide, les personnes disponibles et compétentes sont listées sans note ; la responsable choisit et la personne accepte.",
+    "ce_que_ca_change": "La responsable voit d'abord qui dans l'équipe s'est dit disponible, avant de chercher à l'extérieur. Les volontaires peuvent ainsi recevoir la demande avant qu'un renfort soit appelé.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Samedi, 7 h 10, un message annonce une absence. La responsable appelle six personnes depuis son lit, puis fait venir un intérimaire. Lundi, une collègue dit qu'elle aurait pris le service.",
+    "moyen": "Chacun indique ses disponibilités. Quand un créneau se vide, les compétences sont rapprochées de ces réponses, la liste s'affiche et une demande est préparée pour la personne choisie.",
+    "etapes": [
+      "Chacun indique ses jours et plages disponibles",
+      "Le planning partagé est préparé avec vous",
+      "La responsable choisit puis envoie la demande",
+      "La personne accepte et le planning change"
+    ],
+    "validation_humaine": "La responsable choisit la personne, qui accepte avant que le planning change.",
+    "formation_associee": "Votre équipe apprend à tenir ses disponibilités et à lire la liste.",
+    "secteurs": [
+      "hôtellerie-restauration",
+      "services à la personne",
+      "commerce",
+      "transport",
+      "enseignement"
+    ]
+  },
+  "a_verifier_droit": null
+}

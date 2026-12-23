@@ -130,6 +130,20 @@ describe("interrupteur des pages", () => {
       "memo-isere",
       "visibilite-entreprise",
       "confirmation-newsletter",
+      // Allumage lot 4 : carrières et candidatures, apporteurs, départements (livres : éteints).
+      "carrieres",
+      "carriere-offre",
+      "carriere-postuler",
+      "candidature-spontanee",
+      "carrieres-widget",
+      "carrieres-widget-builder",
+      "completer-candidature",
+      "candidature-supprimer",
+      "apporteur-dossier",
+      "apporteur-commissions",
+      "apporteur-video",
+      "apporteur-video-merci",
+      "departement",
       // Lot 6 :
       "interventions",
       "actualites",
@@ -222,6 +236,9 @@ describe("aucun JavaScript client ajouté", () => {
         // Exception voulue (CARTE-6, zoom de la carte de France) : deux îlots clients NOUVEAUX, chargés à la demande
         // (arrivée dans l'écran ou première interaction), jamais dans le premier chargement.
         if (/carte-france[\\/](ChargeurZoom|ZoomCarte)\.tsx$/.test(c)) continue;
+        // Exception voulue (vignettes en 502 passager) : îlot sans rendu, ≈ 0,3 Ko, sur la SEULE route de la galerie ;
+        // une image en erreur ne peut être redemandée que par le navigateur.
+        if (/[\\/]galerie$/.test(route) && /galerie[\\/]RelanceImages\.tsx$/.test(c)) continue;
         if (!dejaPresents.has(c)) fautes.push(`${route} : ${c}`);
       }
     }

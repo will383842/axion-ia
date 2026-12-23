@@ -1,0 +1,112 @@
+{
+  "id": "CV-16",
+  "requete_principale": "trier les demandes du formulaire",
+  "titre_question": "Trier les demandes du formulaire avec l'IA ?",
+  "meta_description": "Trier les demandes du formulaire avec l'IA : zone, budget et délai lus, priorités proposées. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut trier les demandes du formulaire de votre site selon la zone, le budget et le délai que vous fixez. Axion-IA.com met en place ce tri avec les TPE et les PME ; vous rappelez les prioritaires et validez chaque réponse de refus.",
+  "definition": "Trier les demandes du formulaire consiste à lire chaque message reçu par le site, à le comparer à vos critères et à décider lequel traiter en premier.",
+  "intertitres": {
+    "gain": "Savoir qui rappeler en premier",
+    "demonstration": "Quatre demandes, quatre suites différentes",
+    "situation": "Dix messages, et lesquels sont sérieux ?",
+    "moyen": "Du formulaire à la liste de rappel",
+    "conditions": "Quand le tri se trompe",
+    "validation": "Qui repêche une demande écartée ?",
+    "questions": "Vos questions sur le tri des demandes"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit chaque demande, la compare à vos critères, propose une orientation et prépare les réponses de refus, sans les envoyer.",
+  "demonstration": {
+    "entree": [
+      "Nous sommes le 12 octobre. Critères de l'artisan : 30 km au plus, 2 000 € HT au moins, travaux sous trois mois.",
+      "Durand : 12 km, 8 000 € HT, novembre.",
+      "Leroy : 18 km, budget non indiqué, dès que possible.",
+      "Morel : 8 km, 3 000 € HT, au printemps.",
+      "Martin : 90 km, 5 000 € HT, novembre."
+    ],
+    "traitement": [
+      "Trois critères remplis : à rappeler aujourd'hui.",
+      "Information manquante : compléter ; délai plus lointain : reporter.",
+      "Hors zone : refus poli préparé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : tri de quatre demandes reçues au 12 octobre",
+      "colonnes": ["Demande", "Distance", "Budget HT", "Délai", "Suite proposée"],
+      "lignes": [
+        ["Durand", "12 km", "8 000 €", "Novembre", "À rappeler aujourd'hui"],
+        ["Leroy", "18 km", "Non indiqué", "Dès que possible", "Budget à demander"],
+        ["Morel", "8 km", "3 000 €", "Printemps", "À reprendre plus tard"],
+        ["Martin", "90 km", "5 000 €", "Novembre", "Refus à valider"]
+      ]
+    },
+    "lecture": "Durand passe en tête. Leroy n'est pas écarté : il manque seulement son budget. Morel est reporté au printemps, et le refus destiné à Martin attend votre accord avant de partir."
+  },
+  "prerequis": [
+    "Un formulaire qui demande la commune, le budget et le délai.",
+    "Des critères de tri écrits avec la personne qui répond.",
+    "Quelqu'un pour rappeler les demandes prioritaires le jour même."
+  ],
+  "limites": [
+    "Un client qui sous-estime son budget peut être classé trop bas alors que le chantier est sérieux.",
+    "Si le formulaire laisse tout facultatif, beaucoup de demandes restent à compléter par téléphone avant tout tri.",
+    "Les demandes reçues par téléphone ou en magasin échappent au tri tant qu'elles ne sont pas saisies."
+  ],
+  "questions_longues": [
+    {
+      "question": "Une bonne affaire peut-elle être écartée à tort ?",
+      "reponse": "Oui, une bonne affaire peut être écartée à tort, par exemple quand le budget annoncé est trop bas ou la commune mal écrite. C'est pourquoi rien n'est supprimé. Les demandes écartées restent dans une liste que vous pouvez relire, et vous les remettez parmi les prioritaires en un geste."
+    },
+    {
+      "question": "Qui décide des critères de tri des demandes ?",
+      "reponse": "Vous décidez des critères de tri des demandes, avec la personne qui répond aux clients. Partez de ceux que vous appliquez déjà de tête : distance, montant, date souhaitée, type de travaux. Après quelques semaines, comparez les demandes classées bas avec celles devenues des devis, puis ajustez."
+    },
+    {
+      "question": "Les demandes refusées reçoivent-elles une réponse ?",
+      "reponse": "Les demandes refusées peuvent recevoir une réponse polie, préparée à partir d'un texte que vous avez choisi. Elle ne part pas sans votre accord. Vous pouvez la personnaliser, indiquer un confrère si vous en connaissez un, ou préférer appeler la personne quand le cas mérite une hésitation."
+    },
+    {
+      "question": "Que faire quand le visiteur n'indique aucun budget ?",
+      "reponse": "Une demande sans budget est classée à compléter plutôt qu'écartée. Un message de relance ou une question au téléphone permet d'obtenir l'information. Vous pouvez aussi proposer des fourchettes à cocher dans le formulaire, ce qui aide les visiteurs qui n'osent pas écrire un montant."
+    },
+    {
+      "question": "L'IA comprend-elle un message écrit en texte libre ?",
+      "reponse": "L'IA peut lire un message libre et y repérer une commune, un montant ou une date souhaitée. Elle peut aussi se tromper sur une tournure ambiguë. Gardez le message d'origine à côté de chaque ligne, et relisez-le avant de répondre à une demande classée bas."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Tri fictif de quatre demandes de formulaire ; celle de Durand, à rappeler, est mise en couleur.",
+    "legende": "Données fictives : la demande à rappeler aujourd'hui ressort.",
+    "lignes": [
+      ["Durand", "Rappeler"],
+      ["Leroy", "Compléter"],
+      ["Morel", "Reporter"],
+      ["Martin", "Refus"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les demandes sérieuses du formulaire traitées en premier",
+    "resume_court": "Chaque demande reçue est lue, comparée à vos critères et orientée, et les demandes écartées restent consultables.",
+    "ce_que_ca_change": "Vos appels commencent par les demandes qui répondent à vos critères. Les autres ne disparaissent pas : chacune a une suite proposée.",
+    "situation_depart": "Le formulaire du site apporte dix demandes dans la semaine : trois sérieuses, quatre curieux, trois hors zone. Le soir, au retour du chantier, vous les ouvrez dans l'ordre d'arrivée, et la meilleure attend au huitième rang.",
+    "moyen": "Chaque message du formulaire est lu dès sa réception. La commune, le budget et le délai sont relevés puis comparés à vos critères. La demande rejoint la liste à rappeler, à compléter, à reprendre plus tard ou à décliner.",
+    "etapes": [
+      "Vous fixez la zone, le budget et le délai",
+      "Le tri est réglé avec vous sur d'anciennes demandes",
+      "L'équipe commerciale rappelle les demandes prioritaires",
+      "Vous relisez les demandes écartées et ajustez les critères"
+    ],
+    "validation_humaine": "Vous validez chaque réponse de refus, et une demande écartée peut toujours être rattrapée.",
+    "formation_associee": "Votre équipe apprend à régler les critères et à rattraper une demande écartée."
+  },
+  "a_verifier_droit": null
+}

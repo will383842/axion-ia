@@ -4,6 +4,8 @@
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
+import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
+
 import { annulerChangementCompteAction, demanderChangementCompteAction } from "./actions-compte";
 import { TEXTES_COMPTE as T } from "./textes-compte";
 
@@ -48,7 +50,8 @@ export function MonCompteBancaire({
       className="mt-4"
       action={(fd) =>
         demarrer(async () => {
-          const r = await annulerChangementCompteAction(fd);
+          setErreur(null);
+          const r = await appelSur(() => annulerChangementCompteAction(fd));
           if (r.ok) routeur.refresh();
           else setErreur(r.message);
         })
@@ -112,14 +115,20 @@ export function MonCompteBancaire({
           ) : (
             <form
               className="mt-4 space-y-4"
-              action={(fd) =>
+              // `onSubmit` et non `action` : React viderait l'IBAN et le RIB à chaque issue.
+              onSubmit={(ev) => {
+                ev.preventDefault();
+                const form = ev.currentTarget;
+                const fd = new FormData(form);
                 demarrer(async () => {
                   setErreur(null);
-                  const r = await demanderChangementCompteAction(fd);
-                  if (r.ok) routeur.refresh();
-                  else setErreur(r.message);
-                })
-              }
+                  const r = await appelSur(() => demanderChangementCompteAction(fd));
+                  if (r.ok) {
+                    form.reset();
+                    routeur.refresh();
+                  } else setErreur(r.message);
+                });
+              }}
             >
               <input type="hidden" name="id" value={id} />
               <input type="hidden" name="jeton" value={jeton} />

@@ -22,3 +22,14 @@ export function Morceaux({ liste }: { liste: ReadonlyArray<MorceauReponse> }) {
     </>
   );
 }
+
+/**
+ * Titre saisi en console (communiqué, retombée) : espaces insécables à l'affichage, pour qu'un « : », un « ? » ou un « » »
+ * ne commence jamais une ligne. Affichage seulement : le JSON-LD garde le texte d'origine.
+ */
+export function typo(s: string): string {
+  return s
+    .replace(/ ([?!;])/g, "\u202f$1")
+    .replace(/ ([:»])/g, "\u00a0$1")
+    .replace(/« /g, "«\u00a0");
+}

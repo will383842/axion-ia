@@ -21,7 +21,8 @@ import {
 } from "../../../../../tests/unit/refonte/outils/garde-valeurs";
 import { lienResolu } from "../../../../../tests/unit/refonte/outils/liens";
 
-vi.mock("@/lib/equipe/carte-source", () => ({ lireEquipeAccueil: async () => [] }));
+const equipe = vi.hoisted(() => ({ fiches: [] as unknown[] }));
+vi.mock("@/lib/equipe/carte-source", () => ({ lireEquipeAccueil: async () => equipe.fiches }));
 // composant serveur asynchrone (lecture des articles en base) : remplacé par un nœud synchrone pour le rendu statique
 vi.mock("@/components/home/DerniersArticlesBlog", () => ({
   DerniersArticlesBlog: () => null,
@@ -35,6 +36,35 @@ async function rendu(): Promise<string> {
   const { CorpsAccueil2027 } = await import("../Corps");
   return renderToStaticMarkup(await CorpsAccueil2027());
 }
+/**
+ * La carte de référence reste CONTRÔLÉE comme le reste de la page (depuis le 22/12/2026 elle s'affiche toujours sur
+ * l'accueil : sans fiche, villes et régions, siège nommé). Seules deux exceptions, étroites et justifiées, existent.
+ */
+const FIGURE_CARTE = /<figure[^>]*data-carte-france-unique[\s\S]*?<\/figure>/g;
+/**
+ * Exception 1 (formes interdites) : le libellé du siège dans la légende de la carte, demandé nommé par le dirigeant
+ * (charte, B11 bis : « le siège (Grenoble) reste visible et nommé »). Rien d'autre n'est retiré : le reste du texte
+ * de la carte, et le même mot partout ailleurs dans la page, passent par la garde.
+ */
+const LIBELLE_SIEGE = "Siège · Grenoble";
+const sansLibelleSiege = (html: string) =>
+  html.replace(FIGURE_CARTE, (figure) => figure.split(LIBELLE_SIEGE).join("Siège"));
+/**
+ * Exception 2 (styles en ligne) : dans la carte seulement, la POSITION d'un élément posé sur le dessin, qui ne peut
+ * pas vivre dans une feuille (une valeur par ville). Forme exacte exigée, élément par élément :
+ *  - nom d'une ville ou point d'une personne (`.cfu-fixe`, `.pt`) : `left` et `top` en pourcentage ;
+ *  - repère d'une région (`g.cfu-rep`) : centre de sa contre-échelle, en unités du tracé.
+ */
+const POSITIONS_CARTE: ReadonlyArray<{ balise: RegExp; style: RegExp }> = [
+  {
+    balise: /^<(?:span|div)\b[^>]*\bclass="(?:cfu-fixe|pt)(?: [^"]*)?"/,
+    style: /^left:\d+(?:\.\d+)?%;top:\d+(?:\.\d+)?%$/,
+  },
+  {
+    balise: /^<g\b[^>]*\bclass="cfu-rep"/,
+    style: /^transform-origin:\d+(?:\.\d+)?px \d+(?:\.\d+)?px$/,
+  },
+];
 /** Texte visible : un saut de ligne aux limites de blocs, une espace pour les balises en ligne. */
 const texteVisible = (html: string) =>
   html
@@ -67,7 +97,23 @@ describe("accueil v2027 : valeurs interdites", () => {
   });
 
   it("le HTML rendu : aucune forme interdite", async () => {
-    expect(sansPrixRendu(trouverInterdits(texteVisible(await rendu())))).toEqual([]);
+    const html = await rendu();
+    expect(sansPrixRendu(trouverInterdits(texteVisible(sansLibelleSiege(html))))).toEqual([]);
+  });
+
+  it("la carte de référence est contrôlée elle aussi : seule exception, le libellé du siège, une fois", async () => {
+    const html = await rendu();
+    const figures = html.match(FIGURE_CARTE) ?? [];
+    expect(figures).toHaveLength(1);
+    const carte = figures[0]!;
+    // La carte a bien du texte soumis à la garde (villes, régions, outre-mer).
+    expect(texteVisible(carte)).toContain("Villes où nous intervenons");
+    expect(carte.split(LIBELLE_SIEGE)).toHaveLength(2);
+    // Sans l'exception, la garde voit le siège : elle regarde donc bien dans la carte.
+    expect(trouverInterdits(texteVisible(carte))).toEqual(["Grenoble"]);
+    expect(trouverInterdits(texteVisible(sansLibelleSiege(carte)))).toEqual([]);
+    // Hors de la carte, le mot reste interdit : l'exception ne s'étend pas à la page.
+    expect(html.replace(FIGURE_CARTE, " ")).not.toContain("Grenoble");
   });
 
   it("le prix, le seuil et le délai viennent des sources (rien de retapé)", async () => {
@@ -77,7 +123,11 @@ describe("accueil v2027 : valeurs interdites", () => {
     expect(src).not.toMatch(/10(?:\u00a0|&nbsp;|\s)jours ouvrés/);
     const { formatTierPrice, JOURNEE_IA_TIER } = await import("@/content/pricing");
     const html = await rendu();
-    expect(html).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr"));
+    // Espace fine insécable dans le nombre, espace insécable avant « € » : le montant ne se coupe jamais.
+    const prix = formatTierPrice(JOURNEE_IA_TIER, "fr").replace(" €", "\u00a0€");
+    expect(prix).toMatch(/^\d\u202f\d{3}\u00a0€ HT$/);
+    expect(html).toContain(prix);
+    expect(html.replace(/<script[\s\S]*?<\/script>/g, " ")).not.toMatch(/\d €/);
   });
 
   it("aucune couleur « menthe » (D3), ni dans le code ni dans la feuille", () => {
@@ -201,7 +251,7 @@ describe("accueil v2027 : structure et SEO", () => {
     expect(bento.match(/<li class="pc/g)).toHaveLength(6);
     expect(bento.indexOf("pc ved")).toBeLessThan(bento.indexOf("pc pc-audit"));
     const { formatTierPrice, JOURNEE_IA_TIER } = await import("@/content/pricing");
-    expect(bento).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr"));
+    expect(bento).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr").replace(" €", "\u00a0€"));
   });
 
   it("l'audit IA approfondi est une offre à part : sa carte, son lien, le gain puis « sur devis, après un échange »", async () => {
@@ -421,17 +471,68 @@ describe("accueil v2027 : feuille et images", () => {
     }
   });
 
-  it("sans fiche (build stub) : la section France garde sa grille (classe « fr-grid sans-carte »)", async () => {
+  it("sans fiche (build stub) : la section France montre QUAND MÊME la carte de référence (villes, régions, siège)", async () => {
     const html = await rendu();
-    expect(html).toContain("in fr-grid sans-carte");
-    expect(html).not.toContain("fr-gridsans-carte");
+    expect(html).toContain('class="in fr-grid"');
+    expect(html).not.toContain("sans-carte");
+    const carte = html.match(/<figure[^>]*data-carte-france-unique[\s\S]*?<\/figure>/)?.[0] ?? "";
+    expect(carte).toContain("data-carte-reference");
+    expect(carte).toContain("data-cadre-carte");
+    expect(carte).toContain("Grenoble");
+    // Des repères de villes, et les régions en liens : jamais un bloc vide.
+    expect((carte.match(/data-repere=/g) ?? []).length).toBeGreaterThan(5);
+    expect(carte).toContain('href="/fr/implantations/');
   });
 
-  it("aucun style en ligne autre que les variables de rang (--k, --col, --row)", async () => {
-    const html = await rendu();
-    for (const s of html.matchAll(/style="([^"]*)"/g)) {
-      expect(s[1], s[1]).toMatch(/^(?:--(?:k|col|row):\d+;?)+$/);
+  it("carte de l'accueil, avec ou sans fiche : ni listes ni pied de panneau (la page porte déjà « Les régions »)", async () => {
+    const personne = {
+      slug: "ana",
+      nom: "Ana",
+      departement: "38",
+      ville: "Voiron",
+      categorie: "apporteur",
+      accord: "f",
+      afficherSurCarte: true,
+      estDirigeantPrincipal: false,
+    };
+    try {
+      for (const fiches of [[], [personne]]) {
+        equipe.fiches = fiches;
+        const html = await rendu();
+        const carte = (html.match(FIGURE_CARTE) ?? [])[0]!;
+        expect(carte).toContain(fiches.length ? 'data-point="ana"' : "data-carte-reference");
+        expect(carte).not.toContain('class="cfu-pied"');
+        expect(carte).not.toMatch(/<figure[^>]*data-pied/);
+        expect(html.match(/<ul[^>]*aria-label="Régions"/g)).toHaveLength(1);
+      }
+    } finally {
+      equipe.fiches = [];
     }
+    // La feuille de la page ne vise plus l'intérieur du composant pour cacher ses listes.
+    expect(lire("public/refonte/pages/accueil.css")).not.toContain(
+      '.carte-w ul[aria-label="Régions"]',
+    );
+  });
+
+  it("aucun style en ligne autre que les variables de rang (--k, --col, --row) ; dans la carte, seules les positions sur le dessin", async () => {
+    const html = await rendu();
+    const carte = (html.match(FIGURE_CARTE) ?? [])[0]!;
+    const debutCarte = html.indexOf(carte);
+    const finCarte = debutCarte + carte.length;
+    let positions = 0;
+    for (const m of html.matchAll(/<[a-zA-Z][^<>]*?\sstyle="([^"]*)"/g)) {
+      const style = m[1]!;
+      const dansCarte = m.index >= debutCarte && m.index < finCarte;
+      const position =
+        dansCarte && POSITIONS_CARTE.some((p) => p.balise.test(m[0]) && p.style.test(style));
+      if (position) positions += 1;
+      else expect(style, m[0]).toMatch(/^(?:--(?:k|col|row):\d+;?)+$/);
+    }
+    // L'exception sert vraiment (sinon elle serait à retirer) et ne couvre rien hors de la carte.
+    expect(positions).toBeGreaterThan(0);
+    expect(html.match(/style="/g)).toHaveLength(
+      [...html.matchAll(/<[a-zA-Z][^<>]*?\sstyle="/g)].length,
+    );
   });
 
   it("onglets des 40 tâches : boutons radio NON contrôlés (defaultChecked), sinon le clic ne change rien après hydratation", () => {
