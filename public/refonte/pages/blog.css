@@ -1041,7 +1041,7 @@
   gap: var(--s-2);
   max-width: 640px;
   margin: var(--s-4) 0 0;
-  padding: var(--s-5) var(--s-4);
+  padding: 32px;
   border: 1px solid var(--color-border-strong);
   border-radius: 24px;
   background: var(--color-paper);
