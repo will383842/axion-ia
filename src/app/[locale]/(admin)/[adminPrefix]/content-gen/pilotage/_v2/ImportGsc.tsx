@@ -6,6 +6,8 @@ import { importerExportGsc } from "@/server/actions/content-gen/pilotage-import-
 import { libelleMotif } from "@/server/seo-pilotage/motifs";
 import { importGscActif } from "@/server/seo-pilotage/import-gsc/executer";
 import { lireDernierImport, type DernierImport } from "@/server/seo-pilotage/import-gsc/dernier";
+import { familles404Actif, lireFamilles404 } from "@/server/seo-pilotage/familles-404";
+import { Familles404Vue } from "./Familles404";
 
 const LIBELLES_TYPE: Readonly<Record<string, string>> = {
   gsc_pages_apercu: "aperçu des pages",
@@ -76,5 +78,14 @@ export function ImportGscVue({
 
 export async function ImportGsc({ autorise = false }: { readonly autorise?: boolean } = {}) {
   const dernier = await lireDernierImport(prisma).catch(() => "indisponible" as const);
-  return <ImportGscVue actif={importGscActif()} dernier={dernier} autorise={autorise} />;
+  const vue = <ImportGscVue actif={importGscActif()} dernier={dernier} autorise={autorise} />;
+  // P-technique-6 : éteint, rien n'est lu ni affiché.
+  if (!familles404Actif()) return vue;
+  const familles = await lireFamilles404(prisma).catch(() => ({ etat: "indisponible" as const }));
+  return (
+    <>
+      {vue}
+      <Familles404Vue donnees={familles} />
+    </>
+  );
 }

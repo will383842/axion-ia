@@ -23,7 +23,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { Link } from "@/i18n/navigation";
-import { buildProductMetadata, SITE_URL } from "@/lib/seo";
+import { buildProductMetadata, urlCarteParDefaut } from "@/lib/seo";
 import { FOUNDER } from "@/lib/brand";
 import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
@@ -190,7 +190,7 @@ export default async function ConnaissanceDetail({ params }: Props) {
   // Image Article = carte OG dynamique (même image que le partage social) →
   // éligibilité rich result Article + Google Discover, à coût LCP nul (l'image
   // n'est pas chargée dans la page, seulement déclarée pour les crawlers).
-  const ogImageUrl = `${SITE_URL}/api/og?title=${encodeURIComponent(entry.metaTitle ?? entry.title)}`;
+  const ogImageUrl = urlCarteParDefaut(`/connaissances/${slug}`);
 
   const articleJsonLd = buildArticleJsonLd({
     title: entry.title,
@@ -202,7 +202,7 @@ export default async function ConnaissanceDetail({ params }: Props) {
     section: "Connaissances IA",
     urlSegment: "connaissances",
     imageUrl: ogImageUrl,
-    imageAlt: entry.title,
+    imageAlt: `Carte d'aperçu de la fiche « ${entry.title} », Axion-IA.com`,
     ...(entry.readingTime ? { readingTimeMinutes: entry.readingTime } : {}),
     ...(entry.wordCount ? { wordCount: entry.wordCount } : {}),
     ...(citations.length > 0 ? { citations } : {}),

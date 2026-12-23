@@ -126,7 +126,7 @@ export const HAZEBROUCK_COPY: VilleCopy = {
           },
           {
             q: "Accompagnez-vous les entreprises de la zone industrielle et du P.A.E. de la Creule ?",
-            a: "Oui. Pour les TPE, PME et ETI implantées sur la zone industrielle d'Hazebrouck ou le P.A.E. de la Creule — logistique, services aux entreprises, agroalimentaire flamand — on conçoit des portails clients, du suivi de flux en temps réel et des automatisations branchées sur vos ERP. On se déplace chez vous pour le cadrage, puis on itère à distance.",
+            a: "Oui. Pour les TPE et PME implantées sur la zone industrielle d'Hazebrouck ou le P.A.E. de la Creule — logistique, services aux entreprises, agroalimentaire flamand — on conçoit des portails clients, du suivi de flux en temps réel et des automatisations branchées sur vos ERP. On se déplace chez vous pour le cadrage, puis on itère à distance.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
@@ -212,7 +212,7 @@ export const HAZEBROUCK_COPY: VilleCopy = {
           },
           {
             q: "Accompagnez-vous les entreprises de la zone industrielle et du P.A.E. de la Creule ?",
-            a: "Oui. Pour les TPE, PME et ETI implantées sur la zone industrielle d'Hazebrouck ou le P.A.E. de la Creule — logistique, services aux entreprises, agroalimentaire flamand — on conçoit des portails clients, du suivi de flux en temps réel et des automatisations branchées sur vos ERP. On se déplace chez vous pour le cadrage, puis on itère à distance.",
+            a: "Oui. Pour les TPE et PME implantées sur la zone industrielle d'Hazebrouck ou le P.A.E. de la Creule — logistique, services aux entreprises, agroalimentaire flamand — on conçoit des portails clients, du suivi de flux en temps réel et des automatisations branchées sur vos ERP. On se déplace chez vous pour le cadrage, puis on itère à distance.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",

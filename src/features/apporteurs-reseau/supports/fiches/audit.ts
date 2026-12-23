@@ -22,23 +22,13 @@ export function ficheAudit(): FicheTextes {
     cartes: [
       {
         numero: "1",
-        titre: "Audit sur place · 1 journée",
-        texte: "Toute l’entreprise passée en revue, dans vos locaux, en une journée.",
+        titre: "Audit ciblé",
+        texte: "Un service passé en revue : ses tâches, ses priorités, un plan chiffré.",
       },
       {
         numero: "2",
-        titre: "Audit ciblé",
-        texte: "Un service ou un sujet précis. Trois formats : Solo, Standard ou Avancé.",
-      },
-      {
-        numero: "3",
-        titre: "Stratégique PME",
-        texte: "Pour les PME de 20 à 250 salariés : une vision d’ensemble et des priorités.",
-      },
-      {
-        numero: "4",
-        titre: "Stratégique ETI",
-        texte: "Pour une ou deux unités et un ou deux sites, avec un cadre de pilotage.",
+        titre: "Audit stratégique",
+        texte: "Plusieurs services : une vision d’ensemble et des priorités.",
       },
     ],
     avant: [],
@@ -52,12 +42,12 @@ export interface DonneesAudit extends PageFicheDonnees {
 }
 
 export const DONNEES_AUDIT: DonneesAudit = {
-  cachet: { grand: "1 jour", petit: "sur place" },
+  cachet: { grand: "2", petit: "niveaux" },
   titreLignes: [
     [{ texte: "L’audit " }, { texte: "IA", accent: true }, { texte: " de votre" }],
     [{ texte: "entreprise" }],
   ],
-  titreCartes: { avant: "Un audit, ", accent: "quatre", apres: " formules" },
+  titreCartes: { avant: "Un audit, ", accent: "deux", apres: " niveaux" },
   encadres: [
     {
       titre: { avant: "Les ", accent: "trois", apres: " ciblés" },
@@ -70,13 +60,13 @@ export const DONNEES_AUDIT: DonneesAudit = {
   ],
   etapesTitre: { avant: "Comment ", accent: "ça se passe" },
   etapes: [
-    "Vous décrivez votre contexte lors du Diagnostic IA gratuit de 45 minutes.",
-    "Nous calibrons la formule adaptée à votre taille.",
+    "Vous décrivez votre contexte lors d’un premier échange gratuit.",
+    "Nous calibrons le niveau adapté à votre périmètre.",
     "Nous menons l’audit, puis nous vous restituons le rapport.",
   ],
   bande: [
-    { grand: "45", petit: " min", libelle: "Diagnostic IA gratuit, sans engagement" },
-    { grand: "1 ", petit: "contact", libelle: "Le même, du premier échange à la restitution" },
+    { grand: "Gratuit", libelle: "Le premier échange, sans engagement" },
+    { grand: "Rapport", libelle: "Plan d’action chiffré et restitution orale" },
     { grand: "Sur devis", libelle: "Aucun montant affiché" },
   ],
 };

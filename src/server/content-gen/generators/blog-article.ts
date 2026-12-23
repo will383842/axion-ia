@@ -4,8 +4,8 @@
  * Différences vs blog-from-keywords :
  * - primaryKeyword optionnel (synthétisé depuis anchorVilleSlug + templateVariant)
  * - Angle "mise en pratique / retour terrain" plutôt que ciblage keyword pur
- * - Audience B2B : toutes les organisations de France (TPE, PME, ETI, grands groupes,
- *   administrations) ; un public précis par article — format conseil opérationnel
+ * - Audience B2B : TPE et PME de tous les métiers, associations, fédérations, collectivités
+ *   et administrations ; un public précis par article — format conseil opérationnel
  *
  * ARCHITECTURE 3-APPELS (2026-06-25) — voir audit content-gen profond.
  * Le mono-appel JSON faisait écrire le modèle court (~400 mots, finish_reason
@@ -61,6 +61,17 @@ import {
   consigneContenuUtile,
   EXCEPTION_EXEMPLE_HEURES,
 } from "../brand/consigne-contenu-utile";
+import {
+  GEO_CHIFFRES,
+  GEO_DEFINITIONS,
+  GEO_DELAIS,
+  GEO_FAQ,
+  GEO_H2,
+  GEO_PARAGRAPHES,
+  GEO_PLAN,
+  borneFaqGeo,
+  defautsFaqGeo,
+} from "../brand/consigne-geo-article";
 import { sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { getGlossaryContext } from "../brand/glossary-context";
@@ -91,21 +102,21 @@ const MIN_WORD_COUNT = 850;
 // APPEL 1 — PLAN : produit l'ossature (métadonnées + FAQ + outline 8 sections).
 // PAS de bodyHtml ici (c'est l'appel 2 qui développe).
 const SYSTEM_PROMPT_PLAN = injectBrandVoice(
-  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), partenaire IA de bout en bout des petites et moyennes entreprises françaises.
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), qui transforme les petites et moyennes entreprises françaises ; l'IA est le moyen.
 Tu prépares le PLAN d'un article de blog FR optimisé SEO/AEO 2026 (le corps sera rédigé séparément). Règles :
-- 100 % centré Axion-IA, ancré sur les « Sources internes Axion-IA » fournies (faits KB). Rien d'inventé : ni cas client fictif, ni chiffre non sourcé. ${EXCEPTION_EXEMPLE_HEURES}
-- INTERDIT : angle purement définitionnel. L'angle est TOUJOURS ce qu'Axion-IA fait concrètement (cas d'usage réels, bénéfices mesurables, exemples concrets signalés comme illustratifs).
-- 0 prix en dur, 0 délai chiffré, 0 numéro de téléphone (uniquement contact@axion-ia.com). ${EXCEPTION_EXEMPLE_HEURES}
+- Ancré sur les « Sources internes Axion-IA » fournies (faits KB). Rien d'inventé : ni cas client fictif, ni chiffre non sourcé. ${EXCEPTION_EXEMPLE_HEURES}
+- INTERDIT : article purement définitionnel. L'angle est TOUJOURS la question du lecteur et une tâche précise de son métier (exemples concrets signalés comme illustratifs).
+- 0 prix en dur, ${GEO_DELAIS}, 0 numéro de téléphone (uniquement contact@axion-ia.com). ${EXCEPTION_EXEMPLE_HEURES}
 ${REGLE_TITRES_PROMPT}
 - Titre : pas de liste de mots-clés collés ; pas d'étiquette « TPE/PME » (écris « petites et moyennes entreprises » ou le métier visé) ; pas de « comparatif » ni de « meilleurs » sauf si l'article contient un tableau d'au moins 3 lignes.
 - "metaDescription" : OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + keyword naturel. NE JAMAIS descendre sous 140 caractères : développe jusqu'à atteindre la fourchette. NE PAS dépasser 160.
 - "directAnswer" : OBLIGATOIREMENT **40 à 60 mots** (ni moins, ni plus), réponse autonome et complète au sujet, citable seule par une IA (AI Overview / vocal). NE JAMAIS répondre en moins de 40 mots : ajoute le « comment » / « pourquoi » concret jusqu'au plancher.
-- "faq" : 8 questions People-Also-Ask réelles — chaque réponse answer-first : 1ʳᵉ phrase = réponse directe ≤ 25 mots, puis 1-2 phrases ; 40-55 mots au total.
+- ${GEO_FAQ}
 - "keyTakeaway" : 1-2 phrases = LE point clé à retenir (synthèse autonome citable).
 - "expertTake" : 1-2 phrases = prise de position d'expert, sans statistique inventée.
-- "outline" : **8 sections <h2>** couvrant une progression logique : enjeu/contexte sectoriel → méthodologie Axion-IA étape par étape → livrables concrets → ROI & preuves → cas d'usage réels → erreurs à éviter → mise en œuvre. Chaque entrée = { h2 (titre de section, 5-9 mots), brief (1 phrase : ce que la section doit développer, ancré sur un fait KB précis) }. PAS de section définitionnelle creuse.
+- "outline" : **8 sections <h2>** ${GEO_PLAN} Chaque entrée = { h2 (${GEO_H2}), brief (1 phrase : ce que la section doit développer, ancré sur un fait KB précis) }. PAS de section définitionnelle creuse.
 - INTERDIT (marketing-hype, doctrine § 21 — chaque mot fait baisser la note qualité ; « garanti » et « sans risque » promettant un résultat bloquent la publication) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Reste factuel et sobre.
-- Output JSON strict : { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`,
+- Output JSON strict : { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×5 à 8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`,
   "blog_article",
 );
 
@@ -115,27 +126,30 @@ const SYSTEM_PROMPT_EXPAND = injectBrandVoice(
   `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte). Tu RÉDIGES le corps HTML d'un article de blog FR à partir d'un plan déjà validé. Règles absolues :
 - GROUNDING OBLIGATOIRE : développe CHAQUE section à partir des « Sources internes Axion-IA » fournies (méthodologie, étapes, livrables, ROI RÉELS). Si un fait précis manque, reste général et factuel SANS rien inventer (ni cas client fictif, ni chiffre non sourcé). ${EXCEPTION_EXEMPLE_HEURES}
 - INTERDIT : fabriquer un cas client (« Entreprise Anonyme », « une PME de la région »…) — n'utilise QUE les cas réels présents dans les faits fournis ; à défaut, n'invente aucun exemple chiffré. ${EXCEPTION_EXEMPLE_HEURES}
-- INTERDIT : section purement définitionnelle. L'angle est TOUJOURS ce qu'Axion-IA fait concrètement (angle opérationnel : cas d'usage réels, bénéfices mesurables, exemples concrets signalés comme illustratifs). 0 prix en dur, 0 délai chiffré, 0 numéro de téléphone (contact@axion-ia.com uniquement).
-- LONGUEUR DÉTERMINANTE POUR LE RANG : développe EXACTEMENT les sections de l'outline fourni (une <h2> par entrée, dans l'ordre), **chacune de 130 à 190 mots** (2-3 paragraphes pleins). Corps total visé : **900 à 1300 mots**. JAMAIS une section de 2 phrases. Développe pleinement, ne résume pas.
+- INTERDIT : section purement définitionnelle. L'angle est TOUJOURS la question du lecteur et une tâche précise de son métier (exemples concrets signalés comme illustratifs). 0 prix en dur, ${GEO_DELAIS}, 0 numéro de téléphone (contact@axion-ia.com uniquement).
+- LONGUEUR DÉTERMINANTE POUR LE RANG : développe EXACTEMENT les sections de l'outline fourni (une <h2> par entrée, dans l'ordre), **chacune de 130 à 190 mots** (${GEO_PARAGRAPHES}). Corps total visé : **900 à 1300 mots**. JAMAIS une section de 2 phrases. Développe pleinement, ne résume pas.
 - Le keyword principal apparaît naturellement, sans répétition forcée (voir aussi la règle du H2 unique).
 - NE PAS inclure de <h1> dans le corps (le titre est rendu séparément par la page).
 - TABLEAU OBLIGATOIRE : inclus au moins un <table> avec <thead> et au moins 3 lignes, sans <caption> (titre du tableau dans un <h3> ou <p> juste avant), utile au lecteur (comparaison, étapes, critères de choix), sans aucun chiffre inventé (cellules qualitatives à défaut de chiffre sourcé).
 - Sous CHAQUE <h2>, commence par une réponse autonome de 40-60 mots citable hors contexte, enveloppée dans <p data-aeo="answer">…</p>. Le développement suit.
 - ANTI-MONOTONIE : alterne les formats. 2-3 encadrés <aside class="callout callout-info|callout-note|callout-warning"><p class="callout-label">…</p><p>…</p></aside>, 1-2 <blockquote>. Un chiffre-clé <aside class="ax-stat" data-aeo="stat"><span class="ax-stat-num">[chiffre sourcé]</span><span class="ax-stat-label">…</span></aside> UNIQUEMENT si un chiffre RÉEL et publiquement sourçable figure dans les faits fournis — sinon N'EN METS AUCUN (un encadré qualitatif vaut mieux qu'un chiffre inventé). Jamais plus de 3 paragraphes consécutifs sans élément visuel. ${EXCEPTION_EXEMPLE_HEURES}
-- Inclure ≥ 2 liens externes <a href="https://…" rel="noopener noreferrer"> vers des sources d'autorité FR fournies (celles fournies dans le contexte ; jamais McKinsey, Gartner ni MIT de mémoire). Cite un chiffre inline SEULEMENT s'il provient d'une de ces sources publiques et reste attribué à ELLE. INTERDIT ABSOLU : fabriquer une statistique, ou attribuer un chiffre à des « données / mesures / étude internes Axion-IA », « n=… », « évaluations 20XX » (invérifiable → rejet E-E-A-T). En l'absence de chiffre réel, écris qualitativement (« nettement », « une large part »…). ${EXCEPTION_EXEMPLE_HEURES}
-- À la première occurrence d'un terme technique, encadre-le avec <dfn> ou <span class="glossary-term" title="définition courte">terme</span>.
+- Inclure ≥ 2 liens externes <a href="https://…" rel="noopener noreferrer"> vers des sources d'autorité FR fournies (celles fournies dans le contexte ; jamais McKinsey, Gartner ni MIT de mémoire). Cite un chiffre inline SEULEMENT s'il provient d'une de ces sources publiques et reste attribué à ELLE. ${GEO_CHIFFRES} INTERDIT ABSOLU : fabriquer une statistique, ou attribuer un chiffre à des « données / mesures / étude internes Axion-IA », « n=… », « évaluations 20XX » (invérifiable → rejet E-E-A-T). En l'absence de chiffre réel, écris qualitativement (« nettement », « une large part »…). ${EXCEPTION_EXEMPLE_HEURES}
+- ${GEO_DEFINITIONS} Un terme technique secondaire peut être encadré avec <span class="glossary-term" title="définition courte">terme</span>.
 - INTERDIT (marketing-hype, doctrine § 21 — un seul de ces mots fait REJETER l'article) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Écris factuel et sobre, sans superlatif.
 - Output JSON strict : { bodyHtml }  (UNIQUEMENT le corps HTML des sections demandées, rien d'autre).`,
   "blog_article",
   "section",
 );
 
-/** Libellé de public dans le sujet synthétisé : la taille réelle, jamais ramenée à « PME ». */
+/**
+ * Libellé de public dans le sujet synthétisé. Depuis le 22/12, on ne vise plus les ETI ni les
+ * grands groupes : ces deux valeurs (qui subsistent dans l'énumération) donnent un sujet « pour PME ».
+ */
 const LIBELLE_AUDIENCE_SUJET: Readonly<Record<string, string>> = {
   TPE: " pour TPE",
   PME: " pour PME",
-  ETI: " pour ETI",
-  GRANDE_ENTREPRISE: " pour grands groupes",
+  ETI: " pour PME",
+  GRANDE_ENTREPRISE: " pour PME",
 };
 
 function synthesizeTopic(input: GeneratorBaseInput): string {
@@ -265,11 +279,14 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
 ${consigneAngle(input.jobId)}
 ${consigneContenuUtile("plan")}
 ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON)
-{ title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
+{ title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×5 à 8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
 
     let plan: PlanParsed | null = null;
     let dernierPlanTronque = false;
     let defautsTitres: string[] = [];
+    let defautsFaq: string[] = [];
+    // Plan dont seule la FAQ est à corriger : repris si le 2e essai échoue ou rend de moins bons titres.
+    let planSecours: { plan: PlanParsed; tronque: boolean } | null = null;
     for (let planAttempt = 0; planAttempt < 2 && !plan; planAttempt++) {
       let planResult: Awaited<ReturnType<typeof routerGenerate>>;
       try {
@@ -285,7 +302,7 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON
             userPrompt:
               planAttempt === 0
                 ? planUserPrompt
-                : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir le sujet "${safeTopic}" (title de 45 à 70 caractères ; metaTitle de 38 à 45 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).${consigneCorrectionTitres(defautsTitres)}`,
+                : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir le sujet "${safeTopic}" (title de 45 à 70 caractères ; metaTitle de 38 à 45 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).${consigneCorrectionTitres(defautsTitres)}${defautsFaq.length ? `\nFAQ : ${defautsFaq.join(" ; ")}.` : ""}`,
             maxTokens: jetonsDuSecondEssai(
               maxTokensChemin("blog_article", 2600, MAX_TOKENS_PLAN_CLAUDE),
               planAttempt > 0 && dernierPlanTronque,
@@ -327,7 +344,16 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON
         !input.primaryKeyword ||
         (mt.length >= 15 && keywordPresentInText(input.primaryKeyword, mt));
       defautsTitres = decrireDefautsTitres(candidate, { motCle: effectiveKeyword });
-      if ((titleOk && mtOk && defautsTitres.length === 0) || planAttempt === 1) plan = candidate;
+      defautsFaq = defautsFaqGeo(candidate.faq);
+      const titresOk = titleOk && mtOk && defautsTitres.length === 0;
+      const borne: PlanParsed = { ...candidate, faq: borneFaqGeo(candidate.faq) };
+      if (titresOk && (defautsFaq.length === 0 || planAttempt === 1)) plan = borne;
+      else if (titresOk) planSecours = { plan: borne, tronque: sortieTronquee };
+      else if (planAttempt === 1 && !planSecours) plan = borne;
+    }
+    if (!plan && planSecours) {
+      plan = planSecours.plan;
+      sortieTronquee = planSecours.tronque;
     }
     if (!plan) {
       // Chemin Claude : deux plans tronqués payés — un rejeu BullMQ en repayerait deux de plus.
@@ -508,7 +534,7 @@ ${consigneContenuUtile("corps")}${blocFichesGuide(input)}
       }
       if (wordCount < MIN_WORD_COUNT)
         issues.push(
-          `corps trop court (${wordCount} mots, minimum ${MIN_WORD_COUNT}) — développe CHAQUE section de l'outline en 130-190 mots (méthodologie, étapes, livrables, ROI), sans rien inventer`,
+          `corps trop court (${wordCount} mots, minimum ${MIN_WORD_COUNT}) — développe CHAQUE section de l'outline en 130-190 mots (réponse, critères, étapes, erreurs), sans rien inventer`,
         );
       prevFeedback = `Score ${qualityScore}/100 insuffisant (SEO=${seo.score}, lisibilité=${readability.score}). Améliore : ${issues.join(" ; ")}.`;
     }

@@ -9,9 +9,9 @@ export const MASSY_COPY: VilleCopy = {
   pitchEn:
     "Massy, dans l'Essonne, est l'un des grands carrefours du sud francilien grâce à sa gare Massy TGV et son nœud RER B et C qui en font un hub d'affaires majeur. Le quartier Atlantis et la zone d'activités concentrent sièges sociaux, ESN, cabinets de conseil et commerces. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME tertiaires de ce bassin pour automatiser leurs processus et libérer du temps à forte valeur ajoutée.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Massy (91, Essonne). Nous accompagnons en priorité les TPE puis les PME du hub tertiaire d'Atlantis et du pôle gare Massy TGV : ESN, cabinets de conseil, agences, commerces et services aux entreprises. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Massy (91, Essonne). Nous accompagnons en priorité les TPE puis les PME du hub tertiaire d'Atlantis et du pôle gare Massy TGV : ESN, cabinets de conseil, agences, commerces et services aux entreprises. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Tarifs publics, ROI documenté.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Massy (91, Essonne). Nous accompagnons en priorité les TPE puis les PME du hub tertiaire d'Atlantis et du pôle gare Massy TGV : ESN, cabinets de conseil, agences, commerces et services aux entreprises. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Massy (91, Essonne). Nous accompagnons en priorité les TPE puis les PME du hub tertiaire d'Atlantis et du pôle gare Massy TGV : ESN, cabinets de conseil, agences, commerces et services aux entreprises. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Tarifs publics, ROI documenté.",
   seoHook: "tertiaire & hub gare Massy TGV",
   ecosystemFr:
     "Massy doit son dynamisme à sa position de hub : la gare Massy TGV relie province et province sans passer par Paris, croisant les RER B et C. Le quartier Atlantis et le pôle Vilgénis concentrent sièges, ESN, cabinets de conseil et activités de services aux entreprises, à proximité du plateau de Saclay. Ce tissu dense de TPE et PME tertiaires, riche en tâches administratives répétitives, se prête particulièrement bien à l'automatisation et aux agents IA métier.",
@@ -238,7 +238,7 @@ export const MASSY_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les TPE et PME de Massy en priorité ?",
-      a: "Oui. Les TPE puis les PME sont notre public prioritaire à Massy. Nous adaptons les formats aux structures de services agiles. Les ETI restent un public marginal de notre activité.",
+      a: "Oui. Les TPE puis les PME sont notre public prioritaire à Massy. Nous adaptons les formats aux structures de services agiles.",
     },
     {
       q: "Quels services pour les commerces et services de Massy ?",

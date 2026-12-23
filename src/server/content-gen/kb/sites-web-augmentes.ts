@@ -20,7 +20,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
   // ── Offre Axion-IA web IA ────────────────────────────────────────────────
   {
     id: "web-001",
-    text: "Axion-IA conçoit des sites web augmentés par l'IA : chatbot conversationnel intégré, génération automatique de contenu SEO, recommandations personnalisées et analyse comportementale — livrés clé en main en 4 à 8 semaines.",
+    text: "Axion-IA.com conçoit des sites web augmentés par l'IA : chatbot conversationnel intégré, génération automatique de contenu SEO, recommandations personnalisées et analyse comportementale — livrés clé en main en 4 à 8 semaines.",
     source: "Axion-IA — Service Web & Digital IA 2026",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-05-01",
@@ -29,7 +29,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
   },
   {
     id: "web-002",
-    text: "Axion-IA développe des fonctionnalités IA sur mesure pour sites existants (WordPress, Webflow, Next.js) : chatbot Claude API, moteur de recherche sémantique, générateur de FAQ dynamique — sans refonte complète.",
+    text: "Axion-IA.com développe des fonctionnalités IA sur mesure pour sites existants (WordPress, Webflow, Next.js) : chatbot Claude API, moteur de recherche sémantique, générateur de FAQ dynamique — sans refonte complète.",
     source: "Axion-IA — Service Web & Digital IA 2026",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-05-01",
@@ -38,7 +38,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
   },
   {
     id: "web-003",
-    text: "Les projets web IA Axion-IA sont structurés en 3 phases : audit de l'existant (1 semaine), développement des fonctionnalités IA (2 à 6 semaines), intégration + formation équipe (1 semaine).",
+    text: "Les projets web IA Axion-IA.com sont structurés en 3 phases : audit de l'existant (1 semaine), développement des fonctionnalités IA (2 à 6 semaines), intégration + formation équipe (1 semaine).",
     source: "Axion-IA — Méthodologie Web & Digital IA 2026",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-05-01",
@@ -60,7 +60,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
   // ── ROI et budget ────────────────────────────────────────────────────────
   {
     id: "web-016",
-    text: "Chaque projet web IA Axion-IA démarre par un Diagnostic IA : un échange gratuit et sans engagement, en visio ou par téléphone, pour identifier les cas d'usage IA prioritaires ; le chiffrage précis fait ensuite l'objet d'un devis écrit.",
+    text: "Chaque projet web IA Axion-IA.com démarre par un échange gratuit et sans engagement, en visio ou par téléphone, pour identifier les cas d'usage IA prioritaires ; le chiffrage précis fait ensuite l'objet d'un devis écrit.",
     source: "Axion-IA — Service Web & Digital IA 2026",
     sourceUrl: "https://axion-ia.com/appel",
     verifiedAt: "2026-08-11",
@@ -79,7 +79,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
   },
   {
     id: "web-018",
-    text: "Pour les chatbots que nous déployons, Axion-IA recommande d'afficher une mention indiquant qu'il s'agit d'un assistant IA (art. 50 de l'AI Act) et de garder une trace des consignes données à l'assistant.",
+    text: "Pour les chatbots que nous déployons, Axion-IA.com recommande d'afficher une mention indiquant qu'il s'agit d'un assistant IA (art. 50 de l'AI Act) et de garder une trace des consignes données à l'assistant.",
     source: "Axion-IA — Charte conformité IA 2026",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-11-08",
@@ -105,7 +105,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
     // alimentent le grounding des articles générés ET le chatbot public —
     // l'allégation y devient auto-publiée. Reformulé sur ce qui est réellement
     // vérifiable : la méthode, pas un résultat inventé.
-    text: "Axion-IA développe avec des outils IA-augmentés (Claude Code, Cursor). Le gain de productivité qu'ils apportent est répercuté sur le prix final client plutôt que sur la marge.",
+    text: "Axion-IA.com développe avec des outils IA-augmentés (Claude Code, Cursor). Le gain de productivité qu'ils apportent est répercuté sur le prix final client plutôt que sur la marge.",
     source: "Axion-IA — Méthodologie développement 2026",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-05-01",
@@ -115,7 +115,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
   // ── Intégrations et automatisation ───────────────────────────────────────
   {
     id: "web-025",
-    text: "Axion-IA connecte les chatbots IA aux CRM des clients (HubSpot, Salesforce, Pipedrive) via API REST — chaque lead capturé par le chatbot est automatiquement qualifié et injecté dans le pipeline commercial sans action manuelle.",
+    text: "Axion-IA.com connecte les chatbots IA aux CRM des clients (HubSpot, Salesforce, Pipedrive) via API REST — chaque lead capturé par le chatbot est automatiquement qualifié et injecté dans le pipeline commercial sans action manuelle.",
     source: "Axion-IA — Service Web & Digital IA 2026",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-05-01",
@@ -133,7 +133,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
   },
   {
     id: "web-028",
-    text: "Les chatbots et sites web IA livrés par Axion-IA sont hébergés en propre sur infrastructure européenne (VPS Hetzner + Cloudflare, conformité RGPD) avec supervision et monitoring — sans dépendance à un SaaS tiers américain pour les données clients.",
+    text: "Les chatbots et sites web IA livrés par Axion-IA.com sont hébergés en propre sur infrastructure européenne (VPS Hetzner + Cloudflare, conformité RGPD) avec supervision et monitoring — sans dépendance à un SaaS tiers américain pour les données clients.",
     source: "Axion-IA — Infrastructure Web & Digital IA 2026",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-08-11",
@@ -173,7 +173,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
   },
   {
     id: "web-038",
-    text: "Axion-IA intègre un balisage JSON-LD complet dans tous ses projets web IA : Organization, WebSite, BreadcrumbList, FAQPage, Article, LocalBusiness selon les pages — permettant d'optimiser la présence dans les AI Overviews et les réponses des LLM.",
+    text: "Axion-IA.com intègre un balisage JSON-LD complet dans tous ses projets web IA : Organization, WebSite, BreadcrumbList, FAQPage, Article, LocalBusiness selon les pages — permettant d'optimiser la présence dans les AI Overviews et les réponses des LLM.",
     source: "Axion-IA — Standards techniques SEO/AEO 2026",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-05-22",
@@ -186,7 +186,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
   // ── Core Web Vitals et IA ─────────────────────────────────────────────────
   {
     id: "web-044",
-    text: "L'intégration d'un chatbot IA sur un site web peut augmenter le First Input Delay (FID/INP) si le script est chargé de façon synchrone — Axion-IA charge tous ses chatbots en mode asynchrone différé (lazy loading) pour préserver les Core Web Vitals du site hôte.",
+    text: "L'intégration d'un chatbot IA sur un site web peut augmenter le First Input Delay (FID/INP) si le script est chargé de façon synchrone — Axion-IA.com charge tous ses chatbots en mode asynchrone différé (lazy loading) pour préserver les Core Web Vitals du site hôte.",
     source: "Axion-IA — Standards performance web IA 2026",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-05-22",
@@ -203,7 +203,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
     // qu'aucun rapport projet n'est archivé. On décrit ce qu'on applique — les
     // critères — pas un niveau qu'on n'a pas mesuré. La source citée n'existait
     // pas non plus dans le dépôt.
-    text: "Les sites web augmentés par l'IA développés par Axion-IA sont conçus selon les critères WCAG 2.1 niveau AA : chatbot opérable au clavier, messages d'erreur explicites, historique de conversation exposé aux lecteurs d'écran. Le niveau de conformité réellement atteint est mesuré projet par projet et restitué au client.",
+    text: "Les sites web augmentés par l'IA développés par Axion-IA.com sont conçus selon les critères WCAG 2.1 niveau AA : chatbot opérable au clavier, messages d'erreur explicites, historique de conversation exposé aux lecteurs d'écran. Le niveau de conformité réellement atteint est mesuré projet par projet et restitué au client.",
     source: "Axion-IA — Critères d'accessibilité appliqués aux sites livrés",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-07-26",
@@ -232,7 +232,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
     // alimentent le grounding des articles générés ET le chatbot public —
     // l'allégation y devient auto-publiée. Reformulé sur ce qui est réellement
     // vérifiable : la méthode, pas un résultat inventé.
-    text: "Les sites livrés par Axion-IA sont soumis à un budget de performance contrôlé automatiquement à chaque mise en ligne : LCP ≤ 1,8 s, INP ≤ 100 ms, CLS = 0. Une livraison qui dépasse ces seuils est bloquée avant déploiement.",
+    text: "Les sites livrés par Axion-IA.com sont soumis à un budget de performance contrôlé automatiquement à chaque mise en ligne : LCP ≤ 1,8 s, INP ≤ 100 ms, CLS = 0. Une livraison qui dépasse ces seuils est bloquée avant déploiement.",
     source: "Axion-IA — Bilan performances techniques projets web 2026",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-05-22",
@@ -241,7 +241,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
   },
   {
     id: "web-050",
-    text: "Axion-IA livre ses projets web augmentés avec un audit SEO/AEO initial complet : analyse de la maturité des données structurées, identification des opportunités de Featured Snippets et plan d'action JSON-LD priorisé par impact business estimé.",
+    text: "Axion-IA.com livre ses projets web augmentés avec un audit SEO/AEO initial complet : analyse de la maturité des données structurées, identification des opportunités de Featured Snippets et plan d'action JSON-LD priorisé par impact business estimé.",
     source: "Axion-IA — Offre audit SEO/AEO initial 2026",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-05-22",
@@ -267,7 +267,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
   // ── Analytics et IA ───────────────────────────────────────────────────────
   {
     id: "web-054",
-    text: "L'analyse comportementale IA (heatmaps augmentées, session replay + LLM summarization, prédiction de churn) permet d'identifier les pages à fort taux d'abandon et de prioriser les optimisations UX — Axion-IA intègre Plausible + analyse IA pour ses projets web.",
+    text: "L'analyse comportementale IA (heatmaps augmentées, session replay + LLM summarization, prédiction de churn) permet d'identifier les pages à fort taux d'abandon et de prioriser les optimisations UX — Axion-IA.com intègre Plausible + analyse IA pour ses projets web.",
     source: "Axion-IA — Offre analytics IA sites web 2026",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-05-22",
@@ -277,7 +277,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
   // ── Sécurité et hébergement ────────────────────────────────────────────────
   {
     id: "web-056",
-    text: "Axion-IA déploie tous ses projets web avec une politique de sécurité renforcée : Content Security Policy (CSP) stricte, headers HTTP de sécurité (HSTS, X-Frame-Options, Referrer-Policy), et scan de vulnérabilités OWASP automatisé à chaque déploiement.",
+    text: "Axion-IA.com déploie tous ses projets web avec une politique de sécurité renforcée : Content Security Policy (CSP) stricte, headers HTTP de sécurité (HSTS, X-Frame-Options, Referrer-Policy), et scan de vulnérabilités OWASP automatisé à chaque déploiement.",
     source: "Axion-IA — Politique sécurité applicative 2026",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-05-22",
@@ -291,7 +291,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
     // grounding des articles générés ET le chatbot public — l'allégation y devient
     // auto-publiée. Réécrit en énoncé qualitatif, sans chiffre de résultat ni
     // référence aux avis clients (retirés le 2026-10-09).
-    text: "Cloudflare protège les sites web livrés par Axion-IA contre les attaques DDoS, les bots malveillants et le scraping non autorisé : la couche WAF et le rate limiting sont configurés par défaut pour préserver la disponibilité en cas de pic de trafic.",
+    text: "Cloudflare protège les sites web livrés par Axion-IA.com contre les attaques DDoS, les bots malveillants et le scraping non autorisé : la couche WAF et le rate limiting sont configurés par défaut pour préserver la disponibilité en cas de pic de trafic.",
     source: "Axion-IA — Architecture hébergement et sécurité 2026",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-05-22",
@@ -310,7 +310,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
   },
   {
     id: "web-059",
-    text: "Axion-IA implémente les fichiers `llms.txt` et `ai.txt` sur tous ses projets web — standards émergents permettant aux LLM de comprendre la structure du site et les règles d'utilisation du contenu, similaires à `robots.txt` pour les moteurs de recherche traditionnels.",
+    text: "Axion-IA.com implémente les fichiers `llms.txt` et `ai.txt` sur tous ses projets web — standards émergents permettant aux LLM de comprendre la structure du site et les règles d'utilisation du contenu, similaires à `robots.txt` pour les moteurs de recherche traditionnels.",
     source: "Axion-IA — Standards GEO et fichiers IA 2026",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-05-22",
@@ -319,7 +319,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
   },
   {
     id: "web-060",
-    text: "Perplexity.ai et ChatGPT Search citent en priorité les sites ayant un schéma Article ou NewsArticle complet avec auteur, datePublished, dateModified et organisation — Axion-IA optimise systématiquement ces métadonnées pour maximiser la visibilité dans les réponses IA.",
+    text: "Perplexity.ai et ChatGPT Search citent en priorité les sites ayant un schéma Article ou NewsArticle complet avec auteur, datePublished, dateModified et organisation — Axion-IA.com optimise systématiquement ces métadonnées pour maximiser la visibilité dans les réponses IA.",
     source: "Axion-IA — Stratégie GEO et citations LLM 2026",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-05-22",

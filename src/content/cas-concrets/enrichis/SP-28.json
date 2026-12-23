@@ -1,0 +1,110 @@
+{
+  "id": "SP-28",
+  "requete_principale": "versements de livraison",
+  "titre_question": "Restaurant : suivre les versements de livraison avec l'IA ?",
+  "meta_description": "Suivre les versements de livraison d'un restaurant avec l'IA : ventes, retenues et sommes reçues par canal. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut rapprocher les versements de livraison de votre restaurant avec les ventes et les retenues de chaque plateforme, puis signaler les écarts. Axion-IA.com met en place ce tableau avec les TPE et les PME ; vous vérifiez, puis décidez de réclamer ou non.",
+  "definition": "Les versements de livraison sont les sommes qu'une plateforme reverse au restaurant pour les commandes passées par son service, une fois déduites sa commission et les autres retenues.",
+  "intertitres": {
+    "gain": "Voir ce que chaque canal verse",
+    "demonstration": "Trois canaux, un écart à expliquer",
+    "situation": "Des relevés qui ne se ressemblent pas",
+    "moyen": "Ventes, retenues et virements réunis par période",
+    "conditions": "Quand un écart trompe",
+    "validation": "Qui réclame à la plateforme ?",
+    "questions": "Vos questions sur les plateformes"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA lit les relevés exportés, range ventes, retenues et versements par canal, calcule l'écart et signale les lignes à vérifier.",
+  "demonstration": {
+    "entree": [
+      "Semaine du 1er au 7 mars 2027, montants TTC.",
+      "Plateforme A : ventes 1 200 €, retenues 300 €, versé 900 €.",
+      "Plateforme B : ventes 800 €, retenues 200 €, versé 565 €.",
+      "À emporter, réglé par carte : ventes 1 500 €, frais 15 €, reçu 1 485 €."
+    ],
+    "traitement": [
+      "Attendu = ventes moins retenues ou frais.",
+      "Écart = somme reçue moins somme attendue.",
+      "Tout écart différent de zéro est signalé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : versements d'un restaurant sur une semaine",
+      "colonnes": ["Canal", "Ventes TTC", "Retenues TTC", "Reçu TTC", "Écart"],
+      "lignes": [
+        ["Plateforme A", "1 200 €", "300 €", "900 €", "0 €"],
+        ["Plateforme B", "800 €", "200 €", "565 €", "−35 €"],
+        ["À emporter", "1 500 €", "15 €", "1 485 €", "0 €"]
+      ]
+    },
+    "lecture": "La plateforme B a versé 565 € pour 600 € attendus. Les 35 € manquants peuvent venir d'une annulation ou d'un geste commercial : ouvrez le détail des commandes avant de réclamer à la plateforme."
+  },
+  "prerequis": [
+    "Les relevés de chaque plateforme, exportés sur la même période.",
+    "Les encaissements par carte et les virements reçus en banque.",
+    "Vos ventes à emporter enregistrées séparément de la salle."
+  ],
+  "limites": [
+    "Un versement à cheval sur deux semaines crée un écart apparent tant que les périodes diffèrent.",
+    "Le tableau montre les retenues de chaque canal, pas le coût des plats, des emballages ni du personnel.",
+    "Une vente à emporter réglée en espèces n'apparaît pas dans les encaissements par carte : notez-la à part."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les relevés des plateformes sont-ils tous exploitables ?",
+      "reponse": "Les relevés des plateformes sont exploitables quand ils donnent les commandes, les retenues et les versements sur une période claire. Chaque service présente ces informations à sa façon, ce qui se vérifie un par un au départ. Un relevé en image ou incomplet demande une saisie manuelle et une relecture."
+    },
+    {
+      "question": "D'où peut venir un écart sur un versement ?",
+      "reponse": "Un écart sur un versement peut venir d'une commande annulée, d'un remboursement au client, d'un geste commercial, d'un décalage de dates ou d'une erreur. Le tableau ne tranche pas seul. Ouvrez le détail des commandes de la période, puis écrivez à la plateforme avec les numéros concernés."
+    },
+    {
+      "question": "Peut-on savoir si la livraison rapporte assez ?",
+      "reponse": "La rentabilité de la livraison ne se lit pas dans les versements seuls, car il manque le coût des plats, des emballages et du temps passé. Ajoutez ces coûts par type de commande, même estimés. Vous comparez alors les canaux et choisissez ceux à mettre en avant."
+    },
+    {
+      "question": "À quel rythme faut-il rapprocher les versements ?",
+      "reponse": "Le rapprochement des versements gagne à suivre le rythme des relevés, souvent à la semaine ou à la quinzaine selon vos plateformes. Une commande récente est plus facile à retrouver qu'une commande ancienne. Choisissez un jour fixe pour relire les écarts, avec la personne qui tient la comptabilité."
+    },
+    {
+      "question": "Que faire quand une plateforme change son relevé ?",
+      "reponse": "Un relevé de plateforme qui change de présentation peut être mal lu : colonnes déplacées, libellés renommés, retenues regroupées. Comparez alors les totaux du tableau à ceux du relevé d'origine. Si les montants ne concordent pas, la lecture doit être réglée à nouveau avant de se fier aux écarts."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Écarts fictifs sur trois canaux de vente ; les 35 € manquants de la plateforme B en couleur.",
+    "legende": "Données fictives : une plateforme a versé moins que prévu.",
+    "lignes": [
+      ["Plateforme A", "0 €"],
+      ["Plateforme B", "−35 €"],
+      ["À emporter", "0 €"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos ventes en livraison et à emporter comparées aux sommes reçues",
+    "resume_court": "Ventes, retenues et versements de chaque canal sont réunis, et les différences à vérifier sont signalées ligne par ligne.",
+    "ce_que_ca_change": "Vous voyez, canal par canal, ce qui a été vendu, retenu puis reçu. Une différence devient une ligne précise à vérifier, au lieu d'un doute qui traîne en fin de mois.",
+    "ligne_des_comptes": "Chiffre d'affaires et commissions",
+    "situation_depart": "Vos commandes arrivent par la salle, le comptoir et deux plateformes de livraison. Chacune envoie son relevé à un rythme différent. Sur le compte bancaire, les virements tombent sans détail, et personne ne les compare aux commandes de la semaine.",
+    "moyen": "Les relevés de chaque plateforme, les encaissements par carte et les virements reçus sont rassemblés par période. Les ventes, les retenues et les sommes reçues sont alignées par canal, puis les différences sont mises en évidence.",
+    "etapes": [
+      "Vous fournissez les relevés des plateformes",
+      "Le tableau par canal est réglé avec vous",
+      "Vous vérifiez les écarts signalés",
+      "Vous réclamez et choisissez vos canaux"
+    ],
+    "validation_humaine": "Vous vérifiez les écarts, décidez de réclamer ou non, et choisissez les canaux à développer.",
+    "formation_associee": "Votre équipe apprend à rapprocher un relevé de plateforme."
+  },
+  "a_verifier_droit": null
+}

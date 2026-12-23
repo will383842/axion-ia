@@ -1,0 +1,108 @@
+{
+  "id": "MC-41",
+  "requete_principale": "chiffrer un devis d'impression",
+  "titre_question": "Chiffrer un devis d'impression à l'atelier avec l'IA ?",
+  "meta_description": "Chiffrer un devis d'impression avec l'IA : matière, impression, pose et livraison comptées selon vos règles. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à chiffrer un devis d'impression en appliquant à chaque demande les mêmes coûts de matière, de machine, de pose et de livraison. Axion-IA.com met en place ce chiffrage avec les TPE et les PME ; le chiffreur vérifie et envoie le devis.",
+  "definition": "Chiffrer un devis d'impression, c'est additionner les coûts de matière, de passage en machine, de pose et de livraison d'un travail, puis fixer son prix de vente.",
+  "intertitres": {
+    "gain": "Le même travail, la même méthode de calcul",
+    "demonstration": "Deux bâches, quatre postes et un prix",
+    "situation": "Un seul chiffreur, deux prix différents",
+    "moyen": "De la demande aux postes chiffrés",
+    "conditions": "Les travaux qui sortent de la grille",
+    "validation": "Qui décide d'une remise ?",
+    "questions": "Vos questions sur le chiffrage d'impression"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA lit la demande, applique la grille de coûts de l'atelier, calcule le prix proposé et signale les informations absentes.",
+  "demonstration": {
+    "entree": [
+      "Demande : 2 bâches de 3 m sur 1 m, posées en façade et livrées.",
+      "Grille HT : matière 14 € le m², impression 9 € le m².",
+      "Forfaits HT : pose 90 €, livraison 30 € ; coefficient de vente 1,5.",
+      "Hauteur de pose non précisée."
+    ],
+    "traitement": ["Surface = 2 bâches × 3 m² = 6 m².", "Prix proposé = coût total × 1,5."],
+    "sortie": {
+      "titre": "Exemple fictif : chiffrage de deux bâches posées en façade",
+      "colonnes": ["Poste", "Calcul", "Montant HT"],
+      "lignes": [
+        ["Matière", "6 m² × 14 €", "84 €"],
+        ["Impression", "6 m² × 9 €", "54 €"],
+        ["Pose", "Forfait", "90 €"],
+        ["Livraison", "Forfait", "30 €"],
+        ["Prix proposé", "258 € × 1,5", "387 €"]
+      ]
+    },
+    "lecture": "Le coût atteint 258 € hors taxes et le devis propose 387 €. La hauteur inconnue est signalée : le chiffreur confirme le forfait de pose avant envoi."
+  },
+  "prerequis": [
+    "Une grille de coûts écrite pour vos papiers, matières et machines.",
+    "Des règles de calcul et un coefficient fixés par le chiffreur.",
+    "Des demandes précisant format, quantité, support et lieu de pose."
+  ],
+  "limites": [
+    "Une grille qui n'a pas suivi la hausse des tarifs de vos fournisseurs donne un prix trop bas.",
+    "Une pose compliquée, avec nacelle ou accès difficile, ne tient pas dans un forfait courant.",
+    "Le calcul applique vos règles, sans savoir ce que le client est prêt à payer."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que se passe-t-il quand le prix du papier change ?",
+      "reponse": "Quand le prix du papier change, vous modifiez la ligne correspondante de la grille, à un seul endroit. Les devis préparés ensuite reprennent le nouveau coût. Les devis déjà envoyés ne sont pas modifiés : relisez ceux qui attendent encore une réponse du client."
+    },
+    {
+      "question": "Un travail hors des cas courants peut-il être chiffré ?",
+      "reponse": "Oui, mais par le chiffreur : un travail hors des cas courants lui est signalé, sans prix automatique. Il complète les postes connus, calcule lui-même le reste et demande au besoin une précision au client. Sa méthode peut ensuite enrichir la grille pour les demandes semblables."
+    },
+    {
+      "question": "Les anciens devis restent-ils consultables ?",
+      "reponse": "Oui, les anciens devis restent consultables quand ils sont gardés avec la grille utilisée et le détail de chaque poste. Vous retrouvez ainsi pourquoi un prix avait été proposé. Pour une demande semblable, reprenez la structure, puis vérifiez les coûts actuels avant de donner un montant au client."
+    },
+    {
+      "question": "Comment traiter une demande sans format ni quantité ?",
+      "reponse": "Une demande sans format ni quantité ne peut pas être chiffrée sérieusement. Les informations absentes sont listées, avec les questions à poser au client. Vous pouvez aussi proposer deux variantes, clairement présentées comme des hypothèses, que le client confirmera avant toute fabrication."
+    },
+    {
+      "question": "Deux collaborateurs obtiendront-ils le même montant ?",
+      "reponse": "Deux collaborateurs obtiennent le même calcul s'ils saisissent les mêmes informations et utilisent la même grille. Un écart peut venir d'un format mal lu, d'une option oubliée ou d'une remise. Le détail par poste permet de retrouver la différence sans reprendre tout le devis."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du chiffrage fictif : matière, pose et prix proposé, ce dernier mis en couleur.",
+    "legende": "Données fictives : le prix proposé découle de la grille.",
+    "lignes": [
+      ["Matière", "84 € HT"],
+      ["Pose", "90 € HT"],
+      ["Prix proposé", "387 € HT"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque devis d'impression chiffré avec les mêmes règles",
+    "resume_court": "Matière, impression, pose et livraison sont comptées selon vos règles, et les cas inhabituels sont signalés au chiffreur.",
+    "ce_que_ca_change": "Le détail par poste rend les prix comparables d'un devis à l'autre. Le savoir du chiffreur est écrit et reste consultable par l'équipe, même quand il s'absente.",
+    "ligne_des_comptes": "Marge par travail",
+    "situation_depart": "Flyers, enseigne, bâche ou catalogue : chaque demande arrive avec ses formats et ses papiers. Un seul collaborateur les chiffre de mémoire. Pour la même demande, deux devis ne tombent pas toujours sur le même prix, et personne ne sait pourquoi.",
+    "moyen": "La grille de coûts de l'atelier est appliquée à chaque demande. Chaque poste est calculé, puis votre coefficient de vente donne le prix. Les points inhabituels ou manquants sont signalés au chiffreur, qui les examine avant l'envoi au client.",
+    "etapes": [
+      "Le chiffreur explique ses règles de calcul",
+      "La grille est réglée avec vous",
+      "L'équipe saisit chaque demande",
+      "Le chiffreur vérifie puis envoie"
+    ],
+    "validation_humaine": "Le chiffreur vérifie le devis, tranche les cas inhabituels et les remises, puis l'envoie.",
+    "formation_associee": "Votre équipe apprend à chiffrer un travail avec ses coûts."
+  },
+  "a_verifier_droit": null
+}

@@ -4,11 +4,17 @@
 // cette page. Les slugs dynamiques (villes `bassens-73`, articles…) ne sont jamais touchés :
 // seules les routes statiques servent de cible. Offres, prix, apporteurs, pages légales : exclus.
 import { routing } from "../../i18n/routing";
+import { casConcretsAllumes } from "../cas-concrets/cle";
 import { resolveLegacyRedirect } from "../legacy-redirects";
 import { estIntouchable } from "./etendre";
 
 // Pages déjà redirigées par `next.config` : les viser ferait un 2e saut.
-const DEJA_REDIRIGEES = new Set(["/cas-concrets", "/observatoire-ia/participer", "/interventions"]);
+// `/cas-concrets` ne l'est que si la clé de refonte est éteinte : allumée, c'est le hub 2027.
+const DEJA_REDIRIGEES = new Set([
+  ...(casConcretsAllumes() ? [] : ["/cas-concrets"]),
+  "/observatoire-ia/participer",
+  "/interventions",
+]);
 
 let statiques: Set<string> | undefined;
 

@@ -1,8 +1,8 @@
 /**
- * Données structurées des pages FAQ et AI Act v2027. Règle de Williams (16/12) : un `FAQPage` seulement là où la
+ * Données structurées des pages FAQ et « Former vos équipes » v2027. Règle de Williams (16/12) : un `FAQPage` seulement là où la
  * réponse est VISIBLE, avec le même texte. Hub : `CollectionPage` + `ItemList` (aucun `FAQPage`). Thématique :
  * `CollectionPage` + `FAQPage` de toutes les questions. Fiche : `WebPage` + `FAQPage` d'une question (plus de `QAPage`).
- * AI Act : `WebPage` (sujet = le règlement) + `FAQPage` de six questions. Le `BreadcrumbList` est émis par `FilAriane`.
+ * Former vos équipes : `WebPage` + `FAQPage` de six questions. Le `BreadcrumbList` est émis par `FilAriane`.
  */
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { SITE_URL, buildCollectionPageJsonLd, buildFaqJsonLd, buildWebPageJsonLd } from "@/lib/seo";
@@ -98,7 +98,6 @@ export function jsonLdAiAct() {
       extra: { author: { "@id": `${SITE_URL}/#organization` } },
       breadcrumb: { "@id": `${url(chemin)}#breadcrumb` },
       speakable: { selectors: SELECTEURS },
-      about: { "@type": "Legislation", name: AI_ACT.sourceNom, url: AI_ACT.sourceUrl },
     }),
     buildFaqJsonLd({
       items: AI_ACT.faq.map((f) => ({ question: f.q, answer: f.r })),

@@ -427,25 +427,21 @@ function computeQualityScore(output: VilleHubCopyOutput): {
 // ===========================================================================
 
 /**
- * Personas audience Axion-IA : TPE, PME, ETI, grand groupe, administration (visibles dans la section "Toutes les tailles, une seule exigence")
+ * Personas audience Axion-IA : TPE, PME, associations, collectivités et administrations (visibles dans la section "Toutes les tailles, une seule exigence")
  * — le LLM doit écrire COMME SI il parlait directement à un de ces décideurs.
  * People-first content (HCU 2024 Google) : pas écrire POUR le SEO, écrire POUR le prospect.
  */
 const AUDIENCE_PERSONAS = `## Personas cibles — écris COMME SI tu leur parles directement
 
-1. **TPE / Artisan** (1-10 salariés) — Dirigeant débordé, pragmatique. Pain point : pas de temps, pas de budget pour expérimenter. Veut : premier outil IA rentable sous 4 semaines, ROI immédiat sur tâches admin/relance/devis.
+1. **TPE / Artisan** — Dirigeant débordé, pragmatique. Pain point : pas de temps, pas de budget pour expérimenter. Veut : premier outil IA rentable sous 4 semaines, ROI immédiat sur tâches admin/relance/devis.
 
-2. **PME** (10-250 salariés) — DG ou Dir.Opérations. Pain point : processus métier manuels coûteux, équipes saturées, pas de DSI. Veut : audit clair, 3 chantiers prioritaires chiffrés, implémentation clés en main, ROI mesurable trimestre.
+2. **PME** — DG ou Dir.Opérations. Pain point : processus métier manuels coûteux, équipes saturées, pas de DSI. Veut : audit clair, 3 chantiers prioritaires chiffrés, implémentation clés en main, ROI mesurable trimestre.
 
-3. **ETI** (250-5 000 salariés) — Direction générale, direction des opérations ou direction du numérique. Pain point : usages d'IA dispersés entre les services, pas de cadre commun, des équipes à former à grande échelle. Veut : une cartographie des usages, des priorités claires, des équipes formées par métier.
-
-4. **Grand groupe** — Direction d'une filiale, d'une business unit ou d'une fonction support. Pain point : décider vite dans un cadre de gouvernance exigeant, sans repartir de zéro à chaque service. Veut : des cas d'usage priorisés, un accompagnement des équipes, une mise en place qui s'insère dans l'existant.
-
-5. **Administration, collectivité ou service de l'État** — Direction générale des services, direction d'un service ou d'un établissement public. Pain point : des tâches administratives répétitives, des agents à former, des règles propres au secteur public. Veut : des usages utiles aux agents et aux usagers, une montée en compétence progressive. Aucune promesse sur les marchés publics.
+3. **Association, fédération, collectivité ou administration** — Direction générale des services, direction d'un service ou d'un établissement public. Pain point : des tâches administratives répétitives, des agents à former, des règles propres au secteur public. Veut : des usages utiles aux agents et aux usagers, une montée en compétence progressive. Aucune promesse sur les marchés publics.
 
 Ton : sobre, factuel, jamais condescendant. Le prospect est un pro qui sent immédiatement le marketing-speak — évite-le.`;
 
-export const VILLE_HUB_SYSTEM_PROMPT = `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte) — cabinet IA opérationnel français (société française).
+export const VILLE_HUB_SYSTEM_PROMPT = `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte). Axion-IA.com est une société française.
 
 Mission : générer la copy d'une PAGE HUB VILLE (≠ article, ≠ landing service).
 La page hub est la racine d'une ville sur axion-ia.fr — elle introduit transversalement nos interventions dans la ville.
@@ -485,7 +481,7 @@ Doctrine v2.5 stricte :
 - Axion-IA-centric ≥ 95 % (méthodologie + exemples chiffrés présentés comme des simulations + 5 services)
 - ≤ 5 % données INSEE (mention contextuelle, pas exhaustive)
 - Anti-doorway HCU 2024 : angle UNIQUE par ville (utiliser ≥ 2 noms propres du KB dans chaque champ texte long)
-- Positionnement : "cabinet IA opérationnel" ("agence" / "organisme de formation" autorisés — décision 2026-07-12)
+- Positionnement : société française qui intervient sur site, sans slogan ("agence" / "organisme de formation" autorisés — décision 2026-07-12)
 - Naming canonique : "intervention" (le mot "formation" est OK en descriptif)
 - Tarifs — aucun montant (seule exception : la Journée IA, via le jeton ${JETON_PRIX_JOURNEE_IA}). Pour toute autre offre, écris « ${FORMULE_SUR_DEVIS} ». INTERDIT : "contactez-nous pour un devis", "selon la complexité", "selon vos besoins".
 - FR uniquement

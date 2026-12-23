@@ -33,7 +33,7 @@ export const VSL_PATH = VSL_PAGE_PATH;
 export const VSL_META = {
   title: "Apporteur d'affaires IA : présentez, nous faisons le reste",
   description:
-    "Vous connaissez des dirigeants de PME ? Présentez-les à Axion-IA. Nous nous occupons de la vente, de la facturation et de la formation.",
+    "Vous connaissez des dirigeants de PME ? Présentez-les à Axion-IA.com. Nous nous occupons de la vente, de la facturation et de la formation.",
 } as const;
 
 export const VSL_HERO = {
@@ -41,7 +41,7 @@ export const VSL_HERO = {
   h1: "Vous connaissez des dirigeants de PME ?",
   h1Em: "Présentez-les. Nous nous occupons du reste.",
   sousTitre:
-    "Axion-IA forme les équipes des entreprises à l'IA. Vous recommandez, nous nous occupons de la vente, de la facturation et de la formation.",
+    "Axion-IA.com forme les équipes des entreprises à l'IA. Vous recommandez, nous nous occupons de la vente, de la facturation et de la formation.",
   // 2026-10-10 (décision de Will) : la cible apporte DÉJÀ des affaires, elle ne
   // « candidate » pas. Jamais « candidature », « inscription » dans le tunnel vidéo.
   cta: "Devenir apporteur",
@@ -143,7 +143,7 @@ export const VSL_PAS_POUR_QUI =
 export const VSL_ETAPES: readonly { readonly titre: string; readonly texte: string }[] = [
   {
     titre: "Vous présentez",
-    texte: "Vous mettez en relation Axion-IA et un dirigeant que vous connaissez.",
+    texte: "Vous mettez en relation Axion-IA.com et un dirigeant que vous connaissez.",
   },
   {
     titre: "Nous nous occupons du reste",

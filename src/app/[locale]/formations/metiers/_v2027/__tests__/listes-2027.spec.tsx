@@ -73,7 +73,14 @@ describe.each(CAS)("liste par $nom v2027", (c) => {
     expect(c.html).toContain('data-refonte="2027"');
     expect(c.html).toContain("/refonte/pages/formations.css");
     expect(c.html).toContain("/refonte/pages/formations-listes.css");
-    expect(c.html).toContain("/refonte/pages/formations/carte-formations.svg");
+    // « Par secteur » a son propre visuel (mosaïque des secteurs, passe du 22/12/2026) et sa feuille.
+    if (c.cle === "formations-secteurs") {
+      expect(c.html).toContain('class="fs-mosaique"');
+      expect(c.html).toContain("/refonte/pages/formations-secteurs.css");
+      expect(c.html).not.toContain("/refonte/pages/formations/carte-formations.svg");
+    } else {
+      expect(c.html).toContain("/refonte/pages/formations/carte-formations.svg");
+    }
     expect(c.html).toContain("/refonte/pages/formations/nuit-d.svg");
     expect(c.html).toContain("data-en-bref");
   });

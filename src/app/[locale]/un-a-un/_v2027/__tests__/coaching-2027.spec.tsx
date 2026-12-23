@@ -227,8 +227,11 @@ describe("feuille de style", () => {
 describe("métadonnées et interrupteur", () => {
   it("titre rendu (avec la marque du gabarit) = fiche, description 120 à 160, mot-clé en tête", () => {
     expect(`${contenu.TITRE_META}${contenu.MARQUE_TITRE}`).toBe(
-      "Coaching IA : dirigeant ou collaborateur · Axion-IA.com",
+      "Coaching IA individuel : dirigeants, cadres · Axion-IA.com",
     );
+    // Refonte GEO lot 3 : « individuel », mot-clé de l'ancienne page, dans le title (60 au plus) et sous le H1.
+    expect(`${contenu.TITRE_META}${contenu.MARQUE_TITRE}`.length).toBeLessThanOrEqual(60);
+    expect(contenu.EN_BREF.startsWith("Le Coaching IA individuel d’Axion-IA.com")).toBe(true);
     expect(contenu.TITRE_META.startsWith("Coaching IA")).toBe(true);
     expect(contenu.DESCRIPTION_META.length).toBeGreaterThanOrEqual(120);
     expect(contenu.DESCRIPTION_META.length).toBeLessThanOrEqual(160);
