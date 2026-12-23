@@ -773,6 +773,23 @@ export async function runSeoPilotageJob(
           `[seo-pilotage-worker] controle-images/plans en échec : ${e instanceof Error ? e.name : "erreur"}`,
         );
       }
+      // P-images-4 : poids / dimensions / LCP / lazy / srcset. Même interrupteur ; une panne ici ne fait
+      // pas échouer le reste.
+      try {
+        const { tacheControlePoids } = await import("@/server/seo-pilotage/images/poids");
+        const w = await tacheControlePoids({ prisma });
+        if (w.issue === "saute") {
+          console.log(`[seo-pilotage-worker] controle-images/poids sauté : ${w.motif}`);
+        } else {
+          (w.defauts > 0 ? console.warn : console.log)(
+            `[seo-pilotage-worker] controle-images/poids (${mode}) : ${w.pages} page(s), ${w.defauts} défaut(s)`,
+          );
+        }
+      } catch (e) {
+        console.error(
+          `[seo-pilotage-worker] controle-images/poids en échec : ${e instanceof Error ? e.name : "erreur"}`,
+        );
+      }
       // Des nombres seulement : jamais une URL, un chemin ni un texte alternatif.
       (b.alertes > 0 ? console.warn : console.log)(
         `[seo-pilotage-worker] controle-images (${mode}) : ${b.pages} page(s), ${b.images} image(s), ${b.echecs} illisible(s), ${b.alertes} type(s) en alerte`,
