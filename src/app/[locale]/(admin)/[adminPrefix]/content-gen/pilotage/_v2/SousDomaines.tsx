@@ -9,6 +9,7 @@ const PROTECTIONS: Readonly<Record<Protection, string>> = {
   redirige: "Redirigé",
   expose: "Exposé : à protéger",
   sans_adresse: "Sans adresse DNS",
+  adresse_privee: "Adresse privée ou locale : non interrogé",
   indisponible: "Indisponible",
 };
 
@@ -26,6 +27,11 @@ export function SousDomaines({ releve }: { readonly releve: ReleveSousDomaines |
             Dernier relevé réussi : {releve.releveLe ?? "jamais"}.
             {releve.etat === "indisponible" ? " Aujourd'hui les sources sont indisponibles." : ""}
           </p>
+          {releve.total !== undefined && releve.total > releve.noms.length ? (
+            <p className="text-sm">
+              {releve.total} noms vus : liste coupée à {releve.noms.length}.
+            </p>
+          ) : null}
           <AdminTable
             columns={[
               { key: "n", header: "Sous-domaine", cell: (l) => l.nom },
