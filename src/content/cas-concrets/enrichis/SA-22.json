@@ -47,7 +47,7 @@
   "limites": [
     "Un changement de service convenu oralement et non saisi fausse la liste proposée.",
     "Une disponibilité déclarée ne dit pas si la personne acceptera de venir ce jour-là.",
-    "L'outil ne connaît que les règles écrites : le cadre de santé vérifie les cas particuliers."
+    "L'outil ne vérifie ni les repos ni les heures déjà faites : le cadre les contrôle avant tout message."
   ],
   "questions_longues": [
     {

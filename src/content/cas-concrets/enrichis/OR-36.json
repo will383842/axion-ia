@@ -64,7 +64,7 @@
     },
     {
       "question": "Comment savoir si l'agence a repris la demande ?",
-      "reponse": "La reprise d'une demande se voit quand l'agence note sa réponse sur la ligne : contact pris, rendez-vous fixé ou message laissé. Une ligne sans note reste visible dans la liste. Le responsable du réseau choisit alors s'il relance l'agence ou change d'agence."
+      "reponse": "La reprise d'une demande se voit quand l'agence note sa réponse sur la ligne : contact pris, rendez-vous fixé ou message laissé. Une ligne sans note reste visible dans la liste. Le responsable du réseau choisit alors s'il relance l'agence ou change d'agence. Avant tout envoi, dites à la personne quelle agence va la rappeler."
     },
     {
       "question": "Cette orientation convient-elle à un réseau de trois agences ?",

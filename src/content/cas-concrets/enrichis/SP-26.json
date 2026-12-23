@@ -46,7 +46,8 @@
   ],
   "limites": [
     "Une demande prise au téléphone et jamais notée reste en dehors du suivi et des rappels.",
-    "Un nombre de convives changé de vive voix doit être reporté, sinon la fiche cuisine reste fausse."
+    "Un nombre de convives changé de vive voix doit être reporté, sinon la fiche cuisine reste fausse.",
+    "La fiche cuisine ne contient pas les allergies : demandez-les à l'organisateur et transmettez-les avant chaque repas."
   ],
   "questions_longues": [
     {

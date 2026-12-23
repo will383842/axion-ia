@@ -66,7 +66,7 @@
     },
     {
       "question": "La veille bloque-t-elle les nouvelles commandes ?",
-      "reponse": "Non, la veille ne bloque aucune commande. Vous décidez seul de la suite : maintenir les conditions, demander un acompte ou attendre le règlement en cours. La liste rappelle les faits au moment de décider, avec la date du dernier appel."
+      "reponse": "Non, la veille ne bloque aucune commande. Vous décidez seul de la suite : maintenir les conditions, demander un acompte ou attendre le règlement en cours. La liste rappelle les faits au moment de décider, avec la date du dernier appel. Si une annonce officielle concerne ce client, parlez-en à votre conseil habituel avant tout changement."
     }
   ],
   "chiffre_public": null,

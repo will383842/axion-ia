@@ -47,7 +47,7 @@
   "limites": [
     "Une vente en cours pendant le comptage peut créer un écart qui n'existe pas.",
     "Un article rangé à deux endroits paraît manquant si un seul emplacement est compté.",
-    "La liste courte ne dit rien des articles qui n'ont pas été comptés."
+    "La liste courte ne remplace pas l'inventaire annuel et ne dit rien des articles non comptés."
   ],
   "questions_longues": [
     {

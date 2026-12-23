@@ -58,7 +58,7 @@
     },
     {
       "question": "Que faire si un cycle n'a pas de résultat saisi ?",
-      "reponse": "Un cycle sans résultat saisi apparaît dans la liste du jour, avec la mention à compléter. L'assistante demande l'information à la personne qui a lancé le cycle, puis la saisit. Si rien n'est retrouvé, elle en parle au praticien et laisse la ligne ouverte, sans la remplir au hasard."
+      "reponse": "Un cycle sans résultat saisi apparaît dans la liste du jour, avec la mention à compléter. L'assistante demande l'information à la personne qui a lancé le cycle, puis la saisit. Si rien n'est retrouvé, elle en parle au praticien et laisse la ligne ouverte, sans la remplir au hasard. Les instruments concernés restent de côté jusqu'à sa décision."
     },
     {
       "question": "Que se passe-t-il quand un implant approche de sa date ?",

@@ -61,7 +61,7 @@ export const DROIT_VERIFIE: ReadonlyArray<{ id: string; date: string; verificati
   {
     id: "AA-26",
     date: "2026-12-22",
-    verification: "Récupération de TVA, sort de l'original papier et suivi des salariés retirés.",
+    verification: "TVA et suivi des salariés retirés ; la page dit de garder les tickets papier.",
   },
   {
     id: "AA-36",
@@ -673,7 +673,8 @@ export const DROIT_VERIFIE: ReadonlyArray<{ id: string; date: string; verificati
   {
     id: "OR-36",
     date: "2026-12-22",
-    verification: "Rien à retirer : aucune décision ne porte sur une personne.",
+    verification:
+      "Aucune décision sur une personne ; la page dit d'annoncer l'agence qui va rappeler.",
   },
   {
     id: "PI-04",
@@ -744,7 +745,7 @@ export const DROIT_VERIFIE: ReadonlyArray<{ id: string; date: string; verificati
   {
     id: "SP-23",
     date: "2026-12-22",
-    verification: "Relevé des prix concurrents, entente et vente à perte retirés.",
+    verification: "Relevé automatique des prix concurrents, entente et vente à perte retirés.",
   },
   {
     id: "SP-26",
