@@ -157,6 +157,7 @@ export async function tacheJsonldValidateur(deps: DepsJsonLd): Promise<IssueJson
         ...(t.attendus ? { attendus: t.attendus } : {}),
         ...(t.forum ? { forum: true } : {}),
         absencesVoulues: absencesDe(t.gabarit),
+        ...(deps.maintenant ? { maintenant: deps.maintenant() } : {}),
       });
       lignes.push({
         gabarit: t.gabarit,
