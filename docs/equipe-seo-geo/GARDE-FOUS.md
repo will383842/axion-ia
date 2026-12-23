@@ -15,6 +15,7 @@
 
 - **Avant toute dépense**, vérifier chaque clé Anthropic disponible, dans l'ordre : **compte A**, puis **compte B**, puis un **3e compte s'il existe**.
 - **Clé vide** ou **erreur 400 « credit balance »** ⇒ **bascule sur la clé suivante** + **alerte Telegram**.
+- **Plafond de dépense** atteint, au contrôle ou en cours de passage ⇒ **arrêt** + alerte Telegram, **jamais de bascule** : le compte suivant peut être payé.
 - **Toutes les clés vides** ⇒ **aucune dépense**, alerte Telegram **« toutes les clés API sont vides »**, verrou mis à **`echoue`** pour que la **routine forfait Max reprenne**.
 - **JAMAIS d'échec silencieux** : un passage qui n'a pas tourné finit en rouge, avec une alerte, et le dit dans le rapport.
 - Une clé n'apparaît jamais dans un journal, un message ou un fichier.

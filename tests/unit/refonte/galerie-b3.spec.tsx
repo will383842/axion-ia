@@ -9,6 +9,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
 import { REFONTE } from "@/lib/refonte/pages";
 import { sansCommentaires, trouverInterdits } from "./outils/garde-valeurs";
 import { lienResolu } from "./outils/liens";
@@ -100,12 +101,12 @@ describe("garde des valeurs interdites et liens", () => {
 describe("rendu serveur : hub", () => {
   it("hub nu : un h1, En bref, FAQ visible = FAQPage, licence, offres, un seul appel", async () => {
     const { CorpsGalerie2027 } = await import(`@/app/[locale]/galerie/_v2027/Corps`);
-    const { BREF_GALERIE_2027, FAQ_GALERIE_2027 } = await import(
+    const { BREF_GALERIE_2027, FAQ_GALERIE_2027, H1_GALERIE_2027 } = await import(
       `@/app/[locale]/galerie/_v2027/contenu-2027`
     );
     const html = renderToStaticMarkup(
       <CorpsGalerie2027
-        h1={{ avant: "Banque d’images sur l’IA : ", accent: "libres de droits" }}
+        h1={H1_GALERIE_2027}
         bref={BREF_GALERIE_2027}
         nbImages={3}
         fil={[
@@ -130,7 +131,7 @@ describe("rendu serveur : hub", () => {
         maj={new Date("2026-12-10T09:00:00Z")}
       />,
     );
-    expect(h1(html)).toEqual(["Banque d’images sur l’IA : libres de droits"]);
+    expect(h1(html)).toEqual(["Banque d’images sur l’IA, CC BY 4.0 sauf images réservées"]);
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain("galerie-guides-stack.css");
     expect(html).toContain("data-en-bref");
@@ -173,6 +174,31 @@ describe("rendu serveur : hub", () => {
     expect(html).toContain('rel="next" href="/fr/galerie?module=audits&amp;page=3"');
     expect(html).not.toContain('"@type":"FAQPage"');
     expect(html).toContain('aria-current="page"');
+  });
+  it("rubrique des logos : jamais « CC BY », ni pastille, ni gestes de la licence libre", async () => {
+    const { CorpsGalerie2027 } = await import(`@/app/[locale]/galerie/_v2027/Corps`);
+    const html = renderToStaticMarkup(
+      <CorpsGalerie2027
+        h1="Le logo Axion-IA.com, prêt à télécharger"
+        bref="Des logos."
+        nbImages={1}
+        mention={MENTION_LOGO_DROITS_RESERVES}
+        fil={[
+          { nom: "Accueil", href: "/" },
+          { nom: "Banque d’images", href: "/galerie" },
+          { nom: "Logo", href: "/galerie?module=logo" },
+        ]}
+        rubriques={[{ nom: "Logo", href: "/fr/galerie?module=logo", courant: true }]}
+        images={[IMAGE(1, "logo")]}
+        faq={null}
+        offres={[]}
+        graphe={GRAPHE}
+      />,
+    );
+    expect(html).toContain(MENTION_LOGO_DROITS_RESERVES);
+    expect(html).toContain("Tous droits réservés · presse et citation");
+    expect(html).not.toMatch(/CC[ -]BY|libres? de droits|creativecommons/i);
+    expect(html).not.toContain("Licence : ce que vous");
   });
 });
 
@@ -255,8 +281,8 @@ describe("rendu serveur : fiche", () => {
         hauteur={100}
         logo
         reservee={false}
-        credit="Logo Axion IA : tous droits réservés."
-        attribution="Logo Axion IA : tous droits réservés."
+        credit="Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé."
+        attribution="Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé."
         licence="Tous droits réservés"
         telechargerJpeg="/j"
         telechargerWebp="/w"

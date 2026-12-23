@@ -3,6 +3,8 @@ import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
 import {
   CODES_GARDE,
   avertissementsMots,
+  codesDeTextes,
+  contientEmailOuTelephone,
   gardesLegales,
   type CodeGarde,
   type EtatGardes,
@@ -41,6 +43,7 @@ const DECLENCHEURS: Record<CodeGarde, Partial<EtatGardes>> = {
   retrait_effacement: { erasureRequestedAt: D },
   siren: { textesPersonne: ["Mon entreprise : SIRET 123 456 789 00012."] },
   coordonnee: { textesPersonne: ["Écrivez-moi : camille@example.test"] },
+  lien_reseau: { textesPersonne: ["Retrouvez-moi sur LinkedIn"] },
   mot_interdit: { textesPage: ["Camille travaille ici depuis 2023"] },
   mention_ia: { textesPage: ["Texte généré par IA"] },
   prix: { textesPersonne: ["Une journée à 1 490 € HT."] },
@@ -91,8 +94,8 @@ describe("étage 0 · les interdits", () => {
     });
   });
 
-  it("2 · « SIRET 123 456 789 00012 » et « 12345678900012 » ⇒ siren ; « 2024 » ⇒ rien", () => {
-    for (const t of ["SIRET 123 456 789 00012", "12345678900012", "123 456 789", "RCS 1234"]) {
+  it("2 · « SIRET 123 456 789 00012 » et « 12345678200010 » ⇒ siren ; « 2024 » ⇒ rien", () => {
+    for (const t of ["SIRET 123 456 789 00012", "12345678200010", "123 456 782", "RCS 1234"]) {
       const r = gardesLegales(propre({ textesPage: [t] }));
       expect(r).toEqual({ ok: false, codes: ["siren"] });
     }
@@ -107,10 +110,13 @@ describe("étage 0 · les interdits", () => {
   });
 
   it("coordonnée : un téléphone, un lien ou un réseau social dans les textes de la personne", () => {
-    for (const t of ["06 12 34 56 78", "https://exemple.test/moi", "Retrouvez-moi sur LinkedIn"]) {
+    for (const [t, code] of [
+      ["06 12 34 56 78", "coordonnee"],
+      ["https://exemple.test/moi", "lien_reseau"],
+      ["Retrouvez-moi sur LinkedIn", "lien_reseau"],
+    ] as const) {
       const r = gardesLegales(propre({ textesPersonne: [t] }));
-      expect(r.ok).toBe(false);
-      if (!r.ok) expect(r.codes).toContain("coordonnee");
+      expect(r).toEqual({ ok: false, codes: [code] });
     }
   });
 
@@ -165,5 +171,114 @@ describe("codesDeTextes (reprise, section par section)", () => {
     expect(codesDeTextes(["Appelez le 06 12 34 56 78"], [], null)).toEqual(["coordonnee"]);
     expect(codesDeTextes(["Une phrase propre."], [], null)).toEqual([]);
     expect(codesDeTextes([], ["SIREN 123456789"], null)).toEqual(["siren"]);
+  });
+});
+
+describe("contrôle renforcé des coordonnées et des numéros (données fictives)", () => {
+  it.each([
+    ["espaces doubles", "06  12  34  56  78"],
+    ["tirets longs", "06\u201312\u201334\u201356\u201378"],
+    ["espaces fines", "06\u202f12\u202f34\u202f56\u202f78"],
+    ["chiffres pleine chasse", "\uff10\uff16 12 34 56 78"],
+    ["indicatif avec (0)", "+33 (0)6 12 34 56 78"],
+    ["indicatif 0033", "0033 6 12 34 56 78"],
+    ["barres obliques", "06/12/34/56/78"],
+    ["collé après wa.me", "wa.me/33612345678"],
+    ["[at]", "camille [at] exemple.fr"],
+    ["(at)", "camille(at)exemple.fr"],
+    ["arobase", "camille arobase exemple.fr"],
+    ["espaces autour de @", "camille @ exemple.fr"],
+    ["@ pleine chasse", "camille\uff20exemple.fr"],
+  ])("%s : trouvé", (_nom, texte) => {
+    expect(contientEmailOuTelephone([texte])).toBe(true);
+  });
+
+  it.each([
+    "Depuis 38000 2019",
+    "Un pays de 100 000 000 d'habitants",
+    "Un budget de 1 000 000 000",
+    "Une journée à 1 490 € HT",
+    "Le 01/12/2026 puis le 15/12/2026",
+    "Du 01/12/2026 - 15/12/2026",
+    "De 2015 - 2018",
+    "De 2015 à 2018, puis 2019 2020 2021",
+    "Suivez-moi @ Lyon. Merci",
+  ])("« %s » : ni coordonnée ni numéro d'entreprise", (texte) => {
+    expect(contientEmailOuTelephone([texte])).toBe(false);
+    expect(codesDeTextes([], [texte], null)).not.toContain("siren");
+  });
+
+  it.each([
+    ["9 chiffres collés, clé valide", "Numéro 123456782", true],
+    ["groupés 3-3-3, clé valide", "Numéro 123 456 782", true],
+    ["14 chiffres, clé valide", "Numéro 123 456 782 00010", true],
+    ["après une année", "En 2019 123456782", true],
+    ["clé fausse", "Numéro 123 456 789", false],
+    ["dans une adresse web", "https://exemple.test/profil-123456782", false],
+  ])("SIREN, %s", (_nom, texte, attendu) => {
+    expect(codesDeTextes([], [texte], null).includes("siren")).toBe(attendu);
+  });
+});
+
+describe("reprise 2 : écritures qui passaient encore (données fictives)", () => {
+  it.each([
+    "+262 692 12 34 56",
+    "+32 475 12 34 56",
+    "+41 79 123 45 67",
+    "33 6 12 34 56 78",
+    "(06) 12 34 56 78",
+    "06 · 12 · 34 · 56 · 78",
+    "06 • 12 • 34 • 56 • 78",
+    "06_12_34_56_78",
+    "jean [at] gmail [dot] com",
+    "jean (at) gmail (point) com",
+    "jean at gmail.com",
+    "jean@gmail . com",
+  ])("« %s » : coordonnée", (texte) => {
+    expect(contientEmailOuTelephone([texte])).toBe(true);
+    expect(codesDeTextes([texte], [], null)).toContain("coordonnee");
+  });
+
+  it.each(["FR40732829320", "FR40 732 829 320", "732/829/320"])(
+    "« %s » : numéro d'entreprise",
+    (texte) => {
+      expect(codesDeTextes([], [texte], null)).toContain("siren");
+    },
+  );
+
+  it.each([
+    "09/2015 - 2019",
+    "05.2016 - 2020",
+    "07.08.2019-10.09.2020",
+    "+150 000 000 € de ventes",
+    "+12 000 000 euros",
+    "2015 - 2019",
+    "01/02/2020",
+    "1 200 000 clients",
+    "24h/24 7j/7",
+    "de 2 000 à 15 000 €",
+    "sept. 2015 – 2019",
+    "Bac +5 2015 - 2019",
+    "Développeur at Booking.com",
+    "Suivez-moi @ Lyon. Pro du bâtiment",
+  ])("« %s » : ni coordonnée ni numéro d'entreprise", (texte) => {
+    expect(contientEmailOuTelephone([texte])).toBe(false);
+    expect(codesDeTextes([], [texte], null)).not.toContain("siren");
+  });
+
+  it.each(["a", "1", "+", "(0", "a.", "1.", "a@", "0.", "+1", "06/2015-"])(
+    "20 000 caractères sans espace (« %s » répété) : rapide",
+    (motif) => {
+      const texte = motif.repeat(Math.ceil(20_000 / motif.length));
+      const debut = performance.now();
+      codesDeTextes([texte], [texte], null);
+      expect(performance.now() - debut).toBeLessThan(1000);
+    },
+  );
+
+  it("un lien ou un réseau seul est un conseil, pas une coordonnée", () => {
+    for (const t of ["https://exemple.test/moi", "Retrouvez-moi sur LinkedIn"]) {
+      expect(codesDeTextes([t], [], null)).toEqual(["lien_reseau"]);
+    }
   });
 });

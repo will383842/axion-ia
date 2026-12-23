@@ -4,9 +4,12 @@ import type { ReactNode } from "react";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 
+import type { ConfigRendezVous } from "@/server/calendly/types-reservables";
+
 import { CarteEquipe, CeQuiVaSePasser, FilEtapes, Ico, Sprite, TitreRdv } from "./composants";
-import { FORMULAIRE, PIED_TICKET, PORTES } from "./contenu-2027";
+import { FORMULAIRE, PIED_TICKET, PORTES, PRIVE, type Porte } from "./contenu-2027";
 import { FEUILLE_APPEL } from "./Corps";
+import { EtapesPrivees } from "./CorpsPrive";
 import { FormulaireRdv2027, type PropsFormulaireRdv2027 } from "./FormulaireRdv2027";
 
 const MOIS_COURTS: Readonly<Record<string, string>> = {
@@ -35,11 +38,13 @@ function jourEtMois(creneau: string): { jour: string; mois: string } | null {
 function Ticket({
   creneau,
   precision,
+  pied = PIED_TICKET,
   confirme = false,
   enfants,
 }: {
   creneau: string;
   precision: string;
+  pied?: string;
   confirme?: boolean;
   enfants?: ReactNode;
 }): ReactNode {
@@ -65,19 +70,34 @@ function Ticket({
       </div>
       <p className="pied-t">
         <Ico nom="i-coche" />
-        <span>{PIED_TICKET}</span>
+        <span>{pied}</span>
       </p>
       {enfants}
     </div>
   );
 }
 
-export function CorpsReserver2027({
-  porte,
-  creneau,
-  ...formulaire
-}: PropsFormulaireRdv2027 & { creneau: string }): ReactNode {
-  const p = PORTES[porte];
+/** Le gabarit de l'écran 2, commun au rendez-vous public et aux rendez-vous privés. */
+function GabaritReserver({
+  titre,
+  retour,
+  formulaire,
+  ticket,
+  etapes,
+  equipe,
+  reperes,
+  tailleFleche,
+}: {
+  titre: { readonly avant: string; readonly accent: string; readonly apres: string };
+  retour: string;
+  formulaire: ReactNode;
+  ticket: ReactNode;
+  etapes: ReactNode;
+  equipe: ReactNode;
+  reperes: readonly string[];
+  /** La feuille ne borne pas la flèche du lien de retour : sans taille, elle occupe toute la place. */
+  tailleFleche?: number;
+}): ReactNode {
   return (
     <CadrePage2027 cle="appel">
       <FeuillePage2027 cle={FEUILLE_APPEL} />
@@ -86,29 +106,28 @@ export function CorpsReserver2027({
         <div className="etape2">
           <div className="tete2">
             <div>
-              <a className="retour" href={formulaire.retourAuCalendrier}>
-                <Ico nom="i-gauche" /> {FORMULAIRE.retour}
+              <a className="retour" href={retour}>
+                <Ico nom="i-gauche" {...(tailleFleche ? { taille: tailleFleche } : {})} />{" "}
+                {FORMULAIRE.retour}
               </a>
               <FilEtapes courante={2} />
-              <TitreRdv texte={p.h1Coordonnees} id="hero-heading" court />
+              <TitreRdv texte={titre} id="hero-heading" court />
             </div>
             <div className="tete2-i">
               <Ico nom="scene-form" vue="0 0 320 200" />
             </div>
           </div>
           <div className="mise">
-            <div className="formcarte">
-              <FormulaireRdv2027 porte={porte} {...formulaire} />
-            </div>
+            <div className="formcarte">{formulaire}</div>
             <aside className="cote sticky" aria-label="Votre créneau">
-              <Ticket creneau={creneau} precision={`Heure de Paris · ${p.surtitreCoordonnees}`} />
+              {ticket}
               <div>
                 <h2 className="how-t">{FORMULAIRE.titreEtapes}</h2>
-                <CeQuiVaSePasser porte={porte} />
+                {etapes}
               </div>
-              <CarteEquipe />
+              {equipe}
               <ul className="gratuit">
-                {FORMULAIRE.reperes.map((g) => (
+                {reperes.map((g) => (
                   <li key={g}>
                     <Ico nom="i-coche" />
                     {g}
@@ -120,6 +139,65 @@ export function CorpsReserver2027({
         </div>
       </div>
     </CadrePage2027>
+  );
+}
+
+export function CorpsReserver2027({
+  porte,
+  creneau,
+  ...formulaire
+}: PropsFormulaireRdv2027 & { porte: Porte; creneau: string }): ReactNode {
+  const p = PORTES[porte];
+  return (
+    <GabaritReserver
+      titre={p.h1Coordonnees}
+      retour={formulaire.retourAuCalendrier}
+      formulaire={<FormulaireRdv2027 porte={porte} {...formulaire} />}
+      ticket={<Ticket creneau={creneau} precision={`Heure de Paris · ${p.surtitreCoordonnees}`} />}
+      etapes={<CeQuiVaSePasser porte={porte} />}
+      equipe={<CarteEquipe />}
+      reperes={FORMULAIRE.reperes}
+    />
+  );
+}
+
+/**
+ * Rendez-vous privés (apporteur, salon, formateur, tour) : même gabarit, libellés du type. « Gratuit » n'y est jamais
+ * écrit : seule la promesse du type l'est.
+ */
+export function CorpsReserverPrive2027({
+  config,
+  dureeMinutes,
+  creneau,
+  ...formulaire
+}: Omit<PropsFormulaireRdv2027, "porte" | "prive"> & {
+  config: ConfigRendezVous;
+  /** Lue chez Calendly ; absente si inconnue. */
+  dureeMinutes?: number | undefined;
+  creneau: string;
+  replidUrl: string;
+}): ReactNode {
+  const { replidUrl, ...champs } = formulaire;
+  const lieu = champs.formats.map((f) => PRIVE.lieux[f].texte).join(" ou ");
+  return (
+    <GabaritReserver
+      titre={PORTES["rendez-vous"].h1Coordonnees}
+      retour={champs.retourAuCalendrier}
+      formulaire={<FormulaireRdv2027 prive={{ replidUrl }} {...champs} />}
+      ticket={
+        <Ticket
+          creneau={creneau}
+          precision={["Heure de Paris", dureeMinutes ? `${dureeMinutes} min` : null]
+            .filter(Boolean)
+            .join(" · ")}
+          pied={config.promesse}
+        />
+      }
+      etapes={<EtapesPrivees config={config} />}
+      equipe={<CarteEquipe appui={PRIVE.equipe} />}
+      reperes={[lieu, PRIVE.confirmation]}
+      tailleFleche={22}
+    />
   );
 }
 

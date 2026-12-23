@@ -199,7 +199,8 @@ export const SLUG_MAX_LENGTH = 100;
 export const WATERMARK_COLOR = "#2a2520";
 export const WATERMARK_OPACITY = 0.65;
 export const WATERMARK_DEFAULT_POSITION = "bottom-right" as const;
-export const WATERMARK_DEFAULT_TEXT_FN = (year: number) => `© ${year} Axion-IA — CC BY 4.0`;
+export const WATERMARK_DEFAULT_TEXT_FN = (year: number) =>
+  `© ${year} Axion IA SAS · Axion-IA.com · CC BY 4.0`;
 
 // ─── Rate-limit (Redis token bucket via @/lib/rate-limit existant) ──────────
 

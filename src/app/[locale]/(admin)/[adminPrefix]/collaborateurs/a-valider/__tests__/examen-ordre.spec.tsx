@@ -35,7 +35,7 @@ vi.mock("@/components/admin/collaborateurs/CollaborateurForm", () => ({
 }));
 vi.mock("@/components/admin/collaborateurs/fiche-initiale", () => ({ ficheInitiale: () => ({}) }));
 
-const ex = vi.hoisted(() => ({ etat: "a_refaire" as string, forcer: false }));
+const ex = vi.hoisted(() => ({ etat: "a_refaire" as string }));
 vi.mock("@/components/admin/collaborateurs/examen-donnees", async (orig) => {
   const m = await orig<typeof import("@/components/admin/collaborateurs/examen-donnees")>();
   return {
@@ -61,12 +61,8 @@ vi.mock("@/components/admin/collaborateurs/examen-donnees", async (orig) => {
     }),
   };
 });
-vi.mock("@/components/admin/collaborateurs/forcage-autorise", () => ({
-  peutForcerPublication: async () => ex.forcer,
-}));
 vi.mock("@/server/actions/equipe/examen", () => ({
   relancerExamenAction: async () => {},
-  publierQuandMemeAction: async () => {},
   retenirEtPublierAction: async () => {},
 }));
 
@@ -128,11 +124,10 @@ describe("page à valider : examen avant mise en ligne", () => {
     expect(e).toBeLessThan(g);
     expect(g).toBeLessThan(b);
   });
-  it("un admin non autorisé ne voit aucun formulaire de forçage", async () => {
+  it("l'examen conseille : aucun formulaire de forçage à l'écran", async () => {
     ex.etat = "a_refaire";
-    ex.forcer = false;
     const html = await rendre();
-    expect(html).toContain("Seul le dirigeant peut mettre en ligne");
+    expect(html).toContain("Conseils de relecture");
     expect(html).not.toContain("Publier quand même");
   });
   it("la bannière d'une action s'affiche", async () => {

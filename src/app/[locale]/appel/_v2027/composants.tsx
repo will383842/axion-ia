@@ -42,13 +42,18 @@ export function Ico({
   nom,
   vue = 24,
   className,
+  taille,
 }: {
   nom: string;
   vue?: number | string;
   className?: string;
+  /** Côté en pixels, quand la feuille de la page n'en donne pas. */
+  taille?: number;
 }) {
   return (
     <svg
+      width={taille}
+      height={taille}
       viewBox={typeof vue === "number" ? `0 0 ${vue} ${vue}` : vue}
       className={className}
       aria-hidden="true"
