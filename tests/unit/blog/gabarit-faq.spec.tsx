@@ -203,7 +203,7 @@ describe("GabaritFaq", () => {
     const bloc = h.slice(h.indexOf("cta-milieu"), h.indexOf("</aside>", h.indexOf("cta-milieu")));
     expect(bloc).toMatch(/class="btn btn--contour"[^>]*data-cta="message"/);
     expect(bloc).toMatch(/data-cta="diagnostic"/);
-    expect(bloc).toContain("Diagnostic IA, 45 min");
+    expect(bloc).toContain("Un premier échange gratuit");
   });
 
   it("moins de 4 questions : l'encart suit la dernière question", () => {

@@ -402,7 +402,7 @@ describe("prendreEnChargeAction : garde, journal et identifiant", () => {
     const r = await prendreEnChargeAction(INIT, fd({ siren: "123456782" }));
     expect(r).toEqual({
       etat: "ok",
-      message: "Entreprise prise en charge par Axion IA pour 60 jours.",
+      message: "Entreprise prise en charge par Axion-IA.com pour 60 jours.",
     });
     expect(etat.prises).toHaveLength(1);
   });

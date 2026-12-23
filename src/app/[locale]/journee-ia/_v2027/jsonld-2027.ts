@@ -27,6 +27,7 @@ import {
   SEUIL_HT,
   TITRE_META,
 } from "./contenu-2027";
+import { FAQ_RETROUVEE_JOURNEE } from "./faq-retrouvee-2027";
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 
@@ -85,7 +86,8 @@ export function jsonLdJourneeIa2027() {
   });
 
   const faqBase = buildFaqJsonLd({
-    items: FAQ_VISIBLES.map((f) => ({ question: f.q, answer: f.r })),
+    // Questions du haut, puis celles du bloc « Autres questions » du bas de page : toutes visibles, une seule FAQPage.
+    items: [...FAQ_VISIBLES, ...FAQ_RETROUVEE_JOURNEE].map((f) => ({ question: f.q, answer: f.r })),
     authorId: FOUNDER_PERSON_ID,
     speakable: false,
     dateModified: DATE_MAJ_ISO,

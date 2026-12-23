@@ -18,7 +18,7 @@ export const ERREUR_PUBLICATION_NON_ENFILEE = "publication_non_enfilee";
 
 /** Redis coupé : BullMQ garde les commandes en attente ; sans délai l'action ne rendrait jamais la main. */
 const DELAI_FILE_MS = 8000;
-function avecDelai<T>(p: Promise<T>, quoi: string): Promise<T> {
+export function avecDelai<T>(p: Promise<T>, quoi: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const t = setTimeout(
       () => reject(new Error(`redis_delai : ${quoi} sans réponse en ${DELAI_FILE_MS} ms`)),
@@ -82,6 +82,7 @@ export function estProductionReelle(env: NodeJS.ProcessEnv = process.env): boole
 export async function enqueuePublish(
   reviewQueueId: string,
   promoteToTier1: boolean,
+  forcer = false,
 ): Promise<void> {
   const queue = getPublishQueue();
   if (!queue) {
@@ -102,7 +103,12 @@ export async function enqueuePublish(
   if (action === "remove-then-enqueue" && existing) await avecDelai(existing.remove(), "remove");
   if (action === "skip-in-flight") return;
   await avecDelai(
-    queue.add("publish", { reviewQueueId, promoteToTier1 }, { jobId: bullJobId }),
+    // `forcer` (C52) : posé seulement s'il est vrai, la forme de la charge ne change pas sinon.
+    queue.add(
+      "publish",
+      forcer ? { reviewQueueId, promoteToTier1, forcer: true } : { reviewQueueId, promoteToTier1 },
+      { jobId: bullJobId },
+    ),
     "add",
   );
 }

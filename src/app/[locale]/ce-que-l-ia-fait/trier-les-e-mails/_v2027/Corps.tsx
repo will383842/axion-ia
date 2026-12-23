@@ -17,6 +17,7 @@ import {
   MICRO_APPEL,
   MentionProduction,
   PRIX_HT,
+  PRIX_HT_AFFICHE,
   REGLE_COURTE,
 } from "../../_v2027/commun";
 import { SpriteEmails } from "./sprite";
@@ -287,7 +288,9 @@ export function CorpsTriEmails2027() {
         <div className="cu-in">
           <div className="cu-tete">
             <h2 className="cu-h2" id="h-ver">
-              {"Comment l’IA trie-t-elle vos "}
+              {"Comment l’IA "}
+              <span className="cu-ins">trie-t-elle</span>
+              {" vos "}
               <span className="cu-acc">e-mails</span>
               {"\u00a0?"}
             </h2>
@@ -557,7 +560,7 @@ export function CorpsTriEmails2027() {
               <p>
                 <b>AI Act.</b>
                 {
-                  " L’article 4 de l’AI Act demande de former les personnes qui utilisent une IA au travail\u00a0: c’est l’objet de l’après-midi de la Journée IA. "
+                  " Former les personnes qui utilisent une IA au travail\u00a0: c’est l’objet de l’après-midi de la Journée IA. "
                 }
                 <Link
                   className="cu-lien cu-lien--sf cu-lien--in"
@@ -652,7 +655,7 @@ export function CorpsTriEmails2027() {
                 </Link>
               </p>
               <p className="cu-em-px__prix">
-                <b>{PRIX_HT}</b>
+                <b>{PRIX_HT_AFFICHE}</b>
               </p>
             </div>
             <div className="cu-em-px__c">
@@ -797,7 +800,13 @@ export function CorpsTriEmails2027() {
               </p>
             </details>
             <details className="cu-q" name="faq">
-              <summary>{"Combien coûte le tri des e-mails par l’IA\u00a0?"}</summary>
+              <summary>
+                <span>
+                  {"Combien coûte le tri des "}
+                  <span className="cu-ins">e-mails</span>
+                  {" par l’IA\u00a0?"}
+                </span>
+              </summary>
               <p className="cu-q__r">
                 {"La Journée IA coûte "}
                 {PRIX_HT}

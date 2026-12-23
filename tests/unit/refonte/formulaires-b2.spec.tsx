@@ -2,7 +2,7 @@
  * Lot B2 : formulaires et pages isolées v2027 (diagnostic, demande de devis + confirmation, podcast, mémo Isère,
  * visibilité entreprise, confirmation de la lettre, questionnaire du baromètre). Garde des valeurs interdites, un seul H1,
  * formulaires RÉELS réutilisés (mêmes composants), « En bref » citable, FAQ visible = FAQPage, liens sur disque, aucun JS
- * client nouveau, interrupteur (clés à « ancienne », import dynamique).
+ * client nouveau, interrupteur (import dynamique).
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -45,7 +45,10 @@ import { CorpsMemoIsere2027 } from "../../../src/app/[locale]/memo-isere/_v2027/
 import { CorpsVisibilite2027 } from "../../../src/app/[locale]/visibilite-entreprise/_v2027/Corps";
 import { CorpsConfirmationNewsletter2027 } from "../../../src/app/[locale]/confirmation/newsletter/_v2027/Corps";
 import { CorpsQuestionnaire2027 } from "../../../src/app/[locale]/questionnaire-barometre-ia-2027/_v2027/Corps";
+import { metaQuestionnaire2027 } from "../../../src/app/[locale]/questionnaire-barometre-ia-2027/_v2027/meta-2027";
+import { TEXTE_CONSENTEMENT as CONSENTEMENT_BAROMETRE } from "@/content/barometre-questionnaire/textes";
 import { PREMIER_CONTACT, prixJourneeIa } from "@/content/offre";
+import { TEXTE_CONSENTEMENT as CONSENTEMENT_SCORE } from "@/lib/score-ia-pme/constantes";
 
 const RACINE = resolve(__dirname, "../../..");
 const APP = resolve(RACINE, "src/app/[locale]");
@@ -65,6 +68,8 @@ interface Cas {
   dossier: string;
   contenu: Record<string, unknown>;
   rendu: () => string;
+  /** Feuille propre à la page (passe « grille qualité » du 22/12) ; absente = feuille de la famille. */
+  feuille?: string;
 }
 
 const CAS: Cas[] = [
@@ -88,6 +93,7 @@ const CAS: Cas[] = [
     dossier: "podcast",
     contenu: podcast,
     rendu: () => rendre(<CorpsPodcast2027 />),
+    feuille: "podcast",
   },
   {
     nom: "score",
@@ -105,6 +111,7 @@ const CAS: Cas[] = [
     dossier: "memo-isere",
     contenu: memo,
     rendu: () => rendre(<CorpsMemoIsere2027 />),
+    feuille: "memo-isere",
   },
   {
     nom: "visibilité entreprise",
@@ -150,8 +157,8 @@ describe.each(CAS)("$nom", (cas) => {
     const net = (t: string) =>
       t
         .replace(/Score IA TPE-PME/g, "Score IA")
-        .replace(prixJourneeIa("fr"), "le prix")
-        .replace(prixJourneeIa("fr").replace(/\s+/g, " "), "le prix")
+        .replaceAll(prixJourneeIa("fr"), "le prix")
+        .replaceAll(prixJourneeIa("fr").replace(/\s+/g, " "), "le prix")
         .replace(/à partir de \d+ (?:répondants|réponses)/g, "dès un seuil")
         .replace(cas.cle === "questionnaire-barometre" ? /TPE et PME/g : /$^/g, "entreprises");
     for (const c of chaines) expect(trouverInterdits(net(c)), c).toEqual([]);
@@ -164,7 +171,11 @@ describe.each(CAS)("$nom", (cas) => {
     const html = cas.rendu();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(html).toContain('data-refonte="2027"');
-    expect(html).toContain("/refonte/pages/formulaires.css");
+    expect(html).toContain(`/refonte/pages/${cas.feuille ?? "formulaires"}.css`);
+    if (cas.feuille) {
+      const css = readFileSync(resolve(RACINE, `public/refonte/pages/${cas.feuille}.css`), "utf8");
+      expect(css.replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
+    }
     expect(html).not.toContain("<main");
   });
   it("aucun « use client », aucun prix ni durée tapés dans les sources de la version v2027", () => {
@@ -269,6 +280,17 @@ describe("textes sensibles", () => {
     expect(texteDe(err)).toContain("Lien expiré ou déjà utilisé.");
     expect(rendre(<CorpsConfirmationNewsletter2027 />)).toContain("Lien invalide.");
   });
+  it("consentements du score et du baromètre : « Axion-IA.com », jamais la marque seule", () => {
+    for (const t of [CONSENTEMENT_SCORE, CONSENTEMENT_BAROMETRE]) {
+      expect(t).toContain("d'Axion-IA.com. Je peux les retirer avec mon code.");
+      expect(t).not.toMatch(/Axion-IA(?!\.com)/);
+    }
+  });
+  it("questionnaire : canonical vers elle-même, toujours noindex", () => {
+    const m = metaQuestionnaire2027();
+    expect(m.alternates).toEqual({ canonical: "/fr/questionnaire-barometre-ia-2027" });
+    expect(m.robots).toEqual({ index: false, follow: false });
+  });
   it("questionnaire : #retrait toujours présent, ouvert comme fermé", () => {
     const ferme = rendre(
       <CorpsQuestionnaire2027
@@ -338,7 +360,7 @@ describe("interrupteur", () => {
       expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
     },
   );
-  it("les sept clés du lot B2 existent et valent « ancienne » (aucune page allumée par ce lot)", () => {
+  it("les sept clés du lot B2 sont allumées (cinq au lot 3, « diagnostic » et « questionnaire-barometre » au lot 7)", () => {
     const src = readFileSync(resolve(RACINE, "src/lib/refonte/pages.ts"), "utf8");
     for (const cle of [
       "diagnostic",
@@ -348,7 +370,8 @@ describe("interrupteur", () => {
       "visibilite-entreprise",
       "confirmation-newsletter",
       "questionnaire-barometre",
-    ])
-      expect(src, cle).toMatch(new RegExp(`(?:"${cle}"|\\b${cle}):\\s*"ancienne"`));
+    ]) {
+      expect(src, cle).toMatch(new RegExp(`(?:"${cle}"|\\b${cle}):\\s*"nouvelle"`));
+    }
   });
 });

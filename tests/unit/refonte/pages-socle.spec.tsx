@@ -14,6 +14,8 @@ import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { REFONTE } from "@/lib/refonte/pages";
+import { FeuillePage2027, FeuillePages2027 } from "@/components/pages-2027/socle/FeuillePages2027";
+import { FeuilleEnLigne } from "@/components/pages-2027/socle/feuille-en-ligne";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { sansCommentaires, textesDe, trouverInterdits } from "./outils/garde-valeurs";
 import { lienResolu } from "./outils/liens";
@@ -74,6 +76,9 @@ describe("interrupteur des pages", () => {
       "pour-administrations",
       "pour-federations",
       "preferences-cookies",
+      // Allumage lot 5 : annonces (Indeed, Le Bon Coin) et page « Retrouvez Axion-IA.com ».
+      "landing-annonce",
+      "retrouvez",
       "espace-ressources",
       "verifier-attestation",
       "questionnaire-client",
@@ -110,6 +115,42 @@ describe("interrupteur des pages", () => {
       "avis-deposer",
       "avis-donner",
       "avis-collaborateur",
+      // Lot 3 :
+      "formations-secteurs",
+      "barometre",
+      "comparatifs",
+      "comparatif-fiche",
+      "observatoire",
+      "erreur",
+      "cas-usage-hub",
+      "cas-usage",
+      "cas-concrets",
+      "demande-devis",
+      "podcast",
+      "memo-isere",
+      "visibilite-entreprise",
+      "confirmation-newsletter",
+      // Lot 7 :
+      "diagnostic",
+      "questionnaire-barometre",
+      "simulateur-tunnel",
+      // Allumage lot 4 : carrières et candidatures, apporteurs, départements (livres : éteints).
+      "carrieres",
+      "carriere-offre",
+      "carriere-postuler",
+      "candidature-spontanee",
+      "carrieres-widget",
+      "carrieres-widget-builder",
+      "completer-candidature",
+      "candidature-supprimer",
+      "apporteur-dossier",
+      "apporteur-commissions",
+      "apporteur-video",
+      "apporteur-video-merci",
+      "departement",
+      // Lot 6 :
+      "interventions",
+      "actualites",
     ];
     // Les clés « ancienne » ne sont pas figées ici : elles se dérivent de pages.ts (toute clé hors liste).
     const cles = Object.keys(REFONTE.pages);
@@ -199,6 +240,9 @@ describe("aucun JavaScript client ajouté", () => {
         // Exception voulue (CARTE-6, zoom de la carte de France) : deux îlots clients NOUVEAUX, chargés à la demande
         // (arrivée dans l'écran ou première interaction), jamais dans le premier chargement.
         if (/carte-france[\\/](ChargeurZoom|ZoomCarte)\.tsx$/.test(c)) continue;
+        // Exception voulue (vignettes en 502 passager) : îlot sans rendu, ≈ 0,3 Ko, sur la SEULE route de la galerie ;
+        // une image en erreur ne peut être redemandée que par le navigateur.
+        if (/[\\/]galerie$/.test(route) && /galerie[\\/]RelanceImages\.tsx$/.test(c)) continue;
         if (!dejaPresents.has(c)) fautes.push(`${route} : ${c}`);
       }
     }
@@ -259,6 +303,44 @@ describe("feuille statique du socle", () => {
     expect(lire("src/components/pages-2027/socle/FeuillePages2027.tsx")).toContain(
       "FeuilleEnLigne",
     );
+  });
+
+  it("feuille de PAGE : <style> ordinaire, ni href ni precedence (démontée avec la page) ; socle : remonté", () => {
+    // Un `<style href precedence>` est remonté dans <head> par React 19 et n'en sort JAMAIS : après une navigation
+    // côté client, la feuille de la page quittée (tout est sous `.p27`) déformait la page suivante.
+    const page = renderToStaticMarkup(<FeuillePage2027 cle="accueil" />);
+    const balise = /^<style\b[^>]*>/.exec(page)?.[0] ?? "";
+    expect(balise).toBe('<style data-feuille="/refonte/pages/accueil.css">');
+    expect(balise).not.toMatch(/\b(?:data-)?(?:href|precedence)=/);
+    expect(page).toContain(".p27 .bras-v");
+    expect(page).not.toContain("<link");
+
+    const socle = renderToStaticMarkup(<FeuillePages2027 />);
+    const baliseSocle = /^<style\b[^>]*>/.exec(socle)?.[0] ?? "";
+    expect(baliseSocle).toMatch(/\bhref="\/refonte\/socle-2027\.css"/);
+    expect(baliseSocle).toMatch(/\bprecedence="default"/);
+    expect(baliseSocle).not.toContain("data-feuille");
+  });
+
+  it("FeuilleEnLigne : remontée par défaut ; repli <link precedence> si le fichier est illisible, dans les deux modes", () => {
+    const defaut = renderToStaticMarkup(
+      <FeuilleEnLigne chemin="/refonte/nav-2027.css" versionnee="/refonte/nav-2027.css?v=t" />,
+    );
+    const baliseDefaut = /^<style\b[^>]*>/.exec(defaut)?.[0] ?? "";
+    expect(baliseDefaut).toMatch(/\bhref="\/refonte\/nav-2027\.css"/);
+    expect(baliseDefaut).toMatch(/\bprecedence="default"/);
+    for (const remontee of [true, false]) {
+      const repli = renderToStaticMarkup(
+        <FeuilleEnLigne
+          chemin="/refonte/pages/absente-du-disque.css"
+          versionnee="/refonte/pages/absente-du-disque.css?v=t"
+          remontee={remontee}
+        />,
+      );
+      expect(repli).toMatch(/^<link\b/);
+      expect(repli).toContain('href="/refonte/pages/absente-du-disque.css?v=t"');
+      expect(repli).not.toContain("<style");
+    }
   });
 });
 

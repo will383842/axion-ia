@@ -152,7 +152,7 @@ async function controlerUn(
       message:
         nouvel === "fermee"
           ? "L'entreprise (ou l'établissement) d'un apporteur sous contrat est fermée au registre public depuis deux contrôles consécutifs. Les nouvelles commissions et l'acceptation des avenants sont suspendues tant que l'entreprise est fermée au registre sans justificatif d'immatriculation récent ; le contrat et les paiements déjà dus restent en l'état, la décision vous revient."
-          : "L'entreprise d'un apporteur sous contrat est introuvable au registre public depuis deux contrôles consécutifs. Les nouvelles commissions et l'acceptation des avenants sont suspendues tant que l'entreprise est fermée au registre sans justificatif d'immatriculation récent ; le contrat et les paiements déjà dus restent en l'état, la décision vous revient.",
+          : "L'entreprise d'un apporteur sous contrat est introuvable au registre public depuis deux contrôles consécutifs. Le paiement reste en attente tant que l'immatriculation n'est pas confirmée ; le contrat reste en l'état, la décision vous revient.",
       cibleType: "ApporteurReseau",
       cibleId: a.id,
       niveau: "critique",

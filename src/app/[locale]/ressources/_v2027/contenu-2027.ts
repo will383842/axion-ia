@@ -3,7 +3,7 @@ import { ALL_GLOSSARY_TERMS_EXTENDED } from "@/content/glossary-extension";
 import { FAQ_GLOBAL } from "@/content/transversal";
 import type { NomPicto2027 } from "./icones-2027";
 
-export const TITRE_RESSOURCES_2027 = "Ressources IA en libre accès pour dirigeants · Axion-IA.com";
+export const TITRE_RESSOURCES_2027 = "Ressources IA gratuites pour dirigeants · Axion-IA.com";
 export const DESCRIPTION_RESSOURCES_2027 =
   "Articles, FAQ, glossaire et guides pour comprendre ce que l’IA change dans votre entreprise, sans jargon. En libre accès. Pour agir : la Journée IA.";
 
@@ -61,7 +61,7 @@ export function chiffresBande() {
   ];
 }
 
-/** Dix portes vers les autres ressources (toutes existent : vérifié par test), avec le picto de la maquette. */
+/** Onze portes vers les autres ressources (toutes existent : vérifié par test), avec le picto de la maquette. */
 export const TOUTES_2027: ReadonlyArray<{
   href: string;
   titre: string;
@@ -95,5 +95,6 @@ export const TOUTES_2027: ReadonlyArray<{
   },
   { href: "/fr/comparaisons", titre: "Comparatifs", teinte: "gr-tt-sable", picto: "courbe" },
   { href: "/fr/observatoire-ia", titre: "Observatoire IA", teinte: "gr-tt-encre", picto: "globe" },
+  { href: "/fr/galerie", titre: "Banque d’images", teinte: "gr-tt-sable", picto: "grille" },
   { href: "/fr/presse", titre: "Presse", teinte: "gr-tt-prune", picto: "courrier" },
 ];

@@ -133,6 +133,25 @@ describe("pages rendues", () => {
     expect(new Set(h1).size).toBe(10);
   });
 
+  it("fiche : le texte du H1 est exactement `s.h1`, espace insécable avant les deux-points comprise", () => {
+    for (const { s, html } of fiches) {
+      const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1]!.replace(/<[^>]+>/g, "");
+      expect(h1, s.slug).toBe(s.h1);
+      expect(h1, s.slug).toContain("\u00a0:");
+    }
+  });
+
+  it("fiche : ligne d'appui et pied du tableau, sans l'ancien slogan ni ses variantes dans le premier écran", () => {
+    for (const { s, html } of fiches) {
+      const heros = html.match(/<section class="sf-hero"[\s\S]*?<\/section>/)![0];
+      expect(heros, s.slug).toContain(
+        "Les tâches de votre métier, préparées pour vous\u00a0: vous gardez la main.",
+      );
+      expect(heros, s.slug).toContain("Vous gardez la main sur chaque décision");
+      expect(heros, s.slug).not.toMatch(/IA prépare|vous (?:validez|relisez|décidez)/i);
+    }
+  });
+
   it("aucune valeur interdite dans le texte rendu (prix lu de pricing.ts exclu)", () => {
     for (const { nom, html } of toutes)
       expect(sansPrix(trouverInterdits(texteGarde(html))), nom).toEqual([]);
@@ -242,12 +261,14 @@ describe("pages rendues", () => {
   it("fil d'Ariane visible ; photo de fiche avec texte alternatif, dimensions fixes ; rien de déformé", () => {
     for (const { nom, html } of toutes)
       expect(html, nom).toMatch(/class="(?:p27-fil|sc-fil(?: long)?)"/);
+    // Passe du 22/12/2026 : la fiche n'a plus de photo Unsplash. Son visuel est le tableau de bord du métier,
+    // dessiné aux jetons de la charte, qui liste les vraies tâches de la fiche (décor, masqué aux lecteurs d'écran).
     for (const { s, html } of fiches) {
-      expect(html, s.slug).toContain(`alt="${s.alt}"`);
-      expect(html, s.slug).toMatch(/width="1200"[^>]*height="750"/);
-      expect(html, s.slug).toContain(`/refonte/secteurs/${s.slug}-1200.webp`);
-      // crédit Unsplash rendu (CGU), lien en cible externe sécurisée
-      expect(html, s.slug).toContain(`href="${s.credit.url.replace(/&/g, "&amp;")}"`);
+      expect(html, s.slug).toContain('class="sf-tb" aria-hidden="true"');
+      expect(html, s.slug).toContain(`<b>${s.taches[0]!.titre}</b>`);
+      expect(html, s.slug).not.toMatch(/\/refonte\/secteurs\/[a-z_]+-(?:96|640|1200)\.webp/);
+      expect(html, s.slug).not.toMatch(/unsplash/i);
+      expect(html, s.slug).toContain("/refonte/pages/secteur-fiche.css");
     }
     for (const img of hub.match(/<img[^>]*>/g) ?? []) {
       expect(img).toMatch(/width="\d+"/);
@@ -301,7 +322,8 @@ describe("conformité à la maquette du 19/12", () => {
       expect(texteGarde(html), nom).toContain("Des heures rendues dans votre métier ? Parlons-en.");
       expect(texteGarde(html), nom).toContain("sous la responsabilité de Williams Jullin");
       expect(html, nom).toContain('href="/fr/equipe/williams"');
-      if (html.includes('class="nuit"')) expect(html, nom).toMatch(/Crédits photos \(Unsplash\)/);
+      // Seule la vue d'ensemble garde des photos, donc leurs crédits ; fiches et activités n'en ont plus.
+      if (nom === "hub") expect(html, nom).toMatch(/Crédits photos \(Unsplash\)/);
       else expect(html, nom).not.toMatch(/unsplash|Crédits photos/i);
     }
   });

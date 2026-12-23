@@ -10,13 +10,16 @@ import {
   remplacerJetons,
 } from "@/content/journee-ia-commun";
 
-/** Résout les jetons `{{PRIX}}`, `{{SEUIL}}` (« 10 000 € »). */
+/**
+ * Résout les jetons `{{PRIX}}`, `{{SEUIL}}` (« 10 000 € »). `pricing.ts` pose déjà l'espace fine insécable des
+ * milliers ; ici, l'espace avant « € » devient insécable : un montant ne se coupe jamais en fin de ligne.
+ */
 export function resoudre(texte: string): string {
   return remplacerJetons(
     texte
       .replaceAll("{{SEUIL}}", formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true }))
       .replaceAll("{{NUMERO_OF}}", NUMERO_DECLARATION_ACTIVITE),
-  );
+  ).replaceAll(" \u20ac", "\u00a0\u20ac");
 }
 
 /** Partie propre du title (le gabarit n'ajoute rien : `title.absolute`). */
@@ -37,7 +40,7 @@ export const BLOG_ACCUEIL = {
 /** Les prestations de l'ItemList (JSON-LD). Le Bras droit IA n'y figure pas : c'est un outil, pas une prestation. */
 export const PRESTATIONS = [
   { nom: "La Journ\u00e9e IA", href: "/journee-ia" },
-  { nom: "Audit IA", href: "/audit" },
+  { nom: "Audit IA approfondi", href: "/audit" },
   { nom: "Formations IA pour vos \u00e9quipes", href: "/formations" },
   { nom: "Mise en place de l\u2019IA", href: "/implementation" },
   { nom: "Coaching IA un \u00e0 un", href: "/un-a-un" },
@@ -75,7 +78,7 @@ const FAQ_BRUTE: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Qui est derrière Axion-IA.com\u202f?",
-    r: "Axion-IA.com est une start-up française, AXION IA SAS, fondée par Williams Jullin. Elle audite les organisations, forme leurs équipes à l’IA et met en place des outils sur mesure. Organisme de formation enregistré sous le numéro {{NUMERO_OF}}\u202f; cet enregistrement ne vaut pas agrément de l’État.",
+    r: "Axion-IA.com est une start-up française fondée par Williams Jullin. Elle audite les organisations, forme leurs équipes à l’IA et met en place des outils sur mesure. Organisme de formation enregistré sous le numéro {{NUMERO_OF}}\u202f; cet enregistrement ne vaut pas agrément de l’État.",
   },
   {
     q: "Où intervient Axion-IA.com\u202f?",

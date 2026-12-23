@@ -158,7 +158,10 @@ export const TITRE_PRESTATIONS = {
   accent: "en un coup d’œil",
 } as const;
 export const NOTE_HT = `Prix hors taxes. Les devis sont écrits, après ${PREMIER_CONTACT.replace(", sans engagement", " et sans engagement")}.`;
-export const LIEN_CGV = { texte: "CGV, article 47.10", href: "/conditions-generales" } as const;
+export const LIEN_CGV = {
+  texte: "CGV, article 47.10",
+  href: "/conditions-generales#article-47",
+} as const;
 
 // ── Du premier échange au devis ─────────────────────────────────────────────────────────────────────────────────────
 

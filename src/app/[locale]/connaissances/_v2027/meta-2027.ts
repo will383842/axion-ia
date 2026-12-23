@@ -10,7 +10,7 @@ export async function metaConnaissances2027(page: number): Promise<Metadata> {
     path: kbPagePath(page),
     title:
       page > 1
-        ? "Base de connaissances IA — page " + page + " · Axion-IA.com"
+        ? "Base de connaissances IA, page " + page + " · Axion-IA.com"
         : TITRE_CONNAISSANCES_2027,
     description: DESCRIPTION_CONNAISSANCES_2027,
     alternates: { fr: kbPagePath(page), en: kbPagePath(page) },

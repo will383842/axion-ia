@@ -1,4 +1,4 @@
-// Grenoble (38185) — data économique enrichie sourcée V3 multi-taille.
+// Grenoble (38185) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 ville #19 — 2026-05-18.
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -293,7 +293,7 @@ export const GRENOBLE_ECONOMIC_DATA: VilleEconomicData = {
     },
   ],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // EPV Grenoble : pas d'extraction CSV individuelle confirmée à ce jour
   // (annuaire data.economie.gouv.fr/entreprises-du-patrimoine-vivant-epv à

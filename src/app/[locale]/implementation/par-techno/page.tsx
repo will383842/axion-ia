@@ -50,8 +50,8 @@ export default async function ImplementationByTechPage({ params }: Props) {
   const { locale } = await params;
   if (await pageNouvelle("mise-en-place-index", locale)) {
     setRequestLocale(locale);
-    const { CorpsIndex2027 } = await import("../_v2027/CorpsIndex");
-    return <CorpsIndex2027 quel="techno" />;
+    const { CorpsParTechno2027 } = await import("./_v2027/Corps");
+    return <CorpsParTechno2027 />;
   }
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
@@ -194,7 +194,7 @@ export default async function ImplementationByTechPage({ params }: Props) {
 
       <CtaBlock
         eyebrow={isFr ? "Premium" : "Premium"}
-        title={isFr ? "IA Custom · grands comptes" : "Custom AI · large accounts"}
+        title={isFr ? "IA Custom · sur mesure" : "Custom AI · tailor-made"}
         description={
           isFr
             ? "Pour les implémentations sur mesure, sur devis. Équipe dédiée, modèles fine-tuned sur vos données."

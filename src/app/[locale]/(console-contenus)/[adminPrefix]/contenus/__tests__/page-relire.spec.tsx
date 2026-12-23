@@ -23,6 +23,7 @@ vi.mock("@/features/console-contenus/relire/actions", () => ({
   ecarterDepuisConsole: vi.fn(),
   demanderModifsDepuisConsole: vi.fn(),
   publierQuandMemeDepuisConsole: vi.fn(),
+  approuverEnForcantDepuisConsole: vi.fn(),
 }));
 vi.mock("@/components/admin/content-gen/SubmitButton", () => ({
   SubmitButton: ({ children }: { children: React.ReactNode }) => <button>{children}</button>,

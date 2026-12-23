@@ -99,6 +99,17 @@ export default async function EspaceFormateurAccueilPage({
     /^[0-9a-f-]{36}$/i.test(sp.mission) &&
     (await interrupteurAllume("choix_cartes"))
   ) {
+    // Refonte 2027 : même composant, même lecture, posé sur « le coupon » (habillage seulement).
+    if (nouvelle) {
+      const { MissionAccueil2027 } = await import("./_v2027/MissionAccueil");
+      return (
+        <CoquilleFormateur section="accueil">
+          <MissionAccueil2027>
+            <VueMission trainerId={trainerId} id={sp.mission} sp={sp} />
+          </MissionAccueil2027>
+        </CoquilleFormateur>
+      );
+    }
     return (
       <CoquilleFormateur section="accueil">
         <HabillageFormateurB />
@@ -154,6 +165,39 @@ export default async function EspaceFormateurAccueilPage({
   // n'ont rien à réclamer et ne doivent pas gonfler la pastille.
   const aSigner =
     lettres.filter((l) => l.peutAgir).length + contrats.filter((c) => c.peutAgir).length;
+
+  // Refonte 2027 : vue « compteur » derrière la clé « espace-formateur » (mêmes données, mêmes actions).
+  if (nouvelle) {
+    const { AFaire2027 } = await import("./_v2027/AFaire");
+    return (
+      <CoquilleFormateur section="accueil" aSigner={aSigner}>
+        <AFaire2027
+          phrase={`${
+            missions.length > 0
+              ? `${missions.length} proposition${missions.length > 1 ? "s" : ""} de mission attend${missions.length > 1 ? "ent" : ""} votre réponse. `
+              : ""
+          }${resume(aSigner, echeances.length)}`}
+          missions={missions}
+          totaux={
+            chiffrees === null
+              ? null
+              : new Map(
+                  [...chiffrees].map(([id, p]) => [
+                    id,
+                    p === null ? null : eurosCourts(p.totalHtCents),
+                  ]),
+                )
+          }
+          echeances={echeances}
+          contrats={contrats}
+          lettres={lettres}
+          aSigner={aSigner}
+          signerContrat={signerContratTravailFormateurAction}
+          signerLettre={signerLettreMissionFormateurAction}
+        />
+      </CoquilleFormateur>
+    );
+  }
 
   return (
     <CoquilleFormateur section="accueil" aSigner={aSigner}>

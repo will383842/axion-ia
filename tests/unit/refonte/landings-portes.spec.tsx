@@ -36,6 +36,7 @@ import * as formateur from "@/app/[locale]/espace-formateur/connexion/_v2027/con
 import { PorteFormateur2027 } from "@/app/[locale]/espace-formateur/connexion/_v2027/PorteFormateur";
 import * as apporteur from "@/app/apporteur/dossier/retrouver/_v2027/contenu-2027";
 import { PorteApporteur2027 } from "@/app/apporteur/dossier/retrouver/_v2027/PorteApporteur";
+import { SITE_URL } from "@/lib/seo";
 import { REFONTE } from "@/lib/refonte/pages";
 
 const RACINE = resolve(__dirname, "../../..");
@@ -88,21 +89,16 @@ function pages(): Array<[string, string]> {
     ["indeed", renderToStaticMarkup(CorpsAnnonce2027({ source: "indeed" }))],
     ["leboncoin", renderToStaticMarkup(CorpsAnnonce2027({ source: "leboncoin" }))],
     ["tour", renderToStaticMarkup(CorpsTour2027({}))],
-    ["qr", htmlQrInactif()],
+    ["qr", htmlQrInactif("affiche-1")],
     ["porte formateur", renderToStaticMarkup(PorteFormateur2027({ erreur: "session" }))],
     ["porte apporteur", renderToStaticMarkup(PorteApporteur2027({ deconnecte: true }))],
   ];
 }
 
 describe("interrupteurs", () => {
-  it("les cinq clés sont posées et éteintes", () => {
-    for (const k of [
-      "landing-annonce",
-      "landing-tour",
-      "landing-qr",
-      "porte-formateur",
-      "porte-apporteur",
-    ] as const)
+  it("la clé des annonces est allumée (lot 5), les quatre autres restent éteintes", () => {
+    expect(REFONTE.pages["landing-annonce"]).toBe("nouvelle");
+    for (const k of ["landing-tour", "landing-qr", "porte-formateur", "porte-apporteur"] as const)
       expect(REFONTE.pages[k]).toBe("ancienne");
   });
 
@@ -162,12 +158,36 @@ describe("textes", () => {
     }
   });
 
-  it("la page QR inactive est un document noindex, sans montant ni script", () => {
-    const html = htmlQrInactif();
+  it("la page QR inactive est un document noindex, sans montant ni script exécutable", () => {
+    const html = htmlQrInactif("affiche-1");
     expect(html.startsWith("<!doctype html>")).toBe(true);
     expect(html).toContain('name="robots" content="noindex, nofollow"');
-    expect(html).not.toContain("<script");
+    expect(html).not.toMatch(/<script(?! type="application\/ld\+json">)/);
     expect(html).toContain("plus actif");
+    expect(html).toContain(`<link rel="canonical" href="${SITE_URL}/qr/affiche-1"/>`);
+    const ld = JSON.parse(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "null",
+    );
+    expect(ld["@graph"][0]).toMatchObject({
+      "@type": "WebPage",
+      url: `${SITE_URL}/qr/affiche-1`,
+    });
+  });
+
+  it("page QR : l'adresse demandée ne peut rien injecter dans le document", () => {
+    const html = htmlQrInactif(`"></script><img src=x onerror=alert(1)>`);
+    expect(html).not.toContain("<img");
+    expect(html.match(/<\/script>/g)).toHaveLength(1);
+  });
+
+  it("page QR (sans globals.css) : box-sizing posé, et chaque couleur égale au jeton de globals.css", () => {
+    const css = lire("public/refonte/pages/landing-qr.css");
+    expect(htmlQrInactif("a")).toContain("/refonte/pages/landing-qr.css");
+    expect(css).toContain("box-sizing: border-box");
+    const jetons = [...css.matchAll(/(--color-[\w-]+): (#[0-9a-f]{6});/g)];
+    expect(jetons.length).toBeGreaterThan(5);
+    const globals = lire("src/app/globals.css");
+    for (const [, nom, valeur] of jetons) expect(globals, nom).toContain(`${nom}: ${valeur};`);
   });
 
   it("les portes montrent le formulaire existant et leurs messages d'état", () => {
@@ -189,15 +209,45 @@ describe("technique", () => {
       const src = lire(f);
       expect(src, f).not.toMatch(/["']use client["']/);
     }
-    const css = lire("public/refonte/pages/landings-portes.css");
-    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
+    for (const feuille of [
+      "landings-portes",
+      "landing-indeed",
+      "landing-leboncoin",
+      "landing-tour",
+    ]) {
+      const css = lire(`public/refonte/pages/${feuille}.css`);
+      expect(css, feuille).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
+    }
     expect(DOSSIERS.length).toBe(5);
+  });
+
+  it("annonces : deux pages distinctes, boutons suivis (`a.btn` dans `.lp-app`), emplacements gardés", () => {
+    const indeed = renderToStaticMarkup(CorpsAnnonce2027({ source: "indeed" }));
+    const leboncoin = renderToStaticMarkup(CorpsAnnonce2027({ source: "leboncoin" }));
+    expect(indeed).toContain("li-hero");
+    expect(leboncoin).toContain("lb-hero");
+    for (const html of [indeed, leboncoin]) {
+      const boutons = html.match(/<a [^>]*class="[^"]*\bbtn\b[^"]*"[^>]*>/g) ?? [];
+      expect(boutons).toHaveLength(2);
+      for (const b of boutons) expect(b).toMatch(/\blp-app\b/);
+      expect(html).toContain("depuis=annonce-haut");
+      expect(html).toContain('depuis=annonce"');
+      expect(html).not.toMatch(/parrain/i);
+    }
   });
 
   it("le Tour garde les emplacements mesurés et la mesure des utm", () => {
     const html = renderToStaticMarkup(CorpsTour2027({}));
     expect(html).toContain("depuis=tdf-heros");
     expect(html).toContain("depuis=tdf-final");
-    expect(html.match(/data-tdf-cta/g)).toHaveLength(2);
+    expect(html).toContain("depuis=tdf-collant");
+    expect(html.match(/data-tdf-cta/g)).toHaveLength(3);
+    // La carte est celle du site, réutilisée : le dossier `carte-france` n'est pas recopié dans la page.
+    expect(lire("src/app/tour-france-ia/_v2027/visuels.tsx")).toContain(
+      'from "@/components/carte-france/CarteFranceUnique"',
+    );
+    expect(html).toContain('"@type":"FAQPage"');
+    expect(html).toContain('"@type":"BreadcrumbList"');
+    expect(html).not.toContain('"@type":"HowTo"');
   });
 });

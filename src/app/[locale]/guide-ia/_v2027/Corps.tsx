@@ -331,7 +331,7 @@ export function CorpsGuideIa2027() {
                   Pour qui, <Acc>pour quoi faire</Acc>
                 </>
               }
-              appui="Quatre parcours, selon votre taille."
+              appui="Deux parcours, selon votre taille."
             />
             <ul
               className="g-pro m-car"

@@ -1,0 +1,107 @@
+{
+  "id": "OC-48",
+  "requete_principale": "page qui recule sur Google",
+  "titre_question": "Repérer une page qui recule sur Google avec l'IA ?",
+  "meta_description": "Repérer une page qui recule sur Google avec l'IA : suivi hebdomadaire, alerte et pistes à vérifier. Exemple sur données fictives et ses limites.",
+  "reponse_directe": "L'IA peut vous aider à repérer une page qui recule sur Google en comparant chaque semaine les positions relevées et en proposant des pistes. Axion-IA.com met en place ce suivi avec les TPE et les PME ; la personne responsable du site décide des corrections.",
+  "definition": "Une page qui recule sur Google apparaît plus bas qu'auparavant dans les résultats d'une recherche donnée, ce qui peut la rendre moins visible pour vos clients.",
+  "intertitres": {
+    "gain": "Regarder avant que les demandes baissent",
+    "demonstration": "Trois pages suivies, une à examiner",
+    "situation": "Le produit phare qui descend",
+    "moyen": "Du relevé à la piste",
+    "conditions": "Un relevé seul ne prouve rien",
+    "validation": "Qui décide de corriger ?",
+    "questions": "Vos questions sur le suivi des pages"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA compare les positions relevées, signale les reculs et envoie à la personne responsable du site une alerte avec des pistes.",
+  "demonstration": {
+    "entree": [
+      "Lundi 14 septembre 2026, relevé hebdomadaire. Une recherche par page, position le 7 puis le 14 :",
+      "« tabouret en chêne », 4 puis 11 ; « table basse en bois », 6 puis 6 ; « banc en bois », 8 puis 5.",
+      "Page du tabouret : lien vers les dimensions cassé ; une page concurrente détaille les siennes."
+    ],
+    "traitement": [
+      "Écart = position du 14 comparée à celle du 7.",
+      "Un recul d'au moins trois places déclenche une alerte, seuil choisi pour l'exemple."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : positions de trois pages au 14 septembre",
+      "colonnes": ["Recherche suivie", "Position le 7", "Position le 14", "Signal"],
+      "lignes": [
+        ["Tabouret en chêne", "4", "11", "Recul de 7 places : alerte"],
+        ["Table basse en bois", "6", "6", "Stable"],
+        ["Banc en bois", "8", "5", "Gain de 3 places"]
+      ]
+    },
+    "lecture": "Seule la page du tabouret déclenche l'alerte. Les pistes sont de réparer le lien et de préciser les dimensions, sans certitude que ces corrections changent la position relevée ensuite."
+  },
+  "prerequis": [
+    "La liste des pages qui comptent pour votre activité.",
+    "Les recherches que vos clients tapent, à suivre par page.",
+    "Une personne capable de modifier le site ou de transmettre."
+  ],
+  "limites": [
+    "Une position varie selon le lieu, l'appareil et le moment : un seul relevé ne suffit pas à conclure.",
+    "Les pistes proposées sont des hypothèses à vérifier sur la page, jamais la cause certaine du recul."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quelles pages de mon site faut-il suivre en premier ?",
+      "reponse": "Suivez d'abord les pages qui amènent des demandes ou des ventes : produit phare, service principal, page locale. Associez à chacune quelques recherches que vos clients tapent vraiment. Une courte liste se lit chaque semaine ; une longue liste produit des alertes que plus personne n'ouvre."
+    },
+    {
+      "question": "Un recul d'une semaine est-il inquiétant ?",
+      "reponse": "Un recul observé sur une seule semaine n'est pas forcément inquiétant, car les résultats bougent d'eux-mêmes. Regardez s'il se confirme au relevé suivant et s'il touche plusieurs recherches. Si la page compte beaucoup, vérifiez tout de suite les points simples, comme un lien cassé."
+    },
+    {
+      "question": "Une correction peut-elle rendre à la page sa place ?",
+      "reponse": "Une correction peut aider une page à remonter, mais son retour à l'ancienne place reste incertain. Le moteur de recherche et les pages concurrentes changent aussi. Notez la date et la nature de chaque modification, puis regardez les relevés suivants pour juger ce qui mérite d'être poursuivi."
+    },
+    {
+      "question": "Que faire de l'alerte si une agence gère le site ?",
+      "reponse": "L'alerte peut être transmise à l'agence qui gère le site, avec la page, la recherche, les positions relevées et les pistes. Demandez-lui ce qu'elle a vérifié et ce qu'elle propose. Vous gardez la main sur les priorités, surtout quand plusieurs pages reculent en même temps."
+    },
+    {
+      "question": "Le suivi remplace-t-il la mesure des demandes reçues ?",
+      "reponse": "Non, le suivi des positions ne remplace pas la mesure des demandes reçues par appel, formulaire ou commande. Une page peut reculer sans effet visible, ou rester bien placée et moins convaincre. Regardez les deux ensemble avant de décider où passer du temps en premier."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Positions fictives de trois pages sur deux relevés ; le recul du tabouret est mis en couleur.",
+    "legende": "Données fictives : une page recule nettement en une semaine.",
+    "lignes": [
+      ["Tabouret", "4 → 11"],
+      ["Table basse", "6 → 6"],
+      ["Banc", "8 → 5"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les pages importantes suivies chaque semaine",
+    "resume_court": "Les positions de vos pages clés sont relevées chaque semaine, avec une alerte et des pistes quand l'une recule.",
+    "ce_que_ca_change": "Vous pouvez remarquer un recul sans attendre que les appels se fassent plus rares. La personne qui gère le site reçoit la page concernée et des points précis à vérifier.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un commerçant cherche son produit phare sur Google et ne le trouve désormais plus en tête des résultats. Personne n'avait vérifié sa place depuis des mois, et il ignore s'il faut revoir le texte, la photo ou un lien.",
+    "moyen": "Vous choisissez les pages et les recherches. Leur position est relevée chaque semaine et comparée à la précédente. Dès que le recul convenu est atteint, la page est examinée : contenu, liens et pages concurrentes, puis les pistes sont envoyées.",
+    "etapes": [
+      "Vous choisissez les pages à suivre",
+      "Le suivi et les alertes sont réglés avec vous",
+      "La personne responsable du site lit les pistes",
+      "Elle décide des corrections à faire"
+    ],
+    "validation_humaine": "La personne responsable du site vérifie les pistes puis décide des corrections à faire ; aucune page n'est modifiée sans sa décision.",
+    "formation_associee": "Votre équipe apprend à repérer une page en baisse et à la corriger."
+  },
+  "a_verifier_droit": null
+}

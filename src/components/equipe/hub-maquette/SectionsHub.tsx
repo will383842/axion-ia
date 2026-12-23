@@ -386,7 +386,7 @@ export function SectionPersonnes({
   const joindre = (
     <aside className="pc-join" key="join">
       <p className="ct">
-        Vous connaissez des dirigeants de TPE, PME, ETI, associations ou fédérations ?
+        Vous connaissez des dirigeants de TPE, PME, associations ou fédérations ?
       </p>
       <LienHub className="btn" href={lienJoindre.href}>
         {lienJoindre.libelle} <Fleche />

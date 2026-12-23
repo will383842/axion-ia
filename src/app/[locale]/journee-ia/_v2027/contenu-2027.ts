@@ -123,8 +123,8 @@ export const PILIERS = [
   {
     id: "p4",
     icone: "j-bouclier",
-    gros: "Kit règles d’usage de l’IA",
-    court: "inclus",
+    gros: "Règles d’usage de l’IA",
+    court: "incluses",
     long: " : des règles écrites, communes à toute l’équipe",
     conditions: false,
   },
@@ -158,8 +158,7 @@ export const RECEVEZ = {
     },
     {
       image: "gain-kit",
-      texte:
-        "Le kit règles d’usage de l’IA, inclus : des règles écrites, communes à toute l’équipe",
+      texte: "Les règles d’usage de l’IA, incluses : écrites, communes à toute l’équipe",
     },
   ],
   lignes: [
@@ -308,20 +307,20 @@ export const CONDITIONS = {
   ],
 } as const;
 
-// ── Chez vous, du dirigeant seul au grand groupe ────────────────────────────────────────────────────────────────────
+// ── Chez vous, de l'artisan à la collectivité ───────────────────────────────────────────────────────────────────────
 
 export const STRUCTURES = {
-  titre: { avant: "Chez vous, du dirigeant seul au grand ", accent: "groupe" },
-  alt: "Six structures côte à côte, de la boutique d’artisan à la tour de grand groupe.",
+  titre: { avant: "Chez vous, de l’artisan à la ", accent: "collectivité" },
+  alt: "Six structures côte à côte, de la boutique d’artisan aux immeubles de bureaux.",
   ligne1: [
     { nom: "Artisan", exemple: "Bons d’intervention." },
-    { nom: "TPE · PME", exemple: "Rapports mensuels." },
-    { nom: "ETI", exemple: "Veille réglementaire." },
+    { nom: "TPE", exemple: "Planning de la semaine." },
+    { nom: "PME", exemple: "Rapports mensuels." },
   ],
   ligne2: [
     { nom: "Association", exemple: "Subventions." },
     { nom: "Collectivité", exemple: "Arrêtés." },
-    { nom: "Grand groupe", exemple: "Appels d’offres." },
+    { nom: "Administration", exemple: "Appels d’offres." },
   ],
 } as const;
 

@@ -161,7 +161,7 @@
 .p27 .hb-mep-p b{font-weight:800}
 .p27 .hb-start-g{align-items:stretch}
 @media(max-width:767px){.p27 .hb-start-g{grid-template-columns:1fr}}@media(min-width:1024px){.p27 .hb-aut-g{align-content:stretch;grid-auto-rows:1fr}}@media(max-width:767px){.p27 .hb-start-g{grid-template-columns:minmax(0,1fr)}}.p27 .hb-src{padding:28px 0 40px}.p27 .hb-src p{font:500 1rem/1.55 var(--font-sans);color:var(--color-fg-soft);max-width:80ch;margin:0}.p27 .hb-src p+p{margin-top:8px}.p27 .hb-src a{color:var(--color-terracotta-deep);text-underline-offset:3px}.p27 .hb-vcond{font:500 1rem/1.5 var(--font-sans);margin:0;max-width:56ch;min-width:0}.p27 .hb-vcond a{color:var(--color-paper);text-underline-offset:3px}
-.p27 .hb-gain{margin:0;font:700 1.125rem/1.4 var(--font-sans);color:var(--color-paper);max-width:36ch}
+.p27 .hb-gain{margin:0;font:700 1.125rem/1.4 var(--font-sans);color:var(--color-paper);max-width:36ch;text-wrap:balance;overflow-wrap:anywhere}
 .p27 .hb-nous{margin:0;color:var(--color-paper);font:600 1rem/1.4 var(--font-sans)}
 .p27 .hb-orgt{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none;max-width:62ch;font:500 1rem/1.5 var(--font-sans);color:var(--color-fg-soft)}
 .p27 .hb-lire-c:has(.hb-orgt){max-width:none}
@@ -178,14 +178,34 @@
 .p27 .hb-pause:has(.hb-pause-in:checked) .hb-i-p{display:none}
 .p27 .hb-pause:has(.hb-pause-in:focus-visible){outline:3px solid var(--color-terracotta);outline-offset:2px}
 /* Une variante à la fois, changée à chaque tour de 9 s (trois tours de 3 s) : le script de la maquette la changeait à chaque tour. */
+/* Finition : l'ancienne version animait `display` ; une variante en `display:none` ne démarre pas son animation
+   (mesuré, Chrome 159 : les variantes 2 et 3 ne s'affichaient jamais, les cases 1 et 3 restaient VIDES 6 s sur 9).
+   Les trois variantes sont maintenant empilées dans la même cellule (hauteur stable, CLS 0) et c'est `visibility`
+   qui tourne, par paliers nets (`step-end`). Sans animation (mouvement réduit), rien ne change : seule `.on` s'affiche. */
 @media (prefers-reduced-motion:no-preference){
-.p27 .hb-sw .hb-v{animation:9s infinite}
+.p27 .hb-sw{display:grid;align-items:center}
+.p27 .hb-sw .hb-v{grid-area:1/1;display:flex;visibility:hidden;animation:9s step-end infinite}
+.p27 .hb-sw .hb-v.on{visibility:visible}
 .p27 .hb-sw .hb-v:nth-child(1){animation-name:hb-var1}
 .p27 .hb-sw .hb-v:nth-child(2){animation-name:hb-var2}
 .p27 .hb-sw .hb-v:nth-child(3){animation-name:hb-var3}
 }
-@keyframes hb-var1{0%{display:flex}33.3%,100%{display:none}}
-@keyframes hb-var2{0%,33.3%{display:none}33.4%{display:flex}66.6%,100%{display:none}}
-@keyframes hb-var3{0%,66.6%{display:none}66.7%,100%{display:flex}}
+@keyframes hb-var1{0%{visibility:visible}33.4%,100%{visibility:hidden}}
+@keyframes hb-var2{0%{visibility:hidden}33.4%{visibility:visible}66.7%,100%{visibility:hidden}}
+@keyframes hb-var3{0%{visibility:hidden}66.7%,100%{visibility:visible}}
 /* Lien de la mention de production : souligné (le reset des liens du site retire le soulignement du navigateur ; axe link-in-text-block). */
 .p27 .hb-src a{text-decoration:underline}
+/* Finition (décembre 2026). */
+/* Liens dans une phrase : soulignés, comme sur la maquette (le reset du site retire le soulignement du navigateur). */
+.p27 .hb-vcond a,.p27 .hb-nous a{text-decoration:underline;text-underline-offset:3px}
+/* Titre principal, au téléphone et à la tablette (une colonne) : l'incise en italique tient sur une ligne et passe à la
+   ligne d'un bloc (plus de « et ce » laissé seul en fin de ligne). Sous 380 px et sur deux colonnes, elle reste dans
+   le fil du titre : mesuré, la mettre en bloc y ajouterait une ligne. */
+@media(min-width:380px) and (max-width:899.98px){.p27 .hb-h1 .acc{display:block}}
+/* Mot composé qui ne se coupe pas au trait d'union (« prépare- / t-elle », « e- / mails »). En `inline-block` et non
+   en `white-space:nowrap` : ce dernier coupe l'équilibrage des lignes du titre (`text-wrap:balance`, mesuré). */
+.p27 .cu-ins{display:inline-block}
+/* « Axion-IA.com » de la mention de production (classe posée par `commun.tsx`) : la règle manquait dans cette feuille. */
+.p27 .cu-nw{white-space:nowrap}
+/* Démonstration : pas de mot seul en dernière ligne (« échéance du / 15 »). */
+.p27 .hb-vt small{text-wrap:pretty}

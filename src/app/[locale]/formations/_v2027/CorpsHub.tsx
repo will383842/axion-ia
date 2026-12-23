@@ -10,6 +10,7 @@ import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027"
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { Faq } from "@/components/pages-2027/socle/Faq";
+import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
@@ -32,16 +33,20 @@ import {
   SEMINAIRE_GRAND,
   SEMINAIRE_SLUG,
 } from "./contenu-2027";
+import { ImagesGalerieService } from "@/components/galerie/ImagesGalerieService";
+import { fichesGaleriePourService } from "@/server/image-bank/liens-croises";
 import { nomPublic } from "./fiche-donnees";
 import { Fleche, Icone, SpriteFormations } from "./Icone";
 import { grapheHub2027 } from "./jsonld-2027";
+import { FAQ_RETROUVEE_FORMATIONS, SUJET_FAQ_RETROUVEE_FORMATIONS } from "./faq-retrouvee-hub-2027";
 
 const VISUEL_HUB = "/refonte/pages/formations/carte-formations.svg";
 
 const href = (slug: string) => `/fr/formations/${slug}`;
 
 /** Hub /fr/formations v2027 : composant serveur, aucun JavaScript client. */
-export function CorpsFormations2027() {
+export async function CorpsFormations2027() {
+  const fichesGalerie = await fichesGaleriePourService(["interventions"]);
   const generales = getFormationsV2ByCategorie("generale");
   const metiers = getFormationsV2ByCategorie("metier");
   const secteurs = getFormationsV2ByCategorie("secteur");
@@ -270,7 +275,13 @@ export function CorpsFormations2027() {
 
       <Section id="questions" etiquette="t-faq">
         <Titre niveau={2} texte={HUB_SECTIONS.faq} large id="t-faq" />
-        <Faq id="faq-formations" questions={FAQ_HUB} jsonLd autresApres={3} />
+        <Faq
+          id="faq-formations"
+          questions={FAQ_HUB}
+          jsonLd
+          autresApres={3}
+          enPlus={FAQ_RETROUVEE_FORMATIONS}
+        />
         <p className="fm-maj">
           Page mise à jour le <time dateTime={DATE_MAJ_2027}>{DATE_MAJ_2027_LISIBLE}</time> ·{" "}
           <Link href="/fr/equipe/williams" prefetch={false}>
@@ -280,6 +291,11 @@ export function CorpsFormations2027() {
         </p>
       </Section>
 
+      <ImagesGalerieService
+        fiches={fichesGalerie}
+        titre={{ avant: "Les formations IA ", accent: "en images" }}
+        fond="sable"
+      />
       <BandeauNuit titre={HUB_SECTIONS.fin} appui={APPUI_FIN} classe="fm-nuit">
         <BoutonAppel depuis="formations-fin" classe="btn-p clair p27-btn" fleche={<Fleche />} />
         <Link href="/fr/contact" prefetch={false}>
@@ -297,6 +313,7 @@ export function CorpsFormations2027() {
           </Link>
         </nav>
       </BandeauNuit>
+      <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_FORMATIONS} questions={FAQ_RETROUVEE_FORMATIONS} />
       <JsonLd graphe={grapheHub2027()} />
     </CadrePage2027>
   );

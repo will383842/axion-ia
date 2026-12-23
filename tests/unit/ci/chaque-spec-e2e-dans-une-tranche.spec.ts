@@ -67,31 +67,44 @@ describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni do
     }
   });
 
-  it("le mode « pages » ne joue QUE des tranches du jeu complet (ou la tranche 7 : refonte, a11y, smoke, i18n)", () => {
-    expect(MATRICE.pages.map((t) => t.tranche)).toEqual([2, 7]);
-    for (const t of MATRICE.pages) {
-      expect(t.total).toBe(MATRICE.pages.length);
-      if (t.tranche !== 7) {
-        // Lot C3 : le filtre du mode « pages » n'est plus celui du jeu complet (la tranche 2 du
-        // jeu complet est `refonte/`). Il ne doit viser que des specs que le jeu complet joue aussi.
-        // Garde figée : le filtre ne vise que `qualiopi/public-routes.spec.ts`, et chaque spec visé
-        // est dans cette liste attendue (un filtre élargi ou déplacé la fait rougir).
-        const ATTENDUS = [
-          "/home/runner/work/axion-ia/axion-ia/tests/e2e/qualiopi/public-routes.spec.ts",
-        ];
-        const joues = SPECS.filter((s) => new RegExp(t.filtre, "i").test(s));
-        expect(joues).toContain(ATTENDUS[0]);
-        for (const s of joues) expect(ATTENDUS).toContain(s);
-        for (const s of ATTENDUS) expect(tranchesDe(s).length).toBeGreaterThan(0);
-      }
-    }
-    // Le tranche 7 ne prend que des specs de la liste blanche des pages, jamais du serveur/DB métier.
-    const sept = MATRICE.pages.find((t) => t.tranche === 7)!;
-    const joues = SPECS.filter((s) => new RegExp(sept.filtre, "i").test(s));
-    expect(joues.length).toBeGreaterThan(0);
-    for (const s of joues) {
-      expect(s).toMatch(/\/tests\/e2e\/(refonte\/|a11y\.spec|smoke\.spec|i18n\.spec)/);
-    }
+  it("le mode « pages » joue 3 tranches (2, 7, 8) : la 2 = public-routes, a11y, smoke, i18n ; la 7 et la 8 = refonte", () => {
+    expect(MATRICE.pages.map((t) => t.tranche)).toEqual([2, 7, 8]);
+    for (const t of MATRICE.pages) expect(t.total).toBe(MATRICE.pages.length);
+    const joues = (n: number) => {
+      const t = MATRICE.pages.find((x) => x.tranche === n)!;
+      return SPECS.filter((s) => new RegExp(t.filtre, "i").test(s));
+    };
+    // La 2 : seulement public-routes, a11y, smoke, i18n (jamais du serveur/DB métier).
+    const deux = joues(2);
+    expect(deux.length).toBeGreaterThan(0);
+    expect(deux).toContain(
+      "/home/runner/work/axion-ia/axion-ia/tests/e2e/qualiopi/public-routes.spec.ts",
+    );
+    for (const s of deux)
+      expect(s).toMatch(
+        /\/tests\/e2e\/(qualiopi\/public-routes\.spec|a11y\.spec|smoke\.spec|i18n\.spec)/,
+      );
+    // La 7 et la 8 : seulement des specs refonte, et sans recouvrement.
+    const sept = joues(7);
+    const huit = joues(8);
+    expect(sept.length).toBeGreaterThan(0);
+    expect(huit.length).toBeGreaterThan(0);
+    for (const s of [...sept, ...huit]) expect(s).toMatch(/\/tests\/e2e\/refonte\//);
+    expect(sept.filter((s) => huit.includes(s))).toEqual([]);
+    expect(sept.filter((s) => deux.includes(s))).toEqual([]);
+    expect(huit.filter((s) => deux.includes(s))).toEqual([]);
+  });
+
+  it("le mode « pages » joue exactement les mêmes fichiers qu'avec l'ancien couple de filtres (CI-PAGES-8)", () => {
+    const ANCIENS = [
+      "tests/e2e/qualiopi/public-routes\\.spec",
+      "tests/e2e/(refonte/|a11y\\.spec|smoke\\.spec|i18n\\.spec)",
+    ];
+    const jouesPar = (filtres: string[]) =>
+      SPECS.filter((s) => filtres.some((f) => new RegExp(f, "i").test(s))).sort();
+    const nouveaux = jouesPar(MATRICE.pages.map((t) => t.filtre));
+    expect(nouveaux).toEqual(jouesPar(ANCIENS));
+    expect(nouveaux.length).toBeGreaterThan(0);
   });
 
   it("la tranche 1 est le RESTE : un spec neuf, hors de tout dossier connu, y tombe", () => {
@@ -115,7 +128,7 @@ describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni do
   it("les étapes propres à une seule tranche visent une tranche qui existe", () => {
     const visees = [...GATE_B.matchAll(/matrix\.tranche == (\d+)/g)].map((m) => Number(m[1]));
     expect(visees).not.toEqual([]);
-    for (const n of visees) expect([...NUMEROS, 7]).toContain(n);
+    for (const n of visees) expect([...NUMEROS, 7, 8]).toContain(n);
   });
 
   it("une tranche ne laisse sa preuve que si sa suite a réussi", () => {
@@ -129,7 +142,7 @@ describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni do
     expect(VERDICT).toContain("TRANCHES: ${{ needs.portee.outputs.tranches }}");
     expect(VERDICT).toContain("for t in ${attendu}; do");
     expect(VERDICT).toContain('attendu="1 2 3 4 5"');
-    expect(VERDICT).toContain('attendu="2 7"');
+    expect(VERDICT).toContain('attendu="2 7 8"');
     expect(VERDICT).toContain("pattern: preuve-gate-b-${{ github.run_id }}-*");
     expect(VERDICT).toContain('if [ ! -s "preuves/tranche-${t}" ]; then');
     expect(VERDICT).not.toContain("continue-on-error");

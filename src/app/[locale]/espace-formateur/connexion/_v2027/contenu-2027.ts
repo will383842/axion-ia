@@ -15,3 +15,9 @@ export const ALERTES = {
 } as const;
 export const AIDE = "Un souci pour vous connecter ? Écrivez à contact@axion-ia.com.";
 export const TITRE_META = "Connexion à l’espace formateur · Axion-IA.com";
+/** Le trajet du lien, en trois disques (panneau visuel de la porte). */
+export const ETAPES = [
+  { titre: "Vous donnez votre adresse", picto: "plume" },
+  { titre: "Le lien arrive par e-mail", picto: "courrier" },
+  { titre: "Votre espace s'ouvre", picto: "cle" },
+] as const;
