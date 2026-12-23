@@ -274,14 +274,19 @@ interface Budget {
   octets: number;
 }
 
+/** Ancien fichier Office (objet OLE), archive ou document ZIP, programme. */
+function signatureRefusee(o: Uint8Array): boolean {
+  return commencePar(o, OLE) || commencePar(o, ZIP) || estExecutable(o);
+}
+
 /**
- * Les premiers octets d'une entrée sont-ils ceux d'un ancien fichier Office
- * (objet OLE) ? Illisible, indécidable ou budget épuisé : refusé. `debut` = les
- * premiers octets de ses données, `methode` = celle de l'en-tête local.
+ * Les premiers octets d'une entrée ont-ils une signature refusée ? Illisible,
+ * indécidable ou budget épuisé : refusé. `debut` = les premiers octets de ses
+ * données, `methode` = celle de l'en-tête local.
  */
 function debutRefuse(debut: Uint8Array, methode: number, budget: Budget): boolean {
+  if (methode === 0) return signatureRefusee(debut);
   if (commencePar(debut, OLE)) return true;
-  if (methode === 0) return false;
   if (methode !== 8) return true;
   // Par tranches croissantes : on ne décompresse que de quoi lire la signature.
   // Un appel rend au plus ~1 032 fois sa tranche (528 Ko) : le budget borne la somme.
@@ -299,8 +304,9 @@ function debutRefuse(debut: Uint8Array, methode: number, budget: Budget): boolea
     }
     budget.octets -= lu.buffer.length;
     if (budget.octets < 0) return true;
-    if (lu.buffer.length >= OLE.length) return commencePar(lu.buffer, OLE);
-    // Flux terminé avant 8 octets : ce n'est pas un fichier Office.
+    if (signatureRefusee(lu.buffer)) return true;
+    if (lu.buffer.length >= OLE.length) return false;
+    // Flux terminé avant 8 octets, sans signature refusée.
     if (lu.engine.bytesWritten < tranche.length) return false;
     // Tout est consommé sans 8 octets : indécidable si la capture est pleine.
     if (n >= debut.length) return debut.length >= TAILLE_DEBUT_OBJET;
@@ -356,6 +362,8 @@ interface EnteteLocal {
   readonly methode: number;
   /** Position ABSOLUE de ses données. */
   readonly donnees: number;
+  /** Annonce lui-même aucune donnée (et aucun descripteur à suivre). */
+  readonly vide: boolean;
 }
 
 /**
@@ -363,13 +371,15 @@ interface EnteteLocal {
  * données cachées avant ou après, entrée sans en-tête local concordant ou qui en
  * chevauche une autre, manifeste qui annonce un chiffrement ou des macros.
  * `queue` = les derniers octets du fichier, `taille` = sa taille réelle,
- * `locaux` = les en-têtes locaux vus, par position.
+ * `locaux` = les en-têtes locaux vus, par position. `suivis` = les entrées
+ * stockées dont les données commencent comme un en-tête ZIP, par position.
  */
 function motifStructureOdt(
   queue: Uint8Array,
   taille: number,
   capte: Capture | null,
   locaux: ReadonlyMap<number, EnteteLocal>,
+  suivis: ReadonlySet<number>,
 ): MotifRefus | null {
   const decalage = taille - queue.length;
   let eocd = queue.length - 22;
@@ -388,6 +398,8 @@ function motifStructureOdt(
   let decompresse = 0;
   let manifeste: { methode: number; comprime: number; local: number } | null = null;
   const plages: Array<readonly [debut: number, fin: number]> = [];
+  /** Taille stockée de chaque entrée, par position de son en-tête local. */
+  const tailles = new Map<number, number>();
   while (i + 46 <= eocd) {
     if (u32(queue, i) !== 0x02014b50) return "contenu";
     if ((u16(queue, i + 8) & 0x1) !== 0) return "contenu"; // entrée chiffrée
@@ -412,6 +424,7 @@ function motifStructureOdt(
       return "contenu";
     }
     plages.push([position, local.donnees + u32(queue, i + 20)]);
+    tailles.set(position, u32(queue, i + 20));
     if (nom.toLowerCase() === "meta-inf/manifest.xml") {
       if (manifeste) return "contenu";
       manifeste = {
@@ -434,6 +447,15 @@ function motifStructureOdt(
     finPrecedente = fin;
   }
   if (finPrecedente > debutRepertoire) return "contenu";
+  // Une entrée VIDE est suivie de l'en-tête de l'entrée suivante : seul ce cas est
+  // admis. Sinon, c'est une archive rangée dans le document.
+  for (const position of suivis) {
+    const local = locaux.get(position)!;
+    const stockee = tailles.get(position);
+    // Hors répertoire central, seul l'en-tête local dit sa taille.
+    const vide = stockee === undefined ? local.vide : stockee === 0 && tailles.has(local.donnees);
+    if (!vide) return "contenu";
+  }
   return manifeste ? motifManifeste(manifeste, capte) : null;
 }
 
@@ -461,6 +483,7 @@ function motifManifeste(
     return "contenu";
   }
   // UTF-16 ou entités : le texte ne se cherche plus tel quel. En doute, refusé.
+  if (signatureRefusee(Buffer.from(texte, "utf8"))) return "contenu";
   if (texte.includes("\u0000") || texte.includes("&#") || texte.includes("<!ENTITY")) {
     return "contenu";
   }
@@ -515,6 +538,8 @@ export class ScruteurPieceJointe {
   private total = 0;
   private manifeste: Capture | null = null;
   private objets: Capture[] = [];
+  /** Entrées stockées commençant comme un ZIP : jugées avec le répertoire. */
+  private readonly suivis = new Set<number>();
   private readonly locaux = new Map<number, EnteteLocal>();
   private readonly budget: Budget = {
     appels: MAX_DECOMPRESSIONS,
@@ -612,6 +637,7 @@ export class ScruteurPieceJointe {
       nom: Buffer.from(vue.subarray(i + 30, fin)).toString("latin1"),
       methode,
       donnees: debut,
+      vide: (u16(vue, i + 6) & 0x8) === 0 && u32(vue, i + 18) === 0,
     });
     if (nom.toLowerCase() === "meta-inf/manifest.xml") {
       // Un seul : un second en-tête à ce nom cacherait lequel sera lu.
@@ -639,9 +665,10 @@ export class ScruteurPieceJointe {
   }
 
   private juger(objet: Capture): void {
-    if (!this.motif && debutRefuse(objet.octets, objet.methode, this.budget)) {
-      this.motif = "contenu";
-    }
+    if (this.motif || !debutRefuse(objet.octets, objet.methode, this.budget)) return;
+    // Stockée et « PK » : vide ou pas, seule la taille du répertoire central le dit.
+    if (objet.methode === 0 && commencePar(objet.octets, ZIP)) this.suivis.add(objet.position);
+    else this.motif = "contenu";
   }
 
   verdict(nom: string): ResultatAnalyse {
@@ -655,6 +682,7 @@ export class ScruteurPieceJointe {
         this.total,
         this.manifeste,
         this.locaux,
+        this.suivis,
       );
       if (motif) return refus(motif, nom);
     }

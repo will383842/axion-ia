@@ -52,6 +52,9 @@ function leurre(longueur: number): Buffer {
 }
 const repete = (b: Buffer, fois: number) => Buffer.concat(Array<Buffer>(fois).fill(b));
 
+/** Un octet neutre devant : sinon l'entrée porteuse est refusée pour sa seule signature ZIP. */
+const enfoui = (b: Buffer) => Buffer.concat([Buffer.from("."), b]);
+
 /** Une entrée cachée (en-tête local et données), absente du répertoire central. */
 function cachee(entree: Entree): Buffer {
   const z = Buffer.from(fabriquerZip([entree]));
@@ -85,7 +88,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("coût borné (pas de gel du serveur)", () => {
   it("des milliers de faux en-têtes à nom de 64 Ko : aucun nom démesuré n'est décodé", () => {
-    const o = odt(["Pictures/a.bin", repete(leurre(0xffff), 6800)], SAIN);
+    const o = odt(["Pictures/a.bin", enfoui(repete(leurre(0xffff), 6800))], SAIN);
     const decode = vi.spyOn(TextDecoder.prototype, "decode");
     expect(juger(o)).toMatchObject({ ok: false, motif: "contenu" });
     expect(decode.mock.calls.length).toBeLessThan(10);
@@ -93,7 +96,7 @@ describe("coût borné (pas de gel du serveur)", () => {
   });
 
   it("des faux en-têtes chevauchants à nom court : leur nombre est plafonné", () => {
-    const o = odt(["Pictures/a.bin", repete(leurre(40), 30_000)], SAIN);
+    const o = odt(["Pictures/a.bin", enfoui(repete(leurre(40), 30_000))], SAIN);
     const decode = vi.spyOn(TextDecoder.prototype, "decode");
     expect(juger(o)).toMatchObject({ ok: false, motif: "contenu" });
     expect(decode.mock.calls.length).toBeLessThanOrEqual(20_001);
@@ -131,7 +134,7 @@ function toutesCompressees(o: Uint8Array, prefixe: string): Uint8Array {
 describe("budget de décompression cumulé par fichier", () => {
   it("des entrées chevauchantes vers une même zone très compressée : arrêt au budget", () => {
     const zone = presser(Buffer.alloc(4 * 1024 * 1024));
-    const o = odt(["Pictures/a.bin", chevauchants(2000, zone)], SAIN);
+    const o = odt(["Pictures/a.bin", enfoui(chevauchants(2000, zone))], SAIN);
     expect(juger(o, 64 * 1024)).toMatchObject({ ok: false, motif: "contenu" });
     expect(zlib.octets).toBeLessThan(34 * 1024 * 1024);
     expect(zlib.appels).toBeLessThan(2000);
@@ -163,7 +166,7 @@ describe("plafond d'en-têtes locaux, sans chevauchement ni nom anormal", () => 
     [19_000, true],
     [20_000, false],
   ])("%i en-têtes cachés avec extension : accepté = %s", (n, ok) => {
-    const o = odt(["Pictures/a.bin", repete(entete, n)], SAIN);
+    const o = odt(["Pictures/a.bin", enfoui(repete(entete, n))], SAIN);
     expect(juger(o, 64 * 1024)).toMatchObject({ ok });
   });
 });
@@ -217,20 +220,20 @@ describe("un leurre ne masque pas la suite", () => {
   const BASIC: Entree = ["Basic/Standard/M.xml", "Sub Main"];
 
   it.each(DECOUPES_FINES)("nom annoncé au-delà des octets reçus (pas %s)", (pas) => {
-    const o = odt(SAIN, ["Pictures/a.bin", Buffer.concat([leurre(0xffff), cachee(BASIC)])]);
+    const o = odt(SAIN, ["Pictures/a.bin", enfoui(Buffer.concat([leurre(0xffff), cachee(BASIC)]))]);
     expect(juger(o, pas)).toMatchObject({ ok: false });
   });
 
   it.each(DECOUPES_FINES)(
     "nom court qui dépasse la fin : la suite est examinée (pas %s)",
     (pas) => {
-      const o = odt(SAIN, ["Pictures/a.bin", Buffer.concat([leurre(1000), cachee(BASIC)])]);
+      const o = odt(SAIN, ["Pictures/a.bin", enfoui(Buffer.concat([leurre(1000), cachee(BASIC)]))]);
       expect(juger(o, pas)).toMatchObject({ ok: false, motif: "macros" });
     },
   );
 
   it.each(DECOUPES_FINES)("en-tête resté en attente à la fin : refusé (pas %s)", (pas) => {
-    const o = odt(SAIN, ["Pictures/a.bin", leurre(1000)]);
+    const o = odt(SAIN, ["Pictures/a.bin", enfoui(leurre(1000))]);
     expect(juger(o, pas)).toMatchObject({ ok: false, motif: "contenu" });
   });
 });
@@ -257,7 +260,7 @@ describe("manifeste lu pendant le flux", () => {
   });
 
   it("un second en-tête de manifeste est refusé", () => {
-    const o = odt(["Pictures/a.bin", cachee(SAIN)], SAIN, GROS);
+    const o = odt(["Pictures/a.bin", enfoui(cachee(SAIN))], SAIN, GROS);
     expect(juger(o, 64 * 1024)).toMatchObject({ ok: false, motif: "contenu" });
   });
 });
@@ -305,6 +308,103 @@ describe("programmes et objets embarqués", () => {
       "Object 2",
     );
     expect(juger(o, 16 * 1024)).toMatchObject({ ok: true });
+  });
+});
+
+describe("signatures embarquées : ZIP et programmes, avec ou sans extension", () => {
+  const REFUS = { ok: false, motif: "contenu" };
+  const bourre = Buffer.alloc(2048, 7);
+  const signatures: ReadonlyArray<readonly [string, Buffer]> = [
+    ["ZIP", Buffer.from("PK\u0003\u0004")],
+    ["MZ", Buffer.from("MZ")],
+    ["ELF", Buffer.from([0x7f, 0x45, 0x4c, 0x46])],
+    ["Mach-O", Buffer.from([0xcf, 0xfa, 0xed, 0xfe])],
+    ["binaire universel", Buffer.from([0xca, 0xfe, 0xba, 0xbe])],
+    ["script", Buffer.from("#!")],
+  ];
+
+  it.each(signatures)("%s : stocké, compressé, ou plus court que 8 octets", (_, sig) => {
+    for (const contenu of [Buffer.concat([sig, bourre]), sig]) {
+      for (const nom of ["Object 1", "Pictures/image.png"]) {
+        expect(juger(odt([nom, contenu], SAIN, GROS), 16 * 1024)).toMatchObject(REFUS);
+        const c = declarerCompressee(odt([nom, presser(contenu)], SAIN), nom);
+        expect(juger(c)).toMatchObject(REFUS);
+      }
+    }
+  });
+
+  it.each(DECOUPES)("un vrai ZIP stocké sans extension est refusé (pas %s)", (pas) => {
+    const zip = fabriquerZip([["a.txt", "bonjour"]]);
+    expect(juger(odt(["Object 1", zip], SAIN, GROS), pas)).toMatchObject(REFUS);
+  });
+
+  it("taille nulle annoncée au répertoire central : ne blanchit pas une archive", () => {
+    const b = Buffer.from(odt(["Object 1", fabriquerZip([["a.txt", "x"]])], SAIN));
+    b.writeUInt32LE(0, positions(b, "Object 1").centrale + 20);
+    expect(juger(b)).toMatchObject(REFUS);
+  });
+
+  it.each(DECOUPES)("entrées vides suivies d'une autre entrée : acceptées (pas %s)", (pas) => {
+    const o = odt(
+      ["Configurations2/toolbar/", ""],
+      ["Configurations2/menubar/", ""],
+      ["Configurations2/accelerator/current.xml", ""],
+      SAIN,
+    );
+    expect(juger(o, pas)).toMatchObject({ ok: true });
+  });
+
+  it("un manifeste qui commence comme un programme est refusé", () => {
+    const o = odt(["META-INF/manifest.xml", "#!/bin/sh"]);
+    expect(juger(o)).toMatchObject(REFUS);
+  });
+});
+
+// Structures REPRODUITES (noms, méthodes, premiers octets), non produites par ces logiciels.
+describe("ODT ordinaires de LibreOffice, Word et Google Docs : acceptés", () => {
+  const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
+  const JPG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10]);
+  const XML = '<?xml version="1.0" encoding="UTF-8"?><office:x/>';
+  const commun: Entree[] = [["styles.xml", XML], ["meta.xml", XML], ["settings.xml", XML], SAIN];
+
+  it.each<[string, Entree[]]>([
+    [
+      "LibreOffice",
+      [
+        ["Configurations2/popupmenu/", ""],
+        ["Configurations2/images/Bitmaps/", ""],
+        ["manifest.rdf", XML],
+        ["Thumbnails/thumbnail.png", PNG],
+        ["Pictures/1.png", PNG],
+        ["Pictures/2.svg", "<svg/>"],
+        ["Object 1/content.xml", XML],
+        ["ObjectReplacements/Object 1", Buffer.from("VCLMTF\u0001\u0000")],
+        ["layout-cache", Buffer.from([0, 4, 0, 0, 0])],
+      ],
+    ],
+    [
+      "Word",
+      [
+        ["media/image1.jpeg", JPG],
+        ["media/image2.emf", Buffer.from([1, 0, 0, 0, 108, 0, 0, 0])],
+      ],
+    ],
+    [
+      "Google Docs",
+      [
+        ["Pictures/100000000000.jpg", JPG],
+        ["Pictures/100000000001.png", PNG],
+      ],
+    ],
+  ])("%s, stocké et compressé", (_, entrees) => {
+    expect(juger(odt(...entrees, ...commun))).toMatchObject({ ok: true });
+    const pressees = entrees.map(([n, c]): Entree => [
+      n,
+      n.endsWith("/") ? c : presser(Buffer.from(c)),
+    ]);
+    let o: Uint8Array = odt(...pressees, ...commun);
+    for (const [n] of pressees) if (!n.endsWith("/")) o = declarerCompressee(o, n);
+    expect(juger(o)).toMatchObject({ ok: true });
   });
 });
 
