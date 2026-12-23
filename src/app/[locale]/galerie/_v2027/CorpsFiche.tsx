@@ -25,6 +25,8 @@ export interface PropsFicheGalerie2027 {
   alt: string;
   /** Rubrique de l'image (`image.module`) : règle seulement les couleurs du cadre (charte § 10.3). */
   teinte?: string | null;
+  /** Image jumelle : slug de sa principale, déclaré dans le fil d'Ariane (dernier élément, non lié). */
+  slugCanonique?: string | null;
   /** Résumé « en bref » : il ouvre la page (voir `chapeau`). À défaut, le début de la description, puis la légende. */
   bref: string | null;
   legende: string | null;
@@ -495,7 +497,11 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
                   { nom: "Ressources", href: "/ressources" },
                   { nom: "Banque d’images", href: "/galerie" },
                   ...(p.filRubrique ? [p.filRubrique] : []),
-                  { nom: p.titre, nomVisible: insecables(p.titre), href: `/galerie/${p.slug}` },
+                  {
+                    nom: p.titre,
+                    nomVisible: insecables(p.titre),
+                    href: `/galerie/${p.slugCanonique ?? p.slug}`,
+                  },
                 ]}
               />
             </div>
