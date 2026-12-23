@@ -9,6 +9,7 @@ import { FinNuit2027, Icone2027, type Picto } from "@/components/pages-2027/ress
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { reserveDesLignes } from "@/lib/galerie/lignes-reservees";
 import { chapeau, enParagraphes } from "@/lib/galerie/paragraphes";
+import { SCRIPT_CHOIX_ATTENDU } from "@/lib/galerie/choix-cookies-attendu";
 import { insecables, motAccent, texteFini } from "@/lib/galerie/typographie";
 import { SITE_URL } from "@/lib/seo";
 import { dateLongue } from "@/app/[locale]/actualites/_v2027/commun";
@@ -125,7 +126,7 @@ function Bloc({
 
 /**
  * Page d'une image de la galerie, gabarit UNIQUE (2027) : le corps seul, toutes les données viennent de la page.
- * Composant serveur, aucun JavaScript client. Ordre du HTML, du téléphone et de l'ordinateur : image, titre, une
+ * Composant serveur, aucun composant client (un script en ligne de quelques octets, `SCRIPT_CHOIX_ATTENDU`). Ordre du HTML, du téléphone et de l'ordinateur : image, titre, une
  * phrase, bouton, puis les blocs. À l'ordinateur, l'image reste à l'écran à gauche et le texte défile à droite.
  */
 export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
@@ -170,7 +171,10 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
         className="gf-page"
         aria-labelledby="hero-heading"
         data-teinte={p.logo ? "logo" : (p.teinte ?? "neutre")}
+        // Le script ci-dessous peut poser `data-bandeau` avant l'hydratation, sur cet élément seulement.
+        suppressHydrationWarning
       >
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_CHOIX_ATTENDU }} />
         <div className="p27-in gf-grille">
           <figure className="gf-fig">
             <span className="gf-vitrine">

@@ -467,7 +467,7 @@ export const FAMILLE_DES_IMAGES_BANQUE_2026_12: Readonly<Record<string, string>>
 };
 
 /** Phrase affichée à la place de toute licence sur un logo d'Axion IA (décision du propriétaire). */
-export const MENTION_LOGO_DROITS_RESERVES = "Logo Axion IA : tous droits réservés.";
+export const MENTION_LOGO_DROITS_RESERVES = "Logo Axion-IA.com : tous droits réservés.";
 
 /**
  * Vrai si l'image est un logo d'Axion IA : classée dans un thème dont le module est `logo`

@@ -449,6 +449,33 @@
   }
 }
 
+/* Téléphone, choix cookies pas encore fait : le bandeau (136 px, 153 px à 320 px de large) couvrait le bouton. Le bouton
+   passe juste sous le titre et le cadre, le même pour toutes les images, perd de la hauteur si l'écran est court : le
+   bouton tient au-dessus du bandeau. Le bandeau ne change pas : « Refuser » garde sa place et sa taille.
+   `data-bandeau` : posé avant l'affichage (`choix-cookies-attendu.ts`), donc rien ne bouge (CLS). `:has()` ne sert que
+   si ce script n'a pas tourné (navigation interne) : seul, il déplaçait la fiche au chargement (CLS 0,19 mesuré).
+   28rem = en-tête, marges, titre de trois lignes, bouton et bandeau. Ordre de tabulation inchangé. */
+@media (max-width: 639px) {
+  .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-grille {
+    gap: 24px;
+  }
+  .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-cadre {
+    height: clamp(56vw, 100svh - 28rem, 100vw - 32px);
+  }
+  .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-intro {
+    /* Rangée du bouton réservée (20 + 56 px) : le résumé, reçu avant lui, ne descend pas quand il arrive. */
+    display: grid;
+    grid-template: auto minmax(76px, auto) auto / minmax(0, 1fr);
+  }
+  .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-bref {
+    grid-row: 3;
+  }
+  /* Au clavier ou par une ancre, rien ne s'arrête sous le bandeau. */
+  .p27 :is(a, summary):is(html:has([data-cookies-2027]:not([hidden])) *) {
+    scroll-margin-bottom: 11rem;
+  }
+}
+
 /* Blocs : au téléphone, une ligne blanche à déplier, avec son pictogramme */
 .p27 .gf-bloc,
 .p27 .gf-situer {

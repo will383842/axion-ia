@@ -1,0 +1,57 @@
+import { readFileSync } from "node:fs";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// Le composant du bandeau charge la navigation de next-intl : inutile ici, seule sa clé est lue.
+vi.mock("@/i18n/navigation", () => ({ Link: () => null }));
+
+import { ANALYTICS_CONSENT_KEY } from "@/components/analytics/CookieConsent";
+import { CLE_CHOIX_COOKIES, SCRIPT_CHOIX_ATTENDU } from "@/lib/galerie/choix-cookies-attendu";
+
+/** Joue le script comme premier enfant de la fiche, et dit si elle est marquée « choix attendu ». */
+function marquee(): boolean {
+  const fiche = document.createElement("article");
+  const script = fiche.appendChild(document.createElement("script"));
+  const espion = vi.spyOn(document, "currentScript", "get").mockReturnValue(script);
+  new Function(SCRIPT_CHOIX_ATTENDU)();
+  espion.mockRestore();
+  const verdict = fiche.getAttribute("data-bandeau");
+  // Toujours un verdict : sans lui, la règle `:has()` déplacerait la fiche au chargement.
+  expect(["attendu", "fait"]).toContain(verdict);
+  return verdict === "attendu";
+}
+
+beforeEach(() => {
+  window.localStorage.clear();
+  document.cookie = `${CLE_CHOIX_COOKIES}=; path=/; max-age=0`;
+});
+
+describe("fiche d'image : choix cookies attendu", () => {
+  it("lit la même clé que le bandeau", () => {
+    expect(CLE_CHOIX_COOKIES).toBe(ANALYTICS_CONSENT_KEY);
+  });
+  it("aucun choix : fiche marquée", () => {
+    expect(marquee()).toBe(true);
+  });
+  it.each(["accepted", "declined"])("choix « %s » enregistré : fiche normale", (choix) => {
+    window.localStorage.setItem(CLE_CHOIX_COOKIES, choix);
+    expect(marquee()).toBe(false);
+  });
+  it("choix gardé par le seul cookie (stockage vidé) : fiche normale", () => {
+    document.cookie = `${CLE_CHOIX_COOKIES}=declined|1; path=/`;
+    expect(marquee()).toBe(false);
+  });
+  it("n'écrit jamais dans le stockage ni les cookies : aucun effet sur le consentement", () => {
+    marquee();
+    expect(window.localStorage).toHaveLength(0);
+    expect(document.cookie).not.toContain(CLE_CHOIX_COOKIES);
+    expect(SCRIPT_CHOIX_ATTENDU).not.toMatch(/setItem|removeItem|cookie\s*=[^=]/);
+  });
+  it("la feuille de la fiche ne change ni la place, ni la taille, ni la visibilité du bandeau", () => {
+    const css = readFileSync("public/refonte/pages/galerie-fiche.css", "utf8");
+    expect(css).toContain('[data-bandeau="attendu"]');
+    for (const [, selecteur] of css.matchAll(/([^{}]+)\{/g))
+      expect(selecteur!.trim()).not.toMatch(
+        /(\[data-cookies-2027\]|\[data-consent[^\]]*\]|cookie-consent\S*)$/,
+      );
+  });
+});

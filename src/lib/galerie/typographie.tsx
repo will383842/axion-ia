@@ -9,7 +9,8 @@ export function insecables(texte: string): string {
   return texte.replace(/ (?=[?!:;»])/g, "\u00a0").replace(/« /g, "«\u00a0");
 }
 
-const MARQUE_SEULE = /Axion-IA(?![\w-]|\s?\.com)/g;
+/** « Axion-IA » ou « Axion IA » sans « .com ». La raison sociale « Axion IA SAS » (charte § 0) n'est jamais touchée. */
+const MARQUE_SEULE = /Axion[ -]IA(?![\w-]|\s?\.com|\s+SAS\b)/g;
 /** Suffixe de gabarit (« … | Axion-IA ») : retiré ailleurs (`cleanImageTitle`), donc laissé tel quel ici. */
 const SUFFIXE = /\s(?:\||—|–|-|·)\s*Axion-IA\s*$/;
 
