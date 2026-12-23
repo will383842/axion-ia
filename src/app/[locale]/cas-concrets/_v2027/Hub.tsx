@@ -128,6 +128,18 @@ function Groupe({ groupe, ouvert }: { groupe: GroupeFiltre; ouvert: boolean }) {
 function Pagination({ vue, pages }: { vue: VueListe; pages: number }) {
   if (pages <= 1) return null;
   const adresse = (p: number) => `/fr${adresseListe(vue.filtres, p)}`;
+  // Première page, page courante et ses voisines, dernière ; « … » (null) à chaque saut. Un trou d'une seule page
+  // montre son numéro. Toutes les pages restent liées de proche en proche, donc aucun cas n'est orphelin.
+  const montrees = [...new Set([1, vue.page - 1, vue.page, vue.page + 1, pages])]
+    .filter((p) => p >= 1 && p <= pages)
+    .sort((a, b) => a - b);
+  const numeros: Array<number | null> = [];
+  for (const [i, p] of montrees.entries()) {
+    const avant = montrees[i - 1];
+    if (avant !== undefined && p - avant === 2) numeros.push(avant + 1);
+    else if (avant !== undefined && p - avant > 2) numeros.push(null);
+    numeros.push(p);
+  }
   return (
     <nav className="ch-pages" aria-label={HUB.pagination.nom}>
       {vue.page > 1 ? (
@@ -141,20 +153,26 @@ function Pagination({ vue, pages }: { vue: VueListe; pages: number }) {
         </Link>
       ) : null}
       <ol>
-        {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-          <li key={p}>
-            {p === vue.page ? (
-              <span className="ch-page" aria-current="page">
-                {p}
-              </span>
-            ) : (
-              <Link className="ch-page" href={adresse(p)} prefetch={false}>
-                <span className="ch-sr">Page </span>
-                {p}
-              </Link>
-            )}
-          </li>
-        ))}
+        {numeros.map((p, i) =>
+          p === null ? (
+            <li key={`saut-${i}`} className="ch-saut" aria-hidden="true">
+              …
+            </li>
+          ) : (
+            <li key={p}>
+              {p === vue.page ? (
+                <span className="ch-page" aria-current="page">
+                  {p}
+                </span>
+              ) : (
+                <Link className="ch-page" href={adresse(p)} prefetch={false}>
+                  <span className="ch-sr">Page </span>
+                  {p}
+                </Link>
+              )}
+            </li>
+          ),
+        )}
       </ol>
       {vue.page < pages ? (
         <Link

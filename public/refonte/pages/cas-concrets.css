@@ -423,7 +423,9 @@
 .p27 .ch-pages ol {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -440,6 +442,23 @@
   color: var(--color-terracotta-deep);
   font-weight: 800;
   text-decoration: none;
+}
+.p27 .ch-pages ol .ch-page {
+  min-width: 44px;
+  padding-inline: 0.5rem;
+}
+.p27 .ch-saut {
+  min-width: 1rem;
+  text-align: center;
+  font-weight: 800;
+  color: var(--color-fg-soft);
+}
+/* Téléphone : les numéros sur leur propre ligne, « précédente » et « suivante » dessous. */
+@media (max-width: 599px) {
+  .p27 .ch-pages ol {
+    order: -1;
+    flex-basis: 100%;
+  }
 }
 .p27 a.ch-page:hover {
   background: var(--color-terracotta-soft);
