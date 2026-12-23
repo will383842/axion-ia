@@ -8,6 +8,8 @@
  *
  * À lancer après chaque changement de texte dans un `fiches.json` : le test
  * `seed-images-maj-textes-lots.spec.ts` rougit sinon. N'enlève jamais une empreinte.
+ * Exception voulue, faite à la main : 41 empreintes retirées exprès (28 « FAQ vide » et les 13
+ * du slug retiré). Le script, lui, n'en enlève aucune.
  * Un champ absent ou vide n'est PAS un ancien texte : en base, c'est une valeur vidée à la main.
  * N'y mettre que des commits passés par `main` : les autres n'ont jamais atteint la base.
  */
