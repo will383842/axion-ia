@@ -693,7 +693,7 @@ export default async function FormationsHub({ params }: Props) {
             laisser les cards en premier (call-to-action visible direct),
             les photos servent d'ancrage visuel après le choix.
             Grid 4 cols 1 ligne desktop (`md:grid-cols-4`), 2 cols mobile.
-            Aspect-[4/3] paysage moderne. max-w-7xl (vs 6xl avant) pour
+            Aspect-[3/2] (celui des visuels : rien n'est coupé). max-w-7xl (vs 6xl avant) pour
             légèrement grossir les photos selon retour Will.
             Pas de zoom/lightbox (Will : « sans possibilité de grossir »). */}
         <div className="mx-auto mt-14 grid max-w-7xl grid-cols-2 gap-4 sm:gap-5 md:grid-cols-4 md:gap-5">
@@ -707,7 +707,7 @@ export default async function FormationsHub({ params }: Props) {
                 loading="lazy"
                 decoding="async"
                 sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 320px"
-                className="aspect-[4/3] h-auto w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+                className="aspect-[3/2] h-auto w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
                 quality={82}
               />
               <figcaption className="sr-only">{isFr ? p.nameFr : p.nameEn}</figcaption>
@@ -752,16 +752,16 @@ export default async function FormationsHub({ params }: Props) {
                     : "AI training room on the company's premises, led on site by an expert trainer",
                 },
                 {
-                  src: "/illustrations/formations/equipe-pme-formation-ia-atelier-pratique.avif",
+                  src: "/images/axion-ia-atelier-pratique-ia-equipe-exercices-mains-dans-la-masse.avif",
                   alt: isFr
-                    ? "Une dizaine de participants autour de tables avec ordinateurs portables, face à un formateur et à un grand écran"
-                    : "Team in a hands-on workshop during AI training on their own use cases",
+                    ? "Affiche Axion-IA.com « Formation IA » avec les mots Apprendre, Expérimenter, Innover, à côté d'un carnet, d'un stylo et d'une tasse de café"
+                    : "Axion-IA.com “Formation IA” poster with the words Apprendre, Expérimenter, Innover, next to a notebook, a pen and a cup of coffee",
                 },
                 {
-                  src: "/illustrations/formations/bilan-formation-ia-equipe-autonome.avif",
+                  src: "/images/axion-ia-formation-intelligence-artificielle-equipes.avif",
                   alt: isFr
-                    ? "Une présentatrice debout devant un écran géant, face à un public assis sur des chaises, un canapé et un fauteuil dans un loft"
-                    : "AI training review — team now autonomous with its new reflexes",
+                    ? "Visuel Axion-IA.com « Vos équipes, formées à l'IA » avec des silhouettes de collaborateurs sur fond orange"
+                    : "Axion-IA.com visual “Vos équipes, formées à l'IA” with silhouettes of team members on an orange background",
                 },
               ].map((img, i) => (
                 <div
@@ -777,7 +777,7 @@ export default async function FormationsHub({ params }: Props) {
                     decoding="async"
                     sizes="(max-width: 768px) 32vw, 320px"
                     quality={72}
-                    className="aspect-[3/4] w-full object-cover sm:aspect-[4/3]"
+                    className="aspect-[3/2] w-full object-cover"
                   />
                 </div>
               ))}

@@ -329,15 +329,15 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
         slot: "grid",
       },
       {
-        src: "/illustrations/formations/equipe-pme-formation-ia-atelier-pratique.png",
-        nameFr: "Atelier de formation IA autour de tables",
-        nameEn: "AI training workshop around tables",
+        src: "/images/axion-ia-atelier-pratique-ia-equipe-exercices-mains-dans-la-masse.webp",
+        nameFr: "Formation IA : apprendre, expérimenter, innover",
+        nameEn: "AI training: learn, experiment, innovate",
         altFr:
-          "Une dizaine de participants autour de tables avec ordinateurs portables, face à un formateur et à un grand écran",
+          "Affiche Axion-IA.com « Formation IA » avec les mots Apprendre, Expérimenter, Innover, à côté d'un carnet, d'un stylo et d'une tasse de café",
         altEn:
-          "About ten participants around tables with laptops, facing a trainer and a large screen.",
-        width: 1024,
-        height: 768,
+          "Axion-IA.com “Formation IA” poster with the words Apprendre, Expérimenter, Innover, next to a notebook, a pen and a cup of coffee",
+        width: 1536,
+        height: 1024,
         slot: "grid",
       },
       {
@@ -353,15 +353,15 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
         slot: "grid",
       },
       {
-        src: "/illustrations/formations/bilan-formation-ia-equipe-autonome.png",
-        nameFr: "Formation IA : présentation devant un grand écran",
-        nameEn: "AI training: presentation in front of a large screen",
+        src: "/images/axion-ia-formation-intelligence-artificielle-equipes.webp",
+        nameFr: "Vos équipes formées à l'IA",
+        nameEn: "Your teams trained in AI",
         altFr:
-          "Une présentatrice debout devant un écran géant, face à un public assis sur des chaises, un canapé et un fauteuil dans un loft",
+          "Visuel Axion-IA.com « Vos équipes, formées à l'IA » avec des silhouettes de collaborateurs sur fond orange",
         altEn:
-          "A presenter standing in front of a giant screen, facing an audience seated on chairs, a sofa and an armchair in a converted loft.",
-        width: 1024,
-        height: 768,
+          "Axion-IA.com visual “Vos équipes, formées à l'IA” with silhouettes of team members on an orange background",
+        width: 1536,
+        height: 1024,
         slot: "grid",
       },
       {
@@ -482,25 +482,25 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
         slot: "grid",
       },
       {
-        src: "/illustrations/formations/equipe-pme-formation-ia-atelier-pratique.avif",
-        nameFr: "Équipe en formation IA — accueil et adaptation des publics (Qualiopi)",
-        nameEn: "Team in AI training — audience reception and adaptation (Qualiopi)",
+        src: "/images/axion-ia-atelier-pratique-ia-equipe-exercices-mains-dans-la-masse.avif",
+        nameFr: "Formation IA : apprendre, expérimenter, innover",
+        nameEn: "AI training: learn, experiment, innovate",
         altFr:
-          "Équipe d'entreprise en formation IA pratique Axion-IA.com — l'adaptation aux publics et l'accueil des bénéficiaires font partie des exigences Qualiopi.",
+          "Affiche Axion-IA.com « Formation IA » avec les mots Apprendre, Expérimenter, Innover, à côté d'un carnet, d'un stylo et d'une tasse de café",
         altEn:
-          "Corporate team in hands-on Axion-IA.com AI training — audience adaptation and beneficiary reception are part of the Qualiopi requirements.",
+          "Axion-IA.com “Formation IA” poster with the words Apprendre, Expérimenter, Innover, next to a notebook, a pen and a cup of coffee",
         width: 1536,
         height: 1024,
         slot: "grid",
       },
       {
-        src: "/illustrations/formations/bilan-formation-ia-equipe-autonome.avif",
-        nameFr: "Bilan de formation IA — évaluation des résultats (critère Qualiopi)",
-        nameEn: "AI training review — results assessment (Qualiopi criterion)",
+        src: "/images/axion-ia-formation-intelligence-artificielle-equipes.avif",
+        nameFr: "Vos équipes formées à l'IA",
+        nameEn: "Your teams trained in AI",
         altFr:
-          "Bilan de fin de formation IA Axion-IA.com — l'évaluation des acquis et l'amélioration continue sont au cœur de la certification Qualiopi.",
+          "Visuel Axion-IA.com « Vos équipes, formées à l'IA » avec des silhouettes de collaborateurs sur fond orange",
         altEn:
-          "End-of-training review with Axion-IA.com — assessment of learning and continuous improvement are at the heart of Qualiopi certification.",
+          "Axion-IA.com visual “Vos équipes, formées à l'IA” with silhouettes of team members on an orange background",
         width: 1536,
         height: 1024,
         slot: "grid",

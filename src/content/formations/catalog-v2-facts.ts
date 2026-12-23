@@ -155,9 +155,9 @@ export const FORMATION_GAMME_IMAGE: Record<FormationGamme, { src: string; altFr:
       "Séance de formation en salle : l'intervenant au fond, un public nombreux assis, ordinateurs portables ouverts",
   },
   claude: {
-    src: "/illustrations/formations/equipe-pme-formation-ia-atelier-pratique.avif",
+    src: "/images/axion-ia-atelier-pratique-ia-equipe-exercices-mains-dans-la-masse.avif",
     altFr:
-      "Une dizaine de participants autour de tables avec ordinateurs portables, face à un formateur et à un grand écran",
+      "Affiche Axion-IA.com « Formation IA » avec les mots Apprendre, Expérimenter, Innover, à côté d'un carnet, d'un stylo et d'une tasse de café",
   },
 };
 
@@ -196,9 +196,9 @@ const FORMATION_SCENE_PHOTOS: ReadonlyArray<{ src: string; altFr: string }> = [
       "Dans une salle lumineuse, une intervenante présente un schéma sur un écran mural à une équipe équipée d'ordinateurs portables",
   },
   {
-    src: "/illustrations/formations/equipe-pme-formation-ia-atelier-pratique.avif",
+    src: "/images/axion-ia-atelier-pratique-ia-equipe-exercices-mains-dans-la-masse.avif",
     altFr:
-      "Une dizaine de participants autour de tables avec ordinateurs portables, face à un formateur et à un grand écran",
+      "Affiche Axion-IA.com « Formation IA » avec les mots Apprendre, Expérimenter, Innover, à côté d'un carnet, d'un stylo et d'une tasse de café",
   },
   {
     src: "/illustrations/formations/formateur-ia-claude-atelier-pme.avif",
@@ -206,9 +206,9 @@ const FORMATION_SCENE_PHOTOS: ReadonlyArray<{ src: string; altFr: string }> = [
       "Séance de formation en salle : l'intervenant au fond, un public nombreux assis, ordinateurs portables ouverts",
   },
   {
-    src: "/illustrations/formations/bilan-formation-ia-equipe-autonome.avif",
+    src: "/images/axion-ia-formation-intelligence-artificielle-equipes.avif",
     altFr:
-      "Une présentatrice debout devant un écran géant, face à un public assis sur des chaises, un canapé et un fauteuil dans un loft",
+      "Visuel Axion-IA.com « Vos équipes, formées à l'IA » avec des silhouettes de collaborateurs sur fond orange",
   },
 ];
 
