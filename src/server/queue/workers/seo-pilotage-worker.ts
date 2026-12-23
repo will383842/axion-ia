@@ -195,8 +195,6 @@ export interface TachesInjectees {
   readonly volumesMotsCles?: TacheInjectee;
   /** Lot 22 : source « opportunités » de la file maj-articles (propositions seulement). */
   readonly propositionsMaj?: TacheInjectee;
-  /** Sources du lot 21 (graphe interne, CSV déposé, liens entrants Bing). Absentes : « non branché ». */
-  readonly sourcesLiens?: import("@/server/seo-pilotage/liens/tache").SourcesLiens;
   /** P-bing-5 : lectures Bing du relevé quotidien (client du contenu automatisé). Absentes : la tâche saute. */
   readonly lecturesBingJour?: import("@/server/seo-pilotage/bing").LecturesBingJour;
   /** Maillage par lots tournants (R9) : plan, lecture de page, stockage d'état. Absent : « non branché ». */
