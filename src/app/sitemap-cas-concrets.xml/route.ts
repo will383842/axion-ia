@@ -13,10 +13,11 @@ import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 export const runtime = "nodejs";
 export const dynamic = "force-static";
 
-export function GET(req?: Request): Response {
+export function GET(): Response {
   const entrees = [...planCasConcrets(), ...planSituations()];
   if (entrees.length === 0) return new Response("Not found", { status: 404 });
-  return reponseSitemapConditionnelle(req, xmlPlan(entrees), {
+  // Route figée au build (`force-static`) : la requête y est illisible, le prérendu échouerait.
+  return reponseSitemapConditionnelle(undefined, xmlPlan(entrees), {
     "Content-Type": "application/xml; charset=utf-8",
     "Cache-Control": "public, max-age=3600, s-maxage=86400",
   });

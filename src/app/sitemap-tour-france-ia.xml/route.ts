@@ -13,7 +13,7 @@ import { SITE_URL } from "@/lib/site-url";
 
 export const dynamic = "force-static";
 
-export function GET(req?: Request): Response {
+export function GET(): Response {
   const urls = TOUR_PUBLIC
     ? `  <url>\n    <loc>${SITE_URL}${TOUR_PREFIX}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`
     : "";
@@ -21,7 +21,8 @@ export function GET(req?: Request): Response {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls}</urlset>
 `;
-  return reponseSitemapConditionnelle(req, body, {
+  // Route figée au build (`force-static`) : la requête y est illisible, le prérendu échouerait.
+  return reponseSitemapConditionnelle(undefined, body, {
     "Content-Type": "application/xml; charset=utf-8",
     "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
   });

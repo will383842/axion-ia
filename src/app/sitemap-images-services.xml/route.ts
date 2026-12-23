@@ -124,7 +124,7 @@ const PAGES_REDIRIGEES = new Set([
 // simplement OMISE : l'image reste indexable, elle n'est juste pas licenciée.
 const LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
 
-export function GET(req?: Request): Response {
+export function GET(): Response {
   const urlBlocks: string[] = [];
   let totalImages = 0;
 
@@ -164,7 +164,8 @@ ${urlBlocks.join("\n")}
 </urlset>
 `;
 
-  return reponseSitemapConditionnelle(req, body, {
+  // Prérendue puis régénérée (`revalidate`) : pas de requête à lire.
+  return reponseSitemapConditionnelle(undefined, body, {
     "Content-Type": "application/xml; charset=utf-8",
     "Cache-Control": SITEMAP_CACHE_HEADER,
   });

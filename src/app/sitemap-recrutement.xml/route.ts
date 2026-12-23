@@ -21,7 +21,7 @@ import { SITE_URL } from "@/lib/seo";
 export const dynamic = "force-static";
 export const revalidate = 86400;
 
-export async function GET(req?: Request): Promise<Response> {
+export async function GET(): Promise<Response> {
   // lastmod = date de référence de la page France (`dates.ts`) — une date
   // stable, et surtout pas BUILD_TIME, qui avançait à chaque deploy sans
   // changement de la page.
@@ -49,7 +49,8 @@ export async function GET(req?: Request): Promise<Response> {
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`;
 
-  return reponseSitemapConditionnelle(req, xml, {
+  // Route figée au build (`force-static`) : la requête y est illisible, le prérendu échouerait.
+  return reponseSitemapConditionnelle(undefined, xml, {
     "Content-Type": "application/xml; charset=utf-8",
     "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
   });

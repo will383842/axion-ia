@@ -85,8 +85,14 @@ describe("toutes les routes de plans passent par l'assistant", () => {
 
   it.each(routes)("%s", (f) => {
     const src = readFileSync(f, "utf8");
-    expect(src).toContain("reponseSitemapConditionnelle(req,");
-    expect(src).toMatch(/GET\(req\?: Request\)/);
+    if (!/^export const dynamic = "force-dynamic";/m.test(src)) {
+      // Prérendue au build (figée ou `revalidate`) : lire la requête fait échouer `next build` (PR #4599, 23/12).
+      expect(src).toContain("reponseSitemapConditionnelle(undefined,");
+      expect(src).toMatch(/GET\(\)/);
+    } else {
+      expect(src).toContain("reponseSitemapConditionnelle(req,");
+      expect(src).toMatch(/GET\(req\?: Request\)/);
+    }
     // Le 200 ne se fabrique plus à la main : seuls les 404 « Not found » et le 503 de l'index
     // (corps `<sitemapindex>` vide, statut et en-têtes repris de `reponseSitemap503`) restent bruts.
     const bruts = [...src.matchAll(/new Response\(([^,)]+),\s*([^)]*)\)/g)];
