@@ -130,6 +130,10 @@ describe("interrupteur des pages", () => {
       "memo-isere",
       "visibilite-entreprise",
       "confirmation-newsletter",
+      // Lot 7 :
+      "diagnostic",
+      "questionnaire-barometre",
+      "simulateur-tunnel",
       // Allumage lot 4 : carrières et candidatures, apporteurs, départements (livres : éteints).
       "carrieres",
       "carriere-offre",
