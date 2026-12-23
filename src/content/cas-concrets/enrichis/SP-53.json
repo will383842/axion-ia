@@ -1,0 +1,110 @@
+{
+  "id": "SP-53",
+  "requete_principale": "regrouper les signalements d'une panne",
+  "titre_question": "Support : regrouper les signalements d'une panne avec l'IA ?",
+  "meta_description": "Regrouper les signalements d'une panne avec l'IA : demandes classées, cas rapprochés et développeurs informés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut regrouper les signalements d'une panne, même quand chaque client la décrit avec ses mots. Axion-IA.com met en place ce classement avec les TPE et les PME ; le responsable du support relit les réponses sensibles et fixe la priorité des corrections.",
+  "definition": "Regrouper les signalements d'une panne consiste à réunir les demandes de clients qui décrivent le même dysfonctionnement, afin de le traiter comme un seul problème.",
+  "intertitres": {
+    "gain": "Voir la panne commune plus tôt",
+    "demonstration": "Cinq demandes, trois sujets distincts",
+    "situation": "Neuf messages, trois enquêtes en parallèle",
+    "moyen": "De la demande à la note technique",
+    "conditions": "Quand deux pannes se ressemblent",
+    "validation": "Qui fixe la priorité des corrections ?",
+    "questions": "Vos questions sur les demandes d'assistance"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA classe chaque demande, rapproche les descriptions semblables, propose la réponse connue et prépare la note destinée aux développeurs.",
+  "demonstration": {
+    "entree": [
+      "Lundi 14 septembre 2026, 10 h : cinq demandes reçues depuis l'ouverture.",
+      "Clients Alpha, Boréal et Cèdre : « export impossible », « fichier exporté vide », « bouton Exporter sans effet ».",
+      "Client Delta : « mot de passe oublié », réponse déjà connue du support.",
+      "Client Érable : « facture introuvable », demande à traiter par le support."
+    ],
+    "traitement": [
+      "Rapprocher les demandes qui touchent la même fonction.",
+      "Plusieurs clients sur un sujet : note aux développeurs, priorité à fixer.",
+      "Réponse connue : prête à relire ; sinon, à traiter par le support."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : demandes du 14 septembre regroupées par sujet",
+      "colonnes": ["Sujet", "Clients", "Destinataire", "État"],
+      "lignes": [
+        ["Export", "Alpha, Boréal, Cèdre", "Développeurs", "Priorité à fixer"],
+        ["Mot de passe", "Delta", "Support", "Réponse prête"],
+        ["Facture", "Érable", "Support", "À traiter"]
+      ]
+    },
+    "lecture": "Note préparée : « Export en panne chez Alpha, Boréal et Cèdre : export impossible, fichier vide ou bouton sans effet. » Le responsable vérifie le rapprochement, fixe la priorité, puis transmet cette note aux développeurs."
+  },
+  "prerequis": [
+    "Un point d'entrée unique, ou des boîtes de demandes accessibles.",
+    "Une liste de sujets simple, définie avec l'équipe support.",
+    "Des réponses connues, relues et tenues à jour par le support.",
+    "Un canal convenu pour transmettre les anomalies aux développeurs."
+  ],
+  "limites": [
+    "Deux pannes différentes aux mots proches peuvent être réunies à tort et retarder le diagnostic.",
+    "Un appel téléphonique jamais noté n'entre dans aucun groupe, même s'il décrit la même panne.",
+    "Le regroupement indique où chercher, mais il ne trouve pas la cause technique du problème."
+  ],
+  "questions_longues": [
+    {
+      "question": "Deux pannes différentes peuvent-elles être confondues ?",
+      "reponse": "Oui, deux pannes différentes peuvent être confondues quand les clients emploient les mêmes mots. Le regroupement reste donc une proposition : un technicien ouvre les demandes, compare les écrans ou les étapes décrites, puis sépare les cas qui n'ont pas la même origine. Sa correction reste visible."
+    },
+    {
+      "question": "Un client en panne reçoit-il une réponse automatique ?",
+      "reponse": "Non, la réponse à un client en panne ne part pas toute seule. Pour les cas connus que vous avez choisis, un texte est proposé au support, qui l'envoie. Une panne nouvelle ou un client mécontent est à reprendre directement par le support, avec les informations déjà réunies sur la demande."
+    },
+    {
+      "question": "Que reçoivent les développeurs quand une anomalie est repérée ?",
+      "reponse": "Les développeurs reçoivent une note qui réunit le sujet, les clients concernés, leurs formulations exactes et l'heure des demandes. Ils peuvent ainsi chercher à reproduire le problème sans interroger chaque personne du support. Précisez avec eux les détails techniques utiles, comme la version utilisée."
+    },
+    {
+      "question": "Le classement fonctionne-t-il avec des messages très courts ?",
+      "reponse": "Le classement fonctionne moins bien avec des messages très courts, comme « ça ne marche plus ». La demande est alors marquée à préciser, et le support pose une question simple : quelle action, sur quel écran, à quel moment ? La réponse du client permet de la rattacher."
+    },
+    {
+      "question": "Comment suivre les clients après la correction d'une panne ?",
+      "reponse": "Les clients d'une panne corrigée peuvent être retrouvés grâce à leur groupe de demandes. Le support prépare un message de retour pour chacun, relu avant envoi, puis garde ouvertes les demandes de ceux qui signalent encore le problème. Une correction annoncée se vérifie toujours auprès des utilisateurs."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Deux lignes du tableau fictif des demandes ; l'export, dont la priorité reste à fixer, est en couleur.",
+    "legende": "Données fictives : la panne d'export attend que sa priorité soit fixée.",
+    "lignes": [
+      ["Export", "Priorité à fixer"],
+      ["Facture", "À traiter"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les demandes d'assistance regroupées avant de chercher la panne",
+    "resume_court": "Les demandes sont classées, les descriptions semblables rapprochées et les anomalies préparées pour les développeurs.",
+    "ligne_des_comptes": "Chiffre d'affaires, charges de personnel",
+    "ce_que_ca_change": "Une panne commune devient visible dès que ses signalements sont réunis. Le support mène une seule recherche, au lieu d'ouvrir plusieurs enquêtes sur le même problème.",
+    "situation_depart": "Lundi, neuf clients signalent que « ça ne marche plus », chacun avec ses mots. Trois personnes du support cherchent chacune de leur côté. Mercredi seulement, elles comprennent qu'il s'agit de la même panne. Un client parle déjà de partir ailleurs.",
+    "moyen": "Les demandes sont lues à leur arrivée, classées par sujet et rapprochées quand elles se ressemblent. Si la réponse est connue, elle est proposée. Pour une anomalie, une note réunit les clients concernés et leurs mots à l'intention des développeurs.",
+    "etapes": [
+      "Le support définit sujets et priorités",
+      "Le classement est réglé avec vous",
+      "L'équipe vérifie les groupes proposés",
+      "Le responsable fixe l'ordre des corrections"
+    ],
+    "validation_humaine": "Le responsable du support relit les réponses sensibles et fixe la priorité des corrections.",
+    "formation_associee": "Votre équipe apprend à regrouper les demandes et à fixer les priorités."
+  },
+  "a_verifier_droit": null
+}

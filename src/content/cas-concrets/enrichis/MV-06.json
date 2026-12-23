@@ -1,0 +1,109 @@
+{
+  "id": "MV-06",
+  "requete_principale": "annoncer un changement de locaux",
+  "titre_question": "Annoncer un changement de locaux avec l'IA ?",
+  "meta_description": "Annoncer un changement de locaux avec l'IA : correspondants listés, messages datés, envois validés par vous. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à annoncer un changement de locaux : liste des correspondants, messages d'adresse datés et suivi des tâches pratiques. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez la liste et validez les messages avant leur envoi.",
+  "definition": "Annoncer un changement de locaux consiste à communiquer la nouvelle adresse et sa date d'effet aux clients, partenaires et organismes qui écrivent ou se rendent chez vous.",
+  "intertitres": {
+    "gain": "Prévenir chacun à la bonne date",
+    "demonstration": "Trois envois à valider, une ligne à transférer",
+    "situation": "Le client parti sans prévenir",
+    "moyen": "De la liste aux messages envoyés",
+    "conditions": "Les oublis possibles dans la liste",
+    "validation": "Qui valide les messages d'adresse ?",
+    "questions": "Vos questions sur le déménagement des bureaux"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA réunit les correspondants de vos fichiers, rédige les messages d'adresse, les classe par date et les envoie après votre validation.",
+  "demonstration": {
+    "entree": [
+      "Lundi 1er mars 2027. Emménagement prévu le mardi 30 mars.",
+      "Fichiers : 40 clients, une banque, un assureur.",
+      "Ligne téléphonique à transférer, confiée à Julie."
+    ],
+    "traitement": [
+      "Clients : envoi trois semaines avant l'emménagement.",
+      "Banque et assureur : deux semaines avant.",
+      "Ligne téléphonique : demande quatre semaines avant."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi des annonces avant l'emménagement du 30 mars",
+      "colonnes": ["Correspondant", "Action", "Date prévue", "État"],
+      "lignes": [
+        ["Ligne téléphonique", "Transfert, par Julie", "2 mars", "À demander"],
+        ["40 clients", "Message d'adresse", "9 mars", "À valider"],
+        ["Banque", "Message d'adresse", "16 mars", "À valider"],
+        ["Assureur", "Message d'adresse", "16 mars", "À valider"]
+      ]
+    },
+    "lecture": "Aucun message n'est encore parti. Julie demande le transfert de la ligne dès le 2 mars : c'est la tâche la plus proche. Vous validez ensuite le message aux clients, prévu le 9 mars."
+  },
+  "prerequis": [
+    "La date d'emménagement arrêtée et la nouvelle adresse exacte.",
+    "Vos fichiers de clients, fournisseurs et partenaires, même incomplets.",
+    "Une personne responsable pour chaque tâche pratique du déménagement."
+  ],
+  "limites": [
+    "Un correspondant absent de vos fichiers et oublié à la relecture ne recevra aucun message.",
+    "Une adresse électronique périmée fait échouer l'envoi : relisez les retours et appelez les clients importants.",
+    "Le suivi ne remplace ni l'opérateur téléphonique ni le déménageur, qui restent chargés de l'exécution."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment repérer les correspondants oubliés avant un déménagement ?",
+      "reponse": "Les correspondants oubliés se repèrent en croisant plusieurs sources : facturation, relevés bancaires, messagerie et contrats en cours. L'équipe relit ensuite la liste et ajoute les personnes connues d'elle seule, comme un livreur habituel. Cette relecture réduit le risque d'oubli, sans pouvoir l'écarter."
+    },
+    {
+      "question": "Les messages d'adresse partent-ils sans que je les voie ?",
+      "reponse": "Les messages d'adresse attendent votre validation avant tout envoi. Vous lisez le texte, la liste des destinataires et la date prévue, puis vous corrigez ou retirez ce qui doit l'être. Une fois un groupe validé, ses messages partent à la date choisie, sans nouvelle demande."
+    },
+    {
+      "question": "Que faire de l'ancien numéro de téléphone ?",
+      "reponse": "L'ancien numéro de téléphone se traite comme une tâche à part, avec un responsable et une date. Demandez à votre opérateur s'il peut être conservé ou renvoyé vers le nouveau. Faites ensuite un appel d'essai le jour de l'emménagement, depuis un téléphone extérieur."
+    },
+    {
+      "question": "Faut-il envoyer le même message à tous ?",
+      "reponse": "Un message différent par groupe est plus utile qu'un texte unique. Un client a besoin de l'adresse d'accueil, des horaires et de l'accès ; un fournisseur, de l'adresse de livraison. La base reste commune, avec la date d'effet, et vous ajustez les quelques lignes propres à chacun."
+    },
+    {
+      "question": "Comment mettre à jour les documents de l'entreprise ?",
+      "reponse": "Les documents qui portent votre adresse sont listés un par un : modèles de devis et de factures, signature des messages, site internet, fiche d'établissement en ligne. Chaque ligne reçoit un responsable et une date. Pour les formalités auprès des administrations, demandez à votre expert-comptable."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du suivi fictif ; la ligne téléphonique, à demander, est mise en couleur.",
+    "legende": "Données fictives : deux envois datés et un transfert à demander.",
+    "lignes": [
+      ["Téléphone", "À demander"],
+      ["Clients", "9 mars"],
+      ["Banque", "16 mars"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Annoncer un déménagement aux bons correspondants, aux bonnes dates",
+    "resume_court": "Chaque correspondant est listé avec sa date d'annonce ; vous validez les messages avant qu'ils partent.",
+    "ce_que_ca_change": "Vous voyez qui doit recevoir la nouvelle adresse, à quelle date, et ce qui reste à valider. Vos clients et vos partenaires peuvent apprendre à temps où vous trouver.",
+    "situation_depart": "Un cabinet change de locaux. Il faut prévenir clients, banque, assureur et administrations, refaire les papiers à en-tête, transférer la ligne et ranger les archives. Trois mois après, un habitué est parti ailleurs : l'ancien numéro ne répondait plus.",
+    "moyen": "Vos fichiers donnent une première liste, que l'équipe complète. Chaque groupe reçoit un message et une date. Après votre validation, les envois partent ; les tâches pratiques restent suivies une à une.",
+    "etapes": [
+      "Vous choisissez la date et les personnes responsables",
+      "La liste et les messages sont préparés avec vous",
+      "L'équipe complète la liste puis la relit",
+      "Vous validez les messages avant leur envoi"
+    ],
+    "validation_humaine": "Le dirigeant relit la liste des correspondants et valide les messages avant leur envoi.",
+    "formation_associee": "Votre équipe apprend à prévenir vos contacts au bon moment."
+  },
+  "a_verifier_droit": null
+}

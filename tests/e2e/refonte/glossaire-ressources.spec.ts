@@ -64,7 +64,11 @@ test.describe("aperçu allumé", () => {
     for (const largeur of LARGEURS) {
       test(`${p.chemin} à ${largeur} px`, async ({ page }) => {
         const erreurs: string[] = [];
-        page.on("console", (m) => m.type() === "error" && erreurs.push(m.text()));
+        // L'adresse de la ressource est dans l'erreur : « Failed to load resource » seul ne dit pas laquelle.
+        page.on(
+          "console",
+          (m) => m.type() === "error" && erreurs.push(`${m.text()} (${m.location().url})`),
+        );
         await page.setViewportSize({ width: largeur, height: 900 });
         const r = await page.goto(p.chemin);
         expect(r?.ok()).toBe(true);

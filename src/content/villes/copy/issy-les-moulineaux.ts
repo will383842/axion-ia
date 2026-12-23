@@ -249,7 +249,7 @@ export const ISSY_LES_MOULINEAUX_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Issy-les-Moulineaux ?",
-      a: "Nous accompagnons en priorité les TPE et PME de la programmation informatique, des télécommunications, des sièges sociaux, de la publicité et des études de marché — secteurs très représentés dans le quartier Val de Seine. Les ETI sont également les bienvenues.",
+      a: "Nous accompagnons en priorité les TPE et PME de la programmation informatique, des télécommunications, des sièges sociaux, de la publicité et des études de marché — secteurs très représentés dans le quartier Val de Seine.",
     },
   ],
 };

@@ -15,7 +15,7 @@ import type { GenerateAnswerFn } from "@/server/chatbot/generation/generate-stre
 import type { LlmTier } from "@/server/chatbot/constants";
 
 export const SYSTEM = [
-  "Tu détermines si un message visiteur relève du périmètre d'Axion-IA :",
+  "Tu détermines si un message visiteur relève du périmètre d'Axion-IA.com :",
   "conseil, audit, formation, accompagnement, implémentation et sites web — tout",
   "ce qui touche à l'intelligence artificielle pour les organisations (entreprises de toute taille, administrations, collectivités, établissements publics).",
   "Réponds par EXACTEMENT un mot, sans ponctuation : SUJET (dans le périmètre) ou",

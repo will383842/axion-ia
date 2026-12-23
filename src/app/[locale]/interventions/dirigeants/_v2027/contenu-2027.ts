@@ -14,7 +14,11 @@ export const CONFIG_DIRIGEANTS: ConfigIntervention = {
   objet: "dirigeants",
   nomFil: "Dirigeants",
   chip: "Coaching IA · Dirigeants",
-  h1: { avant: "Coaching IA pour dirigeants : ", accent: "pilotez", apres: ", ne subissez plus" },
+  h1: {
+    avant: "Coaching IA pour dirigeants\u00a0: ",
+    accent: "pilotez",
+    apres: ", ne subissez plus",
+  },
   h1Texte: "Coaching IA pour dirigeants : pilotez, ne subissez plus",
   appui: "Pour un seul dirigeant : des priorités claires pour sa rentabilité.",
   enBref:

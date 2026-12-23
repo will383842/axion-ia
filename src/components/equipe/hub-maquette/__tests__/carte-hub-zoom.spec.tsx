@@ -1,7 +1,7 @@
 // Zoom de la carte du hub (CARTE-14) : cadre, points et boutons fournis à l'îlot de zoom. Données FICTIVES.
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import type { FichePublique } from "@/lib/equipe";
 
@@ -25,6 +25,9 @@ Object.defineProperty(window, "matchMedia", {
   configurable: true,
 });
 
+Object.defineProperty(HTMLElement.prototype, "offsetWidth", { value: 560, configurable: true });
+Object.defineProperty(HTMLElement.prototype, "offsetHeight", { value: 539, configurable: true });
+
 afterEach(cleanup);
 
 const fiche = (slug: string, departement: string, accord: "f" | "m" | "n"): FichePublique => ({
@@ -47,21 +50,23 @@ describe("CarteHub : zoom", () => {
     const { container } = render(<CarteHub fiches={FICHES} jsonLd={false} />);
     const cadre = container.querySelector<HTMLElement>("[data-cadre-carte]");
     expect(cadre).not.toBeNull();
-    expect(cadre!.querySelector(":scope > svg")).not.toBeNull();
+    expect(cadre!.querySelector(":scope > [data-calque] > svg")).not.toBeNull();
     expect(cadre!.querySelectorAll(".pt[data-point]")).toHaveLength(FICHES.length);
   });
 
-  it("à la première interaction, les trois boutons apparaissent et Zoomer change le viewBox", async () => {
+  it("à la première interaction, les trois boutons apparaissent et Zoomer transforme le calque (jamais le viewBox)", async () => {
     const { container } = render(<CarteHub fiches={FICHES} jsonLd={false} />);
     const cadre = container.querySelector<HTMLElement>("[data-cadre-carte]")!;
-    const avant = cadre.querySelector(":scope > svg")!.getAttribute("viewBox");
+    const calque = cadre.querySelector<HTMLElement>("[data-calque]")!;
+    const avant = calque.querySelector("svg")!.getAttribute("viewBox");
     fireEvent.pointerEnter(cadre);
     fireEvent.focusIn(cadre);
     const zoomer = await screen.findByRole("button", { name: "Zoomer" });
     expect(screen.getByRole("button", { name: "Dézoomer" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Vue d'ensemble" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Recentrer/ })).toBeTruthy();
     fireEvent.click(zoomer);
-    expect(cadre.querySelector(":scope > svg")!.getAttribute("viewBox")).not.toBe(avant);
+    await waitFor(() => expect(calque.style.transform).toContain("scale(2"));
+    expect(calque.querySelector("svg")!.getAttribute("viewBox")).toBe(avant);
   });
 
   it("les libellés des points suivent le genre connu, et disent « Collaborateur » si inconnu", () => {

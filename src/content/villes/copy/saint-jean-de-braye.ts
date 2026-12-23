@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_JEAN_DE_BRAYE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Saint-Jean-de-Braye, commune de 23 147 habitants du Loiret située à environ 5 km à l'est d'Orléans. Notre cabinet intervient sur site auprès des sous-traitants des pôles de compétitivité orléanais (chimie, électronique), des commerces, des artisans et des services de proximité. Nous concevons des solutions IA sur-mesure en code custom (pas de no-code), connectées au tissu de la métropole orléanaise. Les ETI viennent en complément.",
+    "Axion-IA.com accompagne les TPE et PME de Saint-Jean-de-Braye, commune de 23 147 habitants du Loiret située à environ 5 km à l'est d'Orléans. Notre cabinet intervient sur site auprès des sous-traitants des pôles de compétitivité orléanais (chimie, électronique), des commerces, des artisans et des services de proximité. Nous concevons des solutions IA sur-mesure en code custom (pas de no-code), connectées au tissu de la métropole orléanaise.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Saint-Jean-de-Braye, commune de 23 147 habitants du Loiret située à environ 5 km à l'est d'Orléans. Notre cabinet intervient sur site auprès des sous-traitants des pôles de compétitivité orléanais (chimie, électronique), des commerces, des artisans et des services de proximité. Nous concevons des solutions IA sur-mesure en code custom (pas de no-code), connectées au tissu de la métropole orléanaise. Les ETI viennent en complément.",
+    "Axion-IA.com accompagne les TPE et PME de Saint-Jean-de-Braye, commune de 23 147 habitants du Loiret située à environ 5 km à l'est d'Orléans. Notre cabinet intervient sur site auprès des sous-traitants des pôles de compétitivité orléanais (chimie, électronique), des commerces, des artisans et des services de proximité. Nous concevons des solutions IA sur-mesure en code custom (pas de no-code), connectées au tissu de la métropole orléanaise.",
   directAnswerFr:
-    "À Saint-Jean-de-Braye (Loiret, 23 147 habitants), Axion-IA.com priorise les TPE et PME locales : commerces, artisans, services et sous-traitants des pôles de compétitivité orléanais (chimie et électronique). Nous intervenons partout en France, dans vos locaux. Les ETI sont accompagnées en complément. Le bassin couvre Orléans, Semoy, Marigny-les-Usages, Boigny-sur-Bionne, Chécy et Combleux.",
+    "À Saint-Jean-de-Braye (Loiret, 23 147 habitants), Axion-IA.com priorise les TPE et PME locales : commerces, artisans, services et sous-traitants des pôles de compétitivité orléanais (chimie et électronique). Nous intervenons partout en France, dans vos locaux. Le bassin couvre Orléans, Semoy, Marigny-les-Usages, Boigny-sur-Bionne, Chécy et Combleux.",
   directAnswerEn:
-    "À Saint-Jean-de-Braye (Loiret, 23 147 habitants), Axion-IA.com priorise les TPE et PME locales : commerces, artisans, services et sous-traitants des pôles de compétitivité orléanais (chimie et électronique). Nous intervenons partout en France, dans vos locaux. Les ETI sont accompagnées en complément. Le bassin couvre Orléans, Semoy, Marigny-les-Usages, Boigny-sur-Bionne, Chécy et Combleux.",
+    "À Saint-Jean-de-Braye (Loiret, 23 147 habitants), Axion-IA.com priorise les TPE et PME locales : commerces, artisans, services et sous-traitants des pôles de compétitivité orléanais (chimie et électronique). Nous intervenons partout en France, dans vos locaux. Le bassin couvre Orléans, Semoy, Marigny-les-Usages, Boigny-sur-Bionne, Chécy et Combleux.",
   seoHook: "métropole orléanaise est",
   ecosystemFr:
     "Saint-Jean-de-Braye fait partie d'Orléans Métropole et participe aux pôles de compétitivité orléanais centrés sur la chimie et l'électronique. La commune est connectée à l'A10 (15 km), à la RN 20 (11 km) et desservie par le tramway ligne B inauguré en 2012. Le bassin économique inclut Orléans (5 km), Semoy, Marigny-les-Usages, Boigny-sur-Bionne, Chécy et Combleux. La population a progressé de 11,55 % entre 2017 et 2023, signe d'un dynamisme territorial favorable aux TPE et PME.",
@@ -243,7 +243,7 @@ export const SAINT_JEAN_DE_BRAYE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux sont prioritaires à Saint-Jean-de-Braye ?",
-      a: "TPE et PME en chimie, électronique, commerce, artisanat et services aux entreprises, liées aux pôles de compétitivité d'Orléans Métropole. Les ETI sont accompagnées en complément.",
+      a: "TPE et PME en chimie, électronique, commerce, artisanat et services aux entreprises, liées aux pôles de compétitivité d'Orléans Métropole.",
     },
     {
       q: "Axion-IA.com propose-t-il du no-code à Saint-Jean-de-Braye ?",

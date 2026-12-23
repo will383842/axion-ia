@@ -113,6 +113,8 @@ export const TACHES_SEO_PILOTAGE = [
   // V2-8 (K10) : propositions de correction par motif « À valider », À LA FIN (un ancien worker l'ignore :
   // tâche inconnue). Éteintes par `SEO_PROPOSITIONS_MOTIFS_ENABLED`. N'écrivent que des lignes `m`.
   "propositions-motifs",
+  // P-gsc-4 : Search Console heure par heure, À LA FIN (un ancien worker l'ignore). Éteinte par `GSC_HORAIRE_ENABLED`.
+  "gsc-horaire",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -515,6 +517,17 @@ export async function runSeoPilotageJob(
       );
       return { issue: "fait", tache };
     }
+    if (tache === "gsc-horaire") {
+      const b = await ingestion.tacheHoraire({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] gsc-horaire sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(
+        `[seo-pilotage-worker] gsc-horaire (${mode}) : ${b.points} heure(s), ${b.partiels} partielle(s)`,
+      );
+      return { issue: "fait", tache };
+    }
     if (tache === "apparences-gsc") {
       const b = await ingestion.tacheApparences({ prisma });
       if (b.issue === "saute") {
@@ -567,7 +580,7 @@ export async function runSeoPilotageJob(
       }
       // Des nombres seulement : jamais d'adresse IP ni de chemin.
       console.log(
-        `[seo-pilotage-worker] sondeur-robots (${mode}) : ${b.robots} robot(s), ${b.ttfbMesures} mesure(s) TTFB`,
+        `[seo-pilotage-worker] sondeur-robots (${mode}) : ${b.robots === null ? "robots non vérifiables" : `${b.robots} robot(s)`}, ${b.ttfbMesures} mesure(s) TTFB`,
       );
       return { issue: "fait", tache };
     }
@@ -771,6 +784,23 @@ export async function runSeoPilotageJob(
       } catch (e) {
         console.error(
           `[seo-pilotage-worker] controle-images/plans en échec : ${e instanceof Error ? e.name : "erreur"}`,
+        );
+      }
+      // P-images-4 : poids / dimensions / LCP / lazy / srcset. Même interrupteur ; une panne ici ne fait
+      // pas échouer le reste.
+      try {
+        const { tacheControlePoids } = await import("@/server/seo-pilotage/images/poids");
+        const w = await tacheControlePoids({ prisma });
+        if (w.issue === "saute") {
+          console.log(`[seo-pilotage-worker] controle-images/poids sauté : ${w.motif}`);
+        } else {
+          (w.defauts > 0 ? console.warn : console.log)(
+            `[seo-pilotage-worker] controle-images/poids (${mode}) : ${w.pages} page(s), ${w.defauts} défaut(s)`,
+          );
+        }
+      } catch (e) {
+        console.error(
+          `[seo-pilotage-worker] controle-images/poids en échec : ${e instanceof Error ? e.name : "erreur"}`,
         );
       }
       // Des nombres seulement : jamais une URL, un chemin ni un texte alternatif.

@@ -212,7 +212,7 @@ describe("liens finaux", () => {
       "/fr/implementation",
       "/fr/sites-web-augmentes",
       "/fr/contact",
-      "/fr/conditions-generales",
+      "/fr/conditions-generales#article-47",
     ]) {
       expect(html, h).toContain(`href="${h}"`);
     }

@@ -103,7 +103,7 @@ export const RUBRIQUES: ReadonlyArray<Rubrique> = [
       { href: "/fr/guide-ia", nom: "Guide IA entreprise" },
       { href: "/fr/roi", nom: "Simulateur de gains" },
       { href: "/fr/faq", nom: "Questions fréquentes" },
-      { href: "/fr/faq/ai-act-2026", nom: "AI Act : former vos équipes (article 4)" },
+      { href: "/fr/faq/ai-act-2026", nom: "Former vos équipes à bien utiliser l’IA" },
       { href: "/fr/blog", nom: "Blog" },
       { href: "/fr/glossaire", nom: "Glossaire" },
       { href: "/fr/comparaisons", nom: "Comparatifs" },

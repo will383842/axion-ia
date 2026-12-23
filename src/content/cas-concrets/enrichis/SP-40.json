@@ -1,0 +1,109 @@
+{
+  "id": "SP-40",
+  "requete_principale": "anciens saisonniers",
+  "titre_question": "Rappeler ses anciens saisonniers de récolte avec l'IA ?",
+  "meta_description": "Rappeler ses anciens saisonniers avant la récolte avec l'IA : besoins par semaine, réponses et planning par parcelle. Exemple sur données fictives.",
+  "reponse_directe": "L'IA vous aide à rappeler vos anciens saisonniers qui ont demandé à revenir, avec le même message pour tous, puis à ranger leurs réponses par semaine. Axion-IA.com met en place cette organisation avec les TPE et les PME ; l'exploitant relit et choisit son équipe.",
+  "definition": "Rappeler ses anciens saisonniers consiste à écrire aux personnes qui ont demandé à revenir, pour connaître leurs disponibilités avant de préparer le planning de récolte.",
+  "intertitres": {
+    "gain": "Connaître les réponses avant le lundi",
+    "demonstration": "Une place à pourvoir sur deux semaines",
+    "situation": "Le vendredi soir où il manque du monde",
+    "moyen": "Du même message au planning",
+    "conditions": "Ce qu'une réponse ne promet pas",
+    "validation": "L'exploitant choisit son équipe",
+    "questions": "Vos questions avant la récolte"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA prépare le même message pour chaque ancien, range les réponses reçues et compare les présences annoncées aux besoins.",
+  "demonstration": {
+    "entree": [
+      "Point du 24 août.",
+      "Besoins : pommiers, semaine du 7 septembre, 6 personnes ; poiriers, semaine du 14 septembre, 4.",
+      "12 anciens ayant demandé à revenir, tous contactés avec le même message.",
+      "Disponibles : 5 la semaine du 7, 4 celle du 14."
+    ],
+    "traitement": [
+      "Manque = besoin − disponibles annoncés.",
+      "Manque supérieur à zéro : « À compléter » ; sinon : « Couvert »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : besoins et réponses par parcelle au 24 août",
+      "colonnes": ["Parcelle", "Semaine", "Besoin", "Disponibles", "État"],
+      "lignes": [
+        ["Pommiers", "7 septembre", "6", "5", "À compléter"],
+        ["Poiriers", "14 septembre", "4", "4", "Couvert"],
+        ["Total", "Deux semaines", "10", "9", "1 place à pourvoir"]
+      ]
+    },
+    "lecture": "Il manque une personne aux pommiers pour la semaine du 7 septembre, deux semaines à l'avance. L'exploitant choisit comment compléter son équipe et attend les autres réponses."
+  },
+  "prerequis": [
+    "La liste des anciens qui ont demandé à revenir, avec un contact.",
+    "Les besoins estimés par semaine et par parcelle à récolter.",
+    "Un message type relu par l'exploitant avant le premier envoi."
+  ],
+  "limites": [
+    "Une disponibilité annoncée n'est pas une présence : confirmez par un appel peu avant le début.",
+    "La maturité des fruits peut avancer ou reculer la semaine, et rendre les réponses reçues dépassées.",
+    "Un ancien dont le numéro a changé ne reçoit pas le message et paraît sans réponse."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand une personne ne répond pas ?",
+      "reponse": "Une personne qui ne répond pas reste marquée sans réponse, sans autre mention. L'exploitant peut envoyer le même rappel à toutes les personnes dans ce cas, ou téléphoner. Le planning se construit sur les réponses reçues, en gardant visibles les places encore à pourvoir."
+    },
+    {
+      "question": "L'outil classe-t-il les saisonniers entre eux ?",
+      "reponse": "Non, l'outil ne note et ne classe personne. Il affiche seulement qui a répondu et pour quelles semaines, dans l'ordre alphabétique ou par semaine. L'exploitant choisit lui-même son équipe, avec ce qu'il connaît du travail à faire sur chaque parcelle."
+    },
+    {
+      "question": "Et si la météo décale la cueillette ?",
+      "reponse": "Un décalage de la cueillette se reporte sur les semaines du tableau. Un nouveau message identique est préparé pour toutes les personnes concernées, avec les nouvelles dates. L'exploitant le relit et l'envoie, puis les disponibilités sont redemandées plutôt que supposées inchangées."
+    },
+    {
+      "question": "Comment estimer les besoins par parcelle ?",
+      "reponse": "Les besoins par parcelle s'estiment à partir de vos récoltes passées, de la surface et de la variété. L'exploitant fixe le chiffre et le revoit à l'approche de la cueillette. Le tableau compare seulement ce besoin avec les disponibilités annoncées par les anciens."
+    },
+    {
+      "question": "Les réponses par téléphone comptent-elles aussi ?",
+      "reponse": "Oui, les réponses par téléphone se notent dans la même liste que les réponses écrites, avec la date de l'appel et les semaines annoncées. Sans ce report, la personne apparaît encore sans réponse et pourrait recevoir un rappel dont elle n'a plus besoin."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Besoins fictifs sur deux parcelles et leur total ; les pommiers, à compléter, sont en couleur.",
+    "legende": "Données fictives : une place reste à pourvoir.",
+    "lignes": [
+      ["Pommiers", "5 sur 6"],
+      ["Poiriers", "4 sur 4"],
+      ["Total", "9 sur 10"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les anciens saisonniers recontactés pour préparer le planning de récolte",
+    "resume_court": "Les anciens qui ont demandé à revenir reçoivent le même message, et leurs réponses sont rangées par semaine.",
+    "ce_que_ca_change": "Les places manquantes se voient avant le début de la cueillette. Vous savez quelle semaine compléter et sur quelle parcelle.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "La cueillette commence lundi. Vendredi soir, il manque huit personnes et trois anciens ont déjà trouvé ailleurs. Les réponses sont éparpillées dans des messages et un carnet, et les fruits n'attendent pas.",
+    "moyen": "Le même message est préparé pour tous les anciens concernés. Leurs réponses sont rangées par semaine et rapprochées du besoin de chaque parcelle. Une semaine incomplète est signalée à l'exploitant, qui décide comment compléter son équipe.",
+    "etapes": [
+      "Vous estimez les besoins par parcelle",
+      "Le message et le suivi sont préparés avec vous",
+      "Les réponses sont rangées par semaine",
+      "L'exploitant choisit son équipe"
+    ],
+    "validation_humaine": "L'exploitant relit le message et choisit lui-même son équipe.",
+    "formation_associee": "Votre équipe apprend à préparer sa saison à partir des réponses."
+  },
+  "a_verifier_droit": null
+}

@@ -1,7 +1,7 @@
 # Tendances 2027 : être trouvé par Google ET cité par les IA (modèles d'articles du blog)
 
 Statut : note de recherche du 27 novembre 2026, à lire avec `PLAN.md` (§8 et §15) et `DECOUPAGE.md` (J1, G1 à G8, A1, GU1).
-Public visé par le blog : dirigeants de PME et TPE françaises, partout en France. Offres mises en avant : Journée IA, Diagnostic IA (45 min), Contact.
+Public visé par le blog : dirigeants de TPE et PME, d'associations, de fédérations, de collectivités et d'administrations, partout en France. Offres mises en avant : Journée IA, premier échange gratuit, Contact.
 
 > **Comment lire les niveaux de confiance**
 >

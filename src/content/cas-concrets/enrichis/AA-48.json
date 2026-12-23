@@ -1,0 +1,109 @@
+{
+  "id": "AA-48",
+  "requete_principale": "comparer des offres de fournisseurs",
+  "titre_question": "Comparer des offres de fournisseurs avec l'IA ?",
+  "meta_description": "Comment comparer des offres de fournisseurs avec l'IA : prix, pose, délais et manques dans un même tableau. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à comparer des offres de fournisseurs en réunissant leurs prix, délais et prestations dans un tableau, et en signalant ce qui manque. Axion-IA.com met en place cette méthode avec les TPE et les PME ; vous envoyez la demande et choisissez.",
+  "definition": "Comparer des offres de fournisseurs consiste à mettre en regard des propositions portant sur le même besoin : prix, délais, prestations comprises et points restés sans réponse.",
+  "intertitres": {
+    "gain": "Choisir sur un même périmètre",
+    "demonstration": "Un four, trois réponses, une incomplète",
+    "situation": "Trois mails, trois façons de répondre",
+    "moyen": "De la demande commune au tableau",
+    "conditions": "Ce qu'un tableau ne dit pas",
+    "validation": "Qui retient le fournisseur ?",
+    "questions": "Vos questions sur la comparaison des offres"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA prépare la demande commune, relève dans chaque réponse les prix, délais et prestations, puis signale les informations absentes à réclamer.",
+  "demonstration": {
+    "entree": [
+      "Besoin envoyé par vous à trois fournisseurs : un four mixte, livré et posé.",
+      "Alpha : four 4 200 € HT, livraison et pose 350 € HT, 3 semaines.",
+      "Bêta : four 3 900 € HT, livraison et pose 780 € HT, 5 semaines.",
+      "Gamma : four 4 400 € HT, livraison et pose non mentionnées, 2 semaines."
+    ],
+    "traitement": [
+      "Total = prix du four + livraison et pose.",
+      "Une prestation absente rend le total incomplet, sans valeur supposée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois offres pour un four de restaurant",
+      "colonnes": ["Fournisseur", "Four HT", "Livraison et pose HT", "Total HT", "Délai"],
+      "lignes": [
+        ["Alpha", "4 200 €", "350 €", "4 550 €", "3 semaines"],
+        ["Bêta", "3 900 €", "780 €", "4 680 €", "5 semaines"],
+        ["Gamma", "4 400 €", "à demander", "incomplet", "2 semaines"]
+      ]
+    },
+    "lecture": "Bêta affiche le four le moins cher, mais Alpha revient à 130 € HT de moins une fois livré et posé. Gamma doit encore chiffrer la livraison et la pose avant toute comparaison complète."
+  },
+  "prerequis": [
+    "Un besoin décrit par écrit, identique pour chaque fournisseur consulté.",
+    "La liste des fournisseurs à consulter, avec leurs adresses mail.",
+    "Vos critères de choix, classés avant la lecture des réponses."
+  ],
+  "limites": [
+    "Deux appareils de modèles différents ne se comparent pas sur le seul prix affiché.",
+    "La qualité du service après-vente apparaît rarement dans un devis : posez la question à chaque fournisseur.",
+    "Une valeur mal lue dans un document peut fausser le tableau : vérifiez chaque montant retenu."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment comparer des réponses écrites dans des formats différents ?",
+      "reponse": "Des réponses en formats différents se comparent en relevant les mêmes rubriques dans chacune : prix, prestations comprises, délai et conditions annoncées. Le fournisseur n'a pas besoin de remplir votre modèle. Quand une rubrique manque ou reste ambiguë, la case le signale, et vous posez la question avant de décider."
+    },
+    {
+      "question": "Le fournisseur le moins cher est-il retenu automatiquement ?",
+      "reponse": "Non, le fournisseur le moins cher n'est pas retenu automatiquement. Le tableau montre les totaux, les délais et les manques, puis vous arbitrez. Un délai court, un interlocuteur que vous connaissez ou une prestation comprise peuvent justifier un autre choix, selon les priorités de votre entreprise."
+    },
+    {
+      "question": "Comment réclamer un prix de pose oublié par un fournisseur ?",
+      "reponse": "Un prix de pose oublié se réclame par un court message préparé à partir de la case vide. Il rappelle le besoin envoyé et demande le montant hors taxes ainsi que ce qu'il couvre. Vous relisez le texte, vous l'envoyez, puis la réponse reçue complète la ligne concernée."
+    },
+    {
+      "question": "La méthode sert-elle aussi pour les petits achats courants ?",
+      "reponse": "La méthode sert surtout aux achats importants ou répétés, moins aux petites courses du quotidien. Pour une fourniture peu coûteuse, lire les réponses directement prend souvent moins de temps. Réservez le tableau aux achats dont le choix engage l'activité, comme une machine, un véhicule ou un contrat d'approvisionnement."
+    },
+    {
+      "question": "Peut-on négocier à partir du tableau des offres ?",
+      "reponse": "Oui, le tableau des offres donne des points précis pour négocier : un poste plus élevé, un délai long ou une prestation absente. Choisissez ce qui compte pour vous, puis interrogez le fournisseur concerné. Évitez de transmettre le détail d'une offre concurrente et gardez la décision finale de votre côté."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Comparatif fictif de trois offres pour un four ; la ligne incomplète de Gamma est mise en couleur.",
+    "legende": "Données fictives : l'offre Gamma reste incomplète sans prix de pose.",
+    "lignes": [
+      ["Alpha", "4 550 € HT"],
+      ["Bêta", "4 680 € HT"],
+      ["Gamma", "incomplet"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les offres des fournisseurs réunies dans un même tableau",
+    "resume_court": "Une même demande pour plusieurs fournisseurs, puis leurs prix, délais et conditions réunis pour préparer votre choix.",
+    "ce_que_ca_change": "Vous voyez ce que chaque prix comprend et ce qu'il reste à demander. La discussion avec chaque fournisseur s'appuie alors sur des lignes précises plutôt que sur une impression générale.",
+    "ligne_des_comptes": "Achats",
+    "situation_depart": "Pour remplacer un vieux four, vous écrivez à trois fournisseurs. L'un répond par un devis détaillé, l'autre en quelques lignes, le dernier oublie la pose. Les messages s'empilent, et vous finissez par choisir au jugé.",
+    "moyen": "Vous décrivez le besoin une fois et envoyez la même demande à chacun. Les réponses reçues sont lues, puis leurs éléments placés dans des colonnes identiques. Un élément oublié laisse une case visible, à réclamer.",
+    "etapes": [
+      "Vous décrivez le besoin à acheter",
+      "La demande et le tableau sont préparés",
+      "Vous envoyez, puis vérifiez les valeurs",
+      "Vous négociez, choisissez et commandez"
+    ],
+    "validation_humaine": "Vous choisissez le fournisseur et passez la commande.",
+    "formation_associee": "Votre équipe apprend à lire les écarts et à préparer ses questions."
+  },
+  "a_verifier_droit": null
+}

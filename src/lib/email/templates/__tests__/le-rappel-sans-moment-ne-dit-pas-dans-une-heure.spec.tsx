@@ -138,7 +138,7 @@ const AVANT: Record<string, { objet: string; sha: string }> = {
   },
   "fr|confirmation|diagnostic": {
     objet: "Votre échange : vendredi 25 septembre à 11:30",
-    sha: "5a85a21124d98d18e2599be7301ce3928bec542fb75b4d9e6fd0eb7c5852bb5a",
+    sha: "a422e60495252d89d04653a30aee00f2c86e9b1cbc80a9cf184c22ec3ef5dae9",
   },
   "fr|confirmation|echange_projet": {
     objet: "Échange projet : vendredi 25 septembre à…",

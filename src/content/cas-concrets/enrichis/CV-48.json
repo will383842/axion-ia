@@ -1,0 +1,119 @@
+{
+  "id": "CV-48",
+  "requete_principale": "message après un salon",
+  "titre_question": "Préparer un message après un salon avec l'IA ?",
+  "meta_description": "Préparer un message après un salon avec l'IA : cartes, notes de stand et demandes de chacun. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut préparer un message après un salon pour chaque contact, à partir de sa carte et de vos notes de stand. Axion-IA.com met en place cette suite avec les TPE et les PME ; vous validez chaque message avant son envoi.",
+  "definition": "Un message après un salon est le courrier électronique adressé à une personne rencontrée, qui reprend sa demande et propose une suite précise et simple.",
+  "intertitres": {
+    "gain": "Répondre à ce que chacun demandait",
+    "demonstration": "Trois cartes, trois messages différents",
+    "situation": "Des cartes de visite au fond du tiroir",
+    "moyen": "De la carte au message prêt",
+    "conditions": "Quand la note de stand manque",
+    "validation": "Qui vérifie les brouillons du salon ?",
+    "questions": "Vos questions sur la suite du salon"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA lit les cartes et vos notes, prépare un message adapté à chaque contact, puis l'envoie seulement après votre validation.",
+  "demonstration": {
+    "entree": [
+      "18 septembre, lendemain du salon : trois cartes et les notes du stand.",
+      "Lucie Perrin : souhaite une démonstration la semaine du 28 septembre.",
+      "Marc Aubert : demande la documentation de la petite machine.",
+      "Julie Roche : passée saluer l'équipe, aucune demande notée."
+    ],
+    "traitement": [
+      "Reprendre seulement la demande écrite dans la note.",
+      "Sans demande notée, préparer un remerciement court, sans offre ajoutée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois messages préparés au lendemain du salon",
+      "colonnes": ["Contact", "Demande notée", "Extrait du message", "État"],
+      "lignes": [
+        [
+          "Lucie Perrin",
+          "Démonstration, semaine du 28",
+          "« Quel jour vous convient, la semaine du 28 septembre ? »",
+          "À relire"
+        ],
+        [
+          "Marc Aubert",
+          "Documentation, petite machine",
+          "« Voici la documentation de la petite machine. »",
+          "À relire"
+        ],
+        ["Julie Roche", "Aucune", "« Merci de votre visite sur notre stand. »", "À relire"]
+      ]
+    },
+    "lecture": "Chaque message reprend la note du stand, sans rien ajouter. Vous relisez les noms, joignez la documentation demandée par Marc Aubert, puis validez chaque message avant son envoi."
+  },
+  "prerequis": [
+    "Des cartes photographiées nettement ou une liste de contacts saisie.",
+    "Une note courte sur la demande de chaque visiteur rencontré.",
+    "Les documents à joindre, dans leur version en cours."
+  ],
+  "limites": [
+    "Sans note prise sur le stand, le message reste général et la demande précise est perdue.",
+    "Une carte mal lue peut fausser un nom ou une adresse : comparez avec l'original.",
+    "Un message bien préparé ne dit pas si la personne veut acheter : l'échange reste nécessaire."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les cartes photographiées sont-elles bien lues ?",
+      "reponse": "Les cartes photographiées sont souvent lisibles, mais un nom ou une adresse peut être mal reconnu. Comparez les champs avec l'image avant d'envoyer, surtout pour les caractères proches. Une carte sombre, brillante ou coupée est signalée à reprendre, ou saisie à la main par la personne du stand."
+    },
+    {
+      "question": "Que noter sur le stand pour adapter le message ?",
+      "reponse": "La note de stand utile tient en trois éléments : ce que la personne cherche, la suite évoquée et le moment souhaité. Quelques mots dictés ou tapés juste après la conversation suffisent à orienter le message. Évitez les impressions vagues, qui ne disent pas quoi envoyer ensuite."
+    },
+    {
+      "question": "Quand envoyer le message de suite aux visiteurs ?",
+      "reponse": "Le message de suite part de préférence dans les jours qui suivent le salon, tant que la conversation reste fraîche. Préparez les champs et les modèles avant le salon, puis relisez les brouillons dès le retour. Une demande avec une date proche se traite en premier, avant les remerciements généraux."
+    },
+    {
+      "question": "Comment rattacher un rendez-vous au salon d'origine ?",
+      "reponse": "Un rendez-vous se rattache au salon quand le contact conserve le nom de l'événement dans sa fiche. La personne qui prend le rendez-vous l'ajoute à cette fiche. Vous pouvez ensuite comparer les suites obtenues avec la dépense engagée, sans attribuer au salon ce qui vient d'ailleurs."
+    },
+    {
+      "question": "Peut-on préparer des messages pour des portes ouvertes ?",
+      "reponse": "Oui, des messages peuvent être préparés pour des portes ouvertes avec la même méthode qu'après un salon. Adaptez les champs à ce que les visiteurs demandent, comme une visite, une inscription ou une documentation. Le texte s'accorde à votre public, et chaque brouillon reste à relire."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois contacts fictifs et la suite préparée ; la démonstration demandée par Lucie Perrin est mise en couleur.",
+    "legende": "Données fictives : chaque visiteur reçoit une suite adaptée.",
+    "lignes": [
+      ["Lucie Perrin", "Démonstration"],
+      ["Marc Aubert", "Documentation"],
+      ["Julie Roche", "Remerciement"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Après le salon, un message préparé pour chaque contact",
+    "resume_court": "Les contacts sont saisis, les demandes notées sont reprises et chaque message attend votre relecture avant de partir.",
+    "ligne_des_comptes": "Chiffre d'affaires, charges externes",
+    "ce_que_ca_change": "La demande entendue sur le stand reste liée à la bonne personne. Vous savez qui attend une démonstration, un document ou un simple remerciement.",
+    "situation_depart": "Au retour du salon, cent cartes de visite restent dans un tiroir. Le lendemain, plus personne ne sait avec certitude qui voulait une démonstration ou un document. Les messages attendent, puis tout le monde reçoit la même formule.",
+    "moyen": "Les cartes sont saisies à partir d'une photo ou d'une liste, avec la note prise sur le stand. Un message est rédigé pour chaque contact selon sa demande. Après votre validation, il part ; la personne désignée suit les rendez-vous.",
+    "etapes": [
+      "Vous fixez les champs et les modèles avant l'événement",
+      "L'équipe saisit les cartes et les demandes",
+      "Vous validez chaque message de suite",
+      "La personne désignée prend les rendez-vous"
+    ],
+    "validation_humaine": "Vous relisez le nom, la demande et la pièce jointe de chaque brouillon, puis vous validez son envoi.",
+    "formation_associee": "Votre équipe apprend à saisir un contact et à préparer la suite."
+  },
+  "a_verifier_droit": null
+}

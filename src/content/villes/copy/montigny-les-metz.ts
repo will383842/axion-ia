@@ -243,7 +243,7 @@ export const MONTIGNY_LES_METZ_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous le plus à Montigny-lès-Metz ?",
-      a: "Principalement les TPE du commerce de détail (près de 500 commerces locaux), les artisans du BTP, les professions libérales (santé, juridique, comptable) et les PME tertiaires. Les ETI comme Demathieu Bard sont accompagnées en complément.",
+      a: "Principalement les TPE du commerce de détail (près de 500 commerces locaux), les artisans du BTP, les professions libérales (santé, juridique, comptable) et les PME tertiaires.",
     },
     {
       q: "Faites-vous du no-code ou du code sur mesure à Montigny-lès-Metz ?",
