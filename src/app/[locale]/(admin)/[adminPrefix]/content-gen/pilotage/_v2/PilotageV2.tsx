@@ -35,12 +35,16 @@ import type { AmeliorationsEcran } from "@/server/seo-pilotage/ameliorations/rap
 import { EquipeSeo } from "./EquipeSeo";
 import { ImportGsc } from "./ImportGsc";
 import { MotifsGoogle } from "./MotifsGoogle";
+import { ImagesVideos } from "./ImagesVideos";
+import type { VueImagesVideos } from "@/server/seo-pilotage/images-videos/lecture";
 import { CorrectionsIndexationVue } from "./CorrectionsIndexation";
 import { Aujourdhui } from "./Aujourdhui";
 import { AlertesSeoEtats, type LigneAlerteSeo } from "./AlertesSeoEtats";
 import { Exploration } from "./Exploration";
 import { AnalytiqueHoraire } from "./AnalytiqueHoraire";
 import type { VueHoraire } from "@/server/seo-pilotage/lecture-unique/analytique-horaire";
+import { SousDomaines } from "./SousDomaines";
+import type { ReleveSousDomaines } from "@/server/seo-pilotage/hote/sous-domaines";
 import type { VueSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import type { JournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
@@ -49,6 +53,7 @@ import { ControlesCi } from "./ControlesCi";
 import type { LigneControle } from "@/server/seo-pilotage/ci-releve/lecture";
 import { ProspectsObjectifsBloc } from "./ProspectsObjectifs";
 import type { ProspectsObjectifs } from "@/server/seo-pilotage/lecture-unique/prospects-objectifs";
+import { GeoConcurrentsBloc } from "./GeoConcurrents";
 import { IaGenerativeBloc } from "./IaGenerative";
 import { ObjectifsTendance } from "./ObjectifsTendance";
 import type { VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
@@ -507,6 +512,13 @@ const RESULTATS: Readonly<Record<string, string>> = {
     "Colonnes non reconnues : il faut une colonne « Citations », et une colonne « Date » ou « Page ». Vérifier que le fichier est bien un export Bing et que le type choisi est le bon : rien n'a été écrit.",
   ia_aucune_ligne: "Aucune ligne lisible dans ce fichier : rien n'a été écrit.",
   ia_indisponible: "Fichier non déposé : le stockage est indisponible, réessayer.",
+  geo_enregistre:
+    "Liste enregistrée : les réponses du panel sont gardées et les mentions comptées.",
+  geo_desactive: "Liste enregistrée, collecte désactivée : plus aucune réponse n'est gardée.",
+  geo_interdit: "La liste est réservée aux administrateurs : rien n'a été écrit.",
+  geo_refuse:
+    "Liste refusée, rien n'a été écrit : dix concurrents au plus, un nom par ligne, des domaines valides (jamais celui d'Axion-IA.com).",
+  geo_indisponible: "Liste non enregistrée : le stockage est indisponible, réessayer.",
   lecture_indisponible: "Lecture non déposée : le stockage est indisponible, réessayer.",
   deja_traitee: "Cette proposition a déjà été traitée.",
   eteint: "Le pilotage est éteint : rien n'a été écrit.",
@@ -580,6 +592,8 @@ interface Props {
   readonly objectifs?: VueObjectifs | null | undefined;
   /** Onglets « Exploration » et « Santé » : inventaire des adresses (`null` = illisible, absent = non chargé). */
   readonly inventaire?: VueInventaire | null | undefined;
+  /** Onglet « Exploration », administrateurs : sous-domaines relevés (`null` = pas encore). */
+  readonly sousDomaines?: ReleveSousDomaines | null | undefined;
   /** Onglet « Exploration » : liste « Sorties du plan » (`null` = illisible, absent = non chargée). */
   readonly sortiesPlan?: VueSortiesPlan | null | undefined;
   /** R12, onglets « Exploration » et « Santé » : contrôles de la CI (`null` = illisible, absent = non chargé). */
@@ -593,6 +607,8 @@ interface Props {
   readonly resultat?: string | undefined;
   readonly adminPrefix: string;
   readonly onglet?: string | undefined;
+  /** P-images-1 : `undefined` = éteint (bloc absent), `null` = illisible. */
+  readonly imagesVideos?: VueImagesVideos | null | undefined;
   /** Filtre de la liste des pages (onglet « Google »). */
   readonly type?: string | undefined;
 }
@@ -652,9 +668,11 @@ export function PilotageV2({
   opportunitesValeur,
   objectifs,
   inventaire,
+  sousDomaines,
   sortiesPlan,
   controlesCi,
   horaire,
+  imagesVideos,
   voitLArgent = false,
   alertesSeo,
   resultat,
@@ -776,6 +794,11 @@ export function PilotageV2({
           <Section id="sec-calendrier" titre="Mises à jour de Google et baisses">
             <CalendrierGoogleBloc donnees={calendrier} />
           </Section>
+          {imagesVideos !== undefined ? (
+            <Section id="sec-images" titre="Images et vidéos">
+              <ImagesVideos donnees={imagesVideos} />
+            </Section>
+          ) : null}
           {apparences !== undefined ? (
             <Section id="sec-enrichis" titre="Résultats enrichis">
               <ResultatsEnrichis donnees={apparences} />
@@ -811,6 +834,7 @@ export function PilotageV2({
           <Exploration inventaire={inventaire} adminPrefix={adminPrefix} sorties={sortiesPlan} />
           <ControlesCi lignes={controlesCi} />
           <AnalytiqueHoraire vue={horaire} />
+          {sousDomaines !== undefined ? <SousDomaines releve={sousDomaines} /> : null}
         </div>
       ) : null}
       {actif === "ia-bing" ? (
@@ -828,6 +852,13 @@ export function PilotageV2({
               <ReleveBingBlocs donnees={iaBing.releveBing} />
             ) : null}
             {iaBing?.sources !== undefined ? <SourcesTraficBloc donnees={iaBing.sources} /> : null}
+          </Section>
+          <Section id="sec-geo-concurrents" titre="Concurrents dans les réponses d'IA">
+            <GeoConcurrentsBloc
+              donnees={iaBing?.geoConcurrents ?? null}
+              saisie={iaBing?.saisieConcurrents ?? null}
+              peutModifier={voitLArgent}
+            />
           </Section>
           <Section id="sec-ia-generative" titre="Réponses d'IA : Google et Bing">
             <IaGenerativeBloc

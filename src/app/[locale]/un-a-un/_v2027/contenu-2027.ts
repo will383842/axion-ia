@@ -166,7 +166,7 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionCoaching> = [
   },
   {
     q: "Que se passe-t-il pendant le Coaching IA ?",
-    r: "Le Coaching IA se déroule en quatre temps : la préparation de votre poste et de vos outils, un premier échange pour choisir les dossiers, la journée à deux avec un expert Axion-IA.com sur vos vrais dossiers, puis le livrable écrit. On utilise les assistants courants (ChatGPT, Claude, Gemini) ; les délais sont précisés au devis.",
+    r: "Le Coaching IA se déroule en quatre temps : la préparation de votre poste et de vos outils, un premier échange pour choisir les dossiers, la journée à deux avec un expert Axion-IA.com sur vos propres dossiers, puis le livrable écrit. On utilise les assistants courants (ChatGPT, Claude, Gemini) ; les délais sont précisés au devis.",
   },
   {
     q: "Que reçois-je après la journée ?",

@@ -7,7 +7,7 @@ export const LIBELLE_GABARIT_2027: Record<GabaritArticle, string | null> = {
   guide: "Guide",
   comparatif: "Comparatif",
   selection: "Sélection",
-  cas: "Cas client",
+  cas: "Démarche concrète",
   definition: "Définition",
   faq: "Questions-réponses",
   chiffres: "Chiffres clés",

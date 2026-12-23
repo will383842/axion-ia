@@ -5,6 +5,7 @@
  * `csv` (le total de Google, déposé à la main). `null` = illisible (table absente ou panne) ou aucun relevé :
  * jamais un zéro. Libellés français = ceux de la Search Console.
  */
+import { LIGNES_ENRICHIES } from "../import-gsc/ameliorations";
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { CLE_JOURNAL_MOTIFS, type JournalMotifsJour } from "../motifs/compte-jour";
 import { libelleMotif } from "../motifs/codes";
@@ -80,7 +81,12 @@ export async function lireMotifs(o: {
   try {
     lignes = await o.prisma.seoMotifJour.findMany({
       // Les compteurs du relevé Bing quotidien ne sont pas des motifs d'exclusion.
-      where: { date: { gte: depuis }, famille: "", source: { not: "bing_releve" } },
+      where: {
+        date: { gte: depuis },
+        famille: "",
+        source: { not: "bing_releve" },
+        NOT: LIGNES_ENRICHIES,
+      },
       orderBy: [{ date: "asc" }, { motif: "asc" }],
       select: { date: true, source: true, motif: true, nombre: true },
     });

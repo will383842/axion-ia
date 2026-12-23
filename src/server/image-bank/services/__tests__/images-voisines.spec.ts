@@ -67,6 +67,16 @@ describe("images voisines", () => {
     expect(res).toContain(charges[1]);
   });
 
+  it("les fiches à pourcentage sans source ne sont jamais proposées en voisines", async () => {
+    const cachees = [
+      `${A}automatisation-ia-performance-86-pourcent-gain-temps-couts-carre`,
+      `${A}proposition-globe-4-services-formations-audit-implementations-carre`,
+      `${A}veille-marches-publics-47000-sources-opportunites-ia-banniere`,
+    ];
+    bd.pool = [...cachees, charges[1]!].map((s) => ligne(s));
+    expect(await voisines(charges[0]!)).toEqual([charges[1]]);
+  });
+
   it("deux fiches de familles différentes n'ont pas la même liste", async () => {
     const tous = [...charges, ...archi, `${A}zz-autre`];
     bd.pool = tous.map((s) => ligne(s));

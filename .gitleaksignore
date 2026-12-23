@@ -17,6 +17,10 @@
 # QNC L03 (recueil du besoin) : AUTH_SECRET de TEST fictif injecté par vi.stubEnv dans lancement.spec.ts.
 d0d8c2a0ba94fd66beee226362789b8d0037b940:src/server/qualiopi/recueil/__tests__/lancement.spec.ts:generic-api-key:21
 
+# PR #4614 (ouverture des vagues de cas concrets) : FAUX POSITIF, nom d’un réglage en base écrit
+# dans un script de répétition locale, aucune valeur secrète. L’historique ne se réécrit pas.
+6dc57494151a38080cfb67ee5a924f0bde285af1:scripts/cas-concrets/repetition-ouverture.mjs:generic-api-key:303
+
 # PR #1630 (disque du VPS) : FAUX POSITIF, clé de dédoublonnage d'alerte écrite en littéral
 # dans un test (etat-serveur.spec.ts), remplacée par une chaîne assemblée au commit suivant.
 # Le commit 16a5a9cf recopiait cette chaîne dans le commentaire ci-dessous : même faux
@@ -85,3 +89,57 @@ d284716b94739f1f8f372e356bfcbda85c7a7e72:.gitleaksignore:generic-api-key:74
 # Plan 365 (jours déplacés) : FAUX POSITIF, nom d'une constante importée (clé de réglage en base, aucune clé réelle). Commit d'avant fusion ramené par l'historique de la branche.
 a7cc3317e32148ff4261d5b6b9c6b1b4957b9907:src/server/content-gen/plan-365/jours-deplaces-io.ts:generic-api-key:23
 a7cc3317e32148ff4261d5b6b9c6b1b4957b9907:src/server/content-gen/plan-365/jours-deplaces-io.ts:generic-api-key:43
+# Faux positifs prouvés du passage quotidien (job 157843591707), relus un par un le 23/12/2026.
+# Mot de passe de test composé de mots en clair (état du compte relu sous verrou).
+2152ac945a08f60fb3d7af340b886edf4302af03:src/features/admin-auth/__tests__/relecture-etat-compte.spec.ts:generic-api-key:153
+2152ac945a08f60fb3d7af340b886edf4302af03:src/features/admin-users/__tests__/relecture-super-admin.spec.ts:generic-api-key:79
+2152ac945a08f60fb3d7af340b886edf4302af03:src/features/admin-users/__tests__/relecture-super-admin.spec.ts:generic-api-key:92
+# Jeton factice de test : mots en clair et suite de chiffres.
+21eb808748433ece8c8aff6b129004f9d8c54642:src/server/queue/workers/__tests__/email-worker-journal-et-objet.spec.ts:generic-api-key:204
+# Nom de constante du plan 365 (réglage en base), aucune valeur.
+34de7232e05644947dc86d3d8e1ecc48ec2123c5:.gitleaksignore:generic-api-key:74
+477decb61780736e0ca86744a234203b6d9209f9:src/server/content-gen/plan-365/jours-deplaces-io.ts:generic-api-key:24
+477decb61780736e0ca86744a234203b6d9209f9:src/server/content-gen/plan-365/jours-deplaces-io.ts:generic-api-key:42
+# Clé IndexNow : valeur réelle mais publique par conception, servie dans public/.
+3d4290d0763bdb5dc0b192b5ec9d9d7d1eac9e2d:src/server/content-gen/indexing/__tests__/enqueue.spec.ts:generic-api-key:50
+# Jeton factice court et lisible des tests de désinscription (PR #1959).
+47b2dd6d4626f4ed7e96dff2a3aa53be9219b3c9:src/app/[locale]/desabonnement/__tests__/page-sans-jeton-dans-l-url.spec.tsx:generic-api-key:38
+47b2dd6d4626f4ed7e96dff2a3aa53be9219b3c9:src/app/api/unsubscribe/__tests__/aucun-jeton-dans-l-url-de-la-page.spec.ts:generic-api-key:137
+47b2dd6d4626f4ed7e96dff2a3aa53be9219b3c9:src/app/api/unsubscribe/__tests__/aucun-jeton-dans-l-url-de-la-page.spec.ts:generic-api-key:58
+47b2dd6d4626f4ed7e96dff2a3aa53be9219b3c9:src/app/api/unsubscribe/__tests__/aucun-jeton-dans-l-url-de-la-page.spec.ts:generic-api-key:75
+744fbb639c454f59f2f1436ab89792578377ebff:src/app/[locale]/desabonnement/__tests__/page-sans-jeton-dans-l-url.spec.tsx:generic-api-key:38
+744fbb639c454f59f2f1436ab89792578377ebff:src/app/api/unsubscribe/__tests__/aucun-jeton-dans-l-url-de-la-page.spec.ts:generic-api-key:137
+744fbb639c454f59f2f1436ab89792578377ebff:src/app/api/unsubscribe/__tests__/aucun-jeton-dans-l-url-de-la-page.spec.ts:generic-api-key:58
+744fbb639c454f59f2f1436ab89792578377ebff:src/app/api/unsubscribe/__tests__/aucun-jeton-dans-l-url-de-la-page.spec.ts:generic-api-key:75
+# Prose : trois mots séparés par des barres obliques.
+62701a62d0eb70e135784c6ceef12996e6b49ce5:src/content/villes/copy/nantes.ts:generic-api-key:627
+# Valeur de test en mots clairs suivie d'une suite de chiffres (lot guide réseau, PR #1959).
+744fbb639c454f59f2f1436ab89792578377ebff:src/server/email/__tests__/emission-op2-derriere-interrupteur.spec.ts:generic-api-key:14
+744fbb639c454f59f2f1436ab89792578377ebff:src/server/email/__tests__/jeton-op2.spec.ts:generic-api-key:12
+b4f640edf325e24842b3ae3e17b01fde2975843a:src/server/email/__tests__/emission-op2-derriere-interrupteur.spec.ts:generic-api-key:14
+bed7d07852a510ef0f5402442b4a4506308c68cf:src/server/email/__tests__/jeton-op2.spec.ts:generic-api-key:16
+# Expression de code (champ d'un objet) : clé d'objet de stockage, aucune valeur (PR #1813).
+99a8dd1f9a5ae89abc381812a49478d314298a4b:src/server/qualiopi/devis/confirmation-commande.ts:generic-api-key:216
+# Empreinte SHA-256 recalculée à l'identique depuis l'adresse fictive du même fichier (PR #1955).
+9c192b3d8aef2303e72b180d3201b0190988589a:src/server/guides-reseau/__tests__/fixtures/charge-crm-v3.json:generic-api-key:8
+9c192b3d8aef2303e72b180d3201b0190988589a:src/server/guides-reseau/__tests__/fixtures/charge-crm-v3-page.json:generic-api-key:9
+# Identifiant public du profil LinkedIn, pas un identifiant d'application.
+9dc2ea33a19e98c9b9744b1d376d92fec35b606a:_AUDIT/PERFECTION-CONTENU-2026-06-22/offpage/FICHE-WIKIDATA.md:linkedin-client-id:38
+# Nom public d'un algorithme d'échange de clés TLS.
+b4ba8166f8d8afa8d986eaf288382186861d30a5:_AUDIT/E2E-2026-05-09/04-PROD-LIVE/P-02-TLS.md:generic-api-key:10
+# Jeton factice : ses deux parties se décodent en texte lisible, la seconde se nomme signature.
+b61884c5d0c15c049d0761f09ece1d4576853483:src/server/actions/qualiopi/emargement-public.spec.ts:generic-api-key:45
+# Jetons de vérification créés dans une base jetable, détruite en fin de test (PR #85).
+c325ce02ea2839dfa4199f5b2a2fa6a43e2f5a52:_AUDIT/VERIF-QUALIOPI-1TO1-AFEST-2026-06-14/e2e-results.json:generic-api-key:144
+c325ce02ea2839dfa4199f5b2a2fa6a43e2f5a52:_AUDIT/VERIF-QUALIOPI-1TO1-AFEST-2026-06-14/e2e-results.json:generic-api-key:158
+c325ce02ea2839dfa4199f5b2a2fa6a43e2f5a52:_AUDIT/VERIF-QUALIOPI-1TO1-AFEST-2026-06-14/e2e-results.json:generic-api-key:193
+# Fausse clé de test : lettres doublées et chiffres en suite, pour éprouver le masquage.
+cbec52a64e8aa5a7cf041969e5122cef9463b19c:src/server/content-gen/lib/__tests__/pii-safe.spec.ts:generic-api-key:158
+# Valeurs factices du test de masquage Sentry ; la signature du jeton est en mots clairs.
+dbac155b9c01c3858a0cfd5de3e1e3f5d1989ae2:src/server/queue/lib/__tests__/sentry-worker.spec.ts:generic-api-key:46
+dbac155b9c01c3858a0cfd5de3e1e3f5d1989ae2:src/server/queue/lib/__tests__/sentry-worker.spec.ts:jwt:90
+# Valeur de CI composée de mots en clair, qui se déclare fictive.
+dd7fadc32bb721ab23bdbd7ffe44ca622be81d16:.github/workflows/ci.yml:generic-api-key:1087
+# Nom d'une ligne de réglage en base cité dans une requête SQL, aucune valeur.
+e4b11c830e15c2e2f8e42bd06b2525437f295830:docs/contenu/PROD-365-BRANCHEMENT.md:generic-api-key:414
+fbde23da0e15283cf33ae80175f4f02a2f011c2d:RELECTURE-2851.md:generic-api-key:50

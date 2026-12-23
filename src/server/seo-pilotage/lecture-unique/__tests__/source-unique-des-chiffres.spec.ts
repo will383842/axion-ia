@@ -104,6 +104,8 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
       "src/server/seo-pilotage/lecture-unique/etalonnage-indexation.ts",
       "src/server/seo-pilotage/lecture-unique/motifs.ts",
       "src/server/seo-pilotage/motifs/compte-jour.ts",
+      // N12 : dernières valeurs des rapports « Améliorations » importés (onglet Google).
+      "src/server/seo-pilotage/lecture-unique/enrichis-google.ts",
       // P-bing-5 : lit la seule source `bing_releve` (compteurs du relevé Bing), pas des motifs d'exclusion.
       "src/server/seo-pilotage/lecture-unique/ia-bing.ts",
     ],

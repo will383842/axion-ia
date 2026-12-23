@@ -11,6 +11,9 @@ export async function register() {
     const { poserChargeurEnfileurEmail } = await import("@/server/notifications/enfileur-email");
     poserChargeurEnfileurEmail(() => import("@/server/queue/queues").then((m) => m.enqueueEmail));
     await seedQualiopiReferenceDataOnBoot();
+    // Cas concrets : alerte si le contrôle des pages ne tourne plus (worker mort). Import dans la branche.
+    const { demarrerVeilleur } = await import("@/server/cas-concrets/veilleur");
+    demarrerVeilleur();
     // L'import reste DANS cette branche : `NEXT_RUNTIME` est remplacé au build et le
     // bundle edge élimine la branche entière. Posé hors de la branche, il était compilé
     // pour edge, qui refuse `node:crypto` (Gate B et Gate C rouges sur #1181).
@@ -39,6 +42,12 @@ export async function register() {
         err instanceof Error ? err.message : String(err),
       );
     }
+
+    // Ouverture automatique des vagues : une mise en ligne repart du plancher du code, on fait relire la base au
+    // serveur dès qu'il écoute. Sans `await` : le démarrage n'attend pas.
+    const { reconcilierAuDemarrage } =
+      await import("@/server/cas-concrets/reconcilier-au-demarrage");
+    void reconcilierAuDemarrage();
   }
   if (process.env["NEXT_RUNTIME"] === "edge") {
     await import("./sentry.edge.config");

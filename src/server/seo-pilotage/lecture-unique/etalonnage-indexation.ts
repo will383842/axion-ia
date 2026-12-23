@@ -9,6 +9,7 @@
  *
  * Règle d'or : source illisible ou vide = `null`, jamais 0. Aucune adresse, aucune donnée personnelle.
  */
+import { LIGNES_ENRICHIES } from "../import-gsc/ameliorations";
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { classerCouverture } from "../ecran/indexation";
 import { CLE_TENDANCES_INDEXATION } from "../ecran/tendances-indexation";
@@ -182,6 +183,7 @@ export async function lireImportPages(
       where: {
         source: "csv",
         date: { gte: depuis, lte: maintenant },
+        NOT: LIGNES_ENRICHIES,
       },
       select: { date: true, motif: true, nombre: true },
       orderBy: { date: "desc" },
@@ -302,7 +304,7 @@ export async function lireMotifsParJour(
 ): Promise<MotifParJour[]> {
   const lignes = await db.seoMotifJour.findMany({
     // Les compteurs du relevé Bing quotidien (quota, trafic, pages…) ne sont pas des motifs d'exclusion.
-    where: { date: { gte: depuis }, source: { not: "bing_releve" } },
+    where: { date: { gte: depuis }, source: { not: "bing_releve" }, NOT: LIGNES_ENRICHIES },
     select: { date: true, motif: true, nombre: true },
     take: 5000,
   });
