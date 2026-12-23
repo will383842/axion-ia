@@ -24,6 +24,7 @@ import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminStatCard } from "@/components/admin/ui/AdminStatCard";
 import { getCrmSyncHealth } from "@/server/crm-sync/health";
+import { compterSuiviReseau } from "@/server/crm-sync/suivi-reseau";
 import { lireEtatTableReseau, type EtatTableReseau } from "@/server/crm-sync/table-reseau";
 import { rejouerLigneCrmSyncAction } from "@/server/actions/crm-sync/replay";
 
@@ -73,7 +74,11 @@ export default async function SynchroCrmPage({ params }: PageProps): Promise<Rea
     return <AccesRefuse motif={acces.motif} retourHref={`/${locale}/${adminPrefix}`} />;
   }
 
-  const [sante, etatTableReseau] = await Promise.all([getCrmSyncHealth(), lireEtatTableReseau()]);
+  const [sante, etatTableReseau, arrivees] = await Promise.all([
+    getCrmSyncHealth(),
+    lireEtatTableReseau(),
+    compterSuiviReseau(),
+  ]);
 
   const cellCls =
     "px-[var(--space-admin-4)] py-[var(--space-admin-3)] align-top text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]";
@@ -120,6 +125,13 @@ export default async function SynchroCrmPage({ params }: PageProps): Promise<Rea
             <span className="font-semibold">Suivi des apporteurs : </span>
             {LIBELLE_TABLE_RESEAU[etatTableReseau]}
           </p>
+          {arrivees !== null && (
+            <p className="basis-full text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]">
+              {arrivees === "non_disponible"
+                ? "Arrivées des apporteurs : non disponible"
+                : `Apporteurs contresignés : ${arrivees.contresignes} · reçus : ${arrivees.recus} · refusés : ${arrivees.refuses} · jamais reçus : ${arrivees.jamaisRecus} · reçus il y a plus de 8 jours : ${arrivees.recusAnciens}`}
+            </p>
+          )}
         </div>
         {!sante.enabled && (
           <p className="mt-[var(--space-admin-3)] text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
