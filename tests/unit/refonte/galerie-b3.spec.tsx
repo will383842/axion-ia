@@ -297,9 +297,14 @@ describe.each(["galerie-guides-stack", "galerie-fiche", "galerie-fiche-vue"])(
         /(?:^|\s)(?::root|body):has\(\.gf-vue:popover-open\)/g,
         " .p27",
       );
-      const hors = [...sansVueOuverte.matchAll(/([^{}@]+)\{/g)]
+      // Police de repli : son nom n'appartient qu'à ces pages, elle ne change donc rien ailleurs.
+      const sansRepli = sansVueOuverte.replace(
+        /@font-face \{\s*font-family: "Manrope Fiche Repli";[^}]*\}/g,
+        "",
+      );
+      const hors = [...sansRepli.matchAll(/([^{}@]+)\{/g)]
         .map((m) => (m[1] ?? "").trim())
-        .filter((s) => s && !/^(?:from|to|\d+%|(?:media|supports)\b.*)$/.test(s))
+        .filter((s) => s && !/^(?:from|to|\d+%|(?:media|supports|container fiche)\b.*)$/.test(s))
         .map((s) => s.replace(/\([^)]*\)/g, "()"))
         .flatMap((s) => s.split(","))
         .map((s) => s.trim())

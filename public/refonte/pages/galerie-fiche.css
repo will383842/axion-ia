@@ -4,8 +4,56 @@
  * Cibles ≥ 44 px ; rien ne déborde à 320 px. Préfixe `gf-`.
  * Téléphone : image, titre, une phrase, bouton ; le reste se déplie. Dès 1024 px : image fixe à gauche, texte à droite.
  */
+/* Police de repli de ces pages, le temps que Manrope arrive. Celle du site est réglée pour les graisses 400 et 600, un peu
+   trop large pour ces textes. Celle-ci est plus étroite que Manrope de 3 à 4 % : elle ne prend donc pas plus de lignes que
+   la hauteur réservée par `src/lib/galerie/lignes-reservees.ts` (vérifié sur 305 fiches et 22 largeurs). */
+@font-face {
+  font-family: "Manrope Fiche Repli";
+  src:
+    local("Arial"), local("ArialMT"),
+    local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400;
+  size-adjust: 100.5%;
+  ascent-override: 106.07%;
+  descent-override: 29.85%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Manrope Fiche Repli";
+  src:
+    local("Arial"), local("ArialMT"),
+    local("Liberation Sans"), local("LiberationSans");
+  font-weight: 500;
+  size-adjust: 102%;
+  ascent-override: 104.51%;
+  descent-override: 29.41%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Manrope Fiche Repli";
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"),
+    local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 800;
+  size-adjust: 98.5%;
+  ascent-override: 108.22%;
+  descent-override: 30.46%;
+  line-gap-override: 0%;
+}
+.p27.p27.p27[data-page="galerie-fiche"] {
+  --font-sans:
+    "Manrope 2027", "Manrope Fiche Repli", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
 .p27 .nw {
   white-space: nowrap;
+}
+/* Texte très agrandi (200 % au téléphone) : la largeur compte alors moins de 14 cadratins, le nom de marque n'y tient plus
+   partout, ni parfois le mot d'accent du titre. Ils peuvent passer à la ligne au lieu de sortir de l'écran. */
+@container fiche (max-width: 14em) {
+  .p27 .nw,
+  .p27 .gf-intro .gf-sou {
+    white-space: normal;
+  }
 }
 
 /* Couleurs du cadre selon la rubrique (charte § 10.3) : décor seulement, jamais de texte dessus. */
@@ -16,6 +64,8 @@
   /* 40 px : la pilule de type dépasse le cadre de 20 px, il lui reste de l'air sous l'en-tête. */
   padding-block: 40px var(--s-4);
   background: var(--color-bg);
+  /* Les tailles qui suivent la largeur (`cqi`) et la hauteur réservée au texte (`lignes-reservees.ts`) se lisent ici. */
+  container: fiche / inline-size;
 }
 .p27 .gf-page[data-teinte="interventions"] {
   --gf-a: var(--color-pep-framboise-vif);
@@ -258,7 +308,7 @@
   stroke-linecap: round;
 }
 .p27 .gf-legende {
-  max-width: 62ch;
+  max-width: 37.8em;
 }
 .p27 .gf-legende small {
   color: var(--color-fg-muted);
@@ -271,7 +321,7 @@
 /* Titre, une phrase, bouton */
 .p27 .gf-intro .p27-h {
   margin: 0;
-  font-size: clamp(1.875rem, 1.2rem + 2.9vw, 2.5rem);
+  font-size: clamp(1.875rem, 1.2rem + 2.9cqi, 2.5rem);
   letter-spacing: -0.04em;
   line-height: 1.06;
   overflow-wrap: break-word;
@@ -294,7 +344,8 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C25 2 40 13 62 7S100 3 120 8s48 5 77-3' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
 .p27 .gf-bref {
-  max-width: 46ch;
+  /* 46 « 0 » de Manrope 500. En `ch`, la largeur changeait avec la police, et le texte sautait. */
+  max-width: 28.8em;
   margin: 16px 0 0;
   font-size: 1.1875rem;
   font-weight: 500;
@@ -432,7 +483,7 @@
 }
 .p27 .gf-dedans > p,
 .p27 #droits > p {
-  max-width: 60ch;
+  max-width: 36.6em;
   margin: 0 0 0.9rem;
   text-wrap: pretty;
 }
@@ -627,7 +678,7 @@
 }
 .p27 .gf-bloc .p27-faq .p27-rep {
   margin: 0 0 14px;
-  max-width: 62ch;
+  max-width: 37.8em;
   overflow-wrap: anywhere;
 }
 
@@ -688,6 +739,7 @@
 .p27 .gf-bas {
   margin-top: calc(-1 * var(--s-4));
   padding-bottom: var(--s-4);
+  container: fiche / inline-size;
 }
 .p27 .gf-voisines {
   display: grid;
@@ -716,6 +768,13 @@
   font-weight: 600;
   line-height: 1.35;
   overflow-wrap: break-word;
+}
+/* Deux colonnes au téléphone : si le texte est agrandi à 200 %, le nom de marque est plus large que la sienne. Il garde sa
+   ligne tant qu'il y tient, et ne se coupe que s'il en sortait. */
+.p27 .gf-voisine-t .nw {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
 }
 .p27 .gf-voisines a:hover .gf-voisine-t {
   text-decoration: underline;
@@ -750,7 +809,7 @@
   }
   .p27 .gf-grille {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: clamp(48px, 4.5vw, 72px);
+    gap: clamp(48px, 4.5cqi, 72px);
     align-items: start;
   }
   /* Image fixe : toujours entière à l'écran, légende comprise, même sur une fenêtre basse. */
@@ -771,7 +830,7 @@
     border-radius: 36px;
   }
   .p27 .gf-intro .p27-h {
-    font-size: clamp(2.375rem, 0.9rem + 2.3vw, 3.25rem);
+    font-size: clamp(2.375rem, 0.9rem + 2.3cqi, 3.25rem);
     line-height: 1.02;
   }
   .p27 .gf-bref {

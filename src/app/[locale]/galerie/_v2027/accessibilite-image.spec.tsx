@@ -56,3 +56,19 @@ describe("contrastes de la page d'une image", () => {
     );
   });
 });
+
+describe("texte agrandi à 200 % au téléphone", () => {
+  it("le nom de marque peut alors passer à la ligne, au lieu de sortir de l'écran", () => {
+    const css = feuille("galerie-fiche.css");
+    expect(css).toMatch(
+      /@container fiche \(max-width: 14em\) \{\s*\.p27 \.nw,\s*\.p27 \.gf-intro \.gf-sou \{\s*white-space: normal;/,
+    );
+    // Les deux parties de la page (la fiche, puis le bas de page) portent le conteneur que cette règle interroge.
+    expect(css).toMatch(/\.gf-page \{[^}]*container: fiche \/ inline-size;/);
+    expect(css).toMatch(/\.gf-bas \{[^}]*container: fiche \/ inline-size;/);
+    // Images voisines, deux colonnes étroites : la marque y tient sur une ligne, ou se coupe dans sa colonne.
+    expect(css).toMatch(
+      /\.gf-voisine-t \.nw \{\s*display: inline-block;\s*max-width: 100%;\s*white-space: normal;/,
+    );
+  });
+});

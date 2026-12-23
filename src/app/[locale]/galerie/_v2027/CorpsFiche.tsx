@@ -7,8 +7,9 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { FinNuit2027, Icone2027, type Picto } from "@/components/pages-2027/ressources/commun";
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
+import { reserveDesLignes } from "@/lib/galerie/lignes-reservees";
 import { chapeau, enParagraphes } from "@/lib/galerie/paragraphes";
-import { motAccent, texteFini } from "@/lib/galerie/typographie";
+import { insecables, motAccent, texteFini } from "@/lib/galerie/typographie";
 import { SITE_URL } from "@/lib/seo";
 import { dateLongue } from "@/app/[locale]/actualites/_v2027/commun";
 import { FIN_FICHE_2027 } from "./contenu-2027";
@@ -151,6 +152,7 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
   const corps = enParagraphes(source === description ? suite : `${suite}\n${description}`);
 
   const h1 = motAccent(p.titre);
+  const apres = h1.apres.replace(/ /g, "\u00a0");
   const sujets = [...new Set([...p.sujets, ...p.etiquettes])];
   const cles = p.details.filter((d) => !REPLIES.has(d.nom));
   const fichier = p.details.filter((d) => REPLIES.has(d.nom));
@@ -215,14 +217,17 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
           </figure>
 
           <div className="gf-col">
+            {/* Hauteur des textes réservée : l'arrivée de la police ne déplace plus la suite. Titre, résumé et « À propos »
+                sont écrits d'un seul tenant (pas de `texteFini`) : leur largeur, réglée ici, garde la marque entière. */}
+            <style>{reserveDesLignes({ titre: { ...h1, apres }, bref, paragraphes: corps })}</style>
             <header className="gf-intro">
               <h1 id="hero-heading" className="p27-h">
-                {texteFini(h1.avant)}
+                {insecables(h1.avant)}
                 {h1.accent ? <em className="p27-acc gf-sou">{h1.accent}</em> : null}
-                {h1.apres.replace(/ /g, "\u00a0")}
+                {apres}
               </h1>
               <p className="gf-bref" data-en-bref>
-                {texteFini(bref)}
+                {insecables(bref)}
               </p>
               <div className="gf-actions">
                 {reserve ? (
@@ -262,7 +267,7 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
                 accent={fondateur ? "contexte" : "cette image"}
               >
                 {corps.map((t) => (
-                  <p key={t}>{texteFini(t)}</p>
+                  <p key={t}>{insecables(t)}</p>
                 ))}
                 {p.texteImage ? (
                   <div className="gf-ocr">

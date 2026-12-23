@@ -233,6 +233,16 @@ describe("« Voir en grand » : vue agrandie sans JavaScript", () => {
       const replis = [...visible.matchAll(/<a class="[^"]*gf-repli" href="([^"]*)"/g)];
       expect(replis).toHaveLength(2);
       for (const r of replis) expect(r[1]).toMatch(/\/images\/a\.webp\?v=/);
+      // Ce qui est posé sur la grande image s'annonce « Voir en grand », jamais par le seul texte alternatif.
+      const surImage = /<span class="gf-vitrine">([\s\S]*?)<p class="gf-type">/.exec(visible)![1]!;
+      const boite = document.createElement("div");
+      boite.innerHTML = surImage;
+      const declencheurs = [...boite.querySelectorAll("button, a")];
+      expect(declencheurs).toHaveLength(2);
+      for (const d of declencheurs) {
+        expect(d.textContent).toBe("Voir en grand");
+        expect(d.querySelector("img")).toBeNull();
+      }
     },
   );
 
@@ -387,8 +397,10 @@ describe("typographie", () => {
         params: Promise.resolve({ locale: "fr" as const, slug: "axion-ia-atelier" }),
       })) as ReactNode,
     );
-    expect(html).toContain('<span class="nw">Axion-IA.com</span>\u00a0? Pour voir.');
-    expect(html).toMatch(/<h1[^>]*>Un atelier avec <span class="nw">Axion-IA\.com<\/span> à <em/);
+    expect(html).toContain("Pourquoi Axion-IA.com\u00a0? Pour voir.</p>");
+    expect(html).toMatch(/<style>#hero-heading,\.p27 \.gf-bref\{text-wrap:wrap\}@container fiche/);
+    // Titre et résumé d'un seul tenant : c'est leur largeur qui garde la marque entière (`lignes-reservees.ts`).
+    expect(html).toMatch(/<h1[^>]*>Un atelier avec Axion-IA\.com à <em/);
   });
   it("sujets affichés = mots-clés du JSON-LD, le principal compris", async () => {
     const { visible, jsonld } = await rendre({}, { keywordsPrimary: "atelier IA" });
