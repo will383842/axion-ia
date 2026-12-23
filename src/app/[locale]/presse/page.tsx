@@ -481,8 +481,8 @@ export default async function PressePage({ params, searchParams }: Props) {
             linkedin: "LinkedIn",
             downloadPhoto: isFr ? "Télécharger le portrait" : "Download portrait",
             interviewReady: isFr
-              ? "Portrait haute résolution — libre pour usage éditorial presse."
-              : "High-resolution portrait — free for editorial press use.",
+              ? "Portrait haute résolution. Tous droits réservés : reproduction sur accord écrit préalable."
+              : "High-resolution portrait. All rights reserved: reproduction requires prior written consent.",
           }}
         />
         <ul

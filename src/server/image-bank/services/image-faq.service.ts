@@ -90,7 +90,7 @@ export function buildImageFaqItems(args: {
 
   if (droitsReserves) {
     const image = args.objetReserve === "image";
-    // Image réservée : une réponse de fiche qui annonce une licence libre ou une réutilisation
+    // Image réservée ou logo : une réponse de fiche qui annonce une licence libre ou une réutilisation
     // serait fausse, on ne la reprend pas.
     // Le refus vient en premier : une réponse citée seule (moteur, IA, lecteur d'écran) reste juste.
     const refus =
@@ -104,7 +104,7 @@ export function buildImageFaqItems(args: {
             answer: `Non, pas sans autorisation écrite. ${droitsReserves}`,
           };
     const base = (faqFiche ?? [])
-      .filter((q) => !image || !ANNONCE_REUTILISATION.test(`${q.question} ${q.reponse}`))
+      .filter((q) => !ANNONCE_REUTILISATION.test(`${q.question} ${q.reponse}`))
       // La même question posée par la fiche ne remplace jamais ce refus.
       .filter((q) => normaliser(q.question) !== normaliser(refus.question))
       .map((q) => ({ question: q.question, answer: q.reponse }));

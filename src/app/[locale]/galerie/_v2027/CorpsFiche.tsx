@@ -42,6 +42,8 @@ export interface PropsFicheGalerie2027 {
   /** Mention complète à copier (licence, source) ou mention de droits réservés. */
   attribution: string;
   licence: string;
+  /** Image réservée hors logo : ce qui est permis, avant la mention à recopier. */
+  consigneDroits?: string;
   /** Adresse du texte de la licence (CC BY) : lien conservé comme sur l'ancienne fiche ; absente pour logo et droits réservés. */
   licenceHref?: string | undefined;
   telechargerJpeg: string;
@@ -131,6 +133,8 @@ function Bloc({
  */
 export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
   const reserve = p.logo || p.reservee;
+  // Un logo est réservé lui aussi (usage de presse autorisé) : il garde ses fichiers ; une photo réservée, non.
+  const photoReservee = p.reservee && !p.logo;
   const fondateur = p.fondateur ?? null;
   const type = p.logo
     ? "Logo"
@@ -349,7 +353,7 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
                   </div>
                 </dl>
                 {/* Photo réservée : aucun téléchargement proposé, la page dit qu'elle n'est pas réutilisable. */}
-                {p.reservee ? null : (
+                {photoReservee ? null : (
                   <p className="gf-fichiers">
                     {p.logo ? (
                       <a className="gf-lien" href={p.telechargerJpeg} download rel="nofollow">
@@ -379,7 +383,8 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
                   <>
                     <p>
                       {p.reservee ? (
-                        "Cette image n’est pas réutilisable sans autorisation écrite. Mention de droits\u00a0:"
+                        (p.consigneDroits?.replace(/ :$/, "\u00a0:") ??
+                        "Cette image n’est pas réutilisable sans autorisation écrite. Mention de droits\u00a0:")
                       ) : (
                         <>
                           Réutilisez cette image librement, sous licence{" "}
@@ -453,7 +458,7 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
           titre={p.titre}
           largeur={p.largeur}
           hauteur={p.hauteur}
-          lienFichier={!p.reservee}
+          lienFichier={!photoReservee}
         />
       </article>
 

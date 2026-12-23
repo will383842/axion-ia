@@ -1,7 +1,7 @@
 /**
  * PressImageCarousel.tsx — Banque d'images presse en CARROUSEL horizontal.
  *
- * Refonte 2026-06-23 (Will) : sur la page presse, les visuels libres de droits
+ * Refonte 2026-06-23 (Will) : sur la page presse, les visuels de la presse
  * étaient rendus dans une grande grille (images « trop grosses »). Ici on les
  * présente sur UNE seule ligne qui défile (overflow-x + scroll-snap, cartes à
  * largeur fixe). Server component, zéro JS client (scroll natif) → budget Web
@@ -10,6 +10,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { estSousLicenceLibre } from "@/server/image-bank/droits-reserves";
 import type { ImageAsset, ImageAssetTranslation } from "../../../prisma/generated/client";
 
 type ImageWithTranslation = ImageAsset & {
@@ -41,9 +42,7 @@ export function PressImageCarousel({ images, locale, cdnUrl }: Props) {
       // Une seule ligne, défilement horizontal au doigt/trackpad + scroll-snap.
       // `-mx-4 px-4` : le rail déborde jusqu'aux bords du conteneur sur mobile.
       className="-mx-4 flex snap-x snap-mandatory [scrollbar-width:thin] gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0"
-      aria-label={
-        locale === "fr" ? "Visuels presse libres de droits" : "Royalty-free press visuals"
-      }
+      aria-label={locale === "fr" ? "Visuels presse" : "Press visuals"}
     >
       {images.map((img, idx) => {
         const t = img.translations[0];
@@ -73,12 +72,14 @@ export function PressImageCarousel({ images, locale, cdnUrl }: Props) {
                     loading={idx < 3 ? "eager" : "lazy"}
                     className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                   />
-                  <span className="absolute right-2 bottom-2 rounded bg-black/60 px-1.5 py-0.5 text-xs font-semibold text-white">
-                    CC BY 4.0
-                  </span>
+                  {estSousLicenceLibre({ ...img, slug: t.slug, slugCanonique: img.slug }) && (
+                    <span className="bg-mocha text-mocha-fg absolute right-2 bottom-2 rounded px-2 py-0.5 text-base font-semibold md:text-sm">
+                      CC BY 4.0
+                    </span>
+                  )}
                 </figure>
                 <div className="p-3">
-                  <p className="text-fg line-clamp-2 text-xs leading-snug font-semibold">
+                  <p className="text-fg line-clamp-2 text-base leading-snug font-semibold md:text-sm">
                     {t.title}
                   </p>
                 </div>

@@ -6,7 +6,7 @@ import { taillesVignetteFiche } from "@/lib/galerie/cadre-fiche";
 import { marqueEntiere, texteFini } from "@/lib/galerie/typographie";
 import { imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { titreAffiche } from "@/server/image-bank/utils/titre-affiche";
-import { estSousDroitsReserves } from "@/server/image-bank/droits-reserves";
+import { estSousLicenceLibre } from "@/server/image-bank/droits-reserves";
 
 /** Image lue avec sa traduction : le contrat de `GalleryGrid`, repris tel quel. */
 export type ImageGalerie = ComponentProps<typeof GalleryGrid>["images"][number];
@@ -47,7 +47,7 @@ export function Scene({
 
 /**
  * Grille d'images de la maquette : cadre 16/9 réservé (CLS = 0), image entière (jamais coupée), badge de licence
- * (pas sur un logo), légende liée. La première image peut être prioritaire (candidate LCP sous le héros).
+ * (ni sur un logo, ni sur une image réservée), légende liée. La première image peut être prioritaire (candidate LCP sous le héros).
  */
 export function GrilleImages2027({
   images,
@@ -65,9 +65,7 @@ export function GrilleImages2027({
         if (!t) return null;
         const titre = titreAffiche(t.title, img);
         const href = `/fr/galerie/${t.slug}`;
-        const logo = img.module === "logo";
-        // « CC BY » seulement si l'image n'est ni un logo ni sous droits réservés.
-        const libre = !logo && !estSousDroitsReserves(img);
+        const libre = estSousLicenceLibre({ ...img, slug: t.slug, slugCanonique: img.slug });
         return (
           <li key={img.id}>
             <figure>

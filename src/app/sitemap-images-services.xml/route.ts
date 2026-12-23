@@ -26,6 +26,7 @@ import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
 import { SITE_URL } from "@/lib/seo";
 import { escapeXml } from "@/lib/xml";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
+import { estFichierPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { SITEMAP_CACHE_HEADER } from "@/server/image-bank/constants";
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
 
@@ -122,6 +123,7 @@ const PAGES_REDIRIGEES = new Set([
 // réutilisation qu'on ne détient pas — et Google Images affiche le badge
 // « Licensable » sur la foi de cette déclaration. Pour elles, la balise est
 // simplement OMISE : l'image reste indexable, elle n'est juste pas licenciée.
+// Même omission pour les portraits du fondateur : tous droits réservés (mentions légales).
 const LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
 
 export function GET(): Response {
@@ -140,7 +142,7 @@ export function GET(): Response {
     const imageBlocks = page.images.map((img) => {
       totalImages += 1;
       const licenceLigne =
-        img.origin === "unsplash"
+        img.origin === "unsplash" || estFichierPhotoDuFondateur(img.src)
           ? ""
           : `
       <image:license>${LICENSE_URL}</image:license>`;

@@ -17,6 +17,8 @@
  * les `.webp` sont traités : un `.avif` est compté « ignoré ». Écriture en place (fichier
  * temporaire voisin puis renommage), pour ne pas doubler l'espace disque (règles disque d'AGENTS.md).
  *
+ * Un logo et une photo du fondateur sont « réservés » : jamais écrits ici, ce script pose CC BY.
+ *
  * ⚠️ Réécrire un fichier change SON contenu donc, à terme, son `fileHash` et le `?v=` de toutes ses
  * URLs. Ce script ne touche pas la base : le recalcul des empreintes est une étape à part, à faire
  * UNE SEULE FOIS, en un seul lot, avec l'accord de Will.
@@ -33,13 +35,17 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join, relative } from "node:path";
+import { imageEstUnLogo } from "../../src/content/galerie/classement";
+import { estPhotoDuFondateur } from "../../src/content/galerie/photos-fondateur";
 import { cibleSlugGalerie } from "../../src/lib/galerie/redirections-g9-3";
+import { PREFIXE_SLUG_PHOTO_FONDATEUR } from "../../src/server/image-bank/droits-reserves";
 import { copyrightNoticeBanque, xmpBanque } from "../../src/server/image-bank/xmp-banque";
 import { ajouterXmpWebp } from "../../src/server/image-bank/xmp-webp";
 
 const SITE = "https://axion-ia.com";
 const LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/";
 const TITULAIRE = "Axion IA SAS";
+const CREDIT = "Axion-IA.com";
 
 const args = new Map(
   process.argv.slice(2).map((a) => {
@@ -80,7 +86,7 @@ function* parcourir(d: string): Generator<string> {
   }
 }
 
-const bilan = { aEcrire: 0, ecrits: 0, avif: 0, sansSlug: 0, erreurs: 0, ignores: 0 };
+const bilan = { aEcrire: 0, ecrits: 0, avif: 0, sansSlug: 0, erreurs: 0, ignores: 0, reserves: 0 };
 for (const chemin of parcourir(dir)) {
   const rel = relative(dir, chemin).split("\\").join("/");
   if (/\.avif$/i.test(rel)) {
@@ -100,10 +106,20 @@ for (const chemin of parcourir(dir)) {
   }
   // Un ancien slug redirigé en 301 pointe vers la fiche juste : le lien du crédit suit la cible.
   const slug = cibleSlugGalerie(slugBrut) ?? slugBrut;
+  if (
+    imageEstUnLogo({ slug }) ||
+    estPhotoDuFondateur({ slug, slugCanonique: slugBrut }) ||
+    /(^|-)(logo|icone-app)(-|$)/.test(slug) ||
+    slug.startsWith(PREFIXE_SLUG_PHOTO_FONDATEUR)
+  ) {
+    bilan.reserves++;
+    continue;
+  }
   const fiche = ficheDe.get(slug);
-  const creditText = fiche?.credit ?? TITULAIRE;
   const xmp = xmpBanque({
-    creditText,
+    creditText: CREDIT,
+    createur: fiche?.credit ?? TITULAIRE,
+    titulaire: fiche?.copyright ?? TITULAIRE,
     copyrightNotice: copyrightNoticeBanque(fiche?.copyright ?? TITULAIRE, anneeAffichee),
     licenseUrl: LICENCE_URL,
     ficheUrl: `${SITE}/fr/galerie/${slug}`,
@@ -133,7 +149,7 @@ for (const chemin of parcourir(dir)) {
 console.log(
   `${appliquer ? "APPLIQUÉ" : "ESSAI (rien n'est écrit)"} : ${bilan.aEcrire} WebP à écrire` +
     `${appliquer ? `, ${bilan.ecrits} écrits` : ""}, ${bilan.avif} AVIF ignorés (non gérés),` +
-    ` ${bilan.sansSlug} sans slug, ${bilan.ignores} autres fichiers, ${bilan.erreurs} échecs.`,
+    ` ${bilan.reserves} réservés non touchés, ${bilan.sansSlug} sans slug, ${bilan.ignores} autres fichiers, ${bilan.erreurs} échecs.`,
 );
 if (!appliquer) {
   console.log(

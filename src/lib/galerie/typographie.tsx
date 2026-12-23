@@ -62,7 +62,7 @@ export function ficheMarquee<T extends TextesMarques>(fiche: T): T {
 /** Texte aux espaces insécables, coupé là où un morceau (nom de la marque, « start-up », « rendez-vous ») ne doit jamais l'être. */
 export function decouperInsecables(texte: string): Array<{ texte: string; insecable: boolean }> {
   return insecables(texte)
-    .split(/(Axion-IA(?:\.com)?|start-up|[Rr]endez-vous)/)
+    .split(/(Axion-IA(?:\.com)?[,.)]?|start-up|[Rr]endez-vous)/)
     .map((m, i) => ({ texte: m, insecable: i % 2 === 1 }));
 }
 

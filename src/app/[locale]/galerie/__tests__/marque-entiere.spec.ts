@@ -29,7 +29,9 @@ describe("marqueEntiere", () => {
 
 describe("logos : le nom affiché est « Axion-IA.com »", () => {
   it("mention de droits, partout où elle est reprise", () => {
-    expect(MENTION_LOGO_DROITS_RESERVES).toBe("Logo Axion-IA.com : tous droits réservés.");
+    expect(MENTION_LOGO_DROITS_RESERVES).toBe(
+      "Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé.",
+    );
   });
   it("textes de la galerie par rubrique : aucun nom incomplet", () => {
     expect(JSON.stringify(HUB_PAR_MODULE_FR.logo)).toContain(MENTION_LOGO_DROITS_RESERVES);
@@ -49,6 +51,12 @@ describe("logos : le nom affiché est « Axion-IA.com »", () => {
 });
 
 describe("mots jamais coupés en fin de ligne", () => {
+  it.each([",", ".", ")"])("la ponctuation « %s » reste collée à la marque", (signe) => {
+    expect(decouperInsecables(`Présenter Axion-IA.com${signe} partout`)).toContainEqual({
+      texte: `Axion-IA.com${signe}`,
+      insecable: true,
+    });
+  });
   it.each(["rendez-vous", "Rendez-vous", "start-up", "Axion-IA.com"])("« %s »", (mot) => {
     expect(decouperInsecables(`Titre : ${mot} ici`)).toContainEqual({
       texte: mot,

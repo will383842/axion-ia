@@ -9,7 +9,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import { imageEstUnLogo } from "@/content/galerie/classement";
 import { urlCartePartage } from "@/lib/galerie/carte-partage";
 import { lireAvecFiletSlug } from "@/lib/galerie/filet-slug-g9-3";
 import { TRADUCTION_SANS_RETIREES } from "@/lib/galerie/images-retirees";
@@ -19,6 +18,7 @@ import { prisma } from "@/lib/prisma";
 import { DEFAULT_LICENSE_URL } from "@/server/image-bank/constants";
 import {
   estSousDroitsReserves,
+  licenceAffichee,
   mentionDroitsReserves,
   montreLeFondateur,
 } from "@/server/image-bank/droits-reserves";
@@ -91,13 +91,17 @@ export async function GET(
   // Crédit écrit dans le fichier. Logos et images du fondateur : jamais CC BY.
   const titulaire = resolveCreditHolder(image.copyrightHolder);
   const annee = (image.publishedAt ?? image.updatedAt ?? image.createdAt).getFullYear();
-  const reservee =
-    estSousDroitsReserves(image) ||
-    imageEstUnLogo({ slug: image.slug ?? slug, module: image.module });
+  const licence = licenceAffichee({
+    slug,
+    slugCanonique: image.slug,
+    module: image.module,
+    licenseType: image.licenseType,
+  });
+  const reservee = estSousDroitsReserves({ licenseType: licence });
   const xmp = reservee
     ? xmpBanque({
         creditText: titulaire,
-        copyrightNotice: mentionDroitsReserves(titulaire, annee, "fr"),
+        copyrightNotice: mentionDroitsReserves(titulaire, annee, "fr", licence),
         droitsReserves: true,
         ficheUrl: `https://axion-ia.com/fr/galerie/${slug}`,
       })

@@ -141,7 +141,7 @@ export const FAQ: ReadonlyArray<QuestionPresse> = [
   {
     q: "Puis-je reprendre vos visuels et vos textes\u202f?",
     r: [
-      "Oui. Les logos en vectoriel, la charte couleur, le portrait du fondateur et les textes prêts à reprendre sont dans le ",
+      "Oui, sauf les photos du fondateur : tous droits réservés, reproduction sur accord écrit préalable. Les logos en vectoriel, la charte couleur et les textes prêts à reprendre sont dans le ",
       { href: CHEMIN_KIT, texte: "kit média" },
       ". Les images de la ",
       { href: "/galerie", texte: "galerie" },
@@ -334,7 +334,7 @@ export const TITRE_PORTRAIT = { avant: "Le ", accent: "portrait" } as const;
 export const PORTRAIT = {
   fichier: "/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg",
   bouton: "Télécharger le portrait (JPG)",
-  note: "Mention : «\u00a0© Axion-IA.com\u00a0». Format carré, 2\u202f048\u00a0×\u00a02\u202f048\u00a0px.",
+  note: "Tous droits réservés : reproduction sur accord écrit préalable. Mention : «\u00a0© Axion-IA.com\u00a0». Format carré, 2\u202f048\u00a0×\u00a02\u202f048\u00a0px.",
 } as const;
 
 export const TITRE_TEXTES = {
@@ -387,7 +387,7 @@ export const TEXTES: ReadonlyArray<TexteACopier> = [
 ];
 export const RESUME_REPLI = "Lire le texte";
 
-export const TITRE_VISUELS = { avant: "Des visuels ", accent: "libres de droits" } as const;
+export const TITRE_VISUELS = { avant: "Des visuels ", accent: "réutilisables" } as const;
 export const LIENS_VISUELS: ReadonlyArray<{ href: string; titre: string; texte: string }> = [
   {
     href: "/galerie",
@@ -454,7 +454,8 @@ export const PORTE_PAROLE_PLUS = {
   linkedinUrl: "https://www.linkedin.com/in/williamsjullin/",
   telecharger: "Télécharger le portrait",
   portraitFichier: "/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg",
-  mention: "Portrait en haute résolution, libre pour un usage éditorial de presse.",
+  mention:
+    "Portrait en haute résolution. Tous droits réservés : reproduction sur accord écrit préalable.",
   langueCodes: ["FR", "EN"],
   expertises: [
     "IA opérationnelle",

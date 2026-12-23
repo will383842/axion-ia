@@ -84,8 +84,8 @@ export function jsonLdCasUsageHub2027(): ReadonlyArray<Record<string, unknown>> 
     {
       "@type": "ImageObject",
       "@id": "https://axion-ia.com/fr/ce-que-l-ia-fait#image",
-      url: "https://axion-ia.com/images/cas/ce-que-l-ia-fait-1200x630.jpg",
-      contentUrl: "https://axion-ia.com/images/cas/ce-que-l-ia-fait-1200x630.jpg",
+      url: "https://axion-ia.com/images/cas/ce-que-l-ia-fait-1200x630.jpg?v=2",
+      contentUrl: "https://axion-ia.com/images/cas/ce-que-l-ia-fait-1200x630.jpg?v=2",
       encodingFormat: "image/jpeg",
       width: 1200,
       height: 630,

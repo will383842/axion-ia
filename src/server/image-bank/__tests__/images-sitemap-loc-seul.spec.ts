@@ -56,6 +56,17 @@ describe("images-fr.xml : image:loc seul", () => {
     }
     expect(xml).toContain("<lastmod>2026-11-01T00:00:00.000Z</lastmod>");
   });
+
+  it("un logo officiel y est listé sans aucune licence libre, comme sa fiche", async () => {
+    const slug = "axion-ia-logo-officiel-pilule-fond-clair-bandeau-documents-ecrans";
+    findMany.mockResolvedValue([
+      { ...image(slug), module: "logo", licenseType: "all-rights-reserved-press" },
+    ]);
+    const { GET } = await import("@/app/sitemaps/images-fr.xml/route");
+    const xml = await (await GET()).text();
+    expect(xml).toContain(`/img/${slug}.jpg`);
+    expect(xml).not.toMatch(/image:license|creativecommons|CC BY/i);
+  });
 });
 
 describe("images-en.xml : EN désactivé", () => {
@@ -77,7 +88,7 @@ describe("llms.txt : banque d'images", () => {
     const { GET } = await import("@/app/llms.txt/route");
     const txt = await (await GET()).text();
     expect(txt).toContain("CC BY 4.0");
-    expect(txt).toContain("Attribution : « Axion IA SAS, CC BY 4.0 »");
+    expect(txt).toContain("Attribution : « Axion-IA.com, CC BY 4.0 »");
     expect(txt).toContain("/sitemaps/images-fr.xml");
     expect(txt).not.toMatch(/générée? par (l'|l’)?IA|digitalSourceType/i);
     // Délai explicite : la route est chargée à froid (~20 s dans un bac à sable),
