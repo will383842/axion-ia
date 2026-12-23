@@ -255,7 +255,6 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
     motif: "marque-tiers",
     detail: `écran projeté « Découvrir Claude : l'IA d'Anthropic », logo Claude`,
   },
-  // — Lot 1b : hors charte (prix ou montant lisible dans l'image) —
   // — Pourcentage sans source (décision du 23/12/2026, inventaire IMAGES-120) —
   {
     slug: `${A}automatisation-ia-avant-apres-tableau-bord-45-pourcent-photo-carre`,
