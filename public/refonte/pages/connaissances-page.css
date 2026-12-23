@@ -315,27 +315,6 @@
   line-height: 1.55;
   color: var(--color-fg-soft);
 }
-.p27 .kp-compte {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.p27 .kp-compte li {
-  padding: 8px 14px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 999px;
-  background: var(--color-paper);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.2;
-}
-.p27 .kp-compte b {
-  font-weight: 800;
-  color: var(--color-terracotta-deep);
-}
 .p27 .kp-vide {
   margin: var(--s-3) 0 0;
   font-weight: 600;
@@ -571,6 +550,7 @@
 /* ---------- Chercher, puis l'appel ---------- */
 .p27 .kp-chercher {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-2);
 }
 .p27 .kp-chercher .p27-h--2 {
