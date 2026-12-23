@@ -208,8 +208,8 @@ export default async function VillePage({ params }: Props) {
   const titre = titreVille(ville);
   const description = descriptionVille(ville);
   const secteurs = secteursDeLaVille(ville);
-  const enBref = enBrefVille(ville, region, secteurs);
   const secteurSource = sourceSecteurs(ville);
+  const enBref = enBrefVille(ville, region, secteurs, secteurSource !== null);
   // Fiche locale sourcée (lot 1 : dix villes) : chaque bloc n'apparaît que si la fiche existe.
   const fiche = ficheLocale(ville.slug);
   const faq = [...faqVille(ville), ...(fiche ? fiche.faqLocale : [])];

@@ -62,7 +62,9 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
   const a = aVille(ville.nameFr);
   const brute = ville.copy ? ficheLocale(ville.slug) : undefined;
   const fiche = brute && !FORMULES_ANCIENNES.test(JSON.stringify(brute)) ? brute : undefined;
-  const enBref = ville.copy ? enBrefVille(ville, region, secteursDeLaVille(ville)) : [];
+  const enBref = ville.copy
+    ? enBrefVille(ville, region, secteursDeLaVille(ville), secteurSource !== null)
+    : [];
   const faq = [
     ...faqVille(ville),
     ...(brute ? brute.faqLocale.filter((f) => !FORMULES_ANCIENNES.test(`${f.q} ${f.a}`)) : []),

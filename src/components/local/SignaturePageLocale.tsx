@@ -8,7 +8,7 @@ const DATE_LISIBLE = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "UTC",
 }).format(new Date(`${DATE_MAJ_IMPLANTATIONS}T00:00:00Z`));
 
-/** Auteur et date de la dernière révision, visibles sur les pages locales. */
+/** Auteur et date de mise à jour, visibles sur les pages locales. */
 export function SignaturePageLocale({
   className = "text-fg-muted py-6 text-center text-sm",
 }: {
@@ -16,7 +16,7 @@ export function SignaturePageLocale({
 }) {
   return (
     <p className={className}>
-      Publié par Axion-IA.com, entreprise dirigée par {FOUNDER.fullName}. Dernière révision le{" "}
+      Publié par Axion-IA.com, entreprise dirigée par {FOUNDER.fullName}. Mis à jour le{" "}
       <time dateTime={DATE_MAJ_IMPLANTATIONS}>{DATE_LISIBLE}</time>.
     </p>
   );

@@ -1,6 +1,6 @@
 /**
  * Lots L23 et L24 (audit GEO V2) : pages région et ville. Aucune formule « vrais dossiers », la source
- * officielle près des chiffres, auteur et date de révision visibles, et des données propres à chaque
+ * officielle près des chiffres, auteur et date de mise à jour visibles, et des données propres à chaque
  * région d'outre-mer.
  */
 import { readFileSync } from "node:fs";
@@ -97,7 +97,7 @@ describe("L23 : source près des chiffres, auteur et date", () => {
     );
   });
 
-  it("la date de révision est la même partout", () => {
+  it("la date de mise à jour est la même partout", () => {
     expect(DATE_MAJ_IMPLANTATIONS).toBe("2026-12-23");
     expect(DATE_MAJ_ISO).toBe(DATE_MAJ_IMPLANTATIONS);
   });
@@ -114,8 +114,9 @@ describe("L23 : source près des chiffres, auteur et date", () => {
     expect(html).toContain(`href="${url.replace(/&/g, "&amp;")}"`);
     const t = texte(html);
     expect(t).toContain("Williams Jullin");
-    expect(t).toMatch(/Dernière révision le 23 décembre 2026/);
-    expect(t).not.toMatch(/\brelue?s?\b/i);
+    expect(t).toMatch(/Mis à jour le 23 décembre 2026/);
+    // Aucune relecture humaine n'est affirmée.
+    expect(t).not.toMatch(/révision|\brelue?s?\b/i);
   });
 
   it("les pages en ligne portent les mêmes blocs", () => {
@@ -155,5 +156,16 @@ describe("L24 : cinq régions d'outre-mer, chacune avec ses données", () => {
       expect(texte(html)).not.toMatch(/notre (?:bureau|agence)|nos locaux|implantés? (?:à|en)/i);
       expect(texte(html)).not.toMatch(VRAIS);
     }
+  });
+});
+
+describe("secteurs d'une ville sans source", () => {
+  it("ne sont jamais annoncés comme un classement de la commune", () => {
+    const r = REGIONS.find((x) => x.slug === brest.region)!;
+    const sans = enBrefVille(brest, r, ["banque", "commerce"], false).join(" ");
+    expect(sans).not.toMatch(/secteurs les plus présents/i);
+    expect(sans).toMatch(/par exemple banque et commerce/);
+    const avec = enBrefVille(brest, r, ["banque", "commerce"], true).join(" ");
+    expect(avec).toMatch(/Les secteurs les plus présents y sont banque et commerce/);
   });
 });

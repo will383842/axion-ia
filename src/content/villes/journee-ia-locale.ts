@@ -61,7 +61,7 @@ export const DESCRIPTION_MAX = 155;
 /** Chemin (sans locale) de la landing La Journée IA : source unique dans journee-ia-commun. */
 export { CHEMIN_JOURNEE_IA };
 
-/** Dernière révision des pages implantations : affichée sur la page et dans `WebPage.dateModified`. */
+/** Dernière mise à jour des pages implantations : affichée sur la page et dans `WebPage.dateModified`. */
 export const DATE_MAJ_IMPLANTATIONS = "2026-12-23";
 
 const MARQUE = " · Axion-IA.com";
@@ -330,6 +330,8 @@ export function enBrefVille(
   v: VilleLocale,
   r: RegionLocale,
   secteurs: ReadonlyArray<string>,
+  /** Vrai quand une source officielle établit le classement des secteurs de la commune. */
+  secteursSources = false,
 ): ReadonlyArray<string> {
   const a = aVille(v.nameFr);
   // « Brest compte 142 346 habitants (Finistère (29), Bretagne). » — données INSEE.
@@ -337,8 +339,11 @@ export function enBrefVille(
     `${v.nameFr} compte ${fmtHabitants(v.population)} habitants (département ${libelleDepartement(v)}, ${r.nameFr}).`,
   ];
   if (secteurs.length > 0) {
+    // Sans source, les libellés ne servent que d'exemples : rien n'est affirmé sur la commune.
     local.push(
-      `Les secteurs les plus présents y sont ${enumerer(secteurs)} : l’audit du matin part de vos tâches réelles, quel que soit votre métier.`,
+      secteursSources
+        ? `Les secteurs les plus présents y sont ${enumerer(secteurs)} : l’audit du matin part de vos tâches réelles, quel que soit votre métier.`
+        : `L’audit du matin part de vos tâches réelles, quel que soit votre métier, par exemple ${enumerer(secteurs)}.`,
     );
   }
   local.push(
