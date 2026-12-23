@@ -286,19 +286,10 @@ export async function lireVueStatistiques(maintenant: Date = new Date()): Promis
       .filter((p) => !deReleves.has(p))
       .map(async (p) => {
         const { debut, coupure } = bornesPeriode(p);
-        const [f, avoirsHtCents] = await Promise.all([
-          prisma.commissionApporteur.aggregate({
-            _sum: { montantCents: true },
-            where: {
-              autofactureNumero: { not: null },
-              avoirNumero: null,
-              statut: { not: "annulee" },
-              autofactureEmiseAt: { gte: debut, lt: coupure },
-            },
-          }),
+        const [facturesHtCents, avoirsHtCents] = await Promise.all([
+          sommeFacturesHtCents({ gte: debut, lt: coupure }),
           sommeAvoirsHtCents({ gte: debut, lt: coupure }),
         ]);
-        const facturesHtCents = f._sum.montantCents ?? 0;
         if (facturesHtCents > 0 || avoirsHtCents > 0) {
           direct.set(p, { facturesHtCents, avoirsHtCents });
         }
@@ -376,24 +367,30 @@ async function sommeAvoirsHtCents(bornes: { gte: Date; lt: Date }): Promise<numb
   );
 }
 
+/** HT des factures émises dans les bornes, tous apporteurs. */
+async function sommeFacturesHtCents(bornes: { gte: Date; lt: Date }): Promise<number> {
+  const f = await prisma.commissionApporteur.aggregate({
+    _sum: { montantCents: true },
+    where: {
+      autofactureNumero: { not: null },
+      avoirNumero: null,
+      statut: { not: "annulee" },
+      // `majAt` : les plus anciennes autofactures n'ont pas de date d'émission.
+      OR: [{ autofactureEmiseAt: bornes }, { autofactureEmiseAt: null, majAt: bornes }],
+    },
+  });
+  return f._sum.montantCents ?? 0;
+}
+
 /** Factures moins avoirs, HT, tous apporteurs, du 1er janvier de l'année à la coupure du mois. */
 async function lireCumulAnneeHtCents(periode: string): Promise<number> {
   const { coupure } = bornesPeriode(periode);
   const bornes = { gte: debutAnnee(periode), lt: coupure };
-  const [f, avoirsHtCents] = await Promise.all([
-    prisma.commissionApporteur.aggregate({
-      _sum: { montantCents: true },
-      where: {
-        autofactureNumero: { not: null },
-        avoirNumero: null,
-        statut: { not: "annulee" },
-        // `majAt` : les plus anciennes autofactures n'ont pas de date d'émission.
-        OR: [{ autofactureEmiseAt: bornes }, { autofactureEmiseAt: null, majAt: bornes }],
-      },
-    }),
+  const [facturesHtCents, avoirsHtCents] = await Promise.all([
+    sommeFacturesHtCents(bornes),
     sommeAvoirsHtCents(bornes),
   ]);
-  return (f._sum.montantCents ?? 0) - avoirsHtCents;
+  return facturesHtCents - avoirsHtCents;
 }
 
 /**
