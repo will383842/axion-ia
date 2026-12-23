@@ -80,7 +80,12 @@ export async function lireMotifs(o: {
   let lignes: Array<{ date: Date; source: string; motif: string; nombre: number }>;
   try {
     lignes = await o.prisma.seoMotifJour.findMany({
-      where: { date: { gte: depuis }, famille: "", NOT: LIGNES_ENRICHIES },
+      where: {
+        date: { gte: depuis },
+        famille: "",
+        NOT: LIGNES_ENRICHIES,
+        source: { not: "bing_releve" },
+      },
       orderBy: [{ date: "asc" }, { motif: "asc" }],
       select: { date: true, source: true, motif: true, nombre: true },
     });

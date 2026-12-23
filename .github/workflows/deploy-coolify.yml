@@ -206,8 +206,30 @@ jobs:
               echo "::notice::Un passage (planifié ou à la fusion) a déjà échoué sur ${SHA} : passage sauté jusqu'au prochain commit (ou lancement manuel)."
               echo "go=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
           esac
-          prod=$(curl -fsSI --max-time 20 https://axion-ia.com/fr | tr -d '\r' \
-            | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2}' || true)
+          # Version en ligne. Sans `-f` : un 503 de maintenance (R16) porte aussi l'en-tête. Trois tours,
+          # deux adresses (`/api/healthz` reste servie en maintenance) : une panne passagère ne bloque pas.
+          # Tout ce qui n'est pas un SHA est « illisible » et n'est jamais recopié au journal.
+          prod=""
+          for tour in 1 2 3; do
+            for url in https://axion-ia.com/fr https://axion-ia.com/api/healthz; do
+              prod=$(curl -sSI --max-time 15 "${url}" | tr -d '\r' \
+                | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2; exit}' || true)
+              [[ "${prod}" =~ ^[0-9a-f]{7,40}$ ]] && break 2
+              prod=""
+            done
+            [ "${tour}" = "3" ] || sleep 15
+          done
+          # Alerte Telegram (jamais bloquante) : le secret ne s'écrit nulle part.
+          alerter_blocage() {
+            [ -n "${REVALIDATE_SECRET:-}" ] || return 0
+            local payload
+            payload=$(jq -nc --arg sha "${SHA:0:8}" --arg sujet "$1" --arg motif "$2" \
+              --arg runUrl "${GITHUB_SERVER_URL}/${REPO}/actions/runs/${RUN_ID}" \
+              '{success:false,sha:$sha,branch:"main",actor:"precheck",subject:("Mise en ligne BLOQUEE : " + $sujet),buildResult:"skipped",deployResult:$motif,runUrl:$runUrl}')
+            curl -sS -o /dev/null -m 20 -X POST "https://axion-ia.com/api/internal/deploy-notify" \
+              -H "Content-Type: application/json" -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
+              --data "${payload}" || echo "::warning::Alerte de blocage non délivrée."
+          }
           if [ -n "${prod}" ]; then
             case "${SHA}" in
               "${prod}"*)
@@ -215,15 +237,18 @@ jobs:
                 echo "go=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
             esac
           else
-            # En-tête absent (curl en échec ou trop lent) : pour le filet planifié (toutes les
-            # 10 min), on ne reconstruit pas le même commit à chaque passage. Pour `push` et
-            # `relance`, on laisse passer : une fusion ne doit pas être perdue (le job `build`
-            # est de toute façon serialisé par les contrôles ci-dessus).
+            # Illisible malgré les 3 tours. Filet planifié : on saute (pas un échec toutes les 10 min).
+            # `push` et `relance` : REFUS net. Continuer sauterait la garde « une seule migration »
+            # en silence (relecture 412). Déblocage : lancement manuel, qui passe sans contrôle.
             if [ "${EVENT}" = "schedule" ]; then
               echo "::notice::Empreinte de la prod illisible : passage planifié sauté (lancement manuel possible)."
               echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
             fi
-            echo "::notice::Empreinte de la prod illisible : on continue (${EVENT}), garde migrations non évaluée."
+            echo "::error::Version en ligne illisible (/fr et /api/healthz) : la garde « une seule migration » ne peut pas être évaluée, mise en ligne refusée."
+            echo "::error::Vérifier que le site répond, puis lancement manuel : gh workflow run deploy-coolify.yml (sur demande de Will)."
+            alerter_blocage "version en ligne illisible" "version illisible"
+            echo "refus=illisible" >> "$GITHUB_OUTPUT"
+            echo "go=false" >> "$GITHUB_OUTPUT"; exit 1
           fi
           # UNE SEULE migration par mise en ligne (décision de Will, 2026-12-13). On compare les
           # dossiers prisma/migrations/* de la prod et de ce commit. Plus d'une nouvelle migration
@@ -231,8 +256,8 @@ jobs:
           # applique tout d'un coup et le worker atterrit ~50 min avant l'app (AGENTS.md, « DEUX
           # conteneurs »). Déblocage : fusionner les changements par lots d'une migration, ou
           # lancement manuel `gh workflow run deploy-coolify.yml` (sur demande de Will).
-          # CHOIX : API illisible (ou prod illisible) = on LAISSE PASSER ; la garde ne bloque
-          # jamais sur une panne d'API. L'échec envoie aussi une alerte Telegram (même route que
+          # CHOIX : API GitHub illisible = on LAISSE PASSER ; la garde ne bloque
+          # jamais sur une panne d'API (prod illisible : refus, plus haut). L'échec envoie aussi une alerte Telegram (même route que
           # `notify`), sinon il resterait silencieux (build et notify sautés).
           # REPORTÉE au job `deploy` (étape `garde`) si un run plus ancien est en cours : la prod va
           # encore bouger, la comparaison faite ici compterait aussi les migrations de l'autre lot.
@@ -249,20 +274,18 @@ jobs:
               if [ "${nb:-0}" -gt 1 ]; then
                 echo "::error::${nb} nouvelles migrations entre la prod (${prod}) et ${SHA} : une seule par mise en ligne. Migrations : $(printf '%s' "${nouvelles}" | tr '\n' ' ')"
                 echo "::error::Fusionner par lots d'une migration, ou lancement manuel : gh workflow run deploy-coolify.yml (sur demande de Will)."
-                # Alerte Telegram (jamais bloquante) : le secret ne s'écrit nulle part.
-                if [ -n "${REVALIDATE_SECRET:-}" ]; then
-                  payload=$(jq -nc --arg sha "${SHA:0:8}" --arg nb "${nb}" \
-                    --arg runUrl "${GITHUB_SERVER_URL}/${REPO}/actions/runs/${RUN_ID}" \
-                    '{success:false,sha:$sha,branch:"main",actor:"precheck",subject:("Mise en ligne BLOQUEE : " + $nb + " nouvelles migrations (une seule par mise en ligne)"),buildResult:"skipped",deployResult:"plusieurs migrations",runUrl:$runUrl}')
-                  curl -sS -o /dev/null -m 20 -X POST "https://axion-ia.com/api/internal/deploy-notify" \
-                    -H "Content-Type: application/json" -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
-                    --data "${payload}" || echo "::warning::Alerte migrations non délivrée."
-                fi
+                alerter_blocage "${nb} nouvelles migrations (une seule par mise en ligne)" "plusieurs migrations"
                 echo "go=false" >> "$GITHUB_OUTPUT"; exit 1
               fi
             fi
           fi
           echo "go=true" >> "$GITHUB_OUTPUT"
+
+      # Marqueur lu par les passages suivants (plus haut) : NE PAS renommer sans changer sa lecture.
+      - name: Refus rejouable (version en ligne illisible)
+        if: ${{ failure() && steps.creneau.outputs.refus == 'illisible' }}
+        run: |
+          echo "Refus sans rapport avec le commit : le prochain passage planifié le rejouera si le site répond."
 
   # ───────────────────────────────────────────────────────────────────────
   # Build image Docker sur GitHub Actions + push GHCR.
@@ -1465,6 +1488,10 @@ jobs:
           # l'avertissement est supprime quand NODE_ENV=production.
           BING_WMT_API_KEY: ${{ secrets.BING_WMT_API_KEY }}
           NEXT_PUBLIC_SITE_URL: "https://axion-ia.com"
+          # P-bing-5 : ce ping soumet aussi à Bing, donc même garde de quota que le site et le
+          # worker (variables du dépôt ; absentes = éteinte). Aucun job n'attend celui-ci.
+          BING_QUOTA_GARDE_ENABLED: ${{ vars.BING_QUOTA_GARDE_ENABLED }}
+          BING_QUOTA_PLAFOND_JOUR: ${{ vars.BING_QUOTA_PLAFOND_JOUR }}
         run: |
           set -uo pipefail
           if [ -z "${INDEXNOW_KEY:-}" ]; then
@@ -1512,7 +1539,8 @@ jobs:
       group: warm-edge-cache
       cancel-in-progress: true
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 34 min seulement si le contrôle par gabarit (P-obs-2) est allumé : il s'ajoute en fin de job.
+    timeout-minutes: ${{ vars.CONTROLE_MISE_EN_LIGNE_ENABLED == 'true' && 34 || 20 }}
     env:
       SITE: "https://axion-ia.com"
       REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
@@ -1842,6 +1870,8 @@ jobs:
           #    MISS → CF rend depuis l'origine et met en cache ; hits suivants = HIT.
           head -n "${cap}" "${tmp}/pages.txt" \
             | xargs -P 6 -I {} curl -sS -o /dev/null -m 25 -A "${UA}" "{}" || true
+          # Même liste pour le contrôle par gabarit (P-obs-2), plus bas ; sans effet s'il est éteint.
+          head -n "${cap}" "${tmp}/pages.txt" > "${RUNNER_TEMP}/warm-pages.txt" || true
           if [ "${total}" -gt "${cap}" ]; then
             echo "::warning::Warmer capé ${cap}/${total} — surplus chauffé par trafic/crawl."
           fi
@@ -1953,6 +1983,65 @@ jobs:
             -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
             --data "${payload}") || true
           echo "Alerte Telegram : HTTP ${acode:-000}"
+
+      # ── Contrôle par gabarit après mise en ligne (P-obs-2) ────────────────
+      # Relit les pages que l'étape « Warm full indexable surface » vient de chauffer et compte, par
+      # famille de pages : code HTTP, noindex, `cf-cache-status`. Compare au déploiement précédent et
+      # alerte la console si une part monte de plus de 2 points. Seconde lecture VOULUE : la première
+      # rend toujours MISS ; ici, autre chose que HIT signale une famille que le cache ne garde pas.
+      # ÉTEINT sans la variable de dépôt CONTROLE_MISE_EN_LIGNE_ENABLED = 'true'.
+      # ⛔ NE BLOQUE NI N'ANNULE JAMAIS UNE MISE EN LIGNE : `continue-on-error` et délai sur les trois
+      # étapes, aucun `exit` non nul, et aucun job ne dépend de `warm`.
+      # Le relevé (des comptes, ni adresse ni secret) passe d'un déploiement à l'autre par le cache.
+      - name: Relevé par gabarit du déploiement précédent
+        if: ${{ !cancelled() && vars.CONTROLE_MISE_EN_LIGNE_ENABLED == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: actions/cache/restore@v4
+        with:
+          path: controle-gabarits.json
+          key: controle-gabarits-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: controle-gabarits-
+
+      - name: Contrôle par gabarit après mise en ligne
+        id: controle-gabarits
+        if: ${{ !cancelled() && vars.CONTROLE_MISE_EN_LIGNE_ENABLED == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          CONTROLE_MISE_EN_LIGNE_ENABLED: ${{ vars.CONTROLE_MISE_EN_LIGNE_ENABLED }}
+        run: |
+          set -uo pipefail
+          # Mis de côté d'abord : seul un relevé NEUF doit être gardé par l'étape suivante.
+          [ ! -f controle-gabarits.json ] || mv controle-gabarits.json controle-gabarits-avant.json
+          if [ ! -s "${RUNNER_TEMP}/warm-pages.txt" ]; then
+            echo "::warning::Contrôle par gabarit indisponible : liste de pages absente."
+            exit 0
+          fi
+          # Pas de checkout dans ce job : script lu au commit déployé (dépôt public).
+          if ! curl -sSfL -m 30 -o "${RUNNER_TEMP}/controle-gabarits.mjs" \
+            "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/scripts/deploy/controle-gabarits.mjs"; then
+            echo "::warning::Contrôle par gabarit indisponible : script introuvable au commit ${GITHUB_SHA}."
+            exit 0
+          fi
+          node "${RUNNER_TEMP}/controle-gabarits.mjs" --urls "${RUNNER_TEMP}/warm-pages.txt" \
+            --sortie controle-gabarits.json --precedent controle-gabarits-avant.json \
+            || echo "::warning::Contrôle par gabarit en échec, sans effet sur la mise en ligne."
+          if [ -s controle-gabarits.json ]; then
+            echo "releve=oui" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Relevé par gabarit indisponible : rien n'est gardé pour la comparaison suivante."
+          fi
+          exit 0
+
+      - name: Garder le relevé par gabarit
+        if: ${{ !cancelled() && vars.CONTROLE_MISE_EN_LIGNE_ENABLED == 'true' && steps.controle-gabarits.outputs.releve == 'oui' }}
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: actions/cache/save@v4
+        with:
+          path: controle-gabarits.json
+          key: controle-gabarits-${{ github.run_id }}-${{ github.run_attempt }}
 
       # DERNIÈRE étape du job : rend rouge `warm` si les listes sont restées vides, après
       # que toutes les autres étapes ont tourné. Ne pas placer d'étape après celle-ci

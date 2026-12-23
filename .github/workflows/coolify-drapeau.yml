@@ -218,9 +218,37 @@ on:
           - "SEO_AMELIORATIONS_ENABLED"
           - "SEO_CONTROLES_CI"
           - "SEO_JOURNAL_DEPLOIEMENTS_ENABLED"
+          # P-mesure-9 : valeur commerciale par page d'arrivée (rendez-vous tenus, devis, Journées IA signées, en
+          # comptes), onglet Prospects. Lue par le SITE seulement. ÉTEINT par défaut ; allumage décidé par Will.
+          - "PROSPECTS_VALEUR_ENABLED"
           # Pilotage SEO, lus par le SITE et par le WORKER : cible « les-deux ». true | false. ÉTEINT par défaut.
           - "GSC_APPARENCES_ARCHIVE_ENABLED"
           - "JSONLD_VALIDATEUR_ENABLED"
+          # P-gsc-12 : autorise la lecture d'une 2e propriété Search Console. ÉTEINT par défaut.
+          - "SEO_GSC_MULTIPROPRIETE_ENABLED"
+          # Train 5 : interrupteurs des lots fusionnés. true | false. ÉTEINTS par défaut ; cible : voir R37.
+          - "SEO_GSC_QUOTA_ENABLED"
+          - "SEO_VEILLE_GOOGLE_ENABLED"
+          - "CLOUDFLARE_DERIVE_ENABLED"
+          - "PSI_BUREAU_ENABLED"
+          - "BING_RELEVE_ELARGI_ENABLED"
+          - "ACTUALITES_PART_PROPRE_ENABLED"
+          - "SEO_VALIDER_CORRECTION_ENABLED"
+          - "SEO_FICHE_EQUIPE4_ENABLED"
+          - "SEO_PLANS_DECOUPAGE_ENABLED"
+          - "OG_ARTICLE_CARTE_ENABLED"
+          - "SOURCES_TRAFIC_ENABLED"
+          - "GOOGLE_INDEXING_API_ENABLED"
+          - "SEO_PLANS_CORRECTION_AUTO_ENABLED"
+          - "ROBOTS_NOINDEX_LISIBLE_ENABLED"
+          - "BING_QUOTA_GARDE_ENABLED"
+          - "SEO_CORRECTIONS_AUTO_ENABLED"
+          - "SUJETS_MOTCLE_PAR_TYPE_ENABLED"
+          - "SUJETS_MOTS_CLES_PROBLEMES_ENABLED"
+          - "SUJETS_VILLES_ORGANISATIONS_ENABLED"
+          # P-dc-3 : regroupe les fiches kb-fact d'UN thème en une page (301). Lu par le seed content-gen, dans le
+          # conteneur du WORKER : cible « worker ». Valeur : ai-act, ou vide pour retirer. ÉTEINT par défaut.
+          - "KB_FACT_FUSION_THEMES"
           # Lecture des sitemaps Search Console par la CONSOLE du site : cible « site » seulement.
           - "GSC_SITEMAPS_LECTURE_ENABLED"
           # Dépôt d'un export « Pages » de la Search Console dans la console (V2-5) : lu par l'action serveur
@@ -280,6 +308,9 @@ on:
           # ses en-têtes (SPF, DKIM, DMARC, Message-ID, délai). Lu par le WORKER seulement : cible « worker ».
           # Valeurs : true | false. ÉTEINT par défaut. Exige l'alias Zoho de la sonde (docs/guides-reseau-interrupteurs.md).
           - "SONDE_LIVRAISON_ENABLED"
+          # Mode maintenance (R16, docs/runbooks/maintenance-503.md) : `true` = TOUT le site public répond 503.
+          # Lu par le proxy du SITE seulement : cible « site ». Valeurs : true | false. ÉTEINT par défaut.
+          - "MAINTENANCE_SITE"
       valeur:
         description: "Valeur : true, false, essai, une date ISO (DOSSIER_FICHE_AUTO_DEPUIS, ORIGINES_SUIVANTES_DEPUIS en UTC « Z »), un identifiant de salon, une adresse d'essai, ou 1 à 5 adresses @axion-ia.com (GUIDES_RESEAU_ESSAI_ADRESSES ; vide pour retirer)"
         required: false
@@ -386,6 +417,9 @@ jobs:
           if [ "$CLE" = "SONDE_LIVRAISON_ENABLED" ] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
+          if [ "$CLE" = "MAINTENANCE_SITE" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
           # Guides réseaux : le catalogue est lu par le site seulement ; la livraison et les adresses d'essai
           # par le site ET le worker (le rattrapage du worker appelle resoudreGuide).
           if [ "$CLE" = "GUIDES_RESEAU_CATALOGUE_ENABLED" ] && [ "$CIBLE" != "site" ]; then
@@ -410,7 +444,7 @@ jobs:
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
           fi
           # Pilotage SEO : tâches lues par le worker seulement ; la lecture des sitemaps, par le site seulement.
-          if [[ "$CLE" =~ ^(CONTENT_PILOTAGE_ALERTES|CONTROLE_IMAGES_ENABLED|CONTROLE_PUBLICATION_ENABLED|EXPLORATION_DOSSIERS_ENABLED|EXPLORATION_MAISON_ENABLED|EXPLORATION_STATS_GSC_ENABLED|GSC_APPARENCES_ENABLED|GSC_MARQUE_OFFICIELLE_ENABLED|GSC_TYPES_ENABLED|HOTE_ENABLED|INDEXATION_CANONIQUE_ALERT_ENABLED|LIENS_PILOTAGE_ENABLED|PROSPECTS_OBJECTIFS_ENABLED|SEO_ALERTES_TELEGRAM_ENABLED|SEO_ALERTES_VALEUR_ENABLED|SEO_BATTEMENT_ENABLED|SEO_COHERENCE_PLAN_ENABLED|SEO_EMPREINTES_ENABLED|SEO_INVENTAIRE_ENABLED|SEO_ROBOTS_DIFF_ENABLED|SEO_SONDES_ENABLED|SOURCES_SITE_ENABLED|SOURCES_SITE_INDEXNOW_ENABLED|TENDANCES_INDEXATION_ENABLED|EXPLORATION_HORAIRE_ENABLED|EXPLORATION_SONDEUR_ROBOTS_ENABLED|GSC_APPARENCES_ALERTE_ENABLED|GSC_HORAIRE_ENABLED|INSPECTION_FAMILLES_ENABLED|SEO_MESURE_PR_ENABLED|BING_VOLUMES_ENABLED|OFFRES_FIN_NOTIFIER_ENABLED|SEO_ENRICHIS_SERIE_ENABLED|SEO_INSPECTION_HORS_LISTE_ENABLED|SEO_MOTIFS_ALERTE_ENABLED|SEO_MOTIFS_JOUR_ENABLED|SEO_PLANS_DU_SITE_ENABLED|SEO_PROPOSITIONS_MOTIFS_ENABLED|SEO_ECART_PLAN_ENABLED|ENTITE_SONDE_ENABLED|HOTE_SOUS_DOMAINES_ENABLED)$ ]] && [ "$CIBLE" != "worker" ]; then
+          if [[ "$CLE" =~ ^(CONTENT_PILOTAGE_ALERTES|CONTROLE_IMAGES_ENABLED|CONTROLE_PUBLICATION_ENABLED|EXPLORATION_DOSSIERS_ENABLED|EXPLORATION_MAISON_ENABLED|EXPLORATION_STATS_GSC_ENABLED|GSC_APPARENCES_ENABLED|GSC_MARQUE_OFFICIELLE_ENABLED|GSC_TYPES_ENABLED|HOTE_ENABLED|INDEXATION_CANONIQUE_ALERT_ENABLED|LIENS_PILOTAGE_ENABLED|PROSPECTS_OBJECTIFS_ENABLED|SEO_ALERTES_TELEGRAM_ENABLED|SEO_ALERTES_VALEUR_ENABLED|SEO_BATTEMENT_ENABLED|SEO_COHERENCE_PLAN_ENABLED|SEO_EMPREINTES_ENABLED|SEO_INVENTAIRE_ENABLED|SEO_ROBOTS_DIFF_ENABLED|SEO_SONDES_ENABLED|SOURCES_SITE_ENABLED|SOURCES_SITE_INDEXNOW_ENABLED|TENDANCES_INDEXATION_ENABLED|EXPLORATION_HORAIRE_ENABLED|EXPLORATION_SONDEUR_ROBOTS_ENABLED|GSC_APPARENCES_ALERTE_ENABLED|GSC_HORAIRE_ENABLED|INSPECTION_FAMILLES_ENABLED|SEO_MESURE_PR_ENABLED|BING_VOLUMES_ENABLED|OFFRES_FIN_NOTIFIER_ENABLED|SEO_ENRICHIS_SERIE_ENABLED|SEO_INSPECTION_HORS_LISTE_ENABLED|SEO_MOTIFS_ALERTE_ENABLED|SEO_MOTIFS_JOUR_ENABLED|SEO_PLANS_DU_SITE_ENABLED|SEO_PROPOSITIONS_MOTIFS_ENABLED|SEO_ECART_PLAN_ENABLED|ENTITE_SONDE_ENABLED|HOTE_SOUS_DOMAINES_ENABLED|SEO_GSC_QUOTA_ENABLED|SEO_VEILLE_GOOGLE_ENABLED|CLOUDFLARE_DERIVE_ENABLED|PSI_BUREAU_ENABLED|BING_RELEVE_ELARGI_ENABLED|ACTUALITES_PART_PROPRE_ENABLED)$ ]] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           if [ "$CLE" = "GSC_SITEMAPS_LECTURE_ENABLED" ] && [ "$CIBLE" != "site" ]; then
@@ -421,6 +455,9 @@ jobs:
           fi
           if [ "$CLE" = "SEO_IMPORT_GSC_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          if [ "$CLE" = "KB_FACT_FUSION_THEMES" ] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           if [ "$CLE" = "KB_FACT_REDIRECTIONS_ESSAI" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
@@ -434,10 +471,25 @@ jobs:
           if [ "$CLE" = "SEO_CONTROLES_CI" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
+          if [ "$CLE" = "SEO_VALIDER_CORRECTION_ENABLED" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          if [ "$CLE" = "SEO_FICHE_EQUIPE4_ENABLED" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          if [ "$CLE" = "SEO_PLANS_DECOUPAGE_ENABLED" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          if [ "$CLE" = "OG_ARTICLE_CARTE_ENABLED" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          if [ "$CLE" = "PROSPECTS_VALEUR_ENABLED" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
           if [ "$CLE" = "SEO_JOURNAL_DEPLOIEMENTS_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
-          if [[ "$CLE" =~ ^(GSC_APPARENCES_ARCHIVE_ENABLED|JSONLD_VALIDATEUR_ENABLED|SEO_IMAGES_VIDEOS_ENABLED)$ ]] && [ "$CIBLE" != "les-deux" ]; then
+          if [[ "$CLE" =~ ^(GSC_APPARENCES_ARCHIVE_ENABLED|JSONLD_VALIDATEUR_ENABLED|SEO_IMAGES_VIDEOS_ENABLED|SEO_GSC_MULTIPROPRIETE_ENABLED|SOURCES_TRAFIC_ENABLED|GOOGLE_INDEXING_API_ENABLED|SEO_PLANS_CORRECTION_AUTO_ENABLED|ROBOTS_NOINDEX_LISIBLE_ENABLED|BING_QUOTA_GARDE_ENABLED|SEO_CORRECTIONS_AUTO_ENABLED|SUJETS_MOTCLE_PAR_TYPE_ENABLED|SUJETS_MOTS_CLES_PROBLEMES_ENABLED|SUJETS_VILLES_ORGANISATIONS_ENABLED)$ ]] && [ "$CIBLE" != "les-deux" ]; then
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
           fi
           # P-mesure-3 : le worker archive, la console du site affiche.
@@ -513,6 +565,8 @@ jobs:
             [[ "$VALEUR" =~ ^([1-9]|1[0-9]|20)$ ]] || { echo "::error::Entier de 1 à 20 attendu"; exit 1; }
           elif [ "$CLE" = "CONTENT_PLAN_365_AVANCE_JOURS" ]; then
             [[ "$VALEUR" =~ ^([0-9]|[12][0-9]|30)$ ]] || { echo "::error::Entier de 0 à 30 attendu"; exit 1; }
+          elif [ "$CLE" = "KB_FACT_FUSION_THEMES" ]; then
+            [[ "$VALEUR" =~ ^(ai-act)?$ ]] || { echo "::error::ai-act, ou vide pour retirer"; exit 1; }
           elif [ "$CLE" = "GUIDES_RESEAU_STOCKAGE" ]; then
             [[ "$VALEUR" =~ ^(volume|r2)$ ]] || { echo "::error::volume ou r2"; exit 1; }
           elif [ "$CLE" = "QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI" ]; then

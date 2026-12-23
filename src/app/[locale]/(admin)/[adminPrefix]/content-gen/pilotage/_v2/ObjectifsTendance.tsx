@@ -10,7 +10,7 @@ import type { LigneObjectif, VueObjectifs } from "@/server/seo-pilotage/lecture-
 import { formaterValeur, MOT_FEU } from "@/server/seo-pilotage/objectifs/evaluation";
 
 const LIEN =
-  "inline-block min-h-[44px] py-2 font-semibold underline text-[color:var(--color-admin-accent)]";
+  "inline-block min-h-[44px] py-2 font-semibold underline text-[color:var(--color-admin-accent-strong)]";
 
 const jourCourt = (j: string): string => `${j.slice(8, 10)}/${j.slice(5, 7)}`;
 const jourLong = (j: string): string => `${j.slice(8, 10)}/${j.slice(5, 7)}/${j.slice(0, 4)}`;

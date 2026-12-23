@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { dernierLastmod, reponseSitemapConditionnelle } from "../sitemap-conditionnel";
@@ -77,10 +77,22 @@ describe("toutes les routes de plans passent par l'assistant", () => {
       .filter((d) => /^sitemap-.+\.xml$/.test(d))
       .map((d) => join(racine, d, "route.ts")),
     ...readdirSync(join(racine, "sitemaps")).map((d) => join(racine, "sitemaps", d, "route.ts")),
-  ];
+  ].filter((f) => existsSync(f));
 
   it("couvre les 21 routes attendues", () => {
     expect(routes.length).toBe(21);
+  });
+
+  // P-sitemap-5 : les pages 2 et suivantes (`[fichier]`) n'écrivent aucun corps elles-mêmes, elles
+  // délèguent à la fonction de la page 1, contrôlée ci-dessous.
+  it.each([
+    ["images-blog", "return repondreImagesBlog(page, request);"],
+    ["images-fr", "return repondreImagesFr(page, request);"],
+  ])("sitemaps/%s/[fichier] délègue à la page 1", (dossier, appel) => {
+    const src = readFileSync(join(racine, "sitemaps", dossier, "[fichier]", "route.ts"), "utf8");
+    expect(src).toContain(appel);
+    expect(src).not.toContain("<urlset");
+    expect(src).toMatch(/^export const dynamic = "force-dynamic";/m);
   });
 
   it.each(routes)("%s", (f) => {
@@ -97,7 +109,7 @@ describe("toutes les routes de plans passent par l'assistant", () => {
     // (corps `<sitemapindex>` vide, statut et en-têtes repris de `reponseSitemap503`) restent bruts.
     const bruts = [...src.matchAll(/new Response\(([^,)]+),\s*([^)]*)\)/g)];
     for (const [, corps, init] of bruts) {
-      if (/"Not found"/.test(corps ?? "")) continue;
+      if (/"Not found"/i.test(corps ?? "")) continue;
       expect(init).toMatch(/status: r\.status, headers: r\.headers/);
       expect(src).toContain("const r = reponseSitemap503();");
     }

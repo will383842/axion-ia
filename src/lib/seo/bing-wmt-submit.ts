@@ -30,6 +30,9 @@
 // commentaire. Le citer littéralement ici ferait rougir ce fichier-ci — c'est
 // arrivé, et c'est exactement le genre de rouge qui use une garde utile.)
 
+import { cleBingRefusee, plafondDeclare, planifierEnvoiBing } from "./bing-wmt-quota";
+import { memoriserDebutQuota } from "./bing-wmt-quota-memoire";
+
 const BING_WMT_API = "https://ssl.bing.com/webmaster/api.svc/json";
 const DEFAULT_SITE_URL = "https://axion-ia.com";
 
@@ -104,6 +107,41 @@ export async function submitUrlsToBingDetaille(
   let submitted = 0;
   let failed = 0;
 
+  // P-bing-5 : garde de quota, éteinte par défaut. Quota illisible : on envoie comme avant.
+  // LIMITE : aucun verrou entre envois simultanés (site, worker, ping du déploiement). Deux envois
+  // lancés ensemble lisent le même restant et peuvent à eux deux dépasser 90 % ; Bing refuse alors
+  // lui-même au-delà du quota. Le ping du déploiement n'a pas de base : il juge sans mémoire.
+  if (process.env["BING_QUOTA_GARDE_ENABLED"] === "true") {
+    const garde = await lireQuotaAvantEnvoi(apiKey, siteUrl);
+    if (garde === "refusee") {
+      console.warn(`[bing-submit] ${context} — clé Bing refusée (révoquée ?) : rien n'est envoyé`);
+      echecs.push({ statut: 401, detail: "clé Bing refusée (révoquée ?)" });
+      return { configured: true, submitted: 0, failed: urls.length, echecs };
+    }
+    if (garde) {
+      const debut = await memoriserDebutQuota(garde);
+      const plan = planifierEnvoiBing(urls.length, garde, plafondDeclare(), debut);
+      if (plan.incoherent) {
+        console.warn(
+          `[bing-submit] ${context} — BING_QUOTA_PLAFOND_JOUR incohérent avec le quota réel : ignoré`,
+        );
+      }
+      if (plan.alerte) {
+        console.warn(
+          `[bing-submit] ${context} — quota Bing à surveiller : ${plan.envoyer} envoyée(s), ${plan.retenues} retenue(s)`,
+        );
+      }
+      if (plan.retenues > 0) {
+        failed += plan.retenues;
+        echecs.push({
+          statut: 429,
+          detail: `quota Bing à 90 % : ${plan.retenues} URL retenue(s)`,
+        });
+        urls = urls.slice(0, plan.envoyer);
+      }
+    }
+  }
+
   for (let i = 0; i < urls.length; i += MAX_URLS_PAR_LOT) {
     const lot = urls.slice(i, i + MAX_URLS_PAR_LOT);
     const endpoint = `${BING_WMT_API}/SubmitUrlBatch?apikey=${encodeURIComponent(apiKey)}`;
@@ -138,4 +176,21 @@ export async function submitUrlsToBingDetaille(
   }
 
   return { configured: true, submitted, failed, echecs };
+}
+
+/** Quota restant, `"refusee"` si la clé est refusée, `null` si illisible. L'URL (clé) n'est jamais journalisée. */
+async function lireQuotaAvantEnvoi(
+  apiKey: string,
+  siteUrl: string,
+): Promise<{ dailyQuota: number | null; monthlyQuota: number | null } | "refusee" | null> {
+  const url = `${BING_WMT_API}/GetUrlSubmissionQuota?apikey=${encodeURIComponent(apiKey)}&siteUrl=${encodeURIComponent(siteUrl)}`;
+  try {
+    const res = await fetch(url, { method: "GET", signal: AbortSignal.timeout(10_000) });
+    if (!res.ok) return (await cleBingRefusee(res)) ? "refusee" : null;
+    const d = ((await res.json()) as { d?: Record<string, unknown> }).d;
+    const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+    return d ? { dailyQuota: n(d["DailyQuota"]), monthlyQuota: n(d["MonthlyQuota"]) } : null;
+  } catch {
+    return null;
+  }
 }

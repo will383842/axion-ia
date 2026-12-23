@@ -9,7 +9,7 @@ import {
   type Compte,
   type Repartition,
 } from "../prospects";
-import type { LecteurProspects } from "../../lecture-unique/prospects";
+import type { LecteurEntonnoir, LecteurProspects } from "../../lecture-unique/prospects";
 
 const MAINTENANT = new Date("2026-12-08T10:00:00Z");
 
@@ -50,7 +50,8 @@ function base(opts: {
     ),
   };
   return {
-    prisma: { rendezVousArrivee, submission, contentGenConfig } as unknown as LecteurProspects,
+    prisma: { rendezVousArrivee, submission, contentGenConfig } as unknown as LecteurProspects &
+      LecteurEntonnoir,
     rendezVousArrivee,
     submission,
   };

@@ -162,6 +162,43 @@ export interface SelectedKeyword {
   readonly clusterId: string | null;
 }
 
+// ── SUJ-S2 : mot-clé selon le type d'article ───────────────────────────────────
+
+const COMPARATIFS = ["comparatif", "commercial_investigation"] as const;
+const REPONSES = ["informationnel", "informational", "aeo", "ai_overview", "featured_snippet"];
+
+const INTENTIONS_PAR_TYPE: Readonly<Record<string, readonly string[]>> = {
+  comparison: COMPARATIFS,
+  vs_comparator: COMPARATIFS,
+  alternative_to: COMPARATIFS,
+  top_x_in_y: COMPARATIFS,
+  faq_standalone: REPONSES,
+  qa_derived: REPONSES,
+  glossary_term: REPONSES,
+  what_is_x: REPONSES,
+  landing_ville: ["transactionnel", "transactional", "local"],
+};
+
+const TYPES_DEFINITION: ReadonlySet<string> = new Set(["what_is_x", "glossary_term"]);
+
+/**
+ * Premier critère de tri du vivier quand `SUJETS_MOTCLE_PAR_TYPE_ENABLED` est allumé (ÉTEINT par
+ * défaut). Une préférence, pas un filtre : faute de mot-clé adapté, l'ordre habituel s'applique.
+ * Seuls les mots-clés adaptés non pris depuis 90 jours passent devant : sinon les quelques mêmes
+ * seraient retirés sans fin (dont les sujets déjà visés, consommés puis écartés).
+ */
+function ordreParType(contentType: string | undefined): Prisma.Sql {
+  if (process.env.SUJETS_MOTCLE_PAR_TYPE_ENABLED !== "true" || !contentType) return Prisma.empty;
+  const intentions = INTENTIONS_PAR_TYPE[contentType];
+  if (!intentions) return Prisma.empty;
+  const libre = Prisma.sql`(k.last_used_at IS NULL OR k.last_used_at < NOW() - INTERVAL '90 days')`;
+  const definition = TYPES_DEFINITION.has(contentType)
+    ? Prisma.sql`CASE WHEN k.term ILIKE 'qu''est-ce%' AND ${libre} THEN 0 ELSE 1 END,`
+    : Prisma.empty;
+  return Prisma.sql`${definition}
+                 CASE WHEN k.search_intent IN (${Prisma.join([...intentions])}) AND ${libre} THEN 0 ELSE 1 END,`;
+}
+
 /**
  * Sélectionne le prochain keyword + ses métadonnées (intent + cluster).
  *
@@ -185,6 +222,7 @@ export async function selectKeywordRich(
 ): Promise<SelectedKeyword | null> {
   const { vertical, campaignId, city, rotationSeed, jobId, surErreurBase, surSujetsSautes } =
     options;
+  const preferenceType = ordreParType(options.contentType);
 
   // ⚠️ Fix 2026-08-15 — le mode géo était placé ICI, AVANT la base, et il
   // court-circuitait donc le vivier pour TOUT job portant une ville.
@@ -290,7 +328,8 @@ export async function selectKeywordRich(
         ) c ON c.cluster_id = k.cluster_id
         WHERE k.vertical = ${vertical}
         ${campaignFilter}
-        ORDER BY c.cluster_last ASC NULLS FIRST,
+        ORDER BY ${preferenceType}
+                 c.cluster_last ASC NULLS FIRST,
                  CASE WHEN k.term ~* ${MOTIF_QUESTION_DIRIGEANT_SQL} THEN 0 ELSE 1 END,
                  k.last_used_at ASC NULLS FIRST,
                  k.search_volume DESC NULLS LAST,

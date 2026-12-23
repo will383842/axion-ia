@@ -54,4 +54,12 @@ describe("tâche gsc-horaire (P-gsc-4)", () => {
       expect(p.contentGenConfig.upsert).not.toHaveBeenCalled();
     }
   });
+
+  it("« ok » sans aucune ligne : le relevé précédent est conservé", async () => {
+    const p = prisma();
+    const recherche = vi.fn().mockResolvedValue({ etat: "ok", rows: [], complet: true });
+    const r = await tacheHoraire({ prisma: p as never, recherche, env: allume, maintenant });
+    expect(r).toEqual({ issue: "saute", motif: "vide" });
+    expect(p.contentGenConfig.upsert).not.toHaveBeenCalled();
+  });
 });
