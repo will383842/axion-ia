@@ -98,7 +98,6 @@ const IMAGES_V8 = [
   "/illustrations/formations/bilan-formation-ia-equipe-autonome",
   "/illustrations/formation-claude-team-quadriptyque",
   "/illustrations/william-fondateur-formateur-ia-axion-ia",
-  "/illustrations/home-hero-equipe",
   "/illustrations/methodologie-audit-ia-8-etapes-v5",
   "/illustrations/audit-segments-entreprise-v2",
   "/illustrations/implementation-piliers-axion-ia",
@@ -153,7 +152,7 @@ describe("V8 · alt des images du manifeste", () => {
     (r) => !verrouillee(r.path) || !/home-founder-william|formations\/(?!fiches)/.test(r.stem),
   );
 
-  it("couvre les 55 images retenues", () => {
+  it("couvre les 54 images retenues", () => {
     const vues = new Set(rendues.map((r) => r.stem));
     for (const stem of IMAGES_V8) expect(vues.has(stem), stem).toBe(true);
   });

@@ -317,8 +317,8 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/formations/formateur-ia-claude-atelier-pme.png",
-        nameFr: "Formateur IA présentant Claude en atelier PME",
-        nameEn: "AI trainer presenting Claude in SME workshop",
+        nameFr: "Présentation de Claude devant une salle nombreuse",
+        nameEn: "Claude presented to a large audience",
         altFr:
           "Séance de formation en salle : l'intervenant au fond, un public nombreux assis, ordinateurs portables ouverts",
         altEn:
@@ -353,12 +353,12 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
       },
       {
         src: "/illustrations/formations/bilan-formation-ia-equipe-autonome.png",
-        nameFr: "Présentation devant un grand écran",
-        nameEn: "Presentation in front of a large screen",
+        nameFr: "Formation IA : présentation devant un grand écran",
+        nameEn: "AI training: presentation in front of a large screen",
         altFr:
-          "Une présentatrice debout devant un écran géant, face à un public installé sur des canapés dans un loft aménagé",
+          "Une présentatrice debout devant un écran géant, face à un public assis sur des chaises, un canapé et un fauteuil dans un loft",
         altEn:
-          "A presenter standing in front of a giant screen, facing an audience seated on sofas in a converted loft.",
+          "A presenter standing in front of a giant screen, facing an audience seated on chairs, a sofa and an armchair in a converted loft.",
         width: 1024,
         height: 768,
         slot: "grid",
@@ -398,25 +398,6 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
     path: "/formations/entreprise",
     images: [
       {
-        // GEO-056 — CONSERVÉE alors qu'elle n'est pas rendue aujourd'hui.
-        // Ce n'est pas une déclaration morte : `entreprise/page.tsx:549` s'en
-        // sert comme BRANCHE DE REPLI du héro (`) : heroImage ? (`). La retirer
-        // priverait ce repli d'image le jour où la branche principale tombe.
-        // Le critère n'est pas « rendue à l'instant t » mais « la page a-t-elle
-        // un consommateur pour ce slot ».
-        src: "/illustrations/home-hero-equipe.avif",
-        nameFr: "Formations IA en entreprise — équipe Axion-IA.com",
-        nameEn: "Corporate AI training — Axion-IA.com team",
-        altFr:
-          "Une douzaine de personnes souriantes en pulls terracotta, réunies sur un canapé sous l'enseigne Axion-IA.com",
-        altEn:
-          "About a dozen smiling people in terracotta sweaters, gathered on a sofa under the Axion-IA.com sign.",
-        width: 1600,
-        height: 1000,
-        representativeOfPage: true,
-        slot: "hero",
-      },
-      {
         src: "/illustrations/formations/comment-reserver-formation-ia-entreprise-axion-ia.avif",
         nameFr: "Comment réserver votre formation IA en entreprise — les étapes Axion-IA.com",
         nameEn: "How to book your corporate AI training — the Axion-IA.com steps",
@@ -446,8 +427,9 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
       },
       {
         src: "/illustrations/visibilite/equipe-entreprise-mise-en-lumiere-visibilite-axion-ia.avif",
-        nameFr: "Deux personnes à un bureau devant un ordinateur portable",
-        nameEn: "Two people at a desk in front of a laptop",
+        nameFr:
+          "Visibilité d'entreprise : deux personnes à un bureau devant un ordinateur portable",
+        nameEn: "Company visibility: two people at a desk in front of a laptop",
         altFr:
           "Un homme et une femme en tenue professionnelle se tapent dans la main à un bureau, devant un ordinateur portable",
         altEn: "A man and a woman in business attire high-five at a desk in front of a laptop.",
@@ -488,8 +470,8 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
       },
       {
         src: "/illustrations/formations/formateur-ia-claude-atelier-pme.avif",
-        nameFr: "Formateur IA expert Axion-IA.com — compétences vérifiées (critère Qualiopi)",
-        nameEn: "Expert Axion-IA.com AI trainer — verified skills (Qualiopi criterion)",
+        nameFr: "Présentation de Claude devant une salle nombreuse",
+        nameEn: "Claude presented to a large audience",
         altFr:
           "Formateur IA expert Axion-IA.com en atelier — la qualification des intervenants est l'un des 7 critères du Référentiel National Qualité Qualiopi.",
         altEn:
@@ -560,7 +542,7 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
         altEn:
-          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team conducts strategic AI audits for French SME, association and local authority executives — AI mapping, quantified ROI, 6-12 month roadmap.",
+          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team conducts strategic AI audits for French SME, association and local authority executives — AI mapping, costed recommendations, 6-12 month roadmap.",
         width: 800,
         height: 1000,
       },
@@ -571,7 +553,7 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
         altFr:
           "Infographie « Un audit IA rigoureux, en 8 étapes » : du cadrage de la mission à l'adoption dans la durée",
         altEn:
-          "Axion-IA.com AI audit methodology in 8 illustrated steps: scoping, business interviews, consolidation and analysis, option filtering, evaluation and costed recommendations (ROI), read-out and roadmap, implementation, adoption and long-term steering — each step with its deliverable.",
+          "Axion-IA.com AI audit methodology in 8 illustrated steps: scoping, business interviews, consolidation and analysis, option filtering, evaluation and costed recommendations, read-out and roadmap, implementation, adoption and long-term steering — each step with its deliverable.",
         width: 1983,
         height: 793,
       },
@@ -699,7 +681,7 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page sur l'automatisation des processus.",
         altEn:
-          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team drives AI process automation projects for small business and SME executives — flow mapping, step-by-step ROI, change management.",
+          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team drives AI process automation projects for small business and SME executives — flow mapping, change management.",
         width: 800,
         height: 1000,
       },
@@ -862,7 +844,7 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
         altFr:
           "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page sur l'intégration CRM et ERP.",
         altEn:
-          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team drives CRM and ERP AI integration projects for small business and SME executives — connectors, data mapping, quality oversight, commercial ROI.",
+          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team drives CRM and ERP AI integration projects for small business and SME executives — connectors, data mapping, quality oversight.",
         width: 800,
         height: 1000,
       },
@@ -1081,18 +1063,6 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
   {
     path: "/",
     images: [
-      {
-        src: "/illustrations/home-hero-equipe.avif",
-        nameFr: "Une équipe au travail dans une PME — Axion-IA.com",
-        nameEn: "A team at work in a small business — Axion-IA.com",
-        altFr:
-          "Une douzaine de personnes souriantes en pulls terracotta, réunies sur un canapé sous l'enseigne Axion-IA.com",
-        altEn:
-          "Photo of the Axion-IA.com team wearing terracotta sweaters under the Axion-IA.com sign — Artificial intelligence at the service of humans.",
-        width: 1536,
-        height: 1024,
-        slot: "hero",
-      },
       homeManifestImage(
         "why-04-meme-expert",
         "Un seul interlocuteur, de l'audit à la mise en place — Axion-IA.com",
@@ -1105,8 +1075,8 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
       ),
       homeManifestImage(
         "why-01-aucun-intermediaire",
-        "Vos équipes formées sur leurs vrais dossiers — Axion-IA.com",
-        "Your teams trained on their own files — Axion-IA.com",
+        "Deux professionnels sur un ordinateur portable : apprendre sur vos propres documents — Axion-IA.com",
+        "Two professionals at a laptop: learning on your own documents — Axion-IA.com",
       ),
       homeManifestImage(
         "why-06-meme-exigence",
@@ -1287,8 +1257,8 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/comparaisons-mid-1.avif",
-        nameFr: "Comparatifs IA Axion-IA.com — arbitrer entre ROI et complexité",
-        nameEn: "Axion-IA.com AI comparisons — weighing ROI against complexity",
+        nameFr: "Comparatifs IA Axion-IA.com — mettre en balance gains visés et complexité",
+        nameEn: "Axion-IA.com AI comparisons — weighing target gains against complexity",
         altFr:
           "Un homme en polo bordeaux dessine un schéma au feutre rouge sur un tableau blanc, dans une pièce claire",
         altEn:

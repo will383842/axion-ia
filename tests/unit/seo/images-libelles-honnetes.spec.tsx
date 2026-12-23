@@ -1,8 +1,8 @@
 /**
- * IMAGES-119 — le plan des images et les données structurées ne disent que ce que l'image montre.
+ * IMAGES-119 et IMAGES-126 — le plan des images et les données structurées ne disent que ce que l'image montre.
  *
- *  1. Aucun libellé du manifeste ne parle de mission, de client, de preuve, de résultat ni de
- *     « proof social » (Axion-IA.com n'a pas de mission livrée à montrer).
+ *  1. Aucun libellé du manifeste ne parle de mission, de client, de preuve, de résultat, de ROI, de temps
+ *     gagné, de témoignage ni de « proof social » (Axion-IA.com n'a pas de mission livrée à montrer).
  *  2. Toute image annoncée pour « /cas-concrets » est affichée par la page.
  */
 import { renderToStaticMarkup } from "react-dom/server";
@@ -49,6 +49,15 @@ const INTERDITS: ReadonlyArray<RegExp> = [
   /\bmesuré/i,
   /\bmeasured\b/i,
   /\bdocumented\b/i,
+  // IMAGES-126 : ni chiffre de gain, ni temps rendu, ni témoignage, ni formule refusée.
+  /\bROI\b/i,
+  /retrouve du temps/i,
+  /regaining time/i,
+  /time freed/i,
+  /hours returned/i,
+  /témoignage/i,
+  /testimonial/i,
+  /vrais dossiers/i,
 ];
 
 /** Emplois relus et légitimes : [page, champ, extrait exact retiré avant le contrôle]. */
@@ -65,6 +74,9 @@ const ADMIS: ReadonlyArray<readonly [string, string, string]> = [
   ["/methodologie", "nameEn", "on the client's own ground"],
   // Ce que l'offre produit (la qualité des données est écrite), pas un résultat passé.
   ["/implementation/structuration", "altEn", "documented quality"],
+  // Ce que l'audit chiffrera chez l'entreprise : ni chiffre, ni résultat déjà obtenu.
+  // Le texte vient de `content/faq/faq-images.ts`, affiché par la FAQ.
+  ["/faq/par-thematique/audit", "altEn", "quantify the ROI"],
   // Déroulé d'une future mission (FAQ « déroulement »).
   ["/faq/par-thematique/process", "altEn", "how an AI mission unfolds"],
   // La photo montre un commerçant et la personne qu'il sert.
@@ -97,6 +109,8 @@ describe("libellés d'images : ni mission, ni client, ni preuve, ni résultat", 
 
 describe("/cas-concrets : on n'annonce que ce que la page affiche", () => {
   it("chaque image annoncée est dans le rendu de la page", async () => {
+    // Base bouchon (ADR 0026) : la page rend le plancher du code, sans lire la base.
+    vi.stubEnv("DATABASE_URL", "postgresql://stub:stub@stub.invalid:5432/stub");
     const element = await Page({ params: Promise.resolve({ locale: "fr" }) });
     const html = renderToStaticMarkup(element as ReactElement);
     expect(html).toContain('data-page="cas-concrets"');
@@ -106,5 +120,6 @@ describe("/cas-concrets : on n'annonce que ce que la page affiche", () => {
       .map((image) => image.src)
       .filter((src) => !affichees.some((balise) => balise.includes(src)));
     expect(absentes).toEqual([]);
+    vi.unstubAllEnvs();
   });
 });
