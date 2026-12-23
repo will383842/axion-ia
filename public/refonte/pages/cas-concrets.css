@@ -492,10 +492,9 @@
   font-weight: 800;
   color: var(--color-fg-soft);
 }
-/* Téléphone : les numéros sur leur propre ligne, « précédente » et « suivante » dessous. */
+/* Téléphone : les numéros sur leur propre ligne, dans l'ordre du HTML (donc du clavier et du lecteur d'écran). */
 @media (max-width: 599px) {
   .p27 .ch-pages ol {
-    order: -1;
     flex-basis: 100%;
   }
   .p27 .ch-pages {

@@ -2,7 +2,8 @@
  * Les pages de situation des cas concrets dans les fichiers `/llms.txt` et `/llms-full.txt`.
  *
  * Le fichier court est un index plafonné : il annonce leur NOMBRE sur la ligne du hub. La liste complète est dans la
- * version longue. Réglage ou clé éteints : rien n'est dit nulle part, et le catalogue n'est pas chargé.
+ * version longue. Réglage ou clé éteints : rien n'est dit nulle part. Clé éteinte : le catalogue
+ * n'est même pas chargé.
  */
 import { propreLlms } from "@/app/_llms/faits-communs";
 import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
@@ -12,7 +13,7 @@ export interface SituationLlms {
   chemin: string;
 }
 
-/** Les situations ouvertes au public, dans l'ordre du hub. Une panne de lecture n'empêche jamais le fichier de sortir. */
+/** Les situations ouvertes au public, dans l'ordre des fichiers. Une panne de lecture n'empêche jamais le fichier de sortir. */
 export async function situationsPourLlms(): Promise<SituationLlms[]> {
   if (!casConcretsAllumes()) return [];
   try {

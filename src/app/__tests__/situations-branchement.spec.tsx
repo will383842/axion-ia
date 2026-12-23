@@ -72,7 +72,7 @@ import { GET as llmsLong } from "@/app/llms-full.txt/route";
 import { GET as planDesCas } from "@/app/sitemap-cas-concrets.xml/route";
 import { GET as indexDesPlans } from "@/app/sitemap-index.xml/route";
 import { tousLesCas } from "@/lib/cas-concrets/chargeur";
-import { idsDesCas } from "@/lib/cas-concrets/situations";
+import { idsDesCas, insecables } from "@/lib/cas-concrets/situations";
 import { toutesLesSituations } from "@/lib/cas-concrets/situations-chargeur";
 import { planSituations, situationsOuvertes } from "@/lib/cas-concrets/situations-publication";
 import { urlSituation } from "@/lib/cas-concrets/situations-seo";
@@ -122,7 +122,7 @@ describe("hub des cas concrets", () => {
     for (const slug of liens) {
       const s = situationsOuvertes().find((x) => x.slug === slug)!;
       expect(s, slug).toBeDefined();
-      expect(html.replace(/&#x27;/g, "'")).toContain(`>${s.titre_question}</a>`);
+      expect(html.replace(/&#x27;/g, "'")).toContain(`>${insecables(s.titre_question)}</a>`);
     }
   });
 

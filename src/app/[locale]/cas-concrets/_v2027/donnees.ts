@@ -21,7 +21,7 @@ import {
 import { enrichiParId } from "@/lib/cas-concrets/chargeur-enrichis";
 import { prochesDuCas } from "@/lib/cas-concrets/proches";
 import { casPublies, dateDernierePublication, datesDuCas } from "@/lib/cas-concrets/publication";
-import { idsDesCas } from "@/lib/cas-concrets/situations";
+import { idsDesCas, insecables } from "@/lib/cas-concrets/situations";
 import { situationsOuvertes } from "@/lib/cas-concrets/situations-publication";
 import type { CasConcret, Gain } from "@/lib/cas-concrets/types";
 
@@ -35,13 +35,16 @@ function situationsDuHub(): LienSituation[] {
   const pas = Math.max(1, Math.floor(ouvertes.length / SITUATIONS_VISIBLES));
   const premieres = ouvertes.filter((_, i) => i % pas === 0).slice(0, SITUATIONS_VISIBLES);
   const autres = ouvertes.filter((s) => !premieres.includes(s));
-  return [...premieres, ...autres].map((s) => ({ slug: s.slug, titre: s.titre_question }));
+  return [...premieres, ...autres].map((s) => ({
+    slug: s.slug,
+    titre: insecables(s.titre_question),
+  }));
 }
 
 /** La première situation ouverte dont la page affiche ce cas. */
 function situationDuCas(id: string): LienSituation | null {
   const s = situationsOuvertes().find((x) => idsDesCas(x).includes(id));
-  return s ? { slug: s.slug, titre: s.titre_question } : null;
+  return s ? { slug: s.slug, titre: insecables(s.titre_question) } : null;
 }
 
 export function donneesPageCas(cas: CasConcret): DonneesPageCas {

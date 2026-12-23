@@ -751,7 +751,7 @@ export function BlocProches({
       <p className="cc-suite">
         {situation ? (
           <Link className="cc-lien" href={`/fr${cheminSituation(situation.slug)}`} prefetch={false}>
-            {HUB.situations.titre} : {situation.titre}
+            {`${HUB.situations.titre}\u00a0: ${situation.titre}`}
           </Link>
         ) : null}
         <Link

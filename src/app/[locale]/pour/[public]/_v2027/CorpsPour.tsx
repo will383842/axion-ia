@@ -137,7 +137,7 @@ function CorpsPage({ p }: { p: PagePour }) {
   const autres = PAGES_POUR.filter((x) => x.slug !== p.slug);
   const liens = [
     ...(p.slug === "administrations"
-      ? [{ href: "/secteurs/collectivites-public", texte: "Collectivités locales" }]
+      ? [{ href: "/secteurs/collectivites_public", texte: "Collectivités locales" }]
       : []),
     ...(p.lienAudit ? [p.lienAudit] : []),
     { href: "/journee-ia", texte: "La Journée IA en détail" },

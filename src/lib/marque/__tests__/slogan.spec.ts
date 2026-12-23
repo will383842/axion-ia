@@ -74,13 +74,10 @@ const OCCURRENCES_GARDEES: Readonly<Record<string, number>> = {
   "src/content/keywords/h-notoriete.ts": 1,
   "src/content/keywords/i-geo.ts": 1,
   "src/content/keywords/m-positionnements.ts": 1,
-  // ── Générateurs de contenu : consignes de rédaction données au modèle. Dossier tenu par un autre
-  //    chantier, INTERDIT à cette PR (non modifié ici) ; à reprendre par ce chantier. ──
+  // ── Générateurs de contenu : les consignes données au modèle ne portent plus d'ancien slogan. ──
   "src/server/content-gen/plan-365/titres-2027-donnees.ts": 2,
-  // Règle donnée au modèle (« l'IA prépare, vous validez » : rien ne part sans accord) ; ce n'est
-  // pas une signature de marque.
-  "src/server/content-gen/brand/guide-conviction.ts": 1,
-  "src/server/content-gen/generators/ville-hub-copy.ts": 3,
+  // Requête de recherche dans la base de connaissances (`kbRetrieve`), jamais un texte publié.
+  "src/server/content-gen/generators/ville-hub-copy.ts": 1,
 };
 
 const EXTENSIONS = /\.(?:ts|tsx|js|jsx|mjs|cjs|json|css|md|mdx|html|txt)$/;
