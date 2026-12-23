@@ -2,6 +2,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { MESSAGE_ACTE_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/message-signature";
 import { ETATS_PHOTO_ESPACE } from "@/server/equipe/photo-auto/etats";
 
 import { TEXTES_PHOTO_V10, TITRE_ETAT } from "../../textes-v10/photo";
@@ -56,6 +57,14 @@ describe("résultat dans l'adresse", () => {
       note: null,
     });
     expect(lireResultat({ r: ["a_refaire"] }).etat).toBeNull();
+  });
+  it("acte réservé à l'apporteur : la note voyage et la phrase s'affiche", () => {
+    const u = adresseResultat("/b", { etat: "verification_indisponible", note: "emprunt" });
+    const lu = lireResultat(Object.fromEntries(new URL(u, "http://x").searchParams));
+    expect(lu.note).toBe("emprunt");
+    expect(messageEtat({ etat: lu.etat!, motif: null, note: lu.note, pagePubliee: false })).toBe(
+      MESSAGE_ACTE_EMPRUNT,
+    );
   });
   it("aller-retour", () => {
     const u = adresseResultat("/b", { etat: "a_refaire", motif: "floue" });

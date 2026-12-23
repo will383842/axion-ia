@@ -1,0 +1,111 @@
+{
+  "id": "PI-10",
+  "requete_principale": "cinq chiffres avant la réunion",
+  "titre_question": "Préparer cinq chiffres avant la réunion avec l'IA ?",
+  "meta_description": "Préparer cinq chiffres avant la réunion avec l'IA : même calcul pour tous, données douteuses et décisions suivies. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut préparer cinq chiffres avant la réunion : elle les réunit depuis vos outils selon un calcul convenu, signale les données douteuses et rappelle les décisions passées. Axion-IA.com met en place cette page avec les TPE et les PME ; vous décidez.",
+  "definition": "Les cinq chiffres avant la réunion forment un petit tableau de bord : des indicateurs choisis par l'entreprise, calculés toujours de la même façon, puis partagés pour décider des actions.",
+  "intertitres": {
+    "gain": "Parler des actions, pas des comptages",
+    "demonstration": "Une page pour la réunion du 9 mars",
+    "situation": "Deux comptages, quarante minutes de débat",
+    "moyen": "Des outils à la page partagée",
+    "conditions": "Quand un chiffre égare la discussion",
+    "validation": "Qui choisit les chiffres et décide ?",
+    "questions": "Vos questions sur la page de réunion"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA réunit les données des outils reliés, applique les calculs convenus, signale les valeurs douteuses et envoie la page la veille aux participants.",
+  "demonstration": {
+    "entree": [
+      "Lundi 8 mars 2027. Commandes saisies : 38 contre 40 ; quatre autres annoncées, non saisies.",
+      "Livraisons à la date prévue : 31 contre 35.",
+      "Remises HT : 1 200 € contre 800 €. Arrêts machine : 6 h contre 2 h.",
+      "Achats urgents HT : 450 € contre 300 €, une facture manquante.",
+      "Décisions : rappeler Morel, fait ; réparer la presse, en cours."
+    ],
+    "traitement": [
+      "Ne compter que les commandes saisies.",
+      "Comparer chaque valeur à la semaine précédente."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : cinq chiffres pour la réunion du 9 mars",
+      "colonnes": ["Chiffre", "Semaine", "Précédente", "Signal"],
+      "lignes": [
+        ["Commandes", "38", "40", "En baisse"],
+        ["Livrées à temps", "31", "35", "En baisse"],
+        ["Remises HT", "1 200 €", "800 €", "En hausse"],
+        ["Arrêt machine", "6 h", "2 h", "En hausse"],
+        ["Achats urgents HT", "450 €", "300 €", "À vérifier"]
+      ]
+    },
+    "lecture": "La réunion peut commencer par la presse, encore en réparation, et les remises. Les quatre commandes annoncées restent à saisir ; le total des achats urgents attend une facture."
+  },
+  "prerequis": [
+    "Des données saisies dans des outils que l'on peut exporter.",
+    "Un calcul écrit et accepté pour chacun des cinq chiffres.",
+    "Une personne désignée pour noter les décisions en réunion."
+  ],
+  "limites": [
+    "Une saisie en retard fait baisser un chiffre alors que l'activité réelle n'a pas changé.",
+    "Cinq indicateurs ne montrent pas tout : un client mécontent peut rester absent de la page.",
+    "Comparer deux semaines seulement peut exagérer un écart lié aux congés ou à une grosse commande."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment choisir les cinq chiffres à suivre ?",
+      "reponse": "Les cinq chiffres à suivre sont ceux qui peuvent changer une décision de la semaine, comme une remise, un retard ou un arrêt de machine. Écartez ceux que personne ne commente. Pour chacun, écrivez sa source, son calcul et la personne qui peut agir quand il évolue."
+    },
+    {
+      "question": "Que faire quand deux outils donnent deux totaux différents ?",
+      "reponse": "Deux totaux différents se traitent en choisissant d'abord la source de référence et la définition du chiffre. Une commande annoncée, par exemple, ne compte peut-être qu'après sa saisie. La page indique l'écart à vérifier, et la personne concernée corrige la source au lieu de modifier le résultat à la main."
+    },
+    {
+      "question": "Qui reçoit la page avant la réunion ?",
+      "reponse": "La page est envoyée la veille aux participants que vous désignez, avec la partie qui dépend de chacun placée en tête. Vous pouvez retirer une information sensible d'une version partagée. Vérifiez la liste des destinataires quand une personne arrive, change de rôle ou quitte le groupe."
+    },
+    {
+      "question": "Comment les décisions de la semaine sont-elles suivies ?",
+      "reponse": "Les décisions de la semaine sont notées par une personne désignée, avec une action et un responsable. Elles reviennent sur la page suivante avec leur état, par exemple faite ou en cours. L'équipe corrige cet état pendant la réunion, et vous décidez de relancer, modifier ou abandonner l'action."
+    },
+    {
+      "question": "Peut-on ajouter un sixième chiffre ?",
+      "reponse": "Vous pouvez remplacer un des cinq chiffres ou en ajouter un pendant une période particulière, si la réunion en a besoin. Demandez d'abord quelle décision ce nouvel indicateur permettra. Une page plus longue prend davantage de temps à lire et détourne facilement la discussion des priorités."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif de réunion ; les six heures d'arrêt machine sont mises en couleur.",
+    "legende": "Données fictives : l'arrêt machine ressort avant la réunion.",
+    "lignes": [
+      ["Commandes", "38"],
+      ["Remises HT", "1 200 €"],
+      ["Arrêt machine", "6 h"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une page de cinq chiffres partagés avant votre réunion",
+    "resume_court": "La veille, chacun reçoit cinq indicateurs calculés de la même façon et le suivi des décisions.",
+    "ce_que_ca_change": "La réunion part d'un même relevé. Vous consacrez la discussion à la remise, au retard ou à la panne qui demande une décision, et non au comptage. Les décisions précédentes restent sous les yeux.",
+    "situation_depart": "Autour de la table, le commercial annonce 42 commandes et l'atelier en compte 38. Après quarante minutes à chercher qui a raison, personne n'a décidé quoi répondre au client mécontent ni quand réparer la machine en panne. L'heure est passée.",
+    "moyen": "Chaque chiffre reçoit une définition et une source. Les données sont réunies à partir de vos outils, comparées à la semaine précédente, puis présentées avec les décisions en cours sur une page envoyée la veille. Chacun voit d'abord sa partie.",
+    "etapes": [
+      "Vous choisissez les cinq chiffres",
+      "Vos outils sont reliés avec vous",
+      "Chacun lit la page avant la réunion",
+      "L'équipe décide et suit les actions"
+    ],
+    "validation_humaine": "Vous choisissez les chiffres et prenez les décisions ; un chiffre incertain est signalé.",
+    "formation_associee": "Votre équipe apprend à lire cinq chiffres et prendre une décision."
+  },
+  "a_verifier_droit": null
+}

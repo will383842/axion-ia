@@ -1,0 +1,130 @@
+/*
+ * « Demander un audit IA » v2027 (/fr/audit/demande) : feuille PROPRE à la page, chargée après `audit.css`.
+ * Idée visuelle : les six questions en six cartes numérotées tenues en éventail, d'où sort la réponse.
+ * Tout est sous `.p27[data-page="audit-demande"]`. Aucun hex, aucun rgba : jetons de la charte.
+ */
+.p27[data-page="audit-demande"] .ad-t .h1 {
+  max-width: 14ch;
+  font-size: clamp(2.1rem, 0.8rem + 5.6vw, 4rem);
+}
+.p27[data-page="audit-demande"] .ad-t .appui {
+  margin-top: var(--s-2);
+}
+.p27[data-page="audit-demande"] .ad-fig {
+  position: relative;
+  width: 25em;
+  height: 9.5em;
+  margin: 1.8em 0 0.6em 1.6em;
+  font-size: 12px; /* dessin en em : même dessin, taille réglée ici */
+}
+.p27[data-page="audit-demande"] .ad-fig span {
+  display: block;
+}
+.p27[data-page="audit-demande"] .ad-eventail {
+  position: absolute;
+  inset: 0;
+}
+.p27[data-page="audit-demande"] .ad-c {
+  position: absolute;
+  bottom: 0;
+  width: 5.6em;
+  height: 7.6em;
+  padding: 0.6em 0.7em;
+  border: 1px solid var(--color-border);
+  border-radius: 0.9em;
+  background: var(--color-paper);
+  box-shadow: 0 1em 1.6em -1.1em color-mix(in srgb, var(--color-mocha) 65%, transparent);
+  transform-origin: 50% 130%;
+}
+.p27[data-page="audit-demande"] .ad-c b {
+  display: block;
+  font-size: 2.6em;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--color-terracotta);
+}
+.p27[data-page="audit-demande"] .ad-c i {
+  display: block;
+  height: 0.5em;
+  margin-top: 0.55em;
+  border-radius: 1em;
+  background: var(--color-sand-deep);
+}
+.p27[data-page="audit-demande"] .ad-c i:last-child {
+  width: 60%;
+}
+.p27[data-page="audit-demande"] .ad-c1 {
+  left: 0;
+  transform: rotate(-14deg);
+}
+.p27[data-page="audit-demande"] .ad-c2 {
+  left: 3.4em;
+  transform: rotate(-8deg) translateY(-0.5em);
+  background: var(--color-pep-peche);
+  border-color: var(--color-pep-peche);
+}
+.p27[data-page="audit-demande"] .ad-c2 i,
+.p27[data-page="audit-demande"] .ad-c4 i {
+  background: var(--color-paper);
+}
+.p27[data-page="audit-demande"] .ad-c3 {
+  left: 6.8em;
+  transform: rotate(-3deg) translateY(-0.9em);
+}
+.p27[data-page="audit-demande"] .ad-c4 {
+  left: 10.2em;
+  transform: rotate(3deg) translateY(-0.9em);
+  background: var(--color-pep-safran);
+  border-color: var(--color-pep-safran);
+}
+.p27[data-page="audit-demande"] .ad-c4 b {
+  color: var(--color-ink);
+}
+.p27[data-page="audit-demande"] .ad-c5 {
+  left: 13.6em;
+  transform: rotate(8deg) translateY(-0.5em);
+}
+.p27[data-page="audit-demande"] .ad-c6 {
+  left: 17em;
+  transform: rotate(14deg);
+  background: var(--color-mocha);
+  border-color: var(--color-mocha);
+}
+.p27[data-page="audit-demande"] .ad-c6 b {
+  color: var(--color-pep-safran);
+}
+.p27[data-page="audit-demande"] .ad-c6 i {
+  background: var(--color-border-on-mocha);
+}
+.p27[data-page="audit-demande"] .ad-reponse {
+  position: absolute;
+  right: -1.2rem;
+  bottom: -0.5rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: rotate(-5deg);
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--color-mocha) 60%, transparent);
+}
+@media (max-width: 899px) {
+  /* Téléphone : titre, éventail, une ligne d'appui, puis le formulaire tout de suite. */
+  .p27[data-page="audit-demande"] .au-dem .in {
+    gap: var(--s-3);
+  }
+}
+@media (min-width: 900px) {
+  .p27[data-page="audit-demande"] .ad-fig {
+    margin: 2.6em 0 1em 1em;
+    font-size: clamp(14px, 1.25vw, 18px);
+  }
+  .p27[data-page="audit-demande"] .ad-reponse {
+    padding: 0.5rem 1.15rem;
+    font-size: 1.125rem;
+  }
+}

@@ -13,6 +13,8 @@ import {
   deductionHub,
   faqHub,
 } from "./contenu-2027";
+import { ImagesGalerieService } from "@/components/galerie/ImagesGalerieService";
+import { fichesGaleriePourService } from "@/server/image-bank/liens-croises";
 import { FAQ_RETROUVEE_HUB, SUJET_FAQ_RETROUVEE_HUB } from "./faq-retrouvee-2027";
 import { grapheHub } from "./jsonld-2027";
 import { Picto } from "./pictos";
@@ -28,7 +30,8 @@ import {
 } from "./ui-2027";
 
 /** Hub « Mise en place de l'IA » (v2027), ordre de la maquette du 19/12. Serveur seulement, sans JavaScript client. */
-export function CorpsHub2027() {
+export async function CorpsHub2027() {
+  const fichesGalerie = await fichesGaleriePourService(["implementations"]);
   const ded = deductionHub();
   return (
     <CadrePage2027 cle="mise-en-place">
@@ -215,6 +218,10 @@ export function CorpsHub2027() {
         <FaqMp id="faq-mise-en-place" questions={faqHub()} enPlus={FAQ_RETROUVEE_HUB} />
       </Bande>
 
+      <ImagesGalerieService
+        fiches={fichesGalerie}
+        titre={{ avant: "La mise en place ", accent: "en images" }}
+      />
       <AppelFinal titre={HUB.h2Fin} depuis="mise-en-place-fin" liens={HUB.liensFin} />
       <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_HUB} questions={FAQ_RETROUVEE_HUB} />
       <Maj />

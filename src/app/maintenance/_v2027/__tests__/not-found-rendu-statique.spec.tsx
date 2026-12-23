@@ -68,7 +68,7 @@ async function charger(cle: string) {
 describe.each([
   {
     cle: "ancienne",
-    titre: "Page introuvable · Page not found · Axion-IA.com",
+    titre: "Page introuvable",
     refonte: false,
   },
   { cle: "nouvelle", titre: "Page introuvable", refonte: true },
