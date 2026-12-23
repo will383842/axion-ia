@@ -178,6 +178,8 @@ describe("tâche", () => {
     const valeur = (x.upsert.mock.calls[0]![0] as { create: { value: unknown } }).create.value;
     const alertes = alertesApercus(valeur, new Date("2026-12-24T00:00:00Z"));
     expect(alertes.map((a) => a.cle)).toEqual(["apercus:audit:titre_sans_marque"]);
+    // Relevé hebdomadaire : le passage quotidien des alertes ne doit pas le répéter chaque jour.
+    expect(alertes[0]!.repetitionS).toBe(7 * 24 * 3600);
     expect(alertesApercus(valeur, new Date("2027-02-01T00:00:00Z"))).toEqual([]);
     expect(alertesApercus(null, new Date())).toEqual([]);
   });

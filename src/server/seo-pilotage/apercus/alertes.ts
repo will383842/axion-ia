@@ -6,6 +6,8 @@ import type { InstantaneApercus, ReleveApercu } from "./tache";
 
 /** Le relevé est hebdomadaire : au-delà, on se tait. */
 export const FRAICHEUR_APERCUS_JOURS = 10;
+/** Sans elle, le passage quotidien des alertes répéterait chaque jour un relevé hebdomadaire. */
+const REPETITION_APERCUS_S = 7 * 24 * 3600;
 
 const LIBELLES: Readonly<Record<MotifApercu, string>> = {
   balise_absente: "balise de partage absente",
@@ -37,6 +39,7 @@ export function alertesApercus(valeur: unknown, maintenant: Date): Alerte[] {
         titre: `Aperçu de partage en défaut : ${r.gabarit}`,
         quoi: `${r.chemin} : ${motifs.map((m) => LIBELLES[m]).join(", ")}.`,
         action: "Corriger les balises du gabarit, puis vérifier l'aperçu d'un lien partagé.",
+        repetitionS: REPETITION_APERCUS_S,
       },
     ];
   });
