@@ -188,6 +188,16 @@ variable avec la **même valeur** que le secret GitHub correspondant, puis redé
 absente, nulle ou invalide : la console n'affiche ni pourcentage ni alerte. Ne jamais écrire les montants
 dans le dépôt (public).
 
+## Disjoncteur de l'équipe SEO (P-autonomie-10)
+
+Armé par défaut, sans rien poser. Il arrête l'équipe (aucun passage, aucune dépense, pilotage comme en
+`observation`) après deux modifications nuisibles en 31 jours, un retour arrière raté, une dépense au-delà
+d'un plafond, ou un registre illisible. Une alerte Telegram part au déclenchement. Rien ne repart seul.
+
+Réarmer (Will seulement) : dans Coolify, poser `SEO_EQUIPE_DISJONCTEUR_REARME_LE` à la date et l'heure UTC du
+moment (ex. `2027-01-15T09:00:00Z`) sur le site **et** le worker, puis redémarrer. Date invalide ou future :
+ignorée. Si la dépense est encore au-delà d'un plafond, l'arrêt revient aussitôt.
+
 ## Contrôle automatique
 
 `tests/unit/ci/pilotage-seo-drapeaux-et-variables-posables.spec.ts` vérifie que chaque

@@ -127,6 +127,8 @@ export const TACHES_SEO_PILOTAGE = [
   // P-sitemap-1 : mesure des plans du site contre les limites (60 % / 80 %), À LA FIN (un ancien worker
   // l'ignore). Éteinte par `SEO_PLANS_DU_SITE_ENABLED`.
   "plans-du-site",
+  // P-ia-13 : sonde mensuelle des faits d'entité. Éteinte par `ENTITE_SONDE_ENABLED`.
+  "entite",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -482,6 +484,21 @@ export async function runSeoPilotageJob(
       );
       return { issue: "fait", tache };
     }
+    if (tache === "entite") {
+      const { tacheEntite } = await import("@/server/seo-pilotage/entite");
+      const b = await tacheEntite({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] entite sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres et des statuts fixes seulement.
+      console.log(
+        `[seo-pilotage-worker] entite (${mode}) : ${b.ecarts} écart(s), ${Object.entries(b.statuts)
+          .map(([k, v]) => `${k}=${v}`)
+          .join(", ")}`,
+      );
+      return { issue: "fait", tache };
+    }
     if (tache === "liens") {
       const { passageLiens, passagesNecessaires } =
         await import("@/server/seo-pilotage/liens/rotation");
@@ -605,7 +622,7 @@ export async function runSeoPilotageJob(
       }
       // Des nombres seulement : jamais d'adresse IP ni de chemin.
       console.log(
-        `[seo-pilotage-worker] sondeur-robots (${mode}) : ${b.robots} robot(s), ${b.ttfbMesures} mesure(s) TTFB`,
+        `[seo-pilotage-worker] sondeur-robots (${mode}) : ${b.robots === null ? "robots non vérifiables" : `${b.robots} robot(s)`}, ${b.ttfbMesures} mesure(s) TTFB`,
       );
       return { issue: "fait", tache };
     }
@@ -890,6 +907,23 @@ export async function runSeoPilotageJob(
       } catch (e) {
         console.error(
           `[seo-pilotage-worker] controle-images/plans en échec : ${e instanceof Error ? e.name : "erreur"}`,
+        );
+      }
+      // P-images-4 : poids / dimensions / LCP / lazy / srcset. Même interrupteur ; une panne ici ne fait
+      // pas échouer le reste.
+      try {
+        const { tacheControlePoids } = await import("@/server/seo-pilotage/images/poids");
+        const w = await tacheControlePoids({ prisma });
+        if (w.issue === "saute") {
+          console.log(`[seo-pilotage-worker] controle-images/poids sauté : ${w.motif}`);
+        } else {
+          (w.defauts > 0 ? console.warn : console.log)(
+            `[seo-pilotage-worker] controle-images/poids (${mode}) : ${w.pages} page(s), ${w.defauts} défaut(s)`,
+          );
+        }
+      } catch (e) {
+        console.error(
+          `[seo-pilotage-worker] controle-images/poids en échec : ${e instanceof Error ? e.name : "erreur"}`,
         );
       }
       // Des nombres seulement : jamais une URL, un chemin ni un texte alternatif.
