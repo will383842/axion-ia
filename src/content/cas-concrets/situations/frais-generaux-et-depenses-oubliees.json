@@ -53,6 +53,11 @@
           "id": "NV-03",
           "slug": "arretez-payer-location-materiel-qui-ne-sert",
           "phrase": "Vous savez quel matériel loué est encore dehors, sur quel chantier, et la demande de reprise est prête dès la fin du besoin."
+        },
+        {
+          "id": "CV-22",
+          "slug": "fichier-clients-propre-avant-chaque-envoi",
+          "phrase": "Avant chaque envoi aux clients, vous validez les fiches à fusionner pour limiter les courriers payés qui n'arrivent pas."
         }
       ]
     },
@@ -90,11 +95,6 @@
           "id": "TR-06",
           "slug": "materiel-garanties-assurances-valeur-comptable",
           "phrase": "Vous gardez pour chaque appareil sa facture et la durée de couverture, pour vérifier avec le vendeur si une réparation est prise en charge avant de la payer."
-        },
-        {
-          "id": "CV-22",
-          "slug": "fichier-clients-propre-avant-chaque-envoi",
-          "phrase": "Avant chaque envoi aux clients, vous validez les fiches à fusionner pour limiter les courriers payés qui n'arrivent pas."
         }
       ]
     },
@@ -123,7 +123,7 @@
         ["Ancienne ligne téléphonique", "40 €", "480 €", "À retrouver", "Vérifier puis résilier"]
       ]
     },
-    "lecture": "Les quatre lignes pèsent 550 € par mois, soit 6 600 € par an. Les licences et l'ancienne ligne représentent 1 200 € par an sans utilisateur connu : elles se vérifient d'abord. Le nettoyage, plus lourd, se prépare avant juin."
+    "lecture": "Les quatre lignes pèsent 550 € par mois, soit 6 600 € par an. Les licences et l'ancienne ligne représentent 1 200 € par an sans utilisateur connu : elles se vérifient d'abord. Le contrat de la fontaine se relit avant le 15 avril, celui du nettoyage avant juin."
   },
   "premier_pas": "Lundi, ouvrez vos relevés bancaires des trois derniers mois. Surlignez chaque prélèvement qui revient. Recopiez-le sur une feuille avec son nom, son montant et la personne qui s'en sert.\n\nAjoutez les dépenses payées une fois par an, que trois mois de relevés peuvent manquer. Puis entourez chaque ligne sans nom. Choisissez-en une et vérifiez dans le contrat comment l'arrêter.",
   "limites": [
