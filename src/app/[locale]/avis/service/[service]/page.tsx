@@ -32,13 +32,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale) || !offre) return {};
   const label = getOffre(offre)!.libelle;
   if (await pageNouvelle("avis-facette", locale)) {
-    const { metaFacette2027 } = await import("../../_v2027/meta-2027");
+    const { metaFacette2027, titreAvecMarque } = await import("../../_v2027/meta-2027");
+    const { etatFacette } = await import("../../_v2027/facette-ouverte");
+    const etat = await etatFacette({ offre });
     return avecApercu(
       "avis-facette",
       await metaFacette2027({
         path: `/avis/service/${service}`,
-        title: `Avis clients — ${label} · Axion-IA.com`,
+        title: titreAvecMarque(`Avis clients ${label}`, `Avis ${label}`),
         description: `Retours d'expérience de clients Axion-IA.com sur nos prestations « ${label} ».`,
+        ouverte: etat.ouverte,
       }),
     );
   }
