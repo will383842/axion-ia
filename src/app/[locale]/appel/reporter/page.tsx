@@ -61,7 +61,7 @@ import {
 } from "@/server/calendly/liens-rendez-vous";
 import { canalDuRendezVous } from "@/server/calendly/canal";
 import { ReportSurPlace } from "@/components/booking/ReportSurPlace";
-import { urlDeReprogrammation } from "@/server/calendly/choix-rendez-vous";
+import { rendezVousEstPublic, urlDeReprogrammation } from "@/server/calendly/choix-rendez-vous";
 import { creneauExploitable } from "@/server/calendly/formulaire-reservation";
 import { reporterDepuisLeLien } from "./actions";
 
@@ -298,6 +298,9 @@ export default async function ReporterPage({ params, searchParams }: Props) {
     schedulingUrl: await urlDeReprogrammation(rdv),
   });
 
+  // LIBELLE-DIAG : seuls les rendez-vous publics taisent la durée.
+  const duree = dispo.ok && !rendezVousEstPublic(rdv) ? dispo.dureeMinutes : undefined;
+
   if (v27) {
     const { EcranReporterChoisir, RepliCalendrierIndisponible } =
       await import("../_v2027/EcransReporter");
@@ -312,9 +315,9 @@ export default async function ReporterPage({ params, searchParams }: Props) {
         {dispo.ok ? (
           <CalendlySlotPicker
             days={dispo.days}
+            dureeMinutes={duree}
             isFr={locale === "fr"}
             height={620}
-            dureeMinutes={dispo.dureeMinutes}
             lienDuCreneau={(iso) =>
               `/${locale}/appel/reporter?t=${encodeURIComponent(jeton)}&debut=${encodeURIComponent(iso)}`
             }
@@ -350,9 +353,9 @@ export default async function ReporterPage({ params, searchParams }: Props) {
         {dispo.ok ? (
           <CalendlySlotPicker
             days={dispo.days}
+            dureeMinutes={duree}
             isFr={locale === "fr"}
             height={620}
-            dureeMinutes={dispo.dureeMinutes}
             // 🔑 La destination est décidée ICI, par l'appelant. Le sélecteur
             // n'a pas à connaître le report.
             lienDuCreneau={(iso) =>

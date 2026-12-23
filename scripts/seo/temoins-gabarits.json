@@ -21,6 +21,12 @@
     { "gabarit": "implantations", "chemin": "/fr/implantations" },
     { "gabarit": "galerie", "chemin": "/fr/galerie" },
     { "gabarit": "blog", "chemin": "/fr/blog" },
+    {
+      "gabarit": "cas-usage",
+      "depuis": "/fr/ce-que-l-ia-fait",
+      "motif": "^/fr/ce-que-l-ia-fait/[^/]+$",
+      "rang": "premier"
+    },
     { "gabarit": "formations", "chemin": "/fr/formations" },
     { "gabarit": "formation-fiche", "chemin": "/fr/formations/ia-pour-bien-commencer" },
     { "gabarit": "formations-metiers", "chemin": "/fr/formations/metiers" },

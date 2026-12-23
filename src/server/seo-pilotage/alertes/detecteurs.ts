@@ -611,29 +611,6 @@ export function alertesTitresDescriptions(
   return sortie;
 }
 
-/** R14 : instantané `seo:cloudflare-derive` déjà lu. Des NOMS de réglages seulement, jamais de valeur. */
-export interface DeriveCloudflareLue {
-  readonly leJour?: string;
-  readonly etat?: string;
-  readonly ecarts?: readonly string[];
-}
-
-export function alertesCloudflareDerive(s: DeriveCloudflareLue | null, maintenant: Date): Alerte[] {
-  if (s?.etat !== "ecart" || !s.ecarts?.length) return [];
-  const t = Date.parse(`${s.leJour ?? ""}T00:00:00Z`);
-  if (!Number.isFinite(t) || maintenant.getTime() - t > 8 * 86_400_000) return [];
-  const noms = s.ecarts.map((n) => n.replace(/[^a-z0-9_]/g, "_").slice(0, 40)).sort();
-  return [
-    {
-      cle: `cloudflare-derive:${noms.join("+")}`,
-      titre: "Un réglage Cloudflare a changé",
-      quoi: `Réglage(s) différent(s) de la référence : ${noms.join(", ")}.`,
-      action:
-        "Ouvrir Cloudflare et comparer à la référence du dépôt privé. Si le changement est voulu, mettre la référence à jour (dépôt privé puis variable CLOUDFLARE_DERIVE_REFERENCE du worker).",
-    },
-  ];
-}
-
 /** Un instantané de l'hôte plus vieux que cela ne dit plus rien : on se tait. */
 export const FRAICHEUR_HOTE_JOURS = 2;
 /** Poignée de main TLS au-delà : lente. */
@@ -843,6 +820,53 @@ export function alertesSentinelle(constats: ReadonlyArray<ConstatSentinelleLu> |
   return sortie;
 }
 
+/** Espace privé lisible (R1), déjà lu dans le relevé des sondes. */
+export interface ConstatPriveLu {
+  /** Nom de la famille, ou « plans » pour une adresse privée présente dans un plan du site. */
+  readonly famille: string;
+  readonly detail: string;
+}
+
+/** Seuls les constats GRAVES d'un relevé frais (même règle de fraîcheur que la sentinelle). */
+export function constatsPrivesFrais(valeur: unknown, maintenant: Date): ConstatPriveLu[] | null {
+  const v = valeur as {
+    releveLe?: unknown;
+    prives?: {
+      familles?: unknown;
+      plans?: { prefixesPrivesDansLesPlans?: unknown };
+    };
+  } | null;
+  if (!v || typeof v !== "object" || typeof v.releveLe !== "string") return null;
+  const t = Date.parse(v.releveLe);
+  if (!Number.isFinite(t)) return null;
+  const age = maintenant.getTime() - t;
+  if (age < 0 || age > FRAICHEUR_SENTINELLE_JOURS * 86_400_000) return null;
+  const familles = Array.isArray(v.prives?.familles) ? v.prives.familles : [];
+  const out: ConstatPriveLu[] = [];
+  for (const f of familles) {
+    if (f?.statut !== "grave" || typeof f.famille !== "string") continue;
+    const motifs = Array.isArray(f.motifs) ? f.motifs.join(", ") : "";
+    out.push({ famille: f.famille, detail: motifs });
+  }
+  const dansPlans = v.prives?.plans?.prefixesPrivesDansLesPlans;
+  if (typeof dansPlans === "number" && dansPlans > 0) {
+    out.push({ famille: "plans", detail: `${dansPlans} adresse(s) privée(s) au plan du site` });
+  }
+  return out;
+}
+
+/** R1 : une page privée lisible par Google est une alerte GRAVE. Aucune correction automatique. */
+export function alertesPrives(constats: ReadonlyArray<ConstatPriveLu> | null): Alerte[] {
+  return (constats ?? []).map((c) => ({
+    cle: `prive:${c.famille}:${c.detail}`,
+    titre: `GRAVE : page privée lisible par Google (${c.famille})`,
+    quoi: `Espace privé « ${c.famille} » lisible par Google ou partagé en cache (${c.detail}).`,
+    action:
+      "Vérifier tout de suite la protection de cet espace (connexion, noindex, cache privé) ; rien n'a été corrigé automatiquement.",
+    grave: true,
+  }));
+}
+
 /** Le relevé des sondes est hebdomadaire : au-delà, on se tait. */
 export const FRAICHEUR_RENDU_JOURS = 10;
 
@@ -871,6 +895,29 @@ export function alertesRendu(
         .join(", ")}.`,
       action:
         "Ouvrir la page sans JavaScript (mobile et ordinateur) et vérifier robots.txt pour les ressources.",
+    },
+  ];
+}
+
+/** R14 : instantané `seo:cloudflare-derive` déjà lu. Des NOMS de réglages seulement, jamais de valeur. */
+export interface DeriveCloudflareLue {
+  readonly leJour?: string;
+  readonly etat?: string;
+  readonly ecarts?: readonly string[];
+}
+
+export function alertesCloudflareDerive(s: DeriveCloudflareLue | null, maintenant: Date): Alerte[] {
+  if (s?.etat !== "ecart" || !s.ecarts?.length) return [];
+  const t = Date.parse(`${s.leJour ?? ""}T00:00:00Z`);
+  if (!Number.isFinite(t) || maintenant.getTime() - t > 8 * 86_400_000) return [];
+  const noms = s.ecarts.map((n) => n.replace(/[^a-z0-9_]/g, "_").slice(0, 40)).sort();
+  return [
+    {
+      cle: `cloudflare-derive:${noms.join("+")}`,
+      titre: "Un réglage Cloudflare a changé",
+      quoi: `Réglage(s) différent(s) de la référence : ${noms.join(", ")}.`,
+      action:
+        "Ouvrir Cloudflare et comparer à la référence du dépôt privé. Si le changement est voulu, mettre la référence à jour (dépôt privé puis variable CLOUDFLARE_DERIVE_REFERENCE du worker).",
     },
   ];
 }

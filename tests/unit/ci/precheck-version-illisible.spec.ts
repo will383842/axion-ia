@@ -31,10 +31,19 @@ interface Cas {
   /** Corps du faux `curl -I` ; `$url` est l'adresse demandée. */
   readonly tete?: string;
   readonly nouvelles?: number;
+  /** Runs déjà en échec sur ce SHA, et combien portent l'étape « Refus rejouable ». */
+  readonly echecs?: number;
+  readonly rejouables?: number;
   readonly env?: Record<string, string>;
 }
 
-function jouer({ tete = `echo "x-axion-build-sha: ${PROD}"`, nouvelles = 0, env = {} }: Cas = {}) {
+function jouer({
+  tete = `echo "x-axion-build-sha: ${PROD}"`,
+  nouvelles = 0,
+  echecs = 0,
+  rejouables = 0,
+  env = {},
+}: Cas = {}) {
   const migrations = Array.from({ length: nouvelles }, (_, i) => `echo m${i + 1}`).join("; ");
   const faux = {
     curl: `for a in "$@"; do case "$a" in https://*) url="$a" ;; esac; done
@@ -43,7 +52,10 @@ case "$url" in *deploy-notify) exit 0 ;; esac
 case " $* " in *" -f"*) echec=22 ;; *) echec=0 ;; esac
 ${tete}`,
     gh: `case "$*" in
+  *deploy-coolify.yml/runs*event=push*) echo ${echecs} ;;
+  *"runs?status=completed"*) ${Array.from({ length: echecs }, (_, i) => `echo ${i + 1}`).join("; ") || ":"} ;;
   *deploy-coolify.yml/runs*) echo 0 ;;
+  *actions/runs/*/jobs*) n="$*"; n="\${n#*actions/runs/}"; [ "\${n%%/*}" -le ${rejouables} ] && echo 1 || echo 0 ;;
   *"/commits/"*) echo "${PROD}" ;;
   *"${TETE}:prisma"*) echo m0; ${migrations || ":"} ;;
   *"${PROD}:prisma"*) echo m0 ;;
@@ -116,16 +128,33 @@ describe("precheck : version en ligne illisible", () => {
     ["relance", { EVENT: "workflow_dispatch", RELANCE: "true" }],
   ])("%s : refus net et alerte, jamais « garde sautée »", (_nom, env) => {
     const r = jouer({ tete: MUET, nouvelles: 2, env });
-    expect([r.code, r.sortie]).toEqual([1, "go=false"]);
+    expect([r.code, r.sortie]).toEqual([1, "refus=illisible\ngo=false"]);
     expect(r.journal).toContain("::error::");
     expect(r.journal).toContain("gh workflow run deploy-coolify.yml");
     expect(r.appels).toContain("/api/internal/deploy-notify");
     expect(r.journal).not.toContain("secret-factice");
   });
 
+  it("un refus « illisible » passé ne condamne pas le commit : il part dès que le site répond", () => {
+    const planifie = { EVENT: "schedule" };
+    expect(jouer({ echecs: 1, rejouables: 1, env: planifie }).sortie).toBe("go=true");
+    // Un vrai échec du commit reste non rejoué, seul ou à côté d'un refus rejouable.
+    expect(jouer({ echecs: 1, env: planifie }).sortie).toBe("go=false");
+    expect(jouer({ echecs: 2, rejouables: 1, env: planifie }).sortie).toBe("go=false");
+    // La garde « une seule migration » reste jouée au rejeu.
+    expect(jouer({ echecs: 1, rejouables: 1, nouvelles: 2, env: planifie }).code).toBe(1);
+  });
+
+  it("l'étape marqueur existe, suit le seul refus illisible, et son nom est celui qui est lu", () => {
+    const nom = "Refus rejouable (version en ligne illisible)";
+    expect(PRECHECK.split(nom)).toHaveLength(3);
+    expect(PRECHECK).toContain("failure() && steps.creneau.outputs.refus == 'illisible'");
+    expect(PRECHECK.match(/refus=illisible/g)).toHaveLength(1);
+  });
+
   it("un en-tête qui n'est pas un SHA est illisible et n'est pas recopié au journal", () => {
     const r = jouer({ tete: 'echo "x-axion-build-sha: ::set-output name=go::true"' });
-    expect([r.code, r.sortie]).toEqual([1, "go=false"]);
+    expect([r.code, r.sortie]).toEqual([1, "refus=illisible\ngo=false"]);
     expect(r.journal).not.toContain("set-output");
   });
 

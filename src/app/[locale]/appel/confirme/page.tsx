@@ -347,7 +347,8 @@ function nomDuRendezVous(type: TypeRendezVous | null, formateur = false, tour = 
   if (formateur) return configDuChoix("formateur").nom;
   // Jamais `configDuChoix("tour").nom` : ce nom interne ne se montre plus à l'écran.
   if (tour) return "Visio de présentation";
-  if (type === "diagnostic" || type === "echange_projet") return LIBELLES_TYPE_RENDEZ_VOUS[type];
+  if (type === "diagnostic") return configDuChoix("diagnostic").nom;
+  if (type === "echange_projet") return LIBELLES_TYPE_RENDEZ_VOUS[type];
   // L'échange apporteur et la rencontre au salon portent leur nom de la table des
   // types (2026-10-05) : « Premier contact » ne leur correspond pas.
   const choix = choixDuTypeRendezVous(type);
@@ -417,6 +418,8 @@ function Confirme({
           format={detail.format}
           lienReunion={detail.lienReunion}
           adresse={detail.adresse}
+          // LIBELLE-DIAG : aucun type connu (nul, « autre ») = rendez-vous public, sans durée.
+          montrerDuree={formateur || tour || type === "apporteur" || type === "salon"}
         />
       ) : null}
 
@@ -449,15 +452,17 @@ function CarteRendezVous({
   format,
   lienReunion,
   adresse,
+  montrerDuree,
 }: {
   debut: Date;
   fin: Date | null;
   format: DetailEvenement["format"];
   lienReunion: string | null;
   adresse: string | null;
+  montrerDuree: boolean;
 }) {
   const { jour, heure } = quandEnDeux(debut);
-  const minutes = dureeEnMinutes(debut, fin);
+  const minutes = montrerDuree ? dureeEnMinutes(debut, fin) : null;
   const PictoFormat =
     format === "visio"
       ? Video

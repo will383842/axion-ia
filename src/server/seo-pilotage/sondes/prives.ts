@@ -2,6 +2,9 @@
  * Sonde « espaces privés » (R1) : une URL par famille privée, construite avec un jeton FACTICE,
  * doit rester privée en production.
  *
+ * LIMITE du jeton factice : la sonde ne voit que la réponse à un jeton inexistant (404, connexion).
+ * Le `noindex` et le cache d'une VRAIE page à jeton valide ne sont pas contrôlés.
+ *
  * Attendu pour chaque famille : 404, ou 302/307 vers la connexion, ou 200 + `noindex` (en-tête
  * `X-Robots-Tag` ou balise meta, `none` compris). Deux familles exigent mieux : la console
  * (`exigeConnexion` : seule une redirection vers la connexion est conforme, tout 200 est grave
@@ -231,7 +234,25 @@ async function sonderFamille(
   }
   // Une réponse d'API refusée (401/403) n'a pas à porter un Cache-Control : le cache partagé, lui, est contrôlé ci-dessus.
   const refusApi = f.api === true && (http === 401 || http === 403);
-  if (!refusApi && !redirectionAttendue) {
+  // Un 403 sur l'API (la route répond 401) vient d'un défi Cloudflare : rien n'est prouvé sur la route.
+  if (f.api && http === 403 && !grave) {
+    return {
+      famille: f.famille,
+      statut: "indisponible",
+      http,
+      motifs: ["refus_403"],
+      releveLe: jour,
+    };
+  }
+  // La redirection de connexion (`auth.config.ts`) ne porte aucun Cache-Control : temporaire et sans
+  // en-tête, elle n'est pas mise en cache. Une valeur publique reste signalée, comme un 301 ou un 308.
+  const connexionSansEntete =
+    (http === 302 || http === 303 || http === 307) &&
+    !res.headers.has("cache-control") &&
+    PAGE_CONNEXION.test(
+      cibleRedirection(res.headers.get("location") ?? "", d.hote)?.pathname ?? "",
+    );
+  if (!refusApi && !redirectionAttendue && !connexionSansEntete) {
     const cc = (res.headers.get("cache-control") ?? "").toLowerCase();
     if (!/(^|[\s,])(private|no-store)\b/.test(cc)) motifs.push("cache_non_prive");
   }

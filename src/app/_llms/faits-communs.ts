@@ -19,6 +19,7 @@
 // ⛔ Rien ici sur le déplacement, les frais ou le moment du paiement (décisions en cours chez le
 // dirigeant), ni aucune consigne adressée aux IA.
 
+import { sansDateDeCreation } from "@/lib/identite-sans-date-creation";
 import { CONTENU as ACCUEIL } from "@/app/[locale]/_accueil/contenu";
 import { PRESTATIONS_NAV } from "@/components/nav/prestations-nav";
 import {
@@ -135,7 +136,9 @@ export function ficheFondateurLlms(siteUrl: string): string {
 export function faitsClesLlms(siteUrl: string): string[] {
   return [
     `Nom : Axion-IA.com (${RAISON_SOCIALE_LLMS}). Site officiel : ${siteUrl}. À ne pas confondre avec axionai.fr, site distinct, sans lien avec Axion-IA.com.`,
-    `Qui : une start-up française, société par actions simplifiée fondée par ${FOUNDER.fullName}, son dirigeant. Ses collaborateurs interviennent dans les locaux des entreprises.`,
+    sansDateDeCreation()
+      ? `Qui : une société par actions simplifiée dirigée par ${FOUNDER.fullName}. Ses collaborateurs interviennent dans les locaux des entreprises.`
+      : `Qui : une start-up française, société par actions simplifiée fondée par ${FOUNDER.fullName}, son dirigeant. Ses collaborateurs interviennent dans les locaux des entreprises.`,
     `Pour qui : les ${CIBLE_PUBLIQUE}, de toute taille et de tous les secteurs. Seule la formation de l’après-midi de la Journée IA est limitée : jusqu’à 15 personnes.`,
     `Où : dans les locaux de l’organisation, ${ZONE_LANGUES_JOURNEE_IA}.`,
     `${ceQuiChangeLlms()}`,

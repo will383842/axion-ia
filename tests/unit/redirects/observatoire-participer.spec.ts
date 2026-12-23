@@ -15,13 +15,15 @@ const lire = (p: string) => readFileSync(path.join(RACINE, p), "utf8");
 const CIBLE = "/fr/diagnostic#observatoire";
 
 describe("/observatoire-ia/participer → Score (301)", () => {
-  const config = lire("next.config.ts");
+  const config = lire("src/lib/redirections/regles-next.ts");
 
   it.each(["/:locale(fr|en)/observatoire-ia/participer", "/observatoire-ia/participer"])(
     "la source %s est redirigée en 301 vers la cible FR",
     (source) => {
       const i = config.indexOf(`source: "${source}"`);
-      expect(i, `source ${source} absente de next.config.ts`).toBeGreaterThan(-1);
+      expect(i, `source ${source} absente de src/lib/redirections/regles-next.ts`).toBeGreaterThan(
+        -1,
+      );
       const bloc = config.slice(i, i + 200);
       expect(bloc).toContain(`destination: "${CIBLE}"`);
       expect(bloc).toContain("statusCode: 301");

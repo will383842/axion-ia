@@ -36,7 +36,7 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   "meta-statiques": 24 * H,
   exploration: 24 * H,
   "exploration-dossiers": 7 * 24 * H,
-  sondes: 7 * 24 * H,
+  sondes: 24 * H,
   // Maillage par lots (R9) : toutes les 4 h.
   liens: 5 * H,
   "ingestion-gsc-types": 24 * H,
@@ -50,6 +50,7 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   "inventaire-urls": 24 * H,
   "inspection-hors-liste": 24 * H,
   "jsonld-validateur": 24 * H,
+  "bing-releve-jour": 24 * H,
   "etalonnage-marque": 7 * 24 * H,
   "motifs-jour": 24 * H,
   "propositions-motifs": 7 * 24 * H,
@@ -58,6 +59,11 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   "analytique-horaire": 1 * H,
   "enrichis-serie": 24 * H,
   "plans-du-site": 24 * H,
+  "sources-trafic": 7 * 24 * H,
+  "offres-google": 24 * H,
+  "veille-google": 24 * H,
+  // Mensuelle (le 1er) : 31 jours au plus entre deux passages.
+  "veille-docs-google": 31 * 24 * H,
 };
 
 /** P-mesure-2 : avec l'archive jour × type, le relevé des apparences est attendu chaque jour. */
@@ -73,6 +79,12 @@ export const CLE_PASSAGES = "seo:passages";
 /** Champ réservé du hash : premier relevé du battement (la tâche n'est jugée qu'après deux cadences d'observation). */
 export const CHAMP_DEPUIS = "_depuis";
 
+/**
+ * Champ réservé `_depuis:<tâche>` : première fois que le battement a vu une tâche encore jamais passée.
+ * Une tâche ajoutée par une mise en ligne n'est ainsi pas jugée sur un suivi plus ancien qu'elle.
+ */
+export const champPremiereVue = (tache: string): string => `${CHAMP_DEPUIS}:${tache}`;
+
 export interface TacheEnRetard {
   readonly tache: string;
   /** ISO du dernier passage ; null = aucun passage depuis le début de l'observation. */
@@ -84,12 +96,14 @@ export interface TacheEnRetard {
 /**
  * Tâches « allumées sans passage depuis 2 cadences ».
  * `passages` : champ → ISO du dernier passage. `depuis` : début de l'observation (ISO).
+ * `premieresVues` : tâche → ISO, pour les tâches jamais passées.
  */
 export function tachesEnRetard(
   maintenant: Date,
   passages: Readonly<Record<string, string>>,
   depuis: string | null,
   cadences: Readonly<Record<string, number>> = CADENCES_MS,
+  premieresVues: Readonly<Record<string, string>> = {},
 ): TacheEnRetard[] {
   const t0 = depuis ? Date.parse(depuis) : Number.NaN;
   if (Number.isNaN(t0)) return [];
@@ -97,8 +111,11 @@ export function tachesEnRetard(
   for (const [tache, cadence] of Object.entries(cadences)) {
     const brut = passages[tache];
     const dernier = brut ? Date.parse(brut) : Number.NaN;
-    // Référence : le dernier passage, sinon le début de l'observation.
-    const reference = Number.isNaN(dernier) ? t0 : Math.max(dernier, t0);
+    // Référence : le dernier passage, sinon le début de l'observation (ou la première vue de la tâche).
+    const vue = Date.parse(premieresVues[tache] ?? "");
+    const reference = Number.isNaN(dernier)
+      ? Math.max(t0, Number.isNaN(vue) ? t0 : vue)
+      : Math.max(dernier, t0);
     const age = maintenant.getTime() - reference;
     if (age > 2 * cadence) {
       out.push({

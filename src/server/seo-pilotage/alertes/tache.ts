@@ -28,6 +28,8 @@ import { CLE_CONFIG_DERIVE } from "../cloudflare-derive/tache";
 import { alertesHoraire, CLE_HORAIRE, lireDocHoraire } from "../cloudflare/horaire";
 import { CLE_CONFIG_ENTITE, ecartsDepuisReleve } from "../entite/sonde";
 import { construireCourrielAlertes } from "./courriel";
+import { lireAlertesBing } from "../bing/alertes";
+import { lireAlertesSourcesTrafic } from "../sources-trafic/tache";
 import { lireClicsGoogleParTypePageEtJour } from "../lecture-unique/clics-google";
 import { lireMotifsParJour } from "../lecture-unique/etalonnage-indexation";
 import { lireDeploiementsEntre } from "@/server/deploiement/journal";
@@ -60,9 +62,10 @@ import {
   alertesCloudflareDerive,
   type DeriveCloudflareLue,
   type RefusRobotsIaLu,
+  alertesPrives,
   alertesSentinelle,
+  constatsPrivesFrais,
   constatsSentinelleFrais,
-  type ConstatSentinelleLu,
   alertesSitemaps,
   type SitemapLu,
   type SondeurRobotsLu,
@@ -622,18 +625,19 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
         alertesChuteTypes(await lireEntreeTypes(d.prisma, maintenant), maintenant),
       )
     : null;
-
-  const constatsSentinelle = await sans<ConstatSentinelleLu[] | null>(async () => {
-    const ligne = await d.prisma.contentGenConfig.findUnique({
-      where: { key: CLE_CONFIG_SONDES },
-      select: { value: true },
-    });
-    return constatsSentinelleFrais(ligne?.value ?? null, maintenant);
-  });
   // P-mesure-2 : éteint sans GSC_APPARENCES_ALERTE_ENABLED ; table absente = `null` = silence.
   const apparences = alerteApparencesActive(env)
     ? await lireApparencesBrutes(d.prisma, maintenant)
     : null;
+  const releveSondes = await sans(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({
+      where: { key: CLE_CONFIG_SONDES },
+      select: { value: true },
+    });
+    return ligne?.value ?? null;
+  });
+  const constatsSentinelle = constatsSentinelleFrais(releveSondes, maintenant);
+  const constatsPrives = constatsPrivesFrais(releveSondes, maintenant);
 
   return [
     ...(types ?? []),
@@ -656,9 +660,14 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesMotifsJour(motifs, maintenant),
     ...alertesTitresDescriptions(titres, maintenant),
     ...alertesDepense(depense),
+    ...alertesPrives(constatsPrives),
     ...alertesSentinelle(constatsSentinelle),
     ...valeurs,
     ...(ecartsEntite ?? []),
+    // P-bing-5 : clé, quota, réglages ; aucune lecture sans `BING_RELEVE_ELARGI_ENABLED`.
+    ...(await lireAlertesBing(d.prisma, maintenant, env)),
+    // R18 : autres moteurs et IA ; aucune lecture sans `SOURCES_TRAFIC_ENABLED`.
+    ...(await lireAlertesSourcesTrafic(d.prisma, maintenant, env)),
   ];
 }
 

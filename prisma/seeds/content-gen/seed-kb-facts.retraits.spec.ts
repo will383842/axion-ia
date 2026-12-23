@@ -10,6 +10,7 @@ import {
   planifierFiche,
   retraitsConfirmes,
   reconcileDeletedFacts,
+  seedKbFacts,
 } from "./seed-kb-facts";
 
 function fauxPrisma(slugsPublics: string[]) {
@@ -132,5 +133,29 @@ describe("garde « URL qui vont disparaître » (P-technique-3)", () => {
     const where = (updateMany.mock.calls[0] as unknown as [{ where: Record<string, unknown> }])[0]
       .where;
     expect(where.NOT).toBeUndefined();
+  });
+});
+
+describe("seedKbFacts : le regroupement d'un thème ne prive pas de la réconciliation", () => {
+  it("regroupement en échec : les faits supprimés des fichiers ont déjà été réconciliés", async () => {
+    vi.stubEnv("KB_FACT_FUSION_THEMES", "ai-act");
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const updateMany = vi.fn(async () => ({ count: 0 }));
+    const retiree = { status: "archived", deletedAt: null, briefMarkdown: null, translations: [] };
+    const prisma = {
+      knowledgeEntry: {
+        findUnique: vi.fn(async () => retiree),
+        upsert: vi.fn(async () => ({ id: "e" })),
+        updateMany,
+        findMany: vi.fn(async (a: { where: { slug: { startsWith: string } } }) => {
+          if (a.where.slug.startsWith === "kb-fact-ai-act-") throw new Error("base coupée");
+          return [];
+        }),
+      },
+    } as never;
+    await expect(seedKbFacts(prisma)).rejects.toThrow("base coupée");
+    expect(updateMany).toHaveBeenCalledTimes(1);
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
   });
 });
