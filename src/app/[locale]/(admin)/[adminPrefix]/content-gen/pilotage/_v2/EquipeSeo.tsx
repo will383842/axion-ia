@@ -160,8 +160,8 @@ export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?
         )}
         <form action={deposerLectureMensuelleSeo} className="space-y-3">
           <label className="block text-sm">
-            Date de la lecture (AAAA-MM-JJ)
-            <input name="lueLe" required defaultValue={aujourdhui} className={CHAMP} />
+            Date de la lecture
+            <input name="lueLe" type="date" required defaultValue={aujourdhui} className={CHAMP} />
           </label>
           {clesActives().map((cle) => (
             <fieldset key={cle} className="space-y-1">

@@ -350,6 +350,11 @@ test.describe("Visibilité — droits par rôle @visibilite", () => {
           );
           // Rien de l'écran ne fuit derrière le refus.
           await expect(page.locator(".admin-filter-tabs"), role).toHaveCount(0);
+          // La sous-page « Données structurées » a le même public.
+          await page.goto(`${BASE}/donnees-structurees`, { waitUntil: "domcontentloaded" });
+          await expect(principal(page), role).toContainText(
+            "réservé aux administrateurs et aux éditeurs",
+          );
         }
       } finally {
         await contexte.close();
@@ -610,22 +615,39 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
     await parcourirLesOnglets(page, allume, false);
   });
 
+  test("dépôt « IA générative » : un fichier aux mauvaises colonnes est refusé clairement", async () => {
+    await ouvrir(page, "ia-bing");
+    const depot = principal(page).locator("input[name='fichier']").first();
+    await depot.setInputFiles({
+      name: "autre.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("colonne,inconnue\n1,2\n"),
+    });
+    await depot.locator("xpath=ancestor::form").locator("button[type=submit]").click();
+    // D'autres blocs de l'onglet ont aussi le rôle « status » : on cible le message de retour.
+    const retour = principal(page)
+      .getByRole("status")
+      .filter({ hasText: "Colonnes non reconnues" });
+    await expect(retour).toContainText("rien n'a été écrit");
+  });
+
+  test("téléphone (390 px) : accessibilité de base des onglets à tableaux", async () => {
+    poserChiffresGoogle();
+    await page.setViewportSize({ width: 390, height: 844 });
+    try {
+      for (const onglet of ["sante", "google", "depenses"]) {
+        await ouvrir(page, onglet);
+        await axeSansViolationGrave(page, `${BASE}?onglet=${onglet} (390 px)`);
+      }
+    } finally {
+      await page.setViewportSize({ width: 1280, height: 720 });
+    }
+  });
+
   // Accessibilité des onglets REMPLIS de chiffres : axe sur chacun, un test par onglet pour qu'un défaut
   // connu n'en cache pas un autre.
   for (const o of ONGLETS) {
     test(`accessibilité de base — onglet « ${o.libelle} » avec données`, async () => {
-      if (o.cle === "google") {
-        // 🐞 BUG PRODUIT CONNU, NON MASQUÉ : le conteneur défilant de `AdminTable` n'est pas atteignable au
-        // clavier (axe : `scrollable-region-focusable`, impact « serious »), dès qu'un tableau déborde en
-        // largeur — ici les 7 colonnes de « Résultats par type de page ». Le défaut est dans le composant
-        // partagé `src/components/admin/ui/AdminTable.tsx:98` (`overflow-x-auto` sans `tabIndex={0}`), pas
-        // dans cet écran. `test.fail` : le test passe tant que le défaut existe et ROUGIT dès qu'il est
-        // corrigé — il faut alors retirer cette ligne.
-        test.fail(
-          true,
-          "BUG AdminTable.tsx:98 — région défilante non focalisable (scrollable-region-focusable)",
-        );
-      }
       poserChiffresGoogle();
       await ouvrir(page, o.cle);
       await axeSansViolationGrave(page, `${BASE}?onglet=${o.cle} (avec données)`);

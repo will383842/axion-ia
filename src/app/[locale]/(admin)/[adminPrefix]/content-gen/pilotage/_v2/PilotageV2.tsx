@@ -491,7 +491,7 @@ const RESULTATS: Readonly<Record<string, string>> = {
   import_indisponible: "Export non importé : le stockage est indisponible, réessayer plus tard.",
   import_eteint: "Le dépôt d'exports est éteint : rien n'a été écrit.",
   lecture_refusee:
-    "Lecture refusée, rien n'a été écrit : une note est obligatoire pour « À signaler » et les 10 réponses Copilot sont exigées.",
+    "Lecture refusée, rien n'a été écrit : vérifier la date ; une note est obligatoire pour « À signaler » et les 10 réponses Copilot sont exigées.",
   ia_deposee: "Fichier déposé : les chiffres sont à jour.",
   ia_deja_deposee: "Ce fichier est identique au dernier dépôt : rien n'a changé.",
   ia_interdit: "Le dépôt est réservé aux administrateurs : rien n'a été écrit.",
