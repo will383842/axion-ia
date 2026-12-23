@@ -89,9 +89,9 @@ export function PartoutEnFrance({
                   ]
                 : [],
             )}
+            // Jamais un nombre de régions : il ferait croire à une zone limitée.
             compteurs={[
               { libelle: liste.length > 1 ? "villes" : "ville", valeur: liste.length },
-              { libelle: regions.length > 1 ? "régions" : "région", valeur: regions.length },
             ].filter((c) => c.valeur > 0)}
           />
         </div>

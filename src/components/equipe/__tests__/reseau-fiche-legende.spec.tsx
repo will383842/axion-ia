@@ -49,7 +49,7 @@ const carte: DonneesCarte = {
 const LEGENDE = 'ul[aria-label="Légende de la carte"] li';
 
 describe("ReseauFiche : légende de la carte (vraies données)", () => {
-  it("légende des rôles présents, « Vous êtes ici », trois chiffres réels", () => {
+  it("légende des rôles présents, « Vous êtes ici », deux chiffres réels", () => {
     const { container } = render(
       <ReseauFiche ville="Lyon" carte={carte} ici={{ x: 500, y: 400 }} />,
     );
@@ -57,7 +57,7 @@ describe("ReseauFiche : légende de la carte (vraies données)", () => {
     expect(legende).toEqual(["Collaborateurs et collaboratrices", "Partenaires", "Vous êtes ici"]);
     expect(container.querySelector("h2")?.textContent).toBe("Axion-IA.com partout en France");
     const chiffres = Array.from(container.querySelectorAll("dl div")).map((d) => d.textContent);
-    expect(chiffres).toEqual(["personnes2", "rôles2", "région1"]);
+    expect(chiffres).toEqual(["personnes2", "rôles2"]);
     expect(container.textContent).not.toMatch(/r[ée]seau/i);
   });
   it("sans ville choisie : pas de « Vous êtes ici »", () => {

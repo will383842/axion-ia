@@ -128,6 +128,17 @@ function regions(idCarte: string): PropsCarteGenerique {
   };
 }
 
+/** Titre accessible de la carte de présence : n'annonce que ce qui existe, et finit toujours par « toute la France ». */
+function titrePresence(personnes: number, libres: number): string {
+  const morceaux = [
+    ...(personnes > 0
+      ? [personnes > 1 ? "des collaborateurs déjà présents" : "un collaborateur déjà présent"]
+      : []),
+    ...(libres > 0 ? [libres > 1 ? "des places libres" : "une place libre"] : []),
+  ];
+  return `Carte de France : ${morceaux.length > 0 ? morceaux.join(", ") : "Axion-IA.com intervient"} dans toute la France`;
+}
+
 /**
  * « Qui est dans votre région ? » (page des apporteurs) : chaque région est « déjà présent » ou « place libre »,
  * d'après `composerPresenceRegions`. Aucune donnée n'est ajoutée ici ; l'outre-mer est montré sans rien affirmer.
@@ -168,10 +179,7 @@ function presenceParRegion(
     { libelle: libres > 1 ? "places libres" : "place libre", valeur: libres },
   ];
   return {
-    titre:
-      presentes > 0
-        ? "Carte de France : des collaborateurs déjà présents, des places libres dans toute la France"
-        : "Carte de France : des places libres dans toute la France",
+    titre: titrePresence(gens.length, libres),
     ...coucheRegions(points, idCarte),
     compteurs,
     legende: [
@@ -262,7 +270,11 @@ function reference(): PropsCarteGenerique {
     { libelle: nbVilles > 1 ? "villes" : "ville", valeur: nbVilles },
   ];
   return {
-    titre: `Carte de France : Axion-IA.com intervient dans toute la France, dont ${nbVilles} villes présentées ici`,
+    titre: `Carte de France : Axion-IA.com intervient dans toute la France${
+      nbVilles > 0
+        ? `, dont ${nbVilles} ville${nbVilles > 1 ? "s présentées" : " présentée"} ici`
+        : ""
+    }`,
     reperes,
     compteurs: nbVilles > 0 ? compteurs : [],
     legende: [
