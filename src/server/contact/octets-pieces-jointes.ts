@@ -523,7 +523,7 @@ export class ScruteurPieceJointe {
   private entetes = 0;
   private readonly decodeur = new TextDecoder("utf-8");
   /** En-têtes déjà examinés que le recouvrement fera relire. */
-  private readonly dejaVus = new Set<number>();
+  private dejaVus = new Set<number>();
   /** Un en-tête annonce plus d'octets qu'il n'en est arrivé. */
   private enAttente = false;
 
@@ -592,7 +592,10 @@ export class ScruteurPieceJointe {
       this.examinerEntete(vue, i, fin, base);
     }
     this.queue = vue.slice(Math.min(reste, vue.length));
-    for (const p of this.dejaVus) if (p < base + reste) this.dejaVus.delete(p);
+    // Les positions que le recouvrement ne fera plus relire sont oubliées.
+    if (this.dejaVus.size > 0) {
+      this.dejaVus = new Set([...this.dejaVus].filter((p) => p >= base + reste));
+    }
   }
 
   private examinerEntete(vue: Uint8Array, i: number, fin: number, base: number): void {
