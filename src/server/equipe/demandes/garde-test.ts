@@ -1,7 +1,7 @@
 /**
  * Une demande de TEST (adresse de la maison, mot « test » ou « essai ») est repérée (`ficheDeTestProbable`) pour ne pas
  * gonfler les compteurs de la console. Elle ne dispense JAMAIS de l'alerte de l'offre de priorité : ce repérage repose sur ce que saisit le client, pas sur une marque posée par l'équipe. On ne supprime
- * rien et on ne la cache pas des listes. Lecture impossible : « pas un test » (une vraie demande n'est jamais tue).
+ * rien ; une liste peut la replier si son nombre reste affiché et qu'un geste la montre. Lecture impossible : « pas un test » (une vraie demande n'est jamais tue).
  */
 import { ficheDeTestProbable } from "@/lib/commercial-application/fiche-de-test-probable";
 import { decryptPii } from "@/lib/pii-crypto";

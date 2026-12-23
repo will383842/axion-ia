@@ -51,7 +51,7 @@ const HEROS: Record<string, HerosRubrique> = {
       accent: "productives",
       apres: " : les articles Formations IA",
     },
-    appui: "Former sur vos vrais dossiers, pas seulement des diapositives.",
+    appui: "Former sur vos propres dossiers, pas seulement des diapositives.",
     reperes: [
       { titre: "Plus d’activité, à effectif égal", texte: "Du temps rendu à chaque poste." },
       { titre: "Les dossiers de chacun", texte: "Ceux de tous les jours." },
@@ -109,7 +109,7 @@ const HEROS: Record<string, HerosRubrique> = {
     reperes: [
       { titre: "Objectif : plus de demandes", texte: "Un visiteur qui trouve sa réponse." },
       { titre: "Répondre, mettre à jour", texte: "Sans y passer vos soirées." },
-      { titre: "L’IA, relue par une personne", texte: "Le ton de l’entreprise est gardé." },
+      { titre: "L’IA, contrôlée avant publication", texte: "Le ton de l’entreprise est gardé." },
     ],
     offre: {
       question: "Mon site ne m’amène rien : que faire ?",

@@ -9,6 +9,9 @@
  * publiques du site, des nombres et des phrases fixes.
  */
 import { classerCouverture } from "../ecran/indexation";
+import type { EtatDomaine } from "../hote/domaine";
+import type { RenduResultat } from "../sondes/rendu";
+import type { InstantaneHote } from "../hote/tache";
 import type { Totaux } from "../rapport";
 import { PLANCHER_REQUETES_REFUS, SEUIL_PART_REFUS, type RefusRobot } from "../geo/robots-ia";
 
@@ -447,7 +450,7 @@ export const FRAICHEUR_SORTIES_PLAN_JOURS = 2;
 /** Procédure écrite dans l'alerte : le refus ne se lève jamais seul, c'est voulu. */
 const ACTION_REAMORCAGE =
   "Ouvrir /sitemap-index.xml et le dernier déploiement. Si le plan est bien tombé par erreur, corriger le site : la référence n'a pas bougé et le prochain plan sain reprend seul. " +
-  "Si la chute est voulue et constatée (retrait de pages décidé), réamorcer la référence : appeler reamorcerRegistreDisparues (src/server/seo-pilotage/inventaire/registre-disparues.ts), " +
+  "Si la chute est voulue et constatée (retrait de pages décidé), réamorcer la référence : appeler reamorcerRegistreDisparues (script scripts/seo/reamorcer-registre-disparues.ts, avec --confirmer), " +
   "qui remet dernierTotal à 0 dans la valeur seo_registre_urls_disparues de ContentGenConfig (la liste des sorties est gardée) ; le prochain passage de l'inventaire posera la nouvelle référence sans rien inscrire comme disparu.";
 
 export function alertesSortiesPlan(s: SortiesPlanLues | null, maintenant: Date): Alerte[] {
@@ -483,7 +486,8 @@ export function alertesSortiesPlan(s: SortiesPlanLues | null, maintenant: Date):
       cle: "plan-vide",
       titre: "Le plan du site est vide",
       quoi: "Le registre des URL sorties du plan a lu un plan sans aucune adresse : rien n'a été conclu ce jour-là.",
-      action: ACTION_REAMORCAGE,
+      action:
+        "Un plan vide est une panne du site : ouvrir /sitemap-index.xml, chaque sous-plan et le dernier déploiement, puis corriger. La référence n'a pas bougé : le prochain plan sain reprend seul.",
     });
   }
   if (frais(s.jour) && s.sortiesDuJour > SEUIL_SORTIES_PAR_JOUR) {
@@ -605,4 +609,245 @@ export function alertesTitresDescriptions(
     }
   }
   return sortie;
+}
+
+/** Un instantané de l'hôte plus vieux que cela ne dit plus rien : on se tait. */
+export const FRAICHEUR_HOTE_JOURS = 2;
+/** Poignée de main TLS au-delà : lente. */
+export const SEUIL_TLS_MS = 1_500;
+
+/** R6 : instantané `seo:hote`, déjà lu. « indisponible » ne produit jamais d'alerte. */
+export function alertesHote(i: InstantaneHote | null, maintenant: Date): Alerte[] {
+  if (!i) return [];
+  const age = (maintenant.getTime() - Date.parse(`${i.leJour}T00:00:00Z`)) / 86_400_000;
+  if (!Number.isFinite(age) || age > FRAICHEUR_HOTE_JOURS + 1) return [];
+  const sortie: Alerte[] = [];
+  const action = "Ouvrir le dernier déploiement et les réglages Cloudflare du domaine.";
+  const ajouter = (cle: string, titre: string, quoi: string, grave = false): void => {
+    sortie.push({ cle, titre, quoi, action, ...(grave ? { grave: true } : {}) });
+  };
+  if (i.robots.etat === "ecart") {
+    const motifs = i.robots.motifs.filter((m) => m !== "robot_bloque");
+    if (motifs.length > 0) {
+      ajouter(
+        "hote-robots",
+        "robots.txt servi différent de l'attendu",
+        `Le fichier servi présente : ${motifs.join(", ")}.`,
+        motifs.includes("statut"),
+      );
+    }
+    if (i.robots.robotsBloques.length > 0) {
+      ajouter(
+        "hote-robot-bloque",
+        "Un robot important est bloqué par robots.txt",
+        `Robot(s) bloqué(s) : ${i.robots.robotsBloques.join(", ")}.`,
+        true,
+      );
+    }
+  }
+  if (i.dns.etat === "ecart") {
+    ajouter("hote-dns", "Le domaine n'a plus d'adresse DNS", "Aucune adresse A ni AAAA.", true);
+  }
+  if (i.connexion.etat === "ecart") {
+    ajouter(
+      "hote-accueil",
+      "La page d'accueil ne répond pas 200",
+      `La page /fr répond ${i.connexion.statut}.`,
+    );
+  }
+  const r = i.redirections;
+  const redirections = [
+    ["http vers https", r.httpVersHttps],
+    ["www vers le domaine nu", r.wwwVersApex],
+    ["http://www vers https", r.httpWwwVersApex],
+  ] as const;
+  const fautives = redirections.filter(([, e]) => e?.etat === "ecart").map(([nom]) => nom);
+  if (fautives.length > 0) {
+    ajouter(
+      "hote-redirection",
+      "Redirection d'hôte en plus d'un saut",
+      `Redirection(s) à corriger : ${fautives.join(", ")} (attendu : un seul 301).`,
+    );
+  }
+  if (i.propriete.etat === "ecart") {
+    ajouter(
+      "hote-propriete",
+      "Le droit Search Console est perdu",
+      "La propriété n'est plus lisible avec un droit suffisant.",
+      true,
+    );
+  }
+  if (i.connexion.etat === "ok" && i.connexion.tlsMs > SEUIL_TLS_MS) {
+    ajouter(
+      "hote-tls-lent",
+      "Connexion TLS lente",
+      `Poignée de main TLS de ${i.connexion.tlsMs} ms (seuil ${SEUIL_TLS_MS} ms).`,
+    );
+  }
+  return sortie;
+}
+
+/** Seuils d'alerte avant l'expiration du nom de domaine, du plus proche au plus lointain. */
+export const SEUILS_EXPIRATION_JOURS = [7, 30, 60] as const;
+const REPETITION_DOMAINE_S = 7 * 24 * 3600;
+
+/** R7 : expiration (J-60, J-30, J-7), serveurs de noms et CAA. */
+export function alertesDomaine(d: EtatDomaine | null | undefined, maintenant: Date): Alerte[] {
+  if (!d) return [];
+  const sortie: Alerte[] = [];
+  const t = d.expire ? Date.parse(`${d.expire}T00:00:00Z`) : NaN;
+  if (Number.isFinite(t)) {
+    const jours = Math.floor((t - maintenant.getTime()) / 86_400_000);
+    const seuil = SEUILS_EXPIRATION_JOURS.find((s) => jours <= s);
+    if (seuil !== undefined) {
+      sortie.push({
+        cle: `domaine-expire-${seuil}`,
+        titre: "Le nom de domaine expire bientôt",
+        quoi: `Expiration le ${d.expire} (dans ${jours} jour(s)).`,
+        action:
+          "Vérifier chez le bureau d'enregistrement que le renouvellement automatique est actif.",
+        repetitionS: REPETITION_DOMAINE_S,
+        ...(seuil <= 30 ? { grave: true } : {}),
+      });
+    }
+  }
+  if (d.caa === "exclut") {
+    sortie.push({
+      cle: "domaine-caa",
+      titre: "L'enregistrement CAA exclut l'émetteur du certificat",
+      quoi: "Le prochain renouvellement du certificat serait refusé.",
+      action: "Corriger l'enregistrement CAA dans la zone DNS.",
+      grave: true,
+    });
+  }
+  if (d.caa === "absent") {
+    sortie.push({
+      cle: "domaine-caa-absent",
+      titre: "Aucun enregistrement CAA",
+      quoi: "N'importe quelle autorité peut émettre un certificat pour le domaine.",
+      action: "Ajouter un enregistrement CAA dans la zone DNS.",
+      niveau: "info",
+    });
+  }
+  if (d.ds === false) {
+    sortie.push({
+      cle: "domaine-ds-absent",
+      titre: "Aucun enregistrement DS (DNSSEC)",
+      quoi: "Le registre ne déclare pas de délégation signée pour le domaine.",
+      action: "Activer DNSSEC dans Cloudflare puis poser le DS chez le bureau d'enregistrement.",
+      niveau: "info",
+    });
+  }
+  if (d.ns === "autre") {
+    sortie.push({
+      cle: "domaine-ns",
+      titre: "Les serveurs de noms ont changé",
+      quoi: "Le domaine n'est plus servi par les serveurs de noms Cloudflare.",
+      action: "Vérifier le compte du bureau d'enregistrement : changement voulu ou détournement.",
+      grave: true,
+    });
+  }
+  return sortie;
+}
+
+/** Constat de la sentinelle anti-piratage (R11), déjà lu dans le relevé des sondes. */
+export interface ConstatSentinelleLu {
+  readonly chemin: string;
+  readonly code: string;
+  readonly detail: string;
+}
+
+const LIBELLES_SENTINELLE: Readonly<Record<string, string>> = {
+  lien_hors_liste: "lien sortant vers un domaine hors liste blanche",
+  script_hors_liste: "script chargé depuis un domaine hors liste blanche",
+  spam: "mot de spam dans la page",
+  cloaking: "page différente pour Googlebot et pour un navigateur",
+  retour_detourne: "bouton « Retour » détourné (historique empilé sans action de l'utilisateur)",
+};
+
+/** Un relevé de sondes plus vieux que cela ne dit plus rien de l'état actuel : on se tait. */
+export const FRAICHEUR_SENTINELLE_JOURS = 2;
+
+/**
+ * Lit les constats de la sentinelle dans la valeur `seo_sondes` (déjà chargée). `null` si le
+ * relevé est absent, non daté ou trop vieux : un relevé figé (sondes coupées, tâche en panne) ne
+ * doit pas relancer chaque jour la même alerte GRAVE.
+ */
+export function constatsSentinelleFrais(
+  valeur: unknown,
+  maintenant: Date,
+): ConstatSentinelleLu[] | null {
+  const v = valeur as { releveLe?: unknown; sentinelle?: { constats?: unknown } } | null;
+  if (!v || typeof v !== "object" || typeof v.releveLe !== "string") return null;
+  const t = Date.parse(v.releveLe);
+  if (!Number.isFinite(t)) return null;
+  const age = maintenant.getTime() - t;
+  if (age < 0 || age > FRAICHEUR_SENTINELLE_JOURS * 86_400_000) return null;
+  const c = v.sentinelle?.constats;
+  if (!Array.isArray(c)) return null;
+  return c.filter(
+    (x): x is ConstatSentinelleLu =>
+      !!x &&
+      typeof x.chemin === "string" &&
+      typeof x.code === "string" &&
+      typeof x.detail === "string",
+  );
+}
+
+/**
+ * Sentinelle anti-piratage (R11) : une alerte GRAVE par constat. Jamais de correction automatique :
+ * l'action demandée est une vérification humaine. `null` ou liste vide : on se tait.
+ */
+export function alertesSentinelle(constats: ReadonlyArray<ConstatSentinelleLu> | null): Alerte[] {
+  if (!constats || constats.length === 0) return [];
+  const vus = new Set<string>();
+  const sortie: Alerte[] = [];
+  for (const c of constats) {
+    const libelle = LIBELLES_SENTINELLE[c.code];
+    if (!libelle) continue;
+    const cle = `sentinelle:${c.code}:${c.chemin}:${c.detail}`;
+    if (vus.has(cle)) continue;
+    vus.add(cle);
+    sortie.push({
+      cle,
+      titre: `GRAVE : signe de piratage possible sur ${c.chemin}`,
+      quoi: `${c.chemin} : ${libelle} (${c.detail}).`,
+      action:
+        "Ouvrir la page, comparer au dernier déploiement et regarder les accès récents au serveur ; rien n'a été corrigé automatiquement.",
+      grave: true,
+    });
+  }
+  return sortie;
+}
+
+/** Le relevé des sondes est hebdomadaire : au-delà, on se tait. */
+export const FRAICHEUR_RENDU_JOURS = 10;
+
+/** R13 : `seo_sondes_dernier`, partie `rendu`, déjà lue. */
+export function alertesRendu(
+  s: { readonly releveLe: string; readonly rendu: RenduResultat } | null,
+  maintenant: Date,
+): Alerte[] {
+  if (!s || s.rendu.statut !== "signale") return [];
+  const t = Date.parse(s.releveLe);
+  if (!Number.isFinite(t)) return [];
+  if (maintenant.getTime() - t > FRAICHEUR_RENDU_JOURS * 86_400_000) return [];
+  // Une page illisible une fois n'alerte pas ici : « pages en panne » s'en charge.
+  const defauts = s.rendu.defauts
+    .map((d) => ({ chemin: d.chemin, motifs: d.motifs.filter((m) => m !== "illisible") }))
+    .filter((d) => d.motifs.length > 0);
+  if (defauts.length === 0) return [];
+  const motifs = [...new Set(defauts.flatMap((d) => d.motifs))].sort();
+  return [
+    {
+      cle: `rendu-robots:${motifs.join("+")}`,
+      titre: "Les robots ne voient pas la même chose que les visiteurs",
+      quoi: `${defauts.length} page(s) de l'échantillon en défaut sans JavaScript (${motifs.join(", ")}), par exemple ${defauts
+        .slice(0, 3)
+        .map((d) => d.chemin)
+        .join(", ")}.`,
+      action:
+        "Ouvrir la page sans JavaScript (mobile et ordinateur) et vérifier robots.txt pour les ressources.",
+    },
+  ];
 }
