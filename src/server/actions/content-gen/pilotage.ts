@@ -4,6 +4,10 @@
  */
 "use server";
 
+import {
+  lireApparencesJour,
+  type VueApparences,
+} from "@/server/seo-pilotage/lecture-unique/apparences";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "./_auth";
 import { exigerAdministrateur } from "@/server/equipe-garde";
@@ -209,6 +213,12 @@ export interface DonneesIaBing {
 export async function chargerCalendrierGoogle(): Promise<CalendrierGoogle> {
   await requireAdmin();
   return lireCalendrierGoogle(prisma, new Date());
+}
+
+/** Onglet « Google » : archive des résultats enrichis (P-mesure-2). `null` = illisible. */
+export async function chargerResultatsEnrichis(): Promise<VueApparences | null> {
+  await requireAdmin();
+  return lireApparencesJour(prisma, new Date());
 }
 
 /** Onglet « Google » : estimation requête → prospect (toujours « estimé », aucune donnée personnelle). */

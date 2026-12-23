@@ -4,6 +4,12 @@
 #   - le bac à sable de la CLI exige bubblewrap + socat et l'autorisation des espaces de noms (AppArmor) ;
 #   - GITHUB_TOKEN ne peut pas créer de PR : Claude pousse une branche, la session pilote ouvre la PR
 #     (et la CI se déclenche normalement, puisque la PR est ouverte par un humain) ;
+#   - P-autonomie-12, ÉTEINT PAR DÉFAUT (vars.CREDIT_API_AGENT_ISOLE = « true » pour l'allumer) : l'agent ne
+#     tient AUCUN jeton GitHub. Il tourne sous l'utilisateur `agent-claude` (ni sudo, ni docker, ni cron), dans
+#     `/srv/agent/depot`, $HOME du runner fermé ; il commite en local et l'étape « Pousser les branches
+#     commitées » pousse après contrôle (nom cité par la consigne, jamais `main`, aucun chemin sous `.github/`,
+#     `.claude/`, `prisma/migrations/`, `.env*`, `.secrets/`), depuis un paquet `git bundle` relu dans un dépôt
+#     neuf. Plus de cache pnpm ni de sauvetage dans ce mode. Éteint, rien ne change ;
 #   - aucun pas après Claude ne reçoit de secret, SAUF la relance sur le compte suivant (rare : crédit épuisé) ;
 #     la sortie du modèle n'est jamais affichée.
 # Déclenchement MANUEL seulement, par le propriétaire du dépôt, depuis main. Plusieurs exécutions peuvent tourner en parallèle.
@@ -47,6 +53,9 @@ permissions:
 env:
   NODE_VERSION: "24"
   PNPM_VERSION: 10.33.4
+  # Normalisé : « == » d'une expression GitHub ignore la casse, « [ = ] » du shell non. La valeur brute « TRUE »
+  # donnerait un agent NON isolé (avec sudo) suivi d'une étape qui tient le jeton.
+  AGENT_ISOLE: ${{ vars.CREDIT_API_AGENT_ISOLE == 'true' && 'true' || 'false' }}
 
 jobs:
   claude:
@@ -55,11 +64,12 @@ jobs:
     timeout-minutes: 150
     permissions:
       contents: write
-      pull-requests: write
+      pull-requests: read # le robot n'ouvre, n'arme et ne commente aucune PR
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          persist-credentials: ${{ vars.CREDIT_API_AGENT_ISOLE != 'true' }}
 
       - uses: pnpm/action-setup@v5
         with:
@@ -68,7 +78,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
+          # Agent isolé : pas de cache (il pourrait modifier le magasin, restauré ensuite par ci.yml).
+          cache: ${{ vars.CREDIT_API_AGENT_ISOLE != 'true' && 'pnpm' || '' }}
 
       # Dépendances installées AVANT Claude, hors du bac à sable : dedans, le magasin pnpm (hors du dépôt)
       # est en lecture seule et `pnpm install` échoue (ENOENT/EROFS, mesuré le 26/11). Sans cette étape,
@@ -100,6 +111,7 @@ jobs:
           sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 >/dev/null 2>&1 || true
           npm i -g --no-audit --no-fund @anthropic-ai/claude-code >/dev/null 2>&1
           claude --version >/dev/null
+          [ "$AGENT_ISOLE" != "true" ] || npm i -g --no-audit --no-fund "pnpm@${PNPM_VERSION}" >/dev/null 2>&1
           # Identité PROPRE À CE RUN (le Verdict ne compte que les branches dont le commit de tête porte
           # ce committer, daté après le départ) : plusieurs sessions et plusieurs exécutions poussent en parallèle.
           git config user.name "robot-credit-api"
@@ -133,9 +145,57 @@ jobs:
               "Résumé de Claude : \(.subtype // "?" | tostring | .[0:40]), erreur=\(.is_error), tours=\(.num_turns // 0), coût=\(.total_cost_usd // 0) $, durée=\((.duration_ms // 0) / 1000 | floor) s, longueur de la réponse=\((.result // "") | tostring | length) caractères",
               "Outils refusés : \([.permission_denials[]? | .tool_name | tostring | .[0:40]] | unique | join(", ") | if . == "" then "aucun" else . end)"' "$1" 2>/dev/null || true
           }
+          # Tue TOUS les processus de l'utilisateur de l'agent (kill -1 lancé sous son identité : aucun
+          # processus ne s'échappe, même en boucle de fork) ; échoue s'il en reste un.
+          arreter_agent() {
+            id agent-claude >/dev/null 2>&1 || return 0
+            # `kill` de bash (celui de procps refuse `--`) ; les zombies (stat Z) ne comptent pas.
+            for _ in 1 2 3; do sudo -n -u agent-claude /bin/bash -c 'kill -s KILL -- -1' 2>/dev/null || true; sleep 1; done
+            ! ps -u agent-claude -o stat= 2>/dev/null | grep -qv '^Z'
+          }
+          # Agent isolé : remplace le lanceur et la phrase de livraison du prompt.
+          preparer_lanceur_isole() {
+            cd /srv/agent/depot
+            lanceur=(timeout -k 30 4200 sudo -u agent-claude -H --preserve-env=ANTHROPIC_API_KEY,CLAUDE_CODE_SUBPROCESS_ENV_SCRUB,CLAUDE_CODE_REMOTE
+              env "PATH=$(cat "$RUNNER_TEMP/chemin-agent.txt")" TMPDIR=/home/agent-claude/tmp)
+            livraison="commite en local sur la branche demandée (tu ne peux pas pousser : une étape suivante, hors de ton accès, la pousse après contrôle)"
+          }
           EOF
           git ls-remote --heads origin | sort > "$RUNNER_TEMP/branches-avant.txt"
           git rev-parse HEAD > "$RUNNER_TEMP/robot-debut-sha.txt"
+
+      # Relecture G : l'agent n'a NI le jeton du job, NI sudo, NI docker. Il tourne sous un utilisateur dédié,
+      # dans une copie du dépôt hors du $HOME du runner (fichier d'événement, scripts d'étapes, $RUNNER_TEMP,
+      # sorties de Claude : tous hors de sa portée, en lecture comme en écriture).
+      - name: Isoler l'agent (utilisateur sans sudo ni docker, dépôt hors du HOME du runner)
+        if: vars.CREDIT_API_AGENT_ISOLE == 'true'
+        run: |
+          set -eu
+          sudo useradd --create-home --user-group --shell /bin/bash agent-claude
+          [ "$(id -nG agent-claude)" = "agent-claude" ] || { echo "::error::agent-claude appartient à d'autres groupes."; exit 1; }
+          for f in /etc/cron.deny /etc/at.deny; do echo agent-claude | sudo tee -a "$f" >/dev/null; done
+          sudo mkdir -p /srv/agent
+          sudo mv "$GITHUB_WORKSPACE" /srv/agent/depot
+          mkdir -p "$GITHUB_WORKSPACE"
+          sudo chown -R agent-claude:agent-claude /srv/agent/depot
+          sudo -u agent-claude mkdir -p /home/agent-claude/tmp
+          chmod 700 "$HOME"
+          # Les images de runner laissent parfois le cache d'outils et des dossiers du PATH inscriptibles par tous.
+          [ ! -d /opt/hostedtoolcache ] || sudo chmod -R go-w /opt/hostedtoolcache
+          for d in $(printf '%s' "$PATH:/usr/local/bin" | tr ':' ' '); do
+            [ -d "$d" ] || continue
+            sudo find -H "$d" -maxdepth 1 ! -type l -perm /022 -exec chmod go-w {} + >/dev/null 2>&1 || true
+            if sudo -u agent-claude test -w "$d"; then echo "::error::L'agent écrit dans un dossier du PATH."; exit 1; fi
+          done
+          chemin="$(dirname "$(command -v claude)"):/usr/local/bin:/usr/bin:/bin"
+          echo "$chemin" > "$RUNNER_TEMP/chemin-agent.txt"
+          # Preuves, avant tout lancement : chaque garde est vérifiée sous l'identité de l'agent.
+          if sudo -u agent-claude sudo -n true 2>/dev/null; then echo "::error::L'agent a sudo."; exit 1; fi
+          if sudo -u agent-claude test -r "$GITHUB_EVENT_PATH"; then echo "::error::L'agent lit le fichier d'événement."; exit 1; fi
+          if sudo -u agent-claude test -w /var/run/docker.sock; then echo "::error::L'agent joint docker."; exit 1; fi
+          if sudo -u agent-claude test -r "$RUNNER_TEMP/diagnostic.sh"; then echo "::error::L'agent lit RUNNER_TEMP."; exit 1; fi
+          sudo -u agent-claude env PATH="$chemin" sh -c 'claude --version && pnpm --version' >/dev/null \
+            || { echo "::error::claude ou pnpm introuvable pour l'agent."; exit 1; }
 
       - name: Choisir le premier compte qui a du crédit (A, B, C testés sans afficher aucune valeur)
         id: choix
@@ -181,7 +241,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ steps.choix.outputs.compte == 'B' && secrets.ANTHROPIC_API_KEY_COMPTE_B || steps.choix.outputs.compte == 'C' && secrets.ANTHROPIC_API_KEY_COMPTE_C || secrets.ANTHROPIC_API_KEY_COMPTE_A }}
           COMPTE_DEMANDE: ${{ steps.choix.outputs.compte }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ vars.CREDIT_API_AGENT_ISOLE != 'true' && secrets.GITHUB_TOKEN || '' }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
           # 22/12/2026 : le robot tourne sur un runner (cloud) : .husky/pre-push laisse alors les tests liés à la CI (Gate A), comme prévu ; sans cela un outil absent du runner (pdftotext) faisait échouer le push et le travail était perdu.
           CLAUDE_CODE_REMOTE: "true"
@@ -195,10 +255,14 @@ jobs:
           f="$RUNNER_TEMP/execution-run1.json"
           source "$RUNNER_TEMP/diagnostic.sh"
           diagnostic_cle
-          env -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT timeout 4200 claude -p "Ta consigne est dans le fichier .consigne-claude.md à la racine du dépôt. Lis-le et exécute-le. Ne le committe jamais. Tu ne peux pas ouvrir de PR : pousse la branche demandée et écris le corps de PR dans le fichier versionné demandé. Les dépendances sont DÉJÀ installées et le client Prisma généré : ne relance pas pnpm install (le magasin pnpm est en lecture seule) ; lance directement pnpm typecheck, pnpm lint, pnpm vitest run <fichiers>. Si tu changes de branche et que pnpm-lock.yaml diffère, signale-le dans le corps de PR au lieu de réinstaller." \
+          lanceur=(env -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT timeout 4200)
+          livraison="pousse la branche demandée"
+          [ "$AGENT_ISOLE" != "true" ] || preparer_lanceur_isole
+          "${lanceur[@]}" claude -p "Ta consigne est dans le fichier .consigne-claude.md à la racine du dépôt. Lis-le et exécute-le. Ne le committe jamais. Tu ne peux pas ouvrir de PR : $livraison et écris le corps de PR dans le fichier versionné demandé. Les dépendances sont DÉJÀ installées et le client Prisma généré : ne relance pas pnpm install (le magasin pnpm est en lecture seule) ; lance directement pnpm typecheck, pnpm lint, pnpm vitest run <fichiers>. Si tu changes de branche et que pnpm-lock.yaml diffère, signale-le dans le corps de PR au lieu de réinstaller." \
             --model "$MODELE" --max-turns "$TOURS" \
             --allowedTools Bash,Read,Edit,Write,Glob,Grep,Agent,TodoWrite \
             --output-format json > "$RUNNER_TEMP/brut-run1.json" 2> "$RUNNER_TEMP/err-run1.txt" || true
+          [ "$AGENT_ISOLE" != "true" ] || arreter_agent || { echo "::error::Des processus de l'agent survivent : arrêt."; echo "conclusion=failure" >> "$GITHUB_OUTPUT"; exit 1; }
           jq -s '.' "$RUNNER_TEMP/brut-run1.json" > "$f" 2>/dev/null || echo '[]' > "$f"
           rm -f "$RUNNER_TEMP/brut-run1.json"
           echo "execution_file=$f" >> "$GITHUB_OUTPUT"
@@ -253,7 +317,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ steps.bascule.outputs.suivant == 'B' && secrets.ANTHROPIC_API_KEY_COMPTE_B || steps.bascule.outputs.suivant == 'C' && secrets.ANTHROPIC_API_KEY_COMPTE_C || steps.bascule.outputs.suivant == 'A' && secrets.ANTHROPIC_API_KEY_COMPTE_A || '' }}
           COMPTE_DEMANDE: ${{ steps.bascule.outputs.suivant }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ vars.CREDIT_API_AGENT_ISOLE != 'true' && secrets.GITHUB_TOKEN || '' }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
           # 22/12/2026 : le robot tourne sur un runner (cloud) : .husky/pre-push laisse alors les tests liés à la CI (Gate A), comme prévu ; sans cela un outil absent du runner (pdftotext) faisait échouer le push et le travail était perdu.
           CLAUDE_CODE_REMOTE: "true"
@@ -267,10 +331,14 @@ jobs:
           f="$RUNNER_TEMP/execution-run2.json"
           source "$RUNNER_TEMP/diagnostic.sh"
           diagnostic_cle
-          env -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT timeout 4200 claude -p "Ta consigne est dans le fichier .consigne-claude.md à la racine du dépôt. Lis-le et exécute-le. Ne le committe jamais. Tu ne peux pas ouvrir de PR : pousse la branche demandée et écris le corps de PR dans le fichier versionné demandé. Les dépendances sont DÉJÀ installées et le client Prisma généré : ne relance pas pnpm install (le magasin pnpm est en lecture seule) ; lance directement pnpm typecheck, pnpm lint, pnpm vitest run <fichiers>. Si tu changes de branche et que pnpm-lock.yaml diffère, signale-le dans le corps de PR au lieu de réinstaller." \
+          lanceur=(env -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT timeout 4200)
+          livraison="pousse la branche demandée"
+          [ "$AGENT_ISOLE" != "true" ] || preparer_lanceur_isole
+          "${lanceur[@]}" claude -p "Ta consigne est dans le fichier .consigne-claude.md à la racine du dépôt. Lis-le et exécute-le. Ne le committe jamais. Tu ne peux pas ouvrir de PR : $livraison et écris le corps de PR dans le fichier versionné demandé. Les dépendances sont DÉJÀ installées et le client Prisma généré : ne relance pas pnpm install (le magasin pnpm est en lecture seule) ; lance directement pnpm typecheck, pnpm lint, pnpm vitest run <fichiers>. Si tu changes de branche et que pnpm-lock.yaml diffère, signale-le dans le corps de PR au lieu de réinstaller." \
             --model "$MODELE" --max-turns "$TOURS" \
             --allowedTools Bash,Read,Edit,Write,Glob,Grep,Agent,TodoWrite \
             --output-format json > "$RUNNER_TEMP/brut-run2.json" 2> "$RUNNER_TEMP/err-run2.txt" || true
+          [ "$AGENT_ISOLE" != "true" ] || arreter_agent || { echo "::error::Des processus de l'agent survivent : arrêt."; echo "conclusion=failure" >> "$GITHUB_OUTPUT"; exit 1; }
           jq -s '.' "$RUNNER_TEMP/brut-run2.json" > "$f" 2>/dev/null || echo '[]' > "$f"
           rm -f "$RUNNER_TEMP/brut-run2.json"
           echo "execution_file=$f" >> "$GITHUB_OUTPUT"
@@ -286,7 +354,7 @@ jobs:
       # 22/12/2026 : deux robots (LOCAL-1D, C44 lot 1) ont fini sans rien pousser (tours épuisés, push refusé) et leur
       # travail est mort avec le runner. Ce filet pousse les commits restés en local sur sauvetage/run-<id> ; le Verdict l'ignore.
       - name: Sauvetage du travail non poussé
-        if: always()
+        if: always() && vars.CREDIT_API_AGENT_ISOLE != 'true'
         env:
           CLAUDE_CODE_REMOTE: "true"
         run: |
@@ -299,6 +367,83 @@ jobs:
           b="sauvetage/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           if git push -q origin "HEAD:refs/heads/sauvetage/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"; then echo "::warning::Travail non poussé sauvé sur la branche $b"; else echo "::warning::Sauvetage impossible"; fi
 
+      # P-autonomie-12 : poussée HORS AGENT. L'agent a commité en local ; seule cette étape tient le jeton.
+      # Ses processus sont tous tués d'abord. Ses commits sortent par un paquet `git bundle` fait SOUS SON
+      # identité (le runner n'exécute jamais git dans son dépôt, dont il écrit la config), puis relus dans un
+      # dépôt NEUF (ni hooks, ni config, ni remote de l'agent), config git globale et système neutralisées.
+      - name: Pousser les branches commitées (hors agent, après contrôle)
+        id: pousser
+        if: always() && vars.CREDIT_API_AGENT_ISOLE == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_SYSTEM: /dev/null
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          set -u
+          export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+          source "$RUNNER_TEMP/diagnostic.sh"
+          arreter_agent || { echo "::error::Des processus de l'agent survivent : rien n'est poussé."; exit 1; }
+          depot="https://github.com/${GITHUB_REPOSITORY}.git"
+          robot_email=$(cat "$RUNNER_TEMP/robot-email.txt" 2>/dev/null || true)
+          debut=$(cat "$RUNNER_TEMP/robot-debut.txt" 2>/dev/null || echo 0)
+          [ -n "$robot_email" ] || { echo "::error::Identité du robot introuvable : rien n'est poussé."; exit 1; }
+          consigne=$(jq -r '.inputs.consigne // empty' "$GITHUB_EVENT_PATH")
+          # Noms que la consigne cite, mot pour mot (pas une sous-chaîne : « seo/x-1 » ne vaut pas « seo/x-12 »).
+          jetons=$(grep -oE '[A-Za-z0-9][A-Za-z0-9._/-]*' <<<"$consigne" | sed -E 's#[./-]+$##' | sort -u)
+          paquet="$RUNNER_TEMP/livraison.bundle"
+          rm -f "$paquet"
+          if [ -d /srv/agent/depot ]; then
+            sudo -u agent-claude -H env -i PATH=/usr/bin:/bin HOME=/home/agent-claude GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null \
+              git -C /srv/agent/depot -c core.fsmonitor=false -c core.hooksPath=/dev/null \
+              bundle create /home/agent-claude/livraison.bundle --branches "^$GITHUB_SHA" >/dev/null 2>&1 || true
+            arreter_agent || { echo "::error::Des processus de l'agent survivent : rien n'est poussé."; exit 1; }
+            sudo cat /home/agent-claude/livraison.bundle > "$paquet" 2>/dev/null || rm -f "$paquet"
+          fi
+          zone="$RUNNER_TEMP/poussee"
+          rm -rf "$zone"; git init -q "$zone"; cd "$zone"
+          git fetch -q --no-tags "$depot" '+refs/heads/main:refs/remotes/origin/main'
+          if [ -s "$paquet" ]; then
+            git fetch -q --no-tags "$paquet" '+refs/heads/*:refs/depot/*' || { echo "::error::Paquet de l'agent illisible : rien n'est poussé."; exit 1; }
+          fi
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          pousses=""; refus=0
+          while read -r ref; do
+            b="${ref#refs/depot/}"
+            [ "$b" = "main" ] && continue
+            read -r ce ct < <(git log -1 --format='%ce %ct' "$ref")
+            { [ "$ce" = "$robot_email" ] && [ "${ct:-0}" -ge "$debut" ]; } || continue
+            if ! [[ "$b" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]{0,119}$ ]] || [[ "$b" == *..* ]] || [[ "$b" == */ ]] || [[ "$b" == *.lock ]]; then
+              echo "::error::Nom de branche non conforme : rien n'est poussé pour cette branche."; refus=1; continue
+            fi
+            if ! grep -Fxq -- "$b" <<<"$jetons"; then
+              echo "::error::La branche $b n'est pas celle que la consigne demande : rien n'est poussé."; refus=1; continue
+            fi
+            # Échec FERMÉ : une branche sans ancêtre commun avec main (« --orphan ») fait échouer le diff, et une
+            # liste vide passerait pour « aucun chemin interdit ».
+            if ! git diff --name-only --no-renames -z "refs/remotes/origin/main...$ref" > "$RUNNER_TEMP/chemins-branche" 2>/dev/null; then
+              echo "::error::Diff illisible pour la branche $b (aucun ancêtre commun avec main ?) : rien n'est poussé."; refus=1; continue
+            fi
+            interdit=0
+            while IFS= read -r -d '' p; do
+              case "$p" in
+                .github/*|.claude/*|prisma/migrations/*|.secrets/*|.env|.env.*|*/.env|*/.env.*) interdit=1 ;;
+              esac
+            done < "$RUNNER_TEMP/chemins-branche"
+            if [ "$interdit" = "1" ]; then
+              echo "::error::Chemin interdit dans la branche $b (.github, .claude, prisma/migrations, .env*, .secrets) : rien n'est poussé."; refus=1; continue
+            fi
+            if GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+                 git -c core.hooksPath=/dev/null push -q "$depot" "$ref:refs/heads/$b" 2>/dev/null; then
+              pousses="$pousses $b"; echo "Poussée : $b"
+            else
+              echo "::error::Poussée refusée pour la branche $b."; refus=1
+            fi
+          done < <(git for-each-ref --format='%(refname)' refs/depot/)
+          echo "branches=${pousses# }" >> "$GITHUB_OUTPUT"
+          [ "$refus" = "0" ] || exit 1
+
       - name: Bilan (nombres seulement, aucun secret)
         if: always()
         env:
@@ -308,6 +453,7 @@ jobs:
           SUIVANT: ${{ steps.bascule.outputs.suivant }}
         run: |
           rm -f .consigne-claude.md
+          [ "$AGENT_ISOLE" != "true" ] || sudo rm -f /srv/agent/depot/.consigne-claude.md 2>/dev/null || true
           # Les fichiers viennent d'une machine où Claude avait Bash : on n'en garde que des nombres revalidés.
           num() { if [[ "$1" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then printf '%s' "$1"; else printf 0; fi; }
           cout() { [ -n "$1" ] && [ -f "$1" ] && jq -r '[.[] | select(.type=="result") | .total_cost_usd // 0] | add // 0' "$1" 2>/dev/null || echo 0; }
@@ -327,12 +473,22 @@ jobs:
           C2: ${{ steps.run2.outputs.conclusion }}
           F1: ${{ steps.run1.outputs.execution_file }}
           F2: ${{ steps.run2.outputs.execution_file }}
+          POUSSEES: ${{ steps.pousser.outputs.branches }}
+          POUSSEE: ${{ steps.pousser.outcome }}
         run: |
           if [ "$C1" != "success" ] && [ "$C2" != "success" ]; then
             echo "::error::Aucune exécution de Claude n'a réussi : voir le diagnostic de l'étape « Claude (premier compte) »."; exit 1; fi
           # Toute consigne doit pousser une branche (code, ou verdict/<nom> pour une relecture) : sinon, échec.
-          git ls-remote --heads origin | sort > "$RUNNER_TEMP/branches-apres.txt"
-          candidates=$(comm -13 "$RUNNER_TEMP/branches-avant.txt" "$RUNNER_TEMP/branches-apres.txt" | awk '{print $2}' | sed 's#refs/heads/##')
+          if [ "$AGENT_ISOLE" = "true" ]; then
+            # Agent isolé : les branches viennent de la poussée contrôlée, relues dans un dépôt NEUF.
+            if [ "$POUSSEE" != "success" ]; then echo "::error::La poussée contrôlée a échoué ou a refusé une branche."; exit 1; fi
+            candidates="$POUSSEES"
+            verif="$RUNNER_TEMP/verdict"; rm -rf "$verif"; git init -q "$verif"; cd "$verif"
+            git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          else
+            git ls-remote --heads origin | sort > "$RUNNER_TEMP/branches-apres.txt"
+            candidates=$(comm -13 "$RUNNER_TEMP/branches-avant.txt" "$RUNNER_TEMP/branches-apres.txt" | awk '{print $2}' | sed 's#refs/heads/##')
+          fi
           # Le push d'une AUTRE session ne doit pas faire passer un robot qui n'a rien poussé : on ne garde
           # que les branches dont le commit de tête a pour committer le robot de CE run, daté après son départ.
           robot_email=$(cat "$RUNNER_TEMP/robot-email.txt" 2>/dev/null || true)
