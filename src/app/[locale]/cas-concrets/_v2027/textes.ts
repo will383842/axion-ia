@@ -58,7 +58,7 @@ export const SUITE_EN_BREF =
 export const APPEL_FINAL = {
   texte: "Décrivez votre activité. Nous regardons avec vous ce qui peut être mis en place.",
   devis: "Mise en place : sur devis, après un échange.",
-  lieu: "Axion-IA.com est à Grenoble et intervient partout en France.",
+  lieu: "Axion-IA.com intervient partout en France.",
 } as const;
 
 export const PIED = {

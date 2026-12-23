@@ -114,7 +114,7 @@
       "cas": [
         {
           "id": "MC-16",
-          "slug": "acomptes-soldes-annulations-evenement-suivis",
+          "slug": "acomptes-et-soldes-d-evenement-suivis",
           "phrase": "Pour vos événements, vous voyez quels acomptes et soldes réclamer, et vous validez le calcul prévu au contrat en cas d'annulation."
         }
       ]
