@@ -35,6 +35,7 @@ import {
   PATTERN_SEO_GSC_HORAIRE,
   PATTERN_SEO_APPARENCES,
   PATTERN_SEO_APPARENCES_QUOTIDIEN,
+  PATTERN_SEO_ECHANTILLON_FAMILLES,
   PATTERN_SEO_ETALONNAGE_MARQUE,
   PATTERN_SEO_HOTE,
   PATTERN_SEO_TENDANCES,
@@ -2168,6 +2169,12 @@ export async function bootRepeatableJobs(): Promise<void> {
       },
       // P-gsc-4 : à la FIN (un ancien worker ignore le nom). Éteinte par `GSC_HORAIRE_ENABLED`.
       { tache: "gsc-horaire", pattern: PATTERN_SEO_GSC_HORAIRE, tz: FUSEAU_SEO_PILOTAGE },
+      // P-dc-7 : à la FIN (un ancien worker ignore le nom). Éteint par `INSPECTION_FAMILLES_ENABLED`.
+      {
+        tache: "echantillon-familles",
+        pattern: PATTERN_SEO_ECHANTILLON_FAMILLES,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       // P-mesure-2 : avec l'archive jour × type, le relevé des apparences devient quotidien.

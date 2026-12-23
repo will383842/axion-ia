@@ -249,6 +249,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     cadence: "toutes les 3 heures",
     quotidienne: true,
   },
+  {
+    cle: "echantillon-familles",
+    libelle: "Échantillon « Explorée, non indexée » par famille d'URL",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
 ];
 
 /** Dernier passage connu d'une tâche (tel que lu dans la file ou en base). */
