@@ -15,7 +15,7 @@ import type {
   GscLotDeps,
   GscLotResultat,
   GscSearchAnalyticsParams,
-} from "@/server/content-gen/seo/gsc-client";
+} from "../adaptateur/axion-server-content-gen-seo-gsc-client";
 import { estTableAbsente } from "../interrupteur";
 import { CLE_APPARENCES_COMPLET } from "../lecture-unique/apparences";
 import { ajouterJours, enDate, enJour } from "./dates";

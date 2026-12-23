@@ -14,7 +14,10 @@ import {
 import { typePageDepuisChemin } from "../donnees/types-page";
 import { canoniqueDivergente, lireEnrichisBrut, type ResumeEnrichi } from "../inspection/enrichis";
 import { diagnostiquer, type CauseGoogle, type Recette } from "../diagnostic";
-import type { GscSitemap, GscSitemapsEtat } from "@/server/content-gen/seo/gsc-client";
+import type {
+  GscSitemap,
+  GscSitemapsEtat,
+} from "../adaptateur/axion-server-content-gen-seo-gsc-client";
 
 export type CleCouverture =
   "indexe" | "explore_non_indexe" | "detecte_non_indexe" | "exclu" | "autre";
