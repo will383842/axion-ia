@@ -84,7 +84,7 @@ describe("Claude (crédit API) — portée de l'agent (P-autonomie-12)", () => {
     it("tourne toujours (drapeau allumé), après l'agent et avant le Bilan et le Verdict", () => {
       expect(pousser).toMatch(/if: always\(\) && vars/);
       const noms = etapes().map((e) => e.split("\n")[0]);
-      const i = (n: string) => noms.findIndex((x) => x.includes(n));
+      const i = (n: string) => noms.findIndex((x) => (x ?? "").includes(n));
       expect(i("Pousser les branches")).toBeGreaterThan(i("Claude (compte suivant)"));
       expect(i("Pousser les branches")).toBeLessThan(i("Bilan"));
       expect(i("Pousser les branches")).toBeLessThan(i("Verdict"));
@@ -130,7 +130,7 @@ describe("Claude (crédit API) — portée de l'agent (P-autonomie-12)", () => {
 
     it("tourne avant le premier lancement de l'agent", () => {
       const noms = etapes().map((e) => e.split("\n")[0]);
-      const i = (n: string) => noms.findIndex((x) => x.includes(n));
+      const i = (n: string) => noms.findIndex((x) => (x ?? "").includes(n));
       expect(i("Isoler l'agent")).toBeGreaterThan(-1);
       expect(i("Isoler l'agent")).toBeLessThan(i("Claude (premier compte)"));
       expect(isoler).not.toMatch(/if: always\(\)/);
