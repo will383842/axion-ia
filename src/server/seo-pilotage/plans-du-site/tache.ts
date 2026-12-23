@@ -16,6 +16,7 @@ import {
   HISTORIQUE_JOURS,
   compterPlan,
   dateAvant80,
+  estDecoupe,
   evaluer,
   messagePalier,
   octetsDe,
@@ -107,6 +108,7 @@ export async function tachePlansDuSite(deps: DepsPlans): Promise<IssuePlans> {
   const sousPlans = extraireSousPlans(index).slice(0, SOUS_PLANS_MAX);
   if (sousPlans.length === 0) return { issue: "saute", motif: "index_vide" };
 
+  const listes = new Set(sousPlans.map((s) => new URL(s, base).pathname));
   const plans: Record<string, EtatPlan> = {};
   let alertes = 0;
   let mesures = 0;
@@ -126,7 +128,7 @@ export async function tachePlansDuSite(deps: DepsPlans): Promise<IssuePlans> {
     }
     mesures += 1;
     const { urls, imagesMax } = compterPlan(xml);
-    const e = evaluer({ urls, octets: octetsDe(xml), imagesMax }, nom);
+    const e = evaluer({ urls, octets: octetsDe(xml), imagesMax }, nom, estDecoupe(nom, listes));
     const releves = [
       ...(avant?.releves ?? []).filter((r) => r.jour !== jour),
       { jour, part: e.part },
