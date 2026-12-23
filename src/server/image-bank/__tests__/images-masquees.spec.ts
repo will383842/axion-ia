@@ -114,13 +114,15 @@ const POURCENTAGES_SANS_SOURCE = [
   "axion-ia-photo-celebration-formation-ia-reussie-equipe-satisfaite",
   "axion-ia-photo-formateur-ia-presentation-tableau-equipe-entreprise",
   "axion-ia-proposition-globe-4-services-formations-audit-implementations-carre",
+  // visible depuis que le fichier montre le visuel entier (#4555)
+  "axion-ia-recrutement-ia-8-semaines-a-3-semaines-80-pourcent-automatise-banniere",
 ];
 const VEILLE_MARCHES = "axion-ia-veille-marches-publics-47000-sources-opportunites-ia-banniere";
 const CACHEES_LE_23_12 = [...POURCENTAGES_SANS_SOURCE, VEILLE_MARCHES];
 
 describe("pourcentages sans source (décision du 23/12/2026)", () => {
-  it("les 24 slugs (20 fiches et 4 anciens noms) sont cachés avec ce motif, et eux seuls", () => {
-    expect(new Set(POURCENTAGES_SANS_SOURCE).size).toBe(24);
+  it("les 25 slugs (21 fiches et 4 anciens noms) sont cachés avec ce motif, et eux seuls", () => {
+    expect(new Set(POURCENTAGES_SANS_SOURCE).size).toBe(25);
     const avecMotif = IMAGES_MASQUEES.filter((i) => i.motif === "chiffres-sans-source");
     expect(avecMotif.map((i) => i.slug).sort()).toEqual([...POURCENTAGES_SANS_SOURCE].sort());
   });
@@ -288,7 +290,7 @@ describe("lot 1b : images hors charte", () => {
   });
 });
 
-describe("remise en ligne du 22/12/2026 : 21 des 23 images (2 recachées le 23/12)", () => {
+describe("remise en ligne du 22/12/2026 : 20 des 23 images (3 recachées le 23/12)", () => {
   const REMISES = [
     "axion-ia-gestion-stocks-boucherie-zero-rupture-zero-surstock-ia-carre",
     "axion-ia-cas-concret-traitement-reclamations-clients-ia-rapid-resolution-carre",
@@ -304,7 +306,6 @@ describe("remise en ligne du 22/12/2026 : 21 des 23 images (2 recachées le 23/1
     "axion-ia-generation-contenu-6-formats-4-minutes-brief-ia-infographie",
     "axion-ia-gestion-factures-comptabilite-capture-extraction-validation-ia-banniere",
     "axion-ia-pipeline-lead-ia-zero-intervention-humaine-7-etapes-banniere",
-    "axion-ia-recrutement-ia-8-semaines-a-3-semaines-80-pourcent-automatise-banniere",
     "axion-ia-tableau-bord-boucherie-zero-invendu-zero-rupture-zero-calcul-carre",
     "axion-ia-tampon-validation-encre-terracotta-automatisation-documents-banniere",
     "axion-ia-veille-concurrentielle-847-sources-12-signaux-ia-banniere",
@@ -321,8 +322,8 @@ describe("remise en ligne du 22/12/2026 : 21 des 23 images (2 recachées le 23/1
     .slice(1)
     .map((l) => l.split(",")[0]!);
 
-  it("21 slugs distincts, aucun masqué, tous indexables", () => {
-    expect(new Set(REMISES).size).toBe(21);
+  it("20 slugs distincts, aucun masqué, tous indexables", () => {
+    expect(new Set(REMISES).size).toBe(20);
     for (const slug of REMISES) {
       expect(imageEstMasquee(slug), slug).toBe(false);
       expect(isGalleryPageIndexable("fr", { slug, description: LONG }, HORS_VILLE), slug).toBe(

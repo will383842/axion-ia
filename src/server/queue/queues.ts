@@ -1900,6 +1900,18 @@ export async function bootRepeatableJobs(): Promise<void> {
       { type: "dossiers" },
       { repeat: { pattern: "*/15 * * * *" }, jobId: "crm-sync-dossiers-cron" },
     );
+
+    // ── Réseau apporteurs (V2-24) — drapeau fermé ⇒ le passage ne lit rien ──
+    await crmSyncQueue.removeRepeatable(
+      "reseau",
+      { pattern: "7-59/15 * * * *" },
+      "crm-sync-reseau-cron",
+    );
+    await crmSyncQueue.add(
+      "reseau",
+      { type: "reseau" },
+      { repeat: { pattern: "7-59/15 * * * *" }, jobId: "crm-sync-reseau-cron" },
+    );
   }
 
   // ── Lot L4 — intégration au vivier à J+30 ────────────────────────────────
