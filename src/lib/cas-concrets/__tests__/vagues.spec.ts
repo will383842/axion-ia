@@ -36,13 +36,27 @@ describe("configuration réelle des vagues", () => {
     expect(verifier([...VAGUES])).toEqual([]);
   });
 
-  it("aucune vague n'est publiée : la première est seulement proposée", () => {
+  it("treize vagues dans l'ordre, aucune publiée : toutes sont seulement proposées", () => {
+    expect(VAGUES.map((v) => v.nom)).toEqual(
+      Array.from({ length: 13 }, (_, i) => `vague-${i + 1}`),
+    );
     expect(VAGUES.every((v) => !v.publiee)).toBe(true);
     expect(idsPublies(VAGUES)).toEqual([]);
   });
 
-  it("aucune remarque de droit n'est levée", () => {
-    expect(DROIT_VERIFIE).toEqual([]);
+  it("les remarques de droit levées sont exactement celles des cas inscrits dans une vague", () => {
+    const attendus = VAGUES.flatMap((v) => [...v.cas]).filter((id) =>
+      aRemarqueDeDroit(parId.get(id)!),
+    );
+    expect(DROIT_VERIFIE.map((d) => d.id).sort()).toEqual(attendus.sort());
+    for (const d of DROIT_VERIFIE) {
+      expect(d.date, d.id).toBe("2026-12-22");
+      expect(d.verification.trim(), d.id).not.toBe("");
+      // Tri fait par des agents IA : aucune ligne ne prétend qu'une personne a vérifié.
+      expect(d.verification, d.id).not.toMatch(
+        /juriste a|avocat a|vérifié par|relu par|validé par/i,
+      );
+    }
   });
 
   it("CV-32, TR-14, AO-42 et SP-15 ne sont dans aucune vague", () => {
@@ -58,9 +72,8 @@ describe("configuration réelle des vagues", () => {
     });
   });
 
-  it("aucun cas à remarque de droit n'est dans une vague", () => {
-    for (const v of VAGUES)
-      for (const id of v.cas) expect(aRemarqueDeDroit(parId.get(id)!), id).toBe(false);
+  it("la première vague ne contient aucun cas à remarque de droit", () => {
+    for (const id of VAGUES[0]!.cas) expect(aRemarqueDeDroit(parId.get(id)!), id).toBe(false);
   });
 });
 
@@ -106,7 +119,8 @@ describe("règles des vagues", () => {
     const avecDroit = catalogue.find(
       (c) => aRemarqueDeDroit(c) && !CAS_EN_ATTENTE_SOURCE_OFFICIELLE.includes(c.id),
     )!;
-    expect(verifier([vague("v1", [avecDroit.id])]).join()).toMatch(/remarque de droit/);
+    const rien = { ...REGLES, droitVerifie: [] };
+    expect(verifier([vague("v1", [avecDroit.id])], rien).join()).toMatch(/remarque de droit/);
     expect(
       verifier([vague("v1", [avecDroit.id])], { ...REGLES, droitVerifie: [avecDroit.id] }),
     ).toEqual([]);
@@ -138,7 +152,8 @@ describe("règles des vagues", () => {
   });
 
   it("liste les cas exclus : 249 remarques de droit, dont NV-17, NV-30 et les quatre en attente", () => {
-    const exclus = catalogue.filter((c) => motifExclusion(c, REGLES) !== null);
+    const rien = { ...REGLES, droitVerifie: [] };
+    const exclus = catalogue.filter((c) => motifExclusion(c, rien) !== null);
     expect(exclus).toHaveLength(249);
     for (const id of [...CAS_DERNIERE_VAGUE, ...CAS_EN_ATTENTE_SOURCE_OFFICIELLE])
       expect(exclus.map((c) => c.id)).toContain(id);
@@ -197,14 +212,18 @@ describe("ce qui est public", () => {
     );
   });
 
-  it("un contenu enrichi qui porte une tournure interdite n'est pas publiable (AA-11 : « offert »)", () => {
-    const livres = [...new Set([...VAGUES[0]!.cas, "AA-11", "AA-14", "CV-11", "OC-18"])].sort();
+  it("un contenu enrichi qui porte une tournure interdite n'est pas publiable", () => {
+    // CV-33 et CV-35 sont livrés mais hors vague (« abonnement » dans un secteur du catalogue).
+    const livres = [...VAGUES.flatMap((v) => [...v.cas]), "CV-33", "CV-35"].sort();
     expect(idsEnrichis().sort()).toEqual(livres);
-    expect(idsPretsAPublier().sort()).toEqual(livres.filter((id) => id !== "AA-11"));
-    expect(motifNonPubliable(enrichiParId("AA-11")!)).toMatch(/offert/);
-    expect(() => casPublies({ allume: true, vagues: [vague("v1", ["AA-11"], true)] })).toThrow(
-      /sans contenu enrichi publiable/,
-    );
+    expect(idsPretsAPublier().sort()).toEqual(livres);
+    // Contenu FABRIQUÉ : aucun contenu livré ne porte de mot interdit.
+    const fautif = { ...enrichiParId("AA-09")!, definition: "Un accompagnement offert." };
+    expect(motifNonPubliable(fautif)).toMatch(/offert/);
+    const prets = idsPretsAPublier().filter((id) => id !== "AA-09");
+    expect(
+      verifier([vague("v1", ["AA-09"], true)], { ...REGLES, pretsAPublier: prets }).join(),
+    ).toMatch(/sans contenu enrichi publiable/);
   });
 
   it("la première vague est publiable : ses 40 cas ont un contenu enrichi (elle reste éteinte)", () => {
@@ -213,6 +232,14 @@ describe("ce qui est public", () => {
       ...VAGUES[0]!.cas,
     ]);
     expect(VAGUES[0]!.publiee).toBe(false);
+  });
+
+  it("les treize vagues sont publiables, 512 cas, dans l'ordre (elles restent éteintes)", () => {
+    const toutes = VAGUES.map((v) => ({ ...v, publiee: true }));
+    const attendus = VAGUES.flatMap((v) => [...v.cas]);
+    expect(attendus).toHaveLength(512);
+    expect(casPublies({ allume: true, vagues: toutes }).map((x) => x.id)).toEqual(attendus);
+    expect(VAGUES.every((v) => !v.publiee)).toBe(true);
   });
 
   it("un cas publié porte ses textes réécrits et ses questions longues", () => {

@@ -18,7 +18,7 @@ import type { CasConcret, CasEnrichi } from "./types";
 export const SOURCE_ENRICHIS = {
   depot: "will383842/axion-plans-prive",
   branche: "main",
-  commit: "a5009b1c0",
+  commit: "3d3858ab2",
   dossier: "geo/cas-concrets-geo/enrichis",
   copieLe: "2026-12-22",
 } as const;

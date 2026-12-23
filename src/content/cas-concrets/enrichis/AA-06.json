@@ -1,0 +1,107 @@
+{
+  "id": "AA-06",
+  "requete_principale": "répartir une charge annuelle",
+  "titre_question": "Comment répartir une charge annuelle avec l'IA ?",
+  "meta_description": "Répartir une charge annuelle avec l'IA : des écritures préparées chaque mois, les écarts signalés, un lot à valider. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut préparer les écritures mensuelles pour répartir une charge annuelle, aux montants fixés par votre comptable, et signaler les écarts. Axion-IA.com met en place cette préparation avec les TPE et les PME ; le responsable valide le lot avant tout enregistrement.",
+  "definition": "Répartir une charge annuelle consiste à en inscrire une part dans chaque mois concerné, au lieu de faire peser toute la dépense sur le mois de la facture.",
+  "intertitres": {
+    "gain": "Un résultat mensuel qui se compare",
+    "demonstration": "Trois mois, avec et sans répartition",
+    "situation": "Quand avril semble mauvais à tort",
+    "moyen": "Ce qui est préparé chaque mois",
+    "conditions": "Ce que la répartition ne corrige pas",
+    "validation": "Qui valide le lot du mois ?",
+    "questions": "Vos questions sur les charges réparties"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA prépare à la bonne date les écritures prévues au calendrier, compare leurs montants à ceux du mois précédent et signale les écarts.",
+  "demonstration": {
+    "entree": [
+      "Résultat avant ces deux charges, HT : mars 6 000 €, avril 6 200 €, mai 5 900 €.",
+      "Maintenance annuelle : 2 400 € HT, facturée en avril.",
+      "Logiciel annuel : 1 200 € HT, facturé en avril."
+    ],
+    "traitement": [
+      "Règle du comptable : un douzième par mois, de janvier à décembre.",
+      "Maintenance 200 € et logiciel 100 €, soit 300 € HT ; tout écart est signalé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois mois avec et sans répartition des charges",
+      "colonnes": ["Mois", "Avant ces charges HT", "Facture entière HT", "Charges réparties HT"],
+      "lignes": [
+        ["Mars", "6 000 €", "6 000 €", "5 700 €"],
+        ["Avril", "6 200 €", "2 600 €", "5 900 €"],
+        ["Mai", "5 900 €", "5 900 €", "5 600 €"]
+      ]
+    },
+    "lecture": "Avec la facture entière, avril tombe à 2 600 € HT alors que l'activité tient. Avec les charges réparties, il atteint 5 900 € HT. Le lot de 300 € HT, sans écart avec mars, attend votre validation."
+  },
+  "prerequis": [
+    "La liste des charges annuelles avec leurs montants et périodes.",
+    "Des règles de répartition fixées par votre comptable.",
+    "Des ventes et des achats saisis avant la fin du mois.",
+    "Un responsable disponible pour valider le lot chaque mois."
+  ],
+  "limites": [
+    "Une charge oubliée dans la liste retombe d'un seul coup sur son mois et fausse encore la comparaison.",
+    "La répartition change la lecture du résultat, mais pas la date à laquelle l'argent sort de votre compte.",
+    "Si les achats sont saisis en retard, le résultat du mois reste incomplet malgré des écritures justes."
+  ],
+  "questions_longues": [
+    {
+      "question": "La répartition d'une charge change-t-elle ma trésorerie ?",
+      "reponse": "Non, répartir une charge ne change pas la date à laquelle vous la payez. La dépense sort de votre compte au moment prévu, en une ou plusieurs fois. Seul le résultat de chaque mois se lit autrement. Gardez donc un suivi de trésorerie séparé pour prévoir ces sorties."
+    },
+    {
+      "question": "Qui décide de la façon de répartir chaque charge ?",
+      "reponse": "Votre comptable décide de la façon de répartir chaque charge : quels mois, quels montants et quels comptes. L'IA applique ensuite ces règles au calendrier. Quand un contrat change en cours d'année, signalez-le, pour que la règle soit revue avant la préparation du lot suivant."
+    },
+    {
+      "question": "Que fait-on quand un montant diffère du mois précédent ?",
+      "reponse": "Un montant différent du mois précédent est signalé dans le lot, à côté de l'ancien. Le responsable ouvre le contrat ou la facture pour comprendre : nouveau tarif, avenant ou erreur de saisie. Il corrige ou valide ensuite. Rien n'est enregistré tant que le lot attend son accord."
+    },
+    {
+      "question": "Et si la facture annuelle n'est pas encore arrivée ?",
+      "reponse": "La charge peut être répartie avant l'arrivée de la facture, sur le montant prévu au contrat ou estimé par votre comptable. À réception, l'écart éventuel est signalé. Le comptable choisit alors comment l'ajuster sur les mois restants ou sur le mois en cours."
+    },
+    {
+      "question": "La répartition est-elle utile avec peu de charges annuelles ?",
+      "reponse": "La répartition reste utile avec peu de charges annuelles quand leur montant suffit à déformer un mois. Une petite cotisation ne change presque rien à votre lecture. Listez vos factures annuelles ou trimestrielles, puis gardez avec votre comptable celles qui brouillent vraiment la comparaison entre les mois."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Recherche du 22/12/2026 (Banque de France, INSEE, DGE, Bpifrance Le Lab) : aucun chiffre officiel trouvé sur la répartition mensuelle des charges annuelles.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Résultat fictif de mars réparti et d'avril avec ou sans répartition ; avril réparti est mis en couleur.",
+    "legende": "Données fictives : avril réparti atteint 5 900 € hors taxes.",
+    "lignes": [
+      ["Mars réparti", "5 700 €"],
+      ["Avril d'un coup", "2 600 €"],
+      ["Avril réparti", "5 900 €"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des charges annuelles réparties pour lire votre résultat mois par mois",
+    "resume_court": "Les charges qui reviennent sont préparées à la bonne date, réparties sur l'année et soumises à votre accord.",
+    "ce_que_ca_change": "Vous comparez vos mois sans qu'une facture annuelle brouille la lecture. La personne qui tient les comptes relit un lot préparé au lieu de reconstruire chaque écriture à la main en fin de mois.",
+    "situation_depart": "Le résultat de mars paraît excellent. En avril, la maintenance annuelle et le logiciel sont facturés, et le résultat plonge. L'activité a pourtant peu changé : personne n'avait réparti ces charges sur l'année, et comparer les deux mois trompe.",
+    "moyen": "Un calendrier reprend chaque charge récurrente, son montant, ses mois et les comptes choisis par votre comptable. À la date prévue, les écritures sont réunies dans un lot, présenté avec le mois précédent.",
+    "etapes": [
+      "Le comptable liste les charges et leur répartition",
+      "La préparation des écritures est réglée avec vous",
+      "Le responsable administratif relit et valide le lot",
+      "Il explique les écarts signalés"
+    ],
+    "validation_humaine": "Le responsable valide le lot ; tout écart avec le mois précédent est signalé.",
+    "formation_associee": "Votre équipe apprend à valider le lot et à expliquer les écarts."
+  }
+}
