@@ -121,6 +121,35 @@ describe("envoyerConfirmationCommande", () => {
       `documents/cgv/CGV-${CGV_VERSION}.pdf`,
     ]);
   });
+  it("S6 : l'identité du contact de la fiche part avec la commande ; inconnue, la clé est omise", async () => {
+    const connu = deps();
+    const base = await connu.d.lireDevis("d1");
+    const avec = deps({
+      lireDevis: async () => ({
+        ...base!,
+        client: { ...base!.client, contactCivilite: "M.", contactNomFamille: "SENTINELLE" },
+      }),
+    });
+    await envoyerConfirmationCommande(
+      { declencheur: "contresignature_axion_explicite", devisId: "d1" },
+      avec.d,
+    );
+    await envoyerConfirmationCommande(
+      { declencheur: "contresignature_axion_explicite", devisId: "d1" },
+      connu.d,
+    );
+    const [a, b] = [avec, connu].map((x) => x.enfiler.mock.calls[0] as unknown[]);
+    expect((a![3] as Record<string, unknown>)["salutation"]).toEqual({
+      civilite: "monsieur",
+      nomFamille: "Sentinelle",
+    });
+    expect(b![3]).not.toHaveProperty("salutation");
+    // Montants, numéro et pièces jointes identiques : seule la salutation s'ajoute.
+    const { salutation: _, ...reste } = a![3] as Record<string, unknown>;
+    expect(reste).toEqual(b![3]);
+    expect(a![4]).toEqual(b![4]);
+  });
+
   it("CGV déjà déposées pour la version acceptée : réutilisées, clé non réécrite", async () => {
     const { d, enfiler, deposer } = deps({ cgvExiste: async () => true });
     const r = await envoyerConfirmationCommande(DEMANDE, d);

@@ -19,6 +19,7 @@
 import { Button, Link, Section, Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
 import { objetCompose } from "../objet-email";
+import { salutationDeCharge } from "../salutation-de-charge";
 import type { Locale } from "../../../../prisma/generated/client";
 
 export type VarianteSuiviOpco = "envoi" | "relance_depot" | "relance_reponse";
@@ -108,8 +109,8 @@ export function OpcoSuiviEntrepriseEmail({
   const p = payload as unknown as PayloadSuiviOpco;
   const opco = texte(p.nomOpco) || "votre OPCO";
   const formation = texte(p.intituleFormation);
-  const contact = texte(p.contactNom);
-  const bonjour = contact ? `Bonjour ${contact},` : "Bonjour,";
+  // Le corps de ce gabarit n'existe qu'en français.
+  const bonjour = salutationDeCharge(payload, "fr");
   const limite = texte(p.dateLimiteDepot);
   const portail = texte(p.portailUrl);
   const lienDossier = texte(p.lienDossier);

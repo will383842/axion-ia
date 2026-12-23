@@ -5,6 +5,7 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutationDeCharge } from "../salutation-de-charge";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
@@ -18,7 +19,6 @@ const COPY = {
   fr: {
     title: "Force majeure — remboursement intégral",
     preview: "Annulation sans frais. Remboursement complet sous 5 à 10 jours ouvrés.",
-    intro: (n: string) => `Bonjour ${n},`,
     body: (i: string) =>
       `Suite à un événement de force majeure, votre intervention « ${i} » est annulée sans frais. Un remboursement complet sera traité sous 5 à 10 jours ouvrés.`,
     notesRow: (n: string) => `Précisions : ${n}`,
@@ -29,7 +29,6 @@ const COPY = {
   en: {
     title: "Force majeure — 100% refund",
     preview: "Cancelled at no cost. Full refund within 5 to 10 business days.",
-    intro: (n: string) => `Hello ${n},`,
     body: (i: string) =>
       `Following a force majeure event, your "${i}" session is cancelled at no cost. A full refund will be processed within 5 to 10 business days.`,
     notesRow: (n: string) => `Details: ${n}`,
@@ -63,7 +62,7 @@ export function ForceMajeureNoticeEmail({
       <Text style={emailStyles.paragraphStyle}>{t.body(p.interventionType)}</Text>
       <Text style={emailStyles.paragraphStyle}>{t.notesRow(p.notes)}</Text>
       <Text style={emailStyles.paragraphStyle}>
-        {t.intro(p.contactName)}
+        {salutationDeCharge(payload, locale)}
         <br />
         {t.next}
       </Text>

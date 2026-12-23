@@ -30,6 +30,7 @@ import { prisma } from "@/lib/prisma";
 import { enqueueEmail } from "@/server/queue/queues";
 import { documentPdfKey } from "@/lib/r2-storage";
 import { resteDuNetCents } from "@/server/qualiopi/crm/clients";
+import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
 
 const eur = (cents: number): string =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(cents / 100);
@@ -67,7 +68,15 @@ export async function preparerEnvoiFactureEmail(
   const facture = await prisma.factureFormation.findUnique({
     where: { id: input.factureId },
     include: {
-      client: { select: { raisonSociale: true, contactEmail: true } },
+      client: {
+        select: {
+          raisonSociale: true,
+          contactEmail: true,
+          contactCivilite: true,
+          contactPrenom: true,
+          contactNomFamille: true,
+        },
+      },
       // Nécessaires au RESTE DÛ NET (voir plus bas) : sans eux, l'e-mail
       // réclamerait le TTC total d'une facture déjà partiellement réglée.
       payments: { select: { amountCents: true, status: true } },
@@ -133,6 +142,10 @@ export async function preparerEnvoiFactureEmail(
     "fr",
     {
       clientNom: facture.client?.raisonSociale ?? facture.destinataireNom,
+      // Lot S6 : on ne salue le contact de la fiche que si l'e-mail lui est adressé.
+      ...(facture.client !== null && to === facture.client.contactEmail
+        ? cleSalutation({ clientNom: facture.client.raisonSociale, ...facture.client })
+        : {}),
       numero: facture.numero,
       montantLabel: `${eur(montantDu)} TTC`,
       ...(facture.echeanceAt !== null && !estAvoir

@@ -19,7 +19,6 @@ export const CHAMPS_VIDES_G4: readonly string[] = [
   "payment-failed|vide|undefined", // champ : contactName, amountTtc, invoiceNumber
   "force-majeure-notice|vide|undefined", // champ : contactName, interventionType, notes, bookingId
   "cancellation-confirmed-by-user|vide|undefined", // champ : contactName, bookingId
-  "qualiopi-relance-impayee|vide|espace-avant-point", // champ : destinataireNom (« Bonjour . »)
   "qualiopi-relance-impayee|vide|espace-avant-virgule", // champ : numeroFacture, montantDu, dateEcheance
   "qualiopi-relance-impayee|vide|virgule-seule", // champ : numeroFacture, montantDu, dateEcheance, joursRetard
   "devis-envoi|vide|espace-avant-virgule", // champ : numero (« votre devis , »)

@@ -34,6 +34,7 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutationDeCharge } from "../salutation-de-charge";
 import type { Locale } from "../../../../prisma/generated/client";
 
 /** Miroir de `TonRelance` (relance-paliers.ts) — les templates ne dépendent pas de `src/server`. */
@@ -116,6 +117,8 @@ export function QualiopiRelanceImpayeeEmail({
   const estSolde = p.soldePartiel === true;
   const ton = tonDe(p);
   const intitule = estSolde ? "le solde de la facture" : "la facture";
+  // Le corps de ce gabarit n'existe qu'en français.
+  const bonjour = salutationDeCharge(payload, "fr");
 
   return (
     <EmailLayout
@@ -133,29 +136,27 @@ export function QualiopiRelanceImpayeeEmail({
     >
       {ton === "rappel" && (
         <Text style={emailStyles.paragraphStyle}>
-          Bonjour {p.destinataireNom}. Sauf erreur de notre part, {intitule}{" "}
-          <strong>{p.numeroFacture}</strong>, d&apos;un montant de <strong>{p.montantDu}</strong>,
-          demeure en attente de règlement. Son échéance était fixée au {p.dateEcheance}, soit il y a{" "}
-          {p.joursRetard} jours.
+          {bonjour} sauf erreur de notre part, {intitule} <strong>{p.numeroFacture}</strong>,
+          d&apos;un montant de <strong>{p.montantDu}</strong>, demeure en attente de règlement. Son
+          échéance était fixée au {p.dateEcheance}, soit il y a {p.joursRetard} jours.
         </Text>
       )}
 
       {ton === "ferme" && (
         <Text style={emailStyles.paragraphStyle}>
-          Bonjour {p.destinataireNom}. Malgré nos précédents messages, {intitule}{" "}
-          <strong>{p.numeroFacture}</strong>, d&apos;un montant de <strong>{p.montantDu}</strong>,
-          reste impayée. Son échéance était fixée au {p.dateEcheance}, soit un retard de{" "}
-          {p.joursRetard} jours. Nous vous remercions de procéder au règlement sans délai.
+          {bonjour} malgré nos précédents messages, {intitule} <strong>{p.numeroFacture}</strong>,
+          d&apos;un montant de <strong>{p.montantDu}</strong>, reste impayée. Son échéance était
+          fixée au {p.dateEcheance}, soit un retard de {p.joursRetard} jours. Nous vous remercions
+          de procéder au règlement sans délai.
         </Text>
       )}
 
       {ton === "mise_en_demeure" && (
         <>
           <Text style={emailStyles.paragraphStyle}>
-            Bonjour {p.destinataireNom}. Par la présente, nous vous mettons en demeure de régler{" "}
-            {intitule} <strong>{p.numeroFacture}</strong>, d&apos;un montant de{" "}
-            <strong>{p.montantDu}</strong>, échue depuis le {p.dateEcheance}, soit {p.joursRetard}{" "}
-            jours de retard.
+            {bonjour} par la présente, nous vous mettons en demeure de régler {intitule}{" "}
+            <strong>{p.numeroFacture}</strong>, d&apos;un montant de <strong>{p.montantDu}</strong>,
+            échue depuis le {p.dateEcheance}, soit {p.joursRetard} jours de retard.
           </Text>
           <Text style={emailStyles.paragraphStyle}>
             Le règlement doit nous parvenir sous huit jours à compter de la réception de ce message.

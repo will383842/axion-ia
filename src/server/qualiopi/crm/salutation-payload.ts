@@ -30,3 +30,12 @@ export function salutationPourPayload(e: EntreeSalutationPayload): SalutationPay
   if (prenom) return { prenom };
   return {};
 }
+
+/**
+ * `{ salutation }` à étaler dans une charge, ou `{}` quand aucune identité n'est
+ * fiable : le gabarit rend alors « Bonjour, » (lot S6).
+ */
+export function cleSalutation(e: EntreeSalutationPayload): { salutation?: SalutationPayload } {
+  const salutation = salutationPourPayload(e);
+  return salutation !== undefined && Object.keys(salutation).length > 0 ? { salutation } : {};
+}

@@ -29,8 +29,10 @@ async function html(payload: Record<string, unknown>): Promise<string> {
 
 describe("ConventionEnvoiEmail", () => {
   it("porte le nom du signataire, le client, l'intitulé et le n° de pièce", async () => {
-    const h = await html(PAYLOAD);
-    expect(h).toContain("Simone Blanc");
+    const h = await html({ ...PAYLOAD, salutation: { prenom: "Simone" } });
+    // Lot S6 : plus jamais le nom complet ; la salutation vient de la clé `salutation`.
+    expect(h).toContain("Bonjour Simone,");
+    expect(h).not.toContain("Simone Blanc");
     expect(h).toContain("INVEST SUN");
     expect(h).toContain("IA pour l&#x27;immobilier");
     expect(h).toContain("AXI-DOC-2026-009");
@@ -109,7 +111,8 @@ describe("ConventionEnvoiEmail", () => {
   // casser sur un champ manquant : il rend sans bouton plutôt que d'exploser.
   it("sans lien : rend quand même, sans bouton", async () => {
     const h = await html({ ...PAYLOAD, signatureUrl: "" });
-    expect(h).toContain("Simone Blanc");
+    expect(h).toContain("AXI-DOC-2026-009");
+    expect(h).not.toContain("Simone Blanc");
     expect(h).not.toContain("portail/signer");
   });
 });

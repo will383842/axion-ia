@@ -6,6 +6,7 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutationDeCharge } from "../salutation-de-charge";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
@@ -20,7 +21,6 @@ const COPY = {
   fr: {
     title: "Lien de paiement acompte",
     preview: (a: string) => `${a} à régler par carte — paiement sécurisé Stripe.`,
-    intro: (n: string) => `Bonjour ${n},`,
     body: (n: string, a: string) =>
       `Votre facture d'acompte ${n} pour ${a} est prête. Cliquez sur le bouton ci-dessous pour régler en ligne par carte bancaire (paiement sécurisé Stripe).`,
     expires: (d: string) =>
@@ -30,7 +30,6 @@ const COPY = {
   en: {
     title: "Deposit payment link",
     preview: (a: string) => `${a} to pay by card — secure Stripe payment.`,
-    intro: (n: string) => `Hello ${n},`,
     body: (n: string, a: string) =>
       `Your deposit invoice ${n} for ${a} is ready. Click the button below to pay online by card (secure Stripe payment).`,
     expires: (d: string) => `Link valid until ${d}. After that, the admin will generate a new one.`,
@@ -61,7 +60,7 @@ export function PaymentLinkEmail({
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>{t.body(p.invoiceNumber, p.amountTtc)}</Text>
-      <Text style={emailStyles.paragraphStyle}>{t.intro(p.contactName)}</Text>
+      <Text style={emailStyles.paragraphStyle}>{salutationDeCharge(payload, locale)}</Text>
       <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
         {t.expires(p.expiresAt)}
       </Text>

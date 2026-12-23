@@ -106,3 +106,31 @@ describe("e-mail opco-suivi-entreprise", () => {
     expect(t).not.toMatch(/montant/i);
   });
 });
+
+describe("S6 — salutation, dates et liens figés", () => {
+  it.each(["envoi", "relance_depot", "relance_reponse"])(
+    "%s : jamais le nom complet, « Bonjour, » sans identité",
+    async (variante) => {
+      const charge = {
+        variante,
+        contactNom: "Zoé Sentinelle",
+        raisonSociale: "Société Témoin",
+        intituleFormation: "Formation témoin",
+        numeroSession: "S-2027-01",
+        dateDebutSession: "17/01/2027",
+        nomOpco: "Atlas",
+      };
+      const rendre = async (extra: Record<string, unknown>) =>
+        (
+          await renderEmailTemplate("opco-suivi-entreprise", "fr", { ...charge, ...extra })
+        ).text.replace(/\s+/g, " ");
+      const ancien = await rendre({});
+      expect(ancien).toContain("Bonjour,");
+      expect(ancien).not.toContain("Sentinelle");
+      expect(ancien).toContain("S-2027-01");
+      expect(ancien).toContain("17/01/2027");
+      const civil = await rendre({ salutation: { civilite: "madame", nomFamille: "Sentinelle" } });
+      expect(civil).toContain("Bonjour Madame Sentinelle,");
+    },
+  );
+});
