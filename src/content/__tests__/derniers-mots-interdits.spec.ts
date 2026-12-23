@@ -55,14 +55,19 @@ function fichiers(chemin: string, sortie: string[]): void {
   }
 }
 
-/** Les lignes qui comptent : ni commentaire, ni import. */
+/** Identifiant Wikidata d'une ville (`ville: "Q1234"`) : une clé technique, aucune prose. */
+const IDENTIFIANT_VILLE = /^\s*"?[a-z-]+"?: "Q\d+",?\s*$/;
+
+/** Les lignes qui comptent : ni commentaire, ni import, ni identifiant de ville. */
 export function lignesVisibles(source: string): { n: number; ligne: string }[] {
   return source
     .split("\n")
     .map((ligne, i) => ({ n: i + 1, ligne }))
     .filter(
       ({ ligne }) =>
-        !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(ligne) && !/^\s*import\s|from\s+["']/.test(ligne),
+        !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(ligne) &&
+        !/^\s*import\s|from\s+["']/.test(ligne) &&
+        !IDENTIFIANT_VILLE.test(ligne),
     );
 }
 
@@ -106,6 +111,11 @@ describe("V1-05 — derniers mots interdits dans les textes publics", () => {
       expect(MOTS.test(`Texte avec ${mot}.`)).toBe(true);
     }
     expect(MOTS.test("Texte propre, rien à signaler.")).toBe(false);
+  });
+
+  it("écarte l'identifiant d'une ville, jamais une phrase qui la nomme", () => {
+    expect(lignesVisibles('  grenoble: "Q1289",')).toEqual([]);
+    expect(lignesVisibles('  titre: "Depuis Grenoble",')).toHaveLength(1);
   });
 
   it("aucun mot interdit hors commentaire dans les textes publics de référence", () => {
