@@ -1,11 +1,12 @@
 /** Relevés de la console : libellés (état et mois nommés) et montants inchangés. Montants fictifs. */
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { CartesRelevesV10 } from "@/components/admin/apporteurs/v10/argent/CartesRelevesV10";
-import type {
-  CartesStatistiques,
-  PointMois,
+import {
+  lireVueStatistiques,
+  type CartesStatistiques,
+  type PointMois,
 } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
 import {
   calculerReleve,
@@ -16,6 +17,47 @@ import { CartesReleves } from "../CartesReleves";
 import { deMois } from "../format";
 import { notesCartes } from "../libelles";
 import { SerieDouzeMois } from "../SerieDouzeMois";
+
+/** Base fictive du calcul direct : la somme applique le filtre demandé par la lecture. */
+const base = vi.hoisted(() => ({ commissions: [] as Array<Record<string, unknown>> }));
+vi.mock("@/lib/prisma", () => {
+  type Filtre = {
+    avoirNumero: null;
+    statut: { not: string };
+    autofactureEmiseAt: { gte: Date; lt: Date };
+  };
+  return {
+    prisma: {
+      releveMensuelApporteur: { groupBy: async () => [] },
+      apporteurReseau: { count: async () => 0 },
+      commissionApporteur: {
+        aggregate: async ({ where }: { where: Filtre }) => ({
+          _sum: {
+            montantCents: base.commissions
+              .filter((c) => {
+                const emise = c.autofactureEmiseAt as Date;
+                return (
+                  c.autofactureNumero !== null &&
+                  (where.avoirNumero !== null || c.avoirNumero === null) &&
+                  c.statut !== where.statut.not &&
+                  emise >= where.autofactureEmiseAt.gte &&
+                  emise < where.autofactureEmiseAt.lt
+                );
+              })
+              .reduce((s, c) => s + (c.montantCents as number), 0),
+          },
+        }),
+      },
+      pieceAutofactureApporteur: {
+        aggregate: async ({ where }: { where: { emiseAt: { gte: Date; lt: Date } } }) => {
+          const emise = new Date("2026-11-10T10:00:00Z");
+          const dedans = emise >= where.emiseAt.gte && emise < where.emiseAt.lt;
+          return { _sum: { totalHtCents: dedans ? -400 : null } };
+        },
+      },
+    },
+  };
+});
 
 /** Mois préparé : rien de facturé, une somme encore en attente. */
 const attente: CartesStatistiques = {
@@ -115,9 +157,9 @@ describe.each(RENDUS)("libellés des cartes, %s", (_, Cartes) => {
         "Autofactures émises en novembre 2026, avant avoirs (d'après les relevés déjà préparés, hors relevés correctifs)",
       "Viré TTC": "Virements confirmés en novembre 2026",
       "En attente HT":
-        "Non viré à fin novembre 2026, quel que soit le mois d'origine, avant avoirs, lignes retenues comprises",
+        "Facturé non viré ou en attente d'autofacture à fin novembre 2026, quel que soit le mois d'origine, avant avoirs, lignes retenues comprises",
       "Cumul de l'année HT":
-        "Facturé moins les avoirs depuis le 1er janvier, pour les apporteurs ayant un relevé en novembre 2026",
+        "Facturé moins les avoirs, du 1er janvier à fin novembre 2026, pour les apporteurs ayant un relevé ce mois-là",
     });
   });
   it("calcul direct : valeurs et notes dans les cartes", () => {
@@ -127,7 +169,7 @@ describe.each(RENDUS)("libellés des cartes, %s", (_, Cartes) => {
     expect(notesParCarte(html)).toEqual({
       "Apporteurs signés": "Nombre actuel, pas celui d'un mois",
       "Facturé HT":
-        "Autofactures émises en novembre 2026, hors lignes reprises par un avoir (mois non préparé, calcul direct indicatif)",
+        "Autofactures émises en novembre 2026, avant avoirs (mois non préparé, calcul direct indicatif)",
       "Viré TTC": nonCalcule,
       "En attente HT": nonCalcule,
       "Cumul de l'année HT": nonCalcule,
@@ -197,10 +239,12 @@ it("« En attente HT » : le calcul ne déduit pas l'avoir, et la note le dit", 
     preparationAt: new Date("2026-12-02T10:00:00Z"),
     commissions: [
       ligne("retenue", { statut: "retenue", montantCents: 1_000 }),
-      // Ligne déjà virée puis reprise par un avoir de 400.
-      ligne("reprise", {
-        montantCents: 400,
-        statut: "versee",
+      // Ligne d'origine déjà virée, puis reprise par un avoir : deux lignes distinctes.
+      ligne("origine", { montantCents: 400, statut: "versee", verseeAt: emise }),
+      ligne("avoir", {
+        montantCents: -400,
+        statut: "reprise",
+        autofactureNumero: "AF-origine",
         verseeAt: emise,
         avoirNumero: "AV-1",
       }),
@@ -213,7 +257,7 @@ it("« En attente HT » : le calcul ne déduit pas l'avoir, et la note le dit", 
         totalHtCents: -400,
         totalTvaCents: 0,
         totalTtcCents: -400,
-        factureRectifiee: "AF-reprise",
+        factureRectifiee: "AF-origine",
         emiseAt: emise,
       },
     ],
@@ -223,13 +267,29 @@ it("« En attente HT » : le calcul ne déduit pas l'avoir, et la note le dit", 
   expect(notesCartes(attente).enAttente).toContain("avant avoirs, lignes retenues comprises");
 });
 
+it("calcul direct : la ligne d'origine reprise par un avoir reste comptée, la note le dit", async () => {
+  const emiseLe = new Date("2026-11-10T10:00:00Z");
+  base.commissions = [
+    { montantCents: 400, statut: "versee", avoirNumero: null },
+    { montantCents: -400, statut: "reprise", avoirNumero: "AV-1" },
+  ].map((c) => ({ ...c, autofactureNumero: "AF-origine", autofactureEmiseAt: emiseLe }));
+  const { cartes, serie: points } = await lireVueStatistiques(new Date("2026-12-02T10:00:00Z"));
+  expect(cartes.source).toBe("direct");
+  expect(cartes.facturesHtCents).toBe(400);
+  expect(points.at(-1)).toMatchObject({ facturesHtCents: 400, avoirsHtCents: 400 });
+  expect(notesCartes(cartes).factures).toBe(
+    "Autofactures émises en novembre 2026, avant avoirs (mois non préparé, calcul direct indicatif)",
+  );
+});
+
 describe("graphique des douze mois", () => {
   it("nomme le mois et l'état, avec un tableau équivalent", () => {
     const h = texte(renderToStaticMarkup(<SerieDouzeMois points={serie} />));
-    expect(h).toContain("Facturé HT : autofactures émises chaque mois.");
+    expect(h).toContain("Facturé HT : autofactures émises chaque mois, avant avoirs.");
     expect(h).toContain("« En attente HT » n'est pas dans ce graphique");
-    expect(h).toContain("hors relevés correctifs, avant avoirs");
-    expect(h).toContain("hors lignes reprises par un avoir");
+    expect(h.replace(/\s+/g, " ")).toContain(
+      "Facturé HT : autofactures émises chaque mois, avant avoirs. La dernière barre est le mois des cartes. Terracotta : relevés déjà préparés, hors relevés correctifs. Gris : calcul direct, indicatif. « En attente HT » n'est pas dans ce graphique.",
+    );
     expect(h).toContain("<table");
     for (const l of [
       "septembre 2026 : 56,00 € HT facturés (calcul direct, indicatif)",
