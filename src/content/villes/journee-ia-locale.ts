@@ -61,8 +61,8 @@ export const DESCRIPTION_MAX = 155;
 /** Chemin (sans locale) de la landing La Journée IA : source unique dans journee-ia-commun. */
 export { CHEMIN_JOURNEE_IA };
 
-/** Date de la refonte « Journée IA » des pages implantations (`WebPage.dateModified`). */
-export const DATE_MAJ_IMPLANTATIONS = "2026-11-11";
+/** Dernière mise à jour des pages implantations : affichée sur la page et dans `WebPage.dateModified`. */
+export const DATE_MAJ_IMPLANTATIONS = "2026-12-23";
 
 const MARQUE = " · Axion-IA.com";
 
@@ -275,16 +275,16 @@ export function paragrapheHeroVille(
 ): string {
   const texteMain = v.slug ? SURCHARGES_META[v.slug] : undefined;
   if (texteMain) return texteMain.paragrapheHero;
-  return `La Journée IA se tient dans vos locaux ${aVille(v.nameFr)}, avec vos équipes, comme partout en France. Le matin, nous regardons comment votre entreprise travaille vraiment et repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`;
+  return `La Journée IA se tient dans vos locaux ${aVille(v.nameFr)}, avec vos équipes, comme partout en France. Le matin, nous regardons comment votre entreprise travaille vraiment et repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs propres dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`;
 }
 
 /** Premier paragraphe visible d'une page région (aucune ville n'y est nommée). */
 export function paragrapheHeroRegion(r: RegionLocale): string {
   const { communes, departements } = faitsRegion(r);
-  const fin = `Le matin, nous repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`;
+  const fin = `Le matin, nous repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs propres dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`;
   if (communes === 0) {
     // Texte validé (F-V2b §1.3 : E n° 1) : la même suite que le gabarit ville.
-    return `La Journée IA se tient dans vos locaux ${enRegion(r)}, avec vos équipes, comme partout en France. Le matin, nous regardons comment votre entreprise travaille vraiment et repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`;
+    return `La Journée IA se tient dans vos locaux ${enRegion(r)}, avec vos équipes, comme partout en France. Le matin, nous regardons comment votre entreprise travaille vraiment et repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs propres dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`;
   }
   const en = enRegion(r);
   const En = en.charAt(0).toUpperCase() + en.slice(1);
@@ -330,6 +330,8 @@ export function enBrefVille(
   v: VilleLocale,
   r: RegionLocale,
   secteurs: ReadonlyArray<string>,
+  /** Vrai quand une source officielle établit le classement des secteurs de la commune. */
+  secteursSources = false,
 ): ReadonlyArray<string> {
   const a = aVille(v.nameFr);
   // « Brest compte 142 346 habitants (Finistère (29), Bretagne). » — données INSEE.
@@ -337,8 +339,11 @@ export function enBrefVille(
     `${v.nameFr} compte ${fmtHabitants(v.population)} habitants (département ${libelleDepartement(v)}, ${r.nameFr}).`,
   ];
   if (secteurs.length > 0) {
+    // Sans source, les libellés ne servent que d'exemples : rien n'est affirmé sur la commune.
     local.push(
-      `Les secteurs les plus présents y sont ${enumerer(secteurs)} : l’audit du matin part de vos tâches réelles, quel que soit votre métier.`,
+      secteursSources
+        ? `Les secteurs les plus présents y sont ${enumerer(secteurs)} : l’audit du matin part de vos tâches réelles, quel que soit votre métier.`
+        : `L’audit du matin part de vos tâches réelles, quel que soit votre métier, par exemple ${enumerer(secteurs)}.`,
     );
   }
   local.push(

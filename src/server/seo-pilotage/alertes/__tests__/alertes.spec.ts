@@ -559,6 +559,25 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     expect(await tacheAlertes(f.deps)).toEqual({ issue: "fait", detectees: 1, envoyees: 1 });
     expect(f.envoyer.mock.calls[0]![0].text).toContain("21");
   });
+  it("départements passés en noindex exprès : aucune alerte de sorties du plan", async () => {
+    const disparues = Object.fromEntries(
+      Array.from({ length: 60 }, (_, i) => [
+        `https://axion-ia.com/fr/implantations/r/departement/${i}`,
+        { le: "2026-12-04", cause: "departement_sans_contenu" },
+      ]),
+    );
+    const f = fabrique({
+      registre: {
+        version: 1,
+        dernierTotal: 500,
+        dernierJour: "2026-12-04",
+        dernierPassage: { jour: "2026-12-04", issue: "fait" },
+        disparues,
+      },
+    });
+    expect(await tacheAlertes(f.deps)).toMatchObject({ detectees: 0 });
+    expect(f.envoyer).not.toHaveBeenCalled();
+  });
   it("Redis illisible : on se tait", async () => {
     const f = fabrique({
       depense: async () => ({ jourUsd: 1.9, moisUsd: 0, plafondJourUsd: 2, plafondMoisUsd: 30 }),
