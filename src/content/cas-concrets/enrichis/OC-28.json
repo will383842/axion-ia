@@ -1,0 +1,109 @@
+{
+  "id": "OC-28",
+  "requete_principale": "fiches produit en série",
+  "titre_question": "Rédiger des fiches produit en série avec l'IA ?",
+  "meta_description": "Rédiger des fiches produit en série avec l'IA : matière, dimension et délai repris de vos données, manques signalés. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut rédiger des fiches produit en série à partir de vos informations et signaler ce qui manque. Axion-IA.com met en place cette rédaction pour les TPE et les PME ; vous relisez un échantillon et donnez votre accord par lots avant publication.",
+  "definition": "Des fiches produit en série sont des descriptions rédigées par lots selon une même consigne, chacune reprenant les caractéristiques réelles d'un article du catalogue.",
+  "intertitres": {
+    "gain": "Donner à l'acheteur de quoi choisir",
+    "demonstration": "Trois références, deux à compléter",
+    "situation": "Un catalogue qui copie ses fournisseurs",
+    "moyen": "Du tableau d'articles au texte",
+    "conditions": "Sans données, pas de fiche fiable",
+    "validation": "Que relire avant de publier ?",
+    "questions": "Vos questions sur les descriptions d'articles"
+  },
+  "forme": "document",
+  "role_ia": "L'IA rédige une description pour chaque article complet selon votre consigne, reprend les caractéristiques fournies et liste les informations absentes, sans publier.",
+  "demonstration": {
+    "entree": [
+      "Tabouret A12 : hêtre massif, hauteur 45 cm, expédié sous 3 jours.",
+      "Tablier B07 : coton épais, noir, taille unique.",
+      "Lampe C31 : acier peint ; hauteur et délai non renseignés.",
+      "Consigne : trois phrases avec matière, dimension ou taille, délai."
+    ],
+    "traitement": [
+      "La consigne demande de reprendre seulement les caractéristiques fournies.",
+      "Information absente : « À compléter » ; fiche complète : « À relire »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : état de trois fiches produit avant relecture",
+      "colonnes": ["Article", "Matière", "Dimension", "Délai", "État"],
+      "lignes": [
+        ["Tabouret A12", "Hêtre massif", "45 cm de haut", "3 jours", "À relire"],
+        ["Tablier B07", "Coton épais", "Taille unique", "Non fourni", "À compléter"],
+        ["Lampe C31", "Acier peint", "Non fournie", "Non fourni", "À compléter"]
+      ]
+    },
+    "lecture": "L'IA écrit pour A12 : « Ce tabouret est en hêtre massif. Il mesure 45 cm de haut. Il est expédié sous 3 jours. » Le tablier et la lampe attendent leurs informations manquantes."
+  },
+  "prerequis": [
+    "Une liste d'articles avec leurs caractéristiques, même en tableur.",
+    "Deux ou trois fiches dont le ton vous convient.",
+    "Une personne qui connaît les produits pour relire."
+  ],
+  "limites": [
+    "Une caractéristique fausse dans votre fichier sera reprise telle quelle dans la description, sans alerte.",
+    "Une relecture par échantillon peut laisser passer une erreur isolée sur un article non relu.",
+    "Les articles sans matière ni dimensions restent à compléter avant de pouvoir être décrits utilement."
+  ],
+  "questions_longues": [
+    {
+      "question": "La rédaction peut-elle inventer une caractéristique ?",
+      "reponse": "La rédaction par l'IA peut ajouter un détail qui ne figure pas dans vos données, même avec une consigne stricte. Comparez donc tailles, matières et délais avec votre fichier pendant la relecture. Si un écart apparaît, la consigne est corrigée et le lot concerné est repris."
+    },
+    {
+      "question": "Faut-il relire toutes les fiches une par une ?",
+      "reponse": "Toutes les fiches ne demandent pas la même relecture. Un premier échantillon sert à régler le ton et à repérer les défauts qui reviennent. Les articles où une erreur coûte un retour, comme les dimensions ou la compatibilité, gagnent à être relus un par un."
+    },
+    {
+      "question": "Que faire quand les informations sur un article manquent ?",
+      "reponse": "Les informations manquantes sont listées article par article au lieu d'être remplacées par une supposition. Vous les demandez au fournisseur, à l'atelier ou à la personne qui connaît le produit. La fiche reste en attente, avec la mention « À compléter », tant que la réponse n'est pas saisie."
+    },
+    {
+      "question": "Comment éviter que toutes les descriptions se ressemblent ?",
+      "reponse": "Des descriptions moins répétitives viennent d'abord de données précises : usage, matière, entretien, dimensions. La consigne peut aussi changer selon la famille d'articles et interdire les formules creuses. Relisez plusieurs fiches voisines côte à côte, car la répétition se voit mal une page à la fois."
+    },
+    {
+      "question": "Que faire des textes envoyés par les fournisseurs ?",
+      "reponse": "Les textes des fournisseurs peuvent servir de source d'information, pour y relever matières, tailles et usages. La fiche est ensuite rédigée avec votre consigne et vos mots. Ajoutez ce que vos clients demandent souvent et que le texte du fournisseur ne dit pas."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois références fictives et leur état ; A12, à relire, est mise en couleur.",
+    "legende": "Données fictives : une fiche complète attend votre relecture, deux restent à compléter.",
+    "lignes": [
+      ["A12", "À relire"],
+      ["B07", "À compléter"],
+      ["C31", "À compléter"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos fiches produit rédigées par lots à partir de vos données",
+    "resume_court": "Chaque article complet reçoit un projet de description tiré de vos informations ; les manques sont listés et vous relisez avant mise en ligne.",
+    "ce_que_ca_change": "L'acheteur peut trouver la matière, la taille et le délai sur la page de l'article, et votre équipe relit des projets au lieu de partir d'une page blanche.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Votre catalogue compte cent articles, aux descriptions souvent recopiées du fournisseur. Le site paraît pauvre et ressemble à ceux des concurrents. Un client cherche la hauteur d'une lampe, ne la trouve pas, hésite puis quitte la page sans commander.",
+    "moyen": "Vos caractéristiques sont rassemblées dans un tableau, puis une consigne fixe le ton et les rubriques. Les descriptions sont rédigées par lots. Chaque information absente est listée à part, pour être complétée avant relecture.",
+    "etapes": [
+      "Vous fournissez la liste et ses caractéristiques",
+      "La consigne est réglée sur quelques articles",
+      "Vous relisez un échantillon et corrigez la consigne",
+      "Vous donnez votre accord lot par lot"
+    ],
+    "validation_humaine": "Vous relisez un échantillon et tous les articles sensibles, puis vous choisissez les lots à publier.",
+    "formation_associee": "Votre équipe apprend à rédiger une consigne et à relire les descriptions."
+  },
+  "a_verifier_droit": null
+}

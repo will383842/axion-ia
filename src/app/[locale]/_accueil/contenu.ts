@@ -33,7 +33,7 @@ export const TITRE = "Axion-IA.com : l’IA concrète pour votre entreprise";
 
 /** Meta description (le prix est un jeton ; ≤ `META_DESCRIPTION_MAX` une fois résolue). */
 export const DESCRIPTION_META =
-  "Transformez votre entreprise avec l’IA, de l’artisan au grand groupe : temps gagné, coûts réduits, équipes formées. Tout commence en une journée, {{PRIX}}.";
+  "Transformez votre entreprise avec l’IA, de l’artisan à la PME : temps gagné, coûts réduits, équipes formées. Tout commence en une journée, {{PRIX}}.";
 
 /** Sous-ligne de la carte d'aperçu `/api/og`. */
 export const OG_EYEBROW = "La Journée IA, dans vos locaux";
@@ -54,8 +54,9 @@ export const CONTENU = {
     // Les trois parties du h1 : IDENTIQUES aux clés `home.heroTitlePart1`,
     // `home.heroTitleEm` et `home.heroTitlePart2` de `src/messages/fr.json`
     // (verrouillé par `accueil-journee-ia.spec.ts`).
-    titrePartie1: "On vous parle d’IA partout. Vous ne savez plus par où commencer.",
-    titreEm: "Nous, si.",
+    // Accroche décidée par Williams le 22/12/2026 (la même que l'accueil v2027, `_v2027/Corps.tsx`).
+    titrePartie1: "Plus de rentabilité, moins de charges.",
+    titreEm: "Mettez l’IA au travail chez vous.",
     titrePartie2: "",
     sousTitre: `Commencez par la Journée IA, chez vous, partout en France. Le matin, nos collaborateurs regardent comment votre entreprise tourne vraiment et repèrent vos plus gros gains ; l’après-midi, ils forment vos équipes sur leurs vrais dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`,
     lienJournee: "Découvrir la Journée IA · {{PRIX}}",

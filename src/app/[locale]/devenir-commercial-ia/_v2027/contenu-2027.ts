@@ -119,7 +119,8 @@ export const LIENS = {
 
 export const COMMISSIONS = {
   titre: { avant: "Votre ", accent: "commission" } as TexteAccent,
-  libelle: "sur chaque Journée IA payée",
+  /** « à titre indicatif » reste VISIBLE à côté du montant (Williams, 11/11/2026). */
+  libelle: "sur chaque Journée IA payée, à titre indicatif",
   /** Rappel de prudence repris du balisage JobPosting (texte visible = texte balisé). */
   regle:
     "Elle vous est due quand l’entreprise a réglé sa facture ; elle est réduite au prorata en cas de remise et reprise en cas d’avoir.",
@@ -143,7 +144,7 @@ export interface QuestionApporteur {
 export const FAQ: ReadonlyArray<QuestionApporteur> = [
   {
     q: "Faut-il une entreprise pour devenir collaborateur Axion-IA.com ?",
-    r: "Oui : le contrat se signe avec un numéro SIREN valide et actif. Sans SIREN, nous vous expliquons comment créer une micro-entreprise en quelques jours.",
+    r: "Oui : vous intervenez comme indépendant (micro-entreprise ou société) et le contrat se signe avec un numéro SIREN valide et actif. Sans SIREN, nous vous expliquons comment créer une micro-entreprise en quelques jours.",
   },
   {
     q: "Quand suis-je payé ?",
@@ -182,7 +183,7 @@ export const FAQ: ReadonlyArray<QuestionApporteur> = [
 ];
 
 export const APPEL_FINAL = {
-  titre: { avant: "Prêt à ", accent: "présenter", apres: " ?" } as TexteAccent,
+  titre: { avant: "Prêt à ", accent: "présenter", apres: "\u00a0?" } as TexteAccent,
 };
 export const STATUT_PIED =
   "Les collaborateurs d’Axion-IA.com exercent sous leur propre statut professionnel.";

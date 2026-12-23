@@ -113,6 +113,9 @@ describe("deploy-coolify.yml — job warm : revalidation ISR et purge CF ciblée
       "/fr/audit",
       "/fr/formations",
       "/fr/implementation",
+      // Bloc « en images » lu en base sur les pages de service (PR 4502).
+      "/fr/journee-ia",
+      "/fr/un-a-un",
     ]) {
       expect(chemins.has(p), `${p} doit être revalidée après chaque déploiement`).toBe(true);
     }

@@ -115,16 +115,16 @@ export const PRESS_PITCH: { fr: PressPitchLocale; en: PressPitchLocale } = {
   fr: {
     eyebrow: "Pitch presse",
     short:
-      "Axion-IA (AXION IA SAS) est une start-up française qui aide les dirigeants de TPE et de PME à mettre l'intelligence artificielle en place pas à pas, avec l'équipe qu'ils ont déjà. Ses collaborateurs chiffrent ce que chaque tâche coûte, essaient à petite échelle sur de vrais dossiers, puis installent ce que le dirigeant décide de garder, partout en France.",
+      "Axion-IA.com (AXION IA SAS) est une start-up française qui aide les dirigeants de TPE et de PME à mettre l'intelligence artificielle en place pas à pas, avec l'équipe qu'ils ont déjà. Ses collaborateurs chiffrent ce que chaque tâche coûte, essaient à petite échelle sur de vrais dossiers, puis installent ce que le dirigeant décide de garder, partout en France.",
     boilerplate:
-      "Axion-IA (AXION IA SAS) est une start-up française d'intelligence artificielle appliquée à l'entreprise. Fondée et dirigée par Williams Jullin, elle accompagne avec ses collaborateurs les dirigeants de TPE et de PME : Journée IA, mise en place, automatisation, formation et coaching. Sa méthode tient en trois temps : Chiffrer, Essayer, Trancher. Les données sont hébergées dans l'Union européenne. Contact presse : presse@axion-ia.com.",
+      "Axion-IA.com (AXION IA SAS) est une start-up française d'intelligence artificielle appliquée à l'entreprise. Fondée et dirigée par Williams Jullin, elle accompagne avec ses collaborateurs les dirigeants de TPE et de PME : Journée IA, mise en place, automatisation, formation et coaching. Sa méthode tient en trois temps : Chiffrer, Essayer, Trancher. Les données sont hébergées dans l'Union européenne. Contact presse : presse@axion-ia.com.",
   },
   en: {
     eyebrow: "Press pitch",
     short:
-      "Axion-IA (AXION IA SAS) is a French start-up that helps leaders of small and medium-sized businesses put artificial intelligence in place step by step, with the team they already have. Its people cost out each task, try on a small scale with real files, then install what the business leader decides to keep, anywhere in France.",
+      "Axion-IA.com (AXION IA SAS) is a French start-up that helps leaders of small and medium-sized businesses put artificial intelligence in place step by step, with the team they already have. Its people cost out each task, try on a small scale with real files, then install what the business leader decides to keep, anywhere in France.",
     boilerplate:
-      "Axion-IA (AXION IA SAS) is a French start-up working on artificial intelligence applied to business. Founded and led by Williams Jullin, it supports leaders of small and medium-sized businesses with its people: AI Day, implementation, automation, training and coaching. Its method has three steps: cost, try, decide. Data is hosted in the European Union. Press contact: presse@axion-ia.com.",
+      "Axion-IA.com (AXION IA SAS) is a French start-up working on artificial intelligence applied to business. Founded and led by Williams Jullin, it supports leaders of small and medium-sized businesses with its people: AI Day, implementation, automation, training and coaching. Its method has three steps: cost, try, decide. Data is hosted in the European Union. Press contact: presse@axion-ia.com.",
   },
 };
 
@@ -496,7 +496,7 @@ const ALL_PRESS_FAQ: ReadonlyArray<PressFaqEntry> = [
     fr: {
       question: "Qui sont vos clients types ?",
       answer:
-        "Axion-IA.com accompagne tous types d'entreprises — artisans, TPE, PME, ETI, grandes organisations. La méthode s'adapte à l'échelle, mais reste identique : démo sur données réelles, plan chiffré, mise en production rapide.",
+        "Axion-IA.com accompagne les artisans, les TPE et les PME, les associations et les collectivités. La méthode s'adapte à l'échelle, mais reste identique : démo sur données réelles, plan chiffré, mise en production rapide.",
     },
     en: {
       question: "Who are your typical clients?",

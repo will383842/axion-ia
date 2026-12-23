@@ -1,0 +1,117 @@
+{
+  "id": "CV-27",
+  "requete_principale": "proposer un créneau annulé",
+  "titre_question": "Proposer un créneau annulé à la liste d'attente avec l'IA ?",
+  "meta_description": "Proposer un créneau annulé à la liste d'attente avec l'IA : tri des demandes, messages et première réponse. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut proposer un créneau annulé aux personnes en attente : elle retient les demandes compatibles, leur envoie un message et réserve pour la première réponse positive. Axion-IA.com met en place ce relais avec les TPE et les PME ; vous fixez les règles.",
+  "definition": "Proposer un créneau annulé consiste à offrir l'heure redevenue libre aux personnes qui attendaient un rendez-vous plus tôt, selon l'ordre et les conditions que vous fixez.",
+  "intertitres": {
+    "gain": "Proposer vite l'heure redevenue libre",
+    "demonstration": "Une annulation, deux propositions, une réservation",
+    "situation": "Le trou de 14 heures à l'institut",
+    "moyen": "De l'annulation à l'agenda mis à jour",
+    "conditions": "Une liste et un agenda bien tenus",
+    "validation": "Qui fixe l'ordre de la liste ?",
+    "questions": "Vos questions sur les places libérées"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA trie la liste d'attente selon la durée et l'horaire, envoie la proposition, réserve pour la première réponse positive et informe les autres contactées.",
+  "demonstration": {
+    "entree": [
+      "Mardi 9 mars 2027, 9 h : soin de 14 h annulé, une heure libre.",
+      "Attente, dans l'ordre : Nadia (une heure), Chloé (1 h 30).",
+      "Puis Léa (une heure), Sarah (une heure, après 17 h).",
+      "Léa écrit oui à 9 h 20 ; Nadia ne répond pas."
+    ],
+    "traitement": [
+      "Écarter les demandes trop longues ou hors horaire.",
+      "Proposer aux autres dans l'ordre, à dix minutes d'écart.",
+      "Premier oui : réserver, puis informer les autres contactées."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : créneau de 14 h proposé le 9 mars",
+      "colonnes": ["Personne", "Demande", "Proposition", "Résultat à 9 h 25"],
+      "lignes": [
+        ["Nadia", "1 heure", "À 9 h", "Informée"],
+        ["Chloé", "1 h 30", "Aucune", "Trop long"],
+        [
+          "Léa",
+          "1 heure",
+          "À 9 h 10 : « Place libre aujourd'hui à 14 h : la voulez-vous ? »",
+          "Réservé"
+        ],
+        ["Sarah", "1 heure", "Aucune", "Après 17 h"]
+      ]
+    },
+    "lecture": "Léa obtient la place. Nadia en est informée et reste en attente, comme Chloé et Sarah, dont la demande ne convient pas à ce créneau."
+  },
+  "prerequis": [
+    "Un agenda tenu à jour, où les annulations sont saisies.",
+    "Une liste d'attente qui note durée et horaires souhaités.",
+    "Un moyen d'envoyer les messages et de lire les réponses."
+  ],
+  "limites": [
+    "Une annulation notée tard dans l'agenda laisse trop peu de temps pour qu'une personne se déplace.",
+    "Une liste jamais nettoyée propose des heures à des personnes qui ont déjà trouvé un autre rendez-vous.",
+    "Une réponse ambiguë, comme une question sur le tarif, demande qu'une personne reprenne la conversation."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que fait l'IA quand deux personnes répondent presque ensemble ?",
+      "reponse": "L'IA attribue le créneau à la première réponse positive reçue, selon l'heure d'arrivée du message. La seconde personne est informée que la place est prise et reste sur la liste. Si vous préférez départager autrement, fixez cette règle avant la mise en place."
+    },
+    {
+      "question": "Peut-on faire passer certaines personnes avant les autres ?",
+      "reponse": "Oui, vous pouvez faire passer certaines personnes avant les autres, par exemple celles dont le soin a déjà été reporté. Elles reçoivent la proposition en premier, avec un délai pour répondre avant les suivantes. Vous gardez la possibilité d'attribuer une place vous-même, avant que les messages partent."
+    },
+    {
+      "question": "Que se passe-t-il si personne ne répond au message ?",
+      "reponse": "Si personne ne répond au message, le créneau reste libre et vous en êtes prévenu à l'heure choisie. Vous pouvez alors appeler une ou deux personnes, ou laisser la place ouverte à la réservation habituelle. Les silences ne retirent personne de la liste."
+    },
+    {
+      "question": "Comment alimenter la liste d'attente au fil des appels ?",
+      "reponse": "La liste d'attente s'alimente quand une personne demande une date plus proche, au téléphone ou par message. Notez son prénom, la durée du soin et les heures possibles. Sans ces précisions, le tri ne peut pas écarter les demandes incompatibles et contacte trop large."
+    },
+    {
+      "question": "Faut-il changer de logiciel d'agenda pour commencer ?",
+      "reponse": "Non, changer de logiciel d'agenda n'est pas toujours nécessaire pour commencer. Il faut vérifier que l'annulation peut être détectée et le nouveau rendez-vous inscrit. Quand ce n'est pas possible, l'annulation se déclare à la main et l'équipe recopie la réservation."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre demandes fictives pour un créneau libéré ; la réservation de Léa est mise en couleur.",
+    "legende": "Données fictives : la première réponse positive réserve l'heure.",
+    "lignes": [
+      ["Nadia", "Informée"],
+      ["Chloé", "Trop long"],
+      ["Léa", "Réservé"],
+      ["Sarah", "Après 17 h"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une place libérée proposée aux personnes en attente",
+    "resume_court": "Après une annulation, les demandes compatibles reçoivent la proposition et la première réponse positive réserve l'heure.",
+    "ce_que_ca_change": "L'heure libérée est proposée sans que vous interrompiez un soin pour téléphoner. Vous voyez ensuite qui a été contacté, qui a répondu et si l'heure reste libre dans l'agenda.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "À 9 heures, une cliente annule son soin de 14 heures. Quatre personnes avaient demandé à venir plus tôt ; leurs noms sont notés au dos de l'agenda. Vous êtes déjà en cabine, et personne n'a le temps de les appeler.",
+    "moyen": "L'annulation saisie dans l'agenda déclenche un tri de la liste d'attente. Les personnes dont la demande convient reçoivent la proposition l'une après l'autre, à quelques minutes d'écart. La première réponse positive réserve l'heure, et les autres contactées sont informées.",
+    "etapes": [
+      "Vous fixez l'ordre et les règles de priorité",
+      "La liste d'attente est reliée à l'agenda",
+      "Les messages partent après chaque annulation",
+      "Votre équipe relit le planning mis à jour"
+    ],
+    "validation_humaine": "Vous fixez les priorités, pouvez attribuer une place vous-même et reprenez les réponses qui posent question.",
+    "formation_associee": "Votre équipe apprend à tenir la liste d'attente."
+  },
+  "a_verifier_droit": null
+}

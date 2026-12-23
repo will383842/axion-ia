@@ -1,0 +1,109 @@
+{
+  "id": "MC-45",
+  "requete_principale": "tournée d'entretien de chaudières",
+  "titre_question": "Préparer la tournée d'entretien de chaudières avec l'IA ?",
+  "meta_description": "Préparer la tournée d'entretien de chaudières avec l'IA : visites groupées par secteur, contrats à renouveler. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut préparer une tournée d'entretien de chaudières en regroupant les visites par secteur et en signalant les contrats proches de leur fin. Axion-IA.com met en place ce calendrier avec les TPE et les PME ; le chef d'agence confirme la tournée avant l'envoi.",
+  "definition": "Une tournée d'entretien de chaudières est la suite des visites prévues chez les clients sous contrat, ordonnée par secteur et par horaire pour un technicien.",
+  "intertitres": {
+    "gain": "Des journées construites secteur par secteur",
+    "demonstration": "Quatre clients, deux secteurs, deux dates",
+    "situation": "Quand le classeur dicte le planning",
+    "moyen": "Du contrat à la proposition de rendez-vous",
+    "conditions": "Ce que le calendrier ne devine pas",
+    "validation": "Qui arrête la tournée ?",
+    "questions": "Vos questions sur les visites d'entretien"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA groupe les visites par secteur, repère les contrats proches de leur fin, envoie les propositions une fois confirmées et les comptes rendus relus.",
+  "demonstration": {
+    "entree": [
+      "Au 4 janvier 2027, visites à placer.",
+      "Créneaux du technicien : 12 janvier, 9 h, 11 h, 14 h ; 14 janvier, 9 h.",
+      "Clients : Roy (Nord), Faure (Sud), Blanc (Nord), Noël (Nord).",
+      "Fins de contrat : Faure 20 janvier, Roy 31 janvier, Blanc 15 février, Noël 30 juin."
+    ],
+    "traitement": [
+      "Chaque secteur a son jour, dans l'ordre de la liste.",
+      "Contrat finissant sous 60 jours (seuil choisi) : renouvellement à préparer, par échéance."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : visites proposées à quatre clients sous contrat",
+      "colonnes": ["Client", "Secteur", "Rendez-vous", "Fin du contrat", "Renouvellement"],
+      "lignes": [
+        ["Roy", "Nord", "12 janvier, 9 h", "31 janvier", "À préparer"],
+        ["Blanc", "Nord", "12 janvier, 11 h", "15 février", "À préparer"],
+        ["Noël", "Nord", "12 janvier, 14 h", "30 juin", "Plus tard"],
+        ["Faure", "Sud", "14 janvier, 9 h", "20 janvier", "À préparer"]
+      ]
+    },
+    "lecture": "Le technicien enchaîne trois visites au Nord, puis une au Sud. Le contrat de Faure finit dans seize jours : son renouvellement passe donc en premier."
+  },
+  "prerequis": [
+    "La liste des contrats avec adresse, secteur et date de fin.",
+    "Les créneaux disponibles de chaque technicien, tenus à jour.",
+    "Une adresse e-mail ou un téléphone pour joindre chaque client."
+  ],
+  "limites": [
+    "Un client absent ou qui ne répond pas laisse un trou que le calendrier ne comble pas seul.",
+    "Le regroupement par secteur ignore les bouchons et la durée réelle d'une visite compliquée."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que se passe-t-il si un client refuse le créneau proposé ?",
+      "reponse": "Un créneau refusé est remplacé par un autre, de préférence un jour où le technicien passe dans le même secteur. Le client répond ou appelle, puis la tournée est ajustée. Le chef d'agence voit les visites restées sans date et peut relancer les personnes concernées."
+    },
+    {
+      "question": "Comment insérer une panne urgente dans la journée ?",
+      "reponse": "Une panne urgente s'insère à la main : le chef d'agence la place, puis déplace les visites qui peuvent attendre. Les nouveaux horaires sont préparés pour les clients concernés et partent après son accord. Le reste de la tournée n'est pas modifié sans qu'il le voie."
+    },
+    {
+      "question": "Que devient le compte rendu après la visite ?",
+      "reponse": "Le compte rendu de visite est saisi ou dicté par le technicien, puis mis en forme, relu par lui et envoyé au client. Il reprend ce qui a été noté sur place. Une observation oubliée à la saisie n'y figure pas, d'où l'intérêt de noter tout de suite."
+    },
+    {
+      "question": "L'IA peut-elle dire si une chaudière est dangereuse ?",
+      "reponse": "Non, l'IA ne juge pas de la sécurité d'une chaudière ni de son état. Elle organise les rendez-vous et garde la trace de ce que le technicien a écrit. Ce qui touche à la sécurité se décide devant l'appareil, par la personne qui intervient."
+    },
+    {
+      "question": "Les contrats sans visite récente apparaissent-ils quelque part ?",
+      "reponse": "Oui, un contrat sans visite enregistrée peut figurer dans une liste à part, avec le nom du client et la date de fin. Cette liste sert à décider qui rappeler. Elle dépend des visites réellement saisies : un passage non noté fait apparaître le client à tort."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois fins de contrat du tableau fictif : Faure, Roy et Blanc ; celle de Faure est en couleur.",
+    "legende": "Données fictives : le contrat de Faure est le premier à finir.",
+    "lignes": [
+      ["Faure", "20 janvier"],
+      ["Roy", "31 janvier"],
+      ["Blanc", "15 février"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des visites d'entretien groupées et des renouvellements préparés",
+    "resume_court": "Les visites sont groupées par secteur et proposées aux clients, les renouvellements sont préparés et le compte rendu part après relecture.",
+    "ce_que_ca_change": "Le chef d'agence voit les visites à placer et les contrats qui approchent de leur fin. Les techniciens reçoivent des journées groupées par secteur.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Chaque visite se cale au téléphone, puis se note dans un classeur. Des clients oublient ou reportent, et le technicien traverse la ville entre deux rendez-vous. Un contrat se termine sans être proposé à nouveau, car personne n'y a pensé.",
+    "moyen": "Contrats, adresses et dates sont réunis dans un calendrier. Les visites à faire sont regroupées par secteur, puis proposées aux clients. Les renouvellements proches sont préparés, et chaque passage donne lieu à un compte rendu.",
+    "etapes": [
+      "Le chef d'agence liste contrats et échéances",
+      "Le calendrier et les secteurs sont réglés",
+      "Le chef d'agence confirme la tournée avant les envois",
+      "Le technicien saisit et relit son compte rendu"
+    ],
+    "validation_humaine": "Le chef d'agence confirme les tournées ; le technicien juge sur place de la sécurité.",
+    "formation_associee": "Votre équipe apprend à planifier les visites et à préparer les renouvellements."
+  },
+  "a_verifier_droit": null
+}

@@ -1,0 +1,109 @@
+{
+  "id": "JC-04",
+  "requete_principale": "suivre les délais de procédure",
+  "titre_question": "Suivre les délais de procédure avec l'IA ?",
+  "meta_description": "Suivre les délais de procédure avec l'IA : dates relevées dans les actes, rappels à deux personnes. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à suivre les délais de procédure en relevant les dates des actes reçus et en envoyant des rappels. Axion-IA.com met en place ce calendrier avec les petits cabinets d'avocats ; l'avocat confirme chaque date, une seconde personne la contrôle.",
+  "definition": "Suivre les délais de procédure consiste à noter les dates de chaque dossier contentieux, à les confirmer sur les actes, puis à les rappeler aux personnes désignées.",
+  "intertitres": {
+    "gain": "Des dates visibles par deux personnes",
+    "demonstration": "Trois dossiers, deux points à traiter",
+    "situation": "Un agenda d'un côté, un carnet ailleurs",
+    "moyen": "De l'acte reçu au rappel",
+    "conditions": "Ce qui peut fausser le calendrier",
+    "validation": "Qui confirme chaque date ?",
+    "questions": "Vos questions sur le suivi des dates"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit les actes déposés, propose les dates qui y figurent, signale les dates à confirmer ou absentes et envoie les rappels.",
+  "demonstration": {
+    "entree": [
+      "Lundi 14 septembre. Rappels à Me Lenoir et à Paul, second relecteur.",
+      "Dossier Marchal : audience le 14 octobre, confirmée et contrôlée.",
+      "Dossier Vidal : le calendrier reçu indique des conclusions le 23 septembre.",
+      "Dossier Perrin : jugement déposé ce matin, aucune date de suite saisie."
+    ],
+    "traitement": [
+      "Une date est retenue après confirmation de l'avocat et contrôle du second relecteur.",
+      "Les dates absentes ou non confirmées passent en tête, avec un rappel aux deux personnes."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : échéances de trois dossiers au 14 septembre",
+      "colonnes": ["Dossier", "Échéance", "Date", "État", "Rappel à"],
+      "lignes": [
+        ["Perrin", "Suite du jugement", "Non saisie", "À calculer", "Lenoir et Paul"],
+        ["Vidal", "Conclusions", "23 septembre", "À confirmer", "Lenoir et Paul"],
+        ["Marchal", "Audience", "14 octobre", "Retenue", "Lenoir et Paul"]
+      ]
+    },
+    "lecture": "Deux dossiers demandent une action : Me Lenoir calcule la date du dossier Perrin et confirme celle de Vidal, à neuf jours. Paul, destinataire des mêmes rappels, contrôle ensuite chaque date."
+  },
+  "prerequis": [
+    "Un accès aux actes et décisions reçus, sur papier ou en fichier.",
+    "Une liste des types d'échéances suivies par le cabinet.",
+    "Un avocat responsable et un second relecteur désignés par dossier."
+  ],
+  "limites": [
+    "Un acte resté dans une sacoche ou une messagerie personnelle n'entre pas dans le calendrier commun.",
+    "Un scan de travers ou une mention manuscrite peut conduire à proposer une mauvaise date.",
+    "L'IA ne choisit pas la règle à appliquer : le calcul d'un délai reste le travail de l'avocat."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'IA calcule-t-elle seule les délais d'un dossier ?",
+      "reponse": "Non, l'IA ne fixe seule aucun délai dans cette organisation. Elle relève les dates écrites dans les actes et signale celles qui manquent. Quand une date doit être déduite d'un jugement ou d'une décision, l'avocat la calcule, puis le second relecteur la contrôle sur la pièce."
+    },
+    {
+      "question": "Que faire si une date est mal lue sur un acte ?",
+      "reponse": "Une date mal lue se corrige au moment de la confirmation, pièce sous les yeux. Chaque ligne du calendrier renvoie à l'acte d'origine, pour que la comparaison prenne peu de gestes. Tant que les deux personnes n'ont pas vérifié, la ligne reste affichée comme à confirmer."
+    },
+    {
+      "question": "Comment arrivent les rappels aux deux personnes ?",
+      "reponse": "Les rappels arrivent par le moyen que le cabinet consulte déjà, par exemple la messagerie ou l'agenda. Vous choisissez combien de rappels envoyer et à quel moment. Chaque rappel nomme le dossier, l'échéance, la date et son état, sans reproduire le contenu de l'acte."
+    },
+    {
+      "question": "Que se passe-t-il quand une audience est déplacée ?",
+      "reponse": "Une audience déplacée se traite comme une nouvelle date : l'avis reçu est déposé, puis la modification est proposée sur la ligne du dossier. L'ancienne date reste consultable. La nouvelle attend la confirmation de l'avocat et le contrôle avant de remplacer les rappels en cours."
+    },
+    {
+      "question": "Faut-il abandonner l'agenda de chaque avocat ?",
+      "reponse": "Non, chaque avocat peut garder son agenda pour ses rendez-vous. Le calendrier commun devient la référence pour les échéances de procédure. Si votre logiciel le permet, les dates retenues peuvent aussi y être reportées ; on le vérifie au départ, avant de promettre quoi que ce soit à l'équipe."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois échéances fictives de dossiers ; la date non saisie du dossier Perrin est en couleur.",
+    "legende": "Données fictives : une date manquante ressort en tête de liste.",
+    "lignes": [
+      ["Perrin", "À calculer"],
+      ["Vidal", "À confirmer"],
+      ["Marchal", "Retenue"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les échéances de procédure du cabinet réunies et rappelées",
+    "resume_court": "Les dates relevées dans les actes sont réunies dans un calendrier commun, confirmées par l'avocat, contrôlées puis rappelées.",
+    "ce_que_ca_change": "Les échéances ne reposent plus sur la mémoire d'une seule personne. L'équipe voit les dates retenues et celles qui attendent encore une vérification.",
+    "ligne_des_comptes": "Temps de suivi des dossiers",
+    "situation_depart": "Au cabinet, la date d'audience du dossier Marchal figure dans l'agenda d'un avocat. Celle des conclusions du dossier Vidal est au crayon dans un carnet. Quand l'un des deux manque, la secrétaire feuillette les dossiers papier pour reconstituer la semaine.",
+    "moyen": "Les actes et décisions déposés sont lus, leurs dates proposées dans un calendrier commun. L'avocat les confirme, une seconde personne les contrôle, puis les rappels progressifs partent vers les deux. Une ligne sans date ou non confirmée reste en tête.",
+    "etapes": [
+      "Vous listez les échéances et les relecteurs",
+      "Le calendrier commun est réglé avec vous",
+      "Le cabinet dépose les actes reçus",
+      "Deux personnes vérifient chaque date"
+    ],
+    "validation_humaine": "L'avocat confirme chaque date sur l'acte et une seconde personne la contrôle avant qu'elle soit retenue.",
+    "formation_associee": "Votre équipe apprend à contrôler une date proposée et à l'inscrire."
+  },
+  "a_verifier_droit": null
+}
