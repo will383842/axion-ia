@@ -22,6 +22,7 @@ import { etapeRobotsDiff } from "../sondes/robots-diff";
 import { urlsDuSitemap } from "../sondes/tache";
 import { CLE_REGISTRE_DISPARUES, lireRegistre } from "../inventaire/registre-disparues";
 import { CLE_REFUS_ROBOTS_IA } from "../geo/robots-cloudflare";
+import { alertesHoraire, CLE_HORAIRE, lireDocHoraire } from "../cloudflare/horaire";
 import { construireCourrielAlertes } from "./courriel";
 import { lireClicsGoogleParTypePageEtJour } from "../lecture-unique/clics-google";
 import { lireMotifsParJour } from "../lecture-unique/etalonnage-indexation";
@@ -488,6 +489,15 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     };
   });
 
+  // P-obs-6 : relevé horaire Cloudflare ; éteint avec `EXPLORATION_HORAIRE_ENABLED`, illisible = silence.
+  const horaire =
+    env["EXPLORATION_HORAIRE_ENABLED"] === "true"
+      ? await sans(async () => {
+          const ligne = await d.prisma.contentGenConfig.findUnique({ where: { key: CLE_HORAIRE } });
+          return lireDocHoraire(ligne?.value ?? null);
+        })
+      : null;
+
   // K5 : le même journal que la console et l'alerte Telegram ; éteint avec `SEO_MOTIFS_JOUR_ENABLED`.
   const motifs = await sans<JournalMotifsLu | null>(async () => {
     if (!motifsJourActif(env)) return null;
@@ -573,6 +583,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesSortiesPlan(sortiesPlan, maintenant),
     ...alertesSondeurRobots(sondeurRobots, maintenant),
     ...alertesRobotsIaRefuses(refusRobotsIa, maintenant),
+    ...alertesHoraire(horaire, maintenant),
     ...robotsDiff,
     ...alertesCollecte(runs, maintenant),
     ...alertesMotifsJour(motifs, maintenant),

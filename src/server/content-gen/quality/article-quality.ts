@@ -14,7 +14,7 @@
  *   - qualityFromScores       : la formule (lisibilité en bande B2B + doctrine).
  */
 import { readabilityFitScore } from "./readability";
-import { titreSourceLisible } from "../shared/sources-et-chapo";
+import { nettoyerUrlSource, titreSourceLisible } from "../shared/sources-et-chapo";
 import type { SeoScoreInput } from "./seo-score";
 import { seoContentKind } from "../generators/seo-content-kind";
 
@@ -238,16 +238,19 @@ export function sourcesReellementCitees(
   const cites = urlsCiteesDansLeCorps(bodyHtml);
   const vus = new Set<string>();
   const out: Array<{ url: string; title: string }> = [];
-  const ajouter = (url: string, title: string | null | undefined) => {
-    if (!/^https?:\/\//i.test(url.trim())) return;
+  const ajouter = (urlBrute: string, title: string | null | undefined) => {
+    // Adresse nettoyée (accent grave, ponctuation en fin) et validée par new URL() ; sinon écartée.
+    const url = nettoyerUrlSource(urlBrute);
+    if (!url) return;
     const cle = cleUrl(url);
     if (vus.has(cle)) return;
     vus.add(cle);
-    out.push({ url: url.trim(), title: title ?? "" });
+    out.push({ url, title: title ?? "" });
   };
   if (sourcePrincipale) ajouter(sourcePrincipale.url, sourcePrincipale.title);
   for (const l of links ?? []) {
-    if (options?.toutesLues || cites.has(cleUrl(l.url))) ajouter(l.url, l.title);
+    const propre = nettoyerUrlSource(l.url);
+    if (propre && (options?.toutesLues || cites.has(cleUrl(propre)))) ajouter(propre, l.title);
   }
   return out;
 }

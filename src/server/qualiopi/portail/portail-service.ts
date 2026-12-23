@@ -340,6 +340,7 @@ export async function demanderAccesParEmail(email: string): Promise<void> {
     "fr",
     {
       stagiairePrenomNom: `${trainee.prenom} ${trainee.nom}`.trim(),
+      prenom: trainee.prenom,
       lienPortail,
     },
     {
