@@ -8,6 +8,21 @@ const sources = readdirSync(dossier)
   .filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts") && !f.endsWith(".spec.ts"))
   .map((f) => ({ f, texte: readFileSync(join(dossier, f), "utf8") }));
 
+/**
+ * Course avec un fichier témoin : `tests/unit/ci/mcp-ne-fuit-aucun-chemin-admin.spec.ts` crée puis
+ * retire `src/server/mcp/__temoin-de-garde.ts` pendant que ce test parcourt les sources. Un fichier
+ * ou dossier disparu entre le listage et sa lecture (ENOENT seulement) est ignoré ; toute autre
+ * erreur est relancée telle quelle.
+ */
+function siPresent<T>(lecture: () => T): T | undefined {
+  try {
+    return lecture();
+  } catch (erreur) {
+    if ((erreur as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw erreur;
+  }
+}
+
 describe("rôles de la chaîne : contrat de sécurité", () => {
   it("n'emploient ni Fable, ni Haiku, ni un autre fournisseur", () => {
     for (const { f, texte } of sources) {
@@ -28,7 +43,7 @@ describe("rôles de la chaîne : contrat de sécurité", () => {
     const racine = join(__dirname, "../../../..");
     const visites: string[] = [];
     const parcourir = (d: string) => {
-      for (const e of readdirSync(d, { withFileTypes: true })) {
+      for (const e of siPresent(() => readdirSync(d, { withFileTypes: true })) ?? []) {
         const p = join(d, e.name);
         if (e.isDirectory()) {
           if (
@@ -42,7 +57,9 @@ describe("rôles de la chaîne : contrat de sécurité", () => {
       }
     };
     parcourir(racine);
-    const fautifs = visites.filter((p) => /chaine\/roles/.test(readFileSync(p, "utf8")));
+    const fautifs = visites.filter((p) =>
+      /chaine\/roles/.test(siPresent(() => readFileSync(p, "utf8")) ?? ""),
+    );
     expect(fautifs).toEqual([]);
   });
 

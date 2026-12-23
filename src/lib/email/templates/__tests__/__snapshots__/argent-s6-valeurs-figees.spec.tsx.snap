@@ -1,0 +1,312 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`S6 — montants, numéros, échéances et liens figés > avoir (\`estAvoir\`), en 1`] = `
+{
+  "liens": [],
+  "objet": "Your credit note AXI-FACT-2026-042",
+  "valeurs": [
+    "AXI-FACT-2026-042",
+    "2 345,67 € TTC",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > avoir (\`estAvoir\`), fr 1`] = `
+{
+  "liens": [],
+  "objet": "Votre avoir AXI-FACT-2026-042",
+  "valeurs": [
+    "AXI-FACT-2026-042",
+    "2 345,67 € TTC",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > cancellation-confirmed-by-user 1`] = `
+{
+  "liens": [],
+  "objet": "Annulation confirmée",
+  "valeurs": [
+    "50 %",
+    "10 jours",
+    "bk-777",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > cancellation-confirmed-by-user — en anglais 1`] = `
+{
+  "liens": [],
+  "objet": "Cancellation confirmed",
+  "valeurs": [
+    "50%",
+    "bk-777",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > convention-envoi 1`] = `
+{
+  "liens": [
+    "https://axion-ia.com/fr/portail/signer/jeton-temoin",
+  ],
+  "objet": "Convention à signer — Formation témoin",
+  "valeurs": [
+    "AXI-FACT-2026-042",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > convention-envoi — en anglais 1`] = `
+{
+  "liens": [
+    "https://axion-ia.com/fr/portail/signer/jeton-temoin",
+  ],
+  "objet": "Agreement to sign — Formation témoin",
+  "valeurs": [
+    "AXI-FACT-2026-042",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > devis-commande-confirmation 1`] = `
+{
+  "liens": [],
+  "objet": "Commande confirmée — AXI-FACT-2026-042",
+  "valeurs": [
+    "AXI-FACT-2026-042",
+    "4 000,00 € HT",
+    "800,00 €",
+    "4 800,00 € TTC",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > devis-commande-confirmation — en anglais 1`] = `
+{
+  "liens": [],
+  "objet": "Order confirmed — AXI-FACT-2026-042",
+  "valeurs": [
+    "AXI-FACT-2026-042",
+    "4 000,00 €",
+    "800,00 €",
+    "4 800,00 €",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > facture-envoi 1`] = `
+{
+  "liens": [],
+  "objet": "Votre facture AXI-FACT-2026-042",
+  "valeurs": [
+    "AXI-FACT-2026-042",
+    "2 345,67 € TTC",
+    "11/08/2026",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > facture-envoi — en anglais 1`] = `
+{
+  "liens": [],
+  "objet": "Your invoice AXI-FACT-2026-042",
+  "valeurs": [
+    "AXI-FACT-2026-042",
+    "2 345,67 € TTC",
+    "11/08/2026",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > force-majeure-notice 1`] = `
+{
+  "liens": [],
+  "objet": "Force majeure — intervention annulée",
+  "valeurs": [
+    "10 jours",
+    "bk-777",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > force-majeure-notice — en anglais 1`] = `
+{
+  "liens": [],
+  "objet": "Force majeure — session cancelled",
+  "valeurs": [
+    "100%",
+    "bk-777",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > payment-failed 1`] = `
+{
+  "liens": [
+    "https://paiement.example.invalid/r/abc",
+  ],
+  "objet": "Paiement non abouti — AXI-INV-2026-007",
+  "valeurs": [
+    "1 234,56 € TTC",
+    "AXI-INV-2026-007",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > payment-failed — en anglais 1`] = `
+{
+  "liens": [
+    "https://paiement.example.invalid/r/abc",
+  ],
+  "objet": "Payment failed — AXI-INV-2026-007",
+  "valeurs": [
+    "1 234,56 € TTC",
+    "AXI-INV-2026-007",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > payment-link 1`] = `
+{
+  "liens": [
+    "https://paiement.example.invalid/c/abc",
+  ],
+  "objet": "Lien de paiement acompte — AXI-INV-2026-007",
+  "valeurs": [
+    "AXI-INV-2026-007",
+    "1 234,56 € TTC",
+    "15/11/2026",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > payment-link — en anglais 1`] = `
+{
+  "liens": [
+    "https://paiement.example.invalid/c/abc",
+  ],
+  "objet": "Deposit payment link — AXI-INV-2026-007",
+  "valeurs": [
+    "AXI-INV-2026-007",
+    "1 234,56 € TTC",
+    "15/11/2026",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > payment-receipt 1`] = `
+{
+  "liens": [
+    "https://axion-ia.com/fr/mes-donnees/booking/bk-777",
+  ],
+  "objet": "Paiement reçu — AXI-INV-2026-007",
+  "valeurs": [
+    "1 234,56 € TTC",
+    "AXI-INV-2026-007",
+    "13/10/2026",
+    "bk-777",
+    "bk-777",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > payment-receipt — en anglais 1`] = `
+{
+  "liens": [
+    "https://axion-ia.com/en/mes-donnees/booking/bk-777",
+  ],
+  "objet": "Payment received — AXI-INV-2026-007",
+  "valeurs": [
+    "1 234,56 € TTC",
+    "AXI-INV-2026-007",
+    "13/10/2026",
+    "bk-777",
+    "bk-777",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > qualiopi-relance-impayee 1`] = `
+{
+  "liens": [
+    "https://axion-ia.com/fr/facture/temoin",
+  ],
+  "objet": "Facture AXI-FACT-2026-099 — échéance dépassée",
+  "valeurs": [
+    "AXI-FACT-2026-099",
+    "3 456,78 € TTC",
+    "12/09/2026",
+    "17 jours",
+    "45,12 €",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > qualiopi-relance-impayee — en anglais 1`] = `
+{
+  "liens": [
+    "https://axion-ia.com/fr/facture/temoin",
+  ],
+  "objet": "Invoice AXI-FACT-2026-099 — payment overdue",
+  "valeurs": [
+    "AXI-FACT-2026-099",
+    "3 456,78 € TTC",
+    "12/09/2026",
+    "17 jours",
+    "45,12 €",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > relance — pré-en-tête avec ancienneté 1`] = `"3 456,78 € TTC reste dû — 17 jours après l&#x27;échéance."`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > relance — pré-en-tête sans ancienneté 1`] = `"3 456,78 € TTC reste dû."`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > relance — ton avant_contentieux 1`] = `
+{
+  "liens": [
+    "https://axion-ia.com/fr/facture/temoin",
+  ],
+  "objet": "Solde de la facture AXI-FACT-2026-099 — dernier avis avant recouvrement",
+  "valeurs": [
+    "AXI-FACT-2026-099",
+    "3 456,78 € TTC",
+    "17 jours",
+    "12/09/2026",
+    "45,12 €",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > relance — ton ferme 1`] = `
+{
+  "liens": [
+    "https://axion-ia.com/fr/facture/temoin",
+  ],
+  "objet": "Solde de la facture AXI-FACT-2026-099 — relance, règlement attendu",
+  "valeurs": [
+    "AXI-FACT-2026-099",
+    "3 456,78 € TTC",
+    "12/09/2026",
+    "17 jours",
+    "45,12 €",
+  ],
+}
+`;
+
+exports[`S6 — montants, numéros, échéances et liens figés > relance — ton mise_en_demeure 1`] = `
+{
+  "liens": [
+    "https://axion-ia.com/fr/facture/temoin",
+  ],
+  "objet": "MISE EN DEMEURE — solde de la facture AXI-FACT-2026-099 impayé",
+  "valeurs": [
+    "AXI-FACT-2026-099",
+    "3 456,78 € TTC",
+    "12/09/2026",
+    "17 jours",
+    "45,12 €",
+  ],
+}
+`;

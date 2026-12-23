@@ -61,6 +61,8 @@ import { libellePalier, tonPalier } from "@/server/qualiopi/financements/relance
 import { resoudreDestinataireRelance } from "@/server/qualiopi/financements/relance-destinataire";
 import { resteDuNetCents } from "@/server/qualiopi/crm/clients";
 import { enqueueEmail } from "@/server/queue/queues";
+import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
+import { estNomDeFactureProvisoire } from "@/server/qualiopi/financements/destinataire-facture";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
 
 /** Formatage monétaire des centimes (relance : montants lus par le client). */
@@ -1115,6 +1117,9 @@ export async function envoyerRelanceAction(
           raisonSociale: true,
           contactEmail: true,
           contactNom: true,
+          contactCivilite: true,
+          contactPrenom: true,
+          contactNomFamille: true,
           opco: true,
           opcoIdentifie: true,
           penalitesRetardActives: true,
@@ -1199,6 +1204,17 @@ export async function envoyerRelanceAction(
     }
   }
 
+  // Lot S6 — on ne salue le contact de la fiche que si le débiteur est le client
+  // ET que l'e-mail lui est adressé : jamais un financeur, un bénéficiaire ni
+  // une autre adresse saisie à la main.
+  const contactFiche = facture.client?.contactEmail?.trim().toLowerCase();
+  const salueContact =
+    debiteur.qualite === "entreprise" && !!contactFiche && to.toLowerCase() === contactFiche;
+  // Un repli (« À compléter »…) n'est pas un nom : la relance ne le redit pas.
+  const nomImprime = facture.destinataireNom?.trim();
+  const nomSurFacture =
+    nomImprime && !estNomDeFactureProvisoire(nomImprime) ? nomImprime : undefined;
+
   const { enqueued, garePourValidation = false } = await enqueueEmail(
     "qualiopi-relance-impayee",
     to,
@@ -1209,6 +1225,15 @@ export async function envoyerRelanceAction(
       // au gestionnaire d'un OPCO nommerait la mauvaise personne dans un
       // courrier qui peut être une mise en demeure.
       destinataireNom: debiteur.nom,
+      // Le nom IMPRIMÉ sur la facture, pour nommer le débiteur dans le message
+      // (jamais `debiteur.nom`, qui peut être le contact).
+      ...(nomSurFacture ? { nomSurFacture } : {}),
+      ...(salueContact && facture.client !== null
+        ? cleSalutation({
+            ...facture.client,
+            clientNom: facture.client.raisonSociale ?? "",
+          })
+        : {}),
       numeroFacture: facture.numero,
       // RESTE DÛ NET — jamais le TTC total : un client ayant versé son acompte
       // recevait sinon une relance au montant plein.

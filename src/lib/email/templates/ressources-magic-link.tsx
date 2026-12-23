@@ -4,11 +4,11 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation, type IdentiteSalutation } from "../salutation";
 import type { Locale } from "../../../../prisma/generated/client";
 
-interface Payload {
+interface Payload extends IdentiteSalutation {
   magicLink: string;
-  destinataireNom?: string;
   expiresInMin?: number;
 }
 
@@ -36,9 +36,7 @@ export function RessourcesMagicLinkEmail({
         Vos documents Axion-IA.com — supports, programmes, livrables — sont accessibles par le lien
         ci-dessous, sans mot de passe.
       </Text>
-      <Text style={emailStyles.paragraphStyle}>
-        Bonjour{p.destinataireNom ? ` ${p.destinataireNom}` : ""}, un clic suffit.
-      </Text>
+      <Text style={emailStyles.paragraphStyle}>{salutation(p, "fr")} un clic suffit.</Text>
 
       <Text
         style={{

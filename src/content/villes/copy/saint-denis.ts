@@ -303,7 +303,7 @@ const IMPLEMENTATION_FR: VilleServiceCopyLocale = {
 
 // === UN-A-UN ===
 const UN_A_UN_FR: VilleServiceCopyLocale = {
-  hero: "L'accompagnement individuel IA Axion-IA.com à Saint-Denis s'adresse au dirigeant, au manager ou à l'indépendant qui veut monter en compétences IA à son rythme — sur ses vrais cas métier de la logistique, de l'audiovisuel, du BTP ou de l'ESS. Format flexible : une à plusieurs journées, sur site dans la Plaine Saint-Denis ou à distance selon votre emploi du temps.",
+  hero: "L'accompagnement individuel IA Axion-IA.com à Saint-Denis s'adresse au dirigeant, au manager ou à l'indépendant qui veut monter en compétences IA à son rythme — sur ses propres cas métier de la logistique, de l'audiovisuel, du BTP ou de l'ESS. Format flexible : une à plusieurs journées, sur site dans la Plaine Saint-Denis ou à distance selon votre emploi du temps.",
   whyHere: [
     "Le tissu dyonisien concentre des profils très variés — dirigeants de PME logistiques, producteurs audiovisuels, conducteurs de travaux, responsables ESS — pour lesquels un accompagnement individuel est plus efficace qu'un collectif générique.",
     "Chaque session est construite autour de VOS cas métier réels : bons de livraison, scripts, devis BTP, dossiers ESS, emails — pas de générique.",

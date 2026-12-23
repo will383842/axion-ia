@@ -24,6 +24,7 @@ import { PRESTATIONS_NAV } from "../prestations-nav";
 export type IconeNav =
   | "audit"
   | "form"
+  | "auto"
   | "cog"
   | "talk"
   | "web"
@@ -106,6 +107,17 @@ export const PRESTATIONS: readonly LienNav[] = [
     descCourteFr: "Vos équipes, sur leurs propres dossiers.",
     descCourteEn: "Your teams, on their real files.",
     icone: "form",
+  },
+  {
+    id: "auto",
+    href: "/implementation/par-fonction",
+    fr: "Automatisations",
+    en: "Automations",
+    descFr: "Vos tâches répétitives faites par l’IA, fonction par fonction.",
+    descEn: "Your repetitive tasks done by AI, function by function.",
+    descCourteFr: "Vos tâches répétitives, faites par l’IA.",
+    descCourteEn: "Your repetitive tasks, done by AI.",
+    icone: "auto",
   },
   {
     id: "impl",

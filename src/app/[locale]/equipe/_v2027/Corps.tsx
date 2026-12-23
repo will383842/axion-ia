@@ -60,8 +60,6 @@ export interface GroupeEquipe2027 {
 
 export interface DonneesEquipe2027 {
   groupes: ReadonlyArray<GroupeEquipe2027>;
-  nbCollaborateurs: number;
-  nbVilles: number;
   /** `CarteHub` déjà rendue par la page (composant existant), ou rien si aucun point n'est placé. */
   carte: ReactNode | null;
   indexables: ReadonlyArray<{ slug: string; estDirigeantPrincipal: boolean }>;
@@ -123,7 +121,7 @@ function CartePersonne({ fiche }: { fiche: FichePublique }) {
 }
 
 export function CorpsEquipe2027({ donnees }: { donnees: DonneesEquipe2027 }) {
-  const { groupes, nbCollaborateurs, nbVilles, carte, indexables, dateMaj } = donnees;
+  const { groupes, carte, indexables, dateMaj } = donnees;
   // Le fil d'Ariane (`FilAriane`) émet déjà le BreadcrumbList : jamais deux sur la même page.
   // Le FAQPage est construit par `Faq` depuis la liste v2027 (texte visible = JSON-LD) : celui de l'ancien hub est retiré.
   const graphe = buildEquipeHubJsonLd(indexables, dateMaj).filter(
@@ -145,19 +143,6 @@ export function CorpsEquipe2027({ donnees }: { donnees: DonneesEquipe2027 }) {
             <span className="eq-m">{LEAD_COURT}</span>
             <span className="eq-d">{HUB_REPONSE}</span>
           </p>
-          <ul className="eq-chiffres" aria-label="L’équipe en chiffres">
-            {nbCollaborateurs > 0 ? (
-              <li>
-                <b>{nbCollaborateurs}</b>{" "}
-                {nbCollaborateurs > 1 ? "collaborateurs" : "collaborateur"}
-              </li>
-            ) : null}
-            {nbVilles > 0 ? (
-              <li>
-                <b>{nbVilles}</b> {nbVilles > 1 ? "lieux" : "lieu"}
-              </li>
-            ) : null}
-          </ul>
           <div className="eq-actions">
             <Link className="p27-btn" href={RESERVATION} prefetch={false}>
               {LIBELLE_APPEL}

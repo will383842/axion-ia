@@ -7,9 +7,8 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import type { Categorie, FichePublique } from "@/lib/equipe";
-import { intertitreCategorie, motCompteurCollaborateurs } from "@/lib/equipe/accords-hub";
+import { intertitreCategorie } from "@/lib/equipe/accords-hub";
 import { CATEGORIES } from "@/lib/equipe/categories";
-import type { Accord } from "@/lib/equipe/types";
 import { FOUNDER } from "@/lib/brand";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
@@ -107,9 +106,6 @@ export function HeroHub({
   motAccent,
   reponse,
   majIso,
-  nbCollaborateurs,
-  accordsCollaborateurs,
-  nbVilles,
   carteDispo,
   carteHref = "#carte",
   appelHref,
@@ -124,10 +120,6 @@ export function HeroHub({
   motAccent: string;
   reponse: string | null;
   majIso: string | null;
-  nbCollaborateurs: number;
-  /** E4 : accords des personnes comptées ; absent = « collaborateur(s) » comme avant. */
-  accordsCollaborateurs?: ReadonlyArray<Accord>;
-  nbVilles: number;
   carteDispo: boolean;
   carteHref?: string;
   appelHref: string;
@@ -234,21 +226,6 @@ export function HeroHub({
                   </svg>
                 </span>
               ))}
-              {nbCollaborateurs > 0 ? (
-                <p className="stk" data-hub-compte>
-                  <span>
-                    <b>{nbCollaborateurs}</b>
-                    {accordsCollaborateurs && accordsCollaborateurs.length === nbCollaborateurs
-                      ? motCompteurCollaborateurs(accordsCollaborateurs)
-                      : `collaborateur${nbCollaborateurs > 1 ? "s" : ""}`}
-                    {nbVilles > 0 ? (
-                      <>
-                        <br />· {nbVilles}&nbsp;lieu{nbVilles > 1 ? "x" : ""}
-                      </>
-                    ) : null}
-                  </span>
-                </p>
-              ) : null}
             </div>
           </div>
         </div>
@@ -426,10 +403,6 @@ export function SectionPersonnes({
                     )}
                   </span>
                 </h3>
-                <small>
-                  {g.fiches.length}
-                  <span className="sr-only"> personne{g.fiches.length > 1 ? "s" : ""}</span>
-                </small>
               </div>,
               ...g.fiches.map((f, fi) => {
                 const c = (

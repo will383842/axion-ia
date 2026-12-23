@@ -44,6 +44,7 @@ import {
   checkFactureParInscription,
 } from "@/server/qualiopi/financements/inter-entreprises";
 import { calculerEcheanceFacture } from "@/server/qualiopi/financements/conditions-client";
+import { NOM_ENTREPRISE_SANS_RAISON_SOCIALE } from "@/server/qualiopi/financements/destinataire-facture";
 import {
   emettreFaitFacture,
   transactionFaitFacturation,
@@ -189,7 +190,7 @@ export async function genererFactureParInscriptionAction(
   } else if (destinataire === "france_travail") {
     destinataireNom = "France Travail";
   } else {
-    destinataireNom = payeur?.raisonSociale ?? "Entreprise";
+    destinataireNom = payeur?.raisonSociale ?? NOM_ENTREPRISE_SANS_RAISON_SOCIALE;
     destinataireSiret = payeur?.siret ?? undefined;
     destinataireAdresse = payeur?.adresse ?? undefined;
   }

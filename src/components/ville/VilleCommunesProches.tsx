@@ -127,7 +127,6 @@ export async function VilleCommunesProches(props: VilleCommunesProchesProps) {
           <h2
             id={headingId}
             className="text-fg text-xl leading-tight font-semibold tracking-tight sm:text-2xl"
-            style={{ fontFamily: "var(--font-serif)" }}
           >
             {isFr ? `Communes proches de ${ville.nameFr}` : `Cities near ${ville.nameFr}`}
           </h2>
@@ -150,10 +149,7 @@ export async function VilleCommunesProches(props: VilleCommunesProchesProps) {
                   data-cta-tracking={verticale ? `ville_${verticale}_nearby` : `ville_hub_nearby`}
                   className="group hover:bg-sand focus-visible:ring-terracotta block rounded-lg px-3 py-2.5 transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                 >
-                  <span
-                    className="text-fg group-hover:text-terracotta block text-sm font-semibold tracking-tight transition"
-                    style={{ fontFamily: "var(--font-serif)" }}
-                  >
+                  <span className="text-fg group-hover:text-terracotta block text-sm font-semibold tracking-tight transition">
                     {v.nameFr}
                   </span>
                   <span className="text-fg-muted mt-0.5 block text-[11px] tabular-nums">

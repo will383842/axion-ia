@@ -647,34 +647,6 @@ export const CSS_HUB = `.hubm {
   color: var(--r-part);
   rotate: 6deg;
 }
-.hubm .stk {
-  left: 60%;
-  top: 70%;
-  width: 34%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--safran);
-  color: var(--ink);
-  rotate: -11deg;
-  display: grid;
-  place-content: center;
-  text-align: center;
-  line-height: 1.05;
-  font-weight: 800;
-  box-shadow:
-    0 16px 26px -14px rgba(30, 6, 0, 0.8),
-    inset 0 0 0 4px var(--safran),
-    inset 0 0 0 6px rgba(20, 16, 14, 0.55);
-  margin: 0;
-  font-size: clamp(0.6875rem, 2.4vw, 0.95rem);
-  padding: 0.4rem;
-}
-.hubm .stk b {
-  display: block;
-  font-size: 2.9em;
-  letter-spacing: -0.05em;
-  line-height: 0.9;
-}
 @media (min-width: 900px) {
   .hubm .hg {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
@@ -1046,12 +1018,6 @@ export const CSS_HUB = `.hubm {
   font-size: 1.0625rem;
   line-height: 1.2;
 }
-.hubm .leg .nb2 {
-  font-weight: 800;
-  font-size: 1.75rem;
-  letter-spacing: -0.04em;
-  color: var(--safran);
-}
 .hubm .leg .r-spec {
   --rc: var(--r-spec);
 }
@@ -1224,15 +1190,6 @@ export const CSS_HUB = `.hubm {
 .hubm .role-t .mk {
   width: 40px;
   height: 40px;
-}
-.hubm .role-t small {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--fg2);
-  letter-spacing: 0;
-  background: var(--sand);
-  border-radius: 999px;
-  padding: 0.1rem 0.7rem;
 }
 .hubm .pgrid {
   list-style: none;
@@ -2693,9 +2650,6 @@ export const CSS_HUB = `.hubm {
     font-size: 0.875rem;
     line-height: 1.15;
   }
-  .hubm .leg .nb2 {
-    font-size: 1.4rem;
-  }
   .hubm .regle,
   .hubm .cluster-note {
     font-size: 0.875rem;
@@ -3174,9 +3128,6 @@ export const CSS_HUB = `.hubm {
 .hubm .rs {
   flex-wrap: wrap;
 }
-.hubm .rs > span:last-child {
-  white-space: nowrap;
-}
 @media (max-width: 599px) {
   .hubm .rc .vd [aria-hidden] {
     display: none;
@@ -3192,10 +3143,6 @@ export const CSS_HUB = `.hubm {
   .hubm .leg .lb {
     font-size: 1rem;
   }
-}
-.hubm .leg .nb2 {
-  margin-left: auto;
-  padding-right: 0.2rem;
 }
 .hubm .etapes {
   display: none;
@@ -3396,15 +3343,6 @@ export const CSS_HUB = `.hubm {
     width: 64px;
     height: 64px;
   }
-  .hubm .pgrid > .role-t small {
-    position: absolute;
-    top: clamp(1.25rem, 2vw, 1.75rem);
-    right: clamp(1.25rem, 2vw, 1.75rem);
-    background: var(--safran);
-    color: var(--ink);
-    font-size: 1.125rem;
-    padding: 0.2rem 0.85rem;
-  }
   .hubm .pgrid > .role-t::after {
     content: "";
     position: absolute;
@@ -3539,17 +3477,9 @@ export const CSS_HUB = `.hubm {
       var(--color-ink)
     );
   }
-  .hubm .pgrid > .role-t small {
-    position: static;
-    align-self: flex-start;
-    order: 0;
-  }
   .hubm .pgrid > .role-t {
     flex-direction: column;
     justify-content: flex-start;
-  }
-  .hubm .pgrid > .role-t small {
-    margin-top: auto;
   }
   .hubm .pgrid > .pc-call,
   .hubm .pgrid > .pc-join {
@@ -4005,7 +3935,7 @@ export const CSS_HUB = `.hubm {
   margin: 0;
   padding: 0.7rem 0.5rem 0.6rem;
   display: grid;
-  grid-template-rows: 3.6rem auto auto 1fr;
+  grid-template-rows: 3.6rem auto 1fr;
   justify-items: center;
   align-items: start;
   gap: 0.15rem;
@@ -4051,12 +3981,6 @@ export const CSS_HUB = `.hubm {
   outline: 3px solid var(--safran);
   outline-offset: 2px;
   border-radius: 8px;
-}
-.hubm .om-n {
-  font-weight: 800;
-  font-size: 1.125rem;
-  line-height: 1;
-  color: var(--safran);
 }
 .hubm .om-pts {
   display: flex;

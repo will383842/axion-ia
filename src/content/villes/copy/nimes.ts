@@ -647,7 +647,7 @@ export const NIMES_COPY: VilleCopy = {
               "Construction d'un plan séance par séance calé sur vos outils (Claude, Mistral, GPT-4), vos livrables réels et les réalités du tissu économique gardois.",
           },
           {
-            step: "Séances pratiques sur vos vrais cas",
+            step: "Séances pratiques sur vos propres cas",
             detail:
               "Chaque séance travaille directement sur vos documents, vos prompts, votre workflow : devis BTP, bons de commande, comptes-rendus, qualification de leads commerciaux.",
           },
