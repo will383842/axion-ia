@@ -204,6 +204,12 @@ describe("anomalies : rien à envoyer", () => {
     ".debut@exemple.invalid",
     "fin.@exemple.invalid",
     "personne@exemple",
+    "prenom,nom@exemple.invalid",
+    "<personne@exemple.invalid>",
+    "personne(note)@exemple.invalid",
+    "personne@-exemple.invalid",
+    "personne@exemple;autre.invalid",
+    `personne@${"a".repeat(64)}.invalid`,
     `${"a".repeat(240)}@exemple.invalid`,
   ])("e-mail que le CRM refuserait (%s)", (personneEmail) => {
     expect(anomalie({ personneEmail })).toEqual({ motif: "invalide", champ: "personneEmail" });

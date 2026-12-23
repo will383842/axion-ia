@@ -84,8 +84,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Valeur restée chiffrée : l'appelant a oublié de la déchiffrer. */
 const CHIFFRE = /enc:v\d+:/;
 
-/** Plus stricte que la saisie du site : ni point en bord, ni deux points de suite. */
-const EMAIL = /^[^\s@.]+(?:\.[^\s@.]+)*@[^\s@.]+(?:\.[^\s@.]+)+$/;
+/** Plus stricte que la saisie du site : ponctuation réservée et points en trop refusés. */
+const LOCAL = String.raw`[^\s@.,;:<>()[\]\\"]+`;
+const LIBELLE = String.raw`[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?`;
+const EMAIL = new RegExp(`^${LOCAL}(?:\\.${LOCAL})*@${LIBELLE}(?:\\.${LIBELLE})+$`, "u");
 
 const GRAPHEMES = new Intl.Segmenter("fr", { granularity: "grapheme" });
 
