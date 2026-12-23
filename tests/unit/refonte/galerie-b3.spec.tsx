@@ -297,8 +297,13 @@ describe.each(["galerie-guides-stack", "galerie-fiche", "galerie-fiche-vue"])(
         /(?:^|\s)(?::root|body):has\(\.gf-vue:popover-open\)/g,
         " .p27",
       );
+      // Autre exception : réserver la place du bandeau cookies au défilement, sur les seules fiches d'image.
+      const sansBandeau = sansVueOuverte.replace(
+        /:root:has\(\.gf-page\):has\(\[data-cookies-2027\]:not\(\[hidden\]\)\)/g,
+        ".p27",
+      );
       // Police de repli : son nom n'appartient qu'à ces pages, elle ne change donc rien ailleurs.
-      const sansRepli = sansVueOuverte.replace(
+      const sansRepli = sansBandeau.replace(
         /@font-face \{\s*font-family: "Manrope Fiche Repli";[^}]*\}/g,
         "",
       );

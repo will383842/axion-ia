@@ -129,6 +129,38 @@ test("au clavier, aucun lien ni ligne à déplier de la fiche ne reste sous le b
   }
 });
 
+for (const [width, height] of [
+  [320, 568],
+  [390, 664],
+  [768, 700],
+  [1440, 700],
+] as const) {
+  test(`${width} × ${height} : toute la fiche au clavier, rien de choisi sous le bandeau`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/fr/galerie/${PHOTO}`);
+    await page.locator(".gf-actions .gf-btn").focus();
+    for (let i = 0; i < 14; i++) {
+      await page.keyboard.press("Tab");
+      // Seuls les éléments de la fiche et de son bas de page : le bandeau lui-même est hors sujet.
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const e = document.activeElement!;
+            const bandeau = document.querySelector("[data-cookies-2027]")!.getBoundingClientRect();
+            if (!e.closest(".gf-page, .gf-bas")) return true;
+            const r = e.getBoundingClientRect();
+            return (
+              r.bottom <= bandeau.top + 1 || r.right <= bandeau.left || r.left >= bandeau.right
+            );
+          }),
+        )
+        .toBe(true);
+    }
+  });
+}
+
 test("logo : le nom affiché est « Axion-IA.com »", async ({ page }) => {
   await page.goto(`/fr/galerie/${LOGO}`);
   await expect(page.locator("h1")).toHaveText("Logo Axion-IA.com horizontal sur fond blanc");

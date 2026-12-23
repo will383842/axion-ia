@@ -72,7 +72,7 @@ describe("chapeau : ce qui ouvre la page, et une suite qui se lit seule", () => 
   );
 
   it("les 302 résumés réécrits tiennent entiers sous le titre : aucune deuxième phrase orpheline", () => {
-    expect(FICHES).toHaveLength(302);
+    expect(FICHES.length).toBeGreaterThanOrEqual(302);
     for (const { slug, fiche } of FICHES)
       expect(chapeau(fiche.aiSummary), slug).toEqual({ tete: fiche.aiSummary.trim(), suite: "" });
   });

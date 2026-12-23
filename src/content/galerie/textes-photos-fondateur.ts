@@ -92,14 +92,14 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     title: "Williams Jullin en rendez-vous avec un dirigeant",
     metaTitle: "Williams Jullin en rendez-vous dirigeant · Axion-IA.com",
     metaDescription:
-      "Williams Jullin, fondateur d'Axion-IA.com, en blazer sombre, explique de ses deux mains à une table, une tasse et un porte-documents devant lui.",
+      "Williams Jullin, fondateur d'Axion-IA.com, en blazer sombre, explique en gestes à une table, une tasse et un porte-documents devant lui.",
     ogDescription:
       "Williams Jullin, fondateur d'Axion-IA.com, en rendez-vous avec un dirigeant autour d'une table.",
-    alt: "Williams Jullin, fondateur d'Axion-IA.com, en blazer sombre, les mains ouvertes, assis à une table avec une tasse et un porte-documents fermé",
+    alt: "Williams Jullin, fondateur d'Axion-IA.com, en blazer sombre sur chemise bleu clair à petits motifs, mains ouvertes, à table avec une tasse et un porte-documents",
     caption:
       "Mise en situation : Williams Jullin, fondateur d'Axion-IA.com, en rendez-vous avec un dirigeant.",
     description:
-      "Williams Jullin, fondateur d'Axion-IA.com, est assis à une table de réunion, en blazer sombre et chemise bleu clair. Williams Jullin parle, les deux mains ouvertes. Devant lui, une tasse blanche, un porte-documents fermé et un ordinateur portable.",
+      "Williams Jullin, fondateur d'Axion-IA.com, est assis à une table de réunion, en blazer sombre et chemise bleu clair à petits motifs. Williams Jullin parle, les deux mains ouvertes. Devant lui, une tasse blanche, un porte-documents fermé et un ordinateur portable.",
   },
   [`${P}visite-atelier-industriel-tablette`]: {
     title: "Williams Jullin en visite d'atelier, tablette en main",

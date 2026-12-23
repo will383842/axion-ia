@@ -963,7 +963,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                         rel="noopener noreferrer"
                         className="text-primary inline-flex min-h-11 items-center underline underline-offset-4"
                       >
-                        {image.licenseType ?? "CC BY 4.0"}
+                        {licenseLabel}
                       </a>
                     }
                   />

@@ -240,6 +240,8 @@ const borner = (min: number, v: number, max: number) => Math.min(max, Math.max(m
 const seuil = (ecran: number) => ecran - 17;
 const ORDINATEUR = seuil(1024);
 const PAGE_MIN = 320;
+/** Petit téléphone : requête de conteneur de la feuille, donc la largeur de la page, sans marge de barre. */
+const PETIT = 380;
 /** Au-delà, plus aucune taille ne change. */
 const PAGE_MAX = 1660;
 
@@ -251,8 +253,12 @@ export function geometrie(page: number) {
   const ordinateur = page >= ORDINATEUR;
   return {
     colonne: ordinateur ? (utile - borner(48, page * 0.045, 72)) / 2.25 : utile,
-    titre: ordinateur ? borner(38, 14.4 + page * 0.023, 52) : borner(30, 19.2 + page * 0.029, 40),
-    bref: ordinateur ? 21 : 19,
+    titre: ordinateur
+      ? borner(38, 14.4 + page * 0.023, 52)
+      : page < PETIT
+        ? 28
+        : borner(30, 19.2 + page * 0.029, 40),
+    bref: ordinateur ? 21 : page < PETIT ? 17 : 19,
   };
 }
 

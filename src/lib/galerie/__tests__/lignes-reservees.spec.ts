@@ -160,6 +160,14 @@ describe("accord avec les polices et les feuilles", () => {
     expect(lire("src/app/globals.css")).toContain(
       `size-adjust: ${ECHELLES.repliItalique! * 100}%;`,
     );
+    // Petit téléphone (moins de 380 px de page) : titre à 28 px, résumé à 17 px, des deux côtés.
+    expect(fiche).toMatch(
+      /@container fiche \(max-width: 379\.98px\) \{\s*\.p27 \.gf-intro \.p27-h \{\s*font-size: 1\.75rem;\s*\}\s*\.p27 \.gf-bref \{\s*font-size: 1\.0625rem;/,
+    );
+    for (const page of [320, 360, 379])
+      expect(geometrie(page)).toMatchObject({ titre: 28, bref: 17 });
+    for (const page of [380, 390]) expect(geometrie(page).bref).toBe(19);
+    expect(geometrie(380).titre).toBeCloseTo(30.22);
     // Une largeur en `ch` change avec la police : elle ramènerait le saut.
     expect(fiche).not.toMatch(/max-width: \d+ch/);
     for (const l of ["1320px", "1400px", "1520px"]) expect(socle).toContain(`--container: ${l};`);
