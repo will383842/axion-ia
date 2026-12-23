@@ -231,6 +231,29 @@ describe("tachePlansDuSiteIndex", () => {
     await passer("2026-12-19");
     expect(alerter).toHaveBeenCalledTimes(2);
   });
+  it("défaut qui dure : l'écran le montre chaque jour (constats), l'alerte ne part qu'une fois", async () => {
+    const m = monde({
+      "/sitemap-index.xml": { statut: 200, xml: idx("/a.xml") },
+      "/a.xml": { statut: 503, xml: "" },
+    });
+    const alerter = vi.fn(async (_a: Alerte) => true);
+    for (const jour of ["2026-12-16", "2026-12-17", "2026-12-18"]) {
+      await tachePlansDuSiteIndex({
+        ...m,
+        env: ENV,
+        base: "https://exemple.test",
+        alerter,
+        maintenant: () => new Date(`${jour}T10:00:00Z`),
+      });
+    }
+    expect(alerter).toHaveBeenCalledTimes(1);
+    const prisma = m.prisma as unknown as {
+      contentGenConfig: { findUnique: () => Promise<{ value: Record<string, unknown> }> };
+    };
+    const etat = (await prisma.contentGenConfig.findUnique()).value;
+    expect(etat["alertes"]).toHaveLength(1);
+    expect(etat["constats"]).toHaveLength(1);
+  });
   it("alerte non partie : retentée le lendemain", async () => {
     const m = monde({
       "/sitemap-index.xml": { statut: 200, xml: idx("/a.xml") },

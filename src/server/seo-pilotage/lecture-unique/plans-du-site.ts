@@ -3,7 +3,7 @@
  * constats sur l'index. Lecture seule, aucun appel externe. `null` = illisible ou jamais écrit : jamais un zéro.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { dateAvant80, type Palier, type Releve } from "../plans-du-site/mesure";
+import { dateAvant80, palierDe, type Palier, type Releve } from "../plans-du-site/mesure";
 import { CLE_CONFIG_PLANS_INDEX } from "../plans-du-site/index-tache";
 import { CLE_CONFIG_PLANS } from "../plans-du-site/tache";
 
@@ -50,11 +50,11 @@ export async function lirePlansDuSite(prisma: LecteurPlans): Promise<VuePlans | 
         (r): r is Releve => typeof r?.jour === "string" && typeof r?.part === "number",
       );
       const part = releves.at(-1)?.part ?? null;
-      const palier = p["palierAlerte"];
       return {
         chemin,
         part,
-        palier: palier === "attention" || palier === "urgent" ? palier : "ok",
+        // La mesure du jour, pas `palierAlerte` (mémoire des alertes parties).
+        palier: part === null ? "ok" : palierDe(part),
         date80: dateAvant80(releves),
         constats: constats.get(chemin) ?? [],
       };

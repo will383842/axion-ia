@@ -53,7 +53,7 @@ import { videosPubliees } from "@/server/videos/lecture";
 import { derniereModification } from "@/server/videos/sitemap";
 import { TOUR_PUBLIC } from "@/features/tour-de-france/visibilite";
 import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
-import { dateDuPlan, plusRecenteDate } from "./dates";
+import { dansLeDelai, dateDuPlan, plusRecenteDate } from "./dates";
 
 // Sub-sitemaps custom (Route Handlers XML brut, hors `generateSitemaps()`).
 // Référencés manuellement pour que Googlebot les découvre via l'index racine.
@@ -492,7 +492,7 @@ export async function GET(req?: Request): Promise<Response> {
       routes
         .filter(([chemin]) => customSitemaps.includes(chemin))
         .map(async ([chemin, charger]) => {
-          const date = await charger().then(dateDuPlan, () => undefined);
+          const date = await dansLeDelai(charger().then(dateDuPlan), undefined);
           return [chemin, date] as const;
         }),
     );
@@ -504,13 +504,12 @@ export async function GET(req?: Request): Promise<Response> {
   // gate anti-vide vit désormais dans le filtre `customSitemaps` ci-dessus.
   const generatedBlocks = await Promise.all(
     sitemaps.map(async ({ id }) => {
-      let lm: string | null = null;
-      try {
-        const entrees = await sitemap({ id: Promise.resolve(String(id)), strict: true });
-        lm = plusRecenteDate(entrees.map((e) => e.lastModified));
-      } catch {
-        lm = null;
-      }
+      let lm: string | null = await dansLeDelai(
+        sitemap({ id: Promise.resolve(String(id)), strict: true }).then((entrees) =>
+          plusRecenteDate(entrees.map((e) => e.lastModified)),
+        ),
+        null,
+      );
       lm ??= lastmodForGeneratedId(String(id), lastmods);
       // Les fiches de l'équipe sont dans le plan « pages » : il suit la plus récente, jamais dans le futur.
       if (String(id) === "pages") {

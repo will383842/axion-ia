@@ -38,6 +38,24 @@ describe("lirePlansDuSite", () => {
     expect(vue?.lignes[1]?.constats).toEqual(["date dans le futur"]);
   });
 
+  it("le palier affiché vient de la mesure du jour, pas de la mémoire d'alerte", async () => {
+    const vue = await lirePlansDuSite(
+      prisma({
+        "seo:plans-du-site": {
+          plans: {
+            // alerte jamais partie (canal en échec) : la mémoire reste « ok »
+            "/plein.xml": { releves: [{ jour: "2026-12-23", part: 0.9 }], palierAlerte: "ok" },
+            "/sans-releve.xml": { releves: [], palierAlerte: "urgent" },
+          },
+        },
+      }),
+    );
+    expect(vue?.lignes.map((l) => [l.chemin, l.palier])).toEqual([
+      ["/plein.xml", "urgent"],
+      ["/sans-releve.xml", "ok"],
+    ]);
+  });
+
   it("base en panne : null", async () => {
     const p = {
       contentGenConfig: {

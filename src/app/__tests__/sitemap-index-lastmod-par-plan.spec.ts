@@ -41,6 +41,7 @@ vi.mock("@/app/sitemap", async (orig) => {
   };
 });
 
+import { DELAI_DATE_PLAN_MS } from "../sitemap-index.xml/dates";
 import { GET } from "../sitemap-index.xml/route";
 
 const dateDe = (xml: string, chemin: string) =>
@@ -87,4 +88,22 @@ describe("sitemap-index.xml · date réelle par plan", () => {
     const xml = await (await GET()).text();
     expect(dateDe(xml, "/sitemap-carrieres.xml")).toBeDefined();
   });
+
+  it("plan qui ne répond pas : l'index part après le délai, avec la date générale", async () => {
+    vi.useFakeTimers();
+    try {
+      const jamais = () => new Promise<never>(() => undefined);
+      m.carrieres.mockImplementation(jamais);
+      m.sitemap.mockImplementation(async (p: { id: Promise<string> }) =>
+        (await p.id) === "pages" ? jamais() : [],
+      );
+      const reponse = GET();
+      await vi.advanceTimersByTimeAsync(3 * DELAI_DATE_PLAN_MS);
+      const xml = await (await reponse).text();
+      expect(dateDe(xml, "/sitemap-carrieres.xml")).toBeDefined();
+      expect(dateDe(xml, "/sitemap/pages.xml")).toBeDefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  }, 10_000);
 });

@@ -34,3 +34,23 @@ export async function dateDuPlan(
     return undefined;
   }
 }
+
+/** Délai maximal de lecture d'UN plan : au-delà, l'index part avec la date générale. */
+export const DELAI_DATE_PLAN_MS = 5_000;
+
+/** Le résultat de `lecture`, ou `repli` si elle échoue ou dépasse le délai. Ne rejette jamais. */
+export async function dansLeDelai<T>(
+  lecture: Promise<T>,
+  repli: T,
+  ms: number = DELAI_DATE_PLAN_MS,
+): Promise<T> {
+  let minuteur: ReturnType<typeof setTimeout> | undefined;
+  const delai = new Promise<T>((resoudre) => {
+    minuteur = setTimeout(() => resoudre(repli), ms);
+  });
+  try {
+    return await Promise.race([lecture.catch(() => repli), delai]);
+  } finally {
+    clearTimeout(minuteur);
+  }
+}

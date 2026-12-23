@@ -82,17 +82,42 @@ describe("sonde « espaces privés » (R1)", () => {
     expect(r.familles.find((x) => x.famille === "console")?.statut).toBe("grave");
   });
 
-  it("api : 401 et 403 ok, 200 GRAVE", async () => {
-    const f403 = conformes({
-      "/api/admin/embeddings-health": () => rep("", { status: 403, headers: PRIVE }),
-    });
-    expect((await sonder(f403)).familles.find((x) => x.famille === "api")?.statut).toBe("ok");
-    const f200 = conformes({
-      "/api/admin/embeddings-health": () => rep("{}", { status: 200, headers: PRIVE }),
-    });
-    const r = await sonder(f200);
-    expect(r.familles.find((x) => x.famille === "api")?.statut).toBe("grave");
-    expect(r.statut).toBe("grave");
+  it("api : 401 ok, 403 (défi Cloudflare) indisponible, 200 GRAVE", async () => {
+    const api = async (status: number, corps = "") => {
+      const r = await sonder(
+        conformes({
+          "/api/admin/embeddings-health": () => rep(corps, { status, headers: PRIVE }),
+        }),
+      );
+      return { r, fam: r.familles.find((x) => x.famille === "api") };
+    };
+    expect((await api(401, "{}")).fam?.statut).toBe("ok");
+    const refus = await api(403);
+    expect(refus.fam?.statut).toBe("indisponible");
+    expect(refus.fam?.motifs).toEqual(["refus_403"]);
+    expect(refus.r.statut).toBe("indisponible");
+    const ouvert = await api(200, "{}");
+    expect(ouvert.fam?.statut).toBe("grave");
+    expect(ouvert.r.statut).toBe("grave");
+  });
+
+  it("redirection temporaire vers la connexion sans Cache-Control : conforme ; publique ou 301 : signalée", async () => {
+    const consoleAvec = async (status: number, headers: Record<string, string>) => {
+      const r = await sonder(
+        conformes({
+          "/fr/prefixe-factice": () =>
+            rep("", { status, headers: { location: "/fr/connexion", ...headers } }),
+        }),
+      );
+      return r.familles.find((x) => x.famille === "console");
+    };
+    expect((await consoleAvec(302, {}))?.statut).toBe("ok");
+    expect((await consoleAvec(307, {}))?.statut).toBe("ok");
+    expect((await consoleAvec(302, { "cache-control": "public, max-age=60" }))?.motifs).toEqual([
+      "cache_non_prive",
+    ]);
+    expect((await consoleAvec(301, {}))?.motifs).toEqual(["cache_non_prive"]);
+    expect((await consoleAvec(302, { "cf-cache-status": "HIT" }))?.statut).toBe("grave");
   });
 
   it("statut global : une famille indisponible → 'indisponible', jamais 'ok'", async () => {
