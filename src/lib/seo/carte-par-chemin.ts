@@ -691,7 +691,6 @@ const SOUS_PAGES: ReadonlyArray<
   ["/implementation", "/implementation/par-techno", "L'IA selon votre pile technique", "technique"],
   ["/audit", "/audit/cible", "Un audit IA ciblé sur un besoin", "ciblé"],
   ["/audit", "/audit/strategique-pme", "Un audit IA stratégique pour PME", "stratégique"],
-  ["/audit", "/audit/strategique-eti", "Un audit IA stratégique pour ETI", "ETI"],
   ["/audit", "/audit/demande", "Demandez votre audit IA", "audit"],
   [
     "/sites-web-augmentes",

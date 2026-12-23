@@ -183,7 +183,7 @@ export const FAQ: ReadonlyArray<QuestionApporteur> = [
 ];
 
 export const APPEL_FINAL = {
-  titre: { avant: "Prêt à ", accent: "présenter", apres: " ?" } as TexteAccent,
+  titre: { avant: "Prêt à ", accent: "présenter", apres: "\u00a0?" } as TexteAccent,
 };
 export const STATUT_PIED =
   "Les collaborateurs d’Axion-IA.com exercent sous leur propre statut professionnel.";

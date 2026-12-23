@@ -46,26 +46,9 @@ import {
   hubsTypePourLlms,
   sectionCollaborateursLlms,
 } from "@/app/_llms/collaborateurs";
+import { mentionSituationsLlms, situationsPourLlms } from "@/app/_llms/situations";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
-
-/** Les situations ouvertes (titre et adresse), ou une chaîne vide. Clé éteinte : le catalogue n'est pas chargé. */
-async function sectionSituationsLlms(): Promise<string> {
-  if (!casConcretsAllumes()) return "";
-  try {
-    const [{ situationsOuvertes }, { urlSituation }] = await Promise.all([
-      import("@/lib/cas-concrets/situations-publication"),
-      import("@/lib/cas-concrets/situations-seo"),
-    ]);
-    const lignes = situationsOuvertes().map(
-      (s) => `- [${s.titre_question}](${urlSituation(s.slug)})`,
-    );
-    return lignes.length > 0 ? `## Partir de votre situation\n\n${lignes.join("\n")}\n\n` : "";
-  } catch (err) {
-    console.error("[llms.txt] situations omises :", err);
-    return "";
-  }
-}
 
 export async function construireLlmsTxt(): Promise<{ texte: string; blogIndisponible: boolean }> {
   let blogIndisponible = false;
@@ -121,13 +104,11 @@ export async function construireLlmsTxt(): Promise<{ texte: string; blogIndispon
     : "";
   // Les ANCIENS cas restent éteints (retrait du 2026-11-08). La ligne suit aussi la clé du hub 2027, dont les pages
   // sont des exemples types : ne jamais les annoncer comme des missions réalisées.
+  // Les pages de situation y sont comptées ; leur liste est dans `/llms-full.txt` (ce fichier-ci est plafonné).
   const ligneCasConcrets =
     CAS_CONCRETS_AFFICHES || casConcretsAllumes()
-      ? `- [Cas concrets](${SITE_URL}/fr/cas-concrets): exemples types de tâches préparées par l'IA, non tirés de clients réels.\n`
+      ? `- [Cas concrets](${SITE_URL}/fr/cas-concrets): exemples types de tâches préparées par l'IA, non tirés de clients réels.${mentionSituationsLlms(await situationsPourLlms())}\n`
       : "";
-
-  // Situations des cas concrets : la section n'existe que si au moins une page est ouverte.
-  const sectionSituations = await sectionSituationsLlms();
 
   // Vidéos : la section et son plan du site n'existent que s'il y a des vidéos publiées.
   const videosListe = auFormatNorme(sectionVideosLlms(videos, SITE_URL));
@@ -165,7 +146,7 @@ ${ligneMentionsLegalesLlms(SITE_URL)}
 - [Presse](${SITE_URL}/fr/presse): dossier de presse.
 - [Accessibilité](${SITE_URL}/fr/accessibilite): ${ACCESSIBILITE_LLMS}
 
-${sectionCollaborateurs}${sectionSituations}${sectionBlog}${sectionVideos}
+${sectionCollaborateurs}${sectionBlog}${sectionVideos}
 ## Optional
 
 - [Version complète](${SITE_URL}/llms-full.txt): réponses développées, conditions de la garantie, glossaire, FAQ, galerie.

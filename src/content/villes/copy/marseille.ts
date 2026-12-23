@@ -73,7 +73,7 @@ export const MARSEILLE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation marseillaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du commerce marseillais aux grands groupes logistiques du Vieux-Port ou du quartier Joliette.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation marseillaise et chiffre le retour sur investissement à 12-24 mois. Un audit sur devis, le même pour tous dans sa méthode, ajusté aux TPE du commerce marseillais, aux PME logistiques du quartier Joliette, aux associations et aux collectivités.",
         whyHere: [
           "Marseille est l'un de nos pôles d'intervention prioritaires sur la façade méditerranéenne : transport maritime, logistique portuaire, santé/biotech et services sont nos secteurs de prédilection dans la métropole.",
           "Le tissu économique marseillais concentre des profils B2B atypiques à fort potentiel IA : opérateurs logistiques multi-modaux (export, dédouanement, TMS), ETI industrielles Château-Gombert, cabinets de santé Luminy, directions IA des filiales CMA CGM.",
@@ -112,13 +112,13 @@ export const MARSEILLE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, négoces, agences ou cabinets marseillais jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les transitaires, courtiers maritimes, agences BTP, cabinets médicaux ou tech de quelques dizaines à 250 collaborateurs.",
           },
@@ -138,11 +138,11 @@ export const MARSEILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Marseille ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons ensemble le rythme dès le brief de cadrage, en tenant compte de vos contraintes opérationnelles portuaires ou logistiques.",
+            a: "La réponse dépend de votre métier et du nombre de processus à étudier : un transitaire et un hôtel n'ont pas les mêmes documents à nous montrer. Nous calons ensemble la durée dès le brief de cadrage, avant de commencer, en tenant compte de vos contraintes opérationnelles portuaires ou logistiques.",
           },
           {
             q: "Quel ROI puis-je attendre pour une PME marseillaise du transport ?",
-            a: "Sur les audits Stratégique PME, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les tâches documentaires (codification douanière, traitement connaissements, comptes-rendus) ou commerciales (qualification leads export). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Le livrable le précise à partir de vos dossiers. Il décrit les tâches documentaires (codification douanière, traitement des connaissements, comptes-rendus) ou commerciales (qualification de leads export) à automatiser, donne le gain estimé pour chacune et fixe un ordre des priorités. Nous n'avançons aucun montant avant d'avoir fait cette analyse avec vos équipes.",
           },
           {
             q: "Mes données portuaires ou médicales restent-elles confidentielles ?",
@@ -165,7 +165,7 @@ export const MARSEILLE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Le plan d'action remis est portable — exécutable par tout cabinet de la Région Sud ou par vos équipes en interne, sans contrat de suivi obligatoire.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated in your Marseille organization and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Marseille commerce micro-businesses to large logistics groups at the Vieux-Port or Joliette district.",
+        hero: "Axion-IA.com's AI audit maps what can be automated in your Marseille organization and quantifies the 12-24 month return on investment. One audit on quote, with the same method for everyone, adjusted to Marseille commerce micro-businesses, logistics SMEs in the Joliette district, associations and local authorities.",
         whyHere: [
           "Marseille is one of our priority hubs on the Mediterranean coast: maritime transport, port logistics, health/biotech and services are our core sectors in the metro area.",
           "Marseille's business fabric concentrates atypical B2B profiles with high AI potential: multimodal logistics operators (exports, customs, TMS), industrial Château-Gombert mid-caps, Luminy health practices, AI teams at CMA CGM subsidiaries.",
@@ -204,13 +204,13 @@ export const MARSEILLE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Marseille freelancers, traders, agencies or practices up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for freight forwarders, maritime brokers, construction agencies, health practices or tech firms from a few dozen to 250 staff.",
           },
@@ -230,11 +230,11 @@ export const MARSEILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Marseille?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the framing brief, taking into account your port or logistics operational constraints.",
+            a: "The answer depends on your trade and the number of processes to study: a freight forwarder and a hotel do not have the same documents to show us. We agree on the duration together at the framing brief, before starting, taking into account your port or logistics operational constraints.",
           },
           {
             q: "What ROI can I expect for a Marseille transport SME?",
-            a: "On SME Strategic audits, identified 12-month ROI typically represents several FTEs saved on documentary tasks (customs coding, bill-of-lading processing, reports) or commercial ones (export lead qualification). The deliverable details exact figures for your case.",
+            a: "The deliverable sets it out from your own files. It describes the documentary tasks (customs coding, bill-of-lading processing, reports) or commercial ones (export lead qualification) to automate, gives the estimated gain for each and sets an order of priorities. We put forward no amount before doing this analysis with your teams.",
           },
           {
             q: "Does my port or medical data stay confidential?",

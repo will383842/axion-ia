@@ -186,12 +186,12 @@ export const CHAPITRES_AUTRES = CHAPITRES.slice(4);
 export const PROFILS = [
   {
     nom: "TPE",
-    effectif: "moins de 10 salariés",
+    effectif: "Une petite équipe",
     lundi: "Mêmes pages, en plus court : le feu des données et la charte suffisent pour commencer.",
   },
   {
     nom: "PME",
-    effectif: "10 à 249 salariés",
+    effectif: "Une ou deux équipes",
     lundi:
       "Chronométrez trois tâches répétitives d’une même équipe, testez-les, puis lancez un premier essai de 90 jours sur la meilleure.",
   },

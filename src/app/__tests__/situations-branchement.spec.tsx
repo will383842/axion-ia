@@ -1,6 +1,6 @@
 /**
  * Pages de SITUATION reliées au reste du site : hub des cas concrets, page de cas, plan du site, index des plans,
- * `/llms.txt`. Éteintes, rien n'apparaît ; allumées, les liens mènent aux adresses que la route construit.
+ * `/llms.txt`, `/llms-full.txt`. Éteintes, rien n'apparaît ; allumées, les liens mènent aux adresses que la route construit.
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -66,7 +66,9 @@ vi.mock("@/app/_llms/collaborateurs", async (original) => ({
 import { donneesHub, donneesPageCas } from "@/app/[locale]/cas-concrets/_v2027/donnees";
 import { HubCasConcrets } from "@/app/[locale]/cas-concrets/_v2027/Hub";
 import { PageCas } from "@/app/[locale]/cas-concrets/_v2027/PageCas";
+import { propreLlms } from "@/app/_llms/faits-communs";
 import { construireLlmsTxt } from "@/app/_llms/llms-txt-court";
+import { GET as llmsLong } from "@/app/llms-full.txt/route";
 import { GET as planDesCas } from "@/app/sitemap-cas-concrets.xml/route";
 import { GET as indexDesPlans } from "@/app/sitemap-index.xml/route";
 import { tousLesCas } from "@/lib/cas-concrets/chargeur";
@@ -175,17 +177,39 @@ describe("plans du site", () => {
   });
 });
 
-describe("/llms.txt", () => {
-  it("éteint : ni section ni adresse", async () => {
-    const { texte } = await construireLlmsTxt();
-    expect(texte).not.toContain("## Partir de votre situation");
-    expect(adresses(texte)).toEqual([]);
-  });
+describe("/llms.txt et /llms-full.txt", () => {
+  const court = async () => (await construireLlmsTxt()).texte;
+  const long = async () => (await llmsLong()).text();
+  const TITRE = "## Partir de votre situation";
+  const ligneHub = (t: string) => t.split("\n").find((l) => l.startsWith("- [Cas concrets]"))!;
 
-  it("allumé : une section, une ligne par situation ouverte, aux bonnes adresses", async () => {
+  it("éteint : ni section, ni adresse, ni compte", async () => {
+    for (const texte of [await court(), await long()]) {
+      expect(texte).not.toContain(TITRE);
+      expect(adresses(texte)).toEqual([]);
+    }
+    expect(ligneHub(await court())).not.toContain("situation de dirigeant");
+  }, 60_000);
+
+  it("allumé, fichier court : le nombre exact sur la ligne du hub, sans la liste", async () => {
+    const eteint = await court();
     h.situations = true;
-    const { texte } = await construireLlmsTxt();
+    const texte = await court();
+    expect(ligneHub(texte)).toContain(
+      `${situationsOuvertes().length} pages partent d'une situation de dirigeant.`,
+    );
+    expect(texte).not.toContain(TITRE);
+    expect(adresses(texte)).toEqual([]);
+    // Fichier plafonné (llms-cible.spec.ts) : l'allumage n'ajoute qu'une courte phrase.
+    expect(texte.length - eteint.length).toBeLessThan(80);
+  }, 60_000);
+
+  it("allumé, fichier long : une section, une ligne par situation dont le titre convient à ce canal", async () => {
+    h.situations = true;
+    const texte = await long();
     expect(texte.match(/^## Partir de votre situation$/gm)).toHaveLength(1);
-    expect(adresses(texte)).toEqual(situationsOuvertes().map((s) => s.slug));
-  });
+    const attendues = situationsOuvertes().filter((s) => propreLlms(s.titre_question));
+    expect(attendues.length).toBeGreaterThan(30);
+    expect(adresses(texte)).toEqual(attendues.map((s) => s.slug));
+  }, 60_000);
 });

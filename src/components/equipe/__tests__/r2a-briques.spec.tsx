@@ -204,11 +204,7 @@ describe("boutons : anneau de focus jamais bleu", () => {
 describe("BandeauAppel", () => {
   it("h2 relié, fond terracotta foncé, réassurance en liste, svg masqués", () => {
     const { container } = render(
-      <BandeauAppel
-        titre="Parlons"
-        texte="Un texte."
-        reassurance={["45 minutes", "Sans engagement"]}
-      >
+      <BandeauAppel titre="Parlons" texte="Un texte." reassurance={["Gratuit", "Sans engagement"]}>
         <button type="button">Réserver</button>
       </BandeauAppel>,
     );

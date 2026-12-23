@@ -111,7 +111,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Île-de-France, pour entreprises, associations et collectivités. Paris, La Défense.",
     metaDescEn:
-      "AI audit in Île-de-France. 5 services for SMBs in the Paris region: AI audit, training, implementation, 1-to-1 executive coaching, AI web platforms/SaaS. Mid-caps and large accounts also covered. Paris, La Défense.",
+      "AI audit in Île-de-France. 5 services for SMBs in the Paris region: AI audit, training, implementation, 1-to-1 executive coaching, AI web platforms/SaaS. Multi-site organisations also covered. Paris, La Défense.",
     audienceLocalFr:
       "L'Île-de-France concentre un tissu dense d’entreprises — artisans dans tous les arrondissements parisiens, commerçants de la petite couronne, PME tech à Boulogne-Billancourt et Saint-Denis, professions libérales du 16ᵉ et du 8ᵉ. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
     audienceLocalEn:
@@ -139,7 +139,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Auvergne-Rhône-Alpes, pour entreprises, associations et collectivités. Lyon, Annecy.",
     metaDescEn:
-      "AI audit in Auvergne-Rhône-Alpes. 5 services for SMBs: AI audit, corporate training, implementation, 1-to-1 coaching, AI web platforms/SaaS. Deep-tech mid-caps also covered. Lyon, Annecy, Clermont.",
+      "AI audit in Auvergne-Rhône-Alpes. 5 services for SMBs: AI audit, corporate training, implementation, 1-to-1 coaching, AI web platforms/SaaS. Deep-tech companies also covered. Lyon, Annecy, Clermont.",
     audienceLocalFr:
       "L'Auvergne-Rhône-Alpes compte un tissu dense d’entreprises, du Pays roannais aux vallées alpines. Restaurateurs et hôteliers à Annecy et Chamonix, artisans bouchers à Lyon Confluence, PME mécaniques de la Loire et de la plasturgie d'Oyonnax, cabinets de conseil sur Part-Dieu, e-commerces de Lyon et d’Annecy. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
     audienceLocalEn:
@@ -167,7 +167,7 @@ export const REGIONS: ReadonlyArray<Region> = [
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Provence-Alpes-Côte d'Azur, pour entreprises, associations et collectivités. Marseille, Aix.",
     metaDescEn:
-      "AI audit in Provence-Alpes-Côte d'Azur. 5 services for SMBs: AI audit, training, implementation, 1-to-1 coaching, AI web platforms/SaaS. Mid-caps and tech also covered. Marseille, Aix, Nice, Toulon, Cannes.",
+      "AI audit in Provence-Alpes-Côte d'Azur. 5 services for SMBs: AI audit, training, implementation, 1-to-1 coaching, AI web platforms/SaaS. Tech companies also covered. Marseille, Aix, Nice, Toulon, Cannes.",
     audienceLocalFr:
       "Provence-Alpes-Côte d'Azur abrite un tissu dense d’entreprises ancrées dans le territoire — hôteliers et restaurateurs azuréens, viticulteurs varois, négociants marseillais, cabinets d'avocats à Aix, agences immobilières cannoises, artisans du Var et des Alpes. La Journée IA se tient dans les locaux de votre entreprise, quel que soit votre secteur : l’audit part de vos tâches réelles.",
     audienceLocalEn:
@@ -279,9 +279,9 @@ export const REGIONS: ReadonlyArray<Region> = [
     publicationPhase: 1,
     noindex: false,
     pitchFr:
-      "PIB 122 Md€, ETI industrielles familiales (Le Mans, Cholet, Vendée), naval (STX Saint-Nazaire), agro-alimentaire. La Journée IA s’y tient dans les locaux de votre entreprise.",
+      "PIB 122 Md€, industries familiales (Le Mans, Cholet, Vendée), naval (STX Saint-Nazaire), agro-alimentaire. La Journée IA s’y tient dans les locaux de votre entreprise.",
     pitchEn:
-      "GDP €122 B, family industrial mid-caps (Le Mans, Cholet, Vendée), naval (STX Saint-Nazaire), agri-food. The AI Day takes place at your company’s premises.",
+      "GDP €122 B, family-run industry (Le Mans, Cholet, Vendée), naval (STX Saint-Nazaire), agri-food. The AI Day takes place at your company’s premises.",
     metaTitleFr: "Pays de la Loire · Audit, Formation, Coaching, SaaS",
     metaDescFr:
       "Audit IA, formation, implémentation, coaching en Pays de la Loire, pour entreprises, associations et collectivités. Nantes.",

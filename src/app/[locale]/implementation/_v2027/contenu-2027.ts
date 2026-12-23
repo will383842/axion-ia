@@ -765,7 +765,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
         titre: "Clients à risque",
         texte:
           "Vous êtes alerté quand un client montre des signes de départ, pour le rappeler à temps.",
-        public: "Abonnements, services récurrents",
+        public: "Services récurrents",
         icone: "t-bell",
       },
       {

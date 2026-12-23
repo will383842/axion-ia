@@ -240,7 +240,7 @@ export default async function AutomatisationCategoryPage({ params }: Props) {
       <JsonLd data={faqJsonLd} scriptId={`jsonld-par-fonction-${slug}-faq`} />
 
       <CtaBlock
-        eyebrow={isFr ? "Forfait fixe · sans abonnement" : "Fixed fee · no subscription"}
+        eyebrow={isFr ? "Forfait fixe" : "Fixed fee"}
         title={isFr ? "Vous payez une fois." : "You pay"}
         titleEm={isFr ? "C'est à vous." : "once."}
         titleTail={isFr ? "" : " It's yours."}

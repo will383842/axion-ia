@@ -42,7 +42,7 @@ const FAQS_BY_SERVICE: Record<
       },
       en: {
         q: "Do you run AI audits in Paris and Greater Paris?",
-        a: "Yes. We work in Paris and across Greater Paris, at your premises. Four audit tiers are available based on your size (micro-business, SME, mid-cap, large enterprise) and scope, on quote.",
+        a: "Yes. We work in Paris and across Greater Paris, at your premises. The targeted audit covers one department, the strategic audit covers several; each is priced on a written quote, after a conversation.",
       },
     },
     {
@@ -145,7 +145,7 @@ const FAQS_BY_SERVICE: Record<
       },
       en: {
         q: "Which regions are most active in AI implementation?",
-        a: "Île-de-France (large-enterprise HQs, scale-ups), Auvergne-Rhône-Alpes (Lyon industry), Hauts-de-France (Lille logistics), Pays de la Loire (Nantes-Cholet family mid-caps), Occitanie (Toulouse aerospace). We work in every region, on quote.",
+        a: "Île-de-France (company HQs, scale-ups), Auvergne-Rhône-Alpes (Lyon industry), Hauts-de-France (Lille logistics), Pays de la Loire (Nantes-Cholet family-run industry), Occitanie (Toulouse aerospace). We work in every region, on quote.",
       },
     },
   ],
@@ -158,7 +158,7 @@ const FAQS_BY_SERVICE: Record<
       },
       en: {
         q: "Do you build AI platforms in Paris and Greater Paris?",
-        a: "Yes, we build for companies in Paris and across Greater Paris. We work with startups as well as SMEs and mid-caps. Projects run in hybrid mode: on-site kick-off and demos, remote sprint development.",
+        a: "Yes, we build for companies in Paris and across Greater Paris. We work with startups as well as small businesses and SMEs. Projects run in hybrid mode: on-site kick-off and demos, remote sprint development.",
       },
     },
     {
@@ -191,7 +191,7 @@ const FAQS_BY_SERVICE: Record<
       },
       en: {
         q: "Which regions are most active for AI platform development?",
-        a: "Île-de-France (HQs and scale-ups), Auvergne-Rhône-Alpes (Lyon tech industry), Occitanie (Toulouse SaaS), Brittany (naval and agri-tech), Pays de la Loire (Nantes mid-caps). We work in every region, on quote.",
+        a: "Île-de-France (HQs and scale-ups), Auvergne-Rhône-Alpes (Lyon tech industry), Occitanie (Toulouse SaaS), Brittany (naval and agri-tech), Pays de la Loire (Nantes industry). We work in every region, on quote.",
       },
     },
   ],
