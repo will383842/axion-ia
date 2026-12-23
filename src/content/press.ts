@@ -312,11 +312,13 @@ export const PRESS_KIT_ASSETS: ReadonlyArray<PressKitAsset> = [
     format: "JPG",
     fr: {
       title: "Photo fondateur",
-      description: "Portrait carré 2048 × 2048 px, libre pour usage éditorial presse.",
+      description:
+        "Portrait carré 2048 × 2048 px. Tous droits réservés : reproduction sur accord écrit préalable.",
     },
     en: {
       title: "Founder photo",
-      description: "Square portrait, 2048 × 2048 px, free for editorial press use.",
+      description:
+        "Square portrait, 2048 × 2048 px. All rights reserved: reproduction requires prior written consent.",
     },
   },
   {
