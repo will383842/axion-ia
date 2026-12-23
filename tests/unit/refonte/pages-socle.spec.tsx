@@ -142,6 +142,13 @@ describe("interrupteur des pages", () => {
       // Lot 9 :
       "livres",
       "livre-fiche",
+      // Lot 10 :
+      "blog-rubrique",
+      "blog-facette",
+      "porte-formateur",
+      "espace-formateur",
+      // Lot 11 :
+      "porte-apporteur",
       // Allumage lot 4 : carrières et candidatures, apporteurs, départements.
       "carrieres",
       "carriere-offre",
@@ -191,11 +198,11 @@ describe("choix.ts (sans mock de @/auth)", () => {
       vi.resetModules();
       vi.doMock("@/lib/refonte/apercu", () => ({ lireApercu: async () => apercu }));
       const { pageNouvelle: pn } = await import("@/lib/refonte/choix");
-      expect(await pn("porte-apporteur", "fr")).toBe(apercu);
+      expect(await pn("landing-tour", "fr")).toBe(apercu);
       expect(await pn("tarifs", "fr")).toBe(true);
     }
     vi.doUnmock("@/lib/refonte/apercu");
-    const m = avecApercu("porte-apporteur", { title: "x" });
+    const m = avecApercu("landing-tour", { title: "x" });
     expect(m.robots).toEqual({ index: false, follow: false });
     expect(m.title).toBe("x");
     // page allumée : métadonnées telles quelles, aucun noindex

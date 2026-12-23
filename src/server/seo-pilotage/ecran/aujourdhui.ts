@@ -250,6 +250,18 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: true,
   },
   {
+    cle: "echantillon-familles",
+    libelle: "Échantillon « Explorée, non indexée » par famille d'URL",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "analytique-horaire",
+    libelle: "Relevé heure par heure de Cloudflare (erreurs et cache)",
+    cadence: "toutes les heures",
+    quotidienne: true,
+  },
+  {
     cle: "offres-google",
     libelle: "Retraits des offres expirées auprès de Google",
     cadence: "chaque jour",
