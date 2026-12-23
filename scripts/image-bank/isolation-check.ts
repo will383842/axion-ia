@@ -233,6 +233,11 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // ils lisent donc volontairement le module image-bank pour le contrôler.
   "tests/unit/seo/galerie-url-unique.spec.ts",
   "tests/unit/seo/sitemap-hygiene.spec.ts",
+  // 2026-12-22 (licence et crédit) : gardes du semis et des fichiers des lots. Ils comparent les
+  // licences écrites par `seed-images.cjs` à celles que le module affiche, et relisent le crédit
+  // des fichiers avec les lecteurs XMP du module. Lecture seule.
+  "tests/unit/seo/credit-fichiers-lots.spec.ts",
+  "tests/unit/seo/seed-images-licence.spec.ts",
   // 2026-11-30 (G4, cache d'un an sur URL versionnée) : la route qui SERT les
   // fichiers de la banque (`/image-bank/<id>/<fichier>`) et son test lisent le
   // dossier de stockage et l'en-tête de cache du module (règle D3 : immutable

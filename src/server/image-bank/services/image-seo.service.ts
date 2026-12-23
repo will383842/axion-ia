@@ -16,6 +16,7 @@ import {
   DEFAULT_ACCESSIBILITY_FEATURES,
   DEFAULT_ACCESSIBILITY_HAZARD,
   DEFAULT_COPYRIGHT_HOLDER,
+  DEFAULT_CREDIT_TEXT,
   DEFAULT_LICENSE_TYPE,
   DEFAULT_LICENSE_URL,
   resolveCopyrightHolder,
@@ -44,12 +45,25 @@ import {
  * d'attribution visible). Titulaire par défaut → société légale « Axion IA SAS » ;
  * titulaire réel (photographe, tiers) → conservé tel quel.
  */
-/** Crédit des images génériques (décision de Will, 02/12/2026). */
+/** Titulaire des droits et créateur des images de la banque (décision de Will, 02/12/2026). */
 export const CREDIT_ORGANISATION = "Axion IA SAS";
 
 export function resolveCreditHolder(raw?: string | null): string {
   const holder = resolveCopyrightHolder(raw);
-  return holder === DEFAULT_COPYRIGHT_HOLDER ? CREDIT_ORGANISATION : holder;
+  // « AXION IA SAS » (ancienne saisie) est la même société : une seule graphie affichée.
+  return holder === DEFAULT_COPYRIGHT_HOLDER ||
+    holder.toUpperCase() === CREDIT_ORGANISATION.toUpperCase()
+    ? CREDIT_ORGANISATION
+    : holder;
+}
+
+/**
+ * Ligne de crédit affichée (page, `creditText`, `photoshop:Credit` des fichiers) : la marque
+ * « Axion-IA.com » quand la société est titulaire (décision de Will, 22/12/2026), sinon le tiers.
+ */
+export function resolveCreditLine(raw?: string | null): string {
+  const holder = resolveCreditHolder(raw);
+  return holder === CREDIT_ORGANISATION ? DEFAULT_CREDIT_TEXT : holder;
 }
 
 /**
@@ -104,12 +118,14 @@ export function proprietesLicence(args: {
 }): Record<string, unknown> {
   const { image } = args;
   const creditHolder = resolveCreditHolder(image.copyrightHolder);
+  const creditText = resolveCreditLine(image.copyrightHolder);
   const referenceDate = image.publishedAt ?? image.updatedAt ?? image.createdAt;
-  // Logo d'Axion IA : tous droits réservés. Ni licence, ni page d'acquisition, ni crédit à reprendre.
+  // Logo d'Axion IA : tous droits réservés. Ni licence, ni page d'acquisition.
   const logo = imageEstUnLogo(image);
-  // Photo sous « tous droits réservés » (ex. photos du fondateur) : mêmes règles que le logo pour
+  // Photo sous « tous droits réservés » (dont toute photo du fondateur) : mêmes règles que le logo pour
   // la licence (aucune `license`, aucune `acquireLicensePage`), mais le crédit reste donné.
-  const reservee = estSousDroitsReserves({ licenseType: licenceAffichee(image) });
+  const licence = licenceAffichee(image);
+  const reservee = estSousDroitsReserves({ licenseType: licence });
   return {
     // Créateur : la Person « Williams Jullin » seulement si l'image porte son
     // portrait ; sinon l'Organization (même @id que le graphe).
@@ -133,17 +149,15 @@ export function proprietesLicence(args: {
     copyrightNotice: logo
       ? `© ${referenceDate.getFullYear()} ${creditHolder} — ${MENTION_LOGO_DROITS_RESERVES}`
       : reservee
-        ? mentionDroitsReserves(creditHolder, referenceDate.getFullYear(), args.locale)
+        ? mentionDroitsReserves(creditHolder, referenceDate.getFullYear(), args.locale, licence)
         : buildCopyrightNotice(image, referenceDate, args.locale),
-    ...(logo
+    creditText,
+    ...(logo || reservee
       ? {}
-      : reservee
-        ? { creditText: creditHolder }
-        : {
-            license: image.licenseUrl || DEFAULT_LICENSE_URL,
-            acquireLicensePage: args.pageUrl,
-            creditText: creditHolder,
-          }),
+      : {
+          license: image.licenseUrl || DEFAULT_LICENSE_URL,
+          acquireLicensePage: args.pageUrl,
+        }),
   };
 }
 

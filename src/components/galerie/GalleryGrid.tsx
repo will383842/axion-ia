@@ -139,7 +139,7 @@ export function GalleryGrid({
                       tête de page ; un badge de moins de 16 px n'y est pas toléré. */}
                   {isCompact &&
                     estSousLicenceLibre({ ...img, slug: t.slug, slugCanonique: img.slug }) && (
-                      <span className="absolute right-2 bottom-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                      <span className="bg-mocha text-mocha-fg absolute right-2 bottom-2 rounded px-2 py-0.5 text-base font-semibold md:text-sm">
                         CC BY 4.0
                       </span>
                     )}

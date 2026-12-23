@@ -95,7 +95,7 @@ export const OFFRES_HUB: ReadonlyArray<{
     cle: "formations",
     href: LIENS.formations,
     nom: "Formations IA",
-    texte: "Pour que vos équipes apprennent sur leurs vrais dossiers.",
+    texte: "Pour que vos équipes apprennent sur leurs propres documents.",
   },
   {
     cle: "implementation",
@@ -120,7 +120,7 @@ export const OFFRES_HUB: ReadonlyArray<{
 export const LIEN_VILLES = { href: LIENS.implantations, nom: "Voir nos implantations" } as const;
 
 export const HUB_GENERAL_FR: ContenuHub = {
-  h1: "Banque d’images sur l’IA : libres de droits, licence CC BY",
+  h1: "Banque d’images sur l’IA, CC BY 4.0 sauf images réservées",
   titre: "Images sur l'IA pour les organisations",
   meta: "Des visuels pour expliquer l’IA à votre équipe : Journée IA, audit, formations. CC BY, à créditer, sauf logos Axion-IA.com et images à droits réservés.",
   intro:
@@ -129,7 +129,7 @@ export const HUB_GENERAL_FR: ContenuHub = {
     {
       question: "Puis-je utiliser ces images pour mon entreprise ?",
       answer:
-        "Oui, y compris pour un usage commercial, sauf les logos d'Axion IA, tous droits réservés, et les images à droits réservés. Pour les autres images, la licence CC BY demande de citer l'auteur : reprenez le crédit de la page de l'image avec un lien vers elle.",
+        "Oui, y compris pour un usage commercial, sauf les logos d'Axion-IA.com, tous droits réservés, et les images à droits réservés. Pour les autres images, la licence CC BY demande de citer l'auteur : reprenez le crédit de la page de l'image avec un lien vers elle.",
     },
     {
       question: "Par où commencer quand on découvre l'IA ?",
@@ -266,13 +266,14 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
   logo: {
     h1: "Le logo Axion-IA.com, prêt à télécharger",
     titre: "Télécharger le logo, tous droits réservés",
-    meta: "Vous citez Axion-IA.com dans un article ou un programme ? Téléchargez ici le logo de l'entreprise, en plusieurs formats. Logo Axion IA : tous droits réservés.",
+    meta: "Vous citez Axion-IA.com ? Téléchargez le logo en plusieurs formats. Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé.",
     intro:
-      "Vous préparez un article, une annonce ou un programme qui mentionne Axion-IA.com et il vous faut le bon logo ? Cette rubrique rassemble les logos de la marque. Axion IA SAS est une start-up française. Avec ses collaborateurs, elle aide les entreprises, associations et collectivités à passer à l'IA. Prenez de préférence le fichier tel quel, sans l'étirer, pour que chacun le reconnaisse. Logo Axion IA : tous droits réservés. Ajouter ce logo à votre support ne signifie pas qu'Axion-IA.com approuve son contenu. En cas de doute sur un usage, écrivez-nous avant de publier.",
+      "Vous préparez un article, une annonce ou un programme qui mentionne Axion-IA.com et il vous faut le bon logo ? Cette rubrique rassemble les logos de la marque. Axion IA SAS est une start-up française. Avec ses collaborateurs, elle aide les entreprises, associations et collectivités à passer à l'IA. Prenez de préférence le fichier tel quel, sans l'étirer, pour que chacun le reconnaisse. Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé. Ajouter ce logo à votre support ne signifie pas qu'Axion-IA.com approuve son contenu. En cas de doute sur un usage, écrivez-nous avant de publier.",
     faq: [
       {
         question: "Puis-je réutiliser le logo ?",
-        answer: "Logo Axion IA : tous droits réservés.",
+        answer:
+          "Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé.",
       },
       {
         question: "Afficher le logo vaut-il partenariat ?",

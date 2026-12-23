@@ -71,7 +71,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Refonte 2027 : gabarit `noindex, follow`, seulement si la clé vaut « nouvelle » ou en aperçu admin.
   if (await nouvelle2027(locale)) {
     const { metaActivite } = await import("../../_v2027/meta-2027");
-    return avecApercu("secteur-activite", await metaActivite(r.sector.slug));
+    return avecApercu("secteur-activite", await metaActivite(r.sector.slug, r.service.slug));
   }
   const isFr = locale === "fr";
   const title = isFr

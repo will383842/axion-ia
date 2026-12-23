@@ -14,6 +14,7 @@ import {
   CHEMIN_PORTE_DIAGNOSTIC,
   ETAPES_AVANT,
   ETAPES_FIL,
+  INDISPONIBLE,
   MENTION_RESERVE,
   PICTO_ETAPE_3,
   PORTES,
@@ -41,13 +42,18 @@ export function Ico({
   nom,
   vue = 24,
   className,
+  taille,
 }: {
   nom: string;
   vue?: number | string;
   className?: string;
+  /** Côté en pixels, quand la feuille de la page n'en donne pas. */
+  taille?: number;
 }) {
   return (
     <svg
+      width={taille}
+      height={taille}
       viewBox={typeof vue === "number" ? `0 0 ${vue} ${vue}` : vue}
       className={className}
       aria-hidden="true"
@@ -133,11 +139,17 @@ export function FilEtapes({
 }
 
 /** La mention d'accès (avec son picto) : en haut, avant les portes (décision de Williams, 16/12). */
-export function Mention() {
+export function Mention({
+  picto = "i-entreprise",
+  texte = MENTION_RESERVE,
+}: {
+  picto?: string;
+  texte?: string;
+}) {
   return (
     <p className="mention">
-      <Ico nom="i-entreprise" />
-      <span>{MENTION_RESERVE}</span>
+      <Ico nom={picto} />
+      <span>{texte}</span>
     </p>
   );
 }
@@ -296,14 +308,96 @@ export function Creneaux({
   );
 }
 
+/** La carte des créneaux, commune à tous les rendez-vous ; sans créneau, le lien « Nous écrire ». `children` : pied de carte. */
+export function CarteCreneaux({
+  surtitre,
+  duree,
+  jours,
+  parametres,
+  locale,
+  children,
+}: {
+  surtitre: string;
+  /** « 30 min », lue chez Calendly : rendez-vous privés seulement (jamais de durée sur la page publique). */
+  duree?: string | null;
+  jours: readonly CalendlyAvailabilityDay[] | null;
+  parametres: string;
+  locale: string;
+  children?: ReactNode;
+}) {
+  return (
+    <section className="carte" aria-labelledby="t-creneaux" id="creneaux">
+      <div className="cbande">
+        <Ico nom="i-agenda" />
+        {surtitre}
+      </div>
+      <h2 className="h2" id="t-creneaux">
+        Choisissez un créneau
+      </h2>
+      {jours && jours.length > 0 ? (
+        <>
+          <p className="tz">{duree ? `${duree} · heure de Paris` : "Heure de Paris"}</p>
+          <Creneaux jours={jours} parametres={parametres} locale={locale} />
+        </>
+      ) : (
+        <>
+          <div className="vide" role="status">
+            <Ico nom="i-agenda" />
+            <div>
+              <b>{INDISPONIBLE.titre}</b>
+              <br />
+              {INDISPONIBLE.texte}
+            </div>
+          </div>
+          <p className="vide-lien">
+            <Link className="btn-p" href={INDISPONIBLE.href} prefetch={false}>
+              {INDISPONIBLE.lien} <Ico nom="i-fl" />
+            </Link>
+          </p>
+        </>
+      )}
+      {children}
+    </section>
+  );
+}
+
 /** « Ce qui va se passer » : trois étapes illustrées (libellé court au téléphone), sans durée ni heure. */
 export function CeQuiVaSePasser({ porte }: { porte: Porte }) {
-  const etapes = [...ETAPES_AVANT, { ...PORTES[porte].etape3, picto: PICTO_ETAPE_3 }];
+  return (
+    <ListeEtapes etapes={[...ETAPES_AVANT, { ...PORTES[porte].etape3, picto: PICTO_ETAPE_3 }]} />
+  );
+}
+
+export interface EtapeIllustree {
+  readonly titre: string;
+  readonly court: string;
+  readonly texte: string;
+  readonly picto: string;
+}
+
+/** `texteAuTelephone` : le texte de l'étape reste lisible au téléphone (rendez-vous privés : il n'est écrit nulle part ailleurs). */
+export function ListeEtapes({
+  etapes,
+  texteAuTelephone = false,
+}: {
+  etapes: readonly EtapeIllustree[];
+  texteAuTelephone?: boolean;
+}) {
   return (
     <>
-      <ol className="how" aria-label="Ce qui va se passer">
-        {etapes.map((e) => (
-          <li key={e.titre}>
+      {/* Au téléphone, la feuille range les étapes en trois tuiles étroites : avec leur texte, elles s'empilent. */}
+      <ol
+        className="how"
+        aria-label="Ce qui va se passer"
+        style={texteAuTelephone ? { gridTemplateColumns: "minmax(0, 1fr)" } : undefined}
+      >
+        {etapes.map((e, i) => (
+          <li
+            key={e.titre}
+            style={
+              texteAuTelephone && i === etapes.length - 1 ? { paddingBottom: "12px" } : undefined
+            }
+          >
             <span className="pic">
               <Ico nom={e.picto} vue={64} />
             </span>
@@ -312,7 +406,7 @@ export function CeQuiVaSePasser({ porte }: { porte: Porte }) {
                 <span className="d-l">{e.titre}</span>
                 <span className="d-c">{e.court}</span>
               </b>
-              <span className="d d-l">{e.texte}</span>
+              <span className={texteAuTelephone ? "d" : "d d-l"}>{e.texte}</span>
             </span>
           </li>
         ))}
@@ -322,13 +416,13 @@ export function CeQuiVaSePasser({ porte }: { porte: Porte }) {
 }
 
 /** La carte de l'équipe (avatars de la maquette) : sous « Ce qui va se passer ». */
-export function CarteEquipe() {
+export function CarteEquipe({ appui = SIGNATURE_EQUIPE_APPUI }: { appui?: string }) {
   return (
     <div className="equipe">
       <Ico nom="equipe-av" vue="0 0 100 46" />
       <p>
         Un membre de l’équipe <span className="nb">Axion-IA.com</span> vous répond.
-        <span>{SIGNATURE_EQUIPE_APPUI}</span>
+        <span>{appui}</span>
       </p>
     </div>
   );

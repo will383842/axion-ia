@@ -23,7 +23,7 @@ Le mode `reel` écrit en production, même si la variable est absente.
 
 ## Allumer
 
-1. Vérifier que les secrets `HETZNER_SSH_KEY`, `HETZNER_HOST` et `COOLIFY_APP_UUID` existent.
+1. Vérifier que les secrets `HETZNER_SSH_KEY` et `COOLIFY_APP_UUID` existent. `HETZNER_HOST` est facultatif : sans lui, l'adresse habituelle du serveur est utilisée.
 2. Lancer un essai à la main et vérifier le nombre annoncé.
 3. Créer la variable avec la valeur `essai`. Vérifier le compte au prochain lot d'images.
 4. Passer la variable à `actif`, **puis lancer une fois à la main en `mode=reel`**.

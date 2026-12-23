@@ -143,10 +143,10 @@ export function OffersWidget({
           target="_blank"
           rel="noopener"
           className="flex items-center gap-2"
-          aria-label="Axion-IA — Carrières"
+          aria-label="Axion-IA.com — Carrières"
         >
           <span
-            className="text-lg leading-none font-medium tracking-tight"
+            className="text-lg leading-none font-medium tracking-tight whitespace-nowrap"
             style={{ fontFamily: "var(--font-serif)" }}
           >
             Axion
@@ -156,6 +156,7 @@ export function OffersWidget({
             <span className={`italic ${t.accent}`} style={{ fontFamily: "var(--font-serif)" }}>
               IA
             </span>
+            .com
           </span>
           <span className={`text-xs ${t.muted}`}>· {tagline}</span>
         </a>
@@ -270,7 +271,7 @@ export function OffersWidget({
           rel="noopener"
           className={`text-[10px] ${t.muted} hover:underline`}
         >
-          {isFr ? "Propulsé par" : "Powered by"} Axion-IA
+          {isFr ? "Propulsé par" : "Powered by"} Axion-IA.com
         </a>
       </footer>
     </div>

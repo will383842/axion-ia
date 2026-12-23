@@ -8,7 +8,8 @@
  *  - identifiant au format UUID, et seule une fiche au statut « a_valider » passe par ici
  *    (une fiche publiée ou en brouillon ne peut pas être décidée depuis cet écran) ;
  *  - aucun consentement ne se donne ici : ceux du formulaire sont remplacés par ceux de la base ;
- *  - rien n'est écrit si une condition de publication manque (pas d'enregistrement à moitié) ;
+ *  - rien n'est écrit si une condition connue d'avance manque (pas d'enregistrement à moitié) ;
+ *  - l'examen automatique conseille et ne bloque pas ; seules les protections de la personne refusent ;
  *  - chaque décision = au moins une ligne de `TeamMemberEvent`.
  */
 
@@ -16,22 +17,14 @@ import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 import { envoyerEmailPageRefusee } from "@/features/apporteurs-reseau/envois";
 import { NOTE_PREUVE_MIN, champsFicheSchema, idSchema } from "@/lib/equipe/console/schemas";
-import {
-  MESSAGE_PHOTO_A_VALIDER,
-  photoBloquePublication,
-} from "@/features/apporteurs-reseau/page-equipe-regles";
+import { photoBloquePublication } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
-import {
-  adresseContientLaVilleNonConsentie,
-  MESSAGE_SLUG_VILLE_NON_CONSENTIE,
-  refusMiseEnLigne,
-} from "@/server/equipe/publier";
-import { lireEtatExamen, refusExamen } from "@/server/equipe/examen/refus";
+import { MESSAGE_PHOTO_A_REFAIRE, refusMiseEnLigne } from "@/server/equipe/publier";
 
 import {
   modifierCollaborateur,
   publierCollaborateur,
-  type LienRetraitStatut,
+  type BilanMiseEnLigne,
   type ResultatAction,
 } from "./collaborateurs";
 
@@ -137,14 +130,15 @@ export async function validerEtPublier(
   id: unknown,
   entree: unknown,
   version: unknown,
-): Promise<ResultatAction<{ slug: string; lienRetrait: LienRetraitStatut }>> {
+): Promise<ResultatAction<BilanMiseEnLigne>> {
   const p = await preparer(id, version);
   if (!p.ok) return p;
   const saisie = entreeSansConsentement(entree, p.m);
   const parse = champsFicheSchema.safeParse(saisie);
   if (!parse.success) return { ok: false, erreur: "Fiche invalide." };
 
-  // Toutes les conditions AVANT la première écriture : un refus ne laisse rien d'enregistré.
+  // Les conditions connues d'avance sont vérifiées avant la première écriture. Les textes et la version le sont à la
+  // mise en ligne : un refus à ce moment laisse la fiche enregistrée, non publiée.
   if (!p.m.publicationConsentAt) {
     return {
       ok: false,
@@ -161,32 +155,33 @@ export async function validerEtPublier(
         "Photo réelle sans accord photo : retirez la photo (retour à l'avatar) avant de publier.",
     };
   }
-  if (photoBloquePublication(p.m)) {
-    return { ok: false, erreur: MESSAGE_PHOTO_A_VALIDER };
+  if (photoBloquePublication(p.m) && p.m.photoEtat === "a_refaire") {
+    return { ok: false, erreur: MESSAGE_PHOTO_A_REFAIRE };
   }
   const refusEnLigne = refusMiseEnLigne(p.m);
   if (refusEnLigne) return { ok: false, erreur: refusEnLigne };
-  // B1 : même garde que `publierFicheEquipe`, AVANT toute écriture (pas de `modifierCollaborateur` puis refus).
-  if (adresseContientLaVilleNonConsentie(p.m)) {
-    return { ok: false, erreur: MESSAGE_SLUG_VILLE_NON_CONSENTIE };
-  }
-  // RED-4i : même refus que `publierFicheEquipe` (une seule source), AVANT toute écriture.
-  const refusDeLExamen = refusExamen(await lireEtatExamen(p.id));
-  if (refusDeLExamen) return { ok: false, erreur: refusDeLExamen };
+  const avis: string[] = [];
   if (parse.data.linkedinUrl !== null && !p.m.linkedinConsentAt) {
-    return {
-      ok: false,
-      erreur: "Lien LinkedIn sans accord LinkedIn : videz le champ avant de publier.",
-      champs: { linkedinUrl: "Sans accord LinkedIn" },
-    };
+    avis.push("Lien LinkedIn sans accord LinkedIn : il n'est pas affiché.");
   }
+  // Un point de carte demandé sans lieu ferait refuser l'enregistrement : il est simplement retiré.
+  const aEnregistrer =
+    parse.data.showOnMap && !parse.data.citySlug && !parse.data.departmentCode
+      ? { ...(saisie as object), showOnMap: false }
+      : saisie;
 
-  const modifie = await modifierCollaborateur(p.id, saisie, version);
+  const modifie = await modifierCollaborateur(p.id, aEnregistrer, version);
   if (!modifie.ok) return modifie;
-  const publie = await publierCollaborateur(p.id);
+  // Le verrou de version (`preparer`) prouve que cette photo est celle que l'administrateur a vue.
+  const publie = await publierCollaborateur(
+    p.id,
+    undefined,
+    p.m.photoUrl256 ?? undefined,
+    modifie.version,
+  );
   if (!publie.ok) return publie;
   await clore(p.id, "appliquee", null);
-  return { ok: true, slug: publie.slug, lienRetrait: publie.lienRetrait };
+  return { ...publie, avis: [...avis, ...publie.avis] };
 }
 
 export async function refuserFiche(
