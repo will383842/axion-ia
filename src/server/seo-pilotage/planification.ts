@@ -95,3 +95,11 @@ export const PATTERN_SEO_MOTIFS_JOUR = "32 8 * * *";
 export const PATTERN_SEO_PROPOSITIONS_MOTIFS = "17 11 * * 1";
 /** Relevé horaire Cloudflare (P-obs-6) : toutes les heures à la minute 17 (Paris), après la fin de l'heure ; jamais sur la minute 0. Éteint par `EXPLORATION_HORAIRE_ENABLED`. */
 export const PATTERN_SEO_ANALYTIQUE_HORAIRE = "17 * * * *";
+/** Retraits des offres expirées vers Google (URL_DELETED) : tous les jours à 08 h 12 à Paris ; jamais sur la minute 0. Éteinte par `GOOGLE_INDEXING_API_ENABLED`. */
+export const PATTERN_SEO_OFFRES_GOOGLE = "12 8 * * *";
+
+/** Veille documentaire de Google (G2-2) : le 1er de chaque mois à 08 h 22 à Paris. Éteinte par `SEO_VEILLE_GOOGLE_ENABLED`. */
+export const PATTERN_SEO_VEILLE_DOCS_GOOGLE = "22 8 1 * *";
+
+/** Veille des incidents Google (G2-1) : tous les jours à 07 h 12 à Paris, après l'ingestion de 06 h 37 ; jamais sur la minute 0. Éteinte par `SEO_VEILLE_GOOGLE_ENABLED`. */
+export const PATTERN_SEO_VEILLE_GOOGLE = "12 7 * * *";

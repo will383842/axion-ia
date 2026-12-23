@@ -36,6 +36,7 @@ const GENRES = {
   google: "Mise à jour de Google (bande pleine)",
   site: "Mise en ligne du site (bande en pointillés)",
   indexation: "Ré-indexation demandée (bande en pointillés)",
+  incident: "Incident signalé par Google (bande en tirets courts)",
 } as const;
 
 export function CalendrierGoogleBloc({ donnees }: { readonly donnees: CalendrierGoogle | null }) {

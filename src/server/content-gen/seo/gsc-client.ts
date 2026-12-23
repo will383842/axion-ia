@@ -421,6 +421,7 @@ export const TYPES_RECHERCHE = [
   "discover",
   "googleNews",
   "webMultimodal",
+  "news",
 ] as const;
 export type GscTypeRecherche = (typeof TYPES_RECHERCHE)[number];
 /** `hourly_all` : données partielles, ventilées par heure (avec la dimension `hour`). */

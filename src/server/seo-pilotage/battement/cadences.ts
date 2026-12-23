@@ -56,6 +56,10 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   "gsc-horaire": 3 * H,
   "echantillon-familles": 24 * H,
   "analytique-horaire": 1 * H,
+  "offres-google": 24 * H,
+  "veille-google": 24 * H,
+  // Mensuelle (le 1er) : 31 jours au plus entre deux passages.
+  "veille-docs-google": 31 * 24 * H,
 };
 
 export const CLE_PASSAGES = "seo:passages";
