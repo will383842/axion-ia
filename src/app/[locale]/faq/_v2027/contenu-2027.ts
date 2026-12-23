@@ -230,7 +230,7 @@ export const AI_ACT = {
 
 /** Page /faq/par-thematique (vue d'ensemble des sujets) : même corpus, aucune question en doublon. */
 export const THEMATIQUES = {
-  titreMeta: "La FAQ par sujet : audit, formations, tarifs",
+  titreMeta: "FAQ IA par sujet : audit, formations, tarifs",
   descriptionMeta:
     "Les questions des dirigeants sur l’IA, rangées par sujet : audit, formations, mise en place, tarifs, méthode, sites web et coaching. Réponses courtes.",
   h1: { avant: "La FAQ de l’IA en entreprise, ", accent: "par sujet" },

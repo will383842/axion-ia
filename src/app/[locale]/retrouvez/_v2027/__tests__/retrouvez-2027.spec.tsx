@@ -86,12 +86,12 @@ describe("Retrouvez Axion-IA.com v2027", () => {
       expect(sansCommentaires(lire(f))).not.toMatch(/["']use client["']/);
   });
 
-  it("n'allume rien : 404 tant que la clé n'est pas « nouvelle »", () => {
+  it("clé allumée (lot 5) ; la page garde son 404 si la clé repasse à « ancienne »", () => {
     const page = lire("../page.tsx");
     expect(page).toContain("pageNouvelle(CLE");
     expect(page).toContain("notFound()");
     const pages = readFileSync(resolve(DOSSIER, "../../../../lib/refonte/pages.ts"), "utf8");
-    expect(pages).not.toMatch(/retrouvez:\s*"nouvelle"/);
+    expect(pages).toMatch(/retrouvez:\s*"nouvelle"/);
   });
 
   it("la feuille n'a ni hex ni rgba", () => {

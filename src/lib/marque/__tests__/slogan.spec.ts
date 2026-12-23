@@ -77,9 +77,9 @@ const OCCURRENCES_GARDEES: Readonly<Record<string, number>> = {
   // ── Générateurs de contenu : consignes de rédaction données au modèle. Dossier tenu par un autre
   //    chantier, INTERDIT à cette PR (non modifié ici) ; à reprendre par ce chantier. ──
   "src/server/content-gen/plan-365/titres-2027-donnees.ts": 2,
-  // Règle donnée au modèle (« l'IA prépare, vous validez » : rien ne part sans accord), écrite dans la
-  // consigne longue et dans la courte ; ce n'est pas une signature de marque.
-  "src/server/content-gen/brand/guide-conviction.ts": 2,
+  // Règle donnée au modèle (« l'IA prépare, vous validez » : rien ne part sans accord) ; ce n'est
+  // pas une signature de marque.
+  "src/server/content-gen/brand/guide-conviction.ts": 1,
   "src/server/content-gen/generators/ville-hub-copy.ts": 3,
 };
 

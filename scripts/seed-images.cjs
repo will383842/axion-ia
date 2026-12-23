@@ -5,6 +5,8 @@
  *   node /tmp/seed-images.cjs                           # portée « nouvelles-seulement »
  *   node /tmp/seed-images.cjs --portee=toutes           # + les 133 anciennes images absentes
  *   node /tmp/seed-images.cjs --portee=maj-textes-lots  # textes seuls des fiches des lots
+ *   node /tmp/seed-images.cjs --portee=nouvelles-seulement --plafond=40 [--a-blanc]
+ *                                                       # import automatique, voir semerNouvellesControle
  *
  * Création SEULE (« nouvelles-seulement » et « toutes ») : une image déjà en base n'est
  * JAMAIS réécrite, donc un 2e passage n'écrit rien. Dimensions, taille et `fileHash` sont
@@ -961,11 +963,19 @@ function lireFiches() {
 // à côté du script sous `nom` (docs/ n'est pas dans l'image). Un lot absent est
 // ignoré : un semis lancé avant la copie ne doit pas échouer. Un slug déjà présent
 // dans un lot précédent est ignoré (le premier gagne).
+// `facultatif` : lot déclaré avant la fusion de ses fiches (PR #4506). Son absence n'est une
+// erreur pour aucune portée ; présent, il suit les mêmes règles que les autres. À retirer
+// une fois #4506 fusionnée.
 const LOTS_SUPPLEMENTAIRES = [
   { dossier: "banque-2026-12", nom: "fiches-banque-2026-12.json" },
   { dossier: "banque-transfo-2026-12", nom: "fiches-transfo-2026-12.json" },
   { dossier: "banque-archi-2026-12", nom: "fiches-archi-2026-12.json" },
   { dossier: "banque-services-2026-12", nom: "fiches-services-2026-12.json" },
+  {
+    dossier: "banque-cas-logos-2026-12",
+    nom: "fiches-cas-logos-2026-12.json",
+    facultatif: true,
+  },
 ];
 
 /** Toutes les fiches à semer : lot Williams + lots supplémentaires. SEED_FICHES_FILE = un seul fichier (tests). */
@@ -996,7 +1006,7 @@ function lireToutesLesFiches() {
 }
 
 /**
- * Les fiches des 4 lots supplémentaires SEULEMENT (pas Williams), pour la portée
+ * Les fiches des lots supplémentaires SEULEMENT (pas Williams), pour la portée
  * « maj-textes-lots ». SEED_FICHES_FILE = un seul fichier (tests).
  */
 function lireFichesDesLots() {
@@ -1021,24 +1031,24 @@ function lireFichesDesLots() {
 }
 
 /**
- * Les 4 lots, un par un, pour valider chacun AVANT toute écriture : `fiches` vaut `null`
- * si le lot est absent. Un JSON illisible lève (rien n'est écrit). SEED_FICHES_FILE = un
+ * Les lots, un par un, pour valider chacun AVANT toute écriture : `fiches` vaut `null`
+ * si le lot est absent (un lot `facultatif` absent n'est pas rendu). Un JSON illisible lève (rien n'est écrit). SEED_FICHES_FILE = un
  * seul lot (tests).
  */
 function lireLotsDesLots() {
   if (process.env.SEED_FICHES_FILE) {
     return [{ nom: "SEED_FICHES_FILE", fiches: lireFiches() }];
   }
-  return LOTS_SUPPLEMENTAIRES.map((lot) => {
+  return LOTS_SUPPLEMENTAIRES.flatMap((lot) => {
     for (const chemin of [
       path.join(__dirname, lot.nom), // conteneur : à côté du script (/tmp)
       path.join(__dirname, "..", "docs", "image-bank", lot.dossier, "fiches.json"), // dépôt
     ]) {
       if (fs.existsSync(chemin)) {
-        return { nom: lot.dossier, fiches: JSON.parse(fs.readFileSync(chemin, "utf8")) };
+        return [{ nom: lot.dossier, fiches: JSON.parse(fs.readFileSync(chemin, "utf8")) }];
       }
     }
-    return { nom: lot.dossier, fiches: null };
+    return lot.facultatif ? [] : [{ nom: lot.dossier, fiches: null }];
   });
 }
 
@@ -1790,6 +1800,103 @@ async function semerFiches(db, fiches, journal = console, aBlanc = false) {
   return semer(db, fiches, depuisFiche, { journal, aBlanc });
 }
 
+/**
+ * Plan de l'import automatique : LECTURE SEULE. Ne retient que les slugs totalement absents
+ * de la base, absents de `images-masquees.ts`, et dont les 3 fichiers sont servis et lisibles.
+ */
+async function planifierCreations(db, fiches, masquees, journal = console) {
+  const plan = { aCreer: [], presentes: 0, cachees: 0, attente: 0, erreurs: 0 };
+  for (const entree of fiches) {
+    try {
+      const existant = await db.imageAsset.findUnique({
+        where: { slug: entree.slug },
+        select: { id: true },
+      });
+      if (existant) {
+        plan.presentes++;
+        continue;
+      }
+      if (masquees.has(entree.slug)) {
+        plan.cachees++;
+        continue;
+      }
+      const manquants = fichiersDe(entree.slug).filter(
+        (f) => !fs.existsSync(path.join(RACINE_PUBLIC, f)),
+      );
+      if (manquants.length > 0) {
+        plan.attente++;
+        journal.log(`  … ${entree.slug} (en attente : ${manquants.join(", ")} absent)`);
+        continue;
+      }
+      faitsDuFichier(`images/${entree.slug}.webp`); // lève si le fichier est illisible
+      plan.aCreer.push(entree);
+      journal.log(`  + ${entree.slug} (à créer)`);
+    } catch (err) {
+      plan.erreurs++;
+      journal.error(`  ✗ ${entree.slug}: ${err.message}`);
+    }
+  }
+  return plan;
+}
+
+/** Champs courts d'une fiche hors textes → longueur de la colonne. `copyright` et `module` sont exigés. */
+const COLONNES_FICHE = { slug: 255, module: 20, copyright: 255, subModule: 60, villeSlug: 80 };
+
+/**
+ * Champs que la base refuserait à la création et que `defautsDesLots` (textes seuls) ne
+ * regarde pas : l'essai à blanc les annonce, au lieu d'une création partielle.
+ */
+function defautsDesChampsCourts(fiches) {
+  const defauts = [];
+  for (const e of fiches) {
+    for (const [champ, max] of Object.entries(COLONNES_FICHE)) {
+      const v = e[champ];
+      // Même règle que `semer` et `depuisFiche` : vide = `null` en base.
+      if (!v && (champ === "subModule" || champ === "villeSlug")) continue;
+      if (!estTexteNonVide(v))
+        defauts.push(`${e.slug} : « ${champ} » vide, absent ou pas un texte`);
+      else if ([...v].length > max) {
+        defauts.push(`${e.slug} : « ${champ} » trop long (${[...v].length} > ${max})`);
+      }
+    }
+  }
+  return defauts;
+}
+
+/**
+ * Import automatique (« nouvelles-seulement » avec `--plafond`) : plan, refus éventuel, puis
+ * création des seuls slugs du plan. Plus strict que `semer` : une image connue n'est JAMAIS
+ * touchée, même sans traduction FR. Refuse tout, sans rien écrire, si une fiche est mal
+ * formée, si une lecture échoue, si la base ne connaît aucune fiche ou si le plafond est
+ * dépassé. Les lignes « PLAN » et « IMPORT » sont lues par image-bank-import-auto.yml.
+ * Garde : `tests/unit/ci/import-images-automatique.spec.ts`.
+ */
+async function semerNouvellesControle(db, fiches, options) {
+  const { plafond, aBlanc = false, masquees = lireSlugsMasques(), journal = console } = options;
+  const plan = await planifierCreations(db, fiches, masquees, journal);
+  const n = plan.aCreer.length;
+  journal.log(
+    `PLAN creations=${n} presentes=${plan.presentes} cachees=${plan.cachees} attente=${plan.attente} erreurs=${plan.erreurs}`,
+  );
+  const defauts =
+    n > 0 ? [...defautsDesLots(plan.aCreer), ...defautsDesChampsCourts(plan.aCreer)] : [];
+  if (plan.erreurs > 0) defauts.push(`${plan.erreurs} fiche(s) en erreur`);
+  if (plan.presentes === 0) {
+    defauts.push("aucune fiche connue en base : base vide ou mauvaise base");
+  }
+  if (n > plafond) defauts.push(`${n} créations, plafond ${plafond}`);
+  if (defauts.length > 0) throw new RefusLots(defauts);
+  if (aBlanc || n === 0) return { ...plan, crees: 0 };
+  const bilan = await semerFiches(db, plan.aCreer, journal);
+  if (bilan.erreurs > 0 || bilan.crees !== n) {
+    throw new Error(
+      `import incomplet : ${bilan.crees} créée(s) sur ${n}, ${bilan.erreurs} erreur(s)`,
+    );
+  }
+  journal.log(`IMPORT creations=${bilan.crees}`);
+  return { ...plan, crees: bilan.crees };
+}
+
 /** Les 133 anciennes images, en création seule. */
 async function semerAnciennes(db, journal = console, aBlanc = false) {
   return semer(db, IMAGE_ENTRIES, depuisAncienne, { journal, aBlanc });
@@ -1802,6 +1909,7 @@ async function main() {
   try {
     await seed(prisma, lirePortee(), {
       aBlanc: lireABlanc(),
+      plafond: lirePlafond(),
       sauvegardeSeule: lireSauvegardeSeule(),
       retablir: lireRetablir(),
       nullJson: Prisma.DbNull,
@@ -1814,7 +1922,7 @@ async function main() {
 /**
  * Portée du semis :
  *  - « nouvelles-seulement » (DÉFAUT, la plus sûre) : fiches des lots absentes de la base,
- *    en création seule (Williams et les 4 lots supplémentaires) ; les anciennes images ne
+ *    en création seule (Williams et les lots supplémentaires) ; les anciennes images ne
  *    sont même pas lues ;
  *  - « toutes » : en plus, les 133 anciennes images absentes, elles aussi en création seule ;
  *  - « maj-textes-lots » : textes seuls des fiches des lots déjà en base (voir plus haut).
@@ -1852,11 +1960,20 @@ function lireRetablir(argv = process.argv) {
   return fichier;
 }
 
+/** `--plafond=N` : nombre maximal de créations ; `null` si absent, refus si illisible. */
+function lirePlafond(argv = process.argv) {
+  const arg = argv.find((a) => a.startsWith("--plafond="));
+  if (!arg) return null;
+  const valeur = arg.slice("--plafond=".length);
+  if (!/^[1-9][0-9]{0,3}$/.test(valeur)) throw new Error(`plafond illisible : « ${valeur} »`);
+  return Number(valeur);
+}
+
 /** Refuse un argument inconnu : un `--a-blanc` mal écrit lancerait sinon une vraie écriture. */
 function verifierArguments(argv = process.argv.slice(2)) {
   const inconnus = argv.filter(
     (a) =>
-      !/^--(portee|sauvegarde|retablir)=/.test(a) &&
+      !/^--(portee|sauvegarde|retablir|plafond)=/.test(a) &&
       a !== "--a-blanc" &&
       a !== "--sauvegarde-seule",
   );
@@ -1871,8 +1988,20 @@ function lireABlanc(env = process.env, argv = process.argv) {
 async function seed(
   prisma,
   portee = PORTEE_DEFAUT,
-  { aBlanc = false, sauvegardeSeule = false, retablir = null, nullJson = null } = {},
+  {
+    aBlanc = false,
+    sauvegardeSeule = false,
+    retablir = null,
+    nullJson = null,
+    plafond = null,
+  } = {},
 ) {
+  if (plafond !== null) {
+    if (portee !== "nouvelles-seulement" || sauvegardeSeule || retablir) {
+      throw new Error("--plafond ne vaut que pour la portée « nouvelles-seulement »");
+    }
+    return semerNouvellesControle(prisma, lireToutesLesFiches(), { aBlanc, plafond });
+  }
   if (retablir) {
     if (portee !== "maj-textes-lots" || sauvegardeSeule) {
       throw new Error("--retablir ne vaut que seul, avec la portée « maj-textes-lots »");
@@ -1962,6 +2091,8 @@ module.exports = {
   faitsDuFichier,
   fichiersDe,
   verifierArguments,
+  lirePlafond,
+  semerNouvellesControle,
   main,
   majTextesLots,
   retablirTextesLots,
