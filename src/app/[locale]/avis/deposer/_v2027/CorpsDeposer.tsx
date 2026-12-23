@@ -23,7 +23,8 @@ export function CorpsDeposer2027({ hubOuvert }: { hubOuvert: boolean }) {
             path: "/avis/deposer",
             name: TITRE_DEPOSER,
             description: DESCRIPTION_DEPOSER,
-            speakable: true,
+            // Le H1 des pages d'avis porte `id="av-h1"` (`HeroAvis`) : sélecteurs passés explicitement (audit S9).
+            speakable: { selectors: ["#av-h1", "[data-en-bref]"] },
           }),
         ]}
       />

@@ -3,6 +3,7 @@
  * `nuit`) : fil d'Ariane, appel, FAQ repliable, ligne de mise à jour, appel final de nuit.
  */
 import Link from "next/link";
+import { classeEvenementAppel, repereAppel } from "@/lib/appel/evenement-appel";
 import type { ReactNode } from "react";
 
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
@@ -36,7 +37,11 @@ export function Fil({ items }: { items: ReadonlyArray<{ nom: string; href: strin
 export function Appel({ depuis }: { depuis: string }) {
   return (
     <div className="fm-act">
-      <Link className="btn-p" href={`/fr/appel?depuis=${depuis}`} prefetch={false}>
+      <Link
+        className={`btn-p ${classeEvenementAppel(repereAppel(depuis))}`.trim()}
+        href="/fr/appel"
+        prefetch={false}
+      >
         Réserver un appel <Fleche />
       </Link>
       <p className="micro">{ECHANGE_GRATUIT}</p>
@@ -152,7 +157,11 @@ export function Nuit({
         </h2>
         <p className="st">Parlons-en. {ECHANGE_GRATUIT}</p>
         <div className="actions">
-          <Link className="btn-p clair" href={`/fr/appel?depuis=${depuis}`} prefetch={false}>
+          <Link
+            className={`btn-p clair ${classeEvenementAppel(repereAppel(depuis))}`.trim()}
+            href="/fr/appel"
+            prefetch={false}
+          >
             Réserver un appel <Fleche />
           </Link>
           <Link className="l lien-f" href="/fr/contact" prefetch={false}>
