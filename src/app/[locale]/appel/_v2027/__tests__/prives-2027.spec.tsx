@@ -3,7 +3,7 @@
  * à Calendly). Chaque type rend le nouveau corps, avec son propre H1, un seul H1, et rien d'un autre rendez-vous.
  */
 import type { ReactNode } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const etat = vi.hoisted(() => ({ nouvelle: true, directe: true, creneaux: true }));
@@ -13,6 +13,8 @@ vi.mock("next-intl/server", async (original) => ({
   setRequestLocale: () => {},
 }));
 vi.mock("@/i18n/navigation", () => ({ Link: () => null }));
+// Composant asynchrone à traductions : hors sujet ici.
+vi.mock("@/components/nav/Breadcrumbs", () => ({ Breadcrumbs: () => null }));
 vi.mock("@/lib/refonte/choix", () => ({
   pageNouvelle: async (_cle: string, locale: string) => etat.nouvelle && locale === "fr",
   avecApercu: async (_cle: string, meta: unknown) => meta,
@@ -20,6 +22,10 @@ vi.mock("@/lib/refonte/choix", () => ({
 vi.mock("@/server/calendly/formulaire-reservation", async (original) => ({
   ...(await original<typeof import("@/server/calendly/formulaire-reservation")>()),
   reservationDirecteActive: () => etat.directe,
+}));
+vi.mock("@/features/tour-de-france/jeton-demande", async (original) => ({
+  ...(await original<typeof import("@/features/tour-de-france/jeton-demande")>()),
+  lireJetonDemande: (v: unknown) => (v === "jeton.valide" ? { id: "demande" } : null),
 }));
 vi.mock("@/server/calendly/annonces-echange-formateur", () => ({
   nosEmailsPourEchangeFormateur: async () => true,
@@ -75,6 +81,12 @@ async function page(route: string, sp: Record<string, string> = {}, locale = "fr
 }
 const html = async (route: string, sp?: Record<string, string>) =>
   renderToStaticMarkup(<>{await page(route, sp)}</>).replace(/<style[\s\S]*?<\/style>/g, "");
+/** Les deux corps, l'ancien compris (il porte des composants asynchrones). */
+async function htmlComplet(route: string, locale = "fr"): Promise<string> {
+  const flux = await renderToReadableStream(<>{await page(route, {}, locale)}</>);
+  await flux.allReady;
+  return new Response(flux).text();
+}
 const decode = (s: string) => s.replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&");
 const texte = (h: string) =>
   decode(h.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, "")).replace(/\s+/g, " ");
@@ -123,6 +135,41 @@ describe("rendez-vous privés au gabarit v2027", () => {
     expect(donnees).not.toContain(config.route);
   });
 
+  it.each(PRIVES)("$route : fil d'Ariane, « Réserver un appel » est un lien", async (config) => {
+    const h = await html(config.route);
+    const fil = h.match(/<nav class="p27-fil"[\s\S]*?<\/nav>/)![0];
+    expect(fil).toMatch(/<a [^>]*href="\/fr\/appel"[^>]*>Réserver un appel<\/a>/);
+    expect(fil.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(fil).toContain('<li aria-current="page">Votre rendez-vous</li>');
+    // Le dernier élément n'a pas d'adresse publique : il n'est pas dans les données structurées.
+    const json = [
+      ...h.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
+    ].map((m) => JSON.parse(m[1]!));
+    const liste = json
+      .flatMap((j) => j["@graph"] ?? [j])
+      .find((n: { "@type": string }) => n["@type"] === "BreadcrumbList");
+    expect(liste.itemListElement.map((i: { name: string }) => i.name)).toEqual([
+      "Accueil",
+      "Réserver un appel",
+    ]);
+  });
+
+  it("le lien de créneau transmet l'UTM et le jeton vérifié ; un jeton faux n'est pas recopié", async () => {
+    const lien = async (j: string) => {
+      const h = await html("tour-france-ia", { utm_source: "lettre", depuis: "essai", j });
+      return new URL(decode(h.match(/class="hre" href="([^"]+)"/)![1]!), "https://axion-ia.test")
+        .searchParams;
+    };
+    const bon = await lien("jeton.valide");
+    expect(bon.get("rdv")).toBe("tour");
+    expect(bon.get("utm_source")).toBe("lettre");
+    expect(bon.get("depuis")).toBe("essai");
+    expect(bon.get("j")).toBe("jeton.valide");
+    const faux = await lien("jeton.faux");
+    expect(faux.get("utm_source")).toBe("lettre");
+    expect(faux.has("j")).toBe(false);
+  });
+
   it("sans créneau : « Nous écrire », une seule fois, jamais un calendrier vide", async () => {
     etat.creneaux = false;
     const h = await html("apporteur");
@@ -132,17 +179,19 @@ describe("rendez-vous privés au gabarit v2027", () => {
   });
 
   it("interrupteur éteint, anglais ou réservation directe éteinte : l'ancien corps", async () => {
-    const estNouveau = async (locale = "fr") => {
-      const e = (await page("apporteur", {}, locale)) as { props: { children: unknown[] } };
-      return e.props.children.length === 2; // mesure du Tour + nouveau corps ; l'ancien en a quatre
+    const attendre = async (nouveau: boolean, locale = "fr") => {
+      const h = await htmlComplet("apporteur", locale);
+      expect(h.includes('data-refonte="2027"')).toBe(nouveau);
+      expect(h.includes('id="appel-cta-h2"')).toBe(!nouveau); // bandeau « écrire d'abord » : ancien corps seulement
+      expect(h.match(/<h1[\s>]/g)).toHaveLength(1);
     };
-    expect(await estNouveau()).toBe(true);
-    expect(await estNouveau("en")).toBe(false);
+    await attendre(true);
+    await attendre(false, "en");
     etat.directe = false;
-    expect(await estNouveau()).toBe(false);
+    await attendre(false);
     etat.directe = true;
     etat.nouvelle = false;
-    expect(await estNouveau()).toBe(false);
+    await attendre(false);
   });
 
   it("toujours noindex", async () => {

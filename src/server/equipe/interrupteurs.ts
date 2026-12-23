@@ -666,7 +666,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.examenPages]: {
     nom: "Examen des pages avant mise en ligne",
     allume:
-      "la chaîne d'examen tourne au passage « à valider » et sur « Relancer l'examen » ; la mise en ligne demande une page « prête » (examen frais) ou un forçage",
+      "la chaîne d'examen tourne au passage « à valider » et sur « Relancer l'examen » ; son avis CONSEILLE et ne bloque pas la mise en ligne",
     eteint:
       "aucune tâche, aucun appel ; le bloc de console dit « Examen avant mise en ligne : éteint » ; « Valider et mettre en ligne » marche comme avant",
   },
