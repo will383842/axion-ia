@@ -33,7 +33,7 @@ describe("controlerSection : un cas par constat", () => {
   it("« générée par IA » ⇒ mention_ia", () =>
     expect(c("presentation", O + " Page générée par IA")).toContain("mention_ia"));
   it("Grenoble (siège) sur la fiche d'une autre ville : permis", () => {
-    expect(c("presentation", O.replace("ma région", "Grenoble"))).not.toContain("grenoble");
+    expect(c("presentation", O.replace("ma région", "Grenoble"))).not.toContain("mot_interdit");
   });
   it("Grenoble sur une fiche de Grenoble : permis", () => {
     expect(
@@ -41,7 +41,7 @@ describe("controlerSection : un cas par constat", () => {
         max: 800,
         villePropre: "Grenoble",
       }),
-    ).not.toContain("grenoble");
+    ).not.toContain("mot_interdit");
   });
   it("un texte fidèle passe", () => {
     expect(

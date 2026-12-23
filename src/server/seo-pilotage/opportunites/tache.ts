@@ -62,8 +62,6 @@ const ROUTES_MAX = 10_000;
 const TEXTES_PAR_LOT = 2_000;
 const ECRITURES_MAX = 1_000;
 const HISTORIQUE_JAMAIS_JOURS = 90;
-/** Le texte d'une requête ne doit jamais produire une ligne citant ce mot (consigne de rédaction). */
-const MOT_INTERDIT = /grenoble/i;
 /**
  * Le moteur P7 compare des URL ABSOLUES (`normaliserUrl` rend « » pour un chemin nu, et les
  * garde-fous traitent alors toute page comme illisible). Hôte fixe, jamais lu de l'environnement :
@@ -341,7 +339,6 @@ function versLignes(
     const id = p.requete ? (idParTexte.get(p.requete) ?? null) : null;
     const chemin = normaliserChemin(p.url);
     if (chemin === null || (p.requete && id === null)) continue;
-    if (MOT_INTERDIT.test(chemin) || MOT_INTERDIT.test(p.motif)) continue;
     poser({
       detecteur: p.detecteur,
       cible: cibleDe(chemin, id),
@@ -362,7 +359,6 @@ function versLignes(
     const id = s.requete ? (idParTexte.get(s.requete) ?? null) : null;
     const chemin = normaliserChemin(s.url);
     if (chemin === null || (s.requete && id === null)) continue;
-    if (MOT_INTERDIT.test(chemin) || MOT_INTERDIT.test(s.motif)) continue;
     poser({
       detecteur: `${s.detecteur}-${s.kind}`,
       cible: cibleDe(chemin, id),
