@@ -12,9 +12,9 @@ const CORPS_MAX = 200_000;
 export const JOURS_ENTRE_RELEVES = 7;
 
 export interface EnregistrementCaa {
-  readonly issue?: string;
-  readonly issuewild?: string;
-  readonly iodef?: string;
+  readonly issue?: string | undefined;
+  readonly issuewild?: string | undefined;
+  readonly iodef?: string | undefined;
 }
 
 export type EtatCaa = "autorise" | "exclut" | "absent" | "indetermine";

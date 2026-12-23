@@ -726,6 +726,15 @@ export function alertesDomaine(d: EtatDomaine | null | undefined, maintenant: Da
       niveau: "info",
     });
   }
+  if (d.ds === false) {
+    sortie.push({
+      cle: "domaine-ds-absent",
+      titre: "Aucun enregistrement DS (DNSSEC)",
+      quoi: "Le registre ne déclare pas de délégation signée pour le domaine.",
+      action: "Activer DNSSEC dans Cloudflare puis poser le DS chez le bureau d'enregistrement.",
+      niveau: "info",
+    });
+  }
   if (d.ns === "autre") {
     sortie.push({
       cle: "domaine-ns",
