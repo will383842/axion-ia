@@ -11,12 +11,11 @@
  * Le Bilan, lui, n'affiche que des nombres (dépôt public) : jamais `.result`.
  */
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
 import { describe, expect, it } from "vitest";
 
-const YAML = readFileSync(join(process.cwd(), ".github/workflows/claude-credit-api.yml"), "utf8");
+import { lireJobUnique } from "./_lire-workflow";
+
+const YAML = lireJobUnique("claude-credit-api.yml");
 
 function etape(nom: string): string {
   const debut = YAML.indexOf(`- name: ${nom}`);
