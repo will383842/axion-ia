@@ -22,6 +22,7 @@ import {
   PATTERN_SEO_ANALYTIQUE_HORAIRE,
   PATTERN_SEO_COHERENCE_PLAN,
   PATTERN_SEO_BATTEMENT,
+  PATTERN_SEO_ENRICHIS_SERIE,
   PATTERN_SEO_INSPECTION_HORS_LISTE,
   PATTERN_SEO_MOTIFS_JOUR,
   PATTERN_SEO_PROPOSITIONS_MOTIFS,
@@ -2182,6 +2183,8 @@ export async function bootRepeatableJobs(): Promise<void> {
         pattern: PATTERN_SEO_ANALYTIQUE_HORAIRE,
         tz: FUSEAU_SEO_PILOTAGE,
       },
+      // N13 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_ENRICHIS_SERIE_ENABLED`.
+      { tache: "enrichis-serie", pattern: PATTERN_SEO_ENRICHIS_SERIE, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       // P-mesure-2 : avec l'archive jour × type, le relevé des apparences devient quotidien.
@@ -2961,6 +2964,13 @@ export async function bootRepeatableJobs(): Promise<void> {
         type: "formation-crons.offres-fraicheur",
         pattern: "15 8 * * 1",
         jobId: "formation-crons-offres-fraicheur-cron",
+      },
+      // N2 — fin d'annonce à `validThrough` : URL_UPDATED à Google, quotidien 08:30 UTC.
+      // Inerte tant que `OFFRES_FIN_NOTIFIER_ENABLED` n'est pas à true.
+      {
+        type: "formation-crons.offres-fin-annonce",
+        pattern: "30 8 * * *",
+        jobId: "formation-crons-offres-fin-annonce-cron",
       },
       // Rappels d'entretien — J-1 et H-1, TOUTES LES 5 MINUTES.
       //
