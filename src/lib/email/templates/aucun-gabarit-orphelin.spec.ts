@@ -38,6 +38,7 @@ import { join } from "node:path";
 
 import { EMAIL_TEMPLATE_NAMES } from "./index";
 import { DORMANTS } from "@/server/email/apercu/catalogue";
+import { gabaritEnSommeil } from "@/server/qualiopi/financements/sommeil";
 import { NOMS_APPEL_TOUS } from "./demande-appel-noms";
 
 const RACINE_SRC = join(process.cwd(), "src");
@@ -177,7 +178,8 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       );
     const fichiers = fichiersDeProduction();
     const sources = fichiers.map((f) => ({ f, texte: readFileSync(f, "utf8") }));
-    const reveilles = DORMANTS.filter((nom) =>
+    // Coupés par l'interrupteur de financement : cités et dormants à la fois, par construction.
+    const reveilles = DORMANTS.filter((nom) => !gabaritEnSommeil(nom)).filter((nom) =>
       sources.some(({ f, texte }) => !exempte(f, nom) && texte.includes(`"${nom}"`)),
     );
     expect(

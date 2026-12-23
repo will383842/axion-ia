@@ -187,13 +187,13 @@ function CarteEmail({
         </p>
       ) : null}
       {/* Rejouer un échec : même gabarit, mêmes variables (job BullMQ conservé). */}
-      {r.status === "failed" && r.jobId ? (
+      {(r.status === "failed" && r.jobId) || r.reprenable ? (
         <form
           action={renvoyerEmailActionFormulaire.bind(null, adminPrefix, r.id)}
           className="mt-[var(--space-admin-3)]"
         >
           <button type="submit" className={`admin-button-ghost ${PUCE}`}>
-            Renvoyer
+            {r.reprenable ? "Reprendre l'envoi" : "Renvoyer"}
           </button>
         </form>
       ) : null}
@@ -373,6 +373,7 @@ export function VueEmails({
   adminPrefix,
   nbGabaritsDeclares,
   adressesEnErreur,
+  onglets,
 }: {
   donnees: ChargementEmails;
   /** Ce qui est resté à quai, INDÉPENDAMMENT des filtres de l'écran. */
@@ -385,6 +386,8 @@ export function VueEmails({
   nbGabaritsDeclares: number;
   /** Adresses (minuscules) du lot affiché revenues en erreur définitive — lues par la page. */
   adressesEnErreur?: ReadonlySet<string>;
+  /** Barre « Journal automatique » / « Écrits à la main », posée sous le titre. */
+  onglets?: React.ReactNode;
 }): React.ReactElement {
   const base = `/fr/${adminPrefix}/emails-envoyes`;
 
@@ -460,6 +463,8 @@ export function VueEmails({
           </div>
         }
       />
+
+      {onglets}
 
       {/* 🔴 2026-09-07 — LES COMPTEURS NE SUIVAIENT PAS LE FILTRE.
           On lisait « Envoyés 197 » au-dessus d'une liste de trois lignes

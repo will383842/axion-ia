@@ -8,6 +8,7 @@
  */
 import Link from "next/link";
 
+import { JOURNEE_IA, PRESTATIONS } from "@/components/nav/v2027/nav-registre";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -16,7 +17,7 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
-import { CAREER_VERTICALS, careerCategoryLabel } from "@/content/careers/categories";
+import { careerCategoryLabel } from "@/content/careers/categories";
 import { EMPLOYER_BRAND } from "@/content/careers/employer-brand";
 
 import type { JobOffer } from "../../../../../../prisma/generated/client";
@@ -51,6 +52,9 @@ export interface DonneesOffre2027 {
   encadreIndependant: { lien: string; tarif: string | null } | null;
   jsonLd: ReadonlyArray<Record<string, unknown> | null>;
 }
+
+/** Les cinq offres, dans l'ordre du menu : libellés et liens lus dans le registre de navigation. */
+const EXPERTISES = [JOURNEE_IA, ...PRESTATIONS];
 
 const ACCOMPAGNEMENT: ReadonlyArray<{ picto: NomPicto; titre: string; texte: string }> = [
   { picto: "diplome", titre: "Votre formation", texte: EMPLOYER_BRAND.formationFr },
@@ -234,7 +238,7 @@ export async function CorpsOffre2027({ d }: { d: DonneesOffre2027 }) {
             <div className="cof-bloc">
               <h2>Nos expertises IA</h2>
               <ul className="cof-liens">
-                {CAREER_VERTICALS.map((v) => (
+                {EXPERTISES.map((v) => (
                   <li key={v.href}>
                     <Link href={`/fr${v.href}`} prefetch={false}>
                       {v.fr}

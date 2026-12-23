@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 
 import { renderEmailTemplate } from "../index";
+import { qualiopiRelanceImpayeeSubject } from "../qualiopi-relance-impayee";
 
 const CHARGE = {
   destinataireNom: "Zoé Sentinelle",
@@ -29,17 +30,17 @@ const PHRASES: ReadonlyArray<{ ton: string; debut: (i: string, nom: string) => s
   {
     ton: "ferme",
     debut: (i, nom) =>
-      `Bonjour, malgré nos précédents messages, ${i} ${N}${nom}, d’un montant de 300,00 € TTC, reste impayée.`,
+      `Bonjour, malgré nos précédents messages, ${i} ${N}${nom}, d’un montant de 300,00 € TTC, reste impayé${i === "la facture" ? "e" : ""}.`,
   },
   {
     ton: "mise_en_demeure",
     debut: (i, nom) =>
-      `Bonjour, par la présente, nous vous mettons en demeure de régler ${i} ${N}${nom}, d’un montant de 300,00 € TTC, échue depuis le 12/09/2026`,
+      `Bonjour, par la présente, nous vous mettons en demeure de régler ${i} ${N}${nom}, d’un montant de 300,00 € TTC, ${i === "la facture" ? "échue" : "dont l’échéance est dépassée"} depuis le 12/09/2026, soit 17 jours de retard.`,
   },
   {
     ton: "avant_contentieux",
     debut: (i, nom) =>
-      `${i.charAt(0).toUpperCase()}${i.slice(1)} ${N}${nom}, d’un montant de 300,00 € TTC, demeure impayée 17 jours`,
+      `${i.charAt(0).toUpperCase()}${i.slice(1)} ${N}${nom}, d’un montant de 300,00 € TTC, demeure impayé${i === "la facture" ? "e" : ""} 17 jours`,
   },
 ];
 
@@ -66,5 +67,28 @@ describe.each(PHRASES)("relance d'impayé, ton $ton", ({ ton, debut }) => {
     const texte = await rendre({ ton, soldePartiel, nomSurFacture });
     expect(texte).toContain(debut(intitule, ""));
     expect(texte).not.toContain("au nom de");
+  });
+});
+
+describe("mise en demeure sans date d'échéance", () => {
+  it.each([
+    [false, "échue."],
+    [true, "dont l’échéance est dépassée."],
+  ])("solde partiel %s : la phrase reste correcte", async (soldePartiel, fin) => {
+    for (const dateEcheance of ["non renseignée", ""]) {
+      const texte = await rendre({ ton: "mise_en_demeure", soldePartiel, dateEcheance });
+      expect(texte).toContain(`300,00 € TTC, ${fin}`);
+      expect(texte).not.toContain("depuis le");
+    }
+  });
+});
+
+describe("objet de la mise en demeure — accord", () => {
+  it.each([
+    [false, `MISE EN DEMEURE — facture ${N} impayée`],
+    [true, `MISE EN DEMEURE — solde de la facture ${N} impayé`],
+  ])("solde partiel %s", (soldePartiel, attendu) => {
+    const charge = { ...CHARGE, ton: "mise_en_demeure", soldePartiel };
+    expect(qualiopiRelanceImpayeeSubject("fr", charge)).toBe(attendu);
   });
 });

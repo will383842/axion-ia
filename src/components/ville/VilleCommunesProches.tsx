@@ -13,7 +13,7 @@
  * dans une future évolution).
  */
 
-import { Link } from "@/i18n/navigation";
+import { LienSimple } from "@/components/nav/LienSimple";
 import type { Ville } from "@/content/villes";
 import type { VerticaleSlug } from "@/components/services/types";
 import { getNearbyVilles } from "@/lib/geo";
@@ -146,7 +146,8 @@ export async function VilleCommunesProches(props: VilleCommunesProchesProps) {
           >
             {nearby.map(({ ville: v, distanceKm }) => (
               <li key={v.slug}>
-                <Link
+                <LienSimple
+                  locale={isFr ? "fr" : "en"}
                   href={`/implantations/${v.region}/${v.slug}${suffix}` as never}
                   data-source-region={v.region}
                   data-source-ville={v.slug}
@@ -159,7 +160,7 @@ export async function VilleCommunesProches(props: VilleCommunesProchesProps) {
                       ? ` · ${fmtPopulation(v.population, isFr ? "fr" : "en")} ${isFr ? "hab." : "inhab."}`
                       : ""}
                   </span>
-                </Link>
+                </LienSimple>
               </li>
             ))}
           </ul>

@@ -624,7 +624,6 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding-right: 2px;
   color: inherit;
   text-underline-offset: 3px;
 }
