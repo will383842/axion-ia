@@ -17,6 +17,7 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 import { lireDeploiementsEntre } from "../../deploiement/journal";
 import { tirerGroupe, verdict, type Fenetre, type Releve } from "../actions/mesure";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
+import { lireSommesGoogleParChemin } from "../lecture-unique/clics-google";
 import { estDansGabarit, gabaritsDeFichiers, GABARIT_SITE } from "./gabarits";
 
 export const CIBLE_PR = "pr";
@@ -151,31 +152,6 @@ async function creerLignes(deps: DepsMesurePr, maintenant: Date): Promise<number
   return creees;
 }
 
-async function sommerParPage(
-  prisma: BaseMesurePr,
-  debut: string,
-  fin: string,
-): Promise<Map<string, Fenetre>> {
-  const lignes = (await prisma.gscPageJour.groupBy({
-    by: ["chemin"],
-    where: { typeRecherche: "web", date: { gte: enDate(debut), lte: enDate(fin) } },
-    _sum: { clics: true, impressions: true, positionSum: true },
-  } as never)) as unknown as Array<{
-    chemin: string;
-    _sum: { clics: number | null; impressions: number | null; positionSum: number | null };
-  }>;
-  return new Map(
-    lignes.map((l) => [
-      l.chemin,
-      {
-        clics: l._sum.clics ?? 0,
-        impressions: l._sum.impressions ?? 0,
-        positionSum: l._sum.positionSum ?? 0,
-      },
-    ]),
-  );
-}
-
 const vide: Fenetre = { clics: 0, impressions: 0, positionSum: 0 };
 
 function cumuler(pages: Map<string, Fenetre>, gabarit: string): Fenetre {
@@ -232,7 +208,10 @@ async function mesurer(deps: DepsMesurePr, maintenant: Date): Promise<number> {
   const lire = (debut: string, fin: string) => {
     const cle = `${debut}|${fin}`;
     let s = sommes.get(cle);
-    if (!s) sommes.set(cle, (s = sommerParPage(prisma, debut, fin)));
+    if (!s) {
+      s = lireSommesGoogleParChemin(prisma, { debut: enDate(debut), fin: enDate(fin) });
+      sommes.set(cle, s);
+    }
     return s;
   };
 
