@@ -198,6 +198,17 @@ export function composerSystemPromptBlogFromRss(
 
 const SYSTEM_PROMPT = composerSystemPromptBlogFromRss();
 
+/** Le lien du flux est un texte libre : seul un lien http(s) lisible entre dans le prompt. */
+function lienHttp(lien: string | undefined): string | null {
+  if (!lien) return null;
+  try {
+    const url = new URL(lien);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export const blogFromRssGenerator: Generator = {
   contentType: "blog_from_rss",
 
@@ -247,6 +258,7 @@ export const blogFromRssGenerator: Generator = {
     // Bloc actualité source RSS : le nom de la source, sa date et son lien sont fournis pour être
     // NOMMÉS et LIÉS dans le texte (GEO-C). Nommer n'est pas copier : le garde-fou Jaccard reste.
     const datePublicationFr = formaterDateFr(input.rssItemPublishedAt);
+    const lienSource = lienHttp(input.rssItemLink);
     const rssSection =
       input.rssSourceName || input.rssItemSummary
         ? [
@@ -255,8 +267,8 @@ export const blogFromRssGenerator: Generator = {
               ? `Source (à nommer une fois) : ${escapeLlmInput(input.rssSourceName, { maxLen: 80 })}`
               : "",
             datePublicationFr ? `Date de publication de la source : ${datePublicationFr}` : "",
-            input.rssItemLink
-              ? `URL de la page d'origine (à lier avec <a href>) : ${escapeLlmInput(input.rssItemLink, { maxLen: 200 })}`
+            lienSource
+              ? `URL de la page d'origine (à lier avec <a href>) :\n${encadrerDonnees("lien RSS", lienSource)}`
               : "",
             input.rssItemSummary
               ? `\nContenu source brut (à reformuler TOTALEMENT, jamais recopier une phrase ; sert aussi à caler la longueur) :\n${encadrerDonnees("actualité RSS", escapeLlmInput(input.rssItemSummary, { maxLen: 3000 }))}`
