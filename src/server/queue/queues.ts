@@ -48,6 +48,7 @@ import {
   PATTERN_SEO_PANEL_GEO,
   PATTERN_SEO_BING_RELEVE,
   PATTERN_SEO_BING_RELEVE_JOUR,
+  PATTERN_SEO_SOURCES_TRAFIC,
   PATTERN_SEO_PURGE,
   PATTERN_SEO_RECALCUL,
   PATTERN_SEO_RATTRAPAGE,
@@ -2167,6 +2168,8 @@ export async function bootRepeatableJobs(): Promise<void> {
         pattern: PATTERN_SEO_PROPOSITIONS_MOTIFS,
         tz: FUSEAU_SEO_PILOTAGE,
       },
+      // R18 : à la FIN (un ancien worker ignore le nom). Éteinte par `SOURCES_TRAFIC_ENABLED`.
+      { tache: "sources-trafic", pattern: PATTERN_SEO_SOURCES_TRAFIC, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       await seoPilotageQueue.add(

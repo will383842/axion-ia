@@ -459,3 +459,32 @@ export function objectifsDeLInstantane(instantane: unknown): ResultatObjectifs {
   if (v && typeof v === "object" && "statut" in v) return v as ResultatObjectifs;
   return { statut: "indisponible", raison: "objectifs_non_releves" };
 }
+
+/**
+ * Client de requête nu pour les autres lectures Plausible (R18) : même clé, même hôte et même
+ * adresse d'API que ci-dessus. `null` si non configuré ; lève `http_<statut>` sinon.
+ */
+export function clientPlausible(
+  env: Env,
+  appel: Fetcheur,
+): { site: string; post: (corps: unknown) => Promise<unknown> } | null {
+  const cle = env["PLAUSIBLE_API_KEY"];
+  const site = env["PLAUSIBLE_SITE_ID"];
+  if (!cle || !site) return null;
+  const api = (env["NEXT_PUBLIC_PLAUSIBLE_API_URL"] ?? "https://plausible.axion-ia.com").replace(
+    /\/+$/,
+    "",
+  );
+  const post = async (corps: unknown): Promise<unknown> => {
+    const res = await appel(`${api}/api/v2/query`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${cle}`, "content-type": "application/json" },
+      body: JSON.stringify(corps),
+      signal: AbortSignal.timeout(DELAI_MS),
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`http_${res.status}`);
+    return ((await res.json()) as { results?: unknown }).results ?? [];
+  };
+  return { site, post };
+}

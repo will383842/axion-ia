@@ -116,6 +116,9 @@ export const TACHES_SEO_PILOTAGE = [
   // V2-8 (K10) : propositions de correction par motif « À valider », À LA FIN (un ancien worker l'ignore :
   // tâche inconnue). Éteintes par `SEO_PROPOSITIONS_MOTIFS_ENABLED`. N'écrivent que des lignes `m`.
   "propositions-motifs",
+  // R18 : autres moteurs et IA, hebdomadaire, À LA FIN (un ancien worker l'ignore).
+  // Éteinte par `SOURCES_TRAFIC_ENABLED`.
+  "sources-trafic",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -753,6 +756,17 @@ export async function runSeoPilotageJob(
       console.log(
         `[seo-pilotage-worker] motifs-jour (${mode}) : ${b.codes} motif(s), ${b.adresses} adresse(s), alerte ${b.alerte}`,
       );
+      return { issue: "fait", tache };
+    }
+    if (tache === "sources-trafic") {
+      // Interrupteur propre `SOURCES_TRAFIC_ENABLED`, lu dans la tâche AVANT toute lecture.
+      const { tacheSourcesTrafic } = await import("@/server/seo-pilotage/sources-trafic/tache");
+      const b = await tacheSourcesTrafic({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] sources-trafic sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(`[seo-pilotage-worker] sources-trafic (${mode}) : ${b.alertes.length} alerte(s)`);
       return { issue: "fait", tache };
     }
     if (tache === "propositions-motifs") {

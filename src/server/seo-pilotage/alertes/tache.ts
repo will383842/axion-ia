@@ -23,6 +23,7 @@ import { urlsDuSitemap } from "../sondes/tache";
 import { CLE_REGISTRE_DISPARUES, lireRegistre } from "../inventaire/registre-disparues";
 import { CLE_REFUS_ROBOTS_IA } from "../geo/robots-cloudflare";
 import { construireCourrielAlertes } from "./courriel";
+import { lireAlertesSourcesTrafic } from "../sources-trafic/tache";
 import { lireClicsGoogleParTypePageEtJour } from "../lecture-unique/clics-google";
 import { lireMotifsParJour } from "../lecture-unique/etalonnage-indexation";
 import { lireDeploiementsEntre } from "@/server/deploiement/journal";
@@ -563,6 +564,8 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesTitresDescriptions(titres, maintenant),
     ...alertesDepense(depense),
     ...valeurs,
+    // R18 : autres moteurs et IA ; aucune lecture sans `SOURCES_TRAFIC_ENABLED`.
+    ...(await lireAlertesSourcesTrafic(d.prisma, maintenant, env)),
   ];
 }
 
