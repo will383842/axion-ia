@@ -679,8 +679,9 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.emailsDemandeAppel]: {
     nom: "E-mails de suivi des demandes d'appel",
     allume:
-      "deux e-mails à l'apporteur : le rappel avant la fin de l'offre (s'il l'a demandé) et la décision de l'équipe quand elle maintient l'appel qu'il a noté ; un troisième, la question de l'équipe sur une déclaration d'appel, est prévu mais aucun écran ne l'envoie encore",
-    eteint: "aucun de ces e-mails ne part ; rien n'est mis en file",
+      "trois e-mails à l'apporteur : le rappel avant la fin de l'offre (s'il l'a demandé), la décision de l'équipe quand elle maintient l'appel qu'il a noté, et la question que le super administrateur lui pose sur cet appel depuis la fiche de la demande (bouton « Envoyer la question », visible si la console des appels est allumée aussi)",
+    eteint:
+      "aucun de ces e-mails ne part ; rien n'est mis en file ; le bouton « Envoyer la question » n'apparaît pas",
   },
   [CLES_EQUIPE.fenetreRappel]: {
     nom: "Ancien régime : fenêtre de rappel (remplacé par l'offre de priorité)",

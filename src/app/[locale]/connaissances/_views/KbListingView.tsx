@@ -67,7 +67,7 @@ export async function buildKbListingMetadata(locale: string, page: number): Prom
         ? `Base de connaissances IA${suffixe} · Axion-IA.com`
         : "Base de connaissances IA pour les décideurs · Axion-IA.com",
     description:
-      "Articles, méthodes et comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan au grand groupe. Des réponses simples, sans jargon.",
+      "Articles, méthodes et comparatifs sur l’IA en entreprise, pour les dirigeants d’entreprise, d’association et de collectivité. Des réponses simples, sans jargon.",
     alternates: { fr: kbPagePath(page), en: kbPagePath(page) },
   });
 }
@@ -151,7 +151,7 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
     inLanguage: "fr-FR",
     isPartOf: { "@id": `${SITE_URL}/fr#website` },
     description:
-      "Articles, méthodes et comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan au grand groupe. Des réponses simples, sans jargon.",
+      "Articles, méthodes et comparatifs sur l’IA en entreprise, pour les dirigeants d’entreprise, d’association et de collectivité. Des réponses simples, sans jargon.",
     speakable: { selectors: ["[data-aeo='kb-intro']"] },
     hasPart: items.slice(0, 12).map((item) => ({
       "@type": "Article",
@@ -210,9 +210,9 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
               className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl"
             >
               La base de connaissances d’Axion-IA.com rassemble des articles, des méthodes et des
-              comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan au grand
-              groupe. Chaque fiche traite un sujet précis, en mots simples. Choisissez un sujet ou
-              parcourez les fiches les plus récentes.
+              comparatifs sur l’IA en entreprise, pour tous les dirigeants. Chaque fiche traite un
+              sujet précis, en mots simples. Choisissez un sujet ou parcourez les fiches les plus
+              récentes.
             </p>
           </div>
 

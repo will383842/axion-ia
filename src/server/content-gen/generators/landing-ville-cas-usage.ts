@@ -97,7 +97,7 @@ export async function generateVilleCasUsage(
   const safeVerticale = escapeLlmInput(verticale, { maxLen: 60 });
 
   const systemPrompt =
-    avecConsigneConvictionCourte(`Tu es expert SEO/AEO/GEO 2026 + content writer brand Axion-IA (consulting IA opérationnelle FR).
+    avecConsigneConvictionCourte(`Tu es expert SEO/AEO/GEO 2026 + content writer brand Axion-IA.com (start-up française de l'IA en entreprise).
 
 Contexte : page ville ${safeVille} (${safeRegion}), verticale ${safeVerticale}.
 
@@ -139,7 +139,7 @@ ${factsContext}
     {
       "title": "Titre court du cas d'usage",
       "description": "50-80 mots décrivant le cas concret sans nommer de client.",
-      "benefit": "Avant : [tâche manuelle]. Après : [ce que l'IA prépare], puis une personne contrôle et décide.",
+      "benefit": "Avant : [tâche manuelle]. Après : [ce que l'IA fait sur cette tâche], puis une personne vérifie et décide.",
       "speakable_selector": ".speakable-cas-usage"
     }
   ]

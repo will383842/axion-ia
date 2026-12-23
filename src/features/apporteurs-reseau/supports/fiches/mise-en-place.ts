@@ -23,7 +23,7 @@ export const TITRE_FORMATS_S07 = {
 export const FORMATS_S07: readonly { format: string; texte: string }[] = [
   { format: "Pilote IA", texte: "Un cas d’usage prioritaire" },
   { format: "PME", texte: "Plusieurs cas, équipes formées" },
-  { format: "ETI", texte: "Déploiement transverse" },
+  { format: "Plusieurs services", texte: "Déploiement transverse" },
   { format: "Grand programme", texte: "Programme annuel" },
 ];
 

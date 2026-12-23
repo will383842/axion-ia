@@ -1,0 +1,260 @@
+{
+  "slug": "piratage-panne-sinistre-ou-absence",
+  "requete_principale": "continuité d'activité après un sinistre",
+  "titre_question": "Continuité d'activité après un sinistre : que faire ?",
+  "meta_description": "Continuité d'activité après un sinistre : protégez les personnes, fixez vos priorités, gardez contacts et fichiers accessibles et préparez la reprise.",
+  "reponse_directe": "Pour préparer la continuité d'activité après un sinistre, mettez d'abord les personnes en sécurité, puis listez ce qui doit continuer cette semaine et qui s'en charge. Axion-IA.com aide les TPE et les PME à préparer ce plan avec l'IA ; le dirigeant fixe les priorités.",
+  "definition": "La continuité d'activité après un sinistre est la capacité d'une entreprise à poursuivre ses tâches essentielles quand un local, un outil ou une personne fait défaut.",
+  "intro": "Un dégât des eaux dans l'atelier, une messagerie piratée, un ordinateur qui ne démarre plus, une collègue absente : la cause change, la question reste la même. Comment livrer, facturer et payer demain ?\n\nSans rien d'écrit, tout repose sur la mémoire du dirigeant. Quelques pages préparées au calme évitent de chercher un numéro, un contrat ou un mot de passe au pire moment.\n\nL'ordre compte : les personnes, puis les accès et l'argent, les clients, et enfin la remise en route.",
+  "signaux": [
+    "Vous ne savez pas qui appeler en premier si la messagerie tombe en panne.",
+    "Vous êtes seul à connaître certains accès, ou une seule personne les détient.",
+    "Vous avez une copie de vos fichiers, mais vous ne l'avez jamais essayée.",
+    "Vous recevez des messages pressants qui réclament un virement ou un mot de passe.",
+    "Vous gardez la liste de vos clients uniquement dans un ordinateur du bureau."
+  ],
+  "parties": [
+    {
+      "intertitre": "Écrire la conduite à tenir quand tout s'arrête",
+      "texte": "Listez les trois tâches qui ne peuvent pas attendre. Pour chacune, écrivez la personne responsable, son remplaçant et la façon de travailler sans l'outil habituel.\n\nGardez une copie sur papier et une autre hors des locaux. Faites un essai avec l'équipe pour repérer les oublis.",
+      "cas": [
+        {
+          "id": "IS-02",
+          "slug": "continuer-a-livrer-quand-tout-s-arrete",
+          "phrase": "Vous avez une fiche d'une page qui dit qui appeler, quoi dire aux clients et comment travailler sans messagerie ni fichiers."
+        },
+        {
+          "id": "MV-16",
+          "slug": "reprise-rapide-apres-sinistre-clients-gardes",
+          "phrase": "Vous préparez à l'avance les clients à prévenir d'abord, les commandes à déplacer et l'inventaire des pertes à ouvrir après le sinistre."
+        }
+      ]
+    },
+    {
+      "intertitre": "Fermer les portes aux voleurs d'accès",
+      "texte": "Un mot de passe partagé sur un papier ou connu d'une seule personne fragilise l'entreprise. Recensez les accès importants et décidez qui peut ouvrir quoi.\n\nPour tout nouveau compte bancaire annoncé par un fournisseur, appelez le numéro que vous connaissiez déjà avant de payer.",
+      "cas": [
+        {
+          "id": "IS-05",
+          "slug": "messagerie-double-tour-bon-compte",
+          "phrase": "Vous ajoutez une seconde vérification à la connexion de la messagerie, pour qu'un mot de passe volé ne suffise plus à y entrer."
+        },
+        {
+          "id": "IS-06",
+          "slug": "coffre-mots-de-passe-sans-post-it",
+          "phrase": "Vous rangez les accès dans un coffre protégé et partagé, puis les ouvrez ou les retirez à un remplaçant en un geste."
+        },
+        {
+          "id": "AA-21",
+          "slug": "bloquez-doublons-et-faux-comptes-bancaires",
+          "phrase": "Vous êtes alerté d'un nouveau compte bancaire ou d'une facture déjà vue, et vérifiez avant que le paiement ne parte."
+        }
+      ]
+    },
+    {
+      "intertitre": "Apprendre à l'équipe à se méfier",
+      "texte": "Un faux message imite un dirigeant, un fournisseur ou un service connu. Fixez une règle simple : devant l'urgence ou le doute, on s'arrête et on vérifie par un autre moyen.\n\nDites à l'équipe qu'un signalement inutile n'est jamais une faute. Désignez la personne qui répond, et son suppléant.",
+      "cas": [
+        {
+          "id": "IS-17",
+          "slug": "reconnaitre-faux-e-mails-tresorerie",
+          "phrase": "Vos salariés s'entraînent sur de faux messages sans danger et apprennent à rappeler un numéro connu avant tout virement."
+        },
+        {
+          "id": "IS-18",
+          "slug": "signaler-un-message-suspect-protege-l-equipe",
+          "phrase": "Vous offrez un bouton de signalement : une personne confirme le verdict, puis le message dangereux est retiré chez les collègues."
+        }
+      ]
+    },
+    {
+      "intertitre": "Retrouver vos fichiers et séparer vos appareils",
+      "texte": "Une copie ne sert que si vous savez la relire. Choisissez les dossiers indispensables au travail, puis essayez d'en retrouver un à date régulière.\n\nDans un commerce ou un lieu ouvert au public, évitez aussi que les visiteurs partagent le même réseau que votre caisse.",
+      "cas": [
+        {
+          "id": "IS-01",
+          "slug": "facturer-apres-panne-copies-verifiees",
+          "phrase": "Vos fichiers importants sont copiés chaque jour, la copie est contrôlée et un essai montre que vous pouvez réellement les retrouver."
+        },
+        {
+          "id": "IS-27",
+          "slug": "wifi-des-clients-separe-de-la-caisse",
+          "phrase": "Vous séparez le réseau des visiteurs de celui de la caisse et des ordinateurs, pour limiter la portée d'un problème."
+        }
+      ]
+    },
+    {
+      "intertitre": "Suivre le dossier et garder le contact",
+      "texte": "Photographiez les dégâts quand vous pouvez le faire sans danger. Conservez les factures, les messages envoyés et la liste de ce qui a été perdu.\n\nPrévenez les clients concernés avec une date de nouveau point. Le jour même, demandez à votre assureur et à votre avocat quoi faire, et sous quel délai.",
+      "cas": [
+        {
+          "id": "AA-51",
+          "slug": "declaration-de-sinistre-preparee-et-suivie",
+          "phrase": "Vous retrouvez le contrat concerné, réunissez les pièces listées et suivez la déclaration avec des rappels jusqu'à la réponse finale."
+        },
+        {
+          "id": "MV-06",
+          "slug": "demenagement-correspondants-prevenus-a-temps",
+          "phrase": "Si vous devez changer de locaux, vous listez clients, banques et fournisseurs à prévenir, puis validez les messages avant leur envoi."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Classer les activités à sauver cette semaine",
+    "entree": "Un atelier de reliure fictif découvre une fuite d'eau un lundi. Les personnes sont à l'abri. Le dirigeant compare ce que chaque activité représente sur la semaine, puis désigne qui s'en charge.",
+    "tableau": {
+      "titre": "Exemple fictif : priorités d'un atelier après un dégât des eaux",
+      "colonnes": [
+        "Priorité",
+        "Activité",
+        "Montant de la semaine",
+        "Solution de secours",
+        "Responsable"
+      ],
+      "lignes": [
+        [
+          "1",
+          "Livrer les commandes prêtes",
+          "6 000 €",
+          "Préparer les colis dans une pièce sèche",
+          "Cheffe d'atelier"
+        ],
+        [
+          "2",
+          "Facturer les travaux terminés",
+          "4 000 €",
+          "Utiliser la copie des bons signés",
+          "Assistant"
+        ],
+        [
+          "3",
+          "Répondre aux demandes de devis",
+          "2 500 €",
+          "Noter les appels sur un carnet partagé",
+          "Dirigeant"
+        ]
+      ]
+    },
+    "lecture": "Les trois activités représentent 12 500 € sur la semaine. Les deux premières en couvrent 10 000 €. Le dirigeant leur affecte une personne dès lundi et avertit d'un délai possible les personnes qui attendent un devis."
+  },
+  "premier_pas": "Lundi, prenez une feuille et écrivez ce qui doit continuer si vos locaux ou vos ordinateurs sont inaccessibles. Gardez trois activités au plus.\n\nSous chacune, notez le responsable, son remplaçant et les numéros utiles. Ajoutez votre assureur, votre banque, votre expert-comptable et votre dépanneur.\n\nImprimez la page, gardez-en une chez vous, puis demandez à un collègue de la relire. Ce qu'il ne comprend pas doit être réécrit.",
+  "limites": [
+    "L'IA n'empêche ni un incendie, ni une panne, ni une attaque : elle aide à préparer et à suivre.",
+    "L'IA ne décide pas des priorités de reprise et ne remplace ni les secours ni votre dépanneur.",
+    "La couverture et les montants se vérifient sur votre contrat, avec votre assureur ; une personne valide toute déclaration.",
+    "Un plan jamais relu vieillit : des contacts périmés peuvent le rendre inutile le jour venu."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Que faire dans la première heure après un piratage ?",
+      "reponse": "Coupez l'accès au réseau de l'appareil touché et appelez votre dépanneur sans effacer les messages. Prévenez votre banque par un numéro connu si un paiement peut être concerné. Depuis un appareil sain, changez les accès exposés. Notez l'heure et vos constats. Le jour même, demandez à votre assureur et à votre avocat quoi faire, et sous quel délai."
+    },
+    {
+      "question": "Comment travailler si le local devient inaccessible ?",
+      "reponse": "Reprenez d'abord les tâches qui peuvent se faire ailleurs avec un téléphone et vos contacts. Trouvez un lieu provisoire pour les livraisons ou la production, si votre métier le permet. Prévenez les clients de ce qui change. Pour retourner sur place, suivez l'avis des secours ou d'un professionnel."
+    },
+    {
+      "question": "Comment se préparer à l'absence d'une personne clé ?",
+      "reponse": "Préparez l'absence en écrivant les tâches que cette personne est seule à connaître. Pour chacune, désignez un remplaçant et indiquez où se trouvent les dossiers et les accès autorisés. Faites essayer la consigne pendant qu'elle est encore présente, puis corrigez les passages flous."
+    },
+    {
+      "question": "Que dire aux clients pendant une interruption ?",
+      "reponse": "Dites simplement ce qui est touché, ce qui continue et la date de votre prochain message. Évitez de promettre une reprise dont vous n'êtes pas certain. Commencez par les clients qui attendent une livraison proche. Faites valider le texte par le dirigeant avant tout envoi."
+    },
+    {
+      "question": "À quelle fréquence relire le plan de continuité ?",
+      "reponse": "Relisez le plan à date fixe et après tout changement d'équipe, de local, de logiciel ou de prestataire. Appelez quelques numéros pour vérifier qu'ils répondent. Un court exercice montre aussi les oublis. Notez les corrections à faire et le nom de la personne chargée."
+    },
+    {
+      "question": "Une petite entreprise a-t-elle besoin d'un tel plan ?",
+      "reponse": "Une petite entreprise a intérêt à écrire un plan de continuité, car peu de personnes s'y partagent beaucoup de tâches. Une seule page peut suffire pour commencer : les priorités, les contacts et la façon de travailler sans ordinateur. Vous la compléterez ensuite, au fil des essais et des incidents vécus."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif des priorités d'un atelier après un dégât des eaux ; la livraison des commandes prêtes vient en premier.",
+    "legende": "Exemple type : livrer d'abord les commandes déjà prêtes.",
+    "lignes": [
+      ["Livraisons", "6 000 €"],
+      ["Factures", "4 000 €"],
+      ["Demandes de devis", "2 500 €"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "IS-05",
+      "slug": "messagerie-double-tour-bon-compte"
+    },
+    {
+      "code": "IS-17",
+      "slug": "reconnaitre-faux-e-mails-tresorerie"
+    },
+    {
+      "code": "IS-18",
+      "slug": "signaler-un-message-suspect-protege-l-equipe"
+    },
+    {
+      "code": "AA-21",
+      "slug": "bloquez-doublons-et-faux-comptes-bancaires"
+    },
+    {
+      "code": "IS-06",
+      "slug": "coffre-mots-de-passe-sans-post-it"
+    },
+    {
+      "code": "IS-01",
+      "slug": "facturer-apres-panne-copies-verifiees"
+    },
+    {
+      "code": "IS-02",
+      "slug": "continuer-a-livrer-quand-tout-s-arrete"
+    },
+    {
+      "code": "IS-27",
+      "slug": "wifi-des-clients-separe-de-la-caisse"
+    },
+    {
+      "code": "MV-16",
+      "slug": "reprise-rapide-apres-sinistre-clients-gardes"
+    },
+    {
+      "code": "AA-51",
+      "slug": "declaration-de-sinistre-preparee-et-suivie"
+    },
+    {
+      "code": "MV-06",
+      "slug": "demenagement-correspondants-prevenus-a-temps"
+    },
+    {
+      "code": "IS-04",
+      "slug": "qui-voit-salaires-marges-fichiers-clients"
+    },
+    {
+      "code": "IS-14",
+      "slug": "telephone-vole-activite-continue"
+    },
+    {
+      "code": "IS-20",
+      "slug": "utiliser-ia-sans-livrer-dossiers-clients"
+    },
+    {
+      "code": "IS-33",
+      "slug": "preuves-de-securite-avant-de-signer"
+    },
+    {
+      "code": "MV-18",
+      "slug": "entreprise-qui-tourne-quand-le-dirigeant-manque"
+    },
+    {
+      "code": "OC-41",
+      "slug": "passation-preparee-avant-une-absence"
+    },
+    {
+      "code": "SP-10",
+      "slug": "rappel-de-produits-lots-et-clients-retrouves"
+    }
+  ]
+}

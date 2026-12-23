@@ -24,7 +24,9 @@ import { CorpsEtatJeton2027 } from "../CorpsDonner";
 import { CorpsFacette2027 } from "../CorpsFacette";
 import { CorpsFiche2027 } from "../CorpsFiche";
 import { CorpsHub2027 } from "../CorpsHub";
+import { CorpsHubVide2027 } from "../CorpsHubVide";
 import { CorpsJeton2027 } from "../CorpsJeton";
+import { REGLES } from "../contenu-2027";
 import { RUBRIQUES } from "@/lib/reviews/charte-rubriques";
 import { META_PAGE_A_JETON } from "../meta-2027";
 
@@ -118,6 +120,35 @@ describe("hub", () => {
   });
 });
 
+describe("textes lisibles au téléphone (23/12)", () => {
+  it("les quatre règles gardent leur phrase d'explication à toutes les largeurs", () => {
+    for (const html of [hub(), renderToStaticMarkup(<CorpsHubVide2027 />)])
+      for (const r of REGLES) expect(html).toContain(`<b>${r.t}</b><span>${r.d}</span>`);
+  });
+  it("la règle d'ordre dit « mis en avant pour sa note », jamais « aucun avis mis en avant » tout court", () => {
+    for (const html of [hub(), renderToStaticMarkup(<CorpsHubVide2027 />)]) {
+      expect(html).toContain("aucun avis mis en avant pour sa note.");
+      expect(html).not.toMatch(/aucun avis (?:n’est )?mis en avant(?! pour sa note)/i);
+    }
+  });
+  it("texte long et texte court d'une facette sont séparés par une espace", () => {
+    // Le hub n'a plus de version courte : la phrase sous le H1 est la même partout (norme N12).
+    expect(hub()).not.toMatch(/class="[^"]*av-tel-seul/);
+    const facette = renderToStaticMarkup(
+      <CorpsFacette2027
+        etiquette="Avis"
+        titre={{ avant: "Avis à ", accent: "Lyon" }}
+        intro="Phrase longue."
+        nom="Lyon"
+        chemin="/avis/ville/lyon"
+        avis={trois}
+        total={3}
+      />,
+    );
+    expect(facette).toContain('Phrase longue.</span> <span class="avm-tel">');
+  });
+});
+
 describe("facette et fiche", () => {
   it("facette : chronologique, sans note moyenne, un H1", () => {
     const html = renderToStaticMarkup(
@@ -140,7 +171,7 @@ describe("facette et fiche", () => {
     expect(html).toContain('data-page="avis-facette"');
     for (const lien of ["/fr/avis", "/fr/avis/charte", "/fr/avis/deposer"])
       expect(html).toContain(`href="${lien}"`);
-    expect(html.match(/class="p27-btn"/g)).toHaveLength(1);
+    expect(html.match(/class="p27-btn(?: plausible-event-[^"]*)?"/g)).toHaveLength(1);
     expect(html.match(/<article class="avm-carte/g)).toHaveLength(3);
   });
   it("facette : une scène par genre, jamais la scène de nuit du socle (une maison)", () => {

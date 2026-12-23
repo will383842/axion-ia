@@ -1,0 +1,111 @@
+{
+  "id": "MV-21",
+  "requete_principale": "transmettre le savoir-faire du dirigeant",
+  "titre_question": "Transmettre le savoir-faire du dirigeant de PME avec l'IA ?",
+  "meta_description": "Transmettre le savoir-faire du dirigeant avec l'IA : entretiens guidés, fiches à relire, questions du successeur. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à transmettre le savoir-faire du dirigeant en transformant des entretiens enregistrés en fiches que le successeur interroge. Axion-IA.com conduit ce travail avec les TPE et les PME ; le dirigeant relit chaque fiche et choisit ce qui est partagé.",
+  "definition": "Transmettre le savoir-faire du dirigeant consiste à mettre par écrit ce qu'il sait des clients, des fournisseurs et des façons de faire, pour son successeur.",
+  "intertitres": {
+    "gain": "Ce qui est dit reste consultable",
+    "demonstration": "Un entretien, trois fiches, un sujet réservé",
+    "situation": "Quand tout tient dans une tête",
+    "moyen": "De la parole à la fiche",
+    "conditions": "Ce qu'un entretien ne capte pas",
+    "validation": "Le dirigeant garde la main",
+    "questions": "Vos questions avant de passer le relais"
+  },
+  "forme": "document",
+  "role_ia": "L'IA transcrit les entretiens, classe les propos en fiches, répond au successeur à partir des fiches relues et signale les manques.",
+  "demonstration": {
+    "entree": [
+      "Extraits d'un entretien avec le dirigeant d'un atelier fictif :",
+      "« La mairie de Val-Clair veut être livrée le matin. »",
+      "« Chez Boisnord, le fournisseur, appelez Léa pour les urgences. »",
+      "« Quand l'atelier est froid, chauffez avant de coller. »",
+      "« Le tarif Martel, gardez-le hors des fiches partagées. »"
+    ],
+    "traitement": [
+      "Un sujet par fiche, avec les mots du dirigeant.",
+      "Chaque fiche attend sa relecture ; un sujet réservé n'est pas partagé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : fiches tirées d'un entretien en atelier",
+      "colonnes": ["Fiche", "Ce qui est noté", "État"],
+      "lignes": [
+        ["Val-Clair", "Livrer le matin", "À relire"],
+        ["Boisnord", "Urgences : appeler Léa", "À relire"],
+        ["Collage", "Chauffer si l'atelier est froid", "À relire"],
+        ["Tarif Martel", "Réservé par le dirigeant", "Non partagé"]
+      ]
+    },
+    "lecture": "Trois fiches attendent la relecture du dirigeant et le tarif Martel reste à part. Rien ne dit qui joindre si Léa est absente : le successeur le demandera au prochain entretien."
+  },
+  "prerequis": [
+    "Un dirigeant disponible pour plusieurs entretiens, avant son départ.",
+    "Un successeur ou un relais qui apporte ses propres questions.",
+    "La liste des sujets qui ne doivent pas être partagés."
+  ],
+  "limites": [
+    "Un tour de main qui se montre mieux qu'il ne se raconte demande aussi du temps côte à côte.",
+    "Une fiche non relue peut reprendre un nom mal entendu ou une habitude déjà abandonnée.",
+    "Les fiches ne remplacent ni les présentations aux clients ni la présence auprès du successeur."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment commencer quand rien n'est écrit dans l'entreprise ?",
+      "reponse": "Quand rien n'est écrit, commencez par les sujets qui bloqueraient l'activité dès la semaine suivant le départ : gros clients, fournisseurs difficiles à remplacer, pannes habituelles. Le successeur propose ses questions, le dirigeant complète la liste, puis chaque entretien traite peu de sujets."
+    },
+    {
+      "question": "Le dirigeant doit-il rédiger lui-même les fiches ?",
+      "reponse": "Le dirigeant n'a pas à rédiger les fiches : il répond à voix haute à des questions guidées. Le texte est préparé à partir de l'enregistrement, puis il le relit et le corrige. Des exemples vécus aident souvent plus qu'une explication générale."
+    },
+    {
+      "question": "Que fait le successeur quand une réponse manque ?",
+      "reponse": "Quand une réponse manque dans les fiches, le successeur note sa question pour le prochain entretien. L'outil doit dire qu'il ne sait pas, au lieu de compléter par une supposition. Vérifiez ce point sur quelques questions dont vous savez qu'elles n'ont pas été abordées."
+    },
+    {
+      "question": "Comment traiter une habitude qui a changé depuis l'entretien ?",
+      "reponse": "Une habitude qui a changé se corrige dans la fiche, avec la date de la modification. Désignez la personne qui tient les fiches après le départ. Sans cette reprise régulière, le successeur risque de suivre une consigne ancienne, par exemple envers un fournisseur remplacé."
+    },
+    {
+      "question": "Les salariés de l'atelier peuvent-ils compléter les fiches ?",
+      "reponse": "Les salariés de l'atelier peuvent compléter les fiches si vous le prévoyez, car ils connaissent souvent des détails que le dirigeant a oubliés. Leur ajout est marqué comme tel et discuté avant d'être retenu. Les sujets réservés restent hors de leur accès."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif : deux fiches à relire, tarif Martel en couleur.",
+    "legende": "Données fictives : un sujet réservé reste hors du partage.",
+    "lignes": [
+      ["Val-Clair", "À relire"],
+      ["Boisnord", "À relire"],
+      ["Tarif Martel", "Non partagé"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le savoir du dirigeant mis en fiches pour la relève",
+    "resume_court": "Des entretiens guidés deviennent des fiches sur les clients, les fournisseurs et les façons de faire, que le successeur interroge.",
+    "ce_que_ca_change": "Le successeur dispose d'un endroit où chercher comment traiter un client ou un fournisseur, et peut préparer ses questions avant le départ.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Vous connaissez chaque client, chaque fournisseur, chaque astuce de fabrication, et rien de tout cela n'est écrit. Votre départ approche. Votre successeur, qui travaille déjà à vos côtés, sent bien qu'il lui manque l'essentiel pour continuer.",
+    "moyen": "Des entretiens guidés sont enregistrés avec vous, puis transformés en fiches courtes. Vous les relisez. Votre successeur pose ensuite ses questions en mots simples et signale ce qui manque.",
+    "etapes": [
+      "Vous listez les sujets avec votre successeur",
+      "Les entretiens sont menés et les fiches préparées",
+      "Vous relisez et corrigez chaque fiche",
+      "Votre successeur interroge les fiches et note les manques"
+    ],
+    "validation_humaine": "Le dirigeant relit chaque fiche, la corrige et choisit ce qui reste confidentiel.",
+    "formation_associee": "Vous apprenez à raconter votre métier pour le transmettre."
+  },
+  "a_verifier_droit": null
+}

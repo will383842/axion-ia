@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ESCALQUENS_COPY: VilleCopy = {
   pitchFr:
-    "Escalquens (31, Haute-Garonne), commune résidentielle du sud-est toulousain au sein du Sicoval, vit dans l'orbite du pôle aéronautique et spatial de Toulouse. Son tissu mêle TPE artisans, PME de services et sous-traitants techniques, professions libérales, commerces de proximité et restauration. Axion-IA.com accompagne en priorité ces TPE puis les PME, les ETI restant marginales sur la commune.",
+    "Escalquens (31, Haute-Garonne), commune résidentielle du sud-est toulousain au sein du Sicoval, vit dans l'orbite du pôle aéronautique et spatial de Toulouse. Son tissu mêle TPE artisans, PME de services et sous-traitants techniques, professions libérales, commerces de proximité et restauration. Axion-IA.com accompagne en priorité ces TPE puis les PME.",
   pitchEn:
-    "Escalquens (31, Haute-Garonne), commune résidentielle du sud-est toulousain au sein du Sicoval, vit dans l'orbite du pôle aéronautique et spatial de Toulouse. Son tissu mêle TPE artisans, PME de services et sous-traitants techniques, professions libérales, commerces de proximité et restauration. Axion-IA.com accompagne en priorité ces TPE puis les PME, les ETI restant marginales sur la commune.",
+    "Escalquens (31, Haute-Garonne), commune résidentielle du sud-est toulousain au sein du Sicoval, vit dans l'orbite du pôle aéronautique et spatial de Toulouse. Son tissu mêle TPE artisans, PME de services et sous-traitants techniques, professions libérales, commerces de proximité et restauration. Axion-IA.com accompagne en priorité ces TPE puis les PME.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Escalquens (31) et dans tout le Sicoval. Nous accompagnons en priorité les TPE artisans et indépendants, puis les PME de services et sous-traitants de la filière aéronautique périurbaine, et plus marginalement les ETI. Nous définissons un cas d'usage IA concret — devis, planning, gestion documentaire, relation client — avant tout déploiement. Axion IA intervient partout en France, dans vos locaux.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Escalquens (31) et dans tout le Sicoval. Nous accompagnons en priorité les TPE artisans et indépendants, puis les PME de services et sous-traitants de la filière aéronautique périurbaine. Nous définissons un cas d'usage IA concret — devis, planning, gestion documentaire, relation client — avant tout déploiement. Axion IA intervient partout en France, dans vos locaux.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Escalquens (31) et dans tout le Sicoval. Nous accompagnons en priorité les TPE artisans et indépendants, puis les PME de services et sous-traitants de la filière aéronautique périurbaine, et plus marginalement les ETI. Nous définissons un cas d'usage IA concret — devis, planning, gestion documentaire, relation client — avant tout déploiement. Axion IA intervient partout en France, dans vos locaux.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Escalquens (31) et dans tout le Sicoval. Nous accompagnons en priorité les TPE artisans et indépendants, puis les PME de services et sous-traitants de la filière aéronautique périurbaine. Nous définissons un cas d'usage IA concret — devis, planning, gestion documentaire, relation client — avant tout déploiement. Axion IA intervient partout en France, dans vos locaux.",
   seoHook: "artisanat & sous-traitance aéro",
   ecosystemFr:
     "Escalquens est une commune périurbaine du sud-est de Toulouse, dans la communauté du Sicoval, proche de Labège-Innopole et Castanet-Tolosan. Économie résidentielle et de services tirée par le bassin aéronautique et spatial toulousain : TPE artisans et BTP, PME de services et sous-traitants techniques, professions libérales et santé, commerces et restauration.",
@@ -57,7 +57,7 @@ export const ESCALQUENS_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous en priorité à Escalquens ?",
-      a: "Nous accompagnons d'abord les TPE artisans et indépendants, puis les PME de services et sous-traitants de la filière aéronautique. Professions libérales, santé, commerces et restauration sont également couverts ; les ETI restent marginales ici.",
+      a: "Nous accompagnons d'abord les TPE artisans et indépendants, puis les PME de services et sous-traitants de la filière aéronautique. Professions libérales, santé, commerces et restauration sont également couverts.",
     },
     {
       q: "Aidez-vous les sous-traitants aéronautiques du sud-est toulousain ?",

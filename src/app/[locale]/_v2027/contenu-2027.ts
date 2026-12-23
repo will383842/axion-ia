@@ -10,13 +10,16 @@ import {
   remplacerJetons,
 } from "@/content/journee-ia-commun";
 
-/** Résout les jetons `{{PRIX}}`, `{{SEUIL}}` (« 10 000 € »). */
+/**
+ * Résout les jetons `{{PRIX}}`, `{{SEUIL}}` (« 10 000 € »). `pricing.ts` pose déjà l'espace fine insécable des
+ * milliers ; ici, l'espace avant « € » devient insécable : un montant ne se coupe jamais en fin de ligne.
+ */
 export function resoudre(texte: string): string {
   return remplacerJetons(
     texte
       .replaceAll("{{SEUIL}}", formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true }))
       .replaceAll("{{NUMERO_OF}}", NUMERO_DECLARATION_ACTIVITE),
-  );
+  ).replaceAll(" \u20ac", "\u00a0\u20ac");
 }
 
 /** Partie propre du title (le gabarit n'ajoute rien : `title.absolute`). */
@@ -27,6 +30,12 @@ export const DESCRIPTION_META =
   "L\u2019IA au travail dans votre entreprise\u202f: formations, coaching, mise en place, sites web et audit. Pour commencer, la Journ\u00e9e IA\u202f: {{PRIX}}.";
 export const OG_EYEBROW = "La Journ\u00e9e IA, dans vos locaux";
 export const OG_IMAGE_ALT = `${NOM_PAGE} \u00b7 ${OG_EYEBROW}`;
+
+/**
+ * Dernière phrase du H1, après « Plus de rentabilité, moins de charges. ». Lue par `Corps.tsx` seulement : `llms.txt` prend
+ * la même phrase dans `_accueil/contenu.ts` (`SLOGAN_LLMS`), les deux sont donc à changer ensemble.
+ */
+export const ACCROCHE_H1 = "Mettez l’IA au travail chez vous.";
 
 /** Bloc « derniers articles » (liens internes vers le blog, depuis la page la plus visitée). */
 export const BLOG_ACCUEIL = {
@@ -55,7 +64,7 @@ const FAQ_BRUTE: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Que fait Axion-IA.com, au-delà de la Journée IA\u202f?",
-    r: "Axion-IA.com propose la Journée IA pour commencer, puis des formations IA, du coaching IA, la mise en place de l’IA, des sites web IA et des audits. Hors Journée IA ({{PRIX}}), chaque prestation se chiffre sur devis écrit, après un premier échange gratuit.",
+    r: "Axion-IA.com propose la Journée IA pour commencer, l’audit IA approfondi (sur devis, après un échange), des formations IA, du coaching IA, la mise en place de l’IA et des sites web IA. Hors Journée IA ({{PRIX}}), chaque prestation se chiffre sur devis écrit, après un premier échange gratuit.",
   },
   {
     q: "Quelle offre pour commencer avec Axion-IA.com\u202f?",
@@ -70,12 +79,12 @@ const FAQ_BRUTE: ReadonlyArray<{ q: string; r: string }> = [
     r: "Axion-IA.com relie l’IA à vos logiciels et à vos tâches réelles, là où ChatGPT seul attend qu’on pense à s’en servir. L’IA prépare le travail pour vous chaque jour. Vous relisez et vous validez. Rien ne part sans votre accord.",
   },
   {
-    q: "Et l’AI Act, ça nous concerne\u202f?",
-    r: "Oui, si vous utilisez des systèmes d’IA\u202f: l’AI Act, le règlement européen sur l’IA, demande aux entreprises qui utilisent des systèmes d’IA de prendre des mesures pour favoriser la maîtrise de l’IA de leur personnel (article 4). Depuis le 27 juillet 2026, cet article a été assoupli par le règlement (UE) 2026/1744\u202f: aucun niveau précis n’est imposé à chaque salarié.",
+    q: "Formez-vous aussi nos équipes à l’IA\u202f?",
+    r: "Oui. Nous formons vos équipes à bien utiliser l’IA. La Journée IA comprend la formation de vos équipes l’après-midi, jusqu’à 15\u00a0personnes, avec une attestation par personne. Des formations IA en entreprise existent aussi, sur devis écrit, après un échange.",
   },
   {
     q: "Qui est derrière Axion-IA.com\u202f?",
-    r: "Axion-IA.com est une start-up française, AXION IA SAS, fondée par Williams Jullin. Elle audite les organisations, forme leurs équipes à l’IA et met en place des outils sur mesure. Organisme de formation enregistré sous le numéro {{NUMERO_OF}}\u202f; cet enregistrement ne vaut pas agrément de l’État.",
+    r: "Axion-IA.com est une start-up française fondée par Williams Jullin. Elle audite les organisations, forme leurs équipes à l’IA et met en place des outils sur mesure. Organisme de formation enregistré sous le numéro {{NUMERO_OF}}\u202f; cet enregistrement ne vaut pas agrément de l’État.",
   },
   {
     q: "Où intervient Axion-IA.com\u202f?",

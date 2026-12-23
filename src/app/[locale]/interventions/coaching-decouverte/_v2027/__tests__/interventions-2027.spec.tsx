@@ -45,9 +45,9 @@ const COACHINGS = [
 ];
 const TOUTES = COACHINGS.map((c) => ({ nom: c.config.slug, html: c.html }));
 
-describe("interrupteur : tout reste éteint, page.tsx importe _v2027 à la demande", () => {
-  it("clé « interventions » à « ancienne », « interventions-demande » à « nouvelle » (allumée, lot 2)", () => {
-    expect(REFONTE.pages.interventions).toBe("ancienne");
+describe("interrupteur : pages allumées, page.tsx importe _v2027 à la demande", () => {
+  it("clés « interventions » (lot 6) et « interventions-demande » (lot 2) à « nouvelle »", () => {
+    expect(REFONTE.pages.interventions).toBe("nouvelle");
     expect(REFONTE.pages["interventions-demande"]).toBe("nouvelle");
   });
   it.each([
@@ -100,12 +100,43 @@ describe.each(TOUTES)("page $nom", ({ html }) => {
   });
 });
 
+describe("retouches d'écran du lot 6", () => {
+  it.each(COACHINGS)(
+    "$config.slug : « Une personne, ou toute l'équipe ? » sans point médian en fin de ligne",
+    ({ html }) => {
+      const bloc = html.match(/<section[^>]*id="comparer"[\s\S]*?<\/section>/)?.[0] ?? "";
+      expect(bloc).toContain('href="/fr/journee-ia"');
+      expect(bloc).toContain('href="/fr/formations"');
+      // Le lien occupe sa propre ligne : un « · » juste avant lui resterait seul en fin de ligne.
+      expect(bloc).not.toMatch(/·\s*(?:<|$)/);
+    },
+  );
+
+  it("pastille des dirigeants : au moins 12 px avant le bord de l'écran au téléphone", () => {
+    const css = readFileSync(
+      resolve(RACINE, "public/refonte/pages/interventions-dirigeants.css"),
+      "utf8",
+    );
+    const socle = readFileSync(resolve(RACINE, "public/refonte/socle-2027.css"), "utf8");
+    // Première règle = téléphone ; la règle de l'ordinateur vient après, dans la media query.
+    const regle = css.match(/\.p27 \.di-pastille \{([^}]*)\}/)?.[1] ?? "";
+    const px = (nom: string) =>
+      Number(regle.match(new RegExp(`(?:^|\\s)${nom}:\\s*(-?\\d+)px`))?.[1]);
+    const angle = (Number(regle.match(/rotate\((\d+)deg\)/)?.[1]) * Math.PI) / 180;
+    const gouttiere = Number(socle.match(/--gutter:\s*(\d+)px/)?.[1]);
+    const debord = (px("width") * (Math.cos(angle) + Math.sin(angle) - 1)) / 2;
+    expect(gouttiere + px("right") - debord).toBeGreaterThanOrEqual(12);
+  });
+});
+
 describe("pages de coaching", () => {
   it.each(COACHINGS)("$config.slug : WebPage sans Service (V2-08), boutons", ({ config, html }) => {
     expect(html).not.toContain('"@type":"Service"');
     expect(html).toContain('"@type":"WebPage"');
     expect(html).toContain(config.appui);
-    expect(html).toContain('href="/fr/appel?depuis=' + config.depuis + '"');
+    expect(html).toContain('href="/fr/appel"');
+    expect(html).not.toMatch(/\/appel\?depuis=/);
+    expect(html).toContain("plausible-event-depuis=" + config.depuis + '"');
     expect(html).toContain(`href="/fr/interventions/demande?objet=${config.objet}"`);
     expect(html).toContain("Demander cette journée");
     expect(html).toContain("/refonte/pages/");

@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { appelsAttendus, liensAppel } from "../../../../../../tests/unit/refonte/outils/appels";
 import {
   textesDe,
   trouverInterdits,
@@ -46,7 +47,8 @@ describe("FAQ par sujet v2027", () => {
     expect(trouverInterdits(textes)).toEqual([]);
     expect(textes.match(INTERDITS_C3)).toBeNull();
     expect(html.replace(/<script[\s\S]*?<\/script>/g, "").match(INTERDITS_C3)).toBeNull();
-    expect((html.match(/\/fr\/appel\?depuis=/g) ?? []).length).toBe(1);
+    // H10 : lien nu ; l'emplacement part dans l'événement Plausible « Appel clic » du même lien.
+    expect(liensAppel(html)).toEqual(appelsAttendus("faq-sujets"));
     expect(html).not.toMatch(/<script(?![^>]*ld\+json)/);
   });
 

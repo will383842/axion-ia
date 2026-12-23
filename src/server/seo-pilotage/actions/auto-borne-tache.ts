@@ -16,6 +16,7 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { detecterInterdits } from "@/lib/contenu/interdits-publication";
 import { CLE_CONFIG_PILOTAGE } from "../interrupteur";
+import { lireDisjoncteur } from "../equipe/disjoncteur";
 import {
   appliquerProposition,
   CLE_QUOTA_MODIFS,
@@ -34,7 +35,10 @@ import {
 /** Propositions examinées par passage (le quota quotidien borne de toute façon les écritures). */
 export const PROPOSITIONS_PAR_PASSAGE = 20;
 
-type BaseAuto = Pick<PrismaClient, "contentGenConfig" | "seoModification" | "$transaction">;
+type BaseAuto = Pick<
+  PrismaClient,
+  "contentGenConfig" | "seoModification" | "$transaction" | "$queryRaw"
+>;
 
 export type ApplicationDansTx = (
   tx: TxApplication,
@@ -45,6 +49,8 @@ export interface DepsAutoBornee {
   readonly prisma: BaseAuto;
   readonly maintenant: Date;
   readonly env?: Readonly<Record<string, string | undefined>>;
+  /** Disjoncteur de l'équipe (P-autonomie-10), relu avant chaque écriture. */
+  readonly disjoncte?: () => Promise<boolean>;
   /** Chemin d'application (défaut : `appliquerProposition`). */
   readonly appliquer?: ApplicationDansTx;
 }
@@ -63,10 +69,16 @@ export async function tacheAutoBornee(d: DepsAutoBornee): Promise<BilanAutoBorne
   const { prisma } = d;
   const lireCle = async (key: string): Promise<unknown> =>
     (await prisma.contentGenConfig.findUnique({ where: { key } }))?.value;
-  /** Arrêt d'urgence relu à chaque écriture. Lecture impossible = arrêt (jamais ouvert). */
+  const disjoncte =
+    d.disjoncte ??
+    (async () => (await lireDisjoncteur({ prisma, maintenant: d.maintenant })).declenche);
+  /** Arrêt d'urgence ou disjoncteur, relus à chaque écriture. Lecture impossible = arrêt. */
   const killSwitchActif = async (): Promise<boolean> => {
     try {
-      return ((await lireCle("kill_switch")) as { active?: unknown } | null)?.active === true;
+      return (
+        ((await lireCle("kill_switch")) as { active?: unknown } | null)?.active === true ||
+        (await disjoncte())
+      );
     } catch {
       return true;
     }
