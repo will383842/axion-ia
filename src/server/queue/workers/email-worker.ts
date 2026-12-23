@@ -910,8 +910,8 @@ export type IssueEchecEnvoi = "rien_parti" | "ambigu";
 
 /**
  * Un nouvel essai automatique n'est permis que si l'erreur PROUVE que le relais n'a pas pris le
- * message ; tout le reste est ambigu (champs d'erreur de nodemailer 9.0.5 : `code`, `responseCode`,
- * `syscall`). Si un texte de nodemailer change, l'erreur tombe en « ambigu » : jamais de doublon.
+ * message ; tout le reste est ambigu (champs d'erreur de nodemailer 10.6.7, version verrouillée :
+ * `code`, `responseCode`, `syscall`). Si un texte de nodemailer change, l'erreur tombe en « ambigu » : jamais de doublon.
  */
 export function classerEchecEnvoi(e: unknown): IssueEchecEnvoi {
   if (!(e instanceof Error)) return "ambigu";
@@ -941,10 +941,21 @@ export function classerEchecEnvoi(e: unknown): IssueEchecEnvoi {
   ) {
     return "rien_parti";
   }
+  // 7. Pool à `maxRequeues: 0` (client.ts) : la connexion s'est fermée sans que l'envoi ait reçu de
+  //    réponse ni d'erreur, c'est-à-dire avant que le moindre octet du message soit lu (coupure à
+  //    l'accueil, ou à MAIL FROM sur une connexion réutilisée). Couple EXACT code + message ; le
+  //    pool rend le même à sa propre fermeture forcée, que client.ts ne fait que sans envoi en vol.
+  //    Éprouvé contre un faux relais (`email-worker.classer-echec-envoi-smtp.spec.ts`).
+  if (
+    x.code === "ECONNECTION" &&
+    x.message === "Reached maximum number of retries after connection was closed"
+  ) {
+    return "rien_parti";
+  }
   // Restent « ambigu » volontairement : « Unexpected socket close » (sans pool, elle peut survenir
   // après l'acceptation du message), `ECONNECTION` « Connection closed unexpectedly »,
   // `ETIMEDOUT` « Timeout », `ESOCKET` sans `syscall: "connect"` (certificats TLS compris),
-  // « Reached maximum number of retries after connection was closed ».
+  // « Reached maximum number of retries after connection was closed » SANS le code `ECONNECTION`.
   return "ambigu";
 }
 

@@ -1,5 +1,5 @@
 // W1-S6 — la trace d'une issue inconnue ne doit pas pouvoir manquer : sans ligne, tout renvoie.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const d = vi.hoisted(() => ({ updateMany: vi.fn(), create: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({ prisma: { emailLog: d } }));
@@ -16,8 +16,16 @@ const issue = {
   error: "[issue-inconnue] Timeout",
 };
 
+const MAINT = new Date("2026-12-23T10:00:00Z");
+
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(MAINT);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe("noterIssueInconnue", () => {
@@ -26,7 +34,7 @@ describe("noterIssueInconnue", () => {
     await noterIssueInconnue(issue);
     expect(d.updateMany).toHaveBeenCalledWith({
       where: { jobId: "job-1", status: { not: "sent" } },
-      data: { status: "pending", attempts: 5, error: issue.error, failedAt: null },
+      data: { status: "pending", attempts: 5, error: issue.error, failedAt: null, dueAt: MAINT },
     });
     expect(d.create).not.toHaveBeenCalled();
   });
@@ -35,7 +43,12 @@ describe("noterIssueInconnue", () => {
     d.updateMany.mockResolvedValue({ count: 0 });
     await noterIssueInconnue(issue);
     expect(d.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ jobId: "job-1", status: "pending", error: issue.error }),
+      data: expect.objectContaining({
+        jobId: "job-1",
+        status: "pending",
+        error: issue.error,
+        dueAt: MAINT,
+      }),
     });
   });
 });

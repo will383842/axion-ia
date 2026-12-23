@@ -1,6 +1,6 @@
 // W1-S6 (relecture) — une ligne « en attente » laissée par un envoi abandonné à la durée maximale
 // n'est pas une « file non consommée » ; et un envoi d'issue douteuse n'est jamais « rien parti ».
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type Ligne = {
   status: string;
@@ -71,7 +71,9 @@ vi.mock("@/server/qualiopi/alertes/alertes-service", () => ({
 }));
 vi.mock("@/server/notifications", () => ({ notify: h.notify }));
 
+import { noterIssueInconnue } from "./email-log";
 import { verifierSanteEmails } from "./health";
+import { prisma } from "@/lib/prisma";
 import {
   MOTIF_ENVOI_TROP_LONG,
   estMotifIssueDouteuse,
@@ -174,6 +176,60 @@ describe("santé e-mail — marqueur, date du dernier cas et alerte déjà réso
     h.lignes.push(inconnue({ dueAt: ilYA(30), createdAt: ilYA(30) }));
     await verifierSanteEmails(MAINT);
     expect(h.notify).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("santé e-mail — l'alerte porte l'heure de l'incident, pas l'échéance de la ligne", () => {
+  beforeEach(() => {
+    vi.mocked(prisma.emailLog.updateMany).mockImplementation((async (a: {
+      where: Record<string, unknown>;
+      data: Record<string, unknown>;
+    }) => {
+      const vises = (h.lignes as Record<string, unknown>[]).filter((l) => garde(l, a.where));
+      for (const l of vises) Object.assign(l, a.data);
+      return { count: vises.length };
+    }) as never);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const incident = async (jobId: string, quand: Date) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(quand);
+    await noterIssueInconnue({
+      template: "x",
+      recipient: "a@exemple.invalid",
+      locale: "fr",
+      marketing: false,
+      jobId,
+      attempts: 1,
+      error: motifIssueDouteuse("read ECONNRESET"),
+    });
+  };
+  const enFile = (jobId: string, min: number) => ({
+    ...ligne({ dueAt: ilYA(min), createdAt: ilYA(min) }),
+    jobId,
+  });
+
+  it("alerte résolue, puis incident sur une ligne d'échéance plus ancienne : nouvelle alerte", async () => {
+    h.lignes = [enFile("recent", 300)];
+    await incident("recent", ilYA(200));
+    await verifierSanteEmails(MAINT);
+    expect(h.notify).toHaveBeenCalledTimes(1);
+    h.resolues = h.alerte.mock.calls.map((c) => (c[0] as { message: string }).message);
+    h.lignes.push(enFile("ancien", 2000));
+    await incident("ancien", ilYA(30));
+    await verifierSanteEmails(MAINT);
+    expect(h.notify).toHaveBeenCalledTimes(2);
+  });
+
+  it("ligne dont l'échéance avait plus de 7 jours : l'incident est signalé", async () => {
+    h.lignes = [enFile("vieux", 8 * 1440)];
+    await incident("vieux", ilYA(5));
+    const s = await verifierSanteEmails(MAINT);
+    expect(s.issuesInconnues).toBe(1);
+    expect(codes()).toEqual(["emails_abandonnes_issue_inconnue"]);
   });
 });
 

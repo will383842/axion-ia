@@ -318,6 +318,9 @@ export async function noterIssueInconnue(
     attempts: issue.attempts,
     error: issue.error,
     failedAt: null,
+    // L'heure de l'INCIDENT : l'alerte en tire sa date et sa fenêtre de 7 jours. Rien ne relance
+    // un envoi d'après l'échéance d'une ligne à issue inconnue.
+    dueAt: new Date(),
   };
   try {
     if (issue.jobId !== undefined) {
