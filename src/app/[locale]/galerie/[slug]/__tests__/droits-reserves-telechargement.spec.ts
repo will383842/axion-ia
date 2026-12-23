@@ -300,3 +300,43 @@ describe("WebP d'une image sous licence libre : même crédit que le JPG", () =>
     }
   });
 });
+
+describe("fichiers illisibles ou hors WebP", () => {
+  const appeler = (requete: string) =>
+    GET(new Request(`https://axion-ia.com/fr/galerie/${SLUG}/telecharger${requete}`) as never, {
+      params: Promise.resolve({ locale: "fr" as const, slug: SLUG }),
+    });
+
+  it("JPG demandé d'un fichier illisible : 422, pas 500", async () => {
+    bd.image = image("cc-by-4.0", "audits");
+    bd.fichier = Buffer.from("ceci n'est pas une image");
+    expect((await appeler("?format=jpeg")).status).toBe(422);
+  });
+
+  it("image réservée illisible : servie, avec une trace au journal", async () => {
+    const journal = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    bd.image = image("all-rights-reserved");
+    bd.fichier = Buffer.from("ceci n'est pas une image");
+    expect((await appeler("")).status).toBe(200);
+    expect(journal).toHaveBeenCalledWith(
+      "[telecharger] image réservée remise sans mention de droits",
+      "img-1",
+    );
+    journal.mockRestore();
+  });
+
+  it.each(["jpeg", "png"] as const)(
+    "original %s sans filigrane : remis en WebP, avec son crédit",
+    async (type) => {
+      bd.image = { ...image("cc-by-4.0", "audits"), filePath: "/image-bank/x" };
+      bd.fichier = await pixels().toFormat(type).toBuffer();
+      const res = await appeler("?variant=original&watermark=false");
+      expect(res.headers.get("Content-Type")).toBe("image/webp");
+      const meta = await sharp(Buffer.from(await res.arrayBuffer())).metadata();
+      expect(meta.format).toBe("webp");
+      expect(meta.xmp?.toString("utf8")).toContain(
+        "<photoshop:Credit>Axion-IA.com</photoshop:Credit>",
+      );
+    },
+  );
+});

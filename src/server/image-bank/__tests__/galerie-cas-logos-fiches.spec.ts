@@ -26,7 +26,7 @@ const AUTRES = [
 
 /** Fichier du dépôt que chaque fiche décrit. */
 const SOURCES: Record<string, string> = {
-  "axion-ia-ce-que-l-ia-fait-pour-vous-ia-prepare-vous-validez-banniere":
+  "axion-ia-ce-que-l-ia-fait-pour-vous-trois-taches-banniere":
     "public/images/cas/ce-que-l-ia-fait-1200x630.jpg",
   "axion-ia-cas-concret-trier-les-e-mails-trois-piles-banniere":
     "public/images/cas/trier-les-e-mails-1200x630.png",

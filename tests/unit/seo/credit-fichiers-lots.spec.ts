@@ -4,7 +4,7 @@
  * licence, et son empreinte est à jour. Correctif : `scripts/image-bank/crediter-lots.mts`.
  */
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -23,11 +23,10 @@ const empreintes = JSON.parse(
   lire("docs/image-bank/empreintes-fichiers-lots.json").toString("utf8"),
 ) as Record<string, string>;
 
-// Un lot `facultatif` n'est pas encore fusionné : le script le créditera à son arrivée.
-const lots = [
-  "williams",
-  ...LOTS_SUPPLEMENTAIRES.filter((l) => !l.facultatif).map((l) => l.dossier),
-];
+// Tout lot présent dans le dépôt, `facultatif` compris : ses fichiers sont en ligne.
+const lots = ["williams", ...LOTS_SUPPLEMENTAIRES.map((l) => l.dossier)].filter((dossier) =>
+  existsSync(join(process.cwd(), "docs", "image-bank", dossier, "fiches.json")),
+);
 
 describe.each(lots)("lot %s : fichiers crédités", (lot) => {
   const fiches = JSON.parse(lire(`docs/image-bank/${lot}/fiches.json`).toString("utf8")) as Fiche[];

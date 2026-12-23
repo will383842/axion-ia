@@ -66,10 +66,25 @@ function avecLigneDeCredit(xmp: string): string {
   );
 }
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ locale: "fr" | "en"; slug: string }> },
-) {
+type Contexte = { params: Promise<{ locale: "fr" | "en"; slug: string }> };
+
+/** Code court d'une erreur Prisma. Jamais le message : il peut reprendre l'empreinte d'IP. */
+function codeErreur(err: unknown): string {
+  const e = err as { code?: string; errorCode?: string; meta?: { code?: string } } | null;
+  return e?.meta?.code ?? e?.code ?? e?.errorCode ?? "inconnu";
+}
+
+export async function GET(request: NextRequest, contexte: Contexte) {
+  return repondre(request, contexte, true);
+}
+
+/** Mêmes statut et en-têtes que GET, sans corps ; rien n'est téléchargé, donc rien n'est compté. */
+export async function HEAD(request: NextRequest, contexte: Contexte) {
+  const reponse = await repondre(request, contexte, false);
+  return new NextResponse(null, { status: reponse.status, headers: reponse.headers });
+}
+
+async function repondre(request: NextRequest, { params }: Contexte, compter: boolean) {
   const { locale, slug } = await params;
   const url = new URL(request.url);
   const variantParam = url.searchParams.get("variant") ?? "lg";
@@ -180,16 +195,28 @@ export async function GET(
       .catch(() => buffer);
   }
 
+  const jpegDemande = format === "jpeg" || format === "jpg";
+
   // XMP du fichier d'origine (le filigrane l'efface). `null` : fichier illisible.
   const lu = await (async () => {
     try {
       const sharp = (await import("sharp")).default;
-      return { xmp: (await sharp(buffer).metadata()).xmp?.toString("utf8") };
+      const meta = await sharp(buffer).metadata();
+      return { xmp: meta.xmp?.toString("utf8"), format: meta.format };
     } catch {
       return null;
     }
   })();
   const source = lu?.xmp;
+
+  // Pas de JPG d'un fichier illisible : la conversion lèverait une erreur 500.
+  if (!lu && jpegDemande) {
+    return NextResponse.json({ error: "Image file unreadable" }, { status: 422 });
+  }
+  const sansMention = () => {
+    if (reservee)
+      console.warn("[telecharger] image réservée remise sans mention de droits", image.id);
+  };
 
   // Image réservée : le fichier remis porte toujours sa mention de droits (XMP), jamais CC BY. Le
   // XMP du fichier source est repris, sauf s'il annonce une licence libre (dépôt par la console) ou
@@ -246,7 +273,7 @@ export async function GET(
   let contentType = "image/webp";
   let fileExtension = "webp";
 
-  if (format === "jpeg" || format === "jpg") {
+  if (jpegDemande) {
     const sharp = (await import("sharp")).default;
     // Le JPG n'a pas de transparence : sans fond posé, le tour d'un logo détouré sortirait noir.
     // La conversion efface les métadonnées : le crédit est réécrit.
@@ -259,44 +286,22 @@ export async function GET(
     fileExtension = "jpg";
   } else if (lu) {
     try {
+      // Original JPEG ou PNG servi sans filigrane : ré-encodé, sinon il sortirait sans crédit et
+      // sous un type faux (la réponse annonce du WebP).
+      if (lu.format !== "webp" && outputBuffer === buffer) {
+        const sharp = (await import("sharp")).default;
+        outputBuffer = await sharp(buffer).rotate().webp({ quality: 92 }).toBuffer();
+      }
       outputBuffer = ajouterXmpWebp(outputBuffer, xmp); // conteneur seul : pixels inchangés
     } catch {
       // Conteneur illisible : fichier servi tel quel.
+      sansMention();
     }
+  } else {
+    sansMention();
   }
 
-  // ── Tracking download (non-blocking) ─────────────────────────────────────────
-  void prisma.imageDownloadLog
-    .create({
-      data: {
-        imageId: image.id,
-        variant,
-        ipHash,
-        userAgent: reqHeaders.get("user-agent")?.slice(0, 255) ?? "",
-        downloadedAt: new Date(),
-      },
-    })
-    .catch((err) => console.error("[telecharger] track failed:", err));
-
-  // 🔴 GEO-036 (audit GEO/AEO 2026-08-14) — ÉCRITURE BRUTE, et ce n'est pas une
-  // coquetterie : `prisma.imageAsset.update()` déclenche le `@updatedAt` du
-  // modèle, et `sitemaps/images-fr.xml` lit précisément `updatedAt` pour son
-  // `<lastmod>`. Chaque téléchargement — donc chaque passage de robot sur les
-  // 576 URLs `/telecharger` exposées par les pages galerie — réécrivait la date
-  // de dernière modification de l'image. Résultat mesuré par l'audit : 7 lignes
-  // bumpées en 8 h 20 de nuit, sans publication, sans seed, sans activité
-  // humaine. Le signal de fraîcheur envoyé à Google devenait du bruit de crawl.
-  //
-  // Un `UPDATE` SQL direct ne touche QUE le compteur : `@updatedAt` est appliqué
-  // par le client Prisma, pas par la base. Le compteur reste vivant (il est
-  // affiché dans la console d'administration, `image-bank/_v2/OverviewV2.tsx`) et
-  // la ligne éditoriale cesse d'être polluée.
-  //
-  // Non bloquant comme avant (`void` + `catch`) : un compteur perdu ne doit
-  // jamais faire échouer un téléchargement.
-  void prisma.$executeRaw`UPDATE image_assets SET download_count = download_count + 1 WHERE id = ${image.id}`.catch(
-    () => undefined,
-  );
+  if (compter) suivreTelechargement(image.id, variant, ipHash, reqHeaders.get("user-agent"));
 
   const t = image.translations[0];
   const nomFichier = filet ? slug : (t?.slug ?? image.id);
@@ -314,10 +319,44 @@ export async function GET(
   });
 }
 
-export async function HEAD(
-  request: NextRequest,
-  context: { params: Promise<{ locale: "fr" | "en"; slug: string }> },
+/** Journal et compteur, non bloquants : un échec ne fait jamais échouer un téléchargement. */
+function suivreTelechargement(
+  imageId: string,
+  variant: VariantKey,
+  ipHash: string,
+  userAgent: string | null,
 ) {
-  const response = await GET(request, context);
-  return new NextResponse(null, { status: response.status, headers: response.headers });
+  void prisma.imageDownloadLog
+    .create({
+      data: {
+        imageId,
+        variant,
+        ipHash,
+        userAgent: userAgent?.slice(0, 255) ?? "",
+        downloadedAt: new Date(),
+      },
+    })
+    .catch((err: unknown) =>
+      console.error("[telecharger] téléchargement non journalisé", codeErreur(err)),
+    );
+
+  // 🔴 GEO-036 (audit GEO/AEO 2026-08-14) — ÉCRITURE BRUTE, et ce n'est pas une
+  // coquetterie : `prisma.imageAsset.update()` déclenche le `@updatedAt` du
+  // modèle, et `sitemaps/images-fr.xml` lit précisément `updatedAt` pour son
+  // `<lastmod>`. Chaque téléchargement — donc chaque passage de robot sur les
+  // 576 URLs `/telecharger` exposées par les pages galerie — réécrivait la date
+  // de dernière modification de l'image. Résultat mesuré par l'audit : 7 lignes
+  // bumpées en 8 h 20 de nuit, sans publication, sans seed, sans activité
+  // humaine. Le signal de fraîcheur envoyé à Google devenait du bruit de crawl.
+  //
+  // Un `UPDATE` SQL direct ne touche QUE le compteur : `@updatedAt` est appliqué
+  // par le client Prisma, pas par la base. Le compteur reste vivant (il est
+  // affiché dans la console d'administration, `image-bank/_v2/OverviewV2.tsx`) et
+  // la ligne éditoriale cesse d'être polluée.
+  //
+  // `::uuid` obligatoire : le paramètre part en texte et `id` est un UUID (sinon `uuid = text`,
+  // et le compteur ne bouge jamais).
+  void prisma.$executeRaw`UPDATE image_assets SET download_count = download_count + 1 WHERE id = ${imageId}::uuid`.catch(
+    (err: unknown) => console.warn("[telecharger] compteur non incrémenté", codeErreur(err)),
+  );
 }
