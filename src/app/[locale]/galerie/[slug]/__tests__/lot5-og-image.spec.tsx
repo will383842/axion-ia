@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
- * Audit galerie, lot 5 : `og:image` déclarée à sa taille réelle (largeur, hauteur, type),
- * et non plus toujours « 1200 × 630 ».
+ * `og:image` et `twitter:image` : taille réelle du fichier déclaré (audit galerie, lot 5), et carte de partage
+ * 1200 × 630 pour les formats que les réseaux couperaient. Le JSON-LD garde le vrai fichier.
  */
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -81,20 +81,45 @@ beforeEach(() => {
   bd.findMany.mockReset().mockResolvedValue([]);
 });
 
-describe("og:image : taille réelle", () => {
-  it("image 1080 × 1080 : déclarée 1080 × 1080, type du fichier", async () => {
-    bd.findFirst.mockResolvedValue(ligne({}));
-    const meta = await generateMetadata({ params: PARAMS });
-    const og = (meta.openGraph?.images as Array<Record<string, unknown>>)[0];
-    expect(og).toMatchObject({ width: 1080, height: 1080, type: "image/png" });
+type Og = Record<string, unknown> & { url: string };
+
+async function partage(image: Record<string, unknown>) {
+  bd.findFirst.mockResolvedValue(ligne(image));
+  const meta = await generateMetadata({ params: PARAMS });
+  return {
+    og: (meta.openGraph?.images as Og[])[0] as Og,
+    twitter: (meta.twitter?.images as string[])[0],
+  };
+}
+
+describe("image de partage", () => {
+  it.each([
+    ["carré", { width: 1080, height: 1080 }],
+    ["affiche", { width: 900, height: 1600 }],
+    ["bannière 16:9", { width: 1920, height: 1080 }],
+    ["importée, carrée", { filePath: "/image-bank/img-og/image-lg.webp" }],
+  ])("%s : carte 1200 × 630, la même pour og et twitter", async (_, image) => {
+    const { og, twitter } = await partage(image);
+    expect(og).toMatchObject({ width: 1200, height: 630, type: "image/jpeg", alt: "Un carré" });
+    expect(og.url).toMatch(/\/api\/og\/galerie\/carre-ia\.jpg\?v=/);
+    expect(twitter).toBe(og.url);
   });
 
-  it("WebP 1200 × 675 : 1200 × 675, image/webp", async () => {
-    bd.findFirst.mockResolvedValue(
-      ligne({ filePath: "/images/x.webp", width: 1200, height: 675, fileFormat: "webp" }),
-    );
-    const meta = await generateMetadata({ params: PARAMS });
-    const og = (meta.openGraph?.images as Array<Record<string, unknown>>)[0];
-    expect(og).toMatchObject({ width: 1200, height: 675, type: "image/webp" });
+  it("déjà au format 1200 × 630 : le vrai fichier, à sa taille et à son type", async () => {
+    const fichier = { filePath: "/images/x.webp", fileFormat: "webp" };
+    const { og, twitter } = await partage({ ...fichier, width: 2400, height: 1260 });
+    expect(og).toMatchObject({ width: 2400, height: 1260, type: "image/webp" });
+    expect(og.url).toMatch(/\/images\/x\.webp$/);
+    expect(twitter).toBe(og.url);
+  });
+
+  it("importée, déjà au format : la variante `og.webp`", async () => {
+    const { og } = await partage({
+      filePath: "/image-bank/img-og/image-lg.webp",
+      width: 1200,
+      height: 630,
+    });
+    expect(og.url).toMatch(/\/image-bank\/img-og\/og\.webp$/);
+    expect(og).toMatchObject({ width: 1200, height: 630 });
   });
 });
