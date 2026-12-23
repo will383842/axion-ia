@@ -23,6 +23,7 @@ const HOTE_REDIRECTION = "vertexaisearch.cloud.google.com";
 
 interface SortieGemini {
   candidates?: Array<{
+    content?: { parts?: Array<{ text?: unknown }> };
     groundingMetadata?: {
       webSearchQueries?: unknown;
       groundingChunks?: Array<{ web?: { uri?: unknown; title?: unknown } }>;
@@ -81,6 +82,10 @@ export function moteurGemini(
         const u = urlDuChunk(c.web);
         if (u) urls.push(u);
       }
+      const texte = (rep.candidates?.[0]?.content?.parts ?? [])
+        .map((x) => (typeof x.text === "string" ? x.text : ""))
+        .join("")
+        .trim();
       const nbRecherches =
         Array.isArray(meta?.webSearchQueries) && meta.webSearchQueries.length > 0 ? 1 : 0;
       const u = rep.usageMetadata;
@@ -105,6 +110,7 @@ export function moteurGemini(
         // L'ancrage est facturé par requête, une seule par appel quelles que soient les recherches.
         coutUsd: (e * ENTREE_PAR_M + s * SORTIE_PAR_M) / 1e6 + (nbRecherches > 0 ? PAR_ANCRAGE : 0),
         tokens: { input: e, output: s },
+        ...(texte ? { texte } : {}),
       };
     },
   };

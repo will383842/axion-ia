@@ -44,7 +44,8 @@ describe("adaptateur OpenAI (Responses + recherche web)", () => {
     expect(r.nbRecherches).toBe(1);
     expect(r.coutUsd).toBeGreaterThan(0);
     expect(r.coutUsd).toBeLessThanOrEqual(m.coutMaxUsd());
-    expect(JSON.stringify(r)).not.toContain("TEXTE A NE JAMAIS");
+    // G8 : le moteur rend le texte (en mémoire) ; c'est la TÂCHE qui décide de le garder (liste validée).
+    expect(r.texte).toBe("TEXTE A NE JAMAIS STOCKER");
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://api.openai.com/v1/responses");
     expect((init.headers as Record<string, string>)["authorization"]).toBe("Bearer sk-secret");
@@ -76,6 +77,7 @@ describe("adaptateur Perplexity (Sonar)", () => {
     expect(r.urls).toEqual(["https://example.fr/a", "https://axion-ia.com/x"]);
     expect(r.nbRecherches).toBe(1);
     expect(r.coutUsd).toBeLessThanOrEqual(m.coutMaxUsd());
+    expect(r.texte).toBe("TEXTE A NE JAMAIS STOCKER");
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://api.perplexity.ai/chat/completions");
     expect((init.headers as Record<string, string>)["authorization"]).toBe("Bearer pplx-secret");
@@ -108,6 +110,7 @@ describe("adaptateur Gemini (ancrage Recherche Google)", () => {
     );
     const m = moteurGemini("g-secret", f as never);
     const r = await m.interroger(Q);
+    expect(r.texte).toBe("TEXTE A NE JAMAIS STOCKER");
     expect(r.urls).toEqual(["https://example.fr/a", "https://axion-ia.com/"]);
     expect(r.nbRecherches).toBe(1);
     expect(r.coutUsd).toBeLessThanOrEqual(m.coutMaxUsd());
