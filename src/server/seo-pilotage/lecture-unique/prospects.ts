@@ -54,12 +54,13 @@ export interface RendezVousParArrivee {
   readonly parPage: ReadonlyArray<{ readonly page: string; readonly nombre: number }>;
 }
 
-/** Rendez-vous reliés à une page d'arrivée depuis `depuis`. */
+/** Rendez-vous reliés à une page d'arrivée depuis `depuis` (et avant `finExclue` si donnée). */
 export async function lireRendezVousParArrivee(
   db: LecteurProspects,
   depuis: Date,
+  finExclue?: Date,
 ): Promise<RendezVousParArrivee> {
-  const where = { createdAt: { gte: depuis } };
+  const where = { createdAt: { gte: depuis, ...(finExclue ? { lt: finExclue } : {}) } };
   const [canaux, pages] = await Promise.all([
     db.rendezVousArrivee.groupBy({ by: ["canalArrivee"], where, _count: { _all: true } }),
     db.rendezVousArrivee.groupBy({
@@ -179,27 +180,88 @@ interface Dossier {
   depuis: Date;
   client: string | null;
   tenu: boolean;
+  /** Au moins un rendez-vous de la personne a été retrouvé en base. */
+  vu: boolean;
+  /** Un de ses rendez-vous est illisible : sans rendez-vous tenu, on ne sait pas. */
+  incomplet: boolean;
   exclu: boolean;
 }
 
-/** Liens « reporté sur » des rendez-vous donnés, suivis en chaîne. */
-async function lireReports(db: LecteurEntonnoir, uris: string[]): Promise<Map<string, string>> {
+/** La charge Calendly relue par l'API (`_refreshedAt`, jamais posé par la route publique). */
+function invite(rawPayload: unknown): Record<string, unknown> | null {
+  const raw = rawPayload as { _refreshedAt?: unknown; invitee?: unknown } | null | undefined;
+  if (!raw || typeof raw._refreshedAt !== "string") return null;
+  return raw.invitee && typeof raw.invitee === "object"
+    ? (raw.invitee as Record<string, unknown>)
+    : null;
+}
+
+interface Reports {
+  /** Ancien rendez-vous → celui sur lequel il a été reporté. */
+  readonly suite: ReadonlyMap<string, string>;
+  /** Rendez-vous dont la suite existe mais ne peut pas être suivie. */
+  readonly rompus: ReadonlySet<string>;
+}
+
+/**
+ * Reports des rendez-vous donnés, suivis en chaîne : ceux faits sur le site (`calendlyReport`) et
+ * ceux faits par le lien Calendly (le nouvel invité porte `old_invitee`, l'ancien `rescheduled`).
+ */
+async function lireReports(db: LecteurEntonnoir, uris: string[]): Promise<Reports> {
   const suite = new Map<string, string>();
+  const rompus = new Set<string>();
   let front = uris;
   for (let i = 0; front.length > 0; i += 1) {
-    if (i >= MAX_REPORTS_EN_CHAINE) throw new Error("entonnoir : chaîne de reports trop longue");
+    if (i >= MAX_REPORTS_EN_CHAINE) {
+      for (const u of front) rompus.add(u);
+      break;
+    }
     const liens = await db.calendlyReport.findMany({
       where: { ancienEventUri: { in: front } },
       select: { ancienEventUri: true, nouvelEventUri: true },
     });
-    front = [];
-    for (const l of liens) {
-      if (suite.has(l.ancienEventUri)) continue;
-      suite.set(l.ancienEventUri, l.nouvelEventUri);
-      front.push(l.nouvelEventUri);
+    const suivant: string[] = [];
+    const suivre = (ancien: string, nouveau: string): void => {
+      if (suite.has(ancien)) return;
+      suite.set(ancien, nouveau);
+      suivant.push(nouveau);
+    };
+    for (const l of liens) suivre(l.ancienEventUri, l.nouvelEventUri);
+
+    const sansLien = front.filter((u) => !suite.has(u));
+    const anciens = sansLien.length
+      ? complet(
+          await db.calendlyEvent.findMany({
+            where: { eventUri: { in: sansLien } },
+            select: { eventUri: true, inviteeUri: true, rawPayload: true },
+            take: MAX_LIGNES_ENTONNOIR + 1,
+          }),
+        ).filter((e) => invite(e.rawPayload)?.["rescheduled"] === true)
+      : [];
+    const invites = anciens.flatMap((e) => (e.inviteeUri ? [e.inviteeUri] : []));
+    const nouveaux = invites.length
+      ? complet(
+          await db.calendlyEvent.findMany({
+            where: {
+              OR: invites.map((u) => ({
+                rawPayload: { path: ["invitee", "old_invitee"], equals: u },
+              })),
+            },
+            select: { eventUri: true, rawPayload: true },
+            take: MAX_LIGNES_ENTONNOIR + 1,
+          }),
+        )
+      : [];
+    for (const ancien of anciens) {
+      const nouveau = nouveaux.find(
+        (n) => invite(n.rawPayload)?.["old_invitee"] === ancien.inviteeUri,
+      )?.eventUri;
+      if (ancien.eventUri && nouveau) suivre(ancien.eventUri, nouveau);
     }
+    for (const e of anciens) if (e.eventUri && !suite.has(e.eventUri)) rompus.add(e.eventUri);
+    front = suivant;
   }
-  return suite;
+  return { suite, rompus };
 }
 
 function chaineDe(uri: string, suite: ReadonlyMap<string, string>): string[] {
@@ -246,13 +308,17 @@ export async function lireEntonnoirParPage(
     }),
   );
   if (arrivees.length === 0) return [];
-  const suite = await lireReports(
+  const { suite, rompus } = await lireReports(
     db,
     arrivees.map((a) => a.eventUri),
   );
   const chaines = arrivees.map((a) => chaineDe(a.eventUri, suite));
   const uris = [...new Set(chaines.flat())];
-  const [evenements, rencontres] = await Promise.all([
+  const [prisApresReport, evenements, rencontres] = await Promise.all([
+    db.calendlyReport.findMany({
+      where: { nouvelEventUri: { in: arrivees.map((a) => a.eventUri) } },
+      select: { nouvelEventUri: true },
+    }),
     db.calendlyEvent.findMany({
       where: { eventUri: { in: uris } },
       select: {
@@ -263,6 +329,7 @@ export async function lireEntonnoirParPage(
         typeRendezVous: true,
         eventTypeName: true,
         linkedJobApplicationId: true,
+        rawPayload: true,
         suivi: { select: { issue: true } },
       },
       take: MAX_LIGNES_ENTONNOIR + 1,
@@ -304,11 +371,19 @@ export async function lireEntonnoirParPage(
     if (client) for (const a of adressesDe(chaine)) clientDeAdresse.set(a, client);
   }
 
+  // Une nouvelle prise après un report n'est pas une arrivée : la page est celle de la première
+  // prise (suivie par la chaîne), et s'il n'y en a pas, aucune.
+  const reprises = new Set(prisApresReport.map((r) => r.nouvelEventUri));
+  const estUneReprise = (uri: string): boolean =>
+    reprises.has(uri) ||
+    (evenementsDe.get(uri) ?? []).some(
+      (e) => typeof invite(e.rawPayload)?.["old_invitee"] === "string",
+    );
+
   const dossiers = new Map<string, Dossier>();
   const cleDeAdresse = new Map<string, string>();
-  /** Pages dont un compte serait faux : tout y est « indisponible ». */
-  const incompletes = new Set<string>();
   arrivees.forEach((a, i) => {
+    if (estUneReprise(a.eventUri)) return;
     const page = pageSansBarreFinale(a.pageArrivee as string);
     const chaine = chaines[i] as string[];
     const evs = chaine.flatMap((u) => evenementsDe.get(u) ?? []);
@@ -317,10 +392,8 @@ export async function lireEntonnoirParPage(
     const fin = chaine[chaine.length - 1] as string;
     const finEvs = evenementsDe.get(fin) ?? [];
     const finRencontres = rencontresDe.get(fin) ?? [];
-    if (finEvs.length === 0 && finRencontres.length === 0) {
-      incompletes.add(page);
-      return;
-    }
+    const rompue = chaine.some((u) => rompus.has(u));
+    const introuvable = finEvs.length === 0 && finRencontres.length === 0;
     // Même ordre qu'à la purge : le point du dossier, puis sa recopie, puis Calendly.
     const sorts = (
       finEvs.length > 0
@@ -334,12 +407,12 @@ export async function lireEntonnoirParPage(
             debut: r.debutPrevu,
           }))
     ).map((s) => ({
-      tenu: s.statut === "tenu",
+      tenu: s.statut === "tenu" && (s.debut === null || s.debut < coupure),
       // Sans date, on ne sait pas s'il est passé : on le tient pour passé.
       sansIssue: s.statut === null && (s.debut === null || s.debut < coupure),
     }));
-    const tenu = sorts.some((s) => s.tenu);
-    if (!tenu && sorts.some((s) => s.sansIssue)) incompletes.add(page);
+    const tenu = !rompue && sorts.some((s) => s.tenu);
+    const incomplet = rompue || introuvable || sorts.some((s) => s.sansIssue);
 
     const adresses = adressesDe(chaine);
     const client =
@@ -353,10 +426,20 @@ export async function lireEntonnoirParPage(
     for (const x of adresses) cleDeAdresse.set(x, cle);
     let d = dossiers.get(cle);
     if (!d) {
-      d = { page, depuis: a.createdAt, client, tenu: false, exclu: false };
+      d = {
+        page,
+        depuis: a.createdAt,
+        client,
+        tenu: false,
+        vu: false,
+        incomplet: false,
+        exclu: false,
+      };
       dossiers.set(cle, d);
     }
     d.tenu ||= tenu;
+    d.vu ||= evs.length > 0 || !introuvable;
+    d.incomplet ||= incomplet;
     d.exclu ||=
       chaine.some((u) => (rencontresDe.get(u) ?? []).some((r) => r.estTestInterne)) ||
       adresses.some((x) => estAdresseDeTest(x, env));
@@ -385,12 +468,17 @@ export async function lireEntonnoirParPage(
   const clientsTest = new Set(tests.map((t) => t.clientId));
   const devisDe = parCle(complet(devis), (v) => v.clientId);
 
+  /** Pages dont un compte serait faux : tout y est « indisponible ». */
+  const incompletes = new Set<string>();
   const pages = new Map<
     string,
     { personnes: number; tenus: number; lies: number; devis: number; s: number }
   >();
   for (const d of dossiers.values()) {
     if (d.exclu || (d.client && clientsTest.has(d.client))) continue;
+    // Portée par la PREMIÈRE page de la personne, après les exclusions.
+    if (!d.tenu && d.incomplet) incompletes.add(d.page);
+    if (!d.vu) continue;
     const p = pages.get(d.page) ?? { personnes: 0, tenus: 0, lies: 0, devis: 0, s: 0 };
     pages.set(d.page, p);
     p.personnes += 1;

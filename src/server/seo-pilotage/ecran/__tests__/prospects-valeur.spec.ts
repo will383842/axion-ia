@@ -29,6 +29,11 @@ function garde(ligne: Ligne, where: Ligne | undefined): boolean {
   return Object.entries(where ?? {}).every(([champ, cond]) => {
     if (champ === "OR") return (cond as Ligne[]).some((w) => garde(ligne, w));
     const v = ligne[champ];
+    const j = cond as { path?: string[]; equals?: unknown } | null;
+    if (j?.path) {
+      const trouve = j.path.reduce<unknown>((o, k) => (o as Ligne | undefined)?.[k], v);
+      return trouve === j.equals;
+    }
     if (cond === null || typeof cond !== "object" || cond instanceof Date) return v === cond;
     const c = cond as { in?: unknown[]; not?: unknown; gte?: Date; lt?: Date };
     if (c.in && !c.in.includes(v)) return false;
@@ -52,9 +57,21 @@ function fausseBase(donnees: Base) {
       findUnique: vi.fn(async (a: { where: { key: string } }) =>
         config.has(a.where.key) ? { value: config.get(a.where.key) } : null,
       ),
-      upsert: vi.fn(async (a: { where: { key: string }; create: { value: unknown } }) => {
-        config.set(a.where.key, JSON.parse(JSON.stringify(a.create.value)));
+      create: vi.fn(async (a: { data: { key: string; value: unknown } }) => {
+        if (config.has(a.data.key)) throw new Error("clé déjà prise");
+        config.set(a.data.key, JSON.parse(JSON.stringify(a.data.value)));
       }),
+      updateMany: vi.fn(
+        async (a: {
+          where: { key: string; value: { equals: unknown } };
+          data: { value: unknown };
+        }) => {
+          if (JSON.stringify(config.get(a.where.key)) !== JSON.stringify(a.where.value.equals))
+            return { count: 0 };
+          config.set(a.where.key, JSON.parse(JSON.stringify(a.data.value)));
+          return { count: 1 };
+        },
+      ),
     },
     submission: { groupBy: vide },
     rendezVousArrivee: {
@@ -176,7 +193,8 @@ describe("interrupteurs", () => {
         b.db.calendlyReport.findMany,
         b.db.rencontre.findMany,
         b.db.devis.findMany,
-        b.db.contentGenConfig.upsert,
+        b.db.contentGenConfig.create,
+        b.db.contentGenConfig.updateMany,
       ])
         expect(lecture).not.toHaveBeenCalled();
       // Une seule lecture de réglage : l'instantané des pages d'arrivée, qui existait déjà.
@@ -193,7 +211,7 @@ describe("interrupteurs", () => {
   });
 
   it("historique de moins de 90 jours : « relevé depuis le … » ; au-delà, rien", async () => {
-    expect(await lire(n(3, { page: "/fr/a" }))).toMatchObject({ depuisLe: AVANT.toISOString() });
+    expect(await lire(n(3, { page: "/fr/a" }))).toMatchObject({ depuisLe: "2026-11-01" });
     const vieux = new Date("2026-06-01T00:00:00Z");
     expect(await lire(n(3, { page: "/fr/a", arrivee: vieux }))).toMatchObject({ depuisLe: null });
   });
@@ -455,4 +473,147 @@ describe("valeur par page d'arrivée", () => {
     });
     expect((await ecran(b)).valeur).toEqual({ statut: "indisponible" });
   });
+});
+
+/** Report fait par le lien Calendly : aucun `calendly_reports`, seules les charges le disent. */
+function reporterParLeLien(b: ReturnType<typeof base>, i: number, avecNouveau = true) {
+  const uri = b.donnees.arrivees[i]?.["eventUri"] as string;
+  const ancien = b.donnees.evenements.find((x) => x["eventUri"] === uri) as Ligne;
+  const rencontre = b.donnees.rencontres.find((x) => x["calendlyEventUri"] === uri) as Ligne;
+  if (avecNouveau) {
+    b.donnees.evenements.push({
+      ...ancien,
+      eventUri: `${uri}-n`,
+      inviteeUri: `inv-${uri}-n`,
+      rawPayload: { _refreshedAt: "x", invitee: { old_invitee: `inv-${uri}` } },
+    });
+    rencontre["calendlyEventUri"] = `${uri}-n`;
+  }
+  ancien["inviteeUri"] = `inv-${uri}`;
+  ancien["rawPayload"] = { _refreshedAt: "x", invitee: { rescheduled: true } };
+  ancien["status"] = "canceled";
+  ancien["suivi"] = null;
+}
+
+describe("relectures locales du 23/12 (A1 à A10)", () => {
+  it("A1 : une donnée manquante marque la PREMIÈRE page de la personne, pas celle de l'arrivée", async () => {
+    const tard = new Date("2026-11-20T00:00:00Z");
+    const r = await lire([
+      ...n(6, { page: "/fr/premiere" }),
+      ...n(6, { page: "/fr/seconde" }),
+      { page: "/fr/premiere", email: "x@exemple.test", issue: "absent" },
+      { page: "/fr/seconde", email: "x@exemple.test", arrivee: tard },
+    ]);
+    const par = Object.fromEntries(lignes(r).map((l) => [l.page, l]));
+    expect(par["/fr/premiere"]).toMatchObject(TOUT_INDISPONIBLE);
+    expect(par["/fr/seconde"]).toMatchObject({ tenus: 6 });
+  });
+
+  it("A2 : report fait par le lien Calendly, suivi par old_invitee", async () => {
+    const b = base(n(3, { page: "/fr/a", signee: true }));
+    for (let i = 0; i < 3; i++) reporterParLeLien(b, i);
+    expect(lignes((await ecran(b)).valeur)[0]).toMatchObject({ tenus: 3, devis: 3, signees: 3 });
+  });
+
+  it("A2 : reporté mais nouveau rendez-vous introuvable : « indisponible »", async () => {
+    const b = base(n(4, { page: "/fr/a" }));
+    reporterParLeLien(b, 0, false);
+    expect(lignes((await ecran(b)).valeur)[0]).toMatchObject(TOUT_INDISPONIBLE);
+  });
+
+  it.each([
+    ["aucun rendez-vous relié", []],
+    ["premier rendez-vous relié depuis lundi", n(5, { page: "/fr/a", arrivee: MAINTENANT })],
+  ])("A3 : %s : « relevé trop récent », pas « aucune page »", async (_n, personnes) => {
+    expect(await lire(personnes)).toEqual({ statut: "releve_trop_recent" });
+  });
+
+  it("A4 : bloc de 28 jours figé à la semaine, une case masquée le reste", async () => {
+    const b = base(n(9, { page: "/fr/a" }));
+    let visibles = 10;
+    const groupe = vi.fn(async (a: { by: string[] }) =>
+      a.by[0] === "pageArrivee"
+        ? [{ pageArrivee: "/fr/a", _count: { _all: visibles } }]
+        : [{ canalArrivee: "google", _count: { _all: visibles } }],
+    );
+    b.db.rendezVousArrivee.groupBy = groupe;
+    const mercredi = await ecran(b);
+    visibles = 14;
+    const jeudi = await ecran(b, ALLUME, new Date("2026-12-24T12:00:00Z"));
+    expect(lignes(jeudi.valeur)[0]).toMatchObject({ tenus: "masque" });
+    expect(jeudi.rendezVous).toEqual(mercredi.rendezVous);
+    expect(mercredi.rendezVous).toMatchObject({ total: 10, arreteLe: "2026-12-20T23:00:00.000Z" });
+    const where = (groupe.mock.calls[0]?.[0] as unknown as { where: { createdAt: Ligne } }).where;
+    expect(where.createdAt).toEqual({
+      gte: new Date("2026-11-22T23:00:00.000Z"),
+      lt: new Date("2026-12-20T23:00:00.000Z"),
+    });
+  });
+
+  it("A5 : un autre a figé entre-temps : on relit le sien", async () => {
+    const b = base(n(5, { page: "/fr/a" }));
+    const premier = await ecran(b);
+    const autre = [...b.config.entries()].find(([k]) => k.includes("valeur"))!;
+    b.config.delete(autre[0]);
+    b.db.contentGenConfig.create = vi.fn(async () => {
+      b.config.set(autre[0], autre[1]);
+      throw new Error("clé déjà prise");
+    });
+    b.donnees.arrivees.push(...base(n(4, { page: "/fr/b" })).donnees.arrivees);
+    const second = await ecran(b);
+    expect(second.valeur).toEqual(premier.valeur);
+  });
+
+  it("A6 : un rendez-vous tenu depuis lundi n'est pas compté", async () => {
+    const r = await lire([
+      ...n(3, { page: "/fr/a" }),
+      ...n(3, { page: "/fr/a", rdv: new Date("2026-12-22T10:00:00Z") }, 3),
+    ]);
+    expect(lignes(r)[0]).toMatchObject({ tenus: 3 });
+  });
+
+  it("A7 : une ligne « indisponible » n'est pas figée pour la semaine", async () => {
+    const b = base(n(6, { page: "/fr/a" }));
+    const e = b.donnees.evenements[0] as Ligne;
+    e["suivi"] = null;
+    expect(lignes((await ecran(b)).valeur)[0]).toMatchObject(TOUT_INDISPONIBLE);
+    e["suivi"] = { issue: "eu_lieu" };
+    expect(lignes((await ecran(b)).valeur)[0]).toMatchObject({ tenus: 6 });
+  });
+
+  it("A7 : un chiffre déjà montré qui change pendant le recalcul est masqué", async () => {
+    const b = base(n(6, { page: "/fr/a", rattachement: "propose" }));
+    expect(lignes((await ecran(b)).valeur)[0]).toMatchObject({ tenus: 6 });
+    for (const r of b.donnees.rencontres) r["rattachementStatut"] = "valide";
+    (b.donnees.evenements[0] as Ligne)["suivi"] = { issue: "absent" };
+    expect(lignes((await ecran(b)).valeur)[0]).toMatchObject({ tenus: "masque", devis: 0 });
+  });
+
+  it("A9 : une chaîne de reports trop longue ne marque que sa page", async () => {
+    const b = base([...n(4, { page: "/fr/a" }), ...n(4, { page: "/fr/long" })]);
+    let courant = b.donnees.arrivees[4]?.["eventUri"] as string;
+    for (let i = 0; i < 12; i++) {
+      b.donnees.reports.push({ ancienEventUri: courant, nouvelEventUri: `r${i}` });
+      courant = `r${i}`;
+    }
+    const par = Object.fromEntries(lignes((await ecran(b)).valeur).map((l) => [l.page, l]));
+    expect(par["/fr/a"]).toMatchObject({ tenus: 4 });
+    expect(par["/fr/long"]).toMatchObject(TOUT_INDISPONIBLE);
+  });
+
+  it.each(["rapport du site", "lien Calendly"])(
+    "A10 : nouvelle prise après un report (%s) d'un rendez-vous sans page : pas une arrivée",
+    async (mode) => {
+      const b = base(n(4, { page: "/fr/a" }));
+      for (const [i, a] of b.donnees.arrivees.entries()) {
+        if (mode === "rapport du site")
+          b.donnees.reports.push({ ancienEventUri: `sans-${i}`, nouvelEventUri: a["eventUri"] });
+        else {
+          const e = b.donnees.evenements[i] as Ligne;
+          e["rawPayload"] = { _refreshedAt: "x", invitee: { old_invitee: `inv-sans-${i}` } };
+        }
+      }
+      expect(lignes((await ecran(b)).valeur)).toEqual([]);
+    },
+  );
 });

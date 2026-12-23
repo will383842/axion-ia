@@ -119,4 +119,12 @@ describe("P-mesure-9 : valeur par page d'arrivée", () => {
     );
     expect(aucune).toContain("Aucune page à montrer");
   });
+
+  it("relevé trop récent : le dit, sans affirmer « aucune page »", () => {
+    const h = renderToStaticMarkup(
+      <Prospects donnees={{ ...vide, valeur: { statut: "releve_trop_recent" } }} />,
+    );
+    expect(h).toContain("Relevé trop récent");
+    expect(h).not.toContain("Aucune page à montrer");
+  });
 });

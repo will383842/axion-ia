@@ -157,6 +157,11 @@ function RendezVous({ r }: { readonly r: ProspectsEcran["rendezVous"] }) {
   }
   return (
     <div className="space-y-3">
+      {r.arreteLe ? (
+        <p className="admin-meta-block">
+          28 jours arrêtés au {jour(r.arreteLe)} et mis à jour une fois par semaine.
+        </p>
+      ) : null}
       <AdminStatCard label="Rendez-vous reliés (28 jours)" value={texteCompte(r.total)} />
       <h3 className="text-base font-semibold">Par source</h3>
       <RepartitionListe r={r.parCanal} quoi="rendez-vous" />
@@ -191,6 +196,14 @@ function Valeur({ v }: { readonly v: ProspectsEcran["valeur"] }) {
       />
     );
   }
+  if (v.statut === "releve_trop_recent") {
+    return (
+      <AdminEmptyState
+        title="Relevé trop récent"
+        description="Aucun rendez-vous n'est relié à sa page d'arrivée avant le début de cette semaine. Les comptes apparaîtront à partir de la semaine suivant le premier."
+      />
+    );
+  }
   if (v.statut === "indisponible") return <Indispo quoi="La valeur par page" />;
   const colonnes: AdminTableColumn<LigneValeur>[] = [
     { key: "page", header: "Page d'arrivée", cell: (l) => <code>{l.page}</code> },
@@ -222,7 +235,11 @@ function Valeur({ v }: { readonly v: ProspectsEcran["valeur"] }) {
         emptyState={
           <AdminEmptyState
             title="Aucune page à montrer"
-            description="Aucune page publique n'a amené au moins 3 personnes à un rendez-vous sur 90 jours."
+            description={
+              v.depuisLe
+                ? "Aucune page publique n'a amené au moins 3 personnes à un rendez-vous depuis le début du relevé."
+                : "Aucune page publique n'a amené au moins 3 personnes à un rendez-vous sur 90 jours."
+            }
           />
         }
       />
