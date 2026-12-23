@@ -63,7 +63,6 @@ vi.mock("@/components/admin/collaborateurs/examen-donnees", async (orig) => {
 });
 vi.mock("@/server/actions/equipe/examen", () => ({
   relancerExamenAction: async () => {},
-  publierQuandMemeAction: async () => {},
   retenirEtPublierAction: async () => {},
 }));
 

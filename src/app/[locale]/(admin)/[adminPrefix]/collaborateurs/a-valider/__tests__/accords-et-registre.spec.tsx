@@ -14,7 +14,6 @@ const m = vi.hoisted(() => ({
 
 vi.mock("@/server/actions/equipe/examen", () => ({
   relancerExamenAction: async () => {},
-  publierQuandMemeAction: async () => {},
   retenirEtPublierAction: async () => {},
 }));
 vi.mock("server-only", () => ({}));
