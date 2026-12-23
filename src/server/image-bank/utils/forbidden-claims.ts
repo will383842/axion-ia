@@ -144,7 +144,7 @@ export function extraitRefuse(regex: RegExp, texte: string): string | null {
 
 /**
  * Garde d'un champ de la galerie : les promesses ci-dessus, puis la liste commune du site
- * (AUD-L2). Grenoble reste jugé par `forbiddenClaimsFor`, selon la fiche.
+ * (AUD-L2).
  */
 export function extraitRefuseImage(
   champ: string,
@@ -153,7 +153,7 @@ export function extraitRefuseImage(
 ): string | null {
   return (
     extraitRefuse(forbiddenClaimsFor(champ, contexte), texte) ??
-    premierInterditDerive(texte, ["grenoble"])?.extrait ??
+    premierInterditDerive(texte)?.extrait ??
     null
   );
 }

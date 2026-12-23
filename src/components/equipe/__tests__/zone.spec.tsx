@@ -115,13 +115,13 @@ describe("GAB-5 : où la personne intervient", () => {
       "Camille intervient dans toute la région Auvergne-Rhône-Alpes, dont Lyon, et partout en France avec Axion-IA.com.",
     );
     // G9 : pastilles des grandes villes de la région, Lyon (ville de la personne) en tête, liens vers les
-    // pages qui existent, jamais « Grenoble » hors ville propre.
+    // pages qui existent ; Grenoble (siège) y figure comme les autres (lot S4).
     expect(r.pastilles.map((p) => p.textContent).slice(0, 3)).toEqual([
       "Lyon",
       "Saint-Étienne",
       "Villeurbanne",
     ]);
-    expect(r.pastilles.map((p) => p.textContent)).not.toContain("Grenoble");
+    expect(r.pastilles.map((p) => p.textContent)).toContain("Grenoble");
     expect(r.liensPastilles[0]).toEqual({
       texte: "Lyon",
       href: "/implantations/auvergne-rhone-alpes/lyon",

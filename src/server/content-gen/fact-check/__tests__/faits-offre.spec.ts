@@ -41,9 +41,10 @@ describe("faitsReferenceOffre", () => {
     expect(t).toMatch(/Toute mention est une contradiction/);
   });
 
-  it("Grenoble ne s'écrit jamais, siège compris", () => {
+  it("Grenoble (le siège) peut être citée, jamais comme seule zone d'action", () => {
     const t = faitsReferenceOffre().texte;
-    expect(t).toMatch(/« Grenoble » ne s'écrit jamais/);
+    expect(t).not.toMatch(/« Grenoble » ne s'écrit jamais/);
+    expect(t).toMatch(/Grenoble \(le siège\) peut être citée/);
     expect(t).not.toMatch(/n'en est pas une/);
   });
 

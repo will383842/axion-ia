@@ -21,7 +21,6 @@ import { findNonSsotPrices } from "@/server/content-gen/quality/price-gate";
 import type { PublicationVideo } from "./contrat";
 
 export type RegleContenu =
-  | "grenoble"
   | "aucun_gain_garanti"
   | "qualiopi"
   | "financement"
@@ -31,12 +30,7 @@ export type RegleContenu =
   | "prix_non_officiel";
 
 /** Codes de la liste commune jugés ici par les règles propres ci-dessous (avec leurs réglages). */
-const CODES_REGLES_PROPRES: ReadonlyArray<CodeInterdit> = [
-  "grenoble",
-  "qualiopi",
-  "cpf",
-  "financement-public",
-];
+const CODES_REGLES_PROPRES: ReadonlyArray<CodeInterdit> = ["qualiopi", "cpf", "financement-public"];
 
 export interface ViolationContenu {
   readonly regle: RegleContenu;
@@ -49,7 +43,6 @@ export interface ReglagesContenu {
   readonly nomsClientsInterdits: ReadonlyArray<string>;
 }
 
-const RE_GRENOBLE = /grenoble/i;
 const RE_GAIN_GARANTI = /aucun\s+gain\s+garanti/i;
 // « certifié(e)(s) … Qualiopi » ou « Qualiopi … certifié(e)(s) », dans une même phrase.
 const RE_QUALIOPI_CERTIFIE = /certifi\w*[^.!?\n]{0,80}qualiopi|qualiopi[^.!?\n]{0,80}certifi\w*/i;
@@ -96,7 +89,7 @@ export function textesDe(p: PublicationVideo): Array<[string, string]> {
 export function controlerContenu(p: PublicationVideo, r: ReglagesContenu): ViolationContenu[] {
   const violations: ViolationContenu[] = [];
   for (const [champ, texte] of textesDe(p)) {
-    if (RE_GRENOBLE.test(texte)) violations.push({ regle: "grenoble", champ });
+    const avant = violations.length;
     if (RE_GAIN_GARANTI.test(texte)) violations.push({ regle: "aucun_gain_garanti", champ });
     if (!r.qualiopiCertificationObtenue && contientAffirmationQualiopi(texte)) {
       violations.push({ regle: "qualiopi", champ });
@@ -113,7 +106,8 @@ export function controlerContenu(p: PublicationVideo, r: ReglagesContenu): Viola
     if (!checkTranslationBannedWords({ body: texte }).valid) {
       violations.push({ regle: "mot_banni", champ });
     }
-    if (premierInterditDerive(texte, CODES_REGLES_PROPRES)) {
+    // Un champ déjà refusé par une règle propre n'est pas signalé deux fois.
+    if (violations.length === avant && premierInterditDerive(texte, CODES_REGLES_PROPRES)) {
       violations.push({ regle: "interdit_commun", champ });
     }
     // Contrôle de prix des articles. Le seuil de remboursement n'est pas un tarif.

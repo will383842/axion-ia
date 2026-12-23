@@ -188,7 +188,7 @@ export async function passerRemisesAdaptation(
         destinataire: "stagiaire",
         template: "qualiopi-adaptation-stagiaire",
         to: i.trainee.email,
-        payload: commun,
+        payload: { ...commun, prenom: i.trainee.prenom },
         libelle: "Récapitulatif des aménagements envoyé au stagiaire",
       });
     }

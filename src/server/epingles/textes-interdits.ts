@@ -21,8 +21,8 @@ export function premierTexteInterdit(texte: string, chemin: string): TexteInterd
   if (mots.length > 0)
     return { motif: mots[0] as string, message: `« ${mots[0]} » : texte interdit sur le site` };
   if (contientPrix(texte)) return { motif: "prix", message: "prix : aucun prix dans les images" };
-  // Liste commune du site (AUD-L2). Grenoble reste jugé ci-dessus, selon la page.
-  const commun = premierInterditDerive(texte, ["grenoble"]);
+  // Liste commune du site (AUD-L2).
+  const commun = premierInterditDerive(texte);
   if (commun) return { motif: commun.code, message: raisonInterdit(commun.code) };
   return null;
 }
