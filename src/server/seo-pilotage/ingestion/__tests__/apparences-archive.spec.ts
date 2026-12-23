@@ -3,7 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 import type { GscLotResultat, GscSearchAnalyticsParams } from "@/server/content-gen/seo/gsc-client";
 import { tacheApparences, type DepsApparences } from "../apparences";
 import { alertesApparences, type ApparenceJourLue } from "../../alertes/apparences";
-import { construireApparences, lireApparencesJour } from "../../lecture-unique/apparences";
+import {
+  construireApparences,
+  lireApparencesBrutes,
+  lireApparencesJour,
+} from "../../lecture-unique/apparences";
 
 const ok = (rows: GscLotResultat["rows"] = []): GscLotResultat => ({
   etat: "ok",
@@ -25,7 +29,13 @@ function fausseTable() {
   const lignes = new Map<string, Record<string, unknown>>();
   return {
     lignes,
-    findMany: vi.fn(async () => [...lignes.values()]),
+    findMany: vi.fn(async (a?: { where?: { provisoire?: boolean; type?: { in: string[] } } }) =>
+      [...lignes.values()].filter(
+        (l) =>
+          (a?.where?.provisoire === undefined || l["provisoire"] === a.where.provisoire) &&
+          (!a?.where?.type || a.where.type.in.includes(String(l["type"]))),
+      ),
+    ),
     upsert: vi.fn(async (a: { create: Record<string, unknown>; update: object }) => {
       const k = `${(a.create["jour"] as Date).toISOString().slice(0, 10)}|${a.create["type"]}`;
       const avant = lignes.get(k);
@@ -72,6 +82,32 @@ describe("apparences : archive jour × type", () => {
     await tacheApparences({ prisma: d.prisma, recherche, env, maintenant });
     expect(d.table.lignes.size).toBe(n);
     expect(d.store.has("gsc:apparences")).toBe(true);
+  });
+
+  it("type disparu de la réponse de Google : l'historique reste, les nouveaux jours valent 0, l'alerte part", async () => {
+    const d = deps();
+    const jour = (i: number) =>
+      new Date(Date.parse("2026-11-24T00:00:00Z") - i * 86_400_000).toISOString().slice(0, 10);
+    // Archive existante : 40 affichages par jour jusqu'au 22/11, puis le 23/11 encore provisoire.
+    for (let i = 1; i <= 32; i++) {
+      d.table.lignes.set(`${jour(i)}|FAQ`, {
+        jour: new Date(`${jour(i)}T00:00:00Z`),
+        type: "FAQ",
+        clics: 1,
+        impressions: 40,
+        ctr: 0.1,
+        position: 3,
+        provisoire: i === 1,
+      });
+    }
+    await tacheApparences({ prisma: d.prisma, recherche, env, maintenant });
+    const lire = (j: string) => d.table.lignes.get(`${j}|FAQ`);
+    expect(lire("2026-11-22")).toMatchObject({ impressions: 40, clics: 1, provisoire: false });
+    expect(lire(jour(32))).toMatchObject({ impressions: 40 });
+    expect(lire("2026-11-23")).toMatchObject({ impressions: 0, provisoire: false });
+    expect(lire("2026-11-24")).toMatchObject({ impressions: 0, provisoire: false });
+    const lues = await lireApparencesBrutes(d.prisma, maintenant());
+    expect(alertesApparences(lues, maintenant()).map((a) => a.cle)).toContain("apparence-zero:FAQ");
   });
 
   it("drapeau éteint : aucune écriture en table", async () => {

@@ -4,7 +4,8 @@
  * ÉTEINTE PAR DÉFAUT : sans `GSC_APPARENCES_ARCHIVE_ENABLED="true"` exact, aucune lecture ni écriture.
  * Jours définitifs (`provisoire = false`) jusqu'à J-3, puis un second appel `dataState: "all"` pour les
  * jours récents (`provisoire = true`). Un type sans ligne un jour où le site a des données vaut 0 (l'API
- * n'envoie pas les zéros). Idempotent (unique jour × type). Table absente : saut, jamais un échec.
+ * n'envoie pas les zéros) ; un type disparu ne vaut 0 que pour les jours pas encore définitifs.
+ * Idempotent (unique jour × type). Table absente : saut, jamais un échec.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
@@ -119,7 +120,28 @@ export async function archiverApparences(e: EntreeArchive): Promise<number> {
     dataState: "final",
   });
   if (totaux.etat !== "ok") return 0;
-  const lignes = construire(e.releves, typesZero, e.debut, joursAvecDonnees(totaux).at(-1), false);
+  // Type sans aucune ligne sur la fenêtre (retiré par Google, par exemple) : 0 pour les nouveaux jours
+  // seulement. Un jour définitif déjà archivé n'est jamais réécrit à 0 : l'historique serait perdu, et
+  // l'alerte « tombé à 0 » n'aurait plus de référence.
+  const vus = new Set(
+    e.releves.filter((x) => x.r.rows.length > 0).map((x) => x.apparence.slice(0, 80)),
+  );
+  const muets = connus.filter((t) => !vus.has(t));
+  const definitifs = new Set<string>();
+  if (muets.length > 0) {
+    const gardes = await table.findMany({
+      where: { type: { in: muets }, provisoire: false, jour: { gte: enDate(e.debut) } },
+      select: { jour: true, type: true },
+    });
+    for (const g of gardes) definitifs.add(`${enJour(g.jour)}|${g.type}`);
+  }
+  const lignes = construire(
+    e.releves,
+    typesZero,
+    e.debut,
+    joursAvecDonnees(totaux).at(-1),
+    false,
+  ).filter((l) => !definitifs.has(`${l.jour}|${l.type}`));
 
   // Jours récents : facultatifs, jamais bloquants.
   const recent = {
