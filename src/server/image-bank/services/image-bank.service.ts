@@ -31,7 +31,7 @@ import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { SANS_IMAGES_MASQUEES, SLUGS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
 import { groupeDeProximite } from "@/content/galerie/classement";
-import { estSousDroitsReserves, licenceAffichee } from "../droits-reserves";
+import { estSousDroitsReserves, genrePhotoFondateur, licenceAffichee } from "../droits-reserves";
 
 export interface CreateImageInput {
   /**
@@ -272,6 +272,7 @@ export class ImageBankService {
    * (`module`). Égalité départagée par le slug : même liste à chaque lecture, quel que soit
    * l'ordre renvoyé par la base. Exclut l'image courante, les images retirées ET les images
    * cachées (`images-masquees.ts`) : une image `noindex` n'est jamais liée depuis une autre.
+   * Page du fondateur : seulement des images du même genre (`genrePhotoFondateur`), jamais une bannière commerciale.
    */
   async findRelatedImages(opts: {
     imageId: string;
@@ -314,10 +315,12 @@ export class ImageBankService {
       );
     };
     const groupe = groupeDeProximite(slug);
+    const genre = genrePhotoFondateur(slug);
     const mots = motsDe(opts.keywordsPrimary, opts.keywordsSecondary);
 
     const classes = pool
       .filter((c) => !SLUGS_IMAGES_MASQUEES.includes(c.translations[0]?.slug ?? ""))
+      .filter((c) => !genre || genrePhotoFondateur(c.translations[0]?.slug ?? c.slug) === genre)
       .map((c) => {
         const slugC = c.translations[0]?.slug ?? c.slug;
         const communs = [...motsDe(c.keywordsPrimary, c.keywordsSecondary)].filter((m) =>

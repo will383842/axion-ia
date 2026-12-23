@@ -1,0 +1,1046 @@
+/*
+ * Page d'une image de la galerie (v2027), gabarit unique : FICHIER STATIQUE, chargé sur ces pages seulement.
+ * Complète `socle-2027.css`. Règles sous `.p27`, jetons de globals.css, aucun hex, aucun rgba.
+ * Cibles ≥ 44 px ; rien ne déborde à 320 px. Préfixe `gf-`.
+ * Téléphone : image, titre, une phrase, bouton ; le reste se déplie. Dès 1024 px : image fixe à gauche, texte à droite.
+ */
+/* Police de repli de ces pages, le temps que Manrope arrive. Celle du site est réglée pour les graisses 400 et 600, un peu
+   trop large pour ces textes. Celle-ci est plus étroite que Manrope de 3 à 4 % : elle ne prend donc pas plus de lignes que
+   la hauteur réservée par `src/lib/galerie/lignes-reservees.ts` (vérifié sur 305 fiches et 22 largeurs). */
+@font-face {
+  font-family: "Manrope Fiche Repli";
+  src:
+    local("Arial"), local("ArialMT"),
+    local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400;
+  size-adjust: 100.5%;
+  ascent-override: 106.07%;
+  descent-override: 29.85%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Manrope Fiche Repli";
+  src:
+    local("Arial"), local("ArialMT"),
+    local("Liberation Sans"), local("LiberationSans");
+  font-weight: 500;
+  size-adjust: 102%;
+  ascent-override: 104.51%;
+  descent-override: 29.41%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Manrope Fiche Repli";
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"),
+    local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 800;
+  size-adjust: 98.5%;
+  ascent-override: 108.22%;
+  descent-override: 30.46%;
+  line-gap-override: 0%;
+}
+.p27.p27.p27[data-page="galerie-fiche"] {
+  --font-sans:
+    "Manrope 2027", "Manrope Fiche Repli", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+.p27 .nw {
+  white-space: nowrap;
+}
+/* Texte très agrandi (200 % au téléphone) : la largeur compte alors moins de 14 cadratins, le nom de marque n'y tient plus
+   partout, ni parfois le mot d'accent du titre. Ils peuvent passer à la ligne au lieu de sortir de l'écran. */
+@container fiche (max-width: 14em) {
+  .p27 .nw,
+  .p27 .gf-intro .gf-sou {
+    white-space: normal;
+  }
+}
+
+/* Couleurs du cadre selon la rubrique (charte § 10.3) : décor seulement, jamais de texte dessus. */
+.p27 .gf-page {
+  --gf-a: var(--color-pep-safran);
+  --gf-b: var(--color-pep-peche);
+  --gf-c: var(--color-terracotta);
+  /* 40 px : la pilule de type dépasse le cadre de 20 px, il lui reste de l'air sous l'en-tête. */
+  padding-block: 40px var(--s-4);
+  background: var(--color-bg);
+  /* Les tailles qui suivent la largeur (`cqi`) et la hauteur réservée au texte (`lignes-reservees.ts`) se lisent ici. */
+  container: fiche / inline-size;
+}
+.p27 .gf-page[data-teinte="interventions"] {
+  --gf-a: var(--color-pep-framboise-vif);
+  --gf-b: var(--color-pep-framboise-soft);
+  --gf-c: var(--color-pep-framboise);
+}
+.p27 .gf-page[data-teinte="audits"] {
+  --gf-a: var(--color-hm-orange-vif);
+  --gf-b: var(--color-pep-mandarine-soft);
+  --gf-c: var(--color-pep-mandarine-deep);
+}
+.p27 .gf-page[data-teinte="un-a-un"],
+.p27 .gf-page[data-teinte="ville"] {
+  --gf-a: var(--color-pep-or);
+  --gf-b: var(--color-pep-or-soft);
+  --gf-c: var(--color-terracotta);
+}
+.p27 .gf-page[data-teinte="neutre"],
+.p27 .gf-page[data-teinte="logo"] {
+  --gf-a: var(--color-pep-jaune-clair);
+  --gf-b: var(--color-sand);
+  --gf-c: var(--color-terracotta);
+}
+
+/* Cadre UNIQUE : même taille pour toutes les images. Proportions reprises dans `src/lib/galerie/cadre-fiche.ts`.
+   Le fond (trame de points, soleil, colline) remplit le vide autour d'une bannière ou d'une affiche. */
+.p27 .gf-cadre {
+  --gf-marge: 12px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
+  padding: var(--gf-marge);
+  overflow: hidden;
+  container-type: size;
+  background:
+    radial-gradient(color-mix(in srgb, var(--gf-c) 26%, transparent) 1.4px, transparent 1.7px) 0 0 / 20px 20px,
+    linear-gradient(165deg, var(--color-hm-france-haut), var(--gf-b) 62%);
+  border-radius: 28px;
+}
+.p27 .gf-cadre::before,
+.p27 .gf-cadre::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+}
+.p27 .gf-cadre::before {
+  top: -12%;
+  right: -10%;
+  width: 52%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 38% 38%, var(--color-pep-jaune-clair), var(--gf-a) 70%);
+}
+.p27 .gf-cadre::after {
+  left: -22%;
+  bottom: -46%;
+  width: 96%;
+  height: 74%;
+  background: linear-gradient(20deg, var(--color-terracotta-deep), var(--gf-c));
+}
+@media (min-width: 640px) {
+  .p27 .gf-cadre {
+    --gf-marge: 24px;
+    aspect-ratio: 5 / 4;
+  }
+}
+/* « Voir en grand » : le cadre entier est le bouton, posé au-dessus de l'image (la pastille en est le signe visible). */
+.p27 .gf-vitrine {
+  position: relative;
+  display: block;
+}
+.p27 .gf-zoom {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+  border-radius: 28px;
+}
+.p27 .gf-zoom:focus-visible {
+  outline-color: var(--color-mocha);
+}
+/* À cheval sur le bas du cadre, sur la même ligne que le bouton « i » : elle ne cache pas l'image */
+.p27 .gf-signe {
+  position: absolute;
+  right: 64px;
+  bottom: -34px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 44px;
+  padding: 0 1rem 0 0.75rem;
+  box-sizing: border-box;
+  background: var(--color-paper);
+  border: 2px solid var(--color-mocha);
+  border-radius: var(--radius-pill);
+  color: var(--color-mocha);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.p27 .gf-signe svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.p27 .gf-zoom:hover .gf-signe {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .gf-ouvrir {
+  cursor: pointer;
+}
+.p27 .gf-ouvrir.gf-zoom {
+  cursor: zoom-in;
+}
+/* Un seul des deux est affiché : le bouton, ou le lien direct vers le fichier si le navigateur ignore `popover`. */
+@supports selector(:popover-open) {
+  .p27 .gf-repli {
+    display: none !important;
+  }
+}
+@supports not selector(:popover-open) {
+  .p27 .gf-ouvrir {
+    display: none !important;
+  }
+}
+
+/* Taille exacte de l'image dans le cadre : entière, à ses proportions, jamais agrandie au-delà de sa taille.
+   Première ligne : navigateurs sans unités de conteneur (image entière aussi, par object-fit). */
+.p27 .gf-cadre img {
+  display: block;
+  width: 100%;
+  width: min(100cqw, 100cqh * var(--l) / var(--h), var(--l) * 1px);
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 22px 36px -20px color-mix(in srgb, var(--color-ink) 62%, transparent);
+}
+/* Logo : fond uni et zone calme. Un fichier transparent laissait voir le soleil et la colline à travers le dessin, et
+   son ombre traçait un carré autour de lui. */
+.p27 .gf-page[data-teinte="logo"] .gf-cadre:not(.gf-cadre--vignette) {
+  background: var(--color-sand);
+}
+.p27 .gf-page[data-teinte="logo"] .gf-cadre::before,
+.p27 .gf-page[data-teinte="logo"] .gf-cadre::after {
+  content: none;
+}
+.p27 .gf-page[data-teinte="logo"] .gf-cadre img {
+  box-shadow: none;
+}
+.p27 .gf-cadre--vignette {
+  --gf-marge: 10px;
+  aspect-ratio: 1 / 1;
+  background: var(--color-paper);
+  border-radius: var(--radius-card);
+}
+.p27 .gf-cadre--vignette::before,
+.p27 .gf-cadre--vignette::after {
+  content: none;
+}
+.p27 .gf-cadre--vignette img {
+  box-shadow: none;
+}
+
+/* Une colonne au téléphone ; dès 1024 px, l'image reste à l'écran et le texte défile */
+.p27 .gf-grille {
+  display: grid;
+  gap: 40px;
+}
+.p27 .gf-grille > * {
+  min-width: 0;
+}
+.p27 .gf-fig {
+  position: relative;
+  width: 100%;
+  max-width: 44rem;
+  margin: 0;
+}
+/* Pilule inclinée (charte D12), liseré ivoire, posée à cheval sur le bord du cadre : elle ne cache pas l'image */
+.p27 .gf-type {
+  position: absolute;
+  top: -20px;
+  left: 14px;
+  margin: 0;
+  padding: 0.25rem 0.85rem;
+  rotate: -3deg;
+  background: var(--color-ink);
+  border: 2px solid var(--color-mocha-fg);
+  border-radius: var(--radius-pill);
+  color: var(--color-mocha-fg);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.p27 .gf-fig figcaption {
+  position: relative;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+.p27 .gf-leg p {
+  margin: 0;
+}
+.p27 .gf-leg p:first-of-type {
+  padding: 44px 0 0;
+}
+/* Téléphone : bouton rond « i » à cheval sur le bas du cadre ; il ouvre la légende sous l'image */
+.p27 .gf-leg > summary {
+  position: absolute;
+  right: 10px;
+  bottom: calc(100% - 34px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--color-paper);
+  border: 2px solid var(--color-mocha);
+  border-radius: 50%;
+  color: var(--color-mocha);
+  cursor: pointer;
+  list-style: none;
+}
+.p27 .gf-leg > summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .gf-leg[open] > summary {
+  bottom: auto;
+  top: -10px;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .gf-leg > summary > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.p27 .gf-leg svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.p27 .gf-legende {
+  max-width: 37.8em;
+}
+.p27 .gf-legende small {
+  color: var(--color-fg-muted);
+  font-size: 0.875rem;
+}
+.p27 .gf-credit {
+  color: var(--color-fg-muted);
+}
+
+/* Titre, une phrase, bouton */
+.p27 .gf-intro .p27-h {
+  margin: 0;
+  font-size: clamp(1.875rem, 1.2rem + 2.9cqi, 2.5rem);
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+  overflow-wrap: break-word;
+}
+/* Souligné à la main (charte D1) sous le mot d'accent */
+.p27 .gf-sou {
+  position: relative;
+  margin-left: 0.04em;
+  white-space: nowrap;
+}
+.p27 .gf-sou::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.14em;
+  height: 0.2em;
+  background: var(--color-pep-braise);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C25 2 40 13 62 7S100 3 120 8s48 5 77-3' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C25 2 40 13 62 7S100 3 120 8s48 5 77-3' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+.p27 .gf-bref {
+  /* 46 « 0 » de Manrope 500. En `ch`, la largeur changeait avec la police, et le texte sautait. */
+  max-width: 28.8em;
+  margin: 16px 0 0;
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.p27 .gf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  margin: 20px 0 0;
+}
+.p27 .gf-actions .gf-lien {
+  display: none;
+}
+.p27 .gf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 56px;
+  padding: 0 1.75rem;
+  border: 2px solid var(--color-fg);
+  border-radius: var(--radius-pill);
+  color: var(--color-fg);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+.p27 .gf-actions .gf-btn {
+  width: 100%;
+}
+.p27 .gf-btn:hover {
+  background: var(--color-fg);
+  color: var(--color-paper);
+}
+.p27 .gf-btn--plein {
+  border-color: var(--color-terracotta);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  box-shadow: 0 14px 26px -14px var(--color-terracotta);
+}
+.p27 .gf-btn--plein:hover {
+  border-color: var(--color-terracotta-deep);
+  background: var(--color-terracotta-deep);
+}
+.p27 .gf-btn svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.p27 .gf-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-terracotta-deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .gf-lien:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Petit téléphone (360 × 740) : image, titre, phrase ET bouton entier dans le premier écran */
+@media (max-width: 379px) {
+  .p27 .gf-page {
+    padding-top: 30px;
+  }
+  .p27 .gf-grille {
+    gap: 26px;
+  }
+  .p27 .gf-leg:not([open]) > summary {
+    bottom: calc(100% - 20px);
+  }
+  /* Même ligne que le bouton « i » : la pastille ne mord pas sur le titre. */
+  .p27 .gf-signe {
+    bottom: -20px;
+  }
+  /* La pastille, remontée, ne couvre pas le bas d'une image haute (logo sous la photo). */
+  .p27 .gf-cadre:not(.gf-cadre--vignette) {
+    padding-bottom: 24px;
+  }
+  .p27 .gf-bref {
+    margin-top: 12px;
+    line-height: 1.4;
+  }
+  .p27 .gf-actions {
+    margin-top: 14px;
+  }
+}
+/* Tailles du titre et du résumé : réglées sur la largeur de la PAGE (et non de l'écran), comme la hauteur que
+   `lignes-reservees.ts` leur réserve. Une barre de défilement ne les désaccorde donc pas. */
+@container fiche (max-width: 379.98px) {
+  .p27 .gf-intro .p27-h {
+    font-size: 1.75rem;
+  }
+  .p27 .gf-bref {
+    font-size: 1.0625rem;
+  }
+}
+
+/* Téléphone, choix cookies pas encore fait : le bandeau (136 px, 153 px à 320 px de large) couvrait le bouton. Le bouton
+   passe juste sous le titre et le cadre, le même pour toutes les images, perd de la hauteur si l'écran est court : le
+   bouton tient au-dessus du bandeau. Le bandeau ne change pas : « Refuser » garde sa place et sa taille.
+   `data-bandeau` : posé avant l'affichage (`choix-cookies-attendu.ts`), donc rien ne bouge (CLS). `:has()` ne sert que
+   si ce script n'a pas tourné (navigation interne) : seul, il déplaçait la fiche au chargement (CLS 0,19 mesuré).
+   28rem = en-tête, marges, titre de trois lignes, bouton et bandeau. Ordre de tabulation inchangé. */
+@media (max-width: 639px) {
+  .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-grille {
+    gap: 24px;
+  }
+  .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-cadre {
+    height: clamp(56vw, 100svh - 28rem, 100vw - 32px);
+    /* La pastille, remontée, ne couvre pas le bas d'une image haute. */
+    padding-bottom: 24px;
+  }
+  /* Espace resserré : la pastille et le bouton « i » remontent d'autant, sans mordre sur le titre. */
+  .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-signe {
+    bottom: -20px;
+  }
+  .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-leg:not([open]) > summary {
+    bottom: calc(100% - 20px);
+  }
+  .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-intro {
+    /* Rangée du bouton réservée (20 + 56 px) : le résumé, reçu avant lui, ne descend pas quand il arrive. */
+    display: grid;
+    grid-template: auto minmax(76px, auto) auto / minmax(0, 1fr);
+  }
+  .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-bref {
+    grid-row: 3;
+  }
+}
+/* Bandeau cookies ouvert, à toutes les largeurs : au clavier ou par une ancre, l'élément choisi (lien, bouton, ligne à
+   déplier) s'arrête au-dessus du bandeau, pas dessous. 11rem couvre le bandeau le plus haut (153 px à 320 px). */
+:root:has(.gf-page):has([data-cookies-2027]:not([hidden])) {
+  scroll-padding-bottom: 11rem;
+}
+/* « Personnaliser » déplié : le bandeau monte jusqu'à 255 px. */
+:root:has(.gf-page):has(#cookie-consent-perso) {
+  scroll-padding-bottom: 18rem;
+}
+
+/* Blocs : au téléphone, une ligne blanche à déplier, avec son pictogramme */
+.p27 .gf-bloc,
+.p27 .gf-situer {
+  margin-top: 10px;
+}
+.p27 .gf-intro + .gf-bloc {
+  margin-top: 28px;
+}
+.p27 .gf-pli {
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+}
+.p27 .gf-pli > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 14px 8px 10px;
+  box-sizing: border-box;
+  cursor: pointer;
+  list-style: none;
+}
+.p27 .gf-pli > summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .gf-pli > summary::after {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  background:
+    linear-gradient(currentcolor, currentcolor) center / 100% 2.5px no-repeat,
+    linear-gradient(currentcolor, currentcolor) center / 2.5px 100% no-repeat;
+  color: var(--color-terracotta);
+}
+.p27 .gf-pli[open] > summary::after {
+  background: linear-gradient(currentcolor, currentcolor) center / 100% 2.5px no-repeat;
+}
+.p27 .gf-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--color-terracotta-soft);
+  border-radius: 14px;
+  color: var(--color-terracotta-deep);
+}
+.p27 .gf-ico svg {
+  width: 22px;
+  height: 22px;
+}
+.p27 .gf-pli > summary h2,
+.p27 .gf-situer-t {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.p27 .gf-pli > summary h2 .p27-acc {
+  font-size: 1.08em;
+}
+.p27 .gf-dedans {
+  padding: 4px 16px 18px;
+}
+.p27 .gf-dedans > p,
+.p27 #droits > p {
+  max-width: 36.6em;
+  margin: 0 0 0.9rem;
+  text-wrap: pretty;
+}
+.p27 .gf-dedans > :last-child {
+  margin-bottom: 0;
+}
+.p27 .gf-ocr {
+  margin: 0 0 0.9rem;
+  padding: 14px 16px;
+  background: var(--color-sand);
+  border-radius: 16px;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+.p27 .gf-ocr h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.p27 .gf-ocr p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+/* Points clés : tuiles de couleur */
+.p27 .gf-tuiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.p27 .gf-tuiles > div {
+  padding: 12px 14px;
+  background: var(--color-sand);
+  border-radius: 16px;
+}
+.p27 .gf-tuiles > div:nth-child(4n + 2) {
+  background: var(--color-pep-or-soft);
+}
+.p27 .gf-tuiles > div:nth-child(4n + 3) {
+  background: var(--color-terracotta-soft);
+}
+.p27 .gf-tuiles > .gf-tuile--large {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* Tuile seule sur la dernière ligne : elle prend toute la largeur, pas de trou. */
+.p27 .gf-tuiles > div:first-child:not(.gf-tuile--large) ~ div:last-child:nth-child(odd),
+.p27 .gf-tuiles > .gf-tuile--large ~ div:last-child:nth-child(even) {
+  grid-column: 1 / -1;
+}
+.p27 .gf-tuile--large dt {
+  width: 100%;
+}
+.p27 .gf-tuiles dt {
+  color: var(--color-fg-soft);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.p27 .gf-tuiles dd {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+.p27 .gf-tuiles .gf-puce {
+  padding: 0.25rem 0.75rem;
+  background: var(--color-paper);
+  border-radius: var(--radius-pill);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.p27 .gf-fichier > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-top: 6px;
+  color: var(--color-terracotta-deep);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  cursor: pointer;
+}
+.p27 .gf-fichier > summary::after {
+  content: "+";
+  content: "+" / "";
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.p27 .gf-fichier[open] > summary::after {
+  content: "\2212";
+  content: "\2212" / "";
+}
+.p27 .gf-dl {
+  display: grid;
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+}
+.p27 .gf-dl > div {
+  display: grid;
+  gap: 0 var(--s-2);
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--color-border);
+}
+@media (min-width: 420px) {
+  .p27 .gf-dl > div {
+    grid-template-columns: 8rem minmax(0, 1fr);
+  }
+}
+.p27 .gf-dl dt {
+  color: var(--color-fg-muted);
+}
+.p27 .gf-dl dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.p27 .gf-fichiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-3);
+  margin: 0;
+}
+
+/* Licence : carte sombre */
+.p27 .gf-bloc--nuit .gf-pli {
+  background: var(--color-mocha);
+  border-color: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .gf-bloc--nuit .p27-acc,
+.p27 .gf-bloc--nuit .gf-pli > summary::after {
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .gf-bloc--nuit .gf-ico {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 .gf-bloc--nuit a {
+  color: var(--color-mocha-fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.p27 .gf-bloc--nuit :focus-visible {
+  outline-color: var(--color-mocha-fg);
+}
+.p27 #droits {
+  scroll-margin-top: calc(var(--header-total-h) + 90px);
+}
+.p27 #droits > :last-child {
+  margin-bottom: 0;
+}
+.p27 .gf-code {
+  display: block;
+  padding: 14px 16px;
+  background: var(--color-mocha-soft);
+  border: 2px dashed var(--color-mocha-fg-muted);
+  border-radius: 16px;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* Questions : lignes dans la carte */
+.p27 .gf-bloc .p27-faq {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.p27 .gf-bloc .p27-faq details {
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.p27 .gf-bloc .p27-faq details + details {
+  border-top: 1px solid var(--color-border);
+}
+.p27 .gf-bloc .p27-faq summary {
+  min-height: 52px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.p27 .gf-bloc .p27-faq summary::after {
+  color: var(--color-terracotta);
+  font-size: 1.5rem;
+}
+.p27 .gf-bloc .p27-faq .p27-rep {
+  margin: 0 0 14px;
+  max-width: 37.8em;
+  overflow-wrap: anywhere;
+}
+
+/* Service lié : carte brique, dégradé vedette de la charte */
+.p27 .gf-bloc--brique .gf-pli {
+  background: linear-gradient(135deg, var(--color-terracotta-deep), var(--color-terracotta) 70%);
+  border: 0;
+  color: var(--color-paper);
+}
+.p27 .gf-bloc--brique .p27-acc,
+.p27 .gf-bloc--brique .gf-pli > summary::after {
+  color: var(--color-pep-jaune-clair);
+}
+/* Titre replié (moins de 24 px) : il faut 4,5:1, le jaune clair n'atteint que 4,08:1 sur la brique ; l'ivoire donne 5,24:1. */
+@media (max-width: 1023px) {
+  .p27 .gf-bloc--brique .p27-acc {
+    color: var(--color-mocha-fg);
+  }
+}
+.p27 .gf-bloc--brique .gf-ico {
+  background: var(--color-mocha-fg);
+}
+.p27 .gf-bloc--brique .gf-btn {
+  background: var(--color-mocha-fg);
+  border-color: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+}
+.p27 .gf-bloc--brique .gf-btn:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-mocha-fg);
+}
+.p27 .gf-bloc--brique :focus-visible {
+  outline-color: var(--color-mocha-fg);
+}
+.p27 .gf-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .gf-btn + .gf-liens {
+  margin-top: 10px;
+}
+.p27 .gf-liens a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Bas de page : images voisines, puis fil d'Ariane */
+.p27 .gf-bas {
+  margin-top: calc(-1 * var(--s-4));
+  padding-bottom: var(--s-4);
+  container: fiche / inline-size;
+}
+.p27 .gf-voisines {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2) 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.p27 .gf-voisines > li {
+  min-width: 0;
+}
+.p27 .gf-voisines a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-card);
+}
+.p27 .gf-voisines .gf-cadre {
+  background: var(--color-sand);
+}
+.p27 .gf-voisine-t {
+  display: block;
+  margin-top: 0.6rem;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+/* Deux colonnes au téléphone : si le texte est agrandi à 200 %, le nom de marque est plus large que la sienne. Il garde sa
+   ligne tant qu'il y tient, et ne se coupe que s'il en sortait. */
+.p27 .gf-voisine-t .nw {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+}
+.p27 .gf-voisines a:hover .gf-voisine-t {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .gf-toutes {
+  margin: var(--s-2) 0 0;
+}
+/* Bandeau d'appel : à l'ordinateur seulement ; au téléphone, le pied de page porte déjà le même appel juste après. */
+@media (max-width: 1023px) {
+  .p27 .p27-nuit {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .p27 .gf-actions .gf-btn {
+    width: auto;
+  }
+  .p27 .gf-actions .gf-lien {
+    display: inline-flex;
+  }
+}
+
+/* ===== Ordinateur ===== */
+@media (min-width: 1024px) {
+  .p27 .gf-page {
+    padding-block: 32px 64px;
+    background:
+      radial-gradient(900px 520px at 0 0, color-mix(in srgb, var(--gf-a) 16%, transparent), transparent 70%),
+      var(--color-bg);
+  }
+  .p27 .gf-grille {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(48px, 4.5cqi, 72px);
+    align-items: start;
+  }
+  /* Image fixe : toujours entière à l'écran, légende comprise, même sur une fenêtre basse. */
+  .p27 .gf-fig {
+    position: sticky;
+    top: calc(var(--header-total-h) + 24px);
+    max-width: max(22rem, min(100%, (100svh - var(--header-total-h) - 150px) * 5 / 4));
+    margin-inline: auto;
+  }
+  .p27 .gf-cadre:not(.gf-cadre--vignette) {
+    border-radius: 36px;
+  }
+  .p27 .gf-type {
+    top: -14px;
+    left: 24px;
+  }
+  .p27 .gf-zoom {
+    border-radius: 36px;
+  }
+  .p27 .gf-intro .p27-h {
+    font-size: clamp(2.375rem, 0.9rem + 2.3cqi, 3.25rem);
+    line-height: 1.02;
+  }
+  .p27 .gf-bref {
+    margin-top: 22px;
+    font-size: 1.3125rem;
+  }
+  .p27 .gf-actions {
+    margin-top: 28px;
+  }
+}
+/* Blocs ouverts à l'ordinateur, si le navigateur sait ouvrir un `details` par la feuille. `visibility` : la ligne n'est
+   plus un bouton (ni clic, ni tabulation), seul son titre reste vu et lu. */
+@supports selector(::details-content) {
+  @media (min-width: 1024px) {
+    .p27 .gf-pli::details-content,
+    .p27 .gf-leg::details-content {
+      content-visibility: visible;
+      display: block;
+    }
+    /* Le bouton « i » a disparu : la pastille prend sa place, la légende commence à sa gauche. */
+    .p27 .gf-signe {
+      right: 24px;
+      bottom: -24px;
+    }
+    .p27 .gf-leg p:first-of-type {
+      padding: 12px 200px 0 0;
+    }
+    .p27 .gf-leg > summary,
+    .p27 .gf-situer > summary {
+      display: none;
+    }
+    .p27 .gf-pli > summary {
+      visibility: hidden;
+      min-height: 0;
+      padding: 0;
+      cursor: default;
+    }
+    .p27 .gf-pli > summary::after {
+      content: none;
+    }
+    .p27 .gf-pli > summary h2,
+    .p27 .gf-pli > summary .gf-ico {
+      visibility: visible;
+    }
+    .p27 .gf-pli > summary h2 {
+      font-size: 1.75rem;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+    }
+    .p27 .gf-pli {
+      background: none;
+      border: 0;
+      border-radius: 0;
+    }
+    .p27 .gf-dedans {
+      padding: 16px 0 0;
+    }
+    .p27 .gf-bloc,
+    .p27 .gf-intro + .gf-bloc {
+      margin-top: 48px;
+    }
+    .p27 .gf-bloc--nuit .gf-pli,
+    .p27 .gf-bloc--brique .gf-pli {
+      padding: 28px;
+      border-radius: 32px;
+    }
+    .p27 .gf-bas {
+      margin-top: 0;
+      padding-block: 64px 24px;
+      background: var(--color-sand);
+    }
+    .p27 .gf-bas .gf-bloc {
+      margin-top: 0;
+    }
+    .p27 .gf-bas .gf-pli > summary h2 {
+      font-size: 2.75rem;
+    }
+    .p27 .gf-voisines .gf-cadre {
+      background: var(--color-paper);
+    }
+    .p27 .gf-situer {
+      margin-top: 24px;
+      border-top: 3px dotted var(--color-sand-deep);
+    }
+  }
+}
+@media (min-width: 900px) {
+  .p27 .gf-voisines {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-4) var(--s-3);
+  }
+  /* Six images (pages du fondateur) : deux rangées pleines, pas de trou. */
+  .p27 .gf-voisines:not(:has(> :nth-child(7))):has(> :nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .p27 .gf-voisines:not(:has(> :nth-child(7))):has(> :nth-child(5)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .gf-voisines .gf-cadre {
+    transition: transform var(--duration-base) ease-out;
+  }
+  .p27 .gf-voisines a:hover .gf-cadre {
+    transform: translateY(-4px) rotate(-1deg);
+  }
+}
+/* Couleurs forcées (contraste élevé de Windows) : les dégradés y sont retirés ; le repère + / − et le bord de la carte
+   brique restent dessinés avec les couleurs du système. */
+@media (forced-colors: active) {
+  .p27 .gf-pli > summary::after,
+  .p27 .gf-bloc--nuit .gf-pli > summary::after,
+  .p27 .gf-bloc--brique .gf-pli > summary::after {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+  .p27 .gf-bloc--brique .gf-pli {
+    border: 1px solid CanvasText;
+  }
+}
