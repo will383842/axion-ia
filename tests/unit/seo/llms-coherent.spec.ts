@@ -34,6 +34,13 @@ vi.mock("@/lib/site-url", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/site-url")>();
   return { ...actual, SITE_URL: "https://axion-ia.com" };
 });
+// Cas concrets : sans base ici, l'état effectif est le plancher du code.
+vi.mock("@/lib/cas-concrets/etat-effectif", async () => {
+  const { casConcretsAllumes } = await import("@/lib/cas-concrets/cle");
+  const { VAGUES } = await import("@/lib/cas-concrets/vagues-config");
+  const etat = async () => ({ allume: casConcretsAllumes(), vagues: VAGUES });
+  return { etatEffectif: etat, etatEffectifOuPlancher: etat };
+});
 vi.mock("@/server/videos/lecture", () => ({ videosPubliees: async () => [] }));
 vi.mock("@/server/reviews/presence", () => ({ avisPublies: async () => false }));
 vi.mock("@/app/_llms/blog", async (importOriginal) => {
@@ -134,7 +141,7 @@ beforeAll(async () => {
     for (const e of await sitemap({ id: Promise.resolve(id) })) sitemapUrls.add(normaliser(e.url));
   }
   // Plans statiques dédiés (routes XML sans base) : recrutement, cas concrets.
-  for (const reponse of [await getSitemapRecrutement(), getSitemapCasConcrets()]) {
+  for (const reponse of [await getSitemapRecrutement(), await getSitemapCasConcrets()]) {
     const xml = await reponse.text();
     for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) sitemapUrls.add(normaliser(m[1] ?? ""));
   }

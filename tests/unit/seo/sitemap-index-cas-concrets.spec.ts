@@ -34,6 +34,11 @@ vi.mock("@/lib/cas-concrets/plan", () => ({
 }));
 vi.mock("@/lib/cas-concrets/publication", () => ({
   dateDernierePublication: () => "2027-01-12",
+  casPublies: () => [],
+  datesDuCas: () => ({ publication: "2027-01-12", modification: "2027-01-12" }),
+}));
+vi.mock("@/lib/cas-concrets/etat-effectif", () => ({
+  etatEffectifOuPlancher: async () => ({ allume: h.allume, vagues: [] }),
 }));
 
 // eslint-disable-next-line no-restricted-imports

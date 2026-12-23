@@ -6,7 +6,12 @@ import "server-only";
 
 import { enrichiParId } from "@/lib/cas-concrets/chargeur-enrichis";
 import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
-import { casPublies, datesDuCas, dateDernierePublication } from "@/lib/cas-concrets/publication";
+import {
+  casPublies,
+  datesDuCas,
+  dateDernierePublication,
+  type EtatPublication,
+} from "@/lib/cas-concrets/publication";
 import { URL_HUB, imagePartage, urlCas } from "@/lib/cas-concrets/seo";
 
 export interface EntreePlan {
@@ -15,16 +20,19 @@ export interface EntreePlan {
   image?: string | undefined;
 }
 
-/** Les entrées du plan. Tableau vide si la clé est éteinte ou si aucun cas n'est publié. */
-export function planCasConcrets(): EntreePlan[] {
-  if (!casConcretsAllumes()) return [];
-  const publies = casPublies();
+/**
+ * Les entrées du plan. Tableau vide si la clé est éteinte ou si aucun cas n'est publié.
+ * `etat` : l'état effectif pour ce qui est servi ; absent, le plancher du code.
+ */
+export function planCasConcrets(etat?: EtatPublication): EntreePlan[] {
+  if (etat ? !etat.allume : !casConcretsAllumes()) return [];
+  const publies = casPublies(etat);
   if (publies.length === 0) return [];
   return [
-    { loc: URL_HUB, lastmod: dateDernierePublication() },
+    { loc: URL_HUB, lastmod: dateDernierePublication(etat) },
     ...publies.map((c) => ({
       loc: urlCas(c.slug),
-      lastmod: datesDuCas(c.id).modification,
+      lastmod: datesDuCas(c.id, etat).modification,
       image: imagePartage(c, enrichiParId(c.id)).url,
     })),
   ];
