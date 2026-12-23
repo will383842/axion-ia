@@ -89,14 +89,20 @@ export function barrieresAPersister(
   }));
 }
 
-/** Message du refus : dit quel fait est contredit (3 au plus, chacun raccourci). */
+/** Longueur maximale du motif de refus affiché ou consigné. */
+export const DETAIL_FAITS_MAX = 500;
+
+/** Message du refus : dit quel fait est contredit (3 au plus, chacun raccourci, 500 caractères). */
 export function messageFaitsContredits(faits: ReadonlyArray<string>): string {
+  const debut = "Approbation refusée : affirmation contredite par la vérification des faits : ";
+  const reste = faits.length > 3 ? ` (et ${faits.length - 3} autre(s))` : "";
+  const fin = `${reste}. Corrigez d'abord le texte.`;
   const cites = faits
     .slice(0, 3)
     .map((f) => `« ${f.length > 200 ? `${f.slice(0, 200)}…` : f} »`)
     .join(" ; ");
-  const reste = faits.length > 3 ? ` (et ${faits.length - 3} autre(s))` : "";
-  return `Approbation refusée : affirmation contredite par la vérification des faits : ${cites}${reste}. Corrigez d'abord le texte.`;
+  const place = DETAIL_FAITS_MAX - debut.length - fin.length;
+  return `${debut}${cites.length > place ? `${cites.slice(0, place - 3)}… »` : cites}${fin}`;
 }
 
 export const MARQUEUR_APPROBATION_FORCEE = "Approuvé en forçant par l'admin le ";

@@ -51,6 +51,8 @@ export interface PortsApprobation {
   readonly seuilBoucle: () => Promise<number>;
   /** La file de publication est joignable (Redis configuré). Sans elle, on n'approuve pas. */
   readonly fileDisponible: () => boolean;
+  /** AUD-L7b : refus qui cite le fait démenti (`refusFaitDementi`), ou `null`. */
+  readonly faitDementi: (reviewId: string) => Promise<string | null>;
   /** `pending → approved` atomique (`updateMany` sur le statut) ; `false` si déjà transitionnée. */
   /**
    * `options` seulement pour « publier malgré les réserves » : le marqueur et la note de la fiche,
@@ -152,6 +154,10 @@ export async function approuverJobDepose(
       "file de publication injoignable (REDIS_URL absent) : rien n'est approuvé, une fiche approuvée sans job resterait en attente",
     ]);
   }
+
+  // AUD-L7b : comme à la console, un fait démenti ferme l'approbation, « malgré les réserves » compris.
+  const dementi = await ports.faitDementi(job.review.id);
+  if (dementi) return refus(sujet.id, cle, [dementi]);
 
   // « Malgré les réserves » : mêmes règles que le bouton de la console (module partagé).
   let derogation: DerogationReserves | null = null;

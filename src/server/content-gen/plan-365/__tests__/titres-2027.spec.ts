@@ -213,7 +213,7 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     expect(sujets.map((s) => s.question)).toEqual(construire(csv).map((s) => s.question));
     const idTitre = sujets.map((s) => `${s.id};${s.question}`).join("\n");
     expect(createHash("sha256").update(idTitre, "utf8").digest("hex")).toBe(
-      "b1b83c0e51ad2ffabc730c45f9d14a892d24f3fd78a7a57454678c01a25af7bb",
+      "dbb35cb2614c4018f53ab62619269eaf46f111d515337c7113be69b79418640e",
     );
   });
 });
@@ -249,10 +249,7 @@ describe("liste prioritaire 2027 — données", () => {
       const avant = tous.slice(0, i).map((e) => ({ titre: e.question, slug: "" }));
       const r = preControleSujet(s, [], { financementPublicAutorise: false, enFile: avant });
       // Tout refus compte (doublon, règle de marque, financement…) : un titre écarté sans bruit est un trou.
-      // Seule exception, déclarée : un titre de la liste vise une taille hors public (`sujet-cible.ts`).
-      const attendu =
-        s.id === "C495" ? "C495 : regle_de_marque question: hors_public" : (null as string | null);
-      expect(r === null ? null : `${s.id} : ${r.code} ${r.detail}`, `${s.id}`).toBe(attendu);
+      expect(r === null ? null : `${s.id} : ${r.code} ${r.detail}`, `${s.id}`).toBe(null);
     }
   });
 });

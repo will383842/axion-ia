@@ -202,6 +202,15 @@ export function diagnostiquerJobPlan(job: JobPlanVue): DiagnosticJobPlan {
       raison: coupe(msg.slice(PREFIXE_CLOTURE_BALAYAGE.length)),
     };
   }
+  // Avant `MOTIFS_PLAFOND` : un appel trop cher le reste au passage suivant (jour et mois, eux,
+  // se libèrent avec le temps et restent repris).
+  if (/plafond_appel/.test(msg)) {
+    return {
+      reprenable: false,
+      categorie: "echec_definitif",
+      raison: `échec qui se reproduirait à l'identique : ${coupe(msg)}`,
+    };
+  }
   if (/kill switch/i.test(msg)) {
     return reprendre("kill_switch", "interrompu par le kill switch");
   }
