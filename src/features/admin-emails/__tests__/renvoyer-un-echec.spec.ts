@@ -184,7 +184,13 @@ describe("renvoyerEmailAction", () => {
 
 describe("reprise d'une ligne restée « en attente »", () => {
   const vieille = new Date(Date.now() - 20 * 60_000);
-  const coincee = { ...LIGNE, status: "pending", dueAt: vieille, createdAt: vieille };
+  const coincee = {
+    ...LIGNE,
+    status: "pending",
+    attempts: 1,
+    dueAt: vieille,
+    createdAt: vieille,
+  };
   const job = (etat: string, finishedOn = vieille.getTime() - 1000) => ({
     getState: async () => etat,
     retry: vi.fn().mockResolvedValue(undefined),

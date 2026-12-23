@@ -21,7 +21,7 @@
 
 import { gabaritsEnSommeil } from "@/server/qualiopi/financements/sommeil";
 import { MOTIF_LIEN_REFUSE_AU_RENDU } from "@/server/email/lien-signature-refuse-au-rendu";
-import { estMotifIssueDouteuse } from "@/server/email/motif-issue-inconnue";
+import { estMotifIssueDouteuse, horsIssueDouteuse } from "@/server/email/motif-issue-inconnue";
 import { clauseEmailsApporteur, lireMembreDeLApporteur } from "./emails-de-l-apporteur";
 import { prisma } from "@/lib/prisma";
 import {
@@ -125,6 +125,8 @@ export type LigneEmail = {
   reprenable?: boolean;
   /** Lien de signature refusé au rendu : aucun renvoi d'ici (le devis repart depuis sa fiche). */
   lienRefuse?: boolean;
+  /** Issue inconnue : le message est peut-être arrivé, aucun renvoi d'ici. */
+  issueDouteuse?: boolean;
   id: string;
   template: string;
   recipient: string;
@@ -284,12 +286,14 @@ export type EchecsRenvoyables = {
   /** Motif le plus récent imputable à la chaîne, pour dire ce qui s'est passé. */
   motif: string | null;
   /**
-   * Échecs sans identifiant de job (le journal ne garde pas le contenu) ou au lien de
-   * signature refusé : irrécupérables depuis cet écran. On les annonce plutôt que de les faire disparaître
+   * Échecs sans identifiant de job (le journal ne garde pas le contenu) : irrécupérables depuis
+   * cet écran. On les annonce plutôt que de les faire disparaître
    * du décompte — un écran qui promet « tout renvoyer » et en oublie quatre est
    * pire qu'un écran qui dit lesquels il ne sait pas reprendre.
    */
   sansJob: number;
+  /** Devis au lien de signature refusé : à renvoyer depuis leur fiche, comptés à part. */
+  lienRefuse: number;
   /** Vrai si le plafond a tronqué la lecture : les chiffres sont des minorants. */
   tronque: boolean;
   /**
@@ -322,6 +326,7 @@ export const AUCUN_ECHEC_RENVOYABLE: EchecsRenvoyables = {
   depuis: null,
   motif: null,
   sansJob: 0,
+  lienRefuse: 0,
   tronque: false,
   panneEnCours: false,
   luA: new Date(0),
@@ -437,7 +442,7 @@ export async function resumerEchecsRenvoyables(
   } as const;
 
   try {
-    const [lignes, sansJob, dernierSucces] = await Promise.all([
+    const [lignes, sansJob, lienRefuse, dernierSucces] = await Promise.all([
       prisma.emailLog.findMany({
         where: {
           status: "failed",
@@ -446,6 +451,7 @@ export async function resumerEchecsRenvoyables(
           // Le nombre annoncé à la confirmation ne compte que ce qui repart vraiment.
           ...horsSommeil(),
           ...horsLienRefuse(),
+          AND: [horsIssueDouteuse()],
         },
         orderBy: { failedAt: "desc" },
         take: PLAFOND_RENVOI_LOT,
@@ -455,7 +461,16 @@ export async function resumerEchecsRenvoyables(
         where: {
           status: "failed",
           failedAt: { gte: depuis },
-          OR: [{ jobId: null }, { error: { startsWith: MOTIF_LIEN_REFUSE_AU_RENDU } }],
+          jobId: null,
+          ...horsLienRefuse(),
+          AND: [horsIssueDouteuse()],
+        },
+      }),
+      prisma.emailLog.count({
+        where: {
+          status: "failed",
+          failedAt: { gte: depuis },
+          error: { startsWith: MOTIF_LIEN_REFUSE_AU_RENDU },
         },
       }),
       prisma.emailLog.findFirst({
@@ -479,14 +494,22 @@ export async function resumerEchecsRenvoyables(
       select: champs,
     });
 
+    const serie = resumerEchecs(enSerie as LigneEchec[]);
+    const panneEnCours = doitAlerterSerie(serie);
+    // Les liens refusés sont hors du stock : pendant une panne, leur motif doit quand même se lire.
+    // La série borne ses motifs à 160 caractères, d'où la comparaison sur ce début.
+    const dernierEstLienRefuse =
+      panneEnCours && serie.motif?.startsWith(MOTIF_LIEN_REFUSE_AU_RENDU.slice(0, 160));
+
     return {
       total: stock.total,
       destinatairesDistincts: stock.destinatairesDistincts,
       depuis: stock.depuis,
-      motif: stock.motif,
+      motif: dernierEstLienRefuse ? serie.motif : stock.motif,
       sansJob,
+      lienRefuse,
       tronque: lignes.length === PLAFOND_RENVOI_LOT,
-      panneEnCours: doitAlerterSerie(resumerEchecs(enSerie as LigneEchec[])),
+      panneEnCours,
       luA: maintenant,
     };
   } catch {
@@ -655,6 +678,7 @@ export async function chargerEmails(filtres: FiltresEmails): Promise<ChargementE
         ...l,
         reprenable: peutEtreReprise({ ...l, dueAt }),
         lienRefuse: estLienRefuse(l.error),
+        issueDouteuse: estMotifIssueDouteuse(l.error),
         objet: contenu?.subject ?? null,
         client: clients.get(l.id) ?? null,
       })),
