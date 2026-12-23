@@ -317,10 +317,12 @@ describe("le haut des pages ne change pas : toutes ses questions y restent, avec
     const journee = renderToStaticMarkup(await CorpsJourneeIA2027());
     expect(journee).toContain('<details class="autres" id="autres-q">');
     expect(dansLeRepli(journee, "Autres questions")).toBe(8 - 3);
-    expect(dansLeRepli(renderToStaticMarkup(<CorpsFormations2027 />), "Plus de questions")).toBe(
-      7 - 3,
+    expect(
+      dansLeRepli(renderToStaticMarkup(await CorpsFormations2027()), "Plus de questions"),
+    ).toBe(7 - 3);
+    expect(renderToStaticMarkup(await CorpsHub2027())).toContain(
+      "<summary>Autres questions</summary>",
     );
-    expect(renderToStaticMarkup(<CorpsHub2027 />)).toContain("<summary>Autres questions</summary>");
   });
 
   it("le repli n'agit qu'au téléphone : dès 768 px, son titre est caché et ses questions sont visibles", () => {
@@ -330,8 +332,8 @@ describe("le haut des pages ne change pas : toutes ses questions y restent, avec
     );
   });
 
-  it("mise en place : le bloc du bas vient avant la ligne « mise à jour »", () => {
-    const html = renderToStaticMarkup(<CorpsHub2027 />);
+  it("mise en place : le bloc du bas vient avant la ligne « mise à jour »", async () => {
+    const html = renderToStaticMarkup(await CorpsHub2027());
     expect(html.lastIndexOf("mp-maj")).toBeGreaterThan(html.indexOf("data-faq-retrouvee"));
   });
 
