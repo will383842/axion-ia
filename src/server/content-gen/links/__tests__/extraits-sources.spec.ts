@@ -7,7 +7,11 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import {
+  attendreExtraits,
   extraitDe,
+  nettoyerTexte,
+  redirectionHorsPage,
+  ressembleAPageDeBlocage,
   hydraterExtraits,
   lireExtrait,
   rafraichirExtraits,
@@ -102,5 +106,95 @@ describe("rafraichirExtraits / hydraterExtraits / extraitDe", () => {
     expect(extraitDe("neuf")).toBe(CHIFFREE);
     expect(extraitDe("vieux")).toBeNull();
     expect(extraitDe("absent")).toBeNull();
+  });
+});
+
+describe("robustesse de rafraichirExtraits (a)", () => {
+  const liens = Array.from({ length: 12 }, (_, i) => ({
+    id: `s${i}`,
+    url: `https://www.insee.fr/${i}`,
+  }));
+  const deps = { resoudre, requeter: async () => page(`<p>${CHIFFREE}</p>`) };
+
+  it("une écriture en échec ne perd ni le bilan ni la file", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    upsert.mockRejectedValueOnce(new Error("base"));
+    const bilan = await rafraichirExtraits(deps, liens);
+    expect(bilan).toEqual({ lus: 11, total: 12, erreurs: 1 });
+    expect(upsert).toHaveBeenCalledTimes(12);
+    warn.mockRestore();
+  });
+  it("retire les caractères nuls et les demi-codes isolés", async () => {
+    expect(nettoyerTexte("a\u0000b\ud800c\udc00d😀")).toBe("abcd😀");
+    const sale = CHIFFREE.replace("outil", "outil&#0;&#xd800;");
+    await rafraichirExtraits({ resoudre, requeter: async () => page(`<p>${sale}</p>`) }, [
+      { id: "s1", url: "https://www.insee.fr/a" },
+    ]);
+    expect(upsert.mock.calls[0]![0].create.value.extrait).toBe(CHIFFREE);
+  });
+});
+
+describe("pages qui ne comptent pas comme lues (c)", () => {
+  const depart = "https://www.insee.fr/fr/statistiques/1";
+  const redirige = (vers: string) =>
+    lireExtrait(depart, {
+      resoudre,
+      requeter: async (u) =>
+        u === depart
+          ? new Response(null, { status: 301, headers: { location: vers } })
+          : page(`<p>${CHIFFREE}</p>`),
+    });
+
+  it("autre domaine ou retour à la racine : refusé ; même domaine : lu", async () => {
+    expect(await redirige("https://exemple.org/fr/statistiques/1")).toBeNull();
+    expect(await redirige("https://www.insee.fr/")).toBeNull();
+    expect(await redirige("https://insee.fr/fr/statistiques/2")).toBe(CHIFFREE);
+  });
+  it("gouv.fr est un suffixe, pas un domaine", () => {
+    expect(redirectionHorsPage("https://a.gouv.fr/x", "https://b.gouv.fr/x")).toBe(true);
+    expect(redirectionHorsPage("https://www.a.gouv.fr/x", "https://d.a.gouv.fr/y")).toBe(false);
+    expect(redirectionHorsPage("https://insee.fr/", "https://www.insee.fr/")).toBe(false);
+  });
+  it.each([
+    "Nous utilisons des cookies pour mesurer l'audience de ce site.",
+    "Vous pouvez accepter ou refuser les cookies à tout moment.",
+    "Veuillez résoudre le captcha pour continuer votre navigation.",
+    "Activez JavaScript pour afficher le contenu de cette page.",
+    "Verifying you are human. This may take a few seconds.",
+    "Access denied: you do not have permission to view this page.",
+  ])("page de blocage : %s", async (phrase) => {
+    expect(ressembleAPageDeBlocage(phrase)).toBe(true);
+    expect(await lire(page(`<p>${phrase}</p>`))).toBeNull();
+  });
+  it("un texte ordinaire qui parle de cookies n'est pas un blocage", () => {
+    expect(ressembleAPageDeBlocage("La CNIL publie des règles sur les cookies.")).toBe(false);
+    expect(ressembleAPageDeBlocage(CHIFFREE)).toBe(false);
+  });
+});
+
+describe("attendreExtraits (d)", () => {
+  const ligne = () => ({
+    key: "extrait_source_s1",
+    value: { url: "https://x.fr", extrait: CHIFFREE, luLe: new Date().toISOString() },
+  });
+  it("éteint : 0, sans lecture ni avertissement", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    lignes.push(ligne());
+    expect(await attendreExtraits({})).toBe(0);
+    expect(extraitDe("s1")).toBeNull();
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+  it("allumé : attend le cache ; avertit s'il n'y a aucune source lue", async () => {
+    const allume = { CONTENU_SOURCES_AVEC_EXTRAIT: "true" };
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    expect(await attendreExtraits(allume)).toBe(0);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("0 source lue"));
+    viderCacheExtraits();
+    warn.mockClear();
+    lignes.push(ligne());
+    expect(await attendreExtraits(allume)).toBe(1);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
   });
 });
