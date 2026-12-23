@@ -3,9 +3,7 @@
 // V1 minimal : form HTML qui POST vers signInAction. Wizard 2 étapes côté
 // client (email/password, puis TOTP si requires2FA dans l'erreur).
 
-import type { Metadata } from "next";
 import { auth } from "@/auth";
-import { prefixeAdminAttendu } from "@/lib/prefixe-admin";
 import { redirect } from "next/navigation";
 import { LoginForm } from "./LoginForm";
 
@@ -13,12 +11,6 @@ export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ adminPrefix: string }>;
-}
-
-/** Onglet « Connexion » ; sur un autre préfixe, rien n'est posé (la 404 garde le titre du layout). */
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { adminPrefix } = await params;
-  return adminPrefix === prefixeAdminAttendu() ? { title: "Connexion" } : {};
 }
 
 export default async function AdminLoginPage({ params }: PageProps) {
