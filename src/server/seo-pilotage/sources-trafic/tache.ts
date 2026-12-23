@@ -7,6 +7,7 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import type { Alerte } from "../alertes/detecteurs";
 import { alertesSourcesTrafic } from "./alertes";
+import { ajouterSemaine } from "./historique";
 import { lireSourcesTrafic } from "./releve";
 import type { SemaineSources } from "./types";
 
@@ -32,8 +33,20 @@ export async function tacheSourcesTrafic(deps: {
   const maintenant = deps.maintenant ?? new Date();
   const resultat = await lireSourcesTrafic(process.env, undefined, () => maintenant);
   if (resultat.statut !== "ok") return { issue: "saute", motif: resultat.raison };
+  // L'historique est relu AVANT d'écrire : une lecture en échec lève, et rien n'est écrasé.
+  const ligne = await deps.prisma.contentGenConfig.findUnique({
+    where: { key: CLE_INSTANTANE_SOURCES_TRAFIC },
+  });
+  const avant = (ligne?.value as { historique?: unknown } | null)?.historique;
+  let historique = Array.isArray(avant) ? (avant as SemaineSources[]) : [];
+  // La semaine précédente comble un trou, sans remplacer un relevé déjà gardé.
+  const p = resultat.precedente;
+  if (p && historique.length > 0 && !historique.some((s) => s.debut === p.debut)) {
+    historique = ajouterSemaine(historique, p);
+  }
+  historique = ajouterSemaine(historique, resultat.courante);
   const json = JSON.parse(
-    JSON.stringify({ calculeLe: maintenant.toISOString(), ...resultat }),
+    JSON.stringify({ calculeLe: maintenant.toISOString(), ...resultat, historique }),
   ) as object;
   await deps.prisma.contentGenConfig.upsert({
     where: { key: CLE_INSTANTANE_SOURCES_TRAFIC },

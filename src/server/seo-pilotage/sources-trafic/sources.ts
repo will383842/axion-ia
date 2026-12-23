@@ -6,8 +6,15 @@
  */
 import { classerReferentIA } from "@/lib/analytics/referents-ia-pur";
 
-export type MoteurSuivi = "bing" | "ddg" | "qwant" | "ecosia" | "yahoo";
-export const MOTEURS_SUIVIS: readonly MoteurSuivi[] = ["bing", "ddg", "qwant", "ecosia", "yahoo"];
+export type MoteurSuivi = "bing" | "ddg" | "qwant" | "ecosia" | "yahoo" | "apple";
+export const MOTEURS_SUIVIS: readonly MoteurSuivi[] = [
+  "bing",
+  "ddg",
+  "qwant",
+  "ecosia",
+  "yahoo",
+  "apple",
+];
 
 /** Une source suivie : un moteur (`bing`…) ou une IA (`ia:chatgpt`…). */
 export type SourceTrafic = MoteurSuivi | `ia:${string}`;
@@ -18,6 +25,8 @@ const DOMAINES: ReadonlyArray<{ id: MoteurSuivi; domaines: readonly string[] }> 
   { id: "qwant", domaines: ["qwant.com"] },
   { id: "ecosia", domaines: ["ecosia.org"] },
   { id: "yahoo", domaines: ["yahoo.com", "yahoo.fr"] },
+  // Safari et Spotlight ne transmettent pas toujours de référent : ces visites restent « direct ».
+  { id: "apple", domaines: ["apple.com"] },
 ];
 const NOMS: Readonly<Record<string, MoteurSuivi>> = {
   bing: "bing",

@@ -13,6 +13,7 @@ import type {
   ReleveBingEcran,
   RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
+import type { SourcesEcran } from "@/server/seo-pilotage/sources-trafic/historique";
 
 const nf = new Intl.NumberFormat("fr-FR");
 const nombre = (n: number): string => nf.format(n);
@@ -282,5 +283,64 @@ export function ReleveBingBlocs({ donnees }: { readonly donnees: ReleveBingEcran
         </AdminCard>
       ) : null}
     </>
+  );
+}
+
+const NOMS_SOURCES: Readonly<Record<string, string>> = {
+  bing: "Bing",
+  ddg: "DuckDuckGo",
+  qwant: "Qwant",
+  ecosia: "Ecosia",
+  yahoo: "Yahoo",
+  apple: "Apple",
+};
+const nomSource = (s: string): string =>
+  s.startsWith("ia:") ? `IA : ${s.slice(3)}` : (NOMS_SOURCES[s] ?? s);
+
+export function SourcesTraficBloc({ donnees }: { readonly donnees: SourcesEcran | null }) {
+  const titre = "Autres moteurs et IA";
+  if (donnees === null) return <Indisponible titre={titre} />;
+  // Une courbe par famille : les moteurs d'un côté, les IA de l'autre.
+  const groupes = [
+    {
+      nom: "Visites par moteur",
+      series: donnees.series.filter((s) => !s.source.startsWith("ia:")),
+    },
+    { nom: "Visites par IA", series: donnees.series.filter((s) => s.source.startsWith("ia:")) },
+  ];
+  const derniere = donnees.semaines.length - 1;
+  return (
+    <AdminCard>
+      <div className="space-y-3">
+        <h3 className="text-base font-semibold">{titre}</h3>
+        {donnees.semaines.length === 0 ? (
+          <AdminFeu etat="indisponible" libelle="Pas encore de relevé" />
+        ) : (
+          groupes.map((g) =>
+            g.series.length > 0 ? (
+              <div key={g.nom}>
+                <AdminCourbe
+                  titre={g.nom}
+                  series={g.series.map((s) => ({ nom: nomSource(s.source), valeurs: s.visites }))}
+                  etiquettes={donnees.semaines.map(jourCourt)}
+                  vide="Pas encore de relevé."
+                />
+                <p className="admin-meta-block">
+                  Dernière semaine :{" "}
+                  {g.series
+                    .map((s) => `${nomSource(s.source)} ${nombre(s.visites[derniere] ?? 0)}`)
+                    .join(", ")}
+                </p>
+              </div>
+            ) : null,
+          )
+        )}
+        <p className="admin-meta-block">
+          Apple : passages du robot Applebot sur 7 jours :{" "}
+          {donnees.robotsApple === null ? "non lu" : nombre(donnees.robotsApple)}. Les visites de
+          Safari et Spotlight sans référent restent comptées « direct ».
+        </p>
+      </div>
+    </AdminCard>
   );
 }
