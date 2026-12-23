@@ -30,6 +30,7 @@ import {
   type CompteurCout,
 } from "./commun";
 import { schemaJsonDe } from "./schema-json";
+import { normaliserUrl } from "./sortie-structuree";
 import type { ChiffreVerifie } from "../../kb/chiffres-verifies";
 import { nombresDe } from "./nombres";
 import { MARQUE_DESACCORD } from "../desaccord";
@@ -124,6 +125,8 @@ export interface ResultatCollecte {
   readonly ecartes: ReadonlyArray<{ readonly enonce: string; readonly raison: RaisonEcartFait }>;
   /** Raison en français simple quand le dossier est insuffisant. */
   readonly raison: string | null;
+  /** URL déclarées contradictoires sans fait retenu en face (le fait déclarant reste marqué). */
+  readonly desaccordsSansPaire?: ReadonlyArray<string>;
   /** Réponse illisible : erreur de schéma + extrait borné de la réponse brute (colonne `preuve`). */
   readonly diagnostic?: string;
 }
@@ -298,30 +301,44 @@ export async function collecterFaits(
     }
     raisonDossier = verifierDossier(faits, entree);
   }
+  const desaccords = marquerDesaccords(faits, contradictions);
   return {
     verdict: raisonDossier ? "dossier_insuffisant" : "dossier_complet",
-    faits: marquerDesaccords(faits, contradictions),
+    faits: desaccords.faits,
+    desaccordsSansPaire: desaccords.sansPaire,
     ecartes,
     raison: raisonDossier,
   };
 }
 
 /**
- * Marque les deux faits d'un désaccord : l'autre doit être RETENU et venir d'un autre hôte, sinon
- * `contreditUrl` est ignoré.
+ * Marque les deux faits d'un désaccord. Deux pages d'un même hôte ne font pas un désaccord. Si
+ * l'adresse déclarée ne désigne aucun fait retenu, le fait déclarant est marqué quand même
+ * (relecture forcée) : un désaccord signalé ne se perd jamais sans trace.
  */
 function marquerDesaccords(
   faits: ReadonlyArray<FaitSource>,
   contradictions: ReadonlyArray<{ fait: FaitSource; url: string }>,
-): FaitSource[] {
+): { faits: FaitSource[]; sansPaire: string[] } {
   const marques = new Set<FaitSource>();
+  const sansPaire: string[] = [];
   for (const { fait, url } of contradictions) {
-    const autre = faits.find((f) => f.url === url && hoteDe(f.url) !== hoteDe(fait.url));
+    const cible = normaliserUrl(url);
+    const enFace = faits.filter((f) => normaliserUrl(f.url) === cible);
+    if (enFace.length === 0) {
+      marques.add(fait);
+      sansPaire.push(url);
+      continue;
+    }
+    const autre = enFace.find((f) => hoteDe(f.url) !== hoteDe(fait.url));
     if (autre) marques.add(fait).add(autre);
   }
-  return faits.map((f) =>
-    marques.has(f) ? { ...f, enonce: `${MARQUE_DESACCORD}${f.enonce}`.slice(0, ENONCE_MAX) } : f,
-  );
+  return {
+    faits: faits.map((f) =>
+      marques.has(f) ? { ...f, enonce: `${MARQUE_DESACCORD}${f.enonce}`.slice(0, ENONCE_MAX) } : f,
+    ),
+    sansPaire,
+  };
 }
 
 function motifDEcart(

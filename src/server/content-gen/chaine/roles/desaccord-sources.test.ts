@@ -86,13 +86,28 @@ describe("sources officielles en désaccord", () => {
     expect(marques(r)).toEqual([false, false]);
   });
 
-  it("URL inconnue ou fait écarté : ignorée", async () => {
+  it("barre finale ou ancre : la paire est reconnue", async () => {
     const r = await collecter([
-      fait(0, A, { contreditUrl: "https://exemple.invalid/x" }),
-      fait(1, B, { confiance: "basse" }),
-      fait(2, C, { contreditUrl: pages[1]!.url }),
+      fait(0, A, { contreditUrl: `${pages[1]!.url}/#delai` }),
+      fait(1, B),
     ]);
-    expect(marques(r)).toEqual([false, false]);
+    expect(marques(r)).toEqual([true, true]);
+    expect(r.desaccordsSansPaire).toEqual([]);
+  });
+
+  it("autre fait écarté : le fait déclarant est marqué quand même, et signalé", async () => {
+    const r = await collecter([
+      fait(0, A, { contreditUrl: pages[1]!.url }),
+      fait(1, B, { confiance: "basse" }),
+      fait(2, C),
+    ]);
+    expect(marques(r)).toEqual([true, false]);
+    expect(r.desaccordsSansPaire).toEqual([pages[1]!.url]);
+  });
+
+  it("URL inconnue : le fait déclarant est marqué quand même", async () => {
+    const r = await collecter([fait(0, A, { contreditUrl: "https://exemple.invalid/x" })]);
+    expect(marques(r)).toEqual([true]);
   });
 
   it("l'énoncé marqué reste sous 1000 caractères", async () => {
@@ -123,6 +138,8 @@ describe("sources officielles en désaccord", () => {
   it("le rédacteur reçoit la règle : deux valeurs, pas de choix, marque jamais recopiée", () => {
     expect(PROMPT_REDACTEUR_SYSTEME).toContain(MARQUE_DESACCORD.trim());
     expect(PROMPT_REDACTEUR_SYSTEME).toMatch(/ne tranche pas/);
+    expect(PROMPT_REDACTEUR_SYSTEME).toContain("une phrase par valeur");
+    expect(PROMPT_REDACTEUR_SYSTEME).toContain("jamais les deux valeurs dans la même phrase");
     expect(PROMPT_REDACTEUR_SYSTEME).toMatch(/ne recopie jamais la marque/);
   });
 });
