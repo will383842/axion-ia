@@ -49,14 +49,44 @@ describe("recherche d'articles : gardes", () => {
 
   it("découpe en mots, sans accents, sans mots vides ni doublons", async () => {
     expect(await motifs("La Relance de la relance d’un Client à Évry")).toEqual([
-      "relance",
-      "client",
-      "evry",
+      "\\mrelance",
+      "\\mclient",
+      "\\mevry",
     ]);
   });
 
-  it("ramène le pluriel simple au singulier sans abîmer « prix »", async () => {
-    expect(await motifs("factures bureaux prix")).toEqual(["facture", "bureau", "prix"]);
+  it("pluriel simple : mot entier quand le s ou le x est retiré, « prix » intact", async () => {
+    expect(await motifs("factures bureaux devis prix")).toEqual([
+      "\\mfacture[sx]?\\M",
+      "\\mbureau[sx]?\\M",
+      "\\mdevi[sx]?\\M",
+      "\\mprix",
+    ]);
+  });
+
+  it("motifs du texte : tolérants aux accents et aux ligatures", async () => {
+    await searchSite({ query: "trésorerie œuvre", locale: "fr" });
+    const [, textes] = dernierAppel().valeurs.filter(Array.isArray) as string[][];
+    expect(new RegExp(textes![0]!.replace("\\m", "")).test("trésorerie")).toBe(true);
+    expect(new RegExp(textes![1]!.replace("\\m", "")).test("œuvre")).toBe(true);
+  });
+
+  it("coupe la requête à 100 caractères", async () => {
+    expect(await motifs(`${"a".repeat(98)} bcdef`)).toEqual([`\\m${"a".repeat(98)}`]);
+  });
+
+  it("lit le texte seulement si titre et résumé donnent moins de 10 articles", async () => {
+    await searchSite({ query: "facture", locale: "fr" });
+    expect(queryRaw).toHaveBeenCalledTimes(2);
+    expect(queryRaw.mock.calls.map((c) => c[1])).toEqual([false, true]);
+
+    queryRaw
+      .mockReset()
+      .mockResolvedValue(Array.from({ length: 10 }, (_, i) => ({ title: `t${i}`, slug: `s${i}` })));
+    const r = await searchSite({ query: "facture", locale: "fr" });
+    expect(r.articles).toHaveLength(10);
+    expect(queryRaw).toHaveBeenCalledTimes(1);
+    expect(queryRaw.mock.calls[0]![1]).toBe(false);
   });
 
   it("cherche un mot court en entier", async () => {

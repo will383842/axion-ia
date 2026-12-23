@@ -79,28 +79,67 @@ const MOTS_VIDES = new Set(
   ).split(" "),
 );
 const NB_MOTS_MAX = 8;
+const NB_CARACTERES_MAX = 100;
+
+/** Variantes accentuées d'une lettre, pour chercher dans un texte sans `unaccent` (trop lent). */
+const VARIANTES: Readonly<Record<string, string>> = {
+  a: "[aàâäáãå]",
+  c: "[cç]",
+  e: "[eéèêë]",
+  i: "[iîïíì]",
+  n: "[nñ]",
+  o: "[oôöóòõ]",
+  u: "[uùûüú]",
+  y: "[yÿý]",
+  oe: "(o[eéèêë]|œ)",
+  ae: "(a[eéèêë]|æ)",
+};
+
+/** Le même mot, qui trouve aussi ses formes accentuées et ses ligatures. */
+function tolerantAuxAccents(mot: string): string {
+  return mot.replace(/oe|ae|[aceinouy]/g, (l) => VARIANTES[l] ?? l);
+}
+
+interface Motif {
+  /** Pour le titre et le résumé, déjà passés par `unaccent`. */
+  readonly simple: string;
+  /** Pour le texte de l'article, seulement passé en minuscules. */
+  readonly texte: string;
+}
 
 /**
- * Découpe la requête en motifs d'expression régulière Postgres, un par mot utile. Les mots ne
- * contiennent que des lettres et des chiffres : aucun caractère n'y a de sens spécial.
- * Pluriel simple ramené au singulier (« factures », « bureaux »), sans toucher à « prix ».
- * Un mot de 3 caractères ou moins (« ia », « pme ») se cherche entier, pas à l'intérieur d'un autre.
+ * Découpe la requête (100 caractères au plus) en motifs d'expression régulière Postgres, un par mot
+ * utile. Les mots ne contiennent que des lettres et des chiffres : aucun caractère n'y a de sens
+ * spécial. Chaque mot se cherche à partir d'un début de mot.
+ * Pluriel simple (« factures », « bureaux ») : quand le `s` ou le `x` final est retiré, le mot se
+ * cherche entier, avec ou sans lui (« devis » ne trouve pas « devient »). « prix » n'est pas touché.
+ * Un mot de 3 caractères ou moins (« ia », « pme ») se cherche entier lui aussi.
  */
-function motifsDeRecherche(query: string): string[] {
-  const mots = normalize(query)
+function motifsDeRecherche(query: string): Motif[] {
+  const mots = normalize(query.slice(0, NB_CARACTERES_MAX))
     .replace(/œ/g, "oe")
     .replace(/æ/g, "ae")
     .split(/[^\p{L}\p{N}]+/u)
-    .filter((m) => m.length >= 2 && !MOTS_VIDES.has(m))
-    .map((m) => (m.length >= 4 && /(s|aux|eux)$/.test(m) ? m.slice(0, -1) : m))
-    .map((m) => (m.length <= 3 ? `\\m${m}s?\\M` : m));
-  return [...new Set(mots)].slice(0, NB_MOTS_MAX);
+    .filter((m) => m.length >= 2 && !MOTS_VIDES.has(m));
+  const motifs = new Map<string, Motif>();
+  for (const mot of mots) {
+    const pluriel = mot.length >= 4 && /(s|aux|eux)$/.test(mot);
+    const racine = pluriel ? mot.slice(0, -1) : mot;
+    const fin = pluriel ? "[sx]?\\M" : racine.length <= 3 ? "s?\\M" : "";
+    const simple = `\\m${racine}${fin}`;
+    motifs.set(simple, { simple, texte: `\\m${tolerantAuxAccents(racine)}${fin}` });
+  }
+  return [...motifs.values()].slice(0, NB_MOTS_MAX);
 }
 
 /**
  * Articles publiés contenant au moins un des mots. Classement : meilleur champ touché (titre, puis
  * résumé, puis texte), puis nombre de mots trouvés, puis date. Le texte complet reste en base : seuls
  * le slug et le titre en sortent. `unaccent` est installée par la migration initiale.
+ *
+ * Deux passages : titre et résumé d'abord ; le texte, bien plus lourd à lire, n'est ouvert que si ce
+ * premier passage rend moins de `limit` articles. Quand il suffit, le départage par nombre de mots
+ * ignore le texte.
  */
 async function searchArticles(
   query: string,
@@ -109,38 +148,42 @@ async function searchArticles(
 ): Promise<SiteSearchArticle[]> {
   const motifs = motifsDeRecherche(query);
   if (motifs.length === 0) return [];
-  try {
-    // Requête paramétrée (gabarit étiqueté). `OFFSET 0` : chaque texte n'est préparé qu'une fois.
-    const rows = await prisma.$queryRaw<SiteSearchArticle[]>`
-      SELECT c.title, c.slug
+  const simples = motifs.map((m) => m.simple);
+  const textes = motifs.map((m) => m.texte);
+  // Requête paramétrée (gabarit étiqueté). `OFFSET 0` : chaque champ n'est préparé qu'une fois.
+  const passage = (avecTexte: boolean) => prisma.$queryRaw<SiteSearchArticle[]>`
+    SELECT c.title, c.slug
+    FROM (
+      SELECT a.id, a.published_at, t.title, t.slug,
+        lower(unaccent(concat_ws(' ', t.title, t.meta_title))) AS titre,
+        lower(unaccent(concat_ws(' ', t.excerpt, t.meta_description))) AS resume,
+        CASE WHEN ${avecTexte}::boolean THEN lower(coalesce(t.body_text, '')) ELSE '' END AS texte
+      FROM articles a
+      JOIN article_translations t ON t.article_id = a.id AND t.locale = ${locale}::"Locale"
+      WHERE a.status = 'published'
+        AND a.indexation_tier = 'tier_1_indexable'
+        AND a.is_news = false
+      OFFSET 0
+    ) c
+    CROSS JOIN LATERAL (
+      SELECT max(n.niveau) AS rang, count(*) FILTER (WHERE n.niveau > 0) AS mots
       FROM (
-        SELECT a.id, a.published_at, t.title, t.slug,
-          lower(unaccent(concat_ws(' ', t.title, t.meta_title))) AS titre,
-          lower(unaccent(concat_ws(' ', t.excerpt, t.meta_description))) AS resume,
-          lower(unaccent(coalesce(t.body_text, ''))) AS texte
-        FROM articles a
-        JOIN article_translations t ON t.article_id = a.id AND t.locale = ${locale}::"Locale"
-        WHERE a.status = 'published'
-          AND a.indexation_tier = 'tier_1_indexable'
-          AND a.is_news = false
-        OFFSET 0
-      ) c
-      CROSS JOIN LATERAL (
-        SELECT max(n.niveau) AS rang, count(*) FILTER (WHERE n.niveau > 0) AS mots
-        FROM (
-          SELECT CASE
-              WHEN c.titre ~ m.motif THEN 3
-              WHEN c.resume ~ m.motif THEN 2
-              WHEN c.texte ~ m.motif THEN 1
-              ELSE 0
-            END AS niveau
-          FROM unnest(${motifs}::text[]) AS m(motif)
-        ) n
-      ) s
-      WHERE s.rang > 0
-      ORDER BY s.rang DESC, s.mots DESC, c.published_at DESC NULLS LAST, c.id
-      LIMIT ${limit}
-    `;
+        SELECT CASE
+            WHEN c.titre ~ m.motif THEN 3
+            WHEN c.resume ~ m.motif THEN 2
+            WHEN c.texte ~ m.motif_texte THEN 1
+            ELSE 0
+          END AS niveau
+        FROM unnest(${simples}::text[], ${textes}::text[]) AS m(motif, motif_texte)
+      ) n
+    ) s
+    WHERE s.rang > 0
+    ORDER BY s.rang DESC, s.mots DESC, c.published_at DESC NULLS LAST, c.id
+    LIMIT ${limit}
+  `;
+  try {
+    let rows = await passage(false);
+    if (rows.length < limit) rows = await passage(true);
     return rows.map((r) => ({ title: r.title, slug: r.slug }));
   } catch {
     return [];

@@ -120,6 +120,24 @@ describe.skipIf(!URL_BASE)("recherche d'articles (Postgres)", () => {
     expect(await chercher("quincailleries")).toEqual(["texte"]);
   });
 
+  it("« devis » ne trouve pas « devient », un mot se cherche à partir de son début", async () => {
+    await creer("devient", { title: "Ce que devient la profession", jour: 20 });
+    await creer("devis", { title: "Sujet G", excerpt: "Préparer un devis." });
+    await creer("million", { title: "Un million", jour: 20 });
+    expect(await chercher("devis")).toEqual(["devis"]);
+    expect(await chercher("lion")).toEqual([]);
+  });
+
+  it("dans le texte, trouve les accents et les ligatures", async () => {
+    await creer("accents", {
+      title: "Sujet H",
+      bodyText: "Des Écritures de fin d’été, à Noël, en œuvre.",
+    });
+    expect(await chercher("ecriture")).toEqual(["accents"]);
+    expect(await chercher("noel")).toEqual(["accents"]);
+    expect(await chercher("oeuvre")).toEqual(["accents"]);
+  });
+
   it("classe par champ, puis nombre de mots, puis date", async () => {
     expect(await chercher("xylophone marimba")).toEqual([
       "rang-titre-2mots",
