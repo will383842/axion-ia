@@ -6,6 +6,10 @@
  */
 
 import { lireQuotaGoogle, QUOTA_GOOGLE_PAR_JOUR } from "@/server/content-gen/indexing/quota-google";
+import {
+  articlesVilleActif,
+  chargerArticlesVille,
+} from "@/server/seo-pilotage/articles-ville/releve";
 import type { Metadata } from "next";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import {
@@ -63,7 +67,7 @@ export const metadata: Metadata = {
 
 interface PageProps {
   params: Promise<{ locale: string; adminPrefix: string }>;
-  searchParams: Promise<{ onglet?: string; type?: string; resultat?: string }>;
+  searchParams: Promise<{ onglet?: string; type?: string; resultat?: string; releve?: string }>;
 }
 
 /** Google : balise posée (réglage). Bing : vérification lue par l'API (`GetUserSites`). */
@@ -186,6 +190,18 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
   // P-images-1 : `undefined` tant que `SEO_IMAGES_VIDEOS_ENABLED` est éteint (bloc absent).
   const imagesVideos =
     ouvert === "google" && modele.etat === "actif" ? await lireImagesVideos(prisma) : undefined;
+  // P-dc-5 : `undefined` tant que `SEO_ARTICLES_VILLE_ENABLED` est éteint ; calculé au clic seulement.
+  let articlesVille: React.ComponentProps<typeof PilotageV2>["articlesVille"];
+  if (ouvert === "google" && modele.etat === "actif" && articlesVilleActif()) {
+    articlesVille = "a-calculer";
+    if (sp.releve === "villes") {
+      const { VILLES_CORE } = await import("@/content/villes/core");
+      const communes = new Map(
+        VILLES_CORE.map((v) => [v.slug, { nom: v.nameFr, region: v.region }]),
+      );
+      articlesVille = (await chargerArticlesVille(prisma, process.env, communes)) ?? null;
+    }
+  }
   // Données de personnes (demandes de contact) : administrateurs seulement, comme l'onglet Prospects.
   const requeteProspect =
     ouvert === "google" &&
@@ -304,6 +320,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       sousDomaines={sousDomaines}
       voitLArgent={voitLArgent}
       alertesSeo={alertesSeo}
+      articlesVille={articlesVille}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}
       onglet={sp.onglet}
