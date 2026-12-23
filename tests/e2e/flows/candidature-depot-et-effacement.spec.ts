@@ -13,7 +13,12 @@ import { PrismaClient } from "../../../prisma/generated/client/index.js";
 import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
 import { signEffacementCandidatureToken } from "../../../src/server/vivier/token";
 import { ADMIN_PREFIX, baseSemeeAttendue, loginAsAdmin } from "../fixtures/admin-auth";
-import { exigerBaseLocale, ipDeDocumentation, lettres } from "../fixtures/equipe-jeton";
+import {
+  attendreInteractif,
+  exigerBaseLocale,
+  ipDeDocumentation,
+  lettres,
+} from "../fixtures/equipe-jeton";
 
 const prisma = new PrismaClient();
 const POSTE = "Assistance de recette (fictif)";
@@ -30,6 +35,7 @@ const candidatureDe = (email: string) =>
 
 async function deposer(page: Page, email: string, nom: string): Promise<string> {
   await page.goto("/fr/carrieres/candidature-spontanee", { waitUntil: "domcontentloaded" });
+  await attendreInteractif(page.locator("#posteVise"));
   await page.locator("#posteVise").fill(POSTE);
   await page.locator("#firstName").fill("Recette");
   await page.locator("#lastName").fill(nom);
@@ -102,7 +108,8 @@ test.describe("une candidature, du dépôt à l'effacement", () => {
 
     // Vrai lien : une messagerie qui l'ouvre toute seule ne doit rien effacer.
     await page.goto(lien(jeton), { waitUntil: "domcontentloaded" });
-    await expect(page.getByText(POSTE)).toBeVisible();
+    // Le poste est écrit deux fois (ordinateur, téléphone) : une seule copie se voit à la fois.
+    await expect(page.getByText(POSTE).filter({ visible: true })).toHaveCount(1);
     expect(await existe(), "ouvrir le lien ne doit rien effacer").toBe(true);
 
     await bouton.click();
@@ -120,7 +127,9 @@ test.describe("une candidature, du dépôt à l'effacement", () => {
   }) => {
     const email = emailNeuf("dossier");
     await page.goto("/fr/devenir-commercial-ia/candidature", { waitUntil: "domcontentloaded" });
-    await page.getByRole("button", { name: /je commence/i }).click();
+    const commencer = page.getByRole("button", { name: /je commence/i });
+    await attendreInteractif(commencer);
+    await commencer.click();
 
     const etape = async (n: number) =>
       expect(

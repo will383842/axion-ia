@@ -8,6 +8,7 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 
 import { PrismaClient } from "../../prisma/generated/client/index.js";
 import {
+  attendreInteractif,
   effacerFiche,
   exigerBaseLocale,
   exigerConfirmation,
@@ -36,6 +37,7 @@ async function pageEnLigne(request: APIRequestContext, slug: string): Promise<st
 }
 
 async function retirer(page: Page, choix: RegExp): Promise<void> {
+  await attendreInteractif(page.getByRole("button", { name: "Retirer", exact: true }));
   await page.getByRole("radio", { name: choix }).check();
   await page.getByRole("button", { name: "Retirer", exact: true }).click();
 }

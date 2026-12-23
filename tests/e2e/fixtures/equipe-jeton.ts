@@ -6,7 +6,7 @@
  */
 import { randomBytes, randomUUID } from "node:crypto";
 
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 import type { PrismaClient } from "../../../prisma/generated/client/index.js";
 import { hacherJetonEquipe } from "../../../src/lib/equipe/jeton-pur";
@@ -132,6 +132,19 @@ export async function exigerConfirmation(page: Page, confirmation: string): Prom
   await page.waitForTimeout(2_000);
   await expect(message).toBeVisible();
   await expect(page.getByText("Ce lien n'est plus valable")).toHaveCount(0);
+}
+
+/**
+ * Attend que React ait pris la main sur l'élément. Un clic parti avant est PERDU sans un mot : le navigateur
+ * envoie le formulaire à l'ancienne, la page se recharge et rien n'est fait (reproduit en retardant le JavaScript).
+ */
+export async function attendreInteractif(element: Locator): Promise<void> {
+  await expect
+    .poll(
+      () => element.evaluate((n) => Object.keys(n).some((cle) => cle.startsWith("__reactProps"))),
+      { timeout: 15_000, message: "le formulaire n'est pas devenu interactif" },
+    )
+    .toBe(true);
 }
 
 /** Retire une fiche fictive et son journal (réponses et invitations liées partent en cascade). */

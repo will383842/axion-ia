@@ -9,6 +9,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { PrismaClient } from "../../prisma/generated/client/index.js";
 import {
   PRESENTATION_FICTIVE,
+  attendreInteractif,
   effacerFiche,
   exigerBaseLocale,
   exigerConfirmation,
@@ -30,6 +31,7 @@ async function inviter(options: Parameters<typeof semerInvitation>[1] = {}) {
 const adresse = (jeton: string): string => `/fr/equipe/questionnaire/${jeton}`;
 
 async function remplir(page: Page, prenom: string): Promise<void> {
+  await attendreInteractif(page.getByRole("button", { name: "Envoyer mes réponses" }));
   await page.locator("#q-prenom").fill(prenom);
   await page.locator("#q-lieu").fill("Rhône");
   await page.locator("#q-intitule").fill("Je fais connaître Axion-IA.com aux dirigeants");
