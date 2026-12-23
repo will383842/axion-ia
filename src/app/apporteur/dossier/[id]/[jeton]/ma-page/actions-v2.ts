@@ -533,7 +533,21 @@ async function rafraichirPageGenerique(apporteurId: string): Promise<void> {
   }
 }
 
-/** « Je ne souhaite pas de page » : le refus est écrit, rien d'autre (le brouillon est gardé, aucun e-mail). */
+/** La version publiée part du site (accords retirés, cache rafraîchi, moteurs prévenus). Lève si le retrait échoue. */
+async function retirerSiEnLigne(apporteurId: string): Promise<void> {
+  const f = await prisma.teamMember.findUnique({
+    where: { apporteurReseauId: apporteurId },
+    select: { status: true },
+  });
+  if (f?.status !== "publie") return;
+  const r = await retirerPageEquipeDeLApporteur(apporteurId, "personne");
+  if (r.etat === "erreur") throw new Error("retrait");
+}
+
+/**
+ * « Je ne souhaite pas de page » : le refus est écrit ; une page déjà en ligne est retirée (le brouillon est gardé
+ * tant qu'aucune page n'est en ligne, aucun e-mail).
+ */
 export async function refuserMaPageAction(fd: FormData): Promise<void> {
   const { ctx, retour } = await contexte(fd);
   if (!ctx) redirect(retour);
@@ -541,6 +555,9 @@ export async function refuserMaPageAction(fd: FormData): Promise<void> {
   if (interdit) redirect(interdit);
   try {
     await enregistrerRefus(ctx.dossier.id, "espace");
+    // Page en ligne (mise en ligne entre l'affichage de l'écran et le clic) : le refus la retire du site par le
+    // retrait existant. Une page pas encore en ligne n'est pas touchée.
+    await retirerSiEnLigne(ctx.dossier.id);
   } catch {
     signalerErreur();
     redirect(`${ctx.base}/ma-page?e=erreur`);

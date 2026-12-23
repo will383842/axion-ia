@@ -66,6 +66,23 @@ const PERIODE_CHIFFRES = new RegExp(
 const DATE_CHIFFRES = /(?<![\d./-])\d{1,2}([./-])\d{1,2}\1(?:19|20)\d{2}(?![./-]?\d)/g;
 const MOIS_ANNEE = /(?<![\d./-])(?:0?[1-9]|1[0-2])[./](?:19|20)\d{2}(?!\d)/g;
 const ANNEES = /(?<!\d)(?:19|20)\d{2} ?[-/] ?(?:19|20)\d{2}(?!\d)/g;
+/** « 01-2020 - 2023 » : une période en mois et années, avec des espaces autour du tiret du milieu. */
+const PERIODE_MOIS =
+  /(?<![\d./-])(?:0?[1-9]|1[0-2])-(?:19|20)\d{2} - (?:(?:0?[1-9]|1[0-2])-)?(?:19|20)\d{2}(?![./-]?\d)/g;
+/**
+ * « 08.30-12.30 » : une plage horaire, jamais suivie ni précédée d'un autre groupe de chiffres collé, ni suivie
+ * de deux chiffres qui complèteraient un numéro (« 06.12-23.45 67 »), sauf s'ils sont suivis de ce qu'ils
+ * comptent (« 35 h », « 67 places ») ou commencent une autre heure.
+ */
+const HORAIRES =
+  /(?<!\d[ .:-]?)(?:[01]?\d|2[0-3])[.:h][0-5]\d ?- ?(?:[01]?\d|2[0-3])[.:h][0-5]\d(?![.:h-]?\d)(?![ ./()_·•-]*\d[ ./()_·•-]*\d(?![.:h]?\d)(?! ?(?:h|heures?|min|minutes?|places?|personnes?|jours?|ans|€|euros?|%)(?!\p{L})))/gu;
+/** « +10 000 - 15 000 » : deux nombres ronds en milliers forment une fourchette. */
+const FOURCHETTE = /(?<=\d[ .]000) - (?=\d{1,3}[ .]000(?!\d))/g;
+/** « 0041 79… » : indicatif écrit avec « 00 », suivi d'un séparateur. Jamais les minutes d'une heure (« 9.00 »). */
+const INDICATIF_00 = /(?<![\d+])(?<!\d[.:h])00 ?(?=[1-9]\d{0,2}[ ./()-]+\d)/g;
+/** « +12 345 678 visites » : huit chiffres au plus, groupés par milliers, suivis de ce qu'ils comptent. */
+const QUANTITE =
+  /^ ?(?:visites?|visiteurs?|vues?|clients?|abonnés?|personnes?|entreprises?|habitants?|impressions?|lecteurs?|téléchargements?|utilisateurs?|commandes?|produits?)(?!\p{L})/iu;
 const LIEN = /https?:\/\/\S+|www\.\S+/i;
 const RESEAU = /linkedin|instagram|facebook/i;
 const PRIX =
@@ -77,24 +94,35 @@ const ADRESSE_WEB = /(?:https?:\/\/|www\.)\S+/gi;
 /** Neuf chiffres (ou quatorze), collés ou groupés par trois ; un millier n'en est pas un. */
 const NUMERO_ENTREPRISE =
   /(?<!\d)(?:\d{9}(?:\d{5})?|(?<!\d[ ./-])\d{3}([ ./-])\d{3}\1\d{3}(?:\1?\d{5})?(?![ ./-]\d{3}(?!\d)))(?!\d)/g;
+/** SIRET groupé « 3 3 3 3 2 » : quatorze chiffres, la clé de Luhn écarte les faux positifs. */
+const SIRET_GROUPE = /(?<!\d[ .]?)\d{3}([ .])\d{3}\1\d{3}\1\d{3}\1\d{2}(?![ .]?\d)/g;
 /** Numéro de TVA français : « FR », une clé de deux signes, puis le SIREN (dernier groupe capturé). */
 const NUMERO_TVA =
   /(?<![\p{L}\p{N}])FR[ .-]?[0-9A-Z]{2}[ .-]?(\d{3}[ .-]?\d{3}[ .-]?\d{3})(?!\d)/giu;
 
 /** Met les écritures équivalentes sous une seule forme avant de chercher. */
 function normaliser(texte: string): string {
-  return texte
-    .normalize("NFKC")
-    .replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, "")
-    .replace(/[\p{Pd}\u2212]/gu, "-")
-    .replace(/[\u2044\u2215]/g, "/")
-    .replace(/\s+/g, " ")
-    .replace(/ ?[[({] ?(?:at|arobase) ?[\])}] ?/gi, "@")
-    .replace(/(?<=[\p{L}\p{N}]) arobase (?=[\p{L}\p{N}])/giu, "@")
-    .replace(/ ?[[({] ?(?:dot|point) ?[\])}] ?/gi, ".")
-    .replace(AT_MESSAGERIE, "@")
-    .replace(/\( ?0 ?\)/g, "")
-    .replace(/(?<!\d)00 ?33(?=[ ./-]*[1-9])/g, "+33");
+  return (
+    texte
+      .normalize("NFKC")
+      .replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, "")
+      .replace(/[\p{Pd}\u2212]/gu, "-")
+      .replace(/[\u2044\u2215]/g, "/")
+      .replace(/\s+/g, " ")
+      .replace(/ ?[[({] ?(?:at|arobase) ?[\])}] ?/gi, "@")
+      .replace(/(?<=[\p{L}\p{N}]) arobase (?=[\p{L}\p{N}])/giu, "@")
+      .replace(/ ?[[({] ?(?:dot|point) ?[\])}] ?/gi, ".")
+      .replace(AT_MESSAGERIE, "@")
+      .replace(/%40/g, "@")
+      .replace(
+        /(@ ?[\p{L}\p{N}-]+) (?:point|dot) (?=(?:fr|com|net|org|eu|io|pro|be|ch|info|biz)(?!\p{L}))/giu,
+        "$1.",
+      )
+      // « (0)6 12… » seul : le zéro fait partie du numéro. Après un indicatif, il est retiré.
+      .replace(/(?<!\d[ .-]?)\( ?0 ?\)(?=[ .-]?[1-9])/g, "0")
+      .replace(/\( ?0 ?\)/g, "")
+      .replace(/(?<!\d)00 ?33(?=[ ./-]*[1-9])/g, "+33")
+  );
 }
 
 function contientEmail(texte: string): boolean {
@@ -105,6 +133,13 @@ function contientEmail(texte: string): boolean {
 /** « +150 000 000 € », « +12 000 000 » : un nombre groupé par milliers ou collé, suivi d'une monnaie, n'est pas un numéro. */
 function estUnMontant(nombre: string, suite: string): boolean {
   if (/^\+ ?[1-9]\d{0,2}(?:[ .]\d{3})*[ .]000$/.test(nombre)) return true;
+  if (
+    /^\+ ?\d{1,3}(?:[ .]\d{3}){2,}$/.test(nombre) &&
+    nombre.replace(/\D/g, "").length <= 8 &&
+    QUANTITE.test(suite)
+  ) {
+    return true;
+  }
   return (
     /^\+ ?(?:\d+|\d{1,3}(?:[ .]\d{3})+)$/.test(nombre) && /^ ?(?:€|euros?\b|EUR\b)/i.test(suite)
   );
@@ -114,6 +149,10 @@ function contientTelephone(texte: string): boolean {
   const t = normaliser(texte);
   if (TELEPHONE_LIEN.test(t)) return true;
   const sansDates = t
+    .replace(INDICATIF_00, "+")
+    .replace(PERIODE_MOIS, ";")
+    .replace(HORAIRES, ";")
+    .replace(FOURCHETTE, " ; ")
     .replace(PERIODE_CHIFFRES, ";")
     .replace(DATE_CHIFFRES, ";")
     .replace(MOIS_ANNEE, ";");
@@ -138,6 +177,7 @@ export function contientNumeroEntreprise(texte: string): boolean {
   if (MOT_SIREN.test(t)) return true;
   const numeros = [
     ...(t.match(NUMERO_ENTREPRISE) ?? []),
+    ...(t.match(SIRET_GROUPE) ?? []),
     ...[...t.matchAll(NUMERO_TVA)].map((m) => m[1]!),
   ];
   return numeros.some((s) => cleDeLuhn(s.replace(/\D/g, "")));

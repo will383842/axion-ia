@@ -127,9 +127,9 @@ export const MESSAGE_PHOTO_A_REFAIRE =
   "Vous avez demandé une autre photo : attendez la nouvelle, ou validez celle-ci avec le bouton photo.";
 // Sans photo vue (page d'une fiche) : la validation de la photo n'est pas sur l'écran, on dit où elle est.
 export const MESSAGE_PHOTO_A_REFAIRE_HORS_FILE =
-  "Vous avez demandé une autre photo : attendez la nouvelle, ou validez celle-ci depuis l'écran « À valider ».";
+  "Vous avez demandé une autre photo : attendez la nouvelle, ou validez celle-ci depuis l'écran « À valider », liste « Photos à examiner ».";
 export const MESSAGE_PHOTO_A_VALIDER_HORS_FILE =
-  "Impossible de publier : la photo n'est pas validée. Elle se valide depuis l'écran « À valider ».";
+  "Impossible de publier : la photo n'est pas validée. Elle se valide depuis l'écran « À valider », liste « Photos à examiner ».";
 export const MESSAGE_REFUS_DE_PAGE =
   "La personne a refusé d'avoir une page : il faut son nouvel accord.";
 
