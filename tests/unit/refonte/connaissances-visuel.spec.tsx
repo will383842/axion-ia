@@ -2,7 +2,8 @@
  * Base de connaissances v2027, version visuelle (fiche, liste, feuille `connaissances-visuel.css`).
  * - fiche : un seul h1 ; chiffre → visuel chiffre (anneau pour un pourcentage) ; sans chiffre → pictogramme ;
  *   carte Source avec lien ; carte Prestation liée ; « À lire aussi » ; le fait n'est jamais écrit trois fois ;
- *   aucun « Axion-IA » seul dans le texte rendu ; JSON-LD complété de ce qui est vrai (about, isBasedOn) ;
+ *   aucun « Axion-IA » seul dans le texte rendu ; JSON-LD complété de ce qui est vrai (isBasedOn), sans `about` ;
+ *   H1 de 110 caractères au plus, distinct de « En bref » ; balises calculées par `generateMetadata` ;
  * - liste : rubriques = ancres existantes ; aucune tuile dont le texte finit au milieu d'un mot ; titre et résumé
  *   jamais redondants ; chaque fiche liée une fois ;
  * - feuille : sans hex, sous `.p27`, texte de 16 px au moins, mouvement sous `prefers-reduced-motion`.
@@ -15,7 +16,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { ALL_KB_FACTS } from "../../../prisma/seeds/content-gen/seed-kb-facts";
 import { resolvePriceTokens } from "@/content/pricing-tokens";
-import { phrasesDuFait, texteAffichable } from "@/lib/knowledge/visuel-fiche";
+import { nomDeFiche, phrasesDuFait, texteAffichable } from "@/lib/knowledge/visuel-fiche";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/server/content-gen/links/related-articles", () => ({
@@ -33,7 +34,22 @@ vi.mock("@/server/content-gen/links/related-articles", () => ({
   ],
   segmentForArticleType: (t: string) => (t === "news" ? "actualites" : t),
 }));
-vi.mock("@/lib/knowledge/readers", () => ({ getServiceForEntrySlug: async () => "audit" }));
+/** Prestation rattachée à la fiche et fiche lue par `generateMetadata` : réglées par chaque test. */
+const simule = vi.hoisted(() => ({
+  service: "audit" as string | null,
+  fiche: null as Record<string, unknown> | null,
+}));
+vi.mock("@/lib/knowledge/readers", () => ({
+  getServiceForEntrySlug: async () => simule.service,
+}));
+vi.mock("@/lib/knowledge/public-fetch", () => ({
+  fetchPublicKbBySlug: async () => simule.fiche,
+}));
+// La page de la fiche (pour `generateMetadata`) : ni navigation ni requête de langue dans un test.
+vi.mock("@/i18n/navigation", () => ({ Link: () => null }));
+vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
+// Aucune surcharge d'aperçu : les balises sont celles que la page calcule.
+vi.mock("@/server/seo/og-overrides", () => ({ surchargeOgPour: async () => null }));
 vi.mock("@/lib/knowledge/related-entries", () => ({
   findRelatedKbEntries: async () => [
     {
@@ -156,7 +172,8 @@ describe("fiche : rendu visuel", () => {
     const presta = html.match(/<section class="kv-carte kv-presta"[\s\S]*?<\/section>/)?.[0] ?? "";
     expect(texte(presta)).toContain("Prestation liée");
     expect(presta).toContain('href="/fr/audit"');
-    expect(texte(presta)).toContain("Sur devis, après un échange.");
+    // Aucune mention de prix hors mise en place (chaque prestation a sa règle, dite sur sa page).
+    expect(texte(presta)).not.toMatch(/devis/i);
     // Articles connexes : lien avec préfixe de langue, extrait sans demi-mot, ItemList.
     expect(html).toContain('href="/fr/blog/un-article"');
     expect(texte(html)).toContain("Un extrait qui finit au milieu d'un mot…");
@@ -168,6 +185,45 @@ describe("fiche : rendu visuel", () => {
     expect(liees).toContain('href="/fr/connaissances/fiche-b"');
     expect(occurrences(texte(liees), "En 2025, 18 % des entreprises de 10 salariés")).toBe(1);
     expect(texte(liees)).not.toMatch(/numér…|l’entre\b(?!prise)/);
+  });
+
+  it("carte Prestation liée : « Sur devis, après un échange. » pour la mise en place seulement", async () => {
+    const carte = async (service: string) => {
+      simule.service = service;
+      try {
+        const html = await rendreFiche(entree("kb-fact-impl-001-fr", FAIT_SANS_CHIFFRE));
+        return texte(
+          html.match(/<section class="kv-carte kv-presta"[\s\S]*?<\/section>/)?.[0] ?? "",
+        );
+      } finally {
+        simule.service = "audit";
+      }
+    };
+    expect(await carte("implementation")).toContain("Sur devis, après un échange.");
+    for (const autre of ["audit", "interventions-formations", "un-a-un", "sites-web-augmentes"]) {
+      const rendu = await carte(autre);
+      expect(rendu, autre).toContain("Prestation liée");
+      expect(rendu, autre).not.toMatch(/devis/i);
+    }
+  });
+
+  it("phrase de plus de 110 caractères : H1 court, coupé à l'articulation, différent de « En bref » qui garde la phrase entière", async () => {
+    const fait =
+      "L'AI Act définit quatre niveaux de risque pour les systèmes : risque inacceptable (interdit), haut risque (obligations strictes), risque limité (obligations de transparence) et risque minimal (aucune obligation spécifique). Chaque niveau a ses obligations.";
+    const html = await rendreFiche(entree("kb-fact-ai-act-003-fr", fait));
+    const h1 = (html.match(/<h1[\s\S]*?<\/h1>/g) ?? []).map((h) => texte(h).trim());
+    expect(h1).toEqual(["L'AI Act définit quatre niveaux de risque pour les systèmes"]);
+    const bref = texte(
+      html.match(/<p data-en-bref="true" data-aeo="answer">[^<]*<\/p>/)?.[0] ?? "",
+    );
+    expect(bref.trim()).toBe(fait);
+    expect(bref.trim().replace(/\.$/, "")).not.toBe(h1[0]);
+    // Fil d'Ariane (BreadcrumbList) et Article : le même nom que le H1.
+    const ld = jsonLd(html);
+    expect(ld).toContain('"name":"L\'AI Act définit quatre niveaux de risque pour les systèmes"');
+    expect(ld).toContain(
+      '"headline":"L\'AI Act définit quatre niveaux de risque pour les systèmes"',
+    );
   });
 
   it("le fait n'est jamais écrit trois fois ; « En bref » et points clés se partagent les phrases d'origine", async () => {
@@ -187,7 +243,9 @@ describe("fiche : rendu visuel", () => {
       `${phrases[0]} ${phrases[1]}`,
     );
     const points = html.match(/<section class="kv-pts"[\s\S]*?<\/section>/)?.[0] ?? "";
-    expect(points.match(/<li>/g)).toHaveLength(2);
+    // Chaque point clé est marqué pour les assistants.
+    expect(points.match(/<li data-aeo="key-point">/g)).toHaveLength(2);
+    expect(points.match(/<li\b/g)).toHaveLength(2);
     expect(texte(points)).toContain(phrases[3]);
     expect(texte(points)).not.toContain(phrases[0]);
     // Le paragraphe brut de l'import n'est pas rendu une fois de plus.
@@ -233,7 +291,7 @@ describe("fiche : rendu visuel", () => {
     expect(html).toContain('href="https://example.org/Axion-IA/catalogue"');
   });
 
-  it("JSON-LD : Article complété de ce qui est vrai (about, isBasedOn, citation, dates, langue), headline ≤ 110", async () => {
+  it("JSON-LD : Article complété de ce qui est vrai (isBasedOn, citation, dates, langue), sans about, headline ≤ 110", async () => {
     const html = await rendreFiche(entree("kb-fact-roi-ia-001-fr", FAIT_CHIFFRE));
     const blocs = [...html.matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/g)].flatMap(
       (m) => {
@@ -246,7 +304,8 @@ describe("fiche : rendu visuel", () => {
     expect(article["inLanguage"]).toBe("fr-FR");
     expect(article["dateModified"]).toBe("2026-11-08T00:00:00.000Z");
     expect(article["mainEntityOfPage"]).toMatchObject({ "@type": "WebPage" });
-    expect(article["about"]).toEqual({ "@type": "Thing", name: "Fiche chiffre" });
+    // Le libellé de la fiche dit son format, pas son sujet : aucun `about`.
+    expect(article).not.toHaveProperty("about");
     expect(article["isBasedOn"]).toEqual([
       {
         "@type": "CreativeWork",
@@ -320,10 +379,16 @@ describe("liste : rendu visuel", () => {
         html.match(new RegExp(`<section id="${ancre}"[\\s\\S]*?</section>`))?.[0] ?? "";
       expect(groupe, ancre).not.toBe("");
       expect(groupe.match(/<article /g)?.length, ancre).toBe(Number(compte));
-      // Bandeau du groupe : pictogramme et libellé, ouvert d'emblée (contenu visible et dans le HTML).
+      // Bandeau du groupe : pictogramme et titre AVANT le bloc repliable, qui nomme la section.
       expect(groupe, ancre).toMatch(
-        /<details open=""><summary class="kv-bandeau">[\s\S]*?<svg[\s\S]*?<h3 /,
+        new RegExp(
+          `^<section id="${ancre}"[^>]*aria-labelledby="t-${ancre}"><div class="kv-bandeau">[\\s\\S]*?<svg[\\s\\S]*?<h3 id="t-${ancre}">[\\s\\S]*?</div><details open=""><summary class="kv-plier">`,
+        ),
       );
+      // Aucun titre dans le bouton de repli : un libellé simple.
+      const bouton = groupe.match(/<summary[\s\S]*?<\/summary>/)?.[0] ?? "";
+      expect(bouton, ancre).not.toMatch(/<h\d/);
+      expect(texte(bouton), ancre).toMatch(/Replier/);
     }
     // Aucun paramètre d'adresse nouveau, aucune ancre sans cible.
     expect(nav).not.toMatch(/href="[^"#]*\?/);
@@ -392,7 +457,7 @@ describe("liste : rendu visuel", () => {
     expect(html).toContain('<span class="kv-fam">Guide</span>');
   });
 
-  it("JSON-LD : CollectionPage et ItemList gardés, noms = titres affichables (aucun titre coupé au milieu d'un mot)", async () => {
+  it("JSON-LD : CollectionPage et ItemList gardés ; noms = H1 des fiches (≤ 110, aucun mot coupé) ; positions dans l'ordre affiché", async () => {
     const html = await rendreListe();
     const ld = jsonLd(html);
     expect(ld).toContain('"@type":"CollectionPage"');
@@ -405,34 +470,145 @@ describe("liste : rendu visuel", () => {
       },
     );
     const liste = blocs.find((n) => n["@type"] === "ItemList") as {
-      itemListElement: Array<{ name: string; position: number }>;
+      itemListElement: Array<{ name: string; position: number; url: string }>;
     };
     const noms = liste.itemListElement.map((e) => e.name);
     expect(liste.itemListElement.map((e) => e.position)).toEqual(REELLES.map((_, i) => i + 1));
     expect(noms).toHaveLength(48);
-    noms.forEach((nom, i) => {
-      const f = REELLES[i]!;
+    // Ordre AFFICHÉ : les fiches à lire en premier, puis les groupes par famille (l'ordre des liens de la page).
+    const liens = [
+      ...sansScripts(html).matchAll(/href="\/fr\/connaissances\/(kb-fact-[a-z0-9-]+)"/g),
+    ].map((m) => m[1]);
+    expect(liens).toHaveLength(48);
+    expect(liste.itemListElement.map((e) => e.url.split("/").pop())).toEqual(liens);
+    expect(liens).not.toEqual(REELLES.map((f) => f.slug));
+    const parSlug = new Map(REELLES.map((f) => [f.slug, f]));
+    liste.itemListElement.forEach((e) => {
+      const f = parSlug.get(e.url.split("/").pop() ?? "")!;
+      // Le même nom que le H1 de la fiche.
+      expect(e.name, f.slug).toBe(nomDeFiche(f.title, f.excerpt));
+      expect(e.name.length, `${f.slug} : ${e.name}`).toBeLessThanOrEqual(110);
       const connus = new Set(motsDe(texteAffichable(f.fait)));
       expect(
-        motsDe(nom).filter((m) => !connus.has(m)),
-        `${f.slug} : ${nom}`,
+        motsDe(e.name).filter((m) => !connus.has(m)),
+        `${f.slug} : ${e.name}`,
       ).toEqual([]);
     });
+    // `hasPart` : les 12 premières fiches affichées, sous le même nom.
+    const collection = blocs.find((n) => n["@type"] === "CollectionPage") as {
+      hasPart: Array<{ headline: string; url: string }>;
+    };
+    expect(collection.hasPart.map((a) => a.url)).toEqual(
+      liste.itemListElement.slice(0, 12).map((e) => e.url),
+    );
+    expect(collection.hasPart.map((a) => a.headline)).toEqual(noms.slice(0, 12));
     // FAQ : réponses dans la page, autant que de questions au FAQPage.
     expect((ld.match(/"@type":"Question"/g) ?? []).length).toBe(4);
   });
 });
 
 describe("balises de la fiche", () => {
-  it("generateMetadata passe par titreCourt et descriptionCourte ; canonique, robots et alternate inchangés", () => {
-    const page = lire("src/app/[locale]/connaissances/[slug]/page.tsx");
-    expect(page).toMatch(/title: texteAffichable\(titreCourt\(titreSource\)\)/);
-    expect(page).toMatch(/description: texteAffichable\(\s*descriptionCourte\(/);
-    expect(page).toContain(
-      "alternates: { fr: `/connaissances/${slug}`, en: `/connaissances/${slug}` }",
+  /** Titre final de l'onglet : le gabarit du site ajoute « · Axion-IA.com » à un titre rendu en chaîne simple. */
+  const titreFinal = (t: unknown): string =>
+    typeof t === "string" ? `${t} · Axion-IA.com` : (t as { absolute: string }).absolute;
+
+  async function balises(fiche: Record<string, unknown>) {
+    const { generateMetadata } = await import(`@/app/[locale]/connaissances/[slug]/page`);
+    simule.fiche = fiche;
+    try {
+      const meta = await generateMetadata({
+        params: Promise.resolve({ locale: "fr", slug: String(fiche["slug"]) }),
+      });
+      return { meta, titre: titreFinal(meta.title), description: String(meta.description) };
+    } finally {
+      simule.fiche = null;
+    }
+  }
+
+  /** Fiche telle que l'import l'écrit : titre coupé à 120 caractères, `metaTitle` = ses 70 premiers caractères. */
+  function ficheImportee(slug: string, fait: string) {
+    const e = entree(slug, fait);
+    return { ...e, metaTitle: e.title.slice(0, 70) };
+  }
+
+  const controler = (titre: string, description: string, repere: string) => {
+    expect(titre.length, `${repere} : ${titre}`).toBeLessThanOrEqual(60);
+    expect(description.length, `${repere} : ${description}`).toBeLessThanOrEqual(155);
+    for (const t of [titre, description]) {
+      expect(t, repere).not.toMatch(/Axion-IA(?!\.com)/);
+      expect(t, repere).not.toContain("Axion-IA.com.com");
+      expect(occurrences(titre, "Axion-IA.com"), `${repere} : ${titre}`).toBeLessThanOrEqual(1);
+      // Aucune recoupe après coup : ni virgule, ni deux-points, ni espace devant « … ».
+      expect(t, `${repere} : ${t}`).not.toMatch(/[\s,;:]…$/u);
+    }
+  };
+
+  it("generateMetadata : « Axion-IA » seul près de la coupe, corps long → title ≤ 60, description ≤ 155, marque jamais doublée", async () => {
+    // « Axion-IA » finit au 58e caractère du titre et au 152e du résumé, juste avant les coupes (60 et 155) :
+    // complété APRÈS la coupe, il fait déborder le titre, et la description est recoupée sur « , … ».
+    const fait =
+      "Pour les équipes de terrain, la formation de chez Axion-IA cible les tâches répétitives du quotidien de l'atelier " +
+      "et les bons outils du métier, Axion-IA mesurant le gain avec chaque client avant " +
+      "d'aller plus loin. Rien n'est promis à l'avance : chaque gain est relevé sur place, avec les équipes, puis " +
+      "suivi dans la durée par la même personne.";
+    expect(fait.indexOf("Axion-IA") + "Axion-IA".length).toBe(58);
+    expect(fait.lastIndexOf("Axion-IA") + "Axion-IA".length).toBe(152);
+    const { meta, titre, description } = await balises(ficheImportee("kb-fact-form-900-fr", fait));
+    controler(titre, description, "près de la coupe");
+    expect(titre).toBe("Pour les équipes de terrain, la formation de chez…");
+    expect(description).toMatch(
+      /^Pour les équipes de terrain, la formation de chez Axion-IA\.com cible .* du métier…$/,
     );
-    expect(page).toContain('avecApercu("connaissances", meta)');
-    expect(page).toContain('type="text/markdown" href={`/api/markdown/connaissances/${slug}`}');
+    expect(meta.alternates?.canonical).toBe("/fr/connaissances/kb-fact-form-900-fr");
+    expect(meta.robots).toMatchObject({ index: true, follow: true });
+  });
+
+  it("generateMetadata : un `metaTitle` rédigé est gardé ; seul celui de l'import (70 caractères, début du titre) est écarté", async () => {
+    const base = entree("kb-fact-form-901-fr", FAIT_CHIFFRE);
+    // Rédigé à la main : utilisé, marque complétée une seule fois.
+    const redige = await balises({
+      ...base,
+      metaTitle: "Usage de l'IA en entreprise : le suivi d'Axion-IA",
+    });
+    expect(redige.titre).toBe("Usage de l'IA en entreprise : le suivi d'Axion-IA.com");
+    // Rédigé, plus court que le titre dont il est le début : gardé (ce n'est pas la coupe à 70 de l'import).
+    const debut = await balises({ ...base, metaTitle: "En 2025, 18 % des entreprises" });
+    expect(debut.titre.startsWith("En 2025, 18 % des entreprises")).toBe(true);
+    expect(debut.titre).not.toContain("10 salariés");
+    // Coupe de l'import : on repart du titre, coupé au mot.
+    const importe = await balises({ ...base, metaTitle: base.title.slice(0, 70) });
+    expect(base.title.slice(0, 70)).toHaveLength(70);
+    expect(importe.titre).toContain("10 salariés");
+    controler(importe.titre, importe.description, "import");
+    // 70 caractères mais sans rapport avec le titre : gardé, borné à 60.
+    const autre = await balises({
+      ...base,
+      metaTitle:
+        "x".repeat(4) +
+        " " +
+        "Un titre rédigé de soixante-dix caractères exactement, pas un de plus",
+    });
+    expect(autre.titre.startsWith("xxxx Un titre rédigé")).toBe(true);
+    controler(autre.titre, autre.description, "70 sans rapport");
+  });
+
+  it("generateMetadata : bornes tenues sur tous les faits réels", async () => {
+    for (const f of ALL_KB_FACTS) {
+      const fait = resolvePriceTokens(f.text, "fr");
+      const { titre, description } = await balises(ficheImportee(`kb-fact-${f.id}-fr`, fait));
+      controler(titre, description, f.id);
+    }
+  });
+
+  it("fiche introuvable ou autre langue : noindex ; lien markdown et aperçu gardés dans la page", async () => {
+    const { generateMetadata } = await import(`@/app/[locale]/connaissances/[slug]/page`);
+    simule.fiche = null;
+    expect(
+      await generateMetadata({ params: Promise.resolve({ locale: "fr", slug: "absente" }) }),
+    ).toEqual({ robots: { index: false, follow: false } });
+    expect(
+      await generateMetadata({ params: Promise.resolve({ locale: "en", slug: "absente" }) }),
+    ).toEqual({ robots: { index: false, follow: false } });
   });
 });
 

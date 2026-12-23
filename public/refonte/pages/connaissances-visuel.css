@@ -234,7 +234,7 @@
   margin-bottom: auto;
 }
 .p27 .kv-tuile--une .kv-nb {
-  color: var(--color-pep-safran);
+  color: var(--color-pep-or-light);
   font-size: clamp(3.25rem, 2rem + 6vw, 6rem);
 }
 .p27 .kv-tuile--une .kv-tt {
@@ -249,7 +249,13 @@
   margin-top: 0;
 }
 .p27 .kv-tuile--une .kv-pied span {
-  color: var(--color-pep-safran);
+  color: var(--color-pep-or-light);
+}
+/* Téléphone : le grand pictogramme (112 px) chevaucherait un libellé long. Décor : il s'efface. */
+@media (max-width: 639px) {
+  .p27 .kv-deco {
+    display: none;
+  }
 }
 
 /* Téléphone : tuiles compactes (2 à 3 lignes et la source). Le texte entier reste dans la page. */
@@ -381,16 +387,12 @@
   align-items: center;
   gap: 12px;
   min-height: 64px;
-  padding: 10px 20px 10px 12px;
+  /* À droite : la place du bouton « Replier », posé sur le bandeau. */
+  padding: 10px 9.5rem 10px 12px;
   border: 1px solid var(--color-border-strong);
   border-radius: 20px;
   background: var(--kv-fond, var(--color-paper));
   color: var(--color-fg);
-  cursor: pointer;
-  list-style: none;
-}
-.p27 .kv-bandeau::-webkit-details-marker {
-  display: none;
 }
 .p27 .kv-bandeau h3 {
   min-width: 0;
@@ -407,7 +409,28 @@
   font-weight: 700;
   white-space: nowrap;
 }
-.p27 .kv-bandeau::after {
+/* Bouton de repli : un libellé simple, hors du titre. Remonté sur le bas du bandeau (44 px + 10 px de marge). */
+.p27 .kv-plier {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 44px;
+  margin: -54px 12px 10px auto;
+  padding: 0 8px 0 12px;
+  border-radius: 999px;
+  color: var(--color-fg);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  list-style: none;
+}
+.p27 .kv-plier::-webkit-details-marker {
+  display: none;
+}
+.p27 .kv-plier::after {
   content: "";
   flex: none;
   width: 11px;
@@ -417,22 +440,30 @@
   border-bottom: 3px solid var(--color-terracotta);
   transform: rotate(45deg);
 }
-.p27 .kv-groupe details[open] > .kv-bandeau::after {
+.p27 .kv-groupe details[open] > .kv-plier::after {
   margin: 4px 4px 0 4px;
   transform: rotate(-135deg);
 }
-/* Téléphone étroit : le nombre de fiches passe sous le libellé, la flèche reste à droite. */
+.p27 .kv-groupe details[open] > .kv-plier .kv-plier-ferme,
+.p27 .kv-groupe details:not([open]) > .kv-plier .kv-plier-ouvert {
+  display: none;
+}
+/* Téléphone étroit : le nombre de fiches passe sous le titre, sur la ligne du bouton. */
 @media (max-width: 479px) {
   .p27 .kv-bandeau {
     flex-wrap: wrap;
     row-gap: 0;
+    padding-right: 12px;
   }
   .p27 .kv-bandeau h3 {
     flex: 1 1 0;
   }
   .p27 .kv-compte {
+    display: flex;
+    align-items: center;
     order: 3;
     flex-basis: 100%;
+    min-height: 44px;
     margin-left: 52px;
   }
 }
@@ -494,6 +525,7 @@
   font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.625rem);
   line-height: 1.1;
 }
+/* Titre rédigé à la main de plus de 110 caractères (une fiche importée n'en dépasse jamais 110). */
 .p27[data-page="connaissances"] .kv-h1--long .p27-h--1:not(.p27-h--large) {
   max-width: 44ch;
   font-size: clamp(1.375rem, 1.15rem + 1vw, 1.875rem);
@@ -758,7 +790,7 @@
   color: var(--color-mocha-fg);
 }
 .p27 .kv-carte.kv-presta h2 {
-  color: var(--color-pep-safran);
+  color: var(--color-pep-or-light);
 }
 .p27 .kv-presta-nom {
   font-size: 1.375rem;

@@ -22,6 +22,7 @@ import {
   sourcesToCitations,
 } from "@/lib/knowledge/article-enrich";
 import {
+  H1_MAX,
   blocsDuFait,
   domaineSource,
   estFaitImporte,
@@ -30,10 +31,10 @@ import {
   familleVisuelle,
   htmlAffichable,
   legendeChiffre,
+  nomDeFiche,
   nomCourtSource,
   pourcentage,
   texteAffichable,
-  titreDeFiche,
 } from "@/lib/knowledge/visuel-fiche";
 import {
   findRelatedArticles,
@@ -50,9 +51,12 @@ import {
   extraitRepeteLeTitre,
 } from "../../_v2027/visuel";
 
-/** Paliers de taille du H1 (feuille `connaissances-visuel.css`) : court, moyen, long. */
+/**
+ * Paliers de taille du H1 (feuille `connaissances-visuel.css`). Une fiche importée a un titre de 110 caractères au
+ * plus (`H1_MAX`) : court ou moyen. Le palier long ne sert qu'à un titre rédigé à la main, non coupé, plus long.
+ */
 const TITRE_LARGE_MAX = 60;
-const TITRE_MOYEN_MAX = 120;
+const TITRE_MOYEN_MAX = H1_MAX;
 
 const LIBELLE_ARTICLE: Readonly<Record<string, string>> = {
   blog: "Article",
@@ -93,7 +97,8 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
   const typeLabel = libelleType2027(String(entry.type), slug);
   // Fiche « simple » (un paragraphe + sa source) : le fait est rendu en « En bref » et points clés, une seule fois.
   const texteFait = faitDuCorps(entry.body);
-  const titre = texteAffichable(titreDeFiche(entry.title, texteFait));
+  // Le même nom que dans les listes (ItemList, hasPart), calculé des mêmes données : titre et résumé.
+  const titre = nomDeFiche(entry.title, entry.excerpt ?? texteFait);
   const titreFil = afficher(titreAffichable(entry.title));
   const fait = extractKeyFact({ type: entry.type, title: entry.title, excerpt: entry.excerpt });
   // Le corps importé cite sa source deux fois (le lien, puis la mention « Source : ») : une seule ligne par nom.
@@ -160,8 +165,8 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
       ...(entry.wordCount ? { wordCount: entry.wordCount } : {}),
       ...(citations.length > 0 ? { citations } : {}),
     }),
-    // Ce qui est vrai et disponible : la famille de la fiche et les sources sur lesquelles elle s'appuie.
-    about: { "@type": "Thing", name: typeLabel },
+    // Ce qui est vrai et disponible : les sources sur lesquelles la fiche s'appuie. Pas de `about` : le libellé de
+    // la fiche (« Fiche chiffre », « Règlement ») dit son format, pas son sujet.
     ...(citations.length > 0
       ? {
           isBasedOn: citations.map((c) => ({
@@ -211,7 +216,7 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
                 items={[
                   { nom: "Accueil", href: "/" },
                   { nom: "Connaissances", href: "/connaissances" },
-                  // Fil : le titre raccourci (une ligne) ; le BreadcrumbList garde le titre entier.
+                  // BreadcrumbList : le même nom que le H1. À l'écran : le titre raccourci (une ligne).
                   { nom: titre, nomVisible: titreFil, href: `/connaissances/${slug}` },
                 ]}
               />
@@ -315,7 +320,7 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
                     <h2 id="t-points">Les points clés</h2>
                     <ol>
                       {points.map((p) => (
-                        <li key={p}>
+                        <li key={p} data-aeo="key-point">
                           <p>{afficher(p)}</p>
                         </li>
                       ))}
@@ -378,7 +383,9 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
                       <p className="kv-presta-nom">
                         {prestation.labelFr.replace(/^Découvrir /, "")}
                       </p>
-                      <p>Sur devis, après un échange.</p>
+                      {/* La mention de prix n'est écrite que pour la mise en place : les autres prestations ont
+                          leur propre règle (la Journée IA a un prix public), dite sur leur page. */}
+                      {service === "implementation" ? <p>Sur devis, après un échange.</p> : null}
                       <Link className="kv-presta-a" href={`/fr${prestation.href}`} prefetch={false}>
                         {prestation.labelFr}
                       </Link>

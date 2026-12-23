@@ -394,43 +394,88 @@ const ENTITES: Readonly<Record<string, string>> = {
 const decoder = (t: string): string =>
   t.replace(/&(?:amp|nbsp|#39|#x27|quot|lt|gt);/g, (e) => ENTITES[e] ?? e);
 
+/** Vraie balise HTML (ouvrante ou fermante). « < 250 salariés », « <5 % » ou « <12 mois » n'en sont pas. */
+const BALISE = /<\/?[a-zA-Z][^>]*>/g;
+
 /**
- * Texte du fait d'une fiche « simple » : un seul paragraphe de texte nu, suivi au plus d'un paragraphe « Source : … »
+ * Texte du fait d'une fiche « simple » : un seul paragraphe de texte, suivi au plus d'un paragraphe « Source : … »
  * (forme écrite par l'import). `null` pour un corps riche (titres, listes, liens dans le texte) : il est alors rendu
  * tel quel, sans redécoupage.
+ *
+ * L'import écrit le fait sans l'échapper : un « < » de texte (« (< 250 salariés) », « <5 % », « <12 mois ») n'est pas
+ * une balise. On prend donc le contenu du premier `<p>` jusqu'à son `</p>`, on n'en retire que les vraies balises de
+ * mise en forme, puis on décode les entités. Un lien dans le paragraphe garde le corps riche : le retirer perdrait
+ * son adresse.
  */
 export function faitDuCorps(corps: string): string | null {
-  const m = /^\s*<p(?:\s[^<>]*)?>([^<]+)<\/p>\s*([\s\S]*)$/i.exec(corps);
+  const m = /^\s*<p(?:\s[^<>]*)?>([\s\S]*?)<\/p>\s*([\s\S]*)$/i.exec(corps);
   if (!m) return null;
+  const interieur = m[1] ?? "";
+  if (/<(?:a|img|ul|ol|li|h[1-6]|table|blockquote|pre|p|div)\b/i.test(interieur)) return null;
   const suite = (m[2] ?? "").trim();
   if (suite !== "") {
     const unSeul = /^<p(?:\s[^<>]*)?>([\s\S]*)<\/p>$/i.exec(suite);
     if (!unSeul || /<\/p>/i.test(unSeul[1] ?? "")) return null;
-    const texte = espaces((unSeul[1] ?? "").replace(/<[^>]*>/g, ""));
+    const texte = espaces((unSeul[1] ?? "").replace(BALISE, ""));
     if (!/^(?:sources?|r[ée]f[ée]rences?)\s*:/i.test(texte)) return null;
   }
-  const fait = espaces(decoder(m[1] ?? ""));
+  const fait = espaces(decoder(interieur.replace(/<br\s*\/?>/gi, " ").replace(BALISE, "")));
   return fait === "" ? null : fait;
 }
 
-/** Au-delà (longueur du résumé importé), une phrase ne tient pas en titre de page : on garde le titre raccourci. */
-export const H1_PHRASE_MAX = 300;
+/** Longueur la plus grande du titre de page d'une fiche (la même borne que `headline` du JSON-LD). */
+export const H1_MAX = 110;
+/** En deçà, le début d'une phrase ne fait pas un titre : on ne coupe pas à une articulation aussi proche. */
+const H1_ARTICULATION_MIN = 40;
+
+/** Articulation d'une phrase : « : », « ; » ou un tiret long, suivis d'une espace (jamais « 14:30 » ni « 23894:2023 »). */
+const ARTICULATION = /\s*(?:[:;]|(?<=\s)[—–])(?=\s)/gu;
+
+/** Début d'une phrase trop longue pour un titre : jusqu'à sa première articulation, à défaut au dernier mot entier. */
+function debutDePhrase(phrase: string, max: number): string {
+  for (const m of phrase.matchAll(ARTICULATION)) {
+    const avant = phrase.slice(0, m.index).trimEnd();
+    if (avant.length > max) break;
+    if (avant.length < H1_ARTICULATION_MIN) continue;
+    // Ni parenthèse restée ouverte, ni mot de liaison en suspens : l'articulation suivante, ou la coupe au mot.
+    if (positionOuvrante(avant) >= 0 || MOT_SUSPENDU.test(avant)) continue;
+    return sansFinale(avant);
+  }
+  return coupeAuMot(phrase, max, false);
+}
 
 /**
- * Titre de page d'une fiche. Titre enregistré non coupé : rendu tel quel. Titre coupé par l'import : la première
- * phrase ENTIÈRE du fait quand elle tient (sans « … »), sinon le titre raccourci proprement (`titreAffichable`).
+ * Titre de page d'une fiche, `max` caractères au plus. Titre enregistré non coupé : rendu tel quel. Titre coupé par
+ * l'import : la première phrase du fait, entière et sans son point quand elle tient dans `max` ; plus longue, son
+ * début jusqu'à la première articulation (« : », « — », « ; ») située entre 40 et `max` caractères, à défaut jusqu'au
+ * dernier mot entier suivi de « … ». Sans fait : le titre raccourci proprement (`titreAffichable`).
+ *
+ * « En bref » garde la phrase entière (la réponse citable) : le titre long ne la répète donc plus mot pour mot.
+ * `fait` peut être le résumé (les 300 premiers caractères du fait) : seuls ses `max` premiers caractères comptent,
+ * la liste et la fiche rendent donc le même titre.
  */
-export function titreDeFiche(titre: string, fait: string | null, max = H1_PHRASE_MAX): string {
+export function titreDeFiche(titre: string, fait: string | null, max = H1_MAX): string {
   const propre = titre.trim();
   if (!COUPE.test(propre)) return titre;
   const base = espaces(propre.replace(COUPE, ""));
   if (fait && base.length >= 10 && espaces(fait).startsWith(base.slice(0, 60))) {
-    const premiere = phrasesDuFait(fait)[0];
-    if (premiere && finitUnePhrase(premiere) && premiere.length <= max) {
+    const premiere = phrasesDuFait(fait)[0] ?? "";
+    if (premiere.length > max) {
+      const debut = debutDePhrase(premiere, max);
+      if (debut !== "") return debut;
+    } else if (finitUnePhrase(premiere)) {
       return premiere.replace(/\.$/u, "");
     }
   }
   return titreAffichable(titre);
+}
+
+/**
+ * Nom d'une fiche, le même partout : H1 de la fiche, fil d'Ariane (BreadcrumbList), `ItemList.name` et
+ * `hasPart.headline` des listes. Calculé du titre et du résumé, les deux seules données que la liste connaît.
+ */
+export function nomDeFiche(titre: string, resume: string | null): string {
+  return texteAffichable(titreDeFiche(titre, resume));
 }
 
 /**

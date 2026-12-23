@@ -54,7 +54,15 @@ interface PublicKbItem {
   source: string | null;
 }
 
-/** Première source affichable du corps, après retrait des sources internes (même filtre que la fiche, F119). */
+/**
+ * Première source affichable du corps, après retrait des sources internes (même filtre que la fiche, F119).
+ *
+ * Le nom de la source n'est enregistré nulle part ailleurs que dans le corps, et il en est le DERNIER paragraphe
+ * (« Source : … », écrit par l'import) : Prisma ne sait pas ne lire que la fin d'une colonne sans requête SQL brute,
+ * qui sortirait du filtre public commun. Le corps est donc lu par la requête (`body: true`), mais il ne quitte pas
+ * cette fonction de lecture : l'extraction se fait ici, côté serveur, et `fetchPublicKbList` ne rend aux composants
+ * que le nom de la source (`source`), jamais le corps. Lecture bornée à une page (48 fiches), mise en cache par l'ISR.
+ */
 function premiereSource(corps: string | null): string | null {
   if (!corps) return null;
   return extractSources(sansDocumentsInternes(sansSourceInterne(corps)))[0]?.label ?? null;
@@ -81,6 +89,7 @@ export async function fetchPublicKbList(
         publishedAt: true,
         translations: {
           where: { locale: FR_LOCALE },
+          // `body` : lu pour en extraire le nom de la source, jamais renvoyé (cf. `premiereSource`).
           select: { slug: true, title: true, excerpt: true, readingTime: true, body: true },
           take: 1,
         },

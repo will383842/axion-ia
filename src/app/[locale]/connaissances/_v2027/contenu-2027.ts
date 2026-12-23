@@ -1,4 +1,4 @@
-import { familleVisuelle } from "@/lib/knowledge/visuel-fiche";
+import { familleVisuelle, prefixeFait } from "@/lib/knowledge/visuel-fiche";
 
 /**
  * Textes de la base de connaissances v2027 (maquettes `maquette-connaissances.html` et `maquette-connaissances-fiche.html`).
@@ -68,7 +68,8 @@ export function familleFiche2027(
   slug: string,
 ): "reglement" | "chiffre" | "territoire" | "repere" | null {
   if (type !== "industry_use_case") return null;
-  const famille = /^kb-fact-([a-z]+(?:-[a-z]+)*)-\d+/.exec(slug)?.[1];
+  // Une seule lecture de l'identifiant d'un fait dans tout le site : `prefixeFait`.
+  const famille = prefixeFait(slug);
   if (!famille) return null;
   if (famille === "ai-act") return "reglement";
   if (famille === "roi-ia") return "chiffre";

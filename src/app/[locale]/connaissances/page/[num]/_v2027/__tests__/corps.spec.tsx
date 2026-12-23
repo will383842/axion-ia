@@ -86,6 +86,60 @@ describe("connaissances v2027, page N", () => {
     expect(html).toContain('"position":96');
   });
 
+  it("ItemList et hasPart suivent l'ordre AFFICHÉ (groupes par famille) ; le numéro de chaque carte aussi", async () => {
+    const html = await rendre(2);
+    const visible = html.replace(/<script[\s\S]*?<\/script>/g, "");
+    const liens = [...visible.matchAll(/href="\/fr\/connaissances\/(fiche-\d+)"/g)].map(
+      (m) => m[1],
+    );
+    expect(liens).toHaveLength(48);
+    // Le regroupement change l'ordre : ce n'est plus celui de la base.
+    expect(liens).not.toEqual(Array.from({ length: 48 }, (_, i) => `fiche-${49 + i}`));
+    const noeuds = [...html.matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/g)].flatMap(
+      (m) => {
+        const d = JSON.parse(m[1] ?? "{}") as { "@graph"?: Array<Record<string, unknown>> };
+        return d["@graph"] ?? [d as Record<string, unknown>];
+      },
+    );
+    const liste = noeuds.find((n) => n["@type"] === "ItemList") as {
+      itemListElement: Array<{ position: number; url: string; name: string }>;
+    };
+    expect(liste.itemListElement.map((e) => e.url.split("/").pop())).toEqual(liens);
+    expect(liste.itemListElement.map((e) => e.position)).toEqual(
+      Array.from({ length: 48 }, (_, i) => 49 + i),
+    );
+    const collection = noeuds.find((n) => n["@type"] === "CollectionPage") as {
+      hasPart: Array<{ url: string }>;
+    };
+    expect(collection.hasPart.map((a) => a.url.split("/").pop())).toEqual(liens.slice(0, 12));
+    // Numéros des cartes : croissants, de 49 à 96, comme les positions.
+    const rangs = [
+      ...visible.matchAll(/<span class="kp-rang" aria-hidden="true">(\d+)<\/span>/g),
+    ].map((m) => Number(m[1]));
+    expect(rangs).toEqual(Array.from({ length: 48 }, (_, i) => 49 + i));
+  });
+
+  it("nom d'une fiche importée dans l'ItemList : le H1 de sa page, 110 caractères au plus, sans « … » quand la phrase tient", async () => {
+    const f = fiches[48]!;
+    const avant = { title: f.title, excerpt: f.excerpt };
+    const fait =
+      "L'AI Act définit quatre niveaux de risque pour les systèmes : risque inacceptable (interdit), haut risque (obligations strictes), risque limité (obligations de transparence) et risque minimal.";
+    f.title = fait.slice(0, 120) + "…";
+    f.excerpt = fait;
+    try {
+      const html = await rendre(2);
+      const ld = [...html.matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/g)]
+        .map((m) => m[1])
+        .join("");
+      const nom = "L'AI Act définit quatre niveaux de risque pour les systèmes";
+      expect(ld).toContain(`"name":${JSON.stringify(nom)}`);
+      expect(ld).toContain(`"headline":${JSON.stringify(nom)}`);
+      expect(ld).not.toContain("risque inacceptable");
+    } finally {
+      Object.assign(f, avant);
+    }
+  });
+
   it("la fiche vedette porte sa classe, séparée de la teinte", async () => {
     const html = await rendre(2);
     expect(html).toMatch(/class="kp-fiche kp-t--\w+ kp-fiche--vedette"/);

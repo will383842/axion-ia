@@ -197,8 +197,10 @@ export function Rubriques<F extends FicheVisuelle>({
 }
 
 /**
- * Les groupes : un bandeau par famille (pictogramme, libellé, nombre de fiches), repliable au doigt (`<details open>`
- * natif : le contenu est dans le HTML et visible d'emblée), puis les fiches rendues par `rendre`.
+ * Les groupes : un bandeau par famille (pictogramme, titre `<h3>`, nombre de fiches), puis les fiches rendues par
+ * `rendre`, repliables au doigt (`<details open>` natif : le contenu est dans le HTML et visible d'emblée).
+ * Le `<h3>` est AVANT le `<details>`, jamais dans le `<summary>` : un titre dans un bouton perd son rôle de titre.
+ * Le `<summary>` porte un libellé simple (cible de 44 px au moins, texte de 16 px).
  */
 export function GroupesFamille<F extends FicheVisuelle>({
   groupes,
@@ -221,15 +223,20 @@ export function GroupesFamille<F extends FicheVisuelle>({
           className={`kv-groupe kv-t--${g.famille.teinte}`}
           aria-labelledby={`t-${g.famille.ancre}`}
         >
+          <div className="kv-bandeau">
+            <span className="kv-bulle">
+              <PictoFamille famille={g.famille} taille={24} />
+            </span>
+            <h3 id={`t-${g.famille.ancre}`}>{g.famille.pluriel}</h3>
+            <span className="kv-compte">
+              {g.fiches.length} {g.fiches.length > 1 ? "fiches" : "fiche"}
+            </span>
+          </div>
           <details open>
-            <summary className="kv-bandeau">
-              <span className="kv-bulle">
-                <PictoFamille famille={g.famille} taille={24} />
-              </span>
-              <h3 id={`t-${g.famille.ancre}`}>{g.famille.pluriel}</h3>
-              <span className="kv-compte">
-                {g.fiches.length} {g.fiches.length > 1 ? "fiches" : "fiche"}
-              </span>
+            <summary className="kv-plier">
+              <span className="kv-plier-ouvert">Replier</span>
+              <span className="kv-plier-ferme">Afficher</span>
+              <span className="kv-sr"> les fiches : {g.famille.pluriel}</span>
             </summary>
             <ul className={classeGrille}>
               {g.fiches.map((f) => (

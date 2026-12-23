@@ -3,6 +3,7 @@ import { ALL_KB_FACTS } from "../../../prisma/seeds/content-gen/seed-kb-facts";
 import { resolvePriceTokens } from "../../content/pricing-tokens";
 import {
   CLES_FAMILLE,
+  H1_MAX,
   blocsDuFait,
   descriptionCourte,
   domaineSource,
@@ -14,6 +15,7 @@ import {
   htmlAffichable,
   legendeChiffre,
   nomCourtSource,
+  nomDeFiche,
   phrasesDuFait,
   pourcentage,
   prefixeFait,
@@ -245,11 +247,63 @@ describe("fiche : fait, titre de page, blocs, jauge", () => {
     expect(faitDuCorps("<p>Un.</p><p>Deux.</p>")).toBeNull();
   });
 
-  it("titreDeFiche : la première phrase entière du fait, sans « … » ; sinon le titre raccourci proprement", () => {
+  it("faitDuCorps : un « < » de texte n'est pas une balise (faits réels écrits sans échappement par l'import)", () => {
+    const source =
+      '<p><em>Source : <a href="https://www.insee.fr/x" rel="noopener noreferrer">Insee</a></em></p>';
+    for (const fait of [
+      "Un audit IA externe pour une PME (< 250 salariés) porte sur les cas d'usage déjà déployés.",
+      "Le taux d'erreur reste <5 % sur les requêtes courantes. Il est mesuré chaque mois.",
+      "Le retour sur investissement est atteint en <12 mois & souvent plus tôt, si > 3 équipes l'utilisent.",
+    ]) {
+      expect(faitDuCorps(`<p>${fait}</p>${source}`), fait).toBe(fait);
+    }
+    // Entités décodées ; mise en forme retirée, le texte reste.
+    expect(faitDuCorps("<p>Moins de &lt;5 % &amp; plus de &gt; 2 %.</p>")).toBe(
+      "Moins de <5 % & plus de > 2 %.",
+    );
+    expect(faitDuCorps("<p>Un <strong>fait</strong> (< 250 salariés).</p>")).toBe(
+      "Un fait (< 250 salariés).",
+    );
+    // Tous les faits réels qui portent un « < » gardent leur « En bref ».
+    const avecInferieur = FAITS.filter((f) => f.texte.includes("<"));
+    expect(avecInferieur.length).toBeGreaterThan(0);
+    for (const f of avecInferieur) {
+      expect(faitDuCorps(`<p>${f.texte}</p>${source}`), f.id).toBe(
+        f.texte.replace(/\s+/g, " ").trim(),
+      );
+    }
+  });
+
+  it("titreDeFiche : phrase entière si elle tient en 110 caractères ; sinon coupe à l'articulation, à défaut au mot", () => {
+    const titreDe = (t: string) => t.slice(0, 120).replace(/[.…]$/, "") + "…";
+    // 110 caractères ou moins : la phrase entière, sans son point.
+    const court =
+      "L'AI Act classe les systèmes d'IA selon leur niveau de risque. Il fixe des obligations.";
+    expect(titreDeFiche(titreDe(court), court)).toBe(
+      "L'AI Act classe les systèmes d'IA selon leur niveau de risque",
+    );
+    // Plus longue : jusqu'à la première articulation située entre 40 et 110 caractères, sans ponctuation en fin.
     const fait =
-      "L'AI Act définit 4 niveaux de risque : risque inacceptable (interdit), haut risque (obligations strictes), risque limité (obligations de transparence) et risque minimal (aucune obligation spécifique).";
-    const titre = fait.slice(0, 120).replace(/[.…]$/, "") + "…";
-    expect(titreDeFiche(titre, fait)).toBe(fait.replace(/\.$/, ""));
+      "L'AI Act définit quatre niveaux de risque pour les systèmes : risque inacceptable (interdit), haut risque (obligations strictes), risque limité (obligations de transparence) et risque minimal (aucune obligation spécifique).";
+    const titre = titreDe(fait);
+    expect(titreDeFiche(titre, fait)).toBe(
+      "L'AI Act définit quatre niveaux de risque pour les systèmes",
+    );
+    // Le résumé (300 premiers caractères) rend le même titre que le fait entier : la liste et la fiche concordent.
+    expect(titreDeFiche(titre, fait.slice(0, 300))).toBe(titreDeFiche(titre, fait));
+    // Articulation trop proche du début (avant 40 caractères) : ignorée ; tiret long et point-virgule reconnus.
+    const tiret =
+      "Bilan : la formation des équipes aux outils d'IA générative progresse — elle reste pourtant très inégale selon la taille de l'entreprise et son secteur d'activité.";
+    expect(titreDeFiche(titreDe(tiret), tiret)).toBe(
+      "Bilan : la formation des équipes aux outils d'IA générative progresse",
+    );
+    // Aucune articulation : dernier mot entier, « … », ni mot de liaison ni ponctuation en suspens.
+    const sans =
+      "Selon cette enquête annuelle, une part importante des entreprises de dix salariés ou plus déclare utiliser, au moins une fois par semaine, un outil d'IA générative dans son activité.";
+    const h1 = titreDeFiche(titreDe(sans), sans);
+    expect(h1.length).toBeLessThanOrEqual(H1_MAX);
+    expect(h1).toMatch(/[\p{L}\d]…$/u);
+    expect(sansMotCoupe(h1, sans)).toBe(true);
     // Sans le fait (corps riche) : coupe propre, marquée.
     expect(titreDeFiche(titre, null)).toMatch(/…$/);
     // Titre non coupé : inchangé.
@@ -258,12 +312,29 @@ describe("fiche : fait, titre de page, blocs, jauge", () => {
     );
   });
 
-  it("faits réels : le titre de page ne contient aucun demi-mot", () => {
+  it("faits réels : titre de page de 110 caractères au plus, sans demi-mot, distinct de « En bref » quand la phrase est longue", () => {
+    let longs = 0;
     for (const f of FAITS) {
       const h1 = titreDeFiche(f.titre, f.texte);
       expect(sansMotCoupe(h1, f.texte), `${f.id} : ${h1}`).toBe(true);
-      expect(h1.length, f.id).toBeLessThanOrEqual(300);
+      expect(h1.length, `${f.id} : ${h1}`).toBeLessThanOrEqual(110);
+      expect(h1, f.id).not.toMatch(/[\s,;:·–—-]…?$/u);
+      // La liste (résumé de 300 caractères) et la fiche (fait entier) rendent le même nom.
+      expect(nomDeFiche(f.titre, f.resume), f.id).toBe(texteAffichable(h1));
+      const premiere = phrasesDuFait(f.texte)[0] ?? "";
+      const enBref = blocsDuFait(f.texte).enBref.join(" ");
+      // « En bref » garde toujours la phrase entière.
+      expect(enBref.startsWith(premiere), f.id).toBe(true);
+      if (premiere.length > 110) {
+        longs += 1;
+        expect(h1, f.id).not.toBe(enBref.replace(/\.$/u, ""));
+        expect(h1, f.id).not.toBe(premiere.replace(/\.$/u, ""));
+      } else {
+        expect(h1, f.id).toBe(premiere.replace(/\.$/u, ""));
+      }
     }
+    // Le cas visé existe bien dans les faits réels (phrases de plus de 110 caractères).
+    expect(longs).toBeGreaterThan(50);
   });
 
   it("blocsDuFait : chaque phrase une seule fois ; points clés à partir de 2 phrases restantes", () => {

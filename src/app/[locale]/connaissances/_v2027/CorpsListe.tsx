@@ -6,8 +6,7 @@ import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { CHIFFRES_PUBLICS } from "@/content/chiffres-publics";
 import { buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
-import { titreAffichable } from "@/lib/knowledge/titre-affichable";
-import { texteAffichable } from "@/lib/knowledge/visuel-fiche";
+import { nomDeFiche } from "@/lib/knowledge/visuel-fiche";
 import { AppelFinal2027, Feuille2027, Heros2027 } from "../../actualites/_v2027/commun";
 import { kbFilItems, kbPagePath } from "../_views/fil-kb";
 import {
@@ -36,8 +35,8 @@ export interface FicheListee {
   source?: string | null;
 }
 
-/** Nom d'une fiche dans le JSON-LD : le titre affichable, jamais un titre coupé au milieu d'un mot. */
-const nomFiche = (f: FicheListee): string => texteAffichable(titreAffichable(f.title));
+/** Nom d'une fiche dans le JSON-LD : le même que le H1 de sa page (110 caractères au plus, jamais de mot coupé). */
+const nomFiche = (f: FicheListee): string => nomDeFiche(f.title, f.excerpt);
 
 /**
  * Liste de la base de connaissances v2027 (page 1 et suivantes) : corps serveur. `KbListingView` calcule la page, le
@@ -63,6 +62,8 @@ export function CorpsConnaissances2027({
     premier && items.length > NB_A_LIRE_EN_PREMIER ? items.slice(0, NB_A_LIRE_EN_PREMIER) : [];
   const reste = items.slice(aLire.length);
   const groupes = grouperParFamille(reste);
+  // L'ordre AFFICHÉ : les fiches à lire en premier, puis les groupes par famille. L'ItemList et `hasPart` le suivent.
+  const affichees = [...aLire, ...groupes.flatMap((g) => g.fiches)];
   const chemin = kbPagePath(page);
   const aPrecedent = page > 1;
   const aSuivant = page < totalPages;
@@ -90,7 +91,7 @@ export function CorpsConnaissances2027({
             description: DESCRIPTION_CONNAISSANCES_2027,
             speakable: { selectors: ["#hero-heading", "[data-en-bref]"] },
             ...(maj ? { dateModified: maj.toISOString().slice(0, 10) } : {}),
-            hasPart: items.slice(0, 12).map((f) => ({
+            hasPart: affichees.slice(0, 12).map((f) => ({
               "@type": "Article",
               headline: nomFiche(f),
               url: `${SITE_URL}/fr/connaissances/${f.slug}`,
@@ -101,9 +102,9 @@ export function CorpsConnaissances2027({
             "@context": "https://schema.org",
             "@type": "ItemList",
             name: "Fiches de la base de connaissances",
-            numberOfItems: items.length,
-            // Position ABSOLUE dans la collection, pas relative à la page.
-            itemListElement: items.map((f, i) => ({
+            numberOfItems: affichees.length,
+            // Position ABSOLUE dans la collection, pas relative à la page, dans l'ordre affiché.
+            itemListElement: affichees.map((f, i) => ({
               "@type": "ListItem",
               position: (page - 1) * parPage + i + 1,
               name: nomFiche(f),

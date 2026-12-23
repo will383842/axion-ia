@@ -89,6 +89,9 @@ interface Props {
   params: Promise<{ locale: string; slug: string }>;
 }
 
+/** Longueur du `metaTitle` écrit par l'import des faits : `title.slice(0, 70)` (`seed-kb-facts.ts`). */
+const META_TITRE_IMPORT = 70;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
@@ -96,15 +99,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const entry = await fetchPublicKbBySlug(slug);
   if (!entry) return { robots: { index: false, follow: false } };
   // Balises : titre de 60 caractères au plus, description de 155 au plus, jamais coupés au milieu d'un mot.
-  // Le `metaTitle` de l'import n'est que le début du titre (70 caractères, coupé net) : on repart alors du titre.
+  // Le nom de marque est complété AVANT la coupe : « Axion-IA » → « Axion-IA.com » ajoute 4 caractères, et une
+  // coupe faite avant ferait dépasser la borne (la fabrique recouperait alors la description sur « , … »).
+  // Le `metaTitle` de l'import est le titre coupé net à 70 caractères : on ne repart du titre que dans ce cas précis
+  // (longueur exacte de la coupe, et le titre commence par lui). Tout autre `metaTitle` est un choix éditorial.
   const metaTitre = entry.metaTitle?.trim();
-  const titreSource = metaTitre && !entry.title.startsWith(metaTitre) ? metaTitre : entry.title;
+  const coupeImport =
+    entry.metaTitle?.length === META_TITRE_IMPORT && entry.title.startsWith(entry.metaTitle);
+  const titreSource = metaTitre && !coupeImport ? metaTitre : entry.title;
   const meta = await buildProductMetadata({
     locale,
     path: `/connaissances/${slug}`,
-    title: texteAffichable(titreCourt(titreSource)),
-    description: texteAffichable(
-      descriptionCourte(
+    title: titreCourt(texteAffichable(titreSource)),
+    description: descriptionCourte(
+      texteAffichable(
         entry.metaDescription ??
           entry.excerpt ??
           `Article de la base de connaissances Axion-IA.com : ${titreAffichable(entry.title)}.`,

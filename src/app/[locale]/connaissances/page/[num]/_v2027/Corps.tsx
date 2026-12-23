@@ -24,6 +24,7 @@ import {
   extraitPropre,
   familleVisuelle,
   nomCourtSource,
+  nomDeFiche,
   texteAffichable,
 } from "@/lib/knowledge/visuel-fiche";
 import { buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
@@ -58,8 +59,10 @@ interface Fiche {
   source?: string | null;
 }
 
-/** Titre d'une fiche à l'écran et dans le JSON-LD : jamais coupé au milieu d'un mot, nom de marque complet. */
+/** Titre d'une fiche à l'écran (carte, tiroir) : court, jamais coupé au milieu d'un mot, nom de marque complet. */
 const titreFiche = (f: Fiche): string => texteAffichable(titreAffichable(f.title));
+/** Nom d'une fiche dans le JSON-LD : le même que le H1 de sa page (110 caractères au plus). */
+const nomFiche = (f: Fiche): string => nomDeFiche(f.title, f.excerpt);
 
 function Fleche({ retour = false }: { retour?: boolean }) {
   return (
@@ -142,7 +145,6 @@ export async function CorpsConnaissancesPage2027({ page }: { page: number }) {
       ? { de: debut + 1, a: debut + items.length, total: Math.max(total, debut + items.length) }
       : null,
   );
-  const premiere = items[0];
   // Les onglets du tiroir : les types de fiche réellement présents sur la page, dans l'ordre d'apparition.
   const onglets = [
     ...new Map(
@@ -150,8 +152,13 @@ export async function CorpsConnaissancesPage2027({ page }: { page: number }) {
     ).values(),
   ];
   const groupes = grouperParFamille(items);
-  const rangDe = new Map(items.map((f, i) => [f.slug, i]));
-  const estVedette = (f: Fiche) => (rangDe.get(f.slug) ?? 1) % PAS_VEDETTE === 0;
+  // L'ordre AFFICHÉ, groupe après groupe : le numéro de chaque carte, l'ItemList et `hasPart` le suivent.
+  const affichees = groupes.flatMap((g) => g.fiches);
+  const premiere = affichees[0];
+  const rangDe = new Map(affichees.map((f, i) => [f.slug, i]));
+  // La mise en avant reste tirée de l'ordre de la base (une fiche sur huit, les mêmes qu'avant le regroupement).
+  const rangBase = new Map(items.map((f, i) => [f.slug, i]));
+  const estVedette = (f: Fiche) => (rangBase.get(f.slug) ?? 1) % PAS_VEDETTE === 0;
 
   return (
     <CadrePage2027 cle="connaissances">
@@ -173,9 +180,9 @@ export async function CorpsConnaissancesPage2027({ page }: { page: number }) {
             abstract: bref,
             speakable: { selectors: ["#hero-heading", "[data-en-bref]"] },
             ...(maj ? { dateModified: maj.toISOString().slice(0, 10) } : {}),
-            hasPart: items.slice(0, 12).map((f) => ({
+            hasPart: affichees.slice(0, 12).map((f) => ({
               "@type": "Article",
-              headline: titreFiche(f),
+              headline: nomFiche(f),
               url: `${SITE_URL}/fr/connaissances/${f.slug}`,
               ...(f.publishedAt ? { datePublished: f.publishedAt.toISOString() } : {}),
             })),
@@ -184,12 +191,12 @@ export async function CorpsConnaissancesPage2027({ page }: { page: number }) {
             "@context": "https://schema.org",
             "@type": "ItemList",
             name: `Fiches de la base de connaissances, page ${page}`,
-            numberOfItems: items.length,
-            // Position ABSOLUE dans la collection, pas relative à la page.
-            itemListElement: items.map((f, i) => ({
+            numberOfItems: affichees.length,
+            // Position ABSOLUE dans la collection, pas relative à la page, dans l'ordre affiché.
+            itemListElement: affichees.map((f, i) => ({
               "@type": "ListItem",
               position: debut + i + 1,
-              name: titreFiche(f),
+              name: nomFiche(f),
               url: `${SITE_URL}/fr/connaissances/${f.slug}`,
             })),
           },
