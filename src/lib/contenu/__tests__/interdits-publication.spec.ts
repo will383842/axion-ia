@@ -98,11 +98,17 @@ describe("detecterInterdits — options", () => {
   });
 
   it("renvoie l'extrait et le nombre d'occurrences", () => {
-    const r = detecterInterdits("Grenoble, puis encore Grenoble.", STRICT);
+    const r = detecterInterdits("Qualiopi, puis encore Qualiopi.", STRICT);
     expect(r).toHaveLength(1);
-    expect(r[0]!.code).toBe("grenoble");
+    expect(r[0]!.code).toBe("qualiopi");
     expect(r[0]!.occurrences).toBe(2);
-    expect(r[0]!.extrait).toContain("grenoble");
+    expect(r[0]!.extrait.toLowerCase()).toContain("qualiopi");
+  });
+
+  it("Grenoble (le siège) n'est plus un interdit", () => {
+    expect(
+      detecterInterdits("Notre siège est à Grenoble, nous intervenons partout.", STRICT),
+    ).toEqual([]);
   });
 
   it("un texte vide ne renvoie rien", () => {

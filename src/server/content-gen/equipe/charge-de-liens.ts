@@ -105,9 +105,9 @@ function sujetCorrespond(c: CandidatLien, motsCles: readonly string[]): boolean 
 
 const TUTOIEMENT = /\b(?:tu|toi|ton|ta|tes)\b/i;
 const MOTIF_ECHANGE = /échange|echange|backlink|achat|acheter|sponsoris/i;
-const MOTIF_INTERDIT = /€|\beuros?\b|\bprix\b|\btarifs?\b|grenoble|garanti|promet|\d+\s?%/i;
+const MOTIF_INTERDIT = /€|\beuros?\b|\bprix\b|\btarifs?\b|garanti|promet|\d+\s?%/i;
 
-/** Un message est utilisable s'il vouvoie, cite l'article, et n'annonce ni prix ni résultat ni ville interdite. */
+/** Un message est utilisable s'il vouvoie, cite l'article, et n'annonce ni prix ni résultat. */
 export function messageValide(message: string, articleUrl: string): boolean {
   const m = message.trim();
   // L'adresse de l'article (slug) ne doit pas déclencher les motifs interdits : on la retire avant.

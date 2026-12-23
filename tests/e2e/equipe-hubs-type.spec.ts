@@ -51,7 +51,7 @@ const RACINE_PHOTOS = resolve(
   process.env["TEAM_PHOTO_PUBLIC_PATH"] ?? join(process.cwd(), ".reviews-media", "equipe"),
 );
 
-/** Mêmes fichiers que `equipe-publication.spec.ts` : sans eux, `/fr/equipe` montre des photos en 404. */
+/** Mêmes fichiers que `console-publication.spec.ts` : sans eux, `/fr/equipe` montre des photos en 404. */
 function nomsPhoto(): string[] {
   const noms = [`${JETON}-256.webp`, `${JETON}-1024.webp`];
   for (const gabarit of ["p1024", "p640", "c256"]) {

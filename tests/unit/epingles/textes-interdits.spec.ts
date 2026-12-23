@@ -16,7 +16,7 @@ const ex: Exemples = JSON.parse(octets.toString("utf8"));
 
 // Empreinte du fichier du Studio (will383842/studio-axion-ia-public, master ad9f82f5). Elle ne change
 // qu'avec une modification faite dans LES DEUX dépôts à la fois.
-const SHA256_FICHIER_STUDIO = "ece76a8f2fec59cb53a01711e2ae96608cb120d0599af687cccd10835dff7ec5";
+const SHA256_FICHIER_STUDIO = "4953ff1902cd6a52cc0007634b0460c17aefb92113c9ab1dc62156efea32a61a";
 
 describe("textes interdits : fichier d'exemples partagé avec le Studio", () => {
   it("le fichier est identique octet pour octet à celui du Studio", () => {
@@ -40,5 +40,13 @@ describe("textes interdits : adaptateur du contrat", () => {
     expect(contientPrix("Prix : 1490")).toBe(true);
     expect(contientPrix("2 500 €")).toBe(true);
     expect(premierTexteInterdit("Tarif 990", "/fr/roi")?.motif).toBe("prix");
+  });
+});
+
+describe("Grenoble (siège) n'est plus un interdit sur le site", () => {
+  it("passe, sur n'importe quelle page", () => {
+    const t = "Notre siège est à Grenoble, nous intervenons partout en France";
+    expect(motsInterditsSite(t, "/fr/exemple-page")).toEqual([]);
+    expect(motsInterditsSite(t)).toEqual([]);
   });
 });

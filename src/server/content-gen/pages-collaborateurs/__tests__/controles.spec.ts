@@ -15,7 +15,6 @@ describe("controlerSection : un cas par constat", () => {
     ["prix", () => c("presentation", O + " Le prix est ouvert.")],
     ["coordonnee", () => c("presentation", O + " Écrivez à a@b.fr")],
     ["mot_interdit", () => c("presentation", O.replace("conseillère", "commerciale"))],
-    ["grenoble", () => c("presentation", O.replace("ma région", "Grenoble"))],
     ["tutoiement", () => c("presentation", O + " Tu sais que tes projets, tu les réussis.")],
     ["mention_ia", () => c("presentation", O + " Texte générée par IA.")],
     ["balise", () => c("presentation", O + " <b>x</b>")],
@@ -33,13 +32,16 @@ describe("controlerSection : un cas par constat", () => {
   it("« 490 € » ⇒ prix", () => expect(c("presentation", O + " 490 €")).toContain("prix"));
   it("« générée par IA » ⇒ mention_ia", () =>
     expect(c("presentation", O + " Page générée par IA")).toContain("mention_ia"));
+  it("Grenoble (siège) sur la fiche d'une autre ville : permis", () => {
+    expect(c("presentation", O.replace("ma région", "Grenoble"))).not.toContain("mot_interdit");
+  });
   it("Grenoble sur une fiche de Grenoble : permis", () => {
     expect(
       c("presentation", O.replace("ma région", "Grenoble"), O, {
         max: 800,
         villePropre: "Grenoble",
       }),
-    ).not.toContain("grenoble");
+    ).not.toContain("mot_interdit");
   });
   it("un texte fidèle passe", () => {
     expect(

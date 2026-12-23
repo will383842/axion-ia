@@ -214,7 +214,9 @@ export default function ZoomCarte({
   }, [niveau, actifs, figure, parId, poidsLieu, grandes, siege]);
 
   // ── Moteur : vue, animation, gestes. Tout est écrit dans le DOM, sans état React par image. ──────────────────
-  useEffect(() => {
+  // Effet de mise en page : le moteur est posé AVANT que les boutons soient peints. En effet passif, un clic fait
+  // entre l'affichage et la pose était perdu.
+  useLayoutEffect(() => {
     const ui = racine.current;
     const scene = ui?.parentElement;
     const calque = scene?.querySelector<HTMLElement>("[data-calque]");
