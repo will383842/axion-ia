@@ -358,3 +358,66 @@ describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont toléré
     );
   });
 });
+
+// ── P0-4 et P0-5 : sans humain, doublon non contrôlé ou sujet déjà couvert = retenu ──────────
+describe("sans humain : doublon par le sens non contrôlé (P0-4) et sujet déjà couvert (P0-5)", () => {
+  const verifiee = {
+    ...sortie,
+    factCheckClaudePasse: true,
+    bodyHtml: `${sortie.bodyHtml}<p>Le coût moyen est de 40 % en 2025.</p>`,
+  };
+  const sources =
+    (surcharge: Partial<ContextePorte> = {}) =>
+    async (base: ContextePorte): Promise<ContextePorte> => ({
+      ...base,
+      intention: contexteValide().intention,
+      voisinsSemantiques: { etat: "ok", valeur: [] },
+      pageProprietaire: { etat: "ok", valeur: null },
+      etatLiens: LIENS_SAINS,
+      ...surcharge,
+    });
+  const lancer = (surcharge: Partial<ContextePorte>, validePar?: string) =>
+    appliquerPointFinal(
+      { ...entree, sortie: verifiee, validePar },
+      deps({}, { enrichirContexte: sources(surcharge) }),
+      ON,
+    );
+  const enPanne = {
+    voisinsSemantiques: { etat: "indisponible" as const, raison: "corpus incomplet" },
+  };
+  const intention = (etat: string): Partial<ContextePorte> => ({
+    intention: {
+      etat: "ok",
+      valeur: {
+        requeteNormalisee: "demarrer ia pme",
+        etat,
+        pageProprietaire: "/fr/blog/deja",
+        reserveePourCeContenu: false,
+      },
+    },
+  });
+
+  it("cas normal : contrôle passé et intention libre, publié", async () => {
+    expect((await lancer({})).action).toBe("publier");
+  });
+
+  it("comparaison par le sens en panne : retenu avec motif clair ; à la main : publié", async () => {
+    const r = await lancer(enPanne);
+    expect(r).toMatchObject({ action: "retenir", code: "porte_doublon_non_controle" });
+    if (r.action === "retenir") expect(r.raison).toMatch(/non contrôlé.*corpus incomplet/);
+    expect((await lancer(enPanne, "admin-1")).action).toBe("publier");
+  });
+
+  it("sujet déjà couvert, réservé ailleurs ou à fusionner : retenu ; à la main : publié", async () => {
+    for (const etat of ["couverte", "reservee", "a_fusionner"]) {
+      const r = await lancer(intention(etat));
+      expect(r, etat).toMatchObject({ action: "retenir", code: "porte_sujet_deja_couvert" });
+      if (r.action === "retenir") expect(r.raison).toMatch(/Sujet déjà couvert/);
+      expect((await lancer(intention(etat), "admin-1")).action, etat).toBe("publier");
+    }
+  });
+
+  it("intention seulement absente du registre : toujours de la forme, publié", async () => {
+    expect((await lancer({ intention: { etat: "ok", valeur: null } })).action).toBe("publier");
+  });
+});

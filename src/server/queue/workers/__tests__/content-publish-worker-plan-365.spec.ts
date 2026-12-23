@@ -525,7 +525,8 @@ describe("content-publish-worker — publication automatique du blog (R7)", () =
     cgUpdateMock.mockClear();
     rqUpdateMock.mockClear();
     readConfigMock.mockReset();
-    readConfigMock.mockImplementation(async (_k: string, def: unknown) => def);
+    // P0-21 : éteint par défaut ; ces cas figent le comportement AVEC l'interrupteur allumé.
+    policies({ publicationAutoBlog: true });
     etatLecture.impossible = false;
     redisIncrMock.mockResolvedValue(1);
     process.env.MAX_PUBLISH_PER_DAY = "30";
@@ -539,7 +540,14 @@ describe("content-publish-worker — publication automatique du blog (R7)", () =
     for (const k of CLES) delete process.env[k];
   });
 
-  it("interrupteur absent (allumé), preuve des faits : aucune garde de relecture ne retient", async () => {
+  it("P0-21 : interrupteur absent = éteint, relecture obligatoire", async () => {
+    policies({});
+    reviewFindMock.mockResolvedValue(blog());
+    await lancer({ action: "publier", verdict: publiable });
+    expect(codes()).toContain("relecture_humaine_obligatoire");
+  });
+
+  it("interrupteur à true, preuve des faits : aucune garde de relecture ne retient", async () => {
     reviewFindMock.mockResolvedValue(blog());
     await lancer({ action: "publier", verdict: publiable });
     for (const refus of ["relecture_humaine_obligatoire", "relecture_humaine_plan_365"]) {

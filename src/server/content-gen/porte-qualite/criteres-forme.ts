@@ -7,6 +7,8 @@
  *  - B07 apport original (décision du 21/12 : forme) ;
  *  - B08 réponse directe en tête, B11a un seul H1, B11b pas de saut de titre, B11c réponse sous le H1 ;
  *  - B10 (non branché), B13 maillage interne sortant.
+ * Exception SANS humain (P0-5, P0-4) : `point-final.ts` retient un sujet déjà couvert (B05) et un doublon
+ * sémantique non contrôlé (B06). La publication à la main n'est pas concernée.
  * B06 (doublon sémantique) reste du FOND : une page quasi identique à une autre n'est pas de la forme.
  * Module PUR, sans import.
  */

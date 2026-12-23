@@ -1,6 +1,5 @@
 /**
- * C44 lot 2 : l'interrupteur du blog échoue FERMÉ. Seuls « ligne absente », « clé absente » et le
- * booléen `true` l'allument ; tout le reste (erreur de lecture, "false", null, 0…) l'éteint.
+ * C44 lot 2 + P0-21 : l'interrupteur du blog est ÉTEINT par défaut. Seul le booléen `true` l'allume.
  */
 import { describe, expect, it } from "vitest";
 import { blogSansRelectureHumaine, publicationAutoBlogActive } from "../publication-auto-blog";
@@ -9,17 +8,20 @@ const ok = (valeur: unknown, ligneAbsente = false) =>
   ({ lecture: "ok", valeur, ligneAbsente }) as const;
 
 describe("interrupteur publicationAutoBlog", () => {
-  it("allumé : ligne absente, clé absente, true", () => {
-    expect(publicationAutoBlogActive(ok({}, true))).toBe(true);
-    expect(publicationAutoBlogActive(ok({}))).toBe(true);
-    expect(publicationAutoBlogActive(ok({ autre: 1 }))).toBe(true);
+  it("allumé : la valeur explicite true seulement", () => {
     expect(publicationAutoBlogActive(ok({ publicationAutoBlog: true }))).toBe(true);
+    expect(publicationAutoBlogActive(ok({ autre: 1, publicationAutoBlog: true }))).toBe(true);
+  });
+  it("éteint : réglage absent (ligne absente ou clé absente)", () => {
+    expect(publicationAutoBlogActive(ok({}, true))).toBe(false);
+    expect(publicationAutoBlogActive(ok({}))).toBe(false);
+    expect(publicationAutoBlogActive(ok({ autre: 1 }))).toBe(false);
   });
   it("éteint : lecture impossible", () => {
     expect(publicationAutoBlogActive({ lecture: "impossible" })).toBe(false);
   });
   it('éteint : false, "false", null, 0, "", "true", 1', () => {
-    for (const v of [false, "false", null, 0, "", "true", 1, [], {}]) {
+    for (const v of [false, "false", null, 0, "", "true", "TRUE", "oui", 1, [], {}]) {
       expect(publicationAutoBlogActive(ok({ publicationAutoBlog: v })), String(v)).toBe(false);
     }
   });
@@ -29,8 +31,9 @@ describe("interrupteur publicationAutoBlog", () => {
     }
   });
   it("blogSansRelectureHumaine : type du blog seulement", () => {
-    expect(blogSansRelectureHumaine("blog_from_title", ok({}, true))).toBe(true);
-    expect(blogSansRelectureHumaine("comparison", ok({}, true))).toBe(false);
+    const allume = ok({ publicationAutoBlog: true });
+    expect(blogSansRelectureHumaine("blog_from_title", allume)).toBe(true);
+    expect(blogSansRelectureHumaine("comparison", allume)).toBe(false);
     expect(blogSansRelectureHumaine("blog_from_title", { lecture: "impossible" })).toBe(false);
   });
 });

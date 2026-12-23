@@ -149,6 +149,41 @@ export interface DepsPointFinal {
 const estTableAbsente = (e: unknown): boolean =>
   typeof e === "object" && e !== null && (e as { code?: unknown }).code === "P2021";
 
+/**
+ * Publication SANS relecture humaine seulement (la décision unique, partagée avec l'approbation à la
+ * main, n'est pas modifiée) :
+ *  - P0-5, sujet déjà couvert : B05 en échec alors que le registre CONNAÎT l'intention (couverte,
+ *    réservée par un autre contenu, à fusionner). Une intention absente du registre n'en est pas un ;
+ *  - P0-4, doublon par le sens : B06 pas évalué (source en panne, corpus sans vecteur, cosinus
+ *    illisible) ou absent du verdict.
+ */
+function retenueDoublonSansHumain(
+  verdict: VerdictPorte,
+  contexte: ContextePorte,
+): { readonly code: string; readonly raison: string } | null {
+  const b05 = verdict.criteres.find((c) => c.id === "B05");
+  const connue = contexte.intention?.etat === "ok" && contexte.intention.valeur !== null;
+  const b06 = verdict.criteres.find((c) => c.id === "B06");
+  const couvert = b05?.statut === "echec" && connue;
+  const nonControle = !b06 || b06.statut === "non_evalue";
+  if (!couvert && !nonControle) return null;
+  const raisons: string[] = [];
+  if (couvert) raisons.push(`Sujet déjà couvert : ${b05.raison ?? "intention déjà prise."}`);
+  if (nonControle) {
+    raisons.push(
+      `Doublon par le sens non contrôlé : ${b06?.raison ?? "le contrôle n'a pas tourné."}`,
+    );
+  }
+  return {
+    code: couvert ? "porte_sujet_deja_couvert" : "porte_doublon_non_controle",
+    raison:
+      `Publication sans relecture humaine refusée, le contenu attend une relecture humaine. ${raisons.join(" ")}`.slice(
+        0,
+        600,
+      ),
+  };
+}
+
 export async function appliquerPointFinal(
   entree: {
     readonly jobId: string;
@@ -293,6 +328,12 @@ export async function appliquerPointFinal(
           "publication sans relecture humaine refusée, le contenu attend une relecture humaine.",
         verdict,
       };
+    }
+    // P0-4 et P0-5 : SANS humain, deux défauts notés ailleurs deviennent bloquants. Le contenu est
+    // RETENU pour relecture (jamais abandonné) ; une personne peut toujours le publier.
+    if (passe && validePar === "") {
+      const retenue = retenueDoublonSansHumain(verdict, contexte);
+      if (retenue) return { action: "retenir", ...retenue, verdict };
     }
     if (passe) {
       if (decision.notesForme.length > 0) {
