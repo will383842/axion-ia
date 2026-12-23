@@ -17,3 +17,5 @@ export {
 } from "./index-tache";
 export * from "./lastmod";
 export * from "./qualite";
+
+export { retraitsActifs, tacheRetraitsPlans } from "./retraits-tache";
