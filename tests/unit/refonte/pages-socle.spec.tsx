@@ -134,7 +134,22 @@ describe("interrupteur des pages", () => {
       "diagnostic",
       "questionnaire-barometre",
       "simulateur-tunnel",
-      // Allumage lot 4 : carrières et candidatures, apporteurs, départements (livres : éteints).
+      // Lot 8 :
+      "connaissances",
+      "implantations",
+      "actualite",
+      "presse-communique",
+      // Lot 9 :
+      "livres",
+      "livre-fiche",
+      // Lot 10 :
+      "blog-rubrique",
+      "blog-facette",
+      "porte-formateur",
+      "espace-formateur",
+      // Lot 11 :
+      "porte-apporteur",
+      // Allumage lot 4 : carrières et candidatures, apporteurs, départements.
       "carrieres",
       "carriere-offre",
       "carriere-postuler",
@@ -183,11 +198,11 @@ describe("choix.ts (sans mock de @/auth)", () => {
       vi.resetModules();
       vi.doMock("@/lib/refonte/apercu", () => ({ lireApercu: async () => apercu }));
       const { pageNouvelle: pn } = await import("@/lib/refonte/choix");
-      expect(await pn("presse-communique", "fr")).toBe(apercu);
+      expect(await pn("landing-tour", "fr")).toBe(apercu);
       expect(await pn("tarifs", "fr")).toBe(true);
     }
     vi.doUnmock("@/lib/refonte/apercu");
-    const m = avecApercu("presse-communique", { title: "x" });
+    const m = avecApercu("landing-tour", { title: "x" });
     expect(m.robots).toEqual({ index: false, follow: false });
     expect(m.title).toBe("x");
     // page allumée : métadonnées telles quelles, aucun noindex
@@ -322,25 +337,47 @@ describe("feuille statique du socle", () => {
     expect(baliseSocle).not.toContain("data-feuille");
   });
 
-  it("FeuilleEnLigne : remontée par défaut ; repli <link precedence> si le fichier est illisible, dans les deux modes", () => {
+  it("FeuilleEnLigne : remontée par défaut ; repli <link> si le fichier est illisible, démontable pour une feuille de page", () => {
     const defaut = renderToStaticMarkup(
       <FeuilleEnLigne chemin="/refonte/nav-2027.css" versionnee="/refonte/nav-2027.css?v=t" />,
     );
     const baliseDefaut = /^<style\b[^>]*>/.exec(defaut)?.[0] ?? "";
     expect(baliseDefaut).toMatch(/\bhref="\/refonte\/nav-2027\.css"/);
     expect(baliseDefaut).toMatch(/\bprecedence="default"/);
-    for (const remontee of [true, false]) {
-      const repli = renderToStaticMarkup(
+    const repli = (remontee: boolean): string =>
+      renderToStaticMarkup(
         <FeuilleEnLigne
           chemin="/refonte/pages/absente-du-disque.css"
           versionnee="/refonte/pages/absente-du-disque.css?v=t"
           remontee={remontee}
         />,
       );
-      expect(repli).toMatch(/^<link\b/);
-      expect(repli).toContain('href="/refonte/pages/absente-du-disque.css?v=t"');
-      expect(repli).not.toContain("<style");
+    for (const remontee of [true, false]) {
+      expect(repli(remontee)).toMatch(/^<link\b/);
+      expect(repli(remontee)).toContain('rel="stylesheet"');
+      expect(repli(remontee)).toContain('href="/refonte/pages/absente-du-disque.css?v=t"');
+      expect(repli(remontee)).not.toContain("<style");
     }
+    // Socle et nav : `precedence`, React remonte la balise dans <head> (elle vaut pour toutes les pages).
+    expect(repli(true)).toMatch(/\bprecedence="default"/);
+    expect(repli(true)).not.toContain("data-feuille");
+    // Feuille de PAGE : AUCUN `precedence`. Avec lui, React remonte le <link> dans <head> et ne le retire jamais : la
+    // feuille de la page quittée restait active sur la page suivante, par le repli. Sans lui, la balise reste dans la
+    // page et se démonte avec elle. `data-feuille` : même repère que le <style> (tests e2e).
+    expect(repli(false)).not.toMatch(/\bprecedence\b/);
+    expect(repli(false)).toContain('data-feuille="/refonte/pages/absente-du-disque.css"');
+  });
+
+  it("aucune feuille de page ne peut être remontée : le seul `precedence` du repli est celui du mode remonté", () => {
+    const source = sansCommentaires(lire("src/components/pages-2027/socle/feuille-en-ligne.tsx"));
+    // Deux `precedence` en tout : le <link> de repli et le <style>, tous deux APRÈS le retour du mode non remonté.
+    expect(source.match(/precedence=/g) ?? []).toHaveLength(2);
+    const sortieNonRemontee = source.lastIndexOf("if (!remontee)");
+    expect(sortieNonRemontee).toBeGreaterThan(-1);
+    const branchePage = source.slice(source.indexOf("export function FeuilleEnLigne"));
+    for (const m of branchePage.matchAll(/if \(!remontee\) return ([^;]+);/g))
+      expect(m[1]).not.toContain("precedence");
+    expect([...branchePage.matchAll(/if \(!remontee\) return /g)]).toHaveLength(2);
   });
 });
 
@@ -361,7 +398,10 @@ describe("composants du socle (rendu serveur)", () => {
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('aria-labelledby="t"');
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html).toContain('href="/fr/appel?depuis=tarifs"');
+    // H10 : lien nu, l'emplacement part dans l'événement Plausible « Appel clic » (classe du lien).
+    expect(html).toContain('href="/fr/appel"');
+    expect(html).not.toContain("?depuis=");
+    expect(html).toContain('plausible-event-name=Appel+clic plausible-event-depuis=tarifs"');
     expect(html).toContain("/refonte/socle-2027.css");
     expect(trouverInterdits(html.replace(/<[^>]+>/g, " "))).toEqual([]);
   });

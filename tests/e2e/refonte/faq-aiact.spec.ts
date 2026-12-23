@@ -32,9 +32,9 @@ const ROUTES = [
   {
     cle: "ai-act",
     chemin: "/fr/faq/ai-act-2026",
-    // Titre de la page livrée (contenu-2027.ts, AI_ACT.h1 ; verrouillé par faq-2027.spec.tsx) : le titre
-    // « Ce que l’AI Act change pour votre entreprise » est celui de l'ancienne page, plus de la refonte.
-    h1: "quelles obligations pour une entreprise",
+    // Titre de la page livrée (contenu-2027.ts, AI_ACT.h1 ; verrouillé par faq-2027.spec.tsx). L'adresse ne
+    // change pas ; la page ne cite plus le règlement.
+    h1: "Former vos équipes à bien utiliser l’IA",
   },
 ] as const;
 
@@ -154,14 +154,16 @@ test.describe("FAQ et AI Act v2027, aperçu allumé", () => {
       });
     }
 
-  test("hub : « Réserver un appel » mène à /fr/appel avec l'origine, sans rien réserver", async ({
+  test("hub : « Réserver un appel » mène à /fr/appel (lien nu, origine dans l'événement), sans rien réserver", async ({
     page,
   }) => {
     await activerApercu(page);
     await page.goto("/fr/faq");
     // Le bouton du bloc final de la FAQ porte la classe `fq-btn` (BoutonAppel classe="fq-btn"), plus `p27-btn`.
-    const href = await page.locator("#appel-final a.fq-btn").first().getAttribute("href");
-    expect(href).toBe("/fr/appel?depuis=faq-fin");
+    // H10 : lien nu ; l'emplacement part dans l'événement Plausible « Appel clic » (classe du lien).
+    const bouton = page.locator("#appel-final a.fq-btn").first();
+    await expect(bouton).toHaveAttribute("href", "/fr/appel");
+    await expect(bouton).toHaveClass(new RegExp(`plausible-event-depuis=faq-fin(\\s|$)`));
     await eteindreApercu(page);
   });
 });

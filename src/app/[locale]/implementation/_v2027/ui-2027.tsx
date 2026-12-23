@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { classeEvenementAppel, repereAppel } from "@/lib/appel/evenement-appel";
 import type { ReactNode } from "react";
 import { buildFaqJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -98,8 +99,8 @@ export function BoutonAppelMp({
   return (
     <>
       <Link
-        className={clair ? "btn-p clair" : "btn-p"}
-        href={`/fr${RDV.href}?depuis=${encodeURIComponent(depuis)}`}
+        className={`${clair ? "btn-p clair" : "btn-p"} ${classeEvenementAppel(repereAppel(depuis))}`.trim()}
+        href={`/fr${RDV.href}`}
         prefetch={false}
       >
         {RDV.fr}

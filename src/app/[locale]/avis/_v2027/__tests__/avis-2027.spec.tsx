@@ -165,7 +165,7 @@ describe("facette et fiche", () => {
     expect(html).toContain('data-page="avis-facette"');
     for (const lien of ["/fr/avis", "/fr/avis/charte", "/fr/avis/deposer"])
       expect(html).toContain(`href="${lien}"`);
-    expect(html.match(/class="p27-btn"/g)).toHaveLength(1);
+    expect(html.match(/class="p27-btn(?: plausible-event-[^"]*)?"/g)).toHaveLength(1);
     expect(html.match(/<article class="avm-carte/g)).toHaveLength(3);
   });
   it("facette : une scène par genre, jamais la scène de nuit du socle (une maison)", () => {

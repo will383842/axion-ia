@@ -222,7 +222,8 @@ test.describe("hubs par type automatiques", () => {
       "Absent (renvoi vers le contact)",
     );
 
-    // Aucune fiche : 307 vers le formulaire d'Axion-IA.com (l'interrupteur est lu avec un cache de 30 s).
+    // Aucune fiche : 307 quand même. L'adresse est celle d'un type en base (`estAdresseDeHub`), dont aucune trace ne dit
+    // s'il a déjà été en ligne : le renvoi est gardé dans le doute (interrupteur lu avec un cache de 30 s).
     await expect
       .poll(async () => (await request.get(`/fr/equipe/${HUB}`, { maxRedirects: 0 })).status(), {
         timeout: 60_000,
