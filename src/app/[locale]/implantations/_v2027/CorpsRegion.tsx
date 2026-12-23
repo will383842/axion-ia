@@ -5,7 +5,6 @@
  * présentés comme tels. Région d'outre-mer : aucun prix. Aucune ville non citable (Grenoble) dans les listes
  * principales ; la liste complète des communes de la région reste entière (maillage).
  */
-import Link from "next/link";
 
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
@@ -122,14 +121,13 @@ export function CorpsRegion2027({ slug }: { slug: string }) {
             <ul className="im-villes">
               {principales.map((v) => (
                 <li key={v.slug}>
-                  <Link
+                  <a
                     href={adresse(`/implantations/${region.slug}/${v.slug}`)}
-                    prefetch={false}
                     aria-label={`La Journée IA ${aVille(v.nameFr)}`}
                   >
                     {v.nameFr}
                     <span>{libelleDepartement(v)}</span>
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -149,12 +147,7 @@ export function CorpsRegion2027({ slug }: { slug: string }) {
                 <ul className="im-communes">
                   {liste.map((v) => (
                     <li key={v.slug}>
-                      <Link
-                        href={adresse(`/implantations/${region.slug}/${v.slug}`)}
-                        prefetch={false}
-                      >
-                        {v.nameFr}
-                      </Link>
+                      <a href={adresse(`/implantations/${region.slug}/${v.slug}`)}>{v.nameFr}</a>
                     </li>
                   ))}
                 </ul>
