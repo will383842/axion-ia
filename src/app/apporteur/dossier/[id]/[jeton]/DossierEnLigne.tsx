@@ -21,6 +21,7 @@ import {
   STATUTS_JURIDIQUES,
   ibanValide,
   sirenValide,
+  texteAcceptation,
   type TypePiece,
 } from "@/features/apporteurs-reseau/regles-dossier";
 import {
@@ -42,6 +43,12 @@ import {
   type ResultatRecherche,
 } from "./actions";
 import { COCHE, icone } from "./Coquille";
+import {
+  CasePageProvisoire,
+  CHOIX_PAGE_PROVISOIRE_VIDE,
+  choixPageProvisoireComplet,
+  type ChoixPageProvisoire,
+} from "./CasePageProvisoire";
 import { DepotPiece, type PieceAffichee } from "./DepotPiece";
 import { ADRESSE_CONTACT, ETAPES, TEXTES } from "./textes";
 
@@ -137,7 +144,22 @@ export function DossierEnLigne({
   contrat,
   empreinteLue,
   urlPdf,
+  departementsPageProvisoire,
+  versionContrat,
+  versionAffichee,
 }: {
+  /**
+   * Version du contrat affiché, seulement quand ce n'est pas la version en service (contrat 2.11) : les libellés
+   * des cases sont alors ceux que ce texte annonce. Absente : les libellés d'avant.
+   */
+  versionContrat?: string;
+  /**
+   * Version du contrat réellement proposée (« 2.9 », « 2.11 »), lue côté serveur : affichée au-dessus du texte.
+   * Distincte de `versionContrat`, qui change les libellés des cases. Absente : aucune ligne de version.
+   */
+  versionAffichee?: string;
+  /** Liste des départements proposés pour la case facultative « page sur le site » ; absente = case non proposée. */
+  departementsPageProvisoire?: ReadonlyArray<{ code: string; nom: string }>;
   dossier: DossierPublic;
   etapeInitiale: 1 | 2 | 3 | 4;
   /** Le contrat rempli, déjà rendu en HTML par le serveur. */
@@ -167,6 +189,9 @@ export function DossierEnLigne({
   const [numeroTva, setNumeroTva] = useState(dossier.numeroTva ?? "");
   const [iban, setIban] = useState("");
   // Étape 4
+  const [pageProvisoire, setPageProvisoire] = useState<ChoixPageProvisoire>(
+    CHOIX_PAGE_PROVISOIRE_VIDE,
+  );
   const [declarations, setDeclarations] = useState<string[]>([]);
   const [acceptations, setAcceptations] = useState<string[]>([]);
 
@@ -344,7 +369,12 @@ export function DossierEnLigne({
   const peutSigner =
     manques.length === 0 &&
     casesCompletes(declarations, acceptations) &&
+    choixPageProvisoireComplet(pageProvisoire) &&
     nomTapeCorrespond(signataire, dossier.prenom, dossier.nom);
+
+  // Libellé d'une case : celui du texte affiché (contrat 2.11) ; sans version passée, celui d'avant.
+  const libelleCase = (c: { cle: string; texte: string }, acceptation: boolean): string =>
+    versionContrat && acceptation ? (texteAcceptation(c.cle, versionContrat) ?? c.texte) : c.texte;
 
   function signer() {
     setErreur(null);
@@ -355,6 +385,15 @@ export function DossierEnLigne({
     fd.set("empreinteLue", empreinteLue);
     declarations.forEach((c) => fd.append("declarations", c));
     acceptations.forEach((c) => fd.append("acceptations", c));
+    // Case facultative : rien n'est envoyé si elle n'est pas proposée ou pas cochée.
+    if (departementsPageProvisoire && pageProvisoire.accepte) {
+      fd.set("pageProvisoire", "1");
+      fd.set("provisoireDepartement", pageProvisoire.departement);
+      if (pageProvisoire.ville) {
+        fd.set("provisoireVille", "1");
+        fd.set("provisoireCommune", pageProvisoire.commune);
+      }
+    }
     demarrer(async () => {
       try {
         const r = await signerAction(fd);
@@ -838,11 +877,29 @@ export function DossierEnLigne({
           >
             {TEXTES.contratTitre}
           </h1>
+          {versionAffichee ? (
+            <p
+              data-testid="version-contrat"
+              className="text-fg-soft mb-2 text-[16px] font-semibold"
+            >
+              {TEXTES.versionContrat(versionAffichee)}
+            </p>
+          ) : null}
+          {/* À fort agrandissement ou sur un écran bas, le lien est aussi AU-DESSUS du cadre : pas besoin de le chercher. */}
+          <a
+            href={urlPdf}
+            target="_blank"
+            rel="noopener"
+            data-testid="telecharger-haut"
+            className="text-terracotta-deep mb-2 inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4"
+          >
+            ↓ {TEXTES.telecharger}
+          </a>
           <div
             tabIndex={0}
             role="region"
             aria-label={TEXTES.contratTitre}
-            className="bg-paper border-border focus-visible:outline-terracotta max-h-[55vh] overflow-y-auto rounded-2xl border p-4 focus-visible:outline-2"
+            className="bg-paper border-border focus-visible:outline-terracotta max-h-[max(55vh,24rem)] overflow-y-auto rounded-2xl border p-4 focus-visible:outline-2"
           >
             {contrat}
           </div>
@@ -875,12 +932,21 @@ export function DossierEnLigne({
                 <span className="block text-[18px] font-bold">{titre}</span>
                 <ul className="text-fg-soft mt-1 grid gap-1">
                   {liste.map((c) => (
-                    <li key={c.cle}>· {c.texte}</li>
+                    <li key={c.cle}>· {libelleCase(c, liste === ACCEPTATIONS)}</li>
                   ))}
                 </ul>
               </span>
             </label>
           ))}
+
+          {departementsPageProvisoire ? (
+            <CasePageProvisoire
+              choix={pageProvisoire}
+              onChange={setPageProvisoire}
+              departements={departementsPageProvisoire}
+              carte={carte}
+            />
+          ) : null}
 
           <div className={`${carte} mt-4`}>
             <p className="text-fg-soft text-[15px]">{TEXTES.signataireTitre}</p>

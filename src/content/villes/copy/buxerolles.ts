@@ -49,7 +49,7 @@ export const BUXEROLLES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Buxerolles et Grand Poitiers ?",
-      a: "Oui, Axion-IA.com intervient à Buxerolles et dans toute l'agglomération Grand Poitiers (Poitiers centre, Saint-Benoît, Migné-Auxances, Vouneuil-sous-Biard, Chasseneuil-du-Poitou). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Buxerolles et dans toute l'agglomération Grand Poitiers (Poitiers centre, Saint-Benoît, Migné-Auxances, Vouneuil-sous-Biard, Chasseneuil-du-Poitou). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professions libérales à Buxerolles ?",
@@ -65,7 +65,7 @@ export const BUXEROLLES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Buxerolles ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Buxerolles, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Buxerolles, comme partout en France.",
     },
   ],
 };

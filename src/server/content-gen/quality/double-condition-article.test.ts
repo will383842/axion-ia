@@ -16,7 +16,13 @@ const SORTIE = {
 };
 const PORTE_OK = {
   action: "publier",
-  verdict: { verdict: "publiable", motifs: [], criteres: [{ statut: "ok" }] },
+  verdict: {
+    verdict: "publiable",
+    note: 100,
+    seuilsFiges: { seuilBloque: 70, seuilPublication: 85 },
+    motifs: [],
+    criteres: [{ statut: "ok" }],
+  },
 } as unknown as IssuePointFinal;
 
 const base = {
@@ -63,13 +69,22 @@ describe("doubleConditionArticleVerifiee : table de vérité", () => {
       }),
     ).toBe(false);
   });
-  it("aucune affirmation vérifiée → faux", () => {
+  it("aucune affirmation à vérifier (L3) → pas un refus", () => {
     expect(
       doubleConditionArticleVerifiee({
         ...base,
         output: { ...SORTIE, bodyHtml: "<p>Bonjour.</p>" },
       }),
-    ).toBe(false);
+    ).toBe(true);
+  });
+  it("beaucoup d'affirmations, couvertes par la vérification par lots (L3) → vrai", () => {
+    const beaucoup = Array.from({ length: 60 }, (_, i) => `Le taux est de ${i + 10} %.`).join(" ");
+    expect(
+      doubleConditionArticleVerifiee({
+        ...base,
+        output: { ...SORTIE, bodyHtml: beaucoup, factCheckAffirmationsVerifiees: 60 },
+      }),
+    ).toBe(true);
   });
   it("trop d'affirmations (tronqué) → faux", () => {
     const beaucoup = Array.from({ length: 60 }, (_, i) => `Le taux est de ${i + 10} %.`).join(" ");

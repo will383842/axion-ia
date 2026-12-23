@@ -10,6 +10,7 @@ import {
   lireVuePageEquipe,
   lireVuePageEquipeV2,
 } from "@/features/apporteurs-reseau/page-equipe-lecture";
+import { pageProvisoireEnLigne } from "@/features/apporteurs-reseau/page-provisoire-espace";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
 import { Coquille, EcranInvalide } from "../../Coquille";
@@ -48,7 +49,10 @@ export default async function RetirerMaPage({ params }: PageProps) {
   const vue = (await maPageV2Active())
     ? await lireVuePageEquipeV2(dossier)
     : await lireVuePageEquipe(dossier);
+  // Page provisoire en ligne : le même geste, la même fonction unique de retrait (le texte de la case le promet).
+  const provisoire = await pageProvisoireEnLigne(dossier.id);
   const retirable =
+    provisoire ||
     vue.etat === "en_ligne" ||
     vue.etat === "apercu_pret" ||
     vue.etat === "apercu_repli" ||
@@ -61,7 +65,16 @@ export default async function RetirerMaPage({ params }: PageProps) {
     );
   }
   const R = T.retrait;
-  const demande = vue.etat !== "en_ligne";
+  // Page provisoire seule (pas de vraie page en ligne) : pas de photo effacée, pas de demandes dans l'espace.
+  const demandeEnCours =
+    vue.etat === "apercu_pret" || vue.etat === "apercu_repli" || vue.etat === "en_relecture";
+  const texte =
+    provisoire && vue.etat !== "en_ligne"
+      ? demandeEnCours
+        ? `${R.texteProvisoire} ${R.demandeAnnulee}`
+        : R.texteProvisoire
+      : R.texte;
+  const demande = !provisoire && vue.etat !== "en_ligne";
   return (
     <EspaceCadre
       actif="mapage"
@@ -71,7 +84,7 @@ export default async function RetirerMaPage({ params }: PageProps) {
       prenom={dossier.prenom}
       titre={R.titre}
     >
-      <p className="mt-5 text-[17px] leading-relaxed">{R.texte}</p>
+      <p className="mt-5 text-[17px] leading-relaxed">{texte}</p>
       <form action={retirerMaPageAction} className="mt-6">
         <input type="hidden" name="id" value={dossier.id} />
         <input type="hidden" name="jeton" value={jeton} />

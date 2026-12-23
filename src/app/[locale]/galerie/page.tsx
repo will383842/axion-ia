@@ -13,7 +13,10 @@ import type { Prisma } from "../../../../prisma/generated/client";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { OG_IMAGE_HAUTEUR, OG_IMAGE_LARGEUR } from "@/lib/og-format";
+import { urlCarteParDefaut } from "@/lib/seo";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { exclureGrenobleDuHub } from "@/lib/galerie/sans-grenoble";
@@ -108,7 +111,7 @@ export async function generateMetadata({
     languages["en-US"] = `${siteUrl}/en/gallery${buildQueryString(filters)}`;
   }
 
-  return {
+  const meta: Metadata = {
     title: { absolute: title },
     description,
     alternates: {
@@ -118,7 +121,9 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
-      images: [{ url: `${siteUrl}/og/image-bank-hub.webp`, width: 1200, height: 630 }],
+      images: [
+        { url: urlCarteParDefaut("/galerie"), width: OG_IMAGE_LARGEUR, height: OG_IMAGE_HAUTEUR },
+      ],
       locale: locale === "fr" ? "fr_FR" : "en_US",
       type: "website",
     },
@@ -131,6 +136,13 @@ export async function generateMetadata({
       "max-snippet": -1,
     },
   };
+  // Refonte 2027 : seuls le title et la description du hub nu changent (fiche SEO) ; canonique, hreflang et
+  // robots restent ceux de l'ancienne page. Clé encore « ancienne » = aperçu admin : noindex, nofollow.
+  if (await pageNouvelle("galerie", locale)) {
+    const { metaHubNu2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("galerie", isBareHub(filters, pageNum) ? metaHubNu2027(meta) : meta);
+  }
+  return meta;
 }
 
 // ──────────────────────────────────────────────────────────
@@ -249,6 +261,38 @@ export default async function GalleryIndexPage({
         ],
       }
     : graph;
+
+  if (await pageNouvelle("galerie", locale)) {
+    const { CorpsGalerie2027 } = await import("./_v2027/Corps");
+    const nom = niveau3 ?? null;
+    return (
+      <CorpsGalerie2027
+        h1={h1}
+        bref={
+          contenu?.intro ??
+          `${total} image${total > 1 ? "s" : ""} de la banque d’images d’Axion-IA.com, libres de droits sous licence CC BY 4.0 (hors logos et images à droits réservés).`
+        }
+        nbImages={total}
+        {...(filters.module === "logo" ? { mention: MENTION_LOGO_DROITS_RESERVES } : {})}
+        fil={[
+          { nom: "Accueil", href: "/" },
+          { nom: "Banque d’images", href: "/galerie" },
+          ...(nom ? [{ nom, href: `/galerie${buildQueryString(filters, pageNum)}` }] : []),
+        ]}
+        rubriques={rubriquesCourantes(filters)}
+        images={images}
+        pagination={{
+          page: pageNum,
+          derniere: lastPage,
+          href: (n) => pageHref(locale, filters, n),
+        }}
+        faq={contenu ? contenu.faq.map((q) => ({ q: q.question, r: q.answer })) : null}
+        offres={offresTriees(filters.module)}
+        graphe={noeudsSansFilNiFaq(pageGraph)}
+        maj={plusRecente(images)}
+      />
+    );
+  }
 
   return (
     // GEO-123 (audit GEO/AEO 2026-08-14) — conteneur de mise en page, pas un
@@ -774,6 +818,52 @@ async function pageHubEnSections(locale: "fr" | "en") {
     ],
   };
 
+  if (await pageNouvelle("galerie", locale)) {
+    const { CorpsGalerie2027 } = await import("./_v2027/Corps");
+    const { BREF_GALERIE_2027, FAQ_GALERIE_2027 } = await import("./_v2027/contenu-2027");
+    const imagesHub = [
+      ...new Map(
+        THEMES.filter((t) => t.module !== "ville")
+          .flatMap((t) => vitrinesDe(t.cle))
+          .map((i) => [i.id, i] as const),
+      ).values(),
+    ];
+    return (
+      <CorpsGalerie2027
+        h1={{ avant: "Banque d’images sur l’IA : ", accent: "libres de droits" }}
+        bref={BREF_GALERIE_2027}
+        nbImages={totalLibres}
+        fil={[
+          { nom: "Accueil", href: "/" },
+          { nom: "Banque d’images", href: "/galerie" },
+        ]}
+        rubriques={rubriquesCourantes({})}
+        images={imagesHub}
+        themes={taches.map((t) => ({
+          nom: t.titre,
+          href: urlVue({ module: t.module, theme: t.theme as string }),
+        }))}
+        regions={regions.map((r) => {
+          const vignette = r.vignette ? villesParSlug.get(r.vignette) : undefined;
+          return {
+            nom: r.nom,
+            href: urlVue({ module: "ville", region: r.region }),
+            villes: r.villes.map((v) => ({
+              nom: libelleVille(v),
+              href: `/${locale}/galerie/${v.ficheSlug}`,
+            })),
+            ...(vignette ? { vignette } : {}),
+          };
+        })}
+        introVilles={INTROS_SECTIONS_FR.villes}
+        faq={[...FAQ_GALERIE_2027]}
+        offres={offresTriees(undefined)}
+        graphe={noeudsSansFilNiFaq(pageGraph)}
+        maj={plusRecente(imagesHub)}
+      />
+    );
+  }
+
   return (
     <div className="container mx-auto px-4 py-12">
       <script
@@ -819,6 +909,36 @@ const OFFRE_DE_LA_RUBRIQUE: Partial<Record<Module, CleOffre>> = {
   implementations: "implementation",
   "un-a-un": "coaching",
 };
+
+/** Offres liées, celle de la rubrique en tête (même règle que `HubOffres`). */
+function offresTriees(rubrique: string | undefined) {
+  const enTete = rubrique ? OFFRE_DE_LA_RUBRIQUE[rubrique as Module] : undefined;
+  return [...OFFRES_HUB].sort((a, b) => Number(b.cle === enTete) - Number(a.cle === enTete));
+}
+
+/** Pastilles de rubriques de la version 2027 : mêmes liens que l'ancien filtre. */
+function rubriquesCourantes(filters: Filters) {
+  return FILTER_MODULES.map((mod) => ({
+    nom: isValidModule(mod) ? libellePublic(mod as Module, "fr") : mod,
+    href: `/fr/galerie?module=${mod}`,
+    courant: filters.module === mod,
+  }));
+}
+
+/** Nœuds du graphe de l'ancienne page, sans le fil d'Ariane ni la FAQ (émis par les composants visibles). */
+function noeudsSansFilNiFaq(graph: {
+  "@graph": ReadonlyArray<unknown>;
+}): Record<string, unknown>[] {
+  return (graph["@graph"] as Record<string, unknown>[]).filter(
+    (n) => n["@type"] !== "BreadcrumbList" && n["@type"] !== "FAQPage",
+  );
+}
+
+function plusRecente(images: ReadonlyArray<{ updatedAt: Date }>): Date | null {
+  let max: Date | null = null;
+  for (const i of images) if (!max || i.updatedAt > max) max = i.updatedAt;
+  return max;
+}
 
 function HubOffres({ rubrique }: { rubrique: string | undefined }) {
   const enTete = rubrique ? OFFRE_DE_LA_RUBRIQUE[rubrique as Module] : undefined;

@@ -49,28 +49,16 @@ describe("hasRecognizedCta", () => {
 });
 
 describe("enforceIntentRequirements — sources (informational)", () => {
-  it("injecte ≥3 sources quand le body n'en a aucune + rend l'intent aligné", () => {
+  it("n'injecte plus de source de remplissage (C28) : le texte reste tel quel", () => {
     const r = enforceIntentRequirements({
       intent: "informational",
       bodyHtml: BODY_NO_LINKS,
       citations: [],
     });
-    expect(r.changed).toBe(true);
-    expect(r.sourcesInjected).toBeGreaterThanOrEqual(3);
-    expect(countExternalLinks(r.bodyHtml)).toBeGreaterThanOrEqual(3);
-    expect(r.bodyHtml).toContain('id="sources-axion"');
-    expect(r.citations.length).toBeGreaterThanOrEqual(3);
-
-    // La validation d'intent passe désormais (citationCount = liens injectés).
-    const intent = validateIntentAlignment({
-      intent: "informational",
-      slug: "audit-ia",
-      title: "Comment réussir son audit IA",
-      metaDescription: "Un guide pour structurer son audit IA en PME.",
-      bodyHtml: r.bodyHtml,
-      citationCount: countExternalLinks(r.bodyHtml),
-    });
-    expect(intent.aligned).toBe(true);
+    expect(r.changed).toBe(false);
+    expect(r.sourcesInjected).toBe(0);
+    expect(r.bodyHtml).toBe(BODY_NO_LINKS);
+    expect(r.bodyHtml).not.toContain('id="sources-axion"');
   });
 
   it("ne touche à rien si déjà ≥3 liens externes (idempotent)", () => {
@@ -84,18 +72,15 @@ describe("enforceIntentRequirements — sources (informational)", () => {
     expect(r.bodyHtml).toBe(body);
   });
 
-  it("COMPLÈTE une section sources-axion existante sous-remplie", () => {
+  it("ne complète pas une section sources-axion existante (C28)", () => {
     const body =
       BODY_NO_LINKS +
       '<section id="sources-axion"><h2>Sources</h2><ul>' +
       '<li><a href="https://www.insee.fr/only" target="_blank" rel="noopener noreferrer">INSEE</a></li>' +
       "</ul></section>";
-    expect(countExternalLinks(body)).toBe(1);
     const r = enforceIntentRequirements({ intent: "informational", bodyHtml: body, citations: [] });
-    expect(r.changed).toBe(true);
-    expect(countExternalLinks(r.bodyHtml)).toBeGreaterThanOrEqual(3);
-    // Une seule section sources-axion (pas de doublon).
-    expect(r.bodyHtml.match(/id="sources-axion"/g)?.length).toBe(1);
+    expect(r.changed).toBe(false);
+    expect(r.bodyHtml).toBe(body);
   });
 });
 
@@ -137,5 +122,14 @@ describe("enforceIntentRequirements — intents hors scope", () => {
     });
     expect(r.changed).toBe(false);
     expect(r.bodyHtml).toBe(BODY_NO_LINKS);
+  });
+});
+
+describe("enforceIntentRequirements — excludeUrls (F135)", () => {
+  it("sans plancher de sources, excludeUrls ne change rien", () => {
+    const base = { intent: "informational" as const, bodyHtml: BODY_NO_LINKS, citations: [] };
+    const a = enforceIntentRequirements(base);
+    const b = enforceIntentRequirements({ ...base, excludeUrls: ["https://www.insee.fr/a"] });
+    expect(b).toEqual(a);
   });
 });

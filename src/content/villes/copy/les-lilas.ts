@@ -232,11 +232,11 @@ export const LES_LILAS_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous aux Lilas pour intervenir sur site ?",
-      a: "Oui. Nous intervenons sur place aux Lilas, comme partout en France, ou à distance.",
+      a: "Oui. Nous intervenons sur place aux Lilas, comme partout en France.",
     },
     {
       q: "Quels délais pour démarrer une mission IA aux Lilas ?",
-      a: "Williams intervient aux Lilas dans les 5 jours ouvrés après signature du devis. L'Audit sur place débouche sur un rendu écrit sous 7 jours ouvrés.",
+      a: "Williams intervient aux Lilas dans les 5 jours ouvrés après signature du devis. L'Audit sur place débouche sur un rendu écrit.",
     },
     {
       q: "Comment Axion-IA.com gère-t-elle le RGPD et l'AI Act aux Lilas ?",

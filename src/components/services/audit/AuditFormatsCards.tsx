@@ -40,7 +40,7 @@ export function AuditFormatsCards({ isFr: _isFr }: AuditFormatsCardsProps) {
     {
       href: "/journee-ia",
       icon: Zap,
-      eyebrow: "TPE et PME",
+      eyebrow: "Entreprises, associations, collectivités",
       title: "La Journée IA",
       tagline:
         "Une journée dans votre entreprise : nous repérons le temps perdu avec vos équipes et nous les formons sur leurs propres dossiers.",

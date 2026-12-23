@@ -49,7 +49,7 @@ export const ARRADON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Arradon et sur le golfe du Morbihan ?",
-      a: "Oui, Axion-IA.com intervient à Arradon et tout le golfe du Morbihan (Vannes, Séné, Île-aux-Moines, Baden, Larmor-Baden). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Arradon et tout le golfe du Morbihan (Vannes, Séné, Île-aux-Moines, Baden, Larmor-Baden). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professions libérales et cabinets de conseil à Arradon ?",
@@ -65,7 +65,7 @@ export const ARRADON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Arradon ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Arradon, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Arradon, comme partout en France.",
     },
   ],
 };

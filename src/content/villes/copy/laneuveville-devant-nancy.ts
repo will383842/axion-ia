@@ -49,7 +49,7 @@ export const LANEUVEVILLE_DEVANT_NANCY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Laneuveville-devant-Nancy et au sud-est de Nancy ?",
-      a: "Oui, Axion-IA.com intervient à Laneuveville-devant-Nancy et tout le sud-est de la Métropole du Grand Nancy (Jarville-la-Malgrange, Heillecourt, Houdemont, Fléville-devant-Nancy). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Laneuveville-devant-Nancy et tout le sud-est de la Métropole du Grand Nancy (Jarville-la-Malgrange, Heillecourt, Houdemont, Fléville-devant-Nancy). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrie et services de Laneuveville-devant-Nancy ?",
@@ -65,7 +65,7 @@ export const LANEUVEVILLE_DEVANT_NANCY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Laneuveville-devant-Nancy ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans vos ateliers industriels, bureaux, chantiers, entrepôts ou commerces.",
+      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site dans vos ateliers industriels, bureaux, chantiers, entrepôts ou commerces.",
     },
   ],
 };

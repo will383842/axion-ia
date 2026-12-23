@@ -49,7 +49,7 @@ export const PRADES_LE_LEZ_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Prades-le-Lez ?",
-      a: "Oui, Axion-IA.com intervient à Prades-le-Lez et dans tout le nord Montpellier (Clapiers, Saint-Gély-du-Fesc, Jacou, Saint-Clément-de-Rivière). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Prades-le-Lez et dans tout le nord Montpellier (Clapiers, Saint-Gély-du-Fesc, Jacou, Saint-Clément-de-Rivière). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Proposez-vous des audits IA pour les professions libérales ?",

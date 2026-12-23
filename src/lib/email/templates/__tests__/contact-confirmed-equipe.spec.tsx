@@ -4,7 +4,7 @@
 import { render } from "@react-email/render";
 import { describe, expect, it } from "vitest";
 
-import { EMAIL_LEGAL } from "@/lib/email/legal-footer";
+import { EMAIL_LEGAL, EMAIL_SIGNATURE } from "@/lib/email/legal-footer";
 
 import { avecDonneesRendu } from "../_layout";
 import { ContactConfirmedEmail, contactConfirmedSubject } from "../contact-confirmed";
@@ -52,10 +52,10 @@ describe("contact-confirmed [E2]", () => {
       "Axion-IA.com a bien reçu votre message",
     );
     expect(text).toContain(
-      "Axion-IA.com a bien reçu votre message et vous répond. Marie, collaboratrice du réseau Axion-IA.com, en est informée.",
+      "Axion-IA.com a bien reçu votre message et vous répond. Marie, collaboratrice Axion-IA.com, en est informée.",
     );
     expect(text).toContain(
-      "Vous avez indiqué souhaiter, si possible, être rappelé par Marie : Marie est informée de votre souhait. Axion-IA.com vous rappelle dans tous les cas.",
+      "Vous avez indiqué souhaiter, si possible, être rappelé par Marie : Marie est informée de votre souhait. Axion-IA.com vous rappelle.",
     );
     expect(text).toContain("Une simple question ? Répondez à cet e-mail.");
     expect(text).not.toContain("Pour les sujets urgents");
@@ -68,13 +68,11 @@ describe("contact-confirmed [E2]", () => {
 
   it("accord masculin et accord inconnu", async () => {
     const m = await rendre({ ...BASE, equipe: { ...EQUIPE, accord: "m", rappelSouhaite: false } });
-    expect(m.text).toContain("Marie, collaborateur du réseau Axion-IA.com, en est informé.");
+    expect(m.text).toContain("Marie, collaborateur Axion-IA.com, en est informé.");
     expect(m.text).not.toContain("Vous avez indiqué souhaiter");
     const { accord: _a, ...sansAccord } = EQUIPE;
     const n = await rendre({ ...BASE, equipe: sansAccord });
-    expect(n.text).toContain(
-      "Marie, du réseau des collaborateurs d'Axion-IA.com, peut en être informé(e).",
-    );
+    expect(n.text).toContain("Marie, de l'équipe Axion-IA.com, pourra en prendre connaissance.");
     expect(n.text).toContain("Marie est informé(e) de votre souhait.");
   });
 
@@ -103,5 +101,36 @@ describe("contact-confirmed [E2]", () => {
   it("un champ `equipe` mal formé est ignoré : texte actuel", async () => {
     const { text } = await rendre({ ...BASE, equipe: { prenom: 3, depuis: "" } });
     expect(text).toContain("Votre message est bien arrivé.");
+  });
+});
+
+describe("accusé client : aucun mot interdit (audit constat 1)", () => {
+  it("ne dit jamais « réseau » ni « mise en relation »", async () => {
+    for (const accord of ["f", "m", undefined] as const) {
+      const { text } = await rendre({ ...BASE, equipe: { ...EQUIPE, accord } });
+      expect(text).not.toMatch(/réseau|mise en relation/i);
+    }
+  });
+});
+
+describe("correctifs B (recette apporteurs du 2026-12-21)", () => {
+  it("« Bonjour … » vient AVANT la référence, avec ou sans `equipe`", async () => {
+    for (const payload of [BASE, { ...BASE, equipe: EQUIPE }]) {
+      const { text } = await rendre(payload);
+      const bonjour = text.indexOf("Bonjour Monsieur Martin,");
+      const reference = text.indexOf("Référence : ");
+      expect(bonjour).toBeGreaterThanOrEqual(0);
+      expect(bonjour).toBeLessThan(reference);
+      expect(text.match(/Bonjour Monsieur Martin,/g)).toHaveLength(1);
+    }
+  });
+
+  it("signature et pied écrivent « Axion-IA.com » ; la raison sociale de la mention légale reste", async () => {
+    const { text } = await rendre({ ...BASE, equipe: EQUIPE });
+    expect(EMAIL_SIGNATURE.roleFr).toBe("Fondateur & CEO · Axion-IA.com");
+    expect(EMAIL_SIGNATURE.roleEn).toBe("Founder & CEO · Axion-IA.com");
+    expect(text).not.toMatch(/Axion-IA(?!\.com)\b/);
+    expect(text).toContain(`${EMAIL_LEGAL.legalName} ·`);
+    expect(text).toMatch(/© \d{4} Axion-IA\.com/);
   });
 });

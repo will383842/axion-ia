@@ -1,12 +1,9 @@
 // Bloc « Donnez-lui envie de réserver une visio » : le lien personnel d'une déclaration et trois messages prêts à
 // copier (e-mail, message court, LinkedIn). Composant SANS état propre : seul `BoutonCopier` est client.
 //
-// ⚠️ NON BRANCHÉ. Pour l'afficher sous une déclaration (dans `ListeDeclarations.tsx`, sans toucher
-// `DeclarationEntreprise.tsx`), la page serveur doit, pour chaque déclaration, et SEULEMENT si
-// `lienReservationActif()` : `const code = await assurerCodeReservation(presentationId)`, puis passer
-// `lien={urlLienReservation(code)}`, `prenom`, `entreprise` et `prenomApporteur` à `<BlocLienReservation />`.
-// `ListeDeclarations` est un composant qui reçoit déjà ses lignes : il faut y ajouter ces champs, ce qui dépasse
-// l'import d'une ligne — c'est la branche à faire dans un lot suivant. Pas de compteur de validations ici.
+// Branché par `entreprises/page.tsx` (calcul serveur, SEULEMENT si `lienReservationActif()`, pour les déclarations
+// réservées de CET apporteur) puis `ListeDeclarations.tsx`, dans un <details> replié par déclaration. Pas de
+// compteur de validations ici.
 
 import {
   messagesLienReservation,
@@ -34,17 +31,18 @@ function Message({ titre, texte, objet }: { titre: string; texte: string; objet?
   );
 }
 
-export function BlocLienReservation(props: DonneesMessages) {
+export function BlocLienReservation({ uid = "", ...props }: DonneesMessages & { uid?: string }) {
   const m = messagesLienReservation(props);
+  const idTitre = uid ? `bloc-lien-reservation-${uid}` : "bloc-lien-reservation";
   return (
-    <section aria-labelledby="bloc-lien-reservation" className="mt-6">
-      <h3 id="bloc-lien-reservation" className="text-[22px] font-bold">
+    <section aria-labelledby={idTitre} className="mt-6">
+      <h3 id={idTitre} className="text-[22px] font-bold">
         Donnez-lui envie de réserver une visio
       </h3>
       <p className="mt-2 text-[18px] leading-relaxed">
-        Voici le lien personnel de cette déclaration. Il mène au Diagnostic IA d&apos;Axion-IA.com
-        et rattache le rendez-vous à votre déclaration. Choisissez le message qui vous convient,
-        copiez-le et envoyez-le vous-même.
+        Voici le lien personnel de cette déclaration. Il mène au premier échange gratuit
+        d&apos;Axion-IA.com et rattache le rendez-vous à votre déclaration. Choisissez le message
+        qui vous convient, copiez-le et envoyez-le vous-même.
       </p>
       <p className="mt-2 text-[18px] font-bold break-all">{props.lien}</p>
       <ul className="mt-4 grid gap-4">

@@ -18,9 +18,9 @@ export const THOIRY_COPY: VilleCopy = {
   ecosystemEn:
     "Thoiry s'inscrit dans le pays de Gex, l'un des territoires français les plus dynamiques grâce à sa proximité immédiate avec Genève et le CERN. L'économie frontalière y irrigue un tissu de PME tertiaires, de services aux entreprises et de professions libérales, tandis que la forte croissance démographique soutient les TPE artisanales du bâtiment et un commerce de proximité prospère. Cette singularité transfrontalière impose des enjeux de multilinguisme et de conformité multi-juridiction que l'IA peut adresser pour fluidifier la gestion et la relation client.",
   distancesFr:
-    "Genève centre à 15 min, Saint-Genis-Pouilly et le CERN à 5 min, Gex à 5 min, aéroport de Genève-Cointrin à 20 min et Lyon à 1h30. Nous intervenons partout en France, sur place ou à distance.",
+    "Genève centre à 15 min, Saint-Genis-Pouilly et le CERN à 5 min, Gex à 5 min, aéroport de Genève-Cointrin à 20 min et Lyon à 1h30. Nous intervenons partout en France, dans vos locaux.",
   distancesEn:
-    "Genève centre à 15 min, Saint-Genis-Pouilly et le CERN à 5 min, Gex à 5 min, aéroport de Genève-Cointrin à 20 min et Lyon à 1h30. Nous intervenons partout en France, sur place ou à distance.",
+    "Genève centre à 15 min, Saint-Genis-Pouilly et le CERN à 5 min, Gex à 5 min, aéroport de Genève-Cointrin à 20 min et Lyon à 1h30. Nous intervenons partout en France, dans vos locaux.",
   topSectorsNaf: [
     "Services tertiaires frontaliers",
     "Professions libérales et conseil",
@@ -53,7 +53,7 @@ export const THOIRY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Thoiry et dans tout le pays de Gex ?",
-      a: "Oui, Axion-IA.com accompagne les TPE et PME de Thoiry, Saint-Genis-Pouilly, Gex, Ferney-Voltaire et Divonne. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Thoiry, Saint-Genis-Pouilly, Gex, Ferney-Voltaire et Divonne. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec l'économie frontalière genevoise ?",
@@ -69,7 +69,7 @@ export const THOIRY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Thoiry ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Thoiry, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Thoiry, comme partout en France.",
     },
     {
       q: "Comment Axion-IA.com garantit-il la conformité RGPD à Thoiry ?",

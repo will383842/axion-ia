@@ -13,7 +13,7 @@
 
 // ⚠️ Atteint par le WORKER (passage quotidien, tsx hors Next) : aucun `server-only` ici.
 
-import { paiementIntegralLe, paiementsIntegrauxParFacture } from "./paiement-integral";
+import { paiementsIntegrauxParFacture } from "./paiement-integral";
 import {
   ACTIVITE_PRIME_CHALLENGE,
   LIBELLE_PRIME_PAR_DEFAUT,
@@ -376,9 +376,12 @@ export async function statutApresVigilance(
     cumulVigilanceCents(apporteurId, saufId),
     piecesVigilanceValides(apporteurId, maintenant),
   ]);
+  // Le cumul est en TTC (art. 6.2) : la nouvelle commission s'y ajoute en TTC aussi, au régime
+  // applicable aujourd'hui, comme `cumulVigilanceCents` et la facturation.
+  const regime = (await regimeApplicableAu(apporteurId, jourParis(maintenant))).regimeTva;
   const v = etatVigilance({
     cumulCents: cumul,
-    nouvelleCents: montantCents,
+    nouvelleCents: totalTtcPieceCents(regime, [montantCents]),
     piecesValides: valides,
   });
   return { statut: v.attendre ? "en_attente_vigilance" : "due", demander: v.demander };
@@ -793,12 +796,17 @@ export async function lireCommissions(
   const numero = new Map(factures.map((f) => [f.id, f.numero]));
   const paye = new Map(factures.map((f) => [f.id, f.paidAt]));
   // Une seule source pour l'échéance de 30 jours : le paiement intégral de la commande.
-  const integral = new Map<string, Date | null>();
-  for (const l of lignes) {
-    if (estPrimeChallenge(l)) continue;
-    if (l.statut !== "due" || !l.autofactureNumero || integral.has(l.factureId)) continue;
-    integral.set(l.factureId, await paiementIntegralLe([l.factureId]));
-  }
+  // IMP-20b : UNE lecture pour toute la page (c'était une requête par ligne : N+1).
+  const aIntegrer = [
+    ...new Set(
+      lignes
+        .filter((l) => !estPrimeChallenge(l) && l.statut === "due" && l.autofactureNumero)
+        .map((l) => l.factureId),
+    ),
+  ];
+  const integral = aIntegrer.length
+    ? await paiementsIntegrauxParFacture(aIntegrer)
+    : new Map<string, Date | null>();
   return lignes.map((l) => ({
     id: l.id,
     apporteurId: l.apporteurId,
@@ -1019,7 +1027,7 @@ export async function genererPdfAutofacture(e: {
    * Identifiant de TENTATIVE (émission : `facturation.ts`). Présent, le PDF est déposé sous une clé
    * PROPRE à la tentative (`…/<numero>.<tentative>.pdf`) et `cleDefinitive` dit où le publier une
    * fois la transaction validée : un job relancé pendant qu'un premier tourne n'écrase jamais le
-   * PDF du vainqueur (#2464, point 14). Absent : dépôt direct sous la clé définitive (régénération).
+   * PDF du vainqueur (PR 2464, point 14). Absent : dépôt direct sous la clé définitive (régénération).
    */
   tentative?: string;
 }): Promise<{

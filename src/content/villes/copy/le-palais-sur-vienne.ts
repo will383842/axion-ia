@@ -49,7 +49,7 @@ export const LE_PALAIS_SUR_VIENNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il au Palais-sur-Vienne ?",
-      a: "Oui, Axion-IA.com intervient au Palais-sur-Vienne et dans toute l'agglomération nord de Limoges (Ambazac, Rilhac-Rancon, Bonnac-la-Côte). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient au Palais-sur-Vienne et dans toute l'agglomération nord de Limoges (Ambazac, Rilhac-Rancon, Bonnac-la-Côte). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs accompagnez-vous au Palais-sur-Vienne ?",
@@ -65,7 +65,7 @@ export const LE_PALAIS_SUR_VIENNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention sur site ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, format atelier pratique dans vos locaux. Vos équipes repartent autonomes avec les outils IA configurés.",
+      a: "Nous intervenons partout en France. Intervention 1 journée minimum, format atelier pratique dans vos locaux. Vos équipes repartent autonomes avec les outils IA configurés.",
     },
   ],
 };

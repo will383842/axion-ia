@@ -1,0 +1,140 @@
+// Page « À relire » (lot L2 de F156) : les fiches écrites qui attendent une décision.
+// Le cadre (menu + garde d'accès) vient du layout et de `Cadre`. L'état (filtre) est dans
+// l'adresse ; les décisions passent par les actions serveur EXISTANTES (enveloppes de `actions.ts`).
+// Tolère les bases factices du build : chaque lecture se rabat sur « rien ».
+
+import "@/features/console-contenus/relire/relire.css";
+import Link from "next/link";
+import { cookies } from "next/headers";
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
+import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
+import { seuilMinDepuisReglage } from "@/server/content-gen/quality/reglages-boucle-defauts";
+import { peutEcrire } from "@/server/auth/habilitations";
+import { Cadre, compterARelire } from "@/features/console-contenus/contrat-serveur";
+import { filtreARelire } from "@/features/console-contenus/compteurs-donnees";
+import { lienConsole } from "@/features/console-contenus/liens";
+import { Bloques } from "@/features/console-contenus/relire/Bloques";
+import { BandeauMessage, Liste } from "@/features/console-contenus/relire/Liste";
+import {
+  FILTRES,
+  compterParFamille,
+  estSousSeuil,
+  ficheDepuisLigne,
+  filtrer,
+  lireFiltre,
+  type FicheARelire,
+} from "@/features/console-contenus/relire/donnees";
+import {
+  COOKIE_MESSAGE,
+  lireMessage,
+  refusAfficheSousFiche,
+} from "@/features/console-contenus/relire/message";
+
+export const dynamic = "force-dynamic";
+
+/** Garde-fou de lecture : la file n'a jamais approché ce volume. Le total, lui, vient d'un `count`. */
+const MAX_FICHES = 500;
+
+// Aucune erreur n'est avalée : une panne de base remonte à `error.tsx` de la console.
+// Même définition de « à relire » que la pastille du menu : `filtreARelire()`.
+async function lireFiches(): Promise<ReadonlyArray<FicheARelire>> {
+  const jobs = await prisma.contentGenJob.findMany({
+    where: filtreARelire(),
+    orderBy: { createdAt: "desc" },
+    take: MAX_FICHES,
+    select: {
+      id: true,
+      createdAt: true,
+      completedAt: true,
+      contentType: true,
+      anchorVilleSlug: true,
+      qualityScore: true,
+      outputJsonRaw: true,
+      campaign: { select: { name: true } },
+      reviewQueue: { select: { id: true, status: true } },
+      errorMessage: true,
+    },
+  });
+  return jobs.map(ficheDepuisLigne);
+}
+
+export default async function PageARelire({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ adminPrefix: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { adminPrefix } = await params;
+  const filtre = lireFiltre((await searchParams).filtre);
+  const maintenant = new Date(); // UN instant figé pour toute la page
+
+  const session = (await auth()) as { user?: { role?: string | null } | null } | null;
+  const ecrit = peutEcrire(session?.user?.role ?? null);
+
+  // Seuil : même lecture que `ReviewDetailV2` et que `approveReview` (défaut partagé si illisible).
+  const reglage = await readContentGenConfigDirect<unknown>("quality_loop", {}).catch(() => ({}));
+  const seuil = seuilMinDepuisReglage(reglage);
+
+  const [toutes, total] = await Promise.all([lireFiches(), compterARelire()]);
+  const comptes = { ...compterParFamille(toutes), tous: total };
+  const visibles = filtrer(toutes, filtre);
+  const bloquees = visibles.filter((f) => estSousSeuil(f.note, seuil));
+  const aRelire = visibles.filter((f) => !estSousSeuil(f.note, seuil));
+
+  const message = lireMessage((await cookies()).get(COOKIE_MESSAGE)?.value);
+
+  return (
+    <Cadre adminPrefix={adminPrefix} actif="relire">
+      <h1>
+        À <em>relire</em>
+      </h1>
+      <p className="cc-date">
+        Lisez, corrigez si besoin, puis approuvez : l&apos;article est publié tout de suite.
+      </p>
+
+      {message && !refusAfficheSousFiche(message, aRelire, bloquees) ? (
+        <BandeauMessage message={message} />
+      ) : null}
+
+      <nav aria-label="Filtrer par famille" className="cc-filtres">
+        {FILTRES.map((f) => (
+          <Link
+            key={f.valeur}
+            className="cc-filtre"
+            href={lienConsole(adminPrefix, "relire", {
+              filtre: f.valeur === "tous" ? undefined : f.valeur,
+            })}
+            aria-current={f.valeur === filtre ? "page" : undefined}
+          >
+            {f.libelle} · {comptes[f.valeur]}
+          </Link>
+        ))}
+      </nav>
+
+      <section aria-labelledby="titre-a-relire">
+        <h2 id="titre-a-relire" className="cc-sr">
+          Prêtes à relire ({aRelire.length})
+        </h2>
+        <Liste
+          adminPrefix={adminPrefix}
+          fiches={aRelire}
+          seuil={seuil}
+          maintenant={maintenant}
+          peutEcrire={ecrit}
+          message={message}
+        />
+      </section>
+
+      <Bloques
+        adminPrefix={adminPrefix}
+        fiches={bloquees}
+        seuil={seuil}
+        maintenant={maintenant}
+        peutEcrire={ecrit}
+        message={message}
+      />
+    </Cadre>
+  );
+}

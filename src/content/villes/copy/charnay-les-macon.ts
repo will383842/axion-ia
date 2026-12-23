@@ -65,7 +65,7 @@ export const CHARNAY_LES_MACON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Charnay-lès-Mâcon ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Charnay-lès-Mâcon, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Charnay-lès-Mâcon, comme partout en France.",
     },
   ],
 };

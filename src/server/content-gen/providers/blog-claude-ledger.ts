@@ -14,7 +14,12 @@ import { UnrecoverableError } from "bullmq";
 import { Prisma } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import { BLOG_TYPES, tousLesTypes, typesClaudeAutorises } from "./types-claude";
-import { CLES_PILOTAGE, lireSousPlafondsPilotage } from "./blog-claude-plafonds";
+import {
+  BORNE_JOUR_USD,
+  BORNE_MOIS_USD,
+  CLES_PILOTAGE,
+  lireSousPlafondsPilotage,
+} from "./blog-claude-plafonds";
 
 /**
  * Les 4 types blog (défaut de `CONTENT_GEN_CLAUDE_TYPES`). Ré-exporté pour compatibilité ;
@@ -23,8 +28,8 @@ import { CLES_PILOTAGE, lireSousPlafondsPilotage } from "./blog-claude-plafonds"
 export { BLOG_TYPES };
 
 /** Bornes de GARDE du dépôt (pas les plafonds réels, posés en base). */
-export const BORNE_DURE_JOUR_USD = 20;
-export const BORNE_DURE_MOIS_USD = 300;
+export const BORNE_DURE_JOUR_USD = BORNE_JOUR_USD;
+export const BORNE_DURE_MOIS_USD = BORNE_MOIS_USD;
 /** Marge d'estimation historique d'un appel (anthropic.ts), ajoutée à la réserve Qualiopi. */
 export const MARGE_ESTIMATION_USD = 0.15;
 
@@ -53,6 +58,8 @@ export class BlogClaudeRefusError extends UnrecoverableError {
   constructor(
     message: string,
     public readonly code: CodeRefusBlogClaude,
+    /** Cumul et plafond lus au refus (plafond jour / mois), pour l'alerte Telegram. */
+    public readonly chiffres?: { readonly cumulUsd: number; readonly plafondUsd: number },
   ) {
     super(message);
     this.name = "BlogClaudeRefusError";
@@ -279,12 +286,14 @@ export async function reserverCout(p: ParamsReservation): Promise<Reservation> {
           throw new BlogClaudeRefusError(
             "Plafond du jour du contenu via Claude atteint",
             "plafond_jour",
+            { cumulUsd: cumulJourUsd, plafondUsd: p.plafondJourUsd },
           );
         }
         if (cumulMoisBlogUsd > p.plafondMoisBlogUsd) {
           throw new BlogClaudeRefusError(
             "Plafond du mois du contenu via Claude atteint",
             "plafond_mois",
+            { cumulUsd: cumulMoisBlogUsd, plafondUsd: p.plafondMoisBlogUsd },
           );
         }
 

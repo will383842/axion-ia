@@ -49,7 +49,7 @@ export const LAVAUR_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Lavaur et dans le Vaurais ?",
-      a: "Oui, Axion-IA.com intervient à Lavaur et dans tout le pays vauréen (Saint-Sulpice-la-Pointe, Graulhet, Puylaurens, Saïx). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Lavaur et dans tout le pays vauréen (Saint-Sulpice-la-Pointe, Graulhet, Puylaurens, Saïx). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Lavaur ?",

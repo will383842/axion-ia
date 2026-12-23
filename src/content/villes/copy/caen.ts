@@ -40,19 +40,19 @@ export const CAEN_COPY: VilleCopy = {
       en: "AI implementation in Caen: we deploy AI into your existing tools (CRM, ERP, industrial systems, LIMS) with contractually-costed ROI. Your teams stay in control, no Axion-IA.com dependency.",
     },
     unAUn: {
-      fr: "Coaching IA individuel à Caen : accompagnement 1-to-1 pour dirigeants, managers et experts qui veulent monter en compétence IA à leur rythme — sessions sur site ou à distance, cas d'usage ancrés dans votre réalité sectorielle caennaise.",
+      fr: "Coaching IA individuel à Caen : accompagnement 1-to-1 pour dirigeants, managers et experts qui veulent monter en compétence IA à leur rythme — sessions dans vos locaux, cas d'usage ancrés dans votre réalité sectorielle caennaise.",
       en: "Individual AI coaching in Caen: 1-to-1 support for executives, managers and experts who want to build AI skills at their own pace — on-site or remote sessions, use cases grounded in your Caen sector reality.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI caennaises — site vitrine premium pour électronique embarquée, semi-conducteurs et automobile (NXP, Bosch, Renault Trucks), espace client interactif R&D EffiScience ou filière équine Hippolia, dashboard métier connecté à votre CRM/ERP ou systèmes industriels. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Caen SMEs/mid-caps — premium showcase site for embedded electronics, semiconductors and automotive (NXP, Bosch, Renault Trucks), interactive customer space for EffiScience R&D or Hippolia equine cluster, business dashboard connected to your CRM/ERP or industrial systems. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI caennaises — site vitrine pour électronique embarquée, semi-conducteurs et automobile, espace client interactif R&D EffiScience ou filière équine Hippolia, dashboard métier connecté à votre CRM/ERP ou systèmes industriels. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Caen SMEs/mid-caps — showcase site for embedded electronics, semiconductors and automotive (NXP, Bosch, Renault Trucks), interactive customer space for EffiScience R&D or Hippolia equine cluster, business dashboard connected to your CRM/ERP or industrial systems. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Caen (14) sur site — hypercentre, technopôle EffiScience, plateau Nord (UCN/ENSICAEN/CHU), ZAC Presqu'île et communes du bassin Caen la Mer. Nous accompagnons les TPE, PME, ETI et grandes entreprises caennaises (industrie, électronique, santé, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Caen (14) dans vos locaux — hypercentre, technopôle EffiScience, plateau Nord (UCN/ENSICAEN/CHU), ZAC Presqu'île et communes du bassin Caen la Mer. Nous accompagnons les entreprises, ETI et grandes entreprises caennaises (industrie, électronique, santé, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy that intervenes in Caen (14) on site — city centre, EffiScience technopole, Plateau Nord (UCN/ENSICAEN/CHU), ZAC Presqu'île and communes across the Caen la Mer area. We support Caen micro-businesses, SMEs, mid-caps and large enterprises (industry, electronics, health, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Caen (14) at your premises — city centre, EffiScience technopole, Plateau Nord (UCN/ENSICAEN/CHU), ZAC Presqu'île and communes across the Caen la Mer area. We support Caen micro-businesses, SMEs, mid-caps and large enterprises (industry, electronics, health, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "agro, défense & santé",
 
@@ -82,7 +82,7 @@ export const CAEN_COPY: VilleCopy = {
     },
     {
       q: "Avez-vous des cas clients dans le bassin Caen la Mer ?",
-      a: "Oui. Nos références incluent des entreprises du secteur industriel, de l'électronique et des services caennais. Les cas récents sont consultables dans la rubrique Cas concrets, filtrables par ville.",
+      a: "Nous ne publions pas encore de cas client. La Journée IA part de vos tâches réelles, dans vos locaux, et son rapport chiffre les gains en heures et en euros.",
     },
     {
       q: "Quels secteurs sont prioritaires à Caen pour une mission IA ?",
@@ -281,7 +281,7 @@ export const CAEN_COPY: VilleCopy = {
           },
           {
             q: "Do you cover basin communes (Mondeville, Colombelles, Hérouville-Saint-Clair)?",
-            a: "Yes. Axion-IA.com works anywhere in France, on site or remotely, including across the full Caen la Mer area — from Mondeville (Bosch) to Colombelles (NXP, EffiScience), Hérouville-Saint-Clair to Ifs and Bretteville-sur-Odon.",
+            a: "Yes. Axion-IA.com works at your premises anywhere in France, including across the full Caen la Mer area — from Mondeville (Bosch) to Colombelles (NXP, EffiScience), Hérouville-Saint-Clair to Ifs and Bretteville-sur-Odon.",
           },
           {
             q: "Do I need AI maturity to engage you?",
@@ -482,7 +482,7 @@ export const CAEN_COPY: VilleCopy = {
       fr: {
         hero: "L'implémentation IA Axion-IA.com à Caen met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux caennais — hypercentre, EffiScience, plateau Nord ou commune du bassin Caen la Mer.",
         whyHere: [
-          "Caen concentre une part croissante de nos missions d'implémentation, principalement dans l'industrie électronique (NXP, Bosch), l'automobile (Renault Trucks), la santé-recherche (CHU, UCN, GREYC) et les services numériques (EffiScience).",
+          "Caen concentre une part croissante des missions d'implémentation, principalement dans l'industrie électronique (NXP, Bosch), l'automobile (Renault Trucks), la santé-recherche (CHU, UCN, GREYC) et les services numériques (EffiScience).",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux caennais : alignement des équipes, accès aux données de production ou cliniques, validation des intégrations CRM/ERP/LIMS.",
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction ou responsable technique.",
           "Recette finale toujours en présentiel à Caen : passation de pouvoir, formation des équipes sur leur poste, documentation runbook remise — que ce soit en bureau, en laboratoire ou en atelier industriel.",
@@ -544,7 +544,7 @@ export const CAEN_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions caennaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions caennaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -721,7 +721,7 @@ export const CAEN_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de séances faut-il pour progresser concrètement ?",
-            a: "La plupart de nos clients caennais constatent une progression opérationnelle dès les premières séances. Le programme est calibré en diagnostic initial et ajusté en continu selon votre progression.",
+            a: "La plupart des dirigeants caennais constatent une progression opérationnelle dès les premières séances. Le programme est calibré en diagnostic initial et ajusté en continu selon votre progression.",
           },
           {
             q: "Les sessions se font-elles en présentiel ou à distance ?",

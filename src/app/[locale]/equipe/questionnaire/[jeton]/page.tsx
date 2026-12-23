@@ -38,8 +38,9 @@ export default async function QuestionnaireEquipePage({ params }: Props) {
         <>
           <h1 className="text-fg font-serif text-3xl font-semibold">Votre page web</h1>
           <p className="text-fg-soft mt-2 mb-6 text-sm leading-relaxed">
-            Une dizaine de minutes. Seul votre prénom sera affiché. Votre page est relue avant sa
-            mise en ligne, et rien n&apos;est publié sans votre accord.
+            Une dizaine de minutes. Seul votre prénom sera affiché. Cette page remplace votre page
+            générique : elle est relue avant sa mise en ligne, et votre photo et vos réponses ne
+            sont publiées qu&apos;avec votre accord.
           </p>
           <FormulaireQuestionnaire
             action={envoyerQuestionnaireAction}

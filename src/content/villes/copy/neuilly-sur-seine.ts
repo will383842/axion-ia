@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const NEUILLY_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Neuilly-sur-Seine, commune des Hauts-de-Seine de 59 538 habitants intégrée à la Métropole du Grand Paris et à l'EPT Paris Ouest La Défense. Frontalière de Paris à l'est, Levallois-Perret au nord et Courbevoie au nord-ouest, la ville concentre cabinets de conseil, sièges sociaux, agences de communication et professions libérales. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, relances, knowledge base, OCR), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
+    "Axion-IA.com accompagne les TPE et PME de Neuilly-sur-Seine, commune des Hauts-de-Seine de 59 538 habitants intégrée à la Métropole du Grand Paris et à l'EPT Paris Ouest La Défense. Frontalière de Paris à l'est, Levallois-Perret au nord et Courbevoie au nord-ouest, la ville concentre cabinets de conseil, sièges sociaux, agences de communication et professions libérales. Notre équipe se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, relances, knowledge base, OCR), pour les TPE et les PME.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Neuilly-sur-Seine, commune des Hauts-de-Seine de 59 538 habitants intégrée à la Métropole du Grand Paris et à l'EPT Paris Ouest La Défense. Frontalière de Paris à l'est, Levallois-Perret au nord et Courbevoie au nord-ouest, la ville concentre cabinets de conseil, sièges sociaux, agences de communication et professions libérales. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, relances, knowledge base, OCR), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
+    "Axion-IA.com accompagne les TPE et PME de Neuilly-sur-Seine, commune des Hauts-de-Seine de 59 538 habitants intégrée à la Métropole du Grand Paris et à l'EPT Paris Ouest La Défense. Frontalière de Paris à l'est, Levallois-Perret au nord et Courbevoie au nord-ouest, la ville concentre cabinets de conseil, sièges sociaux, agences de communication et professions libérales. Notre équipe se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, relances, knowledge base, OCR), pour les TPE et les PME.",
   directAnswerFr:
     "Axion-IA.com intervient à Neuilly-sur-Seine (Hauts-de-Seine, EPT Paris Ouest La Défense) auprès des TPE, PME et professions libérales du quartier d'affaires axial Champs-Élysées / La Défense. Williams intervient sur site pour un Audit sur place 4h à {{price:audit-flash|flat}}, une intervention ciblée à {{price:intervention-4h|flat}} ou une implémentation complète à partir de {{price:impl-poc|entry}}, livrée en code custom (Python, Node, n8n self-host), conforme RGPD, hébergée en Europe et sans no-code propriétaire.",
   directAnswerEn:
@@ -142,7 +142,7 @@ export const NEUILLY_SUR_SEINE_COPY: VilleCopy = {
           "French capital of luxury and cosmetics headquarters: Chanel (135 avenue Charles-de-Gaulle), Sephora-LVMH (rue Ybry) and Dior set e-commerce, multilingual product page, configurator and mobile-experience standards that we power with semantic search and AI content generation.",
           "Media, broadcast and advertising hub with Groupe M6 (89 avenue Charles-de-Gaulle), RTL and JCDecaux: high-traffic content portals, digital asset management (DAM), AI-assisted recommendation and moderation demand performant, observable platforms.",
           "Concentration of consulting and audit firms — Deloitte, PwC, Bureau Veritas — and business legal professions (lawyers, notaries): we build secure client portals, RAG knowledge bases and document assistants with strict GDPR isolation of sensitive data.",
-          "Exceptional density of around 13,000 companies over 3.7 km². Axion-IA.com works anywhere in France, on site or remotely, including in Neuilly-sur-Seine: kick-off and acceptance in person at your offices.",
+          "Exceptional density of around 13,000 companies over 3.7 km². Axion-IA.com works at your premises anywhere in France, including in Neuilly-sur-Seine: kick-off and acceptance in person at your offices.",
         ],
         methodology: [
           {
@@ -212,7 +212,7 @@ export const NEUILLY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Do you work on site in Neuilly-sur-Seine?",
-            a: "Yes. Axion-IA.com works anywhere in France, on site or remotely, including at your offices on avenue Charles-de-Gaulle, Île de la Jatte or the Ybry district, and in neighboring towns (Levallois-Perret, Courbevoie, Puteaux, La Défense, Paris 16th and 17th).",
+            a: "Yes. Axion-IA.com works at your premises anywhere in France, including at your offices on avenue Charles-de-Gaulle, Île de la Jatte or the Ybry district, and in neighboring towns (Levallois-Perret, Courbevoie, Puteaux, La Défense, Paris 16th and 17th).",
           },
           {
             q: "How fast is a quote and what technology do you use?",
@@ -236,7 +236,7 @@ export const NEUILLY_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Quelles communes proches de Neuilly-sur-Seine couvrez-vous ?",
-      a: "Axion IA intervient partout en France, sur site ou à distance : à Neuilly-sur-Seine comme à Levallois-Perret, Courbevoie, Puteaux, La Défense, Paris 16e et Paris 17e.",
+      a: "Axion IA intervient partout en France, dans vos locaux : à Neuilly-sur-Seine comme à Levallois-Perret, Courbevoie, Puteaux, La Défense, Paris 16e et Paris 17e.",
     },
     {
       q: "Quels secteurs neuilléens Axion-IA.com accompagne-t-il en priorité ?",

@@ -1,0 +1,57 @@
+/**
+ * @vitest-environment node
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// Régime garde (lot L3) : l'empreinte d'e-mail d'un blocage de déclaration est pseudonymisée ; elle est remise à NULL
+// avec la personne (même sort que `contact_email_hash`). La ligne reste : motif et dates sont la preuve contractuelle.
+vi.mock("server-only", () => ({}));
+
+const h = vi.hoisted(() => ({
+  blocages: vi.fn(),
+  demandes: vi.fn(),
+}));
+
+vi.mock("@/lib/security/email-hash", () => ({
+  hashEmail: () => "h",
+  hashEmailForLookup: () => "empreinte-lookup",
+}));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    submission: { findMany: async () => [], updateMany: async () => ({ count: 1 }) },
+    teamMemberDemande: { findMany: async () => [], updateMany: h.demandes },
+    apporteurBlocageDeclaration: { updateMany: h.blocages },
+  },
+}));
+
+import { eraseSubmissionsForEmail } from "@/lib/rgpd-erase";
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  h.demandes.mockResolvedValue({ count: 0 });
+  h.blocages.mockResolvedValue({ count: 1 });
+});
+
+describe("effacement d'une personne : blocages de déclaration", () => {
+  it("remet l'empreinte d'e-mail des blocages à NULL, sans supprimer la ligne", async () => {
+    await eraseSubmissionsForEmail("personne@exemple.invalid");
+    expect(h.blocages).toHaveBeenCalledWith({
+      where: { empreinteEmail: "empreinte-lookup" },
+      data: { empreinteEmail: null },
+    });
+  });
+
+  it("table pas encore migrée (P2021) : l'effacement aboutit", async () => {
+    h.blocages.mockRejectedValue(Object.assign(new Error("absente"), { code: "P2021" }));
+    await expect(eraseSubmissionsForEmail("personne@exemple.invalid")).resolves.toEqual({
+      anonymized: 1,
+    });
+  });
+
+  it("toute autre panne remonte (pas d'effacement silencieusement incomplet)", async () => {
+    h.blocages.mockRejectedValue(new Error("connexion perdue"));
+    await expect(eraseSubmissionsForEmail("personne@exemple.invalid")).rejects.toThrow(
+      "connexion perdue",
+    );
+  });
+});

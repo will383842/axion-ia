@@ -93,14 +93,18 @@ describe("CategoryArticleCard — photo et priorité", () => {
         author={article.author}
         imageUrl={article.featuredImage}
         imageAlt={article.featuredImageAlt}
+        photographerName="Jane Doe"
+        photographerUrl="https://unsplash.com/@jane"
       />,
     );
     const img = container.querySelector("img");
     expect(img).not.toBeNull();
-    expect(img).toHaveAttribute("src", article.featuredImage);
+    // F122 : photo Unsplash servie depuis son URL, largeur adaptée dans l'URL, crédit en texte.
+    expect(img?.getAttribute("src")).toMatch(/^https:\/\/images\.unsplash\.com\/photo-1\?.*w=800/);
+    expect(container.textContent).toContain("Photo : Jane Doe sur Unsplash");
     expect(img).toHaveAttribute("alt", article.featuredImageAlt);
     expect(img).toHaveAttribute("width", "640");
-    expect(img).toHaveAttribute("height", "400");
+    expect(img).toHaveAttribute("height", "360");
     expect(img).toHaveAttribute("loading", "lazy");
     expect(img?.getAttribute("data-priority")).toBe("false");
   });
@@ -119,7 +123,7 @@ describe("CategoryArticleCard — photo et priorité", () => {
     );
     const img = container.querySelector("img");
     expect(img).toHaveAttribute("width", "1024");
-    expect(img).toHaveAttribute("height", "640");
+    expect(img).toHaveAttribute("height", "576");
     expect(img).toHaveAttribute("loading", "eager");
     expect(img).toHaveAttribute("fetchpriority", "high");
     expect(img?.getAttribute("data-priority")).toBe("true");

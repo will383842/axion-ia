@@ -49,11 +49,11 @@ export const VILLEMOISSON_SUR_ORGE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Villemoisson-sur-Orge ?",
-      a: "Oui, Axion-IA.com intervient à Villemoisson-sur-Orge et toute la vallée de l'Orge (Sainte-Geneviève-des-Bois, Épinay-sur-Orge, Morsang-sur-Orge, Juvisy-sur-Orge). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Villemoisson-sur-Orge et toute la vallée de l'Orge (Sainte-Geneviève-des-Bois, Épinay-sur-Orge, Morsang-sur-Orge, Juvisy-sur-Orge). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Villemoisson-sur-Orge  ?",
-      a: "L'audit sur place IA à Villemoisson-sur-Orge débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux TPE et PME locales. ROI chiffré et plan d'action livré sous 48h.",
+      a: "L'audit sur place IA à Villemoisson-sur-Orge débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux TPE et PME locales. ROI chiffré et plan d'action écrit.",
     },
     {
       q: "Accompagnez-vous les professions libérales de Villemoisson-sur-Orge ?",
@@ -65,7 +65,7 @@ export const VILLEMOISSON_SUR_ORGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Villemoisson-sur-Orge ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Villemoisson-sur-Orge, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Villemoisson-sur-Orge, comme partout en France.",
     },
   ],
 };

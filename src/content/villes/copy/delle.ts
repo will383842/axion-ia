@@ -49,7 +49,7 @@ export const DELLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Delle et frontière suisse ?",
-      a: "Oui. Nous intervenons à Delle et dans tout le bassin transfrontalier sud du Territoire de Belfort (Belfort, Montbéliard, Boncourt côté suisse), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Delle et dans tout le bassin transfrontalier sud du Territoire de Belfort (Belfort, Montbéliard, Boncourt côté suisse), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et sous-traitance ?",
@@ -65,7 +65,7 @@ export const DELLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Delle ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Delle, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Delle, comme partout en France.",
     },
   ],
 };

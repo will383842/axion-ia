@@ -236,7 +236,7 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
     },
     {
       q: "Quelles communes autour de Villeneuve-Saint-Georges couvrez-vous ?",
-      a: "Nous couvrons les communes limitrophes de Villeneuve-Saint-Georges : Choisy-le-Roi, Crosne, Montgeron, Orly, Valenton, Vigneux-sur-Seine et Villeneuve-le-Roi (séparée par la Seine). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous couvrons les communes limitrophes de Villeneuve-Saint-Georges : Choisy-le-Roi, Crosne, Montgeron, Orly, Valenton, Vigneux-sur-Seine et Villeneuve-le-Roi (séparée par la Seine). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Villeneuve-Saint-Georges ?",
@@ -248,7 +248,7 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
     },
     {
       q: "Vous déplacez-vous sur site à Villeneuve-Saint-Georges ?",
-      a: "Oui, notre équipe se déplace directement à Villeneuve-Saint-Georges pour audits, interventions et implémentations. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, notre équipe se déplace directement à Villeneuve-Saint-Georges pour audits, interventions et implémentations. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

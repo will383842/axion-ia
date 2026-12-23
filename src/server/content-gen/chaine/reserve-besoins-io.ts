@@ -17,7 +17,12 @@
 
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { buildStub, estTableAbsente } from "@/server/seo-pilotage/interrupteur";
-import { filtrerNouvelles, ligneDepuisBesoin, type LigneReserve } from "./reserve-besoins";
+import {
+  STATUT_NOUVEAU,
+  filtrerNouvelles,
+  ligneDepuisBesoin,
+  type LigneReserve,
+} from "./reserve-besoins";
 import {
   chercherBesoins,
   contientDonneePersonnelle,
@@ -178,6 +183,52 @@ export async function enregistrerBesoins(
     return ecrits;
   });
   return { inseres: ids.length, ids, ignorees };
+}
+
+// ── Questions connues du stratège (GEO-D, C64) ──────────────────────────────
+
+export const MAX_BESOINS_NOUVEAUX_LUS = 200;
+
+export interface SourcesQuestionsConnues {
+  /** Requêtes Search Console déjà stockées (lecture base, aucun appel réseau). */
+  readonly requetesSearchConsole: ReadonlyArray<RequeteSearchConsole>;
+  /** Besoins de la réserve au statut « nouveau ». */
+  readonly besoinsReserve: ReadonlyArray<{ readonly question: string; readonly id: string }>;
+}
+
+/**
+ * Lit les deux sources de questions réelles pour le stratège. Interrupteur de la chaîne éteint :
+ * AUCUNE lecture (ni base, ni Search Console). Source indisponible = liste vide, jamais d'erreur.
+ * La réserve n'a pas de colonne « secteur » : le tri par secteur/sujet se fait à l'assemblage
+ * (`questionsConnuesDepuis`, mot significatif commun avec le mot-clé).
+ */
+export async function lireSourcesQuestionsConnues(
+  prisma: PrismaReserveBesoins & PrismaSearchConsole,
+  opts: {
+    readonly env?: Readonly<Record<string, string | undefined>>;
+    readonly maintenant?: () => Date;
+  } = {},
+): Promise<SourcesQuestionsConnues> {
+  const env = opts.env ?? process.env;
+  const vide: SourcesQuestionsConnues = { requetesSearchConsole: [], besoinsReserve: [] };
+  if (!chaineAllumee(env)) return vide;
+  const requetes = await lireRequetesSearchConsole(prisma, {
+    env,
+    ...(opts.maintenant ? { maintenant: opts.maintenant } : {}),
+  });
+  let besoins: SourcesQuestionsConnues["besoinsReserve"] = [];
+  try {
+    const lus = await prisma.contenuBesoin.findMany({
+      where: { statut: STATUT_NOUVEAU },
+      select: { id: true, question: true },
+      orderBy: { createdAt: "desc" },
+      take: MAX_BESOINS_NOUVEAUX_LUS,
+    });
+    besoins = lus;
+  } catch {
+    console.warn("[chaine-r1] lecture de la réserve en échec : source indisponible.");
+  }
+  return { requetesSearchConsole: requetes ?? [], besoinsReserve: besoins };
 }
 
 // ── Passage R1 ──────────────────────────────────────────────────────────────

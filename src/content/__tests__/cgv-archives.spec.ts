@@ -71,6 +71,12 @@ describe("cgv-archives", () => {
     expect(sha).toBe("deebc5ca63b6161b089902ffa527f134d5162b4a0e0237ae2f9540e23f696679");
     expect(texteArchiveCgv("2026-12-14")?.libelle).toBe("14 décembre 2026");
   });
+  it("la version 2026-12-15 est archivée à l'identique (texte avant le minimum de 7 interventions hors métropole)", () => {
+    const fr = CGV_ARCHIVES["2026-12-15"].fr;
+    const sha = createHash("sha256").update(JSON.stringify(fr), "utf8").digest("hex");
+    expect(sha).toBe("989cbe915e15ea6e17bf60d8b27ceefdc48ed75273736d5715fb84cccb095b76");
+    expect(texteArchiveCgv("2026-12-15")?.libelle).toBe("15 décembre 2026");
+  });
   it("texteArchiveCgv rend le libellé de la version 2026-11-19", () => {
     expect(texteArchiveCgv("2026-11-19")?.libelle).toBe("19 novembre 2026");
   });

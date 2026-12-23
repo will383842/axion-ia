@@ -49,11 +49,11 @@ export const RIXHEIM_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Rixheim et dans l'est de Mulhouse ?",
-      a: "Oui, Axion-IA.com intervient à Rixheim et dans toute m2A est (Illzach, Sausheim, Habsheim, Riedisheim). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Rixheim et dans toute m2A est (Illzach, Sausheim, Habsheim, Riedisheim). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Rixheim  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Rixheim souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Rixheim souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les PME de l'édition et impression à Rixheim ?",
@@ -65,7 +65,7 @@ export const RIXHEIM_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Rixheim ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Rixheim appartient à Mulhouse Alsace Agglomération. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Rixheim appartient à Mulhouse Alsace Agglomération. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

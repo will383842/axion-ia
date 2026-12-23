@@ -67,7 +67,13 @@ function rendre(m: MembrePublic) {
   const { fiche, contenu } = ficheDepuisMembre(m, { arriveeLe: new Date("2026-12-14T10:00:00Z") });
   const publique = fichePublique(fiche);
   if (!publique) throw new Error("fiche refusée");
-  const r = render(<HeroCollaborateur fiche={publique} contenu={contenu} />);
+  const r = render(
+    <HeroCollaborateur
+      fiche={publique}
+      contenu={contenu}
+      contact={{ href: `/equipe/${publique.slug}/contact`, libelle: `Écrire à ${publique.nom}` }}
+    />,
+  );
   return { ...r, publique, contenu };
 }
 
@@ -118,21 +124,31 @@ describe("GAB-2 : haut de page v2", () => {
     );
   });
 
-  it("réponse courte : 280 à 450 caractères, origines, précède la photo dans le HTML", () => {
-    const { container, publique } = rendre(membre(CAMILLE_V2));
+  it("réponse courte : 280 à 440 caractères, origines, 1re phrase visible, précède la photo dans le HTML", () => {
+    const sur = {
+      categoryAnswers: {
+        ...CAMILLE_V2.categoryAnswers,
+        categorie: {
+          ...(CAMILLE_V2.categoryAnswers["categorie"] as Record<string, string>),
+          secteur_1_nom: "Bâtiment et travaux publics",
+        },
+      },
+    };
+    const { container, publique } = rendre(membre(CAMILLE_V2, sur));
     const p = container.querySelector("[data-answer]") as HTMLElement;
     expect(p.textContent).toBe(publique.reponseQui);
     expect((p.textContent ?? "").length).toBeGreaterThanOrEqual(280);
-    expect((p.textContent ?? "").length).toBeLessThanOrEqual(450);
+    expect((p.textContent ?? "").length).toBeLessThanOrEqual(440);
     expect(p.getAttribute("data-origine")).toBe("commun");
-    // Les secteurs de la personne cèdent la place si la phrase dépasse 450 caractères.
+    // Sur téléphone, seule la 1re phrase reste visible ; les suivantes sont repliées (`.dbl`) mais dans la page.
+    expect(p.querySelectorAll(".dbl").length).toBeGreaterThanOrEqual(2);
+    expect(p.firstElementChild?.classList.contains("dbl")).toBe(false);
+    expect(p.firstElementChild?.textContent).toMatch(/^Camille aide les dirigeants/);
+    // Le secteur de la personne (de la liste fermée) est cité avec son article.
     const secteurs = Array.from(p.querySelectorAll('[data-origine="personne"]')).map(
       (e) => e.textContent,
     );
-    expect(secteurs.length).toBeGreaterThanOrEqual(1);
-    expect(["artisans du bâtiment", "négoce de matériaux"]).toEqual(
-      expect.arrayContaining(secteurs),
-    );
+    expect(secteurs).toEqual(["le bâtiment et les travaux publics"]);
     const figure = container.querySelector("figure") as HTMLElement;
     expect(p.compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -167,8 +183,9 @@ describe("GAB-2 : haut de page v2", () => {
     expect(container.querySelector(".stk.s1")?.textContent).toContain("69");
     expect(container.querySelector(".tl.t2")?.textContent).toMatch(/\d+\s*ans de métier/);
     expect(container.querySelector(".ras")?.textContent).toContain(
-      "Votre message arrive chez Axion-IA.com, qui vous répond. Vous pouvez aussi réserver une visio.",
+      "Votre message arrive chez Axion-IA.com, qui vous répond.",
     );
+    expect(container.querySelector(".ras")?.textContent).not.toContain("visio");
     expect(container.textContent).not.toMatch(/r[ée]seau/i);
   });
 
@@ -199,13 +216,31 @@ describe("GAB-2 : haut de page v2", () => {
     expect(container.textContent).toContain("Collaborateur · Axion-IA.com");
   });
 
+  it("haut de page : aucune redite, sous-titre « Dans l'équipe depuis », pas de sous-titre vide", () => {
+    const avec = rendre(membre(CAMILLE_V2));
+    expect(avec.container.querySelector("header .acc")?.textContent).toBe(
+      "Dans l'équipe depuis décembre 2026",
+    );
+    expect(avec.container.querySelector("header")?.textContent).not.toMatch(/Axion-IA\.com depuis/);
+    const { fiche, contenu } = ficheDepuisMembre(membre(CAMILLE_V2));
+    const sans = render(<HeroCollaborateur fiche={fichePublique(fiche)!} contenu={contenu} />);
+    expect(sans.container.querySelector("header .acc")).toBeNull();
+  });
+
+  it("étiquette de carte sans ville : le département sans article", () => {
+    const { container } = rendre(membre(CAMILLE_V2, { afficherVille: false }));
+    const etiquette = container.querySelector(".tl.t1 span")?.textContent ?? "";
+    expect(etiquette).toContain("Rhône · 69");
+    expect(etiquette).not.toMatch(/^(le|la|les|l') /i);
+  });
+
   it("ville masquée → « … dans le Rhône »", () => {
     const { container } = rendre(membre(CAMILLE_V2, { afficherVille: false }));
     expect(container.querySelector("h1")?.textContent).toBe(
       "Camille, collaboratrice Axion-IA.com dans le Rhône",
     );
     expect(container.querySelector("[data-answer]")?.textContent).toContain(
-      "d'Axion-IA.com dans le Rhône.",
+      "aide les dirigeants du Rhône à mettre l'IA au travail",
     );
   });
 
@@ -219,30 +254,26 @@ describe("GAB-2 : haut de page v2", () => {
   it("deux boutons : libellés, adresses et suivi exacts ; aucune promesse de transmission", () => {
     const { container, publique } = rendre(membre(CAMILLE_V2));
     const a = container.querySelectorAll("a[data-cta]");
-    expect(a).toHaveLength(2);
-    expect(a[0]?.textContent).toBe("Écrire à Axion-IA.com");
-    expect(a[0]?.getAttribute("href")).toBe(`/contact?depuis=equipe-${publique.slug}`);
+    expect(a).toHaveLength(1);
+    expect(a[0]?.textContent).toBe("Écrire à Camille");
+    expect(a[0]?.getAttribute("href")).toBe(`/equipe/${publique.slug}/contact`);
     expect(a[0]?.getAttribute("data-cta")).toBe(`equipe-${publique.slug}-hero-contact`);
-    expect(a[1]?.textContent).toBe("Réserver un appel avec Axion-IA.com");
-    expect(a[1]?.getAttribute("href")).toBe(`/appel?depuis=equipe-${publique.slug}`);
-    expect(a[1]?.getAttribute("data-cta")).toBe(`equipe-${publique.slug}-hero-appel`);
     // Seule la phrase vraie « … peut en être informé(e) » est permise ; aucune promesse de transmission.
     const sansPhrase = (container.textContent ?? "").replaceAll(
-      "Votre message arrive chez Axion-IA.com, qui vous répond. Vous pouvez aussi réserver une visio.",
+      "Votre message arrive chez Axion-IA.com, qui vous répond.",
       "",
     );
     expect(sansPhrase).not.toMatch(/transmise|informé/);
     expect(container.querySelector('a[href^="tel:"], a[href^="mailto:"]')).toBeNull();
   });
 
-  it("appel final (cta) : mêmes deux boutons ; la prop contact remplace le bouton plein", () => {
+  it("appel final (cta) : un seul bouton vers la page de la personne ; la prop contact le remplace", () => {
     const m = membre(CAMILLE_V2);
     const { fiche, contenu } = ficheDepuisMembre(m);
     const publique = fichePublique(fiche)!;
+    // Page de contact éteinte : aucun bouton, jamais de repli vers Axion-IA.com.
     const bas = render(<ActionsFiche fiche={publique} contenu={contenu} emplacement="cta" />);
-    expect(bas.container.querySelector("a")?.getAttribute("data-cta")).toBe(
-      `equipe-${publique.slug}-cta-contact`,
-    );
+    expect(bas.container.querySelector("a")).toBeNull();
     const avec = render(
       <ActionsFiche
         fiche={publique}
@@ -261,7 +292,11 @@ describe("GAB-2 : haut de page v2", () => {
         contenu={contenu}
         emplacement="hero"
         v4
-        contact={{ href: `/equipe/${publique.slug}/contact`, libelle: "Écrire à Camille" }}
+        contact={{
+          href: `/equipe/${publique.slug}/contact`,
+          libelle: "Écrire à Camille",
+          photo: true,
+        }}
       />,
     );
     expect(v4.container.querySelector("a.b1 .mini img")?.getAttribute("alt")).toBe("");
@@ -270,6 +305,7 @@ describe("GAB-2 : haut de page v2", () => {
       <ActionsFiche fiche={publique} contenu={contenu} emplacement="hero" v4 />,
     );
     expect(sansContact.container.querySelector(".mini")).toBeNull();
+    expect(sansContact.container.querySelectorAll("a")).toHaveLength(0);
     expect(a?.getAttribute("href")).toBe(`/equipe/${publique.slug}/contact`);
   });
 });

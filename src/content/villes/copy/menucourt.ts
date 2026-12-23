@@ -49,7 +49,7 @@ export const MENUCOURT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Menucourt et agglo Cergy-Pontoise ?",
-      a: "Oui. Nous intervenons à Menucourt et dans toute l'agglomération de Cergy-Pontoise (Cergy, Conflans-Sainte-Honorine), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Menucourt et dans toute l'agglomération de Cergy-Pontoise (Cergy, Conflans-Sainte-Honorine), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les commerçants et artisans de Menucourt ?",
@@ -65,7 +65,7 @@ export const MENUCOURT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Menucourt ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

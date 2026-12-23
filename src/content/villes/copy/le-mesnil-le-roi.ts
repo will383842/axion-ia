@@ -65,7 +65,7 @@ export const LE_MESNIL_LE_ROI_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA au Mesnil-le-Roi ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

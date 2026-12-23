@@ -49,7 +49,7 @@ export const PONTCHARRA_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Pontcharra et Combe de Savoie ?",
-      a: "Oui, Axion-IA.com intervient à Pontcharra et toute la zone frontière Isère-Savoie (La Rochette, Le Touvet, Goncelin, Allevard). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Pontcharra et toute la zone frontière Isère-Savoie (La Rochette, Le Touvet, Goncelin, Allevard). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles du Grésivaudan ?",
@@ -65,7 +65,7 @@ export const PONTCHARRA_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention ?",
-      a: "Sur place ou à distance, selon votre besoin.",
+      a: "Dans vos locaux, selon votre besoin.",
     },
   ],
 };

@@ -65,7 +65,7 @@ export const BILLERE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Billère ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos locaux, cabinet ou commerce.",
+      a: "Nous intervenons partout en France. Mission sur site dans vos locaux, cabinet ou commerce.",
     },
   ],
 };

@@ -1,0 +1,107 @@
+/* Page « À relire » (lot L2) : compléments de contenus.css, classes préfixées `cc-`. */
+.cc-app .cc-relire-btn {
+  justify-content: center;
+}
+@media (max-width: 900px) {
+  .cc-app .cc-relire-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+.cc-app .cc-relire-ecarter {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cc-app .cc-relire-motif {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--cc-sable-f);
+  border-radius: 10px;
+  font: inherit;
+  min-width: 200px;
+}
+.cc-app .cc-relire-message {
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-weight: 700;
+  margin: 12px 0;
+}
+.cc-app .cc-relire-message.cc-ok {
+  background: var(--cc-lime);
+  color: var(--cc-vert);
+}
+.cc-app .cc-relire-message.cc-ko {
+  background: var(--cc-framb-doux);
+  color: var(--cc-framboise);
+}
+.cc-app .cc-relire-liste h3 {
+  font-size: 16px;
+  font-weight: 800;
+  margin: 0;
+}
+.cc-app .cc-filtre {
+  display: inline-flex;
+  align-items: center;
+}
+@media (max-width: 900px) {
+  .cc-app .cc-filtre {
+    min-height: 44px;
+  }
+}
+@media (max-width: 720px) {
+  .cc-app .cc-relire-liste .cc-ligne {
+    grid-template-columns: auto 1fr;
+  }
+  .cc-app .cc-relire-liste .cc-act {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+  }
+}
+.cc-app .cc-relire-modifs summary {
+  list-style: none;
+  cursor: pointer;
+}
+.cc-app .cc-relire-modifs summary::-webkit-details-marker {
+  display: none;
+}
+.cc-app .cc-relire-modifs form {
+  margin-top: 8px;
+  flex-direction: column;
+  align-items: stretch;
+}
+/* Cause lisible quand la porte qualité a retenu la fiche : brique foncée de la charte (jamais le bleu primaire). */
+.cc-app .cc-relire-porte {
+  color: var(--cc-brique-f);
+  font-size: 13.5px;
+  font-weight: 600;
+  margin: 4px 0 0;
+}
+/* Refus affiché juste sous les boutons de la fiche concernée (rouge lisible, jamais le bleu primaire). */
+.cc-app .cc-relire-refus {
+  color: var(--cc-brique-f);
+  font-size: 13.5px;
+  font-weight: 700;
+  margin: 6px 0 0;
+  max-width: 34em;
+}
+.cc-app .cc-relire-refus:focus {
+  outline: 2px solid var(--cc-brique-f);
+  outline-offset: 2px;
+}
+.cc-app .cc-relire-refus > p {
+  margin: 0;
+}
+.cc-app .cc-relire-refus-detail {
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 400;
+}
+.cc-app .cc-relire-refus-detail summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.cc-app .cc-relire-refus-detail p {
+  margin: 4px 0 0;
+}

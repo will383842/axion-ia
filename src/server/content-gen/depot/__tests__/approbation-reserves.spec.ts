@@ -34,6 +34,7 @@ const JOB: JobAApprouver = {
   contentType: "blog_from_title",
   sortie: AVEC_RESERVE,
   articleExiste: false,
+  qualityScore: 80,
   review: { id: "r1", status: "pending" },
 };
 const SUPER: Validateur = {
@@ -47,6 +48,7 @@ function ports(s: Partial<PortsApprobation> = {}): PortsApprobation {
   return {
     chargerJob: vi.fn(async () => JOB),
     trouverValidateur: vi.fn(async () => SUPER),
+    seuilBoucle: async () => 75,
     fileDisponible: () => true,
     approuver: vi.fn(async () => true),
     enfiler: vi.fn(async () => "enfile" as const),

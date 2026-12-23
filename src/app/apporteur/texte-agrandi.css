@@ -1,0 +1,43 @@
+/*
+ * Espace apporteur : texte agrandi à 200 % (WCAG 1.4.4) sur téléphone.
+ *
+ * La barre du haut (`h-14`, une seule rangée) ne tient plus quand les icônes (`h-11 w-11`, en rem) et « Quitter »
+ * doublent : elle débordait de la largeur de l'écran (562 px mesurés à 390 px). Les classes de la barre ne
+ * changent pas (les instantanés HTML protégés les figent) : la correction est ICI, par feuille de style.
+ * À taille normale rien ne change : la hauteur minimale vaut toujours 3,5 rem et la rangée tient.
+ * Hors de la barre mobile (≥ 900 px) elle est masquée : aucune règle ne s'y applique.
+ */
+@media (max-width: 899.98px) {
+  header.bg-mocha.h-14 {
+    height: auto;
+    min-height: 3.5rem;
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+    padding-block: 0.25rem;
+  }
+
+  header.bg-mocha.h-14 > div.flex {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
+  }
+}
+
+/*
+ * Les tableaux lus par les lecteurs d'écran (`table.sr-only`, doublon texte des graphiques) : un tableau ignore
+ * `width: 1px` et sa largeur propre (453 px à 200 %) élargissait la page à 484 px sur un écran de 390 px.
+ * Calé sur le bord DROIT de son bloc (1 px, pour la marge de -1 px de `sr-only`) : un débordement vers la gauche ne crée jamais de défilement horizontal.
+ * Il reste dans l'arbre d'accessibilité, sans changer sa sémantique de tableau.
+ */
+table.sr-only {
+  left: auto;
+  right: 1px;
+}
+
+/*
+ * Liens légaux du pied : « CGV » ne faisait que 36 px de large (48 de haut). Cible tactile d'au moins 44 px dans les
+ * deux sens, par la feuille de style : les classes du composant sont figées par les instantanés HTML protégés.
+ */
+[data-liens-legaux] a {
+  min-width: 44px;
+}

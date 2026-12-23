@@ -230,7 +230,7 @@ export const VIENNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vienne ?",
-      a: "Oui, Axion-IA.com intervient à Vienne et dans le sud lyonnais (Pont-Évêque, Chasse-sur-Rhône, Givors, Estrablin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Vienne et dans le sud lyonnais (Pont-Évêque, Chasse-sur-Rhône, Givors, Estrablin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Vienne ?",

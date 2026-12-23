@@ -49,7 +49,7 @@ export const SARZEAU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Sarzeau et sur la presqu'île de Rhuys ?",
-      a: "Oui, Axion-IA.com intervient à Sarzeau et sur toute la presqu'île de Rhuys (Saint-Gildas-de-Rhuys, Arzon, Le Tour-du-Parc, Surzur). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Sarzeau et sur toute la presqu'île de Rhuys (Saint-Gildas-de-Rhuys, Arzon, Le Tour-du-Parc, Surzur). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les hébergeurs et restaurateurs à Sarzeau ?",
@@ -57,7 +57,7 @@ export const SARZEAU_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Sarzeau  ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME sarzeautines, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME sarzeautines, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré.",
     },
     {
       q: "L'IA peut-elle aider à gérer la saisonnalité à Sarzeau ?",

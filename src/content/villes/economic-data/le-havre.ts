@@ -1,4 +1,4 @@
-// Le Havre (76351) — data économique enrichie sourcée V3 multi-taille.
+// Le Havre (76351) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 2026-05-18, ville n°15.
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -136,7 +136,7 @@ export const LE_HAVRE_ECONOMIC_DATA: VilleEconomicData = {
     },
     {
       nom: "Renault (usine Sandouville depuis 1964)",
-      secteur: "Automobile / véhicules utilitaires et premium",
+      secteur: "Automobile / véhicules utilitaires et",
       lienVille: "production",
       source: "https://fr.wikipedia.org/wiki/Usine_Renault_de_Sandouville",
       verifiedOn: "2026-05-18",
@@ -328,7 +328,7 @@ export const LE_HAVRE_ECONOMIC_DATA: VilleEconomicData = {
   // produitsIgpAop. Champ honnêtement vide.
   vignoblesProches: [],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Label EPV : sans source individuelle confirmée par entreprise du Havre,
   // champ honnêtement vide pour respecter zéro invention. Annuaire officiel :
@@ -454,7 +454,7 @@ export const LE_HAVRE_ECONOMIC_DATA: VilleEconomicData = {
     },
     {
       nom: "Renault — Usine de Sandouville (depuis 1964)",
-      secteur: "Automobile / véhicules utilitaires et premium",
+      secteur: "Automobile / véhicules utilitaires et",
       typeImplantation: "usine_principale",
       source: "https://fr.wikipedia.org/wiki/Usine_Renault_de_Sandouville",
       verifiedOn: "2026-05-18",

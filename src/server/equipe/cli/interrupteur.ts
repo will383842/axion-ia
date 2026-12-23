@@ -9,13 +9,17 @@
 // Sans `--appliquer` : essai à blanc, rien n'est écrit. À lancer dans le conteneur worker.
 // Jamais importée par l'app ni par le worker.
 
+import { cheminsPagesProvisoires } from "@/lib/equipe/pages-provisoires-chemins";
+import { revaliderCheminsDepuisLeWorker } from "@/lib/equipe/revalider-distant";
 import { prisma } from "@/lib/prisma";
 import {
   ALLUMAGE_PAGES_COLLABORATEURS,
   autoriserForcage,
   CLES_EQUIPE,
   ecrireInterrupteurEquipe,
+  PHRASE_DEPENDANCE_RECEPTION_APPEL,
   lireInterrupteursEquipe,
+  refusPrerequisAllumage,
   REGLAGES_EQUIPE,
   type CleEquipe,
   type CleReglageEquipe,
@@ -35,6 +39,32 @@ const CLES_PAGES_PUBLIQUES: readonly CleEquipe[] = [
  */
 const MESSAGE_BASCULE_HUBS =
   "Fils d'Ariane des fiches : mise à jour sous 24 h (aucune purge faite ici).";
+
+/** Ces interrupteurs décident si une page provisoire et son point de carte sont visibles. */
+const CLES_PROVISOIRES: readonly string[] = [
+  CLES_EQUIPE.pageProvisoire,
+  CLES_EQUIPE.provisoireSurCarte,
+  CLES_EQUIPE.fichesDepartementAffichage,
+  CLES_EQUIPE.pagesGeneriquesRetirees,
+];
+
+/**
+ * Recette 3823 D6 : la commande tourne hors de Next, donc sans `revalidatePath`. Sans revalidation, une personne
+ * restait sur la carte (lien vers une 404) jusqu'à 1 h après l'extinction. On passe par la route interne : la
+ * carte (étiquette), le hub, l'accueil, chaque page provisoire mise en ligne et les pages de sa zone.
+ */
+async function revaliderPagesProvisoires(sortie: (l: string) => void): Promise<void> {
+  const { chemins, nombre, listeLisible } = await cheminsPagesProvisoires();
+  if (!listeLisible) {
+    sortie("Pages provisoires : liste illisible, seules la carte et /fr/equipe sont revalidées.");
+  }
+  const ok = await revaliderCheminsDepuisLeWorker(chemins);
+  sortie(
+    ok
+      ? `Carte et ${nombre} page(s) provisoire(s) revalidées.`
+      : "Revalidation distante en échec : la carte et les pages provisoires se mettent à jour sous 1 h.",
+  );
+}
 
 function formaterDate(d: Date): string {
   const p = (n: number) => String(n).padStart(2, "0");
@@ -124,8 +154,19 @@ export async function lancer(
     return 0;
   }
   const cleEquipe = cle as CleEquipe | CleReglageEquipe;
+  if (actif) {
+    const refus = await refusPrerequisAllumage(cleEquipe, (c) => lireInterrupteursEquipe(c));
+    if (refus) {
+      sortie(refus);
+      return 1;
+    }
+  }
   const avant = (await lireInterrupteursEquipe([cleEquipe]))[cleEquipe];
   sortie(`${cle} : actuellement ${avant.actif ? "allumé" : "éteint"}.`);
+  // Une phrase claire : la réception « appel » demande les deux interrupteurs (voir `reception-en-service.ts`).
+  if (cleEquipe === CLES_EQUIPE.appelReception || cleEquipe === CLES_EQUIPE.gardeDemandes) {
+    sortie(PHRASE_DEPENDANCE_RECEPTION_APPEL);
+  }
   if (!appliquer) {
     sortie(
       `Essai à blanc : ${actif ? "allumerait" : "éteindrait"} ${cle}. Ajouter --appliquer pour écrire.`,
@@ -141,6 +182,7 @@ export async function lancer(
       : `${cle} : éteint`,
   );
   if (cleEquipe === CLES_EQUIPE.hubsParType) sortie(MESSAGE_BASCULE_HUBS);
+  if (CLES_PROVISOIRES.includes(cleEquipe)) await revaliderPagesProvisoires(sortie);
   if ((CLES_PAGES_PUBLIQUES as readonly string[]).includes(cleEquipe)) {
     sortie("Pages à revalider : /fr/equipe et les fiches publiées");
   }

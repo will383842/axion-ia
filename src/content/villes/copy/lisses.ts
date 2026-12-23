@@ -49,11 +49,11 @@ export const LISSES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Lisses et Grand Paris Sud ?",
-      a: "Oui, Axion-IA.com intervient à Lisses et toute la communauté d'agglomération Grand Paris Sud (Évry-Courcouronnes, Corbeil-Essonnes, Ris-Orangis, Bondoufle, Courcouronnes). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Lisses et toute la communauté d'agglomération Grand Paris Sud (Évry-Courcouronnes, Corbeil-Essonnes, Ris-Orangis, Bondoufle, Courcouronnes). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Lisses  ?",
-      a: "L'audit sur place IA à Lisses débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux TPE et PME des zones d'activités. ROI chiffré et plan d'action livré sous 48h.",
+      a: "L'audit sur place IA à Lisses débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux TPE et PME des zones d'activités. ROI chiffré et plan d'action écrit.",
     },
     {
       q: "Travaillez-vous avec les PME logistiques des ZAE de Lisses ?",
@@ -65,7 +65,7 @@ export const LISSES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Lisses ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Lisses, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Lisses, comme partout en France.",
     },
   ],
 };

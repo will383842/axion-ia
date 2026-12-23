@@ -65,7 +65,7 @@ export const TARNOS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Tarnos ?",
-      a: "Nous intervenons partout en France, sur place ou à distance, en zone industrielle ou au bureau.",
+      a: "Nous intervenons partout en France, dans vos locaux, en zone industrielle ou au bureau.",
     },
   ],
 };

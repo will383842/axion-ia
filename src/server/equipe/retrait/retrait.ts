@@ -104,11 +104,11 @@ export async function remettreLienRetrait(
       {
         entityType: "TeamMember",
         entityId: m.id,
-        jobId: `equipe-page-en-ligne-${m.id}-${Date.now()}`,
+        jobId: `equipe-page-en-ligne-${m.id}-${Math.floor(Date.now() / 60_000)}`,
       },
     );
-    // Un e-mail garé en validation (`retenu`) est accepté : il partira après approbation.
-    if (!r.enqueued && !r.retenu) return { ok: false, raison: "envoi" };
+    // Réussi = parti, ou garé en validation. Un e-mail retenu (liste de suppression) n'est pas parti.
+    if (!r.enqueued && !r.garePourValidation) return { ok: false, raison: "envoi" };
     return { ok: true };
   } catch {
     return { ok: false, raison: "envoi" };
@@ -480,7 +480,38 @@ export async function effacerDefinitivement(entree: {
       });
       await tx.teamMemberEvent.deleteMany({ where: { memberId: m.id } });
       // D9 : seule l'empreinte de l'adresse survit à l'effacement (jamais le slug).
-      if (m.publishedAt !== null) await noterRedirection(tx, m.slug, "effacement");
+      // Une page provisoire n'a jamais de `publishedAt` mais a été publique (adresse partagée, QR) : son adresse ne
+      // doit pas être redonnée à une autre personne, les liens déjà partagés la montreraient.
+      if (m.publishedAt !== null || m.provisoireEnLigneAt !== null) {
+        await noterRedirection(tx, m.slug, "effacement");
+      }
+      // L'accord éventuel de la page provisoire tombe avec la fiche : sans cela, le filet quotidien
+      // (`rattraperPagesProvisoires`) recréerait la page.
+      if (m.apporteurReseauId) {
+        await tx.apporteurPageProvisoireAccord.updateMany({
+          where: { apporteurId: m.apporteurReseauId, retireAt: null },
+          data: { retireAt: maintenant },
+        });
+        // Sans accord enregistré, rien d'autre ne retiendrait le filet quotidien : la page générique est créée à la
+        // contresignature sans accord. L'effacement demandé vaut donc refus de page (réversible, sans donnée).
+        // Un refus déjà actif garde sa date et sa source (preuve du « non » de la personne) : jamais écrasé.
+        const refusActif = await tx.teamPageRefus.findFirst({
+          where: { apporteurId: m.apporteurReseauId, annuleAt: null },
+          select: { apporteurId: true },
+        });
+        if (!refusActif) {
+          await tx.teamPageRefus.upsert({
+            where: { apporteurId: m.apporteurReseauId },
+            create: {
+              apporteurId: m.apporteurReseauId,
+              refuseAt: maintenant,
+              annuleAt: null,
+              source: "espace",
+            },
+            update: { refuseAt: maintenant, annuleAt: null, source: "espace" },
+          });
+        }
+      }
       await tx.teamMember.delete({ where: { id: m.id } });
       // Trace minimale : aucune référence à la personne (ni prénom, ni slug, ni e-mail, ni
       // identifiant). Seuls les chemins de fichiers photo non supprimés (aléatoires, sans donnée

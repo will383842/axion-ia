@@ -268,6 +268,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
 - La chaîne ne publie jamais. Sa seule issue favorable est « à relire » (`orchestrateur.ts:4-6`).
 - La décision de publier reste celle de #3024 : réglage `CONTENT_PLAN_365_PUBLICATION_AUTO`, marqueur `factCheckClaudePasse` posé par le fact-check Claude, porte en mode réel sans aucun critère toléré, rejouée au worker de publication (`content-publish-worker.ts`, après `appliquerPointFinalPorte`, l. 615).
 - Aucun plafond n'est relevé : 3 $ par contenu (`PLAFOND_COUT_CONTENU_USD`, `commun.ts:41` ; `PLAFOND_COUT_USD`, `contrat-porte.ts:30`), plafonds par rôle (`commun.ts:49-57`), plafond jour et mois du blog Claude (en base), 3 contenus par jour au plus (`journee.ts:17`), `ARTICLES_MAX_JOUR_DEFAUT` = 3 (`scheduler/anti-burst.ts`), file de relecture à 10.
+- **Texte alternatif (rôle alt).** Le plafond de 3 $ par contenu ne voit pas l'alt : son compteur est propre à l'image (0,02 $ par image), c'est voulu.
 - **Plafond de 3 $ du job entier.** Le compteur de la chaîne ne voit pas le fact-check Claude en aval. La façade inscrit donc `inscrirePlafondJob(jobId, …)` (`providers/plafond-job.ts:15`) avec `coutCumuleJobUsd(jobId) ≥ 3 $ ⇒ lever` (`blog-claude-ledger.ts:411`) : le fact-check aval est refusé si le job a déjà tout dépensé. Ce refus pose une barrière de relecture, jamais une publication (l. 1490).
 
 **Idempotence et reprise** (le point faible actuel : les jobs ont 5 tentatives, `job-options.ts:27`) :

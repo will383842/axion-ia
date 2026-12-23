@@ -49,7 +49,7 @@ export const GRANVILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Granville et sur la côte ouest Manche ?",
-      a: "Oui, Axion-IA.com intervient à Granville et sur toute la côte ouest de la Manche (Avranches, Coutances, Villedieu-les-Poêles). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Granville et sur toute la côte ouest de la Manche (Avranches, Coutances, Villedieu-les-Poêles). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les TPE de la pêche et ostréiculture ?",
@@ -65,7 +65,7 @@ export const GRANVILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Granville ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const MONTOIR_DE_BRETAGNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Montoir-de-Bretagne et bassin nazairien ?",
-      a: "Oui, Axion-IA.com intervient à Montoir-de-Bretagne et toute l'agglomération nazairienne (Saint-Nazaire, Donges, Trignac, Pornichet). Nous intervenons partout en France, sur place ou à distance. Couverture complète du bassin industriel et portuaire.",
+      a: "Oui, Axion-IA.com intervient à Montoir-de-Bretagne et toute l'agglomération nazairienne (Saint-Nazaire, Donges, Trignac, Pornichet). Nous intervenons partout en France, dans vos locaux. Couverture complète du bassin industriel et portuaire.",
     },
     {
       q: "Accompagnez-vous les PME industrielles et sous-traitants ?",

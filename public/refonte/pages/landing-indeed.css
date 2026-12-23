@@ -1,0 +1,560 @@
+/*
+ * Landing Indeed v2027 (`/fr/indeed`) : « le dossier sans CV ». Fichier STATIQUE, écrit dans le HTML seulement quand
+ * le nouveau corps est rendu. Toutes les règles sont sous `.p27 .li`. Aucun hex, aucun rgba : jetons de globals.css.
+ * Téléphone et ordinateur sont deux compositions (`.li-m` court, `.li-d` complet ; ordre des blocs du premier écran).
+ * Texte courant ≥ 16 px, cibles tactiles ≥ 44 px, dessins à dimensions réservées (CLS 0).
+ */
+.p27 .li-m {
+  display: inline;
+}
+.p27 .li-d {
+  display: none;
+}
+.p27 .li-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (min-width: 768px) {
+  .p27 .li-m {
+    display: none;
+  }
+  .p27 .li-d {
+    display: inline;
+  }
+}
+
+/* 1. Premier écran */
+.p27 .li-hero {
+  overflow: clip;
+  padding-block: var(--s-2) var(--s-4);
+  background:
+    radial-gradient(
+      circle at 88% 8%,
+      color-mix(in srgb, var(--color-pep-peche) 65%, transparent),
+      transparent 52%
+    ),
+    var(--color-bg);
+}
+.p27 .li-hero-g {
+  display: grid;
+  gap: var(--s-1);
+}
+.p27 .li-hero-t,
+.p27 .li-hero-a {
+  min-width: 0;
+}
+.p27 .li-kick {
+  display: inline-block;
+  margin: 0 0 var(--s-1);
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  transform: rotate(-1.5deg);
+}
+.p27 .li-hero .p27-h--1 {
+  margin: 0;
+  font-size: clamp(2.125rem, 0.9rem + 5.4vw, 4.25rem);
+}
+.p27 .li-hero-fig {
+  margin: 0;
+}
+.p27 .li-ill {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: clamp(13rem, 36svh, 19rem);
+  margin-inline: auto;
+}
+.p27 .li-lead {
+  margin: 0 0 var(--s-2);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  color: var(--color-fg-muted);
+}
+.p27 .lp-cta {
+  width: 100%;
+  min-height: 3.5rem;
+  margin: 0;
+  line-height: 1.2;
+}
+.p27 .li-hero .p27-micro {
+  text-align: center;
+}
+@media (min-width: 768px) {
+  .p27 .li-hero {
+    padding-block: var(--s-4) var(--s-6);
+  }
+  .p27 .li-hero-g {
+    grid-template-columns: 1.05fr 0.95fr;
+    grid-template-areas: "t fig" "a fig";
+    column-gap: var(--s-6);
+    align-items: center;
+  }
+  .p27 .li-hero-t {
+    grid-area: t;
+    align-self: end;
+  }
+  .p27 .li-hero-a {
+    grid-area: a;
+    align-self: start;
+    margin-top: var(--s-2);
+  }
+  .p27 .li-hero-fig {
+    grid-area: fig;
+  }
+  .p27 .li-ill {
+    width: 100%;
+    max-width: 560px;
+    height: auto;
+  }
+  .p27 .li-lead {
+    max-width: 44ch;
+    font-size: 1.3125rem;
+  }
+  .p27 .lp-cta {
+    width: auto;
+  }
+  .p27 .li-hero .p27-micro {
+    text-align: left;
+  }
+}
+@media (min-width: 1280px) {
+  .p27 .li-hero {
+    padding-block: var(--s-6) var(--s-8);
+  }
+}
+
+/* Vague entre deux bandes */
+.p27 .li-vague {
+  display: block;
+  width: 100%;
+  height: clamp(1.5rem, 4vw, 3.5rem);
+}
+.p27 .li-vague--ivoire {
+  fill: var(--color-bg);
+}
+
+/* 2. Les trois temps */
+.p27 .li-temps {
+  padding-bottom: var(--sec-v);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .li-temps .p27-in {
+  padding-top: var(--s-4);
+}
+.p27 .li-temps .p27-acc {
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .li-etapes {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: li;
+}
+.p27 .li-etapes li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  grid-template-areas: "s h" "s p";
+  column-gap: var(--s-2);
+  align-content: center;
+}
+.p27 .li-scene {
+  grid-area: s;
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+}
+.p27 .li-num {
+  position: absolute;
+  top: -0.6rem;
+  left: -0.4rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 3px solid var(--color-mocha);
+  border-radius: var(--radius-pill);
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.p27 .li-etapes h3 {
+  grid-area: h;
+  align-self: end;
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.15;
+  font-weight: 800;
+}
+.p27 .li-etapes p {
+  grid-area: p;
+  margin: 0.25rem 0 0;
+  color: var(--color-mocha-fg-muted);
+}
+@media (min-width: 768px) {
+  .p27 .li-etapes {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-4);
+    margin-top: var(--s-4);
+  }
+  .p27 .li-etapes li {
+    display: block;
+  }
+  .p27 .li-etapes li:nth-child(1) {
+    transform: rotate(-1.5deg);
+  }
+  .p27 .li-etapes li:nth-child(2) {
+    transform: translateY(1.5rem);
+  }
+  .p27 .li-etapes li:nth-child(3) {
+    transform: rotate(1.5deg);
+  }
+  .p27 .li-scene {
+    border-radius: 22px;
+  }
+  .p27 .li-num {
+    top: -1rem;
+    left: -1rem;
+    width: 3.5rem;
+    height: 3.5rem;
+    font-size: 1.75rem;
+  }
+  .p27 .li-etapes h3 {
+    margin-top: var(--s-2);
+    font-size: 1.625rem;
+  }
+  .p27 .li-temps {
+    padding-bottom: calc(var(--sec-v) + 1.5rem);
+  }
+}
+
+/* 3. Ce que vous présentez */
+.p27 .li-journee {
+  padding-block: var(--sec-v);
+  background: var(--color-pep-peche);
+  color: var(--color-ink);
+}
+.p27 .li-journee .p27-acc {
+  color: var(--color-terracotta-deep);
+}
+.p27 .li-journee-g {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .li-partage {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.1875rem;
+  font-weight: 600;
+}
+.p27 .li-partage li {
+  padding: var(--s-2);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.p27 .li-partage b {
+  display: block;
+  font-size: 1.375rem;
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .li-partage .li-partage--nous {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .li-partage--nous b {
+  color: var(--color-pep-jaune-clair);
+}
+.p27 .li-fiche {
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: 10px 10px 0 var(--color-terracotta);
+  transform: rotate(1.5deg);
+}
+.p27 .li-fiche-t {
+  margin: 0 0 var(--s-2);
+  font-size: clamp(1.75rem, 1rem + 3vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.p27 .li-fiche ul {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .li-fiche li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.p27 .li-fiche small {
+  display: block;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--color-fg-muted);
+}
+.p27 .li-fiche b {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .li-picto {
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0.75rem;
+  border-radius: 16px;
+  background: var(--color-terracotta-soft);
+  fill: none;
+  stroke: var(--color-terracotta-deep);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (min-width: 900px) {
+  .p27 .li-journee-g {
+    grid-template-columns: 1fr 1.05fr;
+    gap: var(--s-8);
+    align-items: center;
+  }
+  .p27 .li-fiche {
+    padding: var(--s-4);
+  }
+}
+
+/* 4. La rémunération */
+.p27 .li-com {
+  padding-block: var(--sec-v);
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+}
+.p27 .li-com-gros {
+  margin: 0;
+  font-size: clamp(1.5rem, 0.8rem + 3vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.p27 .li-com-gros b {
+  display: block;
+  font-size: clamp(3rem, 1rem + 10vw, 8rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  color: var(--color-pep-jaune-clair);
+}
+.p27 .li-puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .li-puces li {
+  padding: 0.6rem 1.1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--fs-small);
+  font-weight: 800;
+}
+.p27 .li-puces li:nth-child(even) {
+  transform: rotate(-2deg);
+}
+.p27 .li-puces li:nth-child(3n) {
+  transform: rotate(1.5deg);
+  background: var(--color-pep-safran);
+}
+.p27 .li-com-detail {
+  margin: var(--s-3) 0 0;
+  max-width: 56ch;
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+/* 5. Questions */
+.p27 .li-faq {
+  padding-block: var(--sec-v);
+  background: var(--color-bg);
+}
+.p27 .li-faq-g {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .li-maj {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-fg-muted);
+}
+@media (min-width: 900px) {
+  .p27 .li-faq-g {
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: var(--s-6);
+    align-items: start;
+  }
+}
+
+/* 6. Dernier écran */
+.p27 .li-fin {
+  padding-block: var(--sec-v) calc(var(--sec-v) + 4.5rem);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .li-fin .p27-acc {
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .li-fin-in {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+}
+.p27 .li-fin .p27-h {
+  margin: 0;
+}
+.p27 .li-btn--clair {
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+}
+.p27 .li-btn--clair:hover {
+  background: var(--color-sand);
+}
+@media (min-width: 1024px) {
+  .p27 .li-fin {
+    padding-block: var(--sec-v);
+  }
+  .p27 .li-fin-in {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+
+/* Entrée en scène du dessin et survols : seulement si le mouvement est accepté */
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .li-ill {
+    animation: li-pose 0.5s ease-out both;
+  }
+  .p27 .li-fiche,
+  .p27 .li-puces li {
+    transition: transform var(--duration-fast) ease-out;
+  }
+  .p27 .li-fiche:hover {
+    transform: rotate(0deg) translateY(-4px);
+  }
+  .p27 .li-puces li:hover {
+    transform: rotate(0deg) scale(1.04);
+  }
+  @keyframes li-pose {
+    from {
+      opacity: 0.4;
+      transform: rotate(-2deg) scale(0.97);
+    }
+  }
+}
+
+/* Dessins : chaque forme prend un jeton (aucune couleur écrite dans le SVG) */
+.p27 .li-s-peche {
+  fill: var(--color-pep-peche);
+}
+.p27 .li-s-safran {
+  fill: var(--color-pep-safran);
+}
+.p27 .li-s-blanc {
+  fill: var(--color-paper);
+}
+.p27 .li-s-ivoire {
+  fill: var(--color-bg);
+}
+.p27 .li-s-sable {
+  fill: var(--color-sand);
+}
+.p27 .li-s-trait {
+  fill: var(--color-border-strong);
+}
+.p27 .li-s-mocha {
+  fill: var(--color-mocha);
+}
+.p27 .li-s-brique {
+  fill: var(--color-terracotta);
+}
+.p27 .li-s-vert {
+  fill: var(--color-pep-vert);
+}
+.p27 .li-s-vert-doux {
+  fill: var(--color-pep-vert-soft);
+}
+.p27 .li-s-or-doux {
+  fill: var(--color-pep-or-soft);
+}
+.p27 .li-s-peau {
+  fill: color-mix(in srgb, var(--color-terracotta) 18%, var(--color-pep-peche));
+}
+.p27 .li-s-peau2 {
+  fill: color-mix(in srgb, var(--color-terracotta) 40%, var(--color-pep-peche));
+}
+.p27 .li-s-ombre {
+  fill: color-mix(in srgb, var(--color-mocha) 16%, transparent);
+}
+.p27 .li-s-ligne {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.p27 .li-s-barre {
+  fill: none;
+  stroke: var(--color-terracotta);
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+.p27 .li-s-coche {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .li-s-fleche {
+  fill: none;
+  stroke: var(--color-mocha);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .li-s-mot {
+  font-family: inherit;
+  font-weight: 800;
+}
+.p27 .li-s-mot--cv {
+  fill: var(--color-fg-muted);
+  font-size: 40px;
+}
+.p27 .li-s-mot--tete {
+  fill: var(--color-paper);
+  font-size: 19px;
+}
+.p27 .li-s-mot--etiq {
+  fill: var(--color-ink);
+  font-size: 24px;
+}

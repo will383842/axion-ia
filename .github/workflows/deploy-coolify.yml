@@ -21,9 +21,9 @@ name: Build & Deploy · GHCR + Coolify (axion-ia.com)
 #   GH Actions job `purge` : Cloudflare cache purge
 #       ↓
 #   GH Actions job `deploy_worker` (needs deploy, seulement si le site a fini) : POST Coolify du worker
-#       (tourne EN PARALLÈLE de `lhci`, `warm` et `indexnow`, qui ne dépendent que de `deploy` ;
+#       (tourne EN PARALLÈLE de `warm` et `indexnow`, qui ne dépendent que de `deploy` ;
 #       même groupe de concurrence que `deploy` : jamais deux POST Coolify en même temps)
-#   GH Actions job `lhci` : Lighthouse CI gate post-deploy
+#   (Lighthouse CI : sorti le 2026-12-20, voir .github/workflows/lighthouse-prod.yml)
 #
 # Action humaine OneTime requise :
 #   1. Après 1er push réussi, rendre l'image GHCR PUBLIQUE :
@@ -71,7 +71,7 @@ on:
   workflow_dispatch:
     inputs:
       skip_deploy:
-        description: "Build & push image only — skip Coolify deploy + CF purge + LHCI (use for first run before Coolify reconfig)"
+        description: "Build & push image only — skip Coolify deploy + CF purge (use for first run before Coolify reconfig)"
         type: boolean
         default: false
       relance:
@@ -371,6 +371,11 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
 
       - name: Login to GHCR
         uses: docker/login-action@v4.8.0
@@ -1112,287 +1117,14 @@ jobs:
           gh workflow run deploy-coolify.yml --repo "${REPO}" --ref main -f relance=true
 
   # ───────────────────────────────────────────────────────────────────────
-  # Lighthouse CI hard fail post-deploy — Audit E2E 2026-05-11 P0-CONF-17.
-  # AGENTS.md déclare « Lighthouse CI gate les PR » mais `pnpm lhci` n'était
-  # câblé nulle part. Cette gate :
-  #   - hit la prod live (post-purge CF, donc HTML frais)
-  #   - 5 URLs stratégiques (FR home, EN home, /audit, /reserver, /paris)
-  #   - assertions strictes via lighthouserc.json (budgets LCP/INP/CLS/TBT)
-  #   - hard fail si budgets dépassés → bloque le verdict de la pipeline
-  #
-  # En cas de fail isolé sans régression code (CrUX bruit, latence Hetzner),
-  # workflow_dispatch permet de re-trigger après stabilisation. Si un
-  # incident persistant survient, désactiver `if: success()` ici en attendant
-  # le fix puis ouvrir une issue tag `lhci-flake`.
-  lhci:
-    name: Lighthouse CI post-deploy gate
-    needs: deploy
-    # Skip explicitement si deploy a été skip (workflow_dispatch + skip_deploy=true).
-    # `if: success()` ne suffit pas car skipped est considéré comme success.
-    if: needs.deploy.result == 'success'
-    runs-on: ubuntu-latest
-    # 🔴 2026-09-02 — 20 minutes ne suffisaient plus. Le job fait désormais
-    # 1 passe de chauffe (6 URL) + 2 runs desktop (12) + 3 runs mobile (18),
-    # soit 36 audits d'environ 35 s, plus l'installation : ~24 min. Au premier
-    # déploiement après #924 (run 33606616435), le job a été tué à 20 min 16 s,
-    # en pleine passe mobile — conclusion « cancelled », lue d'abord comme une
-    # annulation par la fusion suivante. C'était le délai. Un gate qui meurt
-    # de son propre chronomètre ne mesure rien : 45 min laissent une marge.
-    timeout-minutes: 45
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v5
-        with:
-          version: 10.33.4
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - name: Install LHCI + deps
-        run: pnpm install --frozen-lockfile --filter . --prod=false
-
-      - name: Run lhci collect + assert (prod URLs)
-        env:
-          LHCI_BUILD_CONTEXT__CURRENT_HASH: ${{ github.sha }}
-        # Audit A1 P2-5 (2026-05-15) — `pnpm exec lhci` au lieu de
-        # `npx --yes @lhci/cli@0.15`. @lhci/cli déjà installé via
-        # `pnpm install --frozen-lockfile --filter . --prod=false` ci-dessus.
-        run: |
-          set -euo pipefail
-          # Hit la prod live (déploiement validé par steps deploy précédent).
-          # `/en` retiré 2026-05-16 : EN locale désactivé (cf. AGENTS.md
-          # "EN re-enable procedure"), `/en` répond 301 → /fr, ce qui faisait
-          # fail le LHCI gate (SEO penalty pour URL testée qui redirect).
-          # Quand EN sera réactivé, restore `--url=https://axion-ia.com/en`.
-          #
-          # Audit indexation 2026-06-17 — URLs de test = pages INDEXABLES uniquement.
-          # `/fr/interventions` (301 → /formations) et `/fr/reserver` (noindex, funnel)
-          # faisaient échouer l'assertion SEO `is-crawlable` (>=0.9) du gate sans que ce
-          # soit une régression. Remplacés par `/fr/formations` (cible canonique du 301)
-          # et `/fr/contact` (page stratégique indexable). Les Web Vitals de `/reserver`
-          # restent couverts par `nightly.yml`.
-          # 2026-08-31 — `/fr/appel` AJOUTÉE. C'était la seule page du dépôt à
-          # porter un budget DÉROGATOIRE (AGENTS.md : INP <= 150 ms, First Load
-          # <= 110 KB gz) et elle ne figurait dans AUCUNE liste d'URLs mesurées :
-          # ni ici, ni dans lighthouserc.json. Une exception de budget que rien
-          # ne mesure n'est pas une exception, c'est un angle mort — d'autant
-          # que c'est la page de conversion du tunnel de réservation.
-          #
-          # ⚠️ Ses assertions sont en WARN (cf. lighthouserc.postdeploy.json,
-          # motif dédié) : mesurée le 2026-08-31 elle rend LCP 3196 ms / FCP
-          # 2855 ms / perf 0.67 contre des seuils error à 1800/1500/0.9. La
-          # poser en ERROR ouvrirait un rouge permanent sur tous les
-          # déploiements — exactement ce qu'AGENTS.md interdit (« seuil aligné
-          # d'abord, blocage ensuite »). On MESURE d'abord, on serre ensuite.
-          # 2026-12-03 (lot S-4 des infographies, plan § 3.3 et D9) — `/fr/secteurs/btp_immobilier`
-          # AJOUTÉE : une page secteur qui peut porter une épingle (image `lazy`, sous la ligne de
-          # flottaison). Mesurée sur 3 passes en médiane côté mobile ; entrée desktop en WARN
-          # (cf. lighthouserc.postdeploy.json) tant qu'aucune ligne de base n'est lue.
-          URLS=(
-            --url=https://axion-ia.com/fr
-            --url=https://axion-ia.com/fr/formations
-            --url=https://axion-ia.com/fr/audit
-            --url=https://axion-ia.com/fr/contact
-            --url=https://axion-ia.com/fr/implantations/ile-de-france/paris
-            --url=https://axion-ia.com/fr/appel
-            --url=https://axion-ia.com/fr/secteurs/btp_immobilier
-            --url=https://axion-ia.com/fr/equipe
-          )
-          LH_SETTINGS=(--settings.preset=desktop --settings.throttlingMethod=devtools)
-
-          # ── Warm-up anti cold-start CLS (2026-06-10) ───────────────────────
-          # Juste après un deploy, le conteneur + le cache Cloudflare sont
-          # froids : le tout premier chargement sert les polices web (Fraunces)
-          # à froid → FOUT/swap du hero → CLS transitoire (~0.09 mesuré sur
-          # /fr/audit, 0 à chaud — vérifié au navigateur). Les vrais visiteurs
-          # n'en voient rien (HTML + polices servis depuis le cache CF). On fait
-          # donc UNE passe navigateur jetable qui amorce conteneur + CF (HTML,
-          # JS, polices), on jette son rapport, puis on MESURE à chaud. Sans ça,
-          # le gate clignotait rouge ~5/7 deploys sur du bruit cold-start, ce
-          # qui masquait les vraies régressions Web Vitals.
-          pnpm exec lhci collect "${URLS[@]}" --numberOfRuns=1 "${LH_SETTINGS[@]}" || true
-          rm -rf .lighthouseci
-
-          # -- Seconde passe de warm-up, /fr/appel SEULE (2026-09-13) --------
-          # UNE passe ne suffit pas pour cette page : elle porte l'iframe
-          # Calendly et reste froide au premier run MESURE.
-          #
-          # Mesure au run 34730241209 (deploy de 6192d366c), desktop, 2 runs :
-          #   passe 1 : perf 66, LCP 3081 ms, FCP 2963 ms
-          #   passe 2 : perf 78, LCP 2110 ms, FCP 2110 ms
-          # Le gate a rougi sur `performance >= 0.9` (0.78) et `FCP <= 1500`
-          # (2110). Les CINQ autres URLs etaient a 100 avec CLS 0.
-          #
-          # CE N'ETAIT PAS UNE REGRESSION, verifiable en trois points :
-          #   - le seul commit depuis le run vert precedent (#1061) touche
-          #     l'ecran des alertes de la CONSOLE ADMIN, il ne peut pas
-          #     ralentir une page publique ;
-          #   - la passe 2 est deja bien meilleure que la passe 1 dans le MEME
-          #     run : signature d'un cache qui se rechauffe, pas d'un code plus
-          #     lent ;
-          #   - la RELANCE seule du job est passee au vert sans qu'une ligne
-          #     bouge : /fr/appel y rend 74 puis 99 (LCP 2405 puis 831 ms).
-          #
-          # ON NE DESSERRE AUCUN SEUIL. Le fichier de config le dit lui-meme,
-          # « serrer sans lire les chiffres, c'est parier » — et l'inverse est
-          # vrai aussi : relacher un cliquet pour faire taire un bruit de
-          # mesure masquerait la regression qu'il doit attraper. On corrige
-          # l'INSTRUMENT, pas le contrat.
-          #
-          # Pourquoi cette page seule : la passe ci-dessus suffit aux cinq
-          # autres (100/100 aux deux passes). Rechauffer tout le parc une
-          # seconde fois couterait six passes pour en sauver une.
-          for u in "${URLS[@]}"; do
-            case "$u" in
-              *"/fr/appel"*)
-                pnpm exec lhci collect "$u" --numberOfRuns=1 "${LH_SETTINGS[@]}" || true
-                rm -rf .lighthouseci
-                ;;
-            esac
-          done
-
-          # Mesure réelle (à chaud) + assertions strictes.
-          pnpm exec lhci collect "${URLS[@]}" --numberOfRuns=2 "${LH_SETTINGS[@]}"
-
-          # Audit 2026-06-20 — assert via config DÉDIÉE post-deploy. Le warm-up
-          # ci-dessus réchauffe conteneur+CF mais PAS le cache police du
-          # navigateur Lighthouse (neuf à chaque run) : sur /fr/audit le swap
-          # Manrope/Fraunces pousse le footer → CLS déterministe 0.0925743
-          # (identique sur 2 deploys distincts — vérifié layout-shifts =
-          # body>footer, cause "Web font loaded"). Artefact cold-lab ; vrais
-          # visiteurs ≈0 (servis chauds depuis CF). lighthouserc.postdeploy.json
-          # gate /fr/audit à CLS≤0.1 (Google « good ») et garde 0.05 strict pour
-          # toutes les autres URLs → stoppe la fausse alerte qui masquait les
-          # vraies régressions, sans relâcher le PR-gate (lighthouserc.json,
-          # mesuré chaud en localhost, reste 0.05 partout). Voir le bloc
-          # `//doctrine` du fichier de config pour le détail + la réversibilité.
-          # ── Valeurs mesurees, TOUTES (2026-09-02) ──────────────────────────
-          # `lhci assert` n'imprime que ce qui DEPASSE : une valeur conforme est
-          # invisible, donc aucune ligne de base ne se relit apres coup. Le 2026-09-02,
-          # la premiere lecture des chiffres mobiles n'a pu dire que « ≤ seuil » pour
-          # tout ce qui passait. On imprime desormais chaque rapport, colonne par
-          # colonne, AVANT l'assert — c'est ce tableau qu'on lit pour serrer un seuil.
-          imprimer_valeurs() {
-            echo "url | perf | LCP | FCP | SI | TBT | CLS  ($1)"
-            for f in .lighthouseci/lhr-*.json; do
-              jq -r '[.finalDisplayedUrl, (.categories.performance.score*100|floor),
-                (.audits["largest-contentful-paint"].numericValue|floor),
-                (.audits["first-contentful-paint"].numericValue|floor),
-                (.audits["speed-index"].numericValue|floor),
-                (.audits["total-blocking-time"].numericValue|floor),
-                (.audits["cumulative-layout-shift"].numericValue*1000|floor/1000)] | @tsv' "$f"
-            done | sort
-          }
-          imprimer_valeurs desktop
-          # Les rapports COMPLETS (elements qui decalent la page, element LCP,
-          # arbre des requetes) partent en artefact : c'est la seule facon de
-          # diagnostiquer un CLS que le poste de dev ne reproduit pas — le
-          # 2026-09-02, 0,222 sur le runner et 0 en local sur la meme page.
-          mkdir -p lighthouse-rapports/desktop
-          cp .lighthouseci/lhr-*.json lighthouse-rapports/desktop/ 2>/dev/null || true
-          # 🔴 2026-09-02 — LE VERDICT EST DIFFÉRÉ, PAS AVALÉ.
-          #
-          # `set -euo pipefail` est actif : un assert desktop en échec arrêtait
-          # l'étape SUR-LE-CHAMP, donc la passe mobile ne tournait pas du tout.
-          # Constaté au déploiement de #933 (run 33631339912) : LCP desktop de
-          # /fr/appel à 1835 ms contre 1800, et « Passe mobile : … » n'apparaît
-          # NULLE PART dans le journal. Le desktop tenait le mobile en otage —
-          # soit exactement l'angle mort que la passe mobile devait fermer.
-          #
-          # On collecte donc les DEUX verdicts, et on sort en erreur à la fin si
-          # l'un des deux a rougi. Le job reste bloquant ; il mesure d'abord.
-          VERDICT=0
-          pnpm exec lhci assert --config=lighthouserc.postdeploy.json || VERDICT=1
-
-          # ── GEO-121 — passe MOBILE (audit GEO/AEO 2026-08-14, lot 16) ──────
-          # Aucune porte ne mesurait le mobile : ce gate tournait desktop seul, or
-          # l'indexation de Google est mobile-first — la version mesuree n'etait
-          # pas celle qui est classee.
-          #
-          # 🔴 CORRIGE LE 2026-08-31 — CETTE PASSE N'A JAMAIS MESURE QUOI QUE CE SOIT.
-          # `--settings.preset=mobile` n'existe pas (Lighthouse : perf, experimental,
-          # desktop ; le mobile est le DEFAUT, il s'obtient en OMETTANT l'option).
-          # Chaque run mourait, le `|| true` avalait l'echec, l'assert tournait sur un
-          # dossier vide : « Checking assertions against 0 URL(s) ». Dix-sept jours
-          # (2026-08-14 → 2026-08-31) sans mesurer ce que Google indexe.
-          #
-          # 🔴 2026-09-02 — LES ASSERTIONS PASSENT EN ERROR. Elles etaient toutes en
-          # WARN « faute de ligne de base ». Trois deploiements du 2026-09-01 l'ont
-          # etablie (runs 33542614678, 33557264126, 33566337853) : score < 0,9 sur 6
-          # pages sur 6, TBT hors budget partout (371–717 ms pour 150), CLS
-          # deterministe a 0,222 / 0,194 / 0,153 sur formations / ville / audit, LCP a
-          # 4 s sur /contact et 7 a 10 s sur /appel. lighthouserc.postdeploy.mobile.json
-          # porte donc une matrice PAR PAGE : le contrat en error la ou les 3 runs
-          # passaient, un cliquet en error (pire valeur + marge) la ou il est depasse,
-          # jamais un seuil deja franchi — AGENTS.md : « seuil aligne d'abord, blocage
-          # ensuite ». INP reste en WARN : non mesurable en navigation.
-          #
-          # Trois runs et une mediane, au lieu d'un run : sur la home le TBT a oscille
-          # de 421 a 707 ms d'un deploiement a l'autre — un seul run ferait basculer
-          # le verdict sur du bruit de runner.
-          #
-          # Le `|| true` sur le collect RESTE (une passe mobile qui echoue ne doit pas
-          # faire tomber un deploiement par ailleurs sain), mais il ne peut plus
-          # masquer le cas « rien n'a ete collecte » : le garde-fou ci-dessous compte
-          # les rapports produits et ROUGIT s'il n'y en a aucun.
-          rm -rf .lighthouseci
-          pnpm exec lhci collect "${URLS[@]}" --numberOfRuns=3 --settings.throttlingMethod=devtools || true
-
-          # ⚠️ `set -euo pipefail` est actif : un `ls` sans correspondance rend 1
-          # et, via pipefail, tuerait l'etape AVANT le message ci-dessous — la
-          # garde mourrait donc precisement dans le cas qu'elle doit signaler.
-          # `find` sur un dossier existant reussit toujours ; le `-d` couvre le
-          # cas ou la collecte n'a meme pas cree le dossier.
-          RAPPORTS=0
-          if [ -d .lighthouseci ]; then
-            RAPPORTS=$(find .lighthouseci -maxdepth 1 -name 'lhr-*.json' | wc -l)
-          fi
-          echo "Passe mobile : ${RAPPORTS} rapport(s) collecte(s) pour ${#URLS[@]} URL(s)."
-          if [ "$RAPPORTS" -eq 0 ]; then
-            echo "::error::Passe Lighthouse MOBILE : 0 rapport collecte. Les assertions vont porter sur 0 URL et le job serait vert pour une mauvaise raison. Lire l'erreur de collecte ci-dessus (option invalide, Chrome absent, prod injoignable)."
-            exit 1
-          fi
-          imprimer_valeurs mobile
-          mkdir -p lighthouse-rapports/mobile
-          cp .lighthouseci/lhr-*.json lighthouse-rapports/mobile/ 2>/dev/null || true
-
-          # Depuis le 2026-09-02 l'assert PEUT echouer sur les seuils — c'est le but.
-          # Pas de `|| true` : un rouge ici est une regression ou un cliquet a lire,
-          # jamais un bruit a avaler.
-          pnpm exec lhci assert --config=lighthouserc.postdeploy.mobile.json || VERDICT=1
-
-          # Verdict unique des deux passes. Rouge = régression ou cliquet à
-          # relire, jamais un bruit avalé.
-          if [ "$VERDICT" -ne 0 ]; then
-            echo "::error::Gate Lighthouse : au moins une assertion a échoué (desktop et/ou mobile). Lire les deux tableaux « url | perf | LCP | … » ci-dessus, puis l'artefact lighthouse-rapports-<sha>."
-            exit 1
-          fi
-
-      - name: Rapports Lighthouse complets (desktop + mobile)
-        # `always()` : un assert rouge est precisement le moment ou l'on veut le rapport.
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: lighthouse-rapports-${{ github.sha }}
-          path: lighthouse-rapports/
-          retention-days: 14
-          if-no-files-found: ignore
-
-  # ───────────────────────────────────────────────────────────────────────
   # IndexNow post-deploy — Audit indexation 2026-06-20.
   # `scripts/indexnow-ping.ts` tourne en `postbuild` DANS le builder Docker, où
   # `INDEXNOW_KEY` (secret Coolify scope RUN) est ABSENT → le ping no-op (exit 0)
   # → les ~1776 villes indexables n'étaient JAMAIS soumises à IndexNow
   # (Bing/Yandex/Seznam/Naver). Ce job ré-exécute le ping APRÈS le deploy, avec la
-  # clé injectée, contre la prod live. Best-effort : `if: always()`-friendly via
-  # `|| true`, ne bloque jamais le verdict pipeline (la soumission moteur est une
-  # optimisation, pas un critère de santé du deploy).
+  # clé injectée, contre la prod live. Le job rougit si NI IndexNow NI l'API Bing
+  # directe n'ont accepté (audit M11) ; aucun autre job n'en dépend, le déploiement
+  # n'est pas touché.
   indexnow:
     name: IndexNow ping (post-deploy)
     needs: deploy
@@ -1436,9 +1168,9 @@ jobs:
             echo "::warning::INDEXNOW_KEY secret absent — ping IndexNow skip (no-op)."
             exit 0
           fi
-          # Le script gère lui-même l'absence de clé (no-op exit 0) et n'échoue pas
-          # le pipeline ; `|| true` en ceinture-bretelles.
-          pnpm exec tsx scripts/indexnow-ping.ts || true
+          # Le script gère lui-même l'absence de clé (no-op exit 0). Il sort en 1 quand NI IndexNow
+          # NI l'API Bing directe n'ont pris les URLs : le job rougit (rien d'autre n'en dépend).
+          pnpm exec tsx scripts/indexnow-ping.ts
 
   # ───────────────────────────────────────────────────────────────────────
   # Cache warmer post-deploy — Audit indexation 2026-06-20, ÉTENDU 2026-06-23.
@@ -1624,6 +1356,39 @@ jobs:
           if [ "${code}" != "200" ]; then
             echo "::warning::Purge CF ciblée non confirmée (HTTP ${code}) — non bloquant."
           fi
+
+      # ── Contrôle des listes (anti-coquille vide) ─────────────────────────
+      # Le 2026-12-16, /fr/connaissances (pages 1 à 5), /fr/blog, /fr/blog/page/2 et
+      # /fr/actualites ont été servies SANS fiche après une mise en ligne. Cause : l'étape de
+      # revalidation plus haut part dès que `deploy` est vert, sans attendre que la nouvelle
+      # version soit servie, et se contente d'un HTTP 200, qui ne dit rien du contenu : la
+      # revalidation pouvait toucher l'ancien conteneur pendant que le nouveau gardait sa
+      # coquille pré-rendue sans base. Ici on lit chaque liste, on cherche un lien de fiche,
+      # on relance la revalidation des seules listes vides (+ purge edge) et on ÉCHOUE si
+      # elles le restent (annotation ::error::). Ce job n'est pas dans `needs` de `notify` :
+      # l'échec rougit `warm` sans toucher au verdict de la mise en ligne.
+      # Ce job n'a pas de checkout : le script est lu au commit déployé (dépôt public).
+      # `continue-on-error` + `timeout-minutes: 8` : un échec ici ne saute plus les étapes
+      # suivantes (hubs villes, préchauffage, contrôle services × villes) ; il est rendu par
+      # la DERNIÈRE étape du job (« Échec si listes vides »). L'attente de version du script
+      # (ATTENTE_ESSAIS × 10 s) est bornée pour tenir dans les 8 minutes.
+      - name: Contrôler que les listes portent des fiches (anti-coquille vide)
+        id: listes
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          ATTENTE_ESSAIS: "18"
+          TENTATIVES: "3"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+        run: |
+          set -uo pipefail
+          if ! curl -sSfL -m 30 -o /tmp/verifier-listes-pleines.mjs \
+            "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/scripts/ci/verifier-listes-pleines.mjs"; then
+            echo "::warning::Script de contrôle des listes introuvable au commit ${GITHUB_SHA} — étape ignorée."
+            exit 0
+          fi
+          node /tmp/verifier-listes-pleines.mjs
 
       # ── Hubs villes pré-rendus : revalidation + purge (GEO-118) ──────────
       # Ces pages affichent un bloc « articles mentionnant {ville} » qui LIT LA
@@ -1884,6 +1649,13 @@ jobs:
             -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
             --data "${payload}") || true
           echo "Alerte Telegram : HTTP ${acode:-000}"
+
+      # DERNIÈRE étape du job : rend rouge `warm` si les listes sont restées vides, après
+      # que toutes les autres étapes ont tourné. Ne pas placer d'étape après celle-ci
+      # (verrouillé par tests/unit/ci/verifier-listes-pleines.spec.ts).
+      - name: Echec si listes vides
+        if: ${{ !cancelled() && steps.listes.outcome == 'failure' }}
+        run: exit 1
 
   # ══════════════════════════════════════════════════════════════════════════
   # notify — annonce Telegram du résultat du déploiement (2026-07-29)

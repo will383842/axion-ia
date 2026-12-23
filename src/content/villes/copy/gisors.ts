@@ -49,7 +49,7 @@ export const GISORS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Gisors et dans le Vexin normand ?",
-      a: "Oui, Axion-IA.com intervient à Gisors et dans tout le Vexin normand (Étrépagny, Écouis, Lyons-la-Forêt, Les Andelys). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Gisors et dans tout le Vexin normand (Étrépagny, Écouis, Lyons-la-Forêt, Les Andelys). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les exploitations agricoles du Vexin ?",
@@ -65,7 +65,7 @@ export const GISORS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Gisors ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Gisors, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Gisors, comme partout en France.",
     },
   ],
 };

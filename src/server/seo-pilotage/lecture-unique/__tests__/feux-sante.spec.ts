@@ -52,7 +52,8 @@ const de = (e: EntreeAujourdhui, cle: string) => feux(e).find((f) => f.cle === c
 describe("construireFeuxSante", () => {
   it("rend un feu par domaine, tous verts quand tout est lu et récent", () => {
     const r = feux(entree());
-    expect(r.map((f) => f.cle)).toEqual(DOMAINES.map((d) => d.cle));
+    // « Valeurs » (P-mesure-4) n'apparaît que si la fonction est allumée : voir alertes/__tests__/valeurs.spec.ts.
+    expect(r.map((f) => f.cle)).toEqual(DOMAINES.map((d) => d.cle).filter((c) => c !== "valeurs"));
     expect(r.every((f) => f.etat === "ok")).toBe(true);
     expect(r.every((f) => f.constat.length > 0)).toBe(true);
   });
@@ -158,6 +159,23 @@ describe("construireFeuxSante", () => {
       })),
     });
     expect(de(e, "ia-bing").etat).toBe("alerte");
+  });
+
+  it("feu « Motifs » (K5) : vert sans changement, alerte si nouveau motif ou page sortie, indisponible sans relevé", () => {
+    expect(de(entree({ motifs: { nouveaux: 0, entrees: 0 } }), "motifs").etat).toBe("ok");
+    const n = de(entree({ motifs: { nouveaux: 1, entrees: 0 } }), "motifs");
+    expect(n.etat).toBe("alerte");
+    expect(n.constat).toContain("nouvelle raison");
+    const e = de(entree({ motifs: { nouveaux: 0, entrees: 3 } }), "motifs");
+    expect(e.etat).toBe("alerte");
+    expect(e.constat).toContain("3 pages sont sorties");
+    const sansTache = entree({
+      taches: CATALOGUE_TACHES.filter((t) => t.cle !== "motifs-jour").map((t) => ({
+        cle: t.cle,
+        dernier: { quand: RECENT, issue: "fait" as const, motif: null },
+      })),
+    });
+    expect(de(sansTache, "motifs").etat).toBe("indisponible");
   });
 });
 

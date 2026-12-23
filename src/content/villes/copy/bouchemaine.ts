@@ -30,8 +30,8 @@ export const BOUCHEMAINE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Bouchemaine : diagnostic adapté aux professions libérales, PME tertiaires et commerçants de l'ouest angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA à Bouchemaine : diagnostic adapté aux professions libérales, PME tertiaires et commerçants de l'ouest angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA à Bouchemaine : diagnostic adapté aux professions libérales, PME tertiaires et commerçants de l'ouest angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Bouchemaine : diagnostic adapté aux professions libérales, PME tertiaires et commerçants de l'ouest angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Bouchemaine : formations pour cabinets, PME services et commerces. Ateliers pratiques adaptés aux professionnels de l'ouest angevin.",
@@ -65,7 +65,7 @@ export const BOUCHEMAINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Bouchemaine ?",
-      a: "Nos consultants seniors se déplacent dans vos locaux à Bouchemaine. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés.",
+      a: "Nos spécialistes se déplacent dans vos locaux à Bouchemaine. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés.",
     },
   ],
 };

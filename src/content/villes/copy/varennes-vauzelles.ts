@@ -49,7 +49,7 @@ export const VARENNES_VAUZELLES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Varennes-Vauzelles et dans l'agglomération de Nevers ?",
-      a: "Oui, Axion-IA.com intervient à Varennes-Vauzelles et dans toute l'agglomération neversoise. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Varennes-Vauzelles et dans toute l'agglomération neversoise. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les entreprises logistiques et de transport ?",
@@ -65,7 +65,7 @@ export const VARENNES_VAUZELLES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Varennes-Vauzelles ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site.",
     },
   ],
 };

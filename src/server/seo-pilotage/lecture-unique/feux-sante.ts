@@ -12,18 +12,21 @@
 import type { LigneTache, VueAujourdhui } from "../ecran/aujourdhui";
 import type { VueInventaire } from "./inventaire";
 import { formaterDollars, type JournalEquipe } from "./depenses";
-import { PLAFOND_MENSUEL_EQUIPE_USD } from "./plafonds-equipe";
+import { lirePlafondsEquipe } from "./plafonds-equipe";
 import {
   CATALOGUE_TACHES,
   NON_VERIFIE_DEPENSES,
   NON_VERIFIE_PAGES_ABSENTES,
+  NON_VERIFIE_VALEURS,
   PREFIXE_PROBLEME_DEPENSE,
+  PREFIXE_PROBLEME_VALEUR,
 } from "../ecran/aujourdhui";
 
 export type EtatFeu = "ok" | "attention" | "alerte" | "perime" | "indisponible";
 
 export type CleDomaine =
   | "indexation"
+  | "motifs"
   | "exploration"
   | "ia-bing"
   | "prospects"
@@ -31,7 +34,8 @@ export type CleDomaine =
   | "depenses"
   | "inventaire"
   | "ecarts"
-  | "depenses-equipe";
+  | "depenses-equipe"
+  | "valeurs";
 
 export interface FeuSante {
   readonly cle: CleDomaine;
@@ -59,6 +63,8 @@ export const DOMAINES: ReadonlyArray<DomaineDef> = [
     onglet: "google",
     taches: ["ingestion-gsc", "inspection", "tendances-indexation"],
   },
+  // K5 : relevé quotidien des raisons de non-présence dans Google ; alerte si l'une est nouvelle ou si une page est sortie.
+  { cle: "motifs", titre: "Motifs", onglet: "google", taches: ["motifs-jour"] },
   {
     cle: "exploration",
     titre: "Exploration",
@@ -89,6 +95,8 @@ export const DOMAINES: ReadonlyArray<DomaineDef> = [
   // ses écarts (lus dans `lecture-unique/inventaire.ts`, pas dans la vue « Aujourd'hui »).
   { cle: "inventaire", titre: "Inventaire", onglet: "exploration", taches: ["inventaire-urls"] },
   { cle: "ecarts", titre: "Écarts", onglet: "exploration", taches: [] },
+  // P-mesure-4 : valeurs (motifs d'exclusion, 404, gabarits). Affiché seulement quand la fonction est allumée.
+  { cle: "valeurs", titre: "Valeurs", onglet: "indexation", taches: [] },
 ];
 
 const GRAVITE: Readonly<Record<EtatFeu, number>> = {
@@ -167,6 +175,10 @@ function problemesDuDomaine(
       sorties.push({ etat: "perime", constat: p.titre });
     } else if (cle === "indexation" && p.id === "donnees-absentes") {
       sorties.push({ etat: "alerte", constat: p.titre });
+    } else if (cle === "motifs" && p.id === "motifs-changement") {
+      sorties.push({ etat: "alerte", constat: p.titre });
+    } else if (cle === "valeurs" && p.id.startsWith(PREFIXE_PROBLEME_VALEUR)) {
+      sorties.push({ etat: "alerte", constat: p.titre });
     } else if (cle === "depenses" && p.id.startsWith(PREFIXE_PROBLEME_DEPENSE)) {
       sorties.push({ etat: p.gravite === "alerte" ? "alerte" : "attention", constat: p.titre });
     }
@@ -211,7 +223,10 @@ const dollars = formaterDollars;
  * jamais vert. Rouge : dépassement ou plafond atteint. Orange : ≥ 70 % du mois ou une ligne non
  * soldée depuis plus de 3 h. Vert : le reste (lecture réussie).
  */
-export function construireFeuEquipe(journal: JournalEquipe | null): FeuSante {
+export function construireFeuEquipe(
+  journal: JournalEquipe | null,
+  plafondMensuelUsd: number | null = lirePlafondsEquipe().mensuel,
+): FeuSante {
   const base = {
     cle: "depenses-equipe" as const,
     titre: "Dépenses de l'équipe",
@@ -225,7 +240,8 @@ export function construireFeuEquipe(journal: JournalEquipe | null): FeuSante {
       derniereReussite: null,
     };
   }
-  const plafondMois = PLAFOND_MENSUEL_EQUIPE_USD * 10000;
+  // Plafond non renseigné : aucune conclusion de dépassement ni de pourcentage.
+  const plafondMois = plafondMensuelUsd === null ? null : plafondMensuelUsd * 10000;
   if (journal.depassements.length > 0) {
     return {
       ...base,
@@ -234,7 +250,7 @@ export function construireFeuEquipe(journal: JournalEquipe | null): FeuSante {
       derniereReussite: null,
     };
   }
-  // Rouge seulement pour le plafond du MOIS. Le plafond par passage (30 $) égale celui du jour : une
+  // Rouge seulement pour le plafond du MOIS. Le plafond par passage égale celui du jour : une
   // réservation normale en cours viderait le reste du jour sans que rien ne soit anormal. Jour ou
   // semaine atteint, une fois le passage soldé : orange (réserve Opus de la relecture du 09/12).
   if (journal.restantMoisUnites === 0) {
@@ -268,7 +284,7 @@ export function construireFeuEquipe(journal: JournalEquipe | null): FeuSante {
       derniereReussite: null,
     };
   }
-  if (journal.moisUnites >= plafondMois * PART_MOIS_ATTENTION) {
+  if (plafondMois !== null && journal.moisUnites >= plafondMois * PART_MOIS_ATTENTION) {
     return {
       ...base,
       etat: "attention",
@@ -281,7 +297,9 @@ export function construireFeuEquipe(journal: JournalEquipe | null): FeuSante {
     etat: "ok",
     constat: journal.aucunPassagePaye
       ? "Aucun passage payé ce mois-ci."
-      : `${dollars(journal.moisUnites)} dépensés ce mois-ci sur ${dollars(plafondMois)}.`,
+      : plafondMois === null
+        ? `${dollars(journal.moisUnites)} dépensés ce mois-ci (plafond non renseigné).`
+        : `${dollars(journal.moisUnites)} dépensés ce mois-ci sur ${dollars(plafondMois)}.`,
     derniereReussite: null,
   };
 }
@@ -298,7 +316,9 @@ export function texteAFaireEquipe(journal: JournalEquipe | null): string | null 
 }
 
 export function construireFeuxSante(
-  vue: Pick<VueAujourdhui, "problemes" | "nonVerifie" | "taches">,
+  vue: Pick<VueAujourdhui, "problemes" | "nonVerifie" | "taches"> & {
+    readonly valeursLues?: boolean;
+  },
   maintenantIso: string,
   inventaire?: VueInventaire | null,
   /** `undefined` = non chargé (éditeur, ou onglet autre) : aucun feu d'argent. `null` = illisible. */
@@ -309,12 +329,19 @@ export function construireFeuxSante(
 }
 
 function construireFeuxDomaines(
-  vue: Pick<VueAujourdhui, "problemes" | "nonVerifie" | "taches">,
+  vue: Pick<VueAujourdhui, "problemes" | "nonVerifie" | "taches"> & {
+    readonly valeursLues?: boolean;
+  },
   maintenantIso: string,
   inventaire?: VueInventaire | null,
 ): ReadonlyArray<FeuSante> {
   const maintenant = Date.parse(maintenantIso);
-  return DOMAINES.map<FeuSante>((d) => {
+  // Le feu « Valeurs » n'existe que si la fonction est allumée (lue, ou illisible) : éteinte, il est absent.
+  const valeursPresent =
+    vue.valeursLues === true ||
+    vue.nonVerifie.includes(NON_VERIFIE_VALEURS) ||
+    vue.problemes.some((p) => p.id.startsWith(PREFIXE_PROBLEME_VALEUR));
+  return DOMAINES.filter((d) => d.cle !== "valeurs" || valeursPresent).map<FeuSante>((d) => {
     const lectures: Lecture[] = [...problemesDuDomaine(d.cle, vue)];
     let derniere: string | null = null;
 
@@ -346,6 +373,12 @@ function construireFeuxDomaines(
         constat: "La dépense du mois n'a pas pu être lue : pas encore de relevé.",
       });
     }
+    if (d.cle === "valeurs" && vue.nonVerifie.includes(NON_VERIFIE_VALEURS)) {
+      lectures.push({
+        etat: "indisponible",
+        constat: "Les valeurs du site n'ont pas pu être lues : pas de relevé.",
+      });
+    }
     if (d.cle === "indexation" && vue.nonVerifie.includes(NON_VERIFIE_PAGES_ABSENTES)) {
       lectures.push({
         etat: "indisponible",
@@ -360,7 +393,10 @@ function construireFeuxDomaines(
         cle: d.cle,
         titre: d.titre,
         etat: "ok",
-        constat: "Aucun plafond approché ce mois-ci.",
+        constat:
+          d.cle === "valeurs"
+            ? "Aucun motif, 404 ni gabarit anormal au dernier passage."
+            : "Aucun plafond approché ce mois-ci.",
         derniereReussite: null,
         onglet: d.onglet,
       };

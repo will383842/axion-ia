@@ -7,6 +7,10 @@
 // P2 Sprint P5.5 — bandeau alerte anomalies (badge rouge monitoring worker).
 // A-12 SP-X3 — bandeau orange/rouge cost cap 80%/100%.
 
+import {
+  lireBannieresBudget,
+  type BanniereBudgetLue,
+} from "@/server/content-gen/alertes-budget-lecture";
 import Link from "next/link";
 import { ArrowRight, TriangleAlert } from "lucide-react";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
@@ -50,6 +54,8 @@ export default async function ContentGenLayout({ children, params }: ContentGenL
     cap_usd?: number;
   } | null;
   let costCapVal: CostCapVal = null;
+  // C33 — budgets qui bloquent (ou presque) des articles : une ligne `budget_bloque_<budget>` chacune.
+  const bannieresBudget: BanniereBudgetLue[] = [];
 
   try {
     const rows = await prisma.contentGenConfig.findMany({
@@ -68,6 +74,7 @@ export default async function ContentGenLayout({ children, params }: ContentGenL
         alertLabels.push(val.message ?? a.key);
       }
     }
+    bannieresBudget.push(...(await lireBannieresBudget()));
   } catch {
     // DB not available — skip alerts
   }
@@ -143,6 +150,35 @@ export default async function ContentGenLayout({ children, params }: ContentGenL
           </AdminButton>
         </div>
       ) : null}
+
+      {bannieresBudget.map((b) => (
+        <div
+          key={b.budget}
+          role="alert"
+          className="border-b px-[var(--space-admin-6)] py-[var(--space-admin-2)] text-[length:var(--text-admin-xs)]"
+          style={
+            b.niveau === "avertissement"
+              ? {
+                  backgroundColor: "var(--color-admin-warning-soft)",
+                  borderColor: "var(--color-admin-warning)",
+                  color: "var(--color-admin-warning-fg)",
+                }
+              : {
+                  backgroundColor: "var(--color-admin-destructive-soft)",
+                  borderColor: "var(--color-admin-destructive)",
+                  color: "var(--color-admin-destructive-fg)",
+                }
+          }
+        >
+          <strong className="inline-flex items-center gap-1">
+            <TriangleAlert size={13} aria-hidden="true" className="shrink-0" />
+            {b.message}
+          </strong>{" "}
+          <AdminButton href={`${base}/${b.ecran}`} variant="ghost" size="sm" iconAfter={ArrowRight}>
+            Régler le budget
+          </AdminButton>
+        </div>
+      ))}
 
       {alertCount > 0 && (
         <div

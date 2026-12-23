@@ -49,7 +49,7 @@ export const MAZAMET_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Mazamet et en Montagne Noire ?",
-      a: "Oui, Axion-IA.com intervient à Mazamet et dans tout le bassin mazamétain (Aussillon, Labruguière, Pont-de-l'Arn, Montagne Noire). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Mazamet et dans tout le bassin mazamétain (Aussillon, Labruguière, Pont-de-l'Arn, Montagne Noire). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Mazamet ?",

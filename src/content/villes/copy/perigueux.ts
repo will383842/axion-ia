@@ -232,7 +232,7 @@ export const PERIGUEUX_COPY: VilleCopy = {
     },
     {
       q: "Sous quels délais Axion-IA.com intervient-il à Périgueux ?",
-      a: "Nous nous déplaçons à Périgueux sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous nous déplaçons à Périgueux sous 5 jours ouvrés. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Axion-IA.com couvre-t-il les communes autour de Périgueux ?",

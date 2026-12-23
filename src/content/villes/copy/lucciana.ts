@@ -49,7 +49,7 @@ export const LUCCIANA_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Lucciana et dans la plaine orientale ?",
-      a: "Oui. Nous intervenons à Lucciana et dans toute l'agglomération bastiaise et la plaine orientale, sur place ou à distance.",
+      a: "Oui. Nous intervenons à Lucciana et dans toute l'agglomération bastiaise et la plaine orientale, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les exploitants viticoles et arboricoles de la plaine orientale ?",
@@ -65,7 +65,7 @@ export const LUCCIANA_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Lucciana ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

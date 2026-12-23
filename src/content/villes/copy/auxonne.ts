@@ -49,7 +49,7 @@ export const AUXONNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Auxonne et plaine de Saône ?",
-      a: "Oui, Axion-IA.com intervient à Auxonne et toute la plaine de Saône (Genlis, Saint-Jean-de-Losne, Pontailler-sur-Saône). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Auxonne et toute la plaine de Saône (Genlis, Saint-Jean-de-Losne, Pontailler-sur-Saône). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les agriculteurs plaine Saône ?",
@@ -65,7 +65,7 @@ export const AUXONNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Auxonne ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Auxonne, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Auxonne, comme partout en France.",
     },
   ],
 };

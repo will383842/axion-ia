@@ -230,7 +230,7 @@ export const VERNON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vernon ?",
-      a: "Oui, Axion-IA.com intervient à Vernon et dans toute la vallée de la Seine, dans l'Eure. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Vernon et dans toute la vallée de la Seine, dans l'Eure. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Vernon ?",
@@ -246,7 +246,7 @@ export const VERNON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Vernon ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Le périmètre, le planning et les tarifs sont fixés en amont, sans engagement caché.",
+      a: "Nous intervenons partout en France, dans vos locaux. Le périmètre, le planning et les tarifs sont fixés en amont, sans engagement caché.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD ?",

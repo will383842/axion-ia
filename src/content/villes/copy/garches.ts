@@ -49,7 +49,7 @@ export const GARCHES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Garches et dans l'ouest parisien ?",
-      a: "Oui, Axion-IA.com intervient à Garches et dans tout l'ouest des Hauts-de-Seine (Saint-Cloud, Rueil-Malmaison, Vaucresson, Marnes-la-Coquette). Nous intervenons sur place à Garches, comme partout en France, ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Garches et dans tout l'ouest des Hauts-de-Seine (Saint-Cloud, Rueil-Malmaison, Vaucresson, Marnes-la-Coquette). Nous intervenons sur place à Garches, comme partout en France.",
     },
     {
       q: "Accompagnez-vous les professions médicales à Garches ?",
@@ -65,7 +65,7 @@ export const GARCHES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Garches ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Garches, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Garches, comme partout en France.",
     },
   ],
 };

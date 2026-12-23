@@ -49,7 +49,7 @@ export const CHANTONNAY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Chantonnay et dans le bocage vendéen ?",
-      a: "Oui, Axion-IA.com intervient à Chantonnay et dans tout le bocage vendéen. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Chantonnay et dans tout le bocage vendéen. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les exploitations agricoles de Chantonnay ?",
@@ -65,7 +65,7 @@ export const CHANTONNAY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Chantonnay ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux, atelier ou exploitation.",
+      a: "Nous intervenons partout en France. Déplacement sur site dans vos locaux, atelier ou exploitation.",
     },
   ],
 };

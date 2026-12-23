@@ -7,6 +7,13 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("@/server/content-gen/queue/reservation-jour-io", () => ({
+  portReservationJourReel: () => ({
+    reserver: async () => 0,
+    liberer: async () => undefined,
+    depenseDuJour: async () => 0,
+  }),
+}));
 vi.mock("@/server/content-gen/config-store", () => ({ readContentGenConfigDirect: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/server/content-gen/chaine/branchement/ports-io", () => ({
@@ -111,7 +118,9 @@ describe("worker content-gen : branchement de la chaîne éditoriale (voie API)"
   });
 
   it("relecture 1c : un job déjà traité repart en relecture humaine, jamais restauré en failed", () => {
-    expect(SOURCE).toContain("await reprendreEnAvalChaine(contentGenJobId, r.etat, dbJob.status);");
+    expect(SOURCE).toContain(
+      "await reprendreEnAvalChaine(contentGenJobId, r.etat, dbJob.status, jeton);",
+    );
     expect(SOURCE).not.toMatch(/data: \{ status: dbJob\.status \}/);
   });
 

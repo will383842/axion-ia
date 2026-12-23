@@ -89,6 +89,7 @@ import {
 } from "@/lib/seo";
 import { getPageImages } from "@/lib/seo/page-images";
 import { dateRoute } from "@/lib/seo/fraicheur";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -119,6 +120,11 @@ function metaFor(isFr: boolean) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("simulateur", locale)) {
+    const { metaSimulateur2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("simulateur", await metaSimulateur2027());
+  }
   const { title, description } = metaFor(locale === "fr");
   return buildProductMetadata({ locale, path: PATH, title, description });
 }
@@ -127,6 +133,11 @@ export default async function RoiPage({ params, searchParams }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("simulateur", locale)) {
+    const { CorpsSimulateur2027 } = await import("./_v2027/Corps");
+    return <CorpsSimulateur2027 searchParams={searchParams} />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
   const meta = metaFor(isFr);

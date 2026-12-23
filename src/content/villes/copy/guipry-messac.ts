@@ -30,8 +30,8 @@ export const GUIPRY_MESSAC_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Guipry-Messac : diagnostic adapté aux TPE artisans, PME agricoles et agroalimentaires, commerçants du sud rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Guipry-Messac : diagnostic adapté aux TPE artisans, PME agricoles et agroalimentaires, commerçants du sud rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Guipry-Messac : diagnostic adapté aux TPE artisans, PME agricoles et agroalimentaires, commerçants du sud rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Guipry-Messac : diagnostic adapté aux TPE artisans, PME agricoles et agroalimentaires, commerçants du sud rennais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Guipry-Messac : formations adaptées aux exploitants agricoles, TPE artisans BTP et commerçants de bourg. Ateliers pratiques, équipes autonomes en outils IA métier.",
@@ -49,7 +49,7 @@ export const GUIPRY_MESSAC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Guipry-Messac et dans le sud rennais ?",
-      a: "Oui, Axion-IA.com intervient à Guipry-Messac et dans tout le sud rennais jusqu'au Pays de Redon (Bain-de-Bretagne, Pipriac, Grand-Fougeray). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Guipry-Messac et dans tout le sud rennais jusqu'au Pays de Redon (Bain-de-Bretagne, Pipriac, Grand-Fougeray). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Guipry-Messac  ?",
@@ -65,7 +65,7 @@ export const GUIPRY_MESSAC_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission sur un territoire rural comme Guipry-Messac ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Interventions sur site dans vos locaux, exploitation ou commerce. Visio possible pour le suivi entre sessions.",
+      a: "Nous intervenons partout en France. Interventions sur site dans vos locaux, exploitation ou commerce. Visio possible pour le suivi entre sessions.",
     },
   ],
 };

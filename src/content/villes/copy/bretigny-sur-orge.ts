@@ -242,7 +242,7 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Brétigny-sur-Orge ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs publics et transparents.",
+      a: "Nous intervenons partout en France, dans vos locaux. Tarifs publics et transparents.",
     },
   ],
 };

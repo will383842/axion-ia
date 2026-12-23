@@ -49,7 +49,7 @@ export const BOLBEC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Bolbec et dans la vallee du Commerce ?",
-      a: "Oui, Axion-IA.com intervient a Bolbec et dans toute la vallee du Commerce (Lillebonne, Barentin, Gruchet-le-Valasse). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Bolbec et dans toute la vallee du Commerce (Lillebonne, Barentin, Gruchet-le-Valasse). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les professionnels de sante a Bolbec ?",

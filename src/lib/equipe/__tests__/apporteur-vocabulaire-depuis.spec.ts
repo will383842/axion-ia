@@ -13,11 +13,10 @@ import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
 import {
   contientInterditV3,
   metaSeoV3,
-  META_V3_MAX,
-  META_V3_MIN,
+  META_BESOIN_MAX,
+  META_BESOIN_MIN,
   titreSeoV3,
 } from "../titre-meta-v3";
-import { libelleRole } from "../libelle-role";
 
 const D = new Date("2026-11-01T10:00:00Z");
 const INTERDITS_PUBLIC =
@@ -73,18 +72,19 @@ describe("fiche d'un apporteur : le jobTitle n'est jamais public", () => {
     expect(contenu.titreSeo.length).toBeLessThanOrEqual(60);
   });
 
-  it("méta de 140 à 155 signes, avec la mention d'arrivée en mois", () => {
-    expect(contenu.metaDescription.length).toBeGreaterThanOrEqual(META_V3_MIN);
-    expect(contenu.metaDescription.length).toBeLessThanOrEqual(META_V3_MAX);
+  it("méta de 140 à 158 signes, avec la mention d'arrivée en mois", () => {
+    expect(contenu.metaDescription.length).toBeGreaterThanOrEqual(META_BESOIN_MIN);
+    expect(contenu.metaDescription.length).toBeLessThanOrEqual(META_BESOIN_MAX);
     expect(contenu.metaDescription).toContain("depuis décembre 2026");
-    // La marque garde sa casse dans la méta indexée (sensible à la casse).
-    expect(contenu.metaDescription).toContain("collaboratrice d'Axion-IA.com depuis décembre 2026");
+    // Forme courte (la méta tient en 158 signes) ; la marque garde sa casse dans la méta indexée.
+    expect(contenu.metaDescription).toContain("Collaboratrice depuis décembre 2026");
+    expect(contenu.metaDescription).toContain("Axion-IA.com");
     expect(contenu.metaDescription).not.toMatch(/axion-ia\.com/);
     expect(contenu.titreSeo).not.toMatch(/depuis/);
   });
 
   it("sous-titre : la mention « depuis », accordée", () => {
-    expect(contenu.sousTitre).toBe("Collaboratrice d'Axion-IA.com depuis décembre 2026");
+    expect(contenu.sousTitre).toBe("Dans l'équipe depuis décembre 2026");
     // Accord neutre : les deux formes, jamais « du réseau ».
     const neutre = ficheDepuisMembre(
       membre({
@@ -95,9 +95,8 @@ describe("fiche d'un apporteur : le jobTitle n'est jamais public", () => {
       }),
       { arriveeLe: CONTRESIGNE },
     );
-    expect(neutre.contenu.sousTitre).toBe(
-      "Collaboratrice ou collaborateur d'Axion-IA.com depuis décembre 2026",
-    );
+    // Même texte aux trois accords : aucun accord à rater.
+    expect(neutre.contenu.sousTitre).toBe("Dans l'équipe depuis décembre 2026");
   });
 
   it("aucun mot interdit dans le titre, la méta, le sous-titre, l'identité ni le JSON-LD", () => {
@@ -138,8 +137,8 @@ describe("mention « depuis » : seulement si contresigné", () => {
   it("sans contresignature : rien (ni sous-titre daté, ni startDate, ni mois dans la méta)", () => {
     const { fiche, contenu } = ficheDepuisMembre(membre());
     expect(contenu.v2?.arrivee).toBeUndefined();
-    expect(contenu.sousTitre).toBe(libelleRole(fichePublique(fiche)!));
-    expect(contenu.metaDescription).not.toMatch(/depuis/);
+    expect(contenu.sousTitre).toBe("");
+    expect(contenu.metaDescription).not.toMatch(/depuis [a-zéû]+ \d{4}/);
     const jsonld = JSON.stringify(buildGrapheCollaborateur(fichePublique(fiche)!, contenu));
     expect(jsonld).not.toContain("startDate");
   });
@@ -154,7 +153,7 @@ describe("mention « depuis » : seulement si contresigné", () => {
       citySlug: THOMAS_V2.ville.toLowerCase(),
     });
     const { contenu } = ficheDepuisMembre(m, { arriveeLe: CONTRESIGNE });
-    expect(contenu.sousTitre).toBe("Collaborateur d'Axion-IA.com depuis décembre 2026");
+    expect(contenu.sousTitre).toBe("Dans l'équipe depuis décembre 2026");
   });
 
   it("bord de mois : le 1er à 00 h 30 Paris reste le mois suivant", () => {

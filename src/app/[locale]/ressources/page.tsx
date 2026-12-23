@@ -8,6 +8,7 @@ import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
@@ -32,6 +33,12 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("ressources", locale)) {
+    return avecApercu(
+      "ressources",
+      await (await import("./_v2027/meta-2027")).metaRessources2027(),
+    );
+  }
   const meta = await buildProductMetadata({
     locale,
     path: "/ressources",
@@ -60,6 +67,10 @@ export default async function RessourcesHubPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("ressources", locale)) {
+    const { CorpsRessources2027 } = await import("./_v2027/Corps");
+    return <CorpsRessources2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 

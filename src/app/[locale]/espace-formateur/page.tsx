@@ -52,7 +52,11 @@ import { eurosCourts } from "@/server/qualiopi/formateurs-independants/choix-for
 
 import { VueMission } from "@/components/espace-formateur/VueMission";
 
+import { pageNouvelle } from "@/lib/refonte/choix";
+
 import { CoquilleFormateur } from "./_coquille";
+import { HabillageFormateurB } from "./_habillage-b";
+import { HabillageC } from "./_habillage-c";
 
 const reponseAvant = new Intl.DateTimeFormat("fr-FR", {
   weekday: "long",
@@ -83,6 +87,8 @@ export default async function EspaceFormateurAccueilPage({
   }>;
 }): Promise<React.ReactElement> {
   const { trainerId } = await requireFormateur();
+  // Refonte 2027 : habillage de l'accueil derrière la clé « espace-formateur » (éteinte : rendu inchangé).
+  const nouvelle = await pageNouvelle("espace-formateur", "fr");
 
   // Lots L11b-ux / L11h — la page d'UNE mission, rendue ici (aucune route de
   // plus). Interrupteur `formateurs.choix_cartes` coupé : le paramètre est
@@ -93,8 +99,20 @@ export default async function EspaceFormateurAccueilPage({
     /^[0-9a-f-]{36}$/i.test(sp.mission) &&
     (await interrupteurAllume("choix_cartes"))
   ) {
+    // Refonte 2027 : même composant, même lecture, posé sur « le coupon » (habillage seulement).
+    if (nouvelle) {
+      const { MissionAccueil2027 } = await import("./_v2027/MissionAccueil");
+      return (
+        <CoquilleFormateur section="accueil">
+          <MissionAccueil2027>
+            <VueMission trainerId={trainerId} id={sp.mission} sp={sp} />
+          </MissionAccueil2027>
+        </CoquilleFormateur>
+      );
+    }
     return (
       <CoquilleFormateur section="accueil">
+        <HabillageFormateurB />
         <VueMission trainerId={trainerId} id={sp.mission} sp={sp} />
       </CoquilleFormateur>
     );
@@ -148,180 +166,220 @@ export default async function EspaceFormateurAccueilPage({
   const aSigner =
     lettres.filter((l) => l.peutAgir).length + contrats.filter((c) => c.peutAgir).length;
 
+  // Refonte 2027 : vue « compteur » derrière la clé « espace-formateur » (mêmes données, mêmes actions).
+  if (nouvelle) {
+    const { AFaire2027 } = await import("./_v2027/AFaire");
+    return (
+      <CoquilleFormateur section="accueil" aSigner={aSigner}>
+        <AFaire2027
+          phrase={`${
+            missions.length > 0
+              ? `${missions.length} proposition${missions.length > 1 ? "s" : ""} de mission attend${missions.length > 1 ? "ent" : ""} votre réponse. `
+              : ""
+          }${resume(aSigner, echeances.length)}`}
+          missions={missions}
+          totaux={
+            chiffrees === null
+              ? null
+              : new Map(
+                  [...chiffrees].map(([id, p]) => [
+                    id,
+                    p === null ? null : eurosCourts(p.totalHtCents),
+                  ]),
+                )
+          }
+          echeances={echeances}
+          contrats={contrats}
+          lettres={lettres}
+          aSigner={aSigner}
+          signerContrat={signerContratTravailFormateurAction}
+          signerLettre={signerLettreMissionFormateurAction}
+        />
+      </CoquilleFormateur>
+    );
+  }
+
   return (
     <CoquilleFormateur section="accueil" aSigner={aSigner}>
-      <header className="mb-8">
-        <h1 className="text-mocha font-serif text-2xl font-semibold sm:text-3xl">À faire</h1>
-        {/* La phrase d'accueil compte les DEUX. Annoncer « aucun document ne vous
+      <HabillageC
+        actif={nouvelle}
+        missions={missions.length}
+        aSigner={aSigner}
+        aTraiter={echeances.length}
+      >
+        <header className="efc-entete mb-8">
+          <h1 className="text-mocha font-serif text-2xl font-semibold sm:text-3xl">À faire</h1>
+          {/* La phrase d'accueil compte les DEUX. Annoncer « aucun document ne vous
             attend » au-dessus de quatre échéances dépassées ferait un écran qui
             se contredit lui-même à trois lignes d'intervalle. */}
-        <p className="text-fg-soft mt-2 text-sm">
-          {missions.length > 0
-            ? `${missions.length} proposition${missions.length > 1 ? "s" : ""} de mission attend${missions.length > 1 ? "ent" : ""} votre réponse. `
-            : ""}
-          {resume(aSigner, echeances.length)}
-        </p>
-      </header>
+          <p className="text-fg-soft mt-2 text-sm">
+            {missions.length > 0
+              ? `${missions.length} proposition${missions.length > 1 ? "s" : ""} de mission attend${missions.length > 1 ? "ent" : ""} votre réponse. `
+              : ""}
+            {resume(aSigner, echeances.length)}
+          </p>
+        </header>
 
-      {missions.length > 0 && (
-        <section className="mb-10 space-y-3">
-          <h2 className="text-fg-muted text-xs font-semibold tracking-wide uppercase">
-            Missions à confirmer
-          </h2>
-          <ul className="space-y-2">
-            {missions.map((m) => (
-              <li key={m.id} className="border-border rounded-lg border p-4">
-                <p className="text-mocha text-sm font-semibold">
-                  {m.session.titreSession}{" "}
-                  <span className="text-fg-muted font-normal">· {m.session.numero}</span>
-                </p>
-                <p className="text-fg-soft mt-1 text-sm">
-                  Du {dateCourte.format(m.session.dateDebut)} au{" "}
-                  {dateCourte.format(m.session.dateFin)}
-                  {" — "}proposée le {dateCourte.format(m.solliciteAt)}.
-                </p>
-                {chiffrees !== null ? (
-                  <>
-                    {chiffrees.get(m.id) != null ? (
-                      <p className="text-mocha mt-1 text-sm">
-                        Total <strong>{eurosCourts(chiffrees.get(m.id)!.totalHtCents)} HT</strong>
-                      </p>
-                    ) : null}
-                    {m.echeanceReponseAt !== null ? (
-                      <p className="text-fg-soft text-sm">
-                        Réponse avant le {reponseAvant.format(m.echeanceReponseAt)}
-                      </p>
-                    ) : null}
+        {missions.length > 0 && (
+          <section className="efc-bloc mb-10 space-y-3">
+            <h2 className="text-fg-muted efc-surt text-xs font-semibold tracking-wide uppercase">
+              Missions à confirmer
+            </h2>
+            <ul className="space-y-2">
+              {missions.map((m) => (
+                <li key={m.id} className="border-border efc-mission rounded-lg border p-4">
+                  <p className="text-mocha text-sm font-semibold">
+                    {m.session.titreSession}{" "}
+                    <span className="text-fg-muted font-normal">· {m.session.numero}</span>
+                  </p>
+                  <p className="text-fg-soft mt-1 text-sm">
+                    Du {dateCourte.format(m.session.dateDebut)} au{" "}
+                    {dateCourte.format(m.session.dateFin)}
+                    {" — "}proposée le {dateCourte.format(m.solliciteAt)}.
+                  </p>
+                  {chiffrees !== null ? (
+                    <>
+                      {chiffrees.get(m.id) != null ? (
+                        <p className="text-mocha mt-1 text-sm">
+                          Total <strong>{eurosCourts(chiffrees.get(m.id)!.totalHtCents)} HT</strong>
+                        </p>
+                      ) : null}
+                      {m.echeanceReponseAt !== null ? (
+                        <p className="text-fg-soft text-sm">
+                          Réponse avant le {reponseAvant.format(m.echeanceReponseAt)}
+                        </p>
+                      ) : null}
+                      <Link
+                        href={`${FORMATEUR_BASE_PATH}?mission=${m.id}`}
+                        className="bg-terracotta efc-btn mt-3 inline-flex min-h-[48px] items-center justify-center rounded-md px-5 text-sm font-semibold text-white hover:opacity-90"
+                      >
+                        Voir et répondre
+                      </Link>
+                    </>
+                  ) : (
                     <Link
-                      href={`${FORMATEUR_BASE_PATH}?mission=${m.id}`}
-                      className="bg-terracotta mt-3 inline-flex min-h-[48px] items-center justify-center rounded-md px-5 text-sm font-semibold text-white hover:opacity-90"
+                      href={`${FORMATEUR_SESSIONS_PATH}/${m.session.id}`}
+                      className="text-terracotta efc-lien mt-2 inline-flex min-h-[24px] items-center text-sm hover:underline"
                     >
-                      Voir et répondre
+                      Accepter ou refuser cette mission
                     </Link>
-                  </>
-                ) : (
-                  <Link
-                    href={`${FORMATEUR_SESSIONS_PATH}/${m.session.id}`}
-                    className="text-terracotta mt-2 inline-flex min-h-[24px] items-center text-sm hover:underline"
-                  >
-                    Accepter ou refuser cette mission
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-      {echeances.length > 0 && (
-        <div className="mb-10">
-          <EcheancesFormateur echeances={echeances} />
-        </div>
-      )}
+        {echeances.length > 0 && (
+          <div className="mb-10">
+            <EcheancesFormateur echeances={echeances} />
+          </div>
+        )}
 
-      {/*
+        {/*
         🔴 LE CONTRAT DE TRAVAIL PASSE AVANT LA LETTRE DE MISSION, et l'ordre
         n'est pas un détail de mise en page : il fonde la relation, là où une
         lettre de mission n'organise qu'une intervention. Un salarié qui ouvre
         cet écran le jour de son embauche doit trouver son contrat en premier.
       */}
-      {contrats.length > 0 && (
-        <section className="mb-10 space-y-4">
-          <h2 className="text-fg-muted text-xs font-semibold tracking-wide uppercase">
-            Contrat de travail
-          </h2>
-          <p className="text-fg-soft text-sm leading-relaxed">
-            Votre contrat fixe votre poste, votre rémunération, votre durée de travail et la
-            convention collective qui vous est applicable. Lisez-le en entier avant de le signer :
-            un exemplaire signé des deux parties vous est remis.
-          </p>
-          {contrats.map((contrat) => (
-            <div key={contrat.documentGenereId} className="space-y-1">
-              <p className="text-fg-muted text-xs">
-                {contrat.natureLisible === ""
-                  ? `Contrat ${contrat.numero} — établi le ${contrat.emisLeLisible}`
-                  : `${contrat.natureLisible} — établi le ${contrat.emisLeLisible}`}
-              </p>
-              {/* La route de lecture vérifie la MÊME titularité que la signature
+        {contrats.length > 0 && (
+          <section className="efc-bloc mb-10 space-y-4">
+            <h2 className="text-fg-muted efc-surt text-xs font-semibold tracking-wide uppercase">
+              Contrat de travail
+            </h2>
+            <p className="text-fg-soft text-sm leading-relaxed">
+              Votre contrat fixe votre poste, votre rémunération, votre durée de travail et la
+              convention collective qui vous est applicable. Lisez-le en entier avant de le signer :
+              un exemplaire signé des deux parties vous est remis.
+            </p>
+            {contrats.map((contrat) => (
+              <div key={contrat.documentGenereId} className="space-y-1">
+                <p className="text-fg-muted text-xs">
+                  {contrat.natureLisible === ""
+                    ? `Contrat ${contrat.numero} — établi le ${contrat.emisLeLisible}`
+                    : `${contrat.natureLisible} — établi le ${contrat.emisLeLisible}`}
+                </p>
+                {/* La route de lecture vérifie la MÊME titularité que la signature
                   — l'ancre `trainerId`, pas une règle qui lui ressemble. */}
-              <SignatureDocument
-                documentGenereId={contrat.documentGenereId}
-                titrePiece="Contrat de travail"
-                numero={contrat.numero}
-                parties={contrat.parties}
-                peutAgir={contrat.peutAgir}
-                motifBlocage={contrat.motifBlocage}
-                urlPiece={`/api/formateur/contrat-travail/${contrat.documentGenereId}`}
-                mentions={contrat.mentions}
-                plafondProbant={contrat.plafondProbant}
-                libelleBouton="Signer mon contrat de travail"
-                labelSignature="Signature du salarié"
-                signerAction={signerContratTravailFormateurAction}
-              />
-            </div>
-          ))}
-        </section>
-      )}
+                <SignatureDocument
+                  documentGenereId={contrat.documentGenereId}
+                  titrePiece="Contrat de travail"
+                  numero={contrat.numero}
+                  parties={contrat.parties}
+                  peutAgir={contrat.peutAgir}
+                  motifBlocage={contrat.motifBlocage}
+                  urlPiece={`/api/formateur/contrat-travail/${contrat.documentGenereId}`}
+                  mentions={contrat.mentions}
+                  plafondProbant={contrat.plafondProbant}
+                  libelleBouton="Signer mon contrat de travail"
+                  labelSignature="Signature du salarié"
+                  signerAction={signerContratTravailFormateurAction}
+                />
+              </div>
+            ))}
+          </section>
+        )}
 
-      {lettres.length === 0 ? (
-        contrats.length === 0 && <RienASigner />
-      ) : (
-        <section className="space-y-4">
-          <h2 className="text-fg-muted text-xs font-semibold tracking-wide uppercase">
-            Lettres de mission
-          </h2>
-          <p className="text-fg-soft text-sm leading-relaxed">
-            La lettre de mission fixe le périmètre de votre intervention, votre rémunération et vos
-            engagements de confidentialité. Elle porte deux signatures : la vôtre et celle de
-            l&apos;organisme.
-          </p>
-          {lettres.map((lettre) => (
-            <div key={lettre.documentGenereId} className="space-y-1">
-              <p className="text-fg-muted text-xs">
-                {/* Une lettre-CADRE ne se rattache pas à une session : elle
+        {lettres.length === 0 ? (
+          contrats.length === 0 && <RienASigner />
+        ) : (
+          <section className="efc-bloc space-y-4">
+            <h2 className="text-fg-muted efc-surt text-xs font-semibold tracking-wide uppercase">
+              Lettres de mission
+            </h2>
+            <p className="text-fg-soft text-sm leading-relaxed">
+              La lettre de mission fixe le périmètre de votre intervention, votre rémunération et
+              vos engagements de confidentialité. Elle porte deux signatures : la vôtre et celle de
+              l&apos;organisme.
+            </p>
+            {lettres.map((lettre) => (
+              <div key={lettre.documentGenereId} className="space-y-1">
+                <p className="text-fg-muted text-xs">
+                  {/* Une lettre-CADRE ne se rattache pas à une session : elle
                     s'annonce par sa période, sinon le formateur signerait un
                     mandat sans savoir ce qu'il couvre. */}
-                {lettre.estCadre
-                  ? `Lettre-cadre — ${lettre.periodeLisible ?? "période non renseignée"}`
-                  : `${lettre.sessionTitre} · ${lettre.sessionNumero}`}
-              </p>
-              {/* 🔴 `D4-1-A` (2026-08-20) — `urlPiece` : le formateur signait une
+                  {lettre.estCadre
+                    ? `Lettre-cadre — ${lettre.periodeLisible ?? "période non renseignée"}`
+                    : `${lettre.sessionTitre} · ${lettre.sessionNumero}`}
+                </p>
+                {/* 🔴 `D4-1-A` (2026-08-20) — `urlPiece` : le formateur signait une
                   lettre qu'il ne pouvait NI LIRE NI RECEVOIR, en scellant une
                   mention qui affirme le contraire. La route de lecture vérifie
                   le MÊME mandat que la signature — `estMandataireDeLaLettre`,
                   la fonction elle-même, pas une règle qui lui ressemble. */}
-              <SignatureDocument
-                documentGenereId={lettre.documentGenereId}
-                titrePiece="Lettre de mission"
-                numero={lettre.numero}
-                parties={lettre.parties}
-                peutAgir={lettre.peutAgir}
-                motifBlocage={lettre.motifBlocage}
-                urlPiece={`/api/formateur/lettre-mission/${lettre.documentGenereId}`}
-                mentions={lettre.mentions}
-                plafondProbant={lettre.plafondProbant}
-                libelleBouton="Signer la lettre de mission"
-                labelSignature="Signature du formateur"
-                signerAction={signerLettreMissionFormateurAction}
-              />
-            </div>
-          ))}
-        </section>
-      )}
+                <SignatureDocument
+                  documentGenereId={lettre.documentGenereId}
+                  titrePiece="Lettre de mission"
+                  numero={lettre.numero}
+                  parties={lettre.parties}
+                  peutAgir={lettre.peutAgir}
+                  motifBlocage={lettre.motifBlocage}
+                  urlPiece={`/api/formateur/lettre-mission/${lettre.documentGenereId}`}
+                  mentions={lettre.mentions}
+                  plafondProbant={lettre.plafondProbant}
+                  libelleBouton="Signer la lettre de mission"
+                  labelSignature="Signature du formateur"
+                  signerAction={signerLettreMissionFormateurAction}
+                />
+              </div>
+            ))}
+          </section>
+        )}
 
-      {/* Les deux activités, nommées pour ce qu'elles sont. */}
-      <section className="mt-10 grid gap-4 sm:grid-cols-2">
-        <CarteActivite
-          href={FORMATEUR_SESSIONS_PATH}
-          titre="Mes formations"
-          detail="Les formations de groupe auxquelles vous êtes affecté : journées et feuilles d’émargement."
-        />
-        <CarteActivite
-          href={`${FORMATEUR_BASE_PATH}/seances`}
-          titre="Accompagnements individuels"
-          detail="Le suivi une personne à la fois, séance après séance. Sans rapport avec les formations de groupe."
-        />
-      </section>
+        {/* Les deux activités, nommées pour ce qu'elles sont. */}
+        <section className="efc-activites mt-10 grid gap-4 sm:grid-cols-2">
+          <CarteActivite
+            href={FORMATEUR_SESSIONS_PATH}
+            titre="Mes formations"
+            detail="Les formations de groupe auxquelles vous êtes affecté : journées et feuilles d’émargement."
+          />
+          <CarteActivite
+            href={`${FORMATEUR_BASE_PATH}/seances`}
+            titre="Accompagnements individuels"
+            detail="Le suivi une personne à la fois, séance après séance. Sans rapport avec les formations de groupe."
+          />
+        </section>
+      </HabillageC>
     </CoquilleFormateur>
   );
 }
@@ -356,7 +414,7 @@ function CarteActivite({ href, titre, detail }: { href: string; titre: string; d
   return (
     <Link
       href={href}
-      className="bg-paper shadow-card hover:shadow-elevated group block rounded-xl p-5 transition-all duration-200 hover:-translate-y-0.5"
+      className="bg-paper shadow-card hover:shadow-elevated group efc-activite block rounded-xl p-5 transition-all duration-200 hover:-translate-y-0.5"
     >
       <p className="text-mocha font-serif text-base font-semibold">{titre}</p>
       <p className="text-fg-soft mt-2 text-sm leading-relaxed">{detail}</p>
@@ -367,7 +425,7 @@ function CarteActivite({ href, titre, detail }: { href: string; titre: string; d
 
 function RienASigner() {
   return (
-    <div className="bg-paper shadow-card rounded-xl p-8 text-center">
+    <div className="bg-paper shadow-card efc-vide rounded-xl p-8 text-center">
       <span className="bg-sage-soft text-sage mx-auto mb-4 flex size-12 items-center justify-center rounded-full">
         <CircleCheckBig className="size-6" strokeWidth={1.8} aria-hidden="true" />
       </span>

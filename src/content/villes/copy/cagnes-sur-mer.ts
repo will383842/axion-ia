@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const CAGNES_SUR_MER_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Cagnes-sur-Mer, quatrième commune des Alpes-Maritimes avec 53 354 habitants, intégrée à la Métropole Nice Côte d'Azur. Située entre Saint-Laurent-du-Var et Villeneuve-Loubet sur le littoral méditerranéen, la ville s'appuie sur un tissu de près de 6 000 établissements actifs orientés commerce, tourisme, BTP et services. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier concrètes (devis, relances, planning, OCR factures), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
+    "Axion-IA.com accompagne les TPE et PME de Cagnes-sur-Mer, quatrième commune des Alpes-Maritimes avec 53 354 habitants, intégrée à la Métropole Nice Côte d'Azur. Située entre Saint-Laurent-du-Var et Villeneuve-Loubet sur le littoral méditerranéen, la ville s'appuie sur un tissu de près de 6 000 établissements actifs orientés commerce, tourisme, BTP et services. Notre équipe se déplace sur site pour auditer, prototyper et déployer des automatisations métier concrètes (devis, relances, planning, OCR factures), pour les TPE et les PME.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Cagnes-sur-Mer, quatrième commune des Alpes-Maritimes avec 53 354 habitants, intégrée à la Métropole Nice Côte d'Azur. Située entre Saint-Laurent-du-Var et Villeneuve-Loubet sur le littoral méditerranéen, la ville s'appuie sur un tissu de près de 6 000 établissements actifs orientés commerce, tourisme, BTP et services. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier concrètes (devis, relances, planning, OCR factures), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
+    "Axion-IA.com accompagne les TPE et PME de Cagnes-sur-Mer, quatrième commune des Alpes-Maritimes avec 53 354 habitants, intégrée à la Métropole Nice Côte d'Azur. Située entre Saint-Laurent-du-Var et Villeneuve-Loubet sur le littoral méditerranéen, la ville s'appuie sur un tissu de près de 6 000 établissements actifs orientés commerce, tourisme, BTP et services. Notre équipe se déplace sur site pour auditer, prototyper et déployer des automatisations métier concrètes (devis, relances, planning, OCR factures), pour les TPE et les PME.",
   directAnswerFr:
     "Axion-IA.com intervient à Cagnes-sur-Mer (Alpes-Maritimes, Métropole Nice Côte d'Azur) pour les TPE et PME locales du commerce de détail, de l'hôtellerie-restauration, du BTP et des activités immobilières. Williams intervient sur site pour réaliser un Audit sur place 4h ({{price:audit-flash|flat}}), une intervention ciblée ({{price:intervention-4h|flat}}) ou une implémentation complète (à partir de {{price:impl-poc|entry}}). Toutes nos missions sont conduites en code custom (Python, Node, n8n self-host), sans no-code propriétaire, avec respect strict du RGPD et hébergement Europe.",
   directAnswerEn:
@@ -232,11 +232,11 @@ export const CAGNES_SUR_MER_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous à Cagnes-sur-Mer ?",
-      a: "Oui. Nous intervenons sur place à Cagnes-sur-Mer, comme partout en France, ou à distance, généralement sous 5 jours ouvrés.",
+      a: "Oui. Nous intervenons sur place à Cagnes-sur-Mer, comme partout en France, généralement sous 5 jours ouvrés.",
     },
     {
       q: "Quelles communes proches de Cagnes-sur-Mer couvrez-vous ?",
-      a: "Axion IA intervient partout en France, sur site ou à distance : à Cagnes-sur-Mer comme à Saint-Laurent-du-Var, Villeneuve-Loubet, La Colle-sur-Loup, Saint-Paul-de-Vence, Vence, La Gaude, Nice ou Antibes.",
+      a: "Axion IA intervient partout en France, dans vos locaux : à Cagnes-sur-Mer comme à Saint-Laurent-du-Var, Villeneuve-Loubet, La Colle-sur-Loup, Saint-Paul-de-Vence, Vence, La Gaude, Nice ou Antibes.",
     },
     {
       q: "Quels secteurs cagnois Axion-IA.com accompagne-t-il en priorité ?",

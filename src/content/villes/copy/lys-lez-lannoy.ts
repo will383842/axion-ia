@@ -49,7 +49,7 @@ export const LYS_LEZ_LANNOY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Lys-lez-Lannoy et dans l'agglo roubaisienne ?",
-      a: "Oui, Axion-IA.com intervient à Lys-lez-Lannoy et dans toute l'agglomération de Roubaix-Tourcoing (Roubaix, Lannoy, Hem, Toufflers, Leers, Wattrelos) ainsi que l'ensemble de la Métropole Européenne de Lille. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Lys-lez-Lannoy et dans toute l'agglomération de Roubaix-Tourcoing (Roubaix, Lannoy, Hem, Toufflers, Leers, Wattrelos) ainsi que l'ensemble de la Métropole Européenne de Lille. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME du commerce à Lys-lez-Lannoy ?",
@@ -65,7 +65,7 @@ export const LYS_LEZ_LANNOY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Lys-lez-Lannoy ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre commerce, atelier, bureau ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans votre commerce, atelier, bureau ou en visio.",
     },
   ],
 };

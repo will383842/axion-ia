@@ -21,10 +21,10 @@ describe("l'adresse de la photo reste hors du proxy", () => {
   const matcher = matcherRegex();
   it("le matcher ne capte pas l'adresse WebP ni AVIF", () => {
     expect(
-      matcher.test("/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-1024.webp"),
+      matcher.test("/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-l2-1024.webp"),
     ).toBe(false);
     expect(
-      matcher.test("/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-640.avif"),
+      matcher.test("/equipe/photo/camille-lyon-collaboratrice-axion-ia-1a2b3c4d-l2-640.avif"),
     ).toBe(false);
   });
   it("il capte toujours la version localisée", () => {

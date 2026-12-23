@@ -49,7 +49,7 @@ export const ALLINGES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Allinges et dans le Chablais ?",
-      a: "Oui. Axion-IA.com intervient à Allinges et dans tout le Chablais haut-savoyard : Thonon-les-Bains, Évian-les-Bains, Sciez et Bons-en-Chablais. Nous intervenons sur place ou à distance.",
+      a: "Oui. Axion-IA.com intervient à Allinges et dans tout le Chablais haut-savoyard : Thonon-les-Bains, Évian-les-Bains, Sciez et Bons-en-Chablais. Nous intervenons dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les entreprises touristiques du Chablais ?",
@@ -65,7 +65,7 @@ export const ALLINGES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Allinges ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux, cabinet ou atelier. Tarifs publics et transparents.",
+      a: "Nous intervenons partout en France. Intervention sur site dans vos locaux, cabinet ou atelier. Tarifs publics et transparents.",
     },
   ],
 };

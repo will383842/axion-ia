@@ -230,7 +230,7 @@ export const WASQUEHAL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Wasquehal et dans la métropole de Lille ?",
-      a: "Oui. Axion-IA.com intervient à Wasquehal et dans toute la Métropole Européenne de Lille : Roubaix, Croix, Marcq-en-Barœul. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Axion-IA.com intervient à Wasquehal et dans toute la Métropole Européenne de Lille : Roubaix, Croix, Marcq-en-Barœul. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME de distribution et e-commerce ?",
@@ -246,7 +246,7 @@ export const WASQUEHAL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Wasquehal ?",
-      a: "Nos consultants se déplacent sur site (parc de la Pilaterie, centre-ville) ou en visio. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants se déplacent sur site (parc de la Pilaterie, centre-ville) ou en visio. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

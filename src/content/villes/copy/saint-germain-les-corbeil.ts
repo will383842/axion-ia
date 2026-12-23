@@ -49,11 +49,11 @@ export const SAINT_GERMAIN_LES_CORBEIL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Germain-lès-Corbeil ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Germain-lès-Corbeil et toute la vallée de Seine essonnienne (Corbeil-Essonnes, Évry-Courcouronnes, Ris-Orangis, Soisy-sur-Seine). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Germain-lès-Corbeil et toute la vallée de Seine essonnienne (Corbeil-Essonnes, Évry-Courcouronnes, Ris-Orangis, Soisy-sur-Seine). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Saint-Germain-lès-Corbeil  : quel budget prévoir ?",
-      a: "L'audit sur place IA à Saint-Germain-lès-Corbeil débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux TPE et PME locales. ROI chiffré et plan d'action livré sous 48h.",
+      a: "L'audit sur place IA à Saint-Germain-lès-Corbeil débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux TPE et PME locales. ROI chiffré et plan d'action écrit.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans de Saint-Germain-lès-Corbeil ?",

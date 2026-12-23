@@ -1,7 +1,7 @@
 "use client";
 // use-client: formulaire de prise en charge par la Société, avec retour sans recharger.
 
-// « Prise en charge par Axion IA » (contrat 2.8, art. 3.5) : réservée aux administrateurs.
+// « Prise en charge par Axion-IA.com » (contrat 2.8, art. 3.5) : réservée aux administrateurs.
 // 60 jours dans les mêmes bornes qu'un apporteur ; la Société et ses préposés comptent pour un
 // seul occupant. Jamais d'identité d'occupant dans les messages.
 
@@ -10,13 +10,17 @@ import { useActionState, useState } from "react";
 import { prendreEnChargeAction } from "@/features/apporteurs-reseau/actions-prise-en-charge-societe";
 import type { EtatAction } from "@/features/apporteurs-reseau/actions-presentations";
 
+import { useAnnonceDuResultat } from "./ConfirmationReponse";
+
 const INITIAL: EtatAction = { etat: "initial" };
 
 export function PriseEnChargeSociete() {
   const [etat, prendre, enCours] = useActionState(prendreEnChargeAction, INITIAL);
   const [ouvert, setOuvert] = useState(false);
+  const annonce = useAnnonceDuResultat(etat);
 
   if (etat.etat === "ok") {
+    if (annonce) return null;
     return (
       <p
         role="status"
@@ -78,7 +82,7 @@ export function PriseEnChargeSociete() {
         </>
       ) : (
         <button type="button" className="admin-button-secondary" onClick={() => setOuvert(true)}>
-          Prise en charge par Axion IA
+          Prise en charge par Axion-IA.com
         </button>
       )}
       {etat.etat === "erreur" ? (

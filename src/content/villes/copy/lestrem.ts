@@ -49,7 +49,7 @@ export const LESTREM_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Lestrem et dans le bassin de la Lys ?",
-      a: "Oui, Axion-IA.com intervient a Lestrem et dans tout le bassin de la Lys (Bethune, Armentieres, La Bassee, Estaires). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Lestrem et dans tout le bassin de la Lys (Bethune, Armentieres, La Bassee, Estaires). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA a Lestrem ?",

@@ -13,6 +13,7 @@ import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound, permanentRedirect } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { HeroBadge } from "@/components/marketing/HeroBadge";
@@ -22,7 +23,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { Link } from "@/i18n/navigation";
-import { buildProductMetadata, SITE_URL } from "@/lib/seo";
+import { buildProductMetadata, urlCarteParDefaut } from "@/lib/seo";
 import { FOUNDER } from "@/lib/brand";
 import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
@@ -91,7 +92,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (locale !== "fr") return { robots: { index: false, follow: false } };
   const entry = await fetchPublicKbBySlug(slug);
   if (!entry) return { robots: { index: false, follow: false } };
-  return buildProductMetadata({
+  const meta = await buildProductMetadata({
     locale,
     path: `/connaissances/${slug}`,
     title: entry.metaTitle ?? entry.title,
@@ -102,6 +103,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { fr: `/connaissances/${slug}`, en: `/connaissances/${slug}` },
     ogType: "article", // VIS-05/SEO-05
   });
+  // Refonte 2027 : mêmes métadonnées (elles viennent de la fiche), `noindex` en aperçu admin.
+  return (await pageNouvelle("connaissances", locale)) ? avecApercu("connaissances", meta) : meta;
 }
 
 function formatDate(date: Date | null): string | undefined {
@@ -133,6 +136,11 @@ export default async function ConnaissanceDetail({ params }: Props) {
     const hit = await findRedirectFromHistory({ oldSlug: slug, oldLocale: locale as Locale });
     if (hit?.currentPath) permanentRedirect(hit.currentPath);
     notFound();
+  }
+
+  if (await pageNouvelle("connaissances", locale)) {
+    const { CorpsConnaissance2027 } = await import("./_v2027/CorpsFiche");
+    return <CorpsConnaissance2027 entry={entry} />;
   }
 
   // KB V4.1 Service Binding — service rattaché (tag service:*) → CTA + Offer.
@@ -182,7 +190,7 @@ export default async function ConnaissanceDetail({ params }: Props) {
   // Image Article = carte OG dynamique (même image que le partage social) →
   // éligibilité rich result Article + Google Discover, à coût LCP nul (l'image
   // n'est pas chargée dans la page, seulement déclarée pour les crawlers).
-  const ogImageUrl = `${SITE_URL}/api/og?title=${encodeURIComponent(entry.metaTitle ?? entry.title)}`;
+  const ogImageUrl = urlCarteParDefaut(`/connaissances/${slug}`);
 
   const articleJsonLd = buildArticleJsonLd({
     title: entry.title,
@@ -194,7 +202,7 @@ export default async function ConnaissanceDetail({ params }: Props) {
     section: "Connaissances IA",
     urlSegment: "connaissances",
     imageUrl: ogImageUrl,
-    imageAlt: entry.title,
+    imageAlt: `Carte d'aperçu de la fiche « ${entry.title} », Axion-IA.com`,
     ...(entry.readingTime ? { readingTimeMinutes: entry.readingTime } : {}),
     ...(entry.wordCount ? { wordCount: entry.wordCount } : {}),
     ...(citations.length > 0 ? { citations } : {}),

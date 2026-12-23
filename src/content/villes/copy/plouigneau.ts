@@ -49,7 +49,7 @@ export const PLOUIGNEAU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Plouigneau et dans le Trégor finistérien ?",
-      a: "Oui, Axion-IA.com intervient à Plouigneau et dans tout le Trégor finistérien (Morlaix, Plougonven, Guerlesquin, Lanmeur, Plouégat-Moysan). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Plouigneau et dans tout le Trégor finistérien (Morlaix, Plougonven, Guerlesquin, Lanmeur, Plouégat-Moysan). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les exploitants agricoles du secteur de Plouigneau ?",
@@ -57,7 +57,7 @@ export const PLOUIGNEAU_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Plouigneau  ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME du secteur, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME du secteur, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré.",
     },
     {
       q: "Quels services IA pour les PME agroalimentaires autour de Plouigneau ?",
@@ -65,7 +65,7 @@ export const PLOUIGNEAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Plouigneau ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nous intervenons partout en France, sur place ou à distance. Livrable actionnable.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nous intervenons partout en France, dans vos locaux. Livrable actionnable.",
     },
   ],
 };

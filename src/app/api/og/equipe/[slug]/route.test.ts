@@ -85,7 +85,8 @@ beforeEach(() => {
 });
 afterAll(() => rmSync(racine, { recursive: true, force: true }));
 
-describe("GET /api/og/equipe/[slug]", () => {
+// Rendus PNG réels (next/og + sharp) : 3 à 5 s par cas sur un runner CI chargé, au-delà des 5 s par défaut.
+describe("GET /api/og/equipe/[slug]", { timeout: 30_000 }, () => {
   it("fiche publiée : 200, image/png de 1200 × 630, cache court", async () => {
     m.findFirst.mockResolvedValue(ok);
     const r = await appel("camille-lyon");
@@ -108,9 +109,11 @@ describe("GET /api/og/equipe/[slug]", () => {
     expect(r.status).toBe(200);
   });
 
-  it("logo rectangle couleur, jamais le carré ; aucun mot interdit", () => {
+  it("logo rectangle officiel (version sombre), jamais le rond ni l'ancien SVG ; aucun mot interdit", () => {
     const source = lireSource("route.tsx");
-    expect(source).toContain("axion-ia-logo-vectoriel-couleur.svg");
+    expect(source).toContain('chargerLogo("sombre")');
+    expect(source).not.toContain("axion-ia-logo-vectoriel");
+    expect(source).not.toContain("logo-axion-ia.png");
     expect(source).not.toContain("lireVariantePublique");
     expect(source).not.toMatch(/icone-carre|logo-icon/);
     for (const f of ["route.tsx", "mise-en-page.ts", "portrait-voute.ts"]) {
@@ -302,7 +305,8 @@ describe("GET /api/og/equipe/[slug]", () => {
       expect(r.headers.get("content-type")).toBe(`image/${meta.format}`);
       expect(r.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
     }
-  });
+    // Deux rendus PNG 1200 × 630 + un encodage sharp : le cas le plus lent du fichier.
+  }, 60_000);
 
   it("gabarit : logo 112 px, cachet 156 px, aucune arche, aucun nombre", () => {
     const source = lireSource("route.tsx");

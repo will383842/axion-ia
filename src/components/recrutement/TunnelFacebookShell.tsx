@@ -62,7 +62,7 @@ export function TunnelFacebookShell({
         <div className="border-border bg-paper border-b">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
             <span
-              className="text-fg text-xl leading-none font-medium tracking-tight"
+              className="text-fg shrink-0 text-xl leading-none font-medium tracking-tight"
               style={{ fontFamily: "var(--font-serif)" }}
             >
               Axion
@@ -70,6 +70,12 @@ export function TunnelFacebookShell({
                 -
               </span>
               <span className="text-terracotta italic">IA</span>
+              <span
+                className="text-fg-soft text-[0.55em] font-semibold tracking-normal"
+                style={{ fontFamily: "var(--font-sans)" }}
+              >
+                .com
+              </span>
             </span>
             <span className="text-fg-muted text-[14px] font-semibold tracking-[0.12em] uppercase">
               {sousTitre}

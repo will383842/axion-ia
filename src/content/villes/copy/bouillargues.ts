@@ -49,7 +49,7 @@ export const BOUILLARGUES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bouillargues et agglo Nîmes sud ?",
-      a: "Oui, Axion-IA.com intervient à Bouillargues et dans toute l'agglo nîmoise sud (Milhaud, Garons, Bernis, Manduel). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bouillargues et dans toute l'agglo nîmoise sud (Milhaud, Garons, Bernis, Manduel). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Bouillargues  : quel budget prévoir ?",

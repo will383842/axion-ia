@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 const ETAT: Record<EtatHubType, { texte: string; tone: "neutral" | "warning" | "success" }> = {
-  absent: { texte: "Absent (404)", tone: "neutral" },
+  absent: { texte: "Absent (renvoi vers le contact)", tone: "neutral" },
   noindex: { texte: "Aperçu, non indexé", tone: "warning" },
   indexable: { texte: "En ligne, indexé", tone: "success" },
 };
@@ -74,42 +74,51 @@ export default async function TypesCollaborateurPage({
         </p>
       ) : null}
 
-      <table className="mb-8 w-full text-left text-sm" data-liste-types>
-        <thead>
-          <tr>
-            <th className="py-2">Type</th>
-            <th>Libellé public</th>
-            <th>Adresse du hub</th>
-            <th>Fiches indexables</th>
-            <th>Hub</th>
-            <th>Actif</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {types.map(({ type, etat, n }) => (
-            <tr key={type.slug} className="border-border border-t" data-type={type.slug}>
-              <td className="py-2">
-                {type.libelleInterne} <code className="text-xs">({type.slug})</code>
-              </td>
-              <td>{type.libellePublic}</td>
-              <td>
-                <code>/fr/equipe/{type.hubSlug}</code>
-              </td>
-              <td>{n}</td>
-              <td>
-                <AdminBadge tone={ETAT[etat].tone}>{ETAT[etat].texte}</AdminBadge>
-              </td>
-              <td>{type.actif ? "oui" : "non"}</td>
-              <td>
-                <Link className="underline" href={`${base}/${type.slug}`}>
-                  Modifier
-                </Link>
-              </td>
+      {/* Le tableau défile dans son propre cadre : la page ne défile jamais à l'horizontale (390 px). */}
+      <div
+        className="mb-8 max-w-full overflow-x-auto"
+        data-cadre-liste-types
+        tabIndex={0}
+        role="region"
+        aria-label="Liste des types de collaborateur"
+      >
+        <table className="w-full text-left text-sm" data-liste-types>
+          <thead>
+            <tr>
+              <th className="py-2">Type</th>
+              <th>Libellé public</th>
+              <th>Adresse du hub</th>
+              <th>Fiches indexables</th>
+              <th>Hub</th>
+              <th>Actif</th>
+              <th />
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {types.map(({ type, etat, n }) => (
+              <tr key={type.slug} className="border-border border-t" data-type={type.slug}>
+                <td className="py-2">
+                  {type.libelleInterne} <code className="text-xs">({type.slug})</code>
+                </td>
+                <td>{type.libellePublic}</td>
+                <td>
+                  <code>/fr/equipe/{type.hubSlug}</code>
+                </td>
+                <td>{n}</td>
+                <td>
+                  <AdminBadge tone={ETAT[etat].tone}>{ETAT[etat].texte}</AdminBadge>
+                </td>
+                <td>{type.actif ? "oui" : "non"}</td>
+                <td>
+                  <Link className="underline" href={`${base}/${type.slug}`}>
+                    Modifier
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       {peutEcrire ? (
         <section aria-labelledby="titre-nouveau-type">

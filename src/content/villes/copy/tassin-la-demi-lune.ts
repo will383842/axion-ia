@@ -230,7 +230,7 @@ export const TASSIN_LA_DEMI_LUNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Tassin-la-Demi-Lune ?",
-      a: "Oui. Axion-IA.com se déplace à Tassin-la-Demi-Lune et dans tout l'ouest lyonnais (Écully, Charbonnières-les-Bains, Sainte-Foy-lès-Lyon, Francheville). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Axion-IA.com se déplace à Tassin-la-Demi-Lune et dans tout l'ouest lyonnais (Écully, Charbonnières-les-Bains, Sainte-Foy-lès-Lyon, Francheville). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professions libérales de Tassin ?",

@@ -49,11 +49,11 @@ export const GRAY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Gray et dans le sud Haute-Saône ?",
-      a: "Oui, Axion-IA.com intervient à Gray et sur tout le sud Haute-Saône et val de Saône (Gy, Pesmes, Dampierre-sur-Salon, Arc-les-Gray). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Gray et sur tout le sud Haute-Saône et val de Saône (Gy, Pesmes, Dampierre-sur-Salon, Arc-les-Gray). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Gray  ?",
-      a: "L'Audit sur place commence à {{price:audit-flash|flat}}, adapté aux TPE et PME du Pays de Gray. Diagnostic complet des opportunités IA avec ROI chiffré, livrable sous 5 jours. Tarifs publics consultables sur notre site.",
+      a: "L'Audit sur place commence à {{price:audit-flash|flat}}, adapté aux TPE et PME du Pays de Gray. Diagnostic complet des opportunités IA avec ROI chiffré. Tarifs publics consultables sur notre site.",
     },
     {
       q: "Travaillez-vous avec les agriculteurs du val de Saône autour de Gray ?",
@@ -65,7 +65,7 @@ export const GRAY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Gray ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Interventions sur site (commerce, atelier, bureau). Formats journée ou demi-journée.",
+      a: "Nous intervenons partout en France, dans vos locaux. Interventions sur site (commerce, atelier, bureau). Formats journée ou demi-journée.",
     },
   ],
 };

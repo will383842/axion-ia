@@ -20,7 +20,7 @@ import type { VilleCopy } from "./types";
 
 export const DIJON_COPY: VilleCopy = {
   pitchFr:
-    "Dijon regroupe 14 946 établissements actifs, une capitale French Tech labellisée 2023, des sièges industriels (URGO, Amora) et un pôle agroalimentaire/foodtech unique en France centré sur la Cité Internationale de la Gastronomie et du Vin. Axion-IA.com y intervient sur site, des TPE dijonnaises aux ETI du bassin bourguignon.",
+    "Dijon regroupe 14 946 établissements actifs, une capitale French Tech labellisée 2023, des sièges industriels (URGO, Amora) et un pôle agroalimentaire/foodtech unique en France centré sur la Cité Internationale de la Gastronomie et du Vin. Axion-IA.com peut y intervenir sur site, des TPE dijonnaises aux ETI du bassin bourguignon.",
   pitchEn:
     "Dijon hosts 14,946 active establishments, a 2023-labelled French Tech capital, industrial HQs (URGO, Amora) and France's unique agri-food/foodtech hub built around the International City of Gastronomy and Wine. Axion-IA.com delivers on site, from Dijon micro-businesses to mid-caps across the Burgundy basin.",
 
@@ -38,19 +38,19 @@ export const DIJON_COPY: VilleCopy = {
       en: "AI implementation in Dijon: deployment into your existing tools (CRM, ERP, email) with contractually-costed ROI. Your teams stay in control, no dependency created.",
     },
     unAUn: {
-      fr: "Coaching IA individuel à Dijon — à partir de {{price:intervention-dirigeants|flat}}. Un consultant senior entièrement dédié à votre cas, dans vos locaux dijonnais : dirigeant de domaine viticole, responsable agroalimentaire, manager de cabinet ou directeur de PME Côte-d'Or qui veut progresser seul, à son rythme.",
-      en: "Individual AI coaching in Dijon — from {{price:intervention-dirigeants|compact}} excl. VAT. A senior consultant entirely dedicated to your case, at your Dijon premises: wine estate executive, agri-food manager, practice leader or Côte-d'Or SME director who wants to progress alone, at their own pace.",
+      fr: "Coaching IA individuel à Dijon — à partir de {{price:intervention-dirigeants|flat}}. Un spécialiste de l’équipe Axion-IA.com entièrement dédié à votre cas, dans vos locaux dijonnais : dirigeant de domaine viticole, responsable agroalimentaire, manager de cabinet ou directeur de PME Côte-d'Or qui veut progresser seul, à son rythme.",
+      en: "Individual AI coaching in Dijon — from {{price:intervention-dirigeants|compact}} excl. VAT. A specialist from the Axion-IA.com team entirely dedicated to your case, at your Dijon premises: wine estate executive, agri-food manager, practice leader or Côte-d'Or SME director who wants to progress alone, at their own pace.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI dijonnaises et bourguignonnes — site vitrine premium pour domaines viticoles AOP et acteurs agroalimentaires (URGO, Amora, Vitagora), espace client pour cabinets et formations, dashboard métier connecté à votre CRM/ERP. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Dijon and Burgundy SMEs/mid-caps — premium showcase site for AOP wine estates and agri-food players (URGO, Amora, Vitagora), customer space for practices and training providers, business dashboard connected to your CRM/ERP. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI dijonnaises et bourguignonnes — site vitrine pour domaines viticoles AOP et acteurs agroalimentaires, espace client pour cabinets et formations, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Dijon and Burgundy SMEs/mid-caps — showcase site for AOP wine estates and agri-food players (URGO, Amora, Vitagora), customer space for practices and training providers, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dijon (21) sur site dans la métropole dijonnaise et le bassin bourguignon (Chenôve, Talant, Quetigny, Saint-Apollinaire). Nous accompagnons les TPE, PME, ETI et grandes entreprises de Côte-d'Or sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : agroalimentaire, pharmacie-santé, viticulture, conseil, formation. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Dijon (21) dans vos locaux, dans la métropole dijonnaise et le bassin bourguignon (Chenôve, Talant, Quetigny, Saint-Apollinaire). Nous accompagnons les entreprises, ETI et grandes entreprises de Côte-d'Or sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : agroalimentaire, pharmacie-santé, viticulture, conseil, formation. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy that intervenes in Dijon (21) on site across the Dijon metropolitan area and the Burgundy basin (Chenôve, Talant, Quetigny, Saint-Apollinaire). We support Côte-d'Or micro-businesses, SMEs, mid-caps and large enterprises on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Priority sectors: agri-food, pharma-healthcare, viticulture, consulting, training. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Dijon (21) at your premises across the Dijon metropolitan area and the Burgundy basin (Chenôve, Talant, Quetigny, Saint-Apollinaire). We support Côte-d'Or micro-businesses, SMEs, mid-caps and large enterprises on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Priority sectors: agri-food, pharma-healthcare, viticulture, consulting, training. No tech lock-in, your teams stay in control.",
 
   seoHook: "vignoble, agroalimentaire & santé",
 
@@ -524,7 +524,7 @@ export const DIJON_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions dijonnaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions dijonnaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -637,7 +637,7 @@ export const DIJON_COPY: VilleCopy = {
 
     unAUn: {
       fr: {
-        hero: "Le coaching IA individuel Axion-IA.com à Dijon s'adresse au dirigeant, manager ou expert qui veut progresser sur l'IA à son rythme, sur ses propres cas métier, sans partager sa session avec un groupe. À partir de {{price:intervention-dirigeants|flat}}, un consultant senior est entièrement dédié à vous dans vos locaux dijonnais — domaine viticole, cabinet de conseil, PME agroalimentaire ou ETI de Côte-d'Or.",
+        hero: "Le coaching IA individuel Axion-IA.com à Dijon s'adresse au dirigeant, manager ou expert qui veut progresser sur l'IA à son rythme, sur ses propres cas métier, sans partager sa session avec un groupe. À partir de {{price:intervention-dirigeants|flat}}, un spécialiste de l’équipe Axion-IA.com est entièrement dédié à vous dans vos locaux dijonnais — domaine viticole, cabinet de conseil, PME agroalimentaire ou ETI de Côte-d'Or.",
         whyHere: [
           "Dijon compte de nombreux dirigeants de domaines viticoles, coopératives agroalimentaires et cabinets de conseil qui préfèrent une montée en compétences IA privée, ancrée dans leurs propres données (fiches cuvées, notes de dégustation, spécifications produit).",
           "Les responsables de PME pharma-santé (URGO-type) et d'ETI industrielles de Côte-d'Or bénéficient d'un accompagnement individuel calibré sur leurs contraintes réglementaires et de confidentialité — sans partager leurs enjeux avec un groupe.",
@@ -650,7 +650,7 @@ export const DIJON_COPY: VilleCopy = {
           {
             step: "Diagnostic individuel",
             detail:
-              "Entretien de cadrage dédié (30-45 min) pour cerner votre profil, votre secteur dominant (viticulture, agro, pharma, services B2B), vos priorités et vos contraintes de confidentialité.",
+              "Entretien de cadrage dédié pour cerner votre profil, votre secteur dominant (viticulture, agro, pharma, services B2B), vos priorités et vos contraintes de confidentialité.",
           },
           {
             step: "Préparation sur-mesure",
@@ -702,7 +702,7 @@ export const DIJON_COPY: VilleCopy = {
         faq: [
           {
             q: "Qu'est-ce que le coaching IA individuel Axion-IA.com à Dijon ?",
-            a: "C'est une session IA sur-mesure dédiée à une seule personne — dirigeant, manager ou expert — dans vos locaux dijonnais. Un consultant senior vous accompagne sur vos cas métier (viticulture, agro, pharma, services) pendant une journée entière. À partir de {{price:intervention-dirigeants|flat}}.",
+            a: "C'est une session IA sur-mesure dédiée à une seule personne — dirigeant, manager ou expert — dans vos locaux dijonnais. Un spécialiste de l’équipe Axion-IA.com vous accompagne sur vos cas métier (viticulture, agro, pharma, services) pendant une journée entière. À partir de {{price:intervention-dirigeants|flat}}.",
           },
           {
             q: "Pourquoi choisir le coaching individuel plutôt qu'une session collective à Dijon ?",
@@ -725,7 +725,7 @@ export const DIJON_COPY: VilleCopy = {
           "Confidentialité stricte : vos données et vos enjeux ne quittent pas vos locaux dijonnais. Aucun lock-in : les outils installés sont vos comptes personnels, aucune dépendance Axion-IA.com après la session.",
       },
       en: {
-        hero: "Axion-IA.com's individual AI coaching in Dijon is for the executive, manager or expert who wants to progress on AI at their own pace, on their own business cases, without sharing the session with a group. From {{price:intervention-dirigeants|compact}} excl. VAT, a senior consultant is entirely dedicated to you at your Dijon premises — wine estate, consulting firm, agri-food SME or Côte-d'Or mid-cap.",
+        hero: "Axion-IA.com's individual AI coaching in Dijon is for the executive, manager or expert who wants to progress on AI at their own pace, on their own business cases, without sharing the session with a group. From {{price:intervention-dirigeants|compact}} excl. VAT, a specialist from the Axion-IA.com team is entirely dedicated to you at your Dijon premises — wine estate, consulting firm, agri-food SME or Côte-d'Or mid-cap.",
         whyHere: [
           "Dijon has many wine estate owners, agri-food co-op managers and consulting firm directors who prefer private AI skills development focused on their own data (cuvée sheets, tasting notes, product specifications).",
           "Pharma-healthcare SME managers (URGO-type) and Côte-d'Or industrial mid-cap executives benefit from individual coaching calibrated to their regulatory and confidentiality constraints — without sharing their challenges with a group.",
@@ -790,7 +790,7 @@ export const DIJON_COPY: VilleCopy = {
         faq: [
           {
             q: "What is Axion-IA.com's individual AI coaching in Dijon?",
-            a: "It is a bespoke AI session dedicated to one person — executive, manager or expert — at your Dijon premises. A senior consultant accompanies you on your business cases (viticulture, agri-food, pharma, services) for a full day. From {{price:intervention-dirigeants|compact}} excl. VAT.",
+            a: "It is a bespoke AI session dedicated to one person — executive, manager or expert — at your Dijon premises. A specialist from the Axion-IA.com team accompanies you on your business cases (viticulture, agri-food, pharma, services) for a full day. From {{price:intervention-dirigeants|compact}} excl. VAT.",
           },
           {
             q: "Why choose individual coaching over a group session in Dijon?",

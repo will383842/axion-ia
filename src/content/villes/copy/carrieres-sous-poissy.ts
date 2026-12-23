@@ -36,8 +36,8 @@ export const CARRIERES_SOUS_POISSY_COPY: VilleCopy = {
       en: "Réaliser un audit sur place à Carrières-sous-Poissy permet aux TPE et PME des zones d'activité du bord de Seine d'identifier rapidement les processus administratifs à automatiser. Audit 4 heures sur site à partir de {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Intervenir à Carrières-sous-Poissy pour automatiser les relances clients, la génération de devis et le suivi commercial dans le quartier des Trois Cèdres et les zones d'activité riveraines. Nous intervenons partout en France, sur place ou à distance.",
-      en: "Intervenir à Carrières-sous-Poissy pour automatiser les relances clients, la génération de devis et le suivi commercial dans le quartier des Trois Cèdres et les zones d'activité riveraines. Nous intervenons partout en France, sur place ou à distance.",
+      fr: "Intervenir à Carrières-sous-Poissy pour automatiser les relances clients, la génération de devis et le suivi commercial dans le quartier des Trois Cèdres et les zones d'activité riveraines. Nous intervenons partout en France, dans vos locaux.",
+      en: "Intervenir à Carrières-sous-Poissy pour automatiser les relances clients, la génération de devis et le suivi commercial dans le quartier des Trois Cèdres et les zones d'activité riveraines. Nous intervenons partout en France, dans vos locaux.",
     },
     implementation: {
       fr: "Implémenter des solutions IA clés en main à Carrières-sous-Poissy pour les TPE et PME, avec code custom Python/TypeScript et intégration aux outils existants (CRM, comptabilité, ERP).",
@@ -232,7 +232,7 @@ export const CARRIERES_SOUS_POISSY_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention IA à Carrières-sous-Poissy ?",
-      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Pour un Audit sur place, le rapport est remis sous 7 jours après la visite sur site.",
+      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Pour un Audit sur place, le rapport est remis après la visite sur site.",
     },
     {
       q: "Quelles communes voisines de Carrières-sous-Poissy couvrez-vous également ?",
@@ -248,7 +248,7 @@ export const CARRIERES_SOUS_POISSY_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous à Carrières-sous-Poissy ?",
-      a: "Oui. Nous intervenons sur place à Carrières-sous-Poissy, comme partout en France, ou à distance.",
+      a: "Oui. Nous intervenons sur place à Carrières-sous-Poissy, comme partout en France.",
     },
   ],
 };

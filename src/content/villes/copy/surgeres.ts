@@ -49,7 +49,7 @@ export const SURGERES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Surgères et dans le bassin laitier ?",
-      a: "Oui, Axion-IA.com intervient à Surgères et tout le bassin laitier Charentes-Poitou. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Surgères et tout le bassin laitier Charentes-Poitou. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour l'agroalimentaire laitier à Surgères ?",
@@ -65,7 +65,7 @@ export const SURGERES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Surgères ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans votre laiterie, coopérative ou exploitation à Surgères.",
+      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans votre laiterie, coopérative ou exploitation à Surgères.",
     },
   ],
 };

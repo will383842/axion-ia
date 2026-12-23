@@ -10,6 +10,8 @@
 
 import { describe, it, expect } from "vitest";
 import { classifyFailure, isAutoRetryable } from "../failure-classifier";
+import { PREFIXE_INTERROMPU_FIGE } from "../../plan-365/reprise";
+import { DelaiJobDepasseError } from "@/server/queue/lib/delai-job";
 
 describe("classifyFailure — messages réels de production (2026-08-15)", () => {
   it.each([
@@ -70,5 +72,45 @@ describe("isAutoRetryable — budget de tentatives", () => {
 
   it("ne relance jamais un échec de génération, même au premier essai", () => {
     expect(isAutoRetryable("blog-article: plan invalide après 2 tentatives", 0, 3)).toBe(false);
+  });
+});
+
+describe("R1 — délai maximal du job dépassé", () => {
+  it("n'est PAS transitoire : le relancer repaierait tout (le message cite pourtant « timeout »)", () => {
+    const msg =
+      "Génération interrompue : délai maximal de 20 min dépassé (variable CONTENT_GEN_JOB_TIMEOUT_MS). Le job n'est pas rejoué automatiquement : relancez-le depuis la console si besoin.";
+    expect(classifyFailure(msg)).toBe("permanent");
+    expect(isAutoRetryable(msg, 0, 3)).toBe(false);
+  });
+
+  it("le vrai message de DelaiJobDepasseError est classé permanent", () => {
+    expect(classifyFailure(new DelaiJobDepasseError(20 * 60_000).message)).toBe("permanent");
+  });
+
+  it("un vrai timeout réseau reste transitoire", () => {
+    expect(classifyFailure("ETIMEDOUT fetch failed")).toBe("transient");
+  });
+});
+
+describe("job abandonné par la file (« Interrompu (job figé) : »)", () => {
+  const MOTIF =
+    `${PREFIXE_INTERROMPU_FIGE}le traitement a été interrompu à deux reprises ` +
+    "(processus arrêté ou redémarré) ; la file a abandonné la tâche sans qu'elle aboutisse.";
+
+  it("est transitoire, avec le préfixe exact du plan 365", () => {
+    expect(classifyFailure(MOTIF)).toBe("transient");
+    expect(classifyFailure(`  ${MOTIF}`)).toBe("transient");
+  });
+
+  it("n'est transitoire que si le message COMMENCE par le préfixe", () => {
+    expect(classifyFailure(`Erreur : ${PREFIXE_INTERROMPU_FIGE}x`)).toBe("unknown");
+    expect(classifyFailure("Interrompu (job figé)")).toBe("unknown");
+  });
+
+  it("reste soumis aux bornes : retryCount au maximum n'est pas relancé", () => {
+    expect(isAutoRetryable(MOTIF, 0, 3)).toBe(true);
+    expect(isAutoRetryable(MOTIF, 2, 3)).toBe(true);
+    expect(isAutoRetryable(MOTIF, 3, 3)).toBe(false);
+    expect(isAutoRetryable(MOTIF, 4, 3)).toBe(false);
   });
 });

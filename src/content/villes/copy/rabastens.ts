@@ -49,7 +49,7 @@ export const RABASTENS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Rabastens ?",
-      a: "Oui, Axion-IA.com intervient à Rabastens et dans tout le vignoble gaillacois (Gaillac, Lisle-sur-Tarn, Couffouleux, Saint-Sulpice). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Rabastens et dans tout le vignoble gaillacois (Gaillac, Lisle-sur-Tarn, Couffouleux, Saint-Sulpice). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un vigneron à Rabastens ?",

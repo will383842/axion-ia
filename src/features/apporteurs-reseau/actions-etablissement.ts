@@ -74,6 +74,7 @@ export async function deciderAttributionAction(
   try {
     const r = await deciderAttribution(facture, presentationId, a.id, new Date(), motif);
     if (!r.ok) return { etat: "erreur", message: r.message };
+    if ("dejaFait" in r) return { etat: "ok", message: r.message };
     await notifierDecisionAttribution({
       factureId: facture,
       choisie: presentationId,

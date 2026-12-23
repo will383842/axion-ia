@@ -49,7 +49,7 @@ export const SIGEAN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Sigean et sur le littoral audois ?",
-      a: "Oui, Axion-IA.com intervient à Sigean et sur tout le littoral audois (Port-la-Nouvelle, Leucate, Gruissan, Peyriac-de-Mer). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Sigean et sur tout le littoral audois (Port-la-Nouvelle, Leucate, Gruissan, Peyriac-de-Mer). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les acteurs du tourisme animalier à Sigean ?",

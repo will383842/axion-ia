@@ -266,3 +266,63 @@ describe("verifierFaits (R6)", () => {
     expect(hotePublic("https://www.insee.fr/x")).toBe(true);
   });
 });
+
+describe("verifierFaits : exemple de calcul étiqueté « hypothèses »", () => {
+  const BLOC =
+    "<p>Hypothèses de calcul :</p><ul><li>Une équipe de 20 salariés, à 37 € de l'heure.</li></ul>";
+  const corps = (apres = "") =>
+    `<h2>Combien de PME ?</h2><p>${PHRASE} Le reste attend.</p>${BLOC}${apres}`;
+
+  it("ne retient ni chiffre_retire ni correction pour les chiffres du bloc", async () => {
+    const r = await verifierFaits(
+      entree({ bodyHtml: corps() }),
+      appelant([ligne()]),
+      new CompteurCout(),
+    );
+    expect(r).toMatchObject({ verdict: "verifie", corrections: [], codeRefus: null });
+  });
+
+  it("écarte aussi la ligne que le modèle aurait écrite sur le bloc", async () => {
+    const r = await verifierFaits(
+      entree({ bodyHtml: corps() }),
+      appelant([
+        ligne(),
+        ligne({
+          affirmation: "Une équipe de 20 salariés, à 37 € de l'heure.",
+          verdict: "a_retirer",
+          sourceUrl: null,
+          extrait: null,
+        }),
+      ]),
+      new CompteurCout(),
+    );
+    expect(r).toMatchObject({ verdict: "verifie", codeRefus: null });
+  });
+
+  it("un chiffre factuel non sourcé hors du bloc reste à retirer (chiffre_retire)", async () => {
+    const r = await verifierFaits(
+      entree({ bodyHtml: corps("<p>Le marché a progressé de 37 % en 2025.</p>") }),
+      appelant([ligne()]),
+      new CompteurCout(),
+    );
+    if (r.verdict === "illisible") throw new Error();
+    expect(r.verdict).toBe("a_corriger");
+    expect(r.codeRefus).toBe("chiffre_retire");
+  });
+});
+
+describe("verifierFaits : urlsAutorisees (C34)", () => {
+  it("la requête porte les URL des faits du collecteur, pour que le filtre du code les garde", async () => {
+    let requete: { urlsAutorisees?: ReadonlyArray<string> } = {};
+    const appel: AppelModele = async (req) => {
+      requete = req;
+      return {
+        texte: JSON.stringify({ affirmations: [ligne({ extrait: faits[0]!.extrait })] }),
+        coutUsd: 0.3,
+        sources: [],
+      };
+    };
+    await verifierFaits(entree(), appel, new CompteurCout());
+    expect(requete.urlsAutorisees).toEqual(faits.map((f) => f.url));
+  });
+});

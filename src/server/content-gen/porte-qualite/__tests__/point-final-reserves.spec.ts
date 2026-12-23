@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 import {
   appliquerPointFinal,
   DRAPEAU_POINT_FINAL,
-  evaluerDerogationHumaine,
   CLE_COUPE_CIRCUIT,
   type LigneVerdictPointFinal,
 } from "../point-final";
@@ -16,7 +15,8 @@ const MOTIF =
   "Relu à la main : les deux phrases non vérifiées sont des constats internes, sources vues.";
 
 const base = {
-  title: "Comment démarrer avec l'IA dans une PME",
+  title: "Démarrer avec l'IA dans une PME : les 4 premières étapes",
+  metaTitle: "Démarrer avec l'IA dans une PME en 4 étapes",
   metaDescription:
     "Les premières étapes concrètes pour un dirigeant de PME qui veut démarrer avec l'IA sans se tromper, choisir un premier usage utile et mesurer le gain.",
   bodyHtml: corpsValide().replace(/<h1>.*?<\/h1>\s*/, ""),
@@ -62,48 +62,7 @@ function deps(config: Record<string, unknown> = {}) {
     enrichirContexte: sourcesOk,
   };
 }
-const verdictBloque = {
-  versionPorte: "v",
-  verdict: "bloque" as const,
-  note: 90,
-  criteres: [
-    { id: "B01", classe: "dur" as const, statut: "ok" as const, raison: null, preuves: [] },
-  ],
-  motifs: [{ id: "B02", classe: "dur" as const, statut: "non_evalue" as const, raison: "x" }],
-  criteresAbsents: ["B02"],
-  seuilsFiges: { seuilBloque: 60, seuilPublication: 80 } as never,
-};
-
 describe("point final : dérogation « malgré les réserves »", () => {
-  it("cas nominal : le marqueur remplace la preuve des faits, motif consigné, preuve toujours fausse", () => {
-    const s = avecMarqueur(base);
-    expect(evaluerDerogationHumaine(verdictBloque, base, "u-1").accordee).toBe(false);
-    const r = evaluerDerogationHumaine(verdictBloque, s, "u-1");
-    expect(r.accordee).toBe(true);
-    if (r.accordee) expect(r.motif).toMatch(/malgré les réserves/i);
-    expect((s as Record<string, unknown>).factCheckClaudePasse).toBeUndefined();
-  });
-  it("marqueur posé par une autre personne que l'approbateur : refus", () => {
-    expect(evaluerDerogationHumaine(verdictBloque, avecMarqueur(base), "u-2").accordee).toBe(false);
-  });
-  it("garde échouée : critère en échec, note sous le seuil, motif écrit non dérogeable : refus", () => {
-    const s = avecMarqueur(base);
-    const echec = {
-      ...verdictBloque,
-      criteres: [
-        { id: "B01", classe: "dur" as const, statut: "echec" as const, raison: "x", preuves: [] },
-      ],
-    };
-    expect(evaluerDerogationHumaine(echec, s, "u-1").accordee).toBe(false);
-    expect(evaluerDerogationHumaine({ ...verdictBloque, note: 59 }, s, "u-1").accordee).toBe(false);
-    const ecritNonEvalue = {
-      ...verdictBloque,
-      criteres: [
-        { id: "B02", classe: "dur" as const, statut: "ok" as const, raison: null, preuves: [] },
-      ],
-    };
-    expect(evaluerDerogationHumaine(ecritNonEvalue, s, "u-1").accordee).toBe(false);
-  });
   it("de bout en bout : verdict consigné avec le motif et la personne", async () => {
     const dd = deps();
     const r = await appliquerPointFinal(

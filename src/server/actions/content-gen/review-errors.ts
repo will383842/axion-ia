@@ -24,3 +24,6 @@ export class ReviewAlreadyTransitionedError extends Error {
     this.name = "ReviewAlreadyTransitionedError";
   }
 }
+
+/** Phrase montrée quand une autre personne (ou un second clic) a déjà décidé de la fiche. */
+export const MESSAGE_FICHE_DEJA_TRAITEE = "Cette fiche a déjà été traitée. Rechargez la page.";

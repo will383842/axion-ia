@@ -45,6 +45,8 @@ import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer"
 import { getFaqCategory, FAQ_CATEGORIES } from "@/content/faq-categories";
 import { FAQ_CATEGORY_ICONS, FAQ_CATEGORY_ICON_FALLBACK } from "@/content/faq-category-icons";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import type { PageRefonte } from "@/lib/refonte/pages";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -91,9 +93,30 @@ const SOFT_404_META: Metadata = {
   alternates: {},
 };
 
+// Refonte 2027 : `ai-act-2026` prend la page « AI Act » (clé « ai-act »), les autres questions du corpus 2027 le
+// gabarit fiche (clé « faq-fiche »). Une fiche absente du corpus (base, Track B) garde l'ancienne page, inchangée.
+const SLUG_AI_ACT_2027 = "ai-act-2026";
+const cle2027 = (slug: string): PageRefonte => (slug === SLUG_AI_ACT_2027 ? "ai-act" : "faq-fiche");
+
+/** L'aperçu ne doit jamais casser la page publique : s'il ne peut pas être lu, on sert l'ancienne page. */
+async function nouvelle2027(slug: string, locale: string): Promise<boolean> {
+  try {
+    return await pageNouvelle(cle2027(slug), locale);
+  } catch {
+    return false;
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return SOFT_404_META;
+  if (await nouvelle2027(slug, locale)) {
+    const { estFicheCorpus, questionParId } = await import("../_v2027/donnees-2027");
+    const { metaAiAct, metaFiche } = await import("../_v2027/meta-2027");
+    if (slug === SLUG_AI_ACT_2027) return avecApercu("ai-act", await metaAiAct());
+    const q = estFicheCorpus(slug) ? questionParId(slug) : undefined;
+    if (q) return avecApercu("faq-fiche", await metaFiche(q));
+  }
   // La description SERP reprend la réponse : même neutralisation que la page.
   // V1-3 : lecture PAR SLUG (sans plafond), jamais dans la liste plafonnée.
   const brute = await getFaqBySlug(slug);
@@ -129,6 +152,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function FaqEntryPage({ params }: Props) {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  if (await nouvelle2027(slug, locale)) {
+    const { estFicheCorpus } = await import("../_v2027/donnees-2027");
+    if (slug === SLUG_AI_ACT_2027) {
+      setRequestLocale(locale);
+      const { CorpsAiAct2027 } = await import("../_v2027/CorpsAiAct");
+      return <CorpsAiAct2027 />;
+    }
+    if (estFicheCorpus(slug)) {
+      setRequestLocale(locale);
+      const { CorpsFiche2027 } = await import("../_v2027/CorpsFiche");
+      return <CorpsFiche2027 id={slug} />;
+    }
+  }
   // `resolvePriceTokensDeep` : le hub `/faq` le faisait déjà, la fiche non.
   // Une réponse contenant un token `{{price:…}}` l'aurait donc affiché en clair
   // ici. Les prix restent ainsi pilotés par le SSOT `pricing.ts` — le test
@@ -522,7 +558,7 @@ export default async function FaqEntryPage({ params }: Props) {
                       >
                         Axion-IA.com team
                       </a>
-                      , a French operational AI consultancy —{" "}
+                      , a French start-up for AI in business —{" "}
                       {new Date(reviewedAt).toLocaleDateString("en-US", {
                         year: "numeric",
                         month: "long",

@@ -15,12 +15,28 @@
  */
 import { unstable_cache } from "next/cache";
 
-import { listMapPoints, listPublishedMembers } from "./collaborateurs";
+import { listMapPoints, listPublishedMembers, lireNouveauxArrivants } from "./collaborateurs";
+import {
+  generiquesIndexables,
+  listFichesProvisoires,
+  listPointsProvisoires,
+} from "./provisoire-lecture";
+import {
+  generiquesDuDepartement,
+  pointProvisoireEncoreValide,
+  provisoiresDuDepartement,
+  type ProvisoireDuDepartement,
+} from "./provisoires-departement";
 import { filtrerFichesCarte, type FiltreCarte } from "./carte-filtre";
 import { construireHubEquipe, fichesCarteDepuisPoints, membresIndexablesEquipe } from "./hub";
 import type { FichePublique } from "./types";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 import { ETIQUETTE_CARTE_COLLABORATEURS } from "./carte-etiquette";
+// [refonte/carte-siege] AJOUT MINIMAL dans ce fichier (une autre session y travaille) : lecture des types de
+// collaborateur pour les rôles ouverts de la carte. Ne touche ni le cache ni les signatures exportées.
+import { lireTypesCollaborateur } from "./types-collaborateur";
+import { rolesOuverts } from "./role-ouvert";
 
 export { ETIQUETTE_CARTE_COLLABORATEURS };
 /** Filet de sécurité : l'étiquette est expirée à chaque publication ; ceci n'est que le plafond. */
@@ -31,23 +47,92 @@ export interface CarteCollaborateurs {
   fiches: FichePublique[];
 }
 
-async function lireToutesLesFiches(): Promise<FichePublique[]> {
-  const [membres, points] = await Promise.all([listPublishedMembers(), listMapPoints()]);
-  return construireHubEquipe(membres, points).fichesCarte;
+/** Pose `nouvelArrivant: true` sur les fiches contresignées depuis moins de 60 jours ; les autres sont inchangées. */
+async function avecNouveauxArrivants(fiches: FichePublique[]): Promise<FichePublique[]> {
+  // Interrupteur `equipe.nouvel_arrivant` éteint (ou illisible) : aucune mention, aucune lecture.
+  if (!(await interrupteurEquipeActif(CLES_EQUIPE.nouvelArrivant).catch(() => false)))
+    return fiches;
+  // Une lecture en échec ne fait jamais tomber la carte : sans la mention, la carte reste juste.
+  const recents = await lireNouveauxArrivants(fiches.map((f) => f.slug)).catch(
+    () => new Set<string>(),
+  );
+  if (recents.size === 0) return fiches;
+  return fiches.map((f) => (recents.has(f.slug) ? { ...f, nouvelArrivant: true } : f));
+}
+
+/** Points des pages provisoires ; `[]` si les interrupteurs sont éteints OU si la lecture échoue. */
+async function lirePointsProvisoiresSansEchec(): Promise<
+  Awaited<ReturnType<typeof listPointsProvisoires>>
+> {
+  try {
+    return await listPointsProvisoires();
+  } catch {
+    return [];
+  }
+}
+
+/** Cache de la carte : les fiches, et la fin des 90 jours de chaque page provisoire (relue à la lecture). */
+interface CarteEnCache {
+  fiches: FichePublique[];
+  echeances: Record<string, string>;
+}
+
+async function lireToutesLesFiches(): Promise<CarteEnCache> {
+  const [membres, points, provisoires] = await Promise.all([
+    listPublishedMembers(),
+    listMapPoints(),
+    // Pages provisoires visibles (interrupteurs `equipe.page_provisoire` ET `equipe.provisoire_sur_carte` ; sinon `[]`).
+    // Points seulement : jamais dans les listes du hub, ni dans le plan du site (`membresIndexablesEquipe`).
+    // Une lecture en échec ne fait jamais disparaître les fiches publiées.
+    lirePointsProvisoiresSansEchec(),
+  ]);
+  const dejaPresents = new Set(points.map((p) => p.slug));
+  const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
+  // Types créés en console : leur couleur, leur forme et leur légende (jamais d'exception, repli = aucun rôle ouvert).
+  const roles = rolesOuverts(await lireTypesCollaborateur().catch(() => []));
+  const fiches = construireHubEquipe(
+    membres,
+    [...points, ...provisoires.filter((p) => !dejaPresents.has(p.slug))],
+    logoPhoto,
+    roles,
+  ).fichesCarte;
+  const echeances: Record<string, string> = {};
+  for (const p of provisoires) {
+    if (p.provisoireJusquau && !dejaPresents.has(p.slug)) echeances[p.slug] = p.provisoireJusquau;
+  }
+  // La forme des données change : chaque fiche de page provisoire porte `provisoire: true` (clé de cache v3).
+  // Marquées d'après la liste des provisoires elle-même, avec ou sans date de fin.
+  const slugsProvisoires = new Set(
+    provisoires.filter((p) => !dejaPresents.has(p.slug)).map((p) => p.slug),
+  );
+  const marquees = fiches.map((f) =>
+    slugsProvisoires.has(f.slug) ? { ...f, provisoire: true } : f,
+  );
+  return { fiches: await avecNouveauxArrivants(marquees), echeances };
+}
+
+/** Retire d'une carte en cache les pages provisoires dont les 90 jours sont passés depuis son remplissage. */
+function sansProvisoiresEchues(
+  { fiches, echeances }: CarteEnCache,
+  maintenant: Date,
+): FichePublique[] {
+  return fiches.filter((f) =>
+    pointProvisoireEncoreValide({ provisoireJusquau: echeances[f.slug] }, maintenant),
+  );
 }
 
 async function lireFichesEnCache(): Promise<FichePublique[]> {
   try {
     const lecture = unstable_cache(
       async () => JSON.stringify(await lireToutesLesFiches()),
-      ["carte-collaborateurs", "v1"],
+      ["carte-collaborateurs", "v3"],
       { tags: [ETIQUETTE_CARTE_COLLABORATEURS], revalidate: REVALIDATE_CARTE_S },
     );
-    return JSON.parse(await lecture()) as FichePublique[];
+    return sansProvisoiresEchues(JSON.parse(await lecture()) as CarteEnCache, new Date());
   } catch {
     // Hors contexte de cache (test, script) ou base indisponible : lecture directe, sinon carte vide.
     try {
-      return await lireToutesLesFiches();
+      return (await lireToutesLesFiches()).fiches;
     } catch {
       return [];
     }
@@ -60,6 +145,51 @@ export async function lireCarteCollaborateurs(
   const toutes = await lireFichesEnCache();
   const fiches = filtrerFichesCarte(toutes, filtre);
   return { fiches };
+}
+
+/**
+ * Pages provisoires visibles d'un département (D3 : promise par le texte d'accord). Même étiquette que la carte :
+ * une création, un retrait ou un interrupteur éteint (commande du pilote, revalidation distante) l'expirent.
+ * Interrupteurs éteints : `[]`. Base indisponible : `[]` (la section ne s'affiche pas, la page reste servie).
+ */
+export async function lireProvisoiresDuDepartement(
+  code: string,
+): Promise<ProvisoireDuDepartement[]> {
+  let points: Awaited<ReturnType<typeof listPointsProvisoires>>;
+  try {
+    const lecture = unstable_cache(
+      async () => JSON.stringify(await listPointsProvisoires()),
+      ["provisoires-carte", "v2"],
+      { tags: [ETIQUETTE_CARTE_COLLABORATEURS], revalidate: REVALIDATE_CARTE_S },
+    );
+    points = JSON.parse(await lecture()) as typeof points;
+  } catch {
+    try {
+      points = await listPointsProvisoires();
+    } catch {
+      return [];
+    }
+  }
+  return provisoiresDuDepartement(
+    points.filter((p) => pointProvisoireEncoreValide(p)),
+    code,
+  );
+}
+
+/**
+ * Pages génériques visibles d'un département (ItemList de sa page). Même lecture que le plan du site et la liste
+ * de la page Équipe (`listFichesProvisoires`) : pas de seconde règle de visibilité, et pas besoin que la carte soit
+ * allumée. Coupe-circuit `equipe.pages_generiques_retirees` allumé : `[]` (hors des moteurs). Panne : `[]` (le JSON-LD garde ses collaborateurs, la page reste servie).
+ */
+export async function lireGeneriquesDuDepartement(
+  code: string,
+): Promise<Array<{ slug: string; prenom: string }>> {
+  try {
+    if (!(await generiquesIndexables())) return [];
+    return generiquesDuDepartement(await listFichesProvisoires(), code);
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -80,27 +210,53 @@ export async function avecCarteDuHub<H extends { fiches: ReadonlyArray<{ slug: s
  * collaborateur publié apparaît à la publication (étiquette expirée) ou au plus tard 1 h après.
  * Base indisponible ou stub : `[]` (la section ne rend rien).
  */
-async function lireEquipeAccueilBrute(): Promise<FichePublique[]> {
-  const [membres, points] = await Promise.all([listPublishedMembers(), listMapPoints()]);
+async function lireEquipeAccueilBrute(): Promise<CarteEnCache> {
+  const [membres, points, provisoires] = await Promise.all([
+    listPublishedMembers(),
+    listMapPoints(),
+    // Pages provisoires visibles (`[]` tant que `equipe.page_provisoire` et `equipe.provisoire_sur_carte` sont éteints).
+    lirePointsProvisoiresSansEchec(),
+  ]);
   const indexables = membresIndexablesEquipe(membres);
   const slugs = new Set(indexables.map((m) => m.slug));
-  return fichesCarteDepuisPoints(
+  const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
+  const publiees = fichesCarteDepuisPoints(
     points.filter((p) => slugs.has(p.slug)),
     indexables,
+    logoPhoto,
   );
+  // Points seulement (prénom, lieu) : sans doublon avec une fiche publiée, filtre des fiches publiées inchangé.
+  const dejaLa = new Set([...points.map((p) => p.slug), ...publiees.map((f) => f.slug)]);
+  const provisoiresFiches = fichesCarteDepuisPoints(
+    provisoires.filter((p) => !dejaLa.has(p.slug)),
+    [],
+    logoPhoto,
+  );
+  const echeances: Record<string, string> = {};
+  for (const p of provisoires) {
+    if (p.provisoireJusquau && !dejaLa.has(p.slug)) echeances[p.slug] = p.provisoireJusquau;
+  }
+  return {
+    fiches: await avecNouveauxArrivants([
+      ...publiees,
+      ...provisoiresFiches.map((f) => ({ ...f, provisoire: true })),
+    ]),
+    echeances,
+  };
 }
 
 export async function lireEquipeAccueil(): Promise<FichePublique[]> {
   try {
     const lecture = unstable_cache(
       async () => JSON.stringify(await lireEquipeAccueilBrute()),
-      ["equipe-accueil", "v1"],
+      ["equipe-accueil", "v4"],
       { tags: [ETIQUETTE_CARTE_COLLABORATEURS], revalidate: REVALIDATE_CARTE_S },
     );
-    return JSON.parse(await lecture()) as FichePublique[];
+    // La fin des 90 jours est relue à chaque lecture ; `provisoireJusquau` ne sort jamais d'ici.
+    return sansProvisoiresEchues(JSON.parse(await lecture()) as CarteEnCache, new Date());
   } catch {
     try {
-      return await lireEquipeAccueilBrute();
+      return (await lireEquipeAccueilBrute()).fiches;
     } catch {
       return [];
     }

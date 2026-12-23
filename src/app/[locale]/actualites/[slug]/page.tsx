@@ -15,6 +15,10 @@
  *   n'existait pas → 404 + IndexNow ping mort).
  */
 
+import { champsImageJsonLd } from "@/lib/images/image-json-ld";
+import { franciserAlts } from "@/server/content-gen/blog/transformations";
+import { altFrOuNull } from "@/lib/image-alt-fr";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
@@ -22,6 +26,7 @@ import { hasLocale } from "next-intl";
 import { notFound, permanentRedirect } from "next/navigation";
 import Image from "next/image";
 import { routing } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
@@ -72,6 +77,11 @@ import { ArticleSources, aDesSourcesAffichables } from "@/components/content-gen
 import { ArticleKeyTakeaway } from "@/components/content-gen/ArticleKeyTakeaway";
 import { ArticleExpertQuote } from "@/components/content-gen/ArticleExpertQuote";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
+import {
+  estUrlPhotoUnsplash,
+  photoAffichable,
+  urlUnsplashLargeur,
+} from "@/lib/images/photo-unsplash";
 import { ArticleTOC, type TocItem } from "@/components/seo/ArticleTOC";
 import { buildToc } from "@/lib/knowledge/article-enrich";
 import { ArticleShareBar } from "@/components/content-gen/ArticleShareBar";
@@ -162,7 +172,22 @@ async function loadNewsArticle(slug: string) {
       },
     },
   });
-  return translation;
+  if (!translation) return translation;
+  // Toutes les sorties publiques de la brève (corps, chapô, description, TL;DR, point clé) :
+  // aucune mention d'un document interne. La FAQ passe par `parseFaqItems`.
+  const net = (v: string | null): string | null => (v ? sansDocumentsInternes(v) : v);
+  return {
+    ...translation,
+    body: sansDocumentsInternes(translation.body),
+    bodyText: net(translation.bodyText),
+    excerpt: net(translation.excerpt),
+    metaDescription: net(translation.metaDescription),
+    article: {
+      ...translation.article,
+      keyTakeaway: net(translation.article.keyTakeaway),
+      expertQuoteText: net(translation.article.expertQuoteText),
+    },
+  };
 }
 
 /**
@@ -193,7 +218,16 @@ async function loadArticleCitations(
   }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const meta = await metadonneesActualite(props);
+  // Refonte 2027 : mêmes métadonnées (title, description, Open Graph viennent de la brève), `noindex` en aperçu admin.
+  if (await pageNouvelle("actualite", (await props.params).locale)) {
+    return avecApercu("actualite", meta);
+  }
+  return meta;
+}
+
+async function metadonneesActualite({ params }: Props): Promise<Metadata> {
   const { locale, slug: slugBrut } = await params;
   const slug = decoderSlugUrl(slugBrut);
   if (!hasLocale(routing.locales, locale)) return {};
@@ -248,7 +282,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     rssFeed: `${SITE_URL}/fr/actualites/feed.xml`,
     article: {
       ...(t.article.publishedAt ? { publishedTime: t.article.publishedAt.toISOString() } : {}),
-      ...(t.article.updatedAt ? { modifiedTime: t.article.updatedAt.toISOString() } : {}),
+      ...(t.updatedAt ? { modifiedTime: t.updatedAt.toISOString() } : {}),
       authors: [founderUrl()],
       ...(t.article.newsCategory ? { section: t.article.newsCategory } : {}),
     },
@@ -305,6 +339,11 @@ export default async function NewsArticlePage({ params }: Props) {
     notFound();
   }
 
+  if (await pageNouvelle("actualite", locale)) {
+    const { CorpsActualite2027 } = await import("./_v2027/Corps");
+    return <CorpsActualite2027 t={t} slug={slug} />;
+  }
+
   const article = t.article;
   const wordCount = compterMotsTexte(t.bodyText ?? t.body);
   const sourceUrl = article.newsSourceUrl;
@@ -312,8 +351,33 @@ export default async function NewsArticlePage({ params }: Props) {
 
   // NewsArticle JSON-LD ne s'émet que si la source RSS est tracée (compliance
   // § 28.3 — citation source obligatoire).
-  const imageUrl = t.ogImage ?? article.featuredImage ?? undefined;
+  // Photo Unsplash sans crédit complet : pas affichée, donc pas déclarée (illustration à la place).
+  const imageDeclaree = t.ogImage ?? article.featuredImage;
+  const imageUrl =
+    imageDeclaree &&
+    (!estUrlPhotoUnsplash(imageDeclaree) ||
+      photoAffichable(imageDeclaree, {
+        nom: article.featuredImagePhotographerName,
+        url: article.featuredImagePhotographerUrl,
+      }))
+      ? imageDeclaree
+      : undefined;
   const section = article.newsCategory ?? article.category?.id ?? undefined;
+  // F131 — alt et crédit photo du JSON-LD = ceux de la page (même calcul que le blog). Seulement
+  // quand l'image déclarée EST la photo de couverture ; une image de partage distincte reste telle
+  // quelle (pas de crédit d'une autre photo). Le nom de la source média reste dans `sourceName`.
+  const imageNews =
+    imageUrl && imageUrl === article.featuredImage
+      ? champsImageJsonLd({
+          src: article.featuredImage,
+          alt: article.featuredImageAltFr,
+          titre: t.title,
+          locale: "fr",
+          photographerName: article.featuredImagePhotographerName,
+          photographerUrl: article.featuredImagePhotographerUrl,
+          siteUrl: SITE_URL,
+        })
+      : null;
 
   // P1-18 — Article.citation[] array depuis les ContentCitation persistées.
   // Query séparée car Article n'expose pas la relation inverse Prisma.
@@ -331,11 +395,11 @@ export default async function NewsArticlePage({ params }: Props) {
           text: article.expertQuoteText,
         }
       : null;
-  const updatedIso = article.updatedAt ? article.updatedAt.toISOString().slice(0, 10) : null;
+  const updatedIso = t.updatedAt ? t.updatedAt.toISOString().slice(0, 10) : null;
   const showUpdated =
-    article.updatedAt != null &&
+    t.updatedAt != null &&
     article.publishedAt != null &&
-    article.updatedAt.getTime() !== article.publishedAt.getTime();
+    t.updatedAt.getTime() !== article.publishedAt.getTime();
 
   // VIS-14 — NewsArticle émis SYSTÉMATIQUEMENT (avant : seulement si source
   // tracée → une actu éditoriale sans source n'avait aucun JSON-LD article).
@@ -346,18 +410,20 @@ export default async function NewsArticlePage({ params }: Props) {
     slug,
     locale: "fr",
     publishedAt: article.publishedAt ?? article.createdAt,
-    updatedAt: article.updatedAt,
+    updatedAt: t.updatedAt,
     wordCount,
     urlSegment: "actualites",
     ...(sourceUrl ? { sourceUrl } : {}),
     ...(sourceName ? { sourceName } : {}),
-    ...(imageUrl
-      ? {
-          imageUrl: imageUrl.startsWith("http")
-            ? imageUrl
-            : `${SITE_URL}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`,
-        }
-      : { imagesJsonLd: imagesJsonLdIllustration(article.category?.slug, SITE_URL) }),
+    ...(imageNews
+      ? imageNews
+      : imageUrl
+        ? {
+            imageUrl: imageUrl.startsWith("http")
+              ? imageUrl
+              : `${SITE_URL}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`,
+          }
+        : { imagesJsonLd: imagesJsonLdIllustration(article.category?.slug, SITE_URL) }),
     auteur: auteurArticleJsonLd(),
     ...(section ? { section } : {}),
     ...(article.publishedAtDateline ? { dateline: article.publishedAtDateline } : {}),
@@ -408,7 +474,7 @@ export default async function NewsArticlePage({ params }: Props) {
   const newsBodyToc = hasHtmlBody
     ? buildToc(
         unSeulBlocSources(
-          sanitizeContentGenHtml(t.body),
+          franciserAlts(sansDocumentsInternes(sanitizeContentGenHtml(t.body)), t.title),
           aDesSourcesAffichables(citations.map((c) => ({ name: c.title, url: c.url }))),
         ),
       )
@@ -489,10 +555,10 @@ export default async function NewsArticlePage({ params }: Props) {
               : null
           }
           misAJourLe={
-            showUpdated && article.updatedAt
+            showUpdated && t.updatedAt
               ? {
-                  iso: article.updatedAt.toISOString(),
-                  lisible: article.updatedAt.toLocaleDateString("fr-FR", {
+                  iso: t.updatedAt.toISOString(),
+                  lisible: t.updatedAt.toLocaleDateString("fr-FR", {
                     timeZone: "UTC",
                     day: "numeric",
                     month: "long",
@@ -507,7 +573,7 @@ export default async function NewsArticlePage({ params }: Props) {
             // Sans photo (tous les nouveaux articles) : illustration de rubrique, alt en français.
             src: article.featuredImage ?? urlIllustrationArticle(article.category?.slug),
             alt: article.featuredImage
-              ? (article.featuredImageAltFr ?? null)
+              ? altFrOuNull(article.featuredImageAltFr, t.title)
               : altIllustrationParCategorie(article.category?.slug),
             photographerName: article.featuredImagePhotographerName ?? null,
             photographerUrl: article.featuredImagePhotographerUrl ?? null,
@@ -572,17 +638,27 @@ export default async function NewsArticlePage({ params }: Props) {
         titleEm={titleParts.em}
         description={t.excerpt ?? undefined}
         // Photo hero À DROITE du titre (parité /blog 2026-06-24). LCP critique →
-        // priority. Ratio 16/10 réservé (CLS = 0), cadre premium (rounded-2xl +
+        // priority. Ratio 16/9 réservé (CLS = 0), cadre premium (rounded-2xl +
         // bordure + ombre). Rendue uniquement si Article.featuredImage existe.
         media={
-          article.featuredImage ? (
+          article.featuredImage &&
+          (!estUrlPhotoUnsplash(article.featuredImage) ||
+            photoAffichable(article.featuredImage, {
+              nom: article.featuredImagePhotographerName,
+              url: article.featuredImagePhotographerUrl,
+            })) ? (
             <figure className="m-0">
-              <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
+              <div className="border-border/60 shadow-card relative aspect-[16/9] w-full overflow-hidden rounded-2xl border">
                 <Image
-                  src={article.featuredImage}
-                  alt={article.featuredImageAltFr ?? t.title}
+                  src={
+                    estUrlPhotoUnsplash(article.featuredImage)
+                      ? urlUnsplashLargeur(article.featuredImage, 1200)
+                      : article.featuredImage
+                  }
+                  alt={altFrOuNull(article.featuredImageAltFr, t.title) ?? t.title}
                   fill
                   priority
+                  unoptimized={estUrlPhotoUnsplash(article.featuredImage)}
                   sizes="(max-width: 1024px) 100vw, 45vw"
                   className="object-cover"
                 />
@@ -611,11 +687,11 @@ export default async function NewsArticlePage({ params }: Props) {
               </time>
             </>
           ) : null}
-          {showUpdated && article.updatedAt ? (
+          {showUpdated && t.updatedAt ? (
             <>
               <span aria-hidden="true">·</span>
-              <time dateTime={article.updatedAt.toISOString()} className="tabular-nums">
-                Mis à jour le {article.updatedAt.toLocaleDateString("fr-FR", { timeZone: "UTC" })}
+              <time dateTime={t.updatedAt.toISOString()} className="tabular-nums">
+                Mis à jour le {t.updatedAt.toLocaleDateString("fr-FR", { timeZone: "UTC" })}
               </time>
             </>
           ) : null}

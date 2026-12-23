@@ -73,7 +73,8 @@ describe("avis éteints : pages ouvertes mais noindex", () => {
     h.ouvert = true;
     const { generateMetadata } = await charger();
     const meta = await generateMetadata(params as never);
-    expect(meta.robots).toBeUndefined();
+    // La version 2027 déclare « index » ; l'ancienne ne déclare rien.
+    expect(meta.robots ?? {}).not.toMatchObject({ index: false });
   });
 });
 

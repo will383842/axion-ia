@@ -49,7 +49,7 @@ export const KERVIGNAC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Kervignac et dans le bassin lorientais ?",
-      a: "Oui, Axion-IA.com intervient à Kervignac et dans toute l'agglomération de Lorient (Hennebont, Lanester, Ploemeur, Caudan, Brandérion). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Kervignac et dans toute l'agglomération de Lorient (Hennebont, Lanester, Ploemeur, Caudan, Brandérion). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA proposez-vous aux TPE et PME de Kervignac ?",
@@ -57,7 +57,7 @@ export const KERVIGNAC_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Kervignac  : quel budget prévoir ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME kervignacaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME kervignacaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les ostréiculteurs et professionnels de la ria d'Étel ?",

@@ -9,9 +9,9 @@ export const BETHUNE_COPY: VilleCopy = {
   pitchEn:
     "Béthune (62), ville du Pas-de-Calais au cœur de l'ancien bassin minier des Hauts-de-France, conjugue une reconversion industrielle marquée (usine Bridgestone, pneumatiques) avec une économie agroalimentaire et logistique, autour d'une Grand-Place et d'un beffroi emblématiques. Son tissu repose d'abord sur les TPE — artisans BTP, commerçants, professions libérales — puis sur des PME industrielles, agroalimentaires et de services aux entreprises. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE et PME béthunoises pour intégrer concrètement l'intelligence artificielle dans leurs opérations, des ateliers de la reconversion minière aux commerces du centre historique.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Béthune (62). Nous accompagnons en priorité les TPE puis les PME béthunoises : artisans BTP, commerçants, professions libérales, PME industrielles (héritage du bassin minier, environnement Bridgestone), agroalimentaires, logistiques et services aux entreprises. Diagnostic, formation et implémentation sur site, grille tarifaire publique. Les ETI restent accompagnées à la marge.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Béthune (62). Nous accompagnons en priorité les TPE puis les PME béthunoises : artisans BTP, commerçants, professions libérales, PME industrielles (héritage du bassin minier), agroalimentaires, logistiques et services aux entreprises. Diagnostic, formation et implémentation sur site, grille tarifaire publique. Les ETI restent accompagnées à la marge.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Béthune (62). Nous accompagnons en priorité les TPE puis les PME béthunoises : artisans BTP, commerçants, professions libérales, PME industrielles (héritage du bassin minier, environnement Bridgestone), agroalimentaires, logistiques et services aux entreprises. Diagnostic, formation et implémentation sur site, grille tarifaire publique. Les ETI restent accompagnées à la marge.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Béthune (62). Nous accompagnons en priorité les TPE puis les PME béthunoises : artisans BTP, commerçants, professions libérales, PME industrielles (héritage du bassin minier), agroalimentaires, logistiques et services aux entreprises. Diagnostic, formation et implémentation sur site, grille tarifaire publique. Les ETI restent accompagnées à la marge.",
   seoHook: "industrie & agroalimentaire 62",
   ecosystemFr:
     "Béthune, au cœur de l'ancien bassin minier du Pas-de-Calais, a opéré une reconversion industrielle dont l'usine Bridgestone (pneumatiques) est un symbole, complétée par l'agroalimentaire et la logistique. Le tissu local est avant tout composé de TPE — artisans BTP, commerçants autour de la Grand-Place et du beffroi, professions libérales — et de PME industrielles et agroalimentaires. Parcs d'activités de la Porte Nord. Axion-IA.com cible d'abord ces TPE et PME, l'accompagnement des ETI restant marginal.",
@@ -230,7 +230,7 @@ export const BETHUNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Béthune et dans le bassin minier ?",
-      a: "Oui. Nous intervenons à Béthune et dans tout l'ancien bassin minier du Pas-de-Calais (Lens, Arras), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Béthune et dans tout l'ancien bassin minier du Pas-de-Calais (Lens, Arras), dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans béthunois ?",
@@ -246,7 +246,7 @@ export const BETHUNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Béthune ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Sessions sur site ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Sessions sur site ou en visio.",
     },
   ],
 };

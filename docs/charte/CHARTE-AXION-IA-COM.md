@@ -1,6 +1,6 @@
 # Charte Axion-IA.com : le document unique
 
-**Version 3.5, 16/12/2026.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
+**Version 3.6, 18/12/2026.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
 
 - Copie dans le dépôt du site : `docs/charte/CHARTE-AXION-IA-COM.md`, avec la **page visuelle** `docs/charte/charte-axion-ia-com.html` (chaque recette et chaque bloc montrés en vrai) et les aperçus `docs/charte/apercus/`.
 - Original : dans un dépôt interne.
@@ -112,11 +112,16 @@ En blocs (§ 8 bis) : B1 + B2, B11, B9, B19, B10 et la devise D4, B15, B12.
 | **Promesses**                                                           | Toute promesse chiffrée est celle du catalogue, jamais plus. Aucune certification revendiquée avant sa délivrance.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | **Ton**                                                                 | Direct, concret, chaleureux. Des résultats, pas des concepts. On montre une preuve (chiffre, exemple) plutôt qu'un adjectif.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
+### Slogan unique, le même partout (22/12/2026)
+
+Le slogan d'Axion-IA.com existe en deux longueurs, mot pour mot. Court, là où la place manque : **« Nous transformons votre entreprise. L’IA est le moyen. »** Long, là où il y a la place (pied de page, à propos) : **« Des résultats dans vos comptes, pas des promesses d’IA. Nous transformons votre entreprise. L’IA est le moyen. »** Sous le slogan du pied de page, la ligne d'information : « Partout en France, dans vos locaux : toutes nos régions » (le lien mène aux implantations). Une seule source dans le code : `src/lib/marque/slogan.ts` (`SLOGAN_AXION_COURT`, `SLOGAN_AXION_LONG`, leurs traductions `_EN`, `LIGNE_INFO_AXION`), figée mot pour mot par son test. On importe la constante, on ne recopie jamais la phrase. Il remplace « L’IA prépare, vous validez. », « Le partenaire IA de bout en bout des PME », « cabinet IA opérationnel » et « De l’idée à l’impact ». « L’IA prépare, vous validez. » n'est plus un slogan : l'idée (la personne valide, rien ne part sans son accord) reste un fait que l'on écrit dans une phrase.
+
 ---
 
 ## 3. Logo
 
 - **Le logo officiel contient déjà « .com »** : pilule blanche, pastille rouge-orangé `#F03000`, texte noir. Il ne se redessine jamais.
+- **Décision de Will (17/12/2026) : deux logos RECTANGLES, en alternance selon le fond.** Pour les données structurées (JSON-LD `Organization.logo`, `#logo`, publisher), les cartes de partage (`/api/og/*`, système d'images), les e-mails et les PDF des guides : `public/logo-axion-ia-rectangle-clair.png` (texte noir, fonds clairs) et `public/logo-axion-ia-rectangle-sombre.png` (texte blanc et orange, fonds sombres). Pour Google (rognage carré, fond blanc), `public/logo-axion-ia-rectangle-clair-marges.png` (1254 × 1254, même logo clair avec marges) est celui du JSON-LD. **Le logo rond `public/logo-axion-ia.png` n'est plus un logo de marque** (garde : `tests/unit/seo/logo-rectangle-jsonld.spec.ts`). La liste ci-dessous reste valable pour les autres surfaces, à reprendre au fil des refontes.
 - **Fichiers** (dépôt du site, `public/images/`) :
   - couleur, vectoriel : `axion-ia-logo-vectoriel-couleur.svg` (référence des maquettes) ;
   - pour fond sombre : `axion-ia-logo-vectoriel-blanc-fond-sombre.svg`, `axion-ia-logo-blanc-fond-transparent-haute-resolution-site-web.*` ;
@@ -157,6 +162,20 @@ En blocs (§ 8 bis) : B1 + B2, B11, B9, B19, B10 et la devise D4, B15, B12.
 | Gris sur mocha      | `#b5aa9c` | `--color-mocha-fg-muted`      | texte secondaire sur mocha (14 px et plus)        |
 
 **Ancien orange** `#c24a1b` (avant le 26/07/2026, 4,42:1 seulement) : permis **seulement en bout de dégradé** (« vedette » `135deg, #8c3010, #b23f16 60%, #c24a1b`, et fond d'arche). Jamais en aplat, jamais en texte.
+
+### 4 bis. Les gris de texte (jetons et contrastes mesurés, 18/12/2026)
+
+Seuls ces gris servent au texte. Ne pas en inventer d'autres (les maquettes de la refonte en employaient deux hors charte, `#5c5249` et `#36302a` : à remplacer).
+
+| Usage                                       | Code      | Jeton                    | Sur ivoire | Sur blanc | Sur sable | Sur mocha | Sur encre |
+| ------------------------------------------- | --------- | ------------------------ | ---------- | --------- | --------- | --------- | --------- |
+| Texte principal                             | `#1a1815` | `--color-fg`             | 16,69:1    | 17,72:1   | 14,66:1   |           |           |
+| Texte secondaire                            | `#524b41` | `--color-fg-soft`        | 8,10:1     | 8,60:1    | 7,12:1    |           |           |
+| Texte tertiaire, légendes                   | `#5a4f44` | `--color-fg-muted`       | 7,50:1     | 7,96:1    | 6,59:1    |           |           |
+| Texte clair sur sombre                      | `#f7f3ea` | `--color-mocha-fg`       |            |           |           | 13,70:1   | 17,08:1   |
+| Texte secondaire sur sombre (14 px et plus) | `#b5aa9c` | `--color-mocha-fg-muted` |            |           |           | 6,64:1    | 8,28:1    |
+
+Règle : tout texte courant atteint 4,5:1 au moins ; un texte de 24 px et plus peut descendre à 3:1, jamais en dessous.
 
 ---
 
@@ -217,6 +236,8 @@ Maquettes v4 validées le 05/12/2026 ; décision de Will du 08/12/2026. Décor d
 | `--color-role-carte-equipe`    | `#e6b52e` | étoile « équipe » (décor, avec forme)     | **9,29:1**       | **9,92:1**       |
 
 Les deux couleurs de rôle restent des décors : forme et libellé les accompagnent (WCAG 1.4.1).
+
+**Parcours de rendez-vous v2027 (19/12/2026).** Les seize jetons `--color-rdv-*` de `globals.css` (mocha discret, trait, erreur, validation, brique vive et pâle, halo, inactif, texte indicatif, champ actif, mocha chaud et brique) reprennent à l'identique les valeurs que la feuille `appel.css` portait en dur ; aucun rendu ne change. Le test de la page interdit tout hex et tout `rgb()`/`rgba()` dans cette feuille.
 
 ### 5.4 Contrastes mesurés (WCAG 2.x)
 
@@ -4091,11 +4112,11 @@ Mots : le corps suit la longueur de son gabarit (PLAN) ; hors corps, 250 mots vi
 - **Photos du fondateur, Williams Jullin** : uniquement les photos de sa banque officielle, fournies par lui (dépôt interne), **sans aucune mention « Mise en situation »**. **Jamais deux fois la même photo** sur une même page, un même e-mail ou un même document, et on varie d'une page à l'autre. Exception : le **portrait officiel** (photo n° 15, veste beige) pour la signature d'auteur des articles et la fiche Google. Logo jamais incrusté dans la photo (la photo seule, le logo se pose à côté). Règle propre au fondateur : la photo d'un collaborateur peut revenir plusieurs fois sur sa page.
 - **Ajouter une photo à la banque du fondateur** : la direction fournit l’image ; on retire logo, bandes et titres par rognage (la photo seule) ; nom `williams-jullin-NN-description-courte.jpg`, avec le numéro suivant de la banque et jamais de nom d’outil dans le nom ; largeur de 1 200 px au moins ; rangée dans la banque ; importée sur le site par la banque d’images (jamais par git) au moment où elle est placée sur une page.
 - **Photos à fournir par la direction** (manquent encore) : un portrait de face sur fond uni clair (format 4:5) ; une photo en formation devant un groupe (16:9) ; une photo en visio (16:9) ; une photo en extérieur en ville (16:9). Elles sont rognées puis rangées dans la banque.
-- **Interdits** : photos de banque d'images (poignée de main, réunion souriante, mains sur clavier), 3D isométrique, ampoules, fusées, engrenages, cerveaux en fil de fer, réseaux lumineux, texte incrusté dans l'image, visages réalistes fabriqués (la règle vise les **personnes inventées** ; elle ne concerne pas la banque du fondateur).
+- **Interdits** : photos de banque d'images (poignée de main, réunion souriante, mains sur clavier) — **seule exception : les photos Unsplash créditées des articles** (blog, guides, actualités), jamais sur les autres pages ni dans les cartes générées —, 3D isométrique, ampoules, fusées, engrenages, cerveaux en fil de fer, réseaux lumineux, texte incrusté dans l'image, visages réalistes fabriqués (la règle vise les **personnes inventées** ; elle ne concerne pas la banque du fondateur).
 - **Illustrations** : vectorielles, aplats de la charte, formes simples et un peu dessinées à la main ; reprennent les détails D7, D8, D11, D13, D19. 40 % au moins de vide. Aucun bleu.
 - **Sans photo** : silhouette (D7) dans une arche, jamais un avatar générique.
 - **Formats** : AVIF puis WebP par `next/image` ; 16:9 (héros), 1:1, 4:5 (portrait), 1200 × 630 (partage). Texte alternatif qui dit ce qu'on voit, ou `alt=""` si décoratif.
-- **Articles (v3.4)** : chaque article porte l'**illustration de sa rubrique**, dans le style unique des cartes ci-dessous. **Fin des photos Unsplash** (et de toute photo de banque d'images) : aucune nouvelle n'est posée, les anciennes sont remplacées au fil des reprises d'articles.
+- **Articles (v3.7)** : les **nouveaux** articles (blog, guides, actualités) reprennent des **photos Unsplash** (décision de la direction du 19/12/2026, elle remplace la règle v3.4 « fin des photos Unsplash »), dans le respect des conditions de l'API Unsplash : image servie depuis l'URL Unsplash, crédit « Photo : Nom sur Unsplash » avec liens sur chaque article (en-tête et corps), texte simple sur une carte déjà cliquable, lien de téléchargement signalé à Unsplash. **L'illustration de rubrique reste le repli** quand aucune photo ne convient, et reste l'image de partage (OG). Choisir des photos sobres et pertinentes : **éviter les photos clichés** (poignée de main, réunion souriante, mains sur clavier) et **les personnes reconnaissables mises en avant** ; au plus 2 photos dans le corps, jamais celle de l'en-tête, jamais la même photo dans deux articles. Texte alternatif **en français**, 125 signes au plus.
 - **Style unique des cartes (v3.4, décision de la direction)** : toutes les cartes illustrées (articles, rubriques, partage) suivent la même recette, pour qu'on reconnaisse Axion-IA.com d'un coup d'œil.
   - **Fond** encre `#14100e`, avec la **trame de points** (D20) et **deux lueurs** (D14) ;
   - **deux étoiles à 4 branches**, pas une de plus ;
@@ -4103,6 +4124,44 @@ Mots : le corps suit la longueur de son gabarit (PLAN) ; hors corps, 250 mots vi
   - **titre** Manrope 800, **8 mots au plus**, dont **un mot coloré et souligné** (D1) ;
   - **côté droit** en **dégradé de la couleur du rôle** (§ 5.3) ou de la rubrique.
   - Aucun prix, aucun montant. Hors du titre et du logo, le texte reste minimal : une pastille et une phrase courte sont permises (plaquette validée), rien d'autre (règles de § 13.5 sur les images).
+
+#### 10.1 Géométrie d'une carte illustrée (1200 × 675)
+
+- Marge de 50 px ; logo en haut à gauche, à 52 px du haut ; le texte commence sous le logo, après un vide égal à la hauteur du logo (zone de protection, § 3).
+- Colonne de texte : 560 px de large au plus, zone sûre 1200 × 630, tout texte et le logo dans la zone 1100 × 560.
+- Zone visuelle à droite : x = 690 px, 510 × 675 px (42,5 % de la surface ; 35 % au minimum). Jamais de texte seul.
+- Pied : « Axion-IA.com » en Manrope 700, 26 px, gris sur sombre `#b5aa9c`.
+- **Logo** : version couleur à pilule blanche (clair), 72 px de haut au moins ; 94 px permis si le titre garde sa place. La version « sombre » (texte blanc et orange) reste permise sur fond encre ; l'usage de l'une ou de l'autre sur une même série doit rester constant. Jamais le logo rond.
+- **Titre** : Manrope 800, 8 mots au plus (les signes de ponctuation isolés comptent), taille de 40 à 84 px ajustée pour tenir en trois lignes ; un seul mot d'accent, coloré (couleur « sur sombre » de la touche) et souligné d'un trait de la même couleur.
+- **Sous-titre** : Manrope 700, 30 px, gris sur sombre, une ou deux lignes, sans prix ni montant.
+
+#### 10.2 Les quatre motifs d'illustration (zone visuelle)
+
+Chaque carte porte UN motif, dessiné en aplats de la touche (§ 10.3) sur son dégradé 135° (couleur « sur ivoire », aplat à 70 %, première forme). 40 % de vide au moins, jamais de texte, aucun bleu. Le motif dépend du titre : même page, même image ; pages voisines, images différentes.
+
+| Motif  | Détail | Composition                                                                                                                                                                                                             |
+| ------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Arches | D5     | Trois arches alignées en bas, écart de 18 px, hauteurs 70 %, 100 % et 52 % de la zone (78 % de la hauteur de la carte), couleurs : aplat, première forme, pêche vive ; un disque jaune clair de 90 px en haut à droite. |
+| Soleil | D13    | Disque de 62 % de la largeur, dégradé ivoire → jaune clair → safran, halo de la première forme à 35 % ; une arche de l'aplat en pied à gauche, une arche ivoire en pied à droite.                                       |
+| Galets | D18    | Cinq disques : aplat (34 % de la largeur), première forme (26 %), pêche vive (22 %), aplat (36 %), jaune clair (12 %).                                                                                                  |
+| Vagues | D19    | Quatre bandes arrondies inclinées de −14° : aplat, première forme, pêche vive, ivoire.                                                                                                                                  |
+
+#### 10.3 Table rubrique → touche de couleur (§ 5.2)
+
+| Rubrique              | Touche    | Aplat     | « Sur sombre » (mot d'accent) | « Sur ivoire » | Formes                                 |
+| --------------------- | --------- | --------- | ----------------------------- | -------------- | -------------------------------------- |
+| générale (par défaut) | brique    | `#b23f16` | `#eb8560`                     | `#b23f16`      | safran `#ffb000`, pêche vive `#ffcfb0` |
+| formation, actualité  | framboise | `#ff4f7b` | `#ff4f7b`                     | `#b0174a`      | `#b0174a`, safran                      |
+| audit, ressources     | mandarine | `#ff7a1a` | `#ff8a4c`                     | `#b34200`      | brique, jaune clair `#ffd27a`          |
+| automatisation        | braise    | `#ff5a1f` | `#ff5a1f`                     | `#b23f16`      | safran, encre                          |
+| conseil               | ocre      | `#e5a419` | `#f2c867`                     | `#7d4a0a`      | brique, jaune clair                    |
+| métiers, événements   | safran    | `#ffb000` | `#ffb000`                     | `#8c3010`      | brique, jaune clair                    |
+
+Pour une série de cartes sur un même sujet, on peut se limiter à brique, mandarine et safran (famille chaude) afin de garder l'harmonie ; framboise, ocre et braise restent permises. Le vert n'est jamais une touche de rubrique.
+
+#### 10.4 La pastille inclinée
+
+Une pastille SOUS le titre (jamais au-dessus) : un mot, le libellé de la rubrique (« Audit », « Formation », « Conseil », « Métiers », « Ressources », « Actualité »). Fond : l'aplat de la touche. Texte : encre ou ivoire, le meilleur des deux pour un contraste de 4,5:1 au moins. Manrope 800, 27 px, rayon de 999 px, rembourrage de 0,42 fois la taille en hauteur et 0,8 fois en largeur, **inclinaison de −2,5°** (D12). Une seule pastille par carte.
 
 ---
 
@@ -4199,6 +4258,12 @@ Règles communes : fond ivoire ou mocha + **un** aplat d'appoint au plus ; logo 
 | Image de partage (OG) | 1200 × 630                                                                              | ivoire ou mocha                                                  | titre 800                                                                      | logo, et « Axion-IA.com » écrit                                            |
 
 Les formats des plateformes changent : les revérifier au moment de créer un gabarit.
+
+**Deux familles de visuels (18/12/2026, lève la contradiction avec le § 10)** :
+
+1. **Les cartes illustrées du système d'images** (articles, rubriques, images de partage, actualités des annuaires) : toujours sur **encre**, recette du § 10 (« plaquette validée »).
+2. **Les visuels éditoriaux faits à la main** (carrousels, épingles, posts, couvertures) : fond **ivoire ou mocha** et un aplat d'appoint, selon le tableau ci-dessus.
+   Les deux familles ne se mélangent pas dans un même visuel. [Résolution proposée le 18/12/2026, à valider par la direction.]
 
 **Images (v3.4)** — règles communes à toute image publiée (cartes, partage, articles, réseaux) :
 
@@ -4405,8 +4470,10 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 | 3.1     | 05/12/2026 | Précisions : héros sombre de B1 réservé aux pages de campagne, citation seule de B8 validée, FAQ sur mocha de B12 retirée, règle « sombre ou clair » (§ 6) ; mode d’emploi pour ajouter une photo du fondateur (§ 10) ; voix : public visé et signature des articles (§ 2) ; documents remplacés complétés (§ 22).                                                                                             |
 | 3.2     | 06/12/2026 | Pages du site : mobile d’abord ; largeurs de contrôle de 320 à 2560 px ; portables de 13 à 14 pouces et écrans de 15 à 17 pouces (§ 13.1).                                                                                                                                                                                                                                                                     |
 | 3.3     | 08/12/2026 | Échelle typographique du fondateur et de Rejoindre (§ 5.5) ; palette du fondateur (§ 5.5 et § 15) : terracotta `#9a3412`, doré `#c9a227` sur nuit `#1c1917`, page `/fr/equipe/williams` seulement ; décision de la direction du 07/12/2026, maquette v8 validée le 08/12/2026.                                                                                                                                 |
-| 3.4     | 15/12/2026 | Images : format 1200 × 675 à zone sûre 1200 × 630, aucun prix ni montant, JPEG ou PNG sous 300 Ko, métadonnées de crédit, `ImageObject` et `alt` soignés, mot « réseau » interdit (§ 13.5) ; articles : illustration de rubrique, fin des photos Unsplash ; style unique des cartes (§ 10).                                                                                                                    |
+| 3.4     | 15/12/2026 | Images : format 1200 × 675 à zone sûre 1200 × 630, aucun prix ni montant, JPEG ou PNG sous 300 Ko, métadonnées de crédit, `ImageObject` et `alt` soignés, mot « réseau » interdit (§ 13.5) ; articles : illustration de rubrique (la fin des photos Unsplash est remplacée en 3.7) ; style unique des cartes (§ 10).                                                                                           |
 | 3.5     | 16/12/2026 | § 13 bis La Journée IA (offre) ; premier contact sans durée (§ 8, exemple « On en parle »).                                                                                                                                                                                                                                                                                                                    |
+| 3.6     | 18/12/2026 | Cartes illustrées : les 4 motifs (arches, soleil, galets, vagues), la table rubrique → touche, la pastille inclinée, le logo et la géométrie des cartes (§ 10.1 à 10.4) ; gris de texte et contrastes mesurés (§ 4 bis) ; deux familles de visuels sur les réseaux, contradiction du § 13.5 levée.                                                                                                             |
+| 3.7     | 19/12/2026 | Articles : retour des photos Unsplash dans les nouveaux articles (décision de la direction du 19/12/2026, remplace la règle v3.4) ; exception à l'interdit des photos de banque d'images limitée aux articles ; illustration de rubrique en repli et pour l'image de partage (§ 10).                                                                                                                           |
 
 ---
 

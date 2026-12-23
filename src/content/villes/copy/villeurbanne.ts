@@ -26,7 +26,7 @@ import type { VilleCopy } from "./types";
 
 export const VILLEURBANNE_COPY: VilleCopy = {
   pitchFr:
-    "Villeurbanne (69100) concentre 13 426 établissements actifs, le campus LyonTech-La Doua (INSA Lyon, CPE Lyon, UCBL — 25 000 étudiants, CNRS, Inria), le siège mondial FORVIA MATERI'ACT et un tissu de PME tech et d'intégrateurs IT dense. Axion-IA.com y intervient sur site, des startups du Carré de Soie aux ETI industrielles, distinctement de Lyon.",
+    "Villeurbanne (69100) concentre 13 426 établissements actifs, le campus LyonTech-La Doua (INSA Lyon, CPE Lyon, UCBL — 25 000 étudiants, CNRS, Inria), le siège mondial FORVIA MATERI'ACT et un tissu de PME tech et d'intégrateurs IT dense. Axion-IA.com peut y intervenir sur site, des startups du Carré de Soie aux ETI industrielles, distinctement de Lyon.",
   pitchEn:
     "Villeurbanne (69100) hosts 13,426 active businesses, the LyonTech-La Doua campus (INSA Lyon, CPE Lyon, UCBL — 25,000 students, CNRS, Inria), FORVIA MATERI'ACT's world HQ and a dense cluster of tech SMEs and IT integrators. Axion-IA.com delivers on site, from Carré de Soie startups to industrial mid-caps — as a distinct city from Lyon.",
 
@@ -48,15 +48,15 @@ export const VILLEURBANNE_COPY: VilleCopy = {
       en: "Individual AI coaching in Villeurbanne: 1-to-1 sessions for executives, tech founders and researcher-entrepreneurs from campus Doua and Carré de Soie. Programme tailored to your role, your sector and your pace.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME tech et ETI villeurbannaises — site vitrine premium pour spin-offs INSA Lyon / campus LyonTech-La Doua et intégrateurs IT du Carré de Soie, espace client interactif, dashboard métier connecté à votre CRM/ERP SAP. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Villeurbanne tech SMEs and mid-caps — premium showcase site for INSA Lyon / LyonTech-La Doua campus spin-offs and Carré de Soie IT integrators, interactive customer space, business dashboard connected to your SAP CRM/ERP. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME tech et ETI villeurbannaises — site vitrine pour spin-offs INSA Lyon / campus LyonTech-La Doua et intégrateurs IT du Carré de Soie, espace client interactif, dashboard métier connecté à votre CRM/ERP SAP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Villeurbanne tech SMEs and mid-caps — showcase site for INSA Lyon / LyonTech-La Doua campus spin-offs and Carré de Soie IT integrators, interactive customer space, business dashboard connected to your SAP CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeurbanne (69100) sur site — quartier Gratte-Ciel, campus LyonTech-La Doua, Carré de Soie et communes de la Métropole. Villeurbanne est une ville distincte de Lyon (69123) : 2e ville du Rhône, 13 426 établissements actifs, INSA Lyon, CNRS, Inria, FORVIA MATERI'ACT. Nous accompagnons les TPE, PME tech, ETI industrielles et grandes entreprises villeurbannaises sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Villeurbanne (69100) dans vos locaux — quartier Gratte-Ciel, campus LyonTech-La Doua, Carré de Soie et communes de la Métropole. Villeurbanne est une ville distincte de Lyon (69123) : 2e ville du Rhône, 13 426 établissements actifs, INSA Lyon, CNRS, Inria, FORVIA MATERI'ACT. Nous accompagnons les entreprises tech, ETI industrielles et grandes entreprises villeurbannaises sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique.",
   directAnswerEn:
-    "Axion-IA.com is an senior AI experts consultancy that intervenes in Villeurbanne (69100) on site — Gratte-Ciel district, LyonTech-La Doua campus, Carré de Soie and Métropole communes. Villeurbanne is a distinct city from Lyon (69123): 2nd city in Rhône, 13,426 active businesses, INSA Lyon, CNRS, Inria, FORVIA MATERI'ACT. We support Villeurbanne micro-businesses, tech SMEs, industrial mid-caps and large enterprises on their operational AI use cases — costed diagnosis, demos on real data, concrete action plan. No tech lock-in.",
+    "Axion-IA.com is an AI company that intervenes in Villeurbanne (69100) at your premises — Gratte-Ciel district, LyonTech-La Doua campus, Carré de Soie and Métropole communes. Villeurbanne is a distinct city from Lyon (69123): 2nd city in Rhône, 13,426 active businesses, INSA Lyon, CNRS, Inria, FORVIA MATERI'ACT. We support Villeurbanne micro-businesses, tech SMEs, industrial mid-caps and large enterprises on their operational AI use cases — costed diagnosis, demos on real data, concrete action plan. No tech lock-in.",
 
   seoHook: "it, logiciel & r&d, sciences",
   topSectorsNaf: [
@@ -81,7 +81,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Villeurbanne est-elle distincte de Lyon pour une mission IA ?",
-      a: "Oui. Villeurbanne (69266, code postal 69100) est une commune indépendante de la Métropole de Lyon, 2e ville du Rhône avec environ 162 000 habitants. Elle possède sa propre mairie, son tissu économique IT/ingénierie distinct et son campus universitaire LyonTech-La Doua. Axion-IA.com y intervient en propre, sur site à Villeurbanne même, et non via un rabattement Lyon.",
+      a: "Oui. Villeurbanne (69266, code postal 69100) est une commune indépendante de la Métropole de Lyon, 2e ville du Rhône avec environ 162 000 habitants. Elle possède sa propre mairie, son tissu économique IT/ingénierie distinct et son campus universitaire LyonTech-La Doua. Axion-IA.com peut y intervenir en propre, sur site à Villeurbanne même, et non via un rabattement Lyon.",
     },
     {
       q: "Combien coûte un audit IA à Villeurbanne ?",
@@ -97,7 +97,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Villeurbanne ?",
-      a: "Nous intervenons directement dans vos locaux villeurbannais, comme partout en France, ou à distance.",
+      a: "Nous intervenons directement dans vos locaux villeurbannais, comme partout en France.",
     },
     {
       q: "Axion-IA.com travaille-t-il avec FORVIA MATERI'ACT ou les ETI industrielles de Villeurbanne ?",
@@ -105,7 +105,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
     },
     {
       q: "Vos interventions sont-elles éligibles aux aides French Tech One Lyon-St-Étienne ?",
-      a: "Villeurbanne est intégrée au périmètre French Tech One Lyon-St-Étienne. Nos missions peuvent s'inscrire dans des plans de transformation numérique soutenus par la Métropole ou la CCI Lyon Métropole. Votre service RH ou DAF peut traiter nos prestations comme conseil et formation professionnelle dans votre plan de développement des compétences.",
+      a: "Villeurbanne est intégrée au périmètre French Tech One Lyon-St-Étienne. Les missions peuvent s'inscrire dans des plans de transformation numérique soutenus par la Métropole ou la CCI Lyon Métropole. Votre service RH ou DAF peut traiter nos prestations comme conseil et formation professionnelle dans votre plan de développement des compétences.",
     },
   ],
 
@@ -195,7 +195,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous aussi dans les communes proches de Villeurbanne (Vaulx-en-Velin, Bron, Caluire) ?",
-            a: "Oui. Nos consultants se déplacent dans toutes les communes de la Métropole de Lyon — Vaulx-en-Velin (Carré de Soie), Bron, Caluire-et-Cuire, Saint-Priest, Vénissieux. Nous intervenons partout en France, sur place ou à distance.",
+            a: "Oui. Nos consultants se déplacent dans toutes les communes de la Métropole de Lyon — Vaulx-en-Velin (Carré de Soie), Bron, Caluire-et-Cuire, Saint-Priest, Vénissieux. Nous intervenons partout en France, dans vos locaux.",
           },
           {
             q: "Faut-il être déjà avancé sur l'IA pour solliciter un audit à Villeurbanne ?",
@@ -287,7 +287,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
           },
           {
             q: "Do you cover communes near Villeurbanne (Vaulx-en-Velin, Bron, Caluire)?",
-            a: "Yes. Our consultants travel to all communes of the Métropole de Lyon — Vaulx-en-Velin (Carré de Soie), Bron, Caluire-et-Cuire, Saint-Priest, Vénissieux. We work anywhere in France, on site or remotely.",
+            a: "Yes. Our consultants travel to all communes of the Métropole de Lyon — Vaulx-en-Velin (Carré de Soie), Bron, Caluire-et-Cuire, Saint-Priest, Vénissieux. We work anywhere in France, at your premises.",
           },
           {
             q: "Do I need AI maturity to engage you in Villeurbanne?",
@@ -490,7 +490,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
       fr: {
         hero: "L'implémentation IA Axion-IA.com à Villeurbanne (69100) met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux villeurbannais — Gratte-Ciel, campus Doua, Carré de Soie ou tout autre quartier.",
         whyHere: [
-          "Villeurbanne concentre une part croissante de nos missions d'implémentation IT et ingénierie : éditeurs logiciels, intégrateurs ERP SAP (TVH Consulting), équipes R&D campus Doua (INSA, UCBL, Inria) et ETI industrielles (FORVIA MATERI'ACT).",
+          "Villeurbanne concentre une part croissante des missions d'implémentation IT et ingénierie : éditeurs logiciels, intégrateurs ERP SAP (TVH Consulting), équipes R&D campus Doua (INSA, UCBL, Inria) et ETI industrielles (FORVIA MATERI'ACT).",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux villeurbannais : alignement des équipes, accès aux données techniques ou de production, validation des intégrations CRM/ERP/outils IT.",
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction ou responsable technique.",
           "Recette finale toujours en présentiel à Villeurbanne : passation de pouvoir, formation des équipes sur leur poste, documentation runbook remise — que ce soit en bureau, en laboratoire R&D ou en atelier industriel.",
@@ -552,7 +552,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions villeurbannaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions villeurbannaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",

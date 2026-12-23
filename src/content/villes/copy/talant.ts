@@ -49,11 +49,11 @@ export const TALANT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Talant et dans l'ouest dijonnais ?",
-      a: "Oui, Axion-IA.com intervient à Talant et dans toute la couronne ouest de Dijon (Fontaine-lès-Dijon, Plombières-lès-Dijon, Daix, Ahuy). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Talant et dans toute la couronne ouest de Dijon (Fontaine-lès-Dijon, Plombières-lès-Dijon, Daix, Ahuy). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Talant  ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et professions libérales talantaises, il inclut un diagnostic complet, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et professions libérales talantaises, il inclut un diagnostic complet, une cartographie des cas d'usage IA pertinents et un ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les professions libérales de santé à Talant ?",

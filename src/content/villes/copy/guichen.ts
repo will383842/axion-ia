@@ -49,7 +49,7 @@ export const GUICHEN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Guichen et sud de Rennes Métropole ?",
-      a: "Oui, Axion-IA.com intervient à Guichen et dans tout le sud de Rennes Métropole (Bourg-des-Comptes, Bruz, Pont-Péan, Laillé). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Guichen et dans tout le sud de Rennes Métropole (Bourg-des-Comptes, Bruz, Pont-Péan, Laillé). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME de services du sud de Rennes ?",
@@ -65,7 +65,7 @@ export const GUICHEN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Guichen ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Possibilité visio pour les sessions courtes.",
+      a: "Nous intervenons partout en France, dans vos locaux. Possibilité visio pour les sessions courtes.",
     },
   ],
 };

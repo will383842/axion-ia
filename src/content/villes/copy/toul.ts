@@ -49,7 +49,7 @@ export const TOUL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Toul et dans le Toulois ?",
-      a: "Oui, Axion-IA.com intervient à Toul et tout le Toulois (Domgermain, Foug, Écrouves, Gondreville). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Toul et tout le Toulois (Domgermain, Foug, Écrouves, Gondreville). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs Côtes de Toul ?",
@@ -65,7 +65,7 @@ export const TOUL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Toul ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Toul, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Toul, comme partout en France.",
     },
   ],
 };

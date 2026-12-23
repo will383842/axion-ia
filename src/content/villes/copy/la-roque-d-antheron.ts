@@ -65,7 +65,7 @@ export const LA_ROQUE_D_ANTHERON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à La Roque-d'Anthéron ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à La Roque-d'Anthéron, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à La Roque-d'Anthéron, comme partout en France.",
     },
   ],
 };

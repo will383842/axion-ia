@@ -23,11 +23,19 @@
  * FR uniquement (doctrine content-gen v1.2). Si locale != fr → 404.
  */
 
+import { PhotosFondateurDeLaFiche } from "@/components/equipe/PhotosFondateurIndexables";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
+import { CIBLE_REPLI } from "@/lib/equipe/repli-fiche-regles";
+import {
+  allerAuRepli,
+  apporteurDeLaFiche,
+  ficheApporteurSollicitable,
+  ficheEnPause,
+} from "@/lib/equipe/repli-fiche";
 import {
   SectionEquipeWilliams,
   chargerSectionEquipe,
@@ -51,16 +59,23 @@ import { ProfilCollaborateur } from "@/components/equipe/ProfilCollaborateur";
 import { preparerCarte, type DonneesCarte } from "@/components/equipe/carte-donnees";
 import { avecCarteDuHub, lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
+import { generiquesIndexables } from "@/lib/equipe/provisoire-lecture";
+import { ficheDepuisProvisoire } from "@/lib/equipe/depuis-provisoire";
 import { paletteDe } from "@/lib/equipe/palette";
 import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
 import { altPortrait } from "@/lib/equipe/reponse-courte";
+import { urlImagePartageEquipe } from "@/lib/equipe/image-partage";
 import { TransparenceIaAuteur } from "@/components/equipe/TransparenceIaAuteur";
 import { LIBELLE_PLUME_IA, SLUG_PLUME_IA } from "@/lib/seo/plume-ia";
 import { cache } from "react";
 import {
   lireReperesFiche,
+  lireNouveauxArrivants,
   resoudreFicheEquipe as resoudreSansCache,
 } from "@/lib/equipe/collaborateurs";
+import { construireContenuGeneriqueLocal } from "@/lib/equipe/contenu-generique-local";
+import { lireFicheDepartementAffichee } from "@/lib/equipe/fiche-departement-lecture";
+import { nomDepartementAffiche } from "@/lib/equipe/zone-departement";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
 import {
@@ -70,11 +85,12 @@ import {
 import { PageHubType } from "@/components/equipe/hub-type/PageHubType";
 import { buildHubTypeJsonLd } from "@/lib/seo/hub-type-jsonld";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
-import { promesseQuatreHeures } from "@/server/equipe/demandes/promesse";
+import { promesseInformation } from "@/server/equipe/demandes/promesse";
 import { PageFondateur } from "@/components/equipe/fondateur/PageFondateur";
 import { chargerPageFondateurV2 as chargerFondateurSansCache } from "@/lib/equipe/fondateur/page-v2";
 import { buildGrapheFondateur } from "@/lib/seo/fondateur-jsonld";
 import { FONDATEUR_V8 } from "@/content/equipe/fondateur-v8";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 // Doctrine financement : les Q/R OPCO / France Travail ne sont émises que si la
 // certification Qualiopi est RÉELLEMENT obtenue. Le drapeau est la garde
 // primaire — cf. `server/qualiopi/config/flag.ts`.
@@ -95,11 +111,11 @@ const chargerPageFondateurV2 = cache(() =>
   }),
 );
 
-/** La promesse des 4 heures peut-elle être faite (mêmes conditions serveur que l'information : interrupteurs, pause, accord, opposition) ? Faux au moindre doute. */
+/** L'information de la personne peut-elle être promise (mêmes conditions serveur que l'information : interrupteurs, pause, accord, opposition) ? Faux au moindre doute. */
 const promesseDuMembre = cache(async (slug: string): Promise<boolean> => {
   try {
     const reperes = await lireReperesFiche(slug);
-    return await promesseQuatreHeures(reperes?.memberId);
+    return await promesseInformation(reperes?.memberId);
   } catch {
     return false;
   }
@@ -108,6 +124,8 @@ const promesseDuMembre = cache(async (slug: string): Promise<boolean> => {
 /** Fiche d'un membre publié : textes en vigueur et date de contresignature lus une fois (base stub ou erreur : réponses brutes). */
 const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
   if (membre.category !== "apporteur") return ficheDepuisMembre(membre);
+  // État du logo lu UNE fois : le héros et le JSON-LD portent la même adresse de photo.
+  const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
   const promesse = await promesseDuMembre(slug);
   const v2 = membre.questionnaireVersion === "v2";
   try {
@@ -116,6 +134,7 @@ const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
     if (!v2) {
       return ficheDepuisMembre(membre, {
         promesse,
+        logoPhoto,
         ...(reperes?.arriveeLe ? { arriveeLe: reperes.arriveeLe } : {}),
       });
     }
@@ -123,11 +142,25 @@ const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
     const textes = Object.fromEntries(Object.entries(enVigueur).map(([id, t]) => [id, t.texte]));
     return ficheDepuisMembre(membre, {
       promesse,
+      logoPhoto,
       textes,
       ...(reperes?.arriveeLe ? { arriveeLe: reperes.arriveeLe } : {}),
     });
   } catch {
-    return ficheDepuisMembre(membre);
+    return ficheDepuisMembre(membre, { logoPhoto });
+  }
+});
+
+/**
+ * Contrat contresigné depuis moins de 60 jours, ni résilié ni effacé (règle unique : `nouvel-arrivant.ts`).
+ * Interrupteur `equipe.nouvel_arrivant` éteint ou erreur : faux.
+ */
+const membreNouvelArrivant = cache(async (slug: string): Promise<boolean> => {
+  try {
+    if (!(await interrupteurEquipeActif(CLES_EQUIPE.nouvelArrivant))) return false;
+    return (await lireNouveauxArrivants([slug])).has(slug);
+  } catch {
+    return false;
   }
 });
 
@@ -143,7 +176,7 @@ const carteDesMembres = cache(async (): Promise<DonneesCarte | undefined> => {
   }
 });
 
-// ISR 1 h (était 24 h) : la fiche calcule la promesse des 4 heures au rendu. La pause d'une personne
+// ISR 1 h (était 24 h) : la fiche calcule la promesse d'information au rendu. La pause d'une personne
 // revalide la fiche aussitôt (`basculerInformationAction`) ; les interrupteurs, eux, ne s'écrivent que par la
 // commande du pilote (hors requête, pas de `revalidatePath`) : ils se voient au plus tard 1 h plus tard.
 // `force-dynamic` reste exclu (audit Web Vitals 2026-05-15 — annulait silencieusement le cache).
@@ -152,19 +185,6 @@ export const dynamicParams = true;
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
-}
-
-/**
- * Adresse de l'image de partage d'une fiche. `?v=` = version de la photo (8 premiers caractères du jeton,
- * lus dans l'adresse lisible de la photo) : elle change à chaque nouvelle photo. `photoValideeAt` n'est pas
- * exposé à cet endroit (retiré par `sansChampsDeValidation`) ; sans photo lisible, pas de `?v=`.
- */
-function urlImagePartageEquipe(slug: string, srcPhoto: string | undefined): string {
-  const base = `${SITE_URL}/api/og/equipe/${slug}`;
-  const version = srcPhoto
-    ? /-([a-f0-9]{8})-(?:1024|640|256)\.(?:webp|avif)$/.exec(srcPhoto)?.[1]
-    : null;
-  return version ? `${base}?v=${version}` : base;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -195,12 +215,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       height: 630,
       alt: `Portrait de ${FOUNDER.fullName}, fondateur d'Axion-IA.com`,
     };
-    return {
+    const metaWilliams: Metadata = {
       ...meta,
       title: { absolute: titre },
-      openGraph: { ...meta.openGraph, images: [imageWilliams] },
+      openGraph: { ...meta.openGraph, type: "profile", images: [imageWilliams] },
       twitter: { ...meta.twitter, images: [imageWilliams] } as Metadata["twitter"],
     };
+    // Refonte 2027 : mêmes métadonnées ; noindex seulement en aperçu admin.
+    return (await pageNouvelle("equipe-williams", locale))
+      ? avecApercu("equipe-williams", metaWilliams)
+      : metaWilliams;
   }
 
   // F2 : hub par type (interrupteur éteint → `null`, rien ne change).
@@ -235,6 +259,32 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     resolu.type === "retire"
   )
     return { robots: "noindex, nofollow" };
+
+  // Page générique (avant « Ma page » validée) : même gabarit que la page complète, indexable (`index, follow`),
+  // canonique sur elle-même, titre et description par prénom et département. Aucune image de partage avec photo.
+  if (resolu.type === "provisoire") {
+    const { fiche, contenu } = ficheDepuisProvisoire(resolu.fiche);
+    const publique = fichePublique(fiche);
+    if (!publique) return { robots: "noindex, nofollow" };
+    const meta = await buildProductMetadata({
+      locale,
+      path: `/equipe/${publique.slug}`,
+      title: contenu.titreSeo,
+      description: contenu.metaDescription,
+      alternates: { fr: `/equipe/${publique.slug}` },
+      ogType: "profile" as const,
+      profil: { prenom: publique.nom },
+      seulementFr: true,
+    });
+    return {
+      ...meta,
+      title: { absolute: contenu.titreSeo },
+      // Coupe-circuit « Retirer les pages génériques de Google » allumé : visible sur le site, hors des moteurs.
+      robots: (await generiquesIndexables())
+        ? { index: true, follow: true }
+        : { index: false, follow: true },
+    };
+  }
 
   if (resolu.type === "membre") {
     const { fiche, contenu } = await ficheDuMembre(slug, resolu.membre);
@@ -353,33 +403,46 @@ export default async function PublicAuthorPage({ params }: Props) {
     // F1 (`equipe.page_fondateur_v2`) : allumé, gabarit collaborateur (données de Williams) ; éteint, rien ne change.
     const v2 = await chargerPageFondateurV2();
     const equipe = await chargerSectionEquipe();
+    // Refonte 2027 : même contenu, même JSON-LD, mêmes composants, dans le cadre du socle (voir `CadreWilliams`).
+    const nouvelle = await pageNouvelle("equipe-williams", locale);
+    const { CadreWilliams2027 } = nouvelle
+      ? await import("./_v2027/CadreWilliams")
+      : { CadreWilliams2027: null };
     if (v2) {
-      return (
+      const ficheV2 = (
         <>
           {/* Deux `<script>` JSON-LD : le `@graph` (Person, ProfilePage, Organization (référence), BreadcrumbList, FAQPage) et, dans la section de l'équipe, l'`ItemList`. */}
           <JsonLdGraph schemas={buildGrapheFondateur(v2)} />
           {/* Même fil d'Ariane qu'une fiche de collaborateur (le JSON-LD est dans le @graph ci-dessus). */}
-          <Container className="border-border border-b py-3">
-            <Breadcrumbs
-              emitJsonLd={false}
-              items={[
-                { href: "/equipe", label: "Équipe" },
-                { href: `/equipe/williams`, label: FOUNDER.fullName },
-              ]}
-            />
-          </Container>
+          {CadreWilliams2027 ? null : (
+            <Container className="border-border border-b py-3">
+              <Breadcrumbs
+                emitJsonLd={false}
+                items={[
+                  { href: "/equipe", label: "Équipe" },
+                  { href: `/equipe/williams`, label: FOUNDER.fullName },
+                ]}
+              />
+            </Container>
+          )}
           <PageFondateur contenu={v2.contenu} faq={v2.faq} dateModified={v2.dateModified} />
           <SectionEquipeWilliams elements={equipe} />
           <TransparenceIaAuteur />
           {infographies}
+          <PhotosFondateurDeLaFiche />
         </>
+      );
+      return CadreWilliams2027 ? (
+        <CadreWilliams2027 nom={FOUNDER.fullName}>{ficheV2}</CadreWilliams2027>
+      ) : (
+        ficheV2
       );
     }
     const { fiche, contenu } = ficheDepuisWilliams({ financementPublic });
     const publique = fichePublique(fiche);
-    if (!publique) notFound();
+    if (!publique) redirect(CIBLE_REPLI);
 
-    return (
+    const ficheRendue = (
       <>
         {/*
           Deux `<script>` JSON-LD : le `@graph` (Person, déléguée à
@@ -390,21 +453,29 @@ export default async function PublicAuthorPage({ params }: Props) {
           n'exécutent pas tous le JS, et c'est eux qu'on vise.
         */}
         <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu)} />
-        <Container className="border-border border-b py-3">
-          <Breadcrumbs
-            emitJsonLd={false}
-            items={[
-              { href: "/equipe", label: "Équipe" },
-              { href: `/equipe/williams`, label: publique.nom },
-            ]}
-          />
-        </Container>
+        {CadreWilliams2027 ? null : (
+          <Container className="border-border border-b py-3">
+            <Breadcrumbs
+              emitJsonLd={false}
+              items={[
+                { href: "/equipe", label: "Équipe" },
+                { href: `/equipe/williams`, label: publique.nom },
+              ]}
+            />
+          </Container>
+        )}
         <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={estIndexable(fiche)} />
         <SectionEquipeWilliams elements={equipe} />
         {/* AI Act art. 50 : la charte éditoriale promet cette divulgation sur la page de l'auteur. */}
         <TransparenceIaAuteur />
         {infographies}
+        <PhotosFondateurDeLaFiche />
       </>
+    );
+    return CadreWilliams2027 ? (
+      <CadreWilliams2027 nom={publique.nom}>{ficheRendue}</CadreWilliams2027>
+    ) : (
+      ficheRendue
     );
   }
 
@@ -425,19 +496,29 @@ export default async function PublicAuthorPage({ params }: Props) {
 
   const resolu = await resoudreFicheEquipe(slug);
   if (resolu?.type === "deplace") permanentRedirect(`/fr/equipe/${resolu.slug}`);
-  // B3 : une page retirée répond 404 (noindex dans `generateMetadata`), plus un 308 vers la liste : la
-  // désindexation est plus rapide qu'avec une redirection (« soft 404 »).
-  if (!resolu || resolu.type === "retire") notFound();
+  // Décision du 20/12 : jamais de 404 sur une fiche, et un seul code (307) vers le formulaire d'Axion-IA.com.
+  if (!resolu || resolu.type === "retire") return allerAuRepli();
 
   // ── Collaborateur publié en base ───────────────────────────────────────
   if (resolu.type === "membre") {
+    // Apporteur dont le contrat a pris fin (page encore publiée, retrait en cours) : 307, la page peut revenir.
+    if (!(await ficheApporteurSollicitable(await apporteurDeLaFiche(slug)))) redirect(CIBLE_REPLI);
+    // Apporteur en pause : même renvoi direct vers le formulaire d'Axion-IA.com.
+    if (await ficheEnPause(slug)) redirect(CIBLE_REPLI);
     const { fiche, contenu } = await ficheDuMembre(slug, resolu.membre);
     const publique = fichePublique(fiche);
-    if (!publique || publique.slug !== fiche.slug) notFound();
+    if (!publique || publique.slug !== fiche.slug) redirect(CIBLE_REPLI);
     const carteFrance = await carteDesMembres();
+    const nouvelArrivant = await membreNouvelArrivant(slug);
     const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
     // Hub du type, seulement indexable (N ≥ 2) : fil d'Ariane à 4 niveaux. Sinon `undefined` : 3 niveaux, inchangé.
     const hubType = await hubDuMembre(resolu.membre.category);
+    const ficheLocale = await lireFicheDepartementAffichee(resolu.membre.departmentCode);
+    // Import paresseux : le bloc n'est chargé que si la fiche locale est affichée (interrupteur, fiche publiée).
+    const FicheLocale = ficheLocale
+      ? (await import("@/components/equipe/fiche-departement/FicheDepartement"))
+          .FicheDepartementResume
+      : null;
     // Le dirigeant principal n'est dans aucun hub par type : ni fil à 4 niveaux, ni lien, ni JSON-LD de hub.
     const hub =
       hubType && !publique.estDirigeantPrincipal
@@ -451,19 +532,67 @@ export default async function PublicAuthorPage({ params }: Props) {
             filAriane
             contactPage={contactPage}
             promesse={await promesseDuMembre(slug)}
-            fiche={publique}
+            fiche={nouvelArrivant ? { ...publique, nouvelArrivant: true } : publique}
             contenu={contenu}
             indexable
             {...(hub ? { hub } : {})}
             {...(carteFrance ? { carteFrance } : {})}
           />
         </FicheAvecPalette>
+        {ficheLocale && FicheLocale ? (
+          <FicheLocale
+            fiche={ficheLocale}
+            nomDepartement={nomDepartementAffiche(ficheLocale.code)}
+          />
+        ) : null}
+      </>
+    );
+  }
+
+  // ── Page générique : même gabarit que la page complète (prénom seul, avatar, rien d'inventé). ──────
+  if (resolu.type === "provisoire") {
+    const { fiche, contenu } = ficheDepuisProvisoire(resolu.fiche);
+    const publique = fichePublique(fiche);
+    if (!publique) redirect(CIBLE_REPLI);
+    const carteFrance = await carteDesMembres();
+    const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
+    // LOCAL-4 : contenu propre à la personne, seulement si la fiche du département est lisible (sinon rien).
+    const ficheLocale = await lireFicheDepartementAffichee(resolu.fiche.departementCode);
+    const contenuLocal = ficheLocale
+      ? construireContenuGeneriqueLocal({
+          slug: publique.slug,
+          prenom: resolu.fiche.prenom,
+          code: ficheLocale.code,
+          clesSecteurs: ficheLocale.secteurs.map((x) => x.cle),
+        })
+      : null;
+    const SectionLocale = contenuLocal
+      ? (await import("@/components/equipe/fiche-departement/FicheDepartement"))
+          .SectionGeneriqueLocale
+      : null;
+    return (
+      <>
+        <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu, { hub: null })} />
+        <FicheAvecPalette palette={paletteDe({})}>
+          <ProfilCollaborateur
+            filAriane
+            contactPage={contactPage}
+            promesse={false}
+            fiche={publique}
+            contenu={contenu}
+            indexable
+            {...(carteFrance ? { carteFrance } : {})}
+          />
+        </FicheAvecPalette>
+        {contenuLocal && SectionLocale && ficheLocale ? (
+          <SectionLocale contenu={contenuLocal} code={ficheLocale.code} />
+        ) : null}
       </>
     );
   }
 
   // ── Fiches persona / auteurs en base ───────────────────────────────────
-  if (resolu.type !== "auteur") notFound();
+  if (resolu.type !== "auteur") redirect(CIBLE_REPLI);
   const profile = resolu.profil;
 
   const personJsonLd = profile.slug === "manon" ? buildPersonManonJsonLd(profile) : null;

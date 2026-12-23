@@ -50,6 +50,6 @@ export const GABARITS_DORMANTS: readonly GabaritDormant[] = [
     motif:
       "Il affirmerait un effacement qui n'a pas eu lieu : un effacement se confirme seulement après coup, par un circuit validé.",
   },
-] as const;
+];
 
 export const NOMS_GABARITS_DORMANTS: readonly string[] = GABARITS_DORMANTS.map((g) => g.nom);

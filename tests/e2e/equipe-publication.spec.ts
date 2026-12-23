@@ -49,7 +49,7 @@ function nomsPhoto(): string[] {
   const noms = [`${JETON}-256.webp`, `${JETON}-1024.webp`];
   for (const gabarit of ["p1024", "p640", "c256"]) {
     for (const format of ["avif", "webp"]) {
-      for (const logo of ["", "-l"]) noms.push(`${JETON}-${gabarit}${logo}.${format}`);
+      for (const logo of ["", "-l", "-l2"]) noms.push(`${JETON}-${gabarit}${logo}.${format}`);
     }
   }
   return noms;
@@ -95,7 +95,7 @@ async function semer(): Promise<void> {
 
   const source = await readFile(PHOTO_DEMO);
   await mkdir(RACINE_PHOTOS, { recursive: true });
-  // Les 14 fichiers de la photo (12 variantes + 2 hérités), mêmes noms que `tousLesNomsDisque` : la page
+  // Les 20 noms de fichiers de la photo (12 variantes + 6 anciennes `-l` + 2 hérités), mêmes noms que `tousLesNomsDisque` : la page
   // publique demande les variantes AVIF et WebP, pas seulement les fichiers hérités.
   for (const nom of nomsPhoto()) {
     const [largeur, hauteur] = dimensionsDe(nom);
@@ -211,8 +211,12 @@ test.describe("mise en ligne d'une page de collaborateur", () => {
       test.skip(true, "Base non semée : connexion admin impossible.");
     }
 
-    // Avant : la page n'existe pas pour le public.
-    expect((await request.get(`/fr/equipe/${SLUG}`)).status()).toBe(404);
+    // Avant : la page n'existe pas pour le public : renvoi 307 vers le formulaire d'Axion-IA.com.
+    const avant = await request.get(`/fr/equipe/${SLUG}`, { maxRedirects: 0 });
+    expect(avant.status()).toBe(307);
+    expect(avant.headers()["location"] ?? "").toMatch(
+      /\/fr\/contact\?depuis=relais-equipe#formulaire$/,
+    );
 
     await page.goto(`/fr/${ADMIN_PREFIX}/collaborateurs/a-valider`, {
       waitUntil: "domcontentloaded",

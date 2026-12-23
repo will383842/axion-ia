@@ -24,7 +24,7 @@ import {
   fusionnerVerdict,
   texteAVerifier,
 } from "../../depot/verification";
-import { PLAN_365 } from "../../plan-365/donnees";
+import { PLAN_COMPLET } from "../../plan-365/plan-complet";
 import type { SujetPlan365 } from "../../plan-365/types";
 import { logStep } from "../../shared/generation-log";
 import type { ArticleDepose, IssueContenu } from "../orchestrateur";
@@ -122,9 +122,17 @@ async function traiter(jobId: string, deps: DependancesRelecture): Promise<Resul
   if (issueTerminaleEcrite(job.sortie) !== null) return "ignore";
   const original = job.sortie ?? {};
 
-  const repli = async (motif: string): Promise<ResultatRelecture> => {
+  const repli = async (motif: string, detail?: string): Promise<ResultatRelecture> => {
     await deps.terminer(jobId, {
-      sortie: { ...original, chaine: { version: 1, issue: "repli_humain", motif } },
+      sortie: {
+        ...original,
+        chaine: {
+          version: 1,
+          issue: "repli_humain",
+          motif,
+          ...(detail ? { detail: detail.slice(0, 500) } : {}),
+        },
+      },
       coutUsd: job.coutUsd,
       motif: `chaine_${motif}`,
     });
@@ -146,7 +154,7 @@ async function traiter(jobId: string, deps: DependancesRelecture): Promise<Resul
   } catch (e) {
     if (!(e instanceof ChaineEteinteError)) throw e;
     // Éteinte en cours de route ou plafond du blog Claude : aucune dépense de plus, l'humain tranche.
-    return repli("reportee");
+    return repli("reportee", e.message);
   }
 
   if (issue.issue !== "a_relire") {
@@ -271,5 +279,5 @@ export const dependancesRelecture: DependancesRelecture = {
   journaliser: async (jobId, message, detail) => {
     await logStep(jobId, "validation", message, detail).catch(() => undefined);
   },
-  plan: PLAN_365,
+  plan: PLAN_COMPLET,
 };

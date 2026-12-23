@@ -230,7 +230,7 @@ export const SEVRAN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Sevran ?",
-      a: "Oui, Axion-IA.com intervient à Sevran et dans tout l'est de la Seine-Saint-Denis (Aulnay-sous-Bois, Livry-Gargan, Villepinte). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Sevran et dans tout l'est de la Seine-Saint-Denis (Aulnay-sous-Bois, Livry-Gargan, Villepinte). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Sevran ?",
@@ -246,7 +246,7 @@ export const SEVRAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Sevran ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Le périmètre, le planning et les tarifs sont fixés en amont, sans surprise.",
+      a: "Nous intervenons partout en France, dans vos locaux. Le périmètre, le planning et les tarifs sont fixés en amont, sans surprise.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD ?",

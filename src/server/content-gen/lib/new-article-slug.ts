@@ -1,4 +1,5 @@
 import { slugify } from "@/lib/slug";
+import { SLUG_SEO_REPLI, slugSeo } from "../chaine/branchement/slug-seo";
 
 /**
  * Slug d'un NOUVEL article généré — refus des doublons (2026-09-26).
@@ -19,6 +20,8 @@ export async function resolveNewArticleSlug(
   candidate: string,
   slugTaken: (slug: string) => Promise<boolean>,
 ): Promise<string | null> {
+  // Un slug vide n'est jamais accepté (il serait publié à la racine de /blog/).
+  if (candidate.trim().length === 0) return null;
   return (await slugTaken(candidate)) ? null : candidate;
 }
 
@@ -46,7 +49,29 @@ export function slugAsciiArticle(slugPropose: unknown, titre: string, repli: str
     return slugPropose;
   }
   const propose = typeof slugPropose === "string" ? slugify(slugPropose) : "";
-  return propose || slugify(titre) || repli;
+  const secours = SLUG_ASCII_PROPRE.test(repli) ? repli : slugify(repli);
+  // Jamais de slug vide, même si le titre et le repli n'ont ni lettre ni chiffre.
+  return propose || slugify(titre) || secours || "article";
+}
+
+/**
+ * Slug d'un NOUVEL article (règle de titre unique, 21 types) : `slugSeo(motCle)` quand le mot-clé
+ * en donne un (mots vides retirés, mots entiers), sinon le slug proposé par le générateur, puis le
+ * titre, puis le repli (`slugAsciiArticle`). Jamais appelé sur le chemin REFRESH : une URL déjà
+ * publiée n'est pas renommée.
+ */
+export function slugNouvelArticle(
+  motCle: string | null | undefined,
+  slugPropose: unknown,
+  titre: string,
+  repli: string,
+): string {
+  const mot = (motCle ?? "").trim();
+  if (mot !== "") {
+    const seo = slugSeo(mot);
+    if (seo !== "" && seo !== SLUG_SEO_REPLI) return seo;
+  }
+  return slugAsciiArticle(slugPropose, titre, repli);
 }
 
 /**

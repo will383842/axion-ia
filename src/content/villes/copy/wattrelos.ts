@@ -226,7 +226,7 @@ export const WATTRELOS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Wattrelos ?",
-      a: "Oui, Axion-IA.com intervient à Wattrelos et dans la métropole lilloise : Roubaix, Tourcoing, Leers, Lille. Déplacement sur site possible. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Wattrelos et dans la métropole lilloise : Roubaix, Tourcoing, Leers, Lille. Déplacement sur site possible. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels sont les tarifs pour une mission IA à Wattrelos ?",
@@ -242,7 +242,7 @@ export const WATTRELOS_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention à Wattrelos ?",
-      a: "Audit sur place livré sous 5 jours ouvrés. Interventions sur site planifiables sous 2 à 3 semaines. Implémentations 4 à 8 semaines selon périmètre.",
+      a: "L'audit sur place donne lieu à un rapport écrit. Interventions sur site planifiables sous 2 à 3 semaines. Implémentations 4 à 8 semaines selon périmètre.",
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Wattrelos ?",

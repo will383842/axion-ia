@@ -18,9 +18,9 @@ export const JASSANS_RIOTTIER_COPY: VilleCopy = {
   ecosystemEn:
     "Jassans-Riottier, sur la rive gauche de la Saône face à Villefranche-sur-Saône, forme avec la cité caladoise un bassin de vie continu à la limite de l'Ain et du Rhône. Son économie péri-urbaine repose sur les PME tertiaires et de services, l'artisanat du bâtiment, le commerce de proximité et les professions libérales installées au plus près des habitants. Ces TPE et petites PME, souvent sans fonction support dédiée, gagnent à automatiser devis, relances et gestion administrative pour se concentrer sur leur métier.",
   distancesFr:
-    "Jassans-Riottier fait face à Villefranche-sur-Saône (rive opposée, 5 min), reliée à Lyon (centre à 35 min, gare Part-Dieu) et à l'aéroport Lyon-Saint-Exupéry (45 min). Trévoux est à 10 min, Mâcon à 30 min. Nous intervenons partout en France, sur place ou à distance.",
+    "Jassans-Riottier fait face à Villefranche-sur-Saône (rive opposée, 5 min), reliée à Lyon (centre à 35 min, gare Part-Dieu) et à l'aéroport Lyon-Saint-Exupéry (45 min). Trévoux est à 10 min, Mâcon à 30 min. Nous intervenons partout en France, dans vos locaux.",
   distancesEn:
-    "Jassans-Riottier fait face à Villefranche-sur-Saône (rive opposée, 5 min), reliée à Lyon (centre à 35 min, gare Part-Dieu) et à l'aéroport Lyon-Saint-Exupéry (45 min). Trévoux est à 10 min, Mâcon à 30 min. Nous intervenons partout en France, sur place ou à distance.",
+    "Jassans-Riottier fait face à Villefranche-sur-Saône (rive opposée, 5 min), reliée à Lyon (centre à 35 min, gare Part-Dieu) et à l'aéroport Lyon-Saint-Exupéry (45 min). Trévoux est à 10 min, Mâcon à 30 min. Nous intervenons partout en France, dans vos locaux.",
   topSectorsNaf: [
     "PME industrielles et artisanales du Val de Saône",
     "BTP et construction résidentielle (bassin caladois)",
@@ -53,7 +53,7 @@ export const JASSANS_RIOTTIER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Jassans-Riottier et dans le val de Saône ?",
-      a: "Oui, Axion-IA.com accompagne les TPE et PME de Jassans-Riottier et de tout le val de Saône Ain. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Jassans-Riottier et de tout le val de Saône Ain. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professions libérales ?",
@@ -69,7 +69,7 @@ export const JASSANS_RIOTTIER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Jassans-Riottier ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

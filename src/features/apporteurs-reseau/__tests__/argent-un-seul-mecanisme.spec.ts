@@ -61,6 +61,11 @@ function match(o: Row, where: Row | undefined): boolean {
   return true;
 }
 
+// L'examen de l'appel d'origine a ses propres tests (Postgres réel) : ici les tables de l'examen sont « absentes ».
+vi.mock("../examen-commission", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../examen-commission")>()),
+  examenDisponible: vi.fn(async () => false),
+}));
 vi.mock("@/lib/prisma", () => {
   const copie = (r: Row) => ({ ...r });
   const commissionApporteur = {
@@ -128,6 +133,8 @@ vi.mock("@/lib/prisma", () => {
   const prisma = {
     presentationEntreprise: {
       findMany: vi.fn(async () => s.presentations),
+      // Relue sous le verrou, avant l'écriture d'une commission : une présentation non démentie.
+      findUnique: vi.fn(async () => ({ statut: "confirmee" })),
       updateMany: vi.fn(async () => ({ count: 0 })),
     },
     presentationReservation: { findMany: vi.fn(async () => []) },
@@ -148,6 +155,7 @@ vi.mock("@/lib/prisma", () => {
       update: vi.fn(async () => ({})),
       findMany: vi.fn(async () => []),
     },
+    apporteurControleRegistre: { findUnique: vi.fn(async () => null) },
     pieceApporteur: { findMany: vi.fn(async () => []) },
     devis: { findMany: vi.fn(async () => []) },
     $executeRaw: vi.fn(async () => 1),

@@ -65,7 +65,7 @@ export const LEERS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Leers ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre atelier textile, commerce, bureau ou en visio. Proximité frontière belge.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans votre atelier textile, commerce, bureau ou en visio. Proximité frontière belge.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const LOUVRES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Louvres et zone Roissy-CDG ?",
-      a: "Oui, Axion-IA.com intervient à Louvres et toute la zone Roissy-CDG (Fosses, Survilliers, Gonesse, Le Thillay, Goussainville). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Louvres et toute la zone Roissy-CDG (Fosses, Survilliers, Gonesse, Le Thillay, Goussainville). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME logistiques aéroportuaires ?",
@@ -65,7 +65,7 @@ export const LOUVRES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Louvres ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Louvres, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Louvres, comme partout en France.",
     },
   ],
 };

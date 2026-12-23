@@ -46,6 +46,14 @@ describe("annoncerPropositionEcarte", () => {
     });
   });
 
+  it("deux propositions écartées sur la même présentation : deux clés distinctes (audit n°18)", async () => {
+    await annoncerPropositionEcarte(ID, "Premier motif", "prop-1");
+    await annoncerPropositionEcarte(ID, "Second motif", "prop-2");
+    const [a, b] = h.envoyer.mock.calls.map((c) => (c[0] as { jobId: string }).jobId);
+    expect(a).not.toBe(b);
+    expect(a).toBe(jobIdPropositionEcarte(ID, "prop-1"));
+  });
+
   it("présentation introuvable : rien n'est enfilé", async () => {
     h.presentation = null;
     expect(await annoncerPropositionEcarte(ID, "Motif")).toBe(false);

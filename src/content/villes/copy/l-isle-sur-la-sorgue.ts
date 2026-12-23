@@ -230,7 +230,7 @@ export const L_ISLE_SUR_LA_SORGUE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Comment se déroule une mission à L'Isle-sur-la-Sorgue ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à L'Isle-sur-la-Sorgue, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à L'Isle-sur-la-Sorgue, comme partout en France.",
     },
     {
       q: "Quels gains l'IA apporte-t-elle à un antiquaire de L'Isle-sur-la-Sorgue ?",
