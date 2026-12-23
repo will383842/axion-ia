@@ -160,7 +160,10 @@ export const AI_ACT: LienNav = {
   long: true,
 };
 
-/** Hub des cas concrets : même entrée dans le menu « Ressources » et dans le pied, sous interrupteur. */
+/**
+ * Hub des cas concrets : même entrée dans le menu « Ressources » et dans le pied, sous interrupteur.
+ * Le hub 2027 n'existe qu'en français : en anglais, le lien partait vers une redirection.
+ */
 export const CAS_CONCRETS: LienNav = {
   id: "cas",
   href: "/cas-concrets",
@@ -169,6 +172,7 @@ export const CAS_CONCRETS: LienNav = {
   descFr: "Des exemples types, tâche par tâche.",
   descEn: "Typical examples, task by task.",
   icone: "form",
+  frSeulement: true,
   interrupteur: "cas",
 };
 
