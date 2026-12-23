@@ -79,6 +79,8 @@ le site ni envoyer à l'extérieur. « Écriture externe » = elle envoie quelqu
 
 **ESCALADE (O9-r) — `SEO_AMELIORATIONS_ENABLED`** : interrupteur du **site** (bloc « Rapports Améliorations » de l'onglet Google ; lecture de la base seulement, aucun appel à Google). Il n'est PAS encore posable par `coolify-drapeau.yml` : même marche à suivre que ci-dessus, avec la garde « site ». D'ici là : poser la variable à la main dans Coolify (site). Fiche : `R39-rapports-ameliorations-search-console.md`.
 
+**ESCALADE (O9-r) — `SEO_AMELIORATIONS_ENABLED`** : interrupteur du **site** (bloc « Rapports Améliorations » de l'onglet Google ; lecture de la base seulement, aucun appel à Google). Il n'est PAS encore posable par `coolify-drapeau.yml` : même marche à suivre que ci-dessus, avec la garde « site ». D'ici là : poser la variable à la main dans Coolify (site). Fiche : `R39-rapports-ameliorations-search-console.md`.
+
 Les trois du haut (`CITABILITE_ENABLED`, `BING_RELEVE_ENABLED`, `MAJ_ARTICLES_OPPORTUNITES`)
 et `MAJ_ARTICLES_ACTIVE` étaient déjà dans le workflow ; ils sont rappelés pour avoir la liste
 complète au même endroit.
@@ -185,6 +187,16 @@ Procédure (Coolify, application du site, portée RUN, par Will ou une session a
 variable avec la **même valeur** que le secret GitHub correspondant, puis redémarrer le conteneur. Valeur
 absente, nulle ou invalide : la console n'affiche ni pourcentage ni alerte. Ne jamais écrire les montants
 dans le dépôt (public).
+
+## Disjoncteur de l'équipe SEO (P-autonomie-10)
+
+Armé par défaut, sans rien poser. Il arrête l'équipe (aucun passage, aucune dépense, pilotage comme en
+`observation`) après deux modifications nuisibles en 31 jours, un retour arrière raté, une dépense au-delà
+d'un plafond, ou un registre illisible. Une alerte Telegram part au déclenchement. Rien ne repart seul.
+
+Réarmer (Will seulement) : dans Coolify, poser `SEO_EQUIPE_DISJONCTEUR_REARME_LE` à la date et l'heure UTC du
+moment (ex. `2027-01-15T09:00:00Z`) sur le site **et** le worker, puis redémarrer. Date invalide ou future :
+ignorée. Si la dépense est encore au-delà d'un plafond, l'arrêt revient aussitôt.
 
 ## Contrôle automatique
 

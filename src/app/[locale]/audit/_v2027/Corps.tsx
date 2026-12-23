@@ -573,19 +573,6 @@ export async function CorpsAuditHub2027() {
       </section>
       <section className="band sable" id="france" aria-labelledby="t-fr">
         <div className="in fm-france">
-          {fiches.length > 0 ? (
-            <div className="au-carte-fr">
-              <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
-            </div>
-          ) : (
-            <img
-              src="/refonte/pages/audit/carte-france-fond.svg"
-              alt=""
-              width="1000"
-              height="1215"
-              loading="lazy"
-            />
-          )}
           <div>
             <h2 className="h2" id="t-fr">
               Partout en <em className="acc">France</em>
@@ -606,6 +593,14 @@ export async function CorpsAuditHub2027() {
                 </svg>
               </Link>
             </p>
+          </div>
+          {/* Une carte s'affiche toujours : sans fiche publiée, la carte de référence (villes et siège). */}
+          <div className="au-carte-fr">
+            {fiches.length > 0 ? (
+              <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
+            ) : (
+              <CarteFranceUnique usage="reference" />
+            )}
           </div>
         </div>
       </section>

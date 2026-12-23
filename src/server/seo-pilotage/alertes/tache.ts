@@ -443,12 +443,15 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     });
     const v = ligne?.value as {
       mesureLe?: unknown;
-      caddy?: { robots?: Array<Record<string, unknown>> } | null;
+      verification?: {
+        robots?: Array<Record<string, unknown>>;
+        incomplets?: unknown;
+      } | null;
       ttfb?: { p75Ms?: unknown } | null;
       robotsTxt?: { modifieLe?: unknown } | null;
     } | null;
     if (!v || typeof v.mesureLe !== "string") return null;
-    const robots = v.caddy?.robots ?? null;
+    const robots = v.verification?.robots ?? null;
     const g = robots?.find((r) => r["robot"] === "googlebot");
     const b = robots?.find((r) => r["robot"] === "bingbot");
     const type = (r: Record<string, unknown> | undefined, k: string): number =>
@@ -461,6 +464,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
             page: type(g, "page"),
             refus: Number(g["refus"] ?? 0),
             erreurs5xx: Number(g["erreurs5xx"] ?? 0),
+            partiel: Number(v.verification?.incomplets ?? 0) > 0,
           }
         : null,
       bingRefus: Number(b?.["refus"] ?? 0),
