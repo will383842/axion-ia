@@ -24,7 +24,7 @@
  *    = refus ; puis une seconde fois après), et les sessions de
  *    l'espace ouvertes sous l'ancienne adresse tombent (empreinte d'adresse portée
  *    par la session, `version-session.ts`) ;
- *  - l'ANCIENNE adresse reçoit un e-mail court (F61) — qui ne contient jamais la
+ *  - l'ANCIENNE adresse reçoit un e-mail court (F61 bis) — qui ne contient jamais la
  *    nouvelle. Il passe par l'adaptateur commun : texte non validé, rien ne part.
  *
  * Concerné : la fiche est `sous_traitant` AVANT la demande, ou le devient par elle

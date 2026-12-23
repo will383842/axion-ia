@@ -62,6 +62,7 @@ import { resoudreDestinataireRelance } from "@/server/qualiopi/financements/rela
 import { resteDuNetCents } from "@/server/qualiopi/crm/clients";
 import { enqueueEmail } from "@/server/queue/queues";
 import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
+import { estNomDeFactureProvisoire } from "@/server/qualiopi/financements/destinataire-facture";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
 
 /** Formatage monétaire des centimes (relance : montants lus par le client). */
@@ -1216,7 +1217,10 @@ export async function envoyerRelanceAction(
   const contactFiche = facture.client?.contactEmail?.trim().toLowerCase();
   const salueContact =
     debiteur.qualite === "entreprise" && !!contactFiche && to.toLowerCase() === contactFiche;
-  const nomSurFacture = facture.destinataireNom?.trim();
+  // Un repli (« À compléter »…) n'est pas un nom : la relance ne le redit pas.
+  const nomImprime = facture.destinataireNom?.trim();
+  const nomSurFacture =
+    nomImprime && !estNomDeFactureProvisoire(nomImprime) ? nomImprime : undefined;
 
   const { enqueued, garePourValidation = false } = await enqueueEmail(
     "qualiopi-relance-impayee",

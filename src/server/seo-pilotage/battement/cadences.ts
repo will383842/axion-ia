@@ -60,6 +60,15 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   "plans-du-site": 24 * H,
 };
 
+/** P-mesure-2 : avec l'archive jour × type, le relevé des apparences est attendu chaque jour. */
+export function cadencesAllumees(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): Readonly<Record<string, number>> {
+  return env["GSC_APPARENCES_ARCHIVE_ENABLED"] === "true"
+    ? { ...CADENCES_MS, "apparences-gsc": 24 * H }
+    : CADENCES_MS;
+}
+
 export const CLE_PASSAGES = "seo:passages";
 /** Champ réservé du hash : premier relevé du battement (la tâche n'est jugée qu'après deux cadences d'observation). */
 export const CHAMP_DEPUIS = "_depuis";
