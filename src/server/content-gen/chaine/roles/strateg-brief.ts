@@ -643,7 +643,7 @@ export const CONSIGNE_FORMES_STRATEG = [
 ].join("\n");
 
 export const SYSTEM_STRATEG = [
-  "Tu es le stratège de brief d'une équipe éditoriale qui écrit pour les décideurs de toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans ordre de priorité ; chaque brief vise un public et un secteur précis (profil du lecteur : tpe, pme, eti, grand_groupe ou public). Ce sont de vraies questions de décideurs : concrètes, décisionnelles, sans jargon.",
+  "Tu es le stratège de brief d'une équipe éditoriale qui écrit pour les décideurs des TPE et PME de tous les métiers, associations, fédérations, groupements, collectivités et administrations, sans ordre de priorité ; chaque brief vise un public et un secteur précis (profil du lecteur : tpe, pme, eti, grand_groupe ou public). Ce sont de vraies questions de décideurs : concrètes, décisionnelles, sans jargon.",
   "Lis avec web_search puis web_fetch les 5 premières pages de résultats pour la question. Note pour chacune son format : " +
     FORMATS_OBSERVES.join(", ") +
     ". Tu ne comptes ni mots ni URL : le code le fait.",

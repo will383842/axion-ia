@@ -267,7 +267,7 @@ const SUR_MESURE_TOUTES: ReadonlyArray<SurMesureMeta> = [
     labelFr: "Formation 100 % sur mesure",
     dureeFr: "toute durée, tout thème",
     descriptionFr:
-      "Nous construisons votre formation de A à Z : contenu, durée, format, équipes concernées — de la PME au grand groupe. Combinaisons métier × secteur possibles, multi-sites, secteurs réglementés.",
+      "Nous construisons votre formation de A à Z : contenu, durée, format, équipes concernées — pour les TPE et PME. Combinaisons métier × secteur possibles, multi-sites, secteurs réglementés.",
   },
 ];
 

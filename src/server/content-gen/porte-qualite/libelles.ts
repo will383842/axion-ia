@@ -17,6 +17,15 @@ export const LIBELLES_CRITERES: Readonly<Record<string, string>> = {
   B13: "liens internes",
   B14: "auteur et dates",
   B15: "texte caché",
+  // Notes GEO (signal seulement, jamais bloquantes)
+  G1: "titres de section en questions",
+  G2: "FAQ de 5 à 8 questions",
+  G3: "réponses de FAQ de 40 à 60 mots",
+  G4: "définition dans les premiers mots",
+  G5: "chiffres sourcés avec leur année",
+  G6: "liste ou tableau",
+  G7: "actualité : date, source, acteur",
+  G8: "réponse en tête de section",
 };
 
 export interface CodePorteLu {
