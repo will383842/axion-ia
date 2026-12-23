@@ -17521,7 +17521,7 @@ model CommissionApporteur {
   /// Reprise : numéro de l'AVOIR d'autofacture (même série), distinct de l'autofacture d'imputation.
   avoirNumero              String?                   @map("avoir_numero") @db.VarChar(40)
   /// Autofacture impossible faute de donnée de l'apporteur : ce qui manque, et depuis quand
-  /// (première détection). Effacé à l'émission de l'autofacture.
+  /// (première détection). À l'émission, le motif est effacé ; la date est gardée.
   autofactureAttenteMotif  String?                   @map("autofacture_attente_motif") @db.VarChar(200)
   /// Code fermé de la règle de commission appliquée (relevé mensuel, plan § 5.3). Posé au calcul, jamais rétroactivement : NULL = commission antérieure.
   regleAppliquee           String?                   @map("regle_appliquee") @db.VarChar(40)
