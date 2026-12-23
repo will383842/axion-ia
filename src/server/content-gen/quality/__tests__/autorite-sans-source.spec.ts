@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import { ALL_EXTERNAL_LINKS } from "@/data/external-links/master";
-import { motifsAutorite } from "../../fact-check/autorites-sans-source";
+import { couverteParLesSources, motifsAutorite } from "../../fact-check/autorites-sans-source";
 import { extractClaims, extraireAffirmationsAutorite } from "../../fact-check/claims-extractor";
 import { controlerFaitsAvantPublication } from "../faits-avant-publication";
 
@@ -189,5 +189,110 @@ describe("un champ n'est pas couvert par une AUTRE autorité sourcée dans le co
     expect(
       decider(corps, { sourcesFactCheck: [{ url: "https://www.legifrance.gouv.fr/x" }] }).action,
     ).toBe("publier");
+  });
+});
+
+describe("AUD-L3b : motifs affinés", () => {
+  const detecte = (phrase: string): void => {
+    expect(motifsAutorite(phrase).length).toBeGreaterThan(0);
+    expect(decider(`<p>${phrase}</p>`)).toMatchObject(retenu);
+  };
+  const ignore = (phrase: string): void => {
+    expect(motifsAutorite(phrase)).toEqual([]);
+    expect(decider(`<p>${phrase}</p>`).action).toBe("publier");
+  };
+
+  it.each([
+    "Depuis la loi Avenir, chaque employeur doit former ses salariés.",
+    "En vertu du décret, les entreprises sont tenues de tenir un registre.",
+    "En application du règlement, vous devez informer vos clients.",
+    "Conformément au RGPD, les associations doivent désigner un contact.",
+    "Depuis l'AI Act, il faut documenter chaque outil.",
+    "Texte. Conformément à la loi, chaque salarié devra être formé.",
+  ])("texte en ouverture avec obligation : %s", detecte);
+
+  it.each([
+    "Conformément au RGPD, nous supprimons vos fichiers sur simple demande.",
+    "Depuis la loi, les usages ont bougé.",
+    "En vertu du règlement intérieur, chaque membre doit badger.",
+    "Votre équipe doit relire le RGPD.",
+  ])("texte en ouverture sans obligation : %s", ignore);
+
+  it("l'ouverture est couverte par une source officielle", () => {
+    const phrase = "En vertu du décret, chaque employeur doit tenir ce suivi.";
+    expect(
+      couverteParLesSources(motifsAutorite(phrase), ["https://www.legifrance.gouv.fr/x"]),
+    ).toBe(true);
+  });
+
+  it.each([
+    "La loi punit cet oubli.",
+    "Le décret fixe un seuil.",
+    "La loi, adoptée cet été, crée une obligation.",
+    "Le RGPD établit ce principe.",
+    "La loi permet ce suivi.",
+    "L'AI Act entre en vigueur par étapes.",
+  ])("verbe ajouté : %s", detecte);
+
+  it.each([
+    "Notre audit RGPD est proposé à prix fixe.",
+    "Avec le RGPD en tête, notre outil permet de classer vos dossiers.",
+    "Cet outil vous permet de gagner du temps.",
+  ])("verbe ajouté hors du texte : %s", ignore);
+
+  it.each([
+    "Un assistant conforme au RGPD vous rappelle vos rendez-vous.",
+    "Des outils conformes au RGPD confirment chaque rendez-vous.",
+    "Une démarche conforme à la loi encourage vos équipes.",
+    "Un logiciel conforme à l'AI Act publie vos annonces.",
+    "Une solution conforme au RGPD permet de relancer vos clients.",
+  ])("conforme à : simple mention : %s", ignore);
+
+  it.each([
+    "Être conforme au RGPD est obligatoire.",
+    "Restez conforme à la loi, qui impose ce registre.",
+    "La loi oblige à être conforme au RGPD.",
+    "Un outil conforme au RGPD ne suffit pas : le RGPD impose aussi un registre.",
+  ])("conforme à, avec affirmation sur le texte : %s", detecte);
+
+  it.each(["Selon Loic Martin, la tendance est nette.", "Selon Codeur Mag, tout change."])(
+    "nom propre qui commence comme un mot de droit : %s",
+    (phrase) => {
+      expect(motifsAutorite(phrase).map((m) => m.nom)).toContain("selon-nom-propre");
+    },
+  );
+
+  it.each([
+    "Selon le Code du travail, ce suivi existe.",
+    "Selon Code du travail, ce suivi existe.",
+    "Selon la Loi, ce suivi existe.",
+  ])("texte de droit, pas un nom propre : %s", (phrase) => {
+    expect(motifsAutorite(phrase).map((m) => m.nom)).not.toContain("selon-nom-propre");
+  });
+
+  it.each([
+    "Notre récente étude révèle un changement.",
+    "Notre dernière enquête montre un changement.",
+    "Nos études montrent un changement.",
+  ])("étude maison sans source : %s", detecte);
+
+  it.each(["Nos études de cas montrent la méthode.", "Nos rapports indiquent les écarts."])(
+    "prestation maison : %s",
+    ignore,
+  );
+
+  it.each([
+    "le RGPD et la loi ",
+    "Nos études de ",
+    "conforme au RGPD et ",
+    "Depuis la loi, ",
+    "a ",
+    " ",
+    ", ",
+  ])("répond vite sur 20000 caractères de « %s »", (motif) => {
+    const paragraphe = motif.repeat(Math.ceil(20000 / motif.length));
+    const debut = performance.now();
+    motifsAutorite(paragraphe);
+    expect(performance.now() - debut).toBeLessThan(1000);
   });
 });
