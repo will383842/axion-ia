@@ -39,6 +39,7 @@ vi.mock("@/lib/chiffrer-parole", () => ({
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "empreinte" }));
 vi.mock("@/server/equipe/demandes/rappel-garde", () => ({ rappelGardeActif: async () => false }));
 
+import { CLES_RESEAU } from "@/server/crm-sync/instantane-apporteur";
 import { exporterReseauApporteurPour } from "../rgpd-reseau-apporteur";
 
 const FICHE = {
@@ -59,6 +60,7 @@ const FICHE = {
   signeParSocieteAt: null,
 };
 
+const EMIS = new Date("2026-12-19T08:00:00Z");
 const RECU = new Date("2026-12-20T08:00:00Z");
 const ESSAI = new Date("2026-12-21T08:00:00Z");
 
@@ -68,7 +70,7 @@ const LIGNE = {
   version: 3,
   empreinte: "empreinte-technique-a",
   empreinteIndicateurs: "empreinte-technique-b",
-  emisLe: RECU,
+  emisLe: EMIS,
   crmVuLe: null,
   crmEmpreinte: "empreinte-technique-c",
   acquitteLe: RECU,
@@ -113,6 +115,7 @@ describe("export apporteur : sa fiche dans le CRM", () => {
     expect(h.crm.mock.calls[0]![0].where).toEqual({ apporteurId: "a1" });
     expect(Object.keys(h.crm.mock.calls[0]![0].select).sort()).toEqual([
       "acquitteLe",
+      "dernierCode",
       "dernierEssaiLe",
       "emisLe",
     ]);
@@ -132,6 +135,37 @@ describe("export apporteur : sa fiche dans le CRM", () => {
       recueLe: null,
       dernierEnvoiLe: ESSAI,
     });
+  });
+
+  it("sans dernier essai daté : la date d'émission, distincte de celle de l'accusé", async () => {
+    h.crm.mockResolvedValue({ ...LIGNE, dernierEssaiLe: null });
+    const r = await exporter();
+    expect(r.apporteur!.ficheCrmPro).toMatchObject({ recueLe: RECU, dernierEnvoiLe: EMIS });
+  });
+
+  it.each([
+    ["sans accusé", null],
+    ["avec un accusé antérieur", RECU],
+  ])("envoi ignoré par le CRM, %s : « recue », sans le code", async (_cas, acquitteLe) => {
+    h.crm.mockResolvedValue({ ...LIGNE, acquitteLe, refuseLe: ESSAI, dernierCode: "200_ignore" });
+    const r = await exporter();
+    expect(r.apporteur!.ficheCrmPro).toMatchObject({ etat: "recue", recueLe: acquitteLe });
+    expect(JSON.stringify(r)).not.toContain("200_ignore");
+  });
+
+  it("la liste des informations suit les clés réellement envoyées", async () => {
+    // Une clé ajoutée à CLES_RESEAU sans libellé ici (et dans l'export) fait rougir ce test.
+    const LIBELLES: Record<(typeof CLES_RESEAU)[number], string> = {
+      reference_externe: "référence",
+      type: "type (particulier ou société)",
+      statut: "statut du contrat (actif ou terminé)",
+      contrat_signe_le: "date de signature du contrat",
+      contrat_fin_le: "date de fin du contrat",
+      emis_le: "date d'émission de l'envoi",
+    };
+    h.crm.mockResolvedValue(LIGNE);
+    const r = await exporter();
+    expect(r.apporteur!.ficheCrmPro!.donnees).toEqual(CLES_RESEAU.map((cle) => LIBELLES[cle]));
   });
 
   it("table pas encore migrée (P2021) : champ absent", async () => {

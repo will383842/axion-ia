@@ -32,7 +32,10 @@ export interface PreuveSignatureExport {
 }
 
 export interface FicheCrmProExport {
-  /** « recue » : le CRM a accusé réception. « envoi_tente » : aucune réponse favorable, il a pu recevoir quand même. */
+  /**
+   * « recue » : le CRM a la fiche (accusé de réception, ou envoi ignoré parce qu'il l'a déjà ; `recueLe`
+   * reste alors nul sans accusé). « envoi_tente » : aucune réponse favorable, il a pu recevoir quand même.
+   */
   readonly etat: "recue" | "envoi_tente";
   readonly recueLe: Date | null;
   readonly dernierEnvoiLe: Date | null;
@@ -221,7 +224,7 @@ async function ficheCrmProDe(apporteurId: string): Promise<FicheCrmProExport | n
   const ligne = await Promise.resolve(
     prisma.crmReseauSynchro.findUnique({
       where: { apporteurId },
-      select: { acquitteLe: true, emisLe: true, dernierEssaiLe: true },
+      select: { acquitteLe: true, emisLe: true, dernierEssaiLe: true, dernierCode: true },
     }),
   ).catch((e: unknown) => {
     if (estTableAbsente(e)) return null; // table pas encore migrée (fenêtre app/worker)
@@ -229,7 +232,8 @@ async function ficheCrmProDe(apporteurId: string): Promise<FicheCrmProExport | n
   });
   if (!ligne) return null;
   return {
-    etat: ligne.acquitteLe ? "recue" : "envoi_tente",
+    // « 200_ignore » : le CRM a répondu qu'il gardait sa fiche, sans appliquer cet envoi.
+    etat: ligne.acquitteLe || ligne.dernierCode === "200_ignore" ? "recue" : "envoi_tente",
     recueLe: ligne.acquitteLe,
     dernierEnvoiLe: ligne.dernierEssaiLe ?? ligne.emisLe,
     donnees: DONNEES_TRANSMISES_AU_CRM,
