@@ -845,6 +845,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "tests/unit/content-gen/consignes-sans-faux-cas.spec.ts",
   "tests/unit/contenu/essai-chaine-souple.spec.ts",
   "tests/unit/refonte/blog.spec.tsx",
+  "src/server/image-bank/__tests__/images-masquees-requetes-publiques.spec.ts",
   "tests/unit/seo/aucun-doublon-central.spec.ts",
   "tests/unit/seo/auteur-articles-williams.spec.ts",
   "tests/unit/seo/jsonld-pages-cles-champs-google.spec.ts",
