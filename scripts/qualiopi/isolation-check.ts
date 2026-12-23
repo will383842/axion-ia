@@ -905,6 +905,17 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Postgres, car le verrou de ligne est une propriété de la vraie base (comme ses voisins
   // `envoi-concurrent-un-seul-envoye`, `versions-concurrentes`, `signature-version-remplacee`). Nommé seul.
   "tests/integration/devis/relance-version-remplacee.spec.ts",
+  // E-mails en sommeil côté console (#4642) : liste, renvoi et état des gabarits lisent la seule
+  // liste de `financements/sommeil` pour ne pas annoncer « actif » ni renvoyer un e-mail coupé ;
+  // la recopier créerait une seconde vérité. Leurs tests font de même. Nommés seuls.
+  "src/features/admin-emails/query.ts",
+  "src/server/email/apercu/catalogue.ts",
+  "src/server/email/apercu/catalogue.spec.ts",
+  "src/server/email/apercu/__tests__/etat-des-gabarits.spec.ts",
+  "src/lib/email/templates/aucun-gabarit-orphelin.spec.ts",
+  "src/features/admin-emails/__tests__/le-bandeau-distingue-le-stock-de-la-panne.spec.ts",
+  "src/features/admin-emails/__tests__/renvoyer-les-echecs-en-lot.spec.ts",
+  "src/features/admin-emails/__tests__/renvoyer-un-echec.spec.ts",
 ]);
 
 /**
