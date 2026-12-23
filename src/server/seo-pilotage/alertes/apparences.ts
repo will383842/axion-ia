@@ -3,6 +3,9 @@
  * Comparaison aux MÊMES JOURS DE SEMAINE des 4 semaines d'avant (un creux de week-end n'est pas une chute).
  * Baisse : 3 derniers jours définitifs. Zéro : 2 jours de suite à 0.
  * Les jours `provisoire` n'alertent jamais ; une donnée illisible ou trop vieille se tait.
+ *
+ * P-gsc-3 (`GSC_APPARENCES_ALERTE_FRAICHE_ENABLED`, éteint) : avec `completJusquau`, les jours récents
+ * que Google dit complets comptent aussi (chute vue en 24-48 h) ; la comparaison reste la même.
  */
 import { ajouterJours } from "../ingestion/dates";
 import type { Alerte } from "./detecteurs";
@@ -39,6 +42,12 @@ export function alerteApparencesActive(
   return env["GSC_APPARENCES_ALERTE_ENABLED"] === "true";
 }
 
+export function alerteFraicheActive(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return env["GSC_APPARENCES_ALERTE_FRAICHE_ENABLED"] === "true";
+}
+
 const moyenne = (l: ReadonlyArray<ApparenceJourLue>): number =>
   l.length === 0 ? 0 : l.reduce((s, x) => s + x.impressions, 0) / l.length;
 const arrondi = (n: number): number => Math.round(n);
@@ -59,9 +68,12 @@ function memesJours(
 export function alertesApparences(
   lignes: ReadonlyArray<ApparenceJourLue> | null,
   maintenant: Date,
+  completJusquau: string | null = null,
 ): Alerte[] {
   if (!lignes) return [];
-  const finales = lignes.filter((l) => !l.provisoire);
+  const finales = lignes.filter(
+    (l) => !l.provisoire || (completJusquau !== null && l.jour <= completJusquau),
+  );
   const dernier = finales.reduce((m, l) => (l.jour > m ? l.jour : m), "");
   const age = (maintenant.getTime() - Date.parse(`${dernier}T00:00:00Z`)) / 86_400_000;
   if (!dernier || !(age <= FRAICHEUR_APPARENCES_JOURS)) return [];
@@ -105,7 +117,7 @@ export function alertesApparences(
     sortie.push({
       cle: `apparence-baisse:${nom}`,
       titre: `Résultat enrichi en baisse dans Google : ${nom}`,
-      quoi: `Affichages en baisse de ${Math.round(baisse * 100)} % sur les 3 derniers jours définitifs (jusqu'au ${dernier}) : ${arrondi(moyenne(recents))} par jour contre ${arrondi(ref)} les mêmes jours de semaine des 4 semaines d'avant.`,
+      quoi: `Affichages en baisse de ${Math.round(baisse * 100)} % sur les 3 derniers jours ${completJusquau === null ? "définitifs" : "complets"} (jusqu'au ${dernier}) : ${arrondi(moyenne(recents))} par jour contre ${arrondi(ref)} les mêmes jours de semaine des 4 semaines d'avant.`,
       action,
     });
   }
