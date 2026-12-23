@@ -80,6 +80,7 @@ le site ni envoyer à l'extérieur. « Écriture externe » = elle envoie quelqu
 | `SEO_IMAGES_VIDEOS_ENABLED` | les-deux | Relevé Google des images, vidéos, Lens et Discover (P-images-1) | Mesure | Accès Search Console | Voir l'onglet « Aujourd'hui » |
 | `BING_VOLUMES_ENABLED` | worker | Volumes de recherche Bing, étape du relevé Bing (F158) | Mesure | `BING_RELEVE_ENABLED` ; `BING_WMT_API_KEY` | Avec `bing-releve` |
 | `JSONLD_VALIDATEUR_ENABLED` | les-deux | Validateur des données structurées servies (worker) ; offres sans lieu signalées dans la console et les journaux (site) | Mesure | Aucun | Tous les jours 08 h 22 |
+| `SEO_GSC_MULTIPROPRIETE_ENABLED` | les-deux | Autorise la lecture d'une autre propriété Search Console que celle du site (P-gsc-12) | Mesure (lecture ; soumission de plan du site si un appelant la demande) | Aucun appelant actuel ; ne pas allumer avant la migration qui donne une colonne de propriété aux tables `gsc_*` | À la demande |
 | `OFFRES_FIN_NOTIFIER_ENABLED` | worker | Fin d'annonce signalée à Google pour les offres d'emploi échues (N2) | **Écriture externe** (Google Indexing API) | Code : `seo/lot-annonces-videos-enrichis` ; `GOOGLE_INDEXING_API_ENABLED` (hors de cette liste) | Tous les jours 08 h 30 UTC |
 | `SEO_GSC_MULTIPROPRIETE_ENABLED` | les-deux | Autorise la lecture d'une autre propriété Search Console que celle du site (P-gsc-12) | Mesure (lecture ; soumission de plan du site si un appelant la demande) | Aucun appelant actuel ; ne pas allumer avant la migration qui donne une colonne de propriété aux tables `gsc_*` | À la demande |
 | `PROSPECTS_VALEUR_ENABLED` | **site** | Onglet Prospects : par page d'arrivée (90 jours), personnes avec rendez-vous tenu, devis, Journée IA signée ; comptes seuls arrêtés au lundi, cases de 1 ou 2 masquées, aucun montant | Décision de Will (données de personnes croisées) | `PROSPECTS_ARRIVEE_ENABLED=true` (R38) ; rendez-vous rattachés à une fiche client. Se pose par `coolify-drapeau.yml`, cible `site` seulement | À l'affichage |
@@ -151,6 +152,10 @@ Sont lus ailleurs que dans le pilotage et ne sont **pas** traités ici : `EXTERN
 **G2-6, lot 2** : les interrupteurs ajoutés en fin de tableau sont tous éteints par défaut. Une ligne dont le
 code est sur une branche non fusionnée ne fait rien tant que la branche n'est pas en ligne. Ceux qui disent
 « Change le site public » ou « Écriture externe » ne s'allument que sur décision de Will.
+**Veille mensuelle de la documentation Google** (`SEO_VEILLE_GOOGLE_ENABLED`, worker, le 1er du mois) :
+le même passage vérifie, dans le document de découverte de l'API Search Console, si Search Analytics
+propose les données d'IA générative (P-gsc-2-veille). Quand oui : un ticket « à relire » et une alerte,
+une seule fois. Document injoignable : « indisponible », jamais « absente ».
 
 ## Commandes
 
