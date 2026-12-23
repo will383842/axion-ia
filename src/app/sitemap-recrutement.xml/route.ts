@@ -11,6 +11,7 @@
 //
 // FR canonique uniquement (EN désactivé 2026-05-16 → 301, hors crawl budget).
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import {
   APPORTEUR_JOB_POSTING_DATE_POSTED,
   COMMERCIAL_OFFER_DATE_POSTED,
@@ -20,7 +21,7 @@ import { SITE_URL } from "@/lib/seo";
 export const dynamic = "force-static";
 export const revalidate = 86400;
 
-export async function GET(): Promise<Response> {
+export async function GET(req?: Request): Promise<Response> {
   // lastmod = date de référence de la page France (`dates.ts`) — une date
   // stable, et surtout pas BUILD_TIME, qui avançait à chaque deploy sans
   // changement de la page.
@@ -48,10 +49,8 @@ export async function GET(): Promise<Response> {
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`;
 
-  return new Response(xml, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
-    },
+  return reponseSitemapConditionnelle(req, xml, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
   });
 }

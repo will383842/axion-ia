@@ -7,12 +7,13 @@
 //
 // La route est sous `sitemap…` : le `matcher` du proxy l'exclut déjà.
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { TOUR_PREFIX, TOUR_PUBLIC } from "@/features/tour-de-france/visibilite";
 import { SITE_URL } from "@/lib/site-url";
 
 export const dynamic = "force-static";
 
-export function GET(): Response {
+export function GET(req?: Request): Response {
   const urls = TOUR_PUBLIC
     ? `  <url>\n    <loc>${SITE_URL}${TOUR_PREFIX}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`
     : "";
@@ -20,10 +21,8 @@ export function GET(): Response {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls}</urlset>
 `;
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
   });
 }

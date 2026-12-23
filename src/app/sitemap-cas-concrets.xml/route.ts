@@ -7,17 +7,16 @@
 // `src/lib/seo/fraicheur.ts` : leur date vient de leur vague (ou du contenu enrichi), pas des familles éditoriales.
 
 import { planCasConcrets, xmlPlan } from "@/lib/cas-concrets/plan";
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 
 export const runtime = "nodejs";
 export const dynamic = "force-static";
 
-export function GET(): Response {
+export function GET(req?: Request): Response {
   const entrees = planCasConcrets();
   if (entrees.length === 0) return new Response("Not found", { status: 404 });
-  return new Response(xmlPlan(entrees), {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, s-maxage=86400",
-    },
+  return reponseSitemapConditionnelle(req, xmlPlan(entrees), {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=3600, s-maxage=86400",
   });
 }
