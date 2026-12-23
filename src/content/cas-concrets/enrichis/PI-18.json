@@ -1,0 +1,108 @@
+{
+  "id": "PI-18",
+  "requete_principale": "comparer deux saisons de ventes",
+  "titre_question": "Comment comparer deux saisons de ventes avec l'IA ?",
+  "meta_description": "Comment comparer deux saisons de ventes avec l'IA : mêmes définitions, retours et jours d'ouverture. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à comparer deux saisons de ventes en remettant les anciens fichiers au format actuel et en signalant les écarts de définition. Axion-IA.com met en place cette reprise avec les TPE et les PME ; la direction valide chaque définition.",
+  "definition": "Comparer deux saisons de ventes consiste à mettre face à face deux périodes équivalentes, avec des indicateurs définis de la même façon et les différences de conditions signalées.",
+  "intertitres": {
+    "gain": "Juger une saison sur la même règle",
+    "demonstration": "Deux mois de décembre, quatre indicateurs",
+    "situation": "Des colonnes qui ont changé deux fois",
+    "moyen": "Des anciens fichiers aux mêmes définitions",
+    "conditions": "Quand la comparaison reste trompeuse",
+    "validation": "Qui fixe les définitions ?",
+    "questions": "Vos questions sur la comparaison des saisons"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rapproche les colonnes des anciens fichiers, applique la définition validée, calcule les indicateurs et signale les périodes différentes.",
+  "demonstration": {
+    "entree": [
+      "Décembre 2025, ancien fichier : ventes 42 000 € HT avant retours, retours 2 000 € HT.",
+      "Décembre 2026 : ventes 41 800 € HT, retours déjà déduits.",
+      "Jours d'ouverture : 25 en 2025, 22 en 2026.",
+      "Articles vendus, retours déduits : 1 000 puis 880."
+    ],
+    "traitement": [
+      "Ventes nettes = ventes − retours.",
+      "Par jour = total ÷ jours d'ouverture.",
+      "Prix moyen = ventes nettes ÷ articles."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : deux mois de décembre sur les mêmes bases",
+      "colonnes": ["Indicateur", "Décembre 2025", "Décembre 2026"],
+      "lignes": [
+        ["Ventes nettes HT", "40 000 €", "41 800 €"],
+        ["Ventes nettes HT par jour", "1 600 €", "1 900 €"],
+        ["Articles par jour", "40", "40"],
+        ["Prix moyen HT", "40,00 €", "47,50 €"]
+      ]
+    },
+    "lecture": "Par jour d'ouverture, les ventes montent de 1 600 à 1 900 € hors taxes, avec toujours 40 articles par jour. Le prix moyen monte ; la cause reste à examiner."
+  },
+  "prerequis": [
+    "Les anciens fichiers de ventes, même avec des colonnes différentes.",
+    "Une définition choisie pour chaque indicateur, retours et remises compris.",
+    "Les jours d'ouverture et les changements de caisse par période."
+  ],
+  "limites": [
+    "Si un ancien fichier mêle retours et ventes sans distinction, la comparaison ne peut pas être corrigée.",
+    "Une météo différente ou des travaux dans la rue peuvent expliquer un écart que les fichiers ignorent.",
+    "Des ventes en hausse ne disent rien de la marge sans les prix d'achat des mêmes articles."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment comparer deux mois qui n'ont pas autant de jours ouverts ?",
+      "reponse": "Deux mois aux jours ouverts différents se comparent d'abord par jour d'ouverture, en plus du total. Dans l'exemple, décembre 2026 compte trois jours de moins. Signalez aussi la place des week-ends et des fêtes, car tous les jours ne pèsent pas pareil dans une boutique."
+    },
+    {
+      "question": "Que faire si les colonnes ont changé de nom ?",
+      "reponse": "Des colonnes renommées peuvent être rapprochées en vérifiant quelques lignes connues, par exemple avec des tickets ou des totaux de caisse. L'IA propose les correspondances, puis une personne les confirme. Une colonne dont le sens reste incertain est écartée et signalée, plutôt que devinée."
+    },
+    {
+      "question": "Peut-on savoir si une hausse de prix a fait fuir des clients ?",
+      "reponse": "En partie seulement : le total des ventes ne suffit pas à dire si une hausse de prix a fait fuir des clients. Regardez les articles vendus, le nombre de tickets et les références concernées sur des périodes proches. Ces chiffres donnent des indices, mais ils ne prouvent pas seuls la cause d'un écart."
+    },
+    {
+      "question": "Combien d'années de ventes faut-il reprendre ?",
+      "reponse": "Reprenez les années dont vous comprenez encore les colonnes et dont les totaux peuvent être vérifiés. Deux périodes équivalentes bien définies sont plus utiles que de longues séries douteuses. Vous pouvez ajouter les années plus anciennes ensuite, si elles servent réellement à préparer vos commandes."
+    },
+    {
+      "question": "Cette comparaison suffit-elle pour préparer la prochaine commande ?",
+      "reponse": "Cette comparaison donne une base pour la prochaine commande, mais elle ne suffit pas seule. Ajoutez le stock restant, les nouveautés, les délais de vos fournisseurs et ce que vous observez en boutique. La quantité finale reste votre choix, surtout pour les articles sans historique."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public retenu : un chiffre du secteur n'expliquerait pas les écarts entre deux fichiers d'une entreprise.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Ventes fictives par jour : 2025 à 1 600 €, puis 2026, en couleur, à 1 900 €.",
+    "legende": "Données fictives : ventes hors taxes par jour d'ouverture.",
+    "lignes": [
+      ["2025, par jour", "1 600 €"],
+      ["2026, par jour", "1 900 €"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Comparez vos saisons avec les mêmes définitions",
+    "resume_court": "Les chiffres passés sont repris et définis comme ceux d'aujourd'hui pour comparer mois et saisons.",
+    "ce_que_ca_change": "Vous lisez l'écart entre deux saisons sans mélanger retours, jours fermés et anciennes colonnes. Vous préparez vos achats en sachant ce qui est comparable.",
+    "situation_depart": "Vous tenez une boutique de vêtements et voulez juger décembre. L'ancien fichier a changé deux fois de colonnes, et un total ne dit pas s'il compte les retours. Vous renoncez, sans savoir si vos nouveaux prix ont freiné les achats.",
+    "moyen": "Les anciens fichiers sont repris dans la présentation actuelle. Chaque indicateur reçoit une définition écrite, et les périodes non comparables sont signalées : fermeture, changement de caisse ou jour de vente en moins.",
+    "etapes": [
+      "Vous rassemblez les fichiers de ventes des années passées",
+      "Les colonnes sont remises au même format avec vous",
+      "La direction valide la définition de chaque indicateur",
+      "Vous comparez les périodes avant de passer commande"
+    ],
+    "validation_humaine": "La direction valide la définition de chaque indicateur avant de comparer.",
+    "formation_associee": "Votre équipe apprend à comparer deux périodes sur les mêmes bases."
+  }
+}

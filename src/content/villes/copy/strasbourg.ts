@@ -87,7 +87,7 @@ export const STRASBOURG_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé chez vous à Strasbourg et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE strasbourgeoises aux institutions européennes du Wacken et aux groupes industriels de l'Eurométropole.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé chez vous à Strasbourg et chiffre le retour sur investissement à 12-24 mois. Sur devis, l'audit s'adresse aux TPE et PME strasbourgeoises, aux associations et aux collectivités de l'Eurométropole.",
         whyHere: [
           "Strasbourg est une place atypique : tissu institutionnel dense (Parlement européen, Conseil de l'Europe, CEDH, INSP ex-ENA) coexistant avec un secteur privé B2B très actif — chaque type d'organisation a ses cas IA propres que nous maîtrisons.",
           "Pôle biotech-santé de rang mondial : Alsace BioValley, Parc d'Innovation d'Illkirch (PII), IGBMC, Eli Lilly, IRCAD — secteur R&D intense où l'IA accélère la gestion documentaire, l'analyse de données cliniques et la veille réglementaire.",
@@ -126,13 +126,13 @@ export const STRASBOURG_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et petites structures strasbourgeoises jusqu'à une dizaine de collaborateurs — cabinets, agences, startups deeptech en amorçage.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME industrielles (fournisseurs Hager, sous-traitants logistique), les cabinets spécialisés et les scale-ups French Tech Alsace de quelques dizaines à 250 collaborateurs.",
           },
@@ -152,7 +152,7 @@ export const STRASBOURG_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Strasbourg ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons avec vous le rythme lors du brief de cadrage initial.",
+            a: "Votre secteur compte beaucoup : une PME de la biotech, une association installée près des institutions européennes et un producteur viticole ont des processus très différents à faire étudier. Leur nombre compte aussi. Nous fixons avec vous la durée lors du brief de cadrage initial, avant de commencer l'audit.",
           },
           {
             q: "Pouvez-vous auditer une organisation soumise au droit européen ou à des données réglementées ?",
@@ -179,7 +179,7 @@ export const STRASBOURG_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande — point particulièrement important pour les organisations strasbourgeoises opérant dans un cadre juridique européen. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Strasbourg organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Strasbourg micro-businesses to European institutions at Wacken and Eurométropole industrial groups.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Strasbourg organisation and quantifies the 12-24 month return on investment. On quote, the audit is for Strasbourg micro-businesses and SMEs, associations and local authorities in the Eurométropole.",
         whyHere: [
           "Strasbourg is an atypical location: dense institutional fabric (European Parliament, Council of Europe, ECHR, INSP ex-ENA) coexisting with a very active private B2B sector — each organisation type has its own AI cases, which we master.",
           "World-class biotech-health cluster: Alsace BioValley, Illkirch Innovation Park (PII), IGBMC, Eli Lilly, IRCAD — an R&D-intense sector where AI accelerates document management, clinical data analysis and regulatory watch.",
@@ -218,13 +218,13 @@ export const STRASBOURG_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Strasbourg freelancers, micro-firms and small structures up to about ten staff — firms, agencies, early-stage deeptech startups.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for industrial SMEs (Hager suppliers, logistics sub-contractors), specialist firms and French Tech Alsace scale-ups from a few dozen to 250 staff.",
           },
@@ -244,7 +244,7 @@ export const STRASBOURG_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Strasbourg?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the initial framing brief.",
+            a: "Your sector matters a great deal: a biotech SME, an association based near the European institutions and a wine producer have very different processes to study. Their number matters too. We set the duration with you at the initial framing brief, before starting the audit.",
           },
           {
             q: "Can you audit an organisation subject to European law or regulated data?",
@@ -649,7 +649,7 @@ export const STRASBOURG_COPY: VilleCopy = {
           {
             step: "Entretien de positionnement",
             detail:
-              "Un premier échange (45 min à distance ou en présentiel à Strasbourg) pour cartographier votre niveau IA actuel, vos objectifs prioritaires, votre secteur et votre langue de travail dominante. Pour les profils des institutions européennes, nous précisons en amont les contraintes de confidentialité et d'accès.",
+              "Un premier échange (à distance ou en présentiel à Strasbourg) pour cartographier votre niveau IA actuel, vos objectifs prioritaires, votre secteur et votre langue de travail dominante. Pour les profils des institutions européennes, nous précisons en amont les contraintes de confidentialité et d'accès.",
           },
           {
             step: "Séances sur mesure dans votre contexte",

@@ -48,7 +48,7 @@ const texteRendu = (html: string) =>
     .replace(/&amp;/g, "&");
 
 const pages: Array<[string, string]> = [
-  ["hub", renderToStaticMarkup(<CorpsHub2027 />)],
+  ["hub", renderToStaticMarkup(await CorpsHub2027())],
   ...FONCTIONS.map((f): [string, string] => [
     f.slug,
     renderToStaticMarkup(<CorpsFonction2027 slug={f.slug} />),
@@ -156,6 +156,8 @@ describe("rendu", () => {
       "main",
       "questions",
       "appel-final",
+      // Refonte GEO lot 3 : questions de l'ancienne page, en bas, dans un bloc replié.
+      "autres-questions",
     ]);
     expect(texteRendu(html)).toContain("la même équipe produit");
     expect(texteRendu(html)).toContain("Du constat aux");

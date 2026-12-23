@@ -1,0 +1,109 @@
+{
+  "id": "ME-23",
+  "requete_principale": "recalculer le coût d'un plat",
+  "titre_question": "Recalculer le coût d'un plat de restaurant avec l'IA ?",
+  "meta_description": "Recalculer le coût d'un plat avec l'IA quand un tarif fournisseur change : ingrédients, quantités et prix de vente. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à recalculer le coût d'un plat quand un tarif fournisseur change, en reprenant chaque ingrédient. Axion-IA.com met en place ce calcul avec les TPE et les PME ; le chef valide les fiches et décide des prix.",
+  "definition": "Recalculer le coût d'un plat consiste à multiplier la quantité de chaque ingrédient par son prix d'achat actuel, puis à additionner ces montants pour une portion.",
+  "intertitres": {
+    "gain": "Voir l'effet d'une hausse de tarif",
+    "demonstration": "Un plat au saumon avant et après",
+    "situation": "Un prix fixé à l'ouverture de la carte",
+    "moyen": "De la facture à la fiche",
+    "conditions": "Des quantités proches de la cuisine",
+    "validation": "Qui fixe les prix de la carte ?",
+    "questions": "Vos questions sur le coût des plats"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA lit les tarifs saisis ou les factures, met à jour le coût de chaque fiche concernée et montre les plats touchés.",
+  "demonstration": {
+    "entree": [
+      "Portion : 150 g de saumon, 100 ml de crème, 200 g de légumes.",
+      "Prix HT : saumon 20 € puis 24 € le kilo ; crème 4 € le litre.",
+      "Légumes 3 € HT le kilo ; prix de vente 15 € HT."
+    ],
+    "traitement": [
+      "Coût d'un ingrédient = quantité utilisée × prix d'achat HT.",
+      "Coût du plat = somme des coûts des trois ingrédients."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : coût d'une portion de saumon",
+      "colonnes": ["Ingrédient", "Coût HT avant", "Coût HT après"],
+      "lignes": [
+        ["Saumon", "3,00 €", "3,60 €"],
+        ["Crème", "0,40 €", "0,40 €"],
+        ["Légumes", "0,60 €", "0,60 €"],
+        ["Total du plat", "4,00 €", "4,60 €"]
+      ]
+    },
+    "lecture": "Le saumon plus cher porte la portion de 4,00 à 4,60 € HT. Au prix de vente inchangé de 15 € HT, l'écart avec ce coût passe de 11,00 à 10,40 €."
+  },
+  "prerequis": [
+    "Des fiches recettes avec les quantités réellement servies par portion.",
+    "Les factures ou les tarifs de vos fournisseurs, tenus à jour.",
+    "Le chef disponible pour valider les fiches des plats suivis."
+  ],
+  "limites": [
+    "Les pertes à l'épluchage ou à la cuisson, non indiquées, font paraître le plat moins cher.",
+    "Un tarif fournisseur oublié laisse l'ancien coût affiché, sans signe visible qu'il est périmé.",
+    "Ce calcul porte sur les ingrédients seuls, pas sur le temps de cuisine ni les autres frais."
+  ],
+  "questions_longues": [
+    {
+      "question": "D'où viennent les nouveaux tarifs des ingrédients ?",
+      "reponse": "Les nouveaux tarifs des ingrédients viennent de vos factures ou des listes de prix que vous saisissez. Une facture peut être photographiée, puis relue par une personne avant la mise à jour. Vérifiez surtout l'unité : un prix au colis lu comme un prix au kilo fausse tout."
+    },
+    {
+      "question": "Faut-il changer le prix à la carte à chaque hausse ?",
+      "reponse": "Non, une hausse ne vous oblige pas à changer le prix à la carte. Le calcul montre l'effet sur chaque plat, puis le chef choisit : garder le prix, ajuster une quantité, remplacer un produit ou modifier la carte. Certains plats se vendent aussi pour attirer la clientèle."
+    },
+    {
+      "question": "Comment prendre en compte les pertes à la préparation ?",
+      "reponse": "Les pertes à la préparation se notent sur la fiche recette, ingrédient par ingrédient. Indiquez la quantité achetée pour obtenir la portion servie, plutôt que la quantité visible dans l'assiette. Pesez quelques préparations en cuisine pour partir de valeurs réalistes, puis ajustez-les quand la recette change."
+    },
+    {
+      "question": "Un traiteur peut-il utiliser ce calcul pour ses menus sur devis ?",
+      "reponse": "Oui, un traiteur peut utiliser ce calcul pour ses menus sur devis, à condition d'avoir une fiche par préparation. Le coût des ingrédients est ensuite repris pour le nombre de convives. Il reste à ajouter la main-d'œuvre, le transport et le matériel, qui ne figurent pas dans ce calcul."
+    },
+    {
+      "question": "Par quels plats commencer pour créer les fiches ?",
+      "reponse": "Commencez par les plats les plus vendus et par ceux dont un ingrédient change souvent de prix. Quelques fiches justes servent mieux qu'une carte entière remplie à la hâte. Le chef relit chaque fiche puis complète les autres au fil des semaines."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Coût fictif d'une portion, avant et après la hausse du saumon ; le plat après, 4,60 €, est en couleur.",
+    "legende": "Données fictives : la hausse du saumon change le coût du plat.",
+    "lignes": [
+      ["Saumon", "3,00 → 3,60 €"],
+      ["Plat avant", "4,00 € HT"],
+      ["Plat après", "4,60 € HT"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le coût d'un plat mis à jour quand un tarif change",
+    "resume_court": "Le coût de chaque plat est recalculé à partir de ses ingrédients, de ses quantités et du tarif fournisseur.",
+    "ce_que_ca_change": "Le chef voit quels plats sont touchés quand un fournisseur augmente, avec leur coût et leur prix de vente côte à côte, avant de décider.",
+    "ligne_des_comptes": "Achats de matières premières",
+    "situation_depart": "Le prix d'un plat a été fixé à l'ouverture de la carte. Depuis, le poisson et la crème ont changé de tarif. Le chef le voit sur les factures, sans savoir quels plats sont touchés.",
+    "moyen": "Chaque fiche recette porte ses ingrédients et ses quantités. Quand un tarif fournisseur est mis à jour, le coût des plats concernés est recalculé et affiché à côté du prix de vente.",
+    "etapes": [
+      "Le chef saisit ses recettes et ses quantités",
+      "Les fiches et les tarifs sont réglés avec vous",
+      "Un tarif change et les coûts sont recalculés",
+      "Le chef valide et décide des prix"
+    ],
+    "validation_humaine": "Le chef valide les fiches recettes et décide seul des prix de la carte.",
+    "formation_associee": "Votre équipe apprend à calculer le coût des ingrédients de chaque plat."
+  },
+  "a_verifier_droit": null
+}

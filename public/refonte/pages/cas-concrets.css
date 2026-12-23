@@ -46,7 +46,8 @@
 /* Les cinq gains en tuiles inégales */
 .p27 .ch-tuiles {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  /* Pistes bornées : un mot long ne pousse jamais une tuile hors de l'écran. */
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -133,6 +134,15 @@
   transform: rotate(6deg);
   pointer-events: none;
 }
+/* Petit téléphone : deux tuiles par ligne, la dernière en pleine largeur (« Productivité » ne tient pas à trois). */
+@media (max-width: 479px) {
+  .p27 .ch-tuile:nth-child(n + 3) {
+    grid-column: span 3;
+  }
+  .p27 .ch-tuile:last-child {
+    grid-column: 1 / -1;
+  }
+}
 @media (max-width: 767px) {
   .p27 .ch-hero .p27-btn {
     width: 100%;
@@ -151,11 +161,6 @@
 @media (min-width: 768px) {
   .p27 .ch-hero {
     padding-block: var(--s-3) var(--s-6);
-  }
-  .p27 .ch-hero-g {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    align-items: center;
-    gap: var(--s-6);
   }
   .p27 .ch-tuiles {
     gap: 14px;
@@ -189,6 +194,19 @@
   }
   .p27 .ch-tuile:nth-child(even) a {
     rotate: 1deg;
+  }
+}
+/* Texte et tuiles côte à côte à partir de 1 024 px seulement : en dessous, les tuiles seraient trop étroites. */
+@media (min-width: 1024px) {
+  .p27 .ch-hero-g {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: var(--s-6);
+  }
+}
+@media (min-width: 1024px) and (max-width: 1099px) {
+  .p27 .ch-tuile-t b {
+    font-size: 1.1875rem;
   }
 }
 @media (min-width: 768px) and (max-height: 820px) {
@@ -256,6 +274,10 @@
 /* Filtres : de vrais liens */
 .p27 #cas {
   scroll-margin-top: 80px;
+}
+/* Ancre des filtres : le début des résultats, sous l'en-tête collant. */
+.p27 #resultats {
+  scroll-margin-top: calc(var(--header-total-h, 72px) + 1rem);
 }
 .p27 .ch-filtres {
   display: grid;

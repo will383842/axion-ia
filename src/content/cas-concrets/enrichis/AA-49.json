@@ -1,0 +1,110 @@
+{
+  "id": "AA-49",
+  "requete_principale": "livraison abîmée",
+  "titre_question": "Réclamer pour une livraison abîmée avec l'IA ?",
+  "meta_description": "Réclamer pour une livraison abîmée avec l'IA : commande, bon de livraison et photos réunis dans un courrier. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à réclamer pour une livraison abîmée en réunissant commande, bon de livraison et photos dans un courrier chiffré. Axion-IA.com met en place ce dossier avec les TPE et les PME ; vous relisez, ajustez la demande et l'envoyez vous-même.",
+  "definition": "Réclamer pour une livraison abîmée, c'est signaler au fournisseur les articles endommagés, preuves à l'appui, et lui demander un avoir, un remplacement ou une autre solution.",
+  "intertitres": {
+    "gain": "Écrire au fournisseur avec les preuves",
+    "demonstration": "Trois chaises fendues, un courrier chiffré",
+    "situation": "Trois pièces rangées à trois endroits",
+    "moyen": "Des pièces dispersées au courrier prêt à relire",
+    "conditions": "Ce qui affaiblit une réclamation",
+    "validation": "Vous choisissez la demande envoyée",
+    "questions": "Vos questions sur les colis endommagés"
+  },
+  "forme": "document",
+  "role_ia": "L'IA rassemble les pièces désignées, calcule le montant concerné et rédige un courrier de réclamation que vous relisez avant envoi.",
+  "demonstration": {
+    "entree": [
+      "Bon de commande du 5 octobre : 12 chaises à 45 € HT pièce.",
+      "Bon de livraison du vendredi 9 octobre : 12 chaises reçues.",
+      "Note à réception : cartons enfoncés, 3 chaises au pied fendu, quatre photos.",
+      "Demande choisie : un avoir pour les chaises fendues."
+    ],
+    "traitement": [
+      "Montant demandé = 3 chaises abîmées × 45 € HT.",
+      "Chaque fait cité dans le courrier renvoie à une pièce jointe ou à la note."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : contenu du courrier pour trois chaises fendues",
+      "colonnes": ["Point", "Dans le courrier", "Appui"],
+      "lignes": [
+        ["Commande", "12 chaises à 45 € HT, le 5 octobre", "Bon de commande"],
+        ["Livraison", "12 chaises reçues le 9 octobre", "Bon de livraison"],
+        ["Défaut", "3 chaises au pied fendu, cartons enfoncés", "Note et 4 photos"],
+        ["Demande", "Avoir de 135 € HT", "3 × 45 € HT"]
+      ]
+    },
+    "lecture": "Le courrier demande 135 € HT, soit les trois chaises fendues et non la livraison entière. Il reste à l'état de brouillon tant que vous ne l'avez pas relu."
+  },
+  "prerequis": [
+    "Les bons de commande et de livraison rangés par fournisseur.",
+    "Des photos nettes prises dès l'ouverture des colis abîmés.",
+    "Une personne chargée d'écrire au fournisseur et de suivre."
+  ],
+  "limites": [
+    "Des photos floues ou prises après déballage complet montrent mal l'origine du dommage.",
+    "Le courrier expose des faits : relisez vous-même vos conditions d'achat avant de l'envoyer.",
+    "En cas de désaccord sérieux avec le fournisseur, tournez-vous vers le conseil habituel de votre entreprise."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que photographier quand un colis arrive abîmé ?",
+      "reponse": "Un colis abîmé se photographie avant et pendant l'ouverture : le carton, l'étiquette, l'emballage intérieur, puis chaque article touché. Ajoutez une vue d'ensemble qui montre combien de pièces sont concernées. Notez aussi ce que vous avez constaté, avec vos mots, tant que la scène est sous vos yeux."
+    },
+    {
+      "question": "Faut-il demander un avoir ou un remplacement ?",
+      "reponse": "L'avoir et le remplacement répondent à des besoins différents, et c'est vous qui choisissez. Un remplacement convient quand l'article manque à un client ; un avoir, quand vous pouvez vous en passer. Le brouillon reprend votre choix et le dit clairement, pour éviter un échange de messages supplémentaire."
+    },
+    {
+      "question": "Comment suivre la réponse du fournisseur après l'envoi ?",
+      "reponse": "La réponse du fournisseur se suit sur une ligne de dossier qui indique la date d'envoi, la demande et l'état. Vous fixez le jour où revenir vers lui. Si un avoir est annoncé, gardez la ligne ouverte jusqu'à le voir apparaître sur un relevé ou une facture."
+    },
+    {
+      "question": "Peut-on réclamer si les pièces sont incomplètes ?",
+      "reponse": "Une réclamation peut être préparée avec des pièces incomplètes, mais le brouillon doit le montrer au lieu de le masquer. Sans bon de livraison, cherchez l'e-mail d'expédition ou le suivi du transporteur. N'ajoutez aucun fait que vous ne pouvez pas montrer : un courrier sobre et exact se défend mieux."
+    },
+    {
+      "question": "Le ton du courrier peut-il rester cordial ?",
+      "reponse": "Oui, le courrier peut rester cordial tout en étant précis sur les faits et sur la demande. Indiquez le ton souhaité pour chaque fournisseur, surtout s'il s'agit d'un partenaire régulier. Relisez la formule d'ouverture et la conclusion, car elles comptent autant que le montant dans la relation."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif : livraison, chaises fendues et demande de 135 € HT, mise en couleur.",
+    "legende": "Données fictives : l'avoir demandé porte sur trois chaises.",
+    "lignes": [
+      ["Livraison", "12 chaises"],
+      ["Défaut", "3 chaises fendues"],
+      ["Demande", "135 € HT"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un courrier de réclamation préparé avec ses pièces",
+    "resume_court": "Commande, bon de livraison, photos et échanges sont réunis en un courrier chiffré que vous relisez avant de l'envoyer.",
+    "ce_que_ca_change": "La demande peut partir pendant que les faits sont frais, avec ses pièces sous la main. Le fournisseur voit ce qui est abîmé, et vous suivez sa réponse au même endroit.",
+    "ligne_des_comptes": "Achats et avoirs",
+    "situation_depart": "Le camion repart et trois chaises ont un pied fendu. Les photos sont dans un téléphone, le bon chez le magasinier, la commande dans un e-mail. On se promet d'écrire demain, puis d'autres livraisons arrivent et le carton reste là.",
+    "moyen": "Vous désignez la livraison touchée et ajoutez photos et note. Commande et bon de livraison sont rapprochés, le montant est calculé, puis un courrier est proposé avec ses pièces. La réponse du fournisseur se note dans le même dossier.",
+    "etapes": [
+      "L'équipe photographie le défaut à réception",
+      "Le dossier type est réglé avec vous",
+      "Vous relisez et envoyez le courrier",
+      "Vous suivez la réponse du fournisseur"
+    ],
+    "validation_humaine": "Vous choisissez la solution demandée, relisez le courrier et l'envoyez au fournisseur.",
+    "formation_associee": "Votre équipe apprend à photographier, réclamer et suivre la réponse."
+  },
+  "a_verifier_droit": null
+}

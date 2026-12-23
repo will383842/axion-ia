@@ -86,7 +86,7 @@ export const RGPD: ReadonlyArray<{ titre: string; texte: string }> = [
 ];
 
 export const TEXTE_CONSENTEMENT =
-  "J'accepte que mes réponses, sans nom ni e-mail, servent au Baromètre 2027 de l'IA dans les TPE et PME d'Axion-IA. Je peux les retirer avec mon code.";
+  "J'accepte que mes réponses, sans nom ni e-mail, servent au Baromètre 2027 de l'IA dans les TPE et PME d'Axion-IA.com. Je peux les retirer avec mon code.";
 
 export const FORMULAIRE = {
   bouton: "Envoyer mes réponses",

@@ -39,7 +39,8 @@ const BLOG = sansCommentaires(source("src/app/[locale]/blog/[slug]/page.tsx"));
 
 describe("image OG générée — le CDN doit pouvoir la garder (GEO-058)", () => {
   it("garde anti-test-vide : les deux sources sont lues", () => {
-    expect(OG.length).toBeGreaterThan(1000);
+    // La route rend désormais la carte du système d'images : le fichier est court.
+    expect(OG.length).toBeGreaterThan(300);
     expect(BLOG.length).toBeGreaterThan(1000);
   });
 
@@ -63,7 +64,8 @@ describe("image OG générée — le CDN doit pouvoir la garder (GEO-058)", () =
     // déterminé par l'URL. Si le rendu se mettait à dépendre d'autre chose (base,
     // date, en-tête), la même URL pourrait servir deux images différentes et
     // l'en-tête deviendrait un mensonge.
-    expect(OG).toContain("searchParams.get");
+    // Depuis le 22/12/2026 la route ignore la requête : elle est encore plus pure (aucun paramètre).
+    expect(OG).not.toContain("searchParams");
 
     // ⚠️ `fetch(` n'est PAS un critère : la route en fait quatre, au niveau
     // module, pour charger les fichiers de police. Ce sont des constantes —

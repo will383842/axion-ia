@@ -60,7 +60,7 @@ describe("contact-confirmed [E2]", () => {
     expect(text).toContain("Une simple question ? Répondez à cet e-mail.");
     expect(text).not.toContain("Pour les sujets urgents");
     expect(text).not.toContain("Votre message est bien arrivé");
-    expect(text).toContain("Réserver un appel (45 min, gratuit)");
+    expect(text).toContain("Réserver un appel (gratuit)");
     expect(html).toContain("/fr/appel?depuis=equipe-marie-lyon-email");
     expect(text).toContain("Référence : 11111111-1111-4111-8111-111111111111");
     expect(text).toContain("Si vous n'êtes pas à l'origine de ce message");

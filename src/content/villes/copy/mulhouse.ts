@@ -114,7 +114,7 @@ export const MULHOUSE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise mulhousienne et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre-ville aux ETI automobiles de l'Île Napoléon, aux ingénieries industrielles de Bourtzwiller et aux acteurs chimie et matériaux du Haut-Rhin.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise mulhousienne et chiffre le retour sur investissement à 12-24 mois. L'audit est chiffré par devis, des TPE du centre-ville aux PME automobiles, mécaniques et chimiques du Haut-Rhin, associations et collectivités comprises.",
         whyHere: [
           "Mulhouse concentre un tissu industriel dense et diversifié — automobile (Stellantis, Pôle Véhicule du Futur), ingénierie électrique et industrielle (Clemessy), chimie et matériaux (ENSCMu, IS2M), numérique (KMØ) — qui génère une forte demande d'audits IA opérationnels ciblés.",
           "Position trinationale maîtrisée : nos audits intègrent les contraintes RGPD transfrontalières France-Suisse-Allemagne, la sélection de modèles IA compatibles souveraineté et la gestion des flux de données vers Bâle ou Fribourg.",
@@ -153,13 +153,13 @@ export const MULHOUSE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et cabinets mulhousiens jusqu'à une dizaine de collaborateurs — centre-ville, Quartier DMC, Bourtzwiller.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME numériques KMØ, sous-traitants automobile, bureaux d'études, agences et éditeurs logiciels de quelques dizaines à 250 collaborateurs.",
           },
@@ -179,11 +179,11 @@ export const MULHOUSE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Mulhouse ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Chaque audit a son propre calendrier. Pour un équipementier de l'Île Napoléon comme pour une entreprise de la chimie, il dépend de l'activité et du nombre de processus à étudier. Nous calons cette durée avec vous dès le brief de cadrage initial, avant de commencer, en fonction de vos équipes et de votre production.",
           },
           {
             q: "Quel ROI puis-je attendre d'un audit pour une ETI industrielle mulhousienne ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables (rapports qualité automobile, suivi de production, qualification appels d'offres, lecture plans et normes techniques). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Rapports qualité automobile, suivi de production, appels d'offres, lecture de plans et de normes techniques : ces tâches pèsent différemment dans chaque usine. Le livrable identifie celles à automatiser chez vous, estime le gain de chacune et les range par priorité. Vous obtenez une réponse fondée sur vos ateliers.",
           },
           {
             q: "Mes données industrielles ou transfrontalières restent-elles confidentielles ?",
@@ -206,7 +206,7 @@ export const MULHOUSE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Gestion spécifique des flux transfrontaliers France-Suisse-Allemagne selon votre contexte. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Mulhouse business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Mulhouse micro-businesses to large industrial mid-caps at Île Napoléon, Bourtzwiller engineering firms and Haut-Rhin chemicals and materials players.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Mulhouse business and quantifies the 12-24 month return on investment. The audit is priced by quote, from Mulhouse micro-businesses to automotive, engineering and chemicals SMEs in the Haut-Rhin, associations and local authorities included.",
         whyHere: [
           "Mulhouse concentrates a dense, diversified industrial fabric — automotive (Stellantis, Pôle Véhicule du Futur), electrical and industrial engineering (Clemessy), chemicals and materials (ENSCMu, IS2M), digital (KMØ) — driving strong demand for targeted operational AI audits.",
           "Tri-national position mastered: our audits integrate France-Switzerland-Germany cross-border GDPR constraints, AI model sovereignty selection and data flow management towards Basel or Freiburg.",
@@ -245,13 +245,13 @@ export const MULHOUSE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Mulhouse freelancers, micro-firms and practices up to about ten staff — city centre, Quartier DMC, Bourtzwiller.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for digital SMEs at KMØ, automotive sub-contractors, engineering firms, agencies and software publishers from a few dozen to 250 staff.",
           },
@@ -271,11 +271,11 @@ export const MULHOUSE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Mulhouse?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "Each audit has its own schedule. For an equipment maker at Île Napoléon as for a chemicals company, it depends on the activity and the number of processes to study. We agree on this duration with you at the framing brief, before starting, around your teams and your production.",
           },
           {
             q: "What ROI can I expect for an industrial mid-cap in Mulhouse?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows (automotive quality reports, production tracking, tender qualification, technical plan and norm reading). The deliverable details exact figures for your case.",
+            a: "Automotive quality reports, production tracking, tenders, technical plan and norm reading: these tasks weigh differently in every plant. The deliverable identifies the ones to automate at your site, estimates the gain for each and ranks them by priority. You get an answer grounded in your own workshops.",
           },
           {
             q: "Does my industrial or cross-border data stay confidential?",
