@@ -80,6 +80,7 @@ export type CodeBarriere =
   | "equipe-editoriale"
   | "lisibilite-v2"
   | "image-hero"
+  | "part-recopiee"
   | "porte-qualite";
 
 export interface BarriereRelecture {
