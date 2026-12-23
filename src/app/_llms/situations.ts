@@ -17,11 +17,16 @@ export interface SituationLlms {
 export async function situationsPourLlms(): Promise<SituationLlms[]> {
   if (!casConcretsAllumes()) return [];
   try {
-    const [{ situationsOuvertes }, { cheminSituation }] = await Promise.all([
+    const [
+      { situationsOuvertes, etatSituations },
+      { cheminSituation },
+      { etatEffectifOuPlancher },
+    ] = await Promise.all([
       import("@/lib/cas-concrets/situations-publication"),
       import("@/lib/cas-concrets/situations-seo"),
+      import("@/lib/cas-concrets/etat-effectif"),
     ]);
-    return situationsOuvertes().map((s) => ({
+    return situationsOuvertes(etatSituations(await etatEffectifOuPlancher())).map((s) => ({
       titre: s.titre_question,
       chemin: `/fr${cheminSituation(s.slug)}`,
     }));

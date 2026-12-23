@@ -137,6 +137,8 @@ export type WorkerName =
   | "visio-balayage"
   // Chantier « Avis » (L8, 2026-12-05) — balayage quotidien des invitations d'avis (file `avis`)
   | "avis"
+  // Cas concrets — horloge de l'ouverture automatique des vagues
+  | "cas-concrets-vagues"
   // Chantier visio (PR 6, 2026-09-29) — transcription et compte rendu (file `visio`)
   | "visio"
   // Porte qualité — cohortes (Q12, 2026-11-28) — instantané hebdomadaire (file `content-cohortes`)

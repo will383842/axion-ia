@@ -385,14 +385,23 @@ export async function GET(req?: Request): Promise<Response> {
   let lastmodCasConcrets: string | null = null;
   if (casConcretsAllumes()) {
     try {
-      const [{ planCasConcrets }, { dateDernierePublication }, { planSituations }] =
-        await Promise.all([
-          import("@/lib/cas-concrets/plan"),
-          import("@/lib/cas-concrets/publication"),
-          import("@/lib/cas-concrets/situations-publication"),
-        ]);
-      if (planCasConcrets().length > 0) {
-        const dates = [dateDernierePublication(), ...planSituations().map((e) => e.lastmod)];
+      const [
+        { planCasConcrets },
+        { dateDernierePublication },
+        { planSituations, etatSituations },
+        { etatEffectifOuPlancher },
+      ] = await Promise.all([
+        import("@/lib/cas-concrets/plan"),
+        import("@/lib/cas-concrets/publication"),
+        import("@/lib/cas-concrets/situations-publication"),
+        import("@/lib/cas-concrets/etat-effectif"),
+      ]);
+      const etat = await etatEffectifOuPlancher();
+      if (planCasConcrets(etat).length > 0) {
+        const dates = [
+          dateDernierePublication(etat),
+          ...planSituations(etatSituations(etat)).map((e) => e.lastmod),
+        ];
         lastmodCasConcrets = new Date(dates.sort().at(-1)!).toISOString();
       }
     } catch (err) {
