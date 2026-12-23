@@ -19,4 +19,9 @@ describe("textes des villes", () => {
     expect(tous.length).toBeGreaterThan(50);
     expect(tous.filter((f) => FORMULE.test(readFileSync(f, "utf8")))).toEqual([]);
   });
+
+  it("« chaque participant » repart avec ses dossiers : « leurs » désignerait les outils", () => {
+    const texte = readFileSync(join(process.cwd(), "src/content/villes/copy/dunkerque.ts"), "utf8");
+    expect(texte).not.toContain("sur leurs propres dossiers, sans aide");
+  });
 });

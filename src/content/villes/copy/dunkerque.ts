@@ -85,7 +85,7 @@ export const DUNKERQUE_COPY: VilleCopy = {
           {
             step: "Outils installés et debrief",
             detail:
-              "Chaque participant repart avec ses outils IA installés et configurés pour son cas d'usage. L'objectif : qu'ils soient utilisables dès le lendemain matin sur leurs propres dossiers, sans aide extérieure.",
+              "Chaque participant repart avec ses outils IA installés et configurés pour son cas d'usage. L'objectif : qu'ils soient utilisables dès le lendemain matin sur ses propres dossiers, sans aide extérieure.",
           },
         ],
         pricing: [
@@ -173,7 +173,7 @@ export const DUNKERQUE_COPY: VilleCopy = {
           {
             step: "Outils installés et debrief",
             detail:
-              "Chaque participant repart avec ses outils IA installés et configurés pour son cas d'usage. L'objectif : qu'ils soient utilisables dès le lendemain matin sur leurs propres dossiers, sans aide extérieure.",
+              "Chaque participant repart avec ses outils IA installés et configurés pour son cas d'usage. L'objectif : qu'ils soient utilisables dès le lendemain matin sur ses propres dossiers, sans aide extérieure.",
           },
         ],
         pricing: [
