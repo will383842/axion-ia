@@ -297,11 +297,10 @@ async function collecterEnAttente(maintenant: Date): Promise<EnAttente> {
       candidats.push({ s, category, details, ouvres });
     }
     // Place attribuée APRÈS le contrôle d'opposition et de lisibilité (sur toute la page).
-    const retenus = candidats;
     // 2e passe : empreintes (stockée, sinon calculée), puis UNE lecture groupée des oppositions.
     const empreintes = new Map<string, string>();
     const illisible = new Set<string>();
-    for (const { s } of retenus) {
+    for (const { s } of candidats) {
       if (s.contactEmailHash) {
         empreintes.set(s.id, s.contactEmailHash);
         continue;
@@ -328,7 +327,7 @@ async function collecterEnAttente(maintenant: Date): Promise<EnAttente> {
       });
       for (const o of oppositions) aEcarter.add(o.emailHash);
     }
-    for (const { s, category, details, ouvres } of retenus) {
+    for (const { s, category, details, ouvres } of candidats) {
       if (illisible.has(s.id)) {
         illisibles += 1;
         continue;

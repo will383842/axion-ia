@@ -11,7 +11,7 @@
  * frontière est tenue par un test (`le-formulaire-nimporte-pas-lanalyse`).
  */
 
-import { inflateRawSync } from "node:zlib";
+import { constants, inflateRawSync } from "node:zlib";
 
 import {
   EXTENSIONS_MACROS,
@@ -235,27 +235,108 @@ export function nomsRepertoireZip(repertoire: Uint8Array): string[] | null {
 /** Un segment entier `basic` ou `scripts`, à la racine ou dans un sous-document. */
 const MACRO_ODF = /(^|\/)(basic|scripts)\//;
 /** Module ou bibliothèque Basic, quel que soit son dossier. */
-const MODULE_BASIC = /\.(xba|xlb|bas)[ .]*$/;
+const MODULE_BASIC = /\.(xba|xlb|bas)$/;
 /**
  * Archive dans l'archive, document à macros ou programme embarqué : leur contenu
  * ne se lit pas dans le répertoire. En doute, refusé.
  */
 const EMBARQUE_OPAQUE =
-  /\.(zip|jar|class|7z|rar|gz|tar|odt|ott|ods|ots|odp|otp|odg|odm|odb|doc|dot|docm|dotm|xls|xlsm|xltm|xlsb|ppt|pptm|potm|ppsm|exe|dll|vbs|js|jse|py|bsh|sh|bat|cmd|ps1|lnk|hta)[ .]*$/;
+  /\.(zip|jar|class|7z|rar|gz|tar|odt|ott|ods|ots|odp|otp|odg|odm|odb|doc|dot|docm|dotm|xls|xlsm|xltm|xlsb|ppt|pptm|potm|ppsm|xlam|ppam|oxt|sxw|exe|dll|msi|scr|com|wsf|vbs|vbe|js|jse|py|bsh|sh|bat|cmd|ps1|lnk|hta)$/;
 /** Taille décompressée ANNONCÉE au plus (le fichier lui-même pèse 25 Mo au plus). */
 export const TAILLE_MAX_DECOMPRESSEE_ODT = 300 * 1024 * 1024;
 /** Manifeste lu au plus, une fois décompressé. */
 const TAILLE_MAX_MANIFESTE = 1024 * 1024;
-/** Fin du fichier gardée pour relire répertoire central et manifeste. */
+/** Nom d'un en-tête local au plus : au-delà, refusé SANS être décodé. */
+const TAILLE_MAX_NOM_LOCAL = 1024;
+/** En-têtes locaux examinés au plus : borne le coût de faux en-têtes chevauchants. */
+const MAX_ENTETES_LOCAUX = 20_000;
+/** Octets gardés d'une entrée sans extension pour en lire la signature. */
+const TAILLE_DEBUT_OBJET = 512;
+/** Fin du fichier gardée pour relire le répertoire central. */
 const TAILLE_QUEUE_ODT = TAILLE_MAX_REPERTOIRE_ZIP + 1024 * 1024;
+
+/** Espaces et points de fin retirés (certains systèmes les ignorent), en temps linéaire. */
+function sansFinNeutre(n: string): string {
+  let fin = n.length;
+  while (fin > 0 && (n[fin - 1] === " " || n[fin - 1] === ".")) fin--;
+  return n.slice(0, fin);
+}
+
+/** Un FICHIER sans extension (`Object 1`) : son contenu seul dit ce qu'il est. */
+function sansExtension(nomEntree: string): boolean {
+  if (nomEntree.endsWith("/")) return false;
+  const n = sansFinNeutre(nomEntree);
+  return !n.slice(n.lastIndexOf("/") + 1).includes(".");
+}
+
+/**
+ * Les premiers octets d'une entrée sont-ils ceux d'un ancien fichier Office
+ * (objet OLE) ? Illisible ou indécidable : refusé. `debut` = les premiers octets
+ * de ses données, `methode` = celle de l'en-tête local.
+ */
+function debutRefuse(debut: Uint8Array, methode: number): boolean {
+  if (commencePar(debut, OLE)) return true;
+  if (methode === 0) return false;
+  if (methode !== 8) return true;
+  // Par tranches croissantes : on ne décompresse que de quoi lire la signature.
+  for (let n = 64; ; n *= 2) {
+    const tranche = debut.subarray(0, n);
+    let lu: { buffer: Buffer; engine: { bytesWritten: number } };
+    try {
+      lu = inflateRawSync(tranche, {
+        finishFlush: constants.Z_SYNC_FLUSH,
+        info: true,
+      }) as unknown as typeof lu;
+    } catch {
+      return true;
+    }
+    if (lu.buffer.length >= OLE.length) return commencePar(lu.buffer, OLE);
+    // Flux terminé avant 8 octets : ce n'est pas un fichier Office.
+    if (lu.engine.bytesWritten < tranche.length) return false;
+    // Tout est consommé sans 8 octets : indécidable si la capture est pleine.
+    if (n >= debut.length) return debut.length >= TAILLE_DEBUT_OBJET;
+  }
+}
+
+/** Les premiers octets des données d'une entrée, captés au fil du flux. */
+class Capture {
+  private readonly tampon: Uint8Array;
+  private lus = 0;
+
+  constructor(
+    /** Position ABSOLUE de l'en-tête local, et de ses données. */
+    readonly position: number,
+    private readonly debut: number,
+    readonly methode: number,
+    max: number,
+  ) {
+    this.tampon = new Uint8Array(max);
+  }
+
+  /** `octets` commencent à la position absolue `depart`. Rend `true` une fois pleine. */
+  alimenter(octets: Uint8Array, depart: number): boolean {
+    const de = this.debut + this.lus - depart;
+    if (de >= 0 && de < octets.length) {
+      const part = octets.subarray(de, de + this.tampon.length - this.lus);
+      this.tampon.set(part, this.lus);
+      this.lus += part.length;
+    }
+    return this.lus === this.tampon.length;
+  }
+
+  get octets(): Uint8Array {
+    return this.tampon.subarray(0, this.lus);
+  }
+}
 
 /** Ce que le NOM d'une entrée d'un ODT suffit à refuser. */
 function motifNomOdt(nomEntree: string): MotifRefus | null {
   const n = nomEntree.toLowerCase();
   // `\` ou caractère de contrôle : chaque lecteur découpe le chemin à sa façon.
   if (n.includes("\\") || /[\u0000-\u001f]/.test(n)) return "contenu";
-  if (MACRO_ODF.test(n) || MODULE_BASIC.test(n)) return "macros";
-  if (n === "encrypted-package" || EMBARQUE_OPAQUE.test(n)) return "contenu";
+  const court = sansFinNeutre(n);
+  if (MACRO_ODF.test(n) || MODULE_BASIC.test(court)) return "macros";
+  if (n === "encrypted-package" || EMBARQUE_OPAQUE.test(court)) return "contenu";
   return null;
 }
 
@@ -264,7 +345,11 @@ function motifNomOdt(nomEntree: string): MotifRefus | null {
  * données cachées avant ou après, manifeste qui annonce un chiffrement ou des
  * macros. `queue` = les derniers octets du fichier, `taille` = sa taille réelle.
  */
-function motifStructureOdt(queue: Uint8Array, taille: number): MotifRefus | null {
+function motifStructureOdt(
+  queue: Uint8Array,
+  taille: number,
+  capte: Capture | null,
+): MotifRefus | null {
   const decalage = taille - queue.length;
   let eocd = queue.length - 22;
   while (eocd >= 0 && u32(queue, eocd) !== 0x06054b50) eocd--;
@@ -293,6 +378,12 @@ function motifStructureOdt(queue: Uint8Array, taille: number): MotifRefus | null
     for (let j = i + 46 + lNom; j + 4 <= i + 46 + lNom + lExtra; j += 4 + u16(queue, j + 2)) {
       if (u16(queue, j) === 0x7075) return "contenu";
     }
+    // Une méthode annoncée différemment d'un côté et de l'autre : deux lectures.
+    if (sansExtension(nom)) {
+      const local = u32(queue, i + 42) - decalage;
+      if (local >= 0 && local + 10 <= queue.length && u16(queue, local + 8) !== u16(queue, i + 10))
+        return "contenu";
+    }
     if (nom.toLowerCase() === "meta-inf/manifest.xml") {
       if (manifeste) return "contenu";
       manifeste = {
@@ -306,23 +397,23 @@ function motifStructureOdt(queue: Uint8Array, taille: number): MotifRefus | null
   }
   if (i !== eocd || lues !== nombre) return "contenu";
   if (decompresse > TAILLE_MAX_DECOMPRESSEE_ODT) return "contenu";
-  return manifeste ? motifManifeste(queue, manifeste, decalage) : null;
+  return manifeste ? motifManifeste(manifeste, capte) : null;
 }
 
-/** Un mot de passe ODF ne pose pas le drapeau ZIP : seul le manifeste le dit. */
+/**
+ * Un mot de passe ODF ne pose pas le drapeau ZIP : seul le manifeste le dit.
+ * `capte` = ses données, lues pendant le flux ; il doit être celui que désigne
+ * le répertoire central.
+ */
 function motifManifeste(
-  queue: Uint8Array,
   m: { methode: number; comprime: number; local: number },
-  decalage: number,
+  capte: Capture | null,
 ): MotifRefus | null {
-  const local = m.local - decalage;
-  if (local < 0 || local + 30 > queue.length || u32(queue, local) !== 0x04034b50) return "contenu";
-  const debut = local + 30 + u16(queue, local + 26) + u16(queue, local + 28);
-  if (debut + m.comprime > queue.length) return "contenu";
-  const brut = queue.subarray(debut, debut + m.comprime);
+  if (!capte || capte.position !== m.local || m.comprime > capte.octets.length) return "contenu";
+  const brut = capte.octets.subarray(0, m.comprime);
   let texte: string;
   try {
-    if (m.methode === 0 && brut.length <= TAILLE_MAX_MANIFESTE) {
+    if (m.methode === 0) {
       texte = new TextDecoder("utf-8").decode(brut);
     } else if (m.methode === 8) {
       texte = inflateRawSync(brut, { maxOutputLength: TAILLE_MAX_MANIFESTE }).toString("utf8");
@@ -375,8 +466,9 @@ export function analyserRepertoirePieceJointe(
  * Ce qui ne se voit qu'en lisant TOUT le fichier, morceau par morceau : les
  * macros d'un Office ancien (flux `_VBA_PROJECT`, n'importe où), un caractère de
  * contrôle au milieu d'un texte, les entrées cachées d'un ODT. Le recouvrement
- * entre deux morceaux garde un motif coupé en deux. Seule la FIN d'un ODT est
- * gardée en mémoire (répertoire central et manifeste, 5 Mo au plus).
+ * entre deux morceaux garde un motif coupé en deux. D'un ODT ne sont gardés que
+ * la FIN (répertoire central, 5 Mo au plus), le manifeste (1 Mo au plus) et le
+ * début des entrées sans extension.
  */
 export class ScruteurPieceJointe {
   private queue = new Uint8Array(0);
@@ -384,6 +476,14 @@ export class ScruteurPieceJointe {
   private derniers: Uint8Array[] = [];
   private octetsGardes = 0;
   private total = 0;
+  private manifeste: Capture | null = null;
+  private objets: Capture[] = [];
+  private entetes = 0;
+  private readonly decodeur = new TextDecoder("utf-8");
+  /** En-têtes déjà examinés que le recouvrement fera relire. */
+  private readonly dejaVus = new Set<number>();
+  /** Un en-tête annonce plus d'octets qu'il n'en est arrivé. */
+  private enAttente = false;
 
   constructor(private readonly format: FormatPieceJointe) {}
 
@@ -417,32 +517,87 @@ export class ScruteurPieceJointe {
 
   /**
    * Les en-têtes LOCAUX : une entrée absente du répertoire central (ou nommée
-   * autrement) réapparaît quand un logiciel « répare » l'archive.
+   * autrement) réapparaît quand un logiciel « répare » l'archive. Coût linéaire :
+   * nom et nombre d'en-têtes sont plafonnés, et on sort au premier refus.
    */
   private chercherEntreesLocales(morceau: Uint8Array): void {
     const vue = new Uint8Array(this.queue.length + morceau.length);
     vue.set(this.queue, 0);
     vue.set(morceau, this.queue.length);
-    let i = vue.indexOf(0x50);
+    const base = this.total - vue.length; // position absolue de `vue[0]`
+    this.alimenter(morceau, this.total - morceau.length);
     let reste = Math.max(0, vue.length - 3);
-    for (; i >= 0; i = vue.indexOf(0x50, i + 1)) {
+    this.enAttente = false;
+    for (let i = vue.indexOf(0x50); i >= 0 && !this.motif; i = vue.indexOf(0x50, i + 1)) {
       if (i + 4 > vue.length) break;
-      if (u32(vue, i) !== 0x04034b50) continue;
-      const fin = i + 30 > vue.length ? Infinity : i + 30 + u16(vue, i + 26);
-      if (fin > vue.length) {
-        reste = i; // en-tête à cheval sur deux morceaux : repris au suivant
-        break;
+      if (u32(vue, i) !== 0x04034b50 || this.dejaVus.has(base + i)) continue;
+      let fin = Infinity;
+      if (i + 30 <= vue.length) {
+        const lNom = u16(vue, i + 26);
+        if (lNom > TAILLE_MAX_NOM_LOCAL) {
+          this.motif = "contenu";
+          break;
+        }
+        fin = i + 30 + lNom;
       }
-      const nom = new TextDecoder("utf-8").decode(vue.subarray(i + 30, fin));
-      this.motif ??= motifNomOdt(nom);
+      if (fin > vue.length) {
+        // En-tête incomplet : repris au morceau suivant, SANS arrêter l'examen de la suite.
+        if (!this.enAttente) reste = i;
+        this.enAttente = true;
+        continue;
+      }
+      if (this.enAttente) this.dejaVus.add(base + i);
+      this.examinerEntete(vue, i, fin, base);
     }
     this.queue = vue.slice(Math.min(reste, vue.length));
+    for (const p of this.dejaVus) if (p < base + reste) this.dejaVus.delete(p);
+  }
+
+  private examinerEntete(vue: Uint8Array, i: number, fin: number, base: number): void {
+    if (++this.entetes > MAX_ENTETES_LOCAUX) {
+      this.motif = "contenu";
+      return;
+    }
+    const nom = this.decodeur.decode(vue.subarray(i + 30, fin));
+    this.motif = motifNomOdt(nom);
+    if (this.motif) return;
+    const debut = base + fin + u16(vue, i + 28);
+    const methode = u16(vue, i + 8);
+    if (nom.toLowerCase() === "meta-inf/manifest.xml") {
+      // Un seul : un second en-tête à ce nom cacherait lequel sera lu.
+      if (this.manifeste) {
+        this.motif = "contenu";
+        return;
+      }
+      this.manifeste = new Capture(base + i, debut, methode, TAILLE_MAX_MANIFESTE);
+      this.manifeste.alimenter(vue, base);
+    } else if (sansExtension(nom)) {
+      const objet = new Capture(base + i, debut, methode, TAILLE_DEBUT_OBJET);
+      if (objet.alimenter(vue, base)) this.juger(objet);
+      else this.objets.push(objet);
+    }
+  }
+
+  private alimenter(morceau: Uint8Array, depart: number): void {
+    this.manifeste?.alimenter(morceau, depart);
+    this.objets = this.objets.filter((o) => {
+      if (!o.alimenter(morceau, depart)) return true;
+      this.juger(o);
+      return false;
+    });
+  }
+
+  private juger(objet: Capture): void {
+    if (!this.motif && debutRefuse(objet.octets, objet.methode)) this.motif = "contenu";
   }
 
   verdict(nom: string): ResultatAnalyse {
+    // Fichier fini : les débuts d'objets restés incomplets se jugent tels quels.
+    for (const o of this.objets) this.juger(o);
     if (this.motif) return refus(this.motif, nom);
+    if (this.enAttente) return refus("contenu", nom);
     if (this.format === "odt") {
-      const motif = motifStructureOdt(Buffer.concat(this.derniers), this.total);
+      const motif = motifStructureOdt(Buffer.concat(this.derniers), this.total, this.manifeste);
       if (motif) return refus(motif, nom);
     }
     return { ok: true, format: this.format, mime: FORMATS_PIECE_JOINTE[this.format].mime };
