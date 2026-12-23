@@ -51,7 +51,7 @@ vi.mock("@/lib/prisma", () => ({
       }),
     emailLog: {
       findUnique: vi.fn(),
-      update: (...a: unknown[]) => d.update(...a),
+      updateMany: (...a: unknown[]) => d.update(...a),
     },
   },
 }));
@@ -252,7 +252,7 @@ describe("🔴 anti-doublon — un message déjà repris ne repart pas deux fois
     expect(r).toEqual({ ok: true, renvoyes: 0, destinataires: 1, irrecuperables: 1, retenus: 0 });
     expect(d.update).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: "id-1" },
+        where: { id: "id-1", status: "pending" },
         data: expect.objectContaining({ status: "failed" }),
       }),
     );
@@ -409,6 +409,21 @@ describe("🔴 la réparation ne détruit pas le diagnostic", () => {
       Object.keys(maj.data),
       "effacer failedAt ferait perdre la trace de l'échec sur une ligne en attente",
     ).not.toContain("failedAt");
+  });
+});
+
+describe("la remise en échec du lot ne réécrit jamais un envoi déjà parti", () => {
+  it("n'écrit que sur une ligne encore « en attente »", async () => {
+    d.findMany.mockResolvedValue([ligne(1)]);
+    d.getJob.mockResolvedValue(null);
+
+    await renvoyerEchecsEnLotAction({ confirmation: "oui", jusquA: AFFICHAGE, attendus: 1 });
+
+    expect(d.update).toHaveBeenCalledTimes(1);
+    expect((d.update.mock.calls[0]![0] as { where: unknown }).where).toEqual({
+      id: "id-1",
+      status: "pending",
+    });
   });
 });
 

@@ -126,4 +126,10 @@ describe("ligne restée « en attente »", () => {
     vue([ligne({ status: "pending", jobId: "j1", reprenable: true })]);
     expect(screen.getByRole("button", { name: "Reprendre l'envoi" })).toBeTruthy();
   });
+
+  it("aucun bouton sur une ligne en attente qui n'est pas reprenable", () => {
+    vue([ligne({ status: "pending", jobId: "j1", reprenable: false })]);
+    expect(screen.queryByRole("button", { name: "Reprendre l'envoi" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Renvoyer" })).toBeNull();
+  });
 });

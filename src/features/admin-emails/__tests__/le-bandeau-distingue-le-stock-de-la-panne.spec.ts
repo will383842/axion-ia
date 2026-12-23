@@ -40,6 +40,7 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+import { PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 import { peutEtreReprise, resumerEchecsRenvoyables } from "../query";
 
 const T = new Date("2026-09-17T08:40:00.000Z");
@@ -154,6 +155,7 @@ describe("peutEtreReprise — le bouton « Reprendre l'envoi »", () => {
     status: "pending",
     jobId: "j",
     error: "535",
+    attempts: 1,
     dueAt: new Date(T.getTime() - 16 * 60_000),
   };
 
@@ -162,11 +164,20 @@ describe("peutEtreReprise — le bouton « Reprendre l'envoi »", () => {
     for (const autre of [
       { status: "failed" },
       { jobId: null },
-      { error: null },
+      { attempts: 0 },
       { dueAt: null },
       { dueAt: new Date(T.getTime() - 60_000) },
     ]) {
       expect(peutEtreReprise({ ...ligne, ...autre }, T.getTime())).toBe(false);
     }
+  });
+
+  it("ligne réservée puis coupée, motif vide : le bouton reste", () => {
+    expect(peutEtreReprise({ ...ligne, error: null }, T.getTime())).toBe(true);
+  });
+
+  it("issue inconnue : pas de bouton", () => {
+    const error = `${PREFIXE_ISSUE_INCONNUE}Envoi interrompu`;
+    expect(peutEtreReprise({ ...ligne, error }, T.getTime())).toBe(false);
   });
 });

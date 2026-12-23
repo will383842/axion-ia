@@ -387,9 +387,11 @@ export async function renvoyerEchecsEnLotAction(input: {
     const motifCumule = origine?.error
       ? `${origine.error} | renvoi : ${ko.motif}`
       : `renvoi : ${ko.motif}`;
+    // Seulement si la ligne est toujours « en attente » : une ligne passée entre-temps en
+    // « envoyé » ne redevient jamais un échec (elle serait renvoyée une seconde fois).
     await prisma.emailLog
-      .update({
-        where: { id: ko.id },
+      .updateMany({
+        where: { id: ko.id, status: "pending" },
         data: {
           status: "failed",
           failedAt: origine?.failedAt ?? new Date(),

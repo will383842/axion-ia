@@ -38,6 +38,7 @@ import {
   whereEchecsDeLaSerie,
   type LigneEchec,
 } from "@/server/email/serie-echecs";
+import { PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 import type { EmailLogStatus } from "../../../prisma/generated/client";
 // ⚠️ Import de VALEUR, pas de type : `STATUTS` est dérivé de l'énum à
 // l'exécution. Un `import type` seul ne donnerait rien à énumérer.
@@ -387,10 +388,20 @@ export const DELAI_REPRISE_MS = 15 * 60_000;
  * qui décide, d'après l'état réel du job dans la file.
  */
 export function peutEtreReprise(
-  l: { status: string; jobId: string | null; error: string | null; dueAt?: Date | null },
+  l: {
+    status: string;
+    jobId: string | null;
+    error: string | null;
+    attempts: number;
+    dueAt?: Date | null;
+  },
   maintenant: number = Date.now(),
 ): boolean {
-  if (l.status !== "pending" || !l.jobId || !l.error || !l.dueAt) return false;
+  if (l.status !== "pending" || !l.jobId || !l.dueAt) return false;
+  // Au moins un essai noté : une ligne réservée puis coupée peut n'avoir aucun motif.
+  if (!(l.attempts > 0)) return false;
+  // Issue inconnue : l'e-mail a pu partir, aucune reprise n'est proposée.
+  if (l.error?.startsWith(PREFIXE_ISSUE_INCONNUE)) return false;
   return maintenant - l.dueAt.getTime() > DELAI_REPRISE_MS;
 }
 

@@ -164,6 +164,9 @@ describe("reprise d'une ligne restée « en attente »", () => {
       where: { id: ID, status: "pending", dueAt: vieille },
       data: { status: "pending", failedAt: null, dueAt: expect.any(Date) },
     });
+    // L'échéance est remise à maintenant, pas reprise de l'ancienne.
+    const { data } = d.updateMany.mock.calls[0]![0] as { data: { dueAt: Date } };
+    expect(Date.now() - data.dueAt.getTime()).toBeLessThan(60_000);
   });
 
   it.each(["active", "waiting", "delayed", "completed", "unknown"])(
