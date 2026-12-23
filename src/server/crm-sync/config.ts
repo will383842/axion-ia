@@ -66,6 +66,48 @@ export function isCrmInboundDossierEnabled(): boolean {
   return process.env.CRM_INBOUND_DOSSIER_ENABLED === "true";
 }
 
+/**
+ * Sixième verrou (lot V2-24) : la photo des apporteurs contresignés (`reseau-apporteur.ts`).
+ * FERMÉ par défaut. Soumis au drapeau MAÎTRE.
+ */
+export function isCrmSyncReseauEnabled(): boolean {
+  return isCrmSyncEnabled() && process.env.CRM_SYNC_RESEAU_ENABLED === "true";
+}
+
+/**
+ * Le seul chemin accepté pour `CRM_RESEAU_URL`. Recopié de `reseau-signature.ts` (chemin signé) :
+ * ce module n'importe pas la signature ; un test vérifie l'égalité.
+ */
+export const CHEMIN_URL_RESEAU = "/api/internal/partners/v1/reseau-apporteur-synchro";
+
+export interface ConfigReseau {
+  url: string;
+  kid: string;
+  secret: string;
+}
+
+/** La configuration du canal réseau, ou `null` si une seule valeur manque ou n'est pas sûre. */
+export function configReseau(): ConfigReseau | null {
+  const url = process.env.CRM_RESEAU_URL?.trim();
+  const kid = process.env.CRM_RESEAU_KID?.trim();
+  const secret = process.env.CRM_RESEAU_SECRET?.trim();
+  if (!url || !kid || !secret) return null;
+  if (!/^[a-z0-9-]{1,32}$/.test(kid)) return null;
+  if (Buffer.byteLength(secret, "utf8") < 32) return null;
+  // `?` et `#` même vides : `URL` les efface de `search` et `hash`.
+  if (url.includes("?") || url.includes("#")) return null;
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== "https:" || u.username || u.password) return null;
+  // Chemin BRUT : `URL` normalise « /a/.. » ou « \ », qui passeraient sur `pathname`.
+  if (url.replace(/^https:\/\/[^/\\]+/i, "") !== CHEMIN_URL_RESEAU) return null;
+  return { url: u.href, kid, secret };
+}
+
 /** URL de l'endpoint d'ingestion du CRM (`…/api/internal/site-sync`). */
 export function crmSyncUrl(): string | null {
   const url = process.env.CRM_SYNC_URL?.trim();

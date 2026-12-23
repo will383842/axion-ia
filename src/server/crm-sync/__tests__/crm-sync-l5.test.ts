@@ -297,6 +297,18 @@ describe("anti-bruit des alertes de synchro", () => {
     expect(c).toBe("crm-sync-alert-backlog-2026081410");
   });
 
+  it("réseau apporteurs : la clé est PAR JOUR, les autres restent à l'heure", () => {
+    for (const kind of ["reseau_canal", "reseau_refus"] as const) {
+      const a = crmSyncAlertDedupKey(kind, new Date("2026-12-23T00:00:00.000Z"));
+      expect(a).toBe(`crm-sync-alert-${kind}-20261223`);
+      expect(crmSyncAlertDedupKey(kind, new Date("2026-12-23T23:59:59.000Z"))).toBe(a);
+      expect(crmSyncAlertDedupKey(kind, new Date("2026-12-24T00:00:00.000Z"))).not.toBe(a);
+    }
+    expect(crmSyncAlertDedupKey("gave_up", new Date("2026-12-23T09:00:00.000Z"))).toBe(
+      "crm-sync-alert-gave_up-2026122309",
+    );
+  });
+
   it("deux types différents dans la même heure ne se dédupliquent PAS l'un l'autre", () => {
     const now = new Date("2026-08-14T09:30:00.000Z");
     expect(crmSyncAlertDedupKey("backlog", now)).not.toBe(crmSyncAlertDedupKey("gave_up", now));
