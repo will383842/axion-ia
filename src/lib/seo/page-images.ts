@@ -27,6 +27,7 @@
 // (aucune régression a11y/SEO). En cas de doute, la page est la référence.
 
 import { CLIENT_SECTORS } from "@/content/sectors";
+import { estImageUnsplash } from "@/lib/images/photos-unsplash-locales";
 import { altSecteur } from "@/content/secteurs/alt-secteurs";
 import {
   altIllustrationSecteur,
@@ -76,7 +77,7 @@ export interface PageImage {
    * `unsplash` : photo tierce curée puis servie depuis notre domaine. Le
    * FICHIER est chez nous, le DROIT reste au photographe (CGU Unsplash §9,
    * attribution rendue sur la page). On ne peut donc PAS la licencier CC BY :
-   * les consommateurs omettent `<image:license>` pour ces images.
+   * les consommateurs déclarent la licence Unsplash et le crédit du photographe.
    *
    * ⚠️ Déclarer une licence qu'on n'a pas le droit d'accorder est un défaut
    * juridique autant qu'un défaut SEO — Google Images affiche le badge
@@ -279,7 +280,7 @@ const AUDIT_2026_12_PAGES: readonly PageImagesManifest[] = [
   },
 ];
 
-export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
+const PAGES_DECLAREES: readonly PageImagesManifest[] = [
   ...AUDIT_2026_12_PAGES,
   // ===== Cas concrets (index / listing) =====
   // Aucune image déclarée : la page servie (refonte 2027, `_v2027/Hub.tsx`) n'affiche que des
@@ -1473,6 +1474,17 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     ],
   },
 ];
+
+/**
+ * IMAGES-125 — toute photo Unsplash est marquée ici d'après les fichiers de crédit : une entrée
+ * qui oublie `origin` ne peut plus sortir sous la licence d'Axion-IA.com.
+ */
+export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = PAGES_DECLAREES.map((page) => ({
+  path: page.path,
+  images: page.images.map((img) =>
+    estImageUnsplash(img.src) ? { ...img, origin: "unsplash" as const } : img,
+  ),
+}));
 
 // ---------------------------------------------------------------------------
 // Helpers
