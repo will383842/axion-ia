@@ -40,10 +40,25 @@ const RATE_LIMIT_KEY_PREFIX = "image-bank:download:ip:";
 const ALLOWED_VARIANTS = ["sm", "md", "lg", "xl", "original"] as const;
 type VariantKey = (typeof ALLOWED_VARIANTS)[number];
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ locale: "fr" | "en"; slug: string }> },
-) {
+type Contexte = { params: Promise<{ locale: "fr" | "en"; slug: string }> };
+
+/** Code court d'une erreur Prisma. Jamais le message : il peut reprendre l'empreinte d'IP. */
+function codeErreur(err: unknown): string {
+  const e = err as { code?: string; errorCode?: string; meta?: { code?: string } } | null;
+  return e?.meta?.code ?? e?.code ?? e?.errorCode ?? "inconnu";
+}
+
+export async function GET(request: NextRequest, contexte: Contexte) {
+  return repondre(request, contexte, true);
+}
+
+/** Mêmes statut et en-têtes que GET, sans corps ; rien n'est téléchargé, donc rien n'est compté. */
+export async function HEAD(request: NextRequest, contexte: Contexte) {
+  const reponse = await repondre(request, contexte, false);
+  return new NextResponse(null, { status: reponse.status, headers: reponse.headers });
+}
+
+async function repondre(request: NextRequest, { params }: Contexte, compter: boolean) {
   const { locale, slug } = await params;
   const url = new URL(request.url);
   const variantParam = url.searchParams.get("variant") ?? "lg";
@@ -176,44 +191,7 @@ export async function GET(
     fileExtension = "jpg";
   }
 
-  // ── Tracking download (non-blocking) ─────────────────────────────────────────
-  void prisma.imageDownloadLog
-    .create({
-      data: {
-        imageId: image.id,
-        variant,
-        ipHash,
-        userAgent: reqHeaders.get("user-agent")?.slice(0, 255) ?? "",
-        downloadedAt: new Date(),
-      },
-    })
-    .catch((err) => console.error("[telecharger] track failed:", err));
-
-  // 🔴 GEO-036 (audit GEO/AEO 2026-08-14) — ÉCRITURE BRUTE, et ce n'est pas une
-  // coquetterie : `prisma.imageAsset.update()` déclenche le `@updatedAt` du
-  // modèle, et `sitemaps/images-fr.xml` lit précisément `updatedAt` pour son
-  // `<lastmod>`. Chaque téléchargement — donc chaque passage de robot sur les
-  // 576 URLs `/telecharger` exposées par les pages galerie — réécrivait la date
-  // de dernière modification de l'image. Résultat mesuré par l'audit : 7 lignes
-  // bumpées en 8 h 20 de nuit, sans publication, sans seed, sans activité
-  // humaine. Le signal de fraîcheur envoyé à Google devenait du bruit de crawl.
-  //
-  // Un `UPDATE` SQL direct ne touche QUE le compteur : `@updatedAt` est appliqué
-  // par le client Prisma, pas par la base. Le compteur reste vivant (il est
-  // affiché dans la console d'administration, `image-bank/_v2/OverviewV2.tsx`) et
-  // la ligne éditoriale cesse d'être polluée.
-  //
-  // Non bloquant comme avant (`void` + `catch`) : un compteur perdu ne doit
-  // jamais faire échouer un téléchargement.
-  // `::uuid` obligatoire : le paramètre part en texte et `id` est un UUID (sinon `uuid = text`,
-  // et le compteur ne bouge jamais). L'échec ne journalise que le code Postgres : aucune donnée.
-  void prisma.$executeRaw`UPDATE image_assets SET download_count = download_count + 1 WHERE id = ${image.id}::uuid`.catch(
-    (err: { code?: string; meta?: { code?: string } }) =>
-      console.warn(
-        "[telecharger] compteur non incrémenté",
-        err.meta?.code ?? err.code ?? "inconnu",
-      ),
-  );
+  if (compter) suivreTelechargement(image.id, variant, ipHash, reqHeaders.get("user-agent"));
 
   const t = image.translations[0];
   const nomFichier = filet ? slug : (t?.slug ?? image.id);
@@ -231,10 +209,44 @@ export async function GET(
   });
 }
 
-export async function HEAD(
-  request: NextRequest,
-  context: { params: Promise<{ locale: "fr" | "en"; slug: string }> },
+/** Journal et compteur, non bloquants : un échec ne fait jamais échouer un téléchargement. */
+function suivreTelechargement(
+  imageId: string,
+  variant: VariantKey,
+  ipHash: string,
+  userAgent: string | null,
 ) {
-  const response = await GET(request, context);
-  return new NextResponse(null, { status: response.status, headers: response.headers });
+  void prisma.imageDownloadLog
+    .create({
+      data: {
+        imageId,
+        variant,
+        ipHash,
+        userAgent: userAgent?.slice(0, 255) ?? "",
+        downloadedAt: new Date(),
+      },
+    })
+    .catch((err: unknown) =>
+      console.error("[telecharger] téléchargement non journalisé", codeErreur(err)),
+    );
+
+  // 🔴 GEO-036 (audit GEO/AEO 2026-08-14) — ÉCRITURE BRUTE, et ce n'est pas une
+  // coquetterie : `prisma.imageAsset.update()` déclenche le `@updatedAt` du
+  // modèle, et `sitemaps/images-fr.xml` lit précisément `updatedAt` pour son
+  // `<lastmod>`. Chaque téléchargement — donc chaque passage de robot sur les
+  // 576 URLs `/telecharger` exposées par les pages galerie — réécrivait la date
+  // de dernière modification de l'image. Résultat mesuré par l'audit : 7 lignes
+  // bumpées en 8 h 20 de nuit, sans publication, sans seed, sans activité
+  // humaine. Le signal de fraîcheur envoyé à Google devenait du bruit de crawl.
+  //
+  // Un `UPDATE` SQL direct ne touche QUE le compteur : `@updatedAt` est appliqué
+  // par le client Prisma, pas par la base. Le compteur reste vivant (il est
+  // affiché dans la console d'administration, `image-bank/_v2/OverviewV2.tsx`) et
+  // la ligne éditoriale cesse d'être polluée.
+  //
+  // `::uuid` obligatoire : le paramètre part en texte et `id` est un UUID (sinon `uuid = text`,
+  // et le compteur ne bouge jamais).
+  void prisma.$executeRaw`UPDATE image_assets SET download_count = download_count + 1 WHERE id = ${imageId}::uuid`.catch(
+    (err: unknown) => console.warn("[telecharger] compteur non incrémenté", codeErreur(err)),
+  );
 }
