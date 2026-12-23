@@ -88,10 +88,10 @@ export const ANGERS_COPY: VilleCopy = {
         hero: "L'audit IA Axion-IA.com à Angers cartographie ce qui peut être automatisé dans votre organisation — qu'il s'agisse d'une entreprise de la filière végétale, d'une PME industrielle ou d'une TPE du tertiaire — et chiffre le retour sur investissement à 12-24 mois. Le même audit, établi sur devis, vaut pour toutes ces entreprises comme pour les associations et les collectivités de la métropole angevine.",
         whyHere: [
           "Angers est un pôle industriel et agroalimentaire majeur du Grand Ouest : filière végétale, industrie automobile (Scania), informatique haute performance (Eviden/Atos), défense (Thales), spiritueux (Cointreau). Nos audits adressent ces secteurs avec des cas d'usage IA spécifiques à chacun.",
-          "Le tissu PME/ETI angevin est dense et sous-exploite encore l'IA opérationnelle : sous-traitants industriels, prestataires de services végétaux, cabinets de conseil Maine-et-Loire, acteurs du négoce de vins Anjou. Axion-IA.com peut y intervenir directement sur site.",
+          "Le tissu de PME angevin est dense et sous-exploite encore l'IA opérationnelle : sous-traitants industriels, prestataires de services végétaux, cabinets de conseil Maine-et-Loire, acteurs du négoce de vins Anjou. Axion-IA.com peut y intervenir directement sur site.",
           "French Tech Angers (labellisée 2015) et Angers Technopole constituent un écosystème startup IoT / numérique avec des besoins IA distincts de l'industrie traditionnelle — nos consultants connaissent les deux.",
           "Restitutions toujours en présentiel à Angers ou dans la métropole : ateliers d'idéation dans vos locaux, livrable PDF remis en main propre, plan d'action calibré à votre réalité locale.",
-          "Tarifs publics affichés, pas de devis opaque : vous savez ce que vous payez avant de signer, que vous soyez dirigeant d'une TPE de Belle-Beille ou DG d'une PME de Beaucouzé.",
+          "Votre devis est écrit noir sur blanc après un premier échange gratuit : vous savez ce que vous payez avant de signer, que vous soyez dirigeant d'une TPE de Belle-Beille ou DG d'une PME de Beaucouzé.",
           "Votre plan d'action reste le vôtre : exécutable avec n'importe quel prestataire ou en interne, aucun lock-in Axion-IA.com.",
         ],
         methodology: [
@@ -166,7 +166,7 @@ export const ANGERS_COPY: VilleCopy = {
           },
           {
             q: "Différence avec un cabinet de conseil régional ou national ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des diplômés en management. Tarifs publics affichés sans négociation opaque. Méthode condensée sur terrain réel plutôt que longues missions théoriques. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des diplômés en management. Devis écrit noir sur blanc après un premier échange gratuit. Méthode condensée sur terrain réel plutôt que longues missions théoriques. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
           },
           {
             q: "Faut-il être déjà avancé sur l'IA pour commander un audit ?",
@@ -998,7 +998,7 @@ export const ANGERS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Angers ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME) et votre secteur.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis clair, établi après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre secteur.",
     },
     {
       q: "Axion-IA.com intervient-il dans la filière végétale angevine (Vegepolys Valley) ?",
