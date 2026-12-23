@@ -73,6 +73,19 @@ describe("revaliderPagesEquipeApresMiseEnLigne", () => {
     }
   });
 
+  it("départements vides hors de Google : le plan des implantations n'est revalidé que drapeau allumé", async () => {
+    await revaliderPagesEquipeApresMiseEnLigne();
+    expect(revalidatePathMock.mock.calls.map((c) => c[0])).not.toContain(
+      "/sitemap/implantations.xml",
+    );
+    revalidatePathMock.mockClear();
+    vi.stubEnv("DEPARTEMENTS_VIDES_NOINDEX_ENABLED", "true");
+    await revaliderPagesEquipeApresMiseEnLigne();
+    expect(revalidatePathMock.mock.calls.map((c) => c[0]).slice(0, MAX_URLS_PAR_PURGE)).toContain(
+      "/sitemap/implantations.xml",
+    );
+  });
+
   it("la page « Rejoindre » (carte des régions avec prénoms et liens) est revalidée et purgée", async () => {
     await revaliderPagesEquipeApresMiseEnLigne();
     const chemins = revalidatePathMock.mock.calls.map((c) => c[0]);

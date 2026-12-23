@@ -17,6 +17,7 @@ import {
   cheminsHubDuMembre,
 } from "./hubs-type-lecture";
 import { tousLesCodesDepartement } from "./departements-limitrophes";
+import { drapeauDepartementsVides } from "./departements-sans-contenu";
 import { cheminDepartement, cheminsZoneCollaborateur } from "./zone";
 
 export { CHEMIN_PAGE_WILLIAMS, cheminsPublicsFiche };
@@ -113,6 +114,8 @@ export async function revaliderPagesEquipeApresMiseEnLigne(): Promise<ResultatIn
     "/sitemaps/equipe.xml",
     "/sitemaps/images-equipe.xml",
     "/sitemap-index.xml",
+    // L10 : un département qui gagne son premier collaborateur revient au plan sans attendre 24 h.
+    ...(drapeauDepartementsVides() ? ["/sitemap/implantations.xml"] : []),
   ];
   const chemins = [
     "/fr/equipe",

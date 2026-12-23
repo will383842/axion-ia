@@ -85,30 +85,35 @@ export async function lireFichePubliee(code: string): Promise<FicheDepartement |
   return etat.fiche.code === code ? etat.fiche : null;
 }
 
+/** Comme `departementsAvecFichePubliee`, mais LÈVE si la base ne répond pas (« vide » et « illisible » distincts). */
+export async function lireCodesFichesPubliees(): Promise<string[]> {
+  const lignes = await prisma.knowledgeEntry.findMany({
+    where: {
+      slug: { startsWith: PREFIXE_SLUG_FICHE },
+      type: "dept_brief",
+      status: "published",
+      deletedAt: null,
+    },
+    select: {
+      slug: true,
+      translations: { where: { locale: "fr" }, select: { bodyJson: true }, take: 1 },
+    },
+    take: 200,
+  });
+  const codes: string[] = [];
+  for (const l of lignes) {
+    const code = codeDepuisSlugFiche(l.slug);
+    const fiche = lireFicheJson(l.translations[0]?.bodyJson);
+    if (code && fiche && fiche.code === code) codes.push(code);
+  }
+  return codes.sort();
+}
+
 /** Codes des départements dont la fiche est publiée et lisible. Vide en cas de panne. */
 export async function departementsAvecFichePubliee(): Promise<string[]> {
   if (isStubBuild()) return [];
   try {
-    const lignes = await prisma.knowledgeEntry.findMany({
-      where: {
-        slug: { startsWith: PREFIXE_SLUG_FICHE },
-        type: "dept_brief",
-        status: "published",
-        deletedAt: null,
-      },
-      select: {
-        slug: true,
-        translations: { where: { locale: "fr" }, select: { bodyJson: true }, take: 1 },
-      },
-      take: 200,
-    });
-    const codes: string[] = [];
-    for (const l of lignes) {
-      const code = codeDepuisSlugFiche(l.slug);
-      const fiche = lireFicheJson(l.translations[0]?.bodyJson);
-      if (code && fiche && fiche.code === code) codes.push(code);
-    }
-    return codes.sort();
+    return await lireCodesFichesPubliees();
   } catch {
     return [];
   }

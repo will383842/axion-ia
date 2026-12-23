@@ -23,6 +23,7 @@ import { normaliserAdresse, type AdresseNormalisee } from "./adresse";
 import { lireCheminsGsc, PAGE_GSC, type PrismaGscChemins } from "./chemins-gsc";
 import { ecartPlanActif, majEcartPlan, type PrismaEcartPlan } from "./ecart-plan";
 import { classerAdresse, type ContexteFamilles } from "./familles";
+import { lireDepartementsSansContenu } from "@/lib/equipe/departements-sans-contenu";
 import { majRegistreDisparues, type IssueRegistre } from "./registre-disparues";
 
 export const TAILLE_LOT = 500;
@@ -255,7 +256,13 @@ export async function tacheInventaireUrls(deps: DepsInventaire): Promise<IssueIn
             siteRoute: deps.prisma.siteRoute,
             contentGenConfig: deps.prisma.contentGenConfig,
           },
-          { adressesPlan, jour, planComplet: adressesPlan !== null, env },
+          {
+            adressesPlan,
+            jour,
+            planComplet: adressesPlan !== null,
+            env,
+            departementsSansContenu: lireDepartementsSansContenu,
+          },
         );
       } catch {
         registre = { issue: "saute", motif: "erreur" };

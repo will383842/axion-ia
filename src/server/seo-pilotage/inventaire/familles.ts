@@ -96,6 +96,12 @@ export const REGLES: ReadonlyArray<Regle> = [
     test: (a, c) => c.cheminsDuPlan.has(a.chemin),
   },
   {
+    // L10 : un département absent du plan l'est exprès (ni collaborateur, ni contenu propre).
+    famille: "departement_sans_contenu",
+    etatAttendu: "noindex_voulu",
+    test: (a) => /^\/fr\/implantations\/[^/]+\/departement\/[^/]+$/.test(a.pathname),
+  },
+  {
     famille: "siteroute_indexable",
     etatAttendu: "indexable",
     test: (a, c) => c.routesIndexables.has(a.chemin),

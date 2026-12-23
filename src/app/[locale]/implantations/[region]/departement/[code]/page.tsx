@@ -1,7 +1,8 @@
 /**
  * Page département : « Collaborateurs Axion-IA.com dans l'Isère » (G5).
  *
- * Chaque département a TOUJOURS sa page (jamais 404, jamais noindex) : tous les collaborateurs
+ * Chaque département a TOUJOURS sa page (jamais 404) ; `noindex` seulement si elle n'a ni collaborateur publié ni
+ * contenu propre et que le drapeau L10 est allumé (`departements-sans-contenu.ts`). Tous les collaborateurs
  * publiés du département, sans plafond ; s'il y en a moins de trois, les plus proches (départements
  * limitrophes, puis région) avec la phrase de la zone voisine. Rendu serveur, aucun JavaScript client.
  * Segment littéral `departement` : aucun conflit avec `[ville]`.
@@ -36,6 +37,7 @@ import {
   departementsLimitrophes,
   tousLesCodesDepartement,
 } from "@/lib/equipe/departements-limitrophes";
+import { departementsHorsIndex } from "@/lib/equipe/departements-sans-contenu";
 import type { MembrePublic } from "@/lib/equipe/depuis-membre";
 import {
   collaborateursDuDepartement,
@@ -86,7 +88,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       en: `/locations/${r.region.slug}/department/${r.code.toLowerCase()}`,
     },
   });
-  const indexable: Metadata = { ...meta, robots: { index: true, follow: true } };
+  const horsIndex = (await departementsHorsIndex()).has(r.code);
+  const indexable: Metadata = { ...meta, robots: { index: !horsIndex, follow: true } };
   // Refonte 2027 (clé « departement », à créer dans `pages.ts`) : mêmes balises ; en aperçu admin seulement, `noindex`.
   if (await pageACreerNouvelle("departement", locale)) {
     return avecApercuACreer("departement", indexable);
