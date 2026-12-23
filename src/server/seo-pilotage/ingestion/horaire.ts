@@ -4,7 +4,7 @@
  * 72 points au plus). Une seule requête par passage, sans page ni requête d'internaute.
  *
  * ÉTEINTE PAR DÉFAUT : sans `GSC_HORAIRE_ENABLED="true"` exact, saut avant tout appel.
- * Sur échec (quota, refus, réseau) : rien n'est écrit, le dernier relevé est gardé.
+ * Sur échec (quota, refus, réseau) ou réponse vide : rien n'est écrit, le dernier relevé est gardé.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
@@ -83,6 +83,8 @@ export async function tacheHoraire(deps: DepsHoraire): Promise<IssueHoraire> {
     })
     .sort((a, b) => Date.parse(a.heure) - Date.parse(b.heure))
     .slice(-POINTS_HORAIRES_MAX);
+  // Un « ok » sans ligne ne vaut pas un relevé : le précédent reste affiché.
+  if (points.length === 0) return { issue: "saute", motif: "vide" };
 
   const valeur: ValeurHoraire = { calculeLe: maintenant.toISOString(), points };
   const json = JSON.parse(JSON.stringify(valeur)) as object;
