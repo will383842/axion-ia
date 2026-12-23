@@ -245,7 +245,7 @@ export const LENS_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs d'activité accompagnez-vous à Lens ?",
-      a: "TPE et PME du bassin minier reconverti : commerces de détail, artisans BTP, logistique, santé, restauration, industries agroalimentaires et métallurgiques. Les ETI restent minoritaires dans notre clientèle, axée TPE et PME.",
+      a: "TPE et PME du bassin minier reconverti : commerces de détail, artisans BTP, logistique, santé, restauration, industries agroalimentaires et métallurgiques.",
     },
     {
       q: "Intervenez-vous à Lens ?",
