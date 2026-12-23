@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { horsCarte } from "../../../../../../tests/unit/refonte/outils/carte";
+import { appelsAttendus, liensAppel } from "../../../../../../tests/unit/refonte/outils/appels";
 import { lienResolu } from "../../../../../../tests/unit/refonte/outils/liens";
 import {
   sansCommentaires,
@@ -87,9 +88,17 @@ const villes = echantillon.map((v) => ({
   html: renderToStaticMarkup(<CorpsVille2027 ville={v} />),
 }));
 const toutes = [
-  { nom: "hub", html: hub },
-  ...regions.map((x) => ({ nom: x.r.slug, html: x.html })),
-  ...villes.map((x) => ({ nom: `${x.v.region}/${x.v.slug}`, html: x.html })),
+  { nom: "hub", html: hub, depuis: ["implantations-haut", "implantations-bas"] },
+  ...regions.map((x) => ({
+    nom: x.r.slug,
+    html: x.html,
+    depuis: [`region-${x.r.slug}-haut`, `region-${x.r.slug}-bas`],
+  })),
+  ...villes.map((x) => ({
+    nom: `${x.v.region}/${x.v.slug}`,
+    html: x.html,
+    depuis: [`ville-${x.v.slug}-haut`, `ville-${x.v.slug}-bas`],
+  })),
 ];
 
 describe("source du texte", () => {
@@ -204,20 +213,17 @@ describe("pages rendues", () => {
     expect(JSON.stringify(jsonLd(hub))).not.toMatch(/sous \d+ jours/);
   });
 
-  it("liens : toutes les adresses internes existent sur disque ; aucun lien d'appel sans « depuis »", () => {
+  it("liens : toutes les adresses internes existent sur disque ; chaque lien d'appel est nu et porte son emplacement exact", () => {
     const vus = new Set<string>();
-    for (const { nom, html } of toutes) {
+    for (const { nom, html, depuis } of toutes) {
       for (const l of liens(html)) {
         const sans = l.replace(/^\/fr/, "") || "/";
         if (vus.has(sans)) continue;
         vus.add(sans);
         expect(lienResolu(sans), `${nom} → ${l}`).toBe(true);
       }
-      const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]!);
-      expect(appels.length, nom).toBeGreaterThanOrEqual(1);
-      // H10 : lien nu ; l'emplacement part dans l'événement Plausible « Appel clic ».
-      for (const a of appels) expect(a, nom).toBe("/fr/appel");
-      expect(html, nom).toContain("plausible-event-name=Appel+clic plausible-event-depuis=");
+      // H10 : lien nu ; l'emplacement exact part dans l'événement Plausible « Appel clic » du même lien.
+      expect(liensAppel(html), nom).toEqual(appelsAttendus(...depuis));
     }
     expect(vus.size).toBeGreaterThan(20);
   });
