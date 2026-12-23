@@ -57,7 +57,13 @@ import { GeoConcurrentsBloc } from "./GeoConcurrents";
 import { IaGenerativeBloc } from "./IaGenerative";
 import { ObjectifsTendance } from "./ObjectifsTendance";
 import type { VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
-import { BingBloc, IndexNowJoursBloc, RobotsIaBloc } from "./IaBing";
+import {
+  BingBloc,
+  IndexNowJoursBloc,
+  ReleveBingBlocs,
+  RobotsIaBloc,
+  SourcesTraficBloc,
+} from "./IaBing";
 import type { DonneesIaBing } from "@/server/actions/content-gen/pilotage";
 import { AudienceSite, type DonneesAudience } from "./AudienceSite";
 import { Prospects } from "./Prospects";
@@ -837,6 +843,10 @@ export function PilotageV2({
           </Section>
           <Section id="sec-bing" titre="Bing">
             <BingBloc donnees={iaBing?.bing ?? null} />
+            {iaBing?.releveBing !== undefined ? (
+              <ReleveBingBlocs donnees={iaBing.releveBing} />
+            ) : null}
+            {iaBing?.sources !== undefined ? <SourcesTraficBloc donnees={iaBing.sources} /> : null}
           </Section>
           <Section id="sec-geo-concurrents" titre="Concurrents dans les réponses d'IA">
             <GeoConcurrentsBloc

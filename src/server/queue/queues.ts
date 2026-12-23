@@ -54,6 +54,8 @@ import {
   PATTERN_SEO_ROBOTS_IA,
   PATTERN_SEO_PANEL_GEO,
   PATTERN_SEO_BING_RELEVE,
+  PATTERN_SEO_BING_RELEVE_JOUR,
+  PATTERN_SEO_SOURCES_TRAFIC,
   PATTERN_SEO_PURGE,
   PATTERN_SEO_RECALCUL,
   PATTERN_SEO_RATTRAPAGE,
@@ -2188,6 +2190,8 @@ export async function bootRepeatableJobs(): Promise<void> {
         pattern: PATTERN_SEO_JSONLD_VALIDATEUR,
         tz: FUSEAU_SEO_PILOTAGE,
       },
+      // P-bing-5 : à la FIN (un ancien worker ignore le nom). Éteint par `BING_RELEVE_ENABLED`.
+      { tache: "bing-releve-jour", pattern: PATTERN_SEO_BING_RELEVE_JOUR, tz: FUSEAU_SEO_PILOTAGE },
       // P-gsc-5 : à la FIN (un ancien worker ignore le nom). Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`.
       {
         tache: "etalonnage-marque",
@@ -2220,6 +2224,8 @@ export async function bootRepeatableJobs(): Promise<void> {
       { tache: "enrichis-serie", pattern: PATTERN_SEO_ENRICHIS_SERIE, tz: FUSEAU_SEO_PILOTAGE },
       // P-sitemap-1 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_PLANS_DU_SITE_ENABLED`.
       { tache: "plans-du-site", pattern: PATTERN_SEO_PLANS_DU_SITE, tz: FUSEAU_SEO_PILOTAGE },
+      // R18 : à la FIN (un ancien worker ignore le nom). Éteinte par `SOURCES_TRAFIC_ENABLED`.
+      { tache: "sources-trafic", pattern: PATTERN_SEO_SOURCES_TRAFIC, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       // P-mesure-2 : avec l'archive jour × type, le relevé des apparences devient quotidien.

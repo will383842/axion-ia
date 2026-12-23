@@ -50,6 +50,7 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   "inventaire-urls": 24 * H,
   "inspection-hors-liste": 24 * H,
   "jsonld-validateur": 24 * H,
+  "bing-releve-jour": 24 * H,
   "etalonnage-marque": 7 * 24 * H,
   "motifs-jour": 24 * H,
   "propositions-motifs": 7 * 24 * H,
@@ -58,6 +59,7 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   "analytique-horaire": 1 * H,
   "enrichis-serie": 24 * H,
   "plans-du-site": 24 * H,
+  "sources-trafic": 7 * 24 * H,
 };
 
 /** P-mesure-2 : avec l'archive jour × type, le relevé des apparences est attendu chaque jour. */

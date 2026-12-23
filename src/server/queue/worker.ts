@@ -252,6 +252,26 @@ async function main() {
         return l === null ? null : l.map(({ cle, ...r }) => ({ page: cle, ...r }));
       },
       {
+        // P-bing-5 : lectures du relevé Bing quotidien (importées paresseusement ; éteint par `BING_RELEVE_ENABLED`).
+        lecturesBingJour: {
+          quota: async () =>
+            (await import("@/server/content-gen/seo/bing-wmt-client")).bingWmtGetQuota(),
+          statsExploration: async () =>
+            (await import("@/server/content-gen/seo/bing-wmt-client")).bingWmtGetCrawlStats(),
+          erreursExploration: async () =>
+            (await import("@/server/content-gen/seo/bing-wmt-client")).bingWmtGetCrawlIssues(),
+          plans: async () =>
+            (await import("@/server/content-gen/seo/bing-wmt-client")).bingWmtGetFeeds(),
+          trafic: async () =>
+            (
+              await import("@/server/content-gen/seo/bing-wmt-client")
+            ).bingWmtGetRankAndTrafficStats(),
+          infoUrl: async (u) =>
+            (await import("@/server/content-gen/seo/bing-wmt-client")).bingWmtGetUrlInfo(u),
+          // P-bing-5 : relevé élargi, éteint par `BING_RELEVE_ELARGI_ENABLED` (lu dans la tâche).
+          elargi: async (pages) =>
+            (await import("@/server/seo-pilotage/bing/brancher-elargi")).brancherBingElargi(pages),
+        },
         // Mesure d'effet J+21 / J+28 (P15, lot 4) : retour arrière seulement si `retour_auto`.
         // P-mesure-8 : la mesure des PR de code SEO suit, dans le même passage ; éteinte par
         // `SEO_MESURE_PR_ENABLED`, et son échec ne touche pas la mesure des modifications.

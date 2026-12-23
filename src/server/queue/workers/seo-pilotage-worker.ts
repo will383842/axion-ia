@@ -105,6 +105,9 @@ export const TACHES_SEO_PILOTAGE = [
   "inspection-hors-liste",
   // P-dc-1 : validateur JSON-LD servi, À LA FIN (un ancien worker l'ignore). Éteint par `JSONLD_VALIDATEUR_ENABLED`.
   "jsonld-validateur",
+  // P-bing-5 : relevé Bing QUOTIDIEN (08 h 41), À LA FIN (un ancien worker l'ignore : tâche inconnue).
+  // Éteint par `BING_RELEVE_ENABLED`.
+  "bing-releve-jour",
   // P-gsc-5 : étalonnage de la part marque (classement officiel), À LA FIN (un ancien worker l'ignore).
   // Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`.
   "etalonnage-marque",
@@ -130,6 +133,9 @@ export const TACHES_SEO_PILOTAGE = [
   "plans-du-site",
   // P-ia-13 : sonde mensuelle des faits d'entité. Éteinte par `ENTITE_SONDE_ENABLED`.
   "entite",
+  // R18 : autres moteurs et IA, hebdomadaire, À LA FIN (un ancien worker l'ignore).
+  // Éteinte par `SOURCES_TRAFIC_ENABLED`.
+  "sources-trafic",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -181,6 +187,10 @@ export interface TachesInjectees {
   readonly volumesMotsCles?: TacheInjectee;
   /** Lot 22 : source « opportunités » de la file maj-articles (propositions seulement). */
   readonly propositionsMaj?: TacheInjectee;
+  /** Sources du lot 21 (graphe interne, CSV déposé, liens entrants Bing). Absentes : « non branché ». */
+  readonly sourcesLiens?: import("@/server/seo-pilotage/liens/tache").SourcesLiens;
+  /** P-bing-5 : lectures Bing du relevé quotidien (client du contenu automatisé). Absentes : la tâche saute. */
+  readonly lecturesBingJour?: import("@/server/seo-pilotage/bing").LecturesBingJour;
   /** Maillage par lots tournants (R9) : plan, lecture de page, stockage d'état. Absent : « non branché ». */
   readonly liensRotation?: Pick<
     Parameters<(typeof import("@/server/seo-pilotage/liens/rotation"))["passageLiens"]>[0],
@@ -419,6 +429,23 @@ export async function runSeoPilotageJob(
       }
       console.log(
         `[seo-pilotage-worker] bing-releve (${mode}) : ${b.pages} page(s), ${b.semaines} semaine(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "bing-releve-jour") {
+      // Même interrupteur `BING_RELEVE_ENABLED`, lu dans la tâche AVANT la clé et tout appel.
+      if (!autres?.lecturesBingJour) return { issue: "saute", motif: "lecture_bing_non_branchee" };
+      const { tacheBingReleveJour } = await import("@/server/seo-pilotage/bing");
+      const b = await tacheBingReleveJour({
+        prisma: prisma as never,
+        lire: autres.lecturesBingJour,
+      });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] bing-releve-jour sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(
+        `[seo-pilotage-worker] bing-releve-jour (${mode}) : ${b.compteurs} compteur(s), ${b.echantillon} page(s) d'échantillon`,
       );
       return { issue: "fait", tache };
     }
@@ -871,6 +898,17 @@ export async function runSeoPilotageJob(
       console.log(
         `[seo-pilotage-worker] motifs-jour (${mode}) : ${b.codes} motif(s), ${b.adresses} adresse(s), alerte ${b.alerte}`,
       );
+      return { issue: "fait", tache };
+    }
+    if (tache === "sources-trafic") {
+      // Interrupteur propre `SOURCES_TRAFIC_ENABLED`, lu dans la tâche AVANT toute lecture.
+      const { tacheSourcesTrafic } = await import("@/server/seo-pilotage/sources-trafic/tache");
+      const b = await tacheSourcesTrafic({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] sources-trafic sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(`[seo-pilotage-worker] sources-trafic (${mode}) : ${b.alertes.length} alerte(s)`);
       return { issue: "fait", tache };
     }
     if (tache === "propositions-motifs") {

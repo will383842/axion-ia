@@ -27,6 +27,8 @@ import { CLE_REFUS_ROBOTS_IA } from "../geo/robots-cloudflare";
 import { alertesHoraire, CLE_HORAIRE, lireDocHoraire } from "../cloudflare/horaire";
 import { CLE_CONFIG_ENTITE, ecartsDepuisReleve } from "../entite/sonde";
 import { construireCourrielAlertes } from "./courriel";
+import { lireAlertesBing } from "../bing/alertes";
+import { lireAlertesSourcesTrafic } from "../sources-trafic/tache";
 import { lireClicsGoogleParTypePageEtJour } from "../lecture-unique/clics-google";
 import { lireMotifsParJour } from "../lecture-unique/etalonnage-indexation";
 import { lireDeploiementsEntre } from "@/server/deploiement/journal";
@@ -646,6 +648,10 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesSentinelle(constatsSentinelle),
     ...valeurs,
     ...(ecartsEntite ?? []),
+    // P-bing-5 : clé, quota, réglages ; aucune lecture sans `BING_RELEVE_ELARGI_ENABLED`.
+    ...(await lireAlertesBing(d.prisma, maintenant, env)),
+    // R18 : autres moteurs et IA ; aucune lecture sans `SOURCES_TRAFIC_ENABLED`.
+    ...(await lireAlertesSourcesTrafic(d.prisma, maintenant, env)),
   ];
 }
 
