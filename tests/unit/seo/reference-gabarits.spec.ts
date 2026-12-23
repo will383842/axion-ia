@@ -21,4 +21,19 @@ describe("garde O3 armée", () => {
       expect(Object.keys(m?.types ?? {}).length, t.gabarit).toBeGreaterThan(0);
     }
   });
+
+  it.each([
+    "blog-article",
+    "region",
+    "departement",
+    "ville",
+    "equipe",
+    "equipe-fiche",
+    "appel",
+    "audit",
+    "formations",
+    "contact",
+  ])("la liste des témoins couvre le gabarit %s", (gabarit) => {
+    expect(liste.temoins.map((t) => t.gabarit)).toContain(gabarit);
+  });
 });

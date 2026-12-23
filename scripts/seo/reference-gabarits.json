@@ -127,5 +127,122 @@
     },
     "liens": 59,
     "illisibles": 0
+  },
+  "region": {
+    "types": {
+      "Service": 1,
+      "BreadcrumbList": 1,
+      "WebPage": 1,
+      "FAQPage": 1,
+      "Organization": 1,
+      "WebSite": 1,
+      "SiteNavigationElement": 1
+    },
+    "liens": 343,
+    "illisibles": 0
+  },
+  "departement": {
+    "types": {
+      "ItemList": 1,
+      "BreadcrumbList": 1,
+      "Organization": 1,
+      "WebSite": 1,
+      "SiteNavigationElement": 1
+    },
+    "liens": 72,
+    "illisibles": 0
+  },
+  "ville": {
+    "types": {
+      "Service": 1,
+      "BreadcrumbList": 1,
+      "WebPage": 1,
+      "FAQPage": 1,
+      "Organization": 1,
+      "WebSite": 1,
+      "SiteNavigationElement": 1
+    },
+    "liens": 48,
+    "illisibles": 0
+  },
+  "equipe": {
+    "types": {
+      "CollectionPage": 1,
+      "ItemList": 1,
+      "BreadcrumbList": 1,
+      "FAQPage": 1,
+      "Organization": 1,
+      "WebSite": 1,
+      "SiteNavigationElement": 1
+    },
+    "liens": 45,
+    "illisibles": 0
+  },
+  "equipe-fiche": {
+    "types": {
+      "Person": 1,
+      "ProfilePage": 1,
+      "BreadcrumbList": 1,
+      "FAQPage": 1,
+      "Organization": 1,
+      "WebSite": 1,
+      "SiteNavigationElement": 1
+    },
+    "liens": 76,
+    "illisibles": 0
+  },
+  "appel": {
+    "types": {
+      "BreadcrumbList": 1,
+      "WebPage": 1,
+      "FAQPage": 1,
+      "Organization": 1,
+      "WebSite": 1,
+      "SiteNavigationElement": 1
+    },
+    "liens": 47,
+    "illisibles": 0
+  },
+  "audit": {
+    "types": {
+      "BreadcrumbList": 1,
+      "FAQPage": 1,
+      "CollectionPage": 1,
+      "Service": 1,
+      "ItemList": 1,
+      "HowTo": 1,
+      "ImageObject": 4,
+      "Organization": 1,
+      "WebSite": 1,
+      "SiteNavigationElement": 1
+    },
+    "liens": 51,
+    "illisibles": 0
+  },
+  "formations": {
+    "types": {
+      "BreadcrumbList": 1,
+      "FAQPage": 1,
+      "CollectionPage": 1,
+      "Service": 1,
+      "ItemList": 1,
+      "Organization": 1,
+      "WebSite": 1,
+      "SiteNavigationElement": 1
+    },
+    "liens": 72,
+    "illisibles": 0
+  },
+  "contact": {
+    "types": {
+      "ContactPage": 1,
+      "BreadcrumbList": 1,
+      "FAQPage": 1,
+      "Organization": 1,
+      "WebSite": 1,
+      "SiteNavigationElement": 1
+    },
+    "liens": 45,
+    "illisibles": 0
   }
 }
