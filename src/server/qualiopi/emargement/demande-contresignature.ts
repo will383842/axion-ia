@@ -267,6 +267,7 @@ export async function envoyerDemandesContresignature(
           "fr",
           {
             formateurPrenomNom: `${trainer.prenom} ${trainer.nom}`.trim(),
+            prenom: trainer.prenom,
             titreFormation: s.titreSession,
             numeroSession: s.numero,
             demiJournees: demiJournees

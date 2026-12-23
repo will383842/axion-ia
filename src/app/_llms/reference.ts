@@ -12,13 +12,7 @@
 // deux premières phrases d'une question de la liste courte (`QUESTIONS_COURTES`).
 
 import { DESCRIPTION_SERVICE_JOURNEE_IA, remplacerJetons } from "@/content/journee-ia-commun";
-import {
-  LIBELLE_SITES_WEB_FR,
-  MOTS_INTERDITS_LLMS,
-  accrocheNav,
-  dateFr,
-  propreLlms,
-} from "@/app/_llms/faits-communs";
+import { MOTS_INTERDITS_LLMS, accrocheNav, dateFr, propreLlms } from "@/app/_llms/faits-communs";
 import { GLOSSAIRE_DATE_MISE_A_JOUR, TERMES_GLOSSAIRE } from "@/content/glossaire-reference";
 import { QUESTIONS_REFERENCE } from "@/content/questions-reference";
 import {
@@ -69,31 +63,11 @@ const OFFRES: readonly OffreLlms[] = [
     questionId: "ref-journee-prix",
   },
   {
-    cle: "/cartographie",
-    nom: "Cartographie de l’entreprise",
-    section: "journee",
-    definition: () => DEFINITION_CARTOGRAPHIE,
-  },
-  {
-    cle: "/implementation",
-    nom: "Automatisations et mise en place",
-    section: "prestations",
-    definition: () => `${accrocheNav("implementation")} ${phrase("ref-automatiser-premier", 2)}`,
-    questionId: "ref-automatiser-premier",
-  },
-  {
-    cle: "/implementation/integrations",
-    nom: "Intégration à vos logiciels",
+    cle: "/audit",
+    nom: "Audit IA approfondi",
     section: "prestations",
     definition: () =>
-      `L’IA se branche sur les logiciels que l’entreprise utilise déjà. ${phrase("ref-outils-existants", 2)}`,
-    questionId: "ref-outils-existants",
-  },
-  {
-    cle: "/audit",
-    nom: "Audit IA",
-    section: "prestations",
-    definition: () => `${accrocheNav("audit")} ${phrase("ref-audit-contenu", 0)}`,
+      `${accrocheNav("audit")} ${phrase("ref-audit-contenu", 0)} Sur devis, après un échange.`,
     questionId: "ref-audit-contenu",
   },
   {
@@ -105,18 +79,19 @@ const OFFRES: readonly OffreLlms[] = [
     questionId: "ref-formation-prix",
   },
   {
-    cle: "/sites-web-augmentes",
-    nom: LIBELLE_SITES_WEB_FR,
+    cle: "/implementation/processus",
+    nom: "Automatisations",
     section: "prestations",
-    definition: () =>
-      `${accrocheNav("sitesWeb")} Développement sur mesure, hébergement dans l’Union européenne.`,
+    definition: () => `${accrocheNav("implementation")} ${phrase("ref-automatiser-premier", 2)}`,
+    questionId: "ref-automatiser-premier",
   },
   {
-    cle: "/un-a-un",
-    nom: "Coaching IA individuel",
+    cle: "/implementation",
+    nom: "Mise en place",
     section: "prestations",
-    definition: () => phrase("ref-coaching", 0),
-    questionId: "ref-coaching",
+    definition: () =>
+      `L’IA se branche sur les logiciels que l’entreprise utilise déjà. ${phrase("ref-outils-existants", 2)}`,
+    questionId: "ref-outils-existants",
   },
 ];
 
@@ -153,6 +128,9 @@ const QUESTIONS_COURTES: ReadonlyArray<{
 const QUESTIONS_HORS_LLMS: ReadonlySet<string> = new Set([
   "ref-ai-act-pme",
   "ref-ai-act-formation",
+  // Les cinq offres du guide seulement (lot L14) : le coaching n'en est pas une. Ses pages restent.
+  "ref-coaching",
+  "ref-coaching-vs-formation",
 ]);
 
 /** La page qui répond à une question de référence (pour `llms-full.txt`), si elle est connue. */
@@ -160,8 +138,6 @@ const PAGE_DE_LA_QUESTION: Readonly<Record<string, string>> = {
   ...Object.fromEntries(QUESTIONS_COURTES.map((q) => [q.id, q.cle])),
   "ref-audit-contenu": "/prix-audit-ia",
   "ref-audit-vs-info": "/prix-audit-ia",
-  "ref-coaching": "/un-a-un",
-  "ref-coaching-vs-formation": "/un-a-un",
 };
 
 /** Vrai si la clé est une route déclarée (donc servie). « / » est l'accueil. */
@@ -183,9 +159,15 @@ export function offresLlms(siteUrl: string, section?: OffreLlms["section"]) {
   );
 }
 
+/** La cartographie : l'étape du matin de la Journée IA, pas une offre à part. */
+export function ligneCartographieLlms(siteUrl: string): string {
+  return `- [Cartographie de l’entreprise](${urlFr(siteUrl, "/cartographie")}): ${DEFINITION_CARTOGRAPHIE}`;
+}
+
 /** Les routes (clés) que ce bloc cite, pour le test de garde. */
 export const ROUTES_CITEES_LLMS = [
   ...OFFRES.map((o) => o.cle),
+  "/cartographie",
   ...QUESTIONS_COURTES.map((q) => q.cle),
   "/glossaire",
 ] as const;
@@ -205,7 +187,8 @@ export function questionsCourtesLlms(siteUrl: string) {
 }
 
 /** Section « offres sur devis », identique de titre dans les deux fichiers. */
-export const TITRE_PRESTATIONS_LLMS = "## Mise en place, intégration, formation (sur devis)";
+export const TITRE_PRESTATIONS_LLMS =
+  "## Audit, formations, automatisations et mise en place (sur devis)";
 
 /** `llms.txt` : une ligne par prestation, au format de la norme. */
 export function sectionPrestationsLlms(siteUrl: string): string {
@@ -215,7 +198,9 @@ export function sectionPrestationsLlms(siteUrl: string): string {
     const suite =
       o.url === fr("/formations")
         ? ` Par métier : ${fr("/formations/metiers")}. Par secteur : ${fr("/formations/secteurs")}.`
-        : "";
+        : o.url === fr("/implementation")
+          ? ` Branchement sur vos logiciels : ${fr("/implementation/integrations")}.`
+          : "";
     l.push(`- [${o.nom}](${o.url}): ${o.definition}${suite}`);
   }
   return l.join("\n");

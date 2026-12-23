@@ -19,6 +19,21 @@ const LIGNE_ANCIENNE = {
   personaDisclaimer: null,
 };
 
+/**
+ * Course avec un fichier témoin : `tests/unit/ci/mcp-ne-fuit-aucun-chemin-admin.spec.ts` crée puis
+ * retire `src/server/mcp/__temoin-de-garde.ts` pendant que ce test parcourt les sources. Un fichier
+ * ou dossier disparu entre le listage et sa lecture (ENOENT seulement) est ignoré ; toute autre
+ * erreur est relancée telle quelle.
+ */
+function siPresent<T>(lecture: () => T): T | undefined {
+  try {
+    return lecture();
+  } catch (erreur) {
+    if ((erreur as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw erreur;
+  }
+}
+
 describe("V1-18 — la plume IA n'est pas une personne experte", () => {
   it("le JSON-LD est une Organization, sans jobTitle, même si la base dit « Experte IA »", () => {
     const ld = buildPersonManonJsonLd(LIGNE_ANCIENNE);
@@ -61,12 +76,17 @@ describe("V1-18 — la plume IA n'est pas une personne experte", () => {
   it("aucun fichier de src/ ne type Manon / manon#person en Person", () => {
     const fautifs: string[] = [];
     const parcourir = (dir: string): void => {
-      for (const e of readdirSync(dir)) {
+      for (const e of siPresent(() => readdirSync(dir)) ?? []) {
         const p = join(dir, e);
-        if (statSync(p).isDirectory()) {
+        const st = siPresent(() => statSync(p));
+        if (!st) continue;
+        if (st.isDirectory()) {
           parcourir(p);
         } else if (/\.(ts|tsx)$/.test(e) && !/\.(spec|test)\.tsx?$/.test(e)) {
-          const src = readFileSync(p, "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+          const src = (siPresent(() => readFileSync(p, "utf8")) ?? "").replace(
+            /\/\*[\s\S]*?\*\/|\/\/.*$/gm,
+            "",
+          );
           // un littéral `"@type": "Person"` à moins de 200 caractères de Manon / manon#person
           for (const mt of src.matchAll(/"@type":\s*"Person"/g)) {
             const fenetre = src.slice(Math.max(0, mt.index - 200), mt.index + 200);

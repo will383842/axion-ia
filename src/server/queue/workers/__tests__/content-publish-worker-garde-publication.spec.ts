@@ -268,3 +268,51 @@ describe("publication : article déjà créé pour ce job (idempotence)", () => 
     },
   );
 });
+
+describe("publication automatique et fait démenti (AUD-L7b)", () => {
+  const BARRIERE = {
+    code: "fact-check-claude",
+    libelle: "Fact-check par Claude : 1 affirmation(s) contredite(s), 0 non vérifiée(s)",
+  };
+  const fiche = (barrieres: unknown[], reviewedBy: string | null = null) => ({
+    ...revueApprouvee,
+    reviewedBy,
+    job: {
+      ...revueApprouvee.job,
+      outputJsonRaw: { ...revueApprouvee.job.outputJsonRaw, barrieresRelecture: barrieres },
+    },
+  });
+  async function publier(f: unknown) {
+    const { prisma } = await import("@/lib/prisma");
+    vi.mocked(prisma.reviewQueue.update).mockClear();
+    vi.mocked(prisma.contentGenJob.updateMany).mockClear();
+    reviewFindMock.mockResolvedValue(f);
+    // Sans article existant, la suite du pipeline sort du cadre des simulacres : on l'ignore.
+    await (await processeur())(JOB()).catch(() => undefined);
+    return (await import("@/lib/prisma")).prisma;
+  }
+  const retenue = expect.objectContaining({
+    data: { status: "needs_review", errorMessage: "fait_dementi" },
+  });
+
+  it("fait démenti sans relecture humaine : retenu pour relecture, rien de créé", async () => {
+    const prisma = await publier(fiche([BARRIERE]));
+    expect(prisma.contentGenJob.updateMany).toHaveBeenCalledWith(retenue);
+    expect(prisma.reviewQueue.update).toHaveBeenCalledWith({
+      where: { id: "rq-1" },
+      data: { status: "pending", reviewNotes: expect.stringContaining("[fait démenti]") },
+    });
+    const notes = vi.mocked(prisma.reviewQueue.update).mock.calls[0]![0].data.reviewNotes;
+    expect(String(notes).length).toBeLessThanOrEqual(500);
+    expect(articleCreateMock).not.toHaveBeenCalled();
+    expect(enqueueIndexingMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["sans fait démenti", fiche([])],
+    ["approuvé par une personne", fiche([BARRIERE], "relecteur-1")],
+  ])("%s : aucune retenue pour fait démenti", async (_nom, f) => {
+    const prisma = await publier(f);
+    expect(prisma.contentGenJob.updateMany).not.toHaveBeenCalledWith(retenue);
+  });
+});

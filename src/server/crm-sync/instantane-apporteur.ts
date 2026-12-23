@@ -65,7 +65,7 @@ export interface LigneResiliation {
 export interface PhotoApporteur {
   reference_externe: string;
   type: "particulier" | "societe";
-  statut: "actif" | "termine";
+  statut: "actif" | "suspendu" | "termine";
   contrat_signe_le: string;
   contrat_fin_le: string | null;
 }
@@ -104,9 +104,14 @@ function veille(jour: string): string {
 
 const refus = (motif: MotifRefus): ResultatPhoto => ({ ok: false, motif });
 
+/**
+ * `ecarte` : la personne a demandé l'effacement. Un contrat encore en cours part alors
+ * « suspendu » ; un contrat résilié reste « termine ».
+ */
 export function photoApporteur(
   ligne: LigneApporteur,
   resiliation: LigneResiliation | null,
+  ecarte: boolean,
 ): ResultatPhoto {
   if (!ligne.signeParSocieteAt) return refus("pas_contresigne");
   if (ligne.statut !== "signe" && ligne.statut !== "resilie") return refus("statut_incoherent");
@@ -150,7 +155,7 @@ export function photoApporteur(
     photo: {
       reference_externe: reference,
       type: estSociete(forme) ? "societe" : "particulier",
-      statut: resilie ? "termine" : "actif",
+      statut: resilie ? "termine" : ecarte ? "suspendu" : "actif",
       contrat_signe_le: signeLe,
       contrat_fin_le: finLe,
     },

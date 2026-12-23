@@ -9,6 +9,8 @@
  * balayage) visent donc LA MÊME tâche, et BullMQ ignore la seconde.
  */
 
+import { estMotifIssueDouteuse } from "./motif-issue-inconnue";
+
 /** Une ligne « approuvé » plus vieille que ce délai (minutes) est examinée par le balayage. */
 export const AGE_APPROUVE_ABANDONNE_MIN = 15;
 
@@ -62,7 +64,8 @@ export const MOTIF_ORPHELIN_CLOS =
 /** État d'une tâche `outbox-<id>` : présente (attente, différée, active, terminée…), échouée ou absente. */
 export type EtatTacheOutbox = "absente" | "echouee" | "presente";
 
-export type DecisionApprouveAncien = "parti" | "rien_parti" | "constat_1" | "orphelin" | "attendre";
+export type DecisionApprouveAncien =
+  "parti" | "rien_parti" | "issue_inconnue" | "constat_1" | "orphelin" | "attendre";
 
 /** Dernière ligne du journal d'une tâche (statut et repère d'erreur seulement). */
 export interface JournalResume {
@@ -81,8 +84,16 @@ export function trancherApprouveAncien(a: {
   maintenant: Date;
 }): DecisionApprouveAncien {
   if (a.tache === "presente") return "parti";
-  if (a.tache === "echouee") return "rien_parti";
   const statut = a.journal?.status;
+  // W1-S6 — envoi abandonné ou coupé après une possible transmission : ni « à valider » (doublon),
+  // ni « envoyé ». La ligne reste « approuvé » et l'alerte « issue inconnue » le dit.
+  if (
+    (statut === "pending" || statut === "failed") &&
+    estMotifIssueDouteuse(a.journal?.error ?? null)
+  ) {
+    return "issue_inconnue";
+  }
+  if (a.tache === "echouee") return "rien_parti";
   if (statut === "sent" || statut === "bounced") return "parti";
   if (statut !== "pending") return "rien_parti";
   const ageMin = (a.maintenant.getTime() - a.approuveAt.getTime()) / 60_000;

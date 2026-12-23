@@ -128,4 +128,48 @@ describe("provenance-logger — B.4 P0-9 AI Act art.50", () => {
     expect(trace).toHaveLength(1);
     expect(trace[0]?.cost).toBe("0.000500");
   });
+
+  describe("version du guide de conviction dans la provenance", () => {
+    const entree = {
+      articleId: "art-uuid-3",
+      step: "publish",
+      provider: "anthropic",
+      model: "m",
+      promptHash: hashPrompt("test:guide"),
+      inputTokens: 1,
+      outputTokens: 1,
+      costUsd: 0,
+    };
+
+    async function enregistrer(guideVersion?: string): Promise<Record<string, unknown>> {
+      provenanceCreateMock.mockClear();
+      await logProvenance({ ...entree, ...(guideVersion !== undefined ? { guideVersion } : {}) });
+      return provenanceCreateMock.mock.calls[0]![0].data;
+    }
+
+    it("ajoute +guide:… en 40 caractères au plus, sans changer le hash", async () => {
+      vi.useFakeTimers({ now: new Date("2026-12-23T12:00:00Z") });
+      try {
+        const sans = await enregistrer();
+        const avec = await enregistrer("v2.0-0123abcd");
+        expect(sans.regulationVersion).toBe("AI-Act-2024/1689");
+        expect(avec.regulationVersion).toBe("AI-Act-2024/1689+guide:v2.0-0123abcd");
+        expect(String(avec.regulationVersion).length).toBeLessThanOrEqual(40);
+        expect(avec.hash).toBe(sans.hash);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it.each(["n'importe quoi", "", "v2.0-0123ABCD", "v1234.5678-0123abcd"])(
+      "ignore « %s » avec un avertissement, sans erreur",
+      async (mauvaise) => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const data = await enregistrer(mauvaise);
+        expect(data.regulationVersion).toBe("AI-Act-2024/1689");
+        expect(warn).toHaveBeenCalledOnce();
+        warn.mockRestore();
+      },
+    );
+  });
 });

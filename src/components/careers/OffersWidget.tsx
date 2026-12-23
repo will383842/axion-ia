@@ -142,11 +142,11 @@ export function OffersWidget({
           href={hubUrl}
           target="_blank"
           rel="noopener"
-          className="flex items-center gap-2"
+          className="flex flex-wrap items-center gap-x-2 gap-y-1"
           aria-label="Axion-IA.com — Carrières"
         >
           <span
-            className="text-lg leading-none font-medium tracking-tight whitespace-nowrap"
+            className="text-2xl leading-none font-medium tracking-tight whitespace-nowrap"
             style={{ fontFamily: "var(--font-serif)" }}
           >
             Axion
