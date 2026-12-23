@@ -86,13 +86,22 @@ const OCCURRENCES_GARDEES: Readonly<Record<string, number>> = {
 const EXTENSIONS = /\.(?:ts|tsx|js|jsx|mjs|cjs|json|css|md|mdx|html|txt)$/;
 const EST_UN_TEST = /(?:^|\/)(?:__tests__|__mocks__|__snapshots__)\/|\.(?:spec|test)\.[a-z]+$/;
 
+// Dossier témoin que `tests/unit/ci/page-admin-sans-garde-de-session.spec.ts` crée puis efface dans
+// `src/` : les deux tests peuvent tourner en même temps, et le lire après son effacement ferait échouer
+// celui-ci (ENOENT). Rien d'autre n'est exclu ici.
+const DOSSIER_TEMOIN_EPHEMERE =
+  "src/app/[locale]/(admin)/[adminPrefix]/temoin-de-garde-de-session/";
+
 function fichiersDeSrc(): string[] {
   return readdirSync(join(RACINE, "src"), { recursive: true, withFileTypes: true })
     .filter((e) => e.isFile() && EXTENSIONS.test(e.name))
     .map((e) => relative(RACINE, join(e.parentPath, e.name)).split(sep).join("/"))
     .filter(
       (chemin) =>
-        chemin !== SOURCE && chemin !== EXCEPTION_PAGE_IMAGES && !EST_UN_TEST.test(chemin),
+        chemin !== SOURCE &&
+        chemin !== EXCEPTION_PAGE_IMAGES &&
+        !chemin.startsWith(DOSSIER_TEMOIN_EPHEMERE) &&
+        !EST_UN_TEST.test(chemin),
     );
 }
 
