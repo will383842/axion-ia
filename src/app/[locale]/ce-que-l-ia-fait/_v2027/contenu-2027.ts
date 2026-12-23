@@ -15,11 +15,11 @@ export const H1 = "Ce que l’IA fait pour vous, et ce que vous validez";
 export const EN_BREF =
   "Axion-IA.com montre, sur données fictives, ce que l’IA prépare pour les entreprises, associations et collectivités partout en France : e-mails, appels d’offres, chiffres. Vous validez avant tout envoi. Trois cas à lire, tâche par tâche.";
 export const IMAGE_PARTAGE = {
-  url: "/images/cas/ce-que-l-ia-fait-1200x630.jpg",
+  url: "/images/cas/ce-que-l-ia-fait-1200x630.jpg?v=2",
   type: "image/jpeg",
   largeur: 1200,
   hauteur: 630,
-  alt: "Schéma : quatre tâches préparées par l’IA (e-mails triés, appels d’offres repérés, chiffres à jour, réponses préparées), chacune à valider par vous.",
+  alt: "Schéma : trois tâches préparées par l’IA (e-mails triés, appels d’offres repérés, chiffres à jour), chacune à valider par vous.",
 } as const;
 
 /** Questions visibles (texte du `<details>`) = questions du FAQPage. */
