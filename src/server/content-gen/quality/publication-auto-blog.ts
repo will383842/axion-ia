@@ -6,7 +6,8 @@
  *
  * Interrupteur : champ `publicationAutoBlog` de la configuration `policies` (JSON existant de
  * `ContentGenConfig`, aucune migration), réglable dans la console (Contenu, Règles de publication).
- * ABSENT = allumé ; tout le reste que `true` éteint, et une erreur de lecture éteint (échec fermé).
+ * ÉTEINT par défaut (AUD-L6, 2026-12-23) : seul le booléen `true` allume. Réglage absent, vide, mal
+ * écrit ou illisible = éteint (échec fermé).
  * Module PUR.
  */
 
@@ -32,17 +33,15 @@ export type LecturePolitiquesBlog =
   | { readonly lecture: "impossible" };
 
 /**
- * Interrupteur du blog. ALLUMÉ seulement si : lecture possible ET (ligne absente, ou clé absente, ou
- * valeur exactement le booléen `true`). ÉTEINT (relecture, échec fermé) pour : lecture impossible,
- * configuration qui n'est pas un objet (null, tableau, scalaire), `false`, `"false"`, `null`, `0`,
- * ou toute autre valeur que `true`.
+ * Interrupteur du blog. ALLUMÉ seulement si : lecture possible ET ligne présente ET la clé
+ * `publicationAutoBlog` vaut exactement le booléen `true`. ÉTEINT (relecture, échec fermé) pour tout le
+ * reste : lecture impossible, ligne ou clé absente, configuration qui n'est pas un objet (null,
+ * tableau, scalaire), `false`, `"true"`, `""`, `null`, `1`, ou toute autre valeur que `true`.
  */
 export function publicationAutoBlogActive(lecture: LecturePolitiquesBlog): boolean {
-  if (lecture.lecture !== "ok") return false;
-  if (lecture.ligneAbsente) return true;
+  if (lecture.lecture !== "ok" || lecture.ligneAbsente) return false;
   const v = lecture.valeur;
   if (typeof v !== "object" || v === null || Array.isArray(v)) return false;
-  if (!("publicationAutoBlog" in v)) return true;
   return (v as Record<string, unknown>).publicationAutoBlog === true;
 }
 
