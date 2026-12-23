@@ -49,11 +49,8 @@ describe("G9 zone d'intervention", () => {
     expect(z?.regionNom).toBe("Pays de la Loire");
   });
 
-  it("Grenoble n'est jamais une grande ville proposée ; elle reste la ville propre de son apporteur", () => {
-    expect(noms(zoneIntervention({ departement: "69" }))).not.toContain("Grenoble");
-    expect(grandesVillesDeRegion("auvergne-rhone-alpes").map((v) => v.nom)).not.toContain(
-      "Grenoble",
-    );
+  it("Grenoble (siège) peut être une grande ville de sa région ; elle reste aussi la ville propre de son apporteur", () => {
+    expect(grandesVillesDeRegion("auvergne-rhone-alpes").map((v) => v.nom)).toContain("Grenoble");
     const g = zoneIntervention({ departement: "38", ville: "Grenoble", afficherVille: true });
     expect(noms(g)[0]).toBe("Grenoble");
   });

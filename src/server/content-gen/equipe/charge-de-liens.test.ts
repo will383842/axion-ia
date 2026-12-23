@@ -156,10 +156,9 @@ describe("charge de liens", () => {
     expect(d.generer).not.toHaveBeenCalled();
   });
 
-  it("message refusé (prix, Grenoble, promesse, tutoiement, lien absent) : modèle écarté, texte sobre", async () => {
+  it("message refusé (prix, promesse, tutoiement, lien absent) : modèle écarté, texte sobre", async () => {
     const mauvais = [
       "Bonjour, notre offre à 990 € https://axion-ia.com/fr/blog/ia-pme",
-      "Bonjour, de Grenoble https://axion-ia.com/fr/blog/ia-pme",
       "Bonjour, résultat garanti https://axion-ia.com/fr/blog/ia-pme",
       "Salut, tu peux regarder https://axion-ia.com/fr/blog/ia-pme",
       "Bonjour, sans lien",
@@ -173,7 +172,7 @@ describe("charge de liens", () => {
     if (r.statut !== "occasions") throw new Error("attendu : occasions");
     for (const o of r.occasions) {
       expect(o.message).toContain(ARTICLE.articleUrl);
-      expect(o.message).not.toMatch(/€|grenoble|garanti|\btu\b/i);
+      expect(o.message).not.toMatch(/€|garanti|\btu\b/i);
       expect(o.message).toMatch(/vous/i);
     }
     expect(d.generer).toHaveBeenCalledTimes(1);

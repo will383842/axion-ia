@@ -55,7 +55,7 @@ const nombres = (t: string): Set<string> =>
   new Set((t.match(CHIFFRES) ?? []).map((n) => n.replace(/[\s  ]/g, "")));
 
 /**
- * Contrôles d'un texte proposé : longueur, interdits (dont « Grenoble »), et REFUS de tout chiffre
+ * Contrôles d'un texte proposé : longueur, interdits, et REFUS de tout chiffre
  * absent du texte actuel (un prix ou un nombre inventé n'entre jamais).
  */
 export function verifierTexteMeta(

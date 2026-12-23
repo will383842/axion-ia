@@ -150,6 +150,10 @@ export async function decisionFactCheckClaude(
     recherches: resultat.recherches,
   };
   if (refutees.length === 0 && nonVerifiees.length === 0 && manquantes === 0) {
+    // ACTU-FC : « passé » exige au moins un fait RECOUPÉ (une source). Des affirmations sans aucune
+    // source ne sont pas vérifiées : relecture humaine (signal de fond), jamais « passé ».
+    if (resultat.sources.length === 0)
+      return { ...base, barriere: barriereAucunFaitRecoupe(affirmations.length) };
     return { ...base, barriere: null, affirmationsCouvertes: claims.length };
   }
   return {
@@ -168,6 +172,15 @@ export async function decisionFactCheckClaude(
         })),
       },
     },
+  };
+}
+
+/** Contrôle sans aucun fait recoupé (aucune source) : « non vérifié », jamais « passé ». */
+function barriereAucunFaitRecoupe(affirmations: number): BarriereRelecture {
+  return {
+    code: "fact-check-claude",
+    libelle: `Fact-check par Claude : ${affirmations} affirmation(s) à vérifier, aucun fait recoupé (aucune source) — article NON vérifié, relecture humaine`,
+    detail: { non_verifiees: affirmations, aucun_fait_recoupe: true },
   };
 }
 
@@ -232,6 +245,9 @@ async function decisionDeuxPhases(
     recherches: r.recherches + dossier.recherches,
   };
   if (r.aRetirer.length === 0) {
+    if (r.sources.length === 0) {
+      return { ...base, barriere: barriereAucunFaitRecoupe(phrases.length), phrasesARetirer: [] };
+    }
     return { ...base, barriere: null, phrasesARetirer: [], affirmationsCouvertes: nbClaims };
   }
   return {
