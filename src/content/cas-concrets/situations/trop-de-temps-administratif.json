@@ -16,7 +16,7 @@
   "parties": [
     {
       "intertitre": "Attraper les pièces dès leur arrivée",
-      "texte": "Une pièce rangée le jour même ne se cherche plus. Choisissez un seul point d'arrivée pour les factures, les courriers et les tickets : une boîte, un dossier partagé, une photo depuis le téléphone.\n\nFixez ensuite une règle de nom simple : date, émetteur, montant. Les documents douteux vont dans une courte pile que quelqu'un tranche.",
+      "texte": "Une pièce rangée le jour même ne se cherche plus. Choisissez un seul point d'arrivée pour les factures, les courriers et les tickets : une boîte, un dossier partagé, une photo depuis le téléphone. Pour les factures électroniques, interrogez votre expert-comptable.\n\nFixez ensuite une règle de nom simple : date, émetteur, montant. Les documents douteux vont dans une courte pile que quelqu'un tranche.",
       "cas": [
         {
           "id": "AA-03",

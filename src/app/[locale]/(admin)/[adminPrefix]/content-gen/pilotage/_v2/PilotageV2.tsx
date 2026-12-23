@@ -55,6 +55,8 @@ import { IndexNowBloc } from "./IndexNowBloc";
 import { VerificationsMoteurs, type VerificationMoteur } from "./VerificationsMoteurs";
 import { VisitesIA } from "./VisitesIA";
 import { CalendrierGoogleBloc } from "./CalendrierGoogle";
+import { ResultatsEnrichis } from "./ResultatsEnrichis";
+import type { VueApparences } from "@/server/seo-pilotage/lecture-unique/apparences";
 import type { CalendrierGoogle } from "@/server/seo-pilotage/lecture-unique/calendrier-google";
 import { RequeteProspect } from "./RequeteProspect";
 import type { EstimationRequeteProspect } from "@/server/seo-pilotage/lecture-unique/requete-prospect";
@@ -538,6 +540,8 @@ interface Props {
   readonly audience?: DonneesAudience | undefined;
   /** Onglet « Google » : calendrier des mises à jour et baisses expliquées (`null` = illisible ou non chargé). */
   readonly calendrier?: CalendrierGoogle | null | undefined;
+  /** Onglet « Google » : résultats enrichis ; `undefined` = bloc éteint, `null` = illisible. */
+  readonly apparences?: VueApparences | null | undefined;
   /** Onglet « Google » : estimation requête → prospect (`null` = illisible ou non chargée). */
   readonly requeteProspect?: EstimationRequeteProspect | null | undefined;
   /** Onglet « Google » : part marque officielle / heuristique, ou « classement officiel indisponible ». */
@@ -621,6 +625,7 @@ export function PilotageV2({
   iaBing = null,
   prospectsObjectifs,
   calendrier = null,
+  apparences,
   requeteProspect = null,
   marqueLibelle,
   opportunitesValeur,
@@ -747,6 +752,11 @@ export function PilotageV2({
           <Section id="sec-calendrier" titre="Mises à jour de Google et baisses">
             <CalendrierGoogleBloc donnees={calendrier} />
           </Section>
+          {apparences !== undefined ? (
+            <Section id="sec-enrichis" titre="Résultats enrichis">
+              <ResultatsEnrichis donnees={apparences} />
+            </Section>
+          ) : null}
           <Section id="sec-pages" titre="Pages du site">
             <Pages lignes={m.pages} base={base} type={type} />
           </Section>

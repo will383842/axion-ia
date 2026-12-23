@@ -92,14 +92,14 @@
   ],
   "exemple": {
     "intertitre": "Lire la date qui compte vraiment",
-    "entree": "Une entreprise fictive suit quatre contrats. Elle note la fin et le préavis inscrits dans chacun. Elle place son rappel à la fin du mois qui précède la date limite pour agir.",
+    "entree": "Une entreprise fictive suit quatre contrats. Elle note la fin et le préavis inscrits dans chacun. Elle place son rappel au dernier jour ouvré du mois qui précède la date limite pour agir.",
     "tableau": {
       "titre": "Exemple fictif : quatre contrats classés par date de rappel",
       "colonnes": ["Contrat", "Fin", "Préavis noté", "Agir avant le", "Rappel le"],
       "lignes": [
         ["Téléphonie", "31 mars 2027", "2 mois", "31 janvier 2027", "31 décembre 2026"],
-        ["Entretien", "30 juin 2027", "3 mois", "30 mars 2027", "28 février 2027"],
-        ["Véhicule", "30 septembre 2027", "6 mois", "30 mars 2027", "28 février 2027"],
+        ["Entretien", "30 juin 2027", "3 mois", "30 mars 2027", "26 février 2027"],
+        ["Véhicule", "30 septembre 2027", "6 mois", "30 mars 2027", "26 février 2027"],
         ["Gardiennage", "31 mai 2027", "1 mois", "30 avril 2027", "31 mars 2027"]
       ]
     },
