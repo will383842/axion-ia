@@ -224,6 +224,14 @@ Réarmer (Will seulement) : dans Coolify, poser `SEO_EQUIPE_DISJONCTEUR_REARME_L
 moment (ex. `2027-01-15T09:00:00Z`) sur le site **et** le worker, puis redémarrer. Date invalide ou future :
 ignorée. Si la dépense est encore au-delà d'un plafond, l'arrêt revient aussitôt.
 
+## Contrôle par gabarit après mise en ligne (hors tableau : variable GitHub)
+
+`CONTROLE_MISE_EN_LIGNE_ENABLED` n'est **pas** une variable de Coolify : c'est une variable du dépôt GitHub
+(Settings, Secrets and variables, Actions, Variables), éteinte si absente. À `true`, le job `warm` de
+`deploy-coolify.yml` compte par famille de pages les codes HTTP, les noindex et l'état du cache, les compare
+au déploiement précédent, et alerte la console si une part monte de plus de 2 points. Le premier passage
+n'a rien à comparer : il n'alerte pas. Un échec du contrôle ne touche jamais la mise en ligne.
+
 ## Contrôle automatique
 
 `tests/unit/ci/pilotage-seo-drapeaux-et-variables-posables.spec.ts` vérifie que chaque
