@@ -7,7 +7,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { resoudre, hubDu } = vi.hoisted(() => ({ resoudre: vi.fn(), hubDu: vi.fn() }));
-vi.mock("@/lib/equipe/collaborateurs", () => ({ resoudreFicheEquipe: resoudre }));
+vi.mock("@/lib/equipe/collaborateurs", () => ({
+  resoudreFicheEquipe: resoudre,
+  lireReperesFiche: vi.fn(async () => null),
+}));
 vi.mock("@/lib/equipe/hubs-type-lecture", () => ({
   resoudreHubType: vi.fn(async () => null),
   hubDuMembre: hubDu,
