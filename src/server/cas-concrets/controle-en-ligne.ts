@@ -28,9 +28,11 @@ export interface Defaut {
 export interface ResultatControle {
   debut: string;
   fin: string;
+  /** `null` seulement si le contrôle est annulé ; « inconnue » si aucune réponse ne porte de version. */
   sha: string | null;
   vert: boolean;
-  derniereVague: string | null;
+  /** « aucune » si aucune page n'est ouverte. */
+  derniereVague: string;
   /** Nombre de pages ouvertes réellement lues (réponse 200, contenu reçu). */
   pages: number;
   defauts: Defaut[];
@@ -254,6 +256,7 @@ export async function controlerEnLigne(entree: EntreeControle): Promise<Resultat
   // Hub et pages de la liste entière : tous les liens qu'ils portent.
   const lies = new Set<string>();
   let listesCompletes = true;
+  let tropDeListes = false;
   const aLire = [CHEMIN_HUB];
   const prevues = new Set(aLire);
   while (aLire.length > 0) {
@@ -269,8 +272,16 @@ export async function controlerEnLigne(entree: EntreeControle): Promise<Resultat
       for (const cible of liens(l.texte, base)) {
         lies.add(cible);
         if (LISTE_PAGINEE.test(cible) && !prevues.has(cible)) {
-          if (prevues.size > PAGES_DE_LISTE_MAX) listesCompletes = false;
-          else {
+          if (prevues.size > PAGES_DE_LISTE_MAX) {
+            // Dit une seule fois : sans ce défaut, les liens ne seraient plus vérifiés en silence.
+            if (!tropDeListes)
+              generaux.push({
+                url: CHEMIN_HUB,
+                motif: "trop de pages de liste : liens non vérifiés",
+              });
+            tropDeListes = true;
+            listesCompletes = false;
+          } else {
             prevues.add(cible);
             aLire.push(cible);
           }
@@ -323,17 +334,18 @@ export async function controlerEnLigne(entree: EntreeControle): Promise<Resultat
   const derniereVague =
     ouvertes.map((p) => p.vague).sort((a, b) => numeroDeVague(a) - numeroDeVague(b))[
       ouvertes.length - 1
-    ] ?? null;
+    ] ?? "aucune";
 
   const annule = versions.size > 1;
   const defauts = annule
     ? [{ url: base, motif: "version du site changée pendant le contrôle : résultat annulé" }]
-    : [...generaux, ...parPage.flat(), ...parFermee.flat()].slice(0, DEFAUTS_MAX);
+    : // Les pages fermées d'abord : la limite ne doit jamais cacher une page interdite ouverte.
+      [...generaux, ...parFermee.flat(), ...parPage.flat()].slice(0, DEFAUTS_MAX);
 
   return {
     debut,
     fin: maintenant().toISOString(),
-    sha: annule ? null : ([...versions][0] ?? null),
+    sha: annule ? null : ([...versions][0] ?? "inconnue"),
     vert: defauts.length === 0,
     derniereVague,
     pages: lues,
