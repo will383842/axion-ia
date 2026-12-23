@@ -551,7 +551,9 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
 
   // P-images-1 : images, vidéos, Discover, Lens. Éteint sans SEO_IMAGES_VIDEOS_ENABLED (aucune lecture).
   const types = imagesVideosActif(env)
-    ? await sans(async () => alertesChuteTypes(await lireEntreeTypes(d.prisma, maintenant)))
+    ? await sans(async () =>
+        alertesChuteTypes(await lireEntreeTypes(d.prisma, maintenant), maintenant),
+      )
     : null;
 
   return [

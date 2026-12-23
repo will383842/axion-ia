@@ -8,6 +8,8 @@ import {
   type EntreeTypes,
 } from "../lecture";
 
+const LE = new Date("2026-12-23T00:00:00Z");
+
 const jours = (fin: string, n: number): string[] =>
   Array.from({ length: n }, (_, i) =>
     new Date(Date.parse(`${fin}T00:00:00Z`) - (n - 1 - i) * 86_400_000).toISOString().slice(0, 10),
@@ -30,19 +32,19 @@ function entree(type: string, avant: number, apres: number, fin = "2026-12-20"):
 
 describe("alerte de chute par type de recherche", () => {
   it("−30 % : alerte ; −29 % : rien", () => {
-    expect(alertesChuteTypes(entree("image", 100, 70))).toHaveLength(1);
-    expect(alertesChuteTypes(entree("image", 100, 71))).toEqual([]);
+    expect(alertesChuteTypes(entree("image", 100, 70), LE)).toHaveLength(1);
+    expect(alertesChuteTypes(entree("image", 100, 71), LE)).toEqual([]);
   });
 
   it("type sans données, sous le plancher ou jours manquants : rien", () => {
-    expect(alertesChuteTypes({ runs: [], lignes: [] })).toEqual([]);
-    expect(alertesChuteTypes(entree("video", 2, 0))).toEqual([]);
+    expect(alertesChuteTypes({ runs: [], lignes: [] }, LE)).toEqual([]);
+    expect(alertesChuteTypes(entree("video", 2, 0), LE)).toEqual([]);
     const e = entree("discover", 100, 10);
-    expect(alertesChuteTypes({ ...e, runs: e.runs.slice(3) })).toEqual([]);
+    expect(alertesChuteTypes({ ...e, runs: e.runs.slice(3) }, LE)).toEqual([]);
   });
 
   it("la clé porte le type, sans texte libre", () => {
-    expect(alertesChuteTypes(entree("discover", 100, 10))[0]?.cle).toBe("chute-type-discover");
+    expect(alertesChuteTypes(entree("discover", 100, 10), LE)[0]?.cle).toBe("chute-type-discover");
   });
 });
 
@@ -107,5 +109,67 @@ describe("interrupteur", () => {
       gscImportRun: { findMany: vi.fn().mockRejectedValue(new Error("x")) },
     } as never;
     expect(await lireImagesVideos(prisma, { SEO_IMAGES_VIDEOS_ENABLED: "true" })).toBeNull();
+  });
+});
+
+describe("relecture 377", () => {
+  it("Lens sans aucune ligne rendue par Google : « absent », pas un zéro", () => {
+    const e = entree("webMultimodal", 0, 0);
+    const v = composerVueTypes({ ...e, lignes: [] });
+    expect(v.find((t) => t.type === "webMultimodal")).toMatchObject({
+      etat: "absent",
+      courant: null,
+    });
+  });
+
+  it("relevés arrêtés depuis longtemps : plus d'alerte sur une vieille semaine", () => {
+    const e = entree("image", 100, 10, "2026-12-01");
+    expect(alertesChuteTypes(e, new Date("2026-12-05T00:00:00Z"))).toHaveLength(1);
+    expect(alertesChuteTypes(e, new Date("2026-12-23T00:00:00Z"))).toEqual([]);
+  });
+
+  it("modifications : chemin normalisé comme à l'import, sans doublon, assez anciennes", async () => {
+    const j = jours("2026-12-20", 40);
+    const findMany = vi.fn().mockResolvedValue([
+      {
+        url: "https://axion-ia.com/fr/A/",
+        appliqueeLe: new Date("2026-11-20T10:00:00Z"),
+      },
+      { url: "/fr/a", appliqueeLe: new Date("2026-11-20T08:00:00Z") },
+    ]);
+    const prisma = {
+      gscImportRun: {
+        findMany: vi.fn().mockResolvedValue(
+          j.map((jour) => ({
+            jour: new Date(`${jour}T00:00:00Z`),
+            typeRecherche: "image",
+            statut: "reussi",
+          })),
+        ),
+      },
+      gscPageJour: {
+        groupBy: vi.fn().mockResolvedValue(
+          j.map((jour) => ({
+            date: new Date(`${jour}T00:00:00Z`),
+            typeRecherche: "image",
+            chemin: "/fr/a",
+            _sum: { clics: 0, impressions: 10 },
+          })),
+        ),
+      },
+      seoModification: { findMany },
+    } as never;
+    const vue = await lireImagesVideos(
+      prisma,
+      { SEO_IMAGES_VIDEOS_ENABLED: "true" },
+      new Date("2026-12-23T00:00:00Z"),
+    );
+    expect(vue?.releves).toEqual([
+      { chemin: "/fr/a", jour: "2026-11-20", type: "image", avant: 70, j14: 70, j28: 70 },
+    ]);
+    // Les modifications trop récentes pour J+14 n'occupent pas les places du relevé.
+    expect(findMany.mock.calls[0]?.[0].where.appliqueeLe.lte).toEqual(
+      new Date("2026-12-09T00:00:00Z"),
+    );
   });
 });

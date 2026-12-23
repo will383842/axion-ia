@@ -10,6 +10,7 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import type { Alerte } from "../alertes/detecteurs";
+import { normaliserChemin } from "../donnees/chemins";
 import { lireClicsGoogleParTypeRecherche } from "../lecture-unique/clics-google";
 
 export const TYPES_SUIVIS = ["image", "video", "discover", "webMultimodal"] as const;
@@ -29,6 +30,10 @@ export const JOURS_MESURES_MIN_TYPE = 6;
 /** Assez d'historique pour J+28 après une modification récente. */
 export const JOURS_LUS = 70;
 const MODIFICATIONS_MAX = 20;
+/** Au-delà, le dernier relevé est trop vieux pour alerter (collecte arrêtée). */
+const AGE_MAX_ALERTE_JOURS = 10;
+/** Avant cet âge, J+14 n'est pas mesurable : la modification n'occupe pas une place du relevé. */
+const AGE_MIN_RELEVE_JOURS = 14;
 
 export function imagesVideosActif(
   env: Readonly<Record<string, string | undefined>> = process.env,
@@ -86,7 +91,9 @@ const somme = (lignes: ReadonlyArray<LigneType>): Totaux =>
 
 export function composerVueTypes(e: EntreeTypes): VueType[] {
   return TYPES_SUIVIS.map((type) => {
-    const jusquAu = [...joursImportes(e, type)].sort().at(-1) ?? null;
+    // Lens : Google peut répondre sans rien rendre. Aucune ligne = pas de donnée, jamais zéro.
+    const rien = type === "webMultimodal" && !e.lignes.some((l) => l.type === type);
+    const jusquAu = rien ? null : ([...joursImportes(e, type)].sort().at(-1) ?? null);
     if (jusquAu === null) {
       return {
         type,
@@ -111,8 +118,10 @@ export function composerVueTypes(e: EntreeTypes): VueType[] {
   });
 }
 
-export function alertesChuteTypes(e: EntreeTypes): Alerte[] {
+export function alertesChuteTypes(e: EntreeTypes, maintenant: Date): Alerte[] {
+  const limite = decaler(maintenant.toISOString().slice(0, 10), -AGE_MAX_ALERTE_JOURS);
   return composerVueTypes(e).flatMap((v) => {
+    if (v.jusquAu === null || v.jusquAu < limite) return [];
     const avant = v.precedent?.impressions;
     const apres = v.courant?.impressions;
     if (avant === undefined || apres === undefined || avant < PLANCHER_AFFICHAGES_TYPE) return [];
@@ -209,7 +218,10 @@ export async function lireImagesVideos(
       ? await prisma.seoModification.findMany({
           where: {
             etat: { in: ["appliquee", "mesuree"] },
-            appliqueeLe: { gte: new Date(maintenant.getTime() - 56 * 86_400_000) },
+            appliqueeLe: {
+              gte: new Date(maintenant.getTime() - 56 * 86_400_000),
+              lte: new Date(maintenant.getTime() - AGE_MIN_RELEVE_JOURS * 86_400_000),
+            },
             url: { not: "" },
           },
           orderBy: { appliqueeLe: "desc" },
@@ -217,19 +229,19 @@ export async function lireImagesVideos(
           select: { url: true, appliqueeLe: true },
         })
       : [];
-    const modifs = mods.flatMap((m) =>
-      m.appliqueeLe && m.url ? [{ chemin: cheminDe(m.url), appliqueeLe: m.appliqueeLe }] : [],
-    );
+    // Même forme de chemin qu'à l'import ; une page modifiée deux fois le même jour compte une fois.
+    const parCle = new Map<string, { chemin: string; appliqueeLe: Date }>();
+    for (const m of mods) {
+      const chemin = m.url ? normaliserChemin(m.url) : null;
+      if (!chemin || !m.appliqueeLe) continue;
+      parCle.set(`${chemin}|${m.appliqueeLe.toISOString().slice(0, 10)}`, {
+        chemin,
+        appliqueeLe: m.appliqueeLe,
+      });
+    }
+    const modifs = [...parCle.values()];
     return { types: composerVueTypes(entree), releves: releveModifications(modifs, entree) };
   } catch {
     return null;
-  }
-}
-
-function cheminDe(url: string): string {
-  try {
-    return new URL(url, "https://axion-ia.com").pathname;
-  } catch {
-    return url;
   }
 }
