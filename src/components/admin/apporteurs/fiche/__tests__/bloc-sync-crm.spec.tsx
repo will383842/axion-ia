@@ -360,9 +360,10 @@ const EMPLACEMENTS = [
 describe("BlocSyncCrm", () => {
   it.each([
     [{ etat: "synchronise", acquitteLe: ACQUITTEE.acquitteLe }, "synchronisé le 23 décembre 2026"],
-    [{ etat: "en_attente", dernierEssaiLe: null }, "CRM Pro : envoi en attente"],
+    [{ etat: "en_attente", dernierEssaiLe: null }, "CRM Pro : pas encore reçu"],
     [{ etat: "en_attente", dernierEssaiLe: ACQUITTEE.acquitteLe }, "(dernier essai le 23 déc"],
     [{ etat: "refuse", refuseLe: ACQUITTEE.acquitteLe }, "CRM Pro : refusé"],
+    [{ etat: "ignore", ignoreLe: ACQUITTEE.acquitteLe }, "CRM Pro : envoi ignoré par le CRM"],
     [
       {
         etat: "dernier_essai_echoue",

@@ -17,9 +17,11 @@ function texte(s: SuiviReseau): string {
     case "en_attente":
       return s.dernierEssaiLe
         ? `CRM Pro : envoi en attente (dernier essai le ${le(s.dernierEssaiLe)})`
-        : "CRM Pro : envoi en attente";
+        : "CRM Pro : pas encore reçu";
     case "refuse":
       return "CRM Pro : refusé";
+    case "ignore":
+      return "CRM Pro : envoi ignoré par le CRM";
     case "dernier_essai_echoue":
       return `CRM Pro : dernier essai échoué (dernier succès le ${le(s.dernierSuccesLe)})`;
     case "non_disponible":

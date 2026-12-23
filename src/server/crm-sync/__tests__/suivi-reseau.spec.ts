@@ -25,6 +25,7 @@ const ligne = (x: Partial<Parameters<typeof etatSuivi>[0] & object> = {}) => ({
   empreinteRefusee: null,
   refuseLe: null,
   dernierEssaiLe: null,
+  dernierCode: null,
   ...x,
 });
 
@@ -66,6 +67,19 @@ describe("etatSuivi", () => {
 
   it("jamais acquittée mais refusée : refusé, pas en attente", () => {
     expect(etatSuivi(ligne({ empreinteRefusee: "a", refuseLe: T(2) })).etat).toBe("refuse");
+  });
+
+  it.each([
+    ["sans accusé", null],
+    ["avec un accusé antérieur", T(1)],
+  ])("envoi ignoré par le CRM, %s : à part, pas refusé", (_cas, acquitteLe) => {
+    const l = ligne({
+      acquitteLe,
+      empreinteRefusee: "a",
+      refuseLe: T(2),
+      dernierCode: "200_ignore",
+    });
+    expect(etatSuivi(l)).toEqual({ etat: "ignore", ignoreLe: T(2) });
   });
 
   it("une moitié de refus ne compte pas", () => {
@@ -110,7 +124,13 @@ describe("lireSuiviReseau", () => {
     expect(await lireSuiviReseau("a1")).toEqual({ etat: "synchronise", acquitteLe: T(2) });
     expect(d.findUnique).toHaveBeenCalledWith({
       where: { apporteurId: "a1" },
-      select: { acquitteLe: true, empreinteRefusee: true, refuseLe: true, dernierEssaiLe: true },
+      select: {
+        acquitteLe: true,
+        empreinteRefusee: true,
+        refuseLe: true,
+        dernierEssaiLe: true,
+        dernierCode: true,
+      },
     });
   });
 
@@ -139,11 +159,16 @@ describe("compterSuiviReseau", () => {
       { id: "vieux" },
       { id: "refus" },
       { id: "rien" },
+      { id: "ignore" },
     ]);
     const lignes = [
       { apporteurId: "recu", ...ligne({ acquitteLe: T(19) }) },
       { apporteurId: "vieux", ...ligne({ acquitteLe: T(11) }) },
       { apporteurId: "refus", ...ligne({ empreinteRefusee: "a", refuseLe: T(19) }) },
+      {
+        apporteurId: "ignore",
+        ...ligne({ empreinteRefusee: "a", refuseLe: T(19), dernierCode: "200_ignore" }),
+      },
       // Retiré du réseau : acquitté, mais plus contresigné au sens de l'envoi.
       { apporteurId: "retire", ...ligne({ acquitteLe: T(1) }) },
     ];
@@ -151,9 +176,10 @@ describe("compterSuiviReseau", () => {
       lignes.filter((l) => where.apporteurId.in.includes(l.apporteurId)),
     );
     expect(await compterSuiviReseau()).toEqual({
-      contresignes: 4,
+      contresignes: 5,
       recus: 2,
       refuses: 1,
+      ignores: 1,
       jamaisRecus: 2,
       recusAnciens: 1,
     });

@@ -129,7 +129,7 @@ export default async function SynchroCrmPage({ params }: PageProps): Promise<Rea
             <p className="basis-full text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]">
               {arrivees === "non_disponible"
                 ? "Arrivées des apporteurs : non disponible"
-                : `Apporteurs contresignés : ${arrivees.contresignes} · reçus : ${arrivees.recus} · refusés : ${arrivees.refuses} · jamais reçus : ${arrivees.jamaisRecus} · reçus il y a plus de 8 jours : ${arrivees.recusAnciens}`}
+                : `Apporteurs contresignés : ${arrivees.contresignes} · reçus : ${arrivees.recus} · refusés : ${arrivees.refuses} · ignorés par le CRM : ${arrivees.ignores} · jamais reçus : ${arrivees.jamaisRecus} · reçus il y a plus de 8 jours : ${arrivees.recusAnciens}`}
             </p>
           )}
         </div>

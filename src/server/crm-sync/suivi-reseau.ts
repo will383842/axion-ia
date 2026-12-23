@@ -19,6 +19,7 @@ const SELECT_ETAT = {
   empreinteRefusee: true,
   refuseLe: true,
   dernierEssaiLe: true,
+  dernierCode: true,
 } as const;
 
 export interface LigneSuivi {
@@ -26,11 +27,13 @@ export interface LigneSuivi {
   empreinteRefusee: string | null;
   refuseLe: Date | null;
   dernierEssaiLe: Date | null;
+  dernierCode: string | null;
 }
 
 export type EtatSuivi =
   | { etat: "en_attente"; dernierEssaiLe: Date | null }
   | { etat: "refuse"; refuseLe: Date }
+  | { etat: "ignore"; ignoreLe: Date }
   | { etat: "dernier_essai_echoue"; dernierSuccesLe: Date; dernierEssaiLe: Date }
   | { etat: "synchronise"; acquitteLe: Date };
 
@@ -38,10 +41,13 @@ export type SuiviReseau = EtatSuivi | { etat: "non_disponible" };
 
 export interface CompteursReseau {
   contresignes: number;
-  /** Arrivés au moins une fois. `recus + jamaisRecus = contresignes`. */
+  /** Arrivés au moins une fois (accusé de réception). */
   recus: number;
   /** Refus en cours, arrivé auparavant ou non. */
   refuses: number;
+  /** Dernier envoi ignoré par le CRM, arrivé auparavant ou non. Jamais compté dans `refuses`. */
+  ignores: number;
+  /** Ni accusé de réception, ni envoi ignoré (un envoi ignoré prouve que le CRM a la fiche). */
   jamaisRecus: number;
   /** Dernier succès de plus de 8 jours (compris dans `recus`). */
   recusAnciens: number;
@@ -55,6 +61,8 @@ export function etatSuivi(ligne: LigneSuivi | null): EtatSuivi {
   const refuseLe = ligne?.empreinteRefusee ? ligne.refuseLe : null;
   if (!ligne || (!ligne.acquitteLe && !refuseLe))
     return { etat: "en_attente", dernierEssaiLe: ligne?.dernierEssaiLe ?? null };
+  // `reseau-apporteur.ts` pose `refuseLe` aussi sur « 200_ignore » (nouvel essai après 24 h).
+  if (refuseLe && ligne.dernierCode === "200_ignore") return { etat: "ignore", ignoreLe: refuseLe };
   if (refuseLe) return { etat: "refuse", refuseLe };
   const acquitteLe = ligne.acquitteLe!;
   const essai = ligne.dernierEssaiLe;
@@ -90,7 +98,8 @@ export async function compterSuiviReseau(): Promise<CompteursReseau | "non_dispo
   if (!isCrmSyncReseauEnabled()) return null;
   try {
     const ids = await lireIdsContresignes();
-    const bilan = { contresignes: ids.length, recus: 0, refuses: 0, recusAnciens: 0 };
+    const bilan = { contresignes: ids.length, recus: 0, refuses: 0, ignores: 0, recusAnciens: 0 };
+    let ignoresSansAccuse = 0;
     const limite = Date.now() - ANCIEN_APRES_MS;
     for (let debut = 0; debut < ids.length; debut += PAGE) {
       const lignes = await prisma.crmReseauSynchro.findMany({
@@ -98,13 +107,18 @@ export async function compterSuiviReseau(): Promise<CompteursReseau | "non_dispo
         select: SELECT_ETAT,
       });
       for (const ligne of lignes) {
-        if (etatSuivi(ligne).etat === "refuse") bilan.refuses += 1;
+        const { etat } = etatSuivi(ligne);
+        if (etat === "refuse") bilan.refuses += 1;
+        if (etat === "ignore") {
+          bilan.ignores += 1;
+          if (!ligne.acquitteLe) ignoresSansAccuse += 1;
+        }
         if (!ligne.acquitteLe) continue;
         bilan.recus += 1;
         if (ligne.acquitteLe.getTime() < limite) bilan.recusAnciens += 1;
       }
     }
-    return { ...bilan, jamaisRecus: bilan.contresignes - bilan.recus };
+    return { ...bilan, jamaisRecus: bilan.contresignes - bilan.recus - ignoresSansAccuse };
   } catch (err) {
     signaler(err);
     return "non_disponible";
