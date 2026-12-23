@@ -5,7 +5,8 @@
  * Jours définitifs (`provisoire = false`) jusqu'à J-3, puis un second appel `dataState: "all"` pour les
  * jours récents (`provisoire = true`). Un type sans ligne un jour où le site a des données vaut 0 (l'API
  * n'envoie pas les zéros) ; un type disparu ne vaut 0 que pour les jours pas encore définitifs.
- * Idempotent (unique jour × type). Table absente : saut, jamais un échec.
+ * Idempotent (unique jour × type). Table absente : saut. Totaux refusés par Google ou écriture en panne :
+ * la tâche échoue (le battement ne la compte pas comme passée).
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
@@ -96,7 +97,7 @@ function construire(
   return [...lignes.values()];
 }
 
-/** Rend le nombre de lignes écrites ; 0 si la table est absente ou si une lecture de Google échoue. */
+/** Rend le nombre de lignes écrites ; 0 si la table est absente. Lève si les totaux ne sont pas lus. */
 export async function archiverApparences(e: EntreeArchive): Promise<number> {
   const table = e.prisma.gscApparenceJour;
   if (!table) return 0;
@@ -121,7 +122,8 @@ export async function archiverApparences(e: EntreeArchive): Promise<number> {
   });
   if (totaux.etat !== "ok") {
     console.warn(`[apparences-gsc] archive non écrite : totaux refusés (${totaux.etat})`);
-    return 0;
+    // La tâche ne doit pas se dire faite : le relevé `gsc:apparences` est déjà écrit.
+    throw new Error(`[apparences-gsc] archive non écrite (${totaux.etat})`);
   }
   // Type sans aucune ligne sur la fenêtre (retiré par Google, par exemple) : 0 pour les nouveaux jours
   // seulement. Un jour définitif déjà archivé n'est jamais réécrit à 0 : l'historique serait perdu, et

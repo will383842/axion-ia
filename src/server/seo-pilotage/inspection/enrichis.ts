@@ -86,7 +86,7 @@ interface RichDetaille {
   }>;
 }
 
-/** `null` = résultat absent (inconnu) : rien à écrire. Liste vide = une ligne témoin. */
+/** `null` = rien reçu : rien à écrire. Résultat vide (`{}` ou liste vide) = une ligne témoin. */
 export function detaillerEnrichis(brut: RichDetaille | null | undefined): DetailEnrichi | null {
   if (!brut) return null;
   const parType = new Map<

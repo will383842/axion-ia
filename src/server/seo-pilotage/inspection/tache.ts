@@ -40,8 +40,10 @@ export async function inspecterAvecEtat(url: string): Promise<ResultatInspection
   return {
     etat: "ok",
     enrichis: resumerEnrichis(r.resultat?.richResultsResult),
+    // Google omet `richResultsResult` quand la page n'a AUCUN résultat enrichi : l'absence, dans une
+    // réponse réussie, est « aucun » (ligne `_aucun`) et non « inconnu ».
     detailEnrichis: detaillerEnrichis(
-      r.resultat?.richResultsResult as Parameters<typeof detaillerEnrichis>[0],
+      (r.resultat?.richResultsResult ?? {}) as Parameters<typeof detaillerEnrichis>[0],
     ),
     resultat: {
       verdict: s?.verdict?.slice(0, 40) ?? null,

@@ -12,6 +12,7 @@
  * Aucune requête de recherche ni donnée personnelle ici : des chemins de pages publiques.
  */
 import { canoniqueDivergente, type DetailEnrichi, type ResumeEnrichi } from "./enrichis";
+import { avertirEchecArchive } from "./enrichis-archive";
 import { choisirPages, type CandidatInspection } from "./priorites";
 import { INTERVALLE_MIN_MS, reserverInspections, type MagasinQuota } from "./quota";
 
@@ -44,7 +45,7 @@ export type ResultatInspection =
       readonly resultat: Partial<Omit<LigneInspection, "chemin">>;
       /** Résultats enrichis lus dans la réponse (`null` = Google n'en a pas rendu). */
       readonly enrichis?: ReadonlyArray<ResumeEnrichi> | null;
-      /** P-mesure-3 : détail pour l'archive en base (`null` = résultat absent, inconnu). */
+      /** P-mesure-3 : détail pour l'archive en base (aucun résultat enrichi = ligne `_aucun`). */
       readonly detailEnrichis?: DetailEnrichi | null;
     }
   | { readonly etat: "quota" | "identifiants_absents" | "erreur" };
@@ -57,6 +58,8 @@ export interface BilanRotation {
   ecrites: number;
   inchangees: number;
   echecs: number;
+  /** P-mesure-3 : pages dont l'archive des résultats enrichis a échoué. */
+  enrichisEchecs: number;
   arret: ArretRotation;
 }
 
@@ -128,6 +131,7 @@ export async function executerRotation(deps: DepsRotation): Promise<BilanRotatio
     ecrites: 0,
     inchangees: 0,
     echecs: 0,
+    enrichisEchecs: 0,
     arret: "fini",
   };
   const candidats = await deps.chargerCandidats();
@@ -212,8 +216,8 @@ export async function executerRotation(deps: DepsRotation): Promise<BilanRotatio
     if (deps.archiverEnrichis && r.detailEnrichis) {
       try {
         await deps.archiverEnrichis(page.chemin, r.detailEnrichis, apres.dernierPassageRobot);
-      } catch {
-        // best-effort
+      } catch (err) {
+        if (bilan.enrichisEchecs++ === 0) avertirEchecArchive(err);
       }
     }
     await deps.marquerVue(page.chemin, deps.maintenant());

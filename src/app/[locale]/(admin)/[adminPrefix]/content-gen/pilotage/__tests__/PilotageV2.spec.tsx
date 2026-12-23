@@ -363,7 +363,6 @@ describe("P-mesure-3 : résultats enrichis lus à l'inspection", () => {
   it("section absente sans interrupteur ; affichée sans l'archive des apparences", () => {
     expect(avec(undefined)).not.toContain("sec-enrichis");
     const html = avec({
-      tronque: false,
       jours: [
         {
           jour: "2026-12-02",
@@ -379,6 +378,23 @@ describe("P-mesure-3 : résultats enrichis lus à l'inspection", () => {
   });
   it("illisible : « Indisponible », pas un zéro ; série vide : état vide", () => {
     expect(avec(null)).toContain("Indisponible");
-    expect(avec({ jours: [], tronque: false })).toContain("Pas encore de relevé");
+    expect(avec({ jours: [] })).toContain("Pas encore de relevé");
+  });
+  it("un type tombé à 0 reste affiché à 0, en tête", () => {
+    const t = (pages: number) => ({
+      pages,
+      elements: pages,
+      valides: pages,
+      erreurs: 0,
+      avertissements: 0,
+    });
+    const html = avec({
+      jours: [
+        { jour: "2026-12-01", chemins: 7, types: { FAQ: t(2), Offres: t(5) } },
+        { jour: "2026-12-02", chemins: 7, types: { FAQ: t(2) } },
+      ],
+    });
+    expect(html).toContain("Offres : éléments valides");
+    expect(html.indexOf("Offres")).toBeLessThan(html.indexOf("FAQ"));
   });
 });

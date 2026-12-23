@@ -4,26 +4,21 @@
  * La rotation n'inspecte qu'une partie des pages chaque jour : une somme par jour ne se compare pas.
  * La valeur d'un jour D est le DERNIER ÉTAT CONNU de chaque chemin à la date D, avec le nombre de
  * chemins couverts. Table absente = série vide ; autre panne = `null` (jamais un faux zéro).
+ *
+ * L'agrégation se fait EN BASE : la requête rend, par jour et par type, ce qui CHANGE ce jour-là
+ * (l'état d'un chemin est ajouté à sa visite, retiré à la suivante). La mémoire ne porte donc que
+ * jours × types, jamais les lignes. Une amorce est lue avant le premier jour affiché : sans elle,
+ * les pages pas encore revisitées manqueraient au début et la courbe monterait à tort.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
-import { ajouterJours, enDate, enJour } from "../ingestion/dates";
+import { ajouterJours, enJour } from "../ingestion/dates";
 import { TYPE_AUCUN } from "../inspection/enrichis";
 import { estTableAbsente } from "../interrupteur";
 
 export const JOURS_LUS_ENRICHIS = 60;
-/** Borne dure de lecture : au-delà, les jours les plus anciens sont laissés de côté. */
-export const LIGNES_LUES_MAX = 200_000;
-
-export interface LigneEnrichieLue {
-  readonly chemin: string;
-  readonly jour: string;
-  readonly type: string;
-  readonly elements: number;
-  readonly valides: number;
-  readonly erreurs: number;
-  readonly avertissements: number;
-}
+/** Jours lus avant le premier jour affiché, pour connaître l'état des pages à cette date. */
+export const JOURS_AMORCE_ENRICHIS = 31;
 
 export interface TotalEnrichi {
   pages: number;
@@ -31,6 +26,12 @@ export interface TotalEnrichi {
   valides: number;
   erreurs: number;
   avertissements: number;
+}
+
+/** Variation d'un type un jour donné. Sous `TYPE_AUCUN`, `pages` compte les chemins NOUVEAUX. */
+export interface DeltaEnrichi extends Readonly<TotalEnrichi> {
+  readonly jour: string;
+  readonly type: string;
 }
 
 export interface JourEnrichi {
@@ -42,81 +43,100 @@ export interface JourEnrichi {
 
 export interface SerieEnrichis {
   readonly jours: ReadonlyArray<JourEnrichi>;
-  /** Vrai quand la borne de lecture a été atteinte : couverture partielle au début. */
-  readonly tronque: boolean;
 }
 
-export function construireSerieEnrichis(lignes: ReadonlyArray<LigneEnrichieLue>): JourEnrichi[] {
-  const parJour = new Map<string, Map<string, LigneEnrichieLue[]>>();
-  for (const l of lignes) {
-    const jour = parJour.get(l.jour) ?? new Map<string, LigneEnrichieLue[]>();
-    parJour.set(l.jour, jour);
-    const chemin = jour.get(l.chemin);
-    if (chemin) chemin.push(l);
-    else jour.set(l.chemin, [l]);
+/** Cumule les variations ; ne rend que les jours à partir de `premierJour`. */
+export function cumulerDeltas(
+  deltas: ReadonlyArray<DeltaEnrichi>,
+  premierJour: string,
+): JourEnrichi[] {
+  const parJour = new Map<string, DeltaEnrichi[]>();
+  for (const d of deltas) {
+    const jour = parJour.get(d.jour);
+    if (jour) jour.push(d);
+    else parJour.set(d.jour, [d]);
   }
-  const etat = new Map<string, LigneEnrichieLue[]>();
+  let chemins = 0;
   const totaux = new Map<string, TotalEnrichi>();
-  const compter = (l: LigneEnrichieLue, sens: 1 | -1): void => {
-    if (l.type === TYPE_AUCUN) return;
-    const t = totaux.get(l.type) ?? {
-      pages: 0,
-      elements: 0,
-      valides: 0,
-      erreurs: 0,
-      avertissements: 0,
-    };
-    t.pages += sens;
-    t.elements += sens * l.elements;
-    t.valides += sens * l.valides;
-    t.erreurs += sens * l.erreurs;
-    t.avertissements += sens * l.avertissements;
-    if (t.pages === 0) totaux.delete(l.type);
-    else totaux.set(l.type, t);
-  };
-  return [...parJour.keys()].sort().map((jour): JourEnrichi => {
-    for (const [chemin, nouvelles] of parJour.get(jour)!) {
-      for (const l of etat.get(chemin) ?? []) compter(l, -1);
-      for (const l of nouvelles) compter(l, 1);
-      etat.set(chemin, nouvelles);
+  const sortie: JourEnrichi[] = [];
+  for (const jour of [...parJour.keys()].sort()) {
+    for (const d of parJour.get(jour)!) {
+      if (d.type === TYPE_AUCUN) {
+        chemins += d.pages;
+        continue;
+      }
+      const t = totaux.get(d.type) ?? {
+        pages: 0,
+        elements: 0,
+        valides: 0,
+        erreurs: 0,
+        avertissements: 0,
+      };
+      t.pages += d.pages;
+      t.elements += d.elements;
+      t.valides += d.valides;
+      t.erreurs += d.erreurs;
+      t.avertissements += d.avertissements;
+      totaux.set(d.type, t);
     }
-    return {
+    if (jour < premierJour) continue;
+    sortie.push({
       jour,
-      chemins: etat.size,
-      types: Object.fromEntries([...totaux].map(([type, t]) => [type, { ...t }])),
-    };
-  });
+      chemins,
+      types: Object.fromEntries(
+        [...totaux].filter(([, t]) => t.pages > 0).map(([type, t]) => [type, { ...t }]),
+      ),
+    });
+  }
+  return sortie;
+}
+
+/** Table absente vue par une requête SQL directe : P2010 avec le code Postgres 42P01. */
+function tableSqlAbsente(err: unknown): boolean {
+  const e = err as { code?: unknown; meta?: { code?: unknown } } | null;
+  return estTableAbsente(err) || (e?.code === "P2010" && e.meta?.code === "42P01");
 }
 
 export async function serieEnrichisParType(
-  prisma: Partial<Pick<PrismaClient, "gscInspectionEnrichi">>,
+  prisma: Partial<Pick<PrismaClient, "$queryRaw">>,
   maintenant: Date,
 ): Promise<SerieEnrichis | null> {
-  if (!prisma.gscInspectionEnrichi) return null;
+  if (!prisma.$queryRaw) return null;
+  const premierJour = ajouterJours(enJour(maintenant), -JOURS_LUS_ENRICHIS);
+  const amorce = ajouterJours(premierJour, -JOURS_AMORCE_ENRICHIS);
   try {
-    const lues = await prisma.gscInspectionEnrichi.findMany({
-      where: { jour: { gte: enDate(ajouterJours(enJour(maintenant), -JOURS_LUS_ENRICHIS)) } },
-      select: {
-        chemin: true,
-        jour: true,
-        type: true,
-        elements: true,
-        valides: true,
-        erreurs: true,
-        avertissements: true,
-      },
-      orderBy: { jour: "desc" },
-      take: LIGNES_LUES_MAX,
-    });
-    const tronque = lues.length === LIGNES_LUES_MAX;
-    // Borne atteinte : le plus ancien jour lu est incomplet, on l'écarte.
-    const coupe = tronque ? lues.at(-1)!.jour.getTime() : -Infinity;
-    const lignes = lues
-      .filter((l) => l.jour.getTime() > coupe)
-      .map((l) => ({ ...l, jour: enJour(l.jour) }));
-    return { jours: construireSerieEnrichis(lignes), tronque };
+    const deltas = await prisma.$queryRaw<DeltaEnrichi[]>`
+      WITH lignes AS (
+        SELECT chemin, jour, type, elements, valides, erreurs, avertissements
+        FROM gsc_inspection_enrichi
+        WHERE jour >= ${amorce}::date
+      ),
+      visites AS (
+        SELECT chemin, jour,
+          LEAD(jour) OVER (PARTITION BY chemin ORDER BY jour) AS suivante,
+          ROW_NUMBER() OVER (PARTITION BY chemin ORDER BY jour) AS rang
+        FROM (SELECT DISTINCT chemin, jour FROM lignes) AS d
+      ),
+      variations AS (
+        SELECT jour, type, 1 AS pages, elements, valides, erreurs, avertissements
+        FROM lignes WHERE type <> ${TYPE_AUCUN} AND elements > 0
+        UNION ALL
+        SELECT v.suivante, l.type, -1, -l.elements, -l.valides, -l.erreurs, -l.avertissements
+        FROM lignes l JOIN visites v ON v.chemin = l.chemin AND v.jour = l.jour
+        WHERE v.suivante IS NOT NULL AND l.type <> ${TYPE_AUCUN} AND l.elements > 0
+        UNION ALL
+        SELECT jour, ${TYPE_AUCUN}, CASE WHEN rang = 1 THEN 1 ELSE 0 END, 0, 0, 0, 0
+        FROM visites
+      )
+      SELECT to_char(jour, 'YYYY-MM-DD') AS jour, type,
+        SUM(pages)::int AS pages, SUM(elements)::int AS elements, SUM(valides)::int AS valides,
+        SUM(erreurs)::int AS erreurs, SUM(avertissements)::int AS avertissements
+      FROM variations
+      GROUP BY variations.jour, type
+      ORDER BY variations.jour, type`;
+    return { jours: cumulerDeltas(deltas, premierJour) };
   } catch (err) {
-    if (estTableAbsente(err)) return { jours: [], tronque: false };
+    if (tableSqlAbsente(err)) return { jours: [] };
     console.warn(
       `[inspection] résultats enrichis illisibles : ${err instanceof Error ? err.name : "erreur"}`,
     );

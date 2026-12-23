@@ -20,3 +20,5 @@ CREATE TABLE "gsc_inspection_enrichi" (
 CREATE UNIQUE INDEX "gsc_inspection_enrichi_chemin_jour_type_key" ON "gsc_inspection_enrichi"("chemin", "jour", "type");
 
 CREATE INDEX "gsc_inspection_enrichi_type_jour_idx" ON "gsc_inspection_enrichi"("type", "jour");
+
+CREATE INDEX "gsc_inspection_enrichi_jour_idx" ON "gsc_inspection_enrichi"("jour");

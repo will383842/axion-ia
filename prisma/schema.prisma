@@ -19856,6 +19856,7 @@ model GscInspectionEnrichi {
 
   @@unique([chemin, jour, type], map: "gsc_inspection_enrichi_chemin_jour_type_key")
   @@index([type, jour], map: "gsc_inspection_enrichi_type_jour_idx")
+  @@index([jour], map: "gsc_inspection_enrichi_jour_idx")
   @@map("gsc_inspection_enrichi")
 }
 

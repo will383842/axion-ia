@@ -10,6 +10,7 @@ const jourFr = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/
 const COURBES_MAX = 4;
 
 type Ligne = TotalEnrichi & { readonly type: string };
+const ZERO: TotalEnrichi = { pages: 0, elements: 0, valides: 0, erreurs: 0, avertissements: 0 };
 
 export function EnrichisInspection({ donnees }: { readonly donnees: SerieEnrichis | null }) {
   if (donnees === null) {
@@ -33,9 +34,16 @@ export function EnrichisInspection({ donnees }: { readonly donnees: SerieEnrichi
       </AdminCard>
     );
   }
-  const lignes: Ligne[] = Object.entries(dernier.types)
-    .map(([type, t]) => ({ type, ...t }))
-    .sort((a, b) => b.pages - a.pages || a.type.localeCompare(b.type));
+  // Tous les types vus sur la période : un type tombé à 0 reste affiché, et passe en tête.
+  const vus = new Set(donnees.jours.flatMap((j) => Object.keys(j.types)));
+  const lignes: Ligne[] = [...vus]
+    .map((type) => ({ type, ...(dernier.types[type] ?? ZERO) }))
+    .sort(
+      (a, b) =>
+        Number(b.pages === 0) - Number(a.pages === 0) ||
+        b.pages - a.pages ||
+        a.type.localeCompare(b.type),
+    );
   const colonnes: AdminTableColumn<Ligne>[] = [
     { key: "t", header: "Type", cell: (l) => <span className="break-all">{l.type}</span> },
     { key: "p", header: "Pages", align: "right", cell: (l) => nombre(l.pages) },
@@ -51,7 +59,6 @@ export function EnrichisInspection({ donnees }: { readonly donnees: SerieEnrichi
           Ce que Google lit dans nos pages, au dernier état connu de {nombre(dernier.chemins)} pages
           au {jourFr(dernier.jour)}. Seule une partie des pages est inspectée chaque jour : la
           couverture grandit avec le temps.
-          {donnees.tronque ? " Les jours les plus anciens ne sont pas affichés." : ""}
         </p>
         <AdminTable
           columns={colonnes}
