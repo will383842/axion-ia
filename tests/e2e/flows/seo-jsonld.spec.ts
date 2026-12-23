@@ -73,8 +73,7 @@ test.describe("SEO/AEO JSON-LD", () => {
         }),
       );
       const faqHub = jsonLd.find((n) => [n["@type"]].flat().includes("FAQPage")) as
-        | { mainEntity?: Array<{ name: string; acceptedAnswer: { text: string } }> }
-        | undefined;
+        { mainEntity?: Array<{ name: string; acceptedAnswer: { text: string } }> } | undefined;
       expect(faqHub?.mainEntity?.length ?? 0).toBeGreaterThan(0);
       for (const q of faqHub?.mainEntity ?? []) {
         expect(ecran, q.name).toContain(plat(q.name));
