@@ -5,7 +5,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import { LienSimple } from "@/components/ui/LienSimple";
+import { LienSimple } from "@/components/nav/LienSimple";
 
 vi.mock("@/i18n/navigation", () => ({
   getPathname: ({ href, locale }: { href: string; locale: string }) => `/${locale}${href}`,
@@ -30,7 +30,7 @@ describe("longues listes de liens : <a> serveur", () => {
     expect(html).toBe(
       '<a class="c" data-cta-tracking="t" href="/fr/implantations/ile-de-france/paris">Paris</a>',
     );
-    expect(lire("src/components/ui/LienSimple.tsx")).not.toMatch(/use client|prefetch=/);
+    expect(lire("src/components/nav/LienSimple.tsx")).not.toMatch(/use client|prefetch=/);
   });
 
   it("les listes de villes et de régions n'utilisent plus le Link client", () => {

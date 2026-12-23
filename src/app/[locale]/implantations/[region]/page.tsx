@@ -26,7 +26,7 @@ import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { CollaborateursProches } from "@/components/equipe/CollaborateursProches";
 import { Link } from "@/i18n/navigation";
-import { LienSimple } from "@/components/ui/LienSimple";
+import { LienSimple } from "@/components/nav/LienSimple";
 
 import { REGIONS, getRegion } from "@/content/regions";
 import { DONNEES_OUTRE_MER } from "@/content/regions-outre-mer";

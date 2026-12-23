@@ -26,7 +26,7 @@ import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Link } from "@/i18n/navigation";
-import { LienSimple } from "@/components/ui/LienSimple";
+import { LienSimple } from "@/components/nav/LienSimple";
 
 import { REGIONS } from "@/content/regions";
 import { getIndexableVillesCore } from "@/content/villes/core";
