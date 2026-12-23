@@ -12,6 +12,8 @@ const PHOTO = "e2e-bandeau-fiche-photo";
 /** Même rubrique que PHOTO : garantit au moins une image voisine. */
 const VOISINE = "e2e-bandeau-fiche-voisine";
 const LOGO = "e2e-bandeau-fiche-logo";
+/** Mots longs : quatre lignes de titre au téléphone, le cas le plus haut. */
+const LONGUE = "e2e-bandeau-fiche-longue";
 
 test.describe.configure({ mode: "serial" });
 
@@ -48,9 +50,10 @@ test.beforeAll(async () => {
   await semer(PHOTO, "audits", "Factures à ressaisir : alléger la paperasse du bureau");
   await semer(VOISINE, "audits", "Un devis relu avant l'envoi");
   await semer(LOGO, "logo", "Logo Axion IA horizontal sur fond blanc");
+  await semer(LONGUE, "audits", "Comptabilité professionnelle, organisation administrative");
 });
 test.afterAll(async () => {
-  await prisma.imageAsset.deleteMany({ where: { slug: { in: [PHOTO, VOISINE, LOGO] } } });
+  await prisma.imageAsset.deleteMany({ where: { slug: { in: [PHOTO, VOISINE, LOGO, LONGUE] } } });
   await prisma.$disconnect();
 });
 
@@ -75,6 +78,35 @@ for (const [width, height] of [
     }
   });
 }
+
+test("titre de quatre lignes : bouton au-dessus du bandeau, cadre de la même taille que les autres", async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [390, 664],
+    [390, 844],
+    [360, 740],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const cadres: number[] = [];
+    for (const slug of [PHOTO, LONGUE]) {
+      await page.goto(`/fr/galerie/${slug}`);
+      await expect(page.locator("[data-cookies-2027]")).toBeVisible();
+      cadres.push((await page.locator(".gf-cadre").first().boundingBox())!.height);
+    }
+    expect(cadres[0], `cadre à ${width} × ${height}`).toBe(cadres[1]);
+    const lignes = await page
+      .locator("h1#hero-heading")
+      .evaluate((h) => Math.round(h.clientHeight / parseFloat(getComputedStyle(h).lineHeight)));
+    expect(lignes, `lignes de titre à ${width} × ${height}`).toBe(4);
+    const bouton = page.locator(".gf-actions .gf-btn:not(.gf-repli)");
+    const b = (await bouton.boundingBox())!;
+    const c = (await page.locator("[data-cookies-2027]").boundingBox())!;
+    expect(b.height).toBeGreaterThanOrEqual(44);
+    expect(b.y + b.height, `${width} × ${height}`).toBeLessThanOrEqual(c.y);
+    await bouton.click({ trial: true });
+  }
+});
 
 test("refuser reste aussi facile qu'accepter, et la fiche reprend son ordre à la visite suivante", async ({
   page,
@@ -191,6 +223,8 @@ test("logo : le nom affiché est « Axion-IA.com »", async ({ page }) => {
     copie.querySelectorAll("script, style").forEach((e) => e.remove());
     return (copie.textContent ?? "").replace(/\u00a0/g, " ");
   });
-  expect(texte).toContain("Logo Axion-IA.com : tous droits réservés.");
+  expect(texte).toContain(
+    "Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé.",
+  );
   expect(texte).not.toMatch(/logo Axion[ -]IA(?!\.com)/i);
 });

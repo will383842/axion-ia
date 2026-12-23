@@ -468,13 +468,18 @@
    bouton tient au-dessus du bandeau. Le bandeau ne change pas : « Refuser » garde sa place et sa taille.
    `data-bandeau` : posé avant l'affichage (`choix-cookies-attendu.ts`), donc rien ne bouge (CLS). `:has()` ne sert que
    si ce script n'a pas tourné (navigation interne) : seul, il déplaçait la fiche au chargement (CLS 0,19 mesuré).
-   28rem = en-tête, marges, titre de trois lignes, bouton et bandeau. Ordre de tabulation inchangé. */
+   Hauteur retirée au cadre : en-tête (64), marges (30 + 24 + 14), titre de QUATRE lignes (4,24 fois sa taille, qui suit la
+   largeur : 5.1rem + 12.3vw), bouton (56), bandeau (137) et 6 px de jeu. Le cadre reste le même quel que soit le titre.
+   Ordre de tabulation inchangé. */
 @media (max-width: 639px) {
+  .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) {
+    padding-top: 30px;
+  }
   .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-grille {
     gap: 24px;
   }
   .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-cadre {
-    height: clamp(56vw, 100svh - 28rem, 100vw - 32px);
+    height: clamp(52vw, 100svh - 25.8rem - 12.3vw, 100vw - 32px);
     /* La pastille, remontée, ne couvre pas le bas d'une image haute. */
     padding-bottom: 24px;
   }
@@ -486,9 +491,12 @@
     bottom: calc(100% - 20px);
   }
   .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-intro {
-    /* Rangée du bouton réservée (20 + 56 px) : le résumé, reçu avant lui, ne descend pas quand il arrive. */
+    /* Rangée du bouton réservée (14 + 56 px) : le résumé, reçu avant lui, ne descend pas quand il arrive. */
     display: grid;
-    grid-template: auto minmax(76px, auto) auto / minmax(0, 1fr);
+    grid-template: auto minmax(70px, auto) auto / minmax(0, 1fr);
+  }
+  .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-actions {
+    margin-top: 14px;
   }
   .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-bref {
     grid-row: 3;

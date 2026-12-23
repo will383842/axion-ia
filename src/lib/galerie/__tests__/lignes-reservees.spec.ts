@@ -90,6 +90,31 @@ describe("hauteur réservée aux textes d'une page d'image", () => {
     }
   });
 
+  it("le titre ne tient pas à un cheveu : un navigateur qui mesure 2 % plus large garde ses lignes", () => {
+    // « Factures à ressaisir : » n'avait que 0,7 px de reste à 390 px : quatre lignes au lieu de trois en CI.
+    const titre = (
+      face: "manrope800" | "repliGras",
+      accent: "frauncesItalique400" | "repliItalique",
+    ) =>
+      mots([
+        {
+          texte: "Factures à ressaisir\u00a0: alléger la paperasse du ",
+          face,
+          espacement: -0.04,
+        },
+        { texte: "bureau", face: accent, espacement: -0.01, marge: 0.04, bloque: true },
+      ]);
+    const vraie = titre("manrope800", "frauncesItalique400");
+    const repli = titre("repliGras", "repliItalique");
+    for (const page of [320, 360, 375, 390, 412]) {
+      const large = geometrie(page).colonne / geometrie(page).titre;
+      const p = placer(vraie, large, true, repli);
+      expect(p.lignes).toBe(3);
+      for (const police of [vraie, repli])
+        expect(compterLignes(police, p.largeur! / 1.02), `page de ${page} px`).toBe(3);
+    }
+  });
+
   it("ne contient que des règles, jamais le texte de la fiche", () => {
     expect(css).not.toMatch(/[<\\"']|Toulon/);
   });

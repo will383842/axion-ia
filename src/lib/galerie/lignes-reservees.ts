@@ -203,9 +203,14 @@ export function placer(
   return { lignes, largeur: retenue < largeur ? retenue : null };
 }
 
+/** Jeu visé autour des lignes accordées, en cadratins : environ 9 px au téléphone. */
+export const JEU_ACCORD = 0.3;
+
 /**
  * Plus petite largeur, donc la mieux équilibrée, où les deux polices coupent aux mêmes mots, sans couper la marque.
  * À défaut, où la dernière ligne, celle du mot d'accent, commence au même mot.
+ * Les mots de chaque ligne étant choisis, la largeur s'éloigne du bord : à 0,02 cadratin près (0,6 px), un navigateur qui
+ * mesure le texte un rien plus large passait le titre de 3 à 4 lignes, et le bouton glissait sous le bandeau cookies.
  */
 function accorder(
   liste: ReadonlyArray<Mot>,
@@ -221,8 +226,12 @@ function accorder(
     if (c.lignes !== lignes || c.coupe || l < c.plusLongue + 0.02 || l > c.seuil - 0.02) continue;
     const r = composer(repli, l);
     if (r.lignes !== lignes || l < r.plusLongue + 0.02 || l > r.seuil - 0.02) continue;
-    if (r.coupes.join() === c.coupes.join()) return l;
-    if (r.coupes.at(-1) === c.coupes.at(-1)) defaut ??= l;
+    // Entre `bas` et `haut`, les deux polices gardent exactement ces lignes : seule la marge change.
+    const bas = Math.max(c.plusLongue, r.plusLongue);
+    const haut = Math.min(c.seuil, r.seuil, largeur * 0.998);
+    const aise = Math.max(l, Math.min(bas + JEU_ACCORD, (bas + haut) / 2));
+    if (r.coupes.join() === c.coupes.join()) return aise;
+    if (r.coupes.at(-1) === c.coupes.at(-1)) defaut ??= aise;
   }
   return defaut;
 }
