@@ -26,7 +26,7 @@ const ETATS: Readonly<
 
 const jourFr = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 const LIEN =
-  "inline-block min-h-[44px] py-2 font-semibold underline text-[color:var(--color-admin-accent)]";
+  "inline-block min-h-[44px] py-2 font-semibold underline text-[color:var(--color-admin-accent-strong)]";
 
 function Indispo({ phrase }: { readonly phrase: string }) {
   return (

@@ -97,7 +97,7 @@ export function ProspectsObjectifsBloc({
   if (donnees === null) {
     return (
       <AdminCard>
-        <h3 className="text-base font-semibold">{titre}</h3>
+        <h2 className="text-base font-semibold">{titre}</h2>
         <p className="text-sm text-[color:var(--color-admin-warning-fg)]">
           <AdminFeu etat="indisponible" /> La donnée n&apos;a pas pu être lue pour l&apos;instant.
           Ce n&apos;est pas un zéro.
@@ -108,7 +108,7 @@ export function ProspectsObjectifsBloc({
   if (donnees.etat === "indisponible") {
     return (
       <AdminCard>
-        <h3 className="text-base font-semibold">{titre}</h3>
+        <h2 className="text-base font-semibold">{titre}</h2>
         <p className="admin-meta-block">
           <AdminFeu etat="indisponible" /> {MOTIFS[donnees.raison] ?? "Donnée indisponible."}
         </p>
@@ -118,7 +118,7 @@ export function ProspectsObjectifsBloc({
   return (
     <AdminCard>
       <div className="space-y-4">
-        <h3 className="text-base font-semibold">{titre}</h3>
+        <h2 className="text-base font-semibold">{titre}</h2>
         <p className="admin-meta-block">
           Visiteurs ayant atteint chaque objectif en 28 jours, selon la page par laquelle ils sont
           arrivés et leur origine. Mis à jour le{" "}

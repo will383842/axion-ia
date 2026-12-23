@@ -93,7 +93,12 @@ export function AdminTable<T>({
     );
   }
   return (
+    // Conteneur défilant : atteignable au clavier et nommé, sinon les colonnes hors écran
+    // d'un téléphone restent inaccessibles (axe `scrollable-region-focusable`).
     <div
+      role="group"
+      aria-label={caption ?? "Tableau"}
+      tabIndex={0}
       className={cn(
         "admin-table-wrapper w-full overflow-x-auto",
         // Modernisation 2026-07-08 (style SOS) : radius xl + ombre douce = table

@@ -31,6 +31,15 @@ export default async function DonneesStructureesPage({ params }: PageProps) {
   if (!acces.autorise) {
     return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}/content-gen`} />;
   }
+  // Même public que l'écran « Visibilité » : la garde d'écran ouvre aussi à d'autres rôles.
+  if (!["super_admin", "admin", "editor"].includes(acces.role)) {
+    return (
+      <AccesRefuse
+        motif="Cet écran est réservé aux administrateurs et aux éditeurs."
+        retourHref={`/fr/${adminPrefix}/content-gen`}
+      />
+    );
+  }
   const ligne = await prisma.contentGenConfig
     .findUnique({ where: { key: CLE_CONFIG_JSONLD } })
     .catch(() => null);
