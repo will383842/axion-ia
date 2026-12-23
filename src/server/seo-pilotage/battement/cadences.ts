@@ -73,6 +73,7 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   "sondeur-robots": 24 * H,
   // Cinq passages de nuit : 22 h au plus entre le dernier et le suivant.
   "coherence-plan": 24 * H,
+  "gsc-ia-generative": 24 * H,
 };
 
 /** P-mesure-2 : avec l'archive jour × type, le relevé des apparences est attendu chaque jour. */

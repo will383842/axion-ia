@@ -38,6 +38,7 @@ import {
   PATTERN_SEO_META_STATIQUES,
   PATTERN_SEO_GSC_TYPES,
   PATTERN_SEO_GSC_HORAIRE,
+  PATTERN_SEO_GSC_IA_GENERATIVE,
   PATTERN_SEO_APPARENCES,
   PATTERN_SEO_APPARENCES_QUOTIDIEN,
   PATTERN_SEO_ECHANTILLON_FAMILLES,
@@ -2260,6 +2261,12 @@ export async function bootRepeatableJobs(): Promise<void> {
       },
       // G6 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_PAGES_TEMOINS_ENABLED`.
       { tache: "pages-temoins", pattern: PATTERN_SEO_PAGES_TEMOINS, tz: FUSEAU_SEO_PILOTAGE },
+      // P-gsc-2 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_GSC_IA_GENERATIVE_ENABLED`.
+      {
+        tache: "gsc-ia-generative",
+        pattern: PATTERN_SEO_GSC_IA_GENERATIVE,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       // P-mesure-2 : avec l'archive jour × type, le relevé des apparences devient quotidien.

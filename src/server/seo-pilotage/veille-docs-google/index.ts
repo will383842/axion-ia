@@ -5,7 +5,8 @@
  * si oui, un ticket « à relire » est posé et une alerte part.
  *
  * - P-gsc-2-veille : le même passage lit le document de découverte de l'API Search Console (lisible par
- *   une machine) : le périmètre `GENERATIVE_AI` de Search Analytics dit que l'API « IA générative » existe.
+ *   une machine). Ce qui est déjà connu (dont `scope`, branché par P-gsc-2) n'alerte pas ; seul un champ
+ *   ou une valeur NOUVELLE de la demande Search Analytics pose un ticket.
  * - JAMAIS de modification automatique d'une table : un humain relit et décide.
  * - Aucune donnée du site n'est envoyée ; aucune clé. Stockage : `ContentGenConfig`, clé
  *   `seo:veille-docs-google` (aucune migration). Empreinte de page : une page inchangée ne relit rien.
@@ -25,14 +26,43 @@ export type IdSourceVeille = (typeof SOURCES_VEILLE_DOCS)[number]["id"];
 
 /** Document de découverte de l'API Search Console : la liste exacte de ce que l'API accepte. */
 export const URL_DECOUVERTE_API = "https://searchconsole.googleapis.com/$discovery/rest?version=v1";
-const CLE_TICKET_API = "api-search-console-ia-generative";
+const PREFIXE_TICKET_API = "api:";
+
+/** Demande Search Analytics connue au 23/12/2026 (document de découverte, révision 20261216). */
+const CHAMPS_CONNUS = new Set([
+  "startDate",
+  "endDate",
+  "dimensions",
+  "searchType",
+  "type",
+  "dimensionFilterGroups",
+  "aggregationType",
+  "rowLimit",
+  "startRow",
+  "dataState",
+  "scope",
+]);
+const VALEURS_CONNUES: Readonly<Record<string, ReadonlyArray<string>>> = {
+  scope: ["SCOPE_UNSPECIFIED", "OVERALL", "GENERATIVE_AI"],
+  dimensions: [
+    "DATE",
+    "QUERY",
+    "PAGE",
+    "COUNTRY",
+    "DEVICE",
+    "SEARCH_APPEARANCE",
+    "HOUR",
+    "BRANDED_CLASSIFICATION",
+  ],
+  type: ["WEB", "IMAGE", "VIDEO", "NEWS", "DISCOVER", "GOOGLE_NEWS", "WEB_MULTIMODAL"],
+};
 
 export const CLE_VEILLE_DOCS_GOOGLE = "seo:veille-docs-google";
 export const TICKETS_MAX = 200;
 export const VUS_MAX = 600;
 const TEXTE_MAX = 4_000;
 
-export type TableTouchee = "types-google" | "plafonds-plans" | "api-ia-generative";
+export type TableTouchee = "types-google" | "plafonds-plans" | "api-search-console";
 
 /**
  * `true` : Search Analytics propose le périmètre IA générative ; `false` : non ; `null` : document
@@ -50,16 +80,43 @@ export function apiIaGenerativeDisponible(corps: string): boolean | null {
   }
 }
 
+/** Champs et valeurs de la demande Search Analytics que nous ne connaissons pas encore. Fonction PURE. */
+export function ajoutsApi(corps: string): string[] {
+  type Prop = { enum?: string[]; items?: { enum?: string[] } };
+  let p: Record<string, Prop> | undefined;
+  try {
+    p = (
+      JSON.parse(corps) as {
+        schemas?: { SearchAnalyticsQueryRequest?: { properties?: Record<string, Prop> } };
+      }
+    ).schemas?.SearchAnalyticsQueryRequest?.properties;
+  } catch {
+    return [];
+  }
+  return Object.entries(p ?? {}).flatMap(([champ, v]) => {
+    if (!CHAMPS_CONNUS.has(champ)) return [`champ ${champ.slice(0, 60)}`];
+    const connues = VALEURS_CONNUES[champ];
+    const valeurs = v.enum ?? v.items?.enum ?? [];
+    return connues
+      ? valeurs.filter((x) => !connues.includes(x)).map((x) => `${champ} ${x.slice(0, 60)}`)
+      : [];
+  });
+}
+
 export type EtatApiIa = "publiee" | "absente" | "illisible" | "indisponible";
 
-async function lireApiIa(fetcher: Fetcher): Promise<EtatApiIa> {
+async function lireApi(fetcher: Fetcher): Promise<{ etat: EtatApiIa; ajouts: string[] }> {
   const r = await requeteBornee(fetcher, URL_DECOUVERTE_API);
-  if (!r.ok || !r.res.ok) return "indisponible";
+  if (!r.ok || !r.res.ok) return { etat: "indisponible", ajouts: [] };
   try {
-    const dispo = apiIaGenerativeDisponible(await texteBorne(r.res, 2_000_000));
-    return dispo === null ? "illisible" : dispo ? "publiee" : "absente";
+    const corps = await texteBorne(r.res, 2_000_000);
+    const dispo = apiIaGenerativeDisponible(corps);
+    return {
+      etat: dispo === null ? "illisible" : dispo ? "publiee" : "absente",
+      ajouts: ajoutsApi(corps),
+    };
   } catch {
-    return "indisponible";
+    return { etat: "indisponible", ajouts: [] };
   }
 }
 
@@ -127,9 +184,6 @@ export function tablesTouchees(e: Pick<EntreeDocs, "titre" | "texte">): TableTou
   const out: TableTouchee[] = [];
   if (TERMES_TYPES.some((m) => t.includes(m))) out.push("types-google");
   if (TERMES_PLAFONDS.some((m) => t.includes(m))) out.push("plafonds-plans");
-  if (t.includes("search console api") && /generative ai|ai overview|ai mode/.test(t)) {
-    out.push("api-ia-generative");
-  }
   return out;
 }
 
@@ -312,15 +366,17 @@ export async function tacheVeilleDocsGoogle(deps: DepsVeilleDocs): Promise<Issue
       }
     }
   }
-  const apiIaGenerative = await lireApiIa(deps.fetcher ?? fetch);
-  if (apiIaGenerative === "publiee" && !vus.has(CLE_TICKET_API)) {
-    vus.add(CLE_TICKET_API);
+  const { etat: apiIaGenerative, ajouts } = await lireApi(deps.fetcher ?? fetch);
+  for (const ajout of ajouts) {
+    const cle = `${PREFIXE_TICKET_API}${ajout}`;
+    if (vus.has(cle)) continue;
+    vus.add(cle);
     nouveaux.push({
-      cle: CLE_TICKET_API,
+      cle,
       source: "api",
       date: maintenant.toISOString().slice(0, 10),
-      titre: "L'API Search Console propose les données d'IA générative : à brancher",
-      tables: ["api-ia-generative"],
+      titre: `API Search Console : nouveauté (${ajout}), à regarder`,
+      tables: ["api-search-console"],
       releveLe: maintenant.toISOString(),
     });
   }
@@ -332,12 +388,15 @@ export async function tacheVeilleDocsGoogle(deps: DepsVeilleDocs): Promise<Issue
   }
 
   const tickets = [...nouveaux, ...etat.tickets].slice(0, TICKETS_MAX);
-  // La clé du ticket « API » est toujours gardée : sortie de la liste bornée, elle reviendrait en alerte.
-  const gardes = [...vus].filter((c) => c !== CLE_TICKET_API).slice(-(VUS_MAX - 1));
+  // Les clés des tickets « API » sont toujours gardées : sorties de la liste bornée, elles reviendraient.
+  const api = [...vus].filter((c) => c.startsWith(PREFIXE_TICKET_API));
+  const gardes = [...vus]
+    .filter((c) => !c.startsWith(PREFIXE_TICKET_API))
+    .slice(-(VUS_MAX - api.length));
   const valeur = {
     releveLe: maintenant.toISOString(),
     empreintes,
-    vus: vus.has(CLE_TICKET_API) ? [...gardes, CLE_TICKET_API] : gardes,
+    vus: [...gardes, ...api],
     tickets,
   };
   try {
@@ -353,7 +412,7 @@ export async function tacheVeilleDocsGoogle(deps: DepsVeilleDocs): Promise<Issue
     await deps.alerter({
       titre: `Veille Google : ${nouveaux.length} entrée(s) à relire`,
       detail:
-        `${nouveaux.length} entrée(s) nouvelle(s) touchent nos tables de référence (types de données structurées, plafonds des plans, API « IA générative »). ` +
+        `${nouveaux.length} entrée(s) nouvelle(s) touchent nos tables de référence (types de données structurées, plafonds des plans, API Search Console). ` +
         `À relire par une personne : ${nouveaux
           .slice(0, 5)
           .map((t) => `${t.date ?? "?"} ${t.titre}`)
