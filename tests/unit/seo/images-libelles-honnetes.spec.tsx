@@ -9,6 +9,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+// La page lit les réglages des vagues en base : adresse bouchon (contrat `stub.invalid`).
+vi.hoisted(() => {
+  process.env["DATABASE_URL"] ??= "postgresql://stub:stub@stub.invalid:5432/stub";
+});
+
 vi.mock("next/link", () => ({
   default: ({ href, children, prefetch: _p, ...reste }: Record<string, unknown>) => (
     <a href={String(href)} {...reste}>
