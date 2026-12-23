@@ -32,7 +32,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     title: locale === "fr" ? "Confirmation · Axion-IA.com" : "Confirmation · Axion-IA.com",
     description:
       locale === "fr"
-        ? "Votre demande a bien été reçue par Axion-IA.com."
+        ? "Votre demande a bien été reçue par Axion-IA.com. Vous pouvez aussi réserver un échange gratuit, en visio ou par téléphone, sans engagement."
         : "Your request was received by Axion-IA.com.",
   });
   return { ...meta, robots: { index: false, follow: false } };
