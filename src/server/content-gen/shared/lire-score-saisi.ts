@@ -45,12 +45,16 @@ export function phraseRejet(nombre: number): string {
 
 export async function approuverEnMasseDepuisSaisie(
   valeur: unknown,
-  approuver: (score: number) => Promise<{ approved: number }>,
+  approuver: (score: number) => Promise<{ approved: number; ecartesFaitDementi?: number }>,
 ): Promise<ResultatGroupe> {
   const lu = lireScoreSaisi(valeur);
   if (!lu.ok) return lu;
-  const { approved } = await approuver(lu.score);
-  return { ok: true, message: phraseApprobation(approved) };
+  const { approved, ecartesFaitDementi = 0 } = await approuver(lu.score);
+  const ecartes =
+    ecartesFaitDementi > 0
+      ? ` Écartés car la vérification dément un fait : ${ecartesFaitDementi}. Corrigez d'abord leur texte.`
+      : "";
+  return { ok: true, message: `${phraseApprobation(approved)}${ecartes}` };
 }
 
 export async function rejeterEnMasseDepuisSaisie(

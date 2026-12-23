@@ -24,6 +24,7 @@ import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminStatCard } from "@/components/admin/ui/AdminStatCard";
 import { getCrmSyncHealth } from "@/server/crm-sync/health";
+import { lireEtatTableReseau, type EtatTableReseau } from "@/server/crm-sync/table-reseau";
 import { rejouerLigneCrmSyncAction } from "@/server/actions/crm-sync/replay";
 
 import { RejouerBouton } from "./_components/RejouerBouton";
@@ -40,6 +41,13 @@ export const metadata: Metadata = {
 interface PageProps {
   params: Promise<{ locale: "fr" | "en"; adminPrefix: string }>;
 }
+
+const LIBELLE_TABLE_RESEAU: Record<EtatTableReseau, string> = {
+  presente: "table présente",
+  absente: "table absente",
+  incomplete: "table incomplète",
+  non_verifiable: "non vérifiable",
+};
 
 function dateFr(value: Date | null): string {
   if (!value) return "jamais";
@@ -65,7 +73,7 @@ export default async function SynchroCrmPage({ params }: PageProps): Promise<Rea
     return <AccesRefuse motif={acces.motif} retourHref={`/${locale}/${adminPrefix}`} />;
   }
 
-  const sante = await getCrmSyncHealth();
+  const [sante, etatTableReseau] = await Promise.all([getCrmSyncHealth(), lireEtatTableReseau()]);
 
   const cellCls =
     "px-[var(--space-admin-4)] py-[var(--space-admin-3)] align-top text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]";
@@ -107,6 +115,10 @@ export default async function SynchroCrmPage({ params }: PageProps): Promise<Rea
           <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]">
             <span className="font-semibold">Canal : </span>
             {sante.configured ? "URL et secret présents" : "URL ou secret absent"}
+          </p>
+          <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]">
+            <span className="font-semibold">Suivi des apporteurs : </span>
+            {LIBELLE_TABLE_RESEAU[etatTableReseau]}
           </p>
         </div>
         {!sante.enabled && (

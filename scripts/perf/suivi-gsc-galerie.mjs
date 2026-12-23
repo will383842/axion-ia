@@ -133,14 +133,23 @@ async function interroger(token, fenetre, searchType) {
   return totaux((await res.json()).rows ?? []);
 }
 
-async function main() {
+/**
+ * `--sans-totaux` (workflow, dépôt PUBLIC) : ni totaux ni message d'erreur ne sortent, seulement
+ * « réussie » ou « échouée ». Le fichier local `_AUDIT/galerie-gsc-*.md` reste écrit.
+ */
+export const VERDICT_PUBLIC = (ok) =>
+  `### Galerie — suivi Search Console (G6)\n\nMesure ${ok ? "réussie" : "échouée"}.`;
+
+async function main(sansTotaux = process.argv.includes("--sans-totaux")) {
   if (
     !process.env.GSC_OAUTH_CLIENT_ID ||
     !process.env.GSC_OAUTH_CLIENT_SECRET ||
     !process.env.GSC_OAUTH_REFRESH_TOKEN
   ) {
     console.log(
-      "### Galerie — suivi Search Console (G6)\n\nSecrets `GSC_OAUTH_*` absents : aucune mesure.",
+      sansTotaux
+        ? VERDICT_PUBLIC(false)
+        : "### Galerie — suivi Search Console (G6)\n\nSecrets `GSC_OAUTH_*` absents : aucune mesure.",
     );
     return;
   }
@@ -161,8 +170,12 @@ async function main() {
     const dir = path.join(process.cwd(), "_AUDIT");
     await fs.mkdir(dir, { recursive: true });
     await fs.writeFile(path.join(dir, `galerie-gsc-${f.courante.fin}.md`), md + "\n", "utf8");
-    console.log(md);
+    console.log(sansTotaux ? VERDICT_PUBLIC(true) : md);
   } catch (err) {
+    if (sansTotaux) {
+      console.log(VERDICT_PUBLIC(false));
+      return;
+    }
     console.log(
       `### Galerie — suivi Search Console (G6)\n\nMesure impossible cette semaine : ${err?.message ?? "erreur inconnue"}.`,
     );

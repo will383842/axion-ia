@@ -97,6 +97,11 @@ const STATIC_LEGACY_REDIRECTS: ReadonlyMap<string, string> = new Map([
   ["/interventions/coaching-avance", "/interventions/individuel"],
 ]);
 
+/** Lecture seule des redirections à chemin exact (source → destination, sans préfixe locale). */
+export function listerRedirectionsLegacy(): ReadonlyArray<readonly [string, string]> {
+  return [...STATIC_LEGACY_REDIRECTS];
+}
+
 /** Mapping verticale ville → page service canonique (anciennes pages ville×verticale). */
 const VILLE_VERTICALE_TARGET: Readonly<Record<string, string>> = {
   audits: "/audit",
