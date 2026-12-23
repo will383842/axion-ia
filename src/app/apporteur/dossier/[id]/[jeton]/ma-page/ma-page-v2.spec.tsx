@@ -212,7 +212,7 @@ describe("Ma page v2", () => {
     expect(html).toContain('href="#groupe-accord"');
     // Recette lot 5, D-11 : le message nomme le champ et la longueur attendue, à côté du champ.
     expect(html).toMatch(
-      /Présentez-vous en quelques lignes : au moins 300 caractères, il en manque \d+\./,
+      /Présentez-vous en quelques lignes : au moins 40 caractères, il en manque 29\./,
     );
   });
 
@@ -232,6 +232,39 @@ describe("Ma page v2", () => {
     expect(html).toMatch(/<textarea[^>]*id="q-presentation"[^>]*aria-invalid="true"/);
     expect(html).toMatch(/<textarea[^>]*aria-describedby="q-presentation-erreur"/);
     expect(html).toMatch(/<p id="q-presentation-erreur" role="alert"/);
+  });
+
+  it.each([
+    ["presentation", 40],
+    ["chemin_ia", 30],
+    ["pourquoi_axion", 20],
+    ["etape_1_texte", 10],
+  ] as const)("(e4) à l'écran, %s : minimum - 1 signalé, minimum accepté", async (id, min) => {
+    const avec = async (n: number) => {
+      h.vueV2 = {
+        ...base,
+        etat: "brouillon",
+        brouillon: {
+          reponses: { [id]: "x".repeat(n) },
+          afficherVille: false,
+          aUnePhoto: true,
+          photoAvertissement: null,
+          majAt: new Date("2026-12-05T10:00:00Z"),
+        },
+      };
+      return rendre({ e: id === "etape_1_texte" ? "etape_courte" : id });
+    };
+    expect(await avec(min - 1)).toContain(`au moins ${min} caractères, il en manque 1.`);
+    expect(await avec(min)).not.toContain("il en manque");
+  });
+
+  it("(e5) l'aide au micro suit chaque grand champ, masquée dès l'écran « sm » (donc absente sur ordinateur)", async () => {
+    const html = await rendre();
+    const aides = [...html.matchAll(/<p class="([^"]*)" data-aide-micro="">/g)];
+    expect(aides.length).toBeGreaterThan(0);
+    expect(aides.length).toBe(html.match(/<textarea/g)?.length);
+    for (const m of aides) expect(m[1]!.split(" ")).toContain("sm:hidden");
+    expect(html).toContain(TEXTES_MA_PAGE_V2.dicter);
   });
 
   it("(e3) le formulaire porte noValidate et aucun minLength ni required (seul aria-required du champ « Autre »)", async () => {
