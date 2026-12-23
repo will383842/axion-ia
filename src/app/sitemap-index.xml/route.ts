@@ -540,7 +540,9 @@ export async function GET(req?: Request): Promise<Response> {
       case "/sitemaps/images-fr.xml":
         return derniereImageGalerie?.toISOString() ?? lastmods.fallback;
       case "/sitemap-videos.xml":
-        return derniereModification(videosEnLigne).toISOString();
+        return videosEnLigne.length > 0
+          ? derniereModification(videosEnLigne).toISOString()
+          : lastmods.fallback;
       case "/sitemap-news.xml":
       case "/sitemap-news-evergreen.xml":
         return lastmods.news;
