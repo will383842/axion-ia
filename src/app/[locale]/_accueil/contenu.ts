@@ -180,7 +180,7 @@ export const CONTENU = {
     {
       titre: "Une équipe qui connaît votre dossier.",
       texte:
-        "Du premier échange à la mise en place, la même équipe suit votre entreprise et vos chiffres.",
+        "Du premier échange à la mise en place, une équipe suit votre entreprise et vos chiffres.",
       slot: "why-04-meme-expert",
     },
     {

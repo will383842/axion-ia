@@ -14,7 +14,7 @@ const FICHIERS = [
 ];
 
 const FORMULES =
-  /seul\s+interlocuteur|interlocuteur\s+unique|même\s+personne|toujours\s+la\s+même/i;
+  /seul\s+interlocuteur|interlocuteur\s+unique|même\s+personne|toujours\s+la\s+même|même\s+équipe/i;
 
 describe("l'idée d'interlocuteur unique est retirée des textes publics", () => {
   it.each(FICHIERS)("%s", (fichier) => {

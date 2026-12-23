@@ -81,7 +81,7 @@ export const FAQ: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Qui suivra mon dossier ?",
-    r: "L’équipe Axion-IA.com : la personne qui répond à votre premier échange vous présente celles et ceux qui travaillent sur votre dossier, jusqu’à la mise en place.",
+    r: "L’équipe Axion-IA.com : celles et ceux qui travaillent sur votre dossier, du premier échange à la mise en place.",
   },
   {
     q: "Que fait un collaborateur d’Axion-IA.com ?",

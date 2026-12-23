@@ -56,7 +56,7 @@ export function ServiceJourneyBand({
     : "The people who train your teams are the ones who ship your AI.";
 
   const subline = isFr
-    ? "La même équipe, du premier atelier à la mise en place. Vous entrez par le besoin du moment, nous construisons la suite avec vous."
+    ? "Une équipe, du premier atelier à la mise en place. Vous entrez par le besoin du moment, nous construisons la suite avec vous."
     : "One team, from first workshop to rollout. Start wherever you are today — we build the rest with you.";
 
   const stepsLabel = isFr ? "Les 5 étapes du parcours" : "The 5 steps of the journey";
