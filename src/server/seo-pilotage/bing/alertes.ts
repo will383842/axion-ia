@@ -3,8 +3,12 @@
  * Donnée absente : aucune alerte. Des noms de méthodes et des nombres seulement.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { plafondCoherent, plafondDeclare, SEUIL_ALERTE_QUOTA } from "@/lib/seo/bing-wmt-quota";
-import { CLE_QUOTA_DEBUT, debutConnu } from "@/lib/seo/bing-wmt-quota-memoire";
+import {
+  plafondCoherent,
+  plafondDeclare,
+  SEUIL_ALERTE_QUOTA,
+} from "../adaptateur/axion-lib-seo-bing-wmt-quota";
+import { CLE_QUOTA_DEBUT, debutConnu } from "../adaptateur/axion-lib-seo-bing-wmt-quota-memoire";
 import type { Alerte } from "../alertes/detecteurs";
 import { lireReleveBing } from "../lecture-unique/ia-bing";
 import { bingElargiActif, CLE_MENSUEL_BING, type InstantaneMensuelBing } from "./releve-elargi";

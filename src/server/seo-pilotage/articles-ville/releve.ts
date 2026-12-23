@@ -10,8 +10,8 @@
  * - ÉTEINT PAR DÉFAUT : sans `SEO_ARTICLES_VILLE_ENABLED="true"` exact, aucune lecture.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { slugSeo } from "@/server/content-gen/chaine/branchement/slug-seo";
-import { shingles } from "@/server/content-gen/quality/plagiarism";
+import { slugSeo } from "../adaptateur/axion-server-content-gen-chaine-branchement-slug-seo";
+import { shingles } from "../adaptateur/axion-server-content-gen-quality-plagiarism";
 
 export const MOTS_PAR_SUITE = 6;
 export const SEUIL_FORTE = 0.3;

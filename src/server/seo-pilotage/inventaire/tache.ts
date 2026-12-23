@@ -23,7 +23,7 @@ import { normaliserAdresse, type AdresseNormalisee } from "./adresse";
 import { lireCheminsGsc, PAGE_GSC, type PrismaGscChemins } from "./chemins-gsc";
 import { ecartPlanActif, majEcartPlan, type PrismaEcartPlan } from "./ecart-plan";
 import { classerAdresse, type ContexteFamilles } from "./familles";
-import { lireDepartementsSansContenu } from "@/lib/equipe/departements-sans-contenu";
+import { lireDepartementsSansContenu } from "../adaptateur/axion-lib-equipe-departements-sans-contenu";
 import { majRegistreDisparues, type IssueRegistre } from "./registre-disparues";
 
 export const TAILLE_LOT = 500;

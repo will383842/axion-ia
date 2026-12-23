@@ -853,18 +853,27 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "tests/unit/seo/aucun-doublon-central.spec.ts",
   "tests/unit/seo/auteur-articles-williams.spec.ts",
   "tests/unit/seo/jsonld-pages-cles-champs-google.spec.ts",
+  // Train 6 : arrivés avec les branches réunies, lus et notés un par un.
+  // Tests des interdits de contenu : ils exercent les contrôles des pages collaborateurs et la doctrine.
+  "src/lib/contenu/__tests__/interdits-derives.spec.ts",
+  "src/lib/contenu/__tests__/interdits-relecture-l2b.spec.ts",
+  // Pilotage SEO : fonctions pures de rapprochement de textes (par l'adaptateur), table de réglages des retraits, test des apparences.
+  "src/server/seo-pilotage/articles-ville/releve.ts",
+  "src/server/seo-pilotage/corrections-auto/tache.ts",
+  "src/server/seo-pilotage/ingestion/__tests__/apparences-fraiche.spec.ts",
+  // Vidéos : le contrôle des prix en dur est celui des contenus.
+  "src/server/videos/gardes-contenu.ts",
+  // Test du choix de thème de la fusion de la base de connaissances : lit la constante de l'amorçage.
+  "tests/unit/ci/coolify-drapeau-fusion-kb.spec.ts",
 ]);
 
 /**
  * Fichiers de branches pas encore fusionnées (P-gsc-12, P-bing-5) : consommateurs assumés d'avance.
- * Leur ABSENCE n'est pas une entrée périmée. `adaptateur/site.ts` réutilise l'éligibilité à l'API
- * Indexing, les tests des offres d'emploi et de la multipropriété aussi, et le client Search Console.
+ * Leur ABSENCE n'est pas une entrée périmée. Les tests des offres d'emploi réutilisent l'éligibilité à
+ * l'API Indexing. Les fichiers de `seo-pilotage/adaptateur/` sont autorisés par leur dossier : pas ici.
  */
 const CONSOMMATEURS_ATTENDUS: ReadonlySet<string> = new Set([
   "src/features/admin-job-offers/__tests__/admin-job-offers.indexing.spec.ts",
-  "src/server/seo-pilotage/adaptateur/__tests__/multipropriete.spec.ts",
-  "src/server/seo-pilotage/adaptateur/__tests__/propriete-actuelle-inchangee.spec.ts",
-  "src/server/seo-pilotage/adaptateur/site.ts",
   // P-bing-5 : le relevé Bing élargi réutilise le client Bing Webmaster du domaine.
   "src/server/seo-pilotage/bing/brancher-elargi.ts",
 ]);

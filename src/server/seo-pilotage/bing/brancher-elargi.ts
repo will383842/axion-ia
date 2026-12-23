@@ -3,7 +3,7 @@ import { tacheBingElargi } from "./releve-elargi";
 
 export async function brancherBingElargi(pages: ReadonlyArray<string>): Promise<void> {
   const [bing, { prisma }] = await Promise.all([
-    import("@/server/content-gen/seo/bing-wmt-client"),
+    import("../adaptateur/axion-server-content-gen-seo-bing-wmt-client"),
     import("@/lib/prisma"),
   ]);
   await tacheBingElargi({
