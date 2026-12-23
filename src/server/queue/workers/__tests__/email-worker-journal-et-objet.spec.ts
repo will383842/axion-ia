@@ -124,7 +124,9 @@ describe("objet forcé depuis la corbeille (lot 2)", () => {
 
 describe("journal : une ligne par job (lot 2)", () => {
   it("🔴 une tentative ratée NON définitive note la tentative et relance, sans clôturer", async () => {
-    d.sendEmail.mockRejectedValue(new Error("SMTP 421 réessayer"));
+    d.sendEmail.mockRejectedValue(
+      Object.assign(new Error("SMTP 421 réessayer"), { responseCode: 421 }),
+    );
     await expect(
       processeur()(
         job(
@@ -140,7 +142,7 @@ describe("journal : une ligne par job (lot 2)", () => {
   });
 
   it("la DERNIÈRE tentative clôt en « échec », une seule fois", async () => {
-    d.sendEmail.mockRejectedValue(new Error("SMTP 550"));
+    d.sendEmail.mockRejectedValue(Object.assign(new Error("SMTP 550"), { responseCode: 550 }));
     await expect(
       processeur()(
         job(
@@ -157,7 +159,7 @@ describe("journal : une ligne par job (lot 2)", () => {
   });
 
   it("un job sans rejeu (attempts: 1) clôt dès la première tentative", async () => {
-    d.sendEmail.mockRejectedValue(new Error("x"));
+    d.sendEmail.mockRejectedValue(Object.assign(new Error("x"), { responseCode: 451 }));
     await expect(
       processeur()(
         job(

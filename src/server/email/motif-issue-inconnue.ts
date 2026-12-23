@@ -3,15 +3,25 @@
  * le relais a pu prendre le message. Module pur (lu par `client.ts`, la sonde et le balayage).
  */
 
+import { PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
+
 /** Message de l'erreur levée par `client.ts` à la durée maximale d'un envoi. */
 export const MOTIF_ENVOI_TROP_LONG = "Envoi trop long : durée maximale dépassée";
 
 /**
- * Messages de nodemailer qui peuvent survenir APRÈS la transmission (cf. `classerEchecEnvoi`, dont
- * le journal ne garde que le message). `Connection timeout` et `Greeting never received` n'y sont
- * pas : la connexion n'a jamais été établie.
+ * Marqueur STABLE, posé à l'écriture du journal quand `classerEchecEnvoi` rend « ambigu » après une
+ * tentative de transmission. La reconnaissance ne dépend plus du texte de l'erreur (`read
+ * ECONNRESET`…), ni de ce qu'un renvoi en lot ajoute derrière (« … | renvoi : … »).
  */
-const MESSAGES_DOUTEUX = [
+export function motifIssueDouteuse(message: string): string {
+  return `${PREFIXE_ISSUE_INCONNUE}${message}`;
+}
+
+/**
+ * Motifs écrits AVANT le marqueur, et qui restent en base. `Connection timeout` et `Greeting never
+ * received` n'y sont pas : la connexion n'a jamais été établie.
+ */
+const ANCIENS_MOTIFS_DOUTEUX = [
   MOTIF_ENVOI_TROP_LONG,
   "Timeout",
   "Connection closed unexpectedly",
@@ -20,5 +30,7 @@ const MESSAGES_DOUTEUX = [
 ];
 
 export function estMotifIssueDouteuse(motif: string | null): boolean {
-  return motif !== null && MESSAGES_DOUTEUX.includes(motif);
+  if (motif === null) return false;
+  if (motif.startsWith(PREFIXE_ISSUE_INCONNUE)) return true;
+  return ANCIENS_MOTIFS_DOUTEUX.includes(motif.split(" | renvoi : ")[0] as string);
 }

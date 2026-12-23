@@ -179,7 +179,10 @@ describe("le code de signature ne sort que par l'e-mail", () => {
   it("🔴 envoi en échec : le code n'est ni dans Sentry, ni dans le journal, ni sur la console", async () => {
     // Le relais refuse et RECOPIE l'objet du message dans son erreur.
     d.sendEmail.mockRejectedValue(
-      new Error(`550 5.7.1 rejected: Subject "${CODE} : votre code de signature Axion-IA"`),
+      Object.assign(
+        new Error(`550 5.7.1 rejected: Subject "${CODE} : votre code de signature Axion-IA"`),
+        { responseCode: 550 },
+      ),
     );
     startEmailWorker();
     const job = await jobDuCode();
@@ -202,7 +205,7 @@ describe("le code de signature ne sort que par l'e-mail", () => {
     ["objet encodé (RFC 2047), code collé à un mot", `=?UTF-8?Q?${CODE}_:_votre_code?=`],
     ["code collé à des lettres", `rejected subjectX${CODE}Y`],
   ])("🔴 %s : masqué à sa valeur exacte", async (_cas, recopie) => {
-    const e = new Error(`550 ${recopie}`);
+    const e = Object.assign(new Error(`550 ${recopie}`), { responseCode: 550 });
     e.name = `SmtpError${CODE}`;
     d.sendEmail.mockRejectedValue(e);
     startEmailWorker();
@@ -229,7 +232,9 @@ describe("le code de signature ne sort que par l'e-mail", () => {
   });
 
   it("une tentative intermédiaire en échec ne journalise pas non plus le code", async () => {
-    d.sendEmail.mockRejectedValue(new Error(`421 try later (${CODE})`));
+    d.sendEmail.mockRejectedValue(
+      Object.assign(new Error(`421 try later (${CODE})`), { responseCode: 421 }),
+    );
     startEmailWorker();
     const job = { ...(await jobDuCode()), opts: { attempts: 5 } };
     await expect((d.ctor.mock.calls[0]?.[1] as Processeur)(job)).rejects.toThrow();

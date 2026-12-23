@@ -53,7 +53,7 @@ describe("renvoyerEmailAction", () => {
     expect(retry).toHaveBeenCalledTimes(1);
     expect(d.update).toHaveBeenCalledWith({
       where: { id: ID },
-      data: { status: "pending", failedAt: null },
+      data: { status: "pending", failedAt: null, error: null, dueAt: expect.any(Date) },
     });
   });
 

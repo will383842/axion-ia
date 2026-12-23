@@ -209,7 +209,7 @@ describe("🔴 anti-doublon — un message déjà repris ne repart pas deux fois
 
     expect(d.updateMany).toHaveBeenCalledWith({
       where: { id: { in: ["id-1", "id-2"] } },
-      data: { status: "pending", dueAt: expect.any(Date) },
+      data: { status: "pending", dueAt: expect.any(Date), error: null },
     });
   });
 

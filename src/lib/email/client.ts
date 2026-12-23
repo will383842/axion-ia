@@ -167,9 +167,9 @@ function getTransport(): Transporter {
     rateLimit: 2,
 
     // Un message coupé en cours d'envoi n'est plus renvoyé en silence par le pool
-    // (`maxRequeues` absent des types : d'où la constante typée). Pour les réponses écrites à la
-    // main, l'échec devient « issue inconnue » ; pour les autres e-mails, BullMQ réessaie (même
-    // risque qu'avant, mais visible). Ne jamais passer `pool` à `false` sans revoir
+    // (`maxRequeues` absent des types : d'où la constante typée). L'échec est alors « ambigu »
+    // (`classerEchecEnvoi`) : issue inconnue, signalée, sans nouvel essai, pour les réponses écrites
+    // à la main comme pour les autres e-mails. Ne jamais passer `pool` à `false` sans revoir
     // `classerEchecEnvoi`.
     maxRequeues: 0,
     // Délais explicites (défauts nodemailer : 2 min, 30 s, 10 min, 30 s).

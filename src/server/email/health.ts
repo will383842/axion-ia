@@ -56,6 +56,7 @@ import {
   type EtatTacheOutbox,
 } from "./outbox-en-cours";
 import { marquerAnnule } from "./email-log";
+import { PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 import { MOTIF_ENVOI_TROP_LONG } from "./motif-issue-inconnue";
 import { masquerLienSignaturePayload } from "./masquer-lien-signature-payload";
 import { lireDernierAppelRecu, lireDernierAppelWebhook } from "./webhook-battement";
@@ -226,10 +227,10 @@ export const AGE_BLOCAGE_MIN = 15;
  *     échangerait un faux positif contre un faux négatif — le mauvais côté du
  *     marché quand l'enjeu est « aucune convocation ne part ».
  *
- * W1-S6 — un envoi abandonné à la durée maximale reste « en attente » sans que la file soit en
- * cause : il est écarté ici et signalé à part (`whereIssueInconnue`). `failedAt` rempli = ligne
- * remise en file après un échec, de nouveau surveillée. ⚠️ En SQL, `error <> motif` écarterait
- * aussi les lignes sans motif : d'où les trois branches.
+ * W1-S6 — un envoi d'issue inconnue reste « en attente » sans que la file soit en cause : il est
+ * écarté ici et signalé à part (`whereIssueInconnue`). Les renvois de la console effacent l'ancien
+ * motif : une ligne remise en file est de nouveau surveillée. ⚠️ En SQL, `error <> motif`
+ * écarterait aussi les lignes sans motif : d'où les deux branches.
  */
 export function whereEnvoisBloques(avant: Date): {
   status: typeof EmailLogStatus.pending;
@@ -243,8 +244,10 @@ export function whereEnvoisBloques(avant: Date): {
       {
         OR: [
           { error: null },
-          { error: { not: MOTIF_ENVOI_TROP_LONG } },
-          { failedAt: { not: null } },
+          {
+            error: { not: MOTIF_ENVOI_TROP_LONG },
+            NOT: { error: { startsWith: PREFIXE_ISSUE_INCONNUE } },
+          },
         ],
       },
     ],
@@ -255,15 +258,22 @@ export function whereEnvoisBloques(avant: Date): {
 export const FENETRE_ISSUE_INCONNUE_J = 7;
 
 /**
- * W1-S6 — lignes laissées « en attente » par un envoi abandonné. Elles ne sont PAS closes en
+ * W1-S6 — lignes laissées « en attente » par un envoi d'issue inconnue. Elles ne sont PAS closes en
  * « échec » : `dejaEnvoye` et `dejaTente` ignorent les échecs, les tâches planifiées renverraient.
  */
 export function whereIssueInconnue(depuis: Date): Prisma.EmailLogWhereInput {
   return {
     status: EmailLogStatus.pending,
-    error: MOTIF_ENVOI_TROP_LONG,
-    failedAt: null,
     OR: [{ dueAt: { gte: depuis } }, { dueAt: null, createdAt: { gte: depuis } }],
+    AND: [
+      {
+        OR: [
+          { error: { startsWith: PREFIXE_ISSUE_INCONNUE } },
+          // Lignes écrites avant le marqueur.
+          { error: MOTIF_ENVOI_TROP_LONG },
+        ],
+      },
+    ],
   };
 }
 
@@ -809,13 +819,38 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
   }
 
   if (resultat.issuesInconnues > 0) {
+    // La date du dernier cas DISTINGUE les incidents : une alerte résolue n'est pas recréée à
+    // message identique, et un nouvel incident en change le message.
+    let dernierCas = "date inconnue";
+    try {
+      const { _max } = await prisma.emailLog.aggregate({
+        where: whereIssueInconnue(depuisInconnues),
+        _max: { dueAt: true, createdAt: true },
+      });
+      const dates = [_max.dueAt, _max.createdAt].filter((d): d is Date => d !== null);
+      if (dates.length > 0) {
+        dernierCas = new Date(Math.max(...dates.map((d) => d.getTime()))).toLocaleString("fr-FR", {
+          timeZone: "Europe/Paris",
+          dateStyle: "short",
+          timeStyle: "medium",
+        });
+      }
+    } catch (e) {
+      console.error(
+        "[email-sante] date du dernier cas illisible :",
+        e instanceof Error ? e.name : "inconnue",
+      );
+    }
     await leverAlerte(
       "emails_abandonnes_issue_inconnue",
       `${resultat.issuesInconnues} e-mail(s) d'issue inconnue, à vérifier`,
-      `L'envoi a été abandonné après la durée maximale : l'e-mail a pu partir, ou non. ` +
+      `Dernier cas : ${dernierCas}. Délai dépassé ou connexion coupée en cours d'envoi : ` +
+        `l'e-mail a pu partir, ou non. ` +
         `Aucun nouvel essai automatique. Vérifier dans ZeptoMail avant tout renvoi à la main ` +
         `(console → E-mails envoyés, lignes « en attente » avec ce motif).`,
       resultat.issuesInconnues,
+      undefined,
+      { incident: dernierCas },
     );
     resultat.alertesLevees.push("emails_abandonnes_issue_inconnue");
   }
@@ -876,6 +911,8 @@ async function leverAlerte(
   message: string,
   compte: number,
   detail?: Record<string, unknown>,
+  /** Fourni : Telegram se tait si l'alerte de CE message a déjà été résolue. */
+  suivi?: { incident: string },
 ): Promise<void> {
   console.error(`[email-sante] ⛔ ${titre} — ${message}`);
 
@@ -900,6 +937,18 @@ async function leverAlerte(
     );
   }
 
+  if (suivi) {
+    try {
+      const resolue = await prisma.alerteSysteme.findFirst({
+        where: { code, resolue: true, message },
+        select: { id: true },
+      });
+      if (resolue) return;
+    } catch {
+      // Base illisible : on prévient quand même.
+    }
+  }
+
   try {
     await notify({
       category: "MONITORING_ALERT",
@@ -911,7 +960,10 @@ async function leverAlerte(
       // Une panne d'envoi dure : sans clé de dédup, le passage horaire
       // reposterait la même alerte à chaque tour. Une par jour et par code
       // suffit à ne pas se faire oublier sans devenir du bruit.
-      dedupKey: `email-sante:${code}:${new Date().toISOString().slice(0, 10)}`,
+      // Avec `suivi`, un nouvel incident du même jour n'est pas avalé par la clé du précédent.
+      dedupKey:
+        `email-sante:${code}:${new Date().toISOString().slice(0, 10)}` +
+        (suivi ? `:${suivi.incident}` : ""),
       dedupTtlSec: 24 * 3600,
     });
   } catch (e) {

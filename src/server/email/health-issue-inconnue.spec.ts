@@ -10,16 +10,23 @@ type Ligne = {
   createdAt: Date;
 };
 
-const h = vi.hoisted(() => ({ lignes: [] as unknown[], alerte: vi.fn() }));
+const h = vi.hoisted(() => ({
+  lignes: [] as unknown[],
+  alerte: vi.fn(),
+  notify: vi.fn(async () => ({ ok: true })),
+  resolues: [] as string[],
+}));
 
 /** Applique un `where` comme la base : une comparaison sur une colonne NULL est toujours fausse. */
 function garde(ligne: Record<string, unknown>, where: Record<string, unknown>): boolean {
   return Object.entries(where).every(([cle, v]) => {
+    if (cle === "NOT") return !garde(ligne, v as Record<string, unknown>);
     if (cle === "OR") return (v as Record<string, unknown>[]).some((w) => garde(ligne, w));
     if (cle === "AND") return (v as Record<string, unknown>[]).every((w) => garde(ligne, w));
     const x = ligne[cle];
     if (v === null || typeof v !== "object") return x === v;
-    const op = v as { lt?: Date; gte?: Date; not?: unknown };
+    const op = v as { lt?: Date; gte?: Date; not?: unknown; startsWith?: string };
+    if (op.startsWith !== undefined) return typeof x === "string" && x.startsWith(op.startsWith);
     if ("not" in op) return op.not === null ? x !== null : x !== null && x !== op.not;
     if (op.lt) return x instanceof Date && x < op.lt;
     if (op.gte) return x instanceof Date && x >= op.gte;
@@ -35,11 +42,26 @@ vi.mock("@/lib/prisma", () => ({
           (h.lignes as Record<string, unknown>[]).filter((l) => garde(l, a.where)).length,
       ),
       findFirst: vi.fn(async () => null),
+      aggregate: vi.fn(async (a: { where: Record<string, unknown> }) => {
+        const l = (h.lignes as Ligne[]).filter((x) =>
+          garde(x as unknown as Record<string, unknown>, a.where),
+        );
+        const max = (d: (Date | null)[]) =>
+          d.reduce<Date | null>((m, x) => (x && (!m || x > m) ? x : m), null);
+        return {
+          _max: { dueAt: max(l.map((x) => x.dueAt)), createdAt: max(l.map((x) => x.createdAt)) },
+        };
+      }),
       findMany: vi.fn(async () => []),
       updateMany: vi.fn(),
     },
     emailOutbox: { findMany: vi.fn(async () => []), updateMany: vi.fn() },
-    alerteSysteme: { updateMany: vi.fn(async () => ({ count: 0 })) },
+    alerteSysteme: {
+      updateMany: vi.fn(async () => ({ count: 0 })),
+      findFirst: vi.fn(async (a: { where: { message: string } }) =>
+        h.resolues.includes(a.where.message) ? { id: "a1" } : null,
+      ),
+    },
   },
 }));
 vi.mock("@/lib/redis", () => ({ redis: { get: vi.fn(async () => null), set: vi.fn() } }));
@@ -47,10 +69,14 @@ vi.mock("@/server/qualiopi/alertes/alertes-service", () => ({
   creerOuActualiser: (...a: unknown[]) => h.alerte(...a),
   resoudreAlertesParCode: vi.fn(async () => 0),
 }));
-vi.mock("@/server/notifications", () => ({ notify: vi.fn(async () => ({ ok: true })) }));
+vi.mock("@/server/notifications", () => ({ notify: h.notify }));
 
 import { verifierSanteEmails } from "./health";
-import { MOTIF_ENVOI_TROP_LONG } from "./motif-issue-inconnue";
+import {
+  MOTIF_ENVOI_TROP_LONG,
+  estMotifIssueDouteuse,
+  motifIssueDouteuse,
+} from "./motif-issue-inconnue";
 import { trancherApprouveAncien, type EtatTacheOutbox } from "./outbox-en-cours";
 
 const MAINT = new Date("2026-12-23T10:00:00Z");
@@ -69,6 +95,7 @@ const codes = () => h.alerte.mock.calls.map((c) => (c[0] as { code: string }).co
 beforeEach(() => {
   vi.clearAllMocks();
   h.lignes = [];
+  h.resolues = [];
   process.env["ZEPTOMAIL_WEBHOOK_KEY"] = "cle";
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -92,8 +119,8 @@ describe("santé e-mail — issue d'envoi inconnue", () => {
     expect(codes()).toContain("emails_abandonnes_issue_inconnue");
   });
 
-  it("ligne remise en file à la main après un échec (failedAt gardé) : de nouveau surveillée", async () => {
-    h.lignes = [inconnue({ failedAt: ilYA(600) })];
+  it("ligne remise en file à la main (motif effacé, failedAt gardé) : de nouveau surveillée", async () => {
+    h.lignes = [ligne({ failedAt: ilYA(600) })];
     const s = await verifierSanteEmails(MAINT);
     expect(s.bloquesEnFile).toBe(1);
     expect(codes()).toEqual(["emails_bloques_en_file"]);
@@ -103,6 +130,60 @@ describe("santé e-mail — issue d'envoi inconnue", () => {
     h.lignes = [inconnue({ dueAt: ilYA(8 * 1440), createdAt: ilYA(8 * 1440) })];
     await verifierSanteEmails(MAINT);
     expect(codes()).toEqual([]);
+  });
+});
+
+describe("santé e-mail — marqueur, date du dernier cas et alerte déjà résolue", () => {
+  const messages = () => h.alerte.mock.calls.map((c) => (c[0] as { message: string }).message);
+
+  it.each([
+    "read ECONNRESET",
+    "read ECONNRESET | renvoi : Job purgé de la file (rétention dépassée).",
+  ])("« %s » marqué : issue inconnue, jamais « file non consommée »", async (brut) => {
+    h.lignes = [ligne({ error: motifIssueDouteuse(brut) })];
+    const s = await verifierSanteEmails(MAINT);
+    expect(s.issuesInconnues).toBe(1);
+    expect(s.bloquesEnFile).toBe(0);
+  });
+
+  it("failedAt rempli n'écarte plus une ligne marquée", async () => {
+    h.lignes = [ligne({ error: motifIssueDouteuse("read ECONNRESET"), failedAt: ilYA(600) })];
+    const s = await verifierSanteEmails(MAINT);
+    expect(s.issuesInconnues).toBe(1);
+    expect(s.bloquesEnFile).toBe(0);
+  });
+
+  it("un nouvel incident change le message de l'alerte, sans aucune adresse", async () => {
+    h.lignes = [inconnue({ dueAt: ilYA(300), createdAt: ilYA(300) })];
+    await verifierSanteEmails(MAINT);
+    h.lignes.push(inconnue({ dueAt: ilYA(30), createdAt: ilYA(30) }));
+    await verifierSanteEmails(MAINT);
+    const [avant, apres] = messages();
+    expect(avant).toContain("Dernier cas : 23/12/2026");
+    expect(apres).not.toBe(avant);
+    expect(`${avant}${apres}`).not.toContain("@");
+  });
+
+  it("Telegram ne répète pas une alerte déjà résolue, mais annonce le cas suivant", async () => {
+    h.lignes = [inconnue()];
+    await verifierSanteEmails(MAINT);
+    expect(h.notify).toHaveBeenCalledTimes(1);
+    h.resolues = messages();
+    await verifierSanteEmails(MAINT);
+    expect(h.notify).toHaveBeenCalledTimes(1);
+    h.lignes.push(inconnue({ dueAt: ilYA(30), createdAt: ilYA(30) }));
+    await verifierSanteEmails(MAINT);
+    expect(h.notify).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("motif d'issue douteuse — marqueur et anciens motifs", () => {
+  it.each([
+    motifIssueDouteuse("read ECONNRESET"),
+    `${motifIssueDouteuse("read ECONNRESET")} | renvoi : Job « active » côté file, pas en échec.`,
+    "Timeout | renvoi : Job purgé de la file (rétention dépassée).",
+  ])("« %s » est reconnu", (motif) => {
+    expect(estMotifIssueDouteuse(motif)).toBe(true);
   });
 });
 

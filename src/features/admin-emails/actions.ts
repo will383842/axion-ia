@@ -81,9 +81,11 @@ export async function renvoyerEmailAction(input: { id: string }): Promise<Result
   await job.retry();
   // La ligne repasse « en attente » : le worker la clôturera (« envoyé » ou,
   // après ses nouveaux essais, « échec ») par `jobId`, sans en créer une autre.
+  // W1-S6 — l'ancien motif est effacé et l'échéance remise à maintenant : sinon la sonde lirait
+  // l'incident précédent, ou tiendrait la ligne pour trop ancienne.
   await prisma.emailLog.update({
     where: { id: ligne.id },
-    data: { status: "pending", failedAt: null },
+    data: { status: "pending", failedAt: null, error: null, dueAt: new Date() },
   });
   console.warn(
     `[admin-emails] renvoi demandé : ${ligne.template} → ${ligne.recipient} (job ${ligne.jobId})`,
@@ -259,9 +261,9 @@ export async function renvoyerEchecsEnLotAction(input: {
         // ne part ». Le geste de réparation aurait fabriqué sa propre fausse
         // alerte critique, sur l'écran qu'on venait de nettoyer.
         dueAt: new Date(),
-        // ⚠️ `failedAt` et `error` ne sont PAS effacés : une ligne « en
-        // attente » qui garde la trace de l'échec précédent reste lisible, et
-        // c'est de cette trace qu'on a besoin si le renvoi échoue à son tour.
+        // W1-S6 — l'ancien motif est effacé : sur une ligne « en attente », la sonde le lirait
+        // comme l'état présent. Une reprise impossible le restaure (plus bas), depuis la lecture.
+        error: null,
       },
     });
     return candidates;

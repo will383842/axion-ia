@@ -305,6 +305,48 @@ export async function noterTentativeEchouee(
   }
 }
 
+/**
+ * W1-S6 — envoi d'issue INCONNUE : la ligne reste (ou redevient) « en attente » avec son motif, et
+ * elle est CRÉÉE si aucune n'existe — sans trace, les tâches planifiées renverraient l'e-mail.
+ */
+export async function noterIssueInconnue(
+  issue: EntreeJournal & { attempts: number; error: string },
+): Promise<void> {
+  if (estStub()) return;
+  const donnees = {
+    status: EmailLogStatus.pending,
+    attempts: issue.attempts,
+    error: issue.error,
+    failedAt: null,
+  };
+  try {
+    if (issue.jobId !== undefined) {
+      const maj = await prisma.emailLog.updateMany({
+        where: { jobId: issue.jobId, status: { not: EmailLogStatus.sent } },
+        data: donnees,
+      });
+      if (maj.count > 0) return;
+    }
+    await prisma.emailLog.create({
+      data: {
+        template: issue.template,
+        recipient: issue.recipient,
+        locale: issue.locale,
+        marketing: issue.marketing,
+        ...donnees,
+        ...(issue.entityType ? { entityType: issue.entityType } : {}),
+        ...(issue.entityId ? { entityId: issue.entityId } : {}),
+        ...(issue.jobId ? { jobId: issue.jobId } : {}),
+      },
+    });
+  } catch (e) {
+    console.error(
+      `[email-log] issue inconnue non consignée (${issue.template} → ${redactEmailValue(issue.recipient)}) :`,
+      sansAdresse(e instanceof Error ? e.message : String(e)),
+    );
+  }
+}
+
 export interface ClotureJournal extends EntreeJournal {
   attempts: number;
   status: typeof EmailLogStatus.sent | typeof EmailLogStatus.failed;

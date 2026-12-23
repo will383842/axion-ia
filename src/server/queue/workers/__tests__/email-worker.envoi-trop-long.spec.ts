@@ -7,6 +7,7 @@ const d = vi.hoisted(() => ({
   sendMail: vi.fn(() => new Promise<never>(() => {})),
   cloturer: vi.fn(),
   noter: vi.fn(),
+  inconnue: vi.fn(),
 }));
 
 vi.mock("bullmq", async (importOriginal) => ({
@@ -45,11 +46,12 @@ vi.mock("@/lib/r2-storage", () => ({ isR2Configured: () => false, getObjectBuffe
 vi.mock("@/server/email/email-log", () => ({
   cloturerJournal: (...a: unknown[]) => d.cloturer(...a),
   noterTentativeEchouee: (...a: unknown[]) => d.noter(...a),
+  noterIssueInconnue: (...a: unknown[]) => d.inconnue(...a),
   marquerAnnule: vi.fn(),
 }));
 
 import { startEmailWorker } from "../email-worker";
-import { MOTIF_ENVOI_TROP_LONG } from "@/server/email/motif-issue-inconnue";
+import { MOTIF_ENVOI_TROP_LONG, motifIssueDouteuse } from "@/server/email/motif-issue-inconnue";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -80,9 +82,14 @@ describe("worker e-mail — envoi automatique abandonné à la durée maximale",
     // Le nom que BullMQ lit pour ne pas reprendre le job, alors qu'il lui restait 4 essais.
     expect(erreur).toMatchObject({ name: "UnrecoverableError" });
     expect(d.sendMail).toHaveBeenCalledTimes(1);
-    expect(d.noter).toHaveBeenCalledWith(
-      expect.objectContaining({ jobId: "job-1", attempts: 1, error: MOTIF_ENVOI_TROP_LONG }),
+    expect(d.inconnue).toHaveBeenCalledWith(
+      expect.objectContaining({
+        jobId: "job-1",
+        attempts: 1,
+        error: motifIssueDouteuse(MOTIF_ENVOI_TROP_LONG),
+      }),
     );
+    expect(d.noter).not.toHaveBeenCalled();
     expect(d.cloturer).not.toHaveBeenCalled();
   });
 });
