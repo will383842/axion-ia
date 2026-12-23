@@ -27,7 +27,7 @@ import { SERVICES, serviceOfficial } from "@/content/services";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { env } from "@/env";
 import type { Locale } from "@/i18n/routing";
-import "../globals.css";
+import "../public.css";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Fontes auto-hébergées DEPUIS LE DÉPÔT (`next/font/local`), plus depuis Google.
