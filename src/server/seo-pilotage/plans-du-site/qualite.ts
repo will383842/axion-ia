@@ -13,7 +13,7 @@ import { decoderEntites, normaliserUrl } from "../coherence-plan/analyser";
 export const IMAGES_PAR_PAGE_MAX = 1_000;
 export const LOC_LONGUEUR_MAX = 2_048;
 const HOTES_NOS = new Set(["axion-ia.com", "www.axion-ia.com"]);
-/** Images des offres d'emploi (carrières) : comptées à part, sans alerte, tant que leur retrait n'est pas décidé. */
+/** Images des offres d'emploi (carrières) : comptées à part, sans alerte, tant que leur retrait n'est pas codé. */
 const HOTES_UNSPLASH = /(^|\.)unsplash\.com$/i;
 /** Balises que Google ignore (poids seulement) ; leur retrait est porté par un autre chantier : compté, sans alerte. */
 const BALISES_IGNOREES =
@@ -153,7 +153,7 @@ export function libelleQualite(m: MotifQualite): string {
     case "image_hors_hote":
       return "images hors de nos hôtes";
     case "image_unsplash":
-      return "images Unsplash (comptées à part, sans alerte tant que leur retrait n'est pas décidé)";
+      return "images Unsplash (comptées à part, sans alerte tant que leur retrait n'est pas fait)";
     case "balise_ignoree":
       return "balises ignorées par Google encore émises (image:caption, changefreq…)";
     case "image_via_optimiseur":
