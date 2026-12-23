@@ -97,12 +97,12 @@ describe("auditerArticles", () => {
     expect(r["avis-signes"][0]?.signataire).toBe("Marie Dupont");
   });
 
-  it("liste les pages Grenoble, sans les confondre avec la doctrine grave", () => {
+  it("ne classe plus les pages Grenoble : aucune catégorie, aucun constat", () => {
     const r = auditerArticles(
       [entree("g", { surface: { titre: "L'IA à Grenoble", corps: "Texte sain." } })],
       OPTS,
     );
-    expect(ids(r, "grenoble")).toEqual(["g"]);
+    expect(Object.keys(r)).not.toContain("grenoble");
     expect(ids(r, "doctrine-grave")).toEqual([]);
   });
 
@@ -215,9 +215,8 @@ describe("aides", () => {
     expect(peutRetirerDeGoogle({ indexationTier: "tier_3_noindex_nofollow" })).toBe(false);
   });
 
-  it("ne propose aucun bouton sur Grenoble ni sur les articles courts (décision de Will)", () => {
+  it("ne propose aucun bouton sur les articles courts (décision de Will)", () => {
     const geste = (id: CategorieAudit) => CATEGORIES_AUDIT.find((c) => c.id === id)?.geste;
-    expect(geste("grenoble")).toBe("liste-seule");
     expect(geste("tres-courts")).toBe("liste-seule");
     expect(geste("avis-signes")).toBe("liste-seule");
   });

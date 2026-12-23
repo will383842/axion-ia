@@ -3,9 +3,11 @@
  *
  * Fonctions PURES, sans lecture ni horloge. Jusqu'ici seul un LOGO pouvait être « tous droits
  * réservés » (reconnu par son slug, `imageEstUnLogo`) ; toute autre image sortait en CC BY 4.0,
- * quelle que soit la colonne `licenseType`. Les photos du fondateur
- * sont © AXION IA SAS, tous droits réservés : jamais CC BY.
+ * quelle que soit la colonne `licenseType`. Les photos du fondateur (liste explicite,
+ * `src/content/galerie/photos-fondateur.ts`) sont © AXION IA SAS, tous droits réservés : jamais CC BY.
  */
+
+import { estPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 
 /** Valeur de `ImageAsset.licenseType` pour une image sous tous droits réservés. */
 export const LICENCE_TOUS_DROITS_RESERVES = "all-rights-reserved";
@@ -24,7 +26,28 @@ export function estSousDroitsReserves(image: { licenseType?: string | null }): b
 }
 
 /**
- * Vrai si l'image est une photo du fondateur : licence tous droits réservés ET slug canonique
+ * Licence qui fait foi à l'affichage, même si la ligne en base dit encore `cc-by-4.0` : règle
+ * d'affichage, sans écriture en base. Une photo du fondateur est « tous droits réservés » ; toute
+ * autre image garde la valeur de sa colonne. `slugCanonique` : slug de l'image, quand `slug` est
+ * celui d'une traduction.
+ */
+export function licenceAffichee(image: {
+  slug?: string | null;
+  slugCanonique?: string | null;
+  module?: string | null;
+  licenseType?: string | null;
+}): string | null {
+  if (estPhotoDuFondateur(image)) return LICENCE_TOUS_DROITS_RESERVES;
+  return image.licenseType ?? null;
+}
+
+/** Vrai si la licence affichée n'est pas réservée (les logos sont traités à part par l'appelant). */
+export function estSousLicenceLibre(image: Parameters<typeof licenceAffichee>[0]): boolean {
+  return !estSousDroitsReserves({ licenseType: licenceAffichee(image) });
+}
+
+/**
+ * Vrai si l'image est SIGNÉE par le fondateur : licence tous droits réservés ET slug canonique
  * préfixé. `slugCanonique` prime (le slug d'une traduction peut différer par langue).
  */
 export function estPhotoFondateur(image: {

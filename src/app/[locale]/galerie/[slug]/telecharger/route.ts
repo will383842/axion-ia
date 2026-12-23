@@ -27,9 +27,14 @@ import { hashImageBankIp } from "@/server/image-bank/utils/ip-hash";
 import { getStorageBasePath } from "@/server/image-bank/utils/paths";
 import { ipDepuisEntetes } from "@/lib/client-ip";
 import { imageEstUnLogo } from "@/content/galerie/classement";
-import { estSousDroitsReserves, mentionDroitsReserves } from "@/server/image-bank/droits-reserves";
+import {
+  estSousDroitsReserves,
+  licenceAffichee,
+  mentionDroitsReserves,
+} from "@/server/image-bank/droits-reserves";
 import { resolveCreditHolder } from "@/server/image-bank/services/image-seo.service";
 import { copyrightNoticeBanque, xmpBanque } from "@/server/image-bank/xmp-banque";
+import { ajouterXmpWebp } from "@/server/image-bank/xmp-webp";
 import { DEFAULT_LICENSE_TYPE, DEFAULT_LICENSE_URL } from "@/server/image-bank/constants";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
@@ -129,6 +134,29 @@ export async function GET(
     }
   }
 
+  // Licence qui fait foi : une photo du fondateur est réservée même si la base dit CC BY.
+  const reservee = estSousDroitsReserves({
+    licenseType: licenceAffichee({
+      slug,
+      slugCanonique: image.slug,
+      module: image.module,
+      licenseType: image.licenseType,
+    }),
+  });
+  // XMP de droits d'une image réservée : celui du fichier, sauf s'il annonce une licence libre
+  // (les fichiers des mises en situation du fondateur portent encore « CC BY »).
+  const xmpDeDroits = (source: string | undefined) => {
+    if (source && !/creativecommons|CC[ -]BY/i.test(source)) return source;
+    const titulaire = resolveCreditHolder(image.copyrightHolder);
+    const date = image.publishedAt ?? image.updatedAt ?? image.createdAt;
+    return xmpBanque({
+      creditText: titulaire,
+      copyrightNotice: mentionDroitsReserves(titulaire, date.getFullYear(), "fr"),
+      droitsReserves: true,
+      ficheUrl: `https://axion-ia.com/${locale}/galerie/${slug}`,
+    });
+  };
+
   // ── Watermark (WebP uniquement, avant conversion éventuelle) ──────────────────
   let outputBuffer: Buffer = buffer;
   if (image.watermarkEnabled && withWatermark && format !== "jpeg" && format !== "jpg") {
@@ -136,7 +164,7 @@ export async function GET(
       position: "bottom-right",
       opacity: 0.65,
       // Logo : le filigrane ne doit pas annoncer une licence libre.
-      ...(imageEstUnLogo({ slug, module: image.module }) || estSousDroitsReserves(image)
+      ...(imageEstUnLogo({ slug, module: image.module }) || reservee
         ? { text: `© ${new Date().getFullYear()} Axion IA SAS — tous droits réservés` }
         : {}),
     });
@@ -152,28 +180,37 @@ export async function GET(
     // Le JPG garde ses métadonnées de crédit (XMP), droits réservés ou CC BY : sans cela, la
     // conversion les efface et le fichier circule sans mention ni licence.
     {
-      const reserve = estSousDroitsReserves(image);
       const xmpSource = (await sharp(buffer).metadata()).xmp;
       const titulaire = resolveCreditHolder(image.copyrightHolder);
       const date = image.publishedAt ?? image.updatedAt ?? image.createdAt;
       const licence = (image.licenseType ?? DEFAULT_LICENSE_TYPE)
         .toUpperCase()
         .replace("CC-BY-4.0", "CC BY 4.0");
-      const xmp = xmpSource
-        ? xmpSource.toString("utf8")
-        : xmpBanque({
-            creditText: titulaire,
-            copyrightNotice: reserve
-              ? mentionDroitsReserves(titulaire, date.getFullYear(), "fr")
-              : copyrightNoticeBanque(titulaire, date.getFullYear(), licence),
-            ...(reserve ? { droitsReserves: true } : { licenseUrl: DEFAULT_LICENSE_URL }),
-            ficheUrl: `https://axion-ia.com/${locale}/galerie/${slug}`,
-          });
+      const xmp = reservee
+        ? xmpDeDroits(xmpSource?.toString("utf8"))
+        : xmpSource
+          ? xmpSource.toString("utf8")
+          : xmpBanque({
+              creditText: titulaire,
+              copyrightNotice: copyrightNoticeBanque(titulaire, date.getFullYear(), licence),
+              licenseUrl: DEFAULT_LICENSE_URL,
+              ficheUrl: `https://axion-ia.com/${locale}/galerie/${slug}`,
+            });
       jpeg = jpeg.withXmp(xmp);
     }
     outputBuffer = await jpeg.toBuffer();
     contentType = "image/jpeg";
     fileExtension = "jpg";
+  } else if (reservee) {
+    // WebP servi tel quel : son XMP « CC BY » est remplacé, pixels inchangés.
+    try {
+      const sharp = (await import("sharp")).default;
+      const source = (await sharp(outputBuffer).metadata()).xmp?.toString("utf8");
+      outputBuffer = ajouterXmpWebp(outputBuffer, xmpDeDroits(source));
+    } catch {
+      // Fichier qui n'est pas un WebP lisible : servi tel quel.
+      console.warn("[telecharger] image réservée remise sans mention de droits", image.id);
+    }
   }
 
   // ── Tracking download (non-blocking) ─────────────────────────────────────────

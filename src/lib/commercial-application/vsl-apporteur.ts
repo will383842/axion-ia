@@ -25,19 +25,21 @@ export const VSL_VERSION = "vsl-v1";
  * retire la durée « 24 mois après la clôture » — plus aucune suppression
  * automatique (décision de Will) ; la v5 (2026-10-10) dit « ma demande » au lieu
  * de « mon inscription » (vocabulaire du tunnel vidéo, décision de Will) — même
- * portée, mots changés, donc nouvelle version.
+ * portée, mots changés, donc nouvelle version ; la v6 (2026-12-23) écrit
+ * « Axion-IA.com » en entier (charte) — même portée. Les accords donnés sous une
+ * version antérieure restent enregistrés avec leur propre numéro de version.
  */
-export const LEAD_APPORTEUR_VSL_CONSENT_VERSION = "lead-apporteur-vsl-v5-2026-10-10";
+export const LEAD_APPORTEUR_VSL_CONSENT_VERSION = "lead-apporteur-vsl-v6-2026-12-23";
 
 /**
  * Texte de la case de l'étape 1 (version `LEAD_APPORTEUR_VSL_CONSENT_VERSION`).
  * La page l'affiche telle quelle : toute modification change la version.
  * Vouvoiement. v4 (2026-10-07, décision Will) : plus de « 24 mois après la
  * clôture » — aucun dossier n'est plus supprimé automatiquement. v5 (2026-10-10) :
- * « ma demande » au lieu de « mon inscription ».
+ * « ma demande » au lieu de « mon inscription ». v6 (2026-12-23) : « Axion-IA.com ».
  */
 export const VSL_CONSENT_TEXTE =
-  "J'accepte qu'Axion-IA m'écrive au sujet du réseau d'apporteurs d'affaires, y compris si je ne termine pas ma demande. Données conservées pour garder la trace de nos échanges, jamais vendues ni cédées.";
+  "J'accepte qu'Axion-IA.com m'écrive au sujet du réseau d'apporteurs d'affaires, y compris si je ne termine pas ma demande. Données conservées pour garder la trace de nos échanges, jamais vendues ni cédées.";
 
 /** Question fermée de l'étape 2 : une réponse, un geste, obligatoire. */
 export const VSL_QUESTION = {
