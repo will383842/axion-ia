@@ -18,6 +18,7 @@ import { VisibleParGoogle } from "@/components/admin/collaborateurs/VisibleParGo
 import { visibiliteDe } from "@/components/admin/collaborateurs/visibilite-de";
 import { ChiffresPage } from "@/components/admin/collaborateurs/ChiffresPage";
 import { prisma } from "@/lib/prisma";
+import { photoBloquePublication } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { idSchema } from "@/lib/equipe/console/schemas";
 import { InformationDemandes } from "@/components/admin/collaborateurs/InformationDemandes";
 import { lireControle } from "@/lib/equipe/controle-publication-lecture";
@@ -76,6 +77,11 @@ export default async function CollaborateurPage({
           examen={examen.examen}
           raisons={examen.raisons}
           resultat={resultatExamen}
+          photo={
+            photoBloquePublication(m) && (m.photoKind === "reelle" || m.photoEtat === "a_refaire")
+              ? { aRefaire: m.photoEtat === "a_refaire", surAValider: false }
+              : undefined
+          }
         />
       ) : null}
       {m.status !== "publie" ? <VisibleParGoogle visibilite={visibiliteDe(m)} /> : null}

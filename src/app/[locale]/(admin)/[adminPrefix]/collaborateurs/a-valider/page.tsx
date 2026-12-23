@@ -11,7 +11,11 @@ import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { PhotoApporteurDecision } from "@/components/admin/collaborateurs/PhotoApporteurDecision";
-import { CRITERES_PHOTO, aAccordPageV2 } from "@/features/apporteurs-reseau/page-equipe-regles";
+import {
+  CRITERES_PHOTO,
+  aAccordPageV2,
+  photoBloquePublication,
+} from "@/features/apporteurs-reseau/page-equipe-regles";
 import { PrecisionsPageForm } from "@/components/admin/collaborateurs/PrecisionsPageForm";
 import { CollaborateurForm } from "@/components/admin/collaborateurs/CollaborateurForm";
 import { BilanMiseEnLigne } from "@/components/admin/collaborateurs/bilan-mise-en-ligne";
@@ -344,6 +348,12 @@ export default async function AValiderPage({
                 examen={examens.get(m.id)?.examen ?? null}
                 raisons={examens.get(m.id)?.raisons ?? []}
                 resultat={resultatExamen}
+                photo={
+                  photoBloquePublication(m) &&
+                  (m.photoKind === "reelle" || m.photoEtat === "a_refaire")
+                    ? { aRefaire: m.photoEtat === "a_refaire", surAValider: true }
+                    : undefined
+                }
               />
 
               <VisibleParGoogle visibilite={visibiliteDe(m)} />

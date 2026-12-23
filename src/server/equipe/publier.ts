@@ -125,6 +125,11 @@ export function refusMiseEnLigne(m: {
 
 export const MESSAGE_PHOTO_A_REFAIRE =
   "Vous avez demandé une autre photo : attendez la nouvelle, ou validez celle-ci avec le bouton photo.";
+// Sans photo vue (page d'une fiche) : la validation de la photo n'est pas sur l'écran, on dit où elle est.
+export const MESSAGE_PHOTO_A_REFAIRE_HORS_FILE =
+  "Vous avez demandé une autre photo : attendez la nouvelle, ou validez celle-ci depuis l'écran « À valider ».";
+export const MESSAGE_PHOTO_A_VALIDER_HORS_FILE =
+  "Impossible de publier : la photo n'est pas validée. Elle se valide depuis l'écran « À valider ».";
 export const MESSAGE_REFUS_DE_PAGE =
   "La personne a refusé d'avoir une page : il faut son nouvel accord.";
 
@@ -245,9 +250,15 @@ export async function publierFicheEquipe(
     const validerLaPhoto = photoBloquePublication(m);
     if (validerLaPhoto) {
       if (m.photoEtat === "a_refaire") {
-        return { ok: false as const, erreur: MESSAGE_PHOTO_A_REFAIRE };
+        const erreur = acteur.photoVue
+          ? MESSAGE_PHOTO_A_REFAIRE
+          : MESSAGE_PHOTO_A_REFAIRE_HORS_FILE;
+        return { ok: false as const, erreur };
       }
-      if (!acteur.photoVue || acteur.photoVue !== m.photoUrl256) {
+      if (!acteur.photoVue) {
+        return { ok: false as const, erreur: MESSAGE_PHOTO_A_VALIDER_HORS_FILE };
+      }
+      if (acteur.photoVue !== m.photoUrl256) {
         return { ok: false as const, erreur: MESSAGE_PHOTO_A_VALIDER };
       }
     }

@@ -313,3 +313,37 @@ describe("phrase « ils n'empêchent pas la mise en ligne »", () => {
     expect(bloquee(["prix"])).toContain(PHRASE);
   });
 });
+
+describe("photo en attente", () => {
+  const x = () => examen({ verdict: "bloquee", codesGardes: ["photo_a_valider"] });
+  const CONSEILS = "n'empêchent pas la mise en ligne";
+  const ATTENTE =
+    "Vous avez demandé une autre photo : la mise en ligne attend la nouvelle, ou votre validation.";
+
+  it("autre photo demandée : pas de « rien n'empêche », la phrase exacte à la place", () => {
+    const h = rendre("bloquee", x(), { photo: { aRefaire: true, surAValider: true } });
+    const t = texte(h);
+    expect(t).toContain(ATTENTE);
+    expect(t).not.toContain(CONSEILS);
+    expect(t).not.toContain("la valide en même temps");
+  });
+  it("page d'une fiche : la photo se valide depuis « À valider », aucun bouton absent cité", () => {
+    for (const aRefaire of [false, true]) {
+      const t = texte(
+        rendre("bloquee", x(), {
+          photo: { aRefaire, surAValider: false },
+          resultat: "garde-photo_a_valider",
+        }),
+      );
+      expect(t).toContain("depuis l'écran « À valider »");
+      expect(t).not.toContain("Valider et mettre en ligne");
+      expect(t).not.toContain("bouton photo");
+      expect(t).not.toContain(CONSEILS);
+    }
+  });
+  it("sur « À valider », photo simplement en attente : le texte habituel reste", () => {
+    const t = texte(rendre("bloquee", x(), { photo: { aRefaire: false, surAValider: true } }));
+    expect(t).toContain("« Valider et mettre en ligne » la valide en même temps.");
+    expect(t).toContain(CONSEILS);
+  });
+});

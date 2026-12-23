@@ -72,6 +72,7 @@ const PORTEURS: Record<CodeGarde, Partial<EtatGardes>> = {
   retrait_effacement: { erasureRequestedAt: D },
   siren: { textesPersonne: ["Mon entreprise : SIRET 123 456 789 00012."] },
   coordonnee: { textesPersonne: ["Écrivez-moi : camille@example.test"] },
+  lien_reseau: { textesPersonne: ["Retrouvez-moi sur LinkedIn"] },
   mot_interdit: { textesPage: ["Camille travaille ici depuis 2023"] },
   mention_ia: { textesPage: ["Texte généré par IA"] },
   prix: { textesPersonne: ["Une journée à 1 490 € HT."] },

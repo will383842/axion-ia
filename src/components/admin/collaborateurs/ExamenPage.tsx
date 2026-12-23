@@ -103,6 +103,25 @@ function uneProtectionBloque(examen: ExamenLu | null): boolean {
   return examen.codesGardes.some((c) => typeof c === "string" && PROTECTIONS.has(c));
 }
 
+/** Photo qui retient la mise en ligne, et l'écran où l'on est. */
+export interface PhotoEnAttente {
+  /** Une autre photo a été demandée à la personne. */
+  readonly aRefaire: boolean;
+  /** Écran « À valider » (seul à porter la validation de la photo), sinon page d'une fiche. */
+  readonly surAValider: boolean;
+}
+
+const PHOTO_A_REFAIRE =
+  "Vous avez demandé une autre photo : la mise en ligne attend la nouvelle, ou votre validation.";
+const PHOTO_HORS_FILE = "La photo se valide depuis l'écran « À valider ».";
+
+/** Ce qu'on dit à la place des conseils quand la photo retient la mise en ligne ; `null` : rien de particulier. */
+function phrasePhoto(photo: PhotoEnAttente | undefined): string | null {
+  if (!photo || (!photo.aRefaire && photo.surAValider)) return null;
+  if (!photo.aRefaire) return `La photo n'est pas encore validée. ${PHOTO_HORS_FILE}`;
+  return photo.surAValider ? PHOTO_A_REFAIRE : `${PHOTO_A_REFAIRE} ${PHOTO_HORS_FILE}`;
+}
+
 function Pastille({ libelle }: { libelle: string }) {
   // Forme ronde + libellé : jamais la couleur seule.
   return (
@@ -124,6 +143,7 @@ export function ExamenPage({
   examen,
   raisons,
   resultat,
+  photo,
 }: {
   memberId: string;
   /** Chemin relatif de la console où revenir après l'action. */
@@ -133,13 +153,21 @@ export function ExamenPage({
   raisons: readonly RaisonAffichee[];
   /** Valeur de `?examen=` après une action. */
   resultat?: string | undefined;
+  photo?: PhotoEnAttente | undefined;
 }) {
   const n = nombreDePropositions(examen?.propositions);
   const date = examen ? jjmmHhmm(examen.termineLe ?? examen.creeLe) : "";
+  const attentePhoto = phrasePhoto(photo);
+  // La phrase de l'étage 0 cite « Valider et mettre en ligne » : remplacée par `attentePhoto`.
+  const affichees = attentePhoto ? raisons.filter((r) => r.code !== "photo_a_valider") : raisons;
+  const message =
+    attentePhoto && resultat === "garde-photo_a_valider"
+      ? "Mise en ligne impossible."
+      : messageDeResultat(resultat);
   const liste =
-    raisons.length > 0 ? (
+    affichees.length > 0 ? (
       <ul className="list-disc pl-5">
-        {raisons.map((r) => (
+        {affichees.map((r) => (
           <li key={r.code + r.phrase}>{r.phrase}</li>
         ))}
       </ul>
@@ -234,10 +262,11 @@ export function ExamenPage({
     <section aria-label="Examen avant mise en ligne" className="space-y-2">
       {etat === "en_cours" ? <meta httpEquiv="refresh" content="10" /> : null}
       <h3 className="font-semibold">Examen avant mise en ligne</h3>
-      {etat !== "eteint" && !uneProtectionBloque(examen) ? (
+      {attentePhoto ? <p>{attentePhoto}</p> : null}
+      {!attentePhoto && etat !== "eteint" && !uneProtectionBloque(examen) ? (
         <p>Conseils de relecture : ils n&apos;empêchent pas la mise en ligne.</p>
       ) : null}
-      {messageDeResultat(resultat) ? <p role="status">{messageDeResultat(resultat)}</p> : null}
+      {message ? <p role="status">{message}</p> : null}
       {ligne}
       {detail}
       {AVEC_RELANCE.has(etat) ? (
