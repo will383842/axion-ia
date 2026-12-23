@@ -7,7 +7,7 @@ export const DATE_MAJ_INTERVENTIONS_ISO = "2026-12-19";
 export const DATE_MAJ_INTERVENTIONS_LISIBLE = "19 décembre 2026";
 
 export const COMPARER = {
-  titre: { avant: "Une personne, ou toute l’", accent: "équipe", apres: " ?" },
+  titre: { avant: "Une personne, ou toute l’", accent: "équipe", apres: "\u00a0?" },
   cases: [
     { ici: true, titre: "Coaching IA", nombre: "1 personne", texte: "Sur devis" },
     {
@@ -28,6 +28,6 @@ export const COMPARER = {
 } as const;
 
 export const FIN_INTERVENTION = {
-  titre: { avant: "Quelle tâche allégeons-nous en ", accent: "premier", apres: " ?" },
+  titre: { avant: "Quelle tâche allégeons-nous en ", accent: "premier", apres: "\u00a0?" },
   appui: "Un échange, en visio ou par téléphone, gratuit et sans engagement.",
 } as const;

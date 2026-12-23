@@ -235,7 +235,9 @@ const vide = (s: string | null | undefined): boolean => !s || s.trim().length ==
 
 function avisNomme(a: ArticleACribler): boolean {
   if (vide(a.expertTexte) || vide(a.expertNom)) return false;
-  return normaliserPourControle(a.expertNom ?? "").trim() !== normaliserPourControle(SIGNATURE_NOM);
+  // « Axion-IA.com » (forme actuelle de la signature) vaut « Axion-IA » : jamais un avis nommé.
+  const nom = (a.expertNom ?? "").replace(/\.com\s*$/i, "");
+  return normaliserPourControle(nom).trim() !== normaliserPourControle(SIGNATURE_NOM);
 }
 
 /** Même contrôle strict que `ArticleExpertQuote` au rendu : un avis qui porte un interdit n'est pas affiché. */

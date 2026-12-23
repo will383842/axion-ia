@@ -120,7 +120,7 @@ describe("textes du bloc", () => {
     prenomApporteur: "Paul",
   });
   it("objet et contenus attendus", () => {
-    expect(m.emailObjet).toBe("Le Diagnostic IA dont je vous ai parlé");
+    expect(m.emailObjet).toBe("Le premier échange gratuit dont je vous ai parlé");
     expect(m.emailTexte).toContain("Bonjour Claire, suite à notre échange");
     expect(m.emailTexte).toContain("chez Acme");
     expect(m.emailTexte.endsWith("Bien à vous, Paul")).toBe(true);

@@ -319,3 +319,15 @@
 @media (min-width:768px){.p27 .cu-plus[data-ouvert-ordi]::details-content{content-visibility:visible;display:block;height:auto}}
 /* Lien de la mention de production : souligné (le reset des liens du site retire le soulignement du navigateur ; axe link-in-text-block). */
 .p27 .cu-src a{text-decoration:underline}
+/* Finition (décembre 2026). */
+/* Liens dans une phrase : soulignés, comme sur la maquette (le reset du site retire le soulignement du navigateur). */
+.p27 .cu-txt a:not(.cu-lien),.p27 .cu-q__r a{text-decoration:underline;text-underline-offset:3px}
+/* Mot composé qui ne se coupe pas au trait d'union (« prépare- / t-elle », « e- / mails »). En `inline-block` et non
+   en `white-space:nowrap` : ce dernier coupe l'équilibrage des lignes du titre (`text-wrap:balance`, mesuré). */
+.p27 .cu-ins{display:inline-block}
+/* Questions : pas de mot seul en dernière ligne (« lit- / elle ? »). */
+.p27 .cu-q>summary{text-wrap:pretty}
+/* Titre principal, au téléphone et à la tablette (une colonne) : l'incise en italique tient sur une ligne et passe à la
+   ligne d'un bloc (plus de « vos » laissé seul en fin de ligne). Sous 375 px et sur deux colonnes, elle reste dans le
+   fil du titre : mesuré, la mettre en bloc y ajouterait une ligne. */
+@media(min-width:375px) and (max-width:767.98px){.p27 .cu-h1 .cu-acc{display:block}}

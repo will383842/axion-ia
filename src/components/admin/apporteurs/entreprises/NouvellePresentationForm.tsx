@@ -4,7 +4,7 @@
 // « Nouvelle entreprise présentée » : saisie à la réception de l'e-mail de l'apporteur.
 // Les signalements (déjà présentée, déjà cliente) ne sont qu'une indication.
 
-import { useActionState, useState, useTransition } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 
 import {
   creerPresentationAction,
@@ -12,6 +12,7 @@ import {
   type EtatAction,
   type VerificationSiren,
 } from "@/features/apporteurs-reseau/actions-presentations";
+import { appelSurEtat } from "@/features/apporteurs-reseau/appel-sur";
 
 const INITIAL: EtatAction = { etat: "initial" };
 const CHAMP = "flex flex-col gap-1 text-[length:var(--text-admin-sm)]";
@@ -21,7 +22,8 @@ export function NouvellePresentationForm({
 }: {
   apporteurs: ReadonlyArray<{ id: string; nom: string }>;
 }) {
-  const [etat, action, enCours] = useActionState(creerPresentationAction, INITIAL);
+  const [etat, setEtat] = useState<EtatAction>(INITIAL);
+  const [enCours, envoyer] = useTransition();
   const [siren, setSiren] = useState("");
   const [denomination, setDenomination] = useState("");
   // Le nom tapé à la main n'est jamais écrasé ; celui du registre suit le numéro (un nom resté
@@ -32,9 +34,23 @@ export function NouvellePresentationForm({
 
   function verifier(): void {
     lancer(async () => {
-      const r = await verifierSirenAction(siren);
+      const r = await appelSurEtat(() => verifierSirenAction(siren));
       setVerif(r);
       if (r.etat === "ok" && r.denomination && !nomTapeALaMain) setDenomination(r.denomination);
+    });
+  }
+
+  // `onSubmit` et non `action` : React viderait les champs à chaque issue, même refusée ou coupée.
+  function enregistrer(ev: FormEvent<HTMLFormElement>): void {
+    ev.preventDefault();
+    const form = ev.currentTarget;
+    const fd = new FormData(form);
+    // Hors transition : effacée tout de suite, sinon la même phrase s'affiche deux fois.
+    setVerif((v) => (v?.etat === "erreur" ? null : v));
+    envoyer(async () => {
+      const r = await appelSurEtat(() => creerPresentationAction(etat, fd));
+      setEtat(r);
+      if (r.etat === "ok") form.reset();
     });
   }
 
@@ -47,7 +63,7 @@ export function NouvellePresentationForm({
   }
 
   return (
-    <form action={action} className="flex flex-col gap-[var(--space-admin-3)]">
+    <form onSubmit={enregistrer} className="flex flex-col gap-[var(--space-admin-3)]">
       <div className="grid gap-[var(--space-admin-3)] md:grid-cols-2">
         <label className={CHAMP}>
           Apporteur

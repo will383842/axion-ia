@@ -145,8 +145,10 @@
   font-size: 1.0625rem;
   line-height: 1.4;
 }
+/* Le lien a toujours sa propre ligne : pas de séparateur « · » qui resterait seul en fin de ligne. */
 .p27 .ivx-case a {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   align-items: center;
   min-height: 44px;
   color: var(--color-terracotta-deep);

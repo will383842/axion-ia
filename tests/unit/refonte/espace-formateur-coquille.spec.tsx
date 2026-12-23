@@ -1,5 +1,5 @@
 /**
- * Coquille de l'espace formateur v2027 : interrupteur éteint par défaut, navigation rendue telle quelle (entrées, page
+ * Coquille de l'espace formateur v2027 : interrupteur allumé (lot 10), navigation rendue telle quelle (entrées, page
  * active, pastille), aucun JavaScript client ajouté, aucune valeur interdite, aucun hex dans la feuille.
  */
 import { readFileSync } from "node:fs";
@@ -42,7 +42,7 @@ const html = renderToStaticMarkup(
 
 describe("coquille espace formateur v2027", () => {
   it("interrupteur éteint par défaut", () => {
-    expect(REFONTE.pages["espace-formateur"]).toBe("ancienne");
+    expect(REFONTE.pages["espace-formateur"]).toBe("nouvelle");
   });
   it("rend la navigation, la page active et la pastille", () => {
     expect(html).toContain('aria-current="page"');

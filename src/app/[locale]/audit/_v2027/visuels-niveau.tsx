@@ -1,7 +1,7 @@
 /**
- * Visuels de héros des trois niveaux d'audit v2027 (serveur seulement, SVG en ligne, décoratifs).
+ * Visuels de héros des deux niveaux d'audit v2027 (serveur seulement, SVG en ligne, décoratifs).
  * Un dessin par niveau, tiré de son sujet : un service à la loupe (ciblé), un classement commun et sa feuille de route
- * (stratégique), plusieurs sites reliés à un même cadre (multi-sites). Lieux et objets d'entreprise seulement.
+ * (stratégique). Lieux et objets d'entreprise seulement.
  * Couleurs : jetons de la charte uniquement (`var(--color-…)`), aucun code en dur. Aucun chiffre de gain.
  */
 import type { CleNiveau } from "./contenu-2027";
@@ -161,65 +161,7 @@ function VisuelStrategique() {
   );
 }
 
-/** Atelier, bureaux, entrepôt : trois sites reliés à un même cadre de décision. */
-function VisuelMultiSites() {
-  return (
-    <svg viewBox="0 0 480 360" role="presentation" focusable="false">
-      <rect x="8" y="96" width="464" height="232" rx="28" fill={T.peche} />
-      {/* Le cadre commun */}
-      <g className="an-cadre" transform="rotate(3 240 70)">
-        <rect x="150" y="14" width="180" height="112" rx="18" fill={T.encre} />
-        <rect x="170" y="34" width="64" height="8" rx="4" fill={T.safran} />
-        {[58, 80, 102].map((y) => (
-          <g key={y}>
-            <rect x="170" y={y - 6} width="14" height="14" rx="4" fill={T.mandarine} />
-            <rect x="194" y={y - 3} width="112" height="8" rx="4" fill={T.papier} />
-          </g>
-        ))}
-      </g>
-      {/* Les liens */}
-      <g fill="none" stroke={T.encre} strokeWidth="4" strokeLinecap="round" strokeDasharray="2 12">
-        <path className="an-lien" d="M168 120C120 150 96 170 90 208" />
-        <path className="an-lien" d="M240 130v62" />
-        <path className="an-lien" d="M312 120c48 30 72 50 78 88" />
-      </g>
-      {/* Atelier : toit en dents de scie */}
-      <g>
-        <path d="M28 320V236l32-22v22l32-22v22l32-22v106z" fill={T.brique} />
-        <rect x="46" y="272" width="26" height="48" fill={T.encre} />
-        <rect x="86" y="266" width="24" height="18" rx="3" fill={T.papier} />
-      </g>
-      {/* Bureaux */}
-      <g>
-        <rect
-          x="186"
-          y="196"
-          width="108"
-          height="124"
-          rx="8"
-          fill={T.papier}
-          stroke={T.encre}
-          strokeWidth="3"
-        />
-        {[214, 244, 274].map((y) =>
-          [202, 232, 262].map((x) => (
-            <rect key={`${x}-${y}`} x={x} y={y} width="18" height="18" rx="3" fill={T.safran} />
-          )),
-        )}
-      </g>
-      {/* Entrepôt et son quai */}
-      <g>
-        <path d="M344 320v-84l56-26 56 26v84z" fill={T.mocha} />
-        <rect x="372" y="262" width="56" height="58" rx="4" fill={T.mandarine} />
-        <path d="M372 278h56M372 294h56M372 308h56" stroke={T.mocha} strokeWidth="3" />
-      </g>
-      <rect x="8" y="318" width="464" height="10" rx="5" fill={T.encre} />
-    </svg>
-  );
-}
-
 export function VisuelNiveau({ cle }: { cle: CleNiveau }) {
   if (cle === "cible") return <VisuelCible />;
-  if (cle === "strategique-pme") return <VisuelStrategique />;
-  return <VisuelMultiSites />;
+  return <VisuelStrategique />;
 }

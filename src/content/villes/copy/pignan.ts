@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const PIGNAN_COPY: VilleCopy = {
   pitchFr:
-    "Pignan (34), commune de l'ouest de l'agglomération de Montpellier (8 431 habitants, +20% depuis 2017), entre plaine viticole et garrigue. Tissu mêlant administration publique/éducation/santé (22,4 %), services spécialisés (19,4 %), commerce-hôtellerie (17,9 %), construction (13,7 %) et viticulture historique. Axion-IA.com répond aux besoins de toutes les entreprises, en priorité TPE commerçants et PME viticoles, puis ETI.",
+    "Pignan (34), commune de l'ouest de l'agglomération de Montpellier (8 431 habitants, +20% depuis 2017), entre plaine viticole et garrigue. Tissu mêlant administration publique/éducation/santé (22,4 %), services spécialisés (19,4 %), commerce-hôtellerie (17,9 %), construction (13,7 %) et viticulture historique. Axion-IA.com répond aux besoins de toutes les entreprises, en priorité TPE commerçants et PME viticoles.",
   pitchEn:
-    "Pignan (34), commune de l'ouest de l'agglomération de Montpellier (8 431 habitants, +20% depuis 2017), entre plaine viticole et garrigue. Tissu mêlant administration publique/éducation/santé (22,4 %), services spécialisés (19,4 %), commerce-hôtellerie (17,9 %), construction (13,7 %) et viticulture historique. Axion-IA.com répond aux besoins de toutes les entreprises, en priorité TPE commerçants et PME viticoles, puis ETI.",
+    "Pignan (34), commune de l'ouest de l'agglomération de Montpellier (8 431 habitants, +20% depuis 2017), entre plaine viticole et garrigue. Tissu mêlant administration publique/éducation/santé (22,4 %), services spécialisés (19,4 %), commerce-hôtellerie (17,9 %), construction (13,7 %) et viticulture historique. Axion-IA.com répond aux besoins de toutes les entreprises, en priorité TPE commerçants et PME viticoles.",
   directAnswerFr:
     "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pignan (34) et dans l'ouest montpelliérain (Cournonterral, Fabrègues, Lavérune, Murviel-lès-Montpellier, Saint-Georges-d'Orques). Nous accompagnons en priorité TPE commerçants, PME viticoles AOC, artisans BTP, professions libérales et services spécialisés. Audit sur place {{price:audit-flash|flat}}, intervention {{price:intervention-4h|flat}}, code sur mesure — pas de no-code.",
   directAnswerEn:

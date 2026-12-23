@@ -1,0 +1,110 @@
+{
+  "id": "AO-44",
+  "requete_principale": "suivre les habilitations de l'équipe",
+  "titre_question": "Suivre les habilitations de l'équipe avec l'IA ?",
+  "meta_description": "Suivre les habilitations de l'équipe avec l'IA : dates de fin, fiches incomplètes, titres à renouveler. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à suivre les habilitations de l'équipe en réunissant les titres déposés, leurs dates de fin et les compétences utiles. Axion-IA.com met en place ce suivi avec les TPE et les PME ; les responsables confirment les niveaux et décident des affectations.",
+  "definition": "Suivre les habilitations de l'équipe consiste à tenir, pour chaque personne, la liste de ses titres et de leurs dates de fin, et à repérer ceux à renouveler.",
+  "intertitres": {
+    "gain": "Savoir qui envoyer avant de dire oui",
+    "demonstration": "Quatre fiches passées en revue avant un chantier",
+    "situation": "Un titre à la date de fin inconnue",
+    "moyen": "Des justificatifs déposés à la vue d'ensemble",
+    "conditions": "Quand la vue des compétences induit en erreur",
+    "validation": "Qui décide de l'affectation ?",
+    "questions": "Vos questions sur les compétences et leurs dates"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit les justificatifs déposés, relève leurs dates de fin, les compare aux dates du chantier et liste les fiches à compléter.",
+  "demonstration": {
+    "entree": [
+      "Nous sommes le lundi 14 septembre 2026 ; le chantier va du lundi 5 au vendredi 30 octobre.",
+      "Habilitation électrique : Nadia, fin le 30 juin 2027 ; Marc, date absente.",
+      "Conduite de nacelle : Hugo, fin le 30 septembre 2026 ; Léa, fin le 15 janvier 2027."
+    ],
+    "traitement": [
+      "Date de fin antérieure à la fin du chantier : « À renouveler ».",
+      "Date introuvable : « Date à retrouver ».",
+      "Sinon : « À jour pour le chantier »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : habilitations regardées pour le chantier d'octobre",
+      "colonnes": ["Personne", "Habilitation", "Date de fin", "État"],
+      "lignes": [
+        ["Nadia", "Électricité", "30 juin 2027", "À jour pour le chantier"],
+        ["Marc", "Électricité", "Absente", "Date à retrouver"],
+        ["Hugo", "Nacelle", "30 septembre 2026", "À renouveler"],
+        ["Léa", "Nacelle", "15 janvier 2027", "À jour pour le chantier"]
+      ]
+    },
+    "lecture": "Pour la nacelle, la date de Hugo tombe cinq jours avant le chantier : prévoyez son renouvellement ou appuyez-vous sur Léa. La fiche de Marc reste à compléter."
+  },
+  "prerequis": [
+    "La liste des compétences qui décident réellement d'une affectation.",
+    "Les justificatifs de chaque personne, scannés ou photographiés lisiblement.",
+    "Un responsable qui relit les fiches à chaque changement."
+  ],
+  "limites": [
+    "Un justificatif resté dans un tiroir n'apparaît pas dans la vue, même si la personne est à jour.",
+    "Une date mal lue sur une photo floue peut classer à tort une personne parmi les titres à jour.",
+    "La vue montre les titres déposés, pas l'aisance réelle d'une personne sur un geste précis."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment démarrer quand les justificatifs sont éparpillés ?",
+      "reponse": "Commencez par les seules compétences qui conditionnent vos chantiers, même si les justificatifs sont éparpillés. Rassemblez les documents correspondants, personne par personne, même en photo. Les fiches incomplètes restent visibles comme telles, et vous les complétez au fil des semaines au lieu d'attendre un dossier parfait."
+    },
+    {
+      "question": "Comment noter simplement un niveau de compétence ?",
+      "reponse": "Un niveau de compétence se note avec une échelle très courte, par exemple : à accompagner, autonome, capable de former. Le responsable propose le niveau après avoir vu la personne travailler. Une échelle de trois mots se relit vite et reste comprise de la même façon par tous."
+    },
+    {
+      "question": "Peut-on repérer un poste qui repose sur une seule personne ?",
+      "reponse": "Oui, un poste couvert par une seule personne apparaît dès que la vue compte les fiches à jour par compétence. Vous décidez alors de former une deuxième personne, de répartir autrement ou de prévoir un prestataire. La vue ne prévoit pas les absences, mais elle montre où une seule absence bloquerait le travail."
+    },
+    {
+      "question": "Quand faut-il être prévenu avant une date de fin ?",
+      "reponse": "Le moment de l'alerte avant une date de fin dépend du temps qu'il vous faut pour trouver une session et libérer la personne. Choisissez ce délai compétence par compétence. Une alerte trop tardive ne laisse aucun choix ; une alerte très précoce finit par ne plus être lue."
+    },
+    {
+      "question": "La vue des compétences aide-t-elle avant d'accepter un chantier ?",
+      "reponse": "Oui, la vue des compétences aide avant d'accepter un chantier : elle montre qui a les titres à jour aux dates demandées. Elle ne connaît pas vos congés ni vos autres chantiers si vous ne les saisissez pas. Croisez-la avec votre planning avant de vous engager."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois fiches fictives sur quatre ; celle de Hugo, à renouveler avant le chantier, est en couleur.",
+    "legende": "Données fictives : une date de fin précède le chantier.",
+    "lignes": [
+      ["Nadia", "À jour"],
+      ["Hugo", "À renouveler"],
+      ["Léa", "À jour"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les compétences de chacun et leurs dates réunies en une vue",
+    "resume_court": "Les compétences, les habilitations et leurs dates de fin sont réunies, avec les fiches à compléter et les renouvellements à prévoir.",
+    "ce_que_ca_change": "Avant d'accepter un chantier, vous voyez qui peut s'en charger et quelle date demande une action. Le renouvellement se prépare sans attendre le jour du démarrage.",
+    "ligne_des_comptes": "Chiffre d'affaires et sous-traitance",
+    "situation_depart": "Un gros chantier se prépare et il faut un conducteur de nacelle. Les diplômes sont dans un classeur, les dates dans une boîte mail. Le chef d'atelier croit que Hugo convient, mais personne ne sait jusqu'à quand son titre court.",
+    "moyen": "Les compétences utiles sont listées avec vous, puis les justificatifs sont déposés dans une fiche par personne. Les dates sont relevées, comparées à vos chantiers à venir, et les fiches incomplètes ou les dates proches ressortent pour être traitées.",
+    "etapes": [
+      "Les responsables listent les compétences utiles",
+      "La vue et les alertes sont réglées avec vous",
+      "Chaque personne dépose ses justificatifs",
+      "Les responsables relisent les niveaux"
+    ],
+    "validation_humaine": "Les responsables confirment les niveaux de compétence et décident qui part sur le chantier.",
+    "formation_associee": "Votre équipe apprend à repérer les compétences et à préparer les renouvellements."
+  },
+  "a_verifier_droit": null
+}

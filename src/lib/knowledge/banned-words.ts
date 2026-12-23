@@ -10,7 +10,7 @@
  * `detecterInterditsSurface` (`src/lib/contenu/interdits-publication.ts`, source
  * unique). Seul ajout propre à la base de connaissance : la cible. La doctrine
  * générale n'a pas de code « ETI » (le filtre de sujets `sujet-cible.ts` est
- * un autre mécanisme, sur des mots-clés), or Axion-IA.com parle aux dirigeants de PME.
+ * un autre mécanisme, sur des mots-clés), or Axion-IA.com parle aux dirigeants de TPE et de PME.
  *
  * Module PUR (ni Prisma ni Next) : utilisable par le seed, les server actions et
  * les scripts.
@@ -56,8 +56,10 @@ export function verifierDoctrineFiche(
     raison: raisonInterdit(d.code),
   }));
 
-  // Le public est toutes les organisations : ETI, grands groupes et secteur public ne
-  // sont ni bloqués ni signalés.
+  // Le public est les TPE et PME de tous les métiers, plus associations, fédérations,
+  // groupements, collectivités et administrations. Aucun mot de taille n'est bloqué :
+  // un fait sourcé peut nommer les ETI ou de grands groupes (titre d'une étude citée,
+  // description du tissu d'un secteur) ; on garde le fait sans viser ce public.
   return out;
 }
 

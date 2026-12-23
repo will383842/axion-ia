@@ -167,9 +167,9 @@ async function seedAuthor() {
       name: "Will",
       email: "will@axion-ia.com",
       bioFr:
-        "Fondateur d'Axion-IA, cabinet IA opérationnel pour entreprises. 10+ ans terrain dans la digitalisation et l'IA appliquée aux PME et ETI européennes.",
+        "Fondateur d'Axion-IA.com. 10+ ans terrain dans la digitalisation et l'IA appliquée aux TPE et PME européennes.",
       bioEn:
-        "Founder of Axion-IA, an operational AI consultancy. 10+ years of hands-on experience digitizing and bringing applied AI to European SMEs and mid-market companies.",
+        "Founder of Axion-IA.com. 10+ years of hands-on experience digitizing and bringing applied AI to European very small and small-to-medium businesses.",
       linkedinUrl: "https://www.linkedin.com/in/williamsjullin/",
     },
   });
@@ -254,9 +254,9 @@ async function seedArticles() {
       excerptEn:
         "Invoice reading, meeting minutes, lead qualification — deployable in under a month.",
       bodyFr:
-        "En 2026, les modèles IA matures permettent trois quick-wins déployables sous 30 jours dans presque toute organisation : 1) Lecture automatisée des factures entrantes (gain 30-50 % temps comptable). 2) Génération de comptes-rendus de réunions (gain 1-2 h/jour/cadre). 3) Qualification IA des leads entrants (gain 30 % conversion). Chacun est chiffré sur devis : parlons-en lors du rendez-vous gratuit de 45 minutes.",
+        "En 2026, les modèles IA matures permettent trois quick-wins déployables sous 30 jours dans presque toute organisation : 1) Lecture automatisée des factures entrantes (gain 30-50 % temps comptable). 2) Génération de comptes-rendus de réunions (gain 1-2 h/jour/cadre). 3) Qualification IA des leads entrants (gain 30 % conversion). Chacun est chiffré sur devis : parlons-en lors d'un premier échange gratuit.",
       bodyEn:
-        "In 2026, mature AI models enable three quick-wins deployable within 30 days in almost any organization: 1) Automated reading of incoming invoices (30-50% accounting time savings). 2) Meeting minute generation (1-2h/day/manager savings). 3) AI lead qualification (30% conversion uplift). Each is quoted on request: let's discuss it during the free 45-minute call.",
+        "In 2026, mature AI models enable three quick-wins deployable within 30 days in almost any organization: 1) Automated reading of incoming invoices (30-50% accounting time savings). 2) Meeting minute generation (1-2h/day/manager savings). 3) AI lead qualification (30% conversion uplift). Each is quoted on request: let's discuss it during a free first conversation.",
       categoryId: catUse.id,
       publishedAt: new Date("2026-04-22T08:00:00Z"),
       readingTime: 8,
@@ -502,10 +502,10 @@ async function seedFAQs() {
     {
       slug: "qu-est-ce-qu-axionia",
       category: "general",
-      qFr: "Qu'est-ce qu'Axion-IA ?",
-      qEn: "What is Axion-IA?",
-      aFr: "Axion-IA est un cabinet IA opérationnel pour entreprises, basé en France. Nous intervenons sur trois modules : interventions sur site, audit, et implémentation IA.",
-      aEn: "Axion-IA is an operational AI consultancy for companies, based in France. We deliver across three modules: on-site sessions, audits, and AI implementation.",
+      qFr: "Qu'est-ce qu'Axion-IA.com ?",
+      qEn: "What is Axion-IA.com?",
+      aFr: "Axion-IA.com aide les TPE et PME à mettre l'IA au travail, partout en France. Nous intervenons sur trois modules : interventions sur site, audit, et implémentation IA.",
+      aEn: "Axion-IA.com helps very small and small-to-medium businesses put AI to work, everywhere in France. We deliver across three modules: on-site sessions, audits, and AI implementation.",
     },
     {
       slug: "qui-est-derriere-axionia",
@@ -536,8 +536,8 @@ async function seedFAQs() {
       category: "pricing",
       qFr: "Combien coûte l'intervention Essentielle ?",
       qEn: "How much does the Essentielle session cost?",
-      aFr: "Sur devis : parlons-en lors du rendez-vous gratuit de 45 minutes. TVA en sus selon le régime applicable.",
-      aEn: "On request: let's discuss it during the free 45-minute call. VAT extra depending on the applicable regime.",
+      aFr: "Sur devis : parlons-en lors d'un premier échange gratuit. TVA en sus selon le régime applicable.",
+      aEn: "On request: let's discuss it during a free first conversation. VAT extra depending on the applicable regime.",
     },
     {
       slug: "qu-est-ce-qu-un-audit",
@@ -552,16 +552,16 @@ async function seedFAQs() {
       category: "pricing",
       qFr: "Combien coûte un audit ?",
       qEn: "How much does an audit cost?",
-      aFr: "Sur devis, selon la taille de l'entreprise et le format (à distance ou sur site) : parlons-en lors du rendez-vous gratuit de 45 minutes.",
-      aEn: "On request, depending on company size and format (remote or on-site): let's discuss it during the free 45-minute call.",
+      aFr: "Sur devis, selon la taille de l'entreprise et le format (à distance ou sur site) : parlons-en lors d'un premier échange gratuit.",
+      aEn: "On request, depending on company size and format (remote or on-site): let's discuss it during a free first conversation.",
     },
     {
       slug: "qu-est-ce-qu-une-implementation",
       category: "implementation",
       qFr: "Qu'est-ce qu'une implémentation IA ?",
       qEn: "What is an AI implementation?",
-      aFr: "C'est le déploiement d'une solution IA chez vous : automatisation, agents, IA custom. Sur devis selon l'ambition : parlons-en lors du rendez-vous gratuit de 45 minutes.",
-      aEn: "It's the deployment of an AI solution at your premises: automation, agents, custom AI. On request depending on scope: let's discuss it during the free 45-minute call.",
+      aFr: "C'est le déploiement d'une solution IA chez vous : automatisation, agents, IA custom. Sur devis selon l'ambition : parlons-en lors d'un premier échange gratuit.",
+      aEn: "It's the deployment of an AI solution at your premises: automation, agents, custom AI. On request depending on scope: let's discuss it during a free first conversation.",
     },
     {
       slug: "qu-est-ce-que-l-ia-custom",
@@ -640,8 +640,8 @@ async function seedFAQs() {
       category: "general",
       qFr: "Qui sont vos clients types ?",
       qEn: "Who are your typical clients?",
-      aFr: "PME et ETI 10-249 personnes, secteurs variés (industrie, services, conseil, distribution, tech). Dirigeants et directions opérationnelles principalement.",
-      aEn: "SMEs and mid-market 10-249 staff, varied sectors (industry, services, consulting, distribution, tech). Mostly executives and operational directors.",
+      aFr: "TPE et PME, secteurs variés (industrie, services, conseil, distribution, tech). Dirigeants et directions opérationnelles principalement.",
+      aEn: "Very small and small-to-medium businesses, varied sectors (industry, services, consulting, distribution, tech). Mostly executives and operational directors.",
     },
     {
       slug: "support-apres-vente",

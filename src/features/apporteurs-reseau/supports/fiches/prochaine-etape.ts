@@ -12,12 +12,12 @@ export function ficheProchaineEtape(): FicheTextes {
     titreDocument: "Merci pour notre échange · Axion-IA.com",
     carteStyle: "etapes",
     phraseQr:
-      "Scannez le code : vous arrivez sur ma page web, d’où vous réservez votre Diagnostic IA.",
+      "Scannez le code : vous arrivez sur ma page web, d’où vous réservez votre premier échange gratuit.",
     hero: {
       avant: "Merci pour notre ",
       accent: "échange",
       apres: "",
-      chapo: "La suite, si vous le souhaitez : un Diagnostic IA gratuit.",
+      chapo: "La suite, si vous le souhaitez : un premier échange gratuit.",
       pastilles: [],
       arche: "",
     },
@@ -26,11 +26,11 @@ export function ficheProchaineEtape(): FicheTextes {
     apres: [{ type: "lignes", titre: "Ce dont nous avons ", accent: "parlé", nombre: 3 }],
     appel: {
       type: "mise-en-avant",
-      grand: "45",
+      grand: "Gratuit",
       sous: "gratuit",
-      titre: "Diagnostic IA gratuit",
+      titre: "Premier échange gratuit",
       accent: "",
-      texte: "45 minutes, en visio ou au téléphone. Sans engagement.",
+      texte: "En visio ou au téléphone. Sans engagement.",
     },
   };
 }

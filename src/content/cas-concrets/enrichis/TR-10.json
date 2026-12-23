@@ -1,0 +1,117 @@
+{
+  "id": "TR-10",
+  "requete_principale": "budget d'heures par équipe",
+  "titre_question": "Suivre le budget d'heures par équipe avec l'IA ?",
+  "meta_description": "Suivre le budget d'heures par équipe avec l'IA : heures prévues, saisies et reste de la semaine, par service. Exemple sur données fictives.",
+  "reponse_directe": "L'IA aide à suivre le budget d'heures par équipe en comparant, en cours de semaine, les heures prévues aux heures saisies et en affichant le reste. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable décide des ajustements.",
+  "definition": "Le budget d'heures par équipe est le nombre d'heures prévu pour un service sur la semaine, que l'on compare au fil des jours aux heures réellement saisies.",
+  "intertitres": {
+    "gain": "Lire le reste avant le week-end",
+    "demonstration": "Trois équipes au jeudi soir",
+    "situation": "La surprise au moment de la paie",
+    "moyen": "Des saisies au reste de semaine",
+    "conditions": "Ce qu'un total ne montre pas",
+    "validation": "Le responsable décide des ajustements",
+    "questions": "Vos questions sur le budget d'heures"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA additionne les heures saisies par équipe, calcule le reste de la semaine et signale un budget à revoir.",
+  "demonstration": {
+    "entree": [
+      "Point du jeudi soir.",
+      "Cuisine : 210 heures prévues sur la semaine, 160 saisies, 70 encore planifiées.",
+      "Salle : 240 heures prévues, 140 saisies, 90 planifiées.",
+      "Bar : 80 heures prévues, 44 saisies, 36 planifiées."
+    ],
+    "traitement": [
+      "Reste = prévues − saisies.",
+      "Planifiées supérieures au reste : « Budget à revoir » ; sinon : « Dans le budget »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : heures par équipe au jeudi soir",
+      "colonnes": ["Équipe", "Saisies sur prévues", "Reste", "Encore planifiées", "État"],
+      "lignes": [
+        ["Cuisine", "160 sur 210", "50", "70", "Budget à revoir"],
+        ["Salle", "140 sur 240", "100", "90", "Dans le budget"],
+        ["Bar", "44 sur 80", "36", "36", "Dans le budget"]
+      ]
+    },
+    "lecture": "En cuisine, 70 heures sont encore planifiées pour 50 restantes, soit 20 de plus que prévu. Le responsable le voit avant le week-end et choisit quoi ajuster."
+  },
+  "prerequis": [
+    "Un budget d'heures fixé par équipe pour chaque semaine.",
+    "Les heures saisies chaque jour par chacun, sans attendre le vendredi.",
+    "Un responsable qui lit les totaux en milieu de semaine.",
+    "Un planning de la semaine, avec les heures encore planifiées."
+  ],
+  "limites": [
+    "Des heures saisies en retard font paraître le reste plus grand qu'il ne l'est réellement.",
+    "Un total par équipe ne dit rien de la répartition entre les personnes ni des postes tenus.",
+    "Des heures planifiées mais non mises à jour faussent l'alerte, même quand les saisies sont complètes."
+  ],
+  "questions_longues": [
+    {
+      "question": "Peut-on commencer sans relevé d'heures ?",
+      "reponse": "Non, le suivi ne peut pas commencer sans heures saisies, puisqu'il compare un budget à ce qui est fait. La première étape consiste à choisir un moyen simple de saisie, puis à le tenir quelques semaines. Le tableau vient ensuite, avec des chiffres sur lesquels s'appuyer."
+    },
+    {
+      "question": "L'alerte modifie-t-elle le planning toute seule ?",
+      "reponse": "Non, l'alerte ne modifie aucun planning. Elle montre l'écart entre les heures encore planifiées et le reste du budget. Le responsable décide de maintenir, de déplacer ou de réduire une tâche, ou d'accepter le dépassement du budget, puis en parle à l'équipe."
+    },
+    {
+      "question": "Comment fixer le budget d'heures d'une équipe ?",
+      "reponse": "Le budget d'heures d'une équipe se fixe à partir de l'activité attendue et des semaines passées comparables. Vous le choisissez, puis vous le revoyez quand une saison ou un événement change la donne. Un budget jamais revu finit par signaler des écarts sans intérêt."
+    },
+    {
+      "question": "Faut-il une pointeuse pour commencer le suivi ?",
+      "reponse": "Non, une pointeuse n'est pas nécessaire pour commencer le suivi. Une saisie quotidienne sur un téléphone ou une feuille reportée chaque soir peut suffire. L'important est que les heures arrivent le jour même, sinon le reste affiché en milieu de semaine trompe."
+    },
+    {
+      "question": "Que faire quand le budget est dépassé en cuisine ?",
+      "reponse": "Quand le budget est dépassé en cuisine, regardez d'abord ce qui l'explique : une commande de groupe, une préparation en avance, une absence à couvrir. Le responsable choisit l'ajustement possible pour les jours restants, puis note la raison pour fixer le budget suivant."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Heures fictives de trois équipes ; la cuisine, au budget à revoir, est mise en couleur.",
+    "legende": "Données fictives : en cuisine, le reste ne couvre pas les heures planifiées.",
+    "lignes": [
+      ["Cuisine", "Reste 50 h"],
+      ["Salle", "Reste 100 h"],
+      ["Bar", "Reste 36 h"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le budget d'heures de chaque équipe suivi avant la fin de semaine",
+    "resume_court": "Les heures saisies sont comparées au budget de chaque équipe, et le reste de la semaine s'affiche.",
+    "ce_que_ca_change": "Le responsable voit où le budget se tend pendant que la semaine est encore en cours. Il choisit ses ajustements avec des totaux sous les yeux.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Dans un restaurant de quinze salariés, le planning du lundi n'a plus rien à voir avec la semaine vécue. Le gérant découvre le total des heures en préparant la paie, quand la semaine est finie.",
+    "moyen": "Chacun saisit ses heures chaque jour. Elles sont additionnées par équipe, comparées au budget de la semaine et aux heures encore planifiées.",
+    "etapes": [
+      "Vous fixez un budget par équipe",
+      "La saisie est mise en place",
+      "Chacun saisit ses heures",
+      "Le responsable lit et ajuste"
+    ],
+    "validation_humaine": "Le responsable reçoit les totaux et décide des ajustements.",
+    "formation_associee": "Votre équipe apprend à saisir ses heures et à lire le reste.",
+    "secteurs": [
+      "transport",
+      "hôtellerie-restauration",
+      "services à la personne",
+      "commerce",
+      "industrie"
+    ]
+  },
+  "a_verifier_droit": null
+}

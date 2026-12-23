@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
  * Génère _AUDIT/image-bank-complet-2026/10-sitemap-images-villes-t3-t4.xml
- * T3 = 20 000 – 49 999 hab  → image générique PME/ETI
+ * T3 = 20 000 – 49 999 hab  → image générique TPE/PME
  * T4 =  5 000 – 19 999 hab  → image générique humanisée
  */
 
@@ -76,7 +76,7 @@ function renderEntry(v: (typeof ALL_VILLES)[0], imgSlug: string): string {
   const dept = v.departementLabel ?? v.departement;
   const imgLoc = `https://axion-ia.com/images/${imgSlug}.webp`;
   const title = `Formation IA à ${v.nameFr} — Axion-IA`;
-  const caption = `Axion-IA propose des formations IA, audits IA et accompagnement à ${v.nameFr} (${dept}), en ${region}. Cabinet conseil IA B2B spécialisé PME/ETI.`;
+  const caption = `Axion-IA.com propose des formations IA, audits IA et accompagnement à ${v.nameFr} (${dept}), en ${region}. Spécialisé TPE et PME.`;
   const geo = `${v.nameFr}, ${region}, France`;
   return `
   <url>
