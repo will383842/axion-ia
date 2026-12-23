@@ -1,15 +1,17 @@
 /**
  * Redirections DÉCLARÉES (R8) : mise en forme, en lecture seule, de ce que le site annonce rediriger.
  *
- * Sources lisibles sans réseau : les règles de `next.config.ts > redirects()` (passées par
- * l'appelant : ce module n'importe jamais la configuration), la carte `legacy-redirects` (celle du
- * proxy) et les anciens visuels. Seules les sources à chemin exact sont sondées ; un motif à
+ * Sources lisibles sans réseau : les règles de `next.config.ts > redirects()` (module
+ * `@/lib/redirections/regles-next`, sans importer la configuration) et la carte `legacy-redirects`
+ * (celle du proxy). Seules les sources à chemin exact sont sondées ; un motif à
  * paramètres (`:locale`, `(fr|en)`, `*`) est compté « non sondé », jamais deviné.
  */
+import { readdirSync } from "node:fs";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import { listerRedirectionsLegacy } from "@/lib/legacy-redirects";
 import { SLUGS_RETIRES } from "@/lib/presse/communiques-retires";
 import { redirectionsAnciensCasConcrets } from "@/lib/redirections/anciens-cas-concrets";
+import { reglesDeRedirection } from "@/lib/redirections/regles-next";
 import { SLUGS_AUDIT_RETIRES } from "@/lib/refonte/audit-retires";
 import { REFONTE } from "@/lib/refonte/pages";
 import { SLUGS_POUR_RETIRES } from "@/lib/refonte/pour-retires";
@@ -100,6 +102,22 @@ export function declarationsRetraits(): Declarations {
     ? []
     : redirectionsAnciensCasConcrets((REFONTE.pages["cas-concrets"] as string) === "nouvelle");
   return fusionner(proxy, depuisRegles(cas, "anciens-cas-concrets"));
+}
+
+/** Dossiers de `src/app` (comme `next.config.ts`) ; introuvables (image sans sources) : aucun. */
+function racinesApp(): string[] {
+  try {
+    return readdirSync("./src/app", { withFileTypes: true })
+      .filter((d) => d.isDirectory() && !/^[[(_]/.test(d.name))
+      .map((d) => d.name);
+  } catch {
+    return [];
+  }
+}
+
+/** Les règles de `next.config.ts`, lues dans le module qu'il lit lui aussi. */
+export function declarationsNext(): Declarations {
+  return depuisRegles(reglesDeRedirection(racinesApp()), "next.config");
 }
 
 export function fusionner(...lots: ReadonlyArray<Declarations>): Declarations {

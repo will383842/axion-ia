@@ -8,7 +8,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const conf = readFileSync(join(__dirname, "..", "..", "..", "next.config.ts"), "utf8");
+const conf = readFileSync(
+  join(__dirname, "..", "..", "..", "src/lib/redirections/regles-next.ts"),
+  "utf8",
+);
 
 describe("/facebook/merci", () => {
   it("redirige en permanent vers /fr/appel/apporteur", () => {

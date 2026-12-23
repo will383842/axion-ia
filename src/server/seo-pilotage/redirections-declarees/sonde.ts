@@ -11,7 +11,7 @@ import { classer404 } from "../registres/404-voulues";
 import { requeteBornee, texteBorne, type Fetcher } from "../sondes/http";
 import type { Declaration, Declarations } from "./declarations";
 
-export const SOURCES_MAX = 400;
+export const SOURCES_MAX = 1_000;
 export const ECARTS_LISTES_MAX = 50;
 
 export type MotifEcart =

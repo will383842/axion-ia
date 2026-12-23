@@ -139,6 +139,8 @@ describe("aucun lien de src/ (hors console d'administration) ne mène à un fich
       // ET `PRIX_PUBLICS_AFFICHES` est vrai ; sinon elle redirige (vérifié plus bas et par
       // `le-catalogue-attend-la-certification.spec.tsx`).
       "src/app/[locale]/catalogue/page.tsx",
+      // Les redirections elles-mêmes (sorties de next.config, R8) : elles nomment le fichier pour le masquer.
+      "src/lib/redirections/regles-next.ts",
     ]);
     const fautifs = sources
       .map((f) => relative(RACINE, f).split(sep).join("/"))

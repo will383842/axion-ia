@@ -12,11 +12,10 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
 import { PAGES_STRATEGIQUES } from "../inspection/priorites";
-import { redirectionsAnciensVisuels } from "@/lib/redirections/anciens-visuels";
 import {
   declarationsLegacy,
+  declarationsNext,
   declarationsRetraits,
-  depuisRegles,
   fusionner,
   sondeRedirectionsDeclarees,
   type Declarations,
@@ -63,7 +62,7 @@ export interface DepsSondes {
   readonly fetcher?: Fetcher;
   readonly pause?: () => Promise<void>;
   readonly lireCertificat?: LireCertificat;
-  /** Redirections déclarées à contrôler (R8) ; défaut : cartes du proxy, pages retirées, anciens visuels. */
+  /** Redirections déclarées à contrôler (R8) ; défaut : cartes du proxy, pages retirées, règles de next.config. */
   readonly declarations?: Declarations;
   readonly maintenant?: () => Date;
   /** Attente avant le recontrôle d'une URL du plan en défaut (120 s par défaut). */
@@ -353,11 +352,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
       hote,
       declarations:
         deps.declarations ??
-        fusionner(
-          declarationsLegacy(),
-          declarationsRetraits(),
-          depuisRegles(redirectionsAnciensVisuels(), "anciens-visuels"),
-        ),
+        fusionner(declarationsLegacy(), declarationsRetraits(), declarationsNext()),
       ...(deps.pause ? { pause: deps.pause } : {}),
     }),
   );

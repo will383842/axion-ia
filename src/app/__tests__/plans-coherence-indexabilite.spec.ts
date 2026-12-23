@@ -169,7 +169,7 @@ describe("plan carrières", () => {
   });
 
   it("SLUGS_OFFRES_REDIRIGEES égale EXACTEMENT les offres redirigées par next.config.ts", () => {
-    const config = readFileSync(join(process.cwd(), "next.config.ts"), "utf8");
+    const config = readFileSync(join(process.cwd(), "src/lib/redirections/regles-next.ts"), "utf8");
     const redirigees = new Set<string>();
     // Sources de la page d'une offre (ni `/postuler`, ni autre suffixe) : forme littérale ou groupe `:slug(a|b)`.
     const re = /"(?:\/:locale\(fr\|en\))?\/carrieres\/(?::slug\(([^)]+)\)|([a-z0-9-]+))"/g;
