@@ -34,6 +34,14 @@ const INTERDITS = [
   importe("partners(?:-sync)?/config"),
 ];
 const OUTBOX = /\bcrmSyncOutbox\b/;
+const MARQUE_LUE = /effacementDemandeLe\s*:\s*\{\s*not\s*:\s*null\s*\}/;
+const CHANGEMENT_CONFIRME = /statut\s*:\s*"confirmee"/;
+/** L'émetteur n'écrit que son suivi : aucune autre écriture, aucune suppression. */
+const ECRITURES_INTERDITES = [
+  /\b(?:emailOpposition|apporteurReseau|apporteurChangementEmail|apporteurResiliation)\s*\.\s*(?:create|update|upsert|delete)\w*/,
+  /\.\s*delete(?:Many)?\s*\(/,
+];
+const EMPREINTE_ADRESSE = /emailHash/i;
 const CRM = importe("server/crm-sync(?:/[^\"'`]*)?");
 
 function sources(dossier: string): string[] {
@@ -97,6 +105,22 @@ describe("seul l'apporteur contresigné part au CRM", () => {
     expect(code).toMatch(CLE_NON_NULLE);
     expect(code).not.toMatch(CLE_LUE);
     for (const motif of [...INTERDITS, OUTBOX]) expect(code).not.toMatch(motif);
+  });
+
+  it("la demande d'effacement est lue, jamais écrite ; son empreinte reste hors de la photo", () => {
+    const code = lire(EMETTEUR);
+    expect(code).toMatch(MARQUE_LUE);
+    expect(code).toMatch(CHANGEMENT_CONFIRME);
+    for (const motif of ECRITURES_INTERDITES) expect(code).not.toMatch(motif);
+    expect(lire(PHOTO)).not.toMatch(EMPREINTE_ADRESSE);
+    // Témoins.
+    expect(MARQUE_LUE.test("effacementDemandeLe: { not: null },")).toBe(true);
+    expect(MARQUE_LUE.test("emailHash: { in: ids },")).toBe(false);
+    expect(CHANGEMENT_CONFIRME.test(`statut: "confirmee",`)).toBe(true);
+    expect(CHANGEMENT_CONFIRME.test(`statut: "a_confirmer",`)).toBe(false);
+    expect(ECRITURES_INTERDITES[0]!.test("prisma.emailOpposition.updateMany({})")).toBe(true);
+    expect(ECRITURES_INTERDITES[1]!.test("prisma.apporteurReseau.delete({})")).toBe(true);
+    expect(EMPREINTE_ADRESSE.test("emailHash: true")).toBe(true);
   });
 
   it("aucun fichier de features/apporteurs-reseau n'importe crm-sync", () => {

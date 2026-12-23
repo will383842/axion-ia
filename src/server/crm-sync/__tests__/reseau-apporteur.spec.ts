@@ -7,8 +7,14 @@ const h = vi.hoisted(() => {
     apporteurs: [] as Ligne[],
     resiliations: [] as Ligne[],
     suivis: [] as Ligne[],
+    changements: [] as Ligne[],
+    oppositions: [] as Ligne[],
     lectures: 0,
     erreur: null as unknown,
+    /** Panne d'une seule des trois lectures de la mise à l'écart. */
+    panne: null as null | { table: string; erreur: unknown },
+    /** Lectures de la colonne `emailHash` des apporteurs (mise à l'écart). */
+    empreintesLues: 0,
   };
 
   function vrai(valeur: unknown, filtre: unknown): boolean {
@@ -40,9 +46,30 @@ const h = vi.hoisted(() => {
       .map((l) => Object.fromEntries(Object.keys(select).map((k) => [k, l[k] ?? null])));
   }
 
+  function lireEcart(table: string, lignes: Ligne[], a: Record<string, unknown>, cle: string) {
+    const rendu = lire(lignes, a, cle);
+    if (etat.panne?.table === table) throw etat.panne.erreur;
+    return rendu;
+  }
+
   const prisma = {
     apporteurReseau: {
-      findMany: vi.fn(async (a: Record<string, unknown>) => lire(etat.apporteurs, a, "id")),
+      findMany: vi.fn(async (a: Record<string, unknown>) => {
+        if (!(a["select"] as Record<string, true>)["emailHash"])
+          return lire(etat.apporteurs, a, "id");
+        etat.empreintesLues += 1;
+        return lireEcart("apporteurReseau", etat.apporteurs, a, "id");
+      }),
+    },
+    apporteurChangementEmail: {
+      findMany: vi.fn(async (a: Record<string, unknown>) =>
+        lireEcart("apporteurChangementEmail", etat.changements, a, "apporteurId"),
+      ),
+    },
+    emailOpposition: {
+      findMany: vi.fn(async (a: Record<string, unknown>) =>
+        lireEcart("emailOpposition", etat.oppositions, a, "emailHash"),
+      ),
     },
     apporteurResiliation: {
       findMany: vi.fn(async (a: Record<string, unknown>) =>
@@ -89,6 +116,9 @@ const HEURE = 3_600_000;
 const JOUR = 24 * HEURE;
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const empreinte = (n: number) => `SENTINELLE_EMPREINTE_${n}`;
+/** Ce que pose la voie d'effacement : une opposition portant la marque. */
+const marque = (emailHash: string) => ({ emailHash, effacementDemandeLe: T0 });
 
 function apporteur(n: number, x: Record<string, unknown> = {}) {
   return {
@@ -103,6 +133,7 @@ function apporteur(n: number, x: Record<string, unknown> = {}) {
     email: "sentinelle@exemple.invalid",
     iban: "SENTINELLE_IBAN",
     siren: "SENTINELLE_SIREN",
+    emailHash: empreinte(n),
     ...x,
   };
 }
@@ -130,8 +161,13 @@ beforeEach(() => {
   h.etat.apporteurs = [apporteur(1)];
   h.etat.resiliations = [];
   h.etat.suivis = [];
+  h.etat.changements = [];
+  h.etat.oppositions = [];
   h.etat.lectures = 0;
   h.etat.erreur = null;
+  h.etat.panne = null;
+  h.etat.empreintesLues = 0;
+  h.prisma.emailOpposition.findMany.mockClear();
   h.alerte.mockClear();
   fetchMock.mockReset().mockImplementation(async () => cree());
   vi.stubGlobal("fetch", fetchMock);
@@ -545,5 +581,127 @@ describe("apporteur déjà transmis qui n'est plus candidat", () => {
     await passage();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(h.alerte).not.toHaveBeenCalled();
+  });
+});
+
+describe("demande d'effacement : l'apporteur est suspendu au CRM", () => {
+  const dit = () => JSON.stringify([h.alerte.mock.calls, journaux.map((j) => j.mock.calls)]);
+
+  it("contresigné, transmis puis marqué : « suspendu », six clés, alerte sans donnée", async () => {
+    await passage();
+    h.etat.oppositions = [marque(empreinte(1))];
+    await passage(HEURE);
+    const corps = corpsEnvoyes()[1]!;
+    expect(corps).toMatchObject({ statut: "suspendu", contrat_fin_le: null });
+    expect(Object.keys(corps)).toEqual([...CLES_RESEAU]);
+    expect(fetchMock.mock.calls[1]![1].body as string).not.toMatch(/sentinelle/i);
+    expect(alertes()).toEqual([
+      {
+        kind: "reseau_refus",
+        nature: "ecarte",
+        count: 1,
+        detail: "suspendus après une demande d'effacement : 1",
+      },
+    ]);
+    expect(dit()).not.toMatch(/sentinelle|00000000-0000/i);
+    // Ensuite, rien avant le renvoi périodique, qui reste « suspendu ».
+    await passage(2 * HEURE);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await passage(8 * JOUR);
+    expect(corpsEnvoyes()[2]!["statut"]).toBe("suspendu");
+  });
+
+  it("opposition simple (sans demande d'effacement) : reste « actif »", async () => {
+    await passage();
+    h.etat.oppositions = [{ emailHash: empreinte(1), effacementDemandeLe: null }];
+    await passage(HEURE);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await passage(8 * JOUR);
+    expect(corpsEnvoyes()[1]!["statut"]).toBe("actif");
+    expect(h.alerte).not.toHaveBeenCalled();
+  });
+
+  it("résilié et marqué : « termine »", async () => {
+    await passage();
+    Object.assign(h.etat.apporteurs[0]!, {
+      statut: "resilie",
+      resilieAt: new Date("2026-09-30T12:00:00Z"),
+    });
+    h.etat.oppositions = [marque(empreinte(1))];
+    await passage(HEURE);
+    expect(corpsEnvoyes()[1]).toMatchObject({ statut: "termine", contrat_fin_le: "2026-09-30" });
+  });
+
+  it("plus candidat et marqué : « termine »", async () => {
+    await passage();
+    Object.assign(h.etat.apporteurs[0]!, { statut: "refuse", contratSigneCle: null });
+    h.etat.oppositions = [marque(empreinte(1))];
+    await passage(HEURE);
+    expect(corpsEnvoyes()[1]!["statut"]).toBe("termine");
+  });
+
+  it("marqué et jamais transmis : zéro appel, même après un essai sans acquittement", async () => {
+    h.etat.oppositions = [marque(empreinte(1))];
+    await passage();
+    h.etat.suivis = [{ apporteurId: id(1), version: 0, dernierEssaiLe: T0 }];
+    await passage(HEURE);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(h.alerte).not.toHaveBeenCalled();
+  });
+
+  it("marque sur l'ancienne adresse d'un changement confirmé : « suspendu »", async () => {
+    await passage();
+    h.etat.changements = [{ apporteurId: id(1), statut: "confirmee", ancienEmailHash: "ANCIENNE" }];
+    h.etat.oppositions = [marque("ANCIENNE")];
+    await passage(HEURE);
+    expect(corpsEnvoyes()[1]!["statut"]).toBe("suspendu");
+  });
+
+  it("changement seulement « a_confirmer » : l'ancienne empreinte n'est pas utilisée", async () => {
+    await passage();
+    h.etat.changements = [
+      { apporteurId: id(1), statut: "a_confirmer", ancienEmailHash: "ANCIENNE" },
+      { apporteurId: id(1), statut: "confirmee", ancienEmailHash: null },
+    ];
+    h.etat.oppositions = [marque("ANCIENNE")];
+    await passage(HEURE);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("marque retirée : « actif » repart au passage suivant", async () => {
+    await passage();
+    h.etat.oppositions = [marque(empreinte(1))];
+    await passage(HEURE);
+    h.etat.oppositions = [];
+    await passage(2 * HEURE);
+    expect(corpsEnvoyes().map((c) => c["statut"])).toEqual(["actif", "suspendu", "actif"]);
+  });
+
+  it.each(
+    ["apporteurReseau", "apporteurChangementEmail", "emailOpposition"].flatMap((table) =>
+      ["P2021", "P2022", "P1001"].map((code) => [table, code] as const),
+    ),
+  )("lecture de %s en échec (%s) : zéro appel, une alerte", async (table, code) => {
+    await passage();
+    fetchMock.mockClear();
+    h.etat.apporteurs[0]!["statutJuridique"] = "micro_entrepreneur";
+    h.etat.panne = { table, erreur: Object.assign(new Error("SENTINELLE_DETAIL"), { code }) };
+    await expect(passage(HEURE)).resolves.toMatchObject({
+      envoyes: 0,
+      arret: "oppositions_illisibles",
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(alertes()).toEqual([{ kind: "reseau_canal", detail: "oppositions_illisibles" }]);
+    expect(dit()).not.toMatch(/SENTINELLE/);
+  });
+
+  it("drapeau éteint : aucune lecture des empreintes ni des oppositions, aucun envoi", async () => {
+    vi.stubEnv("CRM_SYNC_RESEAU_ENABLED", "false");
+    h.etat.oppositions = [marque(empreinte(1))];
+    await passage();
+    expect(h.etat.lectures).toBe(0);
+    expect(h.etat.empreintesLues).toBe(0);
+    expect(h.prisma.emailOpposition.findMany).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
