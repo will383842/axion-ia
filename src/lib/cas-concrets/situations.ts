@@ -159,9 +159,12 @@ const INTERDITS_SITUATION: ReadonlyArray<{ nom: string; motif: RegExp }> = [
 
 /** Tournures interdites d'un texte : le module commun, plus les interdits propres à ces pages. */
 export function tournuresInterditesTexte(t: string): string[] {
+  // Un même interdit peut figurer dans le garde commun et ici : il n'est nommé qu'une fois.
   return [
-    ...tournuresInterdites(t),
-    ...INTERDITS_SITUATION.filter((i) => i.motif.test(t)).map((i) => i.nom),
+    ...new Set([
+      ...tournuresInterdites(t),
+      ...INTERDITS_SITUATION.filter((i) => i.motif.test(t)).map((i) => i.nom),
+    ]),
   ];
 }
 
