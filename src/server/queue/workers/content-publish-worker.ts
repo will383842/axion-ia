@@ -135,7 +135,7 @@ import {
 } from "@/server/content-gen/quality/metas-publication";
 import { articleRegenerable } from "@/server/content-gen/lib/article-regenerable";
 import { refreshArticleIdDe } from "@/server/content-gen/lib/refresh";
-import { copieFaqArticlesActive } from "@/server/content-gen/copie-faq-articles";
+import { sansCopieFaqArticles } from "@/server/content-gen/copie-faq-articles";
 import { lireMetasPrises } from "@/server/content-gen/quality/metas-publication-io";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
 // F122 — photos Unsplash intercalées dans le corps (best-effort, crédit photographe).
@@ -1833,11 +1833,16 @@ async function executePublishPipeline(
     // enqueue un job d'extraction qui crée une FAQ row par Q/R sous
     // /fr/faq/<slug>. Idempotent (upsert). Skeleton V1 — enrichment ≥ 300
     // mots V1.5+.
-    // AUD-L17a — arrêtée par défaut (contenu en double) : la FAQ reste dans l'article.
     const faqList = Array.isArray(faqJson)
       ? (faqJson as Array<{ question: string; answer: string }>)
       : null;
-    if (faqList && faqList.length > 0) {
+    // AUD-L17a — CONTENU_SANS_COPIE_FAQ_V1=true : pas de copie, la FAQ reste dans l'article.
+    if (sansCopieFaqArticles() && faqList && faqList.length > 0) {
+      await logStep(cgJob.id, "qa_extract", "Copie des questions sautée par réglage", {
+        article_id: article.id,
+        faq_count: faqList.length,
+      });
+    } else if (faqList && faqList.length > 0) {
       const cleanFaqs = faqList.filter(
         (f) =>
           typeof f === "object" &&
@@ -1845,40 +1850,31 @@ async function executePublishPipeline(
           typeof f.question === "string" &&
           typeof f.answer === "string",
       );
-      if (!copieFaqArticlesActive()) {
-        await logStep(
-          cgJob.id,
-          "qa_extract",
-          "Copie des questions désactivée : la FAQ reste dans l'article",
-          { article_id: article.id, faq_count: cleanFaqs.length },
+      try {
+        await getQaExtractQueue().add(
+          "extract",
+          {
+            articleId: article.id,
+            contentGenJobId: cgJob.id,
+            articleSlug: slugEffets,
+            articleTitle: title,
+            ...(cgJob.anchorVilleSlug ? { anchorVilleSlug: cgJob.anchorVilleSlug } : {}),
+            ...(cgJob.anchorRegionSlug ? { anchorRegionSlug: cgJob.anchorRegionSlug } : {}),
+            faqs: cleanFaqs,
+          },
+          { jobId: `qa-extract-${cgJob.id}` },
         );
-      } else {
-        try {
-          await getQaExtractQueue().add(
-            "extract",
-            {
-              articleId: article.id,
-              contentGenJobId: cgJob.id,
-              articleSlug: slugEffets,
-              articleTitle: title,
-              ...(cgJob.anchorVilleSlug ? { anchorVilleSlug: cgJob.anchorVilleSlug } : {}),
-              ...(cgJob.anchorRegionSlug ? { anchorRegionSlug: cgJob.anchorRegionSlug } : {}),
-              faqs: cleanFaqs,
-            },
-            { jobId: `qa-extract-${cgJob.id}` },
-          );
-          await logStep(cgJob.id, "qa_extract", "Q/R extraction enqueued post-publish", {
-            article_id: article.id,
-            faq_count: cleanFaqs.length,
-          });
-        } catch (err) {
-          // Coupure Redis : l'article est en ligne, on ne fait pas échouer le job.
-          const msg = err instanceof Error ? err.message : String(err);
-          console.warn(`[publish] qa-extract enqueue failed for article ${article.id}:`, msg);
-          await logStepError(cgJob.id, "qa_extract", `Enqueue failed: ${msg}`, {
-            article_id: article.id,
-          });
-        }
+        await logStep(cgJob.id, "qa_extract", "Q/R extraction enqueued post-publish", {
+          article_id: article.id,
+          faq_count: cleanFaqs.length,
+        });
+      } catch (err) {
+        // Coupure Redis : l'article est en ligne, on ne fait pas échouer le job.
+        const msg = err instanceof Error ? err.message : String(err);
+        console.warn(`[publish] qa-extract enqueue failed for article ${article.id}:`, msg);
+        await logStepError(cgJob.id, "qa_extract", `Enqueue failed: ${msg}`, {
+          article_id: article.id,
+        });
       }
     }
 

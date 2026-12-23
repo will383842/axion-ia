@@ -1,7 +1,7 @@
 /**
- * AUD-L17a — les questions de FAQ d'un article ne sont plus copiées en pages à part.
- * La FAQ reste dans l'article (`faqJson`) ; la mise en file `content-qa-extract` n'a lieu que si
- * CONTENU_COPIE_FAQ_ARTICLES vaut « true ».
+ * AUD-L17a — réglage pour arrêter la copie des questions de FAQ d'un article en pages à part,
+ * livré éteint : la mise en file `content-qa-extract` n'est sautée que si
+ * CONTENU_SANS_COPIE_FAQ_V1 vaut « true ».
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -191,7 +191,7 @@ describe("content-publish-worker — copie des questions de FAQ (AUD-L17a)", () 
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-02T09:00:00.000Z"));
-    delete process.env.CONTENU_COPIE_FAQ_ARTICLES;
+    delete process.env.CONTENU_SANS_COPIE_FAQ_V1;
     reviewFindMock.mockReset();
     reviewFindMock.mockResolvedValue(REVUE);
     articleCreateMock.mockReset();
@@ -216,31 +216,11 @@ describe("content-publish-worker — copie des questions de FAQ (AUD-L17a)", () 
   afterEach(() => {
     vi.useRealTimers();
     vi.doUnmock("@/server/content-gen/porte-qualite-point-final-io");
-    delete process.env.CONTENU_COPIE_FAQ_ARTICLES;
+    delete process.env.CONTENU_SANS_COPIE_FAQ_V1;
   });
 
-  it("variable absente : rien en file d'extraction, article publié avec son faqJson", async () => {
-    await publier();
-    expect(articleCreateMock).toHaveBeenCalledTimes(1);
-    expect(articleCreateMock.mock.calls[0]![0].data).toMatchObject({
-      status: "published",
-      faqJson: FAQ,
-    });
-    expect(ajouts("content-qa-extract")).toEqual([]);
-    expect(logStepMock).toHaveBeenCalledWith(
-      "cg-1",
-      "qa_extract",
-      expect.stringContaining("la FAQ reste dans l'article"),
-      { article_id: "art-1", faq_count: 2 },
-    );
-    // Les autres suites de la publication ne bougent pas.
-    expect(ajouts("content-fact-check")).toHaveLength(1);
-    expect(enqueueIndexingMock).toHaveBeenCalledTimes(1);
-  });
-
-  it("variable à « true » : même ajout qu'avant (mêmes données, même identifiant de job)", async () => {
-    process.env.CONTENU_COPIE_FAQ_ARTICLES = "true";
-    await publier();
+  /** La copie telle qu'elle a lieu sans réglage : mêmes données, même identifiant de job. */
+  function attendreCopie() {
     expect(articleCreateMock.mock.calls[0]![0].data).toMatchObject({ faqJson: FAQ });
     expect(ajouts("content-qa-extract")).toEqual([
       [
@@ -256,5 +236,45 @@ describe("content-publish-worker — copie des questions de FAQ (AUD-L17a)", () 
         { jobId: "qa-extract-cg-1" },
       ],
     ]);
+    expect(logStepMock).toHaveBeenCalledWith(
+      "cg-1",
+      "qa_extract",
+      "Q/R extraction enqueued post-publish",
+      { article_id: "art-1", faq_count: 2 },
+    );
+  }
+
+  it("variable absente : la copie continue", async () => {
+    await publier();
+    attendreCopie();
+  });
+
+  it.each(["false", "1", "TRUE", ""])(
+    "valeur non reconnue « %s » : la copie continue",
+    async (v) => {
+      process.env.CONTENU_SANS_COPIE_FAQ_V1 = v;
+      await publier();
+      attendreCopie();
+    },
+  );
+
+  it("variable à « true » : rien en file d'extraction, article publié avec son faqJson", async () => {
+    process.env.CONTENU_SANS_COPIE_FAQ_V1 = "true";
+    await publier();
+    expect(articleCreateMock).toHaveBeenCalledTimes(1);
+    expect(articleCreateMock.mock.calls[0]![0].data).toMatchObject({
+      status: "published",
+      faqJson: FAQ,
+    });
+    expect(ajouts("content-qa-extract")).toEqual([]);
+    expect(logStepMock).toHaveBeenCalledWith(
+      "cg-1",
+      "qa_extract",
+      "Copie des questions sautée par réglage",
+      { article_id: "art-1", faq_count: 2 },
+    );
+    // Les autres suites de la publication ne bougent pas.
+    expect(ajouts("content-fact-check")).toHaveLength(1);
+    expect(enqueueIndexingMock).toHaveBeenCalledTimes(1);
   });
 });
