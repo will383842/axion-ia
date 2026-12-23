@@ -57,7 +57,7 @@
       "cas": [
         {
           "id": "NV-34",
-          "slug": "payez-mieux-devis-qui-comptent-tout-travail",
+          "slug": "devis-qui-comptent-tout-le-travail",
           "phrase": "Artisan seul, vous obtenez votre vrai coût à l'heure et une trame de devis qui compte dessin, visites et finition."
         },
         {
@@ -152,7 +152,7 @@
     },
     {
       "question": "Comment calculer le coût d'une heure de travail ?",
-      "reponse": "Additionnez sur une période les salaires, les charges et les frais nécessaires pour produire, puis rapportez ce total aux heures réellement vendables. N'y comptez ni les congés, ni les trajets non facturés, ni l'administratif. Demandez à votre expert-comptable de vérifier les montants retenus, puis utilisez ce coût dans vos devis."
+      "reponse": "Additionnez sur une période les salaires et les charges de ceux qui produisent, puis rapportez ce total à leurs heures réellement vendables, sans les congés, les trajets non facturés ni l'administratif. Ajoutez les frais généraux à part, une seule fois. Faites vérifier les montants par votre expert-comptable, puis utilisez ce coût dans vos devis."
     },
     {
       "question": "Un client qui commande beaucoup est-il forcément rentable ?",

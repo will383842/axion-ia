@@ -21,7 +21,7 @@
         {
           "id": "OR-01",
           "slug": "cotisations-sauvees-fichier-adherents-juste",
-          "phrase": "Vos listes sont réunies en un seul fichier ; vous validez chaque fusion de fiches, et chaque appel de cotisation part à la bonne adresse."
+          "phrase": "Vos listes sont réunies en un seul fichier ; vous validez chaque fusion de fiches, et les appels de cotisation partent vers les adresses que vous avez vérifiées."
         },
         {
           "id": "OR-02",
@@ -56,7 +56,7 @@
         },
         {
           "id": "OR-11",
-          "slug": "formations-membres-qui-rapportent-et-remplissent",
+          "slug": "formations-membres-inscriptions-et-bilan-suivis",
           "phrase": "Vos formations et rencontres sont annoncées, les inscriptions suivies, et un bilan montre lesquelles rapportent et lesquelles coûtent."
         }
       ]

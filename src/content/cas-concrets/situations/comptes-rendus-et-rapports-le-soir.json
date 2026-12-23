@@ -16,7 +16,7 @@
   "parties": [
     {
       "intertitre": "Saisir les faits avant de repartir",
-      "texte": "La mémoire est la plus fraîche devant le client. Gardez une trame de quelques points : lieu, demande, constat, travail fait, pièces posées, reste à faire. Dictez-les dans cet ordre, à l'arrêt, avec vos mots.\n\nPrenez une photo utile par point important et dites à voix haute ce qu'elle montre. Ce qui n'a pas été vérifié se dit aussi.\n\nAu début, la trame paraît contraignante. Après quelques interventions, vous saurez quelles rubriques servent vraiment et lesquelles retirer. Une trame courte et suivie vaut mieux qu'un long formulaire laissé vide.",
+      "texte": "La mémoire est la plus fraîche devant le client. Gardez une trame courte : lieu, demande, constat, travail fait, pièces, résultat, reste à faire, heures. Dictez-les dans cet ordre, à l'arrêt, avec vos mots.\n\nPrenez une photo utile par point important et dites à voix haute ce qu'elle montre. Ce qui n'a pas été vérifié se dit aussi.\n\nAu début, la trame paraît contraignante. Après quelques interventions, vous saurez quelles rubriques servent vraiment et lesquelles retirer. Une trame courte et suivie vaut mieux qu'un long formulaire laissé vide.",
       "cas": [
         {
           "id": "OC-37",
@@ -42,7 +42,7 @@
       "cas": [
         {
           "id": "CV-20",
-          "slug": "compte-rendu-dicte-en-voiture-et-classe",
+          "slug": "compte-rendu-de-rendez-vous-dicte-et-classe",
           "phrase": "Votre message vocal après visite est mis au propre et rangé dans la fiche du client, avec les actions à mener déjà créées."
         }
       ]
@@ -76,7 +76,7 @@
     },
     "lecture": "La durée se vérifie : de 9 h à 11 h, il y a 2 h. La dictée ne donne ni nom ni référence : le document les laisse à compléter. La demande de prix devient une action à confier."
   },
-  "premier_pas": "Lundi, écrivez sur une petite carte six rubriques : demande, constat, travail fait, résultat, reste à faire, heures. Gardez-la dans le véhicule ou dans votre téléphone.\n\nAprès chaque intervention, dictez dans cet ordre avec la dictée déjà présente sur votre téléphone. Relisez les premiers textes avant de repartir et notez ce qui manque souvent. Ajustez ensuite la carte.\n\nVendredi, demandez au bureau quelle information lui a fait défaut pour facturer ou répondre. Ajoutez-la à la carte seulement si elle revient souvent.",
+  "premier_pas": "Lundi, écrivez sur une petite carte huit rubriques : lieu, demande, constat, travail fait, pièces, résultat, reste à faire, heures. Gardez-la dans le véhicule ou dans votre téléphone.\n\nAprès chaque intervention, dictez dans cet ordre avec la dictée déjà présente sur votre téléphone. Relisez les premiers textes avant de repartir et notez ce qui manque souvent. Ajustez ensuite la carte.\n\nVendredi, demandez au bureau quelle information lui a fait défaut pour facturer ou répondre. Ajoutez-la à la carte seulement si elle revient souvent.",
   "limites": [
     "L'IA ne sait pas ce qu'elle n'a pas reçu : un essai non dicté ou une mesure absente doit rester vide.",
     "L'IA peut mal entendre un nom, un chiffre ou une référence : l'auteur relit tout avant de signer.",
@@ -87,7 +87,7 @@
   "questions": [
     {
       "question": "Que mettre dans un compte rendu d'intervention ?",
-      "reponse": "Un compte rendu d'intervention gagne à contenir la date, le lieu, la demande, le constat, le travail fait, les pièces utilisées, le résultat et le reste à faire. Ajoutez les photos utiles et les heures sur place. Pour les mentions propres à votre métier, demandez à votre conseil habituel."
+      "reponse": "Un compte rendu d'intervention gagne à contenir la date, le lieu, la demande, le constat, le travail fait, les pièces utilisées, le résultat, le reste à faire et les heures. Ajoutez les photos utiles. Pour les mentions propres à votre métier, demandez à votre conseil habituel."
     },
     {
       "question": "Comment obtenir des comptes rendus de toute l'équipe ?",

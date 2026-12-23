@@ -53,7 +53,7 @@
       "cas": [
         {
           "id": "OR-27",
-          "slug": "signalements-regroupes-moins-de-deplacements",
+          "slug": "signalements-regroupes-ordres-de-travail-prepares",
           "phrase": "Les signalements identiques sont rapprochés, une priorité est proposée et un ordre de travail préparé, pour organiser une tournée plutôt que plusieurs déplacements."
         }
       ]
@@ -90,7 +90,7 @@
     "L'IA ne crée pas de bénévoles : si les forces manquent vraiment, il faut réduire ou reporter des activités.",
     "L'IA ne décide pas qui peut tenir une mission auprès d'un public fragile : un responsable valide.",
     "L'IA ne remplace ni la visite, ni l'appel, ni le merci qui donnent envie de revenir.",
-    "Pour les règles de vos statuts ou de votre commune, interrogez un avocat ou votre expert-comptable."
+    "Pour les statuts de votre association comme pour les règles de votre commune, interrogez un avocat."
   ],
   "chiffres_publics": [],
   "questions": [

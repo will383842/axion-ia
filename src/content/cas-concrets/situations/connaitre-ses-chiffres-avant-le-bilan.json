@@ -135,7 +135,7 @@
         ["Résultat provisoire", "2 000 €", "À confirmer"]
       ]
     },
-    "lecture": "Les ventes, moins 36 000 € de dépenses connues et 4 000 € estimés, laissent 2 000 €. Sans la facture attendue, le mois aurait semblé laisser 6 000 €. La gérante peut revoir ses prochains devis avec le bon ordre de grandeur."
+    "lecture": "Les ventes, moins 36 000 € de dépenses connues et 4 000 € estimés, laissent 2 000 €. Sans la facture attendue, le mois aurait semblé laisser 6 000 €. La gérante peut revoir ses prochains devis avec le bon ordre de grandeur. Montants hors taxes ; l'expert-comptable ajoutera ce qui manque, comme les amortissements et l'impôt."
   },
   "premier_pas": "Lundi, prenez le dernier mois terminé. Sur une feuille, notez vos ventes facturées, puis vos achats, vos salaires et vos frais fixes. Ajoutez une ligne pour chaque facture que vous attendez, avec un montant estimé et marqué comme tel.\n\nSoustrayez les dépenses des ventes. Entourez la ligne dont vous êtes le moins sûr et demandez la pièce. Montrez ensuite la feuille à votre expert-comptable pour savoir ce qu'il manque.",
   "limites": [
