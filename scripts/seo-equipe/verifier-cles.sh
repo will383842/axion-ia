@@ -3,8 +3,10 @@
 # Requête minimale (max_tokens 1). Une clé est « vide » si elle est absente/vide, refusée (401),
 # ou si l'API répond 400 avec « credit balance ». Les autres codes (429, 5xx, réseau) ne prouvent
 # pas un crédit épuisé : la clé est gardée (le passage lui-même rebascule si « credit balance »).
+# PLAFOND DE DÉPENSE atteint (« usage limit », « spend limit ») : ARRÊT. Aucun compte suivant n'est testé ni rendu :
+# il peut être payé. Les comptes utilisables AVANT lui dans la liste restent utilisables.
 # Entrée : AUTORISES (liste de comptes, défaut « A », cf. vars.COMPTES_ROBOT_AUTORISES).
-# Sorties ($GITHUB_OUTPUT) : etat=ok|vide  compte=A|B|C  restants=<comptes utilisables, ex. "A B">
+# Sorties ($GITHUB_OUTPUT) : etat=ok|vide|plafond  compte=A|B|C  restants=<comptes utilisables, ex. "A B">
 #                            vides=<comptes vides>  absents=<comptes sans secret>
 # COMPTE_SEUL=oui (un job par compte) : ne parle que du compte testé, jamais des autres.
 # Sécurité : aucune valeur de clé en argument (config curl lue sur stdin), jamais `set -x`,
@@ -16,6 +18,8 @@ MODELE="${ANTHROPIC_TEST_MODELE:-claude-haiku-5-5}"
 SORTIE="${GITHUB_OUTPUT:-/dev/null}"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
+# Même motif que claude-credit-api.yml et l'étape Passage de seo-equipe-api.yml.
+PLAFOND_ATTEINT='usage limit|spend(ing)? limit'
 
 alerte_telegram() {
   local texte="$1"
@@ -62,7 +66,7 @@ fi
 # Dernier compte autorisé de la liste (pour ne pas annoncer une clé suivante qui n'existe pas).
 dernier=""; for X in $autorises; do dernier="$X"; done
 
-vides=""; absents=""; restants=""; choisi=""
+vides=""; absents=""; restants=""; choisi=""; plafond=""
 for X in $autorises; do
   var="ANTHROPIC_API_KEY_COMPTE_$X"
   cle="${!var:-}"
@@ -82,10 +86,15 @@ for X in $autorises; do
       --data "{\"model\":\"$MODELE\",\"max_tokens\":1,\"messages\":[{\"role\":\"user\",\"content\":\"ok\"}]}" \
       "$URL" 2>/dev/null)" || code="000"
   vide=non
-  if [ "$code" = "401" ]; then vide=oui
+  if [[ "$code" =~ ^(400|402|403|429)$ ]] && grep -qiE "$PLAFOND_ATTEINT" "$TMP/corps-$X" 2>/dev/null; then plafond="$X"
+  elif [ "$code" = "401" ]; then vide=oui
   elif [ "$code" = "400" ] && grep -qi "credit balance" "$TMP/corps-$X" 2>/dev/null; then vide=oui
   fi
   rm -f "$TMP/corps-$X"
+  if [ -n "$plafond" ]; then
+    echo "::warning::Plafond de dépense atteint sur le compte $X (HTTP $code) : aucun compte suivant n'est essayé."
+    break
+  fi
   if [ "$vide" = "oui" ]; then
     echo "Compte $X : vide ou refusé (HTTP $code)."
     vides="$vides $X"
@@ -114,7 +123,11 @@ done
   echo "restants=$(echo $restants)"
 } >> "$SORTIE"
 
-if [ -z "$choisi" ] && [ "${COMPTE_SEUL:-}" = "oui" ]; then
+if [ -z "$choisi" ] && [ -n "$plafond" ]; then
+  echo "etat=plafond" >> "$SORTIE"
+  echo "::error::Plafond de dépense atteint sur le compte $plafond : arrêt SANS passer à un autre compte, aucune dépense."
+  alerte_telegram "🔧 Technique : plafond de dépense atteint sur le compte API $plafond (équipe SEO) : secours arrêté sans dépense, aucun autre compte essayé."
+elif [ -z "$choisi" ] && [ "${COMPTE_SEUL:-}" = "oui" ]; then
   # « Toutes les clés sont vides » n'est annoncé que par le job Bilan, quand tous les comptes ont répondu.
   echo "etat=vide" >> "$SORTIE"
 elif [ -z "$choisi" ]; then

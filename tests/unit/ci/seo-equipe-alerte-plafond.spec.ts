@@ -18,7 +18,7 @@ const fonction = reserver.slice(
 
 describe("seo-equipe-api.yml : alerte Telegram de plafond", () => {
   it("appelle l'alerte dans la branche de refus, avec le secret existant", () => {
-    expect(refus.slice(0, refus.indexOf("continue"))).toContain("alerter_plafond");
+    expect(refus.slice(0, refus.indexOf("break\n"))).toContain("alerter_plafond");
     expect(fonction).toContain("api.telegram.org");
     expect(reserver).toContain("secrets.TELEGRAM_BOT_TOKEN");
     expect(reserver).toContain("secrets.TELEGRAM_CHAT_ID");
@@ -28,7 +28,7 @@ describe("seo-equipe-api.yml : alerte Telegram de plafond", () => {
     expect(texte).toContain("refus de réservation");
     expect(texte).toContain("$1");
     expect(refus).toContain("s/^refus=//p");
-    expect(refus.slice(0, refus.indexOf("continue"))).toContain('alerter_plafond "$motif"');
+    expect(refus.slice(0, refus.indexOf("break\n"))).toContain('alerter_plafond "$motif"');
     expect(texte).not.toMatch(
       /\$[A-Z_]*(USD|PLAFOND|BUDGET|DEMANDE)|\d+[.,]\d+|€|\$\s?\d{2,}|\d+\s?(usd|eur)/i,
     );

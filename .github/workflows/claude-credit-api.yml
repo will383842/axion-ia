@@ -10,7 +10,10 @@
 #     commitées » pousse après contrôle (nom cité par la consigne, jamais `main` ; aucun chemin interdit, dans TOUT
 #     l'historique de la branche : `.github/`, `.claude/`, `.husky/`, `CLAUDE.md`, `AGENTS.md`, `.mcp.json`,
 #     `prisma/migrations/`, `.secrets/`, `.env*` sauf les modèles suivis ; casse ignorée ; ce qui est déjà public sur
-#     une branche citée par la consigne n'est pas rejugé), depuis un paquet `git bundle` relu dans un dépôt neuf. Le travail commité ailleurs (HEAD détaché, `main` local, autre nom, poussée refusée) part sur
+#     la branche livrée, ou sur LA base que la consigne nomme (« Base : <branche> », « pars de <branche> »), n'est pas
+#     rejugé, sauf un fichier que main a changé depuis ; la dispense est dite, avec le nombre de chemins),
+#     depuis un paquet `git bundle` relu dans un dépôt neuf. Le travail commité ailleurs (HEAD détaché, `main` local,
+#     autre nom, poussée refusée) part sur
 #     `sauvetage/run-<id>`, après le MÊME contrôle. Plus de cache pnpm dans ce mode. Éteint, l'agent travaille comme
 #     avant ; seule différence, voulue : le jeton du job n'a plus que `pull-requests: read` ;
 #   - Choix du compte, dans tous les modes : on ne passe au compte suivant que si le premier est VIDE (clé absente,
@@ -40,6 +43,8 @@
 # jamais via `env:` (qui l'afficherait en clair), et aucun texte de réponse n'est journalisé.
 # La consigne doit nommer la branche à pousser et demander le corps de PR dans un fichier versionné
 # (par ex. .pr/<branche>.md) ; la session pilote ouvre ensuite la PR avec ce corps.
+# Si le travail part d'une AUTRE branche que main, écrire « Base : <branche> » : sinon ce qu'elle porte d'interdit
+# (une migration, par exemple) fait refuser la livraison.
 
 name: Claude (crédit API)
 
@@ -184,15 +189,22 @@ jobs:
           comme_agent() { sudo -n -u agent-claude -H env -i PATH=/usr/bin:/bin HOME=/home/agent-claude "$@"; }
           # La branche en cours peut être plus ancienne que main : les réglages rétablis y paraîtraient modifiés, un
           # `git add -A` du compte suivant les commiterait, et le contrôle refuserait tout son travail. L'index reprend
-          # l'état de la branche, puis git ignore l'écart. Limite : git refuse alors de passer à une branche dont ces
-          # fichiers diffèrent encore.
+          # l'état de la branche, puis git ignore l'écart. Limite, dite à l'agent (preparer_lanceur_isole) : git refuse
+          # alors de fusionner main, ou de passer à une branche, si ces fichiers y diffèrent encore.
+          # Fusion coupée en route (MERGE_HEAD) : ce que l'autre côté a changé depuis l'ancêtre commun est repris de LUI,
+          # sinon le commit de fusion annulerait les réglages de main et tout le travail serait refusé.
           masquer_reglages() {
-            local d=/srv/agent/depot s f nouveaux suivis=()
+            local d=/srv/agent/depot s f base nouveaux suivis=()
             for s in "${REGLAGES_AGENT[@]}"; do case "$s" in .git/*) ;; *) suivis+=("$s") ;; esac; done
             git_agent() { comme_agent git -C "$d" -c core.hooksPath=/dev/null -c core.fsmonitor=false -c core.quotePath=false "$@"; }
             # Verrou laissé par un git tué en route : plus aucun processus de l'agent ne vit.
             comme_agent rm -f -- "$d/.git/index.lock" || return 1
             git_agent reset -q -- "${suivis[@]}" >/dev/null 2>&1 || return 1
+            if comme_agent test -e "$d/.git/MERGE_HEAD"; then
+              base="$(git_agent merge-base HEAD MERGE_HEAD 2>/dev/null)" && [ -n "$base" ] || return 1
+              git_agent diff --name-only --no-renames -z "$base" MERGE_HEAD -- "${suivis[@]}" |
+                git_agent --literal-pathspecs reset -q --pathspec-from-file=- --pathspec-file-nul MERGE_HEAD >/dev/null 2>&1 || return 1
+            fi
             git_agent ls-files -z -- "${suivis[@]}" | git_agent update-index -z --no-skip-worktree --stdin || return 1
             git_agent diff --name-only --no-renames -z -- "${suivis[@]}" | git_agent update-index -z --skip-worktree --stdin || return 1
             nouveaux="$(git_agent ls-files --others --exclude-standard -- "${suivis[@]}")" || return 1
@@ -200,7 +212,8 @@ jobs:
               comme_agent mkdir -p "$d/.git/info" || return 1
               while IFS= read -r f; do printf '/%s\n' "$f"; done <<<"$nouveaux" | comme_agent tee -a "$d/.git/info/exclude" >/dev/null || return 1
             fi
-            nouveaux="$(git_agent status --porcelain -- "${suivis[@]}")" || return 1
+            # Contrôle : plus aucun écart entre l'index et les fichiers (l'index, lui, diffère de HEAD pendant une fusion).
+            nouveaux="$(git_agent diff --name-only -- "${suivis[@]}" && git_agent ls-files --others --exclude-standard -- "${suivis[@]}")" || return 1
             [ -z "$nouveaux" ]
           }
           # Avant de donner la clé du compte SUIVANT : HOME vidé, réglages du dépôt rétablis, SOUS l'uid de l'agent
@@ -232,6 +245,7 @@ jobs:
             done
             masquer_reglages || return 1
             comme_agent mkdir -p "$h/tmp" || return 1
+            apres_remise=oui
             echo "Agent remis à neuf avant le compte suivant."
           }
           # Cité à l'agent AVANT qu'il travaille, et dans le refus : même liste que `controler` (étape de poussée).
@@ -250,6 +264,7 @@ jobs:
             lanceur=(timeout -k 30 4200 sudo -u agent-claude -H --preserve-env=ANTHROPIC_API_KEY,CLAUDE_CODE_SUBPROCESS_ENV_SCRUB,CLAUDE_CODE_REMOTE
               env "PATH=$(cat "$RUNNER_TEMP/chemin-agent.txt")" TMPDIR=/home/agent-claude/tmp)
             livraison="commite en local sur la branche demandée (tu ne peux pas pousser : une étape suivante, hors de ton accès, la pousse après contrôle). CHEMINS INTERDITS dans tes commits, à tout niveau et quelle que soit la casse : $CHEMINS_INTERDITS. Un seul de ces chemins ajouté, modifié ou supprimé, même retiré ensuite par un autre commit, et TOUTE la branche est refusée : ton travail serait perdu. Si la consigne en demande un, ne le touche pas et décris le changement voulu dans le corps de PR. Ce qui est déjà publié sur la branche que tu reprends peut rester, sans y toucher. Avant de finir, contrôle avec git status et git log --name-only. Respecte tout cela"
+            [ "${apres_remise:-}" != "oui" ] || livraison="$livraison. Un premier passage s'est arrêté faute de crédit : repars de son travail (git status, git log). Les réglages du dépôt ont été remis à l'état de départ de main et leur écart est caché à git : git peut refuser de changer de branche ou de fusionner main (« local changes would be overwritten »). Dans ce cas ne force rien et ne touche pas à ces fichiers : finis sur la branche en cours et dis-le dans le corps de PR. Une fusion déjà commencée se finit par un commit"
           }
           EOF
           git ls-remote --heads origin | sort > "$RUNNER_TEMP/branches-avant.txt"
@@ -341,7 +356,7 @@ jobs:
             rm -f "$corps"
           }
           # Un compte occupé ou en panne a peut-être du crédit : on ne le SAUTE jamais (le suivant peut être payé).
-          # Trois essais espacés, puis échec. Un 401 peut être passager : clé dite vide au deuxième seulement.
+          # Trois essais espacés, puis échec. Un 401 peut être passager : clé dite vide au deuxième DE SUITE.
           # Une fois un compte retenu, les suivants (bascule en cours de route) ne sont testés qu'une fois (deux sur un
           # 401), et la liste s'arrête au premier compte occupé ou au plafond.
           choisi=""; valides=""; occupe=""
@@ -352,7 +367,7 @@ jobs:
               tester "$n"
               case "$etat_compte" in
                 refuse) refus=$((refus + 1)); if [ "$refus" -ge 2 ]; then etat_compte=vide; break; fi ;;
-                occupe) [ "$i" -lt "$essais" ] || break ;;
+                occupe) refus=0; [ "$i" -lt "$essais" ] || break ;;
                 *) break ;;
               esac
               echo "Compte $n refusé, occupé ou en panne : nouvel essai."; sleep $((${ATTENTE_ESSAIS_S:-20} * i))
@@ -576,58 +591,86 @@ jobs:
           fi
           auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
           echo "::add-mask::$auth"
-          pousses=""; refus=0; a_part=""; livres="refs/remotes/origin/main"; sauves=0
+          pousses=""; refus=0; a_part=""; livres="refs/remotes/origin/main"; sauves=0; bloque=0
           distants=$(git ls-remote --heads "$depot" 2>/dev/null || true)
           connus=$(cut -f1 <<<"$distants")
-          # Têtes publiques (maintenant, ou avant l'agent) des branches que la consigne CITE : ce qu'elles portent est
-          # déjà lisible par tous et n'est pas du fait de l'agent, il n'est pas rejugé (reprise d'une branche).
+          # Têtes publiques (maintenant, ou avant l'agent) des branches que la consigne cite, « sha nom » par ligne. Ce
+          # qu'elles portent est déjà lisible par tous et n'est pas du fait de l'agent. Seules DEUX valent dispense :
+          # la branche livrée elle-même (reprise) et la base nommée. Une branche citée pour lecture est jugée.
           cites=""
           while IFS=$'\t' read -r sha nom; do
             nom="${nom#refs/heads/}"
             if [ -z "$nom" ] || [ "$nom" = "main" ] || ! grep -Fxq -- "$nom" <<<"$jetons"; then continue; fi
-            if git cat-file -e "$sha^{commit}" 2>/dev/null; then cites="$cites $sha"; fi
+            if git cat-file -e "$sha^{commit}" 2>/dev/null; then cites+="$sha $nom"$'\n'; fi
           done < <(printf '%s\n' "$distants"; cat "$RUNNER_TEMP/branches-avant.txt" 2>/dev/null)
+          # LA base : premier nom de branche connue (ou main : aucune dispense) après « base », « pars de », « partir de »
+          # ou « reprends ». Une seule.
+          base=""
+          while IFS= read -r nom; do
+            if [ "$nom" = "main" ]; then break; fi
+            if grep -Fxq -- "$nom" < <(cut -d' ' -f2 <<<"$cites"); then base="$nom"; break; fi
+          done < <(grep -oiE '(\bbase|pars de|partir de|reprends( de)?)[[:space:]:`*"]+[A-Za-z0-9][A-Za-z0-9._/-]*' <<<"$consigne" |
+            sed -E 's#^.*[[:space:]:`*"]##; s#[./-]+$##; s#^(refs/remotes/)?origin/##; s#^refs/heads/##')
+          # Branches citées que l'agent a en local : celles qu'il travaille (sauvetage d'un HEAD détaché, par exemple).
+          locales=$(git for-each-ref --format='%(refname:lstrip=2)' refs/depot/ | grep -Fx -f <(printf '%s\n' "$jetons") || true)
 
+          # Même liste que CHEMINS_INTERDITS. Casse ignorée : sous Windows et macOS, « claude.md » EST CLAUDE.md.
+          chemin_interdit() {
+            local p="$1"
+            while [ "${p#$'\n'}" != "$p" ]; do p="${p#$'\n'}"; done
+            case "$p" in
+              # Modèles suivis par le dépôt (.gitignore), sans valeur : seuls noms « .env.* » admis.
+              .env.example | .env.dev.example | .env.production.example | .env.ci.example) return 1 ;;
+            esac
+            case "/${p,,}/" in
+              */.github/* | */.claude/* | */.husky/* | */.secrets/* | */.mcp.json/* | */claude.md/* | */claude.local.md/* | */agents.md/* | /prisma/migrations/* | */.env/* | */.env.* | *.env/*) return 0 ;;
+            esac
+            return 1
+          }
           # Contrôle UNIQUE, pour une branche demandée comme pour un sauvetage : diff net ET historique (le dépôt est
           # public : un fichier ajouté puis retiré reste lisible). « -c » : un ajout fait dans un commit de fusion est
           # vu, les fichiers venus tels quels de main ne le sont pas. Tout échec de lecture = refus.
+          # $3 : la ou les branches livrées, une par ligne (dispense de reprise).
           controler() {
-            local ref="$1" quoi="$2" p t bas rc=0 chemins="$RUNNER_TEMP/chemins-branche" texte="$RUNNER_TEMP/historique-branche" publics=()
+            local ref="$1" quoi="$2" livrees="$3" p t nom rc=0 ancetre ancetre_t chemins="$RUNNER_TEMP/chemins-branche" texte="$RUNNER_TEMP/historique-branche" publics=()
+            local -A dispenses=()
             # Échec FERMÉ : une branche sans ancêtre commun avec main (« --orphan ») fait échouer le diff, et une
             # liste vide passerait pour « aucun chemin interdit ».
-            if ! git diff --name-only --no-renames -z "refs/remotes/origin/main...$ref" > "$chemins" 2>/dev/null; then
+            if ! { ancetre="$(git merge-base refs/remotes/origin/main "$ref")" && [ -n "$ancetre" ] &&
+              git diff --name-only --no-renames -z "$ancetre" "$ref" > "$chemins"; } 2>/dev/null; then
               echo "::error::Diff illisible pour $quoi (aucun ancêtre commun avec main ?) : rien n'est poussé."; return 1
             fi
-            for t in $cites; do
+            # Tout ce que porte la branche, avant dispense : sert seulement à la DIRE.
+            if ! { cp "$chemins" "$chemins.tout" &&
+              git log -c --format= --name-only --no-renames -z "refs/remotes/origin/main..$ref" >> "$chemins.tout"; } 2>/dev/null; then
+              echo "::error::Historique illisible pour $quoi : rien n'est poussé."; return 1
+            fi
+            while read -r t nom; do
+              [ -n "$t" ] || continue
+              if [ "$nom" != "$base" ] && ! grep -Fxq -- "$nom" <<<"$livrees"; then continue; fi
               git merge-base --is-ancestor "$t" "$ref" 2>/dev/null || continue
               publics+=("^$t")
-              # Écart avec main déjà public ET resté identique : retiré de la liste. Un changement de main ANNULÉ par la
-              # fusion n'est pas dans l'écart de la branche publique : il reste jugé.
-              if ! { git diff --name-only --no-renames -z "refs/remotes/origin/main...$t" > "$chemins.public" &&
-                git diff --name-only --no-renames -z "$t" "$ref" > "$chemins.change" &&
-                LC_ALL=C sort -z -o "$chemins" "$chemins" && LC_ALL=C sort -z -o "$chemins.public" "$chemins.public" &&
-                LC_ALL=C sort -z -o "$chemins.change" "$chemins.change" &&
+              # Retiré de la liste : l'écart avec main déjà public, resté identique, ET que main n'a pas changé entre
+              # l'ancêtre de la branche publique et celui de la branche livrée. Sinon une fusion « -X ours » garderait
+              # la version de la branche et annulerait sans bruit la protection que main vient de poser.
+              if ! { ancetre_t="$(git merge-base refs/remotes/origin/main "$t")" && [ -n "$ancetre_t" ] &&
+                git diff --name-only --no-renames -z "$ancetre_t" "$t" > "$chemins.public" &&
+                { git diff --name-only --no-renames -z "$t" "$ref" && git diff --name-only --no-renames -z "$ancetre_t" "$ancetre"; } > "$chemins.change" &&
+                LC_ALL=C sort -zu -o "$chemins" "$chemins" && LC_ALL=C sort -zu -o "$chemins.public" "$chemins.public" &&
+                LC_ALL=C sort -zu -o "$chemins.change" "$chemins.change" &&
                 LC_ALL=C comm -z -23 "$chemins.public" "$chemins.change" > "$chemins.intact" &&
                 LC_ALL=C comm -z -23 "$chemins" "$chemins.intact" > "$chemins.reste" && mv "$chemins.reste" "$chemins"; } 2>/dev/null; then
                 echo "::error::Comparaison avec la branche publique impossible pour $quoi : rien n'est poussé."; return 1
               fi
-            done
+            done <<<"$cites"
             if ! git log -c --format= --name-only --no-renames -z "refs/remotes/origin/main..$ref" "${publics[@]}" >> "$chemins" 2>/dev/null; then
               echo "::error::Historique illisible pour $quoi : rien n'est poussé."; return 1
             fi
             while IFS= read -r -d '' p; do
-              while [ "${p#$'\n'}" != "$p" ]; do p="${p#$'\n'}"; done
-              case "$p" in
-                # Modèles suivis par le dépôt (.gitignore), sans valeur : seuls noms « .env.* » admis.
-                .env.example | .env.dev.example | .env.production.example | .env.ci.example) continue ;;
-              esac
-              # Casse ignorée : sous Windows et macOS, « claude.md » EST CLAUDE.md. Même liste que CHEMINS_INTERDITS.
-              bas="${p,,}"
-              case "/$bas/" in
-                */.github/* | */.claude/* | */.husky/* | */.secrets/* | */.mcp.json/* | */claude.md/* | */claude.local.md/* | */agents.md/* | /prisma/migrations/* | */.env/* | */.env.* | *.env/*)
-                  echo "::error::Chemin interdit dans $quoi, historique compris ($CHEMINS_INTERDITS) : rien n'est poussé."
-                  return 1 ;;
-              esac
+              if chemin_interdit "$p"; then
+                echo "::error::Chemin interdit dans $quoi, historique compris ($CHEMINS_INTERDITS) : rien n'est poussé."
+                return 1
+              fi
             done < "$chemins"
             # Clé Anthropic ou jeton GitHub dans l'historique ou un message de commit : jamais sur un dépôt public.
             if ! git log -c -p -U0 --format=%B --text --no-ext-diff --no-textconv --no-renames "refs/remotes/origin/main..$ref" "${publics[@]}" > "$texte" 2>/dev/null; then
@@ -636,6 +679,12 @@ jobs:
             grep -aqE 'sk-ant-[A-Za-z0-9_-]{40,}|gh[oprsu]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,}' "$texte" || rc=$?
             rm -f "$texte"
             [ "$rc" = "1" ] || { echo "::error::Valeur qui ressemble à une clé ou à un jeton dans $quoi : rien n'est poussé."; return 1; }
+            # Rien d'interdit ne reste : tout chemin interdit de la liste entière a donc été dispensé. Nombre seulement.
+            while IFS= read -r -d '' p; do
+              if chemin_interdit "$p"; then dispenses["${p##$'\n'}"]=1; fi
+            done < "$chemins.tout"
+            [ "${#dispenses[@]}" = "0" ] ||
+              echo "::warning::${#dispenses[@]} chemin(s) interdit(s) non rejugé(s) dans $quoi : déjà public(s) sur la branche reprise ou sur la base nommée. À relire dans la PR."
           }
           envoyer() {
             GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
@@ -657,7 +706,7 @@ jobs:
           sauver() {
             local b="sauvetage/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}${COMPTE_JOB:+-$COMPTE_JOB}"
             [ "$sauves" -lt 5 ] || { echo "::error::Plus de cinq branches à sauver : les suivantes sont perdues."; return 0; }
-            controler "$1" "un travail à sauver" || return 0
+            controler "$1" "un travail à sauver" "$locales" || { bloque=1; return 0; }
             sauves=$((sauves + 1))
             [ "$sauves" = "1" ] || b="$b-$sauves"
             if envoyer "$1" "$b"; then
@@ -680,7 +729,7 @@ jobs:
             if ! grep -Fxq -- "$b" <<<"$jetons"; then
               echo "::error::La branche $b n'est pas celle que la consigne demande : elle n'est pas poussée sous ce nom."; refus=1; a_part="$a_part $ref"; continue
             fi
-            controler "$ref" "la branche $b" || { refus=1; continue; }
+            controler "$ref" "la branche $b" "$b" || { refus=1; bloque=1; continue; }
             if envoyer "$ref" "$b"; then
               pousses="$pousses $b"; livres="$livres $ref"; echo "Poussée : $b"
             else
@@ -695,7 +744,11 @@ jobs:
             if du_robot "$ref"; then sauver "$ref"; else echo "::warning::Des commits locaux ne sont pas du robot de ce run : ils ne sont pas sauvés."; fi
           done
           echo "branches=${pousses# }" >> "$GITHUB_OUTPUT"
-          if [ "$refus" != "0" ] && [ -s "$RUNNER_TEMP/suite-compte.txt" ]; then
+          if [ "$bloque" != "0" ] && [ -s "$RUNNER_TEMP/suite-compte.txt" ]; then
+            # Travail perdu : le compte suivant dépenserait pour le refaire, et risquerait le même refus.
+            echo "::error::Travail refusé par le contrôle ET crédit épuisé : le compte suivant n'est PAS lancé. Corriger la consigne, puis relancer."
+            exit 1
+          elif [ "$refus" != "0" ] && [ -s "$RUNNER_TEMP/suite-compte.txt" ]; then
             echo "::warning::Branche refusée, mais ce compte s'est arrêté faute de crédit : le compte suivant prend la suite."
           elif [ "$refus" != "0" ]; then exit 1; fi
 
@@ -844,7 +897,8 @@ jobs:
                 echo "Crédit épuisé sur le compte $COMPTE_JOB : le job du compte autorisé suivant prend la suite." ;;
             esac
           fi
-          # Lu par l'étape de poussée : une branche refusée ne doit pas empêcher le compte suivant de partir.
+          # Lu par l'étape de poussée : une branche mal nommée n'empêche pas le compte suivant de partir ; un chemin
+          # interdit ou une clé, si.
           [ "$suite" != "true" ] || echo true > "$RUNNER_TEMP/suite-compte.txt"
           { echo "suite=$suite"; echo "lance=$lance"; echo "debut=$(cat "$RUNNER_TEMP/robot-debut.txt")"; echo "tentative=$GITHUB_RUN_ATTEMPT"; } >> "$GITHUB_OUTPUT"
       - *pousser

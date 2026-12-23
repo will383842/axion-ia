@@ -10,7 +10,8 @@
 # ÉTEINT PAR DÉFAUT : le créneau du mardi saute tant que la variable de dépôt SEO_EQUIPE_SECOURS n'est pas
 # exactement « true ». Il saute aussi si le verrou de la semaine est déjà pris (la routine du lundi a passé).
 # Comptes : seuls ceux de vars.COMPTES_ROBOT_AUTORISES sont essayés, dans l'ordre de cette liste (repli sur A seul si
-# la variable est absente ou illisible).
+# la variable est absente ou illisible). PLAFOND DE DÉPENSE atteint (compte Anthropic au test ou en route, ou réservation
+# refusée par le serveur) : arrêt, jamais de bascule, le compte suivant peut être payé.
 # Secrets : ANTHROPIC_API_KEY_COMPTE_A, _B, _C (optionnel), SEO_EQUIPE_JETON, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
 # CONFINEMENT : l'agent `claude -p` tourne sous l'utilisateur dédié agent-seo (scripts/seo-equipe/agent-confine.sh),
 # sans sudo, docker, adm, lxd, cron ni at, avec sa propre copie du dépôt. Réglages de claude remis à neuf avant
@@ -221,11 +222,13 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: bash scripts/seo-equipe/verifier-cles.sh
 
-      # Toutes les clés vides : aucune dépense, verrou « echoue » (libère la semaine), ÉCHEC visible.
-      - name: Toutes les clés vides, échec visible
+      # Toutes les clés vides, ou plafond de dépense atteint : aucune dépense, verrou « echoue » (libère la semaine),
+      # ÉCHEC visible.
+      - name: Toutes les clés vides ou plafond atteint, échec visible
         id: toutvide
-        if: steps.cles.outputs.etat == 'vide'
+        if: steps.cles.outputs.etat == 'vide' || steps.cles.outputs.etat == 'plafond'
         env:
+          ETAT: ${{ steps.cles.outputs.etat }}
           SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
           SEMAINE: ${{ steps.verrou.outputs.semaine }}
         run: |
@@ -234,7 +237,11 @@ jobs:
             curl -q -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
               --data "{\"semaine\":\"$SEMAINE\",\"mode\":\"secours\",\"etat\":\"echoue\",\"cout_usd\":0,\"run_id\":\"$GITHUB_RUN_ID\"}" \
               "$SITE_URL/api/admin/seo-equipe/verrou" || true
-          echo "::error::Toutes les clés API sont vides : aucune dépense, la routine forfait Max reprend."
+          if [ "$ETAT" = "plafond" ]; then
+            echo "::error::Plafond de dépense atteint : aucune dépense, aucun autre compte essayé, la routine forfait Max reprend."
+          else
+            echo "::error::Toutes les clés API sont vides : aucune dépense, la routine forfait Max reprend."
+          fi
           exit 1
 
       - &pnpm
@@ -337,9 +344,10 @@ jobs:
               # Code de refus du serveur (a-z_, 40 max, aucun chiffre) : plafond, plafonds_absents, budget_insuffisant…
               motif="$(sed -n 's/^refus=//p' "$RUNNER_TEMP/resa.txt")"
               [ -n "$motif" ] || motif="refus de réservation"
-              echo "::warning::Réservation refusée pour le compte $X ($motif) : il ne sera pas lancé."
+              echo "::warning::Réservation refusée pour le compte $X ($motif) : ni lui ni les comptes suivants ne seront lancés."
               alerter_plafond "$motif" "compte $X"
-              continue
+              # Un plafond ARRÊTE : le compte suivant peut être payé, il ne prend pas la place de celui-ci.
+              break
             fi
             [ "$rc" = "0" ] || { grep '^::' "$RUNNER_TEMP/resa.txt" || true; rm -f "$RUNNER_TEMP/resa.txt"; echo "::error::Réservation impossible (compte $X) : aucune dépense."; exit 1; }
             id="$(sed -n 's/^id=//p' "$RUNNER_TEMP/resa.txt")"
@@ -376,6 +384,8 @@ jobs:
           for X in A B C; do v="ANTHROPIC_API_KEY_COMPTE_$X"; [ -n "${!v}" ] && echo "::add-mask::${!v}"; done
           test -f docs/equipe-seo-geo/CONSIGNE.md || { echo "::error::docs/equipe-seo-geo/CONSIGNE.md absent (lot 13 pas fusionné)."; exit 1; }
           depense=0; reussi=non; epuise=non; duree=6000
+          # Même motif que claude-credit-api.yml et verifier-cles.sh.
+          PLAFOND_ATTEINT='usage limit|spend(ing)? limit'
           # Un job par compte (P-autonomie-14) : l'heure limite vaut pour TOUS les comptes du passage, pas pour chacun.
           if [ "${JOB_PAR_COMPTE:-}" = "oui" ]; then
             fin="$(cat "$RUNNER_TEMP/fin-passage" 2>/dev/null || true)"
@@ -454,8 +464,8 @@ jobs:
             # 1. RÉSERVATION du compte, lue juste avant son lancement : sans elle, aucun `claude -p`.
             budget_resa="$(awk -v x="$X" '$1 == x { print $2; exit }' "$BUDGETS")"
             if ! [[ "$budget_resa" =~ ^[0-9]+(\.[0-9]+)?$ ]] || awk -v b="$budget_resa" 'BEGIN{exit !(b<=0)}'; then
-              echo "::warning::Aucune réservation pour le compte $X : il n'est pas lancé."
-              continue
+              echo "::warning::Aucune réservation pour le compte $X : ni lui ni les comptes suivants ne sont lancés."
+              break
             fi
             # 2. Budget du CLI = min(plafond − déjà dépensé, budget RÉSERVÉ) : jamais au-delà de la réservation.
             reste="$(awk -v p="$plafond" -v d="$depense" -v b="$budget_resa" 'BEGIN{r=p-d; if(b<r)r=b; if(r<0)r=0; printf "%.2f", r}')"
@@ -504,7 +514,14 @@ jobs:
             # Nombres seulement : le texte de la réponse n'est JAMAIS affiché.
             jq -r '.[] | select(.type=="result") | "Résumé : \(.subtype // "?" | tostring | .[0:40]), erreur=\(.is_error), tours=\(.num_turns // 0)"' "$f" 2>/dev/null || true
             if jq -e 'any(.[]; .type == "result" and .is_error == false)' "$f" >/dev/null 2>&1; then reussi=oui; break; fi
-            if jq -e 'any(.[]; .type == "result" and .is_error == true and ((.result // "") | test("credit balance|usage limit|spend limit"; "i")))' "$f" >/dev/null 2>&1; then
+            # Plafond de dépense, regardé AVANT le crédit : arrêt, le compte suivant peut être payé.
+            if jq -e --arg plafond "$PLAFOND_ATTEINT" 'any(.[]; .type == "result" and .is_error == true and ((.result // "") | tostring | test($plafond; "i")))' "$f" >/dev/null 2>&1; then
+              epuise=non
+              echo "plafond=true" >> "$GITHUB_OUTPUT"
+              echo "::error::Plafond de dépense atteint sur le compte $X : arrêt SANS passer à un autre compte."
+              break
+            fi
+            if jq -e 'any(.[]; .type == "result" and .is_error == true and ((.result // "") | tostring | test("credit balance"; "i")))' "$f" >/dev/null 2>&1; then
               epuise=oui
               if [ $((i + 1)) -ge "$nb" ]; then
                 echo "Crédit du compte $X épuisé : plus aucun compte autorisé à essayer."
@@ -579,6 +596,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           EMPREINTE_DEPENSE: ${{ steps.empreintes.outputs.depense }}
           EMPREINTE_ALERTE: ${{ steps.empreintes.outputs.alerte }}
+          PLAFOND_COMPTE: ${{ steps.passage.outputs.plafond }}
         run: |
           echo "::add-mask::$SEO_EQUIPE_JETON"
           # Après le CLI : n'exécuter un script d'argent (avec le jeton) que s'il porte encore son empreinte.
@@ -635,6 +653,9 @@ jobs:
           fi
           if [ "$depassement" = "oui" ]; then
             alerter "🔧 Technique : dépassement de la réservation sur un passage SEO (run $GITHUB_RUN_ID) : les passages suivants sont bloqués par les cumuls."
+          fi
+          if [ "$PLAFOND_COMPTE" = "true" ]; then
+            alerter "🔧 Technique : plafond de dépense du compte API atteint pendant le passage SEO (run $GITHUB_RUN_ID) : arrêt, aucun autre compte lancé."
           fi
           if [ -n "$trafic" ]; then
             alerter "🔧 Technique : script(s) d'argent réécrit(s) pendant le passage SEO ($trafic), run $GITHUB_RUN_ID : réservations comptées au maximum, à vérifier."
@@ -760,6 +781,7 @@ jobs:
       suite: ${{ steps.suite.outputs.suite }}
       termine: ${{ steps.suite.outputs.termine }}
       lance: ${{ steps.suite.outputs.lance }}
+      plafond: ${{ steps.suite.outputs.plafond }}
       vides: ${{ steps.cles.outputs.vides }}
       absents: ${{ steps.cles.outputs.absents }}
       etat: ${{ steps.suite.outputs.etat }}
@@ -859,9 +881,13 @@ jobs:
         run: |
           # N'arrive ici que si rien n'a échoué avant : toute panne arrête la chaîne, aucun autre compte n'est lancé.
           avant="$(cat "$RUNNER_TEMP/depense-avant")"
-          total="$avant"; lance=false; suite=false; termine=false
+          total="$avant"; lance=false; suite=false; termine=false; plafond=false
           if [ "$CLE" = "vide" ]; then
             suite=true
+          elif [ "$CLE" = "plafond" ]; then
+            # Rien n'a été dépensé ici : le job finit vert pour rendre son coût exact, le Bilan finit rouge.
+            plafond=true
+            echo "::error::Plafond de dépense atteint sur ce compte : arrêt SANS passer à un autre compte."
           elif [ "$PASSAGE" = "success" ]; then
             lance=true; total="$(cat "$RUNNER_TEMP/cout-passage")"
             if [ "$EPUISE" = "true" ]; then suite=true; else termine=true; fi
@@ -870,7 +896,7 @@ jobs:
           fi
           reste="$(awk -v m="$(cat "$RUNNER_TEMP/reste-mois-brut")" -v t="$total" -v a="$avant" 'BEGIN{r=m-(t-a); printf "%.4f", (r<0)?0:r}')"
           etat="$(RESTE_MOIS="$reste" DEPENSE="$total" FIN="$(cat "$RUNNER_TEMP/fin-passage")" bash scripts/seo-equipe/etat-passage.sh chiffrer)"
-          { echo "etat=$etat"; echo "lance=$lance"; echo "suite=$suite"; echo "termine=$termine"; } >> "$GITHUB_OUTPUT"
+          { echo "etat=$etat"; echo "lance=$lance"; echo "suite=$suite"; echo "termine=$termine"; echo "plafond=$plafond"; } >> "$GITHUB_OUTPUT"
 
   # Compte B : la SEULE clé d'API citée dans ce job est celle du compte B.
   compte-b:
@@ -886,6 +912,7 @@ jobs:
       suite: ${{ steps.suite.outputs.suite }}
       termine: ${{ steps.suite.outputs.termine }}
       lance: ${{ steps.suite.outputs.lance }}
+      plafond: ${{ steps.suite.outputs.plafond }}
       vides: ${{ steps.cles.outputs.vides }}
       absents: ${{ steps.cles.outputs.absents }}
       etat: ${{ steps.suite.outputs.etat }}
@@ -944,6 +971,7 @@ jobs:
       suite: ${{ steps.suite.outputs.suite }}
       termine: ${{ steps.suite.outputs.termine }}
       lance: ${{ steps.suite.outputs.lance }}
+      plafond: ${{ steps.suite.outputs.plafond }}
       vides: ${{ steps.cles.outputs.vides }}
       absents: ${{ steps.cles.outputs.absents }}
       etat: ${{ steps.suite.outputs.etat }}
@@ -1014,6 +1042,7 @@ jobs:
           ISSUES: ${{ needs.compte-a.result }} ${{ needs.compte-b.result }} ${{ needs.compte-c.result }}
           TERMINES: ${{ needs.compte-a.outputs.termine }} ${{ needs.compte-b.outputs.termine }} ${{ needs.compte-c.outputs.termine }}
           LANCES: ${{ needs.compte-a.outputs.lance }} ${{ needs.compte-b.outputs.lance }} ${{ needs.compte-c.outputs.lance }}
+          PLAFONDS: ${{ needs.compte-a.outputs.plafond }} ${{ needs.compte-b.outputs.plafond }} ${{ needs.compte-c.outputs.plafond }}
           VIDES: ${{ needs.compte-a.outputs.vides }} ${{ needs.compte-b.outputs.vides }} ${{ needs.compte-c.outputs.vides }}
           ABSENTS: ${{ needs.compte-a.outputs.absents }} ${{ needs.compte-b.outputs.absents }} ${{ needs.compte-c.outputs.absents }}
         run: |
@@ -1032,11 +1061,14 @@ jobs:
                 case " $TERMINES " in
                   *" true "*) [ "$lu" = "oui" ] && etat=fini || motif="état du passage illisible" ;;
                   *)
-                    case " $LANCES " in
-                      *" true "*) motif="crédit épuisé sur tous les comptes autorisés" ;;
-                      *) motif="toutes les clés API sont vides : aucune dépense, la routine forfait Max reprend"
-                        bash scripts/seo-equipe/verifier-cles.sh alerte "🔧 Technique : toutes les clés API sont vides : la routine forfait Max reprend (équipe SEO, secours arrêté sans dépense)." || true ;;
-                    esac ;;
+                    if [[ " ${PLAFONDS:-} " == *" true "* ]]; then
+                      motif="plafond de dépense atteint sur un compte, aucun autre lancé"
+                    elif [[ " $LANCES " == *" true "* ]]; then
+                      motif="crédit épuisé sur tous les comptes autorisés"
+                    else
+                      motif="toutes les clés API sont vides : aucune dépense, la routine forfait Max reprend"
+                      bash scripts/seo-equipe/verifier-cles.sh alerte "🔧 Technique : toutes les clés API sont vides : la routine forfait Max reprend (équipe SEO, secours arrêté sans dépense)." || true
+                    fi ;;
                 esac ;;
             esac
             # Un compte en échec a pu dépenser sans le dire : le plafond du passage est déclaré.

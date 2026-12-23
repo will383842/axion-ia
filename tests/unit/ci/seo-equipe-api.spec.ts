@@ -3,7 +3,7 @@
  * Lecture du YAML et du script : on verrouille les garde-fous, pas le comportement de GitHub.
  */
 
-import { execFile, execFileSync } from "node:child_process";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
@@ -183,7 +183,7 @@ describe("seo-equipe-api.yml : clés API, ordre A → B → C", () => {
   it("détecte « credit balance » et 401, au test comme pendant le passage", () => {
     expect(SCRIPT).toMatch(/credit balance/);
     expect(SCRIPT).toMatch(/"401"/);
-    expect(YAML).toMatch(/test\("credit balance\|usage limit\|spend limit"; "i"\)/);
+    expect(YAML).toMatch(/test\("credit balance"; "i"\)/);
     expect(YAML).toMatch(/bascule sur la clé suivante/);
   });
 
@@ -193,6 +193,39 @@ describe("seo-equipe-api.yml : clés API, ordre A → B → C", () => {
     const messages = SCRIPT.match(/alerte_telegram "[^"]*"/g) ?? [];
     expect(messages.length).toBeGreaterThan(0);
     for (const m of messages) expect(m).not.toMatch(/\$cle|\$\{!var|API_KEY/);
+  });
+
+  it("plafond de dépense au test : verrou echoue, échec visible, message propre", () => {
+    const i = YAML.indexOf("id: toutvide");
+    const bloc = YAML.slice(i, YAML.indexOf("\n      - uses:", i));
+    expect(bloc).toMatch(/if: [^\n]*steps\.cles\.outputs\.etat == 'plafond'/);
+    const d = mkdtempSync(path.join(tmpdir(), "seo-plafond-"));
+    try {
+      ecrireExec(path.join(d, "curl"), `cat > /dev/null; echo "$*" >> "${d}/appels"`);
+      const jouer = (ETAT: string) =>
+        spawnSync("bash", ["-e", "-c", corpsEtape(YAML, "toutvide")], {
+          encoding: "utf8",
+          env: {
+            ...process.env,
+            PATH: `${d}:${process.env.PATH}`,
+            ETAT,
+            SEMAINE: "2026-S52",
+            SITE_URL: "https://exemple.invalid",
+            SEO_EQUIPE_JETON: "j",
+            GITHUB_RUN_ID: "7",
+          },
+        });
+      const p = jouer("plafond");
+      expect(p.status).toBe(1);
+      expect(p.stdout).toContain("Plafond de dépense atteint");
+      expect(p.stdout).not.toContain("sont vides");
+      expect(readFileSync(path.join(d, "appels"), "utf8")).toContain(
+        '"etat":"echoue","cout_usd":0',
+      );
+      expect(jouer("vide").stdout).toContain("Toutes les clés API sont vides");
+    } finally {
+      rmSync(d, { recursive: true, force: true });
+    }
   });
 
   it("toutes les clés vides : alerte, verrou echoue, échec visible, aucune dépense", () => {
@@ -248,8 +281,14 @@ describe("seo-equipe-api.yml : une seule clé exposée à la CLI", () => {
     expect(l).toContain("-u GITHUB_ENV");
   });
 
-  it("la bascule détecte credit balance, usage limit et spend limit", () => {
-    expect(YAML).toMatch(/credit balance\|usage limit\|spend limit/);
+  it("un plafond de dépense n'est jamais un motif de bascule (même motif que le robot crédit API)", () => {
+    expect(YAML).not.toMatch(/credit balance\|/);
+    const motif = "usage limit|spend(ing)? limit";
+    const robot = readFileSync(
+      path.join(racine, ".github/workflows/claude-credit-api.yml"),
+      "utf8",
+    );
+    for (const t of [robot, YAML, SCRIPT]) expect(t).toContain(`PLAFOND_ATTEINT='${motif}'`);
   });
 
   it("garde un diagnostic d'échec borné au lieu de jeter stderr", () => {
@@ -328,6 +367,39 @@ describe("verifier-cles.sh : comportement réel contre un faux serveur", () => {
     );
     expect(r.out).toContain("etat=vide");
     expect(r.out).toContain("restants=\n");
+  });
+
+  const TROIS = {
+    ANTHROPIC_API_KEY_COMPTE_A: "kA",
+    ANTHROPIC_API_KEY_COMPTE_B: "kB",
+    ANTHROPIC_API_KEY_COMPTE_C: "kC",
+  };
+  const OK: Rep = [200, "{}"];
+  it.each<[number, string]>([
+    [400, "You have reached your specified API usage limits."],
+    [403, "This organization has hit its monthly spend limit."],
+    [429, "Spending limit reached"],
+    [400, "Credit balance is too low: usage limit reached"],
+  ])("plafond de dépense (%i, « %s ») : arrêt, aucun autre compte testé", async (code, texte) => {
+    const plafond: Rep = [code, JSON.stringify({ error: { message: texte } })];
+    const a = await lancer({ kA: plafond, kB: OK, kC: OK }, TROIS);
+    expect(a.out).toContain("etat=plafond");
+    expect(a.out).toContain("restants=\n");
+    expect(a.out).not.toContain("compte=");
+    expect(a.stdout).not.toMatch(/Compte [BC] :|Toutes les clés/);
+    expect(a.stdout).toContain("Plafond de dépense atteint");
+    expect(a.stdout).not.toContain(texte);
+    // A sans crédit, B au plafond : C n'est pas pris à sa place.
+    const b = await lancer({ kA: CREDIT, kB: plafond, kC: OK }, TROIS);
+    expect(b.out).toContain("etat=plafond");
+    expect(b.out).toContain("vides=A\n");
+    expect(b.stdout).not.toContain("Compte C :");
+    // A utilisable, B au plafond : A seul ; une fois A épuisé, C ne saute pas B.
+    const c = await lancer({ kA: OK, kB: plafond, kC: OK }, TROIS);
+    expect(c.out).toContain("etat=ok");
+    expect(c.out).toContain("restants=A\n");
+    const seul = await lancer({ kA: plafond }, { ...TROIS, AUTORISES: "A", COMPTE_SEUL: "oui" });
+    expect(seul.out).toContain("etat=plafond");
   });
 
   it("429 → clé gardée", async () => {
@@ -1745,6 +1817,7 @@ describe("isolement complet de l'agent (PR 3802) : coût, résidus, étapes suiv
       tuer?: number;
       reinitialiser?: number;
       budgets?: string | null;
+      comptes?: string;
       /** P-autonomie-14 : job du compte seul, secondes restantes avant l'heure limite commune. */
       jobParCompte?: number;
     }) {
@@ -1768,9 +1841,10 @@ describe("isolement complet de l'agent (PR 3802) : coût, résidus, étapes suiv
             DOSSIER_FICHIER: path.join(dossier, "dossier-resume.json"),
             PLAFOND_PASSAGE_USD: "12",
             TOURS_CHEF: "1",
-            COMPTES: "A",
-            AUTORISES: "A",
+            COMPTES: opts.comptes ?? "A",
+            AUTORISES: opts.comptes ?? "A",
             ANTHROPIC_API_KEY_COMPTE_A: "kA",
+            ANTHROPIC_API_KEY_COMPTE_B: "kB",
             ...(opts.jobParCompte !== undefined ? { JOB_PAR_COMPTE: "oui" } : {}),
           },
         }).then(
@@ -1798,6 +1872,38 @@ describe("isolement complet de l'agent (PR 3802) : coût, résidus, étapes suiv
         rmSync(dossier, { recursive: true, force: true });
       }
     }
+
+    const PLAFOND_ATTEINT = `echo '{"type":"result","subtype":"error","is_error":true,"result":"Credit balance is too low: you have hit your monthly spend limit","total_cost_usd":2}'`;
+    const lancements = (journal: string) =>
+      journal.split("--preserve-env=ANTHROPIC_API_KEY").length - 1;
+
+    it("plafond de dépense en route : arrêt, le compte suivant n'est pas lancé, l'alerte est demandée", async () => {
+      for (const jobParCompte of [undefined, 3600]) {
+        const r = await passer({
+          claude: PLAFOND_ATTEINT,
+          comptes: "A B",
+          ...(jobParCompte ? { jobParCompte } : {}),
+        });
+        expect(r.code).not.toBe(0);
+        expect(lancements(r.journal)).toBe(1);
+        expect(r.outputs).toBe("plafond=true\n");
+      }
+      const solder = etape("Solder les réservations restées ouvertes");
+      expect(solder).toContain("PLAFOND_COMPTE: ${{ steps.passage.outputs.plafond }}");
+      expect(solder).toMatch(/"\$PLAFOND_COMPTE" = "true"[\s\S]{0,60}alerter "/);
+    });
+
+    it("crédit épuisé en route : le compte suivant est lancé (inchangé)", async () => {
+      const r = await passer({ claude: CREDIT_EPUISE, comptes: "A B" });
+      expect(lancements(r.journal)).toBe(2);
+      expect(r.outputs).toBe("");
+    });
+
+    it("compte sans réservation (plafond du serveur) : le suivant n'est pas lancé à sa place", async () => {
+      const r = await passer({ claude: CREDIT_EPUISE, comptes: "A B", budgets: "B 20\n" });
+      expect(r.code).not.toBe(0);
+      expect(lancements(r.journal)).toBe(0);
+    });
 
     const CREDIT_EPUISE = `echo '{"type":"result","subtype":"error","is_error":true,"result":"Credit balance is too low","total_cost_usd":2}'`;
 

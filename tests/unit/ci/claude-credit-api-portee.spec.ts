@@ -122,7 +122,8 @@ describe("Claude (crédit API) — portée de l'agent (P-autonomie-12)", () => {
       for (const chemin of [".github/", ".claude/", "prisma/migrations/", ".secrets/", ".env"]) {
         expect(pousser, chemin).toContain(chemin);
       }
-      expect(pousser).toMatch(/--no-renames -z "refs\/remotes\/origin\/main\.\.\.\$ref"/);
+      expect(pousser).toContain('ancetre="$(git merge-base refs/remotes/origin/main "$ref")"');
+      expect(pousser).toContain('git diff --name-only --no-renames -z "$ancetre" "$ref"');
       expect(pousser).toMatch(/Chemin interdit/);
     });
 
@@ -623,6 +624,101 @@ describe("Claude (crédit API) — portée de l'agent (P-autonomie-12)", () => {
         expect(r.code).toBe(1);
         expect(r.sortie).toContain("Chemin interdit");
       });
+
+      /** La branche publique ET main ont touché `.github/garde.yml` depuis leur ancêtre ; l'agent fusionne ou non. */
+      const GARDE = ".github/garde.yml";
+      const deuxCotes = (options: string[] | null, retirer = false) =>
+        jouer(["src/a.ts"], {
+          ensuite: (git, agent, distant) => {
+            git("checkout", "-q", "main");
+            commiter(git, agent, GARDE, "ancien");
+            git("push", "-q", distant, "main");
+            git("checkout", "-q", "-B", "seo/essai", "main");
+            if (retirer) {
+              git("rm", "-q", GARDE);
+              git("commit", "-qm", "retrait public");
+            } else commiter(git, agent, GARDE, "assoupli par la branche");
+            git("push", "-q", distant, "seo/essai");
+            git("checkout", "-q", "main");
+            commiter(git, agent, GARDE, "durci par main");
+            git("push", "-q", distant, "main");
+            git("checkout", "-q", "seo/essai");
+            if (options) git("merge", "-q", "--no-edit", ...options, "main");
+            commiter(git, agent, "src/b.ts");
+          },
+        });
+      it("D1 : main a durci un fichier que la branche publique modifiait, fusion « -X ours » : refus", () => {
+        const r = deuxCotes(["-X", "ours"]);
+        expect(r.sortie).toContain("Chemin interdit");
+        expect(r.code).toBe(1);
+      });
+      it("D1 : même refus si la branche publique avait RETIRÉ le fichier durci par main", () => {
+        const r = deuxCotes(["-s", "ours"], true);
+        expect(r.sortie).toContain("Chemin interdit");
+        expect(r.code).toBe(1);
+      });
+      it("D1 : sans fusion de main, rien n'est annulé : la suite du travail est poussée", () => {
+        const r = deuxCotes(null);
+        expect(r.code).toBe(0);
+        expect(r.sortie).toContain("Poussée : seo/essai");
+      });
+      it("D1 : la version de main gardée à la fusion (« -X theirs ») : poussée", () => {
+        expect(deuxCotes(["-X", "theirs"]).code).toBe(0);
+      });
+
+      it("D3 : la dispense est dite, avec le nombre de chemins, historique compris ; muette si rien n'est dispensé", () => {
+        const r = jouer([MIGRATION, "prisma/migrations/2/migration.sql"], {
+          ensuite: (git, agent, distant) => {
+            commiter(git, agent, ".claude/x.md");
+            git("rm", "-q", ".claude/x.md");
+            git("commit", "-qm", "retrait");
+            git("push", "-q", distant, "seo/essai");
+            commiter(git, agent, "src/b.ts");
+          },
+        });
+        expect(r.code).toBe(0);
+        expect(r.sortie).toMatch(
+          /::warning::3 chemin\(s\) interdit\(s\)[^\n]*la branche seo\/essai/,
+        );
+        const sans = jouer(["src/a.ts"], {
+          ensuite: reprise((g, a) => commiter(g, a, "src/b.ts")),
+        });
+        expect(sans.code).toBe(0);
+        expect(sans.sortie).not.toContain("interdit");
+      });
+
+      it("D3 : une branche citée pour LECTURE n'ouvre aucune dispense ; nommée comme base, si", () => {
+        const avec = (consigne: string) =>
+          jouer(["src/a.ts"], {
+            consigne,
+            ensuite: (git, agent, distant) => {
+              git("checkout", "-q", "-b", "seo/lecture", "main");
+              commiter(git, agent, MIGRATION);
+              git("push", "-q", distant, "seo/lecture");
+              git("checkout", "-q", "seo/essai");
+              git("merge", "-q", "--no-edit", "seo/lecture");
+            },
+          });
+        const lue = avec("Lis seo/lecture pour comprendre. Pousse seo/essai.");
+        expect(lue.code).toBe(1);
+        expect(lue.sortie).toContain("Chemin interdit");
+        for (const base of [
+          "Base : seo/lecture.",
+          "base `origin/seo/lecture`",
+          "Pars de origin/seo/lecture.",
+          "Travaille à partir de seo/lecture",
+          "Reprends seo/lecture",
+        ]) {
+          const r = avec(`${base}\nPousse seo/essai.`);
+          expect(r.code, base).toBe(0);
+          expect(r.sortie, base).toMatch(/::warning::1 chemin\(s\) interdit/);
+        }
+        // Une seule base : la première nommée. « main » compte, et n'ouvre rien.
+        expect(
+          avec("Base : origin/main. Compare à partir de seo/lecture. Pousse seo/essai.").code,
+        ).toBe(1);
+        expect(avec("La base de données. Base : seo/lecture. Pousse seo/essai.").code).toBe(0);
+      });
     });
 
     it("compte épuisé avec une branche annexe : travail sauvé, l'étape n'arrête pas la chaîne", () => {
@@ -632,9 +728,42 @@ describe("Claude (crédit API) — portée de l'agent (P-autonomie-12)", () => {
       expect(r.code).toBe(0);
       expect(r.branches).toEqual(["main", SAUVETAGE]);
       const interdit = jouer([".claude/x.md"], { suite: true });
-      expect(interdit.code).toBe(0);
       expect(interdit.branches).toEqual(["main"]);
       expect(interdit.sortie).toContain("Chemin interdit");
+      expect(interdit.code).toBe(1);
+    });
+
+    it("D4 : compte épuisé ET travail refusé (chemin interdit ou clé) : la chaîne s'arrête", () => {
+      const cle = `sk-ant-${"a".repeat(50)}`;
+      const gestes: Array<[string, Options]> = [
+        [
+          "clé",
+          {
+            ensuite: (g, a) => (
+              ecrire(a, "src/c.ts", cle),
+              g("add", "-A"),
+              g("commit", "-qm", "c")
+            ),
+          },
+        ],
+        [
+          "mauvais nom et chemin interdit",
+          {
+            consigne: "Pousse seo/autre.",
+            ensuite: (g, a) => (
+              ecrire(a, ".claude/x.md"),
+              g("add", "-A", "-f"),
+              g("commit", "-qm", "c")
+            ),
+          },
+        ],
+      ];
+      for (const [nom, options] of gestes) {
+        const r = jouer(["src/a.ts"], { ...options, suite: true });
+        expect(r.code, nom).toBe(1);
+        expect(r.sortie, nom).toContain("le compte suivant n'est PAS lancé");
+        expect(r.branches, nom).toEqual(["main"]);
+      }
     });
 
     it("rien de plus que la branche demandée : aucun sauvetage", () => {
@@ -905,6 +1034,95 @@ describe("Claude (crédit API) — portée de l'agent (P-autonomie-12)", () => {
       git(d, "add", "-A");
       git(d, "commit", "-qam", "deuxième passage");
       expect(git(d, "show", "--format=", "--name-only", "HEAD")).toBe("src/suite.ts");
+    });
+
+    /** Fusion de main coupée par la fin du crédit : conflit sur src/a.ts, MERGE_HEAD présent. */
+    const fusionCoupee = (casser?: (depot: string) => void) => {
+      let d = "";
+      const git = (...a: string[]) => {
+        const r = spawnSync(
+          "git",
+          ["-C", d, "-c", "user.name=r", "-c", "user.email=r@exemple.invalid", ...a],
+          { encoding: "utf8", env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null" } },
+        );
+        return { code: r.status, texte: r.stdout.trim(), erreurs: r.stderr };
+      };
+      const r = remettre((depot, _m, racine) => {
+        d = depot;
+        rmSync(join(depot, ".git"), { recursive: true });
+        git("init", "-q", "-b", "main");
+        const reference = (f: string) => join(racine, "reference", f);
+        cpSync(join(depot, ".git/config"), reference(".git/config"));
+        writeFileSync(join(depot, ".git/info/exclude"), ".consigne-claude.md\nnode_modules\n");
+        mkdirSync(reference(".git/info"));
+        cpSync(join(depot, ".git/info/exclude"), reference(".git/info/exclude"));
+        writeFileSync(join(depot, "CLAUDE.md"), "consignes anciennes");
+        writeFileSync(join(depot, ".claude/vieux.md"), "retiré par main");
+        writeFileSync(join(depot, ".claude/branche.md"), "origine");
+        cpSync(join(depot, ".claude/branche.md"), reference(".claude/branche.md"));
+        git("add", "-A");
+        git("commit", "-qm", "ancêtre");
+        git("checkout", "-q", "-b", "seo/x");
+        writeFileSync(join(depot, "src/travail.ts"), "branche");
+        writeFileSync(join(depot, ".claude/branche.md"), "déjà publié par la branche");
+        git("commit", "-qam", "branche");
+        git("checkout", "-q", "main");
+        // main = la référence.
+        writeFileSync(join(depot, "CLAUDE.md"), "consignes du dépôt");
+        writeFileSync(join(depot, "AGENTS.md"), "consignes récentes");
+        cpSync(join(depot, "AGENTS.md"), reference("AGENTS.md"));
+        writeFileSync(join(depot, "src/travail.ts"), "main");
+        git("rm", "-q", ".claude/vieux.md");
+        git("add", "-A");
+        git("commit", "-qm", "main");
+        git("checkout", "-q", "seo/x");
+        expect(git("merge", "main").code).toBe(1);
+        expect(existsSync(join(depot, ".git/MERGE_HEAD"))).toBe(true);
+        casser?.(depot);
+      });
+      return { r, git, ecrireDans: (f: string, x: string) => writeFileSync(join(d, f), x) };
+    };
+
+    it("D2 : crédit épuisé pendant une fusion de main : la fusion finie ensuite garde les réglages de main", () => {
+      const { r, git, ecrireDans } = fusionCoupee();
+      expect(r.code, r.erreurs).toBe(0);
+      ecrireDans("src/travail.ts", "les deux");
+      expect(git("add", "-A").code).toBe(0);
+      expect(git("commit", "-qm", "fusion").code).toBe(0);
+      expect(git("rev-parse", "HEAD^2").texte).toBe(git("rev-parse", "main").texte);
+      // Écart avec main : le travail, et ce que la branche avait DÉJÀ changé, rien d'autre.
+      expect(git("diff", "--name-only", "main", "HEAD").texte.split("\n")).toEqual([
+        ".claude/branche.md",
+        "src/travail.ts",
+      ]);
+      expect(git("show", "HEAD:.claude/branche.md").texte).toBe("déjà publié par la branche");
+    });
+
+    it("D2 : MERGE_HEAD illisible : le compte suivant n'est pas lancé", () => {
+      const { r } = fusionCoupee((depot) =>
+        writeFileSync(join(depot, ".git/MERGE_HEAD"), `${"0".repeat(39)}1\n`),
+      );
+      expect(r.code).not.toBe(0);
+    });
+
+    it("le deuxième compte, et lui seul, est prévenu que git peut refuser de fusionner main", () => {
+      const d = mkdtempSync(join(tmpdir(), "note-"));
+      restes.push(d);
+      writeFileSync(join(d, "chemin-agent.txt"), "/bin");
+      const dire = (avant: string) =>
+        spawnSync(
+          "bash",
+          [
+            "-e",
+            "-c",
+            `${fonctions().replaceAll("/srv/agent/depot", d)}\n${avant}\npreparer_lanceur_isole\necho "$livraison"`,
+          ],
+          { encoding: "utf8", env: { ...process.env, RUNNER_TEMP: d } },
+        ).stdout;
+      expect(dire("")).toContain("commite en local");
+      expect(dire("")).not.toMatch(/fusionner main/);
+      expect(dire("apres_remise=oui")).toMatch(/git peut refuser[^.]*fusionner main/);
+      expect(fonctions()).toMatch(/masquer_reglages \|\| return 1\n[\s\S]*?apres_remise=oui/);
     });
 
     it("échec fermé : référence absente, ou .git remplacé par un lien", () => {

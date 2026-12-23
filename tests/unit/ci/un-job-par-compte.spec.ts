@@ -195,15 +195,15 @@ function evaluer(yaml: string, job: string, ctx: Contexte): boolean {
 }
 
 /** Ce que rend chaque compte s'il est lancé : fini, épuisé en route, vide au test, en panne, annulé. */
-type Sort = "fini" | "epuise" | "vide" | "panne" | "annule";
+type Sort = "fini" | "epuise" | "vide" | "plafond" | "panne" | "annule";
 const issueDe = (s: Sort): Issue => {
   if (s === "panne") return { result: "failure", outputs: {} };
   if (s === "annule") return { result: "cancelled", outputs: {} };
   return {
     result: "success",
     outputs: {
-      suite: String(s !== "fini"),
-      lance: String(s !== "vide"),
+      suite: String(s !== "fini" && s !== "plafond"),
+      lance: String(s !== "vide" && s !== "plafond"),
       termine: String(s === "fini"),
     },
   };
@@ -309,6 +309,24 @@ describe("arrêts", () => {
       C: "fini",
     });
     expect(evaluer(SEO, "bilan", { vars: r.vars, needs: r.needs, annule: true })).toBe(true);
+  });
+
+  it("crédit API, D4 : A épuisé (suite=true) mais poussée refusée = job en échec : B ne part pas", () => {
+    const vars = { CREDIT_API_JOB_PAR_COMPTE: "true", COMPTES_ROBOT_AUTORISES: "A B" };
+    const outputs = { suite: "true", lance: "true" };
+    const b = (result: string) =>
+      evaluer(CREDIT, "compte-b", { vars, needs: { "compte-a": { result, outputs } } });
+    expect(b("success")).toBe(true);
+    expect(b("failure")).toBe(false);
+  });
+
+  it("SEO : plafond de dépense au test de la clé de A : ni B ni C", () => {
+    const r = chaine(SEO, "SEO_EQUIPE_JOB_PAR_COMPTE", "A B C", {
+      A: "plafond",
+      B: "fini",
+      C: "fini",
+    });
+    expect(r.lances).toBe("A");
   });
 
   it("crédit API : deux lancements au plus, comme avec un seul job", () => {
@@ -522,6 +540,15 @@ describe("compte-x : cumul du coût, puis fin ou suite", () => {
     expect(dechiffrer(r.outputs["etat"]!).lire("depense-avant")).toBe("3.0000");
   });
 
+  it("plafond de dépense au test de la clé : pas de suite, rien de dépensé, dit en clair", () => {
+    const r = suite({ CLE: "plafond", PASSAGE: "skipped", EPUISE: "" });
+    expect(r.code).toBe(0);
+    expect(r.outputs).toMatchObject({ suite: "false", lance: "false", termine: "false" });
+    expect(r.outputs["plafond"]).toBe("true");
+    expect(r.sortie).toContain("Plafond de dépense atteint");
+    expect(dechiffrer(r.outputs["etat"]!).lire("depense-avant")).toBe("3.0000");
+  });
+
   it("issue inconnue : échec, aucune sortie, donc aucun autre compte", () => {
     const r = suite({ CLE: "ok", PASSAGE: "skipped", EPUISE: "" });
     expect(r.code).toBe(1);
@@ -574,6 +601,23 @@ describe("bilan : un seul état rendu au verrou", () => {
     expect(r.code).toBe(1);
     expect(r.appels).toContain('"etat":"echoue"');
     expect(r.appels.split(ALERTE)).toHaveLength(2);
+  });
+
+  it("plafond de dépense au test d'une clé : echoue, coût exact, run rouge, sans dire les clés vides", () => {
+    const r = bilan({
+      ISSUES: "success skipped skipped",
+      TERMINES: "false  ",
+      LANCES: "false  ",
+      PLAFONDS: "true  ",
+    });
+    expect(r.code).toBe(1);
+    expect(r.appels).toContain('"etat":"echoue","cout_usd":5.5');
+    expect(r.appels).not.toContain(ALERTE);
+    expect(r.sortie).toContain("plafond de dépense");
+    for (const X of COMPTES)
+      expect(texteJob(SEO, `compte-${X.toLowerCase()}`)).toContain(
+        "plafond: ${{ steps.suite.outputs.plafond }}",
+      );
   });
 
   it("crédit épuisé partout : echoue, sans dire que les clés étaient vides", () => {
@@ -900,6 +944,12 @@ printf '%s' "\${r#*:}" > "$corps"
     const puisOccupe = choisir(ANCIEN, { A: ["401", "529"], B: ["200"] }, "A B");
     expect(puisOccupe.code).toBe(1);
     expect(puisOccupe.testes).toBe("AAA");
+    // « De suite » : une panne entre deux 401 remet le compte à zéro.
+    const entrecoupes = choisir(ANCIEN, { A: ["401", "529", "401", "200"], B: ["200"] }, "A B");
+    expect(entrecoupes.outputs).toMatchObject({ compte: "A", valides: "A B" });
+    const jamais = choisir(ANCIEN, { A: ["401", "529", "401", "529"], B: ["200"] }, "A B");
+    expect(jamais.outputs).toEqual({ etat: "occupe" });
+    expect(jamais.testes).toBe("AAAA");
   });
 
   it.each(["400", "403", "429"])(
