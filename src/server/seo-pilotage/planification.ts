@@ -52,6 +52,8 @@ export const PATTERN_SEO_SOURCES_SITE = "57 9 * * *";
 export const PATTERN_SEO_SONDES = "7 9 * * *";
 /** Sonde entité (P-ia-13) : le 1er du mois, 10 h 17 à Paris ; jamais sur la minute 0. Éteinte par `ENTITE_SONDE_ENABLED`. */
 export const PATTERN_SEO_ENTITE = "17 10 1 * *";
+/** Rapport mensuel (P-mesure-10) : passage quotidien à 09 h 27 à Paris ; l'envoi part au 1er lundi du mois. Éteint par `SEO_RAPPORT_MENSUEL_ENABLED`. */
+export const PATTERN_SEO_RAPPORT_MENSUEL = "27 9 * * *";
 /**
  * Maillage par lots tournants (R9) : à 0 h, 4 h, 8 h, 12 h, 16 h et 20 h, minute 37 (Paris), soit 6 passages par jour ;
  * jamais sur la minute 0. Éteint par `LIENS_PILOTAGE_ENABLED`. Chaque passage lit 300 pages : en 14 jours,
