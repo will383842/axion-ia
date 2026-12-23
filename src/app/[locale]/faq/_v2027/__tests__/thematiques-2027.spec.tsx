@@ -46,7 +46,8 @@ describe("FAQ par sujet v2027", () => {
     expect(trouverInterdits(textes)).toEqual([]);
     expect(textes.match(INTERDITS_C3)).toBeNull();
     expect(html.replace(/<script[\s\S]*?<\/script>/g, "").match(INTERDITS_C3)).toBeNull();
-    expect((html.match(/\/fr\/appel\?depuis=/g) ?? []).length).toBe(1);
+    expect((html.match(/href="\/fr\/appel"/g) ?? []).length).toBe(1);
+    expect(html).not.toMatch(/\/appel\?depuis=/);
     expect(html).not.toMatch(/<script(?![^>]*ld\+json)/);
   });
 

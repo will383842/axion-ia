@@ -200,7 +200,9 @@ describe("liens finaux", () => {
     ]) {
       expect(html, h).toContain(`href="${h}"`);
     }
-    expect(html).toContain("/fr/appel?depuis=a-propos-hero");
+    expect(html).toContain('href="/fr/appel"');
+    expect(html).not.toMatch(/\/appel\?depuis=/);
+    expect(html).toContain("plausible-event-name=Appel+clic plausible-event-depuis=a-propos-hero");
   });
 });
 
