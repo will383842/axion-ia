@@ -131,8 +131,10 @@ test.describe("Sites web IA v2027, aperçu allumé", () => {
     await activerApercu(page);
     await page.goto("/fr/sites-web-augmentes");
     await verifierLiensDuMain(page);
-    const href = await page.locator("main a.btn-p").first().getAttribute("href");
-    expect(href).toBe("/fr/appel?depuis=sites-web-heros");
+    // H10 : lien nu ; l'emplacement part dans l'événement Plausible « Appel clic » (classe du lien).
+    const bouton = page.locator("main a.btn-p").first();
+    await expect(bouton).toHaveAttribute("href", "/fr/appel");
+    await expect(bouton).toHaveClass(new RegExp(`plausible-event-depuis=sites-web-heros(\\s|$)`));
     await eteindreApercu(page);
   });
 });
