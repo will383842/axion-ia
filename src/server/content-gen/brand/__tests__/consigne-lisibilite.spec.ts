@@ -143,9 +143,8 @@ describe("allumé", () => {
 });
 
 describe("interdits absolus : jamais dans la consigne", () => {
-  it.each(TOUS_LES_TYPES)("%s : ni prix, ni Grenoble, ni promesse de gain, ni tutoiement", (t) => {
+  it.each(TOUS_LES_TYPES)("%s : ni prix, ni promesse de gain, ni tutoiement", (t) => {
     const c = consigneLisibiliteV2(t, ON);
-    expect(c).not.toMatch(/Grenoble/i);
     expect(c).not.toMatch(/Aucun gain garanti/i);
     expect(c).not.toMatch(/\d\s?(€|EUR|euros?)/i);
     expect(c).not.toMatch(/(?<!\p{L})(tu|toi|ton|ta|tes)(?!\p{L})/iu);

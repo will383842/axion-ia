@@ -7,7 +7,7 @@ import "server-only";
 
 import { casConcretsAllumes } from "./cle";
 import type { EntreePlan } from "./plan";
-import { casPublies, datesDuCas } from "./publication";
+import { casPublies, datesDuCas, type EtatPublication } from "./publication";
 import type { DatesPage } from "./seo";
 import {
   estComplete,
@@ -38,6 +38,15 @@ export interface EtatSituations {
   dateDuCas: (id: string) => string;
 }
 
+/** L'état des situations qui découle d'un état de publication des cas (plancher du code, ou effectif). */
+export const etatSituations = (etat: EtatPublication): EtatSituations => ({
+  allumees: SITUATIONS_ALLUMEES,
+  casAllumes: etat.allume,
+  publies: casPublies(etat),
+  dateDuCas: (id) => datesDuCas(id, etat).publication,
+});
+
+/** Plancher du code seul (construction). */
 const etatReel = (): EtatSituations => ({
   allumees: SITUATIONS_ALLUMEES,
   casAllumes: casConcretsAllumes(),

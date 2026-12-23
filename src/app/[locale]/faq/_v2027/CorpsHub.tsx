@@ -207,6 +207,11 @@ export function CorpsHub2027() {
             </Fragment>
           ))}
         </p>
+        <p className="fq-offres">
+          <Link href={adresse(HUB.tarifs.href)} prefetch={false}>
+            {HUB.tarifs.nom}
+          </Link>
+        </p>
       </Section>
 
       <Section fond="sable" id="questions" etiquette="titre-toutes">

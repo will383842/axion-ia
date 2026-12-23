@@ -327,13 +327,13 @@ describe("libellés pour Will (src/server/equipe/examen/libelles.ts)", () => {
       "Le consentement à l'image n'est pas enregistré.",
     );
     expect(phraseDeRaison("photo_a_valider")).toBe(
-      "La photo n'est pas encore validée : validez-la (bouton « Photo validée ») avant la mise en ligne.",
+      "La photo n'est pas encore validée : « Valider et mettre en ligne » la valide en même temps.",
     );
     expect(phraseDeRaison("refus_page")).toBe("La personne a dit ne pas souhaiter de page.");
     expect(phraseDeRaison("retrait_effacement")).toBe("Un retrait ou un effacement est demandé.");
     expect(phraseDeRaison("siren")).toBe("Un numéro SIREN ou SIRET apparaît dans la page.");
     expect(phraseDeRaison("coordonnee")).toBe(
-      "Une coordonnée (e-mail, téléphone, lien) apparaît dans la page.",
+      "Une coordonnée (e-mail ou téléphone) apparaît dans la page.",
     );
     expect(phraseDeRaison("mot_interdit")).toBe(
       "Un mot interdit par la charte apparaît dans la page.",

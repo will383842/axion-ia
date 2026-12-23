@@ -3,8 +3,8 @@
  * Source : maquette 37-implantations/maquette-implantations-hub.html. Une seule carte de France (`CarteHub` : fond
  * unique et treize repères-liens, cadre sombre de la maquette), treize régions numérotées,
  * villes en pastilles, bande du prix, FAQ en deux colonnes, bandeau de nuit. Régions d'outre-mer : pages inchangées,
- * non citées sur le hub (décision proposée au pilote, voir PR). Grenoble : jamais citée dans le maillage (une seule
- * mention d'adresse légale en bas de page).
+ * non citées sur le hub (décision proposée au pilote, voir PR). Grenoble (siège) n'est plus cachée (lot S4) : citable
+ * comme siège, jamais comme seule zone (mention d'adresse légale en bas de page).
  */
 import Link from "next/link";
 

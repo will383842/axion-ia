@@ -1,7 +1,7 @@
 /**
  * @vitest-environment node
  */
-// RED-4i : « Publier quand même », « Retenir les textes retravaillés et mettre en ligne ».
+// RED-4i : conditions du forçage (`verifierForcage`), « Retenir les textes retravaillés et mettre en ligne ».
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
@@ -63,7 +63,8 @@ vi.mock("@/server/equipe/examen/demander", () => ({ demanderExamen: async () => 
 vi.mock("@/server/actions/equipe/collaborateurs", () => ({ publierCollaborateur: m.publier }));
 vi.mock("@/server/equipe/textes/retenir", () => ({ retenirProposition: m.retenir }));
 
-import { publierQuandMemeAction, retenirEtPublierAction } from "../examen";
+import { verifierForcage } from "@/server/equipe/examen/refus";
+import { retenirEtPublierAction } from "../examen";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const EX = "22222222-2222-4222-8222-222222222222";
@@ -86,8 +87,16 @@ async function url(p: Promise<void>): Promise<string> {
   }
   throw new Error("pas de redirection");
 }
-const forcer = (o: Record<string, string> = {}) =>
-  url(publierQuandMemeAction(form({ examenId: EX, motif: MOTIF, lu: "on", ...o })));
+const forcer = async (o: { examenId?: string; motif?: string } = {}) => {
+  const r = await verifierForcage({
+    memberId: ID,
+    userId: "admin-1",
+    examenId: EX,
+    motif: MOTIF,
+    ...o,
+  });
+  return r.ok ? "forcable" : r.code;
+};
 
 beforeEach(() => {
   m.autorises = ["admin-1"];
@@ -104,40 +113,32 @@ beforeEach(() => {
   }));
 });
 
-describe("publierQuandMemeAction", () => {
-  it("1 · administrateur non autorisé ⇒ refus, aucune écriture", async () => {
+describe("verifierForcage", () => {
+  it("1 · administrateur non autorisé ⇒ refus", async () => {
     m.autorises = [];
-    expect(await forcer()).toBe("/c/a-valider?examen=reserve");
-    expect(m.publier).not.toHaveBeenCalled();
+    expect(await forcer()).toBe("reserve");
   });
-  it("2 · motif de 19 caractères ⇒ refus ; case non cochée ⇒ refus", async () => {
-    expect(await forcer({ motif: "x".repeat(19) })).toBe("/c/a-valider?examen=motif");
-    expect(await forcer({ lu: "" })).toBe("/c/a-valider?examen=motif");
-    expect(m.publier).not.toHaveBeenCalled();
+  it("2 · motif de 19 caractères ⇒ refus", async () => {
+    expect(await forcer({ motif: "x".repeat(19) })).toBe("motif");
   });
   it("3 · verdict bloquee ⇒ refus", async () => {
     m.examen = { ...m.examen!, verdict: "bloquee" };
-    expect(await forcer()).toBe("/c/a-valider?examen=bloquee");
-    expect(m.publier).not.toHaveBeenCalled();
+    expect(await forcer()).toBe("bloquee");
   });
   it("un examen qui n'est plus le dernier ⇒ refus", async () => {
-    expect(await forcer({ examenId: "33333333-3333-4333-8333-333333333333" })).toBe(
-      "/c/a-valider?examen=changee",
-    );
+    expect(await forcer({ examenId: "33333333-3333-4333-8333-333333333333" })).toBe("changee");
   });
   it("une page prête et fraîche ne se force pas", async () => {
     m.examen = { ...m.examen!, verdict: "prete" };
-    expect(await forcer()).toBe("/c/a-valider?examen=prete");
+    expect(await forcer()).toBe("prete");
   });
-  it("5 · cas valide ⇒ publication demandée une fois, avec le forçage", async () => {
-    expect(await forcer()).toBe("/c/a-valider?examen=forcee");
-    expect(m.publier).toHaveBeenCalledTimes(1);
-    expect(m.publier).toHaveBeenCalledWith(ID, { examenId: EX, motif: MOTIF });
+  it("5 · cas valide ⇒ forçable", async () => {
+    expect(await forcer()).toBe("forcable");
   });
   it("examen périmé (page changée depuis) ⇒ forçable", async () => {
     m.examen = { ...m.examen!, verdict: "prete" };
     m.empreinte = "E2";
-    expect(await forcer()).toBe("/c/a-valider?examen=forcee");
+    expect(await forcer()).toBe("forcable");
   });
 });
 

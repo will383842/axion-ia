@@ -93,7 +93,7 @@ export function CorpsVeilleAppelsOffres2027() {
               />
               <source type="image/svg+xml" srcSet="/refonte/pages/cas-usage/hero-veille-1200.svg" />
               <img
-                src="/refonte/pages/cas-usage/veille-appels-d-offres-1200x630.jpg"
+                src="/images/cas/veille-appels-d-offres-1200x630.jpg"
                 width="1200"
                 height="630"
                 alt={

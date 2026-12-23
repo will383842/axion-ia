@@ -1,15 +1,16 @@
 // EXAMEN DES PAGES AVANT MISE EN LIGNE (RED-4z), PAR L'INTERFACE. DONNÉES ENTIÈREMENT FICTIVES.
 //
 // Deux scénarios du § 12 « Bout en bout » de RED-4-CONCEPTION.md :
-//   1. interrupteur allumé : « Examen en cours… » → « À refaire » avec une raison → administrateur non autorisé :
-//      aucun bouton → administrateur autorisé : « Publier quand même » avec motif → la page répond 200 ;
-//   2. retrait demandé : « Bloquée », aucun bouton, la page reste introuvable pour le public.
+//   1. interrupteur allumé : « Examen en cours… » → « À refaire » avec une raison → l'examen conseille seulement :
+//      un clic sur « Valider et mettre en ligne » (écran « À valider ») → la page répond 200 ;
+//   2. retrait demandé : « À vérifier », aucun bouton « Publier quand même », la page reste introuvable ;
+//   3. téléphone (fictif) dans la présentation : le clic est refusé, la page reste introuvable.
 //
 // Le verdict est ÉCRIT DANS `team_page_examens` par le test, comme le ferait le worker : ce spec éprouve la
-// console (états, droits, forçage, interdits revérifiés), pas les modèles. La mesure du coût réel d'un examen
+// console (états, conseils, protections revérifiées au clic), pas les modèles. La mesure du coût réel d'un examen
 // complet (worker + faux modèle) se joue dans le bac à sable : `pages-collaborateurs/mesurer-cout-examen.ts`.
 //
-// Pré-requis : serveur sur une base SEMÉE, `E2E_BASE_URL` posé (comme `equipe-publication.spec.ts`).
+// Pré-requis : serveur sur une base SEMÉE, `E2E_BASE_URL` posé (comme `console-publication.spec.ts`).
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -21,7 +22,7 @@ import sharp from "sharp";
 import { PrismaClient } from "../../prisma/generated/client/index.js";
 import { ADMIN_EMAIL, ADMIN_PREFIX, baseSemeeAttendue, loginAsAdmin } from "./fixtures/admin-auth";
 
-// Le spec écrit puis supprime des lignes (fiches, ville, réglages) : toute base non locale est refusée AVANT
+// Le spec écrit puis supprime des lignes (fiches, réglages ; la ville « lyon » reste) : toute base non locale est refusée AVANT
 // d'ouvrir le moindre accès. Le contrôle est fait dans `beforeAll` (jamais au chargement du module : un échec au
 // chargement ferait tomber TOUTE la suite Playwright, pas seulement ce spec).
 function verifierBaseLocale(env: NodeJS.ProcessEnv = process.env): void {
@@ -51,7 +52,6 @@ const PHOTO_DEMO = join(
 const RACINE_PHOTOS = resolve(
   process.env["TEAM_PHOTO_PUBLIC_PATH"] ?? join(process.cwd(), ".reviews-media", "equipe"),
 );
-const MOTIF = "Photo et textes relus par Will, la remarque porte sur un détail de titre.";
 
 const texte = (n: number): string =>
   "Je rencontre des dirigeants de PME et je les aide à voir où l'IA leur fait gagner du temps. "
@@ -166,12 +166,13 @@ async function semerFiche(slug: string, prenom: string): Promise<void> {
   ids[slug] = m.id;
 }
 
-let villeCreee = false;
-
 async function semer(): Promise<void> {
-  if (!(await prisma.city.findUnique({ where: { slug: "lyon" }, select: { id: true } }))) {
-    await prisma.city.create({
-      data: {
+  // La ville « lyon » est partagée entre specs : créée si absente, jamais retirée. `createMany` +
+  // `skipDuplicates` est atomique (ON CONFLICT DO NOTHING) ; lire puis créer ne l'est pas, et `upsert` à
+  // `update` vide non plus avec Prisma 5.
+  await prisma.city.createMany({
+    data: [
+      {
         slug: "lyon",
         name: "Lyon",
         population: 522_000,
@@ -185,9 +186,9 @@ async function semer(): Promise<void> {
         populationTier: 1,
         priority: 1,
       },
-    });
-    villeCreee = true;
-  }
+    ],
+    skipDuplicates: true,
+  });
   const source = await readFile(PHOTO_DEMO);
   await mkdir(RACINE_PHOTOS, { recursive: true });
   for (const nom of nomsPhoto()) {
@@ -250,7 +251,6 @@ async function nettoyer(): Promise<void> {
   await prisma.teamMember.deleteMany({ where: { slug: { in: slugs } } });
   if (dossiers.length > 0)
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: dossiers } } });
-  if (villeCreee) await prisma.city.deleteMany({ where: { slug: "lyon" } });
   for (const nom of nomsPhoto()) await rm(join(RACINE_PHOTOS, nom), { force: true });
   await rendreEtatInitial();
 }
@@ -265,6 +265,15 @@ async function connecter(page: Page): Promise<void> {
 }
 
 const fiche = (slug: string): string => `/fr/${ADMIN_PREFIX}/collaborateurs/${ids[slug]}`;
+
+/** Un clic sur « Valider et mettre en ligne », sur la carte de la personne (écran « À valider »). */
+async function valider(page: Page, prenom: string): Promise<void> {
+  await page.goto(`/fr/${ADMIN_PREFIX}/collaborateurs/a-valider`, {
+    waitUntil: "domcontentloaded",
+  });
+  const carte = page.locator("article").filter({ hasText: `${prenom} ·` });
+  await carte.getByRole("button", { name: "Valider et mettre en ligne" }).click();
+}
 
 /** Ce que le worker écrit à la fin d'un examen (empreinte du dossier actuel = verdict non périmé). */
 async function ecrireVerdict(
@@ -325,7 +334,7 @@ test.describe("examen des pages avant mise en ligne", () => {
     await prisma.$disconnect();
   });
 
-  test("scénario 1 : en cours, à refaire, pas de bouton, puis « Publier quand même »", async ({
+  test("scénario 1 : en cours, à refaire, pas de forçage, puis un clic sur « Valider »", async ({
     page,
     request,
   }) => {
@@ -351,11 +360,11 @@ test.describe("examen des pages avant mise en ligne", () => {
     await expect(bloc.getByRole("listitem")).toHaveCount(1);
     await expect(bloc).toContainText("coût : 0,17 $");
 
-    // Administrateur NON autorisé : aucun bouton « Publier quand même ».
+    // L'examen conseille : aucun bouton « Publier quand même », et l'écran le dit.
     await expect(bloc.getByRole("button", { name: "Publier quand même" })).toHaveCount(0);
-    await expect(bloc).toContainText("Seul le dirigeant peut mettre en ligne");
+    await expect(bloc).toContainText("ils n'empêchent pas la mise en ligne");
 
-    // Administrateur autorisé : le formulaire apparaît ; sans motif, rien ne part.
+    // Même un administrateur autorisé au forçage n'a plus de formulaire : « Valider » suffit.
     const admin = await prisma.adminUser.findUnique({
       where: { email: ADMIN_EMAIL },
       select: { id: true },
@@ -363,11 +372,8 @@ test.describe("examen des pages avant mise en ligne", () => {
     expect(admin, "compte administrateur de l'essai introuvable").not.toBeNull();
     await ecrireAutorises([admin!.id]);
     await page.goto(fiche(SLUG_A), { waitUntil: "domcontentloaded" });
-    const forcage = bloc.getByRole("form", { name: "Publier quand même" });
-    await expect(forcage).toBeVisible();
-    await forcage.getByLabel(/Motif/).fill(MOTIF);
-    await forcage.getByLabel(/J'ai lu les raisons/).check();
-    await forcage.getByRole("button", { name: "Publier quand même" }).click();
+    await expect(bloc.getByRole("form", { name: "Publier quand même" })).toHaveCount(0);
+    await valider(page, "Camille");
 
     await expect
       .poll(
@@ -381,13 +387,21 @@ test.describe("examen des pages avant mise en ligne", () => {
         { timeout: 30_000 },
       )
       .toBe("publie");
-    // La trace du forçage est écrite avec la mise en ligne.
+    // Aucun forçage n'est tracé ; le journal de la fiche garde les codes des conseils laissés de côté.
     const trace = await prisma.teamPageExamen.findFirst({
       where: { memberId },
       orderBy: { creeLe: "desc" },
     });
-    expect(trace?.forceMotif).toBe(MOTIF);
-    expect(trace?.forcePar).toBe(admin!.id);
+    expect(trace?.forceMotif).toBeNull();
+    expect(trace?.forcePar).toBeNull();
+    const publication = await prisma.teamMemberEvent.findFirst({
+      where: { memberId, action: "publication" },
+    });
+    expect(publication?.actor).toBe(admin!.id);
+    expect(publication?.details).toMatchObject({
+      examen: trace!.id,
+      conseilsIgnores: ["seo_titre_long"],
+    });
     await expect
       .poll(async () => (await request.get(`/fr/equipe/${SLUG_A}`)).status(), { timeout: 30_000 })
       .toBe(200);
@@ -409,10 +423,10 @@ test.describe("examen des pages avant mise en ligne", () => {
       .toBe("retire");
   });
 
-  test("scénario 2 : retrait demandé, « Bloquée », aucun bouton", async ({ page, request }) => {
+  test("scénario 2 : retrait demandé, « À vérifier », aucun bouton", async ({ page, request }) => {
     await connecter(page);
     const memberId = ids[SLUG_B]!;
-    // Même un administrateur autorisé n'a pas de bouton pour une page bloquée.
+    // Même un administrateur autorisé n'a pas de bouton de forçage.
     const admin = await prisma.adminUser.findUnique({
       where: { email: ADMIN_EMAIL },
       select: { id: true },
@@ -430,10 +444,32 @@ test.describe("examen des pages avant mise en ligne", () => {
 
     await page.goto(fiche(SLUG_B), { waitUntil: "domcontentloaded" });
     const bloc = page.getByRole("region", { name: "Examen avant mise en ligne" });
-    await expect(bloc).toContainText("Bloquée");
+    await expect(bloc).toContainText("À vérifier");
+    await expect(bloc).not.toContainText("ils n'empêchent pas la mise en ligne");
     await expect(bloc).toContainText("Un retrait ou un effacement est demandé.");
     await expect(bloc.getByRole("button", { name: "Publier quand même" })).toHaveCount(0);
     await expect(bloc.getByRole("form", { name: "Publier quand même" })).toHaveCount(0);
+    await attendre404(request, SLUG_B);
+  });
+
+  test("scénario 3 : un téléphone dans la présentation bloque toujours le clic", async ({
+    page,
+    request,
+  }) => {
+    await connecter(page);
+    await prisma.teamMember.update({
+      where: { id: ids[SLUG_B]! },
+      data: { erasureRequestedAt: null, bioMd: `${texte(320)} 06 12 34 56 78` },
+    });
+    await valider(page, "Paul");
+    await expect(
+      page.getByText("apparaît dans le champ « Présentation »", { exact: false }),
+    ).toBeVisible({ timeout: 30_000 });
+    const apres = await prisma.teamMember.findUnique({
+      where: { slug: SLUG_B },
+      select: { status: true },
+    });
+    expect(apres?.status).toBe("a_valider");
     await attendre404(request, SLUG_B);
   });
 });

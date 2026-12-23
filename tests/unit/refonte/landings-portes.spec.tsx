@@ -101,12 +101,12 @@ function pages(): Array<[string, string]> {
 }
 
 describe("interrupteurs", () => {
-  it("les annonces (lot 5) et les portes formateur (lot 10) et apporteur (lot 11) sont allumées, les deux autres clés restent éteintes", () => {
+  it("les annonces (lot 5), les portes formateur (lot 10) et apporteur (lot 11) et le QR inactif (lot 12) sont allumés, le Tour reste éteint", () => {
     expect(REFONTE.pages["landing-annonce"]).toBe("nouvelle");
     expect(REFONTE.pages["porte-formateur"]).toBe("nouvelle");
     expect(REFONTE.pages["porte-apporteur"]).toBe("nouvelle");
-    for (const k of ["landing-tour", "landing-qr"] as const)
-      expect(REFONTE.pages[k]).toBe("ancienne");
+    expect(REFONTE.pages["landing-qr"]).toBe("nouvelle");
+    expect(REFONTE.pages["landing-tour"]).toBe("ancienne");
   });
 
   it("la clé « landing » n'est lue par aucune route : elle reste éteinte tant qu'aucune page ne la porte", () => {
@@ -195,7 +195,9 @@ describe("textes", () => {
 
   it("page QR : l'adresse demandée ne peut rien injecter dans le document", () => {
     const html = htmlQrInactif(`"></script><img src=x onerror=alert(1)>`);
-    expect(html).not.toContain("<img");
+    // Une seule image : le logo. Celle de l'adresse piégée n'entre jamais.
+    expect(html.match(/<img\b/g)).toHaveLength(1);
+    expect(html).not.toContain("<img src=x");
     expect(html.match(/<\/script>/g)).toHaveLength(1);
   });
 

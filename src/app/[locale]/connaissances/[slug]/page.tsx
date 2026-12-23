@@ -50,6 +50,9 @@ import { KbToc } from "@/components/knowledge/KbToc";
 import { KbRelatedEntries } from "@/components/knowledge/KbRelatedEntries";
 import { findRelatedKbEntries } from "@/lib/knowledge/related-entries";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
+import { titreAffichable } from "@/lib/knowledge/titre-affichable";
+import { descriptionCourte, texteAffichable, titreCourt } from "@/lib/knowledge/visuel-fiche";
+import { titreDePage } from "./titre-de-page";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -87,23 +90,40 @@ interface Props {
   params: Promise<{ locale: string; slug: string }>;
 }
 
+/** Longueur du `metaTitle` écrit par l'import des faits : `title.slice(0, 70)` (`seed-kb-facts.ts`). */
+const META_TITRE_IMPORT = 70;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   if (locale !== "fr") return { robots: { index: false, follow: false } };
   const entry = await fetchPublicKbBySlug(slug);
   if (!entry) return { robots: { index: false, follow: false } };
+  // Balises : titre de 60 caractères au plus, description de 155 au plus, jamais coupés au milieu d'un mot.
+  // Le nom de marque est complété AVANT la coupe : « Axion-IA » → « Axion-IA.com » ajoute 4 caractères, et une
+  // coupe faite avant ferait dépasser la borne (la fabrique recouperait alors la description sur « , … »).
+  // Le `metaTitle` de l'import est le titre coupé net à 70 caractères : on ne repart du titre que dans ce cas précis
+  // (longueur exacte de la coupe, et le titre commence par lui). Tout autre `metaTitle` est un choix éditorial.
+  const metaTitre = entry.metaTitle?.trim();
+  const coupeImport =
+    entry.metaTitle?.length === META_TITRE_IMPORT && entry.title.startsWith(entry.metaTitle);
+  const titreSource = metaTitre && !coupeImport ? metaTitre : entry.title;
   const meta = await buildProductMetadata({
     locale,
     path: `/connaissances/${slug}`,
-    title: entry.metaTitle ?? entry.title,
-    description:
-      entry.metaDescription ??
-      entry.excerpt ??
-      `Article de la base de connaissances Axion-IA.com — ${entry.title}.`,
+    title: titreCourt(texteAffichable(titreSource)),
+    description: descriptionCourte(
+      texteAffichable(
+        entry.metaDescription ??
+          entry.excerpt ??
+          `Article de la base de connaissances Axion-IA.com : ${titreAffichable(entry.title)}.`,
+      ),
+    ),
     alternates: { fr: `/connaissances/${slug}`, en: `/connaissances/${slug}` },
     ogType: "article", // VIS-05/SEO-05
   });
+  // Balise `<title>` seule : 60 signes au plus, marque comprise. Le titre de l'aperçu social (OG) ne change pas.
+  meta.title = { absolute: titreDePage(titreSource) };
   // Refonte 2027 : mêmes métadonnées (elles viennent de la fiche), `noindex` en aperçu admin.
   return (await pageNouvelle("connaissances", locale)) ? avecApercu("connaissances", meta) : meta;
 }

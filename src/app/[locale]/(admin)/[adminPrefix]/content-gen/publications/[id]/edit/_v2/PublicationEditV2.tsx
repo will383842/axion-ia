@@ -8,7 +8,12 @@ import Link from "next/link";
 import { Eye } from "lucide-react";
 import { redirect } from "next/navigation";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
-import { deleteArticle, updateArticle } from "@/server/actions/content-gen/article";
+import {
+  deleteArticle,
+  remplacerPassageHorsCorps,
+  updateArticle,
+  type RemplacerPassageInput,
+} from "@/server/actions/content-gen/article";
 import {
   INDEXATION_TIER_LABELS_FR,
   articleStatusLabelFr,
@@ -23,6 +28,11 @@ interface ArticleData {
   qualityScore: number | null;
   seoScore: number | null;
   isNews: boolean;
+  updatedAt: string;
+  keyTakeaway: string | null;
+  faqTextes: string[];
+  expertQuoteText: string | null;
+  directAnswer: string | null;
   translation: {
     title: string;
     slug: string;
@@ -56,6 +66,17 @@ export function PublicationEditV2({ adminPrefix, article }: Props): React.ReactE
       ...(excerpt ? { excerpt } : {}),
       ...(metaTitle ? { metaTitle } : {}),
       ...(metaDescription ? { metaDescription } : {}),
+    });
+  }
+
+  async function remplacer(formData: FormData) {
+    "use server";
+    return remplacerPassageHorsCorps({
+      articleId: id,
+      champ: String(formData.get("champ") ?? "") as RemplacerPassageInput["champ"],
+      avant: String(formData.get("avant") ?? ""),
+      apres: String(formData.get("apres") ?? ""),
+      majVue: String(formData.get("majVue") ?? ""),
     });
   }
 
@@ -182,6 +203,76 @@ export function PublicationEditV2({ adminPrefix, article }: Props): React.ReactE
           <div className="admin-filters-actions">
             <button type="submit" className="admin-button">
               Enregistrer + revalidate + IndexNow ping (si tier-1)
+            </button>
+          </div>
+        </FormulaireAction>
+      </AdminCard>
+
+      <AdminCard className="mb-[var(--space-admin-5)]">
+        <h2 className="admin-h2">Remplacer un passage hors du corps</h2>
+        <p className="admin-meta-block">
+          Point clé, questions-réponses, citation d&apos;expert, réponse directe et extrait (le
+          résumé « L&apos;essentiel » vient de la réponse directe, sinon de l&apos;extrait). Copiez
+          le passage actuel depuis les textes ci-dessous : il doit n&apos;apparaître qu&apos;une
+          fois dans le champ choisi.
+        </p>
+        {[
+          { titre: "Point clé", textes: article.keyTakeaway ? [article.keyTakeaway] : [] },
+          { titre: "Questions-réponses", textes: article.faqTextes },
+          {
+            titre: "Citation d'expert",
+            textes: article.expertQuoteText ? [article.expertQuoteText] : [],
+          },
+          { titre: "Réponse directe", textes: article.directAnswer ? [article.directAnswer] : [] },
+          { titre: "Extrait", textes: t.excerpt ? [t.excerpt] : [] },
+        ].map(({ titre, textes }) => (
+          <div key={titre} className="admin-field">
+            <p className="admin-label">{titre}</p>
+            {textes.length === 0 ? (
+              <p className="admin-meta-small">Vide.</p>
+            ) : (
+              textes.map((texte, i) => (
+                <p key={i} className="admin-meta-small whitespace-pre-wrap">
+                  {texte}
+                </p>
+              ))
+            )}
+          </div>
+        ))}
+
+        <FormulaireAction
+          action={remplacer}
+          messageSucces="Passage remplacé."
+          afficherMessageRetour
+        >
+          <input type="hidden" name="majVue" value={article.updatedAt} />
+          <div className="admin-field">
+            <label htmlFor="champ" className="admin-label">
+              Champ
+            </label>
+            <select id="champ" name="champ" className="admin-input">
+              <option value="keyTakeaway">Point clé</option>
+              <option value="faqJson">Questions-réponses</option>
+              <option value="expertQuoteText">Citation d&apos;expert</option>
+              <option value="directAnswer">Réponse directe</option>
+              <option value="excerpt">Extrait</option>
+            </select>
+          </div>
+          <div className="admin-field">
+            <label htmlFor="avant" className="admin-label">
+              Passage actuel
+            </label>
+            <textarea id="avant" name="avant" rows={3} required className="admin-input" />
+          </div>
+          <div className="admin-field">
+            <label htmlFor="apres" className="admin-label">
+              Nouveau passage
+            </label>
+            <textarea id="apres" name="apres" rows={3} required className="admin-input" />
+          </div>
+          <div className="admin-filters-actions">
+            <button type="submit" className="admin-button">
+              Remplacer le passage
             </button>
           </div>
         </FormulaireAction>
