@@ -271,6 +271,9 @@ async function main() {
           // P-bing-5 : relevé élargi, éteint par `BING_RELEVE_ELARGI_ENABLED` (lu dans la tâche).
           elargi: async (pages) =>
             (await import("@/server/seo-pilotage/bing/brancher-elargi")).brancherBingElargi(pages),
+          // P-bing-6 : éteint par `BING_MEDECIN_ENABLED` (lu dans la tâche).
+          medecin: async () =>
+            (await import("@/server/seo-pilotage/bing/brancher-elargi")).brancherBingMedecin(),
         },
         // Mesure d'effet J+21 / J+28 (P15, lot 4) : retour arrière seulement si `retour_auto`.
         // P-mesure-8 : la mesure des PR de code SEO suit, dans le même passage ; éteinte par
