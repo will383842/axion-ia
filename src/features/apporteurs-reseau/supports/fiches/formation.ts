@@ -54,7 +54,7 @@ export function ficheFormation(): FicheTextes {
       avant: "Former vos équipes à ",
       accent: "l’IA",
       apres: "",
-      chapo: "Sur site, avec vos vrais dossiers. Partout en France.",
+      chapo: "Sur site, avec vos propres dossiers. Partout en France.",
       pastilles: [],
       arche: "",
     },
@@ -121,7 +121,7 @@ export const DONNEES_FORMATION: DonneesFormation = {
   etapesTitre: { avant: "Comment ", accent: "ça se passe" },
   etapes: [
     "Nous choisissons l’outil et le niveau avec vous.",
-    "Nous formons vos équipes sur site, sur leurs vrais dossiers.",
+    "Nous formons vos équipes sur site, sur leurs propres dossiers.",
     "Chacun repart avec son dossier de travail.",
   ],
   devis: "Sur devis",
