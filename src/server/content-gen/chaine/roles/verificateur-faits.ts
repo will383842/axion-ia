@@ -15,6 +15,7 @@
  */
 
 import { z } from "zod";
+import { hote, hotePublic } from "../../fact-check/hote-public";
 import type { CodeRefus } from "../codes-refus";
 import type { FaitSource } from "./collecteur-faits";
 import {
@@ -31,9 +32,11 @@ import {
   hrefsDe,
 } from "./commun";
 import { schemaJsonDe } from "./schema-json";
-import { marquerBlocsHypotheses, nombresDe } from "./nombres";
+import { marquerBlocsHypotheses, nombresAbsentsDeLExtrait, nombresDe } from "./nombres";
 import { decouperSections } from "./redacteur";
 import { normaliserTitre } from "./structure-hn";
+
+export { hotePublic };
 
 export const PLAFOND_RECHERCHES_VERIFICATION = 6;
 export const MAX_LECTURES_VERIFICATION = 6;
@@ -199,28 +202,6 @@ const correspond = (phrase: string, affirmation: string) => {
   return long.includes(court) && long.length <= court.length * 1.6 + 20;
 };
 
-/** Seuls des hôtes publics sont testés (jamais localhost, adresse IP ou nom interne : SSRF). */
-export function hotePublic(url: string): boolean {
-  const h = hote(url).replace(/\.$/, "");
-  if (!h || !h.includes(".")) return false;
-  // Services de résolution d'IP (127.0.0.1.nip.io…) et noms contenant une adresse : refusés.
-  if (
-    /(^|\.)(nip\.io|sslip\.io|xip\.io|localtest\.me)$/i.test(h) ||
-    /\d+[.-]\d+[.-]\d+[.-]\d+/.test(h)
-  )
-    return false;
-  if (/^\d+\.\d+\.\d+\.\d+$/.test(h) || h.includes(":") || h.startsWith("[")) return false;
-  return !/(^|\.)(localhost|local|internal|intranet|lan)$/i.test(h);
-}
-
-function hote(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return "";
-  }
-}
-
 export async function verifierFaits(
   e: EntreeVerification,
   appel: AppelModele,
@@ -304,16 +285,8 @@ export async function verifierFaits(
           motif = "extrait_introuvable";
         } else {
           // Chaque chiffre et chaque année de l'affirmation doit figurer dans l'extrait confirmé.
-          const dansExtrait = new Set(nombresDe(a.extrait).map((n) => n.cle));
           const anneePub = anneesDePublication([url]);
-          if (
-            nombresDe(a.affirmation).some(
-              (n) =>
-                (n.notable || n.annee) &&
-                !dansExtrait.has(n.cle) &&
-                !(n.annee && anneePub.has(n.valeur)),
-            )
-          ) {
+          if (nombresAbsentsDeLExtrait(a.affirmation, a.extrait, anneePub).length > 0) {
             verdict = "a_retirer";
             motif = "extrait_introuvable";
           }

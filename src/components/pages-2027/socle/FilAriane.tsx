@@ -11,6 +11,7 @@ export function FilAriane({
   items,
   classe = "p27-fil",
   iconeAccueil,
+  pageCourante,
 }: {
   /** `nomVisible` : libellé affiché quand il diffère de `nom`, qui reste celui du BreadcrumbList. */
   items: ReadonlyArray<{ nom: string; nomVisible?: string; href: string }>;
@@ -18,8 +19,10 @@ export function FilAriane({
   classe?: string;
   /** Pictogramme posé avant le premier libellé (maquette de la Journée IA : la maison). */
   iconeAccueil?: ReactNode;
+  /** Page courante SANS adresse publique (page privée) : affichée en dernier, jamais dans le BreadcrumbList ; tous les `items` sont alors des liens. */
+  pageCourante?: string;
 }) {
-  const dernier = items.length - 1;
+  const dernier = pageCourante ? -1 : items.length - 1;
   return (
     <>
       <nav className={classe} aria-label="Fil d'Ariane">
@@ -36,6 +39,7 @@ export function FilAriane({
               )}
             </li>
           ))}
+          {pageCourante ? <li aria-current="page">{pageCourante}</li> : null}
         </ol>
       </nav>
       <JsonLd

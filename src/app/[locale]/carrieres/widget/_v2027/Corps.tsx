@@ -57,7 +57,9 @@ export function CorpsWidgetOffres2027({
     <CadrePage2027 cle={CLE_WIDGET}>
       <FeuillePage2027 cle="carrieres" />
       <FeuillePage2027 cle="carrieres-widget" />
-      <div className="axion-offers-embed-shell cwi-coque">
+      <div className="axion-offers-embed-shell cwi-coque relative">
+        {/* H1 lu par les lecteurs d'écran, sans place prise dans le cadre du site hôte. */}
+        <h1 className="sr-only">{`Offres d’emploi Axion-IA.com${ville ? ` à ${ville}` : ""}`}</h1>
         <div className="axion-offers-embed cwi" data-variant={variante} data-theme={theme}>
           <header className="cwi-tete">
             <a href={hub} target="_blank" rel="noopener" aria-label="Axion-IA.com, carrières">

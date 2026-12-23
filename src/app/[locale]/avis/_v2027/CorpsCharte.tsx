@@ -35,6 +35,7 @@ export function CorpsCharte2027() {
         ]}
         titre={{ avant: "Comment nous ", accent: "contrôlons", apres: " les avis" }}
         intro="Nos règles, en clair : qui peut déposer un avis, comment il est relu, ce qui est publié et pendant combien de temps."
+        visuel="charte"
         introTel="Nos règles, en clair."
       >
         <Bouton href="/fr/avis/deposer">Déposer un avis</Bouton>
@@ -50,7 +51,7 @@ export function CorpsCharte2027() {
           {REGLES.map((r) => (
             <li key={r.t}>
               <b>{r.t}</b>
-              <span className="av-tel-non">{r.d}</span>
+              <span>{r.d}</span>
             </li>
           ))}
         </ul>
@@ -58,26 +59,28 @@ export function CorpsCharte2027() {
 
       <Section etiquette="av-rubriques">
         <Titre niveau={2} texte={{ avant: "Les ", accent: "dix rubriques" }} id="av-rubriques" />
-        <nav className="av-sommaire av-tel-non" aria-label="Sommaire de la charte">
-          <ol>
-            {RUBRIQUES.map((r, i) => (
-              <li key={r.titre}>
-                <a href={`#${ancre(i)}`}>{r.titre}</a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-        <div className="av-rubriques">
-          {RUBRIQUES.map((r, i) => (
-            <details key={r.titre} className="av-rub" id={ancre(i)}>
-              <summary>
-                <h3>{r.titre}</h3>
-              </summary>
-              {r.corps.map((p) => (
-                <p key={p}>{p}</p>
+        <div className="av-charte">
+          <nav className="av-sommaire av-tel-non" aria-label="Sommaire de la charte">
+            <ol>
+              {RUBRIQUES.map((r, i) => (
+                <li key={r.titre}>
+                  <a href={`#${ancre(i)}`}>{r.titre}</a>
+                </li>
               ))}
-            </details>
-          ))}
+            </ol>
+          </nav>
+          <div className="av-rubriques">
+            {RUBRIQUES.map((r, i) => (
+              <details key={r.titre} className="av-rub" id={ancre(i)}>
+                <summary>
+                  <h3>{r.titre}</h3>
+                </summary>
+                {r.corps.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </details>
+            ))}
+          </div>
         </div>
       </Section>
 

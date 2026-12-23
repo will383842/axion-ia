@@ -37,6 +37,11 @@ import { pageNouvelle } from "@/lib/refonte/choix";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  title: "Vérifier une attestation",
+  description:
+    "Vérifiez l’origine et la validité d’un document de formation émis par Axion-IA.com : valable, remplacé ou annulé.",
+  // Le jeton est dans l'adresse : pas de canonique héritée du site (elle désignerait l'accueil).
+  alternates: {},
   robots: { index: false, follow: false },
 };
 
