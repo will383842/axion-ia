@@ -158,7 +158,8 @@ const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
     });
   } catch (e) {
     journaliserFicheIllisible("composition", e);
-    return ficheGeneriqueDeSecours(membre, arriveeLe);
+    const secours = ficheGeneriqueDeSecours(membre, arriveeLe);
+    return secours && { ...secours, deSecours: true };
   }
 });
 
@@ -373,8 +374,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         description: meta.description ?? contenu.metaDescription,
         images: [imagePartage],
       } as Metadata["twitter"],
-      // Décision de Will (13/12/2026) : une fiche publiée d'apporteur est toujours `index, follow`.
-      robots: meta.robots ?? { index: true, follow: true },
+      // Décision de Will (13/12/2026) : une fiche publiée d'apporteur est toujours `index, follow`. La version de
+      // secours est une page générique : elle suit le même coupe-circuit.
+      robots:
+        "deSecours" in composee && !(await generiquesIndexables())
+          ? { index: false, follow: true }
+          : (meta.robots ?? { index: true, follow: true }),
     };
   }
 

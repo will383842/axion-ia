@@ -1347,10 +1347,18 @@ describe("G7 : modifierCollaborateur suit la case « Afficher ma ville »", () =
 
 describe("AU27 A3 : enregistrer une fiche en ligne passe par les protections de la publication", () => {
   const telephone = "Appelez-moi au 06 12 34 56 78";
+  const enLigne = () =>
+    existant({ status: "publie", publicationConsentAt: new Date(), updatedAt: new Date(VERSION) });
+  /** Les textes du dossier tels qu'ils sont APRÈS l'écriture de ce formulaire. */
+  const apresEcriture = (textesPage: string[]) =>
+    m.tm.updateMany.mockImplementation(async () => {
+      m.textes.textesPage = textesPage;
+      return { count: 1 };
+    });
   beforeEach(() => {
     connecte("admin");
-    m.textes.textesPage = [telephone];
-    m.tm.updateMany.mockResolvedValue({ count: 1 });
+    m.textes.textesPage = [];
+    apresEcriture([telephone]);
     return () => {
       m.textes.textesPage = [];
     };
@@ -1378,5 +1386,22 @@ describe("AU27 A3 : enregistrer une fiche en ligne passe par les protections de 
     m.tm.findUnique.mockResolvedValue(existant({ updatedAt: new Date(VERSION) }));
     const r = await modifierCollaborateur(ID, fiche(), VERSION);
     expect(r.ok).toBe(true);
+  });
+
+  it("numéro déjà en place, non modifié par ce formulaire : l'enregistrement passe", async () => {
+    m.textes.textesPage = [telephone];
+    m.tm.findUnique.mockResolvedValue(enLigne());
+    const r = await modifierCollaborateur(ID, fiche({ consentPublication: true }), VERSION);
+    expect(r.ok).toBe(true);
+    expect(m.ev.create).toHaveBeenCalled();
+  });
+
+  it("numéro ajouté alors qu'un autre est déjà en place : refusé", async () => {
+    m.textes.textesPage = [telephone];
+    apresEcriture([telephone, "Écrivez à jean@exemple.invalid"]);
+    m.tm.findUnique.mockResolvedValue(enLigne());
+    const r = await modifierCollaborateur(ID, fiche({ consentPublication: true }), VERSION);
+    expect(r.ok).toBe(false);
+    expect(m.ev.create).not.toHaveBeenCalled();
   });
 });

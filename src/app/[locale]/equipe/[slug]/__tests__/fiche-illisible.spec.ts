@@ -3,7 +3,13 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ resoudre: vi.fn(), textes: vi.fn(), composer: vi.fn() }));
+const h = vi.hoisted(() => ({
+  resoudre: vi.fn(),
+  textes: vi.fn(),
+  composer: vi.fn(),
+  indexables: vi.fn(),
+}));
+vi.mock("@/lib/equipe/provisoire-lecture", () => ({ generiquesIndexables: h.indexables }));
 vi.mock("@/lib/equipe/collaborateurs", () => ({
   resoudreFicheEquipe: h.resoudre,
   lireReperesFiche: vi.fn(async () => ({ memberId: "m1", arriveeLe: null })),
@@ -87,6 +93,7 @@ const journal = vi.spyOn(console, "error").mockImplementation(() => undefined);
 beforeEach(() => {
   journal.mockClear();
   h.textes.mockReset().mockResolvedValue({});
+  h.indexables.mockReset().mockResolvedValue(true);
 });
 
 describe("fiche publiée illisible", () => {
@@ -113,5 +120,23 @@ describe("fiche publiée illisible", () => {
     });
     const m = await meta(membre({ departmentCode: null }));
     expect(m).toEqual({ robots: "noindex, nofollow" });
+  });
+
+  it.each([true, false])(
+    "version de secours : suit le coupe-circuit des pages génériques (indexables = %s)",
+    async (indexables) => {
+      h.indexables.mockResolvedValue(indexables);
+      h.composer.mockImplementationOnce(() => {
+        throw new TypeError(BRUT);
+      });
+      const m = await meta(membre());
+      expect(m.robots).toMatchObject({ index: indexables, follow: true });
+    },
+  );
+
+  it("fiche lisible : le coupe-circuit des pages génériques ne la touche pas", async () => {
+    h.indexables.mockResolvedValue(false);
+    const m = await meta(membre());
+    expect(m.robots).toMatchObject({ index: true, follow: true });
   });
 });

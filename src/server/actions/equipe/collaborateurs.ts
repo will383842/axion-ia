@@ -36,7 +36,7 @@ import {
 } from "@/server/equipe/publier";
 import { signalerRetraitAuxMoteurs } from "@/lib/equipe/signaler-retrait";
 import { pageModifieeSurLeFond } from "@/server/equipe/textes-page";
-import { refusProtection } from "@/server/equipe/examen/refus";
+import { preparerRefusNouveau } from "@/server/equipe/examen/refus";
 import { decryptPii } from "@/lib/pii-crypto";
 import { envoyerPageEnLigne } from "@/features/apporteurs-reseau/envois";
 import { informationDemandesDe } from "@/features/apporteurs-reseau/avenant-page/information";
@@ -605,6 +605,9 @@ export async function modifierCollaborateur(
       ];
       for (const [nom, avant, apres] of compare) if (avant !== apres) touches.push(nom);
 
+      // Page en ligne : l'état des protections AVANT l'écriture, pour ne refuser que ce qu'elle ajoute.
+      const refusNouveau =
+        actuel.status === "publie" ? await preparerRefusNouveau(actuel.id, tx) : null;
       const ecrit = await tx.teamMember.updateMany({
         where: { id: actuel.id, status: actuel.status, updatedAt: actuel.updatedAt },
         data: {
@@ -631,8 +634,8 @@ export async function modifierCollaborateur(
       }
       // Page en ligne : mêmes protections qu'à la mise en ligne, jugées sur la fiche telle qu'elle serait
       // enregistrée. Un refus annule la transaction entière.
-      if (actuel.status === "publie") {
-        const refus = await refusProtection(actuel.id, tx);
+      if (refusNouveau) {
+        const refus = await refusNouveau();
         if (refus) throw new EnregistrementRefuse(refus);
       }
       // Adresse d'une page provisoire changée à la main : si l'ancienne a été en ligne, elle garde son renvoi 307

@@ -69,13 +69,16 @@ const ANNEES = /(?<!\d)(?:19|20)\d{2} ?[-/] ?(?:19|20)\d{2}(?!\d)/g;
 /** « 01-2020 - 2023 » : une période en mois et années, avec des espaces autour du tiret du milieu. */
 const PERIODE_MOIS =
   /(?<![\d./-])(?:0?[1-9]|1[0-2])-(?:19|20)\d{2} - (?:(?:0?[1-9]|1[0-2])-)?(?:19|20)\d{2}(?![./-]?\d)/g;
-/** « 08.30-12.30 » : une plage horaire, jamais suivie ni précédée d'un autre groupe de chiffres collé. */
+/**
+ * « 08.30-12.30 » : une plage horaire, jamais suivie ni précédée d'un autre groupe de chiffres collé, ni suivie
+ * d'une paire de chiffres isolée qui complèterait un numéro (« 06.12-23.45 67 »).
+ */
 const HORAIRES =
-  /(?<!\d[ .:-]?)(?:[01]?\d|2[0-3])[.:h][0-5]\d ?- ?(?:[01]?\d|2[0-3])[.:h][0-5]\d(?![.:h-]?\d)/g;
+  /(?<!\d[ .:-]?)(?:[01]?\d|2[0-3])[.:h][0-5]\d ?- ?(?:[01]?\d|2[0-3])[.:h][0-5]\d(?![.:h-]?\d)(?![ /()_·•]*\d\d(?![.:h\d]))/g;
 /** « +10 000 - 15 000 » : deux nombres ronds en milliers forment une fourchette. */
 const FOURCHETTE = /(?<=\d[ .]000) - (?=\d{1,3}[ .]000(?!\d))/g;
-/** « 0041 79… » : indicatif écrit avec « 00 », suivi d'un séparateur. */
-const INDICATIF_00 = /(?<![\d+])00 ?(?=[1-9]\d{0,2}[ ./()-]+\d)/g;
+/** « 0041 79… » : indicatif écrit avec « 00 », suivi d'un séparateur. Jamais les minutes d'une heure (« 9.00 »). */
+const INDICATIF_00 = /(?<![\d+])(?<!\d[.:h])00 ?(?=[1-9]\d{0,2}[ ./()-]+\d)/g;
 /** « +12 345 678 visites » : huit chiffres au plus, groupés par milliers, suivis de ce qu'ils comptent. */
 const QUANTITE =
   /^ ?(?:visites?|visiteurs?|vues?|clients?|abonnés?|personnes?|entreprises?|habitants?|impressions?|lecteurs?|téléchargements?|utilisateurs?|commandes?|produits?)(?!\p{L})/iu;
