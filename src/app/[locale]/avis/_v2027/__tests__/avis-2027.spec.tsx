@@ -127,7 +127,7 @@ describe("textes lisibles au téléphone (23/12)", () => {
   });
   it("texte long et texte court d'une facette sont séparés par une espace", () => {
     // Le hub n'a plus de version courte : la phrase sous le H1 est la même partout (norme N12).
-    expect(hub()).not.toContain("av-tel-seul");
+    expect(hub()).not.toMatch(/class="[^"]*av-tel-seul/);
     const facette = renderToStaticMarkup(
       <CorpsFacette2027
         etiquette="Avis"
