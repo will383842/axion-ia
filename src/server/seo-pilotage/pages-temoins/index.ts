@@ -174,11 +174,11 @@ export async function tachePagesTemoins(deps: DepsPagesTemoins): Promise<IssuePa
   const essais = (verif?.sha === sha ? (verif.essais ?? 0) : 0) + 1;
 
   const { chemins, motifs } = await choisirChemins(f, precedent, pause);
-  const autreVersion = new Set<string>();
+  // Vrai si la DERNIÈRE lecture de la page venait d'une autre version (une seconde lecture corrige).
+  const autreVersion = new Map<string, boolean>();
   const relever = async (chemin: string): Promise<PageTemoin> => {
     const lue = await lirePage(f, `${BASE}${chemin}`, sha);
-    if (lue === "autre_version") autreVersion.add(chemin);
-    else autreVersion.delete(chemin);
+    autreVersion.set(chemin, lue === "autre_version");
     const page = releverPage(lue === "autre_version" ? null : lue, `${BASE}${chemin}`);
     await pause(PAUSE_MS);
     return page;
@@ -194,7 +194,7 @@ export async function tachePagesTemoins(deps: DepsPagesTemoins): Promise<IssuePa
   }
 
   // Mise en ligne pas finie : on repasse dans 20 min, sans alerte. Au dernier essai, on fait avec.
-  if (autreVersion.size > 0 && essais < ESSAIS_MAX) {
+  if ([...autreVersion.values()].includes(true) && essais < ESSAIS_MAX) {
     await marquer(sha, "bascule_en_cours", essais);
     return { issue: "saute", motif: "bascule_en_cours" };
   }
