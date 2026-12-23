@@ -2404,6 +2404,9 @@ async function executePublishPipeline(
       typeof rawPromptHash === "string" && rawPromptHash.length === 64
         ? rawPromptHash
         : hashPrompt(`${cgJob.contentType}:${cgJob.id}:${article.id}`);
+    // Version du guide de la GÉNÉRATION (jamais la version courante).
+    const guide = (cgJob.outputJsonRaw as { guideConviction?: { version?: unknown } } | null)
+      ?.guideConviction?.version;
     await logProvenance({
       articleId: article.id,
       step: "publish",
@@ -2414,6 +2417,7 @@ async function executePublishPipeline(
       outputTokens,
       cacheReadInputTokens: 0,
       costUsd: totalCostUsd,
+      ...(typeof guide === "string" ? { guideVersion: guide } : {}),
     });
   }
 

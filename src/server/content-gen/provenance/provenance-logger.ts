@@ -13,6 +13,11 @@
 
 import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { FORMAT_VERSION_GUIDE } from "@/server/content-gen/brand/version-guide";
+
+const REGLEMENT = "AI-Act-2024/1689";
+/** Largeur de la colonne `regulation_version`. */
+const REGLEMENT_MAX = 40;
 
 export interface LogProvenanceInput {
   readonly articleId: string;
@@ -25,6 +30,17 @@ export interface LogProvenanceInput {
   readonly outputTokens: number;
   readonly cacheReadInputTokens?: number;
   readonly costUsd: number;
+  /** Version du Guide de conviction de la génération (`v2.0-xxxxxxxx`). Hors du hash. */
+  readonly guideVersion?: string;
+}
+
+/** `regulationVersion`, suivie de `+guide:…` si la version est recevable. Ne lève jamais. */
+function regulationAvecGuide(guideVersion: string | undefined): string {
+  if (guideVersion === undefined) return REGLEMENT;
+  const complete = `${REGLEMENT}+guide:${guideVersion}`;
+  if (FORMAT_VERSION_GUIDE.test(guideVersion) && complete.length <= REGLEMENT_MAX) return complete;
+  console.warn("[provenance-logger] version du guide refusée (format ou longueur), ignorée");
+  return REGLEMENT;
 }
 
 /**
@@ -80,7 +96,7 @@ export async function logProvenance(input: LogProvenanceInput): Promise<string |
         outputTokens: input.outputTokens,
         cacheReadInputTokens: input.cacheReadInputTokens ?? 0,
         cost: input.costUsd,
-        regulationVersion: "AI-Act-2024/1689",
+        regulationVersion: regulationAvecGuide(input.guideVersion),
         previousHash: previousHash || null,
         hash,
         timestamp,
