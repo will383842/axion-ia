@@ -266,7 +266,10 @@ describe("carrières et candidatures v2027", () => {
       expect(a).toContain('target="_blank"');
       expect(a).toContain('rel="noopener"');
     }
-    expect(html).not.toContain("<img");
+    // Aucune photo : la seule image du widget est le logo officiel de la charte.
+    const images = html.match(/<img [^>]+>/g) ?? [];
+    expect(images).toHaveLength(1);
+    expect(images[0]).toContain('src="/images/axion-ia-logo-vectoriel-couleur.svg"');
     sansInterdit(html);
   });
 
