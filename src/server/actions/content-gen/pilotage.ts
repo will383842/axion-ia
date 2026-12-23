@@ -37,6 +37,10 @@ import {
   type RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
 import {
+  lireIaApi,
+  type LectureIaApi,
+} from "@/server/seo-pilotage/lecture-unique/ia-generative-api";
+import {
   lireProspectsObjectifs,
   type ProspectsObjectifs,
 } from "@/server/seo-pilotage/lecture-unique/prospects-objectifs";
@@ -223,6 +227,8 @@ export async function chargerAujourdhui(
 export interface DonneesIaBing {
   /** G7 : imports « IA générative » (Google) et « AI Performance » (Bing). */
   readonly iaGenerative?: IaGenerative;
+  /** P-gsc-2 : relevé « IA générative » par l'API Search Console (`null` = illisible). */
+  readonly iaGoogleApi?: LectureIaApi | null;
   /** G8 : concurrents dans les réponses d'IA (`null` = illisible). */
   readonly geoConcurrents?: GeoConcurrents | null;
   /** G8 : liste saisie, pour le formulaire (`null` = illisible). */
@@ -268,7 +274,7 @@ export async function chargerObjectifs(): Promise<VueObjectifs> {
 export async function chargerIaBing(): Promise<DonneesIaBing> {
   await requireAdmin();
   const maintenant = new Date();
-  const [robots, bing, indexNow, iaGenerative, geoConcurrents, saisieConcurrents] =
+  const [robots, bing, indexNow, iaGenerative, geoConcurrents, saisieConcurrents, iaGoogleApi] =
     await Promise.all([
       lireRobotsIa(prisma, maintenant),
       lireBingSemaines(prisma, maintenant),
@@ -276,8 +282,9 @@ export async function chargerIaBing(): Promise<DonneesIaBing> {
       lireIaGenerative(prisma, maintenant),
       lireGeoConcurrents(prisma, maintenant),
       lireSaisieConcurrents(prisma),
+      lireIaApi(prisma, maintenant),
     ]);
-  return { robots, bing, indexNow, iaGenerative, geoConcurrents, saisieConcurrents };
+  return { robots, bing, indexNow, iaGenerative, geoConcurrents, saisieConcurrents, iaGoogleApi };
 }
 
 /** Onglet « Prospects » (G1) : conversions par page d'arrivée × objectif. `null` = illisible. Lecture seule. */

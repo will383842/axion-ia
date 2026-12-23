@@ -77,6 +77,7 @@ describe("cadences des tâches du lot 1 (opportunités, propositions, mesure d'e
       "offres-google",
       "veille-google",
       "veille-docs-google",
+      "gsc-ia-generative",
     ]);
     expect(noms.slice(0, 8)).toEqual([
       "ingestion-gsc",

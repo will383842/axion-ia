@@ -37,6 +37,7 @@ import {
   PATTERN_SEO_META_STATIQUES,
   PATTERN_SEO_GSC_TYPES,
   PATTERN_SEO_GSC_HORAIRE,
+  PATTERN_SEO_GSC_IA_GENERATIVE,
   PATTERN_SEO_APPARENCES,
   PATTERN_SEO_APPARENCES_QUOTIDIEN,
   PATTERN_SEO_ECHANTILLON_FAMILLES,
@@ -2231,6 +2232,12 @@ export async function bootRepeatableJobs(): Promise<void> {
       {
         tache: "veille-docs-google",
         pattern: PATTERN_SEO_VEILLE_DOCS_GOOGLE,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
+      // P-gsc-2 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_GSC_IA_GENERATIVE_ENABLED`.
+      {
+        tache: "gsc-ia-generative",
+        pattern: PATTERN_SEO_GSC_IA_GENERATIVE,
         tz: FUSEAU_SEO_PILOTAGE,
       },
     ] as const;

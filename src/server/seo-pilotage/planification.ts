@@ -109,3 +109,6 @@ export const PATTERN_SEO_VEILLE_DOCS_GOOGLE = "22 8 1 * *";
 
 /** Veille des incidents Google (G2-1) : tous les jours à 07 h 12 à Paris, après l'ingestion de 06 h 37 ; jamais sur la minute 0. Éteinte par `SEO_VEILLE_GOOGLE_ENABLED`. */
 export const PATTERN_SEO_VEILLE_GOOGLE = "12 7 * * *";
+
+/** Performances dans l'IA générative (P-gsc-2) : tous les jours à 07 h 42 à Paris, après l'ingestion de 06 h 37 ; jamais sur la minute 0. Éteinte par `SEO_GSC_IA_GENERATIVE_ENABLED`. */
+export const PATTERN_SEO_GSC_IA_GENERATIVE = "42 7 * * *";

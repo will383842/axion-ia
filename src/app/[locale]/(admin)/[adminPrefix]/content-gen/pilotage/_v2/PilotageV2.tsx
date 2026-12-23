@@ -55,6 +55,7 @@ import { ProspectsObjectifsBloc } from "./ProspectsObjectifs";
 import type { ProspectsObjectifs } from "@/server/seo-pilotage/lecture-unique/prospects-objectifs";
 import { GeoConcurrentsBloc } from "./GeoConcurrents";
 import { IaGenerativeBloc } from "./IaGenerative";
+import { IaGoogleApiBloc } from "./IaGoogleApi";
 import { ObjectifsTendance } from "./ObjectifsTendance";
 import type { VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
 import { BingBloc, IndexNowJoursBloc, RobotsIaBloc } from "./IaBing";
@@ -856,6 +857,7 @@ export function PilotageV2({
             />
           </Section>
           <Section id="sec-ia-generative" titre="Réponses d'IA : Google et Bing">
+            <IaGoogleApiBloc donnees={iaBing?.iaGoogleApi ?? null} />
             <IaGenerativeBloc
               source="google"
               donnees={iaBing?.iaGenerative?.google ?? null}

@@ -435,7 +435,12 @@ export type GscAggregationType = "auto" | "byPage" | "byProperty";
 
 export type GscEtat = "ok" | "identifiants_absents" | "refus" | "quota" | "erreur";
 
+/** Périmètre : `GENERATIVE_AI` = fonctions d'IA générative seulement ; `OVERALL` (défaut) les contient. */
+export type GscScope = "OVERALL" | "GENERATIVE_AI";
+
 export interface GscSearchAnalyticsParams {
+  /** Absent : requête inchangée (tout, IA comprise). */
+  readonly scope?: GscScope;
   readonly startDate: string;
   readonly endDate: string;
   readonly dimensions: ReadonlyArray<GscDimension>;
@@ -478,6 +483,8 @@ export interface GscLotResultat {
   readonly premierJourIncomplet?: string;
   /** `hourly_all` groupé par `hour` seulement : première heure encore partielle. */
   readonly premiereHeureIncomplete?: string;
+  /** Code HTTP d'une réponse d'erreur, rendu seulement quand `scope` est demandé. */
+  readonly statut?: number;
   /** Message sûr : jamais d'identifiant, jamais de corps de réponse. */
   readonly message?: string;
 }
@@ -628,6 +635,7 @@ export async function gscSearchAnalytics(
     };
     if (params.aggregationType) corps["aggregationType"] = params.aggregationType;
     if (params.dataState) corps["dataState"] = params.dataState;
+    if (params.scope) corps["scope"] = params.scope;
     const filtres: Array<{ dimension: string; operator: "equals"; expression: string }> = [];
     if (params.pageEquals !== undefined) {
       filtres.push({ dimension: "page", operator: "equals", expression: params.pageEquals });
@@ -683,7 +691,8 @@ export async function gscSearchAnalytics(
         cachedToken = null; // jeton révoqué : ne pas le garder 55 min
         return echec("refus", "Accès Search Console refusé (401).");
       }
-      return echec("erreur", `Search Console a répondu ${res.status}.`);
+      const r = echec("erreur", `Search Console a répondu ${res.status}.`);
+      return params.scope ? { ...r, statut: res.status } : r;
     }
 
     let data: {

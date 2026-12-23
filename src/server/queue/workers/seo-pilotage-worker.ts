@@ -137,6 +137,9 @@ export const TACHES_SEO_PILOTAGE = [
   "veille-google",
   // G2-2 : veille documentaire mensuelle de Google, À LA FIN. Même interrupteur que G2-1.
   "veille-docs-google",
+  // P-gsc-2 : relevé « IA générative » de la Search Console, À LA FIN (un ancien worker l'ignore : tâche
+  // inconnue). Éteint par `SEO_GSC_IA_GENERATIVE_ENABLED`.
+  "gsc-ia-generative",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -575,6 +578,19 @@ export async function runSeoPilotageJob(
       }
       console.log(
         `[seo-pilotage-worker] gsc-horaire (${mode}) : ${b.points} heure(s), ${b.partiels} partielle(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "gsc-ia-generative") {
+      const { tacheIaGenerativeApi } =
+        await import("@/server/seo-pilotage/ingestion/ia-generative-api");
+      const b = await tacheIaGenerativeApi({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] gsc-ia-generative sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(
+        `[seo-pilotage-worker] gsc-ia-generative (${mode}) : ${b.sections} coupe(s) lue(s), ${b.indisponibles} indisponible(s)`,
       );
       return { issue: "fait", tache };
     }
