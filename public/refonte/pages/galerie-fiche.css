@@ -436,6 +436,10 @@
   .p27 .gf-leg:not([open]) > summary {
     bottom: calc(100% - 20px);
   }
+  /* Même ligne que le bouton « i » : la pastille ne mord pas sur le titre. */
+  .p27 .gf-signe {
+    bottom: -20px;
+  }
   .p27 .gf-bref {
     margin-top: 12px;
     line-height: 1.4;
@@ -467,6 +471,13 @@
   }
   .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-cadre {
     height: clamp(56vw, 100svh - 28rem, 100vw - 32px);
+  }
+  /* Espace resserré : la pastille et le bouton « i » remontent d'autant, sans mordre sur le titre. */
+  .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-signe {
+    bottom: -20px;
+  }
+  .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-leg:not([open]) > summary {
+    bottom: calc(100% - 20px);
   }
   .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-intro {
     /* Rangée du bouton réservée (20 + 56 px) : le résumé, reçu avant lui, ne descend pas quand il arrive. */

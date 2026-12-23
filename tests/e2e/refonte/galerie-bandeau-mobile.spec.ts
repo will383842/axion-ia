@@ -65,7 +65,7 @@ for (const [width, height] of [
       await page.goto(`/fr/galerie/${slug}`);
       const bandeau = page.locator("[data-cookies-2027]");
       await expect(bandeau).toBeVisible();
-      const bouton = page.locator(".gf-actions .gf-btn");
+      const bouton = page.locator(".gf-actions .gf-btn:not(.gf-repli)");
       const b = (await bouton.boundingBox())!;
       const c = (await bandeau.boundingBox())!;
       expect(b.y + b.height, slug).toBeLessThanOrEqual(c.y);
@@ -93,7 +93,7 @@ test("refuser reste aussi facile qu'accepter, et la fiche reprend son ordre à l
   await page.reload();
   await expect(page.locator(".gf-page")).toHaveAttribute("data-bandeau", "fait");
   const resume = (await page.locator(".gf-bref").boundingBox())!;
-  const bouton = (await page.locator(".gf-actions .gf-btn").boundingBox())!;
+  const bouton = (await page.locator(".gf-actions .gf-btn:not(.gf-repli)").boundingBox())!;
   expect(resume.y).toBeLessThan(bouton.y);
 });
 
@@ -108,7 +108,7 @@ test("navigation interne, bandeau resté ouvert : le bouton est aussi visible", 
   await expect(page.locator(".gf-page")).not.toHaveAttribute("data-bandeau");
   await expect(page.locator("[data-cookies-2027]")).toBeVisible();
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  const bouton = (await page.locator(".gf-actions .gf-btn").boundingBox())!;
+  const bouton = (await page.locator(".gf-actions .gf-btn:not(.gf-repli)").boundingBox())!;
   const bandeau = (await page.locator("[data-cookies-2027]").boundingBox())!;
   expect(bouton.y + bouton.height).toBeLessThanOrEqual(bandeau.y);
 });
@@ -119,7 +119,7 @@ test("au clavier, aucun lien ni ligne à déplier de la fiche ne reste sous le b
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto(`/fr/galerie/${PHOTO}`);
   const haut = (await page.locator("[data-cookies-2027]").boundingBox())!.y;
-  await page.locator(".gf-actions .gf-btn").focus();
+  await page.locator(".gf-actions .gf-btn:not(.gf-repli)").focus();
   for (let i = 0; i < 6; i++) {
     await page.keyboard.press("Tab");
     // Attente : le site défile en douceur.
@@ -140,7 +140,7 @@ for (const [width, height] of [
   }) => {
     await page.setViewportSize({ width, height });
     await page.goto(`/fr/galerie/${PHOTO}`);
-    await page.locator(".gf-actions .gf-btn").focus();
+    await page.locator(".gf-actions .gf-btn:not(.gf-repli)").focus();
     for (let i = 0; i < 14; i++) {
       await page.keyboard.press("Tab");
       // Seuls les éléments de la fiche et de son bas de page : le bandeau lui-même est hors sujet.
@@ -160,6 +160,26 @@ for (const [width, height] of [
     }
   });
 }
+
+test("la pastille « Voir en grand » et le bouton « i » ne mordent pas sur le titre", async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [320, 568],
+    [360, 740],
+    [390, 664],
+    [390, 844],
+    [768, 1024],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/fr/galerie/${PHOTO}`);
+    const titre = (await page.locator("h1#hero-heading").boundingBox())!;
+    for (const q of [".gf-signe:visible", ".gf-leg > summary"]) {
+      const b = (await page.locator(q).first().boundingBox())!;
+      expect(b.y + b.height, `${q} à ${width} × ${height}`).toBeLessThanOrEqual(titre.y);
+    }
+  }
+});
 
 test("logo : le nom affiché est « Axion-IA.com »", async ({ page }) => {
   await page.goto(`/fr/galerie/${LOGO}`);

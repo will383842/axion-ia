@@ -341,7 +341,7 @@ for (const appareil of [
       await expect(page.locator(".gf-bref")).not.toBeEmpty();
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^index/);
 
-      const img = page.locator(".gf-zoom img");
+      const img = page.locator(".gf-vitrine img");
       await imageChargee(img);
       await expect(img).toHaveAttribute("alt", /\S{3,}/);
       const g = await img.evaluate((e: HTMLImageElement) => {
@@ -370,7 +370,7 @@ for (const appareil of [
       expect(erreurs).toEqual([]);
     });
 
-    test("voir en grand : l'image et le bouton ouvrent le fichier, retour à la fiche", async ({
+    test("voir en grand : l'image et le bouton ouvrent la vue agrandie, retour à la fiche", async ({
       page,
       baseURL,
     }) => {
@@ -378,25 +378,21 @@ for (const appareil of [
       // Au téléphone, une image libre s'ouvre en la touchant ; le bouton « Voir en grand » n'y est visible que pour les
       // logos et les photos réservées.
       const cibles = [
-        [LIBRE, ".gf-zoom"],
-        [appareil.mobile ? LOGO : LIBRE, ".gf-actions a:has-text('Voir en grand')"],
+        [LIBRE, ".gf-zoom.gf-ouvrir"],
+        [appareil.mobile ? LOGO : LIBRE, ".gf-actions .gf-ouvrir"],
       ] as const;
       for (const [slug, cible] of cibles) {
         await page.goto(fiche(slug));
         const { width: largeur } = await sharp(resolve(`public/images/${slug}.webp`)).metadata();
-        const [reponse] = await Promise.all([
-          page.waitForResponse((r) => r.request().isNavigationRequest()),
-          page.locator(cible).click(),
-        ]);
-        expect(reponse.status()).toBe(200);
-        expect(reponse.headers()["content-type"]).toMatch(/^image\//);
-        await page.waitForURL(new RegExp(`/images/${slug}\\.webp`));
-        const vue = page.locator("img");
+        await page.locator(cible).click();
+        const vue = page.locator(".gf-vue img");
+        await expect(vue).toBeVisible();
         await expect
           .poll(() => vue.evaluate((e: HTMLImageElement) => e.naturalWidth), "pleine taille")
           .toBe(largeur);
-        await page.goBack();
-        await expect(page.locator("h1#hero-heading")).toBeVisible();
+        await page.locator(".gf-fermer").click();
+        await expect(vue).toBeHidden();
+        expect(new URL(page.url()).pathname, "on reste sur la fiche").toBe(fiche(slug));
       }
     });
 
@@ -406,7 +402,7 @@ for (const appareil of [
     }) => {
       await sansBandeau(page, baseURL);
       await page.goto(fiche(LIBRE));
-      const largeur = Number(await page.locator(".gf-zoom img").getAttribute("width"));
+      const largeur = Number(await page.locator(".gf-vitrine img").getAttribute("width"));
 
       await viderLimiteTelechargements();
       const enregistrer = async (lien: Locator) => {
@@ -441,7 +437,7 @@ for (const appareil of [
       await sansBandeau(page, baseURL);
       for (const slug of [RESERVEE, LOGO]) {
         await page.goto(fiche(slug));
-        await expect(page.locator(".gf-actions a", { hasText: "Voir en grand" })).toBeVisible();
+        await expect(page.locator(".gf-actions .gf-btn.gf-ouvrir")).toBeVisible();
         await expect(page.locator(".gf-actions a[download]")).toHaveCount(0);
         await expect(page.locator("a[download]")).toHaveCount(slug === RESERVEE ? 0 : 2);
         // Au téléphone, le lien « Droits de l'image » est caché : on ouvre le bloc lui-même.
@@ -673,7 +669,7 @@ for (const appareil of [
       const r = await page.goto(fiche(MASQUEE));
       expect(r?.status()).toBe(200);
       await expect.soft(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^noindex/);
-      await imageChargee(page.locator(".gf-zoom img"));
+      await imageChargee(page.locator(".gf-vitrine img"));
 
       // Présente et publiée en base : son absence ci-dessous vient bien de la règle.
       expect(slugsPublies("audits")).toContain(MASQUEE);
