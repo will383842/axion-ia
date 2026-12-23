@@ -45,6 +45,7 @@ function lancer(args: string[], env: Record<string, string>) {
     cwd: dossier,
     encoding: "utf8",
     env: {
+      NODE_ENV: "test",
       PATH: `${bin}:${process.env["PATH"]}`,
       HOME: dossier,
       JOURNAL: journal,
