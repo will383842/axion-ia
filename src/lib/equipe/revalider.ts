@@ -17,6 +17,7 @@ import {
   cheminsHubDuMembre,
 } from "./hubs-type-lecture";
 import { tousLesCodesDepartement } from "./departements-limitrophes";
+import { drapeauDepartementsVides } from "./departements-sans-contenu";
 import { cheminDepartement, cheminsZoneCollaborateur } from "./zone";
 
 export { CHEMIN_PAGE_WILLIAMS, cheminsPublicsFiche };
@@ -43,7 +44,12 @@ export async function revaliderFicheEquipe(
   // Priorité de purge : la fiche, ses photos et le plan du site d'abord (RGPD : un retrait doit purger
   // l'edge), jamais noyés par les autres fiches du type (plafond de 30 URLs par appel).
   const resultat = await revalidateAndPurge(
-    cheminsPublicsFiche(slug, [...hubs, ...extras]),
+    cheminsPublicsFiche(slug, [
+      ...hubs,
+      ...extras,
+      // L10 : sans cela, le plan garderait 24 h un avis contraire à celui de la page de département.
+      ...(drapeauDepartementsVides() ? ["/sitemap/implantations.xml"] : []),
+    ]),
     revalidatePath,
     "equipe",
   );
@@ -113,6 +119,8 @@ export async function revaliderPagesEquipeApresMiseEnLigne(): Promise<ResultatIn
     "/sitemaps/equipe.xml",
     "/sitemaps/images-equipe.xml",
     "/sitemap-index.xml",
+    // L10 : un département qui gagne son premier collaborateur revient au plan sans attendre 24 h.
+    ...(drapeauDepartementsVides() ? ["/sitemap/implantations.xml"] : []),
   ];
   const chemins = [
     "/fr/equipe",

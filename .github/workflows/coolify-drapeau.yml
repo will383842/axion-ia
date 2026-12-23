@@ -160,6 +160,9 @@ on:
           - "MAJ_ARTICLES_OPPORTUNITES"
           # Porte de qualité des pages de villes (liste générée). Valeurs : true | false. ÉTEINT par défaut.
           - "VILLES_PORTE_QUALITE_ACTIVE"
+          # Pages de département sans collaborateur ni contenu propre : noindex et hors du plan du site. Lu par le
+          # SITE seulement : cible « site ». Valeurs : true | false. ÉTEINT par défaut.
+          - "DEPARTEMENTS_VIDES_NOINDEX_ENABLED"
           # Pilotage SEO & IA, interrupteurs propres des tâches du worker (docs/runbooks/R37-pilotage-seo-interrupteurs.md).
           # Lus par le WORKER seulement : cible « worker ». Valeurs : true | false. ÉTEINTS par défaut ; ils n'agissent
           # que si CONTENT_PILOTAGE_SEO est aussi « true ». Aucun secret ici.
@@ -402,6 +405,9 @@ jobs:
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           if [ "$CLE" = "GSC_SITEMAPS_LECTURE_ENABLED" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          if [ "$CLE" = "DEPARTEMENTS_VIDES_NOINDEX_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           if [ "$CLE" = "SEO_IMPORT_GSC_ENABLED" ] && [ "$CIBLE" != "site" ]; then
