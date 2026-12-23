@@ -15,7 +15,7 @@
 import { versionCourante } from "./annexes-versions";
 import { CLE_R2_GUIDE, lirePdfPrive } from "./documents-prives";
 
-export const NOM_FICHIER_GUIDE = "Guide-de-demarrage-apporteur-Axion-IA.pdf";
+export const NOM_FICHIER_GUIDE = "Guide-de-demarrage-apporteur-Axion-IA.com.pdf";
 
 /** Le PDF du guide, ou `null` s'il est absent de R2, vide ou n'est pas un PDF. Ne lève jamais. */
 export async function lireGuideDemarrage(): Promise<Buffer | null> {

@@ -34,7 +34,7 @@ export async function generateMetadata({
   const isFr = locale === "fr";
   return {
     title: isFr
-      ? "Intégrer nos offres d'emploi · widget Axion-IA.com"
+      ? "Intégrer nos offres d'emploi sur votre site"
       : "Embed our job openings · Axion-IA.com widget",
     description: isFr
       ? "Générez le code d'intégration des offres d'emploi Axion-IA.com pour votre site : iframe ou script auto-redimensionné, aux couleurs du site."

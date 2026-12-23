@@ -12,6 +12,7 @@
  */
 
 import { createHash } from "node:crypto";
+import { ORIGINE_DETAIL_GENERATION } from "../approbation-forcee";
 import { factCheckClaudePasse } from "./fact-check-claude-drapeau";
 
 export const CLE_DEROGATION_RESERVES = "derogationReserves";
@@ -71,6 +72,9 @@ export function analyserReserves(sortie: unknown): ReservesFaits {
     return { etat: "pas_de_reserve" };
   }
   if (contredites > 0) return { etat: "contredite" };
+  // AUD-L7b : la génération n'enregistrait pas `detail`, donc n'ouvrait aucune dérogation. Elle
+  // l'enregistre désormais pour voir les faits contredits, sans rien rendre approuvable de plus.
+  if (b?.origine === ORIGINE_DETAIL_GENERATION) return { etat: "pas_de_reserve" };
   if (typeof non !== "number" || !Number.isInteger(non) || non < 1) {
     return { etat: "pas_de_reserve" };
   }
