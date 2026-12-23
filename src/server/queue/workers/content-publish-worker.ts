@@ -644,7 +644,7 @@ async function executePublishPipeline(
     return;
   }
   // C44 lot 2 (R7) : article du BLOG sans relecture humaine, interrupteur de la console allumé (absent =
-  // allumé). Les gardes de relecture (C2, politique, origine plan 365) ne retiennent plus : seul le FOND
+  // éteint). Les gardes de relecture (C2, politique, origine plan 365) ne retiennent plus : seul le FOND
   // retient, en aval (doctrine, preuve des faits, porte). Un `reviewedBy` humain reste un feu vert.
   // Deux conditions de plus : (1) la PREUVE DES FAITS complète (fact-check actif, marqueur, couverture),
   // la même que pour le plan 365 : sans elle l'article part en relecture humaine ; (2) un contenu du
