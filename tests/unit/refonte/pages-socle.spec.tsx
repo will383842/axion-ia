@@ -139,6 +139,11 @@ describe("interrupteur des pages", () => {
       "implantations",
       "actualite",
       "presse-communique",
+      // Lot 10 :
+      "blog-rubrique",
+      "blog-facette",
+      "porte-formateur",
+      "espace-formateur",
       // Allumage lot 4 : carrières et candidatures, apporteurs, départements (livres : éteints).
       "carrieres",
       "carriere-offre",

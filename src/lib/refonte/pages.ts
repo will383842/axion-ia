@@ -49,8 +49,8 @@ export const REFONTE = {
     secteur: "nouvelle",
     "secteur-activite": "ancienne",
     blog: "nouvelle",
-    "blog-rubrique": "ancienne",
-    "blog-facette": "ancienne",
+    "blog-rubrique": "nouvelle",
+    "blog-facette": "nouvelle",
     "blog-article": "nouvelle",
     glossaire: "nouvelle",
     "glossaire-fiche": "nouvelle",
@@ -119,9 +119,9 @@ export const REFONTE = {
     "landing-annonce": "nouvelle",
     "landing-tour": "ancienne",
     "landing-qr": "ancienne",
-    "porte-formateur": "ancienne",
+    "porte-formateur": "nouvelle",
     // Espace formateur connecté (coquille : menu, en-tête, onglets ; éteinte) :
-    "espace-formateur": "ancienne",
+    "espace-formateur": "nouvelle",
     "porte-apporteur": "ancienne",
     // Formulaires et pages isolées (B2, toutes éteintes) :
     diagnostic: "nouvelle",
