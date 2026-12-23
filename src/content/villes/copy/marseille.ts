@@ -79,7 +79,7 @@ export const MARSEILLE_COPY: VilleCopy = {
           "Le tissu économique marseillais concentre des profils B2B atypiques à fort potentiel IA : opérateurs logistiques multi-modaux (export, dédouanement, TMS), PME industrielles Château-Gombert, cabinets de santé Luminy, directions IA des filiales CMA CGM.",
           "Nos consultants se déplacent sur site dans les 16 arrondissements de Marseille ainsi que dans le bassin Aix-Aubagne-La Ciotat pour les entretiens collaborateurs et les restitutions.",
           "Restitutions toujours en présentiel à Marseille : atelier dans vos locaux avec votre direction, livrable PDF remis en main propre, plan d'attaque opérationnel pour 6-18 mois.",
-          "Aucun devis opaque : tarifs publics affichés, vous savez ce que vous payez avant de signer. Pas de commission sur les intégrations recommandées.",
+          "Votre devis est écrit noir sur blanc après un premier échange gratuit : vous savez ce que vous payez avant de signer. Pas de commission sur les intégrations recommandées.",
           "Vous gardez le contrôle : votre plan d'action est exécutable par n'importe quel prestataire ou en interne après notre audit. Zéro lock-in technologique.",
         ],
         methodology: [
@@ -154,7 +154,7 @@ export const MARSEILLE_COPY: VilleCopy = {
           },
           {
             q: "Différence avec un cabinet de conseil régional ou national ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Tarifs publics affichés, pas de devis à six chiffres à négocier. Méthode condensée, démos sur vos vraies données dès le premier jour. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter où vous le souhaitez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Devis écrit noir sur blanc après un premier échange gratuit. Méthode condensée, démos sur vos vraies données dès le premier jour. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter où vous le souhaitez.",
           },
           {
             q: "Faut-il déjà avoir une DSI structurée pour un audit ?",

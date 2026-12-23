@@ -17,6 +17,7 @@ import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { extractKeyFact } from "@/lib/knowledge/article-enrich";
 import { countPublicKbEntries, fetchPublicKbList } from "@/lib/knowledge/public-fetch";
+import { titreAffichable } from "@/lib/knowledge/titre-affichable";
 import { buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
 import { kbFilItems, kbPagePath } from "../../../_views/fil-kb";
 import {
@@ -70,7 +71,7 @@ function dateCourte(d: Date): string {
 }
 
 function CarteFiche({ f, rang, vedette }: { f: Fiche; rang: number; vedette: boolean }) {
-  const o = onglet2027(f.type);
+  const o = onglet2027(f.type, f.slug);
   const fait = vedette
     ? extractKeyFact({ type: f.type, title: f.title, excerpt: f.excerpt })
     : null;
@@ -90,7 +91,7 @@ function CarteFiche({ f, rang, vedette }: { f: Fiche; rang: number; vedette: boo
         {fait ? <p className="kp-nb">{fait.value}</p> : null}
         <h3 className="kp-ft">
           <Link href={`/fr/connaissances/${f.slug}`} prefetch={false}>
-            {f.title}
+            {titreAffichable(f.title)}
           </Link>
         </h3>
         {vedette && !fait && f.excerpt ? <p className="kp-chapo">{f.excerpt}</p> : null}
@@ -133,11 +134,13 @@ export async function CorpsConnaissancesPage2027({ page }: { page: number }) {
   const premiere = items[0];
   // Les onglets du tiroir : les types de fiche réellement présents sur la page, dans l'ordre d'apparition.
   const onglets = [
-    ...new Map(items.map((f) => [onglet2027(f.type).nom, onglet2027(f.type)])).values(),
+    ...new Map(
+      items.map((f) => [onglet2027(f.type, f.slug).nom, onglet2027(f.type, f.slug)]),
+    ).values(),
   ];
   const parType = new Map<string, number>();
   for (const f of items) {
-    const nom = onglet2027(f.type).nom;
+    const nom = onglet2027(f.type, f.slug).nom;
     parType.set(nom, (parType.get(nom) ?? 0) + 1);
   }
 
@@ -210,12 +213,15 @@ export async function CorpsConnaissancesPage2027({ page }: { page: number }) {
                 ))}
               </ul>
               <div
-                className={`kp-devant kp-t--${premiere ? onglet2027(premiere.type).teinte : "sable"}`}
+                className={`kp-devant kp-t--${premiere ? onglet2027(premiere.type, premiere.slug).teinte : "sable"}`}
               >
                 <p className="kp-devant-o">
-                  {premiere ? onglet2027(premiere.type).nom : "Fiche"} · n° {debut + 1}
+                  {premiere ? onglet2027(premiere.type, premiere.slug).nom : "Fiche"} · n°{" "}
+                  {debut + 1}
                 </p>
-                <p className="kp-devant-t">{premiere?.title ?? "La base se remplit"}</p>
+                <p className="kp-devant-t">
+                  {premiere ? titreAffichable(premiere.title) : "La base se remplit"}
+                </p>
                 <p className="kp-devant-l">
                   <i />
                   <i />

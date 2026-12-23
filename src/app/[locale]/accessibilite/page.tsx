@@ -12,6 +12,7 @@ import { buildProductMetadata, buildWebPageJsonLd, SITE_URL } from "@/lib/seo";
 import { HANDICAP_PARTENAIRES } from "@/server/qualiopi/legal/legal-mentions";
 import { getReferentHandicapPublicStrict } from "@/server/qualiopi/config/referent-handicap-public";
 import { mesuresHandicapTextes } from "@/content/accessibilite/mesures-handicap";
+import { DATE_MAJ_ACCESSIBILITE } from "@/content/dates-editoriales-pages";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 // ISR : le contact du référent handicap (ind. 26) est lu en configuration. Au
@@ -147,7 +148,7 @@ export default async function AccessibilityPage({ params }: Props) {
         intro="WCAG 2.2 AA, RGAA 4.1, European Accessibility Act."
         libelleMaj={isFr ? "Dernière mise à jour : " : "Last updated: "}
         dateAffichee={isFr ? "6 mai 2026" : "May 6, 2026"}
-        dateIso="2026-05-06"
+        dateIso={DATE_MAJ_ACCESSIBILITE}
         nomFil={breadcrumbItems[0]!.label}
         chemin={canonicalPath}
         sections={sections}
@@ -194,7 +195,7 @@ export default async function AccessibilityPage({ params }: Props) {
         <Container className="max-w-3xl">
           <p className="text-fg-muted mb-10 text-[11px] tracking-[0.16em] uppercase">
             {isFr ? "Dernière mise à jour : " : "Last updated: "}
-            <time dateTime="2026-05-06">{isFr ? "6 mai 2026" : "May 6, 2026"}</time>
+            <time dateTime={DATE_MAJ_ACCESSIBILITE}>{isFr ? "6 mai 2026" : "May 6, 2026"}</time>
           </p>
           <div className="space-y-10">
             {sections.map((s) => (
