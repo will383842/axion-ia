@@ -92,6 +92,16 @@ describe("source du texte", () => {
     expect(JSON.stringify(QUESTIONS_FAQ)).not.toMatch(/obligation de formation/i);
   });
 
+  it("audit : deux niveaux partout, ni « quatre niveaux », ni « multi-BU », ni « ETI » (décision du 22/12)", () => {
+    for (const c of [...textesDe(THEMES_FAQ), ...textesDe(QUESTIONS_FAQ)])
+      expect(c).not.toMatch(/(?:quatre|4)\s+niveaux|multi-BU|\bETI\b/i);
+    const compteurs = QUESTIONS_FAQ.flatMap((q) => q.chiffres).filter((c) =>
+      /^niveaux (?:d’audit|tarifés)/.test(c.legende),
+    );
+    expect(compteurs).toHaveLength(5);
+    for (const c of compteurs) expect(c.valeur, c.legende).toBe("2");
+  });
+
   it("aucun prix tapé dans les sources du nouveau corps ; le jeton est résolu depuis pricing.ts", () => {
     for (const f of [
       "contenu-2027.ts",
