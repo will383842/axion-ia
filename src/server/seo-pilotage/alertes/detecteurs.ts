@@ -10,6 +10,7 @@
  */
 import { classerCouverture } from "../ecran/indexation";
 import type { EtatDomaine } from "../hote/domaine";
+import type { RenduResultat } from "../sondes/rendu";
 import type { InstantaneHote } from "../hote/tache";
 import type { Totaux } from "../rapport";
 import { PLANCHER_REQUETES_REFUS, SEUIL_PART_REFUS, type RefusRobot } from "../geo/robots-ia";
@@ -735,4 +736,36 @@ export function alertesDomaine(d: EtatDomaine | null | undefined, maintenant: Da
     });
   }
   return sortie;
+}
+
+/** Le relevé des sondes est hebdomadaire : au-delà, on se tait. */
+export const FRAICHEUR_RENDU_JOURS = 10;
+
+/** R13 : `seo_sondes_dernier`, partie `rendu`, déjà lue. */
+export function alertesRendu(
+  s: { readonly releveLe: string; readonly rendu: RenduResultat } | null,
+  maintenant: Date,
+): Alerte[] {
+  if (!s || s.rendu.statut !== "signale") return [];
+  const t = Date.parse(s.releveLe);
+  if (!Number.isFinite(t)) return [];
+  if (maintenant.getTime() - t > FRAICHEUR_RENDU_JOURS * 86_400_000) return [];
+  // Une page illisible une fois n'alerte pas ici : « pages en panne » s'en charge.
+  const defauts = s.rendu.defauts
+    .map((d) => ({ chemin: d.chemin, motifs: d.motifs.filter((m) => m !== "illisible") }))
+    .filter((d) => d.motifs.length > 0);
+  if (defauts.length === 0) return [];
+  const motifs = [...new Set(defauts.flatMap((d) => d.motifs))].sort();
+  return [
+    {
+      cle: `rendu-robots:${motifs.join("+")}`,
+      titre: "Les robots ne voient pas la même chose que les visiteurs",
+      quoi: `${defauts.length} page(s) de l'échantillon en défaut sans JavaScript (${motifs.join(", ")}), par exemple ${defauts
+        .slice(0, 3)
+        .map((d) => d.chemin)
+        .join(", ")}.`,
+      action:
+        "Ouvrir la page sans JavaScript (mobile et ordinateur) et vérifier robots.txt pour les ressources.",
+    },
+  ];
 }

@@ -20,7 +20,8 @@ import { CLE_CONFIG_HOTE, hoteActif, type InstantaneHote } from "../hote/tache";
 import { collecterSectionPilotage } from "../rapport-donnees";
 import { HOTE_PAR_DEFAUT, requeteBornee, type Fetcher } from "../sondes/http";
 import { etapeRobotsDiff } from "../sondes/robots-diff";
-import { urlsDuSitemap } from "../sondes/tache";
+import { CLE_CONFIG_SONDES, sondesActives, urlsDuSitemap } from "../sondes/tache";
+import type { RenduResultat } from "../sondes/rendu";
 import { CLE_REGISTRE_DISPARUES, lireRegistre } from "../inventaire/registre-disparues";
 import { CLE_REFUS_ROBOTS_IA } from "../geo/robots-cloudflare";
 import { construireCourrielAlertes } from "./courriel";
@@ -72,6 +73,7 @@ import {
   type RunCollecte,
   alertesHote,
   alertesDomaine,
+  alertesRendu,
 } from "./detecteurs";
 import { motifsJourActif } from "../motifs/compte-jour";
 import { lireJournalMotifs } from "../lecture-unique/motifs";
@@ -522,6 +524,16 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
       : null;
   });
 
+  // R13 : éteint avec `SEO_SONDES_ENABLED`.
+  const rendu = await sans<{ releveLe: string; rendu: RenduResultat } | null>(async () => {
+    if (!sondesActives(env)) return null;
+    const ligne = await d.prisma.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_SONDES } });
+    const v = ligne?.value as { releveLe?: unknown; rendu?: Partial<RenduResultat> } | null;
+    return typeof v?.releveLe === "string" && Array.isArray(v.rendu?.defauts)
+      ? { releveLe: v.releveLe, rendu: v.rendu as RenduResultat }
+      : null;
+  });
+
   const [pages, depense] = await Promise.all([
     sans(() => sonderPages(fetcher, pause)),
     sans(() => (d.lireDepense ?? (() => lireDepenseReelle(d.prisma, maintenant)))()),
@@ -571,6 +583,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesSondeurRobots(sondeurRobots, maintenant),
     ...alertesHote(hote, maintenant),
     ...alertesDomaine(hote?.domaine, maintenant),
+    ...alertesRendu(rendu, maintenant),
     ...alertesRobotsIaRefuses(refusRobotsIa, maintenant),
     ...robotsDiff,
     ...alertesCollecte(runs, maintenant),
