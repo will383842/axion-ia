@@ -141,3 +141,29 @@ describe("executer", () => {
     expect(corps.deployResult.length).toBeLessThanOrEqual(40);
   });
 });
+
+describe("panne générale", () => {
+  const urls = Array.from({ length: 30 }, (_, n) => `${S}/fr/blog/${n}`);
+
+  it("borne les seconds essais, pour que le relevé sorte avant la fin du job", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => page("", { status: 500 }));
+    const r = await controler(urls, { fetchImpl, pauseMs: 0, secondsEssaisMax: 4 });
+    expect(fetchImpl).toHaveBeenCalledTimes(34);
+    expect(r["blog/*"]).toMatchObject({ total: 30, non200: 30 });
+  });
+
+  it("s'arrête à l'échéance et rend un relevé partiel", async () => {
+    let t = 0;
+    const fetchImpl = vi.fn<typeof fetch>(async () => {
+      t += 1000;
+      return page("ok");
+    });
+    const r = await controler(urls, {
+      fetchImpl,
+      concurrence: 1,
+      dureeMaxMs: 5000,
+      horloge: () => t,
+    });
+    expect(r["blog/*"]!.total).toBe(5);
+  });
+});

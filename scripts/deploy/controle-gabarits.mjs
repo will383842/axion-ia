@@ -58,17 +58,32 @@ async function lire(url, fetchImpl) {
 }
 
 /**
- * Lit toutes les URL (concurrence bornée, un second essai si non 200) et compte par gabarit.
+ * Lit les URL (concurrence bornée, un second essai si non 200) et compte par gabarit.
+ * Seconds essais et durée bornés : sans cela une panne générale dépasse le délai du job et le
+ * relevé, donc l'alerte, n'est jamais écrit. Après l'échéance, le relevé est partiel.
  * @returns {Promise<Record<string, {total: number, non200: number, noindex: number, codes: Record<string, number>, cache: Record<string, number>}>>}
  */
-export async function controler(urls, { fetchImpl = fetch, concurrence = 6, pauseMs = 5000 } = {}) {
+export async function controler(
+  urls,
+  {
+    fetchImpl = fetch,
+    concurrence = 6,
+    pauseMs = 5000,
+    secondsEssaisMax = 100,
+    dureeMaxMs = 10 * 60_000,
+    horloge = Date.now,
+  } = {},
+) {
   const gabarits = {};
+  const echeance = horloge() + dureeMaxMs;
+  let essais = 0;
   let i = 0;
   const ouvrier = async () => {
-    while (i < urls.length) {
+    while (i < urls.length && horloge() < echeance) {
       const url = urls[i++];
       let r = await lire(url, fetchImpl);
-      if (r.code !== 200) {
+      if (r.code !== 200 && essais < secondsEssaisMax) {
+        essais += 1;
         await new Promise((ok) => setTimeout(ok, pauseMs));
         r = await lire(url, fetchImpl);
       }
@@ -168,6 +183,8 @@ export async function executer({
   const gabarits = await controler(liste, { fetchImpl, pauseMs });
   const sha = (env.GITHUB_SHA || "inconnu").slice(0, 8);
   const ecarts = comparer(gabarits, avant?.gabarits);
+  const lues = Object.values(gabarits).reduce((n, c) => n + c.total, 0);
+  if (lues < liste.length) log(`::warning::Relevé partiel : ${lues} URL lues sur ${liste.length}.`);
   writeFileSync(
     sortie,
     JSON.stringify({ sha, shaPrecedent: avant?.sha ?? null, gabarits, ecarts }, null, 2),
