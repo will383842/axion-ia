@@ -365,6 +365,51 @@ function IssueDuRenvoi({ issue }: { issue: IssueRenvoi }): React.ReactElement | 
   );
 }
 
+/**
+ * Les deux onglets de la page. La période suit d'un onglet à l'autre.
+ * `nbManuelles` à `null` : le nombre n'a pas pu être lu, l'onglet reste.
+ */
+export function OngletsEmails({
+  actif,
+  jours,
+  nbManuelles,
+  adminPrefix,
+}: {
+  actif: "journal" | "manuelles";
+  jours: number;
+  nbManuelles: number | null;
+  adminPrefix: string;
+}): React.ReactElement {
+  const base = `/fr/${adminPrefix}/emails-envoyes?fenetre=${jours}`;
+  const onglets = [
+    { cle: "journal", href: base, libelle: "Journal automatique" },
+    {
+      cle: "manuelles",
+      href: `${base}&origine=manuelles`,
+      libelle: nbManuelles === null ? "Écrits à la main" : `Écrits à la main (${nb(nbManuelles)})`,
+    },
+  ] as const;
+  return (
+    <nav
+      aria-label="Origine des e-mails"
+      className="mt-[var(--space-admin-4)] flex flex-wrap gap-[var(--space-admin-2)]"
+    >
+      {onglets.map((o) => (
+        <Link
+          key={o.cle}
+          href={o.href}
+          className={`${
+            o.cle === actif ? "admin-button admin-button-sm" : "admin-button-ghost"
+          } ${PUCE}`}
+          aria-current={o.cle === actif ? "page" : undefined}
+        >
+          {o.libelle}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 export function VueEmails({
   donnees,
   echecs,
@@ -373,6 +418,7 @@ export function VueEmails({
   adminPrefix,
   nbGabaritsDeclares,
   adressesEnErreur,
+  nbReponsesManuelles = null,
 }: {
   donnees: ChargementEmails;
   /** Ce qui est resté à quai, INDÉPENDAMMENT des filtres de l'écran. */
@@ -385,6 +431,8 @@ export function VueEmails({
   nbGabaritsDeclares: number;
   /** Adresses (minuscules) du lot affiché revenues en erreur définitive — lues par la page. */
   adressesEnErreur?: ReadonlySet<string>;
+  /** Nombre porté par l'onglet « Écrits à la main » — `null` s'il n'a pas pu être lu. */
+  nbReponsesManuelles?: number | null;
 }): React.ReactElement {
   const base = `/fr/${adminPrefix}/emails-envoyes`;
 
@@ -459,6 +507,12 @@ export function VueEmails({
             </a>
           </div>
         }
+      />
+      <OngletsEmails
+        actif="journal"
+        jours={filtres.jours}
+        nbManuelles={nbReponsesManuelles}
+        adminPrefix={adminPrefix}
       />
 
       {/* 🔴 2026-09-07 — LES COMPTEURS NE SUIVAIENT PAS LE FILTRE.

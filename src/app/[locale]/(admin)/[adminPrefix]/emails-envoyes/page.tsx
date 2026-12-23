@@ -23,8 +23,10 @@ import {
   lireIssueRenvoi,
   resumerEchecsRenvoyables,
 } from "@/features/admin-emails/query";
+import { listerReponsesManuelles } from "@/features/admin-emails/reponses-manuelles";
 import { adressesEnRebondDur } from "@/server/email/rebond-dur";
 import { VueEmails } from "./_components/VueEmails";
+import { lireStatutReponse, VueReponsesManuelles } from "./_components/VueReponsesManuelles";
 import { EtatWebhookRebonds } from "./_components/EtatWebhookRebonds";
 import { EtatSondeLivraison } from "./_components/EtatSondeLivraison";
 import { lireDerniereSonde } from "@/server/email/sonde-livraison-etat";
@@ -43,6 +45,11 @@ interface PageProps {
   searchParams: Promise<Record<string, string | undefined>>;
 }
 
+/** Début de la période choisie (l'onglet « Écrits à la main » la passe au chargeur). */
+function debutDeFenetre(jours: number): Date {
+  return new Date(Date.now() - jours * 24 * 60 * 60 * 1000);
+}
+
 export default async function EmailsEnvoyesPage({
   params,
   searchParams,
@@ -52,8 +59,31 @@ export default async function EmailsEnvoyesPage({
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
 
   const sp = await searchParams;
+  // Le rôle décide des sources lisibles (`reponses-manuelles.ts`), avant toute lecture.
+  const role = (session.user as { role?: string | null }).role ?? null;
+  const jours = lireFenetreEmails(sp.fenetre);
+  const depuis = debutDeFenetre(jours);
+
+  if (sp.origine === "manuelles") {
+    const recherche = sp.destinataire?.slice(0, 120) ?? null;
+    const statut = lireStatutReponse(sp.statut);
+    const liste = await listerReponsesManuelles(
+      { recherche: recherche ?? undefined, statut, depuis, page: lirePage(sp.page) },
+      role,
+    );
+    return (
+      <AdminPageShell width="wide">
+        <VueReponsesManuelles
+          liste={liste}
+          filtres={{ jours, statut, recherche }}
+          adminPrefix={adminPrefix}
+        />
+      </AdminPageShell>
+    );
+  }
+
   const filtres = {
-    jours: lireFenetreEmails(sp.fenetre),
+    jours,
     statut: lireStatutEmail(sp.statut),
     gabarit: sp.gabarit?.slice(0, 60) ?? null,
     destinataire: sp.destinataire?.slice(0, 120) ?? null,
@@ -85,6 +115,11 @@ export default async function EmailsEnvoyesPage({
   // Dernier verdict de la sonde de livraison (lecture seule, fail-soft : `null` si illisible).
   const derniereSonde = await lireDerniereSonde();
 
+  // Le seul NOMBRE de l'autre onglet. Illisible : l'onglet reste, sans nombre.
+  const nbReponsesManuelles = await listerReponsesManuelles({ depuis }, role)
+    .then((l) => l.total)
+    .catch(() => null);
+
   // Adresses du lot affiché déjà revenues en erreur définitive (une seule lecture, fail-soft).
   const adressesEnErreur = await adressesEnRebondDur(donnees.lignes.map((l) => l.recipient));
 
@@ -100,6 +135,7 @@ export default async function EmailsEnvoyesPage({
         adminPrefix={adminPrefix}
         nbGabaritsDeclares={NOMS_GABARITS.length}
         adressesEnErreur={adressesEnErreur}
+        nbReponsesManuelles={nbReponsesManuelles}
       />
     </AdminPageShell>
   );
