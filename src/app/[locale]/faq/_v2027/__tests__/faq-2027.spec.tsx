@@ -384,9 +384,14 @@ describe("page AI Act", () => {
     expect(html).toContain("Transparence IA");
     expect(sansPrix(trouverInterdits(texteGarde(html)))).toEqual([]);
   });
-  it("deux adresses d'appel (bande « Nous faisons » et finale), chacune avec son origine", () => {
+  it("deux boutons d'appel (bande « Nous faisons » et finale), lien nu, origine dans l'événement (H10)", () => {
     const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
-    expect(appels).toEqual(["/fr/appel?depuis=ai-act-axion", "/fr/appel?depuis=ai-act-fin"]);
+    expect(appels).toEqual(["/fr/appel", "/fr/appel"]);
+    for (const depuis of ["ai-act-axion", "ai-act-fin"]) {
+      expect(html, depuis).toContain(
+        `plausible-event-name=Appel+clic plausible-event-depuis=${depuis}"`,
+      );
+    }
   });
 });
 

@@ -86,7 +86,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
           "Proximité de clusters à forte intensité R&D (CEA Cadarache, ITER, Capenergies, Pôle SAFE) où les équipes d'ingénieurs ont les cas d'usage IA les plus complexes et les plus rentables.",
           "Tissu d'entreprises de services (conseil, juridique, formation, santé) bien représenté dans nos audits régionaux : Technopôle Arbois, Les Milles, centre-ville aixois.",
           "Restitutions toujours en présentiel dans vos locaux à Aix ou dans le bassin (Marignane, Vitrolles, Rousset, Bouc-Bel-Air) : atelier d'idéation, lecture du livrable avec votre comité de direction.",
-          "Tarifs publics affichés, aucun devis opaque. Vous connaissez le prix avant de signer.",
+          "Un devis clair, établi après un premier échange gratuit : vous connaissez le prix avant de signer.",
           "Votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit : aucun lock-in Axion-IA.com.",
         ],
         methodology: [
@@ -161,7 +161,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
           },
           {
             q: "En quoi Axion-IA.com se distingue d'un cabinet de conseil traditionnel à Aix ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Tarifs publics affichés, aucun devis à six chiffres à négocier. Méthode condensée sur le terrain plutôt que de longues missions théoriques. Aucun lock-in : vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Devis détaillé, préparé après un premier échange gratuit. Méthode condensée sur le terrain plutôt que de longues missions théoriques. Aucun lock-in : vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
           },
           {
             q: "Faut-il déjà utiliser l'IA dans l'entreprise pour demander un audit ?",
@@ -990,7 +990,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Aix-en-Provence ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis écrit noir sur blanc après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Axion-IA.com intervient-il dans les entreprises aérospatiales et industrielles du bassin Aix-Marseille ?",
