@@ -58,7 +58,7 @@ const DOSSIER = mkdtempSync(join(tmpdir(), "anciennes-"));
 describe("anciennes fiches : le fichier embarqué", () => {
   it("est à jour avec fiches-validees.json", () => {
     expect(FICHES, "lancer : node scripts/image-bank/anciennes-fiches.cjs").toEqual(construire());
-    expect(FICHES).toHaveLength(189);
+    expect(FICHES).toHaveLength(188);
   });
 
   it("exclut les images cachées", () => {

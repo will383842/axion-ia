@@ -17,6 +17,7 @@ import { findNonSsotPrices } from "./price-gate";
 import { formulesRefuseesTrouvees } from "@/server/content-gen/brand/formules-refusees";
 import { FORMULE_SUR_DEVIS } from "@/server/content-gen/brand/consigne-prix";
 import {
+  detecterAvertissements,
   detecterInterdits,
   normaliserPourControle,
   raisonInterdit,
@@ -78,6 +79,12 @@ const PATTERN_PAR_CODE: Readonly<Record<CodeInterdit, string>> = {
   "multiple-garantie": "multiple-garantie",
   "seuil-garantie-euros": "seuil-garantie-euros",
   "preuve-sociale-vague": "preuve-sociale-vague",
+  "faux-client": "faux-client",
+  "promesse-conformite": "promesse-conformite",
+  "fausse-equipe-locale": "fausse-equipe-locale",
+  "superlatif-marche": "superlatif-marche",
+  "ancienne-offre": "ancienne-offre",
+  "suppression-postes": "suppression-postes",
 };
 
 const AXIONIA_KEYWORDS = [
@@ -179,6 +186,16 @@ export async function checkDoctrine(
         occurrences: d.occurrences,
       });
     }
+  }
+
+  // Avertissements de la même liste : notés, jamais bloquants.
+  for (const d of detecterAvertissements(text, optsInterdits)) {
+    warnings.push({
+      pattern: PATTERN_PAR_CODE[d.code],
+      severity: "warn",
+      reason: raisonInterdit(d.code),
+      occurrences: d.occurrences,
+    });
   }
 
   // 3. Banned phrases (DB ou fallback)
