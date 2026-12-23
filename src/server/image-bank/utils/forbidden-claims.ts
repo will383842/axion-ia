@@ -153,7 +153,8 @@ export function extraitRefuseImage(
 ): string | null {
   return (
     extraitRefuse(forbiddenClaimsFor(champ, contexte), texte) ??
-    premierInterditDerive(texte)?.extrait ??
+    // « slogan-recopie » vise les articles : la galerie reprend une phrase du site.
+    premierInterditDerive(texte, ["slogan-recopie"])?.extrait ??
     null
   );
 }

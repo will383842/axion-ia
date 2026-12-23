@@ -205,8 +205,6 @@ export function verifyOutput(text: string, opts: VerifyOutputOptions = {}): Outp
     { actualite: false, financementPublicAutorise: false },
   )
     .filter((i) => i.code !== "reservation-paiement")
-    // Comportement gardé (AUD-L2) : le chatbot peut encore nommer le « Diagnostic IA ».
-    .filter((i) => i.code !== "ancienne-offre")
     // « TPE et PME » est la forme autorisée (règle du 07/11) ; seule l'étiquette
     // « TPE/PME » (barre ou tiret) est interdite. On ne retient donc ce code que si
     // l'étiquette est réellement présente : le chatbot reste juste quel que soit

@@ -23,9 +23,8 @@ const REFUSES: ReadonlyArray<readonly [CodeInterdit, string]> = [
   ["fausse-equipe-locale", "Passez voir notre agence de Dijon."],
   ["superlatif-marche", "Axion-IA, numéro un de l'IA."],
   ["superlatif-marche", "Nous sommes n°1 en France."],
-  ["superlatif-marche", "Le leader du marché de l'IA."],
+  ["superlatif-marche", "Nous sommes le leader du marché de l'IA."],
   ["superlatif-marche", "Des centaines de clients nous font confiance."],
-  ["ancienne-offre", "Demandez votre Diagnostic IA."],
   ["suppression-postes", "Supprimez des postes grâce à l'IA."],
   ["suppression-postes", "L'IA vous permet la suppression de postes."],
 ];

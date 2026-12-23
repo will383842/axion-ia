@@ -29,6 +29,9 @@ export type RegleContenu =
   | "interdit_commun"
   | "prix_non_officiel";
 
+const RE_NOTRE_OFFRE =
+  /(?<![\p{L}])(?:axion|nous|notre|nos|journ[ée]e|audit|formation|accompagnement)/iu;
+
 /** Codes de la liste commune jugés ici par les règles propres ci-dessous (avec leurs réglages). */
 const CODES_REGLES_PROPRES: ReadonlyArray<CodeInterdit> = ["qualiopi", "cpf", "financement-public"];
 
@@ -111,7 +114,16 @@ export function controlerContenu(p: PublicationVideo, r: ReglagesContenu): Viola
       violations.push({ regle: "interdit_commun", champ });
     }
     // Contrôle de prix des articles. Le seuil de remboursement n'est pas un tarif.
-    const prix = findNonSsotPrices(texte, { sanctionsLegalesTolerees: true }).filter(
+    // Une transcription peut citer le prix d'un tiers : seules les phrases qui parlent de nous
+    // ou de nos offres sont jugées.
+    const aJuger =
+      champ === "transcription"
+        ? texte
+            .split(/(?<=[.!?])\s+/)
+            .filter((phrase) => RE_NOTRE_OFFRE.test(phrase))
+            .join(" ")
+        : texte;
+    const prix = findNonSsotPrices(aJuger, { sanctionsLegalesTolerees: true }).filter(
       (v) => !(v.value === SEUIL_REMBOURSEMENT_EUR && /rembours/i.test(texte)),
     );
     if (prix.length > 0) violations.push({ regle: "prix_non_officiel", champ });

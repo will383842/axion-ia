@@ -16,6 +16,7 @@ import { prisma } from "@/lib/prisma";
 import { findNonSsotPrices } from "./price-gate";
 import { formulesRefuseesTrouvees } from "@/server/content-gen/brand/formules-refusees";
 import {
+  detecterAvertissements,
   detecterInterdits,
   normaliserPourControle,
   raisonInterdit,
@@ -184,6 +185,16 @@ export async function checkDoctrine(
         occurrences: d.occurrences,
       });
     }
+  }
+
+  // Avertissements de la même liste : notés, jamais bloquants.
+  for (const d of detecterAvertissements(text, optsInterdits)) {
+    warnings.push({
+      pattern: PATTERN_PAR_CODE[d.code],
+      severity: "warn",
+      reason: raisonInterdit(d.code),
+      occurrences: d.occurrences,
+    });
   }
 
   // 3. Banned phrases (DB ou fallback)

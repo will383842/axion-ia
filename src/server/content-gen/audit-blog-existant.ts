@@ -140,7 +140,6 @@ const CODES_PROMESSES: ReadonlySet<CodeInterdit> = new Set<CodeInterdit>([
   "seuil-garantie-euros",
   "promesse-conformite",
   "superlatif-marche",
-  "ancienne-offre",
   "suppression-postes",
 ]);
 

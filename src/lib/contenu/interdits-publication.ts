@@ -93,6 +93,12 @@ export interface MotifInterdit {
   readonly surBrut?: boolean;
   /** Une phrase négative (« ne … pas », « aucun », « jamais ») ou une question n'est pas refusée. */
   readonly saufNegation?: "simple" | "avec-sans";
+  /** La phrase de l'occurrence doit aussi correspondre à ce motif. */
+  readonly exige?: RegExp;
+  /** La phrase de l'occurrence qui correspond à ce motif est permise. */
+  readonly excuse?: RegExp;
+  /** Simple avertissement : absent de `detecterInterdits`, rendu par `detecterAvertissements`. */
+  readonly avertissement?: boolean;
 }
 
 /**
@@ -111,10 +117,11 @@ function texteBrut(t: string): string {
 
 /** Vrai si la phrase qui mène à l'occurrence (occurrence comprise) est négative. */
 function estNegative(texte: string, debut: number, trouve: string, avecSans: boolean): boolean {
+  // Une négation avant « : » ou « ; » porte sur une autre proposition.
   const avant =
     texte
       .slice(0, debut)
-      .split(/[.!?](?![a-z0-9])/i)
+      .split(/[.!?](?![a-z0-9])|[:;]/i)
       .pop() ?? "";
   const phrase = `${avant}${trouve}`.toLowerCase();
   if (/(?<![a-z])(?:ne |n'|pas(?![a-z])|jamais(?![a-z])|aucune?(?![a-z]))/.test(phrase))
@@ -125,6 +132,17 @@ function estNegative(texte: string, debut: number, trouve: string, avecSans: boo
 /** Vrai si la phrase qui suit l'occurrence se termine par « ? ». */
 function estQuestion(texte: string, fin: number): boolean {
   return /^(?:[^.!?]|[.!?](?=[a-z0-9]))*\?/i.test(texte.slice(fin));
+}
+
+/** La phrase entière qui contient l'occurrence, en minuscules. */
+function phraseAutour(texte: string, debut: number, longueur: number): string {
+  const avant =
+    texte
+      .slice(0, debut)
+      .split(/[.!?](?![a-z0-9])/i)
+      .pop() ?? "";
+  const apres = texte.slice(debut + longueur).split(/[.!?](?![a-z0-9])/i)[0] ?? "";
+  return `${avant}${texte.slice(debut, debut + longueur)}${apres}`.toLowerCase();
 }
 
 /** Occurrences d'un motif, sur le bon texte, négations écartées. */
@@ -142,6 +160,13 @@ function occurrencesDe(
         !estNegative(texte, o.index ?? 0, o[0], negation === "avec-sans") &&
         !estQuestion(texte, (o.index ?? 0) + o[0].length),
     );
+  }
+  const { exige, excuse } = m;
+  if (exige || excuse) {
+    occ = occ.filter((o) => {
+      const phrase = phraseAutour(texte, o.index ?? 0, o[0].length);
+      return (!exige || exige.test(phrase)) && !excuse?.test(phrase);
+    });
   }
   return { texte, occ };
 }
@@ -429,7 +454,8 @@ export function motifInterdit(code: CodeInterdit): RegExp {
 }
 
 /** Raison lisible d'un code (journaux, rapports). */
-export function raisonInterdit(code: CodeInterdit): string {
+export function raisonInterdit(code: CodeInterdit | "ancien-slogan"): string {
+  if (code === "ancien-slogan") return MOTIFS_ANCIENS_SLOGANS_GENERATION[0]!.raison;
   return TOUS_MOTIFS().find((m) => m.code === code)?.raison ?? code;
 }
 
@@ -450,11 +476,25 @@ function extraitAutour(texte: string, debut: number, longueur: number): string {
  * Renvoie un élément par code trouvé, avec le nombre d'occurrences.
  */
 export function detecterInterdits(texte: string, opts: OptionsInterdits): InterditDetecte[] {
+  return detecter(texte, opts, false);
+}
+
+/** Constats notés qui ne retiennent rien (motifs `avertissement`). */
+export function detecterAvertissements(texte: string, opts: OptionsInterdits): InterditDetecte[] {
+  return detecter(texte, opts, true);
+}
+
+function detecter(
+  texte: string,
+  opts: OptionsInterdits,
+  avertissements: boolean,
+): InterditDetecte[] {
   const normalise = normaliserPourControle(texte);
   if (!normalise) return [];
   const trouves: InterditDetecte[] = [];
   const brut = texteBrut(texte);
   for (const m of TOUS_MOTIFS()) {
+    if ((m.avertissement === true) !== avertissements) continue;
     if (!motifActif(m, opts)) continue;
     const { texte: lu, occ } = occurrencesDe(m, normalise, brut);
     if (occ.length === 0) continue;
@@ -489,17 +529,20 @@ export function detecterInterditsSurface(
 /**
  * Liste commune pour les DÉRIVÉS (vidéo, épingle, image, pages collaborateurs). `exclure` : les
  * codes que le garde juge lui-même avec sa propre règle (Qualiopi ou financement selon les
- * réglages). Rend le premier interdit restant, sinon `null`.
+ * réglages). Rend le premier interdit restant, sinon un ancien slogan, sinon `null`.
  */
 export function premierInterditDerive(
   texte: string,
   exclure: ReadonlyArray<CodeInterdit> = [],
   financementPublicAutorise = false,
-): InterditDetecte | null {
+): InterditDetecte | InterditAncienSlogan | null {
   return (
     detecterInterdits(texte, { actualite: false, financementPublicAutorise }).find(
       (d) => !exclure.includes(d.code),
-    ) ?? null
+    ) ??
+    // Un dérivé est toujours un contenu neuf : les anciens slogans y sont refusés.
+    detecterAnciensSlogans(texte)[0] ??
+    null
   );
 }
 
@@ -515,7 +558,8 @@ function TOUS_MOTIFS(): ReadonlyArray<MotifInterdit> {
  * ni dépubliés pour ces expressions, y compris lors de leur mise à jour. Cette liste est donc
  * volontairement HORS de `MOTIFS_INTERDITS` et de `TOUS_MOTIFS` : l'audit du blog existant, la file
  * de mise à jour, le crible du stock, la console, les barrières de publication et le garde-fou du
- * chatbot ne la lisent jamais. Seul le chemin de création du worker de génération l'appelle.
+ * chatbot ne la lisent jamais. Seuls le chemin de création du worker de génération et les gardes
+ * des dérivés (`premierInterditDerive`) l'appellent.
  */
 export interface MotifAncienSlogan {
   readonly code: "ancien-slogan";
@@ -535,13 +579,15 @@ export const MOTIFS_ANCIENS_SLOGANS_GENERATION: ReadonlyArray<MotifAncienSlogan>
   },
 ];
 
+export type InterditAncienSlogan = Omit<InterditDetecte, "code"> & {
+  readonly code: "ancien-slogan";
+};
+
 /** Cherche les anciens slogans dans un texte brut (normalisé ici). Un élément par occurrence trouvée. */
-export function detecterAnciensSlogans(
-  texte: string,
-): Array<Omit<InterditDetecte, "code"> & { readonly code: "ancien-slogan" }> {
+export function detecterAnciensSlogans(texte: string): InterditAncienSlogan[] {
   const normalise = normaliserPourControle(texte);
   if (!normalise) return [];
-  const trouves: Array<Omit<InterditDetecte, "code"> & { readonly code: "ancien-slogan" }> = [];
+  const trouves: InterditAncienSlogan[] = [];
   for (const m of MOTIFS_ANCIENS_SLOGANS_GENERATION) {
     const occ = [...normalise.matchAll(m.re)];
     if (occ.length === 0) continue;
