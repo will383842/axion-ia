@@ -68,7 +68,7 @@ import {
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { prisma } from "@/lib/prisma";
 import { VARIANTES_VALIDEES_A_PART } from "@/server/email/textes-formateurs-a-valider";
-import * as Sentry from "@sentry/nextjs";
+import { capturerMessage } from "@/lib/observability/sentry-capture";
 import { sendTelegram } from "@/lib/telegram";
 import {
   MOTIF_RELANCE_DEVIS_INTROUVABLE,
@@ -734,7 +734,7 @@ function alerterRelanceSansDevis(payload: unknown): void {
     ? `${numero} : e-mail de relance NON envoyé, devis introuvable ou non lié au départ. L'ancien lien du client a été révoqué et le lien neuf n'a été remis à personne : renvoyez le devis depuis sa fiche.`
     : `${numero} : relance non envoyée : devis introuvable.`;
   try {
-    Sentry.captureMessage(texte, {
+    capturerMessage(texte, {
       level: "error",
       tags: { action: "relanceDevisSansDevisAuDepart" },
     });
