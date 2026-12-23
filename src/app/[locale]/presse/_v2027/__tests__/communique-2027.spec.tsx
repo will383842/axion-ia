@@ -90,6 +90,7 @@ describe("communiqué v2027 : rendu", () => {
     expect(hero).toContain('href="#texte-communique"');
     expect(hero).toMatch(/class="cm-tampon"><b>7 mai 2026<\/b>/);
     expect(html).toContain('id="texte-communique"');
+    expect(html).not.toContain("pdf-communique");
   });
 
   it("aucun « Autres communiqués », aucun bouton « Copier » (zéro JavaScript ajouté)", () => {
@@ -115,6 +116,10 @@ describe("communiqué v2027 : rendu", () => {
     expect(pdf).toContain("<object");
     expect(pdf).toContain('href="/api/presse/x.pdf"');
     expect(pdf).toContain("Télécharger le PDF");
+    // Le lien « lire » du premier écran mène au bloc du PDF, pas au texte (absent ici).
+    expect(pdf).toMatch(/<a class="cm-lien" href="#pdf-communique">/);
+    expect(pdf).toContain('<div class="cm-pdf" id="pdf-communique">');
+    expect(pdf).not.toContain('href="#texte-communique"');
   });
 
   it("JSON-LD : NewsArticle daté de la source, auteur et éditeur par @id, pas de Person recopiée", () => {
