@@ -257,3 +257,39 @@ describe("[DUP-1b] ressemblance : la console dit « À compléter » et pourquoi
     expect(screen.queryByText(/trop proche/)).not.toBeInTheDocument();
   });
 });
+
+describe("textes de la mise en ligne réussie", () => {
+  const google =
+    "Google : la page est dans le plan du site. Il passe de lui-même, souvent en quelques jours.";
+  const valider = async (retour: Record<string, unknown>) => {
+    m.valider.mockResolvedValue({ ok: true, slug: "julie", lienRetrait: "ok", ...retour });
+    const u = userEvent.setup();
+    render(<CollaborateurForm initial={fiche({ status: "a_valider" })} modeValidation />);
+    await u.click(screen.getByRole("button", { name: "Valider et mettre en ligne" }));
+    return (await screen.findByRole("status")).textContent ?? "";
+  };
+
+  it("annonce acceptée : seuls les moteurs qui ont accepté sont nommés, et les conseils suivent", async () => {
+    const t = await valider({
+      moteurs: { indexnow: "accepte", bing: "refuse" },
+      avis: ["Une remarque."],
+    });
+    expect(t).toBe(`Page en ligne : /fr/equipe/julie. Moteurs prévenus : IndexNow. ${google}`);
+    expect(screen.getByText("Conseils, sans bloquer : Une remarque.")).toBeInTheDocument();
+  });
+
+  it("annonce non confirmée", async () => {
+    const t = await valider({ moteurs: { indexnow: "inconnu", bing: "refuse" } });
+    expect(t).toContain(
+      "Annonce non confirmée. Si elle a échoué, nouvel essai automatique demain.",
+    );
+  });
+
+  it("annonce éteinte et adresse corrigée", async () => {
+    const t = await valider({ annonceEteinte: true, adresseCorrigee: true });
+    expect(t).toContain("Annonce non envoyée : le réglage « Signalement aux moteurs » est éteint.");
+    expect(t).toContain(
+      "Adresse corrigée : la ville n'y figure plus, la personne ne l'a pas acceptée.",
+    );
+  });
+});

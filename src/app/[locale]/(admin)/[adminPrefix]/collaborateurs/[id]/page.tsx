@@ -14,7 +14,6 @@ import { ficheInitiale } from "@/components/admin/collaborateurs/fiche-initiale"
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { ExamenPage } from "@/components/admin/collaborateurs/ExamenPage";
 import { lireExamenConsole } from "@/components/admin/collaborateurs/examen-donnees";
-import { peutForcerPublication } from "@/components/admin/collaborateurs/forcage-autorise";
 import { VisibleParGoogle } from "@/components/admin/collaborateurs/VisibleParGoogle";
 import { visibiliteDe } from "@/components/admin/collaborateurs/visibilite-de";
 import { ChiffresPage } from "@/components/admin/collaborateurs/ChiffresPage";
@@ -64,7 +63,6 @@ export default async function CollaborateurPage({
   const similarite = (await lireSimilarites([m.id])).get(m.id) ?? null;
   const initial = ficheInitiale(m, similarite);
   const examen = m.status !== "publie" ? await lireExamenConsole(m) : null;
-  const peutForcer = examen ? await peutForcerPublication() : false;
   // Fiche v2 : textes section par section ; leur « Historique » remplace le « Journal » (CON-1b).
   const textes = m.questionnaireVersion === "v2" ? await chargerTextesConsole(m) : undefined;
   return (
@@ -77,7 +75,6 @@ export default async function CollaborateurPage({
           etat={examen.etat}
           examen={examen.examen}
           raisons={examen.raisons}
-          peutForcer={peutForcer}
           resultat={resultatExamen}
         />
       ) : null}
