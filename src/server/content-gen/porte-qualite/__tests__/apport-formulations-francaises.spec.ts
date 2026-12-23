@@ -8,20 +8,28 @@ const ok = (type: "A" | "C", html: string) =>
 
 describe("B07 C : angle français", () => {
   it.each([
-    "La réglementation française impose une information.",
-    "Le RGPD et la CNIL encadrent ces traitements.",
-    "L'URSSAF et la TVA changent le calcul.",
-    "Pour une PME française, le choix est simple.",
-    "Le marché français est mûr.",
-    "Un financement Bpifrance existe.",
-    "Le droit français l'exige.",
-    "Le coût est donné en euros.",
+    "La réglementation française impose une information claire des salariés avant tout nouveau déploiement.",
+    "Le RGPD et la CNIL encadrent ces traitements dès que des noms de clients y figurent.",
+    "L'URSSAF et la TVA changent le calcul quand la facture arrive après la fin du mois.",
+    "Pour une PME française, le choix est simple si les factures arrivent déjà au format électronique.",
+    "Le marché français est mûr pour ces outils, car les comptables les utilisent déjà chaque jour.",
+    "Un financement Bpifrance existe pour les entreprises qui lancent un premier projet de ce type.",
+    "Le droit français l'exige dès que la décision prise par l'outil touche un salarié ou un client.",
+    "Le coût est donné en euros et comprend la mise en place ainsi que la formation des équipes.",
   ])("accepte : %s", (t) => expect(ok("C", `<p>${t}</p>`)).toBeNull());
   it.each([
+    "Pensez à la TVA.",
+    "Le RGPD compte. Il faut ensuite prévoir du temps, former les équipes et suivre les résultats chaque mois.",
     "L'employeur choisit un outil.",
     "Les entreprises américaines ont une approche.",
     "Une bonne méthode améliore tout.",
   ])("refuse toujours : %s", (t) => expect(ok("C", `<p>${t}</p>`)).not.toBeNull());
+
+  it("une phrase développée dans un texte de plusieurs phrases suffit", () => {
+    const t =
+      "Voici un point. La TVA sur les notes de frais n'est récupérable que si la facture est conservée.";
+    expect(ok("C", `<p>${t}</p>`)).toBeNull();
+  });
 });
 
 describe("B07 A : effectif en lettres", () => {
