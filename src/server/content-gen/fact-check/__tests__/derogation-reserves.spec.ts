@@ -44,6 +44,12 @@ const demande = (sortie: unknown, o: Record<string, unknown> = {}) =>
   } as never);
 
 describe("analyserReserves", () => {
+  it("un detail enregistré par la génération n'ouvre aucune dérogation", () => {
+    const s = sortieAvecReserve() as { barrieresRelecture: Array<Record<string, unknown>> };
+    s.barrieresRelecture = s.barrieresRelecture.map((b) => ({ ...b, origine: "generation" }));
+    expect(analyserReserves(s).etat).toBe("pas_de_reserve");
+  });
+
   it("avec réserve : 0 contredite, ≥ 1 non vérifiée, liste des phrases", () => {
     const r = analyserReserves(sortieAvecReserve());
     expect(r).toMatchObject({ etat: "avec_reserve", nonVerifiees: 2 });

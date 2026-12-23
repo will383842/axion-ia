@@ -31,6 +31,7 @@ vi.mock("@/auth", () => ({ auth: () => authMock() }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    factCheckClaim: { findMany: async () => [] },
     reviewQueue: {
       updateMany: (args: unknown) => reviewUpdateManyMock(args),
       findUnique: (args: unknown) => reviewFindUniqueMock(args),
