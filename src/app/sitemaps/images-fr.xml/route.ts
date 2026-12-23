@@ -34,7 +34,6 @@ import { SITE_URL } from "@/lib/seo";
 import {
   CACHE_TAGS,
   GALLERY_SEGMENT,
-  LOCALE_BCP47,
   SITEMAP_CACHE_HEADER,
   SITEMAP_CHUNK_SIZE,
 } from "@/server/image-bank/constants";
@@ -238,12 +237,10 @@ export async function repondreImagesFr(page: number, req?: Request): Promise<Res
     const indexUrl = `${SITE_URL}/${LANG}/${GALLERY_SEGMENT[LANG]}`;
     const indexUrlOther = `${SITE_URL}/${OTHER_LANG}/${GALLERY_SEGMENT[OTHER_LANG]}`;
     const indexAlternates = [
-      `<xhtml:link rel="alternate" hreflang="${LOCALE_BCP47[LANG]}" href="${indexUrl}" />`,
+      `<xhtml:link rel="alternate" hreflang="${LANG}" href="${indexUrl}" />`,
       // A-04 : alternate EN émis seulement si EN réactivé (sinon fuite vers 301).
       ...(EN_ENABLED
-        ? [
-            `<xhtml:link rel="alternate" hreflang="${LOCALE_BCP47[OTHER_LANG]}" href="${indexUrlOther}" />`,
-          ]
+        ? [`<xhtml:link rel="alternate" hreflang="${OTHER_LANG}" href="${indexUrlOther}" />`]
         : []),
       `<xhtml:link rel="alternate" hreflang="x-default" href="${indexUrl}" />`,
     ];
@@ -280,8 +277,7 @@ export async function repondreImagesFr(page: number, req?: Request): Promise<Res
       // A-04 : ne pas émettre d'alternate EN quand EN est désactivé (fuite → 301).
       if (!EN_ENABLED && tr.languageCode !== "fr") continue;
       const url = pageUrlFor(SITE_URL, tr.languageCode as "fr" | "en", tr.slug);
-      const code = LOCALE_BCP47[tr.languageCode as "fr" | "en"] ?? tr.languageCode;
-      hreflang.push(`<xhtml:link rel="alternate" hreflang="${code}" href="${url}" />`);
+      hreflang.push(`<xhtml:link rel="alternate" hreflang="${tr.languageCode}" href="${url}" />`);
     }
     // x-default = FR si dispo
     const frTr = image.translations.find((t) => t.languageCode === "fr");

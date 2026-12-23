@@ -48,8 +48,8 @@ export const PATTERN_SEO_SONDEUR_ROBOTS = "47 7 * * *";
 /** Sources du site (lot 31) : tous les jours, 09 h 57 à Paris, après la collecte et le recalcul ; jamais sur la minute 0. Éteinte par `SOURCES_SITE_ENABLED`. */
 export const PATTERN_SEO_SOURCES_SITE = "57 9 * * *";
 
-/** Sondes hors API (lot 15) : le mardi, 09 h 07 à Paris (hors des créneaux du lundi). Éteintes par `SEO_SONDES_ENABLED`. */
-export const PATTERN_SEO_SONDES = "7 9 * * 2";
+/** Sondes hors API (lot 15) : tous les jours, 09 h 07 à Paris ; les sondes lentes ne sont refaites que le mardi. Éteintes par `SEO_SONDES_ENABLED`. */
+export const PATTERN_SEO_SONDES = "7 9 * * *";
 /** Sonde entité (P-ia-13) : le 1er du mois, 10 h 17 à Paris ; jamais sur la minute 0. Éteinte par `ENTITE_SONDE_ENABLED`. */
 export const PATTERN_SEO_ENTITE = "17 10 1 * *";
 /**

@@ -45,6 +45,7 @@ import {
 import { lireSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import { lireControlesCi } from "@/server/seo-pilotage/ci-releve/lecture";
 import { lireAnalytiqueHoraire } from "@/server/seo-pilotage/lecture-unique/analytique-horaire";
+import { lirePlansDuSite } from "@/server/seo-pilotage/lecture-unique/plans-du-site";
 import { resoudreOnglet } from "./_v2/onglets";
 import { lireImagesVideos } from "@/server/seo-pilotage/images-videos/lecture";
 import { controleImagesAffiche } from "./_v2/ControleImages";
@@ -221,6 +222,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       ? await lireControlesCi().catch(() => null)
       : undefined;
   const horaire = ouvert === "exploration" ? await lireAnalytiqueHoraire(prisma) : undefined;
+  const plansDuSite = ouvert === "exploration" ? await lirePlansDuSite(prisma) : undefined;
   // R17 : sous-domaines, réservés aux administrateurs ; `null` = illisible ou jamais relevé.
   const sousDomaines =
     ouvert === "exploration" && (acces.role === "super_admin" || acces.role === "admin")
@@ -290,6 +292,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       sortiesPlan={sortiesPlan}
       controlesCi={controlesCi}
       horaire={horaire}
+      plansDuSite={plansDuSite}
       imagesVideos={imagesVideos}
       sousDomaines={sousDomaines}
       voitLArgent={voitLArgent}

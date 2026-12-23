@@ -949,6 +949,15 @@ export function casUsageEntries(): MetadataRoute.Sitemap {
   return [...hub, ...cas];
 }
 
+/** P-sitemap-7 : adresses portées par le plan de leur famille, donc absentes de `pages.xml` (pas de doublon). */
+const PORTEES_PAR_UN_AUTRE_PLAN: ReadonlySet<string> = new Set([
+  "/carrieres",
+  "/formations",
+  "/formations/secteurs",
+  "/formations/metiers",
+  "/implantations",
+]);
+
 function buildPagesSitemap(
   now: Date,
   hubGuidesIndexable = true,
@@ -968,6 +977,7 @@ function buildPagesSitemap(
     // (règle automatique de `avisPublies`) mais figurait dans pages.xml. Il revient seul au 1er avis.
     if (key === "/avis" && !avisAffiches) continue;
     if (isSlugTemplate(key)) continue;
+    if (PORTEES_PAR_UN_AUTRE_PLAN.has(key as string)) continue;
     // V1-17 : hub /guides vide = noindex, donc hors pages.xml (revient seul avec le 1er guide).
     if (key === "/guides" && !hubGuidesIndexable) continue;
     // Baromètre 2027 (horloge réelle, `now` ici est une date éditoriale) : noindex donc hors pages.xml avant BAROMETRE_DATE_OUVERTURE (1er décembre 2026).

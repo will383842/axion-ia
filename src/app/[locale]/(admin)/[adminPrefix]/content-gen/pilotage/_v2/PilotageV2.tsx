@@ -42,6 +42,8 @@ import { Aujourdhui } from "./Aujourdhui";
 import { AlertesSeoEtats, type LigneAlerteSeo } from "./AlertesSeoEtats";
 import { Exploration } from "./Exploration";
 import { AnalytiqueHoraire } from "./AnalytiqueHoraire";
+import { PlansDuSite } from "./PlansDuSite";
+import type { VuePlans } from "@/server/seo-pilotage/lecture-unique/plans-du-site";
 import type { VueHoraire } from "@/server/seo-pilotage/lecture-unique/analytique-horaire";
 import { SousDomaines } from "./SousDomaines";
 import type { ReleveSousDomaines } from "@/server/seo-pilotage/hote/sous-domaines";
@@ -603,6 +605,8 @@ interface Props {
   readonly controlesCi?: ReadonlyArray<LigneControle> | null | undefined;
   /** Onglet « Exploration » : relevé horaire Cloudflare (`null` = illisible, absent = non chargé). */
   readonly horaire?: VueHoraire | null | undefined;
+  /** Onglet « Exploration » : bloc « Plans du site » (`null` = illisible, absent = non chargé). */
+  readonly plansDuSite?: VuePlans | null | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
   readonly indexNowConfigure?: boolean | undefined;
   /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
@@ -678,6 +682,7 @@ export function PilotageV2({
   controlesCi,
   horaire,
   imagesVideos,
+  plansDuSite,
   voitLArgent = false,
   alertesSeo,
   resultat,
@@ -846,6 +851,7 @@ export function PilotageV2({
           <ControlesCi lignes={controlesCi} />
           <AnalytiqueHoraire vue={horaire} />
           {sousDomaines !== undefined ? <SousDomaines releve={sousDomaines} /> : null}
+          <PlansDuSite vue={plansDuSite} />
         </div>
       ) : null}
       {actif === "ia-bing" ? (

@@ -62,9 +62,10 @@ import {
   alertesCloudflareDerive,
   type DeriveCloudflareLue,
   type RefusRobotsIaLu,
+  alertesPrives,
   alertesSentinelle,
+  constatsPrivesFrais,
   constatsSentinelleFrais,
-  type ConstatSentinelleLu,
   alertesSitemaps,
   type SitemapLu,
   type SondeurRobotsLu,
@@ -622,18 +623,19 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
         alertesChuteTypes(await lireEntreeTypes(d.prisma, maintenant), maintenant),
       )
     : null;
-
-  const constatsSentinelle = await sans<ConstatSentinelleLu[] | null>(async () => {
-    const ligne = await d.prisma.contentGenConfig.findUnique({
-      where: { key: CLE_CONFIG_SONDES },
-      select: { value: true },
-    });
-    return constatsSentinelleFrais(ligne?.value ?? null, maintenant);
-  });
   // P-mesure-2 : éteint sans GSC_APPARENCES_ALERTE_ENABLED ; table absente = `null` = silence.
   const apparences = alerteApparencesActive(env)
     ? await lireApparencesBrutes(d.prisma, maintenant)
     : null;
+  const releveSondes = await sans(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({
+      where: { key: CLE_CONFIG_SONDES },
+      select: { value: true },
+    });
+    return ligne?.value ?? null;
+  });
+  const constatsSentinelle = constatsSentinelleFrais(releveSondes, maintenant);
+  const constatsPrives = constatsPrivesFrais(releveSondes, maintenant);
 
   return [
     ...(types ?? []),
@@ -656,6 +658,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesMotifsJour(motifs, maintenant),
     ...alertesTitresDescriptions(titres, maintenant),
     ...alertesDepense(depense),
+    ...alertesPrives(constatsPrives),
     ...alertesSentinelle(constatsSentinelle),
     ...valeurs,
     ...(ecartsEntite ?? []),

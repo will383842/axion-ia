@@ -17,7 +17,7 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
 import { enJour } from "../ingestion/dates";
-import { etalonner, FENETRE_JOURS, type Etalonnage } from "./etalonnage";
+import { etalonner, FENETRE_JOURS, historiser, type Etalonnage } from "./etalonnage";
 import { calculerCitabilite, HOTE_SITE, TAILLE_HTML_MAX } from "./score";
 
 export const CLE_CONFIG_CITABILITE = "seo_citabilite";
@@ -187,7 +187,13 @@ export async function tacheCitabilite(deps: DepsCitabilite): Promise<IssueCitabi
   if (notes.length === 0) return { issue: "saute", motif: "aucune_page_lue" };
 
   const moyenne = Math.round(notes.reduce((s, n) => s + n.score, 0) / notes.length);
-  const etalonnage = await lireEtalonnageCitations(prisma, notes, maintenant);
+  // Le bloc précédent porte l'historique : un panel illisible ou trop maigre ne l'efface pas.
+  // Base illisible : on lève (rien n'est écrit) plutôt que d'écraser l'historique.
+  const precedent = (await lireNotesCitabilite(prisma))?.etalonnage;
+  const courant = await lireEtalonnageCitations(prisma, notes, maintenant);
+  const etalonnage = courant
+    ? historiser(courant, precedent, enJour(maintenant).slice(0, 7))
+    : precedent;
   const valeur: NotesCitabilite = {
     semaine: lundiDe(enJour(maintenant)),
     calculeLe: maintenant.toISOString(),
