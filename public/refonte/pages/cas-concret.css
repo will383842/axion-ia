@@ -1569,6 +1569,10 @@
     grid-row: 6;
     margin-top: var(--s-3);
   }
+  /* Le petit planning dépasse au-dessus de son dessin : un cran d'air en plus. */
+  .p27.cc--equipe .cc-hero .cc-visuel {
+    margin-top: var(--s-4);
+  }
   .p27.cc--compte .cc-visuel--compte {
     padding-top: 30px;
   }

@@ -459,6 +459,13 @@
     order: -1;
     flex-basis: 100%;
   }
+  .p27 .ch-pages {
+    column-gap: var(--s-1);
+  }
+  .p27 .ch-page--sens {
+    padding-inline: 0.6rem;
+    font-size: var(--fs-small);
+  }
 }
 .p27 a.ch-page:hover {
   background: var(--color-terracotta-soft);
