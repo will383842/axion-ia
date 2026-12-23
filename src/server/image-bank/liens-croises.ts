@@ -10,6 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { isGalleryPageIndexable, slugVilleImage } from "./indexabilite";
 import { IMAGES_MASQUEES } from "@/content/galerie/images-masquees";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
+import { SANS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
 
 interface CandidateTr {
   languageCode: string;
@@ -49,7 +50,7 @@ export async function ficheGalerieDeVille(
         isActive: true,
         deletedAt: null,
         publishedAt: { not: null },
-        AND: [SANS_IMAGES_RETIREES],
+        AND: [SANS_IMAGES_RETIREES, SANS_IMAGES_MASQUEES],
         OR: [
           { targetCity: { startsWith: villeNom, mode: "insensitive" } },
           { geoPlacename: { startsWith: villeNom, mode: "insensitive" } },
@@ -134,7 +135,7 @@ export async function fichesGaleriePourService(
         isActive: true,
         deletedAt: null,
         publishedAt: { not: null },
-        AND: [SANS_IMAGES_RETIREES],
+        AND: [SANS_IMAGES_RETIREES, SANS_IMAGES_MASQUEES],
         translations: { some: { languageCode: "fr", isPublished: true } },
       },
       select: {
