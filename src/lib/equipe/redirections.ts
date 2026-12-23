@@ -29,6 +29,19 @@ export type ClientRedirection = {
   };
 };
 
+/**
+ * L'adresse de cette fiche a-t-elle déjà été en ligne ? Page publiée (`publishedAt`) OU page provisoire mise en
+ * ligne. `provisoireEnLigneAt` est remis à zéro au retrait ; `provisoireGabarit`, posé à la mise en ligne et jamais
+ * effacé, en garde la trace.
+ */
+export function aEteEnLigne(m: {
+  publishedAt?: Date | null;
+  provisoireEnLigneAt?: Date | null;
+  provisoireGabarit?: string | null;
+}): boolean {
+  return Boolean(m.publishedAt || m.provisoireEnLigneAt || m.provisoireGabarit);
+}
+
 let journalDejaFait = false;
 
 function journaliserSecretIndisponible(): void {

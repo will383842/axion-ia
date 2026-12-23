@@ -31,6 +31,7 @@ import {
   controlerGroupesV2,
   schemaReponse,
 } from "@/lib/equipe/donnees";
+import { aEteEnLigne, noterRedirection } from "@/lib/equipe/redirections";
 import { racineSlugPage, textesLibresContiennentFamille } from "@/lib/equipe/regles";
 import { prenomAvecMajuscule } from "./page-provisoire-regles";
 import {
@@ -123,6 +124,8 @@ const SELECTION_EXISTANT = {
   publishedAt: true,
   /** Page provisoire en ligne : l'adresse est figée (D4), « Ma page » ne la recalcule plus. */
   provisoireEnLigneAt: true,
+  /** Trace d'une page provisoire déjà mise en ligne, gardée après son retrait. */
+  provisoireGabarit: true,
   afficherVille: true,
   citySlug: true,
   departmentCode: true,
@@ -401,7 +404,12 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
               existant.slug === racine ||
               (existant.slug.startsWith(`${racine}-`) &&
                 /^\d+$/.test(existant.slug.slice(racine.length + 1)));
-            if (!dejaBonne) Object.assign(donnees, { slug: await premierSlugLibre(t, racine) });
+            if (!dejaBonne) {
+              Object.assign(donnees, { slug: await premierSlugLibre(t, racine) });
+              // Page provisoire retirée puis redemandée sous une autre adresse : l'ancienne a été en ligne, elle garde
+              // son renvoi 307 (un retrait antérieur à l'empreinte n'en avait pas noté).
+              if (aEteEnLigne(existant)) await noterRedirection(t, existant.slug, "retrait");
+            }
           }
           // D4 : la page provisoire est déjà partagée, mais la ville a été retirée depuis : l'adresse est recalculée
           // sans la ville et l'ancienne redirige (308, `previousSlugs`). Une adresse sans ville n'est jamais touchée.
