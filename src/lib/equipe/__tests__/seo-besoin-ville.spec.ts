@@ -2,7 +2,13 @@
 /**
  * Titre, méta, FAQ client, JSON-LD et llms d'un collaborateur : le besoin et la ville, jamais « apporteur ».
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Seules les fonctions pures de `llms` sont jouées : la lecture des pages génériques (base) n'est pas chargée.
+vi.mock("@/lib/equipe/provisoire-lecture", () => ({
+  generiquesIndexables: async () => false,
+  listFichesProvisoires: async () => [],
+}));
 import {
   META_BESOIN_MAX,
   META_BESOIN_MIN,

@@ -22,6 +22,7 @@ const h = vi.hoisted(() => ({
   dossierTx: vi.fn(),
   membre: vi.fn(),
   evenementCree: vi.fn(),
+  annoncer: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -64,6 +65,8 @@ vi.mock("@/lib/equipe/redirections", () => ({ estSlugRedirige: async () => false
 vi.mock("@/server/equipe/types/slugs-hubs", () => ({ slugEstUnHub: async () => false }));
 vi.mock("../page-equipe-eligibilite", () => ({ exclusionsCommunesPage: h.exclusion }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: h.signaler }));
+vi.mock("@/server/equipe/annonce-moteurs", () => ({ annoncerPages: h.annoncer }));
+vi.mock("@/lib/equipe/provisoire-lecture", () => ({ generiquesIndexables: async () => true }));
 
 import { rattraperPagesProvisoires } from "../page-provisoire";
 
@@ -117,6 +120,18 @@ describe("rattraperPagesProvisoires", () => {
       departmentCode: "69",
       consentSource: "contrat_contresigne",
     });
+  });
+
+  it("aucun envoi unitaire aux moteurs : le passage les annonce en un lot", async () => {
+    h.candidats.mockResolvedValue([{ id: "a1" }]);
+    h.dossier.mockResolvedValue(dossier("a1", "1 rue A, 69003 Lyon"));
+    const r = await rattraperPagesProvisoires(
+      T,
+      vi.fn(async () => true),
+    );
+    await new Promise((res) => setTimeout(res, 20));
+    expect(r.crees).toBe(1);
+    expect(h.annoncer).not.toHaveBeenCalled();
   });
 
   it("ne sélectionne que les dossiers contresignés, non résiliés, non effacés", async () => {
