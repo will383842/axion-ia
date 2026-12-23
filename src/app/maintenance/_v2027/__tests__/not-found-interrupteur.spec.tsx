@@ -64,7 +64,7 @@ describe("clé « erreur » allumée", () => {
     expect(html).toContain('data-page="erreur"');
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(html).toMatch(/<form[^>]*action="\/fr\/recherche"/);
-    expect(html.match(/class="err-tuile"/g)).toHaveLength(4);
+    expect(html.match(/class="err-tuile[ "]/g)).toHaveLength(4);
     expect(html).not.toContain("notFoundTitle");
   });
 
