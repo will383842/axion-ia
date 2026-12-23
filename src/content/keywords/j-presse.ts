@@ -217,7 +217,7 @@ export const KW_PRESSE_J: KeywordSeed[] = [
       h1: "Chiffres IA PME France 2026 — Données terrain Axion-IA exploitables par la presse",
       metaTitle: "Étude IA PME France 2026 — Chiffres & Sources | Axion-IA",
       metaDescription:
-        "Axion-IA publie des chiffres terrain sur l'adoption de l'IA en PME françaises : gains de temps, ROI, freins identifiés. À reprendre en citant la source.",
+        "Axion-IA publie des chiffres terrain sur l'adoption de l'IA en PME françaises : gains de temps, ROI, freins. À reprendre en citant la source.",
       h2Variants: [
         "Quels chiffres clés sur l'IA en PME Axion-IA a-t-il collectés en 2026 ?",
         "Méthodologie : comment ces données terrain sont-elles produites ?",

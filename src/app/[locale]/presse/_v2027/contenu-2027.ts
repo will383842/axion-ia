@@ -141,7 +141,7 @@ export const FAQ: ReadonlyArray<QuestionPresse> = [
   {
     q: "Puis-je reprendre vos visuels et vos textes ?",
     r: [
-      "Oui. Les logos en vectoriel, la charte couleur, le portrait du fondateur et les textes prêts à reprendre sont dans le ",
+      "Oui, sauf les photos du fondateur : tous droits réservés, reproduction sur accord écrit préalable. Les logos en vectoriel, la charte couleur et les textes prêts à reprendre sont dans le ",
       { href: CHEMIN_KIT, texte: "kit média" },
       ". Les images de la ",
       { href: "/galerie", texte: "galerie" },

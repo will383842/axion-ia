@@ -6,6 +6,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MICRO_VISUELS } from "@/app/[locale]/presse/_v2027/communique-2027";
+import { FAQ } from "@/app/[locale]/presse/_v2027/contenu-2027";
 import { KW_PRESSE_J } from "@/content/keywords/j-presse";
 import en from "@/messages/en.json";
 import fr from "@/messages/fr.json";
@@ -53,6 +54,17 @@ describe("espace presse : jamais « libres de droits »", () => {
     const ecrits = KW_PRESSE_J.map(({ injection, note }) => ({ injection, note }));
     expect(ecrits.length).toBeGreaterThan(5);
     expect(JSON.stringify(ecrits)).not.toMatch(INTERDIT);
+  });
+
+  // Relecture : ces textes offraient à la reprise un portrait dont la reproduction demande un accord.
+  it("le portrait du fondateur n'est jamais offert à la reprise sans accord", () => {
+    const reponse = FAQ.find((f) => f.q.includes("reprendre vos visuels"));
+    expect(JSON.stringify(reponse)).toMatch(/sauf les photos du fondateur.*accord écrit préalable/);
+    expect(fr.press.kitDescription).toMatch(/tous droits réservés.*accord écrit préalable/);
+    expect(en.press.kitDescription).toMatch(/all rights reserved.*prior written consent/);
+    expect(JSON.stringify([fr.press, en.press])).not.toMatch(
+      /validés pour publication|cleared for publication|prêts à publier|ready-to-publish visuals/,
+    );
   });
 
   it("dit la formule de la galerie", () => {

@@ -214,7 +214,8 @@ export async function GET(
 
   if (format === "jpeg" || format === "jpg") {
     const sharp = (await import("sharp")).default;
-    let jpeg = sharp(buffer).jpeg({ quality: 92 });
+    // Le JPG n'a pas de transparence : sans fond posé, le tour d'un logo détouré sortirait noir.
+    let jpeg = sharp(buffer).flatten({ background: "white" }).jpeg({ quality: 92 });
     // Le JPG garde ses métadonnées de crédit (XMP), droits réservés ou CC BY : sans cela, la
     // conversion les efface et le fichier circule sans mention ni licence. Pour une image réservée
     // (logo compris), `xmpDroits` fait foi : jamais la licence lue en base ni celle du fichier.
