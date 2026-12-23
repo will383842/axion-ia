@@ -37,6 +37,8 @@ import { CorrectionsIndexationVue } from "./CorrectionsIndexation";
 import { Aujourdhui } from "./Aujourdhui";
 import { AlertesSeoEtats, type LigneAlerteSeo } from "./AlertesSeoEtats";
 import { Exploration } from "./Exploration";
+import { SousDomaines } from "./SousDomaines";
+import type { ReleveSousDomaines } from "@/server/seo-pilotage/hote/sous-domaines";
 import type { VueSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import type { JournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
@@ -560,6 +562,8 @@ interface Props {
   readonly objectifs?: VueObjectifs | null | undefined;
   /** Onglets « Exploration » et « Santé » : inventaire des adresses (`null` = illisible, absent = non chargé). */
   readonly inventaire?: VueInventaire | null | undefined;
+  /** Onglet « Exploration », administrateurs : sous-domaines relevés (`null` = pas encore). */
+  readonly sousDomaines?: ReleveSousDomaines | null | undefined;
   /** Onglet « Exploration » : liste « Sorties du plan » (`null` = illisible, absent = non chargée). */
   readonly sortiesPlan?: VueSortiesPlan | null | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
@@ -626,6 +630,7 @@ export function PilotageV2({
   opportunitesValeur,
   objectifs,
   inventaire,
+  sousDomaines,
   sortiesPlan,
   voitLArgent = false,
   alertesSeo,
@@ -772,7 +777,10 @@ export function PilotageV2({
         </div>
       ) : null}
       {actif === "exploration" ? (
-        <Exploration inventaire={inventaire} adminPrefix={adminPrefix} sorties={sortiesPlan} />
+        <div className="space-y-6">
+          <Exploration inventaire={inventaire} adminPrefix={adminPrefix} sorties={sortiesPlan} />
+          {sousDomaines !== undefined ? <SousDomaines releve={sousDomaines} /> : null}
+        </div>
       ) : null}
       {actif === "ia-bing" ? (
         <div className="space-y-8">

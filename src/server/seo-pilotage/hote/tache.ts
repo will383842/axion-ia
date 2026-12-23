@@ -19,6 +19,7 @@ import {
   serialiserRobots,
   TAILLE_MAX_ROBOTS_OCTETS,
 } from "./robots-txt";
+import { etapeSousDomaines, type DepsSousDomaines } from "./sous-domaines";
 
 export const CLE_CONFIG_HOTE = "seo:hote";
 export const HOTE_PAR_DEFAUT = "axion-ia.com";
@@ -66,6 +67,7 @@ export interface DepsHote {
   readonly connexion?: Parameters<typeof verifierConnexion>[1];
   readonly redirection?: Parameters<typeof verifierRedirections>[1];
   readonly domaine?: DepsDomaine;
+  readonly sousDomaines?: Pick<DepsSousDomaines, "resoudre">;
 }
 
 export type IssueHote =
@@ -195,5 +197,13 @@ export async function tacheHote(deps: DepsHote): Promise<IssueHote> {
       description: "Instantané de l'hôte : robots.txt, DNS, TLS, redirections, propriété (lot 25)",
     },
   });
+  // R17 : relevé mensuel, gardé à part ; sa panne ne change pas l'état de l'hôte et ne se dit pas.
+  await etapeSousDomaines(hote, {
+    prisma: deps.prisma,
+    env,
+    maintenant,
+    ...(deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {}),
+    ...deps.sousDomaines,
+  }).catch(() => undefined);
   return { issue: "fait", etat };
 }
