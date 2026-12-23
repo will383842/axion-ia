@@ -101,3 +101,11 @@ export const PATTERN_SEO_ANALYTIQUE_HORAIRE = "19 * * * *";
 export const PATTERN_SEO_ENRICHIS_SERIE = "52 8 * * *";
 /** Plans du site (P-sitemap-1) : tous les jours à 08 h 29 à Paris, après les plans régénérés ; jamais sur la minute 0. Éteinte par `SEO_PLANS_DU_SITE_ENABLED`. */
 export const PATTERN_SEO_PLANS_DU_SITE = "29 8 * * *";
+/** Retraits des offres expirées vers Google (URL_DELETED) : tous les jours à 08 h 12 à Paris ; jamais sur la minute 0. Éteinte par `GOOGLE_INDEXING_API_ENABLED`. */
+export const PATTERN_SEO_OFFRES_GOOGLE = "12 8 * * *";
+
+/** Veille documentaire de Google (G2-2) : le 1er de chaque mois à 08 h 22 à Paris. Éteinte par `SEO_VEILLE_GOOGLE_ENABLED`. */
+export const PATTERN_SEO_VEILLE_DOCS_GOOGLE = "22 8 1 * *";
+
+/** Veille des incidents Google (G2-1) : tous les jours à 07 h 12 à Paris, après l'ingestion de 06 h 37 ; jamais sur la minute 0. Éteinte par `SEO_VEILLE_GOOGLE_ENABLED`. */
+export const PATTERN_SEO_VEILLE_GOOGLE = "12 7 * * *";

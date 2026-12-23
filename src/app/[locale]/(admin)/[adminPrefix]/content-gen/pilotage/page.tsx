@@ -5,6 +5,7 @@
  * Éteint sauf `CONTENT_PILOTAGE_SEO=true`.
  */
 
+import { lireQuotaGoogle, QUOTA_GOOGLE_PAR_JOUR } from "@/server/content-gen/indexing/quota-google";
 import type { Metadata } from "next";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import {
@@ -137,6 +138,14 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "google" && modele.etat === "actif"
       ? await chargerAmeliorationsSeo().catch(() => null)
       : undefined;
+  const quotaOffres =
+    ouvert === "google" && modele.etat === "actif"
+      ? {
+          envoyees: await lireQuotaGoogle(),
+          quota: QUOTA_GOOGLE_PAR_JOUR,
+          allume: process.env.GOOGLE_INDEXING_API_ENABLED === "true",
+        }
+      : null;
   const calendrier =
     ouvert === "google" && modele.etat === "actif"
       ? await chargerCalendrierGoogle().catch(() => null)
@@ -248,6 +257,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       ameliorations={ameliorations}
       motifs={motifs}
       corrections={corrections}
+      quotaOffres={quotaOffres}
       sitemaps={sitemaps}
       decisions={decisions}
       majArticles={majArticles}

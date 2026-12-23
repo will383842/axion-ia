@@ -129,6 +129,14 @@ export const TACHES_SEO_PILOTAGE = [
   "plans-du-site",
   // P-ia-13 : sonde mensuelle des faits d'entité. Éteinte par `ENTITE_SONDE_ENABLED`.
   "entite",
+  // Retraits quotidiens des offres expirées vers Google (URL_DELETED), À LA FIN (un ancien worker l'ignore :
+  // tâche inconnue). Éteinte par `GOOGLE_INDEXING_API_ENABLED`.
+  "offres-google",
+  // G2-1 : veille des incidents Google (fil public, sans clé), À LA FIN (un ancien worker l'ignore :
+  // tâche inconnue). Éteinte par `SEO_VEILLE_GOOGLE_ENABLED`.
+  "veille-google",
+  // G2-2 : veille documentaire mensuelle de Google, À LA FIN. Même interrupteur que G2-1.
+  "veille-docs-google",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -880,6 +888,76 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais une adresse.
       console.log(
         `[seo-pilotage-worker] enrichis-serie (${mode}) : ${b.inspectees} adresse(s) lue(s), ${b.inconnues} inconnue(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "offres-google") {
+      // Interrupteur propre `GOOGLE_INDEXING_API_ENABLED`, lu dans la tâche AVANT toute lecture.
+      const [{ tacheOffresGoogle }, { enqueueGoogleIndexingForUrls }, { lireQuotaGoogle }] =
+        await Promise.all([
+          import("@/server/seo-pilotage/offres-google/tache"),
+          import("@/server/content-gen/indexing/enqueue"),
+          import("@/server/content-gen/indexing/quota-google"),
+        ]);
+      const b = await tacheOffresGoogle({
+        prisma,
+        lireQuota: () => lireQuotaGoogle(),
+        envoyer: async (urls, entityId, evenement) => {
+          await enqueueGoogleIndexingForUrls({
+            entityId,
+            urls,
+            origin: "manual",
+            lifecycleEvent: evenement,
+          });
+        },
+      });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] offres-google sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse.
+      console.log(
+        `[seo-pilotage-worker] offres-google (${mode}) : ${b.retraits} retrait(s), ${b.envoyees} envoyée(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "veille-google") {
+      // Interrupteur propre `SEO_VEILLE_GOOGLE_ENABLED`, lu dans la tâche AVANT tout appel réseau.
+      const { tacheVeilleGoogle } = await import("@/server/seo-pilotage/incidents-google");
+      const b = await tacheVeilleGoogle({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] veille-google sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Un nombre seulement.
+      console.log(`[seo-pilotage-worker] veille-google (${mode}) : ${b.incidents} incident(s)`);
+      return { issue: "fait", tache };
+    }
+    if (tache === "veille-docs-google") {
+      // Interrupteur `SEO_VEILLE_GOOGLE_ENABLED`, lu dans la tâche AVANT tout appel réseau.
+      const { tacheVeilleDocsGoogle } = await import("@/server/seo-pilotage/veille-docs-google");
+      const { notify } = await import("@/server/notifications");
+      const b = await tacheVeilleDocsGoogle({
+        prisma,
+        alerter: async (a) => {
+          const r = await notify({
+            category: "MONITORING_ALERT",
+            payload: {
+              kind: "seo_veille_docs_google",
+              details: { titre: a.titre, detail: a.detail },
+            },
+            dedupKey: a.cle,
+          });
+          return Object.values(r.channels).includes("sent");
+        },
+      });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] veille-docs-google sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement.
+      console.log(
+        `[seo-pilotage-worker] veille-docs-google (${mode}) : ${b.entrees} entrée(s), ${b.nouvelles} nouvelle(s), ${b.touchent} touchent nos tables, ${b.formatsInconnus} source(s) au format inconnu`,
       );
       return { issue: "fait", tache };
     }

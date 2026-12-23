@@ -23,6 +23,7 @@ import {
 } from "../adaptateur/axion-server-content-gen-seo-gsc-client";
 import { archiveApparencesActive, archiverApparences, type ReleveWeb } from "./apparences-archive";
 import { ajouterJours, enJour } from "./dates";
+import { cleParPropriete, estProprieteActuelle, resoudreSiteUrl } from "../adaptateur/propriete";
 
 export const CLE_APPARENCES = "gsc:apparences";
 export const JOURS_APPARENCES = 90;
@@ -60,6 +61,8 @@ export interface ValeurApparences {
 }
 
 export interface DepsApparences {
+  /** P-gsc-12 : autre propriété (défaut : la propriété actuelle). */
+  readonly propriete?: string;
   readonly prisma: Pick<PrismaClient, "contentGenConfig"> &
     Partial<Pick<PrismaClient, "gscApparenceJour">>;
   readonly recherche?: (p: GscSearchAnalyticsParams, d?: GscLotDeps) => Promise<GscLotResultat>;
@@ -108,7 +111,18 @@ export async function tacheApparences(deps: DepsApparences): Promise<IssueAppare
   if ((deps.env ?? process.env)["GSC_APPARENCES_ENABLED"] !== "true") {
     return { issue: "saute", motif: "eteinte" };
   }
-  const recherche = deps.recherche ?? gscSearchAnalytics;
+  const env = deps.env ?? process.env;
+  const { propriete } = deps;
+  const actuelle = estProprieteActuelle(propriete, env);
+  if (!actuelle && resoudreSiteUrl(propriete, env) === null) {
+    return { issue: "saute", motif: "propriete_non_autorisee" };
+  }
+  const lire = deps.recherche ?? gscSearchAnalytics;
+  // Propriété actuelle : appel strictement identique (un seul argument).
+  const recherche: typeof lire = actuelle
+    ? lire
+    : (p, d) => lire(p, { ...d, ...(propriete ? { propriete } : {}) });
+  const cle = cleParPropriete(CLE_APPARENCES, propriete, env);
   const maintenant = (deps.maintenant ?? (() => new Date()))();
   const fin = ajouterJours(enJour(maintenant), -RETARD_JOURS);
   const debut = ajouterJours(fin, -(JOURS_APPARENCES - 1));
@@ -170,15 +184,16 @@ export async function tacheApparences(deps: DepsApparences): Promise<IssueAppare
   };
   const json = JSON.parse(JSON.stringify(valeur)) as object;
   await deps.prisma.contentGenConfig.upsert({
-    where: { key: CLE_APPARENCES },
+    where: { key: cle },
     update: { value: json },
     create: {
-      key: CLE_APPARENCES,
+      key: cle,
       value: json,
       description: "Apparences dans les résultats Google par type de recherche (lot 24, 90 jours)",
     },
   });
-  if (web && archiveApparencesActive(deps.env ?? process.env)) {
+  // La table d'archive n'a pas de colonne de propriété : propriété actuelle seulement.
+  if (actuelle && web && archiveApparencesActive(env)) {
     await archiverApparences({
       prisma: deps.prisma,
       recherche,
