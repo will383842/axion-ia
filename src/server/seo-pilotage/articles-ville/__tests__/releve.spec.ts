@@ -1,0 +1,93 @@
+// P-dc-5 : relevé en lecture seule des articles « mot-clé + ville ».
+import { describe, expect, it, vi } from "vitest";
+import { chargerArticlesVille, releverArticlesVille, villeDuSlug } from "../releve";
+
+const VILLES = new Map([
+  ["lyon", { nom: "Lyon", region: "auvergne-rhone-alpes" }],
+  ["saint-priest", { nom: "Saint-Priest", region: "auvergne-rhone-alpes" }],
+  ["priest", { nom: "Priest", region: "occitanie" }],
+  ["lille", { nom: "Lille", region: "hauts-de-france" }],
+]);
+const commun = Array.from({ length: 30 }, (_, i) => `commun${i}`).join(" ");
+const propre = (p: string) => Array.from({ length: 30 }, (_, i) => `${p}${i}`).join(" ");
+
+describe("villeDuSlug", () => {
+  it("la ville est à la fin de l'adresse, la plus longue l'emporte", () => {
+    expect(villeDuSlug("formation-ia-saint-priest", VILLES)).toBe("saint-priest");
+    expect(villeDuSlug("formation-ia-lyon", VILLES)).toBe("lyon");
+    expect(villeDuSlug("lyon-et-l-ia", VILLES)).toBeNull();
+    expect(villeDuSlug("formation-ia-grandlyon", VILLES)).toBeNull();
+  });
+});
+
+describe("releverArticlesVille", () => {
+  const r = releverArticlesVille(
+    [
+      {
+        slug: "a-lyon",
+        corps: `<p>${commun}</p>`,
+        statut: "published",
+        palier: "tier_1_indexable",
+      },
+      { slug: "b-lille", corps: commun, statut: "published", palier: "tier_2_noindex_follow" },
+      { slug: "c-lyon", corps: propre("z"), statut: "draft", palier: "tier_1_indexable" },
+      { slug: "sans-rapport", corps: commun, statut: "published", palier: "tier_1_indexable" },
+    ],
+    VILLES,
+  );
+  it("compte par état, sans les articles sans ville", () => {
+    expect(r.total).toBe(3);
+    expect(r.parEtat).toEqual({
+      publie_indexable: 1,
+      publie_noindex: 1,
+      brouillon: 1,
+      archive: 0,
+    });
+    expect(r.parRegion).toEqual([
+      { region: "auvergne-rhone-alpes", articles: 2 },
+      { region: "hauts-de-france", articles: 1 },
+    ]);
+  });
+  it("similitude : part des suites de 6 mots retrouvées dans l'article le plus proche", () => {
+    const par = new Map(r.articles.map((a) => [a.slug, a]));
+    expect(par.get("a-lyon")).toMatchObject({ partCommune: 1, proche: "b-lille" });
+    expect(par.get("c-lyon")?.partCommune).toBe(0);
+    expect(r.similitude).toEqual({ forte: 2, moyenne: 0, faible: 1, nonMesuree: 0 });
+  });
+  it("texte trop court : non mesuré, jamais 0 %", () => {
+    const c = releverArticlesVille(
+      [
+        {
+          slug: "a-lyon",
+          corps: "trois mots ici",
+          statut: "published",
+          palier: "tier_1_indexable",
+        },
+      ],
+      VILLES,
+    );
+    expect(c.articles[0]?.partCommune).toBeNull();
+    expect(c.similitude.nonMesuree).toBe(1);
+  });
+});
+
+describe("chargerArticlesVille", () => {
+  const prisma = () => ({
+    articleTranslation: {
+      findMany: vi.fn(async () => []),
+    },
+  });
+  it("éteint par défaut : aucune lecture", async () => {
+    const p = prisma();
+    expect(await chargerArticlesVille(p as never, {}, VILLES)).toBeUndefined();
+    expect(p.articleTranslation.findMany).not.toHaveBeenCalled();
+  });
+  it("base illisible : null, pas un zéro", async () => {
+    const p = {
+      articleTranslation: { findMany: vi.fn(async () => Promise.reject(new Error("x"))) },
+    };
+    expect(
+      await chargerArticlesVille(p as never, { SEO_ARTICLES_VILLE_ENABLED: "true" }, VILLES),
+    ).toBeNull();
+  });
+});

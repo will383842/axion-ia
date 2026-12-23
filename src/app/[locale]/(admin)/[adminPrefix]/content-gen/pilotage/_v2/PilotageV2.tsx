@@ -1,6 +1,8 @@
 // Écran « Visibilité » (ex-« Pilotage SEO & IA », P8) — 7 onglets, lecture seule sauf « Équipe ».
 // Composants serveur. Une valeur inconnue s'écrit « indisponible », jamais 0.
 
+import { ArticlesVille } from "./ArticlesVille";
+import type { ReleveArticlesVille } from "@/server/seo-pilotage/articles-ville/releve";
 import Link from "next/link";
 import {
   AdminBadge,
@@ -601,6 +603,8 @@ interface Props {
   readonly onglet?: string | undefined;
   /** P-images-1 : `undefined` = éteint (bloc absent), `null` = illisible. */
   readonly imagesVideos?: VueImagesVideos | null | undefined;
+  /** P-dc-5 : `undefined` éteint (bloc absent). */
+  readonly articlesVille?: ReleveArticlesVille | "a-calculer" | null | undefined;
   /** Filtre de la liste des pages (onglet « Google »). */
   readonly type?: string | undefined;
 }
@@ -665,6 +669,7 @@ export function PilotageV2({
   controlesCi,
   horaire,
   imagesVideos,
+  articlesVille,
   voitLArgent = false,
   alertesSeo,
   resultat,
@@ -799,6 +804,14 @@ export function PilotageV2({
           <Section id="sec-pages" titre="Pages du site">
             <Pages lignes={m.pages} base={base} type={type} />
           </Section>
+          {articlesVille !== undefined ? (
+            <Section id="sec-articles-ville" titre="Articles « mot-clé + ville »">
+              <ArticlesVille
+                releve={articlesVille}
+                lienCalcul={`/fr/${adminPrefix}/content-gen/pilotage?onglet=google&releve=villes#sec-articles-ville`}
+              />
+            </Section>
+          ) : null}
           <Section id="sec-recherches" titre="Recherches des internautes">
             <Requetes lignes={m.requetes} marqueLibelle={marqueLibelle} />
           </Section>
