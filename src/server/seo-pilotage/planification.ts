@@ -93,3 +93,5 @@ export const PATTERN_SEO_ETALONNAGE_MARQUE = "37 7 * * 3";
 export const PATTERN_SEO_MOTIFS_JOUR = "32 8 * * *";
 /** Propositions de correction par motif (V2-8, K10) : le lundi à 11 h 17 à Paris, hebdomadaire, après les opportunités de 10 h 07 ; jamais sur la minute 0. Éteintes par `SEO_PROPOSITIONS_MOTIFS_ENABLED`. */
 export const PATTERN_SEO_PROPOSITIONS_MOTIFS = "17 11 * * 1";
+/** Relevé horaire Cloudflare (P-obs-6) : toutes les heures à la minute 17 (Paris), après la fin de l'heure ; jamais sur la minute 0. Éteint par `EXPLORATION_HORAIRE_ENABLED`. */
+export const PATTERN_SEO_ANALYTIQUE_HORAIRE = "17 * * * *";
