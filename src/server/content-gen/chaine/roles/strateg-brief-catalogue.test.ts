@@ -154,6 +154,22 @@ describe("C45 : matière du catalogue pour le stratège (titre C502)", () => {
     expect(r.verdict).toBe("pas_de_matiere");
   });
 
+  it("AUD-L33b : un titre avec situations n'est jamais refusé pour apport insuffisant (relance)", async () => {
+    const strateg = entreeDe();
+    const pages = [1, 2, 3].map((n) => ({ ...PAGE[0]!, url: `https://exemple${n}.fr/page` }));
+    const { appel, vus } = modele(
+      {
+        verdict: "pas_d_angle",
+        apportInsuffisant: true,
+        raison: "Les trois pages lues disent déjà tout, avec exemple chiffré et calendrier.",
+      },
+      pages,
+    );
+    await strategeBrief(strateg, appel, new CompteurCout());
+    expect(vus).toHaveLength(2);
+    expect(vus[1]!.user).toContain("reponse-precedente");
+  });
+
   it("refus avant tout appel (hors plan 365) : diagnostic présent", async () => {
     const strateg = entreeDe();
     const { appel, vus } = modele();

@@ -68,14 +68,14 @@ describe("hub — vocabulaire public", () => {
     expect(hub.HUB_DATE_MAJ).toBe("2026-12-05");
   });
 
-  it("interlocuteur Axion-IA.com : texte exact, phrases courtes", () => {
+  it("l'équipe suit le dossier : texte exact, phrases courtes", () => {
     expect(hub.HUB_TRAVAIL_INTRO).toContain(
-      "Votre interlocuteur Axion-IA.com est la personne qui répond à votre premier échange et suit votre dossier, toujours la même.",
+      "L’équipe d’Axion-IA.com suit votre dossier, de votre premier échange à la mise en place.",
     );
     expect(hub.HUB_TRAVAIL_INTRO).not.toContain(" ; nous ");
     const faq = hub.HUB_FAQ.find((f) => f.id === "interlocuteurs");
     expect(faq?.answer).toContain(
-      "Votre interlocuteur Axion-IA.com : la personne qui répond à votre premier échange et suit votre dossier, toujours la même",
+      "L'équipe d'Axion-IA.com suit votre dossier, de votre premier échange jusqu'à la mise en place.",
     );
   });
 

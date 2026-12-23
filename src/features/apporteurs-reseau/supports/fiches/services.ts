@@ -20,7 +20,7 @@ export function ficheServices(): FicheTextes {
       apres: "",
       chapo:
         "Axion-IA.com audite, forme et met l’IA en place dans votre entreprise, partout en France.",
-      pastilles: ["Un seul interlocuteur", "Toute la France", "Sans engagement"],
+      pastilles: ["Une équipe avec vous", "Toute la France", "Sans engagement"],
       arche: "IA",
     },
     avant: [
