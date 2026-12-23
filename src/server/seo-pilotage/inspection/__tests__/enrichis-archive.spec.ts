@@ -1,6 +1,7 @@
 /**
  * P-mesure-3 : résultats enrichis de l'inspection gardés en base, chemin × jour × type.
  */
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 import { detaillerEnrichis, TYPE_AUCUN } from "../enrichis";
@@ -325,5 +326,17 @@ describe("série par type : dernier état connu de chaque chemin", () => {
       serieEnrichisParType({ $queryRaw: vi.fn().mockRejectedValue(err) } as never, J2);
     expect(await avec({ code: "P2010", meta: { code: "42P01" } })).toEqual({ jours: [] });
     expect(await avec(new Error("x"))).toBeNull();
+  });
+});
+
+describe("migration de l'archive", () => {
+  it("est rejouable : chaque création accepte un objet déjà présent", () => {
+    const sql = readFileSync(
+      "prisma/migrations/20261223140000_gsc_inspection_enrichi/migration.sql",
+      "utf8",
+    );
+    const creations = sql.match(/^CREATE .*$/gm) ?? [];
+    expect(creations.length).toBe(4);
+    for (const c of creations) expect(c).toContain(" IF NOT EXISTS ");
   });
 });

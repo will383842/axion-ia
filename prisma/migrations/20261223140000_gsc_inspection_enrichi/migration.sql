@@ -1,6 +1,6 @@
 -- P-mesure-3 : résultats enrichis de l'inspection d'URL, chemin × jour × type.
 -- Création seule : aucune table existante n'est touchée.
-CREATE TABLE "gsc_inspection_enrichi" (
+CREATE TABLE IF NOT EXISTS "gsc_inspection_enrichi" (
     "id" SERIAL NOT NULL,
     "chemin" VARCHAR(1000) NOT NULL,
     "jour" DATE NOT NULL,
@@ -17,8 +17,8 @@ CREATE TABLE "gsc_inspection_enrichi" (
     CONSTRAINT "gsc_inspection_enrichi_pkey" PRIMARY KEY ("id")
 );
 
-CREATE UNIQUE INDEX "gsc_inspection_enrichi_chemin_jour_type_key" ON "gsc_inspection_enrichi"("chemin", "jour", "type");
+CREATE UNIQUE INDEX IF NOT EXISTS "gsc_inspection_enrichi_chemin_jour_type_key" ON "gsc_inspection_enrichi"("chemin", "jour", "type");
 
-CREATE INDEX "gsc_inspection_enrichi_type_jour_idx" ON "gsc_inspection_enrichi"("type", "jour");
+CREATE INDEX IF NOT EXISTS "gsc_inspection_enrichi_type_jour_idx" ON "gsc_inspection_enrichi"("type", "jour");
 
-CREATE INDEX "gsc_inspection_enrichi_jour_idx" ON "gsc_inspection_enrichi"("jour");
+CREATE INDEX IF NOT EXISTS "gsc_inspection_enrichi_jour_idx" ON "gsc_inspection_enrichi"("jour");
