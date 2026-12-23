@@ -27,6 +27,8 @@
 export const PREMIER_ESSAI_MS = 1_000;
 export const DUREE_MAX_MS = 2 * 60 * 1000;
 export const DELAI_REQUETE_MS = 30_000;
+/** Attente avant le second (et dernier) essai de lecture de la page. */
+export const ATTENTE_SECOND_GET_MS = 2_000;
 /** Attente entre deux essais ; le dernier palier se répète jusqu'à `DUREE_MAX_MS`. */
 const ATTENTES_MS = [1_000, 2_000, 3_000, 5_000] as const;
 
@@ -98,14 +100,27 @@ async function essayer(base: string, secret: string, delaiMs: number): Promise<I
   }
 }
 
+/** Lit la page pour la préparer. Un second essai, un seul, sur 5xx ou erreur réseau. */
 async function preparerLaPage(base: string): Promise<void> {
-  try {
-    const statut = await appeler(`${base}${CHEMIN_PAGE_A_PREPARER}`, {}, DELAI_REQUETE_MS);
-    if (statut !== 200) {
-      console.warn(`${PREFIXE} ${CHEMIN_PAGE_A_PREPARER} non préparée : HTTP ${statut}.`);
+  for (let essai = 1; ; essai++) {
+    let motif: string;
+    let passager = true;
+    try {
+      const statut = await appeler(`${base}${CHEMIN_PAGE_A_PREPARER}`, {}, DELAI_REQUETE_MS);
+      if (statut === 200) {
+        console.warn(`${PREFIXE} ${CHEMIN_PAGE_A_PREPARER} prête.`);
+        return;
+      }
+      motif = `HTTP ${statut}`;
+      passager = statut >= 500;
+    } catch (err) {
+      motif = motifReseau(err);
     }
-  } catch (err) {
-    console.warn(`${PREFIXE} ${CHEMIN_PAGE_A_PREPARER} non préparée : ${motifReseau(err)}.`);
+    if (!passager || essai === 2) {
+      console.warn(`${PREFIXE} ${CHEMIN_PAGE_A_PREPARER} non préparée : ${motif}.`);
+      return;
+    }
+    await attendre(ATTENTE_SECOND_GET_MS);
   }
 }
 
@@ -118,7 +133,7 @@ async function recalculer(base: string, secret: string): Promise<void> {
     if (restant <= 0) break;
     const issue = await essayer(base, secret, Math.min(DELAI_REQUETE_MS, restant));
     if (issue.sorte === "ok") {
-      console.warn(`${PREFIXE} pages d'équipe recalculées (essai ${essai + 1}).`);
+      console.warn(`${PREFIXE} pages d'équipe invalidées (essai ${essai + 1}).`);
       await preparerLaPage(base);
       return;
     }

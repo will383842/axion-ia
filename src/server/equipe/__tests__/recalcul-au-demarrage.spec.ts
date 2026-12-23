@@ -131,6 +131,43 @@ describe("recalcul des pages d'équipe au démarrage", () => {
   });
 
   it.each([
+    ["un 503", () => fetchMock.mockResolvedValueOnce(reponse(503))],
+    ["une erreur réseau", () => fetchMock.mockRejectedValueOnce(refusee())],
+  ])("GET de la page sur %s : un second essai, puis « prête »", async (_nom, premierGet) => {
+    fetchMock.mockResolvedValueOnce(reponse(200));
+    premierGet();
+    await demarrer();
+    await vi.advanceTimersByTimeAsync(3 * 60_000);
+    expect(urls()).toEqual([ROUTE, PAGE, PAGE]);
+    expect(journaux.join("\n")).toContain("/fr/equipe prête");
+    expect(journaux.join("\n")).not.toContain("non préparée");
+  });
+
+  it("GET de la page en 500 permanent : deux essais seulement, jamais « prête »", async () => {
+    fetchMock.mockResolvedValueOnce(reponse(200)).mockImplementation(async () => reponse(500));
+    await demarrer();
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    expect(urls()).toEqual([ROUTE, PAGE, PAGE]);
+    expect(journaux.join("\n")).toContain("pages d'équipe invalidées");
+    expect(journaux.join("\n")).toContain("non préparée : HTTP 500");
+    expect(journaux.join("\n")).not.toContain("prête");
+  });
+
+  it("« prête » n'est écrit qu'après un GET à 200", async () => {
+    let repondre: (r: Response) => void = () => {};
+    fetchMock
+      .mockResolvedValueOnce(reponse(200))
+      .mockImplementationOnce(() => new Promise<Response>((ok) => (repondre = ok)));
+    await demarrer();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(journaux.join("\n")).toContain("pages d'équipe invalidées");
+    expect(journaux.join("\n")).not.toContain("prête");
+    repondre(reponse(200));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(journaux.join("\n")).toContain("/fr/equipe prête");
+  });
+
+  it.each([
     ["hors production", "NODE_ENV", "test"],
     ["au build", "DATABASE_URL", "postgresql://stub:stub@stub.invalid:5432/stub"],
     ["coupe-circuit", "EQUIPE_RECALCUL_DEMARRAGE", "false"],
