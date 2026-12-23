@@ -9,6 +9,9 @@
 
 "use server";
 
+import { headers } from "next/headers";
+import { ipVisiteurOuNull } from "@/lib/client-ip";
+import { separerCible } from "@/server/content-gen/shared/activity-log-writer";
 import { LIMITE_APPROBATION_MASSE } from "@/server/content-gen/shared/limite-approbation-masse";
 import {
   CLE_DEROGATION_RESERVES,
@@ -80,7 +83,13 @@ import {
   type ColonnesVersion,
 } from "@/server/content-gen/correction/versions";
 import { peutEcrire } from "@/server/auth/habilitations";
-import { notesApprobationForcee } from "@/server/content-gen/approbation-forcee";
+import {
+  MESSAGE_MOTIF_FORCAGE,
+  SchemaMotifForcage,
+  faitsContredits,
+  messageFaitsContredits,
+  notesApprobationForcee,
+} from "@/server/content-gen/approbation-forcee";
 import { formuleRefuseeEstBloquante } from "@/server/content-gen/brand/formules-refusees";
 import { requireAdmin } from "./_auth";
 import { MESSAGE_FICHE_DEJA_TRAITEE } from "./review-errors";
@@ -1679,9 +1688,12 @@ export async function promoteToTier1(id: string): Promise<ResultatAction> {
  * la charge du job de publication : le worker ne re-bloque pas. Trace dans `reviewNotes` (aucune migration).
  * Restent refusés : une réécriture en cours, une fiche déjà traitée, un texte changé depuis l'affichage et
  * un interdit de publication (doctrine de surface : marque, droit, prix), qui n'est pas la porte qualité.
+ * AUD-L7 : motif écrit obligatoire, journalisé (qui, quand, pourquoi) dans la transaction de
+ * l'approbation ; un fait contredit par la vérification des faits refuse le forçage.
  */
 export async function approveReviewEnForcant(
   id: string,
+  motif: string,
   empreinteTexteVu?: string,
 ): Promise<ResultatAction> {
   const session = await requireAdmin();
@@ -1689,11 +1701,17 @@ export async function approveReviewEnForcant(
     return { ok: false, message: "Votre rôle permet de lire cette page, pas d'y décider." };
   }
   ReviewIdSchema.parse(id);
+  const motifLu = SchemaMotifForcage.safeParse(motif);
+  if (!motifLu.success) return { ok: false, message: MESSAGE_MOTIF_FORCAGE };
   if (empreinteMalFormee(empreinteTexteVu)) return { ok: false, message: MESSAGE_TEXTE_CHANGE };
   try {
     const review = await prisma.reviewQueue.findUnique({
       where: { id },
-      select: { status: true, job: { select: { contentType: true, outputJsonRaw: true } } },
+      select: {
+        status: true,
+        jobId: true,
+        job: { select: { contentType: true, outputJsonRaw: true, outputBlogPostId: true } },
+      },
     });
     if (!review) throw new Error("review_not_found");
     if (review.status !== "pending") return ficheDejaTraitee();
@@ -1716,15 +1734,71 @@ export async function approveReviewEnForcant(
         message: `Interdit de publication dans le texte (${resumerViolations(fautes)}) : même en forçant, ce texte ne part pas.`,
       };
     }
-    const reviewedAt = new Date();
-    const res = await prisma.reviewQueue.updateMany({
-      where: { id, status: "pending", job: { status: { notIn: [...STATUTS_JOB_EN_REECRITURE] } } },
-      data: {
-        status: "approved",
-        reviewedBy: session.userId,
-        reviewNotes: notesApprobationForcee(reviewedAt),
-        reviewedAt,
+    // Fait contredit : avant publication (barrières du texte) ou après (`FactCheckClaim` de
+    // l'article né de ce job). Motif ou pas, il faut d'abord corriger. Lecture en échec = refus.
+    const articleId = review.job?.outputBlogPostId;
+    const claims = await prisma.factCheckClaim.findMany({
+      where: {
+        status: "contradicted",
+        article: {
+          OR: [{ generatedByJobId: review.jobId }, ...(articleId ? [{ id: articleId }] : [])],
+        },
       },
+      select: { claim: true },
+    });
+    const contredits = [
+      ...new Set([
+        ...faitsContredits(review.job?.outputJsonRaw),
+        ...claims.map((c) => c.claim.trim()),
+      ]),
+    ];
+    if (contredits.length > 0) return { ok: false, message: messageFaitsContredits(contredits) };
+    const reviewedAt = new Date();
+    let ipAddress: string | null = null;
+    let userAgent: string | null = null;
+    try {
+      const h = await headers();
+      ipAddress = ipVisiteurOuNull(h)?.slice(0, 64) ?? null;
+      userAgent = h.get("user-agent")?.slice(0, 2000) ?? null;
+    } catch {
+      // Hors requête (tests) : la ligne s'écrit sans IP ni navigateur.
+    }
+    const cible = separerCible(id, {
+      transition: "pending→approved",
+      reviewId: id,
+      forcer: true,
+      motif: motifLu.data,
+      par: session.userId,
+      le: reviewedAt.toISOString(),
+    });
+    // Approbation ET trace dans la même transaction : jamais un forçage sans son motif au journal.
+    const res = await prisma.$transaction(async (tx) => {
+      const maj = await tx.reviewQueue.updateMany({
+        where: {
+          id,
+          status: "pending",
+          job: { status: { notIn: [...STATUTS_JOB_EN_REECRITURE] } },
+        },
+        data: {
+          status: "approved",
+          reviewedBy: session.userId,
+          reviewNotes: notesApprobationForcee(reviewedAt),
+          reviewedAt,
+        },
+      });
+      if (maj.count === 0) return maj;
+      await tx.activityLog.create({
+        data: {
+          adminUserId: session.userId,
+          action: "content-gen.review.approve-en-forcant",
+          targetType: "ReviewQueue",
+          targetId: cible.targetId,
+          changes: cible.changes as never,
+          ipAddress,
+          userAgent,
+        },
+      });
+      return maj;
     });
     if (res.count === 0) return ficheDejaTraitee();
     try {
@@ -1737,13 +1811,6 @@ export async function approveReviewEnForcant(
         action: "approveReviewEnForcant.enqueue",
       });
     }
-    await logActivity({
-      session,
-      action: "content-gen.review.approve-en-forcant",
-      targetType: "ReviewQueue",
-      targetId: UUID_JOURNAL.test(id) ? id : null,
-      changes: { transition: "pending→approved", reviewId: id, forcer: true },
-    });
     revalidatePath(adminBase());
     return { ok: true };
   } catch (e) {

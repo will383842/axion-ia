@@ -198,6 +198,7 @@ describe("Bloques : « Approuver quand même » (C52)", () => {
     );
     expect(html).toContain("Approuver quand même");
     expect(html).toContain("Oui, approuver et publier");
+    expect(html).toMatch(/<textarea[^>]*name="motifForcage"[^>]*required[^>]*minLength="10"/i);
     expect(html).toContain("est sous le seuil de 60/100");
     expect(html).not.toContain("_blank");
   });

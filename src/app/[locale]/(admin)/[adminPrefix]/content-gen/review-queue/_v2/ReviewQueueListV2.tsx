@@ -7,6 +7,11 @@
 
 import Link from "next/link";
 import {
+  MESSAGE_MOTIF_FORCAGE,
+  MOTIF_FORCAGE_MAX,
+  MOTIF_FORCAGE_MIN,
+} from "@/server/content-gen/approbation-forcee";
+import {
   AdminPageShell,
   AdminPageHeader,
   AdminCard,
@@ -78,7 +83,10 @@ export async function ReviewQueueListV2({
   }
   async function approveEnForcant(_etat: ResultatAction | null, formData: FormData) {
     "use server";
-    return approveReviewEnForcant(String(formData.get("id")));
+    return approveReviewEnForcant(
+      String(formData.get("id")),
+      String(formData.get("motifForcage") ?? ""),
+    );
   }
   async function reject(_etat: ResultatAction | null, formData: FormData) {
     "use server";
@@ -203,6 +211,19 @@ export async function ReviewQueueListV2({
                           <span className="admin-meta">
                             Publie sans tenir compte de la porte qualité.{" "}
                           </span>
+                          <label htmlFor={`motif-forcage-${r.id}`} className="admin-label">
+                            Motif (obligatoire)
+                          </label>
+                          <textarea
+                            id={`motif-forcage-${r.id}`}
+                            name="motifForcage"
+                            required
+                            minLength={MOTIF_FORCAGE_MIN}
+                            maxLength={MOTIF_FORCAGE_MAX}
+                            rows={2}
+                            title={MESSAGE_MOTIF_FORCAGE}
+                            className="admin-input"
+                          />
                           <SubmitButton
                             variant="ghost"
                             pendingLabel="Publication…"

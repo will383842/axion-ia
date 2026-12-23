@@ -3,6 +3,11 @@
 // porte un refus (retenue de la porte, note sous le seuil) ou qu'une approbation vient d'être refusée.
 
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
+import {
+  MESSAGE_MOTIF_FORCAGE,
+  MOTIF_FORCAGE_MAX,
+  MOTIF_FORCAGE_MIN,
+} from "@/server/content-gen/approbation-forcee";
 import { approuverEnForcantDepuisConsole } from "./actions";
 import type { FicheARelire } from "./donnees";
 import type { MessageRelire } from "./message";
@@ -36,9 +41,21 @@ export function ApprouverQuandMeme({
         ) : null}
         <p>
           Cet article sera publié tout de suite, sans tenir compte de la porte qualité (ni la forme,
-          ni le fond). Seuls les interdits de publication de la marque restent bloquants. Votre nom
-          et la date sont notés sur la fiche.
+          ni le fond). Les interdits de publication de la marque et les faits contredits restent
+          bloquants. Votre nom, la date et votre motif sont notés au journal.
         </p>
+        <label htmlFor={`motif-forcage-${fiche.reviewId}`}>Pourquoi publier quand même ?</label>
+        <textarea
+          id={`motif-forcage-${fiche.reviewId}`}
+          name="motifForcage"
+          required
+          minLength={MOTIF_FORCAGE_MIN}
+          maxLength={MOTIF_FORCAGE_MAX}
+          rows={3}
+          title={MESSAGE_MOTIF_FORCAGE}
+          placeholder={`Motif (obligatoire, ${MOTIF_FORCAGE_MIN} à ${MOTIF_FORCAGE_MAX} caractères)`}
+          className="cc-relire-motif"
+        />
         <SubmitButton
           className="cc-btn cc-btn-p cc-sm cc-relire-btn"
           pendingLabel="Publication…"
