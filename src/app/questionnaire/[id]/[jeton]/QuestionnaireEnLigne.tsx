@@ -331,10 +331,10 @@ export function QuestionnaireEnLigne({ questionnaireId, jeton, questions, erreur
             <label htmlFor={`r-${q.id}`}>{q.titre}</label>
           </h1>
           <p className="text-fg-soft mt-2 flex items-start gap-2 text-[18px]">
-            <span className="text-terracotta mt-0.5">
+            <span className="text-terracotta mt-0.5 shrink-0">
               <I d={INFO} />
             </span>
-            <span>{q.aide ?? TEXTES.aideParDefaut}</span>
+            <span id={`a-${q.id}`}>{q.aide ?? TEXTES.aideParDefaut}</span>
           </p>
           {q.puces.length > 0 ? (
             <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label={TEXTES.puces}>
@@ -366,6 +366,7 @@ export function QuestionnaireEnLigne({ questionnaireId, jeton, questions, erreur
           ) : null}
           <textarea
             id={`r-${q.id}`}
+            aria-describedby={`a-${q.id}`}
             rows={3}
             className={`${champ} mt-4`}
             value={r?.t ?? ""}
@@ -524,7 +525,7 @@ export function QuestionnaireEnLigne({ questionnaireId, jeton, questions, erreur
           />
         </div>
         <p className="text-fg-soft mt-5 flex items-start gap-2 text-[18px] leading-relaxed">
-          <span className="text-terracotta mt-1">
+          <span className="text-terracotta mt-1 shrink-0">
             <I d={CADENAS} />
           </span>
           {TEXTES.definitif}

@@ -61,3 +61,7 @@ docs/epingles/contrat/textes-interdits.exemples.json
 
 # Largeurs de lettres des polices, produites par `scripts/image-bank/mesurer-polices.py` : une ligne de données.
 src/lib/galerie/chasses-polices.json
+
+# Contrat de l'annuaire apporteur : copie octet pour octet du fichier publié par
+# le CRM (axion-crm-pro). Un fichier dont le contenu exact est la preuve ne se formate pas.
+docs/contrats/espace-apporteur-v1.json

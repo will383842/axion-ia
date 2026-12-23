@@ -30,6 +30,7 @@ import { ensureAsciiSlug } from "../utils/slug";
 import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { SANS_IMAGES_MASQUEES, SLUGS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
+import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { groupeDeProximite } from "@/content/galerie/classement";
 import { estSousDroitsReserves, genrePhotoFondateur, licenceAffichee } from "../droits-reserves";
 
@@ -210,7 +211,15 @@ export class ImageBankService {
         { url: imageUrl, type: "image_banque", origine: "image-bank-publish" },
       ]);
     }
-    if (contentIndexNowQueue) {
+    // Image cachée ou page non indexable (`isGalleryPageIndexable`) : rien aux moteurs.
+    // Lecture en échec : on n'envoie pas non plus, et la publication reste faite.
+    const image = await prisma.imageAsset
+      .findUnique({
+        where: { id: imageId },
+        select: { module: true, targetCity: true, geoPlacename: true },
+      })
+      .catch(() => null);
+    if (contentIndexNowQueue && image && isGalleryPageIndexable(lang, tr, image)) {
       await contentIndexNowQueue
         .add(`indexnow-image-${tr.slug}`, { urls: [imageUrl], origin: "image-bank-publish" })
         .catch((err) => console.warn("[image-bank.publish] IndexNow enqueue failed:", err));
