@@ -11,16 +11,16 @@
  * caractères, jamais tronqué ; une aide dit de n'y mettre aucune information sensible ; le lien vers la politique de
  * confidentialité est visible au moment de l'envoi.
  */
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { CHAMPS } from "@/server/calendly/formulaire-reservation";
 import type { Erreurs, Valeurs } from "@/server/calendly/formulaire-reservation";
 import { UN_MOT_MAX } from "@/server/calendly/formulaire-reservation";
 import type { QuestionEventType } from "@/server/calendly/questions";
-import type { FormatDemande } from "@/server/calendly/reservation";
+import { MAX_INVITES, type FormatDemande } from "@/server/calendly/reservation";
 
 import { Ico } from "./composants";
-import { FORMULAIRE, type Porte } from "./contenu-2027";
+import { FORMULAIRE, PRIVE, type Porte } from "./contenu-2027";
 
 const FORMATS: Readonly<Record<FormatDemande, { titre: string; picto: string }>> = {
   visio: { titre: "Visio", picto: "i-visio" },
@@ -38,9 +38,26 @@ function pictoDuChoix(choix: string): string {
   return "i-bulle";
 }
 
+/** Liste déroulante d'une question facultative (on peut la laisser vide, un bouton radio ne se décoche pas) : habillage des autres champs. */
+const STYLE_LISTE: CSSProperties = {
+  width: "100%",
+  padding: "14px 16px 14px 52px",
+  border: "2px solid var(--line)",
+  borderRadius: "18px",
+  background: "var(--paper)",
+  color: "var(--fg)",
+  font: "500 1rem/1.4 var(--font)",
+};
+
 export interface PropsFormulaireRdv2027 {
   readonly debutIso: string;
-  readonly porte: Porte;
+  /** Rendez-vous public seulement ; un rendez-vous privé n'a pas de porte et n'en envoie pas. */
+  readonly porte?: Porte;
+  /**
+   * Rendez-vous PRIVÉ : les champs de l'ancien formulaire, ni plus ni moins (questions facultatives, invités, case
+   * d'accord ; ni entreprise, ni « un mot », ni porte), et le lien de secours que citent les messages de l'action.
+   */
+  readonly prive?: { readonly replidUrl: string };
   readonly questions: readonly QuestionEventType[];
   readonly formats: readonly FormatDemande[];
   readonly erreurs?: Erreurs;
@@ -121,6 +138,7 @@ function Champ({
 export function FormulaireRdv2027({
   debutIso,
   porte,
+  prive,
   questions,
   formats,
   erreurs = {},
@@ -143,7 +161,64 @@ export function FormulaireRdv2027({
   const formatsOffres = formats.length > 0 ? formats : (["visio", "telephone"] as const);
   // Seules les questions OBLIGATOIRES de l'événement sont posées : une question facultative vide ne part pas
   // (le serveur l'ignore), et la maquette n'en montre aucune. Une question obligatoire est toujours rendue.
-  const questionsPosees = questions.filter((q) => q.requise);
+  // Rendez-vous privé : toutes sont posées, comme avant (la ville du Tour peut être facultative et préremplie).
+  const questionsPosees = prive ? questions : questions.filter((q) => q.requise);
+
+  // Un message sur ces adresses, ou une saisie conservée, ne reste jamais replié.
+  const invitesOuverts = v(CHAMPS.invites).trim() !== "" || e(CHAMPS.invites) !== undefined;
+
+  // Communs aux deux formulaires, à des places différentes.
+  const champEmail = (
+    <Champ
+      nom={CHAMPS.email}
+      label={FORMULAIRE.email}
+      picto="i-mail"
+      requis
+      erreur={e(CHAMPS.email)}
+    >
+      <input
+        id={CHAMPS.email}
+        name={CHAMPS.email}
+        type="email"
+        inputMode="email"
+        defaultValue={v(CHAMPS.email)}
+        autoComplete="email"
+        autoCapitalize="none"
+        spellCheck={false}
+        enterKeyHint="next"
+        maxLength={254}
+        placeholder="vous@entreprise.fr"
+        required
+        aria-invalid={e(CHAMPS.email) ? true : undefined}
+        aria-describedby={decrit(CHAMPS.email)}
+      />
+    </Champ>
+  );
+  const champTelephone = (
+    <Champ
+      nom={CHAMPS.telephone}
+      label={FORMULAIRE.telephone}
+      picto="i-tel"
+      requis
+      erreur={e(CHAMPS.telephone)}
+      aide={prive ? `${PRIVE.telephoneAide} ${FORMULAIRE.telephoneAide}` : FORMULAIRE.telephoneAide}
+    >
+      <input
+        id={CHAMPS.telephone}
+        name={CHAMPS.telephone}
+        type="tel"
+        inputMode="tel"
+        defaultValue={v(CHAMPS.telephone)}
+        autoComplete="tel"
+        enterKeyHint="next"
+        maxLength={33}
+        placeholder="06 12 34 56 78"
+        required
+        aria-invalid={e(CHAMPS.telephone) ? true : undefined}
+        aria-describedby={decrit(CHAMPS.telephone, true)}
+      />
+    </Champ>
+  );
 
   // Pas de `noValidate`, et c'est voulu : le serveur ne rend `entreprise` obligatoire nulle part (contrat de la PR 3893 : champ
   // FACULTATIF pendant la transition), donc seul l'attribut `required` du navigateur applique la décision de Williams du
@@ -152,14 +227,14 @@ export function FormulaireRdv2027({
     <form action={action} className="form">
       <input type="hidden" name={CHAMPS.debut} value={debutIso} />
       <input type="hidden" name={champLocale} value={locale} />
-      <input type="hidden" name={CHAMPS.porte} value={porte} />
+      {porte ? <input type="hidden" name={CHAMPS.porte} value={porte} /> : null}
       {Object.entries(champsCaches).map(([nom, valeur]) => (
         <input key={nom} type="hidden" name={nom} value={valeur} />
       ))}
       {/* Le serveur exige encore le champ `consent` (contrat inchangé). Le visiteur n'a plus de case : la phrase
           d'information ci-dessous la remplace (décision de Williams du 16/12, relecture du juriste avant bascule).
-          Ce champ n'est ni mémorisé ni transmis : voir la PR. */}
-      <input type="hidden" name={CHAMPS.consent} value="on" />
+          Ce champ n'est ni mémorisé ni transmis : voir la PR. Un rendez-vous privé garde sa case, plus bas. */}
+      {prive ? null : <input type="hidden" name={CHAMPS.consent} value="on" />}
 
       <div aria-hidden="true" className="rd-leurre">
         <label htmlFor={champLeurre}>Ne remplissez pas ce champ</label>
@@ -236,7 +311,7 @@ export function FormulaireRdv2027({
       )}
 
       {questionsPosees.map((q) =>
-        q.type === "single_select" ? (
+        q.type === "single_select" && q.requise ? (
           <fieldset key={q.champ} className={e(q.champ) ? "f err" : "f"} id={q.champ}>
             <legend>
               {q.libelle}
@@ -270,18 +345,35 @@ export function FormulaireRdv2027({
             nom={q.champ}
             label={q.libelle}
             picto={q.type === "phone_number" ? "i-tel" : "i-note"}
-            requis
+            requis={q.requise}
+            facultatif={!q.requise}
             erreur={e(q.champ)}
-            large={q.type === "text"}
+            large={q.type === "text" || q.type === "single_select"}
           >
-            {q.type === "text" ? (
+            {q.type === "single_select" ? (
+              <select
+                id={q.champ}
+                name={q.champ}
+                defaultValue={v(q.champ)}
+                aria-invalid={e(q.champ) ? true : undefined}
+                aria-describedby={decrit(q.champ)}
+                style={STYLE_LISTE}
+              >
+                <option value="">{PRIVE.choisir}</option>
+                {q.choix.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            ) : q.type === "text" ? (
               <textarea
                 id={q.champ}
                 name={q.champ}
                 defaultValue={v(q.champ)}
                 rows={3}
                 maxLength={10_000}
-                required
+                required={q.requise}
                 aria-invalid={e(q.champ) ? true : undefined}
                 aria-describedby={decrit(q.champ)}
               />
@@ -294,7 +386,7 @@ export function FormulaireRdv2027({
                 defaultValue={v(q.champ)}
                 maxLength={2_000}
                 placeholder=" "
-                required
+                required={q.requise}
                 aria-invalid={e(q.champ) ? true : undefined}
                 aria-describedby={decrit(q.champ)}
               />
@@ -320,102 +412,117 @@ export function FormulaireRdv2027({
             aria-describedby={decrit(CHAMPS.nom)}
           />
         </Champ>
-        <Champ
-          nom={CHAMPS.entreprise}
-          label={FORMULAIRE.entreprise}
-          picto="i-entreprise"
-          requis
-          erreur={e(CHAMPS.entreprise)}
-        >
-          <input
-            id={CHAMPS.entreprise}
-            name={CHAMPS.entreprise}
-            type="text"
-            defaultValue={v(CHAMPS.entreprise)}
-            autoComplete="organization"
-            autoCapitalize="sentences"
-            enterKeyHint="next"
-            maxLength={120}
-            placeholder=" "
-            required
-            aria-invalid={e(CHAMPS.entreprise) ? true : undefined}
-            aria-describedby={decrit(CHAMPS.entreprise)}
-          />
-        </Champ>
+        {prive ? (
+          champEmail
+        ) : (
+          <Champ
+            nom={CHAMPS.entreprise}
+            label={FORMULAIRE.entreprise}
+            picto="i-entreprise"
+            requis
+            erreur={e(CHAMPS.entreprise)}
+          >
+            <input
+              id={CHAMPS.entreprise}
+              name={CHAMPS.entreprise}
+              type="text"
+              defaultValue={v(CHAMPS.entreprise)}
+              autoComplete="organization"
+              autoCapitalize="sentences"
+              enterKeyHint="next"
+              maxLength={120}
+              placeholder=" "
+              required
+              aria-invalid={e(CHAMPS.entreprise) ? true : undefined}
+              aria-describedby={decrit(CHAMPS.entreprise)}
+            />
+          </Champ>
+        )}
       </div>
       <div className="lg2">
-        <Champ
-          nom={CHAMPS.email}
-          label={FORMULAIRE.email}
-          picto="i-mail"
-          requis
-          erreur={e(CHAMPS.email)}
-        >
-          <input
-            id={CHAMPS.email}
-            name={CHAMPS.email}
-            type="email"
-            inputMode="email"
-            defaultValue={v(CHAMPS.email)}
-            autoComplete="email"
-            autoCapitalize="none"
-            spellCheck={false}
-            enterKeyHint="next"
-            maxLength={254}
-            placeholder="vous@entreprise.fr"
-            required
-            aria-invalid={e(CHAMPS.email) ? true : undefined}
-            aria-describedby={decrit(CHAMPS.email)}
-          />
-        </Champ>
-        <Champ
-          nom={CHAMPS.telephone}
-          label={FORMULAIRE.telephone}
-          picto="i-tel"
-          requis
-          erreur={e(CHAMPS.telephone)}
-          aide={FORMULAIRE.telephoneAide}
-        >
-          <input
-            id={CHAMPS.telephone}
-            name={CHAMPS.telephone}
-            type="tel"
-            inputMode="tel"
-            defaultValue={v(CHAMPS.telephone)}
-            autoComplete="tel"
-            enterKeyHint="next"
-            maxLength={33}
-            placeholder="06 12 34 56 78"
-            required
-            aria-invalid={e(CHAMPS.telephone) ? true : undefined}
-            aria-describedby={decrit(CHAMPS.telephone, true)}
-          />
-        </Champ>
+        {prive ? null : champEmail}
+        {champTelephone}
       </div>
 
-      <Champ
-        nom={CHAMPS.unMot}
-        label={FORMULAIRE.unMot.replace(" (facultatif)", "")}
-        picto="i-note"
-        requis={false}
-        facultatif
-        large
-        erreur={e(CHAMPS.unMot)}
-        aide={FORMULAIRE.unMotAide}
-      >
-        <textarea
-          id={CHAMPS.unMot}
-          name={CHAMPS.unMot}
-          defaultValue={v(CHAMPS.unMot)}
-          rows={3}
-          // Au-delà de 500 le SERVEUR refuse (jamais de coupe silencieuse) ; l'attribut n'est qu'un confort de saisie.
-          maxLength={UN_MOT_MAX}
-          placeholder={FORMULAIRE.unMotPlaceholder}
-          autoComplete="off"
-          aria-invalid={e(CHAMPS.unMot) ? true : undefined}
-          aria-describedby={decrit(CHAMPS.unMot, true)}
-        />
-      </Champ>
+      {prive ? (
+        <>
+          <details className="suivants" open={invitesOuverts} style={{ marginTop: 0 }}>
+            <summary className="plus">
+              {PRIVE.invites} <Ico nom="i-fl" />
+            </summary>
+            <Champ
+              nom={CHAMPS.invites}
+              label="Adresses e-mail"
+              picto="i-mail"
+              requis={false}
+              facultatif
+              large
+              erreur={e(CHAMPS.invites)}
+              aide={`Une adresse par ligne, ou séparées par des virgules. ${MAX_INVITES} au maximum. Ils recevront la même invitation que vous.`}
+            >
+              <textarea
+                id={CHAMPS.invites}
+                name={CHAMPS.invites}
+                defaultValue={v(CHAMPS.invites)}
+                rows={2}
+                inputMode="email"
+                autoComplete="off"
+                aria-invalid={e(CHAMPS.invites) ? true : undefined}
+                aria-describedby={decrit(CHAMPS.invites, true)}
+              />
+            </Champ>
+          </details>
+          <div className={e(CHAMPS.consent) ? "f err" : "f"}>
+            <Erreur id={`${CHAMPS.consent}-erreur`} message={e(CHAMPS.consent)} />
+            <label
+              htmlFor={CHAMPS.consent}
+              style={{ display: "flex", gap: "12px", alignItems: "flex-start", fontWeight: 500 }}
+            >
+              <input
+                type="checkbox"
+                id={CHAMPS.consent}
+                name={CHAMPS.consent}
+                defaultChecked={v(CHAMPS.consent) === "on"}
+                required
+                aria-invalid={e(CHAMPS.consent) ? true : undefined}
+                aria-describedby={decrit(CHAMPS.consent)}
+                style={{
+                  flex: "none",
+                  width: "24px",
+                  height: "24px",
+                  margin: 0,
+                  accentColor: "var(--color-terracotta)",
+                }}
+              />
+              <span>{PRIVE.accord}</span>
+            </label>
+          </div>
+        </>
+      ) : (
+        <Champ
+          nom={CHAMPS.unMot}
+          label={FORMULAIRE.unMot.replace(" (facultatif)", "")}
+          picto="i-note"
+          requis={false}
+          facultatif
+          large
+          erreur={e(CHAMPS.unMot)}
+          aide={FORMULAIRE.unMotAide}
+        >
+          <textarea
+            id={CHAMPS.unMot}
+            name={CHAMPS.unMot}
+            defaultValue={v(CHAMPS.unMot)}
+            rows={3}
+            // Au-delà de 500 le SERVEUR refuse (jamais de coupe silencieuse) ; l'attribut n'est qu'un confort de saisie.
+            maxLength={UN_MOT_MAX}
+            placeholder={FORMULAIRE.unMotPlaceholder}
+            autoComplete="off"
+            aria-invalid={e(CHAMPS.unMot) ? true : undefined}
+            aria-describedby={decrit(CHAMPS.unMot, true)}
+          />
+        </Champ>
+      )}
 
       <button type="submit" className="btn-p bloc">
         {FORMULAIRE.envoi} <Ico nom="i-fl" />
@@ -423,10 +530,20 @@ export function FormulaireRdv2027({
       <p className="info">
         <Ico nom="i-cadenas" className="cad" />
         <span>
-          <span className="i-l">{FORMULAIRE.information} </span>
+          {prive ? null : <span className="i-l">{FORMULAIRE.information} </span>}
           <a href={FORMULAIRE.confidentialite.href}>{FORMULAIRE.confidentialite.libelle}</a>
         </span>
       </p>
+      {prive ? (
+        <p className="info sec">
+          <span>
+            {PRIVE.secours.question}{" "}
+            <a href={prive.replidUrl} target="_blank" rel="noopener noreferrer">
+              {PRIVE.secours.lien}
+            </a>
+          </span>
+        </p>
+      ) : null}
     </form>
   );
 }

@@ -113,7 +113,14 @@ vi.mock("@/server/reviews/presence", () => ({ avisPublies: vi.fn(async () => eta
 
 import { HeaderV2027 as Header } from "../HeaderV2027";
 import { FooterV2027 as Footer } from "../FooterV2027";
-import { GROUPES_PIED, LEGAL, RESSOURCES_MENU, filtrer, tousLesLiens } from "../nav-registre";
+import {
+  GROUPES_PIED,
+  LEGAL,
+  PRESTATIONS,
+  RESSOURCES_MENU,
+  filtrer,
+  tousLesLiens,
+} from "../nav-registre";
 
 let enTete = "";
 let pied = "";
@@ -162,7 +169,7 @@ describe("en-tête — les 5 entrées de la maquette v2027", () => {
     }
   });
 
-  it("le panneau « Prestations » : la carte Journée IA puis les 5 services — et PAS l'AI Act", () => {
+  it("le panneau « Prestations » : la carte Journée IA puis les 4 services — et PAS l'AI Act, ni le coaching, ni les sites web", () => {
     const doc = analyser(enTete);
     const b = doc.querySelectorAll("header nav button[aria-expanded]")[0]!;
     const panneau = doc.getElementById(b.getAttribute("aria-controls")!)!;
@@ -170,21 +177,56 @@ describe("en-tête — les 5 entrées de la maquette v2027", () => {
       "/fr/journee-ia",
       "/fr/audit",
       "/fr/formations",
+      "/fr/implementation/par-fonction",
       "/fr/implementation",
-      "/fr/un-a-un",
-      "/fr/sites-web-augmentes",
     ]);
     const noms = [...panneau.querySelectorAll(".nv-plist b")].map((x) => x.textContent);
-    expect(noms).toEqual([
-      "Audit IA",
-      "Formations IA",
-      "Mise en place de l’IA",
-      "Coaching IA",
-      "Sites web IA",
-    ]);
+    expect(noms).toEqual(["Audit IA", "Formations IA", "Automatisations", "Mise en place de l’IA"]);
   });
 
-  it("le panneau « Ressources » : 7 entrées, l'AI Act ici et nulle part ailleurs, puis « Toutes les ressources »", () => {
+  it("« Automatisations » : entre Formations IA et Mise en place, dans le registre, le menu téléphone et le pied", () => {
+    expect(PRESTATIONS.map((l) => l.id)).toEqual(["audit", "formations", "auto", "impl"]);
+    const doc = analyser(enTete);
+    const telephone = doc.querySelector("[data-tiroir] details .nv-d-sub")!;
+    const attendus = [
+      "/fr/audit",
+      "/fr/formations",
+      "/fr/implementation/par-fonction",
+      "/fr/implementation",
+    ];
+    expect(hrefs(telephone)).toEqual(attendus);
+    const piedPrestations = analyser(pied).querySelector(".pd-grp")!;
+    expect(hrefs(piedPrestations)).toEqual(["/fr/journee-ia", ...attendus, "/fr/tarifs"]);
+    // Chaque pictogramme du panneau et du menu téléphone existe dans le sprite (sinon : case vide).
+    const appels = [...doc.querySelectorAll(".nv-plist use, .nv-d-sub use")];
+    expect(appels.map((u) => u.getAttribute("href"))).toContain("#nv-auto");
+    for (const u of appels)
+      expect(doc.getElementById(u.getAttribute("href")!.slice(1))).not.toBeNull();
+  });
+
+  it("🔴 coaching et sites web ne sont pas des offres : hors de « Prestations » (menu et pied), toujours atteignables", () => {
+    const horsOffre = ["coach", "sites"];
+    const piedPrestations = GROUPES_PIED.find((g) => g.id === "prestations")!.liens;
+    const piedRessources = GROUPES_PIED.find((g) => g.id === "ressources")!.liens;
+    for (const id of horsOffre) {
+      expect(PRESTATIONS.map((l) => l.id)).not.toContain(id);
+      expect(piedPrestations.map((l) => l.id)).not.toContain(id);
+      expect(RESSOURCES_MENU.map((l) => l.id)).toContain(id);
+      expect(piedRessources.map((l) => l.id)).toContain(id);
+    }
+    const adresses = tousLesLiens().map((l) => l.href);
+    expect(adresses).toEqual(expect.arrayContaining(["/un-a-un", "/sites-web-augmentes"]));
+    // Menu téléphone : premier accordéon = Prestations, second = Ressources.
+    const [prestations, ressources] = [
+      ...analyser(enTete).querySelectorAll("[data-tiroir] details"),
+    ];
+    for (const h of ["/fr/un-a-un", "/fr/sites-web-augmentes"]) {
+      expect(hrefs(prestations!)).not.toContain(h);
+      expect(hrefs(ressources!)).toContain(h);
+    }
+  });
+
+  it("le panneau « Ressources » : 9 entrées, l'AI Act ici et nulle part ailleurs, puis « Toutes les ressources »", () => {
     const doc = analyser(enTete);
     const b = doc.querySelectorAll("header nav button[aria-expanded]")[1]!;
     const panneau = doc.getElementById(b.getAttribute("aria-controls")!)!;
@@ -196,6 +238,8 @@ describe("en-tête — les 5 entrées de la maquette v2027", () => {
       "/fr/faq/ai-act-2026",
       "/fr/blog",
       "/fr/glossaire",
+      "/fr/un-a-un",
+      "/fr/sites-web-augmentes",
       "/fr/ressources",
     ]);
     expect(textes(enTete)).toContain("AI Act : former vos équipes (article 4)");
@@ -211,7 +255,12 @@ describe("en-tête — les 5 entrées de la maquette v2027", () => {
       const doc = analyser(renderToStaticMarkup(await Header()));
       const b = doc.querySelectorAll("header nav button[aria-expanded]")[1]!;
       const panneau = doc.getElementById(b.getAttribute("aria-controls")!)!;
-      expect(hrefs(panneau).slice(-2)).toEqual(["/fr/cas-concrets", "/fr/ressources"]);
+      expect(hrefs(panneau).slice(-4)).toEqual([
+        "/fr/cas-concrets",
+        "/fr/un-a-un",
+        "/fr/sites-web-augmentes",
+        "/fr/ressources",
+      ]);
       expect(hrefs(doc.querySelector("[data-tiroir]")!)).toContain("/fr/cas-concrets");
       const bas = analyser(renderToStaticMarkup(await Footer()));
       expect(hrefs(bas.body).filter((h) => h === "/fr/cas-concrets")).toHaveLength(1);
@@ -494,9 +543,8 @@ describe("pied de page — maquette v2027", () => {
           "La Journée IA",
           "Audit IA",
           "Formations IA",
+          "Automatisations",
           "Mise en place de l’IA",
-          "Coaching IA",
-          "Sites web IA",
           "Tarifs",
         ],
       },
@@ -512,6 +560,8 @@ describe("pied de page — maquette v2027", () => {
           "Glossaire",
           "Comparatifs",
           "Observatoire IA",
+          "Coaching IA",
+          "Sites web IA",
           "Toutes les ressources",
         ],
       },

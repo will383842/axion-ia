@@ -8,7 +8,7 @@
  * Règles de ce fichier :
  *  - AUCUN prix ici. Le seul montant de la navigation est celui de la Journée IA, lu dans `pricing.ts`
  *    par `Header.tsx` et `Footer.tsx` (jamais écrit en dur).
- *  - Les `href` des cinq services viennent de `prestations-nav.ts` (donc du SSOT `services.ts`) : une
+ *  - Les `href` des services viennent de `prestations-nav.ts` (donc du SSOT `services.ts`) : une
  *    route renommée là-bas suit ici sans retouche.
  *  - Les interrupteurs (`avis`, `cas`) ne sont PAS décidés ici : le composant qui rend la liste les lit
  *    (`avisPublies()`, `CAS_CONCRETS_AFFICHES || casConcretsAllumes()`) et retire l'entrée quand ils sont éteints.
@@ -24,6 +24,7 @@ import { PRESTATIONS_NAV } from "../prestations-nav";
 export type IconeNav =
   | "audit"
   | "form"
+  | "auto"
   | "cog"
   | "talk"
   | "web"
@@ -83,7 +84,7 @@ export const JOURNEE_IA: LienNav = {
   en: "The AI Day",
 };
 
-/** Les cinq prestations, dans l'ordre de la maquette. */
+/** Les prestations du menu, dans l'ordre de la maquette (la Journée IA est à part : carte vedette). */
 export const PRESTATIONS: readonly LienNav[] = [
   {
     id: "audit",
@@ -108,6 +109,17 @@ export const PRESTATIONS: readonly LienNav[] = [
     icone: "form",
   },
   {
+    id: "auto",
+    href: "/implementation/par-fonction",
+    fr: "Automatisations",
+    en: "Automations",
+    descFr: "Vos tâches répétitives faites par l’IA, fonction par fonction.",
+    descEn: "Your repetitive tasks done by AI, function by function.",
+    descCourteFr: "Vos tâches répétitives, faites par l’IA.",
+    descCourteEn: "Your repetitive tasks, done by AI.",
+    icone: "auto",
+  },
+  {
     id: "impl",
     href: hrefService("implementation"),
     fr: "Mise en place de l’IA",
@@ -117,28 +129,6 @@ export const PRESTATIONS: readonly LienNav[] = [
     descCourteFr: "L’IA branchée sur vos tâches.",
     descCourteEn: "AI plugged into your tasks.",
     icone: "cog",
-  },
-  {
-    id: "coach",
-    href: hrefService("unAUn"),
-    fr: "Coaching IA",
-    en: "AI coaching",
-    descFr: "Un expert, en tête-à-tête, pour un dirigeant.",
-    descEn: "An expert, one to one, for a manager.",
-    descCourteFr: "Un expert, en tête-à-tête.",
-    descCourteEn: "An expert, one to one.",
-    icone: "talk",
-  },
-  {
-    id: "sites",
-    href: hrefService("sitesWeb"),
-    fr: "Sites web IA",
-    en: "AI websites",
-    descFr: "Votre site répond à vos clients, même le soir.",
-    descEn: "Your website answers your clients, even at night.",
-    descCourteFr: "Votre site répond, même le soir.",
-    descCourteEn: "Your site answers, even at night.",
-    icone: "web",
   },
 ];
 
@@ -178,7 +168,34 @@ export const CAS_CONCRETS: LienNav = {
 };
 
 /**
- * Les ressources (menu « Ressources » de l'en-tête ; 7 entrées, plus « Cas concrets » sous interrupteur, puis
+ * Coaching et sites web : pages en ligne, mais PAS des offres (cinq offres seulement). Rangés en fin de « Ressources »
+ * (menu et pied), jamais dans « Prestations ».
+ */
+export const COACHING: LienNav = {
+  id: "coach",
+  href: hrefService("unAUn"),
+  fr: "Coaching IA",
+  en: "AI coaching",
+  descFr: "Un expert, en tête-à-tête, pour un dirigeant.",
+  descEn: "An expert, one to one, for a manager.",
+  descCourteFr: "Un expert, en tête-à-tête.",
+  descCourteEn: "An expert, one to one.",
+  icone: "talk",
+};
+export const SITES_WEB: LienNav = {
+  id: "sites",
+  href: hrefService("sitesWeb"),
+  fr: "Sites web IA",
+  en: "AI websites",
+  descFr: "Votre site répond à vos clients, même le soir.",
+  descEn: "Your website answers your clients, even at night.",
+  descCourteFr: "Votre site répond, même le soir.",
+  descCourteEn: "Your site answers, even at night.",
+  icone: "web",
+};
+
+/**
+ * Les ressources (menu « Ressources » de l'en-tête ; 7 entrées, « Cas concrets » sous interrupteur, coaching, sites web, puis
  * « Toutes les ressources »). À passer par `filtrer` avant tout rendu.
  */
 export const RESSOURCES_MENU: readonly LienNav[] = [
@@ -238,6 +255,8 @@ export const RESSOURCES_MENU: readonly LienNav[] = [
     icone: "abc",
   },
   CAS_CONCRETS,
+  COACHING,
+  SITES_WEB,
 ];
 
 export const TOUTES_RESSOURCES: LienNav = {
@@ -296,7 +315,7 @@ const PIED_PRESTATIONS: readonly LienNav[] = [JOURNEE_IA, ...PRESTATIONS, TARIFS
 
 export const RESSOURCES_PIED: readonly LienNav[] = [
   // Ordre de la maquette : Guide, Simulateur, Secteurs, FAQ, AI Act, Blog, Glossaire, Comparatifs,
-  // Observatoire, [Cas concrets sous interrupteur], Toutes les ressources.
+  // Observatoire, [Cas concrets sous interrupteur], Coaching, Sites web, Toutes les ressources.
   ...RESSOURCES_MENU.slice(0, 4),
   AI_ACT,
   RESSOURCES_MENU.find((l) => l.id === "blog")!,
@@ -304,6 +323,8 @@ export const RESSOURCES_PIED: readonly LienNav[] = [
   { id: "compar", href: "/comparaisons", fr: "Comparatifs", en: "Comparisons" },
   { id: "obs", href: ROUTES.barometre, fr: "Observatoire IA", en: "AI Observatory" },
   CAS_CONCRETS,
+  COACHING,
+  SITES_WEB,
   { ...TOUTES_RESSOURCES },
 ];
 

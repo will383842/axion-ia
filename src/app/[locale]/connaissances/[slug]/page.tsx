@@ -52,6 +52,7 @@ import { findRelatedKbEntries } from "@/lib/knowledge/related-entries";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
 import { titreAffichable } from "@/lib/knowledge/titre-affichable";
 import { descriptionCourte, texteAffichable, titreCourt } from "@/lib/knowledge/visuel-fiche";
+import { titreDePage } from "./titre-de-page";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -121,6 +122,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { fr: `/connaissances/${slug}`, en: `/connaissances/${slug}` },
     ogType: "article", // VIS-05/SEO-05
   });
+  // Balise `<title>` seule : 60 signes au plus, marque comprise. Le titre de l'aperçu social (OG) ne change pas.
+  meta.title = { absolute: titreDePage(titreSource) };
   // Refonte 2027 : mêmes métadonnées (elles viennent de la fiche), `noindex` en aperçu admin.
   return (await pageNouvelle("connaissances", locale)) ? avecApercu("connaissances", meta) : meta;
 }

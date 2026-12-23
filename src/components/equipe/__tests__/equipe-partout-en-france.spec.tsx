@@ -91,14 +91,13 @@ describe("EquipePartoutEnFrance", () => {
     expect(src).not.toMatch(/\buse(State|Effect|Ref)\b/);
   });
 
-  it("moins de 5 personnes : pas de grand compteur ; 5 et plus : compteur", () => {
-    const { container } = render(<EquipePartoutEnFrance fiches={PROFILS[2]![1]} />);
-    expect(container.querySelector('[data-testid="equipe-france-chiffres"]')).toBeNull();
+  it("aucun bloc de chiffres au-dessus de la carte, même à 5 personnes et plus", () => {
     const cinq = ["a", "b", "c", "d", "e"].map((s, i) =>
       fiche({ slug: s, ville: `V${i}`, departement: ["69", "06", "59", "33", "13"][i]! }),
     );
-    const r = render(<EquipePartoutEnFrance fiches={cinq} />);
-    expect(r.container.querySelector('[data-testid="equipe-france-chiffres"]')).not.toBeNull();
+    const { container } = render(<EquipePartoutEnFrance fiches={cinq} />);
+    expect(container.querySelector('[data-testid="equipe-france-chiffres"]')).toBeNull();
+    expect(container.querySelector("h2")!.parentElement!.textContent).not.toMatch(/\d/);
   });
 
   it("chaque point est un lien de 44 px vers la fiche, posé par la carte de référence", () => {

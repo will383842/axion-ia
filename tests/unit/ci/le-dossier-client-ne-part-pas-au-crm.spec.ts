@@ -47,6 +47,50 @@ const TABLES_LISIBLES_PAR_CE_FICHIER = [
 ];
 const COLONNES_DE_CONTENU = /\b(donnees|texte|reponse|reponses|notes|html|destinataire)\s*:\s*true/;
 
+/**
+ * SECONDE EXCEPTION (V2-24, décision du propriétaire : la contresignature part au CRM
+ * automatiquement, sans IBAN ni commission). La fiche `ApporteurReseau` est annotée dossier-client :
+ * UN fichier peut la lire, en `findMany` seulement, avec la seule liste fermée `SELECT_APPORTEUR`
+ * (identifiant, statut, dates, forme juridique ; figée par `instantane-apporteur.spec.ts`).
+ *
+ * V2-27b : pour suspendre au CRM une personne qui a demandé l'effacement, ce fichier lit AUSSI
+ * l'empreinte de son adresse, sous deux formes exactes (`LECTURES_DES_EMPREINTES`), une fois
+ * chacune. L'empreinte sert à retrouver la demande ; elle ne part jamais.
+ */
+const FICHIER_DU_RESEAU_APPORTEURS = "src/server/crm-sync/reseau-apporteur.ts";
+
+/**
+ * La liste fermée doit être CELLE d'`instantane-apporteur` : importée, jamais redéclarée ni
+ * remplacée sur place par une liste plus large du même nom.
+ */
+function listeFermeeImportee(source: string): boolean {
+  const importee =
+    /\bimport\s*\{(?:[^{}]*,)?\s*SELECT_APPORTEUR\s*(?:,[^{}]*)?\}\s*from\s*["']\.\/instantane-apporteur["']/;
+  const redeclaree = /\b(?:const|let|var|function|class)\s+SELECT_APPORTEUR\b/;
+  return importee.test(source) && !redeclaree.test(source);
+}
+
+/** Formes entières : une colonne, un filtre ou un appel de plus, et la lecture est refusée. */
+const LECTURES_DES_EMPREINTES = [
+  /\.apporteurReseau\.findMany\(\{\s*where: \{ id: \{ in: ids \} \},\s*select: \{ id: true, emailHash: true \},\s*\}\)/,
+  /\.apporteurChangementEmail\.findMany\(\{\s*where: \{ apporteurId: \{ in: ids \}, statut: "confirmee" \},\s*select: \{ apporteurId: true, ancienEmailHash: true \},\s*\}\)/,
+];
+
+/** Les lectures du dossier qui sortent de cette exception (vide = conforme). */
+function horsExceptionReseau(texte: string): string[] {
+  // Motifs sans drapeau `g` : chaque forme n'est admise qu'UNE fois.
+  const source = LECTURES_DES_EMPREINTES.reduce((s, forme) => s.replace(forme, ";"), texte);
+  const lectures = [...source.matchAll(new RegExp(lectureDuDossier().source, "g"))].map(
+    (m) => m[0],
+  );
+  const conformes = source.match(
+    /\.apporteurReseau\.findMany\(\{(?:(?!\binclude\b|\bprisma\b)[\s\S])*?select:\s*SELECT_APPORTEUR,/g,
+  );
+  const fautes = lectures.filter((l) => l !== ".apporteurReseau.findMany");
+  if ((conformes?.length ?? 0) !== lectures.length - fautes.length) fautes.push("select");
+  return fautes;
+}
+
 const IMPORT_CRM =
   /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["'`][^"'`]*server\/crm-sync(?:\/[^"'`]*)?["'`]/;
 
@@ -80,9 +124,53 @@ describe("le dossier client ne part pas au CRM", () => {
     expect(fichiers).toContain("src/server/crm-sync/enqueue.ts");
     const motif = lectureDuDossier();
     const fautifs = fichiers
-      .filter((f) => f !== FICHIER_DE_LA_SYNCHRO_DU_DOSSIER)
+      .filter((f) => f !== FICHIER_DE_LA_SYNCHRO_DU_DOSSIER && f !== FICHIER_DU_RESEAU_APPORTEURS)
       .filter((f) => motif.test(sansCommentaires(lire(f))));
     expect(fautifs, "la synchro CRM lit le dossier client (PA-12) :").toEqual([]);
+  });
+
+  it("l'exception du réseau apporteurs : la fiche seule, par la liste fermée", () => {
+    const source = sansCommentaires(lire(FICHIER_DU_RESEAU_APPORTEURS));
+    expect(lectureDuDossier().test(source)).toBe(true);
+    expect(horsExceptionReseau(source)).toEqual([]);
+    expect(listeFermeeImportee(source)).toBe(true);
+    // Contre-témoins : redéclarée, venue d'ailleurs, renommée à l'import, ou les deux.
+    const bon = `import { SELECT_APPORTEUR, corpsReseau } from "./instantane-apporteur";`;
+    expect(listeFermeeImportee(bon)).toBe(true);
+    for (const faute of [
+      "const SELECT_APPORTEUR = { iban: true };",
+      `import { SELECT_APPORTEUR } from "./autre";`,
+      `import { AUTRE as SELECT_APPORTEUR } from "./instantane-apporteur";`,
+      `${bon}\nconst SELECT_APPORTEUR = { iban: true };`,
+    ])
+      expect(listeFermeeImportee(faute), faute).toBe(false);
+    // Contre-témoins : autre table, autre verbe, sans liste fermée, avec `include`.
+    for (const faute of [
+      "prisma.compteRendu.findMany({ select: SELECT_APPORTEUR, })",
+      "prisma.apporteurReseau.findFirst({ select: SELECT_APPORTEUR, })",
+      "prisma.apporteurReseau.findMany({ where: {} })",
+      "prisma.apporteurReseau.findMany({ select: { iban: true }, })",
+      "prisma.apporteurReseau.findMany({ include: { pieces: true }, select: SELECT_APPORTEUR, })",
+    ])
+      expect(horsExceptionReseau(faute), faute).not.toEqual([]);
+  });
+
+  it("l'exception du réseau apporteurs : l'empreinte d'adresse, sous deux formes exactes", () => {
+    const fiche =
+      "prisma.apporteurReseau.findMany({ where: { id: { in: ids } }, select: { id: true, emailHash: true }, })";
+    const changement =
+      'prisma.apporteurChangementEmail.findMany({ where: { apporteurId: { in: ids }, statut: "confirmee" }, select: { apporteurId: true, ancienEmailHash: true }, })';
+    expect(horsExceptionReseau(`${fiche};${changement}`)).toEqual([]);
+    // Contre-témoins : lue deux fois, colonne de plus, autre verbe, filtre retiré.
+    for (const faute of [
+      `${fiche};${fiche}`,
+      `${changement};${changement}`,
+      fiche.replace("emailHash: true", "emailHash: true, iban: true"),
+      fiche.replace("findMany", "findFirst"),
+      changement.replace("ancienEmailHash: true", "ancienEmailHash: true, ancienEmail: true"),
+      changement.replace(', statut: "confirmee"', ""),
+    ])
+      expect(horsExceptionReseau(faute), faute).not.toEqual([]);
   });
 
   it("l'exception : un seul fichier, des tables nommées, aucune colonne de contenu", () => {

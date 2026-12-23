@@ -9,11 +9,13 @@
  */
 import { prisma } from "@/lib/prisma";
 
+import { euros } from "../regles";
 import { calculerReleve } from "./calcul";
 import { empreinteControle } from "./empreinte";
 import { lireEntreeReleve } from "./lecture";
 import { formaterNumeroReleve } from "./numerotation";
 import { rendreEtStockerPdfReleve } from "./pdf";
+import { bornesPeriode } from "./periode";
 import { cleR2Releve, colonnesDeContenu, entetePdf } from "./preparation";
 import type { ContenuReleveV1 } from "./types";
 
@@ -27,6 +29,69 @@ export const numeroRectificatif = (numeroOrigine: string, rang: number): string 
   if (!m || rang < 1) throw new Error(`numéro d'origine invalide : ${numeroOrigine}`);
   return formaterNumeroReleve(m[1]!, Number(m[2]), rang);
 };
+
+export const MESSAGE_REPRISE_DETACHEE =
+  "Une reprise a été détachée après ce relevé : le montant en attente de ce mois ne peut plus être recalculé automatiquement. Vérifiez-le à la main.";
+/**
+ * Une reprise de l'apporteur a-t-elle été détachée de son autofacture depuis la coupure
+ * (`libererReprisesBloquees`, tracé au journal) ? Le recalcul ne la verrait plus sur la pièce.
+ * Une reprise dont l'avoir est émis à la coupure ou après n'a jamais compté dans le mois (même borne
+ * que `calcul.ts`) : son détachement est sans effet. Pièce d'avoir inconnue : elle reste retenue.
+ */
+async function repriseDetacheeDepuis(apporteurId: string, coupure: Date): Promise<boolean> {
+  // Une reprise détachée garde son numéro d'avoir : la recherche au journal suit l'index de la cible.
+  const reprises = await prisma.commissionApporteur.findMany({
+    where: { apporteurId, avoirNumero: { not: null } },
+    select: { id: true, avoirNumero: true },
+  });
+  if (reprises.length === 0) return false;
+  const posterieurs = await prisma.pieceAutofactureApporteur.findMany({
+    where: {
+      apporteurId,
+      numero: { in: reprises.flatMap((r) => (r.avoirNumero ? [r.avoirNumero] : [])) },
+      emiseAt: { gte: coupure },
+    },
+    select: { numero: true },
+  });
+  const horsMois = new Set(posterieurs.map((p) => p.numero));
+  const comptees = reprises.filter((r) => !r.avoirNumero || !horsMois.has(r.avoirNumero));
+  if (comptees.length === 0) return false;
+  const trace = await prisma.activityLog.findFirst({
+    where: {
+      targetType: "commission_apporteur",
+      targetId: { in: comptees.map((r) => r.id) },
+      action: "commission_apporteur.reprise_liberee",
+      createdAt: { gte: coupure },
+    },
+    select: { id: true },
+  });
+  return trace !== null;
+}
+
+/**
+ * Message de refus si le recalcul montre moins de lignes en attente d'autofacture (nombre ou total)
+ * que l'origine, sinon `null`.
+ */
+function refusAttentesPerdues(
+  origine: ContenuReleveV1 | null,
+  recalcul: ContenuReleveV1,
+): string | null {
+  const avant = origine?.report?.enAttenteAutofacture ?? [];
+  const apres = recalcul.report.enAttenteAutofacture;
+  const total = (ls: typeof apres) => ls.reduce((s, l) => s + l.montantHtCents, 0);
+  const manquantes = avant.length - apres.length;
+  let constat: string;
+  if (manquantes === 1) {
+    constat = "1 ligne en attente à cette date ne l'est plus (annulée depuis).";
+  } else if (manquantes > 1) {
+    constat = `${manquantes} lignes en attente à cette date ne le sont plus (annulées depuis).`;
+  } else if (total(apres) < total(avant)) {
+    constat = `Le montant en attente à cette date a baissé depuis (de ${euros(total(avant))} à ${euros(total(apres))} HT).`;
+  } else {
+    return null;
+  }
+  return `${constat} Ce relevé ne peut pas être rectifié automatiquement. Vérifiez-le à la main.`;
+}
 
 /**
  * Établit le rectificatif de la version ENVOYÉE la plus récente de la période, à partir des
@@ -59,7 +124,7 @@ export async function etablirRectificatif(
   const versions = await prisma.releveMensuelApporteur.findMany({
     where: { apporteurId: cible.apporteurId, periode: cible.periode },
     orderBy: { rang: "desc" },
-    select: { id: true, numero: true, rang: true, statut: true },
+    select: { id: true, numero: true, rang: true, statut: true, contenu: true },
   });
   const derniere = versions[0];
   if (!derniere || derniere.id !== cible.id) {
@@ -72,8 +137,17 @@ export async function etablirRectificatif(
   const origine = versions.find((v) => v.rang === 0);
   if (!origine) return refus("Relevé d'origine introuvable.");
 
+  if (await repriseDetacheeDepuis(cible.apporteurId, bornesPeriode(cible.periode).coupure)) {
+    return refus(MESSAGE_REPRISE_DETACHEE);
+  }
+
   const entree = await lireEntreeReleve(cible.apporteurId, cible.periode, maintenant);
   const { contenu } = calculerReleve(entree);
+  const attentes = refusAttentesPerdues(
+    origine.contenu as unknown as ContenuReleveV1 | null,
+    contenu,
+  );
+  if (attentes) return refus(attentes);
   if (
     empreinteControle(contenu) === empreinteControle(cible.contenu as unknown as ContenuReleveV1)
   ) {

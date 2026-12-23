@@ -37,6 +37,12 @@ export const CRM_SYNC_BACKLOG_THRESHOLD = 50;
 
 /** Durée de vie de la clé de dédup — couvre toujours la fin du seau horaire. */
 const DEDUP_TTL_SEC = 3600;
+const DEDUP_TTL_JOUR_SEC = 86_400;
+
+/** Les anomalies du réseau apporteurs (V2-24) sont dédoublonnées PAR JOUR, les autres à l'heure. */
+function parJour(kind: CrmSyncAlertKind): boolean {
+  return kind === "reseau_canal" || kind === "reseau_refus";
+}
 
 /**
  * Seau horaire d'une alerte : `crm-sync-alert-backlog-2026081409`.
@@ -46,10 +52,15 @@ const DEDUP_TTL_SEC = 3600;
  * machines est en UTC (piège connu du dépôt), donc un seau « 09 » est le même
  * pour le worker et pour les tests.
  */
-export function crmSyncAlertDedupKey(kind: CrmSyncAlertKind, now: Date = new Date()): string {
+export function crmSyncAlertDedupKey(
+  kind: CrmSyncAlertKind,
+  now: Date = new Date(),
+  suffixe?: string,
+): string {
   const iso = now.toISOString();
   const bucket = `${iso.slice(0, 4)}${iso.slice(5, 7)}${iso.slice(8, 10)}${iso.slice(11, 13)}`;
-  return `crm-sync-alert-${kind}-${bucket}`;
+  const cle = `crm-sync-alert-${kind}-${parJour(kind) ? bucket.slice(0, 8) : bucket}`;
+  return suffixe ? `${cle}-${suffixe}` : cle;
 }
 
 export interface CrmSyncAlertInput {
@@ -57,10 +68,12 @@ export interface CrmSyncAlertInput {
   count?: number | undefined;
   detail?: string | undefined;
   subjectRef?: string | undefined;
+  /** Sépare la déduplication d'un même `kind` ; n'entre pas dans le message. */
+  nature?: string | undefined;
 }
 
 /**
- * Émet une alerte de synchro, dédupliquée à l'heure.
+ * Émet une alerte de synchro, dédupliquée à l'heure (au jour pour le réseau apporteurs).
  *
  * `sync: true` est délibéré : la sévérité `error` ferait normalement partir le
  * dispatch en tâche détachée, or l'appelant est un job BullMQ qui peut se
@@ -78,8 +91,8 @@ export async function alertCrmSync(input: CrmSyncAlertInput): Promise<void> {
         ...(input.detail !== undefined ? { detail: input.detail } : {}),
         ...(input.subjectRef !== undefined ? { subjectRef: input.subjectRef } : {}),
       },
-      dedupKey: crmSyncAlertDedupKey(input.kind),
-      dedupTtlSec: DEDUP_TTL_SEC,
+      dedupKey: crmSyncAlertDedupKey(input.kind, new Date(), input.nature),
+      dedupTtlSec: parJour(input.kind) ? DEDUP_TTL_JOUR_SEC : DEDUP_TTL_SEC,
       sync: true,
     });
   } catch (error) {

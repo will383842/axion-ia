@@ -611,6 +611,10 @@
   text-decoration: none;
   color: var(--color-fg);
 }
+/* Panneau « Prestations » : quatre entrées à côté de la carte, chaque lien remplit sa ligne (aucun vide en dessous). */
+.nv-panel-grid .nv-plist a {
+  height: 100%;
+}
 .nv-plist a:hover {
   background: var(--color-bg);
 }

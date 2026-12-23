@@ -46,14 +46,18 @@ function resiliation(x: Partial<LigneResiliation> = {}): LigneResiliation {
   };
 }
 
-function photo(l: LigneApporteur, r: LigneResiliation | null = null): PhotoApporteur {
-  const res = photoApporteur(l, r);
+function photo(
+  l: LigneApporteur,
+  r: LigneResiliation | null = null,
+  ecarte = false,
+): PhotoApporteur {
+  const res = photoApporteur(l, r, ecarte);
   if (!res.ok) throw new Error(res.motif);
   return res.photo;
 }
 
 function motif(l: LigneApporteur, r: LigneResiliation | null = null): string {
-  const res = photoApporteur(l, r);
+  const res = photoApporteur(l, r, false);
   if (res.ok) throw new Error("un refus était attendu");
   return res.motif;
 }
@@ -180,8 +184,8 @@ describe("règles", () => {
     expect(p).toMatchObject({ statut: "actif", contrat_fin_le: "2026-05-31" });
   });
 
-  it("signe avec une résiliation déjà exécutée : pas de fin, la clé reste", () => {
-    const p = photo(ligne(), resiliation({ executeeAt: LE }));
+  it("sans résiliation : pas de fin, la clé reste", () => {
+    const p = photo(ligne());
     expect(p.contrat_fin_le).toBeNull();
     expect(corpsReseau(p, LE)).toContain('"contrat_fin_le":null');
   });
@@ -233,11 +237,18 @@ describe("règles", () => {
       expect(motif(ligne({ resilieAt }))).toBe("statut_incoherent");
     });
 
-    it.each([
-      ["en cours", null],
-      ["exécutée", LE],
-    ])("avec une résiliation %s : pas de refus", (_nom, executeeAt) => {
-      expect(photo(ligne({ resilieAt }), resiliation({ executeeAt })).statut).toBe("actif");
+    it("avec une résiliation en cours : pas de refus", () => {
+      expect(photo(ligne({ resilieAt }), resiliation({ executeeAt: null })).statut).toBe("actif");
+    });
+
+    it("avec une résiliation exécutée : refus", () => {
+      expect(motif(ligne({ resilieAt }), resiliation({ executeeAt: LE }))).toBe(
+        "statut_incoherent",
+      );
+    });
+
+    it("résiliation exécutée sans resilieAt : refusé aussi", () => {
+      expect(motif(ligne(), resiliation({ executeeAt: LE }))).toBe("statut_incoherent");
     });
 
     it("sans resilieAt ni résiliation : actif", () => {
@@ -247,6 +258,26 @@ describe("règles", () => {
 
   it("emis_le est en ISO 8601", () => {
     expect(JSON.parse(corpsReseau(photo(ligne()), LE)).emis_le).toBe("2026-12-23T12:00:00.000Z");
+  });
+});
+
+describe("demande d'effacement", () => {
+  it("contrat en cours : « suspendu », mêmes six clés, autre empreinte", () => {
+    const p = photo(ligne(), null, true);
+    expect(p).toStrictEqual({ ...photo(ligne()), statut: "suspendu" });
+    expect(Object.keys(JSON.parse(corpsReseau(p, LE)))).toEqual([...CLES_RESEAU]);
+    expect(empreintePhoto(p)).not.toBe(empreintePhoto(photo(ligne())));
+  });
+
+  it("résilié : « termine », la demande ne change rien", () => {
+    const l = ligne({ statut: "resilie", resilieAt: LE });
+    expect(photo(l, null, true)).toStrictEqual(photo(l));
+    expect(photo(l, null, true).statut).toBe("termine");
+  });
+
+  it("ne rattrape aucun refus", () => {
+    const res = photoApporteur(ligne({ signeParSocieteAt: null }), null, true);
+    expect(res).toStrictEqual({ ok: false, motif: "pas_contresigne" });
   });
 });
 

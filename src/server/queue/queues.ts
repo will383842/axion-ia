@@ -771,7 +771,13 @@ export const contentPsiMonitorQueue: Queue | null = connection
 export const contentWeeklyReportQueue: Queue | null = connection
   ? new Queue("content-weekly-report", {
       connection,
-      defaultJobOptions: { ...defaultJobOptions, attempts: 2 },
+      // W1-S6 : survivre à une coupure du relais (nouveaux essais après 1, 2 puis 4 min). Le
+      // worker ne réessaie que si rien n'est parti.
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 4,
+        backoff: { type: "exponential", delay: 60_000 },
+      },
     })
   : null;
 
@@ -1894,6 +1900,18 @@ export async function bootRepeatableJobs(): Promise<void> {
       "dossiers",
       { type: "dossiers" },
       { repeat: { pattern: "*/15 * * * *" }, jobId: "crm-sync-dossiers-cron" },
+    );
+
+    // ── Réseau apporteurs (V2-24) — drapeau fermé ⇒ le passage ne lit rien ──
+    await crmSyncQueue.removeRepeatable(
+      "reseau",
+      { pattern: "7-59/15 * * * *" },
+      "crm-sync-reseau-cron",
+    );
+    await crmSyncQueue.add(
+      "reseau",
+      { type: "reseau" },
+      { repeat: { pattern: "7-59/15 * * * *" }, jobId: "crm-sync-reseau-cron" },
     );
   }
 

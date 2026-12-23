@@ -189,6 +189,8 @@ vi.mock("@/lib/prisma", () => {
 
 import { constaterManquement, regenererAvoirsSansPiece } from "../manquement";
 import { oublierPiecesFigeesDisponible } from "../tva-pieces";
+import { signalerErreurReseau } from "../signaler";
+import { prisma } from "@/lib/prisma";
 
 const MAINTENANT = new Date("2026-10-08T09:00:00Z");
 const FAITS = "L'entreprise a versé une rétrocession à l'apporteur, non déclarée (art. 8.4).";
@@ -344,6 +346,17 @@ describe("manquement ou fraude (art. 4.5 bis)", () => {
       targetId: "P1",
       changes: { faits: FAITS, statutAvant: "confirmee", annulees: 1 },
     });
+  });
+});
+
+describe("AU29 : trace non écrite", () => {
+  it("la libération réussit quand même, et l'échec de la trace est signalé", async () => {
+    etat.lignes = [ligne("a", "due")];
+    const panne = new Error("journal indisponible");
+    vi.mocked(prisma.activityLog.create).mockRejectedValueOnce(panne);
+    expect(await constater()).toMatchObject({ ok: true });
+    expect(etat.lignes[0]!.statut).toBe("annulee");
+    expect(signalerErreurReseau).toHaveBeenCalledWith("manquement : trace non écrite", panne);
   });
 });
 

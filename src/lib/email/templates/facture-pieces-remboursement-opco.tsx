@@ -13,6 +13,7 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutationDeCharge } from "../salutation-de-charge";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
@@ -39,7 +40,6 @@ function field(p: Partial<Payload>, key: keyof Payload, fallback: string): strin
 const COPY = {
   fr: {
     title: "Vos pièces pour le remboursement OPCO",
-    intro: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
     acquittee: (num: string, montant: string, le: string) =>
       `Nous accusons réception du règlement intégral de la facture ${num}` +
       `${montant ? ` (${montant})` : ""}${le ? `, le ${le}` : ""} : cette facture est acquittée.`,
@@ -55,7 +55,6 @@ const COPY = {
   },
   en: {
     title: "Your documents for the OPCO reimbursement",
-    intro: (n: string) => (n ? `Hello ${n},` : "Hello,"),
     acquittee: (num: string, montant: string, le: string) =>
       `We acknowledge full payment of invoice ${num}${montant ? ` (${montant})` : ""}` +
       `${le ? ` on ${le}` : ""}: this invoice is paid.`,
@@ -97,7 +96,7 @@ export function FacturePiecesRemboursementOpcoEmail({
 
   return (
     <EmailLayout famille="A" locale={locale} title={t.title} preview={t.preview}>
-      <Text style={emailStyles.paragraphStyle}>{t.intro(field(p, "clientNom", ""))}</Text>
+      <Text style={emailStyles.paragraphStyle}>{salutationDeCharge(payload, locale)}</Text>
       <Text style={emailStyles.paragraphStyle}>
         {t.acquittee(field(p, "numero", ""), field(p, "montantLabel", ""), field(p, "payeeLe", ""))}
       </Text>

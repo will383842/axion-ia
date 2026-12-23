@@ -653,7 +653,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
               "Construction d'un plan séance par séance calé sur vos outils (Claude, Mistral, GPT-4, outils métier), vos livrables réels et vos contraintes sectorielles montpelliéraines.",
           },
           {
-            step: "Séances pratiques sur vos vrais cas",
+            step: "Séances pratiques sur vos propres cas",
             detail:
               "Chaque séance travaille directement sur vos documents, vos prompts, votre workflow : rédaction médicale, documentation technique, génération de contenus jeux vidéo, analyse agronomique.",
           },
