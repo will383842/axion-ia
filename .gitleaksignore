@@ -143,3 +143,5 @@ dd7fadc32bb721ab23bdbd7ffe44ca622be81d16:.github/workflows/ci.yml:generic-api-ke
 # Nom d'une ligne de réglage en base cité dans une requête SQL, aucune valeur.
 e4b11c830e15c2e2f8e42bd06b2525437f295830:docs/contenu/PROD-365-BRANCHEMENT.md:generic-api-key:414
 fbde23da0e15283cf33ae80175f4f02a2f011c2d:RELECTURE-2851.md:generic-api-key:50
+# Nom d'une ligne de réglage en base (répétition des cas concrets), aucune valeur.
+e8ac31a378f4ae9d4ad1d89e46f496ebf20b51a5:scripts/cas-concrets/repetition-ouverture.mjs:generic-api-key:371
