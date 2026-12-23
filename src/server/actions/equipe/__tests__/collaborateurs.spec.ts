@@ -64,9 +64,16 @@ vi.mock("@/lib/pii-crypto", async (orig) => ({
   ...(await orig<typeof import("@/lib/pii-crypto")>()),
   decryptPii: (v: string) => v.replace(/^enc:/, ""),
 }));
+vi.mock("@/server/equipe/examen/dossier", () => ({
+  construireDossierPage: async () => ({
+    empreinte: "A",
+    etatGardes: { textesPersonne: [], textesPage: [], villePropre: null },
+  }),
+}));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
     apporteurReseau: m.dossier,
+    teamPageRefus: { findUnique: async () => null },
     teamMember: m.tm,
     teamMemberEvent: m.ev,
     city: m.city,
@@ -458,7 +465,7 @@ describe("modifierCollaborateur", () => {
       fiche({ firstName: "Juliette", consentPublication: true }),
       VERSION,
     );
-    expect(r).toEqual({ ok: true, slug: "julie" });
+    expect(r).toEqual({ ok: true, slug: "julie", version: expect.any(String) });
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe");
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe/julie");
     const details = m.ev.create.mock.calls[0]![0].data.details;
@@ -541,7 +548,7 @@ describe("D10 : changement de ville d'une page en ligne", () => {
     m.tm.findUnique.mockResolvedValue(enLigne());
     m.city.findUnique.mockResolvedValue(NANTES);
     const r = await modifierCollaborateur(ID, marie({ citySlug: "nantes" }), VERSION);
-    expect(r).toEqual({ ok: true, slug: "marie-nantes" });
+    expect(r).toEqual({ ok: true, slug: "marie-nantes", version: expect.any(String) });
     const data = m.tm.updateMany.mock.calls[0]![0].data;
     expect(data.slug).toBe("marie-nantes");
     expect(data.previousSlugs).toEqual({ push: "marie-lyon" });
@@ -576,7 +583,7 @@ describe("D10 : changement de ville d'une page en ligne", () => {
       );
       const saisie = marie({ citySlug: "lyon", slug: "marie-nouvelle" });
       const r = await modifierCollaborateur(ID, saisie, VERSION);
-      expect(r).toEqual({ ok: true, slug: "marie-nouvelle" });
+      expect(r).toEqual({ ok: true, slug: "marie-nouvelle", version: expect.any(String) });
       return m.tm.updateMany.mock.calls[0]![0].data;
     };
 
@@ -615,7 +622,7 @@ describe("D10 : changement de ville d'une page en ligne", () => {
     m.tm.findUnique.mockResolvedValue(enLigne());
     m.city.findUnique.mockResolvedValue(LYON);
     const r = await modifierCollaborateur(ID, marie({ citySlug: "lyon" }), VERSION);
-    expect(r).toEqual({ ok: true, slug: "marie-lyon" });
+    expect(r).toEqual({ ok: true, slug: "marie-lyon", version: expect.any(String) });
     const data = m.tm.updateMany.mock.calls[0]![0].data;
     expect(data.slug).toBe("marie-lyon");
     expect(data.previousSlugs).toBeUndefined();
@@ -629,7 +636,7 @@ describe("D10 : changement de ville d'une page en ligne", () => {
     ]);
     const r = await modifierCollaborateur(ID, marie({ departmentCode: "69" }), VERSION);
     // Même racine « marie-rhone » : pas de changement d'adresse.
-    expect(r).toEqual({ ok: true, slug: "marie-rhone" });
+    expect(r).toEqual({ ok: true, slug: "marie-rhone", version: expect.any(String) });
     expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toBeUndefined();
   });
 
@@ -647,7 +654,7 @@ describe("D10 : changement de ville d'une page en ligne", () => {
       { departmentName: "Rhône", latitude: 45.7, longitude: 4.8 },
     ]);
     const r = await modifierCollaborateur(ID, marie({ departmentCode: "69" }), VERSION);
-    expect(r).toEqual({ ok: true, slug: "marie-rhone" });
+    expect(r).toEqual({ ok: true, slug: "marie-rhone", version: expect.any(String) });
     expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toEqual({
       push: "marie-loire-atlantique",
     });
@@ -658,7 +665,7 @@ describe("D10 : changement de ville d'une page en ligne", () => {
     m.city.findUnique.mockResolvedValue(NANTES);
     m.tm.findFirst.mockResolvedValueOnce({ id: "autre" }).mockResolvedValueOnce(null);
     const r = await modifierCollaborateur(ID, marie({ citySlug: "nantes" }), VERSION);
-    expect(r).toEqual({ ok: true, slug: "marie-nantes-2" });
+    expect(r).toEqual({ ok: true, slug: "marie-nantes-2", version: expect.any(String) });
     expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toEqual({ push: "marie-lyon" });
   });
 
@@ -685,7 +692,7 @@ describe("D10 : changement de ville d'une page en ligne", () => {
       marie({ category: "developpeur", citySlug: "nantes" }),
       VERSION,
     );
-    expect(r).toEqual({ ok: true, slug: "marie-lyon" });
+    expect(r).toEqual({ ok: true, slug: "marie-lyon", version: expect.any(String) });
     expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toBeUndefined();
   });
 
@@ -804,7 +811,16 @@ describe("publier : e-mail « Votre page est en ligne » (PUB-1b)", () => {
     m.modifieeSurLeFond.mockResolvedValue(true);
     m.tm.findUnique.mockResolvedValue(apporteur());
     const r = await publierCollaborateur(ID);
-    expect(r).toEqual({ ok: true, slug: "camille-lyon", lienRetrait: "email_page_en_ligne" });
+    expect(r).toEqual({
+      ok: true,
+      slug: "camille-lyon",
+      lienRetrait: "email_page_en_ligne",
+      moteurs: { indexnow: "non_tente", bing: "non_tente" },
+      annonceEteinte: true,
+      avis: [],
+      adresseCorrigee: false,
+      planDuSite: expect.any(Boolean),
+    });
     expect(m.envoyerPageEnLigne).toHaveBeenCalledTimes(1);
     const arg = m.envoyerPageEnLigne.mock.calls[0]![0];
     expect(arg).toMatchObject({
@@ -907,7 +923,16 @@ describe("publier / dépublier", () => {
       }),
     );
     const r = await publierCollaborateur(ID);
-    expect(r).toEqual({ ok: true, slug: "julie", lienRetrait: "sans_email" });
+    expect(r).toEqual({
+      ok: true,
+      slug: "julie",
+      lienRetrait: "sans_email",
+      moteurs: { indexnow: "non_tente", bing: "non_tente" },
+      annonceEteinte: true,
+      avis: [],
+      adresseCorrigee: false,
+      planDuSite: expect.any(Boolean),
+    });
     expect(m.tm.updateMany.mock.calls[0]![0]).toMatchObject({
       where: { id: ID, status: "a_valider" },
       data: { status: "publie", validatedByAdminId: ADMIN, withdrawnAt: null },

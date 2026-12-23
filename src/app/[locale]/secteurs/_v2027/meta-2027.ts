@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 
 import { SITE_URL, buildProductMetadata } from "@/lib/seo";
 
-import { CHEMIN_SECTEURS, HUB, secteurParSlug } from "./contenu-2027";
+import { CHEMIN_SECTEURS, HUB, activiteParSlug, secteurParSlug } from "./contenu-2027";
 
 const ROBOTS = {
   index: true,
@@ -70,10 +70,33 @@ export async function metaSecteur(slug: string): Promise<Metadata> {
   };
 }
 
-/** Gabarit secteur × activité : `noindex, follow` (FICHE-SEO), canonique vers la fiche secteur. */
-export async function metaActivite(slug: string): Promise<Metadata> {
+/** Longueurs plafonnées (résultats de recherche) : 60 signes pour le titre, 150 pour la description. */
+const TITRE_MAX = 60;
+const MARQUE = " · Axion-IA.com";
+
+/** Titre propre à la page ; la marque n'est ajoutée que si elle tient dans les 60 signes. */
+export function titreActivite(nomActivite: string, dans: string): string {
+  const court = `${nomActivite} pour ${dans}`;
+  return court.length + MARQUE.length <= TITRE_MAX ? `${court}${MARQUE}` : court;
+}
+
+/**
+ * Gabarit secteur × activité : titre et description propres à la page, `noindex, follow` et canonique vers la fiche
+ * secteur (FICHE-SEO : la fiche est la page à référencer, l'adresse croisée est en 301 vers elle).
+ */
+export async function metaActivite(slug: string, activite: string): Promise<Metadata> {
   const s = secteurParSlug(slug);
-  if (!s) return {};
+  const a = activiteParSlug(activite);
+  if (!s || !a) return {};
+  const titre = titreActivite(a.nom, s.dans);
+  const description = `${a.appui} Pour ${s.dans}, partout en France.`;
   const base = await metaSecteur(slug);
-  return { ...base, robots: { index: false, follow: true } };
+  return {
+    ...base,
+    title: { absolute: titre },
+    description,
+    openGraph: { ...base.openGraph, title: titre, description },
+    twitter: { ...base.twitter, title: titre, description },
+    robots: { index: false, follow: true },
+  };
 }
