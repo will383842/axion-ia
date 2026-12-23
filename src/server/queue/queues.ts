@@ -34,6 +34,7 @@ import {
   PATTERN_SEO_GSC_TYPES,
   PATTERN_SEO_GSC_HORAIRE,
   PATTERN_SEO_APPARENCES,
+  PATTERN_SEO_APPARENCES_QUOTIDIEN,
   PATTERN_SEO_ETALONNAGE_MARQUE,
   PATTERN_SEO_HOTE,
   PATTERN_SEO_TENDANCES,
@@ -2169,11 +2170,16 @@ export async function bootRepeatableJobs(): Promise<void> {
       { tache: "gsc-horaire", pattern: PATTERN_SEO_GSC_HORAIRE, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
+      // P-mesure-2 : avec l'archive jour × type, le relevé des apparences devient quotidien.
+      const motif =
+        tache === "apparences-gsc" && process.env["GSC_APPARENCES_ARCHIVE_ENABLED"] === "true"
+          ? PATTERN_SEO_APPARENCES_QUOTIDIEN
+          : pattern;
       await seoPilotageQueue.add(
         tache,
         { tache, tick: new Date().toISOString() },
         {
-          repeat: tz ? { pattern, tz } : { pattern },
+          repeat: tz ? { pattern: motif, tz } : { pattern: motif },
           jobId: `seo-pilotage-${tache}-cron`,
         },
       );
