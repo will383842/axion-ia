@@ -740,6 +740,7 @@ export async function updateClientAction(
     fields.contactNomFamille !== undefined;
 
   let nomAVerifier = false;
+  let identiteContactVidee = false;
   try {
     await prisma.$transaction(async (tx) => {
       // B18 : un SIREN écrit sur une fiche EXISTANTE passe par le même verrou et
@@ -818,6 +819,7 @@ export async function updateClientAction(
           parAdminId: session.userId,
         });
         nomAVerifier = contact?.nomAVerifier === true;
+        identiteContactVidee = contact?.identiteVidee === true;
       }
       // `client.mis_a_jour` si la charge a changé. APRÈS la dernière écriture de la fiche :
       // la clé du fait est son `updatedAt` relu.
@@ -841,6 +843,8 @@ export async function updateClientAction(
       ...(fields.contactCivilite !== undefined ? { contactCivilite: { modifie: true } } : {}),
       ...(fields.contactPrenom !== undefined ? { contactPrenom: { modifie: true } } : {}),
       ...(fields.contactNomFamille !== undefined ? { contactNomFamille: { modifie: true } } : {}),
+      // Indicateur seul : un changement de nom vide l'identité sans que la saisie la porte.
+      ...(identiteContactVidee ? { identiteContactVidee: true } : {}),
       ...(opcoAEcrire !== undefined ? { opcoIdentifie: opcoAEcrire } : {}),
       ...(opcoTypeInfere !== undefined ? { opco: opcoTypeInfere } : {}),
       ...(sirenAEcrire !== undefined ? { siren: sirenAEcrire } : {}),

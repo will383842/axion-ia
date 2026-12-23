@@ -58,14 +58,50 @@ describe("l'identité de salutation suit le nom", () => {
     expect(fiche).toMatchObject({ ...IDENTITE_VIDE, contactCivilite: "monsieur" });
   });
 
-  it.each(["LÉA  DUPONT", "  lea dupont ", "Dupont Léa"])(
-    "« %s » n'est pas un changement de nom",
-    async (nom) => {
-      const { fiche, db } = await depart();
-      await definir(db, { clientId: fiche.id, nom, nomCorrige: true });
+  // La même règle sur « Modifier la fiche » (`nomCorrige`) et hors écran.
+  const ECRANS = [
+    { ecran: "Modifier la fiche", nomCorrige: true },
+    { ecran: "hors écran", nomCorrige: false },
+  ];
+
+  async function renommer(avant: string, apres: string, nomCorrige: boolean) {
+    const fiche = ficheClient({ numero: "AXI-CLI-043", raisonSociale: "Fictive SA" });
+    const db = baseEnMemoire({ clients: [fiche] });
+    await definir(db, {
+      clientId: fiche.id,
+      nom: avant,
+      civilite: "madame",
+      prenom: "Léa",
+      nomFamille: "Dupont",
+    });
+    const r = await definir(db, { clientId: fiche.id, nom: apres, nomCorrige });
+    return { fiche, db, r };
+  }
+
+  describe.each(ECRANS)("$ecran", ({ nomCorrige }) => {
+    it.each([
+      ["Léa Dupont", "LEA  dupont"],
+      ["Léa Dupont", "  lea dupont "],
+      ["Léa Dupont", "Dupont Léa"],
+      ["Léa Dupont", "Dupont, Léa."],
+      ["Jean-Paul Roy", "Jean Paul Roy"],
+    ])("« %s » → « %s » : identité gardée, aucune seconde personne", async (avant, apres) => {
+      const { fiche, db, r } = await renommer(avant, apres, nomCorrige);
       expect(fiche).toMatchObject(IDENTITE_LEA);
-    },
-  );
+      expect(db.etat.contacts).toHaveLength(1);
+      expect(r.identiteVidee).toBeUndefined();
+    });
+
+    it.each([
+      ["Maria Sa", "Maria"],
+      ["Léa Dupond", "Léa Dupont"],
+      ["Léa Dupont", "Bruno Martin"],
+    ])("« %s » → « %s » : identité vidée", async (avant, apres) => {
+      const { fiche, r } = await renommer(avant, apres, nomCorrige);
+      expect(fiche).toMatchObject({ contactNom: apres, ...IDENTITE_VIDE });
+      expect(r.identiteVidee).toBe(true);
+    });
+  });
 
   it("nom changé sur une fiche sans personne : l'identité de la fiche n'est pas reprise", async () => {
     const fiche = ficheClient({

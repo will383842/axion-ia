@@ -16,6 +16,7 @@ import {
 } from "@/server/qualiopi/config/flag";
 import { checkTranslationBannedWords } from "@/lib/knowledge/banned-words";
 import { premierInterditDerive, type CodeInterdit } from "@/lib/contenu/interdits-publication";
+import { attribueAUnTiers } from "@/lib/contenu/interdits-publication-doctrine";
 import { SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
 import { findNonSsotPrices } from "@/server/content-gen/quality/price-gate";
 import type { PublicationVideo } from "./contrat";
@@ -29,8 +30,8 @@ export type RegleContenu =
   | "interdit_commun"
   | "prix_non_officiel";
 
-const RE_NOTRE_OFFRE =
-  /(?<![\p{L}])(?:axion|nous|notre|nos|journ[ée]e|audit|formation|accompagnement)/iu;
+/** Une phrase qui parle de nous n'est jamais attribuable à un tiers. */
+const RE_NOUS = /(?<![\p{L}])(?:axion|williams|nous|notre|nos|journ[ée]e ia)(?![\p{L}])/iu;
 
 /** Codes de la liste commune jugés ici par les règles propres ci-dessous (avec leurs réglages). */
 const CODES_REGLES_PROPRES: ReadonlyArray<CodeInterdit> = ["qualiopi", "cpf", "financement-public"];
@@ -114,14 +115,14 @@ export function controlerContenu(p: PublicationVideo, r: ReglagesContenu): Viola
       violations.push({ regle: "interdit_commun", champ });
     }
     // Contrôle de prix des articles. Le seuil de remboursement n'est pas un tarif.
-    // Une transcription peut citer le prix d'un tiers : seules les phrases qui parlent de nous
-    // ou de nos offres sont jugées.
+    // Une transcription peut citer le prix d'un tiers : seule une phrase qui l'attribue clairement
+    // à un tiers nommé, sans parler de nous, est écartée.
     const aJuger =
       champ === "transcription"
         ? texte
-            .split(/(?<=[.!?])\s+/)
-            .filter((phrase) => RE_NOTRE_OFFRE.test(phrase))
-            .join(" ")
+            .split(/(?<=[.!?;])\s+|\n+/)
+            .filter((phrase) => RE_NOUS.test(phrase) || !attribueAUnTiers(phrase))
+            .join("\n")
         : texte;
     const prix = findNonSsotPrices(aJuger, { sanctionsLegalesTolerees: true }).filter(
       (v) => !(v.value === SEUIL_REMBOURSEMENT_EUR && /rembours/i.test(texte)),

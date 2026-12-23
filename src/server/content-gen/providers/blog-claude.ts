@@ -19,10 +19,12 @@ import { anthropicProvider, computeCost } from "./anthropic";
 import { alerterBlogClaude } from "./anthropic-credit-alert";
 import { alerterSeuilPlafond, evaluerAlertesPlafond } from "./blog-claude-alertes-plafond";
 import { BLOG_TYPES, typeClaudeAutorise } from "./types-claude";
+import { PLAFOND_APPEL_USD } from "./blog-claude-plafonds";
 import {
   BORNE_DURE_JOUR_USD,
   BORNE_DURE_MOIS_USD,
   BlogClaudeRefusError,
+  auCentimeSuperieur,
   jourParis,
   reserverCout,
   type Reservation,
@@ -182,6 +184,8 @@ async function compterRelecture(max: number, maintenant: Date): Promise<string> 
 export interface AccordBlogClaude {
   readonly model: string;
   readonly reservation: Reservation;
+  /** Coût maximal réservé (au centime supérieur) : journalisé à côté du coût réel. */
+  readonly coutReserveUsd?: number;
 }
 
 /**
@@ -197,7 +201,12 @@ export async function assertPlafondsClaude(
   fraisFixesUsd = 0,
   /** Rôle inscrit dans `CostLedger.role` (chaîne éditoriale : « strateg », « redacteur »…). */
   roleLedger?: string,
+  /** Plafond de CET appel. Seule la vérification des faits en deux phases le relève. */
+  plafondAppelUsd: number = PLAFOND_APPEL_USD,
 ): Promise<AccordBlogClaude> {
+  if (!nombrePositif(plafondAppelUsd)) {
+    throw refuser("Borne par appel invalide", "config_invalide");
+  }
   if (!(
     typeof fraisFixesUsd === "number" &&
     Number.isFinite(fraisFixesUsd) &&
@@ -246,6 +255,14 @@ export async function assertPlafondsClaude(
     fraisFixesUsd;
 
   try {
+    if (!(coutMaxUsd <= plafondAppelUsd)) {
+      // Le préfixe `plafond_appel` classe l'échec en définitif (reprise du plan, relance des jobs) :
+      // le même appel serait refusé à l'identique.
+      throw refuser(
+        `plafond_appel : ${coutMaxUsd.toFixed(2)} $ au maximum pour un seul appel (limite ${plafondAppelUsd} $), appel refusé avant dépense`,
+        "plafond_appel",
+      );
+    }
     const reservation = await reserverCout({
       jobId: req.jobId,
       model,
@@ -265,7 +282,7 @@ export async function assertPlafondsClaude(
       plafondMoisUsd: plafonds.moisBlogUsd,
       maintenant,
     });
-    return { model, reservation };
+    return { model, reservation, coutReserveUsd: auCentimeSuperieur(coutMaxUsd) };
   } catch (err) {
     if (cleJuge) await redis.decr(cleJuge).catch(() => undefined);
     if (err instanceof BlogClaudeRefusError) {

@@ -275,10 +275,11 @@ export async function collecterFaits(
           construireUser(entree),
           encadrerDonnees(
             "faits-deja-retenus",
-            faits.map((f) => `- ${f.enonce} [${hoteDe(f.url)}, ${f.datePublication}]`).join("\n") ||
+            faits.map((f) => `- ${f.enonce} [${f.url}, ${f.datePublication}]`).join("\n") ||
               "(aucun)",
           ),
           `Le dossier ne tient pas les règles : ${raisonDossier} Trouve d'autres faits, d'autres hôtes, avec une date AAAA-MM-JJ complète. Ne répète pas les faits déjà retenus.`,
+          "Une source contredit un fait déjà retenu ? Ajoute le nouveau fait et mets dans contreditUrl l'une de ces adresses, copiée en entier.",
         ].join("\n\n"),
         maxTokens: MAX_TOKENS_COLLECTEUR,
         outils: ["web_search", "web_fetch"],
