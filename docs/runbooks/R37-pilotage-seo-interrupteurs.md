@@ -230,8 +230,16 @@ ignorée. Si la dépense est encore au-delà d'un plafond, l'arrêt revient auss
 `CONTROLE_MISE_EN_LIGNE_ENABLED` n'est **pas** une variable de Coolify : c'est une variable du dépôt GitHub
 (Settings, Secrets and variables, Actions, Variables), éteinte si absente. À `true`, le job `warm` de
 `deploy-coolify.yml` compte par famille de pages les codes HTTP, les noindex et l'état du cache, les compare
-au déploiement précédent, et alerte la console si une part monte de plus de 2 points. Le premier passage
-n'a rien à comparer : il n'alerte pas. Un échec du contrôle ne touche jamais la mise en ligne.
+au déploiement précédent, et alerte la console si une part monte de plus de 2 points (un gabarit nouveau
+part de 0). Le premier passage n'a rien à comparer : il n'alerte pas sur les gabarits. Un échec du
+contrôle ne touche jamais la mise en ligne.
+
+Il contrôle aussi le favicon (`/favicon.ico` et les `rel=icon` de l'accueil : 200, image, carrée, 48 px ou
+plus pour au moins une, non bloquée pour Googlebot-Image) ; un défaut alerte dès le premier passage,
+une seule fois tant qu'il reste le même. Une adresse d'icône qui change est seulement notée au relevé.
+
+Les 30 derniers relevés sont gardés en base (table `settings`, clé `seo_controles_mise_en_ligne`), sans
+migration. L'alerte arrive sous le titre « Site en ligne : écart au contrôle ».
 
 ## Contrôle automatique
 
