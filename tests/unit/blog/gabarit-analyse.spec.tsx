@@ -176,12 +176,12 @@ describe("GabaritAnalyse", () => {
     for (let n = 1; n <= 5; n++) expect(h).toContain(`id="s${n}"`);
   });
 
-  it("place l'encart du milieu après la 3e section, avec le Diagnostic IA en bouton principal", () => {
+  it("place l'encart du milieu après la 3e section, avec le premier échange gratuit en bouton principal", () => {
     const h = rendre(props());
     const milieu = h.indexOf("cta-milieu");
     expect(milieu).toBeGreaterThan(h.indexOf('id="s3"'));
     expect(milieu).toBeLessThan(h.indexOf('id="s4"'));
-    expect(h).toContain("Diagnostic IA, 45 min");
+    expect(h).toContain("Un premier échange gratuit");
     expect(h).toContain("Journée IA");
   });
 

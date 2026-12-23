@@ -26,7 +26,7 @@ import type { VilleCopy, VilleServiceCopyLocale } from "./types";
 
 // === AUDIT ===
 const AUDIT_FR: VilleServiceCopyLocale = {
-  hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation dyonisienne et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des structures ESS et studios audiovisuels de la Plaine Saint-Denis aux grandes directions logistiques et BTP de l'intercommunalité Plaine Commune.",
+  hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation dyonisienne et chiffre le retour sur investissement à 12-24 mois. L'audit est établi sur devis et s'adresse aux structures ESS et studios audiovisuels de la Plaine Saint-Denis, aux TPE et PME de la logistique et du BTP, ainsi qu'aux collectivités de Plaine Commune.",
   whyHere: [
     "Saint-Denis concentre un tissu B2B en reconversion rapide — Plaine Saint-Denis, hub Pleyel Grand Paris Express, Stade de France — avec des secteurs (logistique, audiovisuel, BTP, ESS) où l'IA opérationnelle délivre un ROI mesurable dès les premières semaines.",
     "La Plaine Saint-Denis représente l'un des plus grands chantiers de reconversion d'Île-de-France : studios de tournage, sociétés de production, prestataires techniques, ESS en croissance — tous secteurs pour lesquels nous avons des cas d'usage déployés.",
@@ -65,13 +65,13 @@ const AUDIT_FR: VilleServiceCopyLocale = {
   pricing: [
     {
       sizeLabel: "TPE",
-      price: "Audit sur place",
+      price: "Audit IA sur devis",
       detail:
         "Adapté aux structures ESS, studios indépendants, artisans et TPE de services dyonisiens jusqu'à une dizaine de collaborateurs.",
     },
     {
       sizeLabel: "PME",
-      price: "Audit Ciblé ou Stratégique PME",
+      price: "Audit IA sur devis",
       detail:
         "Idéal pour les PME logistiques, audiovisuelles, BTP et de services aux entreprises de quelques dizaines à 250 collaborateurs dans le bassin Plaine Commune.",
     },
@@ -91,7 +91,7 @@ const AUDIT_FR: VilleServiceCopyLocale = {
   faq: [
     {
       q: "Combien de temps dure un audit IA Axion-IA.com à Saint-Denis ?",
-      a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+      a: "Tout dépend de ce que vous faites et du nombre de processus à regarder. Un studio audiovisuel, une PME de la logistique et une structure de l'économie sociale n'ont pas le même périmètre. Nous arrêtons la durée avec vous lors du brief de cadrage initial, avant de commencer, pour qu'elle tienne compte de votre organisation.",
     },
     {
       q: "Quel ROI puis-je attendre pour une PME logistique à Saint-Denis ?",

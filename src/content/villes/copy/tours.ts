@@ -79,7 +79,7 @@ export const TOURS_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com à Tours cartographie précisément ce qui peut être automatisé dans votre entreprise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux couvrent toutes les tailles — de la TPE du commerce tourangeau à l'ETI industrielle du bassin (industrie, énergie, agroalimentaire, services) — avec restitution en présentiel dans vos locaux et plan d'action actionnable remis en main propre.",
+        hero: "L'audit IA Axion-IA.com à Tours cartographie précisément ce qui peut être automatisé dans votre entreprise et chiffre le retour sur investissement à 12-24 mois. Il est réalisé sur devis pour les TPE du commerce tourangeau, les PME du bassin (industrie, énergie, agroalimentaire, services), les associations et les collectivités — avec restitution en présentiel dans vos locaux et plan d'action actionnable remis en main propre.",
         whyHere: [
           "Tours est un bassin industriel et tertiaire diversifié avec des ETI et GE de premier plan (STMicroelectronics, SKF, Michelin Joué-lès-Tours, Hutchinson) dont les process industriels, bureautiques et RH sont fortement automatisables.",
           "Le pôle S2E2 (Smart Electricity, siège Tours) génère un tissu de PME et ETI spécialisées en réseaux intelligents et efficacité énergétique — terrain fertile pour des cas IA sur la maintenance prédictive, l'optimisation énergétique et la documentation technique.",
@@ -118,13 +118,13 @@ export const TOURS_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et commerces tourangeaux jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME de services, startups Mame, agences et sous-traitants industriels de Tours Métropole (quelques dizaines à 250 collaborateurs).",
           },
@@ -144,7 +144,7 @@ export const TOURS_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Tours ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Nous n'appliquons pas de forfait de temps. Une PME de l'énergie, un domaine d'œnotourisme et une jeune entreprise du numérique ont des processus différents, plus ou moins nombreux à étudier. Nous fixons la durée avec vous dès le brief de cadrage initial, avant de commencer, en regardant votre activité.",
           },
           {
             q: "Pouvez-vous auditer des process industriels (ERP, GMAO, chaîne de production) ?",
@@ -171,7 +171,7 @@ export const TOURS_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit in Tours precisely maps what can be automated at your company and quantifies the 12-24 month return on investment. Four tiers cover every size — from local micro-businesses to industrial mid-caps across the Tours basin (industry, energy, agrifood, services) — with an in-person read-out at your premises and a concrete action plan handed over face to face.",
+        hero: "Axion-IA.com's AI audit in Tours precisely maps what can be automated at your company and quantifies the 12-24 month return on investment. It is carried out on quote for local micro-businesses, SMEs across the Tours basin (industry, energy, agrifood, services), associations and local authorities — with an in-person read-out at your premises and a concrete action plan handed over face to face.",
         whyHere: [
           "Tours is a diversified industrial and services basin with major ETIs and large groups (STMicroelectronics, SKF, Michelin Joué-lès-Tours, Hutchinson) whose industrial, office and HR processes are highly automatable.",
           "The S2E2 Smart Electricity pole (HQ Tours) generates a cluster of SMEs and mid-caps specialised in smart grids and energy efficiency — fertile ground for AI use cases on predictive maintenance, energy optimisation and technical documentation.",
@@ -210,13 +210,13 @@ export const TOURS_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Tours freelancers, micro-firms and local businesses up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for service SMEs, Mame startups, agencies and industrial subcontractors in Tours Métropole (a few dozen to 250 staff).",
           },
@@ -236,7 +236,7 @@ export const TOURS_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Tours?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the framing brief.",
+            a: "We do not apply a fixed time package. An energy SME, a wine-tourism estate and a young digital company have different processes, with more or fewer of them to study. We set the duration with you at the framing brief, before starting, by looking at your activity.",
           },
           {
             q: "Can you audit industrial processes (ERP, CMMS, production line)?",

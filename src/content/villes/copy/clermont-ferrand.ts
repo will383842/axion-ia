@@ -85,7 +85,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation clermontoise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles — du sous-traitant TPE du bassin Michelin aux ETI agroalimentaires du Puy-de-Dôme, en passant par les structures de services, de santé et de recherche présentes sur le Technopôle La Pardieu et le campus des Cézeaux.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation clermontoise et chiffre le retour sur investissement à 12-24 mois. L'audit est chiffré sur devis pour chaque structure — sous-traitant TPE du bassin Michelin, PME agroalimentaire du Puy-de-Dôme, association, collectivité, acteur des services, de la santé ou de la recherche présent sur le Technopôle La Pardieu et le campus des Cézeaux.",
         whyHere: [
           "Clermont-Ferrand concentre une industrie manufacturière structurante sans équivalent hors Île-de-France : siège Michelin (CAC 40), Limagrain, Auvergne Aéronautique, filière agro AOP — autant de donneurs d'ordres et sous-traitants pour lesquels l'IA représente un levier de compétitivité concret.",
           "L'écosystème universitaire (UCA, ISIMA, Sigma Clermont) produit chaque année des jeunes ingénieurs IA — les entreprises et ETI locales ont besoin d'un audit structuré pour canaliser ces ressources vers des cas d'usage à ROI démontré.",
@@ -124,13 +124,13 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux sous-traitants TPE, cabinets libéraux, artisans et indépendants du bassin clermontois jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME industrielles, agroalimentaires, de services ou de biotechnologie de quelques dizaines à 250 collaborateurs du Puy-de-Dôme.",
           },
@@ -150,7 +150,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Clermont-Ferrand ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs journées ou semaines. Nous calons avec vous le rythme dès le brief de cadrage.",
+            a: "Un sous-traitant du pneumatique, une coopérative agricole et un acteur de la santé n'ont ni les mêmes processus, ni le même nombre de services à rencontrer. C'est ce qui détermine la durée de l'audit. Nous en décidons ensemble dès le brief de cadrage, avant que le travail ne commence.",
           },
           {
             q: "Mes données industrielles restent-elles confidentielles ?",
@@ -158,7 +158,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           },
           {
             q: "Quel ROI peut-on attendre pour une PME industrielle du bassin ?",
-            a: "Sur les audits Stratégique PME, le ROI identifié à 12 mois représente généralement plusieurs équivalents temps plein gagnés sur les workflows automatisables : saisie et contrôle de qualité, lecture de cahiers des charges, comptes-rendus de réunion, qualification de devis. Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Nous préférons mesurer que promettre. Saisie et contrôle qualité, lecture de cahiers des charges, comptes-rendus de réunion, qualification de devis : le livrable retient les tâches à automatiser dans votre entreprise, estime le gain de chacune et propose un ordre des priorités que votre équipe peut suivre.",
           },
           {
             q: "Comment se déroule la restitution finale ?",
@@ -177,7 +177,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated in your Clermont-Ferrand organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size — from TPE sub-contractors in the Michelin basin to Puy-de-Dôme agri-food mid-caps and research-intensive structures on Technopôle La Pardieu.",
+        hero: "Axion-IA.com's AI audit maps what can be automated in your Clermont-Ferrand organisation and quantifies the 12-24 month return on investment. The audit is quoted for each structure — micro-business sub-contractors in the Michelin basin, Puy-de-Dôme agri-food SMEs, associations, local authorities and research organisations on Technopôle La Pardieu.",
         whyHere: [
           "Clermont-Ferrand hosts a manufacturing fabric unmatched outside Île-de-France: Michelin HQ (CAC 40), Limagrain, Auvergne Aéronautique, AOP agri-food chains — prime clients and sub-contractors for whom AI is a concrete competitiveness lever.",
           "The university ecosystem (UCA, ISIMA, Sigma Clermont) trains AI engineers every year; local SMEs and mid-caps need a structured audit to channel those skills toward ROI-proven use cases.",
@@ -216,13 +216,13 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to TPE sub-contractors, professional practices, craftspeople and freelancers in the Clermont basin up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for industrial, agri-food, services or biotech SMEs from a few dozen to 250 staff in Puy-de-Dôme.",
           },
@@ -242,7 +242,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Clermont-Ferrand?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several days or weeks. We agree on the cadence at the framing brief.",
+            a: "A tyre-industry sub-contractor, a farming cooperative and a healthcare organisation have neither the same processes nor the same number of departments to meet. That is what determines the length of the audit. We decide on it together at the framing brief, before the work begins.",
           },
           {
             q: "Does my industrial data stay confidential?",
@@ -250,7 +250,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           },
           {
             q: "What ROI can a Clermont basin industrial SME expect?",
-            a: "On SME Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows: quality control input, spec-sheet reading, meeting minutes, quote qualification. The deliverable details exact figures for your case.",
+            a: "We would rather measure than promise. Quality control input, spec-sheet reading, meeting minutes, quote qualification: the deliverable selects the tasks to automate in your company, estimates the gain for each one and proposes an order of priorities your team can follow.",
           },
           {
             q: "How does the final read-out work?",
