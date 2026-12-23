@@ -1,5 +1,6 @@
 // Onglet « Google » : dépôt d'un export « Pages » de la Search Console (V2-5).
-// Composant serveur ; le seul formulaire est un <form action={actionServeur}> natif : +0 Ko de JavaScript client.
+// Composant serveur ; le formulaire est un <form action={actionServeur}> natif. Seul le champ fichier
+// (`ChampFichierBorne`) est un composant client : il refuse un fichier trop lourd avant l'envoi.
 import { AdminCard } from "@/components/admin/ui";
 import { prisma } from "@/lib/prisma";
 import { importerExportGsc } from "@/server/actions/content-gen/pilotage-import-gsc";

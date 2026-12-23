@@ -126,6 +126,11 @@ export type ResultatDepot =
   | { readonly ok: true; readonly fiche: FicheMensuelle }
   | { readonly ok: false; readonly erreurs: ReadonlyArray<string> };
 
+/** Jour civil à Paris (`AAAA-MM-JJ`) : la date que la personne qui lit a sous les yeux. */
+export function jourDeParis(d: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(d);
+}
+
 const MAX_NOTE = 1000;
 const RE_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const JOUR_MS = 86_400_000;

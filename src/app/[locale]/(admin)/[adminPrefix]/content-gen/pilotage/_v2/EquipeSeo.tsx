@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import {
   clesActives,
+  jourDeParis,
   LIBELLES_LIGNES,
   QUESTIONS_COPILOT,
   libelleEtat,
@@ -26,6 +27,7 @@ import {
 } from "@/server/seo-pilotage/ecran/equipe";
 import { lireMotifsAValider } from "@/server/seo-pilotage/ecran/valider-correction";
 import { FormulaireLecture } from "./FormulaireLecture";
+import { ValiderCorrection } from "./ValiderCorrection";
 
 const STATUTS: Readonly<
   Record<ApiGsc, { tone: "success" | "warning" | "destructive"; texte: string }>
@@ -64,7 +66,7 @@ const colonnesCompteur: AdminTableColumn<CompteurEquipe>[] = [
 
 /** `voitLArgent` : seuls les administrateurs voient les coûts (un éditeur ne les voit pas). */
 export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?: boolean } = {}) {
-  const aujourdhui = new Date().toISOString().slice(0, 10);
+  const aujourdhui = jourDeParis(new Date());
   const equipe = await lireEquipe(prisma, { redis, aujourdhui });
   if (equipe === null) {
     return (
@@ -132,7 +134,7 @@ export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?
         ) : (
           <>
             {lecture.aRefaire && (
-              <p role="alert" className="text-sm text-[color:var(--color-admin-warning-fg)]">
+              <p className="text-sm text-[color:var(--color-admin-warning-fg)]">
                 <strong>Rappel : la lecture mensuelle de la Search Console est à faire.</strong>{" "}
                 {lecture.dernierPassage === null
                   ? "Aucun passage enregistré."
@@ -163,34 +165,7 @@ export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?
           questions={QUESTIONS_COPILOT}
         />
       </section>
-      {aValider !== null && (
-        <section aria-labelledby="eq-valider" className="space-y-2">
-          <h2 id="eq-valider" className="text-base font-semibold">
-            Valider la correction (Search Console)
-          </h2>
-          {aValider.etat === "indisponible" ? (
-            <p className="text-sm text-[color:var(--color-admin-warning-fg)]">
-              La liste : <strong>indisponible</strong> pour l&apos;instant. Ce n&apos;est pas une
-              liste vide.
-            </p>
-          ) : aValider.motifs.length === 0 ? (
-            <p className="admin-meta-block">
-              Aucun motif en nette baisse après une correction enregistrée.
-            </p>
-          ) : (
-            <ul className="text-sm">
-              {aValider.motifs.map((m) => (
-                <li key={m.motif}>
-                  <a className="underline" href={m.lien} target="_blank" rel="noreferrer">
-                    Cliquez Valider la correction pour : {m.libelle}
-                  </a>{" "}
-                  ({m.avant} → {m.apres} adresses, −{m.baissePct} %)
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
+      <ValiderCorrection vue={aValider} />
       <section aria-labelledby="eq-onglets" className="space-y-2">
         <h2 id="eq-onglets" className="text-base font-semibold">
           Les 15 rubriques de Google Search Console

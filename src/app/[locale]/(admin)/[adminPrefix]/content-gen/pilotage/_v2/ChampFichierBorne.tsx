@@ -26,11 +26,12 @@ export function ChampFichierBorne({
         id={id}
         type="file"
         aria-describedby={refus ? idRefus : undefined}
+        aria-invalid={refus ? true : undefined}
         onChange={(e) => {
           const poids = e.currentTarget.files?.[0]?.size ?? 0;
           const texte =
             poids > maxOctets
-              ? `Fichier trop gros (${mo(poids)} Mo, ${mo(maxOctets)} Mo au plus) : rien n'a été envoyé.`
+              ? `Fichier trop gros (${mo(Math.ceil(poids / 100_000) * 100_000)} Mo, ${mo(maxOctets)} Mo au plus) : rien n'a été envoyé.`
               : null;
           e.currentTarget.setCustomValidity(texte ?? "");
           setRefus(texte);

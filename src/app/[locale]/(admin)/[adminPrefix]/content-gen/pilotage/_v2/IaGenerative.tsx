@@ -40,8 +40,10 @@ export function IaGenerativeBloc({ source, donnees, peutDeposer }: Props) {
   const formulaire = peutDeposer ? (
     <form action={deposerIaGenerative} className="space-y-2">
       <input type="hidden" name="source" value={source} />
-      <label className="block text-sm" htmlFor={`ia-fichier-${source}`}>
-        Fichier CSV
+      <div className="text-sm">
+        <label className="block" htmlFor={`ia-fichier-${source}`}>
+          Fichier CSV
+        </label>
         <ChampFichierBorne
           id={`ia-fichier-${source}`}
           name="fichier"
@@ -50,7 +52,7 @@ export function IaGenerativeBloc({ source, donnees, peutDeposer }: Props) {
           required
           className="block w-full text-sm"
         />
-      </label>
+      </div>
       <button
         type="submit"
         className="rounded bg-[color:var(--color-admin-accent)] px-3 py-1 text-sm font-semibold text-white"

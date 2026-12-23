@@ -352,3 +352,35 @@ describe("P-mesure-2 : résultats enrichis", () => {
     expect(html).toContain("Affichages : dernière valeur 40, stable");
   });
 });
+
+describe("RELECTURE-407 (3) : « Valider » suit le mode du pilotage", () => {
+  const decisions = {
+    propositions: [
+      {
+        id: "p1",
+        page: "/fr/blog/x",
+        champ: "metaTitle",
+        ancien: "Ancien",
+        propose: "Proposé",
+        raison: "Peu de clics",
+        proposeeLe: "2026-12-01",
+      },
+    ],
+    enMesure: [],
+  };
+  const equipe = (mode: "observation" | "proposition") =>
+    renderToStaticMarkup(
+      <PilotageV2
+        modele={{ ...base, mode }}
+        adminPrefix="admin"
+        onglet="equipe"
+        decisions={decisions as never}
+      />,
+    );
+  it("observation : bouton inactif", () => {
+    expect(equipe("observation")).toMatch(/<button[^>]*disabled=""[^>]*>Valider<\/button>/);
+  });
+  it("proposition : la confirmation de publication est proposée", () => {
+    expect(equipe("proposition")).toContain("Oui, publier sur le site");
+  });
+});

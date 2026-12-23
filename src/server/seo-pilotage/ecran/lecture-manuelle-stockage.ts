@@ -6,6 +6,7 @@
 import {
   CLE_FICHE_MENSUELLE,
   clesActives,
+  jourDeParis,
   QUESTIONS_COPILOT,
   validerDepotFiche,
   type FicheMensuelle,
@@ -41,8 +42,15 @@ export function brutDepuisFormulaire(f: FormData): unknown {
 }
 
 /** Valide puis écrit. Rien n'est écrit si la validation échoue. */
-export async function deposerFiche(redis: RedisFiche, brut: unknown): Promise<ResultatDepot> {
+export async function deposerFiche(
+  redis: RedisFiche,
+  brut: unknown,
+  maintenant: Date = new Date(),
+): Promise<ResultatDepot> {
   const r = validerDepotFiche(brut);
+  if (r.ok && r.fiche.lueLe > jourDeParis(maintenant)) {
+    return { ok: false, erreurs: ["Date de lecture dans le futur (heure de Paris)."] };
+  }
   if (r.ok) await redis.set(CLE_FICHE_MENSUELLE, JSON.stringify(r.fiche));
   return r;
 }

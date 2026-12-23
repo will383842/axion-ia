@@ -21,7 +21,9 @@ function base(): string {
 export interface EtatDepotLecture {
   /** Numéro de l'essai refusé : l'écran remonte le formulaire à chaque nouveau refus. */
   readonly essai: number;
-  readonly refus: "lecture_refusee" | "lecture_indisponible";
+  readonly refus: "lecture_refusee" | "lecture_indisponible" | "session_expiree" | "trop_d_envois";
+  /** Ce qui manque à la fiche (refus de validation seulement). */
+  readonly erreurs?: ReadonlyArray<string>;
   readonly saisie: Readonly<Record<string, string>>;
 }
 
@@ -29,19 +31,35 @@ export async function deposerLectureMensuelleSeo(
   precedent: EtatDepotLecture | null,
   formData: FormData,
 ): Promise<EtatDepotLecture> {
-  await requireAdminWriteRateLimited("seo-lecture-mensuelle");
-  let refus: EtatDepotLecture["refus"] | null;
-  try {
-    const r = await deposerFiche(redis, brutDepuisFormulaire(formData));
-    refus = r.ok ? null : "lecture_refusee";
-  } catch {
-    refus = "lecture_indisponible";
-  }
-  if (refus !== null) {
-    // Rien n'est conservé côté serveur : la saisie repart telle quelle vers l'écran.
+  // Rien n'est conservé côté serveur : la saisie repart telle quelle vers l'écran.
+  const rendre = (
+    refus: EtatDepotLecture["refus"],
+    erreurs?: ReadonlyArray<string>,
+  ): EtatDepotLecture => {
     const saisie: Record<string, string> = {};
     for (const [nom, v] of formData.entries()) if (typeof v === "string") saisie[nom] = v;
-    return { essai: (precedent?.essai ?? 0) + 1, refus, saisie };
+    return {
+      essai: (precedent?.essai ?? 0) + 1,
+      refus,
+      ...(erreurs ? { erreurs } : {}),
+      saisie,
+    };
+  };
+  try {
+    await requireAdminWriteRateLimited("seo-lecture-mensuelle");
+  } catch (e) {
+    // La garde reste entière : rien n'est écrit. Session expirée et débit dépassé rendent la saisie ;
+    // tout autre refus (droit insuffisant) remonte.
+    const motif = e instanceof Error ? e.message : "";
+    if (motif === "unauthorized") return rendre("session_expiree");
+    if (motif.startsWith("rate_limited")) return rendre("trop_d_envois");
+    throw e;
+  }
+  try {
+    const r = await deposerFiche(redis, brutDepuisFormulaire(formData));
+    if (!r.ok) return rendre("lecture_refusee", r.erreurs);
+  } catch {
+    return rendre("lecture_indisponible");
   }
   revalidatePath(base());
   return redirect(`${base()}?onglet=equipe&resultat=lecture_deposee`);

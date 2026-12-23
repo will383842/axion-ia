@@ -86,3 +86,17 @@ describe("lireMotifsAValider", () => {
     });
   });
 });
+
+describe("A1 : total inspecté, « indexé » compris", () => {
+  it("l'inspection ralentit (tout baisse) : rien n'est proposé", async () => {
+    const p = prismaFictif();
+    p.seoMotifJour.findMany.mockResolvedValue([
+      { source: "inspection", date: jour("2030-01-01"), motif: "introuvable_404", nombre: 8 },
+      { source: "inspection", date: jour("2030-01-01"), motif: "indexe", nombre: 90 },
+      { source: "inspection", date: jour("2030-01-10"), motif: "indexe", nombre: 20 },
+    ]);
+    expect(
+      await lireMotifsAValider(p as never, { maintenant: jour("2030-01-12"), env: ENV }),
+    ).toEqual({ etat: "lu", motifs: [] });
+  });
+});

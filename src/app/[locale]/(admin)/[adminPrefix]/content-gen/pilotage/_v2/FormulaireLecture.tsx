@@ -13,6 +13,9 @@ const REFUS = {
   lecture_refusee:
     "Lecture refusée, rien n'a été écrit : vérifier la date ; une note est obligatoire pour « À signaler » et les 10 réponses Copilot sont exigées.",
   lecture_indisponible: "Lecture non déposée : le stockage est indisponible, réessayer.",
+  session_expiree:
+    "Session expirée, rien n'a été écrit : se reconnecter dans un autre onglet, puis renvoyer ce formulaire.",
+  trop_d_envois: "Trop d'envois en une minute, rien n'a été écrit : patienter, puis renvoyer.",
 } as const;
 
 // Les libellés arrivent du serveur : les importer ici les mettrait dans le bundle de la console.
@@ -29,7 +32,7 @@ export function FormulaireLecture({
     deposerLectureMensuelleSeo,
     null,
   );
-  const message = useRef<HTMLParagraphElement>(null);
+  const message = useRef<HTMLDivElement>(null);
   useEffect(() => {
     message.current?.focus();
   }, [etat]);
@@ -38,9 +41,16 @@ export function FormulaireLecture({
     // `key` : React remet le formulaire à zéro après l'action ; on le remonte avec la saisie rendue.
     <form key={etat?.essai ?? 0} action={envoyer} className="space-y-3">
       {etat ? (
-        <p ref={message} tabIndex={-1} role="alert" className="text-sm font-semibold">
-          {REFUS[etat.refus]}
-        </p>
+        <div ref={message} tabIndex={-1} role="alert" className="text-sm font-semibold">
+          <p>{REFUS[etat.refus]}</p>
+          {etat.erreurs?.length ? (
+            <ul className="list-disc pl-5 font-normal">
+              {etat.erreurs.map((e) => (
+                <li key={e}>{e}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       ) : null}
       <label className="block text-sm">
         Date de la lecture
@@ -48,6 +58,7 @@ export function FormulaireLecture({
           name="lueLe"
           type="date"
           required
+          max={aujourdhui}
           defaultValue={saisie("lueLe", aujourdhui)}
           className={CHAMP}
         />

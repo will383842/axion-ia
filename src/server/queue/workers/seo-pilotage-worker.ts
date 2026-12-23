@@ -1175,10 +1175,15 @@ export function startSeoPilotageWorker(
     SEO_PILOTAGE_QUEUE_NAME,
     async (j) => {
       // P-gsc-4 : appels Search Analytics comptés par tâche ; l'alerte part après le passage.
-      const issue = await avecTacheGsc(String(j.data?.tache), () =>
-        runSeoPilotageJob(j, panelGeo, lirePagesBing, autres),
-      );
-      await alerterQuotaGscWorker();
+      let issue: Awaited<ReturnType<typeof runSeoPilotageJob>>;
+      try {
+        issue = await avecTacheGsc(String(j.data?.tache), () =>
+          runSeoPilotageJob(j, panelGeo, lirePagesBing, autres),
+        );
+      } finally {
+        // Aussi après un échec : c'est là qu'un quota dépassé se voit.
+        await alerterQuotaGscWorker();
+      }
       // V2-2 : un passage est écrit pour toute tâche connue, y compris sautée (le worker l'a bien prise).
       if (issue.issue !== "ignoree" && j.data?.tache !== "battement") {
         const { battementActif, enregistrerPassage } =

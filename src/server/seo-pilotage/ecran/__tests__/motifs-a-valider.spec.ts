@@ -34,3 +34,24 @@ describe("motifsAValider (P-gsc-11)", () => {
     expect(motifsAValider([s], correction)).toEqual([]);
   });
 });
+
+describe("A1 : pas de « Valider la correction » à tort", () => {
+  const corr = [{ motif: "m", appliqueeLe: "2030-01-01" }];
+  const serieM = (motif: string, avant: number, apres: number) => ({
+    motif,
+    points: [
+      { jour: "2030-01-01", adresses: avant },
+      { jour: "2030-01-10", adresses: apres },
+    ],
+  });
+  it("petits nombres (avant < 5) : non listé", () => {
+    expect(motifsAValider([serieM("m", 4, 1)], corr)).toEqual([]);
+    expect(motifsAValider([serieM("m", 5, 1)], corr)).toHaveLength(1);
+  });
+  it("le total inspecté a aussi fortement baissé (inspection ralentie) : rien", () => {
+    expect(motifsAValider([serieM("m", 100, 50)], corr, serieM("total", 1000, 500))).toEqual([]);
+  });
+  it("total stable : la baisse du motif compte", () => {
+    expect(motifsAValider([serieM("m", 100, 50)], corr, serieM("total", 1000, 990))).toHaveLength(1);
+  });
+});

@@ -56,6 +56,14 @@ function series(releve: ReadonlyArray<SerieLue>): SerieMotif[] {
     });
 }
 
+/** Total inspecté par jour, TOUS les codes (« indexé » compris). */
+function totalInspecte(releve: ReadonlyArray<SerieLue>): SerieMotif {
+  const m = new Map<string, number>();
+  for (const s of releve)
+    for (const p of s.points) m.set(p.date, (m.get(p.date) ?? 0) + p.nombre);
+  return { motif: "total", points: [...m].map(([jour, adresses]) => ({ jour, adresses })) };
+}
+
 export async function lireMotifsAValider(
   prisma: PrismaValider,
   o: {
@@ -97,7 +105,11 @@ export async function lireMotifsAValider(
     });
     return {
       etat: "lu",
-      motifs: motifsAValider(series(motifs.inspection), corrections).map((m) => ({
+      motifs: motifsAValider(
+        series(motifs.inspection),
+        corrections,
+        totalInspecte(motifs.inspection),
+      ).map((m) => ({
         ...m,
         libelle: LIBELLES_MOTIF[m.motif as CodeMotif] ?? m.motif,
       })),

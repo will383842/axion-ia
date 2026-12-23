@@ -125,7 +125,15 @@ describe("stockage et quota séparés", () => {
         ? [{ keys: ["2026-12-01", "BRANDED"], clicks: 1, impressions: 2, ctr: 0.5, position: 1 }]
         : p.dimensions.includes("hour")
           ? // Un relevé horaire vide n'est pas écrit (P-gsc-4) : il faut une heure.
-            [{ keys: ["2026-12-01T10:00:00-08:00"], clicks: 1, impressions: 2 }]
+            [
+              {
+                keys: ["2026-12-01T10:00:00-08:00"],
+                clicks: 1,
+                impressions: 2,
+                ctr: 0.5,
+                position: 1,
+              },
+            ]
           : [],
       complet: true,
     }));
