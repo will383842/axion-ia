@@ -15,11 +15,13 @@
  * Fonction pure : 0 I/O, testable.
  */
 
+import { motifsAutorite } from "./autorites-sans-source";
+
 export interface ExtractedClaim {
   /** Phrase source contenant le claim (max ~280 chars pour rester économique). */
   readonly sentence: string;
   /** Type de claim détecté. */
-  readonly kind: "percentage" | "amount" | "ratio" | "attribution" | "stat_year";
+  readonly kind: "percentage" | "amount" | "ratio" | "attribution" | "stat_year" | "autorite";
   /** Pattern trouvé (la sous-chaîne déclenchante). */
   readonly match: string;
 }
@@ -127,6 +129,27 @@ function extraire(body: string, plafond: number): ReadonlyArray<ExtractedClaim> 
   }
 
   return claims;
+}
+
+/**
+ * AUD-L3 : phrases qui invoquent une autorité (étude, loi, organisme…), avec ou sans chiffre.
+ * Volontairement HORS de `extractClaims` / `extractClaimsComplet` : ceux-ci alimentent les
+ * vérifications payantes, et ce contrôle ne doit déclencher aucun appel supplémentaire. Il sert à
+ * la retenue avant publication (`quality/faits-avant-publication.ts`).
+ */
+export function extraireAffirmationsAutorite(body: string): ReadonlyArray<ExtractedClaim> {
+  return splitSentences(retirerSectionSourcesPlateforme(body)).flatMap((phrase) => {
+    const premier = motifsAutorite(phrase)[0];
+    if (!premier) return [];
+    return [
+      {
+        // Phrase entière : les motifs sont rejoués dessus par la barrière.
+        sentence: phrase,
+        kind: "autorite" as const,
+        match: premier.re.exec(phrase)?.[0] ?? premier.nom,
+      },
+    ];
+  });
 }
 
 /**
