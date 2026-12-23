@@ -181,7 +181,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
           description: "Site, documentation, fiches : indexés pour devenir la source de réponse.",
         },
         {
-          title: "On teste sur vos vrais cas",
+          title: "On teste sur vos propres cas",
           description: "Jeux de questions réelles, ajustement des réponses et des relais humains.",
         },
         {
@@ -701,7 +701,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
         },
         {
           title: "On greffe sans casser",
-          description: "Intégration par-dessus l'existant, testée sur vos vrais cas.",
+          description: "Intégration par-dessus l'existant, testée sur vos propres cas.",
         },
         {
           title: "On met en ligne et on mesure",
@@ -1442,7 +1442,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
         },
         {
           title: "On intègre proprement",
-          description: "Widget léger, sans conflit d'extension, testé sur vos vrais cas.",
+          description: "Widget léger, sans conflit d'extension, testé sur vos propres cas.",
         },
         {
           title: "On met en ligne et on suit",

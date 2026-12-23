@@ -126,7 +126,8 @@ export const IA_POUR_LE_TRANSPORT_LOGISTIQUE: EnrichissementFormation = [
               "Ne corrigez pas en douce : montrez-les et faites-les corriger à la main devant la salle. Une transcription approximative sur un nom de commune est la première cause de consigne fausse, et c'est mieux appris ici que sur une tournée.",
           },
           {
-            situation: "Un stagiaire propose de tester avec un vrai dossier de litige en cours.",
+            situation:
+              "Un stagiaire propose de tester avec l'un de ses propres dossiers de litige en cours.",
             parade:
               "Refuser sans négocier, en une phrase : « aucune pièce touchant un contentieux ne sort du service aujourd'hui ». C'est le seul point de la matinée qui ne se discute pas.",
           },
