@@ -24,6 +24,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: {
     consoleAppels: "equipe.console_appels",
+    emailsDemandeAppel: "equipe.e_mails_demande_appel",
     affectationForcee: "equipe.affectation_forcee",
   },
   interrupteurEquipeActif: interrupteur,
@@ -54,6 +55,7 @@ vi.mock("@/server/actions/equipe/examen-appel", () => ({
   ouvrirExamenAppel: vi.fn(),
   cloreExamenAppel: vi.fn(),
 }));
+vi.mock("@/server/actions/equipe/question-appel", () => ({ poserQuestionAppel: vi.fn() }));
 
 import FicheDemandePage from "../page";
 
@@ -148,6 +150,18 @@ describe("fiche d'une demande : bloc « Appel »", () => {
     interrupteur.mockResolvedValue(true);
     garde.mockResolvedValue({ autorise: true, role: "super_admin" });
     expect(await rendre()).toContain("Ouvrir un examen");
+  });
+
+  it("question à l'apporteur : seulement si les e-mails de suivi sont allumés aussi", async () => {
+    garde.mockResolvedValue({ autorise: true, role: "super_admin" });
+    lectureBloc.mockResolvedValue({
+      ...BLOC,
+      lignes: [{ ...BLOC.lignes[0], auteur: "apporteur" }],
+    });
+    interrupteur.mockImplementation(async (cle: string) => cle === "equipe.console_appels");
+    expect(await rendre()).not.toContain("Envoyer la question");
+    interrupteur.mockResolvedValue(true);
+    expect(await rendre()).toContain("Envoyer la question");
   });
 
   it("journal illisible : message, jamais un journal vide", async () => {

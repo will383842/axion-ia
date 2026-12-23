@@ -1,0 +1,114 @@
+{
+  "id": "SP-66",
+  "requete_principale": "relevés de droits",
+  "titre_question": "Éditeur : préparer les relevés de droits avec l'IA ?",
+  "meta_description": "Préparer des relevés de droits avec l'IA : ventes, retours et avances réunis titre par titre, calcul visible. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut préparer les relevés de droits en rapprochant les ventes, les retours et les conditions de chaque contrat saisi. Axion-IA.com met en place ce rapprochement avec les TPE et les PME ; le responsable comptable vérifie et autorise chaque envoi.",
+  "definition": "Les relevés de droits sont les documents qui montrent à chaque auteur les ventes de ses titres, les retours, les avances et le montant calculé.",
+  "intertitres": {
+    "gain": "Un calcul que chaque auteur peut suivre",
+    "demonstration": "Trois titres, deux versements à faire",
+    "situation": "Le tableur repris titre après titre",
+    "moyen": "Des ventes par canal au relevé",
+    "conditions": "Les clauses qui sortent du cadre",
+    "validation": "Qui autorise l'envoi des relevés ?",
+    "questions": "Vos questions sur les comptes d'auteurs"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA réunit les ventes et retours de chaque titre, applique les conditions saisies, déduit les avances et prépare un relevé détaillé par auteur.",
+  "demonstration": {
+    "entree": [
+      "Premier semestre 2026. Le Phare, Mme Roy : 2 € HT par exemplaire, avance de 500 € HT ; vendus : 500 en librairie, 200 en ligne ; 50 retours.",
+      "Les Marées, M. Petit : 1,50 € HT, sans avance ; vendus : 250 en librairie, 150 en ligne ; 20 retours.",
+      "Sel, Mme Blanc : 1 € HT, avance de 600 € HT ; vendus : 300 en ligne ; aucun retour."
+    ],
+    "traitement": [
+      "Droits = (total vendu − retours) × montant par exemplaire.",
+      "À verser = droits − avance, avec zéro pour minimum."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : calcul des droits pour trois titres",
+      "colonnes": [
+        "Titre, auteur",
+        "Ventes moins retours",
+        "Droits HT",
+        "Avance HT",
+        "À verser HT"
+      ],
+      "lignes": [
+        ["Le Phare, Mme Roy", "700 − 50 = 650", "650 × 2 € = 1 300 €", "500 €", "800 €"],
+        ["Les Marées, M. Petit", "400 − 20 = 380", "380 × 1,50 € = 570 €", "0 €", "570 €"],
+        ["Sel, Mme Blanc", "300 − 0 = 300", "300 × 1 € = 300 €", "600 €", "0 €"]
+      ]
+    },
+    "lecture": "Les montants à verser totalisent 1 370 € hors taxes. Pour Sel, l'avance dépasse les droits calculés : rien n'est à verser, et 300 € d'avance restent à couvrir."
+  },
+  "prerequis": [
+    "Les conditions de chaque contrat saisies, avec les avances versées.",
+    "Les ventes et retours par titre exportés de chaque canal.",
+    "Un code unique par titre, le même dans tous les fichiers."
+  ],
+  "limites": [
+    "Une clause particulière mal saisie fausse tout le relevé concerné, même avec des ventes exactes.",
+    "Les retours reçus après la préparation manquent au relevé et demandent une reprise ou un report.",
+    "Le relevé reprend les ventes déclarées par chaque canal : un chiffre faux à la source reste faux."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les avances déjà versées sont-elles déduites du montant ?",
+      "reponse": "Oui, les avances sont déduites si elles sont saisies avec le contrat, avec leur montant et le titre concerné. Le relevé montre les droits calculés, l'avance et le reste. Quand un auteur a plusieurs titres, précisez selon le contrat si les avances se compensent entre eux."
+    },
+    {
+      "question": "Comment traiter les retours de libraires arrivés tard ?",
+      "reponse": "Les retours arrivés tard sont rattachés à la période que prévoit le contrat, et le relevé indique leur date. S'ils manquent au moment de la préparation, la ligne devra être reprise. Fixez une date d'arrêté des fichiers et notez ce qui est parvenu ensuite."
+    },
+    {
+      "question": "Que deviennent les contrats anciens aux clauses particulières ?",
+      "reponse": "Les contrats anciens sont saisis un par un, puis comparés à un relevé passé que vous savez juste. Les clauses qui ne rentrent dans aucune règle restent calculées à la main et signalées. Leur interprétation revient à vous, avec votre conseil habituel si besoin."
+    },
+    {
+      "question": "Que se passe-t-il si un titre manque dans les ventes ?",
+      "reponse": "Un titre sous contrat sans aucune ligne de vente est signalé avant la préparation des relevés. Il peut s'agir d'une absence réelle de vente, d'un code différent selon le canal ou d'un fichier oublié. Vous vérifiez la cause avant d'établir un montant nul."
+    },
+    {
+      "question": "Un auteur peut-il refaire le calcul à partir du relevé ?",
+      "reponse": "Oui, le relevé peut montrer pour chaque titre les exemplaires vendus, les retours, le montant par exemplaire et l'avance. L'auteur suit alors les mêmes opérations que vous. S'il conteste un chiffre de vente, vous remontez au fichier du canal concerné."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Montants fictifs à verser pour trois titres ; celui de Sel, nul, est en couleur.",
+    "legende": "Données fictives : une avance non couverte ramène le versement à zéro.",
+    "lignes": [
+      ["Le Phare", "800 € HT"],
+      ["Les Marées", "570 € HT"],
+      ["Sel", "0 € HT"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des relevés de droits préparés titre par titre, calcul visible",
+    "resume_court": "Les ventes et les retours sont rapprochés des contrats saisis, puis un relevé détaillé est préparé pour chaque auteur.",
+    "ce_que_ca_change": "La comptabilité part d'un rapprochement déjà préparé et se concentre sur les cas particuliers. Chaque relevé montre les ventes, les retours, les avances et le calcul.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Deux fois par an, la comptabilité rassemble les ventes de chaque titre, canal par canal, reprend les conditions de chaque contrat et tient compte des retours. Une erreur de calcul ou un retour oublié se découvre seulement quand l'auteur proteste.",
+    "moyen": "Les fichiers de ventes et de retours de chaque canal sont réunis par titre. Les conditions saisies pour chaque contrat sont appliquées. Le relevé détaille les opérations, et les cas qui sortent de la règle sont mis de côté.",
+    "etapes": [
+      "La comptabilité saisit les conditions des contrats",
+      "Le rapprochement est réglé avec vous",
+      "Le responsable vérifie les cas particuliers",
+      "Les relevés partent après son accord"
+    ],
+    "validation_humaine": "Le responsable comptable vérifie les calculs et autorise chaque envoi.",
+    "formation_associee": "Votre équipe apprend à relire un relevé de droits préparé."
+  },
+  "a_verifier_droit": null
+}

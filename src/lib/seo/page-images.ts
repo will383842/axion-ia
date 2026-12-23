@@ -1155,8 +1155,8 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
       ),
       homeManifestImage(
         "why-02-cinq-metiers",
-        "Rien ne part sans votre accord : vous validez ce que l'IA prépare — Axion-IA.com",
-        "Nothing goes out without your approval: you validate what the AI prepares — Axion-IA.com",
+        "Une équipe pluridisciplinaire réunie autour d'un même projet — Axion-IA.com",
+        "A multidisciplinary team gathered around a single project — Axion-IA.com",
       ),
       homeManifestImage(
         "why-03-couverture",

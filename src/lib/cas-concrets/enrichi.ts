@@ -18,7 +18,7 @@ import type { CasConcret, CasEnrichi } from "./types";
 export const SOURCE_ENRICHIS = {
   depot: "will383842/axion-plans-prive",
   branche: "main",
-  commit: "3af974a",
+  commit: "a5009b1c0",
   dossier: "geo/cas-concrets-geo/enrichis",
   copieLe: "2026-12-22",
 } as const;
@@ -46,6 +46,10 @@ export function avecTextesReecrits(cas: CasConcret, enrichi: CasEnrichi | null):
     etapes: r.etapes ?? cas.etapes,
     validation_humaine: r.validation_humaine ?? cas.validation_humaine,
     formation_associee: r.formation_associee ?? cas.formation_associee,
+    ligne_des_comptes: r.ligne_des_comptes ?? cas.ligne_des_comptes,
+    secteurs: r.secteurs ?? cas.secteurs,
+    ...(r.secteurs ? { secteurs_catalogue: cas.secteurs } : {}),
+    tache: r.tache ?? cas.tache,
     questions: enrichi.questions_longues,
   };
 }

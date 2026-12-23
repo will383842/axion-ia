@@ -48,7 +48,7 @@ const texteRendu = (html: string) =>
     .replace(/&amp;/g, "&");
 
 const pages: Array<[string, string]> = [
-  ["hub", renderToStaticMarkup(<CorpsHub2027 />)],
+  ["hub", renderToStaticMarkup(await CorpsHub2027())],
   ...FONCTIONS.map((f): [string, string] => [
     f.slug,
     renderToStaticMarkup(<CorpsFonction2027 slug={f.slug} />),

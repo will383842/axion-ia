@@ -818,7 +818,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "demande-appel-question-declaration": {
     categorie: "recrutement",
     quand:
-      "Une question de l'équipe sur une déclaration d'appel (A10a) — pas encore branché : aucun écran ne l'envoie, rien ne part",
+      "Une question de l'équipe sur une déclaration d'appel (A10a), posée depuis la fiche de la demande — émis seulement si l'interrupteur « E-mails de suivi des demandes d'appel » est allumé : éteint, rien ne part",
     destinataire: "le collaborateur concerné",
     source: "server/equipe/demandes/emetteurs-appel.ts",
   },

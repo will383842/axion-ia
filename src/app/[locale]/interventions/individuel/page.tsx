@@ -224,7 +224,7 @@ export default async function IndividuelFamilyPage({ params }: Props) {
           titleEm={isFr ? "construit avec vous" : "built with you"}
           description={
             isFr
-              ? "Aucun format pré-emballé : on construit votre parcours selon votre niveau IA, votre métier et vos objectifs. Un premier échange gratuit, puis devis sous 48 h ouvrées."
+              ? "Aucun format pré-emballé : on construit votre parcours selon votre niveau IA, votre métier et vos objectifs. Premier échange gratuit, devis sous 48 h ouvrées."
               : "No pre-packaged format: we build your journey based on your AI level, role and goals. Free first call by video, quote within 48 business hours."
           }
           contentClassName={TIGHT_X}
@@ -405,7 +405,7 @@ export default async function IndividuelFamilyPage({ params }: Props) {
 
       <CtaBlock
         eyebrow={isFr ? "Démarrer" : "Start"}
-        title={isFr ? "Réservez un premier échange gratuit" : "Book a free first call"}
+        title={isFr ? "Réservez votre premier échange gratuit" : "Book a free first call"}
         description={
           isFr
             ? "On vous appelle, on comprend votre besoin, on construit un parcours, on chiffre. Aucun engagement avant la signature du devis."

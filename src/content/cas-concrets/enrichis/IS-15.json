@@ -1,0 +1,112 @@
+{
+  "id": "IS-15",
+  "requete_principale": "tester le formulaire de contact",
+  "titre_question": "Comment tester le formulaire de contact avec l'IA ?",
+  "meta_description": "Comment tester le formulaire de contact avec l'IA : essai chaque jour, rendez-vous, panier et alerte. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à tester le formulaire de contact chaque jour, ainsi que la prise de rendez-vous et le panier, puis vous signaler une anomalie. Axion-IA.com met en place cette surveillance avec les TPE et les PME ; votre responsable décide de la suite.",
+  "definition": "Tester le formulaire de contact consiste à envoyer une demande d'essai depuis le site, puis à vérifier qu'elle arrive bien dans la boîte où vous la lisez.",
+  "intertitres": {
+    "gain": "Apprendre la panne avant vos clients",
+    "demonstration": "Un formulaire qui s'envoie mais n'arrive pas",
+    "situation": "Trois semaines sans la moindre demande",
+    "moyen": "Du message d'essai à l'alerte",
+    "conditions": "Ce qu'un essai ne voit pas",
+    "validation": "Qui agit quand l'alerte arrive ?",
+    "questions": "Vos questions sur la surveillance du site"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA suit les essais quotidiens du site, vérifie que chaque demande arrive et envoie une alerte au responsable en cas d'anomalie.",
+  "demonstration": {
+    "entree": [
+      "Jeudi 18 mars 2027, essais sur le site d'un artisan.",
+      "Accueil : la page s'ouvre.",
+      "Formulaire : envoi affiché comme réussi, rien dans la boîte de réception.",
+      "Rendez-vous : confirmation reçue. Panier : page de paiement affichée.",
+      "Responsable à prévenir : Julien."
+    ],
+    "traitement": [
+      "Un parcours réussit si le résultat attendu arrive.",
+      "Sinon, une alerte part au responsable."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : quatre essais du site d'un artisan un jeudi",
+      "colonnes": ["Parcours", "Constat", "État"],
+      "lignes": [
+        ["Accueil", "Page ouverte", "Réussi"],
+        ["Formulaire", "Message absent", "Alerte envoyée à Julien"],
+        ["Rendez-vous", "Confirmation reçue", "Réussi"],
+        ["Panier", "Paiement affiché", "Réussi"]
+      ]
+    },
+    "lecture": "À l'écran, le formulaire semble fonctionner, mais le message n'arrive nulle part. Julien reçoit l'alerte, prévient la personne chargée du site et vérifie les demandes attendues depuis la veille."
+  },
+  "prerequis": [
+    "La liste des pages qui vous amènent des demandes de clients.",
+    "Une adresse de réception consultable pour vérifier les messages d'essai.",
+    "Un responsable désigné et un contact capable de réparer le site."
+  ],
+  "limites": [
+    "Un essai quotidien ne voit pas une panne qui commence et se termine entre deux passages.",
+    "Le panier est essayé sans paiement réel : un refus de carte peut donc passer inaperçu.",
+    "Après une refonte d'une page, les essais doivent être réglés de nouveau pour rester justes."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les essais vont-ils remplir ma boîte de fausses demandes ?",
+      "reponse": "Les messages d'essai ne doivent pas encombrer votre boîte : ils sont marqués comme essais et rangés à part. Votre équipe les reconnaît d'un coup d'œil. Pensez aussi à les écarter de vos chiffres de visites, pour ne pas compter un essai comme l'intérêt d'un client."
+    },
+    {
+      "question": "Une alerte répare-t-elle la panne du site ?",
+      "reponse": "Non, une alerte ne répare pas la panne : elle dit quel parcours échoue et à quelle heure. La réparation revient à la personne que vous avez désignée, souvent votre prestataire du site. Gardez son contact dans le message, avec le dernier essai réussi, pour l'aider à chercher."
+    },
+    {
+      "question": "Mon hébergeur surveille déjà le serveur, que manque-t-il ?",
+      "reponse": "La surveillance d'un hébergeur montre que le serveur répond, mais pas forcément que vos demandes arrivent. Un formulaire peut afficher un merci alors que le message se perd ensuite. Seul un essai du parcours complet, jusqu'à la boîte de réception, permet de le remarquer."
+    },
+    {
+      "question": "Que faire des demandes perdues pendant la panne ?",
+      "reponse": "Les demandes perdues pendant une panne ne se retrouvent que si votre site en garde une copie. Demandez à la personne chargée du site de vérifier. Sinon, notez la période concernée, ajoutez un message sur la page et invitez les visiteurs à vous appeler en attendant."
+    },
+    {
+      "question": "Une prise de rendez-vous d'essai bloque-t-elle un créneau ?",
+      "reponse": "Une prise de rendez-vous d'essai peut bloquer un créneau si rien n'est prévu pour elle. On garde alors une plage pour les essais, ou on annule la demande aussitôt confirmée. Le choix dépend de votre outil d'agenda et se règle avec vous avant le premier essai."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre essais fictifs d'un site ; le formulaire, en alerte, est mis en couleur.",
+    "legende": "Données fictives : le formulaire déclenche une alerte.",
+    "lignes": [
+      ["Accueil", "Réussi"],
+      ["Formulaire", "Alerte"],
+      ["Rendez-vous", "Réussi"],
+      ["Panier", "Réussi"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Votre site essayé chaque jour, formulaire de contact compris",
+    "resume_court": "Formulaire, rendez-vous et panier sont essayés chaque jour, et le responsable reçoit une alerte quand un essai échoue.",
+    "ce_que_ca_change": "Une demande qui n'arrive plus peut être remarquée dès l'essai suivant. Vous faites réparer en sachant quel parcours échoue, au lieu de l'apprendre par un client.",
+    "ligne_des_comptes": "Chiffre d'affaires et budget publicitaire",
+    "situation_depart": "Le formulaire de contact de votre site ne marche plus depuis trois semaines : les demandes des clients n'arrivent pas et personne ne l'a remarqué. Ou le site tombe un dimanche, et c'est parfois un client qui vous l'apprend au téléphone.",
+    "moyen": "Une surveillance visite le site dans la journée et essaie chaque jour le formulaire, la prise de rendez-vous et le panier. Elle vérifie le résultat attendu et envoie un message au responsable à la moindre anomalie.",
+    "etapes": [
+      "Le dirigeant désigne les pages qui amènent des clients",
+      "Les visites et essais quotidiens sont mis en place",
+      "Le responsable reçoit l'alerte et prévient le prestataire",
+      "L'équipe écarte les messages d'essai"
+    ],
+    "validation_humaine": "Le responsable décide qui prévenir et comment réagir selon la panne.",
+    "formation_associee": "Votre équipe apprend à vérifier que les demandes arrivent vraiment."
+  },
+  "a_verifier_droit": null
+}
