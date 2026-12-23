@@ -148,7 +148,7 @@ describe("salle de presse : maquette (19/12)", () => {
     );
     expect(t).toContain("Le communiqué de lancement");
     expect(t).toContain("Voir le kit média");
-    expect(t).toMatch(/Une question \? Nous écrire \./);
+    expect(t).toMatch(/Une question\s\? Nous écrire \./);
     expect(t).toContain("Williams Jullin répond lui-même aux journalistes.");
     expect(t).toContain("Écrire au porte-parole");
     expect(html).not.toContain('id="pitch"');
@@ -418,7 +418,7 @@ describe("finitions vues à l'écran (23/12)", () => {
     const html = await salle();
     const prix = formatTierPrice(JOURNEE_IA_TIER, "fr");
     expect(prix).toMatch(/^\d\u202f\d{3} € HT$/);
-    expect(html).toMatch(new RegExp(`id="press-pitch"[^>]*>[^<]*Prix : ${prix}`));
+    expect(html).toMatch(new RegExp(`id="press-pitch"[^>]*>[^<]*Prix\\s: ${prix}`));
     expect(html).toContain(`<b>${prix}</b>`);
     expect(html).not.toMatch(/\b\d{4} € HT/);
   });

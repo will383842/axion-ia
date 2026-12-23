@@ -39,6 +39,7 @@ import {
   FORMULAIRE_SALLE,
   mailto,
 } from "./contenu-2027";
+import { typo } from "./Morceaux";
 
 // ── Filtres des communiqués ─────────────────────────────────────────────────────────────────────────────────────────
 
@@ -222,7 +223,7 @@ export async function Retombees() {
             <p className="pr-cond">
               {c.outlet} · <time dateTime={c.publishedAt}>{fmtDate(c.publishedAt, "fr")}</time>
             </p>
-            <h3 className="pr-sujet">{c.title}</h3>
+            <h3 className="pr-sujet">{typo(c.title)}</h3>
             <a className="pr-dl sec" href={c.url} rel="noopener">
               {COUVERTURE.lire} <ExternalLink aria-hidden="true" focusable="false" />
             </a>

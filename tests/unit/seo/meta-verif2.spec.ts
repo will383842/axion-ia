@@ -9,7 +9,7 @@
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/reviews/presence", () => ({
   avisPublies: async () => true,
@@ -28,7 +28,6 @@ describe("sitemap-images-services : seulement des pages qui répondent et se can
     const locs = [...xml.matchAll(/<url>\s*<loc>([^<]+)<\/loc>/g)].map((m) => m[1] ?? "");
     expect(locs.length).toBeGreaterThan(10);
     for (const interdit of [
-      "/fr/cas-concrets",
       "/fr/audit/tpe-1-jour",
       "/fr/interventions/individuel",
       "/fr/interventions/dirigeants",
@@ -36,6 +35,23 @@ describe("sitemap-images-services : seulement des pages qui répondent et se can
     ]) {
       expect(locs.filter((u) => u.endsWith(interdit))).toEqual([]);
     }
+  });
+
+  describe("/cas-concrets suit la clé de refonte", () => {
+    afterEach(() => {
+      vi.doUnmock("@/lib/cas-concrets/cle");
+      vi.resetModules();
+    });
+    it.each([
+      ["allumée : le hub y figure", true, 1],
+      ["éteinte : la page redirigée n'y figure pas", false, 0],
+    ])("clé %s", async (_n, allume, attendu) => {
+      vi.resetModules();
+      vi.doMock("@/lib/cas-concrets/cle", () => ({ casConcretsAllumes: () => allume }));
+      const { GET: servir } = await import("@/app/sitemap-images-services.xml/route");
+      const xml = await servir().text();
+      expect(xml.split("/fr/cas-concrets</loc>")).toHaveLength(attendu + 1);
+    });
   });
 });
 

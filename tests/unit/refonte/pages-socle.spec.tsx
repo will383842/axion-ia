@@ -124,6 +124,7 @@ describe("interrupteur des pages", () => {
       "erreur",
       "cas-usage-hub",
       "cas-usage",
+      "cas-concrets",
       "demande-devis",
       "podcast",
       "memo-isere",
