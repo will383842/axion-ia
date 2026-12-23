@@ -130,6 +130,38 @@ describe("source du texte", () => {
     }
   });
 
+  it("les offres sont cinq, dans l'ordre ; ni coaching ni site web dans une liste d'offres (décision du 23/12/2026)", () => {
+    const LISTE =
+      "la Journée IA, l’audit IA approfondi, les formations IA en entreprise, les automatisations, la mise en place de l’IA";
+    const de = (id: string) => QUESTIONS_FAQ.find((q) => q.id === id)!;
+    for (const id of ["geo-france", "definition-axion-ia", "les-3-modules-axion-ia"])
+      expect(textesDe(de(id)).join(" "), id).toContain(LISTE);
+    for (const q of QUESTIONS_FAQ) {
+      for (const c of textesDe([q.reponse, q.points, q.chiffres, q.etapes, q.nuances])) {
+        expect(c, q.id).not.toMatch(/(?:cinq|5) prestations/i);
+        // Le coaching ne se cite que dans ses propres fiches (et une comparaison), les sites web hors des listes d'offres.
+        if (q.cat !== "un-a-un" && q.id !== "former-equipes-ia")
+          expect(c, q.id).not.toMatch(/coaching/i);
+        expect(c, q.id).not.toMatch(/sites? web IA/i);
+      }
+    }
+    expect(de("creation-site-web-augmente-ia").reponse[0]).toMatch(/n’est pas une offre/);
+    for (const id of [
+      "coaching-1-to-1-dirigeant",
+      "accompagnement-ia-individuel-dirigeant",
+      "coaching-ia-cadres-managers",
+      "coaching-ia-prise-en-main-outils",
+    ])
+      expect(de(id).reponse[0], id).toMatch(/pas une offre à part.*sur devis, après un échange/);
+  });
+
+  it("« Par où commencer » : un premier échange gratuit, puis la Journée IA ; jamais une demi-journée", () => {
+    const q = QUESTIONS_FAQ.find((x) => x.id === "comment-commencer")!;
+    expect(q.reponse[0]).toMatch(/premier échange gratuit, puis par la Journée IA/);
+    expect(q.reponse[0]).toMatch(/l’audit le matin, la formation l’après-midi sur vos tâches/);
+    expect(textesDe(q).join(" ")).not.toMatch(/demi-journée|coaching|découverte/i);
+  });
+
   it("aucun prix tapé dans les sources du nouveau corps ; le jeton est résolu depuis pricing.ts", () => {
     for (const f of [
       "contenu-2027.ts",

@@ -445,7 +445,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                     <Link href={`/fr${p.auteur.href}`} prefetch={false}>
                       {p.auteur.nom}
                     </Link>
-                    , puis relu avant publication.{" "}
+                    , puis contrôlé avant publication.{" "}
                     <Link href="/fr/transparence" prefetch={false}>
                       Notre transparence sur l’IA
                     </Link>

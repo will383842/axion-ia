@@ -45,4 +45,4 @@ export const FAQ_ACTUALITES_2027 = [
 
 /** Rédaction assistée par une IA : mention gardée sur chaque brève (registre : transparence). */
 export const MENTION_IA_2027 =
-  "Brève rédigée avec l’aide d’une IA générative, puis relue avant publication.";
+  "Brève rédigée avec l’aide d’une IA générative, puis contrôlée avant publication.";

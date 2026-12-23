@@ -111,6 +111,21 @@ describe("CorpsArticle2027 : gabarit", () => {
     expect(types().filter((t) => t === "BreadcrumbList")).toHaveLength(1);
   });
 
+  it("cas : pastille « Démarche concrète », jamais « Cas client » (aucun client réel)", () => {
+    const h = renderToStaticMarkup(
+      <CorpsArticle2027 {...BASE} html={HTML_COMPARATIF} gabarit="cas" />,
+    );
+    expect(h).toContain('data-gabarit="cas"');
+    expect(h).toContain("Démarche concrète");
+    expect(h).not.toContain("Cas client");
+  });
+
+  it("mention IA : « contrôlé avant publication », jamais « relu » (rien n'atteste une relecture humaine)", () => {
+    const h = renderToStaticMarkup(<CorpsArticle2027 {...BASE} html={HTML_COMPARATIF} />);
+    expect(h).toContain("puis contrôlé avant publication");
+    expect(h).not.toMatch(/relu avant publication/);
+  });
+
   it("guide : un seul HowTo", () => {
     const jsonLdGabarit = jsonLdDuGabarit2027("guide", {
       html: HTML_GUIDE,

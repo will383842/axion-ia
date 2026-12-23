@@ -266,7 +266,9 @@ describe("rendu serveur : brève", () => {
     expect(html).toContain("Dans cette brève");
     expect(html).toContain("À tester sur une seule boîte d’abord.");
     expect(html).toContain("Insee Première");
-    expect(html).toContain("Brève rédigée avec l’aide d’une IA générative");
+    expect(html).toContain(
+      "Brève rédigée avec l’aide d’une IA générative, puis contrôlée avant publication.",
+    );
     expect(html).toContain('href="/fr/actualites/autre-breve"');
     expect(html).toContain('href="/fr/actualites/precedente"');
     expect(html).not.toContain("/fr/fr/");
@@ -366,7 +368,9 @@ describe("rendu serveur : connaissances", () => {
     expect(html).toContain('class="ac-corps ac-corps--lat"');
     expect(html).not.toContain('"@type":"FAQPage"');
     expect(html).toContain('href="/fr/connaissances/fiche-a"');
-    expect(html).toContain("Fiche rédigée avec l’aide d’une IA générative");
+    expect(html).toContain(
+      "Fiche rédigée avec l’aide d’une IA générative, puis contrôlée avant publication.",
+    );
     // Maquette : ni « À lire aussi » ni second appel commercial « Aller plus loin ».
     expect(html).not.toContain("À lire aussi");
     expect(html).not.toContain("Aller plus loin");

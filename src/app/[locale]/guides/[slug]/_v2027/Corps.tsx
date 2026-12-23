@@ -42,7 +42,7 @@ import type { GuideArticleView } from "@/server/content-gen/guides/loader";
 
 /** Rédaction assistée par une IA : mention gardée sur chaque guide (registre : transparence). */
 const MENTION_GUIDE_2027 =
-  "Guide rédigé avec l’aide d’une IA générative, puis relu avant publication.";
+  "Guide rédigé avec l’aide d’une IA générative, puis contrôlé avant publication.";
 
 const SUITE_GUIDE = [
   { nom: "La cartographie de l’entreprise", href: "/fr/cartographie" },

@@ -165,7 +165,7 @@ export function CorpsCommunApporteurs2027({
                 <p
                   className="lap-gros"
                   role="img"
-                  aria-label={`${COMMISSION} hors taxes sur chaque Journée IA payée`}
+                  aria-label={`${COMMISSION} hors taxes sur chaque Journée IA payée, à titre indicatif`}
                 >
                   <b aria-hidden="true">{COMMISSION}</b>
                   <small aria-hidden="true"> HT</small>

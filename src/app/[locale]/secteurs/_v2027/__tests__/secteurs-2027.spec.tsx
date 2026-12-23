@@ -15,9 +15,9 @@ import {
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
 import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
-import { REGLE_REMBOURSEMENT, SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
+import { REGLE_REMBOURSEMENT } from "@/content/journee-ia-commun";
 import { PREMIER_CONTACT } from "@/content/offre";
-import { JOURNEE_IA_TIER, formatAmount, formatTierPrice } from "@/content/pricing";
+import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import { CLIENT_SECTORS } from "@/content/sectors";
 import { REFONTE } from "@/lib/refonte/pages";
 
@@ -177,16 +177,10 @@ describe("pages rendues", () => {
     for (const { s, html } of [...fiches, ...activites.slice(0, 5)]) {
       const t = norm(texteDe(html));
       expect(t, s.slug).toContain(prix);
-      // fiches : formule du registre des faits (11/12), telle que les maquettes ; activité : phrase de la source partagée
-      if (html.includes('class="nuit"')) {
-        expect(t, s.slug).toContain(
-          norm(
-            `Au moins ${formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true })} HT de gains identifiés par an. Sinon, la journée est remboursée intégralement.`,
-          ),
-        );
-      } else {
-        expect(t, s.slug).toContain(norm(REGLE_REMBOURSEMENT.phrase));
-      }
+      // Fiches et activités : la phrase commune ENTIÈRE, avec sa réserve (décision du 23/12/2026), jamais retapée.
+      expect(t, s.slug).toContain(norm(REGLE_REMBOURSEMENT.phrase));
+      expect(t, s.slug).toContain(norm("hors heures de dépassement ; conditions : CGV art. 47.10"));
+      expect(t, s.slug).not.toContain(norm("Sinon, la journée est remboursée intégralement"));
       expect(t, s.slug).toContain(norm(REGLE_REMBOURSEMENT.condition));
     }
     expect(texteDe(hub)).not.toContain(prix);
