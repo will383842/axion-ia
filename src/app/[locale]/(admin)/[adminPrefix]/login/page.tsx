@@ -3,16 +3,11 @@
 // V1 minimal : form HTML qui POST vers signInAction. Wizard 2 étapes côté
 // client (email/password, puis TOTP si requires2FA dans l'erreur).
 
-import type { Metadata } from "next";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { LoginForm } from "./LoginForm";
 
 export const dynamic = "force-dynamic";
-
-// Titre propre : sans lui, la page hérite de « Page introuvable » (non connecté). Le `noindex`
-// reste celui du layout.
-export const metadata: Metadata = { title: { absolute: "Connexion" } };
 
 interface PageProps {
   params: Promise<{ adminPrefix: string }>;

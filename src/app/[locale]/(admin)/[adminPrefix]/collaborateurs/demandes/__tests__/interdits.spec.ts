@@ -27,7 +27,12 @@ function sansCommentaires(s: string): string {
 describe("interdits de la console des demandes (W29) [E3]", () => {
   for (const f of FICHIERS) {
     it(`${f} : ni moyenne, ni taux, ni classement, ni « ouvert », ni retard`, () => {
-      const src = sansCommentaires(readFileSync(join(RACINE, f), "utf8"));
+      // Seule exception (AU21-A) : le résumé du bloc « Demandes de test » compte les rappels CLIENT
+      // dépassés, pour qu'une vraie demande mal classée ne perde pas le sien. Rien par apporteur.
+      const src = sansCommentaires(readFileSync(join(RACINE, f), "utf8")).replace(
+        "`, dont ${testsEnRetard} en retard`",
+        "",
+      );
       expect(src).not.toMatch(/\b(moyenne|taux|classement|en retard|non traitée)\b/);
       expect(src).not.toContain('"ouvert"');
     });

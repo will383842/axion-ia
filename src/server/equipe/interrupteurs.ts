@@ -408,7 +408,7 @@ export async function ecrireInterrupteurEquipe(
  * `equipe.garde_demandes` ET `equipe.appel_reception` sont allumés (`reception-en-service.ts`).
  */
 export const PHRASE_DEPENDANCE_RECEPTION_APPEL =
-  "La réception « appel » ne fonctionne que si « Demandes de clients : offre de priorité » et « Demandes de clients : réception sous le régime appel » sont allumés ensemble : sans le premier, aucune offre ne naît.";
+  "La réception « appel » ne fonctionne que si « Demandes de clients : offre de priorité » (equipe.garde_demandes) et « Demandes de clients : réception sous le régime appel » (equipe.appel_reception) sont allumés ensemble : sans le premier, aucune offre ne naît.";
 
 export const LIBELLES_INTERRUPTEURS: Record<
   CleEquipe,

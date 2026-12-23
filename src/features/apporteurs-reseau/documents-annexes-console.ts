@@ -31,6 +31,7 @@ import {
 } from "./documents-joints";
 import { RESERVE_CONTRAT_OCTETS } from "./pieces-apercu";
 import { signalerErreurReseau } from "./signaler";
+import { nomComplet } from "./signalements-presentation";
 
 export interface VersionAffichee {
   /** Numéro d'ordre de dépôt : 1 = la plus ancienne. */
@@ -108,6 +109,15 @@ const origineDuDepot = (deposePar: string | null): VersionAffichee["origine"] =>
 /** Marque du dépôt qui reprend l'ancien fichier à clé fixe comme première version. */
 export const DEPOSE_PAR_REPRISE = "reprise-ancien-fichier";
 
+/** Nom en clair pour la console ; une ligne illisible ne vide pas la liste (et rien n'est journalisé). */
+function nomLisible(prenom: string, nom: string): string {
+  try {
+    return nomComplet(prenom, nom);
+  } catch {
+    return "Nom illisible";
+  }
+}
+
 /**
  * Qui a reçu quelle version : empreinte de version → apporteurs (un par apporteur, son envoi le plus récent).
  * Ne lève jamais : table absente ou base en panne, personne n'est listé.
@@ -130,7 +140,7 @@ async function remisParVersion(documentId: string): Promise<Map<string, RemiseAf
       where: { id: { in: ids } },
       select: { id: true, prenom: true, nom: true },
     });
-    const noms = new Map(gens.map((g) => [g.id, `${g.prenom} ${g.nom}`.trim()]));
+    const noms = new Map(gens.map((g) => [g.id, nomLisible(g.prenom, g.nom)]));
     const vus = new Set<string>();
     for (const l of lignes) {
       const cle = `${l.versionSha256}:${l.apporteurId}`;

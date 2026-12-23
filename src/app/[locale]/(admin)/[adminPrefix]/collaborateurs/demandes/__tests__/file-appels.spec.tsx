@@ -199,6 +199,31 @@ describe("demandes de test : repliées, jamais perdues", () => {
     expect(h).not.toContain("Chez un apporteur");
   });
 
+  const retard = { texte: "Promis avant 18 h · dépassé de 40 min", depasse: true };
+
+  it("un test en retard : le bloc est ouvert et le résumé le dit (singulier)", () => {
+    const h = rendre(
+      file({ aAppeler: [{ ...essai, delai: retard }, carte({ id: "t2", test: true })] }),
+    );
+    expect(h).toMatch(/<details[^>]* open=""/);
+    expect(h).toContain("Demandes de test (2), dont 1 en retard : ");
+  });
+
+  it("deux tests en retard : pluriel", () => {
+    const h = rendre(
+      file({
+        aAppeler: [{ ...essai, delai: retard }, carte({ id: "t2", test: true, delai: retard })],
+      }),
+    );
+    expect(h).toContain("Demandes de test (2), dont 2 en retard : ");
+  });
+
+  it("aucun test en retard (même si une vraie l'est) : replié, sans compteur", () => {
+    const h = rendre(file({ aAppeler: [essai, { ...vraie, delai: retard }] }));
+    expect(h).not.toMatch(/<details[^>]* open/);
+    expect(h).not.toContain("en retard");
+  });
+
   it("aucun test : aucun bloc", () => {
     expect(rendre(file({ aAppeler: [vraie] }))).not.toContain("<details");
   });

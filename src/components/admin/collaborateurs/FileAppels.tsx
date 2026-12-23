@@ -138,6 +138,8 @@ export function FileAppels({ file, base }: { file: Donnees; base: string }) {
   const aAppeler = file.aAppeler.filter((c) => !c.test);
   const chez = file.chezApporteur.filter((c) => !c.test);
   const tests = [...file.aAppeler, ...file.chezApporteur].filter((c) => c.test);
+  // Une vraie demande mal classée ne doit pas y perdre son retard : le bloc s'ouvre et le dit.
+  const testsEnRetard = tests.filter((c) => c.delai?.depasse).length;
   return (
     <>
       {file.tronquee ? <p className="font-medium">{MESSAGE_TRONQUEE}</p> : null}
@@ -162,9 +164,11 @@ export function FileAppels({ file, base }: { file: Donnees; base: string }) {
         </Section>
       ) : null}
       {tests.length > 0 ? (
-        <details className="mt-6">
+        <details className="mt-6" open={testsEnRetard > 0}>
           <summary className="min-h-11 cursor-pointer font-semibold break-words">
-            Demandes de test ({tests.length}) : {tests.map((c) => c.entreprise).join(", ")}
+            Demandes de test ({tests.length})
+            {testsEnRetard > 0 ? `, dont ${testsEnRetard} en retard` : ""} :{" "}
+            {tests.map((c) => c.entreprise).join(", ")}
           </summary>
           <ul className="mt-3 space-y-3">
             {tests.map((c) => (

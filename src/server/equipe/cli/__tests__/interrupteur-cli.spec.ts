@@ -283,6 +283,9 @@ describe("réception « appel » : la dépendance entre les deux interrupteurs e
     async (cle) => {
       await run(cle, "allumer", "--par", "admin@exemple.test");
       expect(sortie).toContain(PHRASE_DEPENDANCE_RECEPTION_APPEL);
+      // L'opérateur tape des clés : la phrase les donne, à côté des noms affichés.
+      expect(PHRASE_DEPENDANCE_RECEPTION_APPEL).toContain("(equipe.garde_demandes)");
+      expect(PHRASE_DEPENDANCE_RECEPTION_APPEL).toContain("(equipe.appel_reception)");
       expect(h.ecrire).not.toHaveBeenCalled();
     },
   );
