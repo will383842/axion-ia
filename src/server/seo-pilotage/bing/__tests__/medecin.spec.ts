@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { bingMedecinActif, CLE_MEDECIN_BING, tacheBingMedecin, type DepsMedecin } from "../medecin";
+import {
+  bingMedecinActif,
+  CLE_MEDECIN_BING,
+  pageSaineHttp,
+  tacheBingMedecin,
+  type DepsMedecin,
+} from "../medecin";
 
 const S = "https://axion-ia.com";
 const index = `${S}/sitemap-index.xml`;
@@ -70,13 +76,35 @@ describe("médecin Bing (P-bing-6)", () => {
   });
 
   it("quota illisible ou épuisé : rien n'est envoyé", async () => {
-    for (const q of [null, { dailyQuota: 0, monthlyQuota: 0 }]) {
+    for (const q of [
+      null,
+      { dailyQuota: 0, monthlyQuota: 0 },
+      // Réponse de forme inattendue : quota du jour non lu.
+      { dailyQuota: null, monthlyQuota: null },
+    ]) {
       const { deps } = monde();
       deps.quota.mockResolvedValue(q as never);
       await passer(deps, "04");
       await passer(deps, "05");
       expect(deps.fetchUrl).not.toHaveBeenCalled();
     }
+  });
+
+  it("contrôle avant FetchUrl : 200 direct, sans redirection suivie ni noindex", async () => {
+    const page = (corps: string, init: ResponseInit = {}) =>
+      vi.fn(async () => new Response(corps, { status: 200, ...init }));
+    expect(await pageSaineHttp(page("<html></html>") as never, `${S}/fr/a`)).toBe(true);
+    for (const f of [
+      page('<meta name="robots" content="noindex, follow">'),
+      page('<meta content="noindex" name="robots">'),
+      page("", { headers: { "x-robots-tag": "noindex" } }),
+      page("", { status: 404 }),
+    ]) {
+      expect(await pageSaineHttp(f as never, `${S}/fr/a`)).toBe(false);
+    }
+    const f = page("", { status: 301 });
+    expect(await pageSaineHttp(f as never, `${S}/fr/a`)).toBe(false);
+    expect(f).toHaveBeenCalledWith(`${S}/fr/a`, expect.objectContaining({ redirect: "manual" }));
   });
 
   it("refus franc de Bing : retenté le lendemain ; issue inconnue : jamais renvoyé", async () => {

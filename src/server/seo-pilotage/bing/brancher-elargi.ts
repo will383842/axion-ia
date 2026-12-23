@@ -1,6 +1,6 @@
 /** P-bing-5 : branche les lectures Bing réelles sur le relevé élargi (appelé par le worker). */
 import { tacheBingElargi } from "./releve-elargi";
-import { bingMedecinActif, tacheBingMedecin } from "./medecin";
+import { bingMedecinActif, pageSaineHttp, tacheBingMedecin } from "./medecin";
 
 export async function brancherBingElargi(pages: ReadonlyArray<string>): Promise<void> {
   const [bing, { prisma }] = await Promise.all([
@@ -41,12 +41,7 @@ export async function brancherBingMedecin(): Promise<void> {
     plansDuSite: () => sondes.plansDuSitemap(fetch, http.HOTE_PAR_DEFAUT),
     plansBing: bing.bingWmtGetFeeds,
     infoUrl: bing.bingWmtGetUrlInfo,
-    pageSaine: async (url) => {
-      const r = await http.requeteBornee(fetch, url);
-      if (!r.ok || r.res.status !== 200) return false;
-      if (/noindex/i.test(r.res.headers.get("x-robots-tag") ?? "")) return false;
-      return !/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(await http.texteBorne(r.res));
-    },
+    pageSaine: (url) => pageSaineHttp(fetch, url),
     quota: bing.bingWmtGetQuota,
     debutQuota: (q) => memoire.memoriserDebutQuota(q),
     fetchUrl: bing.bingWmtFetchUrl,

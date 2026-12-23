@@ -9,6 +9,7 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { plafondDeclare, planifierEnvoiBing, type QuotaDebut } from "@/lib/seo/bing-wmt-quota";
+import { requeteBornee, texteBorne, type Fetcher } from "../sondes/http";
 import { SOURCE_RELEVE_JOUR } from "./releve";
 
 export const CLE_MEDECIN_BING = "seo:bing-medecin";
@@ -26,6 +27,17 @@ export function bingMedecinActif(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): boolean {
   return env["BING_MEDECIN_ENABLED"] === "true";
+}
+
+const META_NOINDEX =
+  /<meta(?=[^>]*\bname=["']robots["'])(?=[^>]*\bcontent=["'][^"']*noindex)[^>]*>/i;
+
+/** Contrôle avant `FetchUrl` : 200 DIRECT (une redirection n'est pas suivie) et aucun noindex. */
+export async function pageSaineHttp(fetcher: Fetcher, url: string): Promise<boolean> {
+  const r = await requeteBornee(fetcher, url, { redirect: "manual" });
+  if (!r.ok || r.res.status !== 200) return false;
+  if (/noindex/i.test(r.res.headers.get("x-robots-tag") ?? "")) return false;
+  return !META_NOINDEX.test(await texteBorne(r.res));
 }
 
 interface Etat {
@@ -136,7 +148,8 @@ export async function tacheBingMedecin(deps: DepsMedecin): Promise<void> {
   let demandees = 0;
   if (aDemander.length > 0) {
     const q = await deps.quota();
-    if (q) {
+    // Quota du jour non lu (réponse de forme inattendue) : rien ne part.
+    if (q && q.dailyQuota !== null) {
       const plan = planifierEnvoiBing(
         aDemander.length,
         q,
