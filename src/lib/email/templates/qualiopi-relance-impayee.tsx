@@ -127,6 +127,13 @@ export function QualiopiRelanceImpayeeEmail({
   // suit, dans chaque phrase, referme l'incise.
   const nomSurFacture = typeof p.nomSurFacture === "string" ? p.nomSurFacture.trim() : "";
   const auNomDe = nomSurFacture ? `, établie au nom de ${nomSurFacture}` : "";
+  // Sans date, l'émetteur écrit « non renseignée » : la phrase ne la reprend pas,
+  // ni le nombre de jours, qui ne veut alors rien dire.
+  const dateConnue = !!p.dateEcheance && p.dateEcheance !== "non renseignée";
+  const echue = estSolde ? "dont l'échéance est dépassée" : "échue";
+  const retard = dateConnue
+    ? `${echue} depuis le ${p.dateEcheance}, soit ${p.joursRetard} jours de retard`
+    : echue;
   // Le corps de ce gabarit n'existe qu'en français.
   const bonjour = salutationDeCharge(payload, "fr");
 
@@ -167,8 +174,7 @@ export function QualiopiRelanceImpayeeEmail({
           <Text style={emailStyles.paragraphStyle}>
             {bonjour} par la présente, nous vous mettons en demeure de régler {intitule}{" "}
             <strong>{p.numeroFacture}</strong>
-            {auNomDe}, d&apos;un montant de <strong>{p.montantDu}</strong>, échue depuis le{" "}
-            {p.dateEcheance}, soit {p.joursRetard} jours de retard.
+            {auNomDe}, d&apos;un montant de <strong>{p.montantDu}</strong>, {retard}.
           </Text>
           <Text style={emailStyles.paragraphStyle}>
             Le règlement doit nous parvenir sous huit jours à compter de la réception de ce message.

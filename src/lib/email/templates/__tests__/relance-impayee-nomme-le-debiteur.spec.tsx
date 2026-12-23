@@ -35,7 +35,7 @@ const PHRASES: ReadonlyArray<{ ton: string; debut: (i: string, nom: string) => s
   {
     ton: "mise_en_demeure",
     debut: (i, nom) =>
-      `Bonjour, par la présente, nous vous mettons en demeure de régler ${i} ${N}${nom}, d’un montant de 300,00 € TTC, échue depuis le 12/09/2026`,
+      `Bonjour, par la présente, nous vous mettons en demeure de régler ${i} ${N}${nom}, d’un montant de 300,00 € TTC, ${i === "la facture" ? "échue" : "dont l’échéance est dépassée"} depuis le 12/09/2026, soit 17 jours de retard.`,
   },
   {
     ton: "avant_contentieux",
@@ -67,6 +67,19 @@ describe.each(PHRASES)("relance d'impayé, ton $ton", ({ ton, debut }) => {
     const texte = await rendre({ ton, soldePartiel, nomSurFacture });
     expect(texte).toContain(debut(intitule, ""));
     expect(texte).not.toContain("au nom de");
+  });
+});
+
+describe("mise en demeure sans date d'échéance", () => {
+  it.each([
+    [false, "échue."],
+    [true, "dont l’échéance est dépassée."],
+  ])("solde partiel %s : la phrase reste correcte", async (soldePartiel, fin) => {
+    for (const dateEcheance of ["non renseignée", ""]) {
+      const texte = await rendre({ ton: "mise_en_demeure", soldePartiel, dateEcheance });
+      expect(texte).toContain(`300,00 € TTC, ${fin}`);
+      expect(texte).not.toContain("depuis le");
+    }
   });
 });
 

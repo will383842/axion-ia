@@ -70,12 +70,20 @@ function adressePostale(client: ClientFacturable): string | null {
 /** Replis imprimés faute d'identité : ce ne sont pas des noms de débiteur. */
 export const NOM_BENEFICIAIRE_RESTE_A_CHARGE = "Bénéficiaire (reste à charge)";
 export const NOM_ACHETEUR_A_COMPLETER = "À compléter";
+/** Client sans raison sociale : repli de la facture inter-entreprises. */
+export const NOM_ENTREPRISE_SANS_RAISON_SOCIALE = "Entreprise";
+/** Client sans raison sociale : repli de la facture d'accompagnement 1-to-1. */
+export const NOM_CLIENT_SANS_RAISON_SOCIALE = "Client";
 
 /** Vrai si le nom porté sur la facture est l'un des replis, donc à ne pas redire. */
 export function estNomDeFactureProvisoire(nom: string): boolean {
-  return [NOM_BENEFICIAIRE_RESTE_A_CHARGE, NOM_ACHETEUR_A_COMPLETER, NOM_OPCO_A_PRECISER].includes(
-    nom.trim(),
-  );
+  return [
+    NOM_BENEFICIAIRE_RESTE_A_CHARGE,
+    NOM_ACHETEUR_A_COMPLETER,
+    NOM_OPCO_A_PRECISER,
+    NOM_ENTREPRISE_SANS_RAISON_SOCIALE,
+    NOM_CLIENT_SANS_RAISON_SOCIALE,
+  ].includes(nom.trim());
 }
 
 /**
