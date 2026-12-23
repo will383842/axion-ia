@@ -212,8 +212,8 @@ part de 0). Le premier passage n'a rien à comparer : il n'alerte pas sur les ga
 contrôle ne touche jamais la mise en ligne.
 
 Il contrôle aussi le favicon (`/favicon.ico` et les `rel=icon` de l'accueil : 200, image, carrée, 48 px ou
-plus pour au moins une, non bloquée pour Googlebot-Image) ; un défaut alerte dès le premier passage. Une
-adresse d'icône qui change est seulement notée au relevé.
+plus pour au moins une, non bloquée pour Googlebot-Image) ; un défaut alerte dès le premier passage,
+une seule fois tant qu'il reste le même. Une adresse d'icône qui change est seulement notée au relevé.
 
 Les 30 derniers relevés sont gardés en base (table `settings`, clé `seo_controles_mise_en_ligne`), sans
 migration. L'alerte arrive sous le titre « Site en ligne : écart au contrôle ».
