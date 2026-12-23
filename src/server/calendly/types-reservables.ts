@@ -267,8 +267,9 @@ export const TYPES_RESERVABLES: Readonly<Record<ChoixRendezVous, ConfigRendezVou
     route: "tour-france-ia",
     type: "tour_de_france_ia",
     public: false,
-    nom: "Tour France IA",
-    titre: "Votre visio Tour France IA — 30 minutes",
+    // Le nom du Tour ne se dit plus en public (sur-titre, H1, balise title).
+    nom: "Premier échange",
+    titre: "Votre visio de 30 minutes",
     promesse: "Visio de 30 minutes, sans engagement",
     premiereEtape: PREMIERE_ETAPE_VISIO,
     deuxiemeEtape: CONFIRMATION_CLIENT,
