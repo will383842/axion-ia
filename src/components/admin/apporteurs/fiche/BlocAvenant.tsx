@@ -8,6 +8,7 @@
 import { useState, useTransition } from "react";
 
 import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
+import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
 import type { ApercuAvenant } from "@/features/apporteurs-reseau/avenant/console";
 import {
   apercuAvenantAction,
@@ -70,7 +71,7 @@ export function BlocAvenant({
   const [enCours, demarrer] = useTransition();
 
   const agir = (fn: () => Promise<{ ok: boolean; message: string }>) =>
-    demarrer(async () => setRetour(await fn()));
+    demarrer(async () => setRetour(await appelSur(fn)));
 
   // Les trois gestes qui touchent l'apporteur (e-mail, ou retrait de l'offre) passent par un
   // aperçu : le premier clic montre ce qui va se passer, « Confirmer » seulement agit.
@@ -78,7 +79,7 @@ export function BlocAvenant({
   const demanderApercu = (geste: Geste) =>
     demarrer(async () => {
       setRetour(null);
-      const r = await apercuAvenantAction({ apporteurId, geste });
+      const r = await appelSur(() => apercuAvenantAction({ apporteurId, geste }));
       if (r.ok) setApercu(r);
       else setRetour({ ok: false, message: r.message });
     });

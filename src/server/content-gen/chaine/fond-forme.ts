@@ -61,6 +61,16 @@
  * B15 : FOND  texte caché, consigne aux modèles
  * B16 : FOND  relecture adverse, problèmes P0 et listes biaisées (doute)
  * B17 : FORME coupe-circuit : un report, pas un défaut de contenu
+ *
+ * -- Notes GEO de la porte (G1-G8, `porte-qualite/criteres/geo.ts`) : signal, jamais bloquant
+ * G1 : FORME part de titres de section en questions
+ * G2 : FORME FAQ de 5 à 8 questions finissant par « ? »
+ * G3 : FORME réponses de FAQ de 40 à 60 mots
+ * G4 : FORME phrase de définition dans les 300 premiers mots
+ * G5 : FORME chiffre sourcé sans année
+ * G6 : FORME liste ou tableau absent
+ * G7 : FORME actualité : date, source, acteur dans les 100 premiers mots
+ * G8 : FORME réponse de 40 à 60 mots en tête de section
  */
 export const CODES_FOND: ReadonlySet<string> = new Set([
   // Codes de problème des rôles
@@ -219,6 +229,14 @@ export const CODES_FORME: ReadonlySet<string> = new Set([
   "B12",
   "B13",
   "B17",
+  "G1",
+  "G2",
+  "G3",
+  "G4",
+  "G5",
+  "G6",
+  "G7",
+  "G8",
 ]);
 
 const DEJA_SIGNALES = new Set<string>();

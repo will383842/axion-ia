@@ -1,0 +1,111 @@
+{
+  "id": "AO-05",
+  "requete_principale": "formulaire de candidature aux marchés",
+  "titre_question": "Remplir un formulaire de candidature aux marchés avec l'IA ?",
+  "meta_description": "Remplir un formulaire de candidature aux marchés avec l'IA : reprise de votre fiche d'entreprise, champs manquants signalés. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut pré-remplir un formulaire de candidature aux marchés depuis la fiche de votre entreprise, proposer les pièces et signaler les cases vides. Axion-IA.com met en place cet outil avec les TPE et les PME ; le responsable relit, complète et corrige.",
+  "definition": "Un formulaire de candidature aux marchés est le document où une entreprise se présente à un acheteur : identité, effectifs, chiffre d'affaires, références, assurances et pièces jointes.",
+  "intertitres": {
+    "gain": "Recopier moins, relire davantage",
+    "demonstration": "Cinq rubriques, dont deux à compléter",
+    "situation": "Les mêmes informations, saisies à chaque fois",
+    "moyen": "De la fiche au dossier à relire",
+    "conditions": "Quand le pré-remplissage ne suffit pas",
+    "validation": "Qui relit avant le dépôt ?",
+    "questions": "Vos questions sur les formulaires de candidature"
+  },
+  "forme": "document",
+  "role_ia": "L'IA reprend les informations de la fiche dans les cases du formulaire, propose les pièces correspondantes et signale les cases sans réponse.",
+  "demonstration": {
+    "entree": [
+      "Fiche, identité : Atelier Bernard, 14 personnes.",
+      "Fiche, chiffre d'affaires 2025 : 1 240 000 € HT.",
+      "Fiche, assurance : attestation valable jusqu'au 31 mars 2027.",
+      "Fiche, références : école des Tilleuls et mairie de Valbois.",
+      "Formulaire demandé : identité, chiffre d'affaires, assurance, trois références, délai d'intervention."
+    ],
+    "traitement": [
+      "Une case est remplie seulement avec une information écrite dans la fiche.",
+      "Toute information absente ou incomplète est marquée en rouge."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : formulaire pré-rempli d'Atelier Bernard avant relecture",
+      "colonnes": ["Rubrique", "Réponse reprise", "Pièce jointe", "État"],
+      "lignes": [
+        ["Identité", "Atelier Bernard, 14 personnes", "—", "Rempli"],
+        ["Chiffre d'affaires 2025", "1 240 000 € HT", "—", "Rempli"],
+        ["Assurance", "Valable au 31 mars 2027", "Attestation", "Rempli"],
+        ["Références", "Tilleuls, Valbois", "—", "1 à ajouter"],
+        ["Délai d'intervention", "Vide", "—", "À saisir"]
+      ]
+    },
+    "lecture": "Trois rubriques sont remplies et deux attendent quelqu'un : il manque une référence, et le délai d'intervention n'est écrit nulle part. Le responsable les complète avant l'envoi."
+  },
+  "prerequis": [
+    "Une fiche d'entreprise tenue à jour par une personne désignée.",
+    "Les formulaires que vous remplissez le plus, en fichiers modifiables.",
+    "Les attestations et références rangées dans un même dossier."
+  ],
+  "limites": [
+    "Une fiche ancienne recopie des chiffres périmés avec la même aisance que des chiffres justes.",
+    "Un formulaire scanné ou très particulier peut demander une reprise à la main, case par case.",
+    "Le pré-remplissage ne rédige pas le mémoire technique et ne fixe aucun prix."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'IA peut-elle inventer une référence manquante ?",
+      "reponse": "Non, l'IA ne doit reprendre que les références écrites dans votre fiche d'entreprise. Quand le formulaire en demande trois et que la fiche en contient deux, la troisième case reste signalée. Vérifiez aussi que chaque référence citée correspond bien au marché visé et que le contact reste joignable."
+    },
+    {
+      "question": "Que faire si l'acheteur impose un formulaire inhabituel ?",
+      "reponse": "Un formulaire inhabituel peut être traité en partie : les informations connues sont reprises, les autres restent signalées en rouge. Relisez alors chaque intitulé, car une case nommée autrement peut recevoir une mauvaise réponse. S'il revient souvent, il peut être ajouté à vos modèles."
+    },
+    {
+      "question": "Que vérifier en priorité pendant la relecture ?",
+      "reponse": "La relecture commence par les cases en rouge, puis par les informations qui changent le plus : chiffre d'affaires, effectifs et attestations. Ouvrez chaque pièce proposée pour voir si c'est la bonne version. Terminez par les intitulés, car une réponse juste peut se trouver dans la mauvaise case."
+    },
+    {
+      "question": "Comment éviter de recopier un chiffre périmé ?",
+      "reponse": "Pour éviter un chiffre périmé, chaque information de la fiche porte sa date de mise à jour, affichée à côté de la valeur reprise. Revoyez le chiffre d'affaires après la clôture des comptes et les attestations à leur échéance. Une personne désignée tient la fiche."
+    },
+    {
+      "question": "Peut-on répondre à plusieurs marchés avec la même fiche ?",
+      "reponse": "Oui, une même fiche d'entreprise peut alimenter les formulaires de plusieurs marchés, sans ressaisie de l'identité ni des chiffres. Les références et les pièces se choisissent en revanche marché par marché. Notez pour chaque marché les références choisies, pour retrouver ce que vous avez annoncé à chaque acheteur."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes d'un formulaire fictif : chiffre d'affaires et assurance remplis, références à compléter et mises en couleur.",
+    "legende": "Données fictives : une référence manque avant le dépôt.",
+    "lignes": [
+      ["Chiffre d'affaires", "Rempli"],
+      ["Assurance", "Rempli"],
+      ["Références", "1 à ajouter"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le formulaire de candidature pré-rempli depuis votre fiche d'entreprise",
+    "resume_court": "La fiche de l'entreprise alimente vos formulaires de candidature, et les cases sans réponse ressortent avant votre relecture.",
+    "ce_que_ca_change": "La même équipe recopie moins et voit les cases vides avant le dépôt. Son attention peut aller au prix et au mémoire technique.",
+    "situation_depart": "Pour chaque marché, vous recopiez à la main effectifs, chiffre d'affaires, références et assurances. Un soir de dépôt, une case reste vide, ou l'attestation jointe date de l'an passé. Vous le voyez en relisant trop vite, près de l'échéance.",
+    "moyen": "Vos informations sont d'abord réunies dans une fiche unique et datée. Elle est reliée aux formulaires courants : chaque case connue se remplit, la pièce correspondante est proposée, et les manques apparaissent en rouge.",
+    "etapes": [
+      "L'équipe complète une fois la fiche de l'entreprise",
+      "La fiche est reliée à vos formulaires courants",
+      "L'équipe complète les cases signalées en rouge",
+      "Le responsable relit et corrige le dossier complet"
+    ],
+    "validation_humaine": "Le responsable relit chaque case et corrige le dossier avant l'envoi.",
+    "formation_associee": "Votre équipe apprend à remplir une candidature et à la contrôler avant envoi."
+  },
+  "a_verifier_droit": null
+}

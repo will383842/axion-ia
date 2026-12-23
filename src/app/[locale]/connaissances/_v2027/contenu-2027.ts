@@ -6,7 +6,7 @@ export const TITRE_CONNAISSANCES_2027 = "Base de connaissances IA pour décideur
 export const TITRE_CONNAISSANCES_PAGE_2027 = "Base de connaissances IA";
 
 export const DESCRIPTION_CONNAISSANCES_2027 =
-  "Chiffres sourcés, méthodes et comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan au dirigeant d’entreprise. Des réponses simples.";
+  "Chiffres sourcés, méthodes et comparatifs sur l’IA, de l’artisan au dirigeant d’entreprise, d’association ou de collectivité. Des réponses simples.";
 
 export const BREF_CONNAISSANCES_2027 =
   "La base de connaissances d’Axion-IA.com rassemble des chiffres sourcés, des méthodes, des comparatifs et des définitions sur l’IA en entreprise, pour décider simplement. Chaque fiche cite ses sources et sa date de consultation.";
@@ -22,7 +22,7 @@ export const FAQ_CONNAISSANCES_2027 = [
   },
   {
     q: "Comment trouver une fiche ?",
-    r: "Par la recherche, par type de fiche (chiffre, méthode, comparatif, définition) ou en parcourant la liste, du plus récent au plus ancien. Les fiches liées se trouvent au bas de chaque page.",
+    r: "Par la recherche, ou en parcourant la liste, du plus récent au plus ancien. Chaque fiche indique son type : chiffre, méthode, comparatif ou définition. Les fiches liées se trouvent au bas de chaque page.",
   },
   {
     q: "Peut-on citer une fiche ?",

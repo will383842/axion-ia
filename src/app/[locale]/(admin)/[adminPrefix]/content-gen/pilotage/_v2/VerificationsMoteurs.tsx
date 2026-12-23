@@ -1,11 +1,13 @@
 // Onglet « Santé » : le site est-il bien réclamé chez Google et Bing ? Composant serveur pur :
-// l'état des balises est lu une fois par la page et passé en données (aucun calcul ici).
+// l'état est lu une fois par la page et passé en données (aucun calcul ici).
 
 import { AdminBadge, AdminCard } from "@/components/admin/ui";
 
 export interface VerificationMoteur {
   readonly nom: string;
   readonly ok: boolean;
+  /** Lecture impossible : affiché « Non lu », jamais en alerte. */
+  readonly nonLu?: boolean;
   readonly detail: string;
   readonly lien: string;
 }
@@ -29,8 +31,8 @@ export function VerificationsMoteurs({
           <AdminCard key={v.nom} variant="compact">
             <div className="flex items-center justify-between gap-2">
               <strong>{v.nom}</strong>
-              <AdminBadge tone={v.ok ? "success" : "warning"}>
-                {v.ok ? "En règle" : "À configurer"}
+              <AdminBadge tone={v.nonLu ? "neutral" : v.ok ? "success" : "warning"}>
+                {v.nonLu ? "Non lu" : v.ok ? "En règle" : "À configurer"}
               </AdminBadge>
             </div>
             <p className="admin-meta-block">{v.detail}</p>

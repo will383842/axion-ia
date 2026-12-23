@@ -142,7 +142,7 @@ export const LAVAL_COPY: VilleCopy = {
         whyHere: [
           "Mayenne web & SaaS projects: subcontractors and sites of the Lactalis dairy ecosystem (LNUF plant, ~3M yogurts/day), industrial players like Séché Environnement (HQ in Changé) or vehicle-body maker Gruau (HQ in Saint-Berthevin, European leader in professional vehicles), distributors like Gemy Automobiles.",
           "A rare asset: Laval's XR ecosystem (Laval Virtual, Clarté expertise center, ESIEA and its VR research unit) — we can interface a web/SaaS portal with 3D bricks, configurators and immersive experiences, not just a showcase site.",
-          "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — or a simple AI graft (widget, API, plugin) onto the existing site, whichever pays off best at 18 months, for SMEs, mid-caps and Laval French Tech startups.",
+          "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — or a simple AI graft (widget, API, plugin) onto the existing site, whichever pays off best at 18 months, for SMEs and Laval French Tech startups.",
           "Sensitive industrial data (agri-food recipes, vehicle-body parts lists, waste flows): strict EU hosting and a GDPR-sovereign AI chain — a real argument for sites in the Lactalis, Séché and Gruau ecosystem.",
         ],
         methodology: [
@@ -245,7 +245,7 @@ export const LAVAL_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous principalement à Laval ?",
-      a: "TPE et PME de l'agroalimentaire (sous-traitance laitière), plasturgie, sous-traitance automobile, commerces, professions libérales et services aux entreprises — l'IA est calibrée à la taille et au métier, pas un produit standardisé ETI.",
+      a: "TPE et PME de l'agroalimentaire (sous-traitance laitière), plasturgie, sous-traitance automobile, commerces, professions libérales et services aux entreprises — l'IA est calibrée à la taille et au métier, pas un produit standardisé.",
     },
     {
       q: "Faites-vous du no-code à Laval ?",

@@ -1,0 +1,109 @@
+{
+  "id": "AA-08",
+  "requete_principale": "préparer les pièces du bilan",
+  "titre_question": "Préparer les pièces du bilan chaque mois avec l'IA ?",
+  "meta_description": "Préparer les pièces du bilan avec l'IA : chaque mois, repérez les justificatifs absents et les montants à expliquer. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut vous aider à préparer les pièces du bilan chaque mois : elle repère les écarts et envoie les questions aux personnes désignées en interne. Axion-IA.com met en place ces contrôles avec les TPE et les PME ; vous relisez avant l'envoi au cabinet.",
+  "definition": "Préparer les pièces du bilan, c'est réunir au fil de l'année les justificatifs, les règlements et les explications que votre cabinet comptable demandera pour établir les comptes.",
+  "intertitres": {
+    "gain": "Les questions posées tant qu'on s'en souvient",
+    "demonstration": "Un mois contrôlé, trois points ouverts",
+    "situation": "Quand le cabinet envoie sa longue liste",
+    "moyen": "Trois contrôles, puis une liste tenue",
+    "conditions": "Ce que ce contrôle ne voit pas",
+    "validation": "Qui ferme les points ouverts ?",
+    "questions": "Vos questions sur le dossier de bilan"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA rapproche relevé, pièces et factures, signale les écarts et envoie chaque question à la personne désignée en interne.",
+  "demonstration": {
+    "entree": [
+      "Relevé de mars, payés : Bureau Plus 640 €, Garage Sud 1 200 €, logiciel 89 €.",
+      "Pièces reçues : facture Garage Sud 1 200 €, facture du logiciel 89 €.",
+      "Ventes : facture 12 de 2 000 € réglée, facture 15 de 450 € sans règlement.",
+      "Garage Sud : environ 300 € les mois précédents.",
+      "Assistante : achats courants. Dirigeant : clients et véhicules."
+    ],
+    "traitement": [
+      "Paiement sans pièce, facture sans règlement, montant inhabituel : un point ouvert.",
+      "Ce qui concorde est classé sans question."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : points ouverts après le contrôle du mois de mars",
+      "colonnes": ["Élément", "Montant", "Écart relevé", "Question pour"],
+      "lignes": [
+        ["Bureau Plus", "640 €", "Pièce absente", "Assistante"],
+        ["Facture 15", "450 €", "Aucun règlement", "Dirigeant"],
+        ["Garage Sud", "1 200 €", "Montant inhabituel", "Dirigeant"]
+      ]
+    },
+    "lecture": "Trois points restent ouverts en mars : un pour l'assistante, deux pour vous. Le logiciel et la facture 12 concordent, donc aucune question n'est posée à leur sujet."
+  },
+  "prerequis": [
+    "Les relevés bancaires du mois, exportés ou connectés à vos outils.",
+    "Les factures d'achat et de vente rangées au même endroit.",
+    "Une personne désignée pour répondre à chaque type de question.",
+    "La liste des demandes habituelles de votre cabinet comptable."
+  ],
+  "limites": [
+    "Un achat réglé en espèces et jamais saisi n'apparaît dans aucun des contrôles du mois.",
+    "Une pièce présente mais mal classée peut être signalée absente : vérifiez avant de relancer quelqu'un.",
+    "Le contrôle mensuel n'établit pas vos comptes : cette mission reste celle de votre expert-comptable."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment démarrer le dossier de bilan en cours d'année ?",
+      "reponse": "Commencez le dossier de bilan par le mois en cours, avec les contrôles convenus. Une fois le rythme pris, reprenez les mois passés un par un, en commençant par les plus gros montants. Voyez avec votre cabinet jusqu'où cette reprise vaut l'effort avant de la lancer."
+    },
+    {
+      "question": "Qui répond quand une pièce manque ?",
+      "reponse": "La personne désignée pour ce type de dépense reçoit la question avec la date, le montant et le bénéficiaire. Elle joint le justificatif ou explique pourquoi il n'existe pas. Sa réponse reste attachée au point, et vous voyez les questions encore sans retour."
+    },
+    {
+      "question": "Qu'est-ce qu'un montant inhabituel pour ce contrôle ?",
+      "reponse": "Un montant inhabituel est une somme qui s'écarte nettement de ce que vous payez d'ordinaire au même fournisseur. Vous réglez avec nous le seuil d'alerte qui convient à votre activité. Le signalement ne veut pas dire erreur : un gros entretien peut être parfaitement normal."
+    },
+    {
+      "question": "Mon cabinet comptable acceptera-t-il ce dossier de bilan ?",
+      "reponse": "Cela dépend de votre cabinet : convenez avec lui, avant de commencer, de la forme des pièces, des réponses et des points ouverts. Ses demandes des années passées fournissent une bonne liste de départ. Envoyez-lui un premier mois à l'essai, puis ajustez le classement selon ses remarques."
+    },
+    {
+      "question": "Que faire d'un point qui reste sans réponse ?",
+      "reponse": "Un point sans réponse reste dans la liste ouverte et revient sous vos yeux le mois suivant. Décidez qui relance et à quel moment. S'il dépend d'un fournisseur, demandez un duplicata par écrit ; s'il touche à la comptabilité, posez la question à votre cabinet."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre officiel trouvé sur la préparation des pièces pour le cabinet comptable (recherches du 22/12/2026 : « temps tâches administratives dirigeants TPE DGE Bpifrance justificatifs comptables » et « notes de frais justificatifs statistique officielle » ; résultats privés, écartés).",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois points ouverts fictifs ; la dépense Bureau Plus sans pièce est mise en couleur.",
+    "legende": "Données fictives : une pièce manque en mars.",
+    "lignes": [
+      ["Bureau Plus", "sans pièce"],
+      ["Facture 15", "non réglée"],
+      ["Garage Sud", "inhabituel"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un dossier de bilan qui se remplit mois après mois",
+    "resume_court": "Chaque mois, les pièces absentes et les montants à expliquer sont listés, questionnés puis classés avec leur réponse.",
+    "ce_que_ca_change": "Vous traitez les questions tant que les achats sont frais dans les mémoires. Le cabinet reçoit un dossier rangé, et vos échanges peuvent porter sur vos décisions.",
+    "situation_depart": "À l'approche du bilan, vous passez vos soirées à chercher factures, relevé manquant, contrat rangé on ne sait où. Puis le cabinet envoie des questions sur des achats vieux de plusieurs mois, dont personne ne se souvient vraiment.",
+    "moyen": "Chaque mois, les paiements sans pièce, les factures sans règlement et les montants inhabituels sont listés. Chaque point est confié à une personne. Les réponses sont gardées avec les pièces jusqu'à la clôture, et les questions restées ouvertes restent visibles.",
+    "etapes": [
+      "Vous convenez des contrôles avec votre cabinet",
+      "Les contrôles mensuels sont réglés avec vous",
+      "Chaque personne répond aux questions reçues",
+      "Vous relisez les points restés ouverts"
+    ],
+    "validation_humaine": "Vous relisez les points ouverts et répondez à ceux qui vous reviennent.",
+    "formation_associee": "Votre équipe apprend à tenir la liste des points ouverts."
+  }
+}

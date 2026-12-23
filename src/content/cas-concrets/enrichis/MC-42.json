@@ -1,0 +1,109 @@
+{
+  "id": "MC-42",
+  "requete_principale": "bonne version à imprimer",
+  "titre_question": "Retrouver la bonne version à imprimer avec l'IA ?",
+  "meta_description": "Retrouver la bonne version à imprimer avec l'IA : épreuves, accords du client et fichiers par commande. Exemple fictif d'atelier et ses limites.",
+  "reponse_directe": "L'IA peut aider un atelier d'impression à retrouver la bonne version à imprimer, en rapprochant chaque épreuve de l'accord du client. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre atelier envoie les messages et décide du lancement.",
+  "definition": "La bonne version à imprimer est l'épreuve sur laquelle le client a donné son accord, sans modification demandée ensuite, et que l'atelier peut envoyer en production.",
+  "intertitres": {
+    "gain": "Savoir quel fichier lancer",
+    "demonstration": "Quatre commandes, une seule prête",
+    "situation": "La version dont plus personne n'est sûr",
+    "moyen": "Un dossier par commande",
+    "conditions": "Les accords qui échappent au dossier",
+    "validation": "Qui lance le tirage ?",
+    "questions": "Vos questions sur les épreuves"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA range les fichiers par commande, rapproche chaque accord de sa version, prépare les messages au client et signale les commandes à ne pas lancer.",
+  "demonstration": {
+    "entree": [
+      "Le 9 septembre. Menus Lumen : accord reçu le 8 sur la version 2.",
+      "Enseigne Morin : version 3 envoyée le 7, sans réponse.",
+      "Flyers Caron : accord sur la version 1, puis version 2 demandée.",
+      "Panneau Roux : logo fourni en image trop petite."
+    ],
+    "traitement": [
+      "Un accord ne vaut que pour la version qu'il désigne.",
+      "Sans fichier complet ou sans accord sur la dernière version, la commande reste en attente."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de quatre commandes d'atelier le 9 septembre",
+      "colonnes": ["Commande", "Version", "État", "Suite proposée"],
+      "lignes": [
+        ["Menus Lumen", "2", "Accord reçu", "Lancement à décider"],
+        ["Enseigne Morin", "3", "Accord attendu", "Relance à envoyer"],
+        ["Flyers Caron", "2", "Accord à refaire", "Épreuve à envoyer"],
+        ["Panneau Roux", "aucune", "Fichier incomplet", "Logo à demander"]
+      ]
+    },
+    "lecture": "Seuls les menus Lumen peuvent être lancés ; l'accord de Caron porte sur l'ancienne version. Message préparé pour Morin : « Êtes-vous d'accord avec la version 3 de votre enseigne, envoyée le 7 septembre ? »"
+  },
+  "prerequis": [
+    "Un numéro de version visible sur chaque épreuve envoyée.",
+    "Les accords des clients réunis dans le dossier de la commande.",
+    "Une personne de l'atelier chargée de tenir les étapes à jour."
+  ],
+  "limites": [
+    "Un changement demandé au comptoir et non noté laisse l'ancien accord paraître encore valable pour la commande.",
+    "Le suivi compare des versions, mais ne relit ni les couleurs, ni l'orthographe, ni les dimensions du fichier."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si le client change d'avis après son accord ?",
+      "reponse": "Un changement après accord se traite par une nouvelle version, avec son propre numéro. L'ancienne est marquée comme remplacée et la commande revient en attente. Si le tirage a déjà commencé, le chef d'atelier décide quoi faire avec le client, à partir des dates inscrites au dossier."
+    },
+    {
+      "question": "Comment noter un accord donné au téléphone ou au comptoir ?",
+      "reponse": "Un accord reçu au téléphone ou au comptoir se reporte dans le dossier avec la date, la version concernée et le nom de la personne qui l'a noté. Un court message demandant au client de le confirmer par écrit aide ensuite à s'entendre sur la version, avant de lancer le travail."
+    },
+    {
+      "question": "Le suivi peut-il repérer un fichier mal préparé ?",
+      "reponse": "Le suivi peut signaler certains défauts visibles, comme une image trop petite ou un fichier manquant, selon les formats reçus. Il ne remplace pas le contrôle de l'atelier avant tirage. Les couleurs, les marges et le texte restent à regarder par une personne qui connaît la machine et le support."
+    },
+    {
+      "question": "Comment prévenir le client de l'avancement de sa commande ?",
+      "reponse": "Un message au client peut être préparé à chaque étape : épreuve à regarder, commande en production, travail prêt à retirer. Vous le relisez puis vous l'envoyez. Choisissez peu d'étapes, pour que le client lise les messages et repère celui qui attend une réponse de sa part."
+    },
+    {
+      "question": "Comment recevoir de très gros fichiers de signalétique ?",
+      "reponse": "Les gros fichiers de signalétique demandent de choisir un mode d'envoi adapté à leur taille, que vous indiquez au client dès la commande. Le dossier peut alors garder un lien vers le fichier et un aperçu léger. Le numéro de version doit rester le même aux deux endroits."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du suivi fictif de l'atelier ; l'accord à refaire pour Caron est mis en couleur.",
+    "legende": "Données fictives : un ancien accord ne couvre pas la nouvelle version.",
+    "lignes": [
+      ["Lumen", "Accord reçu"],
+      ["Morin", "Accord attendu"],
+      ["Caron", "Accord à refaire"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque commande suivie, de l'épreuve au tirage",
+    "resume_court": "Fichiers, versions d'épreuve et accords du client sont réunis par commande, avec la suite à donner.",
+    "ce_que_ca_change": "Vous voyez avant de lancer une commande si l'accord porte sur la dernière version. Un doute peut alors se régler avec le client avant d'engager le papier et la machine.",
+    "ligne_des_comptes": "Achats",
+    "situation_depart": "Un client envoie un fichier incomplet. L'atelier le corrige, reçoit un accord par e-mail, puis une demande de retouche au comptoir. Deux jours plus tard, trois fichiers portent presque le même nom et plus personne ne sait lequel imprimer.",
+    "moyen": "Chaque commande a son dossier : fichiers reçus, épreuves numérotées, réponses datées du client et avancement en atelier. Quand une nouvelle version arrive, l'accord précédent est affiché comme dépassé, et la commande revient en attente.",
+    "etapes": [
+      "Le chef d'atelier fixe les étapes d'une commande",
+      "Le dossier et les messages sont réglés avec vous",
+      "L'équipe y dépose les fichiers et les épreuves",
+      "Après l'accord du client, le chef d'atelier lance le tirage"
+    ],
+    "validation_humaine": "Le chef d'atelier relit et envoie les messages au client, puis décide du lancement en production une fois l'accord reçu.",
+    "formation_associee": "Votre équipe apprend à numéroter les épreuves et à suivre chaque commande."
+  },
+  "a_verifier_droit": null
+}

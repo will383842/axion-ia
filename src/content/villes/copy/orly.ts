@@ -9,9 +9,9 @@ export const ORLY_COPY: VilleCopy = {
   pitchEn:
     "Orly, dans le Val-de-Marne, est indissociable de l'aéroport Paris-Orly, deuxième plateforme aéroportuaire de France, qui structure une vaste économie de logistique, de transport, de maintenance aéronautique et de services. Intégrée au Grand Paris, la ville concentre entrepôts, transitaires, sous-traitants aéroportuaires, commerces et TPE de services. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce territoire pour automatiser leurs processus avec un ROI mesurable.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orly (94, Val-de-Marne). Nous accompagnons en priorité les TPE puis les PME de la plateforme aéroportuaire Paris-Orly : transitaires, logisticiens, sous-traitants de maintenance aéronautique, commerces et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orly (94, Val-de-Marne). Nous accompagnons en priorité les TPE puis les PME de la plateforme aéroportuaire Paris-Orly : transitaires, logisticiens, sous-traitants de maintenance aéronautique, commerces et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Tarifs publics, ROI documenté.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orly (94, Val-de-Marne). Nous accompagnons en priorité les TPE puis les PME de la plateforme aéroportuaire Paris-Orly : transitaires, logisticiens, sous-traitants de maintenance aéronautique, commerces et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orly (94, Val-de-Marne). Nous accompagnons en priorité les TPE puis les PME de la plateforme aéroportuaire Paris-Orly : transitaires, logisticiens, sous-traitants de maintenance aéronautique, commerces et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Tarifs publics, ROI documenté.",
   seoHook: "logistique & aéroport Paris-Orly",
   ecosystemFr:
     "Orly tire toute sa dynamique économique de l'aéroport Paris-Orly, deuxième de France, autour duquel gravitent maintenance aéronautique, fret, transitaires et une dense filière logistique. Les zones d'activités et entrepôts du Grand Paris Sud-Est, le futur essor lié à la ligne 14 prolongée et au Grand Paris Express renforcent ce tissu. Entre TPE de services, commerces et PME logistiques soumises à de fortes contraintes de délais et de traçabilité, l'automatisation IA constitue un levier direct de productivité et de fiabilité.",
@@ -238,7 +238,7 @@ export const ORLY_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les TPE et PME d'Orly en priorité ?",
-      a: "Oui. Les TPE puis les PME sont notre public prioritaire à Orly. Nous adaptons les formats aux entrepôts, ateliers et commerces. Les ETI restent un public marginal de notre activité.",
+      a: "Oui. Les TPE puis les PME sont notre public prioritaire à Orly. Nous adaptons les formats aux entrepôts, ateliers et commerces.",
     },
     {
       q: "Quels services pour les commerces et services d'Orly ?",

@@ -12,9 +12,9 @@ export const DRANCY_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Drancy, commune de 72 390 habitants en Seine-Saint-Denis, dans l'adoption raisonnée de l'intelligence artificielle. Située à 14 km au nord-est de Paris, Drancy bénéficie d'une desserte RER B directe vers la Gare du Nord en 15 minutes et de la proximité immédiate de l'aéroport Paris-Charles-de-Gaulle (8 km). Notre cabinet conçoit du code IA sur mesure — pas du no-code — pour les commerces, transporteurs, artisans du bâtiment et restaurateurs locaux, en complément des grands voisins du Bourget et de La Courneuve.",
   directAnswerFr:
-    "Axion-IA.com intervient à Drancy pour les TPE, PME et plus rarement ETI implantées en Seine-Saint-Denis. Nous réalisons des audits IA sur site, des interventions ciblées d'automatisation et des implémentations sur mesure pour les commerces de détail, transporteurs terrestres et entreprises du BTP nombreuses dans le secteur. Nous intervenons partout en France, dans vos locaux.",
+    "Axion-IA.com intervient à Drancy pour les TPE et PME implantées en Seine-Saint-Denis. Nous réalisons des audits IA sur site, des interventions ciblées d'automatisation et des implémentations sur mesure pour les commerces de détail, transporteurs terrestres et entreprises du BTP nombreuses dans le secteur. Nous intervenons partout en France, dans vos locaux.",
   directAnswerEn:
-    "Axion-IA.com intervient à Drancy pour les TPE, PME et plus rarement ETI implantées en Seine-Saint-Denis. Nous réalisons des audits IA sur site, des interventions ciblées d'automatisation et des implémentations sur mesure pour les commerces de détail, transporteurs terrestres et entreprises du BTP nombreuses dans le secteur. Nous intervenons partout en France, dans vos locaux.",
+    "Axion-IA.com intervient à Drancy pour les TPE et PME implantées en Seine-Saint-Denis. Nous réalisons des audits IA sur site, des interventions ciblées d'automatisation et des implémentations sur mesure pour les commerces de détail, transporteurs terrestres et entreprises du BTP nombreuses dans le secteur. Nous intervenons partout en France, dans vos locaux.",
   seoHook: "commerce détail, logistique & BTP",
   ecosystemFr:
     "Drancy s'inscrit dans le tissu économique dense de la Seine-Saint-Denis, marqué par la logistique liée au pôle aéroportuaire de Roissy-CDG (8 km), le commerce de proximité et le BTP. La ville est desservie par la gare RER B Drancy et le Tramway T1, et bordée par Bobigny, Bondy, Le Blanc-Mesnil, Le Bourget et La Courneuve, ce qui en fait un point d'ancrage pertinent pour servir le nord-est francilien.",
@@ -245,7 +245,7 @@ export const DRANCY_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs économiques de Drancy travaillez-vous le plus ?",
-      a: "À Drancy, nos clients sont majoritairement des TPE et PME du commerce de détail, du BTP, de la logistique (proximité Roissy-CDG) et de la restauration. Nous accompagnons plus rarement les ETI du secteur.",
+      a: "À Drancy, nos clients sont majoritairement des TPE et PME du commerce de détail, du BTP, de la logistique (proximité Roissy-CDG) et de la restauration.",
     },
     {
       q: "Proposez-vous du code custom ou du no-code à Drancy ?",

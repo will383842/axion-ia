@@ -1090,7 +1090,7 @@
     "cas_voisins": ["CV-19", "CV-21", "CV-23"],
     "a_verifier_droit": null,
     "statut": "pret",
-    "slug": "compte-rendu-dicte-en-voiture-et-classe",
+    "slug": "compte-rendu-de-rendez-vous-dicte-et-classe",
     "resume_court": "Gardez la trace de chaque visite : le commercial dicte sur la route, le texte est mis au propre, rangé chez le client et les actions à mener sont créées.",
     "etapes": [
       "Vous fixez avec Axion-IA.com les points à dicter",
@@ -1842,7 +1842,7 @@
       "industrie",
       "cabinet",
       "services aux entreprises",
-      "vente en ligne (abonnements)",
+      "vente en ligne (livraisons régulières)",
       "organisme de formation"
     ],
     "tailles": ["2_a_10", "11_a_50", "51_a_250"],
@@ -1960,7 +1960,7 @@
       "transport",
       "services à la personne",
       "immobilier (baux, mandats)",
-      "vente en ligne (abonnements)",
+      "vente en ligne (livraisons régulières)",
       "agriculture"
     ],
     "tailles": ["personne_seule", "couple", "2_a_10", "11_a_50"],
@@ -3474,7 +3474,7 @@
       "société de maintenance",
       "gestion locative",
       "cabinet",
-      "vente en ligne (abonnements)",
+      "vente en ligne (livraisons régulières)",
       "enseignement"
     ],
     "tailles": ["personne_seule", "couple", "2_a_10", "11_a_50"],
@@ -16317,7 +16317,7 @@
     "cas_voisins": ["IS-08", "IS-06"],
     "a_verifier_droit": null,
     "statut": "pret",
-    "slug": "nouveau-productif-des-le-premier-jour",
+    "slug": "nouvelle-recrue-materiel-et-acces-prets",
     "resume_court": "Faites produire un nouveau dès son arrivée : ordinateur, comptes et droits sont demandés à la signature, et le responsable voit ce qui manque encore.",
     "etapes": [
       "Le responsable fixe les outils et les droits de chaque poste.",
@@ -18196,7 +18196,7 @@
     "cas_voisins": ["OR-12", "OR-02", "OR-14"],
     "a_verifier_droit": null,
     "statut": "pret",
-    "slug": "formations-membres-qui-rapportent-et-remplissent",
+    "slug": "formations-membres-inscriptions-et-bilan-suivis",
     "resume_court": "Vos formations utiles se remplissent mieux et rapportent davantage, et celles qui coûtent plus qu'elles ne rapportent se voient tout de suite dans vos bilans.",
     "etapes": [
       "La direction choisit le programme et les tarifs.",
@@ -18901,7 +18901,7 @@
     "cas_voisins": ["OR-23", "OR-15", "OR-28"],
     "a_verifier_droit": null,
     "statut": "pret",
-    "slug": "signalements-regroupes-moins-de-deplacements",
+    "slug": "signalements-regroupes-ordres-de-travail-prepares",
     "resume_court": "Les signalements sont regroupés et ordonnés : une seule tournée remplace plusieurs déplacements, avec moins de carburant et d'heures pour vos équipes.",
     "etapes": [
       "Les agents enregistrent les signalements de toutes origines.",
@@ -20101,7 +20101,7 @@
     "cas_voisins": ["MC-15", "MC-14", "MC-26"],
     "a_verifier_droit": null,
     "statut": "pret",
-    "slug": "acomptes-soldes-annulations-evenement-suivis",
+    "slug": "acomptes-et-soldes-d-evenement-suivis",
     "resume_court": "Vos acomptes et soldes sont réclamés au bon moment et les annulations calculées selon le contrat signé : la trésorerie de vos événements devient plus sûre.",
     "etapes": [
       "La direction précise les conditions de chaque contrat.",
@@ -21839,7 +21839,7 @@
     "cas_voisins": ["MV-05", "MV-07", "MV-18"],
     "a_verifier_droit": null,
     "statut": "pret",
-    "slug": "demenager-sans-perdre-ventes-ni-reglements",
+    "slug": "demenagement-correspondants-prevenus-a-temps",
     "resume_court": "Vos clients trouvent la nouvelle adresse et les règlements arrivent au bon endroit : chaque correspondant est listé, prévenu à la bonne date et suivi.",
     "etapes": [
       "Le dirigeant choisit la date et les personnes responsables.",
@@ -21939,7 +21939,7 @@
     "cas_voisins": ["MV-05", "MV-17", "MV-22"],
     "a_verifier_droit": null,
     "statut": "pret",
-    "slug": "clients-gardes-apres-rachat-d-un-concurrent",
+    "slug": "fichiers-clients-reunis-apres-rachat-d-un-concurrent",
     "resume_court": "Les clients de l'entreprise rachetée restent et sont facturés correctement : fichiers, tarifs et contrats sont rapprochés sur un plan partagé par les équipes.",
     "etapes": [
       "La direction fixe l'ordre des chantiers de rapprochement.",
@@ -22586,7 +22586,7 @@
     "cas_voisins": ["MV-21", "MV-22", "MV-23"],
     "a_verifier_droit": null,
     "statut": "pret",
-    "slug": "prix-de-cession-defendu-dossier-clair",
+    "slug": "dossier-de-cession-clair-pour-un-repreneur",
     "resume_court": "Vous défendez mieux le prix de votre entreprise : chaque repreneur reçoit les mêmes chiffres et documents, tirés de vos fichiers, avec un accès adapté.",
     "etapes": [
       "Le dirigeant choisit ce qui peut être montré et quand.",
@@ -31918,7 +31918,7 @@
     "cas_voisins": ["NV-07", "NV-35", "NV-43"],
     "a_verifier_droit": null,
     "statut": "pret",
-    "slug": "payez-mieux-devis-qui-comptent-tout-travail",
+    "slug": "devis-qui-comptent-tout-le-travail",
     "resume_court": "Vivez enfin de votre carnet plein : votre vrai coût à l'heure est calculé et chaque devis compte le dessin, les visites au client et la finition.",
     "etapes": [
       "Axion-IA.com lit les bilans et dix commandes avec l'ébéniste",
