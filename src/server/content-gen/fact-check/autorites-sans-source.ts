@@ -28,13 +28,13 @@ const mot = (source: string, drapeaux = "iu"): RegExp =>
   new RegExp(`${D}(?:${source})${F}`, drapeaux);
 
 const PERSONNES = "chercheurs|chercheuses|experts|analystes|spécialistes|scientifiques";
-const ETUDES = "études?|enquêtes?|sondages?|baromètres?";
+const ETUDES = "[ée]tudes?|enquêtes?|sondages?|baromètres?";
 /** « étude de cas », « enquête de satisfaction » : des prestations, pas des autorités. */
 const PAS_UN_SERVICE = String.raw`(?!\s+de\s+(?:cas|faisabilité|satisfaction))`;
 /** « vos dernières enquêtes » : les documents du lecteur, pas une autorité. */
 const PAS_LES_VOTRES = String.raw`(?<!(?:votre|vos|notre|nos)\s+(?:(?:récente?s?|dernière?s?|nouvelle?s?|nouveaux?)\s+)?)`;
 const DETERMINANT = String.raw`(?:(?:une?|des|les|le|la|cette|ces|certaine?s|plusieurs|différente?s|de\s+nombreux|de\s+nombreuses)\s+|l['’]\s*)`;
-const RECENT = "(?:récente?s?|dernière?s?|nouvelle?s?)";
+const RECENT = "(?:récente?s?|dernière?s?|derniers?|nouvelle?s?)";
 const VERBE =
   "(?:montr|révèl|indiqu|estim|conclu|soulign|confirm|démontr|affirm|constat|observ|prouv|prévoi|prédi|prédis|préviennent|recommand|pensent|s['’]accordent|sont unanimes|mett?(?:ent)? en évidence)";
 
@@ -71,7 +71,7 @@ export const MOTIFS_AUTORITE: ReadonlyArray<MotifAutorite> = [
     nom: "selon-nom-propre",
     famille: "generique",
     re: mot(
-      String.raw`(?:[Ss]elon|[Dd]['’]après)\s+(?:(?:la|le|les)\s+|l['’]\s*)?(?!Axion|Williams|RGPD|(?:AI|IA)\s+Act)\p{Lu}[\p{L}&.-]+`,
+      String.raw`(?:[Ss]elon|[Dd]['’]après)\s+(?:(?:la|le|les)\s+|l['’]\s*)?(?!Axion|Williams|RGPD|Code|Loi|Règlement|Décret|(?:AI|IA)\s+Act)\p{Lu}[\p{L}&.-]+`,
       "u",
     ),
   },

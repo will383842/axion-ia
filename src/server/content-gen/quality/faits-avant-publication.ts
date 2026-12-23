@@ -235,7 +235,7 @@ function urlsSources(
  * Phrases qui invoquent une autorité sans source rattachée. Couvertes : un paragraphe qui porte un
  * lien du catalogue, ou une référence nommée dont le domaine figure dans les sources de l'article.
  * Les intertitres n'affirment rien. Un champ hors du corps est aussi couvert quand un paragraphe
- * sourcé du corps porte les mêmes motifs.
+ * sourcé du corps porte le même texte ou organisme, ou la même expression d'autorité.
  */
 function autoritesSansSource(
   bodyHtml: string,
@@ -255,8 +255,15 @@ function autoritesSansSource(
     extraireAffirmationsAutorite(t)
       .map((c) => c.sentence)
       .filter((p) => !sources.includes(p) && !couverteParLesSources(motifsAutorite(p), urls));
+  // Autorité non nommée par le motif (« selon McKinsey », « des études ») : l'expression elle-même
+  // doit figurer dans le corps sourcé, sinon une autre étude sourcée couvrirait une étude inventée.
+  const sourcesMinuscules = sources.toLowerCase();
   const dansLeCorpsSource = (p: string): boolean =>
-    motifsAutorite(p).every((m) => m.re.test(sources));
+    motifsAutorite(p).every((m) =>
+      m.famille === "generique"
+        ? sourcesMinuscules.includes((m.re.exec(p)?.[0] ?? p).toLowerCase())
+        : m.re.test(sources),
+    );
   const phrases = [
     ...blocs.flatMap(nonCouvertes),
     ...champs.flatMap((c) => nonCouvertes(c).filter((p) => !dansLeCorpsSource(p))),

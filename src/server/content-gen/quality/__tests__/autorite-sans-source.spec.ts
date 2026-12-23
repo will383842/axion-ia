@@ -159,3 +159,35 @@ describe("AUD-L3b : seul le fond grave retient", () => {
     expect(decider(`<p>${phrase}</p>`)).toMatchObject(retenu);
   });
 });
+
+describe("un champ n'est pas couvert par une AUTRE autorité sourcée dans le corps", () => {
+  const faq = (answer: string) => ({ faq: [{ question: "?", answer }] });
+  const mckinsey = `<p>Selon McKinsey, la tendance est nette. ${lien}</p>`;
+
+  it("corps McKinsey sourcé : FAQ Gartner retenue, FAQ McKinsey publiée", () => {
+    expect(decider(mckinsey, faq("Selon Gartner, tout change."))).toMatchObject(retenu);
+    expect(decider(mckinsey, faq("Selon McKinsey, le mouvement continue.")).action).toBe("publier");
+  });
+
+  it("corps « Une étude montre » sourcé : « Des études montrent » en réponse directe retenu", () => {
+    const corps = `<p>Une étude montre un gain de confort. ${lien}</p>`;
+    expect(decider(corps, { directAnswer: "Des études montrent une hausse." })).toMatchObject(
+      retenu,
+    );
+  });
+
+  it.each(["Le dernier baromètre va dans ce sens.", "Etude récente : la tendance se confirme."])(
+    "variante reconnue : %s",
+    (phrase) => {
+      expect(decider(`<p>${phrase}</p>`)).toMatchObject(retenu);
+    },
+  );
+
+  it("« Selon le Code du travail » est un texte, couvert par une source officielle", () => {
+    const corps = "<p>Selon le Code du travail, ce suivi existe.</p>";
+    expect(decider(corps).action).toBe("retenir");
+    expect(
+      decider(corps, { sourcesFactCheck: [{ url: "https://www.legifrance.gouv.fr/x" }] }).action,
+    ).toBe("publier");
+  });
+});
