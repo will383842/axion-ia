@@ -238,7 +238,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "Le configurateur complète le téléphone — ceux qui préfèrent appeler appellent. Les autres qualifient leur projet avant, et vous gagnez du temps sur les deux.",
     kpiLabel: "taux de leads qualifiés sur total demandes",
-    typicalBudgetSignal: "À comparer à la marge d'un chantier à votre cible",
+    typicalBudgetSignal: "À comparer à la marge d'un chantier correspondant à votre cible",
   },
 
   // ─────────────────────────────────────────────
@@ -635,7 +635,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "L'IA pré-trie, vos recruteurs décident. Elle réduit le volume à traiter, pas le pouvoir de décision humain.",
     kpiLabel: "% du temps recruteur sur les candidats vs admin",
-    typicalBudgetSignal: "À comparer à ce que vous coûte un recrutement raté", // price-exempt: statistique marché (coût d'un mauvais recrutement), pas un tarif Axion-IA
+    typicalBudgetSignal: "À comparer à ce que vous coûte un recrutement raté",
   },
   {
     secteur: "rh_recrutement",
