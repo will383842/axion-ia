@@ -50,6 +50,7 @@ const DRAPEAUX_WORKER = [
   "SEO_ECART_PLAN_ENABLED",
   "ENTITE_SONDE_ENABLED",
   "HOTE_SOUS_DOMAINES_ENABLED",
+  "SEO_PAGES_TEMOINS_ENABLED",
 ];
 // Lu par la console du site seulement.
 const DRAPEAUX_SITE = [

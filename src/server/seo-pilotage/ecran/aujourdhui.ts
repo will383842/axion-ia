@@ -268,6 +268,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: true,
   },
   {
+    cle: "pages-temoins",
+    libelle: "Pages témoins comparées à chaque mise en ligne",
+    cadence: "toutes les 20 minutes",
+    quotidienne: true,
+  },
+  {
     cle: "plans-du-site",
     libelle: "Remplissage des plans du site (alerte à 60 % et 80 % des limites)",
     cadence: "chaque jour",

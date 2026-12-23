@@ -27,6 +27,7 @@ import {
   PATTERN_SEO_MOTIFS_JOUR,
   PATTERN_SEO_PROPOSITIONS_MOTIFS,
   PATTERN_SEO_INVENTAIRE,
+  PATTERN_SEO_PAGES_TEMOINS,
   PATTERN_SEO_JSONLD_VALIDATEUR,
   PATTERN_SEO_PLANS_DU_SITE,
   PATTERN_SEO_PROPOSITIONS_MAJ,
@@ -2220,6 +2221,8 @@ export async function bootRepeatableJobs(): Promise<void> {
       { tache: "enrichis-serie", pattern: PATTERN_SEO_ENRICHIS_SERIE, tz: FUSEAU_SEO_PILOTAGE },
       // P-sitemap-1 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_PLANS_DU_SITE_ENABLED`.
       { tache: "plans-du-site", pattern: PATTERN_SEO_PLANS_DU_SITE, tz: FUSEAU_SEO_PILOTAGE },
+      // G6 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_PAGES_TEMOINS_ENABLED`.
+      { tache: "pages-temoins", pattern: PATTERN_SEO_PAGES_TEMOINS, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       // P-mesure-2 : avec l'archive jour × type, le relevé des apparences devient quotidien.

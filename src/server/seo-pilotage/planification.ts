@@ -101,3 +101,5 @@ export const PATTERN_SEO_ANALYTIQUE_HORAIRE = "19 * * * *";
 export const PATTERN_SEO_ENRICHIS_SERIE = "52 8 * * *";
 /** Plans du site (P-sitemap-1) : tous les jours à 08 h 29 à Paris, après les plans régénérés ; jamais sur la minute 0. Éteinte par `SEO_PLANS_DU_SITE_ENABLED`. */
 export const PATTERN_SEO_PLANS_DU_SITE = "29 8 * * *";
+/** Pages témoins (G6) : toutes les 20 min, une seule requête tant que la version servie ne change pas. Éteinte par `SEO_PAGES_TEMOINS_ENABLED`. */
+export const PATTERN_SEO_PAGES_TEMOINS = "9,29,49 * * * *";
