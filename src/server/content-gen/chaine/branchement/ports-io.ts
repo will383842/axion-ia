@@ -484,7 +484,7 @@ const REFUS_QUI_REPORTENT: ReadonlySet<string> = new Set([
 /**
  * Plafond du jour ou du mois, suspension, coupure : le contenu est REPORTÉ (l'orchestrateur traite
  * `ChaineEteinteError` ainsi), jamais abandonné : le sujet du plan ne doit pas être brûlé par un
- * plafond. `modele_interdit`, `config_invalide` et `plafond_job` restent des erreurs franches.
+ * plafond. `modele_interdit`, `config_invalide`, `plafond_job` et `plafond_appel` restent des erreurs franches.
  */
 export function appelQuiReporte(appel: AppelModele): AppelModele {
   return async (requete) => {
@@ -495,7 +495,10 @@ export function appelQuiReporte(appel: AppelModele): AppelModele {
         throw new ChaineEteinteError(`Blog Claude : ${e.code}`);
       }
       // Plafond du job entier : un abandon motivé (plafond atteint), pas une erreur inattendue.
-      if (e instanceof BlogClaudeRefusError && e.code === "plafond_job") {
+      if (
+        e instanceof BlogClaudeRefusError &&
+        (e.code === "plafond_job" || e.code === "plafond_appel")
+      ) {
         throw new PlafondAtteintError(e.message, requete.role);
       }
       throw e;

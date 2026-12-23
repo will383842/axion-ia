@@ -53,6 +53,7 @@ import { offreDevisV1, type Formule } from "./offre-devis";
 import { totauxFormule, type ChoixCanonique } from "./offre-calculs";
 import { recapitulerChoix } from "./choix-affichage";
 import { formulesActives } from "./interrupteur-formules";
+import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
 
 export interface DevisConfirmation {
   readonly id: string;
@@ -67,7 +68,13 @@ export interface DevisConfirmation {
   readonly choixRetenu: unknown;
   /** Clé R2 de l'exemplaire signé (`documentGenere.exemplaireSigneKey`), `null` si absent. */
   readonly exemplaireSigneKey: string | null;
-  readonly client: { readonly raisonSociale: string; readonly contactEmail: string | null };
+  readonly client: {
+    readonly raisonSociale: string;
+    readonly contactEmail: string | null;
+    readonly contactCivilite?: string | null;
+    readonly contactPrenom?: string | null;
+    readonly contactNomFamille?: string | null;
+  };
 }
 
 export interface DependancesConfirmation {
@@ -164,7 +171,15 @@ const dependancesParDefaut: DependancesConfirmation = {
         formuleRetenue: true,
         choixRetenu: true,
         documentGenere: { select: { exemplaireSigneKey: true } },
-        client: { select: { raisonSociale: true, contactEmail: true } },
+        client: {
+          select: {
+            raisonSociale: true,
+            contactEmail: true,
+            contactCivilite: true,
+            contactPrenom: true,
+            contactNomFamille: true,
+          },
+        },
       },
     });
     if (d === null) return null;
@@ -357,6 +372,8 @@ export async function envoyerConfirmationCommande(
       "fr",
       {
         clientNom: devis.client.raisonSociale,
+        // Lot S6 : l'adresse est celle du contact de la fiche ; clé omise s'il n'est pas connu.
+        ...cleSalutation({ clientNom: devis.client.raisonSociale, ...devis.client }),
         numero: devis.numero,
         ...(formuleRetenue !== undefined ? { formuleRetenue } : {}),
         ...(automatisationsRetenues !== undefined && automatisationsRetenues.length > 0

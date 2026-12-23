@@ -5,6 +5,7 @@ import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { ReviewFilters as BarreFiltres } from "@/components/reviews/ReviewFilters";
 import { clientSectorLabel } from "@/content/sectors";
+import { getVilleCore } from "@/content/villes/core";
 import { buildCollectionPageJsonLd, buildItemListJsonLd, SITE_URL } from "@/lib/seo";
 import { getOffre } from "@/lib/reviews/offres";
 import { slugFacetteOffre } from "@/lib/reviews/offre-avis";
@@ -78,9 +79,9 @@ export function CorpsHub2027(p: PropsHub) {
       })
     : null;
   const filtreActif = Object.values(p.filtres).some(Boolean);
-  // Le nom accentué vient des avis affichés ; à défaut, il est refait depuis l'adresse.
+  // Le nom accentué vient des avis affichés, puis de la liste des communes ; à défaut, il est refait depuis l'adresse.
   const nomVille = (slug: string) =>
-    p.avis.find((r) => r.citySlug === slug)?.cityName ?? joli(slug);
+    p.avis.find((r) => r.citySlug === slug)?.cityName ?? getVilleCore(slug)?.nameFr ?? joli(slug);
   return (
     <CadreAvis>
       <JsonLd graphe={[collection, liste, orgAggregateJsonLd(p.agg)]} />
