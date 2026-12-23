@@ -92,6 +92,9 @@ import {
   lireEtatTitres,
 } from "@/server/site-explorer/titres-descriptions";
 import { alertesChuteTypes, imagesVideosActif, lireEntreeTypes } from "../images-videos/lecture";
+import { alertesApercus } from "../apercus/alertes";
+import { CLE_CONFIG_APERCUS } from "../apercus/tache";
+import { controleImagesActif } from "../images/tache";
 
 /** P-mesure-4 : interrupteur des alertes de valeur (éteint par défaut, comparaison exacte). */
 export function alertesValeurActives(
@@ -569,6 +572,16 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
       : null;
   });
 
+  // R4 : aperçus de partage ; éteint avec `CONTROLE_IMAGES_ENABLED`.
+  const apercus = controleImagesActif(env)
+    ? await sans(async () => {
+        const ligne = await d.prisma.contentGenConfig.findUnique({
+          where: { key: CLE_CONFIG_APERCUS },
+        });
+        return ligne?.value ?? null;
+      })
+    : null;
+
   // P-ia-13 : écarts du dernier relevé de la sonde entité (vide si éteinte ou illisible).
   const ecartsEntite = await sans<Alerte[]>(async () => {
     const ligne = await d.prisma.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_ENTITE } });
@@ -646,6 +659,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesHote(hote, maintenant),
     ...alertesDomaine(hote?.domaine, maintenant),
     ...alertesRendu(rendu, maintenant),
+    ...alertesApercus(apercus, maintenant),
     ...alertesRobotsIaRefuses(refusRobotsIa, maintenant),
     ...alertesCloudflareDerive(deriveCloudflare, maintenant),
     ...alertesHoraire(horaire, maintenant),
