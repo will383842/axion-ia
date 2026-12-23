@@ -7,7 +7,7 @@
  *
  * Débit BORNÉ : 2 requêtes en parallèle, 150 ms de pause entre deux requêtes d'une même voie,
  * 10 s de délai, et un budget de temps par passage (le contrôle reprend au curseur au passage suivant :
- * le plan compte ~17 600 URL, la file du worker n'a qu'une voie). Le planificateur appelle la tâche
+ * le plan compte ~1 700 URL, la file du worker n'a qu'une voie). Le planificateur appelle la tâche
  * plusieurs fois entre 02 h et 06 h ; une fois le jour terminé, les passages suivants sautent.
  *
  * Alerte Telegram (technique, `MONITORING_ALERT`) à la fin du contrôle seulement : « nouvelle incohérence »
@@ -60,6 +60,8 @@ export interface ResumeJour {
   readonly ecarts: number;
   /** Vrai si le contrôle du jour n'a pas atteint la fin du plan (curseur < total). */
   readonly incomplet?: boolean;
+  /** P-sitemap-2 : sous-plans de l'index illisibles ce jour-là (comptés, jamais sautés en silence). */
+  readonly illisibles?: number;
 }
 
 export interface EtatCoherence {
@@ -83,6 +85,8 @@ export interface EtatCoherence {
   /** Clés des écarts du dernier contrôle TERMINÉ (base de « nouvelle incohérence »). */
   readonly dernieresCles: ReadonlyArray<string>;
   readonly historique: ReadonlyArray<ResumeJour>;
+  /** P-sitemap-2 : nombre de sous-plans de l'index illisibles au dernier passage du jour. */
+  readonly illisibles?: number;
 }
 
 export type IssueCoherence =
@@ -194,15 +198,23 @@ async function lireTexte(f: typeof fetch, url: string): Promise<string | null> {
 async function listerPlan(
   f: typeof fetch,
   base: string,
-): Promise<ReadonlyArray<{ url: string; sousPlan: string; lastmod: string | null }> | null> {
+): Promise<{
+  readonly urls: ReadonlyArray<{ url: string; sousPlan: string; lastmod: string | null }>;
+  /** Sous-plans listés par l'index mais illisibles (compté, jamais sauté en silence : P-sitemap-2). */
+  readonly illisibles: number;
+} | null> {
   const index = await lireTexte(f, `${base}/sitemap-index.xml`);
   if (index === null) return null;
   const sousPlans = extraireSousPlans(index).slice(0, SOUS_PLANS_MAX);
   const out: Array<{ url: string; sousPlan: string; lastmod: string | null }> = [];
   const vus = new Set<string>();
+  let illisibles = 0;
   for (const sp of sousPlans) {
     const xml = await lireTexte(f, sp);
-    if (xml === null) continue;
+    if (xml === null) {
+      illisibles += 1;
+      continue;
+    }
     let nom = sp;
     try {
       nom = new URL(sp).pathname;
@@ -216,7 +228,7 @@ async function listerPlan(
       out.push({ url: u, sousPlan: nom, lastmod });
     }
   }
-  return out;
+  return { urls: out, illisibles };
 }
 
 export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCoherence> {
@@ -264,8 +276,12 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
     }
   }
 
-  const plan = await listerPlan(f, base);
-  if (plan === null || plan.length === 0) return { issue: "saute", motif: "plan_illisible" };
+  const listage = await listerPlan(f, base);
+  if (listage === null || listage.urls.length === 0) {
+    return { issue: "saute", motif: "plan_illisible" };
+  }
+  const plan = listage.urls;
+  const illisibles = listage.illisibles;
   const empreinte = createHash("sha1")
     .update(plan.map((p) => p.url).join("\n"))
     .digest("hex");
@@ -470,7 +486,7 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
     dernieresCles = ecarts.map(cleEcart);
     historique = [
       ...etat.historique.filter((h) => h.leJour !== jour),
-      { leJour: jour, total: fin, ok, ecarts: ecarts.length, incomplet: false },
+      { leJour: jour, total: fin, ok, ecarts: ecarts.length, incomplet: false, illisibles },
     ].slice(-HISTORIQUE_JOURS);
     if (nouveaux > 0 && deps.alerter) {
       const exemples = nouvelles
@@ -502,6 +518,7 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
     liens: { verifies: liensVerifies, casses: liensCasses, rediriges: liensRediriges },
     dernieresCles,
     historique,
+    illisibles,
   };
   const json = JSON.parse(JSON.stringify(suivant)) as object;
   await deps.prisma.contentGenConfig.upsert({

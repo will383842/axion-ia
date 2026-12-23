@@ -124,6 +124,9 @@ export const TACHES_SEO_PILOTAGE = [
   // N13 : série quotidienne des résultats enrichis par type, À LA FIN (un ancien worker l'ignore : tâche
   // inconnue). Éteinte par `SEO_ENRICHIS_SERIE_ENABLED`.
   "enrichis-serie",
+  // P-sitemap-1 : mesure des plans du site contre les limites (60 % / 80 %), À LA FIN (un ancien worker
+  // l'ignore). Éteinte par `SEO_PLANS_DU_SITE_ENABLED`.
+  "plans-du-site",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -752,6 +755,46 @@ export async function runSeoPilotageJob(
       console.log(
         `[seo-pilotage-worker] echantillon-familles (${mode}) : ${b.inspectees} adresse(s) inspectée(s), ` +
           `${b.echecs} échec(s), ${b.restantes} restante(s), arrêt ${b.arret}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "plans-du-site") {
+      // Interrupteur propre `SEO_PLANS_DU_SITE_ENABLED`, lu dans la tâche AVANT tout appel réseau.
+      const { plansDuSiteActif, tachePlansDuSite, tachePlansDuSiteIndex } =
+        await import("@/server/seo-pilotage/plans-du-site");
+      if (!plansDuSiteActif()) return { issue: "saute", motif: "eteint" };
+      const { notify } = await import("@/server/notifications");
+      const alerter = async (a: { titre: string; detail: string; cle: string }) => {
+        const r = await notify({
+          category: "MONITORING_ALERT",
+          payload: { kind: "seo_plans_du_site", details: { titre: a.titre, detail: a.detail } },
+          dedupKey: a.cle,
+        });
+        return Object.values(r.channels).includes("sent");
+      };
+      // P-sitemap-2 : cohérence de l'index (lecture seule, Search Console comprise).
+      const i = await tachePlansDuSiteIndex({
+        prisma,
+        alerter,
+        plansGoogle: async () => {
+          const { gscListerSitemaps } = await import("@/server/content-gen/seo/gsc-client");
+          const g = await gscListerSitemaps();
+          return g.etat === "ok" && g.sitemaps ? g.sitemaps.map((x) => x.chemin) : null;
+        },
+      });
+      if (i.issue === "fait") {
+        console.log(
+          `[seo-pilotage-worker] plans-du-site index : ${i.plans} plan(s), ${i.anomalies} anomalie(s), ${i.illisibles} illisible(s)`,
+        );
+      }
+      const b = await tachePlansDuSite({ prisma, alerter });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] plans-du-site sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement.
+      console.log(
+        `[seo-pilotage-worker] plans-du-site (${mode}) : ${b.plans} plan(s) mesuré(s), ${b.alertes} alerte(s)`,
       );
       return { issue: "fait", tache };
     }

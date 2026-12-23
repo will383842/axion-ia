@@ -97,3 +97,5 @@ export const PATTERN_SEO_PROPOSITIONS_MOTIFS = "17 11 * * 1";
 export const PATTERN_SEO_ANALYTIQUE_HORAIRE = "17 * * * *";
 /** Série quotidienne des résultats enrichis (N13) : tous les jours à 08 h 52 à Paris, après les deux inspections de 07 h ; jamais sur la minute 0. Éteinte par `SEO_ENRICHIS_SERIE_ENABLED`. */
 export const PATTERN_SEO_ENRICHIS_SERIE = "52 8 * * *";
+/** Plans du site (P-sitemap-1) : tous les jours à 08 h 27 à Paris, après les plans régénérés ; jamais sur la minute 0. Éteinte par `SEO_PLANS_DU_SITE_ENABLED`. */
+export const PATTERN_SEO_PLANS_DU_SITE = "27 8 * * *";
