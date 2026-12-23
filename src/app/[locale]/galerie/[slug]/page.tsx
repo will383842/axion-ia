@@ -15,7 +15,11 @@ import { ficheSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { sansGrenobleHorsSaFiche } from "@/lib/galerie/sans-grenoble";
 import { FOUNDER } from "@/lib/brand";
 import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
-import { estSousDroitsReserves, mentionDroitsReserves } from "@/server/image-bank/droits-reserves";
+import {
+  estSousDroitsReserves,
+  licenceAffichee,
+  mentionDroitsReserves,
+} from "@/server/image-bank/droits-reserves";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
 import { liensDeFiche } from "@/server/image-bank/services/image-liens.service";
@@ -367,7 +371,13 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   const copyrightYear = (image.publishedAt ?? image.updatedAt ?? image.createdAt).getFullYear();
   // Logo d'Axion IA : tous droits réservés, ni licence ni crédit à reprendre.
   const logo = imageEstUnLogo({ slug: tr.slug, module: image.module });
-  const reservee = estSousDroitsReserves(image);
+  const licence = licenceAffichee({
+    slug: tr.slug,
+    slugCanonique: image.slug,
+    module: image.module,
+    licenseType: image.licenseType,
+  });
+  const reservee = estSousDroitsReserves({ licenseType: licence });
   const attribution = logo
     ? MENTION_LOGO_DROITS_RESERVES
     : reservee
