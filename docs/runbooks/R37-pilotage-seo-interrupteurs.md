@@ -202,6 +202,12 @@ Réarmer (Will seulement) : dans Coolify, poser `SEO_EQUIPE_DISJONCTEUR_REARME_L
 moment (ex. `2027-01-15T09:00:00Z`) sur le site **et** le worker, puis redémarrer. Date invalide ou future :
 ignorée. Si la dépense est encore au-delà d'un plafond, l'arrêt revient aussitôt.
 
+## Départements sans contenu en `noindex` : éteint
+
+`DEPARTEMENTS_VIDES_NOINDEX_ENABLED` (application du site) reste **éteint**, par décision du dirigeant du
+23/12. **Son allumage demande un nouvel ordre de sa part** : aucune session ne le pose de sa propre
+initiative. Avant un allumage, lire le compte des départements qui sortiraient de l'index.
+
 ## Contrôle automatique
 
 `tests/unit/ci/pilotage-seo-drapeaux-et-variables-posables.spec.ts` vérifie que chaque

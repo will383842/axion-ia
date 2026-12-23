@@ -79,7 +79,7 @@ export const CALAIS_COPY: VilleCopy = {
           {
             step: "Recette et mise en ligne",
             detail:
-              "Tests sur vos vrais cas — cotation d'un trajet transmanche, suivi d'une expédition, commande bilingue — vérification des performances mobile et de l'accessibilité, contrôle RGPD, puis mise en production sur hébergement situé dans l'Union européenne.",
+              "Tests sur vos propres cas — cotation d'un trajet transmanche, suivi d'une expédition, commande bilingue — vérification des performances mobile et de l'accessibilité, contrôle RGPD, puis mise en production sur hébergement situé dans l'Union européenne.",
           },
           {
             step: "Transfert et autonomie",

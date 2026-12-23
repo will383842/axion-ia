@@ -73,4 +73,15 @@ describe("Bras droit IA : source unique", () => {
     );
     expect(Object.keys(BRAS_DROIT_IA)).toEqual(["ligne", "paragraphe", "benefices", "faq"]);
   });
+
+  it("L14 : un but, jamais un résultat acquis", () => {
+    const publics = [
+      BRAS_DROIT_IA.ligne,
+      BRAS_DROIT_IA.paragraphe,
+      ...BRAS_DROIT_IA.benefices,
+      BRAS_DROIT_IA.faq.reponse,
+    ].join(" ");
+    expect(publics).not.toMatch(/il vous fait gagner|heures gagnées/i);
+    expect(BRAS_DROIT_IA.ligne).toContain("pour vous faire gagner des heures chaque semaine");
+  });
 });

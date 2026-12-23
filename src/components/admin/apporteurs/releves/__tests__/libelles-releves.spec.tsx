@@ -21,10 +21,11 @@ import { SerieDouzeMois } from "../SerieDouzeMois";
 /** Base fictive du calcul direct : la somme applique le filtre demandé par la lecture. */
 const base = vi.hoisted(() => ({ commissions: [] as Array<Record<string, unknown>> }));
 vi.mock("@/lib/prisma", () => {
+  type Bornes = { gte: Date; lt: Date };
   type Filtre = {
     avoirNumero: null;
     statut: { not: string };
-    autofactureEmiseAt: { gte: Date; lt: Date };
+    OR: [{ autofactureEmiseAt: Bornes }, { autofactureEmiseAt: null; majAt: Bornes }];
   };
   return {
     prisma: {
@@ -35,13 +36,16 @@ vi.mock("@/lib/prisma", () => {
           _sum: {
             montantCents: base.commissions
               .filter((c) => {
-                const emise = c.autofactureEmiseAt as Date;
+                // Date d'émission, à défaut date de mise à jour : le `OR` de la lecture.
+                const [parEmission, parMaj] = where.OR;
+                const emise = (c.autofactureEmiseAt ?? c.majAt) as Date;
+                const bornes = c.autofactureEmiseAt ? parEmission.autofactureEmiseAt : parMaj.majAt;
                 return (
                   c.autofactureNumero !== null &&
                   (where.avoirNumero !== null || c.avoirNumero === null) &&
                   c.statut !== where.statut.not &&
-                  emise >= where.autofactureEmiseAt.gte &&
-                  emise < where.autofactureEmiseAt.lt
+                  emise >= bornes.gte &&
+                  emise < bornes.lt
                 );
               })
               .reduce((s, c) => s + (c.montantCents as number), 0),
@@ -155,9 +159,9 @@ describe.each(RENDUS)("libellés des cartes, %s", (_, Cartes) => {
         "Nombre actuel ; 0 avec au moins une ligne (facture ou avoir) en novembre 2026",
       "Facturé HT":
         "Autofactures émises en novembre 2026, avant avoirs (d'après les relevés déjà préparés, hors relevés correctifs)",
-      "Viré TTC": "Virements confirmés en novembre 2026",
+      "Viré TTC": "Virements confirmés en novembre 2026 (hors relevés correctifs)",
       "En attente HT":
-        "Facturé non viré ou en attente d'autofacture à fin novembre 2026, quel que soit le mois d'origine, après avoirs imputés, lignes retenues comprises sauf celles annulées par un avoir",
+        "Facturé non viré ou en attente d'autofacture à fin novembre 2026, quel que soit le mois d'origine, après avoirs imputés, lignes retenues comprises sauf celles annulées par un avoir (hors relevés correctifs)",
       "Cumul de l'année HT":
         "Facturé moins les avoirs, du 1er janvier à fin novembre 2026, tous apporteurs",
     });

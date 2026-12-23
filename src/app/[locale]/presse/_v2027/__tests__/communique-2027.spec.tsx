@@ -159,10 +159,36 @@ describe("communiqués retirés et titre", () => {
     expect(long.endsWith(" · Communiqué")).toBe(true);
   });
 
-  it("description ≤ 155 caractères, à la dernière phrase entière", () => {
+  it("description ≤ 150 caractères, à la dernière phrase entière", () => {
     const d = contenu.descriptionMeta(`${"Une phrase. ".repeat(30)}`);
-    expect(d.length).toBeLessThanOrEqual(155);
+    expect(d.length).toBeLessThanOrEqual(150);
     expect(d.endsWith(".")).toBe(true);
+  });
+
+  it("description : une première phrase trop courte ne reste pas seule, on coupe au mot", () => {
+    const d = contenu.descriptionMeta(`Un partenariat. ${"mot ".repeat(60)}`);
+    expect(d.length).toBeGreaterThan(100);
+    expect(d.length).toBeLessThanOrEqual(150);
+    expect(d.endsWith("mot")).toBe(true);
+  });
+
+  it("titre affiché : « : » collé au mot qui précède ; le JSON-LD garde le titre de la source", () => {
+    const release = { ...LANCEMENT, title: "Souveraineté IA : les données en Europe" };
+    const html = renderToStaticMarkup(<CorpsCommunique2027 release={release} />);
+    expect(html.match(/Souveraineté IA\u00a0: les données/g)).toHaveLength(2);
+    expect(html).toContain('"headline":"Souveraineté IA : les données en Europe"');
+  });
+
+  it("« En bref » : jamais « ci-dessous » (le texte est à côté sur ordinateur, ou en PDF)", () => {
+    expect(contenu.enBref("7 mai 2026")).not.toContain("ci-dessous");
+  });
+
+  it("lecteur PDF : hauteur réduite au téléphone, déclarée après la règle générale", () => {
+    const css = readFileSync(
+      resolve(DOSSIER, "../../../../../public/refonte/pages/presse-communique.css"),
+      "utf8",
+    );
+    expect(css.indexOf("height: 440px")).toBeGreaterThan(css.indexOf("height: 85vh"));
   });
 });
 

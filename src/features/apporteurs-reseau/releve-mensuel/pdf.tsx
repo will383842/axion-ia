@@ -278,7 +278,7 @@ export function ReleveMensuelPdf({
               <View key={r.pieceNumero} style={styles.ligne} wrap={false}>
                 <Text>
                   {txt(
-                    `Autofacture ${r.pieceNumero} du ${jour(r.emiseLe)} : ${r.nbLignes} ligne(s), ${eur(r.htCents)} HT après avoirs, non virée à la coupure, échéance le ${jour(r.echeanceLe)}`,
+                    `Autofacture ${r.pieceNumero} du ${jour(r.emiseLe)} : ${r.nbLignes} ligne(s), ${eur(r.htCents)} HT après avoirs, non virée à la coupure, échéance le ${jour(r.echeanceLe)}${r.resteTtcCents === undefined ? "" : `, reste à virer ${eur(r.resteTtcCents)} TTC`}`,
                   )}
                 </Text>
               </View>
