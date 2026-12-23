@@ -122,7 +122,12 @@ export function remplirAvenantAccepte(
      * Avenant n° 3 d'un apporteur passé en 2.11 par l'avenant n° 2 : la version SIGNÉE et la date
      * d'enregistrement du n° 2. Absent : signataire direct de la 2.11.
      */
-    avenantDeux?: { versionSignee: string; enregistreAt: Date } | null;
+    avenantDeux?: {
+      versionSignee: string;
+      enregistreAt: Date;
+      /** Passé aussi par l'avenant n° 1 avant le n° 2 : sa version et sa date d'enregistrement. */
+      avenantUn?: { versionCible: string; enregistreAt: Date } | null;
+    } | null;
   },
   maintenant: Date,
   /**
@@ -145,6 +150,10 @@ export function remplirAvenantAccepte(
     avenant.versionCible === CONTRAT_VERSION_2_12 && avenant.avenantDeux
       ? avenant.avenantDeux
       : null;
+  // Avenant n° 1 avant le n° 2 : cité lui aussi, dans l'ordre.
+  const parUn = porteeDeux?.avenantUn
+    ? `à la version ${porteeDeux.avenantUn.versionCible} par l'avenant n° 1 ayant pris effet le ${dateFrancaise(porteeDeux.avenantUn.enregistreAt)}, puis `
+    : "";
   const valeurs: ValeursAvenant2_8 = {
     apporteurPartie: v.denomination ?? identite,
     apporteurStatut: libelleStatut(v.statutJuridique),
@@ -157,7 +166,7 @@ export function remplirAvenantAccepte(
     // Signé avant la 2.8 puis porté à la version en vigueur par l'avenant n° 1 : le texte dit les deux, avec la date
     // d'effet du n° 1 ; la date de contresignature et l'empreinte restent celles du contrat SIGNÉ.
     versionSignee: porteeDeux
-      ? `${porteeDeux.versionSignee}, portée à la version ${avenant.versionDepart} par l'avenant n° 2 ayant pris effet le ${dateFrancaise(porteeDeux.enregistreAt)}`
+      ? `${porteeDeux.versionSignee}, portée ${parUn}à la version ${avenant.versionDepart} par l'avenant n° 2 ayant pris effet le ${dateFrancaise(porteeDeux.enregistreAt)}`
       : portee
         ? `${portee.versionDepart}, portée à la version ${avenant.versionDepart} par l'avenant n° 1 ayant pris effet le ${dateFrancaise(portee.enregistreAt)}`
         : avenant.versionDepart,
@@ -229,6 +238,7 @@ export async function lireAvenantUnEnVigueur(apporteurId: string) {
 /**
  * L'avenant n° 2 (2.11) par lequel l'apporteur est passé en 2.11, ou `null` (signataire direct). Lit le DERNIER
  * avenant enregistré (celui qui porte la 2.11) et le PREMIER, dont la version de départ est la version signée.
+ * `avenantUn` : l'avenant n° 1 (2.8) enregistré avant lui, s'il y en a un.
  */
 export async function lireAvenantDeuxEnVigueur(apporteurId: string) {
   const lignes = await prisma.apporteurAvenant.findMany({
@@ -238,9 +248,13 @@ export async function lireAvenantDeuxEnVigueur(apporteurId: string) {
   });
   const dernier = lignes.at(-1);
   if (!dernier?.enregistreAt || dernier.versionCible !== CONTRAT_VERSION_2_11) return null;
+  const un = lignes.find((l) => l.versionCible === "2.8");
   return {
     versionSignee: lignes[0]!.versionDepart,
     enregistreAt: dernier.enregistreAt,
+    ...(un?.enregistreAt
+      ? { avenantUn: { versionCible: un.versionCible, enregistreAt: un.enregistreAt } }
+      : {}),
   };
 }
 
@@ -278,7 +292,7 @@ export async function deciderAvenant(e: {
   cases: readonly string[];
   ipHash: string | null;
   userAgent: string | null;
-  /** SHA-256 du texte de l'avenant AFFICHÉ (obligatoire pour « accepte »). */
+  /** SHA-256 du texte de l'avenant AFFICHÉ (exigé pour « accepte » comme pour « decline »). */
   empreinteLue: string;
   maintenant?: Date;
 }): Promise<ResultatDecision> {
@@ -457,6 +471,11 @@ export async function deciderAvenant(e: {
     } catch (err) {
       return rattraperCourse("accepte", err);
     }
+  }
+
+  // Un onglet resté sur un ANCIEN avenant ne refuse pas le nouveau.
+  if (!empreintesEgales(e.empreinteLue, avenant.texteAvenantSha256)) {
+    return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT.texte_modifie };
   }
 
   try {

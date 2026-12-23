@@ -307,7 +307,7 @@ export async function lireAvenantsDesApporteurs(
       statut: l.statut as StatutAvenant,
       relancePossible:
         l.statut === "propose" &&
-        !(l.versionCible === "2.12" && !contrat2_12Actif()) &&
+        !relanceEteinte(l.versionCible) &&
         relancePossible(l.proposeAt, l.relanceAt, maintenant),
     };
   }
@@ -515,6 +515,15 @@ function relanceEteinte(versionCible: string): string | null {
   return null;
 }
 
+const MESSAGE_RELANCE_RESILIE = "Cet apporteur est résilié : l'avenant ne peut plus être relancé.";
+const MESSAGE_ENREGISTREMENT_RESILIE =
+  "Cet apporteur est résilié : l'acceptation ne peut pas être enregistrée.";
+
+/** La résiliation ne retire pas la ligne d'avenant : les gestes qui écrivent à l'apporteur la contrôlent. */
+function estResilie(a: { statut: string; resilieAt: Date | null }): boolean {
+  return a.statut === "resilie" || Boolean(a.resilieAt);
+}
+
 /** Refus clair quand la version montrée à l'écran n'est plus celle qui partirait au clic. */
 export const MESSAGE_VERSION_CHANGEE =
   "L'avenant en vigueur a changé depuis l'aperçu : rien n'a été envoyé. Rouvrez l'aperçu avant de confirmer.";
@@ -599,6 +608,7 @@ export async function apercuAvenant(
       ],
     };
   }
+  if (estResilie(a)) return { ok: false, message: MESSAGE_RELANCE_RESILIE };
   const eteinte = relanceEteinte(ligne.versionCible);
   if (eteinte) return { ok: false, message: eteinte };
   if (!relancePossible(ligne.proposeAt, ligne.relanceAt, maintenant)) {
@@ -782,6 +792,7 @@ export async function relancerAvenant(
 ): Promise<RetourAvenant> {
   const a = await lireApporteur(apporteurId);
   if (!a) return { ok: false, message: "Apporteur inconnu." };
+  if (estResilie(a)) return { ok: false, message: MESSAGE_RELANCE_RESILIE };
   const ligne = await avenantActif(apporteurId);
   if (!ligne || ligne.statut !== "propose")
     return { ok: false, message: "Aucun avenant à relancer." };
@@ -824,6 +835,7 @@ export async function enregistrerAcceptationAvenant(
 ): Promise<RetourAvenant> {
   const a = await lireApporteur(apporteurId);
   if (!a) return { ok: false, message: "Apporteur inconnu." };
+  if (estResilie(a)) return { ok: false, message: MESSAGE_ENREGISTREMENT_RESILIE };
   const ligne = await avenantActif(apporteurId);
   if (!ligne) return { ok: false, message: "Aucune acceptation à enregistrer." };
   if (!ligne.pdfCle) {

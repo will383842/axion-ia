@@ -31,8 +31,12 @@ const valeurs = {
 };
 
 describe("texte de l'avenant n° 3", () => {
-  it("le bloc « Entre / et / liés par » est celui de l'avenant n° 2, mot pour mot", () => {
-    expect(bloc(TEXTE_AVENANT_2_12)).toBe(bloc(TEXTE_AVENANT_2_11));
+  it("le bloc « Entre / et / liés par » est celui de l'avenant n° 2, à l'adresse sans complément près", () => {
+    expect(bloc(TEXTE_AVENANT_2_11)).toContain("Elite Bureaux boîte 53, ");
+    expect(bloc(TEXTE_AVENANT_2_12)).toBe(
+      bloc(TEXTE_AVENANT_2_11).replace("Elite Bureaux boîte 53, ", ""),
+    );
+    expect(TEXTE_AVENANT_2_12).toContain("11 avenue Paul Verlaine, 38100 Grenoble");
   });
 
   it("le montant écrit en dur est SEUIL_REMBOURSEMENT_EUR", () => {

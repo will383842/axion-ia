@@ -4,7 +4,8 @@
  * ⚠️ TEXTE PROVISOIRE, à valider avant tout allumage de `APPORTEURS_CONTRAT_2_12` (éteint). Son empreinte n'est
  * figée par aucun test tant qu'il n'est pas validé. Aucun envoi tant que l'interrupteur est éteint.
  *
- * Le bloc « Entre / et / liés par » est celui de `TEXTE_AVENANT_2_11`, mot pour mot (verrouillé par test). Le
+ * Le bloc « Entre / et / liés par » est celui de `TEXTE_AVENANT_2_11`, mot pour mot, sauf l'adresse, ici sans
+ * complément (verrouillé par test). Le
  * montant « 10 000 € » est écrit en dur (le texte accepté ne doit pas bouger tout seul) ; un test le compare à
  * `SEUIL_REMBOURSEMENT_EUR`. Module PUR : aucun Prisma.
  */
@@ -27,7 +28,7 @@ export const TEXTE_AVENANT_2_12 = `# Avenant n° 3 — mise à jour du paragraph
 **Entre :**
 
 **AXION IA SAS**, société par actions simplifiée au capital de 1 000 €, SIREN 108 018 631, dont le siège est
-11 avenue Paul Verlaine, Elite Bureaux boîte 53, 38100 Grenoble, représentée par M. Williams Jullin, Président,
+11 avenue Paul Verlaine, 38100 Grenoble, représentée par M. Williams Jullin, Président,
 ci-après « **la Société** »,
 
 **et :**

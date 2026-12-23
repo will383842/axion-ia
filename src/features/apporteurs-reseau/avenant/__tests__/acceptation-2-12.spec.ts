@@ -208,9 +208,52 @@ describe("avenant n° 3", () => {
     );
   });
 
+  it("passé par le n° 1 puis le n° 2 : le texte cite les deux, dans l'ordre", async () => {
+    h.findMany.mockResolvedValue([
+      {
+        versionDepart: "2.6",
+        versionCible: "2.8",
+        enregistreAt: new Date("2026-11-05T10:00:00Z"),
+      },
+      {
+        versionDepart: "2.8",
+        versionCible: "2.11",
+        enregistreAt: new Date("2027-01-12T10:00:00Z"),
+      },
+    ]);
+    expect(await accepter3()).toEqual({ ok: true, statut: "accepte" });
+    expect(preuveEcrite().texteRempli).toContain(
+      "en version 2.6, portée à la version 2.8 par l'avenant n° 1 ayant pris effet le 5 novembre 2026, puis à la version 2.11 par l'avenant n° 2 ayant pris effet le 12 janvier 2027**",
+    );
+  });
+
   it("contrat déployé différent de l'empreinte proposée : refus", async () => {
     h.findFirst.mockResolvedValue({ ...ligne3(), texteContratSha256: TEXTE_CONTRAT_2_11_SHA256 });
     expect(await accepter3()).toMatchObject({ ok: false });
     expect(h.changerStatut).not.toHaveBeenCalled();
+  });
+});
+
+describe("refuser depuis un onglet resté sur un ancien avenant", () => {
+  const refuser = (empreinteLue: string) => accepter([], { decision: "decline", empreinteLue });
+
+  beforeEach(() => {
+    h.findFirst.mockResolvedValue(ligne3());
+    h.changerStatut.mockResolvedValue(ligne3());
+  });
+
+  it.each([TEXTE_AVENANT_2_11_SHA256, ""])("empreinte « %s » : rien n'est écrit", async (e) => {
+    expect(await refuser(e)).toEqual({
+      ok: false,
+      raison: "refus",
+      message: LIBELLE_REFUS_AVENANT.texte_modifie,
+    });
+    expect(h.changerStatut).not.toHaveBeenCalled();
+  });
+
+  it("empreinte du texte affiché : refus enregistré, même entreprise inactive", async () => {
+    h.bloquee.mockResolvedValue(true);
+    expect(await refuser(TEXTE_AVENANT_2_12_SHA256)).toEqual({ ok: true, statut: "decline" });
+    expect(h.changerStatut).toHaveBeenCalledWith("avenant-3", "decline", {});
   });
 });
