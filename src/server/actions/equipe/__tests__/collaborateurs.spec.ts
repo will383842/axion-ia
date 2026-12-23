@@ -89,6 +89,7 @@ import {
   renvoyerLienRetraitCollaborateur,
 } from "../collaborateurs";
 import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
+import { empreinteSlug } from "@/lib/equipe/redirections";
 
 const VERSION = "2026-11-01T00:00:00.000Z";
 const ID = "11111111-1111-4111-8111-111111111111";
@@ -567,21 +568,47 @@ describe("D10 : changement de ville d'une page en ligne", () => {
     );
   });
 
-  it("page provisoire en ligne dont l'adresse est changée : l'ancienne adresse reste liée à la fiche", async () => {
-    m.city.findUnique.mockResolvedValue(LYON);
-    const saisie = marie({ citySlug: "lyon", slug: "marie-nouvelle" });
-    const provisoire = { publishedAt: null, status: "a_valider" };
-    m.tm.findUnique.mockResolvedValue(enLigne({ ...provisoire, provisoireEnLigneAt: new Date() }));
-    expect((await modifierCollaborateur(ID, saisie, VERSION)).ok).toBe(true);
-    expect(m.tm.updateMany.mock.calls[0]![0].data).toMatchObject({
-      slug: "marie-nouvelle",
-      previousSlugs: { push: "marie-lyon" },
+  describe("page provisoire dont l'adresse est changée à la main", () => {
+    const changer = async (over: Record<string, unknown>) => {
+      m.city.findUnique.mockResolvedValue(LYON);
+      m.tm.findUnique.mockResolvedValue(
+        enLigne({ publishedAt: null, status: "a_valider", ...over }),
+      );
+      const saisie = marie({ citySlug: "lyon", slug: "marie-nouvelle" });
+      const r = await modifierCollaborateur(ID, saisie, VERSION);
+      expect(r).toEqual({ ok: true, slug: "marie-nouvelle" });
+      return m.tm.updateMany.mock.calls[0]![0].data;
+    };
+
+    it.each([
+      ["en ligne", { provisoireEnLigneAt: new Date() }],
+      ["retirée", { provisoireEnLigneAt: null, provisoireGabarit: "v1" }],
+    ])("%s : ancienne adresse notée (307), jamais liée à la nouvelle (308)", async (_cas, over) => {
+      const data = await changer(over);
+      expect(data.slug).toBe("marie-nouvelle");
+      expect(data.previousSlugs).toBeUndefined();
+      expect(m.red.createMany).toHaveBeenCalledTimes(1);
+      expect(m.red.createMany.mock.calls[0]![0].data).toEqual([
+        { empreinte: empreinteSlug("marie-lyon"), motif: "retrait" },
+      ]);
     });
-    // Jamais en ligne : rien à garder.
-    m.tm.updateMany.mockClear();
-    m.tm.findUnique.mockResolvedValue(enLigne(provisoire));
-    expect((await modifierCollaborateur(ID, saisie, VERSION)).ok).toBe(true);
-    expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toBeUndefined();
+
+    it("jamais en ligne : rien n'est gardé (404)", async () => {
+      const data = await changer({});
+      expect(data.previousSlugs).toBeUndefined();
+      expect(m.red.createMany).not.toHaveBeenCalled();
+    });
+
+    it("fiche changée entre-temps : aucune adresse notée", async () => {
+      m.city.findUnique.mockResolvedValue(LYON);
+      m.tm.updateMany.mockResolvedValue({ count: 0 });
+      m.tm.findUnique.mockResolvedValue(
+        enLigne({ publishedAt: null, status: "a_valider", provisoireEnLigneAt: new Date() }),
+      );
+      const saisie = marie({ citySlug: "lyon", slug: "marie-nouvelle" });
+      expect((await modifierCollaborateur(ID, saisie, VERSION)).ok).toBe(false);
+      expect(m.red.createMany).not.toHaveBeenCalled();
+    });
   });
 
   it("même ville : l'adresse ne change pas", async () => {

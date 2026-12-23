@@ -601,10 +601,7 @@ export async function modifierCollaborateur(
         where: { id: actuel.id, status: actuel.status, updatedAt: actuel.updatedAt },
         data: {
           slug,
-          // Page provisoire déjà en ligne : son ancienne adresse reste liée à la fiche (jamais de 404).
-          ...(changementAdresse || (slug !== actuel.slug && aEteEnLigne(actuel))
-            ? { previousSlugs: { push: actuel.slug } }
-            : {}),
+          ...(changementAdresse ? { previousSlugs: { push: actuel.slug } } : {}),
           category: v.category,
           firstName: v.firstName,
           organizationName: v.organizationName,
@@ -623,6 +620,11 @@ export async function modifierCollaborateur(
       });
       if (ecrit.count !== 1) {
         return { ok: false as const, erreur: "La fiche a changé entre-temps, rechargez la page." };
+      }
+      // Adresse d'une page provisoire changée à la main : si l'ancienne a été en ligne, elle garde son renvoi 307
+      // vers le contact (jamais une redirection permanente vers la nouvelle adresse, jamais de 404).
+      if (!changementAdresse && slug !== actuel.slug && aEteEnLigne(actuel)) {
+        await noterRedirection(tx, actuel.slug, "retrait");
       }
       if (changementAdresse) {
         await tx.teamMemberEvent.create({
