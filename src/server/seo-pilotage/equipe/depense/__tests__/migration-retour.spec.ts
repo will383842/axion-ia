@@ -21,7 +21,7 @@ describe("rollback.sql de seo_equipe_depenses", () => {
   });
 
   it("refuse tant qu'une réservation n'est pas soldée", () => {
-    expect(code).toMatch(/"etat" = 'reservee'[\s\S]*RAISE EXCEPTION/);
+    expect(code).toMatch(/"etat" = ''reservee''[\s\S]*RAISE EXCEPTION/);
   });
 
   it("donne le repli par renommage : table, clé primaire et chaque index", () => {
