@@ -127,10 +127,7 @@ describe("le rattrapage est câblé là où un slug inconnu atteint la page", ()
     // Le rattrapage devrait vivre dans `proxy.ts`. Si quelqu'un passe un jour
     // l'une d'elles en `dynamicParams = true`, ce test rougit et rappelle
     // qu'il faut alors y câbler l'historique.
-    for (const f of [
-      "src/app/[locale]/cas-concrets/[slug]/page.tsx",
-      "src/app/[locale]/glossaire/[slug]/page.tsx",
-    ]) {
+    for (const f of ["src/app/[locale]/glossaire/[slug]/page.tsx"]) {
       const src = lire(f);
       const horsPortee = /dynamicParams\s*=\s*false/.test(src);
       const cablee = src.includes("findRedirectFromHistory");
@@ -139,5 +136,14 @@ describe("le rattrapage est câblé là où un slug inconnu atteint la page", ()
         `${f} accepte désormais les slugs inconnus : y câbler findRedirectFromHistory`,
       ).toBe(true);
     }
+  });
+
+  it("les cas concrets rendent à la demande sans lire l'historique : adresse hors catalogue = 404", () => {
+    // `dynamicParams = true` pour les vagues ouvertes en base. Leurs adresses viennent du catalogue et des anciennes
+    // études du dépôt, jamais d'une fiche renommable : hors de là, `notFound()` sans lecture de base (prouvé par
+    // `src/app/__tests__/cas-concrets-etat-effectif.spec.tsx`). Effet inchangé : avant, le routeur répondait 404.
+    const src = lire("src/app/[locale]/cas-concrets/[slug]/page.tsx");
+    expect(src).toContain("if (!casParSlug(slug)) return null;");
+    expect(src).toContain("if (!cs) notFound();");
   });
 });

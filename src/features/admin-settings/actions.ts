@@ -19,7 +19,11 @@ import { estCleProtegee } from "@/server/qualiopi/formateurs-independants/interr
 
 // Les clés `formateurs.*` sont des interrupteurs à préalables (lot S0-ter) :
 // les écrire en JSON brut contournerait préalables, habilitation et journal.
-const REFUS_CLE_FORMATEURS = "Ce réglage se change dans Formateurs freelance › Interrupteurs";
+// Les clés `cas_concrets.*` (ouvertures de vagues) ne se modifient ni ne se suppriment à la main.
+const refusCleProtegee = (key: string): string =>
+  key.toLowerCase().startsWith("cas_concrets.")
+    ? "Ce réglage est protégé : il se change sur la page Cas concrets de la console"
+    : "Ce réglage se change dans Formateurs freelance › Interrupteurs";
 
 async function requireAdminWrite() {
   const session = await auth();
@@ -84,7 +88,7 @@ export async function upsertSettingAction(
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Champs invalides." };
   }
   if (estCleProtegee(parsed.data.key)) {
-    return { ok: false, error: REFUS_CLE_FORMATEURS };
+    return { ok: false, error: refusCleProtegee(parsed.data.key) };
   }
 
   let value: unknown;
@@ -152,7 +156,7 @@ export async function deleteSettingAction(
     return { ok: false, error: "Clé invalide." };
   }
   if (estCleProtegee(key)) {
-    return { ok: false, error: REFUS_CLE_FORMATEURS };
+    return { ok: false, error: refusCleProtegee(key) };
   }
   await prisma.$transaction([
     prisma.setting.delete({ where: { key } }),

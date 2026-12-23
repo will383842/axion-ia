@@ -99,9 +99,9 @@ export function fusionner(
 export const schemaControle = z.object({
   debut: schemaInstant,
   fin: schemaInstant,
-  sha: z.string(),
+  sha: z.string().nullable(),
   vert: z.boolean(),
-  derniereVague: z.string(),
+  derniereVague: z.string().nullable(),
   pages: z.number().int().nonnegative(),
   defauts: z.array(z.object({ url: z.string(), motif: z.string() })).max(50),
 });
