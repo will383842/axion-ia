@@ -22,6 +22,7 @@ import { etapeRobotsDiff } from "../sondes/robots-diff";
 import { urlsDuSitemap } from "../sondes/tache";
 import { CLE_REGISTRE_DISPARUES, lireRegistre } from "../inventaire/registre-disparues";
 import { CLE_REFUS_ROBOTS_IA } from "../geo/robots-cloudflare";
+import { CLE_CONFIG_DERIVE } from "../cloudflare-derive/tache";
 import { alertesHoraire, CLE_HORAIRE, lireDocHoraire } from "../cloudflare/horaire";
 import { construireCourrielAlertes } from "./courriel";
 import { lireClicsGoogleParTypePageEtJour } from "../lecture-unique/clics-google";
@@ -53,6 +54,8 @@ import {
   alertesExploration,
   alertesSondeurRobots,
   alertesRobotsIaRefuses,
+  alertesCloudflareDerive,
+  type DeriveCloudflareLue,
   type RefusRobotsIaLu,
   alertesSitemaps,
   type SitemapLu,
@@ -489,6 +492,13 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     };
   });
 
+  // R14 : écarts déjà calculés par le relevé hebdomadaire (clé `seo:cloudflare-derive`).
+  const deriveCloudflare = await sans<DeriveCloudflareLue | null>(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({
+      where: { key: CLE_CONFIG_DERIVE },
+    });
+    return (ligne?.value as DeriveCloudflareLue | null) ?? null;
+  });
   // P-obs-6 : relevé horaire Cloudflare ; éteint avec `EXPLORATION_HORAIRE_ENABLED`, illisible = silence.
   const horaire =
     env["EXPLORATION_HORAIRE_ENABLED"] === "true"
@@ -583,6 +593,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesSortiesPlan(sortiesPlan, maintenant),
     ...alertesSondeurRobots(sondeurRobots, maintenant),
     ...alertesRobotsIaRefuses(refusRobotsIa, maintenant),
+    ...alertesCloudflareDerive(deriveCloudflare, maintenant),
     ...alertesHoraire(horaire, maintenant),
     ...robotsDiff,
     ...alertesCollecte(runs, maintenant),
