@@ -11,7 +11,12 @@ import { Container } from "@/components/layout/Container";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { ContactFormDepuis } from "@/components/forms/ContactFormDepuis";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
-import { buildFaqJsonLd, buildProductMetadata, SITE_URL } from "@/lib/seo";
+import {
+  buildFaqJsonLd,
+  buildProductMetadata,
+  DEFAULT_HEADQUARTERS_OPENING_HOURS,
+  SITE_URL,
+} from "@/lib/seo";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
@@ -212,12 +217,10 @@ export default async function Contact({ params }: Props) {
       url: `${SITE_URL}/${loc}/contact`,
       availableLanguage: ["French", "English"],
       areaServed: ["FR", "EU"],
-      hoursAvailable: {
+      hoursAvailable: DEFAULT_HEADQUARTERS_OPENING_HOURS.map((plage) => ({
         "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        opens: "09:00",
-        closes: "18:00",
-      },
+        ...plage,
+      })),
     },
     // Speakable AEO — ContactPage est un sous-type WebPage : propriété valide.
     speakable: buildSpeakableSpecification(),

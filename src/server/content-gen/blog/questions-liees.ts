@@ -53,18 +53,12 @@ const MOTIFS_VILLES = VILLES_CORE.filter((v) => VILLES_INDEXEES.has(v.slug)).map
   motif: motEntier(aplatir(v.nameFr).replace(/^Le /, "")),
 }));
 
-/** Interdit hors page Grenoble, même sans majuscule. */
-const MOTIF_GRENOBLE = motEntier("grenoble|grenoblois(?:es?)?");
-
 const commenceParMajuscule = (mot: string): boolean => /^\p{Lu}/u.test(mot);
 
 /** Villes nommées dans un texte, et ce texte une fois leurs noms retirés. */
 export function lireVilles(texte: string): { villes: Set<string>; reste: string } {
   const villes = new Set<string>();
-  let reste = aplatir(texte).replace(MOTIF_GRENOBLE, () => {
-    villes.add("grenoble");
-    return " ";
-  });
+  let reste = aplatir(texte);
   for (const { slug, motif } of MOTIFS_VILLES) {
     reste = reste.replace(motif, (mot) => {
       if (!commenceParMajuscule(mot)) return mot;

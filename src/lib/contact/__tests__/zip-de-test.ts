@@ -5,7 +5,7 @@
  */
 
 export function fabriquerZip(
-  entrees: ReadonlyArray<readonly [nom: string, contenu: string]>,
+  entrees: ReadonlyArray<readonly [nom: string, contenu: string | Uint8Array]>,
   options: { commentaire?: string; prefixe?: Uint8Array } = {},
 ): Uint8Array {
   const locaux: Buffer[] = [];
@@ -13,7 +13,7 @@ export function fabriquerZip(
   let decalage = 0;
   for (const [nom, contenu] of entrees) {
     const n = Buffer.from(nom, "utf8");
-    const d = Buffer.from(contenu, "utf8");
+    const d = typeof contenu === "string" ? Buffer.from(contenu, "utf8") : Buffer.from(contenu);
     const l = Buffer.alloc(30);
     l.writeUInt32LE(0x04034b50, 0);
     l.writeUInt16LE(20, 4);

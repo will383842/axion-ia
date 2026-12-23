@@ -134,7 +134,9 @@ describe("pages de coaching", () => {
     expect(html).not.toContain('"@type":"Service"');
     expect(html).toContain('"@type":"WebPage"');
     expect(html).toContain(config.appui);
-    expect(html).toContain('href="/fr/appel?depuis=' + config.depuis + '"');
+    expect(html).toContain('href="/fr/appel"');
+    expect(html).not.toMatch(/\/appel\?depuis=/);
+    expect(html).toContain("plausible-event-depuis=" + config.depuis + '"');
     expect(html).toContain(`href="/fr/interventions/demande?objet=${config.objet}"`);
     expect(html).toContain("Demander cette journée");
     expect(html).toContain("/refonte/pages/");
