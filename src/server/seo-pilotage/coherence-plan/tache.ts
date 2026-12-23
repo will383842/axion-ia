@@ -350,8 +350,14 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
       const canon = extraireCanonique(o.html, item.url);
       // Hôte du site seulement : on n'interroge jamais une adresse tierce.
       if (canon !== null && canon.startsWith(`${base}/`)) {
-        const c = await obtenir(f, canon, "HEAD");
-        if (c.statut !== null && c.statut !== 200) {
+        let c = await obtenir(f, canon, "HEAD");
+        if (c.statut !== 200) {
+          // Deuxième essai, comme pour les URL du plan : une panne passagère n'est pas un écart.
+          await pause(1_000);
+          c = await obtenir(f, canon, "HEAD");
+        }
+        // 429 = quota : on ne sait rien de la cible.
+        if (c.statut !== null && c.statut !== 200 && c.statut !== 429) {
           cibleCanonique = { cible: canon, statut: c.statut };
           motif = "canonique_vers_erreur";
         }
