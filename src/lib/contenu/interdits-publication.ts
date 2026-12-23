@@ -436,7 +436,9 @@ function TOUS_MOTIFS(): ReadonlyArray<MotifInterdit> {
  * ni dépubliés pour ces expressions, y compris lors de leur mise à jour. Cette liste est donc
  * volontairement HORS de `MOTIFS_INTERDITS` et de `TOUS_MOTIFS` : l'audit du blog existant, la file
  * de mise à jour, le crible du stock, la console, les barrières de publication et le garde-fou du
- * chatbot ne la lisent jamais. Seul le chemin de création du worker de génération l'appelle.
+ * chatbot ne la lisent jamais. Deux appelants seulement : le chemin de création du worker de
+ * génération, et le geste manuel « remplacer un passage » de la console (SLOG-8), qui refuse un
+ * ancien slogan absent du champ avant la correction.
  */
 export interface MotifAncienSlogan {
   readonly code: "ancien-slogan";

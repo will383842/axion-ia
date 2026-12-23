@@ -126,7 +126,7 @@ export default async function IndividuelFamilyPage({ params }: Props) {
       titleFr: "Métiers créatifs ou spécialisés",
       titleEn: "Creative or specialised roles",
       bodyFr:
-        "Designer, traducteur, rédacteur, juriste, consultant, développeur… Workflows IA dédiés à votre métier précis. On part de vos vrais cas d'usage, pas de génériques.",
+        "Designer, traducteur, rédacteur, juriste, consultant, développeur… Workflows IA dédiés à votre métier précis. On part de vos propres cas d'usage, pas de génériques.",
       bodyEn:
         "Designer, translator, writer, lawyer, consultant, developer… AI workflows dedicated to your exact job. We start from your real use cases, not generic ones.",
     },
@@ -342,7 +342,7 @@ export default async function IndividuelFamilyPage({ params }: Props) {
                       id: "format",
                       question: "Comment se passe un coaching individuel ?",
                       answer:
-                        "Un coaching IA individuel se déroule en tête-à-tête, sur un parcours construit avec vous : nous passons votre poste en revue, puis nous prenons en main les bons outils sur vos vrais cas. Vous repartez avec des méthodes applicables tout de suite et avec un plan d'action priorisé.",
+                        "Un coaching IA individuel se déroule en tête-à-tête, sur un parcours construit avec vous : nous passons votre poste en revue, puis nous prenons en main les bons outils sur vos propres cas. Vous repartez avec des méthodes applicables tout de suite et avec un plan d'action priorisé.",
                     },
                     {
                       id: "donnees",

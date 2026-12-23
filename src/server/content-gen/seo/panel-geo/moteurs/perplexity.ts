@@ -15,6 +15,7 @@ const PAR_REQUETE = 0.014;
 const ENTREE_MAX = 4_000;
 
 interface SortiePerplexity {
+  choices?: Array<{ message?: { content?: unknown } }>;
   citations?: unknown;
   usage?: { prompt_tokens?: unknown; completion_tokens?: unknown };
 }
@@ -45,6 +46,7 @@ export function moteurPerplexity(
       const urls = Array.isArray(rep.citations)
         ? rep.citations.filter((u): u is string => typeof u === "string")
         : [];
+      const contenu = rep.choices?.[0]?.message?.content;
       const e = rep.usage?.prompt_tokens;
       const s = rep.usage?.completion_tokens;
       if (!estNombre(e) || !estNombre(s))
@@ -56,6 +58,7 @@ export function moteurPerplexity(
         nbRecherches: 1,
         coutUsd: ((e + s) * PAR_M) / 1e6 + PAR_REQUETE,
         tokens: { input: e, output: s },
+        ...(typeof contenu === "string" && contenu.trim() ? { texte: contenu } : {}),
       };
     },
   };

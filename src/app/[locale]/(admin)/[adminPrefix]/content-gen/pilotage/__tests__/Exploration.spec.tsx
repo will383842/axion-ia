@@ -117,3 +117,28 @@ describe("Exploration (rendu)", () => {
     expect(rien).not.toContain("Sorties du plan");
   });
 });
+
+describe("Écart plan ↔ base (P-sitemap-6)", () => {
+  const rendre = (ecartPlan?: unknown) =>
+    renderToStaticMarkup(
+      <Exploration
+        inventaire={{ ...VUE, ...(ecartPlan ? { ecartPlan } : {}) } as never}
+        adminPrefix="admin"
+      />,
+    );
+
+  it("montre les deux compteurs et les adresses", () => {
+    const h = rendre({
+      jour: "2026-12-23",
+      horsPlan: { total: 2, chemins: ["/fr/oubliee"] },
+      retireesAuPlan: { total: 0, chemins: [] },
+    });
+    expect(h).toContain("Hors plan : 2");
+    expect(h).toContain("Retirées encore au plan : 0");
+    expect(h).toContain("/fr/oubliee");
+  });
+
+  it("jamais relevé (ou éteint) : aucun compteur, pas de zéro", () => {
+    expect(rendre()).not.toContain("Hors plan");
+  });
+});
