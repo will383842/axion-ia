@@ -172,7 +172,7 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
     expect(lignes[1]).toBe("");
     expect(lignes[2]).toBe(`> ${DESCRIPTION_ENTITE_FR}`);
     expect(lignes[4]).toBe(
-      "On vous parle d’IA partout. Vous ne savez plus par où commencer. Nous, si.",
+      "Plus de rentabilité, moins de charges. Mettez l’IA au travail chez vous.",
     );
   }, 30_000);
 
