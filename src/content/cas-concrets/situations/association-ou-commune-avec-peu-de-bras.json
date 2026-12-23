@@ -53,7 +53,7 @@
       "cas": [
         {
           "id": "OR-27",
-          "slug": "signalements-regroupes-moins-de-deplacements",
+          "slug": "signalements-regroupes-ordres-de-travail-prepares",
           "phrase": "Les signalements identiques sont rapprochés, une priorité est proposée et un ordre de travail préparé, pour organiser une tournée plutôt que plusieurs déplacements."
         }
       ]

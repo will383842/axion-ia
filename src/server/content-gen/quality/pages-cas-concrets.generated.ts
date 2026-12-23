@@ -80,7 +80,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: ["Concluez davantage en arrivant au rendez-vous déjà informé"],
   },
   {
-    slug: "compte-rendu-dicte-en-voiture-et-classe",
+    slug: "compte-rendu-de-rendez-vous-dicte-et-classe",
     titres: ["Ne perdez plus d'affaires : le rendez-vous dicté se classe seul"],
   },
   {
@@ -109,7 +109,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "remplissez-les-creneaux-liberes",
-    titres: ["Récupérez vos créneaux annulés grâce à la liste d'attente"],
+    titres: [
+      "Récupérez vos créneaux annulés grâce à la liste d'attente",
+      "Une place libérée proposée aux personnes en attente",
+      "Proposer un créneau annulé à la liste d'attente avec l'IA ?",
+    ],
   },
   {
     slug: "reservations-sans-telephone-ni-doublon",
@@ -161,7 +165,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "tenez-le-client-informe-sans-appel",
-    titres: ["Absorbez plus de commandes en informant le client sans appel"],
+    titres: [
+      "Absorbez plus de commandes en informant le client sans appel",
+      "Le client prévenu par message à chaque étape de sa commande",
+      "Envoyer le suivi de commande par message avec l'IA ?",
+    ],
   },
   {
     slug: "corrigez-les-causes-des-reclamations",
@@ -193,7 +201,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "tournee-des-commerciaux-preparee-la-veille",
-    titres: ["Vendez mieux avec moins de route grâce à la tournée préparée"],
+    titres: [
+      "Vendez mieux avec moins de route grâce à la tournée préparée",
+      "La tournée de la journée proposée la veille, avec les fiches clients",
+      "Préparer la tournée de visites du commercial avec l'IA ?",
+    ],
   },
   {
     slug: "sachez-quand-renforcer-l-accueil",
@@ -217,7 +229,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "interrogez-vos-chiffres-en-une-question",
-    titres: ["Décidez à temps en interrogeant vos chiffres à la voix"],
+    titres: [
+      "Décidez à temps en interrogeant vos chiffres à la voix",
+      "Vos questions sur les chiffres, posées à la voix ou à l'écrit",
+      "Interroger sa comptabilité à la voix avec l'IA ?",
+    ],
   },
   {
     slug: "pieces-rangees-sans-y-toucher",
@@ -385,7 +401,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "declaration-de-sinistre-preparee-et-suivie",
-    titres: ["Mieux vous faire indemniser avec un sinistre déclaré à temps"],
+    titres: [
+      "Mieux vous faire indemniser avec un sinistre déclaré à temps",
+      "Votre déclaration de sinistre préparée et le dossier suivi",
+      "Suivre un dossier de sinistre avec l'IA ?",
+    ],
   },
   {
     slug: "factures-d-energie-et-telephonie-controlees",
@@ -409,7 +429,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "un-seul-fichier-juste-pour-tous",
-    titres: ["Évitez les erreurs de prix avec un seul fichier juste"],
+    titres: [
+      "Évitez les erreurs de prix avec un seul fichier juste",
+      "Vos anciens tableaux clients réunis dans une version unique",
+      "Fusionner des fichiers clients avec l'IA ?",
+    ],
   },
   {
     slug: "une-seule-saisie-pour-chaque-commande",
@@ -457,7 +481,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "alerte-avant-la-rupture-de-stock",
-    titres: ["Évitez les ventes perdues avec une alerte avant la rupture"],
+    titres: [
+      "Évitez les ventes perdues avec une alerte avant la rupture",
+      "Une alerte d'achat avant que l'article phare manque",
+      "Calculer un seuil d'alerte de stock avec l'IA ?",
+    ],
   },
   {
     slug: "surstock-dormant-enfin-visible",
@@ -557,7 +585,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "materiel-loue-controle-du-depart-au-retour",
-    titres: ["Facturez chaque perte en suivant le matériel loué au retour"],
+    titres: [
+      "Facturez chaque perte en suivant le matériel loué au retour",
+      "Le matériel loué est compté au retour, les manques sont facturés",
+      "Facturer le matériel manquant au retour avec l'IA ?",
+    ],
   },
   {
     slug: "appels-offres-qui-vous-concernent",
@@ -606,7 +638,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "tableau-de-bord-appels-offres",
-    titres: ["Chaque réponse à un marché suivie, du temps à la marge"],
+    titres: [
+      "Chaque réponse à un marché suivie, du temps à la marge",
+      "Le coût et l'issue de chaque réponse à un marché",
+      "Suivre la rentabilité des appels d'offres avec l'IA ?",
+    ],
   },
   {
     slug: "marche-gagne-bien-demarre",
@@ -690,7 +726,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "conges-et-absences-sans-trou-planning",
-    titres: ["Congés et absences demandés et validés, sans papier ni oubli"],
+    titres: [
+      "Congés et absences demandés et validés, sans papier ni oubli",
+      "Les congés de l'équipe du magasin réunis et comparés",
+      "Organiser les demandes de congés en boutique avec l'IA ?",
+    ],
   },
   {
     slug: "ecarts-de-salaire-vus-a-temps",
@@ -723,7 +763,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   { slug: "bordereau-de-prix-prerempli", titres: ["Le bordereau de prix prérempli"] },
   {
     slug: "controle-final-avant-depot-offre",
-    titres: ["Le contrôle final avant dépôt : signatures, pièces et preuve"],
+    titres: [
+      "Le contrôle final avant dépôt : signatures, pièces et preuve",
+      "Les pièces de votre offre comparées à la liste demandée",
+      "Contrôler les pièces d'une offre avant dépôt avec l'IA ?",
+    ],
   },
   {
     slug: "suivi-des-delais-apres-attribution",
@@ -792,7 +836,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "point-du-matin-du-dirigeant",
-    titres: ["Le bras droit du dirigeant, le point du matin"],
+    titres: [
+      "Le bras droit du dirigeant, le point du matin",
+      "Les urgences, les retards et les chiffres réunis chaque matin",
+      "Préparer le point du matin du dirigeant avec l'IA ?",
+    ],
   },
   {
     slug: "qui-me-doit-de-l-argent",
@@ -808,7 +856,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "dossier-du-conseil-pret-la-veille",
-    titres: ["Le conseil ou la réunion d'associés prêt la veille"],
+    titres: [
+      "Le conseil ou la réunion d'associés prêt la veille",
+      "Le dossier de la réunion d'associés préparé la veille",
+      "Préparer le dossier de réunion d'associés avec l'IA ?",
+    ],
   },
   {
     slug: "veille-concurrents-en-cinq-lignes",
@@ -896,7 +948,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "supports-de-formation-tires-des-procedures",
-    titres: ["Les supports de formation interne tirés des procédures"],
+    titres: [
+      "Les supports de formation interne tirés des procédures",
+      "Des fiches et des questions tirées de vos procédures internes",
+      "Créer des fiches de formation au poste avec l'IA ?",
+    ],
   },
   {
     slug: "prestataire-au-travail-des-son-arrivee",
@@ -952,7 +1008,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "commande-facture-stock-sans-ressaisie",
-    titres: ["La commande, la facture, le stock et la comptabilité sans ressaisie"],
+    titres: [
+      "La commande, la facture, le stock et la comptabilité sans ressaisie",
+      "De la commande en ligne à la facture et au stock",
+      "Traiter une commande en ligne sans ressaisie avec l'IA ?",
+    ],
   },
   {
     slug: "paniers-abandonnes-relances-avec-accord",
@@ -976,7 +1036,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "temps-passe-facture-dossier-par-dossier",
-    titres: ["Le temps passé facturé dossier par dossier"],
+    titres: [
+      "Le temps passé facturé dossier par dossier",
+      "Le temps de chaque dossier noté au fil de la journée",
+      "Noter le temps passé par dossier avec l'IA ?",
+    ],
   },
   {
     slug: "rendez-vous-de-soins-rappeles-par-message",
@@ -1078,7 +1142,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "pannes-expliquees-et-entretiens-anticipes",
-    titres: ["Les arrêts de machine expliqués et les entretiens anticipés"],
+    titres: [
+      "Les arrêts de machine expliqués et les entretiens anticipés",
+      "Les arrêts de machine notés et les entretiens rappelés",
+      "Repérer les pannes répétées en atelier avec l'IA ?",
+    ],
   },
   {
     slug: "point-d-avancement-hebdomadaire-au-client",
@@ -1128,7 +1196,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "interim-heures-et-factures-controlees",
-    titres: ["Les intérimaires : commandes aux agences, relevés d'heures et contrôle des factures"],
+    titres: [
+      "Les intérimaires : commandes aux agences, relevés d'heures et contrôle des factures",
+      "La facture de l'agence d'intérim comparée aux heures validées",
+      "Contrôler une facture d'intérim avec l'IA ?",
+    ],
   },
   {
     slug: "equipe-de-saison-au-complet",
@@ -1163,7 +1235,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: ["Un coffre pour les mots de passe, à la place des post-it"],
   },
   {
-    slug: "nouveau-productif-des-le-premier-jour",
+    slug: "nouvelle-recrue-materiel-et-acces-prets",
     titres: ["Un nouveau productif dès le premier jour, matériel et accès prêts"],
   },
   {
@@ -1184,7 +1256,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "demandes-clients-qui-n-arrivaient-plus",
-    titres: ["Le site surveillé, le formulaire de contact essayé chaque jour"],
+    titres: [
+      "Le site surveillé, le formulaire de contact essayé chaque jour",
+      "Votre site essayé chaque jour, formulaire de contact compris",
+      "Comment tester le formulaire de contact avec l'IA ?",
+    ],
   },
   {
     slug: "devis-qui-finissaient-dans-les-indesirables",
@@ -1196,7 +1272,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "signaler-un-message-suspect-protege-l-equipe",
-    titres: ["Un seul signalement protège toute l'équipe d'un message dangereux"],
+    titres: [
+      "Un seul signalement protège toute l'équipe d'un message dangereux",
+      "Un bouton pour signaler un message douteux à l'équipe",
+      "Comment signaler un mail suspect avec l'IA ?",
+    ],
   },
   {
     slug: "utiliser-ia-sans-livrer-dossiers-clients",
@@ -1260,7 +1340,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "prevoir-ventes-acheter-juste",
-    titres: ["Trop de stock en février, plus rien à vendre en mai"],
+    titres: [
+      "Trop de stock en février, plus rien à vendre en mai",
+      "Des commandes et des renforts préparés avant la saison",
+      "Prévoir ses commandes saisonnières avec l'IA ?",
+    ],
   },
   {
     slug: "avant-d-embaucher-ce-que-ca-change",
@@ -1276,7 +1360,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "adherents-mieux-servis-questions-suivies",
-    titres: ["Des adhérents mieux servis, qui ont une raison de rester"],
+    titres: [
+      "Des adhérents mieux servis, qui ont une raison de rester",
+      "Des questions d'adhérents classées et des réponses à relire",
+      "Préparer les réponses aux adhérents avec l'IA ?",
+    ],
   },
   {
     slug: "adherents-prevenus-a-temps-veille-reglementaire",
@@ -1307,7 +1395,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: ["Arriver devant l'élu avec des faits, et le prouver à vos adhérents"],
   },
   {
-    slug: "formations-membres-qui-rapportent-et-remplissent",
+    slug: "formations-membres-inscriptions-et-bilan-suivis",
     titres: ["Des formations pour vos membres qui rapportent, et se remplissent mieux"],
   },
   {
@@ -1320,7 +1408,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "bilans-financeurs-rendus-a-l-heure",
-    titres: ["Des bilans rendus à l'heure, pour garder vos financeurs"],
+    titres: [
+      "Des bilans rendus à l'heure, pour garder vos financeurs",
+      "Un bilan de projet préparé dans la trame de chaque financeur",
+      "Préparer le bilan pour chaque financeur avec l'IA ?",
+    ],
   },
   {
     slug: "planning-des-benevoles-sans-casse-tete",
@@ -1363,8 +1455,12 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: ["De l'argent public bien employé, et de quoi le prouver"],
   },
   {
-    slug: "signalements-regroupes-moins-de-deplacements",
-    titres: ["Moins de déplacements et de carburant grâce aux signalements regroupés"],
+    slug: "signalements-regroupes-ordres-de-travail-prepares",
+    titres: [
+      "Moins de déplacements et de carburant grâce aux signalements regroupés",
+      "Les signalements des habitants réunis en une liste de travail",
+      "Regrouper les signalements en mairie avec l'IA ?",
+    ],
   },
   {
     slug: "marches-remis-en-concurrence-a-temps",
@@ -1396,7 +1492,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "achats-groupes-au-prix-negocie",
-    titres: ["Acheter au prix négocié, et non au tarif public"],
+    titres: [
+      "Acheter au prix négocié, et non au tarif public",
+      "Les factures des adhérents comparées aux conditions du groupement",
+      "Groupement : voir un tarif négocié non appliqué avec l'IA ?",
+    ],
   },
   {
     slug: "demandes-reparties-entre-les-agences",
@@ -1459,7 +1559,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: ["Moins de frais de rattrapage, avec un planning d'événement partagé"],
   },
   {
-    slug: "acomptes-soldes-annulations-evenement-suivis",
+    slug: "acomptes-et-soldes-d-evenement-suivis",
     titres: ["Des acomptes et soldes encaissés à temps, même après annulation"],
   },
   {
@@ -1472,7 +1572,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "honoraires-suivis-phase-par-phase",
-    titres: ["Des projets plus rentables, avec les heures suivies phase par phase"],
+    titres: [
+      "Des projets plus rentables, avec les heures suivies phase par phase",
+      "Les heures suivies phase par phase, et chaque facture préparée",
+      "Suivre ses honoraires par phase avec l'IA ?",
+    ],
   },
   {
     slug: "dossier-famille-obseques-suivi-complet",
@@ -1526,7 +1630,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "lecons-annulees-reattribuees-planning-rempli",
-    titres: ["Des voitures moins immobiles quand un élève annule"],
+    titres: [
+      "Des voitures moins immobiles quand un élève annule",
+      "Une heure de conduite libérée proposée aux élèves disponibles",
+      "Replacer une leçon de conduite annulée avec l'IA ?",
+    ],
   },
   {
     slug: "rappels-vaccins-rendez-vous-clinique-veterinaire",
@@ -1542,7 +1650,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "invendus-quantites-ajustees-au-plus-juste",
-    titres: ["Moins de pain jeté et plus de marge sur chaque fournée"],
+    titres: [
+      "Moins de pain jeté et plus de marge sur chaque fournée",
+      "Des fournées réglées d'après les ventes et les invendus",
+      "Ajuster ses fournées en boulangerie avec l'IA ?",
+    ],
   },
   {
     slug: "traiteur-devis-achats-livraisons-meme-dossier",
@@ -1582,7 +1694,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "marge-suivie-des-les-premiers-mois",
-    titres: ["Voir tôt si la marge tient pendant les premiers mois"],
+    titres: [
+      "Voir tôt si la marge tient pendant les premiers mois",
+      "Lire chaque semaine sa marge pendant les premiers mois",
+      "Suivre sa marge au démarrage avec l'IA ?",
+    ],
   },
   {
     slug: "demarches-premiers-mois-sans-date-oubliee",
@@ -1597,7 +1713,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: ["Ouvrir votre deuxième adresse à la date prévue, budget suivi"],
   },
   {
-    slug: "demenager-sans-perdre-ventes-ni-reglements",
+    slug: "demenagement-correspondants-prevenus-a-temps",
     titres: ["Déménager sans perdre de ventes ni de règlements"],
   },
   {
@@ -1605,7 +1721,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: ["Négocier vos loyers au bon moment, avant les échéances"],
   },
   {
-    slug: "clients-gardes-apres-rachat-d-un-concurrent",
+    slug: "fichiers-clients-reunis-apres-rachat-d-un-concurrent",
     titres: ["Garder les clients d'une entreprise rachetée et les facturer juste"],
   },
   {
@@ -1653,7 +1769,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: ["Voir venir le creux de trésorerie assez tôt pour agir"],
   },
   {
-    slug: "prix-de-cession-defendu-dossier-clair",
+    slug: "dossier-de-cession-clair-pour-un-repreneur",
     titres: ["Mieux défendre votre prix de vente avec un dossier cohérent"],
   },
   {
@@ -1682,7 +1798,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "agents-commerciaux-informes-et-payes-a-temps",
-    titres: ["Vendre davantage avec des agents informés et payés à temps"],
+    titres: [
+      "Vendre davantage avec des agents informés et payés à temps",
+      "Affaires et commissions suivies partenaire par partenaire",
+      "Calculer les commissions des agents commerciaux avec l'IA ?",
+    ],
   },
   {
     slug: "salon-prepare-rendez-vous-pris-avant",
@@ -1710,7 +1830,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "planning-partage-des-salles-de-sante",
-    titres: ["Le planning partagé des professionnels et des salles d'une maison de santé"],
+    titres: [
+      "Le planning partagé des professionnels et des salles d'une maison de santé",
+      "Le planning commun des salles et des soignants d'une maison de santé",
+      "Partager les salles de consultation avec l'IA ?",
+    ],
   },
   {
     slug: "comptes-rendus-mis-en-forme-par-dictee",
@@ -1770,7 +1894,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "plannings-soignants-et-remplacements",
-    titres: ["Les plannings des équipes soignantes et les remplacements"],
+    titres: [
+      "Les plannings des équipes soignantes et les remplacements",
+      "Trouver d'abord dans l'équipe qui peut prendre le poste",
+      "Qui peut remplacer une aide-soignante absente avec l'IA ?",
+    ],
   },
   {
     slug: "vacations-des-medecins-salaries-remplies",
@@ -1854,7 +1982,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "actes-a-signifier-suivis-par-tournee",
-    titres: ["Les actes à signifier suivis, tournée par tournée"],
+    titres: [
+      "Les actes à signifier suivis, tournée par tournée",
+      "Les actes à signifier suivis et préparés par secteur",
+      "Préparer une tournée d'actes à signifier avec l'IA ?",
+    ],
   },
   {
     slug: "dossiers-d-impayes-et-creanciers-informes",
@@ -1906,7 +2038,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "questions-courantes-des-clients-du-cabinet",
-    titres: ["Les questions courantes des clients traitées avant qu'elles n'encombrent le cabinet"],
+    titres: [
+      "Les questions courantes des clients traitées avant qu'elles n'encombrent le cabinet",
+      "Le suivi du dossier visible par le client, le conseil transmis",
+      "Montrer l'avancement du dossier comptable avec l'IA ?",
+    ],
   },
   {
     slug: "vigilance-anti-blanchiment-par-client",
@@ -2034,7 +2170,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "fiches-de-milliers-de-produits-redigees",
-    titres: ["Les fiches de milliers de produits rédigées et tenues à jour"],
+    titres: [
+      "Les fiches de milliers de produits rédigées et tenues à jour",
+      "Les fiches de votre catalogue préparées à partir des fichiers fournisseurs",
+      "Rédiger les fiches produits d'une boutique avec l'IA ?",
+    ],
   },
   {
     slug: "avis-d-acheteurs-resumes-par-produit",
@@ -2046,7 +2186,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "colis-perdus-reclames-aux-transporteurs",
-    titres: ["Les colis perdus ou abîmés réclamés auprès des transporteurs"],
+    titres: [
+      "Les colis perdus ou abîmés réclamés auprès des transporteurs",
+      "Les colis perdus ou abîmés suivis jusqu'à la demande au transporteur",
+      "Préparer une réclamation pour colis abîmé avec l'IA ?",
+    ],
   },
   {
     slug: "marge-par-plat-comparee-entre-restaurants",
@@ -2154,7 +2298,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "plan-de-charge-des-equipes-et-independants",
-    titres: ["Le plan de charge de toute l'équipe sur tous les projets"],
+    titres: [
+      "Le plan de charge de toute l'équipe sur tous les projets",
+      "La charge de chaque personne, tous projets réunis",
+      "Tenir le plan de charge en agence avec l'IA ?",
+    ],
   },
   {
     slug: "rapports-clients-prepares-avec-leurs-chiffres",
@@ -2212,7 +2360,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "droits-d-auteur-calcules-titre-par-titre",
-    titres: ["Les droits d'auteur calculés titre par titre, avec le détail du calcul"],
+    titres: [
+      "Les droits d'auteur calculés titre par titre, avec le détail du calcul",
+      "Des relevés de droits préparés titre par titre, calcul visible",
+      "Éditeur : préparer les relevés de droits avec l'IA ?",
+    ],
   },
   {
     slug: "espaces-publicitaires-suivis-jusqu-a-la-facture",
@@ -2355,7 +2507,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: ["Vendez plus de pièces en répondant sur photo et numéro de série"],
   },
   {
-    slug: "payez-mieux-devis-qui-comptent-tout-travail",
+    slug: "devis-qui-comptent-tout-le-travail",
     titres: ["Payez-vous mieux avec des devis qui comptent tout le travail"],
   },
   {
@@ -2444,7 +2596,11 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
   },
   {
     slug: "allegez-vos-factures-en-retournant-livres-temps",
-    titres: ["Allégez vos factures en retournant les livres à temps"],
+    titres: [
+      "Allégez vos factures en retournant les livres à temps",
+      "Les retours de livres suivis titre par titre",
+      "Retourner les invendus en librairie avec l'IA ?",
+    ],
   },
   {
     slug: "protegez-votre-marge-etiquettes-au-cours-or",

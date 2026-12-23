@@ -1,8 +1,8 @@
 {
   "id": "SA-22",
   "requete_principale": "remplacer une aide-soignante absente",
-  "titre_question": "Remplacer une aide-soignante absente en EHPAD avec l'IA ?",
-  "meta_description": "Remplacer une aide-soignante absente avec l'IA : qui est disponible, dans quel ordre et avec quel message. Exemple d'EHPAD sur données fictives.",
+  "titre_question": "Qui peut remplacer une aide-soignante absente avec l'IA ?",
+  "meta_description": "Qui appeler pour remplacer une aide-soignante absente ? L'IA repère qui est disponible et dans quel ordre. Exemple d'EHPAD sur données fictives.",
   "reponse_directe": "L'IA peut vous aider à remplacer une aide-soignante absente en repérant les personnes disponibles au même poste et en préparant les messages. Axion-IA.com met en place cet outil avec les EHPAD et les établissements de santé ; le cadre de santé choisit, envoie et confirme.",
   "definition": "Remplacer une aide-soignante absente consiste à trouver pour le même créneau une personne disponible et qualifiée pour le poste, dans l'ordre d'appel choisi par l'établissement.",
   "intertitres": {
@@ -47,7 +47,7 @@
   "limites": [
     "Un changement de service convenu oralement et non saisi fausse la liste proposée.",
     "Une disponibilité déclarée ne dit pas si la personne acceptera de venir ce jour-là.",
-    "L'outil ne connaît que les règles écrites : le cadre de santé vérifie les cas particuliers."
+    "L'outil ne vérifie ni les repos ni les heures déjà faites : le cadre les contrôle avant tout message."
   ],
   "questions_longues": [
     {
