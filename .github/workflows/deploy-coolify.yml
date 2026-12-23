@@ -672,15 +672,19 @@ jobs:
             echo "::warning::$1"
             echo "⚠️ $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
           }
-          # (i) Commit servi par la prod : 5 essais espacés de 20 s. Toujours illisible : échec avant
-          # tout envoi, sauf lancement manuel.
+          # (i) Commit servi par la prod : 5 essais espacés de 20 s, sur `/fr` puis, en secours, sur
+          # `/api/healthz` (même en-tête). Toujours illisible : échec avant tout envoi, sauf
+          # lancement manuel.
           prod=""
           for essai in 1 2 3 4 5; do
-            prod=$(curl -sI --max-time 20 "https://axion-ia.com/fr?z=$RANDOM" | tr -d '\r' \
-              | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2}' || true)
-            case "${prod}" in
-              *[!0-9a-fA-F]*) prod="" ;;
-            esac
+            for chemin in fr api/healthz; do
+              prod=$(curl -sI --max-time 20 "https://axion-ia.com/${chemin}?z=$RANDOM" | tr -d '\r' \
+                | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2}' || true)
+              case "${prod}" in
+                *[!0-9a-fA-F]*) prod="" ;;
+              esac
+              if [ -n "${prod}" ]; then break; fi
+            done
             if [ -n "${prod}" ]; then break; fi
             echo "Empreinte de la prod illisible (essai ${essai}/5)."
             if [ "${essai}" != "5" ]; then sleep 20; fi
@@ -730,45 +734,54 @@ jobs:
           fi
           # (iii) UNE SEULE migration par mise en ligne : même logique que `precheck` (garder les deux
           # identiques). Comme là-bas, un lancement manuel (hors relance) n'y est pas soumis : c'est
-          # le déblocage prévu. API illisible = on laisse passer.
+          # le déblocage prévu. API illisible : 3 essais, puis on laisse passer avec un avertissement.
           if [ "${manuel}" != "true" ]; then
-            prod_complet=""
-            if [ -n "${prod}" ]; then
-              prod_complet=$(gh api "repos/${REPO}/commits/${prod}" --jq .sha 2>/dev/null || true)
-            fi
-            if [ -n "${prod_complet}" ]; then
-              avant=$(gh api "repos/${REPO}/git/trees/${prod_complet}:prisma/migrations" --jq '.tree[] | select(.type=="tree") | .path' 2>/dev/null) || avant="illisible"
-              apres=$(gh api "repos/${REPO}/git/trees/${SHA}:prisma/migrations" --jq '.tree[] | select(.type=="tree") | .path' 2>/dev/null) || apres="illisible"
-              if [ "${avant}" != "illisible" ] && [ "${apres}" != "illisible" ]; then
-                nouvelles=$(comm -13 <(printf '%s\n' "${avant}" | sort) <(printf '%s\n' "${apres}" | sort) | sed '/^$/d')
-                nb=$(printf '%s\n' "${nouvelles}" | sed '/^$/d' | wc -l | tr -d ' ')
-                if [ "${nb:-0}" -gt 1 ]; then
-                  echo "::error::${nb} nouvelles migrations entre la prod (${prod}) et ${SHA} : une seule par mise en ligne. Migrations : $(printf '%s' "${nouvelles}" | tr '\n' ' ')"
-                  echo "::error::Fusionner par lots d'une migration, ou lancement manuel : gh workflow run deploy-coolify.yml (sur demande de Will)."
-                  # Alerte Telegram (jamais bloquante) : le secret ne s'écrit nulle part.
-                  if [ -n "${REVALIDATE_SECRET:-}" ]; then
-                    payload=$(jq -nc --arg sha "${SHA:0:8}" --arg nb "${nb}" \
-                      --arg runUrl "${GITHUB_SERVER_URL}/${REPO}/actions/runs/${RUN_ID}" \
-                      '{success:false,sha:$sha,branch:"main",actor:"deploy",subject:("Mise en ligne BLOQUEE : " + $nb + " nouvelles migrations (une seule par mise en ligne)"),buildResult:"success",deployResult:"plusieurs migrations",runUrl:$runUrl}')
-                    curl -sS -o /dev/null -m 20 -X POST "https://axion-ia.com/api/internal/deploy-notify" \
-                      -H "Content-Type: application/json" -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
-                      --data "${payload}" || echo "::warning::Alerte migrations non délivrée."
-                  fi
-                  exit 1
+            avant="illisible"
+            apres="illisible"
+            for essai in 1 2 3; do
+              prod_complet=$(gh api "repos/${REPO}/commits/${prod}" --jq .sha 2>/dev/null) || prod_complet=""
+              if [ -n "${prod_complet}" ]; then
+                avant=$(gh api "repos/${REPO}/git/trees/${prod_complet}:prisma/migrations" --jq '.tree[] | select(.type=="tree") | .path' 2>/dev/null) || avant="illisible"
+                apres=$(gh api "repos/${REPO}/git/trees/${SHA}:prisma/migrations" --jq '.tree[] | select(.type=="tree") | .path' 2>/dev/null) || apres="illisible"
+              fi
+              if [ "${avant}" != "illisible" ] && [ "${apres}" != "illisible" ]; then break; fi
+              if [ "${essai}" != "3" ]; then sleep 10; fi
+            done
+            if [ "${avant}" = "illisible" ] || [ "${apres}" = "illisible" ]; then
+              alerter "Arbre des migrations illisible après 3 essais : mise en ligne poursuivie. Migrations NON contrôlées."
+            else
+              nouvelles=$(comm -13 <(printf '%s\n' "${avant}" | sort) <(printf '%s\n' "${apres}" | sort) | sed '/^$/d')
+              nb=$(printf '%s\n' "${nouvelles}" | sed '/^$/d' | wc -l | tr -d ' ')
+              if [ "${nb:-0}" -gt 1 ]; then
+                echo "::error::${nb} nouvelles migrations entre la prod (${prod}) et ${SHA} : une seule par mise en ligne. Migrations : $(printf '%s' "${nouvelles}" | tr '\n' ' ')"
+                echo "::error::Fusionner par lots d'une migration, ou lancement manuel : gh workflow run deploy-coolify.yml (sur demande de Will)."
+                # Alerte Telegram (jamais bloquante) : le secret ne s'écrit nulle part.
+                if [ -n "${REVALIDATE_SECRET:-}" ]; then
+                  payload=$(jq -nc --arg sha "${SHA:0:8}" --arg nb "${nb}" \
+                    --arg runUrl "${GITHUB_SERVER_URL}/${REPO}/actions/runs/${RUN_ID}" \
+                    '{success:false,sha:$sha,branch:"main",actor:"deploy",subject:("Mise en ligne BLOQUEE : " + $nb + " nouvelles migrations (une seule par mise en ligne)"),buildResult:"success",deployResult:"plusieurs migrations",runUrl:$runUrl}')
+                  curl -sS -o /dev/null -m 20 -X POST "https://axion-ia.com/api/internal/deploy-notify" \
+                    -H "Content-Type: application/json" -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
+                    --data "${payload}" || echo "::warning::Alerte migrations non délivrée."
                 fi
+                exit 1
               fi
             fi
           fi
           # (iv) `latest` = l'image de CE commit, posée en série juste avant l'envoi à Coolify.
-          # Hors `main`, `latest` ne bouge pas (comme l'ancien `enable={{is_default_branch}}`).
-          # Exception : retour arrière forcé lancé depuis une étiquette (commit ancêtre de la prod, ou
-          # `statut` vide : prod muette ou comparaison illisible), sans quoi Coolify redéploierait
-          # l'image déjà en ligne, celle qui est en panne.
+          # Hors `main`, `latest` ne bouge pas (comme l'ancien `enable={{is_default_branch}}`), et un
+          # lancement manuel sans `forcer` ÉCHOUE ici, avant tout envoi : Coolify redéploierait
+          # l'ancienne image et le run annoncerait un commit jamais servi.
+          # Exception : retour arrière forcé (`forcer`), quel que soit le statut de la comparaison
+          # (ahead, behind, diverged, illisible), sans quoi Coolify redéploierait l'image déjà en
+          # ligne, celle qui est en panne.
           retour_force=false
-          if [ "${manuel}" = "true" ] && [ "${FORCER}" = "true" ]; then
-            case "${statut}" in ahead|"") retour_force=true ;; esac
-          fi
+          if [ "${manuel}" = "true" ] && [ "${FORCER}" = "true" ]; then retour_force=true; fi
           if [ "${REF}" != "refs/heads/main" ] && [ "${retour_force}" != "true" ]; then
+            if [ "${manuel}" = "true" ]; then
+              echo "::error::${REF} n'est pas main : aucune mise en ligne envoyée. Relancer depuis main (--ref main), ou ajouter -f forcer=true pour mettre ce commit en ligne."
+              exit 1
+            fi
             echo "::warning::${REF} n'est pas main : \`latest\` n'est pas retagué."
             exit 0
           fi
@@ -1035,7 +1048,7 @@ jobs:
 
       # Coolify peut dire `finished` alors que la prod sert toujours l'ancienne image : on le vérifie
       # sur l'en-tête réellement servi (~5 min d'essais, le temps du redémarrage). Hors `main` sans
-      # `forcer`, `latest` n'a pas bougé : rien à vérifier.
+      # `forcer`, la garde a déjà échoué (manuel) ou `latest` n'a pas bougé : rien à vérifier.
       - name: Version servie après la mise en ligne
         if: success() && steps.garde.outputs.saute != 'true' && (github.ref == 'refs/heads/main' || inputs.forcer == true)
         timeout-minutes: 10

@@ -34,12 +34,20 @@ const SIMULES: Record<string, string> = {
   curl: `case "$*" in
   *deploy-notify*) exit 0 ;;
 esac
-[ -n "$FAUSSE_PROD" ] && printf 'x-axion-build-sha: %s\\r\\n' "$FAUSSE_PROD"
+case "$*" in
+  */api/healthz*) v="\${FAUSSE_PROD_HEALTHZ-$FAUSSE_PROD}" ;;
+  *) v="$FAUSSE_PROD" ;;
+esac
+[ -n "$v" ] && printf 'x-axion-build-sha: %s\\r\\n' "$v"
 exit 0`,
   gh: `echo "$*" >> "$TRACE_GH"
 case "$2" in
   */compare/*) [ -n "$FAUX_STATUT" ] || exit 1; echo "$FAUX_STATUT" ;;
   */commits/*) echo "complet-prod" ;;
+  */git/trees/*)
+    if [ -n "$ARBRE_PANNES" ]; then
+      [ "$(grep -c /git/trees/ "$TRACE_GH")" -le "$ARBRE_PANNES" ] && exit 1
+    fi ;;&
   */git/trees/complet-prod:*) echo "m1" ;;
   */git/trees/*) printf '%s\\n' m1 $FAUSSES_MIGRATIONS ;;
 esac`,
@@ -67,6 +75,10 @@ interface Cas {
   forcer?: boolean;
   migrations?: string;
   ref?: string;
+  /** En-tête servi par /api/healthz (par défaut : le même que /fr). */
+  healthz?: string;
+  /** Nombre de premières lectures d'arbre qui échouent. */
+  arbrePannes?: number;
 }
 
 function simuler() {
@@ -108,6 +120,8 @@ function garde(c: Cas) {
       FAUSSE_PROD: c.prod ?? "1234567",
       FAUX_STATUT: c.statut ?? "behind",
       FAUSSES_MIGRATIONS: c.migrations ?? "",
+      ...(c.healthz === undefined ? {} : { FAUSSE_PROD_HEALTHZ: c.healthz }),
+      ARBRE_PANNES: c.arbrePannes ? String(c.arbrePannes) : "",
       TRACE_DOCKER: trace,
       TRACE_GH: traceGh,
     },
@@ -124,6 +138,8 @@ function garde(c: Cas) {
     compare: comparaisons.length > 0,
     panne: readFileSync(sortie, "utf8").includes("panne=passagere"),
     resume: readFileSync(resume, "utf8"),
+    sortieStandard: r.stdout,
+    lecturesArbre: lignes(traceGh).filter((l) => l.includes("/git/trees/")).length,
   };
 }
 
@@ -175,23 +191,80 @@ describe("garde · commit déjà servi ou plus ancien", () => {
     expect(g.resume).toContain("RETOUR ARRIÈRE");
   });
 
-  it("hors main : `latest` ne bouge pas, sauf retour arrière forcé", () => {
-    const ref = "refs/tags/v1";
-    expect(garde({ lancement: "manuel", ref })).toMatchObject({ code: 0, retague: false });
-    expect(garde({ lancement: "manuel", ref, forcer: true })).toMatchObject({ retague: false });
-    expect(garde({ lancement: "manuel", ref, statut: "ahead", forcer: true })).toMatchObject(PART);
-  });
+  it.each(["behind", "diverged", "identical", "ahead", ""])(
+    "D1 · `forcer`, statut « %s » : `latest` est retagué sur le commit demandé",
+    (statut) => {
+      for (const ref of ["refs/tags/v1", "refs/heads/main"])
+        expect(garde({ lancement: "manuel", ref, statut, forcer: true })).toMatchObject(PART);
+    },
+  );
 
-  it("hors main, `forcer` : prod muette, `latest` est retagué (sinon l'image en panne repart)", () => {
+  it("D1 · `forcer`, prod muette : `latest` est retagué (sinon l'image en panne repart)", () => {
     const ref = "refs/tags/v1";
     expect(garde({ lancement: "manuel", ref, prod: "", forcer: true })).toMatchObject(PART);
-    expect(garde({ lancement: "manuel", ref, prod: "" })).toMatchObject({ retague: false });
   });
 
-  it("hors main, `forcer` : comparaison illisible, `latest` est retagué", () => {
-    const ref = "refs/tags/v1";
-    expect(garde({ lancement: "manuel", ref, statut: "", forcer: true })).toMatchObject(PART);
-    expect(garde({ lancement: "manuel", ref, statut: "" })).toMatchObject({ retague: false });
+  it.each([
+    { statut: "behind" },
+    { statut: "diverged" },
+    { statut: "identical" },
+    { statut: "" },
+    { prod: "" },
+  ])("D2 · manuel hors main sans `forcer` : échec avant tout envoi (%o)", (cas) => {
+    const g = garde({ lancement: "manuel", ref: "refs/tags/v1", ...cas });
+    expect(g).toMatchObject(BLOQUE);
+    expect(g.panne).toBe(false);
+    expect(g.sortieStandard).toMatch(/::error::refs\/tags\/v1 n'est pas main.*forcer=true/);
+  });
+
+  it("D2 · hors main sans `forcer`, commit plus ancien que la prod : sauté, comme avant", () => {
+    const g = garde({ lancement: "manuel", ref: "refs/tags/v1", statut: "ahead" });
+    expect(g).toMatchObject(SAUTE);
+  });
+
+  it("D2 · rien n'est envoyé à Coolify après l'échec de la garde", () => {
+    const d = texteJob(WORKFLOW, "deploy");
+    const post = d.slice(d.indexOf("- name: POST /api/v1/deploy"));
+    expect(d.indexOf("- name: Garde avant")).toBeLessThan(d.indexOf("- name: POST /api/v1/deploy"));
+    expect(post.slice(0, post.indexOf("run: |"))).not.toMatch(/always\(\)|failure\(\)|!cancelled/);
+  });
+});
+
+describe("garde · D3 · secours /api/healthz", () => {
+  it.each(["push", "relance", "manuel"] as const)("%s : /fr muet, healthz répond", (l) => {
+    const g = garde({ lancement: l, prod: "", healthz: "1234567" });
+    expect(g).toMatchObject({ ...PART, compare: true, panne: false });
+  });
+
+  it("le commit lu sur healthz compte : prod plus récente, sauté", () => {
+    const g = garde({ lancement: "push", prod: "", healthz: "1234567", statut: "ahead" });
+    expect(g).toMatchObject(SAUTE);
+  });
+
+  it("les deux muets : bloqué", () => {
+    expect(garde({ lancement: "push", prod: "", healthz: "" })).toMatchObject(BLOQUE);
+  });
+});
+
+describe("garde · D4 · arbre des migrations illisible", () => {
+  it("toujours illisible : 3 essais, avertissement, et on part", () => {
+    const g = garde({ lancement: "push", migrations: "m2 m3", arbrePannes: 99 });
+    expect(g).toMatchObject(PART);
+    expect(g.lecturesArbre).toBe(6);
+    expect(g.sortieStandard).toContain("::warning::Arbre des migrations illisible");
+    expect(g.resume).toContain("Migrations NON contrôlées");
+  });
+
+  it("panne passagère : relu, et le contrôle s'applique", () => {
+    const g = garde({ lancement: "push", migrations: "m2 m3", arbrePannes: 2 });
+    expect(g).toMatchObject(BLOQUE);
+    expect(g.sortieStandard).not.toContain("Arbre des migrations illisible");
+  });
+
+  it("lisible : une seule lecture par arbre, aucun avertissement", () => {
+    const g = garde({ lancement: "push" });
+    expect(g.lecturesArbre).toBe(2);
+    expect(g.sortieStandard).not.toContain("::warning::");
   });
 });
 

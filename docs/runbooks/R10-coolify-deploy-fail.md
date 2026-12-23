@@ -94,6 +94,7 @@ curl -X POST "http://178.105.55.15:8000/api/v1/applications/mqbmlz1bcwsdwi3t9fxs
 | « N nouvelles migrations »                  | bloqué                | part (déblocage, sur demande de Will)     |
 | « La prod sert déjà … » (commit identique)  | sauté                 | redéploie                                 |
 | « La prod sert déjà … » (prod plus récente) | sauté                 | sauté, sauf `-f forcer=true`              |
+| « … n'est pas main » (étiquette, branche)   | sans objet            | bloqué, sauf `-f forcer=true`             |
 
 Avant de rejouer ou de relancer :
 
