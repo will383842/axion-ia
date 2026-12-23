@@ -9,6 +9,8 @@
  * seules les deux lectures de base (vidéos, avis) sont simulées.
  */
 import { NOM_COMPLET_BRAS_DROIT_IA } from "@/content/bras-droit-ia";
+import { SLOGAN_AXION_LONG } from "@/lib/marque/slogan";
+import { offresLlms } from "@/app/_llms/reference";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -72,8 +74,6 @@ import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import { QUESTIONS_REFERENCE } from "@/content/questions-reference";
 import { GLOSSAIRE_DATE_MISE_A_JOUR } from "@/content/glossaire-reference";
 import { FAQ_GLOBAL } from "@/content/transversal";
-import { CONTENU as ACCUEIL } from "@/app/[locale]/_accueil/contenu";
-import { ACCROCHE_H1 } from "@/app/[locale]/_v2027/contenu-2027";
 import { EN_BREF as EN_BREF_METHODOLOGIE } from "@/app/[locale]/methodologie/_v2027/contenu-2027";
 import { PAGES_POUR } from "@/app/[locale]/pour/[public]/_v2027/contenu-2027";
 import {
@@ -163,7 +163,7 @@ const phrases = (t: string) =>
 const SECTIONS_LLMS = [
   "Par où commencer",
   "La Journée IA, offre phare",
-  "Mise en place, intégration, formation (sur devis)",
+  "Audit, formations, automatisations et mise en place (sur devis)",
   "Questions de dirigeants : réponses courtes",
   "Ressources de référence",
   "Qui sommes-nous, contact",
@@ -175,12 +175,12 @@ const SECTIONS_LLMS = [
 const LIEN_NORME = /^- \[[^\]]+\]\(https:\/\/axion-ia\.com[^)\s]*\): \S/;
 
 describe("1. Structure : présentation officielle en tête, sections dans l'ordre", () => {
-  it("titre, citation = présentation officielle, slogan exact de l'accueil", async () => {
+  it("titre, citation = présentation officielle, slogan officiel", async () => {
     const lignes = (await lireLlms()).split("\n");
     expect(lignes[0]).toBe("# Axion-IA.com");
     expect(lignes[1]).toBe("");
     expect(lignes[2]).toBe(`> ${DESCRIPTION_ENTITE_FR}`);
-    expect(lignes[4]).toBe("Mettez l’IA au travail chez vous.");
+    expect(lignes[4]).toBe(SLOGAN_AXION_LONG);
   }, 30_000);
 
   it("la présentation officielle est celle décidée le 20/11/2026", () => {
@@ -668,19 +668,6 @@ describe("9. Les outils de la refonte", () => {
     expect(DATE_MISE_A_JOUR_LLMS >= GLOSSAIRE_DATE_MISE_A_JOUR).toBe(true);
   });
 
-  it("l'accroche est lue dans le contenu de l'accueil EN LIGNE (2027), que la page rend elle aussi", () => {
-    expect(SLOGAN_LLMS).toBe(ACCROCHE_H1);
-    // Une seule source : la page importe la constante, elle ne retape pas la phrase.
-    const page = readFileSync(
-      path.join(process.cwd(), "src/app/[locale]/_v2027/Corps.tsx"),
-      "utf8",
-    );
-    expect(page).toContain("{ACCROCHE_H1}");
-    expect(page).not.toContain(ACCROCHE_H1);
-    // L'ancien H1 n'est plus servi par le site : il ne revient pas dans ces fichiers.
-    expect(SLOGAN_LLMS).not.toContain(ACCUEIL.heros.titreEm);
-  });
-
   it("deuxPremieresPhrases coupe aux fins de phrase, pas aux abréviations ni aux parenthèses", () => {
     expect(deuxPremieresPhrases("Un. Deux ! Trois ?")).toBe("Un. Deux !");
     expect(
@@ -735,7 +722,7 @@ describe("9. Les outils de la refonte", () => {
   it("llms-full.txt : toutes les questions de référence servies ont leur réponse et leur page", async () => {
     const bloc = section(await lireFull(), "Questions de dirigeants : réponses complètes");
     const titres = [...bloc.matchAll(/^### (.+)$/gm)].map((m) => m[1]);
-    expect(titres.length).toBeGreaterThanOrEqual(14);
+    expect(titres.length).toBeGreaterThanOrEqual(12);
     expect(titres).toEqual([...new Set(titres)]);
     expect(bloc.match(/^Page : https:\/\/axion-ia\.com\/fr/gm)?.length).toBe(titres.length);
   }, 30_000);
@@ -842,7 +829,10 @@ describe("10. Pages 2027 en ligne : une ligne par page, texte du bloc « En bref
 
   it("llms.txt : publics et secteurs sous les prestations, pages de référence sous « Ressources de référence »", async () => {
     const corps = await lireLlms();
-    const prestations = section(corps, "Mise en place, intégration, formation (sur devis)");
+    const prestations = section(
+      corps,
+      "Audit, formations, automatisations et mise en place (sur devis)",
+    );
     for (const p of pagesEnBrefServies(PAGES_PUBLICS_ET_SECTEURS)) {
       expect(prestations, p.chemin).toContain(`(${SITE}/fr${p.chemin})`);
     }
@@ -871,7 +861,7 @@ describe("11. Durées : celles que les pages 2027 ne donnent plus ne sont plus s
       expect(corps).not.toContain("7 à 8 heures");
       // Garde anti-test-vide : les deux offres sont toujours là.
       expect(corps).toContain(`${SITE}/fr/formations`);
-      expect(corps).toContain(`${SITE}/fr/un-a-un`);
+      expect(corps).toContain(`${SITE}/fr/implementation`);
     },
     30_000,
   );
@@ -894,4 +884,63 @@ describe("11. Durées : celles que les pages 2027 ne donnent plus ne sont plus s
     // La source n'est pas réécrite : la page qui la lit garde son texte.
     expect(QUESTIONS_REFERENCE["ref-coaching"]?.reponse).toContain("(7 à 8 heures)");
   });
+});
+
+describe("12. Lot L14 (audit GEO V2) : année, gain, slogan, cinq offres", () => {
+  const LES_DEUX = [
+    ["llms.txt", lireLlms],
+    ["llms-full.txt", lireFull],
+  ] as const;
+
+  it.each(LES_DEUX)(
+    "%s : aucune année de création",
+    async (_n, lire) => {
+      // Le glossaire cite l'année de sociétés tierces : seules les lignes qui parlent de nous comptent.
+      const nous = (await lire()).split("\n").filter((l) => /start-up|Williams|simplifiée/.test(l));
+      expect(nous.length).toBeGreaterThan(0);
+      for (const l of nous)
+        expect(l).not.toMatch(/(?:fondée?|créée?|immatriculée?)[^.]{0,40}20\d\d/i);
+    },
+    30_000,
+  );
+
+  it.each(LES_DEUX)(
+    "%s : le Bras droit IA dit un but, pas un résultat acquis",
+    async (_n, lire) => {
+      const corps = await lire();
+      expect(corps).not.toMatch(/il vous fait gagner/i);
+      expect(corps).toContain("pour vous faire gagner des heures chaque semaine");
+    },
+    30_000,
+  );
+
+  it("l'accroche est le slogan officiel, importé", () => {
+    expect(SLOGAN_LLMS).toBe(SLOGAN_AXION_LONG);
+  });
+
+  it.each(LES_DEUX)(
+    "%s : seulement les cinq offres du guide",
+    async (_n, lire) => {
+      const corps = sansTour(await lire());
+      const offres = offresLlms(SITE).map((o) => o.nom);
+      expect(offres).toEqual([
+        "La Journée IA",
+        "Audit IA approfondi",
+        "Formations IA",
+        "Automatisations",
+        "Mise en place",
+      ]);
+      expect(corps).not.toMatch(/sites-web-augmentes|\/un-a-un/);
+      // Hors glossaire (un terme peut dire « sur un site web ») : aucun coaching ni site présenté.
+      const horsGlossaire = corps.replace(
+        /\n## Glossaire de l’IA en entreprise[\s\S]*?(?=\n## )/,
+        "",
+      );
+      expect(horsGlossaire).not.toMatch(/coaching|sites? (?:web|internet) (?:IA|augment)/i);
+      expect(corps).toContain(
+        "Journée IA, audit IA approfondi, formations IA, automatisations, mise en place.",
+      );
+    },
+    30_000,
+  );
 });

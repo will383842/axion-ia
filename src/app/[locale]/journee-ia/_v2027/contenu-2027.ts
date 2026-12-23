@@ -117,7 +117,7 @@ export const PILIERS = [
     icone: "j-briques",
     gros: "Le Bras droit IA",
     court: "votre assistant intelligent",
-    long: " : mis à votre disposition dès que vous êtes client, il vous fait gagner des heures chaque semaine",
+    long: " : mis à votre disposition dès que vous êtes client, pour vous faire gagner des heures chaque semaine",
     conditions: false,
   },
   {
@@ -154,7 +154,7 @@ export const RECEVEZ = {
     {
       image: "gain-bras-droit",
       texte:
-        "Le Bras droit IA, votre assistant intelligent : il vous fait gagner des heures chaque semaine",
+        "Le Bras droit IA, votre assistant intelligent, pour vous faire gagner des heures chaque semaine",
     },
     {
       image: "gain-kit",
@@ -328,7 +328,7 @@ export const STRUCTURES = {
 
 export const BRAS_DROIT = {
   titre: { avant: "Le Bras droit IA, votre assistant ", accent: "intelligent" },
-  appui: "Il vous fait gagner des heures chaque semaine.",
+  appui: "Pour vous faire gagner des heures chaque semaine.",
   alt: "Un espace de travail auquel s’ajoutent des briques, au fil du temps.",
   evolutif:
     "Une base mise à disposition de tous nos clients : de nouveaux outils s’y ajoutent au fil du temps.",
@@ -370,7 +370,7 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionJournee> = [
   },
   {
     q: `Qu’est-ce que le Bras droit IA${Q}`,
-    r: "Le Bras droit IA, c’est votre assistant intelligent : mis à votre disposition dès que vous êtes client, il vous fait gagner des heures chaque semaine. Plus de productivité, plus de rentabilité. C’est une base mise à la disposition de tous les clients, à laquelle de nouveaux outils s’ajoutent au fil du temps.",
+    r: "Le Bras droit IA, c’est votre assistant intelligent : mis à votre disposition dès que vous êtes client, pour vous faire gagner des heures chaque semaine. Objectif : plus de productivité, plus de rentabilité. C’est une base mise à la disposition de tous les clients, à laquelle de nouveaux outils s’ajoutent au fil du temps.",
   },
   {
     q: `Combien de personnes la Journée IA peut-elle former${Q}`,

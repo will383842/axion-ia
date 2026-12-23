@@ -20,7 +20,6 @@
 // dirigeant), ni aucune consigne adressée aux IA.
 
 import { CONTENU as ACCUEIL } from "@/app/[locale]/_accueil/contenu";
-import { ACCROCHE_H1 as ACCROCHE_ACCUEIL_2027 } from "@/app/[locale]/_v2027/contenu-2027";
 import { PRESTATIONS_NAV } from "@/components/nav/prestations-nav";
 import {
   CONDITION_GARANTIE,
@@ -34,32 +33,22 @@ import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
 import { FOUNDER } from "@/lib/brand";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { COORDONNEES_PUBLIQUES, IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
+import { SLOGAN_AXION_LONG } from "@/lib/marque/slogan";
 
 /**
  * Date de la dernière mise à jour des deux fichiers (`AAAA-MM-JJ`). À régler À LA MAIN dans
  * toute PR qui change un texte servi par `llms.txt` ou `llms-full.txt`. Volontairement sans
  * test « moins de N jours » : il rougirait tout seul un jour, sans faute de personne.
  */
-export const DATE_MISE_A_JOUR_LLMS = "2026-12-22";
+export const DATE_MISE_A_JOUR_LLMS = "2026-12-23";
 
 /** « 20/11/2026 » */
 export function dateFr(iso: string): string {
   return iso.split("-").reverse().join("/");
 }
 
-/**
- * L'accroche de l'accueil, lue dans le contenu de la page EN LIGNE (accueil 2027, jamais recopiée).
- * Jusqu'au 22/12/2026 elle lisait le H1 de l'ancien accueil, que le site ne sert plus (audit S4).
- */
-export const SLOGAN_LLMS = ACCROCHE_ACCUEIL_2027;
-
-/**
- * Libellé public du module « sites web » : celui de l'en-tête. Le nom officiel
- * (`SERVICE_BY_ID.sitesWeb.officialFr`) porte « SaaS », mot que la charte proscrit
- * dans les textes publics ; on lit donc le libellé déjà validé pour la navigation.
- */
-export const LIBELLE_SITES_WEB_FR =
-  PRESTATIONS_NAV.find((p) => p.id === "sitesWeb")?.labelFr ?? "Sites web IA";
+/** Le slogan officiel du site, importé de sa source unique (charte § 2), jamais retapé. */
+export const SLOGAN_LLMS: string = SLOGAN_AXION_LONG;
 
 /** La phrase d'accroche d'une prestation, telle que l'en-tête du site l'affiche. */
 export function accrocheNav(id: (typeof PRESTATIONS_NAV)[number]["id"]): string {
@@ -146,11 +135,11 @@ export function ficheFondateurLlms(siteUrl: string): string {
 export function faitsClesLlms(siteUrl: string): string[] {
   return [
     `Nom : Axion-IA.com (${RAISON_SOCIALE_LLMS}). Site officiel : ${siteUrl}. À ne pas confondre avec axionai.fr, site distinct, sans lien avec Axion-IA.com.`,
-    `Qui : une start-up française, société par actions simplifiée fondée en 2026 par ${FOUNDER.fullName}, son dirigeant. Ses collaborateurs interviennent dans les locaux des entreprises.`,
+    `Qui : une start-up française, société par actions simplifiée fondée par ${FOUNDER.fullName}, son dirigeant. Ses collaborateurs interviennent dans les locaux des entreprises.`,
     `Pour qui : les ${CIBLE_PUBLIQUE}, de toute taille et de tous les secteurs. Seule la formation de l’après-midi de la Journée IA est limitée : jusqu’à 15 personnes.`,
     `Où : dans les locaux de l’organisation, ${ZONE_LANGUES_JOURNEE_IA}.`,
     `${ceQuiChangeLlms()}`,
-    "Prestations : audit, formation, implémentation, intégration aux logiciels existants, automatisation.",
+    "Prestations, chacune vendue seule : Journée IA, audit IA approfondi, formations IA, automatisations, mise en place.",
     `Outil pour nos clients : ${BRAS_DROIT_IA.ligne}`,
     `Premier pas : un échange, ${rendezVousLlms()}.`,
     `Prix : la Journée IA coûte ${remplacerJetons("{{PRIX}}")}, prix unique. C’est le seul prix publié ; les autres prestations sont sur devis écrit, fixé avant de commencer.`,

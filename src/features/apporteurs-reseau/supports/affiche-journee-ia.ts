@@ -98,7 +98,7 @@ export const BRAS_DROIT = {
   titre: "Le Bras droit IA",
   badge: `Dès que vous êtes client`,
   sous: "votre assistant intelligent, mis à votre disposition",
-  p1: "Il vous fait gagner des heures chaque semaine, sur chaque poste : ",
+  p1: "Pour vous faire gagner des heures chaque semaine, sur chaque poste. Objectif : ",
   pGras: `plus de productivité, plus de rentabilité`,
   p2: ".",
   postes: ["Un e-mail client rédigé", "Un compte rendu dicté", "Un devis relu avant envoi"],

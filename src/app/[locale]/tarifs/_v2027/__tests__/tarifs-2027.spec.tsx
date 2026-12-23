@@ -49,8 +49,8 @@ describe("Bras droit IA sur Tarifs", () => {
     expect(bloc).toBeLessThan(html.indexOf('id="devis-etapes"'));
     const t = texteDe(html.slice(bloc, html.indexOf('id="devis-etapes"'))).replace(/\s+/g, " ");
     expect(t).toContain("Le Bras droit IA, votre assistant intelligent");
-    expect(t).toContain("il vous fait gagner des heures chaque semaine");
-    expect(t).toContain("Plus de productivité, plus de rentabilité");
+    expect(t).toContain("pour vous faire gagner des heures chaque semaine");
+    expect(t).toContain("Objectif : plus de productivité, plus de rentabilité");
     expect(t).toContain("de nouveaux outils au fil du temps");
     expect(t).not.toMatch(
       /gratuit|payant|offert|garanti|qualiopi|certifi|devis|relance|compte rendu|\d+\s?(?:jours?|heures? de|semaines? de)/i,

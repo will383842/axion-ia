@@ -14,6 +14,7 @@ import {
   parOuCommencerLlms,
 } from "@/app/_llms/faits-communs";
 import {
+  ligneCartographieLlms,
   ligneGlossaireLlms,
   ligneObservatoireLlms,
   offresLlms,
@@ -95,6 +96,7 @@ export async function construireLlmsTxt(): Promise<{ texte: string; blogIndispon
           // Les conditions exactes de la garantie, puis la page des tarifs.
           ligneConditionsLlms(SITE_URL),
           ligneTarifsLlms(SITE_URL),
+          ligneCartographieLlms(SITE_URL),
         ]
       : []),
     ...autourDeLaJournee.map((o) => `- [${o.nom}](${o.url}): ${o.definition}`),
