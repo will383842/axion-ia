@@ -20,6 +20,7 @@ import {
   orphelins,
   plansListesEnDefaut,
   plansPerdus,
+  videsNormaux,
   type AnomalieIndex,
   type LecturePlan,
 } from "./index-coherence";
@@ -52,6 +53,8 @@ export interface EtatIndex {
   readonly lastmods?: Readonly<Record<string, MemoireLastmod>>;
   /** Constats du jour (cohérence, dates, qualité), montrés par le bloc « Plans du site ». */
   readonly constats?: ReadonlyArray<{ readonly chemin: string; readonly libelle: string }>;
+  /** Clés des alertes parties et dont la cause dure : pas de répétition chaque jour, ré-armées à la correction. */
+  readonly alertes?: ReadonlyArray<string>;
 }
 
 export type IssueIndex =
@@ -97,6 +100,9 @@ function lireEtat(valeur: unknown): EtatIndex | null {
     leJour: v.leJour,
     plans: v.plans.filter((p): p is string => typeof p === "string"),
     lastmods,
+    alertes: Array.isArray(v.alertes)
+      ? v.alertes.filter((c): c is string => typeof c === "string")
+      : [],
   };
 }
 
@@ -174,12 +180,19 @@ export async function tachePlansDuSiteIndex(deps: DepsIndex): Promise<IssueIndex
     }
   }
 
+  const videsVoulus = videsNormaux(candidats);
   const anomalies: AnomalieIndex[] = [
     ...plansListesEnDefaut(lectures),
     ...orphelins(candidats, dansIndex).orphelins,
     ...(google ? connusDeGoogleAbsents(google, dansIndex) : []),
     ...plansPerdus(precedent?.plans ?? null, dansIndex),
-  ];
+  ].filter(
+    (a) =>
+      !(
+        videsVoulus.has(a.chemin) &&
+        (a.motif === "plan_perdu" || a.motif === "inconnu_de_l_index_google")
+      ),
+  );
 
   // P-sitemap-3 : dates honnêtes, plan par plan (un plan illisible n'a pas de constat : un doute se tait).
   const maintenant = (deps.maintenant ?? (() => new Date()))();
@@ -218,40 +231,51 @@ export async function tachePlansDuSiteIndex(deps: DepsIndex): Promise<IssueIndex
   defauts.push(...doublonsEntrePlans(plansDePages));
   const defautsAlertes = defauts.filter((d) => !MOTIFS_INFO.has(d.motif));
 
+  const aAlerter = [
+    ...anomalies.map((a) => ({
+      titre: `Plans du site : ${libelleMotif(a.motif)}`,
+      detail: `${a.chemin} : ${libelleMotif(a.motif)}.${
+        a.motif === "inconnu_de_l_index_google"
+          ? " Proposition : le retirer dans la Search Console (geste de Will, jamais fait par l'équipe)."
+          : a.motif === "plan_perdu"
+            ? ` Mise en ligne servie ce jour : ${index.sha ?? "inconnue"}.`
+            : ""
+      }`,
+      cle: `seo-plans-index:${a.motif}:${a.chemin}`,
+    })),
+    ...constatsDates.map((c) => ({
+      titre: `Plans du site : ${c.libelle}`,
+      detail: `${c.chemin} : ${c.libelle}. Aucune date n'est modifiée par l'outil ; à corriger dans le code du plan.`,
+      cle: `seo-plans-lastmod:${c.motif}:${c.chemin}`,
+    })),
+    ...defautsAlertes.map((d) => ({
+      titre: `Plans du site : ${libelleQualite(d.motif)}`,
+      detail: `${d.chemin} : ${d.nombre} cas, par exemple ${d.exemple}. Aucune modification automatique.`,
+      cle: `seo-plans-qualite:${d.motif}:${d.chemin}`,
+    })),
+  ];
+
+  // Une alerte par cause : la notification ne dédoublonne que quelques minutes, l'état s'en charge.
+  const dejaParties = new Set(precedent?.alertes ?? []);
+  const actives = new Set(aAlerter.map((a) => a.cle));
+  // Un doute ne ré-arme pas : plan illisible aujourd'hui, ou Search Console muette.
+  const illisiblesDuJour = chemins.filter((c) => !corpsPlans.has(c));
+  const memoire = new Set(
+    [...dejaParties].filter(
+      (cle) =>
+        actives.has(cle) ||
+        illisiblesDuJour.some((c) => cle.includes(c)) ||
+        (google === null && cle.startsWith("seo-plans-index:inconnu_de_l_index_google:")),
+    ),
+  );
   let alertes = 0;
   if (deps.alerter) {
-    for (const a of anomalies) {
-      const parti = await deps.alerter({
-        titre: `Plans du site : ${libelleMotif(a.motif)}`,
-        detail: `${a.chemin} : ${libelleMotif(a.motif)}.${
-          a.motif === "inconnu_de_l_index_google"
-            ? " Proposition : le retirer dans la Search Console (geste de Will, jamais fait par l'équipe)."
-            : a.motif === "plan_perdu"
-              ? ` Mise en ligne servie ce jour : ${index.sha ?? "inconnue"}.`
-              : ""
-        }`,
-        cle: `seo-plans-index:${a.motif}:${a.chemin}`,
-      });
-      if (parti) alertes += 1;
-    }
-    for (const c of constatsDates) {
-      const parti = await deps.alerter({
-        titre: `Plans du site : ${c.libelle}`,
-        detail: `${c.chemin} : ${c.libelle}. Aucune date n'est modifiée par l'outil ; à corriger dans le code du plan.`,
-        cle: `seo-plans-lastmod:${c.motif}:${c.chemin}`,
-      });
-      if (parti) alertes += 1;
-    }
-  }
-
-  if (deps.alerter) {
-    for (const d of defautsAlertes) {
-      const parti = await deps.alerter({
-        titre: `Plans du site : ${libelleQualite(d.motif)}`,
-        detail: `${d.chemin} : ${d.nombre} cas, par exemple ${d.exemple}. Aucune modification automatique.`,
-        cle: `seo-plans-qualite:${d.motif}:${d.chemin}`,
-      });
-      if (parti) alertes += 1;
+    for (const a of aAlerter) {
+      if (dejaParties.has(a.cle)) continue;
+      if (await deps.alerter(a)) {
+        memoire.add(a.cle);
+        alertes += 1;
+      }
     }
   }
 
@@ -261,9 +285,14 @@ export async function tachePlansDuSiteIndex(deps: DepsIndex): Promise<IssueIndex
     ...constatsDates.map((c) => ({ chemin: c.chemin, libelle: c.libelle })),
     ...defautsAlertes.map((d) => ({ chemin: d.chemin, libelle: libelleQualite(d.motif) })),
   ];
-  const valeur = JSON.parse(
-    JSON.stringify({ leJour: jour, plans: chemins, lastmods, constats }),
-  ) as object;
+  const etat: EtatIndex = {
+    leJour: jour,
+    plans: chemins,
+    lastmods,
+    constats,
+    alertes: [...memoire],
+  };
+  const valeur = JSON.parse(JSON.stringify(etat)) as object;
   await deps.prisma.contentGenConfig.upsert({
     where: { key: CLE_CONFIG_PLANS_INDEX },
     create: { key: CLE_CONFIG_PLANS_INDEX, value: valeur },

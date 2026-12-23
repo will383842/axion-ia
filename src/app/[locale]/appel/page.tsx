@@ -161,7 +161,6 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       description: isFr
         ? "Vous ne savez plus par où commencer avec l’IA ? Un premier échange gratuit, en visio ou au téléphone : vous repartez avec des pistes concrètes."
         : "A free first call, by video or phone: we take stock of your AI project with the Axion-IA.com team.",
-      alternates: { fr: "/appel", en: "/book-a-call" },
       // Image de partage : carte « offre » du système d'images (`/api/og/images/diagnostic-ia`).
       ...partageCarte("diagnostic-ia", SITE_URL),
     })),

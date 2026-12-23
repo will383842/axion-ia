@@ -121,9 +121,14 @@ export const TACHES_SEO_PILOTAGE = [
   // P-obs-6 : relevé horaire Cloudflare, À LA FIN (un ancien worker l'ignore : tâche inconnue).
   // Éteint par `EXPLORATION_HORAIRE_ENABLED`.
   "analytique-horaire",
+  // N13 : série quotidienne des résultats enrichis par type, À LA FIN (un ancien worker l'ignore : tâche
+  // inconnue). Éteinte par `SEO_ENRICHIS_SERIE_ENABLED`.
+  "enrichis-serie",
   // P-sitemap-1 : mesure des plans du site contre les limites (60 % / 80 %), À LA FIN (un ancien worker
   // l'ignore). Éteinte par `SEO_PLANS_DU_SITE_ENABLED`.
   "plans-du-site",
+  // P-ia-13 : sonde mensuelle des faits d'entité. Éteinte par `ENTITE_SONDE_ENABLED`.
+  "entite",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -474,6 +479,21 @@ export async function runSeoPilotageJob(
       // Des statuts fixes seulement : jamais une URL, une clé ni un chemin.
       console.log(
         `[seo-pilotage-worker] sondes (${mode}) : ${Object.entries(b.statuts)
+          .map(([k, v]) => `${k}=${v}`)
+          .join(", ")}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "entite") {
+      const { tacheEntite } = await import("@/server/seo-pilotage/entite");
+      const b = await tacheEntite({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] entite sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres et des statuts fixes seulement.
+      console.log(
+        `[seo-pilotage-worker] entite (${mode}) : ${b.ecarts} écart(s), ${Object.entries(b.statuts)
           .map(([k, v]) => `${k}=${v}`)
           .join(", ")}`,
       );
@@ -846,6 +866,20 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais une adresse.
       console.log(
         `[seo-pilotage-worker] propositions-motifs (${mode}) : ${b.propositions} proposition(s), ${b.decisions} décision(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "enrichis-serie") {
+      // Interrupteur propre `SEO_ENRICHIS_SERIE_ENABLED`, lu dans la tâche AVANT toute lecture.
+      const { tacheSerieEnrichis } = await import("@/server/seo-pilotage/enrichis/serie");
+      const b = await tacheSerieEnrichis({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] enrichis-serie sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse.
+      console.log(
+        `[seo-pilotage-worker] enrichis-serie (${mode}) : ${b.inspectees} adresse(s) lue(s), ${b.inconnues} inconnue(s)`,
       );
       return { issue: "fait", tache };
     }

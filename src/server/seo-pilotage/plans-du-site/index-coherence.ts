@@ -64,6 +64,24 @@ export const PLANS_CANDIDATS_ORPHELINS: ReadonlyArray<string> = [
   "/sitemaps/images-fr.xml",
 ];
 
+/**
+ * Plans d'actualités : vides en creux d'actu, et alors retirés de l'index par la route (voulu). Servis en 200
+ * sans aucune adresse, ils ne sont ni « perdus » ni « à retirer » de la Search Console.
+ */
+export const PLANS_VIDES_NORMAUX: ReadonlyArray<string> = [
+  "/sitemap-news.xml",
+  "/sitemap-news-evergreen.xml",
+];
+
+/** Les plans d'actualités lus aujourd'hui en 200 et vides. */
+export function videsNormaux(lectures: ReadonlyArray<LecturePlan>): ReadonlySet<string> {
+  return new Set(
+    lectures
+      .filter((l) => PLANS_VIDES_NORMAUX.includes(l.chemin) && l.statut === 200 && l.urls === 0)
+      .map((l) => l.chemin),
+  );
+}
+
 const INDEX_LUI_MEME = "/sitemap-index.xml";
 
 /** Chemin d'une adresse de plan, ou l'adresse brute si elle n'en est pas une. */

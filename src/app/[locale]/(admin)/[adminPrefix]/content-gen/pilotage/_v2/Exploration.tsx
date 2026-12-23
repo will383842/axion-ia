@@ -122,6 +122,35 @@ function SortiesDuPlan({ sorties }: { readonly sorties: VueSortiesPlan | null | 
 }
 type LigneSortieAffichee = VueSortiesPlan["lignes"][number];
 
+function EcartPlanBaseBloc({ ecart }: { readonly ecart: NonNullable<VueInventaire["ecartPlan"]> }) {
+  const listes = [
+    { titre: "Hors plan", l: ecart.horsPlan },
+    { titre: "Retirées encore au plan", l: ecart.retireesAuPlan },
+  ];
+  return (
+    <section aria-labelledby="expl-ecart" className="space-y-2">
+      <h2 id="expl-ecart" className="text-base font-semibold">
+        Plan du site et base
+      </h2>
+      <p className="admin-meta-block">Relevé du {dateFr(ecart.jour)}</p>
+      {listes.map(({ titre, l }) => (
+        <div key={titre}>
+          <p className="text-sm font-semibold">
+            {titre} : {nombre(l.total)}
+          </p>
+          {l.chemins.length > 0 ? (
+            <ul className="list-disc pl-5 text-sm">
+              {l.chemins.slice(0, 20).map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ))}
+    </section>
+  );
+}
+
 export function Exploration({
   inventaire,
   adminPrefix,
@@ -195,6 +224,7 @@ export function Exploration({
           Google tient pour « noindex »).
         </p>
       </section>
+      {inventaire.ecartPlan ? <EcartPlanBaseBloc ecart={inventaire.ecartPlan} /> : null}
       <SortiesDuPlan sorties={sorties} />
       <AdminCard variant="compact" as="section">
         <div className="space-y-1">

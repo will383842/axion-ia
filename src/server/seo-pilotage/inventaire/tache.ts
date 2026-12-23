@@ -21,6 +21,7 @@ import { extraireLocs, extraireSousPlans } from "../coherence-plan/analyser";
 import { buildStub, estTableAbsente, pilotageSeoActif } from "../interrupteur";
 import { normaliserAdresse, type AdresseNormalisee } from "./adresse";
 import { lireCheminsGsc, PAGE_GSC, type PrismaGscChemins } from "./chemins-gsc";
+import { ecartPlanActif, majEcartPlan, type PrismaEcartPlan } from "./ecart-plan";
 import { classerAdresse, type ContexteFamilles } from "./familles";
 import { majRegistreDisparues, type IssueRegistre } from "./registre-disparues";
 
@@ -44,7 +45,7 @@ export interface DepsInventaire {
     readonly gscPageJour: PrismaGscChemins["gscPageJour"];
     /** P-technique-2 : registre des URL disparues du plan. Absent = registre non tenu. */
     readonly contentGenConfig?: Pick<PrismaClient["contentGenConfig"], "findUnique" | "upsert">;
-  };
+  } & Partial<Pick<PrismaEcartPlan, "articleTranslation" | "knowledgeTranslation">>;
   readonly env?: Readonly<Record<string, string | undefined>>;
   readonly fetchImpl?: typeof fetch;
   readonly maintenant?: () => Date;
@@ -258,6 +259,32 @@ export async function tacheInventaireUrls(deps: DepsInventaire): Promise<IssueIn
         );
       } catch {
         registre = { issue: "saute", motif: "erreur" };
+      }
+    }
+
+    // 5. P-sitemap-6 : écart plan ↔ base (éteint par défaut). Une panne ici ne fait pas échouer l'inventaire.
+    const { contentGenConfig } = deps.prisma;
+    if (ecartPlanActif(env) && contentGenConfig) {
+      try {
+        const routesVivantes = new Set<string>();
+        for (const r of routes) {
+          const n = r.pathRendered ? normaliserAdresse(`${base}${r.pathRendered}`) : null;
+          if (n) routesVivantes.add(n.chemin);
+        }
+        await majEcartPlan(
+          { ...deps.prisma, contentGenConfig },
+          {
+            adressesPlan,
+            routesIndexables,
+            routesVivantes,
+            jour: jour.toISOString().slice(0, 10),
+            env,
+          },
+        );
+      } catch (e) {
+        console.error(
+          `[seo-pilotage] écart plan/base en échec : ${e instanceof Error ? e.name : "erreur"}`,
+        );
       }
     }
 

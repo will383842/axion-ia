@@ -184,3 +184,30 @@ export async function lireClicsGoogleParTypePageEtJour(
     clics: l._sum.clics ?? 0,
   }));
 }
+
+export interface ClicsTypeJourPage {
+  readonly date: Date;
+  readonly typeRecherche: string;
+  readonly chemin: string;
+  readonly clics: number;
+  readonly impressions: number;
+}
+
+/** P-images-1 : un total par jour, type de recherche et page (images, vidéos, Discover, Lens). */
+export async function lireClicsGoogleParTypeRecherche(
+  db: LecteurClicsGoogle,
+  filtre: { readonly debut: Date; readonly types: ReadonlyArray<string> },
+): Promise<ClicsTypeJourPage[]> {
+  const lignes = await db.gscPageJour.groupBy({
+    by: ["date", "typeRecherche", "chemin"],
+    where: { typeRecherche: { in: [...filtre.types] }, date: { gte: filtre.debut } },
+    _sum: { clics: true, impressions: true },
+  });
+  return lignes.map((l) => ({
+    date: l.date,
+    typeRecherche: l.typeRecherche,
+    chemin: l.chemin,
+    clics: l._sum.clics ?? 0,
+    impressions: l._sum.impressions ?? 0,
+  }));
+}

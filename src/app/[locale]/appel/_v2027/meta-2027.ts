@@ -14,7 +14,6 @@ export async function metaAppel2027(porte: Porte): Promise<Metadata> {
     path: CHEMIN_APPEL,
     title: TITRE_META,
     description: DESCRIPTION_META,
-    alternates: { fr: CHEMIN_APPEL, en: "/book-a-call" },
   });
   return porte === "demande-diagnostic"
     ? { ...base, robots: { index: false, follow: true } }

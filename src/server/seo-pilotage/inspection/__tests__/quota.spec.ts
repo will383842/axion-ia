@@ -144,6 +144,7 @@ describe("quota d'inspection partagé", () => {
     await reserverInspections(m, "suivi", 10, maintenant);
     await reserverInspections(m, "rotation", 25, maintenant);
     const lignes = await consommationParUsage(m, maintenant, { horsListeActif: true });
+    if (!lignes) throw new Error("lecture attendue");
     const par = Object.fromEntries(lignes.map((l) => [l.usage, l]));
     expect(par["suivi"]).toEqual({ usage: "suivi", plafond: 150, consomme: 50, reste: 100 });
     expect(par["rotation"]).toMatchObject({ plafond: 700, consomme: 25, reste: 675 });
@@ -236,5 +237,12 @@ describe("part « hors liste » du quota partagé (K4)", () => {
     const src = readFileSync("src/server/seo-pilotage/inspection/quota.ts", "utf8");
     expect(src).toContain("for i = 1, #h, 2 do");
     expect(src).toContain("total = total + v");
+  });
+});
+
+describe("consommation par usage sans lecture du magasin", () => {
+  it("rend null, jamais un faux zéro", async () => {
+    const magasin = { reserver: async () => 0 };
+    expect(await consommationParUsage(magasin, new Date("2026-12-10T12:00:00Z"))).toBeNull();
   });
 });

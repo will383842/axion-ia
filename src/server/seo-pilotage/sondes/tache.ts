@@ -24,6 +24,7 @@ import { sondeCrux } from "./crux";
 import { sondeExploration, type DefautConfirme } from "./exploration";
 import { HOTE_PAR_DEFAUT, requeteBornee, surNotreHote, texteBorne, type Fetcher } from "./http";
 import { sondeHttps, type LireCertificat } from "./https";
+import { sondeRendu } from "./rendu";
 import { sondePrives } from "./prives";
 import { sondeSentinelle } from "./sentinelle";
 import { sondeSafeBrowsing } from "./safe-browsing";
@@ -362,6 +363,11 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     }),
   );
 
+  // R13 : ce que voient les robots, sur un petit échantillon de pages stratégiques.
+  const rendu = await hebdo(complet, precedent?.["rendu"], () =>
+    sondeRendu({ fetcher, hote, chemins: PAGES_STRATEGIQUES }),
+  );
+
   const valeur = {
     releveLe: maintenant.toISOString(),
     crux,
@@ -369,6 +375,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     https,
     video,
     exploration,
+    rendu,
     prives,
     sentinelle,
     redirectionsDeclarees,
@@ -391,6 +398,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
       https: https.statut,
       video: video.statut,
       exploration: exploration.statut,
+      rendu: rendu.statut,
       prives: prives.statut,
       sentinelle: sentinelle.statut,
       redirectionsDeclarees: redirectionsDeclarees.statut,

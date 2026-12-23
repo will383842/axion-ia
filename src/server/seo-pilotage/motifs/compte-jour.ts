@@ -15,6 +15,7 @@
  * par jour au plus, 5 exemples) est derrière `SEO_MOTIFS_ALERTE_ENABLED`, distinct de la mesure.
  * Journaux : des compteurs et des codes ; des chemins publics seulement dans l'alerte.
  */
+import { LIGNES_ENRICHIES } from "../import-gsc/ameliorations";
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { alertesMotifs, type AlerteMotif } from "../ecran/tendances-indexation";
 import { buildStub, estTableAbsente, pilotageSeoActif } from "../interrupteur";
@@ -154,7 +155,7 @@ export async function tacheMotifsJour(deps: DepsMotifsJour): Promise<IssueMotifs
     // Historique AVANT d'écrire le jour : la veille et les 28 jours précédents.
     const debut = new Date(minuit.getTime() - FENETRE_NOUVEAU_JOURS * MS_JOUR);
     const passe = await prisma.seoMotifJour.findMany({
-      where: { date: { gte: debut, lt: minuit }, famille: "" },
+      where: { date: { gte: debut, lt: minuit }, famille: "", NOT: LIGNES_ENRICHIES },
       select: { date: true, source: true, motif: true, nombre: true },
     });
     const codesVus = new Set(passe.filter((p) => p.nombre > 0).map((p) => p.motif));

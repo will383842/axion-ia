@@ -204,6 +204,9 @@ export async function majRegistreDisparues(
       dernierJour: jour,
       enAttente: null,
       dernierPassage: { jour, issue: "fait" },
+      ...(registre.dernierJour === jour && registre.ignoreesDuJour
+        ? { ignoreesDuJour: registre.ignoreesDuJour }
+        : {}),
       disparues: registre.disparues,
     });
     return {
@@ -261,13 +264,20 @@ export async function majRegistreDisparues(
     nouvelles += 1;
   }
 
+  // Second passage du même jour : les sorties ignorées au premier ne sont plus relues (vues avant le relevé),
+  // le compte du jour est donc gardé. Le maximum, pour ne jamais compter deux fois la même.
+  const ignoreesDuJour = Math.max(
+    ignorees,
+    registre.dernierJour === jour ? (registre.ignoreesDuJour ?? 0) : 0,
+  );
+
   await ecrire({
     version: 1,
     dernierTotal: auPlan.size,
     dernierJour: jour,
     enAttente: null,
     dernierPassage: { jour, issue: "fait" },
-    ...(ignorees > 0 ? { ignoreesDuJour: ignorees } : {}),
+    ...(ignoreesDuJour > 0 ? { ignoreesDuJour } : {}),
     disparues,
   });
   return {
