@@ -21,6 +21,7 @@ import type {
 } from "../../../prisma/generated/client";
 import { communiqueRetire, SLUGS_RETIRES } from "@/lib/presse/communiques-retires";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
+import { SANS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
 
 // ─────────────────────────────────────────────────────────────────
 // Shapes publiques (consommées par les composants UI).
@@ -316,7 +317,7 @@ export async function getPressGalleryImages(
         isActive: true,
         publishedAt: { not: null },
         translations: { some: { languageCode: locale, isPublished: true } },
-        AND: [SANS_IMAGES_RETIREES],
+        AND: [SANS_IMAGES_RETIREES, SANS_IMAGES_MASQUEES],
       },
       orderBy: [{ isFeatured: "desc" }, { embedCount: "desc" }, { publishedAt: "desc" }],
       take: limit,
