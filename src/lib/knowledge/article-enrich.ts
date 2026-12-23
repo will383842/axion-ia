@@ -30,59 +30,99 @@ export interface KeyFact {
 /** Types KB éligibles à l'encart chiffre-clé (énoncés factuels). */
 const KEY_FACT_TYPES: ReadonlySet<string> = new Set(["fact", "industry_use_case"]);
 
-// Cœur numérique FR : milliers séparés par espace (fine   / insécable  )
-// ou point ; décimale virgule/point.
-const NUM = "\\d{1,4}(?:[\\s\\u202f\\u00a0.]\\d{3})*(?:[.,]\\d+)?";
+// Cœur numérique FR : milliers séparés par espace (fine \u202f / insécable \u00a0)
+// ou point ; décimale virgule/point. Jamais au milieu d'un mot ou d'un autre nombre.
+const NUM = "(?<![\\p{L}\\d.,])(\\d{1,4}(?:[\\s.]\\d{3}(?!\\d))*(?:[.,]\\d+)?)";
+/** Fin d'unité : ni lettre ni chiffre derrière (`\b` ignore les lettres accentuées). */
+const FIN = "(?![\\p{L}\\d])";
+
+/** Valeur d'un nombre écrit à la française (« 1 500 », « 2,5 »). */
+function lireNombre(brut: string): number {
+  return Number(brut.replace(/[\s.](?=\d{3}(?!\d))/g, "").replace(",", "."));
+}
+
+/**
+ * Unité reconnue ET accordée : singulier sous 2, pluriel à partir de 2. Un extrait coupé
+ * au milieu d'un mot donne « 4 heure » : ce n'est pas une unité, donc pas de grand chiffre.
+ */
+function bienAccorde(nombre: string, unite: string): boolean {
+  if (/^(?:mois|[^\p{L}]|[kM]€|Md€|pts|USD)$/iu.test(unite)) return true;
+  return /s$/i.test(unite) === lireNombre(nombre) >= 2;
+}
+
+/** « 1 à 3 jours », « 15-25 % », « entre 10 et 20 % », « 6, 12 ou 24 mois » : une borne n'a pas de sens seule. */
+const BORNE_AVANT = /\d\s?(?:à|ou|-|–)\s?$|entre\s[^.;:]{1,20}\set\s$/iu;
+/** « tous les 90 jours » : une fréquence, pas une durée. */
+const FREQUENCE_AVANT = /tou(?:s|tes)\sles\s?$/iu;
+const BORNE_APRES = /^\s?(?:à|-|–)\s?\d/u;
+/** « moins de 250 salariés », « 10 salariés ou plus » : un seuil décrit un périmètre, pas un résultat. */
+const SEUIL_AVANT = /(?:[<>≤≥]|moins\sde|plus\sde|jusqu['’]à|au\smoins)\s?$/iu;
+const SEUIL_APRES = /^\s(?:ou|et)\s(?:plus|moins)(?!\p{L})/iu;
+
+interface Lecture {
+  readonly m: RegExpMatchArray;
+  readonly avant: string;
+  readonly apres: string;
+}
 
 /**
  * Matchers essayés DANS L'ORDRE (le plus "parlant" d'abord). `format` reçoit le
  * match et reconstruit la valeur affichée AVEC son unité — sinon "19 %"
- * deviendrait "19" (l'unité EST le sens du chiffre).
+ * deviendrait "19" (l'unité EST le sens du chiffre). `format` rend `null` quand
+ * le nombre n'a pas de sens seul : on passe alors au nombre suivant.
  */
 const VALUE_MATCHERS: ReadonlyArray<{
   readonly re: RegExp;
-  readonly format: (m: RegExpExecArray) => string;
+  readonly format: (l: Lecture) => string | null;
 }> = [
   // Pourcentage — signal AEO le plus fort ("19 %", "30%", "12 pour cent").
   {
-    re: new RegExp(`(${NUM})\\s?(%|‰|pour\\s?cent|points?\\sde\\spourcentage)`, "i"),
-    format: (m) => `${m[1]} ${/‰/.test(m[2] ?? "") ? "‰" : "%"}`,
+    re: new RegExp(`${NUM}\\s?(%|‰|pour\\s?cent${FIN})`, "giu"),
+    format: ({ m }) => `${m[1]} ${m[2] === "‰" ? "‰" : "%"}`,
   },
-  // Multiplicateur préfixé : ×4, x3.5
+  // Multiplicateur préfixé : ×4, x3.5 (ni « Index 2024 », ni les dimensions « 10 x 20 »).
   {
-    re: new RegExp(`[×x]\\s?(${NUM})(?=\\b)`, "i"),
-    format: (m) => `×${m[1]}`,
+    re: new RegExp(`(?<![\\p{L}\\d])[×x]\\s?(\\d{1,3}(?:[.,]\\d+)?)${FIN}`, "giu"),
+    format: ({ m, avant }) => (/\d\s?$/.test(avant) ? null : `×${m[1]}`),
   },
   // Multiplicateur "multiplié par 4" (sans "fois").
   {
-    re: new RegExp(`multipli[ée]e?\\spar\\s(${NUM})`, "i"),
-    format: (m) => `×${m[1]}`,
+    re: new RegExp(`multipli[ée]e?s?\\spar\\s${NUM}${FIN}`, "giu"),
+    format: ({ m }) => `×${m[1]}`,
   },
-  // Multiplicateur suffixé : "3 fois".
+  // Multiplicateur suffixé : "3 fois plus" ("3 fois par semaine" ou "3 fois moins" n'en sont pas).
   {
-    re: new RegExp(`(${NUM})\\s?fois`, "i"),
-    format: (m) => `×${m[1]}`,
+    re: new RegExp(`${NUM}\\s?fois\\s(?:plus|supérieure?s?)${FIN}`, "giu"),
+    format: ({ m }) => `×${m[1]}`,
   },
-  // Monétaire avec échelle / symbole.
-  {
-    re: new RegExp(
-      `(${NUM})\\s?(milliards?|millions?|milliers?|Md€|M€|k€|€|\\$|euros?|dollars?)`,
-      "i",
-    ),
-    format: (m) => `${m[1]} ${m[2]}`,
-  },
-  // Durée / volume métier ("12 heures", "3 jours", "6 mois", "2 ans", "150 points").
+  // Grande quantité AVEC ce qu'elle compte ("2,5 milliards d'euros"), jamais « 2,3 millions » seul.
   {
     re: new RegExp(
-      `(${NUM})\\s?(heures?|jours?|semaines?|mois|ans?|ann[ée]es?|minutes?|points?|pts?)(?=\\b)`,
-      "i",
+      `${NUM}\\s?(milliards?|millions?|milliers?)\\s?(d['’](?:euros|habitants|emplois)|de\\s(?:dollars|salariés)|€|\\$|USD)${FIN}`,
+      "giu",
     ),
-    format: (m) => `${m[1]} ${m[2]}`,
+    format: ({ m }) => (bienAccorde(m[1] ?? "", m[2] ?? "") ? `${m[1]} ${m[2]} ${m[3]}` : null),
   },
-  // Grand nombre nu ≥ 1000 avec séparateur de milliers ("17 629 routes").
+  // Monétaire avec symbole.
   {
-    re: new RegExp(`(\\d{1,3}(?:[\\s\\u202f\\u00a0.]\\d{3})+)`),
-    format: (m) => (m[1] ?? "").replace(/\s+/g, " "),
+    re: new RegExp(`${NUM}\\s?(Md€|M€|k€|€|\\$|euros?|dollars?)${FIN}`, "giu"),
+    format: ({ m }) => (bienAccorde(m[1] ?? "", m[2] ?? "") ? `${m[1]} ${m[2]}` : null),
+  },
+  // Durée ou écart ("12 heures", "3 jours", "6 mois", "2 ans", "8 pts").
+  {
+    re: new RegExp(
+      `${NUM}\\s?(heures?|jours?|semaines?|mois|ans?|années?|minutes?|points?|pts?)${FIN}`,
+      "giu",
+    ),
+    format: ({ m }) => (bienAccorde(m[1] ?? "", m[2] ?? "") ? `${m[1]} ${m[2]}` : null),
+  },
+  // Population comptée ("155 000 habitants"), sauf un seuil d'enquête ("10 salariés ou plus").
+  {
+    re: new RegExp(`${NUM}\\s?(salariée?s?|habitante?s?|emplois?)${FIN}`, "giu"),
+    format: ({ m, avant, apres }) =>
+      SEUIL_AVANT.test(avant) || SEUIL_APRES.test(apres) || !bienAccorde(m[1] ?? "", m[2] ?? "")
+        ? null
+        : `${m[1]} ${m[2]}`,
   },
 ];
 
@@ -92,8 +132,8 @@ const SOURCE_IN_TEXT =
 
 /**
  * Extrait un chiffre-clé d'une entrée factuelle pour l'encart vedette.
- * Retourne `null` si le type n'est pas éligible OU si aucun chiffre n'est
- * détecté (fallback propre : la page n'affiche alors pas d'encart).
+ * Retourne `null` si le type n'est pas éligible OU si aucun chiffre
+ * lisible seul n'est détecté (fallback propre : la page n'affiche alors pas d'encart).
  */
 export function extractKeyFact(input: {
   readonly type: string;
@@ -110,9 +150,14 @@ export function extractKeyFact(input: {
 
   for (const text of candidates) {
     for (const matcher of VALUE_MATCHERS) {
-      const m = matcher.re.exec(text);
-      if (m) {
-        const value = matcher.format(m).replace(/\s+/g, " ").trim();
+      for (const m of text.matchAll(matcher.re)) {
+        const avant = text.slice(0, m.index);
+        const apres = text.slice(m.index + m[0].length);
+        if (BORNE_AVANT.test(avant) || FREQUENCE_AVANT.test(avant) || BORNE_APRES.test(apres))
+          continue;
+        const brut = matcher.format({ m, avant, apres });
+        if (brut === null) continue;
+        const value = brut.replace(/\s+/g, " ").trim();
         // Contexte = la phrase porteuse, plafonnée (la carte doit rester lisible).
         const context = text.length > 170 ? `${text.slice(0, 167).trimEnd()}…` : text;
         const srcMatch = SOURCE_IN_TEXT.exec(text);

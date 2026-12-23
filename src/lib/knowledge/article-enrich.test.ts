@@ -64,6 +64,55 @@ describe("extractKeyFact", () => {
   });
 });
 
+describe("extractKeyFact : un grand chiffre doit avoir un sens seul", () => {
+  const valeur = (excerpt: string) =>
+    extractKeyFact({ type: "industry_use_case", title: "Titre sans chiffre", excerpt })?.value ??
+    null;
+
+  it("« 4 heure » (extrait coupé au milieu du mot) : aucun grand chiffre", () => {
+    expect(valeur("L'après-midi, pendant 4 heure")).toBeNull();
+    expect(valeur("Pendant 4 heures, vos équipes apprennent.")).toBe("4 heures");
+  });
+
+  it("accord : singulier sous 2, pluriel à partir de 2", () => {
+    expect(valeur("Comptez 1 heure par semaine.")).toBe("1 heure");
+    expect(valeur("Comptez 1 heures.")).toBeNull();
+    expect(valeur("Comptez 1,5 heure.")).toBe("1,5 heure");
+    expect(valeur("Un délai de 6 mois.")).toBe("6 mois");
+  });
+
+  it("points, pourcentage, euros, population", () => {
+    expect(valeur("Une hausse de 8 pts en un an.")).toBe("8 pts");
+    expect(valeur("Près de 35 % des entreprises.")).toBe("35 %");
+    expect(valeur("Un budget de 1 500 € par an.")).toBe("1 500 €");
+    expect(valeur("La ville compte 155 000 habitants.")).toBe("155 000 habitants");
+    expect(valeur("Une équipe de 12 salariés.")).toBe("12 salariés");
+    expect(valeur("Une équipe de 1 salarié.")).toBe("1 salarié");
+  });
+
+  it("nombre sans unité, année, borne, fréquence ou seuil : aucun grand chiffre", () => {
+    for (const t of [
+      "Titre sans chiffre",
+      "Jusqu'à 1 000 documents.",
+      "Selon Stanford AI Index 2024, des biais existent.",
+      "Une métropole de 2,3 millions.",
+      "Une formation de 1 à 3 jours.",
+      "Un contrat de 6, 12 ou 24 mois.",
+      "Une économie de 15-25 %.",
+      "Mis à jour tous les 90 jours.",
+      "Les entreprises de 10 salariés ou plus.",
+      "Une PME (< 250 salariés).",
+      "Une réunion 3 fois par semaine.",
+    ]) {
+      expect(valeur(t), t).toBeNull();
+    }
+  });
+
+  it("passe au nombre suivant quand le premier n'a pas de sens seul", () => {
+    expect(valeur("Une formation de 1 à 3 jours, puis un point après 90 jours.")).toBe("90 jours");
+  });
+});
+
 describe("extractSources", () => {
   it("extrait les liens externes (pas Axion-IA, pas relatifs)", () => {
     const body =
