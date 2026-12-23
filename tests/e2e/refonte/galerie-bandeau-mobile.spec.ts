@@ -108,6 +108,29 @@ test("titre de quatre lignes : bouton au-dessus du bandeau, cadre de la même ta
   }
 });
 
+// La police peut donner au bandeau une ligne de plus (153 px au lieu de 136) : on l'impose ici.
+test("bandeau d'une ligne de plus : au moins 8 px entre le bouton et le bandeau", async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [390, 664],
+    [390, 844],
+    [360, 740],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/fr/galerie/${LONGUE}`);
+    const bandeau = page.locator("[data-cookies-2027]");
+    await expect(bandeau).toBeVisible();
+    await page.addStyleTag({ content: "[data-cookies-2027] { min-height: 153px !important; }" });
+    const bouton = page.locator(".gf-actions .gf-btn:not(.gf-repli)");
+    const b = (await bouton.boundingBox())!;
+    const c = (await bandeau.boundingBox())!;
+    expect(c.height, `bandeau à ${width} × ${height}`).toBeGreaterThanOrEqual(153);
+    expect(c.y - (b.y + b.height), `jeu à ${width} × ${height}`).toBeGreaterThanOrEqual(8);
+    await bouton.click({ trial: true });
+  }
+});
+
 test("refuser reste aussi facile qu'accepter, et la fiche reprend son ordre à la visite suivante", async ({
   page,
 }) => {

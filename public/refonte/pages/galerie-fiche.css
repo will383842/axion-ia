@@ -463,13 +463,15 @@
   }
 }
 
-/* Téléphone, choix cookies pas encore fait : le bandeau (136 px, 153 px à 320 px de large) couvrait le bouton. Le bouton
+/* Téléphone, choix cookies pas encore fait : le bandeau (136 px, jusqu'à 153 px : une ligne de texte de plus selon
+   la police ou à 320 px de large) couvrait le bouton. Le bouton
    passe juste sous le titre et le cadre, le même pour toutes les images, perd de la hauteur si l'écran est court : le
    bouton tient au-dessus du bandeau. Le bandeau ne change pas : « Refuser » garde sa place et sa taille.
    `data-bandeau` : posé avant l'affichage (`choix-cookies-attendu.ts`), donc rien ne bouge (CLS). `:has()` ne sert que
    si ce script n'a pas tourné (navigation interne) : seul, il déplaçait la fiche au chargement (CLS 0,19 mesuré).
    Hauteur retirée au cadre : en-tête (64), marges (30 + 24 + 14), titre de QUATRE lignes (4,24 fois sa taille, qui suit la
-   largeur : 5.1rem + 12.3vw), bouton (56), bandeau (137) et 6 px de jeu. Le cadre reste le même quel que soit le titre.
+   largeur : 5.1rem + 12.3vw), bouton (56), bandeau (jusqu'à 153) et le jeu. Jeu mesuré avec un bandeau de 153 px : 8,6 px à 390 × 664, 15,6 px à 360 × 740
+   (avec 137 px : 25 et 32 px). Le cadre reste le même quel que soit le titre.
    Ordre de tabulation inchangé. */
 @media (max-width: 639px) {
   .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) {
@@ -479,7 +481,7 @@
     gap: 24px;
   }
   .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-cadre {
-    height: clamp(52vw, 100svh - 25.8rem - 12.3vw, 100vw - 32px);
+    height: clamp(44vw, 100svh - 27rem - 12.3vw, 100vw - 32px);
     /* La pastille, remontée, ne couvre pas le bas d'une image haute. */
     padding-bottom: 24px;
   }
