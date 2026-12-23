@@ -10,6 +10,7 @@
 //
 // Référencé dans `app/sitemap-index.xml/route.ts` (CUSTOM_SITEMAPS).
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { VILLES, isVilleIndexable } from "@/content/villes";
 import { SITEMAP_CACHE_HEADER } from "@/server/image-bank/constants";
 import { buildVillesSitemapXml, GENERIC_SLUG_T3 } from "@/server/image-bank/utils/villes-sitemap";
@@ -22,7 +23,7 @@ import { buildVillesSitemapXml, GENERIC_SLUG_T3 } from "@/server/image-bank/util
 export const dynamic = "force-dynamic";
 export const revalidate = 86400;
 
-export function GET(): Response {
+export function GET(req?: Request): Response {
   const t1 = [...VILLES]
     .filter((v) => v.population >= 100_000 && !!v.copy && isVilleIndexable(v.slug))
     .sort((a, b) => b.population - a.population);
@@ -33,10 +34,8 @@ export function GET(): Response {
     "Tier 1 — population ≥ 100 000 — bannière générique (fichier réel)",
   );
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": SITEMAP_CACHE_HEADER,
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": SITEMAP_CACHE_HEADER,
   });
 }

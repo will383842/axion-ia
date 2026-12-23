@@ -43,8 +43,8 @@ export const H1 = { avant: "Guide IA entreprise : où l’IA ", accent: "vous fa
 export const SOUS_TITRE = `${PAGES} pages gratuites pour décider avant d’investir.`;
 
 export const EN_BREF =
-  `Axion-IA.com publie le ${NOM}, un PDF gratuit de ${PAGES} pages (septembre 2026) pour décider avant de déployer l’IA : ` +
-  `usages, coûts réels, données, AI Act, retour sur investissement et ${T.outils.liste.length} outils à recopier.`;
+  `Axion-IA.com publie le ${NOM}, un PDF gratuit de ${PAGES} pages pour décider avant de déployer l’IA : ` +
+  `usages, coûts réels, données, retour sur investissement et ${T.outils.liste.length} outils à recopier.`;
 
 export const FIL = [
   { nom: "Accueil", href: "/" },
@@ -137,7 +137,7 @@ export const CHAPITRES = [
     parties: [
       "Données et RGPD en pratique",
       "Souveraineté : CLOUD Act, hébergement UE",
-      "L’AI Act en clair",
+      "Les règles à connaître",
       "Charte d’usage de l’IA",
       "Gouvernance selon votre taille",
     ],
@@ -204,12 +204,11 @@ export const PROFILS = [
 export const GAGES = [
   {
     titre: "Sourcé",
-    texte:
-      "Chaque chiffre renvoie à sa source publique : Insee, études publiées, textes officiels européens.",
+    texte: "Chaque chiffre renvoie à sa source publique : Insee, études publiées.",
   },
   {
     titre: "Daté",
-    texte: "Informations à jour au 23 septembre 2026. Le guide est revu tous les six mois.",
+    texte: "Le guide est revu tous les six mois.",
   },
   {
     titre: "Honnête",
@@ -224,7 +223,7 @@ export const GAGES = [
 
 export const FICHE = [
   ["Titre", "Guide IA entreprise 2026"] as const,
-  ["Édition", "Septembre 2026 · version 1"] as const,
+  ["Édition", "Version 1"] as const,
   ["Rythme", "Mise à jour semestrielle"] as const,
   ["Éditeur", "Axion-IA.com · France"] as const,
   ["Format", "PDF · 40 pages · en français"] as const,
@@ -234,10 +233,6 @@ export const SOURCES = [
   {
     libelle: "Insee, Insee Première n° 2120, juillet 2026 (données 2025)",
     href: "https://www.insee.fr/fr/statistiques/9025878",
-  },
-  {
-    libelle: "Règlement (UE) 2024/1689 sur l’intelligence artificielle (AI Act)",
-    href: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
   },
   { libelle: "Dell’Acqua et al., Harvard Business School / BCG, 2023" },
   {
@@ -269,7 +264,7 @@ export const FAQ_VISIBLES = [
   },
   {
     q: "Le guide est-il mis à jour ?",
-    r: "Oui, tous les six mois. Cette édition date de septembre 2026 ; ses informations sont à jour au 23 septembre 2026.",
+    r: "Oui, tous les six mois.",
   },
 ];
 export const FAQ_D_EMBLEE = 3;
@@ -290,7 +285,7 @@ export const SUITE = {
   },
   liens: [
     { href: "/roi", libelle: "Le simulateur de gains" },
-    { href: "/faq/ai-act-2026", libelle: "AI Act : ce qui concerne votre entreprise" },
+    { href: "/formations", libelle: "Nous formons vos équipes à bien utiliser l’IA" },
   ],
 } as const;
 

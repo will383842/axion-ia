@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHALLANS_COPY: VilleCopy = {
   pitchFr:
-    "Challans (85), capitale du Marais nord-vendéen, est réputée pour son canard de Challans, son agroalimentaire avicole et son marché traditionnel animé. Porte d'entrée du littoral vendéen, la ville rassemble de nombreuses TPE et PME : volaille et agroalimentaire, commerce, artisanat, BTP et tourisme. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME challandaises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Challans (85), capitale du Marais nord-vendéen, est réputée pour son canard de Challans, son agroalimentaire avicole et son marché traditionnel animé. Porte d'entrée du littoral vendéen, la ville rassemble de nombreuses TPE et PME : volaille et agroalimentaire, commerce, artisanat, BTP et tourisme. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME challandaises, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   pitchEn:
-    "Challans (85), capitale du Marais nord-vendéen, est réputée pour son canard de Challans, son agroalimentaire avicole et son marché traditionnel animé. Porte d'entrée du littoral vendéen, la ville rassemble de nombreuses TPE et PME : volaille et agroalimentaire, commerce, artisanat, BTP et tourisme. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME challandaises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Challans (85), capitale du Marais nord-vendéen, est réputée pour son canard de Challans, son agroalimentaire avicole et son marché traditionnel animé. Porte d'entrée du littoral vendéen, la ville rassemble de nombreuses TPE et PME : volaille et agroalimentaire, commerce, artisanat, BTP et tourisme. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME challandaises, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Challans (85) auprès des TPE et PME : filière volaille et canard de Challans, agroalimentaire, commerce, artisanat, BTP et tourisme du littoral vendéen. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Challans (85) auprès des TPE et PME : filière volaille et canard de Challans, agroalimentaire, commerce, artisanat, BTP et tourisme du littoral vendéen. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Challans (85) auprès des TPE et PME : filière volaille et canard de Challans, agroalimentaire, commerce, artisanat, BTP et tourisme du littoral vendéen. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Challans (85) auprès des TPE et PME : filière volaille et canard de Challans, agroalimentaire, commerce, artisanat, BTP et tourisme du littoral vendéen. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique.",
   seoHook: "volaille & agroalimentaire vendéen",
   ecosystemFr:
     "Challans, au cœur du Marais nord-vendéen, doit sa renommée à la filière avicole et au canard de Challans, soutenue par un agroalimentaire dynamique et un marché traditionnel emblématique. Porte d'entrée du littoral (Saint-Jean-de-Monts, Noirmoutier), la ville accueille un commerce de détail vivant, de l'artisanat, du BTP, de la logistique et un tourisme saisonnier fort. Ce tissu de TPE et PME, à la fois rural, agroalimentaire et tourné vers la côte, constitue un terrain concret pour une IA appliquée à la production, à la vente et à la gestion saisonnière.",
@@ -246,7 +246,7 @@ export const CHALLANS_COPY: VilleCopy = {
     },
     {
       q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com ?",
-      a: "Non. Nous priorisons les TPE puis les PME de Challans ; les ETI sont accompagnées en complément. Chaque mission est calibrée selon votre taille, votre budget et vos cas d'usage réels.",
+      a: "Non. Nous priorisons les TPE puis les PME de Challans. Chaque mission est calibrée selon votre taille, votre budget et vos cas d'usage réels.",
     },
     {
       q: "Comment se déroule une mission à Challans ?",
