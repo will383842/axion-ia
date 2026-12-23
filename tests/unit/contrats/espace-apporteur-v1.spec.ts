@@ -7,9 +7,10 @@
 // Règle    : le CRM change le contrat en premier, le site recopie ensuite. Une
 //            rupture de compatibilité = /v2, jamais une modification de /v1.
 //
-// Le site n'appelle encore rien : ce test ne prouve que la cohérence de la copie.
-// Il ne compare pas la copie au fichier publié par le CRM.
+// Le site n'appelle encore rien. Ce test prouve que la copie est cohérente et
+// inchangée depuis la recopie (empreinte) ; il ne lit pas le fichier publié par le CRM.
 
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -32,6 +33,8 @@ type Contrat = {
 };
 
 const BRUT = readFileSync(path.resolve("docs/contrats/espace-apporteur-v1.json"), "utf8");
+// À mettre à jour à chaque recopie depuis le CRM, jamais pour accepter une retouche locale.
+const EMPREINTE = "2ae8685a079f0cb55593ab872c1741b81e741af49115b467581743c6ae6c8acd";
 const copie = (): Contrat => JSON.parse(BRUT) as Contrat;
 
 const CLES_RACINE = [
@@ -115,6 +118,10 @@ const passe = (definition: string, valeur: unknown) =>
   valider(valeur, definitionCitee(`#/$defs/${definition}`, contrat.$defs), contrat.$defs);
 
 describe("contrat de l'annuaire de l'espace apporteur, v1", () => {
+  it("est la recopie exacte du fichier du CRM", () => {
+    expect(createHash("sha256").update(BRUT).digest("hex")).toBe(EMPREINTE);
+  });
+
   it("la copie respecte toutes les règles", () => {
     expect(ecarts(contrat)).toEqual([]);
   });
