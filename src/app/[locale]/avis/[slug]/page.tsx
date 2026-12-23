@@ -45,6 +45,7 @@ import {
 } from "@/lib/reviews/dates";
 import { clientSectorLabel } from "@/content/sectors";
 import { AGGREGATE_MIN_COUNT, FACET_MIN_COUNT } from "@/lib/reviews/config";
+import { enPhrase } from "../phrase";
 import { avisPublies } from "@/server/reviews/presence";
 
 interface Props {
@@ -129,16 +130,16 @@ export default async function AvisDetailPage({ params }: Props) {
   // Snippet-0 : résumé factuel dérivé UNIQUEMENT des données de l'avis.
   const takeaway = review.title ?? firstSentence(review.comment);
   const answerBody = `${author} attribue la note de ${review.rating}/5 à Axion-IA.com${
-    svc ? ` pour ${svc.libelle.toLowerCase()}` : ""
+    svc ? ` pour ${enPhrase(svc.libelle)}` : ""
   }${cityLabel ? `, à ${cityLabel}` : ""}. « ${takeaway} »`;
 
   // Phrase « en contexte » : le scope le plus pertinent ayant au moins
   // AGGREGATE_MIN_COUNT (5) avis — pas de note moyenne en dessous.
   const contextPhrase =
     svc && serviceAgg && serviceAgg.reviewCount >= AGGREGATE_MIN_COUNT
-      ? `Axion-IA.com est noté ${fmtNote(serviceAgg.ratingValue)}/5 sur ${serviceAgg.reviewCount} avis pour ${svc.libelle.toLowerCase()}.`
+      ? `Axion-IA.com est noté ${fmtNote(serviceAgg.ratingValue)}/5 sur ${serviceAgg.reviewCount} avis pour ${enPhrase(svc.libelle)}.`
       : sectorLabel && sectorAgg && sectorAgg.reviewCount >= AGGREGATE_MIN_COUNT
-        ? `Dans le secteur ${sectorLabel.toLowerCase()}, Axion-IA.com affiche ${fmtNote(sectorAgg.ratingValue)}/5 sur ${sectorAgg.reviewCount} avis clients.`
+        ? `Dans le secteur ${enPhrase(sectorLabel)}, Axion-IA.com affiche ${fmtNote(sectorAgg.ratingValue)}/5 sur ${sectorAgg.reviewCount} avis clients.`
         : cityLabel && cityAgg && cityAgg.reviewCount >= AGGREGATE_MIN_COUNT
           ? `À ${cityLabel}, Axion-IA.com affiche ${fmtNote(cityAgg.ratingValue)}/5 sur ${cityAgg.reviewCount} avis clients.`
           : null;
@@ -150,7 +151,7 @@ export default async function AvisDetailPage({ params }: Props) {
     facetLinks.push({
       key: "secteur",
       href: { pathname: "/avis/secteur/[secteur]", params: { secteur: review.clientSector } },
-      label: `Avis ${clientSectorLabel(review.clientSector).toLowerCase()} (${sectorAgg.reviewCount})`,
+      label: `Avis ${enPhrase(clientSectorLabel(review.clientSector))} (${sectorAgg.reviewCount})`,
     });
   }
   if (offreAvis && svc && serviceAgg && serviceAgg.reviewCount >= FACET_MIN_COUNT) {
@@ -160,7 +161,7 @@ export default async function AvisDetailPage({ params }: Props) {
         pathname: "/avis/service/[service]",
         params: { service: slugFacetteOffre(offreAvis) },
       },
-      label: `Avis ${svc.libelle.toLowerCase()} (${serviceAgg.reviewCount})`,
+      label: `Avis ${enPhrase(svc.libelle)} (${serviceAgg.reviewCount})`,
     });
   }
   if (review.citySlug && cityAgg && cityAgg.reviewCount >= FACET_MIN_COUNT) {
