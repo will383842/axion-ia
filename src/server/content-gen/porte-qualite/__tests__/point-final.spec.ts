@@ -409,6 +409,9 @@ describe("sans humain : doublon non contrôlé ou sujet déjà couvert = retenu"
     const r = await auto({ intention: { etat: "indisponible", raison: "x" } });
     expect(r.action).toBe("publier");
   });
+  it("état de sujet inconnu : ne retient pas pour « sujet déjà couvert »", async () => {
+    expect((await auto(intention("etat_inconnu"))).action).toBe("publier");
+  });
   it("sujet déjà couvert : retenu avec le motif ; l'humain publie", async () => {
     for (const etat of ["couverte", "reservee", "a_fusionner"]) {
       const r = await auto(intention(etat));
