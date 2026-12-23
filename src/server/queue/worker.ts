@@ -265,6 +265,31 @@ async function main() {
             ).bingWmtGetRankAndTrafficStats(),
           infoUrl: async (u) =>
             (await import("@/server/content-gen/seo/bing-wmt-client")).bingWmtGetUrlInfo(u),
+          // P-bing-5 : relevé élargi, éteint par `BING_RELEVE_ELARGI_ENABLED` (lu dans la tâche).
+          elargi: async (pages) => {
+            const [{ tacheBingElargi }, bing, { prisma }] = await Promise.all([
+              import("@/server/seo-pilotage/bing/releve-elargi"),
+              import("@/server/content-gen/seo/bing-wmt-client"),
+              import("@/lib/prisma"),
+            ]);
+            await tacheBingElargi({
+              prisma,
+              pages,
+              lire: {
+                etatCle: bing.bingWmtEtatCle,
+                liens: bing.bingWmtGetLinkCounts,
+                reglage: bing.bingWmtGetReglage,
+                requetes: async () => {
+                  const l = await bing.bingWmtGetQueryStats();
+                  if (l === null) return null;
+                  const vues = new Map<string, number>();
+                  for (const x of l) vues.set(x.cle, (vues.get(x.cle) ?? 0) + x.impressions);
+                  return [...vues].sort((a, b) => b[1] - a[1]).map(([cle]) => cle);
+                },
+                pageRequete: bing.bingWmtGetPageRequete,
+              },
+            });
+          },
         },
         // Mesure d'effet J+21 / J+28 (P15, lot 4) : retour arrière seulement si `retour_auto`.
         mesureEffets: async (d) =>

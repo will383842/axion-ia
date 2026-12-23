@@ -182,6 +182,8 @@ export interface LecturesBingJour {
   }> | null>;
   /** Une URL absolue. `null` = lecture indisponible. */
   readonly infoUrl: (url: string) => Promise<{ readonly explored: boolean } | null>;
+  /** P-bing-5 : relevé élargi, éteint par `BING_RELEVE_ELARGI_ENABLED`. */
+  readonly elargi?: (pages: ReadonlyArray<string>) => Promise<void>;
 }
 
 export interface DepsBingReleveJour {
@@ -264,6 +266,13 @@ export async function tacheBingReleveJour(deps: DepsBingReleveJour): Promise<Iss
   const pages = [...new Set(lignes.map((x) => x.page))]
     .filter((p) => p.startsWith("/"))
     .slice(0, ECHANTILLON_MAX);
+  // Avant le retour anticipé : une clé refusée doit être notée même si plus rien ne se lit.
+  // Une erreur ici ne fait pas perdre le relevé du jour ; motif fixe, jamais l'erreur brute.
+  try {
+    await l.elargi?.(pages.map((p) => `${site}${p}`));
+  } catch {
+    console.error("[bing-releve-jour] relevé élargi en échec");
+  }
   let lues = 0;
   let explorees = 0;
   let echecs = 0;

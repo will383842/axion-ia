@@ -23,6 +23,7 @@
  */
 
 import { capturerMessage } from "@/lib/observability/sentry-capture";
+import { cleBingRefusee } from "@/lib/seo/bing-wmt-quota";
 
 const BING_WMT_API = "https://ssl.bing.com/webmaster/api.svc/json";
 const DEFAULT_SITE_URL = "https://axion-ia.com";
@@ -485,4 +486,86 @@ export async function bingWmtGetKeywordStats(q: string): Promise<LectureKw> {
     console.error(`[bing-wmt-client] GetKeywordStats error: ${errName(err)}`);
     return null;
   }
+}
+
+// ─── P-bing-5 : relevé élargi (état de la clé, réglages, page × requête) ─────
+// Noms des méthodes et de leurs paramètres à confirmer au premier relevé réel : une forme
+// inattendue rend `null`. L'URL porte la clé : seul le statut est journalisé.
+
+async function appelerBing(
+  methode: string,
+  params: Readonly<Record<string, string>>,
+  corps?: Readonly<Record<string, unknown>>,
+): Promise<{ readonly d: unknown } | "refusee" | null> {
+  const apiKey = process.env["BING_WMT_API_KEY"];
+  if (!apiKey) return null;
+  const q = new URLSearchParams({ apikey: apiKey, ...params });
+  try {
+    const res = await fetch(`${BING_WMT_API}/${methode}?${q.toString()}`, {
+      method: corps ? "POST" : "GET",
+      ...(corps
+        ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) }
+        : {}),
+      signal: AbortSignal.timeout(DELAI_MS),
+    });
+    if (!res.ok) {
+      console.error(`[bing-wmt-client] ${methode} ${res.status}`);
+      return (await cleBingRefusee(res)) ? "refusee" : null;
+    }
+    const data = (await res.json()) as { d?: unknown };
+    return { d: data.d ?? null };
+  } catch (err) {
+    console.error(`[bing-wmt-client] ${methode} error: ${errName(err)}`);
+    return null;
+  }
+}
+
+const siteBing = (): string => process.env["NEXT_PUBLIC_SITE_URL"] ?? DEFAULT_SITE_URL;
+
+/** `"refusee"` : clé révoquée ou invalide ; `null` : on ne sait pas. */
+export async function bingWmtEtatCle(): Promise<"ok" | "refusee" | null> {
+  const r = await appelerBing("GetUserSites", {});
+  return r === null ? null : r === "refusee" ? "refusee" : "ok";
+}
+
+/** Réponse brute d'un réglage (lue pour en faire une empreinte), `null` si illisible. */
+export async function bingWmtGetReglage(methode: string): Promise<unknown> {
+  const siteUrl = siteBing();
+  const r =
+    methode === "GetChildrenUrlInfo"
+      ? await appelerBing(
+          methode,
+          {},
+          {
+            siteUrl,
+            url: `${siteUrl.replace(/\/+$/, "")}/`,
+            page: 0,
+            filterProperties: {
+              CrawlDateFilter: 0,
+              DiscoveredDateFilter: 0,
+              DocFlagsFilters: 0,
+              HttpCodeFilters: 0,
+            },
+          },
+        )
+      : await appelerBing(methode, {
+          siteUrl,
+          ...(methode === "GetSiteRoles" ? { includeAllSubdomains: "false" } : {}),
+        });
+  return r === null || r === "refusee" ? null : r.d;
+}
+
+export async function bingWmtGetPageRequete(
+  methode: string,
+  p: { readonly page: string; readonly query: string },
+): Promise<ReadonlyArray<unknown> | null> {
+  const r = await appelerBing(methode, {
+    siteUrl: siteBing(),
+    ...(methode === "GetPageQueryStats" || methode === "GetQueryPageDetailStats"
+      ? { page: p.page }
+      : {}),
+    ...(methode === "GetPageQueryStats" ? {} : { query: p.query }),
+  });
+  if (r === null || r === "refusee") return null;
+  return Array.isArray(r.d) ? r.d : null;
 }

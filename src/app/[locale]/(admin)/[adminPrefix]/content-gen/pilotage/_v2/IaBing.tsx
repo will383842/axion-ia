@@ -10,6 +10,7 @@ import { AdminCourbe } from "@/components/admin/ui/charts";
 import type {
   BingSemaines,
   IndexNowJours,
+  ReleveBingEcran,
   RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
 
@@ -206,5 +207,80 @@ export function IndexNowJoursBloc({ donnees }: { readonly donnees: IndexNowJours
         ) : null}
       </div>
     </AdminCard>
+  );
+}
+
+const ERREURS_BING: ReadonlyArray<readonly [string, string]> = [
+  ["pages_en_erreur", "Pages en erreur"],
+  ["pages_issue_4xx", "Erreurs 4xx"],
+  ["pages_issue_5xx", "Erreurs 5xx"],
+  ["pages_issue_301", "Redirections 301"],
+  ["pages_issue_302", "Redirections 302"],
+  ["pages_issue_robots", "Bloquées par robots.txt"],
+  ["pages_issue_robots_importante", "Importantes et bloquées"],
+  ["pages_issue_malware", "Logiciel malveillant"],
+];
+const PLANS_BING: ReadonlyArray<readonly [string, string]> = [
+  ["plans_total", "Plans connus"],
+  ["plans_en_erreur", "Plans en erreur"],
+];
+const QUOTA_BING: ReadonlyArray<readonly [string, string]> = [
+  ["quota_soumission_jour", "Restant aujourd'hui"],
+  ["quota_soumission_mois", "Restant ce mois"],
+];
+
+function CompteursBing({
+  titre,
+  donnees,
+  lignes,
+}: {
+  readonly titre: string;
+  readonly donnees: ReleveBingEcran;
+  readonly lignes: ReadonlyArray<readonly [string, string]>;
+}) {
+  return (
+    <AdminCard>
+      <h3 className="text-base font-semibold">{titre}</h3>
+      {donnees.etat === "vide" ? (
+        <AdminFeu etat="indisponible" libelle="Pas encore de relevé" />
+      ) : donnees.perime ? (
+        <AdminFeu etat="perime" />
+      ) : (
+        <AdminFeu etat="ok" />
+      )}
+      {donnees.dernierReleve !== null ? (
+        <p className="admin-meta-block">Relevé du {jourCourt(donnees.dernierReleve)}</p>
+      ) : null}
+      <dl className="text-sm">
+        {lignes.map(([cle, libelle]) => (
+          <div key={cle} className="flex justify-between gap-4">
+            <dt>{libelle}</dt>
+            <dd>{cle in donnees.dernier ? nombre(donnees.dernier[cle]!) : "non lu"}</dd>
+          </div>
+        ))}
+      </dl>
+    </AdminCard>
+  );
+}
+
+export function ReleveBingBlocs({ donnees }: { readonly donnees: ReleveBingEcran | null }) {
+  if (donnees === null) return <Indisponible titre="Relevé Bing quotidien" />;
+  return (
+    <>
+      <CompteursBing titre="Erreurs d'exploration Bing" donnees={donnees} lignes={ERREURS_BING} />
+      <CompteursBing titre="Sitemaps chez Bing" donnees={donnees} lignes={PLANS_BING} />
+      <CompteursBing titre="Quota de soumission Bing" donnees={donnees} lignes={QUOTA_BING} />
+      {donnees.liens.length > 0 ? (
+        <AdminCard>
+          <h3 className="text-base font-semibold">Liens entrants vus par Bing</h3>
+          <AdminCourbe
+            titre="Liens entrants par jour"
+            series={[{ nom: "Liens", valeurs: donnees.liens.map((l) => l.nombre) }]}
+            etiquettes={donnees.liens.map((l) => jourCourt(l.jour))}
+            vide="Pas encore de relevé des liens."
+          />
+        </AdminCard>
+      ) : null}
+    </>
   );
 }

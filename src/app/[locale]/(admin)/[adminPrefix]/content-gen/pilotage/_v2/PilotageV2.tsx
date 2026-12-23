@@ -46,7 +46,7 @@ import type { ProspectsObjectifs } from "@/server/seo-pilotage/lecture-unique/pr
 import { IaGenerativeBloc } from "./IaGenerative";
 import { ObjectifsTendance } from "./ObjectifsTendance";
 import type { VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
-import { BingBloc, IndexNowJoursBloc, RobotsIaBloc } from "./IaBing";
+import { BingBloc, IndexNowJoursBloc, ReleveBingBlocs, RobotsIaBloc } from "./IaBing";
 import type { DonneesIaBing } from "@/server/actions/content-gen/pilotage";
 import { AudienceSite, type DonneesAudience } from "./AudienceSite";
 import { Prospects } from "./Prospects";
@@ -785,6 +785,9 @@ export function PilotageV2({
           </Section>
           <Section id="sec-bing" titre="Bing">
             <BingBloc donnees={iaBing?.bing ?? null} />
+            {iaBing?.releveBing !== undefined ? (
+              <ReleveBingBlocs donnees={iaBing.releveBing} />
+            ) : null}
           </Section>
           <Section id="sec-ia-generative" titre="Réponses d'IA : Google et Bing">
             <IaGenerativeBloc

@@ -23,6 +23,8 @@ import {
 import {
   lireBingSemaines,
   lireIndexNowJours,
+  lireReleveBing,
+  type ReleveBingEcran,
   lireRobotsIa,
   type BingSemaines,
   type IndexNowJours,
@@ -203,6 +205,8 @@ export interface DonneesIaBing {
   readonly robots: RobotsIa | null;
   readonly bing: BingSemaines | null;
   readonly indexNow: IndexNowJours | null;
+  /** P-bing-5 : absent tant que `BING_RELEVE_ENABLED` est éteint ; `null` = illisible. */
+  readonly releveBing?: ReleveBingEcran | null;
 }
 
 /** Onglet « Google » : calendrier des mises à jour et baisses expliquées. */
@@ -241,7 +245,15 @@ export async function chargerIaBing(): Promise<DonneesIaBing> {
     lireIndexNowJours(prisma, maintenant),
     lireIaGenerative(prisma, maintenant),
   ]);
-  return { robots, bing, indexNow, iaGenerative };
+  return {
+    robots,
+    bing,
+    indexNow,
+    iaGenerative,
+    ...(process.env["BING_RELEVE_ENABLED"] === "true"
+      ? { releveBing: await lireReleveBing(prisma as never, maintenant) }
+      : {}),
+  };
 }
 
 /** Onglet « Prospects » (G1) : conversions par page d'arrivée × objectif. `null` = illisible. Lecture seule. */
