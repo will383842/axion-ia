@@ -44,7 +44,7 @@ function magasin(): MagasinQuota & { etat: Map<string, Record<string, number>> }
 
 describe("quota d'inspection partagé", () => {
   it("répartit 2 000 : 150 / 200 / 100 / 150 / 1 000 / 200 / 200 (hors liste dans la rotation)", () => {
-    const { hors_liste, ...usages } = QUOTA_PAR_USAGE;
+    const { hors_liste, familles, ...usages } = QUOTA_PAR_USAGE;
     expect(usages).toEqual({
       suivi: 150,
       verificateur: 200,
@@ -55,14 +55,16 @@ describe("quota d'inspection partagé", () => {
       reserve: 200,
     });
     expect(hors_liste).toBe(300);
+    expect(familles).toBe(50);
     expect(PLAFOND_JOUR).toBe(2000);
     expect(Object.values(usages).reduce((a, b) => a + b, 0)).toBe(PLAFOND_JOUR);
     // Hors liste allumé : la rotation cède exactement sa part, la somme ne bouge pas.
     const { reserve, ...auto } = usages;
     expect(PLAFOND_AUTOMATIQUE).toBe(PLAFOND_JOUR - reserve);
     expect(
-      partRotation(true) +
+      partRotation(true, true) +
         hors_liste +
+        familles +
         (Object.values(auto).reduce((a, b) => a + b, 0) - auto.rotation),
     ).toBe(PLAFOND_AUTOMATIQUE);
     expect(DEBIT_MAX_PAR_MINUTE).toBe(300);

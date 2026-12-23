@@ -23,6 +23,9 @@ const resultats = vi.hoisted(() => ({
 const recherche = vi.hoisted(() => vi.fn(async () => resultats.valeur));
 vi.mock("@/lib/search/site-search", () => ({ searchSite: recherche }));
 
+import { SERVICES } from "@/content/services";
+import { KbType } from "../../../../../../prisma/generated/client";
+import { TYPE_FICHE_2027 } from "../../../connaissances/_v2027/contenu-2027";
 import * as contenu from "../contenu-2027";
 import { CorpsRecherche2027 } from "../Corps";
 import { jsonLdRecherche2027 } from "../jsonld-2027";
@@ -116,6 +119,82 @@ describe("recherche v2027", () => {
     const src = sansCommentaires(readFileSync(PAGE, "utf8"));
     expect(src.match(/pageNouvelle\("recherche"/g)).toHaveLength(2);
     expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
+  });
+});
+
+describe("libellés et coupes des résultats", () => {
+  const fiche = (type: string, i = 0, plus: Record<string, unknown> = {}) => ({
+    translationId: `t${i}`,
+    slug: `fiche-${i}`,
+    type,
+    title: "Une fiche",
+    excerpt: null,
+    ...plus,
+  });
+  const avec = (r: Partial<typeof resultats.valeur>) => {
+    resultats.valeur = { kb: [], articles: [], villes: [], services: [], total: 1, ...r };
+  };
+  const typesDe = (html: string) =>
+    [...html.matchAll(/<span class="cr-type">([^<]*)<\/span>/g)].map((m) => m[1]!);
+
+  it("chaque type de KbType a un libellé français, sans identifiant technique", async () => {
+    const connus = new Set([...Object.values(TYPE_FICHE_2027), contenu.TYPE_INCONNU]);
+    const types = Object.values(KbType);
+    expect(types.length).toBeGreaterThan(20);
+    avec({ kb: types.map((t, i) => fiche(t, i)) });
+    const vus = typesDe(await rendre("ia"));
+    expect(vus).toHaveLength(types.length);
+    vus.forEach((v, i) => {
+      expect(connus.has(v), `${types[i]} : ${v}`).toBe(true);
+      expect(v, types[i]).not.toContain("_");
+    });
+    expect(vus[types.indexOf("industry_use_case")]).toBe("Exemple concret");
+    expect(vus[types.indexOf("prompt_pattern")]).toBe("Fiche");
+  });
+  it("« fact », fiche importée et type inconnu", async () => {
+    avec({
+      kb: [
+        fiche("fact", 1),
+        fiche("industry_use_case", 2, { slug: "kb-fact-ai-act-001-fr" }),
+        fiche("some_new_type", 3),
+      ],
+    });
+    expect(typesDe(await rendre("ia"))).toEqual(["Fiche chiffre", "Règlement", "Fiche"]);
+  });
+  it("titre d'article du blog : affiché tel quel, même fini par « … »", async () => {
+    avec({ articles: [{ title: "Former ses équipes à l'IA, et après…", slug: "a" }] });
+    expect(texteDe(await rendre("ia"))).toContain("Former ses équipes à l’IA, et après…");
+  });
+  // Fiches seulement : le titre d'un article est écrit à la main, jamais coupé par un import (test précédent).
+  it("titre et extrait de fiche : jamais coupés au milieu d'un mot, aucun document interne cité", async () => {
+    const coupe =
+      "L'AI Act européen est entré en vigueur le 1er août 2024, avec une application par étapes : prat…";
+    avec({
+      kb: [
+        fiche("guide", 1, {
+          title: coupe,
+          excerpt:
+            `Le tri baisse la charge (source : Axion-IA — Livrables audit type 2026). ${"Un mot entier ".repeat(20)}`.slice(
+              0,
+              300,
+            ),
+        }),
+      ],
+    });
+    const html = await rendre("ia");
+    expect(html).not.toContain("prat");
+    const extrait = html.match(/<small>([^<]*)<\/small>/)![1]!;
+    expect(extrait).toMatch(/^Le tri baisse la charge\. Un mot/);
+    expect(extrait).toMatch(/ (?:Un|mot|entier)…$/);
+  });
+  it("services : aucun nom en anglais", async () => {
+    avec({
+      services: SERVICES.map((s) => ({ name: s.officialFr, href: s.href })),
+    });
+    const html = await rendre("ia");
+    expect(html).not.toContain("1-to-1");
+    expect(html).toMatch(/href="\/fr\/un-a-un">Coaching IA</);
+    expect(html).toContain("Audit IA");
   });
 });
 

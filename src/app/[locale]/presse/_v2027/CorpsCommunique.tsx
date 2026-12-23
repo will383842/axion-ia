@@ -109,7 +109,10 @@ export function CorpsCommunique2027({ release }: { release: PressReleaseFull }) 
                 <Mail aria-hidden="true" focusable="false" />
                 {BOUTON_CONTACT}
               </a>
-              <a className="cm-lien" href="#texte-communique">
+              <a
+                className="cm-lien"
+                href={release.pdfUrl ? "#pdf-communique" : "#texte-communique"}
+              >
                 {LIEN_LIRE}
               </a>
             </div>
@@ -174,7 +177,7 @@ export function CorpsCommunique2027({ release }: { release: PressReleaseFull }) 
                 </div>
               </div>
               {release.pdfUrl ? (
-                <div className="cm-pdf">
+                <div className="cm-pdf" id="pdf-communique">
                   <object
                     data={`${release.pdfUrl}#view=FitH&toolbar=1`}
                     type="application/pdf"
