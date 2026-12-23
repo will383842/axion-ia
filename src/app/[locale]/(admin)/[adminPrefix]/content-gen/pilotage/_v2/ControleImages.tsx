@@ -23,7 +23,13 @@ function Releve({
   releve,
 }: {
   readonly titre: string;
-  readonly releve: { calculeLe: string; parDefaut: Readonly<Record<string, number>> } | null;
+  readonly releve: {
+    calculeLe: string;
+    parDefaut: Readonly<Record<string, number>>;
+    /** Ce qui a réellement été contrôlé, et son compte : zéro n'est pas « aucun défaut ». */
+    portee: string;
+    controles: number;
+  } | null;
 }) {
   if (releve === null) {
     return <AdminEmptyState title={titre} description="Contrôle jamais lancé ou illisible." />;
@@ -35,7 +41,7 @@ function Releve({
   return (
     <div className="space-y-2">
       <p className="admin-meta-block">
-        {titre} : dernier contrôle le {dateFr(releve.calculeLe)}.
+        {titre} : dernier contrôle le {dateFr(releve.calculeLe)}, {releve.portee}.
       </p>
       <AdminTable
         columns={[
@@ -45,7 +51,13 @@ function Releve({
         rows={lignes}
         getRowId={(l) => l.defaut}
         caption={titre}
-        emptyState={<AdminEmptyState title="Aucun défaut" description="Rien à corriger." />}
+        emptyState={
+          releve.controles > 0 ? (
+            <AdminEmptyState title="Aucun défaut" description="Rien à corriger." />
+          ) : (
+            <AdminEmptyState title="Rien de contrôlé" description="Impossible de conclure." />
+          )
+        }
       />
     </div>
   );
@@ -56,15 +68,41 @@ export function ControleImages({
   plans,
 }: {
   readonly pages: InstantaneImages | null;
-  readonly plans: { calculeLe: string; parDefaut: Readonly<Record<string, number>> } | null;
+  readonly plans: {
+    calculeLe: string;
+    parDefaut: Readonly<Record<string, number>>;
+    plansPages: number;
+    imagesSondees: number;
+  } | null;
 }) {
   return (
     <div className="space-y-4">
       <Releve
         titre="Images des pages"
-        releve={pages ? { calculeLe: pages.calculeLe, parDefaut: pages.agregat.parDefaut } : null}
+        releve={
+          pages
+            ? {
+                calculeLe: pages.calculeLe,
+                parDefaut: pages.agregat.parDefaut,
+                portee: `${pages.releves.length} page(s) contrôlée(s) sur ${pages.totalPages}`,
+                controles: pages.releves.length,
+              }
+            : null
+        }
       />
-      <Releve titre="Plans d'images" releve={plans} />
+      <Releve
+        titre="Plans d'images"
+        releve={
+          plans
+            ? {
+                calculeLe: plans.calculeLe,
+                parDefaut: plans.parDefaut,
+                portee: `${plans.plansPages} plan(s) de pages lu(s), ${plans.imagesSondees} image(s) sondée(s)`,
+                controles: plans.imagesSondees,
+              }
+            : null
+        }
+      />
     </div>
   );
 }

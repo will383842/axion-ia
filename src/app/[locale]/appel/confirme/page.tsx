@@ -417,7 +417,8 @@ function Confirme({
           format={detail.format}
           lienReunion={detail.lienReunion}
           adresse={detail.adresse}
-          montrerDuree={type !== "diagnostic" && type !== "echange_projet"}
+          // LIBELLE-DIAG : aucun type connu (nul, « autre ») = rendez-vous public, sans durée.
+          montrerDuree={formateur || tour || type === "apporteur" || type === "salon"}
         />
       ) : null}
 

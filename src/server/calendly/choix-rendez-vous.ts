@@ -372,6 +372,23 @@ export async function urlDeReprogrammation(rdv: RendezVousAReprogrammer): Promis
   return choix ? urlConfigureeDuChoix(choix) : urlCalendlyAppel();
 }
 
+/**
+ * Le rendez-vous est-il PUBLIC (LIBELLE-DIAG : aucune durée dite) ? Même classement que la
+ * reprogrammation : un type non reconnu retombe sur l'appel public.
+ */
+export function rendezVousEstPublic(rdv: RendezVousAReprogrammer): boolean {
+  const type: TypeRendezVous = estTypeRendezVous(rdv.typeRendezVous)
+    ? rdv.typeRendezVous
+    : classerParNom(rdv.eventTypeName);
+  if (type === "autre") {
+    return !(
+      estEchangeFormateurParNom(rdv.eventTypeName) || estVisioTourDeFranceIa(rdv.eventTypeName)
+    );
+  }
+  const choix = choixDuTypeRendezVous(type);
+  return choix ? configDuChoix(choix).public : true;
+}
+
 /** Le choix correspondant à un type stocké (`null` pour `autre`). */
 export function choixDuType(type: unknown): ChoixRendezVous | null {
   return choixDuTypeRendezVous(type);
