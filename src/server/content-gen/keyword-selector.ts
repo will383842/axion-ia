@@ -199,6 +199,18 @@ function ordreParType(contentType: string | undefined): Prisma.Sql {
                  CASE WHEN k.search_intent IN (${Prisma.join([...intentions])}) AND ${libre} THEN 0 ELSE 1 END,`;
 }
 
+// ── SUJ-S3 : volume de recherche avant ancienneté ──────────────────────────────
+
+/**
+ * Critère placé juste avant « le plus ancien » quand `SUJETS_VOLUME_PRIORITAIRE_ENABLED` est allumé
+ * (ÉTEINT par défaut). Seul un volume connu et positif compte : inconnu (ou zéro) laisse l'ordre
+ * actuel. Même garde de 90 jours que SUJ-S2, sinon les plus gros volumes reviendraient sans fin.
+ */
+function ordreParVolume(): Prisma.Sql {
+  if (process.env.SUJETS_VOLUME_PRIORITAIRE_ENABLED !== "true") return Prisma.empty;
+  return Prisma.sql`CASE WHEN k.search_volume > 0 AND (k.last_used_at IS NULL OR k.last_used_at < NOW() - INTERVAL '90 days') THEN k.search_volume END DESC NULLS LAST,`;
+}
+
 /**
  * Sélectionne le prochain keyword + ses métadonnées (intent + cluster).
  *
@@ -223,6 +235,7 @@ export async function selectKeywordRich(
   const { vertical, campaignId, city, rotationSeed, jobId, surErreurBase, surSujetsSautes } =
     options;
   const preferenceType = ordreParType(options.contentType);
+  const preferenceVolume = ordreParVolume();
 
   // ⚠️ Fix 2026-08-15 — le mode géo était placé ICI, AVANT la base, et il
   // court-circuitait donc le vivier pour TOUT job portant une ville.
@@ -331,6 +344,7 @@ export async function selectKeywordRich(
         ORDER BY ${preferenceType}
                  c.cluster_last ASC NULLS FIRST,
                  CASE WHEN k.term ~* ${MOTIF_QUESTION_DIRIGEANT_SQL} THEN 0 ELSE 1 END,
+                 ${preferenceVolume}
                  k.last_used_at ASC NULLS FIRST,
                  k.search_volume DESC NULLS LAST,
                  k.usage_count ASC,
