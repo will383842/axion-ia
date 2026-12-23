@@ -18,7 +18,7 @@ export const ERREUR_PUBLICATION_NON_ENFILEE = "publication_non_enfilee";
 
 /** Redis coupé : BullMQ garde les commandes en attente ; sans délai l'action ne rendrait jamais la main. */
 const DELAI_FILE_MS = 8000;
-function avecDelai<T>(p: Promise<T>, quoi: string): Promise<T> {
+export function avecDelai<T>(p: Promise<T>, quoi: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const t = setTimeout(
       () => reject(new Error(`redis_delai : ${quoi} sans réponse en ${DELAI_FILE_MS} ms`)),
