@@ -1,4 +1,4 @@
-// Server component — section « Un prix de départ pour chaque service »
+// Server component — section « Un repère de prix pour chaque service »
 // adaptée aux pages villes (Will 2026-05-26). Reprise visuelle du patron
 // home `[locale]/page.tsx` lignes 842-1095, avec H2 régionalisé par ville
 // pour anti-duplicate-content. Pas de client interactivité — Server Component
@@ -111,14 +111,14 @@ export function PricingGridVille({ isFr, villeNameFr, loc }: PricingGridVillePro
                 aria-hidden="true"
                 className="bg-terracotta mr-3 inline-block h-1.5 w-1.5 rounded-full align-middle"
               />
-              {PRIX_PUBLICS_AFFICHES ? "Tarifs transparents" : "Tarifs sur devis"}
+              {PRIX_PUBLICS_AFFICHES ? "Repères de prix" : "Tarifs sur devis"}
             </p>
             <h2
               id={`pricing-ville-${villeNameFr.toLowerCase().replace(/\s+/g, "-")}-heading`}
               className="text-fg text-[clamp(2rem,4vw,3.5rem)] leading-[1.04] font-semibold tracking-tight"
             >
               {PRIX_PUBLICS_AFFICHES
-                ? `Un prix de départ pour chaque service à `
+                ? `Un repère de prix pour chaque service à `
                 : `Un devis sur mesure pour chaque service à `}
               <span
                 className="italic-editorial text-terracotta"
@@ -129,7 +129,7 @@ export function PricingGridVille({ isFr, villeNameFr, loc }: PricingGridVillePro
             </h2>
             <p className="text-fg-soft mx-auto mt-5 max-w-2xl text-base leading-relaxed sm:text-lg">
               {PRIX_PUBLICS_AFFICHES
-                ? `Chaque projet est unique — la complexité dépend de votre infrastructure, de vos process et de votre maturité IA. Voici les prix de départ par service à ${villeNameFr}. Le devis précis se construit ensemble, après diagnostic.`
+                ? `Chaque projet est unique — la complexité dépend de votre infrastructure, de vos process et de votre maturité IA. Voici des repères de prix par service à ${villeNameFr}. Le devis précis se construit ensemble, après diagnostic.`
                 : `Chaque projet est unique — la complexité dépend de votre infrastructure, de vos process et de votre maturité IA. Voici les cinq services proposés à ${villeNameFr} : le devis se construit ensemble, après un premier échange.`}
             </p>
           </div>

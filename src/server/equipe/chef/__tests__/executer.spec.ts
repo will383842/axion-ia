@@ -184,11 +184,28 @@ describe("executerChef (lot 5)", () => {
     },
   );
 
-  it("examen éteint : aucune page ne peut être déclarée prête", async () => {
+  it("aperçu non vu · examen éteint : aucune page ne peut être déclarée prête", async () => {
     const { db, deps, d } = monter({ examenActif: false });
     expect(await executerChef("c1", deps)).toBe("non_rendu");
     expect(d.examiner).not.toHaveBeenCalled();
     expect(statutsEcrits(db)).toEqual(["en_apercu"]);
+    expect(d.alerterBloquee).toHaveBeenCalledWith("m1", "examen_eteint");
+  });
+
+  it("parti d'un brouillon · examen éteint : aucune page ne peut être déclarée prête", async () => {
+    const { db, deps, d } = monter({
+      ligne: {
+        id: "c1",
+        memberId: "m1",
+        nature: "chef",
+        etat: "en_attente",
+        constats: { depuis: "brouillon" },
+      },
+      examenActif: false,
+    });
+    expect(await executerChef("c1", deps)).toBe("non_rendu");
+    expect(d.examiner).not.toHaveBeenCalled();
+    expect(statutsEcrits(db)).toEqual(["a_valider"]);
     expect(d.alerterBloquee).toHaveBeenCalledWith("m1", "examen_eteint");
   });
 

@@ -24,6 +24,7 @@ import {
   type LieuTrouve,
 } from "@/server/actions/equipe/collaborateurs";
 import { deposerPhotoAction, retirerPhotoAction } from "@/server/actions/equipe/photo";
+import { annoncerMiseEnLigne, phraseDesConseils, phrasesDuBilan } from "./bilan-mise-en-ligne";
 import {
   enregistrerEnBrouillon,
   refuserFiche,
@@ -68,6 +69,9 @@ export interface FicheInitiale {
   categoryAnswers: unknown;
   /** Posé à l'envoi (lieu ambigu) ; la console ne le recalcule pas. */
   departementAPreciser?: boolean;
+  /** Fiche d'apporteur : la photo actuelle est validée, ou une autre a été demandée. */
+  photoValidee?: boolean;
+  photoARefaire?: boolean;
 }
 
 const liste = (s: string): string[] =>
@@ -153,6 +157,7 @@ export function CollaborateurForm({
   const [erreur, setErreur] = useState<string | null>(() => reprendreRefus(initial.id));
   const [champs, setChamps] = useState<Record<string, string>>({});
   const [info, setInfo] = useState<string | null>(null);
+  const [conseils, setConseils] = useState<string | null>(null);
   const [avertissement, setAvertissement] = useState<string | null>(null);
   const [avertissementPhoto, setAvertissementPhoto] = useState<string | null>(null);
   /** Statut du lien de retrait à la dernière publication (renvoi proposé en validation). */
@@ -210,6 +215,7 @@ export function CollaborateurForm({
     demarrer(async () => {
       setErreur(null);
       setInfo(null);
+      setConseils(null);
       setAvertissement(null);
       setAvertissementPhoto(null);
       setChamps({});
@@ -233,6 +239,7 @@ export function CollaborateurForm({
     demarrer(async () => {
       setErreur(null);
       setInfo(null);
+      setConseils(null);
       setAvertissement(null);
       setAvertissementPhoto(null);
       setChamps({});
@@ -258,17 +265,21 @@ export function CollaborateurForm({
     demarrer(async () => {
       setErreur(null);
       setInfo(null);
+      setConseils(null);
       setAvertissement(null);
       setAvertissementPhoto(null);
       setStatutLien(null);
       setChamps({});
-      const r = await appelSurErreur(() => publierCollaborateur(f.id));
+      const r = await appelSurErreur(() =>
+        publierCollaborateur(f.id, undefined, undefined, f.version),
+      );
       if (!r.ok) {
         setErreur(r.erreur);
         setChamps(r.champs ?? {});
         return;
       }
-      setInfo("Fiche publiée.");
+      setInfo(phrasesDuBilan(r));
+      setConseils(phraseDesConseils(r));
       // Statut mis à jour localement : le bouton « Renvoyer le lien » apparaît sans rechargement.
       setF((p) => ({ ...p, status: "publie" }));
       if (r.lienRetrait !== "ok") {
@@ -282,6 +293,7 @@ export function CollaborateurForm({
     demarrer(async () => {
       setErreur(null);
       setInfo(null);
+      setConseils(null);
       setAvertissement(null);
       setAvertissementPhoto(null);
       setStatutLien(null);
@@ -296,7 +308,14 @@ export function CollaborateurForm({
         router.refresh();
         return;
       }
-      setInfo("Page en ligne. Cache vidé, plan du site et liste à jour.");
+      setInfo(phrasesDuBilan(r));
+      setConseils(phraseDesConseils(r));
+      annoncerMiseEnLigne({
+        prenom: f.firstName,
+        bilan: phrasesDuBilan(r),
+        conseils: phraseDesConseils(r),
+        avertissement: r.lienRetrait !== "ok" ? messageLienRetrait(r.lienRetrait) : null,
+      });
       // Statut mis à jour localement : le bouton « Renvoyer le lien » apparaît sans rechargement.
       setF((p) => ({ ...p, status: "publie" }));
       if (r.lienRetrait !== "ok") {
@@ -310,6 +329,7 @@ export function CollaborateurForm({
     demarrer(async () => {
       setErreur(null);
       setInfo(null);
+      setConseils(null);
       setAvertissement(null);
       setAvertissementPhoto(null);
       setChamps({});
@@ -390,6 +410,7 @@ export function CollaborateurForm({
           </p>
         ) : null}
         {info ? <p role="status">{info}</p> : null}
+        {conseils ? <p>{conseils}</p> : null}
         {avertissement ? (
           <p role="alert" className="text-[color:var(--color-admin-destructive)]">
             {avertissement}
@@ -706,6 +727,19 @@ export function CollaborateurForm({
             </AdminButton>
           ) : null}
         </div>
+        {f.id && !f.consentPublication && f.status !== "publie" ? (
+          <p>
+            {modeValidation ? "« Valider et mettre en ligne »" : "« Mettre en ligne »"} reste grisé
+            tant que l&apos;accord de publication n&apos;est pas enregistré.
+          </p>
+        ) : null}
+        {modeValidation && ficheDApporteur && aPhoto && !f.photoValidee ? (
+          <p>
+            {f.photoARefaire
+              ? "Vous avez demandé une autre photo : attendez la nouvelle, ou validez celle-ci avec le bouton photo."
+              : "Valider et mettre en ligne valide aussi cette photo."}
+          </p>
+        ) : null}
         {modeValidation && f.id ? (
           <section aria-label="Refus" className="border-terracotta space-y-2 rounded border p-4">
             <h2 className="text-lg font-semibold">Refuser cette fiche</h2>
@@ -814,6 +848,7 @@ export function CollaborateurForm({
                   demarrer(async () => {
                     setErreur(null);
                     setInfo(null);
+                    setConseils(null);
                     setAvertissement(null);
                     setAvertissementPhoto(null);
                     const r = await appelSurErreur(() =>
@@ -839,12 +874,6 @@ export function CollaborateurForm({
               </AdminButton>
             </div>
           </section>
-        ) : null}
-        {f.id && !f.consentPublication && f.status !== "publie" ? (
-          <p>
-            « Mettre en ligne » reste grisé tant que l&apos;accord de publication n&apos;est pas
-            enregistré.
-          </p>
         ) : null}
         {f.id ? (
           <p>

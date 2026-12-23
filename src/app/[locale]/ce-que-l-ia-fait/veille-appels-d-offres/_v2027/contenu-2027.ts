@@ -15,7 +15,7 @@ export const H1 = "Votre veille d’appels d’offres faite par l’IA, les bons
 export const EN_BREF =
   "Axion-IA.com met en place, pour les entreprises partout en France, une veille : chaque jour, elle garde les appels d’offres de votre activité. Chacun arrive avec un premier avis, à regarder ou à écarter. Vous lisez le dossier et vous décidez.";
 export const IMAGE_PARTAGE = {
-  url: "/images/cas/veille-appels-d-offres-1200x630.jpg",
+  url: "/images/cas/veille-appels-d-offres-1200x630.jpg?v=2",
   type: "image/jpeg",
   largeur: 1200,
   hauteur: 630,

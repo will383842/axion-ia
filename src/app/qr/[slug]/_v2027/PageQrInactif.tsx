@@ -14,6 +14,7 @@ import {
   EMAIL,
   H1,
   KICK,
+  LOGO,
   PHRASE,
   PIED,
   TITRE_AUTRES,
@@ -23,6 +24,14 @@ export function PageQrInactif() {
   return (
     <CadrePage2027 cle={CLE_PAGE}>
       <FeuillePage2027 cle="landings-portes" />
+      <header className="lp-tete">
+        <div className="p27-in">
+          <a className="lp-logo" href={LOGO.href}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- document autonome : même balisage que `html-qr.tsx` */}
+            <img src={LOGO.src} alt={LOGO.alt} width={LOGO.largeur} height={LOGO.hauteur} />
+          </a>
+        </div>
+      </header>
       <main>
         <section className="lp-hero" aria-labelledby="lp-h1">
           <div className="p27-in">
