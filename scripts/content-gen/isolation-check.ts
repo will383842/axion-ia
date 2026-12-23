@@ -758,6 +758,8 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/lib/seo/indexabilite-plan.ts",
   "src/lib/seo/titre-article-par-chemin.ts",
   // Pilotage SEO : clients Search Console et Bing, fournisseurs Claude avec leur registre de dépense, sources d'opportunités et plan 365, réutilisés plutôt que recopiés.
+  "src/server/seo-pilotage/lecture-unique/__tests__/geo-concurrents.spec.ts",
+  "src/server/seo-pilotage/lecture-unique/geo-concurrents.ts",
   "src/server/seo-pilotage/actions/__tests__/proposer-reel-rotation.spec.ts",
   "src/server/seo-pilotage/actions/__tests__/proposer-reel.spec.ts",
   "src/server/seo-pilotage/actions/__tests__/proposer-tache.spec.ts",
@@ -814,6 +816,8 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "scripts/seo/liens-kb-fact-retirees.ts",
   "scripts/seo/notifier-offres-google.ts",
   // Tests : ils importent le domaine pour le vérifier ou le simuler, rien ne part en production.
+  "src/lib/knowledge/visuel-fiche.test.ts",
+  "tests/unit/refonte/connaissances-visuel.spec.tsx",
   "src/app/[locale]/(admin)/[adminPrefix]/analytics/__tests__/redirections-visibilite.spec.ts",
   "src/app/[locale]/__tests__/audit-pages-cibles-2026-12.spec.tsx",
   "src/app/apporteur/dossier/[id]/[jeton]/ma-page/actions-v2-choix.spec.ts",
