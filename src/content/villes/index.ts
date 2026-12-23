@@ -85,6 +85,7 @@ import { VILLEURBANNE_COPY } from "./copy/villeurbanne";
 // ci-dessous (les manuelles gagnent en cas de slug collision via spread order).
 import { AUTO_GENERATED_COPIES_BY_SLUG } from "./copy/_auto-generated-index";
 import { resolvePriceTokensDeep } from "@/content/pricing-tokens";
+import { nettoyerCopieVille } from "./nettoyage-promesses";
 
 export type { VilleData } from "./data/types";
 export type { VilleCopy, VilleFaq } from "./copy/types";
@@ -160,7 +161,8 @@ export const VILLES: ReadonlyArray<Ville> = RAW_VILLES.map((v) => {
   // appliquée ICI (couche données) pour couvrir TOUS les consommateurs de
   // `.copy` — hub ville (async), pages région/sitemap/opengraph (sync direct),
   // VilleServicePageTemplate — sans dépendre d'un point de rendu unique.
-  if (copy) base.copy = resolvePriceTokensDeep(copy, "fr");
+  // Puis retrait des promesses non prouvées (`nettoyage-promesses.ts`).
+  if (copy) base.copy = nettoyerCopieVille(resolvePriceTokensDeep(copy, "fr"));
   if (economicData) base.economicData = economicData;
   return base;
 });
