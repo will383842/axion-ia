@@ -3,12 +3,25 @@
  * manifeste lu où qu'il soit, objets sans extension jugés sur leurs premiers octets.
  */
 import { deflateRawSync } from "node:zlib";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { fabriquerZip } from "@/lib/contact/__tests__/zip-de-test";
 import { MESSAGES_PIECES_JOINTES } from "@/lib/contact/pieces-jointes";
 import { MESSAGES_PIECES_EMAIL } from "@/lib/email-manuel/pieces-jointes";
 import { ScruteurPieceJointe } from "@/server/contact/octets-pieces-jointes";
+
+/** Ce que le contrôle décompresse réellement : appels et octets rendus. */
+const zlib = vi.hoisted(() => ({ appels: 0, octets: 0 }));
+vi.mock("node:zlib", async (original) => {
+  const reel = await original<typeof import("node:zlib")>();
+  const inflateRawSync = (...a: Parameters<typeof reel.inflateRawSync>) => {
+    zlib.appels++;
+    const r = reel.inflateRawSync(...a) as unknown as Buffer | { buffer: Buffer };
+    zlib.octets += "buffer" in r && Buffer.isBuffer(r.buffer) ? r.buffer.length : 0;
+    return r;
+  };
+  return { ...reel, default: { ...reel, inflateRawSync }, inflateRawSync };
+});
 
 type Entree = readonly [string, string | Uint8Array];
 const MIMETYPE: Entree = ["mimetype", "application/vnd.oasis.opendocument.text"];
@@ -67,6 +80,7 @@ function declarerCompressee(o: Uint8Array, nom: string): Uint8Array {
 const presser = (clair: string | Buffer) => deflateRawSync(clair);
 const GROS: Entree = ["Pictures/gros.bin", "a".repeat(7 * 1024 * 1024)];
 
+beforeEach(() => Object.assign(zlib, { appels: 0, octets: 0 }));
 afterEach(() => vi.restoreAllMocks());
 
 describe("coût borné (pas de gel du serveur)", () => {
@@ -86,20 +100,136 @@ describe("coût borné (pas de gel du serveur)", () => {
   });
 });
 
+/**
+ * `n` en-têtes cachés sans extension, compressés, dont le champ « extra » mène
+ * tous à la MÊME zone (31 octets d'en-tête et de nom chacun).
+ */
+function chevauchants(n: number, zone: Buffer): Buffer {
+  const entetes = Array.from({ length: n }, (_, k) => {
+    const b = Buffer.alloc(31);
+    b.writeUInt32LE(0x04034b50, 0);
+    b.writeUInt16LE(8, 8);
+    b.writeUInt16LE(1, 26);
+    b.writeUInt16LE((n - k - 1) * 31, 28);
+    b.write("x", 30);
+    return b;
+  });
+  return Buffer.concat([...entetes, zone]);
+}
+
+/** Déclare compressées toutes les entrées `nom*` (leurs octets le sont déjà). */
+function toutesCompressees(o: Uint8Array, prefixe: string): Uint8Array {
+  const b = Buffer.from(o);
+  for (let i = b.indexOf("PK\u0001\u0002"); i >= 0; i = b.indexOf("PK\u0001\u0002", i + 4)) {
+    if (!b.toString("utf8", i + 46, i + 46 + b.readUInt16LE(i + 28)).startsWith(prefixe)) continue;
+    b.writeUInt16LE(8, i + 10);
+    b.writeUInt16LE(8, b.readUInt32LE(i + 42) + 8);
+  }
+  return new Uint8Array(b);
+}
+
+describe("budget de décompression cumulé par fichier", () => {
+  it("des entrées chevauchantes vers une même zone très compressée : arrêt au budget", () => {
+    const zone = presser(Buffer.alloc(4 * 1024 * 1024));
+    const o = odt(["Pictures/a.bin", chevauchants(2000, zone)], SAIN);
+    expect(juger(o, 64 * 1024)).toMatchObject({ ok: false, motif: "contenu" });
+    expect(zlib.octets).toBeLessThan(34 * 1024 * 1024);
+    expect(zlib.appels).toBeLessThan(2000);
+  });
+
+  it("des milliers de petites entrées compressées : le nombre d'appels est borné", () => {
+    const petit = presser("abcdefghijklmnop");
+    const entrees = Array.from({ length: 10_100 }, (_, k): Entree => [`P/${k}.bin`, petit]);
+    const o = toutesCompressees(odt(SAIN, ...entrees), "P/");
+    expect(juger(o)).toMatchObject({ ok: false, motif: "contenu" });
+    expect(zlib.appels).toBeLessThanOrEqual(10_000);
+  });
+
+  it("un document de 500 entrées compressées reste accepté", () => {
+    const petit = presser("<x/>".repeat(100));
+    const entrees = Array.from({ length: 500 }, (_, k): Entree => [`P/${k}.xml`, petit]);
+    expect(juger(toutesCompressees(odt(SAIN, ...entrees), "P/"))).toMatchObject({ ok: true });
+  });
+
+  it("un en-tête local au nom vide est refusé", () => {
+    const o = odt(["Pictures/a.bin", cachee(["", "x"])], SAIN);
+    expect(juger(o)).toMatchObject({ ok: false, motif: "contenu" });
+  });
+});
+
+describe("plafond d'en-têtes locaux, sans chevauchement ni nom anormal", () => {
+  const entete = cachee(["a.txt", ""]);
+  it.each([
+    [19_000, true],
+    [20_000, false],
+  ])("%i en-têtes cachés avec extension : accepté = %s", (n, ok) => {
+    const o = odt(["Pictures/a.bin", repete(entete, n)], SAIN);
+    expect(juger(o, 64 * 1024)).toMatchObject({ ok });
+  });
+});
+
+describe("chaque entrée du répertoire central a son en-tête local", () => {
+  const REFUS = { ok: false, motif: "contenu" };
+  const IMAGE: Entree = ["Pictures/a.png", "PNG-donnees"];
+  /** Retouche l'entrée `nom` d'un ODT dont le manifeste et l'image sont loin de la fin. */
+  function retouche(nom: string, f: (b: Buffer, p: ReturnType<typeof positions>) => void) {
+    const b = Buffer.from(odt(IMAGE, SAIN, GROS));
+    f(b, positions(b, nom));
+    return juger(b, 64 * 1024);
+  }
+
+  it("témoin : accepté sans retouche", () => {
+    expect(retouche("Pictures/a.png", () => {})).toMatchObject({ ok: true });
+  });
+
+  it.each(["Pictures/a.png", "META-INF/manifest.xml", "content.xml"])(
+    "position sans en-tête local (%s)",
+    (nom) => {
+      expect(retouche(nom, (b, p) => b.writeUInt32LE(p.locale + 1, p.centrale + 42))).toMatchObject(
+        REFUS,
+      );
+    },
+  );
+
+  it.each(["Pictures/a.png", "content.xml"])("nom local différent (%s)", (nom) => {
+    expect(retouche(nom, (b, p) => b.write("Z", p.locale + 30))).toMatchObject(REFUS);
+  });
+
+  it.each(["Pictures/a.png", "content.xml"])("méthode locale différente (%s)", (nom) => {
+    expect(retouche(nom, (b, p) => b.writeUInt16LE(8, p.locale + 8))).toMatchObject(REFUS);
+  });
+
+  it("entrées qui se chevauchent", () => {
+    expect(retouche("content.xml", (b, p) => b.writeUInt32LE(200, p.centrale + 20))).toMatchObject(
+      REFUS,
+    );
+  });
+
+  it("données qui débordent sur le répertoire central", () => {
+    const b = Buffer.from(odt(SAIN, IMAGE));
+    b.writeUInt32LE(500, positions(b, "Pictures/a.png").centrale + 20);
+    expect(juger(b)).toMatchObject(REFUS);
+  });
+});
+
 describe("un leurre ne masque pas la suite", () => {
+  const DECOUPES_FINES = [7, ...DECOUPES];
   const BASIC: Entree = ["Basic/Standard/M.xml", "Sub Main"];
 
-  it.each(DECOUPES)("nom annoncé au-delà des octets reçus (pas %s)", (pas) => {
+  it.each(DECOUPES_FINES)("nom annoncé au-delà des octets reçus (pas %s)", (pas) => {
     const o = odt(SAIN, ["Pictures/a.bin", Buffer.concat([leurre(0xffff), cachee(BASIC)])]);
     expect(juger(o, pas)).toMatchObject({ ok: false });
   });
 
-  it.each(DECOUPES)("nom court qui dépasse la fin : la suite est examinée (pas %s)", (pas) => {
-    const o = odt(SAIN, ["Pictures/a.bin", Buffer.concat([leurre(1000), cachee(BASIC)])]);
-    expect(juger(o, pas)).toMatchObject({ ok: false, motif: "macros" });
-  });
+  it.each(DECOUPES_FINES)(
+    "nom court qui dépasse la fin : la suite est examinée (pas %s)",
+    (pas) => {
+      const o = odt(SAIN, ["Pictures/a.bin", Buffer.concat([leurre(1000), cachee(BASIC)])]);
+      expect(juger(o, pas)).toMatchObject({ ok: false, motif: "macros" });
+    },
+  );
 
-  it.each(DECOUPES)("en-tête resté en attente à la fin : refusé (pas %s)", (pas) => {
+  it.each(DECOUPES_FINES)("en-tête resté en attente à la fin : refusé (pas %s)", (pas) => {
     const o = odt(SAIN, ["Pictures/a.bin", leurre(1000)]);
     expect(juger(o, pas)).toMatchObject({ ok: false, motif: "contenu" });
   });
@@ -143,6 +273,12 @@ describe("programmes et objets embarqués", () => {
   it.each(DECOUPES)("« Object 1 » ancien fichier Office, stocké (pas %s)", (pas) => {
     const o = odt(["Object 1", objetOle], SAIN, GROS);
     expect(juger(o, pas)).toMatchObject({ ok: false, motif: "contenu" });
+  });
+
+  it.each(["x.bin", "Pictures/image.png", "a/objet.xml"])("objet OLE sous « %s »", (nom) => {
+    expect(juger(odt([nom, objetOle], SAIN))).toMatchObject({ ok: false, motif: "contenu" });
+    const c = declarerCompressee(odt([nom, presser(objetOle)], SAIN), nom);
+    expect(juger(c)).toMatchObject({ ok: false, motif: "contenu" });
   });
 
   it.each(DECOUPES)("« Object 1 » ancien fichier Office, compressé (pas %s)", (pas) => {

@@ -250,8 +250,14 @@ const TAILLE_MAX_MANIFESTE = 1024 * 1024;
 const TAILLE_MAX_NOM_LOCAL = 1024;
 /** En-têtes locaux examinés au plus : borne le coût de faux en-têtes chevauchants. */
 const MAX_ENTETES_LOCAUX = 20_000;
-/** Octets gardés d'une entrée sans extension pour en lire la signature. */
+/** Octets gardés du début d'une entrée pour en lire la signature. */
 const TAILLE_DEBUT_OBJET = 512;
+/**
+ * Budget CUMULÉ par fichier pour lire les signatures : les entrées peuvent se
+ * chevaucher et viser toutes la même zone très compressée. Au-delà : refusé.
+ */
+const MAX_DECOMPRESSIONS = 10_000;
+const MAX_OCTETS_DECOMPRESSES = 32 * 1024 * 1024;
 /** Fin du fichier gardée pour relire le répertoire central. */
 const TAILLE_QUEUE_ODT = TAILLE_MAX_REPERTOIRE_ZIP + 1024 * 1024;
 
@@ -262,24 +268,25 @@ function sansFinNeutre(n: string): string {
   return n.slice(0, fin);
 }
 
-/** Un FICHIER sans extension (`Object 1`) : son contenu seul dit ce qu'il est. */
-function sansExtension(nomEntree: string): boolean {
-  if (nomEntree.endsWith("/")) return false;
-  const n = sansFinNeutre(nomEntree);
-  return !n.slice(n.lastIndexOf("/") + 1).includes(".");
+/** Ce qu'il reste à décompresser pour UN fichier. */
+interface Budget {
+  appels: number;
+  octets: number;
 }
 
 /**
  * Les premiers octets d'une entrée sont-ils ceux d'un ancien fichier Office
- * (objet OLE) ? Illisible ou indécidable : refusé. `debut` = les premiers octets
- * de ses données, `methode` = celle de l'en-tête local.
+ * (objet OLE) ? Illisible, indécidable ou budget épuisé : refusé. `debut` = les
+ * premiers octets de ses données, `methode` = celle de l'en-tête local.
  */
-function debutRefuse(debut: Uint8Array, methode: number): boolean {
+function debutRefuse(debut: Uint8Array, methode: number, budget: Budget): boolean {
   if (commencePar(debut, OLE)) return true;
   if (methode === 0) return false;
   if (methode !== 8) return true;
   // Par tranches croissantes : on ne décompresse que de quoi lire la signature.
+  // Un appel rend au plus ~1 032 fois sa tranche (528 Ko) : le budget borne la somme.
   for (let n = 64; ; n *= 2) {
+    if (--budget.appels < 0) return true;
     const tranche = debut.subarray(0, n);
     let lu: { buffer: Buffer; engine: { bytesWritten: number } };
     try {
@@ -290,6 +297,8 @@ function debutRefuse(debut: Uint8Array, methode: number): boolean {
     } catch {
       return true;
     }
+    budget.octets -= lu.buffer.length;
+    if (budget.octets < 0) return true;
     if (lu.buffer.length >= OLE.length) return commencePar(lu.buffer, OLE);
     // Flux terminé avant 8 octets : ce n'est pas un fichier Office.
     if (lu.engine.bytesWritten < tranche.length) return false;
@@ -340,15 +349,27 @@ function motifNomOdt(nomEntree: string): MotifRefus | null {
   return null;
 }
 
+/** Un en-tête local vu pendant le flux. */
+interface EnteteLocal {
+  /** Octets du nom, tels quels (deux noms invalides ne se confondent pas). */
+  readonly nom: string;
+  readonly methode: number;
+  /** Position ABSOLUE de ses données. */
+  readonly donnees: number;
+}
+
 /**
  * Le répertoire central relu en entier : archive chiffrée, tailles démesurées,
- * données cachées avant ou après, manifeste qui annonce un chiffrement ou des
- * macros. `queue` = les derniers octets du fichier, `taille` = sa taille réelle.
+ * données cachées avant ou après, entrée sans en-tête local concordant ou qui en
+ * chevauche une autre, manifeste qui annonce un chiffrement ou des macros.
+ * `queue` = les derniers octets du fichier, `taille` = sa taille réelle,
+ * `locaux` = les en-têtes locaux vus, par position.
  */
 function motifStructureOdt(
   queue: Uint8Array,
   taille: number,
   capte: Capture | null,
+  locaux: ReadonlyMap<number, EnteteLocal>,
 ): MotifRefus | null {
   const decalage = taille - queue.length;
   let eocd = queue.length - 22;
@@ -366,6 +387,7 @@ function motifStructureOdt(
   let lues = 0;
   let decompresse = 0;
   let manifeste: { methode: number; comprime: number; local: number } | null = null;
+  const plages: Array<readonly [debut: number, fin: number]> = [];
   while (i + 46 <= eocd) {
     if (u32(queue, i) !== 0x02014b50) return "contenu";
     if ((u16(queue, i + 8) & 0x1) !== 0) return "contenu"; // entrée chiffrée
@@ -378,12 +400,18 @@ function motifStructureOdt(
     for (let j = i + 46 + lNom; j + 4 <= i + 46 + lNom + lExtra; j += 4 + u16(queue, j + 2)) {
       if (u16(queue, j) === 0x7075) return "contenu";
     }
-    // Une méthode annoncée différemment d'un côté et de l'autre : deux lectures.
-    if (sansExtension(nom)) {
-      const local = u32(queue, i + 42) - decalage;
-      if (local >= 0 && local + 10 <= queue.length && u16(queue, local + 8) !== u16(queue, i + 10))
-        return "contenu";
+    // L'en-tête local désigné doit exister, avec le même nom et la même méthode :
+    // sinon deux logiciels liraient deux choses différentes.
+    const position = u32(queue, i + 42);
+    const local = locaux.get(position);
+    if (
+      !local ||
+      local.methode !== u16(queue, i + 10) ||
+      local.nom !== Buffer.from(queue.subarray(i + 46, i + 46 + lNom)).toString("latin1")
+    ) {
+      return "contenu";
     }
+    plages.push([position, local.donnees + u32(queue, i + 20)]);
     if (nom.toLowerCase() === "meta-inf/manifest.xml") {
       if (manifeste) return "contenu";
       manifeste = {
@@ -397,6 +425,15 @@ function motifStructureOdt(
   }
   if (i !== eocd || lues !== nombre) return "contenu";
   if (decompresse > TAILLE_MAX_DECOMPRESSEE_ODT) return "contenu";
+  // Les entrées se suivent avant le répertoire, sans chevauchement (un intervalle
+  // reste permis : le descripteur de données de LibreOffice s'y loge).
+  plages.sort((x, y) => x[0] - y[0]);
+  let finPrecedente = 0;
+  for (const [debut, fin] of plages) {
+    if (debut < finPrecedente) return "contenu";
+    finPrecedente = fin;
+  }
+  if (finPrecedente > debutRepertoire) return "contenu";
   return manifeste ? motifManifeste(manifeste, capte) : null;
 }
 
@@ -467,8 +504,8 @@ export function analyserRepertoirePieceJointe(
  * macros d'un Office ancien (flux `_VBA_PROJECT`, n'importe où), un caractère de
  * contrôle au milieu d'un texte, les entrées cachées d'un ODT. Le recouvrement
  * entre deux morceaux garde un motif coupé en deux. D'un ODT ne sont gardés que
- * la FIN (répertoire central, 5 Mo au plus), le manifeste (1 Mo au plus) et le
- * début des entrées sans extension.
+ * la FIN (répertoire central, 5 Mo au plus), le manifeste (1 Mo au plus), le
+ * début de chaque entrée et le nom de chaque en-tête local (20 000 au plus).
  */
 export class ScruteurPieceJointe {
   private queue = new Uint8Array(0);
@@ -478,6 +515,11 @@ export class ScruteurPieceJointe {
   private total = 0;
   private manifeste: Capture | null = null;
   private objets: Capture[] = [];
+  private readonly locaux = new Map<number, EnteteLocal>();
+  private readonly budget: Budget = {
+    appels: MAX_DECOMPRESSIONS,
+    octets: MAX_OCTETS_DECOMPRESSES,
+  };
   private entetes = 0;
   private readonly decodeur = new TextDecoder("utf-8");
   /** En-têtes déjà examinés que le recouvrement fera relire. */
@@ -534,7 +576,7 @@ export class ScruteurPieceJointe {
       let fin = Infinity;
       if (i + 30 <= vue.length) {
         const lNom = u16(vue, i + 26);
-        if (lNom > TAILLE_MAX_NOM_LOCAL) {
+        if (lNom === 0 || lNom > TAILLE_MAX_NOM_LOCAL) {
           this.motif = "contenu";
           break;
         }
@@ -563,6 +605,11 @@ export class ScruteurPieceJointe {
     if (this.motif) return;
     const debut = base + fin + u16(vue, i + 28);
     const methode = u16(vue, i + 8);
+    this.locaux.set(base + i, {
+      nom: Buffer.from(vue.subarray(i + 30, fin)).toString("latin1"),
+      methode,
+      donnees: debut,
+    });
     if (nom.toLowerCase() === "meta-inf/manifest.xml") {
       // Un seul : un second en-tête à ce nom cacherait lequel sera lu.
       if (this.manifeste) {
@@ -571,7 +618,8 @@ export class ScruteurPieceJointe {
       }
       this.manifeste = new Capture(base + i, debut, methode, TAILLE_MAX_MANIFESTE);
       this.manifeste.alimenter(vue, base);
-    } else if (sansExtension(nom)) {
+    } else {
+      // Toute entrée, quelle que soit son extension : un objet OLE se renomme.
       const objet = new Capture(base + i, debut, methode, TAILLE_DEBUT_OBJET);
       if (objet.alimenter(vue, base)) this.juger(objet);
       else this.objets.push(objet);
@@ -588,7 +636,9 @@ export class ScruteurPieceJointe {
   }
 
   private juger(objet: Capture): void {
-    if (!this.motif && debutRefuse(objet.octets, objet.methode)) this.motif = "contenu";
+    if (!this.motif && debutRefuse(objet.octets, objet.methode, this.budget)) {
+      this.motif = "contenu";
+    }
   }
 
   verdict(nom: string): ResultatAnalyse {
@@ -597,7 +647,12 @@ export class ScruteurPieceJointe {
     if (this.motif) return refus(this.motif, nom);
     if (this.enAttente) return refus("contenu", nom);
     if (this.format === "odt") {
-      const motif = motifStructureOdt(Buffer.concat(this.derniers), this.total, this.manifeste);
+      const motif = motifStructureOdt(
+        Buffer.concat(this.derniers),
+        this.total,
+        this.manifeste,
+        this.locaux,
+      );
       if (motif) return refus(motif, nom);
     }
     return { ok: true, format: this.format, mime: FORMATS_PIECE_JOINTE[this.format].mime };
