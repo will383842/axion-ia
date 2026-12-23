@@ -11,6 +11,7 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import {
   chargerAujourdhui,
   chargerCalendrierGoogle,
+  chargerResultatsEnrichis,
   chargerDecisionsSeo,
   chargerIaBing,
   chargerProspectsObjectifs,
@@ -19,6 +20,7 @@ import {
   chargerObjectifs,
   chargerMajArticlesAValider,
   chargerIndexationSeo,
+  chargerAmeliorationsSeo,
   chargerMotifsSeo,
   chargerCorrectionsIndexation,
   chargerPilotageSeo,
@@ -26,6 +28,7 @@ import {
 } from "@/server/actions/content-gen/pilotage";
 import { chargerProspects } from "@/server/actions/content-gen/prospects";
 import { env } from "@/env";
+import { bingWmtGetUserSites, etatVerificationBing } from "@/lib/seo/bing-verification";
 import { gardePage } from "@/server/auth/garde-page";
 import { prisma } from "@/lib/prisma";
 import { CLE_ETATS_ALERTES, lireEtatsSur } from "@/server/seo-pilotage/alertes/etat";
@@ -51,8 +54,9 @@ interface PageProps {
   searchParams: Promise<{ onglet?: string; type?: string; resultat?: string }>;
 }
 
-/** État des balises de vérification posées sur le site (lecture des réglages, aucun calcul). */
-function lireVerifications(): ReadonlyArray<VerificationMoteur> {
+/** Google : balise posée (réglage). Bing : vérification lue par l'API (`GetUserSites`). */
+async function lireVerifications(): Promise<ReadonlyArray<VerificationMoteur>> {
+  const bing = etatVerificationBing(await bingWmtGetUserSites(), env.NEXT_PUBLIC_SITE_URL);
   return [
     {
       nom: "Google",
@@ -64,10 +68,7 @@ function lireVerifications(): ReadonlyArray<VerificationMoteur> {
     },
     {
       nom: "Bing",
-      ok: Boolean(env.BING_SITE_VERIFICATION),
-      detail: env.BING_SITE_VERIFICATION
-        ? "Balise de vérification posée."
-        : "Balise de vérification absente (variable BING_SITE_VERIFICATION).",
+      ...bing,
       lien: "https://www.bing.com/webmasters/home",
     },
     {
@@ -126,6 +127,10 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "equipe" && modele.etat === "actif" ? await chargerMajArticlesAValider() : null;
   const indexation =
     ouvert === "google" && modele.etat === "actif" ? await chargerIndexationSeo() : null;
+  const ameliorations =
+    ouvert === "google" && modele.etat === "actif"
+      ? await chargerAmeliorationsSeo().catch(() => null)
+      : undefined;
   const quotaOffres =
     ouvert === "google" && modele.etat === "actif"
       ? {
@@ -138,6 +143,13 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "google" && modele.etat === "actif"
       ? await chargerCalendrierGoogle().catch(() => null)
       : null;
+  // P-mesure-2 : bloc éteint (`undefined`) sans l'interrupteur d'archive.
+  const apparences =
+    ouvert === "google" &&
+    modele.etat === "actif" &&
+    process.env["GSC_APPARENCES_ARCHIVE_ENABLED"] === "true"
+      ? await chargerResultatsEnrichis().catch(() => null)
+      : undefined;
   const motifs =
     ouvert === "google" && modele.etat === "actif"
       ? await chargerMotifsSeo().catch(() => null)
@@ -185,7 +197,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
   const prospectsObjectifs =
     ouvert === "prospects" ? await chargerProspectsObjectifs().catch(() => null) : undefined;
-  const verifications = ouvert === "sante" ? lireVerifications() : undefined;
+  const verifications = ouvert === "sante" ? await lireVerifications() : undefined;
   const audience =
     ouvert === "prospects"
       ? {
@@ -218,6 +230,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       modele={modele}
       aujourdhui={aujourdhui}
       indexation={indexation}
+      ameliorations={ameliorations}
       motifs={motifs}
       corrections={corrections}
       quotaOffres={quotaOffres}
@@ -232,6 +245,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       iaBing={iaBing}
       prospectsObjectifs={prospectsObjectifs}
       calendrier={calendrier}
+      apparences={apparences}
       requeteProspect={requeteProspect}
       marqueLibelle={marqueLibelle}
       opportunitesValeur={opportunitesValeur}

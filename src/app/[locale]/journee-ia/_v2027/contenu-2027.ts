@@ -109,7 +109,7 @@ export const PILIERS = [
     icone: "j-equipe",
     gros: `Jusqu’à ${PERSONNES_MAX}`,
     court: "personnes formées, attestation",
-    long: " par personne, article 4 de l’AI Act",
+    long: " par personne",
     conditions: false,
   },
   {
@@ -125,7 +125,7 @@ export const PILIERS = [
     icone: "j-bouclier",
     gros: "Règles d’usage de l’IA",
     court: "incluses",
-    long: " : registre IA, preuves de formation : elles vous aident à être en règle",
+    long: " : des règles écrites, communes à toute l’équipe",
     conditions: false,
   },
 ] as const;
@@ -149,7 +149,7 @@ export const RECEVEZ = {
     },
     {
       image: "gain-formation",
-      texte: `Vos équipes formées, jusqu’à ${PERSONNES_MAX}, une attestation par personne, article 4 de l’AI Act`,
+      texte: `Vos équipes formées, jusqu’à ${PERSONNES_MAX}, une attestation par personne`,
     },
     {
       image: "gain-bras-droit",
@@ -158,7 +158,7 @@ export const RECEVEZ = {
     },
     {
       image: "gain-kit",
-      texte: "Les règles d’usage de l’IA, incluses : registre IA, preuves de formation",
+      texte: "Les règles d’usage de l’IA, incluses : écrites, communes à toute l’équipe",
     },
   ],
   lignes: [
@@ -200,7 +200,7 @@ export const RECEVEZ = {
   gratuit: PREMIER_ECHANGE_ET,
   note: {
     lien: "Conditions de remboursement et de la suite",
-    suite: ` · devis de mise en place recommandée dans votre rapport, au moins ${eur(SEUIL_DEVIS_DEDUCTION_EUR)} HT hors abonnements, hébergement et maintenance, une seule fois ; ni les formations ni les audits ; pas si la journée est remboursée.`,
+    suite: ` · devis de mise en place recommandée dans votre rapport, au moins ${eur(SEUIL_DEVIS_DEDUCTION_EUR)} HT sur la mise en service seulement, une seule fois ; ni les formations ni les audits ; pas si la journée est remboursée.`,
   },
 } as const;
 
@@ -234,8 +234,8 @@ export const DEROULE = {
       titre: "L’après-midi, la formation.",
       inverse: true,
       geant: { avant: "jusqu’à", nombre: String(PERSONNES_MAX), apres: "personnes" },
-      texte: "Une attestation chacune, article 4 de l’AI Act.",
-      lien: { href: "/fr/faq/ai-act-2026", libelle: "L’AI Act en détail" },
+      texte: "Une attestation chacune. Nous formons vos équipes à bien utiliser l’IA.",
+      lien: { href: "/fr/formations", libelle: "Les formations IA en entreprise" },
     },
     {
       id: "soir",
@@ -374,15 +374,8 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionJournee> = [
   },
   {
     q: `Combien de personnes la Journée IA peut-elle former${Q}`,
-    r: `La formation de l’après-midi accueille, du dirigeant aux collaborateurs, jusqu’à ${PERSONNES_MAX} personnes. Pour une grande organisation, la journée se fait par site, par service ou par équipe ; au-delà de ${PERSONNES_MAX} personnes, sur devis. Pour d’autres équipes : nos formations IA. Le texte officiel de l’article 4 : règlement (UE) 2024/1689 sur EUR-Lex.`,
-    liens: [
-      { texte: "nos formations IA", href: "/fr/formations" },
-      {
-        texte: "règlement (UE) 2024/1689 sur EUR-Lex",
-        href: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
-        externe: true,
-      },
-    ],
+    r: `La formation de l’après-midi accueille, du dirigeant aux collaborateurs, jusqu’à ${PERSONNES_MAX} personnes. Pour une grande organisation, la journée se fait par site, par service ou par équipe ; au-delà de ${PERSONNES_MAX} personnes, sur devis. Pour d’autres équipes : nos formations IA.`,
+    liens: [{ texte: "nos formations IA", href: "/fr/formations" }],
   },
   {
     q: `Que faut-il préparer pour la Journée IA${Q}`,

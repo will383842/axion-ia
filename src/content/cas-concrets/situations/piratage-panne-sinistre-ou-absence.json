@@ -3,7 +3,7 @@
   "requete_principale": "continuité d'activité après un sinistre",
   "titre_question": "Continuité d'activité après un sinistre : que faire ?",
   "meta_description": "Continuité d'activité après un sinistre : protégez les personnes, fixez vos priorités, gardez contacts et fichiers accessibles et préparez la reprise.",
-  "reponse_directe": "Pour la continuité d'activité après un sinistre, mettez d'abord les personnes en sécurité, puis listez ce qui doit continuer cette semaine et qui s'en charge. Axion-IA.com aide les TPE et les PME à préparer ce plan avec l'IA ; le dirigeant fixe les priorités.",
+  "reponse_directe": "Pour préparer la continuité d'activité après un sinistre, mettez d'abord les personnes en sécurité, puis listez ce qui doit continuer cette semaine et qui s'en charge. Axion-IA.com aide les TPE et les PME à préparer ce plan avec l'IA ; le dirigeant fixe les priorités.",
   "definition": "La continuité d'activité après un sinistre est la capacité d'une entreprise à poursuivre ses tâches essentielles quand un local, un outil ou une personne fait défaut.",
   "intro": "Un dégât des eaux dans l'atelier, une messagerie piratée, un ordinateur qui ne démarre plus, une collègue absente : la cause change, la question reste la même. Comment livrer, facturer et payer demain ?\n\nSans rien d'écrit, tout repose sur la mémoire du dirigeant. Quelques pages préparées au calme évitent de chercher un numéro, un contrat ou un mot de passe au pire moment.\n\nL'ordre compte : les personnes, puis les accès et l'argent, les clients, et enfin la remise en route.",
   "signaux": [
@@ -85,7 +85,7 @@
     },
     {
       "intertitre": "Suivre le dossier et garder le contact",
-      "texte": "Photographiez les dégâts quand vous pouvez le faire sans danger. Conservez les factures, les messages envoyés et la liste de ce qui a été perdu.\n\nPrévenez les clients concernés avec une date de nouveau point. Pour les questions de contrat ou de droit, voyez votre assureur et votre avocat.",
+      "texte": "Photographiez les dégâts quand vous pouvez le faire sans danger. Conservez les factures, les messages envoyés et la liste de ce qui a été perdu.\n\nPrévenez les clients concernés avec une date de nouveau point. Le jour même, demandez à votre assureur et à votre avocat quoi faire, et sous quel délai.",
       "cas": [
         {
           "id": "AA-51",
@@ -149,7 +149,7 @@
   "questions": [
     {
       "question": "Que faire dans la première heure après un piratage ?",
-      "reponse": "Coupez l'accès au réseau de l'appareil touché et appelez votre dépanneur sans effacer les messages. Prévenez votre banque par un numéro connu si un paiement peut être concerné. Depuis un appareil sain, changez les accès exposés. Notez l'heure et ce que vous avez constaté. Demandez vite à votre assureur et à votre avocat quelles démarches faire."
+      "reponse": "Coupez l'accès au réseau de l'appareil touché et appelez votre dépanneur sans effacer les messages. Prévenez votre banque par un numéro connu si un paiement peut être concerné. Depuis un appareil sain, changez les accès exposés. Notez l'heure et vos constats. Le jour même, demandez à votre assureur et à votre avocat quoi faire, et sous quel délai."
     },
     {
       "question": "Comment travailler si le local devient inaccessible ?",

@@ -124,7 +124,7 @@ export const MONTROUGE_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis de site web ou de plateforme SaaS à Montrouge ?",
-            a: "Un devis est remis à partir de 24-48 h selon la complexité, après un premier cadrage du périmètre. Pour un site vitrine TPE le chiffrage est rapide ; pour une plateforme SaaS ETI avec intégrations CRM/ERP et agents IA, nous prenons le temps de cadrer les contraintes avant d'engager un chiffre.",
+            a: "Un devis est remis à partir de 24-48 h selon la complexité, après un premier cadrage du périmètre. Pour un site vitrine TPE le chiffrage est rapide ; pour une plateforme SaaS PME avec intégrations CRM/ERP et agents IA, nous prenons le temps de cadrer les contraintes avant d'engager un chiffre.",
           },
           {
             q: "Le code et les modèles IA restent-ils notre propriété ?",
@@ -210,7 +210,7 @@ export const MONTROUGE_COPY: VilleCopy = {
           },
           {
             q: "How long for a website or SaaS platform quote in Montrouge?",
-            a: "A quote is delivered from 24-48 h depending on complexity, after an initial scoping. For a micro-business showcase site, costing is quick; for a mid-cap SaaS platform with CRM/ERP integrations and AI agents, we take the time to frame the constraints before committing to a figure.",
+            a: "A quote is delivered from 24-48 h depending on complexity, after an initial scoping. For a micro-business showcase site, costing is quick; for an SME SaaS platform with CRM/ERP integrations and AI agents, we take the time to frame the constraints before committing to a figure.",
           },
           {
             q: "Do the code and AI models remain our property?",

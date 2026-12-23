@@ -33,7 +33,9 @@ import {
   PATTERN_SEO_MESURE_EFFETS,
   PATTERN_SEO_META_STATIQUES,
   PATTERN_SEO_GSC_TYPES,
+  PATTERN_SEO_GSC_HORAIRE,
   PATTERN_SEO_APPARENCES,
+  PATTERN_SEO_APPARENCES_QUOTIDIEN,
   PATTERN_SEO_ETALONNAGE_MARQUE,
   PATTERN_SEO_HOTE,
   PATTERN_SEO_VEILLE_GOOGLE,
@@ -2167,6 +2169,8 @@ export async function bootRepeatableJobs(): Promise<void> {
         pattern: PATTERN_SEO_PROPOSITIONS_MOTIFS,
         tz: FUSEAU_SEO_PILOTAGE,
       },
+      // P-gsc-4 : à la FIN (un ancien worker ignore le nom). Éteinte par `GSC_HORAIRE_ENABLED`.
+      { tache: "gsc-horaire", pattern: PATTERN_SEO_GSC_HORAIRE, tz: FUSEAU_SEO_PILOTAGE },
       // Retraits d'offres expirées vers Google : à la FIN (un ancien worker ignore le nom). Éteinte par `GOOGLE_INDEXING_API_ENABLED`.
       { tache: "offres-google", pattern: PATTERN_SEO_OFFRES_GOOGLE, tz: FUSEAU_SEO_PILOTAGE },
       // G2-1 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_VEILLE_GOOGLE_ENABLED`.
@@ -2179,11 +2183,16 @@ export async function bootRepeatableJobs(): Promise<void> {
       },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
+      // P-mesure-2 : avec l'archive jour × type, le relevé des apparences devient quotidien.
+      const motif =
+        tache === "apparences-gsc" && process.env["GSC_APPARENCES_ARCHIVE_ENABLED"] === "true"
+          ? PATTERN_SEO_APPARENCES_QUOTIDIEN
+          : pattern;
       await seoPilotageQueue.add(
         tache,
         { tache, tick: new Date().toISOString() },
         {
-          repeat: tz ? { pattern, tz } : { pattern },
+          repeat: tz ? { pattern: motif, tz } : { pattern: motif },
           jobId: `seo-pilotage-${tache}-cron`,
         },
       );

@@ -53,6 +53,7 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   "etalonnage-marque": 7 * 24 * H,
   "motifs-jour": 24 * H,
   "propositions-motifs": 7 * 24 * H,
+  "gsc-horaire": 3 * H,
   "offres-google": 24 * H,
   "veille-google": 24 * H,
   // Mensuelle (le 1er) : 31 jours au plus entre deux passages.

@@ -125,10 +125,9 @@ const h1 = (html: string) =>
   );
 
 describe("interrupteur", () => {
-  it("seule « actualites » (liste) est allumée ; « actualite » et « connaissances » restent « ancienne »", () => {
-    const attendu = { actualites: "nouvelle", actualite: "ancienne", connaissances: "ancienne" };
+  it("les trois clés de la famille sont allumées (« actualite » et « connaissances » au lot 8)", () => {
     for (const cle of CLES) {
-      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe(attendu[cle]);
+      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("nouvelle");
     }
   });
   it("chaque page porte pageNouvelle(<clé>) et n'importe _v2027 qu'à la demande", () => {
@@ -311,6 +310,21 @@ describe("rendu serveur : connaissances", () => {
     expect(html).toContain("Insee, 2025");
     expect(html).toContain("Mis à jour le");
     expect(html).toContain("Voir toutes les fiches");
+  });
+  it("page 1 : un seul « Accueil » visible ; page 2 : lien de retour vers la liste", async () => {
+    const { CorpsConnaissances2027 } = await import(
+      `@/app/[locale]/connaissances/_v2027/CorpsListe`
+    );
+    const rendre = (page: number) =>
+      renderToStaticMarkup(
+        <CorpsConnaissances2027 page={page} totalPages={3} parPage={48} items={items} />,
+      );
+    const visible = rendre(1)
+      .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, " ")
+      .replace(/<[^>]+>/g, " ");
+    expect(visible.match(/Accueil/g)).toHaveLength(1);
+    expect(rendre(1)).not.toContain('class="ac-retour"');
+    expect(rendre(2)).toContain('class="ac-retour" href="/fr/connaissances"');
   });
   it("page 3 : précédent, pas de suivant, pas de FAQ, positions à partir de 97", async () => {
     const { CorpsConnaissances2027 } = await import(

@@ -3,7 +3,7 @@
  *
  * Sprint A · Phase 2 Extract-3 (Will 2026-05-25) — extrait depuis
  * `src/app/[locale]/implementation/page.tsx` (l.1276-1287). Levée d'objections
- * principales : prix, propriété, abonnement, délai, données, garantie, prérequis,
+ * principales : prix, propriété, maintenance, délai, données, garantie, prérequis,
  * taille. `FaqAccordion` auto-émet le FAQPage JSON-LD ; on injecte en plus une
  * SpeakableSpecification ciblée sur questions/réponses (AEO 2026). Si
  * `villeContext` est fourni, intercale 1-2 FAQs ville-spécifiques en tête.
@@ -49,10 +49,10 @@ export function ImplementationFaq({
             "Vous êtes propriétaire de tout ce qu'Axion-IA.com installe : le code, les workflows, les configurations et la documentation sont livrés dans vos comptes, vos outils et votre infrastructure. Si vous cessez de travailler avec nous demain, tout continue de fonctionner, sans redevance à nous verser.",
         },
         {
-          id: "q-abonnement",
-          question: "Y a-t-il une maintenance mensuelle obligatoire ?",
+          id: "q-maintenance",
+          question: "La maintenance est-elle obligatoire après la livraison ?",
           answer:
-            "Non, aucune maintenance mensuelle n'est obligatoire : vous payez une fois, et ce qui est installé est à vous. Si plus tard vous voulez faire évoluer vos automatisations (nouveaux flux, ajustements), vous nous rappelez et nous chiffrons une mission complémentaire sur devis. Aucune redevance ne tourne en arrière-plan.",
+            "Non, la maintenance n'est pas obligatoire : ce qui est installé est à vous et continue de fonctionner. Si vous voulez un suivi ou de nouvelles automatisations (nouveaux flux, ajustements), nous les chiffrons sur devis, après un échange.",
         },
         {
           id: "q-delai",
@@ -104,10 +104,10 @@ export function ImplementationFaq({
             "You do. Code, workflows, configurations, documentation — everything is delivered into your accounts, your tools, your infrastructure. If you leave us tomorrow, everything keeps running.",
         },
         {
-          id: "q-abonnement",
-          question: "Is there a mandatory monthly maintenance?",
+          id: "q-maintenance",
+          question: "Is maintenance mandatory after delivery?",
           answer:
-            "No. You pay once, it's yours. If later you want to evolve (new automations, adjustments), you call us back and we quote a follow-up mission. Nothing runs in the background.",
+            "No. What we install is yours and keeps running. If you want follow-up or new automations, we quote them in writing, after a conversation.",
         },
         {
           id: "q-delai",

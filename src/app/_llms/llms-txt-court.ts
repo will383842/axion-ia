@@ -46,6 +46,7 @@ import {
   hubsTypePourLlms,
   sectionCollaborateursLlms,
 } from "@/app/_llms/collaborateurs";
+import { mentionSituationsLlms, situationsPourLlms } from "@/app/_llms/situations";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
@@ -103,9 +104,10 @@ export async function construireLlmsTxt(): Promise<{ texte: string; blogIndispon
     : "";
   // Les ANCIENS cas restent éteints (retrait du 2026-11-08). La ligne suit aussi la clé du hub 2027, dont les pages
   // sont des exemples types : ne jamais les annoncer comme des missions réalisées.
+  // Les pages de situation y sont comptées ; leur liste est dans `/llms-full.txt` (ce fichier-ci est plafonné).
   const ligneCasConcrets =
     CAS_CONCRETS_AFFICHES || casConcretsAllumes()
-      ? `- [Cas concrets](${SITE_URL}/fr/cas-concrets): exemples types de tâches préparées par l'IA, non tirés de clients réels.\n`
+      ? `- [Cas concrets](${SITE_URL}/fr/cas-concrets): exemples types de tâches préparées par l'IA, non tirés de clients réels.${mentionSituationsLlms(await situationsPourLlms())}\n`
       : "";
 
   // Vidéos : la section et son plan du site n'existent que s'il y a des vidéos publiées.

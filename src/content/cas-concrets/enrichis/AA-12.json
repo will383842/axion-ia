@@ -53,8 +53,8 @@
       "reponse": "Les factures de vos fournisseurs arrivent dans l'outil retenu à la mise en route. Décidez qui l'ouvre, à quel rythme et qui remplace cette personne quand elle s'absente. Notez aussi où partent les factures douteuses, pour qu'elles soient examinées avant tout paiement."
     },
     {
-      "question": "Faut-il changer de logiciel de facturation ?",
-      "reponse": "Votre logiciel de facturation actuel peut parfois suffire, selon ce qu'il sait faire. Commencez par lister ce que vous utilisez, puis demandez à son éditeur ce qu'il propose. La comparaison porte sur la saisie, la réception et la recherche d'une facture au quotidien."
+      "question": "Mon logiciel actuel suffit-il pour ces fiches clients ?",
+      "reponse": "Votre logiciel de facturation actuel peut suffire pour ces fiches clients, s'il permet de saisir le numéro d'entreprise, l'adresse et le contact, et de voir les champs vides. Essayez sur quelques clients, puis demandez à l'éditeur ce qu'il propose. Demandez à votre expert-comptable quelles informations renseigner."
     },
     {
       "question": "Qui répond aux questions de règle sur la facture électronique ?",

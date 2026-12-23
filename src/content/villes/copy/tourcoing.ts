@@ -58,7 +58,7 @@ export const TOURCOING_COPY: VilleCopy = {
           "Le quartier de l'Union réunit le CETI et des ateliers de textile technique (UTTI en filature laine, Clubtex en agrotextiles et textiles médicaux) : pour ces équipes industrielles, les démos portent sur la génération de fiches techniques et l'exploitation de la documentation produit.",
           "Plaine Images rassemble plus de 150 entreprises d'audiovisuel, jeu vidéo, XR, design et marketing digital, à côté du Fresnoy : ces studios et éditeurs sont un public naturel pour des sessions orientées production de contenu, recherche et agents conversationnels.",
           "Toute la métropole est couverte en présentiel — quartier de l'Union, Parc de la Marlière, centre-ville. Tourcoing est desservie par 2 lignes de métro/tram et à 16 km de la gare TGV Lille-Europe.",
-          "Grands groupes locaux (Kiabi, Auchan Retail, Bonduelle) comme PME du Parc de la Marlière : le format est dimensionné à la taille de l'équipe, du petit groupe de 4 heures à la plénière en Conférence.",
+          "Entreprises locales (Kiabi, Auchan Retail, Bonduelle) comme PME du Parc de la Marlière : le format est dimensionné à la taille de l'équipe, du petit groupe de 4 heures à la plénière en Conférence.",
         ],
         methodology: [
           {
@@ -146,7 +146,7 @@ export const TOURCOING_COPY: VilleCopy = {
           "Le quartier de l'Union réunit le CETI et des ateliers de textile technique (UTTI en filature laine, Clubtex en agrotextiles et textiles médicaux) : pour ces équipes industrielles, les démos portent sur la génération de fiches techniques et l'exploitation de la documentation produit.",
           "Plaine Images rassemble plus de 150 entreprises d'audiovisuel, jeu vidéo, XR, design et marketing digital, à côté du Fresnoy : ces studios et éditeurs sont un public naturel pour des sessions orientées production de contenu, recherche et agents conversationnels.",
           "Toute la métropole est couverte en présentiel — quartier de l'Union, Parc de la Marlière, centre-ville. Tourcoing est desservie par 2 lignes de métro/tram et à 16 km de la gare TGV Lille-Europe.",
-          "Grands groupes locaux (Kiabi, Auchan Retail, Bonduelle) comme PME du Parc de la Marlière : le format est dimensionné à la taille de l'équipe, du petit groupe de 4 heures à la plénière en Conférence.",
+          "Entreprises locales (Kiabi, Auchan Retail, Bonduelle) comme PME du Parc de la Marlière : le format est dimensionné à la taille de l'équipe, du petit groupe de 4 heures à la plénière en Conférence.",
         ],
         methodology: [
           {
@@ -422,7 +422,7 @@ export const TOURCOING_COPY: VilleCopy = {
     },
     {
       q: "Les données de mon entreprise tourquennoise sont-elles traitées en conformité RGPD ?",
-      a: "Oui. Axion-IA.com travaille exclusivement avec des solutions hébergées en Europe ou déployables on-premise. Aucune donnée client n'est transmise à des modèles tiers sans accord explicite. Pour les ETI multi-sites du bassin Lille-Tourcoing-Roubaix, nous documentons systématiquement les flux de données dans le cadre de la gouvernance IA.",
+      a: "Oui. Axion-IA.com travaille exclusivement avec des solutions hébergées en Europe ou déployables on-premise. Aucune donnée client n'est transmise à des modèles tiers sans accord explicite. Pour les PME multi-sites du bassin Lille-Tourcoing-Roubaix, nous documentons systématiquement les flux de données dans le cadre de la gouvernance IA.",
     },
     {
       q: "L'accompagnement 1-to-1 dirigeant est-il adapté à un artisan ou TPE de Tourcoing ?",
