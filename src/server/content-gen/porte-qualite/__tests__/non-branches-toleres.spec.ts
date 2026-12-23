@@ -46,7 +46,7 @@ describe("verdict de la porte réelle", () => {
     expect(v.criteresAbsents).toEqual(expect.arrayContaining(SIX));
   });
   it("un critère écrit en échec bloque toujours", () => {
-    const v = evaluerPorte(contenuValide({ titre: "IA à Grenoble" }), contexteValide());
+    const v = evaluerPorte(contenuValide({ titre: "IA et Qualiopi" }), contexteValide());
     expect(v.verdict).toBe("bloque");
     expect(v.motifs.some((m) => m.id === "B01")).toBe(true);
   });

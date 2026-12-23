@@ -63,7 +63,6 @@ const PATTERN_PAR_CODE: Readonly<Record<CodeInterdit, string>> = {
   "stat-axion": "stat-fabriquée-Axion-IA",
   "temoignage-axion": "temoignage-axion",
   "citation-temoin": "citation-temoin",
-  grenoble: "grenoble",
   "ancrage-local": "ancrage-local",
   "promesse-garantie": "promesse-garantie",
   "faites-le-vous-meme": "faites-le-vous-meme",
@@ -161,7 +160,7 @@ export async function checkDoctrine(
   }
 
   // 2bis. Interdits de publication (stats fabriquées, Qualiopi, CPF, financement,
-  // partenariats, Grenoble, « garanti »…). Un seul module pur, texte normalisé.
+  // partenariats, « garanti »…). Un seul module pur, texte normalisé.
   for (const d of detecterInterdits(text, optsInterdits)) {
     const reason = raisonInterdit(d.code);
     blocking.push({

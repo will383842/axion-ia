@@ -100,10 +100,10 @@ describe("doctrine à l'entrée (audit knowledge 08/11/2026)", () => {
     expect(r.fieldViolations[0]?.code).toBe("qualiopi");
   });
 
-  it("bloque Grenoble", () => {
+  it("ne bloque plus Grenoble", () => {
     const r = verifierDoctrineTraduction({ excerpt: "Notre siège à Grenoble" });
-    expect(r.valid).toBe(false);
-    expect(r.fieldViolations.map((v) => v.code)).toContain("grenoble");
+    expect(r.valid).toBe(true);
+    expect(r.fieldViolations).toEqual([]);
   });
 
   it("ne bloque pas un fait sourcé qui nomme les ETI (titre d'une étude citée)", () => {
@@ -131,7 +131,7 @@ describe("doctrine à l'entrée (audit knowledge 08/11/2026)", () => {
   it("une « Source : … » ne cache pas un interdit", () => {
     expect(
       verifierDoctrineTraduction({
-        body: "<p>Nous aidons les PME. Source : notre siège est à Grenoble</p>",
+        body: "<p>Nous aidons les PME. Source : notre siège est à Grenoble, cite Qualiopi</p>",
       }).valid,
     ).toBe(false);
     expect(
