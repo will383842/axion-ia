@@ -21,6 +21,7 @@
 //
 // Référencé dans `app/sitemap-index.xml/route.ts` (CUSTOM_SITEMAPS).
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
 import { SITE_URL } from "@/lib/seo";
 import { escapeXml } from "@/lib/xml";
@@ -163,10 +164,9 @@ ${urlBlocks.join("\n")}
 </urlset>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": SITEMAP_CACHE_HEADER,
-    },
+  // Prérendue puis régénérée (`revalidate`) : pas de requête à lire.
+  return reponseSitemapConditionnelle(undefined, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": SITEMAP_CACHE_HEADER,
   });
 }

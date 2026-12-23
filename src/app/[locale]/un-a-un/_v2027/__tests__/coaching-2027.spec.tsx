@@ -13,6 +13,7 @@ import {
   textesDe,
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
+import { sansLibelleSiege } from "../../../../../../tests/unit/refonte/outils/carte";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
@@ -89,8 +90,11 @@ describe("rendu du corps", () => {
   });
 
   it("le texte rendu ne porte aucune valeur interdite du registre ni interdit propre", async () => {
-    const t = texteDe(await rendu()).replace(/\s+/g, " ");
+    const html = await rendu();
+    // TOUTE la page, carte comprise : seul le libellé du siège, dans la légende, est admis.
+    const t = texteDe(sansLibelleSiege(html)).replace(/\s+/g, " ");
     expect(sansPrixEnDur(trouverInterdits(t))).toEqual([]);
+    expect(t).not.toMatch(/Grenoble/);
     expect(t).not.toMatch(INTERDITS_PROPRES);
     expect(t).not.toMatch(/outre-mer|étranger|Guadeloupe|Martinique|Guyane|La Réunion|Mayotte/i);
     expect(await rendu()).toContain("cch-cm cch-ici-c");
@@ -199,12 +203,18 @@ describe("rendu du corps", () => {
     expect(html).toMatch(/<figure class="cch-vis" aria-hidden="true">/);
   });
 
-  it("carte : le composant existant, sans outre-mer, avec appel daté", () => {
+  it("carte : celle de l'accueil, une seule, toujours affichée, même sans fiche publiée", async () => {
+    const html = await rendu();
+    expect(html.match(/data-carte-france-unique/g)).toHaveLength(1);
+    expect(html).toContain("data-carte-reference");
+    expect(html).not.toContain('aria-label="Outre-mer"');
     const src = lire("Corps.tsx");
-    expect(src).toContain("<CarteHub");
-    expect(src).toContain('taille="vignette"');
-    expect(src).toContain("outreMer={false}");
-    expect(src).toContain("depuis=coaching-carte");
+    expect(src).toContain('usage="collaborateurs"');
+    // Avec ou sans fiche publiée : les deux cartes de la page sont sans outre-mer.
+    expect(src.match(/<CarteFranceUnique\b/g)).toHaveLength(2);
+    expect(src.match(/^\s+sansOutreMer$|\ssansOutreMer \/>/gm)).toHaveLength(2);
+    // La vignette du hub mesurait 0 × 0 px à 1440 px : elle ne revient pas ici.
+    expect(src).not.toContain("CarteHub");
   });
 });
 

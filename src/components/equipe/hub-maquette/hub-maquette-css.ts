@@ -3005,7 +3005,7 @@ export const CSS_HUB = `.hubm {
   background: rgba(20, 16, 14, 0.88);
   color: var(--ivory);
   font-weight: 800;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   line-height: 1.1;
   padding: 1px 5px;
   border-radius: 999px;
