@@ -27,3 +27,13 @@ describe("lien « La Journée IA »", () => {
     expect(src).toMatch(/PIED_PRESTATIONS[^=]*=\s*\[JOURNEE_IA,/);
   });
 });
+
+describe("panneau « Prestations »", () => {
+  it("« Audit IA » : même phrase que la carte de l'accueil", () => {
+    const src = readFileSync("src/components/nav/v2027/nav-registre.ts", "utf8");
+    expect(src).toContain('descFr: "Où votre entreprise gagne de la marge et du temps."');
+    expect(readFileSync("src/app/[locale]/_v2027/Corps.tsx", "utf8")).toContain(
+      "où votre entreprise gagne de la marge et du temps.",
+    );
+  });
+});

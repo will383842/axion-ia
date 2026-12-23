@@ -162,4 +162,12 @@ describe("blog v2027, page N", () => {
     expect(css).not.toContain("0.8125rem");
     expect(css).toMatch(/-webkit-line-clamp: 2;[^}]*padding-bottom: 0\.1em;/);
   });
+
+  it("à 320 px, un mot long de la rubrique ou du titre n'élargit pas la carte", () => {
+    const css = readFileSync(resolve(process.cwd(), "public/refonte/pages/blog-page.css"), "utf8");
+    expect(css).toMatch(/\.bp-card \.b-txt \{\s*min-width: 0;/);
+    expect(css).toMatch(
+      /\.bp-card \.b-kick,\s*\.p27 \.bgp\.bp \.bp-card \.b-ct \{\s*overflow-wrap: anywhere;/,
+    );
+  });
 });
