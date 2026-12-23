@@ -100,8 +100,8 @@ export function fusionner(
     delete heures[h];
     incompletes.add(h);
   }
+  const lues = new Set(collecte.heuresLues);
   for (const h of collecte.heuresLues) {
-    incompletes.delete(h);
     heures[h] = collecte.lignes
       .filter((l) => l.heure === h && hoteDuSite(l.hote))
       .sort((a, b) => b.requetes - a.requetes)
@@ -110,7 +110,7 @@ export function fusionner(
   return {
     ...base,
     heures,
-    incompletes: [...incompletes].sort(),
+    incompletes: [...incompletes].filter((h) => !lues.has(h)).sort(),
     dernierSuccesLe: iso,
     raison: collecte.heuresEnEchec.length > 0 ? "Certaines heures n'ont pas pu être lues." : null,
   };
