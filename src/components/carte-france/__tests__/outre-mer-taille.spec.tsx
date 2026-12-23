@@ -54,24 +54,30 @@ describe("noms d'outre-mer : jamais sous 16 px", () => {
   });
 
   // Mesure à l'écran, page par page : `tests/e2e/carte-partout-la-meme.spec.ts`. Ici, le calcul de la feuille.
-  it("chaque colonne garde la place du mot le plus long, à toute largeur de carte (288 à 1280 px)", () => {
-    // « Guadeloupe », Manrope 600 à 16 px : 92,9 px mesurés, 96,2 px quand le navigateur cale chaque lettre au pixel
-    // (rendu de la CI, `--font-render-hinting=full`). Marge comprise.
-    const PLACE_MINIMALE = 101;
-    const [base = "", p340 = "", p600 = "", p900 = ""] = CSS_SCENE.split(
-      /@container cfu \(min-width:(?:340|600|900)px\)/,
+  it("chaque colonne garde la place du mot le plus long, à toute largeur de carte (272 à 1280 px)", () => {
+    // « Guadeloupe », Manrope 600 à 16 px : 92,9 px, et 97 px quand le navigateur cale chaque lettre au pixel (rendu de
+    // la CI, `--font-render-hinting=full`). Plus 12 px de marge au moins, arrondi à 112 px.
+    const PLACE_MINIMALE = 112;
+    const paliers = Array.from(
+      CSS_SCENE.matchAll(
+        /(?:@container cfu \(min-width:(\d+)px\)\{\s*(?:\.(?!cfu-om>ul)[^{}]+\{[^{}]*\}\s*)*)?\.cfu-om>ul\{[^}]*repeat\((\d),minmax\(0,1fr\)\)/g,
+      ),
+      (m) => [Number(m[1] ?? 0), Number(m[2])] as const,
     );
-    const colonnes = (css: string) =>
-      Number(css.match(/\.cfu-om>ul\{[^}]*repeat\((\d),minmax\(0,1fr\)\)/)?.[1]);
-    expect([base, p340, p600, p900].map(colonnes)).toEqual([2, 3, 5, 3]);
-    for (let carte = 288; carte <= 1280; carte++) {
-      const [bloc, place] =
+    expect(paliers).toEqual([
+      [0, 2],
+      [372, 3],
+      [640, 5],
+      [900, 2],
+      [980, 3],
+    ]);
+    expect(CSS_SCENE).toContain(".cfu-om>ul svg{max-width:6rem}");
+    for (let carte = 272; carte <= 1280; carte++) {
+      const place =
         carte >= 900
-          ? [p900, Math.min(carte * 0.38 - 28, 336)]
-          : carte >= 600
-            ? [p600, Math.min(carte - 64, 560)]
-            : [carte >= 340 ? p340 : base, Math.min(carte - 24, 560)];
-      const n = colonnes(bloc);
+          ? Math.min(carte * 0.38 - 28, 352)
+          : Math.min(carte - (carte >= 600 ? 64 : 24), 592);
+      const n = paliers.filter(([des]) => carte >= des).at(-1)![1];
       expect((place - (n - 1) * 4) / n, `carte de ${carte} px`).toBeGreaterThanOrEqual(
         PLACE_MINIMALE,
       );
@@ -87,9 +93,10 @@ describe("noms d'outre-mer : jamais sous 16 px", () => {
     );
     expect(paliers).toEqual([
       ["0", "2"],
-      ["340", "3"],
-      ["600", "5"],
-      ["900", "3"],
+      ["372", "3"],
+      ["640", "5"],
+      ["900", "2"],
+      ["980", "3"],
     ]);
   });
 });

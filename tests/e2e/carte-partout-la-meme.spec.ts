@@ -232,8 +232,13 @@ for (const largeur of [320, 390, 768, 1440]) {
   });
 }
 
-/** Largeurs de la demande, plus celles où la grille change de nombre de colonnes (carte de 340, 600 et 900 px). */
-const LARGEURS_OUTRE_MER = [320, 360, 390, 639, 640, 768, 960, 1024, 1280, 1440, 1920];
+/** « Guadeloupe » fait 93 à 97 px selon le rendu des lettres : chaque colonne garde au moins 12 px de marge. */
+const COLONNE_OUTRE_MER_MIN = 109;
+
+/** Largeurs de la demande, plus celles qui entourent un changement de nombre de colonnes (carte de 372, 640, 900 et 980 px). */
+const LARGEURS_OUTRE_MER = [
+  320, 360, 390, 412, 430, 639, 640, 680, 768, 900, 940, 960, 1024, 1060, 1280, 1440, 1920,
+];
 
 for (const url of [
   "/fr",
@@ -252,28 +257,33 @@ for (const url of [
     await page.evaluate(() => document.fonts.ready);
     for (const largeur of LARGEURS_OUTRE_MER) {
       await page.setViewportSize({ width: largeur, height: 900 });
-      const defauts = await listes.evaluateAll((uls) =>
-        uls.flatMap((ul) => {
-          const carte = ul.closest("[data-carte-france-unique]")!.getBoundingClientRect();
-          const cadre = ul.getBoundingClientRect();
-          const noms = [...ul.querySelectorAll<HTMLElement>(".cfu-om-nom")].flatMap((e) => {
-            const texte = document.createRange();
-            texte.selectNodeContents(e);
-            const lignes = new Set([...texte.getClientRects()].map((r) => Math.round(r.top))).size;
-            const permises = e.textContent === "La Réunion" ? 2 : 1;
-            return lignes > permises || e.scrollWidth > e.clientWidth
-              ? [`${e.textContent} : ${lignes} ligne(s), ${e.scrollWidth}/${e.clientWidth} px`]
-              : [];
-          });
-          const dessins = [...ul.querySelectorAll("svg")].map(
-            (e) => e.getBoundingClientRect().width,
-          );
-          if (Math.max(...dessins) - Math.min(...dessins) > 0.5)
-            noms.push("silhouettes de tailles différentes");
-          if (cadre.left < carte.left || cadre.right > carte.right || cadre.bottom > carte.bottom)
-            noms.push("l'encart déborde de la carte");
-          return noms;
-        }),
+      const defauts = await listes.evaluateAll(
+        (uls, colonneMin) =>
+          uls.flatMap((ul) => {
+            const carte = ul.closest("[data-carte-france-unique]")!.getBoundingClientRect();
+            const cadre = ul.getBoundingClientRect();
+            const noms = [...ul.querySelectorAll<HTMLElement>(".cfu-om-nom")].flatMap((e) => {
+              const texte = document.createRange();
+              texte.selectNodeContents(e);
+              const lignes = new Set([...texte.getClientRects()].map((r) => Math.round(r.top)))
+                .size;
+              const permises = e.textContent === "La Réunion" ? 2 : 1;
+              return lignes > permises || e.scrollWidth > e.clientWidth
+                ? [`${e.textContent} : ${lignes} ligne(s), ${e.scrollWidth}/${e.clientWidth} px`]
+                : [];
+            });
+            const colonne = ul.querySelector("li")!.getBoundingClientRect().width;
+            if (colonne < colonneMin) noms.push(`colonne de ${colonne.toFixed(1)} px`);
+            const dessins = [...ul.querySelectorAll("svg")].map(
+              (e) => e.getBoundingClientRect().width,
+            );
+            if (Math.max(...dessins) - Math.min(...dessins) > 0.5)
+              noms.push("silhouettes de tailles différentes");
+            if (cadre.left < carte.left || cadre.right > carte.right || cadre.bottom > carte.bottom)
+              noms.push("l'encart déborde de la carte");
+            return noms;
+          }),
+        COLONNE_OUTRE_MER_MIN,
       );
       expect(defauts, `à ${largeur} px`).toEqual([]);
     }

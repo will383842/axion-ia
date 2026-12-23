@@ -17,9 +17,10 @@
  * Un nom long près du bord, même invisible, n'élargit jamais la page : la scène coupe en largeur (`overflow-x:clip`).
  * Avant l'arrivée de l'îlot, les noms qui pourraient se recouvrir (personnes d'un groupe `.ly`, régions) ne sont pas
  * affichés ; ils sont `aria-hidden`, le nom lu est celui du lien : rien ne change pour un lecteur d'écran.
- * Outre-mer : 2, 3 ou 5 colonnes selon la largeur de la CARTE, jamais moins de 102 px chacune :
- * « Guadeloupe » à 16 px fait 93 px, et jusqu'à 97 px sur un écran qui cale chaque lettre au pixel (Windows, Linux) :
- * aucun nom coupé. `carte-personnes-css` (`--pc2/3/5`) suit les mêmes paliers.
+ * Outre-mer : 2, 3 ou 5 colonnes selon la largeur de la CARTE, jamais moins de 112 px chacune : « Guadeloupe » à
+ * 16 px fait 93 px, et 97 px quand le navigateur cale chaque lettre au pixel (runner de la CI). Paliers : 3 colonnes
+ * dès 372 px, 5 dès 640 px ; à côté du dessin (900 px), 2 colonnes, puis 3 dès 980 px. Silhouettes : 96 px au plus.
+ * `carte-personnes-css` (`--pc2/3/5`) suit les mêmes paliers.
  * Sans JavaScript, `--zk` vaut 1 : le rendu du serveur est la vue d'ensemble.
  */
 export const CSS_SCENE = `
@@ -33,7 +34,8 @@ export const CSS_SCENE = `
 .cfu-tete{padding:20px 20px 4px}
 .cfu-infos{padding:4px 20px 20px}
 .cfu-om{padding:4px 12px 20px}
-.cfu-om>ul{max-width:35rem;column-gap:4px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.cfu-om>ul{max-width:37rem;column-gap:4px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.cfu-om>ul svg{max-width:6rem}
 .cfu-om .cfu-om-nom{width:100%;font-size:1rem;line-height:1.15;overflow-wrap:break-word;hyphens:auto}
 .cfu-infos>ul[aria-label]{margin-block:22px}
 .cfu .cfu-pied>ul{margin-top:16px}
@@ -115,7 +117,7 @@ export const CSS_SCENE = `
 .cfu-fermer:focus-visible{outline:3px solid var(--color-ink);outline-offset:-2px}
 .cfu-hub{aspect-ratio:1/1.08;border-radius:inherit}
 @media (min-width:700px){.cfu-hub{aspect-ratio:4/3}.cfu-hub .cfu-calque{--m:20px;--bas:0px}.cfu-hub .cfu-cmd{flex-direction:column;gap:6px;right:16px;bottom:16px}.cfu-hub .cfu-btn .cfu-bulle{display:block}}
-@container cfu (min-width:340px){.cfu-om>ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container cfu (min-width:372px){.cfu-om>ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @container cfu (min-width:600px){
 .cfu-scene{aspect-ratio:4/3}
 .cfu-cmd{flex-direction:column;gap:6px}
@@ -123,11 +125,11 @@ export const CSS_SCENE = `
 .cfu-tete{padding:28px 32px 4px}
 .cfu-infos{padding:4px 32px 12px}
 .cfu-om{padding:4px 32px 28px}
-.cfu-om>ul{grid-template-columns:repeat(5,minmax(0,1fr))}
 .cfu-pied{padding:20px 32px 28px}
 .cfu-calque{--m:20px;--bas:0px}
 .cfu-cmd{right:16px;bottom:16px}
 }
+@container cfu (min-width:640px){.cfu-om>ul{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @container cfu (min-width:900px){
 .cfu-grille{grid-template-columns:minmax(0,38%) minmax(0,1fr);grid-template-rows:auto auto 1fr}
 .cfu-scene{grid-column:1/-1;grid-row:1/-1;aspect-ratio:16/9;align-self:stretch;border-radius:inherit}
@@ -137,12 +139,13 @@ export const CSS_SCENE = `
 .cfu-infos{grid-row:2;padding:0 0 8px 40px}
 .cfu-infos:first-child{padding-top:40px}
 .cfu-om{grid-row:3;align-self:end;padding:8px 0 28px 28px}
-.cfu-om>ul{max-width:21rem;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cfu-om>ul{max-width:22rem;grid-template-columns:repeat(2,minmax(0,1fr))}
 :is(.cfu-tete,.cfu-infos,.cfu-om) :is(a,button,summary,input,label){pointer-events:auto}
 .cfu-pied{padding:24px 40px 32px}
 .cfu-grille:not([data-sans-colonne]) .cfu-calque{--m:24px;--hc:min(calc(100cqh - 2 * var(--m)),calc(57cqw * .962));left:calc(93cqw - var(--hc) * 1000 / 962)}
 .cfu-cmd{right:20px;bottom:20px}
 }
+@container cfu (min-width:980px){.cfu-om>ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){
 .cfu-scene .cfu-calque .pt,.cfu-groupe,.cfu-nom,.cfu-voile,.cfu-calque [data-trame],.cfu-scene .cfu-calque :is(.couronne,.lyl,.vl){transition:none!important}
 }
