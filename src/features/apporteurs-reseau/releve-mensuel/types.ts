@@ -155,6 +155,8 @@ export interface ReportFactureNonViree {
   readonly echeanceLe: string;
   readonly nbLignes: number;
   readonly htCents: number;
+  /** Posé seulement si les régimes de TVA de la facture et de ses avoirs diffèrent. */
+  readonly resteTtcCents?: number;
 }
 
 export interface ReportEnAttenteAutofacture {
