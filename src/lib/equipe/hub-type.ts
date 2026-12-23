@@ -5,7 +5,7 @@
  *
  * Règle du seuil (plan F1·F2·F3, § 3) : N = fiches PUBLIÉES et INDEXABLES du type (`membresIndexablesEquipe`,
  * hors Williams et Manon).
- *  - type inactif, sans adresse de hub (repli) ou N = 0 → `absent` (404) ;
+ *  - type inactif, sans adresse de hub (repli) ou N = 0 → `absent` (hub non servi : 307) ;
  *  - N = 1 → `noindex` (page servie `noindex, follow`, hors plan du site, hors `llms.txt`, aucun lien) ;
  *  - N ≥ 2 → `indexable`.
  * Seules les fiches indexables sont montrées : la grille, la carte et l'`ItemList` disent la même chose.

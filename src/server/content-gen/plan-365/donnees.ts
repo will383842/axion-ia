@@ -7324,7 +7324,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     activiteSlug: "implementation",
     titreDate: false,
     angle:
-      "Segmenter le portefeuille, préparer des messages et une FAQ par profil de client, et suivre qui est prêt ; l'IA prépare, le cabinet valide chaque conseil.",
+      "Segmenter le portefeuille, préparer des messages et une FAQ par profil de client, et suivre qui est prêt ; chaque conseil est validé par le cabinet.",
     longueurCible: 1300,
     liensInternes: ["/implementation/processus", "/journee-ia"],
     sourcesOfficielles: ["impots.gouv.fr, calendrier de la facturation électronique"],

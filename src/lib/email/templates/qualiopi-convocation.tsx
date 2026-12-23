@@ -3,11 +3,14 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import { objetCompose } from "../objet-email";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
   stagiairePrenomNom: string;
+  /** Facultatif (anciennes charges : absent, on écrit « Bonjour, »). */
+  prenom?: string;
   titreFormation: string;
   dateDebut: string; // ISO ou formatée côté service
   dateFin: string;
@@ -48,14 +51,15 @@ export function lieuRenseigne(lieu: string | undefined | null): string | null {
   return v;
 }
 
+const majuscule = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
 const COPY = {
   fr: {
     title: "Votre convocation à la formation",
     preview: (debut: string, lieu: string | null) =>
       `Début le ${debut}${lieu ? ` — ${lieu}` : ""}. Modalités pratiques dans votre espace.`,
-    intro: (n: string) => `Bonjour ${n},`,
     body: (titre: string, debut: string, fin: string, lieu: string | null, modalite: string) =>
-      `Nous avons le plaisir de vous convoquer à la formation « ${titre} » du ${debut} au ${fin} — ${modalite}${lieu ? ` — ${lieu}` : ""}.`,
+      `nous avons le plaisir de vous convoquer à la formation « ${titre} » du ${debut} au ${fin} — ${modalite}${lieu ? ` — ${lieu}` : ""}.`,
     kit: "Votre convocation officielle et les modalités pratiques (accès, matériel, règlement intérieur) sont disponibles dans votre espace stagiaire.",
     // Annonce SANS lien, et c'est voulu : un jeton d'émargement créé ici serait
     // révoqué par celui du rappel J-7 (un seul jeton vivant par inscription), et
@@ -107,11 +111,13 @@ export function QualiopiConvocationEmail({
       {...(copie ? {} : { cta: { label: t.cta, href: ctaHref } })}
       locale={locale}
     >
+      {copie ? (
+        <Text style={emailStyles.paragraphStyle}>{t.copieIntro(p.stagiairePrenomNom)}</Text>
+      ) : null}
       <Text style={emailStyles.paragraphStyle}>
-        {copie ? t.copieIntro(p.stagiairePrenomNom) : t.intro(p.stagiairePrenomNom)}
-      </Text>
-      <Text style={emailStyles.paragraphStyle}>
-        {t.body(p.titreFormation, p.dateDebut, p.dateFin, lieu, p.modalite)}
+        {copie
+          ? majuscule(t.body(p.titreFormation, p.dateDebut, p.dateFin, lieu, p.modalite))
+          : `${salutation({ prenom: p.prenom }, "fr")} ${t.body(p.titreFormation, p.dateDebut, p.dateFin, lieu, p.modalite)}`}
       </Text>
       {p.outilVisio ? (
         <Text style={emailStyles.paragraphStyle}>

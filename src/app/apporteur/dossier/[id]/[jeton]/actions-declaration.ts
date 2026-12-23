@@ -26,6 +26,7 @@ import {
   type AdresseDecoupee,
   decouperAdresseRegistre,
 } from "@/features/apporteurs-reseau/declaration-regles";
+import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
 import { siretValide } from "@/features/apporteurs-reseau/etablissement-presentation";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 
@@ -104,6 +105,13 @@ export async function declarerEntrepriseAction(fd: FormData): Promise<ResultatDe
   if (fd.get("prevenue") !== "on")
     return { ok: false, message: TEXTES_DECLARATION.prevenueObligatoire };
   try {
+    // La déclaration est un acte de l'apporteur : même contrôle que ses autres actes, avant toute écriture.
+    const interdit = await refusActeEnEmprunt(
+      dossier.id,
+      lien(fd.get("jeton")),
+      "declaration_entreprise",
+    );
+    if (interdit) return { ok: false, message: interdit };
     return await declarerEntreprise(dossier.id, {
       siret: champ(fd, "siret", 20),
       denomination: champ(fd, "denomination", 250),
