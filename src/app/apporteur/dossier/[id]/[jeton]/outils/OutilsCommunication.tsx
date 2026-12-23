@@ -113,7 +113,9 @@ function Texte({
   html?: string;
 }) {
   const [copie, setCopie] = useState(false);
+  const [refusee, setRefusee] = useState(false);
   const copier = async () => {
+    setRefusee(false);
     try {
       if (html && "ClipboardItem" in window) {
         await navigator.clipboard.write([
@@ -129,6 +131,7 @@ function Texte({
       setTimeout(() => setCopie(false), 2500);
     } catch {
       setCopie(false);
+      setRefusee(true);
     }
   };
   return (
@@ -143,6 +146,12 @@ function Texte({
       <button type="button" className={BOUTON_CLAIR} onClick={copier} aria-live="polite">
         {copie ? "✓ Copié" : "Copier"}
       </button>
+      {refusee ? (
+        <p role="alert" className="text-danger text-[16px] font-semibold">
+          Votre navigateur a refusé la copie. Sélectionnez le texte ci-dessus, puis copiez-le à la
+          main.
+        </p>
+      ) : null}
     </li>
   );
 }

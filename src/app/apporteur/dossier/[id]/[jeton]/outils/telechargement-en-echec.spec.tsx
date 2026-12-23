@@ -67,3 +67,34 @@ describe("outils de communication : échec d'un téléchargement", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(ECHEC);
   });
 });
+
+describe("outils de communication : copie refusée par le navigateur", () => {
+  const REFUS =
+    "Votre navigateur a refusé la copie. Sélectionnez le texte ci-dessus, puis copiez-le à la main.";
+  const copier = async (u: ReturnType<typeof userEvent.setup>) =>
+    u.click((await screen.findAllByRole("button", { name: "Copier" }))[1]!);
+
+  it("le dit, puis efface le message quand la copie passe", async () => {
+    const u = userEvent.setup();
+    const ecrire = vi
+      .spyOn(navigator.clipboard, "writeText")
+      .mockRejectedValueOnce(new DOMException("NotAllowedError"))
+      .mockResolvedValue(undefined);
+    rendre();
+    await copier(u);
+    expect(await screen.findByRole("alert")).toHaveTextContent(REFUS);
+    expect(screen.queryByRole("button", { name: "✓ Copié" })).toBeNull();
+    await copier(u);
+    expect(await screen.findByRole("button", { name: "✓ Copié" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(ecrire).toHaveBeenCalledTimes(2);
+  });
+
+  it("presse-papiers absent du navigateur : même message", async () => {
+    const u = userEvent.setup();
+    vi.stubGlobal("navigator", { userAgent: "x" });
+    rendre();
+    await copier(u);
+    expect(await screen.findByRole("alert")).toHaveTextContent(REFUS);
+  });
+});

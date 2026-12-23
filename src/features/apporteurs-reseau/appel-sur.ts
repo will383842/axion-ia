@@ -26,6 +26,17 @@ export function messageCoupure(): string {
 /** Issue d'un appel qui a LEVÉ : `coupure` le distingue d'un refus rendu par le serveur. */
 export type Coupure = { ok: false; erreur: string; champs?: undefined; coupure: true };
 
+/** Comme `appelSur`, pour les actions des entreprises présentées, dont l'issue porte `etat`. */
+export async function appelSurEtat<T extends { etat: string }>(
+  appel: () => Promise<T>,
+): Promise<T | { etat: "erreur"; message: string; coupure: true }> {
+  try {
+    return await appel();
+  } catch {
+    return { etat: "erreur", message: messageCoupure(), coupure: true };
+  }
+}
+
 /** Comme `appelSur`, pour les actions de « Collaborateurs », dont le refus porte `erreur`. */
 export async function appelSurErreur<T extends { ok: boolean }>(
   appel: () => Promise<T>,

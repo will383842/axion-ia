@@ -39,7 +39,7 @@ export const PARTENAIRE_LANDINGS: Readonly<Record<PartenaireSource, PartenaireLa
   leboncoin: {
     source: "leboncoin",
     canal: "Vu sur Le Bon Coin",
-    metaTitle: "Présentez la Journée IA à vos contacts dirigeants · Axion-IA",
+    metaTitle: "Présentez la Journée IA à des dirigeants · Axion-IA.com",
     metaDescription:
       "Vous connaissez des dirigeants ? Présentez-leur la Journée IA, nous faisons le reste. Sans CV, sans frais d'entrée, sans exclusivité.",
   },
@@ -55,7 +55,7 @@ export const PARTENAIRE_LANDINGS: Readonly<Record<PartenaireSource, PartenaireLa
   indeed: {
     source: "indeed",
     canal: "Vu sur Indeed · sans CV",
-    metaTitle: "Apporteur d'affaires IA indépendant, sans CV · Axion-IA",
+    metaTitle: "Apporteur d'affaires IA indépendant, sans CV · Axion-IA.com",
     metaDescription:
       "Apporteur d'affaires indépendant : présentez la Journée IA à des dirigeants que vous connaissez, nous faisons le reste. Sans CV, sans frais d'entrée.",
   },
