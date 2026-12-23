@@ -114,10 +114,10 @@ describe("upsertFact", () => {
   });
   it("fiche fautive : créée en brouillon avec la raison", async () => {
     const { prisma, upsert } = fauxPrisma(null);
-    await upsertFact(prisma as never, fait("Notre siège est à Grenoble."));
+    await upsertFact(prisma as never, fait("Nous sommes certifiés Qualiopi."));
     const create = upsert.mock.calls[0]![0].create as Record<string, unknown>;
     expect(create.status).toBe("draft");
-    expect(String(create.briefMarkdown)).toContain("grenoble");
+    expect(String(create.briefMarkdown)).toContain("qualiopi");
   });
 });
 

@@ -28,13 +28,12 @@ describe("garde-fous", () => {
   it("laisse passer une page non protégée", () => {
     expect(appliquerGardeFous([prop({})]).propositions).toHaveLength(1);
   });
-  it("écarte « grenoble » dans la requête ou l'URL", () => {
+  it("n'écarte plus « grenoble » dans la requête ou l'URL", () => {
     const r = appliquerGardeFous([
       prop({ requete: "formation ia grenoble" }),
       prop({ url: "https://axion-ia.com/fr/grenoble" }),
     ]);
-    expect(r.propositions).toHaveLength(0);
-    expect(r.signalements).toHaveLength(0);
+    expect(r.propositions).toHaveLength(2);
   });
   it("écarte une requête portant un interdit de publication", () => {
     const r = appliquerGardeFous([prop({ requete: "formation ia qualiopi" })]);

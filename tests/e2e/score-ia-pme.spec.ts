@@ -84,6 +84,9 @@ async function compter(): Promise<number | null> {
 }
 
 test.describe("Score IA TPE-PME — rien ne part sans la case", () => {
+  // Un test écrit une ligne entre les deux comptages de l'autre : un seul à la fois.
+  test.describe.configure({ mode: "default" });
+
   test("1. parcours complet sans cocher : aucune requête d'envoi, aucune réponse dans le trafic", async ({
     page,
   }) => {
