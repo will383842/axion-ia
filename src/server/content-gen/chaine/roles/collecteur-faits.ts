@@ -32,6 +32,7 @@ import {
 import { schemaJsonDe } from "./schema-json";
 import type { ChiffreVerifie } from "../../kb/chiffres-verifies";
 import { nombresDe } from "./nombres";
+import { MARQUE_DESACCORD } from "../desaccord";
 
 /** Seuls ces domaines peuvent porter un « texte de référence » exempté de la règle des 3 ans. */
 export const DOMAINES_TEXTE_REFERENCE = [
@@ -49,6 +50,8 @@ export const AGE_MAX_SOURCE_MOIS = 36;
 export const AGE_MAX_SOURCE_SENSIBLE_MOIS = 18;
 const EXTRAIT_MIN_CARACTERES = 15;
 const MAX_FAITS = 30;
+const ENONCE_MAX = 1000;
+export { MARQUE_DESACCORD };
 
 export const RAISONS_ECART_FAIT = [
   "url_non_lue",
@@ -70,7 +73,7 @@ export const CONFIANCES_FAIT = ["haute", "moyenne", "basse"] as const;
 
 const faitBrutSchema = z
   .object({
-    enonce: z.string().trim().min(1).max(1000),
+    enonce: z.string().trim().min(1).max(ENONCE_MAX),
     valeur: z.string().trim().min(1).max(100).nullish(),
     extrait: z.string().trim().min(1),
     url: z.string().trim().min(1).max(1000),
@@ -86,6 +89,7 @@ const faitBrutSchema = z
       low: "basse",
     }),
     texteReference: z.boolean().optional(),
+    contreditUrl: z.string().trim().max(1000).nullish(),
   })
   .strict();
 
@@ -129,6 +133,7 @@ export const SYSTEM_COLLECTEUR = [
   "Tu réponds aux questions factuelles avec des sources PRIMAIRES : statistiques publiques, textes officiels, études, documentation d'éditeurs. Cherche avec web_search, lis avec web_fetch.",
   "Pour chaque fait, donne : enonce (une phrase), valeur (le chiffre tel qu'écrit, sinon null), extrait (copie EXACTE, mot pour mot, d'une phrase de la page lue), url (la page lue), editeur, datePublication (AAAA-MM-JJ, date de la source), confiance (haute, moyenne ou basse), texteReference (true seulement pour un texte de loi ou une norme de référence).",
   `RÈGLES DE RECEVABILITÉ (le code refuse tout fait qui y déroge) : au moins ${SOURCES_DISTINCTES_MIN} sources d'hôtes (noms de domaine) DIFFÉRENTS dans l'ensemble des faits ; datePublication COMPLÈTE au format AAAA-MM-JJ (jamais l'année seule) ; source de moins de ${AGE_MAX_SOURCE_MOIS} mois (18 mois sur un sujet d'IA ou de réglementation), sauf texte de loi ou norme de référence ; l'année de publication doit figurer sur la page lue.`,
+  "Deux sources officielles se contredisent-elles sur un même point ? Garde les deux faits et mets dans contreditUrl l'URL de l'autre.",
   "Aucun fait sans extrait exact. En cas de doute, n'écris pas le fait. Jamais de résultat chiffré attribué à Axion-IA.com.",
   `Valeurs admises de confiance (copie-les exactement) : ${CONFIANCES_FAIT.join(", ")}.`,
   CONSIGNE_DONNEES,
@@ -223,6 +228,7 @@ export async function collecterFaits(
   const faits: FaitSource[] = [];
   const ecartes: Array<{ enonce: string; raison: RaisonEcartFait }> = [];
   const examines = new Set<string>();
+  const contradictions: Array<{ fait: FaitSource; url: string }> = [];
   const retenir = (brutes: ReadonlyArray<z.infer<typeof faitBrutSchema>>) => {
     for (const brut of brutes) {
       // Un fait déjà examiné (relance qui répète la 1re passe) n'est pas compté deux fois.
@@ -234,7 +240,7 @@ export async function collecterFaits(
         ecartes.push({ enonce: brut.enonce, raison });
         continue;
       }
-      faits.push({
+      const retenu: FaitSource = {
         enonce: brut.enonce,
         valeur: brut.valeur ?? null,
         extrait: brut.extrait,
@@ -243,7 +249,9 @@ export async function collecterFaits(
         datePublication: brut.datePublication as string,
         confiance: brut.confiance as "haute" | "moyenne",
         texteReference: brut.texteReference === true,
-      });
+      };
+      faits.push(retenu);
+      if (brut.contreditUrl) contradictions.push({ fait: retenu, url: brut.contreditUrl });
     }
   };
   retenir(lu.valeur.faits);
@@ -292,10 +300,28 @@ export async function collecterFaits(
   }
   return {
     verdict: raisonDossier ? "dossier_insuffisant" : "dossier_complet",
-    faits,
+    faits: marquerDesaccords(faits, contradictions),
     ecartes,
     raison: raisonDossier,
   };
+}
+
+/**
+ * Marque les deux faits d'un désaccord : l'autre doit être RETENU et venir d'un autre hôte, sinon
+ * `contreditUrl` est ignoré.
+ */
+function marquerDesaccords(
+  faits: ReadonlyArray<FaitSource>,
+  contradictions: ReadonlyArray<{ fait: FaitSource; url: string }>,
+): FaitSource[] {
+  const marques = new Set<FaitSource>();
+  for (const { fait, url } of contradictions) {
+    const autre = faits.find((f) => f.url === url && hoteDe(f.url) !== hoteDe(fait.url));
+    if (autre) marques.add(fait).add(autre);
+  }
+  return faits.map((f) =>
+    marques.has(f) ? { ...f, enonce: `${MARQUE_DESACCORD}${f.enonce}`.slice(0, ENONCE_MAX) } : f,
+  );
 }
 
 function motifDEcart(
@@ -420,6 +446,8 @@ export function chiffresVerifiesDepuisFaits(faits: ReadonlyArray<FaitRelu>): Chi
   const sortie: ChiffreVerifie[] = [];
   for (const f of faits) {
     if (f.statut !== "verifie" || !f.valeur || !f.verifieLe || !f.editeur) continue;
+    // Une valeur contestée par une autre source officielle n'est jamais un chiffre citable.
+    if (f.enonce.startsWith(MARQUE_DESACCORD)) continue;
     sortie.push({
       valeur: f.valeur,
       libelle: f.enonce,

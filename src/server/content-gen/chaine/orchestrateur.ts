@@ -48,6 +48,7 @@ import {
   type Correction,
   type RoleChaine,
 } from "./roles/commun";
+import { MARQUE_DESACCORD } from "./desaccord";
 import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
 import type { ConsignesRedaction } from "./roles/consignes-editoriales";
 import type { ExemplesRecents } from "./roles/exemples-recents";
@@ -725,6 +726,11 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       if (ports.memoriserFaits !== undefined) {
         await ecrire(() => ports.memoriserFaits!(besoin.contenuId, collecte.faits));
       }
+    }
+    // Sources en désaccord (faits relus compris) : l'article part en relecture humaine.
+    if (faits.some((f) => f.enonce.startsWith(MARQUE_DESACCORD))) {
+      fondNonCorrige = true;
+      await journal(etat, "sources en désaccord : relecture humaine obligatoire");
     }
     const entreeRedaction: EntreeRedaction = {
       brief: brief.brief,

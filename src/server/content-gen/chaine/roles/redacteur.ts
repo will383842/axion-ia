@@ -18,7 +18,7 @@
 
 import { z } from "zod";
 import type { Brief } from "../../equipe/brief";
-import type { FaitSource } from "./collecteur-faits";
+import { MARQUE_DESACCORD, type FaitSource } from "./collecteur-faits";
 import {
   compterAppelsAction,
   estCorrectionGrave,
@@ -87,6 +87,7 @@ export const PROMPT_REDACTEUR_SYSTEME = [
   "Tu suis le PLAN du brief : exactement les H2 donnés, dans l'ordre, sans en ajouter ni en retirer. Pas de <h1>. Pas de numéro d'étape écrit.",
   'Réponse directe (directAnswer) : 40 à 60 mots, qui répond tout de suite à la question du titre. Sous chaque H2 informatif : un premier paragraphe <p data-aeo="answer"> dont les 1 à 2 premières phrases répondent directement à la question du titre ; 40 à 60 mots en tout, en phrases courtes (jamais plus de 30 mots), compréhensible seul, sans pronom de reprise en tête. Rien de caché (pas de <details>).',
   'CONTRAT DE FAITS : tu n\'énonces aucun chiffre hors du dossier de preuves. Un chiffre du dossier se cite avec son année et un lien <a href="URL du dossier">éditeur</a> dans le même paragraphe. Sinon, écris sans chiffre. Les petits décomptes (3 étapes) restent permis.',
+  `Un fait du dossier précédé de « ${MARQUE_DESACCORD.trim()} » : donne les deux valeurs avec leurs sources, ne tranche pas et ne recopie jamais la marque dans l'article.`,
   "FAQ (affichée en fin d'article) : 5 à 8 questions (4 si le brief n'en fournit que 4), seulement celles du brief marquées pour la FAQ, avec une réponse de 25 à 200 mots. Si le brief n'en fournit pas 4, laisse la FAQ vide : n'invente jamais une question.",
   "Longueur : vise le milieu de la fourchette du brief ; écris moins si les questions sont couvertes. Quand un terme technique apparaît, donne à sa première apparition une définition courte (« X est… », une phrase). Utilise une liste ou un tableau quand c'est le bon format.",
   "Apports originaux (critère B07) : marque au moins deux apports distincts avec EXACTEMENT ces commentaires HTML, seuls commentaires permis : <!--apport:A-->…<!--/apport--> (A = exemple concret, B = chiffre sourcé du dossier, C = angle propre aux organisations françaises, D = donnée propre). Aucun autre commentaire HTML.",
