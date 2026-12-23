@@ -17,6 +17,7 @@ import {
   type CodeEcheance,
 } from "./echeances";
 import { DELAI_PASSAGE_MORT_MS, TENTATIVES_MAX } from "@/server/seo-pilotage/ingestion/jour";
+import { lireSommeClicsGoogle } from "@/server/seo-pilotage/lecture-unique/clics-google";
 import {
   citationsIaActives,
   detailsCitationsIa,
@@ -216,10 +217,7 @@ async function mesurer(
   const inspectionOuverte = { chemin, inspecteLe: { gte: jourUtc(publieLe), lt: finEcheance } };
   const [agregat, avant, apres, rdv] = await Promise.all([
     fenetreComplete
-      ? prisma.gscPageJour.aggregate({
-          where: { chemin, typeRecherche: "web", date: { gte: debut, lt: finExclue } },
-          _sum: { clics: true, impressions: true, positionSum: true },
-        })
+      ? lireSommeClicsGoogle(prisma, { debut, finExclue, chemin })
       : Promise.resolve(null),
     // L'état EN VIGUEUR à l'échéance : la rotation n'écrit une ligne que quand un champ change.
     prisma.gscInspection.findFirst({
@@ -239,9 +237,9 @@ async function mesurer(
   const inspection = estPass(avant) ? avant : estPass(apres) ? apres : (avant ?? apres);
   const gsc: MesureGsc | null = agregat
     ? {
-        impressions: agregat._sum.impressions ?? 0,
-        clics: agregat._sum.clics ?? 0,
-        positionSum: agregat._sum.positionSum ?? 0,
+        impressions: agregat.impressions,
+        clics: agregat.clics,
+        positionSum: agregat.positionSum,
         joursAvecDonnees: joursReussis,
       }
     : null;
