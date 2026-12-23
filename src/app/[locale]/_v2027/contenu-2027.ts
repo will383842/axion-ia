@@ -31,7 +31,10 @@ export const DESCRIPTION_META =
 export const OG_EYEBROW = "La Journ\u00e9e IA, dans vos locaux";
 export const OG_IMAGE_ALT = `${NOM_PAGE} \u00b7 ${OG_EYEBROW}`;
 
-/** Phrase d'accroche du H1 (seconde ligne du héros). Exportée pour que `llms.txt` puisse lire la même source. */
+/**
+ * Dernière phrase du H1, après « Plus de rentabilité, moins de charges. ». Lue par `Corps.tsx` seulement : `llms.txt` prend
+ * la même phrase dans `_accueil/contenu.ts` (`SLOGAN_LLMS`), les deux sont donc à changer ensemble.
+ */
 export const ACCROCHE_H1 = "Mettez l’IA au travail chez vous.";
 
 /** Bloc « derniers articles » (liens internes vers le blog, depuis la page la plus visitée). */
