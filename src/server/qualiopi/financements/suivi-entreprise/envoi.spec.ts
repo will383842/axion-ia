@@ -59,6 +59,9 @@ const CLIENT = {
   id: "c1",
   raisonSociale: "ACME",
   contactNom: "Claire Martin",
+  contactCivilite: "Mme",
+  contactPrenom: "Claire",
+  contactNomFamille: "MARTIN",
   contactEmail: "rh@acme.fr",
   contactTelephone: "06 12 34 56 78",
   opco: "atlas",
@@ -142,6 +145,8 @@ describe("envoi du dossier à l'entreprise", () => {
     expect(payload.liens.oui).toMatch(/\?reponse=oui$/);
     expect(options.attachments).toBeUndefined();
     expect(JSON.stringify(payload)).not.toContain("06 12 34 56 78");
+    // Salutation par l'identité de la fiche, jamais par le nom complet.
+    expect(payload.salutation).toEqual({ civilite: "madame", nomFamille: "Martin" });
   });
 
   it("🔴 envoi automatique UNIQUE : un dossier qui a déjà un suivi ne repart pas", async () => {

@@ -187,6 +187,25 @@ describe("preparerTransmissionRemboursementOpco", () => {
     expect(m.enqueue).not.toHaveBeenCalled();
   });
 
+  it("salue d'après l'identité de la fiche, jamais d'après le nom complet", async () => {
+    m.facture = facture({
+      client: {
+        raisonSociale: "Acme",
+        contactNom: "Claire Martin",
+        contactCivilite: "Mme",
+        contactPrenom: "Claire",
+        contactNomFamille: "MARTIN",
+        contactEmail: "compta@acme.test",
+        opco: null,
+        opcoIdentifie: "atlas",
+      },
+    });
+    await preparerTransmissionRemboursementOpco("f-210");
+    expect(m.enqueue.mock.calls[0]![3]).toMatchObject({
+      salutation: { civilite: "madame", nomFamille: "Martin" },
+    });
+  });
+
   it("sans e-mail de contact → impossible, et dit pourquoi", async () => {
     m.facture = facture({
       client: {
