@@ -172,7 +172,6 @@ export async function archiverApparences(e: EntreeArchive): Promise<number> {
         console.warn(`[apparences-gsc] jours récents non lus : un type refusé (${r.etat})`);
         break;
       }
-      if (r.etat !== "ok") break;
       if (r.premierJourIncomplet && (!incomplet || r.premierJourIncomplet < incomplet)) {
         incomplet = r.premierJourIncomplet;
       }
