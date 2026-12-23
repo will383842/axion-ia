@@ -198,6 +198,26 @@ export interface TachesInjectees {
   >;
 }
 
+/** Alerte de la veille documentaire : « envoyée » seulement si Telegram l'a prise, et une seule fois. */
+async function alerterVeilleDocs(a: {
+  titre: string;
+  detail: string;
+  cle: string;
+}): Promise<boolean> {
+  const [{ notify }, { alerterUneFois }] = await Promise.all([
+    import("@/server/notifications"),
+    import("@/server/notifications/alerte-unique"),
+  ]);
+  return alerterUneFois("MONITORING_ALERT", a.cle, async () => {
+    const r = await notify({
+      category: "MONITORING_ALERT",
+      payload: { kind: "seo_veille_docs_google", details: { titre: a.titre, detail: a.detail } },
+      sync: true,
+    });
+    return Object.values(r.channels).includes("sent");
+  });
+}
+
 function estTacheConnue(t: unknown): t is TacheSeoPilotage {
   return (TACHES_SEO_PILOTAGE as ReadonlyArray<unknown>).includes(t);
 }
@@ -909,22 +929,27 @@ export async function runSeoPilotageJob(
     }
     if (tache === "offres-google") {
       // Interrupteur propre `GOOGLE_INDEXING_API_ENABLED`, lu dans la tâche AVANT toute lecture.
-      const [{ tacheOffresGoogle }, { enqueueGoogleIndexingForUrls }, { lireQuotaGoogle }] =
-        await Promise.all([
-          import("@/server/seo-pilotage/offres-google/tache"),
-          import("@/server/content-gen/indexing/enqueue"),
-          import("@/server/content-gen/indexing/quota-google"),
-        ]);
+      const [
+        { tacheOffresGoogle },
+        { enqueueGoogleIndexingForUrls },
+        { lireQuotaGoogle, registreRetraitsGoogle },
+      ] = await Promise.all([
+        import("@/server/seo-pilotage/offres-google/tache"),
+        import("@/server/content-gen/indexing/enqueue"),
+        import("@/server/content-gen/indexing/quota-google"),
+      ]);
       const b = await tacheOffresGoogle({
         prisma,
         lireQuota: () => lireQuotaGoogle(),
+        retraits: registreRetraitsGoogle,
         envoyer: async (urls, entityId, evenement) => {
-          await enqueueGoogleIndexingForUrls({
+          const r = await enqueueGoogleIndexingForUrls({
             entityId,
             urls,
             origin: "manual",
             lifecycleEvent: evenement,
           });
+          return r.googleEnqueued;
         },
       });
       if (b.issue === "saute") {
@@ -941,6 +966,9 @@ export async function runSeoPilotageJob(
       // Interrupteur propre `SEO_VEILLE_GOOGLE_ENABLED`, lu dans la tâche AVANT tout appel réseau.
       const { tacheVeilleGoogle } = await import("@/server/seo-pilotage/incidents-google");
       const b = await tacheVeilleGoogle({ prisma });
+      // Alerte de la veille documentaire (mensuelle) restée en attente : relancée chaque jour.
+      const { relancerAlerteVeilleDocs } = await import("@/server/seo-pilotage/veille-docs-google");
+      await relancerAlerteVeilleDocs({ prisma, alerter: alerterVeilleDocs });
       if (b.issue === "saute") {
         console.log(`[seo-pilotage-worker] veille-google sautée : ${b.motif}`);
         return { issue: "saute", motif: b.motif };
@@ -952,21 +980,7 @@ export async function runSeoPilotageJob(
     if (tache === "veille-docs-google") {
       // Interrupteur `SEO_VEILLE_GOOGLE_ENABLED`, lu dans la tâche AVANT tout appel réseau.
       const { tacheVeilleDocsGoogle } = await import("@/server/seo-pilotage/veille-docs-google");
-      const { notify } = await import("@/server/notifications");
-      const b = await tacheVeilleDocsGoogle({
-        prisma,
-        alerter: async (a) => {
-          const r = await notify({
-            category: "MONITORING_ALERT",
-            payload: {
-              kind: "seo_veille_docs_google",
-              details: { titre: a.titre, detail: a.detail },
-            },
-            dedupKey: a.cle,
-          });
-          return Object.values(r.channels).includes("sent");
-        },
-      });
+      const b = await tacheVeilleDocsGoogle({ prisma, alerter: alerterVeilleDocs });
       if (b.issue === "saute") {
         console.log(`[seo-pilotage-worker] veille-docs-google sautée : ${b.motif}`);
         return { issue: "saute", motif: b.motif };

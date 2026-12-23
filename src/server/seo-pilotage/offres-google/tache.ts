@@ -8,10 +8,10 @@
  *
  * ÉTEINTE PAR DÉFAUT : sans `CONTENT_PILOTAGE_SEO="true"` (porte du worker) ET
  * `GOOGLE_INDEXING_API_ENABLED="true"` exact, elle saute AVANT toute lecture de base.
- * Idempotente : identifiants de tâche déterministes par jour. Des nombres seulement dans les journaux.
+ * Un retrait mis en file est retenu (registre) : la fenêtre de 48 h ne le renvoie pas le lendemain. Des nombres seulement dans les journaux.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { notifierOffresGoogle } from "@/lib/careers/notifier-offres-google";
+import { notifierOffresGoogle, type RegistreRetraits } from "@/lib/careers/notifier-offres-google";
 import { buildStub, estTableAbsente } from "../interrupteur";
 
 export function offresGoogleActif(
@@ -28,7 +28,9 @@ export interface DepsOffresGoogle {
     urls: string[],
     entityId: string,
     evenement: "update" | "delete",
-  ) => Promise<void>;
+  ) => Promise<boolean | void>;
+  /** Retraits déjà mis en file : un seul envoi par offre expirée. */
+  readonly retraits: RegistreRetraits;
   readonly maintenant?: () => Date;
 }
 
@@ -61,6 +63,7 @@ export async function tacheOffresGoogle(deps: DepsOffresGoogle): Promise<IssueOf
       retraitsSeulement: true,
       dejaEnvoyees: quota,
       envoyer: deps.envoyer,
+      retraits: deps.retraits,
       ...(deps.maintenant ? { now: deps.maintenant() } : {}),
     });
     return { issue: "fait", retraits: r.urlsSupprimees.length, envoyees: r.envoyees };
