@@ -154,7 +154,7 @@ describe("tache hote", () => {
         connexion: { tls: async () => 10, head: async () => ({ statut: 200, ms: 5 }) },
         redirection: async () => ({ statut: 301, location: "https://axion-ia.com/fr" }),
         domaine: { ns: async () => [], caa: async () => [], emetteur: async () => null },
-        sousDomaines: { resoudre: async () => false },
+        sousDomaines: { resoudre: async () => [] },
       });
       expect(urls.some((u) => u.startsWith("https://crt.sh"))).toBe(v === "true");
     },
