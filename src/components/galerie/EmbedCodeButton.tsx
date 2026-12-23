@@ -11,6 +11,7 @@
 // Importé depuis la page Server `src/app/[locale]/galerie/[slug]/page.tsx`.
 
 import { useState } from "react";
+import { estSousLicenceLibre } from "@/server/image-bank/droits-reserves";
 
 // 2026-08-24 — ce fichier portait sa PROPRE copie de `escapeHtmlAttr`, identique
 // au caractère près à celle qu'exportait `server/image-bank/utils/xml.ts` (qui,
@@ -28,19 +29,22 @@ interface EmbedCodeButtonProps {
   alt: string;
   /** Localized label : "Code intégration" / "Embed code". */
   label: string;
+  /** Image (slug, licence) : la licence écrite dans le code suit la sienne. */
+  image: Parameters<typeof estSousLicenceLibre>[0];
 }
 
-export function EmbedCodeButton({ imageUrl, pageUrl, alt, label }: EmbedCodeButtonProps) {
+export function EmbedCodeButton({ imageUrl, pageUrl, alt, label, image }: EmbedCodeButtonProps) {
   const [copied, setCopied] = useState(false);
 
-  // Snippet HTML auto-attribué CC BY 4.0 — copie minimaliste, pas de iframe.
-  // L'attribution Axion-IA.com est inline (cf. license CC BY 4.0).
+  // Snippet HTML auto-attribué — copie minimaliste, pas de iframe.
+  // L'attribution Axion-IA.com est inline, avec la licence de l'image.
+  const licence = estSousLicenceLibre(image) ? "CC BY 4.0" : "Tous droits réservés";
   const embedHtml = [
     `<a href="${pageUrl}" rel="noopener">`,
     `<img src="${imageUrl}" alt="${escapeHtmlAttr(alt)}" loading="lazy" />`,
     `</a>`,
     `<br>`,
-    `<small>Image: <a href="${pageUrl}">Axion-IA.com</a> — CC BY 4.0</small>`,
+    `<small>Image: <a href="${pageUrl}">Axion-IA.com</a> — ${licence}</small>`,
   ].join("");
 
   return (
