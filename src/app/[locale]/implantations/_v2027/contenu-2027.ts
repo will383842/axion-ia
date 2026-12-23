@@ -85,7 +85,8 @@ export const MOMENTS = [
   { quand: "Le soir", titre: "Le point avec le dirigeant" },
 ] as const;
 
-export const ENSUITE = `Ensuite : un rapport chiffré, en heures et en euros.`;
+/** Suite de la phrase : `CorpsHub` écrit déjà « Ensuite : » devant. */
+export const ENSUITE = `un rapport chiffré, en heures et en euros.`;
 
 export const FAQ_HUB: ReadonlyArray<{ q: string; r: string }> = [
   {

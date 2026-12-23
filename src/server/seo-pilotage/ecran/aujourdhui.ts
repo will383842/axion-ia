@@ -7,6 +7,7 @@ import { typePageDepuisChemin } from "../donnees/types-page";
 import type { IndexationEcran } from "./indexation";
 import type { EtalonnageIndexation } from "../lecture-unique/etalonnage-indexation";
 import type { SourceEtat } from "./sources";
+import type { VueHoraire } from "./horaire";
 
 const MS_JOUR = 86_400_000;
 export const JOURS_FAITS = 7;
@@ -249,6 +250,24 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: false,
   },
   {
+    cle: "gsc-horaire",
+    libelle: "Chiffres de Google heure par heure",
+    cadence: "toutes les 3 heures",
+    quotidienne: true,
+  },
+  {
+    cle: "echantillon-familles",
+    libelle: "Échantillon « Explorée, non indexée » par famille d'URL",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "analytique-horaire",
+    libelle: "Relevé heure par heure de Cloudflare (erreurs et cache)",
+    cadence: "toutes les heures",
+    quotidienne: true,
+  },
+  {
     cle: "sources-trafic",
     libelle: "Visites venues des autres moteurs et des IA",
     cadence: "chaque lundi",
@@ -363,6 +382,8 @@ export interface VueAujourdhui {
   readonly taches: Section<LigneTache>;
   /** P-mesure-4 : vrai quand les alertes de valeur ont été lues (le feu « Valeurs » peut alors être vert). */
   readonly valeursLues?: boolean;
+  /** P-gsc-4 : absent tant qu'aucun relevé horaire récent n'existe (tâche éteinte par défaut). */
+  readonly horaire?: VueHoraire;
 }
 
 const CHAMPS: Readonly<Record<string, string>> = {
