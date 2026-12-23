@@ -46,7 +46,7 @@ test("fiche à valider : examen rendu, boutons attendus présents", async ({ pag
   test.skip((await premiere.count()) === 0, "Aucune fiche d'essai à valider.");
   await premiere.click();
   await expect(page.getByText("Examen avant mise en ligne")).toBeVisible();
-  await expect(page.getByText(/Examen en cours…|À refaire|Bon|Bloquée/).first()).toBeVisible();
+  await expect(page.getByText(/Examen en cours…|À refaire|Bon|À vérifier/).first()).toBeVisible();
   await expect(
     page.getByRole("button", { name: /Photo validée|Photo à refaire/ }).first(),
   ).toBeVisible();

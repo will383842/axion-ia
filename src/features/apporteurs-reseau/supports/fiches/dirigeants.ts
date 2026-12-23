@@ -17,7 +17,7 @@ export const MAQUETTE_DIRIGEANTS = {
   ],
   pastilles: [
     "Sur site, à distance ou mixte",
-    "Un seul interlocuteur",
+    "Une équipe avec vous",
     "Vos dossiers restent chez vous",
   ],
 } as const;

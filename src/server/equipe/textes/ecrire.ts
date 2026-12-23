@@ -42,7 +42,7 @@ export interface EntreeTexte {
 }
 
 // Les textes vivent hors de TeamMember : sans ce geste, le lastmod des plans du site, le dateModified du ProfilePage et « Mis à jour le » restent figés après une retouche.
-async function avancerDateFiche(tx: ClientTextes, memberId: string): Promise<void> {
+export async function avancerDateFiche(tx: ClientTextes, memberId: string): Promise<void> {
   await tx.teamMember.update({ where: { id: memberId }, data: { updatedAt: new Date() } });
 }
 
