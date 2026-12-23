@@ -19,6 +19,8 @@
  * Doc : <https://developers.google.com/webmaster-tools/v1/searchanalytics/query>
  */
 
+import { appelsGscReportes, noterAppelGsc } from "./gsc-quota";
+
 interface CachedAccessToken {
   readonly token: string;
   readonly expiresAt: number; // epoch ms
@@ -646,6 +648,9 @@ export async function gscSearchAnalytics(
     let essai = 0;
     let res: Response;
     for (;;) {
+      if (appelsGscReportes()) {
+        return echec("quota", "Reporté : 3 refus 429 de Search Console en 10 minutes.");
+      }
       try {
         res = await fetchImpl(url, {
           method: "POST",
@@ -655,6 +660,7 @@ export async function gscSearchAnalytics(
       } catch {
         return echec("erreur", "Appel Search Console impossible (réseau).");
       }
+      noterAppelGsc(res.status);
       if (res.status !== 429) break;
       await res.body?.cancel().catch(() => undefined);
       if (essai >= essaisMax) return echec("quota", "Search Console limite le débit (429).");

@@ -172,3 +172,24 @@ describe("V2-2 battement : interrupteur et Redis", () => {
     expect(redis.hsetnx).toHaveBeenCalledWith(CLE_PASSAGES, CHAMP_DEPUIS, apres(100).toISOString());
   });
 });
+
+describe("P-gsc-4 : une tâche nouvelle n'alerte pas à la mise en ligne", () => {
+  it("suivi ancien, tâche jamais passée : jugée 2 cadences après sa première vue", async () => {
+    const hash: Record<string, string> = { [CHAMP_DEPUIS]: apres(-1000).toISOString() };
+    const redis = {
+      hset: async (_k: string, f: string, v: string) => void (hash[f] = v),
+      hsetnx: async (_k: string, f: string, v: string) => void (hash[f] ??= v),
+      hgetall: async () => ({ ...hash }),
+    };
+    const alerter = vi.fn().mockResolvedValue(true);
+    const env = { SEO_BATTEMENT_ENABLED: "true" };
+    const lancer = (h: number) =>
+      tacheBattement({ redis, alerter, env, maintenant: () => apres(h) });
+    expect(await lancer(0)).toMatchObject({ enRetard: 0 });
+    expect(alerter).not.toHaveBeenCalled();
+    await lancer(7); // 2 × 3 h dépassées depuis la première vue
+    expect(alerter.mock.calls.map((c) => c[0].cle)).toContain(
+      "seo-battement:gsc-horaire:2026-12-07",
+    );
+  });
+});

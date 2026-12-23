@@ -6,7 +6,14 @@
  * Alerte Telegram (salon technique, `MONITORING_ALERT`), une par tâche et par jour (clé de dédup).
  * Des noms de tâche et des durées seulement : aucune URL, aucune donnée.
  */
-import { CHAMP_DEPUIS, CLE_PASSAGES, messageBattement, tachesEnRetard } from "./cadences";
+import {
+  CADENCES_MS,
+  CHAMP_DEPUIS,
+  champPremiereVue,
+  CLE_PASSAGES,
+  messageBattement,
+  tachesEnRetard,
+} from "./cadences";
 
 export * from "./cadences";
 
@@ -58,9 +65,17 @@ export async function tacheBattement(deps: DepsBattement): Promise<IssueBattemen
   const tout = (await redis.hgetall(CLE_PASSAGES)) ?? {};
   const depuis = tout[CHAMP_DEPUIS] ?? null;
   const passages: Record<string, string> = {};
-  for (const [k, v] of Object.entries(tout)) if (k !== CHAMP_DEPUIS) passages[k] = v;
+  for (const [k, v] of Object.entries(tout)) if (!k.startsWith(CHAMP_DEPUIS)) passages[k] = v;
 
-  const retard = tachesEnRetard(maintenant, passages, depuis);
+  const premieresVues: Record<string, string> = {};
+  for (const tache of Object.keys(CADENCES_MS)) {
+    if (passages[tache]) continue;
+    const champ = champPremiereVue(tache);
+    if (!tout[champ]) await redis.hsetnx(CLE_PASSAGES, champ, maintenant.toISOString());
+    premieresVues[tache] = tout[champ] ?? maintenant.toISOString();
+  }
+
+  const retard = tachesEnRetard(maintenant, passages, depuis, CADENCES_MS, premieresVues);
   const jour = maintenant.toISOString().slice(0, 10);
   let envoyees = 0;
   for (const r of retard) {

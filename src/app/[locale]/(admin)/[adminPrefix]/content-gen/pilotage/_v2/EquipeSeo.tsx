@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { deposerLectureMensuelleSeo } from "@/server/actions/content-gen/pilotage-lecture-mensuelle";
 import {
-  CLES_LIGNES,
+  clesActives,
   LIBELLES_LIGNES,
   QUESTIONS_COPILOT,
   libelleEtat,
@@ -25,6 +25,7 @@ import {
   type OngletGscLu,
   type PassageEquipe,
 } from "@/server/seo-pilotage/ecran/equipe";
+import { lireMotifsAValider } from "@/server/seo-pilotage/ecran/valider-correction";
 
 const STATUTS: Readonly<
   Record<ApiGsc, { tone: "success" | "warning" | "destructive"; texte: string }>
@@ -76,6 +77,7 @@ export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?
       </AdminCard>
     );
   }
+  const aValider = await lireMotifsAValider(prisma, { maintenant: new Date() });
   const compteurs = empreintesActif() ? await lireCompteursEquipe(prisma) : undefined;
   const colonnesOnglets: AdminTableColumn<OngletGscLu>[] = [
     {
@@ -130,6 +132,14 @@ export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?
           </p>
         ) : (
           <>
+            {lecture.aRefaire && (
+              <p role="alert" className="text-sm text-[color:var(--color-admin-warning-fg)]">
+                <strong>Rappel : la lecture mensuelle de la Search Console est à faire.</strong>{" "}
+                {lecture.dernierPassage === null
+                  ? "Aucun passage enregistré."
+                  : `Dernier passage le ${jourFr(lecture.dernierPassage.le)}, il y a ${lecture.dernierPassage.ageJours} jours.`}
+              </p>
+            )}
             <p className="admin-meta-block">
               <AdminBadge tone={TONS_ETAT[lecture.global]}>
                 {libelleEtat(lecture.global)}
@@ -153,7 +163,7 @@ export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?
             Date de la lecture (AAAA-MM-JJ)
             <input name="lueLe" required defaultValue={aujourdhui} className={CHAMP} />
           </label>
-          {CLES_LIGNES.map((cle) => (
+          {clesActives().map((cle) => (
             <fieldset key={cle} className="space-y-1">
               <legend className="text-sm font-medium">{LIBELLES_LIGNES[cle]}</legend>
               <select
@@ -189,6 +199,34 @@ export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?
           </button>
         </form>
       </section>
+      {aValider !== null && (
+        <section aria-labelledby="eq-valider" className="space-y-2">
+          <h2 id="eq-valider" className="text-base font-semibold">
+            Valider la correction (Search Console)
+          </h2>
+          {aValider.etat === "indisponible" ? (
+            <p className="text-sm text-[color:var(--color-admin-warning-fg)]">
+              La liste : <strong>indisponible</strong> pour l&apos;instant. Ce n&apos;est pas une
+              liste vide.
+            </p>
+          ) : aValider.motifs.length === 0 ? (
+            <p className="admin-meta-block">
+              Aucun motif en nette baisse après une correction enregistrée.
+            </p>
+          ) : (
+            <ul className="text-sm">
+              {aValider.motifs.map((m) => (
+                <li key={m.motif}>
+                  <a className="underline" href={m.lien} target="_blank" rel="noreferrer">
+                    Cliquez Valider la correction pour : {m.libelle}
+                  </a>{" "}
+                  ({m.avant} → {m.apres} adresses, −{m.baissePct} %)
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
       <section aria-labelledby="eq-onglets" className="space-y-2">
         <h2 id="eq-onglets" className="text-base font-semibold">
           Les 15 rubriques de Google Search Console

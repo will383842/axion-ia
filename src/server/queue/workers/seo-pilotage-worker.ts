@@ -32,6 +32,7 @@
  *
  * Marqueur de déploiement (`grep` dans le conteneur du worker) : `seo-pilotage-worker`.
  */
+import { alerterQuotaGsc, avecTacheGsc } from "@/server/content-gen/seo/gsc-quota";
 import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import { Worker, type Job } from "bullmq";
 
@@ -189,6 +190,25 @@ export interface TachesInjectees {
 
 function estTacheConnue(t: unknown): t is TacheSeoPilotage {
   return (TACHES_SEO_PILOTAGE as ReadonlyArray<unknown>).includes(t);
+}
+
+/** Alerte Telegram technique du quota Search Analytics. Jamais bloquante. */
+async function alerterQuotaGscWorker(): Promise<void> {
+  try {
+    await alerterQuotaGsc({
+      alerter: async (a) => {
+        const { notify } = await import("@/server/notifications");
+        await notify({
+          category: "MONITORING_ALERT",
+          payload: { kind: "seo_gsc_quota", details: { titre: a.titre, detail: a.detail } },
+          dedupKey: a.cle,
+        });
+        return true;
+      },
+    });
+  } catch {
+    /* l'alerte ne fait jamais échouer une tâche */
+  }
 }
 
 /** Tâche `battement` (V2-2) : alerte Telegram technique pour chaque tâche sans passage depuis 2 cadences. */
@@ -1022,7 +1042,11 @@ export function startSeoPilotageWorker(
   workerInstance = new Worker<SeoPilotageJobData>(
     SEO_PILOTAGE_QUEUE_NAME,
     async (j) => {
-      const issue = await runSeoPilotageJob(j, panelGeo, lirePagesBing, autres);
+      // P-gsc-4 : appels Search Analytics comptés par tâche ; l'alerte part après le passage.
+      const issue = await avecTacheGsc(String(j.data?.tache), () =>
+        runSeoPilotageJob(j, panelGeo, lirePagesBing, autres),
+      );
+      await alerterQuotaGscWorker();
       // V2-2 : un passage est écrit pour toute tâche connue, y compris sautée (le worker l'a bien prise).
       if (issue.issue !== "ignoree" && j.data?.tache !== "battement") {
         const { battementActif, enregistrerPassage } =

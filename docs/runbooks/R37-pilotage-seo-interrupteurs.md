@@ -207,3 +207,9 @@ ignorée. Si la dépense est encore au-delà d'un plafond, l'arrêt revient auss
 `tests/unit/ci/pilotage-seo-drapeaux-et-variables-posables.spec.ts` vérifie que chaque
 interrupteur de ce tableau est dans la liste fermée du workflow, une seule fois, avec la bonne
 cible et une valeur `true`/`false` seulement.
+
+## Quota Search Analytics (P-gsc-4)
+
+`SEO_GSC_QUOTA_ENABLED="true"` sur le worker (éteint par défaut) : les appels Search Analytics et les refus 429 sont comptés par tâche sur 10 minutes glissantes, en mémoire du worker. Alerte Telegram technique à 80 % du plafond (`SEO_GSC_QUOTA_10MIN`, défaut 12 000, soit 1 200 requêtes par minute) ou après 3 refus 429 ; dans ce second cas les appels suivants sont reportés (état « quota », le dernier relevé est gardé). Le quota de charge de Google n'a pas de chiffre publié : seul le nombre de requêtes est mesuré.
+
+Autres drapeaux de l'onglet « Équipe SEO », éteints par défaut (application) : `SEO_VALIDER_CORRECTION_ENABLED`, `SEO_FICHE_EQUIPE4_ENABLED`.

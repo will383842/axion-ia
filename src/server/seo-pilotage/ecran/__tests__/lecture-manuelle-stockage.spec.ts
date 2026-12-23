@@ -70,7 +70,7 @@ describe("lireFiche", () => {
     expect(f!.lignes["pages_motifs"]).toEqual({ statut: "non_lue" });
     expect(f!.lignes["securite"]).toEqual({ statut: "rien_a_signaler" });
   });
-  it("le DÉPÔT exige toujours les 15 lignes (la tolérance ne vaut que pour la relecture)", async () => {
+  it("le DÉPÔT exige toujours les 17 lignes (la tolérance ne vaut que pour la relecture)", async () => {
     const f = formulaireComplet();
     f.delete("statut_pages_motifs");
     const redis = redisFactice();
