@@ -230,7 +230,10 @@ async function main() {
   const { controlerEnLigne } = await import(
     pathToFileURL(path.join(RACINE, "src/server/cas-concrets/controle-en-ligne.ts")).href
   );
-  const { PrismaClient } = await import("@prisma/client");
+  // Sortie propre au dépôt (`prisma/schema.prisma`, `output`) : `pnpm prisma:generate` avant.
+  const { PrismaClient } = await import(
+    pathToFileURL(path.join(RACINE, "prisma/generated/client/index.js")).href
+  );
   const prisma = new PrismaClient({ datasourceUrl: base.href });
   const { v1, v2, v3, v4, interdits } = adresses();
   const ouvertes = [v1, v2, v3].flatMap((urls, i) =>
