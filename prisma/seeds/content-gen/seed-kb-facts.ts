@@ -477,18 +477,19 @@ export async function seedKbFacts(prisma: PrismaClient): Promise<number> {
     );
   }
 
-  // P-dc-3 : regroupement d'un thème, éteint sans `KB_FACT_FUSION_THEMES`.
-  const fusion = await fusionnerThemeKb(prisma);
-  if (fusion.fusionnees > 0) {
-    console.log(
-      `[seed-kb-facts] thème ${fusion.theme} : ${fusion.fusionnees} fiche(s) regroupée(s), redirigée(s) et archivée(s).`,
-    );
-  }
-
   const { archives: reconciled } = await reconcileDeletedFacts(prisma);
   if (reconciled > 0) {
     console.log(
       `[seed-kb-facts] ${reconciled} fait(s) kb-fact-* absent(s) des fichiers TS → soft-deleted (archived).`,
+    );
+  }
+
+  // P-dc-3 : regroupement d'un thème, éteint sans `KB_FACT_FUSION_THEMES`. APRÈS la réconciliation : son échec
+  // ne doit pas en priver le seed (les deux ne touchent jamais les mêmes fiches).
+  const fusion = await fusionnerThemeKb(prisma);
+  if (fusion.fusionnees > 0) {
+    console.log(
+      `[seed-kb-facts] thème ${fusion.theme} : ${fusion.fusionnees} fiche(s) regroupée(s), redirigée(s) et archivée(s).`,
     );
   }
 

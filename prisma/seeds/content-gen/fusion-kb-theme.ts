@@ -11,6 +11,8 @@ import type { PrismaClient } from "../../generated/client";
 import { KB_AUDITS, type KbFact } from "../../../src/server/content-gen/kb/audits";
 import { KB_VILLES_ALL } from "../../../src/server/content-gen/kb/villes-facts";
 import { resolvePriceTokens } from "../../../src/content/pricing-tokens";
+import { publicEntryFilter } from "../../../src/lib/knowledge/public-fetch";
+import { sansSourceInterne } from "../../../src/lib/knowledge/sans-source-interne";
 
 interface Introduction {
   readonly titre: string;
@@ -22,7 +24,7 @@ export const INTRODUCTIONS: Readonly<Record<"ai-act", Introduction>> = {
   "ai-act": {
     titre: "AI Act : les repères à connaître avant d'agir",
     paragraphes: [
-      "Cette page rassemble en un seul endroit les repères sur le règlement européen sur l'intelligence artificielle, appelé AI Act, que nous tenions auparavant dans de courtes fiches séparées. Chaque repère est suivi de sa source et de la date à laquelle nous l'avons vérifié. Vous pouvez ainsi remonter au texte d'origine et juger par vous-même de la fraîcheur de l'information avant de vous en servir dans votre entreprise, votre association ou votre collectivité.",
+      "Cette page rassemble en un seul endroit les repères sur le règlement européen sur l'intelligence artificielle, appelé AI Act, que nous tenions auparavant dans de courtes fiches séparées. Chaque repère est suivi de la date à laquelle nous l'avons vérifié et, lorsqu'il repose sur un texte que vous pouvez consulter, de sa source. Vous pouvez ainsi remonter au texte d'origine et juger par vous-même de la fraîcheur de l'information avant de vous en servir dans votre entreprise, votre association ou votre collectivité.",
       "Le règlement ne demande pas la même chose à tout le monde. Ce qui vous concerne dépend d'abord de votre rôle : concevoir un système, le mettre sur le marché, ou simplement l'utiliser dans votre activité. Il dépend ensuite de l'usage que vous en faites, car un assistant qui aide à rédiger un courrier n'appelle pas les mêmes précautions qu'un outil qui intervient dans une décision concernant une personne. Avant de lire la liste, il est donc utile de noter les outils que vos équipes emploient réellement, les données qu'elles leur confient et les décisions auxquelles ces outils participent.",
       "Nous vous conseillons de lire ces repères comme un point de départ et non comme un avis juridique. Le calendrier d'application et certains libellés ont déjà été modifiés depuis l'adoption du texte, et ils peuvent encore évoluer. Lorsqu'un repère signale qu'un point reste à vérifier, prenez cette mention au sérieux et consultez le journal officiel de l'Union européenne, les autorités françaises compétentes ou votre conseil habituel avant de prendre une décision qui vous engage.",
       "Axion-IA.com accompagne les entreprises, les associations, les fédérations et les administrations qui veulent transformer leur manière de travailler avec l'IA et les automatisations, partout en France. Si vous souhaitez situer vos propres usages au regard de ces repères, un premier échange gratuit, en visio ou par téléphone, permet de faire le point et de choisir les vérifications à mener en priorité.",
@@ -54,21 +56,31 @@ const echapper = (t: string): string =>
 const marque = (t: string): string => t.replace(/Axion-IA(?!\.com)/g, "Axion-IA.com");
 const dateFr = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
+const texteDuFait = (f: KbFact): string => marque(resolvePriceTokens(f.text, "fr"));
+/** Ce qui identifie un repère dans le corps déjà en ligne. */
+const paragraphe = (f: KbFact): string => `<li><p>${echapper(texteDuFait(f))}</p>`;
+/** Un document interne (que le lecteur ne peut pas ouvrir) n'est jamais cité (F119). */
+const sourceInterne = (f: KbFact): boolean =>
+  sansSourceInterne(`<p>Source : ${echapper(f.source)}</p>`) === "";
+
 function corps(intro: Introduction, faits: readonly KbFact[]) {
   const html = [
     ...intro.paragraphes.map((p) => `<p>${echapper(p)}</p>`),
     "<h2>Les repères, avec leur source</h2>",
     "<ul>",
-    ...faits.map(
-      (f) =>
-        `<li><p>${echapper(marque(resolvePriceTokens(f.text, "fr")))}</p><p><em>Source : <a href="${echapper(f.sourceUrl)}" rel="noopener noreferrer">${echapper(marque(f.source))}</a>, vérifié le ${dateFr(f.verifiedAt)}.</em></p></li>`,
-    ),
+    ...faits.map((f) => {
+      const verifie = `vérifié le ${dateFr(f.verifiedAt)}`;
+      const mention = sourceInterne(f)
+        ? `V${verifie.slice(1)}`
+        : `Source : <a href="${echapper(f.sourceUrl)}" rel="noopener noreferrer">${echapper(marque(f.source))}</a>, ${verifie}`;
+      return `${paragraphe(f)}<p><em>${mention}.</em></p></li>`;
+    }),
     "</ul>",
   ].join("\n");
   const texte = [
     ...intro.paragraphes,
-    ...faits.map(
-      (f) => `${marque(resolvePriceTokens(f.text, "fr"))} Source : ${marque(f.source)}.`,
+    ...faits.map((f) =>
+      sourceInterne(f) ? texteDuFait(f) : `${texteDuFait(f)} Source : ${marque(f.source)}.`,
     ),
   ].join("\n");
   return { html, texte };
@@ -79,6 +91,13 @@ export interface BilanFusion {
   readonly fusionnees: number;
 }
 
+/** Page de thème retirée, embarguée ou non publique : état voulu en console, pas une panne. */
+class PageThemeNonPublique extends Error {}
+
+/**
+ * Regroupe un thème. Page de thème non publique : tout est annulé, un avertissement part et le seed
+ * continue (sinon retirer la page en console ferait échouer chaque seed). Toute autre erreur remonte.
+ */
 export async function fusionnerThemeKb(
   prisma: PrismaClient,
   env: Readonly<Record<string, string | undefined>> = process.env,
@@ -88,13 +107,7 @@ export async function fusionnerThemeKb(
 
   // Seules les fiches AUJOURD'HUI publiques sont regroupées : un brouillon ne redevient pas public.
   const fiches = await prisma.knowledgeEntry.findMany({
-    where: {
-      slug: { startsWith: `kb-fact-${theme}-` },
-      status: "published",
-      audience: "public",
-      confidentiality: "public",
-      deletedAt: null,
-    },
+    where: { slug: { startsWith: `kb-fact-${theme}-` }, ...publicEntryFilter(new Date()) },
     select: {
       id: true,
       slug: true,
@@ -102,7 +115,7 @@ export async function fusionnerThemeKb(
     },
     orderBy: { slug: "asc" },
   });
-  // Un second passage ne trouve plus rien à regrouper : la page de thème n'est pas réécrite.
+  // Trop peu de fiches : pas de page de thème.
   if (fiches.length < SEUIL_FICHES) return { theme, fusionnees: 0 };
 
   const parSlug = new Map(FAITS.map((f) => [`kb-fact-${f.id}`, f]));
@@ -115,15 +128,6 @@ export async function fusionnerThemeKb(
     retenues.map((f) => parSlug.get(f.slug)!),
   );
   const slug = `theme-${theme}`;
-  // Page de thème retirée (retour arrière) : `upsert` ne la republie pas, les 301 mèneraient à un 404.
-  const existante = await prisma.knowledgeEntry.findUnique({
-    where: { slug: `kb-${slug}` },
-    select: { status: true, deletedAt: true },
-  });
-  if (existante && (existante.status !== "published" || existante.deletedAt !== null)) {
-    console.warn(`[seed-kb-facts] thème ${theme} : page de thème retirée, aucun regroupement.`);
-    return { theme, fusionnees: 0 };
-  }
   const traduction = {
     title: intro.titre,
     body: html,
@@ -133,7 +137,7 @@ export async function fusionnerThemeKb(
     wordCount: texte.split(/\s+/).length,
   };
 
-  await prisma.$transaction(
+  const transaction = prisma.$transaction(
     async (tx) => {
       const page = await tx.knowledgeEntry.upsert({
         where: { slug: `kb-${slug}` },
@@ -149,12 +153,28 @@ export async function fusionnerThemeKb(
           publishedAt: new Date(),
         },
       });
-      await tx.knowledgeTranslation.upsert({
-        where: { locale_slug: { locale: "fr", slug } },
-        update: traduction,
-        create: { entryId: page.id, locale: "fr", slug, ...traduction },
+      // Page retirée, embarguée ou non publique : les 301 mèneraient à un 404. Tout est annulé.
+      const visible = await tx.knowledgeEntry.findFirst({
+        where: { id: page.id, ...publicEntryFilter(new Date()) },
+        select: { id: true },
       });
-      for (const fiche of retenues) {
+      if (!visible) {
+        throw new PageThemeNonPublique(
+          `[seed-kb-facts] thème ${theme} : la page de thème n'est pas publique, aucun regroupement.`,
+        );
+      }
+      // `update: {}` : un contenu déjà en ligne n'est jamais réécrit.
+      const enPlace = await tx.knowledgeTranslation.upsert({
+        where: { locale_slug: { locale: "fr", slug } },
+        update: {},
+        create: { entryId: page.id, locale: "fr", slug, ...traduction },
+        select: { body: true },
+      });
+      // Seules les fiches dont le repère figure sur la page sont archivées.
+      const couvertes = retenues.filter((f) =>
+        enPlace.body.includes(paragraphe(parSlug.get(f.slug)!)),
+      );
+      for (const fiche of couvertes) {
         const oldSlug = fiche.translations[0]?.slug ?? `${fiche.slug}-fr`;
         await tx.knowledgeSlugHistory.upsert({
           where: {
@@ -175,8 +195,15 @@ export async function fusionnerThemeKb(
         });
         await tx.knowledgeEntry.update({ where: { id: fiche.id }, data: { status: "archived" } });
       }
+      return couvertes.length;
     },
     { timeout: 60_000 },
   );
-  return { theme, fusionnees: retenues.length };
+  try {
+    return { theme, fusionnees: await transaction };
+  } catch (err) {
+    if (!(err instanceof PageThemeNonPublique)) throw err;
+    console.log(`::warning::${err.message}`);
+    return { theme, fusionnees: 0 };
+  }
 }
