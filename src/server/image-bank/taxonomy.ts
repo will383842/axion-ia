@@ -285,6 +285,7 @@ const LICENCE_LABELS_FR: Record<string, string> = {
   "cc0-1.0": "Creative Commons Zéro (domaine public)",
   proprietary: "Propriété d'Axion-IA",
   "all-rights-reserved": "Tous droits réservés",
+  "all-rights-reserved-press": "Tous droits réservés, usage de presse et de citation autorisé",
 };
 
 export function libelleLicence(licence: string | null | undefined): string {

@@ -17,16 +17,26 @@ const m = vi.hoisted(() => ({
   signaler: vi.fn(),
   ordre: [] as string[],
   examenAllume: false,
+  dossier: vi.fn(),
+  tmFirst: vi.fn(),
+  refusDePage: vi.fn(),
+  examen: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
-    teamMember: m.tm,
+    teamMember: { ...m.tm, findFirst: m.tmFirst },
     teamMemberEvent: m.ev,
+    teamPageRefus: { findUnique: m.refusDePage },
+    teamPageExamen: { findFirst: m.examen },
+    teamMemberRedirection: { findUnique: async () => null },
+    teamMemberType: { findFirst: async () => null },
+    authorProfile: { findUnique: async () => null },
     $transaction: async (cb: (tx: unknown) => unknown) => cb(prisma),
   };
   return { prisma };
 });
+vi.mock("@/server/equipe/examen/dossier", () => ({ construireDossierPage: m.dossier }));
 vi.mock("@/lib/equipe/revalider", () => ({ revaliderFicheEquipe: m.revalider }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: {
@@ -42,7 +52,12 @@ vi.mock("@/lib/indexnow", () => ({ pingIndexNow: m.ping, signalerAuxMoteurs: m.s
 vi.mock("@/lib/site-url", () => ({ SITE_URL: "https://axion-ia.com" }));
 
 import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
-import { publierFicheEquipe, refusMiseEnLigne, signalerFicheAuxMoteurs } from "../publier";
+import {
+  AVIS_CACHE_NON_RAFRAICHI,
+  publierFicheEquipe,
+  refusMiseEnLigne,
+  signalerFicheAuxMoteurs,
+} from "../publier";
 
 const V2 = TEAM_CONSENT_VERSIONS.publication.apporteurV2.version;
 const V1 = TEAM_CONSENT_VERSIONS.publication.apporteurV1.version;
@@ -80,6 +95,13 @@ beforeEach(() => {
   vi.resetAllMocks();
   m.ordre.length = 0;
   m.examenAllume = false;
+  m.dossier.mockResolvedValue({
+    empreinte: "A",
+    etatGardes: { textesPersonne: [], textesPage: [], villePropre: null },
+  });
+  m.tmFirst.mockResolvedValue(null);
+  m.refusDePage.mockResolvedValue(null);
+  m.examen.mockResolvedValue(null);
   m.tm.updateMany.mockResolvedValue({ count: 1 });
   m.ev.create.mockResolvedValue({});
   m.actif.mockResolvedValue(false);
@@ -105,6 +127,60 @@ beforeEach(() => {
 });
 
 describe("publierFicheEquipe", () => {
+  const CHANGEE = "La fiche a changé depuis votre lecture. Relisez-la puis validez de nouveau.";
+
+  it("version relue : une autre version est refusée ; la bonne est acceptée", async () => {
+    m.tm.findUnique.mockResolvedValue(fiche());
+    const ancienne = await publierFicheEquipe(ID, {
+      ...ACTEUR,
+      versionAttendue: "2026-12-04T10:00:00.000Z",
+    });
+    expect(ancienne).toEqual({ ok: false, erreur: CHANGEE });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+    const bonne = await publierFicheEquipe(ID, {
+      ...ACTEUR,
+      versionAttendue: "2026-12-05T10:00:00.000Z",
+    });
+    expect(bonne.ok).toBe(true);
+  });
+
+  it("écriture entre le contrôle des textes et la mise en ligne : refus", async () => {
+    m.tm.findUnique.mockResolvedValue(fiche());
+    m.dossier.mockImplementation(async () => {
+      m.tm.findUnique.mockResolvedValue(fiche({ updatedAt: new Date("2026-12-06T09:00:00Z") }));
+      return {
+        empreinte: "A",
+        etatGardes: { textesPersonne: [], textesPage: [], villePropre: null },
+      };
+    });
+    expect(await publierFicheEquipe(ID, ACTEUR)).toEqual({ ok: false, erreur: CHANGEE });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("cache en échec après l'écriture : la page reste dite en ligne, avec un avis", async () => {
+    const journal = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    m.tm.findUnique.mockResolvedValue(fiche());
+    m.revalider.mockRejectedValue(new TypeError("camille@exemple.fr"));
+    const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+    expect(r).toMatchObject({ ok: true, urlsPurgees: 0, avis: [AVIS_CACHE_NON_RAFRAICHI] });
+    expect(JSON.stringify(journal.mock.calls)).not.toContain("camille");
+    expect(journal).toHaveBeenCalled();
+    journal.mockRestore();
+  });
+
+  it("page provisoire retirée dont l'adresse change : l'ancienne adresse reste redirigée", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      fiche({
+        category: "apporteur",
+        afficherVille: false,
+        provisoireEnLigneAt: null,
+        provisoireGabarit: "g1",
+      }),
+    );
+    expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(true);
+    expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toEqual({ push: "camille-lyon" });
+  });
+
   it("sans accord v2 (fiche d'apporteur) : refus, aucune écriture", async () => {
     m.tm.findUnique.mockResolvedValue(fiche({ publicationConsentVersion: V1 }));
     const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
@@ -159,44 +235,59 @@ describe("publierFicheEquipe", () => {
   });
 
   describe("B1 : garde slug_ville_non_consentie", () => {
-    it("apporteur, ville masquée, ville dans l'adresse : refus, aucune écriture", async () => {
-      m.tm.findUnique.mockResolvedValue(
-        fiche({ category: "apporteur", afficherVille: false, slug: "camille-lyon" }),
-      );
+    const masquee = { category: "apporteur", afficherVille: false };
+    const ecrit = () => m.tm.updateMany.mock.calls[0]![0].data;
+
+    it("ville dans l'adresse, jamais publique : publiée sous une adresse sans ville, sans redirection", async () => {
+      m.tm.findUnique.mockResolvedValue(fiche(masquee));
       const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
-      expect(r.ok).toBe(false);
-      expect(!r.ok && r.erreur).toContain("slug_ville_non_consentie");
-      expect(m.tm.updateMany).not.toHaveBeenCalled();
-      expect(m.revalider).not.toHaveBeenCalled();
+      expect(r).toMatchObject({ ok: true, slug: "camille-rhone", adresseCorrigee: true });
+      expect(ecrit().slug).toBe("camille-rhone");
+      expect(ecrit()).not.toHaveProperty("previousSlugs");
+      expect(m.ev.create.mock.calls.map((c) => c[0].data.action)).not.toContain(
+        "changement_adresse",
+      );
+      expect(m.revalider.mock.calls.map((c) => c[0])).toEqual(["camille-rhone", "camille-lyon"]);
     });
 
-    it("ville composée (saint-etienne) dans l'adresse : refus aussi", async () => {
-      m.tm.findUnique.mockResolvedValue(
-        fiche({
-          category: "apporteur",
-          afficherVille: false,
-          citySlug: "saint-etienne",
-          slug: "camille-saint-etienne-2",
-        }),
-      );
-      const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
-      expect(!r.ok && r.erreur).toContain("slug_ville_non_consentie");
+    it.each([
+      ["provisoire en ligne", { provisoireEnLigneAt: new Date("2026-12-01T10:00:00Z") }],
+      ["déjà publiée", { publishedAt: new Date("2026-11-01T10:00:00Z") }],
+    ])("%s : l'ancienne adresse redirige", async (_nom, surcharge) => {
+      m.tm.findUnique.mockResolvedValue(fiche({ ...masquee, ...surcharge }));
+      expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(true);
+      expect(ecrit().previousSlugs).toEqual({ push: "camille-lyon" });
+      expect(m.ev.create.mock.calls.map((c) => c[0].data.action)).toContain("changement_adresse");
     });
 
-    it("ville supprimée (citySlug nul), slug figé avec l'ancienne ville : refus", async () => {
+    it("ville composée et ville supprimée : adresse corrigée aussi", async () => {
+      m.tm.findUnique.mockResolvedValue(
+        fiche({ ...masquee, citySlug: "saint-etienne", slug: "camille-saint-etienne-2" }),
+      );
+      expect(await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).toMatchObject({
+        slug: "camille-rhone",
+      });
       m.tm.findUnique.mockResolvedValue(
         fiche({
-          category: "apporteur",
-          afficherVille: false,
+          ...masquee,
           citySlug: null,
           firstName: "Marie",
           departmentCode: "38",
           slug: "marie-grenoble",
         }),
       );
+      expect(await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).toMatchObject({
+        slug: "marie-isere",
+      });
+    });
+
+    it("aucune adresse libre : refus, aucune écriture", async () => {
+      m.tm.findUnique.mockResolvedValue(fiche(masquee));
+      m.tmFirst.mockResolvedValue({ id: "autre" });
       const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
       expect(!r.ok && r.erreur).toContain("slug_ville_non_consentie");
       expect(m.tm.updateMany).not.toHaveBeenCalled();
+      expect(m.revalider).not.toHaveBeenCalled();
     });
 
     it("prénom égal au nom de la ville (nancy à Nancy) : adresse par département acceptée", async () => {
@@ -216,9 +307,15 @@ describe("publierFicheEquipe", () => {
     it("suffixe d'unicité accepté, autre suffixe refusé", async () => {
       const base = { category: "apporteur", afficherVille: false, citySlug: "lyon" };
       m.tm.findUnique.mockResolvedValue(fiche({ ...base, slug: "camille-rhone-2" }));
-      expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(true);
+      expect(await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).toMatchObject({
+        slug: "camille-rhone-2",
+        adresseCorrigee: false,
+      });
       m.tm.findUnique.mockResolvedValue(fiche({ ...base, slug: "camille-rhone-lyon" }));
-      expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(false);
+      expect(await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).toMatchObject({
+        slug: "camille-rhone",
+        adresseCorrigee: true,
+      });
     });
 
     it("ville masquée et adresse par département : publication normale", async () => {
@@ -359,17 +456,130 @@ describe("publierFicheEquipe", () => {
     expect(m.revalider).not.toHaveBeenCalled();
   });
 
-  it("examen allumé et aucun examen « prêt » (RED-4i) : refus avant toute écriture", async () => {
+  it("examen allumé et non prêt : publiée avec avis ; la trace porte des codes seulement", async () => {
     m.examenAllume = true;
     m.tm.findUnique.mockResolvedValue(fiche());
-    const r = await publierFicheEquipe(ID, ACTEUR);
-    expect(r).toEqual({
-      ok: false,
-      erreur:
-        "La page ne peut pas encore être mise en ligne : la relecture automatique ne l'a pas déclarée prête. Ouvrez la fiche, cliquez sur « Relancer l'examen », attendez le résultat, puis réessayez.",
+    const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+    expect(r).toMatchObject({
+      ok: true,
+      avis: ["La relecture automatique n'a pas encore examiné cette page."],
     });
+    const publication = m.ev.create.mock.calls.find((c) => c[0].data.action === "publication")!;
+    expect(publication[0].data.details).toEqual({
+      depuis: "a_valider",
+      acteur: "admin",
+      avis: 1,
+      verdict: null,
+      examen: null,
+      conseilsIgnores: ["aucun_examen"],
+    });
+  });
+
+  it("SIREN dans un texte, examen éteint : refus avant toute écriture", async () => {
+    m.dossier.mockResolvedValue({
+      empreinte: "A",
+      etatGardes: {
+        textesPersonne: ["SIRET 123 456 789 00012"],
+        textesPage: [],
+        villePropre: null,
+      },
+    });
+    m.tm.findUnique.mockResolvedValue(fiche());
+    const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+    expect(!r.ok && r.erreur).toContain("Un numéro SIREN, un e-mail ou un téléphone");
     expect(m.tm.updateMany).not.toHaveBeenCalled();
-    expect(m.revalider).not.toHaveBeenCalled();
+  });
+
+  describe("photo non validée", () => {
+    const enAttente = { photoValideeAt: null, photoEtat: "a_valider" };
+
+    it("sans photoVue : refus ; autre photo : refus", async () => {
+      m.tm.findUnique.mockResolvedValue(fiche(enAttente));
+      for (const photoVue of [undefined, "https://x/autre.avif"]) {
+        expect((await publierFicheEquipe(ID, { ...ACTEUR, photoVue }, MAINTENANT)).ok).toBe(false);
+      }
+      expect(m.tm.updateMany).not.toHaveBeenCalled();
+    });
+
+    it("photo vue : publiée et validée du même geste, avec photo_validee", async () => {
+      m.tm.findUnique.mockResolvedValue(fiche(enAttente));
+      const r = await publierFicheEquipe(
+        ID,
+        { ...ACTEUR, photoVue: "https://x/256.avif" },
+        MAINTENANT,
+      );
+      expect(r.ok).toBe(true);
+      expect(m.tm.updateMany.mock.calls[0]![0].data).toMatchObject({
+        status: "publie",
+        photoEtat: "validee",
+        photoValideeAt: MAINTENANT,
+        photoValideeParAdminId: "admin-1",
+        photoRefusMotif: null,
+      });
+      expect(m.ev.create.mock.calls.map((c) => c[0].data.action)).toContain("photo_validee");
+    });
+
+    it("l'avis « photo à valider » disparaît quand ce clic la valide", async () => {
+      m.examenAllume = true;
+      m.tm.findUnique.mockResolvedValue(fiche(enAttente));
+      m.examen.mockResolvedValue({
+        id: "e",
+        etat: "termine",
+        verdict: "bloquee",
+        empreinteDossier: "A",
+        codesGardes: ["photo_a_valider"],
+      });
+      const r = await publierFicheEquipe(
+        ID,
+        { ...ACTEUR, photoVue: "https://x/256.avif" },
+        MAINTENANT,
+      );
+      expect(r).toMatchObject({ ok: true, avis: [] });
+    });
+
+    it("photo à refaire, même vue : refus", async () => {
+      m.tm.findUnique.mockResolvedValue(fiche({ photoValideeAt: null, photoEtat: "a_refaire" }));
+      const r = await publierFicheEquipe(
+        ID,
+        { ...ACTEUR, photoVue: "https://x/256.avif" },
+        MAINTENANT,
+      );
+      expect(!r.ok && r.erreur).toContain("Vous avez demandé une autre photo");
+      expect(m.tm.updateMany).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("refus de page par la personne", () => {
+    it("actif, postérieur à l'accord : refus", async () => {
+      m.tm.findUnique.mockResolvedValue(fiche());
+      m.refusDePage.mockResolvedValue({ refuseAt: new Date("2026-12-03"), annuleAt: null });
+      expect(await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).toEqual({
+        ok: false,
+        erreur: "La personne a refusé d'avoir une page : il faut son nouvel accord.",
+      });
+      expect(m.tm.updateMany).not.toHaveBeenCalled();
+    });
+    it("antérieur à l'accord, ou annulé : publiée", async () => {
+      m.tm.findUnique.mockResolvedValue(fiche());
+      for (const refus of [
+        { refuseAt: new Date("2026-11-01"), annuleAt: null },
+        { refuseAt: new Date("2026-12-03"), annuleAt: new Date("2026-12-04") },
+      ]) {
+        m.refusDePage.mockResolvedValue(refus);
+        expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(true);
+      }
+    });
+  });
+
+  it("annonce en échec : la page est publiée quand même", async () => {
+    m.tm.findUnique.mockResolvedValue(fiche());
+    m.actif.mockRejectedValue(new Error("réglages illisibles"));
+    const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+    expect(r).toMatchObject({
+      ok: true,
+      annonceEteinte: false,
+      moteurs: { indexnow: "inconnu", bing: "inconnu" },
+    });
   });
 
   it("invalidation attendue avec le slug, AVANT le signalement ; trace sans donnée personnelle", async () => {

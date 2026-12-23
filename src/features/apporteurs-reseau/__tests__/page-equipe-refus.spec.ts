@@ -5,10 +5,18 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ findUnique: vi.fn(), upsert: vi.fn(), updateMany: vi.fn() }));
+const m = vi.hoisted(() => ({
+  findUnique: vi.fn(),
+  upsert: vi.fn(),
+  updateMany: vi.fn(),
+  fiche: vi.fn(),
+  transaction: vi.fn(),
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     teamPageRefus: { findUnique: m.findUnique, upsert: m.upsert, updateMany: m.updateMany },
+    teamMember: { updateMany: m.fiche },
+    $transaction: m.transaction,
   },
 }));
 
@@ -43,6 +51,16 @@ describe("page-equipe-refus", () => {
     expect(a.create).toMatchObject({ apporteurId: ID, annuleAt: null, source: "espace" });
     expect(a.update).toMatchObject({ annuleAt: null, source: "espace" });
     expect(a.update.refuseAt).toBeInstanceOf(Date);
+  });
+
+  it("enregistrerRefus : la version de la fiche avance dans la MÊME transaction", async () => {
+    m.upsert.mockReturnValue("refus");
+    m.fiche.mockReturnValue("fiche");
+    await enregistrerRefus(ID, "espace");
+    expect(m.transaction).toHaveBeenCalledWith(["refus", "fiche"]);
+    const a = m.fiche.mock.calls[0]![0];
+    expect(a.where).toEqual({ apporteurReseauId: ID });
+    expect(a.data.updatedAt).toEqual(m.upsert.mock.calls[0]![0].update.refuseAt);
   });
 
   it("annulerRefus : pose annuleAt sur le refus actif, ne supprime rien", async () => {
