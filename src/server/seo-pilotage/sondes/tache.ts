@@ -12,6 +12,15 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
 import { PAGES_STRATEGIQUES } from "../inspection/priorites";
+import { redirectionsAnciensVisuels } from "@/lib/redirections/anciens-visuels";
+import {
+  declarationsLegacy,
+  declarationsRetraits,
+  depuisRegles,
+  fusionner,
+  sondeRedirectionsDeclarees,
+  type Declarations,
+} from "../redirections-declarees";
 import { sondeCrux } from "./crux";
 import { sondeExploration, type DefautConfirme } from "./exploration";
 import { HOTE_PAR_DEFAUT, requeteBornee, surNotreHote, texteBorne, type Fetcher } from "./http";
@@ -50,6 +59,8 @@ export interface DepsSondes {
   readonly fetcher?: Fetcher;
   readonly pause?: () => Promise<void>;
   readonly lireCertificat?: LireCertificat;
+  /** Redirections déclarées à contrôler (R8) ; défaut : cartes du proxy, pages retirées, anciens visuels. */
+  readonly declarations?: Declarations;
   readonly maintenant?: () => Date;
   /** Attente avant le recontrôle d'une URL du plan en défaut (120 s par défaut). */
   readonly attendre?: (ms: number) => Promise<void>;
@@ -287,6 +298,21 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     }),
   );
 
+  const redirectionsDeclarees = await sans(() =>
+    sondeRedirectionsDeclarees({
+      fetcher,
+      hote,
+      declarations:
+        deps.declarations ??
+        fusionner(
+          declarationsLegacy(),
+          declarationsRetraits(),
+          depuisRegles(redirectionsAnciensVisuels(), "anciens-visuels"),
+        ),
+      ...(deps.pause ? { pause: deps.pause } : {}),
+    }),
+  );
+
   const valeur = {
     releveLe: maintenant.toISOString(),
     crux,
@@ -296,6 +322,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     exploration,
     prives,
     sentinelle,
+    redirectionsDeclarees,
   };
   const json = JSON.parse(JSON.stringify(valeur)) as object;
   await deps.prisma.contentGenConfig.upsert({
@@ -317,6 +344,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
       exploration: exploration.statut,
       prives: prives.statut,
       sentinelle: sentinelle.statut,
+      redirectionsDeclarees: redirectionsDeclarees.statut,
     },
   };
 }
