@@ -7,12 +7,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   findMany: vi.fn(),
   autorise: true,
+  role: "admin",
 }));
 
 vi.mock("@/lib/prisma", () => ({ prisma: { apporteurReseau: { findMany: h.findMany } } }));
 vi.mock("@/server/auth/garde-page", () => ({
   gardePage: async () =>
-    h.autorise ? { autorise: true, role: "reader" } : { autorise: false, motif: "Refusé." },
+    h.autorise ? { autorise: true, role: h.role } : { autorise: false, motif: "Refusé." },
 }));
 vi.mock("@/lib/pii-crypto", () => ({
   PII_DECRYPT_PLACEHOLDER: "[illisible]",
@@ -46,6 +47,7 @@ const rendre = async () =>
 
 beforeEach(() => {
   h.autorise = true;
+  h.role = "admin";
   h.findMany.mockReset();
   h.findMany.mockResolvedValue([
     { id: "aaaaaaaa-1", prenom: "chiffre:Camille", nom: "chiffre:Exemple" },
@@ -68,6 +70,16 @@ describe("contrôle du registre", () => {
     h.findMany.mockRejectedValue(new Error("panne"));
     expect(await rendre()).toContain("Apporteur aaaaaaaa");
   });
+  it.each(["reader", "editor", "secretaire", "responsable_qualite"])(
+    "rôle « %s » : la liste reste, sans lire aucun nom",
+    async (role) => {
+      h.role = role;
+      const html = await rendre();
+      expect(html).toContain("Apporteur aaaaaaaa");
+      expect(html).not.toContain("Camille");
+      expect(h.findMany).not.toHaveBeenCalled();
+    },
+  );
   it("accès refusé : aucun nom lu", async () => {
     h.autorise = false;
     await rendre();

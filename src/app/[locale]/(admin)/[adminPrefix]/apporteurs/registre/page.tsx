@@ -12,6 +12,7 @@ import {
   listerRegistreEnDefautPage,
 } from "@/features/apporteurs-reseau/controle-registre";
 import { SuiteDeLaListe } from "@/components/admin/ui/SuiteDeLaListe";
+import { peutVoirLesEchanges } from "@/features/dossier-client/roles-echanges";
 import { demanderPageConsole } from "@/lib/admin/curseur-console";
 import { decryptPii, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
@@ -31,31 +32,6 @@ const DATE = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "Europe/Paris",
 });
 
-/** « Prénom Nom » par apporteur. Illisible ou en panne : absent, l'écran garde l'ancien libellé. */
-async function nomsAffichables(ids: string[]): Promise<Map<string, string>> {
-  const noms = new Map<string, string>();
-  if (ids.length === 0) return noms;
-  try {
-    const gens = await prisma.apporteurReseau.findMany({
-      where: { id: { in: ids } },
-      select: { id: true, prenom: true, nom: true },
-    });
-    for (const g of gens) {
-      try {
-        const parties = [decryptPii(g.prenom), decryptPii(g.nom)];
-        if (parties.includes(PII_DECRYPT_PLACEHOLDER)) continue;
-        const complet = parties.join(" ").trim();
-        if (complet) noms.set(g.id, complet);
-      } catch {
-        // Ligne illisible : ancien libellé. Rien au journal (donnée personnelle).
-      }
-    }
-  } catch {
-    // Lecture impossible : la liste reste, sans les noms.
-  }
-  return noms;
-}
-
 export default async function RegistreApporteursPage({
   params,
   searchParams,
@@ -73,8 +49,10 @@ export default async function RegistreApporteursPage({
     compterRegistreEnDefaut(),
   ]);
   const lignes = page.lignes;
-  // Même garde que la liste des apporteurs, qui montre déjà ces noms.
-  const noms = await nomsAffichables(lignes.map((l) => l.apporteurId));
+  // Le nom vient du dossier de la personne : lu seulement si le rôle y a droit.
+  const noms = peutVoirLesEchanges(acces.role)
+    ? await nomsAffichables(lignes.map((l) => l.apporteurId))
+    : new Map<string, string>();
   // Justificatif conforme = SIREN validé : « introuvable » ne s'affiche plus (l'état reste en base).
   const valides = await validesSurJustificatif(
     lignes.filter((l) => l.etat === "introuvable").map((l) => l.apporteurId),
@@ -136,4 +114,29 @@ export default async function RegistreApporteursPage({
       </AdminCard>
     </AdminPageShell>
   );
+}
+
+/** « Prénom Nom » par apporteur. Illisible ou en panne : absent, l'écran garde l'ancien libellé. */
+async function nomsAffichables(ids: string[]): Promise<Map<string, string>> {
+  const noms = new Map<string, string>();
+  if (ids.length === 0) return noms;
+  try {
+    const gens = await prisma.apporteurReseau.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, prenom: true, nom: true },
+    });
+    for (const g of gens) {
+      try {
+        const parties = [decryptPii(g.prenom), decryptPii(g.nom)];
+        if (parties.includes(PII_DECRYPT_PLACEHOLDER)) continue;
+        const complet = parties.join(" ").trim();
+        if (complet) noms.set(g.id, complet);
+      } catch {
+        // Ligne illisible : ancien libellé. Rien au journal (donnée personnelle).
+      }
+    }
+  } catch {
+    // Lecture impossible : la liste reste, sans les noms.
+  }
+  return noms;
 }
