@@ -275,11 +275,6 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Le retrait lit `getStorageBasePath` et `MARQUEUR_EPINGLE` : mêmes racine et marqueur que la
   // réception, pour ne jamais toucher un dossier d'une autre source.
   "src/server/epingles/orphelins.ts",
-  // 2026-12-23 (AUD-L2, liste d'interdits commune) : ces deux tests relisent le garde des textes
-  // de la galerie (`extraitRefuseImage`) à côté des gardes vidéo, épingle et pages collaborateurs,
-  // pour vérifier que tous refusent les mêmes phrases. Lecture seule.
-  "src/lib/contenu/__tests__/interdits-derives.spec.ts",
-  "src/lib/contenu/__tests__/interdits-relecture-l2b.spec.ts",
 ]);
 
 function looksLikeImageBank(filePath: string, content: string): boolean {
