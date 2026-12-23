@@ -35,6 +35,8 @@ import type { AmeliorationsEcran } from "@/server/seo-pilotage/ameliorations/rap
 import { EquipeSeo } from "./EquipeSeo";
 import { ImportGsc } from "./ImportGsc";
 import { MotifsGoogle } from "./MotifsGoogle";
+import { ImagesVideos } from "./ImagesVideos";
+import type { VueImagesVideos } from "@/server/seo-pilotage/images-videos/lecture";
 import { CorrectionsIndexationVue } from "./CorrectionsIndexation";
 import { Aujourdhui } from "./Aujourdhui";
 import { AlertesSeoEtats, type LigneAlerteSeo } from "./AlertesSeoEtats";
@@ -585,6 +587,8 @@ interface Props {
   readonly resultat?: string | undefined;
   readonly adminPrefix: string;
   readonly onglet?: string | undefined;
+  /** P-images-1 : `undefined` = éteint (bloc absent), `null` = illisible. */
+  readonly imagesVideos?: VueImagesVideos | null | undefined;
   /** Filtre de la liste des pages (onglet « Google »). */
   readonly type?: string | undefined;
 }
@@ -647,6 +651,7 @@ export function PilotageV2({
   sortiesPlan,
   controlesCi,
   horaire,
+  imagesVideos,
   voitLArgent = false,
   alertesSeo,
   resultat,
@@ -768,6 +773,11 @@ export function PilotageV2({
           <Section id="sec-calendrier" titre="Mises à jour de Google et baisses">
             <CalendrierGoogleBloc donnees={calendrier} />
           </Section>
+          {imagesVideos !== undefined ? (
+            <Section id="sec-images" titre="Images et vidéos">
+              <ImagesVideos donnees={imagesVideos} />
+            </Section>
+          ) : null}
           {apparences !== undefined ? (
             <Section id="sec-enrichis" titre="Résultats enrichis">
               <ResultatsEnrichis donnees={apparences} />

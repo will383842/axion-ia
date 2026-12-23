@@ -79,6 +79,7 @@ import {
   CLE_TITRES_DESCRIPTIONS,
   lireEtatTitres,
 } from "@/server/site-explorer/titres-descriptions";
+import { alertesChuteTypes, imagesVideosActif, lireEntreeTypes } from "../images-videos/lecture";
 
 /** P-mesure-4 : interrupteur des alertes de valeur (éteint par défaut, comparaison exacte). */
 export function alertesValeurActives(
@@ -564,12 +565,20 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     await sans(() => enregistrerAlertesValeur(d.prisma, valeursLues, maintenant));
   }
 
+  // P-images-1 : images, vidéos, Discover, Lens. Éteint sans SEO_IMAGES_VIDEOS_ENABLED (aucune lecture).
+  const types = imagesVideosActif(env)
+    ? await sans(async () =>
+        alertesChuteTypes(await lireEntreeTypes(d.prisma, maintenant), maintenant),
+      )
+    : null;
+
   // P-mesure-2 : éteint sans GSC_APPARENCES_ALERTE_ENABLED ; table absente = `null` = silence.
   const apparences = alerteApparencesActive(env)
     ? await lireApparencesBrutes(d.prisma, maintenant)
     : null;
 
   return [
+    ...(types ?? []),
     ...alertesApparences(apparences, maintenant),
     ...alertesPagesEnPanne(pages),
     ...alertesSitemaps(sitemaps, maintenant, vuEnAttenteLe),

@@ -41,6 +41,7 @@ import { lireSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-pl
 import { lireControlesCi } from "@/server/seo-pilotage/ci-releve/lecture";
 import { lireAnalytiqueHoraire } from "@/server/seo-pilotage/lecture-unique/analytique-horaire";
 import { resoudreOnglet } from "./_v2/onglets";
+import { lireImagesVideos } from "@/server/seo-pilotage/images-videos/lecture";
 import { PilotageV2 } from "./_v2/PilotageV2";
 import type { VerificationMoteur } from "./_v2/VerificationsMoteurs";
 
@@ -151,6 +152,9 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "equipe" && modele.etat === "actif"
       ? await chargerCorrectionsIndexation().catch(() => null)
       : null;
+  // P-images-1 : `undefined` tant que `SEO_IMAGES_VIDEOS_ENABLED` est éteint (bloc absent).
+  const imagesVideos =
+    ouvert === "google" && modele.etat === "actif" ? await lireImagesVideos(prisma) : undefined;
   // Données de personnes (demandes de contact) : administrateurs seulement, comme l'onglet Prospects.
   const requeteProspect =
     ouvert === "google" &&
@@ -252,6 +256,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       sortiesPlan={sortiesPlan}
       controlesCi={controlesCi}
       horaire={horaire}
+      imagesVideos={imagesVideos}
       voitLArgent={voitLArgent}
       alertesSeo={alertesSeo}
       resultat={sp.resultat}
