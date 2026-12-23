@@ -111,10 +111,13 @@ export const OFFRES: Readonly<Record<OffreLiee, { href: string; nom: string; lig
   },
 };
 
+/** Situations visibles d'emblée sur le hub ; les autres sont dans un bloc à ouvrir. */
+export const SITUATIONS_VISIBLES = 6;
+
 /* ── Hub ──────────────────────────────────────────────────────────────────────────────────────────────────────────── */
 
 export const HUB = {
-  situations: { titre: "Partir de votre situation" },
+  situations: { titre: "Partir de votre situation", autres: "Voir les autres situations" },
   fil: "Cas concrets",
   h1: {
     avant: "Cas concrets\u00a0: ce\u00a0que votre entreprise peut y ",

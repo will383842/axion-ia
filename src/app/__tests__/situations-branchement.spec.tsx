@@ -106,12 +106,17 @@ describe("hub des cas concrets", () => {
     expect(adresses(html)).toEqual([]);
   });
 
-  it("allumé : six situations ouvertes, chacune à son adresse, sous son titre", () => {
+  it("allumé : toutes les situations ouvertes, une fois chacune, six visibles et les autres repliées", () => {
     h.situations = true;
     const html = hub();
     expect(html).toContain("Partir de votre situation");
     const liens = adresses(html);
-    expect(new Set(liens).size).toBe(6);
+    expect([...liens].sort()).toEqual(
+      situationsOuvertes()
+        .map((s) => s.slug)
+        .sort(),
+    );
+    expect(adresses(html.split('<details class="ch-situations-autres">')[0]!)).toHaveLength(6);
     for (const slug of liens) {
       const s = situationsOuvertes().find((x) => x.slug === slug)!;
       expect(s, slug).toBeDefined();

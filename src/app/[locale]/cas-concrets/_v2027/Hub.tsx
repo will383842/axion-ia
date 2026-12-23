@@ -34,6 +34,7 @@ import {
   OFFRES,
   PIED,
   dateLisible,
+  SITUATIONS_VISIBLES,
 } from "./textes";
 
 /** Une valeur de filtre, avec le nombre de cas qu'elle donnerait et l'adresse qui la pose ou la retire. */
@@ -175,6 +176,20 @@ function Pagination({ vue, pages }: { vue: VueListe; pages: number }) {
 
 const filtree = (f: Filtres): boolean => Boolean(f.gain || f.secteur || f.fonction || f.taille);
 
+function ListeSituations({ liens }: { liens: ReadonlyArray<LienSituation> }) {
+  return (
+    <ul className="ch-situations">
+      {liens.map((s) => (
+        <li key={s.slug}>
+          <Link href={`/fr${cheminSituation(s.slug)}`} prefetch={false}>
+            {s.titre}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function HubCasConcrets(d: DonneesHub) {
   const { vue } = d;
   const estHub = !filtree(vue.filtres) && vue.page === 1;
@@ -290,15 +305,13 @@ export function HubCasConcrets(d: DonneesHub) {
       {estHub && d.situations && d.situations.length > 0 ? (
         <Section fond="peche" id="situations" etiquette="ch-t-situations">
           <Titre niveau={2} id="ch-t-situations" texte={HUB.situations.titre} />
-          <ul className="ch-situations">
-            {d.situations.map((s) => (
-              <li key={s.slug}>
-                <Link href={`/fr${cheminSituation(s.slug)}`} prefetch={false}>
-                  {s.titre}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <ListeSituations liens={d.situations.slice(0, SITUATIONS_VISIBLES)} />
+          {d.situations.length > SITUATIONS_VISIBLES ? (
+            <details className="ch-situations-autres">
+              <summary>{HUB.situations.autres}</summary>
+              <ListeSituations liens={d.situations.slice(SITUATIONS_VISIBLES)} />
+            </details>
+          ) : null}
         </Section>
       ) : null}
 
