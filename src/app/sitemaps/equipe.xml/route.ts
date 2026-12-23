@@ -8,8 +8,8 @@ import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisWilliams } from "@/lib/equipe/adaptateurs";
 import { membresIndexablesEquipe } from "@/lib/equipe/hub";
 import { generiquesIndexables, listFichesProvisoires } from "@/lib/equipe/provisoire-lecture";
-import { FONDATEUR_V8_REVISION_DATE } from "@/content/equipe/fondateur-v8";
-import { WILLIAMS_REVISION_DATE } from "@/content/equipe/williams";
+import { dateRevisionFondateur } from "@/lib/equipe/date-fondateur";
+import { dateMajPageGenerique } from "@/lib/equipe/revision-generique";
 import { SITE_URL } from "@/lib/seo";
 import {
   SitemapDbIndisponibleError,
@@ -45,10 +45,7 @@ export async function GET(req?: Request): Promise<Response> {
   }
 
   const williams = ficheDepuisWilliams().fiche.slug;
-  // Dernière révision réelle des textes de la fiche du fondateur (la plus récente des deux versions).
-  const dateFondateur = new Date(
-    Math.max(Date.parse(WILLIAMS_REVISION_DATE), Date.parse(FONDATEUR_V8_REVISION_DATE)),
-  ).toISOString();
+  const dateFondateur = dateRevisionFondateur().toISOString();
   const vus = new Set<string>([williams]);
   const entrees: string[] = [
     `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${williams}`)}</loc>\n    <lastmod>${dateFondateur}</lastmod>\n  </url>`,
@@ -68,7 +65,7 @@ export async function GET(req?: Request): Promise<Response> {
     if (vus.has(p.slug)) continue;
     vus.add(p.slug);
     entrees.push(
-      `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${p.slug}`)}</loc>\n    <lastmod>${p.provisoireEnLigneAt.toISOString()}</lastmod>\n  </url>`,
+      `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${p.slug}`)}</loc>\n    <lastmod>${dateMajPageGenerique(p.provisoireEnLigneAt).toISOString()}</lastmod>\n  </url>`,
     );
   }
 
