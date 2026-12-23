@@ -121,7 +121,7 @@ describe("« Votre guide » : la demande est close APRÈS l'envoi réel", () => 
   });
 
   it("un envoi ÉCHOUÉ ne clôt rien : le rattrapage doit pouvoir reprendre", async () => {
-    d.sendEmail.mockRejectedValue(new Error("SMTP 421"));
+    d.sendEmail.mockRejectedValue(Object.assign(new Error("SMTP 421"), { responseCode: 421 }));
     await expect(
       processeur()(
         job({
