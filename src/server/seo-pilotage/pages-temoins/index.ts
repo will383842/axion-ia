@@ -66,16 +66,29 @@ const INIT: RequestInit = {
   headers: { "user-agent": UA, "cache-control": "no-cache" },
 };
 
-async function lireSha(f: typeof fetch): Promise<string | null> {
-  const r = await requeteBornee(f, `${BASE}/fr`, { ...INIT, method: "HEAD" });
-  if (!r.ok) return null;
-  const v = r.res.headers.get("x-axion-build-sha")?.trim().toLowerCase() ?? "";
+function shaDe(res: Response): string | null {
+  const v = res.headers.get("x-axion-build-sha")?.trim().toLowerCase() ?? "";
   return SHA.test(v) ? v : null;
 }
 
-async function lirePage(f: typeof fetch, url: string): Promise<ReponseTemoin | null> {
+async function lireSha(f: typeof fetch): Promise<string | null> {
+  const r = await requeteBornee(f, `${BASE}/fr`, { ...INIT, method: "HEAD" });
+  return r.ok ? shaDe(r.res) : null;
+}
+
+/**
+ * `autre_version` : la page vient encore d'une autre version (cache Cloudflare pas purgé, bascule de
+ * conteneur). La comparer ferait passer l'ancienne page pour la nouvelle et masquerait une régression.
+ */
+async function lirePage(
+  f: typeof fetch,
+  url: string,
+  sha: string,
+): Promise<ReponseTemoin | null | "autre_version"> {
   const r = await requeteBornee(f, url, INIT);
   if (!r.ok) return null;
+  const servie = shaDe(r.res);
+  if (servie !== null && servie !== sha) return "autre_version";
   return {
     statut: r.res.status,
     enTeteRobots: r.res.headers.get("x-robots-tag"),
@@ -161,8 +174,12 @@ export async function tachePagesTemoins(deps: DepsPagesTemoins): Promise<IssuePa
   const essais = (verif?.sha === sha ? (verif.essais ?? 0) : 0) + 1;
 
   const { chemins, motifs } = await choisirChemins(f, precedent, pause);
+  const autreVersion = new Set<string>();
   const relever = async (chemin: string): Promise<PageTemoin> => {
-    const page = releverPage(await lirePage(f, `${BASE}${chemin}`), `${BASE}${chemin}`);
+    const lue = await lirePage(f, `${BASE}${chemin}`, sha);
+    if (lue === "autre_version") autreVersion.add(chemin);
+    else autreVersion.delete(chemin);
+    const page = releverPage(lue === "autre_version" ? null : lue, `${BASE}${chemin}`);
     await pause(PAUSE_MS);
     return page;
   };
@@ -174,6 +191,12 @@ export async function tachePagesTemoins(deps: DepsPagesTemoins): Promise<IssuePa
     await pause(PAUSE_RELECTURE_MS);
     for (const chemin of comparaison.touchees) pages[chemin] = await relever(chemin);
     comparaison = comparer(precedent.pages, pages);
+  }
+
+  // Mise en ligne pas finie : on repasse dans 20 min, sans alerte. Au dernier essai, on fait avec.
+  if (autreVersion.size > 0 && essais < ESSAIS_MAX) {
+    await marquer(sha, "bascule_en_cours", essais);
+    return { issue: "saute", motif: "bascule_en_cours" };
   }
 
   const illisibles = Object.values(pages).filter((p) => p.s === null).length;
@@ -220,7 +243,7 @@ export async function tachePagesTemoins(deps: DepsPagesTemoins): Promise<IssuePa
 
   if (alerte && comparaison) {
     const g = comparaison.parGenre;
-    await deps
+    const envoyee = await deps
       .alerter?.({
         titre: "Pages témoins : régression après la mise en ligne",
         detail:
@@ -233,6 +256,8 @@ export async function tachePagesTemoins(deps: DepsPagesTemoins): Promise<IssuePa
         cle: `seo-pages-temoins:${sha.slice(0, 12)}`,
       })
       .catch(() => false);
+    // Jamais répétée : le relevé est déjà écrit. L'écran « Santé » garde la régression.
+    if (envoyee === false) console.warn("[pages-temoins] alerte de régression non envoyée");
   }
   return {
     issue: "fait",

@@ -19,7 +19,7 @@ const html = (o: { titre?: string; canon?: string; noindex?: boolean; type?: str
   }${o.noindex ? '<meta name="robots" content="noindex">' : ""}
   <script type="application/ld+json">{"@type":"${o.type ?? "BreadcrumbList"}"}</script></head><body></body></html>`;
 
-type Page = { statut?: number; corps?: string } | "muette";
+type Page = { statut?: number; corps?: string; sha?: string } | "muette";
 
 function monde() {
   const store = new Map<string, unknown>();
@@ -47,7 +47,10 @@ function monde() {
     }
     const p = etat.pages.get(url.pathname) ?? {};
     if (p === "muette") throw new Error("delai");
-    return new Response(p.corps ?? html(), { status: p.statut ?? 200 });
+    return new Response(p.corps ?? html(), {
+      status: p.statut ?? 200,
+      headers: { "x-axion-build-sha": p.sha ?? etat.sha },
+    });
   });
   const alerter = vi.fn(async (_a: { titre: string; detail: string; cle: string }) => true);
   const lancer = () =>
@@ -139,6 +142,31 @@ describe("pages témoins", () => {
     expect(m.releve()!.sha).toBe("aaaaaaa1");
     expect(await m.lancer()).toMatchObject({ issue: "fait", regressions: 1, alerte: true });
     expect(m.releve()!.sha).toBe("bbbbbbb2");
+  });
+
+  it("page encore servie dans l'ancienne version (cache, bascule) : relevé remis, puis la régression est vue", async () => {
+    const m = monde();
+    await m.lancer();
+    m.etat.sha = "bbbbbbb2";
+    m.etat.pages.set("/fr/tarifs", { sha: "aaaaaaa1" });
+    expect(await m.lancer()).toEqual({ issue: "saute", motif: "bascule_en_cours" });
+    expect(m.releve()!.sha).toBe("aaaaaaa1");
+    expect(m.alerter).not.toHaveBeenCalled();
+    m.etat.pages.set("/fr/tarifs", { corps: html({ noindex: true }) });
+    expect(await m.lancer()).toMatchObject({ issue: "fait", regressions: 1, alerte: true });
+  });
+
+  it("page restée dans l'ancienne version après 3 passages : relevé écrit, sa référence est gardée", async () => {
+    const m = monde();
+    await m.lancer();
+    m.etat.sha = "bbbbbbb2";
+    m.etat.pages.set("/fr/tarifs", { sha: "aaaaaaa1", corps: html({ noindex: true }) });
+    await m.lancer();
+    await m.lancer();
+    expect(await m.lancer()).toMatchObject({ issue: "fait", regressions: 0 });
+    expect(m.releve()!.sha).toBe("bbbbbbb2");
+    expect(m.releve()!.pages["/fr/tarifs"]!.n).toBe(false);
+    expect(m.alerter).not.toHaveBeenCalled();
   });
 
   it("version illisible : ni relevé ni alerte", async () => {

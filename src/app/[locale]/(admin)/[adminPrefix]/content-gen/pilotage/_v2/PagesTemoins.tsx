@@ -13,6 +13,7 @@ const quand = (iso: string): string =>
 const MOTIFS: Readonly<Record<string, string>> = {
   releve_fait: "relevé fait",
   meme_version: "même version du site, rien à comparer",
+  bascule_en_cours: "mise en ligne pas finie, nouvel essai au prochain passage",
   sha_illisible: "version du site illisible",
   pages_illisibles_en_masse: "trop de pages sans réponse, nouvel essai au prochain passage",
 };
