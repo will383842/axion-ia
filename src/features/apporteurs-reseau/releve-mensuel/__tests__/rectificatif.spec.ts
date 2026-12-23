@@ -35,12 +35,7 @@ vi.mock("../lecture", () => ({ lireEntreeReleve: m.entree }));
 vi.mock("../pdf", () => ({ rendreEtStockerPdfReleve: m.pdf }));
 
 import { calculerReleve } from "../calcul";
-import {
-  MESSAGE_ATTENTES_PERDUES,
-  MESSAGE_REPRISE_DETACHEE,
-  etablirRectificatif,
-  numeroRectificatif,
-} from "../rectificatif";
+import { MESSAGE_REPRISE_DETACHEE, etablirRectificatif, numeroRectificatif } from "../rectificatif";
 import type { CommissionLue, EntreeReleve } from "../types";
 
 const MAINTENANT = new Date("2026-11-10T08:00:00Z");
@@ -284,15 +279,34 @@ describe("mois que l'historique ne permet plus de recalculer : refus avant toute
   });
 
   it.each([
-    ["moins de lignes", [2_000, 3_000], [5_000]],
-    ["total plus faible", [6_000], [5_000]],
-  ])("attentes non retrouvées, %s", async (_, avant, apres) => {
+    [
+      "une ligne de moins",
+      [2_000, 3_000],
+      [5_000],
+      "1 ligne en attente à cette date ne l'est plus (annulée depuis).",
+    ],
+    [
+      "deux lignes de moins",
+      [1_000, 2_000, 3_000],
+      [3_000],
+      "2 lignes en attente à cette date ne le sont plus (annulées depuis).",
+    ],
+    [
+      "total plus faible",
+      [6_000],
+      [5_000],
+      "Le montant en attente à cette date a baissé depuis (de 60 € à 50 € HT).",
+    ],
+  ])("attentes non retrouvées, %s", async (_, avant, apres, debut) => {
     versions(origineAvecAttentes(avant));
     m.entree.mockResolvedValue(
       entree(apres.map((n) => ({ ...commissionNouvelle(), montantCents: n }))),
     );
     const r = await etablirRectificatif("id-0", MAINTENANT);
-    expect(r).toEqual({ ok: false, message: MESSAGE_ATTENTES_PERDUES });
+    expect(r).toEqual({
+      ok: false,
+      message: `${debut} Ce relevé ne peut pas être rectifié automatiquement. Vérifiez-le à la main.`,
+    });
     sansEcriture();
   });
 

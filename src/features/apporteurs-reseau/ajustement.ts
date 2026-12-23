@@ -36,6 +36,7 @@ import {
   type GrilleCommission,
 } from "./regles";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
+import { signalerErreurReseau } from "./signaler";
 
 const MODIFIABLES = ["a_qualifier", "due", "en_attente_vigilance"] as const;
 const estModifiable = (statut: string) => (MODIFIABLES as readonly string[]).includes(statut);
@@ -74,8 +75,9 @@ async function tracer(
         changes: changes as object,
       },
     });
-  } catch {
+  } catch (err) {
     // La trace ne fait jamais échouer le geste.
+    signalerErreurReseau("ajustement : trace non écrite", err);
   }
 }
 

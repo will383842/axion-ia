@@ -25,11 +25,14 @@ export function notesCartes(cartes: CartesStatistiques) {
         ? "Nombre actuel, pas celui d'un mois"
         : `Nombre actuel ; ${cartes.avecMouvement} avec au moins une ligne (facture ou avoir) en ${m}`,
     factures,
-    vires: cartes.viresTtcCents === null ? nonCalcule : `Virements confirmés en ${m}`,
+    vires:
+      cartes.viresTtcCents === null
+        ? nonCalcule
+        : `Virements confirmés en ${m} (hors relevés correctifs)`,
     enAttente:
       cartes.enAttenteHtCents === null
         ? nonCalcule
-        : `Facturé non viré ou en attente d'autofacture à fin ${m}, quel que soit le mois d'origine, après avoirs imputés, lignes retenues comprises sauf celles annulées par un avoir`,
+        : `Facturé non viré ou en attente d'autofacture à fin ${m}, quel que soit le mois d'origine, après avoirs imputés, lignes retenues comprises sauf celles annulées par un avoir (hors relevés correctifs)`,
     cumul:
       cartes.cumulAnneeHtCents === null
         ? nonCalcule
