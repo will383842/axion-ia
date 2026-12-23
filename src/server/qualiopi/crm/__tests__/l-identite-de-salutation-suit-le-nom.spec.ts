@@ -126,6 +126,23 @@ describe("l'identité de salutation suit le nom", () => {
     expect(r.nomAVerifier).toBe(true);
   });
 
+  it("première adresse posée sur une fiche qui n'en avait pas : rien à signaler", async () => {
+    const fiche = ficheClient({
+      numero: "AXI-CLI-042",
+      raisonSociale: "Fictive SA",
+      contactNom: "Léa Dupont",
+    });
+    const db = baseEnMemoire({ clients: [fiche] });
+    const r = await definir(db, {
+      clientId: fiche.id,
+      nom: "Léa Dupont",
+      email: "lea@fictive.example",
+      nomCorrige: true,
+    });
+    expect(fiche.contactEmail).toBe("lea@fictive.example");
+    expect(r.nomAVerifier).toBeUndefined();
+  });
+
   it("même adresse à la casse près : rien à signaler", async () => {
     const { fiche, db } = await depart();
     const r = await definir(db, { clientId: fiche.id, email: " Lea@Fictive.example " });
