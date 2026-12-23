@@ -232,6 +232,20 @@ describe("R12 : Sentry, erreurs nouvelles sur la release", () => {
     expect(r.etat).toBe("ok");
   });
 
+  it("dans l'image de production, la release vient de SENTRY_RELEASE (BUILD_SHA absent)", async () => {
+    const vues: string[] = [];
+    const r = await releverSentryRelease(
+      deps(faux([() => ({ status: 200, corps: [] })], vues), {
+        SENTRY_READ_TOKEN: JETON_SENTRY,
+        SENTRY_ORG_SLUG: "org-inventee",
+        SENTRY_RELEASE: "abcdef1234567890",
+      }),
+    );
+    expect(r.etat).toBe("ok");
+    expect(r.sha).toBe("abcdef1");
+    expect(decodeURIComponent(vues[0]!)).toContain("firstRelease:abcdef1234567890");
+  });
+
   it.each([
     [
       "sans jeton de lecture (le jeton de build ne compte pas)",

@@ -245,18 +245,20 @@ export async function releverControleGitHub(
   };
 }
 
-/** Sentry : nombre d'erreurs vues pour la première fois sur la release en service (= BUILD_SHA). */
+/** Sentry : nombre d'erreurs vues pour la première fois sur la release en service (SHA du commit). */
 export async function releverSentryRelease(deps: Dependances): Promise<LigneControle> {
   const c = { cle: "sentry" as const, titre: TITRE_SENTRY };
   const jeton = deps.env["SENTRY_READ_TOKEN"]?.trim();
   const org = deps.env["SENTRY_ORG_SLUG"]?.trim();
-  const release = deps.env["BUILD_SHA"]?.trim();
+  // L'image de production ne porte le SHA au runtime que dans `SENTRY_RELEASE` (Dockerfile, étage
+  // runner) ; `BUILD_SHA` n'existe qu'à la construction.
+  const release = deps.env["SENTRY_RELEASE"]?.trim() || deps.env["BUILD_SHA"]?.trim();
   if (!jeton)
     return indisponible(c, "Non branché : jeton de lecture Sentry (SENTRY_READ_TOKEN) non posé.");
   if (!org)
     return indisponible(c, "Non branché : organisation Sentry (SENTRY_ORG_SLUG) non configurée.");
   if (!release || release === "dev") {
-    return indisponible(c, "Non branché : release en service inconnue (BUILD_SHA absent).");
+    return indisponible(c, "Non branché : release en service inconnue (SENTRY_RELEASE absent).");
   }
   const hote = (deps.env["SENTRY_API_URL"]?.trim() || "https://sentry.io").replace(/\/+$/, "");
   const requete = encodeURIComponent(`firstRelease:${release}`);
