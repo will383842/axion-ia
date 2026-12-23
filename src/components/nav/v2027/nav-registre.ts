@@ -93,7 +93,7 @@ export const PRESTATIONS: readonly LienNav[] = [
     en: "AI audit",
     descFr: "Où votre entreprise gagne de la marge et du temps.",
     descEn: "Where you lose time, task by task.",
-    descCourteFr: "Où vous perdez du temps.",
+    descCourteFr: "Où gagner de la marge et du temps.",
     descCourteEn: "Where you lose time.",
     icone: "audit",
   },
