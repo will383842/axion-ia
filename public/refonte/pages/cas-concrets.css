@@ -5,6 +5,33 @@
  * pagination sont des liens, les groupes de filtres se replient avec `<details>`.
  * Idée visuelle : les cinq gains en tuiles de tailles inégales, chacune ouvrant sur un lieu de travail.
  */
+/* Partir de votre situation : une liste de liens sobre (présente seulement quand des situations sont ouvertes). */
+.p27 .ch-situations {
+  display: grid;
+  gap: 0 var(--s-4);
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .ch-situations li {
+  border-top: 1px solid var(--color-border);
+}
+.p27 .ch-situations a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding-block: 8px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-fg);
+  text-underline-offset: 4px;
+}
+@media (min-width: 700px) {
+  .p27 .ch-situations {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .p27 .ch-sr {
   position: absolute;
   width: 1px;

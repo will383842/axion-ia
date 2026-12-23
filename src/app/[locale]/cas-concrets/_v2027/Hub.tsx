@@ -17,10 +17,11 @@ import type { Facette } from "@/lib/cas-concrets/facettes";
 import { FACETTES_GAIN } from "@/lib/cas-concrets/facettes";
 import { adresseListe, type CarteCas, type Filtres } from "@/lib/cas-concrets/liste";
 import { MENTION_EXEMPLE, jsonLdListe } from "@/lib/cas-concrets/seo";
+import { cheminSituation } from "@/lib/cas-concrets/situations-seo";
 import type { Gain } from "@/lib/cas-concrets/types";
 import { SITE_URL } from "@/lib/site-url";
 
-import { GrilleCartes, PictoGain } from "./blocs";
+import { GrilleCartes, PictoGain, type LienSituation } from "./blocs";
 import { titreVue, type VueListe } from "./meta";
 import { SceneDecor } from "./scenes";
 import {
@@ -57,6 +58,8 @@ export interface DonneesHub {
   /** Nombre de cas publiés par gain (tuiles du premier écran). */
   parGain: Readonly<Record<Gain, number>>;
   dateModification: string;
+  /** Situations ouvertes à proposer (vide tant que les situations sont éteintes). */
+  situations?: ReadonlyArray<LienSituation>;
 }
 
 /** Scène de la tuile de chaque gain : cinq lieux de travail différents. */
@@ -301,6 +304,21 @@ export function HubCasConcrets(d: DonneesHub) {
         <Pagination vue={vue} pages={d.pages} />
         {!estHub ? <p className="ch-exemple ch-exemple--bas">{MENTION_EXEMPLE}.</p> : null}
       </Section>
+
+      {estHub && d.situations && d.situations.length > 0 ? (
+        <Section fond="peche" id="situations" etiquette="ch-t-situations">
+          <Titre niveau={2} id="ch-t-situations" texte={HUB.situations.titre} />
+          <ul className="ch-situations">
+            {d.situations.map((s) => (
+              <li key={s.slug}>
+                <Link href={`/fr${cheminSituation(s.slug)}`} prefetch={false}>
+                  {s.titre}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
 
       {estHub ? (
         <>

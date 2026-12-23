@@ -12,6 +12,7 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { Section, type FondSection } from "@/components/pages-2027/socle/Section";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import { Titre } from "@/components/pages-2027/socle/Titre";
+import { cheminSituation } from "@/lib/cas-concrets/situations-seo";
 import { altScene, sceneDuDecor } from "@/lib/cas-concrets/decors";
 import { AUTEUR_CAS, cheminImageExemple } from "@/lib/cas-concrets/enrichi";
 import { FACETTES_GAIN, NOM_GAIN } from "@/lib/cas-concrets/facettes";
@@ -48,6 +49,14 @@ export interface DonneesPageCas {
    * `cas` porte alors déjà ses textes réécrits (`avecTextesReecrits`).
    */
   enrichi?: CasEnrichi | null | undefined;
+  /** Situation OUVERTE qui cite ce cas (adresse et titre seulement), ou rien. */
+  situation?: LienSituation | null | undefined;
+}
+
+/** Ce qu'une page reçoit d'une situation : jamais son contenu. */
+export interface LienSituation {
+  slug: string;
+  titre: string;
 }
 
 type Enrichi = CasEnrichi | null | undefined;
@@ -708,11 +717,13 @@ export function BlocProches({
   cas,
   enrichi,
   proches,
+  situation,
   fond,
 }: {
   cas: CasConcret;
   enrichi?: Enrichi;
   proches: DonneesPageCas["proches"];
+  situation?: DonneesPageCas["situation"];
   fond?: FondSection | undefined;
 }) {
   const gain = FACETTES_GAIN.find((g) => g.cle === cas.gain_principal);
@@ -738,6 +749,11 @@ export function BlocProches({
         <GrilleCartes cartes={proches} />
       ) : null}
       <p className="cc-suite">
+        {situation ? (
+          <Link className="cc-lien" href={`/fr${cheminSituation(situation.slug)}`} prefetch={false}>
+            {HUB.situations.titre} : {situation.titre}
+          </Link>
+        ) : null}
         <Link
           className="cc-lien"
           href={`/fr${adresseListe({ gain: cas.gain_principal })}`}
