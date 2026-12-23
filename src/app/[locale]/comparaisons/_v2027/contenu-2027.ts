@@ -363,13 +363,7 @@ export const FICHES_2027: Readonly<Record<string, Fiche2027>> = {
         alors: "Une personne référente en interne, appuyée par un prestataire.",
       },
     ],
-    sources: [
-      {
-        nom: "Règlement européen sur l’IA (AI Act), texte officiel",
-        url: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
-        note: "Le texte de référence sur l’IA en Europe : il s’applique quel que soit le choix.",
-      },
-    ],
+    sources: [CNIL],
     limites: [
       "Aucun prix ni seuil de rentabilité : ils dépendent de votre situation.",
       "Aucun classement ni note : le bon choix dépend de la régularité de vos projets.",

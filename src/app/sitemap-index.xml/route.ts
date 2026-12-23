@@ -380,12 +380,16 @@ export async function GET(): Promise<Response> {
   let lastmodCasConcrets: string | null = null;
   if (casConcretsAllumes()) {
     try {
-      const [{ planCasConcrets }, { dateDernierePublication }] = await Promise.all([
-        import("@/lib/cas-concrets/plan"),
-        import("@/lib/cas-concrets/publication"),
-      ]);
-      if (planCasConcrets().length > 0)
-        lastmodCasConcrets = new Date(dateDernierePublication()).toISOString();
+      const [{ planCasConcrets }, { dateDernierePublication }, { planSituations }] =
+        await Promise.all([
+          import("@/lib/cas-concrets/plan"),
+          import("@/lib/cas-concrets/publication"),
+          import("@/lib/cas-concrets/situations-publication"),
+        ]);
+      if (planCasConcrets().length > 0) {
+        const dates = [dateDernierePublication(), ...planSituations().map((e) => e.lastmod)];
+        lastmodCasConcrets = new Date(dates.sort().at(-1)!).toISOString();
+      }
     } catch (err) {
       console.error("[sitemap-index] plan des cas concrets omis :", err);
     }

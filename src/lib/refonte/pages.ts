@@ -67,7 +67,7 @@ export const REFONTE = {
     comparatifs: "nouvelle",
     "comparatif-fiche": "nouvelle",
     observatoire: "nouvelle",
-    implantations: "ancienne",
+    implantations: "nouvelle",
     region: "ancienne",
     ville: "ancienne",
     "prestation-ville": "ancienne",
@@ -77,8 +77,8 @@ export const REFONTE = {
     "plan-du-site": "nouvelle",
     erreur: "nouvelle",
     actualites: "nouvelle",
-    actualite: "ancienne",
-    connaissances: "ancienne",
+    actualite: "nouvelle",
+    connaissances: "nouvelle",
     landing: "ancienne",
     "landing-apporteurs": "nouvelle",
     // ⚠ Ces deux clés DOIVENT avoir la même valeur : le hub lie les trois cas et chaque cas lie le hub. L'une allumée et
@@ -134,8 +134,8 @@ export const REFONTE = {
     // Espaces connectés et données personnelles (B4, toutes éteintes ; pages privées, noindex) :
     // Allumage des pages à jeton ou à données personnelles (PR dédiée, noindex et contrôles de jeton inchangés) :
     //   espace-ressources, verifier-attestation, questionnaire-client, desabonnement, mes-donnees,
-    //   vivier-opposition, appel-annuler, appel-reporter. Restent « ancienne » : portail et presse-communique
-    //   (404 des communiqués retirés, décision de Will).
+    //   vivier-opposition, appel-annuler, appel-reporter. Reste « ancienne » : portail.
+    //   presse-communique : allumée au lot 8 ; un communiqué retiré redirige vers la salle de presse, jamais de 404 (#4357).
     portail: "ancienne",
     "espace-ressources": "nouvelle",
     "verifier-attestation": "nouvelle",
@@ -152,7 +152,7 @@ export const REFONTE = {
     // Lot C4 : écrans à jeton du rendez-vous, communiqué, préférences cookies (toutes éteintes) :
     "appel-annuler": "nouvelle",
     "appel-reporter": "nouvelle",
-    "presse-communique": "ancienne",
+    "presse-communique": "nouvelle",
     "preferences-cookies": "nouvelle",
     // Allumage lot 4 : carrières et candidatures (#4427), puis apporteurs et départements (#4422).
     // ⚠ `carrieres` et `carriere-offre` vont ensemble (mêmes cartes d'offre), `carriere-postuler` et

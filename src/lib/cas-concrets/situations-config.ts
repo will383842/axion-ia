@@ -38,7 +38,7 @@ export const SITUATIONS_TOURNURES_ADMISES: ReadonlyArray<{
 export const SOURCE_SITUATIONS = {
   depot: "will383842/axion-plans-prive",
   branche: "main",
-  commit: "84ae713",
+  commit: "ce0cead",
   fichier: "geo/cas-concrets-geo/export/situations-publiables.json",
-  copieLe: "2026-12-22",
+  copieLe: "2026-12-23",
 } as const;

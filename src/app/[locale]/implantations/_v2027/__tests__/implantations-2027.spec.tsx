@@ -188,6 +188,11 @@ describe("pages rendues", () => {
       expect(html.replace(/<style[\s\S]*?<\/style>/g, ""), nom).not.toContain("imh-carte");
   });
 
+  it("le hub n'écrit « Ensuite » qu'une fois devant le rapport", () => {
+    expect(texteDe(hub)).toMatch(/Ensuite\s?: un rapport chiffré/);
+    expect(texteDe(hub)).not.toMatch(/Ensuite\s?:\s*Ensuite/);
+  });
+
   it("le hub n'écrit aucun délai de remise du rapport (texte, meta, JSON-LD)", () => {
     expect(hub).not.toMatch(/sous \d+ jours/);
     expect(JSON.stringify(jsonLd(hub))).not.toMatch(/sous \d+ jours/);
@@ -262,8 +267,8 @@ describe("pages rendues", () => {
 });
 
 describe("interrupteur, poids, feuille", () => {
-  it("les trois clés sont à « ancienne » (rien ne change pour le visiteur)", () => {
-    expect(REFONTE.pages.implantations).toBe("ancienne");
+  it("le hub est allumé (lot 8) ; région et ville restent à « ancienne »", () => {
+    expect(REFONTE.pages.implantations).toBe("nouvelle");
     expect(REFONTE.pages.region).toBe("ancienne");
     expect(REFONTE.pages.ville).toBe("ancienne");
   });

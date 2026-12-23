@@ -10,6 +10,7 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import {
   chargerAujourdhui,
   chargerCalendrierGoogle,
+  chargerResultatsEnrichis,
   chargerDecisionsSeo,
   chargerIaBing,
   chargerProspectsObjectifs,
@@ -130,6 +131,13 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "google" && modele.etat === "actif"
       ? await chargerCalendrierGoogle().catch(() => null)
       : null;
+  // P-mesure-2 : bloc éteint (`undefined`) sans l'interrupteur d'archive.
+  const apparences =
+    ouvert === "google" &&
+    modele.etat === "actif" &&
+    process.env["GSC_APPARENCES_ARCHIVE_ENABLED"] === "true"
+      ? await chargerResultatsEnrichis().catch(() => null)
+      : undefined;
   const motifs =
     ouvert === "google" && modele.etat === "actif"
       ? await chargerMotifsSeo().catch(() => null)
@@ -226,6 +234,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       iaBing={iaBing}
       prospectsObjectifs={prospectsObjectifs}
       calendrier={calendrier}
+      apparences={apparences}
       requeteProspect={requeteProspect}
       marqueLibelle={marqueLibelle}
       opportunitesValeur={opportunitesValeur}
