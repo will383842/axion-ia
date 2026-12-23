@@ -19,7 +19,7 @@ import { buildStub, pilotageSeoActif } from "../interrupteur";
 import { collecterSectionPilotage } from "../rapport-donnees";
 import { HOTE_PAR_DEFAUT, requeteBornee, type Fetcher } from "../sondes/http";
 import { etapeRobotsDiff } from "../sondes/robots-diff";
-import { urlsDuSitemap } from "../sondes/tache";
+import { CLE_CONFIG_SONDES, urlsDuSitemap } from "../sondes/tache";
 import { CLE_REGISTRE_DISPARUES, lireRegistre } from "../inventaire/registre-disparues";
 import { CLE_REFUS_ROBOTS_IA } from "../geo/robots-cloudflare";
 import { alertesHoraire, CLE_HORAIRE, lireDocHoraire } from "../cloudflare/horaire";
@@ -54,6 +54,9 @@ import {
   alertesSondeurRobots,
   alertesRobotsIaRefuses,
   type RefusRobotsIaLu,
+  alertesSentinelle,
+  constatsSentinelleFrais,
+  type ConstatSentinelleLu,
   alertesSitemaps,
   type SitemapLu,
   type SondeurRobotsLu,
@@ -568,6 +571,13 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
   const apparences = alerteApparencesActive(env)
     ? await lireApparencesBrutes(d.prisma, maintenant)
     : null;
+  const constatsSentinelle = await sans<ConstatSentinelleLu[] | null>(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({
+      where: { key: CLE_CONFIG_SONDES },
+      select: { value: true },
+    });
+    return constatsSentinelleFrais(ligne?.value ?? null, maintenant);
+  });
 
   return [
     ...alertesApparences(apparences, maintenant),
@@ -585,6 +595,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesMotifsJour(motifs, maintenant),
     ...alertesTitresDescriptions(titres, maintenant),
     ...alertesDepense(depense),
+    ...alertesSentinelle(constatsSentinelle),
     ...valeurs,
   ];
 }
