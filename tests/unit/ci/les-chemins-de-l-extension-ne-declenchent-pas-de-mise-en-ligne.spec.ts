@@ -44,14 +44,16 @@ describe("⛔ les chemins de l'extension ne déclenchent pas de mise en ligne", 
   });
 
   it("la concurrence scindée du déploiement est inchangée", () => {
-    // Build : annulable par groupe, mais `precheck` ne laisse jamais deux builds se chevaucher.
+    // Build : un seul à la fois par groupe, JAMAIS tué en cours (2026-12-22 : un push ne saute
+    // plus dans `precheck`, c'est donc le groupe qui protège le build en vol).
     // Deploy : sérialisé, jamais annulé (correctif P0-01). Inchangé.
     const blocs = [
       ...WORKFLOW.matchAll(
         /\n\s+concurrency:\s*\n\s+group:\s*([^\n]+)\n\s+cancel-in-progress:\s*(\w+)/g,
       ),
     ].map((m) => [m[1]?.trim(), m[2]]);
-    expect(blocs).toContainEqual(["build-${{ github.workflow }}-${{ github.ref }}", "true"]);
+    expect(blocs).toContainEqual(["build-${{ github.workflow }}-${{ github.ref }}", "false"]);
+    expect(blocs.filter(([g, c]) => g?.startsWith("build-") && c === "true")).toEqual([]);
     expect(blocs).toContainEqual(["deploy-coolify", "false"]);
     // Aucun groupe `deploy-coolify` annulable nulle part.
     expect(blocs.filter(([g, c]) => g === "deploy-coolify" && c === "true")).toEqual([]);

@@ -62,8 +62,11 @@ on:
   #   · la prod sert déjà ce commit => sauté ; échec déjà constaté sur ce SHA => sauté ;
   #   · plus d'UNE nouvelle migration prisma/migrations/* entre la prod et ce commit
   #     => ÉCHEC net avec un message (voir `precheck` ; refait à l'étape `garde` de `deploy`).
-  # Lancement à la demande, sans aucun contrôle (urgence, sur demande de Will) :
+  # Lancement à la demande (urgence, sur demande de Will) : passe `precheck` sans contrôle et la
+  # garde des migrations ; à l'étape `garde` de `deploy`, il part même prod muette ou comparaison
+  # illisible (avertissement) et redéploie le commit déjà servi :
   #   gh workflow run deploy-coolify.yml
+  # Un commit plus ancien que la prod est sauté, sauf `-f forcer=true`.
   # Historique : 2026-12-10 train horaire (cron seul), 2026-12-13 toutes les 10 min
   # (minutes 3, 13, 23… : GitHub perd davantage de passages aux minutes rondes).
   push:
@@ -78,6 +81,10 @@ on:
         default: false
       relance:
         description: "Relance automatique du job `relance` (main a avancé pendant un run) : soumise aux mêmes contrôles que push/schedule. Ne pas cocher à la main."
+        type: boolean
+        default: false
+      forcer:
+        description: "Lancement manuel : mettre en ligne même un commit PLUS ANCIEN que la prod (retour arrière). Sans effet sur les lancements automatiques."
         type: boolean
         default: false
 
@@ -627,6 +634,7 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           RELANCE: ${{ inputs.relance }}
+          FORCER: ${{ inputs.forcer }}
           SHA: ${{ github.sha }}
           REF: ${{ github.ref }}
           REPO: ${{ github.repository }}
@@ -636,7 +644,16 @@ jobs:
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
         run: |
           set -euo pipefail
-          # (i) Commit servi par la prod : 5 essais espacés de 20 s, sinon échec avant tout envoi.
+          # Lancement MANUEL (hors relance automatique) : il doit rester possible quand le site est
+          # en panne ou que GitHub ne répond pas. Les lancements automatiques, eux, restent bloqués.
+          manuel=false
+          if [ "${EVENT}" = "workflow_dispatch" ] && [ "${RELANCE}" != "true" ]; then manuel=true; fi
+          alerter() {
+            echo "::warning::$1"
+            echo "⚠️ $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+          }
+          # (i) Commit servi par la prod : 5 essais espacés de 20 s. Toujours illisible : échec avant
+          # tout envoi, sauf lancement manuel.
           prod=""
           for essai in 1 2 3 4 5; do
             prod=$(curl -sI --max-time 20 "https://axion-ia.com/fr?z=$RANDOM" | tr -d '\r' \
@@ -648,32 +665,51 @@ jobs:
             echo "Empreinte de la prod illisible (essai ${essai}/5)."
             if [ "${essai}" != "5" ]; then sleep 20; fi
           done
-          if [ -z "${prod}" ]; then
+          if [ -z "${prod}" ] && [ "${manuel}" != "true" ]; then
             echo "::error::Empreinte x-axion-build-sha illisible après 5 essais : aucune mise en ligne envoyée."
             exit 1
           fi
-          # (ii) La prod sert déjà ce commit (identical) ou un plus récent (ahead) : on saute.
-          # Comparaison illisible = échec : continuer pourrait faire reculer la prod.
+          if [ -z "${prod}" ]; then
+            alerter "Empreinte de la prod illisible : lancement manuel poursuivi. Migrations NON contrôlées, ancienneté du commit NON contrôlée."
+          fi
+          # (ii) Automatique : la prod sert déjà ce commit (identical) ou un plus récent (ahead) :
+          # on saute. Manuel : le commit déjà servi est redéployé ; un commit plus ancien est sauté,
+          # sauf `forcer`. Comparaison illisible = échec (la prod pourrait reculer), sauf manuel.
           statut=""
-          for essai in 1 2 3; do
-            statut=$(gh api "repos/${REPO}/compare/${SHA}...${prod}" --jq .status 2>/dev/null) || statut=""
-            if [ -n "${statut}" ]; then break; fi
-            if [ "${essai}" != "3" ]; then sleep 10; fi
-          done
-          case "${statut}" in
-            ahead|identical)
+          if [ -n "${prod}" ]; then
+            for essai in 1 2 3; do
+              statut=$(gh api "repos/${REPO}/compare/${SHA}...${prod}" --jq .status 2>/dev/null) || statut=""
+              if [ -n "${statut}" ]; then break; fi
+              if [ "${essai}" != "3" ]; then sleep 10; fi
+            done
+            sauter=false
+            case "${statut}" in
+              identical)
+                if [ "${manuel}" != "true" ]; then sauter=true; fi ;;
+              ahead)
+                if [ "${manuel}" != "true" ] || [ "${FORCER}" != "true" ]; then
+                  sauter=true
+                else
+                  alerter "RETOUR ARRIÈRE demandé (forcer) : la prod sert ${prod}, plus récent que ${SHA}."
+                fi ;;
+              behind|diverged) ;;
+              *)
+                if [ "${manuel}" != "true" ]; then
+                  echo "::error::Comparaison ${SHA}...${prod} illisible : aucune mise en ligne envoyée."
+                  exit 1
+                fi
+                alerter "Comparaison ${SHA}...${prod} illisible : lancement manuel poursuivi. Migrations NON contrôlées, ancienneté du commit NON contrôlée." ;;
+            esac
+            if [ "${sauter}" = "true" ]; then
               echo "::notice::La prod sert déjà ${prod} (${statut} par rapport à ${SHA}) : mise en ligne sautée."
               echo "saute=true" >> "$GITHUB_OUTPUT"
-              exit 0 ;;
-            behind|diverged) ;;
-            *)
-              echo "::error::Comparaison ${SHA}...${prod} illisible : aucune mise en ligne envoyée."
-              exit 1 ;;
-          esac
+              exit 0
+            fi
+          fi
           # (iii) UNE SEULE migration par mise en ligne : même logique que `precheck` (garder les deux
           # identiques). Comme là-bas, un lancement manuel (hors relance) n'y est pas soumis : c'est
           # le déblocage prévu. API illisible = on laisse passer.
-          if [ "${EVENT}" != "workflow_dispatch" ] || [ "${RELANCE}" = "true" ]; then
+          if [ "${manuel}" != "true" ]; then
             prod_complet=""
             if [ -n "${prod}" ]; then
               prod_complet=$(gh api "repos/${REPO}/commits/${prod}" --jq .sha 2>/dev/null || true)
@@ -703,7 +739,11 @@ jobs:
           fi
           # (iv) `latest` = l'image de CE commit, posée en série juste avant l'envoi à Coolify.
           # Hors `main`, `latest` ne bouge pas (comme l'ancien `enable={{is_default_branch}}`).
-          if [ "${REF}" != "refs/heads/main" ]; then
+          # Exception : retour arrière forcé (commit ancêtre de la prod) lancé depuis une étiquette,
+          # sans quoi Coolify retirerait l'image déjà en ligne.
+          retour_force=false
+          if [ "${manuel}" = "true" ] && [ "${FORCER}" = "true" ] && [ "${statut}" = "ahead" ]; then retour_force=true; fi
+          if [ "${REF}" != "refs/heads/main" ] && [ "${retour_force}" != "true" ]; then
             echo "::warning::${REF} n'est pas main : \`latest\` n'est pas retagué."
             exit 0
           fi
@@ -1047,6 +1087,9 @@ jobs:
   deploy_worker:
     name: Mise en ligne du worker (après le site)
     needs: deploy
+    outputs:
+      # `true` : un lot plus récent est déjà en ligne, ce worker n'a pas été redéployé.
+      saute: ${{ steps.perime.outputs.saute }}
     # Aucun droit GitHub requis : secrets Coolify passés dans `env`, et lecture d'un dépôt public.
     permissions: {}
     if: ${{ !cancelled() && needs.deploy.outputs.site_fini == 'true' }}
@@ -1230,7 +1273,8 @@ jobs:
     needs: [precheck, deploy]
     # Part même si le run a échoué, pas s'il a été annulé (`!cancelled()`) ; seulement si ce run était un VRAI passage (go) et si
     # `main` a avancé : pas de boucle (un run sur le SHA de main ne relance rien).
-    if: ${{ !cancelled() && needs.precheck.outputs.go == 'true' }}
+    # Pas après un retour arrière forcé : la relance remettrait aussitôt en ligne la tête de main.
+    if: ${{ !cancelled() && needs.precheck.outputs.go == 'true' && inputs.forcer != true }}
     permissions:
       actions: write
       contents: read
@@ -1317,7 +1361,8 @@ jobs:
   indexnow:
     name: IndexNow ping (post-deploy)
     needs: deploy
-    if: needs.deploy.result == 'success'
+    # Mise en ligne sautée (`saute`) : rien de neuf en prod, rien à faire ici.
+    if: needs.deploy.result == 'success' && needs.deploy.outputs.saute != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -1390,7 +1435,8 @@ jobs:
   warm:
     name: Warm edge cache (full indexable surface)
     needs: deploy
-    if: needs.deploy.result == 'success'
+    # Mise en ligne sautée (`saute`) : rien de neuf en prod, rien à faire ici.
+    if: needs.deploy.result == 'success' && needs.deploy.outputs.saute != 'true'
     # Si un deploy plus récent arrive, son warmer annule celui-ci (inutile de
     # chauffer 2× en parallèle → ménage l'origine).
     concurrency:
@@ -1902,6 +1948,7 @@ jobs:
           WORKER_RESULT: ${{ needs.deploy_worker.result }}
           PROD_AVANT: ${{ needs.deploy.outputs.prod_avant }}
           SAUTE: ${{ needs.deploy.outputs.saute }}
+          WORKER_SAUTE: ${{ needs.deploy_worker.outputs.saute }}
         run: |
           set -u
           if [ -z "${REVALIDATE_SECRET:-}" ]; then
@@ -1957,6 +2004,13 @@ jobs:
           fi
 
           subject=$(git log -1 --pretty=%s 2>/dev/null || echo "")
+          # Worker sauté (lot plus récent en ligne) : le job finit en `success` sans rien avoir
+          # déployé. Le message le dit, sans fausse alarme : le worker suit avec l'autre lot.
+          if [ "${WORKER_SAUTE:-}" = "true" ]; then
+            echo "::notice::Worker NON redéployé par ce passage (un lot plus récent est en ligne)."
+            subject="[worker non redéployé ici : lot suivant] ${subject}"
+            subject="${subject:0:300}"
+          fi
           # P-obs-3b : PR du lot (#n des fusions squash, `(#n)` en fin de sujet, entre la prod d'avant et ce commit), 100 au
           # plus ; au-delà, `prsTronque` = true. Best-effort : SHA absent ou introuvable = champs omis.
           previousSha=""

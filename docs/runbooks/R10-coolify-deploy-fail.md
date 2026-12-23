@@ -85,6 +85,16 @@ curl -X POST "http://178.105.55.15:8000/api/v1/applications/mqbmlz1bcwsdwi3t9fxs
 
 ### 6. Re-trigger deploy après fix
 
+Étape `garde` rouge (avant tout envoi à Coolify) :
+
+| Message                                     | Lancement automatique | Lancement manuel                          |
+| ------------------------------------------- | --------------------- | ----------------------------------------- |
+| « Empreinte … illisible » (site en panne)   | bloqué                | part, avertissement dans le résumé du run |
+| « Comparaison … illisible » (API GitHub)    | bloqué                | part, avertissement dans le résumé du run |
+| « N nouvelles migrations »                  | bloqué                | part (déblocage, sur demande de Will)     |
+| « La prod sert déjà … » (commit identique)  | sauté                 | redéploie                                 |
+| « La prod sert déjà … » (prod plus récente) | sauté                 | sauté, sauf `-f forcer=true`              |
+
 ```bash
 gh workflow run deploy-coolify.yml --ref main
 # OU
@@ -104,6 +114,7 @@ curl -X POST "http://178.105.55.15:8000/api/v1/applications/mqbmlz1bcwsdwi3t9fxs
 
 - Coolify auto-rollback si configuré.
 - Sinon manuel API (§4 ci-dessus).
+- Ou remettre un ancien commit par le workflow, depuis une étiquette posée dessus : `gh workflow run deploy-coolify.yml --ref <étiquette> -f forcer=true`. L'étiquette doit porter un `deploy-coolify.yml` qui connaît `forcer`. Le schéma ne recule pas, le worker est reconstruit depuis la tête de `main`, et le prochain passage automatique remet `main` en ligne.
 - Pour rollback durable : revert commit sur main + push.
 
 ## Escalation

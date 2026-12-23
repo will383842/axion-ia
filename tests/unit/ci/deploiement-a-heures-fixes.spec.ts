@@ -18,6 +18,10 @@
  * et le job `relance` relance un passage si `main` a avancé pendant un run. Les gardes
  * (un seul déploiement à la fois, jamais de build tué, une seule migration) sont dans `precheck`.
  *
+ * 2026-12-22 : un `push` ne saute plus quand un run est en cours (son build tourne pendant la mise
+ * en ligne). « Un seul déploiement à la fois » tient au groupe `deploy-coolify` et à l'étape `garde`
+ * (`garde-avant-mise-en-ligne.spec.ts`) ; « jamais de build tué » au groupe `build-*` sans annulation.
+ *
  * Mutation qui rougit : retirer `push:` ou `relance` → 1er et 5e cas ; retirer `needs: precheck`
  * du build → 3e cas ; remettre `deploy_worker` dans `relance` ou dans `precheck` → rouge ; retirer le filtre `skipped` de `notify` → 4e cas.
  */
@@ -51,6 +55,12 @@ describe("🕛 mise en ligne à heures fixes", () => {
     // 2026-12-13 (Will) : un seul cron, toutes les 10 minutes (avant : toutes
     // les heures à la minute 07 UTC, 2026-12-10). `precheck` saute les passages inutiles.
     expect(crons).toEqual(["3-59/10 * * * *"]);
+  });
+
+  it("precheck : un autre run en cours saute le passage planifié ou la relance, pas le push", () => {
+    expect(job("precheck")).toMatch(
+      /if \[ "\$\{EVENT\}" != "push" \]; then[\s\S]*?echo "go=false"[\s\S]*?fi\s*\n\s*garde_reportee=true/,
+    );
   });
 
   it("precheck : rien de nouveau ou un autre run en cours = rien à faire", () => {
@@ -91,7 +101,11 @@ describe("🕛 mise en ligne à heures fixes", () => {
   it("relance : après un vrai passage (même échoué), relance si main a avancé", () => {
     const r = job("relance");
     expect(r).toMatch(/needs: \[precheck, deploy\]\n/);
-    expect(r).toContain("if: ${{ always() && needs.precheck.outputs.go == 'true' }}");
+    // `!cancelled()` : part même après un échec, pas après une annulation. Jamais après un retour
+    // arrière forcé, sinon la relance remettrait aussitôt la tête de main en ligne.
+    expect(r).toContain(
+      "if: ${{ !cancelled() && needs.precheck.outputs.go == 'true' && inputs.forcer != true }}",
+    );
     expect(r).toContain('[ "${tete}" = "${SHA}" ]');
     expect(r).toContain("actions: write");
     expect(r).toContain("gh workflow run deploy-coolify.yml");

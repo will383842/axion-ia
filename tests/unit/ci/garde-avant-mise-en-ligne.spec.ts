@@ -1,0 +1,184 @@
+/**
+ * L'étape `garde` du job `deploy` : ce qui part en ligne, et quand un lancement MANUEL passe
+ * malgré tout (site en panne, comparaison GitHub illisible, redéploiement, retour arrière forcé).
+ * Le VRAI script du workflow est exécuté, avec `curl`, `gh`, `docker` et `sleep` simulés.
+ */
+
+import { spawnSync } from "node:child_process";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { afterEach, describe, expect, it } from "vitest";
+
+const WORKFLOW = readFileSync(join(process.cwd(), ".github/workflows/deploy-coolify.yml"), "utf8");
+
+/** Le bloc `run:` d'une étape, désindenté. */
+function script(nomEtape: string): string {
+  const debut = WORKFLOW.indexOf(`      - name: ${nomEtape}`);
+  expect(debut).toBeGreaterThan(0);
+  const run = WORKFLOW.indexOf("        run: |\n", debut) + "        run: |\n".length;
+  const lignes: string[] = [];
+  for (const l of WORKFLOW.slice(run).split("\n")) {
+    if (l !== "" && !l.startsWith("          ")) break;
+    lignes.push(l.slice(10));
+  }
+  return lignes.join("\n");
+}
+
+const SIMULES: Record<string, string> = {
+  curl: `case "$*" in
+  *deploy-notify*) exit 0 ;;
+esac
+[ -n "$FAUSSE_PROD" ] && printf 'x-axion-build-sha: %s\\r\\n' "$FAUSSE_PROD"
+exit 0`,
+  gh: `case "$2" in
+  */compare/*) [ -n "$FAUX_STATUT" ] || exit 1; echo "$FAUX_STATUT" ;;
+  */commits/*) echo "complet-prod" ;;
+  */git/trees/complet-prod:*) echo "m1" ;;
+  */git/trees/*) printf '%s\\n' m1 $FAUSSES_MIGRATIONS ;;
+esac`,
+  docker: `echo "$*" >> "$TRACE_DOCKER"`,
+  sleep: `exit 0`,
+};
+
+const dossiers: string[] = [];
+afterEach(() => {
+  for (const d of dossiers.splice(0)) rmSync(d, { recursive: true, force: true });
+});
+
+interface Cas {
+  lancement: "push" | "relance" | "manuel";
+  prod?: string;
+  statut?: string;
+  forcer?: boolean;
+  migrations?: string;
+  ref?: string;
+}
+
+function garde(c: Cas) {
+  const d = mkdtempSync(join(tmpdir(), "garde-"));
+  dossiers.push(d);
+  for (const [nom, corps] of Object.entries(SIMULES)) {
+    writeFileSync(join(d, nom), `#!/bin/bash\n${corps}\n`);
+    chmodSync(join(d, nom), 0o755);
+  }
+  const sortie = join(d, "sortie");
+  const resume = join(d, "resume");
+  const trace = join(d, "trace-docker");
+  writeFileSync(sortie, "");
+  writeFileSync(resume, "");
+  const r = spawnSync("bash", ["-c", script("Garde avant mise en ligne")], {
+    env: {
+      ...process.env,
+      PATH: `${d}:${process.env.PATH}`,
+      EVENT: c.lancement === "push" ? "push" : "workflow_dispatch",
+      RELANCE: c.lancement === "relance" ? "true" : "false",
+      FORCER: c.forcer ? "true" : "false",
+      SHA: "abcdef0123456789",
+      REF: c.ref ?? "refs/heads/main",
+      REPO: "o/r",
+      RUN_ID: "1",
+      IMAGE: "ghcr.io/o/axion-ia",
+      GH_TOKEN: "faux",
+      GITHUB_ACTOR: "robot",
+      GITHUB_SERVER_URL: "https://example.invalid",
+      GITHUB_OUTPUT: sortie,
+      GITHUB_STEP_SUMMARY: resume,
+      REVALIDATE_SECRET: "",
+      FAUSSE_PROD: c.prod ?? "1234567",
+      FAUX_STATUT: c.statut ?? "behind",
+      FAUSSES_MIGRATIONS: c.migrations ?? "",
+      TRACE_DOCKER: trace,
+    },
+    encoding: "utf8",
+  });
+  return {
+    code: r.status,
+    saute: readFileSync(sortie, "utf8").includes("saute=true"),
+    retague: existsSync(trace) && readFileSync(trace, "utf8").includes("imagetools create"),
+    resume: readFileSync(resume, "utf8"),
+  };
+}
+
+const PART = { code: 0, saute: false, retague: true };
+const SAUTE = { code: 0, saute: true, retague: false };
+const BLOQUE = { code: 1, saute: false, retague: false };
+
+describe("garde · cas ordinaire", () => {
+  it.each(["push", "relance", "manuel"] as const)("%s : prod plus ancienne, on part", (l) => {
+    expect(garde({ lancement: l })).toMatchObject(PART);
+  });
+});
+
+describe("garde · prod muette ou comparaison illisible", () => {
+  it.each(["push", "relance"] as const)("%s : bloqué, rien n'est retagué", (l) => {
+    expect(garde({ lancement: l, prod: "" })).toMatchObject(BLOQUE);
+    expect(garde({ lancement: l, statut: "" })).toMatchObject(BLOQUE);
+  });
+
+  it("manuel, prod muette : part, et le résumé dit que les migrations ne sont pas contrôlées", () => {
+    const g = garde({ lancement: "manuel", prod: "", migrations: "m2 m3" });
+    expect(g).toMatchObject(PART);
+    expect(g.resume).toContain("Migrations NON contrôlées");
+  });
+
+  it("manuel, comparaison illisible : part avec avertissement", () => {
+    const g = garde({ lancement: "manuel", statut: "" });
+    expect(g).toMatchObject(PART);
+    expect(g.resume).toContain("illisible");
+  });
+});
+
+describe("garde · commit déjà servi ou plus ancien", () => {
+  it.each(["push", "relance"] as const)("%s : identical et ahead sont sautés", (l) => {
+    expect(garde({ lancement: l, statut: "identical" })).toMatchObject(SAUTE);
+    expect(garde({ lancement: l, statut: "ahead" })).toMatchObject(SAUTE);
+    // `forcer` n'a aucun effet sur un lancement automatique.
+    expect(garde({ lancement: l, statut: "ahead", forcer: true })).toMatchObject(SAUTE);
+  });
+
+  it("manuel, identical : redéployé", () => {
+    expect(garde({ lancement: "manuel", statut: "identical" })).toMatchObject(PART);
+  });
+
+  it("manuel, ahead : sauté sans `forcer`, part avec", () => {
+    expect(garde({ lancement: "manuel", statut: "ahead" })).toMatchObject(SAUTE);
+    const g = garde({ lancement: "manuel", statut: "ahead", forcer: true });
+    expect(g).toMatchObject(PART);
+    expect(g.resume).toContain("RETOUR ARRIÈRE");
+  });
+
+  it("hors main : `latest` ne bouge pas, sauf retour arrière forcé", () => {
+    const ref = "refs/tags/v1";
+    expect(garde({ lancement: "manuel", ref })).toMatchObject({ code: 0, retague: false });
+    expect(garde({ lancement: "manuel", ref, forcer: true })).toMatchObject({ retague: false });
+    expect(garde({ lancement: "manuel", ref, statut: "ahead", forcer: true })).toMatchObject(PART);
+  });
+});
+
+describe("garde · une seule migration, prod lisible", () => {
+  it.each(["push", "relance"] as const)("%s : deux nouvelles migrations = bloqué", (l) => {
+    expect(garde({ lancement: l, migrations: "m2 m3" })).toMatchObject(BLOQUE);
+    expect(garde({ lancement: l, migrations: "m2" })).toMatchObject(PART);
+  });
+
+  it("manuel : déblocage documenté, inchangé", () => {
+    expect(garde({ lancement: "manuel", migrations: "m2 m3" })).toMatchObject(PART);
+  });
+});
+
+describe("mise en ligne sautée : rien ne suit", () => {
+  it("warm et indexnow ne partent pas", () => {
+    expect(
+      WORKFLOW.split("if: needs.deploy.result == 'success' && needs.deploy.outputs.saute != 'true'")
+        .length - 1,
+    ).toBe(2);
+  });
+
+  it("notify dit qu'un worker sauté n'a pas été redéployé", () => {
+    expect(WORKFLOW).toContain("saute: ${{ steps.perime.outputs.saute }}");
+    expect(WORKFLOW).toContain("WORKER_SAUTE: ${{ needs.deploy_worker.outputs.saute }}");
+    expect(WORKFLOW).toContain("[worker non redéployé ici : lot suivant]");
+  });
+});
