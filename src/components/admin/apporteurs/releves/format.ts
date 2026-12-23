@@ -30,6 +30,12 @@ export function moisLisible(periode: string): string {
   return `${MOIS[Number(m) - 1] ?? m} ${a}`;
 }
 
+/** « 2026-10 » → « d'octobre 2026 » (élision devant avril, août et octobre). */
+export function deMois(periode: string): string {
+  const mois = moisLisible(periode);
+  return /^[ao]/.test(mois) ? `d'${mois}` : `de ${mois}`;
+}
+
 export function dateHeureParis(d: Date): string {
   return d.toLocaleString("fr-FR", {
     day: "numeric",
