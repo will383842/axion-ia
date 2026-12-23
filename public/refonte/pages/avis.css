@@ -287,7 +287,10 @@
     display: flex;
   }
 }
-/* Signe d'ouverture des blocs repliables (`display: flex` retire le triangle du navigateur) */
+/* Signe d'ouverture des blocs repliables (`display: flex` retire le triangle du navigateur, sauf sur Safari) */
+.p27 :is(.av-filtres, .av-plie, .av-rep, .av-rub) > summary::-webkit-details-marker {
+  display: none;
+}
 .p27 .av-filtres > summary::after,
 .p27 .av-plie > summary::after,
 .p27 .av-rep > summary::after,

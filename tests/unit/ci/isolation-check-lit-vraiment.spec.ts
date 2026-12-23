@@ -91,6 +91,16 @@ describe("content-gen:isolation-check lit vraiment", () => {
     expect(garde(depot({ "cite.ts": cite })).code).toBe(0);
   });
 
+  it("adaptateur du pilotage SEO : seuls les relais `axion-*` passent, pas tout le dossier", () => {
+    const dossier = "src/server/seo-pilotage/adaptateur";
+    const relais = `export * from "@/server/${DOMAINE}/x";\n`;
+    const seul = { "a.ts": "x", [`${dossier}/axion-server-x.ts`]: relais };
+    expect(garde(depot(seul)).code).toBe(0);
+    const r = garde(depot({ [`${dossier}/detour.ts`]: relais }));
+    expect(r.code).toBe(1);
+    expect(r.sortie).toContain("detour.ts");
+  });
+
   it("un chemin accentué est lu, pas pris pour illisible", () => {
     const r = garde(depot({ "protège.ts": "x" }));
     expect(r.code).toBe(0);

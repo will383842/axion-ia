@@ -56,8 +56,21 @@ const RE_ANGLE = new RegExp(
 );
 
 // Critère de FORME : un point seulement nommé (« Pensez à la TVA. ») n'est pas un apport.
-const MOTS_MIN_ANGLE = 12;
-const phrases = (t: string): string[] => t.split(/(?<=[.!?])\s+(?=\p{Lu})/u);
+export const MOTS_MIN_ANGLE = 12;
+// Une abréviation (art., M., cf.…) ne termine pas la phrase ; « etc. » suivi d'une majuscule, si.
+const RE_FIN_PHRASE =
+  /(?<=[.!?])(?<!(?<![\p{L}\d])(?:[Aa]rt|[Aa]l|[Nn]|M|Mme|[Cc]f|[Ee]x)\.)\s+(?=\p{Lu})/u;
+const phrases = (t: string): string[] => t.split(RE_FIN_PHRASE);
+// Début qui reprend la phrase précédente. « Il » impersonnel (il faut, il y a…) ne reprend rien.
+const RE_REPRISE =
+  /^(?:(?:Elles?|Ils|Celle-ci|Celui-ci|Ce texte|Cette (?:règle|loi|obligation|taxe|aide)|Ces (?:règles|obligations|textes))(?![\p{L}-])|Il(?![\p{L}'’-])(?!\s+(?:(?:ne\s+|n['’])?(?:faut|est|y\s+a|convient|suffit|reste|existe)|(?:ne\s+)?s['’]agit)(?![\p{L}])))/u;
+
+/** Phrase assez longue, ou phrase courte que la suivante reprend et développe. */
+function developpee(p: string, suivante: string | undefined): boolean {
+  if (compterMots(p) >= MOTS_MIN_ANGLE) return true;
+  if (suivante === undefined || !RE_REPRISE.test(suivante)) return false;
+  return compterMots(suivante) >= MOTS_MIN_ANGLE;
+}
 
 function hoteInterneOuSousDomaine(href: string, hotes: ReadonlyArray<string>): boolean {
   try {
@@ -110,11 +123,13 @@ export function verifierApport(
       if (!RE_ANNEE.test(t)) return "chiffre sans date de la source";
       return null;
     }
-    case "C":
+    case "C": {
       if (!RE_ANGLE.test(t)) return "angle sans point propre au contexte français";
-      return phrases(t).some((p) => compterMots(p) >= MOTS_MIN_ANGLE && RE_ANGLE.test(p))
+      const ph = phrases(t);
+      return ph.some((p, i) => RE_ANGLE.test(p) && developpee(p, ph[i + 1]))
         ? null
         : `angle seulement nommé : une phrase d'au moins ${MOTS_MIN_ANGLE} mots doit le développer`;
+    }
     case "D":
       return donneePropre
         ? null

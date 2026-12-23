@@ -419,6 +419,7 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   /^src\/app\/api\/admin\/articles\/\[id\]\/provenance\/route\.ts$/,
   // P5 Sprint — feedback ArticleFeedback endpoint (consomme données content-gen).
   /^src\/app\/api\/admin\/content-gen\/articles\/\[id\]\/feedback\/route\.ts$/,
+  /^src\/app\/api\/admin\/content-gen\/guide-version\/route\.ts$/,
   // Sprint P4 correctif 364f2c65 — pages implantations/ville importent getBlogArticlesByVille
   // depuis content-gen/blog (lecture seule — consommateur, pas producteur).
   /^src\/app\/\[locale\]\/implantations\//,
@@ -533,9 +534,10 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   /^src\/lib\/seo\/job-posting\.ts$/,
   /^src\/server\/queue\/workers\/site-route-gsc-worker\.ts$/,
   /^src\/server\/site-explorer\/route-enumerator\.ts$/,
-  // P-produit-4 : l'adaptateur du pilotage SEO relaie (`export *`) les modules du site, dont
-  // content-gen ; c'est la frontière elle-même. Son test cite ces chemins pour prouver la règle.
-  /^src\/server\/seo-pilotage\/adaptateur\//,
+  // P-produit-4 : les relais `axion-*.ts` de l'adaptateur (`export *`) sont la frontière elle-même ;
+  // leur nom porte celui du module relayé, donc qui les importe reste vu. Les autres fichiers du
+  // dossier sont nommés un par un plus bas. Son test cite ces chemins pour prouver la règle.
+  /^src\/server\/seo-pilotage\/adaptateur\/axion-[a-z0-9-]+\.ts$/,
   /^src\/server\/seo-pilotage\/__tests__\/frontiere-adaptateur\.spec\.ts$/,
   // Exceptions 2026-11-27 (pilotage SEO, P7 « opportunités »). CONSOMMATEURS LÉGITIMES
   // en lecture seule de deux fonctions pures de content-gen, pas du code content-gen :
@@ -860,6 +862,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Pilotage SEO : fonctions pures de rapprochement de textes (par l'adaptateur), table de réglages des retraits, test des apparences.
   "src/server/seo-pilotage/articles-ville/releve.ts",
   "src/server/seo-pilotage/corrections-auto/tache.ts",
+  // Multipropriété : `site.ts` réunit l'éligibilité à l'API Indexing et le client Search Console ; ses tests les simulent.
+  "src/server/seo-pilotage/adaptateur/__tests__/multipropriete.spec.ts",
+  "src/server/seo-pilotage/adaptateur/__tests__/propriete-actuelle-inchangee.spec.ts",
+  "src/server/seo-pilotage/adaptateur/site.ts",
   "src/server/seo-pilotage/ingestion/__tests__/apparences-fraiche.spec.ts",
   // Vidéos : le contrôle des prix en dur est celui des contenus.
   "src/server/videos/gardes-contenu.ts",
@@ -870,7 +876,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
 /**
  * Fichiers de branches pas encore fusionnées (P-gsc-12, P-bing-5) : consommateurs assumés d'avance.
  * Leur ABSENCE n'est pas une entrée périmée. Les tests des offres d'emploi réutilisent l'éligibilité à
- * l'API Indexing. Les fichiers de `seo-pilotage/adaptateur/` sont autorisés par leur dossier : pas ici.
+ * l'API Indexing.
  */
 const CONSOMMATEURS_ATTENDUS: ReadonlySet<string> = new Set([
   "src/features/admin-job-offers/__tests__/admin-job-offers.indexing.spec.ts",

@@ -13,6 +13,10 @@ import {
   type VuePagesTemoins,
 } from "@/server/seo-pilotage/lecture-unique/pages-temoins";
 import { prisma } from "@/lib/prisma";
+import {
+  serieEnrichisParType,
+  type SerieEnrichis,
+} from "@/server/seo-pilotage/lecture-unique/enrichis";
 import { archiveApparencesActive } from "@/server/seo-pilotage/ingestion/apparences-archive";
 import { requireAdmin } from "./_auth";
 import { exigerAdministrateur } from "@/server/equipe-garde";
@@ -265,6 +269,12 @@ export async function chargerResultatsEnrichis(): Promise<VueApparences | null> 
 export async function chargerPagesTemoins(): Promise<VuePagesTemoins | undefined> {
   await requireAdmin();
   return lirePagesTemoins(prisma);
+}
+
+/** Onglet « Google » : résultats enrichis lus à l'inspection (P-mesure-3). `null` = illisible. */
+export async function chargerEnrichisInspection(): Promise<SerieEnrichis | null> {
+  await requireAdmin();
+  return serieEnrichisParType(prisma, new Date());
 }
 
 /** Onglet « Google » : estimation requête → prospect (toujours « estimé », aucune donnée personnelle). */

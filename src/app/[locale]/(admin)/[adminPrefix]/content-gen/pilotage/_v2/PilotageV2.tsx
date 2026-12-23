@@ -80,6 +80,8 @@ import { ResultatsEnrichis } from "./ResultatsEnrichis";
 import { ControleImages } from "./ControleImages";
 import { PagesTemoins } from "./PagesTemoins";
 import type { VuePagesTemoins } from "@/server/seo-pilotage/lecture-unique/pages-temoins";
+import { EnrichisInspection } from "./EnrichisInspection";
+import type { SerieEnrichis } from "@/server/seo-pilotage/lecture-unique/enrichis";
 import type { VueApparences } from "@/server/seo-pilotage/lecture-unique/apparences";
 import type { CalendrierGoogle } from "@/server/seo-pilotage/lecture-unique/calendrier-google";
 import { RequeteProspect } from "./RequeteProspect";
@@ -584,6 +586,8 @@ interface Props {
   readonly controleImages?: Parameters<typeof ControleImages>[0] | undefined;
   /** Onglet « Santé » : pages témoins (G6) ; `null` = illisible, absent = jamais passée. */
   readonly pagesTemoins?: VuePagesTemoins | null | undefined;
+  /** Onglet « Google » : résultats lus à l'inspection ; `undefined` = éteint, `null` = illisible. */
+  readonly enrichisInspection?: SerieEnrichis | null | undefined;
   /** Onglet « Google » : estimation requête → prospect (`null` = illisible ou non chargée). */
   readonly requeteProspect?: EstimationRequeteProspect | null | undefined;
   /** Onglet « Google » : part marque officielle / heuristique, ou « classement officiel indisponible ». */
@@ -684,6 +688,7 @@ export function PilotageV2({
   apparences,
   controleImages,
   pagesTemoins,
+  enrichisInspection,
   requeteProspect = null,
   marqueLibelle,
   opportunitesValeur,
@@ -827,9 +832,12 @@ export function PilotageV2({
               <ImagesVideos donnees={imagesVideos} />
             </Section>
           ) : null}
-          {apparences !== undefined ? (
+          {apparences !== undefined || enrichisInspection !== undefined ? (
             <Section id="sec-enrichis" titre="Résultats enrichis">
-              <ResultatsEnrichis donnees={apparences} />
+              {apparences !== undefined ? <ResultatsEnrichis donnees={apparences} /> : null}
+              {enrichisInspection !== undefined ? (
+                <EnrichisInspection donnees={enrichisInspection} />
+              ) : null}
             </Section>
           ) : null}
           {controleImages ? (

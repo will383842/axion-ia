@@ -53,6 +53,10 @@ describe("V2-2 battement : analyse pure", () => {
     expect(m.detail).toContain("échoue");
     expect(m.detail).toContain("Ne détecte pas l'arrêt complet du worker");
   });
+  it("chaque tâche du worker est surveillée, sauf le battement lui-même", () => {
+    const oubliees = TACHES_SEO_PILOTAGE.filter((t) => t !== "battement" && !CADENCES_MS[t]);
+    expect(oubliees).toEqual([]);
+  });
   it("chaque tâche surveillée existe dans le worker (pas de cadence orpheline)", () => {
     for (const t of Object.keys(CADENCES_MS)) {
       expect(TACHES_SEO_PILOTAGE as ReadonlyArray<string>).toContain(t);

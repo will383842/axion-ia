@@ -232,13 +232,16 @@ describe("apparences : échecs tracés et liste coupée", () => {
       quoi(p) ? ({ etat: "quota", rows: [], complet: false } as GscLotResultat) : recherche(p),
     );
 
-  it("totaux refusés : rien d'archivé, journalisé", async () => {
+  it("totaux refusés : rien d'archivé, la tâche échoue (pas verte), le relevé reste écrit", async () => {
     const d = deps();
     const r = refuse((p) => p.type === "web" && p.dimensions[0] === "date" && !p.apparenceEquals);
     const t = await avecWarn(() =>
-      tacheApparences({ prisma: d.prisma, recherche: r, env, maintenant }),
+      expect(tacheApparences({ prisma: d.prisma, recherche: r, env, maintenant })).rejects.toThrow(
+        /archive/,
+      ),
     );
     expect(d.table.upsert).not.toHaveBeenCalled();
+    expect(d.store.has("gsc:apparences")).toBe(true);
     expect(t).toContain("quota");
   });
   it("relevé récent refusé : jours définitifs gardés, aucun provisoire, journalisé", async () => {
@@ -291,5 +294,23 @@ describe("apparences : lecture pour l'écran", () => {
       gscApparenceJour: { findMany: vi.fn().mockRejectedValue({ code: "P2021" }) },
     };
     expect(await lireApparencesJour(prisma as never, maintenant())).toBeNull();
+  });
+});
+
+describe("apparences : jours fériés français écartés", () => {
+  const m = () => new Date("2026-11-14T10:00:00Z");
+  it("un 11 novembre sans affichage ne fait ni baisse ni « disparu »", () => {
+    const baisse = calendrier("2026-11-12", 40, (d) => (d.getUTCDate() === 11 ? 0 : 40));
+    expect(alertesApparences(baisse, m())).toEqual([]);
+    const zero = calendrier("2026-11-11", 40, (d) =>
+      d.getUTCDate() === 11 || d.getUTCDate() === 10 ? 0 : 40,
+    );
+    expect(alertesApparences(zero, m()).map((a) => a.cle)).not.toContain(
+      "apparence-zero:JOB_LISTING",
+    );
+  });
+  it("une vraie chute autour d'un férié alerte toujours", () => {
+    const s = calendrier("2026-11-13", 40, (_, i) => (i < 4 ? 5 : 40));
+    expect(alertesApparences(s, m()).map((a) => a.cle)).toEqual(["apparence-baisse:JOB_LISTING"]);
   });
 });

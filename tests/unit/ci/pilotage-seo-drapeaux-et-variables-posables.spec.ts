@@ -135,6 +135,17 @@ function etape(debut: string): string {
   return variable.slice(i, fin.length ? Math.min(...fin) : undefined);
 }
 
+describe("archive des résultats enrichis (P-mesure-3)", () => {
+  const cle = "SEO_ENRICHIS_ARCHIVE_ENABLED";
+  const lecture = readFileSync(".github/workflows/coolify-lire-drapeaux.yml", "utf8");
+  it("posable une seule fois, sur « les-deux », lisible et au runbook R37", () => {
+    expect(drapeau.match(new RegExp(`^\\s+- "${cle}"$`, "gm"))?.length).toBe(1);
+    expect(drapeau).toContain(`[ "$CLE" = "${cle}" ] && [ "$CIBLE" != "les-deux" ]`);
+    expect(lecture).toContain(cle);
+    expect(runbook).toContain(`\`${cle}\``);
+  });
+});
+
 describe("drapeaux du pilotage SEO dans coolify-drapeau.yml", () => {
   it.each(DRAPEAUX)("%s est dans la liste fermée, une seule fois", (cle) => {
     expect(drapeau.match(new RegExp(`^\\s+- "${cle}"$`, "gm"))?.length).toBe(1);

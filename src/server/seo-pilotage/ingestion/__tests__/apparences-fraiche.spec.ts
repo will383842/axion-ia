@@ -47,6 +47,20 @@ describe("détecteur sur les jours récents complets", () => {
       "apparence-baisse:FAQ",
     ]);
   });
+
+  it("un jour férié récent et complet n'est ni une baisse ni une disparition", () => {
+    // Mercredi 11 novembre : provisoire, mais complet selon le repère.
+    const s: ApparenceJourLue[] = Array.from({ length: 30 }, (_, i) =>
+      jour(29 - i, "2026-11-11"),
+    ).map((j) => ({
+      jour: j,
+      type: "FAQ",
+      clics: 0,
+      impressions: j === "2026-11-11" ? 0 : 40,
+      provisoire: j > "2026-11-08",
+    }));
+    expect(alertesApparences(s, new Date("2026-11-12T10:00:00Z"), "2026-11-11")).toEqual([]);
+  });
 });
 
 describe("repère « complet jusqu'au »", () => {

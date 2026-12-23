@@ -22,11 +22,22 @@ const NOM = String.raw`(?!(?:La|Le|Les|Une?|Cette?|Cet|Ces|Notre|Nos|Votre|Vos|L
 const ENTITE = String.raw`(?:${NOM} ${METIER}(?![\p{L}])|(?<![\p{L}])${METIER} ${NOM}|[Cc]hez ${NOM}(?= a ))`;
 const RESULTAT = String.raw`(?:(?:a|ont) (?:ainsi |déjà )?(?:doublé|triplé)(?![\p{L}])|(?:a|ont) (?:ainsi |déjà )?(?:gagné|économisé|réduit|augmenté|divisé|récupéré|multiplié|diminué)(?![\p{L}])[^.!?]{0,60}?\d[\d .,]{0,8} ?(?:%|€|heures?|h(?![\p{L}])|jours?|euros?|fois|devis|clients))`;
 
-const JOURNEE = String.raw`(?:en (?:une|1) (?:seule )?(?:demi-)?journee|en (?:un|1) (?:seul )?jour|en quelques heures|en 24 ?h(?:eures)?)`;
-const CONFORME = String.raw`(?:conformes?(?![a-z])|en conformite|en regle(?! generale)|mise en conformite)`;
-// Une promesse de délai n'est refusée que dans une phrase qui parle de droit.
+const JOURNEE = String.raw`(?:(?:en|sous) (?:une|1) (?:seule )?(?:(?:demi-)?journee|semaine)|(?:en|sous) (?:un|1) (?:seul )?jour|en quelques (?:heures|jours)|(?:en|sous) (?:24|48|72) ?h(?:eures)?(?![a-z]))`;
+const CONFORME = String.raw`(?:conformes?(?![a-z])|en conformite|en regle(?! generale)|mise en conformite|(?:votre|sa|leur) conformite)`;
+// « conforme » et « conformité » suffisent ; seul « en règle » (français courant) exige que la
+// phrase parle de droit.
 const CONTEXTE_LEGAL =
-  /(?<![a-z])(?:loi|lois|rgpd|ai act|ia act|reglement|reglements|reglementation|legal|legale|obligations?|cnil)(?![a-z])|conformite (?:ai act |rgpd )?garantie/;
+  /(?<![a-z])(?:conformes?|conformite|loi|lois|rgpd|ai act|ia act|reglement|reglements|reglementation|legal|legale|obligations?|cnil)(?![a-z])/;
+
+/** Source publiée : « source : » suivi d'un texte, ou une adresse web. « selon … » ne suffit pas. */
+const SOURCE_PUBLIEE = /\bsources?\s?:\s?[^\s.,;!?)\]]|https?:\/\//i;
+/** Autre entreprise nommée : « Dupont Menuiserie », « la société Martin », « chez Microsoft ». */
+const AUTRE_ENTREPRISE = new RegExp(String.raw`${ENTITE}|(?<![\p{L}])[Cc]hez ${NOM}`, "u");
+
+/** La phrase attribue son propos à un tiers : source publiée, adresse web ou autre entreprise. */
+export function attribueAUnTiers(phrase: string): boolean {
+  return SOURCE_PUBLIEE.test(phrase) || AUTRE_ENTREPRISE.test(phrase);
+}
 
 const N_UN = String.raw`(?:n ?[°ºo]\.? ?1(?![0-9])|numero (?:un|1)(?![a-z0-9]))`;
 
@@ -37,14 +48,14 @@ export const MOTIFS_DOCTRINE: ReadonlyArray<MotifInterdit> = [
     surBrut: true,
     sauf: "actualite",
     // Un fait réel dont la phrase donne la source n'est pas un faux client.
-    excuse: /\bsources? ?:|\bselon (?!nous|notre|nos)|https?:\/\//i,
+    excuse: SOURCE_PUBLIEE,
     raison:
       "Entreprise nommée associée à un résultat chiffré : faux client. Aucun client ni résultat nommé.",
   },
   {
     code: "promesse-conformite",
     re: new RegExp(
-      String.raw`${B}(?:une (?:seule )?(?:demi-)?journee|un (?:seul )?jour|quelques heures) suffi(?:t|sent|ra|ront)? (?:pour|a)${E}[^.!?]{0,60}?${B}${CONFORME}` +
+      String.raw`${B}(?:une (?:seule )?(?:(?:demi-)?journee|semaine)|un (?:seul )?jour|quelques (?:heures|jours)) suffi(?:t|sent|ra|ront)? (?:pour|a)${E}[^.!?]{0,60}?${B}${CONFORME}` +
         String.raw`|${B}${CONFORME}[^.!?]{0,60}?${B}${JOURNEE}` +
         String.raw`|${B}${JOURNEE}${E},? [^.!?]{0,30}?(?:serez|etes|mettre|mettons|mettez|passez)[^.!?]{0,20}?${B}${CONFORME}` +
         String.raw`|${B}conformite (?:ai act |rgpd )?garantie${E}`,
