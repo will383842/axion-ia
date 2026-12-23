@@ -26,6 +26,7 @@ import {
 import { ARTICLES_PAR_PAGE_2027, carteDepuisVue } from "../../../_v2027/Corps";
 import { collectionBlog2027, itemListBlog2027 } from "../../../_v2027/jsonld-2027";
 import { FilB, Ico, MetaB, NuitB, SpriteBlog, TitreB } from "../../../_v2027/nv";
+import { typo } from "../../../../presse/_v2027/Morceaux";
 import { scenesVariees, type SceneListe } from "./scenes-variees";
 
 const INDEX_MAX = 300;
@@ -93,7 +94,7 @@ function Carte({
         </p>
         <h3 className="b-ct">
           <Link href={href} prefetch={false}>
-            {a.titre}
+            {typo(a.titre)}
           </Link>
         </h3>
         {a.chapo ? <p className="b-chapo">{a.chapo}</p> : null}
@@ -179,7 +180,7 @@ export async function CorpsBlogPage2027({ page }: { page: number }) {
                     </h2>
                     <h3 className="b-ut">
                       <Link href={hrefArticle(une)} prefetch={false}>
-                        {une.titre}
+                        {typo(une.titre)}
                       </Link>
                     </h3>
                   </div>
