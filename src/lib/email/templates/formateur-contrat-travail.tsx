@@ -21,11 +21,14 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import { objetCompose } from "../objet-email";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
   formateurPrenomNom: string;
+  /** Facultatif (anciennes charges : absent, on écrit « Bonjour, »). */
+  prenom?: string;
   /** « CDI » ou « CDD » — la nature, parce qu'elle change ce qu'il doit vérifier. */
   natureContrat: string;
   /** Intitulé du poste, tel qu'il figure au contrat. */
@@ -114,7 +117,7 @@ export function FormateurContratTravailEmail({
         une phrase qui se cassera le jour où la garde bougera.
       */}
       <Text style={emailStyles.paragraphStyle}>
-        Bonjour {p.formateurPrenomNom}, votre <strong>{p.natureContrat}</strong>
+        {salutation({ prenom: p.prenom }, "fr")} votre <strong>{p.natureContrat}</strong>
         {p.poste ? (
           <>
             {" "}

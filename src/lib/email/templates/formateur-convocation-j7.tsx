@@ -20,6 +20,7 @@
 
 import { Link, Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import { objetCompose } from "../objet-email";
 import {
   InfosPratiquesFormateurBloc,
@@ -28,6 +29,8 @@ import {
 import type { Locale } from "../../../../prisma/generated/client";
 
 type Payload = InfosPratiquesFormateur & {
+  /** Facultatif (anciennes charges : absent, on écrit « Bonjour, »). */
+  prenom?: string;
   /** Vrai si le formateur n'a pas encore répondu à la proposition de mission. */
   missionEnAttente?: boolean;
   /** Lot C (M19) : lien vers la lettre de mission, présent seulement si elle n'est pas signée. */
@@ -137,8 +140,8 @@ export function FormateurConvocationJ7Email({
         {p.modalite}. Voici les informations pratiques.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        Bonjour {p.formateurPrenomNom} — relisez-les maintenant, et signalez-nous sans attendre ce
-        qui manque ou ne vous convient pas.
+        {salutation({ prenom: p.prenom }, "fr")} relisez-les maintenant, et signalez-nous sans
+        attendre ce qui manque ou ne vous convient pas.
       </Text>
       <InfosPratiquesFormateurBloc p={p} />
       {p.missionEnAttente === true ? (

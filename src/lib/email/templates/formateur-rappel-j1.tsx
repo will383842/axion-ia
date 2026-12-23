@@ -7,6 +7,7 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import { objetCompose } from "../objet-email";
 import {
   InfosPratiquesFormateurBloc,
@@ -18,6 +19,8 @@ import type { Locale } from "../../../../prisma/generated/client";
 type Payload = InfosPratiquesFormateur & {
   /** « 09:00 » — l'heure du premier créneau, si les journées sont saisies. */
   heureDebutJ1?: string;
+  /** Facultatif (anciennes charges : absent, on écrit « Bonjour, »). */
+  prenom?: string;
   /**
    * 🔴 Le délai RÉEL en jours civils, déjà porté par le payload commun aux deux
    * messages. Ce gabarit disait « demain » EN DUR : or son cron sélectionne
@@ -71,8 +74,8 @@ export function FormateurRappelJ1Email({
         — {p.lieu}.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        Bonjour {p.formateurPrenomNom} — voici tout ce qu&apos;il faut pour arriver au bon endroit
-        et entrer.
+        {salutation({ prenom: p.prenom }, "fr")} voici tout ce qu&apos;il faut pour arriver au bon
+        endroit et entrer.
       </Text>
       <InfosPratiquesFormateurBloc p={p} />
       <Text style={{ ...emailStyles.paragraphStyle, marginTop: 12 }}>

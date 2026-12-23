@@ -73,6 +73,7 @@ export async function sendFormateurLinkAction(
   await enqueueEmail("formateur-magic-link", trainer.email, "fr", {
     magicLink: buildFormateurMagicLinkUrl(token),
     formateurNom: trainer.prenom || trainer.nom || undefined,
+    prenom: trainer.prenom || undefined,
     expiresInMin: 15,
   });
   return { ok: true };

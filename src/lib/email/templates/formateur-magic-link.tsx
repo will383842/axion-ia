@@ -4,11 +4,14 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
   magicLink: string;
   formateurNom?: string;
+  /** Facultatif (anciennes charges : absent, on écrit « Bonjour, »). */
+  prenom?: string;
   expiresInMin?: number;
 }
 
@@ -61,8 +64,7 @@ export function FormateurMagicLinkEmail({
         aucun mot de passe n&apos;est nécessaire.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        Bonjour{p.formateurNom ? ` ${p.formateurNom}` : ""}, un clic suffit pour ouvrir votre
-        espace.
+        {salutation({ prenom: p.prenom }, "fr")} un clic suffit pour ouvrir votre espace.
       </Text>
 
       <Text
