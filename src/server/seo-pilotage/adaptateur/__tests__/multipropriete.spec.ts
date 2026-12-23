@@ -169,6 +169,23 @@ describe("stockage et quota séparés", () => {
   });
 });
 
+describe("quota de la propriété actuelle", () => {
+  it("demandée par son adresse, elle garde son compteur unique", async () => {
+    const reserver = vi.fn(async () => 1);
+    const magasin = { reserver } as unknown as MagasinQuota;
+    const quand = new Date("2026-12-23T20:00:00Z");
+    await reserverInspections(magasin, "manuel", 1, quand, { propriete: SITE });
+    expect(reserver).toHaveBeenCalledWith(
+      "gsc:inspection:quota:axion-ia.com:2026-12-23",
+      "manuel",
+      1,
+      200,
+      1800,
+      "gsc:inspection:quota:2026-12-23",
+    );
+  });
+});
+
 describe("AdaptateurSite Axion-IA.com : enveloppe l'existant", () => {
   it("familles, API Indexing, marque, propriétés", () => {
     expect(adaptateurAxionIa.proprietes({ GSC_PROPERTY_URL: SITE })).toEqual([SITE]);

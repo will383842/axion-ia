@@ -104,9 +104,13 @@ function clesDuJour(
 ): { cle: string; ancienne: string | undefined } {
   const jour = jourPacifique(maintenant);
   // L'ancienne clé sans propriété appartient au site : une autre propriété ne l'additionne pas.
-  const duSite = propriete === undefined || propriete === PROPRIETE_PAR_DEFAUT;
+  // Demandée par son adresse (`GSC_PROPERTY_URL`), la propriété du site garde son compteur unique.
+  const duSite =
+    propriete === undefined ||
+    propriete === PROPRIETE_PAR_DEFAUT ||
+    propriete === process.env["GSC_PROPERTY_URL"];
   return {
-    cle: cleQuota(jour, propriete),
+    cle: cleQuota(jour, duSite ? PROPRIETE_PAR_DEFAUT : propriete),
     ancienne: duSite ? cleQuotaAncienne(jour) : undefined,
   };
 }
