@@ -25,6 +25,7 @@ import {
   type ObservationPanel,
 } from "@/server/content-gen/chaine/citations-ia";
 import { construireResultat, type MesureGsc } from "./resultat";
+import { lireMotsCles, suiviMotsClesActif } from "./mots-cles";
 
 export const HOTE_SITE = "https://axion-ia.com";
 // 90 jours + 30 de marge : une collecte arrêtée quelques semaines ne fait pas perdre J90.
@@ -42,6 +43,11 @@ type PrismaSuivi = Pick<
   | "contentGenConfig"
   | "contenuRendezVousOrigine"
   | "geoPanelReponse"
+  | "gscPageRequeteJour"
+  | "gscRequete"
+  | "articleTranslation"
+  | "contentGenJob"
+  | "contenuBrief"
 >;
 
 export interface DepsSuivi {
@@ -98,12 +104,13 @@ export async function tacheSuiviResultats(deps: DepsSuivi): Promise<BilanSuivi> 
     faites.set(l.url, s);
   }
 
+  const motsCles = suiviMotsClesActif();
   let ecrites = 0;
   let dejaEcrites = 0;
   for (const c of contenus) {
     if (ecrites >= MAX_LIGNES_PAR_PASSAGE) break;
     const url = `${HOTE_SITE}${c.chemin}`;
-    const dues = echeancesDues(c.publieLe, faites.get(url) ?? new Set(), maintenant);
+    const dues = echeancesDues(c.publieLe, faites.get(url) ?? new Set(), maintenant, motsCles);
     for (const code of dues) {
       const ligne = await mesurer(
         deps.prisma,
@@ -116,6 +123,10 @@ export async function tacheSuiviResultats(deps: DepsSuivi): Promise<BilanSuivi> 
       );
       // Fenêtre Search Console pas encore entièrement collectée : on attend le passage suivant.
       if (ligne === null) continue;
+      if (motsCles && (code === "j14" || code === "j28") && ligne.clics !== null) {
+        const f = fenetreGsc(code, c.publieLe);
+        ligne.details["motsCles"] = await lireMotsCles(deps.prisma, c.chemin, f.debut, f.finExclue);
+      }
       try {
         await deps.prisma.contenuResultat.create({
           data: {

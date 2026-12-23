@@ -129,3 +129,23 @@ export async function lireRequetesParPage(
   }
   return sortie;
 }
+
+/** Cumul par requête d'UNE page sur [debut, finExclue[ (suivi mot-clé par mot-clé). */
+export async function cumulRequetesDeLaPage(
+  db: Pick<PrismaClient, "gscPageRequeteJour">,
+  chemin: string,
+  debut: Date,
+  finExclue: Date,
+) {
+  const groupes = await db.gscPageRequeteJour.groupBy({
+    by: ["requeteId"],
+    where: { chemin, typeRecherche: "web", date: { gte: debut, lt: finExclue } },
+    _sum: { clics: true, impressions: true, positionSum: true },
+  });
+  return groupes.map((g) => ({
+    requeteId: g.requeteId,
+    clics: g._sum?.clics ?? 0,
+    impressions: g._sum?.impressions ?? 0,
+    positionSum: g._sum?.positionSum ?? 0,
+  }));
+}

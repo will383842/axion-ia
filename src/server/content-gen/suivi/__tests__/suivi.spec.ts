@@ -150,6 +150,28 @@ describe("tacheSuiviResultats", () => {
     );
     expect(p.contenuResultat.create.mock.calls[0]![0].data.rendezVous).toBe(1);
   });
+  it("suivi mot-clé allumé : J+14 écrit, avec la ligne par requête", async () => {
+    vi.stubEnv("CONTENT_SUIVI_MOTS_CLES", "true");
+    const p = {
+      ...fauxPrisma(),
+      gscPageRequeteJour: {
+        groupBy: vi
+          .fn()
+          .mockResolvedValue([
+            { requeteId: 7, _sum: { clics: 1, impressions: 20, positionSum: 120 } },
+          ]),
+      },
+      articleTranslation: { findFirst: vi.fn().mockResolvedValue(null) },
+    };
+    await tacheSuiviResultats({ prisma: p as never, maintenant: () => d("2026-11-16") });
+    const lignes = p.contenuResultat.create.mock.calls.map((c) => c[0].data);
+    expect(lignes.map((l) => l.echeance)).toEqual(["j3", "j7", "j14"]);
+    expect(lignes[2]!.details.motsCles).toEqual({
+      requetes: [{ requeteId: 7, clics: 1, impressions: 20, position: 6 }],
+      cible: null,
+    });
+    vi.unstubAllEnvs();
+  });
   it("ne remesure pas une échéance déjà écrite", async () => {
     const p = fauxPrisma({
       existantes: [{ url: "https://axion-ia.com/fr/blog/mon-article", echeance: "j3" }],
