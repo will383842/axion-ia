@@ -104,6 +104,33 @@ le site ni envoyer à l'extérieur. « Écriture externe » = elle envoie quelqu
 | `SUJETS_VILLES_ORGANISATIONS_ENABLED` | les-deux | Gabarits de mots-clés ville et organisations | interrupteur | — | — |
 | `KB_FACT_FUSION_THEMES` | worker | Regroupe les fiches `kb-fact` d'un seul thème en une page et redirige les anciennes adresses (P-dc-3). Valeur : `ai-act`, ou vide pour retirer (jamais `true`) | **Change le site public** (pages archivées, redirections) | Aucun ; indépendant de `CONTENT_PILOTAGE_SEO`. Retirer la page de thème en console : le seed avertit et ne regroupe plus rien ; les fiches déjà archivées se republient à la main | À chaque seed content-gen, donc **après chaque mise en ligne** |
 | `SEO_PAGES_TEMOINS_ENABLED` | worker | Pages témoins comparées à chaque mise en ligne (statut, noindex, canonique, JSON-LD, titre) ; alerte Telegram ; ne bloque rien | Alerte | Aucun | Toutes les 20 min |
+| `SEO_VEILLE_GOOGLE_ENABLED` | worker | Incidents et veille mensuelle de la documentation Google (dont l'API « IA générative ») | Mesure | Code : `seo/lot-google` (veille « IA générative » : `seo/p-gsc-2-veille`) | Tous les jours (incidents) ; le 1er du mois (documentation) |
+| `ACTUALITES_PART_PROPRE_ENABLED` | worker | Actualité trop proche de sa source : retenue | **Change le contenu publié** | Code : `seo/lot-sujets-tri` | À la génération |
+| `BING_RELEVE_ELARGI_ENABLED` | worker | Relevé Bing élargi | Mesure | Code : `seo/lot-bing-suite` ; `BING_WMT_API_KEY` | Tâche `bing-releve-jour` |
+| `CLOUDFLARE_DERIVE_ENABLED` | worker | Dérive des réglages Cloudflare | Mesure + alerte | Code : `seo/lot-cloudflare-maintenance` ; `CLOUDFLARE_LECTURE_TOKEN`, `CLOUDFLARE_DERIVE_REFERENCE` | Avec la tâche planifiée |
+| `PSI_BUREAU_ENABLED` | worker | Relevé PageSpeed « bureau » des mêmes pages | Mesure | Code : `seo/lot-cloudflare-maintenance` | Avec le relevé PageSpeed |
+| `SEO_CORRECTEUR_ENABLED` | worker | Garde du correcteur de code (aucun passage branché à ce jour) | Aucun effet seul | Code : `seo/lot-boucle-corrections` | Jamais à ce jour |
+| `SEO_VERIFICATEUR_ENABLED` | worker | Vérification à J+7, J+14, J+28 des modifications | Mesure | Code : `seo/lot-boucle-corrections` | Avec la mesure des modifications |
+| `SEO_GSC_QUOTA_ENABLED` | worker | Compteur des appels Search Analytics et des refus 429, par tâche | Mesure | Code : `seo/p-gsc-11` | À chaque appel |
+| `INDEXATION_STAGNANT_ALERT_ENABLED` | worker | Alerte « indexation qui stagne » | **Écriture externe** (alerte) | Suivi de l'indexation en service | Avec la surveillance du contenu |
+| `SEO_ECRAN_IMAGES_ENABLED` | site | Bloc « contrôle des images » de la console | Mesure (lecture) | Code : `seo/lot-fiches-allegement` | À l'ouverture de l'écran |
+| `SEO_FICHE_EQUIPE4_ENABLED` | site | Lignes supplémentaires de la lecture mensuelle | Mesure (lecture) | Code : `seo/p-gsc-11` | À l'ouverture de l'écran |
+| `SEO_VALIDER_CORRECTION_ENABLED` | site | Validation d'une correction à l'écran « Équipe SEO » | Lecture et validation humaine | Code : `seo/p-gsc-11` | À l'ouverture de l'écran |
+| `SEO_PLANS_DECOUPAGE_ENABLED` | site | Découpage des plans d'images | **Change le site public** (plans du site) | Code : `seo/lot-plans-villes` | À chaque génération du plan |
+| `OG_ARTICLE_CARTE_ENABLED` | site | Chaque article partage sa propre carte | **Change le site public** (aperçus de partage) | Code : `seo/lot-sujets-tri` | À chaque page d'article |
+| `IDENTITE_SANS_DATE_CREATION_ENABLED` | les-deux | Présentation de l'entreprise sans date de création (llms, JSON-LD) | **Change le site public** | Code : `seo/lot-sujets-tri` | À chaque page |
+| `SUJETS_MOTCLE_PAR_TYPE_ENABLED` | les-deux | Choix du mot-clé selon le type de contenu ; sujets comparatifs et définitions | Change les sujets produits | Code : `seo/lot-sujets-tri` | À l'amorçage et à la génération |
+| `SUJETS_MOTS_CLES_PROBLEMES_ENABLED` | les-deux | Sujets par problème (temps, coût) | Change les sujets produits | Code : `seo/lot-sujets-tri` | À l'amorçage |
+| `SUJETS_VILLES_ORGANISATIONS_ENABLED` | les-deux | Modèles de sujets « ville » élargis aux organisations | Change les sujets produits | Code : `seo/lot-sujets-tri` | À la génération |
+| `BING_QUOTA_GARDE_ENABLED` | les-deux | L'envoi à Bing s'arrête seul près du quota | Frein sur une écriture externe | Code : `seo/lot-bing-suite` | À chaque envoi |
+| `SOURCES_TRAFIC_ENABLED` | les-deux | Autres moteurs et assistants IA comme sources de visites | Mesure | Code : `seo/lot-bing-suite` ; `PLAUSIBLE_*` | Le lundi 10 h 57 |
+| `ROBOTS_NOINDEX_LISIBLE_ENABLED` | les-deux | Les pages `noindex` restent lisibles par robots.txt | **Change le site public** (robots.txt) | Code : `seo/lot-cloudflare-maintenance` | À chaque lecture de robots.txt |
+| `SEO_CORRECTIONS_AUTO_ENABLED` | les-deux | Corrections automatiques du jour (retraits du plan, annulables) | **Change le site public** | Code : `seo/lot-boucle-corrections` | Une fois par jour |
+| `SEO_PLANS_CORRECTION_AUTO_ENABLED` | les-deux | Retraits automatiques d'adresses des plans du site | **Change le site public** (plans du site) | Code : `seo/lot-plans-villes` | Avec la tâche des plans |
+| `SEO_DEPLOIEMENTS_RELEVE_ENABLED` | les-deux | Relevé des mises en ligne lu par les écrans et les alertes | Mesure | `SEO_JOURNAL_DEPLOIEMENTS_ENABLED` | Avec les écrans et les alertes |
+| `GSC_SITEMAP_SUBMIT_ENABLED` | les-deux | Soumission des plans du site à la Search Console | **Écriture externe** (Google) | Accès Search Console en écriture | Après publication |
+| `VIDEOS_SITE_ENABLED` | les-deux | Pages vidéos publiques du site | **Change le site public** | Décision D11 : à trois vidéos publiées | À chaque visite |
+| `GOOGLE_INDEXING_API_ENABLED` | les-deux | Envois à l'API d'indexation de Google (offres d'emploi) | **Écriture externe** (Google) | Accès de l'API d'indexation | À la publication et à la fin d'une offre |
 
 **ESCALADE (O9-r) — `SEO_AMELIORATIONS_ENABLED`** : interrupteur du **site** (bloc « Rapports Améliorations » de l'onglet Google ; lecture de la base seulement, aucun appel à Google). Il n'est PAS encore posable par `coolify-drapeau.yml` : même marche à suivre que ci-dessus, avec la garde « site ». D'ici là : poser la variable à la main dans Coolify (site). Fiche : `R39-rapports-ameliorations-search-console.md`.
 
@@ -115,6 +142,10 @@ complète au même endroit.
 
 Sont lus ailleurs que dans le pilotage et ne sont **pas** traités ici : `EXTERNAL_LINKS_MONITOR_ENABLED`, `CONTENT_REFRESH_ENABLED`, `CHATBOT_ENABLED`.
 `HOTE_SEO_HOTE` et `EXPLORATION_CADDY_LOG` ne sont pas des interrupteurs (une valeur, pas un vrai/faux).
+
+**G2-6, lot 2** : les interrupteurs ajoutés en fin de tableau sont tous éteints par défaut. Une ligne dont le
+code est sur une branche non fusionnée ne fait rien tant que la branche n'est pas en ligne. Ceux qui disent
+« Change le site public » ou « Écriture externe » ne s'allument que sur décision de Will.
 
 ## Commandes
 

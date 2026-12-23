@@ -314,6 +314,35 @@ on:
           # cible « worker ». Valeurs : true | false. ÉTEINT par défaut. Change l'ordre de tirage des mots-clés,
           # jamais la publication.
           - "SUJETS_VOLUME_PRIORITAIRE_ENABLED"
+          # G2-6, lot 2 (docs/runbooks/R37-pilotage-seo-interrupteurs.md, cible et effet de chacun).
+          # Valeurs : true | false. ÉTEINTS par défaut. Certains changent le site public : lire R37 avant.
+          - "SEO_VEILLE_GOOGLE_ENABLED"
+          - "ACTUALITES_PART_PROPRE_ENABLED"
+          - "BING_RELEVE_ELARGI_ENABLED"
+          - "CLOUDFLARE_DERIVE_ENABLED"
+          - "PSI_BUREAU_ENABLED"
+          - "SEO_CORRECTEUR_ENABLED"
+          - "SEO_VERIFICATEUR_ENABLED"
+          - "SEO_GSC_QUOTA_ENABLED"
+          - "INDEXATION_STAGNANT_ALERT_ENABLED"
+          - "SEO_ECRAN_IMAGES_ENABLED"
+          - "SEO_FICHE_EQUIPE4_ENABLED"
+          - "SEO_VALIDER_CORRECTION_ENABLED"
+          - "SEO_PLANS_DECOUPAGE_ENABLED"
+          - "OG_ARTICLE_CARTE_ENABLED"
+          - "IDENTITE_SANS_DATE_CREATION_ENABLED"
+          - "SUJETS_MOTCLE_PAR_TYPE_ENABLED"
+          - "SUJETS_MOTS_CLES_PROBLEMES_ENABLED"
+          - "SUJETS_VILLES_ORGANISATIONS_ENABLED"
+          - "BING_QUOTA_GARDE_ENABLED"
+          - "SOURCES_TRAFIC_ENABLED"
+          - "ROBOTS_NOINDEX_LISIBLE_ENABLED"
+          - "SEO_CORRECTIONS_AUTO_ENABLED"
+          - "SEO_PLANS_CORRECTION_AUTO_ENABLED"
+          - "SEO_DEPLOIEMENTS_RELEVE_ENABLED"
+          - "GSC_SITEMAP_SUBMIT_ENABLED"
+          - "VIDEOS_SITE_ENABLED"
+          - "GOOGLE_INDEXING_API_ENABLED"
       valeur:
         description: "Valeur : true, false, essai, une date ISO (DOSSIER_FICHE_AUTO_DEPUIS, ORIGINES_SUIVANTES_DEPUIS en UTC « Z »), un identifiant de salon, une adresse d'essai, ou 1 à 5 adresses @axion-ia.com (GUIDES_RESEAU_ESSAI_ADRESSES ; vide pour retirer)"
         required: false
@@ -540,6 +569,16 @@ jobs:
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
           fi
           if [[ "$CLE" =~ ^QUESTIONNAIRE_(RELANCES|CONFIRMATIONS|TELEGRAM)_ENABLED$ ]] && [ "$CIBLE" != "les-deux" ]; then
+            echo "::error::$CLE se pose sur « les-deux »"; exit 1
+          fi
+          # G2-6, lot 2 : cible imposée par l'application qui lit l'interrupteur.
+          if [[ "$CLE" =~ ^(SEO_VEILLE_GOOGLE_ENABLED|ACTUALITES_PART_PROPRE_ENABLED|BING_RELEVE_ELARGI_ENABLED|CLOUDFLARE_DERIVE_ENABLED|PSI_BUREAU_ENABLED|SEO_CORRECTEUR_ENABLED|SEO_VERIFICATEUR_ENABLED|SEO_GSC_QUOTA_ENABLED|INDEXATION_STAGNANT_ALERT_ENABLED)$ ]] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
+          fi
+          if [[ "$CLE" =~ ^(SEO_ECRAN_IMAGES_ENABLED|SEO_FICHE_EQUIPE4_ENABLED|SEO_VALIDER_CORRECTION_ENABLED|SEO_PLANS_DECOUPAGE_ENABLED|OG_ARTICLE_CARTE_ENABLED)$ ]] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          if [[ "$CLE" =~ ^(IDENTITE_SANS_DATE_CREATION_ENABLED|SUJETS_MOTCLE_PAR_TYPE_ENABLED|SUJETS_MOTS_CLES_PROBLEMES_ENABLED|SUJETS_VILLES_ORGANISATIONS_ENABLED|BING_QUOTA_GARDE_ENABLED|SOURCES_TRAFIC_ENABLED|ROBOTS_NOINDEX_LISIBLE_ENABLED|SEO_CORRECTIONS_AUTO_ENABLED|SEO_PLANS_CORRECTION_AUTO_ENABLED|SEO_DEPLOIEMENTS_RELEVE_ENABLED|GSC_SITEMAP_SUBMIT_ENABLED|VIDEOS_SITE_ENABLED|GOOGLE_INDEXING_API_ENABLED)$ ]] && [ "$CIBLE" != "les-deux" ]; then
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
           fi
           if [ "$CLE" = "DOSSIER_FICHE_AUTO_DEPUIS" ]; then
