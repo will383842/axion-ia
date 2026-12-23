@@ -17,6 +17,8 @@ interface Props {
   className?: string;
   /** Message affiché après un succès (sinon rien). */
   messageSucces?: string;
+  /** Affiche le `message` renvoyé par l'action en cas de succès, à la place de `messageSucces`. */
+  afficherMessageRetour?: boolean;
 }
 
 function estRedirection(err: unknown): boolean {
@@ -38,9 +40,11 @@ export function FormulaireAction({
   children,
   className,
   messageSucces,
+  afficherMessageRetour,
 }: Props): React.ReactElement {
   const [erreur, setErreur] = useState<string | null>(null);
-  const [succes, setSucces] = useState(false);
+  // Texte affiché après un succès (`null` : rien).
+  const [succes, setSucces] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
   // Garde synchrone : deux clics rapprochés partent avant le rendu qui désactive le fieldset.
   const envoiEnVol = useRef(false);
@@ -51,12 +55,12 @@ export function FormulaireAction({
     envoiEnVol.current = true;
     const fd = new FormData(e.currentTarget);
     setErreur(null);
-    setSucces(false);
+    setSucces(null);
     demarrer(async () => {
       try {
         const r = await action(fd);
         if (r && !r.ok) setErreur(r.message);
-        else setSucces(true);
+        else setSucces((afficherMessageRetour && r?.message) || messageSucces || null);
       } catch (err: unknown) {
         if (estRedirection(err)) throw err;
         setErreur("L'opération a échoué. Réessayez ; votre saisie est conservée.");
@@ -73,9 +77,9 @@ export function FormulaireAction({
           <AdminFormError message={erreur} onDismiss={() => setErreur(null)} />
         </div>
       )}
-      {succes && messageSucces && (
+      {succes && (
         <p role="status" className="admin-meta-small mb-[var(--space-admin-3)]">
-          {messageSucces}
+          {succes}
         </p>
       )}
       <fieldset disabled={enCours} className="contents">

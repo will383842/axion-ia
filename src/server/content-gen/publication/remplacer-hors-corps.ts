@@ -77,6 +77,23 @@ function positions(texte: string, passage: string): number[] {
 const remplacerA = (texte: string, i: number, avant: string, apres: string): string =>
   texte.slice(0, i) + apres + texte.slice(i + avant.length);
 
+/** Nombre d'occurrences du passage dans un texte ou dans la FAQ (apostrophes égales). */
+export function compterOccurrences(valeur: unknown, passage: string): number {
+  if (typeof valeur === "string") return positions(valeur, passage).length;
+  return champsFaq(valeur).reduce((n, c) => n + positions(c.texte, passage).length, 0);
+}
+
+/**
+ * Vrai si le passage actuel reste quelque part hors du nouveau passage : quand `apres`
+ * contient `avant`, les occurrences recouvertes par `apres` ne comptent pas.
+ */
+export function resteAncienPassage(valeur: unknown, avant: string, apres: string): boolean {
+  return (
+    compterOccurrences(valeur, avant) >
+    compterOccurrences(valeur, apres) * compterOccurrences(apres, avant)
+  );
+}
+
 export function remplacerPassage(
   valeur: unknown,
   avant: string,

@@ -28,6 +28,7 @@ interface ArticleData {
   qualityScore: number | null;
   seoScore: number | null;
   isNews: boolean;
+  updatedAt: string;
   keyTakeaway: string | null;
   faqTextes: string[];
   expertQuoteText: string | null;
@@ -74,6 +75,7 @@ export function PublicationEditV2({ adminPrefix, article }: Props): React.ReactE
       champ: String(formData.get("champ") ?? "") as RemplacerPassageInput["champ"],
       avant: String(formData.get("avant") ?? ""),
       apres: String(formData.get("apres") ?? ""),
+      majVue: String(formData.get("majVue") ?? ""),
     });
   }
 
@@ -233,7 +235,12 @@ export function PublicationEditV2({ adminPrefix, article }: Props): React.ReactE
           </div>
         ))}
 
-        <FormulaireAction action={remplacer} messageSucces="Passage remplacé.">
+        <FormulaireAction
+          action={remplacer}
+          messageSucces="Passage remplacé."
+          afficherMessageRetour
+        >
+          <input type="hidden" name="majVue" value={article.updatedAt} />
           <div className="admin-field">
             <label htmlFor="champ" className="admin-label">
               Champ

@@ -41,6 +41,7 @@ export default async function ArticleEditPage({ params }: PageProps) {
         qualityScore: article.qualityScore,
         seoScore: article.seoScore,
         isNews: article.isNews,
+        updatedAt: article.updatedAt.toISOString(),
         keyTakeaway: article.keyTakeaway,
         faqTextes: textesFaq(article.faqJson),
         expertQuoteText: article.expertQuoteText,

@@ -10,19 +10,28 @@ const h = vi.hoisted(() => ({
   ecritures: [] as Array<{ quoi: string; where: unknown; data: Record<string, unknown> }>,
   purges: [] as string[][],
   journal: [] as Array<Record<string, unknown>>,
+  journalEnPanne: { value: false },
+  session: { value: true },
   indexation: vi.fn(async (..._a: unknown[]) => undefined),
 }));
 
 vi.mock("@/auth", () => ({
-  auth: async () => ({ user: { id: "u1", email: "a@example.com", role: h.role.value } }),
+  auth: async () =>
+    h.session.value ? { user: { id: "u1", email: "a@example.com", role: h.role.value } } : null,
 }));
 vi.mock("@/lib/prisma", () => {
   const client = {
     article: {
-      findUnique: async () => h.article.value,
-      updateMany: async (a: { where: unknown; data: Record<string, unknown> }) => {
-        if (h.compte.value > 0) h.ecritures.push({ quoi: "article", ...a });
-        return { count: h.compte.value };
+      findUnique: async () => (h.article.value ? { ...h.article.value } : null),
+      // Comme la vraie base : la garde `updatedAt` compare la date, l'écriture la change.
+      updateMany: async (a: { where: { updatedAt: Date }; data: Record<string, unknown> }) => {
+        const art = h.article.value!;
+        if (h.compte.value === 0 || +(art.updatedAt as Date) !== +a.where.updatedAt) {
+          return { count: 0 };
+        }
+        h.ecritures.push({ quoi: "article", ...a });
+        Object.assign(art, a.data);
+        return { count: 1 };
       },
     },
     fAQ: {
@@ -32,19 +41,29 @@ vi.mock("@/lib/prisma", () => {
         return null;
       },
     },
+    activityLog: {
+      create: async (a: { data: Record<string, unknown> }) => {
+        if (h.journalEnPanne.value) throw new Error("journal en panne");
+        h.journal.push(a.data);
+      },
+    },
   };
-  return {
-    prisma: { ...client, $transaction: async (f: (tx: unknown) => unknown) => f(client) },
+  // Une transaction qui échoue annule ses écritures.
+  const $transaction = async (f: (tx: unknown) => unknown) => {
+    const avant = h.ecritures.length;
+    try {
+      return await f(client);
+    } catch (e) {
+      h.ecritures.length = avant;
+      throw e;
+    }
   };
+  return { prisma: { ...client, $transaction } };
 });
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("bullmq", () => ({ Queue: vi.fn() }));
-vi.mock("@/server/content-gen/shared/activity-log", () => ({
-  logActivity: async (e: Record<string, unknown>) => {
-    h.journal.push(e);
-  },
-}));
+vi.mock("@/server/content-gen/shared/activity-log", () => ({ logActivity: vi.fn() }));
 vi.mock("@/server/content-gen/indexing/enqueue", () => ({
   enqueueIndexingForTier1: (...a: unknown[]) => h.indexation(...a),
   enqueueIndexingForUrls: async () => undefined,
@@ -75,12 +94,23 @@ function article(s: Record<string, unknown> = {}) {
   };
 }
 
-const geste = (s: Partial<Record<"champ" | "avant" | "apres", string>> = {}) =>
+const fille = (s: Record<string, unknown> = {}) => ({
+  id: "f1",
+  slug: "quel-delai",
+  questionFr: "Quel délai ?",
+  questionEn: "How long?",
+  answerFr: "<p>Autre.</p>",
+  answerEn: "<p>Other.</p>",
+  ...s,
+});
+
+const geste = (s: Partial<Record<"champ" | "avant" | "apres" | "majVue", string>> = {}) =>
   remplacerPassageHorsCorps({
     articleId: "art-1",
     champ: "faqJson",
     avant: "deux jours ouvrés",
     apres: "trois jours ouvrés",
+    majVue: MAJ.toISOString(),
     ...s,
   } as Parameters<typeof remplacerPassageHorsCorps>[0]);
 
@@ -92,6 +122,8 @@ beforeEach(() => {
   h.ecritures.length = 0;
   h.purges.length = 0;
   h.journal.length = 0;
+  h.journalEnPanne.value = false;
+  h.session.value = true;
   h.indexation.mockClear();
 });
 
@@ -112,6 +144,8 @@ describe("remplacerPassageHorsCorps", () => {
       {
         id: "f1",
         slug: "quel-delai",
+        questionFr: "Quel délai ?",
+        questionEn: "How long?",
         answerFr: "<p>Comptez deux jours ouvrés.</p>",
         answerEn: "<p>Autre.</p>",
       },
@@ -147,7 +181,7 @@ describe("remplacerPassageHorsCorps", () => {
 
   it("conflit updatedAt : refus, ni FAQ, ni purge, ni journal", async () => {
     h.compte.value = 0;
-    h.faqs.value = [{ id: "f1", slug: "s", answerFr: "deux jours ouvrés", answerEn: "" }];
+    h.faqs.value = [fille({ answerFr: "deux jours ouvrés" })];
     const r = await geste();
     expect(r).toMatchObject({ ok: false, message: expect.stringContaining("changé") });
     expect(h.ecritures).toEqual([]);
@@ -177,6 +211,119 @@ describe("remplacerPassageHorsCorps", () => {
   it("balise HTML et champ inconnu refusés", async () => {
     expect(await geste({ apres: "<img src=x>" })).toMatchObject({ ok: false });
     expect(await geste({ champ: "body" })).toMatchObject({ ok: false });
+    expect(h.ecritures).toEqual([]);
+  });
+
+  it("double envoi quand le nouveau contient l'ancien : le second est refusé sans écriture", async () => {
+    const envoi = () => geste({ apres: "deux jours ouvrés pleins" });
+    expect(await envoi()).toMatchObject({ ok: true });
+    h.ecritures.length = 0;
+    h.journal.length = 0;
+    expect(await envoi()).toMatchObject({
+      ok: false,
+      message: expect.stringContaining("Déjà remplacé"),
+    });
+    expect(h.ecritures).toEqual([]);
+    expect(h.journal).toEqual([]);
+  });
+
+  it("formulaire périmé (updatedAt affiché dépassé) : refus sans écriture", async () => {
+    const r = await geste({ majVue: "2026-11-30T10:00:00.000Z" });
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining("changé") });
+    expect(h.ecritures).toEqual([]);
+  });
+
+  it("passage identique : refus", async () => {
+    expect(await geste({ apres: "deux jours ouvrés" })).toMatchObject({
+      ok: false,
+      message: expect.stringContaining("identique"),
+    });
+    expect(h.ecritures).toEqual([]);
+  });
+
+  it("champ keyTakeaway : aucune FAQ fille touchée", async () => {
+    h.faqs.value = [fille({ answerFr: "La relecture prend deux jours." })];
+    const r = await geste({ champ: "keyTakeaway", avant: "deux jours", apres: "trois jours" });
+    expect(r).toEqual({ ok: true, message: "Passage remplacé." });
+    expect(h.ecritures.filter((e) => e.quoi === "faq")).toEqual([]);
+  });
+
+  it("question corrigée dans la fille, slug inchangé", async () => {
+    h.faqs.value = [fille()];
+    const r = await geste({ avant: "Quel délai", apres: "Quel est le délai" });
+    expect(h.ecritures.find((e) => e.quoi === "faq")!.data).toEqual({
+      questionFr: "Quel est le délai ?",
+    });
+    expect(r).toMatchObject({ ok: true, message: expect.stringContaining("modifiées : 1.") });
+  });
+
+  it("fille non corrigée (passage en double) : signalée", async () => {
+    h.faqs.value = [fille({ answerFr: "deux jours ouvrés, puis deux jours ouvrés" })];
+    const r = await geste();
+    expect(h.ecritures.filter((e) => e.quoi === "faq")).toEqual([]);
+    expect(r).toMatchObject({
+      ok: true,
+      message: expect.stringContaining("encore l'ancien passage : 1."),
+    });
+  });
+
+  it("question de plus de 500 caractères : non écrite, signalée", async () => {
+    h.faqs.value = [fille({ questionFr: `Quel délai ${"x".repeat(480)}` })];
+    const r = await geste({ avant: "Quel délai", apres: "Quel est le délai habituel" });
+    expect(h.ecritures.filter((e) => e.quoi === "faq")).toEqual([]);
+    expect(r).toMatchObject({
+      ok: true,
+      message: expect.stringContaining("encore l'ancien passage : 1."),
+    });
+  });
+
+  it("journal en panne : rien n'est écrit", async () => {
+    h.journalEnPanne.value = true;
+    await expect(geste()).rejects.toThrow("journal en panne");
+    expect(h.ecritures).toEqual([]);
+    expect(h.purges).toEqual([]);
+  });
+
+  it("faute déjà présente dans le champ : la correction passe", async () => {
+    h.article.value = article({ keyTakeaway: "Certifié Qualiopi, en deux jours." });
+    const r = await geste({ champ: "keyTakeaway", avant: "deux jours", apres: "trois jours" });
+    expect(r).toMatchObject({ ok: true });
+  });
+
+  it("faute formée avec le texte autour du passage : refus", async () => {
+    h.article.value = article({ keyTakeaway: "Un gain garanxx pour vous." });
+    const r = await geste({ champ: "keyTakeaway", avant: "xx", apres: "ti" });
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining("interdit") });
+    expect(h.ecritures).toEqual([]);
+  });
+
+  it("article non publié : refus", async () => {
+    h.article.value = article({ status: "draft" });
+    expect(await geste()).toMatchObject({
+      ok: false,
+      message: expect.stringContaining("pas publié"),
+    });
+    expect(h.ecritures).toEqual([]);
+  });
+
+  it("deux occurrences : refus", async () => {
+    h.article.value = article({ keyTakeaway: "deux jours, puis deux jours." });
+    const r = await geste({ champ: "keyTakeaway", avant: "deux jours", apres: "trois jours" });
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining("2 fois") });
+    expect(h.ecritures).toEqual([]);
+  });
+
+  it("article absent : refus", async () => {
+    h.article.value = null;
+    expect(await geste()).toMatchObject({
+      ok: false,
+      message: expect.stringContaining("n'existe plus"),
+    });
+  });
+
+  it("visiteur sans session : erreur, rien n'est écrit", async () => {
+    h.session.value = false;
+    await expect(geste()).rejects.toThrow("unauthorized");
     expect(h.ecritures).toEqual([]);
   });
 });
