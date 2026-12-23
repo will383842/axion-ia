@@ -80,6 +80,34 @@ const GEO_TEMPLATES_TRANSVERSAL: readonly string[] = [
   "expert IA {region}",
 ];
 
+// ── SUJ-S4 : TPE, PME, associations, collectivités ; plus de « cabinet » ──────────
+
+/** Modèles remplacés quand `SUJETS_VILLES_ORGANISATIONS_ENABLED` est allumé. */
+const REMPLACEMENTS: Readonly<Record<string, string>> = {
+  "cabinet audit IA {city}": "audit IA {city} TPE PME",
+  "cabinet conseil IA {city} entreprise": "conseil IA {city} entreprise",
+  "cabinet IA {city} {target}": "accompagnement IA {city} {target}",
+  "diagnostic IA entreprise {city}": "état des lieux IA entreprise {city}",
+};
+
+const MODELES_ORGANISATIONS: Readonly<Record<string, readonly string[]>> = {
+  audits: ["audit IA association {city}", "audit IA collectivité {city}"],
+  interventions_formations: ["formation IA association {city}", "formation IA collectivité {city}"],
+  un_a_un: ["accompagnement IA dirigeant d'association {city}"],
+  implementations: [
+    "automatisation IA association {city}",
+    "automatisation IA collectivité {city}",
+  ],
+  sites_web_augmentes: ["site web IA association {city}"],
+};
+
+/** ÉTEINT par défaut : les modèles d'origine sont rendus tels quels. */
+function modelesVille(vertical: string): readonly string[] {
+  const base = GEO_TEMPLATES_BY_VERTICAL[vertical] ?? GEO_TEMPLATES_TRANSVERSAL;
+  if (process.env.SUJETS_VILLES_ORGANISATIONS_ENABLED !== "true") return base;
+  return [...base.map((m) => REMPLACEMENTS[m] ?? m), ...(MODELES_ORGANISATIONS[vertical] ?? [])];
+}
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function applyTemplate(template: string, ctx: GeoKeywordContext): string {
@@ -108,7 +136,7 @@ export function generateGeoKeywords(
   target?: "tpe" | "pme" | "eti",
 ): string[] {
   const ctx: GeoKeywordContext = { city, vertical, target };
-  const templates = GEO_TEMPLATES_BY_VERTICAL[vertical] ?? GEO_TEMPLATES_TRANSVERSAL;
+  const templates = modelesVille(vertical);
 
   return templates.map((t) => applyTemplate(t, ctx)).filter((kw) => kw.length >= 10);
 }
