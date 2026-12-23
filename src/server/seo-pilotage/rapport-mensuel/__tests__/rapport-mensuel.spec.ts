@@ -67,6 +67,21 @@ describe("rendu du rapport mensuel", () => {
     expect(r.text).not.toContain("%");
   });
 
+  it("mois de longueurs différentes : évolution comparée à la moyenne par jour", () => {
+    const r = construireRapportMensuel({
+      ...vides,
+      mois: "2027-02",
+      compare: "2027-01",
+      jours: { mesures: 28, attendus: 28 },
+      joursCompare: { mesures: 31, attendus: 31 },
+      totaux: { clics: 280, impressions: 2800, clicsAvant: 310, impressionsAvant: 3100 },
+      hausses: [],
+      baisses: [],
+    });
+    expect(r.text).toContain("Clics depuis Google : 280 (0 % par jour en moyenne");
+    expect(r.text).not.toContain("-10 %");
+  });
+
   it("reste court (une page) même avec beaucoup d'éléments, et sans émoji", () => {
     const beaucoup = Array.from({ length: 200 }, (_, i) => `élément ${i}`);
     const r = construireRapportMensuel({
@@ -113,10 +128,23 @@ function fausseBase() {
           config.set(data.key, data.value);
           return data;
         }),
-        delete: vi.fn(async ({ where }: { where: { key: string } }) => {
-          config.delete(where.key);
-          return {};
-        }),
+        update: vi.fn(
+          async ({ where, data }: { where: { key: string }; data: { value: unknown } }) => {
+            config.set(where.key, data.value);
+            return {};
+          },
+        ),
+        updateMany: vi.fn(
+          async (a: {
+            where: { key: string; value: { equals: unknown } };
+            data: { value: unknown };
+          }) => {
+            const actuel = JSON.stringify(config.get(a.where.key));
+            if (actuel !== JSON.stringify(a.where.value.equals)) return { count: 0 };
+            config.set(a.where.key, a.data.value);
+            return { count: 1 };
+          },
+        ),
         findUnique: vi.fn(async () => null),
       },
     },
@@ -154,13 +182,43 @@ describe("tâche d'envoi", () => {
     expect([...b.config.keys()]).toEqual([`${CLE_ENVOI_PREFIXE}2026-12`]);
   });
 
-  it("envoi raté : la marque est retirée, le passage suivant réessaie", async () => {
+  it("issue inconnue (le relais a pu prendre le message) : la marque reste, pas de second envoi", async () => {
     const b = fausseBase();
     const d = base(async () => {
-      throw new Error("relais");
+      throw Object.assign(new Error("Timeout"), { code: "ETIMEDOUT" });
+    }, b.prisma);
+    await expect(tacheRapportMensuel(d)).rejects.toThrow("Timeout");
+    expect(b.config.get(`${CLE_ENVOI_PREFIXE}2026-12`)).toHaveProperty("prisLe");
+    expect(d.journaliser).toHaveBeenCalledWith(
+      expect.objectContaining({ erreur: expect.stringContaining("[issue-inconnue]") }),
+    );
+  }, 60_000);
+
+  it("mois pas encore collecté en entier : on attend, puis on envoie quand même le 10", async () => {
+    const b = fausseBase();
+    const d = base(async () => ({ messageId: "m" }), b.prisma);
+    d.lire = vi.fn(async () => ({ ...vides, jours: { mesures: 29, attendus: 31 } }));
+    // 1er février 2027 : premier lundi, mais Google n'a pas encore publié la fin de janvier.
+    const le = (j: string) => () => new Date(`2027-02-${j}T08:00:00Z`);
+    expect(await tacheRapportMensuel({ ...d, maintenant: le("01") })).toEqual({
+      issue: "saute",
+      motif: "mois_pas_encore_collecte",
+    });
+    expect(d.envoyer).not.toHaveBeenCalled();
+    expect(b.config.get(`${CLE_ENVOI_PREFIXE}2027-01`)).toEqual({ libre: true });
+    expect((await tacheRapportMensuel({ ...d, maintenant: le("10") })).issue).toBe("fait");
+  });
+
+  it("envoi refusé par le relais : la marque est retirée, le passage suivant réessaie", async () => {
+    const b = fausseBase();
+    const d = base(async () => {
+      throw Object.assign(new Error("relais"), { responseCode: 451 });
     }, b.prisma);
     await expect(tacheRapportMensuel(d)).rejects.toThrow("relais");
-    expect(b.config.size).toBe(0);
+    expect(b.config.get(`${CLE_ENVOI_PREFIXE}2026-12`)).toEqual({ libre: true });
+    // La marque neutralisée se reprend au passage suivant.
+    const d2 = base(async () => ({ messageId: "m" }), b.prisma);
+    expect((await tacheRapportMensuel(d2)).issue).toBe("fait");
     expect(d.journaliser).toHaveBeenCalledWith(expect.objectContaining({ statut: "failed" }));
   });
 });

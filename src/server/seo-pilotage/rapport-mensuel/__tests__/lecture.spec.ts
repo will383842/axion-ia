@@ -53,6 +53,25 @@ describe("lectures du rapport mensuel", () => {
     expect(d.totaux).toBeNull();
   });
 
+  it("périodes de longueurs différentes : un même rythme par jour n'est ni hausse ni baisse", () => {
+    const v = variations(new Map([["/a", 31]]), new Map([["/a", 28]]), 31, 28);
+    expect(v).toEqual({ hausses: [], baisses: [] });
+  });
+
+  it("corrections d'indexation attendues : seule la dernière semaine compte", async () => {
+    const semaine = new Date("2026-12-28T00:00:00Z");
+    const count = async ({ where }: { where: { semaine?: Date } }) => (where.semaine ? 2 : 9);
+    const d = await lireDonneesMensuelles(
+      {
+        seoModification: { count: async () => 0 },
+        seoOpportunite: { findFirst: async () => ({ semaine }), count },
+      } as never,
+      "2026-12",
+      maintenant,
+    );
+    expect(d.attendu).toEqual(["Valider 2 correction(s) d'indexation dans la console"]);
+  });
+
   it("hausses et baisses triées par écart ; adresses avec « @ » écartées", () => {
     const v = variations(
       new Map([

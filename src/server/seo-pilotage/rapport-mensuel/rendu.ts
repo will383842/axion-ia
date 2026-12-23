@@ -78,10 +78,13 @@ const complet = (c: Couverture): boolean => c.mesures >= c.attendus;
 
 const nombre = (n: number): string => n.toLocaleString("fr-FR").replace(/\s/g, " ");
 
-function evolution(courant: number, avant: number | null): string {
+/** Mois de longueurs différentes (28 à 31 jours) : l'évolution porte sur la moyenne par jour. */
+function evolution(courant: number, avant: number | null, d: DonneesMensuelles): string {
   if (avant === null || avant <= 0) return "";
-  const p = Math.round(((courant - avant) / avant) * 100);
-  return ` (${p > 0 ? "+" : ""}${p} % face au mois d'avant)`;
+  const [jours, joursAvant] = [d.jours.attendus, d.joursCompare.attendus];
+  const p = Math.round(((courant * joursAvant) / (avant * jours) - 1) * 100);
+  const base = jours === joursAvant ? "" : " par jour en moyenne";
+  return ` (${p > 0 ? "+" : ""}${p} %${base} face au mois d'avant)`;
 }
 
 function borner(lignes: ReadonlyArray<string>): string[] {
@@ -98,8 +101,8 @@ function lignesMois(d: DonneesMensuelles): string[] {
     ];
   }
   const lignes = [
-    `Clics depuis Google : ${nombre(d.totaux.clics)}${evolution(d.totaux.clics, d.totaux.clicsAvant)}`,
-    `Affichages dans Google : ${nombre(d.totaux.impressions)}${evolution(d.totaux.impressions, d.totaux.impressionsAvant)}`,
+    `Clics depuis Google : ${nombre(d.totaux.clics)}${evolution(d.totaux.clics, d.totaux.clicsAvant, d)}`,
+    `Affichages dans Google : ${nombre(d.totaux.impressions)}${evolution(d.totaux.impressions, d.totaux.impressionsAvant, d)}`,
   ];
   if (!complet(d.joursCompare)) {
     lignes.push(`Pas de comparaison : ${moisFr(d.compare)} n'est pas mesuré en entier.`);
@@ -117,9 +120,15 @@ function lignesVariations(
       : [`${NON_MESURE} (il faut deux mois entiers pour comparer)`];
   }
   if (pages.length === 0) return ["Aucune."];
-  return pages
+  const lignes = pages
     .slice(0, NB_HAUSSES_BAISSES)
     .map((p) => `${p.chemin} : de ${nombre(p.avant)} à ${nombre(p.apres)} clics`);
+  if (d.jours.attendus !== d.joursCompare.attendus) {
+    lignes.push(
+      `Classement à la moyenne par jour (${d.jours.attendus} jours contre ${d.joursCompare.attendus}).`,
+    );
+  }
+  return lignes;
 }
 
 function blocs(d: DonneesMensuelles): Array<{ titre: string; lignes: string[] }> {

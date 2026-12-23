@@ -43,12 +43,15 @@ async function couverture(db: PrismaClient, mois: string): Promise<Couverture> {
 export function variations(
   avant: ReadonlyMap<string, number>,
   apres: ReadonlyMap<string, number>,
+  joursAvant = 1,
+  joursApres = 1,
 ): { hausses: VariationPage[]; baisses: VariationPage[] } {
   const toutes = [...new Set([...avant.keys(), ...apres.keys()])]
     // Une adresse portant « @ » pourrait désigner une personne : jamais citée.
     .filter((c) => !c.includes("@") && !c.includes("%40"))
     .map((chemin) => ({ chemin, avant: avant.get(chemin) ?? 0, apres: apres.get(chemin) ?? 0 }));
-  const ecart = (v: VariationPage) => v.apres - v.avant;
+  // Mois de longueurs différentes : on compare des rythmes par jour, pas des totaux.
+  const ecart = (v: VariationPage) => v.apres * joursAvant - v.avant * joursApres;
   const trier = (sens: 1 | -1) =>
     toutes
       .filter((v) => ecart(v) * sens > 0)
@@ -71,6 +74,8 @@ async function lireGoogle(db: PrismaClient, mois: string, compare: string) {
     ? variations(
         await lireClicsGoogleToutesPages(db, periode(compare)),
         await lireClicsGoogleToutesPages(db, periode(mois)),
+        joursCompare.attendus,
+        jours.attendus,
       )
     : null;
   // Mois incomplet : des totaux nuls en façade, le rendu n'affiche que la couverture.
@@ -143,10 +148,20 @@ async function lireAlertes(db: PrismaClient, mois: string) {
 }
 
 async function lireAttendu(db: PrismaClient): Promise<string[]> {
-  const [propositions, motifs] = await Promise.all([
+  // Les semaines passées restent « ouvertes » en base : seule la dernière compte (comme la console).
+  const [propositions, derniere] = await Promise.all([
     db.seoModification.count({ where: { etat: "proposee" } }),
-    db.seoOpportunite.count({ where: { etat: "ouverte", detecteur: "m" } }),
+    db.seoOpportunite.findFirst({
+      where: { detecteur: "m" },
+      orderBy: { semaine: "desc" },
+      select: { semaine: true },
+    }),
   ]);
+  const motifs = derniere
+    ? await db.seoOpportunite.count({
+        where: { etat: "ouverte", detecteur: "m", semaine: derniere.semaine },
+      })
+    : 0;
   const attendu: string[] = [];
   if (propositions > 0) {
     attendu.push(`Valider ou refuser ${propositions} proposition(s) de correction dans la console`);
