@@ -5,7 +5,14 @@
 // Interrupteur : SEO_AUDIT_PLAN_ENABLED=true (ÉTEINT par défaut). Donnée absente = « indisponible ».
 //
 // Usage : node scripts/seo-equipe/audit-plan.mjs --prive <racine du dépôt privé> [--date AAAA-MM-JJ]
-import { mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import {
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -137,6 +144,16 @@ function dans(racine, chemin) {
   return r === "" || (!r.startsWith(`..${sep}`) && r !== "..");
 }
 
+/** Un lien sur le chemin de sortie pourrait mener au dépôt public, même pendant (cible absente). */
+const lien = (chemin) => {
+  try {
+    return lstatSync(chemin).isSymbolicLink();
+  } catch (e) {
+    if (e.code === "ENOENT") return false;
+    throw e;
+  }
+};
+
 function main(argv, env) {
   if (env.SEO_AUDIT_PLAN_ENABLED !== "true") {
     console.log("Audit du plan : éteint (SEO_AUDIT_PLAN_ENABLED).");
@@ -162,8 +179,13 @@ function main(argv, env) {
     return 2;
   }
   const dossier = join(racine, "seo-outil/audits-plan");
+  const fichier = join(dossier, `${date}-ce-qui-manque.md`);
+  if ([join(racine, "seo-outil"), dossier, fichier].some(lien)) {
+    console.error("Audit du plan : lien symbolique sur le chemin de sortie. Rien n'est écrit.");
+    return 2;
+  }
   mkdirSync(dossier, { recursive: true });
-  writeFileSync(join(dossier, `${date}-ce-qui-manque.md`), `${composer(racine, date)}\n`);
+  writeFileSync(fichier, `${composer(racine, date)}\n`);
   console.log("Audit du plan : écrit dans le dépôt privé.");
   return 0;
 }

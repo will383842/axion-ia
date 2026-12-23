@@ -239,6 +239,12 @@ function CompteursBing({
   readonly donnees: ReleveBingEcran;
   readonly lignes: ReadonlyArray<readonly [string, string]>;
 }) {
+  // Quota : 0 restant. Sinon tout compteur d'erreur au-dessus de zéro (les plans connus n'en sont pas).
+  const quota = lignes.some(([cle]) => cle.startsWith("quota_"));
+  const signale = lignes.some(([cle]) => {
+    const n = donnees.dernier[cle];
+    return quota ? n === 0 : cle !== "plans_total" && (n ?? 0) > 0;
+  });
   return (
     <AdminCard>
       <h3 className="text-base font-semibold">{titre}</h3>
@@ -250,6 +256,11 @@ function CompteursBing({
         <AdminFeu etat="perime" />
       ) : !lignes.some(([cle]) => cle in donnees.dernier) ? (
         <AdminFeu etat="indisponible" />
+      ) : signale ? (
+        <AdminFeu
+          etat="attention"
+          libelle={quota ? "Quota épuisé" : "Erreurs signalées par Bing"}
+        />
       ) : (
         <AdminFeu etat="ok" />
       )}
@@ -278,6 +289,7 @@ export function ReleveBingBlocs({ donnees }: { readonly donnees: ReleveBingEcran
       {donnees.liens.length > 0 ? (
         <AdminCard>
           <h3 className="text-base font-semibold">Liens entrants vus par Bing</h3>
+          {donnees.liensPerimes ? <AdminFeu etat="perime" /> : null}
           <AdminCourbe
             titre="Liens entrants par jour"
             series={[{ nom: "Liens", valeurs: donnees.liens.map((l) => l.nombre) }]}

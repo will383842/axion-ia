@@ -108,6 +108,9 @@ export async function submitUrlsToBingDetaille(
   let failed = 0;
 
   // P-bing-5 : garde de quota, éteinte par défaut. Quota illisible : on envoie comme avant.
+  // LIMITE : aucun verrou entre envois simultanés (site, worker, ping du déploiement). Deux envois
+  // lancés ensemble lisent le même restant et peuvent à eux deux dépasser 90 % ; Bing refuse alors
+  // lui-même au-delà du quota. Le ping du déploiement n'a pas de base : il juge sans mémoire.
   if (process.env["BING_QUOTA_GARDE_ENABLED"] === "true") {
     const garde = await lireQuotaAvantEnvoi(apiKey, siteUrl);
     if (garde === "refusee") {

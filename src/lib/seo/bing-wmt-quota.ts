@@ -4,7 +4,8 @@
  * `GetUrlSubmissionQuota` rend le RESTANT, pas le plafond. Si le plafond du jour est déclaré
  * (`BING_QUOTA_PLAFOND_JOUR`), les seuils portent sur ce plafond ; sinon sur le restant vu en début
  * de journée (`bing-wmt-quota-memoire`), pour que des envois répétés ne l'épuisent pas. Un plafond
- * déclaré qui interdirait tout envoi dès le début de journée est incohérent : il est ignoré.
+ * déclaré est incohérent s'il est sous le restant, ou si, sur plusieurs jours, le plus grand restant
+ * vu reste sous ses 10 % (plus rien ne partirait, chaque jour) : il est alors ignoré.
  * Aucun plafond n'est supposé. Aucune URL ni clé dans un journal.
  */
 export const SEUIL_ALERTE_QUOTA = 0.8;
@@ -27,7 +28,13 @@ export interface PlanEnvoiBing {
 export interface QuotaDebut {
   readonly jour: number | null;
   readonly mois?: number | null;
+  /** Plus grand restant du jour vu sur les derniers jours, et nombre de jours observés. */
+  readonly maxRecent?: number | null;
+  readonly joursVus?: number;
 }
+
+/** Jours observés avant de pouvoir juger un plafond trop haut : un début de journée bas ne prouve rien. */
+export const JOURS_POUR_JUGER = 3;
 
 export function plafondDeclare(
   env: Readonly<Record<string, string | undefined>> = process.env,
@@ -37,12 +44,18 @@ export function plafondDeclare(
 }
 
 /**
- * Faux si le plafond est sous le restant (trop bas), ou si, dès le début de journée, le restant
- * était déjà sous les 10 % du plafond (bien trop haut : plus rien ne partirait, chaque jour).
+ * Faux si le plafond est sous le restant (trop bas), ou bien trop haut : sur `JOURS_POUR_JUGER` jours
+ * au moins, le restant n'est jamais monté au-dessus des 10 % du plafond.
  */
-export function plafondCoherent(plafond: number, restant: number, debut: number | null): boolean {
+export function plafondCoherent(
+  plafond: number,
+  restant: number,
+  debut: QuotaDebut | null,
+): boolean {
   if (plafond < restant) return false;
-  return debut === null || Math.floor(plafond * SEUIL_ARRET_QUOTA) > plafond - debut;
+  if (!debut || (debut.joursVus ?? 0) < JOURS_POUR_JUGER) return true;
+  const plusGrand = Math.max(restant, debut.jour ?? 0, debut.maxRecent ?? 0);
+  return Math.floor(plafond * SEUIL_ARRET_QUOTA) > plafond - plusGrand;
 }
 
 export function planifierEnvoiBing(
@@ -63,7 +76,7 @@ export function planifierEnvoiBing(
   const jour = quota.dailyQuota;
   if (jour !== null) {
     const debutJour = debut?.jour ?? null;
-    incoherent = plafond !== null && !plafondCoherent(plafond, jour, debutJour);
+    incoherent = plafond !== null && !plafondCoherent(plafond, jour, debut);
     borner(plafond !== null && !incoherent ? plafond : Math.max(jour, debutJour ?? 0), jour);
   }
   const mois = quota.monthlyQuota;

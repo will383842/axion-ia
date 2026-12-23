@@ -316,6 +316,10 @@ export interface ReleveBingEcran {
   readonly dernier: Readonly<Record<string, number>>;
   /** Liens entrants : jours relevés, du plus ancien au plus récent. */
   readonly liens: ReadonlyArray<{ readonly jour: string; readonly nombre: number }>;
+  /** Dernier relevé des liens trop ancien (relevé élargi arrêté). */
+  readonly liensPerimes?: boolean;
+  /** Plus grand quota restant du jour relevé sur 14 jours ; `null` = aucun. */
+  readonly quotaVuMax?: number | null;
 }
 
 export const JOURS_RELEVE_BING = 90;
@@ -351,12 +355,19 @@ export function construireReleveBing(
     .filter((l) => l.motif === "liens_entrants")
     .map((l) => ({ jour: jourIso(l.date.getTime()), nombre: l.nombre }))
     .sort((a, b) => a.jour.localeCompare(b.jour));
+  const depuisQuota = jourIso(maintenant.getTime() - 14 * MS_JOUR);
+  const quotas = lignes
+    .filter((l) => l.motif === "quota_soumission_jour" && jourIso(l.date.getTime()) > depuisQuota)
+    .map((l) => l.nombre);
+  const dernierLien = liens[liens.length - 1]?.jour;
   return {
     etat: dernierReleve === null ? "vide" : "ok",
     dernierReleve,
     perime: dernierReleve === null || ancien(dernierReleve),
     dernier,
     liens,
+    liensPerimes: dernierLien !== undefined && ancien(dernierLien),
+    quotaVuMax: quotas.length > 0 ? Math.max(...quotas) : null,
   };
 }
 

@@ -647,11 +647,11 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesDepense(depense),
     ...alertesSentinelle(constatsSentinelle),
     ...valeurs,
-    ...(ecartsEntite ?? []),
     // P-bing-5 : clé, quota, réglages ; aucune lecture sans `BING_RELEVE_ELARGI_ENABLED`.
     ...(await lireAlertesBing(d.prisma, maintenant, env)),
     // R18 : autres moteurs et IA ; aucune lecture sans `SOURCES_TRAFIC_ENABLED`.
     ...(await lireAlertesSourcesTrafic(d.prisma, maintenant, env)),
+    ...(ecartsEntite ?? []),
   ];
 }
 

@@ -1,7 +1,16 @@
 // @vitest-environment node
 // O11-r : auditeur mensuel du plan. Entrées et sorties dans le dépôt PRIVÉ ; fixtures inventées ici.
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -89,6 +98,36 @@ describe("O11-r : ce qui manque au plan", () => {
     expect(r.status).not.toBe(0);
     expect(existsSync(join(process.cwd(), "seo-outil"))).toBe(false);
   });
+
+  it("chemin relatif menant au dépôt public : refusé", () => {
+    const r = spawnSync("node", [SCRIPT, "--prive", "tests/.."], { env: env(true) });
+    expect(r.status).not.toBe(0);
+    expect(existsSync(join(process.cwd(), "seo-outil"))).toBe(false);
+  });
+
+  it.each(["seo-outil", "seo-outil/audits-plan", "fichier"])(
+    "lien symbolique vers le dépôt public (%s) : rien n'est écrit",
+    (cas) => {
+      const cible = mkdtempSync(join(process.cwd(), ".audit-cible-"));
+      try {
+        if (cas === "seo-outil") {
+          rmSync(join(prive, "seo-outil"), { recursive: true, force: true });
+          symlinkSync(cible, join(prive, "seo-outil"));
+        } else if (cas === "seo-outil/audits-plan") {
+          symlinkSync(cible, join(prive, "seo-outil/audits-plan"));
+        } else {
+          mkdirSync(dirname(sortie()), { recursive: true });
+          // Cible absente : un lien pendant créerait le fichier dans le dépôt public.
+          symlinkSync(join(cible, "fuite.md"), sortie());
+        }
+        const r = spawnSync("node", args(), { env: env(true) });
+        expect(r.status).not.toBe(0);
+        expect(readdirSync(cible)).toEqual([]);
+      } finally {
+        rmSync(cible, { recursive: true, force: true });
+      }
+    },
+  );
 
   it("R12 lance ce script chaque mois, et ses sorties restent privées", () => {
     const t = readFileSync(".claude/agents/seo-auditeur.md", "utf8");

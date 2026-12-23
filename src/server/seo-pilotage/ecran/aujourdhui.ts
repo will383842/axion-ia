@@ -268,6 +268,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: true,
   },
   {
+    cle: "sources-trafic",
+    libelle: "Visites venues des autres moteurs et des IA",
+    cadence: "chaque lundi",
+    quotidienne: false,
+  },
+  {
     cle: "enrichis-serie",
     libelle: "Courbe des résultats enrichis (estimation)",
     cadence: "chaque jour",
@@ -283,12 +289,6 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     cle: "entite",
     libelle: "Mêmes faits sur l'entreprise partout (registre, JSON-LD, llms, Wikidata)",
     cadence: "le 1er de chaque mois",
-    quotidienne: false,
-  },
-  {
-    cle: "sources-trafic",
-    libelle: "Visites venues des autres moteurs et des IA",
-    cadence: "chaque lundi",
     quotidienne: false,
   },
 ];

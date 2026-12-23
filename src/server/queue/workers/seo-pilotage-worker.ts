@@ -124,6 +124,9 @@ export const TACHES_SEO_PILOTAGE = [
   // P-obs-6 : relevé horaire Cloudflare, À LA FIN (un ancien worker l'ignore : tâche inconnue).
   // Éteint par `EXPLORATION_HORAIRE_ENABLED`.
   "analytique-horaire",
+  // R18 : autres moteurs et IA, hebdomadaire, À LA FIN (un ancien worker l'ignore).
+  // Éteinte par `SOURCES_TRAFIC_ENABLED`.
+  "sources-trafic",
   // N13 : série quotidienne des résultats enrichis par type, À LA FIN (un ancien worker l'ignore : tâche
   // inconnue). Éteinte par `SEO_ENRICHIS_SERIE_ENABLED`.
   "enrichis-serie",
@@ -132,9 +135,6 @@ export const TACHES_SEO_PILOTAGE = [
   "plans-du-site",
   // P-ia-13 : sonde mensuelle des faits d'entité. Éteinte par `ENTITE_SONDE_ENABLED`.
   "entite",
-  // R18 : autres moteurs et IA, hebdomadaire, À LA FIN (un ancien worker l'ignore).
-  // Éteinte par `SOURCES_TRAFIC_ENABLED`.
-  "sources-trafic",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -186,8 +186,6 @@ export interface TachesInjectees {
   readonly volumesMotsCles?: TacheInjectee;
   /** Lot 22 : source « opportunités » de la file maj-articles (propositions seulement). */
   readonly propositionsMaj?: TacheInjectee;
-  /** Sources du lot 21 (graphe interne, CSV déposé, liens entrants Bing). Absentes : « non branché ». */
-  readonly sourcesLiens?: import("@/server/seo-pilotage/liens/tache").SourcesLiens;
   /** P-bing-5 : lectures Bing du relevé quotidien (client du contenu automatisé). Absentes : la tâche saute. */
   readonly lecturesBingJour?: import("@/server/seo-pilotage/bing").LecturesBingJour;
   /** Maillage par lots tournants (R9) : plan, lecture de page, stockage d'état. Absent : « non branché ». */
