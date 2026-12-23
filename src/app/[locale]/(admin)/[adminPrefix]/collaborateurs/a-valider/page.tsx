@@ -11,9 +11,14 @@ import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { PhotoApporteurDecision } from "@/components/admin/collaborateurs/PhotoApporteurDecision";
-import { CRITERES_PHOTO, aAccordPageV2 } from "@/features/apporteurs-reseau/page-equipe-regles";
+import {
+  CRITERES_PHOTO,
+  aAccordPageV2,
+  photoBloquePublication,
+} from "@/features/apporteurs-reseau/page-equipe-regles";
 import { PrecisionsPageForm } from "@/components/admin/collaborateurs/PrecisionsPageForm";
 import { CollaborateurForm } from "@/components/admin/collaborateurs/CollaborateurForm";
+import { BilanMiseEnLigne } from "@/components/admin/collaborateurs/bilan-mise-en-ligne";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { prisma } from "@/lib/prisma";
 import { lireSimilarites } from "@/server/equipe/textes/similarites";
@@ -32,7 +37,6 @@ import {
 } from "@/components/admin/collaborateurs/PreparationAgents";
 import { lireBlocagesAgents, lirePreparationsAgents } from "@/server/equipe/chef/lecture-console";
 import { lireExamenConsole } from "@/components/admin/collaborateurs/examen-donnees";
-import { peutForcerPublication } from "@/components/admin/collaborateurs/forcage-autorise";
 import { visibiliteDe } from "@/components/admin/collaborateurs/visibilite-de";
 import { ficheInitiale } from "@/components/admin/collaborateurs/fiche-initiale";
 import { chargerTextesConsole } from "@/components/admin/collaborateurs/textes-de-la-page-donnees";
@@ -129,7 +133,6 @@ export default async function AValiderPage({
   }
 
   const superAdmin = acces.role === "super_admin";
-  const peutForcer = await peutForcerPublication();
   const examens = new Map(
     await Promise.all(
       (fiches ?? []).map(async ({ m }) => [m.id, await lireExamenConsole(m)] as const),
@@ -163,6 +166,7 @@ export default async function AValiderPage({
           ← Retour aux collaborateurs
         </Link>
       </p>
+      <BilanMiseEnLigne />
       <BlocAmeliorationTextes retour={`${retour}/a-valider`} superAdmin={superAdmin} />
       {fiches === null ? (
         <p>Indisponible (migration en attente ?).</p>
@@ -297,7 +301,9 @@ export default async function AValiderPage({
                       Photo :{" "}
                       {m.photoValideeAt
                         ? `validée le ${JOUR(m.photoValideeAt)}`
-                        : "pas encore validée : la fiche ne peut pas être publiée."}
+                        : m.photoEtat === "a_refaire"
+                          ? "à refaire. Vous avez demandé une autre photo : attendez la nouvelle, ou validez celle-ci avec le bouton photo."
+                          : "pas encore validée. Valider et mettre en ligne valide aussi cette photo."}
                     </p>
                     <ul className="list-disc pl-5">
                       {CRITERES_PHOTO.map((c) => (
@@ -341,8 +347,13 @@ export default async function AValiderPage({
                 etat={examens.get(m.id)?.etat ?? "indisponible"}
                 examen={examens.get(m.id)?.examen ?? null}
                 raisons={examens.get(m.id)?.raisons ?? []}
-                peutForcer={peutForcer}
                 resultat={resultatExamen}
+                photo={
+                  photoBloquePublication(m) &&
+                  (m.photoKind === "reelle" || m.photoEtat === "a_refaire")
+                    ? { aRefaire: m.photoEtat === "a_refaire", surAValider: true }
+                    : undefined
+                }
               />
 
               <VisibleParGoogle visibilite={visibiliteDe(m)} />
