@@ -40,7 +40,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { CollaborateursProches } from "@/components/equipe/CollaborateursProches";
 import { Link } from "@/i18n/navigation";
 import { getBlogArticlesByVille } from "@/server/content-gen/blog/get-articles-by-ville";
-import { hasVilleHeroImage } from "@/content/villes/hero-images-map";
+import { hasVilleHeroImage, VERSION_PHOTOS_VILLES } from "@/content/villes/hero-images-map";
 import { fmtPopulation } from "@/lib/intl";
 
 import { getRegion } from "@/content/regions";
@@ -331,7 +331,7 @@ export default async function VillePage({ params }: Props) {
               <div className="hidden lg:block">
                 <Illustration
                   slot="VILLE-01-hero"
-                  src={`/villes-hero/${ville.slug}.avif`}
+                  src={`/villes-hero/${ville.slug}.avif?v=${VERSION_PHOTOS_VILLES}`}
                   aspectRatio="1:1"
                   filenameTarget={`public/villes-hero/${ville.slug}.avif`}
                   alt={`Vue de ${ville.nameFr}`}

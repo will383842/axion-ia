@@ -7,6 +7,10 @@
 // `public/villes-hero/{slug}.{format}` puis ajouter le slug à la constante.
 // Ou ré-exécuter `pnpm tsx scripts/process-villes-hero-images.ts`.
 
+// À augmenter quand une photo est refaite sous le même nom (cache navigateur et
+// /_next/image gardés un an) ; reporter la valeur dans `localPatterns` (next.config.ts).
+export const VERSION_PHOTOS_VILLES = "2";
+
 export const VILLES_WITH_HERO_IMAGE: ReadonlySet<string> = new Set([
   "aix-en-provence",
   "amiens",
