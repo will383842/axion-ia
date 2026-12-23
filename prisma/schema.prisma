@@ -19817,6 +19817,25 @@ model GscPageJour {
   @@map("gsc_page_jours")
 }
 
+/// Archive jour × type d'apparence dans les résultats Google (P-mesure-2), recherche web.
+/// rgpd: technique — compteurs agrégés par type d'affichage ; aucune donnée sur une personne
+model GscApparenceJour {
+  id          Int      @id @default(autoincrement())
+  jour        DateTime @db.Date
+  type        String   @db.VarChar(80)
+  clics       Int      @default(0)
+  impressions Int      @default(0)
+  ctr         Float    @default(0)
+  position    Float    @default(0)
+  /// Jour récent, encore susceptible de changer (`dataState: all`).
+  provisoire  Boolean  @default(false)
+  creeLe      DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([jour, type], map: "gsc_apparence_jours_jour_type_key")
+  @@index([type, jour], map: "gsc_apparence_jours_type_jour_idx")
+  @@map("gsc_apparence_jours")
+}
+
 /// Dictionnaire des requêtes (texte unique). Le texte passe le filtre de données personnelles
 /// AVANT stockage (e-mail, téléphone, nom connu) ; ligne purgée sous 3 impressions cumulées
 /// sur 90 jours (seul l'agrégat de la page reste).
