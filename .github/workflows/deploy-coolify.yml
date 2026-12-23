@@ -1211,6 +1211,10 @@ jobs:
           # l'avertissement est supprime quand NODE_ENV=production.
           BING_WMT_API_KEY: ${{ secrets.BING_WMT_API_KEY }}
           NEXT_PUBLIC_SITE_URL: "https://axion-ia.com"
+          # P-bing-5 : ce ping soumet aussi à Bing, donc même garde de quota que le site et le
+          # worker (variables du dépôt ; absentes = éteinte). Aucun job n'attend celui-ci.
+          BING_QUOTA_GARDE_ENABLED: ${{ vars.BING_QUOTA_GARDE_ENABLED }}
+          BING_QUOTA_PLAFOND_JOUR: ${{ vars.BING_QUOTA_PLAFOND_JOUR }}
         run: |
           set -uo pipefail
           if [ -z "${INDEXNOW_KEY:-}" ]; then

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { planifierEnvoiBing } from "../bing-wmt-quota";
 import { submitUrlsToBingDetaille } from "../bing-wmt-submit";
@@ -43,10 +45,21 @@ describe("planifierEnvoiBing", () => {
 describe("plafond déclaré incohérent", () => {
   it("bien plus haut que le quota réel : on retombe sur la règle du restant", () => {
     const q = { dailyQuota: 100, monthlyQuota: null };
-    expect(planifierEnvoiBing(50, q, 10_000, { jour: 100 })).toMatchObject({
+    // Jugé sur plusieurs jours : jamais plus de 100 vus pour un plafond de 10 000.
+    const vu = { jour: 100, maxRecent: 100, joursVus: 3 };
+    expect(planifierEnvoiBing(50, q, 10_000, vu)).toMatchObject({
       envoyer: 50,
       incoherent: true,
     });
+  });
+  it("plafond juste, début à 5 : la garde retient tout et l'alerte reste", () => {
+    const q = { dailyQuota: 5, monthlyQuota: null };
+    const r = planifierEnvoiBing(10, q, 100, { jour: 5, maxRecent: 5, joursVus: 1 });
+    expect(r).toEqual({ envoyer: 0, retenues: 10, alerte: true });
+    // Des jours précédents où le restant était haut : même conclusion.
+    expect(planifierEnvoiBing(10, q, 100, { jour: 5, maxRecent: 100, joursVus: 5 }).envoyer).toBe(
+      0,
+    );
   });
   it("cohérent et vraiment consommé : l'arrêt à 90 % tient", () => {
     const q = { dailyQuota: 10, monthlyQuota: null };
@@ -94,6 +107,7 @@ describe("garde avant SubmitUrlBatch", () => {
     );
     return etat;
   };
+  const ilYA = (j: number) => new Date(Date.now() - j * 86_400_000).toISOString().slice(0, 10);
   const urls = Array.from({ length: 10 }, (_, i) => `https://axion-ia.com/fr/p${i}`);
 
   it("éteinte : aucun appel de quota", async () => {
@@ -119,10 +133,27 @@ describe("garde avant SubmitUrlBatch", () => {
   it("allumée : plafond déclaré trop haut, les envois partent et l'incohérence est journalisée", async () => {
     vi.stubEnv("BING_QUOTA_GARDE_ENABLED", "true");
     vi.stubEnv("BING_QUOTA_PLAFOND_JOUR", "10000");
+    memoire.set("seo:bing-quota-debut", { vus: { [ilYA(1)]: 100, [ilYA(2)]: 100 } });
     const bing = bingSimule(100);
     await submitUrlsToBingDetaille(urls);
     expect(bing.envoyees).toBe(10);
     expect(journaux.join(" ")).toContain("BING_QUOTA_PLAFOND_JOUR incohérent");
+  });
+  it("la mémoire garde le plus grand restant des derniers jours, 14 au plus", async () => {
+    vi.stubEnv("BING_QUOTA_GARDE_ENABLED", "true");
+    memoire.set("seo:bing-quota-debut", { vus: { [ilYA(1)]: 80, [ilYA(30)]: 999 } });
+    bingSimule(100);
+    await submitUrlsToBingDetaille(urls);
+    const v = memoire.get("seo:bing-quota-debut") as { vus: Record<string, number> };
+    expect(v.vus).toEqual({ [ilYA(1)]: 80, [ilYA(0)]: 100 });
+  });
+  it("limite documentée : deux envois simultanés lisent le même restant et dépassent 90 %", async () => {
+    vi.stubEnv("BING_QUOTA_GARDE_ENABLED", "true");
+    const bing = bingSimule(10);
+    await Promise.all([submitUrlsToBingDetaille(urls), submitUrlsToBingDetaille(urls)]);
+    expect(bing.envoyees).toBe(18);
+    const source = readFileSync(join(process.cwd(), "src/lib/seo/bing-wmt-submit.ts"), "utf8");
+    expect(source).toContain("LIMITE : aucun verrou entre envois simultanés");
   });
   it("allumée : 400 InvalidApiKey → refus, rien ne part", async () => {
     vi.stubEnv("BING_QUOTA_GARDE_ENABLED", "true");

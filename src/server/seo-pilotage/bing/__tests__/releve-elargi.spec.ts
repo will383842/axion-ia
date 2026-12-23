@@ -152,7 +152,13 @@ describe("lireAlertesBing, clé et quota", () => {
         contentGenConfig: {
           findUnique: async (a: { where: { key: string } }) =>
             debut !== undefined && a.where.key === "seo:bing-quota-debut"
-              ? { value: { jour: "2026-12-23", restantJour: debut } }
+              ? {
+                  value: {
+                    jour: "2026-12-23",
+                    restantJour: debut,
+                    vus: { "2026-12-21": debut, "2026-12-22": debut },
+                  },
+                }
               : null,
         },
       } as never,
@@ -201,5 +207,52 @@ describe("relevé mensuel partiel", () => {
     lus.length = 0;
     await passer();
     expect(lus).toEqual([]);
+  });
+});
+
+describe("lireAlertesBing, sans plafond ou avec un début bas", () => {
+  const lire = (
+    restants: ReadonlyArray<readonly [string, number]>,
+    env: Record<string, string>,
+    memoire: unknown = null,
+  ) =>
+    lireAlertesBing(
+      {
+        seoMotifJour: {
+          findMany: async () =>
+            restants.map(([date, nombre]) => ({
+              date: new Date(`${date}T00:00:00Z`),
+              motif: "quota_soumission_jour",
+              nombre,
+            })),
+        },
+        contentGenConfig: {
+          findUnique: async (a: { where: { key: string } }) =>
+            a.where.key === "seo:bing-quota-debut" && memoire ? { value: memoire } : null,
+        },
+      } as never,
+      MAINTENANT,
+      { BING_RELEVE_ELARGI_ENABLED: "true", ...env },
+    ).then((a) => a.map((x) => x.cle));
+
+  it("sans plafond : 80 % du plus grand restant vu ces derniers jours", async () => {
+    const jours = [
+      ["2026-12-23", 10],
+      ["2026-12-22", 100],
+    ] as const;
+    expect(await lire(jours, {})).toEqual(["bing-quota-80"]);
+    expect(await lire([["2026-12-23", 90], jours[1]], {})).toEqual([]);
+    // Un seul relevé : rien à quoi comparer.
+    expect(await lire([jours[0]], {})).toEqual([]);
+  });
+  it("sans plafond : le repère des envois compte aussi", async () => {
+    const memoire = { vus: { "2026-12-22": 100 } };
+    expect(await lire([["2026-12-23", 10]], {}, memoire)).toEqual(["bing-quota-80"]);
+  });
+  it("plafond juste, début à 5 : l'alerte 80 % n'est pas perdue", async () => {
+    const memoire = { jour: "2026-12-23", restantJour: 5, vus: { "2026-12-23": 5 } };
+    expect(await lire([["2026-12-23", 5]], { BING_QUOTA_PLAFOND_JOUR: "100" }, memoire)).toEqual([
+      "bing-quota-80",
+    ]);
   });
 });

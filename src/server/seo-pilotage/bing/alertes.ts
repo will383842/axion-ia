@@ -13,6 +13,8 @@ export interface ReleveBingPourAlertes {
   readonly cleRefusee: number | null;
   readonly quotaRestant: number | null;
   readonly plafond: number | null;
+  /** `plafond` n'est pas déclaré : c'est le plus grand restant vu ces derniers jours. */
+  readonly plafondEstime?: boolean;
   /** `BING_QUOTA_GARDE_ENABLED` allumé : l'envoi s'arrête seul à 90 %. */
   readonly gardeActive?: boolean;
   readonly mensuel: Pick<InstantaneMensuelBing, "mois" | "changements"> | null;
@@ -36,7 +38,9 @@ export function alertesBing(r: ReleveBingPourAlertes): Alerte[] {
       sortie.push({
         cle: "bing-quota-80",
         titre: "Quota de soumission Bing presque épuisé",
-        quoi: `${Math.round(part * 100)} % du quota de soumission du jour est consommé.`,
+        quoi: `${Math.round(part * 100)} % du quota de soumission du jour est consommé${
+          r.plafondEstime ? " (estimé d'après le plus grand restant vu ces derniers jours)" : ""
+        }.`,
         action: r.gardeActive
           ? "Rien à soumettre à la main aujourd'hui ; à 90 % l'envoi s'arrête seul."
           : "Rien à soumettre à la main aujourd'hui. La garde de quota est éteinte (`BING_QUOTA_GARDE_ENABLED`) : l'envoi ne s'arrête pas seul.",
@@ -68,11 +72,17 @@ export async function lireAlertesBing(
     const dernier = (m: string) => (releve && !releve.perime ? (releve.dernier[m] ?? null) : null);
     const restant = dernier("quota_soumission_jour");
     let plafond = plafondDeclare(env);
-    if (plafond !== null && restant !== null) {
+    let plafondEstime = false;
+    if (restant !== null) {
       const repere = await prisma.contentGenConfig.findUnique({ where: { key: CLE_QUOTA_DEBUT } });
-      // Plafond incohérent : pas de pourcentage inventé.
-      if (!plafondCoherent(plafond, restant, debutConnu(repere?.value, maintenant).jour)) {
-        plafond = null;
+      const debut = debutConnu(repere?.value, maintenant);
+      if (plafond === null) {
+        // Sans plafond déclaré : le plus grand restant vu récemment (relevés et envois) en tient lieu.
+        const vu = Math.max(releve?.quotaVuMax ?? 0, debut.maxRecent ?? 0);
+        plafond = vu > 0 ? vu : null;
+        plafondEstime = true;
+      } else if (!plafondCoherent(plafond, restant, debut)) {
+        plafond = null; // Plafond incohérent : pas de pourcentage inventé.
       }
     }
     const snap = await prisma.contentGenConfig.findUnique({ where: { key: CLE_MENSUEL_BING } });
@@ -81,6 +91,7 @@ export async function lireAlertesBing(
       cleRefusee: releve?.dernier["cle_refusee"] ?? null,
       quotaRestant: restant,
       plafond,
+      plafondEstime,
       gardeActive: env["BING_QUOTA_GARDE_ENABLED"] === "true",
       // Seul le relevé du mois en cours alerte : un instantané figé ne revient pas sans fin.
       mensuel:

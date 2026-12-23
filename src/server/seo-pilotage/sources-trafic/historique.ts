@@ -12,14 +12,31 @@ export const seChevauchent = (
   b: Pick<SemaineSources, "debut" | "fin">,
 ): boolean => a.debut <= b.fin && a.fin >= b.debut;
 
-/** La semaine ajoutée remplace celles qu'elle recouvre, même en partie. */
+function jours(s: Pick<SemaineSources, "debut" | "fin">): number[] {
+  const sortie: number[] = [];
+  for (let t = Date.parse(s.debut); t <= Date.parse(s.fin); t += 86_400_000) sortie.push(t);
+  return sortie;
+}
+
+/**
+ * La semaine ajoutée remplace celle qui commence le même jour, et toute semaine dont CHAQUE jour est
+ * couvert par les autres. Un recouvrement partiel est gardé : sinon un second passage avant 7 jours
+ * efface des jours que rien d'autre ne couvre. Chaque point reste un total sur 7 jours, jamais sommé.
+ */
 export function ajouterSemaine(
   historique: ReadonlyArray<SemaineSources>,
   semaine: SemaineSources,
 ): SemaineSources[] {
-  return [...historique.filter((s) => !seChevauchent(s, semaine)), semaine]
-    .sort((a, b) => a.debut.localeCompare(b.debut))
-    .slice(-SEMAINES_MAX);
+  let gardees = [...historique.filter((s) => s.debut !== semaine.debut), semaine].sort((a, b) =>
+    a.debut.localeCompare(b.debut),
+  );
+  // Les plus récentes d'abord : une semaine intermédiaire s'efface avant les régulières.
+  for (const s of [...gardees].reverse()) {
+    if (s === semaine) continue;
+    const couverts = new Set(gardees.filter((x) => x !== s).flatMap(jours));
+    if (jours(s).every((j) => couverts.has(j))) gardees = gardees.filter((x) => x !== s);
+  }
+  return gardees.slice(-SEMAINES_MAX);
 }
 
 export interface SourcesEcran {
@@ -68,7 +85,8 @@ export async function lireSourcesEcran(
     try {
       apple = (await prisma.robotIaJour.findMany({
         where: {
-          robot: { startsWith: "Applebot" },
+          // Le relevé des robots écrit le jeton en minuscules (`classerUserAgent`).
+          robot: { startsWith: "applebot" },
           date: { gte: new Date(maintenant.getTime() - 7 * 86_400_000) },
         },
         select: { date: true, nombre: true },
