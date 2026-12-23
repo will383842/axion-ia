@@ -38,6 +38,7 @@ import { GET as index } from "@/app/sitemap-index.xml/route";
 import { GET as plan } from "@/app/sitemaps/equipe.xml/route";
 import { dateRevisionFondateur } from "@/lib/equipe/date-fondateur";
 import { membreDepuisProvisoire } from "@/lib/equipe/depuis-provisoire";
+import type { MembrePublic } from "@/lib/equipe/depuis-membre";
 import { REVISION_GABARIT_GENERIQUE } from "@/lib/equipe/revision-generique";
 
 const generique = (enLigne: string) => ({
@@ -47,6 +48,38 @@ const generique = (enLigne: string) => ({
   ville: null,
   signeAt: new Date("2026-11-01T00:00:00Z"),
   provisoireEnLigneAt: new Date(enLigne),
+});
+
+// Fiche publiée (complète), à côté de la page générique.
+const publiee = (modifiee: string): MembrePublic => ({
+  slug: "sacha",
+  category: "developpeur",
+  firstName: "Sacha",
+  organizationName: null,
+  jobTitle: "Développeuse",
+  headline: "Elle construit des outils pour les TPE.",
+  bioMd: null,
+  skills: [],
+  languages: [],
+  categoryAnswers: null,
+  questionnaireVersion: null,
+  linkedinUrl: null,
+  websiteUrl: null,
+  citySlug: null,
+  afficherVille: true,
+  departmentCode: null,
+  locationLabel: null,
+  latitude: null,
+  longitude: null,
+  showOnMap: false,
+  photoKind: "avatar",
+  photoUrl256: null,
+  photoUrl1024: null,
+  photoAlt: null,
+  photoConsentAt: null,
+  linkedinConsentAt: null,
+  publishedAt: new Date("2026-11-01T00:00:00Z"),
+  updatedAt: new Date(modifiee),
 });
 
 const bloc = (xml: string, chemin: string) =>
@@ -100,9 +133,30 @@ describe("date des pages génériques", () => {
     expect(await dateIndex()).toBe(dateRevisionFondateur().toISOString());
   });
 
-  it("date dans le futur : ignorée par l'index", async () => {
+  it("date dans le futur : ignorée par l'index, et pas de lastmod dans equipe.xml", async () => {
     h.provisoires.mockResolvedValue([generique("2999-01-01T00:00:00Z")]);
+    h.membres.mockResolvedValue([publiee("2999-01-01T00:00:00Z")]);
     expect(await dateIndex()).toBe(dateRevisionFondateur().toISOString());
+    const xml = await (await plan()).text();
+    expect(xml).toContain("/fr/equipe/camille-lyon</loc>");
+    expect(xml).toContain("/fr/equipe/sacha</loc>");
+    expect(xml).not.toContain("2999-");
+    expect(bloc(xml, "/fr/equipe/camille-lyon")).toBeUndefined();
+    expect(bloc(xml, "/fr/equipe/sacha")).toBeUndefined();
+  });
+
+  it("fiche publiée et page générique ensemble : chacune sa date, l'index prend la plus récente", async () => {
+    h.membres.mockResolvedValue([publiee("2027-01-15T08:00:00Z")]);
+    h.provisoires.mockResolvedValue([generique(AVANT)]);
+    const xml = await (await plan()).text();
+    expect(bloc(xml, "/fr/equipe/sacha")).toBe("2027-01-15T08:00:00.000Z");
+    // Écrite en dur : la fusion de la PR 4402.
+    expect(bloc(xml, "/fr/equipe/camille-lyon")).toBe("2026-12-22T05:01:45.000Z");
+    expect(await dateIndex()).toBe("2027-01-15T08:00:00.000Z");
+
+    // Et l'inverse : la page générique est la plus récente.
+    h.provisoires.mockResolvedValue([generique(APRES)]);
+    expect(await dateIndex()).toBe("2027-02-01T09:00:00.000Z");
   });
 
   it("images-equipe.xml et le plan « pages » ne changent pas", async () => {
