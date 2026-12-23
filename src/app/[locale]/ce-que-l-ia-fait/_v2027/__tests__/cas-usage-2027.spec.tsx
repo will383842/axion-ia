@@ -236,11 +236,14 @@ describe.each(PAGES)("$nom", (p) => {
     expect(brut).not.toMatch(/reviewedBy/);
   });
 
-  it("boutons d'appel : tous vers /fr/appel avec « depuis », pas plus de deux dans le corps", () => {
+  it("boutons d'appel : tous vers /fr/appel nu, emplacement dans l'événement (H10), pas plus de deux dans le corps", () => {
     const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
     expect(appels.length).toBeGreaterThanOrEqual(1);
     expect(appels.length).toBeLessThanOrEqual(2);
-    for (const a of appels) expect(a).toBe(`/fr/appel?depuis=${p.depuis}`);
+    for (const a of appels) expect(a).toBe("/fr/appel");
+    expect(
+      html.split(`plausible-event-name=Appel+clic plausible-event-depuis=${p.depuis}"`),
+    ).toHaveLength(appels.length + 1);
   });
 
   it("micro-ligne d'appel (A13) et mention de production (A12) présentes, sans signature ni pastille", () => {

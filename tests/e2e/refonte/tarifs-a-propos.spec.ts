@@ -132,8 +132,10 @@ for (const p of PAGES) {
     }) => {
       await activerApercu(page);
       await page.goto(p.url);
-      const href = await page.locator("a.p27-btn").first().getAttribute("href");
-      expect(href).toBe(`/fr/appel?depuis=${p.cle}-hero`);
+      // H10 : lien nu ; l'emplacement part dans l'événement Plausible « Appel clic » (classe du lien).
+      const bouton = page.locator("a.p27-btn").first();
+      await expect(bouton).toHaveAttribute("href", "/fr/appel");
+      await expect(bouton).toHaveClass(new RegExp(`plausible-event-depuis=${p.cle}-hero(\\s|$)`));
       const texte = await texteDuMain(page);
       const montants = [...texte.matchAll(/\d[\d ]*\s?€/g)].map((m) => m[0].trim());
       for (const m of montants) expect(["1 490 €", "10 000 €"], m).toContain(m);

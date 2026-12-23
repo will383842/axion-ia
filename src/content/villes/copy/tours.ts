@@ -85,7 +85,7 @@ export const TOURS_COPY: VilleCopy = {
           "Le pôle S2E2 (Smart Electricity, siège Tours) génère un tissu de PME et ETI spécialisées en réseaux intelligents et efficacité énergétique — terrain fertile pour des cas IA sur la maintenance prédictive, l'optimisation énergétique et la documentation technique.",
           "L'Université de Tours (Rabelais), Polytech et l'ESCEM alimentent un vivier de PME tech et de startups (Mame, Village by CA, French Tech Loire Valley) habitués aux innovations mais parfois en retard sur les déploiements IA opérationnels.",
           "Nos consultants se déplacent sur site dans tout Tours Métropole (Tours centre, Joué-lès-Tours, Saint-Pierre-des-Corps, Chambray-lès-Tours, Saint-Cyr-sur-Loire, Saint-Avertin) — restitution toujours en présentiel.",
-          "Tarifs publics affichés : aucun devis opaque, vous savez exactement ce que vous payez avant de signer, que vous soyez une TPE du Vieux-Tours ou une PME industrielle du parc Granges-Galand.",
+          "Un devis clair, établi après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer, que vous soyez une TPE du Vieux-Tours ou une PME industrielle du parc Granges-Galand.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
@@ -160,7 +160,7 @@ export const TOURS_COPY: VilleCopy = {
           },
           {
             q: "Différence avec un audit cabinet traditionnel ou un intégrateur ERP ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des généralistes. Tarifs publics affichés, pas de devis à six chiffres. Méthode condensée plutôt que de longues missions. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez — y compris votre propre DSI ou un intégrateur local.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des généralistes. Devis clair, établi après un premier échange gratuit. Méthode condensée plutôt que de longues missions. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez — y compris votre propre DSI ou un intégrateur local.",
           },
           {
             q: "Faut-il être déjà avancé sur l'IA pour commander un audit à Tours ?",
@@ -990,7 +990,7 @@ export const TOURS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Tours ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME) et votre périmètre industriel ou tertiaire.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis écrit noir sur blanc après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre industriel ou tertiaire.",
     },
     {
       q: "Avez-vous des références dans les secteurs industriels de Tours (semi-conducteurs, énergie, automobile) ?",

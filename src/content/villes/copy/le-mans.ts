@@ -88,7 +88,7 @@ export const LE_MANS_COPY: VilleCopy = {
           "Le tissu de PME de services (transports, logistique, conseil, distribution) représente le gros des 11 301 établissements actifs — un terrain où l'audit IA, établi sur devis, trouve des tâches concrètes à étudier.",
           "La présence de Le Mans Université et du LAUM CNRS crée des passerelles entre la recherche appliquée et les projets IA opérationnels des entreprises du bassin.",
           "Restitutions toujours en présentiel au Mans ou sur site dans vos locaux : ateliers d'idéation, lecture du livrable avec votre comité de direction, plan d'attaque transmis en main propre.",
-          "Tarifs publics affichés, aucun devis opaque : vous savez exactement ce que vous payez avant de signer.",
+          "Un devis détaillé, préparé après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit.",
         ],
         methodology: [
@@ -163,7 +163,7 @@ export const LE_MANS_COPY: VilleCopy = {
           },
           {
             q: "Différence avec un cabinet de conseil traditionnel ou une ESN locale ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des généralistes conseil. Tarifs publics affichés, pas de devis à négocier pendant des semaines. Méthode condensée, orientée résultat immédiat sur vos vraies données. Aucun lock-in — vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des généralistes conseil. Devis détaillé, préparé après un premier échange gratuit. Méthode condensée, orientée résultat immédiat sur vos vraies données. Aucun lock-in — vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
           },
           {
             q: "Faut-il déjà avoir lancé des projets IA pour solliciter un audit ?",
@@ -985,7 +985,7 @@ export const LE_MANS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel au Mans ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis détaillé, préparé après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Avez-vous des références dans le secteur assurance au Mans ?",
