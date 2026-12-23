@@ -34,6 +34,8 @@ import { CATALOGUE_FICHES } from "@/features/apporteurs-reseau/supports/catalogu
 import { textesDeLaFiche } from "@/features/apporteurs-reseau/supports/fiches";
 import { ficheServices } from "@/features/apporteurs-reseau/supports/fiches/services";
 
+import { ANCIENNE_REGLE } from "./ancienne-regle-remboursement";
+
 const RACINE = resolve(__dirname, "../../..");
 const SRC = join(RACINE, "src");
 
@@ -77,9 +79,6 @@ const EXCEPTIONS: Readonly<Record<string, string>> = {
   "src/server/content-gen/knowledge/journee-ia-fiche.ts":
     "barrière : l'ancien seuil est un interdit de la fiche du générateur",
 };
-
-const ANCIENNE_REGLE =
-  /(?:3|trois) fois (?:le|son) prix|(?:n[’']atteign\w+|inférieur\w*)\s+(?:pas\s+)?(?:\d+|trois|cinq)\s+fois|4[   .]?470\s?(?:€|euros?|EUR)/;
 
 describe("une seule règle de remboursement : aucun texte ne la contredit", () => {
   const lus = fichiers(SRC);
