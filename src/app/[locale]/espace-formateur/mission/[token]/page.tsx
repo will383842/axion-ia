@@ -40,7 +40,7 @@ import { pageNouvelle } from "@/lib/refonte/choix";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Proposition de mission — Axion-IA",
+  title: { absolute: "Proposition de mission · Axion-IA.com" },
   robots: { index: false, follow: false },
 };
 

@@ -195,7 +195,9 @@ describe("écran 1 : deux portes, mention, aiguillage, créneaux", () => {
     expect(types).toContain("WebPage");
     expect(types).toContain("BreadcrumbList");
     expect(JSON.stringify(noeuds)).not.toMatch(/AggregateRating|ratingValue|review/i);
-    expect(jsonLdAppel2027()).toHaveLength(1);
+    // WebPage + Service (rebranché) : l'ancienne page émettait un Service, la version 2027 l'avait perdu.
+    expect(jsonLdAppel2027().map((n) => n["@type"])).toEqual(["WebPage", "Service"]);
+    expect(types).toContain("Service");
   });
 
   it("aucune valeur interdite, aucune durée, aucun prix", () => {
