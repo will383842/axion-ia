@@ -214,3 +214,67 @@ cible et une valeur `true`/`false` seulement.
 `SEO_GSC_QUOTA_ENABLED="true"` sur le worker (éteint par défaut) : les appels Search Analytics et les refus 429 sont comptés par tâche sur 10 minutes glissantes, en mémoire du worker. Alerte Telegram technique à 80 % du plafond (`SEO_GSC_QUOTA_10MIN`, défaut 12 000, soit 1 200 requêtes par minute) ou après 3 refus 429 ; dans ce second cas les appels suivants sont reportés (état « quota », le dernier relevé est gardé). Le quota de charge de Google n'a pas de chiffre publié : seul le nombre de requêtes est mesuré.
 
 Autres drapeaux de l'onglet « Équipe SEO », éteints par défaut (application) : `SEO_VALIDER_CORRECTION_ENABLED`, `SEO_FICHE_EQUIPE4_ENABLED`.
+
+## Retour arrière, interrupteur par interrupteur
+
+Sauf mention, « `false` » = la commande de la section « Commandes » avec `-f valeur=false`, même cible que
+l'allumage. Une clé absente de la liste fermée de `coolify-drapeau.yml` se met à `false` à la main dans
+Coolify, puis se redéploie (un « Restart » ne recharge pas les variables). Après : lire l'état avec
+`coolify-lire-drapeaux.yml` (ou `printenv` sur le conteneur) et vérifier « saute » au journal.
+
+| Interrupteur                         | Retour arrière                                                                                                                                                                                        |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BING_RELEVE_ENABLED`                | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `BING_VOLUMES_ENABLED`               | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `CITABILITE_ENABLED`                 | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `CONTENT_CHAINE_SUIVI`               | `false`. Plus de mesure des articles ; les lignes `contenu_resultats` restent.                                                                                                                        |
+| `CONTENT_PILOTAGE_ALERTES`           | `false`. Plus aucun envoi ensuite ; ce qui est déjà parti ne se rappelle pas.                                                                                                                         |
+| `CONTENT_PILOTAGE_SEO`               | `false` sur les deux. Arrête d'un coup la file et toutes les tâches du pilotage ; l'écran se ferme, rien n'est effacé.                                                                                |
+| `CONTENT_SUIVI_MOTS_CLES`            | `false` sur le worker. Plus de relevé J+14 ni de détail par mot-clé ; les lignes écrites restent.                                                                                                     |
+| `CONTROLE_IMAGES_ENABLED`            | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `CONTROLE_PUBLICATION_ENABLED`       | `false`. Plus aucun envoi ensuite ; ce qui est déjà parti ne se rappelle pas.                                                                                                                         |
+| `EXPLORATION_DOSSIERS_ENABLED`       | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `EXPLORATION_MAISON_ENABLED`         | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `EXPLORATION_SONDEUR_ROBOTS_ENABLED` | `false`, à la main dans Coolify (worker) puis redéploiement. Les mesures écrites restent.                                                                                                             |
+| `EXPLORATION_STATS_GSC_ENABLED`      | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `GSC_APPARENCES_ENABLED`             | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `GSC_HCU_MONITOR_ENABLED`            | Retirer la variable du worker puis redéployer : la surveillance n'est plus démarrée.                                                                                                                  |
+| `GSC_MARQUE_OFFICIELLE_ENABLED`      | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `GSC_SITEMAPS_LECTURE_ENABLED`       | `false` sur le site. La console ne lit plus la liste des sitemaps ; rien à défaire.                                                                                                                   |
+| `GSC_SITEMAP_SUBMIT_ENABLED`         | `false`. Plus de soumission du sitemap ; celles déjà faites ne se rappellent pas.                                                                                                                     |
+| `GSC_TYPES_ENABLED`                  | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `HOTE_ENABLED`                       | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `INDEXATION_CANONIQUE_ALERT_ENABLED` | `false`. Plus aucun envoi ensuite ; ce qui est déjà parti ne se rappelle pas.                                                                                                                         |
+| `INDEXATION_STAGNANT_ALERT_ENABLED`  | `false`. Plus aucun envoi ensuite ; ce qui est déjà parti ne se rappelle pas.                                                                                                                         |
+| `JSONLD_VALIDATEUR_ENABLED`          | `false` sur le site et le worker. Le contrôle, son alerte et son compteur s'arrêtent ; le site publié ne change pas.                                                                                  |
+| `LIENS_PILOTAGE_ENABLED`             | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `MAJ_ARTICLES_OPPORTUNITES`          | `false` sur les deux. Plus de nouvelle proposition ; celles déjà en file attendent à l'écran, rien n'est publié seul.                                                                                 |
+| `PROSPECTS_OBJECTIFS_ENABLED`        | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `SEO_ALERTES_TELEGRAM_ENABLED`       | `false`. Plus aucun envoi ensuite ; ce qui est déjà parti ne se rappelle pas.                                                                                                                         |
+| `SEO_ALERTES_VALEUR_ENABLED`         | `false`. Plus aucun envoi ensuite ; ce qui est déjà parti ne se rappelle pas.                                                                                                                         |
+| `SEO_BATTEMENT_ENABLED`              | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `SEO_COHERENCE_PLAN_ENABLED`         | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `SEO_CORRECTEUR_ENABLED`             | `false`. Aucun passage n'est branché : rien n'est ouvert, rien à défaire.                                                                                                                             |
+| `SEO_CORRECTIONS_AUTO_ENABLED`       | `false` sur le site ET le worker : toutes les adresses retirées reviennent au plan à la régénération suivante. Pour UNE adresse : « Écarter » sa proposition à l'écran (remise au passage quotidien). |
+| `SEO_DEPLOIEMENTS_RELEVE_ENABLED`    | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `SEO_EMPREINTES_ENABLED`             | `false`. Les dates de modification déjà notées restent en base et ne bougent plus.                                                                                                                    |
+| `SEO_IMPORT_GSC_ENABLED`             | `false` sur le site. Le dépôt d'export est fermé ; les lignes déjà importées restent.                                                                                                                 |
+| `SEO_INSPECTION_HORS_LISTE_ENABLED`  | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `SEO_INVENTAIRE_ENABLED`             | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `SEO_JOURNAL_DEPLOIEMENTS_ENABLED`   | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `SEO_MOTIFS_ALERTE_ENABLED`          | `false`. Plus aucun envoi ensuite ; ce qui est déjà parti ne se rappelle pas.                                                                                                                         |
+| `SEO_MOTIFS_JOUR_ENABLED`            | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `SEO_PROPOSITIONS_MOTIFS_ENABLED`    | `false`. Plus de nouvelle proposition ; les lignes ouvertes restent à valider ou à écarter à la main.                                                                                                 |
+| `SEO_ROBOTS_DIFF_ENABLED`            | `false`. Plus aucun envoi ensuite ; ce qui est déjà parti ne se rappelle pas.                                                                                                                         |
+| `SEO_SONDES_ENABLED`                 | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `SEO_VERIFICATEUR_ENABLED`           | `false` sur le worker. Les nouvelles lignes reviennent à J+21 / J+28 ; une ligne déjà commencée à J+7 finit son calendrier.                                                                           |
+| `SOURCES_SITE_ENABLED`               | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `SOURCES_SITE_INDEXNOW_ENABLED`      | `false`. Plus aucun signalement ; les adresses déjà envoyées à IndexNow ne se rappellent pas.                                                                                                         |
+| `TENDANCES_INDEXATION_ENABLED`       | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+
+### Interrupteurs neufs, pas encore posables par le workflow
+
+Éteints par défaut, à poser à la main dans Coolify tant que le workflow ne les liste pas :
+`SEO_VERIFICATEUR_ENABLED` (worker), `SEO_CORRECTIONS_AUTO_ENABLED` (site ET worker),
+`CONTENT_SUIVI_MOTS_CLES` (worker, avec `CONTENT_CHAINE_SUIVI`). `SEO_CORRECTEUR_ENABLED` n'a aucun
+appelant : ne pas le poser.

@@ -1,4 +1,5 @@
 import { VILLES_PUBLIABLES_CAP } from "@/generated/villes-publiables";
+import { cheminsRetiresDuPlan, filtrerEntreesRetirees } from "@/lib/seo/plan-retraits";
 import { porteQualiteVilleActive, villeIndexableParPorte } from "@/lib/villes-porte-qualite";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import type { MetadataRoute } from "next";
@@ -666,7 +667,11 @@ export default async function sitemap(props: {
   strict?: boolean;
 }): Promise<MetadataRoute.Sitemap> {
   const entrees = await construireSitemap(props);
-  return entrees.filter((e) => estIndexableAuPlan(e.url));
+  // K10-auto (éteint par défaut : ensemble vide) : adresses cassées retirées du plan.
+  return filtrerEntreesRetirees(
+    entrees.filter((e) => estIndexableAuPlan(e.url)),
+    await cheminsRetiresDuPlan(),
+  );
 }
 
 async function construireSitemap(props: {

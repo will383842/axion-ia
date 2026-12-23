@@ -6,6 +6,8 @@
 export const ECHEANCES = [
   { code: "j3", jours: 3 },
   { code: "j7", jours: 7 },
+  // J14 : seulement avec le suivi mot-clé par mot-clé (`mots-cles.ts`, éteint par défaut).
+  { code: "j14", jours: 14 },
   { code: "j28", jours: 28 },
   { code: "j90", jours: 90 },
 ] as const;
@@ -26,11 +28,15 @@ export function echeancesDues(
   publieLe: Date,
   dejaMesurees: ReadonlySet<string>,
   maintenant: Date,
+  avecJ14 = false,
 ): CodeEcheance[] {
   const aujourdhui = jourUtc(maintenant).getTime();
   const pub = jourUtc(publieLe);
   return ECHEANCES.filter(
-    (e) => !dejaMesurees.has(e.code) && ajouterJours(pub, e.jours).getTime() <= aujourdhui,
+    (e) =>
+      (avecJ14 || e.code !== "j14") &&
+      !dejaMesurees.has(e.code) &&
+      ajouterJours(pub, e.jours).getTime() <= aujourdhui,
   ).map((e) => e.code);
 }
 
