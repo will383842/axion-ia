@@ -115,7 +115,7 @@ describe("mode manuel : un humain assume les avertissements, B01 et B03 bloquent
   it("une faute de doctrine (B01) bloque l'édition", async () => {
     const d = deps();
     const r = await appliquerPorteMiseAJour(
-      entree({ corpsHtml: "<p>Nous venons de Grenoble.</p>" }),
+      entree({ corpsHtml: "<p>Nous sommes certifiés Qualiopi.</p>" }),
       "manuel",
       d,
       ON,

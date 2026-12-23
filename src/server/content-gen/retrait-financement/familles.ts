@@ -311,7 +311,6 @@ const INTERDITS_REMPLACEMENT = new RegExp(
     "france travail",
     "financ",
     "pris(?:e|es)? en charge",
-    "grenoble",
     "appel de cadrage",
     "aucun gain garanti",
   ].join("|"),

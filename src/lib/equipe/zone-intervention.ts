@@ -85,12 +85,6 @@ const GRANDES_VILLES_OUTRE_MER: Readonly<Record<string, ReadonlyArray<string>>> 
   mayotte: ["Mamoudzou", "Koungou", "Dembéni", "Dzaoudzi", "Bandraboua", "Chiconi"],
 };
 
-/**
- * Villes jamais proposées comme « grande ville » d'une région (règle éditoriale de Will : « Grenoble » ne
- * s'affiche que comme ville propre de la personne). Elle reste un choix de ville valide pour son apporteur.
- */
-const VILLES_NON_AFFICHEES: ReadonlySet<string> = new Set(["grenoble"]);
-
 function codeNormal(brut: string | null | undefined): string {
   const c = (brut ?? "").trim().toUpperCase();
   return /^\d$/.test(c) ? `0${c}` : c;
@@ -120,9 +114,9 @@ export function grandesVillesDeRegion(regionSlug: string): VilleDeZone[] {
   if (!region) return [];
   const outreMer = GRANDES_VILLES_OUTRE_MER[regionSlug];
   if (outreMer) return outreMer.map((nom) => ({ nom, slug: null, page: false }));
-  const villes = getVillesCoreByRegion(regionSlug)
-    .filter((v) => !VILLES_NON_AFFICHEES.has(v.slug))
-    .sort((a, b) => b.population - a.population || a.slug.localeCompare(b.slug));
+  const villes = [...getVillesCoreByRegion(regionSlug)].sort(
+    (a, b) => b.population - a.population || a.slug.localeCompare(b.slug),
+  );
   const prefecture = villes.find((v) => slugifier(v.nameFr) === slugifier(region.prefecture));
   const choisies = prefecture ? [prefecture] : [];
   for (const v of villes) {
