@@ -76,8 +76,9 @@ async function tracer(action: string, commissionId: string, changes: Record<stri
         changes: changes as object,
       },
     });
-  } catch {
+  } catch (err) {
     // La trace ne fait jamais échouer le geste.
+    signalerErreurReseau("appel non retenu : trace non écrite", err);
   }
 }
 

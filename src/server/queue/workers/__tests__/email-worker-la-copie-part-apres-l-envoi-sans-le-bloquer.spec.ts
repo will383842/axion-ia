@@ -133,7 +133,7 @@ describe("la copie de l'envoi", () => {
   });
 
   it("n'est pas écrite quand l'envoi échoue", async () => {
-    d.sendEmail.mockRejectedValue(new Error("SMTP 421"));
+    d.sendEmail.mockRejectedValue(Object.assign(new Error("SMTP 421"), { responseCode: 421 }));
     await expect(processeur()(job(DEVIS))).rejects.toThrow("SMTP 421");
     expect(d.copie).not.toHaveBeenCalled();
   });
