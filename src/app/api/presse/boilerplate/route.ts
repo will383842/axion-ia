@@ -80,7 +80,7 @@ export async function GET(): Promise<Response> {
     `Site : ${SITE_URL}`,
     "",
     RULE,
-    "Licence : texte libre de droits pour citation et reproduction presse.",
+    "Licence : texte à reprendre librement pour citation et reproduction presse.",
     "Attribution souhaitée : « Axion-IA ».",
     "",
   ].join("\n");
