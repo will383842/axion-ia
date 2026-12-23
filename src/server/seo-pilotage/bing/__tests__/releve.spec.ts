@@ -247,6 +247,20 @@ describe("tacheBingReleveJour (P-bing-5)", () => {
     expect(lire2.infoUrl).toHaveBeenCalledTimes(6);
   });
 
+  it("branche le relevé élargi avec des adresses absolues, sans perdre le relevé s'il échoue", async () => {
+    process.env["BING_RELEVE_ENABLED"] = "true";
+    process.env["BING_WMT_API_KEY"] = "k";
+    const elargi = vi.fn(async (_p: ReadonlyArray<string>) => {
+      throw new Error("x");
+    });
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const { deps, $transaction } = base({ ...lectures(), elargi } as never, 2);
+    const r = await tacheBingReleveJour(Object.assign(deps, { siteUrl: "https://exemple.test/" }));
+    expect(elargi).toHaveBeenCalledWith(["https://exemple.test/p0", "https://exemple.test/p1"]);
+    expect(r.issue).toBe("fait");
+    expect($transaction).toHaveBeenCalled();
+  });
+
   it("toutes lectures indisponibles : saute, aucune écriture", async () => {
     process.env["BING_RELEVE_ENABLED"] = "true";
     process.env["BING_WMT_API_KEY"] = "k";

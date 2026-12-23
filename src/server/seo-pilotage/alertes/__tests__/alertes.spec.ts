@@ -275,6 +275,17 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     return { deps, redis, envoyer, journaliser };
   }
 
+  it("les alertes Bing sont bien collectées (relevé élargi allumé)", async () => {
+    const f = fabrique({ env: { BING_RELEVE_ELARGI_ENABLED: "true" } });
+    Object.assign(f.deps.prisma, {
+      seoMotifJour: {
+        findMany: vi.fn(async () => [{ date: MAINTENANT, motif: "cle_refusee", nombre: 1 }]),
+      },
+    });
+    await tacheAlertes(f.deps);
+    expect(f.envoyer.mock.calls[0]?.[0].text).toContain("Clé Bing refusée");
+  });
+
   it("éteint par défaut : rien lu, rien envoyé", async () => {
     const { deps, envoyer, redis } = fabrique({ env: { CONTENT_PILOTAGE_ALERTES: "" } });
     expect(await tacheAlertes(deps)).toEqual({ issue: "saute", motif: "alertes_eteintes" });

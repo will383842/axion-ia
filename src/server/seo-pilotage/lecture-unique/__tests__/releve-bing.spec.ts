@@ -41,3 +41,23 @@ describe("construireReleveBing", () => {
     expect(ancien.dernier).toEqual({ plans_total: 3 });
   });
 });
+
+describe("construireReleveBing, liens et quota vus", () => {
+  const l = (date: string, motif: string, nombre: number) => ({
+    date: new Date(`${date}T00:00:00Z`),
+    motif,
+    nombre,
+  });
+  const maintenant = new Date("2026-12-23T08:00:00Z");
+  it("liens entrants anciens : périmés même si le reste du relevé est frais", () => {
+    const r = construireReleveBing(
+      [l("2026-12-23", "plans_total", 1), l("2026-12-10", "liens_entrants", 4)],
+      maintenant,
+    );
+    expect(r.perime).toBe(false);
+    expect(r.liensPerimes).toBe(true);
+    expect(
+      construireReleveBing([l("2026-12-22", "liens_entrants", 4)], maintenant).liensPerimes,
+    ).toBe(false);
+  });
+});

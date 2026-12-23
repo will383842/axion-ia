@@ -62,3 +62,28 @@ describe("SourcesTraficBloc", () => {
     expect(screen.getByText("Dernière semaine : Bing 4")).toBeDefined();
   });
 });
+
+describe("ReleveBingBlocs, erreurs signalées", () => {
+  it("un compteur d'erreur au-dessus de zéro : « attention », jamais « En règle »", () => {
+    render(<ReleveBingBlocs donnees={releve({ pages_issue_4xx: 2, plans_en_erreur: 1 })} />);
+    for (const t of ["Erreurs d'exploration Bing", "Sitemaps chez Bing"]) {
+      expect(carte(t).queryByText("En règle")).toBeNull();
+      expect(carte(t).getByText("Erreurs signalées par Bing")).toBeDefined();
+    }
+  });
+  it("quota restant à 0 : « attention »", () => {
+    render(<ReleveBingBlocs donnees={releve({ quota_soumission_jour: 0 })} />);
+    expect(carte("Quota de soumission Bing").getByText("Quota épuisé")).toBeDefined();
+  });
+  it("des plans connus et zéro erreur : « En règle »", () => {
+    render(<ReleveBingBlocs donnees={releve({ plans_total: 3, plans_en_erreur: 0 })} />);
+    expect(carte("Sitemaps chez Bing").getByText("En règle")).toBeDefined();
+  });
+  it("liens entrants anciens : marqués périmés", () => {
+    const liens = [{ jour: "2026-12-01", nombre: 4 }];
+    const { rerender } = render(<ReleveBingBlocs donnees={{ ...releve({}), liens }} />);
+    expect(carte("Liens entrants vus par Bing").queryByText("Périmé")).toBeNull();
+    rerender(<ReleveBingBlocs donnees={{ ...releve({}), liens, liensPerimes: true }} />);
+    expect(carte("Liens entrants vus par Bing").getByText("Périmé")).toBeDefined();
+  });
+});

@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ajouterSemaine, construireSourcesEcran, SEMAINES_MAX } from "../historique";
+import { classerUserAgent } from "../../geo/robots-ia";
+import {
+  ajouterSemaine,
+  construireSourcesEcran,
+  lireSourcesEcran,
+  SEMAINES_MAX,
+} from "../historique";
 import { classerSource } from "../sources";
 import { tacheSourcesTrafic } from "../tache";
 import type { SemaineSources } from "../types";
@@ -84,13 +90,24 @@ describe("historique hebdomadaire (R18)", () => {
     expect(h.map((s) => s.debut)).toEqual(["2026-12-07", "2026-12-14"]);
   });
 
-  it("passages à des jours différents : jamais deux semaines qui se chevauchent", async () => {
+  it("passages à des jours différents : recouvrement gardé quand des jours seraient perdus", async () => {
     stubPlausible(3);
     const h = await passage("2026-12-23", [sem7("2026-12-07", 4), sem7("2026-12-14", 5)]);
     expect(h.map((s) => [s.debut, s.fin, s.lignes[0]?.visites])).toEqual([
       ["2026-12-07", "2026-12-13", 4],
+      ["2026-12-14", "2026-12-20", 5],
       ["2026-12-16", "2026-12-22", 3],
     ]);
+  });
+
+  it("second passage avant 7 jours : aucun jour perdu", async () => {
+    stubPlausible(3);
+    // Semaines gardées du 7 au 20/12 ; second passage trois jours après (fenêtre du 17 au 23).
+    const h = await passage("2026-12-24", [sem7("2026-12-07", 4), sem7("2026-12-14", 5)]);
+    expect(h.map((s) => s.debut)).toEqual(["2026-12-07", "2026-12-14", "2026-12-17"]);
+    // Passage régulier suivant : la semaine intermédiaire, entièrement recouverte, disparaît.
+    const suite = await passage("2026-12-28", h);
+    expect(suite.map((s) => s.debut)).toEqual(["2026-12-07", "2026-12-14", "2026-12-21"]);
   });
 
   it("écran : périmé au-delà de 15 jours", () => {
@@ -102,6 +119,23 @@ describe("historique hebdomadaire (R18)", () => {
 });
 
 describe("Apple et écran", () => {
+  it("Applebot est lu sous le nom que le relevé des robots écrit", async () => {
+    const enregistre = classerUserAgent("Mozilla/5.0 (compatible; Applebot/0.1)")!.robot;
+    const e = await lireSourcesEcran(
+      {
+        contentGenConfig: { findUnique: async () => null },
+        robotIaJour: {
+          findMany: async (a: { where: { robot: { startsWith: string } } }) =>
+            enregistre.startsWith(a.where.robot.startsWith)
+              ? [{ date: new Date("2026-12-15T00:00:00Z"), nombre: 7 }]
+              : [],
+        },
+      } as never,
+      "cle",
+      new Date("2026-12-16T00:00:00Z"),
+    );
+    expect(e?.robotsApple).toBe(7);
+  });
   it("référent apple.com classé « apple » ; sans référent rien", () => {
     expect(classerSource("", "https://www.apple.com/x")).toBe("apple");
     expect(classerSource("Direct / None", "")).toBeNull();
