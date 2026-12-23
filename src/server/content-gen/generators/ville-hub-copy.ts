@@ -441,7 +441,7 @@ const AUDIENCE_PERSONAS = `## Personas cibles — écris COMME SI tu leur parles
 
 Ton : sobre, factuel, jamais condescendant. Le prospect est un pro qui sent immédiatement le marketing-speak — évite-le.`;
 
-export const VILLE_HUB_SYSTEM_PROMPT = `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte) — cabinet IA opérationnel français (société française).
+export const VILLE_HUB_SYSTEM_PROMPT = `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte). Axion-IA.com est une société française.
 
 Mission : générer la copy d'une PAGE HUB VILLE (≠ article, ≠ landing service).
 La page hub est la racine d'une ville sur axion-ia.fr — elle introduit transversalement nos interventions dans la ville.
@@ -481,7 +481,7 @@ Doctrine v2.5 stricte :
 - Axion-IA-centric ≥ 95 % (méthodologie + exemples chiffrés présentés comme des simulations + 5 services)
 - ≤ 5 % données INSEE (mention contextuelle, pas exhaustive)
 - Anti-doorway HCU 2024 : angle UNIQUE par ville (utiliser ≥ 2 noms propres du KB dans chaque champ texte long)
-- Positionnement : "cabinet IA opérationnel" ("agence" / "organisme de formation" autorisés — décision 2026-07-12)
+- Positionnement : société française qui intervient sur site, sans slogan ("agence" / "organisme de formation" autorisés — décision 2026-07-12)
 - Naming canonique : "intervention" (le mot "formation" est OK en descriptif)
 - Tarifs — aucun montant (seule exception : la Journée IA, via le jeton ${JETON_PRIX_JOURNEE_IA}). Pour toute autre offre, écris « ${FORMULE_SUR_DEVIS} ». INTERDIT : "contactez-nous pour un devis", "selon la complexité", "selon vos besoins".
 - FR uniquement

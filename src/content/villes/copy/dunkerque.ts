@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const DUNKERQUE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com intervient à Dunkerque, troisième port maritime français, auprès des entreprises du Nord. Notre cabinet national se déplace pour auditer, former et déployer des solutions IA sur mesure auprès des sous-traitants portuaires, des artisans, des cabinets de services et des commerces locaux. Le port et son écosystème industriel (ArcelorMittal, Air Liquide, Polimeri Europe) génèrent un tissu dense de PME et de sous-traitants que nous accompagnons en priorité. Quelques ETI dunkerquoises font également appel à nos services en complément.",
+    "Axion-IA.com intervient à Dunkerque, troisième port maritime français, auprès des entreprises du Nord. Notre cabinet national se déplace pour auditer, former et déployer des solutions IA sur mesure auprès des sous-traitants portuaires, des artisans, des cabinets de services et des commerces locaux. Le port et son écosystème industriel (ArcelorMittal, Air Liquide, Polimeri Europe) génèrent un tissu dense de PME et de sous-traitants que nous accompagnons en priorité.",
   pitchEn:
-    "Axion-IA.com intervient à Dunkerque, troisième port maritime français, auprès des entreprises du Nord. Notre cabinet national se déplace pour auditer, former et déployer des solutions IA sur mesure auprès des sous-traitants portuaires, des artisans, des cabinets de services et des commerces locaux. Le port et son écosystème industriel (ArcelorMittal, Air Liquide, Polimeri Europe) génèrent un tissu dense de PME et de sous-traitants que nous accompagnons en priorité. Quelques ETI dunkerquoises font également appel à nos services en complément.",
+    "Axion-IA.com intervient à Dunkerque, troisième port maritime français, auprès des entreprises du Nord. Notre cabinet national se déplace pour auditer, former et déployer des solutions IA sur mesure auprès des sous-traitants portuaires, des artisans, des cabinets de services et des commerces locaux. Le port et son écosystème industriel (ArcelorMittal, Air Liquide, Polimeri Europe) génèrent un tissu dense de PME et de sous-traitants que nous accompagnons en priorité.",
   directAnswerFr:
-    "Axion-IA.com accompagne à Dunkerque les entreprises liées au Grand Port Maritime, à la grande distribution, à la pétrochimie sous-traitée, à la métallurgie et aux services aux entreprises. Notre approche : audits IA opérationnels, formations dirigeants, implémentations en code source propriétaire et sites web augmentés. Williams intervient sur site sous 5 jours ouvrés. Quelques ETI dunkerquoises sollicitent également nos services. Tarifs publics dès {{price:intervention-4h|flat}} pour une intervention essentielle.",
+    "Axion-IA.com accompagne à Dunkerque les entreprises liées au Grand Port Maritime, à la grande distribution, à la pétrochimie sous-traitée, à la métallurgie et aux services aux entreprises. Notre approche : audits IA opérationnels, formations dirigeants, implémentations en code source propriétaire et sites web augmentés. Williams intervient sur site sous 5 jours ouvrés. Tarifs publics dès {{price:intervention-4h|flat}} pour une intervention essentielle.",
   directAnswerEn:
-    "Axion-IA.com accompagne à Dunkerque les entreprises liées au Grand Port Maritime, à la grande distribution, à la pétrochimie sous-traitée, à la métallurgie et aux services aux entreprises. Notre approche : audits IA opérationnels, formations dirigeants, implémentations en code source propriétaire et sites web augmentés. Williams intervient sur site sous 5 jours ouvrés. Quelques ETI dunkerquoises sollicitent également nos services. Tarifs publics dès {{price:intervention-4h|flat}} pour une intervention essentielle.",
+    "Axion-IA.com accompagne à Dunkerque les entreprises liées au Grand Port Maritime, à la grande distribution, à la pétrochimie sous-traitée, à la métallurgie et aux services aux entreprises. Notre approche : audits IA opérationnels, formations dirigeants, implémentations en code source propriétaire et sites web augmentés. Williams intervient sur site sous 5 jours ouvrés. Tarifs publics dès {{price:intervention-4h|flat}} pour une intervention essentielle.",
   seoHook: "port, métallurgie & sous-traitance",
   ecosystemFr:
     "Dunkerque est portée par le Grand Port Maritime, premier employeur de la ville devant la grande distribution. L'écosystème industriel local rassemble ArcelorMittal (sidérurgie), Air Liquide (gaz industriels), Polimeri Europe (pétrochimie) et la centrale nucléaire voisine de Gravelines. Autour de ces donneurs d'ordre gravitent des centaines d'entreprises de sous-traitance, logistique, maintenance et services.",
@@ -58,7 +58,7 @@ export const DUNKERQUE_COPY: VilleCopy = {
           "Tout le bassin couvert en présentiel : zone portuaire, Grande-Synthe, Coudekerque-Branche, Leffrinckoucke, Bourbourg, Gravelines, et l'ensemble de la Communauté Urbaine de Dunkerque.",
           "La formation d'une journée (2 à 15 personnes par groupe) est conçue pour les structures dunkerquoises de quelques personnes à plusieurs dizaines de collaborateurs : PME de sous-traitance, cabinets de services, ateliers de maintenance, commerces.",
           "Le format Conférence convient aux plénières d'entreprise et aux fournisseurs des donneurs d'ordre industriels du bassin (sidérurgie, aluminium, pétrochimie, gaz industriels).",
-          "Le format Dirigeant (1 jour) permet un cadrage en huis-clos pour les comités de direction d'entreprises et d'ETI dunkerquoises.",
+          "Le format Dirigeant (1 jour) permet un cadrage en huis-clos pour les comités de direction d'entreprises dunkerquoises.",
           "Vocabulaire ajusté à votre secteur dominant : activités portuaires, métallurgie, pétrochimie sous-traitée, entreposage, transport. Les démos sont calibrées sur vos données, pas sur des exemples génériques.",
         ],
         methodology: [
@@ -146,7 +146,7 @@ export const DUNKERQUE_COPY: VilleCopy = {
           "Tout le bassin couvert en présentiel : zone portuaire, Grande-Synthe, Coudekerque-Branche, Leffrinckoucke, Bourbourg, Gravelines, et l'ensemble de la Communauté Urbaine de Dunkerque.",
           "La formation d'une journée (2 à 15 personnes par groupe) est conçue pour les structures dunkerquoises de quelques personnes à plusieurs dizaines de collaborateurs : PME de sous-traitance, cabinets de services, ateliers de maintenance, commerces.",
           "Le format Conférence convient aux plénières d'entreprise et aux fournisseurs des donneurs d'ordre industriels du bassin (sidérurgie, aluminium, pétrochimie, gaz industriels).",
-          "Le format Dirigeant (1 jour) permet un cadrage en huis-clos pour les comités de direction d'entreprises et d'ETI dunkerquoises.",
+          "Le format Dirigeant (1 jour) permet un cadrage en huis-clos pour les comités de direction d'entreprises dunkerquoises.",
           "Vocabulaire ajusté à votre secteur dominant : activités portuaires, métallurgie, pétrochimie sous-traitée, entreposage, transport. Les démos sont calibrées sur vos données, pas sur des exemples génériques.",
         ],
         methodology: [
@@ -423,7 +423,7 @@ export const DUNKERQUE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs dunkerquois Axion-IA.com accompagne-t-il en priorité ?",
-      a: "Nous priorisons les entreprises de sous-traitance portuaire, logistique, maintenance industrielle, grande distribution et services aux entreprises. Quelques ETI font également appel à nos services.",
+      a: "Nous priorisons les entreprises de sous-traitance portuaire, logistique, maintenance industrielle, grande distribution et services aux entreprises.",
     },
     {
       q: "Proposez-vous des formations IA pour les équipes dunkerquoises ?",

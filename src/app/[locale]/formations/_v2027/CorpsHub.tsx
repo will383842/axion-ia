@@ -10,6 +10,7 @@ import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027"
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { Faq } from "@/components/pages-2027/socle/Faq";
+import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
@@ -37,6 +38,7 @@ import { fichesGaleriePourService } from "@/server/image-bank/liens-croises";
 import { nomPublic } from "./fiche-donnees";
 import { Fleche, Icone, SpriteFormations } from "./Icone";
 import { grapheHub2027 } from "./jsonld-2027";
+import { FAQ_RETROUVEE_FORMATIONS, SUJET_FAQ_RETROUVEE_FORMATIONS } from "./faq-retrouvee-hub-2027";
 
 const VISUEL_HUB = "/refonte/pages/formations/carte-formations.svg";
 
@@ -273,7 +275,13 @@ export async function CorpsFormations2027() {
 
       <Section id="questions" etiquette="t-faq">
         <Titre niveau={2} texte={HUB_SECTIONS.faq} large id="t-faq" />
-        <Faq id="faq-formations" questions={FAQ_HUB} jsonLd autresApres={3} />
+        <Faq
+          id="faq-formations"
+          questions={FAQ_HUB}
+          jsonLd
+          autresApres={3}
+          enPlus={FAQ_RETROUVEE_FORMATIONS}
+        />
         <p className="fm-maj">
           Page mise à jour le <time dateTime={DATE_MAJ_2027}>{DATE_MAJ_2027_LISIBLE}</time> ·{" "}
           <Link href="/fr/equipe/williams" prefetch={false}>
@@ -305,6 +313,7 @@ export async function CorpsFormations2027() {
           </Link>
         </nav>
       </BandeauNuit>
+      <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_FORMATIONS} questions={FAQ_RETROUVEE_FORMATIONS} />
       <JsonLd graphe={grapheHub2027()} />
     </CadrePage2027>
   );

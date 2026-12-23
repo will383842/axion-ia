@@ -267,8 +267,8 @@ const FLASH_FAQ: ReadonlyArray<AuditFaq> = [
   {
     qFr: "Pour qui est-ce vraiment fait ?",
     qEn: "Who is this really for?",
-    aFr: `TPE (moins de 10 salariés) et petites entreprises jusqu'à 19 salariés, indépendant·e·s, freelances, professions libérales. Si vous avez plus de 20 salariés et plusieurs services concernés, l'audit Ciblé ou Stratégique PME est mieux calibré.`,
-    aEn: `Small businesses (1-19 staff), independents, freelancers. If you have 20+ staff and multiple departments concerned, the Targeted audit or Strategic SME is better calibrated.`,
+    aFr: `Entreprises, indépendant·e·s, freelances et professions libérales dont l'activité tient dans une journée d'observation. Si plusieurs services sont concernés, l'audit Stratégique PME est mieux calibré.`,
+    aEn: `Businesses, independents and freelancers whose activity fits into one day of observation. If several departments are concerned, the Strategic SME audit is better calibrated.`,
   },
   {
     qFr: "Que se passe-t-il après l'audit ?",
@@ -369,7 +369,7 @@ const CIBLE_FAQ: ReadonlyArray<AuditFaq> = [
   {
     qFr: "Quelle différence entre les 3 sous-tiers Solo / Standard / Avancé ?",
     qEn: "What's the difference between Solo / Standard / Advanced sub-tiers?",
-    aFr: `Solo : à distance, périmètre simple, 1 sous-fonction d'un département. Standard : mix site + visio, 1 département complet. Avancé : service complexe, multi-acteurs, intégrations techniques approfondies. Chaque niveau est chiffré sur devis, après un rendez-vous gratuit de 45 minutes qui permet de choisir ensemble.`,
+    aFr: `Solo : à distance, périmètre simple, 1 sous-fonction d'un département. Standard : mix site + visio, 1 département complet. Avancé : service complexe, multi-acteurs, intégrations techniques approfondies. Chaque niveau est chiffré sur devis, après un premier échange gratuit qui permet de choisir ensemble.`,
     aEn: `Solo: remote, simple scope, 1 sub-function of a department. Standard: mix on-site + remote, 1 full department. Advanced: complex service, multi-stakeholder, deep technical integrations. Each level is quoted on request, after a free 45-minute meeting that helps choose together.`,
   },
   {
@@ -442,7 +442,7 @@ const CIBLE_SUB_TIERS: ReadonlyArray<AuditSubTierCard> = [
 ];
 
 // ============================================================================
-// STRATÉGIQUE PME — 2 sous-tiers : 20-50 / 50-250 salariés
+// STRATÉGIQUE PME — 2 sous-tiers : quelques services / toute l'entreprise
 // ============================================================================
 
 const PME_BENEFITS: ReadonlyArray<AuditBenefit> = [
@@ -460,9 +460,9 @@ const PME_BENEFITS: ReadonlyArray<AuditBenefit> = [
     titleFr: "Roadmap 12-24 mois chiffrée",
     titleEn: "Costed 12-24 month roadmap",
     bodyFr:
-      "Phases, charges internes, points de décision et indicateurs de suivi : chaque phase porte son budget et ce qu'elle conditionne. Le document est calibré pour être présenté tel quel en COMEX / CODIR et faire trancher les investissements IA des deux prochaines années.",
+      "Phases, charges internes, points de décision et indicateurs de suivi : chaque phase porte son budget et ce qu'elle conditionne. Le document est calibré pour être présenté tel quel en CODIR et faire trancher les investissements IA des deux prochaines années.",
     bodyEn:
-      "Phases, internal workload, decision points and tracking indicators: each phase carries its budget and what it unlocks. The document is calibrated to be presented as is in EXCOM / board and to settle the next two years' AI investments.",
+      "Phases, internal workload, decision points and tracking indicators: each phase carries its budget and what it unlocks. The document is calibrated to be presented as is to the board and to settle the next two years' AI investments.",
   },
   {
     icon: Lightbulb,
@@ -501,27 +501,27 @@ const PME_SCHEDULE: ReadonlyArray<AuditScheduleItem> = [
   },
   {
     time: "Semaines 5-6",
-    titleFr: "Plan d'exécution + restitution COMEX",
-    titleEn: "Execution plan + EXCOM restitution",
+    titleFr: "Plan d'exécution + restitution à la direction",
+    titleEn: "Execution plan + restitution to management",
     descriptionFr:
-      "Plan détaillé 12-24 mois, remis et déroulé en restitution COMEX de 3 h, suivie d'un Q&A sur les arbitrages.",
+      "Plan détaillé 12-24 mois, remis et déroulé en restitution à la direction de 3 h, suivie d'un Q&A sur les arbitrages.",
     descriptionEn:
-      "Detailed 12-24 month plan, handed over and walked through in a 3 h EXCOM restitution, followed by a Q&A on trade-offs.",
+      "Detailed 12-24 month plan, handed over and walked through in a 3 h restitution to management, followed by a Q&A on trade-offs.",
   },
 ];
 
 const PME_FAQ: ReadonlyArray<AuditFaq> = [
   {
-    qFr: `Quelle différence entre 20-50 salariés et 50-250 salariés ?`,
-    qEn: `What's the difference between 20-50 staff and 50-250 staff?`,
-    aFr: "20-50 : 2 services majeurs cartographiés, 8 interviews, plan 25-30 pages, 5 semaines. 50-250 : 3-4 services, 15 interviews, plan 40-60 pages, 6 semaines, restitution COMEX dédiée. La complexité organisationnelle croît exponentiellement avec la taille.",
-    aEn: "20-50: 2 major services mapped, 8 interviews, 25-30 page plan, 5 weeks. 50-250: 3-4 services, 15 interviews, 40-60 page plan, 6 weeks, dedicated EXCOM restitution. Organisational complexity grows exponentially with size.",
+    qFr: `Quelle différence entre quelques services et toute l'entreprise ?`,
+    qEn: `What's the difference between a few departments and the whole company?`,
+    aFr: "Quelques services : 2 services majeurs cartographiés, 8 interviews, plan 25-30 pages, 5 semaines. Toute l'entreprise : 3-4 services, 15 interviews, plan 40-60 pages, 6 semaines, restitution à la direction dédiée. La complexité organisationnelle croît avec le nombre de services.",
+    aEn: "A few departments: 2 major services mapped, 8 interviews, 25-30 page plan, 5 weeks. The whole company: 3-4 services, 15 interviews, 40-60 page plan, 6 weeks, dedicated restitution to management. Organisational complexity grows with the number of departments.",
   },
   {
     qFr: "Que contient le plan remis, et qui peut s'en servir ?",
     qEn: "What does the delivered plan contain, and who can use it?",
-    aFr: "Le plan remis est un document de 25 à 60 pages, déroulé en restitution COMEX. Il réunit la cartographie des 2 à 4 services audités, une fiche par opportunité IA (gain estimé, complexité, délai, coût, cadre RGPD et catégorie AI Act), une roadmap de 12 à 24 mois et 3 à 5 quick-wins activables sous 30 jours. La direction, les managers et le DPO y trouvent chacun leur lecture.",
-    aEn: "The delivered plan is a 25 to 60 page document, walked through in an EXCOM restitution. It brings together the map of the 2 to 4 audited departments, one sheet per AI opportunity (estimated gain, complexity, delay, cost, GDPR framing and AI Act category), a 12 to 24 month roadmap and 3 to 5 quick-wins activable within 30 days. Leadership, managers and the DPO each find their own reading.",
+    aFr: "Le plan remis est un document de 25 à 60 pages, déroulé en restitution à la direction. Il réunit la cartographie des 2 à 4 services audités, une fiche par opportunité IA (gain estimé, complexité, délai, coût, cadre RGPD et catégorie AI Act), une roadmap de 12 à 24 mois et 3 à 5 quick-wins activables sous 30 jours. La direction, les managers et le DPO y trouvent chacun leur lecture.",
+    aEn: "The delivered plan is a 25 to 60 page document, walked through in a restitution to management. It brings together the map of the 2 to 4 audited departments, one sheet per AI opportunity (estimated gain, complexity, delay, cost, GDPR framing and AI Act category), a 12 to 24 month roadmap and 3 to 5 quick-wins activable within 30 days. Leadership, managers and the DPO each find their own reading.",
   },
   {
     qFr: "Quelle charge interne pendant l'audit ?",
@@ -540,8 +540,8 @@ const PME_FAQ: ReadonlyArray<AuditFaq> = [
 const PME_SUB_TIERS: ReadonlyArray<AuditSubTierCard> = [
   {
     subTierId: "audit-strategique-pme-20-50",
-    labelFr: "PME 20-50 salariés",
-    labelEn: "SME 20-50 staff",
+    labelFr: "Quelques services",
+    labelEn: "A few departments",
     rangeFr: "2 services majeurs",
     rangeEn: "2 major services",
     priceLabelFr: formatSubTierPrice(SUB_PME_20_50, "fr"),
@@ -555,16 +555,16 @@ const PME_SUB_TIERS: ReadonlyArray<AuditSubTierCard> = [
   },
   {
     subTierId: "audit-strategique-pme-50-250",
-    labelFr: "PME 50-250 salariés",
-    labelEn: "SME 50-250 staff",
+    labelFr: "Toute l'entreprise",
+    labelEn: "Whole company",
     rangeFr: "3-4 services majeurs",
     rangeEn: "3-4 major services",
     priceLabelFr: formatSubTierPrice(SUB_PME_50_250, "fr"),
     priceLabelEn: formatSubTierPrice(SUB_PME_50_250, "en", { compact: true }),
     bodyFr:
-      "PME structurée multi-services, ambition IA forte. 3-4 services, 15 interviews, plan 40-60 pages, 6 semaines, restitution COMEX dédiée.",
+      "PME structurée multi-services, ambition IA forte. 3-4 services, 15 interviews, plan 40-60 pages, 6 semaines, restitution à la direction dédiée.",
     bodyEn:
-      "Structured multi-department SME, strong AI ambition. 3-4 services, 15 interviews, 40-60 page plan, 6 weeks, dedicated EXCOM restitution.",
+      "Structured multi-department SME, strong AI ambition. 3-4 services, 15 interviews, 40-60 page plan, 6 weeks, dedicated restitution to management.",
     ctaType: "contact",
     contactObject: "audit-strategique-pme-50-250",
     isFeatured: true,
@@ -589,9 +589,8 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
       durationEn: "1 full day (9 a.m.-5 p.m.)",
       formatFr: "Présentiel dans vos locaux",
       formatEn: "On site, at your premises",
-      audienceFr:
-        "TPE et petites entreprises jusqu'à 19 salariés · artisans · commerçants · indépendants",
-      audienceEn: "Small businesses 1-19 staff · artisans · retailers · freelancers",
+      audienceFr: "Entreprises · artisans · commerçants · indépendants",
+      audienceEn: "Businesses · artisans · retailers · freelancers",
       deliverableFr:
         "Rapport 8-15 pages : cartographie, outils chiffrés, prompts testés, 3-5 quick-wins classés",
       deliverableEn:
@@ -623,12 +622,12 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
     heroMetaFr: "1 journée sur site · 9 h-17 h · rapport écrit et plan chiffré",
     heroMetaEn: "1 day on site · 9 a.m.-5 p.m. · written report and costed plan",
     forWhomFr: [
-      "TPE et petites entreprises jusqu'à 19 salariés",
+      "Activité observable en une journée",
       "Artisans, commerçants, professions libérales",
       "Indépendant·e·s & freelances qui veulent un cap clair",
     ],
     forWhomEn: [
-      "Small businesses of 1 to 19 staff",
+      "Activity that can be observed in one day",
       "Artisans, retailers, liberal professions",
       "Freelancers who want a clear direction",
     ],
@@ -755,14 +754,14 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
       scopeEn: "Multi-department (2 to 4 services)",
       durationFr: "5 à 6 semaines",
       durationEn: "5 to 6 weeks",
-      formatFr: "Mix site + visio · restitution COMEX",
-      formatEn: "Mix on-site + remote · EXCOM read-out",
-      audienceFr: "PME 20-250 salariés · plusieurs services concernés",
-      audienceEn: "SME 20-250 staff · several departments concerned",
+      formatFr: "Mix site + visio · restitution à la direction",
+      formatEn: "Mix on-site + remote · management read-out",
+      audienceFr: "PME · plusieurs services concernés",
+      audienceEn: "SMEs · several departments concerned",
       deliverableFr:
-        "Plan 25-60 pages : cartographie, fiches d'opportunité, roadmap chiffrée 12-24 mois, quick-wins sous 30 jours — remis en restitution COMEX (3 h)",
+        "Plan 25-60 pages : cartographie, fiches d'opportunité, roadmap chiffrée 12-24 mois, quick-wins sous 30 jours — remis en restitution à la direction (3 h)",
       deliverableEn:
-        "25-60 page plan: mapping, opportunity sheets, costed 12-24 month roadmap, quick-wins within 30 days — handed over in a 3 h EXCOM restitution",
+        "25-60 page plan: mapping, opportunity sheets, costed 12-24 month roadmap, quick-wins within 30 days — handed over in a 3 h restitution to management",
     },
     h1Fr: "Audit stratégique IA pour PME :",
     h1EmFr: "décider avec un plan chiffré",
@@ -770,18 +769,26 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
       "Plusieurs services pourraient gagner du temps avec l’IA : par où commencer ? Nous les auditons et chiffrons un plan d’action pour votre direction. Sur devis.",
     reponseDirecteFr:
       "L’audit stratégique IA s’adresse aux PME dont plusieurs services peuvent gagner du temps avec l’IA. Nos collaborateurs auditent ces services, repèrent les opportunités et remettent un plan d’action chiffré, phase par phase, présenté à votre comité de direction. Sur devis écrit.",
-    promiseFr: `Audit IA complet multi-départements pour PME ambitieuses (20 à 250 salariés). Cartographie de 2 à 4 services majeurs, une fiche par opportunité IA, roadmap 12-24 mois chiffrée phase par phase et 3 à 5 quick-wins activables sous 30 jours — le tout remis et déroulé en restitution COMEX, prêt à servir de dossier d'arbitrage. 2 niveaux : 20-50 salariés · 50-250 salariés, sur devis.`,
-    promiseEn: `Full multi-department AI audit for ambitious SMEs (20 to 250 staff). Mapping of 2 to 4 major departments, one sheet per AI opportunity, a 12-24 month roadmap costed phase by phase and 3 to 5 quick-wins activable within 30 days — all handed over and walked through in an EXCOM restitution, ready to serve as an arbitration file. 2 levels: 20-50 staff · 50-250 staff, on request.`,
-    chipsFr: ["2-4 services cartographiés", "Roadmap chiffrée 12-24 mois", "Restitution COMEX 3 h"],
-    chipsEn: ["2-4 departments mapped", "Costed 12-24 month roadmap", "3 h EXCOM restitution"],
+    promiseFr: `Audit IA complet multi-départements pour PME ambitieuses. Cartographie de 2 à 4 services majeurs, une fiche par opportunité IA, roadmap 12-24 mois chiffrée phase par phase et 3 à 5 quick-wins activables sous 30 jours — le tout remis et déroulé en restitution à la direction, prêt à servir de dossier d'arbitrage. 2 périmètres : quelques services ou toute l'entreprise, sur devis.`,
+    promiseEn: `Full multi-department AI audit for ambitious SMEs. Mapping of 2 to 4 major departments, one sheet per AI opportunity, a 12-24 month roadmap costed phase by phase and 3 to 5 quick-wins activable within 30 days — all handed over and walked through in a restitution to management, ready to serve as an arbitration file. 2 scopes: a few departments or the whole company, on request.`,
+    chipsFr: [
+      "2-4 services cartographiés",
+      "Roadmap chiffrée 12-24 mois",
+      "Restitution à la direction 3 h",
+    ],
+    chipsEn: [
+      "2-4 departments mapped",
+      "Costed 12-24 month roadmap",
+      "3 h restitution to management",
+    ],
     benefits: PME_BENEFITS,
     schedule: PME_SCHEDULE,
     scheduleEyebrowFr: "Déroulé type · 5-6 semaines",
     scheduleEyebrowEn: "Standard flow · 5-6 weeks",
     scheduleDescriptionFr:
-      "Une mission stratégique PME se déroule en 3 phases sur 5 à 6 semaines selon votre taille.",
+      "Une mission stratégique PME se déroule en 3 phases sur 5 à 6 semaines selon le périmètre.",
     scheduleDescriptionEn:
-      "A strategic SME mission unfolds in 3 phases over 5 to 6 weeks depending on your size.",
+      "A strategic SME mission unfolds in 3 phases over 5 to 6 weeks depending on the scope.",
     subTiers: PME_SUB_TIERS,
     faq: PME_FAQ,
     ctaPrimaryLabelFr: "Choisir un format Stratégique PME",
@@ -793,15 +800,15 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
       altEn:
         "Strategic AI audit for SMEs — multi-department mapping, quantified ROI and a 12-24 month roadmap to turn AI into a measurable growth lever.",
     },
-    heroMetaFr: "5-6 semaines · 2-4 services · restitution COMEX",
-    heroMetaEn: "5-6 weeks · 2-4 departments · EXCOM read-out",
+    heroMetaFr: "5-6 semaines · 2-4 services · restitution à la direction",
+    heroMetaEn: "5-6 weeks · 2-4 departments · management read-out",
     forWhomFr: [
-      "PME de 20 à 250 salariés",
+      "PME dont plusieurs services sont concernés",
       "Plusieurs services concernés par l'IA",
       "Dirigeant·e·s qui veulent une roadmap board-ready",
     ],
     forWhomEn: [
-      "SMEs of 20 to 250 staff",
+      "SMEs with several departments concerned",
       "Several departments impacted by AI",
       "Leaders who want a board-ready roadmap",
     ],
@@ -818,9 +825,9 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
         titleFr: "Roadmap 12-24 mois chiffrée",
         titleEn: "Costed 12-24 month roadmap",
         descFr:
-          "Plan d'exécution par phases, avec charges internes, points de décision et indicateurs de suivi. Il se présente tel quel en COMEX / CODIR : c'est le document sur lequel se tranche le budget IA des deux prochaines années.",
+          "Plan d'exécution par phases, avec charges internes, points de décision et indicateurs de suivi. Il se présente tel quel en CODIR : c'est le document sur lequel se tranche le budget IA des deux prochaines années.",
         descEn:
-          "Phased execution plan, with internal workload, decision points and tracking indicators. It goes to EXCOM / board as is: the document on which the next two years' AI budget is settled.",
+          "Phased execution plan, with internal workload, decision points and tracking indicators. It goes to the board as is: the document on which the next two years' AI budget is settled.",
       },
       {
         titleFr: "Quick-wins activables sous 30 jours",

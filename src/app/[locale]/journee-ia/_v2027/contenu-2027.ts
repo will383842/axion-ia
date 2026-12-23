@@ -123,9 +123,9 @@ export const PILIERS = [
   {
     id: "p4",
     icone: "j-bouclier",
-    gros: "Kit conformité IA",
-    court: "inclus",
-    long: " : registre IA, preuves de formation : il vous aide à être en règle",
+    gros: "Règles d’usage de l’IA",
+    court: "incluses",
+    long: " : registre IA, preuves de formation : elles vous aident à être en règle",
     conditions: false,
   },
 ] as const;
@@ -158,7 +158,7 @@ export const RECEVEZ = {
     },
     {
       image: "gain-kit",
-      texte: "Le kit conformité IA, inclus : registre IA, preuves de formation",
+      texte: "Les règles d’usage de l’IA, incluses : registre IA, preuves de formation",
     },
   ],
   lignes: [

@@ -33,13 +33,13 @@ export const CHEMIN_DEMANDE = "/audit/demande";
 // ── Hub : /fr/audit ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const HUB = {
-  titreMeta: "Audit IA en entreprise : où gagner du temps",
+  titreMeta: "Audit IA PME : où gagner du temps avec l’IA",
   descriptionMeta:
     "Audit IA en entreprise : nous repérons les tâches que l’IA peut prendre et les chiffrons en heures et en euros. Audit ciblé ou stratégique, sur devis.",
   ogAlt:
     "Audit IA en entreprise : les tâches que l’IA peut prendre, chiffrées en heures et en euros.",
   h1: { avant: "Audit IA en entreprise : où ", accent: "gagner", apres: " du temps." },
-  appui: "Les tâches que l’IA peut prendre, chiffrées.",
+  appui: "Pour les PME : les tâches que l’IA peut prendre, chiffrées.",
   enBrefTitre: "L’audit en bref",
   enBref:
     "L’audit IA d’Axion-IA.com repère les tâches que l’IA peut prendre dans votre entreprise, association ou collectivité, les classe et les chiffre en heures et en euros. La plupart commencent par la Journée IA, dans vos locaux ; l’audit approfondi se chiffre sur devis écrit.",
@@ -304,12 +304,12 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
     glossaire: "strategique-pme",
     formats: [
       {
-        nom: "De 20 à 50 salariés",
+        nom: "Quelques services",
         libelle: "Écrire un message",
         objet: "audit-strategique-pme-20-50",
       },
       {
-        nom: "De 50 à 250 salariés",
+        nom: "Toute l’entreprise",
         libelle: "Écrire un message",
         objet: "audit-strategique-pme-50-250",
       },

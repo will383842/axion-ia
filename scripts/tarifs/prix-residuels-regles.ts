@@ -45,16 +45,16 @@ export const FAQ_CIBLES: readonly FaqCible[] = [
   {
     slug: "combien-coute-audit",
     answerFr:
-      "Sur devis, selon la taille de l'entreprise et le format (à distance ou sur site) : parlons-en lors du rendez-vous gratuit de 45 minutes.",
+      "Sur devis, selon la taille de l'entreprise et le format (à distance ou sur site) : parlons-en lors d'un premier échange gratuit.",
     answerEn:
-      "On request, depending on company size and format (remote or on-site): let's discuss it during the free 45-minute call.",
+      "On request, depending on company size and format (remote or on-site): let's discuss it during a free first conversation.",
   },
   {
     slug: "qu-est-ce-qu-une-implementation",
     answerFr:
-      "C'est le déploiement d'une solution IA chez vous : automatisation, agents, IA custom. Sur devis selon l'ambition : parlons-en lors du rendez-vous gratuit de 45 minutes.",
+      "C'est le déploiement d'une solution IA chez vous : automatisation, agents, IA custom. Sur devis selon l'ambition : parlons-en lors d'un premier échange gratuit.",
     answerEn:
-      "It's the deployment of an AI solution at your premises: automation, agents, custom AI. On request depending on scope: let's discuss it during the free 45-minute call.",
+      "It's the deployment of an AI solution at your premises: automation, agents, custom AI. On request depending on scope: let's discuss it during a free first conversation.",
   },
   {
     // Ajoutée le 25/11 : « Maintenance optionnelle 290 €/mois HT » vue par l'inventaire.

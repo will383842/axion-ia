@@ -126,10 +126,15 @@ describe("rendu du corps", () => {
     expect(t).toContain("Cet enregistrement ne vaut pas agrément de l’État.");
   });
 
-  it("FAQ : huit questions visibles = huit dans le JSON-LD, mêmes textes", async () => {
+  it("FAQ : huit questions en haut, trois remises en bas, toutes dans le JSON-LD, mêmes textes", async () => {
     const html = await rendu();
     expect(contenu.FAQ).toHaveLength(8);
-    expect([...html.matchAll(/<summary data-faq-q[^>]*>/g)]).toHaveLength(8);
+    expect([...html.matchAll(/<summary data-faq-q[^>]*>/g)]).toHaveLength(11);
+    // Les trois dernières sont dans le bloc replié du bas de page (refonte GEO lot 3).
+    const bas = html.slice(html.indexOf("data-faq-retrouvee"));
+    expect([...bas.matchAll(/<summary data-faq-q[^>]*>/g)]).toHaveLength(3);
+    for (const q of ["Où intervient Axion-IA.com", "Comment contacter Axion-IA.com"])
+      expect(bas).toContain(q);
     const blocs = [
       ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
     ].map((m) => m[1]!);

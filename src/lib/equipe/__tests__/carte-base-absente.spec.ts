@@ -102,7 +102,7 @@ describe("carte : « base absente » n'est jamais « aucune fiche »", () => {
     expect(await lireEquipeAccueil()).toEqual([]);
     expect(etat.lectures).toBe(1);
     expect(clesDonnees()).toHaveLength(1);
-    expect(clesDonnees()[0]!.cle).toEqual(["equipe-accueil", "v4"]);
+    expect(clesDonnees()[0]!.cle).toEqual(["carte-collaborateurs", "v3"]);
     expect(clesDonnees()[0]!.revalidate).toBe(REVALIDATE_CARTE_S);
     expect(signaux()).toEqual([]);
   });
