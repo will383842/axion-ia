@@ -185,4 +185,22 @@ describe("tacheEntite", () => {
       urls.some((u) => u.endsWith(`/Special:EntityData/${WIKIDATA_QNUMBER_AXIONIA_DEFAUT}.json`)),
     ).toBe(true);
   });
+
+  it("se présente à Wikidata et à l'API (Wikimedia refuse un agent anonyme)", async () => {
+    const agents: (string | null)[] = [];
+    const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
+      if (!url.includes("exemple.test")) {
+        agents.push(new Headers(init?.headers).get("user-agent"));
+      }
+      return new Response("{}");
+    });
+    await tacheEntite({
+      prisma: { contentGenConfig: { upsert: vi.fn(async () => ({})) } } as never,
+      env: { ENTITE_SONDE_ENABLED: "true" },
+      fetcher: fetcher as never,
+      hote: "exemple.test",
+    });
+    expect(agents).toHaveLength(2);
+    for (const a of agents) expect(a).toContain("Axion-IA.com");
+  });
 });

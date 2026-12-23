@@ -23,6 +23,8 @@ export const CLE_CONFIG_ENTITE = "seo_entite_dernier";
 export const ALIAS_WIKIDATA_ATTENDU = "Axion-IA.com";
 const URL_API = "https://recherche-entreprises.api.gouv.fr/search";
 const LIMITE_TEXTE = 5_000_000;
+/** Wikimedia refuse les clients sans agent identifiable. */
+const AGENT = "Axion-IA.com-sonde-entite (https://axion-ia.com)";
 
 export function sondeEntiteActive(
   env: Readonly<Record<string, string | undefined>> = process.env,
@@ -268,7 +270,9 @@ export type IssueEntite =
     };
 
 async function lireJson(fetcher: Fetcher, url: string): Promise<unknown> {
-  const r = await requeteBornee(fetcher, url, { headers: { accept: "application/json" } });
+  const r = await requeteBornee(fetcher, url, {
+    headers: { accept: "application/json", "user-agent": AGENT },
+  });
   if (!r.ok || !r.res.ok) return null;
   try {
     return JSON.parse(await texteBorne(r.res));
