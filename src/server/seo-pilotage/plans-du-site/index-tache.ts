@@ -7,7 +7,7 @@
  * Console ni sur le site : elle rapporte, l'humain tranche.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL } from "../adaptateur/axion-lib-seo";
 import { extraireLocs, extraireSousPlans } from "../coherence-plan/analyser";
 import { buildStub } from "../interrupteur";
 import { plansDuSiteActif } from "./tache";

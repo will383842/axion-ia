@@ -4,7 +4,10 @@
  * plus ancien, jusqu'à 16 mois). Le quota Search Console s'arrête proprement : le premier échec
  * (quota 429 compris) stoppe le passage, sans brûler les tentatives des jours suivants.
  */
-import { gscDernierJourFinal, type GscEtat } from "@/server/content-gen/seo/gsc-client";
+import {
+  gscDernierJourFinal,
+  type GscEtat,
+} from "../adaptateur/axion-server-content-gen-seo-gsc-client";
 import { ajouterJours, enDate, enJour, MOIS_HISTORIQUE, reculerMois } from "./dates";
 import {
   DELAI_PASSAGE_MORT_MS,

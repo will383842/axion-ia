@@ -20,7 +20,7 @@ import {
   type GscLotResultat,
   type GscSearchAnalyticsParams,
   type GscTypeRecherche,
-} from "@/server/content-gen/seo/gsc-client";
+} from "../adaptateur/axion-server-content-gen-seo-gsc-client";
 import { archiveApparencesActive, archiverApparences, type ReleveWeb } from "./apparences-archive";
 import { ajouterJours, enJour } from "./dates";
 

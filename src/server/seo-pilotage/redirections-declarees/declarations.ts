@@ -6,13 +6,13 @@
  * proxy) et les anciens visuels. Seules les sources à chemin exact sont sondées ; un motif à
  * paramètres (`:locale`, `(fr|en)`, `*`) est compté « non sondé », jamais deviné.
  */
-import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
-import { listerRedirectionsLegacy } from "@/lib/legacy-redirects";
-import { SLUGS_RETIRES } from "@/lib/presse/communiques-retires";
-import { redirectionsAnciensCasConcrets } from "@/lib/redirections/anciens-cas-concrets";
-import { SLUGS_AUDIT_RETIRES } from "@/lib/refonte/audit-retires";
-import { REFONTE } from "@/lib/refonte/pages";
-import { SLUGS_POUR_RETIRES } from "@/lib/refonte/pour-retires";
+import { CAS_CONCRETS_AFFICHES } from "../adaptateur/axion-content-preuves-sociales";
+import { listerRedirectionsLegacy } from "../adaptateur/axion-lib-legacy-redirects";
+import { SLUGS_RETIRES } from "../adaptateur/axion-lib-presse-communiques-retires";
+import { redirectionsAnciensCasConcrets } from "../adaptateur/axion-lib-redirections-anciens-cas-concrets";
+import { SLUGS_AUDIT_RETIRES } from "../adaptateur/axion-lib-refonte-audit-retires";
+import { REFONTE } from "../adaptateur/axion-lib-refonte-pages";
+import { SLUGS_POUR_RETIRES } from "../adaptateur/axion-lib-refonte-pour-retires";
 
 export interface Declaration {
   readonly source: string;

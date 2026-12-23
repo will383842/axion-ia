@@ -66,7 +66,7 @@ async function alerterParDefaut(a: {
   readonly chemin: string;
   readonly champ: string;
 }): Promise<void> {
-  const { sendTelegram } = await import("@/lib/telegram");
+  const { sendTelegram } = await import("../adaptateur/axion-lib-telegram");
   await sendTelegram({
     tag: "MONITORING",
     silent: false,

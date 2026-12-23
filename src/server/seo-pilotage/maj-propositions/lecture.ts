@@ -7,7 +7,7 @@
  * Seuls les articles du blog (`/fr/blog/<slug>`) sont retenus ; jamais le texte d'une requête.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import type { OpportuniteContenu } from "@/server/content-gen/quality/source-opportunites";
+import type { OpportuniteContenu } from "../adaptateur/axion-server-content-gen-quality-source-opportunites";
 import { slugArticleDeCible } from "../actions/proposer-tache";
 
 type Base = Pick<PrismaClient, "seoOpportunite" | "geoPanelReponse">;
