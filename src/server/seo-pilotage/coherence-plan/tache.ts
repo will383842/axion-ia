@@ -17,11 +17,13 @@ import { createHash } from "node:crypto";
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { SITE_URL } from "@/lib/seo";
 import { analyserRobots, estAutorise, type GroupeRobots } from "../hote/robots-txt";
+import { ecartPlanActif } from "../inventaire/ecart-plan";
 import { appliquerReleves, empreinteTexte, empreintesActif, type Releve } from "../empreintes";
 import {
   ECARTS_MAX,
   classer,
   cleEcart,
+  extraireCanonique,
   extraireLiensInternes,
   extraireLocsDates,
   extraireSousPlans,
@@ -342,6 +344,20 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
       }
       return;
     }
+    // P-sitemap-6 (éteint par défaut) : la canonique « ailleurs » mène-t-elle à une page qui répond 200 ?
+    let cibleCanonique: { cible: string; statut: number } | null = null;
+    if (motif === "canonique_differente" && ecartPlanActif(env)) {
+      const canon = extraireCanonique(o.html, item.url);
+      // Hôte du site seulement : on n'interroge jamais une adresse tierce.
+      if (canon !== null && canon.startsWith(`${base}/`)) {
+        const c = await obtenir(f, canon, "HEAD");
+        if (c.statut !== null && c.statut !== 200) {
+          cibleCanonique = { cible: canon, statut: c.statut };
+          motif = "canonique_vers_erreur";
+        }
+        await pause(PAUSE_ENTRE_REQUETES_MS);
+      }
+    }
     nombre(motif);
     sp.ecarts += 1;
     if (ecarts.length < ECARTS_MAX) {
@@ -349,7 +365,11 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
         url: item.url,
         motif,
         sousPlan: item.sousPlan,
-        ...(o.statut !== null ? { detail: String(o.statut) } : {}),
+        ...(cibleCanonique
+          ? { cible: cibleCanonique.cible, detail: String(cibleCanonique.statut) }
+          : o.statut !== null
+            ? { detail: String(o.statut) }
+            : {}),
       });
     }
   };

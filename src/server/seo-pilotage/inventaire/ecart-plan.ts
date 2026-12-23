@@ -1,0 +1,160 @@
+/**
+ * P-sitemap-6 : écart entre le plan du site et la base. Deux comptes, LECTURE SEULE des sources :
+ *  - « hors plan » : page publique, en ligne et indexable, absente de tout plan de pages ;
+ *  - « retirées encore au plan » : adresse au plan dont la page est retirée (route supprimée, article non
+ *    publié, entrée de la base de connaissances supprimée ou non publiée) et qu'aucune autre source ne publie.
+ *
+ * Calculé par l'inventaire (mêmes plans, mêmes routes), rangé dans `ContentGenConfig`, clé `seo:ecart-plan`.
+ * ÉTEINT PAR DÉFAUT : sans `SEO_ECART_PLAN_ENABLED="true"` EXACT, rien n'est lu ni écrit.
+ * Plan illisible ou vide : le relevé précédent est gardé (jamais de « 0 » inventé).
+ */
+import type { PrismaClient } from "../../../../prisma/generated/client";
+import { buildKbPublicUrl } from "@/content/knowledge/routes";
+import { normaliserAdresse } from "./adresse";
+
+export const CLE_ECART_PLAN = "seo:ecart-plan";
+export const CHEMINS_MAX = 200;
+const LOT = 500;
+
+export function ecartPlanActif(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return env["SEO_ECART_PLAN_ENABLED"] === "true";
+}
+
+export interface Liste {
+  readonly total: number;
+  /** Au plus `CHEMINS_MAX`, triés. */
+  readonly chemins: ReadonlyArray<string>;
+}
+
+export interface EcartPlan {
+  readonly jour: string;
+  readonly horsPlan: Liste;
+  readonly retireesAuPlan: Liste;
+}
+
+export interface PrismaEcartPlan {
+  readonly siteRoute: Pick<PrismaClient["siteRoute"], "findMany">;
+  readonly articleTranslation?: Pick<PrismaClient["articleTranslation"], "findMany">;
+  readonly knowledgeTranslation?: Pick<PrismaClient["knowledgeTranslation"], "findMany">;
+  readonly contentGenConfig: Pick<PrismaClient["contentGenConfig"], "findUnique" | "upsert">;
+}
+
+export interface EntreeEcart {
+  readonly cheminsDuPlan: ReadonlySet<string>;
+  readonly routesIndexables: ReadonlySet<string>;
+  /** Toutes les routes publiques en ligne (indexables ou non). */
+  readonly routesVivantes: ReadonlySet<string>;
+}
+
+const lots = <T>(l: ReadonlyArray<T>): T[][] => {
+  const out: T[][] = [];
+  for (let i = 0; i < l.length; i += LOT) out.push(l.slice(i, i + LOT));
+  return out;
+};
+
+const liste = (chemins: ReadonlyArray<string>): Liste => ({
+  total: chemins.length,
+  chemins: [...chemins].sort().slice(0, CHEMINS_MAX),
+});
+
+export async function calculerEcartPlan(
+  prisma: PrismaEcartPlan,
+  e: EntreeEcart,
+): Promise<{ readonly horsPlan: Liste; readonly retireesAuPlan: Liste }> {
+  // EN désactivé : les plans ne portent que le français.
+  const horsPlan = [...e.routesIndexables].filter(
+    (c) => (c === "/fr" || c.startsWith("/fr/")) && !e.cheminsDuPlan.has(c),
+  );
+
+  const retirees = new Set<string>();
+  const publiees = new Set<string>(e.routesVivantes);
+  const plan = [...e.cheminsDuPlan];
+  for (const lot of lots(plan)) {
+    const routes = await prisma.siteRoute.findMany({
+      where: { removedAt: { not: null }, pathRendered: { in: lot } },
+      select: { pathRendered: true },
+    });
+    for (const r of routes) if (r.pathRendered) retirees.add(r.pathRendered);
+  }
+  const slugs = [...new Set(plan.map((c) => c.split("/").at(-1) ?? "").filter(Boolean))];
+  for (const lot of lots(slugs)) {
+    if (prisma.articleTranslation) {
+      const articles = await prisma.articleTranslation.findMany({
+        where: { locale: "fr", slug: { in: lot } },
+        select: { slug: true, article: { select: { status: true } } },
+      });
+      for (const a of articles) {
+        (a.article.status === "published" ? publiees : retirees).add(`/fr/blog/${a.slug}`);
+      }
+    }
+    if (prisma.knowledgeTranslation) {
+      const entrees = await prisma.knowledgeTranslation.findMany({
+        where: { locale: "fr", slug: { in: lot } },
+        select: { slug: true, entry: { select: { type: true, status: true, deletedAt: true } } },
+      });
+      for (const k of entrees) {
+        const url = buildKbPublicUrl(k.entry.type, "fr", k.slug);
+        if (!url) continue;
+        const vivante = k.entry.status === "published" && k.entry.deletedAt === null;
+        (vivante ? publiees : retirees).add(`/fr${url}`);
+      }
+    }
+  }
+  const retireesAuPlan = [...retirees].filter((c) => e.cheminsDuPlan.has(c) && !publiees.has(c));
+  return { horsPlan: liste(horsPlan), retireesAuPlan: liste(retireesAuPlan) };
+}
+
+export async function majEcartPlan(
+  prisma: PrismaEcartPlan,
+  e: {
+    readonly adressesPlan: ReadonlyArray<string> | null;
+    readonly routesIndexables: ReadonlySet<string>;
+    readonly routesVivantes: ReadonlySet<string>;
+    readonly jour: string;
+    readonly env?: Readonly<Record<string, string | undefined>>;
+  },
+): Promise<void> {
+  if (!ecartPlanActif(e.env)) return;
+  const cheminsDuPlan = new Set<string>();
+  for (const u of e.adressesPlan ?? []) {
+    const n = normaliserAdresse(u);
+    if (n) cheminsDuPlan.add(n.chemin);
+  }
+  if (cheminsDuPlan.size === 0) return;
+  const calcul = await calculerEcartPlan(prisma, { ...e, cheminsDuPlan });
+  const value = JSON.parse(JSON.stringify({ jour: e.jour, ...calcul })) as object;
+  await prisma.contentGenConfig.upsert({
+    where: { key: CLE_ECART_PLAN },
+    create: {
+      key: CLE_ECART_PLAN,
+      value,
+      description: "P-sitemap-6 : pages hors plan et pages retirées encore au plan",
+    },
+    update: { value },
+  });
+}
+
+/** `null` = jamais relevé, illisible ou mal formé : jamais un zéro. */
+export async function lireEcartPlan(prisma: {
+  readonly contentGenConfig: Pick<PrismaClient["contentGenConfig"], "findUnique">;
+}): Promise<EcartPlan | null> {
+  try {
+    const ligne = await prisma.contentGenConfig.findUnique({ where: { key: CLE_ECART_PLAN } });
+    const v = ligne?.value as Partial<EcartPlan> | null | undefined;
+    if (
+      !v ||
+      typeof v.jour !== "string" ||
+      typeof v.horsPlan?.total !== "number" ||
+      !Array.isArray(v.horsPlan.chemins) ||
+      typeof v.retireesAuPlan?.total !== "number" ||
+      !Array.isArray(v.retireesAuPlan.chemins)
+    ) {
+      return null;
+    }
+    return v as EcartPlan;
+  } catch {
+    return null;
+  }
+}
