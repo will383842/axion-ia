@@ -1,6 +1,6 @@
 import type { FicheTextes } from "../types";
 
-/** Un titre à mot d'accent : « Trois » + « niveaux » (italique) + « , un seul interlocuteur ». */
+/** Un titre à mot d'accent : « Trois » + « niveaux » (italique) + « , une équipe avec vous ». */
 export interface TitreAccent {
   avant: string;
   accent: string;
@@ -83,7 +83,7 @@ export function ficheFormation(): FicheTextes {
 export const DONNEES_FORMATION: DonneesFormation = {
   cachet: { grand: "4 h", petit: "à 2 jours" },
   titreLignes: [[{ texte: "Former vos équipes à" }], [{ texte: "l’IA", accent: true }]],
-  titreCartes: { avant: "Trois ", accent: "niveaux", apres: ", un seul interlocuteur" },
+  titreCartes: { avant: "Trois ", accent: "niveaux", apres: ", une équipe avec vous" },
   durees: [
     { nombre: "4", unite: "h", libelle: "Demi-journée" },
     { nombre: "1", unite: "jour", libelle: "Journée complète" },
