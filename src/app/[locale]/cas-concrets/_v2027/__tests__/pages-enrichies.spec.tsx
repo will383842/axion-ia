@@ -97,7 +97,7 @@ const graphe = (html: string): Array<Record<string, unknown>> =>
     },
   );
 
-/** Chiffre public de TEST (aucun cas du lot A n'en a) : il ne sert qu'à prouver le rendu du bloc quand il existe. */
+/** Chiffre public de TEST : il ne sert qu'à prouver le rendu du bloc quand il existe. */
 const CHIFFRE_DE_TEST: ChiffrePublic = {
   phrase: "Phrase de test qui nomme sa source, selon l'Organisme de test.",
   valeur: "12,5 jours",
@@ -146,11 +146,13 @@ describe("contenus enrichis branchés (lot A et vague 1)", () => {
     }
   });
 
-  it("aucune tournure interdite dans les contenus publiables ; AA-11 est retenu pour « offert »", () => {
+  it("aucune tournure interdite dans les contenus publiables ; tous ceux qui sont livrés le sont", () => {
+    expect(idsPretsAPublier().sort()).toEqual(LIVRES);
     for (const id of idsPretsAPublier())
       expect(tournuresInterditesEnrichi(enrichiParId(id)!), id).toEqual([]);
-    expect(tournuresInterditesEnrichi(enrichiParId("AA-11")!)).toEqual(["offert"]);
-    expect(idsPretsAPublier()).not.toContain("AA-11");
+    // La règle mord : le même contenu, avec un mot interdit, est refusé.
+    const fautif: CasEnrichi = { ...enrichiParId("AA-11")!, role_ia: "Un essai est offert." };
+    expect(tournuresInterditesEnrichi(fautif)).toEqual(["offert"]);
   });
 });
 
@@ -230,8 +232,17 @@ describe.each(LOT_A)("page du cas enrichi %s", (id) => {
     for (const c of s.colonnes.slice(1)) expect(decoder(html)).toContain(`data-col="${c}"`);
   });
 
-  it("`chiffre_public: null` : AUCUN bloc chiffre, ni vide ni zéro", () => {
-    expect(enrichi.chiffre_public).toBeNull();
+  it("`chiffre_public` : un bloc sourcé s'il existe ; `null` : AUCUN bloc, ni vide ni zéro", () => {
+    const chiffre = enrichi.chiffre_public;
+    if (chiffre) {
+      expect(html.match(/data-chiffre-public/g)).toHaveLength(1);
+      expect(texte).toContain(chiffre.phrase);
+      expect(decoder(html)).toContain(`href="${chiffre.url}"`);
+      expect(texte).toContain(textes.LIBELLES.source);
+      expect(texte).not.toMatch(/undefined|null|NaN/);
+      expect(JSON.stringify(jsonLdCas(cas, dates, enrichi))).toContain('"citation"');
+      return;
+    }
     expect(html).not.toMatch(/class="cc-chiffre|data-chiffre-public/);
     expect(texte).not.toContain(textes.LIBELLES.source);
     expect(texte).not.toMatch(/consulté le|undefined|null|NaN/);
@@ -392,12 +403,11 @@ describe.each(LOT_A)("page du cas enrichi %s", (id) => {
     });
   });
 
-  it("aucun « AI Act », aucune autre tournure interdite hors du contenu retenu", () => {
+  it("aucun « AI Act », aucune autre tournure interdite", () => {
     expect(texte).not.toMatch(
       /AI Act|IA Act|Tour France IA|interlocuteur unique|Diagnostic IA|Qualiopi/i,
     );
-    const attendu = id === "AA-11" ? ["offert"] : [];
-    expect(tournuresInterdites(texte)).toEqual(attendu);
+    expect(tournuresInterdites(texte)).toEqual([]);
   });
 });
 
@@ -431,7 +441,8 @@ describe("`chiffre_public` renseigné", () => {
       datePublished: CHIFFRE_DE_TEST.publie_le,
       creditText: CHIFFRE_DE_TEST.source,
     });
-    const sans = jsonLdCas(cas, dates, enrichiParId(id)).find((n) => n["@type"] === "Article")!;
+    const sansChiffre: CasEnrichi = { ...enrichi, chiffre_public: null };
+    const sans = jsonLdCas(cas, dates, sansChiffre).find((n) => n["@type"] === "Article")!;
     expect("citation" in sans).toBe(false);
   });
 });
@@ -460,7 +471,7 @@ describe("les cinq gabarits rendent un contenu enrichi", () => {
     expect(html.match(/<h2[\s>]/g)).toHaveLength(7);
     expect(html.match(/<caption>/g)).toHaveLength(1);
     expect(html.match(/data-definition="true"/g)).toHaveLength(1);
-    expect(html).not.toMatch(/class="cc-chiffre|data-chiffre-public/);
+    expect(html.match(/data-chiffre-public/g) ?? []).toHaveLength(enrichi.chiffre_public ? 1 : 0);
     for (const x of ["gain", "demonstration", "situation", "moyen", "conditions", "validation"])
       expect(html, x).toContain(`id="${x}"`);
     // Visuel avant texte : le premier écran porte son dessin, la démonstration son image.

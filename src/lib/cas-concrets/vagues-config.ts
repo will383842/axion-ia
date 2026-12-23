@@ -47,8 +47,8 @@ export const DROIT_VERIFIE: ReadonlyArray<{ id: string; date: string; verificati
 
 /**
  * Les vagues. La première (40 cas variés) est PUBLIÉE : le contenu enrichi de ses 40 cas est livré (règle 6).
- * Contenus enrichis déjà branchés hors de cette vague : AA-14, OC-18, CV-11 (publiables) et AA-11 (retenu : son
- * texte contient « offerts », mot interdit en public). Les mettre en ligne = les inscrire dans une vague.
+ * Contenus enrichis déjà branchés hors de cette vague : AA-11, AA-14, OC-18 et CV-11 (tous publiables).
+ * Les mettre en ligne = les inscrire dans une vague.
  * Choix : aucun cas à remarque de droit, aucun mot interdit en public, pas deux cas voisins, tous les gains,
  * quatorze familles de secteurs, toutes les tailles, des associations et des collectivités.
  */

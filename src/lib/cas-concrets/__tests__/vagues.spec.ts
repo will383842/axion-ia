@@ -199,12 +199,17 @@ describe("ce qui est public", () => {
     );
   });
 
-  it("un contenu enrichi qui porte une tournure interdite n'est pas publiable (AA-11 : « offert »)", () => {
+  it("un contenu enrichi qui porte une tournure interdite n'est pas publiable", () => {
     const livres = [...new Set([...VAGUES[0]!.cas, "AA-11", "AA-14", "CV-11", "OC-18"])].sort();
     expect(idsEnrichis().sort()).toEqual(livres);
-    expect(idsPretsAPublier().sort()).toEqual(livres.filter((id) => id !== "AA-11"));
-    expect(motifNonPubliable(enrichiParId("AA-11")!)).toMatch(/offert/);
-    expect(() => casPublies({ allume: true, vagues: [vague("v1", ["AA-11"], true)] })).toThrow(
+    // Au 23/12, tous les contenus livrés sont publiables (AA-11 a été repris sans « offert »).
+    expect(idsPretsAPublier().sort()).toEqual(livres);
+    const aa11 = enrichiParId("AA-11")!;
+    expect(motifNonPubliable(aa11)).toBeNull();
+    expect(motifNonPubliable({ ...aa11, role_ia: "Un essai est offert." })).toMatch(/offert/);
+    // Un cas non publiable dans une vague publiée est refusé.
+    const regles = { ...REGLES, pretsAPublier: livres.filter((id) => id !== "AA-11") };
+    expect(verifier([vague("v1", ["AA-11"], true)], regles).join()).toMatch(
       /sans contenu enrichi publiable/,
     );
   });
