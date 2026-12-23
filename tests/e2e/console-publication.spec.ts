@@ -6,6 +6,9 @@
 //   public : la page répond 200, robots `index` (pas `noindex`), plan du site, liste et carte la montrent.
 //
 // Pré-requis : serveur sur une base SEMÉE, `E2E_BASE_URL` posé (comme `apporteur-parcours-complet`).
+//
+// ⚠️ Préfixe `console-` et non `equipe-` : la tranche de `equipe-examen` allume l’interrupteur de l’examen, que
+// l’application garde 30 s en mémoire. Ce spec a besoin qu’il soit éteint : il joue sur un autre serveur.
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -41,9 +44,6 @@ const texte = (n: number): string =>
     .slice(0, n);
 
 let dossierId = "";
-/** Vrai si CE test a créé la ville « lyon » (la base du banc peut ne pas l'avoir) : il la retire alors. */
-let villeCreee = false;
-
 /** `<jeton>-p1024[-l].avif|webp`, `-p640`, `-c256` (carré), plus `-256.webp` et `-1024.webp` hérités. */
 function nomsPhoto(): string[] {
   const noms = [`${JETON}-256.webp`, `${JETON}-1024.webp`];
@@ -63,9 +63,12 @@ function dimensionsDe(nom: string): [number, number] {
 
 async function semer(): Promise<void> {
   // La console recalcule le lieu côté serveur depuis la table des villes : sans « lyon », la validation est refusée.
-  if (!(await prisma.city.findUnique({ where: { slug: "lyon" }, select: { id: true } }))) {
-    await prisma.city.create({
-      data: {
+  // La ville « lyon » est partagée entre specs : créée si absente, jamais retirée. `createMany` +
+  // `skipDuplicates` est atomique (ON CONFLICT DO NOTHING) ; lire puis créer ne l'est pas, et `upsert` à
+  // `update` vide non plus avec Prisma 5.
+  await prisma.city.createMany({
+    data: [
+      {
         slug: "lyon",
         name: "Lyon",
         population: 522_000,
@@ -79,9 +82,9 @@ async function semer(): Promise<void> {
         populationTier: 1,
         priority: 1,
       },
-    });
-    villeCreee = true;
-  }
+    ],
+    skipDuplicates: true,
+  });
   const dossier = await prisma.apporteurReseau.create({
     data: {
       prenom: PRENOM,
@@ -154,7 +157,6 @@ async function nettoyer(): Promise<void> {
     .catch(() => undefined);
   await prisma.teamMember.deleteMany({ where: { slug: SLUG } });
   if (dossierId) await prisma.apporteurReseau.deleteMany({ where: { id: dossierId } });
-  if (villeCreee) await prisma.city.deleteMany({ where: { slug: "lyon" } });
   for (const nom of nomsPhoto()) await rm(join(RACINE_PHOTOS, nom), { force: true });
 }
 
@@ -211,12 +213,10 @@ test.describe("mise en ligne d'une page de collaborateur", () => {
       test.skip(true, "Base non semée : connexion admin impossible.");
     }
 
-    // Avant : la page n'existe pas pour le public : renvoi 307 vers le formulaire d'Axion-IA.com.
+    // Avant : l'adresse n'a jamais été en ligne : 404, sans redirection.
     const avant = await request.get(`/fr/equipe/${SLUG}`, { maxRedirects: 0 });
-    expect(avant.status()).toBe(307);
-    expect(avant.headers()["location"] ?? "").toMatch(
-      /\/fr\/contact\?depuis=relais-equipe#formulaire$/,
-    );
+    expect(avant.status()).toBe(404);
+    expect(avant.headers()["location"] ?? "").toBe("");
 
     await page.goto(`/fr/${ADMIN_PREFIX}/collaborateurs/a-valider`, {
       waitUntil: "domcontentloaded",

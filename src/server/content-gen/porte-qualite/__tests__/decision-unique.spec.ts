@@ -211,7 +211,9 @@ describe("(c) un test par type de contenu", () => {
         const { verdict, contenu, contexte } = verdictPure(sortie({ metaTitle }), type);
         expect(decider(verdict, contenu, contexte).bloque).toBe(false);
       }
-      const faute = sortie({ bodyHtml: `${sortie().bodyHtml}<p>Nous venons de Grenoble.</p>` });
+      const faute = sortie({
+        bodyHtml: `${sortie().bodyHtml}<p>Nous sommes certifiés Qualiopi.</p>`,
+      });
       const f = verdictPure(faute, type);
       const d = decider(f.verdict, f.contenu, f.contexte);
       expect(d.bloque).toBe(true);
@@ -249,7 +251,7 @@ describe("(c) un test par type de contenu", () => {
       expect(forme.raison).not.toMatch(/metaTitle|titre de la page|H2|point clé/i);
     }
     const fond = await appliquerPorteMiseAJour(
-      entree("<p>Nous venons de Grenoble.</p>", META_TITRE_OK),
+      entree("<p>Nous sommes certifiés Qualiopi.</p>", META_TITRE_OK),
       "mise_a_jour",
       deps,
       ON,

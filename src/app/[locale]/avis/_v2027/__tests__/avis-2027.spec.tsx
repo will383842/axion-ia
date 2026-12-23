@@ -125,6 +125,12 @@ describe("textes lisibles au téléphone (23/12)", () => {
     for (const html of [hub(), renderToStaticMarkup(<CorpsHubVide2027 />)])
       for (const r of REGLES) expect(html).toContain(`<b>${r.t}</b><span>${r.d}</span>`);
   });
+  it("la règle d'ordre dit « mis en avant pour sa note », jamais « aucun avis mis en avant » tout court", () => {
+    for (const html of [hub(), renderToStaticMarkup(<CorpsHubVide2027 />)]) {
+      expect(html).toContain("aucun avis mis en avant pour sa note.");
+      expect(html).not.toMatch(/aucun avis (?:n’est )?mis en avant(?! pour sa note)/i);
+    }
+  });
   it("texte long et texte court d'une facette sont séparés par une espace", () => {
     // Le hub n'a plus de version courte : la phrase sous le H1 est la même partout (norme N12).
     expect(hub()).not.toMatch(/class="[^"]*av-tel-seul/);
@@ -165,7 +171,7 @@ describe("facette et fiche", () => {
     expect(html).toContain('data-page="avis-facette"');
     for (const lien of ["/fr/avis", "/fr/avis/charte", "/fr/avis/deposer"])
       expect(html).toContain(`href="${lien}"`);
-    expect(html.match(/class="p27-btn"/g)).toHaveLength(1);
+    expect(html.match(/class="p27-btn(?: plausible-event-[^"]*)?"/g)).toHaveLength(1);
     expect(html.match(/<article class="avm-carte/g)).toHaveLength(3);
   });
   it("facette : une scène par genre, jamais la scène de nuit du socle (une maison)", () => {

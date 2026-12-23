@@ -4,13 +4,14 @@
  * Repli sans cette règle : `position: sticky` en fin de contenu. Cachée dès 768 px.
  */
 import Link from "next/link";
+import { classeEvenementAppel, repereAppel } from "@/lib/appel/evenement-appel";
 
 export function BarreAppel({ depuis }: { depuis: string }) {
   return (
     <div className="fq-pouce">
       <Link
-        className="fq-btn"
-        href={`/fr/appel?depuis=${encodeURIComponent(depuis)}`}
+        className={`fq-btn ${classeEvenementAppel(repereAppel(depuis))}`.trim()}
+        href="/fr/appel"
         prefetch={false}
       >
         Réserver un appel{" "}

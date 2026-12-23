@@ -63,6 +63,8 @@ export interface DepsRotation {
   readonly maintenant: () => Date;
   /** K4 : inspection hors liste allumée ⇒ la rotation ne dispose plus que de 1 000 par jour. */
   readonly horsListeActif?: boolean;
+  /** P-dc-7 : échantillon par famille allumé ⇒ la rotation cède 50 de plus. */
+  readonly famillesActif?: boolean;
   readonly attendre: (ms: number) => Promise<void>;
   readonly chargerCandidats: () => Promise<CandidatInspection[]>;
   readonly derniereLigne: (chemin: string) => Promise<Omit<LigneInspection, "chemin"> | null>;
@@ -130,6 +132,7 @@ export async function executerRotation(deps: DepsRotation): Promise<BilanRotatio
     if (
       (await reserverInspections(deps.magasinQuota, "rotation", 1, deps.maintenant(), {
         horsListeActif: deps.horsListeActif === true,
+        famillesActif: deps.famillesActif === true,
       })) < 1
     ) {
       bilan.arret = "quota_jour";
