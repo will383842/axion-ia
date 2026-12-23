@@ -6,7 +6,7 @@
  */
 
 import { extraireApports, type ApportMarque, type TypeApport } from "../apports";
-import { estExterne, liens, nettoyer, texteDe } from "../html";
+import { compterMots, estExterne, liens, nettoyer, texteDe } from "../html";
 import type { ReglagesPorte } from "../reglages";
 import type { ContenuPorte, ContextePorte, ResultatBrut } from "../types";
 
@@ -54,6 +54,10 @@ const RE_ANGLE = new RegExp(
     ")(?![\\p{L}\\d])",
   "iu",
 );
+
+// Critère de FORME : un point seulement nommé (« Pensez à la TVA. ») n'est pas un apport.
+const MOTS_MIN_ANGLE = 12;
+const phrases = (t: string): string[] => t.split(/(?<=[.!?])\s+(?=\p{Lu})/u);
 
 function hoteInterneOuSousDomaine(href: string, hotes: ReadonlyArray<string>): boolean {
   try {
@@ -107,7 +111,10 @@ export function verifierApport(
       return null;
     }
     case "C":
-      return RE_ANGLE.test(t) ? null : "angle sans point propre au contexte français";
+      if (!RE_ANGLE.test(t)) return "angle sans point propre au contexte français";
+      return phrases(t).some((p) => compterMots(p) >= MOTS_MIN_ANGLE && RE_ANGLE.test(p))
+        ? null
+        : `angle seulement nommé : une phrase d'au moins ${MOTS_MIN_ANGLE} mots doit le développer`;
     case "D":
       return donneePropre
         ? null
