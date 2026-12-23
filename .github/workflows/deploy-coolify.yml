@@ -1257,7 +1257,8 @@ jobs:
       group: warm-edge-cache
       cancel-in-progress: true
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 34 min seulement si le contrôle par gabarit (P-obs-2) est allumé : il s'ajoute en fin de job.
+    timeout-minutes: ${{ vars.CONTROLE_MISE_EN_LIGNE_ENABLED == 'true' && 34 || 20 }}
     env:
       SITE: "https://axion-ia.com"
       REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
@@ -1587,6 +1588,8 @@ jobs:
           #    MISS → CF rend depuis l'origine et met en cache ; hits suivants = HIT.
           head -n "${cap}" "${tmp}/pages.txt" \
             | xargs -P 6 -I {} curl -sS -o /dev/null -m 25 -A "${UA}" "{}" || true
+          # Même liste pour le contrôle par gabarit (P-obs-2), plus bas ; sans effet s'il est éteint.
+          head -n "${cap}" "${tmp}/pages.txt" > "${RUNNER_TEMP}/warm-pages.txt" || true
           if [ "${total}" -gt "${cap}" ]; then
             echo "::warning::Warmer capé ${cap}/${total} — surplus chauffé par trafic/crawl."
           fi
@@ -1698,6 +1701,65 @@ jobs:
             -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
             --data "${payload}") || true
           echo "Alerte Telegram : HTTP ${acode:-000}"
+
+      # ── Contrôle par gabarit après mise en ligne (P-obs-2) ────────────────
+      # Relit les pages que l'étape « Warm full indexable surface » vient de chauffer et compte, par
+      # famille de pages : code HTTP, noindex, `cf-cache-status`. Compare au déploiement précédent et
+      # alerte la console si une part monte de plus de 2 points. Seconde lecture VOULUE : la première
+      # rend toujours MISS ; ici, autre chose que HIT signale une famille que le cache ne garde pas.
+      # ÉTEINT sans la variable de dépôt CONTROLE_MISE_EN_LIGNE_ENABLED = 'true'.
+      # ⛔ NE BLOQUE NI N'ANNULE JAMAIS UNE MISE EN LIGNE : `continue-on-error` et délai sur les trois
+      # étapes, aucun `exit` non nul, et aucun job ne dépend de `warm`.
+      # Le relevé (des comptes, ni adresse ni secret) passe d'un déploiement à l'autre par le cache.
+      - name: Relevé par gabarit du déploiement précédent
+        if: ${{ !cancelled() && vars.CONTROLE_MISE_EN_LIGNE_ENABLED == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: actions/cache/restore@v4
+        with:
+          path: controle-gabarits.json
+          key: controle-gabarits-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: controle-gabarits-
+
+      - name: Contrôle par gabarit après mise en ligne
+        id: controle-gabarits
+        if: ${{ !cancelled() && vars.CONTROLE_MISE_EN_LIGNE_ENABLED == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          CONTROLE_MISE_EN_LIGNE_ENABLED: ${{ vars.CONTROLE_MISE_EN_LIGNE_ENABLED }}
+        run: |
+          set -uo pipefail
+          # Mis de côté d'abord : seul un relevé NEUF doit être gardé par l'étape suivante.
+          [ ! -f controle-gabarits.json ] || mv controle-gabarits.json controle-gabarits-avant.json
+          if [ ! -s "${RUNNER_TEMP}/warm-pages.txt" ]; then
+            echo "::warning::Contrôle par gabarit indisponible : liste de pages absente."
+            exit 0
+          fi
+          # Pas de checkout dans ce job : script lu au commit déployé (dépôt public).
+          if ! curl -sSfL -m 30 -o "${RUNNER_TEMP}/controle-gabarits.mjs" \
+            "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/scripts/deploy/controle-gabarits.mjs"; then
+            echo "::warning::Contrôle par gabarit indisponible : script introuvable au commit ${GITHUB_SHA}."
+            exit 0
+          fi
+          node "${RUNNER_TEMP}/controle-gabarits.mjs" --urls "${RUNNER_TEMP}/warm-pages.txt" \
+            --sortie controle-gabarits.json --precedent controle-gabarits-avant.json \
+            || echo "::warning::Contrôle par gabarit en échec, sans effet sur la mise en ligne."
+          if [ -s controle-gabarits.json ]; then
+            echo "releve=oui" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Relevé par gabarit indisponible : rien n'est gardé pour la comparaison suivante."
+          fi
+          exit 0
+
+      - name: Garder le relevé par gabarit
+        if: ${{ !cancelled() && vars.CONTROLE_MISE_EN_LIGNE_ENABLED == 'true' && steps.controle-gabarits.outputs.releve == 'oui' }}
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: actions/cache/save@v4
+        with:
+          path: controle-gabarits.json
+          key: controle-gabarits-${{ github.run_id }}-${{ github.run_attempt }}
 
       # DERNIÈRE étape du job : rend rouge `warm` si les listes sont restées vides, après
       # que toutes les autres étapes ont tourné. Ne pas placer d'étape après celle-ci
