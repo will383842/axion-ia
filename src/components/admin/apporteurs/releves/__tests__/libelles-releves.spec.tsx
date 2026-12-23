@@ -49,10 +49,10 @@ vi.mock("@/lib/prisma", () => {
         }),
       },
       pieceAutofactureApporteur: {
-        aggregate: async ({ where }: { where: { emiseAt: { gte: Date; lt: Date } } }) => {
+        findMany: async ({ where }: { where: { emiseAt: { gte: Date; lt: Date } } }) => {
           const emise = new Date("2026-11-10T10:00:00Z");
           const dedans = emise >= where.emiseAt.gte && emise < where.emiseAt.lt;
-          return { _sum: { totalHtCents: dedans ? -400 : null } };
+          return dedans ? [{ numero: "AV-1", totalHtCents: -400 }] : [];
         },
       },
     },
@@ -157,9 +157,9 @@ describe.each(RENDUS)("libellés des cartes, %s", (_, Cartes) => {
         "Autofactures émises en novembre 2026, avant avoirs (d'après les relevés déjà préparés, hors relevés correctifs)",
       "Viré TTC": "Virements confirmés en novembre 2026",
       "En attente HT":
-        "Facturé non viré ou en attente d'autofacture à fin novembre 2026, quel que soit le mois d'origine, avant avoirs, lignes retenues comprises",
+        "Facturé non viré ou en attente d'autofacture à fin novembre 2026, quel que soit le mois d'origine, après avoirs imputés, lignes retenues comprises sauf celles annulées par un avoir",
       "Cumul de l'année HT":
-        "Facturé moins les avoirs, du 1er janvier à fin novembre 2026, pour les apporteurs ayant un relevé ce mois-là",
+        "Facturé moins les avoirs, du 1er janvier à fin novembre 2026, tous apporteurs",
     });
   });
   it("calcul direct : valeurs et notes dans les cartes", () => {
@@ -206,7 +206,7 @@ it("deMois : élision sur les douze mois", () => {
   );
 });
 
-it("« En attente HT » : le calcul ne déduit pas l'avoir, et la note le dit", () => {
+it("« En attente HT » : reprise imputée déduite, ligne neutralisée exclue, ligne retenue comptée", () => {
   const emise = new Date("2026-11-10T10:00:00Z");
   const ligne = (id: string, p: Partial<CommissionLue>): CommissionLue => ({
     id,
@@ -234,37 +234,48 @@ it("« En attente HT » : le calcul ne déduit pas l'avoir, et la note le dit", 
     versionContrat: null,
     ...p,
   });
+  const avoir = (numero: string, ht: number) => ({
+    numero,
+    genre: "avoir",
+    regimeTva: "franchise_293b" as const,
+    totalHtCents: -ht,
+    totalTvaCents: 0,
+    totalTtcCents: -ht,
+    factureRectifiee: null,
+    emiseAt: emise,
+  });
   const { contenu } = calculerReleve({
     periode: "2026-11",
     preparationAt: new Date("2026-12-02T10:00:00Z"),
     commissions: [
+      // Retenue sans avoir de neutralisation : reste comptée.
       ligne("retenue", { statut: "retenue", montantCents: 1_000 }),
-      // Ligne d'origine déjà virée, puis reprise par un avoir : deux lignes distinctes.
-      ligne("origine", { montantCents: 400, statut: "versee", verseeAt: emise }),
-      ligne("avoir", {
+      // Retenue neutralisée par son avoir : exclue.
+      ligne("neutralisee", { statut: "retenue", montantCents: 700 }),
+      ligne("neutre", {
+        activite: "neutralisation",
+        palier: "reprise-de:neutralisee",
+        montantCents: -700,
+        statut: "reprise",
+        autofactureNumero: "AF-neutralisee",
+        avoirNumero: "AV-2",
+        verseeAt: emise,
+      }),
+      // Ligne due, avec une reprise imputée non soldée : déduite.
+      ligne("origine", { montantCents: 900 }),
+      ligne("reprise", {
         montantCents: -400,
         statut: "reprise",
         autofactureNumero: "AF-origine",
-        verseeAt: emise,
         avoirNumero: "AV-1",
       }),
     ],
-    pieces: [
-      {
-        numero: "AV-1",
-        genre: "avoir",
-        regimeTva: "franchise_293b",
-        totalHtCents: -400,
-        totalTvaCents: 0,
-        totalTtcCents: -400,
-        factureRectifiee: "AF-origine",
-        emiseAt: emise,
-      },
-    ],
+    pieces: [avoir("AV-1", 400), avoir("AV-2", 700)],
   });
-  expect(contenu.totaux.avoirHtCents).toBe(400);
-  expect(totauxDenormalises(contenu).enAttenteHtCents).toBe(1_000); // ni 600, ni sans la retenue
-  expect(notesCartes(attente).enAttente).toContain("avant avoirs, lignes retenues comprises");
+  expect(totauxDenormalises(contenu).enAttenteHtCents).toBe(1_500); // 1 000 + 900 - 400
+  expect(notesCartes(attente).enAttente).toContain(
+    "après avoirs imputés, lignes retenues comprises sauf celles annulées par un avoir",
+  );
 });
 
 it("calcul direct : la ligne d'origine reprise par un avoir reste comptée, la note le dit", async () => {

@@ -50,7 +50,9 @@ async function carte(commissions: Ligne[], avoirs: Ligne[] = []) {
     },
     apporteurReseau: { count: async () => 1 },
     commissionApporteur: { aggregate: agregat(commissions, "montantCents") },
-    pieceAutofactureApporteur: { aggregate: agregat(avoirs, "totalHtCents") },
+    pieceAutofactureApporteur: {
+      findMany: async (arg: { where: Ligne }) => avoirs.filter((l) => correspond(l, arg.where)),
+    },
   });
   return (await lireVueStatistiques(new Date("2026-12-05T10:00:00Z"))).cartes.cumulAnneeHtCents;
 }

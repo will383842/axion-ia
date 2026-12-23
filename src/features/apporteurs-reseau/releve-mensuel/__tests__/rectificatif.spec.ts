@@ -10,6 +10,8 @@ const m = vi.hoisted(() => ({
   updateMany: vi.fn(),
   entree: vi.fn(),
   pdf: vi.fn(),
+  reprises: vi.fn(),
+  trace: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -20,6 +22,8 @@ vi.mock("@/lib/prisma", () => ({
       create: m.create,
       updateMany: m.updateMany,
     },
+    commissionApporteur: { findMany: m.reprises },
+    activityLog: { findFirst: m.trace },
     apporteurReseau: {
       findUnique: async () => ({ prenom: "Alex", nom: "Fictif", denomination: null }),
     },
@@ -29,7 +33,12 @@ vi.mock("../lecture", () => ({ lireEntreeReleve: m.entree }));
 vi.mock("../pdf", () => ({ rendreEtStockerPdfReleve: m.pdf }));
 
 import { calculerReleve } from "../calcul";
-import { etablirRectificatif, numeroRectificatif } from "../rectificatif";
+import {
+  MESSAGE_ATTENTES_PERDUES,
+  MESSAGE_REPRISE_DETACHEE,
+  etablirRectificatif,
+  numeroRectificatif,
+} from "../rectificatif";
 import type { CommissionLue, EntreeReleve } from "../types";
 
 const MAINTENANT = new Date("2026-11-10T08:00:00Z");
@@ -87,6 +96,8 @@ beforeEach(() => {
     { id: "id-0", numero: "REL-2026-10-0004", rang: 0, statut: "envoye" },
   ]);
   m.entree.mockResolvedValue(entree([commissionNouvelle()]));
+  m.reprises.mockResolvedValue([]);
+  m.trace.mockResolvedValue(null);
   m.create.mockResolvedValue({ id: "id-1" });
   m.updateMany.mockResolvedValue({ count: 1 });
   m.pdf.mockImplementation(async (_c: unknown, cle: string) => ({
@@ -190,5 +201,67 @@ describe("etablirRectificatif", () => {
     m.create.mockRejectedValue(Object.assign(new Error("unique"), { code: "P2002" }));
     const r = await etablirRectificatif("id-0", MAINTENANT);
     expect(r.ok).toBe(false);
+  });
+});
+
+describe("mois que l'historique ne permet plus de recalculer : refus avant toute écriture", () => {
+  const sansEcriture = () => {
+    expect(m.create).not.toHaveBeenCalled();
+    expect(m.updateMany).not.toHaveBeenCalled();
+    expect(m.pdf).not.toHaveBeenCalled();
+  };
+  const origineAvecAttentes = (montants: number[]) =>
+    calculerReleve(
+      entree(montants.map((n, i) => ({ ...commissionNouvelle(), id: `w${i}`, montantCents: n }))),
+    ).contenu;
+  const versions = (contenu: unknown) =>
+    m.findMany.mockResolvedValue([
+      { id: "id-0", numero: "REL-2026-10-0004", rang: 0, statut: "envoye", contenu },
+    ]);
+
+  it("reprise détachée depuis la coupure", async () => {
+    m.reprises.mockResolvedValue([{ id: "rep-1" }]);
+    m.trace.mockResolvedValue({ id: "t1" });
+    const r = await etablirRectificatif("id-0", MAINTENANT);
+    expect(r).toEqual({ ok: false, message: MESSAGE_REPRISE_DETACHEE });
+    sansEcriture();
+    expect(m.reprises.mock.calls[0]![0].where).toEqual({
+      apporteurId: "a1",
+      avoirNumero: { not: null },
+    });
+    expect(m.trace.mock.calls[0]![0].where).toEqual({
+      targetType: "commission_apporteur",
+      targetId: { in: ["rep-1"] },
+      action: "commission_apporteur.reprise_liberee",
+      createdAt: { gte: new Date(contenuOriginal.coupureAt) },
+    });
+  });
+
+  it("reprises sans trace de détachement : rectificatif accepté", async () => {
+    m.reprises.mockResolvedValue([{ id: "rep-1" }]);
+    const r = await etablirRectificatif("id-0", MAINTENANT);
+    expect(r).toMatchObject({ ok: true });
+  });
+
+  it.each([
+    ["moins de lignes", [2_000, 3_000], [5_000]],
+    ["total plus faible", [6_000], [5_000]],
+  ])("attentes non retrouvées, %s", async (_, avant, apres) => {
+    versions(origineAvecAttentes(avant));
+    m.entree.mockResolvedValue(
+      entree(apres.map((n) => ({ ...commissionNouvelle(), montantCents: n }))),
+    );
+    const r = await etablirRectificatif("id-0", MAINTENANT);
+    expect(r).toEqual({ ok: false, message: MESSAGE_ATTENTES_PERDUES });
+    sansEcriture();
+  });
+
+  it("attentes toutes retrouvées : rectificatif accepté", async () => {
+    versions(origineAvecAttentes([5_000]));
+    m.entree.mockResolvedValue(
+      entree([commissionNouvelle(), { ...commissionNouvelle(), id: "c2" }]),
+    );
+    const r = await etablirRectificatif("id-0", MAINTENANT);
+    expect(r).toMatchObject({ ok: true, numero: "REL-2026-10-0004-R1" });
   });
 });

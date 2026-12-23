@@ -448,6 +448,31 @@ function minEcheance(courante: string, c: CommissionLue): string {
   return e < courante ? e : courante;
 }
 
+/**
+ * Reste à virer TTC d'une pièce dont un avoir n'a pas le régime de TVA de la facture : même formule
+ * que le virement (`aVirerPartielCents`). `null` si tous les régimes sont égaux : le HT suffit.
+ */
+function resteTtcSiRegimesMeles(
+  ctx: Contexte,
+  numero: string,
+  dues: readonly CommissionLue[],
+  reprises: readonly CommissionLue[],
+  suspenduesCents: readonly number[],
+): number | null {
+  const facture = ctx.pieces.get(numero)?.regimeTva ?? null;
+  const avoir = (n: string) => ctx.pieces.get(n)?.regimeTva ?? facture;
+  if (reprises.every((r) => avoir(r.avoirNumero!) === facture)) return null;
+  return aVirerPartielCents(
+    { facture, avoir },
+    [...dues, ...reprises].map((c) => ({
+      statut: c.statut,
+      montantCents: c.montantCents,
+      avoirNumero: c.avoirNumero,
+    })),
+    suspenduesCents,
+  ).totalCents;
+}
+
 function report(ctx: Contexte, preparationAt: Date) {
   const { coupure } = ctx;
   const sortieD1 = new Map<string, ReportFactureNonViree>();
@@ -455,25 +480,33 @@ function report(ctx: Contexte, preparationAt: Date) {
   // Avoirs émis AVANT la coupure et rattachés à une autofacture : une neutralisation retire sa
   // ligne d'origine ; une reprise imputée et non soldée se déduit de la pièce.
   const neutralisees = new Set<string>();
-  const reprisesImputees = new Map<string, number>();
+  const reprisesImputees = new Map<string, CommissionLue[]>();
   for (const c of ctx.commissions) {
     if (c.autofactureNumero === null || c.avoirNumero === null || c.statut === "annulee") continue;
     if (!((ctx.pieces.get(c.avoirNumero)?.emiseAt ?? emission(c)) < coupure)) continue;
     if (estNeutralisation(c)) {
       neutralisees.add(c.palier!.slice(PREFIXE_PALIER_REPRISE.length));
     } else if (!(c.verseeAt !== null && c.verseeAt < coupure)) {
-      reprisesImputees.set(
-        c.autofactureNumero,
-        (reprisesImputees.get(c.autofactureNumero) ?? 0) + Math.abs(c.montantCents ?? 0),
-      );
+      reprisesImputees.set(c.autofactureNumero, [
+        ...(reprisesImputees.get(c.autofactureNumero) ?? []),
+        c,
+      ]);
     }
   }
+  // Lignes non virées de chaque pièce : à verser, et neutralisées (suspendues du virement).
+  const lignesDeLaPiece = new Map<string, { dues: CommissionLue[]; neutralisees: number[] }>();
   for (const c of ctx.commissions) {
     if (c.autofactureNumero === null || c.avoirNumero !== null || c.statut === "annulee") continue;
     if (!(emission(c) < coupure)) continue;
     if (c.verseeAt !== null && c.verseeAt < coupure) continue;
     idsReportes.add(c.id);
-    if (neutralisees.has(c.id)) continue;
+    const piece = lignesDeLaPiece.get(c.autofactureNumero) ?? { dues: [], neutralisees: [] };
+    lignesDeLaPiece.set(c.autofactureNumero, piece);
+    if (neutralisees.has(c.id)) {
+      piece.neutralisees.push(c.montantCents ?? 0);
+      continue;
+    }
+    piece.dues.push(c);
     const cur = sortieD1.get(c.autofactureNumero);
     if (cur) {
       // La date la plus ancienne : le résultat ne dépend pas de l'ordre de lecture.
@@ -497,9 +530,13 @@ function report(ctx: Contexte, preparationAt: Date) {
   }
   const facturesNonVirees: ReportFactureNonViree[] = [];
   for (const f of sortieD1.values()) {
-    const htCents = f.htCents - (reprisesImputees.get(f.pieceNumero) ?? 0);
-    if (htCents === 0) continue;
-    if (htCents < 0) {
+    const reprises = reprisesImputees.get(f.pieceNumero) ?? [];
+    const htCents = f.htCents - reprises.reduce((s, c) => s + Math.abs(c.montantCents ?? 0), 0);
+    const { dues, neutralisees: suspendues } = lignesDeLaPiece.get(f.pieceNumero)!;
+    // Ce qui décide de masquer ou de signaler : le HT, ou, régimes de TVA mêlés, le reste TTC.
+    const reste = resteTtcSiRegimesMeles(ctx, f.pieceNumero, dues, reprises, suspendues) ?? htCents;
+    if (reste === 0) continue;
+    if (reste < 0) {
       ctx.anomalies.push({
         code: "report_negatif",
         detail: `reste à virer négatif sur ${f.pieceNumero} : les avoirs dépassent les lignes`,

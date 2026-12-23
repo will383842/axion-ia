@@ -286,7 +286,7 @@ export async function lireVueStatistiques(maintenant: Date = new Date()): Promis
       .filter((p) => !deReleves.has(p))
       .map(async (p) => {
         const { debut, coupure } = bornesPeriode(p);
-        const [f, a] = await Promise.all([
+        const [f, avoirsHtCents] = await Promise.all([
           prisma.commissionApporteur.aggregate({
             _sum: { montantCents: true },
             where: {
@@ -296,13 +296,9 @@ export async function lireVueStatistiques(maintenant: Date = new Date()): Promis
               autofactureEmiseAt: { gte: debut, lt: coupure },
             },
           }),
-          prisma.pieceAutofactureApporteur.aggregate({
-            _sum: { totalHtCents: true },
-            where: { genre: "avoir", emiseAt: { gte: debut, lt: coupure } },
-          }),
+          sommeAvoirsHtCents({ gte: debut, lt: coupure }),
         ]);
         const facturesHtCents = f._sum.montantCents ?? 0;
-        const avoirsHtCents = Math.abs(a._sum.totalHtCents ?? 0);
         if (facturesHtCents > 0 || avoirsHtCents > 0) {
           direct.set(p, { facturesHtCents, avoirsHtCents });
         }
@@ -354,11 +350,37 @@ export async function lireVueStatistiques(maintenant: Date = new Date()): Promis
   };
 }
 
+/**
+ * HT (valeur positive) des avoirs émis dans les bornes. Une pièce sans total figé (rattrapage) vaut
+ * la somme des valeurs absolues de ses commissions, comme `totauxPiece` de `calcul.ts`.
+ */
+async function sommeAvoirsHtCents(bornes: { gte: Date; lt: Date }): Promise<number> {
+  const pieces = await prisma.pieceAutofactureApporteur.findMany({
+    where: { genre: "avoir", emiseAt: bornes },
+    select: { numero: true, totalHtCents: true },
+    take: PLAFOND_LECTURE_PERIODE + 1,
+  });
+  exigerSousPlafond(pieces.length, "avoirs");
+  const sansTotal = pieces.filter((p) => p.totalHtCents === null).map((p) => p.numero);
+  const lignes = sansTotal.length
+    ? await prisma.commissionApporteur.findMany({
+        where: { avoirNumero: { in: sansTotal }, statut: { not: "annulee" } },
+        select: { montantCents: true },
+        take: PLAFOND_LECTURE_PERIODE + 1,
+      })
+    : [];
+  exigerSousPlafond(lignes.length, "lignes des avoirs sans total");
+  return (
+    pieces.reduce((s, p) => s + Math.abs(p.totalHtCents ?? 0), 0) +
+    lignes.reduce((s, l) => s + Math.abs(l.montantCents ?? 0), 0)
+  );
+}
+
 /** Factures moins avoirs, HT, tous apporteurs, du 1er janvier de l'année à la coupure du mois. */
 async function lireCumulAnneeHtCents(periode: string): Promise<number> {
   const { coupure } = bornesPeriode(periode);
   const bornes = { gte: debutAnnee(periode), lt: coupure };
-  const [f, a] = await Promise.all([
+  const [f, avoirsHtCents] = await Promise.all([
     prisma.commissionApporteur.aggregate({
       _sum: { montantCents: true },
       where: {
@@ -369,12 +391,9 @@ async function lireCumulAnneeHtCents(periode: string): Promise<number> {
         OR: [{ autofactureEmiseAt: bornes }, { autofactureEmiseAt: null, majAt: bornes }],
       },
     }),
-    prisma.pieceAutofactureApporteur.aggregate({
-      _sum: { totalHtCents: true },
-      where: { genre: "avoir", emiseAt: bornes },
-    }),
+    sommeAvoirsHtCents(bornes),
   ]);
-  return (f._sum.montantCents ?? 0) - Math.abs(a._sum.totalHtCents ?? 0);
+  return (f._sum.montantCents ?? 0) - avoirsHtCents;
 }
 
 /**

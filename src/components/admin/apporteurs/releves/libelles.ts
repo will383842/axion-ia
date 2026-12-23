@@ -29,10 +29,10 @@ export function notesCartes(cartes: CartesStatistiques) {
     enAttente:
       cartes.enAttenteHtCents === null
         ? nonCalcule
-        : `Facturé non viré ou en attente d'autofacture à fin ${m}, quel que soit le mois d'origine, avant avoirs, lignes retenues comprises`,
+        : `Facturé non viré ou en attente d'autofacture à fin ${m}, quel que soit le mois d'origine, après avoirs imputés, lignes retenues comprises sauf celles annulées par un avoir`,
     cumul:
       cartes.cumulAnneeHtCents === null
         ? nonCalcule
-        : `Facturé moins les avoirs, du 1er janvier à fin ${m}, pour les apporteurs ayant un relevé ce mois-là`,
+        : `Facturé moins les avoirs, du 1er janvier à fin ${m}, tous apporteurs`,
   };
 }

@@ -14,6 +14,7 @@ import { empreinteControle } from "./empreinte";
 import { lireEntreeReleve } from "./lecture";
 import { formaterNumeroReleve } from "./numerotation";
 import { rendreEtStockerPdfReleve } from "./pdf";
+import { bornesPeriode } from "./periode";
 import { cleR2Releve, colonnesDeContenu, entetePdf } from "./preparation";
 import type { ContenuReleveV1 } from "./types";
 
@@ -27,6 +28,42 @@ export const numeroRectificatif = (numeroOrigine: string, rang: number): string 
   if (!m || rang < 1) throw new Error(`numéro d'origine invalide : ${numeroOrigine}`);
   return formaterNumeroReleve(m[1]!, Number(m[2]), rang);
 };
+
+export const MESSAGE_REPRISE_DETACHEE =
+  "Une reprise a été détachée après ce relevé : le montant en attente de ce mois ne peut plus être recalculé automatiquement. Vérifiez-le à la main.";
+export const MESSAGE_ATTENTES_PERDUES =
+  "Des lignes en attente à cette date ne sont plus retrouvées : ce mois ne peut pas être rectifié automatiquement. Vérifiez-le à la main.";
+
+/**
+ * Une reprise de l'apporteur a-t-elle été détachée de son autofacture depuis la coupure
+ * (`libererReprisesBloquees`, tracé au journal) ? Le recalcul ne la verrait plus sur la pièce.
+ */
+async function repriseDetacheeDepuis(apporteurId: string, coupure: Date): Promise<boolean> {
+  // Une reprise détachée garde son numéro d'avoir : la recherche au journal suit l'index de la cible.
+  const reprises = await prisma.commissionApporteur.findMany({
+    where: { apporteurId, avoirNumero: { not: null } },
+    select: { id: true },
+  });
+  if (reprises.length === 0) return false;
+  const trace = await prisma.activityLog.findFirst({
+    where: {
+      targetType: "commission_apporteur",
+      targetId: { in: reprises.map((r) => r.id) },
+      action: "commission_apporteur.reprise_liberee",
+      createdAt: { gte: coupure },
+    },
+    select: { id: true },
+  });
+  return trace !== null;
+}
+
+/** Le recalcul montre moins de lignes en attente d'autofacture (nombre ou total) que l'origine. */
+function attentesPerdues(origine: ContenuReleveV1 | null, recalcul: ContenuReleveV1): boolean {
+  const avant = origine?.report?.enAttenteAutofacture ?? [];
+  const apres = recalcul.report.enAttenteAutofacture;
+  const total = (ls: typeof apres) => ls.reduce((s, l) => s + l.montantHtCents, 0);
+  return apres.length < avant.length || total(apres) < total(avant);
+}
 
 /**
  * Établit le rectificatif de la version ENVOYÉE la plus récente de la période, à partir des
@@ -59,7 +96,7 @@ export async function etablirRectificatif(
   const versions = await prisma.releveMensuelApporteur.findMany({
     where: { apporteurId: cible.apporteurId, periode: cible.periode },
     orderBy: { rang: "desc" },
-    select: { id: true, numero: true, rang: true, statut: true },
+    select: { id: true, numero: true, rang: true, statut: true, contenu: true },
   });
   const derniere = versions[0];
   if (!derniere || derniere.id !== cible.id) {
@@ -72,8 +109,15 @@ export async function etablirRectificatif(
   const origine = versions.find((v) => v.rang === 0);
   if (!origine) return refus("Relevé d'origine introuvable.");
 
+  if (await repriseDetacheeDepuis(cible.apporteurId, bornesPeriode(cible.periode).coupure)) {
+    return refus(MESSAGE_REPRISE_DETACHEE);
+  }
+
   const entree = await lireEntreeReleve(cible.apporteurId, cible.periode, maintenant);
   const { contenu } = calculerReleve(entree);
+  if (attentesPerdues(origine.contenu as unknown as ContenuReleveV1 | null, contenu)) {
+    return refus(MESSAGE_ATTENTES_PERDUES);
+  }
   if (
     empreinteControle(contenu) === empreinteControle(cible.contenu as unknown as ContenuReleveV1)
   ) {

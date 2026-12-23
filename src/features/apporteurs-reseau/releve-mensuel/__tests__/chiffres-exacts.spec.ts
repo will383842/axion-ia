@@ -226,6 +226,77 @@ describe("reprise imputée sur l'autofacture", () => {
   });
 });
 
+describe("régimes de TVA mêlés : le reste à virer TTC décide", () => {
+  const regime = (
+    numero: string,
+    ht: number,
+    regimeTva: "assujetti" | "franchise_293b",
+    genre: "facture" | "avoir" = "facture",
+    emiseAt = d("2026-10-15"),
+  ) => {
+    const tva = regimeTva === "assujetti" ? ht / 5 : 0;
+    return piece({
+      numero,
+      genre,
+      regimeTva,
+      totalHtCents: ht,
+      totalTvaCents: tva,
+      totalTtcCents: ht + tva,
+      emiseAt,
+    });
+  };
+  const cas = (
+    du: number,
+    reprise: number,
+    regimeFacture: "assujetti" | "franchise_293b",
+    regimeAvoir: "assujetti" | "franchise_293b",
+  ) =>
+    octobre(
+      [due("a", du), repriseImputee(reprise)],
+      [regime(A, du, regimeFacture), regime("AV-9", reprise, regimeAvoir, "avoir")],
+    );
+  const anomalies = (r: ReturnType<typeof octobre>) => r.anomalies.map((a) => a.code);
+
+  it("facture assujettie, avoir en franchise de même HT : la TVA reste à virer, pièce montrée", () => {
+    const r = cas(20_000, 20_000, "assujetti", "franchise_293b");
+    expect(nonVire(r)).toEqual([0]);
+    expect(anomalies(r)).not.toContain("report_negatif");
+  });
+
+  it("avoir un peu supérieur en HT mais reste TTC positif : HT réel, aucune anomalie", () => {
+    const r = cas(20_000, 21_000, "assujetti", "franchise_293b");
+    expect(nonVire(r)).toEqual([-1_000]);
+    expect(anomalies(r)).not.toContain("report_negatif");
+  });
+
+  it("reste TTC nul : pièce masquée, même avec un HT positif", () => {
+    expect(nonVire(cas(24_000, 20_000, "franchise_293b", "assujetti"))).toEqual([]);
+  });
+
+  it("reste TTC négatif avec un HT positif : anomalie", () => {
+    const r = cas(22_000, 20_000, "franchise_293b", "assujetti");
+    expect(nonVire(r)).toEqual([2_000]);
+    expect(anomalies(r)).toContain("report_negatif");
+  });
+
+  it("régimes identiques : le HT décide, comme avant", () => {
+    expect(nonVire(cas(20_000, 20_000, "assujetti", "assujetti"))).toEqual([]);
+    const r = cas(20_000, 21_000, "assujetti", "assujetti");
+    expect(nonVire(r)).toEqual([-1_000]);
+    expect(anomalies(r)).toContain("report_negatif");
+  });
+
+  it("avoir émis exactement à la coupure : pas encore déduit", () => {
+    const coupure = new Date("2026-10-31T23:00:00Z");
+    const r = octobre(
+      [due("a", 50_000), repriseImputee(20_000)],
+      [facture(50_000), regime("AV-9", 20_000, "franchise_293b", "avoir", coupure)],
+    );
+    expect(r.contenu.coupureAt).toBe(coupure.toISOString());
+    expect(nonVire(r)).toEqual([50_000]);
+  });
+});
+
 describe("attente d'autofacture levée après la coupure", () => {
   const enAttente = commission({
     id: "w",
