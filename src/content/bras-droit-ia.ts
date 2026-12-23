@@ -8,23 +8,24 @@ export const NOM_COMPLET_BRAS_DROIT_IA = "Le Bras droit IA, votre assistant inte
 
 export const BRAS_DROIT_IA = {
   ligne:
-    "Le Bras droit IA, votre assistant intelligent : mis à votre disposition dès que vous êtes client, il vous fait gagner des heures chaque semaine. Plus de productivité, plus de rentabilité.",
+    "Le Bras droit IA, votre assistant intelligent : mis à votre disposition dès que vous êtes client, pour vous faire gagner des heures chaque semaine. Objectif : plus de productivité, plus de rentabilité.",
   paragraphe:
-    "Le Bras droit IA, votre assistant intelligent, est mis à votre disposition dès que vous êtes client : toute personne qui suit une de nos formations, Journée IA comprise, et les équipes des entreprises, associations et collectivités clientes. Chacun s'y connecte avec son identifiant, une fois son accès autorisé. Il vous fait gagner des heures de travail chaque semaine et vous aide à gagner en productivité et en rentabilité. Il sert à tous les métiers et à tous les secteurs, et s'enrichit semaine après semaine des dernières avancées de l'IA ; d'autres services s'y ajoutent au fur et à mesure.",
+    "Le Bras droit IA, votre assistant intelligent, est mis à votre disposition dès que vous êtes client : toute personne qui suit une de nos formations, Journée IA comprise, et les équipes des entreprises, associations et collectivités clientes. Chacun s'y connecte avec son identifiant, une fois son accès autorisé. Son but : vous faire gagner des heures de travail chaque semaine, avec plus de productivité et de rentabilité. Il sert à tous les métiers et à tous les secteurs, et s'enrichit semaine après semaine des dernières avancées de l'IA ; d'autres services s'y ajoutent au fur et à mesure.",
   benefices: [
-    "Des heures gagnées chaque semaine, dans tous les métiers.",
+    "Des heures à gagner chaque semaine, dans tous les métiers.",
     "Une base mise à disposition de tous nos clients, qui s'enrichit de nouveaux outils au fil du temps.",
     "Un outil qui grandit avec vous, avec des accès que vous gérez.",
   ],
   faq: {
     question: "Qu'est-ce que le Bras droit IA d'Axion-IA.com ?",
     reponse:
-      "Le Bras droit IA, votre assistant intelligent, est mis à votre disposition dès que vous êtes client : les personnes que nous formons, Journée IA comprise, et les équipes des organisations clientes, chacune avec son accès personnel. Il vous fait gagner des heures chaque semaine, dans tous les métiers : plus de productivité, plus de rentabilité.",
+      "Le Bras droit IA, votre assistant intelligent, est mis à votre disposition dès que vous êtes client : les personnes que nous formons, Journée IA comprise, et les équipes des organisations clientes, chacune avec son accès personnel. Son but : vous faire gagner des heures chaque semaine, dans tous les métiers, pour la productivité et la rentabilité.",
   },
 } as const;
 
 /** Ce qui ne doit jamais apparaître dans un texte du Bras droit IA (décision du 13/12/2026). */
 export const INTERDITS_BRAS_DROIT_IA: RegExp[] = [
+  /il vous fait gagner/i,
   /\boffert/i,
   /gratuit/i,
   /payant/i,
