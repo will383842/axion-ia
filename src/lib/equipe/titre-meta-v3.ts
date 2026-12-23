@@ -32,7 +32,8 @@ export const INTERDITS_TITRE_META_V3: ReadonlyArray<RegExp> = [
   /\bemploye/,
   /\bdepuis 20\d\d\b/,
   /genere par (l )?ia/,
-  /grenobl/,
+  // Grenoble (siège) sans « partout en France » (texte normalisé : minuscules, sans accent).
+  /^(?!.*(?:partout en france|toute la france)).*grenobl/,
   /chiffre d affaires/,
 ];
 
@@ -135,9 +136,17 @@ function tronquerMetier(texte: string, max: number): string {
   return garde.join(" ");
 }
 
+const LIEU_SIEGE = "à Grenoble et partout en France";
+
+/** La personne est à Grenoble : le lieu d'une méta, jamais seul. */
+function lieuSiege(e: EntreeTitreMetaV3): string | null {
+  return /^grenoble\b/i.test((e.ville ?? "").trim()) ? LIEU_SIEGE : null;
+}
+
 function lieuDe(e: EntreeTitreMetaV3): { ville: string; region: string } {
   const brute = (e.ville ?? "").trim();
-  // Ville masquée (ou « Grenoble », jamais écrit dans un titre ni une méta) : la région seule.
+  // Ville masquée : la région seule. Grenoble (siège) n'est jamais écrite seule : les titres, trop courts
+  // pour « partout en France », s'en passent ; les métas la disent avec (`lieuSiege`).
   const ville = brute !== "" && !/grenobl/i.test(brute) ? brute : "";
   const region = nomRegionDuDepartement(e.departement) ?? "";
   return { ville, region };
@@ -208,6 +217,8 @@ export function metaSeoV3(e: EntreeTitreMetaV3): string {
   const metierComplet = depuis || metierDe(e);
 
   const lieux: string[] = [];
+  const siege = lieuSiege(e);
+  if (siege) lieux.push(siege);
   if (ville && region) lieux.push(`à ${ville}, en région ${region}`);
   if (ville && region) lieux.push(`à ${ville} (${region})`);
   if (ville) lieux.push(`à ${ville}`);
@@ -340,7 +351,7 @@ export const META_BESOIN_MAX = 158;
  */
 export function metaBesoinVilleV3(e: EntreeBesoinVilleV3): string {
   const prenom = e.nom.trim();
-  const lieu = lieuBesoinV3(e);
+  const lieu = lieuSiege(e) ?? lieuBesoinV3(e);
   const h = indiceSlugV3(e.slug);
   const depuis = (e.depuis ?? "").trim();
   const majuscule = (t: string) => t.charAt(0).toLocaleUpperCase("fr") + t.slice(1);
