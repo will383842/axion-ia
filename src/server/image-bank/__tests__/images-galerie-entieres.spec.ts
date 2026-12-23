@@ -9,6 +9,10 @@
  * Ce test vit dans deux branches : la réparation (#4555) et les vignettes refaites. Tant que les
  * fichiers rognés sont TOUS là, la réparation n'est pas arrivée et le contenu n'est pas comparé.
  * Dès qu'un seul a changé, les 34 le sont : un seul fichier rogné remis fait rougir.
+ *
+ * Quatre visuels n'ont pas un bord uni : des marges s'y verraient. Une fois la réparation arrivée,
+ * leur fichier principal est le visuel entier à son format d'origine (4:3), sans marge, et leur
+ * vignette est en 4:3 elle aussi.
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -42,6 +46,17 @@ const REPAREES: ReadonlyArray<readonly [string, number, number]> = [
   ["axion-ia-veille-concurrentielle-847-sources-12-signaux-ia-banniere", 1080, 1080],
 ];
 
+/** slug → dimensions du fichier principal sans marge, une fois la réparation arrivée. */
+const FORMAT_ORIGINE: ReadonlyMap<string, readonly [number, number]> = new Map([
+  ["axion-ia-rapport-performance-hebdomadaire-automatique-lundi-matin-banniere", [1448, 1086]],
+  ["axion-ia-analyse-contrat-clauses-risque-68-pages-2-minutes-ia-banniere", [1448, 1086]],
+  ["axion-ia-tampon-validation-encre-terracotta-automatisation-documents-banniere", [1448, 1086]],
+  [
+    "axion-ia-gestion-factures-comptabilite-capture-extraction-validation-ia-banniere",
+    [1448, 1086],
+  ],
+]);
+
 /** Empreinte des 34 fichiers rognés, avant la réparation. */
 const EMPREINTE_ROGNES = "d6c18b70fadcf98303cc53c90830c5443304700db589c3a826bf474aefb7945d";
 const empreinte = createHash("sha256");
@@ -60,17 +75,20 @@ describe("images de galerie réparées : fichier principal entier", () => {
     it.each(["webp", "avif"])(`${slug}.%s montre tout ce que montre la vignette`, async (ext) => {
       const principal = path.join(DOSSIER, `${slug}.${ext}`);
       const vignette = path.join(DOSSIER, `${slug}-thumb.webp`);
+      const origine = REPARATION_ARRIVEE ? FORMAT_ORIGINE.get(slug) : undefined;
+      const [largeur, hauteur] = origine ?? [LARGEUR, HAUTEUR];
       const meta = await sharp(principal).metadata();
-      expect([meta.width, meta.height]).toEqual([LARGEUR, HAUTEUR]);
+      expect([meta.width, meta.height]).toEqual([largeur, hauteur]);
       if (!REPARATION_ARRIVEE) return;
 
       const petite = await sharp(vignette).metadata();
       const cadreEntier = petite.width! * HAUTEUR === petite.height! * LARGEUR;
-      const [width, height] = cadreEntier ? [LARGEUR, HAUTEUR] : [largeurVisuel, hauteurVisuel];
+      const [width, height] =
+        origine ?? (cadreEntier ? [LARGEUR, HAUTEUR] : [largeurVisuel, hauteurVisuel]);
       const visuel = sharp(principal)
         .extract({
-          left: Math.floor((LARGEUR - width) / 2),
-          top: Math.floor((HAUTEUR - height) / 2),
+          left: Math.floor((largeur - width) / 2),
+          top: Math.floor((hauteur - height) / 2),
           width,
           height,
         })
@@ -83,4 +101,16 @@ describe("images de galerie réparées : fichier principal entier", () => {
       expect(somme / a.length).toBeLessThan(6);
     });
   }
+
+  it.each([...FORMAT_ORIGINE])("%s : le semis déclare les dimensions du fichier", (slug, dims) => {
+    const semis = readFileSync(
+      path.join(process.cwd(), "prisma/seeds/image-bank/seed-images.ts"),
+      "utf8",
+    );
+    const entree = semis.split(`slug: "${slug}"`)[1]!.split("slug:")[0]!;
+    const [l, h] = REPARATION_ARRIVEE ? dims : [LARGEUR, HAUTEUR];
+    expect(entree).toContain(`width: ${l},`);
+    expect(entree).toContain(`height: ${h},`);
+    expect(entree).toContain(`aspectRatio: "${REPARATION_ARRIVEE ? "4:3" : "16:9"}"`);
+  });
 });

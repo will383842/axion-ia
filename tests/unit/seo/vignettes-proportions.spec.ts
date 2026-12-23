@@ -25,6 +25,17 @@ const ECARTS_CONNUS = [
   "axion-ia-personnalisation-temps-reel-visiteurs-experience-unique-ia-banniere",
 ];
 
+/**
+ * Vignettes en 4:3 en attente de la réparation (#4555), qui remet leur image en 4:3. Tant que
+ * l'image est encore en 1920 × 1080, l'écart est attendu ; ensuite il ne l'est plus.
+ */
+const EN_ATTENTE_DE_REPARATION = [
+  "axion-ia-rapport-performance-hebdomadaire-automatique-lundi-matin-banniere",
+  "axion-ia-analyse-contrat-clauses-risque-68-pages-2-minutes-ia-banniere",
+  "axion-ia-tampon-validation-encre-terracotta-automatisation-documents-banniere",
+  "axion-ia-gestion-factures-comptabilite-capture-extraction-validation-ia-banniere",
+];
+
 describe("proportions des vignettes de public/images", () => {
   it("chaque vignette a les proportions de son image, sauf les écarts connus", async () => {
     const slugs = readdirSync(DOSSIER)
@@ -42,6 +53,10 @@ describe("proportions des vignettes de public/images", () => {
         return Math.abs(ecart) >= 0.02 ? s : null;
       }),
     );
-    expect(faux.filter((s) => s !== null).sort()).toEqual([...ECARTS_CONNUS].sort());
+    const attendus = [...ECARTS_CONNUS];
+    for (const s of EN_ATTENTE_DE_REPARATION) {
+      if ((await sharp(join(DOSSIER, `${s}.webp`)).metadata()).width === 1920) attendus.push(s);
+    }
+    expect(faux.filter((s) => s !== null).sort()).toEqual(attendus.sort());
   });
 });
