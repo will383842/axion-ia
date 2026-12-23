@@ -152,10 +152,13 @@ export async function tacheHote(deps: DepsHote): Promise<IssueHote> {
   const f = deps.fetchImpl ?? fetch;
   const maintenant = deps.maintenant?.() ?? new Date();
   // Relevé précédent du domaine (relu chaque semaine) ; illisible = on relit.
-  const precedent = await deps.prisma.contentGenConfig
-    .findUnique({ where: { key: CLE_CONFIG_HOTE } })
-    .then((l) => (l?.value as unknown as Partial<InstantaneHote> | null)?.domaine ?? null)
-    .catch(() => null);
+  let precedent: EtatDomaine | null = null;
+  try {
+    const l = await deps.prisma.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_HOTE } });
+    precedent = (l?.value as unknown as Partial<InstantaneHote> | null)?.domaine ?? null;
+  } catch {
+    precedent = null;
+  }
   let attendu: string | null = null;
   try {
     attendu = await (deps.attendu ?? attenduReel)();
