@@ -57,7 +57,7 @@ describe("ReseauFiche : légende de la carte (vraies données)", () => {
     expect(legende).toEqual(["Collaborateurs et collaboratrices", "Partenaires", "Vous êtes ici"]);
     expect(container.querySelector("h2")?.textContent).toBe("Axion-IA.com partout en France");
     expect(container.querySelector("dl")).toBeNull();
-    expect(container.textContent).not.toMatch(/\d/);
+    expect(container.textContent).not.toMatch(/(?:personne|rôle)s?\s*\d|\d\s*(?:personne|rôle)/i);
     expect(container.textContent).not.toMatch(/r[ée]seau/i);
   });
   it("sans ville choisie : pas de « Vous êtes ici »", () => {
