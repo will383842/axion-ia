@@ -16,6 +16,16 @@ import type { EmailOutboxStatus } from "../../../../prisma/generated/client";
 
 export const GABARIT_DEVIS_ENVOI = "devis-envoi" as const;
 
+/** Refus d'une relance pendant un délai demandé par le client (préparation et approbation). */
+export function messageDelaiClientRelance(fin: Date): string {
+  const jour = new Intl.DateTimeFormat("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    timeZone: "Europe/Paris",
+  }).format(fin);
+  return `Le client a demandé un délai jusqu'au ${jour} : levez-le d'abord sur la fiche du devis.`;
+}
+
 export const MSG_EMAIL_EN_ATTENTE_MODIF =
   "Un e-mail de ce devis attend dans « E-mails à valider » ou est en cours d'envoi. S'il est encore à valider, approuvez-le ou refusez-le ; s'il est en cours d'envoi, patientez quelques minutes puis rechargez la page ; si rien ne change au bout d'une heure, voyez la page Ops & monitoring de la console.";
 

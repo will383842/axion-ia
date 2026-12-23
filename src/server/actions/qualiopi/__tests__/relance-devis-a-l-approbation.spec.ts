@@ -224,7 +224,7 @@ function tx(acquis: string[]) {
       acquis.push(cle);
       return [{ locked: true }];
     },
-    activityLog: { findFirst: async () => null },
+    activityLog: { findFirst: async () => null, findMany: async () => [] },
     emailOutbox: modele(),
     // OUT-1 : journal des envois (aucune ligne `pending` : l'envoi abandonné n'a rien laissé en vol).
     emailLog: { findFirst: async () => null },
@@ -288,7 +288,7 @@ vi.mock("@/lib/prisma", () => ({
       count: async ({ where }: { where: Record<string, unknown> }) =>
         "replacesDevisId" in where ? h.suivante.v : h.signe.v ? 0 : 1,
     },
-    activityLog: { findFirst: async () => null },
+    activityLog: { findFirst: async () => null, findMany: async () => [] },
     documentGenere: { findUnique: async () => ({ metadata: null }) },
     documentSignatureToken: {
       // R4 : lecture locale du lien de la tâche (échéance et usage compris).

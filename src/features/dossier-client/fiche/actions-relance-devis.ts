@@ -21,7 +21,11 @@ import { adminPath } from "@/lib/admin-path";
 import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
 import { devisRemisEnMainPropre } from "@/server/qualiopi/devis/canal-emission";
 import { motifRelanceDevisSansObjet } from "@/server/qualiopi/devis/relance-devis-sans-objet";
-import { emailDevisEnAttente } from "@/server/qualiopi/devis/email-devis-en-attente";
+import {
+  emailDevisEnAttente,
+  messageDelaiClientRelance,
+} from "@/server/qualiopi/devis/email-devis-en-attente";
+import { delaisClientActifs } from "@/server/qualiopi/devis/delai-client";
 import { garerPourValidation } from "@/server/email/outbox-service";
 import { exigerAccesEchanges } from "../acces";
 import { messageAffichable } from "../message-affichable";
@@ -119,6 +123,10 @@ export async function preparerRelanceDevisAction(fd: FormData): Promise<void> {
     // Relance sans objet (signé, accepté, refusé, périmé…) : on le dit, on ne gare rien.
     const sansObjet = await motifRelanceDevisSansObjet(prisma, devis.id, new Date());
     if (sansObjet !== null) return r("erreur", sansObjet);
+
+    // Le client a demandé un délai : pas de relance avant la date choisie.
+    const finDelai = (await delaisClientActifs(prisma, new Date(), [devis.id])).get(devis.id);
+    if (finDelai !== undefined) return r("erreur", messageDelaiClientRelance(finDelai));
 
     // Un e-mail de devis (envoi ou renvoi) attend déjà : deux liens se révoqueraient l'un l'autre.
     if (await emailDevisEnAttente(prisma, devis.id)) {

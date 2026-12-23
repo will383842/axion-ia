@@ -23,6 +23,7 @@ const m = vi.hoisted(() => ({
   transport: vi.fn(),
   liste: vi.fn(),
   refuser: vi.fn(),
+  delais: vi.fn((): unknown[] => []),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -34,7 +35,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), updateTag: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     devis: { findFirst: m.devis, findUnique: m.unique, count: m.compte },
-    activityLog: { findFirst: m.trace },
+    activityLog: { findFirst: m.trace, findMany: async () => m.delais() },
     emailOutbox: {
       // Un e-mail `devis-envoi` en attente (B3) ou un brouillon de relance déjà à valider.
       findFirst: (a: { where: { template: string } }) =>
@@ -116,6 +117,7 @@ const DEVIS_ENVOYE = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  m.delais.mockReturnValue([]);
   m.garde.mockResolvedValue({ userId: "u1", role: "admin" });
   m.echanges.mockResolvedValue({ userId: "u1", role: "admin" });
   m.devis.mockImplementation(async (a: { where: { clientId: string; statut: string } }) =>
@@ -187,6 +189,40 @@ describe("relance de devis (lot B9)", () => {
     const url = await lancer();
     expect(url).toContain(MESSAGE_RELANCE_PRETE);
     expect(m.garer).not.toHaveBeenCalled();
+  });
+
+  const delai = (action: "demande" | "leve", finDelai: string, id: string) => ({
+    targetId: DEVIS,
+    action: `qualiopi.devis.delai_client.${action}`,
+    changes: { finDelai },
+    createdAt: new Date(),
+    id,
+  });
+
+  it("M2 : délai demandé par le client en cours : refus avec la date, rien garé", async () => {
+    // Minuit du 01/06/2099 à Paris.
+    m.delais.mockReturnValue([delai("demande", "2099-05-31T22:00:00.000Z", "a1")]);
+    const url = await lancer();
+    expect(url).toContain("erreur=");
+    expect(url).toContain(
+      "Le client a demandé un délai jusqu'au 01/06 : levez-le d'abord sur la fiche du devis.",
+    );
+    expect(m.garer).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      "levé",
+      [
+        delai("leve", "2099-05-31T22:00:00.000Z", "a2"),
+        delai("demande", "2099-05-31T22:00:00.000Z", "a1"),
+      ],
+    ],
+    ["échu", [delai("demande", "2020-05-31T22:00:00.000Z", "a1")]],
+  ])("M2 : délai %s : la préparation reste possible", async (_n, lignes) => {
+    m.delais.mockReturnValue(lignes);
+    await lancer();
+    expect(m.garer).toHaveBeenCalledTimes(1);
   });
 
   it("garerPourValidation rend null : erreur, rien n'est envoyé", async () => {

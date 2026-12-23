@@ -38,6 +38,8 @@ import { refusReglesFormules } from "@/server/qualiopi/devis/regles-commerciales
 import { marquerDevisEnvoye } from "@/server/qualiopi/devis/marquer-devis-envoye";
 import { pasSigneParLeClient } from "@/server/qualiopi/devis/pas-signe-par-le-client";
 import { motifRelanceDevisSansObjet } from "@/server/qualiopi/devis/relance-devis-sans-objet";
+import { delaisClientActifs } from "@/server/qualiopi/devis/delai-client";
+import { messageDelaiClientRelance } from "@/server/qualiopi/devis/email-devis-en-attente";
 import {
   MSG_VERSION_REMPLACEE_ACCEPTEE,
   versionRemplaceeBloqueEmission,
@@ -293,6 +295,16 @@ export async function envoyerAvecLienALEnvoi<R extends VerdictEnfilage = Verdict
     if (estRelanceDevis) {
       const motif = await motifRelanceDevisSansObjet(prisma, ligne.entityId, new Date());
       if (motif !== null) return refus(motif);
+      const delai = await motifDelaiClient(prisma, ligne.entityId);
+      if (delai !== null) return refus(delai);
+      // Mêmes contrôles qu'avec un marqueur : adresse du contact et PDF joint encore actuels.
+      const devis = await prisma.devis.findUnique({
+        where: { id: ligne.entityId ?? "" },
+        select: { fichierPdfUrl: true, client: { select: { contactEmail: true } } },
+      });
+      if (!devis) return refus(MSG_INTROUVABLE);
+      const ecart = ecartAdresseOuPdf(ligne, devis.client.contactEmail, devis.fichierPdfUrl);
+      if (ecart !== null) return refus(ecart);
     }
     return { type: "envoi", res: sansLien(await enfiler(payload, ligne.recipient)) };
   }
@@ -312,6 +324,33 @@ export async function envoyerAvecLienALEnvoi<R extends VerdictEnfilage = Verdict
   return marqueur.nature === "devis-premier-envoi"
     ? premierEnvoi({ ligne, payload, acteur, enfiler, marqueur, sonder })
     : renvoi({ ligne, payload, acteur, enfiler, marqueur, sonder });
+}
+
+/** Le client a demandé un délai encore en cours : la relance est refusée, avec la date. */
+async function motifDelaiClient(
+  lecteur: Parameters<typeof delaisClientActifs>[0],
+  devisId: string | null,
+): Promise<string | null> {
+  if (devisId === null) return null;
+  const fin = (await delaisClientActifs(lecteur, new Date(), [devisId])).get(devisId);
+  return fin === undefined ? null : messageDelaiClientRelance(fin);
+}
+
+/**
+ * L'adresse du contact ou le PDF du devis ont changé depuis la préparation (adresse comparée sans
+ * casse ni espaces ; PDF : forme attendue ET identique au PDF actuel).
+ */
+function ecartAdresseOuPdf(
+  ligne: LigneALEnvoi,
+  contactEmail: string | null,
+  fichierPdfUrl: string | null,
+): string | null {
+  if ((contactEmail ?? "").trim().toLowerCase() !== ligne.recipient.trim().toLowerCase()) {
+    return MSG_ADRESSE_CHANGEE;
+  }
+  const cleJointe = ligne.pieceJointeCle ?? "";
+  if (!FORME_CLE_PDF.test(cleJointe) || cleJointe !== (fichierPdfUrl ?? "")) return MSG_PDF_CHANGE;
+  return null;
 }
 
 // ── devis-premier-envoi ─────────────────────────────────────────────────────
@@ -702,6 +741,15 @@ async function renvoi<R extends VerdictEnfilage>(a: {
         `;
         if (!verrou?.locked) throw new EnvoiOccupe();
 
+        // Verrou PARTAGÉ sur la ligne du devis, AVANT toute lecture qui décide de créer un jeton :
+        // la clôture d'une version remplacée (`cloreVersionRemplacee`, `FOR NO KEY UPDATE`, sous le
+        // verrou de la NOUVELLE version) est soit déjà commitée et lue ici, soit attend la fin de
+        // cette transaction. Aucun interblocage : elle, et la signature, prennent cette ligne AVANT
+        // de toucher un jeton. Ne rien ajouter après qui écrive cette ligne hors de `tx`.
+        await tx.$queryRaw`
+          SELECT statut::text AS statut FROM devis WHERE id = ${marqueur.devisId}::uuid FOR SHARE
+        `;
+
         // OUT-1 — envoi déjà fait ou en file : aucun jeton, aucune écriture (le devis est déjà
         // `envoye`, rien à marquer), aucun journal de renvoi (aucun lien neuf n'existe).
         const deja = sonder ? await sonder() : null;
@@ -725,6 +773,8 @@ async function renvoi<R extends VerdictEnfilage>(a: {
         if (ligne.template === GABARIT_RELANCE_DEVIS) {
           const motif = await motifRelanceDevisSansObjet(tx, marqueur.devisId, new Date());
           if (motif !== null) return refus(motif);
+          const delai = await motifDelaiClient(tx, marqueur.devisId);
+          if (delai !== null) return refus(delai);
         }
 
         // (b) Relecture + gardes DANS le tx, APRÈS le verrou, AVANT tout jeton.
@@ -773,15 +823,8 @@ async function renvoi<R extends VerdictEnfilage>(a: {
 
         // L'adresse du contact a changé depuis la préparation : le jeton serait lié à une adresse
         // qui n'est plus celle du contact. Refus AVANT tout jeton (comparaison sans casse ni espaces).
-        const adresseActuelle = (devis.client.contactEmail ?? "").trim().toLowerCase();
-        if (adresseActuelle !== ligne.recipient.trim().toLowerCase()) {
-          return refus(MSG_ADRESSE_CHANGEE);
-        }
-        // Le PDF joint est recontrôlé : forme attendue ET identique au PDF actuel du devis.
-        const cleJointe = ligne.pieceJointeCle ?? "";
-        if (!FORME_CLE_PDF.test(cleJointe) || cleJointe !== (devis.fichierPdfUrl ?? "")) {
-          return refus(MSG_PDF_CHANGE);
-        }
+        const ecart = ecartAdresseOuPdf(ligne, devis.client.contactEmail, devis.fichierPdfUrl);
+        if (ecart !== null) return refus(ecart);
 
         // (c) URL de base AVANT le jeton : créer le jeton révoque l'ancien lien.
         const base = publicUrl("/fr/portail/signer/").toString();
