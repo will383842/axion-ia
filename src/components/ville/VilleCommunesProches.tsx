@@ -13,7 +13,7 @@
  * dans une future évolution).
  */
 
-import { LienSimple } from "@/components/nav/LienSimple";
+import { LienSimple } from "@/components/ui/LienSimple";
 import type { Ville } from "@/content/villes";
 import type { VerticaleSlug } from "@/components/services/types";
 import { getNearbyVilles } from "@/lib/geo";
