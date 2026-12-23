@@ -1,11 +1,14 @@
 /**
  * [LLMS-1] Les collaborateurs d'Axion-IA.com dans `llms.txt` et `llms-full.txt`.
  *
- * Même filtre que le plan du site (`fichesSitemapEquipe` : publiée, indexable, adresse valide) ; une fiche
- * non indexable n'entre jamais ici. Ni LinkedIn, ni lien vers les implantations, ni consigne aux IA.
+ * Pages définitives : même filtre que le plan du site (`fichesSitemapEquipe` : publiée, indexable, adresse
+ * valide) ; une fiche non indexable n'entre jamais ici. Pages génériques : celles de `listFichesProvisoires`, sauf
+ * coupe-circuit (`generiquesIndexables`). Ni LinkedIn, ni lien vers les implantations, ni consigne aux IA.
  * Éteint par défaut : `equipe.llms_collaborateurs`. Tolérant aux stubs de build (liste vide).
  */
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
+import { ficheDepuisProvisoire } from "@/lib/equipe/depuis-provisoire";
+import { generiquesIndexables, listFichesProvisoires } from "@/lib/equipe/provisoire-lecture";
 import { lireArriveesParSlug, listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { fichesSitemapEquipe } from "@/lib/equipe/hub";
 import {
@@ -86,6 +89,46 @@ export function titreLlms(f: Parameters<typeof titreFiche>[0]): string {
   return `${precision ? `${base} ${precision}` : base}${region}`;
 }
 
+type FichePubliqueLlms = NonNullable<ReturnType<typeof fichePublique>>;
+
+function ligneLlms(publique: FichePubliqueLlms, arrivee: Date | undefined): CollaborateurLlms {
+  const depuis = arriveeDepuis(arrivee)?.moisAnnee;
+  return {
+    slug: publique.slug,
+    ...(depuis ? { depuis } : {}),
+    ...(arrivee ? { arriveeLe: arrivee.toISOString() } : {}),
+    prenom: publique.nom,
+    ...(publique.ville ? { ville: publique.ville } : {}),
+    ...(publique.departement ? { departement: publique.departement } : {}),
+    titre: titreLlms(publique),
+    genre:
+      publique.accord === "f"
+        ? "collaboratrice"
+        : publique.accord === "m"
+          ? "collaborateur"
+          : "collaboratrice ou collaborateur",
+  };
+}
+
+/** Pages génériques à citer, hors adresses déjà prises. Lecture en panne : aucune (les définitives restent). */
+async function generiquesPourLlms(dejaPris: ReadonlySet<string>): Promise<CollaborateurLlms[]> {
+  try {
+    if (!(await generiquesIndexables())) return [];
+    const vus = new Set(dejaPris);
+    const lignes: CollaborateurLlms[] = [];
+    for (const f of await listFichesProvisoires()) {
+      if (vus.has(f.slug)) continue;
+      const publique = fichePublique(ficheDepuisProvisoire(f).fiche);
+      if (!publique || publique.slug !== f.slug) continue;
+      vus.add(f.slug);
+      lignes.push(ligneLlms(publique, f.signeAt));
+    }
+    return lignes;
+  } catch {
+    return [];
+  }
+}
+
 export async function collaborateursPourLlms(): Promise<CollaborateurLlms[]> {
   try {
     if (!(await interrupteurEquipeActif("equipe.llms_collaborateurs"))) return [];
@@ -99,24 +142,9 @@ export async function collaborateursPourLlms(): Promise<CollaborateurLlms[]> {
       if (!retenus.has(m.slug)) continue;
       const publique = fichePublique(ficheDepuisMembre(m, { logoPhoto }).fiche);
       if (!publique || publique.slug !== m.slug) continue;
-      const arrivee = arrivees.get(m.slug);
-      const depuis = arriveeDepuis(arrivee)?.moisAnnee;
-      lignes.push({
-        slug: m.slug,
-        ...(depuis ? { depuis } : {}),
-        ...(arrivee ? { arriveeLe: arrivee.toISOString() } : {}),
-        prenom: publique.nom,
-        ...(publique.ville ? { ville: publique.ville } : {}),
-        ...(publique.departement ? { departement: publique.departement } : {}),
-        titre: titreLlms(publique),
-        genre:
-          publique.accord === "f"
-            ? "collaboratrice"
-            : publique.accord === "m"
-              ? "collaborateur"
-              : "collaboratrice ou collaborateur",
-      });
+      lignes.push(ligneLlms(publique, arrivees.get(m.slug)));
     }
+    lignes.push(...(await generiquesPourLlms(new Set(membres.map((m) => m.slug)))));
     return ordonnerCollaborateursLlms(lignes);
   } catch {
     // Base muette : pas de section plutôt qu'un fichier cassé.

@@ -16,7 +16,8 @@
  * `publicationConsentAt` : la publication définitive reste réservée à `publierFicheEquipe` et à son accord v2.
  * Le slug est figé dès cette création (D4) : « Ma page » ne le recalcule plus.
  *
- * Ce module n'envoie aucun e-mail, ne prévient aucun moteur de recherche (D5) et n'écrit aucune donnée du registre.
+ * Ce module n'envoie aucun e-mail et n'écrit aucune donnée du registre. La page créée et revalidée est annoncée à
+ * IndexNow et Bing (`annonce-moteurs.ts`), sauf coupe-circuit des pages génériques.
  */
 // ⚠️ Atteint par le WORKER (passage quotidien, tsx hors Next) : aucun `server-only`, aucun `next/cache` importé ici.
 // La revalidation est INJECTÉE : l'application passe `revaliderFicheEquipe`, le worker `revaliderFicheDepuisLeWorker`.
@@ -25,6 +26,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { departementDepuisAdresse } from "@/lib/equipe/departement-depuis-adresse";
+import { generiquesIndexables } from "@/lib/equipe/provisoire-lecture";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { coordonneesDe } from "@/lib/equipe/geo";
 import { nomDepartementSansArticle } from "@/lib/equipe/departements";
@@ -34,6 +36,7 @@ import { estSlugRedirige } from "@/lib/equipe/redirections";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { slugEstUnHub } from "@/server/equipe/types/slugs-hubs";
+import type { PageAAnnoncer } from "@/server/equipe/annonce-moteurs";
 
 import { exclusionsCommunesPage } from "./page-equipe-eligibilite";
 import { exclusionsDePage } from "./page-provisoire-exclusions";
@@ -73,6 +76,14 @@ export type Revalidateur = (slug: string, extras: ReadonlyArray<string>) => Prom
 export const revalidateurApplication: Revalidateur = async (slug, extras) => {
   const { revaliderFicheEquipe } = await import("@/lib/equipe/revalider");
   return revaliderFicheEquipe(slug, extras);
+};
+
+/** Annonce de la page créée aux moteurs de recherche. Jamais attendue par la création. */
+export type Annonceur = (page: PageAAnnoncer) => Promise<unknown>;
+
+const annonceurParDefaut: Annonceur = async (page) => {
+  const { annoncerPages } = await import("@/server/equipe/annonce-moteurs");
+  return annoncerPages([page]);
 };
 
 /** Mêmes règles que `premierSlugLibre` du questionnaire (module serveur : copié ici, le worker ne peut pas l'importer). */
@@ -170,6 +181,7 @@ export async function creerPageProvisoire(
   apporteurId: string,
   maintenant: Date = new Date(),
   revalider: Revalidateur = revalidateurApplication,
+  annoncer: Annonceur = annonceurParDefaut,
 ): Promise<ResultatCreationProvisoire> {
   const interrupteurAllume = await interrupteurEquipeActif(CLES_EQUIPE.pageProvisoire);
   if (!interrupteurAllume) return { cree: false, motif: "interrupteur_eteint" };
@@ -443,23 +455,29 @@ export async function creerPageProvisoire(
     if (resultat === "existante") return { cree: false, motif: "fiche_existante" };
     if (resultat === "adresse") return { cree: false, motif: "conflit" };
     if (resultat === "non_reliee") return { cree: false, motif: "fiche_non_reliee" };
-    // Cache : la carte et la fiche se mettent à jour d'un coup. Jamais bloquant, jamais d'IndexNow (D5).
+    // Cache : la carte et la fiche se mettent à jour d'un coup. Jamais bloquant.
     // `false` (le worker ne rend pas d'exception) vaut échec : la revalidation est notée « à faire ».
+    const zone = cheminsZoneCollaborateur({
+      departmentCode: resultat.dep,
+      citySlug: resultat.citySlug,
+      afficherVille: resultat.afficherVille,
+    });
     let revalidee = false;
     try {
-      revalidee =
-        (await revalider(
-          resultat.slug,
-          cheminsZoneCollaborateur({
-            departmentCode: resultat.dep,
-            citySlug: resultat.citySlug,
-            afficherVille: resultat.afficherVille,
-          }),
-        )) !== false;
+      revalidee = (await revalider(resultat.slug, zone)) !== false;
     } catch (err) {
       signalerErreurReseau("page provisoire : cache non revalidé", err);
     }
     if (!revalidee) await noterRevalidationAFaire(resultat.id);
+    // Les moteurs viendront lire la page : seulement une fois le cache à jour. Sinon le rattrapage quotidien.
+    else if (await generiquesIndexables()) {
+      const page = { memberId: resultat.id, slug: resultat.slug, zone, page: "generique" } as const;
+      void Promise.resolve()
+        .then(() => annoncer(page))
+        .catch((err: unknown) =>
+          signalerErreurReseau("page provisoire : annonce aux moteurs", err),
+        );
+    }
     return { cree: true, slug: resultat.slug, memberId: resultat.id };
   } catch (err) {
     // Course sur l'adresse ou sur la fiche liée (contrainte unique) : le filet quotidien reprend.
@@ -667,7 +685,8 @@ export async function rattraperPagesProvisoires(
     if (crees >= LOT_FILET) break;
     examines += 1;
     try {
-      const r = await creerPageProvisoire(sg.id, maintenant, revalider);
+      // Annonceur vide : l'étape « annonce-moteurs » du passage les prend toutes en un seul envoi.
+      const r = await creerPageProvisoire(sg.id, maintenant, revalider, async () => undefined);
       if (r.cree) crees += 1;
       else if (MOTIFS_A_JOURNALISER.has(r.motif))
         parMotif.set(r.motif, (parMotif.get(r.motif) ?? 0) + 1);

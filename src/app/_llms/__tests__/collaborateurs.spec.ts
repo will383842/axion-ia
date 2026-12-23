@@ -9,6 +9,16 @@ const h = vi.hoisted(() => ({
   membres: [] as unknown[],
   hubs: [] as unknown[],
   arrivees: new Map<string, Date>(),
+  indexables: true,
+  generiques: [] as unknown[],
+  panne: false,
+}));
+vi.mock("@/lib/equipe/provisoire-lecture", () => ({
+  generiquesIndexables: async () => h.indexables,
+  listFichesProvisoires: async () => {
+    if (h.panne) throw new Error("base");
+    return h.generiques;
+  },
 }));
 vi.mock("@/lib/equipe/hubs-type-lecture", () => ({ lireHubsIndexables: async () => h.hubs }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
@@ -67,6 +77,57 @@ beforeEach(() => {
   h.actif = true;
   h.membres = [];
   h.hubs = [];
+  h.arrivees = new Map();
+  h.indexables = true;
+  h.generiques = [];
+  h.panne = false;
+});
+
+describe("pages génériques dans llms", () => {
+  const generique = (slug: string, ville: string | null = null) => ({
+    slug,
+    prenom: "Marie",
+    departementCode: "38",
+    ville,
+    signeAt: new Date("2026-12-14T10:00:00Z"),
+    provisoireEnLigneAt: new Date("2026-12-15T10:00:00Z"),
+  });
+
+  it("ajoutées, avec « depuis » tiré de la contresignature et la ville seulement si la lecture la rend", async () => {
+    h.generiques = [generique("marie-isere"), generique("marie-grenoble", "Grenoble")];
+    const l = await collaborateursPourLlms();
+    expect(l).toHaveLength(2);
+    const sans = l.find((x) => x.slug === "marie-isere")!;
+    expect(sans).toMatchObject({ prenom: "Marie", departement: "38", depuis: "décembre 2026" });
+    expect(sans.ville).toBeUndefined();
+    expect(l.find((x) => x.slug === "marie-grenoble")?.ville).toBe("Grenoble");
+    const t = sectionCollaborateursLlms(l, SITE, 30);
+    expect(t).toContain("https://axion-ia.com/fr/equipe/marie-isere)");
+  });
+
+  it("coupe-circuit : aucune page générique", async () => {
+    h.indexables = false;
+    h.generiques = [generique("marie-isere")];
+    expect(await collaborateursPourLlms()).toEqual([]);
+  });
+
+  it("interrupteur llms éteint : aucune page générique", async () => {
+    h.actif = false;
+    h.generiques = [generique("marie-isere")];
+    expect(await collaborateursPourLlms()).toEqual([]);
+  });
+
+  it("pas de doublon d'adresse avec une page définitive", async () => {
+    h.membres = [membre({ slug: "camille" })];
+    h.generiques = [generique("camille")];
+    expect((await collaborateursPourLlms()).map((x) => x.slug)).toEqual(["camille"]);
+  });
+
+  it("lecture des génériques en panne : la liste des définitives reste", async () => {
+    h.membres = [membre({ slug: "camille" })];
+    h.panne = true;
+    expect((await collaborateursPourLlms()).map((x) => x.slug)).toEqual(["camille"]);
+  });
 });
 
 describe("collaborateursPourLlms", () => {
