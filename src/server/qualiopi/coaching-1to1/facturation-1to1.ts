@@ -33,6 +33,7 @@ import type { FactureData } from "@/server/qualiopi/documents/templates/facture"
 import { resolveRibFacture } from "@/lib/legal-identity";
 import { resoudreConditions } from "@/server/qualiopi/financements/conditions-client";
 import { lignesFacture1to1 } from "./facturation-1to1-pur";
+import { NOM_CLIENT_SANS_RAISON_SOCIALE } from "@/server/qualiopi/financements/destinataire-facture";
 import {
   emettreFaitFacture,
   transactionFaitFacturation,
@@ -59,7 +60,7 @@ export async function genererFactureCoaching(
   });
 
   // Destinataire : TOUJOURS le client (le financement tiers a été supprimé).
-  const destinataireNom = contrat.client?.raisonSociale ?? "Client";
+  const destinataireNom = contrat.client?.raisonSociale ?? NOM_CLIENT_SANS_RAISON_SOCIALE;
   const destinataireSiret = contrat.client?.siret ?? undefined;
   const destinataireAdresse = contrat.client?.adresse ?? undefined;
 

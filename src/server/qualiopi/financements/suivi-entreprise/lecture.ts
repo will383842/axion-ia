@@ -30,6 +30,9 @@ const SELECT_CLIENT = {
   id: true,
   raisonSociale: true,
   contactNom: true,
+  contactCivilite: true,
+  contactPrenom: true,
+  contactNomFamille: true,
   contactEmail: true,
   contactTelephone: true,
   opco: true,
@@ -97,6 +100,9 @@ export interface ContexteSuivi {
     id: string;
     raisonSociale: string;
     contactNom: string | null;
+    contactCivilite: string | null;
+    contactPrenom: string | null;
+    contactNomFamille: string | null;
     contactEmail: string | null;
     contactTelephone: string | null;
   } | null;
@@ -126,6 +132,9 @@ export function contexteSuivi(brut: DossierSuiviBrut): ContexteSuivi | null {
           id: client.id,
           raisonSociale: client.raisonSociale,
           contactNom: client.contactNom,
+          contactCivilite: client.contactCivilite,
+          contactPrenom: client.contactPrenom,
+          contactNomFamille: client.contactNomFamille,
           contactEmail: client.contactEmail,
           contactTelephone: client.contactTelephone,
         }
