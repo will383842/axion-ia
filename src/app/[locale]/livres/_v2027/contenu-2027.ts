@@ -1,6 +1,6 @@
 /**
- * Textes du hub `/fr/livres` v2027. Le H1 et la réponse directe sont ceux de la page actuelle, mot pour mot
- * (repris de `page.tsx` : même requête, même réponse pour Google et les IA). Aucun fait nouveau.
+ * Textes du hub `/fr/livres` v2027. Le H1 est celui de l'ancienne page, mot pour mot ; la réponse directe
+ * garde ses faits et ses publics (entreprises, associations, collectivités). Aucun fait nouveau.
  */
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import { FOUNDER } from "@/lib/brand";
@@ -8,7 +8,7 @@ import { FOUNDER } from "@/lib/brand";
 export const H1: TexteAccent = { avant: "Livres sur l’IA pour ", accent: "dirigeants" };
 export const H1_TEXTE = "Livres sur l’IA pour dirigeants";
 
-export const REPONSE_HUB = `Les livres d’Axion-IA.com parlent de l’IA au travail, pour les dirigeants de TPE et de PME. Chaque fiche présente le contenu, des extraits et l’auteur, ${FOUNDER.fullName}, fondateur d’Axion-IA.com. Un livre n’est présenté comme disponible qu’une fois en vente ; les autres sont annoncés « à paraître ».`;
+export const REPONSE_HUB = `Les livres d’Axion-IA.com parlent de l’IA au travail, pour les dirigeants d’entreprises, d’associations et de collectivités. Chaque fiche présente le contenu, des extraits et l’auteur, ${FOUNDER.fullName}, fondateur d’Axion-IA.com. Un livre n’est présenté comme disponible qu’une fois en vente ; les autres sont annoncés « à paraître ».`;
 
 export const FIL = [
   { nom: "Accueil", href: "/" },

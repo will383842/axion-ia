@@ -459,7 +459,6 @@
   font-size: 1rem;
   font-weight: 400;
   color: var(--color-fg-muted);
-  text-transform: capitalize;
 }
 .p27 .cr-pills {
   display: flex;

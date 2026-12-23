@@ -13,6 +13,7 @@ import {
   textesDe,
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
+import { horsCarte, sansLibelleSiege } from "../../../../../../tests/unit/refonte/outils/carte";
 import { FOUNDER } from "@/lib/brand";
 import { CATEGORIES } from "@/lib/equipe/categories";
 import { NUMERO_DECLARATION_ACTIVITE } from "@/content/journee-ia-commun";
@@ -75,8 +76,11 @@ describe("rendu du corps", () => {
   });
 
   it("le texte rendu ne porte aucune valeur interdite du registre", async () => {
-    const t = texteDe(await rendu()).replace(/\s+/g, " ");
-    expect(sansPrixEnDur(trouverInterdits(t))).toEqual([]);
+    const html = await rendu();
+    const complet = texteDe(sansLibelleSiege(html)).replace(/\s+/g, " ");
+    expect(sansPrixEnDur(trouverInterdits(complet))).toEqual([]);
+    const t = texteDe(horsCarte(html)).replace(/\s+/g, " ");
+    expect(t).not.toMatch(/Grenoble/);
     expect(t).not.toMatch(
       /outre-mer|étranger|Qualiopi|Guadeloupe|Martinique|Réunion|Mayotte|Guyane/i,
     );
@@ -156,8 +160,11 @@ describe("rendu du corps", () => {
     expect(contenu.EN_BREF.split(/\s+/).length).toBeLessThanOrEqual(40);
   });
 
-  it("la carte n'est jamais rendue vide ni avec une personne écrite ici (source de l'équipe vide ⇒ pas de carte)", async () => {
+  it("la carte n'est jamais rendue vide ni avec une personne écrite ici (source de l'équipe vide ⇒ carte de référence)", async () => {
     const html = await rendu();
+    expect(html.match(/data-carte-france-unique/g)).toHaveLength(1);
+    expect(html).toContain("data-carte-reference");
+    expect(html).not.toContain("data-point=");
     expect(html).not.toContain("carte-a-propos");
   });
 });
@@ -193,7 +200,9 @@ describe("liens finaux", () => {
     ]) {
       expect(html, h).toContain(`href="${h}"`);
     }
-    expect(html).toContain("/fr/appel?depuis=a-propos-hero");
+    expect(html).toContain('href="/fr/appel"');
+    expect(html).not.toMatch(/\/appel\?depuis=/);
+    expect(html).toContain("plausible-event-name=Appel+clic plausible-event-depuis=a-propos-hero");
   });
 });
 

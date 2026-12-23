@@ -114,6 +114,28 @@ export async function lireClicsGoogleParPage(
   }));
 }
 
+/** Totaux de CHAQUE page sur une période, sans limite (P-mesure-8 : effet d'une mise en ligne). */
+export async function lireSommesGoogleParChemin(
+  db: LecteurClicsGoogle,
+  filtre: Pick<FiltreClics, "debut" | "fin" | "typeRecherche">,
+): Promise<Map<string, SommeClics>> {
+  const lignes = await db.gscPageJour.groupBy({
+    by: ["chemin"],
+    where: ou(filtre),
+    _sum: { clics: true, impressions: true, positionSum: true },
+  });
+  return new Map(
+    lignes.map((l) => [
+      l.chemin,
+      {
+        clics: l._sum.clics ?? 0,
+        impressions: l._sum.impressions ?? 0,
+        positionSum: l._sum.positionSum ?? 0,
+      },
+    ]),
+  );
+}
+
 export interface ClicsDuJour {
   /** Jour (AAAA-MM-JJ, UTC). */
   readonly jour: string;

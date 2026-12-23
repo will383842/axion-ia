@@ -108,7 +108,7 @@ const VS_COMPARATOR_CONFIG = buildConfig(
   "vs_comparator",
   "Comparatif d'approches (sans marque)",
   `## Focus VS COMPARATOR — comparaison d'APPROCHES, JAMAIS de marque nommée
-Compare l'approche « cabinet de conseil IA opérationnel (Axion-IA) » à des
+Compare l'approche « accompagnement par Axion-IA.com » à des
 CATÉGORIES d'alternatives GÉNÉRIQUES — jamais une entreprise/marque/produit réel :
 équipe interne, solution SaaS générique, agence web classique, freelance IA,
 grand cabinet de conseil généraliste. Sur 6-8 critères (méthodologie, transparence

@@ -49,8 +49,8 @@ export const REFONTE = {
     secteur: "nouvelle",
     "secteur-activite": "ancienne",
     blog: "nouvelle",
-    "blog-rubrique": "ancienne",
-    "blog-facette": "ancienne",
+    "blog-rubrique": "nouvelle",
+    "blog-facette": "nouvelle",
     "blog-article": "nouvelle",
     glossaire: "nouvelle",
     "glossaire-fiche": "nouvelle",
@@ -67,7 +67,7 @@ export const REFONTE = {
     comparatifs: "nouvelle",
     "comparatif-fiche": "nouvelle",
     observatoire: "nouvelle",
-    implantations: "ancienne",
+    implantations: "nouvelle",
     region: "ancienne",
     ville: "ancienne",
     "prestation-ville": "ancienne",
@@ -77,8 +77,10 @@ export const REFONTE = {
     "plan-du-site": "nouvelle",
     erreur: "nouvelle",
     actualites: "nouvelle",
-    actualite: "ancienne",
-    connaissances: "ancienne",
+    actualite: "nouvelle",
+    connaissances: "nouvelle",
+    // `landing` n'est lue par AUCUNE route : chaque landing a sa propre clé (`landing-apporteurs`, `landing-annonce`,
+    // `landing-tour`, `landing-qr`). L'allumer ne changerait rien (test : tests/unit/refonte/landings-portes.spec.tsx).
     landing: "ancienne",
     "landing-apporteurs": "nouvelle",
     // ⚠ Ces deux clés DOIVENT avoir la même valeur : le hub lie les trois cas et chaque cas lie le hub. L'une allumée et
@@ -114,15 +116,15 @@ export const REFONTE = {
     "sous-processeurs": "nouvelle",
     // « Retrouvez Axion-IA.com » (/fr/retrouvez) : la page répond 404 et sort du plan sans cette clé à « nouvelle ».
     retrouvez: "nouvelle",
-    // Landings d'annonce (/fr/indeed et /fr/leboncoin, allumées ensemble), du Tour et des QR ; portes des espaces
-    // formateur et apporteur (éteintes) :
+    // Landings d'annonce (/fr/indeed et /fr/leboncoin, allumées ensemble), du Tour et des QR (éteintes) ; portes des
+    // espaces formateur (lot 10) et apporteur (lot 11) :
     "landing-annonce": "nouvelle",
     "landing-tour": "ancienne",
     "landing-qr": "ancienne",
-    "porte-formateur": "ancienne",
+    "porte-formateur": "nouvelle",
     // Espace formateur connecté (coquille : menu, en-tête, onglets ; éteinte) :
-    "espace-formateur": "ancienne",
-    "porte-apporteur": "ancienne",
+    "espace-formateur": "nouvelle",
+    "porte-apporteur": "nouvelle",
     // Formulaires et pages isolées (B2, toutes éteintes) :
     diagnostic: "nouvelle",
     "demande-devis": "nouvelle",
@@ -134,8 +136,8 @@ export const REFONTE = {
     // Espaces connectés et données personnelles (B4, toutes éteintes ; pages privées, noindex) :
     // Allumage des pages à jeton ou à données personnelles (PR dédiée, noindex et contrôles de jeton inchangés) :
     //   espace-ressources, verifier-attestation, questionnaire-client, desabonnement, mes-donnees,
-    //   vivier-opposition, appel-annuler, appel-reporter. Restent « ancienne » : portail et presse-communique
-    //   (404 des communiqués retirés, décision de Will).
+    //   vivier-opposition, appel-annuler, appel-reporter. Reste « ancienne » : portail.
+    //   presse-communique : allumée au lot 8 ; un communiqué retiré redirige vers la salle de presse, jamais de 404 (#4357).
     portail: "ancienne",
     "espace-ressources": "nouvelle",
     "verifier-attestation": "nouvelle",
@@ -152,7 +154,7 @@ export const REFONTE = {
     // Lot C4 : écrans à jeton du rendez-vous, communiqué, préférences cookies (toutes éteintes) :
     "appel-annuler": "nouvelle",
     "appel-reporter": "nouvelle",
-    "presse-communique": "ancienne",
+    "presse-communique": "nouvelle",
     "preferences-cookies": "nouvelle",
     // Allumage lot 4 : carrières et candidatures (#4427), puis apporteurs et départements (#4422).
     // ⚠ `carrieres` et `carriere-offre` vont ensemble (mêmes cartes d'offre), `carriere-postuler` et
@@ -169,9 +171,9 @@ export const REFONTE = {
     "apporteur-commissions": "nouvelle",
     "apporteur-video": "nouvelle",
     "apporteur-video-merci": "nouvelle",
-    // Livres : pages 2027 prêtes, laissées éteintes.
-    livres: "ancienne",
-    "livre-fiche": "ancienne",
+    // Livres : allumées ensemble au lot 9 (le hub lie chaque fiche).
+    livres: "nouvelle",
+    "livre-fiche": "nouvelle",
     departement: "nouvelle",
   },
 } as const;
