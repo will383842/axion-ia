@@ -41,9 +41,6 @@ const texte = (n: number): string =>
     .slice(0, n);
 
 let dossierId = "";
-/** Vrai si CE test a créé la ville « lyon » (la base du banc peut ne pas l'avoir) : il la retire alors. */
-let villeCreee = false;
-
 /** `<jeton>-p1024[-l].avif|webp`, `-p640`, `-c256` (carré), plus `-256.webp` et `-1024.webp` hérités. */
 function nomsPhoto(): string[] {
   const noms = [`${JETON}-256.webp`, `${JETON}-1024.webp`];
@@ -63,9 +60,12 @@ function dimensionsDe(nom: string): [number, number] {
 
 async function semer(): Promise<void> {
   // La console recalcule le lieu côté serveur depuis la table des villes : sans « lyon », la validation est refusée.
-  if (!(await prisma.city.findUnique({ where: { slug: "lyon" }, select: { id: true } }))) {
-    await prisma.city.create({
-      data: {
+  // La ville « lyon » est partagée entre specs : créée si absente, jamais retirée. `createMany` +
+  // `skipDuplicates` est atomique (ON CONFLICT DO NOTHING) ; lire puis créer ne l'est pas, et `upsert` à
+  // `update` vide non plus avec Prisma 5.
+  await prisma.city.createMany({
+    data: [
+      {
         slug: "lyon",
         name: "Lyon",
         population: 522_000,
@@ -79,9 +79,9 @@ async function semer(): Promise<void> {
         populationTier: 1,
         priority: 1,
       },
-    });
-    villeCreee = true;
-  }
+    ],
+    skipDuplicates: true,
+  });
   const dossier = await prisma.apporteurReseau.create({
     data: {
       prenom: PRENOM,
@@ -154,7 +154,6 @@ async function nettoyer(): Promise<void> {
     .catch(() => undefined);
   await prisma.teamMember.deleteMany({ where: { slug: SLUG } });
   if (dossierId) await prisma.apporteurReseau.deleteMany({ where: { id: dossierId } });
-  if (villeCreee) await prisma.city.deleteMany({ where: { slug: "lyon" } });
   for (const nom of nomsPhoto()) await rm(join(RACINE_PHOTOS, nom), { force: true });
 }
 
