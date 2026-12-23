@@ -93,6 +93,17 @@ export function estPerturbe(
   });
 }
 
+/** Relit le document STOCKÉ (`debut`, `fin`, `libelle`), de forme différente du fil public. PURE. */
+function relireStockes(v: unknown): IncidentGoogle[] {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap((e: unknown) => {
+    if (typeof e !== "object" || e === null) return [];
+    const { debut, fin, libelle } = e as Record<string, unknown>;
+    if (ms(debut) === null || typeof libelle !== "string") return [];
+    return [{ debut: debut as string, fin: ms(fin) === null ? null : (fin as string), libelle }];
+  });
+}
+
 /** Incidents stockés ; liste vide si la clé est absente, mal formée ou illisible (jamais d'exception). */
 export async function lireIncidentsStockes(
   db: Partial<Pick<PrismaClient, "contentGenConfig">>,
@@ -104,8 +115,7 @@ export async function lireIncidentsStockes(
       select: { value: true },
     });
     const v = l?.value as { incidents?: unknown } | null | undefined;
-    const r = lireIncidents(v?.incidents);
-    return r ?? [];
+    return relireStockes(v?.incidents);
   } catch {
     return null;
   }

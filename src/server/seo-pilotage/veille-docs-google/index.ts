@@ -24,7 +24,7 @@ export type IdSourceVeille = (typeof SOURCES_VEILLE_DOCS)[number]["id"];
 export const CLE_VEILLE_DOCS_GOOGLE = "seo:veille-docs-google";
 export const TICKETS_MAX = 200;
 export const VUS_MAX = 600;
-const TEXTE_MAX = 400;
+const TEXTE_MAX = 4_000;
 
 export type TableTouchee = "types-google" | "plafonds-plans";
 
@@ -129,24 +129,28 @@ export function dateDuTitre(titre: string): string | null {
 }
 
 /**
- * Entrées d'une page : chaque titre `h2`/`h3` portant une date, avec le texte qui suit jusqu'au titre suivant.
+ * Entrées d'une page : chaque titre `h2`/`h3` portant une date, avec le texte qui suit jusqu'au titre DATÉ
+ * suivant (les sous-titres sans date en font partie) ou jusqu'à la fin du contenu (pied de page exclu).
  * `null` si la page non vide ne contient aucune entrée datée (format inconnu). Fonction PURE.
  */
 export function lireEntreesDocs(html: string): EntreeDocs[] | null {
-  const reperes = [...html.matchAll(/<h([23])\b[^>]*>([\s\S]*?)<\/h\1>/gi)];
-  const out: EntreeDocs[] = [];
-  for (let i = 0; i < reperes.length; i += 1) {
-    const titre = nettoyer(reperes[i]![2]!);
+  const reperes = [...html.matchAll(/<h([23])\b[^>]*>([\s\S]*?)<\/h\1>/gi)].flatMap((m) => {
+    const titre = nettoyer(m[2]!);
     const date = dateDuTitre(titre);
-    if (!titre || date === null) continue;
-    const debut = reperes[i]!.index! + reperes[i]![0].length;
-    const fin = reperes[i + 1]?.index ?? html.length;
-    out.push({
-      date,
-      titre: titre.slice(0, 200),
-      texte: nettoyer(html.slice(debut, fin)).slice(0, TEXTE_MAX),
-    });
-  }
+    return !titre || date === null
+      ? []
+      : [{ titre, date, debut: m.index, fin: m.index + m[0].length }];
+  });
+  const out: EntreeDocs[] = reperes.map((r, i) => {
+    let suite = html.slice(r.fin, reperes[i + 1]?.debut ?? html.length);
+    const coupe = suite.search(/<\/article>|<\/main>|<footer\b/i);
+    if (coupe >= 0) suite = suite.slice(0, coupe);
+    return {
+      date: r.date,
+      titre: r.titre.slice(0, 200),
+      texte: nettoyer(suite).slice(0, TEXTE_MAX),
+    };
+  });
   if (out.length === 0) return html.trim().length === 0 ? [] : null;
   return out;
 }
