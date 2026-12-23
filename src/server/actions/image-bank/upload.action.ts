@@ -39,6 +39,7 @@ import {
   licenceAffichee,
   mentionDroitsReserves,
 } from "@/server/image-bank/droits-reserves";
+import { estNomDePhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 
 // Dossiers sources Axion-IA → module DB auto-détecté
 const SOURCE_FOLDERS = [
@@ -121,12 +122,19 @@ export async function uploadImageAction(formData: FormData): Promise<UploadActio
     // Mêmes valeurs que le JSON-LD de la fiche (`creditText`, `copyrightNotice`, `license`) ;
     // l'année est celle de la création, donc celle de `copyrightYear` (publishedAt ?? createdAt).
     const slugFiche = slugifyAscii(meta.title);
+    // Une photo du fondateur (nom du titre) n'est jamais CC BY, quel que soit le choix : le
+    // formulaire propose « CC BY 4.0 » par défaut.
+    const licenceChoisie = estNomDePhotoDuFondateur(slugFiche)
+      ? LICENCE_TOUS_DROITS_RESERVES
+      : meta.licenseType;
     // Un logo (dossier « Logos ») est toujours réservé, même sans choix de licence.
-    const licence = licenceAffichee({
-      slug: slugFiche,
-      module: resolvedModule ?? null,
-      licenseType: meta.licenseType ?? null,
-    });
+    const licence = estNomDePhotoDuFondateur(slugFiche)
+      ? LICENCE_TOUS_DROITS_RESERVES
+      : licenceAffichee({
+          slug: slugFiche,
+          module: resolvedModule ?? null,
+          licenseType: licenceChoisie ?? null,
+        });
     const droitsReserves = estSousDroitsReserves({ licenseType: licence });
     const titulaire = resolveCreditHolder(meta.copyrightHolder);
     const imported = await imageImportService.importImage({
@@ -181,7 +189,7 @@ export async function uploadImageAction(formData: FormData): Promise<UploadActio
         fileHash: imported.fileHash,
         slug: slugifyAscii(meta.title),
         ...(meta.keywordsPrimary ? { keywordsPrimary: meta.keywordsPrimary } : {}),
-        ...champsLicenceImport(meta),
+        ...champsLicenceImport({ ...meta, licenseType: licenceChoisie }),
         sourceType: isLogo ? "local" : meta.sourceType,
         isAiGenerated: meta.sourceType === "ai_generated",
         ...(meta.categoryId ? { categoryId: meta.categoryId } : {}),

@@ -426,12 +426,19 @@ export const MENTION_LOGO_DROITS_RESERVES =
  * (`THEMES` + `VITRINES`), ou listée « logo » hors graine, ou de module `logo` en base.
  * Même source que le classement : aucune liste en dur de plus.
  */
-export function imageEstUnLogo(image: { slug?: string | null; module?: string | null }): boolean {
+export function imageEstUnLogo(image: {
+  slug?: string | null;
+  slugCanonique?: string | null;
+  module?: string | null;
+}): boolean {
   if (image.module === "logo") return true;
-  const slug = image.slug;
-  if (!slug) return false;
-  if (MODULE_DES_VITRINES_HORS_GRAINE[slug] === "logo") return true;
-  return THEMES.some((t) => t.module === "logo" && (VITRINES[t.cle] ?? []).includes(slug));
+  // Le slug d'une traduction peut différer du slug de l'image : les deux sont lus.
+  return [image.slug, image.slugCanonique].some(
+    (slug) =>
+      !!slug &&
+      (MODULE_DES_VITRINES_HORS_GRAINE[slug] === "logo" ||
+        THEMES.some((t) => t.module === "logo" && (VITRINES[t.cle] ?? []).includes(slug))),
+  );
 }
 
 /**

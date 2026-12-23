@@ -374,7 +374,11 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   const ligneCredit = resolveCreditLine(image.copyrightHolder);
   const copyrightYear = (image.publishedAt ?? image.updatedAt ?? image.createdAt).getFullYear();
   // Logo d'Axion IA : toujours réservé, usage de presse autorisé, quoi que dise la base.
-  const logo = imageEstUnLogo({ slug: tr.slug, module: image.module });
+  const logo = imageEstUnLogo({
+    slug: tr.slug,
+    slugCanonique: image.slug,
+    module: image.module,
+  });
   const licence = licenceAffichee({
     slug: tr.slug,
     slugCanonique: image.slug,

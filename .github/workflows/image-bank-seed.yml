@@ -6,7 +6,8 @@ name: Image Bank · Seed + Enrich (SEO/AEO/GEO)
 #   nouvelles-seulement  défaut, la plus sûre : crée les fiches des lots absentes de la base
 #   toutes               + crée les anciennes images absentes, nettoie le disque et lance
 #                        l'enrichissement (appels API PAYANTS, sauf skip_enrich)
-#   maj-textes-lots      met à jour les SEULS textes des fiches des 4 lots déjà en base
+#   maj-textes-lots      met à jour les SEULS textes des fiches déjà en base : les 5 lots
+#                        (76 fiches) et les 189 anciennes fiches, dont 14 du fondateur
 #   corriger-dimensions  aligne dimensions, taille, empreinte (fileHash) et vignette des images
 #                        de public/images sur leurs fichiers ; ne touche aucun texte
 #
@@ -42,7 +43,7 @@ on:
         type: choice
         options: ["false", "true"]
       portee:
-        description: "Portée : nouvelles-seulement (crée les fiches des lots absentes) | toutes (+ anciennes images absentes, nettoyage disque, enrichissement payant) | maj-textes-lots (textes seuls des fiches des 4 lots) | corriger-dimensions (dimensions, empreinte et vignette d'après les fichiers)"
+        description: "Portée : nouvelles-seulement (crée les fiches des lots absentes) | toutes (+ anciennes images absentes, nettoyage disque, enrichissement payant) | maj-textes-lots (textes seuls des 76 fiches des 5 lots et des 189 anciennes fiches, dont 14 du fondateur) | corriger-dimensions (dimensions, empreinte et vignette d'après les fichiers)"
         required: false
         default: "nouvelles-seulement"
         type: choice
