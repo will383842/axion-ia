@@ -145,7 +145,9 @@ describe("rendu des douze gabarits", () => {
     it(`${p.nom} : un seul bouton principal dans le héros, appel final, mention de rédaction`, () => {
       const hero = p.html.match(/<section class="imp-hero[\s\S]*?<\/section>/)?.[0] ?? "";
       expect(hero.match(/class="p27-btn/g)).toHaveLength(1);
-      expect(hero).toContain("/fr/appel?depuis=mise-en-place-");
+      expect(hero).toContain('href="/fr/appel"');
+      expect(hero).toContain("plausible-event-depuis=mise-en-place-");
+      expect(p.html).not.toMatch(/\/appel\?depuis=/);
       expect(p.html).toContain('id="appel-final"');
       expect(p.html).toContain("avec l’aide d’une IA");
     });

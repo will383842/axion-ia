@@ -7,6 +7,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { appelsAttendus, liensAppel } from "../../../../../../tests/unit/refonte/outils/appels";
 import { lienResolu } from "../../../../../../tests/unit/refonte/outils/liens";
 import {
   sansCommentaires,
@@ -68,10 +69,24 @@ const activites = contenu.SECTEURS_2027.flatMap((s) =>
     html: renderToStaticMarkup(<CorpsActivite2027 secteur={s.slug} activite={a.slug} />),
   })),
 );
+/** Les slugs portent des tirets bas (`btp_immobilier`), que le repère de mesure remplace par des tirets ; 60 caractères au plus. */
+const repere = (x: string) => x.replaceAll("_", "-").slice(0, 60);
 const toutes = [
-  { nom: "hub", html: hub },
-  ...fiches.map((f) => ({ nom: f.s.slug, html: f.html })),
-  ...activites.map((x) => ({ nom: `${x.s.slug}/${x.a.slug}`, html: x.html })),
+  {
+    nom: "hub",
+    html: hub,
+    depuis: ["secteurs-hub", "secteurs-hub-final", "secteurs-hub-collee"],
+  },
+  ...fiches.map((f) => ({
+    nom: f.s.slug,
+    html: f.html,
+    depuis: ["", "-final", "-collee"].map((x) => repere(`secteur-${f.s.slug}${x}`)),
+  })),
+  ...activites.map((x) => ({
+    nom: `${x.s.slug}/${x.a.slug}`,
+    html: x.html,
+    depuis: ["", "-final"].map((y) => repere(`secteur-${x.s.slug}-${x.a.slug}${y}`)),
+  })),
 ];
 
 describe("source du texte", () => {
@@ -208,11 +223,10 @@ describe("pages rendues", () => {
     expect(vus.size).toBeGreaterThan(20);
   });
 
-  it("une seule adresse d'appel préchargée par page (prefetch désactivé) et aucun lien d'appel sans « depuis »", () => {
-    for (const { nom, html } of toutes) {
-      const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]!);
-      expect(appels.length, nom).toBeGreaterThanOrEqual(1);
-      for (const a of appels) expect(a, nom).toMatch(/\?depuis=/);
+  it("une seule adresse d'appel préchargée par page (prefetch désactivé) et aucun lien d'appel avec « ?depuis= » (H10)", () => {
+    for (const { nom, html, depuis } of toutes) {
+      // H10 : lien nu ; l'emplacement exact part dans l'événement Plausible « Appel clic » du même lien.
+      expect(liensAppel(html), nom).toEqual(appelsAttendus(...depuis));
     }
   });
 

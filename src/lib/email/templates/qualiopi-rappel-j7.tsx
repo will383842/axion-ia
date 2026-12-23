@@ -3,12 +3,15 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import { objetCompose } from "../objet-email";
 import { lieuRenseigne } from "./qualiopi-convocation";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
   stagiairePrenomNom: string;
+  /** Facultatif (anciennes charges : absent, on écrit « Bonjour, »). */
+  prenom?: string;
   titreFormation: string;
   dateDebut: string;
   dateFin: string;
@@ -67,8 +70,8 @@ export function QualiopiRappelJ7Email({
         {lieu ? ` — ${lieu}` : ""}.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        Bonjour {p.stagiairePrenomNom} — pensez à consulter votre convocation et les informations
-        pratiques dans votre espace stagiaire avant la date de démarrage.
+        {salutation({ prenom: p.prenom }, "fr")} pensez à consulter votre convocation et les
+        informations pratiques dans votre espace stagiaire avant la date de démarrage.
       </Text>
       {p.lienEmargement ? (
         <>

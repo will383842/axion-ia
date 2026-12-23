@@ -26,6 +26,7 @@ import {
   type CarteArticle2027,
   EtatVide,
 } from "./commun";
+import { SITE_URL, buildPersonJsonLd } from "@/lib/seo";
 import { dernierArticle } from "./CorpsRubrique";
 import { VisuelFacette } from "./facette-visuels";
 import { collectionBlog2027, itemListBlog2027 } from "./jsonld-2027";
@@ -72,6 +73,13 @@ export function brefFacette(type: TypeFacette2027, nom: string, n: number, slug?
   return `Cette page du blog d’Axion-IA.com rassemble les articles classés « ${nom} » : ce que l’IA change dans ce cas, par où commencer, et les points à vérifier avant de se lancer. ${nb}.`;
 }
 
+/** Page de la prestation d'un besoin (mêmes adresses que l'ancienne page) : bouton du héros et `about` du JSON-LD. */
+const PAGE_SERVICE_FACETTE: Record<string, { href: string; libelle: string }> = {
+  audit: { href: "/audit", libelle: "Audit IA" },
+  interventions: { href: "/formations", libelle: "Formations IA" },
+  implementation: { href: "/implementation", libelle: "Mise en place de l’IA" },
+};
+
 /**
  * Page de facette (secteur, taille, besoin, thème, auteur) v2027 : un seul corps pour les cinq routes, un dessin
  * et une ligne d'appui par type. Corps serveur, aucun JavaScript client. L'indexation (`noindex, follow` sous le
@@ -111,6 +119,9 @@ export function CorpsFacette2027({
     .pop();
   const pageSecteur =
     type === "secteur" && slugCourant ? PAGE_SECTEUR_FACETTE[slugCourant] : undefined;
+  const slugChemin = chemin.split("/").pop() ?? "";
+  const pageService = type === "service" ? PAGE_SERVICE_FACETTE[slugChemin] : undefined;
+  const pageLiee = pageSecteur ?? pageService;
   const bref = brefFacette(type, nom, articles.length, slugCourant);
   const maj = dateLaPlusRecente(articles);
   const une = dernierArticle(articles);
@@ -121,7 +132,26 @@ export function CorpsFacette2027({
       <FeuillePage2027 cle={FEUILLE_FACETTES} />
       <JsonLd
         graphe={[
-          collectionBlog2027({ chemin, nom: titreTexte, bref, majLe: maj }),
+          {
+            ...collectionBlog2027({ chemin, nom: titreTexte, bref, majLe: maj }),
+            ...(pageService
+              ? {
+                  about: {
+                    "@type": "Service",
+                    name: pageService.libelle,
+                    url: `${SITE_URL}/fr${pageService.href}`,
+                  },
+                }
+              : {}),
+          },
+          // Auteur : ProfilePage et Person de l'ancienne page (nom, fonction, profils publics).
+          type === "auteur" && {
+            "@type": "ProfilePage",
+            "@id": `${SITE_URL}/fr${chemin}#profil`,
+            url: `${SITE_URL}/fr${chemin}`,
+            inLanguage: "fr",
+            mainEntity: buildPersonJsonLd({ locale: "fr", slug: slugChemin, name: nom }),
+          },
           itemListBlog2027(
             chemin,
             titreTexte,
@@ -150,9 +180,9 @@ export function CorpsFacette2027({
               ) : (
                 <BoutonAppel depuis="blog-facette" />
               )}
-              {pageSecteur ? (
-                <Link className="bf-lien2" href={`/fr${pageSecteur.href}`} prefetch={false}>
-                  Voir la page {pageSecteur.libelle}
+              {pageLiee ? (
+                <Link className="bf-lien2" href={`/fr${pageLiee.href}`} prefetch={false}>
+                  Voir la page {pageLiee.libelle}
                 </Link>
               ) : null}
             </div>

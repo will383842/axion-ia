@@ -175,9 +175,11 @@ describe("rendu du corps", () => {
     expect(t).toContain(PREMIER_CONTACT.toLowerCase());
   });
 
-  it("un seul bouton d'appel, vers /fr/appel avec depuis", async () => {
-    const appels = [...(await rendu()).matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
-    expect(appels).toEqual(["/fr/appel?depuis=simulateur"]);
+  it("un seul bouton d'appel, vers /fr/appel nu ; l'emplacement part dans l'événement (H10)", async () => {
+    const html = await rendu();
+    const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
+    expect(appels).toEqual(["/fr/appel"]);
+    expect(html).toContain('plausible-event-name=Appel+clic plausible-event-depuis=simulateur"');
   });
 
   it("chaque lien interne est une page sur disque ou une redirection de next.config.ts", async () => {

@@ -321,9 +321,9 @@ describe("🔴 ce qui est présenté au signataire", () => {
     // Le canal maison DOIT porter son plafond probant : la chaîne ne remet aucun
     // certificat au signataire, et le taire serait une survente.
     expect(etat?.mentions.join(" ")).toContain("certificat délivré par un prestataire");
-    // « doc-v2 » depuis le 17/11/2026 (accord du genre dans l'attestation) ; le texte « doc-v1 »
-    // est conservé et testé dans `mentions-document-versions.spec.ts`.
-    expect(MENTION_VERSION_DOCUMENT).toBe("doc-v2");
+    // « doc-v3 » (L11-S1, libellé du mandat) ; « doc-v1 » et « doc-v2 » sont conservés et testés
+    // dans `mentions-document-versions.spec.ts`.
+    expect(MENTION_VERSION_DOCUMENT).toBe("doc-v3");
   });
 
   it("🔴 dit que le registre est tenu par l'autre partie", async () => {

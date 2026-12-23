@@ -6,7 +6,8 @@
  *
  * Sources agrégées :
  *   - KB      : `searchKnowledge` (FTS Postgres, `knowledge_*` public) — inchangé.
- *   - Articles: table `Article` publiés tier-1 (titre `contains`, insensitive).
+ *   - Articles: table `Article` publiés tier-1, mot par mot, sans accents ni casse, dans le
+ *               titre, le résumé et le texte, classés par pertinence (RECH-1).
  *   - Villes  : `getIndexableVilles()` (villes avec copy), match nom accent/casse-
  *               insensible → page hub `/implantations/{region}/{ville}`.
  *   - Services: `SERVICES` (nom officiel / nav) → page hub du service.
@@ -68,28 +69,122 @@ function searchServices(query: string, locale: Locale, limit: number): SiteSearc
     .map((s) => ({ name: isFr ? s.officialFr : s.officialEn, href: s.href }));
 }
 
+/** Mots vides français (sans accents) : ignorés dans la recherche d'articles. */
+const MOTS_VIDES = new Set(
+  (
+    "au aux avec ce ces cet cette comment dans de des donc dont du elle elles en est et etre il ils " +
+    "je la le les leur leurs ma mais mes mon ne ni nos notre nous on ou par pas plus pour qu que " +
+    "quel quelle quelles quels qui quoi sa sans se ses si son sont sous sur ta te tes ton tu un " +
+    "une vos votre vous"
+  ).split(" "),
+);
+const NB_MOTS_MAX = 8;
+const NB_CARACTERES_MAX = 100;
+
+/** Variantes accentuées d'une lettre, pour chercher dans un texte sans `unaccent` (trop lent). */
+const VARIANTES: Readonly<Record<string, string>> = {
+  a: "[aàâäáãå]",
+  c: "[cç]",
+  e: "[eéèêë]",
+  i: "[iîïíì]",
+  n: "[nñ]",
+  o: "[oôöóòõ]",
+  u: "[uùûüú]",
+  y: "[yÿý]",
+  oe: "(o[eéèêë]|œ)",
+  ae: "(a[eéèêë]|æ)",
+};
+
+/** Le même mot, qui trouve aussi ses formes accentuées et ses ligatures. */
+function tolerantAuxAccents(mot: string): string {
+  return mot.replace(/oe|ae|[aceinouy]/g, (l) => VARIANTES[l] ?? l);
+}
+
+interface Motif {
+  /** Pour le titre et le résumé, déjà passés par `unaccent`. */
+  readonly simple: string;
+  /** Pour le texte de l'article, seulement passé en minuscules. */
+  readonly texte: string;
+}
+
+/**
+ * Découpe la requête (100 caractères au plus) en motifs d'expression régulière Postgres, un par mot
+ * utile. Les mots ne contiennent que des lettres et des chiffres : aucun caractère n'y a de sens
+ * spécial. Chaque mot se cherche à partir d'un début de mot.
+ * Pluriel simple (« factures », « bureaux ») : quand le `s` ou le `x` final est retiré, le mot se
+ * cherche entier, avec ou sans lui (« devis » ne trouve pas « devient »). « prix » n'est pas touché.
+ * Un mot de 3 caractères ou moins (« ia », « pme ») se cherche entier lui aussi.
+ */
+function motifsDeRecherche(query: string): Motif[] {
+  const mots = normalize(query.slice(0, NB_CARACTERES_MAX))
+    .replace(/œ/g, "oe")
+    .replace(/æ/g, "ae")
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((m) => m.length >= 2 && !MOTS_VIDES.has(m));
+  const motifs = new Map<string, Motif>();
+  for (const mot of mots) {
+    const pluriel = mot.length >= 4 && /(s|aux|eux)$/.test(mot);
+    const racine = pluriel ? mot.slice(0, -1) : mot;
+    const fin = pluriel ? "[sx]?\\M" : racine.length <= 3 ? "s?\\M" : "";
+    const simple = `\\m${racine}${fin}`;
+    motifs.set(simple, { simple, texte: `\\m${tolerantAuxAccents(racine)}${fin}` });
+  }
+  return [...motifs.values()].slice(0, NB_MOTS_MAX);
+}
+
+/**
+ * Articles publiés contenant au moins un des mots. Classement : meilleur champ touché (titre, puis
+ * résumé, puis texte), puis nombre de mots trouvés, puis date. Le texte complet reste en base : seuls
+ * le slug et le titre en sortent. `unaccent` est installée par la migration initiale.
+ *
+ * Deux passages : titre et résumé d'abord ; le texte, bien plus lourd à lire, n'est ouvert que si ce
+ * premier passage rend moins de `limit` articles. Quand il suffit, le départage par nombre de mots
+ * ignore le texte.
+ */
 async function searchArticles(
   query: string,
   locale: Locale,
   limit: number,
 ): Promise<SiteSearchArticle[]> {
-  if (query.trim().length < 2) return [];
+  const motifs = motifsDeRecherche(query);
+  if (motifs.length === 0) return [];
+  const simples = motifs.map((m) => m.simple);
+  const textes = motifs.map((m) => m.texte);
+  // Requête paramétrée (gabarit étiqueté). `OFFSET 0` : chaque champ n'est préparé qu'une fois.
+  const passage = (avecTexte: boolean) => prisma.$queryRaw<SiteSearchArticle[]>`
+    SELECT c.title, c.slug
+    FROM (
+      SELECT a.id, a.published_at, t.title, t.slug,
+        lower(unaccent(concat_ws(' ', t.title, t.meta_title))) AS titre,
+        lower(unaccent(concat_ws(' ', t.excerpt, t.meta_description))) AS resume,
+        CASE WHEN ${avecTexte}::boolean THEN lower(coalesce(t.body_text, '')) ELSE '' END AS texte
+      FROM articles a
+      JOIN article_translations t ON t.article_id = a.id AND t.locale = ${locale}::"Locale"
+      WHERE a.status = 'published'
+        AND a.indexation_tier = 'tier_1_indexable'
+        AND a.is_news = false
+      OFFSET 0
+    ) c
+    CROSS JOIN LATERAL (
+      SELECT max(n.niveau) AS rang, count(*) FILTER (WHERE n.niveau > 0) AS mots
+      FROM (
+        SELECT CASE
+            WHEN c.titre ~ m.motif THEN 3
+            WHEN c.resume ~ m.motif THEN 2
+            WHEN c.texte ~ m.motif_texte THEN 1
+            ELSE 0
+          END AS niveau
+        FROM unnest(${simples}::text[], ${textes}::text[]) AS m(motif, motif_texte)
+      ) n
+    ) s
+    WHERE s.rang > 0
+    ORDER BY s.rang DESC, s.mots DESC, c.published_at DESC NULLS LAST, c.id
+    LIMIT ${limit}
+  `;
   try {
-    const rows = await prisma.article.findMany({
-      where: {
-        status: "published",
-        indexationTier: "tier_1_indexable",
-        isNews: false,
-        translations: { some: { locale, title: { contains: query, mode: "insensitive" } } },
-      },
-      orderBy: { publishedAt: "desc" },
-      take: limit,
-      select: { translations: { where: { locale }, take: 1, select: { slug: true, title: true } } },
-    });
-    return rows
-      .map((r) => r.translations[0])
-      .filter((t): t is { slug: string; title: string } => !!t)
-      .map((t) => ({ title: t.title, slug: t.slug }));
+    let rows = await passage(false);
+    if (rows.length < limit) rows = await passage(true);
+    return rows.map((r) => ({ title: r.title, slug: r.slug }));
   } catch {
     return [];
   }

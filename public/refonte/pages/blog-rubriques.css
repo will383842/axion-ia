@@ -273,7 +273,7 @@
   min-height: 44px;
 }
 .p27 .bgp.br .br-pied b {
-  font: 800 0.8125rem/1.2 var(--font-sans);
+  font: 800 1rem/1.2 var(--font-sans);
   letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--color-terracotta-deep);
@@ -293,6 +293,9 @@
   transform: translateX(4px);
 }
 @media (min-width: 768px) {
+  .p27 .bgp.br .br-pied b {
+    font-size: 0.875rem;
+  }
   .p27 .bgp.br .br-grille {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: var(--s-5);

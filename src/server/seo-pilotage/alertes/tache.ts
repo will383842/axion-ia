@@ -22,6 +22,7 @@ import { etapeRobotsDiff } from "../sondes/robots-diff";
 import { urlsDuSitemap } from "../sondes/tache";
 import { CLE_REGISTRE_DISPARUES, lireRegistre } from "../inventaire/registre-disparues";
 import { CLE_REFUS_ROBOTS_IA } from "../geo/robots-cloudflare";
+import { alertesHoraire, CLE_HORAIRE, lireDocHoraire } from "../cloudflare/horaire";
 import { construireCourrielAlertes } from "./courriel";
 import { lireClicsGoogleParTypePageEtJour } from "../lecture-unique/clics-google";
 import { lireMotifsParJour } from "../lecture-unique/etalonnage-indexation";
@@ -438,12 +439,15 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     });
     const v = ligne?.value as {
       mesureLe?: unknown;
-      caddy?: { robots?: Array<Record<string, unknown>> } | null;
+      verification?: {
+        robots?: Array<Record<string, unknown>>;
+        incomplets?: unknown;
+      } | null;
       ttfb?: { p75Ms?: unknown } | null;
       robotsTxt?: { modifieLe?: unknown } | null;
     } | null;
     if (!v || typeof v.mesureLe !== "string") return null;
-    const robots = v.caddy?.robots ?? null;
+    const robots = v.verification?.robots ?? null;
     const g = robots?.find((r) => r["robot"] === "googlebot");
     const b = robots?.find((r) => r["robot"] === "bingbot");
     const type = (r: Record<string, unknown> | undefined, k: string): number =>
@@ -456,6 +460,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
             page: type(g, "page"),
             refus: Number(g["refus"] ?? 0),
             erreurs5xx: Number(g["erreurs5xx"] ?? 0),
+            partiel: Number(v.verification?.incomplets ?? 0) > 0,
           }
         : null,
       bingRefus: Number(b?.["refus"] ?? 0),
@@ -483,6 +488,15 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
         .filter((r) => /^[a-z0-9-]+$/.test(r.robot)),
     };
   });
+
+  // P-obs-6 : relevé horaire Cloudflare ; éteint avec `EXPLORATION_HORAIRE_ENABLED`, illisible = silence.
+  const horaire =
+    env["EXPLORATION_HORAIRE_ENABLED"] === "true"
+      ? await sans(async () => {
+          const ligne = await d.prisma.contentGenConfig.findUnique({ where: { key: CLE_HORAIRE } });
+          return lireDocHoraire(ligne?.value ?? null);
+        })
+      : null;
 
   // K5 : le même journal que la console et l'alerte Telegram ; éteint avec `SEO_MOTIFS_JOUR_ENABLED`.
   const motifs = await sans<JournalMotifsLu | null>(async () => {
@@ -569,6 +583,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesSortiesPlan(sortiesPlan, maintenant),
     ...alertesSondeurRobots(sondeurRobots, maintenant),
     ...alertesRobotsIaRefuses(refusRobotsIa, maintenant),
+    ...alertesHoraire(horaire, maintenant),
     ...robotsDiff,
     ...alertesCollecte(runs, maintenant),
     ...alertesMotifsJour(motifs, maintenant),
