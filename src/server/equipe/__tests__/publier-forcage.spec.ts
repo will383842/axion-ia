@@ -39,7 +39,8 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
 }));
 vi.mock("@/server/equipe/examen/refus", () => ({
   lireEtatExamen: async () => ({ interrupteurActif: true, examen: null, empreinteActuelle: null }),
-  refusExamen: () => null,
+  avisExamen: () => [],
+  refusProtection: async () => ({ refus: null, avis: null }),
   verifierForcage: async (e: { examenId: string }) => ({ ok: true, examenId: e.examenId }),
 }));
 

@@ -73,7 +73,11 @@ vi.mock("@/lib/prisma", () => {
     },
     apporteurPageProvisoireAccord: { findUnique: async () => null, findMany: async () => [] },
     apporteurResiliation: { findFirst: async () => null, findMany: async () => [] },
-    teamPageRefus: { findMany: async () => [], findFirst: async () => null },
+    teamPageRefus: {
+      findMany: async () => [],
+      findFirst: async () => null,
+      findUnique: async () => null,
+    },
     communeGeo: { findUnique: async () => null },
     city: { findFirst: async () => null },
     authorProfile: { findUnique: async () => null },

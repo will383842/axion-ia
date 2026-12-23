@@ -252,7 +252,7 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
     });
   };
 
-  /** Refus avant tout travail (accord, examen éteint) : la fiche retrouve son statut d'origine, comme l'interrupteur éteint. */
+  /** Refus avant tout travail (effacement demandé) : la fiche retrouve son statut d'origine, comme l'interrupteur éteint. */
   const rendreStatut = async (): Promise<void> => {
     await db.teamMember
       .updateMany({
@@ -330,7 +330,8 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
     }
     // Sans l'examen, aucune page ne peut être déclarée « prête ».
     if (!(await deps.examenActif())) {
-      await rendreStatut();
+      // L'examen ne fait que conseiller : la fiche rejoint la console, où Will peut la valider.
+      await versLaConsole().catch(() => undefined);
       return await terminer("non_rendu", "examen_eteint", "repli");
     }
 

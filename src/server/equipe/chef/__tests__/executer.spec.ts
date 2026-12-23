@@ -188,7 +188,7 @@ describe("executerChef (lot 5)", () => {
     const { db, deps, d } = monter({ examenActif: false });
     expect(await executerChef("c1", deps)).toBe("non_rendu");
     expect(d.examiner).not.toHaveBeenCalled();
-    expect(statutsEcrits(db)).toEqual(["en_apercu"]);
+    expect(statutsEcrits(db)).toEqual(["a_valider"]);
     expect(d.alerterBloquee).toHaveBeenCalledWith("m1", "examen_eteint");
   });
 

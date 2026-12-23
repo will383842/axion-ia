@@ -6,10 +6,22 @@ import { describe, expect, it } from "vitest";
 
 import { vi } from "vitest";
 
+const d = vi.hoisted(() => ({ dossier: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("../dossier", () => ({ construireDossierPage: d.dossier }));
 
-import { MESSAGE_EXAMEN_NON_PRETE, refusExamen, type EtatExamenPourPublication } from "../refus";
+import {
+  avisExamen,
+  AVIS_AUCUN_EXAMEN,
+  AVIS_EXAMEN_PERIME,
+  AVIS_TEXTES_NON_CONTROLES,
+  MESSAGE_DONNEE_PRIVEE,
+  MESSAGE_EXAMEN_NON_PRETE,
+  refusExamen,
+  refusProtection,
+  type EtatExamenPourPublication,
+} from "../refus";
 
 const prete = (o: Partial<EtatExamenPourPublication> = {}): EtatExamenPourPublication => ({
   interrupteurActif: true,
@@ -46,5 +58,57 @@ describe("refusExamen", () => {
   it("périmée (la page a changé) ou empreinte inconnue ⇒ refus", () => {
     expect(refusExamen(prete({ empreinteActuelle: "B" }))).toBe(MESSAGE_EXAMEN_NON_PRETE);
     expect(refusExamen(prete({ empreinteActuelle: null }))).toBe(MESSAGE_EXAMEN_NON_PRETE);
+  });
+});
+
+describe("avisExamen : des conseils, jamais un refus", () => {
+  it("examen éteint, ou prêt et frais : aucun avis", () => {
+    expect(avisExamen(prete({ interrupteurActif: false, examen: null }))).toEqual([]);
+    expect(avisExamen(prete())).toEqual([]);
+  });
+  it("aucun examen, page changée : une phrase", () => {
+    expect(avisExamen(prete({ examen: null }))).toEqual([AVIS_AUCUN_EXAMEN]);
+    expect(avisExamen(prete({ empreinteActuelle: "B" }))).toEqual([AVIS_EXAMEN_PERIME]);
+  });
+  it("à refaire ou bloquée : les phrases fixes des raisons", () => {
+    const base = { id: "e", etat: "termine", empreinteDossier: "A" };
+    expect(
+      avisExamen(
+        prete({ examen: { ...base, verdict: "a_refaire", raisons: [{ code: "arb_ton" }] } }),
+      ),
+    ).toEqual(["Le ton de la page n'est pas assez direct, concret et chaleureux."]);
+    expect(
+      avisExamen(prete({ examen: { ...base, verdict: "bloquee", codesGardes: ["prix"] } })),
+    ).toEqual(["Un prix, un montant ou une commission apparaît dans la page."]);
+  });
+});
+
+describe("refusProtection", () => {
+  const dossier = (personne: string[], page: string[] = []) => ({
+    etatGardes: { textesPersonne: personne, textesPage: page, villePropre: null },
+  });
+  it.each([
+    ["SIREN", "Mon SIREN : 123 456 789"],
+    ["e-mail", "Écrivez à camille@exemple.fr"],
+    ["téléphone", "Appelez le 06 12 34 56 78"],
+  ])("%s : refus, dans un texte de la personne comme de la page", async (_nom, texte) => {
+    for (const x of [dossier([texte]), dossier([], [texte])]) {
+      d.dossier.mockResolvedValue(x);
+      expect(await refusProtection("m")).toEqual({ refus: MESSAGE_DONNEE_PRIVEE, avis: null });
+    }
+  });
+  it.each(["Un accompagnement à 500 €", "Voir https://exemple.fr", "Suivez-moi sur LinkedIn"])(
+    "%s : ne bloque pas",
+    async (texte) => {
+      d.dossier.mockResolvedValue(dossier([texte], [texte]));
+      expect(await refusProtection("m")).toEqual({ refus: null, avis: null });
+    },
+  );
+  it("dossier absent ou illisible : pas de refus, mais un avis", async () => {
+    const attendu = { refus: null, avis: AVIS_TEXTES_NON_CONTROLES };
+    d.dossier.mockResolvedValue(null);
+    expect(await refusProtection("m")).toEqual(attendu);
+    d.dossier.mockRejectedValue(new Error("base"));
+    expect(await refusProtection("m")).toEqual(attendu);
   });
 });

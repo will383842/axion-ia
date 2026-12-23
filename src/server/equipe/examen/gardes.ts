@@ -56,6 +56,11 @@ function contientNumeroEntreprise(texte: string): boolean {
   return false;
 }
 
+/** Un e-mail ou un téléphone dans l'un de ces textes (protection de la personne, jamais un simple conseil). */
+export function contientEmailOuTelephone(textes: ReadonlyArray<string>): boolean {
+  return textes.some((t) => EMAIL.test(t) || TELEPHONE.test(t));
+}
+
 /**
  * Les codes qui ne dépendent que des textes : numéro d'entreprise, coordonnée (dans les textes de la personne),
  * mot interdit, mention automatique, prix. Appelée par `gardesLegales` et, sur une reprise, section par section.

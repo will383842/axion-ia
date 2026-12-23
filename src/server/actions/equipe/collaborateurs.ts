@@ -29,7 +29,11 @@ import {
 } from "@/lib/equipe/console/schemas";
 import { cheminsFichesDeCategorie, cheminsHubDeCategorie } from "@/lib/equipe/hubs-type-lecture";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
-import { publierFicheEquipe, signalerFicheAuxMoteurs } from "@/server/equipe/publier";
+import {
+  publierFicheEquipe,
+  signalerFicheAuxMoteurs,
+  type StatutMoteurs,
+} from "@/server/equipe/publier";
 import { signalerRetraitAuxMoteurs } from "@/lib/equipe/signaler-retrait";
 import { pageModifieeSurLeFond } from "@/server/equipe/textes-page";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -710,6 +714,16 @@ export type LienRetraitStatut =
   | "email_page_en_ligne"
   | "email_page_en_ligne_echec";
 
+/** Ce que l'écran dit d'une mise en ligne réussie. */
+export type BilanMiseEnLigne = {
+  slug: string;
+  lienRetrait: LienRetraitStatut;
+  moteurs: StatutMoteurs;
+  annonceEteinte: boolean;
+  avis: string[];
+  adresseCorrigee: boolean;
+};
+
 function statutLienRetrait(r: Awaited<ReturnType<typeof remettreLienRetrait>>): LienRetraitStatut {
   if (r.ok) return "ok";
   return r.raison === "envoi" ? "echec_envoi" : r.raison;
@@ -719,7 +733,9 @@ export async function publierCollaborateur(
   id: unknown,
   /** « Publier quand même » (RED-4i) : revérifié dans `publierFicheEquipe`, jamais cru sur parole. */
   force?: unknown,
-): Promise<ResultatAction<{ slug: string; lienRetrait: LienRetraitStatut }>> {
+  /** Adresse de la photo affichée à l'administrateur : la validation de la page vaut alors pour elle. */
+  photoVue?: unknown,
+): Promise<ResultatAction<BilanMiseEnLigne>> {
   const admin = await adminOuRefus();
   if (!admin) return { ok: false, erreur: ERREUR_ACCES };
   const idOk = idSchema.safeParse(id);
@@ -732,12 +748,20 @@ export async function publierCollaborateur(
   const res = await publierFicheEquipe(idOk.data, {
     type: "admin",
     userId: admin.userId,
+    photoVue: typeof photoVue === "string" ? photoVue : undefined,
     force:
       forceLu && typeof forceLu.examenId === "string" && typeof forceLu.motif === "string"
         ? { examenId: forceLu.examenId, motif: forceLu.motif }
         : undefined,
   });
   if (!res.ok) return res;
+  const bilan = {
+    slug: res.slug,
+    moteurs: res.moteurs,
+    annonceEteinte: res.annonceEteinte,
+    avis: res.avis,
+    adresseCorrigee: res.adresseCorrigee,
+  };
   // Le lien personnel de retrait est remis à la publication (sans adresse : rien n'est envoyé).
   // L'échec d'envoi ne défait pas la publication : il est rapporté à l'écran (lienRetrait).
   // Fiche d'apporteur et « Ma page » v2 allumée : l'e-mail « Votre page est en ligne » (PUB-1b), un seul par mise en
@@ -745,7 +769,7 @@ export async function publierCollaborateur(
   if (res.apporteurReseauId !== null && (await maPageV2Active())) {
     return {
       ok: true as const,
-      slug: res.slug,
+      ...bilan,
       lienRetrait: await mettrePageEnLigneEnFile({
         apporteurId: res.apporteurReseauId,
         memberId: res.memberId,
@@ -755,7 +779,7 @@ export async function publierCollaborateur(
     };
   }
   const lien = await remettreLienRetrait(idOk.data);
-  return { ok: true as const, slug: res.slug, lienRetrait: statutLienRetrait(lien) };
+  return { ok: true as const, ...bilan, lienRetrait: statutLienRetrait(lien) };
 }
 
 /** Jamais d'exception : la page est déjà en ligne. */

@@ -67,6 +67,7 @@ vi.mock("@/lib/pii-crypto", async (orig) => ({
 vi.mock("@/lib/prisma", () => {
   const prisma = {
     apporteurReseau: m.dossier,
+    teamPageRefus: { findUnique: async () => null },
     teamMember: m.tm,
     teamMemberEvent: m.ev,
     city: m.city,
@@ -804,7 +805,7 @@ describe("publier : e-mail « Votre page est en ligne » (PUB-1b)", () => {
     m.modifieeSurLeFond.mockResolvedValue(true);
     m.tm.findUnique.mockResolvedValue(apporteur());
     const r = await publierCollaborateur(ID);
-    expect(r).toEqual({ ok: true, slug: "camille-lyon", lienRetrait: "email_page_en_ligne" });
+    expect(r).toMatchObject({ ok: true, slug: "camille-lyon", lienRetrait: "email_page_en_ligne" });
     expect(m.envoyerPageEnLigne).toHaveBeenCalledTimes(1);
     const arg = m.envoyerPageEnLigne.mock.calls[0]![0];
     expect(arg).toMatchObject({
@@ -907,7 +908,7 @@ describe("publier / dépublier", () => {
       }),
     );
     const r = await publierCollaborateur(ID);
-    expect(r).toEqual({ ok: true, slug: "julie", lienRetrait: "sans_email" });
+    expect(r).toMatchObject({ ok: true, slug: "julie", lienRetrait: "sans_email" });
     expect(m.tm.updateMany.mock.calls[0]![0]).toMatchObject({
       where: { id: ID, status: "a_valider" },
       data: { status: "publie", validatedByAdminId: ADMIN, withdrawnAt: null },

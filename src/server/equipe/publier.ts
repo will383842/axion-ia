@@ -6,6 +6,8 @@ import "server-only";
  * Will clique « Valider et mettre en ligne » : la transaction écrit, puis (dans cet ordre, avec `await`) le cache
  * est invalidé (fiche, liste, plan du site) et les moteurs sont prévenus si `equipe.signalement_moteurs` est
  * allumé. Aucune donnée personnelle dans les événements du journal.
+ *
+ * AU22-B : l'examen automatique CONSEILLE (`avis`) et ne bloque pas. Seules les protections de la personne refusent.
  */
 import {
   photoBloquePublication,
@@ -21,7 +23,14 @@ import { planifierControlePublication } from "@/server/seo-pilotage/controle-pub
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
-import { lireEtatExamen, refusExamen, verifierForcage } from "@/server/equipe/examen/refus";
+import {
+  avisExamen,
+  lireEtatExamen,
+  refusProtection,
+  verifierForcage,
+} from "@/server/equipe/examen/refus";
+import { phraseDeRaison } from "@/server/equipe/examen/libelles";
+import { Abandon, premierSlugLibre } from "@/server/equipe/questionnaire/questionnaire";
 
 /** Aucun autre acteur en V1a : pas de publication automatique. */
 export type ActeurPublication = {
@@ -29,6 +38,8 @@ export type ActeurPublication = {
   readonly userId: string;
   /** « Publier quand même » (RED-4i) : revérifié ici, jamais cru sur parole. */
   readonly force?: { readonly examenId: string; readonly motif: string } | undefined;
+  /** Adresse de la photo que l'administrateur a sous les yeux : « Valider » la valide du même geste. */
+  readonly photoVue?: string | undefined;
 };
 
 export type ResultatPublication =
@@ -40,6 +51,11 @@ export type ResultatPublication =
       validatedAt: Date;
       urlsPurgees: number;
       moteursPrevenus: boolean;
+      moteurs: StatutMoteurs;
+      annonceEteinte: boolean;
+      avis: string[];
+      /** La ville, non acceptée par la personne, a été retirée de l'adresse. */
+      adresseCorrigee: boolean;
     }
   | { ok: false; erreur: string };
 
@@ -95,6 +111,11 @@ export function refusMiseEnLigne(m: {
   return null;
 }
 
+export const MESSAGE_PHOTO_A_REFAIRE =
+  "Vous avez demandé une autre photo : attendez la nouvelle, ou validez celle-ci avec le bouton photo.";
+export const MESSAGE_REFUS_DE_PAGE =
+  "La personne a refusé d'avoir une page : il faut son nouvel accord.";
+
 export const MESSAGE_PHOTO_OBLIGATOIRE =
   "La photo est obligatoire : ajoutez ou validez une vraie photo avant la mise en ligne.";
 
@@ -122,8 +143,9 @@ export async function publierFicheEquipe(
   acteur: ActeurPublication,
   maintenant: Date = new Date(),
 ): Promise<ResultatPublication> {
-  // Examen avant mise en ligne (RED-4i) : éteint ⇒ aucun effet. Allumé ⇒ « prête » et fraîche, ou forçage vérifié.
+  // Examen avant mise en ligne : il conseille (RED-4i, AU22-B). « Publier quand même » reste revérifié.
   let forceExamenId: string | null = null;
+  const avis: string[] = [];
   const etatExamen = await lireEtatExamen(memberId);
   if (etatExamen.interrupteurActif) {
     if (acteur.force) {
@@ -136,13 +158,19 @@ export async function publierFicheEquipe(
       if (!v.ok) return { ok: false, erreur: v.erreur };
       forceExamenId = v.examenId;
     } else {
-      const refusDeLExamen = refusExamen(etatExamen);
-      if (refusDeLExamen) return { ok: false, erreur: refusDeLExamen };
+      avis.push(...avisExamen(etatExamen));
     }
   }
+  const nombreAvisExamen = avis.length;
+  const protection = await refusProtection(memberId);
+  if (protection.refus) return { ok: false, erreur: protection.refus };
+  if (protection.avis) avis.push(protection.avis);
   let aRevalider: { slug: string; apporteurReseauId: string | null } | null = null;
   let zone: string[] = [];
-  const res = await prisma.$transaction(async (tx) => {
+  let ancienSlug: string | null = null;
+  let dejaPublique = false;
+  let photoValideeIci = false;
+  const transaction = prisma.$transaction(async (tx) => {
     const m = await tx.teamMember.findUnique({ where: { id: memberId } });
     if (!m) return { ok: false as const, erreur: "Fiche introuvable." };
     if (m.status === "publie") return { ok: false as const, erreur: "La fiche est déjà publiée." };
@@ -169,17 +197,44 @@ export async function publierFicheEquipe(
     if (m.consentSource === "console" && (m.consentNote ?? "").trim().length < NOTE_PREUVE_MIN) {
       return { ok: false as const, erreur: "La note de preuve de l'accord est manquante." };
     }
-    // B1 (RGPD, décision n° 4) : la ville d'une personne qui a décoché « Afficher ma ville » ne doit jamais se
-    // trouver dans l'adresse de sa page (URL, canonique, plan du site, JSON-LD, noms de fichiers).
-    if (adresseContientLaVilleNonConsentie(m)) {
-      return { ok: false as const, erreur: MESSAGE_SLUG_VILLE_NON_CONSENTIE };
+    // La personne a dit ne pas vouloir de page : seul un accord postérieur à ce refus permet la mise en ligne.
+    if (m.apporteurReseauId) {
+      const refusDePage = await tx.teamPageRefus.findUnique({
+        where: { apporteurId: m.apporteurReseauId },
+        select: { refuseAt: true, annuleAt: true },
+      });
+      if (
+        refusDePage &&
+        refusDePage.annuleAt === null &&
+        refusDePage.refuseAt >= m.publicationConsentAt
+      ) {
+        return { ok: false as const, erreur: MESSAGE_REFUS_DE_PAGE };
+      }
     }
     if (photoObligatoireManque(m)) {
       return { ok: false as const, erreur: MESSAGE_PHOTO_OBLIGATOIRE };
     }
     // Lot 39 : une fiche liée à un apporteur ne se publie qu'avec une photo validée par un administrateur.
-    if (photoBloquePublication(m)) {
-      return { ok: false as const, erreur: MESSAGE_PHOTO_A_VALIDER };
+    // « Valider » vaut validation de la photo affichée (et d'elle seule), jamais d'une photo « à refaire ».
+    const validerLaPhoto = photoBloquePublication(m);
+    if (validerLaPhoto) {
+      if (m.photoEtat === "a_refaire") {
+        return { ok: false as const, erreur: MESSAGE_PHOTO_A_REFAIRE };
+      }
+      if (!acteur.photoVue || acteur.photoVue !== m.photoUrl256) {
+        return { ok: false as const, erreur: MESSAGE_PHOTO_A_VALIDER };
+      }
+    }
+    // B1 (RGPD, décision n° 4) : la ville d'une personne qui a décoché « Afficher ma ville » ne doit jamais se
+    // trouver dans l'adresse de sa page (URL, canonique, plan du site, JSON-LD, noms de fichiers). L'adresse est
+    // corrigée ici. L'adresse enregistrée de la photo est un jeton, sans slug : rien à reprendre de ce côté.
+    let slug = m.slug;
+    if (adresseContientLaVilleNonConsentie(m)) {
+      const corrige = await adresseSansVille(tx, m);
+      if (!corrige) return { ok: false as const, erreur: MESSAGE_SLUG_VILLE_NON_CONSENTIE };
+      slug = corrige;
+      ancienSlug = m.slug;
+      dejaPublique = Boolean(m.provisoireEnLigneAt) || Boolean(m.publishedAt);
     }
     const r = await tx.teamMember.updateMany({
       where: {
@@ -188,9 +243,21 @@ export async function publierFicheEquipe(
         updatedAt: m.updatedAt,
         publicationConsentAt: { not: null },
         erasureRequestedAt: null,
+        ...(validerLaPhoto ? { photoKind: "reelle", photoUrl256: m.photoUrl256 } : {}),
       },
       data: {
         status: "publie",
+        ...(ancienSlug !== null ? { slug } : {}),
+        // Une adresse jamais publique n'est pas redirigée : elle ne doit apparaître nulle part.
+        ...(ancienSlug !== null && dejaPublique ? { previousSlugs: { push: ancienSlug } } : {}),
+        ...(validerLaPhoto
+          ? {
+              photoEtat: "validee",
+              photoValideeAt: maintenant,
+              photoValideeParAdminId: acteur.userId,
+              photoRefusMotif: null,
+            }
+          : {}),
         // Bascule de la page provisoire (même adresse, même fiche) : la mise en ligne provisoire s'éteint, la page
         // définitive prend le relais ; le premier signalement aux moteurs part plus bas, à CE moment (D5).
         provisoireEnLigneAt: null,
@@ -209,12 +276,29 @@ export async function publierFicheEquipe(
     });
     if (r.count !== 1)
       return { ok: false as const, erreur: "La fiche a changé entre-temps, rechargez la page." };
+    if (validerLaPhoto) {
+      await tx.teamMemberEvent.create({
+        data: { memberId: m.id, action: "photo_validee", actor: acteur.userId },
+      });
+    }
+    if (ancienSlug !== null && dejaPublique) {
+      await tx.teamMemberEvent.create({
+        data: { memberId: m.id, action: "changement_adresse", actor: acteur.userId, details: {} },
+      });
+    }
     await tx.teamMemberEvent.create({
       data: {
         memberId: m.id,
         action: "publication",
         actor: acteur.userId,
-        details: { depuis: m.status, acteur: acteur.type },
+        // Codes seulement : jamais le texte d'un conseil.
+        details: {
+          depuis: m.status,
+          acteur: acteur.type,
+          ...(etatExamen.interrupteurActif
+            ? { avis: nombreAvisExamen, verdict: etatExamen.examen?.verdict ?? null }
+            : {}),
+        },
       },
     });
     if (forceExamenId !== null && acteur.force) {
@@ -246,19 +330,32 @@ export async function publierFicheEquipe(
         },
       });
     }
-    aRevalider = { slug: m.slug, apporteurReseauId: m.apporteurReseauId };
+    photoValideeIci = validerLaPhoto;
+    aRevalider = { slug, apporteurReseauId: m.apporteurReseauId };
     // L-REG : les pages de région et de ville de la personne se mettent à jour avec la sienne.
     zone = cheminsZoneCollaborateur(m);
-    return { ok: true as const, slug: m.slug, apporteurReseauId: m.apporteurReseauId };
+    return { ok: true as const, slug, apporteurReseauId: m.apporteurReseauId };
+  });
+  const res = await transaction.catch((e: unknown) => {
+    // Adresse prise entre la recherche et l'écriture : rien n'est écrit, l'administrateur recommence.
+    if ((e as { code?: unknown } | null)?.code !== "P2002") throw e;
+    return { ok: false as const, erreur: "La fiche a changé entre-temps, rechargez la page." };
   });
   if (!res.ok || !aRevalider) return res.ok ? { ok: false, erreur: "Fiche introuvable." } : res;
 
   // Dans cet ordre, avec `await` : le cache d'abord, les moteurs ensuite (ils viendront lire la page à jour).
   const inv = await revaliderFicheEquipe(res.slug, zone);
+  if (ancienSlug !== null) await revaliderFicheEquipe(ancienSlug, zone);
+  // L'ancienne adresse n'est signalée (pour sa redirection) que si elle a été publique.
+  const extras = ancienSlug !== null && dejaPublique ? [...zone, `/fr/equipe/${ancienSlug}`] : zone;
+  // La page est déjà en ligne : une annonce en échec ne doit jamais le masquer.
   const { prevenus: moteurs, statut: statutMoteurs } = await signalerFicheAvecStatut(
     res.slug,
-    zone,
-  );
+    extras,
+  ).catch(() => ({
+    prevenus: true,
+    statut: { indexnow: "inconnu", bing: "inconnu" } as StatutMoteurs,
+  }));
   // V5-1 : contrôle de la page ~60 s après la mise en ligne, indépendant du signalement aux moteurs.
   await planifierControlePublication([
     { url: `${SITE_URL}/fr/equipe/${res.slug}`, type: "equipe", origine: "equipe" },
@@ -287,10 +384,36 @@ export async function publierFicheEquipe(
     validatedAt: maintenant,
     urlsPurgees: inv.urlsPurgees.length,
     moteursPrevenus: moteurs,
+    moteurs: statutMoteurs,
+    annonceEteinte: !moteurs,
+    // Une photo validée par ce clic ne se signale plus comme « à valider ».
+    avis: photoValideeIci ? avis.filter((a) => a !== phraseDeRaison("photo_a_valider")) : avis,
+    adresseCorrigee: ancienSlug !== null,
   };
 }
 
+/** Adresse sans la ville, libre et vérifiée ; `null` : aucune. */
+async function adresseSansVille(
+  tx: Parameters<typeof premierSlugLibre>[0],
+  m: Parameters<typeof adresseContientLaVilleNonConsentie>[0],
+): Promise<string | null> {
+  const base = racineSlugPage(m.firstName, {
+    ville: null,
+    codeDepartement: m.departmentCode,
+    afficherVille: false,
+  });
+  if (!base) return null;
+  try {
+    const slug = await premierSlugLibre(tx, base);
+    return adresseContientLaVilleNonConsentie({ ...m, slug }) ? null : slug;
+  } catch (e) {
+    if (e instanceof Abandon) return null;
+    throw e;
+  }
+}
+
 export type StatutMoteur = "accepte" | "refuse" | "non_tente" | "inconnu";
+export type StatutMoteurs = { indexnow: StatutMoteur; bing: StatutMoteur };
 
 function urlsSignalees(slug: string, extras: ReadonlyArray<string>): string[] {
   return [
@@ -312,7 +435,7 @@ const ATTENTE_STATUT_MS = 8_000;
 export async function signalerFicheAvecStatut(
   slug: string,
   extras: ReadonlyArray<string> = [],
-): Promise<{ prevenus: boolean; statut: { indexnow: StatutMoteur; bing: StatutMoteur } }> {
+): Promise<{ prevenus: boolean; statut: StatutMoteurs }> {
   const inconnu = { indexnow: "inconnu", bing: "inconnu" } as const;
   if (!(await interrupteurEquipeActif(CLES_EQUIPE.signalementMoteurs))) {
     return { prevenus: false, statut: { indexnow: "non_tente", bing: "non_tente" } };
