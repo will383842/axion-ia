@@ -9,7 +9,7 @@
 // console (états, droits, forçage, interdits revérifiés), pas les modèles. La mesure du coût réel d'un examen
 // complet (worker + faux modèle) se joue dans le bac à sable : `pages-collaborateurs/mesurer-cout-examen.ts`.
 //
-// Pré-requis : serveur sur une base SEMÉE, `E2E_BASE_URL` posé (comme `equipe-publication.spec.ts`).
+// Pré-requis : serveur sur une base SEMÉE, `E2E_BASE_URL` posé (comme `console-publication.spec.ts`).
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";

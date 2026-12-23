@@ -6,6 +6,9 @@
 //   public : la page répond 200, robots `index` (pas `noindex`), plan du site, liste et carte la montrent.
 //
 // Pré-requis : serveur sur une base SEMÉE, `E2E_BASE_URL` posé (comme `apporteur-parcours-complet`).
+//
+// ⚠️ Préfixe `console-` et non `equipe-` : la tranche de `equipe-examen` allume l’interrupteur de l’examen, que
+// l’application garde 30 s en mémoire. Ce spec a besoin qu’il soit éteint : il joue sur un autre serveur.
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
