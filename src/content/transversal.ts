@@ -3873,7 +3873,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     reviewedAt: "2026-08-12",
     related: ["audit-ia-definition", "audit-maturite-ia-entreprise", "comment-commencer"],
     fr: {
-      question: "Comment se passe un premier diagnostic IA ?",
+      question: "Comment se passe un premier échange sur l'IA ?",
       answer:
         "Tout commence par un premier échange gratuit, en visio ou par téléphone : vous décrivez votre activité, vos irritants et vos objectifs, et on détermine ensemble le niveau adapté. L'analyse elle-même, c'est l'audit IA — une prestation à part entière, avec livrable écrit.\n\nIl se déroule ensuite en trois temps. On observe vos processus et vos outils tels qu'ils fonctionnent réellement, en entretiens terrain. On repère les tâches chronophages automatisables et on teste l'IA en direct sur deux ou trois de vos propres cas, jamais sur une démonstration générique. On identifie enfin les cas d'usage à fort impact pour démarrer vite, chacun scoré par ROI estimé et complexité technique.\n\nVous ressortez avec des actions concrètes et un ordre de priorité clair, pas une liste de bonnes intentions : ce qui s'active tout de suite, ce qui peut attendre, ce qu'il vaut mieux abandonner. Le plan est rédigé pour que vos équipes puissent l'exécuter seules.",
       keyPoints: [
@@ -3929,9 +3929,9 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       ],
     },
     en: {
-      question: "Comment se passe un premier diagnostic IA ?",
+      question: "Comment se passe un premier échange sur l'IA ?",
       answer:
-        "Le premier diagnostic IA commence par un échange pour comprendre votre activité, vos irritants et vos objectifs. On observe ensuite vos processus et vos outils, on repère les tâches chronophages automatisables, et on identifie 2 à 3 cas d'usage à fort impact pour démarrer vite. L'objectif : sortir avec des actions concrètes et un ordre de priorité clair, pas une liste de bonnes intentions.",
+        "Tout commence par un échange pour comprendre votre activité, vos irritants et vos objectifs. On observe ensuite vos processus et vos outils, on repère les tâches chronophages automatisables, et on identifie 2 à 3 cas d'usage à fort impact pour démarrer vite. L'objectif : sortir avec des actions concrètes et un ordre de priorité clair, pas une liste de bonnes intentions.",
     },
   },
   {

@@ -134,7 +134,7 @@ describe("construireAujourdhui", () => {
         },
         { cle: "hote", dernier: { quand: "2026-12-01T05:00:00.000Z", issue: "fait", motif: null } },
         {
-          cle: "sondes",
+          cle: "exploration-dossiers",
           dernier: { quand: "2026-11-24T05:00:00.000Z", issue: "fait", motif: null },
         },
         {
@@ -159,8 +159,8 @@ describe("construireAujourdhui", () => {
       phrase: "Éteinte : elle ne tourne pas.",
     });
     expect(par("exploration")).toMatchObject({ etat: "fait" });
-    // Sondes hebdomadaires : un vieux passage n'est pas un arrêt.
-    expect(par("sondes")).toMatchObject({ etat: "fait" });
+    // Tâche hebdomadaire : un vieux passage n'est pas un arrêt.
+    expect(par("exploration-dossiers")).toMatchObject({ etat: "fait" });
     // Sans trace : « inconnu », jamais « éteinte ».
     expect(par("purge")).toMatchObject({ etat: "inconnu" });
   });

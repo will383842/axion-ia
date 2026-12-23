@@ -23,7 +23,7 @@ describe("page financement retirée", () => {
   });
 
   it("une redirection permanente mène vers /fr/formations", () => {
-    expect(lire("next.config.ts")).toMatch(
+    expect(lire("src/lib/redirections/regles-next.ts")).toMatch(
       /source: "\/:locale\(fr\|en\)\/financement-opco-france-travail",\s*destination: "\/fr\/formations",\s*permanent: true/,
     );
   });

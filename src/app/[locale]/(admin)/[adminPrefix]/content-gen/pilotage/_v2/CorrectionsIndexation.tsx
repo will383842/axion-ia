@@ -4,6 +4,7 @@
 import { AdminBadge, AdminCard, AdminEmptyState } from "@/components/admin/ui";
 import {
   ecarterCorrectionIndexation,
+  remettreAuPlanIndexation,
   validerCorrectionIndexation,
 } from "@/server/actions/content-gen/pilotage-corrections-indexation";
 import type { ActionProposee } from "@/server/seo-pilotage/propositions-motifs/consignes";
@@ -106,6 +107,29 @@ export function CorrectionsIndexationVue({
             ))}
           </ul>
         )}
+        {donnees.retirees.length > 0 ? (
+          <div className="space-y-2">
+            <h4 className="text-sm font-semibold">Adresses retirées du plan du site</h4>
+            <ul className="space-y-2">
+              {donnees.retirees.map((r) => (
+                <li key={r.chemin} className="flex flex-wrap items-center gap-2 text-sm">
+                  <span>
+                    {r.chemin} · retirée le {r.le.slice(0, 10)}
+                  </span>
+                  {autorise ? (
+                    <ConfirmerAction
+                      libelle="Remettre au plan"
+                      question="Remettre cette adresse au plan du site ? Elle ne sera plus retirée."
+                      confirmer="Remettre"
+                      action={remettreAuPlanIndexation}
+                      champs={{ chemin: r.chemin }}
+                    />
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {donnees.aRevalider.length > 0 ? (
           <div className="space-y-1">
             <h4 className="text-sm font-semibold">À valider dans la Search Console</h4>

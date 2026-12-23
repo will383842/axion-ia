@@ -56,6 +56,9 @@ import {
 
 type ActionResult<T> = { data: T } | { error: string };
 
+const AVERTISSEMENT_NOM_CONTACT_INCHANGE =
+  "L'adresse e-mail a changé, mais le nom du contact est inchangé : vérifiez qu'il s'agit bien de la même personne.";
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Schémas Zod
 // ─────────────────────────────────────────────────────────────────────────────
@@ -736,6 +739,8 @@ export async function updateClientAction(
     fields.contactPrenom !== undefined ||
     fields.contactNomFamille !== undefined;
 
+  let nomAVerifier = false;
+  let identiteContactVidee = false;
   try {
     await prisma.$transaction(async (tx) => {
       // B18 : un SIREN écrit sur une fiche EXISTANTE passe par le même verrou et
@@ -797,7 +802,7 @@ export async function updateClientAction(
         },
       });
       if (contactTransmis) {
-        await definirContactFacturation(tx, {
+        const contact = await definirContactFacturation(tx, {
           clientId: id,
           ...(fields.contactNom !== undefined ? { nom: fields.contactNom } : {}),
           // « Modifier la fiche » corrige un nom : sans nouvelle adresse, c'est
@@ -813,6 +818,8 @@ export async function updateClientAction(
             : {}),
           parAdminId: session.userId,
         });
+        nomAVerifier = contact?.nomAVerifier === true;
+        identiteContactVidee = contact?.identiteVidee === true;
       }
       // `client.mis_a_jour` si la charge a changé. APRÈS la dernière écriture de la fiche :
       // la clé du fait est son `updatedAt` relu.
@@ -836,12 +843,18 @@ export async function updateClientAction(
       ...(fields.contactCivilite !== undefined ? { contactCivilite: { modifie: true } } : {}),
       ...(fields.contactPrenom !== undefined ? { contactPrenom: { modifie: true } } : {}),
       ...(fields.contactNomFamille !== undefined ? { contactNomFamille: { modifie: true } } : {}),
+      // Indicateur seul : un changement de nom vide l'identité sans que la saisie la porte.
+      ...(identiteContactVidee ? { identiteContactVidee: true } : {}),
       ...(opcoAEcrire !== undefined ? { opcoIdentifie: opcoAEcrire } : {}),
       ...(opcoTypeInfere !== undefined ? { opco: opcoTypeInfere } : {}),
       ...(sirenAEcrire !== undefined ? { siren: sirenAEcrire } : {}),
     },
     session,
   });
+
+  if (nomAVerifier) {
+    avertissement = [avertissement, AVERTISSEMENT_NOM_CONTACT_INCHANGE].filter(Boolean).join(" ");
+  }
 
   return { data: { id, ...(avertissement !== undefined ? { avertissement } : {}) } };
 }

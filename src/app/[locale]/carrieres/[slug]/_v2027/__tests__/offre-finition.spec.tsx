@@ -14,6 +14,7 @@ vi.mock("@/components/reviews/BlocAvisCollaborateurs", () => ({
   BlocAvisCollaborateurs: () => null,
 }));
 
+import { JOURNEE_IA, PRESTATIONS } from "@/components/nav/v2027/nav-registre";
 import { CorpsOffre2027, type DonneesOffre2027 } from "../Corps";
 import { corpsAffiche, dateAnnonce, descriptionOffre, titreOngletOffre } from "../../textes-offre";
 
@@ -129,5 +130,22 @@ describe("rendu de la fiche", () => {
     expect(html).toContain("CDI\u00a0· F/H");
     expect(html).toContain("Comment postuler\u202f?");
     expect(html).toContain("<span>Recrutement permanent</span>");
+  });
+
+  it("« Nos expertises IA » : les cinq offres du menu, dans l'ordre, sans coaching ni sites web", async () => {
+    const html = renderToStaticMarkup(await CorpsOffre2027({ d }));
+    const bloc = html.match(/Nos expertises IA<\/h2><ul[\s\S]*?<\/ul>/)?.[0] ?? "";
+    const liens = [...bloc.matchAll(/<a[^>]*href="([^"]+)"[^>]*>([^<]+)/g)].map((x) => [
+      x[2],
+      x[1],
+    ]);
+    expect(liens.map(([nom]) => nom)).toEqual([
+      "La Journée IA",
+      "Audit IA",
+      "Formations IA",
+      "Automatisations",
+      "Mise en place de l’IA",
+    ]);
+    expect(liens).toEqual([JOURNEE_IA, ...PRESTATIONS].map((l) => [l.fr, `/fr${l.href}`]));
   });
 });

@@ -9,6 +9,7 @@
 import {
   cadencesAllumees,
   CHAMP_DEPUIS,
+  champPremiereVue,
   CLE_PASSAGES,
   messageBattement,
   tachesEnRetard,
@@ -64,9 +65,18 @@ export async function tacheBattement(deps: DepsBattement): Promise<IssueBattemen
   const tout = (await redis.hgetall(CLE_PASSAGES)) ?? {};
   const depuis = tout[CHAMP_DEPUIS] ?? null;
   const passages: Record<string, string> = {};
-  for (const [k, v] of Object.entries(tout)) if (k !== CHAMP_DEPUIS) passages[k] = v;
+  for (const [k, v] of Object.entries(tout)) if (!k.startsWith(CHAMP_DEPUIS)) passages[k] = v;
 
-  const retard = tachesEnRetard(maintenant, passages, depuis, cadencesAllumees(deps.env));
+  const cadences = cadencesAllumees(deps.env);
+  const premieresVues: Record<string, string> = {};
+  for (const tache of Object.keys(cadences)) {
+    if (passages[tache]) continue;
+    const champ = champPremiereVue(tache);
+    if (!tout[champ]) await redis.hsetnx(CLE_PASSAGES, champ, maintenant.toISOString());
+    premieresVues[tache] = tout[champ] ?? maintenant.toISOString();
+  }
+
+  const retard = tachesEnRetard(maintenant, passages, depuis, cadences, premieresVues);
   const jour = maintenant.toISOString().slice(0, 10);
   let envoyees = 0;
   for (const r of retard) {

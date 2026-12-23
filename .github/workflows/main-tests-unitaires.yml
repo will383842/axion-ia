@@ -5,7 +5,14 @@ name: Main · tests unitaires
 # morceaux de « Gate A · couverture »), SANS couverture ni seuils, sur le dernier commit de main.
 # Contrôle NON exigé : il ne bloque aucune PR, il alerte.
 # Verrouillé par `tests/unit/ci/main-tests-unitaires.spec.ts`.
+# 2026-12-23 : GitHub déclenche très mal les `schedule` de ce dépôt. Le passage part donc aussi à
+# chaque fusion sur main (sauf documentation seule) ; le cron reste un filet.
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
   schedule:
     - cron: "23 * * * *"
   workflow_dispatch:
@@ -13,6 +20,9 @@ on:
 permissions:
   contents: read
 
+# Jamais plus d'un passage à la fois, sans rien ajouter : sans `queue: max`, un groupe tient un run
+# en cours (jamais annulé) et UN seul en attente, le dernier arrivé remplaçant le précédent. Avec
+# des fusions rapprochées, les commits intermédiaires sont donc regroupés, pas testés un par un.
 concurrency:
   group: main-tests-unitaires
   cancel-in-progress: false
@@ -115,5 +125,5 @@ jobs:
           curl -sf -X POST \
             "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             -d "chat_id=${TELEGRAM_CHAT_ID}" \
-            -d "text=🔴 Tests unitaires rouges sur main — run ${{ github.run_id }} : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            -d "text=🔴 Passage en échec (tests ou installation) sur main — run ${{ github.run_id }} : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
             -d "disable_web_page_preview=true"

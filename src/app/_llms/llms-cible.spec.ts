@@ -770,6 +770,27 @@ describe("10. Nom écrit « Axion-IA.com » dans tout ce que lisent les IA (P-IA
   }, 30_000);
 });
 
+describe("P-ia-faits-dates : ni « start-up » ni date de création (interrupteur)", () => {
+  it("allumé : llms.txt sans « start-up », les deux fichiers sans année de fondation", async () => {
+    vi.stubEnv("IDENTITE_SANS_DATE_CREATION_ENABLED", "true");
+    try {
+      const court = await lireLlms();
+      const complet = await lireFull();
+      expect(court).not.toMatch(/start-?up/i);
+      expect(court).toContain("une société par actions simplifiée dirigée par");
+      for (const corps of [court, complet]) expect(corps).not.toMatch(/fondée en 2026/);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  }, 30_000);
+
+  it("éteint : « start-up » reste, sans année (lot L14)", async () => {
+    const court = await lireLlms();
+    expect(court).toContain("une start-up française, société par actions simplifiée fondée par");
+    expect(court).not.toMatch(/fondée en 2026/);
+  }, 30_000);
+});
+
 describe("11. Lot L14 (audit GEO V2) : année, gain, slogan, cinq offres", () => {
   const LES_DEUX = [
     ["llms.txt", lireLlms],

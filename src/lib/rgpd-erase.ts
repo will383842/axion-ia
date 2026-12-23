@@ -2874,6 +2874,16 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     motif:
       "table créée par le socle des avis (lot L0), vide : aucun écran ni aucun worker ne l'alimente encore ; son effacement (art. 17) est livré avec le lot RGPD du chantier avis (L12), avant l'ouverture du moindre formulaire d'avis par invitation.",
   },
+  {
+    modele: "ApporteurReseauOpposition",
+    motif:
+      "opposition conservée à l'effacement : elle est la preuve que la personne s'est opposée ; table encore vide, aucun code ne la lit ni ne l'écrit ; le traitement est à revoir avec le code qui l'écrira.",
+  },
+  {
+    modele: "CrmReseauDementi",
+    motif:
+      "table encore vide, aucun code ne la lit ni ne l'écrit ; l'effacement (art. 17) est à brancher avec le code qui l'écrira.",
+  },
 ];
 
 // ═════════════════════════════════════════════════════════════════════════════
