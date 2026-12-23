@@ -20,7 +20,7 @@
  *   · a-verser      : commissions `due` (carte « Dues » du même écran) ;
  *   · demandes-non-rappelees : `compterPastilleDemandes` (collaborateurs/demandes), réutilisée telle quelle ;
  *   · pages-web-a-valider    : fiches `TeamMember` au statut `a_valider` (pastille « Collaborateurs ») ;
- *   · photos-a-valider       : `TeamMember.photoEtat = a_valider` ;
+ *   · photos-a-valider       : `TeamMember.photoEtat = a_valider`, ou `a_refaire` (fiche non retirée) ;
  *   · passage-quotidien-en-erreur : 1 si le dernier passage `reseau-quotidien` réussi est trop ancien
  *     ou inconnu (`surveillance-passages.ts`, horodatage Redis), sinon 0.
  *
@@ -84,7 +84,7 @@ export const FICHES_FILES_A_TRAITER: Readonly<
   "photos-a-valider": {
     libelle: "Photos à examiner",
     chemin: "/collaborateurs/a-valider",
-    aide: "Photos déposées, en attente d'examen.",
+    aide: "Photos en attente d'examen, et photos refusées qui attendent la nouvelle.",
   },
   "passage-quotidien-en-erreur": {
     libelle: "Passage quotidien en erreur",
@@ -148,7 +148,8 @@ export const WHERE_PAGES_WEB_A_VALIDER = {
 } as const satisfies Prisma.TeamMemberWhereInput;
 
 export const WHERE_PHOTOS_A_VALIDER = {
-  photoEtat: "a_valider",
+  // « À refaire » aussi : sans cela une fiche en brouillon ou refusée n'apparaît dans aucune liste.
+  OR: [{ photoEtat: "a_valider" }, { photoEtat: "a_refaire", status: { not: "retire" } }],
   erasureRequestedAt: null,
 } as const satisfies Prisma.TeamMemberWhereInput;
 

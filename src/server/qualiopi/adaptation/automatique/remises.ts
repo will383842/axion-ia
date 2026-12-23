@@ -178,7 +178,11 @@ export async function passerRemisesAdaptation(
         destinataire: "formateur",
         template: "qualiopi-adaptation-formateur",
         to: f.email,
-        payload: { ...commun, formateurPrenomNom: `${f.prenom} ${f.nom}`.trim() },
+        payload: {
+          ...commun,
+          formateurPrenomNom: `${f.prenom} ${f.nom}`.trim(),
+          prenom: f.prenom,
+        },
         libelle: "Fiche d'adaptation transmise au formateur (mesures seules)",
       });
     }

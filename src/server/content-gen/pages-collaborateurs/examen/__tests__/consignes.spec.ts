@@ -333,7 +333,7 @@ describe("libellés pour Will (src/server/equipe/examen/libelles.ts)", () => {
     expect(phraseDeRaison("retrait_effacement")).toBe("Un retrait ou un effacement est demandé.");
     expect(phraseDeRaison("siren")).toBe("Un numéro SIREN ou SIRET apparaît dans la page.");
     expect(phraseDeRaison("coordonnee")).toBe(
-      "Une coordonnée (e-mail ou téléphone) apparaît dans la page.",
+      "Une coordonnée apparaît dans la page : e-mail ou téléphone (sur un ancien examen, ce peut être un lien, LinkedIn, Instagram ou Facebook).",
     );
     expect(phraseDeRaison("mot_interdit")).toBe(
       "Un mot interdit par la charte apparaît dans la page.",

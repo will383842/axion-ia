@@ -285,6 +285,18 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     expect(envoyer).not.toHaveBeenCalled();
     expect(redis.set).not.toHaveBeenCalled();
   });
+  it("apparences : archive lue seulement avec GSC_APPARENCES_ALERTE_ENABLED", async () => {
+    for (const [env, fois] of [
+      [{}, 0],
+      [{ GSC_APPARENCES_ALERTE_ENABLED: "true" }, 1],
+    ] as const) {
+      const f = fabrique({ env });
+      const findMany = vi.fn(async () => []);
+      Object.assign(f.deps.prisma, { gscApparenceJour: { findMany } });
+      await tacheAlertes(f.deps);
+      expect(findMany).toHaveBeenCalledTimes(fois);
+    }
+  });
   it("pilotage éteint ou build stub : saute", async () => {
     expect(await tacheAlertes(fabrique({ env: { CONTENT_PILOTAGE_SEO: "" } }).deps)).toEqual({
       issue: "saute",

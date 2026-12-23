@@ -67,7 +67,10 @@ import {
 // Le registre des relectures au départ (CAMP-1) : base, déchiffrement, règles pures
 // seulement — même garde de graphe que `verdict-envoi`.
 import { gabaritEnSommeil } from "@/server/qualiopi/financements/sommeil";
+import { signalerRelanceDevisRetenue } from "@/server/qualiopi/devis/alerte-relance-retenue";
 import { RELECTURES_AU_DEPART } from "@/server/email/relecture-au-depart";
+import { lienSignatureRefuseAuRendu } from "@/lib/email/lien-signature";
+import { traiterLienSignatureRefuse } from "@/server/email/lien-signature-refuse-au-rendu";
 import {
   MOTIF_ECHEC_SANS_ENVOI,
   MOTIF_ISSUE_INCONNUE,
@@ -113,6 +116,8 @@ async function ficheEffacee(submissionId: string): Promise<boolean | null> {
   }
 }
 
+const MOTIF_RETENUE_REBOND = "adresse en rebond définitif";
+
 /**
  * 🔴 2026-09-19 — LE FILET DU DÉPART, pour les sollicitations du réseau
  * d'apporteurs (relances J+2 / J+7, invitation, kit du dossier commencé).
@@ -141,7 +146,7 @@ async function motifDeRetenueAuDepart(data: EmailJobData, jobId?: string): Promi
     return verdict.motif === "oppose"
       ? "la personne s'est opposée aux sollicitations"
       : verdict.motif === "rebond_dur"
-        ? "adresse en rebond définitif"
+        ? MOTIF_RETENUE_REBOND
         : verdict.motif === "ecarte_effacement"
           ? "la personne a demandé l'effacement (mise à l'écart de tout envoi)"
           : "désabonnement";
@@ -384,6 +389,14 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           const motif = await motifDeRetenueAuDepart({ ...job.data, template }, job.id);
           if (motif !== null) {
             const trace = `Retenu à l'envoi : ${motif}`;
+            // Même alerte que la retenue pour rebond des autres gabarits : la personne n'a rien reçu.
+            if (
+              motif === MOTIF_RETENUE_REBOND &&
+              !estSollicitationSoumiseAOpposition(template, payload)
+            ) {
+              await signalerRetenueRebondAuDepart(to, template);
+            }
+            await signalerRelanceDevisRetenue({ ...job.data, template, jobId: job.id });
             if (job.id) {
               await marquerAnnule(job.id, trace);
             } else {
@@ -445,6 +458,22 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
         return echecAuDepart(err);
       }
       if (retenu) return { retenu: motifRetenu };
+
+      // Garde du lien de signature AU RENDU : un lien que ce serveur refuserait masquerait le
+      // bouton, l'e-mail partirait sans lien alors que l'ancien est révoqué. Échec définitif visible.
+      if (lienSignatureRefuseAuRendu(template, payload)) {
+        await traiterLienSignatureRefuse({
+          job,
+          template,
+          to,
+          locale,
+          marketing: marketing === true,
+          attempts,
+          entityType,
+          entityId,
+          payload,
+        });
+      }
 
       // W1-S6 — vrai dès l'appel au relais : avant, rien n'a pu partir (rendu, pièces jointes).
       let transmissionTentee = false;

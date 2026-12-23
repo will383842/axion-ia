@@ -33,6 +33,55 @@ export type RegleContenu =
 /** Une phrase qui parle de nous n'est jamais attribuable à un tiers. */
 const RE_NOUS = /(?<![\p{L}])(?:axion|williams|nous|notre|nos|journ[ée]e ia)(?![\p{L}])/iu;
 
+// AUD-L2d : « ChatGPT coûte 20 euros » donne le prix d'un tiers nommé en sujet. Règle générale,
+// sans liste de marques : un à quatre mots en tête de phrase, puis un verbe de prix.
+const RE_VERBE_DE_PRIX = / (?:coûte|est à|est facturée?|passe à)(?![\p{L}])/u;
+/** Débuts qui ne nomment pas un tiers : pronoms, déterminants, adverbes, noms de nos offres. */
+const PAS_UN_NOM =
+  /^(?:ça|cela|ceci|ce|cet|cette|ces|c'est|celui.*|celle.*|ceux.*|il|elle|ils|elles|on|je|tu|vous|le|la|les|l['’].*|un|une|des|du|de|mon|ma|mes|ton|ta|tes|son|sa|ses|votre|vos|leur|leurs|chaque|chacune?|tout|toute|tous|toutes|rien|et|mais|donc|alors|puis|ensuite|sinon|enfin|maintenant|désormais|aujourd['’]hui|demain|total|prix|tarif|devis|offre|audits?|formations?|automatisations?|mise|accompagnement|prestations?|journée|atelier)$/iu;
+/** Une phrase qui parle aussi d'une de nos offres reste jugée. */
+const RE_NOS_OFFRES =
+  /(?<![\p{L}])(?:audits?|formations?|prestations?|accompagnements?|journées?|ateliers?)(?![\p{L}])/iu;
+
+function prixDUnTiersEnSujet(phrase: string): boolean {
+  const verbe = RE_VERBE_DE_PRIX.exec(phrase);
+  if (!verbe || RE_NOS_OFFRES.test(phrase)) return false;
+  const sujet = phrase.slice(0, verbe.index).trim().split(/\s+/);
+  return (
+    sujet.length <= 4 &&
+    /^\p{Lu}/u.test(sujet[0] ?? "") &&
+    sujet.every((mot) => /^[\p{Lu}\p{N}]/u.test(mot) && !PAS_UN_NOM.test(mot))
+  );
+}
+
+const SEUIL_MOTS = 60;
+const MOTS_PAR_MORCEAU = 40;
+
+/**
+ * Une transcription sans ponctuation forme une seule phrase : au-delà de 60 mots, elle est coupée
+ * en morceaux d'environ 40 mots. La coupe ne sépare jamais un montant de son unité.
+ */
+function decouperSiTropLongue(phrase: string): string[] {
+  const mots = phrase.split(/\s+/);
+  if (mots.length <= SEUIL_MOTS) return [phrase];
+  const morceaux: string[] = [];
+  let debut = 0;
+  for (let i = MOTS_PAR_MORCEAU; i < mots.length; i++) {
+    if (i - debut < MOTS_PAR_MORCEAU) continue;
+    if (/\d/.test(mots[i - 1]!) || /^(?:\d|€|euro|k€|m€|mille|million)/i.test(mots[i]!)) continue;
+    morceaux.push(mots.slice(debut, i).join(" "));
+    debut = i;
+  }
+  morceaux.push(mots.slice(debut).join(" "));
+  return morceaux;
+}
+
+/** Vrai si le prix de la phrase est clairement celui d'un tiers, sans que la phrase parle de nous. */
+function prixDUnTiers(morceau: string, debutDePhrase: boolean): boolean {
+  if (RE_NOUS.test(morceau)) return false;
+  return attribueAUnTiers(morceau) || (debutDePhrase && prixDUnTiersEnSujet(morceau));
+}
+
 /** Codes de la liste commune jugés ici par les règles propres ci-dessous (avec leurs réglages). */
 const CODES_REGLES_PROPRES: ReadonlyArray<CodeInterdit> = ["qualiopi", "cpf", "financement-public"];
 
@@ -116,12 +165,14 @@ export function controlerContenu(p: PublicationVideo, r: ReglagesContenu): Viola
     }
     // Contrôle de prix des articles. Le seuil de remboursement n'est pas un tarif.
     // Une transcription peut citer le prix d'un tiers : seule une phrase qui l'attribue clairement
-    // à un tiers nommé, sans parler de nous, est écartée.
+    // à un tiers nommé (ou dont ce tiers est le sujet), sans parler de nous, est écartée.
     const aJuger =
       champ === "transcription"
         ? texte
             .split(/(?<=[.!?;])\s+|\n+/)
-            .filter((phrase) => RE_NOUS.test(phrase) || !attribueAUnTiers(phrase))
+            .flatMap((phrase) =>
+              decouperSiTropLongue(phrase).filter((morceau, i) => !prixDUnTiers(morceau, i === 0)),
+            )
             .join("\n")
         : texte;
     const prix = findNonSsotPrices(aJuger, { sanctionsLegalesTolerees: true }).filter(
