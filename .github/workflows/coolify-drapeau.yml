@@ -271,6 +271,9 @@ on:
           # cible « worker ». Valeurs : true | false. ÉTEINT par défaut. Change l'ordre de tirage des mots-clés,
           # jamais la publication.
           - "SUJETS_VOLUME_PRIORITAIRE_ENABLED"
+          # Page cible, priorité et taille visée des mots-clés : à allumer APRÈS la migration 20261223150000.
+          # Au démarrage du worker, remplit les champs vides (borné, rejouable), puis tire la priorité 1 d'abord.
+          - "SUJETS_CIBLES_ENABLED"
       valeur:
         description: "Valeur : true, false, essai, une date ISO (DOSSIER_FICHE_AUTO_DEPUIS, ORIGINES_SUIVANTES_DEPUIS en UTC « Z »), un identifiant de salon, une adresse d'essai, ou 1 à 5 adresses @axion-ia.com (GUIDES_RESEAU_ESSAI_ADRESSES ; vide pour retirer)"
         required: false
@@ -463,7 +466,7 @@ jobs:
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           # Tri des sujets : la sélection des mots-clés ne tourne que dans le worker.
-          if [[ "$CLE" =~ ^(SUJETS_VOLUME_PRIORITAIRE_ENABLED)$ ]] && [ "$CIBLE" != "worker" ]; then
+          if [[ "$CLE" =~ ^(SUJETS_CIBLES_ENABLED|SUJETS_VOLUME_PRIORITAIRE_ENABLED)$ ]] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           if [ "$CLE" = "ORIGINES_SUIVANTES_DEPUIS" ] && [ "$CIBLE" != "les-deux" ]; then

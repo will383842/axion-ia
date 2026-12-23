@@ -71,7 +71,7 @@ describe("SUJ-S1 : migration", () => {
   const sql = readFileSync(
     join(
       process.cwd(),
-      "prisma/migrations/20261223040000_keywords_url_cible_priorite_cible/migration.sql",
+      "prisma/migrations/20261223150000_keywords_url_cible_priorite_cible/migration.sql",
     ),
     "utf8",
   )
@@ -83,6 +83,10 @@ describe("SUJ-S1 : migration", () => {
     expect(sql.match(/ADD COLUMN/g)).toHaveLength(3);
     expect(sql).not.toMatch(/NOT NULL|DEFAULT|UPDATE|INDEX|DROP|ALTER COLUMN/i);
     expect(sql).toContain("lock_timeout");
+  });
+
+  it("rejouable : une colonne déjà posée n'est pas une erreur", () => {
+    expect(sql.match(/ADD COLUMN IF NOT EXISTS/g)).toHaveLength(3);
   });
 });
 
