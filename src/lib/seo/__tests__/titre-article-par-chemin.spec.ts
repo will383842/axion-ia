@@ -30,9 +30,17 @@ describe("titre de la carte d'un article", () => {
     expect(await titreArticleDuChemin(["connaissances", "a", "b"])).toEqual({ article: false });
   });
 
-  it("les six rubriques d'articles sont déclarées", () => {
+  it("les sept rubriques d'articles sont déclarées", () => {
     expect([...RUBRIQUES_ARTICLES].sort()).toEqual(
-      ["blog", "cas-concrets", "centre-aide", "connaissances", "guides", "presse"].sort(),
+      [
+        "actualites",
+        "blog",
+        "cas-concrets",
+        "centre-aide",
+        "connaissances",
+        "guides",
+        "presse",
+      ].sort(),
     );
   });
 
