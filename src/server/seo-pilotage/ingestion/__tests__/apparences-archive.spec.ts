@@ -1,0 +1,181 @@
+import { describe, expect, it, vi } from "vitest";
+
+import type { GscLotResultat, GscSearchAnalyticsParams } from "@/server/content-gen/seo/gsc-client";
+import { tacheApparences, type DepsApparences } from "../apparences";
+import { alertesApparences, type ApparenceJourLue } from "../../alertes/apparences";
+import {
+  construireApparences,
+  lireApparencesBrutes,
+  lireApparencesJour,
+} from "../../lecture-unique/apparences";
+
+const ok = (rows: GscLotResultat["rows"] = []): GscLotResultat => ({
+  etat: "ok",
+  rows,
+  complet: true,
+});
+const ligne = (cle: string, impressions: number) => ({
+  keys: [cle],
+  clicks: 1,
+  impressions,
+  ctr: 0.1,
+  position: 3,
+});
+
+const maintenant = () => new Date("2026-11-27T10:00:00Z"); // fin définitive : 24/11
+const env = { GSC_APPARENCES_ENABLED: "true", GSC_APPARENCES_ARCHIVE_ENABLED: "true" };
+
+function fausseTable() {
+  const lignes = new Map<string, Record<string, unknown>>();
+  return {
+    lignes,
+    findMany: vi.fn(async (a?: { where?: { provisoire?: boolean; type?: { in: string[] } } }) =>
+      [...lignes.values()].filter(
+        (l) =>
+          (a?.where?.provisoire === undefined || l["provisoire"] === a.where.provisoire) &&
+          (!a?.where?.type || a.where.type.in.includes(String(l["type"]))),
+      ),
+    ),
+    upsert: vi.fn(async (a: { create: Record<string, unknown>; update: object }) => {
+      const k = `${(a.create["jour"] as Date).toISOString().slice(0, 10)}|${a.create["type"]}`;
+      const avant = lignes.get(k);
+      lignes.set(k, avant ? { ...avant, ...a.update } : { ...a.create });
+    }),
+  };
+}
+
+const recherche = vi.fn(async (p: GscSearchAnalyticsParams) => {
+  if (p.type !== "web") return ok();
+  if (p.dimensions[0] === "searchAppearance") return ok([ligne("JOB_LISTING", 9)]);
+  if (p.dataState === "all") return ok([ligne("2026-11-25", 4)]);
+  // Totaux du site : des données les 22, 23 et 24 ; l'apparence n'en a que le 22.
+  if (!p.apparenceEquals) {
+    return ok([ligne("2026-11-22", 100), ligne("2026-11-23", 100), ligne("2026-11-24", 100)]);
+  }
+  return ok([ligne("2026-11-22", 12)]);
+});
+
+function deps() {
+  const store = new Map<string, unknown>();
+  const table = fausseTable();
+  const prisma = {
+    contentGenConfig: {
+      upsert: vi.fn(async (x: { where: { key: string }; create: { value: unknown } }) => {
+        store.set(x.where.key, x.create.value);
+      }),
+    },
+    gscApparenceJour: table,
+  } as unknown as DepsApparences["prisma"];
+  return { table, store, prisma };
+}
+
+describe("apparences : archive jour × type", () => {
+  it("écrit les lignes datées, les zéros et les jours provisoires ; idempotent", async () => {
+    const d = deps();
+    await tacheApparences({ prisma: d.prisma, recherche, env, maintenant });
+    const lire = (j: string) => d.table.lignes.get(`${j}|JOB_LISTING`);
+    expect(lire("2026-11-22")).toMatchObject({ impressions: 12, clics: 1, provisoire: false });
+    expect(lire("2026-11-23")).toMatchObject({ impressions: 0, provisoire: false });
+    expect(lire("2026-11-24")).toMatchObject({ impressions: 0, provisoire: false });
+    expect(lire("2026-11-25")).toMatchObject({ impressions: 4, provisoire: true });
+    const n = d.table.lignes.size;
+    await tacheApparences({ prisma: d.prisma, recherche, env, maintenant });
+    expect(d.table.lignes.size).toBe(n);
+    expect(d.store.has("gsc:apparences")).toBe(true);
+  });
+
+  it("type disparu de la réponse de Google : l'historique reste, les nouveaux jours valent 0, l'alerte part", async () => {
+    const d = deps();
+    const jour = (i: number) =>
+      new Date(Date.parse("2026-11-24T00:00:00Z") - i * 86_400_000).toISOString().slice(0, 10);
+    // Archive existante : 40 affichages par jour jusqu'au 22/11, puis le 23/11 encore provisoire.
+    for (let i = 1; i <= 32; i++) {
+      d.table.lignes.set(`${jour(i)}|FAQ`, {
+        jour: new Date(`${jour(i)}T00:00:00Z`),
+        type: "FAQ",
+        clics: 1,
+        impressions: 40,
+        ctr: 0.1,
+        position: 3,
+        provisoire: i === 1,
+      });
+    }
+    await tacheApparences({ prisma: d.prisma, recherche, env, maintenant });
+    const lire = (j: string) => d.table.lignes.get(`${j}|FAQ`);
+    expect(lire("2026-11-22")).toMatchObject({ impressions: 40, clics: 1, provisoire: false });
+    expect(lire(jour(32))).toMatchObject({ impressions: 40 });
+    expect(lire("2026-11-23")).toMatchObject({ impressions: 0, provisoire: false });
+    expect(lire("2026-11-24")).toMatchObject({ impressions: 0, provisoire: false });
+    const lues = await lireApparencesBrutes(d.prisma, maintenant());
+    expect(alertesApparences(lues, maintenant()).map((a) => a.cle)).toContain("apparence-zero:FAQ");
+  });
+
+  it("drapeau éteint : aucune écriture en table", async () => {
+    const d = deps();
+    await tacheApparences({
+      prisma: d.prisma,
+      recherche,
+      env: { GSC_APPARENCES_ENABLED: "true" },
+      maintenant,
+    });
+    expect(d.table.upsert).not.toHaveBeenCalled();
+  });
+
+  it("table absente (P2021) : la tâche réussit et la clé reste écrite", async () => {
+    const d = deps();
+    d.table.findMany.mockRejectedValue(Object.assign(new Error("absente"), { code: "P2021" }));
+    const r = await tacheApparences({ prisma: d.prisma, recherche, env, maintenant });
+    expect(r).toMatchObject({ issue: "fait" });
+    expect(d.store.has("gsc:apparences")).toBe(true);
+  });
+});
+
+/** `recents` = impressions des derniers jours (du plus ancien au plus récent), précédés de 28 j à `ref`. */
+function serie(ref: number, recents: number[], type = "JOB_LISTING"): ApparenceJourLue[] {
+  const fin = Date.parse("2026-11-24T00:00:00Z");
+  const valeurs = [...Array<number>(28).fill(ref), ...recents];
+  return valeurs.map((impressions, i) => ({
+    jour: new Date(fin - (valeurs.length - 1 - i) * 86_400_000).toISOString().slice(0, 10),
+    type,
+    clics: 0,
+    impressions,
+    provisoire: false,
+  }));
+}
+
+describe("apparences : détecteur", () => {
+  const m = maintenant();
+  it("baisse de plus de 20 % sur 3 jours : alerte", () => {
+    const a = alertesApparences(serie(40, [30, 20, 10]), m);
+    expect(a.map((x) => x.cle)).toEqual(["apparence-baisse:JOB_LISTING"]);
+  });
+  it("série stable ou petit volume : rien", () => {
+    expect(alertesApparences(serie(40, [38, 41, 39]), m)).toEqual([]);
+    expect(alertesApparences(serie(8, [2, 2, 2]), m)).toEqual([]);
+  });
+  it("2 jours à 0 avec une référence d'au moins 5 : alerte grave", () => {
+    const a = alertesApparences(serie(8, [8, 0, 0]), m);
+    expect(a.map((x) => [x.cle, x.grave])).toEqual([["apparence-zero:JOB_LISTING", true]]);
+    expect(alertesApparences(serie(2, [2, 0, 0]), m)).toEqual([]);
+  });
+  it("les jours provisoires n'alertent pas ; données vieilles ou illisibles : silence", () => {
+    const provisoires = serie(40, [0, 0, 0]).map((l, i) => ({ ...l, provisoire: i >= 28 }));
+    expect(alertesApparences(provisoires, m)).toEqual([]);
+    expect(alertesApparences(serie(40, [0, 0, 0]), new Date("2026-12-20T00:00:00Z"))).toEqual([]);
+    expect(alertesApparences(null, m)).toEqual([]);
+  });
+});
+
+describe("apparences : lecture pour l'écran", () => {
+  it("un bloc par type, moyennes 3 j et 28 j", () => {
+    const v = construireApparences(serie(40, [30, 20, 10]));
+    expect(v.dernierJour).toBe("2026-11-24");
+    expect(v.types[0]).toMatchObject({ type: "JOB_LISTING", moyenne3: 20, reference28: 40 });
+  });
+  it("table absente : null", async () => {
+    const prisma = {
+      gscApparenceJour: { findMany: vi.fn().mockRejectedValue({ code: "P2021" }) },
+    };
+    expect(await lireApparencesJour(prisma as never, maintenant())).toBeNull();
+  });
+});

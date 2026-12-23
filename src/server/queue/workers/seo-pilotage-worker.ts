@@ -113,6 +113,8 @@ export const TACHES_SEO_PILOTAGE = [
   // V2-8 (K10) : propositions de correction par motif « À valider », À LA FIN (un ancien worker l'ignore :
   // tâche inconnue). Éteintes par `SEO_PROPOSITIONS_MOTIFS_ENABLED`. N'écrivent que des lignes `m`.
   "propositions-motifs",
+  // P-gsc-4 : Search Console heure par heure, À LA FIN (un ancien worker l'ignore). Éteinte par `GSC_HORAIRE_ENABLED`.
+  "gsc-horaire",
   // P-sitemap-1 : mesure des plans du site contre les limites (60 % / 80 %), À LA FIN (un ancien worker
   // l'ignore). Éteinte par `SEO_PLANS_DU_SITE_ENABLED`.
   "plans-du-site",
@@ -515,6 +517,17 @@ export async function runSeoPilotageJob(
       // Des noms de type et des états seulement : jamais une page ni une requête.
       console.log(
         `[seo-pilotage-worker] ingestion-gsc-types (${mode}) : ${b.types.map((t) => `${t.type}=${t.etat}`).join(", ")}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "gsc-horaire") {
+      const b = await ingestion.tacheHoraire({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] gsc-horaire sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(
+        `[seo-pilotage-worker] gsc-horaire (${mode}) : ${b.points} heure(s), ${b.partiels} partielle(s)`,
       );
       return { issue: "fait", tache };
     }

@@ -17,6 +17,7 @@ export const CLES_LIGNES = [
   "utilisateurs",
   // Lot 29 : lues dans le navigateur faute d'API.
   "bing_ai_performance",
+  "bing_site_scan",
   "associations",
   "emails_google",
   // V2-5 : les motifs d'exclusion (export « Pages ») et les trois autres lectures du mois.
@@ -36,6 +37,7 @@ export const LIBELLES_LIGNES: Readonly<Record<CleLigne, string>> = {
   liens_csv: "Liens (export CSV)",
   utilisateurs: "Utilisateurs",
   bing_ai_performance: "Bing Webmaster : AI Performance",
+  bing_site_scan: "Bing Webmaster : Site Scan (lecture seule)",
   associations: "Associations (Search Console)",
   emails_google: "E-mails de Google (Search Console)",
   pages_motifs: "Pages : aperçu et plus gros motifs d'exclusion (exports déposés)",

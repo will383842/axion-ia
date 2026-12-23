@@ -9,9 +9,9 @@ export const EPERNAY_COPY: VilleCopy = {
   pitchEn:
     "À Épernay, capitale du Champagne, Axion-IA.com accompagne les TPE et PME de la viticulture, de l'œnotourisme, du négoce et des services. Notre cabinet d'architectes seniors en intelligence artificielle aide les maisons familiales et les vignerons à automatiser leur administratif et à structurer leur relation client, sans jargon technique.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Épernay pour accompagner les TPE et PME locales. Le long de l'avenue de Champagne, où se concentrent les grandes maisons comme Moët & Chandon, Mercier et De Castellane, mais surtout auprès des nombreux vignerons et négociants indépendants, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Épernay pour accompagner les TPE et PME locales. Le long de l'avenue de Champagne, où se concentrent les grandes maisons comme Moët & Chandon, Mercier et De Castellane, mais surtout auprès des nombreux vignerons et négociants indépendants, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME. Chaque mission part d'un diagnostic terrain.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Épernay pour accompagner les TPE et PME locales. Le long de l'avenue de Champagne, où se concentrent les grandes maisons comme Moët & Chandon, Mercier et De Castellane, mais surtout auprès des nombreux vignerons et négociants indépendants, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Épernay pour accompagner les TPE et PME locales. Le long de l'avenue de Champagne, où se concentrent les grandes maisons comme Moët & Chandon, Mercier et De Castellane, mais surtout auprès des nombreux vignerons et négociants indépendants, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME. Chaque mission part d'un diagnostic terrain.",
   seoHook: "champagne, viticulture & œnotourisme",
   ecosystemFr:
     "Épernay est le cœur économique du vignoble champenois, organisée autour de l'avenue de Champagne et de ses caves prestigieuses. Au-delà des grandes maisons emblématiques comme Moët & Chandon, Mercier ou De Castellane, le territoire vit surtout d'une multitude de vignerons indépendants, coopératives, négociants et acteurs de l'œnotourisme. À cela s'ajoutent les services, le commerce et l'artisanat qui gravitent autour de la filière. Ce tissu dense de TPE et PME familiales, attaché à la qualité et à la tradition, trouve dans Axion-IA.com un partenaire pour moderniser sa gestion sans dénaturer son savoir-faire.",
@@ -234,7 +234,7 @@ export const EPERNAY_COPY: VilleCopy = {
     },
     {
       q: "Quels types d'entreprises accompagnez-vous à Épernay ?",
-      a: "Nous accompagnons en priorité les TPE et PME : vignerons indépendants, maisons familiales, négociants, acteurs de l'œnotourisme, commerce et services. Les ETI restent un cas marginal. Notre approche respecte le rythme et la tradition de la filière.",
+      a: "Nous accompagnons en priorité les TPE et PME : vignerons indépendants, maisons familiales, négociants, acteurs de l'œnotourisme, commerce et services. Notre approche respecte le rythme et la tradition de la filière.",
     },
     {
       q: "L'IA est-elle compatible avec le savoir-faire artisanal du champagne ?",
