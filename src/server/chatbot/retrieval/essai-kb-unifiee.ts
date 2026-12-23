@@ -37,7 +37,7 @@ export const QUESTIONS_ESSAI: ReadonlyArray<string> = [
   "Comment réserver la Journée IA ?",
   "Proposez-vous un rendez-vous gratuit ?",
   "Combien de temps dure le rendez-vous gratuit ?",
-  "Comment prendre rendez-vous pour un échange de 45 minutes ?",
+  "Comment prendre rendez-vous pour un premier échange ?",
   "Le premier échange est-il payant ?",
   "Quelles garanties offrez-vous ?",
   "Que se passe-t-il si la Journée IA ne me convient pas ?",
