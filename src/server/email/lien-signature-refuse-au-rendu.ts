@@ -7,7 +7,7 @@
  * ⛔ Jamais d'URL, de jeton, d'adresse ni de nom dans le motif, l'alerte, Sentry ou la console.
  */
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerMessage } from "@/lib/observability/sentry-capture";
 import { UnrecoverableError } from "bullmq";
 import { prisma } from "@/lib/prisma";
 import { sendTelegram } from "@/lib/telegram";
@@ -80,7 +80,7 @@ export async function traiterLienSignatureRefuse(a: {
     : "Premier envoi : le devis est marqué envoyé mais aucun e-mail n'est parti. Renvoi : l'ancien lien du client est révoqué et le lien neuf n'a été remis à personne.";
   const texte = `Devis ${numero} : e-mail ${relance ? "de relance" : "de devis"} NON envoyé, lien de signature refusé par le serveur d'envoi (adresse du site différente entre site et worker). ${suite} Corrigez NEXT_PUBLIC_SITE_URL du worker, redémarrez-le, puis renvoyez le devis depuis sa fiche (ne pas « Réessayer » le job).`;
   try {
-    Sentry.captureMessage(texte, {
+    capturerMessage(texte, {
       level: "error",
       tags: { action: "lienSignatureRefuseAuRendu", template: a.template },
     });
