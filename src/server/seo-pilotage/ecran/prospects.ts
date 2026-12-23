@@ -1,5 +1,6 @@
 /**
- * Onglet « Prospects » (lot C7c) : lecture SEULE, SOMMES seulement.
+ * Onglet « Prospects » (lot C7c) : lecture SEULE des données, SOMMES seulement (seule écriture,
+ * interrupteur allumé : les comptes masqués de la semaine, P-mesure-9).
  *
  * Aucun calcul propre : les chiffres viennent de `lecture-unique/prospects.ts` (instantané Plausible
  * C7b, rendez-vous reliés C7a, demandes par type). Ici on ne fait que composer et PROTÉGER :
@@ -9,11 +10,14 @@
  * `indisponible` n'est jamais un zéro.
  */
 import { arriveeActive, cheminArriveeEstPublic } from "@/lib/arrivee";
+import { periodesDepenses } from "../lecture-unique/periodes-paris";
 import {
   lireDemandesParType,
   lireEntonnoirParPage,
   lireInstantanePagesArrivee,
   lireRendezVousParArrivee,
+  pageSansBarreFinale,
+  premierRendezVousLe,
   type LecteurEntonnoir,
   type LecteurProspects,
 } from "../lecture-unique/prospects";
@@ -207,19 +211,31 @@ export interface LigneValeur {
 
 export type ValeurEcran =
   | { readonly statut: "eteint" }
+  /** Le suivi des arrivées est éteint : on ne peut rien affirmer sur les pages. */
+  | { readonly statut: "suivi_eteint" }
   | { readonly statut: "indisponible" }
-  | { readonly statut: "ok"; readonly lignes: ReadonlyArray<LigneValeur> };
+  | {
+      readonly statut: "ok";
+      /** Lundi 00:00 (Paris) : les comptes sont arrêtés là pour toute la semaine. */
+      readonly arreteLe: string;
+      /** Début du relevé quand il a moins de 90 jours ; sinon `null`. */
+      readonly depuisLe: string | null;
+      readonly lignes: ReadonlyArray<LigneValeur>;
+    };
 
 /**
- * Masque une ligne emboîtée (tenus ≥ devis ≥ signées) : toute case de 1 ou 2, et toute case qui,
- * soustraite d'une case affichée à sa gauche, rendrait 1 ou 2.
+ * Masque une ligne emboîtée (tenus ≥ devis ≥ signées) : toute case de 1 ou 2, et toute case à 1 ou
+ * 2 d'écart d'une case affichée à sa gauche ou d'une valeur `dejaVisibles` (bloc voisin de 28
+ * jours, personnes arrivées). Une case déjà masquée ou indisponible le reste.
  */
 export function protegerEntonnoir(
-  valeurs: ReadonlyArray<number | null>,
+  valeurs: ReadonlyArray<number | CompteValeur | null>,
+  dejaVisibles: ReadonlyArray<number> = [],
 ): ReadonlyArray<CompteValeur> {
-  const affichees: number[] = [];
+  const affichees: number[] = [...dejaVisibles];
   return valeurs.map((v) => {
     if (v === null) return "indisponible";
+    if (typeof v !== "number") return v;
     const petit = (n: number): boolean => n > 0 && n < SEUIL_PETITS_NOMBRES;
     if (petit(v) || affichees.some((a) => petit(Math.abs(a - v)))) return "masque";
     affichees.push(v);
@@ -359,30 +375,106 @@ async function lireContacts(db: LecteurProspects, depuis: Date): Promise<Contact
   }
 }
 
+/** Clé des comptes arrêtés de la semaine : déjà masqués, aucune donnée sur une personne. */
+export const CLE_VALEUR_SEMAINE = "seo.prospects.valeur.semaine";
+
+interface ValeurSemaine {
+  readonly v: 1;
+  readonly semaine: string;
+  readonly depuisLe: string | null;
+  readonly lignes: ReadonlyArray<LigneValeur>;
+}
+
+async function calculerValeurSemaine(
+  db: LecteurEntonnoir,
+  semaine: string,
+  coupure: Date,
+  env: Readonly<Record<string, string | undefined>>,
+): Promise<ValeurSemaine> {
+  const depuis = new Date(coupure.getTime() - FENETRE_VALEUR_JOURS * 86_400_000);
+  const [pages, premier] = await Promise.all([
+    lireEntonnoirParPage(db, depuis, coupure, env),
+    premierRendezVousLe(db),
+  ]);
+  return {
+    v: 1,
+    semaine,
+    depuisLe: premier && premier > depuis ? premier.toISOString() : null,
+    // Aucune ligne de total ni « Autres » : rien ne permet de retrouver une page écartée (moins de
+    // 3 personnes, page privée) par soustraction.
+    lignes: pages
+      .filter((p) => p.personnes >= SEUIL_PETITS_NOMBRES && cheminArriveeEstPublic(p.page))
+      .sort((a, b) => b.personnes - a.personnes || a.page.localeCompare(b.page))
+      .slice(0, PAGES_AFFICHEES)
+      // Ordre alphabétique : l'ordre ne dit rien des cases.
+      .sort((a, b) => a.page.localeCompare(b.page))
+      .map((p) => {
+        const [tenus, devis, signees] = protegerEntonnoir(
+          [p.tenus, p.devis, p.signees],
+          [p.personnes],
+        );
+        return {
+          page: p.page,
+          tenus: tenus ?? "masque",
+          devis: devis ?? "masque",
+          signees: signees ?? "masque",
+        };
+      }),
+  };
+}
+
+/** Rendez-vous de 28 jours DÉJÀ affichés pour cette page (chaque ligne, et leur somme). */
+function visiblesDe(page: string, rendezVous: RendezVousEcran): number[] {
+  if (rendezVous.statut !== "ok" || rendezVous.parPage.statut !== "ok") return [];
+  const nombres = rendezVous.parPage.lignes
+    .filter((l) => l.estPage && pageSansBarreFinale(l.libelle) === page)
+    .map((l) => l.nombre);
+  return nombres.length > 1 ? [...nombres, nombres.reduce((s, n) => s + n, 0)] : nombres;
+}
+
 /**
- * Aucune ligne de total ni « Autres » : rien ne permet de retrouver une page écartée (moins de
- * 3 personnes, page privée) par soustraction. Ordre alphabétique : l'ordre ne dit rien des cases.
+ * Comptes FIGÉS par semaine : calculés au premier affichage de la semaine, arrêtés au lundi, puis
+ * relus tels quels. Le mouvement d'une personne en cours de semaine ne se voit pas. Le masquage
+ * contre le bloc voisin de 28 jours, qui lui bouge chaque jour, est refait à chaque lecture.
  */
 async function lireValeur(
   db: LecteurEntonnoir,
   maintenant: Date,
   env: Readonly<Record<string, string | undefined>>,
+  rendezVous: Promise<RendezVousEcran>,
 ): Promise<ValeurEcran> {
   if (!valeurActive(env)) return { statut: "eteint" };
+  if (!arriveeActive(env)) return { statut: "suivi_eteint" };
   try {
-    const depuis = new Date(maintenant.getTime() - FENETRE_VALEUR_JOURS * 86_400_000);
-    const pages = await lireEntonnoirParPage(db, depuis);
+    const { debutSemaine, semaineIso } = periodesDepenses(maintenant);
+    const gardee = await db.contentGenConfig.findUnique({
+      where: { key: CLE_VALEUR_SEMAINE },
+      select: { value: true },
+    });
+    let valeur = gardee?.value as unknown as ValeurSemaine | undefined;
+    if (valeur?.v !== 1 || valeur.semaine !== semaineIso) {
+      valeur = await calculerValeurSemaine(db, semaineIso, debutSemaine, env);
+      const value = JSON.parse(JSON.stringify(valeur));
+      await db.contentGenConfig.upsert({
+        where: { key: CLE_VALEUR_SEMAINE },
+        create: { key: CLE_VALEUR_SEMAINE, value },
+        update: { value },
+      });
+    }
+    const vus = await rendezVous;
     return {
       statut: "ok",
-      lignes: pages
-        .filter((p) => p.personnes >= SEUIL_PETITS_NOMBRES && cheminArriveeEstPublic(p.page))
-        .sort((a, b) => b.personnes - a.personnes || a.page.localeCompare(b.page))
-        .slice(0, PAGES_AFFICHEES)
-        .sort((a, b) => a.page.localeCompare(b.page))
-        .map((p) => {
-          const [tenus, devis, signees] = protegerEntonnoir([p.tenus, p.devis, p.signees]);
+      arreteLe: debutSemaine.toISOString(),
+      depuisLe: valeur.depuisLe,
+      lignes: valeur.lignes
+        .filter((l) => cheminArriveeEstPublic(l.page))
+        .map((l) => {
+          const [tenus, devis, signees] = protegerEntonnoir(
+            [l.tenus, l.devis, l.signees],
+            visiblesDe(l.page, vus),
+          );
           return {
-            page: p.page,
+            page: l.page,
             tenus: tenus ?? "masque",
             devis: devis ?? "masque",
             signees: signees ?? "masque",
@@ -402,10 +494,11 @@ export async function lireProspects(deps: {
   const maintenant = deps.maintenant ?? new Date();
   const depuis = new Date(maintenant.getTime() - FENETRE_JOURS * 86_400_000);
   const env = deps.env ?? process.env;
+  const lectureRendezVous = lireRendezVous(deps.prisma, depuis, env);
   const [valeur, arrivees, rendezVous, contacts] = await Promise.all([
-    lireValeur(deps.prisma, maintenant, env),
+    lireValeur(deps.prisma, maintenant, env, lectureRendezVous),
     lireArrivees(deps.prisma, maintenant).catch((): ArriveesEcran => ({ statut: "indisponible" })),
-    lireRendezVous(deps.prisma, depuis, env),
+    lectureRendezVous,
     lireContacts(deps.prisma, depuis),
   ]);
   return { valeur, arrivees, rendezVous, contacts };

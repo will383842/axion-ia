@@ -166,6 +166,11 @@ function RendezVous({ r }: { readonly r: ProspectsEcran["rendezVous"] }) {
   );
 }
 
+const jour = (iso: string): string =>
+  new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" }).format(
+    new Date(iso),
+  );
+
 const texteValeur = (c: CompteValeur): string =>
   c === "masque" ? "masqué" : c === "indisponible" ? "indisponible" : nombre(c);
 
@@ -175,6 +180,14 @@ function Valeur({ v }: { readonly v: ProspectsEcran["valeur"] }) {
       <AdminEmptyState
         title="Valeur par page pas encore allumée"
         description="Le croisement des pages d'arrivée avec les devis et les signatures est éteint sur ce serveur. Rien n'est lu, rien n'est cassé."
+      />
+    );
+  }
+  if (v.statut === "suivi_eteint") {
+    return (
+      <AdminEmptyState
+        title="Suivi des arrivées éteint"
+        description="Les pages d'arrivée des rendez-vous ne sont pas relevées sur ce serveur : la valeur par page ne peut pas être calculée."
       />
     );
   }
@@ -193,10 +206,13 @@ function Valeur({ v }: { readonly v: ProspectsEcran["valeur"] }) {
   return (
     <div className="space-y-3">
       <p className="admin-meta-block">
-        90 derniers jours. Chaque personne compte une fois, sur sa première page d&apos;arrivée. «
-        Avec un devis » : parmi les rendez-vous tenus ; « signées » : parmi les devis. Seules les
-        fiches clients de la console sont lues. Pour protéger les personnes, un chiffre de 1 ou 2,
-        ou qui le ferait deviner par soustraction, est « masqué ». Aucun montant.
+        90 jours, arrêtés au {jour(v.arreteLe)} et mis à jour une fois par semaine.
+        {v.depuisLe ? ` Relevé depuis le ${jour(v.depuisLe)}.` : ""} Chaque personne ou entreprise
+        cliente compte une fois, sur sa première page d&apos;arrivée des 90 jours. « Avec un devis »
+        : parmi les rendez-vous tenus ; « signées » : parmi les devis. Seules les fiches clients de
+        la console sont lues. Pour protéger les personnes, un chiffre de 1 ou 2, ou qui le ferait
+        deviner par soustraction, est « masqué » ; une donnée incomplète est « indisponible ». Aucun
+        montant.
       </p>
       <AdminTable
         columns={colonnes}

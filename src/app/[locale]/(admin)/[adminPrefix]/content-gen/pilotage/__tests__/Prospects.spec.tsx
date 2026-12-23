@@ -13,6 +13,8 @@ const vide: ProspectsEcran = {
 const rempli: ProspectsEcran = {
   valeur: {
     statut: "ok",
+    arreteLe: "2026-12-06T23:00:00.000Z",
+    depuisLe: "2026-11-01T10:00:00.000Z",
     lignes: [{ page: "/fr/journee-ia", tenus: 9, devis: "masque", signees: "indisponible" }],
   },
   arrivees: {
@@ -86,13 +88,34 @@ describe("P-mesure-9 : valeur par page d'arrivée", () => {
     expect(h).not.toContain("€");
   });
 
+  it("suivi éteint : le dit ; relevé récent : la date du début", () => {
+    const eteint = renderToStaticMarkup(
+      <Prospects donnees={{ ...vide, valeur: { statut: "suivi_eteint" } }} />,
+    );
+    expect(eteint).toContain("Suivi des arrivées éteint");
+    expect(eteint).not.toContain("Aucune page à montrer");
+    const h = renderToStaticMarkup(<Prospects donnees={rempli} />);
+    expect(h).toContain("Relevé depuis le 1 novembre 2026");
+    expect(h).toContain("personne ou entreprise");
+  });
+
   it("illisible : indisponible ; aucune page : le dit", () => {
     const panne = renderToStaticMarkup(
       <Prospects donnees={{ ...vide, valeur: { statut: "indisponible" } }} />,
     );
     expect(panne).toContain("La valeur par page");
     const aucune = renderToStaticMarkup(
-      <Prospects donnees={{ ...vide, valeur: { statut: "ok", lignes: [] } }} />,
+      <Prospects
+        donnees={{
+          ...vide,
+          valeur: {
+            statut: "ok",
+            arreteLe: "2026-12-06T23:00:00.000Z",
+            depuisLe: null,
+            lignes: [],
+          },
+        }}
+      />,
     );
     expect(aucune).toContain("Aucune page à montrer");
   });

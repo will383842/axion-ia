@@ -12,6 +12,8 @@
  * n'est jamais « 0 ».
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
+import { estEchangeHorsClients } from "../../calendly/appel-apporteur";
+import { estAdresseDeTest } from "../../visio/adresses-de-test";
 import { statutFige } from "../../visio/figer-avant-purge";
 import { CLE_INSTANTANE_SOURCES_SITE } from "../sources-site/tache";
 import { pagesArriveeDeLInstantane } from "../sources-site/plausible";
@@ -137,30 +139,87 @@ export async function lireDemandesParType(
 
 export type LecteurEntonnoir = Pick<
   PrismaClient,
-  "rendezVousArrivee" | "calendlyEvent" | "rencontre" | "clientTestInterne" | "devis"
+  | "rendezVousArrivee"
+  | "calendlyEvent"
+  | "calendlyReport"
+  | "rencontre"
+  | "clientTestInterne"
+  | "devis"
+  | "contentGenConfig"
 >;
 
 /** Comptes BRUTS d'une page (avant masquage) ; `null` = la donnée n'existe pas, jamais 0. */
 export interface EntonnoirPage {
   readonly page: string;
-  /** Personnes (ou dossiers) arrivées par cette page. Sert au seuil, n'est pas affiché. */
+  /** Personnes (ou dossiers) arrivées par cette page. Sert au seuil et au masquage, n'est pas affiché. */
   readonly personnes: number;
   readonly tenus: number | null;
   readonly devis: number | null;
   readonly signees: number | null;
 }
 
-/** Rendez-vous qui ne sont pas des demandes de clients. */
-const TYPES_HORS_PROSPECTS: ReadonlySet<string> = new Set(["apporteur", "formateur"]);
+/** Au-delà, on ne compte pas sur une lecture tronquée : la valeur est « indisponible ». */
+export const MAX_LIGNES_ENTONNOIR = 5000;
+const MAX_REPORTS_EN_CHAINE = 10;
 const STATUTS_SIGNES: ReadonlySet<string> = new Set(["accepte", "transforme_convention"]);
+
+/** `/fr/a` et `/fr/a/` sont la même page. */
+export function pageSansBarreFinale(page: string): string {
+  return page.replace(/(?<=.)\/+$/, "");
+}
+
+function complet<T>(lignes: T[]): T[] {
+  if (lignes.length > MAX_LIGNES_ENTONNOIR)
+    throw new Error("entonnoir : plafond de lignes atteint");
+  return lignes;
+}
 
 interface Dossier {
   page: string;
   depuis: Date;
   client: string | null;
-  issueConnue: boolean;
   tenu: boolean;
   exclu: boolean;
+}
+
+/** Liens « reporté sur » des rendez-vous donnés, suivis en chaîne. */
+async function lireReports(db: LecteurEntonnoir, uris: string[]): Promise<Map<string, string>> {
+  const suite = new Map<string, string>();
+  let front = uris;
+  for (let i = 0; front.length > 0; i += 1) {
+    if (i >= MAX_REPORTS_EN_CHAINE) throw new Error("entonnoir : chaîne de reports trop longue");
+    const liens = await db.calendlyReport.findMany({
+      where: { ancienEventUri: { in: front } },
+      select: { ancienEventUri: true, nouvelEventUri: true },
+    });
+    front = [];
+    for (const l of liens) {
+      if (suite.has(l.ancienEventUri)) continue;
+      suite.set(l.ancienEventUri, l.nouvelEventUri);
+      front.push(l.nouvelEventUri);
+    }
+  }
+  return suite;
+}
+
+function chaineDe(uri: string, suite: ReadonlyMap<string, string>): string[] {
+  const chaine = [uri];
+  let courant = suite.get(uri);
+  while (courant !== undefined && !chaine.includes(courant)) {
+    chaine.push(courant);
+    courant = suite.get(courant);
+  }
+  return chaine;
+}
+
+function parCle<T>(lignes: ReadonlyArray<T>, cle: (l: T) => string | null): Map<string, T[]> {
+  const m = new Map<string, T[]>();
+  for (const l of lignes) {
+    const k = cle(l);
+    if (k === null) continue;
+    m.set(k, [...(m.get(k) ?? []), l]);
+  }
+  return m;
 }
 
 /**
@@ -168,19 +227,31 @@ interface Dossier {
  * reçu un devis, puis parmi ces dernières celles qui ont signé une Journée IA (entonnoir emboîté).
  * Une personne compte UNE fois, sur sa première page d'arrivée de la période. Le rattachement au
  * client est celui du dossier client VALIDÉ (`Rencontre`) ; les devis sont ceux de la console.
+ * Rien n'est compté à partir de `coupure` (comptes arrêtés en début de semaine). Dans le doute, on
+ * cache : une donnée partielle rend `null`, jamais un 0 ni un compte incomplet.
  * L'adresse ne sert qu'à dédoublonner en mémoire : rien de personnel ne sort.
  */
 export async function lireEntonnoirParPage(
   db: LecteurEntonnoir,
   depuis: Date,
+  coupure: Date,
+  env: Readonly<Record<string, string | undefined>>,
 ): Promise<EntonnoirPage[]> {
-  const arrivees = await db.rendezVousArrivee.findMany({
-    where: { createdAt: { gte: depuis }, pageArrivee: { not: null } },
-    select: { eventUri: true, pageArrivee: true, createdAt: true },
-    orderBy: { createdAt: "asc" },
-  });
+  const arrivees = complet(
+    await db.rendezVousArrivee.findMany({
+      where: { createdAt: { gte: depuis, lt: coupure }, pageArrivee: { not: null } },
+      select: { eventUri: true, pageArrivee: true, createdAt: true },
+      orderBy: { createdAt: "asc" },
+      take: MAX_LIGNES_ENTONNOIR + 1,
+    }),
+  );
   if (arrivees.length === 0) return [];
-  const uris = arrivees.map((a) => a.eventUri);
+  const suite = await lireReports(
+    db,
+    arrivees.map((a) => a.eventUri),
+  );
+  const chaines = arrivees.map((a) => chaineDe(a.eventUri, suite));
+  const uris = [...new Set(chaines.flat())];
   const [evenements, rencontres] = await Promise.all([
     db.calendlyEvent.findMany({
       where: { eventUri: { in: uris } },
@@ -188,9 +259,13 @@ export async function lireEntonnoirParPage(
         eventUri: true,
         inviteeEmail: true,
         status: true,
+        startTime: true,
         typeRendezVous: true,
+        eventTypeName: true,
+        linkedJobApplicationId: true,
         suivi: { select: { issue: true } },
       },
+      take: MAX_LIGNES_ENTONNOIR + 1,
     }),
     db.rencontre.findMany({
       where: { calendlyEventUri: { in: uris } },
@@ -200,52 +275,92 @@ export async function lireEntonnoirParPage(
         rattachementStatut: true,
         statut: true,
         estTestInterne: true,
+        debutPrevu: true,
         suivi: { select: { issue: true } },
       },
+      take: MAX_LIGNES_ENTONNOIR + 1,
     }),
   ]);
-  const evenementDe = new Map(evenements.map((e) => [e.eventUri, e]));
-  const rencontreDe = new Map(rencontres.map((r) => [r.calendlyEventUri, r]));
-  const clientDe = (uri: string): string | null => {
-    const r = rencontreDe.get(uri);
-    return r && r.rattachementStatut === "valide" ? r.clientId : null;
-  };
+  const evenementsDe = parCle(complet(evenements), (e) => e.eventUri);
+  const rencontresDe = parCle(complet(rencontres), (r) => r.calendlyEventUri);
+  const adressesDe = (chaine: string[]): string[] =>
+    [
+      ...new Set(
+        chaine.flatMap((u) =>
+          (evenementsDe.get(u) ?? []).flatMap((e) =>
+            e.inviteeEmail ? [e.inviteeEmail.toLowerCase()] : [],
+          ),
+        ),
+      ),
+    ].sort();
+  const clientDe = (chaine: string[]): string | null =>
+    chaine
+      .flatMap((u) => rencontresDe.get(u) ?? [])
+      .find((r) => r.rattachementStatut === "valide" && r.clientId)?.clientId ?? null;
   // Une adresse rattachée à un client sur un rendez-vous vaut pour ses autres rendez-vous.
   const clientDeAdresse = new Map<string, string>();
-  for (const a of arrivees) {
-    const adresse = evenementDe.get(a.eventUri)?.inviteeEmail?.toLowerCase();
-    const client = clientDe(a.eventUri);
-    if (adresse && client) clientDeAdresse.set(adresse, client);
+  for (const chaine of chaines) {
+    const client = clientDe(chaine);
+    if (client) for (const a of adressesDe(chaine)) clientDeAdresse.set(a, client);
   }
 
   const dossiers = new Map<string, Dossier>();
-  for (const a of arrivees) {
-    const e = evenementDe.get(a.eventUri);
-    if (e?.typeRendezVous && TYPES_HORS_PROSPECTS.has(e.typeRendezVous)) continue;
-    const r = rencontreDe.get(a.eventUri);
-    const adresse = e?.inviteeEmail?.toLowerCase() ?? null;
-    const client =
-      clientDe(a.eventUri) ?? (adresse ? (clientDeAdresse.get(adresse) ?? null) : null);
-    const cle = client ? `c:${client}` : adresse ? `a:${adresse}` : `u:${a.eventUri}`;
-    let d = dossiers.get(cle);
-    if (!d) {
-      d = {
-        page: a.pageArrivee as string,
-        depuis: a.createdAt,
-        client,
-        issueConnue: false,
-        tenu: false,
-        exclu: false,
-      };
-      dossiers.set(cle, d);
+  const cleDeAdresse = new Map<string, string>();
+  /** Pages dont un compte serait faux : tout y est « indisponible ». */
+  const incompletes = new Set<string>();
+  arrivees.forEach((a, i) => {
+    const page = pageSansBarreFinale(a.pageArrivee as string);
+    const chaine = chaines[i] as string[];
+    const evs = chaine.flatMap((u) => evenementsDe.get(u) ?? []);
+    if (evs.some((e) => e.linkedJobApplicationId || estEchangeHorsClients(e))) return;
+    // Le sort du rendez-vous se lit sur le DERNIER de la chaîne de reports.
+    const fin = chaine[chaine.length - 1] as string;
+    const finEvs = evenementsDe.get(fin) ?? [];
+    const finRencontres = rencontresDe.get(fin) ?? [];
+    if (finEvs.length === 0 && finRencontres.length === 0) {
+      incompletes.add(page);
+      return;
     }
     // Même ordre qu'à la purge : le point du dossier, puis sa recopie, puis Calendly.
-    const issue = r?.suivi?.issue ?? e?.suivi?.issue ?? null;
-    const statut = r?.statut ?? (e ? statutFige(issue, e.status) : null);
-    d.issueConnue ||= statut !== null;
-    d.tenu ||= statut === "tenu";
-    d.exclu ||= r?.estTestInterne === true;
-  }
+    const sorts = (
+      finEvs.length > 0
+        ? finEvs.map((e) => {
+            const r = finRencontres[0];
+            const issue = r?.suivi?.issue ?? e.suivi?.issue ?? null;
+            return { statut: r?.statut ?? statutFige(issue, e.status), debut: e.startTime };
+          })
+        : finRencontres.map((r) => ({
+            statut: r.statut ?? (r.suivi ? statutFige(r.suivi.issue, "scheduled") : null),
+            debut: r.debutPrevu,
+          }))
+    ).map((s) => ({
+      tenu: s.statut === "tenu",
+      // Sans date, on ne sait pas s'il est passé : on le tient pour passé.
+      sansIssue: s.statut === null && (s.debut === null || s.debut < coupure),
+    }));
+    const tenu = sorts.some((s) => s.tenu);
+    if (!tenu && sorts.some((s) => s.sansIssue)) incompletes.add(page);
+
+    const adresses = adressesDe(chaine);
+    const client =
+      clientDe(chaine) ??
+      adresses.map((x) => clientDeAdresse.get(x)).find((c) => c !== undefined) ??
+      null;
+    const cle = client
+      ? `c:${client}`
+      : (adresses.map((x) => cleDeAdresse.get(x)).find((c) => c !== undefined) ??
+        (adresses[0] ? `a:${adresses[0]}` : `u:${a.eventUri}`));
+    for (const x of adresses) cleDeAdresse.set(x, cle);
+    let d = dossiers.get(cle);
+    if (!d) {
+      d = { page, depuis: a.createdAt, client, tenu: false, exclu: false };
+      dossiers.set(cle, d);
+    }
+    d.tenu ||= tenu;
+    d.exclu ||=
+      chaine.some((u) => (rencontresDe.get(u) ?? []).some((r) => r.estTestInterne)) ||
+      adresses.some((x) => estAdresseDeTest(x, env));
+  });
 
   const clients = [...new Set([...dossiers.values()].flatMap((d) => (d.client ? [d.client] : [])))];
   const [tests, devis] = clients.length
@@ -263,32 +378,32 @@ export async function lireEntonnoirParPage(
             acceptedAt: true,
             journeeIa: true,
           },
+          take: MAX_LIGNES_ENTONNOIR + 1,
         }),
       ])
     : [[], []];
   const clientsTest = new Set(tests.map((t) => t.clientId));
+  const devisDe = parCle(complet(devis), (v) => v.clientId);
 
   const pages = new Map<
     string,
-    { personnes: number; connues: number; tenus: number; lies: number; devis: number; s: number }
+    { personnes: number; tenus: number; lies: number; devis: number; s: number }
   >();
   for (const d of dossiers.values()) {
     if (d.exclu || (d.client && clientsTest.has(d.client))) continue;
-    const p = pages.get(d.page) ?? { personnes: 0, connues: 0, tenus: 0, lies: 0, devis: 0, s: 0 };
+    const p = pages.get(d.page) ?? { personnes: 0, tenus: 0, lies: 0, devis: 0, s: 0 };
     pages.set(d.page, p);
     p.personnes += 1;
-    if (d.issueConnue) p.connues += 1;
     if (!d.tenu) continue;
     p.tenus += 1;
     if (!d.client) continue;
     p.lies += 1;
-    // Seuls les devis partis (ou signés) APRÈS l'arrivée reviennent à la page.
-    const apres = devis.filter(
-      (v) =>
-        v.clientId === d.client &&
-        ((v.sentAt !== null && v.sentAt >= d.depuis) ||
-          (v.acceptedAt !== null && v.acceptedAt >= d.depuis)),
-    );
+    // Seuls les devis partis APRÈS l'arrivée reviennent à la page (sans date d'envoi :
+    // l'acceptation). Un devis envoyé avant puis accepté après n'est pas à elle.
+    const apres = (devisDe.get(d.client) ?? []).filter((v) => {
+      const le = v.sentAt ?? v.acceptedAt;
+      return le !== null && le >= d.depuis && le < coupure;
+    });
     if (apres.length === 0) continue;
     p.devis += 1;
     const signee = apres.some(
@@ -296,15 +411,16 @@ export async function lireEntonnoirParPage(
         v.journeeIa &&
         STATUTS_SIGNES.has(v.statut) &&
         v.acceptedAt !== null &&
-        v.acceptedAt >= d.depuis,
+        v.acceptedAt >= d.depuis &&
+        v.acceptedAt < coupure,
     );
     if (signee) p.s += 1;
   }
 
   return [...pages].map(([page, p]) => {
-    const tenus = p.connues === 0 ? null : p.tenus;
-    // Aucune personne reçue n'a de fiche client : on ne sait pas, ce n'est pas zéro.
-    const lisible = tenus !== null && (tenus === 0 || p.lies > 0);
+    const tenus = incompletes.has(page) ? null : p.tenus;
+    // Des personnes reçues sans fiche client : devis et signatures seraient sous-comptés.
+    const lisible = tenus !== null && p.lies === p.tenus;
     return {
       page,
       personnes: p.personnes,

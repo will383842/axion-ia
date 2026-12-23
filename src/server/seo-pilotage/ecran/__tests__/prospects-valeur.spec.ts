@@ -1,11 +1,82 @@
 // P-mesure-9 : valeur commerciale par page d'arrivée (tenu, devis, Journée IA signée). Sommes seules,
 // cases < 3 masquées y compris par soustraction, aucune donnée personnelle, éteint par défaut.
+// La fausse base APPLIQUE les filtres des requêtes : un filtre retiré doit faire rougir un test.
 import { describe, expect, it, vi } from "vitest";
-import { lireProspects, protegerEntonnoir } from "../prospects";
+import { MAX_LIGNES_ENTONNOIR } from "../../lecture-unique/prospects";
+import { lireProspects, protegerEntonnoir, type ValeurEcran } from "../prospects";
 
-const MAINTENANT = new Date("2026-12-23T12:00:00Z");
-const ALLUME = { PROSPECTS_VALEUR_ENABLED: "true" };
+const MAINTENANT = new Date("2026-12-23T12:00:00Z"); // mercredi ; semaine ouverte le 21/12
+const ALLUME = { PROSPECTS_VALEUR_ENABLED: "true", PROSPECTS_ARRIVEE_ENABLED: "true" };
 const AVANT = new Date("2026-11-01T10:00:00Z");
+const RDV = new Date("2026-11-03T10:00:00Z");
+const PARTI = new Date("2026-11-05T00:00:00Z");
+const SIGNE = new Date("2026-11-10T00:00:00Z");
+
+interface Ligne {
+  [k: string]: unknown;
+}
+interface Base {
+  arrivees: Ligne[];
+  evenements: Ligne[];
+  rencontres: Ligne[];
+  reports: Ligne[];
+  devis: Ligne[];
+  tests: Ligne[];
+}
+
+/** Sous-ensemble des filtres Prisma utilisés par la lecture. */
+function garde(ligne: Ligne, where: Ligne | undefined): boolean {
+  return Object.entries(where ?? {}).every(([champ, cond]) => {
+    if (champ === "OR") return (cond as Ligne[]).some((w) => garde(ligne, w));
+    const v = ligne[champ];
+    if (cond === null || typeof cond !== "object" || cond instanceof Date) return v === cond;
+    const c = cond as { in?: unknown[]; not?: unknown; gte?: Date; lt?: Date };
+    if (c.in && !c.in.includes(v)) return false;
+    if ("not" in c && v === c.not) return false;
+    if (c.gte && !(v instanceof Date && v >= c.gte)) return false;
+    if (c.lt && !(v instanceof Date && v < c.lt)) return false;
+    return true;
+  });
+}
+
+function fausseBase(donnees: Base) {
+  const config = new Map<string, unknown>();
+  const table = (lignes: () => Ligne[]) =>
+    vi.fn(async (a: { where?: Ligne; take?: number } = {}) => {
+      const r = lignes().filter((l) => garde(l, a.where));
+      return a.take === undefined ? r : r.slice(0, a.take);
+    });
+  const vide = vi.fn(async () => [] as unknown[]);
+  const db = {
+    contentGenConfig: {
+      findUnique: vi.fn(async (a: { where: { key: string } }) =>
+        config.has(a.where.key) ? { value: config.get(a.where.key) } : null,
+      ),
+      upsert: vi.fn(async (a: { where: { key: string }; create: { value: unknown } }) => {
+        config.set(a.where.key, JSON.parse(JSON.stringify(a.create.value)));
+      }),
+    },
+    submission: { groupBy: vide },
+    rendezVousArrivee: {
+      groupBy: vi.fn(async (_a: { by: string[] }) => [] as unknown[]),
+      findMany: table(() =>
+        [...donnees.arrivees].sort(
+          (a, b) => (a["createdAt"] as Date).getTime() - (b["createdAt"] as Date).getTime(),
+        ),
+      ),
+      findFirst: vi.fn(async () => {
+        const dates = donnees.arrivees.map((a) => (a["createdAt"] as Date).getTime());
+        return dates.length ? { createdAt: new Date(Math.min(...dates)) } : null;
+      }),
+    },
+    calendlyEvent: { findMany: table(() => donnees.evenements) },
+    calendlyReport: { findMany: table(() => donnees.reports) },
+    rencontre: { findMany: table(() => donnees.rencontres) },
+    clientTestInterne: { findMany: table(() => donnees.tests) },
+    devis: { findMany: table(() => donnees.devis) },
+  };
+  return { db, config, donnees };
+}
 
 interface Personne {
   readonly page: string | null;
@@ -15,74 +86,69 @@ interface Personne {
   readonly devis?: boolean;
   readonly signee?: boolean;
   readonly type?: string;
+  readonly nom?: string;
+  readonly candidature?: string;
   readonly test?: boolean;
+  readonly rattachement?: "valide" | "propose";
+  readonly arrivee?: Date;
+  readonly rdv?: Date | null;
 }
 
+let compteur = 0;
 function base(personnes: ReadonlyArray<Personne>) {
-  const uri = (i: number) => `uri-${i}`;
-  const vide = vi.fn(async () => []);
-  const arrivees = vi.fn(async () =>
-    personnes.map((p, i) => ({ eventUri: uri(i), pageArrivee: p.page, createdAt: AVANT })),
-  );
-  const db = {
-    contentGenConfig: { findUnique: vi.fn(async () => null) },
-    submission: { groupBy: vide },
-    rendezVousArrivee: { groupBy: vide, findMany: arrivees },
-    calendlyEvent: {
-      findMany: vi.fn(async () =>
-        personnes.map((p, i) => ({
-          id: `ev-${i}`,
-          eventUri: uri(i),
-          inviteeEmail: p.email ?? `p${i}@exemple.test`,
-          status: "scheduled",
-          typeRendezVous: p.type ?? "echange_projet",
-          suivi: p.issue ? { issue: p.issue } : null,
-        })),
-      ),
-    },
-    rencontre: {
-      findMany: vi.fn(async () =>
-        personnes.flatMap((p, i) =>
-          p.client
-            ? [
-                {
-                  calendlyEventUri: uri(i),
-                  clientId: p.client,
-                  rattachementStatut: "valide",
-                  statut: null,
-                  estTestInterne: p.test === true,
-                  suivi: null,
-                },
-              ]
-            : [],
-        ),
-      ),
-    },
-    clientTestInterne: { findMany: vide },
-    devis: {
-      findMany: vi.fn(async () =>
-        personnes.flatMap((p) =>
-          p.client && (p.devis || p.signee)
-            ? [
-                {
-                  clientId: p.client,
-                  sentAt: new Date("2026-11-05T00:00:00Z"),
-                  acceptedAt: p.signee ? new Date("2026-11-10T00:00:00Z") : null,
-                  journeeIa: p.signee === true,
-                  statut: p.signee ? "accepte" : "envoye",
-                },
-              ]
-            : [],
-        ),
-      ),
-    },
+  const d: Base = {
+    arrivees: [],
+    evenements: [],
+    rencontres: [],
+    reports: [],
+    devis: [],
+    tests: [],
   };
-  return { db, arrivees };
+  for (const p of personnes) {
+    const uri = `uri-${compteur++}`;
+    d.arrivees.push({ eventUri: uri, pageArrivee: p.page, createdAt: p.arrivee ?? AVANT });
+    d.evenements.push({
+      eventUri: uri,
+      inviteeEmail: p.email ?? `${uri}@exemple.test`,
+      status: "scheduled",
+      startTime: p.rdv === undefined ? RDV : p.rdv,
+      typeRendezVous: p.type ?? "echange_projet",
+      eventTypeName: p.nom ?? "Discutons de votre projet",
+      linkedJobApplicationId: p.candidature ?? null,
+      suivi: p.issue ? { issue: p.issue } : null,
+    });
+    if (!p.client) continue;
+    d.rencontres.push({
+      calendlyEventUri: uri,
+      clientId: p.client,
+      rattachementStatut: p.rattachement ?? "valide",
+      statut: null,
+      estTestInterne: p.test === true,
+      debutPrevu: RDV,
+      suivi: null,
+    });
+    if (p.devis || p.signee)
+      d.devis.push({
+        clientId: p.client,
+        sentAt: PARTI,
+        acceptedAt: p.signee ? SIGNE : null,
+        journeeIa: p.signee === true,
+        statut: p.signee ? "accepte" : "envoye",
+      });
+  }
+  return fausseBase(d);
 }
 
-const lire = async (personnes: ReadonlyArray<Personne>, env: Record<string, string> = ALLUME) =>
-  (await lireProspects({ prisma: base(personnes).db as never, maintenant: MAINTENANT, env }))
-    .valeur;
+async function ecran(
+  b: ReturnType<typeof base>,
+  env: Record<string, string> = ALLUME,
+  maintenant: Date = MAINTENANT,
+) {
+  return lireProspects({ prisma: b.db as never, maintenant, env });
+}
+const lire = async (personnes: ReadonlyArray<Personne>, env?: Record<string, string>) =>
+  (await ecran(base(personnes), env)).valeur;
+const lignes = (v: ValeurEcran) => (v.statut === "ok" ? v.lignes : []);
 
 const n = (k: number, p: Partial<Personne> & { page: string }, depart = 0): Personne[] =>
   Array.from({ length: k }, (_, i) => ({
@@ -92,14 +158,44 @@ const n = (k: number, p: Partial<Personne> & { page: string }, depart = 0): Pers
     email: `${p.page}-${depart + i}@exemple.test`,
   }));
 
-describe("interrupteur PROSPECTS_VALEUR_ENABLED", () => {
-  it("éteint par défaut : rien n'est lu", async () => {
+const TOUT_INDISPONIBLE = {
+  tenus: "indisponible",
+  devis: "indisponible",
+  signees: "indisponible",
+};
+
+describe("interrupteurs", () => {
+  it("éteint par défaut : aucune requête de plus", async () => {
     for (const env of [{}, { PROSPECTS_VALEUR_ENABLED: "1" }]) {
-      const { db, arrivees } = base(n(5, { page: "/fr/a" }));
-      const r = await lireProspects({ prisma: db as never, maintenant: MAINTENANT, env });
-      expect(r.valeur).toEqual({ statut: "eteint" });
-      expect(arrivees).not.toHaveBeenCalled();
+      const b = base(n(5, { page: "/fr/a" }));
+      expect((await ecran(b, env)).valeur).toEqual({ statut: "eteint" });
+      for (const lecture of [
+        b.db.rendezVousArrivee.findMany,
+        b.db.rendezVousArrivee.findFirst,
+        b.db.calendlyEvent.findMany,
+        b.db.calendlyReport.findMany,
+        b.db.rencontre.findMany,
+        b.db.devis.findMany,
+        b.db.contentGenConfig.upsert,
+      ])
+        expect(lecture).not.toHaveBeenCalled();
+      // Une seule lecture de réglage : l'instantané des pages d'arrivée, qui existait déjà.
+      expect(b.db.contentGenConfig.findUnique).toHaveBeenCalledTimes(1);
     }
+  });
+
+  it("suivi des arrivées éteint : le dit, sans affirmer qu'aucune page n'a amené personne", async () => {
+    const b = base(n(5, { page: "/fr/a" }));
+    expect((await ecran(b, { PROSPECTS_VALEUR_ENABLED: "true" })).valeur).toEqual({
+      statut: "suivi_eteint",
+    });
+    expect(b.db.rendezVousArrivee.findMany).not.toHaveBeenCalled();
+  });
+
+  it("historique de moins de 90 jours : « relevé depuis le … » ; au-delà, rien", async () => {
+    expect(await lire(n(3, { page: "/fr/a" }))).toMatchObject({ depuisLe: AVANT.toISOString() });
+    const vieux = new Date("2026-06-01T00:00:00Z");
+    expect(await lire(n(3, { page: "/fr/a", arrivee: vieux }))).toMatchObject({ depuisLe: null });
   });
 });
 
@@ -111,96 +207,252 @@ describe("masquage d'une ligne", () => {
     expect(protegerEntonnoir([9, 6, 2])).toEqual([9, 6, "masque"]);
     expect(protegerEntonnoir([9, 6, 5])).toEqual([9, 6, "masque"]);
     expect(protegerEntonnoir([9, 8, 3])).toEqual([9, "masque", 3]);
-    // T − S = 1 alors que D est masqué : S doit tomber aussi.
     expect(protegerEntonnoir([5, 4, 4])).toEqual([5, "masque", "masque"]);
   });
 
-  it("aucune paire de cases affichées ne révèle 1 ou 2 (balayage)", () => {
-    for (let t = 0; t <= 9; t++)
-      for (let d = 0; d <= t; d++)
-        for (let s = 0; s <= d; s++) {
-          const vus = protegerEntonnoir([t, d, s]).filter(
-            (c): c is number => typeof c === "number",
-          );
-          for (const a of vus) {
-            expect(a === 1 || a === 2).toBe(false);
-            for (const b of vus) expect([1, 2]).not.toContain(Math.abs(a - b));
+  it("masque aussi à 1 ou 2 d'écart d'une valeur déjà visible à l'écran", () => {
+    expect(protegerEntonnoir([9, 6, 3], [10])).toEqual(["masque", 6, 3]);
+    expect(protegerEntonnoir([9, 6, 3], [9])).toEqual([9, 6, 3]);
+    expect(protegerEntonnoir([9, 6, 0], [7, 12])).toEqual(["masque", "masque", 0]);
+  });
+
+  it("aucune paire de cases affichées ou visibles ne révèle 1 ou 2 (balayage)", () => {
+    for (let v = 0; v <= 9; v++)
+      for (let t = 0; t <= 9; t++)
+        for (let d = 0; d <= t; d++)
+          for (let s = 0; s <= d; s++) {
+            const visibles = v >= 3 ? [v] : [];
+            const vus = protegerEntonnoir([t, d, s], visibles).filter(
+              (c): c is number => typeof c === "number",
+            );
+            for (const a of vus) {
+              expect(a === 1 || a === 2).toBe(false);
+              for (const b of [...vus, ...visibles]) expect([1, 2]).not.toContain(Math.abs(a - b));
+            }
           }
-        }
+  });
+
+  it("le bloc voisin de 28 jours compte : /fr/a et /fr/a/ sont la même page", async () => {
+    const b = base(n(9, { page: "/fr/a" }));
+    b.db.rendezVousArrivee.groupBy = vi.fn(async (a: { by: string[] }) =>
+      a.by[0] === "pageArrivee" ? [{ pageArrivee: "/fr/a/", _count: { _all: 8 } }] : [],
+    );
+    expect(lignes((await ecran(b)).valeur)[0]).toMatchObject({ tenus: "masque" });
+  });
+
+  it("l'écart avec les personnes arrivées masque aussi (1 personne non reçue)", async () => {
+    const r = await lire([
+      ...n(8, { page: "/fr/a" }),
+      ...n(1, { page: "/fr/a", issue: "absent" }, 8),
+    ]);
+    expect(lignes(r)[0]).toMatchObject({ tenus: "masque" });
   });
 });
 
 describe("valeur par page d'arrivée", () => {
+  const neuf = () => [
+    ...n(3, { page: "/fr/a", signee: true }),
+    ...n(3, { page: "/fr/a", devis: true }, 3),
+    ...n(3, { page: "/fr/a" }, 6),
+  ];
+
   it("compte tenus, devis et Journées IA signées, sans montant ni donnée personnelle", async () => {
-    const r = await lire([
-      ...n(3, { page: "/fr/a", signee: true }),
-      ...n(3, { page: "/fr/a", devis: true }, 3),
-      ...n(3, { page: "/fr/a" }, 6),
-    ]);
-    expect(r).toEqual({
-      statut: "ok",
-      lignes: [{ page: "/fr/a", tenus: 9, devis: 6, signees: 3 }],
-    });
+    const r = await lire(neuf());
+    expect(lignes(r)).toEqual([{ page: "/fr/a", tenus: 9, devis: 6, signees: 3 }]);
     const texte = JSON.stringify(r);
-    for (const interdit of ["@", "c-/fr", "uri-", "ev-", "Cents", "€"])
+    for (const interdit of ["@", "c-/fr", "uri-", "Cents", "€"])
       expect(texte).not.toContain(interdit);
   });
 
-  it("deux rendez-vous d'une même personne comptent une fois, sur sa première page", async () => {
-    const meme: Personne[] = Array.from({ length: 4 }, () => ({
-      page: "/fr/a",
-      email: "une@exemple.test",
-      issue: "eu_lieu" as const,
-    }));
-    const r = await lire([...n(3, { page: "/fr/a" }), ...meme]);
-    expect(r).toMatchObject({ lignes: [{ page: "/fr/a", tenus: 4 }] });
+  it("une signature transformée en convention compte ; signée avant l'arrivée, non", async () => {
+    const b = base(neuf());
+    for (const d of b.donnees.devis) if (d["journeeIa"]) d["statut"] = "transforme_convention";
+    expect(lignes((await ecran(b)).valeur)[0]).toMatchObject({ signees: 3 });
+    const b2 = base(neuf());
+    for (const d of b2.donnees.devis)
+      if (d["journeeIa"]) d["acceptedAt"] = new Date("2026-10-01T00:00:00Z");
+    expect(lignes((await ecran(b2)).valeur)[0]).toMatchObject({ devis: 6, signees: 0 });
   });
 
-  it("page de moins de 3 personnes, page privée, apporteur et test interne : absents", async () => {
-    const r = await lire([
-      ...n(2, { page: "/fr/petite" }),
-      ...n(5, { page: "/fr/portail/jeton" }),
-      ...n(5, { page: "/fr/apporteur", type: "apporteur" }),
-      ...n(5, { page: "/fr/test", test: true }),
+  it("devis envoyé avant l'arrivée : non attribué, même accepté après ; sans envoi daté, l'acceptation", async () => {
+    const b = base(neuf());
+    for (const d of b.donnees.devis) d["sentAt"] = new Date("2026-10-01T00:00:00Z");
+    expect(lignes((await ecran(b)).valeur)[0]).toMatchObject({ devis: 0, signees: 0 });
+    const b2 = base(neuf());
+    for (const d of b2.donnees.devis) if (d["journeeIa"]) d["sentAt"] = null;
+    expect(lignes((await ecran(b2)).valeur)[0]).toMatchObject({ devis: 6, signees: 3 });
+  });
+
+  it("un devis au brouillon ne compte pas", async () => {
+    const b = base(neuf());
+    for (const d of b.donnees.devis) d["statut"] = "brouillon";
+    expect(lignes((await ecran(b)).valeur)[0]).toMatchObject({ devis: 0, signees: 0 });
+  });
+
+  it("personne sur sa PREMIÈRE page : pages et dates différentes", async () => {
+    const tard = new Date("2026-11-20T00:00:00Z");
+    const personnes = [0, 1, 2].flatMap((i) => [
+      {
+        page: "/fr/seconde",
+        email: `x${i}@exemple.test`,
+        issue: "eu_lieu" as const,
+        arrivee: tard,
+      },
+      { page: "/fr/premiere", email: `x${i}@exemple.test`, issue: "eu_lieu" as const },
     ]);
-    expect(r).toEqual({ statut: "ok", lignes: [] });
+    expect(lignes(await lire(personnes)).map((l) => l.page)).toEqual(["/fr/premiere"]);
   });
 
-  it("aucune issue connue ou aucun dossier : « indisponible », jamais 0", async () => {
-    const sansIssue = Array.from({ length: 4 }, () => ({ page: "/fr/a" }));
-    expect(await lire(sansIssue)).toMatchObject({
-      lignes: [{ tenus: "indisponible", devis: "indisponible", signees: "indisponible" }],
-    });
-    const sansDossier = Array.from({ length: 4 }, () => ({
+  it("/fr/a et /fr/a/ : une seule page", async () => {
+    const r = await lire([...n(3, { page: "/fr/a" }), ...n(3, { page: "/fr/a/" }, 3)]);
+    expect(lignes(r)).toMatchObject([{ page: "/fr/a", tenus: 6 }]);
+  });
+
+  it("deux adresses d'un même client comptent une fois", async () => {
+    const deux = [0, 1].map((i) => ({
       page: "/fr/a",
+      email: `adresse${i}@exemple.test`,
+      client: "meme-client",
       issue: "eu_lieu" as const,
     }));
-    expect(await lire(sansDossier)).toMatchObject({
-      lignes: [{ tenus: 4, devis: "indisponible", signees: "indisponible" }],
+    const r = await lire([...n(3, { page: "/fr/a" }), ...deux]);
+    expect(lignes(r)[0]).toMatchObject({ tenus: 4 });
+  });
+
+  it("plusieurs invités d'un même rendez-vous : un seul dossier, et un test l'écarte", async () => {
+    const b = base(n(4, { page: "/fr/a" }));
+    const premier = b.donnees.evenements[0] as Ligne;
+    b.donnees.evenements.push({ ...premier, inviteeEmail: "invite@exemple.test" });
+    expect(lignes((await ecran(b)).valeur)[0]).toMatchObject({ tenus: 4 });
+    b.config.clear();
+    const avecTest = await ecran(b, {
+      ...ALLUME,
+      VISIO_ADRESSES_DE_TEST: "invite@exemple.test",
+    });
+    // Ses comptes sont figés : nouvelle base pour relire avec l'adresse de test.
+    expect(lignes(avecTest.valeur)[0]).toMatchObject({ tenus: 3 });
+  });
+
+  it.each([
+    ["apporteur classé", { type: "apporteur" }],
+    ["formateur classé", { type: "formateur" }],
+    ["formateur reconnu à son nom", { type: "autre", nom: "Échange formateur indépendant" }],
+    ["apporteur reconnu à son nom", { type: "autre", nom: "Appel apporteur d'affaires" }],
+    ["candidature liée", { candidature: "cand-1" }],
+    ["rencontre de test", { test: true }],
+  ])("écarté : %s", async (_nom, p) => {
+    expect(lignes(await lire(n(5, { page: "/fr/x", ...p })))).toEqual([]);
+  });
+
+  it("client marqué test interne, adresse de test : écartés", async () => {
+    const b = base(n(5, { page: "/fr/x" }));
+    for (let i = 0; i < 5; i++) b.donnees.tests.push({ clientId: `c-/fr/x-${i}` });
+    expect(lignes((await ecran(b)).valeur)).toEqual([]);
+    const adresses = [0, 1, 2, 3, 4].map((i) => `/fr/x-${i}@exemple.test`).join(",");
+    const r = await lire(n(5, { page: "/fr/x" }), {
+      ...ALLUME,
+      VISIO_ADRESSES_DE_TEST: adresses,
+    });
+    expect(lignes(r)).toEqual([]);
+  });
+
+  it("page de moins de 3 personnes ou privée : absente", async () => {
+    const r = await lire([...n(2, { page: "/fr/petite" }), ...n(5, { page: "/fr/portail/jeton" })]);
+    expect(lignes(r)).toEqual([]);
+  });
+
+  it("rattachement seulement proposé : devis et signatures « indisponible »", async () => {
+    const r = await lire(n(5, { page: "/fr/a", rattachement: "propose", signee: true }));
+    expect(lignes(r)[0]).toMatchObject({
+      tenus: 5,
+      devis: "indisponible",
+      signees: "indisponible",
     });
   });
 
-  it("un devis antérieur à l'arrivée n'est pas attribué à la page", async () => {
-    const { db } = base(n(4, { page: "/fr/a", devis: true }));
-    db.devis.findMany = vi.fn(async () =>
-      [0, 1, 2, 3].map((i) => ({
-        clientId: `c-/fr/a-${i}`,
-        sentAt: new Date("2026-01-01T00:00:00Z"),
-        acceptedAt: null,
-        journeeIa: false,
-        statut: "envoye",
-      })),
-    );
-    const r = await lireProspects({ prisma: db as never, maintenant: MAINTENANT, env: ALLUME });
-    expect(r.valeur).toMatchObject({ lignes: [{ tenus: 4, devis: 0, signees: 0 }] });
+  it("une partie seulement des reçus a une fiche client : « indisponible », pas un faux chiffre", async () => {
+    const sansFiche = [0, 1, 2].map(() => ({ page: "/fr/a", issue: "eu_lieu" as const }));
+    const r = await lire([...n(3, { page: "/fr/a" }), ...sansFiche]);
+    expect(lignes(r)[0]).toMatchObject({
+      tenus: 6,
+      devis: "indisponible",
+      signees: "indisponible",
+    });
+  });
+
+  it("un seul rendez-vous passé sans issue, ou sans date : toute la ligne « indisponible »", async () => {
+    for (const rdv of [RDV, null]) {
+      const r = await lire([...n(6, { page: "/fr/a" }), { page: "/fr/a", rdv }]);
+      expect(lignes(r)[0]).toMatchObject(TOUT_INDISPONIBLE);
+    }
+  });
+
+  it("un rendez-vous à venir sans issue ne rend rien indisponible", async () => {
+    const r = await lire([
+      ...n(6, { page: "/fr/a" }),
+      ...[0, 1, 2].map(() => ({ page: "/fr/a", rdv: new Date("2027-01-10T00:00:00Z") })),
+    ]);
+    expect(lignes(r)[0]).toMatchObject({ tenus: 6 });
+  });
+
+  it("rendez-vous introuvable en base : « indisponible »", async () => {
+    const b = base(n(6, { page: "/fr/a" }));
+    b.donnees.arrivees.push({ eventUri: "uri-perdu", pageArrivee: "/fr/a", createdAt: AVANT });
+    expect(lignes((await ecran(b)).valeur)[0]).toMatchObject(TOUT_INDISPONIBLE);
+  });
+
+  it("rendez-vous reporté deux fois : suivi jusqu'au dernier", async () => {
+    const b = base(n(3, { page: "/fr/a", signee: true }));
+    for (let i = 0; i < 3; i++) {
+      const uri = b.donnees.arrivees[i]?.["eventUri"] as string;
+      const dernier = `${uri}-c`;
+      const e = b.donnees.evenements.find((x) => x["eventUri"] === uri) as Ligne;
+      const r = b.donnees.rencontres.find((x) => x["calendlyEventUri"] === uri) as Ligne;
+      b.donnees.evenements.push({ ...e, eventUri: `${uri}-b`, suivi: null, status: "canceled" });
+      b.donnees.evenements.push({ ...e, eventUri: dernier });
+      e["suivi"] = null;
+      r["calendlyEventUri"] = dernier;
+      b.donnees.reports.push(
+        { ancienEventUri: uri, nouvelEventUri: `${uri}-b` },
+        { ancienEventUri: `${uri}-b`, nouvelEventUri: dernier },
+      );
+    }
+    expect(lignes((await ecran(b)).valeur)[0]).toMatchObject({ tenus: 3, devis: 3, signees: 3 });
+  });
+
+  it("plafond de lignes dépassé : « indisponible », jamais un compte tronqué", async () => {
+    const b = base([]);
+    for (let i = 0; i <= MAX_LIGNES_ENTONNOIR; i++)
+      b.donnees.arrivees.push({ eventUri: `u${i}`, pageArrivee: "/fr/a", createdAt: AVANT });
+    expect((await ecran(b)).valeur).toEqual({ statut: "indisponible" });
+  });
+
+  it("comptes figés pour la semaine : un changement en cours de semaine ne se voit pas", async () => {
+    const b = base(neuf());
+    const lundi = await ecran(b);
+    b.donnees.devis.length = 0;
+    const jeudi = await ecran(b, ALLUME, new Date("2026-12-24T12:00:00Z"));
+    expect(jeudi.valeur).toEqual(lundi.valeur);
+    const apres = await ecran(b, ALLUME, new Date("2026-12-29T12:00:00Z"));
+    expect(lignes(apres.valeur)[0]).toMatchObject({ devis: 0 });
+    // Ce qui est gardé en base est déjà masqué et sans donnée personnelle.
+    expect(JSON.stringify([...b.config.values()])).not.toMatch(/@|c-\/fr|uri-/);
+  });
+
+  it("ce qui s'est passé depuis lundi n'est pas compté", async () => {
+    const b = base(neuf());
+    for (const d of b.donnees.devis) {
+      d["sentAt"] = new Date("2026-12-22T00:00:00Z");
+      d["acceptedAt"] = null;
+    }
+    expect(lignes((await ecran(b)).valeur)[0]).toMatchObject({ devis: 0 });
   });
 
   it("panne de lecture : indisponible", async () => {
-    const { db } = base(n(4, { page: "/fr/a" }));
-    db.devis.findMany = vi.fn(async () => {
+    const b = base(n(4, { page: "/fr/a" }));
+    b.db.devis.findMany = vi.fn(async () => {
       throw new Error("panne");
     });
-    const r = await lireProspects({ prisma: db as never, maintenant: MAINTENANT, env: ALLUME });
-    expect(r.valeur).toEqual({ statut: "indisponible" });
+    expect((await ecran(b)).valeur).toEqual({ statut: "indisponible" });
   });
 });
