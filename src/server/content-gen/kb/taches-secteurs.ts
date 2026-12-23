@@ -1,7 +1,7 @@
 /**
  * Tâches concrètes par secteur (champ `taches` de la matrice des douleurs).
  *
- * Chaque entrée : « tâche : avant → après ». L'outil PRÉPARE, la personne VALIDE. Aucun chiffre.
+ * Chaque entrée : « tâche : avant → après ». Rien ne part sans l'accord de la personne. Aucun chiffre.
  * Au moins 8 par secteur : jamais seulement les devis. Les secteurs qui en regroupent deux
  * (BTP et immobilier ; industrie et logistique) donnent les deux moitiés.
  * Module PUR : de la donnée seulement. Utilisé par `prompt-augmentation.ts` (une seule fiche de
@@ -159,7 +159,7 @@ export function serialiserFicheSecteur(secteur: Secteur): string {
   if (!taches || taches.length === 0) return "";
   return [
     `=== SECTEUR VISÉ : ${libelleSecteur(secteur)} ===`,
-    "Un seul secteur par contenu. Tâches concrètes de ce métier (avant → après) : choisissez-en UNE, nommez-la, et variez d'un contenu à l'autre. L'outil prépare, la personne valide.",
+    "Un seul secteur par contenu. Tâches concrètes de ce métier (avant → après) : choisissez-en UNE, nommez-la, et variez d'un contenu à l'autre. Rien ne part sans l'accord de la personne.",
     ...taches.map((t) => `- ${t}`),
   ].join("\n");
 }

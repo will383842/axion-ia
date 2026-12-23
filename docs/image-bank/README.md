@@ -117,6 +117,25 @@ public /galerie/[slug]/telecharger
 - `pnpm lhci` (lighthouserc.json + URLs `/galerie` ajoutées Sprint 6)
 - `pnpm bundle:check` (size-limit galerie ≤ 75 KB gz/route)
 
+## Contrôle en ligne et indexation
+
+```bash
+# Lecture seule : l'accueil de la galerie, ses vues, chaque fiche et son image.
+node scripts/image-bank/controle-en-ligne.mjs
+# Chaque adresse de tous les plans du site (plus long).
+node scripts/image-bank/controle-en-ligne.mjs --portee=tout
+# IndexNow des pages d'image : essai à blanc, affiche la liste et n'envoie rien.
+SKIP_ENV_VALIDATION=true pnpm exec tsx scripts/image-bank/indexnow-images.ts
+```
+
+- Le contrôle rend 0 (tout passe), 1 (au moins un défaut) ou 2 (le script a échoué). Il vérifie
+  statut, h1, canonique, noindex, données structurées, fichier de l'image et accès des robots d'IA.
+- « À VÉRIFIER » : un robot d'IA est refusé alors que `robots.txt` l'autorise. Le script ne fait
+  que porter son nom ; le pare-feu peut refuser cette copie et laisser passer le vrai robot.
+- L'envoi IndexNow est éteint. Il demande à la fois `--envoyer`, `INDEXNOW_IMAGES_ENABLED=true`,
+  `INDEXNOW_KEY` et le fichier d'état du cron (`INDEXNOW_ETAT_FICHIER`). Aucun workflow ne le lance :
+  le cron quotidien signale déjà les pages d'image modifiées.
+
 ## Env vars
 
 Voir `.env.example`. Variables image-bank :

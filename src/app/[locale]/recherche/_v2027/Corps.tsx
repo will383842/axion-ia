@@ -6,8 +6,12 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
+import { extraitAffichable } from "@/lib/knowledge/extrait-affichable";
+import { titreAffichable } from "@/lib/knowledge/titre-affichable";
 import { searchSite } from "@/lib/search/site-search";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 
+import { libelleType2027 } from "../../connaissances/_v2027/contenu-2027";
 import { Icone, Pastille } from "../../contact/_v2027/icones";
 import * as c from "./contenu-2027";
 import { jsonLdRecherche2027 } from "./jsonld-2027";
@@ -125,9 +129,13 @@ export async function CorpsRecherche2027({ q }: { q?: string | undefined }) {
                     {res.kb.map((h) => (
                       <li key={h.translationId}>
                         <Link href={`/fr/connaissances/${h.slug}`} prefetch={false}>
-                          <span className="cr-type">{String(h.type).replaceAll("_", " ")}</span>
-                          {h.title}
-                          {h.excerpt ? <small>{h.excerpt}</small> : null}
+                          <span className="cr-type">
+                            {libelleType2027(String(h.type), h.slug, c.TYPE_INCONNU)}
+                          </span>
+                          {titreAffichable(h.title)}
+                          {h.excerpt ? (
+                            <small>{extraitAffichable(sansDocumentsInternes(h.excerpt))}</small>
+                          ) : null}
                         </Link>
                       </li>
                     ))}
@@ -146,7 +154,7 @@ export async function CorpsRecherche2027({ q }: { q?: string | undefined }) {
                     {res.services.map((s) => (
                       <li key={s.href}>
                         <Link href={fr(s.href)} prefetch={false}>
-                          {s.name}
+                          {c.nomService(s)}
                         </Link>
                       </li>
                     ))}
