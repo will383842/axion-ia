@@ -667,7 +667,7 @@
 .p27 .hg{padding:16px 18px}
 .p27 .hg:nth-child(even){translate:0 14px}}
 
-/* ── 2. Les six prestations : grille bento ────────────────────────────────────────────────────────────────── */
+/* ── 2. Les cinq offres : grille bento ──────────────────────────────────────────────────────────────────────── */
 .p27 .faisons{padding-block:var(--s-6) calc(var(--s-8) + var(--arc))}
 .p27 .faisons .h2.petit{max-width:none}
 .p27 .bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;grid-auto-flow:dense}
@@ -683,13 +683,12 @@
 .p27 .bento .pc.ved .pc-va{display:grid;top:auto;bottom:16px;right:16px;width:44px;height:44px}
 .p27 .bento .pc.ved .pc-va svg{width:22px;height:22px}
 .p27 .bento .pc-tag{left:12px;top:12px}
-/* la tuile large, sombre : image et texte côte à côte */
-.p27 .bento .pc-mise-en-place{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);align-items:stretch;background:var(--color-mocha);border-color:var(--color-mocha);color:var(--color-mocha-fg)}
-.p27 .bento .pc-mise-en-place .pc-img{height:100%;object-fit:cover}
-.p27 .bento .pc-mise-en-place .pc-b{justify-content:center}
+/* cinq cartes : la Journée IA sur toute la ligne, puis quatre cartes en 2 × 2 (téléphone, tablette) ; sur ordinateur,
+   la tuile sombre devient large (image et texte côte à côte) et ferme le rectangle, sans case vide */
+.p27 .bento .pc-mise-en-place{background:var(--color-mocha);border-color:var(--color-mocha);color:var(--color-mocha-fg)}
 .p27 .bento .pc-mise-en-place .pc-b p{color:var(--color-hm-ivoire-doux)}
 .p27 .bento .pc-mise-en-place:focus-within{outline-color:var(--color-terracotta)}
-.p27 .bento .pc-coaching-ia{background:var(--color-terracotta-soft)}
+.p27 .bento .pc-automatisations{background:var(--color-terracotta-soft)}
 /* chaque offre se prend seule : la ligne sous le titre ; la ligne « sur devis » en pied de carte */
 .p27 .faisons .h2.petit:has(+ .f-seul){margin-bottom:var(--s-2)}
 .p27 .faisons .f-seul{margin-bottom:var(--s-5);font:600 1.0625rem/1.35 var(--font-sans);color:var(--color-fg-soft);text-wrap:balance}
@@ -698,7 +697,9 @@
 .p27 .bento .pc.ved{grid-column:1/3;grid-row:1/3}
 .p27 .bento .pc.ved .pc-img{flex:1;min-height:0;object-fit:cover}
 .p27 .bento .pc.ved .pc-b{flex:none;padding:22px 24px 24px}
-.p27 .bento .pc-mise-en-place{grid-column:span 2}
+.p27 .bento .pc-mise-en-place{grid-column:span 3;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);align-items:stretch}
+.p27 .bento .pc-mise-en-place .pc-img{height:100%;object-fit:cover}
+.p27 .bento .pc-mise-en-place .pc-b{justify-content:center}
 .p27 .bento .pc .pc-t{font-size:1.125rem}
 .p27 .bento .pc-mise-en-place .pc-t{font-size:1.375rem}
 .p27 .bento .pc-b{padding:14px 16px 18px}

@@ -2,6 +2,7 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutationDeCharge } from "../salutation-de-charge";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
@@ -15,7 +16,6 @@ const COPY = {
   fr: {
     title: "Annulation confirmée",
     preview: "Aucun débit supplémentaire. Le sort de l'acompte est précisé dans le message.",
-    intro: (n: string) => `Bonjour ${n},`,
     body: "Nous confirmons l'annulation de votre intervention. Aucun débit supplémentaire ne sera effectué.",
     refundYes: (p: number) =>
       `Remboursement de l'acompte : ${p} %. Traitement sous 5 à 10 jours ouvrés sur le moyen de paiement initial.`,
@@ -27,7 +27,6 @@ const COPY = {
   en: {
     title: "Cancellation confirmed",
     preview: "No further charges. What happens to the deposit is set out inside.",
-    intro: (n: string) => `Hello ${n},`,
     body: "We confirm the cancellation of your session. No further charges will be made.",
     refundYes: (p: number) =>
       `Deposit refund: ${p}%. Processed within 5 to 10 business days to the original payment method.`,
@@ -66,7 +65,7 @@ export function CancellationConfirmedByUserEmail({
         {p.refundPercentage > 0 ? t.refundYes(p.refundPercentage) : t.refundNo}
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        {t.intro(p.contactName)}
+        {salutationDeCharge(payload, locale)}
         <br />
         {t.next}
       </Text>

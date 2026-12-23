@@ -10,6 +10,7 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutationDeCharge } from "../salutation-de-charge";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
@@ -35,7 +36,6 @@ const COPY = {
   fr: {
     titleFacture: "Votre facture Axion-IA.com",
     titleAvoir: "Votre avoir Axion-IA.com",
-    intro: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
     bodyFacture: (num: string, montant: string) =>
       `Veuillez trouver ci-joint votre facture ${num}${montant ? ` d'un montant de ${montant}` : ""}, au format PDF.`,
     bodyAvoir: (num: string, montant: string) =>
@@ -55,7 +55,6 @@ const COPY = {
   en: {
     titleFacture: "Your Axion-IA.com invoice",
     titleAvoir: "Your Axion-IA.com credit note",
-    intro: (n: string) => (n ? `Hello ${n},` : "Hello,"),
     bodyFacture: (num: string, montant: string) =>
       `Please find attached your invoice ${num}${montant ? ` for ${montant}` : ""}, in PDF format.`,
     bodyAvoir: (num: string, montant: string) =>
@@ -108,7 +107,7 @@ export function FactureEnvoiEmail({
       <Text style={emailStyles.paragraphStyle}>
         {estAvoir ? t.bodyAvoir(num, montant) : t.bodyFacture(num, montant)}
       </Text>
-      <Text style={emailStyles.paragraphStyle}>{t.intro(field(p, "clientNom", ""))}</Text>
+      <Text style={emailStyles.paragraphStyle}>{salutationDeCharge(payload, locale)}</Text>
       {message !== "" &&
         message.split("\n").map((line, i) => (
           <Text key={i} style={emailStyles.paragraphStyle}>

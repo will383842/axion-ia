@@ -13,6 +13,7 @@ import {
   CLE_DEROGATION_RESERVES,
   derogationReservesValide,
 } from "../fact-check/derogation-reserves";
+import { refusFaitDementi } from "../faits-dementis";
 import { readContentGenConfigDirect } from "../config-store";
 import { seuilMinDepuisReglage } from "../quality/reglages-boucle-defauts";
 import { entreeJournalApprobation, type PortsApprobation } from "./approbation";
@@ -69,6 +70,7 @@ export function creerPortsApprobation(): PortsApprobation {
     },
     seuilBoucle: lireSeuil,
     fileDisponible: () => Boolean(process.env.REDIS_URL),
+    faitDementi: (reviewId) => refusFaitDementi(prisma, reviewId),
     approuver: async (reviewId, validateurId, options) => {
       // Seuil rejoué dans la requête atomique (note inconnue : pas de refus).
       const seuil = await lireSeuil();

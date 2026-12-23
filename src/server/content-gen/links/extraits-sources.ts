@@ -8,7 +8,7 @@
 import { createHash } from "node:crypto";
 import { lookup } from "node:dns/promises";
 import { ALL_EXTERNAL_LINKS } from "@/data/external-links/master";
-import { suivreRedirectionsSures, urlHttpsPublique } from "../fact-check/hote-public";
+import { hote, suivreRedirectionsSures, urlHttpsPublique } from "../fact-check/hote-public";
 import { nombresDe } from "../fact-check/nombres";
 
 const PREFIXE = "extrait_source_";
@@ -138,23 +138,60 @@ function extraireDuHtml(html: string): string | null {
   return retenues.length > 0 ? retenues.join(" ") : null;
 }
 
+// ── Pages qui ne comptent pas comme lues ───────────────────────────────────────────────────────
+
+/** Signes d'une page de consentement, anti-robot ou sans JavaScript. */
+const MOTIFS_PAGE_DE_BLOCAGE: ReadonlyArray<RegExp> = [
+  /\b(accept(er|ez|ons)?|refus(er|ez)|param[eé]tr(er|ez)|g[eé]rer|manage|reject)\b[^.!?]{0,40}\bcookies\b/i,
+  /\b(nous utilisons|ce site utilise|we use|this (web)?site uses)\b[^.!?]{0,40}\bcookies\b/i,
+  /captcha/i,
+  /\b(activez|activer|enable)\b[^.!?]{0,30}\bjavascript\b/i,
+  /\bjavascript\b[^.!?]{0,20}(d[eé]sactiv[eé]|disabled|requis|required|n[eé]cessaire)/i,
+  /verify(ing)? (that )?you are (a )?human/i,
+  /access denied|acc[eè]s refus[eé]/i,
+];
+
+export function ressembleAPageDeBlocage(texte: string): boolean {
+  return MOTIFS_PAGE_DE_BLOCAGE.some((m) => m.test(texte));
+}
+
+/** Suffixes publics à deux étages présents au catalogue ou courants. */
+const SUFFIXES_DOUBLES = new Set(["gouv.fr", "asso.fr", "co.uk", "org.uk", "gov.uk", "ac.uk"]);
+
+function domaineEnregistrable(url: string): string {
+  const etages = hote(url).toLowerCase().replace(/\.$/, "").split(".");
+  const n = SUFFIXES_DOUBLES.has(etages.slice(-2).join(".")) ? 3 : 2;
+  return etages.slice(-n).join(".");
+}
+
+/** La redirection a-t-elle mené ailleurs : autre domaine, ou racine au lieu de la page demandée ? */
+export function redirectionHorsPage(demandee: string, finale: string): boolean {
+  if (domaineEnregistrable(demandee) !== domaineEnregistrable(finale)) return true;
+  return new URL(demandee).pathname !== "/" && new URL(finale).pathname === "/";
+}
+
 /** Lit une page et en rend l'extrait. Toute difficulté (refus, délai, taille, type) rend `null`. */
 export async function lireExtrait(url: string, deps: DepsLecture = {}): Promise<string | null> {
   if (!urlHttpsPublique(url)) return null;
   const signal = AbortSignal.timeout(deps.delaiMs ?? DELAI_MS);
   const requeter = deps.requeter ?? requeterHttp;
   try {
-    const { reponse } = await suivreRedirectionsSures(url, {
+    const { reponse, urlFinale } = await suivreRedirectionsSures(url, {
       resoudre: deps.resoudre ?? resoudreDns,
       requeter: (u) => requeter(u, signal),
     });
     const type = reponse.headers.get("content-type") ?? "";
-    if (reponse.status !== 200 || !/^\s*(text\/html|application\/xhtml\+xml)/i.test(type)) {
+    if (
+      reponse.status !== 200 ||
+      !/^\s*(text\/html|application\/xhtml\+xml)/i.test(type) ||
+      redirectionHorsPage(url, urlFinale)
+    ) {
       await reponse.body?.cancel().catch(() => undefined);
       return null;
     }
     const octets = await lireCorps(reponse);
-    return octets ? extraireDuHtml(decoder(octets, type)) : null;
+    const extrait = octets ? extraireDuHtml(decoder(octets, type)) : null;
+    return extrait && !ressembleAPageDeBlocage(extrait) ? extrait : null;
   } catch {
     return null;
   }
@@ -227,6 +264,38 @@ export function extraitDe(id: string): string | null {
   return age <= VALIDITE_MS ? e.extrait : null;
 }
 
+export function cacheExtraitsCharge(): boolean {
+  return hydrateLe > 0;
+}
+
+/** Avertit (sans lever) quand aucune source lue n'est disponible. */
+export function avertirSiAucuneSourceLue(nombre: number): void {
+  if (nombre > 0) return;
+  const cause = cacheExtraitsCharge()
+    ? "aucun extrait valide en base"
+    : "cache des extraits pas encore chargé";
+  console.warn(`[extraits-sources] 0 source lue : ${cause}.`);
+}
+
+/**
+ * Attend le chargement du cache et rend le nombre de sources lues disponibles (pour le worker de
+ * génération). Réglage éteint : 0, sans lecture en base. Ne lève jamais.
+ */
+export async function attendreExtraits(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): Promise<number> {
+  if (!sourcesAvecExtraitActif(env)) return 0;
+  await hydraterExtraits();
+  const nombre = [...cache.keys()].filter((id) => extraitDe(id)).length;
+  avertirSiAucuneSourceLue(nombre);
+  return nombre;
+}
+
+/** Retire les caractères nuls et les demi-codes Unicode isolés (refusés par la base). */
+export function nettoyerTexte(texte: string): string {
+  return texte.replaceAll("\u0000", "").replace(/\p{Surrogate}/gu, "");
+}
+
 /**
  * Relit les sources du catalogue et enregistre les extraits obtenus. Un échec laisse l'ancien
  * extrait en place : il expire de lui-même au bout de 90 jours.
@@ -234,30 +303,41 @@ export function extraitDe(id: string): string | null {
 export async function rafraichirExtraits(
   deps: DepsLecture = {},
   liens: ReadonlyArray<{ readonly id: string; readonly url: string }> = ALL_EXTERNAL_LINKS,
-): Promise<{ lus: number; total: number }> {
+): Promise<{ lus: number; total: number; erreurs: number }> {
   const { prisma } = await import("@/lib/prisma");
   const file = [...liens];
   let lus = 0;
+  let erreurs = 0;
   const travailler = async () => {
     for (let lien = file.shift(); lien; lien = file.shift()) {
-      const extrait = await lireExtrait(lien.url, deps);
-      if (!extrait) continue;
-      const value = {
-        url: lien.url,
-        extrait,
-        luLe: new Date().toISOString(),
-        empreinte: createHash("sha256").update(extrait).digest("hex"),
-      };
-      const key = `${PREFIXE}${lien.id}`;
-      await prisma.contentGenConfig.upsert({
-        where: { key },
-        create: { key, value },
-        update: { value },
-      });
-      cache.set(lien.id, value);
-      lus += 1;
+      // Une erreur sur une source ne fait perdre ni le bilan ni le reste de la file.
+      try {
+        const lu = await lireExtrait(lien.url, deps);
+        const extrait = lu ? nettoyerTexte(lu) : "";
+        if (!extrait) continue;
+        const value = {
+          url: lien.url,
+          extrait,
+          luLe: new Date().toISOString(),
+          empreinte: createHash("sha256").update(extrait).digest("hex"),
+        };
+        const key = `${PREFIXE}${lien.id}`;
+        await prisma.contentGenConfig.upsert({
+          where: { key },
+          create: { key, value },
+          update: { value },
+        });
+        cache.set(lien.id, value);
+        lus += 1;
+      } catch (err) {
+        erreurs += 1;
+        console.warn(
+          `[extraits-sources] source ${lien.id} non enregistrée :`,
+          err instanceof Error ? err.message : String(err),
+        );
+      }
     }
   };
   await Promise.all(Array.from({ length: EN_PARALLELE }, travailler));
-  return { lus, total: liens.length };
+  return { lus, total: liens.length, erreurs };
 }
