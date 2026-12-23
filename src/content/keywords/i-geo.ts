@@ -400,7 +400,7 @@ export const KW_GEO_I: KeywordSeed[] = [
       h1: "Contacter Axion-IA pour une intervention sur site ou en distanciel",
       metaTitle: "Contact Axion-IA : intervention France | axion-ia.com",
       metaDescription:
-        "Axion-IA intervient sur site partout en France et en distanciel pour l'Europe. Premier échange gratuit, en visio ou au téléphone.",
+        "Axion-IA.com intervient sur site partout en France et en distanciel pour l'Europe. Premier échange gratuit, en visio ou au téléphone.",
       h2Variants: [
         "Zones d'intervention France et Europe",
         "Formats d'intervention : sur site, distanciel, hybride",

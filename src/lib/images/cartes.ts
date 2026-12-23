@@ -43,7 +43,7 @@ export const CARTES = {
       sousTitre: "Un premier échange en visio ou au téléphone.",
       rubrique: "audit",
       objet: "Premier échange",
-      cachet: "Échange offert",
+      cachet: "Échange gratuit",
     },
   }),
   "tour-france-ia": carte({

@@ -48,7 +48,7 @@ describe("T-07 recherche d'offre (déterministe, sans LLM)", () => {
     expect(r.cards.every((c) => c.urlFR.startsWith("/fr"))).toBe(true);
     // R7 (08/11/2026) : aucun montant au public hors Journée IA.
     expect(r.cards.every((c) => c.prix === "Sur devis" || c.id === "journee-ia")).toBe(true);
-    expect(r.text).toMatch(/sur devis, après un échange gratuit, sans engagement/);
+    expect(r.text).toMatch(/sur devis, après un échange gratuit\./);
     expect(r.rdvUrl).toBeDefined();
     // D-CONFIRM : pas de raccourci → on annonce et on demande avant d'envoyer.
     expect(r.sendLinks).toBe(false);

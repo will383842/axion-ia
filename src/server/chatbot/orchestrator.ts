@@ -242,7 +242,7 @@ export async function handleTurn(
       const questionDePrix =
         slots.prixMin !== undefined || slots.prixMax !== undefined || slots.tri !== undefined;
       const text = questionDePrix
-        ? "Hormis la Journée IA, nos offres sont sur devis, après un échange gratuit, sans engagement. " +
+        ? "Hormis la Journée IA, nos offres sont sur devis, après un échange gratuit. " +
           (sent
             ? "Voici celles qui peuvent vous intéresser :"
             : `J'en ai ${cards.length} qui peu${cards.length > 1 ? "vent" : "t"} vous intéresser. Souhaitez-vous les liens ?`)

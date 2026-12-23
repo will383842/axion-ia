@@ -130,7 +130,7 @@ chatbotTools.register<typeof CapturerLeadInputSchema._type>({
 chatbotTools.register<typeof ProposerRdvInputSchema._type>({
   name: "proposer_rdv",
   description:
-    "Renvoie le lien de prise de rendez-vous (échange gratuit, sans engagement). " +
+    "Renvoie le lien de prise de rendez-vous (échange gratuit). " +
     "N'effectue aucune réservation serveur — oriente vers la page FR.",
   schema: ProposerRdvInputSchema,
   handler: async (input) => proposerRdv(input),
