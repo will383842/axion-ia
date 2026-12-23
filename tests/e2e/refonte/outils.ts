@@ -7,8 +7,22 @@ import { loginAsAdmin } from "../fixtures/admin-auth";
 
 /** Outils des tests e2e des pages v2027 (aperçu admin). Projet `chromium` seulement (cookie d'aperçu `Secure`). */
 
-/** Connexion admin (base semée), puis cookie d'aperçu : `GET /api/refonte/apercu?on=1`. */
+/**
+ * Points de mesure d'audience, limités en débit PAR IP (`/api/vitals` : 300 par minute, `/api/funnel` : 120). Les workers
+ * Playwright partagent la même IP : sous charge, la mesure reçoit 429 et l'erreur console fait rougir un test sans rapport.
+ */
+const POINTS_DE_MESURE = ["**/api/vitals", "**/api/funnel"] as const;
+
+/** Répond 204 (comme le vrai serveur) aux envois de mesure, sans les transmettre. À poser avant la navigation. */
+async function neutraliserMesures(page: Page): Promise<void> {
+  for (const adresse of POINTS_DE_MESURE) {
+    await page.route(adresse, (route) => route.fulfill({ status: 204 }));
+  }
+}
+
+/** Mesures neutralisées, connexion admin (base semée), puis cookie d'aperçu : `GET /api/refonte/apercu?on=1`. */
 export async function activerApercu(page: Page): Promise<void> {
+  await neutraliserMesures(page);
   await loginAsAdmin(page);
   const r = await page.goto("/api/refonte/apercu?on=1");
   expect(r?.ok()).toBe(true);
