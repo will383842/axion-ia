@@ -5,7 +5,8 @@
  * UNE seule correction aujourd'hui : retirer du plan du site une adresse CASSÉE. Conditions, toutes :
  * proposition « retirer_du_plan » ouverte de la DERNIÈRE semaine, vieille d'au moins 24 h ; le MÊME
  * motif (404 ou 410, 301 ou 308, noindex) vu par DEUX contrôles du plan terminés à deux jours
- * différents ; pas de bond du nombre d'écarts ; aucun clic sur 90 jours ; jamais l'accueil ; mode
+ * différents, puis par une relecture juste avant le retrait ; pas de bond du nombre d'écarts ;
+ * clics connus et nuls sur 90 jours ; jamais l'accueil ; mode
  * `auto_borne`, disjoncteur fermé, pas d'arrêt d'urgence ; au plus `PLAFOND_JOUR` par jour.
  *
  * Retour arrière : « Remettre au plan » ou « Écarter » à l'écran, remise automatique après deux
@@ -35,6 +36,8 @@ export const CHAMP_RETRAIT = "retrait_du_plan";
 /** Plafond de canari (14 premiers jours) ; le plan autorise 20 ensuite. */
 export const PLAFOND_JOUR = 5;
 export const JOURS_SANS_CLIC = 90;
+/** Google publie ses clics avec 2 à 3 jours de retard ; au-delà de 10 jours, le relevé est en panne. */
+const JOURS_CLICS_RECENTS = 10;
 export const CLE_PLAN_LECTURE = "seo:plan-retraits-lecture";
 const CLE_VERROU = "seo_plan_retraits";
 const AGE_MIN_MS = 24 * 3600 * 1000;
@@ -153,7 +156,7 @@ export async function remettreAuPlan(
   });
 }
 
-/** Relit chaque adresse retirée (elle n'est plus au plan, donc plus au contrôle du plan). */
+/** Relit une adresse : avant son retrait, puis chaque jour (retirée, elle échappe au contrôle du plan). */
 async function relire(f: typeof fetch, r: RetraitPlan): Promise<"saine" | "cassee" | "inconnue"> {
   const url = `${SITE_URL.replace(/\/$/, "")}${r.chemin}`;
   const o = await obtenir(f, url, "GET");
@@ -234,7 +237,10 @@ export async function tacheCorrectionsAuto(
             ? "ecran"
             : lu === "saine" && saineLe && saineLe < aujourdhui
               ? DECIDE_PAR_K10
-              : null;
+              : // Périmé et toujours pas reconfirmé : le plan l'ignore déjà, la liste doit le dire aussi.
+                lu === "inconnue" && retraitsConfirmes([r], maintenant).length === 0
+                ? DECIDE_PAR_K10
+                : null;
           if (retour) {
             await journaliserRemise(t, r.chemin, retour, maintenant);
             planDe(r);
@@ -268,7 +274,8 @@ export async function tacheCorrectionsAuto(
     const planDuChemin = new Map<string, string>();
     for (const e of ecarts) {
       const motif = motifConfirme(e.motif, e.detail);
-      if (!motif || !PLAN_FILTRE.test(e.sousPlan ?? "")) continue;
+      // Le retrait se fait par chemin : l'écart d'une adresse à paramètres ne dit rien de la page nue.
+      if (!motif || e.url.includes("?") || !PLAN_FILTRE.test(e.sousPlan ?? "")) continue;
       casses[pathDe(e.url)] = motif;
       planDuChemin.set(pathDe(e.url), e.sousPlan!);
     }
@@ -334,6 +341,13 @@ export async function tacheCorrectionsAuto(
       (async () => (await lireDisjoncteur({ prisma, maintenant, env })).declenche);
     if (await disjoncte()) return await fini();
 
+    // Aucun jour récent en base : les clics sont inconnus, pas nuls. Aucun retrait.
+    const jourRecent = await prisma.gscPageJour.findFirst({
+      where: { date: { gte: new Date(maintenant.getTime() - JOURS_CLICS_RECENTS * 864e5) } },
+      select: { id: true },
+    });
+    if (!jourRecent) return await fini();
+
     // Présence d'au moins un clic, pas un total (aucun second calcul des clics).
     const cliquees = new Set(
       (
@@ -352,6 +366,10 @@ export async function tacheCorrectionsAuto(
     const debutJour = new Date(`${aujourdhui}T00:00:00.000Z`);
     for (const c of candidats) {
       if (cliquees.has(c.chemin)) continue;
+      if (retirees >= PLAFOND_JOUR) break;
+      // Relue juste avant : elle a pu être réparée depuis le contrôle de la nuit.
+      const lu = await relire(f, { ...c, le: maintenant.toISOString() });
+      if (lu !== "cassee") continue;
       const plan = planDuChemin.get(c.chemin)!;
       const fait = await prisma.$transaction(async (tx) => {
         const t = tx as unknown as Tx;

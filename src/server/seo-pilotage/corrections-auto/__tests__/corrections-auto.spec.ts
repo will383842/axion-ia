@@ -52,6 +52,8 @@ function faux(o: {
   /** Contrôle terminé de la veille : par défaut, les mêmes écarts qu'aujourd'hui. */
   veille?: Record<string, string> | null;
   historique?: number[];
+  /** Faux : aucun jour récent de clics en base (relevé Google éteint ou en panne). */
+  clicsConnus?: boolean;
 }) {
   const ecarts =
     o.ecarts ??
@@ -127,6 +129,7 @@ function faux(o: {
     },
     gscPageJour: {
       findMany: async () => (o.clics ?? []).map((chemin) => ({ chemin })),
+      findFirst: async () => (o.clicsConnus === false ? null : { id: 1 }),
     },
   };
   const prisma = { ...base, $transaction: async (f: (tx: unknown) => unknown) => f(base) };
@@ -259,7 +262,7 @@ describe("K10-auto : ce qui ne confirme pas un retrait (relecture 381)", () => {
       opps: [opp("/fr/a", {}, "redirection")],
       ecarts: [{ url: URL_DE("/fr/a"), motif: "redirection", detail: "301", sousPlan: sp }],
     });
-    await lancer(f);
+    await lancer(f, ENV, { fetchImpl: reponse(301) as typeof fetch });
     expect(retires(f.config)).toEqual(["/fr/a"]);
   });
 });
@@ -332,6 +335,39 @@ describe("K10-auto : audit de sécurité (K1) une page saine n'est pas retirée"
     await lancer(f, ENV, { fetchImpl: reponse(503) as typeof fetch, maintenant: jours(2) });
     await lancer(f, ENV, { ...sain, maintenant: jours(3) });
     expect(retires(f.config)).toEqual(["/fr/a"]);
+  });
+});
+
+describe("K10-auto : relecture 426", () => {
+  it("adresse réparée depuis le contrôle de la nuit : aucun retrait", async () => {
+    const f = rouge([opp("/fr/a")]);
+    const plus = { fetchImpl: reponse(200) as typeof fetch };
+    expect(await lancer(f, ENV, plus)).toMatchObject({ retirees: 0 });
+    expect(f.journal).toEqual([]);
+  });
+
+  it("clics inconnus (aucun jour récent en base) : aucun retrait", async () => {
+    const f = rouge([opp("/fr/a")], { clicsConnus: false });
+    expect(await lancer(f)).toMatchObject({ retirees: 0 });
+  });
+
+  it("l'écart d'une adresse à paramètres ne condamne pas la page sans paramètre", async () => {
+    const f = rouge([opp("/fr/a")], {
+      ecarts: [{ ...ecart("statut_non_200", "404")[0]!, url: URL_DE("/fr/a?page=9") }],
+    });
+    expect(await lancer(f)).toMatchObject({ retirees: 0 });
+  });
+
+  it("retrait périmé qui ne se reconfirme plus : sorti de la liste et journalisé", async () => {
+    const f = rouge([opp("/fr/a")]);
+    await lancer(f);
+    // La panne a changé de nature (404 puis 503) : ni saine, ni reconfirmée.
+    const plus = { fetchImpl: reponse(503) as typeof fetch };
+    await lancer(f, ENV, { ...plus, maintenant: jours(2) });
+    expect(retires(f.config)).toEqual(["/fr/a"]);
+    expect(await lancer(f, ENV, { ...plus, maintenant: jours(4) })).toMatchObject({ remises: 1 });
+    expect(retires(f.config)).toEqual([]);
+    expect(f.journal[0]).toMatchObject({ etat: "annulee", annulePar: "k10_auto" });
   });
 });
 
