@@ -95,7 +95,7 @@ export function GrilleImages2027({
               <figcaption>
                 <p>
                   <Link href={href} prefetch={false}>
-                    {titre}
+                    {texteFini(titre)}
                   </Link>
                 </p>
               </figcaption>

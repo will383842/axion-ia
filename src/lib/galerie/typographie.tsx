@@ -59,10 +59,12 @@ export function ficheMarquee<T extends TextesMarques>(fiche: T): T {
   };
 }
 
-/** Texte aux espaces insécables, coupé là où un morceau (nom de la marque, « start-up », « rendez-vous ») ne doit jamais l'être. */
+/** Texte aux espaces insécables, coupé là où un morceau (nom de la marque, « start-up », « rendez-vous ») ne doit jamais l'être.
+ * Le morceau emporte le signe qui le suit (« : ; ? ! » avec son espace insécable) : en `inline-block` (vignettes), le
+ * navigateur peut couper juste après lui, et le signe commencerait la ligne. */
 export function decouperInsecables(texte: string): Array<{ texte: string; insecable: boolean }> {
   return insecables(texte)
-    .split(/(Axion-IA(?:\.com)?[,.)]?|start-up|[Rr]endez-vous)/)
+    .split(/((?:Axion-IA(?:\.com)?[,.)]?|start-up|[Rr]endez-vous)(?:\u00a0[:;?!»])?)/)
     .map((m, i) => ({ texte: m, insecable: i % 2 === 1 }));
 }
 
