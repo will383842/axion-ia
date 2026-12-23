@@ -10,7 +10,7 @@ import { FOUNDER } from "@/lib/brand";
 // aucun résultat chiffré ou promis. Les faits viennent de `content/equipe/williams.ts`.
 function pressReleaseLaunchBody(loc: "fr" | "en"): string {
   if (loc === "fr") {
-    return `Axion-IA.com, start-up française d'intelligence artificielle appliquée à l'entreprise, annonce le lancement de sa plateforme axion-ia.com. Le site présente ce que ses collaborateurs proposent aux dirigeants : des formations, du coaching individuel, des audits IA, la mise en place de solutions sur les outils de l'entreprise et des sites web. La démarche avance pas à pas, sur de vrais dossiers, et le dirigeant décide à chaque étape. Les données sont hébergées dans l'Union européenne.`;
+    return `Axion-IA.com, start-up française d'intelligence artificielle appliquée à l'entreprise, annonce le lancement de sa plateforme axion-ia.com. Le site présente ce que ses collaborateurs proposent aux dirigeants : des formations, du coaching individuel, des audits IA, la mise en place de solutions sur les outils de l'entreprise et des sites web. La démarche avance pas à pas, sur les dossiers de l'entreprise, et le dirigeant décide à chaque étape. Les données sont hébergées dans l'Union européenne.`;
   }
   return `Axion-IA.com, a French start-up working on artificial intelligence applied to business, announces the launch of its platform axion-ia.com. The site presents what its people offer to business leaders: training, individual coaching, AI audits, solutions set up on the company's own tools and websites. The approach moves step by step, on real files, and the business leader decides at every stage. Data is hosted in the European Union.`;
 }
@@ -115,7 +115,7 @@ export const PRESS_PITCH: { fr: PressPitchLocale; en: PressPitchLocale } = {
   fr: {
     eyebrow: "Pitch presse",
     short:
-      "Axion-IA.com (AXION IA SAS) est une start-up française qui aide les dirigeants de TPE et de PME à mettre l'intelligence artificielle en place pas à pas, avec l'équipe qu'ils ont déjà. Ses collaborateurs chiffrent ce que chaque tâche coûte, essaient à petite échelle sur de vrais dossiers, puis installent ce que le dirigeant décide de garder, partout en France.",
+      "Axion-IA.com (AXION IA SAS) est une start-up française qui aide les dirigeants de TPE et de PME à mettre l'intelligence artificielle en place pas à pas, avec l'équipe qu'ils ont déjà. Ses collaborateurs chiffrent ce que chaque tâche coûte, essaient à petite échelle sur les dossiers de l'entreprise, puis installent ce que le dirigeant décide de garder, partout en France.",
     boilerplate:
       "Axion-IA.com (AXION IA SAS) est une start-up française d'intelligence artificielle appliquée à l'entreprise. Fondée et dirigée par Williams Jullin, elle accompagne avec ses collaborateurs les dirigeants de TPE et de PME : Journée IA, mise en place, automatisation, formation et coaching. Sa méthode tient en trois temps : Chiffrer, Essayer, Trancher. Les données sont hébergées dans l'Union européenne. Contact presse : presse@axion-ia.com.",
   },

@@ -256,8 +256,6 @@ export const VITRINES: Readonly<Record<string, ReadonlyArray<string>>> = {
   "formations-ateliers": [
     `${A}photo-formation-ia-salle-conference-participants-eclairage`,
     `${A}photo-formation-ia-equipe-mixte-exercices-pratiques-resultat`,
-    `${A}photo-formateur-ia-presentation-tableau-equipe-entreprise`,
-    `${A}photo-celebration-formation-ia-reussie-equipe-satisfaite`,
     `${A}williams-jullin-journee-ia-sante`,
     `${A}williams-jullin-discussion-atelier-bureau`,
   ],
@@ -321,7 +319,6 @@ export const VITRINES: Readonly<Record<string, ReadonlyArray<string>>> = {
     `${A}graphique-processus-5-etapes-timeline-infographie`,
   ],
   propositions: [
-    `${A}proposition-globe-4-services-formations-audit-implementations-carre`,
     `${A}proposition-booster-productivite-equipes-automatiser-affiche`,
     `${A}proposition-ia-simplifie-interventions-photo-banniere`,
     `${A}proposition-moins-taches-plus-valeur-carre`,
@@ -358,7 +355,6 @@ export const MODULE_DES_VITRINES_HORS_GRAINE: Readonly<Record<string, string>> =
   [`${A}equipe-1to1-une-personne-grandir-competence-performance-photo-carre`]: "un-a-un",
   [`${A}audit-ia-entreprise-prete-intelligence-artificielle-banniere`]: "audits",
   [`${A}graphique-processus-5-etapes-timeline-infographie`]: "graphique",
-  [`${A}proposition-globe-4-services-formations-audit-implementations-carre`]: "proposition",
   [`${A}proposition-booster-productivite-equipes-automatiser-affiche`]: "proposition",
   [`${A}proposition-ia-simplifie-interventions-photo-banniere`]: "proposition",
   [`${A}proposition-moins-taches-plus-valeur-carre`]: "proposition",
@@ -476,12 +472,19 @@ export const MENTION_LOGO_DROITS_RESERVES =
  * (`THEMES` + `VITRINES`), ou listée « logo » hors graine, ou de module `logo` en base.
  * Même source que le classement : aucune liste en dur de plus.
  */
-export function imageEstUnLogo(image: { slug?: string | null; module?: string | null }): boolean {
+export function imageEstUnLogo(image: {
+  slug?: string | null;
+  slugCanonique?: string | null;
+  module?: string | null;
+}): boolean {
   if (image.module === "logo") return true;
-  const slug = image.slug;
-  if (!slug) return false;
-  if (MODULE_DES_VITRINES_HORS_GRAINE[slug] === "logo") return true;
-  return THEMES.some((t) => t.module === "logo" && (VITRINES[t.cle] ?? []).includes(slug));
+  // Le slug d'une traduction peut différer du slug de l'image : les deux sont lus.
+  return [image.slug, image.slugCanonique].some(
+    (slug) =>
+      !!slug &&
+      (MODULE_DES_VITRINES_HORS_GRAINE[slug] === "logo" ||
+        THEMES.some((t) => t.module === "logo" && (VITRINES[t.cle] ?? []).includes(slug))),
+  );
 }
 
 /**

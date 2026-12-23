@@ -17,7 +17,7 @@ export const MAQUETTE_DIRIGEANTS = {
   ],
   pastilles: [
     "Sur site, à distance ou mixte",
-    "Un seul interlocuteur",
+    "Une équipe avec vous",
     "Vos dossiers restent chez vous",
   ],
 } as const;
@@ -54,7 +54,7 @@ export function ficheDirigeants(): FicheTextes {
         numero: "3",
         titre: "Coaching d’un collaborateur clé",
         texte:
-          "Secrétariat, compta, vente : un cahier de prompts et un plan d’action bâtis sur ses vrais dossiers.",
+          "Secrétariat, compta, vente : un cahier de prompts et un plan d’action bâtis sur ses propres dossiers.",
       },
       {
         numero: "4",

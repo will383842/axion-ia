@@ -95,7 +95,7 @@ export const OFFRES_HUB: ReadonlyArray<{
     cle: "formations",
     href: LIENS.formations,
     nom: "Formations IA",
-    texte: "Pour que vos équipes apprennent sur leurs vrais dossiers.",
+    texte: "Pour que vos équipes apprennent sur leurs propres documents.",
   },
   {
     cle: "implementation",

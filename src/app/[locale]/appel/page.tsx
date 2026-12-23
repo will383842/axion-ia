@@ -161,7 +161,6 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       description: isFr
         ? "Vous ne savez plus par où commencer avec l’IA ? Un premier échange gratuit, en visio ou au téléphone : vous repartez avec des pistes concrètes."
         : "A free first call, by video or phone: we take stock of your AI project with the Axion-IA.com team.",
-      alternates: { fr: "/appel", en: "/book-a-call" },
       // Image de partage : carte « offre » du système d'images (`/api/og/images/diagnostic-ia`).
       ...partageCarte("diagnostic-ia", SITE_URL),
     })),
@@ -226,7 +225,7 @@ export default async function AppelPage({ params, searchParams }: Props) {
   const referencable = !choix || estUnChoixPublic(choix);
 
   // Refonte 2027 : le nouveau corps (deux portes, créneaux, FAQ) remplace SEUL le bloc ci-dessous, pour les rendez-vous
-  // publics. Interrupteur éteint : jamais atteint. Les rendez-vous privés (apporteur, salon, formateur, tour) ne changent pas.
+  // publics. Interrupteur éteint : jamais atteint. Les rendez-vous privés (apporteur, salon, formateur, tour) : juste après.
   if (isFr && referencable && (await pageNouvelle("appel", locale))) {
     const { porteDemandee, rendreAppel2027 } = await import("./_v2027/rendre");
     return rendreAppel2027({
@@ -236,6 +235,33 @@ export default async function AppelPage({ params, searchParams }: Props) {
       depuis,
       suivi,
     });
+  }
+
+  const jeton = jetonApporteur ?? jetonFormateur ?? jetonTour;
+
+  // Même gabarit pour un rendez-vous privé, avec les libellés de son type. Ses créneaux mènent à NOTRE formulaire :
+  // réservation directe éteinte, ils tourneraient en rond (`/reserver` renvoie ici), l'ancien corps reste donc servi.
+  if (
+    isFr &&
+    choix &&
+    !referencable &&
+    reservationDirecteActive() &&
+    (await pageNouvelle("appel", locale))
+  ) {
+    const { rendrePrive2027 } = await import("./_v2027/rendre");
+    return (
+      <>
+        {choix === "tour" ? (
+          <ArriveeReservationMesure landing="tour-france-ia" placement={depuis} />
+        ) : null}
+        {await rendrePrive2027({
+          locale,
+          config: configAffichee(choix, nosEmails),
+          resolu,
+          parametresCreneau: parametresDuCreneau(choix, depuis, suivi, jeton),
+        })}
+      </>
+    );
   }
 
   // Sprint Notif Infra 2026-05-26 / fix P1-5 — extraction UTM côté Server.
@@ -301,7 +327,7 @@ export default async function AppelPage({ params, searchParams }: Props) {
             resolu={resolu}
             depuis={depuis}
             suivi={suivi}
-            jeton={jetonApporteur ?? jetonFormateur ?? jetonTour}
+            jeton={jeton}
             nosEmails={nosEmails}
             locale={locale}
             isFr={isFr}
@@ -364,6 +390,27 @@ function lienDuChoix(
   suivi: SuiviArrivee,
 ): string {
   return `/${locale}/appel?${parametresDuChoix(choix, depuis, suivi)}`;
+}
+
+/** Les libellés du type ; l'étape 2 annonce nos e-mails seulement s'ils partent (échange formateur, M25). */
+function configAffichee(choix: ChoixRendezVous, nosEmails: boolean) {
+  const base = configDuChoix(choix);
+  return nosEmails && base.deuxiemeEtapeAvecNosEmails
+    ? { ...base, deuxiemeEtape: base.deuxiemeEtapeAvecNosEmails }
+    : base;
+}
+
+/** Recopié dans chaque lien de créneau : le choix, le suivi, et le jeton de préremplissage déjà vérifié. */
+function parametresDuCreneau(
+  choix: ChoixRendezVous,
+  depuis: string | null,
+  suivi: SuiviArrivee,
+  jeton: string | undefined,
+): string {
+  return (
+    parametresDuChoix(choix, depuis, suivi) +
+    (jeton ? `&${PARAM_JETON_VSL}=${encodeURIComponent(jeton)}` : "")
+  );
 }
 
 /**
@@ -529,17 +576,11 @@ function Calendrier({
     referrer?: string;
   };
 }) {
-  const base = configDuChoix(choix);
-  const config =
-    nosEmails && base.deuxiemeEtapeAvecNosEmails
-      ? { ...base, deuxiemeEtape: base.deuxiemeEtapeAvecNosEmails }
-      : base;
+  const config = configAffichee(choix, nosEmails);
   const duree = libelleDuree(resolu);
   const utmContent = utmContentDuChoix(choix, depuis);
   const retour = parametresDuRetour(depuis, suivi);
-  const parametresCreneau =
-    parametresDuChoix(choix, depuis, suivi) +
-    (jeton ? `&${PARAM_JETON_VSL}=${encodeURIComponent(jeton)}` : "");
+  const parametresCreneau = parametresDuCreneau(choix, depuis, suivi, jeton);
   const retourAuChoix = retour ? `/${locale}/appel?${retour}` : `/${locale}/appel`;
   return (
     <>

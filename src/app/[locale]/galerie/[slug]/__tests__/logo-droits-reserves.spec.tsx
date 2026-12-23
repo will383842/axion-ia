@@ -98,13 +98,18 @@ function traduction() {
   };
 }
 
-async function rendre(slug: string, module: string, licence = "CC BY 4.0"): Promise<string> {
+async function rendre(
+  slug: string,
+  module: string,
+  licence = "CC BY 4.0",
+  slugImage?: string,
+): Promise<string> {
   SLUG = slug;
   PARAMS = Promise.resolve({ locale: "fr" as const, slug });
   const base = traduction();
   bd.findFirst.mockResolvedValue({
     ...base,
-    image: { ...base.image, module, licenseType: licence },
+    image: { ...base.image, module, licenseType: licence, slug: slugImage ?? slug },
   });
   const html = renderToStaticMarkup((await ImageDetailPublicPage({ params: PARAMS })) as ReactNode);
   // La page protège la marque (`span.nw`, espaces insécables) : on compare la phrase telle qu'elle se lit.
@@ -149,6 +154,27 @@ describe("fiche d'un logo : tous droits réservés", () => {
   it("un slug du classement est reconnu même si le module en base n'est pas « logo »", async () => {
     const html = await rendre("axion-ia-icone-app-transparent", "autre");
     expect(noeudImage(html)).not.toHaveProperty("license");
+  });
+});
+
+describe.each([
+  ["fiche actuelle", false],
+  ["fiche 2027", true],
+])("logo au slug traduit, module absent, noté CC BY en base, %s", (_n, nouvelle) => {
+  it("est reconnu par le slug de l'image : droits réservés, usage de presse, jamais CC BY", async () => {
+    refonte.nouvelle = nouvelle;
+    const html = await rendre(
+      "axion-ia-horizontal-logo-white-background",
+      "autre",
+      "cc-by-4.0",
+      "axion-ia-logo-horizontal-fond-blanc",
+    );
+    expect(html).toContain(MENTION_LOGO_DROITS_RESERVES);
+    expect(html).not.toMatch(/CC[ -]BY|creativecommons|librement/i);
+    const image = noeudImage(html);
+    expect(String(image?.copyrightNotice)).toContain(MENTION_LOGO_DROITS_RESERVES);
+    expect(image).not.toHaveProperty("license");
+    expect(image).not.toHaveProperty("acquireLicensePage");
   });
 });
 

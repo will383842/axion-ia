@@ -64,7 +64,10 @@ import {
 } from "./hub-contenu";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { SLUGS_PHOTOS_FONDATEUR } from "@/content/galerie/photos-fondateur";
-import { LICENCE_TOUS_DROITS_RESERVES } from "@/server/image-bank/droits-reserves";
+import {
+  LICENCE_DROITS_RESERVES_PRESSE,
+  LICENCE_TOUS_DROITS_RESERVES,
+} from "@/server/image-bank/droits-reserves";
 
 const PAGE_SIZE = 24;
 
@@ -590,7 +593,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
       where: avec(base, {
         module: { not: "logo" },
         OR: [
-          { licenseType: LICENCE_TOUS_DROITS_RESERVES },
+          { licenseType: { in: [LICENCE_TOUS_DROITS_RESERVES, LICENCE_DROITS_RESERVES_PRESSE] } },
           { slug: { in: [...SLUGS_PHOTOS_FONDATEUR] } },
         ],
       }),

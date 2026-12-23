@@ -327,14 +327,14 @@
     "fiche": {
       "keywordsPrimary": "IA selon la taille de l'entreprise",
       "keywordsSecondary": ["fidéliser les habitués", "commandes de fêtes", "boutique de quartier"],
-      "title": "Artisans, commerçants, TPE, PME, ETI : l'IA par profil",
+      "title": "Artisans, commerçants, TPE et PME : l'IA par profil",
       "alt": "Cartes illustrées Artisans, Commerçants, TPE, PME et ETI, avec des photos d'atelier, de boutique et de bureaux",
       "caption": "La carte « Commerçants » rappelle qu'une boutique tenue à quelques personnes a aussi ses questions.",
       "description": "Vous composez des bouquets toute la journée et n'avez pas une minute pour écrire à vos habitués ? Cette bannière titrée « Des solutions IA adaptées à votre réalité » aligne des cartes avec photo. Un artisan travaille à l'établi, une commerçante sourit avec une tablette, des collègues se penchent sur un bureau. Un immeuble vitré représente les entreprises les plus grandes. Le bord de l'image coupe une partie du texte. Prenons l'exemple d'un fleuriste de quartier. Fêtes, mariages et commandes régulières demandent de penser à chacun au bon moment. Un audit regarde comment vous gardez ces dates et préparez vos messages. Il aide à voir si un outil a sa place. Écrivez-nous quelques lignes sur votre boutique, ou découvrez la Journée IA.",
       "aiSummary": "Même une petite boutique peut faire examiner sa façon de suivre ses habitués. L'audit d'Axion-IA.com aide à juger si l'IA y est utile.",
       "metaTitle": "L'IA selon la taille de l'entreprise : les profils",
       "metaDescription": "Des cartes avec photo présentent artisans, commerçants, TPE, PME et ETI : atelier, boutique, bureaux et immeuble vitré. À chacun ses questions sur l'IA.",
-      "ogTitle": "Artisans, commerçants, TPE, PME, ETI : l'IA par profil",
+      "ogTitle": "Artisans, commerçants, TPE et PME : l'IA par profil",
       "ogDescription": "Des photos d'atelier et de boutique pour dire que chaque métier a sa propre réalité.",
       "embedTitle": "Les cartes par type d'entreprise",
       "faq": [
@@ -501,12 +501,12 @@
         "planning d'agents d'entretien"
       ],
       "title": "Des solutions IA pour chaque taille d'entreprise",
-      "alt": "Bannière « Des solutions IA adaptées à votre réalité » avec cartes illustrées, des artisans aux ETI",
-      "caption": "De l'atelier à l'immeuble de bureaux, situez votre société avant de décrire ce qui vous freine.",
-      "description": "Quand un agent est absent à l'aube, vous rappelez un par un ses collègues pour couvrir les sites ? La bannière complète présente des profils côte à côte : artisans, commerçants, TPE, PME et ETI. Chaque carte réunit un pictogramme, une photo et quelques mots. Sur la gauche, un titre annonce des solutions adaptées à la réalité de chacun. Imaginons une société de propreté de taille moyenne. Les remplacements, les consignes des sites et l'arrivée des nouveaux agents reposent souvent sur une seule personne. L'audit examine comment circule chaque consigne et où elle se bloque. Il tient compte de ceux qui n'ont pas d'ordinateur sur place. Écrivez-nous pour décrire vos tournées. La Journée IA permet aussi de faire un premier tri.",
+      "alt": "Bannière « Des solutions IA adaptées à votre réalité » avec cartes illustrées, des artisans aux PME",
+      "caption": "De l'atelier au bureau, situez votre société avant de décrire ce qui vous freine.",
+      "description": "Quand un agent est absent à l'aube, vous rappelez un par un ses collègues pour couvrir les sites ? La bannière complète présente des profils côte à côte : artisans, commerçants, TPE et PME. Chaque carte réunit un pictogramme, une photo et quelques mots. Sur la gauche, un titre annonce des solutions adaptées à la réalité de chacun. Imaginons une société de propreté de taille moyenne. Les remplacements, les consignes des sites et l'arrivée des nouveaux agents reposent souvent sur une seule personne. L'audit examine comment circule chaque consigne et où elle se bloque. Il tient compte de ceux qui n'ont pas d'ordinateur sur place. Écrivez-nous pour décrire vos tournées. La Journée IA permet aussi de faire un premier tri.",
       "aiSummary": "Les cartes rappellent que les besoins varient avec la taille et le métier. Dans la propreté, l'audit d'Axion-IA.com peut partir des remplacements.",
-      "metaTitle": "Solutions IA : de l'artisan à la grande structure",
-      "metaDescription": "Cinq cartes illustrées sous un même titre : artisans, commerçants, TPE, PME et ETI. Un support pour situer votre entreprise avant de parler d'outils d'IA.",
+      "metaTitle": "Solutions IA : de l'artisan à la PME",
+      "metaDescription": "Quatre cartes illustrées sous un même titre : artisans, commerçants, TPE et PME. Un support pour situer votre entreprise avant de parler d'outils d'IA.",
       "ogTitle": "Des solutions IA pour chaque taille d'entreprise",
       "ogDescription": "Des profils variés sur une même bannière, et vos équipes de terrain à situer parmi eux.",
       "embedTitle": "Les profils d'entreprises en cartes",
@@ -688,43 +688,6 @@
     }
   },
   {
-    "slug": "axion-ia-automatisation-ia-avant-apres-tableau-bord-45-pourcent-photo-carre",
-    "slugPublic": "axion-ia-automatisation-ia-avant-apres-tableau-bord-45-pourcent-photo-carre",
-    "module": "implementations",
-    "fiche": {
-      "keywordsPrimary": "suivi d'activité en entreprise",
-      "keywordsSecondary": [
-        "bons de fabrication",
-        "chiffres de la semaine",
-        "classeurs à regrouper"
-      ],
-      "title": "Des piles de papiers à une vue d'ensemble",
-      "alt": "Papiers, classeurs et câbles emmêlés, une flèche orange vers un écran affichant courbes et cadrans",
-      "caption": "Pour lancer la discussion sur les chiffres que personne n'a le temps de rassembler.",
-      "description": "Dans votre atelier, les chiffres de la semaine dorment encore dans des classeurs et des fiches volantes ? À gauche, des papiers s'empilent près de classeurs, de câbles emmêlés et de pièces de puzzle. Des points d'interrogation et des enveloppes dessinés flottent au-dessus. Une flèche orange mène à un écran garni de courbes, de cadrans et de barres. Devant lui, une plaque et des pastilles parlent de temps, de coûts et de valeur. Prenons un atelier de mécanique. Les bons de fabrication, les relevés de machines et les achats ne se rejoignent qu'en fin de mois. Une mise en place sur mesure part de ces documents. L'IA aide à les réunir dans une vue claire, que votre responsable relit. Envie d'en parler ? Envoyez-nous un message, ou commencez par la Journée IA.",
-      "aiSummary": "Axion-IA.com peut aider un atelier à réunir ses documents épars dans une vue lisible. La mise en place se fait sur mesure.",
-      "metaTitle": "Des papiers emmêlés à un écran de suivi clair",
-      "metaDescription": "Des classeurs, des câbles et des papiers emmêlés d'un côté, un écran de courbes et de cadrans de l'autre, reliés par une flèche orange lumineuse.",
-      "ogTitle": "Du tas de papiers à l'écran lisible",
-      "ogDescription": "Une flèche orange relie le désordre à un tableau ordonné. Où en est votre propre suivi ?",
-      "embedTitle": "Papiers emmêlés et écran de suivi",
-      "faq": [
-        {
-          "question": "Faut-il ressaisir tous les anciens classeurs pour commencer ?",
-          "reponse": "Non. On choisit d'abord les documents qui servent vraiment aux décisions de l'atelier. Le reste peut attendre ou rester tel quel."
-        },
-        {
-          "question": "Que faire si deux relevés de machine se contredisent ?",
-          "reponse": "L'écart doit apparaître au lieu d'être gommé. Quelqu'un de l'atelier vérifie la source et corrige avant d'en tirer une conclusion."
-        },
-        {
-          "question": "Qui lit le tableau une fois en place ?",
-          "reponse": "La personne que vous désignez, souvent le responsable d'atelier. Elle vérifie les informations et décide de la suite."
-        }
-      ]
-    }
-  },
-  {
     "slug": "axion-ia-automatisation-ia-benefices-concrets-mesurables-durables-banniere",
     "slugPublic": "axion-ia-automatisation-ia-benefices-concrets-mesurables-durables-banniere",
     "module": "implementations",
@@ -758,109 +721,6 @@
     }
   },
   {
-    "slug": "axion-ia-automatisation-ia-performance-86-pourcent-gain-temps-couts-carre",
-    "slugPublic": "axion-ia-automatisation-ia-performance-86-pourcent-gain-temps-couts-carre",
-    "module": "implementations",
-    "fiche": {
-      "keywordsPrimary": "trier les demandes des clients",
-      "keywordsSecondary": ["exploitation transport", "suivi des colis", "alertes et tableurs"],
-      "title": "Démêler les demandes : de la pelote aux listes cochées",
-      "alt": "Pelote de câbles entourée d'icônes, flèche orange vers des listes cochées, une horloge et des pièces",
-      "caption": "À montrer en équipe quand les appels, les e-mails et les tableurs racontent chacun leur version.",
-      "description": "Un client demande où est son colis et personne ne sait quel fichier consulter ? Ici, une grosse pelote de câbles clairs est entourée d'icônes : cloche, enveloppe, document, tableur. Une flèche orange la relie à une fenêtre ordonnée, avec des cases cochées, un anneau et des barres. À côté, on voit une cible, une horloge, des piles de pièces et une plante. Imaginez une société de messagerie. Les demandes arrivent de partout, et l'exploitant passe de l'une à l'autre. La Journée IA permet de partir de ces demandes réelles, dans vos locaux. On repère ce que l'IA peut aider à trier ou à préparer, et ce qui doit rester humain. Décrivez-nous une journée type à votre quai.",
-      "aiSummary": "Pour une messagerie noyée sous les demandes, la Journée IA part des cas réels. Elle aide à repérer ce que l'IA peut préparer.",
-      "metaTitle": "Démêler les demandes qui arrivent de partout",
-      "metaDescription": "Une pelote de câbles entourée d'icônes, une flèche orange, puis des listes cochées, une horloge et des pièces. Une image pour parler de demandes à trier.",
-      "ogTitle": "Par où passe la demande du client ?",
-      "ogDescription": "Cloche, enveloppe, tableur : tout se noue dans une pelote. Une flèche montre un écran mieux rangé.",
-      "embedTitle": "La pelote et les listes cochées",
-      "faq": [
-        {
-          "question": "La Journée IA suppose-t-elle de changer notre logiciel de tournées ?",
-          "reponse": "Non. La journée part de vos outils actuels. Si une piste demandait autre chose, vous en discuteriez avant toute décision."
-        },
-        {
-          "question": "Les exploitants doivent-ils connaître l'informatique ?",
-          "reponse": "Rien de technique à préparer. Ils apportent des demandes courantes et expliquent comment ils y répondent aujourd'hui."
-        }
-      ]
-    }
-  },
-  {
-    "slug": "axion-ia-cas-concret-support-client-reponses-automatiques-ia-carre",
-    "slugPublic": "axion-ia-cas-concret-80-pourcent-flux-sans-intervention-carre",
-    "module": "implementations",
-    "fiche": {
-      "keywordsPrimary": "validations internes en entreprise",
-      "keywordsSecondary": [
-        "dirigeant goulot d'étranglement",
-        "règles de décision",
-        "plasturgie PME"
-      ],
-      "title": "Tout passe par vous : le schéma des validations",
-      "alt": "Schéma Axion-IA.com : demandes venant vers « Tout passe par vous », puis une voie humaine et une automatique",
-      "caption": "Un schéma à annoter avec vos chefs de service pour décider ce qui doit encore remonter jusqu'à vous.",
-      "description": "Un congé, une commande de matière, un devis courant : tout attend votre signature ? En haut du schéma, des demandes de clients, de collègues, de fournisseurs et d'outils convergent. Elles rejoignent un rond noir marqué d'un sablier et des mots « Tout passe par vous ». Puis le chemin se sépare. Une voie garde les décisions lourdes, les cas sans règle claire et les exceptions sensibles. L'autre montre des demandes courantes validées d'office. Dans une usine de plasturgie, le dirigeant retenu à un salon peut bloquer un lancement de série. Une mise en place sur mesure commence par écrire vos règles : qui valide quoi, et jusqu'où. L'outil applique ces règles, et le reste vous revient. Voulez-vous passer vos validations en revue avec nous ? Contactez-nous.",
-      "aiSummary": "Décrire qui valide quoi est le premier travail pour désengorger un dirigeant. Axion-IA.com met ensuite ces règles en place sur mesure.",
-      "metaTitle": "Validations internes : tout passe-t-il par vous ?",
-      "metaDescription": "Un schéma où les demandes convergent vers un sablier marqué « Tout passe par vous », puis se séparent : une voie pour les décisions, une pour le courant.",
-      "ogTitle": "Et si tout ne remontait pas jusqu'à vous ?",
-      "ogDescription": "Un sablier au centre, des chemins en dessous : de quoi trier ce qui mérite vraiment votre décision.",
-      "embedTitle": "Les voies de validation en schéma",
-      "faq": [
-        {
-          "question": "Qui fixe les seuils au-delà desquels la demande vous revient ?",
-          "reponse": "Vous. L'outil n'invente aucune règle : il suit celles que vous avez écrites, et vous pouvez les modifier."
-        },
-        {
-          "question": "Que devient une demande qui ne rentre dans aucune case ?",
-          "reponse": "Elle doit remonter à une personne. C'est un point à prévoir dès la conception, avec le nom de celui qui reprend."
-        },
-        {
-          "question": "Comment garder un œil sur ce qui a été validé sans moi ?",
-          "reponse": "Prévoyez un journal consultable : demande, règle appliquée, date et auteur. Vous pouvez ainsi contrôler et resserrer une règle."
-        }
-      ]
-    }
-  },
-  {
-    "slug": "axion-ia-cas-concret-pipeline-commercial-leads-qualifies-crm-ia-carre",
-    "slugPublic": "axion-ia-cas-concret-appel-offres-2h-au-lieu-2-semaines-carre",
-    "module": "implementations",
-    "fiche": {
-      "keywordsPrimary": "étapes d'une réponse à un appel d'offres",
-      "keywordsSecondary": [
-        "mémoire technique toiture",
-        "marchés publics BTP",
-        "références de chantiers"
-      ],
-      "title": "Appel d'offres : les étapes d'une réponse, à la suite",
-      "alt": "Liste d'étapes cochées, de la lecture du cahier des charges à la validation par le dirigeant",
-      "caption": "Un déroulé pour répartir, entre le bureau et le dirigeant, les étapes d'un dossier de marché public.",
-      "description": "Vous laissez passer des marchés faute de soirées pour monter le dossier ? L'infographie déroule une colonne d'étapes sous le logo Axion-IA.com. On y suit la lecture du cahier des charges, les critères, les références proches, le mémoire technique et le chiffrage. La dernière case revient au dirigeant, pour valider. En bas, une comparaison oppose le travail avec et sans IA. Pour un couvreur, la difficulté est de retrouver les bons chantiers passés et les attestations à jour. Une mise en place sur mesure peut préparer un premier brouillon à partir de vos anciens mémoires. Vous corrigez, chiffrez et décidez de répondre ou non. Parlez-nous de votre dernier dossier de marché.",
-      "aiSummary": "Pour un mémoire technique, l'IA peut préparer un brouillon à partir de vos anciens dossiers. Le dirigeant corrige, chiffre et décide.",
-      "metaTitle": "Répondre à un appel d'offres : les étapes",
-      "metaDescription": "Du cahier des charges à la validation du dirigeant, des étapes cochées en colonne : critères, références, mémoire technique et chiffrage d'un marché.",
-      "ogTitle": "Le dossier de marché, étape par étape",
-      "ogDescription": "Lire, chercher ses références, rédiger, chiffrer, puis valider : où votre entreprise bloque-t-elle ?",
-      "embedTitle": "Les étapes d'une réponse à un marché",
-      "faq": [
-        {
-          "question": "Peut-on envoyer le mémoire sans le relire ?",
-          "reponse": "Non. Un brouillon peut contenir des erreurs ou une référence périmée. La relecture et la signature restent de votre responsabilité."
-        },
-        {
-          "question": "L'outil fixe-t-il les prix du chantier ?",
-          "reponse": "Le chiffrage reste le vôtre. Une aide peut rassembler vos postes habituels, que vous ajustez après visite et métré."
-        },
-        {
-          "question": "Que faut-il pour démarrer ?",
-          "reponse": "Quelques réponses déjà envoyées, vos attestations et une liste de chantiers dont vous êtes autorisé à parler."
-        }
-      ]
-    }
-  },
-  {
     "slug": "axion-ia-cas-concret-comptes-rendus-reunions-automatiques-sans-effort-carre",
     "slugPublic": "axion-ia-cas-concret-comptes-rendus-reunions-automatiques-sans-effort-carre",
     "module": "implementations",
@@ -889,105 +749,6 @@
         {
           "question": "Le bruit du chantier gêne-t-il la prise de son ?",
           "reponse": "Il peut la dégrader fortement. Un essai en conditions réelles dit si une salle calme ou un autre micro est nécessaire."
-        }
-      ]
-    }
-  },
-  {
-    "slug": "axion-ia-cas-concret-facturation-automatique-zero-saisie-manuelle-carre",
-    "slugPublic": "axion-ia-cas-concret-emails-80-pourcent-traites-auto-carre",
-    "module": "implementations",
-    "fiche": {
-      "keywordsPrimary": "tri des e-mails par l'IA",
-      "keywordsSecondary": ["tri du secrétariat", "déplacer une séance", "réponses pratiques"],
-      "title": "Trier les e-mails qui reviennent souvent",
-      "alt": "Rangées d'enveloppes passant dans un entonnoir IA, réparties entre réponses traitées et messages à lire",
-      "caption": "Un tri en images pour distinguer les questions courantes des messages qui demandent votre attention.",
-      "description": "Horaires, ordonnance à apporter, séance à déplacer : vos soirées de kiné partent à répondre ? Le visuel aligne des enveloppes en haut, sous la mention de questions récurrentes. Elles passent par un entonnoir où l'IA classe et répond. D'un côté, des enveloppes cochées en vert sont traitées. De l'autre, quelques messages restent « pour vous », ceux qui comptent. Dans un lieu de soins, un mot anodin peut cacher une douleur inquiétante. Une mise en place sur mesure doit donc fixer ce que l'outil peut dire, et ce qu'il transmet aussitôt. Les réponses pratiques peuvent être préparées, puis relues au début. Aucune consigne de soin ne part sans vous. Contactez-nous pour en parler au calme.",
-      "aiSummary": "Les questions pratiques des patients peuvent être préparées par l'IA. Tout ce qui touche aux soins revient au kinésithérapeute.",
-      "metaTitle": "Tri des e-mails : l'entonnoir et les messages à lire",
-      "metaDescription": "Des enveloppes traversent un entonnoir « IA classe et répond », puis se partagent entre réponses déjà traitées et messages qui vous attendent.",
-      "ogTitle": "Trier les e-mails qui reviennent souvent",
-      "ogDescription": "Un entonnoir sépare les questions qui reviennent des messages à lire soi-même.",
-      "embedTitle": "L'entonnoir à e-mails",
-      "faq": [
-        {
-          "question": "Comment sont protégées les informations de santé reçues par e-mail ?",
-          "reponse": "Ce sont des données sensibles. Avant tout essai, on vérifie où elles transitent, qui y accède et si l'outil envisagé convient."
-        },
-        {
-          "question": "Un patient qui signale une douleur reçoit-il une réponse de l'outil ?",
-          "reponse": "Ce cas doit être renvoyé vers vous sans réponse de fond. La règle se définit et se teste avant la mise en service."
-        }
-      ]
-    }
-  },
-  {
-    "slug": "axion-ia-cas-concret-impayes-relance-clients-automatique-argent-recupere-carre",
-    "slugPublic": "axion-ia-cas-concret-impayes-relance-clients-automatique-argent-recupere-carre",
-    "module": "implementations",
-    "fiche": {
-      "keywordsPrimary": "relance de factures impayées",
-      "keywordsSecondary": [
-        "grossiste en quincaillerie",
-        "retards de règlement",
-        "suivi des échéances"
-      ],
-      "title": "Factures impayées : les relances, dans l'ordre",
-      "alt": "Facture marquée « Impayée » et suite de relances datées jusqu'au paiement reçu, avant et après",
-      "caption": "Un calendrier de relances à discuter avec la personne qui suit les comptes, avant de toucher aux courriers.",
-      "description": "Vous repoussez toujours l'appel à ce bon acheteur qui n'a pas réglé ? En tête du visuel, une facture porte un tampon « Impayée » et un signe euro. Dessous s'enchaînent un rappel aimable, une relance ferme, une mise en demeure, puis le paiement reçu. À droite, un sablier et un graphique opposent l'avant et l'après. Chez un grossiste en quincaillerie, les petites échéances oubliées finissent par peser sur la trésorerie. Une mise en place sur mesure peut repérer les retards et préparer les messages selon vos règles. Vous gardez la main sur le ton, les exceptions et l'envoi de tout courrier engageant. Envie de revoir votre circuit de relance ? Parlons de votre situation.",
-      "aiSummary": "Un grossiste peut faire préparer ses relances par l'IA selon ses propres règles. Les courriers engageants restent validés par lui.",
-      "metaTitle": "Factures impayées : organiser vos relances",
-      "metaDescription": "Une facture tamponnée « Impayée », un rappel aimable, une relance ferme, une mise en demeure, puis le règlement. Un support pour organiser vos relances.",
-      "ogTitle": "Factures impayées : les relances, dans l'ordre",
-      "ogDescription": "Du rappel aimable au courrier ferme, le schéma pose les étapes. À chacun d'en choisir le ton.",
-      "embedTitle": "Le calendrier des relances",
-      "faq": [
-        {
-          "question": "Une mise en demeure peut-elle partir toute seule ?",
-          "reponse": "Nous le déconseillons. Ce courrier a des conséquences juridiques et commerciales ; une personne doit vérifier le dossier et décider de l'envoi."
-        },
-        {
-          "question": "Comment ménager un acheteur fidèle ?",
-          "reponse": "Prévoyez des exceptions : litige en cours, accord de report, compte particulier. L'outil les signale au lieu de relancer."
-        },
-        {
-          "question": "Comment savoir si le règlement est déjà arrivé avant de relancer ?",
-          "reponse": "Les encaissements doivent être rapprochés des factures avant tout envoi. Sans cette vérification, vous risquez de réclamer une somme déjà payée."
-        }
-      ]
-    }
-  },
-  {
-    "slug": "axion-ia-cas-concret-emails-inbox-zero-tri-automatique-priorites-ia-carre",
-    "slugPublic": "axion-ia-cas-concret-leads-reponse-4-minutes-conversion-carre",
-    "module": "implementations",
-    "fiche": {
-      "keywordsPrimary": "répondre vite à une demande de devis",
-      "keywordsSecondary": [
-        "rappel des prospects",
-        "menuiserie extérieure",
-        "rendez-vous de métré"
-      ],
-      "title": "Répondre vite à une demande : deux parcours comparés",
-      "alt": "Deux colonnes comparées après un premier contact : attente à gauche, réponse et rendez-vous à droite",
-      "caption": "Un comparatif pour regarder avec vos commerciaux le chemin d'une demande, du premier appel au rendez-vous.",
-      "description": "Une famille demande une véranda et vous ne rappelez qu'après la tournée des poses ? L'image oppose deux colonnes, séparées par un chronomètre. À gauche, « Sans IA », le contact attend puis signe ailleurs. À droite, dans la colonne orange, il reçoit une réponse, est qualifié et se voit proposer un rendez-vous. Deux thermomètres passent du froid au chaud. Des taux comparés ferment le tableau. Chez un fabricant et poseur de vérandas, la demande tombe souvent quand tout le monde est dehors. Une mise en place sur mesure peut accuser réception, poser les premières questions et préparer le rappel. La visite et le devis restent humains. Retracez-nous le trajet d'une demande chez vous.",
-      "aiSummary": "Chez un poseur de vérandas, l'IA peut accueillir une demande et préparer le rappel. La visite et le devis restent faits par l'équipe.",
-      "metaTitle": "Demande de devis : attendre ou répondre vite ?",
-      "metaDescription": "Deux colonnes face à face : à gauche, le contact qui attend et signe ailleurs ; à droite, celui qui reçoit une réponse, puis un rendez-vous.",
-      "ogTitle": "Que devient la demande pendant que vous travaillez ?",
-      "ogDescription": "Un chronomètre au milieu, un thermomètre de chaque côté : le visuel interroge votre délai de rappel.",
-      "embedTitle": "Comparatif du premier contact",
-      "faq": [
-        {
-          "question": "Répondre plus tôt suffit-il à signer ?",
-          "reponse": "Non. La qualité de la visite, du devis et de l'écoute compte autant. Une réponse rapide évite surtout de laisser la personne sans nouvelles."
-        },
-        {
-          "question": "Que demander dès le premier échange ?",
-          "reponse": "La commune, le type de projet, des photos si possible et les moments où la famille peut être jointe. Restez bref."
         }
       ]
     }
@@ -1505,39 +1266,6 @@
     }
   },
   {
-    "slug": "axion-ia-crm-boutique-12-clients-absents-34-pourcent-retour-relance-carre",
-    "slugPublic": "axion-ia-crm-boutique-12-clients-absents-34-pourcent-retour-relance-carre",
-    "module": "implementations",
-    "fiche": {
-      "keywordsPrimary": "fidélisation clients boutique IA",
-      "keywordsSecondary": [
-        "magasin de vêtements",
-        "relance des habitués",
-        "message d'anniversaire"
-      ],
-      "title": "Reprendre contact avec les habitués de la boutique",
-      "alt": "Tablette posée dans une boutique de vêtements, affichant clients absents, anniversaires et retours",
-      "caption": "Une vue de comptoir pour penser aux clientes et clients qu'on ne voit plus.",
-      "description": "Une habituée ne pousse plus la porte, et vous ne l'avez remarqué que trop tard ? La photo place une tablette sur un support en bois, au milieu d'une boutique de vêtements. L'écran liste des clients absents, des anniversaires proches et une part de personnes revenues. Autour, on voit des étoffes pliées, une étiquette « Nouvelle Collection » et des portants. Quand vous êtes peu nombreux en magasin, relancer chaque personne à la main devient vite impossible. Pour garder le lien, nous pouvons mettre en place sur mesure des rappels et des brouillons de messages. L'IA propose, vous choisissez à qui écrire et sur quel ton. Seuls les clients ayant accepté vos messages sont concernés. Parlons de votre magasin : écrivez-nous, ou découvrez la Journée IA.",
-      "aiSummary": "L'IA peut repérer les habitués devenus discrets et préparer un message. Axion-IA.com règle cela sur mesure, avec l'accord des clients et votre validation.",
-      "metaTitle": "Fidéliser en boutique sans y passer ses soirées",
-      "metaDescription": "Une tablette parmi les étoffes signale des habitués absents et des anniversaires. Voyez comment préparer vos messages de boutique avec leur accord.",
-      "ogTitle": "Qui n'avez-vous pas revu depuis un moment ?",
-      "ogDescription": "Une tablette au comptoir d'un magasin de mode, pour parler du lien avec vos habitués.",
-      "embedTitle": "Le suivi des clients au comptoir",
-      "faq": [
-        {
-          "question": "Ai-je le droit d'envoyer un SMS à tous mes acheteurs ?",
-          "reponse": "Pas à n'importe qui. Il faut respecter les règles sur la prospection et offrir un moyen simple de se désinscrire."
-        },
-        {
-          "question": "Mes fiches sont incomplètes, est-ce bloquant ?",
-          "reponse": "Non, mais on commence par les nettoyer. Mieux vaut peu d'informations justes qu'un fichier rempli de doublons."
-        }
-      ]
-    }
-  },
-  {
     "slug": "axion-ia-crm-scoring-contacts-action-automatique-bon-moment-banniere",
     "slugPublic": "axion-ia-crm-scoring-contacts-action-automatique-bon-moment-banniere",
     "module": "implementations",
@@ -1719,39 +1447,6 @@
         {
           "question": "L'IA peut-elle se tromper dans un résumé de gestion ?",
           "reponse": "Oui. Recoupez toute valeur importante avec le document d'origine ou avec votre comptable avant de décider."
-        }
-      ]
-    }
-  },
-  {
-    "slug": "axion-ia-dirigeant-1to1-ouvrir-ralentit-entreprise-12h-semaine-photo-banniere",
-    "slugPublic": "axion-ia-dirigeant-1to1-ouvrir-ralentit-entreprise-12h-semaine-photo-banniere",
-    "module": "un-a-un",
-    "fiche": {
-      "keywordsPrimary": "ce qui ralentit une entreprise",
-      "keywordsSecondary": [
-        "administration de biens",
-        "demandes des locataires",
-        "papiers éparpillés"
-      ],
-      "title": "Mettre au jour ce qui freine votre entreprise",
-      "alt": "Fermeture éclair séparant un amas de papiers et de câbles d'un écran de suivi clair et ordonné",
-      "caption": "Une fermeture qui s'ouvre, pour regarder en face les irritants du bureau.",
-      "description": "Qu'est-ce qui ralentit votre bureau sans que personne prenne le temps de l'examiner ? Une grande fermeture éclair coupe l'image. D'un côté s'entassent des papiers et des fils, avec des notes sur les relances, les erreurs et les informations éparpillées. De l'autre apparaît un écran ordonné avec des courbes et des barres. Prenons l'exemple d'un gérant en administration de biens. Les demandes des locataires, les quittances et les devis de travaux arrivent par plusieurs canaux. Le coaching individuel vous aide à dresser la liste de ces freins et à choisir lequel traiter. Selon le cas, un audit élargi ou un essai d'outil peut suivre. Aucun chiffre n'est annoncé avant d'avoir vu votre travail. Écrivez-nous ; la Journée IA est une autre manière de démarrer.",
-      "aiSummary": "Repérer les freins avant de s'équiper évite de traiter le mauvais sujet. Axion-IA.com vous accompagne en coaching individuel pour faire ce tri.",
-      "metaTitle": "Coaching dirigeant : voir ce qui vous ralentit",
-      "metaDescription": "Une fermeture éclair s'ouvre entre un amas de papiers et un écran de suivi bien rangé. Une image pour parler de ce qui ralentit une petite entreprise.",
-      "ogTitle": "Qu'y a-t-il derrière vos retards ?",
-      "ogDescription": "Papiers emmêlés d'un côté, écran ordonné de l'autre : une façon de nommer ce qui freine.",
-      "embedTitle": "La fermeture éclair des irritants",
-      "faq": [
-        {
-          "question": "Par quel frein vaut-il mieux commencer ?",
-          "reponse": "Souvent celui qui revient le plus et qui agace plusieurs personnes. On le confirme en suivant un dossier réel de bout en bout."
-        },
-        {
-          "question": "L'écran montré est-il un logiciel que vous vendez ?",
-          "reponse": "Non, c'est une représentation. Nous partons de vos outils actuels avant d'envisager autre chose."
         }
       ]
     }
@@ -1984,39 +1679,6 @@
     }
   },
   {
-    "slug": "axion-ia-equipe-experts-ia-accompagnement-360-transformation-digitale-carre",
-    "slugPublic": "axion-ia-equipe-experts-ia-accompagnement-360-transformation-digitale-carre",
-    "module": "proposition",
-    "fiche": {
-      "keywordsPrimary": "offres d'accompagnement IA",
-      "keywordsSecondary": [
-        "négoce de vins à l'export",
-        "choisir une première étape",
-        "documents d'expédition"
-      ],
-      "title": "Se former, faire le point, mettre en place : par où ?",
-      "alt": "Deux mains tiennent un globe terrestre, entouré de panneaux Formations, Audit IA, mise en place et Résultats",
-      "caption": "Le globe et ses panneaux résument plusieurs portes d'entrée possibles pour une entreprise qui hésite.",
-      "description": "Vos acheteurs veulent se former, votre comptable veut un état des lieux : lequel écouter d'abord ? L'affiche montre deux mains qui portent un globe couleur brique, traversé de fils lumineux. Autour, on reconnaît un ordinateur avec une courbe, un carnet « Audit IA » et une pancarte sur la mise en place. Il y a aussi un bloc « Formations », une tablette de résultats attendus, des pièces et des pièces de puzzle. Un négociant en vins qui vend à l'étranger peut se sentir tiré de tous les côtés. L'audit sert à regarder les commandes, les documents d'expédition et les réponses aux importateurs. On voit alors quel sujet mérite d'être traité, et lequel peut attendre. Écrivez-nous pour poser votre situation. La Journée IA offre un premier pas.",
-      "aiSummary": "Face à plusieurs pistes, un audit Axion-IA.com aide à choisir par où commencer. Formations et mise en place sur mesure viennent ensuite selon le besoin.",
-      "metaTitle": "Formations, audit, mise en place : les offres IA",
-      "metaDescription": "Deux mains portent un globe entouré de panneaux : formations, audit, mise en place, résultats. Une image pour situer les offres d'Axion-IA.com entre elles.",
-      "ogTitle": "Plusieurs pistes, un premier pas",
-      "ogDescription": "Formations, état des lieux, mise en place : une affiche pour discuter de l'ordre à suivre.",
-      "embedTitle": "Le globe et les offres",
-      "faq": [
-        {
-          "question": "Faut-il acheter toutes les prestations montrées ?",
-          "reponse": "Non. Chacune répond à un besoin différent. L'état des lieux sert justement à savoir laquelle a du sens, ou aucune pour l'instant."
-        },
-        {
-          "question": "Nos échanges avec l'étranger peuvent-ils être regardés ?",
-          "reponse": "Oui, on part de vos exemples : demandes d'importateurs, documents joints, suivi des envois. Les points sensibles sont signalés avec vous."
-        }
-      ]
-    }
-  },
-  {
     "slug": "axion-ia-facturation-automatique-flux-ia-tva-zero-saisie-infographie",
     "slugPublic": "axion-ia-facturation-automatique-flux-ia-tva-zero-saisie-infographie",
     "module": "implementations",
@@ -2121,9 +1783,9 @@
       "title": "Acculturation à l'IA : par où commencer à plusieurs ?",
       "alt": "Femme présentant cinq étapes sur un écran à quatre collègues autour d'une table de réunion",
       "caption": "Une réunion d'équipe devant un écran d'étapes, à rapprocher de vos services quand chacun avance de son côté.",
-      "description": "Chaque agence essaie ses propres outils, et le siège ne sait plus qui fait quoi ? Sur la photo, une femme debout montre un grand écran à quatre personnes assises. On y lit des étapes : comprendre, identifier, former, mettre en place, puis mesurer. La bannière demande par où commencer dans une TPE, une PME ou une ETI. Prenons un distributeur de matériaux de taille intermédiaire. Les vendeurs, les magasiniers et les services du siège n'ont ni le même niveau ni les mêmes craintes. Des formations par métier donnent un langage commun et des règles de prudence partagées. On peut commencer par un groupe, recueillir ses remarques, puis élargir. Écrivez-nous pour décrire vos agences et les essais déjà menés.",
+      "description": "Chaque agence essaie ses propres outils, et le siège ne sait plus qui fait quoi ? Sur la photo, une femme debout montre un grand écran à quatre personnes assises. On y lit des étapes : comprendre, identifier, former, mettre en place, puis mesurer. La bannière demande par où commencer dans une TPE ou une PME. Prenons une PME qui distribue des matériaux. Les vendeurs, les magasiniers et les services du siège n'ont ni le même niveau ni les mêmes craintes. Des formations par métier donnent un langage commun et des règles de prudence partagées. On peut commencer par un groupe, recueillir ses remarques, puis élargir. Écrivez-nous pour décrire vos agences et les essais déjà menés.",
       "aiSummary": "Les formations Axion-IA.com aident les équipes d'une entreprise multisite à partager les mêmes repères sur l'IA. On commence par un groupe, puis on élargit.",
-      "metaTitle": "Acculturation à l'IA en TPE, PME et ETI",
+      "metaTitle": "Acculturation à l'IA en TPE et PME",
       "metaDescription": "Une animatrice présente cinq étapes à une table de collègues : comprendre, identifier, former, mettre en place, mesurer. De quoi partager les mêmes repères.",
       "ogTitle": "Acculturation à l'IA : les étapes, vues en équipe",
       "ogDescription": "Des étapes à l'écran et une équipe attentive : un support pour lancer le sujet chez vous.",
@@ -2136,39 +1798,6 @@
         {
           "question": "La personne qui présente est-elle une formatrice d'Axion-IA.com ?",
           "reponse": "Non, aucune personne de l'entreprise n'y figure. La scène représente simplement un temps d'échange autour d'un écran."
-        }
-      ]
-    }
-  },
-  {
-    "slug": "axion-ia-formation-equipe-ia-40-pourcent-productivite-100-mesure-carre",
-    "slugPublic": "axion-ia-formation-equipe-ia-40-pourcent-productivite-100-mesure-carre",
-    "module": "interventions",
-    "fiche": {
-      "keywordsPrimary": "former son équipe à l'IA",
-      "keywordsSecondary": [
-        "hôtellerie de plein air",
-        "réponses multilingues",
-        "saisonniers à l'accueil"
-      ],
-      "title": "Former votre équipe à l'IA : l'affiche des programmes",
-      "alt": "Affiche crème au grand titre rouge Formez votre équipe à l'IA, avec trois repères chiffrés en bas",
-      "caption": "Une affiche au ton direct, pour choisir tranquillement un moment où former vos équipes.",
-      "description": "Comment préparer l'accueil du camping quand chacun bricole seul avec les outils d'IA ? L'affiche crème porte un grand titre qui invite à former son équipe à l'IA dès maintenant. Elle annonce des programmes sur mesure, de la prise en main aux usages avancés. Des repères chiffrés complètent le bas de l'affiche. Pour un camping, les messages de réservation arrivent en plusieurs langues, surtout quand l'été approche. Une formation permet d'apprendre à préparer une réponse, à la relire et à repérer une erreur. On choisit des exemples de votre accueil et un moment hors des pics. Écrivez-nous avec le nombre de métiers concernés et vos périodes calmes.",
-      "aiSummary": "Axion-IA.com forme les équipes d'accueil à préparer des réponses avec l'IA et à les vérifier. Le moment se choisit hors des périodes chargées.",
-      "metaTitle": "Former son équipe à l'IA, sur mesure",
-      "metaDescription": "Un grand titre rouge sur fond crème invite à former son équipe à l'IA. L'affiche cite des programmes sur mesure, de la prise en main aux usages avancés.",
-      "ogTitle": "Former votre équipe à l'IA : l'affiche des programmes",
-      "ogDescription": "Une affiche franche pour parler de formation, à votre rythme et sur vos exemples.",
-      "embedTitle": "L'affiche Formez votre équipe",
-      "faq": [
-        {
-          "question": "Faut-il attendre la fin de saison ?",
-          "reponse": "Choisissez la période où l'équipe est disponible et attentive. Beaucoup d'établissements préfèrent un temps calme, mais c'est à vous de juger."
-        },
-        {
-          "question": "Une réponse traduite par l'IA peut-elle être envoyée telle quelle ?",
-          "reponse": "Mieux vaut la relire, surtout pour les tarifs, les horaires et les conditions. Une traduction peut changer le sens d'une phrase."
         }
       ]
     }
@@ -2513,43 +2142,6 @@
     }
   },
   {
-    "slug": "axion-ia-gain-productivite-45-pourcent-bureau-implementation-ia-banniere",
-    "slugPublic": "axion-ia-gain-productivite-45-pourcent-bureau-implementation-ia-banniere",
-    "module": "implementations",
-    "fiche": {
-      "keywordsPrimary": "suivre l'activité de l'entreprise",
-      "keywordsSecondary": [
-        "livraisons en attente",
-        "tableau pour dirigeant",
-        "mise en place sur mesure"
-      ],
-      "title": "Un portable, un graphique : suivre son activité",
-      "alt": "Ordinateur portable avec graphique de productivité sur un bureau clair, livres, lampe dorée, plante et tasse orange",
-      "caption": "Un décor de bureau qui invite à choisir les quelques chiffres à regarder chaque semaine.",
-      "description": "Savez-vous, un soir ordinaire, quelles commandes de votre dépôt traînent encore ? La photo montre un bureau lumineux. Un ordinateur portable affiche des barres, une courbe et un anneau sous le titre « Gain de productivité ». Autour de lui : un rameau d'olivier, des stylos, une lampe dorée, une tasse orange et des livres sur l'IA. Dans un négoce de matériaux, les chiffres existent, mais ils sont dispersés entre le comptoir, les livraisons et la comptabilité. Les rassembler prend du temps. Avec une mise en place sur mesure, un point régulier peut être préparé à partir de vos fichiers. Vous le lisez, puis vous décidez. Parlez-nous des chiffres qui vous manquent. La Journée IA aide aussi à choisir par où commencer.",
-      "aiSummary": "Vos fichiers peuvent nourrir un point régulier, mis en place sur mesure par Axion-IA.com. Le responsable du négoce le lit et décide.",
-      "metaTitle": "Suivi d'activité : rassembler ses chiffres",
-      "metaDescription": "Un ordinateur portable affiche un graphique de productivité sur un bureau clair et soigné, entre une lampe dorée, une plante et une tasse orange.",
-      "ogTitle": "Un portable, un graphique : suivre son activité",
-      "ogDescription": "Un écran, des barres et une courbe sur un bureau calme : à partir de quoi pilotez-vous ?",
-      "embedTitle": "Le portable au graphique, bureau clair",
-      "faq": [
-        {
-          "question": "Nos chiffres sont dans des tableurs différents, est-ce gênant ?",
-          "reponse": "C'est fréquent. On commence par regarder où ils se trouvent et lesquels sont fiables."
-        },
-        {
-          "question": "Que montre l'écran sur cette photo ?",
-          "reponse": "Des barres, une courbe et un anneau. Ils illustrent le sujet ; ils ne décrivent aucune entreprise réelle."
-        },
-        {
-          "question": "Qui choisit les indicateurs à suivre ?",
-          "reponse": "Vous. Nous aidons à en retenir peu, ceux qui déclenchent vraiment une décision."
-        }
-      ]
-    }
-  },
-  {
     "slug": "axion-ia-garantie-resultats-satisfaction-accompagnement-ia-carre",
     "slugPublic": "axion-ia-garantie-resultats-satisfaction-accompagnement-ia-carre",
     "module": "proposition",
@@ -2736,35 +2328,6 @@
     }
   },
   {
-    "slug": "axion-ia-graphique-performance-ia-kpi-20-60-pourcent-dataviz",
-    "slugPublic": "axion-ia-graphique-performance-ia-kpi-20-60-pourcent-dataviz",
-    "module": "graphique",
-    "fiche": {
-      "keywordsPrimary": "mesurer l'effet de l'IA",
-      "keywordsSecondary": ["dossiers de mutuelle", "commandes de verres", "choisir ses objectifs"],
-      "title": "Six thèmes à suivre pour mesurer l'effet de l'IA",
-      "alt": "Histogramme orange de six barres croissantes avec icônes, du gain de temps à l'innovation, et flèche cuivrée",
-      "caption": "Les intitulés sous les barres font une liste d'objectifs à classer avec votre équipe.",
-      "description": "Au magasin d'optique, qu'aimeriez-vous voir aller mieux en premier ? L'histogramme aligne des barres orange de hauteur croissante, surmontées d'une flèche cuivrée. Chaque barre porte une icône et un thème : temps, coûts, productivité, décisions, satisfaction et innovation. Les valeurs affichées n'ont pas de source indiquée ; ne les prenez pas pour des attentes. Un opticien jongle avec les dossiers de mutuelle, les commandes de verres et les rappels de visite. Un audit aide à choisir un seul but, puis à noter votre point de départ. Vous pourrez ensuite comparer par vous-même, sur vos propres relevés. Contactez-nous pour en parler. La Journée IA peut précéder ce travail, au magasin.",
-      "aiSummary": "L'audit d'Axion-IA.com aide un opticien à choisir un objectif et à noter son point de départ. La comparaison se fait sur ses propres relevés.",
-      "metaTitle": "Mesurer l'effet de l'IA : six thèmes à suivre",
-      "metaDescription": "Un histogramme orange à icônes passe en revue le temps, les coûts, la productivité, les décisions, la satisfaction et l'innovation. À vous de choisir.",
-      "ogTitle": "Six thèmes à suivre pour mesurer l'effet de l'IA",
-      "ogDescription": "Temps, coûts, accueil, décisions : le graphique met les thèmes côte à côte, à vous de trancher.",
-      "embedTitle": "L'histogramme des thèmes à suivre",
-      "faq": [
-        {
-          "question": "Les hauteurs des barres valent-elles pour mon magasin ?",
-          "reponse": "Non. Aucune source n'est indiquée : seuls vos relevés diront ce qui change chez vous."
-        },
-        {
-          "question": "Comment noter un point de départ sans outil spécial ?",
-          "reponse": "Une feuille suffit : comptez pendant une période habituelle les dossiers en attente ou les relances à faire."
-        }
-      ]
-    }
-  },
-  {
     "slug": "axion-ia-graphique-processus-5-etapes-timeline-infographie",
     "slugPublic": "axion-ia-graphique-processus-5-etapes-timeline-infographie",
     "module": "graphique",
@@ -2836,7 +2399,7 @@
       "title": "L'IA à Aix-en-Provence, à partir de vos propres dossiers",
       "alt": "Infographie découpée en forme de carte « Aix en Provence » avec place à fontaine, logo Axion-IA.com et icônes orange",
       "caption": "Un visuel local à partager avec votre équipe aixoise pour choisir ensemble un premier sujet.",
-      "description": "À Aix-en-Provence, votre agence jongle entre visites, appels d'acquéreurs et dossiers à compléter ? L'infographie a la forme d'une découpe de carte. En haut, une place ensoleillée réunit façades ocre, fontaine, terrasses et platane. Au centre, un dessin au trait entoure le logo avec une fontaine, un édifice à deux tours et des arbres. Les mentions « TPE, PME, ETI » l'accompagnent, ainsi que des icônes : horloge, rouage avec robot, barres, cible et brins de lavande. Prenons l'exemple d'une agence immobilière. Les annonces, les comptes rendus et les pièces des locataires prennent sur le temps de terrain. La Journée IA commence dans vos locaux par un état des lieux, puis forme vos équipes sur leurs propres dossiers. Écrivez-nous pour préparer cette journée avec votre agence.",
+      "description": "À Aix-en-Provence, votre agence jongle entre visites, appels d'acquéreurs et dossiers à compléter ? L'infographie a la forme d'une découpe de carte. En haut, une place ensoleillée réunit façades ocre, fontaine, terrasses et platane. Au centre, un dessin au trait entoure le logo avec une fontaine, un édifice à deux tours et des arbres. Les mentions « TPE · PME » l'accompagnent, ainsi que des icônes : horloge, rouage avec robot, barres, cible et brins de lavande. Prenons l'exemple d'une agence immobilière. Les annonces, les comptes rendus et les pièces des locataires prennent sur le temps de terrain. La Journée IA commence dans vos locaux par un état des lieux, puis forme vos équipes sur leurs propres dossiers. Écrivez-nous pour préparer cette journée avec votre agence.",
       "aiSummary": "À Aix-en-Provence, la Journée IA d'Axion-IA.com aide une petite ou moyenne agence à choisir ses priorités. L'équipe se forme ensuite sur ses dossiers.",
       "metaTitle": "IA à Aix-en-Provence pour TPE et PME",
       "metaDescription": "Place ensoleillée, fontaine et lavande. Une image pour les dirigeants d'Aix-en-Provence qui veulent former leur équipe sur de vrais dossiers.",
@@ -2869,7 +2432,7 @@
       "title": "Cathédrale et canal : l'IA pour les entreprises d'Amiens",
       "alt": "Infographie « Amiens » avec cathédrale, canal au soleil couchant, logo Axion-IA.com et quatre pictogrammes orange",
       "caption": "Un visuel amiénois à envoyer à votre associé pour fixer un moment de réflexion.",
-      "description": "Couvreur à Amiens, rédigez-vous vos devis une fois l'échelle rangée ? L'image réunit une grande cathédrale, des maisons de brique, un pont et un canal au couchant. Le nom de la ville domine. Au centre, un dessin des quais entoure le logo et les lettres « TPE, PME, ETI ». Autour : une horloge, un robot près d'un engrenage, des barres avec un signe euro et une cible. Dans le bâtiment, les photos de toiture, les mesures et les relances restent souvent sur le téléphone. La Journée IA a lieu dans vos locaux : état des lieux, puis exercices sur vos propres dossiers. Écrivez-nous pour la préparer.",
+      "description": "Couvreur à Amiens, rédigez-vous vos devis une fois l'échelle rangée ? L'image réunit une grande cathédrale, des maisons de brique, un pont et un canal au couchant. Le nom de la ville domine. Au centre, un dessin des quais entoure le logo et les lettres « TPE · PME ». Autour : une horloge, un robot près d'un engrenage, des barres avec un signe euro et une cible. Dans le bâtiment, les photos de toiture, les mesures et les relances restent souvent sur le téléphone. La Journée IA a lieu dans vos locaux : état des lieux, puis exercices sur vos propres dossiers. Écrivez-nous pour la préparer.",
       "aiSummary": "À Amiens, la Journée IA d'Axion-IA.com permet à une entreprise de couverture d'examiner ses devis et relances. L'équipe s'exerce sur ses dossiers.",
       "metaTitle": "Amiens et l'IA : cathédrale, canal, pictogrammes",
       "metaDescription": "Une cathédrale, des maisons de brique et un canal au couchant : l'image d'Amiens, avec le logo Axion-IA.com et quatre pictogrammes orange autour.",
@@ -3313,7 +2876,7 @@
       "keywordsPrimary": "IA entreprise Courbevoie",
       "keywordsSecondary": [
         "rentabilité par mission",
-        "ETI à Courbevoie",
+        "PME à Courbevoie",
         "chiffres entre services"
       ],
       "title": "Les tours de Courbevoie et un cercle de services IA",
@@ -4636,35 +4199,6 @@
     }
   },
   {
-    "slug": "axion-ia-onboarding-rh-j-5-j90-90-pourcent-automatise-collaborateur-banniere",
-    "slugPublic": "axion-ia-onboarding-rh-j-5-j90-90-pourcent-automatise-collaborateur-banniere",
-    "module": "implementations",
-    "fiche": {
-      "keywordsPrimary": "accueil d'un nouveau salarié",
-      "keywordsSecondary": ["PME industrielle", "recrutement d'opérateurs", "documents d'arrivée"],
-      "title": "Accueillir un nouveau salarié sans courir après les papiers",
-      "alt": "Frise d'accueil d'un salarié en quatre temps, du contrat signé au bilan, cases orange et sombres reliées par des flèches",
-      "caption": "Un schéma pour discuter, avec votre responsable du personnel, de ce qui se prépare avant l'arrivée.",
-      "description": "Quand un nouveau salarié arrive, votre équipe court-elle après les accès, le badge et le planning ? Ce schéma suit un salarié en quatre temps, du contrat signé jusqu'au bilan de la période d'essai. Chaque temps aligne des cases reliées par des flèches : accès, courrier de bienvenue, badge, parcours de formation, questionnaire, bilan. Une légende distingue les cases orange des cases sombres, réservées aux actions humaines. Prenons l'exemple d'une PME industrielle qui recrute des opérateurs. Pour passer moins de temps à chercher les bons documents, une mise en place sur mesure prépare ces pièces. Vous gardez les étapes humaines. Racontez-nous votre quotidien par message.",
-      "aiSummary": "Pour l'arrivée d'un salarié, la mise en place sur mesure d'Axion-IA.com prépare les pièces. Les étapes humaines restent à l'équipe.",
-      "metaTitle": "Arrivée d'un salarié : moins de papiers à réclamer",
-      "metaDescription": "Un schéma en quatre temps, du contrat signé au bilan, avec des cases orange et des cases sombres. De quoi parler de l'accueil d'un nouveau salarié.",
-      "ogTitle": "Accueillir un nouveau salarié, étape par étape",
-      "ogDescription": "Quatre temps, des cases reliées par des flèches, et des étapes humaines que l'on garde.",
-      "embedTitle": "Frise d'accueil d'un salarié",
-      "faq": [
-        {
-          "question": "Quelles étapes de l'arrivée peut-on préparer à l'avance ?",
-          "reponse": "Les documents, le courrier de bienvenue, le planning du premier jour. L'accueil en personne reste à vos équipes."
-        },
-        {
-          "question": "Mon logiciel de paie ou de planning peut-il rester en place ?",
-          "reponse": "Oui. On part de vos outils actuels et de vos habitudes de service du personnel."
-        }
-      ]
-    }
-  },
-  {
     "slug": "axion-ia-optimisation-vente-viande-boucherie-flux-ia-carre",
     "slugPublic": "axion-ia-optimisation-vente-viande-boucherie-flux-ia-carre",
     "module": "implementations",
@@ -4689,39 +4223,6 @@
         {
           "question": "Qui passe la commande à l'abattoir ?",
           "reponse": "Vous. L'outil prépare une proposition ; le boucher la corrige puis la valide."
-        }
-      ]
-    }
-  },
-  {
-    "slug": "axion-ia-paris-consultante-tour-eiffel-performance-28-pourcent-banniere",
-    "slugPublic": "axion-ia-paris-consultante-tour-eiffel-performance-28-pourcent-banniere",
-    "module": "ville",
-    "fiche": {
-      "keywordsPrimary": "audit IA Paris devis",
-      "keywordsSecondary": [
-        "suivi des devis",
-        "entreprise du bâtiment parisienne",
-        "relances commerciales"
-      ],
-      "title": "Paris : mieux suivre vos devis en cours",
-      "alt": "Femme à un ordinateur portable, table de café sur les quais de Seine, tour Eiffel au fond, encarts d'indicateurs à gauche",
-      "caption": "Un visuel pour parler, avec votre responsable commercial, du suivi des devis en attente.",
-      "description": "À Paris, vos devis en cours attendent-ils une relance que personne n'a le temps d'envoyer ? Sur cette bannière, une femme en blazer marine tape sur un ordinateur portable. Elle est assise à une table de café, sur un quai de Seine. Derrière elle, un pont de pierre, des immeubles haussmanniens et la tour Eiffel. À gauche, le logo Axion-IA.com, le mot Paris et des encarts d'indicateurs. Une rangée d'icônes court en bas. Prenons l'exemple d'une entreprise du bâtiment parisienne. Les devis partent, puis plus rien. Un audit regarde comment votre équipe suit ses demandes. Il propose des gestes simples. Une question sur votre cas ? Le formulaire de contact est ouvert.",
-      "aiSummary": "À Paris, l'audit d'Axion-IA.com regarde comment une entreprise suit ses devis. Il propose ensuite des gestes simples à essayer.",
-      "metaTitle": "Audit IA à Paris pour le suivi de vos devis",
-      "metaDescription": "Une table de café sur les quais de Seine, la tour Eiffel au fond et des encarts à gauche. Une image de Paris pour parler du suivi de vos devis en cours.",
-      "ogTitle": "Paris : que deviennent vos devis ?",
-      "ogDescription": "Un ordinateur sur une table de café, la tour Eiffel au fond : parlons des devis qui attendent.",
-      "embedTitle": "Paris, table de café et tour Eiffel",
-      "faq": [
-        {
-          "question": "Que regarde l'audit dans le suivi des devis ?",
-          "reponse": "Le trajet d'un devis, de l'envoi à la réponse. On note où il attend et qui le relance."
-        },
-        {
-          "question": "Mon équipe commerciale doit-elle changer d'outil ?",
-          "reponse": "Pas d'office. On part de vos outils et de vos habitudes avant de proposer quoi que ce soit."
         }
       ]
     }
@@ -4756,39 +4257,6 @@
     }
   },
   {
-    "slug": "axion-ia-paris-ia-reussite-entreprise-sacre-coeur-banniere",
-    "slugPublic": "axion-ia-paris-ia-reussite-entreprise-sacre-coeur-banniere",
-    "module": "ville",
-    "fiche": {
-      "keywordsPrimary": "Journée IA Paris",
-      "keywordsSecondary": [
-        "PME industrielle francilienne",
-        "tâches qui pèsent",
-        "temps d'échange"
-      ],
-      "title": "Paris : un café-loft avec vue sur le Sacré-Cœur",
-      "alt": "Deux personnes souriantes devant un portable dans un café-loft, Sacré-Cœur dans la baie, logo Axion-IA.com à gauche",
-      "caption": "Une image pour imaginer un échange d'équipe, autour d'une table, sur ce qui prend trop de temps.",
-      "description": "Dans votre atelier de production, parlez-vous des pertes de temps sans jamais prendre une heure pour les noter ? Sur cette bannière, deux personnes sourient devant un ordinateur portable, à une grande table en bois. Derrière, une baie ouvre sur le Sacré-Cœur et des toits parisiens. Une ardoise porte trois mots, un mug le mot Paris. À gauche, le logo Axion-IA.com, des icônes et de courtes lignes de texte. Un encadré brun foncé, en bas à droite, aligne quatre thèmes. Prenons l'exemple d'une PME industrielle francilienne. La Journée IA, dans vos locaux, commence par ce temps d'échange. On liste ensemble les tâches qui pèsent. Expliquez-nous ce qui vous freine.",
-      "aiSummary": "À Paris, la Journée IA d'Axion-IA.com commence par un temps d'échange. On liste ensemble les tâches qui pèsent sur l'équipe.",
-      "metaTitle": "Journée IA à Paris, dans vos locaux",
-      "metaDescription": "Une table en bois, deux personnes devant un ordinateur et le Sacré-Cœur dans la baie. Une image de Paris pour parler des tâches qui prennent du temps.",
-      "ogTitle": "Paris : lister ce qui prend du temps",
-      "ogDescription": "Un café-loft, le Sacré-Cœur dans la baie et une table de travail, pour parler de vos journées.",
-      "embedTitle": "Café-loft parisien et Sacré-Cœur",
-      "faq": [
-        {
-          "question": "Faut-il réunir toute l'équipe pour commencer ?",
-          "reponse": "Non. Quelques personnes qui connaissent bien l'atelier suffisent pour lister les tâches qui pèsent."
-        },
-        {
-          "question": "La Journée IA se déroule-t-elle à Paris même ?",
-          "reponse": "Oui, dans vos locaux. Vous n'avez rien de technique à préparer."
-        }
-      ]
-    }
-  },
-  {
     "slug": "axion-ia-paris-tour-eiffel-services-ia-carte-france-carre",
     "slugPublic": "axion-ia-paris-tour-eiffel-services-ia-carte-france-carre",
     "module": "ville",
@@ -4817,109 +4285,6 @@
         {
           "question": "Combien de séances faut-il prévoir ?",
           "reponse": "Le rythme se fixe avec vous, selon vos disponibilités et vos besoins du moment."
-        }
-      ]
-    }
-  },
-  {
-    "slug": "axion-ia-personnalisation-temps-reel-2847-visiteurs-experience-unique-ia-banniere",
-    "slugPublic": "axion-ia-personnalisation-temps-reel-2847-visiteurs-experience-unique-ia-banniere",
-    "module": "implementations",
-    "fiche": {
-      "keywordsPrimary": "adapter son site marchand aux visiteurs",
-      "keywordsSecondary": ["boutique en ligne", "panier abandonné", "règles d'affichage"],
-      "title": "Site marchand : montrer à chaque visiteur ce qui l'intéresse",
-      "alt": "Écran de pilotage d'un site marchand : règles actives, visiteurs convergeant vers un cerveau central, courbes d'évolution",
-      "caption": "Un support pour expliquer à votre équipe comment un site adapte ses pages à ses visiteurs.",
-      "description": "Votre boutique en ligne montre-t-elle la même page à tous vos visiteurs ? Cette bannière reproduit un écran de pilotage. À gauche, quatre règles actives, comme une offre pour un panier abandonné. Au centre, des visiteurs anonymes convergent vers un cerveau stylisé, puis repartent vers cinq types d'affichage. À droite, trois courbes d'évolution. Une rangée de chiffres orange ferme le bas. Prenons l'exemple d'un petit site de vente de fournitures. Chaque visiteur cherche autre chose. Une mise en place sur mesure vous aide à choisir quelques messages simples selon la visite. Vous gardez la main sur les règles. Une question sur votre cas ? Le formulaire de contact est ouvert.",
-      "aiSummary": "Pour un site marchand, la mise en place sur mesure d'Axion-IA.com aide à adapter quelques messages aux visiteurs. Vous gardez la main sur les règles.",
-      "metaTitle": "Site marchand : adapter vos pages à chaque visiteur",
-      "metaDescription": "Un écran de pilotage où des visiteurs convergent vers un cerveau stylisé, puis vers des affichages adaptés. De quoi parler de vos pages de boutique en ligne.",
-      "ogTitle": "Une page différente selon le visiteur",
-      "ogDescription": "Règles actives, visiteurs anonymes, affichages adaptés : l'écran de pilotage d'un site marchand.",
-      "embedTitle": "Écran de pilotage d'un site marchand",
-      "faq": [
-        {
-          "question": "Faut-il refaire mon site pour afficher des messages adaptés ?",
-          "reponse": "Pas forcément. On part du site que vous avez et on ajoute quelques messages simples."
-        },
-        {
-          "question": "Qui décide des règles appliquées aux visiteurs ?",
-          "reponse": "Vous. L'outil propose des idées ; vous gardez ou retirez chaque règle."
-        }
-      ]
-    }
-  },
-  {
-    "slug": "axion-ia-photo-celebration-formation-ia-reussie-equipe-satisfaite",
-    "slugPublic": "axion-ia-photo-celebration-formation-ia-reussie-equipe-satisfaite",
-    "module": "interventions",
-    "fiche": {
-      "keywordsPrimary": "formation IA service client",
-      "keywordsSecondary": [
-        "questions clients répétitives",
-        "commerce en ligne",
-        "équipe de vente"
-      ],
-      "title": "Un service client moins répétitif : en parler en équipe",
-      "alt": "Intervenante devant une diapositive projetée sur le service client, public assis sur canapés et chaises dans un loft",
-      "caption": "Une scène pour montrer à quoi ressemble une formation : un écran, un échange, et chacun qui pose ses questions.",
-      "description": "Votre service client répond-il chaque jour aux mêmes questions de livraison et de retour ? Dans un loft aux murs de briques, une intervenante pointe une grande diapositive projetée sur le mur. Un public installé sur des canapés et des chaises l'écoute. Le titre annonce un service client plus riche, avec moins de répétitions. Prenons l'exemple d'un commerce en ligne. Les mêmes messages arrivent par e-mail ou par chat, et les vendeurs y passent leurs matinées. En formation, vos salariés essaient l'outil sur leurs vrais messages. Ils voient ce qu'il prépare bien et ce que seul un humain doit décider. Dites-nous où vous en êtes. Pour commencer, la Journée IA se déroule dans vos locaux.",
-      "aiSummary": "Une formation aide votre équipe à préparer les réponses aux demandes répétées, avec Axion-IA.com. Chacun garde la main sur ce qui part au client.",
-      "metaTitle": "Former l'équipe du service client à l'IA",
-      "metaDescription": "Une intervenante présente une diapositive sur le service client dans un loft. Voyez comment une formation aide votre équipe face aux messages répétés.",
-      "ogTitle": "Moins de messages répétitifs au service client",
-      "ogDescription": "Une présentation dans un loft pour parler des questions qui reviennent chaque jour chez vos clients.",
-      "embedTitle": "Présentation sur le service client dans un loft",
-      "faq": [
-        {
-          "question": "Mon équipe doit-elle connaître l'informatique pour suivre ?",
-          "reponse": "Non. On part de vos messages et de vos habitudes, avec des mots simples et des exercices sur vos vrais cas."
-        },
-        {
-          "question": "Les réponses partent-elles sans relecture ?",
-          "reponse": "Non. L'outil propose un brouillon, une personne de votre équipe le relit et décide de l'envoyer."
-        },
-        {
-          "question": "Faut-il racheter un outil pour démarrer ?",
-          "reponse": "Pas forcément. On regarde d'abord comment votre équipe répond aujourd'hui, puis on s'adapte à votre façon de travailler."
-        }
-      ]
-    }
-  },
-  {
-    "slug": "axion-ia-photo-formateur-ia-presentation-tableau-equipe-entreprise",
-    "slugPublic": "axion-ia-photo-formateur-ia-presentation-tableau-equipe-entreprise",
-    "module": "interventions",
-    "fiche": {
-      "keywordsPrimary": "former l'équipe aux e-mails",
-      "keywordsSecondary": [
-        "secrétariat d'agence",
-        "demandes de documents",
-        "courriels répétitifs"
-      ],
-      "title": "Les demandes par e-mail : le travail avant et après",
-      "alt": "Homme debout désignant un écran qui compare le traitement des demandes par e-mail, équipe attablée avec ordinateurs",
-      "caption": "Un exemple de séance : l'intervenant détaille une tâche de secrétariat et l'équipe compare l'avant et l'après.",
-      "description": "Chaque demande reçue par e-mail vous oblige-t-elle à chercher des pièces, rédiger un document puis le renvoyer ? Dans une salle aux briques apparentes, un homme debout désigne un grand écran. Il met face à face le traitement fait à la main et le traitement préparé par un outil. Autour d'une longue table en bois, plusieurs personnes écoutent, ordinateurs ouverts. Prenons l'exemple d'une agence immobilière. Les demandes de documents arrivent par courriel, et l'assistante refait chaque fois les mêmes gestes. En formation, l'équipe s'exerce sur ses propres échanges. Elle garde la validation de chaque envoi. Racontez-nous vos échanges du quotidien. Vous pouvez aussi débuter par la Journée IA, chez vous.",
-      "aiSummary": "Une équipe apprend à traiter les demandes reçues par e-mail avec l'aide de l'IA. Axion-IA.com la forme sur ses propres échanges, qu'elle valide.",
-      "metaTitle": "Former son équipe aux demandes par e-mail",
-      "metaDescription": "Un intervenant montre à une équipe attablée comment traiter une demande reçue par e-mail, avant puis après. Une formation pour alléger le secrétariat.",
-      "ogTitle": "Demandes par e-mail : avant, après, et vous ?",
-      "ogDescription": "Une séance autour d'une grande table pour parler du temps passé sur les mêmes courriels.",
-      "embedTitle": "Séance de formation autour d'une grande table",
-      "faq": [
-        {
-          "question": "Qui peut suivre une telle séance ?",
-          "reponse": "Les personnes qui reçoivent des demandes chaque jour : assistante, gestionnaire, chargé de dossier. Aucun niveau technique n'est demandé."
-        },
-        {
-          "question": "L'équipe travaille-t-elle sur ses propres courriels ?",
-          "reponse": "Oui, avec vos modèles de réponses et vos habitudes. Les exemples viennent de votre métier, pas d'un catalogue."
-        },
-        {
-          "question": "Qui valide ce qui part chez le client ?",
-          "reponse": "Toujours une personne de l'équipe. L'outil prépare, elle relit puis envoie."
         }
       ]
     }
@@ -5180,39 +4545,6 @@
     }
   },
   {
-    "slug": "axion-ia-proposition-globe-4-services-formations-audit-implementations-carre",
-    "slugPublic": "axion-ia-proposition-globe-4-services-formations-audit-implementations-carre",
-    "module": "proposition",
-    "fiche": {
-      "keywordsPrimary": "par où commencer avec l'IA",
-      "keywordsSecondary": ["centre de santé", "comptes rendus", "choisir sa première étape"],
-      "title": "Formation, audit, mise en place : par où commencer ?",
-      "alt": "Deux mains tenant un globe, entouré d'un ordinateur, d'un carnet « Audit IA », de cubes Formations et de pièces",
-      "caption": "Quatre repères posés autour d'un globe, pour choisir son premier pas avec l'IA sans se tromper de porte.",
-      "description": "Vous hésitez entre former votre équipe, faire un audit ou installer un outil ? Deux mains tiennent un globe brillant, entouré d'objets posés sur une table crème. On reconnaît un ordinateur avec un graphique, un carnet intitulé audit, un cube de formations et une tablette. En bas, quatre pictogrammes nomment les services. Prenons l'exemple d'un centre de santé. Les comptes rendus et les rendez-vous prennent du temps aux soignants. Notre conseil est de commencer par la Journée IA, qui se déroule dans vos locaux. Elle montre sur vos vrais dossiers ce que l'IA peut faire pour vous. Expliquez-nous ce qui vous freine.",
-      "aiSummary": "Pour commencer avec l'IA, la Journée IA d'Axion-IA.com permet de voir sur vos dossiers ce qui peut vous aider. Formation, audit et mise en place peuvent suivre.",
-      "metaTitle": "Par où commencer avec l'IA dans son entreprise ?",
-      "metaDescription": "Un globe tenu entre deux mains, entouré de carnet, ordinateur et tablette. Un point de départ simple pour choisir entre formation, audit et mise en place.",
-      "ogTitle": "Formation, audit ou mise en place ?",
-      "ogDescription": "Un globe entre deux mains pour poser la question du premier pas avec l'IA.",
-      "embedTitle": "Globe tenu entre deux mains avec les quatre services",
-      "faq": [
-        {
-          "question": "Faut-il choisir entre formation, audit et mise en place ?",
-          "reponse": "Pas au départ. La Journée IA aide à voir ce qui convient à votre entreprise, puis on décide ensemble de la suite."
-        },
-        {
-          "question": "La Journée IA convient-elle à une petite structure ?",
-          "reponse": "Oui. Elle est pensée pour les entreprises de 2 à 250 salariés et se déroule dans vos locaux."
-        },
-        {
-          "question": "Que faut-il préparer avant de nous écrire ?",
-          "reponse": "Rien de technique. Quelques mots sur votre activité et ce qui prend du temps à vos équipes suffisent."
-        }
-      ]
-    }
-  },
-  {
     "slug": "axion-ia-proposition-ia-pour-tous-artisans-tpe-pme-banniere",
     "slugPublic": "axion-ia-proposition-ia-pour-tous-artisans-tpe-pme-banniere",
     "module": "proposition",
@@ -5224,15 +4556,15 @@
         "audit à son échelle"
       ],
       "title": "L'IA n'est pas que pour les grandes entreprises",
-      "alt": "Bannière « Audit IA » : à droite, cartes Artisans, Commerçants, TPE, PME et ETI avec leurs pictogrammes orange",
+      "alt": "Bannière « Audit IA » : à droite, cartes Artisans, Commerçants, TPE et PME avec leurs pictogrammes orange",
       "caption": "Une bannière pour répondre à une idée reçue : on peut commencer avec l'IA quelle que soit la taille de l'entreprise.",
-      "description": "Vous croyez que l'IA est réservée aux grands groupes, pas à une exploitation comme la vôtre ? Sur la bannière, une étiquette « Audit IA » ouvre un titre qui dit le contraire. À droite, des cartes alignées montrent chacune un pictogramme : un marteau, une boutique, un groupe de personnes, puis des immeubles. Elles désignent artisans, commerçants, TPE, PME et ETI. Prenons l'exemple d'un maraîcher qui vend en direct. Il prépare ses paniers, ses factures et ses messages le soir, après les récoltes. Un audit regarde avec lui comment il travaille, tâche par tâche. Il en sort des pistes simples, à son échelle. Parlez-nous de votre exploitation : écrivez-nous. Pour débuter, la Journée IA se tient dans vos locaux.",
-      "aiSummary": "Un audit Axion-IA.com s'adapte à toutes les tailles d'entreprise, de l'artisan à l'ETI. Il part de votre façon de travailler et propose des pistes à votre échelle.",
+      "description": "Vous croyez que l'IA est réservée aux grands groupes, pas à une exploitation comme la vôtre ? Sur la bannière, une étiquette « Audit IA » ouvre un titre qui dit le contraire. À droite, des cartes alignées montrent chacune un pictogramme : un marteau, une boutique, un groupe de personnes, puis un immeuble. Elles désignent artisans, commerçants, TPE et PME. Prenons l'exemple d'un maraîcher qui vend en direct. Il prépare ses paniers, ses factures et ses messages le soir, après les récoltes. Un audit regarde avec lui comment il travaille, tâche par tâche. Il en sort des pistes simples, à son échelle. Parlez-nous de votre exploitation : écrivez-nous. Pour débuter, la Journée IA se tient dans vos locaux.",
+      "aiSummary": "Un audit Axion-IA.com s'adapte à toutes les tailles d'entreprise, de l'artisan à la PME. Il part de votre façon de travailler et propose des pistes à votre échelle.",
       "metaTitle": "IA et petites entreprises : l'audit est fait pour vous",
-      "metaDescription": "Sous le titre « Audit IA », des cartes pour artisans, commerçants, TPE, PME et ETI. Un audit à votre échelle, même sans avoir utilisé ces outils.",
+      "metaDescription": "Sous le titre « Audit IA », des cartes pour artisans, commerçants, TPE et PME. Un audit à votre échelle, même sans avoir utilisé ces outils.",
       "ogTitle": "L'IA, ce n'est pas que pour les grands",
-      "ogDescription": "Du marteau de l'artisan à l'immeuble de l'ETI : un audit qui s'adapte à la taille de votre entreprise.",
-      "embedTitle": "Bannière audit pour artisans, TPE, PME et ETI",
+      "ogDescription": "Du marteau de l'artisan à l'immeuble de la PME : un audit qui s'adapte à la taille de votre entreprise.",
+      "embedTitle": "Bannière audit pour artisans, TPE et PME",
       "faq": [
         {
           "question": "Un audit est-il utile pour une toute petite entreprise ?",
@@ -5397,15 +4729,15 @@
         "équipes de métiers différents"
       ],
       "title": "Des solutions IA adaptées à chaque réalité d'entreprise",
-      "alt": "Bannière à photos : établi d'artisan, devanture de boutique, ordinateur sur un bureau, open space, immeubles de bureaux",
+      "alt": "Bannière à photos : établi d'artisan, devanture de boutique, ordinateur sur un bureau et open space",
       "caption": "Une bannière qui rappelle qu'une même formation s'adapte au métier de chacun, de l'atelier au siège.",
-      "description": "Dans votre entreprise, chaque service travaille-t-il à sa manière, au point de refaire les mêmes erreurs d'un site à l'autre ? La bannière aligne des cartes illustrées de photos. On y voit un établi avec un marteau et des copeaux, puis une devanture de boutique éclairée. Suivent un ordinateur sur un bureau, un open space et des immeubles. Le titre annonce des solutions adaptées à chaque réalité d'entreprise. Prenons l'exemple d'un industriel qui compte plusieurs sites. Chaque atelier note ses contrôles à sa façon. En formation, des équipes de plusieurs services apprennent à se servir de l'IA sur leurs vrais dossiers. Chacun repart avec une méthode que ses collègues comprennent. Parlez-nous de vos habitudes de travail.",
+      "description": "Dans votre entreprise, chaque service travaille-t-il à sa manière, au point de refaire les mêmes erreurs d'un site à l'autre ? La bannière aligne des cartes illustrées de photos. On y voit un établi avec un marteau et des copeaux, puis une devanture de boutique éclairée. Suivent un ordinateur sur un bureau et un open space. Le titre annonce des solutions adaptées à chaque réalité d'entreprise. Prenons l'exemple d'un industriel qui compte plusieurs sites. Chaque atelier note ses contrôles à sa façon. En formation, des équipes de plusieurs services apprennent à se servir de l'IA sur leurs vrais dossiers. Chacun repart avec une méthode que ses collègues comprennent. Parlez-nous de vos habitudes de travail.",
       "aiSummary": "Les formations d'Axion-IA.com réunissent des équipes de métiers différents autour de leurs vrais dossiers. Les méthodes apprises restent compréhensibles par tous.",
       "metaTitle": "L'IA adaptée à chaque réalité d'entreprise",
-      "metaDescription": "Des cartes à photos : établi d'artisan, devanture de boutique, ordinateur sur un bureau, open space et immeubles. L'IA se prépare métier par métier.",
+      "metaDescription": "Des cartes à photos : établi d'artisan, devanture de boutique, ordinateur sur un bureau, open space. L'IA se prépare métier par métier, avec vos équipes.",
       "ogTitle": "Un même sujet, des métiers différents",
       "ogDescription": "De l'atelier au siège, une formation qui parle à chaque équipe avec ses propres exemples.",
-      "embedTitle": "Bannière des cartes artisans à grandes entreprises",
+      "embedTitle": "Bannière des cartes artisans, commerces, TPE et PME",
       "faq": [
         {
           "question": "Peut-on former plusieurs services en même temps ?",
@@ -5762,7 +5094,7 @@
       "alt": "Tableau de bord de reporting : tuiles de chiffres en haut, courbe, entonnoir, grille colorée par équipe et deux alertes",
       "caption": "Un tableau de bord complet, pour imaginer ce qu'un directeur pourrait lire en une minute le lundi matin.",
       "description": "Vos directeurs régionaux attendent-ils chaque lundi un tableau que quelqu'un a monté à la main ? Sur l'image, un écran réunit une colonne de menus à gauche et plusieurs blocs. En haut, des tuiles résument les ventes, la marge, les demandes reçues et la satisfaction des clients. Dessous, on voit une courbe sur plusieurs semaines et un entonnoir par étape de vente. Une grille colorée du vert au rouge détaille chaque équipe. Deux encadrés commentent une baisse de marge et une piste intéressante. Avec une mise en place sur mesure, ce tableau se prépare à partir des chiffres que vous possédez déjà. Vos directeurs l'analysent et décident. Le formulaire de contact est là pour en parler.",
-      "aiSummary": "Pour une entreprise de taille intermédiaire, ce tableau rassemble les chiffres de chaque équipe dans une seule vue. Vos directeurs l'analysent, puis ils décident.",
+      "aiSummary": "Pour une PME, ce tableau rassemble les chiffres de chaque équipe dans une seule vue. Vos directeurs l'analysent, puis ils décident.",
       "metaTitle": "Un tableau de bord unique pour piloter vos équipes",
       "metaDescription": "Un écran de reporting avec tuiles, courbe, entonnoir de ventes et grille par équipe. Une mise en place sur mesure pour piloter plusieurs régions d'un regard.",
       "ogTitle": "Le lundi, tout le monde lit les mêmes chiffres",
@@ -6402,43 +5734,6 @@
         {
           "question": "À qui s'adresse ce tableau ?",
           "reponse": "Au dirigeant et aux personnes qui vendent. Chacun en retient ce qui lui sert dans son travail."
-        }
-      ]
-    }
-  },
-  {
-    "slug": "axion-ia-veille-marches-publics-47000-sources-opportunites-ia-banniere",
-    "slugPublic": "axion-ia-veille-marches-publics-47000-sources-opportunites-ia-banniere",
-    "module": "implementations",
-    "fiche": {
-      "keywordsPrimary": "veille des marchés publics",
-      "keywordsSecondary": [
-        "appels d'offres publics",
-        "fabricant de mobilier",
-        "dossier de réponse"
-      ],
-      "title": "Repérer les appels d'offres publics qui vous concernent",
-      "alt": "Tableau de veille des marchés publics : filtres en haut, opportunités classées au centre, dossier en préparation à droite",
-      "caption": "Un tableau qui range les appels d'offres selon votre profil et montre l'avancement d'un dossier de réponse.",
-      "description": "Les appels d'offres publics passent-ils à côté de vous parce que personne n'a le temps de les chercher ? L'écran s'ouvre sur le logo et un titre de veille. En haut, des filtres sont réglés d'après le profil de l'entreprise. Au centre, trois opportunités sont classées, chacune avec une note, une échéance et une source. À droite, un dossier en préparation montre une barre d'avancement et des étapes cochées. Une étape attend la validation du dirigeant. Prenons l'exemple d'un fabricant de mobilier. Avec une mise en place sur mesure, l'IA repère les appels d'offres proches de votre activité. Vous choisissez ceux auxquels répondre. Décrivez-nous vos marchés habituels : écrivez-nous. La Journée IA peut servir de premier rendez-vous, chez vous.",
-      "aiSummary": "Un tableau de veille classe les appels d'offres publics selon votre profil. Axion-IA.com le met en place sur mesure, et vous choisissez.",
-      "metaTitle": "Marchés publics : repérer les appels d'offres utiles",
-      "metaDescription": "Un tableau de veille avec filtres, opportunités classées et dossier en préparation. Une mise en place sur mesure pour repérer les appels d'offres utiles.",
-      "ogTitle": "Un appel d'offres public vous attend peut-être",
-      "ogDescription": "Un tableau de veille qui classe les marchés selon votre profil et suit l'avancement du dossier.",
-      "embedTitle": "Tableau de veille des marchés publics",
-      "faq": [
-        {
-          "question": "Qui décide de répondre à un appel d'offres ?",
-          "reponse": "Vous. L'outil repère et classe. Votre équipe lit le cahier des charges et choisit les marchés à viser."
-        },
-        {
-          "question": "Le dossier est-il rédigé sans nous ?",
-          "reponse": "Non. L'outil prépare des parties de dossier à partir de vos références. Votre équipe relit, corrige et valide."
-        },
-        {
-          "question": "Faut-il avoir déjà répondu à des marchés publics ?",
-          "reponse": "Non. On part de votre activité et de vos références, même si vous débutez dans ce domaine."
         }
       ]
     }

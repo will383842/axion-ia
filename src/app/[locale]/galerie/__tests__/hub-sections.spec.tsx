@@ -36,6 +36,7 @@ vi.mock("next/image", () => ({
 import { THEMES, VITRINES } from "@/content/galerie/classement";
 import { IMAGES_MASQUEES } from "@/content/galerie/images-masquees";
 import { TEXTES_PHOTOS_FONDATEUR } from "@/content/galerie/textes-photos-fondateur";
+import { estPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import GalleryIndexPage from "../page";
 import { buildQueryString } from "../filtres";
 import { HUB_GENERAL_FR, TITRES_SECTIONS } from "../hub-contenu";
@@ -95,6 +96,14 @@ const VILLES = [
     geoPlacename: "Grenoble, France",
   }),
 ];
+
+/** Tous les nœuds `ImageObject` d'un JSON-LD, à toute profondeur. */
+function images(n: unknown): Record<string, unknown>[] {
+  if (!n || typeof n !== "object") return [];
+  const o = n as Record<string, unknown>;
+  const ici = o["@type"] === "ImageObject" ? [o] : [];
+  return [...ici, ...Object.values(o).flatMap(images)];
+}
 
 async function rendre(): Promise<string> {
   return decoder(
@@ -239,6 +248,29 @@ describe("hub nu en sections", () => {
     );
     const [arg] = bd.count.mock.calls[0] as [{ where: { AND: unknown[] } }];
     expect(JSON.stringify(arg.where)).toContain("axion-ia-williams-jullin-reunion-dirigeant");
+  });
+
+  it("JSON-LD du hub : une photo du fondateur, en cc-by-4.0 en base, n'a aucune licence", async () => {
+    const theme = THEMES.find((t) =>
+      VITRINES[t.cle]?.some((s) => estPhotoDuFondateur({ slug: s })),
+    );
+    const slug = VITRINES[theme!.cle]!.find((s) => estPhotoDuFondateur({ slug: s }))!;
+    const temoin = VITRINES[theme!.cle]!.find((s) => !estPhotoDuFondateur({ slug: s }))!;
+    const ligne = { module: theme!.module, licenseType: "cc-by-4.0" };
+    charger([image(slug, ligne), image(temoin, ligne)]);
+    const html = await rendre();
+    const noeuds = [
+      ...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs),
+    ].flatMap((m) => images(JSON.parse(m[1]!)));
+    const du = (s: string) => noeuds.filter((n) => String(n["contentUrl"]).includes(`/${s}.`));
+    expect(du(slug).length).toBeGreaterThan(0);
+    for (const n of du(slug)) {
+      expect(n).not.toHaveProperty("license");
+      expect(n).not.toHaveProperty("acquireLicensePage");
+      expect(n["copyrightNotice"]).toContain("Tous droits réservés");
+    }
+    // Témoin : une image ordinaire de la même rubrique garde sa licence.
+    expect(du(temoin).some((n) => "license" in n)).toBe(true);
   });
 
   it("une seule image prioritaire : la première vitrine", async () => {

@@ -58,7 +58,7 @@ const DOSSIER = mkdtempSync(join(tmpdir(), "anciennes-"));
 describe("anciennes fiches : le fichier embarqué", () => {
   it("est à jour avec fiches-validees.json", () => {
     expect(FICHES, "lancer : node scripts/image-bank/anciennes-fiches.cjs").toEqual(construire());
-    expect(FICHES).toHaveLength(210);
+    expect(FICHES).toHaveLength(189);
   });
 
   it("exclut les images cachées", () => {
@@ -81,7 +81,7 @@ describe("anciennes fiches : le fichier embarqué", () => {
       ),
     );
     expect(sans.map((f) => f.slug)).toEqual([]);
-    expect(FICHES.filter((f) => f.slug !== f.slugPublic)).toHaveLength(8);
+    expect(FICHES.filter((f) => f.slug !== f.slugPublic)).toHaveLength(4);
   });
 
   it("part dans l'image Docker avec private/, sans copie à ajouter au workflow", () => {
