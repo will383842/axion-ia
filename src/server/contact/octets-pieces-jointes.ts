@@ -647,12 +647,11 @@ export class ScruteurPieceJointe {
       }
       this.manifeste = new Capture(base + i, debut, methode, TAILLE_MAX_MANIFESTE);
       this.manifeste.alimenter(vue, base);
-    } else {
-      // Toute entrée, quelle que soit son extension : un objet OLE se renomme.
-      const objet = new Capture(base + i, debut, methode, TAILLE_DEBUT_OBJET);
-      if (objet.alimenter(vue, base)) this.juger(objet);
-      else this.objets.push(objet);
     }
+    // Toute entrée, manifeste compris, quelle que soit son extension.
+    const objet = new Capture(base + i, debut, methode, TAILLE_DEBUT_OBJET);
+    if (objet.alimenter(vue, base)) this.juger(objet);
+    else this.objets.push(objet);
   }
 
   private alimenter(morceau: Uint8Array, depart: number): void {

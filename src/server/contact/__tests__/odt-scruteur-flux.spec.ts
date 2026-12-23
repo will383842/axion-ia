@@ -323,8 +323,17 @@ describe("signatures embarquées : ZIP et programmes, avec ou sans extension", (
     ["script", Buffer.from("#!")],
   ];
 
-  it.each(signatures)("%s : stocké, compressé, ou plus court que 8 octets", (_, sig) => {
-    for (const contenu of [Buffer.concat([sig, bourre]), sig]) {
+  it.each(signatures)("%s : stocké, compressé, ou plus court que 8 octets", (type, sig) => {
+    // ZIP : une vraie archive, sinon le refus viendrait du nom lu après la signature.
+    const contenus =
+      type === "ZIP"
+        ? [Buffer.from(fabriquerZip([["a.txt", "bonjour"]]))]
+        : [Buffer.concat([sig, bourre]), sig];
+    if (type === "ZIP") {
+      const court = declarerCompressee(odt(["Object 1", presser(sig)], SAIN), "Object 1");
+      expect(juger(court)).toMatchObject(REFUS);
+    }
+    for (const contenu of contenus) {
       for (const nom of ["Object 1", "Pictures/image.png"]) {
         expect(juger(odt([nom, contenu], SAIN, GROS), 16 * 1024)).toMatchObject(REFUS);
         const c = declarerCompressee(odt([nom, presser(contenu)], SAIN), nom);
@@ -357,6 +366,23 @@ describe("signatures embarquées : ZIP et programmes, avec ou sans extension", (
   it("un manifeste qui commence comme un programme est refusé", () => {
     const o = odt(["META-INF/manifest.xml", "#!/bin/sh"]);
     expect(juger(o)).toMatchObject(REFUS);
+  });
+
+  const PROGRAMME = Buffer.concat([Buffer.from("MZ"), bourre]);
+
+  it.each([
+    ["stocké", PROGRAMME, 0],
+    ["compressé", presser(PROGRAMME), 8],
+  ])("manifeste absent du répertoire central, %s : refusé", (_, donnees, methode) => {
+    const entete = Buffer.from(cachee(["META-INF/manifest.xml", donnees]));
+    entete.writeUInt16LE(methode, 8);
+    expect(juger(odt(["Pictures/a.bin", enfoui(entete)]))).toMatchObject(REFUS);
+  });
+
+  it("manifeste annoncé vide au répertoire central : ses octets sont jugés", () => {
+    const b = Buffer.from(odt(["META-INF/manifest.xml", PROGRAMME]));
+    b.writeUInt32LE(0, positions(b, "META-INF/manifest.xml").centrale + 20);
+    expect(juger(b)).toMatchObject(REFUS);
   });
 });
 
