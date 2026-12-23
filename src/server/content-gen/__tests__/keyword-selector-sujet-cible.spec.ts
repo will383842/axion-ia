@@ -95,7 +95,7 @@ describe("selectKeywordRich — filtre de sujets hors cible", () => {
     expect(log.raison).toBe("luxe");
   });
 
-  it("repli géo : saute le gabarit qui porte une ville interdite", async () => {
+  it("repli géo : Grenoble (siège) est servie comme les autres villes", async () => {
     queryRawMock.mockResolvedValue([]);
 
     const r = await selectKeywordRich({
@@ -105,6 +105,6 @@ describe("selectKeywordRich — filtre de sujets hors cible", () => {
     });
 
     expect(r?.term).toBeTruthy();
-    expect(r?.term.toLowerCase()).not.toContain("grenoble");
+    expect(r?.term.toLowerCase()).toContain("grenoble");
   });
 });

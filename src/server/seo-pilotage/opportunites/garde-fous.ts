@@ -72,16 +72,9 @@ const OPTIONS = { actualite: false, financementPublicAutorise: false } as const;
 
 /** Les filtres d'interdits écartent EN SILENCE toute proposition dont la requête porte un interdit (OPCO, CPF, Qualiopi…), même sur une page existante : choix voulu, par prudence légale. */
 /** Raisons de `evaluerSujetCible` qui écartent une requête pour tout type d'action. */
-const RAISONS_ECARTEES_TOUJOURS = new Set(["grenoble"]);
-
-function contientGrenoble(...textes: (string | undefined)[]): boolean {
-  return textes.some(
-    (t) => t !== undefined && /grenoble/i.test(t.normalize("NFD").replace(/\p{Diacritic}/gu, "")),
-  );
-}
+const RAISONS_ECARTEES_TOUJOURS = new Set<string>();
 
 function ecartee(p: Proposition): boolean {
-  if (contientGrenoble(p.requete, p.url, p.pageCible, p.motif)) return true;
   if (p.requete) {
     const v = evaluerSujetCible(p.requete);
     if (!v.accepte && RAISONS_ECARTEES_TOUJOURS.has(v.raison)) return true;
@@ -98,9 +91,7 @@ export function appliquerGardeFous(
   signalements: readonly Signalement[] = [],
 ): Sortie {
   const sortiesProp: Proposition[] = [];
-  const sortiesSig: Signalement[] = signalements.filter(
-    (s) => !contientGrenoble(s.requete, s.url, s.motif),
-  );
+  const sortiesSig: Signalement[] = [...signalements];
   for (const p of propositions) {
     if (ecartee(p)) continue;
     if (estCheminProtege(p.url)) {

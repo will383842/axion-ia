@@ -62,6 +62,8 @@ import {
   TITRES_SECTIONS,
 } from "./hub-contenu";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
+import { SLUGS_PHOTOS_FONDATEUR } from "@/content/galerie/photos-fondateur";
+import { LICENCE_TOUS_DROITS_RESERVES } from "@/server/image-bank/droits-reserves";
 
 const PAGE_SIZE = 24;
 
@@ -561,7 +563,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
 
   // Trois requêtes en parallèle : les vitrines, les décomptes par rubrique, la mise en place
   // (slugs seuls, pour compter par tâche) ; plus les images de villes (L5).
-  const [vitrinesLues, parModule, miseEnPlace, villesLues] = await Promise.all([
+  const [vitrinesLues, parModule, miseEnPlace, villesLues, nbReservees] = await Promise.all([
     prisma.imageAsset.findMany({
       where: avec(base, {
         translations: { some: { languageCode: locale, slug: { in: slugsVitrines } } },
@@ -579,14 +581,24 @@ async function pageHubEnSections(locale: "fr" | "en") {
       where: { ...base, module: "ville" },
       include: avecTraduction,
     }),
+    // Images réservées hors logos (dont les photos du fondateur, quoi que dise la base).
+    prisma.imageAsset.count({
+      where: avec(base, {
+        module: { not: "logo" },
+        OR: [
+          { licenseType: LICENCE_TOUS_DROITS_RESERVES },
+          { slug: { in: [...SLUGS_PHOTOS_FONDATEUR] } },
+        ],
+      }),
+    }),
   ]);
 
   const nbParModule = new Map<string, number>(
     (parModule ?? []).map((g) => [g.module ?? "", g._count._all] as const),
   );
   const total = [...nbParModule.values()].reduce((a, b) => a + b, 0);
-  // Les logos d'Axion IA sont tous droits réservés : ils ne comptent pas parmi les images libres.
-  const totalLibres = total - (nbParModule.get("logo") ?? 0);
+  // Ni les logos d'Axion IA ni les images réservées ne comptent parmi les images libres.
+  const totalLibres = total - (nbParModule.get("logo") ?? 0) - (nbReservees ?? 0);
   const nbParTheme = new Map<string, number>();
   for (const img of miseEnPlace ?? []) {
     const cle = THEME_DES_IMAGES[img.translations[0]?.slug ?? ""];

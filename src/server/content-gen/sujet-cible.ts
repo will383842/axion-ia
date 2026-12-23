@@ -4,7 +4,8 @@
  * Audit blog/RAG du 24/10/2026 : des articles sortaient sur des sujets qui ne
  * visent pas la cible d'Axion-IA (décideur d'une organisation, de la TPE à
  * l'administration, qui entend parler d'IA sans savoir par où commencer) : luxe,
- * « devenir formateur », sujets sans rapport avec l'IA.
+ * « devenir formateur », sujets sans rapport avec l'IA. Grenoble (siège) n'est plus
+ * écartée depuis le lot S4 (20/12/2026) : le texte doit aussi parler à toute la France.
  *
  * Public visé : TPE et PME, associations, collectivités, administrations. Un
  * mot-clé qui vise explicitement une autre taille d'entreprise (`hors_public`)
@@ -18,8 +19,7 @@
  * (`quality/dedup-guard`, `dedup/`, `paires-similaires`, `anti-duplicate-check`).
  */
 
-export type RaisonSujetEcarte =
-  "luxe" | "devenir_formateur" | "grenoble" | "hors_public" | "sans_lien_ia";
+export type RaisonSujetEcarte = "luxe" | "devenir_formateur" | "hors_public" | "sans_lien_ia";
 
 export type VerdictSujet =
   { readonly accepte: true } | { readonly accepte: false; readonly raison: RaisonSujetEcarte };
@@ -52,8 +52,6 @@ const DEVENIR_FORMATEUR = mots(
     "(?:metier|carriere) de (?:formateur|formatrice)|" +
     "reconversion (?:en )?(?:formateur|formatrice)",
 );
-
-const GRENOBLE = mots("grenoble");
 
 /** Mention explicite d'une taille d'entreprise autre que celle du public visé. */
 const AUTRE_TAILLE = mots(
@@ -90,7 +88,6 @@ export function evaluerSujetCible(mot: string): VerdictSujet {
   const t = normaliser(mot);
   if (t.length === 0) return { accepte: false, raison: "sans_lien_ia" };
 
-  if (GRENOBLE.test(t)) return { accepte: false, raison: "grenoble" };
   if (DEVENIR_FORMATEUR.test(t)) return { accepte: false, raison: "devenir_formateur" };
   if (LUXE.test(t)) return { accepte: false, raison: "luxe" };
   // Avant `sans_lien_ia` : le plan 365 n'ignore que cette dernière raison.

@@ -52,7 +52,7 @@ export const LIBELLES_TOLERES_PERSONNE: ReadonlySet<string> = new Set([
 
 /**
  * Décision de Will (14/12/2026) : le vocabulaire d'organisation ne BLOQUE plus la mise en ligne d'une page
- * collaborateur à l'examen. Restent bloquants : les formules interdites (Grenoble…), « générée par IA »,
+ * collaborateur à l'examen. Restent bloquants : les formules interdites, « générée par IA »,
  * « depuis 2023 » et « Aucun gain garanti ». La liste complète reste utilisée ailleurs.
  */
 const LIBELLES_DURS_EXAMEN: ReadonlySet<string> = new Set([
@@ -65,6 +65,10 @@ export const LIBELLES_NON_BLOQUANTS_EXAMEN: ReadonlySet<string> = new Set(
   VOCABULAIRE_PUBLIC_INTERDIT.map((v) => v.libelle).filter((l) => !LIBELLES_DURS_EXAMEN.has(l)),
 );
 
+/**
+ * Grenoble (siège) peut être citée sur toutes les pages (décision de Will) : le libellé du filtre des
+ * challenges est écarté ici, sans toucher à ce filtre.
+ */
 const GRENOBLE = "« Grenoble »";
 
 function normaliser(brut: string): string {
@@ -76,6 +80,7 @@ export function motsInterdits(
   texte: string,
   profil: ProfilTexte,
   options?: {
+    /** Gardée pour les appelants : sans effet depuis que Grenoble est permise partout. */
     villePropre?: string | null;
     /** Texte écrit par la personne : « commercial », « couvre » (son passé) et « réseau » (réseaux sociaux, club) ne bloquent pas. */
     texteDePersonne?: boolean;
@@ -83,12 +88,9 @@ export function motsInterdits(
     portee?: "tout" | "dur" | "avertissements";
   },
 ): string[] {
-  const villePropreGrenoble = /grenoble/i.test(options?.villePropre ?? "");
   const portee = options?.portee ?? "tout";
   const trouves =
-    portee === "avertissements"
-      ? []
-      : formulesInterdites(texte).filter((f) => !(villePropreGrenoble && f === GRENOBLE));
+    portee === "avertissements" ? [] : formulesInterdites(texte).filter((f) => f !== GRENOBLE);
   if (profil === "public") {
     const propre = normaliser(texte);
     for (const v of VOCABULAIRE_PUBLIC_INTERDIT) {

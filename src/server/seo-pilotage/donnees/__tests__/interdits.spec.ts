@@ -4,9 +4,9 @@ import { filtrerInterdits, verdictRequete } from "../interdits";
 const VILLE = ["gren", "oble"].join("");
 
 describe("verdictRequete", () => {
-  it("exclut la requête qui contient la ville interdite, casse et accents indifférents", () => {
-    expect(verdictRequete(`formation ia ${VILLE}`).exclue).toBe(true);
-    expect(verdictRequete(`FORMATION IA ${VILLE.toUpperCase()}`).raisons).toContain("grenoble");
+  it("n'exclut plus Grenoble (le siège), casse et accents indifférents", () => {
+    expect(verdictRequete(`formation ia ${VILLE}`)).toEqual({ exclue: false, raisons: [] });
+    expect(verdictRequete(`FORMATION IA ${VILLE.toUpperCase()}`).exclue).toBe(false);
     expect(verdictRequete("formation ia lyon").exclue).toBe(false);
   });
 
@@ -32,7 +32,10 @@ describe("filtrerInterdits", () => {
       { requete: `ia ${VILLE}`, impressions: 7 },
     ];
     const r = filtrerInterdits(entree);
-    expect(r.retenues).toEqual([entree[0]]);
-    expect(r.exclues).toEqual([{ ligne: entree[1], raisons: ["grenoble"] }]);
+    expect(r.retenues).toEqual(entree);
+    expect(r.exclues).toEqual([]);
+    const q = filtrerInterdits([{ requete: "formation ia qualiopi" }, entree[1]!]);
+    expect(q.retenues).toEqual([entree[1]]);
+    expect(q.exclues).toHaveLength(1);
   });
 });
