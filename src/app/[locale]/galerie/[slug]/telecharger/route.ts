@@ -54,8 +54,8 @@ const ALLOWED_VARIANTS = ["sm", "md", "lg", "xl", "original"] as const;
 type VariantKey = (typeof ALLOWED_VARIANTS)[number];
 
 /**
- * Les anciennes images CC BY portent « Axion IA SAS » en ligne de crédit : le JPG remis dit
- * « Axion-IA.com », comme la page. Le fichier d'origine n'est pas touché ; le titulaire (`dc:rights`)
+ * Les anciennes images CC BY portent « Axion IA SAS » en ligne de crédit : le fichier remis (JPG ou
+ * WebP) dit « Axion-IA.com », comme la page. Le fichier d'origine n'est pas touché ; le titulaire (`dc:rights`)
  * et le crédit d'un tiers sont gardés.
  */
 function avecLigneDeCredit(xmp: string): string {
@@ -167,23 +167,35 @@ export async function GET(
   // ── Watermark (WebP uniquement, avant conversion éventuelle) ──────────────────
   let outputBuffer: Buffer = buffer;
   if (image.watermarkEnabled && withWatermark && format !== "jpeg" && format !== "jpg") {
-    outputBuffer = await imageWatermarkService.apply(buffer, {
-      position: "bottom-right",
-      opacity: 0.65,
-      // Logo ou image réservée : le filigrane ne doit pas annoncer une licence libre.
-      ...(reservee
-        ? { text: `© ${new Date().getFullYear()} Axion IA SAS — tous droits réservés` }
-        : {}),
-    });
+    // Un fichier que Sharp ne lit pas est servi tel quel.
+    outputBuffer = await imageWatermarkService
+      .apply(buffer, {
+        position: "bottom-right",
+        opacity: 0.65,
+        // Logo ou image réservée : le filigrane ne doit pas annoncer une licence libre.
+        ...(reservee
+          ? { text: `© ${new Date().getFullYear()} Axion IA SAS — tous droits réservés` }
+          : {}),
+      })
+      .catch(() => buffer);
   }
+
+  // XMP du fichier d'origine (le filigrane l'efface). `null` : fichier illisible.
+  const lu = await (async () => {
+    try {
+      const sharp = (await import("sharp")).default;
+      return { xmp: (await sharp(buffer).metadata()).xmp?.toString("utf8") };
+    } catch {
+      return null;
+    }
+  })();
+  const source = lu?.xmp;
 
   // Image réservée : le fichier remis porte toujours sa mention de droits (XMP), jamais CC BY. Le
   // XMP du fichier source est repris, sauf s'il annonce une licence libre (dépôt par la console) ou
   // d'autres conditions que la fiche (usage de presse absent d'un logo, ou resté sur un portrait).
   let xmpDroits: string | null = null;
   if (reservee) {
-    const sharp = (await import("sharp")).default;
-    const source = (await sharp(buffer).metadata()).xmp?.toString("utf8");
     const titulaire = resolveCreditHolder(image.copyrightHolder);
     const libelle = libelleDroitsReserves(licence, "fr");
     xmpDroits =
@@ -208,6 +220,28 @@ export async function GET(
           });
   }
 
+  // Crédit écrit dans le fichier remis, le même en JPG et en WebP. Image réservée (logo compris) :
+  // `xmpDroits` fait foi, jamais la licence lue en base ni celle du fichier. Sinon : le XMP du
+  // fichier, crédit « Axion-IA.com », ou à défaut un XMP CC BY 4.0.
+  let xmp = xmpDroits;
+  if (!xmp) {
+    const titulaire = resolveCreditHolder(image.copyrightHolder);
+    const date = image.publishedAt ?? image.updatedAt ?? image.createdAt;
+    const licenceLibre = (licence ?? DEFAULT_LICENSE_TYPE)
+      .toUpperCase()
+      .replace("CC-BY-4.0", "CC BY 4.0");
+    xmp = source
+      ? avecLigneDeCredit(source)
+      : xmpBanque({
+          creditText: resolveCreditLine(image.copyrightHolder),
+          createur: titulaire,
+          titulaire,
+          copyrightNotice: copyrightNoticeBanque(titulaire, date.getFullYear(), licenceLibre),
+          licenseUrl: DEFAULT_LICENSE_URL,
+          ficheUrl: `https://axion-ia.com/${locale}/galerie/${slug}`,
+        });
+  }
+
   // ── Conversion JPEG on-the-fly si demandée ────────────────────────────────────
   let contentType = "image/webp";
   let fileExtension = "webp";
@@ -215,35 +249,20 @@ export async function GET(
   if (format === "jpeg" || format === "jpg") {
     const sharp = (await import("sharp")).default;
     // Le JPG n'a pas de transparence : sans fond posé, le tour d'un logo détouré sortirait noir.
-    let jpeg = sharp(buffer).flatten({ background: "white" }).jpeg({ quality: 92 });
-    // Le JPG garde ses métadonnées de crédit (XMP), droits réservés ou CC BY : sans cela, la
-    // conversion les efface et le fichier circule sans mention ni licence. Pour une image réservée
-    // (logo compris), `xmpDroits` fait foi : jamais la licence lue en base ni celle du fichier.
-    let xmp = xmpDroits;
-    if (!xmp) {
-      const xmpSource = (await sharp(buffer).metadata()).xmp;
-      const titulaire = resolveCreditHolder(image.copyrightHolder);
-      const date = image.publishedAt ?? image.updatedAt ?? image.createdAt;
-      const licenceLibre = (licence ?? DEFAULT_LICENSE_TYPE)
-        .toUpperCase()
-        .replace("CC-BY-4.0", "CC BY 4.0");
-      xmp = xmpSource
-        ? avecLigneDeCredit(xmpSource.toString("utf8"))
-        : xmpBanque({
-            creditText: resolveCreditLine(image.copyrightHolder),
-            createur: titulaire,
-            titulaire,
-            copyrightNotice: copyrightNoticeBanque(titulaire, date.getFullYear(), licenceLibre),
-            licenseUrl: DEFAULT_LICENSE_URL,
-            ficheUrl: `https://axion-ia.com/${locale}/galerie/${slug}`,
-          });
-    }
-    jpeg = jpeg.withXmp(xmp);
-    outputBuffer = await jpeg.toBuffer();
+    // La conversion efface les métadonnées : le crédit est réécrit.
+    outputBuffer = await sharp(buffer)
+      .flatten({ background: "white" })
+      .jpeg({ quality: 92 })
+      .withXmp(xmp)
+      .toBuffer();
     contentType = "image/jpeg";
     fileExtension = "jpg";
-  } else if (xmpDroits && outputBuffer.toString("latin1", 8, 12) === "WEBP") {
-    outputBuffer = ajouterXmpWebp(outputBuffer, xmpDroits); // conteneur seul : pixels inchangés
+  } else if (lu) {
+    try {
+      outputBuffer = ajouterXmpWebp(outputBuffer, xmp); // conteneur seul : pixels inchangés
+    } catch {
+      // Conteneur illisible : fichier servi tel quel.
+    }
   }
 
   // ── Tracking download (non-blocking) ─────────────────────────────────────────

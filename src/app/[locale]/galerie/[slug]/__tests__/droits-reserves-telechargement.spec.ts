@@ -232,3 +232,71 @@ it("JPG d'un logo détouré : le tour transparent sort blanc, jamais noir", asyn
     .toBuffer();
   expect(Math.min(...brut)).toBeGreaterThan(250);
 });
+
+describe("WebP d'une image sous licence libre : même crédit que le JPG", () => {
+  const AVEC =
+    "public/images/axion-ia-5-heures-saisie-supprimees-gain-temps-entreprise-ia-banniere.webp";
+
+  async function vraisWebp() {
+    const fs = await vi.importActual<typeof import("node:fs")>("node:fs");
+    const sansXmp = fs
+      .readdirSync("public/images")
+      .filter((f) => f.endsWith(".webp"))
+      .sort()
+      .find((f) => !fs.readFileSync(`public/images/${f}`).includes("xmpmeta"));
+    expect(sansXmp).toBeDefined();
+    return { avec: fs.readFileSync(AVEC), sans: fs.readFileSync(`public/images/${sansXmp}`) };
+  }
+
+  async function webp(requete: string) {
+    const res = await GET(
+      new Request(`https://axion-ia.com/fr/galerie/${SLUG}/telecharger${requete}`) as never,
+      { params: Promise.resolve({ locale: "fr" as const, slug: SLUG }) },
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toBe("image/webp");
+    const octets = Buffer.from(await res.arrayBuffer());
+    expect(res.headers.get("Content-Length")).toBe(String(octets.length));
+    return octets;
+  }
+
+  const xmpDe = async (b: Buffer) => (await sharp(b).metadata()).xmp?.toString("utf8") ?? "";
+  const brut = (b: Buffer) => sharp(b).raw().toBuffer();
+
+  it.each(["avec", "sans"] as const)("vrai fichier %s crédit : pixels identiques", async (cas) => {
+    const source = (await vraisWebp())[cas];
+    bd.image = image("cc-by-4.0", "implementations");
+    bd.fichier = source;
+    const sortie = await webp("?watermark=false");
+    const xmp = await xmpDe(sortie);
+    expect(xmp).toContain("<photoshop:Credit>Axion-IA.com</photoshop:Credit>");
+    expect(xmp).not.toContain("<photoshop:Credit>Axion IA SAS");
+    expect(xmp).toContain("CC BY 4.0");
+    expect(xmp).toContain("creativecommons.org/licenses/by/4.0/");
+    expect((await brut(sortie)).equals(await brut(source))).toBe(true);
+    expect(bd.fichier).toBe(source);
+  });
+
+  it("avec filigrane (cas par défaut) : le crédit est écrit après le filigrane", async () => {
+    bd.image = { ...image("cc-by-4.0", "implementations"), watermarkEnabled: true };
+    bd.fichier = (await vraisWebp()).avec;
+    const xmp = await xmpDe(await webp(""));
+    expect(xmp).toContain("<photoshop:Credit>Axion-IA.com</photoshop:Credit>");
+    expect(xmp).toContain("creativecommons.org/licenses/by/4.0/");
+  });
+
+  it.each([
+    ["octets quelconques", Buffer.from("ceci n'est pas une image")],
+    ["WebP tronqué", Buffer.from("RIFF\xff\xff\0\0WEBPVP8 \xff\xff\0\0", "latin1")],
+  ])("fichier illisible (%s) : servi tel quel", async (_n, octets) => {
+    for (const [licence, filigrane] of [
+      ["cc-by-4.0", false],
+      ["cc-by-4.0", true],
+      ["all-rights-reserved", true],
+    ] as const) {
+      bd.image = { ...image(licence), watermarkEnabled: filigrane };
+      bd.fichier = octets;
+      expect((await webp("")).equals(octets)).toBe(true);
+    }
+  });
+});

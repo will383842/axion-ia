@@ -402,7 +402,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   // chaînes, mot pour mot.
   const licenseLabel = reservee
     ? libelleDroitsReserves(licence, langueDroits)
-    : (licence ?? "CC BY 4.0");
+    : (licence ?? "CC BY 4.0").replace(/^cc-by-4\.0$/i, "CC BY 4.0");
   const faqItems = buildImageFaqItems({
     attribution,
     licenseLabel,
@@ -886,7 +886,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                         rel="noopener noreferrer"
                         className="text-primary inline-flex min-h-11 items-center underline underline-offset-4"
                       >
-                        {image.licenseType ?? "CC BY 4.0"}
+                        {licenseLabel}
                       </a>
                     }
                   />
