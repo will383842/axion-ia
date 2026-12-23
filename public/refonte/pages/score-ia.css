@@ -1,0 +1,319 @@
+/*
+ * « Score IA TPE-PME » v2027 (/fr/diagnostic) : feuille PROPRE à la page, chargée après `contact-recherche.css` et
+ * `formulaires.css`. Idée visuelle : une jauge de zéro à cent en sept secteurs, sur une carte inclinée.
+ * Toutes les règles sont sous `.p27[data-page="diagnostic"]` : aucune fuite vers une autre page.
+ * Aucun hex, aucun rgba : jetons de la charte. Animations coupées si `prefers-reduced-motion`.
+ */
+.p27[data-page="diagnostic"] .sc-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.p27[data-page="diagnostic"] .sc-t {
+  display: contents; /* au téléphone, la jauge se glisse entre le titre et le bouton */
+}
+.p27[data-page="diagnostic"] .sc-t > * {
+  margin-block: 0;
+}
+.p27[data-page="diagnostic"] .sc-t .p27-h--1 {
+  order: 1;
+  font-size: clamp(2rem, 1rem + 5.2vw, 4.5rem);
+  text-align: left;
+  margin-inline: 0;
+}
+.p27[data-page="diagnostic"] .sc-fig {
+  order: 2;
+}
+.p27[data-page="diagnostic"] .sc-t .cr-appui {
+  order: 3;
+  text-align: left;
+  font-weight: 700;
+  color: var(--color-fg);
+}
+.p27[data-page="diagnostic"] .sc-t .cr-presse {
+  order: 4;
+  text-align: left;
+}
+.p27[data-page="diagnostic"] .sc-t .cr-presse .p27-btn {
+  width: 100%;
+  justify-content: center;
+}
+.p27[data-page="diagnostic"] .sc-t .fo-puces {
+  order: 5;
+  justify-content: flex-start;
+}
+.p27[data-page="diagnostic"] .sc-bref {
+  order: 6;
+  padding: var(--s-2) 0 0;
+  border-top: 1px dashed var(--color-border-strong);
+  color: var(--color-fg-soft);
+  text-align: left;
+}
+/* Le nom de l'outil : une étiquette au-dessus du titre, pas un mot écrasé dans la ligne. */
+.p27[data-page="diagnostic"] .sc-t .cr-chip {
+  display: flex;
+  width: fit-content;
+  margin: 0 0 var(--s-1);
+  padding: 0.4rem 1rem;
+  background: var(--color-mocha);
+  border-color: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  word-spacing: normal;
+  transform: rotate(-2deg);
+}
+
+/* ── La jauge ─────────────────────────────────────────────────────────────────────────────────────────────── */
+.p27[data-page="diagnostic"] .sc-fig {
+  position: relative;
+  width: min(100%, 290px);
+  margin: var(--s-1) auto var(--s-1);
+}
+.p27[data-page="diagnostic"] .sc-rond {
+  position: absolute;
+  inset: -8% -14% auto auto;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+}
+.p27[data-page="diagnostic"] .sc-carte {
+  position: relative;
+  padding: 1rem 1rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: 0 18px 40px -22px color-mix(in srgb, var(--color-mocha) 55%, transparent);
+  transform: rotate(-2.5deg);
+}
+.p27[data-page="diagnostic"] .sc-jauge {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.p27[data-page="diagnostic"] .sc-s {
+  fill: none;
+  stroke-width: 36;
+}
+.p27[data-page="diagnostic"] .sc-s1 {
+  stroke: var(--color-sand-deep);
+}
+.p27[data-page="diagnostic"] .sc-s2 {
+  stroke: var(--color-pep-peche);
+}
+.p27[data-page="diagnostic"] .sc-s3 {
+  stroke: var(--color-pep-jaune-clair);
+}
+.p27[data-page="diagnostic"] .sc-s4 {
+  stroke: var(--color-pep-safran);
+}
+.p27[data-page="diagnostic"] .sc-s5 {
+  stroke: var(--color-pep-mandarine);
+}
+.p27[data-page="diagnostic"] .sc-s6 {
+  stroke: var(--color-terracotta);
+}
+.p27[data-page="diagnostic"] .sc-s7 {
+  stroke: var(--color-terracotta-deep);
+}
+.p27[data-page="diagnostic"] .sc-trait {
+  stroke: var(--color-border-strong);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.p27[data-page="diagnostic"] .sc-aiguille {
+  fill: var(--color-mocha);
+  transform-origin: 200px 205px;
+  transform: rotate(34deg);
+  animation: sc-monte 1.4s cubic-bezier(0.2, 0.9, 0.3, 1.15) 0.15s both;
+}
+.p27[data-page="diagnostic"] .sc-moyeu {
+  fill: var(--color-mocha);
+}
+.p27[data-page="diagnostic"] .sc-moyeu-c {
+  fill: var(--color-pep-safran);
+}
+.p27[data-page="diagnostic"] .sc-borne {
+  fill: var(--color-fg);
+  font-family: inherit;
+  font-size: 26px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+.p27[data-page="diagnostic"] .sc-barres {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 30px;
+  margin: 0.4rem 14% 0;
+}
+.p27[data-page="diagnostic"] .sc-barres i {
+  flex: 1;
+  border-radius: 4px 4px 0 0;
+  background: var(--color-sand-deep);
+}
+.p27[data-page="diagnostic"] .sc-b1 {
+  height: 55%;
+}
+.p27[data-page="diagnostic"] .sc-b2 {
+  height: 90%;
+}
+.p27[data-page="diagnostic"] .sc-barres .sc-b3 {
+  height: 40%;
+  background: var(--color-terracotta);
+}
+.p27[data-page="diagnostic"] .sc-b4 {
+  height: 70%;
+}
+.p27[data-page="diagnostic"] .sc-b5 {
+  height: 100%;
+}
+.p27[data-page="diagnostic"] .sc-barres .sc-b6 {
+  height: 30%;
+  background: var(--color-terracotta);
+}
+.p27[data-page="diagnostic"] .sc-b7 {
+  height: 62%;
+}
+.p27[data-page="diagnostic"] .sc-pastille {
+  position: absolute;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-pill);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--color-mocha) 60%, transparent);
+}
+.p27[data-page="diagnostic"] .sc-pastille--q {
+  top: -0.6rem;
+  left: -0.5rem;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  transform: rotate(-7deg);
+}
+.p27[data-page="diagnostic"] .sc-pastille--c {
+  right: -0.5rem;
+  bottom: 1.6rem;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  transform: rotate(5deg);
+}
+@keyframes sc-monte {
+  from {
+    transform: rotate(-84deg);
+  }
+  to {
+    transform: rotate(34deg);
+  }
+}
+
+/* ── Ordinateur : deux zones, la jauge à droite sur toute la hauteur ──────────────────────────────────────── */
+@media (min-width: 900px) {
+  .p27[data-page="diagnostic"] .sc-hero {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    column-gap: var(--s-6);
+    row-gap: var(--s-3);
+    align-items: center;
+  }
+  .p27[data-page="diagnostic"] .sc-t {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+    text-align: left;
+  }
+  .p27[data-page="diagnostic"] .sc-t .cr-appui {
+    font-size: 1.5rem;
+  }
+  .p27[data-page="diagnostic"] .sc-t .cr-presse .p27-btn {
+    width: auto;
+  }
+  .p27[data-page="diagnostic"] .sc-fig {
+    width: min(100%, 470px);
+    margin: var(--s-3) auto;
+  }
+  .p27[data-page="diagnostic"] .sc-carte {
+    padding: 1.75rem 1.75rem 1.4rem;
+  }
+  .p27[data-page="diagnostic"] .sc-barres {
+    height: 46px;
+  }
+  .p27[data-page="diagnostic"] .sc-pastille {
+    padding: 0.5rem 1.1rem;
+    font-size: 1.125rem;
+  }
+  .p27[data-page="diagnostic"] .sc-pastille--q {
+    top: -1rem;
+    left: -1.5rem;
+  }
+  .p27[data-page="diagnostic"] .sc-pastille--c {
+    right: -1.5rem;
+    bottom: 2.6rem;
+  }
+  .p27[data-page="diagnostic"] .sc-bref {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+}
+
+/* ── « Comment ça marche » : trois temps numérotés, en escalier, plus trois cartes alignées ───────────────── */
+.p27[data-page="diagnostic"] .sc-etapes {
+  counter-reset: sc;
+  margin-top: var(--s-3);
+}
+.p27[data-page="diagnostic"] .sc-etapes li {
+  position: relative;
+  align-items: center;
+  padding: var(--s-3) var(--s-2) var(--s-2);
+  counter-increment: sc;
+  font-size: 1.125rem;
+}
+.p27[data-page="diagnostic"] .sc-etapes li::before {
+  content: counter(sc);
+  position: absolute;
+  top: -0.9rem;
+  right: 1rem;
+  font-size: 3.25rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--color-terracotta);
+}
+.p27[data-page="diagnostic"] .sc-etapes li:nth-child(2) {
+  background: var(--color-mocha);
+  border-color: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27[data-page="diagnostic"] .sc-etapes li:nth-child(2)::before {
+  color: var(--color-pep-safran);
+}
+@media (min-width: 768px) {
+  .p27[data-page="diagnostic"] .sc-etapes {
+    margin-bottom: var(--s-4);
+  }
+  .p27[data-page="diagnostic"] .sc-etapes li:nth-child(1) {
+    transform: rotate(-1.2deg);
+  }
+  .p27[data-page="diagnostic"] .sc-etapes li:nth-child(2) {
+    transform: translateY(0.9rem) rotate(0.8deg);
+  }
+  .p27[data-page="diagnostic"] .sc-etapes li:nth-child(3) {
+    transform: translateY(1.8rem) rotate(-0.6deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p27[data-page="diagnostic"] .sc-aiguille {
+    animation: none;
+  }
+}
+/* Le rond et les pastilles dépassent de la carte : la bande du héros les coupe, la page ne défile jamais de côté. */
+.p27[data-page="diagnostic"] .p27-sec--peche {
+  overflow: clip;
+}
