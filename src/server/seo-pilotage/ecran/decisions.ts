@@ -84,7 +84,7 @@ export async function lireDecisions(prisma: LecteurDecisions): Promise<Decisions
         .filter((m) => m.appliqueeLe)
         .map((m) => ({
           id: m.id,
-          page: m.url ?? (m.cibleType === "pr" ? `PR #${m.cibleId}` : m.cibleId),
+          page: m.url ?? (m.cibleType === "pr" ? `PR #${m.cibleId.split(":")[0]}` : m.cibleId),
           champ: m.champ,
           etat: m.etat ?? "appliquee",
           appliqueeLe: jour(m.appliqueeLe!),

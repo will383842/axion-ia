@@ -3,8 +3,9 @@
  * `SEO_MESURE_PR_ENABLED="true"` exact. Suppose le journal des déploiements alimenté
  * (`SEO_JOURNAL_DEPLOIEMENTS_ENABLED`).
  *
- * - Une ligne `SeoModification` par PR et par gabarit (`cibleType="pr"`, `cibleId`=numéro,
- *   `champ`=gabarit, `appliqueeLe`=mise en ligne). Aucune migration.
+ * - Une ligne `SeoModification` par PR et par gabarit (`cibleType="pr"`, `cibleId`=`numéro:gabarit`,
+ *   `champ`=gabarit, `appliqueeLe`=mise en ligne). Aucune migration : l'index unique partiel
+ *   (cible_type, cible_id) interdit deux lignes ouvertes pour le même identifiant.
  * - Relevés J+7, J+14, J+28, faits 3 jours plus tard (retard de la Search Console), sur deux
  *   fenêtres de même longueur : [J−k, J−1] et [J+1, J+k]. Témoins : pages hors gabarit.
  * - Part indexée : seules les inspections dont le robot est passé APRÈS la mise en ligne comptent.
@@ -26,6 +27,9 @@ const PR_PAR_PASSAGE = 20;
 const PR_MEMOIRE = 500;
 const TEMOINS_MAX = 30;
 export const CLE_PR_VUES = "seo:mesure-pr:vues";
+
+/** Numéro de PR d'un `cibleId` « numéro:gabarit ». */
+export const numeroPr = (cibleId: string): string => cibleId.split(":")[0]!;
 
 export type VerdictPr = "efficace" | "neutre" | "nuisible" | "indetermine";
 
@@ -110,7 +114,7 @@ async function creerLignes(deps: DepsMesurePr, maintenant: Date): Promise<number
     where: { cibleType: CIBLE_PR },
     select: { cibleId: true },
   });
-  for (const l of existantes) vues.add(Number(l.cibleId));
+  for (const l of existantes) vues.add(Number(numeroPr(l.cibleId)));
 
   let lues = 0;
   let creees = 0;
@@ -126,7 +130,7 @@ async function creerLignes(deps: DepsMesurePr, maintenant: Date): Promise<number
       await prisma.seoModification.createMany({
         data: gabarits.map((champ) => ({
           cibleType: CIBLE_PR,
-          cibleId: String(pr),
+          cibleId: `${pr}:${champ}`,
           champ,
           origine: "deploiement",
           etat: "appliquee",
@@ -269,7 +273,7 @@ async function mesurer(deps: DepsMesurePr, maintenant: Date): Promise<number> {
     const v = final ? verdictPr(tous.filter((r) => r.jour >= 14)) : null;
     if (v === "nuisible") {
       try {
-        await alerter({ pr: l.cibleId, gabarit: l.champ });
+        await alerter({ pr: numeroPr(l.cibleId), gabarit: l.champ });
       } catch {
         continue; // alerte non partie : la ligne reste ouverte, reprise au passage suivant
       }

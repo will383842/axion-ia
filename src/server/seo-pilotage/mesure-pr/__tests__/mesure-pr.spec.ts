@@ -33,6 +33,15 @@ function base(o: {
     seoModification: {
       findMany: async () => lignes,
       createMany: async ({ data }: { data: Array<Omit<Ligne, "id" | "mesureApres">> }) => {
+        // Index unique partiel `seo_modifications_une_en_cours_key` (cible_type, cible_id).
+        const cles = new Set(
+          lignes.filter((l) => l.etat === "appliquee").map((l) => `${l.cibleType}|${l.cibleId}`),
+        );
+        for (const d of data) {
+          const cle = `${d.cibleType}|${d.cibleId}`;
+          if (cles.has(cle)) throw Object.assign(new Error("unique"), { code: "P2002" });
+          cles.add(cle);
+        }
         for (const d of data) lignes.push({ ...d, id: `m${lignes.length}`, mesureApres: null });
         return { count: data.length };
       },
@@ -122,8 +131,28 @@ describe("tacheMesurePr", () => {
     await tacheMesurePr(deps);
     await tacheMesurePr(deps);
     expect(b.lignes).toHaveLength(1);
-    expect(b.lignes[0]).toMatchObject({ cibleType: "pr", cibleId: "10", champ: "carrieres" });
+    expect(b.lignes[0]).toMatchObject({
+      cibleType: "pr",
+      cibleId: "10:carrieres",
+      champ: "carrieres",
+    });
     expect(fichiers).toHaveBeenCalledTimes(2);
+  });
+
+  it("PR touchant deux gabarits : deux lignes, sans heurter l'index unique", async () => {
+    const b = base({ prs: [10] });
+    const deps = {
+      prisma: b.prisma,
+      env: ALLUME,
+      fichiersPr: async () => ["src/app/robots.ts", "src/app/[locale]/faq/page.tsx"],
+      maintenant: () => J("2026-03-02"),
+    };
+    await tacheMesurePr(deps);
+    await tacheMesurePr(deps);
+    expect(b.lignes.map((l) => [l.cibleId, l.champ])).toEqual([
+      ["10:faq", "faq"],
+      ["10:site", "site"],
+    ]);
   });
 
   it("liste de fichiers illisible : la PR est reprise au passage suivant", async () => {
@@ -138,7 +167,7 @@ describe("tacheMesurePr", () => {
     const ligne: Ligne = {
       id: "m0",
       cibleType: "pr",
-      cibleId: "10",
+      cibleId: "10:carrieres",
       champ: "carrieres",
       etat: "appliquee",
       appliqueeLe: J("2026-03-01"),
@@ -196,7 +225,7 @@ describe("tacheMesurePr", () => {
     b.lignes.push({
       id: "m0",
       cibleType: "pr",
-      cibleId: "10",
+      cibleId: "10:carrieres",
       champ: "carrieres",
       etat: "appliquee",
       appliqueeLe: J("2026-03-01"),

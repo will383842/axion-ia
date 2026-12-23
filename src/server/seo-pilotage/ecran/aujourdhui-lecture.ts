@@ -46,7 +46,7 @@ export async function lireChangementsRecents(
       .filter((l) => l.appliqueeLe)
       .map((l) => ({
         id: l.id,
-        page: l.url ?? (l.cibleType === "pr" ? `PR #${l.cibleId}` : l.cibleId),
+        page: l.url ?? (l.cibleType === "pr" ? `PR #${l.cibleId.split(":")[0]}` : l.cibleId),
         champ: l.champ,
         etat: l.etat,
         appliqueeLe: l.appliqueeLe!.toISOString(),
