@@ -50,6 +50,7 @@ const DRAPEAUX_WORKER = [
   "SEO_ECART_PLAN_ENABLED",
   "ENTITE_SONDE_ENABLED",
   "HOTE_SOUS_DOMAINES_ENABLED",
+  "BING_RELEVE_ELARGI_ENABLED",
 ];
 // Lu par la console du site seulement.
 const DRAPEAUX_SITE = [
@@ -66,6 +67,8 @@ const DRAPEAUX_LES_DEUX = [
   "GSC_APPARENCES_ARCHIVE_ENABLED",
   "JSONLD_VALIDATEUR_ENABLED",
   "SEO_IMAGES_VIDEOS_ENABLED",
+  "BING_QUOTA_GARDE_ENABLED",
+  "SOURCES_TRAFIC_ENABLED",
 ];
 const lecteur = readFileSync(".github/workflows/coolify-lire-drapeaux.yml", "utf8");
 // Lisibles par coolify-lire-drapeaux.yml (les interrupteurs plus anciens n'y sont pas tous).
