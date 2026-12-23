@@ -116,6 +116,9 @@ export const TACHES_SEO_PILOTAGE = [
   // Retraits quotidiens des offres expirées vers Google (URL_DELETED), À LA FIN (un ancien worker l'ignore :
   // tâche inconnue). Éteinte par `GOOGLE_INDEXING_API_ENABLED`.
   "offres-google",
+  // G2-1 : veille des incidents Google (fil public, sans clé), À LA FIN (un ancien worker l'ignore :
+  // tâche inconnue). Éteinte par `SEO_VEILLE_GOOGLE_ENABLED`.
+  "veille-google",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -778,6 +781,18 @@ export async function runSeoPilotageJob(
       console.log(
         `[seo-pilotage-worker] offres-google (${mode}) : ${b.retraits} retrait(s), ${b.envoyees} envoyée(s)`,
       );
+      return { issue: "fait", tache };
+    }
+    if (tache === "veille-google") {
+      // Interrupteur propre `SEO_VEILLE_GOOGLE_ENABLED`, lu dans la tâche AVANT tout appel réseau.
+      const { tacheVeilleGoogle } = await import("@/server/seo-pilotage/incidents-google");
+      const b = await tacheVeilleGoogle({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] veille-google sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Un nombre seulement.
+      console.log(`[seo-pilotage-worker] veille-google (${mode}) : ${b.incidents} incident(s)`);
       return { issue: "fait", tache };
     }
     if (tache === "controle-images") {

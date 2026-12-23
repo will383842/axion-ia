@@ -89,3 +89,6 @@ export const PATTERN_SEO_MOTIFS_JOUR = "32 8 * * *";
 export const PATTERN_SEO_PROPOSITIONS_MOTIFS = "17 11 * * 1";
 /** Retraits des offres expirées vers Google (URL_DELETED) : tous les jours à 08 h 12 à Paris ; jamais sur la minute 0. Éteinte par `GOOGLE_INDEXING_API_ENABLED`. */
 export const PATTERN_SEO_OFFRES_GOOGLE = "12 8 * * *";
+
+/** Veille des incidents Google (G2-1) : tous les jours à 07 h 12 à Paris, après l'ingestion de 06 h 37 ; jamais sur la minute 0. Éteinte par `SEO_VEILLE_GOOGLE_ENABLED`. */
+export const PATTERN_SEO_VEILLE_GOOGLE = "12 7 * * *";
