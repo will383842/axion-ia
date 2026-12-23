@@ -19,6 +19,7 @@ import {
 } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { TOTAL } from "./couverture-morceaux.mjs";
 
 const RACINE = process.cwd();
 const SORTIE = "ombre";
@@ -328,7 +329,7 @@ function comparer(dossierBlobs) {
       // En « tout », rien n'aurait été écarté : aucun raté possible.
       rates: liste.decision === "ciblés" ? horsListe : [],
     });
-    if (blobs.length !== 4) resultat.raisons.push(`${blobs.length} rapport(s) sur 4`);
+    if (blobs.length !== TOTAL) resultat.raisons.push(`${blobs.length} rapport(s) sur ${TOTAL}`);
     if (!liste.liste) resultat.raisons.push("liste ciblée absente");
     if (!resultat.raisons.length) resultat.etat = "complet";
   } catch (e) {

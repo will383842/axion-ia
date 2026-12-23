@@ -2346,11 +2346,18 @@ jobs:
             sleep 2
           done
           pnpm test:e2e --project=chromium tests/e2e/apporteurs-ui/19-espace-menu-5-entrees-supports.spec.ts tests/e2e/apporteurs-ui/20-kit-reseaux.spec.ts tests/e2e/apporteurs-ui/24-ma-page-web-menu.spec.ts tests/e2e/apporteurs-ui/29-avenant-2-contrat-2-11.spec.ts
-          if ! jq -e '.stats.skipped == 0 and .stats.expected > 0' "$PLAYWRIGHT_JSON_OUTPUT_FILE" > /dev/null; then
+          if ! jq -e '.stats.skipped == 0 and .stats.unexpected == 0 and .stats.expected > 0' "$PLAYWRIGHT_JSON_OUTPUT_FILE" > /dev/null; then
             jq '.stats' "$PLAYWRIGHT_JSON_OUTPUT_FILE" || true
-            echo "::error::Essai sauté (ou aucun joué) au second serveur : un interrupteur ou un prérequis manque."
+            echo "::error::Essai sauté, en échec ou aucun joué au second serveur : un interrupteur ou un prérequis manque."
             exit 1
           fi
+          # Chaque fichier demandé a joué : un parcours renommé ne disparaît pas en silence.
+          for fichier in 19-espace-menu-5-entrees-supports 20-kit-reseaux 24-ma-page-web-menu 29-avenant-2-contrat-2-11; do
+            if ! jq -e --arg f "apporteurs-ui/${fichier}.spec.ts" '[.. | objects | select(.file? == $f) | .tests[]? | select(.status == "expected" or .status == "flaky")] | length > 0' "$PLAYWRIGHT_JSON_OUTPUT_FILE" > /dev/null; then
+              echo "::error::Aucun essai joué pour ${fichier} au second serveur."
+              exit 1
+            fi
+          done
         # 2026-12-17 (CI-LOT C1) : 15 -> 8.
         timeout-minutes: 8
 
