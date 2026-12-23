@@ -7,6 +7,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { appelsAttendus, liensAppel } from "../../../../../tests/unit/refonte/outils/appels";
 import { lienResolu } from "../../../../../tests/unit/refonte/outils/liens";
 import {
   sansCommentaires,
@@ -68,14 +69,26 @@ describe("404", () => {
     expect(html).toContain('name="q"');
   });
 
-  it("quatre chemins, un seul lien d'appel (avec depuis), tous résolus sur disque ou en redirection", () => {
+  it("quatre chemins, un seul lien d'appel (nu, H10), tous résolus sur disque ou en redirection", () => {
     const hrefs = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]!);
-    expect(hrefs.filter((h) => h.startsWith("/fr/appel"))).toEqual(["/fr/appel?depuis=erreur-404"]);
+    expect(hrefs.filter((h) => h.startsWith("/fr/appel"))).toEqual(["/fr/appel"]);
     expect(contenu.CHEMINS_404).toHaveLength(4);
     for (const h of hrefs) {
       const sansLocale = h.replace(/^\/fr(?=\/|$|#|\?)/, "") || "/";
       expect(lienResolu(sansLocale) || sansLocale === "/", h).toBe(true);
     }
+  });
+
+  it("la tuile d'appel est mesurée (erreur-404), et elle seule porte l'événement", () => {
+    expect(liensAppel(html)).toEqual(appelsAttendus("erreur-404"));
+    expect(html.match(/plausible-event-name=/g)).toHaveLength(1);
+  });
+
+  it("aucune lecture de la requête : la 404 est rendue dans des routes statiques", () => {
+    for (const f of ["contenu-2027.ts", "Corps404.tsx", "meta-2027.ts"])
+      expect(sansCommentaires(lire(f)), f).not.toMatch(
+        /next\/headers|next\/navigation|cookies\(|headers\(|searchParams|draftMode/,
+      );
   });
 
   it("le texte rendu ne porte aucune valeur interdite", () => {

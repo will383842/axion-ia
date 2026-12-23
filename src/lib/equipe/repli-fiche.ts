@@ -55,7 +55,7 @@ export const ficheEnPause = cache(async (slug: string): Promise<boolean> => {
   }
 });
 
-/** Renvoie vers le formulaire d'Axion-IA.com : toujours 307, quel que soit l'état de la fiche. */
+/** Renvoie vers le formulaire d'Axion-IA.com : toujours 307, pour une adresse qui a été en ligne. */
 export function allerAuRepli(): never {
   redirect(CIBLE_REPLI);
 }

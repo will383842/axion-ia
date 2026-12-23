@@ -61,7 +61,7 @@ describe("demande d'audit v2027", () => {
     expect(t).not.toMatch(/€/);
   });
 
-  it("liens : pages sur disque, appels vers /fr/appel?depuis=, aucun lien externe", () => {
+  it("liens : pages sur disque, appels vers /fr/appel nu (H10), aucun lien externe", () => {
     const html = rendu();
     const hrefs = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]!);
     expect(hrefs.length).toBeGreaterThan(4);
@@ -69,8 +69,8 @@ describe("demande d'audit v2027", () => {
       expect(h.startsWith("/"), h).toBe(true);
       expect(lienResolu(h.replace(/^\/fr(?=\/|$|#|\?)/, "") || "/"), h).toBe(true);
     }
-    for (const h of hrefs.filter((x) => x.startsWith("/fr/appel")))
-      expect(h).toMatch(/^\/fr\/appel\?depuis=audit-demande-/);
+    for (const h of hrefs.filter((x) => x.startsWith("/fr/appel"))) expect(h).toBe("/fr/appel");
+    expect(html).toContain("plausible-event-name=Appel+clic plausible-event-depuis=audit-demande-");
   });
 
   it("FAQ visible (4) = FAQPage ; JSON-LD ContactPage, BreadcrumbList, aucune Organization", () => {
