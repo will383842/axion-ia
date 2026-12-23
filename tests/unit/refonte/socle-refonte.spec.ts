@@ -197,6 +197,8 @@ describe("interrupteur", () => {
       "blog-facette",
       "porte-formateur",
       "espace-formateur",
+      // Lot 11 :
+      "porte-apporteur",
       // Allumage lot 4 : carrières et candidatures, apporteurs, départements.
       "carrieres",
       "carriere-offre",

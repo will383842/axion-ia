@@ -168,11 +168,12 @@ describe("rendu des trois pages", () => {
     }
   });
 
-  it("boutons d'appel : tous vers /fr/appel avec ?depuis=audit-…, un seul préchargement évité (prefetch=false)", async () => {
+  it("boutons d'appel : tous vers /fr/appel nu, emplacement audit-… dans l'événement (H10), un seul préchargement évité (prefetch=false)", async () => {
     for (const [nom, html] of Object.entries(await toutes())) {
       const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]!);
       expect(appels.length, nom).toBeGreaterThanOrEqual(1);
-      for (const a of appels) expect(a, nom).toMatch(/^\/fr\/appel\?depuis=audit-/);
+      for (const a of appels) expect(a, nom).toBe("/fr/appel");
+      expect(html, nom).toContain("plausible-event-name=Appel+clic plausible-event-depuis=audit-");
     }
   });
 

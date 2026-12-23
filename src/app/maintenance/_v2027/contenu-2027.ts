@@ -34,7 +34,7 @@ export type Picto404 = "journee" | "formations" | "appel" | "ecrire";
 export const CHEMINS_404: ReadonlyArray<{ libelle: string; href: string; picto: Picto404 }> = [
   { libelle: "La Journée IA", href: "/fr/journee-ia", picto: "journee" },
   { libelle: "Formations IA", href: "/fr/formations", picto: "formations" },
-  { libelle: RDV.fr, href: `/fr${RDV.href}?depuis=erreur-404`, picto: "appel" },
+  { libelle: RDV.fr, href: `/fr${RDV.href}`, picto: "appel" },
   { libelle: "Nous écrire", href: "/fr/contact", picto: "ecrire" },
 ];
 
