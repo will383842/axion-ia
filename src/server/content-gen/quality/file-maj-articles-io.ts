@@ -16,6 +16,7 @@ import {
 } from "../fact-check/verificateur-deux-phases";
 import { REGLE_CHIFFRES_SOURCES } from "../kb/chiffres-verifies";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
+import { CONSIGNE_DONNEES, encadrerDonnees } from "../textes-lus/encadrement";
 import { genererTexteBlogClaude } from "../providers/blog-claude";
 import { creerJobPorteur, type JobPorteur } from "../providers/job-porteur";
 import { checkDoctrine } from "./doctrine-check";
@@ -183,11 +184,11 @@ export function consignePreuvesMaj(dossier: DossierPreuves): string {
       "(aucune preuve disponible : hors faits juridiques fournis ci-dessus, écris tout le texte sans aucun chiffre)",
     );
   } else {
-    for (const p of dossier.preuves) {
-      lignes.push(
+    const preuves = dossier.preuves.map(
+      (p) =>
         `- ${esc(p.affirmation)}${p.chiffre ? ` — ${esc(`chiffre : ${p.chiffre}`)}` : ""} (${esc(p.url)})`,
-      );
-    }
+    );
+    lignes.push(CONSIGNE_DONNEES, encadrerDonnees("dossier de preuves web", preuves.join("\n")));
   }
   return `${lignes.join("\n")}\n`;
 }

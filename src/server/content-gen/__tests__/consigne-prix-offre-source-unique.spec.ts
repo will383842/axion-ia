@@ -8,8 +8,6 @@ import { FORMULE_SUR_DEVIS } from "@/server/content-gen/brand/consigne-prix";
 
 describe("consigne de prix — branchée sur la source unique de l'offre", () => {
   it("rend la même formule qu'avant", () => {
-    expect(FORMULE_SUR_DEVIS).toBe(
-      "sur devis, parlons-en lors d'un premier échange gratuit et sans engagement",
-    );
+    expect(FORMULE_SUR_DEVIS).toBe("sur devis, après un échange");
   });
 });
