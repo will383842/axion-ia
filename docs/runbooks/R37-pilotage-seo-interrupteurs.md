@@ -216,7 +216,14 @@ plus pour au moins une, non bloquée pour Googlebot-Image) ; un défaut alerte d
 une seule fois tant qu'il reste le même. Une adresse d'icône qui change est seulement notée au relevé.
 
 Les 30 derniers relevés sont gardés en base (table `settings`, clé `seo_controles_mise_en_ligne`), sans
-migration. L'alerte arrive sous le titre « Site en ligne : écart au contrôle ».
+migration. La console les montre à l'onglet « Santé » (« Contrôles après mise en ligne »). L'alerte arrive sous le
+titre « Site en ligne : écart au contrôle ».
+
+## Départements sans contenu en `noindex` : éteint
+
+`DEPARTEMENTS_VIDES_NOINDEX_ENABLED` (application du site) reste **éteint**, par décision du dirigeant du
+23/12. **Son allumage demande un nouvel ordre de sa part** : aucune session ne le pose de sa propre
+initiative. Avant un allumage, lire le compte des départements qui sortiraient de l'index.
 
 ## Contrôle automatique
 

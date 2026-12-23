@@ -12,7 +12,7 @@ export const FAQ_HUB: ReadonlyArray<QuestionFaq> = [
   },
   {
     q: "Comment est calculée la note globale ?",
-    r: "La note globale est la moyenne des notes de tous les avis publiés, sur une échelle de 1 à 5. Elle n'est affichée en donnée structurée qu'à compter de 5 avis publiés.",
+    r: "La note globale est la moyenne des notes de tous les avis publiés, sur une échelle de 1 à 5. Elle n'est affichée qu'à compter de 5 avis publiés.",
   },
   {
     q: "Comment laisser un avis sur Axion-IA.com ?",

@@ -16,7 +16,103 @@ const CONTEXTE_ANCIENNETE = String.raw`(?<![a-z0-9])(?:nous|notre|axion|williams
 
 const AUTO_MENTION = String.raw`(?:genere|redige)e? par (?:l'|une? )?(?:ia|intelligence artificielle)${E}`;
 
+// ─── AUD-L2 : motifs communs aux articles et aux dérivés ─────────────────────────────────────
+const METIER = String.raw`(?:[Mm]enuiserie|[Bb]oulangerie|[Gg]arage|[Pp]lomberie|[Ee]lectricité|[Mm]açonnerie|[Tt]ransports|[Cc]abinet|[Pp]harmacie|[Hh]ôtel|[Rr]estaurant|[Ii]mprimerie|[Cc]harpente|[Cc]arrosserie|[Ee]ntreprise|[Ss]ociété|[Gg]roupe|[Aa]gence|[Aa]telier|[Éé]tablissements|Ets|SARL|SASU?|EURL)`;
+const NOM = String.raw`(?!(?:La|Le|Les|Une?|Cette?|Cet|Ces|Notre|Nos|Votre|Vos|Leur|Chaque|Si|Avec|Chez|En|Dans|Pour|Quand|Voici|IA|France|Toute?s?|Tous|Mon|Ma|Mes|Son|Sa|Ses|Aucune?)(?![\p{L}]))\p{Lu}[\p{L}'&-]+`;
+const ENTITE = String.raw`(?:${NOM} ${METIER}(?![\p{L}])|(?<![\p{L}])${METIER} ${NOM}|[Cc]hez ${NOM}(?= a ))`;
+const RESULTAT = String.raw`(?:(?:a|ont) (?:ainsi |déjà )?(?:doublé|triplé)(?![\p{L}])|(?:a|ont) (?:ainsi |déjà )?(?:gagné|économisé|réduit|augmenté|divisé|récupéré|multiplié|diminué)(?![\p{L}])[^.!?]{0,60}?\d[\d .,]{0,8} ?(?:%|€|heures?|h(?![\p{L}])|jours?|euros?|fois|devis|clients))`;
+
+const JOURNEE = String.raw`(?:(?:en|sous) (?:une|1) (?:seule )?(?:(?:demi-)?journee|semaine)|(?:en|sous) (?:un|1) (?:seul )?jour|en quelques (?:heures|jours)|(?:en|sous) (?:24|48|72) ?h(?:eures)?(?![a-z]))`;
+const CONFORME = String.raw`(?:conformes?(?![a-z])|en conformite|en regle(?! generale)|mise en conformite|(?:votre|sa|leur) conformite)`;
+// « conforme » et « conformité » suffisent ; seul « en règle » (français courant) exige que la
+// phrase parle de droit.
+const CONTEXTE_LEGAL =
+  /(?<![a-z])(?:conformes?|conformite|loi|lois|rgpd|ai act|ia act|reglement|reglements|reglementation|legal|legale|obligations?|cnil)(?![a-z])/;
+
+/** Source publiée : « source : » suivi d'un texte, ou une adresse web. « selon … » ne suffit pas. */
+const SOURCE_PUBLIEE = /\bsources?\s?:\s?[^\s.,;!?)\]]|https?:\/\//i;
+/** Autre entreprise nommée : « Dupont Menuiserie », « la société Martin », « chez Microsoft ». */
+const AUTRE_ENTREPRISE = new RegExp(String.raw`${ENTITE}|(?<![\p{L}])[Cc]hez ${NOM}`, "u");
+
+/** La phrase attribue son propos à un tiers : source publiée, adresse web ou autre entreprise. */
+export function attribueAUnTiers(phrase: string): boolean {
+  return SOURCE_PUBLIEE.test(phrase) || AUTRE_ENTREPRISE.test(phrase);
+}
+
+const N_UN = String.raw`(?:n ?[°ºo]\.? ?1(?![0-9])|numero (?:un|1)(?![a-z0-9]))`;
+
 export const MOTIFS_DOCTRINE: ReadonlyArray<MotifInterdit> = [
+  {
+    code: "faux-client",
+    re: new RegExp(String.raw`${ENTITE}[^.!?]{0,60}?(?<![\p{L}])${RESULTAT}`, "gu"),
+    surBrut: true,
+    sauf: "actualite",
+    // Un fait réel dont la phrase donne la source n'est pas un faux client.
+    excuse: SOURCE_PUBLIEE,
+    raison:
+      "Entreprise nommée associée à un résultat chiffré : faux client. Aucun client ni résultat nommé.",
+  },
+  {
+    code: "promesse-conformite",
+    re: new RegExp(
+      String.raw`${B}(?:une (?:seule )?(?:(?:demi-)?journee|semaine)|un (?:seul )?jour|quelques (?:heures|jours)) suffi(?:t|sent|ra|ront)? (?:pour|a)${E}[^.!?]{0,60}?${B}${CONFORME}` +
+        String.raw`|${B}${CONFORME}[^.!?]{0,60}?${B}${JOURNEE}` +
+        String.raw`|${B}${JOURNEE}${E},? [^.!?]{0,30}?(?:serez|etes|mettre|mettons|mettez|passez)[^.!?]{0,20}?${B}${CONFORME}` +
+        String.raw`|${B}conformite (?:ai act |rgpd )?garantie${E}`,
+      "g",
+    ),
+    saufNegation: "simple",
+    exige: CONTEXTE_LEGAL,
+    raison: "Promesse de conformité (délai ou garantie) : interdit. Aucune conformité promise.",
+  },
+  {
+    code: "fausse-equipe-locale",
+    // Grenoble (siège réel) et « de France » ne sont jamais refusés ici.
+    re: new RegExp(
+      String.raw`(?<![\p{L}])(?:[Nn]otre|[Nn]os) (?:(?:équipes? locales?|agences? locales?|antennes? locales?)(?! (?:de |d'|à )Grenoble)|(?:équipes?|agences?|antennes?|bureaux?) (?:basée?s? à|située?s? à|de|d'|à) ?(?!Grenoble|France|Axion)\p{Lu}[\p{Ll}-]+)`,
+      "gu",
+    ),
+    surBrut: true,
+    saufNegation: "simple",
+    raison: "Fausse équipe ou agence locale : Axion-IA.com intervient partout en France.",
+  },
+  {
+    code: "superlatif-marche",
+    re: new RegExp(
+      String.raw`${B}(?:nous sommes|axion-?ia(?:\.com)?,? (?:est )?|(?:cabinet|societe|agence|entreprise|expert|specialiste|organisme),?) ?(?:(?:le|la|notre) )?${N_UN}` +
+        String.raw`|${B}(?<!priorite )${N_UN} (?:de l'ia|de l'intelligence artificielle|de l'automatisation|du conseil|du marche|en france|francais)` +
+        String.raw`|${B}leader (?:du marche|sur le marche|francais|en france|de l'ia)${E}` +
+        String.raw`|${B}(?<!(?:suivre|gerer|relancer|traiter|avez|repondre a) )(?:nos|des|plus de|deja) centaines de clients${E}`,
+      "g",
+    ),
+    saufNegation: "simple",
+    sauf: "actualite",
+    // La phrase doit parler d'Axion-IA.com ou de « nous » : un tiers peut être leader.
+    exige: /(?<![a-z])(?:nous|notre|nos|axion)/,
+    raison: "Superlatif de marché ou nombre de clients invérifiable : interdit.",
+  },
+  {
+    code: "ancienne-offre",
+    // Noté, ne retient rien : des catalogues du dépôt fournissent encore ce mot.
+    avertissement: true,
+    re: new RegExp(String.raw`${B}diagnostics? ia${E}`, "g"),
+    raison: "« Diagnostic IA » est un ancien nom d'offre : ne plus l'employer.",
+  },
+  {
+    code: "suppression-postes",
+    re: new RegExp(
+      String.raw`${B}(?:supprimer|supprimez|supprimons|supprime|eliminer|eliminez) (?:(?:des|vos|un|une|deux|plusieurs|[0-9]+) )?(?:postes?|emplois?)${E}(?! de travail| informatiques| de depenses?| de couts?| budgetaires?)` +
+        String.raw`|${B}(?:permet|permettre|permettent|garantit|promet|promettons|objectif|gagnez)${E}[^.!?]{0,30}?${B}suppressions? (?:de |des |d')(?:postes?|emplois?)${E}(?! de travail| informatiques| de depenses?| de couts?| budgetaires?)` +
+        String.raw`|${B}remplacez (?:vos|des) (?:salaries|employes|collaborateurs)${E}` +
+        String.raw`|${B}(?:reduisez|reduire) vos effectifs${E}`,
+      "g",
+    ),
+    saufNegation: "avec-sans",
+    sauf: "actualite",
+    // Une crainte citée entre guillemets (« l'IA va supprimer des postes ») n'est pas une promesse.
+    excuse: /«[^»]*(?:va|vont) (?:supprimer|eliminer)[^»]*»/,
+    raison: "Promesse de suppression de postes : interdit.",
+  },
   {
     // Auto-mention seulement : « cet article a été généré par IA », ou une mention qui forme
     // tout un segment (phrase, parenthèse). Pas « relisez un devis rédigé par une IA ».

@@ -6980,7 +6980,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     n: 325,
     jourCible: "2027-10-21",
     id: "C302",
-    question: "40 % des PME utilisent l'IA mais 11 % automatisent : pourquoi un tel écart ?",
+    question: "40 % des TPE et PME utilisent l'IA mais 11 % automatisent : pourquoi un tel écart ?",
     motCle: "IA automatisation PME écart",
     intention: "information",
     modele: "analyse",

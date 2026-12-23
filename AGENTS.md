@@ -168,6 +168,7 @@ Source de vérité : `_AUDIT/AUDIT-WEB-VITALS-2026-BUDGETS.md`.
 - **🔵 2026-12-13 (CI complète ≈ 22 min, 37 le 10/12).** Gate A couverture en 4 morceaux ; Gate B = un build puis 4 tranches Playwright découpées PAR CHEMIN.
 - **Gate 0 · forme** (#3639) : Prettier + ESLint sur les fichiers de la PR. Forme rouge ⇒ le run est annulé en 2-3 min ; ne rend jamais un contexte exigé vert. Avant de passer « prête » : `prettier --write` avec la version du dépôt (3.9.6).
 - Robot de mesure quotidien `mesure-ci.yml` (#3635) : durées de la CI relevées chaque jour.
+- **🔵 2026-12-22 / 23** : Gate A couverture en **5 morceaux**, Gate B en **5 tranches**. La liste des fichiers d'un morceau n'est plus passée en ligne de commande (limite système de 131 072 octets) : elle s'écrit dans un fichier que `vitest.config.ts` lit (`LISTE_FICHIERS_DE_TEST`, un chemin par ligne ; liste vide ou fichier absent = échec). Verrouillé par `tests/unit/ci/liste-des-tests-par-fichier.spec.ts`.
 
 ## Pré-contrôle avant PR (lot L7, 2026-12-11)
 

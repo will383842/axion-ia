@@ -49,6 +49,7 @@ const CAUSES: Readonly<Record<string, string>> = {
   retrait_base: "Page retirée en base",
   interrupteur: "Interrupteur (anglais désactivé)",
   noindex: "Page passée en noindex",
+  departement_sans_contenu: "Département sans collaborateur ni contenu (voulu)",
   inconnue: "Cause inconnue",
 };
 

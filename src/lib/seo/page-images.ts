@@ -27,6 +27,7 @@
 // (aucune régression a11y/SEO). En cas de doute, la page est la référence.
 
 import { CLIENT_SECTORS } from "@/content/sectors";
+import { estImageUnsplash } from "@/lib/images/photos-unsplash-locales";
 import { altSecteur } from "@/content/secteurs/alt-secteurs";
 import {
   altIllustrationSecteur,
@@ -71,12 +72,13 @@ export interface PageImage {
    * Origine du fichier — GEO-037 (audit GEO/AEO 2026-08-14).
    *
    * `own` (défaut) : production Axion-IA.com. Le fichier ET les droits sont à nous,
-   * la licence CC BY 4.0 déclarée aux sitemaps images est donc exacte.
+   * la licence CC BY 4.0 déclarée aux sitemaps images est donc exacte. Exception : les portraits
+   * du fondateur (`estFichierPhotoDuFondateur`), tous droits réservés, n'en déclarent aucune.
    *
    * `unsplash` : photo tierce curée puis servie depuis notre domaine. Le
    * FICHIER est chez nous, le DROIT reste au photographe (CGU Unsplash §9,
    * attribution rendue sur la page). On ne peut donc PAS la licencier CC BY :
-   * les consommateurs omettent `<image:license>` pour ces images.
+   * les consommateurs déclarent la licence Unsplash et le crédit du photographe.
    *
    * ⚠️ Déclarer une licence qu'on n'a pas le droit d'accorder est un défaut
    * juridique autant qu'un défaut SEO — Google Images affiche le badge
@@ -279,7 +281,7 @@ const AUDIT_2026_12_PAGES: readonly PageImagesManifest[] = [
   },
 ];
 
-export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
+const PAGES_DECLAREES: readonly PageImagesManifest[] = [
   ...AUDIT_2026_12_PAGES,
   // ===== Cas concrets (index / listing) =====
   // Aucune image déclarée : la page servie (refonte 2027, `_v2027/Hub.tsx`) n'affiche que des
@@ -1064,8 +1066,8 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     images: [
       homeManifestImage(
         "why-04-meme-expert",
-        "Un seul interlocuteur, de l'audit à la mise en place — Axion-IA.com",
-        "A single point of contact, from audit to implementation — Axion-IA.com",
+        "Une personne concentrée devant son ordinateur portable — Axion-IA.com",
+        "A person focused on their laptop — Axion-IA.com",
       ),
       homeManifestImage(
         "why-05-votre-rythme",
@@ -1443,6 +1445,17 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
     ],
   },
 ];
+
+/**
+ * IMAGES-125 — toute photo Unsplash est marquée ici d'après les fichiers de crédit : une entrée
+ * qui oublie `origin` ne peut plus sortir sous la licence d'Axion-IA.com.
+ */
+export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = PAGES_DECLAREES.map((page) => ({
+  path: page.path,
+  images: page.images.map((img) =>
+    estImageUnsplash(img.src) ? { ...img, origin: "unsplash" as const } : img,
+  ),
+}));
 
 // ---------------------------------------------------------------------------
 // Helpers

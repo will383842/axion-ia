@@ -24,7 +24,8 @@ interface Props {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Mes ressources · Axion-IA.com",
+  // Sans la marque : le gabarit de `[locale]/layout.tsx` ajoute déjà « · Axion-IA.com ».
+  title: "Mes ressources",
   robots: { index: false, follow: false },
 };
 

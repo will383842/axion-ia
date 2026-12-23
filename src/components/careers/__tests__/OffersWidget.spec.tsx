@@ -120,4 +120,17 @@ describe("<OffersWidget>", () => {
     );
     expect(cityLinks).toHaveLength(0);
   });
+
+  it.each(["fr", "en"])("écrit « Axion-IA.com », jamais « Axion-IA » seul (%s)", (locale) => {
+    const { container } = render(
+      <OffersWidget locale={locale} offers={offers} count={2} baseUrl={BASE} />,
+    );
+    const attributs = Array.from(container.querySelectorAll("*")).flatMap((el) =>
+      ["alt", "title", "aria-label"].map((nom) => el.getAttribute(nom) ?? ""),
+    );
+    const textes = [container.textContent ?? "", ...attributs].join("\n");
+    // Logo textuel, libellé du lien d'en-tête et signature de pied.
+    expect(textes.match(/Axion-IA\.com/g)).toHaveLength(3);
+    expect(textes).not.toMatch(/Axion-IA(?!\.com)/);
+  });
 });

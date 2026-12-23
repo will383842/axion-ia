@@ -46,6 +46,7 @@ import { lireControlesCi } from "@/server/seo-pilotage/ci-releve/lecture";
 import { lireAnalytiqueHoraire } from "@/server/seo-pilotage/lecture-unique/analytique-horaire";
 import { resoudreOnglet } from "./_v2/onglets";
 import { lireImagesVideos } from "@/server/seo-pilotage/images-videos/lecture";
+import { lireJournalControles } from "@/server/seo-pilotage/controles-mise-en-ligne/lecture";
 import { PilotageV2 } from "./_v2/PilotageV2";
 import type { VerificationMoteur } from "./_v2/VerificationsMoteurs";
 
@@ -213,6 +214,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
   const prospectsObjectifs =
     ouvert === "prospects" ? await chargerProspectsObjectifs().catch(() => null) : undefined;
   const verifications = ouvert === "sante" ? await lireVerifications() : undefined;
+  const journalControles = ouvert === "sante" ? await lireJournalControles(prisma) : undefined;
   const audience =
     ouvert === "prospects"
       ? {
@@ -252,6 +254,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       decisions={decisions}
       majArticles={majArticles}
       verifications={verifications}
+      journalControles={journalControles}
       audience={audience}
       prospects={prospects}
       prospectsAutorise={prospectsAutorise}

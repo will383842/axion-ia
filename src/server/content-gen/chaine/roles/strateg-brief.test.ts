@@ -131,7 +131,6 @@ const appelant =
   (o: Record<string, unknown> = {}, src: SourceLue[] = sources): AppelModele =>
   async () => ({ texte: JSON.stringify(sortie(o)), coutUsd: 0.3, sources: src });
 
-// Le nom de la ville du siège n'est jamais écrit en clair : il est construit ici.
 const VILLE = ["Gre", "noble"].join("");
 
 describe("strategeBrief (R2)", () => {
@@ -556,10 +555,10 @@ describe("strategeBrief (R2)", () => {
     expect(dok.verdict).toBe("brief_pret");
   });
 
-  it(`applique les règles de marque : ${VILLE}, /appel et Calendly refusés ; « partout en France » permis`, async () => {
+  it(`applique les règles de marque : « uniquement à ${VILLE} », /appel et Calendly refusés ; « partout en France » permis`, async () => {
     const mal = await strategeBrief(
       entree(),
-      appelant({ angleUnique: `Nous venons dans vos locaux à ${VILLE}.` }),
+      appelant({ angleUnique: `Nous intervenons uniquement à ${VILLE}.` }),
       new CompteurCout(),
     );
     expect(mal).toMatchObject({ verdict: "brief_invalide" });
@@ -635,10 +634,10 @@ describe("strategeBrief (R2)", () => {
       expect(r.structure.fourchetteMots.methode).toBe("repli-gabarit");
   });
 
-  it(`refuse ${VILLE} dans une question ou le métier du lecteur`, async () => {
+  it(`refuse « uniquement à ${VILLE} » dans une question ou le métier du lecteur`, async () => {
     const r = await strategeBrief(
       entree(),
-      appelant({ lecteur: { profil: "pme", metier: `dirigeant à ${VILLE}` } }),
+      appelant({ lecteur: { profil: "pme", metier: `dirigeant servi uniquement à ${VILLE}` } }),
       new CompteurCout(),
     );
     expect(r.verdict).toBe("brief_invalide");
@@ -2063,7 +2062,7 @@ describe("strategeBrief (C43) : forme assouplie, fond strict", () => {
   it("FOND : une règle de marque ou l'absence de matière bloquent toujours", async () => {
     const marque = await strategeBrief(
       entree(),
-      appelant({ angleUnique: `Nous venons dans vos locaux à ${VILLE}.` }),
+      appelant({ angleUnique: `Nous intervenons uniquement à ${VILLE}.` }),
       new CompteurCout(),
     );
     expect(marque.verdict).toBe("brief_invalide");

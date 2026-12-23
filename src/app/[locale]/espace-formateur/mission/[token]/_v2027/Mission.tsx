@@ -52,6 +52,8 @@ const dateFmt = new Intl.DateTimeFormat("fr-FR", {
   day: "numeric",
   month: "long",
   year: "numeric",
+  // Même fuseau que le feuillet de calendrier : sinon une date proche de minuit s'affiche avec un jour d'écart.
+  timeZone: "Europe/Paris",
 });
 
 function Ligne({
@@ -193,8 +195,8 @@ export function Mission2027({
                       cible={{ token }}
                       resume={
                         refusLibre
-                          ? "Acceptez-vous d'animer cette session ?"
-                          : "Acceptez-vous d'animer cette session ? Un refus doit être motivé : il nous aide à réaffecter la session rapidement."
+                          ? "Acceptez-vous d'animer cette session\u00a0?"
+                          : "Acceptez-vous d'animer cette session\u00a0? Un refus doit être motivé\u00a0: il nous aide à réaffecter la session rapidement."
                       }
                       motifMin={motifMin}
                       refusLibre={refusLibre}
@@ -212,15 +214,15 @@ export function Mission2027({
                               ? "Le délai de réponse est dépassé."
                               : `Cette proposition n'attend plus de réponse : ${libelleStatut.toLowerCase()}.`}
                       </h2>
-                      <p>
-                        {refusLibre && mission.statut === "refusee"
-                          ? null
-                          : mission.statut === "acceptee" || mission.statut === "refusee"
+                      {refusLibre && mission.statut === "refusee" ? null : (
+                        <p>
+                          {mission.statut === "acceptee" || mission.statut === "refusee"
                             ? SUITE_APRES_REPONSE[mission.statut].suite
                             : mission.delaiDepasse
                               ? "La session a été libérée pour être confiée à quelqu'un d'autre. Nous ne l'avons peut-être pas encore fait."
                               : "Pour revoir vos missions, connectez-vous à votre espace."}
-                      </p>
+                        </p>
+                      )}
                       <Link href={FORMATEUR_CONNEXION_PATH} className="fv-lien fv-lien--haut">
                         Me connecter à mon espace
                       </Link>

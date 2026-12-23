@@ -140,7 +140,7 @@ describe("rendu du corps", () => {
   it("le Bras droit IA : la phrase validée, aucune fonction, aucun prix ni durée", async () => {
     const t = texteDe(await rendu()).replace(/\s+/g, " ");
     expect(t).toContain(
-      "mis à votre disposition dès que vous êtes client, il vous fait gagner des heures chaque semaine",
+      "mis à votre disposition dès que vous êtes client, pour vous faire gagner des heures chaque semaine",
     );
     expect(t).toContain("de nouveaux outils s’y ajoutent au fil du temps");
     for (const m of t.matchAll(/bras droit/gi)) {

@@ -8,10 +8,14 @@
 // (Next 16 App Router refuse de mélanger Server + Client component dans
 // le même fichier).
 //
-// Importé depuis la page Server `src/app/[locale]/galerie/[slug]/page.tsx`.
+// Aucune page ne l’importe aujourd’hui.
 
 import { useState } from "react";
-import { estSousLicenceLibre } from "@/server/image-bank/droits-reserves";
+import {
+  estSousLicenceLibre,
+  libelleDroitsReserves,
+  licenceAffichee,
+} from "@/server/image-bank/droits-reserves";
 
 // 2026-08-24 — ce fichier portait sa PROPRE copie de `escapeHtmlAttr`, identique
 // au caractère près à celle qu'exportait `server/image-bank/utils/xml.ts` (qui,
@@ -23,29 +27,39 @@ import { escapeHtmlAttr } from "@/lib/xml";
 interface EmbedCodeButtonProps {
   /** Absolute CDN URL of the image (lg variant recommended). */
   imageUrl: string;
-  /** Absolute URL of the detail page (CC BY 4.0 attribution target). */
+  /** Absolute URL of the detail page (cible de l’attribution). */
   pageUrl: string;
   /** Alt text for the embedded <img>. */
   alt: string;
   /** Localized label : "Code intégration" / "Embed code". */
   label: string;
-  /** Image (slug, licence) : la licence écrite dans le code suit la sienne. */
-  image: Parameters<typeof estSousLicenceLibre>[0];
+  /** Image (slug, module, licence) : la licence écrite dans le code suit la sienne. */
+  image: Parameters<typeof licenceAffichee>[0];
 }
 
-export function EmbedCodeButton({ imageUrl, pageUrl, alt, label, image }: EmbedCodeButtonProps) {
-  const [copied, setCopied] = useState(false);
-
-  // Snippet HTML auto-attribué — copie minimaliste, pas de iframe.
-  // L'attribution Axion-IA.com est inline, avec la licence de l'image.
-  const licence = estSousLicenceLibre(image) ? "CC BY 4.0" : "Tous droits réservés";
-  const embedHtml = [
+/** Code HTML à coller : « CC BY 4.0 » seulement si l'image est sous cette licence. */
+export function codeIntegration({
+  imageUrl,
+  pageUrl,
+  alt,
+  image,
+}: Omit<EmbedCodeButtonProps, "label">): string {
+  const licence = estSousLicenceLibre(image)
+    ? "CC BY 4.0"
+    : libelleDroitsReserves(licenceAffichee(image), "fr");
+  return [
     `<a href="${pageUrl}" rel="noopener">`,
     `<img src="${imageUrl}" alt="${escapeHtmlAttr(alt)}" loading="lazy" />`,
     `</a>`,
     `<br>`,
     `<small>Image: <a href="${pageUrl}">Axion-IA.com</a> — ${licence}</small>`,
   ].join("");
+}
+
+export function EmbedCodeButton({ label, ...source }: EmbedCodeButtonProps) {
+  const [copied, setCopied] = useState(false);
+
+  const embedHtml = codeIntegration(source);
 
   return (
     <button

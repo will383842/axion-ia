@@ -180,8 +180,23 @@ describe("contrat de lecture — `search_intent_distribution` se lit avec `{}`",
   // futur appelant côté UI échapperait au contrôle.
   const RACINES = ["server", "app"] as const;
 
+  /**
+   * Course avec un fichier témoin : `tests/unit/ci/mcp-ne-fuit-aucun-chemin-admin.spec.ts` crée puis
+   * retire `src/server/mcp/__temoin-de-garde.ts` pendant que ce test parcourt les sources. Un fichier
+   * ou dossier disparu entre le listage et sa lecture (ENOENT seulement) est ignoré ; toute autre
+   * erreur est relancée telle quelle.
+   */
+  function siPresent<T>(lecture: () => T): T | undefined {
+    try {
+      return lecture();
+    } catch (erreur) {
+      if ((erreur as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+      throw erreur;
+    }
+  }
+
   function sources(dir: string): ReadonlyArray<string> {
-    return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    return (siPresent(() => readdirSync(dir, { withFileTypes: true })) ?? []).flatMap((e) => {
       const p = join(dir, e.name);
       if (e.isDirectory()) return sources(p);
       if (!e.isFile()) return [];
@@ -203,7 +218,7 @@ describe("contrat de lecture — `search_intent_distribution` se lit avec `{}`",
     );
     cache = RACINES.flatMap((racine) => sources(join(process.cwd(), "src", racine))).flatMap(
       (fichier) => {
-        const source = readFileSync(fichier, "utf8");
+        const source = siPresent(() => readFileSync(fichier, "utf8")) ?? "";
         if (!source.includes(CLE)) return [];
         return [...source.matchAll(motif)].map((m) => ({
           fichier,

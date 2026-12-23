@@ -857,7 +857,8 @@ describe("autofacture impossible faute de donnée : en attente, une seule alerte
     expect(l.autofactureNumero).toBe("AXI-APP-2026-0001");
     expect(l.autofactureEmiseAt).toEqual(MERCREDI);
     expect(l.autofactureAttenteMotif).toBeNull();
-    expect(l.autofactureAttenteDepuis).toBeNull();
+    // La date du premier blocage survit à l'émission (relevé du mois clos).
+    expect(l.autofactureAttenteDepuis).toEqual(MARDI);
     expect(etat.envoyes).toHaveLength(1);
   });
 
@@ -1003,6 +1004,15 @@ describe("règle du 25/11 : la commission sort au paiement intégral, sans condi
     etat.lignes = [enAttente("c2")];
     etat.factures = { "F-c2": { session: { statut: "planifiee", dateFin: fin } } };
     expect(await marquerRealiseesDepuisSessions(MARDI)).toBe(0);
+  });
+
+  it("AU29 : trace du passage non écrite → la réalisation est posée et l'échec est signalé", async () => {
+    etat.lignes = [enAttente("c1")];
+    const fin = new Date("2026-10-03T16:00:00Z");
+    etat.factures = { "F-c1": { session: { statut: "realisee", dateFin: fin } } };
+    vi.mocked(prisma.activityLog.create).mockRejectedValueOnce(new Error("journal indisponible"));
+    expect(await marquerRealiseesDepuisSessions(MARDI)).toBe(1);
+    expect(etat.sentry.join("\n")).toContain("réalisation : trace non écrite");
   });
 
   it("date de réalisation du JOUR (posée à midi UTC) : admise même tôt le matin", async () => {
