@@ -55,6 +55,7 @@ describe("dns / connexion / redirections / propriété", () => {
     expect(await verifierRedirections("axion-ia.com", bon)).toEqual({
       httpVersHttps: { etat: "ok" },
       wwwVersApex: { etat: "ok" },
+      httpWwwVersApex: { etat: "ok" },
     });
     const chaine = async () => ({ statut: 302, location: "https://www.axion-ia.com/fr" });
     expect((await verifierRedirections("axion-ia.com", chaine)).httpVersHttps).toEqual({
@@ -125,6 +126,7 @@ describe("tache hote", () => {
       dns: { a: async () => ["1.1.1.1"], aaaa: async () => [] },
       connexion: { tls: async () => 10, head: async () => ({ statut: 200, ms: 5 }) },
       redirection: async () => ({ statut: 301, location: "https://axion-ia.com/fr" }),
+      domaine: { ns: async () => [], caa: async () => [], emetteur: async () => null },
     });
     expect(r).toEqual({ issue: "fait", etat: "ecart" });
     const arg = upsert.mock.calls[0]![0] as {

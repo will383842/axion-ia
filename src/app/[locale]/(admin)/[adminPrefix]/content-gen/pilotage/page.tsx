@@ -37,6 +37,10 @@ import {
 } from "@/server/seo-pilotage/opportunites/marque-affichage";
 import { lireDepenses, lireJournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { lireInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
+import {
+  CLE_CONFIG_SOUS_DOMAINES,
+  lireReleveSousDomaines,
+} from "@/server/seo-pilotage/hote/sous-domaines";
 import { lireSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import { lireControlesCi } from "@/server/seo-pilotage/ci-releve/lecture";
 import { lireAnalytiqueHoraire } from "@/server/seo-pilotage/lecture-unique/analytique-horaire";
@@ -197,6 +201,14 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       ? await lireControlesCi().catch(() => null)
       : undefined;
   const horaire = ouvert === "exploration" ? await lireAnalytiqueHoraire(prisma) : undefined;
+  // R17 : sous-domaines, réservés aux administrateurs ; `null` = illisible ou jamais relevé.
+  const sousDomaines =
+    ouvert === "exploration" && (acces.role === "super_admin" || acces.role === "admin")
+      ? await prisma.contentGenConfig
+          .findUnique({ where: { key: CLE_CONFIG_SOUS_DOMAINES } })
+          .then((l) => lireReleveSousDomaines(l?.value))
+          .catch(() => null)
+      : undefined;
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
   const prospectsObjectifs =
     ouvert === "prospects" ? await chargerProspectsObjectifs().catch(() => null) : undefined;
@@ -257,6 +269,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       controlesCi={controlesCi}
       horaire={horaire}
       imagesVideos={imagesVideos}
+      sousDomaines={sousDomaines}
       voitLArgent={voitLArgent}
       alertesSeo={alertesSeo}
       resultat={sp.resultat}

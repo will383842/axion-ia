@@ -43,6 +43,8 @@ import { AlertesSeoEtats, type LigneAlerteSeo } from "./AlertesSeoEtats";
 import { Exploration } from "./Exploration";
 import { AnalytiqueHoraire } from "./AnalytiqueHoraire";
 import type { VueHoraire } from "@/server/seo-pilotage/lecture-unique/analytique-horaire";
+import { SousDomaines } from "./SousDomaines";
+import type { ReleveSousDomaines } from "@/server/seo-pilotage/hote/sous-domaines";
 import type { VueSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import type { JournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
@@ -574,6 +576,8 @@ interface Props {
   readonly objectifs?: VueObjectifs | null | undefined;
   /** Onglets « Exploration » et « Santé » : inventaire des adresses (`null` = illisible, absent = non chargé). */
   readonly inventaire?: VueInventaire | null | undefined;
+  /** Onglet « Exploration », administrateurs : sous-domaines relevés (`null` = pas encore). */
+  readonly sousDomaines?: ReleveSousDomaines | null | undefined;
   /** Onglet « Exploration » : liste « Sorties du plan » (`null` = illisible, absent = non chargée). */
   readonly sortiesPlan?: VueSortiesPlan | null | undefined;
   /** R12, onglets « Exploration » et « Santé » : contrôles de la CI (`null` = illisible, absent = non chargé). */
@@ -648,6 +652,7 @@ export function PilotageV2({
   opportunitesValeur,
   objectifs,
   inventaire,
+  sousDomaines,
   sortiesPlan,
   controlesCi,
   horaire,
@@ -813,6 +818,7 @@ export function PilotageV2({
           <Exploration inventaire={inventaire} adminPrefix={adminPrefix} sorties={sortiesPlan} />
           <ControlesCi lignes={controlesCi} />
           <AnalytiqueHoraire vue={horaire} />
+          {sousDomaines !== undefined ? <SousDomaines releve={sousDomaines} /> : null}
         </div>
       ) : null}
       {actif === "ia-bing" ? (

@@ -16,6 +16,7 @@ import { sondeCrux } from "./crux";
 import { sondeExploration } from "./exploration";
 import { HOTE_PAR_DEFAUT, requeteBornee, texteBorne, type Fetcher } from "./http";
 import { sondeHttps, type LireCertificat } from "./https";
+import { sondeRendu } from "./rendu";
 import { sondeSafeBrowsing } from "./safe-browsing";
 import { sondeVideo } from "./video";
 
@@ -130,6 +131,9 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     }),
   );
 
+  // R13 : ce que voient les robots, sur un petit échantillon de pages stratégiques.
+  const rendu = await sans(() => sondeRendu({ fetcher, hote, chemins: PAGES_STRATEGIQUES }));
+
   const valeur = {
     releveLe: maintenant.toISOString(),
     crux,
@@ -137,6 +141,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     https,
     video,
     exploration,
+    rendu,
   };
   const json = JSON.parse(JSON.stringify(valeur)) as object;
   await deps.prisma.contentGenConfig.upsert({
@@ -156,6 +161,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
       https: https.statut,
       video: video.statut,
       exploration: exploration.statut,
+      rendu: rendu.statut,
     },
   };
 }
