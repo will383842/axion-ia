@@ -490,8 +490,6 @@ const RESULTATS: Readonly<Record<string, string>> = {
     "Export refusé, rien n'a été écrit : fichier .zip ou .csv de 2 Mo au plus, aperçu ou motif de la Search Console, 1 000 adresses au plus.",
   import_indisponible: "Export non importé : le stockage est indisponible, réessayer plus tard.",
   import_eteint: "Le dépôt d'exports est éteint : rien n'a été écrit.",
-  lecture_refusee:
-    "Lecture refusée, rien n'a été écrit : vérifier la date ; une note est obligatoire pour « À signaler » et les 10 réponses Copilot sont exigées.",
   ia_deposee: "Fichier déposé : les chiffres sont à jour.",
   ia_deja_deposee: "Ce fichier est identique au dernier dépôt : rien n'a changé.",
   ia_interdit: "Le dépôt est réservé aux administrateurs : rien n'a été écrit.",
@@ -511,7 +509,6 @@ const RESULTATS: Readonly<Record<string, string>> = {
   geo_refuse:
     "Liste refusée, rien n'a été écrit : dix concurrents au plus, un nom par ligne, des domaines valides (jamais celui d'Axion-IA.com).",
   geo_indisponible: "Liste non enregistrée : le stockage est indisponible, réessayer.",
-  lecture_indisponible: "Lecture non déposée : le stockage est indisponible, réessayer.",
   deja_traitee: "Cette proposition a déjà été traitée.",
   eteint: "Le pilotage est éteint : rien n'a été écrit.",
   mode_non_proposition: "Le mode « proposition » n'est pas actif : rien n'a été écrit.",
@@ -873,7 +870,10 @@ export function PilotageV2({
             <Opportunites lignes={m.opportunites} />
           </Section>
           <Section id="sec-avalider" titre="À valider">
-            <Propositions lignes={decisions?.propositions ?? null} />
+            <Propositions
+              lignes={decisions?.propositions ?? null}
+              observation={m.mode === "observation"}
+            />
             <MajArticles donnees={majArticles} />
             <CorrectionsIndexationVue donnees={corrections} autorise={prospectsAutorise} />
           </Section>

@@ -26,6 +26,39 @@ function seriesCourbe(jours: TypeEnrichi["jours"]) {
   return [definitifs, provisoires];
 }
 
+/** Codes `searchAppearance` de la Search Console, en clair. */
+const APPARENCES: Readonly<Record<string, string>> = {
+  AMP_BLUE_LINK: "Résultat AMP",
+  AMP_TOP_STORIES: "Actualités à la une (AMP)",
+  EDU_Q_AND_A: "Questions et réponses éducatives",
+  EVENT: "Événements",
+  FAQ_RICH_RESULT: "Questions fréquentes",
+  JOB_DETAILS: "Détail d'offre d'emploi",
+  JOB_LISTING: "Liste d'offres d'emploi",
+  LEARNING_VIDEOS: "Vidéos éducatives",
+  MATH_SOLVERS: "Résolveurs de maths",
+  MERCHANT_LISTINGS: "Fiches marchandes",
+  ORGANIC_SHOPPING: "Achats (résultats naturels)",
+  PAGE_EXPERIENCE: "Bonne expérience sur la page",
+  PRACTICE_PROBLEMS: "Exercices",
+  PRODUCT_SNIPPETS: "Extraits de produit",
+  RECIPE_FEATURE: "Recettes (galerie)",
+  RECIPE_RICH_SNIPPET: "Recettes (extrait)",
+  REVIEW_SNIPPET: "Avis et étoiles",
+  SEARCH_APPEARANCE_ANDROID_APP: "Application Android",
+  SITE_NAVIGATION: "Liens de navigation du site",
+  SUBSCRIBED_CONTENT: "Contenu réservé aux abonnés",
+  TPF_FAQ: "Questions fréquentes (format enrichi)",
+  TPF_HOWTO: "Marche à suivre (format enrichi)",
+  TPF_QA: "Questions et réponses (format enrichi)",
+  TRANSLATED_RESULT: "Résultat traduit par Google",
+  VIDEO: "Vidéo",
+  WEBLITE: "Version allégée",
+};
+
+export const libelleApparence = (code: string): string =>
+  APPARENCES[code] ?? `Autre affichage (${code.toLowerCase().replaceAll("_", " ")})`;
+
 /** Nombre de types tracés en courbe (les plus affichés). */
 const COURBES_MAX = 4;
 
@@ -41,7 +74,11 @@ export function ResultatsEnrichis({ donnees }: { readonly donnees: VueApparences
     );
   }
   const colonnes: AdminTableColumn<TypeEnrichi>[] = [
-    { key: "t", header: "Type", cell: (l) => <span className="break-all">{l.type}</span> },
+    {
+      key: "t",
+      header: "Type",
+      cell: (l) => <span className="break-words">{libelleApparence(l.type)}</span>,
+    },
     { key: "i", header: "Affichages (28 j)", align: "right", cell: (l) => nombre(l.impressions28) },
     { key: "c", header: "Clics (28 j)", align: "right", cell: (l) => nombre(l.clics28) },
     {
@@ -79,7 +116,7 @@ export function ResultatsEnrichis({ donnees }: { readonly donnees: VueApparences
         {donnees.types.slice(0, COURBES_MAX).map((t) => (
           <AdminCourbe
             key={t.type}
-            titre={`${t.type} : affichages par jour`}
+            titre={`${libelleApparence(t.type)} : affichages par jour`}
             series={seriesCourbe(t.jours)}
             etiquettes={t.jours.map((j) => jourFr(j.jour).slice(0, 5))}
             vide="Aucune donnée par jour."

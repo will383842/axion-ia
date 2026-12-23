@@ -116,6 +116,17 @@ async function ouvrir(page: Page, onglet?: string, base: string = BASE): Promise
 /** Texte de la zone principale (sans le menu de gauche). */
 const principal = (page: Page) => page.locator("main");
 
+/** La base d'e2e n'est pas forcément vide : le message d'absence OU le tableau des relevés. */
+async function videOuTableau(page: Page, vide: string, tableau: RegExp): Promise<void> {
+  const zone = principal(page);
+  await expect(
+    zone
+      .getByText(vide)
+      .or(zone.getByRole("table", { name: tableau }))
+      .first(),
+  ).toBeVisible();
+}
+
 /** Axe sur la page courante : zéro violation `serious`/`critical` (même seuil que `a11y-admin`). */
 async function axeSansViolationGrave(page: Page, contexte: string): Promise<void> {
   await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
@@ -268,9 +279,9 @@ test.describe.serial("Visibilité — interrupteur éteint @visibilite", () => {
     for (const titre of ["Note de citabilité", "Robots d'IA", "Bing", "IndexNow"]) {
       await expect(zone.getByRole("heading", { name: titre, exact: true })).toBeVisible();
     }
-    await expect(zone).toContainText("Pas encore de relevé des robots d'IA.");
-    await expect(zone).toContainText("Pas encore de relevé Bing.");
-    await expect(zone).toContainText("Ce n'est pas un zéro");
+    // Base vide : le message d'absence ; base remplie : le tableau. Jamais un bloc muet.
+    await videOuTableau(page, "Pas encore de relevé des robots d'IA.", /^Passages par robot/);
+    await videOuTableau(page, "Pas encore de relevé Bing.", /^Pages les plus cliquées dans Bing/);
     // Sans clé Plausible, les visites venues des IA sont « indisponibles », pas nulles.
     await expect(zone).toContainText("Données indisponibles pour le moment.");
   });
@@ -586,9 +597,15 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
     ]) {
       await expect(zone.getByRole("heading", { name: titre, exact: true }), titre).toBeVisible();
     }
-    // Sans piste : un état vide expliqué, et la promesse qu'en mode observation rien n'est modifié.
-    await expect(zone).toContainText("Aucune opportunité pour l'instant");
-    await expect(zone).toContainText("En mode observation, rien n'est modifié sur le site.");
+    // Sans piste : un état vide expliqué. Avec des pistes (base remplie) : leur tableau.
+    const pistes = zone.locator("section[aria-labelledby='sec-pistes']");
+    await expect(
+      pistes
+        .getByRole("heading", { name: "Aucune opportunité pour l'instant" })
+        .or(pistes.getByText("Aucune opportunité pour l'instant"))
+        .or(pistes.getByRole("table"))
+        .first(),
+    ).toBeVisible();
     // Les quinze rubriques de la Search Console sont toutes listées, avec leur statut.
     const rubriques = zone.getByRole("table", {
       name: "État de chaque rubrique de Google Search Console",
