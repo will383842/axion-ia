@@ -462,7 +462,7 @@ const PME_BENEFITS: ReadonlyArray<AuditBenefit> = [
     bodyFr:
       "Phases, charges internes, points de décision et indicateurs de suivi : chaque phase porte son budget et ce qu'elle conditionne. Le document est calibré pour être présenté tel quel en CODIR et faire trancher les investissements IA des deux prochaines années.",
     bodyEn:
-      "Phases, internal workload, decision points and tracking indicators: each phase carries its budget and what it unlocks. The document is calibrated to be presented as is in board and to settle the next two years' AI investments.",
+      "Phases, internal workload, decision points and tracking indicators: each phase carries its budget and what it unlocks. The document is calibrated to be presented as is to the board and to settle the next two years' AI investments.",
   },
   {
     icon: Lightbulb,
@@ -521,7 +521,7 @@ const PME_FAQ: ReadonlyArray<AuditFaq> = [
     qFr: "Que contient le plan remis, et qui peut s'en servir ?",
     qEn: "What does the delivered plan contain, and who can use it?",
     aFr: "Le plan remis est un document de 25 à 60 pages, déroulé en restitution à la direction. Il réunit la cartographie des 2 à 4 services audités, une fiche par opportunité IA (gain estimé, complexité, délai, coût, cadre RGPD et catégorie AI Act), une roadmap de 12 à 24 mois et 3 à 5 quick-wins activables sous 30 jours. La direction, les managers et le DPO y trouvent chacun leur lecture.",
-    aEn: "The delivered plan is a 25 to 60 page document, walked through in an restitution to management. It brings together the map of the 2 to 4 audited departments, one sheet per AI opportunity (estimated gain, complexity, delay, cost, GDPR framing and AI Act category), a 12 to 24 month roadmap and 3 to 5 quick-wins activable within 30 days. Leadership, managers and the DPO each find their own reading.",
+    aEn: "The delivered plan is a 25 to 60 page document, walked through in a restitution to management. It brings together the map of the 2 to 4 audited departments, one sheet per AI opportunity (estimated gain, complexity, delay, cost, GDPR framing and AI Act category), a 12 to 24 month roadmap and 3 to 5 quick-wins activable within 30 days. Leadership, managers and the DPO each find their own reading.",
   },
   {
     qFr: "Quelle charge interne pendant l'audit ?",
@@ -770,7 +770,7 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
     reponseDirecteFr:
       "L’audit stratégique IA s’adresse aux PME dont plusieurs services peuvent gagner du temps avec l’IA. Nos collaborateurs auditent ces services, repèrent les opportunités et remettent un plan d’action chiffré, phase par phase, présenté à votre comité de direction. Sur devis écrit.",
     promiseFr: `Audit IA complet multi-départements pour PME ambitieuses. Cartographie de 2 à 4 services majeurs, une fiche par opportunité IA, roadmap 12-24 mois chiffrée phase par phase et 3 à 5 quick-wins activables sous 30 jours — le tout remis et déroulé en restitution à la direction, prêt à servir de dossier d'arbitrage. 2 périmètres : quelques services ou toute l'entreprise, sur devis.`,
-    promiseEn: `Full multi-department AI audit for ambitious SMEs. Mapping of 2 to 4 major departments, one sheet per AI opportunity, a 12-24 month roadmap costed phase by phase and 3 to 5 quick-wins activable within 30 days — all handed over and walked through in an restitution to management, ready to serve as an arbitration file. 2 scopes: a few departments or the whole company, on request.`,
+    promiseEn: `Full multi-department AI audit for ambitious SMEs. Mapping of 2 to 4 major departments, one sheet per AI opportunity, a 12-24 month roadmap costed phase by phase and 3 to 5 quick-wins activable within 30 days — all handed over and walked through in a restitution to management, ready to serve as an arbitration file. 2 scopes: a few departments or the whole company, on request.`,
     chipsFr: [
       "2-4 services cartographiés",
       "Roadmap chiffrée 12-24 mois",
@@ -827,7 +827,7 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
         descFr:
           "Plan d'exécution par phases, avec charges internes, points de décision et indicateurs de suivi. Il se présente tel quel en CODIR : c'est le document sur lequel se tranche le budget IA des deux prochaines années.",
         descEn:
-          "Phased execution plan, with internal workload, decision points and tracking indicators. It goes to board as is: the document on which the next two years' AI budget is settled.",
+          "Phased execution plan, with internal workload, decision points and tracking indicators. It goes to the board as is: the document on which the next two years' AI budget is settled.",
       },
       {
         titleFr: "Quick-wins activables sous 30 jours",
