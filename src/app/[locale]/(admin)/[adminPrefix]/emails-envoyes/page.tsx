@@ -29,7 +29,7 @@ import { EtatWebhookRebonds } from "./_components/EtatWebhookRebonds";
 import { EtatSondeLivraison } from "./_components/EtatSondeLivraison";
 import { lireDerniereSonde } from "@/server/email/sonde-livraison-etat";
 import { lireDernierAppelRecu, lireDernierAppelWebhook } from "@/server/email/webhook-battement";
-import { EMAIL_TEMPLATE_NAMES } from "@/lib/email/templates";
+import { NOMS_GABARITS } from "@/server/email/apercu/catalogue";
 
 export const dynamic = "force-dynamic";
 
@@ -98,7 +98,7 @@ export default async function EmailsEnvoyesPage({
         issueRenvoi={lireIssueRenvoi(sp)}
         filtres={filtres}
         adminPrefix={adminPrefix}
-        nbGabaritsDeclares={EMAIL_TEMPLATE_NAMES.length}
+        nbGabaritsDeclares={NOMS_GABARITS.length}
         adressesEnErreur={adressesEnErreur}
       />
     </AdminPageShell>

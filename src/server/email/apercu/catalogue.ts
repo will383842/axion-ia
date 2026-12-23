@@ -38,6 +38,7 @@ import {
   TEXTES_FORMATEUR,
   type GabaritFormateurIndependant,
 } from "@/lib/email/templates/formateur-independant-textes";
+import { NOMS_GABARITS_DORMANTS } from "@/lib/email/gabarits-dormants";
 
 export type CategorieEmail =
   "rendez-vous" | "formation" | "commerce" | "recrutement" | "rgpd" | "divers";
@@ -1333,7 +1334,23 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   },
 };
 
-/** Les gabarits que rien n'envoie. Dérivé, jamais recopié. */
-export const DORMANTS: ReadonlyArray<EmailJobName> = (
+/** Tous les gabarits déclarés, triés. La seule source des décomptes de la console. */
+export const NOMS_GABARITS: readonly EmailJobName[] = (
   Object.keys(CATALOGUE) as EmailJobName[]
-).filter((n) => CATALOGUE[n].source === null);
+).sort();
+
+export type EtatGabarit = "actif" | "en-sommeil" | "en-attente-de-validation";
+
+/**
+ * Ce gabarit part-il ? `texteValide` vaut `null` quand le gabarit n'a pas de texte à valider.
+ * « En sommeil » l'emporte : un gabarit que rien n'émet ne part pas, validé ou non.
+ */
+export function etatGabarit(nom: EmailJobName, texteValide: boolean | null): EtatGabarit {
+  if (CATALOGUE[nom].source === null || NOMS_GABARITS_DORMANTS.includes(nom)) return "en-sommeil";
+  return texteValide === false ? "en-attente-de-validation" : "actif";
+}
+
+/** Les gabarits que rien n'envoie. Dérivé, jamais recopié. */
+export const DORMANTS: ReadonlyArray<EmailJobName> = NOMS_GABARITS.filter(
+  (n) => etatGabarit(n, null) === "en-sommeil",
+);
