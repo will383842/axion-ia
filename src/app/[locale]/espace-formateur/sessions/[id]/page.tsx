@@ -13,6 +13,7 @@
  * C'est volontaire.
  */
 
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
@@ -69,6 +70,11 @@ import {
 import { pageNouvelle } from "@/lib/refonte/choix";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: { absolute: "Ma formation · Espace formateur · Axion-IA.com" },
+  robots: { index: false, follow: false },
+};
 
 const dateFmt = new Intl.DateTimeFormat("fr-FR", {
   weekday: "long",
