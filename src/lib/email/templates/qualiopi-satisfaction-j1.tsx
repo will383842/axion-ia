@@ -4,11 +4,14 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import { objetCompose } from "../objet-email";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
   stagiairePrenomNom: string;
+  /** Facultatif (anciennes charges : absent, on écrit « Bonjour, »). */
+  prenom?: string;
   titreFormation: string;
   dateFinFormation: string;
   lienQuestionnaire: string;
@@ -47,8 +50,8 @@ export function QualiopiSatisfactionJ1Email({
         {p.dateFinFormation}. Votre retour nous est précieux pour améliorer nos programmes.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        Bonjour {p.stagiairePrenomNom} — cela prend moins de 3 minutes. Merci de compléter le
-        questionnaire avant 15 jours.
+        {salutation({ prenom: p.prenom }, "fr")} cela prend moins de 3 minutes. Merci de compléter
+        le questionnaire avant 15 jours.
       </Text>
       <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
         Référence session : {p.numeroSession}

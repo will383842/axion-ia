@@ -1044,6 +1044,7 @@ export async function genererPortailAccesAction(input: {
         "fr",
         {
           stagiairePrenomNom: `${stagiaire.prenom} ${stagiaire.nom}`.trim(),
+          prenom: stagiaire.prenom,
           lienPortail: url,
           ouvertParOrganisme: true,
         },
