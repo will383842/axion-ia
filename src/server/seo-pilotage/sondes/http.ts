@@ -50,3 +50,13 @@ export async function texteBorne(res: Response, max = 2_000_000): Promise<string
 }
 
 export const HOTE_PAR_DEFAUT = "axion-ia.com";
+
+/** Vrai seulement pour une adresse https de NOTRE hôte : les sondes n'appellent rien d'autre. */
+export function surNotreHote(url: string, hote: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && u.hostname === hote;
+  } catch {
+    return false;
+  }
+}
