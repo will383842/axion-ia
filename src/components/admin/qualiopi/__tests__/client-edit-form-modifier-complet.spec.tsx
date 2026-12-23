@@ -219,8 +219,10 @@ describe("ClientEditForm — corriger le contact ne vide pas le téléphone", ()
     expect(screen.queryByText("La personne actuelle sera renommée.")).toBeNull();
     fireEvent.change(screen.getByLabelText("Nom et prénom"), { target: { value: "Anne Dupont" } });
     expect(screen.getByText("La personne actuelle sera renommée.")).toBeTruthy();
+    expect(screen.getByText(/non modifiés peuvent être vidés/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "c@d.fr" } });
     expect(screen.queryByText("La personne actuelle sera renommée.")).toBeNull();
+    expect(screen.queryByText(/non modifiés peuvent être vidés/)).toBeNull();
   });
 
   it("nom ET adresse modifiés : la ligne d'aide annonce une nouvelle personne", () => {

@@ -512,7 +512,13 @@ export function ClientEditForm({
               </p>
             ) : null}
             {personneRenommee ? (
-              <p className={aideCls}>La personne actuelle sera renommée.</p>
+              <>
+                <p className={aideCls}>La personne actuelle sera renommée.</p>
+                <p className={aideCls}>
+                  Civilité, prénom et nom de famille non modifiés peuvent être vidés : vérifiez-les
+                  après l&apos;enregistrement.
+                </p>
+              </>
             ) : null}
           </div>
 
