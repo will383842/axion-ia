@@ -31,8 +31,12 @@ import { sondeSafeBrowsing } from "./safe-browsing";
 import { sondeVideo } from "./video";
 
 export const CLE_CONFIG_SONDES = "seo_sondes_dernier";
-/** Chemins explorés par passage (rotation quotidienne dans le sitemap). */
+/** Plafond de chemins explorés PAR SEMAINE (le passage quotidien n'en fait qu'un septième). */
 export const EXPLORATION_MAX = 100;
+/** Jour (UTC) du passage complet : le mardi. Les autres jours, les sondes lentes gardent leur relevé. */
+const JOUR_COMPLET = 2;
+/** L'accueil est sondé chaque jour : six passages de plus par semaine, retirés du tirage hebdomadaire. */
+const RESERVE_ACCUEIL = 6;
 /** Plans (sitemaps enfants) lus : tous ceux de l'index, avec un plafond de sûreté. */
 const SITEMAPS_ENFANTS_MAX = 200;
 const URLS_SITEMAP_MAX = 50_000;
@@ -139,13 +143,14 @@ export function paginationPlusUn(plans: ReadonlyArray<PlanSitemap>): string[] {
 }
 
 /**
- * Tirage du jour : les pages stratégiques, puis une tranche par plan (rotation quotidienne dans
- * chaque plan) : TOUS les plans du site sont couverts à chaque passage, au moins une URL chacun.
+ * Tirage de la SEMAINE : les pages stratégiques, puis une tranche par plan (la tranche avance d'un quota
+ * par semaine) : TOUS les plans du site sont couverts chaque semaine, au moins une URL chacun.
  */
 export function cheminsExplores(
   plans: ReadonlyArray<PlanSitemap>,
   jour: Date,
   hote: string,
+  max: number = EXPLORATION_MAX,
 ): string[] {
   const fixes = [...PAGES_STRATEGIQUES];
   const parPlan = plans
@@ -153,18 +158,55 @@ export function cheminsExplores(
       [...new Set(p.urls.flatMap((u) => cheminDe(u, hote)))].filter((c) => !fixes.includes(c)),
     )
     .filter((l) => l.length > 0);
-  const place = Math.max(0, EXPLORATION_MAX - fixes.length);
+  const place = Math.max(0, max - fixes.length);
   const quota = Math.max(1, Math.floor(place / Math.max(1, parPlan.length)));
   const jourN = Math.floor(jour.getTime() / 86_400_000);
   const tirage: string[] = [];
   for (const liste of parPlan) {
-    // Passage hebdomadaire : la tranche avance d'un quota par semaine, pas par jour.
     const debut = (Math.floor(jourN / 7) * quota) % liste.length;
     for (let i = 0; i < Math.min(quota, liste.length); i += 1) {
       tirage.push(liste[(debut + i) % liste.length] ?? "");
     }
   }
   return [...new Set([...fixes, ...tirage])].filter(Boolean);
+}
+
+/**
+ * Part du jour : le septième du tirage de la semaine, plus l'accueil chaque jour. Sur la semaine, le site
+ * ne reçoit pas plus de pages qu'avec l'ancien passage unique. Un tirage très court passe entier.
+ */
+export function trancheDuJour(semaine: ReadonlyArray<string>, jour: Date): string[] {
+  if (semaine.length * 7 <= EXPLORATION_MAX) return [...semaine];
+  const accueil = semaine.filter((c) => c === "/fr");
+  const reste = semaine.filter((c) => c !== "/fr");
+  const pas = Math.ceil(reste.length / 7);
+  const n = Math.floor(jour.getTime() / 86_400_000) % 7;
+  return [...accueil, ...reste.slice(n * pas, (n + 1) * pas)];
+}
+
+/** Relevé précédent ; illisible ou absent : `null` (le passage est alors complet). */
+async function releve(prisma: DepsSondes["prisma"]): Promise<Record<string, unknown> | null> {
+  try {
+    const ligne = await prisma.contentGenConfig.findUnique({
+      where: { key: CLE_CONFIG_SONDES },
+      select: { value: true },
+    });
+    const v = ligne?.value;
+    return typeof v === "object" && v !== null && !Array.isArray(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Refait la sonde au passage complet ; sinon garde son dernier relevé. */
+async function hebdo<T extends { statut: string }>(
+  complet: boolean,
+  precedent: unknown,
+  sonder: () => Promise<T>,
+): Promise<T | { statut: string }> {
+  const garde = precedent as { statut?: unknown } | undefined;
+  if (!complet && typeof garde?.statut === "string") return garde as { statut: string };
+  return sans(sonder);
 }
 
 function revaliderVia(
@@ -242,14 +284,21 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
   const plans = await plansDuSitemap(fetcher, hote).catch(() => [] as PlanSitemap[]);
   const urls = plans.flatMap((p) => p.urls);
   const plan = new Set(urls.flatMap((u) => cheminDe(u, hote)));
+  const precedent = await releve(deps.prisma);
+  const complet = !precedent?.["crux"] || maintenant.getUTCDay() === JOUR_COMPLET;
+  const chemins = trancheDuJour(
+    cheminsExplores(plans, maintenant, hote, EXPLORATION_MAX - RESERVE_ACCUEIL),
+    maintenant,
+  );
+  const strategiques = PAGES_STRATEGIQUES.filter((c) => chemins.includes(c));
 
-  const crux = await sans(() =>
+  const crux = await hebdo(complet, precedent?.["crux"], () =>
     sondeCrux({ cle: env["CRUX_API_KEY"], fetcher, pages: PAGES_STRATEGIQUES, hote }),
   );
-  const safeBrowsing = await sans(() =>
+  const safeBrowsing = await hebdo(complet, precedent?.["safeBrowsing"], () =>
     sondeSafeBrowsing({ cle: env["SAFE_BROWSING_API_KEY"], fetcher, urls }),
   );
-  const https = await sans(() =>
+  const https = await hebdo(complet, precedent?.["https"], () =>
     sondeHttps({
       fetcher,
       hote,
@@ -258,16 +307,16 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
       ...(deps.lireCertificat ? { lireCertificat: deps.lireCertificat } : {}),
     }),
   );
-  const video = await sans(() => sondeVideo({ fetcher, hote }));
+  const video = await hebdo(complet, precedent?.["video"], () => sondeVideo({ fetcher, hote }));
   const revalider = revaliderVia(fetcher, hote, env["REVALIDATE_SECRET"]);
   const corps = new Map<string, string>();
   const exploration = await sans(() =>
     sondeExploration({
       fetcher,
       hote,
-      chemins: cheminsExplores(plans, maintenant, hote),
+      chemins,
       plan,
-      attendus404: paginationPlusUn(plans),
+      attendus404: complet ? paginationPlusUn(plans) : [],
       surCorps: (c, h) => corps.set(c, h),
       ...(deps.attendre ? { attendre: deps.attendre } : {}),
       ...(revalider ? { revalider } : {}),
@@ -291,14 +340,14 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     sondeSentinelle({
       fetcher,
       hote,
-      chemins: cheminsExplores(plans, maintenant, hote),
+      chemins,
       corps,
-      strategiques: PAGES_STRATEGIQUES,
+      strategiques,
       ...(deps.pause ? { pause: deps.pause } : {}),
     }),
   );
 
-  const redirectionsDeclarees = await sans(() =>
+  const redirectionsDeclarees = await hebdo(complet, precedent?.["redirectionsDeclarees"], () =>
     sondeRedirectionsDeclarees({
       fetcher,
       hote,
