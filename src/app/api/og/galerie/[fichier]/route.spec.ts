@@ -6,6 +6,7 @@ const bd = vi.hoisted(() => ({ findFirst: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({ prisma: { imageAssetTranslation: { findFirst: bd.findFirst } } }));
 
 import { versionCartePartage } from "@/lib/galerie/carte-partage";
+import { TRADUCTION_SANS_RETIREES } from "@/lib/galerie/images-retirees";
 import { imageVersionFor } from "@/server/image-bank/utils/paths";
 
 import { GET } from "./route";
@@ -33,10 +34,16 @@ function ligne(slug: string, image: Record<string, unknown> = {}) {
   };
 }
 
-const appeler = (fichier: string, v = "") =>
-  GET(new Request(`https://axion-ia.com/api/og/galerie/${fichier}${v && `?v=${v}`}`), {
+/** Requête brute, avec la fin d'adresse donnée. */
+const demander = (fichier: string, fin = "") =>
+  GET(new Request(`https://axion-ia.com/api/og/galerie/${fichier}${fin}`), {
     params: Promise.resolve({ fichier }),
   });
+
+const V = `?v=${versionCartePartage(imageVersionFor(ligne(CARRE).image))}`;
+
+/** Requête à l'adresse déclarée par la fiche. */
+const appeler = (fichier: string) => demander(fichier, V);
 
 async function xmpDe(r: Response): Promise<string> {
   const m = await sharp(Buffer.from(await r.arrayBuffer())).metadata();
@@ -67,24 +74,56 @@ describe("GET /api/og/galerie/<slug>.jpg", () => {
     expect(await xmpDe(r)).not.toMatch(/creativecommons|CC BY/i);
   });
 
-  it("cache d'un an à l'adresse déclarée par la page, cache court ailleurs", async () => {
-    const l = ligne(CARRE);
-    bd.findFirst.mockResolvedValue(l);
-    const v = versionCartePartage(imageVersionFor(l.image));
-    expect((await appeler(`${CARRE}.jpg`, v)).headers.get("cache-control")).toContain("immutable");
-    for (const autre of ["", "1-vieux"]) {
-      const cache = (await appeler(`${CARRE}.jpg`, autre)).headers.get("cache-control");
-      expect(cache).not.toContain("immutable");
-    }
+  it("adresse déclarée par la page : cache d'un an", async () => {
+    bd.findFirst.mockResolvedValue(ligne(CARRE));
+    expect((await appeler(`${CARRE}.jpg`)).headers.get("cache-control")).toContain("immutable");
   });
 
-  it("nom invalide, image inconnue ou fichier absent : 404 jamais mise en cache", async () => {
-    for (const nom of ["../secret.jpg", CARRE, `${CARRE}.png`, "inconnue.jpg"]) {
+  it.each(["", "?v=1-vieux", `${V}&x=1`, `?x=1&${V.slice(1)}`])(
+    "adresse « %s » : renvoi vers l'adresse déclarée, sans fabriquer la carte",
+    async (fin) => {
+      bd.findFirst.mockResolvedValue(ligne(CARRE));
+      const r = await demander(`${CARRE}.jpg`, fin);
+      expect(r.status).toBe(302);
+      expect(r.headers.get("location")).toBe(`/api/og/galerie/${CARRE}.jpg${V}`);
+      expect(r.headers.get("cache-control")).toBe("no-store");
+      expect(await r.text()).toBe("");
+    },
+  );
+
+  it("nom invalide ou image inconnue : 404 jamais mise en cache", async () => {
+    for (const nom of ["../secret.jpg", "..%2Fsecret.jpg", CARRE, `${CARRE}.png`, "inconnue.jpg"]) {
       const r = await appeler(nom);
       expect(r.status, nom).toBe(404);
       expect(r.headers.get("cache-control")).toBe("no-store");
     }
-    bd.findFirst.mockResolvedValue(ligne(CARRE, { filePath: "../package.json" }));
-    expect((await appeler(`${CARRE}.jpg`)).status).toBe(404);
   });
+
+  it("ne lit que les images en ligne : ni dépubliée en français, ni désactivée, ni supprimée, ni retirée", async () => {
+    await appeler(`${CARRE}.jpg`);
+    expect(bd.findFirst.mock.calls[0]?.[0].where).toMatchObject({
+      slug: CARRE,
+      languageCode: { in: ["fr"] },
+      isPublished: true,
+      image: { deletedAt: null, isActive: true },
+      AND: [TRADUCTION_SANS_RETIREES],
+    });
+  });
+
+  it.each([
+    ["absent", "images/nexiste-pas.webp"],
+    ["hors du dossier public", "../package.json"],
+    ["illisible", "fonts/Manrope-Bold.ttf"],
+  ])(
+    "fichier %s : image de partage générale, jamais d'erreur ni de contenu du disque",
+    async (_, filePath) => {
+      const erreur = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      bd.findFirst.mockResolvedValue(ligne(CARRE, { filePath }));
+      const r = await appeler(`${CARRE}.jpg`);
+      expect(r.status).toBe(302);
+      expect(r.headers.get("location")).toBe("/opengraph-image");
+      expect(r.headers.get("cache-control")).toBe("no-store");
+      erreur.mockRestore();
+    },
+  );
 });

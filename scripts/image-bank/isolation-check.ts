@@ -230,6 +230,11 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // seulement si `?v=` est présent).
   "src/app/image-bank/[id]/[file]/route.ts",
   "src/app/image-bank/[id]/[file]/route.test.ts",
+  // 2026-12-23 (carte de partage 1200 × 630) : la route rend la carte d'une image de la banque. Elle
+  // reprend du module le rendu, le dossier de stockage, l'empreinte et les règles de crédit (jamais de
+  // CC BY sur un logo ou une photo réservée). Lecture seule ; son test lit la même empreinte.
+  "src/app/api/og/galerie/[fichier]/route.ts",
+  "src/app/api/og/galerie/[fichier]/route.spec.ts",
   // 2026-12-03 (contrôle central des doublons) : la source « FAQ galerie » lit le gabarit
   // de questions de `image-faq.service.ts` en lecture seule, pour vérifier qu'aucune autre
   // famille de pages ne reprend ses questions. Copier le texte le ferait diverger.

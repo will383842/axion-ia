@@ -1,15 +1,19 @@
 /**
  * Carte de partage d'une image de la galerie : `/api/og/galerie/<slug>.jpg?v=<version>` (1200 × 630, JPEG).
  * Déclarée seulement par `og:image` et `twitter:image` de la fiche, quand le format de l'image serait coupé par les
- * réseaux. Fabriquée à la demande depuis le fichier du site, puis gardée en cache (un an à l'adresse versionnée).
+ * réseaux. Fabriquée à la demande depuis le fichier du site, puis gardée en cache un an.
+ *
+ * Route publique, et chaque rendu coûte du calcul : seule l'adresse exacte déclarée par la fiche fabrique la carte.
+ * Toute autre (`v` absent, périmé ou inventé, paramètre en plus) est renvoyée vers elle, sans rendu.
  */
 import fs from "node:fs/promises";
 import path from "node:path";
 
 import { imageEstUnLogo } from "@/content/galerie/classement";
-import { versionCartePartage } from "@/lib/galerie/carte-partage";
+import { urlCartePartage } from "@/lib/galerie/carte-partage";
 import { lireAvecFiletSlug } from "@/lib/galerie/filet-slug-g9-3";
 import { TRADUCTION_SANS_RETIREES } from "@/lib/galerie/images-retirees";
+import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { enTetesCache } from "@/lib/images/cache";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_LICENSE_URL } from "@/server/image-bank/constants";
@@ -30,6 +34,17 @@ const NOM = /^([a-z0-9-]{1,200})\.jpg$/;
 function introuvable(): Response {
   return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
 }
+
+/** Adresse relative : derrière le proxy, l'hôte vu par la requête n'est pas celui du site. */
+function renvoyer(adresse: string): Response {
+  return new Response(null, {
+    status: 302,
+    headers: { Location: adresse, "Cache-Control": "no-store" },
+  });
+}
+
+/** Image de partage générale du site : une fiche dont le fichier manque garde un aperçu. */
+const REPLI = "/opengraph-image";
 
 /** Le vrai fichier de l'image : dossier `public/` (galerie du dépôt) ou volume de la banque (images importées). */
 async function lireFichier(image: { id: string; filePath: string }): Promise<Buffer | null> {
@@ -54,14 +69,24 @@ export async function GET(
 
   const { ligne } = await lireAvecFiletSlug("fr", slug, (slugLu) =>
     prisma.imageAssetTranslation.findFirst({
-      where: { slug: slugLu, isPublished: true, AND: [TRADUCTION_SANS_RETIREES] },
+      where: {
+        slug: slugLu,
+        // Les deux langues partagent souvent le slug : une fiche dépubliée en français ne doit pas
+        // ressortir par sa traduction anglaise, que le site ne sert plus.
+        languageCode: { in: isEnLocaleDisabled() ? ["fr"] : ["fr", "en"] },
+        isPublished: true,
+        image: { deletedAt: null, isActive: true },
+        AND: [TRADUCTION_SANS_RETIREES],
+      },
       include: { image: true },
     }),
   );
   if (!ligne?.image) return introuvable();
   const image = ligne.image;
+  const adresse = urlCartePartage("", slug, imageVersionFor(image));
+  if (new URL(requete.url).search !== adresse.slice(adresse.indexOf("?"))) return renvoyer(adresse);
   const source = await lireFichier(image);
-  if (!source) return introuvable();
+  if (!source) return renvoyer(REPLI);
 
   // Crédit écrit dans le fichier. Logos et images du fondateur : jamais CC BY.
   const titulaire = resolveCreditHolder(image.copyrightHolder);
@@ -85,15 +110,18 @@ export async function GET(
           ficheUrl: `https://axion-ia.com/fr/galerie/${slug}`,
         });
 
-  const carte = await rendreCartePartage(source, xmp);
-  // Cache d'un an seulement à l'adresse que la page déclare : son contenu ne changera plus.
-  const versionnee =
-    new URL(requete.url).searchParams.get("v") === versionCartePartage(imageVersionFor(image));
+  // Fichier illisible : même repli qu'un fichier absent.
+  const carte = await rendreCartePartage(source, xmp).catch((err: unknown) => {
+    console.error("[og/galerie] rendu impossible :", slug, err);
+    return null;
+  });
+  if (!carte) return renvoyer(REPLI);
   return new Response(new Uint8Array(carte), {
     headers: {
       "Content-Type": "image/jpeg",
       "Content-Length": String(carte.length),
-      ...enTetesCache(versionnee),
+      // Adresse versionnée : son contenu ne changera plus.
+      ...enTetesCache(true),
     },
   });
 }
