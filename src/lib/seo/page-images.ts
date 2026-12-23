@@ -1024,35 +1024,6 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
       },
     ],
   },
-  // ===== Audit — Stratégique ETI =====
-  {
-    path: "/audit/strategique-eti",
-    images: [
-      {
-        src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA.com — audit stratégique IA ETI multi-BU",
-        nameEn: "Axion-IA.com team — mid-cap strategic AI audit, multi-BU",
-        altFr:
-          "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
-        altEn:
-          "Axion-IA.com team in mid-cap strategic AI audit assignment — French operational AI consultancy for mid-cap enterprises (250+ employees, multi-BU), with AI governance, cross-function mapping and executive roadmap.",
-        width: 1961,
-        height: 802,
-        representativeOfPage: true,
-      },
-      {
-        src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA.com, auditeur stratégique IA ETI",
-        nameEn: "Williams — Axion-IA.com founder, mid-cap strategic AI auditor",
-        altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
-        altEn:
-          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team conducts mid-cap strategic AI audits — executive committee interviews, multi-BU AI governance, AI Act compliance, multi-year strategic AI plan.",
-        width: 800,
-        height: 1000,
-      },
-    ],
-  },
   // ===== Sites web augmentés IA =====
   {
     path: "/sites-web-augmentes",
@@ -1184,8 +1155,8 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
       ),
       homeManifestImage(
         "why-02-cinq-metiers",
-        "Rien ne part sans votre accord : l'IA prépare, vous validez — Axion-IA.com",
-        "Nothing goes out without your approval: AI prepares, you validate — Axion-IA.com",
+        "Rien ne part sans votre accord : vous validez ce que l'IA prépare — Axion-IA.com",
+        "Nothing goes out without your approval: you validate what the AI prepares — Axion-IA.com",
       ),
       homeManifestImage(
         "why-03-couverture",

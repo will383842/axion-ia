@@ -76,6 +76,9 @@ describe("interrupteur des pages", () => {
       "pour-administrations",
       "pour-federations",
       "preferences-cookies",
+      // Allumage lot 5 : annonces (Indeed, Le Bon Coin) et page « Retrouvez Axion-IA.com ».
+      "landing-annonce",
+      "retrouvez",
       "espace-ressources",
       "verifier-attestation",
       "questionnaire-client",
@@ -126,6 +129,9 @@ describe("interrupteur des pages", () => {
       "memo-isere",
       "visibilite-entreprise",
       "confirmation-newsletter",
+      // Lot 6 :
+      "interventions",
+      "actualites",
     ];
     // Les clés « ancienne » ne sont pas figées ici : elles se dérivent de pages.ts (toute clé hors liste).
     const cles = Object.keys(REFONTE.pages);
