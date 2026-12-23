@@ -70,7 +70,7 @@ describe("déclaration des documents annexes", () => {
     for (const d of DOCUMENTS_ANNEXES) {
       expect(d.cleR2.startsWith(PREFIXE_DOCUMENTS_APPORTEURS)).toBe(true);
       expect(d.cleR2.endsWith(".pdf")).toBe(true);
-      expect(d.nomFichier).toMatch(/^[A-Za-z0-9-]+\.pdf$/);
+      expect(d.nomFichier).toMatch(/^[A-Za-z0-9-]+-Axion-IA\.com\.pdf$/);
     }
     expect(new Set(DOCUMENTS_ANNEXES.map((d) => d.cleR2)).size).toBe(DOCUMENTS_ANNEXES.length);
   });

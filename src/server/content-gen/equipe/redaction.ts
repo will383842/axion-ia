@@ -18,6 +18,7 @@ import {
 } from "../fact-check/equipe-editoriale-drapeau";
 import type { DossierPreuves } from "../fact-check/verificateur-deux-phases";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
+import { CONSIGNE_DONNEES, encadrerDonnees } from "../textes-lus/encadrement";
 import { compterH2, PLANCHER_MOTS_RELECTURE } from "../quality/barrieres-publication";
 import { computeReadabilityFr } from "../quality/readability";
 import { detecterTutoiement } from "../quality/vouvoiement";
@@ -72,19 +73,21 @@ export function consigneRedactionEquipe(
   // Les preuves rattachées aux sections du plan (texte venu du LLM du plan : échappé).
   const preuvesPlan = (ctx.plan?.sections ?? []).filter((x) => x.preuve);
   if (preuvesPlan.length > 0) {
+    const prevues = preuvesPlan.map((x) => `- ${esc(x.h2)} : ${esc(x.preuve)}`);
     lignes.push("", "### Preuves prévues par section");
-    for (const x of preuvesPlan) lignes.push(`- ${esc(x.h2)} : ${esc(x.preuve)}`);
+    lignes.push(encadrerDonnees("preuves prévues", prevues.join("\n")));
   }
   lignes.push("", "### Dossier de preuves");
   if (preuves.length === 0) {
     lignes.push("(aucune preuve disponible : écris tout le texte sans aucun chiffre)");
   } else {
-    for (const p of preuves) {
-      lignes.push(
+    const lues = preuves.map(
+      (p) =>
         `- ${esc(p.affirmation)}${p.chiffre ? ` — ${esc(`chiffre : ${p.chiffre}`)}` : ""} (${esc(p.url)})`,
-      );
-    }
+    );
+    lignes.push(encadrerDonnees("dossier de preuves web", lues.join("\n")));
   }
+  if (preuves.length > 0 || preuvesPlan.length > 0) lignes.push("", CONSIGNE_DONNEES);
   return `${lignes.join("\n")}\n`;
 }
 

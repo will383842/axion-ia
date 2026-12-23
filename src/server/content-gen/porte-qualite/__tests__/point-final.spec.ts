@@ -358,3 +358,65 @@ describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont toléré
     );
   });
 });
+
+// ── AUD-L6 (P0-4, P0-5) : retenue sur le chemin sans relecture humaine ───────────────
+describe("sans humain : doublon non contrôlé ou sujet déjà couvert = retenu", () => {
+  const verifiee = { ...sortie, factCheckClaudePasse: true };
+  const d = (surcharge: Partial<ContextePorte> = {}) =>
+    deps(
+      {},
+      {
+        enrichirContexte: async (base: ContextePorte): Promise<ContextePorte> => ({
+          ...base,
+          intention: contexteValide().intention,
+          voisinsSemantiques: { etat: "ok", valeur: [] },
+          pageProprietaire: { etat: "ok", valeur: null },
+          etatLiens: LIENS_SAINS,
+          ...surcharge,
+        }),
+      },
+    );
+  const intention = (etat: string, reserveePourCeContenu = false): Partial<ContextePorte> => ({
+    intention: {
+      etat: "ok",
+      valeur: {
+        requeteNormalisee: "demarrer ia pme",
+        etat,
+        pageProprietaire: null,
+        reserveePourCeContenu,
+      },
+    },
+  });
+  const auto = (s: Partial<ContextePorte> = {}) =>
+    appliquerPointFinal({ ...entree, sortie: verifiee }, d(s), ON);
+  const humain = (s: Partial<ContextePorte>) =>
+    appliquerPointFinal({ ...entree, sortie: verifiee, validePar: "admin-1" }, d(s), ON);
+  const panne: Partial<ContextePorte> = {
+    voisinsSemantiques: { etat: "indisponible", raison: "1 article(s) publié(s) sans vecteur" },
+  };
+
+  it("cas normal : contrôle passé, sujet libre ou réservé par ce contenu : publié", async () => {
+    expect((await auto()).action).toBe("publier");
+    expect((await auto(intention("reservee", true))).action).toBe("publier");
+  });
+  it("contrôle de ressemblance en panne : retenu avec la cause ; l'humain publie", async () => {
+    const r = await auto(panne);
+    expect(r).toMatchObject({ action: "retenir", code: "porte_doublon_non_controle" });
+    if (r.action === "retenir") expect(r.raison).toContain("sans vecteur");
+    expect((await humain(panne)).action).toBe("publier");
+  });
+  it("source des intentions en panne seule : ne retient pas pour « sujet déjà couvert »", async () => {
+    const r = await auto({ intention: { etat: "indisponible", raison: "x" } });
+    expect(r.action).toBe("publier");
+  });
+  it("état de sujet inconnu : ne retient pas pour « sujet déjà couvert »", async () => {
+    expect((await auto(intention("etat_inconnu"))).action).toBe("publier");
+  });
+  it("sujet déjà couvert : retenu avec le motif ; l'humain publie", async () => {
+    for (const etat of ["couverte", "reservee", "a_fusionner"]) {
+      const r = await auto(intention(etat));
+      expect(r, etat).toMatchObject({ action: "retenir", code: "porte_sujet_deja_couvert" });
+      expect((await humain(intention(etat))).action, etat).toBe("publier");
+    }
+  });
+});
