@@ -8,11 +8,16 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import { objetCompose } from "../objet-email";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
   contactNom?: string;
+  /** Facultatifs (anciennes charges : absents, on écrit « Bonjour, »). */
+  civilite?: string;
+  prenom?: string;
+  nomFamille?: string;
   raisonSociale?: string;
   titreFormation?: string;
   dateDebutFormation?: string;
@@ -56,8 +61,8 @@ export function QualiopiListeStagiairesEmail({
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>
-        Bonjour{p.contactNom ? ` ${p.contactNom}` : ""}, la convention de la formation{" "}
-        <strong>{p.titreFormation}</strong>
+        {salutation({ civilite: p.civilite, nomFamille: p.nomFamille, prenom: p.prenom }, "fr")} la
+        convention de la formation <strong>{p.titreFormation}</strong>
         {p.dateDebutFormation ? ` (début le ${p.dateDebutFormation})` : ""} est signée : merci.
       </Text>
       <Text style={emailStyles.paragraphStyle}>

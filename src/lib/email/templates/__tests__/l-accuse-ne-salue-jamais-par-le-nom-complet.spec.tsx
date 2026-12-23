@@ -112,7 +112,6 @@ describe("garde de source", () => {
     "lead-apporteur-recu.tsx",
     "lead-apporteur-relance.tsx",
     "podcast-demande-recue.tsx",
-    "qualiopi-convocation.tsx",
     "questionnaire-avant-audit-confirmation.tsx",
     "questionnaire-avant-audit-relance.tsx",
     "questionnaire-avant-audit.tsx",
