@@ -67,6 +67,12 @@ describe("recontrôle des URL du plan", () => {
     expect(r.defautsConfirmes).toEqual([{ chemin: "/fr/a", motif: "404", cfCacheStatus: "HIT" }]);
   });
 
+  it("404 puis 429 (débit limité) au recontrôle : pas de défaut confirmé", async () => {
+    const { f } = site({ "/fr/a": 404 }, { "/fr/a": 429 });
+    const r = await sondeExploration(base(f, ["/fr/a"]));
+    expect(r.defautsConfirmes).toEqual([]);
+  });
+
   it("URL hors plan : aucun recontrôle, aucune revalidation, aucune alerte", async () => {
     const { f, revalidations } = site({ "/fr/a": 404 }, { "/fr/a": 404 });
     const deps = base(f, ["/fr/autre"]);

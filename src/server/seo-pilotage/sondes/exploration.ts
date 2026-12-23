@@ -100,6 +100,8 @@ async function controler(deps: DepsExploration, chemin: string): Promise<Control
 /** Seul « 200 sans noindex » est sain ; tout le reste est un défaut. */
 function motifDe(c: Controle): DefautConfirme["motif"] | null {
   if (c.statut === null) return "injoignable";
+  // 429 : notre propre débit, pas un défaut de la page.
+  if (c.statut === 429) return null;
   if (c.statut === 404) return "404";
   if (c.statut !== 200) return "statut";
   return c.noindex ? "noindex" : null;

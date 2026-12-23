@@ -63,7 +63,7 @@ async function controler(d: Declaration, fetcher: Fetcher, hote: string): Promis
   const r = await requeteBornee(fetcher, `${base}${d.source}`, { redirect: "manual" });
   if (!r.ok) return "non_lue";
   const s = r.res.status;
-  if (s >= 500) return "non_lue";
+  if (s >= 500 || s === 429) return "non_lue";
   if (s === 404 || s === 410)
     return classer404(d.source, {}).voulue
       ? "voulue"
@@ -86,7 +86,7 @@ async function controler(d: Declaration, fetcher: Fetcher, hote: string): Promis
   if (normaliser(cible.pathname) !== normaliser(d.destination))
     return { source: d.source, motif: "destination" };
   const t = await requeteBornee(fetcher, cible.toString(), { redirect: "manual" });
-  if (!t.ok || t.res.status >= 500) return "non_lue";
+  if (!t.ok || t.res.status >= 500 || t.res.status === 429) return "non_lue";
   const ts = t.res.status;
   if (ts >= 300 && ts < 400) return { source: d.source, motif: "chaine" };
   if (ts === 404 || ts === 410) return { source: d.source, motif: "cible_absente" };
@@ -96,6 +96,10 @@ async function controler(d: Declaration, fetcher: Fetcher, hote: string): Promis
     : "ok";
 }
 
+/** Le worker n'injecte pas de pause : sans elle, des centaines de requêtes s'enchaîneraient. */
+const PAUSE_MS = 150;
+const dormir = () => new Promise<void>((r) => setTimeout(r, PAUSE_MS));
+
 export async function sondeRedirectionsDeclarees(deps: {
   readonly fetcher: Fetcher;
   readonly hote: string;
@@ -104,6 +108,7 @@ export async function sondeRedirectionsDeclarees(deps: {
 }): Promise<ResultatRedirectionsDeclarees> {
   const liste = deps.declarations.sondables.slice(0, SOURCES_MAX);
   if (liste.length === 0) return { statut: "indisponible", motif: "aucune_declaration" };
+  const pause = deps.pause ?? dormir;
   const ecarts: Ecart[] = [];
   let nonLues = 0;
   let voulues = 0;
@@ -112,7 +117,7 @@ export async function sondeRedirectionsDeclarees(deps: {
     if (v === "non_lue") nonLues += 1;
     else if (v === "voulue") voulues += 1;
     else if (v !== "ok") ecarts.push(v);
-    if (deps.pause) await deps.pause();
+    await pause();
   }
   if (nonLues === liste.length) return { statut: "indisponible", motif: "aucune_lecture" };
   const parMotif: Partial<Record<MotifEcart, number>> = {};

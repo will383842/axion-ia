@@ -29,6 +29,28 @@ describe("R8 · redirections déclarées", () => {
     expect(r).toMatchObject({ statut: "ok", controlees: 1, ecarts: [] });
   });
 
+  it("429 (débit limité), sur la source ou la cible : non lue, jamais un écart", async () => {
+    const d = {
+      sondables: [
+        { source: "/a", destination: "/fr/x", statut: 301, origine: "test" } as const,
+        { source: "/b", destination: "/fr/y", statut: 301, origine: "test" } as const,
+        { source: "/c", destination: "/fr/z", statut: 301, origine: "test" } as const,
+      ],
+      nonSondees: 0,
+    };
+    const r = await sonde(
+      {
+        "/a": { s: 429 },
+        "/b": { s: 301, loc: "/fr/y" },
+        "/fr/y": { s: 429 },
+        "/c": { s: 301, loc: "/fr/z" },
+        "/fr/z": { s: 200 },
+      },
+      d,
+    );
+    expect(r).toMatchObject({ statut: "ok", nonLues: 2, ecarts: [] });
+  });
+
   it("chaîne à 2 sauts : alerte « chaine »", async () => {
     const r = await sonde({
       "/ancien": { s: 301, loc: "/fr/nouveau" },
