@@ -1,5 +1,5 @@
 /*
- * Pages « niveau » de l'Audit IA v2027 (/audit/cible, /audit/strategique-pme, /audit/strategique-eti).
+ * Pages « niveau » de l'Audit IA v2027 (/audit/cible, /audit/strategique-pme).
  * S'AJOUTE à audit.css (chargée avant, jamais modifiée ici). Tout est sous `.p27 .an-hero` ou `.p27[data-page="audit-niveau"]`.
  * Couleurs : jetons de la charte seulement.
  */
@@ -19,7 +19,6 @@
 .p27 .an-vis{margin:0;width:100%;max-width:560px;justify-self:end;rotate:1.5deg}
 .p27 .an-vis svg{display:block;width:100%;height:auto;aspect-ratio:4/3;overflow:visible;filter:drop-shadow(0 18px 28px color-mix(in srgb,var(--color-ink) 16%,transparent))}
 .p27 .an-hero--strategique-pme .an-vis{rotate:-1deg}
-.p27 .an-hero--strategique-eti .an-vis{rotate:0deg}
 .p27 .an-vis text{font-family:var(--font-sans)}
 .p27 .an-bref{margin-top:var(--s-6)}
 .p27 .an-bref .fm-bref{max-width:760px;margin-top:0}
@@ -48,13 +47,11 @@
 @media(prefers-reduced-motion:no-preference){
   .p27 .an-loupe{animation:an-loupe 7s ease-in-out infinite;transform-origin:262px 196px}
   .p27 .an-barre{animation:an-barre 1.1s cubic-bezier(.2,.7,.2,1) both;transform-origin:72px 0}
-  .p27 .an-lien{animation:an-lien 1.6s linear infinite}
-  .p27 .an-plan,.p27 .an-tableau,.p27 .an-cadre{transition:translate .3s ease}
-  .p27 .an-vis:hover .an-plan,.p27 .an-vis:hover .an-tableau,.p27 .an-vis:hover .an-cadre{translate:0 -6px}
+  .p27 .an-plan,.p27 .an-tableau{transition:translate .3s ease}
+  .p27 .an-vis:hover .an-plan,.p27 .an-vis:hover .an-tableau{translate:0 -6px}
 }
 @keyframes an-loupe{0%,100%{translate:0 0}50%{translate:-10px 6px}}
 @keyframes an-barre{from{scale:0 1}to{scale:1 1}}
-@keyframes an-lien{to{stroke-dashoffset:-14}}
 
 /* ── Le reste de la page : moins « droit », sans toucher à la structure ───────────────────────────────────── */
 .p27[data-page="audit-niveau"] .au-fiche{rotate:-1.6deg}

@@ -202,9 +202,10 @@ export interface DepsExamen {
   }) => Promise<"envoye" | "deja" | "retenu" | "echec">;
   /**
    * Décision « maintenir » communiquée à l'apporteur (A10b), APRÈS la transaction. Derrière l'interrupteur des e-mails de
-   * suivi des demandes d'appel ; ne lève jamais d'échec visible : l'examen est écrit. « ne pas retenir » a son courrier.
+   * suivi des demandes d'appel ; ne lève jamais d'échec visible : l'examen est écrit. Un envoi impossible est tracé et
+   * rejoué par le passage des demandes (`decision-maintenue.ts`). « ne pas retenir » a son courrier.
    */
-  readonly decisionMaintenue?: (e: { ligneId: string }) => Promise<unknown>;
+  readonly decisionMaintenue?: (e: { demandeId: string; ligneId: string }) => Promise<unknown>;
   /** Prévient l'équipe d'un courrier non parti : identifiants seulement. */
   readonly alerterCourrierNonParti?: (demandeId: string, ligneId: string) => Promise<unknown>;
   readonly maintenant: () => Date;
@@ -220,11 +221,6 @@ export interface DepsExamen {
     motif: MotifATrancher,
   ) => Promise<unknown>;
 }
-
-/** Textes écrits pour l'apporteur (jamais le motif interne) quand l'équipe maintient une déclaration d'appel. */
-export const DECISION_MAINTENUE_TEXTE = "Nous maintenons l'appel que vous avez noté.";
-export const DECISION_MAINTENUE_MOTIF =
-  "Après examen, il est cohérent avec ce que nous savons de la demande.";
 
 const interrupteurExamenEteint = async (): Promise<boolean> => false;
 
@@ -267,11 +263,7 @@ export function depsExamenParDefaut(
     courrierNonRetenu: async (e) =>
       (await import("./courrier-examen-defavorable")).envoyerCourrierExamen(e),
     decisionMaintenue: async (e) =>
-      (await import("./emetteurs-appel")).emettreDecisionDeclaration(
-        e.ligneId,
-        DECISION_MAINTENUE_TEXTE,
-        DECISION_MAINTENUE_MOTIF,
-      ),
+      (await import("./decision-maintenue")).envoyerDecisionMaintenue(e),
     alerterCourrierNonParti: async (demandeId, ligneId) =>
       (await import("./courrier-examen-defavorable")).signalerCourrierExamenNonParti(
         demandeId,
@@ -890,7 +882,7 @@ export async function cloreExamen(
   }
   if (e.decision === "maintenir" && d.decisionMaintenue) {
     try {
-      await d.decisionMaintenue({ ligneId: e.ligneId });
+      await d.decisionMaintenue({ demandeId: e.demandeId, ligneId: e.ligneId });
     } catch {
       // L'examen est écrit : on ne le défait pas.
     }
