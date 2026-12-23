@@ -252,6 +252,7 @@ vi.mock("@/server/content-gen/shared/ensure-direct-answer", () => ({
 
 import { addQualityLoopSpend } from "../content-quality-improver-worker";
 import { startContentGenWorker } from "../content-gen-worker";
+import { decisionFactCheckClaude } from "@/server/content-gen/fact-check/fact-check-claude";
 import { produireBrief } from "@/server/content-gen/equipe/strategie";
 import { decider } from "@/server/content-gen/equipe/gardien";
 import { chargerCarteRequetes } from "@/server/content-gen/strategie/carte-requetes-source";
@@ -412,6 +413,33 @@ describe("worker content-gen : équipe éditoriale allumée", () => {
     expect(produireBrief).not.toHaveBeenCalled();
     expect(decider).not.toHaveBeenCalled();
     expect(err.entree?.improvementFeedback).toBeUndefined();
+  });
+});
+
+describe("worker content-gen : barrières enregistrées (AUD-L7b)", () => {
+  it("garde le `detail` de la barrière, marqué comme venant de la génération", async () => {
+    h.state.generateur = "ok";
+    h.state.factCheck = true;
+    const detail = { contredites: 1, non_verifiees: 0, constats: [] };
+    vi.mocked(decisionFactCheckClaude).mockResolvedValueOnce({
+      barriere: { code: "fact-check-claude", libelle: "1 contredite", detail },
+      sources: [],
+      coutUsd: 0,
+      affirmations: 1,
+      recherches: 0,
+    });
+    await lancer().catch(() => undefined);
+    const barrieres = miseAJours().flatMap(
+      (m) =>
+        (m.data["outputJsonRaw"] as { barrieresRelecture?: Array<{ code: string }> } | undefined)
+          ?.barrieresRelecture ?? [],
+    );
+    expect(barrieres).toContainEqual({
+      code: "fact-check-claude",
+      libelle: "1 contredite",
+      detail,
+      origine: "generation",
+    });
   });
 });
 
