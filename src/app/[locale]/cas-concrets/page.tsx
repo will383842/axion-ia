@@ -43,9 +43,9 @@ import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
 import { PORTEES } from "@/lib/reviews/portees";
 // ISR public — la page est purement statique côté serveur, le filtre joue
 // uniquement côté client (cf. CaseStudiesFilteredGrid). Cache CDN-friendly :
-// `Cache-Control: public, max-age=..., s-maxage=86400, must-revalidate`.
-// Audit Edge 2026-05-15 AGENT 5 §5.7.
-export const revalidate = 86400;
+// `Cache-Control: public, max-age=..., s-maxage=..., must-revalidate`.
+// Audit Edge 2026-05-15 AGENT 5 §5.7. Une heure : le hub suit les vagues ouvertes en base.
+export const revalidate = 3600;
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -91,11 +91,12 @@ export default async function CaseStudiesListing({ params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
   if (locale === "fr" && casConcretsAllumes()) {
     setRequestLocale(locale);
-    const [{ donneesHub }, { HubCasConcrets }] = await Promise.all([
+    const [{ donneesHub }, { HubCasConcrets }, { etatEffectif }] = await Promise.all([
       import("./_v2027/donnees"),
       import("./_v2027/Hub"),
+      import("@/lib/cas-concrets/etat-effectif"),
     ]);
-    const donnees = donneesHub({}, 1);
+    const donnees = donneesHub({}, 1, await etatEffectif());
     if (!donnees) notFound();
     return <HubCasConcrets {...donnees} />;
   }

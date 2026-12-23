@@ -30,7 +30,7 @@ export const VSL_FORMULAIRE = {
     email: "E-mail",
     emailAide: "Pour vous envoyer la confirmation.",
     bouton: "Continuer",
-    // Texte versionné, porté par la capture (v5) : `VSL_CONSENT_TEXTE`.
+    // Texte versionné, porté par la capture (v6) : `VSL_CONSENT_TEXTE`.
     consent: VSL_CONSENT_TEXTE,
     legal: "Vos données sont utilisées pour traiter votre demande.",
     legalLien: "Politique de confidentialité",
