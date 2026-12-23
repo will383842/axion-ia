@@ -85,7 +85,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Villeurbanne ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis détaillé, préparé après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Quels secteurs sont prioritaires à Villeurbanne pour une mission IA ?",
@@ -120,7 +120,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
           "Tissu B2B villeurbannais sectorisé : IT et numérique (993 établissements section J), activités spécialisées et scientifiques (4 172 établissements sections M+N), industrie matériaux (FORVIA MATERI'ACT), conseil et intégration ERP (TVH Consulting).",
           "Nos consultants se déplacent dans tous les quartiers de Villeurbanne : Gratte-Ciel, campus Doua, Carré de Soie (ZAC Vaulx-en-Velin / Villeurbanne), Bonnevay, Charpennes, Cusset. Aucun rabattement sur Lyon — on vient chez vous.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux villeurbannais, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
+          "Un devis détaillé, préparé après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [

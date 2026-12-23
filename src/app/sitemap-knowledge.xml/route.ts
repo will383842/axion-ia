@@ -24,6 +24,7 @@
 // + warn (à ce moment-là, refactorer en chunks paginés `/sitemap-knowledge-N.xml`).
 // Le cap dur sitemaps.org (50 000 URLs) reste très au-dessus.
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { listKnowledgeSitemapEntries } from "@/server/exporters/knowledge-sitemap";
 import { buildExcludeSlugsByType } from "@/app/sitemap";
 import { SitemapDbIndisponibleError, reponseSitemap503 } from "@/lib/seo/sitemap-erreur";
@@ -58,7 +59,7 @@ function escapeXml(input: string): string {
     .replace(/'/g, "&apos;");
 }
 
-export async function GET(): Promise<Response> {
+export async function GET(req?: Request): Promise<Response> {
   // Dédup vs les builders TS (blog tier-1, case studies, help, faq) — mêmes slugs
   // déjà émis dans pages/blog/faq/help → on ne les ré-émet pas ici (anti-doublon
   // sitemap-index). SSOT = `buildExcludeSlugsByType()` (exporté depuis sitemap.ts).
@@ -128,10 +129,8 @@ ${urlBlocks.join("\n")}
 </urlset>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
   });
 }

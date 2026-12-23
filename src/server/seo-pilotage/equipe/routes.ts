@@ -9,6 +9,7 @@ import { estTableAbsente } from "../interrupteur";
 import { construireDossier, type RedisLecture } from "./dossier";
 import { lireCumuls } from "./depense/cumuls";
 import { enDollars, type Cumuls, type Grille } from "./depense/decider";
+import { lireDisjoncteur } from "./disjoncteur";
 import { grilleAnthropic } from "./depense/grille";
 import { reserver } from "./depense/reserver";
 import { solder } from "./depense/solder";
@@ -122,6 +123,12 @@ export async function traiterVerrou(req: Request, d: DepsRoute): Promise<NextRes
       throw err;
     }
   }
+  // P-autonomie-10 : équipe arrêtée ⇒ aucun nouveau passage. Conclure un verrou reste permis.
+  if (etat === "pris") {
+    const dj = await lireDisjoncteur(d);
+    if (dj.declenche)
+      return json({ ok: false, message: `Équipe arrêtée par le disjoncteur (${dj.raison}).` }, 409);
+  }
   const r = formePassage
     ? await poserVerrouPassage(
         d.prisma.contentGenConfig,
@@ -194,6 +201,12 @@ export async function traiterDepense(req: Request, d: DepsRoute): Promise<NextRe
           },
           400,
         );
+      // P-autonomie-10 : équipe arrêtée ⇒ aucune dépense nouvelle (le solde, lui, reste permis).
+      const dj = await lireDisjoncteur(d);
+      if (dj.declenche)
+        return dj.raison === "table_absente"
+          ? json({ erreur: "table_absente" }, 503)
+          : json({ ok: false, refus: `disjoncteur_${dj.raison}` }, 409);
       const r = await reserver(d.prisma, {
         cleIdem,
         semaine,

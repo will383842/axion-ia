@@ -26,6 +26,7 @@
 //     `xmlns:news`). Cf. `app/sitemap-news.xml/route.ts` + audit
 //     Sitemap+IndexNow 2026-05-15 AGENT 4 §4.1.3 P0-3.
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import sitemap, {
   generateSitemaps,
   buildExcludeSlugsByType,
@@ -45,6 +46,9 @@ import { avisPublies } from "@/server/reviews/presence";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { membresIndexablesEquipe } from "@/lib/equipe/hub";
+import { generiquesIndexables, listFichesProvisoires } from "@/lib/equipe/provisoire-lecture";
+import { dateMajPageGenerique } from "@/lib/equipe/revision-generique";
+import { dateRevisionFondateur } from "@/lib/equipe/date-fondateur";
 import { videosPubliees } from "@/server/videos/lecture";
 import { derniereModification } from "@/server/videos/sitemap";
 import { TOUR_PUBLIC } from "@/features/tour-de-france/visibilite";
@@ -288,7 +292,7 @@ function reponse503Index(err: SitemapDbIndisponibleError): Response {
   );
 }
 
-export async function GET(): Promise<Response> {
+export async function GET(req?: Request): Promise<Response> {
   const sitemaps = await generateSitemaps();
   const lastmods = await getDifferentiatedLastmod();
 
@@ -406,6 +410,18 @@ export async function GET(): Promise<Response> {
     fichesEquipe = [];
   }
   const imagesEquipe = fichesEquipe.filter((f) => f.avecPhoto);
+  // Pages génériques : dans `equipe.xml` seulement (ni plan « pages », ni images). Même règle et même date
+  // que la route ; lecture isolée, une erreur ici ne change rien au reste.
+  let generiquesEquipe: Array<{ updatedAt: Date }> = [];
+  try {
+    if (await generiquesIndexables()) {
+      generiquesEquipe = (await listFichesProvisoires()).map((p) => ({
+        updatedAt: dateMajPageGenerique(p.provisoireEnLigneAt),
+      }));
+    }
+  } catch {
+    generiquesEquipe = [];
+  }
   // Le plus récent `updatedAt`, jamais dans le futur (une date postérieure à maintenant est ignorée).
   const plusRecent = (l: ReadonlyArray<{ updatedAt: Date }>): Date | null => {
     const maintenant = new Date();
@@ -464,7 +480,14 @@ export async function GET(): Promise<Response> {
       path === "/sitemap-cas-concrets.xml" && lastmodCasConcrets
         ? lastmodCasConcrets
         : path === "/sitemaps/equipe.xml"
-          ? (plusRecent(fichesEquipe) ?? new Date(lastmods.fallback)).toISOString()
+          ? // Tout ce que liste `equipe.xml` : fondateur, fiches publiées, pages génériques.
+            (
+              plusRecent([
+                { updatedAt: dateRevisionFondateur() },
+                ...fichesEquipe,
+                ...generiquesEquipe,
+              ]) ?? new Date(lastmods.fallback)
+            ).toISOString()
           : path === "/sitemaps/images-fr.xml" && derniereImageGalerie
             ? derniereImageGalerie.toISOString()
             : path === "/sitemaps/images-equipe.xml"
@@ -492,16 +515,14 @@ ${[...generatedBlocks, ...customBlocks].join("\n")}
 </sitemapindex>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      // Audit indexation 2026-05-18 P1-13 — réduction `s-maxage=86400` (24h)
-      // → `s-maxage=600` (10 min). Avant : Cloudflare cachait l'index 24h ce qui
-      // masquait les nouvelles URLs jusqu'à 24h après publish. Maintenant : CDN
-      // refresh sous 10 min après publish d'un Article tier-1 ou promotion ville.
-      // Charge origin négligeable car ISR Next 16 (`revalidate=3600`) sert depuis
-      // memory cache du worker.
-      "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    // Audit indexation 2026-05-18 P1-13 — réduction `s-maxage=86400` (24h)
+    // → `s-maxage=600` (10 min). Avant : Cloudflare cachait l'index 24h ce qui
+    // masquait les nouvelles URLs jusqu'à 24h après publish. Maintenant : CDN
+    // refresh sous 10 min après publish d'un Article tier-1 ou promotion ville.
+    // Charge origin négligeable car ISR Next 16 (`revalidate=3600`) sert depuis
+    // memory cache du worker.
+    "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
   });
 }

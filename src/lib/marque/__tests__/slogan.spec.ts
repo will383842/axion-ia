@@ -67,6 +67,8 @@ const OCCURRENCES_GARDEES: Readonly<Record<string, number>> = {
   // Texte alternatif ANGLAIS (langue désactivée) de l'image de fin : un test l'exige identique à celui de
   // `page-images.ts`, interdit à cette PR. À changer avec lui, dans les deux fichiers à la fois.
   "src/app/[locale]/a-propos/page.tsx": 1,
+  // Motif de DÉTECTION des anciens slogans (contrôle d'un contenu neuf), pas une signature.
+  "src/lib/contenu/interdits-publication.ts": 1,
   // Exemple dans un commentaire de code ; fichier interdit à cette PR.
   "src/lib/seo.ts": 1,
   // Requêtes de recherche visées (champ `keyword`), pas une description d'Axion-IA.com. La requête est la
@@ -75,7 +77,6 @@ const OCCURRENCES_GARDEES: Readonly<Record<string, number>> = {
   "src/content/keywords/i-geo.ts": 1,
   "src/content/keywords/m-positionnements.ts": 1,
   // ── Générateurs de contenu : les consignes données au modèle ne portent plus d'ancien slogan. ──
-  "src/server/content-gen/plan-365/titres-2027-donnees.ts": 2,
   // Requête de recherche dans la base de connaissances (`kbRetrieve`), jamais un texte publié.
   "src/server/content-gen/generators/ville-hub-copy.ts": 1,
 };
@@ -193,5 +194,21 @@ describe("slogan unique d'Axion-IA.com, en deux longueurs", () => {
       if (n > 0) trouves[chemin] = n;
     }
     expect(trouves).toEqual(OCCURRENCES_GARDEES);
+  }, 120_000);
+
+  it("générateurs : ni les variantes des anciens slogans, ni les anciens slogans dans les CSV de sujets", () => {
+    const variantes =
+      /l'(?:ia|outil) prépare ?[,:;.] ?(?:et )?(?:vous|la|le|l'|votre|un humain)|partenaire ia unique|un seul partenaire|cabinet de conseil (?:en )?(?:ia )?opérationnel|consulting ia opérationnel/;
+    const generateur = fichiersDeSrc().filter((c) => c.startsWith("src/server/content-gen/"));
+    expect(generateur.length).toBeGreaterThan(100);
+    const csv = ["titres-2027-priorite.csv", "plan-editorial-365.csv"].map(
+      (nom) => `docs/contenu/${nom}`,
+    );
+    const lire = (chemin: string) =>
+      normaliser(readFileSync(join(RACINE, chemin), "utf8")).replace(/\s+/g, " ");
+    expect(generateur.filter((c) => variantes.test(lire(c)))).toEqual([]);
+    expect(
+      csv.filter((c) => variantes.test(lire(c)) || INTERDITS.some((m) => lire(c).includes(m))),
+    ).toEqual([]);
   }, 120_000);
 });

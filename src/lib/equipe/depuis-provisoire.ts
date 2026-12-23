@@ -8,6 +8,7 @@
  */
 import type { FicheProvisoirePublique } from "./provisoire-lecture";
 import { ficheDepuisMembre, type MembrePublic } from "./depuis-membre";
+import { dateMajPageGenerique } from "./revision-generique";
 
 export function membreDepuisProvisoire(f: FicheProvisoirePublique): MembrePublic {
   return {
@@ -38,7 +39,8 @@ export function membreDepuisProvisoire(f: FicheProvisoirePublique): MembrePublic
     photoConsentAt: null,
     linkedinConsentAt: null,
     publishedAt: f.provisoireEnLigneAt,
-    updatedAt: f.provisoireEnLigneAt,
+    // « Mis à jour le » visible : la même date que les plans du site.
+    updatedAt: dateMajPageGenerique(f.provisoireEnLigneAt),
   };
 }
 

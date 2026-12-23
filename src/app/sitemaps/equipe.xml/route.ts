@@ -3,12 +3,13 @@
 // modification de la fiche). Williams (statique) y figure toujours, même sans base, avec la date de révision de ses textes ; une fiche sans date réelle n'a pas de `lastmod`.
 // `force-dynamic` : la base est lue à chaque appel, jamais figée sur le build stub.
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisWilliams } from "@/lib/equipe/adaptateurs";
 import { membresIndexablesEquipe } from "@/lib/equipe/hub";
 import { generiquesIndexables, listFichesProvisoires } from "@/lib/equipe/provisoire-lecture";
-import { FONDATEUR_V8_REVISION_DATE } from "@/content/equipe/fondateur-v8";
-import { WILLIAMS_REVISION_DATE } from "@/content/equipe/williams";
+import { dateRevisionFondateur } from "@/lib/equipe/date-fondateur";
+import { dateMajPageGenerique } from "@/lib/equipe/revision-generique";
 import { SITE_URL } from "@/lib/seo";
 import {
   SitemapDbIndisponibleError,
@@ -20,7 +21,7 @@ import { escapeXml } from "@/lib/xml";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(): Promise<Response> {
+export async function GET(req?: Request): Promise<Response> {
   let membres: Awaited<ReturnType<typeof listPublishedMembers>> = [];
   let provisoires: Awaited<ReturnType<typeof listFichesProvisoires>> = [];
   try {
@@ -44,22 +45,20 @@ export async function GET(): Promise<Response> {
   }
 
   const williams = ficheDepuisWilliams().fiche.slug;
-  // Dernière révision réelle des textes de la fiche du fondateur (la plus récente des deux versions).
-  const dateFondateur = new Date(
-    Math.max(Date.parse(WILLIAMS_REVISION_DATE), Date.parse(FONDATEUR_V8_REVISION_DATE)),
-  ).toISOString();
+  // Une date dans le futur (ou illisible) n'est jamais publiée : pas de `lastmod`, comme l'index des plans.
+  const maintenant = new Date();
+  const lastmod = (d: Date | null): string =>
+    d instanceof Date && d <= maintenant ? `\n    <lastmod>${d.toISOString()}</lastmod>` : "";
   const vus = new Set<string>([williams]);
   const entrees: string[] = [
-    `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${williams}`)}</loc>\n    <lastmod>${dateFondateur}</lastmod>\n  </url>`,
+    `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${williams}`)}</loc>${lastmod(dateRevisionFondateur())}\n  </url>`,
   ];
   for (const m of membres) {
     // Une adresse = une ligne.
     if (vus.has(m.slug)) continue;
     vus.add(m.slug);
-    const date =
-      m.updatedAt instanceof Date && !Number.isNaN(m.updatedAt.getTime()) ? m.updatedAt : null;
     entrees.push(
-      `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${m.slug}`)}</loc>${date ? `\n    <lastmod>${date.toISOString()}</lastmod>` : ""}\n  </url>`,
+      `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${m.slug}`)}</loc>${lastmod(m.updatedAt)}\n  </url>`,
     );
   }
 
@@ -67,15 +66,13 @@ export async function GET(): Promise<Response> {
     if (vus.has(p.slug)) continue;
     vus.add(p.slug);
     entrees.push(
-      `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${p.slug}`)}</loc>\n    <lastmod>${p.provisoireEnLigneAt.toISOString()}</lastmod>\n  </url>`,
+      `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${p.slug}`)}</loc>${lastmod(dateMajPageGenerique(p.provisoireEnLigneAt))}\n  </url>`,
     );
   }
 
   const corps = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entrees.join("\n")}\n</urlset>\n`;
-  return new Response(corps, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
-    },
+  return reponseSitemapConditionnelle(req, corps, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
   });
 }

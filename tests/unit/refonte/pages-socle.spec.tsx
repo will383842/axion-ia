@@ -142,6 +142,15 @@ describe("interrupteur des pages", () => {
       // Lot 9 :
       "livres",
       "livre-fiche",
+      // Lot 10 :
+      "blog-rubrique",
+      "blog-facette",
+      "porte-formateur",
+      "espace-formateur",
+      // Lot 11 :
+      "porte-apporteur",
+      // Lot 12 :
+      "landing-qr",
       // Allumage lot 4 : carrières et candidatures, apporteurs, départements.
       "carrieres",
       "carriere-offre",
@@ -191,11 +200,11 @@ describe("choix.ts (sans mock de @/auth)", () => {
       vi.resetModules();
       vi.doMock("@/lib/refonte/apercu", () => ({ lireApercu: async () => apercu }));
       const { pageNouvelle: pn } = await import("@/lib/refonte/choix");
-      expect(await pn("porte-apporteur", "fr")).toBe(apercu);
+      expect(await pn("landing-tour", "fr")).toBe(apercu);
       expect(await pn("tarifs", "fr")).toBe(true);
     }
     vi.doUnmock("@/lib/refonte/apercu");
-    const m = avecApercu("porte-apporteur", { title: "x" });
+    const m = avecApercu("landing-tour", { title: "x" });
     expect(m.robots).toEqual({ index: false, follow: false });
     expect(m.title).toBe("x");
     // page allumée : métadonnées telles quelles, aucun noindex
@@ -391,7 +400,10 @@ describe("composants du socle (rendu serveur)", () => {
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('aria-labelledby="t"');
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html).toContain('href="/fr/appel?depuis=tarifs"');
+    // H10 : lien nu, l'emplacement part dans l'événement Plausible « Appel clic » (classe du lien).
+    expect(html).toContain('href="/fr/appel"');
+    expect(html).not.toContain("?depuis=");
+    expect(html).toContain('plausible-event-name=Appel+clic plausible-event-depuis=tarifs"');
     expect(html).toContain("/refonte/socle-2027.css");
     expect(trouverInterdits(html.replace(/<[^>]+>/g, " "))).toEqual([]);
   });

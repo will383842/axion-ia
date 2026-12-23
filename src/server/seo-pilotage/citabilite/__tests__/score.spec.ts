@@ -292,22 +292,32 @@ describe("calculerCitabilite — pénalités", () => {
     expect(r.divergences).toEqual([]);
   });
 
-  it("« Grenoble » : −20", () => {
-    const r = calculerCitabilite(entree(page({ extra: "<p>Nous sommes à Grenoble.</p>" })));
-    expect(r.interdits.map((i) => i.code)).toContain("grenoble");
+  it("« Grenoble » (siège) : aucune pénalité", () => {
+    const r = calculerCitabilite(entree(page({ extra: "<p>Notre siège est à Grenoble.</p>" })));
+    expect(r.interdits).toEqual([]);
+    expect(r.score).toBe(r.sousTotal);
+  });
+
+  it("formule interdite (faux partenariat) : −20", () => {
+    const r = calculerCitabilite(entree(page({ extra: "<p>Ils nous font confiance.</p>" })));
+    expect(r.interdits.length).toBeGreaterThan(0);
     expect(r.score).toBe(r.sousTotal - 20);
   });
 
   it("les deux pénalités se cumulent, le score ne passe jamais sous 0", () => {
     const r = calculerCitabilite(
-      entree("<html><body><p>La Journée IA à 10 € à Grenoble.</p></body></html>"),
+      entree(
+        "<html><body><p>La Journée IA à 10 €.</p><p>Ils nous font confiance.</p></body></html>",
+      ),
     );
     expect(r.penalites).toHaveLength(2);
     expect(r.score).toBeGreaterThanOrEqual(0);
   });
 
   it("un mot interdit dans un script n'est pas du texte visible", () => {
-    const r = calculerCitabilite(entree(page({ extra: `<script>var v = "Grenoble";</script>` })));
+    const r = calculerCitabilite(
+      entree(page({ extra: `<script>var v = "Ils nous font confiance";</script>` })),
+    );
     expect(r.interdits).toEqual([]);
   });
 });

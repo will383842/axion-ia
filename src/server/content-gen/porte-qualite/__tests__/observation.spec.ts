@@ -242,7 +242,7 @@ describe("surface et données transmises à la porte", () => {
     expect(contenu?.auteur?.url).toBe(rendu.url);
   });
   it("B01 voit la FAQ, le texte d'image et la citation (pas seulement le corps)", async () => {
-    const motif = "installé à Grenoble";
+    const motif = "certifié Qualiopi";
     for (const champ of [
       { faq: [{ question: "Où ?", answer: motif }] },
       { heroImageAlt: motif },

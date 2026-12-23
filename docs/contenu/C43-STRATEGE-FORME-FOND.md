@@ -37,7 +37,7 @@ Contrôle : `node docs/contenu/controler-titres-2027.mjs` (lecture seule, branch
 
 **Lignes corrigées** (identifiant, titre, mot-clé et ordre inchangés ; `titres-2027-donnees.ts` régénéré) :
 
-- **C502** (seuil de rentabilité) : angle et liens d'un autre sujet (relecture avant publication, hallucination, charte IA). Angle réécrit (calcul en clair, charges fixes, marge sur coûts variables, l'IA prépare, le dirigeant valide) ; liens `donnees-pilotage`, `administratif`, `/fr/roi`.
+- **C502** (seuil de rentabilité) : angle et liens d'un autre sujet (relecture avant publication, hallucination, charte IA). Angle réécrit (calcul en clair, charges fixes, marge sur coûts variables, chaque chiffre retenu validé par le dirigeant) ; liens `donnees-pilotage`, `administratif`, `/fr/roi`.
 - **C723** (abonnements logiciels inutilisés) : angle juste, mais liens RGPD / données personnelles / Journée IA sans rapport. Liens remplacés par `administratif`, `donnees-pilotage`, `/fr/roi`.
 - **C726** (chiffre d'affaires sans recruter) : angle sur « la fiction et l'IA », sans rapport. Angle réécrit (leviers que l'IA peut préparer, validation humaine, aucun résultat promis) ; liens `ventes-prospection`, `donnees-pilotage`, `/fr/roi`.
 
