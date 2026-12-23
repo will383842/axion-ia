@@ -1,0 +1,112 @@
+{
+  "id": "AO-59",
+  "requete_principale": "formulaire de contact en panne",
+  "titre_question": "Repérer un formulaire de contact en panne avec l'IA ?",
+  "meta_description": "Repérer un formulaire de contact en panne avec l'IA : envoi d'essai, réception vérifiée, alerte et correction. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider à repérer un formulaire de contact en panne : elle envoie un essai, vérifie sa réception et alerte si rien n'arrive. Axion-IA.com met en place ces essais avec les TPE et les PME ; une personne corrige le site.",
+  "definition": "Un formulaire de contact en panne est un formulaire qui s'affiche sur le site, parfois avec un message de remerciement, mais dont les demandes n'arrivent plus.",
+  "intertitres": {
+    "gain": "Apprendre la panne avant le client",
+    "demonstration": "Cinq vérifications un matin",
+    "situation": "Le silence après la mise à jour",
+    "moyen": "De l'envoi d'essai à l'alerte",
+    "conditions": "Ce que les essais laissent passer",
+    "validation": "Qui répare la page signalée ?",
+    "questions": "Vos questions sur les envois d'essai"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA envoie une demande d'essai marquée, vérifie son arrivée, compare les informations affichées à votre référence et rédige l'alerte.",
+  "demonstration": {
+    "entree": [
+      "Essai du 8 septembre 2026 à 7 h sur le formulaire de contact : envoi accepté.",
+      "Boîte de réception à 7 h 15 : aucun message d'essai reçu.",
+      "Référence : ouverture à 9 h, téléphone de l'accueil, adresse rue des Tilleuls.",
+      "Site : ouverture à 9 h, même téléphone, ancienne adresse rue du Port, un lien cassé."
+    ],
+    "traitement": [
+      "Essai envoyé mais non reçu : alerte.",
+      "Information différente de la référence ou lien cassé : à corriger."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : vérifications du site le 8 septembre",
+      "colonnes": ["Point vérifié", "Constat", "État"],
+      "lignes": [
+        ["Formulaire", "Essai non reçu", "Alerte"],
+        ["Adresse", "Ancienne adresse affichée", "À corriger"],
+        ["Horaires", "Identiques à la référence", "Conforme"],
+        ["Téléphone", "Identique à la référence", "Conforme"],
+        ["Liens", "Un lien cassé", "À corriger"]
+      ]
+    },
+    "lecture": "Le formulaire accepte l'envoi mais rien n'arrive : l'alerte passe en tête. L'adresse et le lien cassé sont aussi à corriger par la personne qui gère le site."
+  },
+  "prerequis": [
+    "La liste des formulaires et des pages à vérifier.",
+    "Une boîte de réception où l'arrivée des essais peut être lue.",
+    "Une fiche de référence avec adresse, horaires et téléphone actuels."
+  ],
+  "limites": [
+    "Entre deux essais, une panne peut durer sans alerte : choisissez la fréquence selon vos demandes.",
+    "Certaines protections contre les robots bloquent aussi les essais et demandent un réglage particulier.",
+    "Une fiche de référence dépassée fait signaler comme faux un site pourtant correct."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les envois d'essai se mélangent-ils aux vraies demandes ?",
+      "reponse": "Les envois d'essai sont marqués d'un repère reconnaissable et mis à part des vraies demandes. Personne n'a à y répondre. Vérifiez au départ que ce repère est aussi pris en compte par votre fichier clients, pour que les essais n'apparaissent pas dans vos chiffres de contacts."
+    },
+    {
+      "question": "Pourquoi vérifier la réception et pas seulement la page ?",
+      "reponse": "La réception se vérifie parce qu'une page peut s'afficher normalement et remercier le visiteur alors que rien ne part. L'essai suit le même chemin qu'une vraie demande, jusqu'à la boîte prévue. Son absence au bout du délai choisi déclenche l'alerte, avec l'heure de l'envoi."
+    },
+    {
+      "question": "Qui reçoit l'alerte quand le responsable est absent ?",
+      "reponse": "L'alerte est envoyée à une seconde personne que vous désignez, en plus du responsable du site. Choisissez quelqu'un qui sait au moins joindre le prestataire ou publier un numéro de téléphone bien visible. Écrivez la marche à suivre en quelques lignes, à côté de la liste des formulaires."
+    },
+    {
+      "question": "L'outil peut-il réparer le formulaire de lui-même ?",
+      "reponse": "L'outil ne répare pas le formulaire de lui-même : il signale le constat et propose une piste de correction. La personne qui gère le site fait la modification, puis relance un essai. La ligne ne quitte l'état d'alerte que lorsque le message d'essai est bien arrivé."
+    },
+    {
+      "question": "Que se passe-t-il quand un horaire change pour l'été ?",
+      "reponse": "Un horaire d'été se note d'abord dans la fiche de référence, avec ses dates. Les vérifications comparent alors le site à la bonne version. Si la page n'a pas été mise à jour, l'écart apparaît. Au retour des horaires habituels, pensez à corriger la fiche et le site."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des cinq vérifications fictives du site ; le formulaire en alerte est en couleur.",
+    "legende": "Données fictives : l'essai envoyé n'est jamais arrivé.",
+    "lignes": [
+      ["Formulaire", "Alerte"],
+      ["Adresse", "À corriger"],
+      ["Liens", "À corriger"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le formulaire de votre site essayé régulièrement, avec une alerte en cas de panne",
+    "resume_court": "Un envoi d'essai est fait, son arrivée vérifiée, et la personne du site est prévenue en cas d'écart.",
+    "ce_que_ca_change": "Vous pouvez apprendre qu'un formulaire ne transmet plus rien sans attendre qu'un client vous le dise, faire corriger la page concernée, puis vérifier avec un nouvel essai que les demandes arrivent.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Depuis une mise à jour, le formulaire de contact n'envoie plus rien, mais affiche toujours un remerciement. Pendant trois semaines, des clients écrivent sans obtenir de réponse. L'ancienne adresse du magasin, elle aussi, est restée en bas de chaque page.",
+    "moyen": "Des demandes d'essai marquées partent à fréquence choisie, puis leur arrivée est vérifiée. Adresse, horaires et téléphone sont comparés à votre fiche, et les liens testés. Un essai non reçu déclenche une alerte ; les autres écarts sont listés à corriger.",
+    "etapes": [
+      "Vous listez formulaires et informations de référence",
+      "Les essais sont réglés avec vous",
+      "La personne du site reçoit les alertes",
+      "Elle corrige puis relance un essai"
+    ],
+    "validation_humaine": "La personne qui gère le site décide de la correction et la fait.",
+    "formation_associee": "Votre équipe apprend à lire une alerte et à relancer un essai.",
+    "tache": "Vérifier régulièrement les formulaires et les informations pratiques du site."
+  },
+  "a_verifier_droit": null
+}

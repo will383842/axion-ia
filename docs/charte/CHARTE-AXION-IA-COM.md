@@ -2979,6 +2979,52 @@ Sur mocha, encre et aplat, le bouton principal devient ivoire chaud à texte bri
 }
 ```
 
+#### B11 bis. Carte de France de référence : format, gestes et tailles (décision du dirigeant, 22/12/2026)
+
+Il existe UNE carte de France sur le site : `CarteFranceUnique` (`src/components/carte-france/`). Accueil, pages vitrines, pages de personne, page des apporteurs, hub de l'équipe : toutes posent la même scène (`SceneCarte`), donc le même dessin, le même zoom et les mêmes gestes. Aucune page ne redessine la France (garde : `__tests__/aucune-autre-carte.spec.ts`). Démonstration interne : `/fr/design/carte`.
+
+**Format (un seul panneau sombre, large)**
+
+| Largeur du panneau               | Scène (zone de zoom) | Disposition                                                                                                                                                                                                                                                                |
+| -------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 900 px et plus (1280 px au plus) | 16/9                 | La France à droite, sur toute la hauteur (au moins 560 px de haut à 1440 px d'écran). Compteurs, légende, liens et outre-mer DANS le panneau, à gauche. La zone de zoom est tout le panneau : la carte zoomée passe sous la colonne de texte, derrière un dégradé du fond. |
+| 600 à 899 px                     | 4/3                  | Compteurs au-dessus, carte, puis légende.                                                                                                                                                                                                                                  |
+| moins de 600 px                  | environ 1/1          | Panneau pleine largeur ; compteurs sur une ligne de 3 au-dessus ; carte sur toute la largeur ; commandes en ligne, en bas à droite ; rien ne déborde.                                                                                                                      |
+
+Les listes (régions, personnes) suivent en pied de panneau : elles sont l'équivalent texte de la carte. Les chiffres (personnes, rôles, régions) gardent leur style : terracotta sur mocha, chiffres alignés, libellé dessous. Sans personne publiée, la carte montre les villes et régions où Axion-IA.com intervient, le siège nommé : jamais un bloc vide.
+
+**Zoom net**
+
+- Paliers : ×1, ×2, ×4, ×8. Animation de 250 ms avec amorti, ancrée sous le curseur ou les doigts ; aucune avec `prefers-reduced-motion`.
+- Un seul calque (dessin + points) est transformé (`translate() scale()`), image par image, sans passer par React. `will-change` seulement pendant le geste.
+- Tout garde sa taille à l'écran, de ×1 à ×8 : contour de 2 px (par la feuille seule, sans `vector-effect` dans la scène), grains de la trame (la trame est redessinée à chaque palier, les grains du palier précédent restent à leur place), points de rôle, pastilles (44 px), noms (0,75 rem).
+- Sous ×1,05 la vue revient exactement à la vue d'ensemble. Au-delà des bornes la carte résiste puis revient : jamais de butée sèche, jamais de glissement latéral au dézoom.
+
+**Gestes**
+
+| Geste                                                                                                 | Effet                                                                                                                                                                                                                         |
+| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Boutons « + », « − », « Recentrer » (44 px, en bas à droite, info-bulle, état désactivé en pointillé) | Palier suivant, palier précédent, vue d'ensemble. « + » se centre sur la zone visible la plus fournie en points. Un indicateur « ×2 » donne le niveau.                                                                        |
+| Molette seule                                                                                         | La page défile. Si le curseur reste sur la carte une fois la molette arrêtée, un voile dit 1,5 s « Ctrl + molette pour zoomer » (« ⌘ » sur Mac), une seule fois par passage ; jamais pendant un simple défilement de la page. |
+| Ctrl ou ⌘ + molette ; pincement du pavé tactile                                                       | Zoom sous le curseur (un cran = un palier ; le pincement est continu).                                                                                                                                                        |
+| Double-clic, double-toucher                                                                           | Palier suivant, sur le point visé.                                                                                                                                                                                            |
+| Glisser (carte zoomée)                                                                                | Déplace la carte, main ouverte puis fermée, légère inertie.                                                                                                                                                                   |
+| Un doigt                                                                                              | La page défile, toujours. Sur la carte zoomée, un voile dit « Deux doigts pour déplacer la carte ».                                                                                                                           |
+| Deux doigts                                                                                           | Déplacent et pincent.                                                                                                                                                                                                         |
+| Clavier (depuis un bouton ou un point de la carte)                                                    | + et − : paliers ; 0 : vue d'ensemble ; flèches : déplacement. Tab n'est jamais capté.                                                                                                                                        |
+
+**Lisibilité en zoom**
+
+- Noms de villes par paliers : le siège toujours ; sur petit écran les villes les plus fournies à ×2, toutes celles qui ont un point à ×4 ; sur grand écran tous les noms sont candidats. Deux noms ne se recouvrent jamais : le moins important essaie l'autre côté de son point, puis se masque. Aucun nom sous les commandes ni sous la colonne de texte.
+- Groupes : à la vue d'ensemble, le rendu du serveur (couronnes, « +N »). En zoomant, des villes voisines forment une pastille numérotée ; elle se scinde et se regroupe en fondu, les points glissant vers leur place. Un clic sur une pastille cadre ses membres avec une marge. Jusqu'à six personnes d'une même ville forment une couronne où chacune garde son point ; au-delà, ou au zoom maximal quand rien ne peut plus séparer le groupe, la pastille ouvre la liste de la ville.
+- Le siège (Grenoble) reste visible et nommé.
+- Rien ne recouvre le siège ni sa zone à toucher (44 px) : une personne ou un groupe trop proche est légèrement décalé, le siège jamais.
+- Le nom d'un groupe est collé à son groupe (dessous, sinon à côté ou au-dessus) ; le nombre d'une couronne est en son centre.
+- Écran tactile : les points s'affichent toujours, petites fiches allumées ou non. Allumées, sur une carte de moins de 480 px, la fiche s'ouvre en feuille au bas de l'écran, avec un bouton de fermeture ; au-delà, elle reste entière dans la carte.
+- La carte porte ses propres couleurs et tailles de texte : aucune feuille de page n'en vise l'intérieur.
+
+**Performance** : l'îlot de zoom est chargé en différé (à l'approche de la carte ou au premier geste) ; il se pose en superposition, sans déplacer la page (CLS 0) ; sans JavaScript, la carte est la vue d'ensemble et les listes restent.
+
 ### B12. Question-réponse repliable · existe : hub, « Vos questions »
 
 ![B12. Question-réponse repliable](apercus/b12.webp)

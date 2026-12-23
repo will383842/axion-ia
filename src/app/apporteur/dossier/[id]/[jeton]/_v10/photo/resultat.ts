@@ -18,8 +18,14 @@ const MOTIFS: readonly MotifRefusAuto[] = [
   "contenu",
   "floue",
 ];
-/** Précisions sans état propre : le retour à la précédente, l'absence de précédente, l'absence de fiche. */
-export const NOTES = ["retour", "aucune_precedente", "sans_fiche", "trop_lourde"] as const;
+/** Précisions sans état propre : le retour à la précédente, l'absence de précédente, l'absence de fiche, l'acte réservé à l'apporteur. */
+export const NOTES = [
+  "retour",
+  "aucune_precedente",
+  "sans_fiche",
+  "trop_lourde",
+  "emprunt",
+] as const;
 export type Note = (typeof NOTES)[number];
 
 export interface ResultatLu {

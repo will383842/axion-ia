@@ -1,5 +1,5 @@
 /**
- * Audit IA v2027 : hub. Les trois niveaux ont leur corps à part (`CorpsNiveau.tsx`) ; la demande est dans `demande/_v2027/`
+ * Audit IA v2027 : hub. Les deux niveaux ont leur corps à part (`CorpsNiveau.tsx`) ; la demande est dans `demande/_v2027/`
  * (route à part : son formulaire n'est pas chargé par le hub). Composants SERVEUR, aucun JavaScript client.
  * Rendu seulement si `pageNouvelle(...)` (aperçu admin, ou clé à « nouvelle »).
  *
@@ -19,6 +19,8 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 
+import { ImagesGalerieService } from "@/components/galerie/ImagesGalerieService";
+import { fichesGaleriePourService } from "@/server/image-bank/liens-croises";
 import { CLE_HUB, FIL_HUB, HUB, PRIX_HT } from "./contenu-2027";
 import { jsonLdAuditHub2027 } from "./jsonld-2027";
 import { Appel, EnBref, FaqMq, Fil, Maj, Nuit } from "./pieces";
@@ -30,6 +32,7 @@ const PRIX_MONTANT = PRIX_HT.replace(/\s+HT$/, "");
 // ── Hub ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export async function CorpsAuditHub2027() {
+  const fichesGalerie = await fichesGaleriePourService(["audits"]);
   // « Manrope 2027 » (`@font-face` de la feuille de la page) n'est découverte qu'avec la feuille : sans ce préchargement
   // elle arrive après le premier affichage et le haut de page glisse au changement de police (CLS mesuré en local).
   // Même fichier que celui du site : aucun octet de plus. Même modèle que la page contact.
@@ -369,44 +372,6 @@ export async function CorpsAuditHub2027() {
                 </svg>
               </span>
             </div>
-            <div
-              className="au-n"
-              style={{ "--bar": "var(--color-pep-safran)", "--h": "330px" } as CSSProperties}
-            >
-              <span className="pic">
-                <svg className="" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
-                  <g
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M5 21V4M5 4h12l-2 4 2 4H5" />
-                  </g>
-                  <circle className="ac" cx="17" cy="4" r="2" />
-                </svg>
-              </span>
-              <span className="pill">Toute l’organisation</span>
-              <h3 className="n">
-                <Link href="/fr/audit/strategique-eti" className="cov" prefetch={false}>
-                  Audit multi-sites
-                </Link>
-              </h3>
-              <p className="b">Plusieurs sites, des règles communes.</p>
-              <span className="go" aria-hidden="true">
-                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
-                  <path
-                    d="M5 12h14M13 6l6 6-6 6"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-            </div>
           </div>
         </div>
       </section>
@@ -653,6 +618,11 @@ export async function CorpsAuditHub2027() {
           <Maj />
         </div>
       </section>
+      <ImagesGalerieService
+        fiches={fichesGalerie}
+        titre={{ avant: "L’audit IA ", accent: "en images" }}
+        fond="sable"
+      />
       <Nuit
         titre={
           <>

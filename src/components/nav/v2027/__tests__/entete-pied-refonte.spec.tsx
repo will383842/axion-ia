@@ -33,7 +33,7 @@ function versUrl(href: Href): string {
 }
 
 /** Interrupteurs : lus à chaque accès (liaison vivante), pour tester éteint ET allumé. */
-const etat = vi.hoisted(() => ({ cas: false, avis: false }));
+const etat = vi.hoisted(() => ({ cas: false, hub: false, avis: false }));
 
 vi.mock("next-intl/server", () => ({
   getLocale: vi.fn(async () => "fr"),
@@ -108,11 +108,12 @@ vi.mock("@/content/preuves-sociales", () => ({
     return etat.cas;
   },
 }));
+vi.mock("@/lib/cas-concrets/cle", () => ({ casConcretsAllumes: () => etat.hub }));
 vi.mock("@/server/reviews/presence", () => ({ avisPublies: vi.fn(async () => etat.avis) }));
 
 import { HeaderV2027 as Header } from "../HeaderV2027";
 import { FooterV2027 as Footer } from "../FooterV2027";
-import { GROUPES_PIED, LEGAL, tousLesLiens } from "../nav-registre";
+import { GROUPES_PIED, LEGAL, RESSOURCES_MENU, filtrer, tousLesLiens } from "../nav-registre";
 
 let enTete = "";
 let pied = "";
@@ -198,6 +199,34 @@ describe("en-tête — les 5 entrées de la maquette v2027", () => {
       "/fr/ressources",
     ]);
     expect(textes(enTete)).toContain("AI Act : former vos équipes (article 4)");
+  });
+
+  it.each([
+    ["hub 2027 allumé (`casConcretsAllumes`)", { hub: true, cas: false }],
+    ["anciens cas affichés (`CAS_CONCRETS_AFFICHES`)", { hub: false, cas: true }],
+  ])("« Cas concrets » dans « Ressources », barre, menu téléphone et pied : %s", async (_n, e) => {
+    for (const html of [enTete, pied]) expect(html).not.toContain("/fr/cas-concrets");
+    Object.assign(etat, e);
+    try {
+      const doc = analyser(renderToStaticMarkup(await Header()));
+      const b = doc.querySelectorAll("header nav button[aria-expanded]")[1]!;
+      const panneau = doc.getElementById(b.getAttribute("aria-controls")!)!;
+      expect(hrefs(panneau).slice(-2)).toEqual(["/fr/cas-concrets", "/fr/ressources"]);
+      expect(hrefs(doc.querySelector("[data-tiroir]")!)).toContain("/fr/cas-concrets");
+      const bas = analyser(renderToStaticMarkup(await Footer()));
+      expect(hrefs(bas.body).filter((h) => h === "/fr/cas-concrets")).toHaveLength(1);
+    } finally {
+      Object.assign(etat, { hub: false, cas: false });
+    }
+  });
+
+  it("« Cas concrets » : en français seulement (le hub 2027 n'existe pas en anglais)", () => {
+    for (const liste of [RESSOURCES_MENU, tousLesLiens()]) {
+      const ids = (isFr: boolean) =>
+        filtrer(liste, { isFr, avis: true, cas: true }).map((l) => l.id);
+      expect(ids(true)).toContain("cas");
+      expect(ids(false)).not.toContain("cas");
+    }
   });
 
   it("la barre est orange (sentinelles) et le logo est la pilule officielle", () => {

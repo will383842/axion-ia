@@ -1,0 +1,110 @@
+{
+  "id": "ME-03",
+  "requete_principale": "suivre les réserves de chantier",
+  "titre_question": "Suivre les réserves de chantier avec l'IA ?",
+  "meta_description": "Suivre les réserves de chantier avec l'IA : photo, responsable, date de reprise et levée confirmée. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut vous aider à suivre les réserves de chantier avec photo, responsable et date de reprise pour chacune. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous confirmez chaque levée avant que le client soit informé.",
+  "definition": "Suivre les réserves de chantier consiste à noter chaque défaut signalé à la réception, puis à vérifier qui le reprend, pour quelle date et si la reprise est confirmée.",
+  "intertitres": {
+    "gain": "Voir ce qui reste à reprendre",
+    "demonstration": "Quatre réserves, une reprise en retard",
+    "situation": "La feuille que personne ne relit",
+    "moyen": "De la réception à la levée",
+    "conditions": "Quand le suivi se trompe",
+    "validation": "Qui confirme qu'une réserve est levée ?",
+    "questions": "Vos questions sur les réserves"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA classe les réserves et photos, signale les dates dépassées, prépare la confirmation et l'envoie au client après votre validation.",
+  "demonstration": {
+    "entree": [
+      "12 octobre. Porte du séjour : Karim, reprise prévue le 8, photo après travaux reçue.",
+      "Peinture de l'entrée : Lucie, le 9 octobre, levée déjà confirmée par vous.",
+      "Joint de douche : plombier sous-traitant, le 7 octobre, aucune photo de reprise.",
+      "Plinthe du couloir : Karim, reprise prévue le 15 octobre."
+    ],
+    "traitement": [
+      "Date dépassée sans photo : « En retard ».",
+      "Photo reçue sans votre accord : « À confirmer »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de quatre réserves au 12 octobre",
+      "colonnes": ["Réserve", "Responsable", "Date de reprise", "État"],
+      "lignes": [
+        ["Porte du séjour", "Karim", "8 octobre", "À confirmer"],
+        ["Peinture de l'entrée", "Lucie", "9 octobre", "Levée"],
+        ["Joint de douche", "Plombier", "7 octobre", "En retard"],
+        ["Plinthe du couloir", "Karim", "15 octobre", "Prévue"]
+      ]
+    },
+    "lecture": "Le joint de douche a cinq jours de retard : relancez le plombier. La porte attend votre confirmation avant que le client soit informé de sa levée."
+  },
+  "prerequis": [
+    "La liste des réserves notées à la réception, avec une photo.",
+    "Un responsable et une date de reprise pour chaque réserve.",
+    "Des intervenants qui envoient une photo une fois le travail repris."
+  ],
+  "limites": [
+    "Une photo prise de loin ou sous un mauvais angle ne montre pas toujours que le défaut est corrigé.",
+    "Une réserve ajoutée oralement par le client, sans être saisie, n'apparaît pas dans le suivi.",
+    "Le suivi ne règle pas un désaccord avec le client ou un sous-traitant : l'échange reste à mener."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si le client n'est pas d'accord avec une levée ?",
+      "reponse": "Si le client n'est pas d'accord avec une levée, repassez la ligne en « À confirmer » et notez sa remarque. Comparez ensuite les deux photos avec lui, sur place si c'est utile. Fixez une nouvelle date quand une reprise reste à faire."
+    },
+    {
+      "question": "Et si un sous-traitant ne vient pas reprendre ?",
+      "reponse": "La réserve d'un sous-traitant absent reste ouverte, avec sa date dépassée bien visible. Vous relancez avec la photo de départ et l'historique des messages, puis vous fixez une nouvelle date. Gardez la première date sur la ligne, pour voir depuis quand le point traîne."
+    },
+    {
+      "question": "Comment savoir ce qui reste avant de réclamer le solde ?",
+      "reponse": "Ce qui reste avant de réclamer le solde se lit dans la colonne « État » : réserves prévues, en retard, à confirmer ou levées. Traitez d'abord les retards, puis relisez les photos en attente de votre confirmation. Vous appelez ensuite le client avec une liste datée."
+    },
+    {
+      "question": "Comment saisir les réserves pendant la visite de réception ?",
+      "reponse": "Les réserves se saisissent sur un téléphone pendant la visite : une photo, une courte description dictée et la pièce concernée. Relisez la liste avec le client avant de partir. Le responsable et la date de reprise peuvent être ajoutés ensuite, au bureau, le jour même."
+    },
+    {
+      "question": "Que faire si le réseau manque sur le chantier ?",
+      "reponse": "Sans réseau sur le chantier, la saisie dépend de l'outil choisi : certains enregistrent sur le téléphone puis transmettent plus tard, d'autres non. Ce point se vérifie avant la mise en place. Une solution de repli reste simple : photos prises normalement, puis ajoutées au retour."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de quatre réserves ; le joint de douche, en retard, est mis en couleur.",
+    "legende": "Données fictives : une reprise en retard ressort dans la liste.",
+    "lignes": [
+      ["Porte", "À confirmer"],
+      ["Peinture", "Levée"],
+      ["Joint", "En retard"],
+      ["Plinthe", "Prévue"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les réserves de fin de chantier suivies jusqu'à la levée",
+    "resume_court": "Chaque réserve a sa photo, son responsable et sa date de reprise, jusqu'à la levée confirmée au client.",
+    "ce_que_ca_change": "Vous voyez ce qui reste à reprendre avant de réclamer le solde, au lieu de chercher qui devait passer et quand.",
+    "situation_depart": "À la réception, le client note une dizaine de réserves sur une feuille. Deux semaines plus tard, personne ne sait plus lesquelles sont reprises ni par qui : la feuille est restée chez le client.",
+    "moyen": "Chaque réserve devient une ligne avec sa photo, son responsable et sa date de reprise. L'intervenant ajoute une photo après son passage. Vous comparez les deux photos, puis, après votre validation, la confirmation de levée est envoyée au client.",
+    "etapes": [
+      "Le responsable saisit les réserves à la réception",
+      "Le suivi est réglé avec vous",
+      "Chaque intervenant reprend et photographie",
+      "Le responsable confirme chaque levée"
+    ],
+    "validation_humaine": "Le responsable de chantier confirme chaque levée avant que le client en soit informé.",
+    "formation_associee": "Votre équipe apprend à suivre une réserve jusqu'à sa levée."
+  },
+  "a_verifier_droit": null
+}

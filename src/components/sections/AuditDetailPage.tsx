@@ -59,12 +59,8 @@ interface Props {
   locale: Locale;
 }
 
-/** Ordre canonique des 3 audits encore en ligne (audit-flash retiré, R5a) — maillage « autres niveaux ». */
-const ALL_AUDIT_TIERS: ReadonlyArray<AuditTier> = [
-  "audit-cible",
-  "audit-strategique-pme",
-  "audit-strategique-eti",
-];
+/** Ordre canonique des 2 audits encore en ligne (audit-flash retiré, R5a ; troisième niveau retiré le 22/12). */
+const ALL_AUDIT_TIERS: ReadonlyArray<AuditTier> = ["audit-cible", "audit-strategique-pme"];
 
 export function AuditDetailPage({ tier, locale }: Props): ReactNode {
   const isFr = locale === "fr";
