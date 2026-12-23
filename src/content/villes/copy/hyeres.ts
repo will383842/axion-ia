@@ -9,9 +9,9 @@ export const HYERES_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Hyères, cité varoise des îles d'Or et capitale française du palmier, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser réservations, devis et gestion saisonnière au service des acteurs du tourisme, de l'horticulture et de la viticulture.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME de Hyères à intégrer l'intelligence artificielle dans leurs opérations. Sur ce territoire tourné vers le tourisme des îles d'Or et de Porquerolles, l'horticulture du palmier, la viticulture des Côtes de Provence et les activités nautiques, nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils mesurables. Tarifs publics, démarrage rapide, priorité aux TPE puis aux PME, les ETI restant marginales sur ce bassin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME de Hyères à intégrer l'intelligence artificielle dans leurs opérations. Sur ce territoire tourné vers le tourisme des îles d'Or et de Porquerolles, l'horticulture du palmier, la viticulture des Côtes de Provence et les activités nautiques, nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils mesurables. Tarifs publics, démarrage rapide, priorité aux TPE puis aux PME.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME de Hyères à intégrer l'intelligence artificielle dans leurs opérations. Sur ce territoire tourné vers le tourisme des îles d'Or et de Porquerolles, l'horticulture du palmier, la viticulture des Côtes de Provence et les activités nautiques, nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils mesurables. Tarifs publics, démarrage rapide, priorité aux TPE puis aux PME, les ETI restant marginales sur ce bassin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME de Hyères à intégrer l'intelligence artificielle dans leurs opérations. Sur ce territoire tourné vers le tourisme des îles d'Or et de Porquerolles, l'horticulture du palmier, la viticulture des Côtes de Provence et les activités nautiques, nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils mesurables. Tarifs publics, démarrage rapide, priorité aux TPE puis aux PME.",
   seoHook: "tourisme îles d'Or & horticulture",
   ecosystemFr:
     "Hyères concentre une économie de saison : tourisme balnéaire et insulaire vers Porquerolles, Port-Cros et le Levant, hébergement hôtelier et de plein air, horticulture historique du palmier, viticulture des Côtes de Provence et activités nautiques. Ce tissu de TPE et de PME, soumis à de fortes variations saisonnières, gagne à automatiser réservations, relations client multilingues, devis et gestion des stocks. La présence de l'aéroport de Toulon-Hyères renforce l'accessibilité. Axion-IA.com cible en priorité ces TPE touristiques et agricoles, puis les PME viticoles et hôtelières.",
@@ -128,7 +128,7 @@ export const HYERES_COPY: VilleCopy = {
           },
           {
             q: "Faut-il être une grande entreprise pour un site ou un SaaS avec Axion-IA.com ?",
-            a: "Non. Notre cœur de cible à Hyères, ce sont les ~2 035 TPE et ~95 PME du tourisme et de l'horticulture. Un site e-commerce de pépinière en vente directe ou un moteur de réservation d'un camping de plein air sont des projets typiques pour nous ; les ETI restent marginales sur ce bassin.",
+            a: "Non. Notre cœur de cible à Hyères, ce sont les ~2 035 TPE et ~95 PME du tourisme et de l'horticulture. Un site e-commerce de pépinière en vente directe ou un moteur de réservation d'un camping de plein air sont des projets typiques pour nous.",
           },
           {
             q: "Où sont hébergées les données et le site ? Êtes-vous conformes RGPD ?",
@@ -214,7 +214,7 @@ export const HYERES_COPY: VilleCopy = {
           },
           {
             q: "Do I need to be a large company for a site or SaaS with Axion-IA.com?",
-            a: "No. Our core targets in Hyères are the ~2,035 micro-businesses and ~95 SMEs in tourism and horticulture. A nursery direct-sales e-commerce site or a campsite booking engine are typical projects for us; mid-caps remain marginal on this basin.",
+            a: "No. Our core targets in Hyères are the ~2,035 micro-businesses and ~95 SMEs in tourism and horticulture. A nursery direct-sales e-commerce site or a campsite booking engine are typical projects for us.",
           },
           {
             q: "Where is the data and site hosted? Are you GDPR-compliant?",
@@ -238,7 +238,7 @@ export const HYERES_COPY: VilleCopy = {
     },
     {
       q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com à Hyères ?",
-      a: "Non. Nous accompagnons en priorité les TPE puis les PME du Var. Les hôtels, domaines et commerces de quelques salariés sont notre cœur de cible, les ETI restant marginales.",
+      a: "Non. Nous accompagnons en priorité les TPE puis les PME du Var. Les hôtels, domaines et commerces de quelques salariés sont notre cœur de cible.",
     },
     {
       q: "Axion-IA.com intervient-il dans les communes autour de Hyères ?",

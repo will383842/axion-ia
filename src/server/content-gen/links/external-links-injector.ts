@@ -12,7 +12,6 @@
 import type { GeneratorBaseInput } from "../generators/types";
 import { selectExternalLinks } from "@/data/external-links/helpers";
 import { sujetPorteSurFormation } from "@/data/external-links/hors-sujet-formation";
-import { buildExternalLinksPromptSection } from "@/data/external-links/helpers";
 import type { ExternalLink, ExternalLinkAuthority } from "@/data/external-links/types";
 
 /**
@@ -39,6 +38,36 @@ function sujetDepuisEntree(input: GeneratorBaseInput): string {
   return [input.primaryKeyword, input.rssItemTitle, ...(input.secondaryKeywords ?? [])]
     .filter((p): p is string => typeof p === "string" && p.trim().length > 0)
     .join(" ");
+}
+
+/** Année d'une source : celle de sa publication, à défaut celle de sa dernière vérification. */
+export function anneeDeLaSource(l: ExternalLink): number | null {
+  if (typeof l.publishedYear === "number") return l.publishedYear;
+  const m = /^(\d{4})/.exec(l.verifiedAt ?? "");
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * Section de prompt des sources à citer, AVEC l'année de chaque source : le modèle écrit
+ * « valeur + année + source nommée + lien » dans la même phrase (GEO-B).
+ */
+export function sectionSourcesAvecAnnee(links: ReadonlyArray<ExternalLink>): string {
+  if (links.length === 0) return "";
+  const lignes = links.map((l) => {
+    const annee = anneeDeLaSource(l);
+    return `- **${l.title}** (${l.organization}${annee ? `, ${annee}` : ""}) — ${l.url}`;
+  });
+  return [
+    "",
+    "## SOURCES D'AUTORITÉ À CITER (≥ 2 dans l'article)",
+    "",
+    "Utiliser ces URLs EXACTES dans la prose comme sources d'autorité.",
+    "Ancres descriptives (jamais « cliquez ici »). NE PAS INVENTER d'autres URLs.",
+    "Un chiffre tiré d'une source s'écrit dans la même phrase avec sa valeur, l'année de la source, son nom et son lien.",
+    "",
+    ...lignes,
+    "",
+  ].join("\n");
 }
 
 export interface InjectExternalLinksOpts {
@@ -86,7 +115,7 @@ export function injectExternalLinks(
 
   return {
     links,
-    markdownSection: buildExternalLinksPromptSection(links),
+    markdownSection: sectionSourcesAvecAnnee(links),
     ids: links.map((l) => l.id),
   };
 }

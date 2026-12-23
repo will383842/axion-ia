@@ -7,6 +7,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   allumer,
+  doublons,
+  feuillesDe,
   liensDe,
   manquants,
   nombre,
@@ -86,6 +88,13 @@ describe.each(SLUGS)("implementation/%s : éteinte / allumée", (nom) => {
 
   it("le bouton « Décrire mon besoin » garde son objet", () => {
     expect(liensDe(nouveau.html)).toContain(`/fr/contact?type=implementation&subType=${nom}`);
+  });
+
+  it("la feuille « maillage » est écrite une seule fois (boutons d'action + maillage), aucune feuille en double", () => {
+    expect(nouveau.html).toContain('data-maillage="actions"');
+    expect(nouveau.html).toContain('data-maillage="2027"');
+    expect(nombre(feuillesDe(nouveau.html), "/refonte/pages/maillage.css")).toBe(1);
+    expect(doublons(feuillesDe(nouveau.html))).toEqual([]);
   });
 
   it("glossaire : « Voir tout le glossaire »", () => {

@@ -1,0 +1,110 @@
+{
+  "id": "ME-29",
+  "requete_principale": "dicter ses interventions au champ",
+  "titre_question": "Dicter ses interventions au champ avec l'IA ?",
+  "meta_description": "Dicter ses interventions au champ avec l'IA : date, parcelle, produit, puis relecture et factures rangées. Exemple sur données fictives et limites.",
+  "reponse_directe": "Avec l'IA, un exploitant peut dicter ses interventions au champ : date, parcelle et produit sont notés dans un carnet, puis il relit. Axion-IA.com met en place ce carnet avec les TPE et les PME ; l'exploitant décide seul de chaque traitement.",
+  "definition": "Dicter ses interventions au champ consiste à noter à la voix, sur son téléphone, la date, la parcelle et le produit utilisé, pour les relire ensuite au calme.",
+  "intertitres": {
+    "gain": "Une note prise avant d'oublier",
+    "demonstration": "Trois interventions dictées dans la semaine",
+    "situation": "Le soir, la mémoire hésite",
+    "moyen": "De la voix au carnet",
+    "conditions": "Ce qui brouille la dictée",
+    "validation": "Qui décide de chaque traitement ?",
+    "questions": "Vos questions sur le carnet dicté"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA transforme la note dictée en une ligne de carnet avec date, parcelle et produit, puis signale ce qui manque.",
+  "demonstration": {
+    "entree": [
+      "Mardi 12 mai, note dictée : « Parcelle Haute, produit A. »",
+      "Mercredi 13 mai, note dictée : « Parcelle des Saules, produit B. »",
+      "Vendredi 15 mai, note dictée : « Parcelle du Clos, passage terminé. »",
+      "Relecture le samedi 16 mai 2026 : la facture du produit A est photographiée, celle du produit B est attendue."
+    ],
+    "traitement": [
+      "Chaque dictée devient une ligne avec sa date et sa parcelle.",
+      "Une information absente est marquée à compléter.",
+      "Chaque produit est cherché parmi les factures photographiées."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : carnet d'interventions de la semaine du 11 mai",
+      "colonnes": ["Date", "Parcelle", "Produit", "Facture"],
+      "lignes": [
+        ["12 mai", "Haute", "Produit A", "Rangée"],
+        ["13 mai", "Les Saules", "Produit B", "À recevoir"],
+        ["15 mai", "Le Clos", "À compléter", "À vérifier"]
+      ]
+    },
+    "lecture": "La ligne du 15 mai attend le nom du produit, et la facture du produit B n'est pas arrivée. L'exploitant complète et relit avant de ranger la semaine."
+  },
+  "prerequis": [
+    "Une liste des noms de vos parcelles et de vos produits.",
+    "Un téléphone chargé, avec un micro qui fonctionne en extérieur.",
+    "Un moment dans la semaine pour relire les lignes dictées."
+  ],
+  "limites": [
+    "Le vent ou un moteur proche peut faire mal entendre un nom de produit ou de parcelle.",
+    "Une intervention jamais dictée n'apparaît nulle part, même si elle a bien eu lieu.",
+    "Le carnet garde vos notes ; il ne conseille pas quel produit employer ni à quelle dose."
+  ],
+  "questions_longues": [
+    {
+      "question": "La dictée reconnaît-elle les noms de vos produits ?",
+      "reponse": "La dictée ne reconnaît pas toujours les noms de vos produits au début. Une liste de vos produits et de vos parcelles aide à proposer le bon mot. Vous relisez chaque ligne et corrigez les erreurs, car deux noms proches à l'oreille peuvent être confondus, surtout avec du bruit."
+    },
+    {
+      "question": "Que se passe-t-il quand il n'y a pas de réseau ?",
+      "reponse": "Sans réseau, la note peut être enregistrée sur le téléphone puis traitée plus tard, si l'outil choisi le permet. Ce point se vérifie sur vos parcelles avant la mise en place. En attendant, dictez la date et la parcelle en premier, pour ne pas perdre l'essentiel."
+    },
+    {
+      "question": "Comment retrouver une facture des mois plus tard ?",
+      "reponse": "Une facture rangée au fil de l'année se retrouve par nom de fournisseur, par produit ou par date. Photographiez-la dès sa réception et vérifiez que le montant est lisible. La ligne du carnet indique si la pièce est déjà là ou encore attendue, ce qui évite de fouiller les classeurs."
+    },
+    {
+      "question": "Le carnet choisit-il le jour ou le produit ?",
+      "reponse": "Non, le carnet ne choisit ni le jour ni le produit : il met au propre ce que vous avez dicté. Vous observez la parcelle, le vent et le sol, puis vous décidez seul d'intervenir ou d'attendre. La note vient ensuite, avec ce qui a été fait."
+    },
+    {
+      "question": "Peut-on dicter à plusieurs sur la même exploitation ?",
+      "reponse": "Oui, plusieurs personnes peuvent dicter sur la même exploitation, chacune depuis son téléphone. Convenez des mêmes noms de parcelles et de produits, sinon le carnet se disperse. L'exploitant relit les lignes de la semaine et demande à chacun de compléter ce qui manque, tant que le souvenir est frais."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois interventions fictives ; la ligne du 15 mai, produit à compléter, est mise en couleur.",
+    "legende": "Données fictives : une ligne attend son produit.",
+    "lignes": [
+      ["12 mai", "Produit A"],
+      ["13 mai", "Produit B"],
+      ["15 mai", "À compléter"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des interventions dictées et des factures rangées",
+    "resume_court": "Les interventions sont dictées avec date, parcelle et produit, et les factures rangées au fil de l'année.",
+    "ce_que_ca_change": "Vous notez l'intervention pendant que le souvenir est frais, et vous retrouvez les factures sans fouiller plusieurs classeurs.",
+    "ligne_des_comptes": "Achats et charges de personnel",
+    "situation_depart": "Le soir, l'exploitant cherche quelle parcelle il a traitée mardi et avec quel produit. Plus tard, une facture manque et il faut fouiller trois classeurs pour la retrouver.",
+    "moyen": "Après l'intervention, vous dictez quelques mots. L'outil en tire une ligne avec date, parcelle et produit. Les factures photographiées sont rangées à côté, au fil de l'année.",
+    "etapes": [
+      "Vous listez vos parcelles et vos produits",
+      "La dictée et le rangement sont réglés avec vous",
+      "Vous dictez après chaque intervention",
+      "Vous relisez les notes de la semaine"
+    ],
+    "validation_humaine": "L'exploitant relit chaque note et décide seul de chaque traitement.",
+    "formation_associee": "Votre équipe apprend à dicter des notes courtes et à les relire."
+  },
+  "a_verifier_droit": null
+}

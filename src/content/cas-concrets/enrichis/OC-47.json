@@ -1,0 +1,111 @@
+{
+  "id": "OC-47",
+  "requete_principale": "versions des documents qualité",
+  "titre_question": "Suivre les versions des documents qualité avec l'IA ?",
+  "meta_description": "Suivre les versions des documents qualité avec l'IA : copies anciennes et revues en retard repérées. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à suivre les versions des documents qualité : elle compare les copies relevées à la référence et signale les revues en retard. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre responsable qualité choisit la suite.",
+  "definition": "Les versions des documents qualité sont les états successifs d'une consigne ou d'une fiche ; une seule sert de référence, avec un responsable et une date de revue.",
+  "intertitres": {
+    "gain": "La bonne consigne au bon poste",
+    "demonstration": "Quatre documents comparés, trois points à traiter",
+    "situation": "Trois copies pour une seule consigne",
+    "moyen": "Du registre à la copie affichée",
+    "conditions": "Les copies que personne ne signale",
+    "validation": "Qui choisit la version diffusée ?",
+    "questions": "Vos questions sur les consignes en vigueur"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit les numéros de version des fichiers et des photos d'affichage, les compare au registre et signale les revues en retard.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : 5 mai.",
+      "Nettoyage (Léa) : référence v3, affiche v2 à l'atelier, revue le 30 septembre.",
+      "Réception (Léa) : référence v2, poste v2, revue prévue le 20 avril.",
+      "Emballage (Karim) : référence v4, poste v4, revue le 15 novembre.",
+      "Réglage (Karim) : référence v2, classeur v1, revue le 12 mai."
+    ],
+    "traitement": [
+      "Copie différente de la référence : « À remplacer ».",
+      "Sinon, revue passée : « Revue en retard » ; à défaut, « Concordant »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : état de quatre documents qualité au 5 mai",
+      "colonnes": ["Document", "Référence", "Copie trouvée", "Revue prévue", "État"],
+      "lignes": [
+        ["Nettoyage", "v3", "v2", "30 septembre", "À remplacer"],
+        ["Réception", "v2", "v2", "20 avril", "Revue en retard"],
+        ["Emballage", "v4", "v4", "15 novembre", "Concordant"],
+        ["Réglage", "v2", "v1", "12 mai", "À remplacer"]
+      ]
+    },
+    "lecture": "Léa remplace l'affiche de nettoyage ; Karim remplace la feuille du classeur de réglage, dont la revue approche. La revue de réception, confiée à Léa, a quinze jours de retard."
+  },
+  "prerequis": [
+    "Un registre qui désigne une seule version de référence.",
+    "La liste des lieux où chaque document est consulté.",
+    "Un responsable et une date de revue par document."
+  ],
+  "limites": [
+    "Une copie imprimée rangée dans un tiroir inconnu de la liste ne sera ni comparée ni remplacée.",
+    "Une photo floue ou un document sans numéro de version empêche la comparaison et demande une vérification sur place.",
+    "Une version concordante peut décrire une ancienne pratique : seul le terrain montre si la consigne est suivie."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les affiches papier de l'atelier peuvent-elles être suivies ?",
+      "reponse": "Les affiches papier de l'atelier peuvent être suivies si leur emplacement est noté et si chaque feuille porte un numéro de version visible. Une photo prise lors d'un tour d'atelier permet la comparaison. Quand la référence change, la liste des emplacements indique les feuilles à aller remplacer."
+    },
+    {
+      "question": "Que faire des anciennes versions d'une consigne ?",
+      "reponse": "Les anciennes versions d'une consigne se retirent des postes, des classeurs et des dossiers partagés consultés par l'équipe. Gardez, à part et clairement marquée, la trace utile selon vos règles internes. Une archive mélangée aux documents en vigueur recrée vite la confusion que le registre cherche à lever."
+    },
+    {
+      "question": "Comment préparer un audit avec ce suivi ?",
+      "reponse": "Pour préparer un audit, partez de la liste des écarts : copies à remplacer et revues en retard, avec le nom de chaque responsable. Vérifiez ensuite sur place quelques postes. Le registre aide à retrouver les documents, sans dire si le travail réel à l'atelier correspond à ce qu'ils décrivent."
+    },
+    {
+      "question": "Qui fixe la date de revue d'un document ?",
+      "reponse": "La date de revue d'un document est fixée par la personne que votre organisation désigne, souvent selon la vitesse à laquelle l'activité change. Le rappel arrive avant cette date. Après la revue, notez la prochaine échéance, même quand le texte reste identique et ne change pas de version."
+    },
+    {
+      "question": "Faut-il un logiciel spécialisé pour démarrer ?",
+      "reponse": "Non, un logiciel spécialisé n'est pas nécessaire pour démarrer : un tableau partagé et un dossier de référence peuvent suffire pour quelques dizaines de documents. Ce qui compte est d'avoir un seul endroit qui fait foi. Le choix de l'outil se discute ensuite selon vos postes et vos habitudes."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif des documents ; l'affiche de nettoyage, à remplacer, est en couleur.",
+    "legende": "Données fictives : une affiche ancienne reste à l'atelier.",
+    "lignes": [
+      ["Nettoyage", "À remplacer"],
+      ["Réception", "Revue en retard"],
+      ["Emballage", "Concordant"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos consignes qualité suivies avec version, responsable et revue",
+    "resume_court": "Chaque document qualité a sa version de référence, son responsable et sa date de revue ; les écarts relevés sont signalés.",
+    "ce_que_ca_change": "Vous voyez quelles copies diffèrent de la référence et quelles revues attendent. Avant un audit, la liste indique où aller vérifier, au lieu de rouvrir tous les classeurs.",
+    "ligne_des_comptes": "Achats et charges de personnel",
+    "situation_depart": "Avant l'audit, vous trouvez trois versions différentes d'une même consigne : une affichée à l'atelier, une dans un vieux classeur, une sur l'ordinateur portable du responsable. Dans l'équipe, personne ne sait laquelle suivre, ni à quelle date elle devait être relue.",
+    "moyen": "Un registre désigne pour chaque document la version de référence, le responsable et la date de revue. Les copies relevées aux postes lui sont comparées. Les écarts sont listés et relus, puis l'équipe remplace les anciennes feuilles.",
+    "etapes": [
+      "Le responsable qualité liste les documents en vigueur",
+      "Le registre et les rappels sont réglés avec vous",
+      "Le responsable qualité relit les écarts et choisit la version",
+      "L'équipe remplace les anciennes copies aux postes"
+    ],
+    "validation_humaine": "Le responsable qualité relit les écarts et choisit la version à diffuser, selon vos règles internes.",
+    "formation_associee": "La formation apprend à préparer un audit avec les bonnes versions."
+  },
+  "a_verifier_droit": null
+}

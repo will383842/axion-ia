@@ -1,0 +1,112 @@
+{
+  "id": "AA-01",
+  "requete_principale": "dicter une dépense",
+  "titre_question": "Comment dicter une dépense avec l'IA ?",
+  "meta_description": "Dicter une dépense avec l'IA : montant, poste, affaire et photo du ticket réunis dès l'achat. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut vous aider à dicter une dépense dès l'achat, puis à la classer par poste et par affaire avec la photo du ticket. Axion-IA.com met en place cette saisie avec les TPE et les PME ; vous corrigez le récapitulatif avant tout envoi.",
+  "definition": "Dicter une dépense consiste à dire à son téléphone, juste après l'achat, ce qui a été payé, combien et pour quelle affaire, afin de garder une trace exploitable.",
+  "intertitres": {
+    "gain": "La dépense notée avant d'être oubliée",
+    "demonstration": "Quatre achats dictés, deux points à compléter",
+    "situation": "Quand les tickets s'entassent dans les poches",
+    "moyen": "De la phrase dictée au récapitulatif",
+    "conditions": "Ce que la dictée ne règle pas",
+    "validation": "Qui contrôle le récapitulatif ?",
+    "questions": "Vos questions sur les dépenses dictées"
+  },
+  "forme": "document",
+  "role_ia": "L'IA transcrit votre phrase, propose le poste et l'affaire, joint la photo reçue et signale ce qui manque.",
+  "demonstration": {
+    "entree": [
+      "« Plein de la camionnette, 84 euros, chantier rue Haute. »",
+      "« Vis et chevilles, 37 euros, chantier Martin. »",
+      "« Déjeuner, 22 euros, chantier rue Haute. » « Péage, 12 euros. »",
+      "Postes prévus : carburant, fournitures, repas, déplacements.",
+      "Tickets photographiés : plein, vis et péage. Aucun pour le déjeuner."
+    ],
+    "traitement": [
+      "Un achat dicté donne une ligne, au montant payé, taxes comprises.",
+      "Une information absente n'est jamais devinée : elle est signalée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : récapitulatif de quatre dépenses dictées à la voix",
+      "colonnes": ["Dépense", "Payé TTC", "Poste", "Affaire", "Ticket"],
+      "lignes": [
+        ["Plein", "84 €", "Carburant", "Rue Haute", "Joint"],
+        ["Vis et chevilles", "37 €", "Fournitures", "Martin", "Joint"],
+        ["Déjeuner", "22 €", "Repas", "Rue Haute", "Manquant"],
+        ["Péage", "12 €", "Déplacements", "À préciser", "Joint"]
+      ]
+    },
+    "lecture": "Les quatre achats totalisent 155 € payés, taxes comprises. Il manque la photo du déjeuner et l'affaire du péage : vous les complétez en relisant le récapitulatif de la semaine."
+  },
+  "prerequis": [
+    "Un téléphone avec vous au moment de l'achat.",
+    "Une liste courte de vos postes de dépense habituels.",
+    "Les noms de vos affaires ou chantiers en cours.",
+    "Un moment fixe chaque semaine pour relire le récapitulatif."
+  ],
+  "limites": [
+    "Un achat que personne ne dicte ni ne photographie reste absent du récapitulatif, sans aucune alerte.",
+    "Un montant mal entendu dans le bruit peut passer inaperçu si vous ne le comparez pas au ticket.",
+    "La saisie vocale ne remplace pas votre comptabilité : votre expert-comptable reste juge du classement final."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si la dictée se trompe de montant ?",
+      "reponse": "Une dictée mal comprise se corrige dans le récapitulatif, avant tout envoi au cabinet. Comparez le montant écrit avec la photo du ticket, qui reste affichée à côté. Si le bruit gêne souvent, dictez dans la cabine du véhicule, porte fermée, ou tapez simplement le chiffre."
+    },
+    {
+      "question": "Peut-on dicter une dépense payée sans ticket ?",
+      "reponse": "Oui, une dépense sans ticket peut être dictée et apparaît avec la mention ticket manquant. Vous gardez ainsi le montant, la date et l'affaire. Demandez ensuite un duplicata au commerçant si c'est possible, et demandez à votre expert-comptable comment traiter les cas qui restent."
+    },
+    {
+      "question": "Que faire d'un ticket froissé ou illisible ?",
+      "reponse": "Un ticket froissé ou illisible se photographie à plat, près d'une fenêtre, et le montant se dicte au même moment. Comparez ensuite la photo et la ligne dans le récapitulatif. Si rien ne se lit, demandez un duplicata au commerçant et gardez la dépense signalée en attendant."
+    },
+    {
+      "question": "Comment rattacher un achat qui sert à deux chantiers ?",
+      "reponse": "Dictez les deux chantiers et la part de chacun, par exemple moitié pour Martin, moitié pour la rue Haute. La répartition apparaît dans le récapitulatif, où vous la vérifiez. Si vous ne savez pas encore, laissez l'affaire à préciser et revenez-y à la fin du chantier."
+    },
+    {
+      "question": "Mon cabinet comptable peut-il recevoir le récapitulatif ?",
+      "reponse": "Oui, le récapitulatif peut être transmis à votre cabinet dans un format convenu avec lui, après votre relecture. Demandez-lui quelles colonnes l'aident vraiment et comment nommer les photos. Un essai sur une seule semaine montre ce qui manque avant d'en faire une habitude."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre officiel trouvé sur la saisie ou la perte des justificatifs de dépense (recherches du 22/12/2026 : « notes de frais justificatifs perdus statistique officielle » et « temps tâches administratives dirigeants TPE DGE Bpifrance » ; résultats d'éditeurs et d'enquêtes privées, écartés).",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre dépenses fictives dictées ; le déjeuner, dont le ticket manque, est mis en couleur.",
+    "legende": "Données fictives : le ticket du déjeuner manque.",
+    "lignes": [
+      ["Plein", "84 €"],
+      ["Vis", "37 €"],
+      ["Déjeuner", "ticket manquant"],
+      ["Péage", "à préciser"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque dépense dictée est classée avec son ticket",
+    "resume_court": "Vous dictez l'achat sur le moment ; il est classé, rattaché à l'affaire et relié à la photo du ticket.",
+    "ce_que_ca_change": "Vous gardez la trace des achats avant de les oublier. Les coûts de chaque affaire reposent sur des montants notés, et la saisie du soir pèse moins.",
+    "situation_depart": "Vous sortez d'un rendez-vous, payez un déjeuner, achetez des vis au passage, et vous dites que vous noterez tout plus tard. Le soir, il reste des tickets froissés au fond d'une poche et des souvenirs flous sur le chantier concerné.",
+    "moyen": "Vous dites à votre téléphone ce que vous venez de payer et pour quel chantier, puis vous photographiez le ticket. La ligne rejoint le récapitulatif de la semaine, classée par poste et par affaire, prête à être relue.",
+    "etapes": [
+      "Vous listez vos postes et vos affaires",
+      "La dictée avec photo est réglée avec vous",
+      "Vous dictez chaque achat sur le moment",
+      "Vous corrigez le récapitulatif chaque semaine"
+    ],
+    "validation_humaine": "Vous relisez le récapitulatif chaque semaine et corrigez avant tout envoi.",
+    "formation_associee": "Votre équipe apprend à dicter clairement et à contrôler les lignes.",
+    "ligne_des_comptes": "Charges externes"
+  }
+}

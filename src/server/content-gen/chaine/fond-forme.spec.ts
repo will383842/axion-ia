@@ -121,6 +121,14 @@ describe("classerFondForme", () => {
   });
 });
 
+describe("notes GEO de la porte (G1 à G8)", () => {
+  it.each(["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"])("%s est classé forme", (code) => {
+    expect(CODES_FORME.has(code)).toBe(true);
+    expect(CODES_FOND.has(code)).toBe(false);
+    expect(classerFondForme(code)).toBe("forme");
+  });
+});
+
 describe("tousForme", () => {
   it("vrai pour une liste vide ou purement de forme", () => {
     expect(tousForme([])).toBe(true);

@@ -34,6 +34,7 @@ import sitemap, {
 import { SITE_URL } from "@/lib/seo";
 import { SitemapDbIndisponibleError, reponseSitemap503 } from "@/lib/seo/sitemap-erreur";
 import { prisma } from "@/lib/prisma";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { listKnowledgeSitemapEntries } from "@/server/exporters/knowledge-sitemap";
 // Gating anti-vide des sitemaps news (fenêtres glissantes 48h / 90j → vides en
 // creux d'actu). On réutilise les MÊMES builders que les routes → cohérence
@@ -233,6 +234,30 @@ async function getDifferentiatedLastmod(): Promise<{
   return result;
 }
 
+/**
+ * Date de la dernière image publiée de la galerie (`updatedAt`, jamais dans le futur), ou `null`.
+ * Base absente au build (stub), table absente ou panne : `null`, l'index garde sa date générale.
+ */
+async function dateDerniereImageGalerie(): Promise<Date | null> {
+  if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return null;
+  try {
+    const r = await prisma.imageAsset.aggregate({
+      _max: { updatedAt: true },
+      where: {
+        isActive: true,
+        deletedAt: null,
+        publishedAt: { not: null },
+        updatedAt: { lte: new Date() },
+        translations: { some: { languageCode: "fr", isPublished: true } },
+        AND: [SANS_IMAGES_RETIREES],
+      },
+    });
+    return r?._max?.updatedAt ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function lastmodForGeneratedId(
   id: string,
   lastmods: Awaited<ReturnType<typeof getDifferentiatedLastmod>>,
@@ -355,12 +380,16 @@ export async function GET(): Promise<Response> {
   let lastmodCasConcrets: string | null = null;
   if (casConcretsAllumes()) {
     try {
-      const [{ planCasConcrets }, { dateDernierePublication }] = await Promise.all([
-        import("@/lib/cas-concrets/plan"),
-        import("@/lib/cas-concrets/publication"),
-      ]);
-      if (planCasConcrets().length > 0)
-        lastmodCasConcrets = new Date(dateDernierePublication()).toISOString();
+      const [{ planCasConcrets }, { dateDernierePublication }, { planSituations }] =
+        await Promise.all([
+          import("@/lib/cas-concrets/plan"),
+          import("@/lib/cas-concrets/publication"),
+          import("@/lib/cas-concrets/situations-publication"),
+        ]);
+      if (planCasConcrets().length > 0) {
+        const dates = [dateDernierePublication(), ...planSituations().map((e) => e.lastmod)];
+        lastmodCasConcrets = new Date(dates.sort().at(-1)!).toISOString();
+      }
     } catch (err) {
       console.error("[sitemap-index] plan des cas concrets omis :", err);
     }
@@ -385,6 +414,9 @@ export async function GET(): Promise<Response> {
       null,
     );
   };
+
+  // Plan d'images de la galerie : date de la dernière image (même filtre que le plan lui-même).
+  const derniereImageGalerie = await dateDerniereImageGalerie();
 
   const customSitemaps = CUSTOM_SITEMAPS.filter((path) => {
     if (path === "/sitemap-knowledge.xml") return kbEmittableCount > 0;
@@ -433,19 +465,21 @@ export async function GET(): Promise<Response> {
         ? lastmodCasConcrets
         : path === "/sitemaps/equipe.xml"
           ? (plusRecent(fichesEquipe) ?? new Date(lastmods.fallback)).toISOString()
-          : path === "/sitemaps/images-equipe.xml"
-            ? (plusRecent(imagesEquipe) ?? new Date(lastmods.fallback)).toISOString()
-            : path === "/sitemap-videos.xml" && videosEnLigne.length > 0
-              ? derniereModification(videosEnLigne).toISOString()
-              : path === "/sitemap-news.xml" || path === "/sitemap-news-evergreen.xml"
-                ? lastmods.news
-                : path === "/sitemap-knowledge.xml"
-                  ? lastmods.knowledge
-                  : // Blog (articles tier-1) + images blog : suivent les articles →
-                    // max(updatedAt) blog (signal de fraîcheur réel).
-                    path === "/sitemap-blog.xml" || path === "/sitemap-images-blog.xml"
-                    ? lastmods.blog
-                    : lastmods.fallback;
+          : path === "/sitemaps/images-fr.xml" && derniereImageGalerie
+            ? derniereImageGalerie.toISOString()
+            : path === "/sitemaps/images-equipe.xml"
+              ? (plusRecent(imagesEquipe) ?? new Date(lastmods.fallback)).toISOString()
+              : path === "/sitemap-videos.xml" && videosEnLigne.length > 0
+                ? derniereModification(videosEnLigne).toISOString()
+                : path === "/sitemap-news.xml" || path === "/sitemap-news-evergreen.xml"
+                  ? lastmods.news
+                  : path === "/sitemap-knowledge.xml"
+                    ? lastmods.knowledge
+                    : // Blog (articles tier-1) + images blog : suivent les articles →
+                      // max(updatedAt) blog (signal de fraîcheur réel).
+                      path === "/sitemap-blog.xml" || path === "/sitemap-images-blog.xml"
+                      ? lastmods.blog
+                      : lastmods.fallback;
     return `  <sitemap>
     <loc>${SITE_URL}${path}</loc>
     <lastmod>${lm}</lastmod>
