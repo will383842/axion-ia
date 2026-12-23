@@ -1687,9 +1687,8 @@ export function buildArticleJsonLd({
      * L'auteur d'un article signé du fondateur cite l'entité canonique, il ne la
      * redécrit pas. Sans `@id`, chaque article créait un `Person` anonyme de plus :
      * des centaines de nœuds homonymes, aucun ne renforçant la fiche `/fr/equipe/williams`.
-     * Les autres auteurs (personas éditoriales) gardent la forme d'avant — leur identité
-     * est gérée par leurs propres fabriques, et leur poser cet `@id` fusionnerait deux
-     * personnes distinctes.
+     * Les autres auteurs reçoivent l'`@id` de LEUR fiche équipe (P-ia-13), jamais celui du
+     * fondateur : le leur poser fusionnerait deux personnes distinctes.
      */
     author: author
       ? author
@@ -1697,6 +1696,14 @@ export function buildArticleJsonLd({
         ? { "@type": "Person", "@id": FOUNDER_PERSON_ID, name: authorName, url: founderUrl() }
         : {
             "@type": "Person",
+            // P-ia-13 : l'auteur non-fondateur reçoit l'`@id` CANONIQUE de sa fiche équipe
+            // (`/fr/equipe/<slug>#person`, comme `idPersonneHub` et `collaborateur-jsonld`),
+            // jamais celui du fondateur, et le même en FR et en EN : un identifiant par locale
+            // ou par page ferait deux personnes.
+            // Un nom libre (espaces, accents) n'est pas une fiche : pas d'`@id` plutôt qu'un faux.
+            ...(authorSlug && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(authorSlug)
+              ? { "@id": `${SITE_URL}/fr/equipe/${authorSlug}#person` }
+              : {}),
             name: authorName,
             url: `${SITE_URL}/${locale}/${isFr ? "a-propos" : "about"}#${authorSlug}`,
           },

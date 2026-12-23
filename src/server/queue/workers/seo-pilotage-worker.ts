@@ -113,6 +113,8 @@ export const TACHES_SEO_PILOTAGE = [
   // V2-8 (K10) : propositions de correction par motif « À valider », À LA FIN (un ancien worker l'ignore :
   // tâche inconnue). Éteintes par `SEO_PROPOSITIONS_MOTIFS_ENABLED`. N'écrivent que des lignes `m`.
   "propositions-motifs",
+  // P-ia-13 : sonde mensuelle des faits d'entité. Éteinte par `ENTITE_SONDE_ENABLED`.
+  "entite",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -450,6 +452,21 @@ export async function runSeoPilotageJob(
       // Des statuts fixes seulement : jamais une URL, une clé ni un chemin.
       console.log(
         `[seo-pilotage-worker] sondes (${mode}) : ${Object.entries(b.statuts)
+          .map(([k, v]) => `${k}=${v}`)
+          .join(", ")}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "entite") {
+      const { tacheEntite } = await import("@/server/seo-pilotage/entite");
+      const b = await tacheEntite({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] entite sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres et des statuts fixes seulement.
+      console.log(
+        `[seo-pilotage-worker] entite (${mode}) : ${b.ecarts} écart(s), ${Object.entries(b.statuts)
           .map(([k, v]) => `${k}=${v}`)
           .join(", ")}`,
       );

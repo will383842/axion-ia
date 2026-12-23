@@ -48,6 +48,8 @@ export const PATTERN_SEO_SOURCES_SITE = "57 9 * * *";
 
 /** Sondes hors API (lot 15) : le mardi, 09 h 07 à Paris (hors des créneaux du lundi). Éteintes par `SEO_SONDES_ENABLED`. */
 export const PATTERN_SEO_SONDES = "7 9 * * 2";
+/** Sonde entité (P-ia-13) : le 1er du mois, 10 h 17 à Paris ; jamais sur la minute 0. Éteinte par `ENTITE_SONDE_ENABLED`. */
+export const PATTERN_SEO_ENTITE = "17 10 1 * *";
 /**
  * Maillage par lots tournants (R9) : à 0 h, 4 h, 8 h, 12 h, 16 h et 20 h, minute 37 (Paris), soit 6 passages par jour ;
  * jamais sur la minute 0. Éteint par `LIENS_PILOTAGE_ENABLED`. Chaque passage lit 300 pages : en 14 jours,
