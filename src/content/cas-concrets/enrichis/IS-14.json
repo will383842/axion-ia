@@ -1,0 +1,111 @@
+{
+  "id": "IS-14",
+  "requete_principale": "téléphone de chantier volé",
+  "titre_question": "Téléphone de chantier volé : réagir avec l'IA ?",
+  "meta_description": "Téléphone de chantier volé : réagir avec l'IA grâce à une fiche prête, un verrouillage à distance et une copie. Exemple sur données fictives et limites.",
+  "reponse_directe": "Face à un téléphone de chantier volé, l'IA vous aide à préparer la liste des appareils de l'entreprise et la fiche à suivre. Axion-IA.com met en place verrouillage, copie et effacement à distance ; votre responsable déclenche lui-même chaque action sur l'appareil.",
+  "definition": "Un téléphone de chantier volé est un appareil fourni par l'entreprise et dérobé, qu'il faut verrouiller, effacer à distance et remplacer pour poursuivre le travail.",
+  "intertitres": {
+    "gain": "Reprendre le chantier sur un autre appareil",
+    "demonstration": "Un vol à 10 h, quatre gestes",
+    "situation": "Le planning parti avec la sacoche",
+    "moyen": "De l'inventaire à la fiche de vol",
+    "conditions": "Ce que le verrouillage ne règle pas",
+    "validation": "Qui lance l'effacement à distance ?",
+    "questions": "Vos questions sur le vol d'un appareil"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA tient l'inventaire des appareils de l'entreprise, signale ceux sans code ou sans copie récente et rédige la fiche de vol.",
+  "demonstration": {
+    "entree": [
+      "Mardi 15 septembre, 10 h : le téléphone fourni à Marc disparaît.",
+      "Code actif et copie faite le 14 septembre au soir.",
+      "Karim, responsable, verrouille puis demande l'effacement ; Marc ouvre le planning sur la tablette. Le forfait mobile court encore."
+    ],
+    "traitement": [
+      "La fiche classe les gestes, du plus pressé au moins pressé.",
+      "Chaque action à distance est déclenchée par le responsable."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi des gestes après un vol",
+      "colonnes": ["Geste", "Qui", "État"],
+      "lignes": [
+        ["Verrouiller le téléphone", "Karim", "Fait"],
+        ["Effacer à distance", "Karim", "Demandé"],
+        ["Retrouver le planning sur tablette", "Marc", "Fait"],
+        ["Faire couper le forfait mobile", "Karim", "À faire"]
+      ]
+    },
+    "lecture": "Le téléphone est verrouillé et le planning retrouvé. L'effacement attend la prochaine connexion de l'appareil. Le responsable décide quand couper le forfait : sans réseau mobile, la demande ne passerait plus que par le Wi-Fi."
+  },
+  "prerequis": [
+    "La liste des appareils fournis, avec la personne qui les utilise.",
+    "Un code de verrouillage activé sur chaque téléphone et tablette.",
+    "Une copie automatique des plannings, contacts et photos de chantier."
+  ],
+  "limites": [
+    "Un téléphone éteint ou sans réseau ne reçoit l'effacement qu'à sa prochaine connexion, s'il en a une.",
+    "Les notes ou photos saisies après la dernière copie peuvent être perdues avec l'appareil.",
+    "La fiche ne sert que si le responsable et son remplaçant savent où la trouver."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment savoir si la dernière copie est récente ?",
+      "reponse": "La date de la dernière copie se lit dans l'inventaire des appareils, à côté du nom de la personne. Un appareil sans copie depuis plusieurs jours est signalé pour être vérifié. Ouvrez aussi de temps en temps un fichier copié : une date affichée ne montre pas que tout est lisible."
+    },
+    {
+      "question": "Que se passe-t-il si le téléphone volé est éteint ?",
+      "reponse": "Si le téléphone volé est éteint, la demande d'effacement reste en attente et ne lui parvient que s'il se reconnecte. Le suivi affiche alors « Demandé », pas « Fait ». C'est pourquoi le code de verrouillage compte : activé avant le vol, il freine déjà l'accès au contenu de l'appareil."
+    },
+    {
+      "question": "Que retrouve-t-on sur l'appareil de remplacement ?",
+      "reponse": "L'appareil de remplacement retrouve ce qui a été copié : planning, contacts, photos ou documents, selon les réglages choisis. Ce qui restait seulement dans le téléphone volé manque. Faites un essai avec un appareil disponible, avant tout incident, pour voir ce qui revient réellement et en combien d'étapes."
+    },
+    {
+      "question": "Qui agit si le responsable est absent ?",
+      "reponse": "Un remplaçant désigné à l'avance agit quand le responsable est absent, avec la même fiche et les accès nécessaires. Vérifiez qu'il peut se connecter à l'outil de gestion des appareils. Sans ces accès, la fiche indique quoi faire mais personne ne peut verrouiller ni effacer à distance."
+    },
+    {
+      "question": "Peut-on réutiliser un appareil effacé par erreur ?",
+      "reponse": "Un appareil effacé par erreur peut être remis en service, puis rechargé depuis sa copie. Ce qui n'avait pas été copié reste perdu. Avant de lancer l'effacement, le responsable vérifie donc le nom de la personne et de l'appareil affichés à l'écran, puis confirme la demande."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre gestes fictifs après un vol ; le forfait mobile, à faire couper, est en couleur.",
+    "legende": "Données fictives : une action reste à faire après le vol.",
+    "lignes": [
+      ["Verrouillage", "Fait"],
+      ["Effacement", "Demandé"],
+      ["Planning", "Fait"],
+      ["Forfait mobile", "À faire"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un téléphone de chantier disparaît, le planning reste disponible",
+    "resume_court": "Appareils de l'entreprise verrouillés et copiés, fiche de vol prête : le responsable déclenche les actions à distance.",
+    "ligne_des_comptes": "Matériel et chiffre d'affaires",
+    "ce_que_ca_change": "L'équipe sait quoi faire dès qu'un vol est signalé. Le planning copié se rouvre sur un autre appareil de l'entreprise.",
+    "situation_depart": "Le téléphone fourni à un chef d'équipe disparaît du chantier avec sa sacoche. Il contenait le planning, les contacts des clients et les photos de la semaine. Une autre équipe attend encore ses consignes pour le chantier de 14 heures.",
+    "moyen": "Les appareils de l'entreprise sont inventoriés, protégés par un code et copiés. Après un vol, la fiche guide le responsable, qui verrouille le téléphone puis demande lui-même son effacement depuis l'outil de gestion des appareils.",
+    "etapes": [
+      "Les appareils fournis sont tous inventoriés",
+      "Code, copie et effacement sont réglés",
+      "L'équipe essaie à blanc la fiche de vol",
+      "Le responsable déclenche chaque action"
+    ],
+    "validation_humaine": "Le responsable déclenche lui-même le verrouillage et l'effacement à distance.",
+    "formation_associee": "L'équipe apprend à signaler un vol et à rouvrir son planning ailleurs.",
+    "secteurs": ["artisanat", "BTP", "transport", "commerce"]
+  },
+  "a_verifier_droit": null
+}

@@ -1,0 +1,231 @@
+{
+  "slug": "messages-clients-sans-reponse",
+  "requete_principale": "messages clients sans réponse",
+  "titre_question": "Messages clients sans réponse : qui répond et quand ?",
+  "meta_description": "Messages clients sans réponse : faites le tour de vos canaux, confiez chaque demande à une personne, fixez une échéance et préparez les réponses fréquentes.",
+  "reponse_directe": "Pour traiter vos messages clients sans réponse, faites d'abord le tour de chaque boîte et réseau, puis donnez à chaque demande un responsable et une heure limite. Axion-IA.com aide les TPE et les PME à rassembler et trier ces messages avec l'IA ; vous validez les réponses.",
+  "definition": "Un message client sans réponse est la demande d'une personne déjà cliente, reçue par courriel, réseau, formulaire ou téléphone, que personne dans l'équipe n'a encore prise en charge.",
+  "intro": "Un courriel arrive sur l'adresse commune, une question sous une photo, un appel pendant que vous êtes en rendez-vous. Chaque demande semble petite. Ensemble, elles finissent par se perdre entre les boîtes, les téléphones et les mémoires.\n\nLe plus souvent, personne n'a voulu ignorer le client. Chacun pensait qu'un collègue avait répondu. La solution commence donc par une règle simple : une demande, un nom, une échéance. L'outil vient ensuite.",
+  "signaux": [
+    "Vous retrouvez des questions de clients dans les messages privés plusieurs jours après leur envoi.",
+    "Vous recevez des relances qui commencent par « Avez-vous bien reçu mon message ? »",
+    "Vous pensez qu'un collègue a répondu, et ce collègue pense la même chose.",
+    "Vous répondez aux mêmes questions au téléphone tout au long de la journée.",
+    "Vous cherchez l'historique du client dans plusieurs outils avant de pouvoir lui répondre."
+  ],
+  "parties": [
+    {
+      "intertitre": "Rassembler les demandes dispersées",
+      "texte": "Faites la liste de tous les endroits où un client peut vous écrire ou vous appeler. Ajoutez les téléphones personnels utilisés pour le travail. Décidez lesquels vous gardez et qui les consulte.\n\nMoins il y a de portes ouvertes, moins un message se perd. Fermez ou redirigez celles que personne ne surveille.",
+      "cas": [
+        {
+          "id": "CV-02",
+          "slug": "gardez-les-ventes-de-vos-messageries",
+          "phrase": "Vous voyez sur un seul écran les demandes du formulaire, des courriels et des messageries reliées, classées et confiées à une personne."
+        },
+        {
+          "id": "CV-46",
+          "slug": "transformez-les-commentaires-en-ventes",
+          "phrase": "Vous retrouvez au même endroit les commentaires et messages de vos réseaux, demandes de prix en tête, avec une réponse préparée à valider."
+        },
+        {
+          "id": "OC-01",
+          "slug": "tri-boite-mail-du-dirigeant",
+          "phrase": "Votre boîte personnelle est rangée par urgence, avec la raison du classement, et vous pouvez déplacer tout message mal placé."
+        }
+      ]
+    },
+    {
+      "intertitre": "Confier chaque message à quelqu'un",
+      "texte": "Une adresse commune sans responsable désigné laisse chacun attendre les autres. Choisissez qui trie le matin, qui répond selon le sujet et qui remplace en cas d'absence.\n\nAccusez réception quand la réponse demande des recherches. Dites au client quand vous reviendrez vers lui, puis notez cette date à côté de son nom.",
+      "cas": [
+        {
+          "id": "OC-03",
+          "slug": "boite-partagee-sans-message-oublie",
+          "phrase": "Chaque message de votre adresse commune reçoit un responsable, une échéance et un rappel ; vous voyez les attentes et pouvez réattribuer."
+        },
+        {
+          "id": "OC-05",
+          "slug": "resume-des-longs-echanges-par-message",
+          "phrase": "Vous reprenez un long échange en quelques lignes : décisions prises, points ouverts et personne qui doit agir, avec le fil d'origine consultable."
+        }
+      ]
+    },
+    {
+      "intertitre": "Retrouver le dossier avant de répondre",
+      "texte": "Une réponse tarde souvent parce qu'il manque une information : le devis, la date d'achat, une photo, la promesse d'un collègue. Rangez ces éléments par client, pas par boîte de réception.\n\nQuand une pièce manque, demandez-la dès le premier échange, en une seule liste claire.",
+      "cas": [
+        {
+          "id": "CV-21",
+          "slug": "tout-sur-un-client-en-une-page",
+          "phrase": "La personne qui décroche tape le nom du client et voit devis, commandes, factures et réclamations réunis sur une même fiche."
+        },
+        {
+          "id": "CV-38",
+          "slug": "dossier-client-complet-des-le-premier-message",
+          "phrase": "En service après-vente, un dossier s'ouvre dès le premier message, les informations manquantes sont demandées et l'historique est joint."
+        },
+        {
+          "id": "ME-12",
+          "slug": "etats-des-lieux-et-demandes-suivies",
+          "phrase": "En gestion locative, chaque demande d'un locataire devient un dossier avec l'artisan prévenu et la date, après validation par la gestionnaire."
+        }
+      ]
+    },
+    {
+      "intertitre": "Devancer les demandes de nouvelles",
+      "texte": "Certains messages n'auraient pas lieu d'être si le client savait où en est son dossier. Repérez les moments où il s'inquiète : après la commande, avant une visite, pendant un travail long.\n\nPour chacun, écrivez un court message type et décidez qui le déclenche.",
+      "cas": [
+        {
+          "id": "CV-40",
+          "slug": "tenez-le-client-informe-sans-appel",
+          "phrase": "Vos clients sont prévenus à la commande, à l'expédition ou avant un passage, avec des textes que vous avez validés à l'avance."
+        },
+        {
+          "id": "ME-46",
+          "slug": "point-d-avancement-hebdomadaire-au-client",
+          "phrase": "Pour un projet long, vous relisez chaque semaine un point d'avancement déjà préparé, avec les questions en attente, avant son envoi."
+        }
+      ]
+    },
+    {
+      "intertitre": "Préparer les réponses qui reviennent",
+      "texte": "Relisez les demandes du dernier mois et notez les questions répétées. Rédigez une réponse juste pour chacune, faites-la relire, puis rangez-la où toute l'équipe la trouve.\n\nPrévoyez une sortie vers une personne pour les cas particuliers. Une réponse toute faite ne doit jamais enfermer le client.",
+      "cas": [
+        {
+          "id": "CV-03",
+          "slug": "liberez-votre-accueil-des-questions-repetees",
+          "phrase": "Vous disposez de réponses validées pour vos questions répétées, sur la page d'aide, l'assistant du site et en brouillon dans la messagerie."
+        },
+        {
+          "id": "JC-25",
+          "slug": "questions-courantes-des-clients-du-cabinet",
+          "phrase": "Dans un cabinet comptable, le client voit l'avancement de son dossier, et toute demande de conseil part vers un collaborateur."
+        },
+        {
+          "id": "SP-56",
+          "slug": "documentation-et-notes-de-version-a-jour",
+          "phrase": "Pour un éditeur de logiciel, les notes de version et pages d'aide sont rédigées à partir des changements réels, puis relues avant publication, pour que les clients puissent s'y reporter avant d'écrire."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Remettre de l'ordre un lundi matin",
+    "entree": "Une entreprise fictive de rénovation trouve cinq demandes de ses clients sans suite en ouvrant ses boîtes. Nadia et Paul se les répartissent et les classent par heure limite de réponse.",
+    "tableau": {
+      "titre": "Exemple fictif : cinq demandes du lundi avec responsable et échéance",
+      "colonnes": ["Demande", "Canal", "Reçue", "Responsable", "Répondre avant"],
+      "lignes": [
+        ["Fuite signalée", "Téléphone", "lundi", "Paul", "lundi 10 h"],
+        ["Suivi de la toiture", "Réseau social", "vendredi", "Nadia", "lundi 12 h"],
+        ["Choix de la cuisine", "Formulaire", "samedi", "Nadia", "lundi 17 h"],
+        ["Date du chantier", "Courriel", "jeudi", "Paul", "lundi 18 h"],
+        ["Copie de facture", "Courriel", "vendredi", "Nadia", "mardi 12 h"]
+      ]
+    },
+    "lecture": "Nadia prend trois demandes et Paul deux, soit cinq au total. La fuite passe en tête bien qu'elle soit la plus récente, car elle ne peut pas attendre.\n\nLa date du chantier, reçue jeudi, est la plus ancienne. Si Paul ne l'a pas encore, il prévient le client avant 18 h qu'il la cherche et dit quand il reviendra."
+  },
+  "premier_pas": "Lundi, ouvrez chaque boîte, chaque réseau et le journal des appels. Sur une feuille, notez chaque demande sans suite avec son canal et sa date.\n\nAjoutez un nom et une heure limite en face de chaque ligne. Traitez d'abord ce qui ne peut pas attendre, puis les clients dont le travail est en cours, puis le reste.\n\nÀ la fin de la journée, relisez la feuille. Toute ligne encore ouverte reçoit au moins un accusé de réception avec une date de retour.",
+  "limites": [
+    "L'IA ne peut pas lire un canal qui n'est pas relié, ni un appel dont personne n'a laissé de trace.",
+    "L'IA prépare des réponses et propose un classement, mais elle peut se tromper : une personne vérifie et valide toute réponse de fond avant son envoi.",
+    "L'IA ne décide ni d'un prix, ni d'une remise, ni d'une date que votre équipe devra tenir."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Qui doit répondre aux messages d'une adresse commune ?",
+      "reponse": "Une adresse commune a besoin d'une seule personne qui trie, puis d'un nom par message. Le tri se fait à heure fixe, selon le sujet : chantier, facture, réclamation. Chacun répond aux messages qui portent son nom. Prévoyez un remplaçant pour le tri, sinon la boîte s'arrête à la première absence."
+    },
+    {
+      "question": "En combien de temps faut-il répondre à un client ?",
+      "reponse": "Fixez vous-même un temps de réponse que votre équipe peut tenir toute l'année, puis annoncez-le. Une panne ou un travail bloqué mérite de passer devant une question de routine. Quand la réponse complète demande des recherches, envoyez d'abord un accusé de réception qui dit qui s'en occupe et quand vous revenez."
+    },
+    {
+      "question": "Un accusé de réception automatique suffit-il ?",
+      "reponse": "Un accusé de réception automatique rassure, mais il ne remplace pas la réponse. Il confirme que le message est arrivé et indique la suite prévue. Vérifiez qu'il ne promet rien que vous ne pourrez pas faire. Chaque message ainsi accusé doit ensuite figurer sur la liste de quelqu'un, avec une échéance suivie."
+    },
+    {
+      "question": "Que faire des messages arrivés le week-end ?",
+      "reponse": "Traitez les messages du week-end dès l'ouverture, avant que ceux du jour ne les recouvrent. Désignez la personne qui fait ce tri et son remplaçant. Si certaines urgences ne peuvent pas attendre, indiquez clairement aux clients le numéro à appeler. Le reste reçoit un accusé de réception qui précise quand vous répondrez."
+    },
+    {
+      "question": "Faut-il répondre aux commentaires sur les réseaux sociaux ?",
+      "reponse": "Répondez aux commentaires qui posent une question ou signalent un problème, car d'autres personnes les lisent aussi. Pour un travail en cours, invitez le client à poursuivre en privé. Ne publiez aucun détail personnel. Désignez qui surveille chaque réseau, ou fermez celui que personne n'a le temps de suivre."
+    },
+    {
+      "question": "Comment gérer les messages pendant les congés ?",
+      "reponse": "Préparez l'absence avant le départ : un remplaçant par boîte, les dossiers ouverts notés en quelques lignes et un message d'absence qui dit vers qui se tourner. Vérifiez que le remplaçant a les accès nécessaires. Au retour, lisez d'abord la liste des demandes encore ouvertes, puis les échanges longs."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif des trois premières demandes de clients avec leur heure limite ; la fuite signalée passe en premier.",
+    "legende": "Exemple type : une heure limite pour chaque demande.",
+    "lignes": [
+      ["Fuite", "lundi 10 h"],
+      ["Toiture", "lundi 12 h"],
+      ["Cuisine", "lundi 17 h"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "CV-02",
+      "slug": "gardez-les-ventes-de-vos-messageries"
+    },
+    {
+      "code": "OC-03",
+      "slug": "boite-partagee-sans-message-oublie"
+    },
+    {
+      "code": "OC-01",
+      "slug": "tri-boite-mail-du-dirigeant"
+    },
+    {
+      "code": "CV-21",
+      "slug": "tout-sur-un-client-en-une-page"
+    },
+    {
+      "code": "CV-38",
+      "slug": "dossier-client-complet-des-le-premier-message"
+    },
+    {
+      "code": "CV-03",
+      "slug": "liberez-votre-accueil-des-questions-repetees"
+    },
+    {
+      "code": "CV-46",
+      "slug": "transformez-les-commentaires-en-ventes"
+    },
+    {
+      "code": "OC-05",
+      "slug": "resume-des-longs-echanges-par-message"
+    },
+    {
+      "code": "CV-40",
+      "slug": "tenez-le-client-informe-sans-appel"
+    },
+    {
+      "code": "JC-25",
+      "slug": "questions-courantes-des-clients-du-cabinet"
+    },
+    {
+      "code": "SP-56",
+      "slug": "documentation-et-notes-de-version-a-jour"
+    },
+    {
+      "code": "ME-46",
+      "slug": "point-d-avancement-hebdomadaire-au-client"
+    },
+    {
+      "code": "ME-31",
+      "slug": "demandes-des-habitants-suivies-jusqu-au-bout"
+    },
+    {
+      "code": "ME-12",
+      "slug": "etats-des-lieux-et-demandes-suivies"
+    }
+  ]
+}

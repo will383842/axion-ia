@@ -1,5 +1,5 @@
 /**
- * Audit IA v2027 (hub, niveau ×3, demande) : garde des valeurs interdites, prix lu des sources, liens sur disque, un seul
+ * Audit IA v2027 (hub, niveau ×2, demande) : garde des valeurs interdites, prix lu des sources, liens sur disque, un seul
  * H1, FAQ visible = FAQPage, interrupteur dans chaque page.tsx, aucun JavaScript client nouveau.
  */
 import { readFileSync } from "node:fs";
@@ -106,14 +106,13 @@ describe("source du texte (sans commentaires)", () => {
   });
 });
 
-describe("rendu des quatre pages", () => {
+describe("rendu des trois pages", () => {
   it("un seul H1 chacune, mot-clé de la fiche, marqueur data-refonte, aucun main imbriqué", async () => {
     const pages = await toutes();
     const attendu: Record<string, [string, string]> = {
       hub: ["audit-hub", "audit IA en entreprise"],
       cible: ["audit-niveau", "Audit IA d’un service"],
       "strategique-pme": ["audit-niveau", "Audit stratégique IA"],
-      "strategique-eti": ["audit-niveau", "audit IA multi-sites"],
     };
     for (const [nom, html] of Object.entries(pages)) {
       expect(html.match(/<h1[\s>]/g), nom).toHaveLength(1);
@@ -134,7 +133,8 @@ describe("rendu des quatre pages", () => {
         /\d+\s?h\s?\d{2}|\b\d+\s?h\b|\d\s?min\b|minutes|\d+ à \d+ semaines/i,
       );
       expect(t, nom).not.toMatch(/48 h|24-48|France & international|PME →/);
-      expect(t, nom).not.toMatch(/\bPME\b/);
+      // Hub : « PME » est le mot-clé de l'ancienne page, remis dans le title, le chapeau et les questions du bas.
+      if (nom !== "hub") expect(t, nom).not.toMatch(/\bPME\b/);
       expect(t, nom).not.toMatch(/outre-mer|étranger|1[\s\u00a0\u202f]?690/i);
     }
   });
@@ -198,7 +198,6 @@ describe("rendu des quatre pages", () => {
       "/fr/journee-ia",
       "/fr/audit/cible",
       "/fr/audit/strategique-pme",
-      "/fr/audit/strategique-eti",
       "/fr/implantations",
       "/fr/prix-audit-ia",
       "/fr/implementation",
@@ -208,12 +207,11 @@ describe("rendu des quatre pages", () => {
     }
   });
 
-  it("la FAQ visible est exactement le FAQPage (hub 7, niveau 4, demande 4)", async () => {
+  it("la FAQ visible est exactement le FAQPage (hub 7 + 4 remises en bas, niveau 4, demande 4)", async () => {
     const attendu: Record<string, number> = {
-      hub: 7,
+      hub: 11,
       cible: 4,
       "strategique-pme": 4,
-      "strategique-eti": 4,
     };
     for (const [nom, html] of Object.entries(await toutes())) {
       const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(
@@ -313,18 +311,17 @@ describe("métadonnées", () => {
   });
 });
 
-describe("interrupteur dans les cinq page.tsx", () => {
+describe("interrupteur dans les page.tsx", () => {
   const pages: [string, string, string][] = [
     ["page.tsx", "audit", "./_v2027"],
     ["cible/page.tsx", "audit-niveau", "../_v2027"],
     ["strategique-pme/page.tsx", "audit-niveau", "../_v2027"],
-    ["strategique-eti/page.tsx", "audit-niveau", "../_v2027"],
   ];
   for (const [f, cle, base] of pages) {
     it(`${f} : deux blocs pageNouvelle("${cle}"…), import dynamique seulement`, () => {
       const src = sansCommentaires(readFileSync(resolve(APP, f), "utf8"));
       expect(src.match(new RegExp(`pageNouvelle\\("${cle}"`, "g"))).toHaveLength(2);
-      // Les trois niveaux ont leur corps à part (`CorpsNiveau.tsx`) ; le hub garde `Corps.tsx`.
+      // Les deux niveaux ont leur corps à part (`CorpsNiveau.tsx`) ; le hub garde `Corps.tsx`.
       expect(src).toContain(
         `await import("${base}/${cle === "audit-niveau" ? "CorpsNiveau" : "Corps"}")`,
       );
@@ -340,7 +337,7 @@ describe("interrupteur dans les cinq page.tsx", () => {
 });
 
 describe("niveaux : un héros propre à chacun, public TPE et PME", () => {
-  it("trois visuels différents, et jamais les mots abandonnés le 22/12", async () => {
+  it("deux visuels différents, et jamais les mots abandonnés le 22/12", async () => {
     const visuels = new Set<string>();
     for (const c of ORDRE_NIVEAUX) {
       const html = await niveau(c);
@@ -372,5 +369,32 @@ describe("niveaux : reprise de la maquette du 19/12", () => {
     expect(cible).toContain("Un niveau d’audit pour chaque enjeu");
     expect(cible).toContain("Un service plus productif");
     expect(cible).toContain("chiffres en main");
+  });
+});
+
+describe("refonte GEO lot 3 : questions remises et mot-clé de l'ancienne page (hub)", () => {
+  it("title : « Audit IA PME », 60 caractères au plus avec la marque ; chapeau du H1 : « PME »", async () => {
+    expect(contenu.HUB.titreMeta).toMatch(/^Audit IA PME/);
+    expect(`${contenu.HUB.titreMeta} · Axion-IA.com`.length).toBeLessThanOrEqual(60);
+    const html = await hub();
+    const apresH1 = html.slice(html.indexOf("</h1>"), html.indexOf("</h1>") + 400);
+    expect(texteDe(apresH1)).toContain(contenu.HUB.appui);
+    expect(contenu.HUB.appui).toMatch(/\bPME\b/);
+  });
+
+  it("les 4 questions de l'ancienne page sont en bas, dans un seul bloc replié, après le dernier écran", async () => {
+    const html = await hub();
+    const bloc = html.slice(html.indexOf("data-faq-retrouvee"));
+    expect(html.indexOf("data-faq-retrouvee")).toBeGreaterThan(html.indexOf('id="appel-final"'));
+    for (const q of [
+      "Combien coûte un audit IA pour une PME",
+      "Comment démarre un audit IA avec Axion-IA.com",
+      "Axion-IA.com peut-elle facturer en France",
+      "Que faire si je ne sais pas par où commencer avec l’IA",
+    ]) {
+      expect(texteDe(bloc), q).toContain(q);
+    }
+    expect(bloc.match(/<summary data-faq-q="">/g)).toHaveLength(4);
+    expect(bloc).toMatch(/<details class="p27-faq-plus-groupe"><summary>/);
   });
 });

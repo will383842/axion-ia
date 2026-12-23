@@ -1,0 +1,112 @@
+{
+  "id": "SA-16",
+  "requete_principale": "réactifs d'un laboratoire",
+  "titre_question": "Suivre les réactifs d'un laboratoire industriel avec l'IA ?",
+  "meta_description": "Suivre les réactifs d'un laboratoire avec l'IA : ouvertures, dates limites et maintenances, en contrôle industriel. Exemple sur données fictives.",
+  "reponse_directe": "L'IA aide à suivre les réactifs d'un laboratoire de contrôle industriel : chaque lot, sa date d'ouverture, sa date limite saisie et les prochaines maintenances. Axion-IA.com met en place ce suivi avec les TPE et les PME ; un responsable du laboratoire valide les enregistrements.",
+  "definition": "Suivre les réactifs d'un laboratoire consiste à noter chaque lot, son ouverture et sa date limite, pour savoir lequel utiliser en premier et quand passer commande.",
+  "intertitres": {
+    "gain": "Voir les dates avant le carton périmé",
+    "demonstration": "Trois lots et un appareil à prévoir",
+    "situation": "Le carton découvert trop tard",
+    "moyen": "Du scan à la liste du matin",
+    "conditions": "Quand la liste devient trompeuse",
+    "validation": "La relecture des enregistrements au laboratoire",
+    "questions": "Vos questions sur les réactifs et maintenances"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA réunit les lots scannés et les dates saisies, classe les échéances et signale les réactifs et maintenances à regarder.",
+  "demonstration": {
+    "entree": [
+      "Liste préparée le 14 septembre.",
+      "Lot A12, tampon : ouvert le 2 septembre, date limite 18 septembre.",
+      "Lot B07, solvant : ouvert le 9 septembre, date limite 30 novembre.",
+      "Lot C31, indicateur : non ouvert, date limite 20 octobre.",
+      "Balance du poste 1 : prochaine maintenance le 21 septembre."
+    ],
+    "traitement": [
+      "Date limite ou maintenance dans les quatorze jours : « À traiter ».",
+      "Autre date : « À suivre »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : réactifs et maintenance au 14 septembre",
+      "colonnes": ["Élément", "Ouverture", "Échéance", "État"],
+      "lignes": [
+        ["Lot A12, tampon", "2 septembre", "18 septembre", "À traiter"],
+        ["Lot B07, solvant", "9 septembre", "30 novembre", "À suivre"],
+        ["Lot C31, indicateur", "Non ouvert", "20 octobre", "À suivre"],
+        ["Balance, poste 1", "Sans objet", "21 septembre", "À traiter"]
+      ]
+    },
+    "lecture": "Le lot A12 arrive à sa date limite dans quatre jours et la balance attend sa maintenance dans sept jours. Le responsable choisit d'utiliser, de commander ou de prendre rendez-vous."
+  },
+  "prerequis": [
+    "La liste des réactifs suivis, avec leur numéro de lot.",
+    "Les dates limites saisies à l'arrivée de chaque carton.",
+    "Le calendrier des maintenances de chaque appareil du laboratoire."
+  ],
+  "limites": [
+    "Une ouverture non scannée laisse le lot marqué non ouvert, même si le flacon est entamé.",
+    "Une date limite mal saisie déplace l'alerte : comparez-la avec l'étiquette du carton à l'arrivée.",
+    "Si un réactif se garde moins longtemps une fois ouvert, corrigez vous-même sa date limite à l'ouverture."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand un réactif approche de sa date limite ?",
+      "reponse": "Un réactif qui approche de sa date limite apparaît dans la liste à traiter. Le responsable regarde le stock ouvert, les travaux prévus et les commandes en cours. Il peut décider d'utiliser ce lot en premier ou de préparer une commande, sans attendre le dernier jour."
+    },
+    {
+      "question": "Faut-il scanner chaque flacon ou chaque carton ?",
+      "reponse": "Le choix entre flacon et carton dépend de la façon dont vous ouvrez vos réactifs. Quand plusieurs flacons d'un même carton sont entamés à des moments différents, suivez chaque flacon. Sinon, une ligne par carton suffit et garde la saisie assez courte pour être tenue."
+    },
+    {
+      "question": "Le suivi remplace-t-il le logiciel du laboratoire ?",
+      "reponse": "Non, le suivi porte seulement sur les lots de réactifs et les maintenances. Votre logiciel habituel reste en place pour le reste du travail, et l'outil ne lit aucun résultat. Si une liste de lots existe déjà, elle peut servir de point de départ."
+    },
+    {
+      "question": "Par quoi commencer le suivi au laboratoire ?",
+      "reponse": "Le suivi au laboratoire peut commencer par les lots encore en stock et les prochaines maintenances. Commencez par un seul poste, comparez la liste avec les étagères, puis étendez le suivi aux autres postes quand l'équipe scanne à l'arrivée sans qu'on le lui rappelle."
+    },
+    {
+      "question": "Comment préparer les commandes avec cette liste ?",
+      "reponse": "La liste aide à préparer les commandes en montrant les lots qui arrivent bientôt à leur date limite. Elle ne connaît pas la quantité restante si personne ne la saisit. Regardez l'étagère avant de commander, puis notez la commande pour éviter qu'un collègue la repasse."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre éléments du suivi fictif ; le lot A12, à traiter, est en couleur.",
+    "legende": "Données fictives : deux éléments sont à traiter.",
+    "lignes": [
+      ["A12", "À traiter"],
+      ["B07", "À suivre"],
+      ["Balance", "À traiter"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les réactifs et les maintenances du laboratoire suivis sans cahier",
+    "resume_court": "Lots, ouvertures, dates limites et maintenances sont notés par scan et réunis dans une liste du matin.",
+    "ce_que_ca_change": "Le rangement suit les dates : vous repérez les réactifs à utiliser en premier, pour limiter les cartons jetés et les commandes passées dans l'urgence.",
+    "ligne_des_comptes": "Achats de réactifs",
+    "situation_depart": "Un lundi à 7 h, un carton de réactifs a dépassé sa date et part à la poubelle. Une commande urgente est passée, au prix fort. La date de maintenance de la balance se cherche encore dans plusieurs cahiers.",
+    "moyen": "Chaque lot est scanné à l'arrivée et à l'ouverture. La date limite est saisie à l'arrivée. Les échéances des réactifs et des appareils sont ensuite classées et affichées par poste.",
+    "etapes": [
+      "Le responsable liste lots et appareils",
+      "Le scan et la liste sont réglés avec vous",
+      "L'équipe scanne arrivées et ouvertures",
+      "Le responsable valide les enregistrements"
+    ],
+    "validation_humaine": "Un responsable du laboratoire valide les enregistrements. L'outil ne lit aucun résultat.",
+    "formation_associee": "Votre équipe apprend à noter chaque lot au moment du geste.",
+    "secteurs": ["laboratoire de contrôle industriel", "industrie"]
+  },
+  "a_verifier_droit": null
+}

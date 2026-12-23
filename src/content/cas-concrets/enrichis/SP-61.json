@@ -1,0 +1,112 @@
+{
+  "id": "SP-61",
+  "requete_principale": "tournées d'enlèvement de bennes",
+  "titre_question": "Organiser les tournées d'enlèvement de bennes avec l'IA ?",
+  "meta_description": "Organiser les tournées d'enlèvement de bennes avec l'IA : demandes notées, chauffeurs et créneaux. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer les tournées d'enlèvement de bennes : elle enregistre les demandes, les répartit entre chauffeurs et signale ce qui manque. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous relisez avant l'envoi aux chauffeurs et aux clients.",
+  "definition": "Les tournées d'enlèvement de bennes sont les trajets prévus pour reprendre, remplacer ou déposer des contenants chez des clients, avec un chauffeur et un moment de passage.",
+  "intertitres": {
+    "gain": "Voir la journée avant le départ",
+    "demonstration": "Quatre demandes, trois passages proposés",
+    "situation": "Le tableau refait à chaque coup de fil",
+    "moyen": "De la demande à la liste du chauffeur",
+    "conditions": "Quand la tournée proposée ne tient pas",
+    "validation": "Qui ajuste l'ordre des passages ?",
+    "questions": "Vos questions sur les demandes de bennes"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA enregistre chaque demande, propose un chauffeur et un créneau, signale les oublis, puis transmet listes et horaires après votre relecture.",
+  "demonstration": {
+    "entree": [
+      "Lundi 8 mars 2027, pour le 9 mars. Karim roule au nord, Léa au sud.",
+      "Garage Morel, nord : reprendre une benne à ferraille le matin.",
+      "Chantier Bertin, nord : déposer une benne à gravats l'après-midi.",
+      "Menuiserie Faure, sud : remplacer la benne à bois le matin.",
+      "Atelier Noël, sud : reprendre une benne à cartons, sans date."
+    ],
+    "traitement": [
+      "Le secteur désigne le chauffeur ; le matin passe avant l'après-midi.",
+      "Une demande sans date reste à confirmer."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : tournée du 9 mars proposée la veille",
+      "colonnes": ["Chauffeur", "Moment", "Client", "Demande", "État"],
+      "lignes": [
+        ["Karim", "Matin", "Garage Morel", "Reprise benne ferraille", "Proposé"],
+        ["Karim", "Après-midi", "Chantier Bertin", "Dépôt benne gravats", "Proposé"],
+        ["Léa", "Matin", "Menuiserie Faure", "Échange benne bois", "Proposé"],
+        ["Léa", "À fixer", "Atelier Noël", "Reprise benne cartons", "Date à confirmer"]
+      ]
+    },
+    "lecture": "Trois passages sont proposés ; il manque une date pour l'atelier Noël. Message pour Morel : « Votre benne à ferraille sera reprise le 9 mars au matin. » Vous relisez avant envoi."
+  },
+  "prerequis": [
+    "Chaque demande notée avec adresse, contenant, déchet et date.",
+    "La liste des véhicules, des chauffeurs et de leurs secteurs.",
+    "Une personne au bureau pour relire la tournée proposée."
+  ],
+  "limites": [
+    "Une benne plus pleine ou plus lourde que prévu peut obliger à revoir la suite de la journée.",
+    "Un accès fermé ou une rue étroite ignorés de la fiche client rendent le passage proposé impossible.",
+    "La proposition ne connaît pas la circulation du jour : le chauffeur signale au bureau ce qui le retarde."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment traiter une demande urgente arrivée en cours de journée ?",
+      "reponse": "Une demande urgente arrivée en cours de journée est ajoutée à la liste avec son lieu, son contenant et son degré d'urgence. L'IA propose une place dans une tournée. Vous vérifiez avec le chauffeur qu'il peut s'y rendre, puis vous prévenez les clients dont le passage bouge."
+    },
+    {
+      "question": "Le chauffeur peut-il modifier l'ordre de ses passages ?",
+      "reponse": "Le chauffeur peut signaler qu'un autre ordre convient mieux, et le bureau décide de l'ajustement. Sur la route, il voit des obstacles que la liste ignore. Notez dans la fiche du client ce qu'il rapporte, comme une entrée difficile, pour que la prochaine proposition en tienne compte."
+    },
+    {
+      "question": "Que faire quand le type de déchet n'est pas précisé ?",
+      "reponse": "Une demande sans type de déchet reste à compléter avant d'entrer dans la tournée. Le bureau rappelle le client, car le contenant et le lieu de vidage peuvent en dépendre. L'IA signale la case vide ; elle ne devine pas le contenu d'une benne à partir du métier du client."
+    },
+    {
+      "question": "Les demandes reçues par message sont-elles prises en compte ?",
+      "reponse": "Les demandes reçues par message peuvent être reprises si la boîte concernée est reliée au suivi. L'IA en extrait le lieu, le contenant et la date souhaitée. Quand le texte reste vague, la demande est mise à confirmer, et quelqu'un du bureau répond au client."
+    },
+    {
+      "question": "Le client apprend-il qu'un passage a été décalé ?",
+      "reponse": "Le client peut recevoir un message quand son passage est décalé, une fois que vous avez choisi le nouveau moment. Le texte est préparé à partir de la tournée modifiée. Pour un chantier qui attend sa benne, un appel reste souvent plus sûr qu'un message seul."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre demandes fictives de bennes ; la date à confirmer de l'atelier Noël est mise en couleur.",
+    "legende": "Données fictives : une demande sans date reste à confirmer.",
+    "lignes": [
+      ["Morel", "Proposé"],
+      ["Bertin", "Proposé"],
+      ["Faure", "Proposé"],
+      ["Noël", "Date à confirmer"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les demandes de bennes rangées dans les tournées à relire",
+    "resume_court": "Chaque demande est enregistrée et placée dans une tournée proposée ; les informations manquantes sont signalées avant le départ.",
+    "ce_que_ca_change": "Le bureau voit sur une même liste les passages proposés, les chauffeurs concernés et les demandes incomplètes. Un nouvel appel s'ajoute à la tournée sans que tout le tableau soit recopié.",
+    "ligne_des_comptes": "Charges de personnel et de carburant",
+    "situation_depart": "Un chantier appelle à 11 heures pour une benne pleine. Le bureau efface des noms sur le tableau, joint un chauffeur en route, puis oublie de rappeler le client dont le passage vient de glisser à l'après-midi.",
+    "moyen": "Les demandes sont enregistrées avec le lieu, le contenant et la date voulue. Elles sont réparties par secteur et par moment ; les demandes incomplètes restent signalées dans la liste, avec la question à poser au client.",
+    "etapes": [
+      "Vous décrivez véhicules, secteurs et contraintes",
+      "La saisie des demandes est installée avec vous",
+      "Vous relisez la tournée proposée",
+      "Chauffeurs et clients sont alors informés"
+    ],
+    "validation_humaine": "Le responsable d'exploitation relit la proposition, change l'ordre si nécessaire et traite lui-même les demandes urgentes ou particulières.",
+    "formation_associee": "Votre équipe apprend à noter une demande complète et à regrouper les passages."
+  },
+  "a_verifier_droit": null
+}

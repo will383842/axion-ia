@@ -104,7 +104,7 @@ export const BESANCON_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise bisontine et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre historique aux ETI microtechniques et médicales de la technopôle TEMIS et aux PME du bassin Grand Besançon.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise bisontine et chiffre le retour sur investissement à 12-24 mois. Sur devis, l'audit accompagne les TPE du centre historique, les PME microtechniques et médicales de la technopôle TEMIS, les associations et les collectivités du Grand Besançon.",
         whyHere: [
           "Besançon est la capitale française des microtechniques de précision : le tissu B2B bisontin (TEMIS Innovation, TEMIS Santé, PMT Phase V) génère une forte demande d'audits IA sur les processus de précision — documentation technique, contrôle qualité, R&D.",
           "Tissu sectorisé caractéristique des dirigeants bisontins : microtechniques et mécatronique (TEMIS Innovation, ENSMM), dispositifs médicaux (TEMIS Santé, ISIFC, CHRU), horlogerie et joaillerie (Maty, Yema), services aux entreprises (Châteaufarine) et industrie Trépillot.",
@@ -143,13 +143,13 @@ export const BESANCON_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et petits cabinets bisontins jusqu'à une dizaine de collaborateurs — centre historique, Planoise, Montrapon.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME microtechniques et médicales de TEMIS, les cabinets de conseil et agences de quelques dizaines à 250 collaborateurs implantés dans le bassin Grand Besançon.",
           },
@@ -169,11 +169,11 @@ export const BESANCON_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Besançon ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Un atelier d'horlogerie peut vouloir faire étudier un seul processus, un fabricant de dispositifs médicaux plusieurs, documentation réglementaire comprise. L'audit sera plus court ou plus long en conséquence. La durée est fixée avec vous au brief de cadrage initial, avant de commencer, d'après votre activité réelle.",
           },
           {
             q: "Quel ROI puis-je attendre pour une ETI microtechnique bisontine ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables (rapports qualité, documentation technique, qualification appels d'offres, lecture de données de production). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Dans les microtechniques, l'audit examine les rapports qualité, la documentation technique, les appels d'offres et la lecture des données de production. Vous recevez un livrable qui précise quelles tâches automatiser, avec quel gain estimé et dans quel ordre. Nous n'annonçons aucun résultat avant d'avoir étudié vos propres processus.",
           },
           {
             q: "Mes données techniques ou médicales restent-elles confidentielles ?",
@@ -196,7 +196,7 @@ export const BESANCON_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Besançon business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Besançon micro-businesses to precision-tech and medical mid-caps at the TEMIS technopole and Grand Besançon basin SMEs.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Besançon business and quantifies the 12-24 month return on investment. On quote, the audit supports Besançon micro-businesses, precision-tech and medical SMEs at the TEMIS technopole, associations and local authorities in Grand Besançon.",
         whyHere: [
           "Besançon is France's capital of precision microtechnologies: the Besançon B2B fabric (TEMIS Innovation, TEMIS Santé, PMT Phase V) drives strong AI audit demand on precision processes — technical documentation, quality control, R&D.",
           "Sector fabric characteristic of our Besançon clients: microtechnologies and mechatronics (TEMIS Innovation, ENSMM), medical devices (TEMIS Santé, ISIFC, CHRU), watchmaking and jewellery (Maty, Yema), business services (Châteaufarine) and Trépillot industry.",
@@ -235,13 +235,13 @@ export const BESANCON_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Besançon freelancers, micro-firms and small practices up to about ten staff — historic centre, Planoise, Montrapon.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for TEMIS precision-tech and medical SMEs, consulting firms and agencies from a few dozen to 250 staff across the Grand Besançon basin.",
           },
@@ -261,11 +261,11 @@ export const BESANCON_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Besançon?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "A watchmaking workshop may want a single process studied, a medical device manufacturer several, regulatory documentation included. The audit will be shorter or longer accordingly. The duration is set with you at the framing brief, before starting, based on your actual activity.",
           },
           {
             q: "What ROI can I expect for a precision-tech mid-cap in Besançon?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows (quality reports, technical documentation, tender qualification, production data reading). The deliverable details exact figures for your case.",
+            a: "In precision technologies, the audit examines quality reports, technical documentation, tenders and the reading of production data. You receive a deliverable specifying which tasks to automate, with what estimated gain and in what order. We announce no result before having studied your own processes.",
           },
           {
             q: "Does my technical or medical data stay confidential?",

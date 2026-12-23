@@ -80,7 +80,7 @@ export const NANCY_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation nancéienne et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre-ville aux ETI industrielles du bassin lorrain et aux directions des organisations de santé du Technopôle Brabois.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation nancéienne et chiffre le retour sur investissement à 12-24 mois. Établi sur devis, il s'adapte aux TPE du centre-ville, aux PME industrielles du bassin lorrain, aux structures de santé du Technopôle Brabois, aux associations et aux collectivités.",
         whyHere: [
           "Nancy est un carrefour B2B singulier : tissu académique et de recherche dense (Université de Lorraine, Mines Nancy, Inria, CHRU) coexistant avec une industrie lorraine robuste (Saint-Gobain PAM, Materalia) — chaque type d'organisation a ses cas IA propres que nous maîtrisons.",
           "Pôle santé-recherche Brabois de rang national : CHRU, robotique chirurgicale, Inria Nancy Grand Est, CNRS Centre-Est, INRAE Grand Est-Nancy — secteur R&D intense où l'IA accélère la gestion documentaire, l'analyse de données cliniques et la veille réglementaire.",
@@ -119,13 +119,13 @@ export const NANCY_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et petites structures nancéiennes — centre-ville, quartier Charles III, Rives de Meurthe.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME de services, les startups issues du Grand Nancy Innovation ou de l'Incubateur Lorrain, les cabinets et agences de quelques dizaines à 250 collaborateurs.",
           },
@@ -145,11 +145,11 @@ export const NANCY_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Nancy ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Dans une structure de santé de Brabois, chez un éditeur de logiciels ou un industriel des matériaux, le nombre de processus à étudier change du tout au tout. La durée de l'audit s'y ajuste. Elle est convenue avec vous dès le brief de cadrage initial, avant que nous commencions.",
           },
           {
             q: "Quel ROI puis-je attendre pour une ETI industrielle du bassin lorrain ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables (rapports qualité, suivi production, qualification appels d'offres, lecture factures fournisseurs). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Une réponse honnête suppose d'avoir vu vos processus. Le livrable la donne à la fin de l'audit : liste des tâches à automatiser (rapports qualité, suivi de production, appels d'offres, factures fournisseurs), gain estimé en face de chacune, ordre des priorités. Vous pouvez ensuite le confier à qui vous voulez.",
           },
           {
             q: "Mes données cliniques ou industrielles restent-elles confidentielles ?",
@@ -172,7 +172,7 @@ export const NANCY_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Nancy organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Nancy micro-businesses to Lorraine basin industrial mid-caps and Brabois Technopole health organisations.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Nancy organisation and quantifies the 12-24 month return on investment. Drawn up on quote, it adapts to Nancy micro-businesses, industrial SMEs in the Lorraine basin, health organisations at the Brabois Technopole, associations and local authorities.",
         whyHere: [
           "Nancy is a distinctive B2B junction: dense academic and research fabric (Université de Lorraine, Mines Nancy, Inria, CHRU) coexisting with robust Lorraine industry (Saint-Gobain PAM, Materalia) — each type of organisation has its own AI use cases we master.",
           "National-level Brabois health-research hub: CHRU, surgical robotics, Inria Nancy Grand Est, CNRS Centre-Est, INRAE Grand Est-Nancy — R&D-intensive sector where AI accelerates document management, clinical data analysis and regulatory monitoring.",
@@ -211,13 +211,13 @@ export const NANCY_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Nancy freelancers, micro-firms and small structures — city centre, Charles III district, Rives de Meurthe.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for service SMEs, startups from Grand Nancy Innovation or Incubateur Lorrain, firms and agencies from a few dozen to 250 staff.",
           },
@@ -237,11 +237,11 @@ export const NANCY_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Nancy?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "In a Brabois health organisation, at a software publisher or at a materials manufacturer, the number of processes to study changes completely. The length of the audit adjusts to it. It is agreed with you at the initial framing brief, before we begin the work.",
           },
           {
             q: "What ROI can I expect for a Lorraine basin industrial mid-cap?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows (quality reports, production tracking, tender qualification, supplier invoice reading). The deliverable details exact figures for your case.",
+            a: "An honest answer requires having seen your processes. The deliverable gives it at the end of the audit: a list of tasks to automate (quality reports, production tracking, tenders, supplier invoices), an estimated gain against each one, an order of priorities. You can then hand it to whoever you want.",
           },
           {
             q: "Does my clinical or industrial data stay confidential?",

@@ -109,7 +109,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise perpignanaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du négoce Saint-Charles aux ETI agroalimentaires d'Agrosud et aux directions transformation des groupes implantés dans la Métropole.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise perpignanaise et chiffre le retour sur investissement à 12-24 mois. Tarif sur devis, pour les TPE du négoce Saint-Charles, les PME agroalimentaires d'Agrosud, les associations et les collectivités de la Métropole.",
         whyHere: [
           "Perpignan concentre un tissu B2B sectorisé unique en France : logistique et négoce fruits-légumes (Saint-Charles International, 1er centre européen), agroalimentaire (Cémoi, Conserves France), énergies renouvelables (Tecnosud, DERBI-CEMATER) et viticulture Roussillon — autant de verticales à fort potentiel d'automatisation IA.",
           "Nos consultants se déplacent sur l'ensemble de la Perpignan Méditerranée Métropole : Saint-Charles, Tecnosud, Polygone Nord, centre-ville, Agrosud, Saint-Estève, Cabestany, Rivesaltes et communes proches.",
@@ -148,13 +148,13 @@ export const PERPIGNAN_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et petits négoces perpignanais jusqu'à une dizaine de collaborateurs — Saint-Charles, Roussillon viticole, centre-ville.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME logistiques et agroalimentaires de quelques dizaines à 250 collaborateurs — transporteurs Saint-Charles, transformateurs Agrosud, cabinets de conseil Polygone Nord.",
           },
@@ -174,11 +174,11 @@ export const PERPIGNAN_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Perpignan ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Prenez un négociant en fruits et légumes de Saint-Charles et un domaine viticole : leurs journées, leurs documents et leurs saisons diffèrent. La durée de l'audit aussi. Elle dépend de l'activité et du nombre de processus à étudier, et nous la fixons avec vous au brief de cadrage initial, avant de commencer.",
           },
           {
             q: "Quel ROI puis-je attendre pour une ETI logistique ou agroalimentaire à Perpignan ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables — saisie commandes, traçabilité produits, gestion documentaire réglementaire, suivi flux logistiques. Le livrable détaille les chiffres précis pour votre cas.",
+            a: "L'audit sert à l'établir chez vous, plutôt qu'à le supposer. Saisie des commandes, traçabilité des produits, gestion documentaire réglementaire, suivi des flux logistiques : chaque tâche automatisable est décrite dans le livrable avec un gain estimé, puis classée par priorité. Vous voyez d'un coup d'œil ce qui mérite d'être lancé en premier.",
           },
           {
             q: "Mes données logistiques ou agroalimentaires restent-elles confidentielles ?",
@@ -201,7 +201,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Perpignan business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Saint-Charles trading micro-businesses to Agrosud agri-food mid-caps and large enterprise transformation leadership across the Métropole.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Perpignan business and quantifies the 12-24 month return on investment. Pricing is on quote, for Saint-Charles trading micro-businesses, Agrosud agri-food SMEs, associations and local authorities across the Métropole.",
         whyHere: [
           "Perpignan hosts a uniquely sectorised B2B fabric: fruit-vegetable logistics and trading (Saint-Charles International, Europe's no.1), agri-food (Cémoi, Conserves France), renewables (Tecnosud, DERBI-CEMATER) and Roussillon viticulture — all high-potential AI automation verticals.",
           "Our consultants travel across Perpignan Méditerranée Métropole: Saint-Charles, Tecnosud, Polygone Nord, city centre, Agrosud, Saint-Estève, Cabestany, Rivesaltes and surrounding communes.",
@@ -240,13 +240,13 @@ export const PERPIGNAN_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Perpignan freelancers, small traders and micro-firms up to about ten staff — Saint-Charles, Roussillon wine estates, city centre.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for logistics and agri-food SMEs from a few dozen to 250 staff — Saint-Charles carriers, Agrosud processors, Polygone Nord consulting firms.",
           },
@@ -266,11 +266,11 @@ export const PERPIGNAN_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Perpignan?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "Take a fruit and vegetable trader at Saint-Charles and a wine estate: their days, documents and seasons differ. So does the length of the audit. It depends on the activity and the number of processes to study, and we set it with you at the initial framing brief, before starting.",
           },
           {
             q: "What ROI can I expect for a logistics or agri-food mid-cap in Perpignan?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows — order entry, product traceability, regulatory document management, logistics flow tracking. The deliverable details exact figures for your case.",
+            a: "The audit is there to establish it at your company rather than assume it. Order entry, product traceability, regulatory document management, logistics flow tracking: each task that can be automated is described in the deliverable with an estimated gain, then ranked by priority. You see at a glance what deserves to be launched first.",
           },
           {
             q: "Does my logistics or agri-food data stay confidential?",

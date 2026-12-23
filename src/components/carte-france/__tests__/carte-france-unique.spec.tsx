@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { SIEGE } from "@/lib/equipe/siege";
+
 import { CarteFranceUnique } from "../CarteFranceUnique";
 
 const fiche = (slug: string, nom: string, departement: string, ville?: string) =>
@@ -31,9 +33,61 @@ describe("CarteFranceUnique : usages « vitrine »", () => {
   it("dessin de la carte unique : fond sombre, trame de points, contour, aucun JavaScript", () => {
     expect(regions).toContain("var(--color-mocha)");
     expect(regions).toContain("<pattern");
-    expect(compte(regions, /<pattern /g)).toBe(1);
+    // Une trame par palier de zoom (×1, ×2, ×4, ×8) ; seule la trame ×1 se voit sans zoom.
+    expect(compte(regions, /<pattern /g)).toBe(4);
+    expect(compte(regions, /data-trame="[248]"[^>]*opacity="0"/g)).toBe(3);
+    // Contour à épaisseur constante à l'écran, et un seul calque transformable par carte.
+    expect(regions).toMatch(/<path[^>]*data-contour=""[^>]*class="cfu-contour"/);
+    // Dans la scène, l'épaisseur vient de la feuille seule : jamais `vector-effect` en plus (2/k px selon le moteur).
+    expect(regions).not.toContain("vector-effect");
+    expect(compte(regions, /data-calque=""/g)).toBe(1);
     expect(regions).not.toContain("<script");
     expect(regions).not.toContain("pep-creme-abricot");
+  });
+
+  it("CARTE-8 : la section des listes porte une ancre unique, celle d'une pastille de plusieurs villes", () => {
+    expect(compte(regions, /class="cfu-pied" id="listes-[a-zA-Z0-9_-]+"/g)).toBe(1);
+  });
+
+  it("zone des gestes : la scène seule, jamais le panneau entier (ni pied ni listes)", () => {
+    expect(regions).toMatch(/<div class="cfu-scene"[^>]*data-zone-zoom=""/);
+    expect(compte(regions, /data-zone-zoom=""/g)).toBe(1);
+  });
+
+  it("`sansListes` : ni listes, ni pied, ni `data-pied` ; sans la propriété, rien ne change", () => {
+    // Sept personnes d'une même ville : au-delà de la couronne, un « +7 » qui mène à la liste.
+    const sept = Array.from({ length: 7 }, (_, i) => fiche(`p${i}`, `P${i}`, "38", "Voiron"));
+    const rendre = (sansListes?: boolean) => {
+      const o = sansListes ? { sansListes } : {};
+      return [
+        renderToStaticMarkup(<CarteFranceUnique usage="regions" {...o} />),
+        renderToStaticMarkup(<CarteFranceUnique usage="reference" {...o} />),
+        renderToStaticMarkup(
+          <CarteFranceUnique usage="collaborateurs" fiches={sept} hrefListe="/fr/equipe" {...o} />,
+        ),
+      ];
+    };
+    // Carte de référence : la ville du siège n'est écrite qu'une fois, dans la légende « Siège ».
+    const reference = rendre()[1]!;
+    expect(reference).toMatch(/intervient dans \d+ villes et \d+ régions(?! ;)/);
+    expect(reference).not.toContain("siège à");
+    expect(reference.split(SIEGE.ville)).toHaveLength(2);
+    expect(reference).toContain(`${SIEGE.libelle} · ${SIEGE.ville}`);
+    for (const html of rendre()) {
+      expect(compte(html, /class="cfu-pied"/g)).toBe(1);
+      expect(html).toMatch(/<figure[^>]*data-pied=""/);
+      expect(html).toContain('aria-label="Régions"');
+    }
+    for (const html of rendre(true)) {
+      expect(html).not.toContain('class="cfu-pied"');
+      expect(html).not.toMatch(/<figure[^>]*data-pied/);
+      expect(html).not.toContain('aria-label="Régions"');
+      expect(html).not.toContain("Repères de la carte");
+    }
+    // Aucun lien « +N » mort : ancre locale avec les listes, page de l'équipe sans elles.
+    expect(rendre()[2]).toContain('href="#equipe-ville-38-voiron"');
+    expect(rendre(true)[2]).toContain('href="/fr/equipe#equipe-ville-38-voiron"');
+    expect(rendre(true)[2]).not.toContain('href="#');
   });
 
   it("collaborateurs : un point par personne (à sa ville), plus aucun rond régional, pastilles et liens conservés", () => {
@@ -100,8 +154,9 @@ describe("CarteFranceUnique : propriétés génériques", () => {
     expect(html).toContain("<dt");
     expect(html).toContain('aria-label="Légende de la carte"');
     expect(html).toContain('aria-label="Outre-mer"');
-    expect(html).toContain("max-w-[22rem]");
-    expect(html).not.toContain("rounded-3xl");
+    // Format de référence : la taille ne se choisit plus, le panneau suit la largeur disponible.
+    expect(html).not.toContain("max-w-[22rem]");
+    expect(html).toContain('data-fond="transparent"');
   });
 
   it("décoratif : aria-hidden, aucun équivalent texte ajouté", () => {
@@ -119,8 +174,8 @@ describe("CarteFranceUnique : propriétés génériques", () => {
       </>,
     );
     const ids = Array.from(html.matchAll(/<pattern id="([^"]+)"/g)).map((m) => m[1]);
-    expect(ids).toHaveLength(2);
-    expect(new Set(ids).size).toBe(2);
+    expect(ids).toHaveLength(8);
+    expect(new Set(ids).size).toBe(8);
     for (const id of ids) expect(html).toContain(`url(#${id})`);
   });
 });

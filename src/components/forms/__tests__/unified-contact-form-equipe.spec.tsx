@@ -120,7 +120,7 @@ describe("UnifiedContactForm — props [E1b]", () => {
     await waitFor(() => expect(screen.getByText("Message bien reçu.")).toBeTruthy());
     expect(screen.getByText(phrase)).toBeTruthy();
     expect(screen.getByText("Une simple question ? Nous vous répondons par e-mail.")).toBeTruthy();
-    const bouton = screen.getByText("Réserver un appel (45 min, gratuit)");
+    const bouton = screen.getByText("Réserver un appel (gratuit)");
     expect(bouton.getAttribute("href")).toBe("/appel");
     expect(bouton.getAttribute("class")).toContain(
       "plausible-event-name=Appel+clic plausible-event-depuis=equipe-marie-lyon-email",

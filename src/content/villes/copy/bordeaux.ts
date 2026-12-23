@@ -80,7 +80,7 @@ export const BORDEAUX_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com à Bordeaux cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. De la TPE viticole au groupe aéronautique de la Métropole, quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles. Restitution toujours en présentiel dans vos locaux bordelais, livrable PDF chiffré remis en main propre.",
+        hero: "L'audit IA Axion-IA.com à Bordeaux cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. De la TPE viticole à la PME aéronautique, en passant par les associations et les collectivités de la Métropole, chacun reçoit un devis établi pour son propre audit. Restitution toujours en présentiel dans vos locaux bordelais, livrable PDF chiffré remis en main propre.",
         whyHere: [
           "Bordeaux est un pôle d'intervention Axion-IA.com en croissance rapide : aéronautique-défense, négoce viticole et numérique représentent trois verticalités majeures des missions dans la Métropole.",
           "Le tissu B2B bordelais est dense et diversifié : sous-traitants Aerospace Valley (Dassault, Thales, Safran), négociants en vins, cabinets d'expertise et de conseil, éditeurs logiciels (Cité Numérique Bègles, H7), groupes de santé (campus Carreire).",
@@ -119,13 +119,13 @@ export const BORDEAUX_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux vignobles familiaux, petits négociants, cabinets bordelais ou PME du numérique jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les sous-traitants Aerospace Valley, les sociétés de services B2B, les agences numériques et les négociants en vins de quelques dizaines à 250 collaborateurs.",
           },
@@ -145,7 +145,7 @@ export const BORDEAUX_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Bordeaux ?",
-            a: "La durée varie selon le niveau : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage, en tenant compte de vos contraintes opérationnelles (périodes de vendanges, cycles de production aéronautique, etc.).",
+            a: "Le temps nécessaire varie avec votre activité et le nombre de processus à étudier. Nous fixons la durée avec vous dès le brief de cadrage, avant de commencer, en tenant compte de vos contraintes opérationnelles (périodes de vendanges, cycles de production aéronautique, etc.). Un château n'est donc pas sollicité en pleine récolte.",
           },
           {
             q: "Pouvez-vous auditer des sites industriels soumis à des contraintes de confidentialité élevées ?",
@@ -172,7 +172,7 @@ export const BORDEAUX_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit in Bordeaux maps what can be automated at your organisation and quantifies the 12-24 month return on investment. From a wine-estate micro-business to a metropolitan aerospace group, four tiers from Sur place to Mid-cap Strategic cover every size. Read-out always in person at your Bordeaux offices, costed PDF deliverable handed over face to face.",
+        hero: "Axion-IA.com's AI audit in Bordeaux maps what can be automated at your organisation and quantifies the 12-24 month return on investment. From wine-estate micro-businesses to aerospace SMEs, associations and local authorities in the metropolitan area, everyone receives a quote drawn up for their own audit. Read-out always in person at your Bordeaux offices, costed PDF deliverable handed over face to face.",
         whyHere: [
           "Bordeaux is a fast-growing Axion-IA.com engagement hub: aerospace-defence, wine trade and digital represent three major verticals of our Métropole missions.",
           "Bordeaux's B2B fabric is dense and diversified: Aerospace Valley sub-contractors (Dassault, Thales, Safran), wine merchants, accounting and consulting firms, software publishers (Cité Numérique Bègles, H7), health groups (Carreire campus).",
@@ -211,13 +211,13 @@ export const BORDEAUX_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to family wine estates, small merchants, Bordeaux practices or digital micro-firms up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for Aerospace Valley sub-contractors, B2B service companies, digital agencies and wine merchants from a few dozen to 250 staff.",
           },
@@ -237,7 +237,7 @@ export const BORDEAUX_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Bordeaux?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the framing brief, factoring in your operational constraints (harvest periods, aerospace production cycles, etc.).",
+            a: "The time needed varies with your activity and the number of processes to study. We set the duration with you at the framing brief, before starting, factoring in your operational constraints (harvest periods, aerospace production cycles, etc.). A wine estate is therefore not called upon in the middle of picking.",
           },
           {
             q: "Can you audit industrial sites subject to high confidentiality constraints?",

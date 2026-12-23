@@ -85,7 +85,7 @@ export const LILLE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise lilloise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du Vieux-Lille aux directions IA des sièges retail d'Euralille. Restitution toujours en présentiel dans vos locaux, livrable PDF chiffré remis en main propre.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise lilloise et chiffre le retour sur investissement à 12-24 mois. L'audit fait l'objet d'un devis, pour les TPE du Vieux-Lille, les PME du commerce, de la logistique et du numérique, les associations et les collectivités. Restitution toujours en présentiel dans vos locaux, livrable PDF chiffré remis en main propre.",
         whyHere: [
           "Lille est une place prioritaire pour Axion-IA.com : tissu retail/e-commerce le plus dense de France hors Île-de-France, sièges de groupes internationaux (Decathlon, Auchan, La Redoute) et 466 startups issues d'EuraTechnologies.",
           "Secteurs B2B lillois surreprésentés dans nos mandats : retail omnicanal, logistique supply chain, IT/SaaS EuraTechnologies, banque/assurance Euralille, industrie agroalimentaire (Bonduelle, Euralimentaire).",
@@ -124,13 +124,13 @@ export const LILLE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et cabinets lillois jusqu'à une dizaine de collaborateurs — artisans, agences, startups pre-seed EuraTechnologies.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Pour les PME retail, logistique, IT ou services de quelques dizaines à 250 collaborateurs — ETI familiales, scale-ups EuraTechnologies, grossistes métropolitains.",
           },
@@ -150,7 +150,7 @@ export const LILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Lille ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons avec vous le rythme dès le brief de cadrage initial.",
+            a: "Un e-commerçant voudra peut-être étudier son service client et ses stocks, une entreprise d'assurance ses dossiers et ses courriers. C'est ce périmètre, avec votre activité, qui donne la durée de l'audit. Nous la fixons avec vous dès le brief de cadrage initial, avant de commencer.",
           },
           {
             q: "Axion-IA.com connaît-il les spécificités du retail et de la logistique lilloise ?",
@@ -177,7 +177,7 @@ export const LILLE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Lille company and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Vieux-Lille micro-businesses to Euralille large-enterprise HQs. Read-out always in person at your premises, costed PDF deliverable handed over face to face.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Lille company and quantifies the 12-24 month return on investment. The audit is subject to a quote, for Vieux-Lille micro-businesses, SMEs in retail, logistics and digital, associations and local authorities. Read-out always in person at your premises, costed PDF deliverable handed over face to face.",
         whyHere: [
           "Lille is a priority location for Axion-IA.com: densest retail/e-commerce fabric in France outside Île-de-France, international group HQs (Decathlon, Auchan, La Redoute) and 466 EuraTechnologies start-ups.",
           "Lille B2B sectors over-represented in our mandates: omnichannel retail, logistics supply chain, IT/SaaS EuraTechnologies, banking/insurance Euralille, agri-food industry (Bonduelle, Euralimentaire).",
@@ -216,13 +216,13 @@ export const LILLE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Lille freelancers, micro-firms and practices up to about ten staff — artisans, agencies, pre-seed EuraTechnologies startups.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "For retail, logistics, IT or services SMEs from a few dozen to 250 staff — family-owned firms, EuraTechnologies scale-ups, metropolitan wholesalers.",
           },
@@ -242,7 +242,7 @@ export const LILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Lille?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the initial framing brief.",
+            a: "An online retailer may want to study its customer service and stock, an insurance business its files and correspondence. That scope, together with your activity, gives the length of the audit. We set it with you at the initial framing brief, before starting the work.",
           },
           {
             q: "Does Axion-IA.com know the Lille retail and logistics sector?",

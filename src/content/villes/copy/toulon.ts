@@ -74,7 +74,7 @@ export const TOULON_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com à Toulon cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles : TPE du centre-ville et de La Garde, PME de services aux entreprises, ETI industrielles de La Seyne-sur-Mer, jusqu'aux grands comptes de la défense maritime. Le tissu économique toulonnais est singulier en France — défense, mer, numérique embarqué — et nos audits en tiennent compte dans chaque diagnostic.",
+        hero: "L'audit IA Axion-IA.com à Toulon cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. L'audit, établi sur devis, concerne aussi bien les TPE du centre-ville et de La Garde que les PME de services ou industrielles de La Seyne-sur-Mer, les associations et les collectivités. Le tissu économique toulonnais est singulier en France — défense, mer, numérique embarqué — et nos audits en tiennent compte dans chaque diagnostic.",
         whyHere: [
           "Nos consultants se déplacent dans toute l'agglomération TPM (Toulon Provence Méditerranée) et dans les communes du Var (La Seyne-sur-Mer, La Garde, Hyères, Six-Fours-les-Plages, Ollioules). Nous intervenons partout en France, dans vos locaux.",
           "Le tissu industriel toulonnais est unique en France : Naval Group, Thales Underwater Systems, CNIM, Marine nationale — nous maîtrisons les contraintes spécifiques de confidentialité, souveraineté des données et processus métier de la défense maritime.",
@@ -113,13 +113,13 @@ export const TOULON_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, artisans, cabinets et petits commerces toulonnais jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME de services aux entreprises, agences, bureaux d'études, structures nautisme/tourisme de quelques dizaines à 249 collaborateurs.",
           },
@@ -139,7 +139,7 @@ export const TOULON_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Toulon ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons avec vous le rythme dès le brief de cadrage initial.",
+            a: "Elle n'est pas la même pour un bureau d'études naval, un hôtel ou une entreprise de construction. Ce sont votre activité et le nombre de processus à étudier qui la déterminent, ainsi que vos éventuelles contraintes de confidentialité. Nous calons cette durée avec vous dès le brief de cadrage initial, avant de commencer.",
           },
           {
             q: "Pouvez-vous auditer des entreprises soumises à des contraintes de confidentialité défense ?",
@@ -151,7 +151,7 @@ export const TOULON_COPY: VilleCopy = {
           },
           {
             q: "Quel ROI puis-je attendre en tant que PME toulonnaise ?",
-            a: "Sur les audits Stratégique PME, le ROI identifié à 12 mois représente typiquement des équivalents temps plein gagnés sur les workflows automatisés (lecture de devis techniques, comptes-rendus, qualification de prospects, traitement emails). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Nous ne chiffrons rien à l'aveugle. L'audit examine vos tâches courantes, comme la lecture de devis techniques, les comptes-rendus, la qualification de prospects ou le traitement des emails. Le livrable indique ensuite lesquelles automatiser, le gain estimé pour chacune et celles qui méritent de passer en premier dans votre entreprise.",
           },
           {
             q: "Comment se déroule la restitution finale ?",
@@ -166,7 +166,7 @@ export const TOULON_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Pour les secteurs sensibles (défense, maritime industrielle), possibilité de déploiement IA sur infra souveraine chez vous. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit in Toulon maps what can be automated in your organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size: city-centre micro-businesses, professional services SMEs, industrial mid-caps from La Seyne-sur-Mer, through to large maritime-defence accounts. Toulon's economic fabric is unique in France — defence, sea, embedded digital — and our audits reflect that in every diagnosis.",
+        hero: "Axion-IA.com's AI audit in Toulon maps what can be automated in your organisation and quantifies the 12-24 month return on investment. The audit, drawn up on quote, is for city-centre micro-businesses as well as services and industrial SMEs in La Seyne-sur-Mer, associations and local authorities. Toulon's economic fabric is unique in France — defence, sea, embedded digital — and our audits reflect that in every diagnosis.",
         whyHere: [
           "Our consultants travel across the entire TPM agglomeration (Toulon Provence Méditerranée) and the Var communes (La Seyne-sur-Mer, La Garde, Hyères, Six-Fours-les-Plages, Ollioules). We work anywhere in France, at your premises.",
           "Toulon's industrial fabric is unique in France: Naval Group, Thales Underwater Systems, CNIM, Marine nationale — we understand the specific confidentiality, data sovereignty and business-process constraints of maritime defence.",
@@ -205,13 +205,13 @@ export const TOULON_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Toulon independents, tradespeople, practices and small retail up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for professional services SMEs, agencies, engineering offices, boating/tourism structures from a few dozen to 249 staff.",
           },
@@ -231,7 +231,7 @@ export const TOULON_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Toulon?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the framing brief.",
+            a: "It is not the same for a naval design office, a hotel or a construction company. Your activity and the number of processes to study determine it, along with any confidentiality constraints you have. We agree on this duration with you at the initial framing brief, before starting.",
           },
           {
             q: "Can you audit companies subject to defence confidentiality constraints?",
@@ -243,7 +243,7 @@ export const TOULON_COPY: VilleCopy = {
           },
           {
             q: "What ROI can I expect as a Toulon SME?",
-            a: "On SME Strategic audits, identified 12-month ROI typically represents FTEs saved on automated workflows (reading technical quotes, meeting minutes, prospect qualification, email processing). The deliverable details exact figures for your case.",
+            a: "We do not put figures on anything blindly. The audit examines your everyday tasks, such as reading technical quotes, meeting minutes, prospect qualification or email processing. The deliverable then shows which ones to automate, the estimated gain for each and which deserve to go first in your company.",
           },
           {
             q: "How does the final read-out work?",

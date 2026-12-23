@@ -77,6 +77,7 @@ export function FaqMq({
   variante = "fm-faq",
   plie = false,
   jsonLd = true,
+  enPlus = [],
 }: {
   questions: ReadonlyArray<{ q: string; r: string }>;
   variante?: "fm-faq" | "qs";
@@ -84,6 +85,8 @@ export function FaqMq({
   plie?: boolean;
   /** `false` si la page porte déjà son FAQPage (même liste). */
   jsonLd?: boolean;
+  /** Questions affichées plus bas par `FaqRetrouvee` : ajoutées au MÊME FAQPage, jamais affichées ici. */
+  enPlus?: ReadonlyArray<{ q: string; r: string }>;
 }) {
   const questions = brutes.map((x) => ({ q: fine(x.q), r: fine(x.r) }));
   const ligne = (x: { q: string; r: string }) =>
@@ -118,7 +121,9 @@ export function FaqMq({
       {jsonLd ? (
         <JsonLd
           graphe={[
-            buildFaqJsonLd({ items: questions.map((x) => ({ question: x.q, answer: x.r })) }),
+            buildFaqJsonLd({
+              items: [...questions, ...enPlus].map((x) => ({ question: x.q, answer: x.r })),
+            }),
           ]}
         />
       ) : null}

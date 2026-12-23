@@ -220,7 +220,7 @@ const VARIANTES_FR: Readonly<Record<TypeAvecVariante, VarianteType>> = {
     titreJ1: "Votre échange a lieu demain",
     titreH1: "Votre échange a lieu dans une heure",
     deroule: () =>
-      "Merci d'avoir réservé votre diagnostic IA gratuit. Vos réponses nous aident à préparer l'échange ; vous repartez avec une idée claire de ce que l'IA peut vous apporter — même si la réponse est « pas tout de suite ».",
+      "Merci d'avoir réservé votre premier échange gratuit. Vos réponses nous aident à préparer l'échange ; vous repartez avec une idée claire de ce que l'IA peut vous apporter — même si la réponse est « pas tout de suite ».",
     attendu: () => "Rien à préparer. Vos réponses nous aident à préparer l'échange.",
     puceRienAPreparer: () =>
       "Rien d'autre à préparer : nous partons de vos réponses au questionnaire.",
