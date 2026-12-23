@@ -414,6 +414,7 @@ export const TYPES_RECHERCHE = [
   "discover",
   "googleNews",
   "webMultimodal",
+  "news",
 ] as const;
 export type GscTypeRecherche = (typeof TYPES_RECHERCHE)[number];
 export type GscDataState = "final" | "all";

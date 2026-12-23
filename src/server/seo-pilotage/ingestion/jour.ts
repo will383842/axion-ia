@@ -78,6 +78,7 @@ export const TYPES_SANS_REQUETE: ReadonlyArray<GscTypeRecherche> = [
   "discover",
   "googleNews",
   "webMultimodal",
+  "news",
 ];
 
 export type IssueJour =

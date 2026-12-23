@@ -27,9 +27,11 @@ const rep = (status: number, body: unknown) => ({
 const JETON = rep(200, { access_token: "AT", expires_in: 3600 });
 
 describe("TYPES_RECHERCHE", () => {
-  it("vaut exactement web,image,video,discover,googleNews,webMultimodal", async () => {
+  it("vaut exactement web,image,video,discover,googleNews,webMultimodal,news", async () => {
     const { TYPES_RECHERCHE } = await import("../gsc-client");
-    expect(TYPES_RECHERCHE.join(",")).toBe("web,image,video,discover,googleNews,webMultimodal");
+    expect(TYPES_RECHERCHE.join(",")).toBe(
+      "web,image,video,discover,googleNews,webMultimodal,news",
+    );
   });
 });
 
