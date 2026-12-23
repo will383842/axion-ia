@@ -15,6 +15,7 @@
 import { prisma } from "@/lib/prisma";
 import { findNonSsotPrices } from "./price-gate";
 import { formulesRefuseesTrouvees } from "@/server/content-gen/brand/formules-refusees";
+import { FORMULE_SUR_DEVIS } from "@/server/content-gen/brand/consigne-prix";
 import {
   detecterAvertissements,
   detecterInterdits,
@@ -313,7 +314,7 @@ export async function checkDoctrine(
     blocking.push({
       pattern: `prix-non-SSOT:${pv.amount}`,
       severity: "block",
-      reason: `Montant « ${pv.amount} » non affichable au public (seule la Journée IA l'est). Écrire « sur devis, parlons-en lors d'un premier échange gratuit et sans engagement ».`,
+      reason: `Montant « ${pv.amount} » non affichable au public (seule la Journée IA l'est). Écrire « ${FORMULE_SUR_DEVIS} ».`,
       occurrences: 1,
     });
   }

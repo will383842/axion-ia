@@ -21,6 +21,7 @@ vi.mock("@/lib/rate-limit", () => ({
 }));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
+    factCheckClaim: { findMany: async () => [] },
     reviewQueue: {
       updateMany: (a: unknown) => reviewUpdateMany(a),
       findUnique: (a: unknown) => reviewFindUnique(a),
@@ -289,6 +290,7 @@ describe("promoteToTier1 — transaction, statut avant note, seuil rejoué, rest
       .mockResolvedValueOnce({ jobId: "job-1", status: "pending", job: { qualityScore: 80 } })
       .mockResolvedValueOnce({ job: { qualityScore: 80 } }) // premier contrôle de note
       .mockResolvedValueOnce({ job: { status: "needs_review" } }) // job pas en réécriture
+      .mockResolvedValueOnce({ job: {} }) // fait démenti (aucun)
       .mockResolvedValueOnce({ job: { qualityScore: 10 } }) // après l'échec de l'écriture
       .mockResolvedValueOnce({ status: "pending" });
     const res = await promoteToTier1("rev-1");
