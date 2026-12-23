@@ -6,15 +6,18 @@
  * Six clés FERMÉES, construites champ par champ, jamais par recopie d'un objet :
  * aucun nom, e-mail, téléphone, IBAN, SIREN ni montant ne peut partir.
  *
- * Deux règles sont recopiées d'ailleurs parce que les importer tirerait le client
- * Prisma ; les tests vérifient l'égalité avec l'original :
- *   - `jourParis` (`./instantane-dossier`, par `./exclusions`) ;
- *   - la veille de l'article 11.1 (`dernierJourDuContrat`, `apporteurs-reseau/resiliation`).
+ * Trois règles sont recopiées d'ailleurs ; les tests vérifient l'égalité avec
+ * l'original :
+ *   - `jourParis` (`./instantane-dossier`, par `./exclusions`) : l'importer tirerait
+ *     le client Prisma ;
+ *   - la veille de l'article 11.1 (`dernierJourDuContrat`, `apporteurs-reseau/resiliation`) :
+ *     idem ;
+ *   - `estSociete` (`apporteurs-reseau/signature-regles`) : l'importer mène, par un import
+ *     de type, à `contrat-pdf`, qui importe `server-only` (le worker ne le résout pas).
  */
 
 import { createHash } from "node:crypto";
 
-import { estSociete } from "@/features/apporteurs-reseau/signature-regles";
 import { estStatutJuridique } from "@/lib/statut-juridique";
 
 export const CLES_RESEAU = [
@@ -82,11 +85,16 @@ export type ResultatPhoto = { ok: true; photo: PhotoApporteur } | { ok: false; m
 
 const REFERENCE = /^[A-Za-z0-9_:-]{8,128}$/;
 
-/** `Y-m-d` à Paris, ou `null` si la date est illisible. */
-function jourParis(d: Date): string | null {
+/** `Y-m-d` à Paris, ou `null` si la date est illisible. Exportée pour le test d'égalité. */
+export function jourParis(d: Date): string | null {
   return Number.isNaN(d.getTime())
     ? null
     : new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(d);
+}
+
+/** Copie d'`estSociete` : société (SAS, SARL…) et non entrepreneur individuel. */
+function estSociete(statut: string): boolean {
+  return statut !== "micro_entrepreneur" && statut !== "entrepreneur_individuel";
 }
 
 function veille(jour: string): string {
@@ -114,6 +122,9 @@ export function photoApporteur(
 
   const resilie = ligne.statut === "resilie";
   if (resilie && !ligne.resilieAt) return refus("resilie_sans_date");
+  // Un contrat encore « signe » mais daté comme résilié, sans aucune résiliation
+  // (en cours ou exécutée) : on ne devine pas qu'il est actif.
+  if (!resilie && ligne.resilieAt && !resiliation) return refus("statut_incoherent");
 
   const signeLe = jourParis(ligne.signeParSocieteAt);
   if (!signeLe) return refus("date_illisible");

@@ -12,13 +12,16 @@ const CORPS = `{"reference_externe":"site:apporteur:${ID}","type":"societe","sta
 // Calculés avec openssl, hors du code testé :
 //   printf '%s' "$CORPS" | openssl dgst -sha256            (32 premiers caractères)
 //   printf '%s' "<ts>.POST <chemin>.<clé>.$CORPS" | openssl dgst -sha256 -hmac "$SECRET"
-const CLE = `ra:${ID}:c79d7efd9f3b684f4a69ee69b47bb6ca`;
-const SIGNATURE = "76f7f3fc170cdcdfeaa5ecd0cbf09f326b4f90dd37ffa0839595d5df01c070aa";
+const CLE = `site-ra:${ID}:c79d7efd9f3b684f4a69ee69b47bb6ca`;
+const SIGNATURE = "82e170949a3eb522734f388d93097a494b0e08f758b9ef097dd465d4d37e56a1";
 
 describe("signature réseau", () => {
-  it("clé d'idempotence : ra:<uuid>:<32 hex du SHA-256 du corps>", () => {
+  it("clé d'idempotence : site-ra:<uuid>:<32 hex du SHA-256 du corps>", () => {
     expect(cleIdempotence(ID, CORPS)).toBe(CLE);
     expect(cleIdempotence(ID, `${CORPS} `)).not.toBe(CLE);
+    // Contrainte du CRM, avec un identifiant de fiche (UUID).
+    expect(cleIdempotence(ID, CORPS)).toMatch(/^[A-Za-z0-9_:-]+$/);
+    expect(cleIdempotence(ID, CORPS).length).toBeLessThan(128);
   });
 
   it("vecteur figé", () => {

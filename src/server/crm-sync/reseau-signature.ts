@@ -12,7 +12,7 @@ export const CHEMIN_RESEAU_SYNCHRO = "/api/internal/partners/v1/reseau-apporteur
 
 export function cleIdempotence(id: string, corps: string): string {
   const empreinte = createHash("sha256").update(corps, "utf8").digest("hex").slice(0, 32);
-  return `ra:${id}:${empreinte}`;
+  return `site-ra:${id}:${empreinte}`;
 }
 
 export function signatureReseau(secret: string, ts: string, cle: string, corps: string): string {

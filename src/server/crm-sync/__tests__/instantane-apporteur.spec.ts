@@ -1,4 +1,7 @@
 // V2-23 : la photo fermée d'un apporteur contresigné. Aucune donnée réelle.
+import { readFileSync, statSync } from "node:fs";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { estSociete } from "@/features/apporteurs-reseau/signature-regles";
@@ -11,6 +14,7 @@ import {
   SELECT_RESILIATION,
   corpsReseau,
   empreintePhoto,
+  jourParis as jourParisCopie,
   photoApporteur,
   type LigneApporteur,
   type LigneResiliation,
@@ -192,6 +196,55 @@ describe("règles", () => {
     expect(photo(ligne({ signeParSocieteAt: new Date(iso) })).contrat_signe_le).toBe(jour);
   });
 
+  it.each([
+    "2026-07-14T21:59:59.999Z", // été : juste avant minuit à Paris
+    "2026-07-14T22:00:00.000Z", // été : minuit
+    "2026-01-14T22:59:59.999Z", // hiver : juste avant minuit
+    "2026-01-14T23:00:00.000Z", // hiver : minuit
+    "2026-03-28T22:59:59.999Z", // nuit du passage à l'heure d'été (29 mars)
+    "2026-03-28T23:00:00.000Z",
+    "2026-03-29T00:59:59.999Z", // 01:59:59 à Paris
+    "2026-03-29T01:00:00.000Z", // 03:00 à Paris
+    "2026-03-29T21:59:59.999Z",
+    "2026-03-29T22:00:00.000Z",
+    "2026-10-24T21:59:59.999Z", // nuit du passage à l'heure d'hiver (25 octobre)
+    "2026-10-24T22:00:00.000Z",
+    "2026-10-25T00:59:59.999Z", // 02:59:59 en heure d'été
+    "2026-10-25T01:00:00.000Z", // 02:00 en heure d'hiver
+    "2026-10-25T22:59:59.999Z",
+    "2026-10-25T23:00:00.000Z",
+    "2026-12-31T22:59:59.999Z",
+    "2026-12-31T23:00:00.000Z",
+  ])("jourParis, copie égale à l'original : %s", (iso) => {
+    const d = new Date(iso);
+    expect(jourParisCopie(d)).toBe(jourParis(d));
+    expect(jourParisCopie(d)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it("jourParis : date illisible, null ici et undefined à l'original", () => {
+    expect(jourParisCopie(new Date("x"))).toBeNull();
+    expect(jourParis(new Date("x"))).toBeUndefined();
+  });
+
+  describe("signe avec resilieAt rempli", () => {
+    const resilieAt = new Date("2026-09-30T22:00:00Z");
+
+    it("sans aucune résiliation : refus", () => {
+      expect(motif(ligne({ resilieAt }))).toBe("statut_incoherent");
+    });
+
+    it.each([
+      ["en cours", null],
+      ["exécutée", LE],
+    ])("avec une résiliation %s : pas de refus", (_nom, executeeAt) => {
+      expect(photo(ligne({ resilieAt }), resiliation({ executeeAt })).statut).toBe("actif");
+    });
+
+    it("sans resilieAt ni résiliation : actif", () => {
+      expect(photo(ligne()).statut).toBe("actif");
+    });
+  });
+
   it("emis_le est en ISO 8601", () => {
     expect(JSON.parse(corpsReseau(photo(ligne()), LE)).emis_le).toBe("2026-12-23T12:00:00.000Z");
   });
@@ -249,5 +302,42 @@ describe("empreinte", () => {
     ["contrat_fin_le", "2026-12-31"],
   ])("change avec %s", (cle, valeur) => {
     expect(empreintePhoto({ ...base, [cle]: valeur })).not.toBe(empreintePhoto(base));
+  });
+});
+
+// Le worker tourne hors de Next : `server-only` n'y résout pas. On suit les imports
+// comme la garde `tests/unit/ci/aucun-module-du-worker-nimporte-server-only` (les
+// imports de type compris : elle les suit aussi).
+describe("importable par le worker", () => {
+  const SRC = path.join(process.cwd(), "src");
+
+  function resoudre(spec: string, depuis: string): string | null {
+    let base: string;
+    if (spec.startsWith("@/")) base = path.join(SRC, spec.slice(2));
+    else if (spec.startsWith(".")) base = path.resolve(path.dirname(depuis), spec);
+    else return null;
+    const candidats = [".ts", ".tsx", "/index.ts", "/index.tsx"].map((s) => `${base}${s}`);
+    return candidats.find((c) => statSync(c, { throwIfNoEntry: false })?.isFile()) ?? null;
+  }
+
+  it("aucun module atteint n'importe server-only", () => {
+    const file = [path.join(SRC, "server/crm-sync/instantane-apporteur.ts")];
+    const vus = new Set<string>();
+    const fautifs: string[] = [];
+    while (file.length > 0) {
+      const f = file.pop()!;
+      if (vus.has(f)) continue;
+      vus.add(f);
+      const source = readFileSync(f, "utf8");
+      if (/^\s*import\s+["']server-only["']/m.test(source)) fautifs.push(path.relative(SRC, f));
+      const motifs = /(?:\bfrom\s+|\bimport\s+|\bimport\s*\(\s*)["']([^"']+)["']/g;
+      for (const [, spec] of source.matchAll(motifs)) {
+        const cible = resoudre(spec!, f);
+        if (cible) file.push(cible);
+      }
+    }
+    // Témoin : la marche suit bien l'alias `@/`.
+    expect([...vus]).toContain(path.join(SRC, "lib/statut-juridique.ts"));
+    expect(fautifs).toEqual([]);
   });
 });
