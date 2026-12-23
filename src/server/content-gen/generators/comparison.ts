@@ -60,6 +60,7 @@ import { logStep } from "../shared/generation-log";
 import { consigneDePasse, sectionConsignePlan } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
+import { avecConsignesLecteur } from "./consignes-lecteur";
 import { consigneAngle } from "../brand/positionnement";
 import {
   REGLE_CHIFFRES_SOURCES,
@@ -105,7 +106,7 @@ const SYSTEM_PROMPT_PLAN = injectBrandVoice(
 Tu prépares le PLAN d'un article COMPARATIF FR optimisé SEO/AEO 2026 (intent commercial_investigation : l'utilisateur compare des options). Le corps sera rédigé séparément. Règles :
 - L'article compare plusieurs options (outils, solutions SaaS, build-vs-buy, cabinet vs interne…). La section Axion-IA est UNE option parmi d'autres, évaluée factuellement.
 - AUCUNE NOTE sur un tiers : jamais de score /100, d'étoiles, de classement chiffré ni de « X/10 » attribué à un outil ou à une entreprise concurrente. On compare par critères observables (fonctions, prise en main, hébergement, support, cas d'usage), en termes qualitatifs.
-- 100 % centré sur les « Sources internes Axion-IA » fournies (faits KB) pour la partie Axion-IA. Rien d'inventé : ni cas client fictif (« Entreprise Anonyme »…), ni chiffre non sourcé.
+- La partie Axion-IA s'appuie uniquement sur les « Sources internes Axion-IA » fournies (faits KB). Rien d'inventé : ni cas client fictif (« Entreprise Anonyme »…), ni chiffre non sourcé.
 - 0 prix en dur, ${REGLE_DELAIS_GEO}, 0 numéro de téléphone (uniquement contact@axion-ia.com).
 ${REGLE_TITRES_PROMPT}
 - "metaDescription" : OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + keyword naturel. NE JAMAIS descendre sous 140 caractères : développe jusqu'à atteindre la fourchette. NE PAS dépasser 160.
@@ -221,8 +222,9 @@ export const comparisonGenerator: Generator = {
 
     // ── APPEL 1 — PLAN (une seule fois) ──────────────────────────────────────
     const planSystem =
-      applySystemPromptOverride(SYSTEM_PROMPT_PLAN, input.templateOverride, "comparison") +
-      getIntentPromptAddendum(input.targetSearchIntent);
+      avecConsignesLecteur(
+        applySystemPromptOverride(SYSTEM_PROMPT_PLAN, input.templateOverride, "comparison"),
+      ) + getIntentPromptAddendum(input.targetSearchIntent);
     const planUserPrompt = `Prépare le PLAN d'un article COMPARATIF Axion-IA sur : "${safeTopic}".
 Intent : ${safeIntent} (comparaison directe d'options).
 Audience cible : ${safeAudienceSize}.
@@ -326,11 +328,13 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON
     let parsed: ComparisonParsed | null = null;
     let prevFeedback = "";
     const expandSystem =
-      applySystemPromptOverride(
-        SYSTEM_PROMPT_EXPAND,
-        input.templateOverride,
-        "comparison",
-        "section",
+      avecConsignesLecteur(
+        applySystemPromptOverride(
+          SYSTEM_PROMPT_EXPAND,
+          input.templateOverride,
+          "comparison",
+          "section",
+        ),
       ) + getIntentPromptAddendum(input.targetSearchIntent);
 
     while (iteration < MAX_QUALITY_ITERATIONS) {
