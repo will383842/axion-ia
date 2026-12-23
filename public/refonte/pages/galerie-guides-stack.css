@@ -101,6 +101,11 @@
   /* Texte agrandi à 200 % : un mot long ne sort pas de sa colonne. */
   overflow-wrap: anywhere;
 }
+/* La marque garde sa ligne tant qu'elle tient dans la colonne (charte § 0), et ne se coupe que si elle en sortait. */
+.p27 .gg-gal .nw {
+  display: inline-block;
+  max-width: 100%;
+}
 .p27 .gg-gal figcaption a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;

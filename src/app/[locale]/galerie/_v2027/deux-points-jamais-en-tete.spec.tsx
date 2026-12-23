@@ -130,6 +130,10 @@ describe.each([
       <GrilleImages2027 images={[image("i1", "audit", titre) as unknown as ImageGalerie]} />,
     );
     expect(bloc(html, /<figcaption>[\s\S]*?<\/figcaption>/)).toContain(attendu);
+    // Le lien est en `inline-flex` : un seul enfant, sinon la marque fait sa propre colonne et le titre se disloque.
+    expect(html).toMatch(
+      /<figcaption><p><a [^>]*><span>(?:[^<]|<span class="nw">[^<]*<\/span>)*<\/span><\/a>/,
+    );
   });
 });
 

@@ -95,7 +95,8 @@ export function GrilleImages2027({
               <figcaption>
                 <p>
                   <Link href={href} prefetch={false}>
-                    {texteFini(titre)}
+                    {/* Un seul enfant : le lien est en `inline-flex`, chaque morceau y ferait une colonne. */}
+                    <span>{texteFini(titre)}</span>
                   </Link>
                 </p>
               </figcaption>
