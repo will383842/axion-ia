@@ -50,7 +50,7 @@ export const REIMS_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Reims (51100) dans vos locaux, dans le Grand Reims et le bassin Champagne. Nous accompagnons les entreprises rémois — maisons de Champagne, industries bioéconomie, tertiaire NEOMA/Sciences Po — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Reims (51100) dans vos locaux, dans le Grand Reims et le bassin Champagne. Nous accompagnons les entreprises rémoises — maisons de Champagne, industries bioéconomie, tertiaire NEOMA/Sciences Po — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
     "Axion-IA.com is an AI company delivering on site in Reims (51100) across Greater Reims and the Champagne basin. We support micro-businesses and SMEs — Champagne houses, bioeconomy industries, tertiary sector (NEOMA, Sciences Po) — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
