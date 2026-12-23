@@ -4,6 +4,8 @@
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactNode } from "react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const bd = vi.hoisted(() => ({ findFirst: vi.fn(), findMany: vi.fn(), preload: vi.fn() }));
@@ -145,6 +147,40 @@ describe("cadre identique, place réservée, LCP", () => {
         imageSrcSet: /srcSet="([^"]*)"/.exec(img)?.[1]?.replace(/&amp;/g, "&"),
       }),
     );
+  });
+});
+
+describe("logo : fond uni, rien derrière le dessin", () => {
+  const feuille = readFileSync(
+    resolve(process.cwd(), "public/refonte/pages/galerie-fiche.css"),
+    "utf8",
+  );
+
+  it("la page d'un logo porte la teinte « logo », et la feuille y retire décor et ombre", async () => {
+    const { html } = await rendre(
+      { slug: "axion-ia-icone-app-transparent" },
+      { module: "logo", slug: "axion-ia-icone-app-transparent" },
+    );
+    expect(html).toContain('data-teinte="logo"');
+    const logo = '.p27 .gf-page[data-teinte="logo"] .gf-cadre';
+    expect(feuille).toContain(`${logo}::before,\n${logo}::after {\n  content: none;`);
+    expect(feuille).toContain(`${logo} img {\n  box-shadow: none;`);
+  });
+
+  it("témoin : une autre image garde la teinte de sa rubrique", async () => {
+    expect((await rendre()).html).toContain('data-teinte="audits"');
+  });
+});
+
+describe("galerie : le repère « CC BY » ne cache jamais l'image", () => {
+  it("il est posé dans le flux, sous le cadre", () => {
+    const css = readFileSync(
+      resolve(process.cwd(), "public/refonte/pages/galerie-guides-stack.css"),
+      "utf8",
+    );
+    const regle = /\.p27 \.gg-lic \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(regle).toContain("display: inline-block");
+    expect(regle).not.toContain("position");
   });
 });
 

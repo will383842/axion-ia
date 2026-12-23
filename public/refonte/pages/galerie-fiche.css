@@ -211,6 +211,18 @@
   border-radius: 10px;
   box-shadow: 0 22px 36px -20px color-mix(in srgb, var(--color-ink) 62%, transparent);
 }
+/* Logo : fond uni et zone calme. Un fichier transparent laissait voir le soleil et la colline à travers le dessin, et
+   son ombre traçait un carré autour de lui. */
+.p27 .gf-page[data-teinte="logo"] .gf-cadre:not(.gf-cadre--vignette) {
+  background: var(--color-sand);
+}
+.p27 .gf-page[data-teinte="logo"] .gf-cadre::before,
+.p27 .gf-page[data-teinte="logo"] .gf-cadre::after {
+  content: none;
+}
+.p27 .gf-page[data-teinte="logo"] .gf-cadre img {
+  box-shadow: none;
+}
 .p27 .gf-cadre--vignette {
   --gf-marge: 10px;
   aspect-ratio: 1 / 1;
@@ -411,6 +423,30 @@
 }
 .p27 .gf-lien:hover {
   text-decoration-thickness: 2px;
+}
+
+/* Petit téléphone (360 × 740) : image, titre, phrase ET bouton entier dans le premier écran */
+@media (max-width: 379px) {
+  .p27 .gf-page {
+    padding-top: 30px;
+  }
+  .p27 .gf-grille {
+    gap: 26px;
+  }
+  .p27 .gf-leg:not([open]) > summary {
+    bottom: calc(100% - 20px);
+  }
+  .p27 .gf-intro .p27-h {
+    font-size: 1.75rem;
+  }
+  .p27 .gf-bref {
+    margin-top: 12px;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+  .p27 .gf-actions {
+    margin-top: 14px;
+  }
 }
 
 /* Blocs : au téléphone, une ligne blanche à déplier, avec son pictogramme */

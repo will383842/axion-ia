@@ -82,7 +82,7 @@ export function GrilleImages2027({
                     src={srcImage(img)}
                     alt={t.alt ?? titre}
                     fill
-                    sizes="(min-width: 900px) 24vw, 48vw"
+                    sizes="(min-width: 900px) 24vw, (min-width: 640px) 32vw, 48vw"
                     {...(prioritaire && i === 0
                       ? { loading: "eager" as const, fetchPriority: "high" as const }
                       : {})}
