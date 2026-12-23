@@ -125,8 +125,9 @@ describe("textes lisibles au téléphone (23/12)", () => {
     for (const html of [hub(), renderToStaticMarkup(<CorpsHubVide2027 />)])
       for (const r of REGLES) expect(html).toContain(`<b>${r.t}</b><span>${r.d}</span>`);
   });
-  it("texte long et texte court du premier écran sont séparés par une espace", () => {
-    expect(hub()).toMatch(/négatifs\.<\/p> <p class="av-tel-seul">/);
+  it("texte long et texte court d'une facette sont séparés par une espace", () => {
+    // Le hub n'a plus de version courte : la phrase sous le H1 est la même partout (norme N12).
+    expect(hub()).not.toContain("av-tel-seul");
     const facette = renderToStaticMarkup(
       <CorpsFacette2027
         etiquette="Avis"
