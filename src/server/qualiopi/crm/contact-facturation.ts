@@ -259,7 +259,8 @@ export async function definirContactFacturation(
 
   const emailChange =
     typeof email === "string" &&
-    email !== (fiche.contactEmail ? normalizeEmail(fiche.contactEmail) : null);
+    !!fiche.contactEmail &&
+    email !== normalizeEmail(fiche.contactEmail);
   const signalement = (nomApres: string | null): { nomAVerifier?: true } =>
     emailChange && fiche.contactNom && nomApres && !autreNom(fiche.contactNom, nomApres)
       ? { nomAVerifier: true }
