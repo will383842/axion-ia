@@ -9,9 +9,9 @@ export const CALVISSON_COPY: VilleCopy = {
   pitchEn:
     "Calvisson (30), commune viticole de la Vaunage gardoise entre Nîmes et Sommières. Tissu TPE/PME viticulture, agriculture méditerranéenne, commerces, artisanat BTP et professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises de la Vaunage.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Calvisson (30). Nous accompagnons les TPE, PME et ETI locales : viticulteurs, agriculteurs, commerçants, artisans BTP et professions libérales de la Vaunage gardoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Calvisson (30). Nous accompagnons les TPE et PME locales : viticulteurs, agriculteurs, commerçants, artisans BTP et professions libérales de la Vaunage gardoise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Calvisson (30). Nous accompagnons les TPE, PME et ETI locales : viticulteurs, agriculteurs, commerçants, artisans BTP et professions libérales de la Vaunage gardoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Calvisson (30). Nous accompagnons les TPE et PME locales : viticulteurs, agriculteurs, commerçants, artisans BTP et professions libérales de la Vaunage gardoise. Audit sur place sur mesure.",
   seoHook: "viticulture & agriculture méditerranéenne",
   ecosystemFr:
     "Calvisson (~6 500 hab) est le bourg central de la Vaunage, plaine viticole entre Nîmes (20 min) et Sommières (10 min). Viticulture (caves coopératives et indépendants), agriculture méditerranéenne (oliviers), commerces de proximité, artisanat BTP et professions libérales. Marché provençal vivant.",

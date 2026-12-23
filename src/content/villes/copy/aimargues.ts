@@ -9,9 +9,9 @@ export const AIMARGUES_COPY: VilleCopy = {
   pitchEn:
     "Aimargues (30), commune gardoise de la Petite Camargue entre Vaunage et littoral. Tissu TPE/PME viticulture, agriculture, commerces, artisanat BTP et traditions camarguaises (courses camarguaises, manade). Axion-IA.com y déploie son expertise pour toutes les organisations de la Petite Camargue gardoise.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Aimargues (30). Nous accompagnons les TPE, PME et ETI locales : viticulteurs, agriculteurs, commerçants, artisans BTP et acteurs des traditions camarguaises en Petite Camargue. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Aimargues (30). Nous accompagnons les TPE et PME locales : viticulteurs, agriculteurs, commerçants, artisans BTP et acteurs des traditions camarguaises en Petite Camargue. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Aimargues (30). Nous accompagnons les TPE, PME et ETI locales : viticulteurs, agriculteurs, commerçants, artisans BTP et acteurs des traditions camarguaises en Petite Camargue. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Aimargues (30). Nous accompagnons les TPE et PME locales : viticulteurs, agriculteurs, commerçants, artisans BTP et acteurs des traditions camarguaises en Petite Camargue. Audit sur place sur mesure.",
   seoHook: "viticulture & agriculture petite",
   ecosystemFr:
     "Aimargues (~5 700 hab) est un bourg de la Petite Camargue gardoise, entre Nîmes et le littoral. Viticulture, agriculture, commerces, artisanat BTP et traditions camarguaises (courses, manades). Gare SNCF Aimargues-Le Cailar sur la ligne Nîmes-Montpellier.",

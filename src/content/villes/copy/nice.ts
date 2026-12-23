@@ -29,8 +29,8 @@ export const NICE_COPY: VilleCopy = {
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Nice : nous identifions ce qui peut être automatisé dans votre structure et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI, calibrés de la TPE niçoise aux ETI et grandes entreprises de la Côte d'Azur.",
-      en: "Operational AI audit in Nice: we identify what can be automated at your company and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic, calibrated from Nice micro-businesses to Côte d'Azur mid-caps and large enterprises.",
+      fr: "Audit IA opérationnel à Nice : nous identifions ce qui peut être automatisé dans votre structure et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), calibrés de la TPE niçoise aux PME de la Côte d'Azur.",
+      en: "Operational AI audit in Nice: we identify what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), calibrated from Nice micro-businesses to Côte d'Azur SMEs.",
     },
     interventions: {
       fr: "Interventions IA à Nice : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA installés sur leur poste, configurés pour leur métier — tourisme d'affaires, hôtellerie, tech Sophia, santé/biotech ou services.",
@@ -45,15 +45,15 @@ export const NICE_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Nice and Sophia Antipolis: intensive individual support for a manager or expert to master and deploy AI in their professional practice. On-site or remote sessions at your pace. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises et ETI niçoises — site vitrine pour scale-ups Sophia Antipolis et acteurs du tourisme d'affaires Côte d'Azur, espace client interactif, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Nice SMEs and mid-caps — showcase site for Sophia Antipolis scale-ups and Côte d'Azur business tourism players, interactive customer space, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises niçoises — site vitrine pour scale-ups Sophia Antipolis et acteurs du tourisme d'affaires Côte d'Azur, espace client interactif, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Nice SMEs — showcase site for Sophia Antipolis scale-ups and Côte d'Azur business tourism players, interactive customer space, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Nice (06) dans vos locaux, de la Promenade des Anglais à Sophia Antipolis. Nous accompagnons les entreprises, ETI et grandes entreprises de la Côte d'Azur — tourisme d'affaires, IT, santé, services — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Vos équipes azuréennes conservent la maîtrise pleine de la stack (modèles, CRM hôtelier, intégrations Sophia) après notre mission — sans verrou éditeur ni dépendance contractuelle.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Nice (06) dans vos locaux, de la Promenade des Anglais à Sophia Antipolis. Nous accompagnons les entreprises de la Côte d'Azur — tourisme d'affaires, IT, santé, services — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Vos équipes azuréennes conservent la maîtrise pleine de la stack (modèles, CRM hôtelier, intégrations Sophia) après notre mission — sans verrou éditeur ni dépendance contractuelle.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Nice (06) at your premises, from the Promenade des Anglais to Sophia Antipolis. We support micro-businesses, SMEs, mid-caps and large enterprises on the Côte d'Azur — business tourism, IT, health, services — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Nice (06) at your premises, from the Promenade des Anglais to Sophia Antipolis. We support micro-businesses and SMEs on the Côte d'Azur — business tourism, IT, health, services — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   topSectorsNaf: [
     "Tourisme d'affaires & Hôtellerie",
@@ -269,7 +269,7 @@ export const NICE_COPY: VilleCopy = {
           "Le bassin Sophia Antipolis concentre les équipes R&D d'Amadeus, IBM, SAP et d'une centaine d'entreprises tech : nous y animons des sessions dédiées IT/IA.",
           "Tous les formats sont disponibles en présentiel à Nice (centre-ville, Grand Arénas, Nice Méridia) et sur l'ensemble du bassin azuréen (Sophia, Antibes, Cannes, Grasse, Menton).",
           "Vocabulaire ajusté à votre secteur dominant : tourisme d'affaires, IT, santé, hôtellerie, services B2B. Pas de session générique recyclée.",
-          "Le format Dirigeants est particulièrement adapté aux ETI hôtelières et aux directions des entreprises tech de Sophia Antipolis pour cadrer leur stratégie IA en huis-clos.",
+          "Le format Dirigeants est particulièrement adapté aux PME hôtelières et aux directions des entreprises tech de Sophia Antipolis pour cadrer leur stratégie IA en huis-clos.",
           "Le format Conférence convient aux grandes plénières (auditoires des campus UCA, salles de conférence des hôtels Côte d'Azur, espaces CEEI Nice).",
         ],
         methodology: [
@@ -361,7 +361,7 @@ export const NICE_COPY: VilleCopy = {
           "The Sophia Antipolis basin concentrates R&D teams from Amadeus, IBM, SAP and over a hundred tech companies: we run dedicated IT/AI sessions there.",
           "All formats are available on site across Nice (city centre, Grand Arénas, Nice Méridia) and the full Côte d'Azur basin (Sophia, Antibes, Cannes, Grasse, Menton).",
           "Vocabulary adjusted to your dominant sector: business tourism, IT, health, hospitality, B2B services. No recycled generic session.",
-          "The Executives format is particularly suited to hospitality mid-caps and Sophia Antipolis tech leadership to frame their AI strategy in-camera.",
+          "The Executives format is particularly suited to hospitality SMEs and Sophia Antipolis tech leadership to frame their AI strategy in-camera.",
           "The Talk format suits large plenaries (UCA campus auditoriums, Côte d'Azur hotel conference rooms, CEEI Nice spaces).",
         ],
         methodology: [
@@ -509,7 +509,7 @@ export const NICE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com à Nice ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
@@ -596,7 +596,7 @@ export const NICE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Nice take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -627,8 +627,8 @@ export const NICE_COPY: VilleCopy = {
       fr: {
         hero: "Le coaching IA 1-to-1 Axion-IA.com à Nice et Sophia Antipolis est un accompagnement individuel intensif conçu pour les dirigeants, managers et experts métiers qui veulent maîtriser l'IA dans leur pratique quotidienne — sans passer par une formation de groupe. Chaque séance est centrée sur VOS dossiers, VOS données, VOS workflows. Présentiel à Nice, Grand Arénas, Sophia Antipolis ou à distance selon votre agenda. Tarif d'entrée {{price:intervention-dirigeants|flat}}.",
         whyHere: [
-          "Nice et le bassin Sophia Antipolis concentrent une densité exceptionnelle de dirigeants et experts exposés à la transformation IA : PDG de scale-ups tech, CTO de R&D Amadeus/IBM/SAP, directeurs d'ETI hôtelières, partners de cabinets conseil.",
-          "Le coaching 1-to-1 s'adapte à des profils très spécifiques : dirigeant anglophone d'une filiale internationale à Sophia, DAF d'une ETI touristique qui veut dérisquer son P&L, DG de PME niçoise qui veut passer à l'action sans équipe dédiée.",
+          "Nice et le bassin Sophia Antipolis concentrent une densité exceptionnelle de dirigeants et experts exposés à la transformation IA : PDG de scale-ups tech, CTO de R&D Amadeus/IBM/SAP, directeurs de PME hôtelières, partners de cabinets conseil.",
+          "Le coaching 1-to-1 s'adapte à des profils très spécifiques : dirigeant anglophone d'une filiale internationale à Sophia, DAF d'une PME touristique qui veut dérisquer son P&L, DG de PME niçoise qui veut passer à l'action sans équipe dédiée.",
           "Séances sur site dans vos bureaux à Nice ou Sophia Antipolis (Grand Arénas, Nice Méridia, Antibes, Cannes) ou à distance en visio sécurisée selon votre rythme — pas de session imposée.",
           "Programme construit sur votre réalité : nous travaillons sur vos emails, vos présentations, vos tableaux de bord, vos dossiers clients — pas sur des cas fictifs. Ce que vous maîtrisez le soir de la première séance est utilisable le lendemain matin.",
           "Bilingue français/anglais : accompagnement possible en anglais pour les dirigeants de filiales internationales ou les équipes Sophia Antipolis anglophones. Pas de barrière linguistique.",
@@ -719,8 +719,8 @@ export const NICE_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's 1-to-1 AI coaching in Nice and Sophia Antipolis is an intensive individual programme designed for executives, managers and domain experts who want to master AI in their daily professional practice — without going through group training. Each session focuses on YOUR files, YOUR data, YOUR workflows. On-site in Nice, Grand Arénas, Sophia Antipolis, or remote at your pace. Price on request.",
         whyHere: [
-          "Nice and the Sophia Antipolis basin concentrate an exceptional density of executives and experts facing AI transformation: scale-up CEOs, Amadeus/IBM/SAP R&D CTOs, hospitality mid-cap directors, consulting firm partners.",
-          "1-to-1 coaching adapts to highly specific profiles: an English-speaking director of an international subsidiary at Sophia, a CFO of a tourism mid-cap wanting to de-risk their P&L, a Nice SME MD wanting to act without a dedicated AI team.",
+          "Nice and the Sophia Antipolis basin concentrate an exceptional density of executives and experts facing AI transformation: scale-up CEOs, Amadeus/IBM/SAP R&D CTOs, hospitality SME directors, consulting firm partners.",
+          "1-to-1 coaching adapts to highly specific profiles: an English-speaking director of an international subsidiary at Sophia, a CFO of a tourism SME wanting to de-risk their P&L, a Nice SME MD wanting to act without a dedicated AI team.",
           "On-site sessions at your offices in Nice or Sophia Antipolis (Grand Arénas, Nice Méridia, Antibes, Cannes) or remote via secure video at your pace — no imposed schedule.",
           "Programme built on your reality: we work on your emails, your presentations, your dashboards, your client files — not fictional exercises. What you master by the end of the first session is usable the next morning.",
           "Bilingual French/English: coaching available in English for international subsidiary directors or Sophia Antipolis anglophone teams. No language barrier.",
@@ -988,7 +988,7 @@ export const NICE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Nice ?",
-      a: "Quatre paliers tarifaires publics couvrent toutes les configurations niçoises et azuréennes — Sur place pour les TPE indépendantes du Vieux-Nice ou de la Promenade, Ciblé pour les PME hôtellerie et services Côte d'Azur, Stratégique PME pour les scale-ups Sophia Antipolis et acteurs French Tech, Stratégique ETI pour les groupes hôteliers, opérateurs tourisme d'affaires et grandes tech de Sophia. La grille appliquée à Nice est strictement identique à celle de Paris ou Lyon — aucune pondération PACA.",
+      a: "Deux paliers tarifaires publics couvrent toutes les configurations niçoises et azuréennes — audit ciblé (un service) pour les TPE indépendantes du Vieux-Nice ou de la Promenade et les PME hôtellerie et services Côte d'Azur, audit stratégique (plusieurs services) pour les scale-ups Sophia Antipolis et acteurs French Tech et les groupes hôteliers, opérateurs tourisme d'affaires et grandes tech de Sophia. La grille appliquée à Nice est strictement identique à celle de Paris ou Lyon — aucune pondération PACA.",
     },
     {
       q: "Intervenez-vous aussi à Sophia Antipolis, Antibes et Cannes ?",

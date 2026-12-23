@@ -9,9 +9,9 @@ export const MONTMORENCY_COPY: VilleCopy = {
   pitchEn:
     "Montmorency, dans le Val-d'Oise, est une ville résidentielle de caractère, dominée par sa collégiale Saint-Martin et marquée par le souvenir de Jean-Jacques Rousseau, en lisière de la forêt de Montmorency. Au nord de Paris, son économie repose sur le commerce de proximité, les professions de santé, l'artisanat et les services aux particuliers et aux entreprises. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME locales pour automatiser leurs tâches répétitives avec un ROI mesurable.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montmorency (95, Val-d'Oise). Nous accompagnons en priorité les TPE puis les PME de cette ville résidentielle du nord parisien : commerces de proximité, professions de santé, artisans, professions libérales et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montmorency (95, Val-d'Oise). Nous accompagnons en priorité les TPE puis les PME de cette ville résidentielle du nord parisien : commerces de proximité, professions de santé, artisans, professions libérales et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Tarifs publics, ROI documenté.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montmorency (95, Val-d'Oise). Nous accompagnons en priorité les TPE puis les PME de cette ville résidentielle du nord parisien : commerces de proximité, professions de santé, artisans, professions libérales et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montmorency (95, Val-d'Oise). Nous accompagnons en priorité les TPE puis les PME de cette ville résidentielle du nord parisien : commerces de proximité, professions de santé, artisans, professions libérales et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Tarifs publics, ROI documenté.",
   seoHook: "commerce proximité & santé",
   ecosystemFr:
     "Montmorency cultive un cadre résidentiel et patrimonial, entre sa collégiale Saint-Martin, la maison de Jean-Jacques Rousseau et la vaste forêt de Montmorency qui structure le territoire. Son économie de proximité s'appuie sur les commerces du centre, les professions de santé, les cabinets libéraux et l'artisanat, dans un bassin résidentiel aisé du Val-d'Oise relié à Paris et à Enghien-les-Bains. Ces TPE et PME de services, riches en rendez-vous et relances, sont idéales pour l'automatisation IA et les agents conversationnels.",
@@ -242,7 +242,7 @@ export const MONTMORENCY_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les TPE et PME de Montmorency en priorité ?",
-      a: "Oui. Les TPE puis les PME sont notre public prioritaire à Montmorency. Nous adaptons les formats aux petites structures de services et commerces. Les ETI restent un public marginal de notre activité.",
+      a: "Oui. Les TPE puis les PME sont notre public prioritaire à Montmorency. Nous adaptons les formats aux petites structures de services et commerces.",
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Montmorency ?",

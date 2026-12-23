@@ -138,7 +138,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Comment traitez-vous la conformité RGPD pendant la formation ?",
-            a: "Les démos sont construites sur des documents anonymisés que vous fournissez, et nous privilégions des outils sans transfert hors UE si requis. Pour les ETI et grandes entreprises liées à la R&D régulée, nous intégrons un volet AI Act. Aucun outil n'est installé sans validation de ces points.",
+            a: "Les démos sont construites sur des documents anonymisés que vous fournissez, et nous privilégions des outils sans transfert hors UE si requis. Pour les PME liées à la R&D régulée, nous intégrons un volet AI Act. Aucun outil n'est installé sans validation de ces points.",
           },
         ],
         guarantees:
@@ -232,7 +232,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Comment traitez-vous la conformité RGPD pendant la formation ?",
-            a: "Les démos sont construites sur des documents anonymisés que vous fournissez, et nous privilégions des outils sans transfert hors UE si requis. Pour les ETI et grandes entreprises liées à la R&D régulée, nous intégrons un volet AI Act. Aucun outil n'est installé sans validation de ces points.",
+            a: "Les démos sont construites sur des documents anonymisés que vous fournissez, et nous privilégions des outils sans transfert hors UE si requis. Pour les PME liées à la R&D régulée, nous intégrons un volet AI Act. Aucun outil n'est installé sans validation de ces points.",
           },
         ],
         guarantees:
@@ -434,7 +434,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com traite-t-il la conformité RGPD lors d'une intervention à Vitry-sur-Seine ?",
-      a: "Nos recommandations intègrent systématiquement les contraintes RGPD : hébergement des données en France ou UE, choix d'outils sans transfert hors UE si requis, documentation des traitements. Pour les ETI et grandes entreprises, nous incluons un volet conformité AI Act dans l'audit. Aucun outil n'est déployé sans validation de ces points.",
+      a: "Nos recommandations intègrent systématiquement les contraintes RGPD : hébergement des données en France ou UE, choix d'outils sans transfert hors UE si requis, documentation des traitements. Pour les PME, nous incluons un volet conformité AI Act dans l'audit. Aucun outil n'est déployé sans validation de ces points.",
     },
     {
       q: "Quel format d'intervention est adapté à un artisan ou une TPE de Vitry-sur-Seine ?",

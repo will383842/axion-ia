@@ -130,7 +130,7 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai obtenir un devis, et serai-je dépendant d'Axion-IA.com ensuite ?",
-            a: "Un devis vous est remis à partir de 24 à 48 h selon la complexité du projet. Aucune dépendance : le code est livré en Python/TypeScript, versionné et documenté, l'hébergement reste à votre nom, et l'ensemble peut être repris par votre équipe ou un prestataire local de la région stéphanoise. Pas de verrou éditeur, pas d'abonnement caché.",
+            a: "Un devis vous est remis à partir de 24 à 48 h selon la complexité du projet. Aucune dépendance : le code est livré en Python/TypeScript, versionné et documenté, l'hébergement reste à votre nom, et l'ensemble peut être repris par votre équipe ou un prestataire local de la région stéphanoise. Pas de verrou éditeur, pas de frais cachés.",
           },
         ],
         guarantees:
@@ -216,7 +216,7 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
           },
           {
             q: "How quickly do I get a quote, and will I then depend on Axion-IA.com?",
-            a: "A quote is delivered from 24 to 48 hours depending on project complexity. No dependency: code is delivered in Python/TypeScript, versioned and documented, hosting stays in your name, and everything can be taken over by your team or a local Saint-Étienne-area provider. No vendor lock-in, no hidden subscription.",
+            a: "A quote is delivered from 24 to 48 hours depending on project complexity. No dependency: code is delivered in Python/TypeScript, versioned and documented, hosting stays in your name, and everything can be taken over by your team or a local Saint-Étienne-area provider. No vendor lock-in, no hidden fees.",
           },
         ],
         guarantees:
@@ -228,7 +228,7 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs pour une intervention IA à Saint-Chamond ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 h), une intervention sur site à Saint-Chamond démarre à {{price:intervention-4h|flat}}. Tous nos prix sont publics sur la page Tarifs, sans abonnement caché.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 h), une intervention sur site à Saint-Chamond démarre à {{price:intervention-4h|flat}}. Tous nos prix sont publics sur la page Tarifs, sans frais cachés.",
     },
     {
       q: "Comment se déroule une intervention à Saint-Chamond ?",
@@ -240,7 +240,7 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs de Saint-Chamond accompagnez-vous le plus ?",
-      a: "Principalement les entreprises industrielles de la vallée du Gier — mécanique, fonderie, plasturgie, sous-traitance auto — ainsi que les transporteurs, les commerces du centre-ville et les cabinets libéraux. Les ETI peuvent aussi nous solliciter en complément, mais notre cœur de cible reste les structures de 1 à 50 salariés.",
+      a: "Principalement les entreprises industrielles de la vallée du Gier — mécanique, fonderie, plasturgie, sous-traitance auto — ainsi que les transporteurs, les commerces du centre-ville et les cabinets libéraux. Notre cœur de cible reste les structures de 1 à 50 salariés.",
     },
     {
       q: "Comment Axion-IA.com gère-t-il le RGPD à Saint-Chamond ?",
