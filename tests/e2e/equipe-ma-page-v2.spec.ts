@@ -275,6 +275,13 @@ for (const [largeur, hauteur] of [
         where: { apporteurReseauId: ap.id },
         select: { slug: true },
       });
+      // La page doit vraiment s'afficher : sans ce contrôle, sa disparition au retrait ne prouverait rien.
+      await expect
+        .poll(
+          async () => (await page.request.get(`/fr/equipe/${slug}`, { maxRedirects: 0 })).status(),
+          { timeout: 30_000, message: "la page mise en ligne doit répondre 200" },
+        )
+        .toBe(200);
 
       // 7. La personne retire sa page : plus rien de public.
       await page.goto(maPage, { waitUntil: "domcontentloaded" });
