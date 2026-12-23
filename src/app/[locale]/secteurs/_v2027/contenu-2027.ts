@@ -835,7 +835,7 @@ export const ACTIVITES_2027 = [
 export const HUB_2027 = {
   titreMeta: "L’IA par secteur : ce qu’elle change · Axion-IA.com",
   descriptionMeta:
-    "Comptabilité, BTP, santé, commerce, RH… Pour chaque métier, ce que l’IA prépare dans la journée. Choisissez votre secteur et voyez par où commencer.",
+    "Comptabilité, BTP, santé, commerce, RH… Pour chaque métier, ce que vous y gagnez, et ce que l’IA prépare pour vous. Choisissez votre secteur et voyez par où commencer.",
 } as const;
 
 /** Date de mise à jour affichée (maquettes) : une date fixe, relue à chaque révision du contenu. */

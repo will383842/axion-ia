@@ -184,7 +184,22 @@ describe("interrupteur", () => {
       "diagnostic",
       "questionnaire-barometre",
       "simulateur-tunnel",
-      // Allumage lot 4 : carrières et candidatures, apporteurs, départements (livres : éteints).
+      // Lot 8 :
+      "connaissances",
+      "implantations",
+      "actualite",
+      "presse-communique",
+      // Lot 9 :
+      "livres",
+      "livre-fiche",
+      // Lot 10 :
+      "blog-rubrique",
+      "blog-facette",
+      "porte-formateur",
+      "espace-formateur",
+      // Lot 11 :
+      "porte-apporteur",
+      // Allumage lot 4 : carrières et candidatures, apporteurs, départements.
       "carrieres",
       "carriere-offre",
       "carriere-postuler",

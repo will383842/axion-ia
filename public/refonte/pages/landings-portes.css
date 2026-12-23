@@ -183,6 +183,24 @@
   font-size: var(--fs-small);
   color: var(--color-fg-muted);
 }
+.p27 .lp-aide a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* Message d'erreur du formulaire commun (15 px dans le composant partagé) : 16 px au moins ici. */
+.p27 .lp-carte form [role="alert"] {
+  font-size: 1rem;
+}
+.p27 .lp-logo-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
 @media (min-width: 768px) {
   .p27 .lp-carte {
     padding: var(--s-6);
