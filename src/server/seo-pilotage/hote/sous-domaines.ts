@@ -14,6 +14,7 @@ export const NOMS_MAX = 50;
 export const JOURS_ENTRE_RELEVES_SOUS_DOMAINES = 30;
 const TIMEOUT_MS = 8_000;
 const CORPS_MAX = 5_000_000;
+const PAGES_CERTSPOTTER_MAX = 20;
 
 export type Protection =
   | "noindex"
@@ -60,6 +61,25 @@ async function lireJson(f: typeof fetch, url: string): Promise<unknown[] | null>
   }
 }
 
+/**
+ * Cert Spotter rend les certificats par pages, les plus anciens d'abord : on suit `after` jusqu'à la
+ * page vide. Une page en panne, ou plus de pages que le plafond = `null` (jamais une liste partielle).
+ */
+async function lireCertSpotter(apex: string, f: typeof fetch): Promise<unknown[] | null> {
+  const base = `https://api.certspotter.com/v1/issuances?domain=${apex}&include_subdomains=true&expand=dns_names`;
+  const tout: unknown[] = [];
+  let apres = "";
+  for (let i = 0; i < PAGES_CERTSPOTTER_MAX; i++) {
+    const page = await lireJson(f, apres ? `${base}&after=${encodeURIComponent(apres)}` : base);
+    if (!page) return null;
+    tout.push(...page);
+    const id = (page.at(-1) as { id?: unknown } | undefined)?.id;
+    if (typeof id !== "string" || id === apres) return tout;
+    apres = id;
+  }
+  return null;
+}
+
 /** Noms du domaine vus dans les certificats (sans joker ni apex) ; `null` = sources en panne. */
 export async function lireNomsCertificats(
   apex: string,
@@ -72,10 +92,7 @@ export async function lireNomsCertificats(
       String((l as { name_value?: unknown }).name_value ?? "").split("\n"),
     );
   } else {
-    const spotter = await lireJson(
-      f,
-      `https://api.certspotter.com/v1/issuances?domain=${apex}&include_subdomains=true&expand=dns_names`,
-    );
+    const spotter = await lireCertSpotter(apex, f);
     if (!spotter) return null;
     bruts = spotter.flatMap((l) => (l as { dns_names?: unknown[] }).dns_names ?? []);
   }

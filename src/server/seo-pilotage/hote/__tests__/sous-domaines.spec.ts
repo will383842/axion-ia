@@ -82,3 +82,31 @@ describe("sous-domaines (R17)", () => {
     ).toMatchObject({ etat: "indisponible", releveLe: "2026-11-01", noms });
   });
 });
+
+describe("repli Cert Spotter (relecture 377)", () => {
+  const repli = (pages: Record<string, unknown[] | number>) =>
+    (async (u: string | URL) => {
+      const url = new URL(String(u));
+      if (url.hostname === "crt.sh") return new Response("", { status: 502 });
+      const p = pages[url.searchParams.get("after") ?? ""] ?? [];
+      return typeof p === "number"
+        ? new Response("", { status: p })
+        : new Response(JSON.stringify(p));
+    }) as typeof fetch;
+
+  it("lit toutes les pages : la première ne porte que les plus anciens certificats", async () => {
+    const f = repli({
+      "": [{ id: "1", dns_names: ["vieux.exemple.fr"] }],
+      "1": [{ id: "2", dns_names: ["neuf.exemple.fr"] }],
+    });
+    expect(await lireNomsCertificats("exemple.fr", f)).toEqual([
+      "neuf.exemple.fr",
+      "vieux.exemple.fr",
+    ]);
+  });
+
+  it("une page suivante en quota : indisponible, jamais une liste partielle", async () => {
+    const f = repli({ "": [{ id: "1", dns_names: ["vieux.exemple.fr"] }], "1": 429 });
+    expect(await lireNomsCertificats("exemple.fr", f)).toBeNull();
+  });
+});
