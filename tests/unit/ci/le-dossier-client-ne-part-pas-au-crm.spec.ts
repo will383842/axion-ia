@@ -60,6 +60,56 @@ const COLONNES_DE_CONTENU = /\b(donnees|texte|reponse|reponses|notes|html|destin
 const FICHIER_DU_RESEAU_APPORTEURS = "src/server/crm-sync/reseau-apporteur.ts";
 
 /**
+ * TROISIÈME EXCEPTION : la DÉCLARATION d'entreprise (éteinte par défaut) envoie au CRM l'entreprise
+ * présentée et les coordonnées de la personne rencontrée. UN fichier, deux lectures, sous leur
+ * forme ENTIÈRE (espaces et virgules finales mis à part), une fois chacune : une colonne, un filtre
+ * ou un appel de plus, et la lecture est refusée. Jamais le besoin ni la note.
+ */
+const FICHIER_DES_DECLARATIONS = "src/server/crm-sync/reseau-declaration.ts";
+const LECTURES_DES_DECLARATIONS = [
+  `.presentationEntreprise.findMany({
+    where: {
+      contactEnvoyeAt: { gte: depuis },
+      statut: { in: ["reservee", "confirmee"] },
+      apporteur: {
+        statut: "signe",
+        signeParApporteurAt: { not: null },
+        signeParSocieteAt: { not: null },
+        contratSigneCle: { not: null },
+      },
+      ...(apres ? { id: { gt: apres } } : {}),
+    },
+    select: {
+      id: true,
+      apporteurId: true,
+      siren: true,
+      denomination: true,
+      personneNom: true,
+      personneFonction: true,
+      personneEmail: true,
+      personneTelephone: true,
+      apporteur: { select: { siren: true } },
+    },
+    orderBy: { id: "asc" },
+    take: PAGE,
+  })`,
+  `.presentationCoordonnees.findMany({
+    where: { presentationId: { in: ids } },
+    select: { presentationId: true, personnePrenom: true, personneNomFamille: true, adresse: true },
+  })`,
+];
+const compacter = (code: string) => code.replace(/\s+/g, "").replace(/,(?=[}\])])/g, "");
+
+/** Les lectures du dossier qui sortent de cette exception (vide = conforme). */
+function horsExceptionDeclarations(texte: string): string[] {
+  const source = LECTURES_DES_DECLARATIONS.reduce(
+    (s, forme) => s.replace(compacter(forme), ";"),
+    compacter(texte),
+  );
+  return [...source.matchAll(new RegExp(lectureDuDossier().source, "g"))].map((m) => m[0]);
+}
+
+/**
  * La liste fermée doit être CELLE d'`instantane-apporteur` : importée, jamais redéclarée ni
  * remplacée sur place par une liste plus large du même nom.
  */
@@ -124,7 +174,12 @@ describe("le dossier client ne part pas au CRM", () => {
     expect(fichiers).toContain("src/server/crm-sync/enqueue.ts");
     const motif = lectureDuDossier();
     const fautifs = fichiers
-      .filter((f) => f !== FICHIER_DE_LA_SYNCHRO_DU_DOSSIER && f !== FICHIER_DU_RESEAU_APPORTEURS)
+      .filter(
+        (f) =>
+          f !== FICHIER_DE_LA_SYNCHRO_DU_DOSSIER &&
+          f !== FICHIER_DU_RESEAU_APPORTEURS &&
+          f !== FICHIER_DES_DECLARATIONS,
+      )
       .filter((f) => motif.test(sansCommentaires(lire(f))));
     expect(fautifs, "la synchro CRM lit le dossier client (PA-12) :").toEqual([]);
   });
@@ -171,6 +226,24 @@ describe("le dossier client ne part pas au CRM", () => {
       changement.replace(', statut: "confirmee"', ""),
     ])
       expect(horsExceptionReseau(faute), faute).not.toEqual([]);
+  });
+
+  it("l'exception des déclarations : deux lectures, sous leur forme entière", () => {
+    const source = sansCommentaires(lire(FICHIER_DES_DECLARATIONS));
+    expect(lectureDuDossier().test(source)).toBe(true);
+    expect(horsExceptionDeclarations(source)).toEqual([]);
+    const [fiche, coordonnees] = LECTURES_DES_DECLARATIONS as [string, string];
+    expect(horsExceptionDeclarations(`${fiche};${coordonnees}`)).toEqual([]);
+    // Contre-témoins : lue deux fois, colonne de plus, autre verbe, filtre retiré, autre table.
+    for (const faute of [
+      `${fiche};${fiche}`,
+      fiche.replace("personneNom: true,", "personneNom: true, besoin: true,"),
+      fiche.replace("findMany", "findFirst"),
+      fiche.replace('statut: { in: ["reservee", "confirmee"] },', ""),
+      coordonnees.replace("adresse: true", "adresse: true, adresseOrigine: true"),
+      "prisma.compteRendu.findMany({})",
+    ])
+      expect(horsExceptionDeclarations(faute), faute).not.toEqual([]);
   });
 
   it("l'exception : un seul fichier, des tables nommées, aucune colonne de contenu", () => {

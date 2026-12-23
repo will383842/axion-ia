@@ -30,6 +30,7 @@ import { isCrmSyncEnabled } from "@/server/crm-sync/config";
 import { balayerDossiersClients } from "@/server/crm-sync/dossier-client";
 import { emitOutboxRow } from "@/server/crm-sync/emit";
 import { balayerReseauApporteurs } from "@/server/crm-sync/reseau-apporteur";
+import { balayerDeclarationsReseau } from "@/server/crm-sync/reseau-declaration";
 import { runCrmSyncReconciliation } from "@/server/crm-sync/reconcile";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 
@@ -45,7 +46,8 @@ export const CRM_SYNC_QUEUE_NAME = "crm-sync";
  * recevrait ce type (fenêtre app/worker) le traite comme un balayage de
  * l'outbox : sans `outboxId`, il tombe dans la branche `sweep`. Inoffensif.
  *
- * `reseau` (V2-24) : la photo des apporteurs contresignés. Même repli pour un ancien worker.
+ * `reseau` (V2-24) : la photo des apporteurs contresignés, puis les déclarations d'entreprise
+ * (éteintes par défaut). Même repli pour un ancien worker.
  */
 export type CrmSyncJobType = "emit" | "sweep" | "reconcile" | "dossiers" | "reseau";
 
@@ -154,6 +156,15 @@ async function processJob(job: Job<CrmSyncJobData>): Promise<void> {
         `[crm-reseau] ${res.acquittes} acquitté(s) sur ${res.envoyes} envoi(s), ` +
           `${res.ignores} ignoré(s), ${res.refus} refus, ${res.anomalies} anomalie(s), ` +
           `arrêt ${res.arret ?? "aucun"}`,
+      );
+    }
+    // APRÈS la photo et les suspensions, qu'elles ne bloquent donc jamais. Ne lève pas.
+    const dec = await balayerDeclarationsReseau(new Date());
+    if (dec.envoyes > 0 || dec.anomalies > 0 || dec.arret !== null) {
+      console.warn(
+        `[crm-reseau] déclarations : ${dec.acquittes} acquittée(s) sur ${dec.envoyes} envoi(s), ` +
+          `${dec.refus} refus, ${dec.conflits} conflit(s), ${dec.anomalies} anomalie(s), ` +
+          `arrêt ${dec.arret ?? "aucun"}`,
       );
     }
     return;
