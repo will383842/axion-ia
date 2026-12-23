@@ -4,11 +4,14 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import { objetCompose } from "../objet-email";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
   stagiairePrenomNom: string;
+  /** Facultatif (anciennes charges : absent, on écrit « Bonjour, »). */
+  prenom?: string;
   titreFormation: string;
   dateFinFormation: string;
   lienPortail?: string;
@@ -59,7 +62,7 @@ export function QualiopiSuiviJ30Email({
         <strong>{p.titreFormation}</strong> (fin le {p.dateFinFormation}).
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        Bonjour {p.stagiairePrenomNom} — avez-vous pu mettre en pratique les acquis ?
+        {salutation({ prenom: p.prenom }, "fr")} avez-vous pu mettre en pratique les acquis ?
       </Text>
       <Text style={emailStyles.paragraphStyle}>
         Retrouvez également vos documents (attestation, supports) dans votre espace stagiaire.
