@@ -104,11 +104,12 @@ export async function lirePersonneKit(dossierId: string, prenom?: string): Promi
   try {
     const lien = await prisma.teamMember.findUnique({
       where: { apporteurReseauId: dossierId },
-      select: { slug: true },
+      select: { slug: true, publishedAt: true },
     });
     if (lien?.slug === SLUG_DIRIGEANT_PRINCIPAL) return { etat: "page-hors-ligne" };
     const r = lien ? await resoudreFicheEquipe(lien.slug) : null;
-    if (!r)
+    // Page provisoire éteinte ou retirée, jamais publiée : kit « sans page », comme une fiche jamais en ligne.
+    if (!r || (r.type === "retire" && !lien?.publishedAt))
       return prenom === undefined
         ? { etat: "page-hors-ligne" }
         : await kitSansPage(dossierId, prenom);

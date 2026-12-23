@@ -374,6 +374,73 @@ describe("rendu serveur : connaissances", () => {
   });
 });
 
+describe("connaissances : titre coupé en base, grand chiffre, étiquettes", () => {
+  const COUPE =
+    "L'AI Act européen (Règlement UE 2024/1689) est entré en vigueur le 1er août 2024, avec une application par étapes : prat…";
+  const ENTIER =
+    "L'AI Act européen (Règlement UE 2024/1689) est entré en vigueur le 1er août 2024…";
+  const fiche = {
+    slug: "kb-fact-ai-act-001-fr",
+    title: COUPE,
+    excerpt: "Le matin, un échange ; l'après-midi, pendant 4 heure",
+    type: "industry_use_case",
+    publishedAt: new Date("2026-11-18T09:00:00Z"),
+    readingTime: 2,
+  };
+  const jsonLd = (html: string) =>
+    [...html.matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("");
+
+  it("fiche : H1 et fil d'Ariane sans mot coupé, sans la grande taille ; JSON-LD inchangé", async () => {
+    const { CorpsConnaissance2027 } = await import(
+      `@/app/[locale]/connaissances/[slug]/_v2027/CorpsFiche`
+    );
+    const entry = {
+      ...fiche,
+      body: "<p>Texte.</p>",
+      updatedAt: new Date("2026-12-16T09:00:00Z"),
+      wordCount: 120,
+      metaTitle: null,
+      metaDescription: null,
+    };
+    const html = renderToStaticMarkup(await CorpsConnaissance2027({ entry: entry as never }));
+    expect(h1(html)).toEqual([ENTIER]);
+    expect(html.match(/<h1[^>]*>/)?.[0]).not.toContain("p27-h--large");
+    expect(texte(html)).not.toContain("prat…");
+    expect(html).toMatch(/<li aria-current="page">L[^<]*août 2024…<\/li>/);
+    expect(jsonLd(html).match(/par étapes : prat…/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(html).toContain('<p class="ac-type">Règlement</p>');
+    expect(html).not.toContain('class="ac-nb"');
+  });
+  it("liste : carte sans « 4 heure », titre sans mot coupé, étiquette juste ; ItemList inchangé", async () => {
+    const { CorpsConnaissances2027 } = await import(
+      `@/app/[locale]/connaissances/_v2027/CorpsListe`
+    );
+    const html = renderToStaticMarkup(
+      <CorpsConnaissances2027 page={1} totalPages={1} parPage={48} items={[fiche]} />,
+    );
+    expect(html).not.toContain('<p class="ac-nb">4');
+    expect(texte(html)).toContain(ENTIER);
+    expect(texte(html)).not.toContain("prat…");
+    expect(html).toContain('<p class="ac-cat">Règlement</p>');
+    expect(jsonLd(html)).toContain("par étapes : prat…");
+  });
+  it("étiquettes : par type, par famille pour les fiches importées, « Repère » sinon", async () => {
+    const { libelleType2027 } = await import(`@/app/[locale]/connaissances/_v2027/contenu-2027`);
+    const cas: ReadonlyArray<[string, string, string]> = [
+      ["industry_use_case", "kb-fact-ai-act-001-fr", "Règlement"],
+      ["industry_use_case", "kb-fact-roi-ia-001-fr", "Fiche chiffre"],
+      ["industry_use_case", "kb-fact-ville-006-fr", "Territoire"],
+      ["industry_use_case", "kb-fact-audit-002-fr", "Repère"],
+      ["industry_use_case", "un-devis-plus-rapide", "Exemple concret"],
+      ["comparison", "a-ou-b", "Comparatif"],
+      ["glossary_term", "rag", "Définition"],
+      ["implementation_playbook", "x", "Méthode"],
+      ["type_inconnu", "x", "Repère"],
+    ];
+    for (const [type, slug, attendu] of cas) expect(libelleType2027(type, slug)).toBe(attendu);
+  });
+});
+
 describe("feuille de la famille", () => {
   const brut = lire("public/refonte/pages/actualites-connaissances.css");
   const css = brut.replace(/\/\*[\s\S]*?\*\//g, "");

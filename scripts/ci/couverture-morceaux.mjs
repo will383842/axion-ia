@@ -1,14 +1,19 @@
 #!/usr/bin/env node
 /**
- * Répartition des fichiers de test Vitest entre les 4 morceaux de « Gate A · couverture »
+ * Répartition des fichiers de test Vitest entre les 5 morceaux de « Gate A · couverture »
  * (job `gate-a-couverture-morceau`), PAR DURÉE et non plus par ordre de fichiers (`--shard=N/4`).
  *
  * Pourquoi : `--shard` découpe dans l'ordre. Mesure d'un run : 919 / 828 / 783 / 1056 s, le morceau 3
  * dépassait 15 min. La liste des fichiers de chaque morceau vit dans `scripts/ci/couverture-morceaux.jsonc`
  * (durées relevées une fois par le rapporteur `rapporteur-durees-vitest.mjs`, puis figées : elles ne sont pas remesurées à chaque run ; répartition gloutonne par durée décroissante, à régénérer à la main avec `repartir`).
  *
+ * 2026-12-22 : 4 -> 5 morceaux. À 4, chaque ligne de commande pesait ~115,6 ko (garde à 120 ko, limite système
+ * 131 ko) et la suite gagne ~165 fichiers par jour. Durées régénérées depuis les journaux des runs 51157527351,
+ * 51166087822 et 51174393470 : temps des tests MESURÉ par fichier (médiane, vitesse des runners neutralisée) ;
+ * préparation + collecte ESTIMÉES par fichier, calées sur leur total mesuré en CI.
+ *
  * Usage :
- *   node scripts/ci/couverture-morceaux.mjs <n>            fichiers du morceau n (1 à 4), un par ligne
+ *   node scripts/ci/couverture-morceaux.mjs <n>            fichiers du morceau n (1 à 5), un par ligne
  *   node scripts/ci/couverture-morceaux.mjs repartir <durees.json>
  *                                                          recalcule le fichier JSON depuis les durées
  *                                                          mesurées. Les produire :
@@ -22,7 +27,7 @@
  * Garanties (verrouillées par tests/unit/ci/la-suite-vitest-tourne-une-fois.spec.ts) :
  *  - tout fichier de test que Vitest découvre est dans EXACTEMENT un morceau ;
  *  - un fichier ABSENT du JSON (nouveau test) est attribué automatiquement, de façon déterministe
- *    (même résultat dans les quatre jobs), au morceau le moins chargé : jamais d'oubli ;
+ *    (même résultat dans les cinq jobs), au morceau le moins chargé : jamais d'oubli ;
  *  - un fichier du JSON qui n'existe plus est ignoré ; un fichier listé deux fois est compté une fois,
  *    dans le premier morceau qui le porte : jamais de doublon.
  */
@@ -31,7 +36,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const TOTAL = 4;
+export const TOTAL = 5;
 /** Octets d'un morceau = somme des (longueur du chemin + 3) ; la spec garde 110000, on vise 100000. */
 export const OCTETS_PAR_FICHIER = 3;
 export const LIMITE_OCTETS = 100000;

@@ -85,9 +85,13 @@ export const PATTERN_SEO_INVENTAIRE = "52 6 * * *";
 export const PATTERN_SEO_JSONLD_VALIDATEUR = "22 8 * * *";
 /** Inspection hors liste (V2-4 b) : tous les jours à 07 h 52 à Paris, derrière l'`inspection` de 07 h 00 dans la même voie ; jamais sur la minute 0. Éteinte par `SEO_INSPECTION_HORS_LISTE_ENABLED`. */
 export const PATTERN_SEO_INSPECTION_HORS_LISTE = "52 7 * * *";
+/** Échantillon par famille d'URL (P-dc-7) : tous les jours à 08 h 12 à Paris, derrière l'inspection hors liste ; jamais sur la minute 0. Éteint par `INSPECTION_FAMILLES_ENABLED`. */
+export const PATTERN_SEO_ECHANTILLON_FAMILLES = "12 8 * * *";
 /** Étalonnage marque officielle (P-gsc-5) : le mercredi, 07 h 37 à Paris ; jamais sur la minute 0. Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`. */
 export const PATTERN_SEO_ETALONNAGE_MARQUE = "37 7 * * 3";
 /** Motifs d'exclusion par jour (V2-3, K5) : tous les jours à 08 h 32 à Paris, après l'inspection hors liste de 07 h 52 ; jamais sur la minute 0. Éteints par `SEO_MOTIFS_JOUR_ENABLED`. */
 export const PATTERN_SEO_MOTIFS_JOUR = "32 8 * * *";
 /** Propositions de correction par motif (V2-8, K10) : le lundi à 11 h 17 à Paris, hebdomadaire, après les opportunités de 10 h 07 ; jamais sur la minute 0. Éteintes par `SEO_PROPOSITIONS_MOTIFS_ENABLED`. */
 export const PATTERN_SEO_PROPOSITIONS_MOTIFS = "17 11 * * 1";
+/** Relevé horaire Cloudflare (P-obs-6) : toutes les heures à la minute 17 (Paris), après la fin de l'heure ; jamais sur la minute 0. Éteint par `EXPLORATION_HORAIRE_ENABLED`. */
+export const PATTERN_SEO_ANALYTIQUE_HORAIRE = "17 * * * *";
