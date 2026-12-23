@@ -91,8 +91,9 @@ export function expirerCarteCollaborateurs(): void {
  * Les fiches individuelles ne sont pas listées (elles ne dépendent pas d'une liste vide).
  */
 export async function revaliderPagesEquipeApresMiseEnLigne(): Promise<ResultatInvalidation> {
-  expirerCarteCollaborateurs();
   const membres = await listPublishedMembers();
+  // Après la lecture : base en panne, on n'expire rien et /fr/equipe garde sa page (pas de 500).
+  expirerCarteCollaborateurs();
   const categories = [...new Set(membres.map((m) => m.category))];
   const hubs = (await Promise.all(categories.map((c) => cheminsHubDeCategorie(c)))).flat();
   const zones = membres.flatMap((m) => cheminsZoneCollaborateur(m));

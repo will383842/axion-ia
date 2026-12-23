@@ -149,6 +149,8 @@ describe("interrupteur des pages", () => {
       "espace-formateur",
       // Lot 11 :
       "porte-apporteur",
+      // Lot 12 :
+      "landing-qr",
       // Allumage lot 4 : carrières et candidatures, apporteurs, départements.
       "carrieres",
       "carriere-offre",
@@ -398,7 +400,10 @@ describe("composants du socle (rendu serveur)", () => {
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('aria-labelledby="t"');
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html).toContain('href="/fr/appel?depuis=tarifs"');
+    // H10 : lien nu, l'emplacement part dans l'événement Plausible « Appel clic » (classe du lien).
+    expect(html).toContain('href="/fr/appel"');
+    expect(html).not.toContain("?depuis=");
+    expect(html).toContain('plausible-event-name=Appel+clic plausible-event-depuis=tarifs"');
     expect(html).toContain("/refonte/socle-2027.css");
     expect(trouverInterdits(html.replace(/<[^>]+>/g, " "))).toEqual([]);
   });

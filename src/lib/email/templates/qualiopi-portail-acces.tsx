@@ -24,10 +24,13 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
   stagiairePrenomNom: string;
+  /** Facultatif (anciennes charges : absent, on écrit « Bonjour, »). */
+  prenom?: string;
   lienPortail: string;
   /**
    * `true` quand l'accès a été ouvert par l'organisme et non demandé par le
@@ -67,8 +70,8 @@ export function QualiopiPortailAccesEmail({
             <strong>attestations</strong> et vos <strong>questionnaires</strong>.
           </Text>
           <Text style={emailStyles.paragraphStyle}>
-            Bonjour {p.stagiairePrenomNom} — ce lien est personnel et valable 90 jours. Conservez-le
-            : il vous servira tout au long de votre parcours.
+            {salutation({ prenom: p.prenom }, "fr")} ce lien est personnel et valable 90 jours.
+            Conservez-le : il vous servira tout au long de votre parcours.
           </Text>
         </>
       ) : (
@@ -78,8 +81,8 @@ export function QualiopiPortailAccesEmail({
             retrouvez vos <strong>attestations</strong> et vos <strong>questionnaires</strong>.
           </Text>
           <Text style={emailStyles.paragraphStyle}>
-            Bonjour {p.stagiairePrenomNom} — ce lien est personnel et valable 90 jours. Si vous
-            n&apos;êtes pas à l&apos;origine de cette demande, vous pouvez ignorer cet email.
+            {salutation({ prenom: p.prenom }, "fr")} ce lien est personnel et valable 90 jours. Si
+            vous n&apos;êtes pas à l&apos;origine de cette demande, vous pouvez ignorer cet email.
           </Text>
         </>
       )}
